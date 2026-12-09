@@ -1,0 +1,13 @@
+{{!-- templates/hud/condicoes.hbs — parte "condicoes" do HUD --}}
+<section class="hud-condicoes" aria-label="{{localize "SHINOBI.Hud.Condicoes"}}">
+  <h2>{{localize "SHINOBI.Hud.Condicoes"}}</h2>
+  <p class="ajuda">{{localize "SHINOBI.Hud.CondicoesNota"}}</p>
+  <ul class="condicao-list">
+    {{#each condicoes as |c|}}
+    <li>
+      <button type="button" class="condicao-chip{{#if c.ativa}} ativa{{/if}}" data-action="toggleCondicao" data-condicao="{{c.id}}" aria-pressed="{{c.ativa}}" title="{{c.efeito}}">{{c.nome}}{{#if c.ativa}} ✓{{/if}}</button>
+    </li>
+    {{/each}}
+  </ul>
+  <button type="button" data-action="sofrerSangramento" data-acumulos="1">{{localize "SHINOBI.Hud.SangrandoTick"}}</button>
+</section>

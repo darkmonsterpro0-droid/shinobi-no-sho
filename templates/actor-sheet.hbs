@@ -1,0 +1,469 @@
+{{!-- templates/actor-sheet.hbs — Ficha de personagem (Livro Básico 4.1.b) --}}
+<form class="shinobi-sheet {{actor.type}}" autocomplete="off">
+  <header class="sheet-header">
+    <img class="profile-img" src="{{actor.img}}" alt="{{actor.name}}" />
+    <div class="header-fields">
+      <h1 class="charname"><input name="name" type="text" value="{{actor.name}}" aria-label="Nome" /></h1>
+      <div class="identidade">
+        <label>{{localize "SHINOBI.Vila"}}
+          <input name="system.identidade.vila" type="text" value="{{system.identidade.vila}}" />
+        </label>
+        <label>{{localize "SHINOBI.Cla"}}
+          <input name="system.identidade.cla" type="text" value="{{system.identidade.cla}}" list="lista-clas" />
+        </label>
+        <label>{{localize "SHINOBI.Nivel"}} (NC)
+          <input name="system.nivel" type="number" min="1" step="1" value="{{system.nivel}}" />
+        </label>
+      </div>
+      <datalist id="lista-clas">
+        {{#each config.clas as |c|}}<option value="{{c.nome}}">{{c.fonte}}</option>{{/each}}
+      </datalist>
+    </div>
+  </header>
+
+  <section class="recursos" aria-label="{{localize "SHINOBI.Recursos"}}">
+    <div class="recurso">
+      <span class="recurso-nome">{{localize "SHINOBI.Vitalidade"}}</span>
+      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.vitalidade.value}}" aria-valuemin="-99" aria-valuemax="{{system.recursos.vitalidade.max}}" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">
+        <span class="recurso-texto">{{system.recursos.vitalidade.value}} / {{system.recursos.vitalidade.max}}</span>
+      </div>
+      <label><span class="sr-only">Vitalidade atual</span>
+        <input name="system.recursos.vitalidade.value" type="number" step="1" value="{{system.recursos.vitalidade.value}}" />
+      </label>
+      <label><span class="sr-only">Vitalidade máxima (10 + 3×Vig + 5×NC)</span>
+        <input type="number" value="{{system.recursos.vitalidade.max}}" disabled />
+      </label>
+    </div>
+    <div class="recurso">
+      <span class="recurso-nome">{{localize "SHINOBI.Chakra"}}</span>
+      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.chakra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.chakra.max}}" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}">
+        <span class="recurso-texto">{{system.recursos.chakra.value}} / {{system.recursos.chakra.max}}</span>
+      </div>
+      <label><span class="sr-only">Chakra atual</span>
+        <input name="system.recursos.chakra.value" type="number" step="1" value="{{system.recursos.chakra.value}}" />
+      </label>
+      <label><span class="sr-only">Chakra máximo (10 + 3×Esp)</span>
+        <input type="number" value="{{system.recursos.chakra.max}}" disabled />
+      </label>
+    </div>
+    <p class="faixa-vitalidade">{{localize "SHINOBI.FaixaVitalidade"}}: <strong>{{faixaVitalidade}}</strong></p>
+    {{#if system.recursos.absorcao.max}}
+    <div class="recurso">
+      <span class="recurso-nome">{{localize "SHINOBI.Absorcao"}}</span>
+      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.absorcao.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.absorcao.max}}" aria-label="Absorção {{system.recursos.absorcao.value}} de {{system.recursos.absorcao.max}}">
+        <span class="recurso-texto">{{system.recursos.absorcao.value}} / {{system.recursos.absorcao.max}}</span>
+      </div>
+      <label><span class="sr-only">Absorção atual</span>
+        <input name="system.recursos.absorcao.value" type="number" step="1" value="{{system.recursos.absorcao.value}}" />
+      </label>
+      <label><span class="sr-only">Absorção máxima</span>
+        <input name="system.recursos.absorcao.max" type="number" step="1" value="{{system.recursos.absorcao.max}}" />
+      </label>
+    </div>
+    {{/if}}
+    {{#if system.recursos.recursoExtra.nome}}
+    <div class="recurso">
+      <span class="recurso-nome">{{system.recursos.recursoExtra.nome}}</span>
+      <span class="recurso-texto">{{system.recursos.recursoExtra.value}} / {{system.recursos.recursoExtra.max}}</span>
+      <label><span class="sr-only">Recurso extra atual</span>
+        <input name="system.recursos.recursoExtra.value" type="number" step="1" value="{{system.recursos.recursoExtra.value}}" />
+      </label>
+    </div>
+    {{/if}}
+    <p class="ajuda">{{localize "SHINOBI.Tamanho"}}: {{system.tamanho}} · {{localize "SHINOBI.AlcanceCC"}}: {{system.derivados.alcanceCC}} m · {{localize "SHINOBI.Dureza"}}: {{system.recursos.dureza}} · {{#if system.recursos.sensor}}{{localize "SHINOBI.Sensor"}}{{else}}{{localize "SHINOBI.NaoSensor"}}{{/if}}</p>
+  </section>
+
+  <nav class="sheet-tabs" role="tablist" aria-label="{{localize "SHINOBI.Sheet.Shinobi"}}">
+    <button type="button" role="tab" data-action="setTab" data-tab="identidade" aria-selected="{{eq tab "identidade"}}">{{localize "SHINOBI.Tabs.Identidade"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="atributos" aria-selected="{{eq tab "atributos"}}">{{localize "SHINOBI.Tabs.AtributosPericias"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="poderes" aria-selected="{{eq tab "poderes"}}">{{localize "SHINOBI.Tabs.Poderes"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="aptidoes" aria-selected="{{eq tab "aptidoes"}}">{{localize "SHINOBI.Tabs.Aptidoes"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="cla" aria-selected="{{eq tab "cla"}}">{{localize "SHINOBI.Tabs.ClaHijutsu"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="equipamentos" aria-selected="{{eq tab "equipamentos"}}">{{localize "SHINOBI.Tabs.Equipamentos"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="combate" aria-selected="{{eq tab "combate"}}">{{localize "SHINOBI.Tabs.Combate"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="notas" aria-selected="{{eq tab "notas"}}">{{localize "SHINOBI.Tabs.Notas"}}</button>
+  </nav>
+
+  {{#if (eq tab "identidade")}}
+  <section class="tab identidade" role="tabpanel">
+    <div class="campo-linha">
+      <label>{{localize "SHINOBI.Patente"}}
+        <input name="system.identidade.patente" type="text" value="{{system.identidade.patente}}" list="lista-patentes" />
+      </label>
+      <datalist id="lista-patentes">
+        <option value="Estudante da Academia / Genin">NC 4</option>
+        <option value="Chuunin">NC 8</option>
+        <option value="Jounin Especial (Tokubetsu Jounin)">NC 10</option>
+        <option value="Jounin">NC 13</option>
+        <option value="Jounin Elite">NC 16</option>
+        <option value="Sannin / Kage">NC 19–20</option>
+      </datalist>
+      <label>{{localize "SHINOBI.Tendencia"}}
+        <input name="system.identidade.tendencia" type="text" value="{{system.identidade.tendencia}}" list="lista-tendencias" />
+      </label>
+      <datalist id="lista-tendencias">
+        {{#each config.tendencias as |t|}}<option value="{{t}}"></option>{{/each}}
+      </datalist>
+    </div>
+    <p class="ajuda">{{localize "SHINOBI.PontosNC"}}: {{localize "SHINOBI.Atributos"}} {{system.derivados.pontosTotais.atributos}} · {{localize "SHINOBI.Pericias"}} {{system.derivados.pontosTotais.pericias}} · {{localize "SHINOBI.Poderes"}} {{system.derivados.pontosTotais.poderes}} · {{localize "SHINOBI.AtributoMinimo"}} {{system.derivados.atributoMinimo}}</p>
+    <p class="ajuda">{{localize "SHINOBI.Limites"}}: {{localize "SHINOBI.MaxAtributo"}} = NC ({{system.derivados.maxAtributo}}) · {{localize "SHINOBI.LimitePoderPericia"}} = {{limitePoderPericia}} (metade do NC, arred. p/ baixo — LB p. 27)</p>
+    <p class="ajuda">{{localize "SHINOBI.PontosRestantes"}}: {{localize "SHINOBI.Atributos"}} {{system.derivados.pontosRestantes.atributos}} · {{localize "SHINOBI.Pericias"}} {{system.derivados.pontosRestantes.pericias}} · {{localize "SHINOBI.Sociais"}} {{system.derivados.pontosRestantes.sociais}} · {{localize "SHINOBI.Poderes"}} {{pontosPoderes.restantes}} / {{pontosPoderes.totais}}</p>
+    <div class="campo-linha">
+      <label>{{localize "SHINOBI.Filiacao"}}
+        <input name="system.identidade.filiacao" type="text" value="{{system.identidade.filiacao}}" />
+      </label>
+      <label>{{localize "SHINOBI.Genero"}}
+        <input name="system.identidade.genero" type="text" value="{{system.identidade.genero}}" />
+      </label>
+      <label>{{localize "SHINOBI.Idade"}}
+        <input name="system.identidade.idade" type="number" min="0" step="1" value="{{system.identidade.idade}}" />
+      </label>
+      <label>{{localize "SHINOBI.LocalNascimento"}}
+        <input name="system.identidade.localNascimento" type="text" value="{{system.identidade.localNascimento}}" />
+      </label>
+      <label>{{localize "SHINOBI.Sexualidade"}}
+        <input name="system.identidade.sexualidade" type="text" value="{{system.identidade.sexualidade}}" />
+      </label>
+      <label>{{localize "SHINOBI.JeitoNinja"}}
+        <input name="system.identidade.jeitoNinja" type="text" value="{{system.identidade.jeitoNinja}}" />
+      </label>
+    </div>
+    <div class="campo-linha">
+      <label>{{localize "SHINOBI.Tamanho"}}
+        <input name="system.tamanho" type="text" value="{{system.tamanho}}" list="lista-tamanhos" />
+      </label>
+      <datalist id="lista-tamanhos">
+        <option value="Minúsculo"></option><option value="Diminuto"></option><option value="Miúdo"></option><option value="Pequeno"></option><option value="Médio"></option><option value="Grande"></option><option value="Enorme"></option><option value="Imenso"></option><option value="Colossal"></option><option value="Incrível"></option>
+      </datalist>
+      <label>{{localize "SHINOBI.Dureza"}}
+        <input name="system.recursos.dureza" type="number" min="0" step="1" value="{{system.recursos.dureza}}" />
+      </label>
+      <label>
+        <input name="system.recursos.sensor" type="checkbox" {{checked system.recursos.sensor}} />
+        {{localize "SHINOBI.Sensor"}}
+      </label>
+    </div>
+    <div class="campo-linha">
+      <label>{{localize "SHINOBI.RecursoExtra"}} — {{localize "SHINOBI.Nome"}}
+        <input name="system.recursos.recursoExtra.nome" type="text" value="{{system.recursos.recursoExtra.nome}}" />
+      </label>
+      <label>{{localize "SHINOBI.RecursoExtra"}} — {{localize "SHINOBI.Atual"}}
+        <input name="system.recursos.recursoExtra.value" type="number" min="0" step="1" value="{{system.recursos.recursoExtra.value}}" />
+      </label>
+      <label>{{localize "SHINOBI.RecursoExtra"}} — {{localize "SHINOBI.Maximo"}}
+        <input name="system.recursos.recursoExtra.max" type="number" min="0" step="1" value="{{system.recursos.recursoExtra.max}}" />
+      </label>
+    </div>
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "atributos")}}
+  <section class="tab atributos" role="tabpanel">
+    <h2>{{localize "SHINOBI.Atributos"}}</h2>
+    <p class="ajuda">{{localize "SHINOBI.PrecisaoNota"}}</p>
+    <ul class="atributo-list">
+      {{#each atributos as |atrib|}}
+      <li class="atributo">
+        <button type="button" data-action="rollAtributo" data-atributo="{{atrib.id}}" aria-label="Rolar {{atrib.nome}}">{{atrib.nome}} ({{atrib.abrev}})</button>
+        <label><span class="sr-only">{{atrib.nome}}</span>
+          <input name="system.atributos.{{atrib.id}}.valor" type="number" min="0" step="1" value="{{atrib.valor}}" />
+        </label>
+        <span class="precisao">{{localize "SHINOBI.Precisao"}}: {{atrib.precisao}}</span>
+        <label>{{localize "SHINOBI.Outro"}}
+          <input name="system.atributos.{{atrib.id}}.outro" type="number" step="1" value="{{atrib.outro}}" />
+        </label>
+        <label>
+          <input name="system.atributos.{{atrib.id}}.resistenciaMaior" type="checkbox" {{checked atrib.resistenciaMaior}} />
+          {{localize "SHINOBI.ResistenciaMaior"}}
+        </label>
+        <span class="limite">máx. {{atrib.limite}}</span>
+      </li>
+      {{/each}}
+    </ul>
+
+    <h2>{{localize "SHINOBI.HabilidadesCombate"}}</h2>
+    <p class="ajuda">{{localize "SHINOBI.HabilidadeFormula"}}</p>
+    <ul class="habilidade-list">
+      {{#each habilidades as |hab|}}
+      <li class="habilidade">
+        <button type="button" data-action="rollHabilidade" data-habilidade="{{hab.id}}" aria-label="Rolar {{hab.nome}}">{{hab.nome}} ({{hab.abrev}})</button>
+        <label>Base
+          <input name="system.habilidades.{{hab.id}}.base" type="number" min="1" max="5" step="1" value="{{hab.base}}" />
+        </label>
+        <label>{{localize "SHINOBI.Outro"}}
+          <input name="system.habilidades.{{hab.id}}.outro" type="number" step="1" value="{{hab.outro}}" />
+        </label>
+        <span class="valor">= {{hab.valor}}</span>
+      </li>
+      {{/each}}
+    </ul>
+
+    <h2>{{localize "SHINOBI.Pericias"}}</h2>
+    <p class="ajuda">{{localize "SHINOBI.PericiaFormula"}}</p>
+    <ul class="pericia-list">
+      {{#each pericias as |per|}}
+      <li class="pericia">
+        <button type="button" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
+        <label>Pontos
+          <input name="system.pericias.{{per.id}}.pontos" type="number" min="0" step="1" value="{{per.pontos}}" />
+        </label>
+        <label>{{localize "SHINOBI.Outro"}}
+          <input name="system.pericias.{{per.id}}.outro" type="number" step="1" value="{{per.outro}}" />
+        </label>
+        <label>
+          <input name="system.pericias.{{per.id}}.perito" type="checkbox" {{checked per.perito}} />
+          {{localize "SHINOBI.Perito"}} (+2)
+        </label>
+        <span class="valor">= {{per.valor}}</span>
+      </li>
+      {{/each}}
+    </ul>
+
+    <h2>{{localize "SHINOBI.Sociais"}}</h2>
+    <ul class="social-list">
+      {{#each sociais as |soc|}}
+      <li class="social">
+        <span>{{soc.nome}}</span>
+        <label><span class="sr-only">{{soc.nome}}</span>
+          <input name="system.sociais.{{soc.id}}.valor" type="number" min="0" step="1" value="{{soc.valor}}" />
+        </label>
+      </li>
+      {{/each}}
+    </ul>
+    <h3>{{localize "SHINOBI.TestesSociais"}}</h3>
+    <p class="ajuda">{{localize "SHINOBI.TestesSociaisNota"}}</p>
+    <ul class="social-list">
+      {{#each testesSociais as |t|}}
+      <li class="social">
+        <button type="button" data-action="rollSocial" data-social="{{t.id}}" aria-label="Rolar {{t.nome}}">{{t.nome}}</button>
+        <span class="valor">{{t.valor}}</span>
+        <span class="ajuda">{{t.formula}}</span>
+      </li>
+      {{/each}}
+    </ul>
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "poderes")}}
+  <section class="tab poderes" role="tabpanel">
+    <h2>{{localize "SHINOBI.Poderes"}}</h2>
+    {{#if poderes.length}}
+      <ul class="item-list">
+        {{#each poderes as |jutsu|}}
+        <li class="item" data-item-id="{{jutsu.id}}">
+          <span class="item-nome">{{jutsu.name}}</span>
+          <span class="item-custo">Rank {{jutsu.system.rank}} · {{jutsu.system.custoChakra}} {{localize "SHINOBI.Chakra"}}</span>
+          <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}">{{localize "SHINOBI.Rolar"}}</button>
+          <button type="button" data-action="editarItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{jutsu.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{jutsu.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemJutsus"}}</p>
+    {{/if}}
+
+    <h2>{{localize "SHINOBI.JutsusBasicos"}}</h2>
+    <p class="ajuda">{{localize "SHINOBI.JutsusBasicosNota"}}</p>
+    <ul class="item-list">
+      {{#each jutsusBasicos as |jb|}}
+      <li class="item">
+        <span class="item-nome">{{jb.nome}}</span>
+        <span class="item-custo">Rank {{jb.rank}} · {{jb.acao}} · {{#if jb.custoChakra}}{{jb.custoChakra}}{{else}}variável{{/if}} {{localize "SHINOBI.Chakra"}}</span>
+        {{#unless jb.naFicha}}
+        <button type="button" data-action="adicionarJutsuBasico" data-jutsu-id="{{jb.id}}">{{localize "SHINOBI.Adicionar"}}</button>
+        {{/unless}}
+      </li>
+      {{/each}}
+    </ul>
+    <p class="ajuda">{{localize "SHINOBI.RankNota"}}</p>
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "aptidoes")}}
+  <section class="tab aptidoes" role="tabpanel">
+    <h2>{{localize "SHINOBI.Talentos"}}</h2>
+    <p class="ajuda">{{localize "SHINOBI.AptidoesNota"}}</p>
+    {{#if talentos.length}}
+      <ul class="item-list">
+        {{#each talentos as |item|}}
+        <li class="item" data-item-id="{{item.id}}">
+          <span class="item-nome">{{item.name}}</span>
+          <span class="item-custo">{{item.system.tipo}} · {{item.system.origem}}</span>
+          <button type="button" data-action="editarItem" data-item-id="{{item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemTalentos"}}</p>
+    {{/if}}
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "cla")}}
+  <section class="tab cla" role="tabpanel">
+    <h2>{{localize "SHINOBI.Tabs.ClaHijutsu"}}</h2>
+    <label>{{localize "SHINOBI.Cla"}}
+      <input name="system.identidade.cla" type="text" value="{{system.identidade.cla}}" list="lista-clas" />
+    </label>
+    <label>{{localize "SHINOBI.Hijutsu"}}
+      <input name="system.identidade.hijutsu" type="text" value="{{system.identidade.hijutsu}}" list="lista-hijutsus" />
+    </label>
+    <datalist id="lista-hijutsus">
+      {{#each config.hijutsus as |h|}}<option value="{{h.nome}}">{{h.fonte}}</option>{{/each}}
+    </datalist>
+    <p class="ajuda">{{localize "SHINOBI.ClaHijutsuNota"}}</p>
+    {{#unless validacaoHijutsu.ok}}
+    <p class="aviso" role="alert">{{#each validacaoHijutsu.avisos as |aviso|}}{{aviso}} {{/each}}</p>
+    {{/unless}}
+    {{#if claDetalhe}}
+    <p class="ajuda"><strong>{{claDetalhe.nome}}</strong> ({{claDetalhe.fonte}}){{#if claDetalhe.hijutsu}} — Hijutsu: {{claDetalhe.hijutsu}}{{/if}}{{#if claDetalhe.nota}} — {{claDetalhe.nota}}{{/if}}{{#if claDetalhe.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{claDetalhe.todo}}</em>{{/if}}</p>
+    {{/if}}
+
+    <h2>{{localize "SHINOBI.Hijutsus"}}</h2>
+    {{#if hijutsus.length}}
+      <ul class="item-list">
+        {{#each hijutsus as |h|}}
+        <li class="item" data-item-id="{{h.id}}">
+          <span class="item-nome">{{h.name}}</span>
+          <span class="item-custo">Nv {{h.system.nivel}} · {{#if h.system.custoChakra}}{{h.system.custoChakra}}{{else}}{{h.system.nivel}}{{/if}} {{localize "SHINOBI.Chakra"}}{{#if h.system.custoVitalidade}} + {{h.system.custoVitalidade}} Vit{{/if}}{{#if h.system.fonte}} · {{h.system.fonte}}{{/if}}</span>
+          <button type="button" data-action="usarItem" data-item-id="{{h.id}}">{{localize "SHINOBI.Rolar"}}</button>
+          <button type="button" data-action="editarItem" data-item-id="{{h.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{h.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{h.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{h.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{#if h.system.todo}}<li class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{h.system.todo}}</em></li>{{/if}}
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemHijutsus"}}</p>
+    {{/if}}
+    <p class="ajuda">{{localize "SHINOBI.HijutsuCatalogoNota"}}</p>
+    <ul class="item-list">
+      {{#each config.hijutsuDetalhes as |d|}}
+      <li class="item"><span class="item-nome">{{d.nome}}</span><span class="item-custo">{{d.fonte}}{{#if d.preRequisitos}} · {{localize "SHINOBI.PreRequisitos"}}: {{d.preRequisitos}}{{/if}}</span></li>
+      {{/each}}
+    </ul>
+
+    <h2>{{localize "SHINOBI.RecursosEspeciais"}}</h2>
+    <p class="ajuda">{{localize "SHINOBI.RecursosEspeciaisNota"}}</p>
+    <div class="recurso-especial">
+      <label>
+        <input name="system.recursosEspeciais.ps.ativo" type="checkbox" {{checked system.recursosEspeciais.ps.ativo}} />
+        {{localize "SHINOBI.PontosSuika"}} — 3 × Vigor (máx. {{system.recursosEspeciais.ps.max}})
+      </label>
+      <label><span class="sr-only">Pontos Suika atuais</span>
+        <input name="system.recursosEspeciais.ps.value" type="number" min="0" step="1" value="{{system.recursosEspeciais.ps.value}}" />
+      </label>
+    </div>
+    <div class="recurso-especial">
+      <label>
+        <input name="system.recursosEspeciais.pk.ativo" type="checkbox" {{checked system.recursosEspeciais.pk.ativo}} />
+        {{localize "SHINOBI.PontosKami"}} — 3 × Espírito (máx. {{system.recursosEspeciais.pk.max}})
+      </label>
+      <label><span class="sr-only">Pontos Kami atuais</span>
+        <input name="system.recursosEspeciais.pk.value" type="number" min="0" step="1" value="{{system.recursosEspeciais.pk.value}}" />
+      </label>
+    </div>
+    <div class="recurso-especial">
+      <label>
+        <input name="system.recursosEspeciais.senjutsu.ativo" type="checkbox" {{checked system.recursosEspeciais.senjutsu.ativo}} />
+        {{localize "SHINOBI.ChakraSenjutsu"}} — ½ do maior entre Vigor e Espírito (máx. {{system.recursosEspeciais.senjutsu.max}})
+      </label>
+      <label><span class="sr-only">Chakra Senjutsu atual</span>
+        <input name="system.recursosEspeciais.senjutsu.value" type="number" min="0" step="1" value="{{system.recursosEspeciais.senjutsu.value}}" />
+      </label>
+    </div>
+    <div class="recurso-especial">
+      <label>
+        <input name="system.recursosEspeciais.kujaku.ativo" type="checkbox" {{checked system.recursosEspeciais.kujaku.ativo}} />
+        {{localize "SHINOBI.PontosSaudeKujaku"}} — 10 pontos ao comprar o 1º ponto do poder (máx. {{system.recursosEspeciais.kujaku.max}})
+      </label>
+      <label><span class="sr-only">Pontos de Saúde Kujaku atuais</span>
+        <input name="system.recursosEspeciais.kujaku.value" type="number" min="0" step="1" value="{{system.recursosEspeciais.kujaku.value}}" />
+      </label>
+    </div>
+    <div class="recurso-especial">
+      <label>
+        <input name="system.recursosEspeciais.jiongu.ativo" type="checkbox" {{checked system.recursosEspeciais.jiongu.ativo}} />
+        {{localize "SHINOBI.CoracoesJiongu"}} — espaços nos níveis 1, 2, 4, 6, 8 (máx. 5; preencha o máx. manualmente)
+      </label>
+      <label><span class="sr-only">Corações Jiongu atuais</span>
+        <input name="system.recursosEspeciais.jiongu.value" type="number" min="0" step="1" value="{{system.recursosEspeciais.jiongu.value}}" />
+      </label>
+      <label><span class="sr-only">Corações Jiongu máximos</span>
+        <input name="system.recursosEspeciais.jiongu.max" type="number" min="0" max="5" step="1" value="{{system.recursosEspeciais.jiongu.max}}" />
+      </label>
+    </div>
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "equipamentos")}}
+  <section class="tab equipamentos" role="tabpanel">
+    <h2>{{localize "SHINOBI.Equipamentos"}}</h2>
+    <p class="ajuda">{{localize "SHINOBI.CompartimentosNota"}}</p>
+    <div class="campo-linha">
+      <label>{{localize "SHINOBI.Ryos"}}
+        <input name="system.ryos" type="number" min="0" step="1" value="{{system.ryos}}" />
+      </label>
+      <label>{{localize "SHINOBI.RyosGuardados"}}
+        <input name="system.ryosGuardados" type="number" min="0" step="1" value="{{system.ryosGuardados}}" />
+      </label>
+      <span>{{localize "SHINOBI.Compartimentos"}}: {{compartimentos.total}} / 3{{#if compartimentos.excedente}} · {{localize "SHINOBI.Penalidade"}}: −{{compartimentos.penalidadeDeslocamento}} m {{localize "SHINOBI.Deslocamento"}} e −{{compartimentos.penalidadePrecisao}} {{localize "SHINOBI.Precisao"}}{{/if}}</span>
+    </div>
+    {{#if equipamentos.length}}
+      <ul class="item-list">
+        {{#each equipamentos as |item|}}
+        <li class="item" data-item-id="{{item.id}}">
+          <span class="item-nome">{{item.name}}</span>
+          <span class="item-custo">× {{item.system.quantidade}} · {{item.system.compartimentos}} comp.</span>
+          <button type="button" data-action="editarItem" data-item-id="{{item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemEquipamentos"}}</p>
+    {{/if}}
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "combate")}}
+  <section class="tab combate" role="tabpanel">
+    <h2>{{localize "SHINOBI.Tabs.Combate"}}</h2>
+    <ul class="combate-resumo">
+      <li>{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{system.derivados.iniciativaBonus}} (Agilidade + Prontidão)
+        <button type="button" data-action="rollIniciativa">{{localize "SHINOBI.RolarIniciativa"}}</button>
+      </li>
+      <li>{{localize "SHINOBI.Deslocamento"}}: {{system.derivados.deslocamento}} m (10 m + Agilidade ÷ 2)</li>
+      <li>{{localize "SHINOBI.AlcanceCC"}}: {{system.derivados.alcanceCC}} m ({{system.tamanho}} — LB p. 271–272)</li>
+      <li>{{localize "SHINOBI.Absorcao"}}: {{system.recursos.absorcao.value}} / {{system.recursos.absorcao.max}}</li>
+      <li>{{localize "SHINOBI.DifEsquiva"}}: 9 + ESQ = {{difEsquiva}}</li>
+      <li>{{localize "SHINOBI.FaixaVitalidade"}}: <strong>{{faixaVitalidade}}</strong></li>
+    </ul>
+    <h3>{{localize "SHINOBI.HabilidadesCombate"}}</h3>
+    <ul class="habilidade-list">
+      {{#each habilidades as |hab|}}
+      <li class="habilidade">
+        <button type="button" data-action="rollHabilidade" data-habilidade="{{hab.id}}">{{hab.nome}} ({{hab.abrev}})</button>
+        <span class="valor">{{hab.valor}}</span>
+      </li>
+      {{/each}}
+    </ul>
+    {{#if condicoesAtivas.length}}
+    <h3>{{localize "SHINOBI.CondicoesAtivas"}}</h3>
+    <ul>
+      {{#each condicoesAtivas as |efeito|}}<li>{{efeito.name}}</li>{{/each}}
+    </ul>
+    {{/if}}
+  </section>
+  {{/if}}
+
+  {{#if (eq tab "notas")}}
+  <section class="tab notas" role="tabpanel">
+    <label>{{localize "SHINOBI.Biografia"}}
+      <textarea name="system.biografia">{{system.biografia}}</textarea>
+    </label>
+  </section>
+  {{/if}}
+</form>

@@ -1,0 +1,12 @@
+{{!-- templates/hud/turno.hbs — parte "turno" do HUD --}}
+<section class="hud-turno" aria-label="{{localize "SHINOBI.Hud.Turno"}}">
+  {{#if combate.ativo}}
+    <p>{{localize "SHINOBI.Hud.Turno"}} {{combate.turn}} — Rodada {{combate.round}}</p>
+    <p>{{localize "SHINOBI.Hud.CombatenteAtual"}}: {{combate.combatenteAtual}}</p>
+    {{#if combate.ehMeuTurno}}<p><strong>{{localize "SHINOBI.Hud.SeuTurno"}}</strong></p>{{/if}}
+  {{else}}
+    <p>{{localize "SHINOBI.Hud.SemCombate"}}</p>
+  {{/if}}
+  <p>{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{iniciativaBonus}}</p>
+  <button type="button" data-action="fechar">{{localize "SHINOBI.Hud.Fechar"}}</button>
+</section>

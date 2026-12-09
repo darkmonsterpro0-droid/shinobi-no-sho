@@ -1,0 +1,37 @@
+{{!-- templates/hud/acoes.hbs — parte "acoes" do HUD: ações, defesas, manobras, movimento --}}
+<section class="hud-acoes" aria-label="{{localize "SHINOBI.Hud.Acoes"}}">
+  <h2>{{localize "SHINOBI.Hud.Acoes"}}</h2>
+  <div class="acoes-turno">
+    <button type="button" data-action="gastarAcao" data-acao="padrao" aria-pressed="{{acoesGastas.padrao}}">{{localize "SHINOBI.AcaoPadrao"}}{{#if acoesGastas.padrao}} ✓{{/if}}</button>
+    <button type="button" data-action="gastarAcao" data-acao="movimento" aria-pressed="{{acoesGastas.movimento}}">{{localize "SHINOBI.AcaoMovimento"}}{{#if acoesGastas.movimento}} ✓{{/if}}</button>
+    <button type="button" data-action="gastarAcao" data-acao="parcial" aria-pressed="{{acoesGastas.parcial}}">{{localize "SHINOBI.AcaoParcial"}}{{#if acoesGastas.parcial}} ✓{{/if}}</button>
+    <button type="button" data-action="gastarAcao" data-acao="completa" aria-pressed="{{acoesGastas.completa}}">{{localize "SHINOBI.AcaoCompleta"}}{{#if acoesGastas.completa}} ✓{{/if}}</button>
+    <button type="button" data-action="resetarAcoes">{{localize "SHINOBI.Hud.ResetarAcoes"}}</button>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AcoesNota"}}</p>
+
+  <h3>{{localize "SHINOBI.Hud.Ataques"}}</h3>
+  <div class="ataques">
+    <button type="button" data-action="atacarCC">{{localize "SHINOBI.AtaqueCorporal"}} (CC)</button>
+    <button type="button" data-action="atacarCD">{{localize "SHINOBI.AtaqueDistancia"}} (CD)</button>
+  </div>
+
+  <h3>{{localize "SHINOBI.Hud.Defesas"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.EsquivaNota"}}: Dif {{difEsquiva}} (9 + ESQ) — {{localize "SHINOBI.Hud.EsquivaSemTeste"}}</p>
+  <div class="defesas">
+    <button type="button" data-action="defenderBloqueio">{{localize "SHINOBI.Bloqueio"}} (CC)</button>
+    <button type="button" data-action="defenderAntecipar">{{localize "SHINOBI.Antecipar"}} (LM)</button>
+    <button type="button" data-action="defenderTecnica">{{localize "SHINOBI.DefenderTecnica"}} (LM)</button>
+  </div>
+  <button type="button" data-action="usarKawarimi" {{#if kawarimiUsado}}disabled{{/if}}>{{localize "SHINOBI.Kawarimi"}}{{#if kawarimiUsado}} — {{localize "SHINOBI.Hud.KawarimiUsado"}}{{/if}}</button>
+
+  <h3>{{localize "SHINOBI.Hud.Movimento"}}</h3>
+  <p>{{localize "SHINOBI.Deslocamento"}}: {{deslocamento}} m · {{localize "SHINOBI.Hud.PassoSeguro"}}</p>
+
+  <h3>{{localize "SHINOBI.Hud.Manobras"}}</h3>
+  <ul class="manobras">
+    {{#each manobras.comuns as |m|}}<li>{{m.nome}} — {{m.acao}}</li>{{/each}}
+    {{#each manobras.previsao as |m|}}<li>{{m.nome}} — {{m.acao}}</li>{{/each}}
+    {{#each manobras.especiais as |m|}}<li>{{m.nome}} — {{m.acao}}</li>{{/each}}
+  </ul>
+</section>

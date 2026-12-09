@@ -1,0 +1,45 @@
+{{!-- templates/hud/recursos.hbs — parte "recursos" do HUD --}}
+<section class="hud-recursos" aria-label="{{localize "SHINOBI.Recursos"}}">
+  {{#if actor}}
+    <h2 class="hud-nome">{{actor.name}}</h2>
+    <div class="recurso">
+      <span class="recurso-nome">{{localize "SHINOBI.Vitalidade"}}</span>
+      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.vitalidade.value}}" aria-valuemin="-99" aria-valuemax="{{system.recursos.vitalidade.max}}" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">
+        <span class="recurso-texto">{{system.recursos.vitalidade.value}} / {{system.recursos.vitalidade.max}}</span>
+      </div>
+      <p class="faixa-vitalidade">{{localize "SHINOBI.FaixaVitalidade"}}: <strong>{{faixaVitalidade}}</strong></p>
+    </div>
+    <div class="recurso">
+      <span class="recurso-nome">{{localize "SHINOBI.Chakra"}}</span>
+      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.chakra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.chakra.max}}" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}">
+        <span class="recurso-texto">{{system.recursos.chakra.value}} / {{system.recursos.chakra.max}}</span>
+      </div>
+    </div>
+    {{#if system.recursos.absorcao.max}}
+    <div class="recurso">
+      <span class="recurso-nome">{{localize "SHINOBI.Absorcao"}}</span>
+      <span class="recurso-texto">{{system.recursos.absorcao.value}} / {{system.recursos.absorcao.max}}</span>
+    </div>
+    {{/if}}
+    {{#if system.recursos.recursoExtra.nome}}
+    <div class="recurso">
+      <span class="recurso-nome">{{system.recursos.recursoExtra.nome}}</span>
+      <span class="recurso-texto">{{system.recursos.recursoExtra.value}} / {{system.recursos.recursoExtra.max}}</span>
+    </div>
+    {{/if}}
+    {{#if system.recursosEspeciais.ps.ativo}}
+    <div class="recurso">
+      <span class="recurso-nome">{{localize "SHINOBI.PontosSuika"}}</span>
+      <span class="recurso-texto">{{system.recursosEspeciais.ps.value}} / {{system.recursosEspeciais.ps.max}}</span>
+    </div>
+    {{/if}}
+    {{#if system.recursosEspeciais.pk.ativo}}
+    <div class="recurso">
+      <span class="recurso-nome">{{localize "SHINOBI.PontosKami"}}</span>
+      <span class="recurso-texto">{{system.recursosEspeciais.pk.value}} / {{system.recursosEspeciais.pk.max}}</span>
+    </div>
+    {{/if}}
+  {{else}}
+    <p>Selecione um token com um shinobi para exibir o HUD.</p>
+  {{/if}}
+</section>

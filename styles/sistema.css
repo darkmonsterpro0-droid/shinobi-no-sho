@@ -1,0 +1,317 @@
+/* styles/sistema.css — Shinobi no Sho (Foundry VTT v14)
+ * ---------------------------------------------------------------------------
+ * Tokens de cor/fonte do sistema. Regras aplicadas (estudo de
+ * acessibilidade/responsividade):
+ *  - WCAG 2.2 AA: texto normal >= 4,5:1, texto grande >= 3:1.
+ *    Texto #f2f0ea sobre fundo #14161a: contraste alto. Testar a paleta
+ *    com uma ferramenta de contraste antes de fixar as cores finais.
+ *  - Foco sempre visível: :focus-visible com contorno de 3px.
+ *  - Alvos clicáveis >= 24x24px (min-height nos botões).
+ *  - Layout a partir de 1024px (mínimo do Foundry); abaixo disso, colapsa
+ *    para uma coluna antes de encolher o texto. Nunca posição fixa em pixel
+ *    para ancorar o HUD: o posicionamento é do Foundry (janela), não do CSS.
+ *  - Respeita prefers-reduced-motion.
+ * ---------------------------------------------------------------------------
+ */
+
+:root {
+  --sns-bg: #14161a;
+  --sns-surface: #1e2126;
+  --sns-surface-2: #262a31;
+  --sns-border: #3a3f47;
+  --sns-text: #f2f0ea;
+  --sns-text-muted: #c9c6bd;
+  --sns-accent: #e8b64c;
+  --sns-accent-text: #1a1405;
+  --sns-danger: #e06c5a;
+  --sns-focus: #ffd166;
+  --sns-font: "Signika", "Palatino Linotype", sans-serif;
+  --sns-radius: 6px;
+}
+
+.shinobi-no-sho {
+  background: var(--sns-bg);
+  color: var(--sns-text);
+  font-family: var(--sns-font);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
+/* --- Foco visível (nunca remover sem substituto) --- */
+.shinobi-no-sho :focus-visible {
+  outline: 3px solid var(--sns-focus);
+  outline-offset: 2px;
+}
+
+/* --- Botões: alvo >= 24x24px, rótulo real, estados genuínos --- */
+.shinobi-no-sho button {
+  min-height: 24px;
+  min-width: 24px;
+  padding: 4px 10px;
+  background: var(--sns-surface-2);
+  color: var(--sns-text);
+  border: 1px solid var(--sns-border);
+  border-radius: var(--sns-radius);
+  cursor: pointer;
+  font: inherit;
+}
+
+.shinobi-no-sho button:hover {
+  background: #2f343d;
+}
+
+.shinobi-no-sho button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.shinobi-no-sho button[aria-selected="true"] {
+  background: var(--sns-accent);
+  color: var(--sns-accent-text);
+  border-color: var(--sns-accent);
+  font-weight: 700;
+}
+
+/* --- Campos --- */
+.shinobi-no-sho input,
+.shinobi-no-sho textarea,
+.shinobi-no-sho select {
+  background: var(--sns-surface);
+  color: var(--sns-text);
+  border: 1px solid var(--sns-border);
+  border-radius: var(--sns-radius);
+  padding: 4px 6px;
+  font: inherit;
+  min-height: 24px;
+}
+
+.shinobi-no-sho input[type="number"] {
+  width: 4.5em;
+}
+
+/* --- Ficha --- */
+.shinobi-no-sho .sheet-header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 8px;
+}
+
+.shinobi-no-sho .profile-img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid var(--sns-border);
+  border-radius: var(--sns-radius);
+  flex: none;
+}
+
+.shinobi-no-sho .header-fields {
+  flex: 1;
+  min-width: 0;
+}
+
+.shinobi-no-sho .charname input {
+  width: 100%;
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+.shinobi-no-sho .identidade {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+  margin-top: 8px;
+}
+
+.shinobi-no-sho .identidade label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  color: var(--sns-text-muted);
+  font-size: 0.85rem;
+}
+
+.shinobi-no-sho .recursos {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 0 8px 8px;
+}
+
+.shinobi-no-sho .recurso {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.shinobi-no-sho .recurso-nome {
+  font-weight: 700;
+  text-transform: capitalize;
+}
+
+.shinobi-no-sho .recurso-barra {
+  background: var(--sns-surface-2);
+  border: 1px solid var(--sns-border);
+  border-radius: var(--sns-radius);
+  min-height: 24px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.shinobi-no-sho .sheet-tabs {
+  display: flex;
+  gap: 4px;
+  padding: 0 8px;
+  border-bottom: 1px solid var(--sns-border);
+}
+
+.shinobi-no-sho .tab {
+  padding: 8px;
+}
+
+.shinobi-no-sho .item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shinobi-no-sho .item-list .item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 6px 4px;
+  border-bottom: 1px solid var(--sns-border);
+}
+
+.shinobi-no-sho .item-nome {
+  flex: 1;
+  min-width: 0;
+}
+
+.shinobi-no-sho .aviso-provisorio {
+  background: var(--sns-surface-2);
+  border: 1px solid var(--sns-accent);
+  border-radius: var(--sns-radius);
+  padding: 8px;
+  color: var(--sns-text);
+}
+
+.shinobi-no-sho .ajuda {
+  color: var(--sns-text-muted);
+  font-size: 0.85rem;
+}
+
+/* --- HUD de combate --- */
+.shinobi-no-sho.combat-hud {
+  width: 360px;
+  max-width: 100%;
+}
+
+.shinobi-no-sho .hud-recursos,
+.shinobi-no-sho .hud-jutsus,
+.shinobi-no-sho .hud-turno {
+  padding: 8px;
+}
+
+.shinobi-no-sho .hud-nome {
+  margin: 0 0 8px;
+  font-size: 1.1rem;
+}
+
+/* --- Utilitário de acessibilidade: só para leitor de tela --- */
+.shinobi-no-sho .sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  white-space: nowrap;
+}
+
+/* --- Responsividade: colapsar antes de encolher o texto --- */
+@media (max-width: 1023px) {
+  .shinobi-no-sho .identidade {
+    grid-template-columns: repeat(2, 1fr);
+  }
+  .shinobi-no-sho .recursos {
+    grid-template-columns: 1fr;
+  }
+  .shinobi-no-sho .sheet-tabs {
+    flex-wrap: wrap;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .shinobi-no-sho * {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* --- v0.2.0: ficha completa e HUD de combate --- */
+.shinobi-no-sho .atributo-list,
+.shinobi-no-sho .habilidade-list,
+.shinobi-no-sho .pericia-list,
+.shinobi-no-sho .social-list,
+.shinobi-no-sho .combate-resumo,
+.shinobi-no-sho .manobras,
+.shinobi-no-sho .condicao-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  gap: 0.25rem;
+}
+
+.shinobi-no-sho .atributo-list,
+.shinobi-no-sho .pericia-list { grid-template-columns: repeat(2, 1fr); }
+
+.shinobi-no-sho .atributo-list li,
+.shinobi-no-sho .habilidade-list li,
+.shinobi-no-sho .pericia-list li,
+.shinobi-no-sho .social-list li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.shinobi-no-sho .atributo-list input,
+.shinobi-no-sho .pericia-list input,
+.shinobi-no-sho .social-list input { width: 4rem; }
+
+.shinobi-no-sho .habilidade-list input { width: 3.5rem; }
+
+.shinobi-no-sho .faixa-vitalidade { font-size: 0.9rem; }
+
+.shinobi-no-sho .campo-linha {
+  display: flex;
+  gap: 1rem;
+  flex-wrap: wrap;
+}
+
+.shinobi-no-sho .condicao-list { grid-template-columns: repeat(3, 1fr); }
+
+.shinobi-no-sho .condicao-chip[aria-pressed="true"] {
+  outline: 2px solid var(--hatch-widget-accent, currentColor);
+  font-weight: bold;
+}
+
+.shinobi-no-sho .acoes-turno,
+.shinobi-no-sho .ataques,
+.shinobi-no-sho .defesas {
+  display: flex;
+  gap: 0.5rem;
+  flex-wrap: wrap;
+}
+
+.shinobi-no-sho .acoes-turno button[aria-pressed="true"] {
+  outline: 2px solid var(--hatch-widget-accent, currentColor);
+  text-decoration: line-through;
+}
+
+.shinobi-no-sho button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

@@ -1,29 +1,44 @@
 {
-  "id": "shinobi-no-sho",
-  "title": "Shinobi no Sho",
-  "description": "Sistema Shinobi no Sho para Foundry VTT 14, em português. Resumo calculado, evolução de atributos e condições do Livro Básico.",
-  "version": "0.9.4",
-  "compatibility": {
-    "minimum": "14",
-    "verified": "14.367",
-    "maximum": "14"
-  },
   "authors": [
     {
-      "name": "rocha"
+      "name": "Ricardo"
     }
   ],
+  "compatibility": {
+    "minimum": 14,
+    "verified": 14
+  },
+  "description": "Sistema Naruto — Shinobi no Sho para Foundry VTT v14. v1.0.0: nova linha — base v0.4.0 renumerada (quebra total de compatibilidade; a linha antiga 0.5.0–0.9.4 está arquivada na branch arquivo/0.9.4). Incremento Hijutsu — todos os hijutsus (19 clãs, 40 hijutsus) como Item hijutsu + compêndio, com regra clã-ou-hijutsu (LB p. 29) — Livro Básico 4.1.b + revisões do Guia Avançado 2026 e Jiton II do Vol. 2.",
+  "documentTypes": {
+    "Actor": {
+      "npc": {
+        "htmlFields": [
+          "biografia"
+        ]
+      },
+      "shinobi": {
+        "htmlFields": [
+          "biografia"
+        ]
+      }
+    },
+    "Item": {
+      "equipamento": {},
+      "hijutsu": {},
+      "jutsu": {},
+      "talento": {}
+    }
+  },
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v1.0.0/shinobi-no-sho-v1.0.0.zip",
   "esmodules": [
-    "src/main.mjs"
+    "module/main.mjs"
   ],
-  "styles": [
-    "styles/shinobi.css",
-    "styles/concept.css",
-    "styles/automation.css",
-    "styles/character-sheet.css",
-    "styles/extra-resources.css",
-    "styles/shinobi-manga.css"
-  ],
+  "grid": {
+    "distance": 1,
+    "units": "m"
+  },
+  "id": "shinobi-no-sho",
+  "initiative": "1d8 + @atributos.agi.valor + @pericias.prontidao.valor",
   "languages": [
     {
       "lang": "pt-BR",
@@ -31,31 +46,31 @@
       "path": "lang/pt-BR.json"
     }
   ],
-  "documentTypes": {
-    "Actor": {
-      "character": {},
-      "creature": {},
-      "puppet": {}
-    },
-    "Item": {
-      "power": {},
-      "aptitude": {},
-      "technique": {},
-      "equipment": {},
-      "device": {}
-    }
-  },
-  "grid": {
-    "distance": 1,
-    "units": "m"
-  },
-  "primaryTokenAttribute": "resources.vitality",
-  "secondaryTokenAttribute": "resources.chakra",
-  "socket": false,
-  "packs": [],
-  "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
   "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/system.json",
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v0.9.4/shinobi-no-sho-v0.9.4.zip",
-  "bugs": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/issues",
-  "changelog": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/blob/main/CHANGELOG.md"
+  "packs": [
+    {
+      "label": "Jutsus",
+      "name": "jutsus",
+      "type": "Item"
+    },
+    {
+      "label": "Equipamentos",
+      "name": "equipamentos",
+      "type": "Item"
+    },
+    {
+      "label": "Hijutsus",
+      "name": "hijutsus",
+      "type": "Item"
+    }
+  ],
+  "primaryTokenAttribute": "recursos.vitalidade",
+  "secondaryTokenAttribute": "recursos.chakra",
+  "socket": false,
+  "styles": [
+    "styles/sistema.css"
+  ],
+  "title": "Shinobi no Sho",
+  "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
+  "version": "1.0.0"
 }

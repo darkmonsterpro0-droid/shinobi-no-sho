@@ -1,0 +1,94 @@
+/**
+ * main.mjs — Ponto de entrada do sistema Shinobi no Sho (Foundry VTT v14)
+ * ---------------------------------------------------------------------------
+ * Declarado em system.json > "esmodules".
+ * Ordem dos hooks: init → setup → ready.
+ *  - init:  só CONFIG, data models, classes, fichas, iniciativa, condições.
+ *  - setup: localização extra / API pública do sistema.
+ *  - ready: mundo carregado — listeners globais e HUD.
+ * ---------------------------------------------------------------------------
+ */
+
+import * as CONFIG_SNS from "./config.mjs";
+import { INITIATIVE_FORMULA, CONDICOES } from "./config.mjs";
+import { ShinobiActor, ShinobiItem } from "./documents.mjs";
+import { ShinobiData, NpcData } from "./data/actor.mjs";
+import { JutsuData, EquipamentoData, TalentoData, HijutsuData } from "./data/item.mjs";
+import { ShinobiSheet } from "./sheets/actor-sheet.mjs";
+import { ShinobiItemSheet } from "./sheets/item-sheet.mjs";
+import { CombatHud } from "./hud/combat-hud.mjs";
+
+Hooks.once("init", () => {
+  // Classes de documento customizadas.
+  CONFIG.Actor.documentClass = ShinobiActor;
+  CONFIG.Item.documentClass = ShinobiItem;
+
+  // DataModels — o manifesto (system.json > documentTypes) declara os
+  // tipos; aqui eles ganham schema, defaults e validação.
+  Object.assign(CONFIG.Actor.dataModels, { shinobi: ShinobiData, npc: NpcData });
+  Object.assign(CONFIG.Item.dataModels, {
+    jutsu: JutsuData,
+    equipamento: EquipamentoData,
+    talento: TalentoData,
+    hijutsu: HijutsuData
+  });
+
+  // Fichas. Na v14 não há ficha padrão do core para desregistrar.
+  foundry.documents.collections.Actors.registerSheet("shinobi-no-sho", ShinobiSheet, {
+    types: ["shinobi", "npc"],
+    makeDefault: true,
+    label: "SHINOBI.Sheet.Shinobi"
+  });
+  foundry.documents.collections.Items.registerSheet("shinobi-no-sho", ShinobiItemSheet, {
+    types: ["jutsu", "equipamento", "talento", "hijutsu"],
+    makeDefault: true,
+    label: "SHINOBI.Sheet.Jutsu"
+  });
+
+  // Iniciativa: 1d8 + Agilidade + Prontidão (LB p. 253).
+  CONFIG.Combat.initiative = { formula: INITIATIVE_FORMULA, decimals: 2 };
+
+  // Condições do sistema (LB p. 275–278) — v14: chaveado por id,
+  // adicionar por id, nunca substituir o array inteiro.
+  // TODO: ícones próprios por condição — por enquanto, ícone genérico
+  // do core; trocar quando houver arte do sistema.
+  for (const condicao of CONDICOES) {
+    CONFIG.statusEffects.push({
+      id: `sns-${condicao.id}`,
+      name: condicao.nome,
+      img: "icons/svg/aura.svg"
+    });
+  }
+});
+
+Hooks.once("setup", () => {
+  // API pública do sistema (para macros e outros módulos).
+  game.system.shinobi = { CombatHud, config: CONFIG_SNS };
+});
+
+Hooks.once("ready", () => {
+  // HUD de combate: re-renderiza só a parte afetada quando o Actor muda.
+  Hooks.on("updateActor", (actor) => {
+    if (CombatHud.instance?.actor?.id === actor.id) {
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "condicoes"] });
+    }
+  });
+
+  // Nova rodada: as ações do turno voltam (LB p. 254–255 — ações são
+  // recebidas no início de cada rodada). Kawarimi só volta numa cena
+  // nova (1×/cena, LB p. 123–125).
+  Hooks.on("updateCombat", (combat) => {
+    if (!CombatHud.instance) return;
+    if (!combat?.active) {
+      CombatHud.instance.resetarCena();
+    } else {
+      CombatHud.instance.sincronizarRodada(combat.round);
+    }
+    CombatHud.instance.render({ parts: ["turno"] });
+  });
+
+  Hooks.on("controlToken", (token, controlled) => {
+    if (!controlled || !token?.actor) return;
+    if (CombatHud.instance) CombatHud.instance.setActor(token.actor);
+  });
+});
