@@ -159,6 +159,12 @@
   align-items: center;
   justify-content: center;
 }
+/* v1.9.0 — barra do Recurso Extra usa a cor da planilha (HEX "E74C 3C"
+ * por padrão, editável na aba Configurações). */
+.shinobi-no-sho .recurso-barra[style*="--cor-recurso-extra"] {
+  background: var(--cor-recurso-extra);
+  color: #fff;
+}
 
 .shinobi-no-sho .sheet-tabs {
   display: flex;
@@ -314,4 +320,35 @@
 .shinobi-no-sho button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
+}
+
+/* --- Databook (v1.8.0) — Mapa de Poder (radar) --- */
+/* O radar é informação: os valores estão também na tabela abaixo e no
+ * texto-resumo (aria-label e parágrafo), nunca só na forma/cor. */
+.shinobi-no-sho .databook-radar {
+  display: block;
+  width: 200px;
+  height: 200px;
+  max-width: 100%;
+  margin: 0.5rem auto;
+}
+.shinobi-no-sho .databook-radar-grade {
+  fill: none;
+  stroke: var(--sns-border);
+  stroke-width: 1;
+}
+.shinobi-no-sho .databook-radar-valor {
+  fill: var(--sns-accent);
+  fill-opacity: 0.35;
+  stroke: var(--sns-accent);
+  stroke-width: 2;
+}
+.shinobi-no-sho .databook-resumo p {
+  margin: 0.25rem 0;
+}
+.shinobi-no-sho .databook-biografia {
+  border: 1px solid var(--sns-border);
+  border-radius: var(--sns-radius);
+  padding: 0.5rem;
+  margin: 0.5rem 0;
 }

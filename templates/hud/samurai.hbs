@@ -1,0 +1,46 @@
+{{!-- templates/hud/samurai.hbs — parte "samurai" do HUD: só o uso em combate --}}
+{{!-- Regras: Livro de Hijutsus 4.1.b, p. 75–78. O catálogo completo das
+     9 aptidões restritas vive na ficha (aba Clã/Hijutsu) — aqui só os
+     botões. Impedir Selos e Seguir Passo (v2.3.0) ficam na parte
+     "poderes"; aqui só as 7 da v2.5.0. O Dano de Arma da espada é
+     informado pelo jogador — o sistema não sabe sozinho qual espada
+     está empunhada. A Lâmina de Chakra não tem estado guardado no
+     ator: o jogador marca "Lâmina de Chakra ativa" quando for usar o
+     Corte de Chakra ou o Hadan. --}}
+<section class="hud-samurai" aria-label="{{localize "SHINOBI.Hud.Samurai"}}">
+  <h2>{{localize "SHINOBI.Hud.Samurai"}}</h2>
+  {{#if samurai.tem}}
+  <p class="ajuda">{{#each samurai.aptidoes as |a|}}{{#if a.tem}}✓ {{a.nome}}{{else}}— {{a.nome}}{{/if}}{{#unless @last}} · {{/unless}}{{/each}}</p>
+  {{#if samurai.avisos.length}}
+  <p class="aviso" role="alert">{{#each samurai.avisos as |aviso|}}{{aviso}} {{/each}}</p>
+  {{/if}}
+  <p class="ajuda"><label>{{localize "SHINOBI.DanoArmaEspada"}} <input type="number" data-dano-arma value="0" min="0" max="20" /></label>
+    <label><input type="checkbox" data-lamina-ativa /> {{localize "SHINOBI.LaminaAtiva"}}</label></p>
+  {{#if samurai.temSabreSamurai}}
+  <p><button type="button" data-action="laminaChakra">{{localize "SHINOBI.LaminaChakra"}}</button>
+    <button type="button" data-action="corteChakra">{{localize "SHINOBI.CorteChakra"}}</button>
+    <label><input type="checkbox" data-duas-espadas /> {{localize "SHINOBI.DuasEspadas"}}</label></p>
+  {{/if}}
+  {{#if samurai.temIaido}}
+  <p><button type="button" data-action="corteRapido">{{localize "SHINOBI.CorteRapido"}}</button>
+    <label><input type="checkbox" data-katana /> {{localize "SHINOBI.Katana"}}</label></p>
+  {{/if}}
+  {{#if samurai.temYojinbo}}
+  <p><button type="button" data-action="yojinbo">{{localize "SHINOBI.Yojinbo"}}</button></p>
+  {{/if}}
+  {{#if samurai.temIssen}}
+  <p><button type="button" data-action="hadan">{{localize "SHINOBI.Hadan"}}</button></p>
+  {{/if}}
+  {{#if samurai.temIaigiri}}
+  <p><button type="button" data-action="iaigiri">{{localize "SHINOBI.Iaigiri"}}</button></p>
+  {{/if}}
+  {{#if samurai.temEspadachim}}
+  <p><button type="button" data-action="apararLamina">{{localize "SHINOBI.ApararLamina"}}</button></p>
+  {{/if}}
+  {{#if samurai.temArmaduraSamurai}}
+  <p class="ajuda">{{localize "SHINOBI.ArmaduraSamuraiNota"}}</p>
+  {{/if}}
+  {{else}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.SemSamurai"}}</p>
+  {{/if}}
+</section>

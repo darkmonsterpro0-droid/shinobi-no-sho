@@ -24,16 +24,21 @@
     {{#if system.recursos.recursoExtra.nome}}
     <div class="recurso">
       <span class="recurso-nome">{{system.recursos.recursoExtra.nome}}</span>
-      <span class="recurso-texto">{{system.recursos.recursoExtra.value}} / {{system.recursos.recursoExtra.max}}</span>
+      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.recursoExtra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.recursoExtra.max}}" aria-label="{{system.recursos.recursoExtra.nome}} {{system.recursos.recursoExtra.value}} de {{system.recursos.recursoExtra.max}}" style="--cor-recurso-extra: {{system.recursos.recursoExtra.cor}}">
+        <span class="recurso-texto">{{system.recursos.recursoExtra.value}} / {{system.recursos.recursoExtra.max}}</span>
+      </div>
     </div>
     {{/if}}
-    {{#if system.recursosEspeciais.ps.ativo}}
+    {{!-- v1.9.0 — o recurso especial aparece quando o máx. é maior que 0,
+      ou seja, quando está ativo (manual ou automático pela posse do
+      hijutsu/aptidão/clã). O HUD não tem controle próprio aqui. --}}
+    {{#if system.recursosEspeciais.ps.max}}
     <div class="recurso">
       <span class="recurso-nome">{{localize "SHINOBI.PontosSuika"}}</span>
       <span class="recurso-texto">{{system.recursosEspeciais.ps.value}} / {{system.recursosEspeciais.ps.max}}</span>
     </div>
     {{/if}}
-    {{#if system.recursosEspeciais.pk.ativo}}
+    {{#if system.recursosEspeciais.pk.max}}
     <div class="recurso">
       <span class="recurso-nome">{{localize "SHINOBI.PontosKami"}}</span>
       <span class="recurso-texto">{{system.recursosEspeciais.pk.value}} / {{system.recursosEspeciais.pk.max}}</span>

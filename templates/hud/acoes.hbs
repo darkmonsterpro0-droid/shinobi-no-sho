@@ -21,12 +21,15 @@
   <div class="defesas">
     <button type="button" data-action="defenderBloqueio">{{localize "SHINOBI.Bloqueio"}} (CC)</button>
     <button type="button" data-action="defenderAntecipar">{{localize "SHINOBI.Antecipar"}} (LM)</button>
-    <button type="button" data-action="defenderTecnica">{{localize "SHINOBI.DefenderTecnica"}} (LM)</button>
+    {{#if temEsquivaDeRisco}}
+    <button type="button" data-action="defenderEsquivaRisco">{{localize "SHINOBI.EsquivaDeRisco"}} (ESQ)</button>
+    {{/if}}
   </div>
   <button type="button" data-action="usarKawarimi" {{#if kawarimiUsado}}disabled{{/if}}>{{localize "SHINOBI.Kawarimi"}}{{#if kawarimiUsado}} — {{localize "SHINOBI.Hud.KawarimiUsado"}}{{/if}}</button>
 
   <h3>{{localize "SHINOBI.Hud.Movimento"}}</h3>
-  <p>{{localize "SHINOBI.Deslocamento"}}: {{deslocamento}} m · {{localize "SHINOBI.Hud.PassoSeguro"}}</p>
+  <p>{{localize "SHINOBI.Deslocamento"}}: {{deslocamento}} m{{#if deslocamentoVelocista}} · {{localize "SHINOBI.Hud.DeslocamentoVelocista"}}: {{deslocamentoVelocista}} m{{/if}} · {{localize "SHINOBI.Hud.PassoSeguro"}}</p>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AtaquesOportunos"}}: {{ataquesOportunos}} / {{localize "SHINOBI.Hud.Rodada"}}</p>
 
   <h3>{{localize "SHINOBI.Hud.Manobras"}}</h3>
   <ul class="manobras">

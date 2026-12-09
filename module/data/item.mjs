@@ -56,6 +56,8 @@ export class JutsuData extends BaseItemData {
     /** Dano de arma (p/ corporal/distância) ou dano fixo (p/ "fixo"). */
     schema.danoArma = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
     schema.danoFixo = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
+    /** Id do efeito no catálogo PODERES_COMUNS (v2.7.0) — "" = técnica fora do catálogo (ex.: jutsus básicos). */
+    schema.efeitoId = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.selos = new fields.BooleanField({ required: true, initial: true });
     return schema;
   }
@@ -85,6 +87,31 @@ export class EquipamentoData extends BaseItemData {
      */
     schema.absorcao = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
     schema.penalidade = new fields.NumberField({ required: true, integer: true, initial: 0, min: -9, max: 0 });
+    /**
+     * v1.2.0 — Armas de Fogo (GAS p. 56–58). `armaFogoId` liga o item
+     * ao catálogo ARMAS_DE_FOGO (config.mjs) — "" = não é arma de fogo.
+     * `danificada`: arma com Falha de Pólvora (−1 em CD; outra falha
+     * a destrói permanentemente — GAS p. 56–57). `carregada`: a arma
+     * precisa ser recarregada (ação de movimento, 1 munição) para
+     * disparar; cada disparo a deixa descarregada (GAS p. 56).
+     * `modificada`: Armamento Pesado (GAS p. 13–15) — após 8 h de
+     * trabalho, +1 de Dano de Arma; só o usuário tem proficiência.
+     */
+    schema.armaFogoId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.danificada = new fields.BooleanField({ required: true, initial: false });
+    schema.carregada = new fields.BooleanField({ required: true, initial: false });
+    schema.modificada = new fields.BooleanField({ required: true, initial: false });
+    /**
+     * v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
+     * LB p. 130, 134–135). `ferramentaId` liga o item ao catálogo
+     * FERRAMENTAS_UTILITARIAS (config.mjs) — "" = não é ferramenta
+     * utilitária. A quantidade do item é o estoque (ex.: 6 bombas);
+     * cada uso consome a quantidade que o livro diz (ver documents.mjs
+     * `rollUsarFerramenta()`).
+     */
+    schema.ferramentaId = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** O que NÃO CONSTA nos livros para este equipamento (fonte do que falta) — v1.3.0. */
+    schema.todo = new fields.StringField({ required: true, blank: true, initial: "" });
     return schema;
   }
 }
@@ -93,6 +120,14 @@ export class EquipamentoData extends BaseItemData {
  * Talento — Aptidão (LB p. 56–83) ou habilidade de clã/hijutsu.
  * Aptidões adicionais custam 2 pontos de poder cada (LB p. 56);
  * 3 aptidões gratuitas na criação (LB p. 20).
+ * v1.1.0 — Aptidões de Combate: os campos novos ligam o item ao
+ * catálogo APTIDOES_COMBATE (config.mjs) — id, categoria escolhida
+ * (ex.: Especialista: Armas de Disparo; Usar Arma: Katana), nível
+ * (1 ou 2, p/ aptidões evolutivas), fonte e `todo`. `gratuita`
+ * marca se esta é uma das 3 gratuitas da criação; as demais custam
+ * 2 pontos de poder (a conta vive em documents.mjs, custoAptidoesPP).
+ * Itens antigos (só tipo/origem/custo) continuam válidos: os campos
+ * novos têm valor inicial vazio e a ficha os completa à mão.
  */
 export class TalentoData extends BaseItemData {
   static defineSchema() {
@@ -100,6 +135,20 @@ export class TalentoData extends BaseItemData {
     schema.tipo = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.origem = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.custo = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Id no catálogo APTIDOES_COMBATE ("" = aptidão fora do catálogo). */
+    schema.aptidaoId = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Categoria escolhida (ex.: "Armas de Disparo", "Katana", "Ninpou"). */
+    schema.categoria = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Nível da aptidão: 1, ou 2 nas evolutivas (ex.: Trespassar, Lutar às Cegas). */
+    schema.nivel = new fields.NumberField({ required: true, integer: true, initial: 1, min: 1, max: 2 });
+    /** Pré-requisitos em texto (a versão estruturada vive no catálogo). */
+    schema.preRequisitos = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Fonte da regra: "LB p. 56–83" ou "GAS p. 23–30". */
+    schema.fonte = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** O que NÃO CONSTA nos livros para esta aptidão (fonte do que falta). */
+    schema.todo = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Uma das 3 gratuitas da criação (LB p. 20) — as demais custam 2 PP. */
+    schema.gratuita = new fields.BooleanField({ required: true, initial: false });
     return schema;
   }
 }
@@ -133,12 +182,18 @@ export class HijutsuData extends BaseItemData {
     schema.preRequisitos = new fields.StringField({ required: true, blank: true, initial: "" });
     /** Recurso especial associado: "ps" | "pk" | "senjutsu" | "kujaku" | "jiongu" | "". */
     schema.recursoEspecial = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** Modo do Jinchuuriki: "" | "presenca" | "manto" | "modo" | "forma" (H1 p. 22–52). */
+    /** Modo do Jinchuuriki: "" | "presenca" | "manto" | "modo" | "forma" | "kurama" (H1 p. 22–52). */
     schema.modoJinchuuriki = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Bijuu do Jinchuuriki: "" | "ichibi" | "nibi" | "sanbi" | "yonbi" | "gobi" | "rokubi" | "nanabi" | "hachibi" | "kyuubi" (H1 p. 29–52). */
+    schema.bijuu = new fields.StringField({ required: true, blank: true, initial: "" });
     /** Ação para usar (ex.: "Padrão", "Parcial", "Livre"). */
     schema.acao = new fields.StringField({ required: true, blank: true, initial: "Padrão" });
     /** Fonte da regra: "LB p. 213; H1 p. 22–52". */
     schema.fonte = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Livro de origem: "LB" | "GAS" | "H1" | "H2" (v2.4.0 — divisão por livro). */
+    schema.livro = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Resumo textual das atualizações posteriores (revisão/complemento/substituição) — "" quando não há (v2.4.0). */
+    schema.atualizacao = new fields.StringField({ required: true, blank: true, initial: "" });
     /** O que NÃO CONSTA nos livros para este hijutsu (com a fonte do que falta). */
     schema.todo = new fields.StringField({ required: true, blank: true, initial: "" });
     return schema;

@@ -23,6 +23,8 @@
     <datalist id="lista-danos"><option value="corporal">(For÷2) + arma</option><option value="distancia">(Des÷2) + arma</option><option value="ninpou">(Esp÷2) + nível</option><option value="fixo">dano fixo</option></datalist>
     <label>{{localize "SHINOBI.DanoArma"}} <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" /></label>
     <label>{{localize "SHINOBI.DanoFixo"}} <input name="system.danoFixo" type="number" min="0" step="1" value="{{system.danoFixo}}" /></label>
+    <label>{{localize "SHINOBI.EfeitoComum"}} <input name="system.efeitoId" type="text" value="{{system.efeitoId}}" /></label>
+    <p class="ajuda">{{localize "SHINOBI.EfeitoComumNota"}}</p>
     <label><input name="system.selos" type="checkbox" {{checked system.selos}} /> {{localize "SHINOBI.SelosMao"}}</label>
   </section>
   {{/if}}
@@ -41,9 +43,17 @@
     <label>{{localize "SHINOBI.RecursoEspecial"}} <input name="system.recursoEspecial" type="text" value="{{system.recursoEspecial}}" list="lista-recursos-hijutsu" /></label>
     <datalist id="lista-recursos-hijutsu"><option value="ps">PS — Pontos Suika</option><option value="pk">PK — Pontos Kami</option><option value="senjutsu">Chakra Senjutsu</option><option value="kujaku">Pontos de Saúde (Kujaku)</option><option value="jiongu">Corações (Jiongu)</option></datalist>
     <label>{{localize "SHINOBI.ModoJinchuuriki"}} <input name="system.modoJinchuuriki" type="text" value="{{system.modoJinchuuriki}}" list="lista-modos-bijuu" /></label>
-    <datalist id="lista-modos-bijuu"><option value="presenca">Presença Bijuu</option><option value="manto">Manto Bijuu</option><option value="modo">Modo Bijuu</option><option value="forma">Forma Bijuu</option></datalist>
+    <datalist id="lista-modos-bijuu"><option value="presenca">Presença Bijuu</option><option value="manto">Manto Bijuu</option><option value="modo">Modo Bijuu</option><option value="forma">Forma Bijuu</option><option value="kurama">Modo Kurama (só Kyuubi Nv 10)</option></datalist>
+    {{#if (eq item.name "Jinchuuriki")}}
+    <label>{{localize "SHINOBI.BijuuJinchuuriki"}} <input name="system.bijuu" type="text" value="{{system.bijuu}}" list="lista-bijuus" /></label>
+    <datalist id="lista-bijuus"><option value="ichibi">Ichibi — Shukaku</option><option value="nibi">Nibi — Matatabi</option><option value="sanbi">Sanbi — Isobu</option><option value="yonbi">Yonbi — Son Goku</option><option value="gobi">Gobi — Kokuō</option><option value="rokubi">Rokubi — Saiken</option><option value="nanabi">Nanabi — Chōmei</option><option value="hachibi">Hachibi — Gyūki</option><option value="kyuubi">Kyuubi — Kurama</option></datalist>
+    <p class="ajuda">{{localize "SHINOBI.BijuuNota"}}</p>
+    {{/if}}
     <label>{{localize "SHINOBI.Efeitos"}} <input name="system.efeitos" type="text" value="{{system.efeitos}}" /></label>
     <label>{{localize "SHINOBI.Fonte"}} <input name="system.fonte" type="text" value="{{system.fonte}}" /></label>
+    <label>{{localize "SHINOBI.Livro"}} <input name="system.livro" type="text" value="{{system.livro}}" list="lista-livros" /></label>
+    <datalist id="lista-livros"><option value="LB">Livro Básico 4.1.b</option><option value="GAS">Guia Avançado — Edição 10 Anos</option><option value="H1">Livro de Hijutsus 4.1.b</option><option value="H2">Livro de Hijutsus Vol 2 (2026)</option></datalist>
+    <label>{{localize "SHINOBI.Atualizacao"}} <input name="system.atualizacao" type="text" value="{{system.atualizacao}}" /></label>
     <label>{{localize "SHINOBI.NaoConsta"}} <input name="system.todo" type="text" value="{{system.todo}}" /></label>
     <p class="ajuda">{{localize "SHINOBI.HijutsuTodoNota"}}</p>
   </section>
@@ -62,6 +72,19 @@
     <label>{{localize "SHINOBI.Absorcao"}} <input name="system.absorcao" type="number" min="0" step="1" value="{{system.absorcao}}" /></label>
     <label>{{localize "SHINOBI.Penalidade"}} <input name="system.penalidade" type="number" max="0" step="1" value="{{system.penalidade}}" /></label>
     <p class="ajuda">{{localize "SHINOBI.ArmaduraNota"}}</p>
+    <label>{{localize "SHINOBI.ArmaFogoCatalogo"}} <input name="system.armaFogoId" type="text" value="{{system.armaFogoId}}" list="lista-armas-fogo" /></label>
+    <datalist id="lista-armas-fogo">
+      {{#each armasFogo as |arma|}}<option value="{{arma.id}}">{{arma.nome}} — {{arma.fonte}}</option>{{/each}}
+    </datalist>
+    <label><input name="system.carregada" type="checkbox" {{checked system.carregada}} /> {{localize "SHINOBI.Carregada"}}</label>
+    <label><input name="system.danificada" type="checkbox" {{checked system.danificada}} /> {{localize "SHINOBI.Danificada"}}</label>
+    <label><input name="system.modificada" type="checkbox" {{checked system.modificada}} /> {{localize "SHINOBI.Modificada"}}</label>
+    <p class="ajuda">{{localize "SHINOBI.ArmaFogoNota"}}</p>
+    <label>{{localize "SHINOBI.FerramentaCatalogo"}} <input name="system.ferramentaId" type="text" value="{{system.ferramentaId}}" list="lista-ferramentas" /></label>
+    <datalist id="lista-ferramentas">
+      {{#each ferramentas as |ferramenta|}}<option value="{{ferramenta.id}}">{{ferramenta.nome}} — {{ferramenta.fonte}}</option>{{/each}}
+    </datalist>
+    <p class="ajuda">{{localize "SHINOBI.FerramentaNota"}}</p>
   </section>
   {{/if}}
 
@@ -70,6 +93,19 @@
     <label>{{localize "SHINOBI.Tipo"}} <input name="system.tipo" type="text" value="{{system.tipo}}" /></label>
     <label>{{localize "SHINOBI.Origem"}} <input name="system.origem" type="text" value="{{system.origem}}" /></label>
     <label>{{localize "SHINOBI.Custo"}} <input name="system.custo" type="text" value="{{system.custo}}" /></label>
+    <label>{{localize "SHINOBI.AptidaoCatalogo"}} <input name="system.aptidaoId" type="text" value="{{system.aptidaoId}}" list="lista-aptidoes-combate" /></label>
+    <datalist id="lista-aptidoes-combate">
+      {{#each aptidoesCombate as |apt|}}<option value="{{apt.id}}">{{apt.nome}} — {{apt.fonte}}</option>{{/each}}
+      {{#each aptidoesSaika as |apt|}}<option value="{{apt.id}}">{{apt.nome}} ({{localize "SHINOBI.Restrita"}}) — {{apt.fonte}}</option>{{/each}}
+    </datalist>
+    <label>{{localize "SHINOBI.Categoria"}} <input name="system.categoria" type="text" value="{{system.categoria}}" /></label>
+    <p class="ajuda">{{localize "SHINOBI.CategoriaNota"}}</p>
+    <label>{{localize "SHINOBI.Nivel"}} <input name="system.nivel" type="number" min="1" max="2" step="1" value="{{system.nivel}}" /></label>
+    <label>{{localize "SHINOBI.PreRequisitos"}} <input name="system.preRequisitos" type="text" value="{{system.preRequisitos}}" /></label>
+    <label>{{localize "SHINOBI.Fonte"}} <input name="system.fonte" type="text" value="{{system.fonte}}" /></label>
+    <label>{{localize "SHINOBI.NaoConsta"}} <input name="system.todo" type="text" value="{{system.todo}}" /></label>
+    <label><input name="system.gratuita" type="checkbox" {{checked system.gratuita}} /> {{localize "SHINOBI.AptidaoGratuita"}}</label>
+    <p class="ajuda">{{localize "SHINOBI.AptidaoGratuitaNota"}}</p>
   </section>
   {{/if}}
 

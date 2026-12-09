@@ -1,0 +1,491 @@
+{{!-- templates/hud/manobras.hbs — parte "manobras" do HUD: só o uso em combate --}}
+{{!-- O catálogo vive no config (MANOBRAS_DETALHES) e na TABELA-REGRAS.md — aqui só os botões. --}}
+{{!-- Regras: GAS p. 86 (Avaliar, Auxiliar Aliado, Disparar*, Evadir*), GAS p. 23–30 (Avaliador do Perigo, Auxiliador Especialista, Fuuma Shuriken, Combate Defensivo), GAS p. 32–33 (Desarme à Distância, Flechada no Joelho), GAS p. 57–58 (Criar Arma Nv 6 p/ armas de fogo), LB p. 37 (Prestar Ajuda), LB p. 95–96 (Criar Arma), LB p. 132 (Kousen), LB p. 261–268 (manobras de combate restantes — v2.6.0). --}}
+<section class="hud-manobras" aria-label="{{localize "SHINOBI.Hud.Manobras"}}">
+  <h2>{{localize "SHINOBI.Hud.Manobras"}}</h2>
+
+  {{!-- Postura (LB p. 265): Lutar na Defensiva / Defesa Total --}}
+  <h3>{{localize "SHINOBI.Manobras.Postura"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.PosturaNota"}}</p>
+  <p class="ajuda">{{localize "SHINOBI.Hud.PosturaAtual"}}:
+    {{#if (eq postura "defensiva")}}{{localize "SHINOBI.Hud.PosturaDefensiva"}}
+    {{else if (eq postura "defesaTotal")}}{{localize "SHINOBI.Hud.PosturaDefesaTotal"}}
+    {{else}}{{localize "SHINOBI.Hud.PosturaNenhuma"}}{{/if}}
+  </p>
+  <div class="item">
+    <button type="button" data-action="lutarDefensiva">{{localize "SHINOBI.Manobras.LutarDefensiva"}}</button>
+    <button type="button" data-action="defesaTotal">{{localize "SHINOBI.Manobras.DefesaTotal"}}</button>
+    {{#unless (eq postura "nenhuma")}}
+    <button type="button" data-action="encerrarPostura">{{localize "SHINOBI.Manobras.EncerrarPostura"}}</button>
+    {{/unless}}
+  </div>
+
+  {{!-- Flanquear (LB p. 263): −1 na defesa do alvo contra ataque corporal --}}
+  <div class="item">
+    <label><input type="checkbox" data-flanqueando> {{localize "SHINOBI.Manobras.Flanqueando"}}</label>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.Hud.FlanquearNota"}}</p>
+
+  {{!-- Ataque Oportuno (LB p. 261) --}}
+  <h3>{{localize "SHINOBI.Manobras.AtaqueOportuno"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AtaqueOportunoNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.DanoArma"}}
+      <input type="number" data-oportuno-dano min="0" step="1" value="0">
+    </label>
+    <button type="button" data-action="ataqueOportuno" {{#if ataqueOportunoUsado}}disabled{{/if}}>{{localize "SHINOBI.Manobras.AtaqueOportuno"}}{{#if ataqueOportunoUsado}} — {{localize "SHINOBI.Hud.AtaqueOportunoUsado"}}{{/if}}</button>
+  </div>
+
+  {{!-- Ataque Furtivo (LB p. 261) --}}
+  <h3>{{localize "SHINOBI.Manobras.AtaqueFurtivo"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AtaqueFurtivoNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.TipoAtaque"}}
+      <select data-furtivo-tipo>
+        <option value="cc">{{localize "SHINOBI.Manobras.Corporal"}}</option>
+        <option value="cd">{{localize "SHINOBI.Manobras.Distancia"}}</option>
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.DanoArma"}}
+      <input type="number" data-furtivo-dano min="0" step="1" value="0">
+    </label>
+    <button type="button" data-action="ataqueFurtivo">{{localize "SHINOBI.Manobras.AtaqueFurtivo"}}</button>
+  </div>
+
+  {{!-- Atrasar Iniciativa (LB p. 262) --}}
+  <h3>{{localize "SHINOBI.Manobras.AtrasarIniciativa"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AtrasarIniciativaNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.NovaIniciativa"}}
+      <input type="number" data-atrasar-valor step="1" value="0">
+    </label>
+    <button type="button" data-action="atrasarIniciativa">{{localize "SHINOBI.Manobras.AtrasarIniciativa"}}</button>
+  </div>
+
+  {{!-- Deslocamento (LB p. 262) --}}
+  <h3>{{localize "SHINOBI.Manobras.Deslocamento"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.DeslocamentoNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.Terreno"}}
+      <select data-deslocamento-terreno>
+        <option value="normal">{{localize "SHINOBI.Manobras.TerrenoNormal"}}</option>
+        <option value="nadar">{{localize "SHINOBI.Manobras.Nadar"}}</option>
+        <option value="escalar">{{localize "SHINOBI.Manobras.Escalar"}}</option>
+        <option value="rastejar">{{localize "SHINOBI.Manobras.Rastejar"}}</option>
+      </select>
+    </label>
+    <button type="button" data-action="deslocamento">{{localize "SHINOBI.Manobras.Deslocamento"}}</button>
+  </div>
+
+  {{!-- Disparar (LB p. 262; GAS p. 86) --}}
+  {{#if equipamentos.length}}
+  <h3>{{localize "SHINOBI.Manobras.Disparar"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.DispararNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.ArmaUsada"}}
+      <select data-arma-disparo>
+        {{#each equipamentos as |eq|}}
+        <option value="{{eq.id}}">{{eq.name}}</option>
+        {{/each}}
+      </select>
+    </label>
+    <label><input type="checkbox" data-disparar-inimigo> {{localize "SHINOBI.Manobras.InimigoProximo"}}</label>
+    <label>{{localize "SHINOBI.Manobras.IncrementosAlcance"}}
+      <input type="number" data-disparar-incrementos min="0" step="1" value="0">
+    </label>
+    <button type="button" data-action="disparar">{{localize "SHINOBI.Manobras.Disparar"}}</button>
+  </div>
+  {{/if}}
+
+  {{!-- Fintar (LB p. 263) --}}
+  <h3>{{localize "SHINOBI.Manobras.Fintar"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.FintarNota"}}</p>
+  <div class="item">
+    <label><input type="checkbox" data-fintar-aliado> {{localize "SHINOBI.Manobras.ParaAliado"}}</label>
+    <label>{{localize "SHINOBI.Manobras.ProntidaoAlvo"}}
+      <input type="number" data-fintar-prontidao min="0" step="1" placeholder="—">
+    </label>
+    <button type="button" data-action="fintar" {{#if fintarUsada}}disabled{{/if}}>{{localize "SHINOBI.Manobras.Fintar"}}{{#if fintarUsada}} — {{localize "SHINOBI.Hud.FintarUsada"}}{{/if}}</button>
+  </div>
+
+  {{!-- Golpe de Misericórdia (LB p. 263) --}}
+  <h3>{{localize "SHINOBI.Manobras.GolpeMisericordia"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.GolpeMisericordiaNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.TipoAtaque"}}
+      <select data-misericordia-tipo>
+        <option value="cc">{{localize "SHINOBI.Manobras.Corporal"}}</option>
+        <option value="cd">{{localize "SHINOBI.Manobras.Distancia"}}</option>
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.DanoArma"}}
+      <input type="number" data-misericordia-dano min="0" step="1" value="0">
+    </label>
+    <button type="button" data-action="golpeMisericordia">{{localize "SHINOBI.Manobras.GolpeMisericordia"}}</button>
+  </div>
+
+  {{!-- Golpear (LB p. 263): usa os botões de ataque da parte Ações --}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.GolpearNota"}}</p>
+
+  {{!-- Investida (LB p. 263–264) --}}
+  <h3>{{localize "SHINOBI.Manobras.Investida"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.InvestidaNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.InvestidaManobra"}}
+      <select data-investida-manobra>
+        <option value="ataque">{{localize "SHINOBI.Manobras.InvestidaAtaque"}}</option>
+        <option value="atropelar">{{localize "SHINOBI.Manobras.Atropelar"}}</option>
+        <option value="derrubar">{{localize "SHINOBI.Manobras.Derrubar"}}</option>
+        <option value="empurrar">{{localize "SHINOBI.Manobras.Empurrar"}}</option>
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.DanoArma"}}
+      <input type="number" data-investida-dano min="0" step="1" value="0">
+    </label>
+    <button type="button" data-action="investida">{{localize "SHINOBI.Manobras.Investida"}}</button>
+  </div>
+
+  {{!-- Lançar Projétil (LB p. 264) --}}
+  {{#if equipamentos.length}}
+  <h3>{{localize "SHINOBI.Manobras.LancarProjetil"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.LancarProjetilNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.Projetil"}}
+      <select data-arma-projetil>
+        {{#each equipamentos as |eq|}}
+        <option value="{{eq.id}}">{{eq.name}}</option>
+        {{/each}}
+      </select>
+    </label>
+    <label><input type="checkbox" data-projetil-adjacente> {{localize "SHINOBI.Manobras.AlvoAdjacente"}}</label>
+    <label><input type="checkbox" data-projetil-duas-maos> {{localize "SHINOBI.Manobras.DuasMaos"}}</label>
+    <button type="button" data-action="lancarProjetil">{{localize "SHINOBI.Manobras.LancarProjetil"}}</button>
+  </div>
+  {{/if}}
+
+  {{!-- Rebater Projétil (LB p. 264) --}}
+  {{#if temSaqueRapido}}
+  <h3>{{localize "SHINOBI.Manobras.RebaterProjetil"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.RebaterProjetilNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.DesOponente"}}
+      <input type="number" data-rebater-des min="0" step="1" placeholder="—">
+    </label>
+    <button type="button" data-action="rebaterProjetil">{{localize "SHINOBI.Manobras.RebaterProjetil"}}</button>
+  </div>
+  {{/if}}
+
+  {{!-- Passo Seguro (LB p. 265) --}}
+  <h3>{{localize "SHINOBI.Manobras.PassoSeguro"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.PassoSeguro"}}</p>
+  <div class="item">
+    <button type="button" data-action="passoSeguro" {{#if passoSeguroUsado}}disabled{{/if}}>{{localize "SHINOBI.Manobras.PassoSeguro"}}{{#if passoSeguroUsado}} — {{localize "SHINOBI.Hud.PassoSeguroUsado"}}{{/if}}</button>
+  </div>
+
+  {{!-- Preparar (LB p. 265–266) --}}
+  <h3>{{localize "SHINOBI.Manobras.Preparar"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.PrepararNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.AcaoPreparada"}}
+      <input type="text" data-preparar-acao>
+    </label>
+    <label>{{localize "SHINOBI.Manobras.Gatilho"}}
+      <input type="text" data-preparar-gatilho>
+    </label>
+    <button type="button" data-action="preparar">{{localize "SHINOBI.Manobras.Preparar"}}</button>
+  </div>
+
+  {{!-- Sacar Arma ou Objeto (LB p. 266) --}}
+  <h3>{{localize "SHINOBI.Manobras.SacarArma"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.SacarArmaNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.OQueSacar"}}
+      <input type="text" data-sacar-oque value="arma">
+    </label>
+    <button type="button" data-action="sacarArma">{{localize "SHINOBI.Manobras.SacarArma"}}</button>
+  </div>
+
+  {{!-- Recuar (LB p. 261–262) --}}
+  <h3>{{localize "SHINOBI.Manobras.Recuar"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.RecuarNota"}}</p>
+  <div class="item">
+    <button type="button" data-action="recuar">{{localize "SHINOBI.Manobras.Recuar"}}</button>
+  </div>
+
+  {{!-- Previsões (LB p. 266–267) --}}
+  <h3>{{localize "SHINOBI.Manobras.Previsoes"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AnteciparNota"}}</p>
+
+  {{!-- Evadir (LB p. 266–267; GAS p. 86) --}}
+  <h3>{{localize "SHINOBI.Manobras.Evadir"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.EvadirNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.EvadirComo"}}
+      <select data-evadir-esquiva>
+        <option value="lm">{{localize "SHINOBI.Manobras.EvadirLM"}}</option>
+        <option value="esq">{{localize "SHINOBI.Manobras.EvadirEsquiva"}}</option>
+      </select>
+    </label>
+    <button type="button" data-action="evadir">{{localize "SHINOBI.Manobras.Evadir"}}</button>
+  </div>
+
+  {{!-- Anular Técnica (LB p. 266–267) --}}
+  {{#if jutsusNinpou.length}}
+  <h3>{{localize "SHINOBI.Manobras.AnularTecnica"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AnularTecnicaNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.JutsuRevide"}}
+      <select data-anular-jutsu>
+        {{#each jutsusNinpou as |j|}}
+        <option value="{{j.id}}">{{j.name}} (Nv {{j.nivelUsado}})</option>
+        {{/each}}
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.Manobras.NivelInimigo"}}
+      <input type="number" data-anular-nivel-inimigo min="1" step="1">
+    </label>
+    <button type="button" data-action="anularTecnica">{{localize "SHINOBI.Manobras.AnularTecnica"}}</button>
+  </div>
+  {{/if}}
+
+  {{!-- Superar Técnica (LB p. 266–267) --}}
+  <h3>{{localize "SHINOBI.Manobras.SuperarTecnica"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.SuperarTecnicaNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.TesteTecnica"}}
+      <select data-superar-teste>
+        <option value="cd">{{localize "SHINOBI.Manobras.Distancia"}}</option>
+        <option value="cc">{{localize "SHINOBI.Manobras.Corporal"}}</option>
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.Manobras.DanoProprio"}}
+      <input type="number" data-superar-dano-proprio min="0" step="1" value="0">
+    </label>
+    <label>{{localize "SHINOBI.Manobras.DanoInimigo"}}
+      <input type="number" data-superar-dano-inimigo min="0" step="1" value="0">
+    </label>
+  </div>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.ElementoProprio"}}
+      <select data-superar-elemento>
+        <option value="">{{localize "SHINOBI.Manobras.SemElemento"}}</option>
+        {{#each elementosConfronto as |e|}}
+        <option value="{{e.id}}">{{e.nome}}</option>
+        {{/each}}
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.Manobras.ElementoOponente"}}
+      <select data-superar-elemento-oponente>
+        <option value="">{{localize "SHINOBI.Manobras.SemElemento"}}</option>
+        {{#each elementosConfronto as |e|}}
+        <option value="{{e.id}}">{{e.nome}}</option>
+        {{/each}}
+      </select>
+    </label>
+    <button type="button" data-action="superarTecnica">{{localize "SHINOBI.Manobras.SuperarTecnica"}}</button>
+  </div>
+
+  {{!-- Defender com Técnica (LB p. 266–267) --}}
+  <h3>{{localize "SHINOBI.Manobras.DefenderTecnica"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.DefenderTecnicaNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.TecnicaDefensiva"}}
+      <input type="text" data-defender-tecnica>
+    </label>
+    <label>{{localize "SHINOBI.Manobras.CustoChakra"}}
+      <input type="number" data-defender-custo min="0" step="1" value="0">
+    </label>
+    <button type="button" data-action="defenderComTecnica">{{localize "SHINOBI.Manobras.DefenderTecnica"}}</button>
+  </div>
+
+  {{!-- Manobras especiais (LB p. 267–268) --}}
+  <h3>{{localize "SHINOBI.Manobras.Especiais"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.ManobraEspecialNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.ArmaEspecial"}}
+      <select data-manobra-arma>
+        <option value="">{{localize "SHINOBI.Manobras.Desarmado"}}</option>
+        {{#each equipamentos as |eq|}}
+        <option value="{{eq.id}}">{{eq.name}}</option>
+        {{/each}}
+      </select>
+    </label>
+    <label><input type="checkbox" data-manobra-arma-permite> {{localize "SHINOBI.Manobras.ArmaPermite"}}</label>
+    <label><input type="checkbox" data-manobra-espada> {{localize "SHINOBI.Manobras.EspadaLeveMediana"}}</label>
+  </div>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.TamanhoAlvo"}}
+      <input type="number" data-manobra-tamanho min="0" step="1" value="0">
+    </label>
+    <label>{{localize "SHINOBI.Manobras.DefesaUsada"}}
+      <select data-manobra-defesa>
+        <option value="esquiva">{{localize "SHINOBI.Manobras.DefesaEsquiva"}}</option>
+        <option value="antecipar">{{localize "SHINOBI.Manobras.DefesaAntecipar"}}</option>
+        <option value="bloqueio">{{localize "SHINOBI.Manobras.DefesaBloqueio"}}</option>
+        <option value="outra">{{localize "SHINOBI.Manobras.DefesaOutra"}}</option>
+      </select>
+    </label>
+  </div>
+  <div class="item">
+    <button type="button" data-action="manobraEspecial" data-manobra="agarrar">{{localize "SHINOBI.Manobras.Agarrar"}}</button>
+    <button type="button" data-action="manobraEspecial" data-manobra="atropelar">{{localize "SHINOBI.Manobras.Atropelar"}}</button>
+    <button type="button" data-action="manobraEspecial" data-manobra="derrubar">{{localize "SHINOBI.Manobras.Derrubar"}}</button>
+    <button type="button" data-action="manobraEspecial" data-manobra="desarmar">{{localize "SHINOBI.Manobras.Desarmar"}}</button>
+    <button type="button" data-action="manobraEspecial" data-manobra="empurrar">{{localize "SHINOBI.Manobras.Empurrar"}}</button>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AgarrarNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.MetodoEscapar"}}
+      <select data-escapar-metodo>
+        <option value="cc">{{localize "SHINOBI.Manobras.EscaparCC"}}</option>
+        <option value="forca">{{localize "SHINOBI.Manobras.EscaparForca"}}</option>
+        <option value="escapar">{{localize "SHINOBI.Manobras.EscaparPericia"}}</option>
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.Manobras.BaseEscapar"}}
+      <select data-escapar-base>
+        <option value="cc">{{localize "SHINOBI.Manobras.BaseCC"}}</option>
+        <option value="forca">{{localize "SHINOBI.Manobras.BaseForca"}}</option>
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.Manobras.CCAtacante"}}
+      <input type="number" data-escapar-cc min="0" step="1">
+    </label>
+    <label>{{localize "SHINOBI.Manobras.ForcaAtacante"}}
+      <input type="number" data-escapar-forca min="0" step="1">
+    </label>
+    <button type="button" data-action="escaparAgarrar">{{localize "SHINOBI.Manobras.EscaparAgarrar"}}</button>
+  </div>
+  <div class="item">
+    <button type="button" data-action="manterAgarrar">{{localize "SHINOBI.Manobras.ManterAgarrar"}}</button>
+    <button type="button" data-action="acertoAgarrador">{{localize "SHINOBI.Manobras.AcertoAgarrador"}}</button>
+  </div>
+
+  {{!-- Avaliar (GAS p. 86) --}}
+  <h3>{{localize "SHINOBI.Manobras.Avaliar"}} — {{#each manobrasDetalhes}}{{#if (eq id "avaliar")}}{{acao}}{{/if}}{{/each}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AvaliarNota"}}{{#if temAvaliadorPerigo}} {{localize "SHINOBI.Hud.AvaliadorPerigoNota"}}{{/if}}</p>
+  <div class="item">
+    <button type="button" data-action="avaliar" data-atributo="per">{{localize "SHINOBI.Manobras.AvaliarPercepcao"}}</button>
+    <button type="button" data-action="avaliar" data-atributo="int">{{localize "SHINOBI.Manobras.AvaliarInteligencia"}}</button>
+    {{#if temAvaliadorPerigo}}
+    <button type="button" data-action="avaliar" data-atributo="per" data-como-padrao="true">{{localize "SHINOBI.Manobras.AvaliarPadraoImediato"}}</button>
+    {{/if}}
+  </div>
+  {{#if avaliacaoAtiva}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.AvaliacaoAtiva"}}</p>
+  <div class="item">
+    <button type="button" data-action="concentracaoAvaliar">{{localize "SHINOBI.Manobras.ConcentracaoAvaliar"}}</button>
+    <button type="button" data-action="encerrarAvaliacao">{{localize "SHINOBI.Manobras.EncerrarAvaliacao"}}</button>
+  </div>
+  {{/if}}
+
+  {{!-- Auxiliar Aliado / Ajudar Aliado (GAS p. 86–87; LB p. 267) --}}
+  <h3>{{localize "SHINOBI.Manobras.AuxiliarAliado"}} — {{#each manobrasDetalhes}}{{#if (eq id "auxiliarAliado")}}{{acao}}{{/if}}{{/each}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AuxiliarAliadoNota"}}{{#if temAuxiliadorEspecialista}} {{localize "SHINOBI.Hud.AuxiliadorEspecialistaNota"}}{{/if}}</p>
+  <div class="item">
+    <button type="button" data-action="auxiliarAliado" data-teste="lm">{{localize "SHINOBI.Manobras.AuxiliarLM"}}</button>
+    <button type="button" data-action="auxiliarAliado" data-teste="esq">{{localize "SHINOBI.Manobras.AuxiliarEsquiva"}}</button>
+  </div>
+
+  {{!-- Prestar Ajuda (LB p. 37) --}}
+  <h3>{{localize "SHINOBI.Manobras.PrestarAjuda"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.PrestarAjudaNota"}}{{#if temAuxiliadorEspecialista}} {{localize "SHINOBI.Hud.PrestarAjudaAuxiliadorNota"}}{{/if}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.TesteAjudado"}}
+      <select data-prestar-teste>
+        {{#each testesAjuda as |t|}}
+        <option value="{{t.tipo}}:{{t.id}}">{{t.nome}}</option>
+        {{/each}}
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.Dificuldade"}}
+      <input type="number" data-prestar-dif min="4" max="28" step="1" value="18">
+    </label>
+    <button type="button" data-action="prestarAjuda">{{localize "SHINOBI.Manobras.PrestarAjuda"}}</button>
+  </div>
+
+  {{!-- Desarme à Distância / Flechada no Joelho (GAS p. 32–33) --}}
+  {{#if temManobraDistancia}}
+  <h3>{{localize "SHINOBI.Manobras.DesarmarDistancia"}} / {{localize "SHINOBI.Manobras.FlechadaJoelho"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.ManobraDistanciaNota"}}{{#if temDisparosSujos}} {{localize "SHINOBI.Hud.DisparosSujosNota"}}{{/if}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.ArmaUsada"}}
+      <select data-arma-manobra>
+        {{#each equipamentos as |eq|}}
+        <option value="{{eq.id}}">{{eq.name}}</option>
+        {{/each}}
+      </select>
+    </label>
+    <button type="button" data-action="desarmeDistancia">{{localize "SHINOBI.Manobras.DesarmarDistancia"}}</button>
+    <button type="button" data-action="flechadaJoelho">{{localize "SHINOBI.Manobras.FlechadaJoelho"}}</button>
+  </div>
+  {{/if}}
+
+  {{!-- Kousen: Amarrar e Puxar Projétil (LB p. 132) --}}
+  {{#if temKousen}}
+  <h3>{{localize "SHINOBI.Manobras.Amarrar"}} / {{localize "SHINOBI.Manobras.PuxarProjetil"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AmarrarNota"}}</p>
+  <div class="item">
+    <button type="button" data-action="amarrar">{{localize "SHINOBI.Manobras.Amarrar"}}</button>
+    {{#if temFuumaShurikenKousen}}
+    {{#if temFuumaShuriken}}
+    <button type="button" data-action="amarrar" data-usar-fuuma="true">{{localize "SHINOBI.Manobras.AmarrarFuuma"}}</button>
+    {{/if}}
+    {{/if}}
+  </div>
+  {{#if alvoAmarrado}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.AlvoAmarrado"}}</p>
+  <div class="item">
+    <button type="button" data-action="soltarAmarrado">{{localize "SHINOBI.Manobras.SoltarAmarrado"}}</button>
+  </div>
+  {{/if}}
+  <div class="item">
+    <label>{{localize "SHINOBI.DanoArma"}}
+      <input type="number" data-puxar-dano min="0" step="1" value="0">
+    </label>
+    <button type="button" data-action="puxarProjetil">{{localize "SHINOBI.Manobras.PuxarProjetil"}}</button>
+  </div>
+  {{/if}}
+
+  {{!-- Criar Arma (LB p. 95–96) --}}
+  {{#if jutsusCriarArma.length}}
+  <h3>{{localize "SHINOBI.Manobras.CriarArma"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Hud.CriarArmaNota"}}</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.JutsuCriarArma"}}
+      <select data-criar-jutsu>
+        {{#each jutsusCriarArma as |j|}}
+        <option value="{{j.id}}">{{j.name}} (Nv {{j.nivelUsado}})</option>
+        {{/each}}
+      </select>
+    </label>
+  </div>
+  <div class="item">
+    <label>{{localize "SHINOBI.Manobras.NomeArma"}}
+      <input type="text" data-criar-nome value="Arma criada">
+    </label>
+    <label>{{localize "SHINOBI.Manobras.CategoriaArma"}}
+      <select data-criar-categoria>
+        <option value="Leve">Leve</option>
+        <option value="Longa">Longa</option>
+        <option value="Mediana" selected>Mediana</option>
+        <option value="Arremesso">Arremesso</option>
+        <option value="Pesada">Pesada</option>
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.DanoArma"}}
+      <input type="number" data-criar-dano min="0" step="1" value="0">
+    </label>
+  </div>
+  <div class="item">
+    <label><input type="checkbox" data-criar-tamanho> {{localize "SHINOBI.Manobras.TamanhoAcimaMedio"}}</label>
+    <label><input type="checkbox" data-criar-fogo> {{localize "SHINOBI.Manobras.ArmaDeFogo"}}</label>
+    {{#if temFuumaShurikenCriadas}}
+    {{#if temFuumaShurikenKousen}}
+    <label><input type="checkbox" data-criar-kousen> {{localize "SHINOBI.Manobras.ComKousen"}}</label>
+    {{/if}}
+    {{/if}}
+    <button type="button" data-action="criarArma">{{localize "SHINOBI.Manobras.CriarArma"}}</button>
+  </div>
+  {{/if}}
+</section>

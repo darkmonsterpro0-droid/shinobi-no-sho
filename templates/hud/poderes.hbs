@@ -1,17 +1,45 @@
 {{!-- templates/hud/poderes.hbs — parte "poderes" do HUD: lista de poderes com custo de chakra --}}
 <section class="hud-jutsus" aria-label="{{localize "SHINOBI.Jutsus"}}">
   <h2>{{localize "SHINOBI.Jutsus"}}</h2>
+  {{!-- v2.2.0 — Confronto de Elementos (LB p. 90): o jogador escolhe o
+       elemento da técnica oposta (defesa/anulação) quando há confronto;
+       sem escolha, o confronto não se aplica. O sistema não sabe sozinho
+       qual técnica o oponente está usando. --}}
+  <p class="ajuda"><label>{{localize "SHINOBI.ConfrontoOponente"}}
+    <select data-confronto-elemento>
+      <option value="">{{localize "SHINOBI.ConfrontoSem"}}</option>
+      {{#each elementosConfronto as |el|}}<option value="{{el.id}}">{{el.nome}}</option>{{/each}}
+    </select></label></p>
+  {{!-- v2.3.0 — Teste de Combate Próximo (LB p. 40; LB p. 87): técnica
+       de alcance à distância com um inimigo no alcance corpo-a-corpo
+       (normalmente 1 m) exige teste de Concentração (Dif 3 + nível de
+       CC do inimigo de maior precisão) — ou −3 de precisão no teste de
+       CD, à escolha do jogador. O jogador marca aqui quando for o caso;
+       sem marcar, o teste não acontece (o sistema não sabe sozinho
+       onde os inimigos estão). --}}
+  <p class="ajuda"><label><input type="checkbox" data-combate-proximo /> {{localize "SHINOBI.CombateProximo"}}</label>
+    <label>{{localize "SHINOBI.CcInimigo"}} <input type="number" data-cc-inimigo value="0" min="0" max="30" /></label>
+    <label><input type="checkbox" data-combate-menos3 /> {{localize "SHINOBI.CombateMenos3"}}</label></p>
+  {{!-- v2.3.0 — Impedir Selos e Seguir Passo (H1 p. 77–78): ações
+       parciais do Samurai; só aparecem para quem tem a aptidão. --}}
+  {{#if temImpedirSelos}}<p><button type="button" data-action="impedirSelos">{{localize "SHINOBI.ImpedirSelos"}}</button></p>{{/if}}
+  {{#if temSeguirPasso}}<p><button type="button" data-action="seguirPasso">{{localize "SHINOBI.SeguirPasso"}}</button></p>{{/if}}
   {{#if jutsus.length}}
     <ul class="item-list">
       {{#each jutsus as |jutsu|}}
       <li class="item">
         <span class="item-nome">{{jutsu.name}}{{#if jutsu.hijutsu}} ({{localize "SHINOBI.Hijutsu"}}){{/if}}</span>
-        <span class="item-custo">{{jutsu.custoChakra}} {{localize "SHINOBI.Chakra"}}{{#if jutsu.custoVitalidade}} + {{jutsu.custoVitalidade}} Vit{{/if}}</span>
+        <span class="item-custo">{{jutsu.custoChakra}} {{localize "SHINOBI.Chakra"}}{{#if jutsu.custoVitalidade}} + {{jutsu.custoVitalidade}} Vit{{/if}}{{#if jutsu.exigeSelos}} · {{localize "SHINOBI.SelosExige"}}{{else}} · {{localize "SHINOBI.SelosNaoExige"}}{{/if}}</span>
         {{!-- Botão desabilitado de verdade quando não há chakra: a
              validação vive em ShinobiItem.usar(); o "disabled" aqui é
              só a consequência visível (WCAG: estado + motivo em texto). --}}
         <button type="button" data-action="usarJutsu" data-item-id="{{jutsu.id}}" {{#if jutsu.semChakra}}disabled{{/if}}>{{localize "SHINOBI.Rolar"}}{{#if jutsu.semChakra}} ({{localize "SHINOBI.SemChakra"}}){{/if}}</button>
       </li>
+      {{#if jutsu.efeitos.length}}
+      <li class="ajuda"><details><summary>{{localize "SHINOBI.Efeitos"}} ({{jutsu.efeitos.length}})</summary>
+      <ul class="item-list">{{#each jutsu.efeitos as |e|}}<li class="item"><span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>{{/each}}</ul>
+      </details></li>
+      {{/if}}
       {{/each}}
     </ul>
   {{else}}

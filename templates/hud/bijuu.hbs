@@ -1,0 +1,40 @@
+{{!-- templates/hud/bijuu.hbs — parte "bijuu" do HUD: só o uso em combate --}}
+{{!-- O catálogo vive no config (PODERES_BIJUU) e na TABELA-REGRAS.md — aqui só os botões. --}}
+{{!-- Regras: GAS p. 99–108 (poderes das Bijuus para não-Jinchuurikis, regra opcional). --}}
+<section class="hud-bijuu" aria-label="{{localize "SHINOBI.Hud.Bijuu"}}">
+  <h2>{{localize "SHINOBI.Hud.Bijuu"}}</h2>
+
+  {{#unless bijuuAtivo}}
+  <p class="aviso" role="alert">{{localize "SHINOBI.Hud.BijuuDesligado"}}</p>
+  {{/unless}}
+
+  {{#if bijuu.length}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.BijuuNota"}}</p>
+  {{#each bijuu as |p|}}
+  <h3>{{p.nome}} — Nv {{p.nivel}} ({{p.fonte}})</h3>
+  {{#if (eq p.id "gobiFutton")}}
+    {{#unless ../temArmaduraVapor}}<p class="aviso">{{localize "SHINOBI.Hud.SemArmaduraVapor"}}</p>{{/unless}}
+  {{/if}}
+  {{#if (eq p.id "rokubiSuiton")}}
+    {{#unless ../temSopradorBolhas}}<p class="aviso">{{localize "SHINOBI.Hud.SemSopradorBolhas"}}</p>{{/unless}}
+  {{/if}}
+  {{#each p.efeitos as |e|}}
+  <div class="item">
+    <button type="button" data-action="{{e.id}}">{{e.nome}} — {{e.acao}}{{#if e.custoChakra}} ({{e.custoChakra}} chakra){{/if}}</button>
+    {{#if (eq e.id "espelhoAgua")}}
+    <label>{{localize "SHINOBI.Hud.CustoAnulada"}}
+      <input type="number" data-custo-anulada min="0" max="30" step="1" value="0">
+    </label>
+    {{/if}}
+    {{#if (eq e.id "ebulicao")}}
+    <label>{{localize "SHINOBI.Hud.NivelUsado"}}
+      <input type="number" data-nivel-ebulicao min="2" max="10" step="1" value="{{e.nivelPoder}}">
+    </label>
+    {{/if}}
+  </div>
+  {{/each}}
+  {{/each}}
+  {{else}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.SemBijuu"}}</p>
+  {{/if}}
+</section>

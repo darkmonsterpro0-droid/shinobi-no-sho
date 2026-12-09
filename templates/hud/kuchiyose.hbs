@@ -1,0 +1,26 @@
+{{!-- templates/hud/kuchiyose.hbs — parte "kuchiyose" do HUD: só o uso em combate --}}
+{{!-- O catálogo de espécies vive em config.mjs (ESPECIES_KUCHIYOSE) e na ficha — aqui só os botões. --}}
+{{!-- Regras: LB p. 224–232 (poder, NC máx., custo, usos por cena, ficha da criatura), LB p. 269 (Comandar Parceiro), GAS p. 46–47 (listas atualizadas), H1 p. 8–10 e p. 69–71, H2 p. 8–9, 27–28, 35–37, 80–85, 106–107. --}}
+{{#if kuchiyose}}
+<section class="hud-kuchiyose" aria-label="{{localize "SHINOBI.Hud.Kuchiyose"}}">
+  <h2>{{localize "SHINOBI.Hud.Kuchiyose"}}</h2>
+  <p class="ajuda">{{localize "SHINOBI.Hud.KuchiyoseNota"}} — {{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyose.custo}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{kuchiyose.usosRestantes}}/{{kuchiyose.usosMax}} (LB p. 224)</p>
+  <div class="item">
+    <label>{{localize "SHINOBI.Kuchiyose.Especie"}}
+      <select data-kuchiyose-especie aria-label="{{localize "SHINOBI.Kuchiyose.Especie"}}">
+        <option value="">{{localize "SHINOBI.Kuchiyose.EscolhaEspecie"}}</option>
+        {{#each kuchiyose.especies as |esp|}}
+        <option value="{{esp.id}}" {{#if (eq esp.id ../kuchiyose.especieId)}}selected{{/if}}>{{esp.nome}} — NC {{localize "SHINOBI.Kuchiyose.Maximo"}} {{esp.ncMaximo}} ({{esp.fonte}})</option>
+        {{/each}}
+      </select>
+    </label>
+    <label>{{localize "SHINOBI.Kuchiyose.Quantidade"}}
+      <input data-kuchiyose-quantidade type="number" min="1" max="8" step="1" value="{{kuchiyose.quantidade}}" aria-label="{{localize "SHINOBI.Kuchiyose.Quantidade"}}" />
+    </label>
+  </div>
+  <div class="item">
+    <button type="button" data-action="invocar" {{#if kuchiyose.semChakra}}disabled{{/if}} {{#unless kuchiyose.usosRestantes}}disabled{{/unless}}>{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.Hud.ComandarParceiroNota"}}</p>
+</section>
+{{/if}}

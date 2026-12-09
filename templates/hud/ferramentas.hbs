@@ -1,0 +1,34 @@
+{{!-- templates/hud/ferramentas.hbs — parte "ferramentas" do HUD: só as ferramentas do personagem --}}
+{{!-- O catálogo vive na ficha (aba Equipamentos) — aqui só o uso em combate (alcance/ação efetivos + botões). --}}
+{{!-- Regras: GAS p. 59–60 e p. 70 (ferramentas), GAS p. 23–30 (Arremessador, Utilitarista Rápido, Arremessador Eficiente), LB p. 130, 134–135 (Fumaça, Tarja). --}}
+<section class="hud-ferramentas" aria-label="{{localize "SHINOBI.Hud.Ferramentas"}}">
+  <h2>{{localize "SHINOBI.Hud.Ferramentas"}}</h2>
+  {{#if ferramentas.length}}
+    <p class="ajuda">{{localize "SHINOBI.Hud.FerramentasNota"}}</p>
+    {{#if temArremessadorEficiente}}
+    <p class="ajuda">{{localize "SHINOBI.Hud.ArremessadorEficienteNota"}}</p>
+    {{/if}}
+    {{#if utilitaristaUsado}}
+    <p class="ajuda">{{localize "SHINOBI.Hud.DragaoFogoBloqueado"}}</p>
+    {{/if}}
+    <ul class="item-list">
+      {{#each ferramentas as |ferramenta|}}
+      <li class="item">
+        <span class="item-nome">{{ferramenta.name}}</span>
+        <span class="item-custo">× {{ferramenta.quantidade}}{{#if ferramenta.danoArma}} · {{localize "SHINOBI.DanoArma"}} {{ferramenta.danoArma}}{{/if}}{{#if ferramenta.alcance}} · {{localize "SHINOBI.Alcance"}} {{ferramenta.alcance}} m{{/if}}{{#if ferramenta.acao}} · {{ferramenta.acao}}{{/if}}{{#if ferramenta.area}} · {{ferramenta.area}}{{/if}} · {{ferramenta.fonte}}</span>
+      </li>
+      <li class="ajuda">{{ferramenta.efeito}}{{#if ferramenta.dif}} {{localize "SHINOBI.Dificuldade"}}: {{ferramenta.dif}}.{{/if}}{{#if ferramenta.todo}} {{ferramenta.todo}}{{/if}}</li>
+      <li class="item">
+        <button type="button" data-action="usarFerramenta" data-item-id="{{ferramenta.id}}" {{#unless ferramenta.quantidade}}disabled{{/unless}}>{{localize "SHINOBI.UsarFerramenta"}}{{#if ferramenta.acao}} ({{ferramenta.acao}}){{/if}}</button>
+        {{#if ../temUtilitaristaRapido}}
+        {{#if (eq ferramenta.acaoBase "Padrão")}}
+        <button type="button" data-action="usarFerramenta" data-item-id="{{ferramenta.id}}" data-como-movimento="true" {{#unless ferramenta.quantidade}}disabled{{/unless}}>{{localize "SHINOBI.UsarFerramentaMovimento"}}</button>
+        {{/if}}
+        {{/if}}
+      </li>
+      {{/each}}
+    </ul>
+  {{else}}
+    <p>{{localize "SHINOBI.Hud.SemFerramentas"}}</p>
+  {{/if}}
+</section>

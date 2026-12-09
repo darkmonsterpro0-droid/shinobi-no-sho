@@ -28,13 +28,130 @@
  * O sistema NÃO decide pelo jogador: estes métodos só calculam e
  * exibem. Escolher alvo, defesa, manobra ou gastar a ação é decisão
  * de quem joga (a ficha/HUD só oferece os botões).
+ *
+ * v1.1.0 — Aptidões de Combate (LB p. 56–83; GAS p. 23–30):
+ * - Bônus de aptidão aplicados nas rolagens (só os sem ambiguidade):
+ *   Acuidade (CC = base + Des), Reflexos (+1 ESQ), Intuição (+1 LM),
+ *   Diligente (+3 Iniciativa), Especialista (+1 CC/CD na categoria),
+ *   Maestria (+1 CC/CD no poder/técnica), Punho de Ferro (dano de arma
+ *   desarmado) e Esquiva de Risco (nova reação defensiva, GAS).
+ * - Pré-requisitos validados como AVISO (nunca bloqueio), igual à
+ *   regra clã-ou-hijutsu. Custo: 3 aptidões gratuitas; demais, 2 PP.
+ * - O resto (Combate Defensivo declarado, Dano Extra por categoria,
+ *   Atirador por tipo de arma, etc.) é informação na ficha/HUD — o
+ *   jogador aplica na hora, porque depende da arma/situação.
+ *
+ * v1.2.0 — Armas de Fogo (GAS p. 56–58) e Saika Ikki (GAS p. 13–15):
+ * - Disparo: teste de CD vs. Dif 9 + ESQ do alvo; Dano Final = base ×
+ *   grau; a arma precisa estar carregada (recarga = ação de movimento
+ *   + 1 munição) e o disparo a deixa descarregada.
+ * - Falha de Pólvora: falha crítica (2–3) no CD, arma alvejada com
+ *   grau ≥ 2, Bloqueio com a arma, ou falha na Recarga Rápida — a arma
+ *   fica Danificada (−1 em CD); outra falha a destrói (o item não é
+ *   apagado sozinho — o jogador remove da ficha).
+ * - Recarga Rápida de Pólvora (Saque Rápido + Usar Pólvora): ação
+ *   livre, até 2×/rodada, teste de Prestidigitação vs. Manuseio;
+ *   falha recarrega mesmo assim, com Falha de Pólvora. Simular 1 Dado
+ *   (LB p. 251) só com Recarga Precisa.
+ * - Reparo: teste de Mecanismo vs. Manuseio, com Usar Pólvora e uma
+ *   cena de trabalho; falha crítica destrói a arma.
+ * - Saika Ikki (7 aptidões restritas): entram no catálogo como
+ *   `restrita: true`, validadas como aviso; Alcance Estendido (+10 m),
+ *   Armamento Pesado (+1 dano na arma modificada), Mira Vital (+0,5
+ *   grau), Gun Fu (Bloqueio com CD) e Recarga Precisa (Simular 1 Dado).
+ *
+ * v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
+ * LB p. 130, 134–135):
+ * - Uso: Boleadeira e Rede são ataques à distância (CD; Rede com −2)
+ *   contra Dif 9 + ESQ do alvo — acertando, o alvo fica Caído
+ *   (Boleadeira) ou Impedido (Rede). Bombas, Estrepes e Tarja não
+ *   rolam ataque: o uso consome a quantidade do livro e posta o
+ *   efeito no chat, com a Dif que os alvos devem testar.
+ * - Arremessador de Utilitários (GAS p. 23–30): alcance vira
+ *   5 m + 1×Des nas ferramentas com alcance > 1 m.
+ * - Utilitarista Rápido (GAS p. 23–30): ação de ferramenta que custe
+ *   ação padrão vira ação de movimento; usar o benefício impede o
+ *   Dragão de Fogo (LB p. 102) — o HUD marca o uso na rodada.
+ * - Arremessador Eficiente (GAS p. 23–30): mínimo de projéteis para
+ *   dano cai para 1 (ex.: senbon, que precisa de 3 — LB p. 137).
+ * - Tarja Explosiva (LB p. 134–135): dano 4 (só aumenta a partir da
+ *   5ª tarja); diâmetro 5 m + 1 m por tarja adicional; escape com
+ *   teste de Agi/Prontidão Dif 7 + Int (+1 por tarja adicional).
+ *
+ * v1.4.0 — Manobras Avaliar/Auxiliar + Criar Arma/Kousen (GAS p. 86;
+ *   GAS p. 23–30, 32–33, 57–58; LB p. 37, 95–96, 132, 267–268):
+ * - Avaliar: teste de Percepção ou Inteligência Dif 18 (GAS p. 86);
+ *   sucesso: o mestre informa o nível de poder do alvo quando o turno
+ *   dele terminar (ou na hora, com Avaliador do Perigo + ação padrão);
+ *   distração antes do alvo agir pede teste de Concentração (a Dif
+ *   não consta no livro — o mestre decide). Avaliador do Perigo:
+ *   ação de movimento, +2 de precisão, Perito (+2) e Perícia Inata
+ *   (refazer 1×, sem falha crítica) em Concentração.
+ * - Auxiliar Aliado (Ajudar Aliado, GAS p. 86–87; LB p. 267): teste
+ *   de LM ou Esquiva (2d8 + Esquiva, não a Reação de Esquiva); sem
+ *   Dif no livro — o mestre compara/decide. Com Auxiliador
+ *   Especialista: ação de movimento. Prestar Ajuda (LB p. 37): o
+ *   ajudante faz o mesmo teste do líder contra a mesma Dif −2 (−5 com
+ *   Auxiliador Especialista); sucesso dá +1 ao líder, +1 a cada 4
+ *   pontos acima da Dif.
+ * - Desarme à Distância e Flechada no Joelho (GAS p. 32–33): ataques
+ *   de CD contra Dif 9 + ESQ; sem dano (salvo Disparos Sujos: dano em
+ *   grau 1; Nível 2: dano normal com −1 no grau, mínimo 1). Desarmar
+ *   derruba o item a 3 m + 1 m por 4 de diferença (LB p. 268);
+ *   Flechada deixa o alvo Caído. As manobras vêm com Disparos Sujos
+ *   (GAS p. 13–15) — ou com o talento avulso, criado à mão na ficha.
+ * - Amarrar e Puxar Projétil (Kousen, LB p. 132): Amarrar só contra
+ *   alvo desprevenido/indefeso (ou fintado, com Des 12) — sem teste,
+ *   o alvo não pode se defender; fica Impedido; escapar é ação padrão
+ *   sem teste, ou ação de movimento + Força/Escapar Dif 17. Puxar
+ *   Projétil: após errar um arremesso com kousen, segundo ataque de
+ *   CD −2 na mesma ação. Com Fuuma Shuriken Kousen, cada manobra usa
+ *   uma única Fuuma Shuriken.
+ * - Criar Arma (efeito Nv 2 de Ninpou/Doton/Suiton, LB p. 95–96):
+ *   ação Parcial, custo 1 de chakra, sem selos; cria arma simples ou
+ *   marcial leve/longa/mediana/arremesso (exceto Kage Fushä, Lâmina
+ *   Reta, Leque Gigante), com o dano da versão comum (Tabela p. 137
+ *   — não está na base: o dano é preenchido manualmente). Nv 6: armas
+ *   pesadas e para tamanho acima de médio; armas de fogo só com Nv 6
+ *   + Usar Pólvora (GAS p. 57–58). Fuuma Shuriken só com a aptidão
+ *   Fuuma Shuriken Criadas (GAS p. 23–30; +1 de chakra para kousens
+ *   já preparadas, com Usar Arma: Kousen e Fuuma Shuriken Kousen).
+ * v2.1.0 — Completar o Jinchuuriki (H1 p. 29–52):
+ * - Tabelas de benefícios por nível das 9 Bijuu e nível do Controle
+ *   Total de cada uma (Ichibi 5; Nibi 5; Sanbi 5; Yonbi 5; Gobi 6;
+ *   Rokubi 6; Nanabi 7; Hachibi 8; Kyuubi 10). A Bijuu é escolhida no
+ *   item Jinchuuriki (campo `bijuu`); a ficha mostra a tabela com os
+ *   benefícios desbloqueados e o HUD oferece as técnicas e efeitos
+ *   exclusivos em combate. Efeitos exclusivos que já existem na
+ *   v2.0.0 (Nekozume, Sangoshō, Espelho d'Água, Manto de Lava,
+ *   Vulcão, Ebulição, Aceleração/Força-Vapor, Bolhas) são reusados —
+ *   o nível do Jinchuuriki vira o nível do poder.
+ * - Técnicas gerais (H1 p. 26–29): Onda de Chakra (Nv 3; dano base
+ *   2× nível; Vigor Dif 7 + 2× nível), Braço de Chakra (Nv 4; alcance
+ *   10 m + 4 m/nível; dureza 3× nível; precisão do teste 2× nível),
+ *   Disparo de Chakra (Nv 5; dano base 2× nível; alcance Longo
+ *   15 m + 6 m/nível), Bijuudama (Nv 7; dano base 3× nível; custo
+ *   1/2 do dano, arredonda para cima; Agi Dif 9 + 2× nível após
+ *   Esquiva/Antecipar).
+ * - Controle Total: sem dano na Vitalidade em nenhum modo; custo de
+ *   chakra igual ao nível total do poder, pago uma única vez (o
+ *   `usar()` não debita o custoVitalidade do item com CT; com Cura
+ *   da Raposa e sem CT, o custoVitalidade é reduzido à metade —
+ *   H1 p. 23 e p. 51). Pré-requisitos e modos como AVISO, nunca
+ *   bloqueio. Decisões BJ11–BJ14 em DECISOES-AUTOMACAO.md.
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, duracaoSeguraJinchuuriki, espacosCoracaoJiongu } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, PASSOS_CRIACAO, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosAcimaDoNivel, hijutsuIdPorNome } from "./config.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
-export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu };
+export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotalBijuu as temControleTotal, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI };
+
+/** Re-exporta os cálculos puros dos poderes das Bijuus (GAS p. 99–108). */
+export { danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, limiteAptidoesEspeciaisBijuu };
+
+/** Re-exporta o ciclo de vantagens elementais (LB p. 90). */
+export { ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental };
 
 /** Grau de dano pelo resultado do 2d8 (LB p. 257–258). 0 = falha crítica. */
 export function grauDeDano(dados2d8) {
@@ -80,8 +197,9 @@ export class ShinobiActor extends Actor {
   /** Alcance corpo-a-corpo pelo tamanho (LB p. 271–272). */
   alcanceCC() { return this.system.derivados?.alcanceCC ?? 1; }
 
-  /** Dano base corporal: (For÷2) + Dano de Arma, arred. p/ cima, mín. 0 (LB p. 257). */
+  /** Dano base corporal: (For÷2) + Dano de Arma, arred. p/ cima, mín. 0 (LB p. 257). Invocação: Força − 3 (mínimo 3); +1 com arma marcial (LB p. 227) — sem Força÷2 nem dano de arma. O +1 de arma marcial é somado à mão pelo jogador (não há campo "marcial" no equipamento — TODO). */
   danoBaseCorporal(danoArma = 0) {
+    if (this.type === "invocacao") return danoCorpoACorpoInvocacao(this.atributo("for"), false);
     return Math.max(0, Math.ceil(this.atributo("for") / 2) + danoArma);
   }
 
@@ -90,9 +208,19 @@ export class ShinobiActor extends Actor {
     return Math.max(0, Math.ceil(this.atributo("des") / 2) + danoArma);
   }
 
-  /** Dano base Ninpou/elementos: (Esp÷2) + Nível usado (LB p. 91). */
-  danoBaseNinpou(nivelUsado = 1) {
-    return Math.max(0, Math.ceil(this.atributo("esp") / 2) + nivelUsado);
+  /** Dano base Ninpou/elementos: (Esp÷2) + Nível usado (LB p. 91).
+   *  Capacidade (Tensai, LB p. 244): +1 no dano base dos efeitos de
+   *  Ninpou e elementos — exceto efeitos exclusivos de elementos, que
+   *  passam `capacidade = false`. */
+  danoBaseNinpou(nivelUsado = 1, capacidade = true) {
+    return Math.max(0, Math.ceil(this.atributo("esp") / 2) + nivelUsado + (capacidade && this.temTalento("Capacidade") ? 1 : 0));
+  }
+
+  /** Tem o talento (Item do tipo talento) de nome `nome`? */
+  temTalento(nome) {
+    const n = (nome ?? "").trim().toLowerCase();
+    if (!n) return false;
+    return this.items.some((i) => i.type === "talento" && (i.name ?? "").trim().toLowerCase() === n);
   }
 
   /**
@@ -124,53 +252,98 @@ export class ShinobiActor extends Actor {
    * Ataque com CC ou CD contra uma defesa.
    * Dif do alvo = 9 + precisão do alvo (LB p. 249); contra Esquiva, o
    * defensor não rola — a Dif é 9 + ESQ (LB p. 255–256).
+   * A precisão é a EFETIVA (habilidadeEfetiva): Acuidade, Especialista
+   * (opts.categoria) e Maestria (opts.poder) entram aqui.
    * @param {"cc"|"cd"} habilidadeId
-   * @param {{difAlvo:number, danoBase:number, label:string}} opts
+   * @param {{difAlvo:number, danoBase:number, label:string, categoria?:string, poder?:string, bonusPrecisao?:number, tipoDano?:string}} opts
+   *   bonusPrecisao: penalidade/bônus direto na precisão (ex.: Puxar
+   *   Projétil com Kousen: −2, LB p. 132).
+   *   tipoDano: "Corte", "Esmagamento" ou "Perfuração" — só usado
+   *   com a Especialização de Crítico ligada (GAS p. 96).
+   *   notaConfronto: texto do Confronto de Elementos (LB p. 90) —
+   *   v2.2.0, passado por quem chamou (ex.: ShinobiItem.usar()).
    */
-  async rollAtaque(habilidadeId, { difAlvo, danoBase, label }) {
-    const precisao = this.habilidade(habilidadeId);
+  async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "" }) {
+    // v2.6.0 — Lutar na Defensiva (LB p. 265): −3 de precisão no
+    // ataque corporal (−2 com Combate Defensivo, GAS p. 23–30). A
+    // penalidade vale para TODO ataque de CC enquanto a postura
+    // estiver ativa — inclusive manobras especiais (o −2 da manobra
+    // soma com a penalidade da postura).
+    let penalidadePostura = 0;
+    if (habilidadeId === "cc" && this.postura() === "defensiva") {
+      penalidadePostura = penalidadePosturaDefensiva(this.temAptidao("combateDefensivo"));
+    }
+    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder }) + bonusPrecisao + penalidadePostura;
+    const notaPostura = penalidadePostura ? `Lutar na Defensiva: ${penalidadePostura} de precisão no ataque corporal (LB p. 265).` : "";
+    const notaFinal = [nota, notaPostura].filter(Boolean).join(" ");
     const nomeHab = habilidadeId === "cc" ? "Combate Corporal" : "Combate à Distância";
     const res = await this.rollTeste(precisao, `${label || nomeHab}`, difAlvo ?? null);
     // Sem alvo (difAlvo null): não há sucesso/fracasso a declarar — o
     // acerto é comparado com a defesa do alvo pelo mestre/jogador
     // (teste contra teste, LB p. 249). Dano potencial = base × grau.
     const acertou = difAlvo == null ? !res.erroCritico : res.sucesso;
-    const danoFinal = acertou ? danoBase * res.grau : 0;
+    // v2.5.0 — ajuste de grau (Yojinbo +0,5; Iaigiri +1): o grau
+    // efetivo entra no dano final; com decimal, arredonda para cima
+    // (regra do Yojinbo, H1 p. 77 — vale para o ajuste inteiro também,
+    // já que base × grau inteiro não tem decimal).
+    const grauEfetivo = res.grau + (Number(ajusteGrau) || 0);
+    const danoFinal = acertou ? Math.ceil(danoBase * grauEfetivo) : 0;
+    const grauTexto = ajusteGrau ? `Grau ${res.grau} ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau} = ${grauEfetivo}${motivoAjusteGrau ? ` (${motivoAjusteGrau})` : ""}` : `Grau ${res.grau}`;
     const defesa = res.critico ? "O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250)." : "";
+    // v1.9.0 — Especialização de Crítico (GAS p. 96, regra opcional):
+    // em acerto crítico, o tipo de dano da arma define o efeito
+    // (Sangrando e Ataque/Defesa Debilitada). Só texto no chat — as
+    // condições são aplicadas pelo jogador/mestre.
+    let criticoEsp = "";
+    if (res.critico && this.opcaoAtiva("especializacaoCritico")) {
+      const ef = efeitoCriticoEspecializado(tipoDano, danoBase);
+      if (ef) {
+        criticoEsp = `<p>Especialização de Crítico (${tipoDano} — GAS p. 96): Sangrando ${ef.sangrando} nível${ef.sangrando === 1 ? "" : "s"}. ${ef.efeito} ${ef.estabilizar}</p>`;
+      }
+    }
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${label || nomeHab} — Dano`,
-      content: `<p>Dano base ${danoBase} × Grau ${res.grau} = <strong>${danoFinal}</strong> de dano.</p>${defesa ? `<p>${defesa}</p>` : ""}`,
-      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal, grau: res.grau, critico: res.critico } },
+      content: `<p>Dano base ${danoBase} × ${grauTexto} = <strong>${danoFinal}</strong> de dano.</p>${notaConfronto ? `<p>${notaConfronto}</p>` : ""}${notaFinal ? `<p>${notaFinal}</p>` : ""}${defesa ? `<p>${defesa}</p>` : ""}${criticoEsp}`,
+      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal, grau: grauEfetivo, critico: res.critico } },
       messageMode: "public"
     });
-    return { ...res, danoFinal };
+    return { ...res, danoFinal, grauEfetivo };
   }
 
   /**
    * Defesa resistida (Bloqueio com CC, Antecipar com LM — LB p. 255–256).
-   * Rola 2d8 + precisão; quem chama compara com o total do ataque
-   * (teste contra teste, LB p. 249). Sem Dif fixa aqui.
+   * Rola 2d8 + precisão EFETIVA (Reflexos, Intuição, Especialista);
+   * quem chama compara com o total do ataque (teste contra teste,
+   * LB p. 249). Sem Dif fixa aqui.
    */
-  async rollDefesa(habilidadeId, label) {
-    const precisao = this.habilidade(habilidadeId);
-    return this.rollTeste(precisao, label || "Defesa");
+  async rollDefesa(habilidadeId, label, opts = {}) {
+    // v2.6.0 — Defesa Total (LB p. 265): +3 de Antecipar (LM) até o
+    // início do próximo turno. Vale para a defesa de LM (Antecipar e
+    // Defender com Técnica); Bloqueio (CC) não recebe o bônus.
+    const bonusPostura = habilidadeId === "lm" ? bonusPosturaAntecipar(this.postura()) : 0;
+    const precisao = this.habilidadeEfetiva(habilidadeId, opts) + bonusPostura;
+    return this.rollTeste(precisao, bonusPostura ? `${label || "Defesa"} (+3 Defesa Total)` : (label || "Defesa"));
   }
 
-  /** Iniciativa: 1d8 + Agilidade + Prontidão (LB p. 253). */
+  /** Iniciativa: 1d8 + Agilidade + Prontidão (LB p. 253); Diligente dá +3 (LB p. 56–83). */
   async rollIniciativa() {
-    const roll = new Roll(INITIATIVE_FORMULA, this.getRollData());
+    const bonusDiligente = this.bonusAptidoes().iniciativa;
+    const formula = bonusDiligente ? `${INITIATIVE_FORMULA} + ${bonusDiligente}` : INITIATIVE_FORMULA;
+    const roll = new Roll(formula, this.getRollData());
     await roll.evaluate();
     await roll.toMessage({
       speaker: ChatMessage.getSpeaker({ actor: this }),
-      flavor: "Iniciativa (1d8 + Agilidade + Prontidão)",
+      flavor: bonusDiligente
+        ? `Iniciativa (1d8 + Agilidade + Prontidão + ${bonusDiligente} Diligente)`
+        : "Iniciativa (1d8 + Agilidade + Prontidão)",
       messageMode: "public"
     });
     return roll;
   }
 
-  /** Dif de Esquiva do personagem: 9 + ESQ (LB p. 255–256). */
-  difEsquiva() { return 9 + this.habilidade("esq"); }
+  /** Dif de Esquiva do personagem: 9 + ESQ EFETIVA (Reflexos entra — LB p. 255–256). */
+  difEsquiva() { return 9 + this.habilidadeEfetiva("esq"); }
 
   podeGastarChakra(custo) {
     return this.system.recursos.chakra.value >= custo;
@@ -213,6 +386,12 @@ export class ShinobiActor extends Actor {
 
   /** Teste social da planilha: 2d8 + Atuação ou Mudar Atitude (LB p. 53–55). */
   async rollTesteSocial(id, label) {
+    // v1.9.0 — com Yin/Yang ligado (GAS p. 90–96), as ações sociais
+    // são as 11 do Guia; sem ele, os testes da planilha (LB p. 53–55).
+    if (this.opcaoAtiva("yinYang")) {
+      const acao = acaoSocialYinYangPorId(id);
+      if (acao) return this.rollTeste(this.valorAcaoSocialYinYang(id), label || acao.nome);
+    }
     return this.rollTeste(this.testeSocial(id), label || id);
   }
 
@@ -230,7 +409,1530 @@ export class ShinobiActor extends Actor {
     return this.sofrerDano(valor);
   }
 
+  /* --- v1.1.0 — Aptidões de Combate (LB p. 56–83; GAS p. 23–30) --- */
+
+  /** Itens de aptidão (tipo `talento`) do personagem. */
+  aptidoes() { return [...(this.items ?? [])].filter((i) => i.type === "talento"); }
+
+  /**
+   * Aptidões de combate do personagem, enriquecidas com o catálogo.
+   * Casa por `aptidaoId` ou pelo nome (p/ itens criados à mão).
+   * @returns {{item, detalhe}[]}
+   */
+  aptidoesCombate() {
+    return this.aptidoes().map((item) => {
+      const detalhe = aptidaoPorId(item.system?.aptidaoId ?? "") ?? aptidaoPorNome(item.name);
+      return detalhe ? { item, detalhe } : null;
+    }).filter(Boolean);
+  }
+
+  /** Tem a aptidão de combate `id`? Casa por `aptidaoId` ou pelo nome. */
+  temAptidao(id) {
+    return this.aptidoes().some((i) => (i.system?.aptidaoId ?? "") === id || aptidaoPorNome(i.name)?.id === id);
+  }
+
+  /* --- v1.9.0 — Configurações (planilha, aba CONFIGURAÇÕES; GAS p. 88–99) --- */
+
+  /** Configurações do ator (toggles de regras opcionais + variáveis). */
+  configuracoes() {
+    return this.system.configuracoes ?? {};
+  }
+
+  /** PP por NC configurado (2 padrão, LB p. 31; 3 GAS p. 88–89; 4 planilha). */
+  ppPorNC() { return ppPorNCValido(this.configuracoes().ppPorNC); }
+
+  /** Toggle de regra opcional ligado? */
+  opcaoAtiva(id) { return !!this.configuracoes()[id]; }
+
+  /** Contexto de posse para as ativações automáticas (nomes normalizados). */
+  _contextoAtivacoes() {
+    const norm = (s) => (s ?? "").trim();
+    return {
+      talentos: this.aptidoes().map((i) => norm(i.name)),
+      hijutsus: this.hijutsus().map((i) => norm(i.name)),
+      cla: norm(this.system.identidade?.cla),
+      campos: {
+        "kugutsu.receptaculo": (this.system.kugutsu?.receptaculo?.parcial ?? false)
+          || (this.system.kugutsu?.receptaculo?.completa ?? false)
+      }
+    };
+  }
+
+  /**
+   * Ativações automáticas da aba Configurações, com o estado de cada
+   * uma — aptidões não restritas, restritas e recursos extras. A
+   * posse ativa sozinha; nenhum toggle manual é necessário.
+   */
+  ativacoesAutomaticas() {
+    const ctx = this._contextoAtivacoes();
+    return {
+      naoRestritas: ativacoesDaTabela(ATIVACOES_APTIDOES_NAO_RESTRITAS, ctx),
+      restritas: ativacoesDaTabela(ATIVACOES_RESTRITAS, ctx),
+      recursosExtras: ativacoesDaTabela(RECURSOS_EXTRAS_CONFIG, ctx)
+    };
+  }
+
+  /** Recursos extras disponíveis (fonte presente na ficha). */
+  recursosExtrasDisponiveis() {
+    return this.ativacoesAutomaticas().recursosExtras.filter((r) => r.ativo);
+  }
+
+  /**
+   * Recursos especiais com o estado automático (posse) + manual.
+   * O `max` vem dos derivados (prepareDerivedData); aqui só o estado.
+   */
+  recursosEspeciaisAtivos() {
+    const auto = recursosEspeciaisAutomaticos(this.items ?? [], (this.system.identidade?.cla ?? "").trim());
+    const re = this.system.recursosEspeciais ?? {};
+    const nomes = { ps: "Pontos Suika", pk: "Pontos Kami", senjutsu: "Chakra Senjutsu", kujaku: "Pontos de Saúde (Kujaku)", jiongu: "Corações do Jiongu" };
+    return Object.keys(nomes).map((id) => ({
+      id, nome: nomes[id],
+      ativo: !!(re[id]?.ativo || auto[id]),
+      automatico: !!auto[id],
+      max: re[id]?.max ?? 0,
+      value: re[id]?.value ?? 0
+    }));
+  }
+
+  /** Sensor ativo: talento "Sensor" (LB p. 56–83) ou caixa manual. */
+  temSensor() {
+    return (this.system.recursos?.sensor ?? false)
+      || recursosEspeciaisAutomaticos(this.items ?? [], "").sensor;
+  }
+
+  /** Validação das configurações — só AVISA, nunca bloqueia. */
+  validarConfiguracoes() {
+    const avisos = [];
+    const cfg = this.configuracoes();
+    if (cfg.aptidoesBanidas) {
+      for (const id of APTIDOES_BANIDAS_OPCIONAL) {
+        if (this.temAptidao(id)) {
+          avisos.push(`Aptidão banida na ficha: ${aptidaoPorId(id)?.nome ?? id} — a regra opcional (GAS p. 88–89) joga sem ela; o bônus está zerado.`);
+        }
+      }
+    }
+    if (cfg.yinYang) {
+      const total = pontosSociaisYinYang(this.system.nivel ?? 4);
+      const gastos = (this.system.sociais?.yin?.valor ?? 0) + (this.system.sociais?.yang?.valor ?? 0);
+      if (gastos > total) avisos.push(`Yin/Yang: ${gastos} pontos distribuídos, total ${total} (GAS p. 90–96).`);
+    }
+    return { ok: avisos.length === 0, avisos };
+  }
+
+  /* --- v2.0.0 — Poderes das Bijuus para não-Jinchuurikis (GAS p. 99–108) --- */
+
+  /** Poderes das Bijuus do personagem: itens de hijutsu cujo nome casa com o catálogo PODERES_BIJUU. */
+  poderesBijuu() {
+    return this.hijutsus().map((item) => {
+      const detalhe = poderBijuuPorNome(item.name);
+      return detalhe ? { item, detalhe, nivel: item.system?.nivel ?? 0 } : null;
+    }).filter(Boolean);
+  }
+
+  /** Tem o poder das Bijuus `id`? */
+  temPoderBijuu(id) { return this.poderesBijuu().some((p) => p.detalhe.id === id); }
+
+  /** Tem o hijutsu Jinchuuriki? (GAS p. 99: os poderes são para não-Jinchuurikis.) */
+  temJinchuuriki() {
+    return this.hijutsus().some((i) => (i.name ?? "").trim().toLowerCase() === "jinchuuriki");
+  }
+
+  /** O item Jinchuuriki do personagem: {item, nivel, bijuuId} — ou {item: null, nivel: 0, bijuuId: ""}. */
+  jinchuuriki() {
+    const item = this.hijutsus().find((i) => (i.name ?? "").trim().toLowerCase() === "jinchuuriki") ?? null;
+    return { item, nivel: item?.system?.nivel ?? 0, bijuuId: (item?.system?.bijuu ?? "").trim().toLowerCase() };
+  }
+
+  /** Detalhe da tabela da Bijuu do Jinchuuriki (H1 p. 29–52) ou null. */
+  bijuuJinchuuriki() {
+    const { bijuuId } = this.jinchuuriki();
+    return bijuuId ? bijuuPorId(bijuuId) : null;
+  }
+
+  /** Aptidões do Tensai (Genialidade, LB p. 243–244) que o personagem tem — por nome do talento. */
+  aptidoesGenialidade() {
+    return GENIALIDADE_APTIDOES.filter((a) => this.temTalento(a.nome)).map((a) => a.id);
+  }
+
+  /** Quantas Aptidões Especiais do Genialidade o personagem comprou (só as 3 da lista contam — ver BJ2). */
+  especiaisGenialidade() {
+    return this.aptidoesGenialidade().filter((id) => GENIALIDADE_ESPECIAIS.includes(id)).length;
+  }
+
+  /** Efeitos de um poder das Bijuus disponíveis no nível atual (do catálogo). */
+  efeitosBijuu(poderId) {
+    const p = this.poderesBijuu().find((x) => x.detalhe.id === poderId);
+    if (!p) return [];
+    return p.detalhe.efeitos.filter((e) => p.nivel >= e.nivelMin).map((e) => ({ ...e, poderId: p.detalhe.id, poderNome: p.detalhe.nome, nivelPoder: p.nivel }));
+  }
+
+  /** Validação dos poderes das Bijuus — só AVISA, nunca bloqueia. */
+  validarPoderesBijuu() {
+    const avisos = [];
+    for (const { detalhe } of this.poderesBijuu()) {
+      const v = validarPoderBijuu({
+        poderId: detalhe.id,
+        espirito: this.atributo("esp"),
+        temJinchuuriki: this.temJinchuuriki(),
+        toggleAtivo: this.opcaoAtiva("poderesBijuu"),
+        especiaisCompradas: this.especiaisGenialidade()
+      });
+      avisos.push(...v.avisos);
+    }
+    return { ok: avisos.length === 0, avisos };
+  }
+
+  /** Dano Adicional do Yonbi Youton: +2 em todo efeito (GAS p. 102). Vale também para o Jinchuuriki da Yonbi (H1 p. 38–40) — o Youton é o elemento da Bijuu. */
+  bonusDanoYouton() { return (this.temPoderBijuu("yonbiYouton") || this.jinchuuriki().bijuuId === "yonbi") ? 2 : 0; }
+
+  /** Tem a Armadura a Vapor (item de equipamento; GAS p. 104–105)? */
+  temArmaduraVapor() {
+    return this.items.some((i) => ["equipamento", "arma"].includes(i.type) && (i.name ?? "").trim().toLowerCase() === "armadura a vapor");
+  }
+
+  /** Tem o Soprador de Bolhas (item de equipamento; GAS p. 106)? */
+  temSopradorBolhas() {
+    return this.items.some((i) => ["equipamento", "arma"].includes(i.type) && (i.name ?? "").trim().toLowerCase() === "soprador de bolhas");
+  }
+
+  /** Tem o jutsu/efeito de nome `nome` (ex.: Energizar, Barreira) com nível >= `nivelMin`? */
+  temEfeito(nome, nivelMin = 1) {
+    const n = (nome ?? "").trim().toLowerCase();
+    return this.jutsus().some((i) => (i.name ?? "").trim().toLowerCase() === n && (i.system?.nivelUsado ?? 0) >= nivelMin)
+      || this.hijutsus().some((i) => (i.name ?? "").trim().toLowerCase() === n && (i.system?.nivel ?? 0) >= nivelMin);
+  }
+
+  /** Dif do alvo mirado (9 + ESQ) ou null sem alvo — mesmo padrão de usar(). */
+  _difAlvoMirado() {
+    const alvoToken = [...(game.user?.targets ?? [])][0];
+    const alvo = alvoToken?.actor;
+    return alvo && typeof alvo.habilidade === "function" ? 9 + alvo.habilidade("esq") : null;
+  }
+
+  /**
+   * v2.1.0 — Fonte de um poder das Bijuus: o Jinchuuriki com a Bijuu
+   * correspondente (H1 p. 29–52) OU o poder não-Jinchuuriki da v2.0.0
+   * (GAS p. 99–108, toggle ligado). Retorna {nivel, origem} ou null
+   * (com aviso). O nível do Jinchuuriki é o nível do item
+   * Jinchuuriki; os efeitos exclusivos usam esse nível no lugar do
+   * nível do poder não-Jinchuuriki. O caminho Jinchuuriki não
+   * depende do toggle de poderes para não-Jinchuurikis.
+   */
+  _fontePoderBijuu(poderId) {
+    const j = this.jinchuuriki();
+    if (j.item) {
+      const b = bijuuPorId(j.bijuuId);
+      const comp = b?.efeitosCompartilhados?.find((e) => e.poderId === poderId);
+      if (comp) return { nivel: j.nivel, origem: "jinchuuriki", efeitoId: comp.id, item: j.item };
+    }
+    if (!this.opcaoAtiva("poderesBijuu")) {
+      ui.notifications.warn("Poderes das Bijuus para não-Jinchuurikis está desligado nas Configurações (GAS p. 99–108).");
+      return null;
+    }
+    const p = this.poderesBijuu().find((x) => x.detalhe.id === poderId);
+    if (!p) {
+      ui.notifications.warn("O personagem não tem este poder das Bijuus na ficha.");
+      return null;
+    }
+    return { nivel: p.nivel, origem: "naoJinchuuriki", item: p.item };
+  }
+
+  /** Guarda: a regra opcional precisa estar ligada (toggle nas Configurações). */
+  _bijuuAtivo(poderId) { return this._fontePoderBijuu(poderId); }
+
+  /**
+   * v2.1.0 — Guarda de modo do Jinchuuriki: o modo atual do item
+   * Jinchuuriki precisa estar entre `modos` (ex.: ["modo","forma"]).
+   * Sem modo registrado ou modo insuficiente, avisa e retorna false.
+   */
+  _modoJinchuurikiAtivo(modos) {
+    const j = this.jinchuuriki();
+    const modo = j.item?.system?.modoJinchuuriki ?? "";
+    const nomes = { presenca: "Presença Bijuu", manto: "Manto Bijuu", modo: "Modo Bijuu", forma: "Forma Bijuu", kurama: "Modo Kurama" };
+    if (!modos.includes(modo)) {
+      ui.notifications.warn(`Este efeito exige o Jinchuuriki no modo ${modos.map((m) => nomes[m] ?? m).join(" ou ")} — ative o modo na ficha do hijutsu Jinchuuriki (H1 p. 22–52).`);
+      return false;
+    }
+    return true;
+  }
+
+  /**
+   * Nekozume (Garras de Gato) — Aoi Katon Nv 4 (GAS p. 100). Ação
+   * Parcial, Sustentado, custo 4 de chakra, sem selos. Ataque
+   * corpo-a-corpo (CC) com a Garra Felina: dano base = Dano de Arma
+   * (2/3/4 nos níveis 4/5/6) + ½ Espírito, tipo corte. Efeito
+   * exclusivo de elemento: Capacidade não entra (LB p. 244).
+   */
+  async rollNekozume({ nivelUsado = null } = {}) {
+    const p = this._bijuuAtivo("aoiKaton");
+    if (!p) return null;
+    const nivel = nivelUsado ?? p.nivel;
+    if (nivel < 4) {
+      ui.notifications.warn("Nekozume exige Aoi Katon Nv 4 (GAS p. 100).");
+      return null;
+    }
+    const danoArma = danoArmaNekozume(nivel);
+    if (danoArma === null) {
+      ui.notifications.warn("Dano de Arma da Garra Felina para Aoi Katon 7+: não consta no livro (GAS p. 100) — o mestre decide.");
+      return null;
+    }
+    if (!(await this.gastarChakra(4))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const danoBase = danoArma + Math.ceil(this.atributo("esp") / 2);
+    const res = await this.rollAtaque("cc", { difAlvo: this._difAlvoMirado(), danoBase, label: "Nekozume (Garras de Gato)", poder: "Aoi Katon", tipoDano: "Corte" });
+    return { ...res, danoBase, danoArma };
+  }
+
+  /**
+   * Sangoshō (Soco do Coral) — Sanbi Suiton Nv 4 (GAS p. 101). Ação
+   * Padrão, Toque, sem dano. Ataque corpo-a-corpo desarmado (CC):
+   * acertando, o alvo fica lento e debilitado pelo resto da cena;
+   * a partir do 2º turno, teste de Força Dif 9 + 2× nível no início
+   * de cada turno para se libertar (ou atacar os corais: Absorção 1,
+   * dureza 2× nível). Nv 6: impedido. Nv 10: indefeso se não se
+   * livrar até o fim do 2º turno. Custo de chakra: não consta no
+   * livro — o sistema não debita nada (TODO).
+   */
+  async rollSangoshou({ nivelUsado = null } = {}) {
+    const p = this._bijuuAtivo("sanbiSuiton");
+    if (!p) return null;
+    const nivel = nivelUsado ?? p.nivel;
+    if (nivel < 4) {
+      ui.notifications.warn("Sangoshō exige Sanbi Suiton Nv 4 (GAS p. 101).");
+      return null;
+    }
+    // v2.1.0 — Jinchuuriki da Sanbi: Sangoshō exige o Modo Bijuu (H1 p. 37–38).
+    if (p.origem === "jinchuuriki" && !this._modoJinchuurikiAtivo(["modo", "forma"])) return null;
+    const res = await this.rollTeste(this.habilidadeEfetiva("cc"), "Sangoshō (Soco do Coral)", this._difAlvoMirado());
+    const difEscape = difEscapeSangoshou(nivel);
+    const dureza = durezaCorais(nivel);
+    const extra = nivel >= 10 ? " Nv 10: se não se livrar até o fim do 2º turno, fica indefeso pelo resto da técnica." : nivel >= 6 ? " Nv 6: os corais atingem tronco e pernas — alvo impedido pelo resto da técnica." : "";
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Sangoshō (Soco do Coral) — Efeito",
+      content: res.sucesso || (this._difAlvoMirado() === null && !res.erroCritico)
+        ? `<p>Alvo contaminado com corais: <strong>lento e debilitado pelo resto da cena</strong> (GAS p. 101).${extra} Para se libertar: teste de Força <strong>Dif ${difEscape}</strong> no início de cada turno, a partir do 2º turno — ou atacar os corais (Absorção ${absorcaoCorais()}, dureza ${dureza}).</p>`
+        : `<p>O ataque não acertou — nenhum coral se forma (GAS p. 101).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "sangoshou", nivel, difEscape, dureza } },
+      messageMode: "public"
+    });
+    return { ...res, difEscape, dureza };
+  }
+
+  /**
+   * Espelho d'Água — Sanbi Suiton Nv 5 (GAS p. 101–102). Usado na
+   * manobra de previsão Anular Técnica: anula ataques corpo-a-corpo,
+   * técnicas de toque, projéteis e técnicas de área em formato linha,
+   * qualquer nível ou dano. Custo de chakra = o mesmo da técnica
+   * anulada, mínimo 3.
+   */
+  async rollEspelhoAgua({ custoAnulada = 0 } = {}) {
+    const p = this._bijuuAtivo("sanbiSuiton");
+    if (!p) return null;
+    if (p.nivel < 5) {
+      ui.notifications.warn("Espelho d'Água exige Sanbi Suiton Nv 5 (GAS p. 101).");
+      return null;
+    }
+    const custo = custoEspelhoAgua(custoAnulada);
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Espelho d'Água — Anular Técnica",
+      content: `<p>O espelho reflete o ataque e o anula por completo (corpo-a-corpo, toque, projétil ou área em linha — qualquer nível ou dano), depois se dispersa. Custo: <strong>${custo} de chakra</strong> (o mesmo da técnica anulada, mínimo 3 — GAS p. 101–102).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "espelhoAgua", custo } },
+      messageMode: "public"
+    });
+    return { custo };
+  }
+
+  /**
+   * Ebulição — Gobi Futton Nv 2 (GAS p. 104). Ação Padrão;
+   * meia-esfera ou círculo de 2 m de diâmetro; sem teste de acerto:
+   * quem está na área testa Agilidade ou Prontidão (Dif 8 + 2× nível
+   * usado) para evitar — impedido ou sem deslocamento não testa.
+   * Atingidos sofrem 2 de dano base por nível do poder (rolar 2
+   * dados para o grau). O jogador escolhe o nível usado (mín. 2,
+   * máx. = nível do poder). Ebulição 2 (Nv 4): Dif +1, dano base +2,
+   * nível mínimo usado 4.
+   */
+  async rollEbulicao({ nivelUsado = null, ebulicao2 = null } = {}) {
+    const p = this._bijuuAtivo("gobiFutton");
+    if (!p) return null;
+    const nivel = p.nivel;
+    if (nivel < 2) {
+      ui.notifications.warn("Ebulição exige Gobi Futton Nv 2 (GAS p. 104).");
+      return null;
+    }
+    const evo2 = ebulicao2 ?? nivel >= 4;
+    const min = nivelMinimoEbulicao(evo2);
+    const usado = Math.max(min, Math.min(nivel, nivelUsado ?? nivel));
+    const custo = usado;
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const danoBase = danoBaseEbulicao(usado, evo2);
+    const dif = difEbulicao(usado, evo2);
+    const res = await this.rollTeste(0, "Ebulição — Grau de Dano (2d8)", null);
+    const danoFinal = danoBase * res.grau;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `Ebulição${evo2 ? " 2" : ""} — Dano`,
+      content: `<p>Área de 2 m de diâmetro; quem está nela testa Agilidade ou Prontidão <strong>Dif ${dif}</strong> para evitar (impedido ou sem deslocamento não testa — GAS p. 104). Dano base ${danoBase} × Grau ${res.grau} = <strong>${danoFinal}</strong> de dano. Nível usado ${usado} (custo ${custo} de chakra).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "ebulicao", nivelUsado: usado, danoFinal, grau: res.grau, dif } },
+      messageMode: "public"
+    });
+    return { ...res, danoBase, danoFinal, dif, nivelUsado: usado };
+  }
+
+  /**
+   * Manto de Lava — Yonbi Youton Nv 5 (GAS p. 102–103). Pré-requisito:
+   * Energizar. Ação Movimento, Pessoal, Sustentado. Queimadura: contato
+   * direto sofre o dano comum do poder com grau 1 (não aplicar se o
+   * inimigo já sofreu outro dano na mesma ação). Ataque com Lava:
+   * ataques corporais como Youton com Energizar ou com o dano comum do
+   * poder (à escolha); custa chakra igual ao nível usado. Bloquear com
+   * arma comum: falha automática e destruição da arma; com as mãos
+   * nuas: falha automática. Dano Indireto: alvo que se defendeu com
+   * Esquiva ou Antecipar, mesmo com sucesso, testa Vigor (Dif padrão
+   * −2); falhando, sofre a queimadura (com Ataque Múltiplo, só uma
+   * vez e só se errar todos os ataques). Endurecimento: atingido por
+   * técnica em área de Suiton, o manto é cancelado. Nv 8: Dano
+   * Indireto com grau 2. Efeito exclusivo de elemento: Capacidade
+   * não entra no dano (LB p. 244); o +2 do Youton entra (GAS p. 102).
+   * Custo de chakra da ativação: não consta no livro — o sistema não
+   * debita nada (TODO).
+   */
+  async rollMantoLava({ nivelUsado = null } = {}) {
+    const p = this._bijuuAtivo("yonbiYouton");
+    if (!p) return null;
+    const nivel = nivelUsado ?? p.nivel;
+    if (nivel < 5) {
+      ui.notifications.warn("Manto de Lava exige Yonbi Youton Nv 5 (GAS p. 102).");
+      return null;
+    }
+    if (!this.temEfeito("Energizar")) {
+      ui.notifications.warn("Manto de Lava exige o efeito Energizar na ficha (GAS p. 102) — confirme com o mestre.");
+    }
+    const danoComum = this.danoBaseNinpou(nivel, false) + this.bonusDanoYouton();
+    const grauIndireto = nivel >= 8 ? 2 : 1;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Manto de Lava — Ativo",
+      content: `<p>Corpo coberto de lava (Sustentado — GAS p. 102–103). <strong>Queimadura:</strong> contato direto sofre dano comum do poder com grau 1 = <strong>${danoComum}</strong> (não aplicar se o inimigo já sofreu outro dano na mesma ação). <strong>Ataque com Lava:</strong> ataques corporais como Youton com Energizar ou com o dano comum (${danoComum}); custa chakra igual ao nível usado. <strong>Bloqueio:</strong> com arma comum = falha automática e destruição da arma; com as mãos nuas = falha automática. <strong>Dano Indireto (grau ${grauIndireto}):</strong> alvo que se defendeu com Esquiva ou Antecipar, mesmo com sucesso, testa Vigor (Dif padrão −2); falhando, sofre a queimadura. <strong>Endurecimento:</strong> atingido por técnica em área de Suiton, o manto é cancelado.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "mantoLava", nivel, danoComum, grauIndireto } },
+      messageMode: "public"
+    });
+    return { nivel, danoComum, grauIndireto };
+  }
+
+  /**
+   * Vulcão — Yonbi Youton Nv 10 (GAS p. 103). Ação Completa; alcance
+   * comum do poder; seis círculos de 10 m de diâmetro; Instantânea.
+   * Segue as regras do efeito Meteoros (Katon, LB p. 108) — não
+   * transcritas na análise (TODO): o sistema rola o teste de acerto
+   * com a habilidade de teste do poder (cc/cd, como em usar()) e o
+   * dano comum do poder +2; o mestre aplica o Meteoros. Com Tremor
+   * Nv 4, pode usá-lo ao mesmo tempo como ação livre, pagando seu
+   * custo de chakra. Um único teste de acerto; o alvo tem direito a
+   * duas defesas separadas (uma contra o Vulcão, outra contra o
+   * Tremor). Efeito exclusivo de elemento: Capacidade não entra
+   * (LB p. 244); o +2 do Youton entra (GAS p. 102).
+   */
+  async rollVulcao({ nivelUsado = null } = {}) {
+    const p = this._bijuuAtivo("yonbiYouton");
+    if (!p) return null;
+    const nivel = nivelUsado ?? p.nivel;
+    if (nivel < 10) {
+      ui.notifications.warn("Vulcão exige Yonbi Youton Nv 10 (GAS p. 103).");
+      return null;
+    }
+    // v2.1.0 — Jinchuuriki da Yonbi: Vulcão exige a Forma Bijuu (H1 p. 39–40).
+    if (p.origem === "jinchuuriki" && !this._modoJinchuurikiAtivo(["forma"])) return null;
+    const custo = nivel;
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const danoBase = this.danoBaseNinpou(nivel, false) + this.bonusDanoYouton();
+    const teste = p.item.system?.habilidadeTeste || "nenhum";
+    const temTremor = this.temEfeito("Tremor", 4);
+    if (teste === "cc" || teste === "cd") {
+      const res = await this.rollAtaque(teste, { difAlvo: this._difAlvoMirado(), danoBase, label: "Vulcão", poder: "Yonbi Youton" });
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Vulcão — Efeito",
+        content: `<p>Seis círculos de 10 m de diâmetro (GAS p. 103). Segue o efeito Meteoros (Katon, LB p. 108) — o mestre aplica as regras do Meteoros ao dano acima. O alvo tem direito a <strong>duas defesas separadas</strong> (uma contra o Vulcão, outra contra o Tremor).${temTremor ? " Com Tremor Nv 4, pode usá-lo ao mesmo tempo como ação livre, pagando seu custo de chakra." : ""}</p>`,
+        flags: { "shinobi-no-sho": { tipo: "vulcao", nivel } },
+        messageMode: "public"
+      });
+      return { ...res, danoBase };
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Vulcão — Efeito",
+      content: `<p>Seis círculos de 10 m de diâmetro (GAS p. 103). Dano comum do poder +2 = <strong>${danoBase}</strong> (dano final = base × grau, pelo Meteoros — LB p. 108; o mestre rola o acerto e aplica o Meteoros). O alvo tem direito a <strong>duas defesas separadas</strong> (uma contra o Vulcão, outra contra o Tremor).${temTremor ? " Com Tremor Nv 4, pode usá-lo ao mesmo tempo como ação livre, pagando seu custo de chakra." : ""} Custo: ${custo} de chakra.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "vulcão", nivel, danoBase } },
+      messageMode: "public"
+    });
+    return { danoBase };
+  }
+
+  /**
+   * Aceleração-Vapor — Gobi Futton Nv 5 (GAS p. 104–105). Pré-requisito:
+   * Armadura a Vapor (item). Ação Parcial, Pessoal, Sustentado, custo
+   * 3 de chakra. Sem penalidades de precisão pela armadura pesada e
+   * considerado acelerado. Aceleração-Vapor 2 (Nv 8): também +3 em
+   * Agilidade, para testes (ex.: Fintar) e para o deslocamento — o
+   * bônus é informado no chat; o jogador aplica no deslocamento e nos
+   * testes (não há campo de bônus sustentado na ficha — TODO).
+   */
+  async rollAceleracaoVapor() {
+    const p = this._bijuuAtivo("gobiFutton");
+    if (!p) return null;
+    if (p.nivel < 5) {
+      ui.notifications.warn("Aceleração-Vapor exige Gobi Futton Nv 5 (GAS p. 104).");
+      return null;
+    }
+    if (!this.temArmaduraVapor()) {
+      ui.notifications.warn("Aceleração-Vapor exige a Armadura a Vapor na ficha (GAS p. 104) — confirme com o mestre.");
+    }
+    if (!(await this.gastarChakra(3))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const bonusAgi = bonusAgiAceleracaoVapor(p.nivel);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Aceleração-Vapor — Ativo",
+      content: `<p>Vapor de alta pressão pela fornalha da armadura (Sustentado — GAS p. 104–105). Sem penalidades de precisão pela armadura pesada e considerado <strong>acelerado</strong>.${bonusAgi ? ` Aceleração-Vapor 2 (Nv 8): <strong>+${bonusAgi} em Agilidade</strong> para testes (ex.: Fintar) e para o deslocamento — aplique nos testes e some no deslocamento (10 m + Agi÷2).</p>` : "</p>"}`,
+      flags: { "shinobi-no-sho": { tipo: "aceleracaoVapor", nivel: p.nivel, bonusAgi } },
+      messageMode: "public"
+    });
+    return { nivel: p.nivel, bonusAgi };
+  }
+
+  /**
+   * Força-Vapor — Gobi Futton Nv 5 (GAS p. 105). Pré-requisito:
+   * Armadura a Vapor (item). Ação Parcial, Pessoal, Sustentado.
+   * Força +4 nos testes de atributo e no dano dos ataques desarmados.
+   * Com Aceleração-Vapor, pode usá-lo e sustentá-lo ao mesmo tempo
+   * como ação livre (custos pagos normalmente). Evoluções: Nv 7:
+   * For +5, custo 5; Nv 9: For +6, custo 6; Nv 10: For +8, custo 7.
+   * O bônus é informado no chat; o jogador aplica nos testes e no
+   * dano desarmado (não há campo de bônus sustentado na ficha — TODO).
+   */
+  async rollForcaVapor() {
+    const p = this._bijuuAtivo("gobiFutton");
+    if (!p) return null;
+    if (p.nivel < 5) {
+      ui.notifications.warn("Força-Vapor exige Gobi Futton Nv 5 (GAS p. 105).");
+      return null;
+    }
+    if (!this.temArmaduraVapor()) {
+      ui.notifications.warn("Força-Vapor exige a Armadura a Vapor na ficha (GAS p. 105) — confirme com o mestre.");
+    }
+    const custo = custoForcaVapor(p.nivel);
+    const bonus = bonusForcaVapor(p.nivel);
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Força-Vapor — Ativo",
+      content: `<p>Força <strong>+${bonus}</strong> nos testes de atributo e no dano dos ataques desarmados (Sustentado — GAS p. 105). Custo: ${custo} de chakra. Com Aceleração-Vapor, pode usá-lo e sustentá-lo ao mesmo tempo como ação livre (custos pagos normalmente).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "forcaVapor", nivel: p.nivel, bonus, custo } },
+      messageMode: "public"
+    });
+    return { nivel: p.nivel, bonus, custo };
+  }
+
+  /**
+   * Bolha de Tinta — Rokubi Suiton Nv 2 (GAS p. 106). Ação Padrão;
+   * alcance comum do poder; 1 alvo; dano comum do poder; Instantânea.
+   * Bolhas cercam o rosto do alvo e estouram numa nuvem de pó
+   * vermelho: alvo cego por 1 turno. Inimigo alvo pela 2ª vez na
+   * mesma cena tem sucesso automático para evitar. Nv 5: mais de um
+   * alvo, máx. 1 alvo para cada 2 níveis no poder; alvos a no máx.
+   * 4 m entre si. Técnica de Bolha: +1 de dano (GAS p. 106) e usa o
+   * Soprador de Bolhas (sem selos). Efeito exclusivo de elemento:
+   * Capacidade não entra (LB p. 244).
+   */
+  async rollBolhaTinta({ nivelUsado = null } = {}) {
+    const p = this._bijuuAtivo("rokubiSuiton");
+    if (!p) return null;
+    const nivel = nivelUsado ?? p.nivel;
+    if (nivel < 2) {
+      ui.notifications.warn("Bolha de Tinta exige Rokubi Suiton Nv 2 (GAS p. 106).");
+      return null;
+    }
+    if (!this.temSopradorBolhas()) {
+      ui.notifications.warn("Bolha de Tinta usa o Soprador de Bolhas (GAS p. 106) — confirme com o mestre.");
+    }
+    const custo = nivel;
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const danoBase = this.danoBaseNinpou(nivel, false) + 1;
+    const teste = p.item.system?.habilidadeTeste || "nenhum";
+    const multiplos = nivel >= 5 ? ` Nv 5: mais de um alvo (máx. 1 alvo para cada 2 níveis no poder; alvos a no máx. 4 m entre si).` : "";
+    if (teste === "cc" || teste === "cd") {
+      const res = await this.rollAtaque(teste, { difAlvo: this._difAlvoMirado(), danoBase, label: "Bolha de Tinta", poder: "Rokubi Suiton" });
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Bolha de Tinta — Efeito",
+        content: res.sucesso || (this._difAlvoMirado() === null && !res.erroCritico)
+          ? `<p>Alvo <strong>cego por 1 turno</strong> (GAS p. 106).${multiplos} Inimigo alvo pela 2ª vez na mesma cena tem sucesso automático para evitar.</p>`
+          : `<p>O ataque não acertou — nenhuma bolha se forma (GAS p. 106).</p>`,
+        flags: { "shinobi-no-sho": { tipo: "bolhaTinta", nivel } },
+        messageMode: "public"
+      });
+      return { ...res, danoBase };
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Bolha de Tinta — Efeito",
+      content: `<p>Dano comum do poder +1 (bolha) = <strong>${danoBase}</strong> (dano final = base × grau). Acertando: alvo <strong>cego por 1 turno</strong> (GAS p. 106).${multiplos} Inimigo alvo pela 2ª vez na mesma cena tem sucesso automático para evitar. Custo: ${custo} de chakra.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "bolhaTinta", nivel, danoBase } },
+      messageMode: "public"
+    });
+    return { danoBase };
+  }
+
+  /**
+   * Sopro Ácido — Rokubi Suiton Nv 4 (GAS p. 106). Ação Padrão;
+   * alcance comum do poder; cone; dano comum do poder; Instantânea.
+   * Mesmo funcionamento e regras do Sopro Destrutivo de Ninpou, com
+   * as mesmas evoluções. Técnica de Bolha: +1 de dano (GAS p. 106)
+   * e usa o Soprador de Bolhas (sem selos). Efeito exclusivo de
+   * elemento: Capacidade não entra (LB p. 244).
+   */
+  async rollSoproAcido({ nivelUsado = null } = {}) {
+    const p = this._bijuuAtivo("rokubiSuiton");
+    if (!p) return null;
+    const nivel = nivelUsado ?? p.nivel;
+    if (nivel < 4) {
+      ui.notifications.warn("Sopro Ácido exige Rokubi Suiton Nv 4 (GAS p. 106).");
+      return null;
+    }
+    if (!this.temSopradorBolhas()) {
+      ui.notifications.warn("Sopro Ácido usa o Soprador de Bolhas (GAS p. 106) — confirme com o mestre.");
+    }
+    const custo = nivel;
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const danoBase = this.danoBaseNinpou(nivel, false) + 1;
+    const teste = p.item.system?.habilidadeTeste || "nenhum";
+    if (teste === "cc" || teste === "cd") {
+      const res = await this.rollAtaque(teste, { difAlvo: this._difAlvoMirado(), danoBase, label: "Sopro Ácido (cone)", poder: "Rokubi Suiton" });
+      return { ...res, danoBase };
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Sopro Ácido (cone) — Efeito",
+      content: `<p>Cone; dano comum do poder +1 (bolha) = <strong>${danoBase}</strong> (dano final = base × grau). Mesmo funcionamento e regras do Sopro Destrutivo de Ninpou, com as mesmas evoluções (GAS p. 106). Custo: ${custo} de chakra.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "soproAcido", nivel, danoBase } },
+      messageMode: "public"
+    });
+    return { danoBase };
+  }
+
+  /**
+   * Bolha Sufocante — Rokubi Suiton Nv 5 (GAS p. 107). Ação Padrão;
+   * alcance Toque; círculo; Duração Contínua. Captura a cabeça do
+   * alvo: sufocamento, dano fixo igual ao dano comum do poder (sem
+   * grau — o livro fixa o dano). Para se libertar, o alvo precisa
+   * causar qualquer dano à bolha, que tem a dureza comum do poder.
+   * Técnica de Bolha: +1 de dano (GAS p. 106) e usa o Soprador de
+   * Bolhas (sem selos). Efeito exclusivo de elemento: Capacidade
+   * não entra (LB p. 244).
+   */
+  async rollBolhaSufocante({ nivelUsado = null } = {}) {
+    const p = this._bijuuAtivo("rokubiSuiton");
+    if (!p) return null;
+    const nivel = nivelUsado ?? p.nivel;
+    if (nivel < 5) {
+      ui.notifications.warn("Bolha Sufocante exige Rokubi Suiton Nv 5 (GAS p. 107).");
+      return null;
+    }
+    if (!this.temSopradorBolhas()) {
+      ui.notifications.warn("Bolha Sufocante usa o Soprador de Bolhas (GAS p. 106) — confirme com o mestre.");
+    }
+    const custo = nivel;
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const danoComum = this.danoBaseNinpou(nivel, false) + 1;
+    const dureza = this.danoBaseNinpou(nivel, false);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Bolha Sufocante — Efeito",
+      content: `<p>Bolha na cabeça do alvo: <strong>sufocamento, dano fixo ${danoComum}</strong> por turno (dano comum do poder +1 de bolha — GAS p. 106–107). Para se libertar, o alvo precisa causar qualquer dano à bolha, que tem dureza comum do poder = <strong>${dureza}</strong>. Custo: ${custo} de chakra.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "bolhaSufocante", nivel, danoComum, dureza } },
+      messageMode: "public"
+    });
+    return { danoComum, dureza };
+  }
+
+  /**
+   * Bolha Flutuante — Rokubi Suiton Nv 7 (GAS p. 107). Pré-requisito:
+   * Barreira Nv 6. Ação Completa, Pessoal, Duração Concentração,
+   * custo 3 de chakra. Bolha de transporte para até 2 pessoas; quem
+   * está dentro recebe temporariamente a perícia Voo, com nível igual
+   * ao Espírito do usuário; deslocamento 10 m + 1 m por nível do
+   * poder; dobro da dureza padrão. Combate Aéreo (LB p. 270) dentro
+   * da bolha; atacar de dentro danifica a dureza por completo,
+   * destruindo-a. Não cai se ficar impedido; cai se a bolha for
+   * destruída.
+   */
+  async rollBolhaFlutuante() {
+    const p = this._bijuuAtivo("rokubiSuiton");
+    if (!p) return null;
+    if (p.nivel < 7) {
+      ui.notifications.warn("Bolha Flutuante exige Rokubi Suiton Nv 7 (GAS p. 107).");
+      return null;
+    }
+    if (!this.temEfeito("Barreira", 6)) {
+      ui.notifications.warn("Bolha Flutuante exige o efeito Barreira Nv 6 na ficha (GAS p. 107) — confirme com o mestre.");
+    }
+    if (!this.temSopradorBolhas()) {
+      ui.notifications.warn("Bolha Flutuante usa o Soprador de Bolhas (GAS p. 106) — confirme com o mestre.");
+    }
+    if (!(await this.gastarChakra(3))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const deslocamento = deslocamentoBolhaFlutuante(p.nivel);
+    const dureza = durezaBolhaFlutuante(p.nivel, this.atributo("esp"));
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Bolha Flutuante — Ativo",
+      content: `<p>Bolha de transporte para até 2 pessoas (Concentração — GAS p. 107). Quem está dentro recebe temporariamente a perícia <strong>Voo, nível ${this.atributo("esp")}</strong> (seu Espírito); deslocamento <strong>${deslocamento} m</strong>; dureza (dobro da padrão) <strong>${dureza}</strong>. Combate Aéreo (LB p. 270) dentro da bolha; atacar de dentro danifica a dureza por completo, destruindo-a. Não cai se ficar impedido; cai se a bolha for destruída.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "bolhaFlutuante", nivel: p.nivel, deslocamento, dureza } },
+      messageMode: "public"
+    });
+    return { nivel: p.nivel, deslocamento, dureza };
+  }
+
+  /** Valor de uma ação social Yin/Yang (GAS p. 90–96). */
+  valorAcaoSocialYinYang(id) {
+    const acao = acaoSocialYinYangPorId(id);
+    if (!acao) return 0;
+    return valorAcaoSocialYinYang(acao, {
+      yin: this.system.sociais?.yin?.valor ?? 0, yang: this.system.sociais?.yang?.valor ?? 0,
+      int: this.atributo("int"), esp: this.atributo("esp"), per: this.atributo("per")
+    });
+  }
+
+  /**
+   * Recuperação Acelerada (GAS p. 98): aplica UMA das 3 opções à
+   * Vitalidade e ao Chakra (limitado aos máximos). Só funciona com o
+   * toggle ligado; o narrador declara a opção a cada troca de cena.
+   */
+  async aplicarRecuperacaoAcelerada(opcao) {
+    if (!this.opcaoAtiva("recuperacaoAcelerada")) {
+      ui.notifications.warn("Recuperação Acelerada está desligada nas Configurações (GAS p. 98).");
+      return null;
+    }
+    const valores = recuperacaoAceleradaValores(this.system.nivel ?? 4, this.atributo("vig"), this.atributo("esp"), opcao);
+    if (!valores) {
+      ui.notifications.warn("Opção de recuperação inválida — use 1, 2 ou 3 (GAS p. 98).");
+      return null;
+    }
+    const vit = this.system.recursos.vitalidade;
+    const cha = this.system.recursos.chakra;
+    const novaVit = Math.min(vit.max, (vit.value ?? 0) + valores.vitalidade);
+    const novoCha = Math.min(cha.max, (cha.value ?? 0) + valores.chakra);
+    await this.update({ "system.recursos.vitalidade.value": novaVit, "system.recursos.chakra.value": novoCha });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Recuperação Acelerada",
+      content: `<p>Troca de cena (opção ${opcao} — GAS p. 98): <strong>+${valores.vitalidade} de Vitalidade</strong> e <strong>+${valores.chakra} de Chakra</strong> (limitado aos máximos). Vitalidade ${vit.value ?? 0} → ${novaVit}; Chakra ${cha.value ?? 0} → ${novoCha}.</p>`,
+      messageMode: "public"
+    });
+    return { vitalidade: novaVit, chakra: novoCha };
+  }
+
+  /**
+   * Cura do Iryou Ninjutsu (LB p. 120–121) — v2.7.0.
+   * Taxa de cura = nível do poder + metade da Medicina (arred. p/
+   * cima), +1 Perito: Medicina, +1 Perícia Inata: Medicina; em si
+   * mesmo, metade (superado com nível 4+). O paciente é o token
+   * alvo (se houver um) ou o próprio usuário. Não cobra chakra aqui:
+   * o custo de chakra do Iryou (nível usado) já é cobrado pelo
+   * `usar()` do item — este método só aplica a cura do turno.
+   * @returns {{valor:number, paciente:string}|null}
+   */
+  async rollCuraIryou(nivel, { emSiMesmo = null } = {}) {
+    const alvo = (game.user.targets?.size ? [...game.user.targets][0]?.actor : null) ?? this;
+    const paciente = alvo ?? this;
+    const self = paciente === this;
+    const emSi = emSiMesmo ?? self;
+    const medicina = paciente.pericia("medicina");
+    // Perito/Perícia Inata em Medicina: casa por aptidaoId ou pelo nome
+    // (o talento pode estar como "Perito: Medicina" ou "Perito (Medicina)").
+    const temBonus = (id) => paciente.aptidoes().some((i) =>
+      ((i.system?.aptidaoId ?? "") === id || (i.name ?? "").toLowerCase().includes(id === "perito" ? "perito" : "perícia inata"))
+      && ((i.system?.categoria ?? "") + " " + (i.name ?? "")).toLowerCase().includes("medicina"));
+    const perito = temBonus("perito");
+    const inata = temBonus("periciaInata");
+    const valor = curaIryou(nivel, medicina, { perito, periciaInata: inata, emSiMesmo: emSi });
+    const vit = paciente.system.recursos.vitalidade;
+    const novaVit = Math.min(vit.max, (vit.value ?? 0) + valor);
+    await paciente.update({ "system.recursos.vitalidade.value": novaVit });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Iryou Ninjutsu — Cura",
+      content: `<p><strong>${paciente.name}</strong> recupera <strong>${valor} de Vitalidade</strong> (nível ${nivel} + ½ Medicina ${medicina}${perito ? " +1 Perito" : ""}${inata ? " +1 Perícia Inata" : ""}${emSi ? ", em si mesmo: metade" : ""}). Vitalidade ${vit.value ?? 0} → ${novaVit}. (LB p. 120)</p>`,
+      messageMode: "public"
+    });
+    return { valor, paciente: paciente.name };
+  }
+
+  /**
+   * In'yu Shoumetsu (LB p. 121) — v2.7.0.
+   * Cura instantânea em si mesmo até o limite do dano de UM ataque
+   * (o dano recebido é informado pelo jogador — `danoRecebido`).
+   * Custo: 1 de chakra por 2 de Vitalidade curada. Não vale contra
+   * acertos críticos nem ataques em área. 1× por dia — o controle é
+   * manual (padrão do sistema para limites por cena/dia); o chat
+   * lembra o limite a cada uso.
+   */
+  async rollInyuShoumetsu(danoRecebido = 0) {
+    const vit = this.system.recursos.vitalidade;
+    const falta = (vit.max ?? 0) - (vit.value ?? 0);
+    const curar = Math.max(0, Math.min(falta, danoRecebido));
+    if (curar <= 0) {
+      ui.notifications.warn("In'yu Shoumetsu: informe o dano recebido do ataque (não vale contra críticos nem área) — nada a curar.");
+      return null;
+    }
+    const custo = custoInyuShoumetsu(curar);
+    if (!this.podeGastarChakra(custo)) return null;
+    await this.gastarChakra(custo);
+    const novaVit = Math.min(vit.max, (vit.value ?? 0) + curar);
+    await this.update({ "system.recursos.vitalidade.value": novaVit });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "In'yu Shoumetsu",
+      content: `<p>Cura instantânea de <strong>${curar} de Vitalidade</strong> (limite do dano do ataque: ${danoRecebido}) por <strong>${custo} de chakra</strong>. Vitalidade ${vit.value ?? 0} → ${novaVit}. 1× por dia (LB p. 121) — controle manual.</p>`,
+      messageMode: "public"
+    });
+    return { valor: curar, custo };
+  }
+
+  /**
+   * Furtividade em Grupo (GAS p. 97): soma das diferenças de cada
+   * resultado em relação à Dif; soma ≥ 0 = sucesso do grupo. Só
+   * funciona com o toggle ligado; o narrador define a Dif.
+   */
+  async postarFurtividadeGrupo(dif, resultados = []) {
+    if (!this.opcaoAtiva("furtividadeGrupo")) {
+      ui.notifications.warn("Furtividade em Grupo está desligada nas Configurações (GAS p. 97).");
+      return null;
+    }
+    const { soma, sucesso } = resultadoFurtividadeGrupo(resultados, dif);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Furtividade em Grupo",
+      content: `<p>Resultados: ${resultados.join(", ")} (Dif ${dif}). Soma das diferenças: <strong>${soma}</strong> — ${sucesso ? "sucesso do grupo" : "falha do grupo"} (GAS p. 97).</p>`,
+      messageMode: "public"
+    });
+    return { soma, sucesso };
+  }
+
+  /** Categorias de Especialista do personagem (ex.: "Armas de Disparo"). */
+  _categoriasAptidao(id) {
+    return this.aptidoes()
+      .filter((i) => (i.system?.aptidaoId ?? "") === id || aptidaoPorNome(i.name)?.id === id)
+      .map((i) => i.system?.categoria ?? "");
+  }
+
+  /** +1 de Especialista se a categoria do ataque casar com a escolhida. */
+  _bonusEspecialista(categoria) {
+    if (!categoria) return 0;
+    // v1.9.0 — com as aptidões banidas (GAS p. 88–89), Especialista
+    // não dá bônus.
+    if (this.opcaoAtiva("aptidoesBanidas")) return 0;
+    const cat = categoria.toLowerCase();
+    return this._categoriasAptidao("especialista").some((c) => {
+      const cc = (c ?? "").toLowerCase();
+      return cc && (cc.includes(cat) || cat.includes(cc));
+    }) ? 1 : 0;
+  }
+
+  /** +1 de Maestria se o poder/técnica casar com o escolhido. */
+  _bonusMaestria(poder) {
+    if (!poder) return 0;
+    // v1.9.0 — com as aptidões banidas (GAS p. 88–89), Maestria não
+    // dá bônus.
+    if (this.opcaoAtiva("aptidoesBanidas")) return 0;
+    const p = poder.toLowerCase();
+    return this._categoriasAptidao("maestria").some((c) => {
+      const cc = (c ?? "").toLowerCase();
+      return cc && (cc.includes(p) || p.includes(cc));
+    }) ? 1 : 0;
+  }
+
+  /**
+   * Bônus numéricos das aptidões de combate do personagem — só os que
+   * o livro dá como número fechado. O resto é texto em `efeito`.
+   */
+  bonusAptidoes() {
+    const agi = this.atributo("agi");
+    const forca = this.atributo("for");
+    const acuidade = this.temAptidao("acuidade");
+    // v1.9.0 — aptidões banidas (GAS p. 88–89): Reflexos e Intuição
+    // não dão bônus; Especialista e Maestria voltam sem categorias.
+    // Dano Extra Automático (GAS p. 88–89): o bônus vale para todos
+    // quando CC ou CD ≥ 18 — o limite 18 já vive em danoExtraBonus.
+    const banidas = this.opcaoAtiva("aptidoesBanidas");
+    const danoExtraAuto = this.opcaoAtiva("danoExtraAutomatico");
+    return {
+      acuidade,
+      /** CC com Acuidade (base + Des + Outro) — null sem a aptidão. */
+      ccAcuidade: acuidade ? (this.habilidade("cc") - forca + this.atributo("des")) : null,
+      esquiva: banidas ? 0 : (this.temAptidao("reflexos") ? 1 : 0),
+      esquivaOportuno: this.temAptidao("mobilidade") ? 3 : 0,
+      lm: banidas ? 0 : (this.temAptidao("intuicao") ? 1 : 0),
+      iniciativa: this.temAptidao("diligente") ? 3 : 0,
+      /** Deslocamento com Velocista (10 + Agi) — null sem a aptidão. */
+      deslocamentoVelocista: this.temAptidao("velocista") ? deslocamentoVelocista(agi) : null,
+      danoArmaDesarmado: this.temAptidao("punhoDeFerro") ? punhoDeFerroDanoArma(forca) : 0,
+      ataquesOportunos: ataquesOportunos(agi, this.temAptidao("oportunista")),
+      bloqueioAmbidestro: this.temAptidao("bloqueioAmbidestro") ? 1 : 0,
+      danoExtra: (this.temAptidao("danoExtra") || danoExtraAuto) ? danoExtraBonus(Math.max(this.habilidade("cc"), this.habilidade("cd"))) : 0,
+      esquivaDeRisco: this.temAptidao("esquivaDeRisco"),
+      especialistaCategorias: banidas ? [] : this._categoriasAptidao("especialista"),
+      maestriaPoderes: banidas ? [] : this._categoriasAptidao("maestria")
+    };
+  }
+
+  /**
+   * Precisão EFETIVA de uma habilidade, com os bônus de aptidão que
+   * não dependem de interpretação: Acuidade (CC = base + Des),
+   * Reflexos (+1 ESQ), Mobilidade (+3 ESQ contra oportuno),
+   * Intuição (+1 LM), Especialista (+1 na categoria) e Maestria
+   * (+1 no poder/técnica). O valor bruto continua em `habilidade()`.
+   */
+  habilidadeEfetiva(id, opts = {}) {
+    let valor = this.habilidade(id);
+    const bonus = this.bonusAptidoes();
+    if (id === "cc" && bonus.ccAcuidade !== null) valor = bonus.ccAcuidade;
+    if (id === "esq") {
+      valor += bonus.esquiva;
+      if (opts.oportuno) valor += bonus.esquivaOportuno;
+    }
+    if (id === "lm") valor += bonus.lm;
+    if ((id === "cc" || id === "cd") && opts.categoria) valor += this._bonusEspecialista(opts.categoria);
+    if ((id === "cc" || id === "cd") && opts.poder) valor += this._bonusMaestria(opts.poder);
+    // v1.6.0 — Capanga (Kuchiyose comum com clã ou outro hijutsu, LB p. 224):
+    // −3 nas habilidades de combate (Dokis −1, H2 p. 106).
+    if (this.type === "invocacao" && this.system.kuchiyose?.capanga) {
+      valor -= penalidadeCapangaKuchiyose(especiePorId(this.system.kuchiyose?.especie ?? ""), true);
+    }
+    return valor;
+  }
+
+  /** Dano de arma de um ataque desarmado: Punho de Ferro (0 sem a aptidão). */
+  danoArmaDesarmado() { return this.bonusAptidoes().danoArmaDesarmado; }
+
+  /**
+   * Custo em pontos de poder das aptidões (LB p. 20, 56): 3 gratuitas
+   * na criação; cada aptidão além das 3 custa 2 pontos de poder.
+   * Convenção: as 3 primeiras aptidões da ficha são as gratuitas (o
+   * campo `gratuita` do item só marca quais o jogador considera
+   * gratuitas — a conta é pelo total, não pela marcação).
+   */
+  custoAptidoesPP() {
+    const total = this.aptidoes().length;
+    const gratuitas = Math.min(3, total);
+    const pagas = Math.max(0, total - 3);
+    return { total, gratuitas, pagas, custo: pagas * 2 };
+  }
+
+  /** Contexto para checar pré-requisitos (config.mjs: checarPreRequisito). */
+  _contextoPreRequisitos() {
+    const atributos = {};
+    for (const id of ["for", "des", "agi", "per", "int", "vig", "esp"]) atributos[id] = this.atributo(id);
+    const pericias = {};
+    for (const [id, p] of Object.entries(this.system.pericias ?? {})) pericias[id] = p?.valor ?? 0;
+    const habilidades = {};
+    for (const id of ["cc", "cd", "esq", "lm"]) habilidades[id] = this.habilidade(id);
+    const aptidoes = this.aptidoes().map((i) => ({
+      id: (i.system?.aptidaoId ?? "") || aptidaoPorNome(i.name)?.id || "",
+      categoria: i.system?.categoria ?? ""
+    }));
+    return {
+      atributos, pericias, habilidades,
+      iniciativa: this.system.derivados?.iniciativaBonus ?? (this.atributo("agi") + (this.system.pericias?.prontidao?.valor ?? 0)),
+      aptidoes
+    };
+  }
+
+  /**
+   * Valida os pré-requisitos das aptidões de combate da ficha
+   * (LB p. 56–83; GAS p. 23–30). Só AVISA — nunca bloqueia (a
+   * decisão final é do mestre, igual à regra clã-ou-hijutsu).
+   * Pré-requisitos "manual" (ex.: nível de um poder) não são
+   * validáveis sozinhos: o aviso pede confirmação ao jogador/mestre.
+   * @returns {{ok:boolean, avisos:string[]}}
+   */
+  validarAptidoes() {
+    const avisos = [];
+    const ctx = this._contextoPreRequisitos();
+    // v1.9.0 — aptidões banidas (GAS p. 88–89): os pré-requisitos
+    // das 4 banidas e os que exigem uma delas são ignorados; a
+    // presença de uma banida na ficha vira aviso (não bloqueia).
+    const banidas = this.opcaoAtiva("aptidoesBanidas");
+    const reqBanido = (req) => {
+      if (!banidas || !req) return false;
+      if (req.tipo === "aptidao" || req.tipo === "aptidaoCategoria") return APTIDOES_BANIDAS_OPCIONAL.includes(req.id);
+      if (req.tipo === "ou") return (req.opcoes ?? []).some(reqBanido);
+      return false;
+    };
+    for (const { item, detalhe } of this.aptidoesCombate()) {
+      if (banidas && APTIDOES_BANIDAS_OPCIONAL.includes(detalhe.id)) {
+        avisos.push(`${item.name}: aptidão banida pela regra opcional (GAS p. 88–89) — joga-se sem ela; o bônus está zerado.`);
+        continue;
+      }
+      for (const req of detalhe.preRequisitos ?? []) {
+        if (reqBanido(req)) continue;
+        const res = checarPreRequisito(req, ctx);
+        if (!res.ok) {
+          avisos.push(`${item.name}: pré-requisito não cumprido — ${textoPreRequisito(req)} (${detalhe.fonte}). Confirme com o mestre; a aptidão entrou mesmo assim.`);
+        } else if (res.manual) {
+          avisos.push(`${item.name}: pré-requisito a confirmar manualmente — ${textoPreRequisito(req)} (${detalhe.fonte}).`);
+        }
+      }
+      if ((item.system?.nivel ?? 1) >= 2 && detalhe.nivel2) {
+        for (const req of detalhe.nivel2.preRequisitos ?? []) {
+          if (reqBanido(req)) continue;
+          const res = checarPreRequisito(req, ctx);
+          if (!res.ok) {
+            avisos.push(`${item.name} (Nível 2): pré-requisito não cumprido — ${textoPreRequisito(req)} (${detalhe.fonte}).`);
+          }
+        }
+      }
+    }
+    return { ok: avisos.length === 0, avisos };
+  }
+
+  /**
+   * Esquiva de Risco (GAS p. 23–30): reação defensiva, teste
+   * resistido 2d8 + precisão de Esquiva; sem bônus de precisão
+   * além de Reflexos. Exige a aptidão.
+   */
+  async rollEsquivaDeRisco() {
+    if (!this.temAptidao("esquivaDeRisco")) {
+      ui.notifications.warn("Esquiva de Risco exige a aptidão Esquiva de Risco (GAS p. 23–30).");
+      return null;
+    }
+    return this.rollTeste(this.habilidadeEfetiva("esq"), "Esquiva de Risco (GAS p. 23–30) — compare com o total do ataque");
+  }
+
+  /* --- v1.2.0 — Armas de Fogo (GAS p. 56–58) e Saika Ikki (GAS p. 13–15) --- */
+
+  /** Itens de equipamento que são armas de fogo (catálogo ARMAS_DE_FOGO, tipo "arma"). */
+  armasFogo() {
+    return [...(this.items ?? [])].filter((i) => i.type === "equipamento"
+      && armaFogoPorId(i.system?.armaFogoId ?? "")?.tipo === "arma");
+  }
+
+  /** Detalhe do catálogo de uma arma de fogo da ficha (ou null). */
+  detalheArmaFogo(item) {
+    return armaFogoPorId(item?.system?.armaFogoId ?? "") ?? armaFogoPorNome(item?.name ?? "");
+  }
+
+  /** Munição total no inventário (itens "Munição p/ Armas de Fogo", GAS p. 58). */
+  municaoTotal() {
+    return [...(this.items ?? [])]
+      .filter((i) => i.type === "equipamento" && armaFogoPorId(i.system?.armaFogoId ?? "")?.tipo === "municao")
+      .reduce((s, i) => s + (i.system?.quantidade ?? 0), 0);
+  }
+
+  /** Tem Usar Pólvora (GAS p. 23–30)? Sem ela, a arma de fogo é usada com penalidade (aviso). */
+  temUsarPolvora() { return this.temAptidao("usarPolvora"); }
+
+  /** Flags das aptidões ligadas a armas de fogo (combate + Saika Ikki). */
+  bonusArmasFogo() {
+    return {
+      usarPolvora: this.temUsarPolvora(),
+      saqueRapido: this.temAptidao("saqueRapido"),
+      recargaPrecisa: this.temAptidao("recargaPrecisa"),
+      gunFu: this.temAptidao("gunFu"),
+      miraVital: this.temAptidao("miraVital"),
+      armamentoPesado: this.temAptidao("armamentoPesado"),
+      alcanceEstendido: this.temAptidao("alcanceEstendido"),
+      atiradorAgil: this.temAptidao("atiradorAgil"),
+      tiroLongo: this.temAptidao("tiroLongo"),
+      especialistaArmasFogo: this._categoriasAptidao("especialista").some((c) => (c ?? "").toLowerCase().includes("armas de fogo"))
+    };
+  }
+
+  /** Alcance efetivo de uma arma de fogo da ficha (Alcance Estendido +10 m; senão Tiro Longo dobra). */
+  alcanceEfetivoArmaFogo(item) {
+    const detalhe = this.detalheArmaFogo(item);
+    if (!detalhe) return 0;
+    const b = this.bonusArmasFogo();
+    return alcanceArmaFogo(detalhe, this.atributo("des"), { tiroLongo: b.tiroLongo, alcanceEstendido: b.alcanceEstendido });
+  }
+
+  /** Dano de arma de uma arma de fogo da ficha (Bacamarte por distância; Armamento Pesado +1 se modificada). */
+  danoArmaArmaFogo(item, distancia = null) {
+    const detalhe = this.detalheArmaFogo(item);
+    if (!detalhe) return 0;
+    return danoArmaFogo(detalhe, this.atributo("des"), distancia, { modificada: !!item.system?.modificada });
+  }
+
+  /** Dano base à distância com arma de fogo: (Des÷2) + dano de arma (LB p. 257). */
+  danoBaseDistanciaArmaFogo(item, distancia = null) {
+    return Math.max(0, Math.ceil(this.atributo("des") / 2) + this.danoArmaArmaFogo(item, distancia));
+  }
+
+  /** CD efetiva ao disparar com uma arma de fogo: −1 se Danificada (GAS p. 57). */
+  cdEfetivaArmaFogo(item) {
+    return this.habilidadeEfetiva("cd", { categoria: "Armas de Fogo" }) - (item?.system?.danificada ? 1 : 0);
+  }
+
+  /**
+   * Valida as armas de fogo da ficha (GAS p. 56–58). Só AVISA — nunca
+   * bloqueia. O valor da penalidade por usar sem Usar Pólvora NÃO
+   * consta no GAS p. 56 (só diz "sem penalidade" com a aptidão) — o
+   * aviso não inventa número (TODO).
+   * @returns {{ok:boolean, avisos:string[]}}
+   */
+  validarArmasFogo() {
+    const avisos = [];
+    const b = this.bonusArmasFogo();
+    const des = this.atributo("des");
+    for (const item of this.armasFogo()) {
+      const detalhe = this.detalheArmaFogo(item);
+      if (!detalhe) continue;
+      if (!b.usarPolvora) avisos.push(`${item.name}: sem a aptidão Usar Pólvora (GAS p. 23–30) — a arma é usada com penalidade; o valor da penalidade não consta no livro (GAS p. 56).`);
+      if (des < (detalhe.desMinimo ?? 0)) avisos.push(`${item.name}: Destreza ${des} abaixo do mínimo ${detalhe.desMinimo} (GAS p. 57–58).`);
+      if (item.system?.danificada) avisos.push(`${item.name}: Danificada — −1 em CD; repare com teste de Mecanismo (Dif = Manuseio ${detalhe.manuseio}) e Usar Pólvora (GAS p. 57).`);
+      if (!item.system?.carregada) avisos.push(`${item.name}: descarregada — recarregue (ação de movimento, 1 munição) antes de disparar (GAS p. 56).`);
+    }
+    if (this.armasFogo().length > 0 && this.municaoTotal() === 0) {
+      avisos.push("Sem munição no inventário — cada recarga consome 1 Munição p/ Armas de Fogo (GAS p. 58).");
+    }
+    return { ok: avisos.length === 0, avisos };
+  }
+
+  /** Consome 1 munição do inventário (GAS p. 58). Retorna o item usado ou null. */
+  async _consumirMunicao() {
+    const item = [...(this.items ?? [])].find((i) => i.type === "equipamento"
+      && armaFogoPorId(i.system?.armaFogoId ?? "")?.tipo === "municao" && (i.system?.quantidade ?? 0) > 0);
+    if (!item) return null;
+    await item.update({ "system.quantidade": (item.system.quantidade ?? 0) - 1 });
+    return item;
+  }
+
+  /**
+   * Recarga normal (GAS p. 56): ação de movimento, 1 munição. Deixa
+   * a arma carregada. A ação gasta é marcada pelo jogador no HUD.
+   */
+  async recarregarArmaFogo(item) {
+    if (!item || !this.detalheArmaFogo(item)) return false;
+    if (item.system?.carregada) {
+      ui.notifications.info(`${item.name} já está carregada.`);
+      return true;
+    }
+    const municao = await this._consumirMunicao();
+    if (!municao) {
+      ui.notifications.warn("Sem munição — cada recarga consome 1 Munição p/ Armas de Fogo (GAS p. 58).");
+      return false;
+    }
+    await item.update({ "system.carregada": true });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `Recarga — ${item.name}`,
+      content: "<p>Arma carregada (ação de movimento, 1 munição). Pronta para disparar.</p>",
+      messageMode: "public"
+    });
+    return true;
+  }
+
+  /**
+   * Recarga Rápida de Pólvora (GAS p. 57): com Saque Rápido + Usar
+   * Pólvora, recarrega com ação LIVRE, até 2×/rodada (o limite por
+   * rodada é contado pelo HUD). Teste de Prestidigitação contra o
+   * Manuseio da arma. Sucesso: recarrega; falha: recarrega mesmo
+   * assim, mas causa Falha de Pólvora. Simular 1 Dado (LB p. 251)
+   * NÃO é possível — salvo com Recarga Precisa (GAS p. 13–15).
+   */
+  async rollRecargaRapida(item, { simular = false } = {}) {
+    const detalhe = this.detalheArmaFogo(item);
+    if (!detalhe) return null;
+    const b = this.bonusArmasFogo();
+    if (!b.saqueRapido || !b.usarPolvora) {
+      ui.notifications.warn("Recarga Rápida de Pólvora exige Saque Rápido e Usar Pólvora (GAS p. 57).");
+      return null;
+    }
+    if (item.system?.carregada) {
+      ui.notifications.info(`${item.name} já está carregada.`);
+      return true;
+    }
+    const municao = await this._consumirMunicao();
+    if (!municao) {
+      ui.notifications.warn("Sem munição — cada recarga consome 1 Munição p/ Armas de Fogo (GAS p. 58).");
+      return false;
+    }
+    const precisao = this.pericia("prestidigitacao");
+    let res;
+    if (simular && b.recargaPrecisa) {
+      // Simular 1 Dado (LB p. 251): assume-se 1d8 = 8; rola só o outro dado.
+      const roll = new Roll(`1d8 + 8 + ${precisao}`, this.getRollData());
+      await roll.evaluate();
+      const dados = (roll.dice[0]?.total ?? 0) + 8;
+      const critico = dados >= 15;
+      const erroCritico = dados <= 3;
+      const sucesso = critico || (!erroCritico && roll.total >= detalhe.manuseio);
+      res = { roll, dados, critico, erroCritico, sucesso, grau: erroCritico ? 0 : grauDeDano(dados) };
+      await roll.toMessage({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: `Recarga Rápida de Pólvora (Simular 1 Dado — Recarga Precisa) — ${sucesso ? "Sucesso" : "Fracasso"} (Dif ${detalhe.manuseio})`,
+        messageMode: "public"
+      });
+    } else {
+      if (simular) ui.notifications.warn("Simular 1 Dado na Recarga Rápida exige Recarga Precisa (GAS p. 13–15) — rolagem normal.");
+      res = await this.rollTeste(precisao, "Recarga Rápida de Pólvora", detalhe.manuseio);
+    }
+    await item.update({ "system.carregada": true });
+    if (!res.sucesso) await this.aplicarFalhaPolvora(item);
+    return res;
+  }
+
+  /**
+   * Disparo com arma de fogo (GAS p. 56–58): teste de CD contra Dif
+   * 9 + precisão do alvo (LB p. 249); Dano Final = base × grau (LB p.
+   * 257–258). A arma precisa estar carregada; o disparo a deixa
+   * descarregada. Falha crítica (2–3) no teste de CD causa Falha de
+   * Pólvora (GAS p. 56–57). Mira Vital (GAS p. 13–15): com Mira
+   * Apurada e sem Desarme/Flechada, +0,5 Grau de Dano (opts.miraVital).
+   */
+  async rollDisparo(item, { distancia = null, miraVital = false } = {}) {
+    const detalhe = this.detalheArmaFogo(item);
+    if (!detalhe) return null;
+    if (!item.system?.carregada) {
+      ui.notifications.warn(`${item.name} está descarregada — recarregue antes de disparar (GAS p. 56).`);
+      return null;
+    }
+    const alvo = [...(game.user?.targets ?? [])][0]?.actor;
+    const difAlvo = alvo && typeof alvo.habilidade === "function" ? 9 + alvo.habilidade("esq") : null;
+    const precisao = this.cdEfetivaArmaFogo(item);
+    const danoBase = this.danoBaseDistanciaArmaFogo(item, distancia);
+    const res = await this.rollTeste(precisao, `Disparo — ${item.name} (CD)`, difAlvo);
+    const acertou = difAlvo == null ? !res.erroCritico : res.sucesso;
+    let danoFinal = acertou ? danoBase * res.grau : 0;
+    let grauTexto = `Grau ${res.grau}`;
+    if (acertou && miraVital && this.temAptidao("miraVital")) {
+      danoFinal = miraVitalDanoFinal(danoBase, res.grau);
+      grauTexto = `Grau ${res.grau} + 0,5 (Mira Vital)`;
+    }
+    await item.update({ "system.carregada": false });
+    if (res.erroCritico) await this.aplicarFalhaPolvora(item);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `${item.name} — Dano`,
+      content: `<p>Dano base ${danoBase} × ${grauTexto} = <strong>${danoFinal}</strong> de dano.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "disparo", armaFogoId: detalhe.id, danoFinal, grau: res.grau, critico: res.critico } },
+      messageMode: "public"
+    });
+    return { ...res, danoFinal, difAlvo };
+  }
+
+  /**
+   * Falha de Pólvora (GAS p. 56–57): a arma fica Danificada; se já
+   * estava danificada, é destruída permanentemente. A destruição NÃO
+   * apaga o item sozinha — o jogador remove o item da ficha (o sistema
+   * não decide pelo jogador). Retorna "danificada" | "destruida".
+   */
+  async aplicarFalhaPolvora(item) {
+    if (!item || !this.detalheArmaFogo(item)) return null;
+    if (falhaPolvoraDestroi(item.system?.danificada)) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: `Falha de Pólvora — ${item.name}`,
+        content: "<p>A arma já estava Danificada e sofreu outra Falha de Pólvora: <strong>destruída permanentemente</strong> (GAS p. 56–57). Remova o item da ficha — é preciso obter uma nova.</p>",
+        messageMode: "public"
+      });
+      return "destruida";
+    }
+    await item.update({ "system.danificada": true });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `Falha de Pólvora — ${item.name}`,
+      content: "<p>A arma fica <strong>Danificada</strong> (−1 em CD). Reparo: teste de Mecanismo (Dif = Manuseio) com Usar Pólvora e uma cena de trabalho (GAS p. 57).</p>",
+      messageMode: "public"
+    });
+    return "danificada";
+  }
+
+  /**
+   * Reparo de arma Danificada (GAS p. 57): precisa de Usar Pólvora,
+   * uma cena de trabalho (a duração é do narrador — o jogador
+   * confirma fora do sistema) e um teste de Mecanismo com Dif =
+   * Manuseio da arma. Sucesso: perde Danificada. Falha: continua
+   * Danificada. Falha crítica: destruída permanentemente (remover o
+   * item da ficha). Retorna "reparada" | "danificada" | "destruida".
+   */
+  async repararArmaFogo(item) {
+    const detalhe = this.detalheArmaFogo(item);
+    if (!detalhe) return null;
+    if (!item.system?.danificada) {
+      ui.notifications.info(`${item.name} não está Danificada.`);
+      return true;
+    }
+    if (!this.temUsarPolvora()) {
+      ui.notifications.warn("Reparar arma de fogo exige Usar Pólvora (GAS p. 57).");
+      return false;
+    }
+    const res = await this.rollTeste(this.pericia("mecanismos"), `Reparo — ${item.name} (Mecanismo)`, detalhe.manuseio);
+    if (res.erroCritico) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: `Reparo — ${item.name}`,
+        content: "<p>Falha crítica no reparo: a arma é <strong>destruída permanentemente</strong> (GAS p. 57). Remova o item da ficha.</p>",
+        messageMode: "public"
+      });
+      return "destruida";
+    }
+    if (res.sucesso) {
+      await item.update({ "system.danificada": false });
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: `Reparo — ${item.name}`,
+        content: "<p>Reparo concluído: a arma perde a condição Danificada.</p>",
+        messageMode: "public"
+      });
+      return "reparada";
+    }
+    return "danificada";
+  }
+
+  /**
+   * Gun Fu (GAS p. 13–15): enquanto empunhar Armas de Fogo, pode
+   * bloquear com arma de fogo usando precisão de CD no lugar de CC —
+   * e a arma NÃO fica Danificada (o bloqueio normal com arma de fogo
+   * causa Falha de Pólvora, GAS p. 56–57). Teste resistido: quem
+   * chama compara com o total do ataque.
+   */
+  async rollBloqueioGunFu() {
+    if (!this.temAptidao("gunFu")) {
+      ui.notifications.warn("Bloqueio com arma de fogo (CD) exige Gun Fu (GAS p. 13–15).");
+      return null;
+    }
+    if (this.armasFogo().length === 0) {
+      ui.notifications.warn("Gun Fu exige empunhar uma Arma de Fogo.");
+      return null;
+    }
+    // CD efetiva da arma empunhada (inclui −1 se Danificada — GAS p. 57);
+    // a arma NÃO fica Danificada por bloquear com Gun Fu (GAS p. 13–15).
+    return this.rollTeste(this.cdEfetivaArmaFogo(this.armasFogo()[0]), "Bloqueio com arma de fogo (Gun Fu — CD) — compare com o total do ataque");
+  }
+
+  /* --- v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70; LB p. 130, 134–135) --- */
+
+  /** Itens de equipamento que são ferramentas utilitárias (catálogo FERRAMENTAS_UTILITARIAS). */
+  ferramentas() {
+    return [...(this.items ?? [])].filter((i) => i.type === "equipamento"
+      && ferramentaPorId(i.system?.ferramentaId ?? ""));
+  }
+
+  /** Detalhe do catálogo de uma ferramenta da ficha (ou null). */
+  detalheFerramenta(item) {
+    return ferramentaPorId(item?.system?.ferramentaId ?? "") ?? ferramentaPorNome(item?.name ?? "");
+  }
+
+  /** Flags das aptidões ligadas às ferramentas utilitárias (GAS p. 23–30). */
+  bonusFerramentas() {
+    return {
+      arremessadorUtilitarios: this.temAptidao("arremessadorUtilitarios"),
+      arremessadorEficiente: this.temAptidao("arremessadorEficiente"),
+      utilitaristaRapido: this.temAptidao("utilitaristaRapido"),
+      saqueRapido: this.temAptidao("saqueRapido")
+    };
+  }
+
+  /** Alcance efetivo de uma ferramenta da ficha (Arremessador: 5 m + 1×Des, só se alcance > 1 m). */
+  alcanceEfetivoFerramenta(item) {
+    const detalhe = this.detalheFerramenta(item);
+    if (!detalhe) return 0;
+    return alcanceFerramenta(detalhe, this.atributo("des"), { arremessador: this.bonusFerramentas().arremessadorUtilitarios });
+  }
+
+  /** Ação para usar uma ferramenta da ficha (Utilitarista Rápido: Padrão vira Movimento). */
+  acaoEfetivaFerramenta(item) {
+    const detalhe = this.detalheFerramenta(item);
+    if (!detalhe) return "";
+    return acaoFerramenta(detalhe, { utilitaristaRapido: this.bonusFerramentas().utilitaristaRapido });
+  }
+
+  /** Mínimo de projéteis para causar dano (Arremessador Eficiente: 1 — GAS p. 23–30). */
+  minimoProjeteisParaDano(minimoNormal) {
+    return minimoProjeteis(minimoNormal, this.bonusFerramentas().arremessadorEficiente);
+  }
+
+  /**
+   * Valida as ferramentas da ficha (GAS p. 59–60; p. 70; LB p. 130,
+   * 134–135). Só AVISA — nunca bloqueia. Boleadeira exige Destreza 10
+   * para empunhar; Kousen só tem a manobra Amarrar (que não está na
+   * base — próximo incremento: Manobras).
+   * @returns {{ok:boolean, avisos:string[]}}
+   */
+  validarFerramentas() {
+    const avisos = [];
+    const des = this.atributo("des");
+    for (const item of this.ferramentas()) {
+      const detalhe = this.detalheFerramenta(item);
+      if (!detalhe) continue;
+      if (des < (detalhe.desMinimo ?? 0)) avisos.push(`${item.name}: Destreza ${des} abaixo do mínimo ${detalhe.desMinimo} para empunhar (GAS p. 59–60).`);
+      if ((item.system?.quantidade ?? 0) <= 0) avisos.push(`${item.name}: sem unidades no inventário — adicione mais pelo catálogo.`);
+      if (detalhe.id === "kousen") avisos.push(`${item.name}: as manobras da Kousen (Amarrar e Puxar Projétil, LB p. 132) estão na parte Manobras do HUD (v1.4.0).`);
+    }
+    return { ok: avisos.length === 0, avisos };
+  }
+
+  /** Consome `quantidade` unidades de um item de ferramenta (GAS p. 59–60). Retorna false sem gastar nada se não houver o suficiente. */
+  async _consumirFerramenta(item, quantidade = 1) {
+    const atual = item.system?.quantidade ?? 0;
+    if (atual < quantidade) {
+      ui.notifications.warn(`${item.name}: só restam ${atual} unidade(s) — o uso precisa de ${quantidade}.`);
+      return false;
+    }
+    await item.update({ "system.quantidade": atual - quantidade });
+    return true;
+  }
+
+  /**
+   * Usar uma ferramenta (GAS p. 59–60; p. 70; LB p. 130, 134–135).
+   * - Boleadeira e Rede: ataque à distância (CD; Rede com −2) contra
+   *   Dif 9 + ESQ do alvo (LB p. 249); acertando, o alvo fica Caído
+   *   (Boleadeira) ou Impedido (Rede) — o jogador/mestre marca a
+   *   condição. A Rede só vale contra alvo desprevenido ou indefeso:
+   *   o jogador confirma antes de usar.
+   * - Bombas, Estrepes e Tarja: não rolam ataque — o uso consome as
+   *   unidades e posta o efeito no chat, com a Dif que os alvos devem
+   *   testar (Marcação/Luminosa: Dif 9 + Int; Som de Trovão: Vigor
+   *   Dif 18; Tarja: Agi/Prontidão Dif 7 + Int, +1 por tarja adicional).
+   *   Bomba de Marcação e Bomba Luminosa: no máximo 2 bombas por uso.
+   * - Tarja Explosiva: `quantidade` = nº de tarjas (dano 4 até 4
+   *   tarjas; 5+ tarjas = dano igual ao nº de tarjas; diâmetro
+   *   5 m + 1 m por tarja adicional — LB p. 134–135).
+   * - Kousen: manobras Amarrar e Puxar Projétil (LB p. 132) — o
+   *   botão "Usar" da ferramenta chama a manobra Amarrar (sem teste:
+   *   só contra alvo desprevenido/indefeso, ou fintado com Des 12).
+   * - Tampões de Ouvido: colocar é ação de movimento (o jogador marca
+   *   a condição Surdo no HUD enquanto usar — GAS p. 70).
+   * @param {object} item Item de ferramenta.
+   * @param {{quantidade?:number, comoMovimento?:boolean}} opts
+   *   comoMovimento: usar o benefício do Utilitarista Rápido (ação de
+   *   movimento em vez de padrão) — impede o Dragão de Fogo (LB p. 102)
+   *   neste turno; o HUD marca o uso na rodada.
+   */
+  async rollUsarFerramenta(item, { quantidade = 1, comoMovimento = false } = {}) {
+    const detalhe = this.detalheFerramenta(item);
+    if (!detalhe) return null;
+    if (detalhe.id === "kousen") {
+      // v1.4.0 — Kousen: o botão "Usar" da ferramenta chama a manobra
+      // Amarrar (LB p. 132) — sem teste, só contra alvo
+      // desprevenido/indefeso (ou fintado, com Des 12).
+      return this.rollAmarrar();
+    }
+    const b = this.bonusFerramentas();
+    // Utilitarista Rápido (GAS p. 23–30): só vale para ação que custe
+    // ação padrão; usar o benefício impede o Dragão de Fogo (LB p. 102).
+    let acaoUsada = detalhe.acao || "—";
+    if (comoMovimento) {
+      if (!b.utilitaristaRapido) {
+        ui.notifications.warn("Usar ferramenta com ação de movimento exige Utilitarista Rápido (GAS p. 23–30) — usando com a ação normal.");
+      } else if (detalhe.acao !== "Padrão") {
+        ui.notifications.warn(`${item.name} não custa ação padrão — o benefício do Utilitarista Rápido não se aplica aqui.`);
+      } else {
+        acaoUsada = "Movimento";
+      }
+    }
+    // Bomba de Marcação e Bomba Luminosa: no máximo 2 bombas por uso.
+    if ((detalhe.id === "bombaMarcacao" || detalhe.id === "bombaLuminosa") && quantidade > 2) {
+      ui.notifications.warn(`${item.name}: no máximo 2 bombas por uso (GAS p. 59–60) — usando 2.`);
+      quantidade = 2;
+    }
+    if (detalhe.id === "tampoesOuvido") {
+      // Sem rolagem: colocar os tampões (ação de movimento; livre com
+      // Saque Rápido — GAS p. 70). O jogador marca Surdo no HUD.
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: `Tampões de Ouvido — ${item.name}`,
+        content: `<p>Tampões colocados (${b.saqueRapido ? "ação livre com Saque Rápido" : "ação de movimento"}). Protege contra efeitos sonoros (ex.: Bomba Som de Trovão); fica Surdo enquanto estiver usando (GAS p. 70). Marque a condição Surdo no HUD.</p>`,
+        messageMode: "public"
+      });
+      return { acao: acaoUsada, usado: true };
+    }
+    if (!(await this._consumirFerramenta(item, quantidade))) return null;
+    // Ataques à distância: Boleadeira (CD) e Rede (CD −2) — LB p. 249.
+    if (detalhe.id === "boleadeira" || detalhe.id === "rede") {
+      const alvo = [...(game.user?.targets ?? [])][0]?.actor;
+      const difAlvo = alvo && typeof alvo.habilidade === "function" ? 9 + alvo.habilidade("esq") : null;
+      const precisao = this.habilidadeEfetiva("cd") + (detalhe.id === "rede" ? -2 : 0);
+      const condicao = detalhe.id === "boleadeira" ? "Caído" : "Impedido";
+      const res = await this.rollTeste(precisao, `${detalhe.id === "rede" ? "Rede (CD −2)" : "Boleadeira (CD)"} — ${item.name}`, difAlvo);
+      const acertou = difAlvo == null ? !res.erroCritico : res.sucesso;
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: `${item.name} — Efeito`,
+        content: acertou
+          ? `<p>Acertou: o alvo fica <strong>${condicao}</strong>${detalhe.id === "boleadeira" ? " (não existe dificuldade em levantar-se — GAS p. 59–60)" : ""}. Marque a condição no HUD.${detalhe.id === "rede" ? " Escapar: ação padrão, ou teste de Força ou Escapar Dif 16 com ação padrão; com arma de corte, escapa com ação padrão sem teste (GAS p. 59–60)." : ""}</p>`
+          : `<p>Errou — nenhum efeito. ${detalhe.id === "rede" ? "A Rede só pode ser usada contra alvo desprevenido ou indefeso (GAS p. 59–60) — confirme antes de usar." : ""}</p>`,
+        flags: { "shinobi-no-sho": { tipo: "ferramenta", ferramentaId: detalhe.id, acertou } },
+        messageMode: "public"
+      });
+      return { ...res, acertou, condicao, acao: acaoUsada };
+    }
+    // Demais ferramentas: efeito no chat, com a Dif dos alvos.
+    let conteudo = `<p>${detalhe.efeito}</p>`;
+    if (detalhe.id === "bombaMarcacao" || detalhe.id === "bombaLuminosa") {
+      const dif = 9 + this.atributo("int");
+      conteudo += `<p>Todos na área testam Agilidade ou Prontidão — <strong>Dif ${dif}</strong> (9 + Inteligência ${this.atributo("int")})${detalhe.id === "bombaMarcacao" ? " ou ficam Marcados (+3 de precisão para encontrar o marcado; sensor por olfato acerta automaticamente)" : " ou ficam Ofuscados por 3 turnos"} (GAS p. 59–60). Usadas ${quantidade} bomba(s).</p>`;
+    } else if (detalhe.id === "bombaSomTrovao") {
+      conteudo += `<p>Todos numa esfera de 100 m de diâmetro testam Vigor — <strong>Dif 18</strong> — ou ficam Surdos por 10 turnos. Tampões de ouvido ou cobertura grossa protegem (GAS p. 59–60).</p>`;
+    } else if (detalhe.id === "bombaFumaca") {
+      conteudo += `<p>Camuflagem parcial em meia-esfera de 10 m de diâmetro, dureza 0, por 3 turnos. Alvos na área podem usar Evadir ou outra defesa para sair, contra teste de CD do usuário (LB p. 130).</p>`;
+    } else if (detalhe.id === "estrepes") {
+      conteudo += `<p>Área circular de 5 m de diâmetro: quem pisa fica Lento (salvo Saltar com Atletismo); atravessar a pé causa 1 de dano por metro percorrido (GAS p. 59–60).</p>`;
+    } else if (detalhe.id === "tarjaExplosiva") {
+      const dano = danoTarjaExplosiva(quantidade);
+      const diametro = diametroTarjaExplosiva(quantidade);
+      const dif = difEscapeTarjaExplosiva(this.atributo("int"), quantidade);
+      conteudo += `<p>Explosão com <strong>${quantidade} tarja(s)</strong>: dano base <strong>${dano}</strong>, diâmetro <strong>${diametro} m</strong>. Quem estiver no raio tem direito a reação: teste de Agilidade para escapar ou Prontidão para notar e fugir — <strong>Dif ${dif}</strong> (7 + Inteligência ${this.atributo("int")} + ${bonusDifTarjaExplosiva(quantidade)} por tarja adicional; sem teste se impedido ou sem poder se deslocar — LB p. 134–135).</p>`;
+    }
+    if (acaoUsada === "Movimento" && b.utilitaristaRapido) {
+      conteudo += `<p>Usada com ação de movimento (Utilitarista Rápido) — <strong>não pode usar o Dragão de Fogo (LB p. 102) neste turno</strong>.</p>`;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `${item.name} (${acaoUsada === "—" ? "uso" : `ação de ${acaoUsada.toLowerCase()}`})`,
+      content: conteudo,
+      flags: { "shinobi-no-sho": { tipo: "ferramenta", ferramentaId: detalhe.id, quantidade, acao: acaoUsada } },
+      messageMode: "public"
+    });
+    return { acao: acaoUsada, usado: true, quantidade };
+  }
+
   /* --- v0.4.0 — Hijutsu (LB p. 29; H1 p. 22–52; H2 p. 53–57) --- */
+
+  /** Itens de jutsu do personagem. */
+  jutsus() { return [...(this.items ?? [])].filter((i) => i.type === "jutsu"); }
 
   /** Itens de hijutsu do personagem. */
   hijutsus() { return [...(this.items ?? [])].filter((i) => i.type === "hijutsu"); }
@@ -257,7 +1959,1292 @@ export class ShinobiActor extends Actor {
     if (!cla && tipos.length > 1 && !tipos.some((t) => permitidos.includes(t))) {
       avisos.push(`Mais de um tipo de Hijutsu (${tipos.join(", ")}): sem clã, no máximo 1 tipo, salvo se a regra do hijutsu permitir — ex.: Hachimon, Senjutsu (LB p. 29).`);
     }
+    // v2.8.0 — Efeitos acima do nível do item: só AVISA (o mestre pode
+    // permitir o uso; o nível do efeito é o nível do poder no livro).
+    for (const item of this.hijutsus()) {
+      const acima = efeitosAcimaDoNivel(hijutsuIdPorNome(item.name), item.system?.nivel ?? 1);
+      for (const e of acima) {
+        avisos.push(`Efeito ${e.nome} (Nv ${e.nivel}) do hijutsu ${item.name} exige nível ${e.nivel} — o item está no Nv ${item.system?.nivel ?? 1} (só aviso; ${e.fonte}).`);
+      }
+    }
     return { ok: avisos.length === 0, avisos };
+  }
+
+  // ------------------------------------------------------------------
+  // v2.3.0 — Selos de mão (LB p. 86; LB p. 40; H1 p. 77–78).
+  // O selo é somente um PRÉ-REQUISITO (a técnica usa selos ou não) —
+  // não uma mecânica por si só. A lista dos 12 selos por nome NÃO
+  // CONSTA nos livros (NOMES_12_SELOS = null) e não foi inventada.
+  // ------------------------------------------------------------------
+
+  /** O ator pode fazer selos de mão? Monta o contexto e usa podeFazerSelos(). */
+  podeFazerSelos() {
+    const ativos = new Set();
+    for (const e of this.effects?.values() ?? []) {
+      for (const s of e.statuses ?? []) ativos.add(s);
+    }
+    const modo = this.jinchuuriki()?.item?.system?.modoJinchuuriki ?? "";
+    return podeFazerSelos({
+      amputado: ativos.has("sns-amputado"),
+      temMestreDosSelos: this.temTalento("Mestre dos Selos"),
+      prestidigitacao: this.pericia("prestidigitacao"),
+      modoJinchuuriki: modo
+    });
+  }
+
+  /** Avisos de selos na ficha: jutsus que exigem selos que o ator não pode fazer. */
+  validarSelos() {
+    const avisos = [];
+    const selos = this.podeFazerSelos();
+    if (selos.pode) return { ok: true, avisos };
+    const comSelos = (this.items ?? []).filter((i) => i.type === "jutsu" && (i.system?.selos ?? true)).map((i) => i.name);
+    if (comSelos.length === 0) return { ok: true, avisos };
+    avisos.push(`${selos.motivo} Técnicas com selos na ficha (${comSelos.join(", ")}) não podem ser usadas assim.`);
+    return { ok: false, avisos };
+  }
+
+  /**
+   * Validação dos pré-requisitos dos poderes comuns (LB p. 91–123;
+   * GAS p. 48–55) — v2.7.0. Só AVISO, nunca bloqueio (regra do loop).
+   * O nível do poder é lido do `nivelUsado` do item jutsu (o item
+   * carrega o nível com que a técnica é usada — ver DECISOES-AUTOMACAO
+   * PC5). Pré-requisitos que dependem de escolha do jogador ou de
+   * dado de outro poder (ex.: "elemento nível 2") não são verificados
+   * aqui — estão no texto do efeito.
+   * @returns {{ok:boolean, avisos:string[]}}
+   */
+  validarPoderesComuns() {
+    const avisos = [];
+    const jutsus = (this.items ?? []).filter((i) => i.type === "jutsu" && (i.system?.efeitoId ?? ""));
+    for (const j of jutsus) {
+      const efeito = efeitoComumPorId(j.system.efeitoId);
+      if (!efeito) { avisos.push(`"${j.name}": efeito comum desconhecido (${j.system.efeitoId}).`); continue; }
+      const poder = poderComumPorId(efeito.poderId);
+      const nivel = j.system?.nivelUsado ?? efeito.nivel;
+      const nome = `"${j.name}" (${efeito.nome})`;
+      // Pré-requisitos do PODER.
+      if (efeito.poderId === "fuuinjutsu" && this.atributo("int") < 6)
+        avisos.push(`${nome}: Fuuinjutsu exige Inteligência 6 (LB p. 114).`);
+      if (efeito.poderId === "iryou" && (!this.temTalento("Ninja Médico") || this.atributo("esp") < 6))
+        avisos.push(`${nome}: Iryou Ninjutsu exige a aptidão Ninja Médico e Espírito 6 (LB p. 120).`);
+      if (efeito.poderId === "rasengan" && this.atributo("esp") < 8)
+        avisos.push(`${nome}: Rasengan exige Espírito 8 (LB p. 121).`);
+      if (efeito.poderId === "magen" && (this.atributo("int") < 6 || !["Fascinar", "Miragem", "Ilusão Profunda"].every((a) => this.temTalento(a))))
+        avisos.push(`${nome}: Magen exige Inteligência 6 e as aptidões Fascinar, Miragem e Ilusão Profunda (LB p. 233).`);
+      // Pré-requisitos do EFEITO (só os verificáveis na ficha).
+      if (efeito.id === "laminaDeRaios" && this.atributo("esp") < 8)
+        avisos.push(`${nome}: Lâmina de Raios exige Espírito 8 (LB p. 109).`);
+      if (efeito.id === "armaEletrica" && !jutsus.some((x) => x.system.efeitoId === "laminaDeRaios"))
+        avisos.push(`${nome}: Arma Elétrica exige Lâmina de Raios (LB p. 109–110).`);
+      if (efeito.id === "nevoa" && !this.temTalento("Lutar às Cegas") && !this.temSensor())
+        avisos.push(`${nome}: Névoa exige Lutar às Cegas ou habilidade de sensor (LB p. 111).`);
+      if (efeito.id === "flutuar" && (!this.aptidoes().some((i) => (i.name ?? "").toLowerCase().includes("maestria")) || !this.temTalento("Usar Arma: Leque Gigante")))
+        avisos.push(`${nome}: Flutuar exige Maestria (Fuuton ou o poder usado) e Usar Arma: Leque Gigante (GAS p. 51).`);
+      if (efeito.id === "ninjutsuNoWana" && this.pericia("mecanismos") < 10)
+        avisos.push(`${nome}: Ninjutsu no Wana exige Mecanismos 10 (LB p. 117).`);
+      if (efeito.id === "chakraNoSouin" && nivel < 7)
+        avisos.push(`${nome}: Chakra no Souin exige Fuuinjutsu 7 (LB p. 117–118).`);
+      if ((efeito.id === "shishouFuuin" || efeito.id === "keiyakuFuuin") && this.pericia("ocultismo") < 16)
+        avisos.push(`${nome}: ${efeito.nome} exige Ocultismo 16 (LB p. 118–119).`);
+      if (efeito.id === "shikiFuujin" && this.pericia("ocultismo") < 20)
+        avisos.push(`${nome}: Shiki Fuujin exige Ocultismo 20 (LB p. 119).`);
+      if (efeito.id === "rasenganCompleto" && !(this.atributo("esp") >= 14 || (this.atributo("esp") >= 12 && this.temTalento("Chakra Expandido"))))
+        avisos.push(`${nome}: Rasengan (Completo) exige Espírito 14 (ou 12 + Chakra Expandido) (LB p. 122).`);
+      if (efeito.id === "oodamaRasengan" && (!(this.atributo("esp") >= 16 || (this.atributo("esp") >= 14 && this.temTalento("Chakra Expandido"))) || !this.temTalento("Técnica Poderosa")))
+        avisos.push(`${nome}: Oodama Rasengan exige Espírito 16 (ou 14 + Chakra Expandido) e Técnica Poderosa (LB p. 122–123).`);
+      if (efeito.id === "rasenganElemental" && nivel < 9)
+        avisos.push(`${nome}: Rasengan Elemental exige Poder Rasengan 9 (LB p. 123).`);
+      if (efeito.id === "chakraNoMesu" && nivel < 6)
+        avisos.push(`${nome}: Chakra no Mesu exige Iryou Ninjutsu nível 6 (LB p. 120–121).`);
+      if (efeito.id === "inyuShoumetsu" && nivel < 6)
+        avisos.push(`${nome}: In'yu Shoumetsu exige Iryou Ninjutsu nível 6 (LB p. 121).`);
+      if (efeito.id === "shousen" && nivel < 7)
+        avisos.push(`${nome}: Shousen exige Iryou Ninjutsu nível 7 (LB p. 121).`);
+      if (poder && poder.id === "magen" && nivel < efeito.nivel)
+        avisos.push(`${nome}: ${efeito.nome} é efeito de nível ${efeito.nivel} de Magen — o nível usado (${nivel}) está abaixo (LB p. 233–239).`);
+    }
+    return { ok: avisos.length === 0, avisos };
+  }
+
+  /**
+   * Teste de Combate Próximo (LB p. 40): técnica de alcance à distância
+   * usada dentro do alcance corpo-a-corpo de um inimigo (normalmente
+   * 1 m) exige teste de Concentração (Dif 3 + nível de CC do inimigo de
+   * maior precisão). Falhando, a técnica falha e os custos pagos são
+   * perdidos. Com `aceitarMenos3: true`, em vez do teste, o chamador
+   * aplica −3 de precisão no teste de CD (o retorno diz qual usar).
+   * @returns {{usarMenos3:boolean, passou:boolean|null}} passou null = sem teste (usar −3).
+   */
+  async rollTesteCombateProximo(ccInimigo, { aceitarMenos3 = false } = {}) {
+    if (aceitarMenos3) return { usarMenos3: true, passou: null };
+    const dif = difCombateProximo(ccInimigo);
+    const res = await this.rollTeste(this.pericia("concentracao"), "Teste de Combate Próximo (Concentração)", dif);
+    if (!res.sucesso) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Combate Próximo — técnica interrompida",
+        content: `<p>O inimigo atrapalhou a técnica: o teste de Concentração falhou (Dif ${dif}). A técnica falha e todos os custos pagos para ela são perdidos (LB p. 40).</p>`,
+        messageMode: "public"
+      });
+    }
+    return { usarMenos3: false, passou: res.sucesso };
+  }
+
+  /**
+   * Selos rápidos do Mestre dos Selos (LB p. 56–83): teste de
+   * Prestidigitação, Dif 9 + 2× nível do poder. Falhando, gasta uma ação
+   * de movimento extra; falha crítica impede a técnica no turno.
+   * @returns {{ok:boolean, motivo:string}} ok false = técnica impedida no turno.
+   */
+  async rollSelosRapidos(nivel) {
+    if (!this.temTalento("Mestre dos Selos")) {
+      ui.notifications.warn("Selos rápidos exigem a aptidão Mestre dos Selos (LB p. 56–83).");
+      return { ok: false, motivo: "Sem Mestre dos Selos." };
+    }
+    const dif = difSelosRapidos(nivel);
+    const res = await this.rollTeste(this.pericia("prestidigitacao"), `Selos Rápidos — Mestre dos Selos (Dif ${dif})`, dif);
+    if (res.erroCritico) {
+      return { ok: false, motivo: "Falha crítica nos selos rápidos: a técnica não pode ser usada neste turno (LB p. 56–83)." };
+    }
+    if (!res.sucesso) {
+      return { ok: true, motivo: "Selos rápidos falharam: gasta uma ação de movimento extra (LB p. 56–83)." };
+    }
+    return { ok: true, motivo: "" };
+  }
+
+  /**
+   * Impedir Selos (H1 p. 77–78): ação parcial; quando um inimigo tentar
+   * realizar selos de mão dentro do alcance corpo-a-corpo, saca a arma e
+   * o ataca imediatamente. O ataque não causa dano e é automaticamente
+   * esquivado, mas impede os selos: a técnica é interrompida e o inimigo
+   * não pode usar poderes/técnicas dependentes de selos durante o turno
+   * (sem perder a ação). Não pode ser usada em resposta a uma técnica
+   * defensiva do inimigo que você mesmo atacou.
+   */
+  async rollImpedirSelos() {
+    if (!this.temTalento("Impedir Selos")) {
+      ui.notifications.warn("Impedir Selos exige a aptidão Impedir Selos (Samurai, H1 p. 77–78).");
+      return false;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Impedir Selos — ação parcial (H1 p. 77–78)",
+      content: `<p>Você saca a arma e ataca o inimigo que tentava realizar selos de mão. O ataque não causa dano e é automaticamente esquivado, <strong>mas impede a realização dos selos</strong>: a técnica ou poder é imediatamente interrompida e o inimigo não poderá utilizar poderes e técnicas dependentes de selos de mão durante esse turno — sem perder a ação, podendo refazê-la como achar melhor.</p>`,
+      messageMode: "public"
+    });
+    return true;
+  }
+
+  /**
+   * Seguir Passo (H1 p. 78): ação parcial; se o oponente realizou o
+   * Passo Seguro (LB p. 265) e tenta atacar com uma técnica ou poder
+   * com selos de mão, força −3 de precisão no teste de CD dele (como se
+   * ainda estivesse no alcance corpo-a-corpo) ou um teste de combate
+   * próximo, à escolha do inimigo (LB p. 40).
+   */
+  async rollSeguirPasso() {
+    if (!this.temTalento("Seguir Passo")) {
+      ui.notifications.warn("Seguir Passo exige a aptidão Seguir Passo (Samurai, H1 p. 78).");
+      return false;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Seguir Passo — ação parcial (H1 p. 78)",
+      content: `<p>O oponente fez o Passo Seguro (LB p. 265) e tenta atacar com uma técnica com selos de mão: ele recebe <strong>−3 de precisão no teste de CD</strong>, como se ainda estivesse no seu alcance corpo-a-corpo, ou realiza um teste de combate próximo (Concentração, Dif 3 + seu nível de CC — LB p. 40), à escolha dele.</p>`,
+      messageMode: "public"
+    });
+    return true;
+  }
+
+  /* --- v2.5.0 — Samurai completo (H1 p. 75–78) ---
+   * As 2 aptidões de selos (Impedir Selos e Seguir Passo) já estavam
+   * na v2.3.0 — aqui só as 7 restantes do catálogo APTIDOES_SAMURAI.
+   * Padrão dos rolls: a aptidão precisa estar na ficha (como Impedir
+   * Selos); os pré-requisitos numéricos são validados na ficha por
+   * validarAptidoes() (só aviso, nunca bloqueio). A Dif do alvo vem
+   * do token mirado (9 + ESQ), como no rollDisparo; sem alvo, o
+   * acerto é comparado com a defesa pelo mestre (teste contra teste).
+   * O Dano de Arma da espada é informado pelo jogador no HUD — o
+   * sistema não sabe sozinho qual espada está empunhada.
+   * Lâmina de Chakra: o sistema NÃO guarda estado "lâmina ativa"
+   * (não há flags de ator no código); o jogador marca "Lâmina de
+   * Chakra ativa" no HUD quando for usar o Corte de Chakra — sem
+   * marcar, o Corte não rola (a técnica só existe com a lâmina
+   * envolta em chakra, H1 p. 76) e nenhum chakra é gasto. */
+
+  /** Item hijutsu "Samurai" da ficha (ou null). */
+  itemSamurai() {
+    const n = (s) => (s ?? "").trim().toLowerCase();
+    return (this.items ?? []).find((i) => i.type === "hijutsu" && n(i.name) === "samurai") ?? null;
+  }
+
+  /** Resumo do Samurai para a ficha e o HUD. */
+  resumoSamurai() {
+    const item = this.itemSamurai();
+    const aptidoes = APTIDOES_SAMURAI.map((a) => ({
+      ...a, tem: this.temTalento(a.nome)
+    }));
+    const tem = !!item || aptidoes.some((a) => a.tem);
+    const v = this.validarSamurai();
+    const temPorId = (id) => aptidoes.some((a) => a.id === id && a.tem);
+    return {
+      tem, item,
+      aptidoes,
+      temEspadachim: temPorId("espadachim"),
+      temSabreSamurai: temPorId("sabreSamurai"),
+      temIaido: temPorId("iaido"),
+      temYojinbo: temPorId("yojinbo"),
+      temIssen: temPorId("issen"),
+      temIaigiri: temPorId("iaigiri"),
+      temArmaduraSamurai: temPorId("armaduraSamurai"),
+      temImpedirSelos: this.temTalento("Impedir Selos"),
+      temSeguirPasso: this.temTalento("Seguir Passo"),
+      restricoes: "Restrição de Ninjutsu (H1 p. 75): não pode comprar poder comum nem Aptidão Shinobi; sem Bunshin, Henge ou Shunshin (o mestre pode retirar a restrição opcionalmente).",
+      avisos: v.avisos,
+      armadura: ARMADURA_BATALHA_SAMURAI
+    };
+  }
+
+  /**
+   * Validação do Samurai — só avisa, nunca bloqueia. O que é
+   * verificável: os 3 jutsus básicos proibidos (Bunshin, Henge,
+   * Shunshin — H1 p. 75) e aptidões restritas do Samurai sem o
+   * hijutsu Samurai na ficha. "Poder comum" e "Aptidão Shinobi" não
+   * têm campo que os distinga nos itens — ficam como texto no
+   * resumo (decisão SM6).
+   * @returns {{ok:boolean, avisos:string[]}}
+   */
+  validarSamurai() {
+    const avisos = [];
+    const item = this.itemSamurai();
+    const basicos = ["Bunshin no Jutsu", "Henge no Jutsu", "Shunshin no Jutsu"];
+    if (item) {
+      const presentes = (this.items ?? [])
+        .filter((i) => i.type === "jutsu" && basicos.includes((i.name ?? "").trim()))
+        .map((i) => i.name);
+      if (presentes.length > 0) {
+        avisos.push(`Samurai não tem direito a usar os jutsus básicos ${presentes.join(", ")} (H1 p. 75) — confirme com o mestre.`);
+      }
+    }
+    const semHijutsu = APTIDOES_SAMURAI
+      .filter((a) => this.temTalento(a.nome) && !item)
+      .map((a) => a.nome);
+    if (semHijutsu.length > 0) {
+      avisos.push(`Aptidão(ões) restrita(s) do Samurai sem o hijutsu Samurai na ficha (${semHijutsu.join(", ")}) — confirme com o mestre.`);
+    }
+    return { ok: avisos.length === 0, avisos };
+  }
+
+  /**
+   * Bônus de precisão dos ataques com espada do Samurai (H1 p. 76–77):
+   * - Iaido dá o benefício da Acuidade com espada leve ou mediana:
+   *   CC = base + Des. Se o ator já tem Acuidade, o CC efetivo já é
+   *   esse — o ajuste é 0. Senão, soma (Des − For) ao CC efetivo
+   *   (base + For).
+   * - Sabre Samurai dá o bônus do Especialista com espadas (+1 em
+   *   CC): não acumula com o Especialista comprado para Espadas —
+   *   vale o maior (1).
+   * @returns {{acuidade:number, especialista:number, total:number}}
+   */
+  _bonusPrecisaoEspada() {
+    const acuidade = (this.temTalento("Iaido") && !this.temAptidao("acuidade"))
+      ? this.atributo("des") - this.atributo("for") : 0;
+    const especialista = Math.max(
+      this.temTalento("Sabre Samurai") ? 1 : 0,
+      this._bonusEspecialista("espadas")
+    );
+    return { acuidade, especialista, total: acuidade + especialista };
+  }
+
+  /** Dif do alvo mirado (9 + ESQ), como no rollDisparo — null sem alvo. */
+  _difAlvoMirado() {
+    const alvo = [...(game.user?.targets ?? [])][0]?.actor;
+    return alvo && typeof alvo.habilidade === "function" ? 9 + alvo.habilidade("esq") : null;
+  }
+
+  /**
+   * Lâmina de Chakra (Sabre Samurai, H1 p. 76): ação parcial,
+   * duração sustentada, 3 de chakra — envolve de chakra a lâmina
+   * das espadas empunhadas, como um uso do efeito Energizar.
+   * Só debita e posta; o estado "ativa" é declarado pelo jogador
+   * no HUD ao usar o Corte de Chakra (ver comentário da seção).
+   */
+  async rollLaminaChakra() {
+    if (!this.temTalento("Sabre Samurai")) {
+      ui.notifications.warn("Lâmina de Chakra exige a aptidão Sabre Samurai (H1 p. 76).");
+      return false;
+    }
+    if (!(await this.gastarChakra(3))) {
+      ui.notifications.warn("Lâmina de Chakra: chakra insuficiente (custo 3).");
+      return false;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Lâmina de Chakra — ação parcial, sustentada, 3 de chakra (H1 p. 76)",
+      content: "<p>Você envolve de chakra a lâmina das espadas que está empunhando, como um uso do efeito Energizar (opcionalmente moldando a lâmina de chakra para outra aparência). Enquanto durar, você pode usar o <strong>Corte de Chakra</strong> — marque \"Lâmina de Chakra ativa\" no HUD.</p>",
+      messageMode: "public"
+    });
+    return true;
+  }
+
+  /**
+   * Corte de Chakra (Sabre Samurai, H1 p. 76): ação padrão, teste
+   * de CC, alcance curto (5 m + 1 m/Esp), dano de um ataque comum
+   * com a Lâmina de Chakra, custo de chakra = metade do Espírito.
+   * Só com a Lâmina de Chakra ativa (o jogador marca no HUD);
+   * sem ela, avisa e não gasta chakra. Com Issen e duas espadas,
+   * o Dano de Arma é dobrado (H1 p. 77); com duas espadas sem
+   * Issen, avisa e rola sem dobrar.
+   */
+  async rollCorteChakra({ danoArma = 0, duasEspadas = false, laminaAtiva = false } = {}) {
+    if (!this.temTalento("Sabre Samurai")) {
+      ui.notifications.warn("Corte de Chakra exige a aptidão Sabre Samurai (H1 p. 76).");
+      return null;
+    }
+    if (!laminaAtiva) {
+      ui.notifications.warn("Corte de Chakra exige a Lâmina de Chakra ativa — use a Lâmina de Chakra primeiro e marque \"Lâmina de Chakra ativa\" no HUD (H1 p. 76).");
+      return null;
+    }
+    const temIssen = this.temTalento("Issen");
+    if (duasEspadas && !temIssen) {
+      ui.notifications.warn("Duas espadas no Corte de Chakra exigem Issen (H1 p. 77) — o Dano de Arma não foi dobrado.");
+    }
+    const esp = this.atributo("esp");
+    const custo = custoCorteChakra(esp);
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(`Corte de Chakra: chakra insuficiente (custo ${custo}).`);
+      return null;
+    }
+    const danoBase = danoBaseCorteChakra(this.atributo("for"), danoArma, duasEspadas && temIssen);
+    const bonus = this._bonusPrecisaoEspada();
+    return this.rollAtaque("cc", {
+      difAlvo: this._difAlvoMirado(),
+      danoBase,
+      label: "Corte de Chakra (Sabre Samurai)",
+      bonusPrecisao: bonus.total,
+      nota: `Alcance curto: ${alcanceCorteChakra(esp)} m (5 m + 1 m/Esp). Custo ${custo} de chakra (metade do Espírito). Não pode ser utilizada com Aptidões de Manobra (H1 p. 76).${duasEspadas && temIssen ? " Duas espadas (Issen): Dano de Arma dobrado." : ""}`
+    });
+  }
+
+  /**
+   * Corte Rápido do Iaido (H1 p. 77): ataque imediatamente após
+   * sacar a espada — Destreza no dano em vez de Força; Finta como
+   * ação livre. Uma só espada; incompatível com armas duplas.
+   * Katana sem Ambidestria: +1 de dano (no dano base, decisão SM4).
+   */
+  async rollCorteRapido({ danoArma = 0, katana = false } = {}) {
+    if (!this.temTalento("Iaido")) {
+      ui.notifications.warn("Corte Rápido exige a aptidão Iaido (H1 p. 77).");
+      return null;
+    }
+    const danoBase = danoBaseCorteRapido(this.atributo("des"), danoArma, { katana, ambidestria: this.temAptidao("ambidestria") });
+    const bonus = this._bonusPrecisaoEspada();
+    return this.rollAtaque("cc", {
+      difAlvo: this._difAlvoMirado(),
+      danoBase,
+      label: "Corte Rápido (Iaido)",
+      bonusPrecisao: bonus.total,
+      nota: `Dano com Destreza em vez de Força (H1 p. 77).${katana && !this.temAptidao("ambidestria") ? " Katana: +1 de dano." : ""} Você também pode realizar uma Finta como uma ação livre. Uma só espada; incompatível com armas duplas.`
+    });
+  }
+
+  /**
+   * Yojinbo (H1 p. 77): Investida + sacar a espada + atacar — +0,5
+   * no grau de dano (dano final arredondado para cima); sem as
+   * penalidades de defesa da Investida; sem outras manobras; uma
+   * só espada, guardada na bainha antes do ataque.
+   */
+  async rollYojinbo({ danoArma = 0 } = {}) {
+    if (!this.temTalento("Yojinbo")) {
+      ui.notifications.warn("Yojinbo exige a aptidão Yojinbo (H1 p. 77).");
+      return null;
+    }
+    const bonus = this._bonusPrecisaoEspada();
+    return this.rollAtaque("cc", {
+      difAlvo: this._difAlvoMirado(),
+      danoBase: this.danoBaseCorporal(danoArma),
+      label: "Yojinbo (Investida)",
+      bonusPrecisao: bonus.total,
+      ajusteGrau: 0.5,
+      motivoAjusteGrau: "Yojinbo +0,5 no grau de dano (H1 p. 77)",
+      nota: "Investida com a espada guardada na bainha; sem as penalidades de defesa da manobra Investida; sem outras manobras; uma só espada; incompatível com armas duplas (H1 p. 77)."
+    });
+  }
+
+  /**
+   * Hadan (Issen, H1 p. 77): ação completa — só quando um inimigo
+   * a 10 m ou mais tenta se aproximar (anunciar logo após o inimigo
+   * informar a ação). Ataque com o Corte de Chakra; se bem-sucedido,
+   * o inimigo tem a movimentação interrompida (perde a ação de
+   * movimento, mantém a padrão). Exige a Lâmina de Chakra ativa.
+   */
+  async rollHadan({ danoArma = 0, duasEspadas = false, laminaAtiva = false } = {}) {
+    if (!this.temTalento("Issen")) {
+      ui.notifications.warn("Hadan exige a aptidão Issen (H1 p. 77).");
+      return null;
+    }
+    if (!laminaAtiva) {
+      ui.notifications.warn("Hadan é um ataque com o Corte de Chakra e exige a Lâmina de Chakra ativa — use a Lâmina de Chakra primeiro e marque \"Lâmina de Chakra ativa\" no HUD (H1 p. 76–77).");
+      return null;
+    }
+    const esp = this.atributo("esp");
+    const custo = custoCorteChakra(esp);
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(`Hadan: chakra insuficiente (custo ${custo}, como o Corte de Chakra).`);
+      return null;
+    }
+    const danoBase = danoBaseCorteChakra(this.atributo("for"), danoArma, duasEspadas);
+    const bonus = this._bonusPrecisaoEspada();
+    return this.rollAtaque("cc", {
+      difAlvo: this._difAlvoMirado(),
+      danoBase,
+      label: "Hadan (Issen — Corte de Chakra)",
+      bonusPrecisao: bonus.total,
+      nota: `Alcance curto: ${alcanceCorteChakra(esp)} m (5 m + 1 m/Esp). Custo ${custo} de chakra. Se bem-sucedido, o inimigo que tentava se aproximar tem a movimentação interrompida — perde a ação de movimento, mas mantém a ação padrão (mesmo com Investida). Não pode ser utilizada com Aptidões de Manobra (H1 p. 77).${duasEspadas ? " Duas espadas (Issen): Dano de Arma dobrado." : ""}`
+    });
+  }
+
+  /**
+   * Iaigiri (H1 p. 78): só como Golpe de Misericórdia — ataca com
+   * o Corte Rápido do Iaido e recebe +1 no grau de dano (total de
+   * grau de dano 5 para o Golpe de Misericórdia).
+   */
+  async rollIaigiri({ danoArma = 0, katana = false } = {}) {
+    if (!this.temTalento("Iaigiri")) {
+      ui.notifications.warn("Iaigiri exige a aptidão Iaigiri (H1 p. 78).");
+      return null;
+    }
+    const danoBase = danoBaseCorteRapido(this.atributo("des"), danoArma, { katana, ambidestria: this.temAptidao("ambidestria") });
+    const bonus = this._bonusPrecisaoEspada();
+    return this.rollAtaque("cc", {
+      difAlvo: this._difAlvoMirado(),
+      danoBase,
+      label: "Iaigiri (Golpe de Misericórdia)",
+      bonusPrecisao: bonus.total,
+      ajusteGrau: 1,
+      motivoAjusteGrau: "Iaigiri +1 no grau de dano (H1 p. 78)",
+      nota: `Somente como Golpe de Misericórdia — grau de dano total 5 (H1 p. 78).${katana && !this.temAptidao("ambidestria") ? " Katana: +1 de dano." : ""} Não pode ser utilizada com Aptidões de Manobra.`
+    });
+  }
+
+  /**
+   * Aparar Lâmina (Espadachim, H1 p. 76): reação — quando usa o
+   * Bloqueio contra uma arma cortante, desvia o fio da lâmina sem
+   * enfrentá-la: a própria espada não é danificada nem destruída
+   * por armas que ignoram dureza. Sem teste — só texto no chat.
+   * O pré-requisito Destreza 10 é aviso, nunca bloqueio (regra do
+   * loop): se não cumprido, a mensagem traz o aviso.
+   */
+  async rollApararLamina() {
+    if (!this.temTalento("Espadachim")) {
+      ui.notifications.warn("Aparar Lâmina exige a aptidão Espadachim (H1 p. 76).");
+      return false;
+    }
+    const avisoDes = this.atributo("des") < 10
+      ? "<p><strong>Aviso:</strong> Aparar Lâmina requer Destreza 10 (H1 p. 76) — confirme com o mestre.</p>" : "";
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Aparar Lâmina — reação (Bloqueio, H1 p. 76)",
+      content: `<p>Ao usar a reação de Bloqueio contra uma arma cortante, você desvia o fio da lâmina do inimigo sem enfrentá-la diretamente — <strong>sua espada não é danificada nem destruída</strong> por armas que ignoram dureza.</p>${avisoDes}`,
+      messageMode: "public"
+    });
+    return true;
+  }
+
+  /* --- v1.6.0 — Kuchiyose (LB p. 224–232; GAS p. 46–47; H1; H2) --- */
+
+  /** Espécie da invocação (só faz sentido no ator tipo "invocacao"). */
+  especieKuchiyose() {
+    return especiePorId(this.system.kuchiyose?.especie ?? "");
+  }
+
+  /** Baixo Intelecto (tubarão H1 p. 8; aranha H2 p. 35; doki H2 p. 106; desenho H2 p. 27): Int sempre 0, falha automática em testes de Inteligência. */
+  falhaAutomaticaInteligencia() {
+    return this.type === "invocacao" && !!this.especieKuchiyose()?.inteligenciaZero;
+  }
+
+  /** Posta no chat a falha automática de um teste de Inteligência (Baixo Intelecto). */
+  async postarFalhaInteligencia(label) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `${label} — Falha Automática`,
+      content: `<p>Baixo Intelecto: Inteligência sempre zero — falha automática em qualquer teste deste atributo (${this.especieKuchiyose()?.fonte ?? "LB p. 224"}).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "falhaAutomatica", atributo: "int" } },
+      messageMode: "public"
+    });
+    return null;
+  }
+
+  /**
+   * O poder Kuchiyose do personagem — como hijutsu (item tipo hijutsu)
+   * ou como poder comum (item tipo jutsu chamado "Kuchiyose").
+   * @returns {{item, nivel:number, comoHijutsu:boolean, custo:number}|null}
+   */
+  temKuchiyose() {
+    const norm = (s) => (s ?? "").trim().toLowerCase();
+    const hij = this.hijutsus().find((i) => norm(i.name) === "kuchiyose");
+    if (hij) return { item: hij, nivel: hij.system?.nivel ?? 0, comoHijutsu: true, custo: custoChakraKuchiyose(hij.system?.nivel ?? 0) };
+    const jut = this.jutsus().find((i) => norm(i.name) === "kuchiyose");
+    if (jut) return { item: jut, nivel: jut.system?.nivelUsado ?? 0, comoHijutsu: false, custo: custoChakraKuchiyose(jut.system?.nivelUsado ?? 0) };
+    return null;
+  }
+
+  /**
+   * Valida um uso do poder Kuchiyose com o contexto deste ator — só
+   * AVISA, nunca bloqueia (pré-requisitos e limites são do mestre).
+   */
+  validarKuchiyoseUso({ especieId, quantidade = 1, nc = null, tamanho = null } = {}) {
+    const k = this.temKuchiyose();
+    const especie = especiePorId(especieId ?? "");
+    const ncInv = nc ?? ncMaximoKuchiyose(k?.nivel ?? 0, quantidade, especie);
+    return validarKuchiyose({
+      especieId, nivelPoder: k?.nivel ?? 0, quantidade, nc: ncInv,
+      tamanho: tamanho ?? "Médio",
+      espirito: this.atributo("esp"), inteligencia: this.atributo("int"),
+      temCla: (this.system.identidade?.cla ?? "").trim() !== "",
+      temOutroHijutsu: this.tiposHijutsu().filter((t) => (t ?? "").toLowerCase() !== "kuchiyose").length > 0,
+      comoHijutsu: !!k?.comoHijutsu
+    });
+  }
+
+  /** Usos do poder Kuchiyose restantes nesta cena (1 comum; 2 como Hijutsu — LB p. 224; H1 p. 22). */
+  usosKuchiyoseRestantes() {
+    const k = this.temKuchiyose();
+    if (!k) return 0;
+    return Math.max(0, usosPorCenaKuchiyose(k.comoHijutsu) - (this._usosKuchiyoseCena ?? 0));
+  }
+
+  /**
+   * Invocar (LB p. 224): debita 2 × nível usado de chakra, marca 1 uso
+   * da cena e posta a invocação no chat (espécie, quantidade, NC máx.,
+   * Comandar Parceiro). A ficha da criatura é criada pela ação
+   * `criarInvocacao()` — aqui só o uso do poder.
+   */
+  async rollInvocar({ especieId, quantidade = 1, nivelUsado = null, nc = null } = {}) {
+    const k = this.temKuchiyose();
+    if (!k) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kuchiyose.SemPoder"));
+      return null;
+    }
+    const especie = especiePorId(especieId ?? "");
+    if (!especie) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kuchiyose.EscolhaEspecie"));
+      return null;
+    }
+    const nivel = nivelUsado ?? k.nivel;
+    const ncInvocacao = nc ?? ncMaximoKuchiyose(nivel, quantidade, especie);
+    const custo = custoChakraKuchiyose(nivel);
+    if (this.usosKuchiyoseRestantes() <= 0) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kuchiyose.SemUsos"));
+      return null;
+    }
+    const ok = await this.gastarChakra(custo);
+    if (!ok) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    this._usosKuchiyoseCena = (this._usosKuchiyoseCena ?? 0) + 1;
+    const avisos = this.validarKuchiyoseUso({ especieId, quantidade, nc: ncInvocacao }).avisos;
+    const capanga = !k.comoHijutsu && ((this.system.identidade?.cla ?? "").trim() !== "" || this.tiposHijutsu().filter((t) => (t ?? "").toLowerCase() !== "kuchiyose").length > 0);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `Kuchiyose — ${especie.nome} (LB p. 224)`,
+      content: `<p><strong>${especie.nome}</strong> — ${quantidade} criatura(s), NC ${ncInvocacao} (máx. ${ncMaximoKuchiyose(nivel, quantidade, especie)}), custo ${custo} de chakra.</p><p>Comandar Parceiro (LB p. 269): a invocação não tem iniciativa — age no seu turno; se você e ela usarem a ação padrão na mesma rodada, o dano de cada um é dividido por 2 (por 3 com 2 parceiros).</p>${capanga ? `<p>Capanga: Kuchiyose comum com clã ou outro hijutsu — −3 de precisão em habilidades de combate e dificuldades de efeitos/técnicas (LB p. 224).</p>` : ""}${avisos.length > 0 ? `<p><em>Avisos: ${avisos.join(" ")}</em></p>` : ""}`,
+      flags: { "shinobi-no-sho": { tipo: "kuchiyose", especie: especie.id, quantidade, nc: ncInvocacao, custo } },
+      messageMode: "public"
+    });
+    return { especie, quantidade, nc: ncInvocacao, custo, usosRestantes: this.usosKuchiyoseRestantes() };
+  }
+
+  /**
+   * Cria a ficha da invocação (ator tipo "invocacao") vinculada a este
+   * invocador (LB p. 224–227). O NC vem do nível do poder usado; o
+   * capanga é calculado do invocador (clã ou outro hijutsu + Kuchiyose
+   * comum) e pode ser corrigido à mão na ficha da invocação.
+   */
+  async criarInvocacao({ especieId, nc, quantidade = 1 } = {}) {
+    const especie = especiePorId(especieId ?? "");
+    if (!especie) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kuchiyose.EscolhaEspecie"));
+      return null;
+    }
+    const k = this.temKuchiyose();
+    const nivel = k?.nivel ?? 0;
+    const ncInvocacao = nc ?? ncMaximoKuchiyose(nivel, quantidade, especie);
+    const capanga = !k?.comoHijutsu && ((this.system.identidade?.cla ?? "").trim() !== "" || this.tiposHijutsu().filter((t) => (t ?? "").toLowerCase() !== "kuchiyose").length > 0);
+    const dados = {
+      name: `${especie.nome} — invocação de ${this.name}`,
+      type: "invocacao",
+      system: {
+        nivel: ncInvocacao,
+        tamanho: "Médio",
+        kuchiyose: {
+          especie: especie.id,
+          invocadorId: this.id ?? "",
+          invocadorNome: this.name ?? "",
+          nivelPoder: nivel,
+          quantidade,
+          comoHijutsu: !!k?.comoHijutsu,
+          capanga
+        }
+      }
+    };
+    return Actor.create(dados);
+  }
+
+  /** Invocações vinculadas a este invocador (pelo pacto — LB p. 224). */
+  invocacoes() {
+    if (typeof game === "undefined" || !game.actors) return [];
+    const todos = typeof game.actors.filter === "function"
+      ? game.actors.filter((a) => a.type === "invocacao")
+      : [...(game.actors.values?.() ?? [])].filter((a) => a.type === "invocacao");
+    return todos.filter((a) => a.system?.kuchiyose?.invocadorId === this.id);
+  }
+
+  /**
+   * Validação da ficha da invocação — só AVISA (LB p. 224–227): espécie
+   * escolhida, tamanho dentro do NC, NC dentro do máximo do poder,
+   * quantidade dentro do máximo da espécie e no máximo 1 poder.
+   */
+  validarKuchiyoseFicha() {
+    const avisos = [];
+    const especie = this.especieKuchiyose();
+    const nc = this.system.nivel ?? 4;
+    const k = this.system.kuchiyose ?? {};
+    if (!especie) avisos.push("Escolha a espécie da invocação na aba Kuchiyose (LB p. 224–232).");
+    avisos.push(...(this.system.derivados?.validacaoTamanho?.avisos ?? validarTamanhoInvocacao(nc, this.system.tamanho ?? "Médio", especie).avisos));
+    if (especie && (k.nivelPoder ?? 0) > 0) {
+      const ncMax = ncMaximoKuchiyose(k.nivelPoder, k.quantidade ?? 1, especie);
+      if (nc > ncMax) avisos.push(`NC ${nc} acima do máximo ${ncMax} para Kuchiyose ${k.nivelPoder} com ${k.quantidade ?? 1} criatura(s) (LB p. 224).`);
+      if ((k.quantidade ?? 1) > quantidadeMaximaKuchiyose(especie)) avisos.push(`Quantidade máxima por uso: ${quantidadeMaximaKuchiyose(especie)} (${especie.nome} — ${especie.fonte}).`);
+    }
+    const nomesBasicos = new Set(JUTSUS_BASICOS.map((j) => j.nome));
+    const poderes = this.jutsus().filter((j) => !nomesBasicos.has(j.name));
+    if (poderes.length > 1) avisos.push(`A invocação só pode ter 1 poder (dentre as opções da espécie): há ${poderes.length} na ficha (LB p. 226).`);
+    return { ok: avisos.length === 0, avisos };
+  }
+
+  /* --- v1.7.0 — Kugutsu (H2 p. 85–103; planilha, aba KUGUTSU) --- */
+
+  /**
+   * O Kugutsu do personagem: como hijutsu (item tipo hijutsu
+   * "Kugutsu no Jutsu") ou como aptidão restrita (talento
+   * "Kugutsu (Marionetes)"). O livro lista o Kugutsu entre as
+   * aptidões restritas (H2 p. 85); o hijutsu existe no catálogo
+   * desde a v0.4.0 e vale como a mesma técnica.
+   * @returns {{viaHijutsu:boolean, viaAptidao:boolean, nivel:number}|null}
+   */
+  temKugutsu() {
+    const norm = (s) => (s ?? "").trim().toLowerCase();
+    const hij = this.hijutsus().find((i) => norm(i.name) === "kugutsu" || norm(i.name) === "kugutsu no jutsu");
+    const apt = this.aptidoes().find((i) => (i.system?.aptidaoId ?? "") === "kugutsu" || aptidaoKugutsuPorNome(i.name)?.id === "kugutsu");
+    if (!hij && !apt) return null;
+    return { viaHijutsu: !!hij, viaAptidao: !!apt, nivel: hij?.system?.nivel ?? apt?.system?.nivel ?? 0 };
+  }
+
+  /** Aptidões restritas de Kugutsu na ficha (talentos do catálogo APTIDOES_KUGUTSU). */
+  aptidoesKugutsu() {
+    return this.aptidoes().map((item) => {
+      const detalhe = aptidaoKugutsuPorId(item.system?.aptidaoId ?? "") ?? aptidaoKugutsuPorNome(item.name);
+      return detalhe ? { item, detalhe } : null;
+    }).filter(Boolean);
+  }
+
+  /**
+   * Nível de Kurohigi (H2 p. 96–97): os níveis são cumulativos e
+   * chegam ao cumprir os pré-requisitos — Nv 2: Prestidigitação 10;
+   * Nv 3: Prestidigitação 12 e Mecanismos 12; Nv 4: Prestidigitação
+   * 14. Shirohigi e Akahigi são aptidões à parte (H2 p. 97–98).
+   * @returns {{nivel:number, shirohigi:boolean, akahigi:boolean}}
+   */
+  nivelKurohigi() {
+    const tem = (id) => this.aptidoesKugutsu().some(({ detalhe }) => detalhe.id === id);
+    const pres = this.pericia("prestidigitacao");
+    const mec = this.pericia("mecanismos");
+    let nivel = 0;
+    if (tem("kurohigi")) {
+      nivel = 1;
+      if (pres >= 10) nivel = 2;
+      if (pres >= 12 && mec >= 12) nivel = 3;
+      if (pres >= 14) nivel = 4;
+    }
+    return { nivel, shirohigi: tem("shirohigi"), akahigi: tem("akahigi") };
+  }
+
+  /** Marionetes vinculadas a este marionetista (pelo vínculo da ficha). */
+  marionetes() {
+    if (typeof game === "undefined" || !game.actors) return [];
+    const todos = typeof game.actors.filter === "function"
+      ? game.actors.filter((a) => a.type === "marionete")
+      : [...(game.actors.values?.() ?? [])].filter((a) => a.type === "marionete");
+    return todos.filter((a) => a.system?.marionete?.marionetistaId === this.id);
+  }
+
+  /**
+   * Resumo do Kugutsu do marionetista — lido pela aba Kugutsu da
+   * ficha e pelo HUD. Nada aqui é editado: os valores vêm das
+   * fórmulas do livro (H2 p. 85–91, 96–98).
+   */
+  resumoKugutsu() {
+    const mec = this.pericia("mecanismos");
+    const pres = this.pericia("prestidigitacao");
+    const esp = this.atributo("esp");
+    const { nivel, shirohigi, akahigi } = this.nivelKurohigi();
+    const marionetes = this.marionetes();
+    return {
+      temKugutsu: !!this.temKugutsu(),
+      mecanismos: mec,
+      prestidigitacao: pres,
+      espirito: esp,
+      nivelKurohigi: nivel,
+      shirohigi,
+      akahigi,
+      alcanceControle: 10 + 2 * esp,
+      alcanceAtaque: 5 + esp,
+      deslocamento: 10 + Math.ceil(pres / 2),
+      maxControladas: maxMarionetesControladas(nivel, shirohigi, akahigi),
+      maxAgir: maxMarionetesAgirPorRodada(nivel, shirohigi, akahigi),
+      tamanhoMaximo: tamanhoMaximoMarionete(nivel),
+      bonusDanoDispositivo: bonusDanoDispositivoKurohigi(nivel),
+      marionetes,
+      conectadas: marionetes.filter((m) => m.system?.marionete?.conectada),
+      receptaculo: {
+        ...(this.system.kugutsu?.receptaculo ?? {}),
+        vitalidadeMax: this.system.derivados?.receptaculo?.vitalidadeMax ?? 0,
+        ativa: this.system.derivados?.receptaculo?.ativa ?? false
+      }
+    };
+  }
+
+  /**
+   * Validação do Kugutsu do marionetista — só AVISA, nunca bloqueia
+   * (pré-requisitos e limites são do mestre).
+   */
+  validarKugutsuFicha() {
+    const { nivel, shirohigi, akahigi } = this.nivelKurohigi();
+    const temEngenheiro = this.aptidoes().some((i) => (i.name ?? "").trim().toLowerCase() === "engenheiro");
+    return validarKugutsu({
+      temKugutsu: !!this.temKugutsu(),
+      mecanismos: this.pericia("mecanismos"),
+      temEngenheiro,
+      nivelKurohigi: nivel,
+      shirohigi,
+      akahigi,
+      marionetes: this.marionetes().map((m) => ({ nome: m.name, tamanho: m.system?.marionete?.tamanho ?? "Média" }))
+    });
+  }
+
+  /**
+   * Cria a ficha da marionete (ator tipo "marionete") vinculada a
+   * este marionetista (H2 p. 85–91). Os valores do marionetista
+   * (Mecanismos, Prestidigitação, Espírito) são fotografados na
+   * criação; se ele evoluir, o jogador atualiza a ficha da
+   * marionete (a absorção máxima é derivada desses valores).
+   * `exemploId`: "ofensiva" | "equilibrada" | "suporte" (H2 p. 102).
+   */
+  async criarMarionete({ nome, tamanho = "Média", dispositivos = [], exemploId = "" } = {}) {
+    const exemplo = exemploId ? marioneteExemploPorId(exemploId) : null;
+    const mec = this.pericia("mecanismos");
+    const pres = this.pericia("prestidigitacao");
+    const esp = this.atributo("esp");
+    const tam = exemplo?.tamanho ?? tamanho;
+    const disp = exemplo
+      ? exemplo.dispositivos.map((d) => ({ id: d.id, slot: d.slot, cargas: d.cargas ?? 0, robusto: false }))
+      : dispositivos;
+    const avisos = validarDispositivosMarionete(tam, disp).avisos;
+    const dados = {
+      name: nome || exemplo?.nome || `Marionete de ${this.name}`,
+      type: "marionete",
+      system: {
+        nivel: this.system.nivel ?? 4,
+        tamanho: "Médio",
+        marionete: {
+          marionetistaId: this.id ?? "",
+          marionetistaNome: this.name ?? "",
+          tamanho: tam,
+          mecanismos: mec,
+          prestidigitacao: pres,
+          espirito: esp,
+          absorcaoAtual: absorcaoMarionete(mec, tam, false),
+          conectada: false,
+          conjuntoAkahigi: false,
+          dispositivos: disp,
+          parametros: {
+            compartimentos: 3,
+            armazem: 0,
+            armadura: disp.some((d) => d.id === "armadura"),
+            durezaEscudoChakra: 0,
+            difFacasOcultas: 9 + mec,
+            coneLancaChamas: 0,
+            durezaParede: 2 + mec,
+            difEstrangular: 8 + mec,
+            aptidoes: exemplo?.aptidoes?.join(", ") ?? "",
+            aptArmada: ""
+          },
+          poderes: exemplo?.notas ?? ""
+        }
+      }
+    };
+    const ator = await Actor.create(dados);
+    if (avisos.length > 0) ui.notifications.warn(`Marionete criada com avisos: ${avisos.join(" ")}`);
+    return ator;
+  }
+
+  /**
+   * Cria o conjunto Akahigi (H2 p. 97–98): 100 marionetes sem
+   * dispositivos nem aptidões, num único ator (conjunto). Custo 40
+   * de chakra; 1× por cena (o controle de "1× por cena" é manual —
+   * o mestre verifica). Enquanto controla o conjunto, não controla
+   * outras marionetes deste Hijutsu.
+   */
+  async criarConjuntoAkahigi() {
+    const { akahigi } = this.nivelKurohigi();
+    if (!akahigi) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.SemAkahigi"));
+      return null;
+    }
+    const custo = custoAkahigi();
+    if (!await this.gastarChakra(custo)) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const mec = this.pericia("mecanismos");
+    const dados = {
+      name: `Conjunto Akahigi de ${this.name}`,
+      type: "marionete",
+      system: {
+        nivel: this.system.nivel ?? 4,
+        tamanho: "Médio",
+        marionete: {
+          marionetistaId: this.id ?? "",
+          marionetistaNome: this.name ?? "",
+          tamanho: "Média",
+          mecanismos: mec,
+          prestidigitacao: this.pericia("prestidigitacao"),
+          espirito: this.atributo("esp"),
+          absorcaoAtual: absorcaoMarionete(mec, "Média", true),
+          conectada: true,
+          conjuntoAkahigi: true,
+          dispositivos: [],
+          parametros: { compartimentos: 0, armazem: 0, armadura: false, durezaEscudoChakra: 0, difFacasOcultas: 9 + mec, coneLancaChamas: 0, durezaParede: 2 + mec, difEstrangular: 8 + mec, aptidoes: "", aptArmada: "" },
+          poderes: "Conjunto Akahigi (H2 p. 97–98): 100 marionetes médias, 1 de dureza de corpo, Absorção 10 × Mecanismos. Ataque em área (círculo de raio = alcance de controle) com dano base igual ao nível de Mecanismos; 1× por cena."
+        }
+      }
+    };
+    const ator = await Actor.create(dados);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Akahigi — Conjunto das 100 Marionetes (H2 p. 97–98)",
+      content: `<p>100 marionetes invocadas a partir de um único pergaminho — custo ${custo} de chakra. Absorção do conjunto: <strong>${absorcaoMarionete(mec, "Média", true)}</strong> (10 × Mecanismos).</p><p>Enquanto controla o conjunto, não é possível controlar outras marionetes deste Hijutsu. O ataque do conjunto é uma ação completa, em área circular de raio igual ao alcance de controle, com dano base igual ao nível de Mecanismos (${danoAkahigi(mec)}).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "akahigi", custo } },
+      messageMode: "public"
+    });
+    return ator;
+  }
+
+  /**
+   * Conectar os fios de chakra (H2 p. 85): ação parcial, 1 de chakra
+   * por marionete, duração sustentada. Enquanto controla uma
+   * marionete, não pode usar qualquer outra técnica ou poder (exceto
+   * Henge, Kawarimi e Imergir). A marionete sem controle é um objeto
+   * indefensável.
+   */
+  async conectarMarionete(marionete) {
+    if (!marionete || marionete.type !== "marionete") return null;
+    if (!this.temKugutsu()) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.SemKugutsu"));
+      return null;
+    }
+    const { nivel, shirohigi, akahigi } = this.nivelKurohigi();
+    const max = maxMarionetesControladas(nivel, shirohigi, akahigi);
+    const conectadas = this.marionetes().filter((m) => m.system?.marionete?.conectada).length;
+    if (conectadas >= max) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.MaxControladas").replace("{max}", max));
+      return null;
+    }
+    if (!await this.gastarChakra(1)) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    await marionete.update({ "system.marionete.conectada": true });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `Kugutsu — Conectar fios de chakra (H2 p. 85)`,
+      content: `<p>Fios de chakra conectados a <strong>${marionete.name}</strong> — custo 1 de chakra (ação parcial, duração sustentada).</p><p>Enquanto controla a marionete, não pode usar qualquer outra técnica ou poder, exceto Henge, Kawarimi e Imergir.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "kugutsuConectar", marionete: marionete.id } },
+      messageMode: "public"
+    });
+    return marionete;
+  }
+
+  /** Desconectar os fios de chakra (ação livre — H2 p. 85). */
+  async desconectarMarionete(marionete) {
+    if (!marionete || marionete.type !== "marionete") return null;
+    await marionete.update({ "system.marionete.conectada": false });
+    return marionete;
+  }
+
+  /**
+   * Ataque da marionete com um dispositivo (H2 p. 86, 89–96): usa a
+   * CD do marionetista; dano base = (Mecanismos ÷ 2) + dano de arma
+   * do dispositivo (+ bônus de Kurohigi; +3 com Dispositivo Robusto,
+   * até o limite de Mecanismos + 3 de dano base). Com Kurohigi Nv 2+,
+   * ao atacar com mais de uma marionete, o dano de cada uma é
+   * dividido pelo número de ações padrões usadas que causam dano
+   * (`alvos` = nº de marionetes atacando nesta rodada). Kousen Dupla
+   * exige duas marionetes com o dispositivo (ação completa de ambas,
+   * +1 de precisão — H2 p. 94). Dispositivos com limite de usos
+   * consomem 1 carga por ataque. Maquinário Avançado: 2 de chakra
+   * por bônus (+1 dano base ou +15 m de alcance — H2 p. 94).
+   */
+  async rollAtaqueMarionete({ marionete, dispositivoId, difAlvo = null, bonusPrecisao = 0, alvos = 1, marionete2 = null, maquinario = null } = {}) {
+    if (!marionete || marionete.type !== "marionete") {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.EscolhaMarionete"));
+      return null;
+    }
+    const det = dispositivoKugutsuPorId(dispositivoId ?? "");
+    if (!det) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.EscolhaDispositivo"));
+      return null;
+    }
+    const m = marionete.system?.marionete ?? {};
+    const mec = m.mecanismos ?? 0;
+    const disp = (m.dispositivos ?? []).find((d) => d.id === dispositivoId);
+    if (!disp) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.DispositivoNaoInstalado"));
+      return null;
+    }
+    if ((det.usos ?? 0) > 0 && (disp.cargas ?? 0) <= 0) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.SemCargas"));
+      return null;
+    }
+    if (!(m.conectada ?? false)) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.MarioneteDesconectada"));
+      return null;
+    }
+    let precisaoBonus = bonusPrecisao;
+    let notas = [];
+    if (dispositivoId === "kousenDupla") {
+      if (!marionete2 || marionete2.type !== "marionete" || !(marionete2.system?.marionete?.dispositivos ?? []).some((d) => d.id === "kousenDupla")) {
+        ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.KousenDuplaSemPar"));
+        return null;
+      }
+      precisaoBonus += 1;
+      notas.push("Kousen Dupla: ação completa de ambas as marionetes, +1 de precisão (H2 p. 94).");
+    }
+    const { nivel } = this.nivelKurohigi();
+    let danoArma = (det.danoArma ?? 0) + bonusDanoDispositivoKurohigi(nivel);
+    let danoBase = danoBaseMarionete(mec, danoArma);
+    if (disp.robusto) {
+      danoBase = Math.min(danoBase + 3, mec + 3);
+      notas.push("Dispositivo Robusto: +3 de dano (limite Mecanismos + 3 de dano base); recarga automática de duas rodadas; não permite controlar outras marionetes na rodada (H2 p. 93).");
+    }
+    if (maquinario === "dano" || maquinario === "alcance" || maquinario === "ambos") {
+      const custoMaquinario = maquinario === "ambos" ? 4 : 2;
+      if (!await this.gastarChakra(custoMaquinario)) {
+        ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+        return null;
+      }
+      if (maquinario === "dano" || maquinario === "ambos") {
+        danoBase += 1;
+        notas.push("Maquinário Avançado: +1 de dano base até o fim da rodada (2 de chakra — H2 p. 94).");
+      }
+      if (maquinario === "alcance" || maquinario === "ambos") {
+        notas.push("Maquinário Avançado: +15 m de alcance até o fim da rodada (2 de chakra — H2 p. 94).");
+      }
+    }
+    const nAlvos = Math.max(1, alvos);
+    if (nAlvos > 1) {
+      danoBase = Math.max(0, Math.floor(danoBase / nAlvos));
+      notas.push(`Kurohigi: dano dividido por ${nAlvos} (mais de uma marionete atacando — H2 p. 96–97).`);
+    }
+    const res = await this.rollAtaque("cd", {
+      difAlvo,
+      danoBase,
+      label: `Ataque da marionete — ${det.nome}`,
+      bonusPrecisao: precisaoBonus
+    });
+    if ((det.usos ?? 0) > 0) {
+      const novos = (m.dispositivos ?? []).map((d) => d.id === dispositivoId ? { ...d, cargas: Math.max(0, (d.cargas ?? 0) - 1) } : d);
+      await marionete.update({ "system.marionete.dispositivos": novos });
+    }
+    if (notas.length > 0) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: `Ataque da marionete — ${det.nome} (notas)`,
+        content: `<p>${notas.join("</p><p>")}</p>`,
+        flags: { "shinobi-no-sho": { tipo: "kugutsuNotas" } },
+        messageMode: "public"
+      });
+    }
+    return { ...res, dispositivo: det, danoBase };
+  }
+
+  /**
+   * Reparar a marionete (H2 p. 89): o reparo é feito pelo
+   * marionetista com um Kit de Ferramentas, com 4 h de concentração
+   * por reparo, cada; toda a absorção é restaurada. O reparo também
+   * pode remover ou instalar qualquer quantidade de dispositivos.
+   * O tempo (4 h) e o kit são manuais — aqui só se restaura a
+   * absorção e se avisa se não houver o kit na ficha.
+   */
+  async repararMarionete(marionete) {
+    if (!marionete || marionete.type !== "marionete") return null;
+    const m = marionete.system?.marionete ?? {};
+    const max = absorcaoMarionete(m.mecanismos ?? 0, m.tamanho ?? "Média", m.conjuntoAkahigi ?? false);
+    const temKit = [...(this.items ?? [])].some((i) => (i.name ?? "").trim().toLowerCase().includes("kit de ferramentas"));
+    await marionete.update({ "system.marionete.absorcaoAtual": max });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `Kugutsu — Reparar marionete (H2 p. 89)`,
+      content: `<p><strong>${marionete.name}</strong> reparada — absorção restaurada para ${max}.</p><p>Reparo: 4 h de concentração por reparo, com Kit de Ferramentas${temKit ? "" : " — <strong>o kit não foi encontrado na ficha do marionetista</strong> (confirme com o mestre)"}.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "kugutsuReparo", marionete: marionete.id } },
+      messageMode: "public"
+    });
+    return marionete;
+  }
+
+  /**
+   * Dano à marionete (H2 p. 89): reduz a absorção; a 0, a marionete
+   * fica inutilizável até ser reparada. A dureza de corpo reduz o
+   * dano BASE (antes do grau, LB p. 274–275) — quem lança o dano já
+   * desconta. Não toca a Vitalidade do marionetista.
+   */
+  async sofrerDanoMarionete(marionete, valor) {
+    if (!marionete || marionete.type !== "marionete") return null;
+    const m = marionete.system?.marionete ?? {};
+    const atual = Math.max(0, (m.absorcaoAtual ?? 0) - Math.max(0, valor ?? 0));
+    await marionete.update({ "system.marionete.absorcaoAtual": atual });
+    if (atual <= 0) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: marionete }),
+        flavor: `Marionete inutilizável (H2 p. 89)`,
+        content: `<p><strong>${marionete.name}</strong> chegou a 0 de absorção e está inutilizável — precisa de reparo (4 h de concentração, Kit de Ferramentas).</p>`,
+        flags: { "shinobi-no-sho": { tipo: "kugutsuInutilizavel" } },
+        messageMode: "public"
+      });
+    }
+    return { absorcaoAtual: atual, inutilizavel: atual <= 0 };
+  }
+
+  /**
+   * Ejetar o Receptáculo (Hitokugutsu Completa — H2 p. 99–100):
+   * até duas vezes por cena, limitado a uma vez por rodada, pode
+   * ejetar o Receptáculo para outra marionete distante até 10 m com
+   * uma ação livre; como ação defensiva, consome 1 ponto de chakra
+   * e evita completamente o ataque do oponente, sem teste; o
+   * adversário acerta a marionete abandonada, destruindo-a por
+   * completo. O limite "1× por rodada" é manual.
+   */
+  async ejetarReceptaculo(marioneteDestino) {
+    const rec = this.system.kugutsu?.receptaculo ?? {};
+    if (!rec.completa) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.SemReceptaculo"));
+      return null;
+    }
+    if ((rec.ejeccoesCena ?? 0) >= 2) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.SemEjeccoes"));
+      return null;
+    }
+    if (!marioneteDestino || marioneteDestino.type !== "marionete") {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.EscolhaMarionete"));
+      return null;
+    }
+    if (!await this.gastarChakra(1)) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    await this.update({ "system.kugutsu.receptaculo.ejeccoesCena": (rec.ejeccoesCena ?? 0) + 1 });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Hitokugutsu — Ejetar Receptáculo (H2 p. 99–100)",
+      content: `<p>Receptáculo ejetado para <strong>${marioneteDestino.name}</strong> — custo 1 de chakra (ação livre, defensiva: evita completamente o ataque, sem teste).</p><p>A marionete abandonada é destruída por completo — marque-a como destruída na ficha.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "kugutsuEjetar" } },
+      messageMode: "public"
+    });
+    return marioneteDestino;
+  }
+
+  /**
+   * Validação da ficha da marionete — só AVISA (H2 p. 85–91, 96–98):
+   * marionetista vinculado, tamanho dentro do máximo do marionetista,
+   * slots de dispositivos e absorção atual dentro do máximo.
+   */
+  validarMarioneteFicha() {
+    const avisos = [];
+    const m = this.system.marionete ?? {};
+    if (!(m.marionetistaId ?? "").trim()) avisos.push("Vincule a marionete a um marionetista (campo Marionetista, aba Kugutsu).");
+    const max = this.system.derivados?.marionete?.absorcaoMax ?? absorcaoMarionete(m.mecanismos ?? 0, m.tamanho ?? "Média", m.conjuntoAkahigi ?? false);
+    if ((m.absorcaoAtual ?? 0) > max) avisos.push(`Absorção atual (${m.absorcaoAtual}) acima do máximo ${max} (5 × Mecanismos ± ajuste de tamanho — H2 p. 89).`);
+    const val = this.system.derivados?.marionete?.validacaoDispositivos ?? validarDispositivosMarionete(m.tamanho ?? "Média", m.dispositivos ?? []);
+    avisos.push(...val.avisos);
+    for (const d of m.dispositivos ?? []) {
+      const det = dispositivoKugutsuPorId(d.id ?? "");
+      if (det && (det.requerMecanismos ?? 0) > (m.mecanismos ?? 0)) {
+        avisos.push(`${det.nome}: requer Mecanismos ${det.requerMecanismos} (marionete: ${m.mecanismos ?? 0} — ${det.fonte}).`);
+      }
+    }
+    return { ok: avisos.length === 0, avisos };
+  }
+
+  /* --- v1.5.0 — Shinobi: criação e evolução (LB p. 18–32, 53–55, 126) --- */
+
+  /** Pontos de poder gastos: níveis dos jutsus (jutsus básicos gratuitos não entram) + aptidões além das 3 gratuitas (LB p. 20, 56, 84). */
+  poderesGastosPP() {
+    const nomesBasicos = new Set(JUTSUS_BASICOS.map((j) => j.nome));
+    const gastosJutsus = this.jutsus()
+      .filter((j) => !nomesBasicos.has(j.name))
+      .reduce((s, j) => s + (j.system?.nivelUsado ?? 0), 0);
+    const gastosAptidoes = this.custoAptidoesPP().custo;
+    return { jutsus: gastosJutsus, aptidoes: gastosAptidoes, total: gastosJutsus + gastosAptidoes };
+  }
+
+  /**
+   * Resumo da criação/evolução do ator — lido pela aba Criação &
+   * Evolução da ficha. Nada aqui é editado: os valores vêm dos
+   * derivados e da Tabela de Evolução (LB p. 31).
+   */
+  resumoCriacao() {
+    const nc = this.system.nivel ?? 4;
+    const pontos = this.system.derivados?.pontosTotais ?? pontosPorNC(nc);
+    const gastos = this.system.derivados?.pontosGastos ?? { atributos: 0, pericias: 0, sociais: 0 };
+    const restantes = this.system.derivados?.pontosRestantes ?? { atributos: 0, pericias: 0, sociais: 0 };
+    const poderes = this.poderesGastosPP();
+    const bases = {};
+    for (const id of ["cc", "cd", "esq", "lm"]) bases[id] = this.system.habilidades?.[id]?.base ?? 3;
+    return {
+      nc,
+      patente: patentePorNC(nc),
+      pontosTotais: pontos,
+      pontosGastos: { ...gastos, poderes: poderes.total },
+      pontosRestantes: { ...restantes, poderes: (pontos.poderes ?? 0) - poderes.total },
+      poderesGastos: poderes,
+      bases,
+      somaBases: validarBasesCombate(bases).soma,
+      atributoMinimo: pontos.atributoMinimo ?? 0,
+      limite: limitePoderPericia(nc),
+      pontosSociaisTotais: this.type === "invocacao" ? 0 : (this.opcaoAtiva("yinYang") ? pontosSociaisYinYang(nc) : pontosSociaisPorNC(nc)),
+      ryosIniciais: ryosIniciaisPorNC(nc),
+      estudanteAcademia: this.system.criacao?.estudanteAcademia ?? false,
+      exp: this.system.criacao?.exp ?? 0
+    };
+  }
+
+  /** Pontos ganhos ao evoluir do NC atual para `ncNovo` (LB p. 31–32). */
+  evolucaoPara(ncNovo) {
+    const ncAtual = this.system.nivel ?? 4;
+    const ganhos = pontosEvolucao(ncAtual, ncNovo, this.ppPorNC());
+    // v1.9.0 — com Yin/Yang ligado, os pontos sociais da evolução
+    // seguem a regra do Guia (GAS p. 90–96).
+    if (this.opcaoAtiva("yinYang")) {
+      ganhos.sociais = pontosSociaisYinYang(ncNovo) - pontosSociaisYinYang(ncAtual);
+    }
+    return ganhos;
+  }
+
+  /**
+   * Aplica a evolução: sobe o NC para `ncNovo` (o mestre já aumentou
+   * o NC antes de conceder os primeiros pontos de EXP do novo nível
+   * — LB p. 31–32). Os pontos ganhos viram "restantes" na ficha; o
+   * gasto segue as regras da criação. Retorna os pontos ganhos, ou
+   * null se o NC não subir. A ficha confirma antes de chamar.
+   */
+  async evoluirNC(ncNovo) {
+    const ganhos = this.evolucaoPara(ncNovo);
+    if (!ncNovo || ncNovo <= (this.system.nivel ?? 4)) return null;
+    await this.update({ "system.nivel": ncNovo });
+    return ganhos;
+  }
+
+  /**
+   * Validação da criação (LB p. 18–25, 27, 29, 35): os 11 passos, os
+   * pontos gastos/restantes, os limites e as regras já validadas
+   * (clã/hijutsu, aptidões). Só AVISA — nunca bloqueia (o mestre
+   * decide; na evolução, guardar pontos é permitido, LB p. 31–32).
+   * @returns {{ok:boolean, avisos:string[], checklist:{id:string, texto:string, ok:boolean, nota:string}[]}}
+   */
+  validarCriacao() {
+    const sys = this.system;
+    const nc = sys.nivel ?? 4;
+    const resumo = this.resumoCriacao();
+    const avisos = [];
+    const checklist = [];
+    const item = (id, texto, ok, nota = "") => { checklist.push({ id, texto, ok, nota }); return ok; };
+
+    // Pontos: na criação, todos devem ser gastos (LB p. 18, passo 11).
+    // Na evolução, guardar é permitido (LB p. 31–32) — por isso o
+    // item é aviso, não bloqueio, e a nota explica a diferença.
+    const notaGuardar = "Na criação, todos os pontos devem ser gastos (LB p. 18); na evolução, pode-se guardá-los (LB p. 31–32).";
+    item("atributos", `Atributos: ${resumo.pontosGastos.atributos}/${resumo.pontosTotais.atributos} gastos`, resumo.pontosRestantes.atributos === 0, resumo.pontosRestantes.atributos > 0 ? `${resumo.pontosRestantes.atributos} restantes. ${notaGuardar}` : resumo.pontosRestantes.atributos < 0 ? `${-resumo.pontosRestantes.atributos} acima do total (LB p. 27–28).` : "");
+    item("pericias", `Perícias: ${resumo.pontosGastos.pericias}/${resumo.pontosTotais.pericias} gastos`, resumo.pontosRestantes.pericias === 0, resumo.pontosRestantes.pericias > 0 ? `${resumo.pontosRestantes.pericias} restantes. ${notaGuardar}` : resumo.pontosRestantes.pericias < 0 ? `${-resumo.pontosRestantes.pericias} acima do total (LB p. 27–28).` : "");
+    item("poderes", `Poderes: ${resumo.pontosGastos.poderes}/${resumo.pontosTotais.poderes} gastos`, resumo.pontosRestantes.poderes === 0, resumo.pontosRestantes.poderes > 0 ? `${resumo.pontosRestantes.poderes} restantes. ${notaGuardar}` : resumo.pontosRestantes.poderes < 0 ? `${-resumo.pontosRestantes.poderes} acima do total (LB p. 27–28).` : "");
+    item("sociais", `Sociais: ${resumo.pontosGastos.sociais}/${resumo.pontosSociaisTotais} gastos`, resumo.pontosRestantes.sociais === 0, resumo.pontosRestantes.sociais > 0 ? `${resumo.pontosRestantes.sociais} restantes. ${notaGuardar}` : resumo.pontosRestantes.sociais < 0 ? `${-resumo.pontosRestantes.sociais} acima do total (LB p. 53–55).` : "");
+
+    // Atributo mínimo (LB p. 27): gastar nos mais baixos primeiro.
+    const valoresAtributos = {};
+    for (const a of ATRIBUTOS) valoresAtributos[a.id] = sys.atributos?.[a.id]?.valor ?? 0;
+    // v1.6.0 — Baixo Intelecto (H1 p. 8; H2 p. 27, 35, 106): a espécie tem
+    // Inteligência sempre zero e não precisa preencher o mínimo do NC.
+    if (this.type === "invocacao" && this.especieKuchiyose()?.inteligenciaZero) valoresAtributos.int = resumo.atributoMinimo;
+    const minimo = validarAtributoMinimo(valoresAtributos, resumo.atributoMinimo);
+    item("atributoMinimo", `Atributo mínimo ${resumo.atributoMinimo}: todos os atributos no mínimo`, minimo.ok, minimo.aviso);
+    if (!minimo.ok) avisos.push(minimo.aviso);
+
+    // Limite de atributo = NC (LB p. 27).
+    const acimaNC = ATRIBUTOS.filter((a) => (sys.atributos?.[a.id]?.valor ?? 0) > nc).map((a) => a.nome);
+    item("maxAtributo", `Nenhum atributo acima do NC (${nc})`, acimaNC.length === 0, acimaNC.length > 0 ? `${acimaNC.join(", ")} acima do NC (LB p. 27).` : "");
+    if (acimaNC.length > 0) avisos.push(`Atributo(s) acima do NC (${nc}): ${acimaNC.join(", ")} (LB p. 27).`);
+
+    // Limite por perícia = metade do NC (LB p. 27, 35).
+    const periciasAcima = PERICIAS.filter((p) => (sys.pericias?.[p.id]?.pontos ?? 0) > resumo.limite).map((p) => p.nome);
+    item("limitePericias", `Nenhuma perícia acima do limite ${resumo.limite} (metade do NC)`, periciasAcima.length === 0, periciasAcima.length > 0 ? `${periciasAcima.join(", ")} acima do limite (LB p. 27).` : "");
+    if (periciasAcima.length > 0) avisos.push(`Perícia(s) acima do limite ${resumo.limite}: ${periciasAcima.join(", ")} (LB p. 27).`);
+
+    // Perícias treinadas [x] exigem ao menos 1 ponto (LB p. 35);
+    // Venefício [x][x] exige a aptidão Químico (LB p. 35).
+    const treinadasSemPonto = PERICIAS.filter((p) => p.treinada && (sys.pericias?.[p.id]?.pontos ?? 0) < 1).map((p) => p.nome);
+    const veneficioPontos = sys.pericias?.veneficio?.pontos ?? 0;
+    const temQuimico = this.aptidoes().some((i) => (i.name ?? "").toLowerCase().includes("químico") || (i.name ?? "").toLowerCase().includes("quimico"));
+    if (veneficioPontos > 0 && !temQuimico) {
+      avisos.push(`Venefício com ${veneficioPontos} ponto(s) sem a aptidão Químico (requer Inteligência 8): Venefício é [x][x] e não pode ser comprada sem Químico (LB p. 35).`);
+    }
+    item("treinadas", "Perícias treinadas [x] com ao menos 1 ponto gasto", treinadasSemPonto.length === 0, treinadasSemPonto.length > 0 ? `Sem ponto gasto (só podem ser usadas com ao menos 1 ponto — LB p. 35): ${treinadasSemPonto.join(", ")}.` : "");
+
+    // Limite por poder = metade do NC (LB p. 27, 84).
+    const poderesAcima = this.jutsus()
+      .filter((j) => (j.system?.nivelUsado ?? 0) > resumo.limite)
+      .map((j) => j.name);
+    item("limitePoderes", `Nenhum poder acima do limite ${resumo.limite} (metade do NC)`, poderesAcima.length === 0, poderesAcima.length > 0 ? `${poderesAcima.join(", ")} acima do limite (LB p. 27).` : "");
+    if (poderesAcima.length > 0) avisos.push(`Poder(es) acima do limite ${resumo.limite}: ${poderesAcima.join(", ")} (LB p. 27).`);
+
+    // Sociais: cada um ≤ metade do NC (LB p. 27, 53–55).
+    const sociaisAcima = ATRIBUTOS_SOCIAIS
+      .filter((s) => (sys.sociais?.[s.id]?.valor ?? 0) > resumo.limite)
+      .map((s) => s.nome);
+    item("limiteSociais", `Nenhum atributo social acima do limite ${resumo.limite}`, sociaisAcima.length === 0, sociaisAcima.length > 0 ? `${sociaisAcima.join(", ")} acima do limite (LB p. 27).` : "");
+    if (sociaisAcima.length > 0) avisos.push(`Atributo(s) social(is) acima do limite ${resumo.limite}: ${sociaisAcima.join(", ")} (LB p. 27).`);
+
+    // Bases de combate: soma 12, cada uma em [1, 5] (LB p. 35).
+    const bases = validarBasesCombate(resumo.bases);
+    item("bases", `Bases de combate somam 12 (cada uma entre 1 e 5)`, bases.ok, bases.avisos.join(" "));
+    if (!bases.ok) avisos.push(...bases.avisos);
+
+    // Pontos restantes (criação: todos gastos) entram como aviso.
+    for (const [cat, restantes] of Object.entries(resumo.pontosRestantes)) {
+      if (restantes > 0) avisos.push(`Pontos de ${cat} restantes: ${restantes} — na criação, todos os pontos devem ser gastos (LB p. 18); na evolução, pode-se guardá-los (LB p. 31–32).`);
+      if (restantes < 0) avisos.push(`Pontos de ${cat} acima do total: ${-restantes} (Tabela de Evolução, LB p. 31).`);
+    }
+
+    // Regras já validadas em outros métodos entram no resumo.
+    const vHijutsu = this.validarHijutsu();
+    const vAptidoes = this.validarAptidoes();
+    const vSamurai = typeof this.validarSamurai === "function" ? this.validarSamurai() : { ok: true, avisos: [] };
+    item("claHijutsu", "Clã OU hijutsu (LB p. 29)", vHijutsu.ok, vHijutsu.avisos.join(" "));
+    item("aptidoes", "Pré-requisitos das aptidões", vAptidoes.ok, vAptidoes.avisos.length > 0 ? `${vAptidoes.avisos.length} aviso(s) — ver aba Aptidões.` : "");
+    item("samurai", "Restrições do Samurai (H1 p. 75)", vSamurai.ok, vSamurai.avisos.join(" "));
+    avisos.push(...vHijutsu.avisos, ...vAptidoes.avisos, ...vSamurai.avisos);
+
+    return { ok: avisos.length === 0, avisos, checklist };
   }
 
   /**
@@ -270,6 +3257,1717 @@ export class ShinobiActor extends Actor {
   async rollTesteDominio(dificuldade = 9) {
     return this.rollTeste(0, `Teste de Domínio (Jinchuuriki)`, dificuldade);
   }
+
+  /* --- v2.1.0 — Completar o Jinchuuriki: tabelas das 9 Bijuu e Controle Total (H1 p. 22–52) --- */
+
+  /** Benefícios desbloqueados da Bijuu até o nível atual (linhas da tabela com nível <= nível do Jinchuuriki). */
+  beneficiosJinchuuriki() {
+    const { bijuuId, nivel } = this.jinchuuriki();
+    return beneficiosBijuuAteNivel(bijuuId, nivel);
+  }
+
+  /** Tem Controle Total? (nível >= nível da tabela da Bijuu — H1 p. 23). */
+  temControleTotal() {
+    const { bijuuId, nivel } = this.jinchuuriki();
+    return temControleTotalBijuu(bijuuId, nivel);
+  }
+
+  /** Modo disponível? {disponivel, nivelMin, nota} — pela tabela da Bijuu (H1 p. 29–52). */
+  modoJinchuurikiDisponivel(modo) {
+    const { bijuuId, nivel } = this.jinchuuriki();
+    const r = modoBijuuNivelMinimo(bijuuId, modo);
+    if (r.nivelMin === null) return { disponivel: false, nivelMin: null, nota: r.nota ?? "Modo não listado na tabela da Bijuu." };
+    return { disponivel: nivel >= r.nivelMin, nivelMin: r.nivelMin, nota: nivel >= r.nivelMin ? "" : `Exige Jinchuuriki Nv ${r.nivelMin} (${this.bijuuJinchuuriki()?.fonte ?? "H1 p. 29–52"}).` };
+  }
+
+  /** Validação do Jinchuuriki — só AVISA, nunca bloqueia. */
+  validarJinchuuriki() {
+    const avisos = [];
+    const { item, nivel, bijuuId } = this.jinchuuriki();
+    if (!item) return { ok: true, avisos };
+    if (!bijuuId || !bijuuPorId(bijuuId)) {
+      avisos.push("Jinchuuriki sem Bijuu escolhida — escolha a Bijuu no item Jinchuuriki (campo Bijuu) para usar a tabela de benefícios (H1 p. 29–52).");
+      return { ok: false, avisos };
+    }
+    const b = bijuuPorId(bijuuId);
+    const modo = item.system?.modoJinchuuriki ?? "";
+    if (modo) {
+      const d = this.modoJinchuurikiDisponivel(modo);
+      if (!d.disponivel) avisos.push(`Modo atual (${modo}) ainda não desbloqueado: ${d.nota}`);
+    }
+    // Divergência BJ16: a seção geral (H1 p. 22) pede Controle Total
+    // para a Forma Bijuu, mas as tabelas listam a Forma antes do CT
+    // (Ichibi/Nibi/Sanbi/Yonbi Nv 4, CT Nv 5) — vale a tabela; o
+    // mestre decide se exige o CT.
+    if (modo === "forma" && !this.temControleTotal()) {
+      avisos.push("Atenção: a seção geral (H1 p. 22) lista o Controle Total como pré-requisito da Forma Bijuu, mas a tabela desta Bijuu libera a Forma antes — confirme com o mestre (decisão BJ16).");
+    }
+    if (b.todo) avisos.push(`TODO (${b.nome}): ${b.todo}`);
+    return { ok: avisos.length === 0, avisos };
+  }
+
+  /** Dano base do ataque corporal com a Potência da Besta = (Esp ÷ 2) + Dano de Arma (H1 p. 26). */
+  danoBasePotenciaBesta() {
+    const { nivel } = this.jinchuuriki();
+    return Math.ceil(this.atributo("esp") / 2) + danoArmaPotenciaBesta(nivel);
+  }
+
+  /**
+   * Resumo do Jinchuuriki para ficha e HUD: Bijuu, nível, Controle
+   * Total, benefícios desbloqueados, modos, técnicas gerais, efeitos
+   * exclusivos (com botões) e avisos. Nada aqui é duplicado no HUD:
+   * a ficha mostra a tabela; o HUD só oferece o uso em combate.
+   */
+  resumoJinchuuriki() {
+    const { item, nivel, bijuuId } = this.jinchuuriki();
+    if (!item) return { tem: false };
+    const b = bijuuPorId(bijuuId);
+    const modos = ["presenca", "manto", "modo", "forma", "kurama"].map((m) => ({ id: m, ...this.modoJinchuurikiDisponivel(m) }));
+    const modoAtual = item.system?.modoJinchuuriki ?? "";
+    const modoAtivo = ["modo", "forma"].includes(modoAtual);
+    const tecnicas = [
+      { id: "ondaChakra", nome: "Onda de Chakra", nivelMin: 3, modos: ["manto", "modo", "forma"], disponivel: nivel >= 3, danoBase: danoBaseOndaChakra(nivel) + (modoAtivo ? 2 : 0), custo: nivel, fonte: "H1 p. 26–27" },
+      { id: "bracoChakra", nome: "Braço de Chakra", nivelMin: 4, modos: ["manto", "modo"], disponivel: nivel >= 4, danoBase: this.danoBaseCorporal(0), custo: nivel, fonte: "H1 p. 27" },
+      { id: "disparoChakra", nome: "Disparo de Chakra", nivelMin: 5, modos: ["modo", "forma"], disponivel: nivel >= 5, danoBase: danoBaseDisparoChakra(nivel) + (modoAtivo ? 2 : 0), custo: nivel, fonte: "H1 p. 27–28" },
+      { id: "bijuudama", nome: "Bijuudama", nivelMin: 7, modos: ["modo", "forma"], disponivel: nivel >= 7, danoBase: danoBaseBijuudama(nivel) + (modoAtivo ? 2 : 0), custo: custoBijuudama(nivel), fonte: "H1 p. 28–29" },
+      { id: "transformacaoParcial", nome: "Transformação Parcial", nivelMin: 1, modos: ["presenca"], disponivel: nivel >= 1, danoBase: null, custo: Math.ceil(nivel / 2), fonte: "H1 p. 22" },
+      { id: "potenciaBesta", nome: "Potência da Besta", nivelMin: 2, modos: ["presenca", "manto", "modo", "forma", "kurama"], disponivel: nivel >= 2, danoBase: this.danoBasePotenciaBesta(), custo: 0, fonte: "H1 p. 26" }
+    ];
+    const efeitos = [];
+    if (b) {
+      for (const e of b.efeitos) {
+        efeitos.push({ ...e, origem: "jinchuuriki", disponivel: nivel >= e.nivelMin });
+      }
+      for (const c of b.efeitosCompartilhados ?? []) {
+        const det = poderBijuuPorId(c.poderId);
+        const ef = det?.efeitos?.find((x) => x.id === c.id);
+        if (ef) efeitos.push({ ...ef, origem: "jinchuuriki", disponivel: nivel >= ef.nivelMin, poderId: c.poderId });
+      }
+    }
+    const v = this.validarJinchuuriki();
+    return {
+      tem: true, item, nivel, bijuuId, bijuu: b ?? null,
+      controleTotal: this.temControleTotal(),
+      nivelControleTotal: b?.controleTotal ?? null,
+      beneficios: this.beneficiosJinchuuriki(),
+      modos, modoAtual,
+      bonusForcaManto: bonusForcaMantoBijuu(nivel),
+      bonusPotenciaMaior: b ? bonusPotenciaBestaMaior(nivel, b.caudas) : 0,
+      tecnicas, efeitos,
+      duracaoSegura: duracaoSeguraJinchuuriki(nivel),
+      avisos: v.avisos
+    };
+  }
+
+  /**
+   * Guarda comum das técnicas gerais e dos efeitos exclusivos:
+   * precisa ter o Jinchuuriki com nível >= `nivelMin` (e, quando
+   * `modos` é informado, estar num dos modos exigidos). Avisa e
+   * retorna {nivel} ou null.
+   */
+  _tecnicaJinchuuriki(nivelMin, modos = null, nome = "Técnica") {
+    const { item, nivel, bijuuId } = this.jinchuuriki();
+    if (!item) {
+      ui.notifications.warn(`${nome}: precisa do hijutsu Jinchuuriki na ficha (H1 p. 22–52).`);
+      return null;
+    }
+    if (nivel < nivelMin) {
+      ui.notifications.warn(`${nome} exige Jinchuuriki Nv ${nivelMin} (H1 p. 26–29).`);
+      return null;
+    }
+    if (modos && !this._modoJinchuurikiAtivo(modos)) return null;
+    return { item, nivel, bijuuId };
+  }
+
+  /**
+   * Onda de Chakra (H1 p. 26–27): Nv 3, requer Manto/Modo/Forma.
+   * Ação Padrão; meia-esfera de 2 m de diâmetro por nível; dano base
+   * 2× nível; custo = nível. Atingidos testam Vigor (Dif 7 + 2× nível)
+   * ou são empurrados até o limite da área; com Nv 8, a vítima também
+   * fica caída. No Modo/Forma Bijuu, +2 de dano (H1 p. 22). O livro
+   * não descreve teste de ataque do usuário — o efeito é em área e o
+   * sistema só debita o custo e posta os números; o mestre aplica o
+   * dano e os testes de Vigor dos alvos.
+   */
+  async rollOndaChakra() {
+    const t = this._tecnicaJinchuuriki(3, ["manto", "modo", "forma"], "Onda de Chakra");
+    if (!t) return null;
+    if (!(await this.gastarChakra(t.nivel))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const danoBase = danoBaseOndaChakra(t.nivel) + (["modo", "forma"].includes(this.jinchuuriki().item.system?.modoJinchuuriki ?? "") ? 2 : 0);
+    const dif = difEmpurrarOndaChakra(t.nivel);
+    const area = areaOndaChakra(t.nivel);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Onda de Chakra — Jinchuuriki",
+      content: `<p>Onda de chakra em meia-esfera de <strong>${area} m de diâmetro</strong> (2 m por nível). Dano base <strong>${danoBase}</strong> (2× nível${danoBase > danoBaseOndaChakra(t.nivel) ? ", +2 do Modo/Forma Bijuu" : ""}). Atingidos testam Vigor <strong>Dif ${dif}</strong> (7 + 2× nível) ou são empurrados até o limite da área${t.nivel >= 8 ? " e ficam <strong>caídos</strong>" : ""}. Custo: <strong>${t.nivel} de chakra</strong> (H1 p. 26–27).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "ondaChakra", nivel: t.nivel, danoBase, dif, area } },
+      messageMode: "public"
+    });
+    return { danoBase, dif, area };
+  }
+
+  /**
+   * Braço de Chakra (H1 p. 27): Nv 4, requer Manto/Modo. Ação
+   * Parcial, Sustentado, custo = nível. Estende até 10 m + 4 m/nível;
+   * ataque com teste de CC e precisão 2× nível; dano igual ao ataque
+   * corporal desarmado (com ou sem Potência da Besta); dureza 3× nível.
+   * Aumento de Número: mais braços (até o nível do poder), dobra o
+   * custo; cada braço extra ataca separadamente (o jogador rola de
+   * novo). Aumento de Tamanho: +2 de chakra, braço Enorme.
+   */
+  async rollBracoChakra({ bracos = 1, tamanho = false } = {}) {
+    const t = this._tecnicaJinchuuriki(4, ["manto", "modo"], "Braço de Chakra");
+    if (!t) return null;
+    const nBracos = Math.max(1, Math.min(t.nivel, Math.floor(bracos) || 1));
+    const custo = (nBracos > 1 ? 2 * t.nivel : t.nivel) + (tamanho ? 2 : 0);
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const alcance = alcanceBracoChakra(t.nivel);
+    const dureza = durezaBracoChakra(t.nivel);
+    const res = await this.rollAtaque("cc", {
+      difAlvo: this._difAlvoMirado(),
+      danoBase: this.danoBaseCorporal(0),
+      label: `Braço de Chakra${nBracos > 1 ? ` (${nBracos} braços)` : ""}`,
+      poder: "Jinchuuriki",
+      // Precisão do teste = 2× nível (H1 p. 27): o bônus é a diferença
+      // para o CC atual, para o teste sair exatamente com 2× nível.
+      bonusPrecisao: 2 * t.nivel - this.habilidadeEfetiva("cc")
+    });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Braço de Chakra — Jinchuuriki",
+      content: `<p>Braço de chakra estendido até <strong>${alcance} m</strong> (10 m + 4 m/nível), dureza <strong>${dureza}</strong> (3× nível), precisão do teste <strong>${2 * t.nivel}</strong> (2× nível). Custo: <strong>${custo} de chakra</strong>${nBracos > 1 ? ` (${nBracos} braços — custo dobrado; cada braço extra ataca separadamente, role novamente)` : ""}${tamanho ? " (Aumento de Tamanho: braço Enorme)" : ""} (H1 p. 27).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "bracoChakra", nivel: t.nivel, alcance, dureza, bracos: nBracos } },
+      messageMode: "public"
+    });
+    return { ...res, alcance, dureza, bracos: nBracos };
+  }
+
+  /**
+   * Disparo de Chakra (H1 p. 27–28): Nv 5, requer Modo/Forma. Tiro
+   * único: ação Padrão; rajada: ação Completa e +3 de chakra. Alcance
+   * Longo (15 m + 6 m/nível); explosão em esfera de 2 m de diâmetro
+   * por nível; dano base 2× nível. Na rajada, novo teste de acerto
+   * para cada 2 níveis de poder e +2 de dano por sucesso (grau do
+   * primeiro ataque). No Modo/Forma Bijuu, +2 de dano (H1 p. 22). O
+   * livro não descreve a perícia do teste de acerto — o sistema
+   * debita o custo e posta os números; o mestre decide o teste.
+   */
+  async rollDisparoChakra({ rajada = false } = {}) {
+    const t = this._tecnicaJinchuuriki(5, ["modo", "forma"], "Disparo de Chakra");
+    if (!t) return null;
+    const custo = t.nivel + (rajada ? 3 : 0);
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const danoBase = danoBaseDisparoChakra(t.nivel) + (["modo", "forma"].includes(this.jinchuuriki().item.system?.modoJinchuuriki ?? "") ? 2 : 0);
+    const alcance = alcanceDisparoChakra(t.nivel);
+    const area = 2 * t.nivel;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `Disparo de Chakra — Jinchuuriki (${rajada ? "Rajada" : "Tiro Único"})`,
+      content: `<p>Esfera de chakra puro que explode em contato. Alcance Longo <strong>${alcance} m</strong> (15 m + 6 m/nível); explosão em esfera de <strong>${area} m de diâmetro</strong> (2 m por nível); dano base <strong>${danoBase}</strong> (2× nível${danoBase > danoBaseDisparoChakra(t.nivel) ? ", +2 do Modo/Forma Bijuu" : ""}). Custo: <strong>${custo} de chakra</strong>${rajada ? ` (rajada: ação Completa, +3 de chakra; novo teste de acerto para cada 2 níveis de poder e +2 de dano por sucesso; grau do primeiro ataque)` : " (tiro único: ação Padrão)"} (H1 p. 27–28).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "disparoChakra", nivel: t.nivel, danoBase, alcance, area, rajada } },
+      messageMode: "public"
+    });
+    return { danoBase, alcance, area, rajada };
+  }
+
+  /**
+   * Bijuudama (H1 p. 28–29): Nv 7, requer Modo/Forma. Ação Completa;
+   * alcance Longo (15 m + 6 m/nível); esfera de 6 m de diâmetro por
+   * nível; dano base 3× nível; custo = 1/2 do dano. Disparo em
+   * Cilindro: rajada de ~5 m de diâmetro (+10 m no Modo Bijuu),
+   * danifica obstáculos no caminho. Zona de Disparo: precisa de pelo
+   * menos 5 m de distância de qualquer inimigo. Quem se defender com
+   * Esquiva ou Antecipar, mesmo bem-sucedido, testa Agilidade (Dif
+   * 9 + 2× nível); falhando, sofre o dano com grau 1 (grau 2 no Modo/
+   * Forma Bijuu, se o teste de ataque teve grau ≥ 2); acelerados têm
+   * sucesso automático. No Modo/Forma Bijuu, +2 de dano (H1 p. 22).
+   * O livro não descreve a perícia do teste de acerto — o sistema
+   * debita o custo e posta os números; o mestre decide o teste.
+   */
+  async rollBijuudama({ cilindro = false } = {}) {
+    const t = this._tecnicaJinchuuriki(7, ["modo", "forma"], "Bijuudama");
+    if (!t) return null;
+    const custo = custoBijuudama(t.nivel);
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const danoBase = danoBaseBijuudama(t.nivel) + (["modo", "forma"].includes(this.jinchuuriki().item.system?.modoJinchuuriki ?? "") ? 2 : 0);
+    const alcance = alcanceDisparoChakra(t.nivel);
+    const difAgi = difAgiBijuudama(t.nivel);
+    const area = cilindro ? 5 : 6 * t.nivel;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `Bijuudama — Jinchuuriki (${cilindro ? "Disparo em Cilindro" : "Disparo em Esfera"})`,
+      content: `<p>Esfera de chakra negro e branco (8:2). Alcance Longo <strong>${alcance} m</strong> (15 m + 6 m/nível); área: <strong>${cilindro ? `cilindro de ~5 m de diâmetro${["modo", "forma"].includes(this.jinchuuriki().item.system?.modoJinchuuriki ?? "") ? " (+10 m no Modo Bijuu)" : ""}` : `esfera de ${area} m de diâmetro (6 m por nível)`}</strong>; dano base <strong>${danoBase}</strong> (3× nível${danoBase > danoBaseBijuudama(t.nivel) ? ", +2 do Modo/Forma Bijuu" : ""}). Custo: <strong>${custo} de chakra</strong> (1/2 do dano). Zona de Disparo: pelo menos 5 m de distância de qualquer inimigo, senão a técnica falha (ação e custos não recuperados). Quem se defender com Esquiva ou Antecipar, mesmo bem-sucedido, testa Agilidade <strong>Dif ${difAgi}</strong> (9 + 2× nível); falhando, sofre o dano com grau 1${["modo", "forma"].includes(this.jinchuuriki().item.system?.modoJinchuuriki ?? "") ? " (grau 2 no Modo/Forma Bijuu, se o teste de ataque teve grau 2 ou mais)" : ""}; acelerados têm sucesso automático (H1 p. 28–29).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "bijuudama", nivel: t.nivel, danoBase, alcance, area, difAgi, cilindro } },
+      messageMode: "public"
+    });
+    return { danoBase, alcance, area, difAgi, cilindro };
+  }
+
+  /**
+   * Potência da Besta (H1 p. 26): Nv 2, com algum modo ativo. Em vez
+   * de Força, usa o chakra bijuu nos golpes; dano letal; dano base
+   * corporal = (Espírito ÷ 2) + Dano de Arma (1; Nv 4 → 2; Nv 5 → 3;
+   * Nv 6+ → 4). Pode ser usada com aptidões de manobra e recebe
+   * Especialista/Maestria. No Modo Bijuu, Potência da Besta Maior:
+   * +1/2 do bônus de Força do Manto por cauda (ver BJ15).
+   */
+  async rollPotenciaBesta() {
+    const t = this._tecnicaJinchuuriki(2, ["presenca", "manto", "modo", "forma", "kurama"], "Potência da Besta");
+    if (!t) return null;
+    const danoBase = this.danoBasePotenciaBesta();
+    const maior = ["modo", "forma"].includes(this.jinchuuriki().item.system?.modoJinchuuriki ?? "")
+      ? bonusPotenciaBestaMaior(t.nivel, this.bijuuJinchuuriki()?.caudas ?? 0) : 0;
+    const res = await this.rollAtaque("cc", {
+      difAlvo: this._difAlvoMirado(),
+      danoBase: danoBase + maior,
+      label: "Potência da Besta",
+      poder: "Jinchuuriki",
+      tipoDano: "Letal"
+    });
+    return { ...res, danoBase: danoBase + maior, bonusMaior: maior };
+  }
+
+  /**
+   * Transformação Parcial (H1 p. 22): com a Presença Bijuu ativa;
+   * ação Livre; alcance 5 m; Duração Sustentada; custo = metade do
+   * nível do poder. Com Controle Total, faz surgir um único braço ou
+   * cauda da Bijuu sem assumir a forma completa. O braço/cauda segue
+   * as regras do Braço de Chakra, com diferenças: alcance menor (5 m);
+   * custo sempre de chakra, nunca de Vitalidade; não pode usar as
+   * manobras Perseguir, Puxar, Aumento de Número e Aumento de Tamanho.
+   */
+  async rollTransformacaoParcial() {
+    const t = this._tecnicaJinchuuriki(1, ["presenca"], "Transformação Parcial");
+    if (!t) return null;
+    const custo = Math.ceil(t.nivel / 2);
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Transformação Parcial — Jinchuuriki",
+      content: `<p>Com a Presença Bijuu ativa, faz surgir um único braço ou cauda da Bijuu (sem assumir a forma completa). O braço/cauda segue as regras do Braço de Chakra (ataque de CC, precisão 2× nível, dureza 3× nível), com diferenças: alcance <strong>5 m</strong>; custo sempre de chakra, nunca de Vitalidade; não pode usar Perseguir, Puxar, Aumento de Número nem Aumento de Tamanho. Custo: <strong>${custo} de chakra</strong> (metade do nível do poder — H1 p. 22).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "transformacaoParcial", nivel: t.nivel, custo } },
+      messageMode: "public"
+    });
+    return { custo };
+  }
+
+  /* --- v2.1.0 — Efeitos exclusivos das Bijuus (H1 p. 29–52) --- */
+
+  /** Guarda comum dos efeitos exclusivos: Bijuu certa + nível mínimo. Retorna {nivel, efeito} ou null. */
+  _efeitoJinchuuriki(bijuuId, efeitoId) {
+    const { item, nivel } = this.jinchuuriki();
+    if (!item) {
+      ui.notifications.warn("Este efeito exige o hijutsu Jinchuuriki na ficha (H1 p. 29–52).");
+      return null;
+    }
+    const b = bijuuPorId(this.jinchuuriki().bijuuId);
+    if (!b || b.id !== bijuuId) {
+      ui.notifications.warn(`Este efeito é da ${bijuuPorId(bijuuId)?.nome ?? "Bijuu"} — o Jinchuuriki desta ficha é outra Bijuu (H1 p. 29–52).`);
+      return null;
+    }
+    const efeito = b.efeitos.find((e) => e.id === efeitoId);
+    if (!efeito) return null;
+    if (nivel < efeito.nivelMin) {
+      ui.notifications.warn(`${efeito.nome} exige Jinchuuriki Nv ${efeito.nivelMin} (${b.fonte}).`);
+      return null;
+    }
+    return { nivel, efeito, bijuu: b };
+  }
+
+  /** Pó de Prata — Nanabi Nv 2 (H1 p. 46–47). Área: círculo de 2 m de diâmetro por nível; teste de Vigor Dif 8 + 2× nível ou cego por 1 turno. Nv 2 do efeito (Jinchuuriki 10): cego pelo resto da cena, com novo teste a cada turno a partir do 2º. */
+  async rollPoDePrata() {
+    const t = this._efeitoJinchuuriki("nanabi", "poDePrata");
+    if (!t) return null;
+    const dif = difPoDePrata(t.nivel);
+    const area = 2 * t.nivel;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Pó de Prata — Nanabi",
+      content: `<p>Pó brilhante disperso pela boca (ou pelas asas, na Forma Bijuu) em círculo de <strong>${area} m de diâmetro</strong> (2 m por nível). Todos na área têm direito a ação defensiva contra teste de CD do usuário (não é possível se defender com Esquiva ou Antecipar). Atingidos testam Vigor <strong>Dif ${dif}</strong> (8 + 2× nível); falhando, ficam <strong>cegos por 1 turno</strong>${t.nivel >= 10 ? " (Nv 2 do efeito: cegos pelo restante da cena; a partir do 2º turno, novo teste a cada turno para se recuperar)" : ""} (H1 p. 46–47).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "poDePrata", nivel: t.nivel, dif, area } },
+      messageMode: "public"
+    });
+    return { dif, area };
+  }
+
+  /** Rede de Fios — Nanabi Nv 6 (H1 p. 47). Esfera de 1 m de diâmetro por nível; capturados ficam impedidos; dureza 2× nível. Nv 2 (Jinchuuriki 8): Sustentada; duas vezes sobre os mesmos alvos deixa-os indefesos. */
+  async rollRedeDeFios() {
+    const t = this._efeitoJinchuuriki("nanabi", "redeDeFios");
+    if (!t) return null;
+    const dureza = durezaRedeDeFios(t.nivel);
+    const area = t.nivel;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Rede de Fios — Nanabi",
+      content: `<p>Rede de fios de chakra em esfera de <strong>${area} m de diâmetro</strong> (1 m por nível). Inimigos capturados ficam <strong>impedidos</strong> se falharem nas defesas. Para se libertar: destruir os fios (dureza <strong>${dureza}</strong>, 2× nível) ou teste de Força ou Escapar — qualquer escolha requer ação padrão; também pode se libertar por outro efeito que não necessite mobilidade dos pés. Se a vítima presa for alvo de ataque em área, os fios também sofrem o dano, reduzindo sua dureza${t.nivel >= 8 ? ". Nível 2: duração Sustentada; usá-la duas vezes sobre os mesmos alvos deixa-os <strong>indefesos</strong>" : ""} (H1 p. 47).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "redeDeFios", nivel: t.nivel, dureza, area } },
+      messageMode: "public"
+    });
+    return { dureza, area };
+  }
+
+  /** Casulo de Fios — Nanabi Nv 9 (H1 p. 47–48). Esfera de 2 m de diâmetro por nível; dureza 6 + 2× nível; drenagem de chakra reduzida à metade dentro do casulo. */
+  async rollCasuloFios() {
+    const t = this._efeitoJinchuuriki("nanabi", "casuloFios");
+    if (!t) return null;
+    const dureza = durezaCasuloFios(t.nivel);
+    const area = 2 * t.nivel;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Casulo de Fios — Nanabi",
+      content: `<p>Casulo de fios ao redor em esfera de <strong>${area} m de diâmetro</strong> (2 m por nível), dureza <strong>${dureza}</strong> (6 + 2× nível). Se o usuário e qualquer outra pessoa dentro do casulo estiver sob efeito externo de drenagem de chakra, a drenagem é reduzida pela metade (H1 p. 47–48).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "casuloFios", nivel: t.nivel, dureza, area } },
+      messageMode: "public"
+    });
+    return { dureza, area };
+  }
+
+  /**
+   * Corrosão da Lesma — Rokubi Nv 8 (H1 p. 45). O texto do efeito
+   * pede Jinchuuriki nível 8, embora a tabela liste a Corrosão na
+   * linha Nv 7 — vale o pré-requisito explícito (decisão BJ12).
+   * Dano base 2× nível; mínimo grau 2 se o alvo se defendeu com
+   * Esquiva/Antecipar e o teste teve grau ≥ 2; névoa por 3 turnos,
+   * 2 de dano fixo por nível por turno a quem permanecer na área.
+   */
+  async rollCorrosaoLesma() {
+    const t = this._efeitoJinchuuriki("rokubi", "corrosaoLesma");
+    if (!t) return null;
+    if (!this._modoJinchuurikiAtivo(["forma"])) return null;
+    const danoBase = danoCorrosaoLesma(t.nivel);
+    const res = await this.rollAtaque("cd", {
+      difAlvo: this._difAlvoMirado(),
+      danoBase,
+      label: "Corrosão da Lesma",
+      poder: "Jinchuuriki",
+      tipoDano: "Ácido"
+    });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Corrosão da Lesma — Rokubi",
+      content: `<p>Névoa corrosiva dispersa pela boca na Forma Bijuu. Dano base <strong>${danoBase}</strong> (2× nível). Mínimo grau 2 caso o alvo tenha se defendido com Esquiva ou Antecipar, mas somente se o teste de ataque teve grau 2 ou mais. A névoa fica na área por <strong>3 turnos</strong>; no início de cada turno do usuário, quem permanecer na área sofre <strong>${danoBase} de dano fixo</strong> (2× nível). A névoa possui dureza imaginária de valor padrão do poder; ataques em área com explosões (ex.: Katon) ou ventos (ex.: Fuuton) sobre/dentro dela reduzem a dureza; se chegar a zero, a névoa se dissipa (H1 p. 45). (O livro não especifica a perícia do teste de ataque — usado CD, como ataque à distância; o mestre decide.)</p>`,
+      flags: { "shinobi-no-sho": { tipo: "corrosaoLesma", nivel: t.nivel, danoBase } },
+      messageMode: "public"
+    });
+    return { ...res, danoBase };
+  }
+
+  /** Tsunoori (Investida do Chifre) — Gobi Nv 8 (H1 p. 41–42). Forma Bijuu; Dano de Arma 6; alvo testa Vigor (Dif 2 + CC) para não ser derrubado. Custo 4 de chakra. */
+  async rollTsunoori() {
+    const t = this._efeitoJinchuuriki("gobi", "tsunoori");
+    if (!t) return null;
+    if (!this._modoJinchuurikiAtivo(["forma"])) return null;
+    if (!(await this.gastarChakra(4))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const dif = difTsunoori(this.habilidadeEfetiva("cc"));
+    const res = await this.rollAtaque("cc", {
+      difAlvo: this._difAlvoMirado(),
+      danoBase: this.danoBaseCorporal(6),
+      label: "Tsunoori (Investida do Chifre)",
+      poder: "Jinchuuriki"
+    });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Tsunoori — Gobi",
+      content: `<p>Na Forma Bijuu, avança contra o inimigo e o atinge com os chifres (manobra Atropelar; Dano de Arma 6). O alvo tem direito a teste de Vigor <strong>Dif ${dif}</strong> (2 + CC do personagem) para não ser derrubado. Custo: <strong>4 de chakra</strong> (H1 p. 41–42).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "tsunoori", nivel: t.nivel, dif } },
+      messageMode: "public"
+    });
+    return { ...res, dif };
+  }
+
+  /** Tornado do Polvo — Hachibi Nv 10 (H1 p. 49–50). Forma Bijuu; mesmas regras da Onda de Chakra, com o dobro da área de efeito. */
+  async rollTornadoPolvo() {
+    const t = this._efeitoJinchuuriki("hachibi", "tornadoPolvo");
+    if (!t) return null;
+    if (!this._modoJinchuurikiAtivo(["forma"])) return null;
+    if (!(await this.gastarChakra(t.nivel))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const danoBase = danoBaseOndaChakra(t.nivel) + (["modo", "forma"].includes(this.jinchuuriki().item.system?.modoJinchuuriki ?? "") ? 2 : 0);
+    const dif = difEmpurrarOndaChakra(t.nivel);
+    const area = areaOndaChakra(t.nivel) * 2;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Tornado do Polvo — Hachibi",
+      content: `<p>Na Forma Bijuu, enrola-se nas caudas e gira em grande velocidade, criando imenso tornado. Mesmas regras da Onda de Chakra, com o <strong>dobro da área</strong>: meia-esfera de <strong>${area} m de diâmetro</strong>. Dano base <strong>${danoBase}</strong> (2× nível${danoBase > danoBaseOndaChakra(t.nivel) ? ", +2 do Modo/Forma Bijuu" : ""}). Atingidos testam Vigor <strong>Dif ${dif}</strong> (7 + 2× nível) ou são empurrados até o limite da área e ficam <strong>caídos</strong>. Custo: <strong>${t.nivel} de chakra</strong> (H1 p. 49–50).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "tornadoPolvo", nivel: t.nivel, danoBase, dif, area } },
+      messageMode: "public"
+    });
+    return { danoBase, dif, area };
+  }
+
+  /** Selamento do Polvo — Hachibi Nv 10 (H1 p. 50). Ação Completa; desfaz um Sumi Bunshin agarrando um alvo e o deixa paralisado; na Forma Bijuu, cria o máximo de clones e usa Agarrar (só em capangas). */
+  async rollSelamentoPolvo() {
+    const t = this._efeitoJinchuuriki("hachibi", "selamentoPolvo");
+    if (!t) return null;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Selamento do Polvo — Hachibi",
+      content: `<p>Com ação completa, desfaz um Sumi Bunshin que esteja agarrando um alvo, para que a tinta escorra pelo corpo do inimigo e endureça, deixando-o <strong>paralisado</strong>. Na Forma Bijuu, com ação completa, pode criar o máximo de clones possíveis, movê-los e usar Agarrar nos alvos dentro do alcance; os clones realizam testes de ataque normalmente (mesmo que sejam da aptidão Clone nível 2), porém somente em alvos capangas (H1 p. 50).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "selamentoPolvo", nivel: t.nivel } },
+      messageMode: "public"
+    });
+    return { nivel: t.nivel };
+  }
+
+  /** Cauda Morta — Hachibi Nv 9 (H1 p. 49). Em Transformação Parcial, solta a cauda e a transforma em Clone (imóvel, 1 dia ou até sofrer qualquer dano); uso extra de Kawarimi na cena. */
+  async rollCaudaMorta() {
+    const t = this._efeitoJinchuuriki("hachibi", "caudaMorta");
+    if (!t) return null;
+    if (!this.temControleTotal()) {
+      ui.notifications.warn("Cauda Morta exige o Controle Total (Hachibi Nv 8 — H1 p. 49).");
+      return null;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Cauda Morta — Hachibi",
+      content: `<p>Em Transformação Parcial, solta a cauda criada e a transforma em Clone, que segue as regras da aptidão, porém é imóvel e tem duração de <strong>1 dia</strong> ou até sofrer qualquer dano. Pode usar como <strong>uso extra de Kawarimi no Jutsu</strong> na cena (H1 p. 49).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "caudaMorta", nivel: t.nivel } },
+      messageMode: "public"
+    });
+    return { nivel: t.nivel };
+  }
+
+  /**
+   * Modo Kurama — Kyuubi Nv 10 (H1 p. 51–52). Ação Completa, custo
+   * 10 de chakra; deve ser usado com a Presença Bijuu ativa; depois
+   * que ganha acesso, não usa mais o Manto nem o Modo Bijuu. Dureza
+   * de corpo +2 (total 3); Agilidade +2, mantém acelerado; imune à
+   * finta super acelerada; Potência da Besta Maior +4; Sensor de
+   * Emoções Negativas (contínuo no modo); Transformação Parcial
+   * permitida no modo; Forma Kurama com ação parcial (regras da
+   * Forma Bijuu, mantém Sensor e Transformação Parcial).
+   */
+  async rollModoKurama() {
+    const t = this._efeitoJinchuuriki("kyuubi", "modoKurama");
+    if (!t) return null;
+    if (!this._modoJinchuurikiAtivo(["presenca"])) return null;
+    if (!(await this.gastarChakra(10))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Modo Kurama — Kyuubi",
+      content: `<p>Manto de chakra dourado (mesmas regras e benefícios do Manto Bijuu, com diferenças): <strong>dureza de corpo +2</strong> (total 3); <strong>Agilidade +2</strong>, mantém acelerado; imune à finta super acelerada (inimigo Super Acelerado ainda pode realizar finta acelerada); <strong>Potência da Besta Maior +4</strong>; <strong>Sensor de Emoções Negativas</strong> (contínuo enquanto estiver no modo; distingue assinaturas de chakra; sente ódio e intenções assassinas). Depois que ganha acesso ao Modo Kurama, não é mais capaz de usar o Manto Bijuu ou o Modo Bijuu. Pode usar Transformação Parcial enquanto mantém o modo. Com ação parcial, pode expandir o manto e criar a Forma Kurama (regras da Forma Bijuu; mantém Sensor e Transformação Parcial; demais benefícios do modo são perdidos). Custo: <strong>10 de chakra</strong> (H1 p. 51–52).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "modoKurama", nivel: t.nivel } },
+      messageMode: "public"
+    });
+    return { nivel: t.nivel };
+  }
+
+  /**
+   * Cura da Raposa — Kyuubi Nv 2 (H1 p. 50–51). Recuperação de
+   * Chakra e Vitalidade dobrada (vale também para Iryou Ninjutsu,
+   * não para Pílulas do Soldado); cura 1 nível de sangramento por
+   * turno automaticamente (pode testar Vigor para +1); custos e
+   * danos na Vitalidade pelo uso do poder reduzidos à metade — em
+   * contrapartida, fica exausto no final da cena após usar o Manto
+   * Bijuu ou modo superior. Deixa de existir com o Controle Total.
+   * Só informação no chat — o jogador aplica na recuperação.
+   */
+  async rollCuraRaposa() {
+    const t = this._efeitoJinchuuriki("kyuubi", "curaRaposa");
+    if (!t) return null;
+    const ct = this.temControleTotal();
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Cura da Raposa — Kyuubi",
+      content: ct
+        ? `<p>Com o <strong>Controle Total</strong>, a Cura em Frenesi deixa de existir (H1 p. 51). A recuperação dobrada e a cura de sangramento continuam valendo.</p>`
+        : `<p><strong>Recuperação dobrada</strong> de Chakra e Vitalidade (vale também para Iryou Ninjutsu, não para Pílulas do Soldado). <strong>Cura de Sangramento:</strong> cura 1 nível de sangramento a cada turno automaticamente (pode testar Vigor para +1 naquele turno). <strong>Cura em Frenesi:</strong> custos e danos na Vitalidade pelo uso do poder são reduzidos à metade; em contrapartida, fica exausto no final da cena após usar o Manto Bijuu ou modo superior (cansaço cumulativo com as penalidades de falha no Teste de Domínio). Custo: nenhum — o sistema já reduz o custoVitalidade do item à metade enquanto a Cura da Raposa estiver ativa e não houver Controle Total (H1 p. 50–51).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "curaRaposa", nivel: t.nivel, controleTotal: ct } },
+      messageMode: "public"
+    });
+    return { nivel: t.nivel, controleTotal: ct };
+  }
+
+  /* --- v2.1.0 — Sabaku Hijutsu (Ichibi, H1 p. 31–33) --- */
+
+  /**
+   * Areia Especial — Ichibi Nv 2 (H1 p. 31–32). Mantém areia
+   * alimentada com chakra (1 compartimento por nível do poder; mais
+   * de 3 compartimentos gera penalidades de mobilidade, LB p. 127).
+   * Usar Sabaku com a areia especial não gasta ações para converter
+   * o solo e permite usar em alto mar (1 compartimento por nível
+   * usado); reutilizável. Só informação — o uso em combate é a
+   * Defesa Rápida / Barreira Rápida.
+   */
+  async rollAreiaEspecial() {
+    const t = this._efeitoJinchuuriki("ichibi", "areiaEspecial");
+    if (!t) return null;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Areia Especial — Ichibi",
+      content: `<p>Areia alimentada com chakra, mantida em recipiente próximo (criar requer um dia inteiro; se ficar longe por mais de 24 h, deixa de ser especial). Quantidade máxima: <strong>${t.nivel} compartimento(s)</strong> (1 por nível do poder); carregar mais de 3 compartimentos gera penalidades de mobilidade (LB p. 127). Ao usar Sabaku com a areia especial, não gasta ações para converter o solo e pode usar em alto mar (1 compartimento por nível usado); reutilizável. Uso em combate: <strong>Defesa Rápida</strong> (botão ao lado) e Barreira Rápida (H1 p. 31–32).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "areiaEspecial", nivel: t.nivel } },
+      messageMode: "public"
+    });
+    return { nivel: t.nivel };
+  }
+
+  /**
+   * Defesa Rápida — Areia Especial Nv 2 (H1 p. 31–32). Reação
+   * defensiva: bloqueia ataques corporais e projéteis com 1
+   * compartimento e teste de LM, sem custo de chakra (pode usar
+   * junto com Defesa Total; pode usar mesmo impedido, indefeso ou
+   * paralisado, desde que consciente). Não pode usar se estiver
+   * fintado ou durante a Forma Bijuu (Nv 8: pode usar mesmo fintado,
+   * não contra finta super acelerada, e contra Amaterasu).
+   */
+  async rollDefesaRapida() {
+    const t = this._efeitoJinchuuriki("ichibi", "areiaEspecial");
+    if (!t) return null;
+    const res = await this.rollTeste(this.habilidadeEfetiva("lm"), "Defesa Rápida (Areia Especial)", null);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Defesa Rápida — Areia Especial (Ichibi)",
+      content: `<p>Areia especial bloqueia o ataque com <strong>1 compartimento</strong> e teste de LM, sem custo de chakra (pode usar junto com Defesa Total; pode usar mesmo impedido, indefeso ou paralisado, desde que consciente)${t.nivel >= 8 ? "; Nv 8: pode usar mesmo fintado (não contra finta super acelerada) e contra Amaterasu do Mangekyou Sharingan" : "; não pode usar se estiver fintado ou durante a Forma Bijuu"} (H1 p. 31–32).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "defesaRapida", nivel: t.nivel } },
+      messageMode: "public"
+    });
+    return res;
+  }
+
+  /** Armadura de Areia — Ichibi Nv 3 (H1 p. 32). Dureza de corpo 1 por nível par do poder (máx. 3); −5 m no deslocamento e −3 de precisão em Esquiva, Agilidade, Acrobacia e Furtividade. */
+  async rollArmaduraAreia() {
+    const t = this._efeitoJinchuuriki("ichibi", "armaduraAreia");
+    if (!t) return null;
+    const dureza = durezaArmaduraAreia(t.nivel);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Armadura de Areia — Ichibi",
+      content: `<p>Segunda pele de areia: dureza de corpo <strong>${dureza}</strong> (1 por nível par do poder, máximo 3). Se sofrer ataque que ignore a dureza (parte ou toda) ou Acerto Crítico, a armadura se quebra; para consertar, reutilizar o efeito. Enquanto com a armadura: <strong>−5 m</strong> no deslocamento e <strong>−3 de precisão</strong> em Esquiva, Agilidade, Acrobacia e Furtividade (deslocamento não pode ser reduzido a menos de 1 m) (H1 p. 32).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "armaduraAreia", nivel: t.nivel, dureza } },
+      messageMode: "public"
+    });
+    return { dureza };
+  }
+
+  /** Terceiro Olho — Ichibi Nv 3 (H1 p. 32). Cria olho artificial de areia flutuante (alcance comum do poder; Duração: Concentração); conecta a visão fechando um dos próprios olhos. Notar/encontrar: Prontidão ou Procurar contra Dif comum do poder. */
+  async rollTerceiroOlho() {
+    const t = this._efeitoJinchuuriki("ichibi", "terceiroOlho");
+    if (!t) return null;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Terceiro Olho — Ichibi",
+      content: `<p>Cria olho artificial de areia flutuante (alcance comum do poder; Duração: Concentração). Conecta a visão fechando um dos próprios olhos; permite observar/espionar em qualquer ponto do alcance. Pode ser criado/recriado em qualquer ponto do alcance; pode tentar escondê-lo com ação de movimento, sem testes. Notar/encontrar: teste de Prontidão ou Procurar contra Dif comum do poder (regras de Furtividade) (H1 p. 32).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "terceiroOlho", nivel: t.nivel } },
+      messageMode: "public"
+    });
+    return { nivel: t.nivel };
+  }
+
+  /** Prisão de Areia + Funeral de Areia — Ichibi Nv 5 (H1 p. 32–33). Segue as regras da Prisão de Água (Suiton); Funeral com metade do dano comum do poder (dano comum a partir do Nv 9, quando a prisão fica sufocante). */
+  async rollPrisaoAreia() {
+    const t = this._efeitoJinchuuriki("ichibi", "prisaoAreia");
+    if (!t) return null;
+    const danoComum = this.danoBaseNinpou(t.nivel);
+    const danoFuneral = t.nivel >= 9 ? danoComum : Math.floor(danoComum / 2);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Prisão de Areia — Ichibi",
+      content: `<p>Prisão de areia à distância (um único alvo por vez; segue as regras da Prisão de Água, Suiton). A partir do turno seguinte, pode pagar novamente o custo de chakra para mantê-la sustentada naquela rodada e utilizar o <strong>Funeral de Areia</strong>: golpe de misericórdia à distância, com <strong>${danoFuneral} de dano</strong> (${t.nivel >= 9 ? "dano comum do poder — Nv 9, prisão sufocante (sufocamento, testes Dif padrão −2)" : "metade do dano comum do poder"}), sem custo de chakra; dureza da Prisão desconsiderada (H1 p. 32–33).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "prisaoAreia", nivel: t.nivel, danoFuneral } },
+      messageMode: "public"
+    });
+    return { danoFuneral };
+  }
+
+  /** Areia Suspensa — Ichibi Nv 5 (H1 p. 33). Nuvem de Transporte (ação de movimento, custo 2): Voo com nível igual ao Espírito; deslocamento da nuvem 10 m + 1 m/nível. Atacar de Cima: finta com Destreza. Barreira Suspensa sem custo adicional. */
+  async rollAreiaSuspensa() {
+    const t = this._efeitoJinchuuriki("ichibi", "areiaSuspensa");
+    if (!t) return null;
+    if (!(await this.gastarChakra(2))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const desloc = 10 + t.nivel;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Areia Suspensa — Ichibi",
+      content: `<p>Nuvem de areia sob os pés (ou de aliado no alcance comum): a criatura sobre a nuvem recebe temporariamente <strong>Voo, nível igual ao Espírito</strong>; deslocamento da nuvem <strong>${desloc} m</strong> (10 m + 1 m por nível). <strong>Atacar de Cima:</strong> mover areia para a região acima do alvo antes de atacar é manobra de finta, usa Destreza no teste no lugar de Agilidade. <strong>Barreira Suspensa:</strong> ao usar Barreira, pode criar paredes flutuantes no ar, sem custos adicionais. Luta sobre a nuvem: regras de Combate Aéreo (LB p. 270); não cai se ficar impedido, cai se a nuvem for destruída. Custo: <strong>2 de chakra</strong> (H1 p. 33).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "areiaSuspensa", nivel: t.nivel, deslocamento: desloc } },
+      messageMode: "public"
+    });
+    return { deslocamento: desloc };
+  }
+
+  /** Pirâmide — Ichibi Nv 9 (H1 p. 33). Reforça a Prisão: dureza 3× nível usado; sufocante (Dif padrão −2); sem Funeral; com Fuuinjutsu 8 ou na Forma Bijuu, selamentos impedem que seja quebrada/desfeita por dentro. */
+  async rollPiramide() {
+    const t = this._efeitoJinchuuriki("ichibi", "piramide");
+    if (!t) return null;
+    const dureza = 3 * t.nivel;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Pirâmide — Ichibi",
+      content: `<p>Reforça a Prisão de Areia até virar pirâmide de areia com 1 categoria de tamanho acima da vítima. Dureza <strong>${dureza}</strong> (3× nível usado do poder, bônus de elemento incluso); torna-se sufocante (sufocamento, testes Dif padrão −2). Não é possível usar Funeral de Areia com este efeito. Com Fuuinjutsu 8 ou na Forma Bijuu do Shukaku, pode adicionar selamentos nas paredes, impedindo que seja quebrada ou desfeita por dentro (H1 p. 33).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "piramide", nivel: t.nivel, dureza } },
+      messageMode: "public"
+    });
+    return { dureza };
+  }
+
+  /** Kagenade (Arrancada das Sombras) — Sanbi Nv 5 (H1 p. 38). Forma Bijuu; mesmas regras do Nikudan Hari Sensha (LB p. 152) — regras não transcritas na análise; o mestre aplica. */
+  async rollKagenade() {
+    const t = this._efeitoJinchuuriki("sanbi", "kagenade");
+    if (!t) return null;
+    if (!this._modoJinchuurikiAtivo(["forma"])) return null;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Kagenade (Arrancada das Sombras) — Sanbi",
+      content: `<p>Na Forma Bijuu, enrola-se e avança como gigantesca bola de espinhos. Mesmas regras do <strong>Nikudan Hari Sensha</strong>, clã Akimichi (LB p. 152) — as regras não estão transcritas na análise; o mestre aplica (TODO — conferir LB p. 152).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "kagenade", nivel: t.nivel } },
+      messageMode: "public"
+    });
+    return { nivel: t.nivel };
+  }
+
+  /** Tinta do Polvo — Hachibi Nv 2 (H1 p. 48–49). Névoa de Tinta como o efeito Névoa Nv 2 (Suiton); Sumi Bunshin com a aptidão Clone (que ainda precisa ser comprada), como um Mizu Bunshin. */
+  async rollTintaPolvo() {
+    const t = this._efeitoJinchuuriki("hachibi", "tintaPolvo");
+    if (!t) return null;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Tinta do Polvo — Hachibi",
+      content: `<p>Produz tinta extremamente escura a partir do chakra bijuu. <strong>Névoa de Tinta:</strong> funciona como o efeito Névoa Nv 2 (Suiton), usando o nível do poder Jinchuuriki nos cálculos de dureza da névoa. <strong>Sumi Bunshin:</strong> pode usar a tinta para criar cópias de si com a aptidão Clone (que ainda precisa ser comprada); o clone de tinta segue as regras de um Mizu Bunshin (H1 p. 48–49).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "tintaPolvo", nivel: t.nivel } },
+      messageMode: "public"
+    });
+    return { nivel: t.nivel };
+  }
+
+  /* --- v1.4.0 — Manobras Avaliar/Auxiliar + Criar Arma/Kousen (GAS p. 86; GAS p. 23–30, 32–33, 57–58; LB p. 37, 95–96, 132, 267–268) --- */
+
+  /** Tem a aptidão `id`? Atalho p/ as manobras (casa por aptidaoId ou nome). */
+  _temAptidaoManobra(id) { return this.temAptidao(id); }
+
+  /** Flags das aptidões ligadas às manobras desta versão. */
+  bonusManobras() {
+    return {
+      avaliadorPerigo: this._temAptidaoManobra("avaliadorPerigo"),
+      auxiliadorEspecialista: this._temAptidaoManobra("auxiliadorEspecialista"),
+      disparosSujos: this._temAptidaoManobra("disparosSujos"),
+      fuumaShurikenCriadas: this._temAptidaoManobra("fuumaShurikenCriadas"),
+      fuumaShurikenKousen: this._temAptidaoManobra("fuumaShurikenKousen")
+    };
+  }
+
+  /** Tem a manobra `id`? Avaliar/Auxiliar/Prestar Ajuda são de todos; Desarme à Distância e Flechada no Joelho vêm com Disparos Sujos (GAS p. 13–15) ou com o talento avulso; Amarrar/Puxar Projétil exigem Kousen na ficha; Criar Arma é efeito de jutsu. */
+  temManobra(id) {
+    if (id === "avaliar" || id === "auxiliarAliado" || id === "prestarAjuda") return true;
+    if (id === "desarmeDistancia" || id === "flechadaJoelho") {
+      return this.bonusManobras().disparosSujos
+        || this.aptidoes().some((i) => manobraPorNome(i.name)?.id === id);
+    }
+    if (id === "amarrar" || id === "puxarProjetil") return this.temKousen();
+    return false;
+  }
+
+  /** Tem Kousen no inventário (GAS p. 59)? */
+  temKousen() {
+    return this.ferramentas().some((i) => (i.system?.ferramentaId ?? "") === "kousen");
+  }
+
+  /** Tem Fuuma Shuriken no inventário? O item é criado à mão na ficha (não consta no catálogo de equipamentos da base). */
+  temFuumaShuriken() {
+    return [...(this.items ?? [])].some((i) => i.type === "equipamento"
+      && (i.name ?? "").toLowerCase().includes("fuuma shuriken"));
+  }
+
+  /**
+   * Manobra Avaliar (GAS p. 86): teste de Percepção ou Inteligência
+   * Dif 18. Sucesso: quando o turno do alvo terminar, o mestre informa
+   * o nível de poder do alvo. Com Avaliador do Perigo (GAS p. 23–30):
+   * ação de movimento e +2 de precisão; se usada como ação padrão,
+   * a informação vem imediatamente. O HUD marca a avaliação ativa
+   * até o fim da rodada (a regra do dano/distração é verificada pelo
+   * mestre — ver rollConcentracaoAvaliar).
+   * @param {"per"|"int"} atributoId Atributo usado no teste.
+   * @param {{comoPadrao?:boolean}} opts comoPadrao: usar como ação
+   *   padrão (só com Avaliador do Perigo) para receber a informação já.
+   */
+  async rollAvaliar(atributoId = "per", { comoPadrao = false } = {}) {
+    const b = this.bonusManobras();
+    const id = atributoId === "int" ? "int" : "per";
+    const bonus = b.avaliadorPerigo ? 2 : 0;
+    const precisao = this.precisaoAtributo(id) + bonus;
+    const acao = acaoAvaliar(b.avaliadorPerigo);
+    const imediato = comoPadrao && b.avaliadorPerigo;
+    const label = `Avaliar (${ATRIBUTOS.find((a) => a.id === id)?.nome ?? id})${b.avaliadorPerigo ? " — Avaliador do Perigo (+2)" : ""}`;
+    const resultado = await this.rollTeste(precisao, label, 18);
+    if (resultado?.sucesso) {
+      ui.notifications.info(imediato
+        ? "Avaliar: sucesso — o mestre informa o nível de poder do alvo agora (Avaliador do Perigo, ação padrão)."
+        : "Avaliar: sucesso — quando o turno do alvo terminar, o mestre informa o nível de poder dele (GAS p. 86).");
+    }
+    return { ...resultado, acao, imediato };
+  }
+
+  /**
+   * Teste de Concentração para não perder a avaliação (GAS p. 86):
+   * se o avaliador sofrer dano ou condição que distraia antes do alvo
+   * agir. Perito em Concentração: +2 de precisão (PERITO_BONUS, GAS
+   * p. 126); Perícia Inata: refazer o teste uma vez, sem falha
+   * crítica — o jogador usa o botão "Refazer (Perícia Inata)" no
+   * chat da rolagem. A Dif não consta no livro — o mestre decide.
+   * @param {number|null} dificuldade Dif do teste (null = mestre decide).
+   */
+  async rollConcentracaoAvaliar(dificuldade = null) {
+    // pericia() retorna o valor DERIVADO, que já inclui Perito +2
+    // (module/data/actor.mjs) — não somar de novo.
+    const precisao = this.pericia("concentracao");
+    const temInata = this.aptidoes().some((i) => (i.system?.categoria ?? "").toLowerCase().includes("concentração")
+      && ((i.system?.aptidaoId ?? "") === "periciaInata" || (i.name ?? "").toLowerCase().includes("perícia inata")));
+    const label = "Concentração (Avaliar)";
+    const resultado = await this.rollTeste(precisao, label, dificuldade);
+    if (temInata) {
+      ui.notifications.info("Perícia Inata (Concentração): você pode refazer o teste uma vez — o jogador usa o botão \"Refazer (Perícia Inata)\" no chat da rolagem (LB p. 60–61).");
+    }
+    return resultado;
+  }
+
+  /**
+   * Manobra Auxiliar Aliado / Ajudar Aliado (GAS p. 86–87; LB p. 267):
+   * teste de LM ou Esquiva (2d8 + Esquiva — não a Reação de Esquiva).
+   * A Dif não consta no livro — o mestre compara/decide (sem alvo ou
+   * sem Dif, a rolagem é feita sem Dif). Com Auxiliador Especialista
+   * (GAS p. 23–30): ação de movimento. Vale como Esquiva para a
+   * Esquiva de Risco (GAS p. 23–30).
+   * @param {"lm"|"esq"} teste Habilidade usada no teste.
+   * @param {{dificuldade?:number|null}} opts dificuldade do teste.
+   */
+  async rollAuxiliarAliado(teste = "lm", { dificuldade = null } = {}) {
+    const b = this.bonusManobras();
+    const id = teste === "esq" ? "esq" : "lm";
+    // Habilidade EFETIVA: Reflexos (+1 ESQ) e Intuição (+1 LM) entram.
+    const precisao = this.habilidadeEfetiva(id);
+    const acao = acaoAuxiliarAliado(b.auxiliadorEspecialista);
+    const label = `Auxiliar Aliado (${id === "lm" ? "LM" : "Esquiva"})${b.auxiliadorEspecialista ? " — Auxiliador Especialista" : ""}`;
+    const resultado = await this.rollTeste(precisao, label, dificuldade);
+    return { ...resultado, acao };
+  }
+
+  /**
+   * Prestar Ajuda (LB p. 37): o ajudante faz o mesmo teste do líder
+   * contra a mesma Dif −2 (−5 com Auxiliador Especialista). Sucesso:
+   * +1 no resultado do líder, +1 adicional a cada 4 pontos acima da
+   * Dif do ajudante. O líder soma o bônus no seu próprio teste.
+   * @param {"pericia"|"atributo"|"habilidade"} tipo Tipo do teste ajudado.
+   * @param {string} id Id da perícia/atributo/habilidade.
+   * @param {number} dificuldade Dif do teste do líder.
+   * @returns {Promise<{bonus:number, total:number, dados:number, sucesso:boolean}|null>}
+   */
+  async rollPrestarAjuda(tipo, id, dificuldade) {
+    if (typeof dificuldade !== "number" || Number.isNaN(dificuldade)) {
+      ui.notifications.warn("Prestar Ajuda: informe a Dif do teste do líder (LB p. 37).");
+      return null;
+    }
+    const b = this.bonusManobras();
+    const difAjudante = difPrestarAjuda(dificuldade, b.auxiliadorEspecialista);
+    let precisao = 0;
+    let label = "";
+    if (tipo === "pericia") {
+      // pericia() retorna o valor DERIVADO (já inclui Perito +2).
+      precisao = this.pericia(id);
+      label = `Prestar Ajuda (${PERICIAS.find((p) => p.id === id)?.nome ?? id})`;
+    } else if (tipo === "atributo") {
+      precisao = this.precisaoAtributo(id);
+      label = `Prestar Ajuda (${ATRIBUTOS.find((a) => a.id === id)?.nome ?? id})`;
+    } else {
+      precisao = this.habilidade(id);
+      label = `Prestar Ajuda (${id.toUpperCase()})`;
+    }
+    if (b.auxiliadorEspecialista) label += " — Auxiliador Especialista (Dif −5)";
+    const resultado = await this.rollTeste(precisao, label, difAjudante);
+    if (!resultado) return null;
+    const total = resultado.roll?.total ?? 0;
+    const bonus = bonusPrestarAjuda(total, resultado.dados, difAjudante);
+    if (bonus > 0) {
+      ui.notifications.info(`Prestar Ajuda: +${bonus} no resultado do líder (LB p. 37).`);
+    } else {
+      ui.notifications.warn("Prestar Ajuda: a ajuda não deu certo — nenhum bônus ao líder.");
+    }
+    return { bonus, total, dados: resultado.dados, sucesso: bonus > 0 };
+  }
+
+  /** Dano base de um ataque à distância com arma da ficha: (Des÷2) + dano de arma (LB p. 257; armas de fogo usam danoBaseDistanciaArmaFogo, como no disparo). */
+  _danoBaseArmaDistancia(item) {
+    if (!item) return 0;
+    if (this.detalheArmaFogo(item)) return this.danoBaseDistanciaArmaFogo(item);
+    return this.danoBaseDistancia(item.system?.danoArma ?? 0);
+  }
+
+  /** Alvo mirado (primeiro token) — ou null. */
+  _alvoMirado() {
+    const alvoToken = [...(game.user?.targets ?? [])][0];
+    return alvoToken?.actor ?? null;
+  }
+
+  /** Dif do ataque à distância contra o alvo mirado: 9 + ESQ (LB p. 249). Sem alvo, null. */
+  _difContraAlvo() {
+    const alvo = this._alvoMirado();
+    if (!alvo || typeof alvo.habilidade !== "function") return null;
+    return 9 + alvo.habilidade("esq");
+  }
+
+  /**
+   * Desarme à Distância (GAS p. 32): ataque de CD contra Dif 9 + ESQ
+   * do alvo. Sem dano por padrão; com Disparos Sujos, o dano do
+   * disparo em grau 1; no Nível 2, dano normal com −1 no grau
+   * (mínimo 1). Acerto: o item cai a 3 m + 1 m por 4 de diferença
+   * (LB p. 268). Pré-requisitos CD 11 e Int 3: só aviso, nunca
+   * bloqueio.
+   */
+  async rollDesarmeDistancia(item) {
+    const b = this.bonusManobras();
+    const cd = this.habilidade("cd");
+    if (cd < 11 || this.atributo("int") < 3) {
+      ui.notifications.warn(`Desarme à Distância: pré-requisitos CD 11 e Inteligência 3 (GAS p. 32) — CD ${cd}, Int ${this.atributo("int")}. O mestre decide; a manobra rola mesmo assim.`);
+    }
+    const difAlvo = this._difContraAlvo();
+    const nivel2 = cd >= 17 && this.atributo("int") >= 7;
+    const danoBase = this._danoBaseArmaDistancia(item);
+    const resultado = await this.rollAtaque("cd", { difAlvo, danoBase, label: "Desarme à Distância", poder: "Desarme à Distância" });
+    if (!resultado || !resultado.sucesso) return resultado;
+    const diferenca = difAlvo === null ? 0 : Math.max(0, (resultado.roll?.total ?? 0) - difAlvo);
+    const distancia = distanciaDesarme(diferenca);
+    const danoFinal = danoManobraDistancia(danoBase, resultado.grau ?? 1, { nivel2, disparosSujos: b.disparosSujos });
+    const critico = (resultado.dados ?? 0) >= 15;
+    // A mensagem do rollAtaque mostra o dano potencial do ataque
+    // (base × grau); o dano DA MANOBRA é este — 0 por padrão
+    // (GAS p. 32), salvo Disparos Sujos (grau 1) e Nível 2 (−1 no grau).
+    let extra = `O item desarmado cai a ${distancia} m do portador (LB p. 268). Dano da manobra: ${danoFinal > 0 ? danoFinal : "0 (a manobra não causa dano — GAS p. 32)"}.`;
+    if (critico && nivel2) extra += ` Acerto crítico: a arma é arremessada para longe do portador, na direção oposta do ataque, por ${Math.floor(this.atributo("des") / 2)} m (½ da Destreza — GAS p. 32).`;
+    await ChatMessage.create({ content: `<p><strong>Desarme à Distância</strong> — ${extra}</p>`, speaker: ChatMessage.getSpeaker({ actor: this }) });
+    return { ...resultado, distancia, danoFinal, nivel2 };
+  }
+
+  /**
+   * Flechada no Joelho (GAS p. 33): ataque de CD contra Dif 9 + ESQ
+   * do alvo. Sem dano por padrão; com Disparos Sujos, o dano do
+   * disparo em grau 1; no Nível 2, dano normal com −1 no grau
+   * (mínimo 1). Acerto: o alvo fica Caído (o jogador/mestre marca a
+   * condição). Pré-requisitos CD 11 e Int 3: só aviso, nunca bloqueio.
+   */
+  async rollFlechadaJoelho(item) {
+    const b = this.bonusManobras();
+    const cd = this.habilidade("cd");
+    if (cd < 11 || this.atributo("int") < 3) {
+      ui.notifications.warn(`Flechada no Joelho: pré-requisitos CD 11 e Inteligência 3 (GAS p. 33) — CD ${cd}, Int ${this.atributo("int")}. O mestre decide; a manobra rola mesmo assim.`);
+    }
+    const difAlvo = this._difContraAlvo();
+    const nivel2 = cd >= 17 && this.atributo("int") >= 7;
+    const danoBase = this._danoBaseArmaDistancia(item);
+    const resultado = await this.rollAtaque("cd", { difAlvo, danoBase, label: "Flechada no Joelho", poder: "Flechada no Joelho" });
+    if (!resultado || !resultado.sucesso) return resultado;
+    const danoFinal = danoManobraDistancia(danoBase, resultado.grau ?? 1, { nivel2, disparosSujos: b.disparosSujos });
+    // A mensagem do rollAtaque mostra o dano potencial do ataque
+    // (base × grau); o dano DA MANOBRA é este — 0 por padrão
+    // (GAS p. 33), salvo Disparos Sujos (grau 1) e Nível 2 (−1 no grau).
+    let extra = `O alvo fica Caído (marque a condição no HUD — GAS p. 33). Dano da manobra: ${danoFinal > 0 ? danoFinal : "0 (a manobra não causa dano — GAS p. 33)"}.`;
+    await ChatMessage.create({ content: `<p><strong>Flechada no Joelho</strong> — ${extra}</p>`, speaker: ChatMessage.getSpeaker({ actor: this }) });
+    return { ...resultado, danoFinal, nivel2 };
+  }
+
+  /**
+   * Amarrar (Kousen, LB p. 132): arremessa 6 projéteis amarrados com
+   * kousen (3 em cada mão) e os puxa para que se enrolem no corpo do
+   * alvo — que fica Impedido (a condição desprevenido/indefeso é
+   * mantida). Só contra alvo desprevenido ou indefeso; também contra
+   * alvos fintados, se tiver Des 12. Não há teste na manobra: o alvo
+   * não pode se defender. Manter o alvo preso requer concentração e
+   * só é possível contra um único alvo. Com Fuuma Shuriken Kousen:
+   * uma única Fuuma Shuriken. O jogador retira os projéteis do
+   * inventário à mão (a manobra não consome itens sozinha).
+   * @param {{usarFuuma?:boolean}} opts
+   */
+  async rollAmarrar({ usarFuuma = false } = {}) {
+    const b = this.bonusManobras();
+    if (!this.temKousen()) {
+      ui.notifications.warn("Amarrar: precisa de Kousen no inventário (LB p. 132).");
+      return null;
+    }
+    if (usarFuuma && !b.fuumaShurikenKousen) {
+      ui.notifications.warn("Amarrar com Fuuma Shuriken exige a aptidão Fuuma Shuriken Kousen (GAS p. 23–30) — usando com 6 projéteis comuns.");
+      usarFuuma = false;
+    }
+    if (usarFuuma && !this.temFuumaShuriken()) {
+      ui.notifications.warn("Amarrar com Fuuma Shuriken: nenhuma Fuuma Shuriken no inventário — usando com 6 projéteis comuns.");
+      usarFuuma = false;
+    }
+    const alvo = this._alvoMirado();
+    if (alvo) {
+      const statuses = alvo.statuses ?? new Set();
+      const valido = statuses.has("sns-desprevenido") || statuses.has("sns-indefeso")
+        || (statuses.has("sns-fintado") && this.atributo("des") >= 12);
+      if (!valido) {
+        ui.notifications.warn("Amarrar: o alvo não está desprevenido, indefeso ou fintado (com Des 12) — confirme com o mestre; a manobra foi registrada mesmo assim (LB p. 132).");
+      }
+    } else {
+      ui.notifications.warn("Amarrar: nenhum alvo mirado — mire no alvo antes de usar (a manobra foi registrada mesmo assim).");
+    }
+    const proj = usarFuuma ? "1 Fuuma Shuriken" : "6 projéteis (3 em cada mão)";
+    await ChatMessage.create({
+      content: `<p><strong>Amarrar (Kousen)</strong> — ${proj} se enrolam no corpo do alvo, que fica Impedido (a condição desprevenido/indefeso é mantida). Manter o alvo preso requer concentração e só é possível contra um único alvo. Escapar das amarras é uma ação padrão sem testes; ou ação de movimento + teste de Força ou Escapar Dif 17 (LB p. 132).</p>`,
+      speaker: ChatMessage.getSpeaker({ actor: this })
+    });
+    return { sucesso: true, usarFuuma };
+  }
+
+  /**
+   * Puxar Projétil (Kousen, LB p. 132): ao arremessar uma kunai ou
+   * shuriken com kousen amarrado, caso erre o ataque, pode puxar o
+   * projétil de volta para si (para apanhar a arma) ou puxá-lo na
+   * direção do inimigo, para atacá-lo novamente na mesma ação. O
+   * segundo ataque recebe −2 de precisão (CD contra Dif 9 + ESQ).
+   * @param {number} danoArma Dano de arma do projétil (Tabela de Armas,
+   *   LB p. 137 — a tabela não está na base; o jogador informa).
+   */
+  async rollPuxarProjetil(danoArma = 0) {
+    const difAlvo = this._difContraAlvo();
+    const resultado = await this.rollAtaque("cd", { difAlvo, danoBase: this.danoBaseDistancia(danoArma), label: "Puxar Projétil (Kousen)", poder: "Puxar Projétil", bonusPrecisao: -2 });
+    return resultado;
+  }
+
+  /* =========================================================================
+   * v2.6.0 — Manobras de combate restantes (LB p. 261–268; GAS p. 86).
+   * -------------------------------------------------------------------------
+   * Postura (Lutar na Defensiva / Defesa Total) vive em system.postura
+   * (actor.mjs): o bônus de Esquiva entra no ESQ derivado; a penalidade
+   * de ataque corporal entra em rollAtaque e o +3 de LM em rollDefesa.
+   * O −2 das manobras especiais vale de verdade aqui (ajusteManobraEspecial
+   * — Lutador, Guerreiro, Espadachim e arma que permite a manobra).
+   * ========================================================================= */
+
+  /** Postura atual ("nenhuma" | "defensiva" | "defesaTotal", LB p. 265). */
+  postura() { return this.system?.postura ?? "nenhuma"; }
+
+  /**
+   * Define a postura de combate (LB p. 265): "defensiva" (Lutar na
+   * Defensiva: −3 no ataque corporal, +2 Esquiva) ou "defesaTotal"
+   * (Defesa Total: +3 Esquiva e +3 Antecipar/LM). "nenhuma" encerra a
+   * postura. A postura dura até o início do próximo turno do jogador
+   * — o jogador a encerra no HUD (o sistema não sabe quando o turno
+   * termina sem o combate do Foundry).
+   */
+  async definirPostura(postura) {
+    const valida = ["nenhuma", "defensiva", "defesaTotal"].includes(postura) ? postura : "nenhuma";
+    await this.update({ "system.postura": valida });
+    const nomes = { nenhuma: "Postura encerrada", defensiva: "Lutar na Defensiva", defesaTotal: "Defesa Total" };
+    const efeitos = {
+      nenhuma: "Sem bônus de Esquiva e sem penalidade no ataque.",
+      defensiva: "−3 de precisão no ataque corporal (−2 com Combate Defensivo) e +2 de Esquiva até o próximo turno (LB p. 265).",
+      defesaTotal: "+3 de Esquiva e +3 de Antecipar (LM) até o início do próximo turno. Só técnicas de alcance Pessoal; sem se mover, exceto Passo Seguro (LB p. 265)."
+    };
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: nomes[valida],
+      content: `<p>${efeitos[valida]}</p>`,
+      messageMode: "public"
+    });
+    return valida;
+  }
+
+  /** Prontidão do alvo mirado (para a Finta) — null sem alvo ou sem a perícia. */
+  _prontidaoAlvo() {
+    const alvo = this._alvoMirado();
+    if (!alvo || typeof alvo.pericia !== "function") return null;
+    return alvo.pericia("prontidao");
+  }
+
+  /** O alvo mirado está desprevenido ou indefeso (status da ficha)? null sem alvo. */
+  _alvoDesprevenidoOuIndefeso() {
+    const alvo = this._alvoMirado();
+    if (!alvo) return null;
+    const statuses = alvo.statuses ?? new Set();
+    return statuses.has("sns-desprevenido") || statuses.has("sns-indefeso");
+  }
+
+  /**
+   * Ataque Oportuno (LB p. 261): ação livre, 1 por rodada, ataque
+   * corporal que interrompe a fuga do inimigo. Sem manobras especiais
+   * e sem aptidões de manobra. A defesa do alvo só pode ser Esquiva,
+   * Antecipar ou Bloqueio (o mestre decide a defesa).
+   */
+  async rollAtaqueOportuno(danoArma = 0) {
+    const difAlvo = this._difContraAlvo();
+    return this.rollAtaque("cc", {
+      difAlvo,
+      danoBase: this.danoBaseCorporal(danoArma),
+      label: "Ataque Oportuno",
+      nota: "Ataque oportuno (LB p. 261): 1 por rodada, ação livre. Defesa do alvo: só Esquiva, Antecipar ou Bloqueio; aliados não podem intervir."
+    });
+  }
+
+  /**
+   * Ataque Furtivo (LB p. 261): ataque comum contra alvo desprevenido
+   * (após Furtividade bem-sucedida). O alvo desprevenido tem defesa
+   * debilitada −3 e perde qualquer bônus de Esquiva (LB p. 259): a Dif
+   * é 9 + ESQ do alvo − 3 (o ESQ usado é o derivado, sem Reflexos —
+   * o mesmo critério de _difContraAlvo).
+   */
+  async rollAtaqueFurtivo({ tipo = "cc", danoArma = 0 } = {}) {
+    const hab = tipo === "cd" ? "cd" : "cc";
+    const estado = this._alvoDesprevenidoOuIndefeso();
+    if (estado === false) {
+      ui.notifications.warn("Ataque Furtivo: o alvo mirado não está marcado como Desprevenido ou Indefeso — o ataque precisa de um teste de Furtividade bem-sucedido (LB p. 261); confirme com o mestre.");
+    } else if (estado === null) {
+      ui.notifications.warn("Ataque Furtivo: nenhum alvo mirado — mire no alvo antes de usar.");
+    }
+    const difBase = this._difContraAlvo();
+    const difAlvo = difBase === null ? null : difBase - (estado ? 3 : 0);
+    const danoBase = hab === "cd" ? this.danoBaseDistancia(danoArma) : this.danoBaseCorporal(danoArma);
+    return this.rollAtaque(hab, {
+      difAlvo,
+      danoBase,
+      label: "Ataque Furtivo",
+      nota: "Ataque Furtivo (LB p. 261): alvo desprevenido (defesa debilitada −3, sem bônus de Esquiva). No fim do turno, o inimigo testa Prontidão contra a Furtividade do atacante (reação) para tentar encontrar sua posição."
+    });
+  }
+
+  /**
+   * Atrasar Iniciativa (LB p. 262): ação livre; reduz a iniciativa
+   * para qualquer valor até o mínimo de −10 − nível da iniciativa.
+   * A iniciativa reduzida vale para o resto do combate.
+   */
+  async rollAtrasarIniciativa(novaIniciativa) {
+    const iniciativa = this.system?.derivados?.iniciativaBonus ?? 0;
+    const minimo = limiteAtrasarIniciativa(iniciativa);
+    if (typeof novaIniciativa !== "number" || Number.isNaN(novaIniciativa)) {
+      ui.notifications.warn("Atrasar Iniciativa: informe o novo valor da iniciativa (LB p. 262).");
+      return null;
+    }
+    if (novaIniciativa < minimo) {
+      ui.notifications.warn(`Atrasar Iniciativa: o mínimo é ${minimo} (−10 − iniciativa ${iniciativa}, LB p. 262).`);
+      return null;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Atrasar Iniciativa",
+      content: `<p>Iniciativa reduzida para <strong>${novaIniciativa}</strong> (mínimo ${minimo}). A iniciativa reduzida vale para o resto do combate, ou até nova redução (LB p. 262).</p>`,
+      messageMode: "public"
+    });
+    return { novaIniciativa, minimo };
+  }
+
+  /**
+   * Deslocamento (LB p. 262): ação de movimento, até 10 m + Agi ÷ 2
+   * (arredondado para cima). Nadar e escalar: ¼; rastejar: ½. Máximo
+   * de 1 deslocamento por rodada.
+   */
+  async rollDeslocamento({ terreno = "normal" } = {}) {
+    const base = this.system?.derivados?.deslocamento ?? 10 + Math.ceil((this.atributo("agi") ?? 0) / 2);
+    const fator = terreno === "nadar" || terreno === "escalar" ? 0.25 : terreno === "rastejar" ? 0.5 : 1;
+    const distancia = Math.floor(base * fator);
+    const nomeTerreno = { normal: "terreno normal", nadar: "nadando", escalar: "escalando", rastejar: "rastejando" }[terreno] ?? "terreno normal";
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Deslocamento",
+      content: `<p>Deslocamento ${nomeTerreno}: até <strong>${distancia} m</strong> por ação de movimento (base ${base} m${fator < 1 ? ` × ${fator}` : ""}). Máximo de 1 deslocamento por rodada; se já se deslocou, não pode dar Passo Seguro no mesmo turno (LB p. 262).</p>`,
+      messageMode: "public"
+    });
+    return { distancia, base };
+  }
+
+  /**
+   * Disparar (LB p. 262; GAS p. 86 revisão *): ação padrão, ataque à
+   * distância com arma de longo alcance (arco, besta) — teste de CD
+   * contra Dif 9 + ESQ do alvo. −3 quando há inimigo em combate
+   * próximo (1 m). Revisão do Guia: −2 por incremento de 50% do
+   * alcance além do padrão. Armas de fogo usam o disparo de Armas de
+   * Fogo (v1.2.0) — este botão é para arco/besta.
+   */
+  async rollDisparar(item, { inimigoProximo = false, incrementosAlcance = 0 } = {}) {
+    if (!item) {
+      ui.notifications.warn("Disparar: escolha a arma de longo alcance (arco, besta) no HUD (LB p. 262).");
+      return null;
+    }
+    if (typeof this.detalheArmaFogo === "function" && this.detalheArmaFogo(item)) {
+      ui.notifications.warn("Disparar: arma de fogo — use o disparo da parte Armas de Fogo (v1.2.0), com recarga e Falha de Pólvora (GAS p. 56–58).");
+      return null;
+    }
+    const penalidade = (inimigoProximo ? -3 : 0) + (-2 * Math.max(0, incrementosAlcance));
+    const difAlvo = this._difContraAlvo();
+    return this.rollAtaque("cd", {
+      difAlvo,
+      danoBase: this._danoBaseArmaDistancia(item),
+      label: "Disparar",
+      bonusPrecisao: penalidade,
+      nota: `Disparar (LB p. 262${incrementosAlcance > 0 ? "; GAS p. 86" : ""}): ${inimigoProximo ? "−3 por inimigo em combate próximo. " : ""}${incrementosAlcance > 0 ? `−${2 * incrementosAlcance} por ${incrementosAlcance} incremento(s) de 50% do alcance. ` : ""}Recarregar a arma é uma ação parcial.`
+    });
+  }
+
+  /**
+   * Fintar (LB p. 263): ação padrão; teste de Agilidade contra a
+   * Prontidão do alvo (teste resistido — Dif 9 + Prontidão). Sucesso:
+   * o alvo fica Fintado (−2 na defesa contra o próximo ataque
+   * corporal ou técnica de toque, até o fim do próximo turno de quem
+   * fintou). Pode conceder a finta a um aliado. Só 1 finta por
+   * rodada por jogador, contra 1 inimigo.
+   */
+  async rollFintar({ paraAliado = false, prontidaoAlvo = null } = {}) {
+    const prontidao = typeof prontidaoAlvo === "number" ? prontidaoAlvo : this._prontidaoAlvo();
+    if (prontidao === null || prontidao === undefined) {
+      ui.notifications.warn("Fintar: mire no alvo (ou informe a Prontidão dele) — a Dif é 9 + Prontidão do alvo (LB p. 263).");
+      return null;
+    }
+    const dif = difFintar(prontidao);
+    const res = await this.rollTeste(this.precisaoAtributo("agi"), "Fintar (Agilidade contra Prontidão)", dif);
+    if (res.sucesso) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Fintar — alvo fintado",
+        content: `<p>O alvo fica <strong>Fintado</strong>: −2 de precisão na defesa dele contra o próximo ataque corporal ou técnica de toque, até o fim do próximo turno${paraAliado ? " — a finta foi concedida a um aliado (ele recebe o benefício)" : ""}. Marque a condição Fintado no alvo (LB p. 263).</p>`,
+        messageMode: "public"
+      });
+    }
+    return res;
+  }
+
+  /**
+   * Golpe de Misericórdia (LB p. 263): ação completa; 1 ataque
+   * corporal ou à distância contra alvo indefeso ou paralisado —
+   * acerto crítico automático (grau 4). A vítima testa Vigor Dif 10;
+   * se falhar, morre ou é nocauteada (à escolha do atacante).
+   * Capangas não têm direito ao teste. O efeito que deixava a vítima
+   * indefesa acaba imediatamente após o golpe.
+   * O teste de ataque ainda é rolado (2d8 + precisão, sem defesa —
+   * o alvo indefeso não se defende): erro crítico (2–3) falha, como
+   * em qualquer teste (LB p. 250). Sem erro crítico, o acerto é
+   * crítico automático, grau 4.
+   */
+  async rollGolpeMisericordia({ tipo = "cc", danoArma = 0 } = {}) {
+    const hab = tipo === "cd" ? "cd" : "cc";
+    const estado = this._alvoDesprevenidoOuIndefeso();
+    if (estado === false) {
+      ui.notifications.warn("Golpe de Misericórdia: o alvo mirado não está marcado como Indefeso (ou paralisado) — a manobra só vale contra alvo indefeso ou paralisado (LB p. 263).");
+    } else if (estado === null) {
+      ui.notifications.warn("Golpe de Misericórdia: nenhum alvo mirado — mire no alvo antes de usar.");
+    }
+    const danoBase = hab === "cd" ? this.danoBaseDistancia(danoArma) : this.danoBaseCorporal(danoArma);
+    const res = await this.rollTeste(this.habilidadeEfetiva(hab), `Golpe de Misericórdia (${hab === "cd" ? "Combate à Distância" : "Combate Corporal"})`, null);
+    if (res.erroCritico) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Golpe de Misericórdia — erro crítico",
+        content: "<p>Erro crítico (2–3): o golpe falha, como em qualquer teste (LB p. 250).</p>",
+        messageMode: "public"
+      });
+      return { ...res, danoFinal: 0 };
+    }
+    const danoFinal = danoBase * 4;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Golpe de Misericórdia — acerto crítico automático",
+      content: `<p>Acerto crítico automático: dano base ${danoBase} × grau 4 = <strong>${danoFinal}</strong> de dano.</p><p>A vítima testa Vigor Dif 10: se falhar, morre ou é nocauteada, à escolha do atacante. Capangas não têm direito ao teste. O efeito que deixava a vítima indefesa (ou paralisada) acaba imediatamente após o golpe (LB p. 263).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: hab, danoFinal, grau: 4, critico: true } },
+      messageMode: "public"
+    });
+    return { ...res, danoFinal, grauEfetivo: 4 };
+  }
+
+  /**
+   * Investida (LB p. 263–264): ação completa; Corrida (Atletismo,
+   * mínimo de 3 m em linha reta) + 1 ataque corporal ou manobra
+   * especial (Atropelar, Derrubar ou Empurrar). +1 de precisão no
+   * ataque; −1 na defesa até o início do próximo turno. Não pode ser
+   * usada com técnicas de toque, salvo se a técnica disser o contrário.
+   * Combate Defensivo não combina com o +1 da Investida (LB p. 58–60)
+   * — com a postura defensiva E Combate Defensivo, o +1 não entra.
+   */
+  async rollInvestida({ manobra = "ataque", danoArma = 0, armaId = "", armaPermite = false, espadaLeveMediana = false, flanqueando = false, tamanhoAlvo = 0, defesaAlvo = "esquiva" } = {}) {
+    const semBonusInvestida = this.temAptidao("combateDefensivo") && this.postura() === "defensiva";
+    const bonusInvestida = semBonusInvestida ? 0 : 1;
+    const notaInvestida = `Investida (LB p. 263–264): Corrida (Atletismo, mín. 3 m em linha reta) + ataque. ${bonusInvestida ? "+1 de precisão no ataque" : "Sem o +1 da Investida — Combate Defensivo não combina com bônus de precisão (LB p. 58–60)"}; −1 na defesa até o início do próximo turno.`;
+    if (manobra === "ataque") {
+      const difBase = this._difContraAlvo();
+      const difAlvo = difBase === null ? null : difBase - (flanqueando ? 1 : 0);
+      return this.rollAtaque("cc", {
+        difAlvo,
+        danoBase: this.danoBaseCorporal(danoArma),
+        label: "Investida — ataque corporal",
+        bonusPrecisao: bonusInvestida,
+        nota: notaInvestida
+      });
+    }
+    if (!["atropelar", "derrubar", "empurrar"].includes(manobra)) {
+      ui.notifications.warn("Investida: escolha um ataque corporal ou uma manobra especial (Atropelar, Derrubar ou Empurrar) — LB p. 263–264.");
+      return null;
+    }
+    return this.rollManobraEspecial(manobra, { armaId, armaPermite, espadaLeveMediana, investida: true, bonusInvestida, flanqueando, tamanhoAlvo, defesaAlvo, notaExtra: notaInvestida });
+  }
+
+  /**
+   * Lançar Projétil (LB p. 264): ação padrão; ataque à distância com
+   * projétil (teste de CD) — mesmo em combate próximo. −3 contra um
+   * alvo que tenha um inimigo adjacente a ele. Com a mesma quantidade
+   * de projéteis na outra mão, o Dano de Arma dobra (um só teste).
+   */
+  async rollLancarProjetil(item, { inimigoAdjacente = false, duasMaos = false } = {}) {
+    if (!item) {
+      ui.notifications.warn("Lançar Projétil: escolha o projétil (kunai, shuriken) no HUD (LB p. 264).");
+      return null;
+    }
+    const danoArma = item.system?.danoArma ?? 0;
+    const danoBase = danoBaseLancarProjetil(this.atributo("des"), danoArma, duasMaos);
+    const difAlvo = this._difContraAlvo();
+    return this.rollAtaque("cd", {
+      difAlvo,
+      danoBase,
+      label: "Lançar Projétil",
+      bonusPrecisao: inimigoAdjacente ? -3 : 0,
+      nota: `Lançar Projétil (LB p. 264): ${inimigoAdjacente ? "−3 — o alvo tem um inimigo adjacente a ele. " : ""}${duasMaos ? "Mesma quantidade de projéteis na outra mão: Dano de Arma dobrado. " : ""}A quantidade mínima de projéteis é da tabela da arma; os projéteis podem ser divididos entre alvos.`
+    });
+  }
+
+  /**
+   * Rebater Projétil (LB p. 264): defesa (ação parcial). Ao ser alvo
+   * de um ataque com projéteis, rebata com a mesma quantidade de
+   * projéteis: teste de CD contra o teste de ataque do oponente.
+   * Pré-requisitos: aptidão Saque Rápido; não pode ser usada se o
+   * oponente tiver mais Destreza que você.
+   */
+  async rollRebaterProjetil({ desOponente = null } = {}) {
+    if (!this.temAptidao("saqueRapido")) {
+      ui.notifications.warn("Rebater Projétil: exige a aptidão Saque Rápido (LB p. 264).");
+      return null;
+    }
+    if (typeof desOponente === "number" && desOponente > this.atributo("des")) {
+      ui.notifications.warn("Rebater Projétil: não pode ser usada — o oponente tem mais Destreza que você (LB p. 264).");
+      return null;
+    }
+    return this.rollTeste(this.habilidadeEfetiva("cd"), "Rebater Projétil (CD contra o teste de ataque do oponente)", null);
+  }
+
+  /**
+   * Evadir (LB p. 266–267; GAS p. 86 revisão *): defesa (ação de
+   * movimento). Teste resistido de LM contra o ataque. Sucesso: o
+   * personagem se desloca durante a defesa, sem sofrer ataque
+   * oportuno do defensor original. Não pode ser usada se o personagem
+   * já se deslocou na rodada. Se o teste de LM falhar, além de sofrer
+   * o ataque, o deslocamento é interrompido. Revisão do Guia: pode ser
+   * feita puramente por reflexos/velocidade, com 2d8 + Esquiva (não a
+   * Reação de Esquiva).
+   */
+  async rollEvadir({ usarEsquiva = false } = {}) {
+    const hab = usarEsquiva ? "esq" : "lm";
+    const res = await this.rollTeste(this.habilidadeEfetiva(hab), usarEsquiva ? "Evadir (2d8 + Esquiva — GAS p. 86)" : "Evadir (LM contra o ataque)", null);
+    // Teste resistido: o mestre compara o total com o teste de ataque
+    // do inimigo. Só o erro crítico é fracasso certo (LB p. 250).
+    if (res.erroCritico) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Evadir — erro crítico",
+        content: "<p>Erro crítico (2–3): além de sofrer o ataque, o deslocamento é interrompido (e não conta no limite de deslocamento — LB p. 266–267).</p>",
+        messageMode: "public"
+      });
+    }
+    return res;
+  }
+
+  /**
+   * Anular Técnica (LB p. 266–267): defesa (ação padrão). Revida a
+   * técnica inimiga com um ataque idêntico ou apropriado: só técnicas
+   * que causem dano e usem as regras de Ninpou podem ser anuladas. A
+   * diferença de nível entre as técnicas não pode passar de 1. A ação
+   * e o custo de chakra da defesa são gastos ANTES do teste de LM.
+   * Não é possível usar meta-aptidões nesta manobra, nem usá-la contra
+   * poderes sob efeito de meta-aptidões.
+   * O método debita o chakra da técnica de revide e rola o teste de
+   * LM; o revide em si é rolado depois, com o botão do jutsu.
+   */
+  async rollAnularTecnica(jutsuItem, { nivelInimigo = null } = {}) {
+    if (!jutsuItem) {
+      ui.notifications.warn("Anular Técnica: escolha a técnica de revide no HUD (LB p. 266–267).");
+      return null;
+    }
+    const tipoDano = (jutsuItem.system?.danoBaseTipo ?? "").toLowerCase();
+    if (tipoDano !== "ninpou") {
+      ui.notifications.warn("Anular Técnica: só técnicas que usem as regras de Ninpou podem ser anuladas (LB p. 266–267).");
+      return null;
+    }
+    const nivelProprio = jutsuItem.system?.nivelUsado ?? 0;
+    if (nivelInimigo === null || nivelInimigo === undefined) {
+      ui.notifications.warn("Anular Técnica: informe o nível da técnica inimiga — a diferença de nível não pode passar de 1 (LB p. 266–267).");
+      return null;
+    }
+    const validacao = validarAnularTecnica(nivelProprio, nivelInimigo);
+    if (!validacao.ok) {
+      ui.notifications.warn(validacao.aviso);
+      return null;
+    }
+    const custo = nivelProprio;
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(`Anular Técnica: chakra insuficiente — a técnica de revide custa ${custo} de chakra (pago antes do teste de LM, LB p. 266–267).`);
+      return null;
+    }
+    const res = await this.rollTeste(this.habilidadeEfetiva("lm"), `Anular Técnica (LM contra a técnica inimiga — revide: ${jutsuItem.name})`, null);
+    // Teste resistido: o mestre compara o total do LM com o teste de
+    // ataque da técnica inimiga. Se o LM venceu, o revide é rolado.
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Anular Técnica — revide",
+      content: `<p>Compare o total do LM com o teste de ataque da técnica inimiga. Se o LM venceu, role o revide com o jutsu <strong>${jutsuItem.name}</strong> (Nv ${nivelProprio}). Não é possível usar meta-aptidões nesta manobra (LB p. 266–267).</p>`,
+      messageMode: "public"
+    });
+    return res;
+  }
+
+  /**
+   * Superar Técnica (LB p. 266–267): defesa (ação de movimento,
+   * imediatamente após um Anular bem-sucedido). Mesmo tipo de alcance
+   * da técnica anulada. Se o dano base da sua técnica for maior que o
+   * da técnica inimiga (aplicando as vantagens elementais), faça um
+   * teste de acerto da técnica com −3 de penalidade. Sucesso: causa
+   * ao inimigo dano base igual à diferença dos danos das técnicas.
+   */
+  async rollSuperarTecnica({ teste = "cd", danoBaseProprio = 0, danoBaseInimigo = 0, elemento = "", elementoOponente = "", excecao = null } = {}) {
+    const proprio = valorComConfrontoElemental(danoBaseProprio, elemento, elementoOponente, excecao);
+    const inimigo = valorComConfrontoElemental(danoBaseInimigo, elementoOponente, elemento, excecao);
+    const validacao = danoSuperarTecnica(proprio.valor, inimigo.valor);
+    if (!validacao.ok) {
+      ui.notifications.warn(`${validacao.aviso} (sua: ${proprio.valor}, inimiga: ${inimigo.valor} — LB p. 266–267).`);
+      return null;
+    }
+    const hab = teste === "cc" ? "cc" : "cd";
+    const difAlvo = this._difContraAlvo();
+    // O dano base causado é a diferença dos danos das técnicas — o
+    // dano de arma da técnica já entra na diferença, não de novo.
+    return this.rollAtaque(hab, {
+      difAlvo,
+      danoBase: validacao.danoBase,
+      label: "Superar Técnica",
+      bonusPrecisao: -3,
+      nota: `Superar Técnica (LB p. 266–267): dano base = diferença dos danos (${proprio.valor} − ${inimigo.valor} = ${validacao.danoBase}).`
+    });
+  }
+
+  /**
+   * Defender com Técnica (LB p. 266–267): defesa. Vence o teste
+   * resistido de LM contra o uso de um poder inimigo e bloqueia/
+   * defende com qualquer técnica defensiva disponível, conforme
+   * descrito no poder/efeito. A ação e o custo de chakra da técnica
+   * defensiva são gastos ANTES do teste de LM.
+   */
+  async rollDefenderComTecnica({ tecnica = "", custoChakra = 0 } = {}) {
+    if (custoChakra > 0 && !(await this.gastarChakra(custoChakra))) {
+      ui.notifications.warn(`Defender com Técnica: chakra insuficiente — a técnica defensiva custa ${custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267).`);
+      return null;
+    }
+    const res = await this.rollTeste(this.habilidadeEfetiva("lm"), `Defender com Técnica (LM contra o uso do poder inimigo${tecnica ? ` — ${tecnica}` : ""})`, null);
+    // Teste resistido: o mestre compara o total do LM com o teste do
+    // poder inimigo. Se o LM venceu, a técnica defensiva bloqueia.
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Defender com Técnica — defesa",
+      content: `<p>Compare o total do LM com o teste do poder inimigo. Se o LM venceu, a técnica defensiva${tecnica ? ` <strong>${tecnica}</strong>` : ""} bloqueia/defende o poder inimigo, conforme descrito no poder/efeito (LB p. 266–267).</p>`,
+      messageMode: "public"
+    });
+    return res;
+  }
+
+  /**
+   * Manobras especiais (LB p. 267–268): Agarrar, Atropelar, Derrubar,
+   * Desarmar e Empurrar. Teste de CC −2 contra a defesa do alvo
+   * (9 + ESQ do alvo); alvo maior: +1 na defesa por categoria acima
+   * da sua; flanqueando: −1 na defesa do alvo. O −2 é removido por
+   * Lutador (desarmado), Guerreiro (categoria da arma), Espadachim
+   * (espada leve/mediana, exceto Agarrar) ou arma que permita a
+   * manobra (ajusteManobraEspecial). Atropelar só existe com Investida.
+   */
+  async rollManobraEspecial(id, { armaId = "", armaPermite = false, espadaLeveMediana = false, investida = false, bonusInvestida = 1, flanqueando = false, tamanhoAlvo = 0, defesaAlvo = "esquiva", notaExtra = "" } = {}) {
+    const detalhes = manobraPorId(id);
+    if (!detalhes || !["agarrar", "atropelar", "derrubar", "desarmar", "empurrar"].includes(id)) {
+      ui.notifications.warn(`Manobra especial desconhecida: ${id}.`);
+      return null;
+    }
+    if (id === "atropelar" && !investida) {
+      ui.notifications.warn("Atropelar só pode ser usada com a manobra Investida (LB p. 267–268) — use o botão Investida com a manobra Atropelar.");
+      return null;
+    }
+    const arma = armaId ? ([...(this.items ?? [])].find((i) => i.id === armaId) ?? null) : null;
+    if (armaId && !arma) {
+      ui.notifications.warn("Manobra especial: a arma escolhida não foi encontrada na ficha — rolando desarmado.");
+    }
+    const ajuste = ajusteManobraEspecial({
+      manobraId: id,
+      armado: !!arma,
+      categoriaArma: arma?.system?.categoria ?? "",
+      armaPermite,
+      temLutador: this.temAptidao("lutador"),
+      temGuerreiro: this.temAptidao("guerreiro"),
+      categoriasGuerreiro: this._categoriasAptidao("guerreiro"),
+      temEspadachim: this.temAptidao("espadachim"),
+      espadaLeveMediana
+    });
+    const difBase = this._difContraAlvo();
+    const difAlvo = difBase === null ? null : difBase + Math.max(0, tamanhoAlvo) - (flanqueando ? 1 : 0);
+    const bonusPrecisao = ajuste.ajuste + (investida ? bonusInvestida : 0);
+    const resultado = await this.rollAtaque("cc", {
+      difAlvo,
+      danoBase: 0,
+      label: `${detalhes.nome} (manobra especial)`,
+      bonusPrecisao,
+      nota: `${ajuste.nota}${investida ? " Investida: +1 de precisão (LB p. 263–264)." : ""}${flanqueando ? " Flanqueando: −1 na defesa do alvo (LB p. 263)." : ""}${tamanhoAlvo > 0 ? ` Alvo maior: +${tamanhoAlvo} na defesa (LB p. 267–268).` : ""}${notaExtra ? ` ${notaExtra}` : ""}`
+    });
+    const acertou = difAlvo === null ? !resultado.erroCritico : resultado.sucesso;
+    if (!acertou) {
+      if (id === "atropelar") {
+        const desfecho = defesaAlvo === "esquiva" || defesaAlvo === "antecipar"
+          ? "O alvo saiu da frente com Esquiva ou Antecipar e evita a manobra (LB p. 268)."
+          : defesaAlvo === "bloqueio"
+            ? "O alvo venceu com Bloqueio: continua de pé e detém o avanço (LB p. 268)."
+            : "Outras defesas aplicam os efeitos descritos nelas (LB p. 268) — confirme com o mestre.";
+        await ChatMessage.create({
+          speaker: ChatMessage.getSpeaker({ actor: this }),
+          flavor: "Atropelar — defesa do alvo venceu",
+          content: `<p>${desfecho}</p>`,
+          messageMode: "public"
+        });
+      }
+      return resultado;
+    }
+    const diferenca = difAlvo === null ? null : resultado.roll.total - difAlvo;
+    let efeito = "";
+    if (id === "agarrar") {
+      const difs = difEscaparAgarrar(this.habilidade("cc"), this.atributo("for"));
+      efeito = `<p><strong>Agarrar</strong> — a vítima fica <strong>Impedida</strong>: não pode se deslocar, ataque e defesa debilitados, sem Esquiva/Antecipar contra ataques de área (defesa fixa 9). Marque a condição Impedido na vítima.</p><p>Escapar: ação padrão, teste resistido de CC ou de Força, ou Escapar (Dif ${difs.porCC} por CC ou ${difs.porForca} por Força, à escolha do atacante). Manter: ação padrão por turno, mãos ocupadas, lento, arrasta a vítima; soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação (LB p. 267–268).</p>`;
+    } else if (id === "atropelar") {
+      efeito = "<p><strong>Atropelar</strong> — o alvo cai (Caído) e você avança. Marque a condição Caído no alvo (LB p. 268).</p>";
+    } else if (id === "derrubar") {
+      efeito = "<p><strong>Derrubar</strong> — o alvo cai (Caído). Marque a condição Caído no alvo. A queda normalmente não causa dano (LB p. 268).</p>";
+    } else if (id === "desarmar") {
+      const distancia = diferenca === null ? null : distanciaDesarme(diferenca);
+      efeito = `<p><strong>Desarmar</strong> — o item cai${distancia === null ? "" : ` a <strong>${distancia} m</strong> do portador (3 m + 1 m por 4 de diferença)`}. Apanhar o item é uma ação parcial (LB p. 268).</p>`;
+    } else if (id === "empurrar") {
+      const distancia = diferenca === null ? null : distanciaEmpurrar(diferenca);
+      efeito = `<p><strong>Empurrar</strong> — o alvo é empurrado <strong>${distancia === null ? "1 m" : `${distancia} m`}</strong> (1 m + 1 m por 4 de diferença). Você deve avançar junto com o alvo, até o limite do seu deslocamento (LB p. 268).</p>`;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `${detalhes.nome} — efeito`,
+      content: efeito,
+      messageMode: "public"
+    });
+    return resultado;
+  }
+
+  /**
+   * Escapar do Agarrar (LB p. 267–268): ação padrão; teste resistido
+   * de CC ou de Força, ou Escapar (Dif 4 + CC ou 7 + Força do
+   * agarrador, à escolha do atacante). `metodo`: "cc" | "forca" |
+   * "escapar"; `base`: "cc" | "forca" (só para Escapar).
+   */
+  async rollEscaparAgarrar({ metodo = "cc", base = "cc", ccAtacante = null, forcaAtacante = null } = {}) {
+    if (metodo === "escapar") {
+      const valor = base === "forca" ? forcaAtacante : ccAtacante;
+      if (typeof valor !== "number") {
+        ui.notifications.warn("Escapar do Agarrar: informe o CC ou a Força do agarrador (a Dif é 4 + CC ou 7 + Força, LB p. 267–268).");
+        return null;
+      }
+      const dif = difEscaparAgarrar(ccAtacante ?? 0, forcaAtacante ?? 0)[base === "forca" ? "porForca" : "porCC"];
+      return this.rollTeste(this.pericia("escapar"), `Escapar do Agarrar (Escapar — Dif ${dif})`, dif);
+    }
+    if (metodo === "forca") {
+      return this.rollTeste(this.precisaoAtributo("for"), "Escapar do Agarrar (Força resistida)", null);
+    }
+    return this.rollTeste(this.habilidadeEfetiva("cc"), "Escapar do Agarrar (CC resistido)", null);
+  }
+
+  /**
+   * Manter o Agarrar (LB p. 267–268): ação padrão por turno, mãos
+   * ocupadas, lento, arrasta a vítima; soltar é ação livre. Só texto
+   * no chat — o jogador marca a manutenção.
+   */
+  async rollManterAgarrar() {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Manter o Agarrar",
+      content: "<p><strong>Manter o Agarrar</strong> (LB p. 267–268): ação padrão por turno, mãos ocupadas, lento, arrasta a vítima. Soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação.</p>",
+      messageMode: "public"
+    });
+    return { sucesso: true };
+  }
+
+  /**
+   * Acerto no agarrador (LB p. 267–268): ataques corpo a corpo,
+   * projéteis ou técnicas de alvo único que errarem o agarrado têm
+   * 50% de chance de acertar o agarrador — role 1d8: 4 ou menos acerta
+   * (o atacante mantém o mesmo teste de acerto e o agarrador tem
+   * direito a uma ação defensiva).
+   */
+  async rollAcertoAgarrador() {
+    const roll = new Roll("1d8", this.getRollData());
+    await roll.evaluate();
+    const total = roll.dice[0]?.total ?? 0;
+    const acerta = total <= 4;
+    await roll.toMessage({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `Acerto no agarrador (1d8: ${total}) — ${acerta ? "acerta o agarrador" : "não acerta o agarrador"}`,
+      messageMode: "public"
+    });
+    return { total, acerta };
+  }
+
+  /**
+   * Passo Seguro (LB p. 265): ação de movimento; um passo de
+   * exatamente 1 m em qualquer direção, sem provocar ataques
+   * oportunos. Máximo de 1 por rodada; segue o limite de deslocamento.
+   */
+  async rollPassoSeguro() {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Passo Seguro",
+      content: "<p><strong>Passo Seguro</strong> (LB p. 265): 1 m em qualquer direção, sem provocar ataques oportunos. Máximo de 1 por rodada; se já se deslocou no turno, não pode dar o Passo Seguro.</p>",
+      messageMode: "public"
+    });
+    return { sucesso: true };
+  }
+
+  /**
+   * Preparar (LB p. 265–266): ação padrão; define uma ação e um
+   * gatilho. Quando o gatilho acontece, a ação preparada é executada
+   * como reação (os testes ainda são rolados). Se o gatilho não
+   * acontecer até o próximo turno, a ação preparada se perde.
+   */
+  async rollPreparar({ acao = "", gatilho = "" } = {}) {
+    if (!acao.trim() || !gatilho.trim()) {
+      ui.notifications.warn("Preparar: informe a ação preparada e o gatilho (LB p. 265–266).");
+      return null;
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Preparar",
+      content: `<p><strong>Preparar</strong> (LB p. 265–266): ação <strong>${acao}</strong> quando <strong>${gatilho}</strong>. Quando o gatilho acontecer, a ação é executada como reação (os testes ainda são rolados). Se o gatilho não acontecer até o próximo turno, a ação preparada se perde.</p>`,
+      messageMode: "public"
+    });
+    return { sucesso: true, acao, gatilho };
+  }
+
+  /**
+   * Sacar Arma ou Objeto (LB p. 266): ação parcial. Armas de
+   * arremesso: várias de uma vez (normalmente 3 por mão). Duas armas
+   * com Ambidestria: 1 ação. Munição: ação parcial — ou ação livre,
+   * se sacar a arma de disparo no mesmo turno. Apanhar outro objeto:
+   * ação de movimento. Entregar um objeto: ação de movimento + sacar.
+   */
+  async rollSacarArma({ oQue = "arma ou objeto" } = {}) {
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Sacar Arma ou Objeto",
+      content: `<p><strong>Sacar Arma ou Objeto</strong> (LB p. 266): ${oQue} sacado (ação parcial). Armas de arremesso: várias de uma vez (normalmente 3 por mão). Duas armas com Ambidestria: 1 ação. Munição: ação parcial — ou ação livre, se sacar a arma de disparo no mesmo turno. Apanhar outro objeto: ação de movimento. Entregar um objeto: ação de movimento + sacar.</p>`,
+      messageMode: "public"
+    });
+    return { sucesso: true };
+  }
+
+  /**
+   * Recuar (LB p. 261–262): ação completa; afasta-se do inimigo
+   * usando o deslocamento normal, sem sofrer ataque oportuno.
+   */
+  async rollRecuar() {
+    const base = this.system?.derivados?.deslocamento ?? 10 + Math.ceil((this.atributo("agi") ?? 0) / 2);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Recuar",
+      content: `<p><strong>Recuar</strong> (LB p. 261–262): afasta-se do inimigo usando o deslocamento normal (até <strong>${base} m</strong>), sem sofrer ataque oportuno.</p>`,
+      messageMode: "public"
+    });
+    return { sucesso: true, distancia: base };
+  }
+
+  /**
+   * Jutsus do personagem que dão o efeito Criar Arma: Ninpou, Doton
+   * ou Suiton com nível usado ≥ 2 (LB p. 95–96).
+   */
+  jutsusCriarArma() {
+    return this.jutsus().filter((j) => {
+      const el = (j.system?.elemento ?? "").toLowerCase();
+      return ["ninpou", "doton", "suiton"].includes(el) && (j.system?.nivelUsado ?? 0) >= 2;
+    });
+  }
+
+  /**
+   * Criar Arma (LB p. 95–96): ação Parcial, custo 1 de chakra
+   * (+1 se criar kousens já preparadas nas Fuuma Shurikens), sem
+   * selos. Cria uma arma simples ou marcial leve/longa/mediana/
+   * arremesso (exceto Kage Fushä, Lâmina Reta, Leque Gigante), com o
+   * dano da versão comum — a Tabela de Armas (LB p. 137) não está na
+   * base, então o dano de arma da arma criada começa em 0 e o jogador
+   * preenche. Um uso cria armas/munições para um compartimento.
+   * Disponibilidade (nível do poder, categoria, arma de fogo) é
+   * verificada em criarArmaValidar — sem o nível/aptidão, o efeito
+   * não existe para aquele uso: avisa e não cria.
+   * @param {object} jutsuItem Item de jutsu (Ninpou/Doton/Suiton, Nv ≥ 2).
+   * @param {{nomeArma:string, categoria:string, pesada?:boolean, tamanhoAcimaMedio?:boolean, armaFogo?:boolean, comKousen?:boolean, danoArma?:number}} opts
+   * @returns {Promise<object|null>} O item de equipamento criado.
+   */
+  async rollCriarArma(jutsuItem, { nomeArma = "Arma criada", categoria = "Mediana", pesada = false, tamanhoAcimaMedio = false, armaFogo = false, comKousen = false, danoArma = 0 } = {}) {
+    const b = this.bonusManobras();
+    const nivelPoder = jutsuItem?.system?.nivelUsado ?? 0;
+    const validacao = criarArmaValidar({
+      nivelPoder, categoria, pesada, tamanhoAcimaMedio, armaFogo,
+      temUsarPolvora: this.temUsarPolvora(),
+      nomeArma, temFuumaCriadas: b.fuumaShurikenCriadas
+    });
+    if (!validacao.ok) {
+      for (const aviso of validacao.avisos) ui.notifications.warn(aviso);
+      return null;
+    }
+    const comKousenReal = comKousen && b.fuumaShurikenCriadas && b.fuumaShurikenKousen
+      && (nomeArma ?? "").toLowerCase().includes("fuuma shuriken");
+    if (comKousen && !comKousenReal) {
+      ui.notifications.warn("Kousens preparadas nas Fuuma Shurikens: exige Criar Arma +1 de chakra e as aptidões Fuuma Shuriken Criadas e Fuuma Shuriken Kousen (GAS p. 23–30) — criando sem as kousens.");
+    }
+    const custo = 1 + (comKousenReal ? 1 : 0);
+    if (!(await this.gastarChakra(custo))) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    const solido = categoria !== "Arremesso" && !armaFogo;
+    const duracao = solido ? "Permanente (arma sólida e rígida)" : "Sustentada (arma não-sólida; desfaz-se se sair da mão do usuário)";
+    const criado = await this.createEmbeddedDocuments("Item", [{
+      name: nomeArma,
+      type: "equipamento",
+      img: "icons/svg/sword.svg",
+      system: {
+        descricao: `Arma criada com o efeito Criar Arma (${jutsuItem?.name ?? "jutsu"} Nv ${nivelPoder}). Duração: ${duracao}. Recebe as vantagens e fraquezas do elemento usado, inclusive a dureza adicional (sem o bônus de dano do elemento). Permite Bloqueio contra técnicas/efeitos do tipo projétil.${comKousenReal ? " Kousens já preparadas (não ocupam compartimentos de kousens)." : ""}`,
+        tipo: "Arma criada (Criar Arma)",
+        categoria,
+        quantidade: 1,
+        danoArma: Number(danoArma) || 0,
+        alcance: 0,
+        compartimentos: 1,
+        todo: "Dano de arma = versão comum (Tabela de Armas, LB p. 137) — preencher manualmente, pois a tabela não está na base."
+      }
+    }]);
+    const item = criado?.[0] ?? null;
+    await ChatMessage.create({
+      content: `<p><strong>Criar Arma</strong> — ${nomeArma} criada (${categoria}${pesada ? ", pesada" : ""}${armaFogo ? ", arma de fogo" : ""}${comKousenReal ? ", com kousens preparadas" : ""}). Custo: ${custo} de chakra. Duração: ${duracao}. Um uso cria armas/munições suficientes para preencher um compartimento (LB p. 95–96).</p>`,
+      speaker: ChatMessage.getSpeaker({ actor: this })
+    });
+    return item;
+  }
 }
 
 /** Item do Shinobi no Sho (jutsu, equipamento, talento). */
@@ -280,17 +4978,62 @@ export class ShinobiItem extends Item {
    * rola o ataque com o dano base do tipo informado no item.
    * Sem chakra suficiente, nada é debitado nem rolado.
    */
-  async usar() {
+  /**
+   * Usa um jutsu/hijutsu (cobra chakra/Vitalidade e rola o teste).
+   * @param {{elementoOponente?:string}} opts elementoOponente: elemento
+   *   da técnica oposta no confronto (LB p. 90) — escolhido pelo
+   *   jogador no HUD (o sistema não sabe sozinho qual técnica o
+   *   oponente está usando para se defender/anular). Sem ele, o
+   *   confronto não se aplica.
+   */
+  async usar(opts = {}) {
     const actor = this.actor;
     if (!actor) {
       ui.notifications.warn("Este item não pertence a um personagem.");
       return false;
     }
+    // v1.2.0 — Arma de fogo: usar o equipamento dispara com ele
+    // (teste de CD, dano, recarga e Falha de Pólvora em rollDisparo).
+    if (this.type === "equipamento" && (this.system?.armaFogoId ?? "")) {
+      await actor.rollDisparo(this);
+      return true;
+    }
+    // v1.3.0 — Ferramenta Shinobi Utilitária: usar o equipamento usa
+    // a ferramenta (ataque de CD p/ Boleadeira/Rede; efeito no chat
+    // p/ bombas, Estrepes e Tarja — ver rollUsarFerramenta).
+    if (this.type === "equipamento" && (this.system?.ferramentaId ?? "")) {
+      await actor.rollUsarFerramenta(this);
+      return true;
+    }
     if (this.type !== "jutsu" && this.type !== "hijutsu") return true;
 
     const sys = this.system;
+    // v2.3.0 — Selos de mão (LB p. 86): o selo é um pré-requisito — a
+    // técnica usa selos ou não (campo `selos` do jutsu, padrão: sim).
+    // Se o ator não pode fazer selos (Amputado sem Mestre dos Selos +
+    // Prestidigitação 14; Modo/Forma Bijuu; mãos ocupadas), a técnica
+    // nem começa: avisa e retorna antes de gastar chakra. Aplica-se só
+    // a itens do tipo jutsu — hijutsus não têm campo `selos` no schema
+    // (a regra vive no texto da mecânica, ex.: "sem selos") — TODO.
+    if (this.type === "jutsu" && (sys.selos ?? true)) {
+      const selos = actor.podeFazerSelos();
+      if (!selos.pode) {
+        ui.notifications.warn(`Não é possível usar ${this.name}: ${selos.motivo}`);
+        return false;
+      }
+    }
     const nivel = this.type === "hijutsu" ? (sys.nivel ?? 0) : (sys.nivelUsado ?? 0);
-    const custo = (sys.custoChakra ?? 0) > 0 ? sys.custoChakra : nivel;
+    // v2.7.0 — Poderes comuns (LB p. 91–123; GAS p. 48–55): o item jutsu
+    // carrega o `efeitoId` do catálogo (PODERES_COMUNS); o custo vem do
+    // efeito (nível usado, fixo, 2+nível, 3×nível ou "variavel" — nesse
+    // caso o jogador paga o que o texto descreve; o custo debitado aqui
+    // é 0 e o aviso sai no chat).
+    const efeito = this.type === "jutsu" ? efeitoComumPorId(sys.efeitoId ?? "") : null;
+    let custo = (sys.custoChakra ?? 0) > 0 ? sys.custoChakra : nivel;
+    if (efeito) {
+      const custoEfeito = custoChakraEfeito(efeito, nivel);
+      custo = custoEfeito === null ? 0 : custoEfeito;
+    }
     const ok = await actor.gastarChakra(custo);
     if (!ok) {
       ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
@@ -300,11 +5043,83 @@ export class ShinobiItem extends Item {
     // Jinchuuriki (H1 p. 22–52): ao ativar Manto ou Modo Bijuu, dano na
     // Vitalidade = nível usado; Presença e Forma não causam dano (salvo
     // transformação forçada). O custoVitalidade do item é o débito.
+    // v2.1.0 — Controle Total (H1 p. 23): sem dano na Vitalidade em
+    // nenhum modo — o custoVitalidade não é debitado. Cura da Raposa
+    // sem Controle Total (H1 p. 51): custos e danos na Vitalidade
+    // pelo uso do poder são reduzidos à metade.
     if ((sys.custoVitalidade ?? 0) > 0) {
-      await actor.gastarVitalidade(sys.custoVitalidade);
+      let custoVit = sys.custoVitalidade;
+      if (this.type === "hijutsu" && (this.name ?? "").trim().toLowerCase() === "jinchuuriki") {
+        if (actor.temControleTotal()) {
+          custoVit = 0;
+        } else if (actor.bijuuJinchuuriki()?.id === "kyuubi" && (actor.jinchuuriki().nivel ?? 0) >= 2) {
+          custoVit = Math.ceil(custoVit / 2);
+        }
+      }
+      if (custoVit > 0) await actor.gastarVitalidade(custoVit);
     }
 
+    // v2.7.0 — rotas próprias dos poderes comuns: Iryou (cura por turno)
+    // e In'yu Shoumetsu (cura instantânea) não rolam ataque — o custo de
+    // chakra do Iryou já foi debitado acima; o In'yu cobra o próprio
+    // custo (1 por 2 de Vit) dentro de rollInyuShoumetsu.
+    if (efeito) {
+      if (efeito.id === "iryouCura" || efeito.id === "shousen") {
+        await actor.rollCuraIryou(nivel);
+        return true;
+      }
+      if (efeito.id === "inyuShoumetsu") {
+        await actor.rollInyuShoumetsu(opts?.danoRecebido ?? 0);
+        return true;
+      }
+    }
+
+    // v2.2.0 — Confronto de Elementos (LB p. 90): o elemento do poder
+    // usado vem do campo `elemento` do jutsu; poderes das Bijuus usam
+    // o elemento do poder (ex.: Yonbi Youton → youton, com a exceção
+    // de desvantagem contra Suiton); hijutsus sem campo `elemento`
+    // resolvem pela exceção do nome (Jiton II, Sabaku, Névoa).
+    const elementoOponente = normalizarElemento(opts?.elementoOponente);
+    const bijuuPoder = poderBijuuPorNome(this.name);
+    const elemento = bijuuPoder
+      ? (elementoDoPoderBijuu(bijuuPoder.id) ?? normalizarElemento(sys.elemento))
+      : normalizarElemento(sys.elemento);
+    const excecaoConfronto = bijuuPoder
+      ? (excecaoConfrontoElemental(bijuuPoder.id) ?? excecaoConfrontoPorNome(this.name))
+      : excecaoConfrontoPorNome(this.name);
+    const confronto = elementoOponente
+      ? confrontoElementalComExcecao(elemento, elementoOponente, excecaoConfronto)
+      : "neutro";
+    // Nome exibido no confronto: o elemento, ou o nome do poder quando
+    // ele não tem elemento próprio (ex.: Jiton — a exceção vem do nome).
+    const nomeConfronto = elemento ? nomeElemento(elemento) : this.name;
+    const notaConfronto = (elementoOponente && confronto !== "neutro")
+      ? (confronto === "desvantagem"
+        ? `Confronto de Elementos (LB p. 90): ${nomeConfronto} em desvantagem contra ${nomeElemento(elementoOponente)} — dureza e dano reduzidos pela metade.`
+        : `Confronto de Elementos (LB p. 90): ${nomeConfronto} tem vantagem sobre ${nomeElemento(elementoOponente)} — a dureza e o dano do oponente são reduzidos pela metade (o mestre aplica no lado dele).`)
+      : "";
+
     const teste = sys.habilidadeTeste || "nenhum";
+    // v2.3.0 — Teste de Combate Próximo (LB p. 40; LB p. 87): técnica de
+    // alcance à distância usada com um inimigo no alcance corpo-a-corpo
+    // (normalmente 1 m) exige teste de Concentração (Dif 3 + nível de CC
+    // do inimigo de maior precisão) — ou −3 de precisão no teste de CD,
+    // à escolha do jogador. O teste vem DEPOIS do gasto de chakra: se
+    // falhar, a técnica falha e os custos pagos são perdidos (LB p. 40).
+    // Vale para CD e para técnicas sem teste de acerto de alcance à
+    // distância (Pessoal/Toque não precisam — o inimigo já está perto).
+    // CC (toque/corpo-a-corpo) também não precisa: o corpo-a-corpo é o
+    // alcance normal dele. O jogador marca "combate próximo" no HUD.
+    let bonusPrecisaoCombateProximo = 0;
+    if (opts?.combateProximo) {
+      const alcance = (sys.alcance ?? "").trim().toLowerCase();
+      const alcanceDistancia = alcance !== "" && alcance !== "pessoal" && alcance !== "toque";
+      if (teste === "cd" || (teste === "nenhum" && alcanceDistancia)) {
+        const cp = await actor.rollTesteCombateProximo(opts.ccInimigo ?? 0, { aceitarMenos3: !!opts.aceitarMenos3 });
+        if (!cp.usarMenos3 && !cp.passou) return false;
+        if (cp.usarMenos3) bonusPrecisaoCombateProximo = -3;
+      }
+    }
     if (teste === "cc" || teste === "cd") {
       // Dif do alvo = 9 + precisão do alvo (LB p. 249). Contra Esquiva,
       // Dif = 9 + ESQ do alvo (LB p. 255–256). Se houver um token
@@ -318,13 +5133,76 @@ export class ShinobiItem extends Item {
       if (sys.danoBaseTipo === "corporal") danoBase = actor.danoBaseCorporal(sys.danoArma ?? 0);
       else if (sys.danoBaseTipo === "distancia") danoBase = actor.danoBaseDistancia(sys.danoArma ?? 0);
       else if (sys.danoBaseTipo === "fixo") danoBase = sys.danoFixo ?? 0;
-      else danoBase = actor.danoBaseNinpou(nivel);
-      await actor.rollAtaque(teste, { difAlvo, danoBase, label: this.name });
+      else if (efeito) {
+        // v2.7.0 — dano do efeito comum (LB p. 91–123): o dano "comum"
+        // usa danoBaseNinpou (que já soma Capacidade, salvo efeito
+        // exclusivo); os demais códigos usam danoBaseEfeitoComum + o
+        // bônus de dano do elemento (Fuuton/Katon +2, Raiton +1),
+        // exceto Meteoros, Colisão de Ondas e Rasengan Elemental.
+        if (efeito.dano === "comum") {
+          danoBase = actor.danoBaseNinpou(nivel, !efeito.exclusivo);
+        } else {
+          danoBase = danoBaseEfeitoComum(efeito.id, nivel, actor.atributo("esp"));
+          if (!["meteoros", "colisaoDeOndas"].includes(efeito.id) && !efeito.exclusivo) danoBase += bonusDanoElemento(elemento);
+        }
+        // Chakra no Mesu: dano letal 2 por nível usado (LB p. 120–121).
+        if (efeito.id === "chakraNoMesu") danoBase = 2 * nivel;
+      } else {
+        danoBase = actor.danoBaseNinpou(nivel);
+        // v2.0.0 — Yonbi Youton (GAS p. 102): todo efeito causa +2 de dano.
+        if (bijuuPoder?.id === "yonbiYouton") danoBase += 2;
+      }
+      // v2.2.0 — em desvantagem, o dano base cai pela metade
+      // (arredonda para cima, regra geral de arredondamento, LB).
+      let notaDanoConfronto = notaConfronto;
+      if (confronto === "desvantagem") {
+        const antes = danoBase;
+        danoBase = valorComConfrontoElemental(danoBase, elemento, elementoOponente, excecaoConfronto).valor;
+        notaDanoConfronto = `Confronto de Elementos (LB p. 90): ${nomeConfronto} em desvantagem contra ${nomeElemento(elementoOponente)} — dano base reduzido pela metade (${antes} → ${danoBase}).`;
+      }
+      // v2.7.0 — Rasengan Elemental (LB p. 123): dano colateral — o
+      // usuário sofre o dano base com grau 1 (o mestre aplica; Senpou
+      // Rasengan evita o colateral).
+      const notaEfeito = efeito?.id === "rasenganElemental"
+        ? "Rasengan Elemental (LB p. 123): dano colateral — o usuário sofre o dano base com grau 1 (o mestre aplica; Senpou Rasengan evita). Explosão de 10 m ao redor do alvo direto."
+        : "";
+      await actor.rollAtaque(teste, { difAlvo, danoBase, label: this.name, poder: this.name, notaConfronto: notaDanoConfronto, bonusPrecisao: bonusPrecisaoCombateProximo, nota: notaEfeito });
     } else {
+      // Técnica sem teste de acerto (ex.: defensiva): o confronto
+      // vale para a dureza — a dureza padrão do poder é nível usado +
+      // Espírito÷2 (LB p. 91–95); em desvantagem, cai pela metade.
+      let conteudoExtra = "";
+      if (notaConfronto) {
+        conteudoExtra = `<p>${notaConfronto}</p>`;
+        if (confronto === "desvantagem") {
+          const durezaPadrao = actor.danoBaseNinpou(nivel, false);
+          const durezaEfetiva = valorComConfrontoElemental(durezaPadrao, elemento, elementoOponente, excecaoConfronto).valor;
+          conteudoExtra += `<p>Dureza padrão do poder ${durezaPadrao} (nível + Espírito÷2, LB p. 91) → <strong>${durezaEfetiva}</strong> com a desvantagem.</p>`;
+        }
+      }
+      // v2.7.0 — informação do efeito comum: resistência, Dif de Magen,
+      // dureza do poder (Doton +2) e custo variável.
+      if (efeito) {
+        if (efeito.poderId === "magen") {
+          const dif = difResistenciaMagen(nivel, actor.atributo("int"));
+          conteudoExtra += `<p>Genjutsu (LB p. 233): o alvo testa Inteligência contra Dif <strong>${dif}</strong> (9 + nível + Inteligência ÷ 2; capanga +3). Toque: CC, Dif ${8 + 2 * nivel}. Notar a partir do 2º turno; cancelar com Kai ou dano ≥ dobro do custo de chakra do genjutsu.</p>`;
+        } else if (efeito.resistencia) {
+          const dif = difResistenciaEfeito(efeito, nivel, actor.atributo("esp"));
+          conteudoExtra += `<p>Resistência: teste de ${efeito.resistencia.teste} contra Dif <strong>${dif}</strong> (${efeito.fonte}).</p>`;
+        }
+        if (efeito.custo === "variavel") {
+          conteudoExtra += `<p>Custo de chakra variável — pague o que o texto do efeito descreve (${efeito.fonte}); o sistema não debitou chakra por este uso.</p>`;
+        }
+        if (!notaConfronto && ["barreira", "prisaoDeAgua", "nevoa", "nuvem"].includes(efeito.id)) {
+          const dureza = durezaPoderComum(efeito.poderId, nivel, actor.atributo("esp"));
+          const extra = poderComumPorId(efeito.poderId)?.durezaAdicional ? " + 2 (Doton)" : "";
+          conteudoExtra += `<p>Dureza do poder: <strong>${dureza}</strong> (nível + Espírito ÷ 2${extra}, ${efeito.fonte}).</p>`;
+        }
+      }
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
         flavor: `${this.name} — ${custo} de Chakra`,
-        content: sys.descricao || "",
+        content: (sys.descricao || "") + conteudoExtra,
         flags: { "shinobi-no-sho": { itemId: this.id, custoChakra: custo } },
         messageMode: "public"
       });

@@ -1,0 +1,19 @@
+{{!-- templates/hud/aptidoes.hbs — parte "aptidoes" do HUD: só as aptidões DE COMBATE do personagem --}}
+{{!-- A mecânica completa vive na ficha/item — aqui só o uso em combate (efeito + valor). --}}
+<section class="hud-aptidoes" aria-label="{{localize "SHINOBI.Hud.Aptidoes"}}">
+  <h2>{{localize "SHINOBI.Hud.Aptidoes"}}</h2>
+  {{#if aptidoes.length}}
+    <ul class="item-list">
+      {{#each aptidoes as |apt|}}
+      <li class="item">
+        <span class="item-nome">{{apt.name}}{{#if apt.categoria}} — {{apt.categoria}}{{/if}}{{#unless (eq apt.nivel 1)}} (Nv {{apt.nivel}}){{/unless}}</span>
+        <span class="item-custo">{{apt.fonte}}</span>
+      </li>
+      <li class="ajuda">{{apt.efeito}}{{#if apt.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{apt.todo}}</em>{{/if}}</li>
+      {{/each}}
+    </ul>
+    <p class="ajuda">{{localize "SHINOBI.Hud.AptidoesNota"}}</p>
+  {{else}}
+    <p>{{localize "SHINOBI.Hud.SemAptidoes"}}</p>
+  {{/if}}
+</section>

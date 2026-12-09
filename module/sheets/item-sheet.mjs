@@ -6,6 +6,8 @@
  * ---------------------------------------------------------------------------
  */
 
+import { APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS } from "../config.mjs";
+
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
@@ -24,6 +26,15 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     context.system = this.item.system;
+    // v1.1.0 — Aptidões de Combate: catálogo p/ o datalist do campo aptidão.
+    context.aptidoesCombate = APTIDOES_COMBATE;
+    // v1.2.0 — Armas de Fogo: catálogo p/ o datalist do campo arma de fogo;
+    // Saika Ikki entra no mesmo datalist de aptidões (são talentos restritos).
+    context.aptidoesSaika = APTIDOES_SAIKA_IKKI;
+    context.armasFogo = ARMAS_DE_FOGO;
+    // v1.3.0 — Ferramentas Shinobi Utilitárias: catálogo p/ o datalist
+    // do campo ferramenta utilitária.
+    context.ferramentas = FERRAMENTAS_UTILITARIAS;
     return context;
   }
 

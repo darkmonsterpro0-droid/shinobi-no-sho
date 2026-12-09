@@ -1,14 +1,1446 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 1.0.0 — NOVA LINHA (base v0.4.0 renumerada; quebra total de compatibilidade)
+**Versão:** 2.8.0 — Incremento Fechar os TODOs dos hijutsus
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
 **Manifesto de instalação:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/system.json
 **Escopo desta base:** planilha Ficha SnS 2.1e, abas **Principal, Poderes e
-Aptidões, Inventário** + incremento **Hijutsu** (todos os hijutsus).
-Fora desta base: Databook, Cartel de Missões, Kuchiyose, Kugutsu,
-Configurações (TODO futuro — ver abaixo).
+Aptidões, Inventário** + incremento **Hijutsu** (todos os hijutsus) +
+incremento **Aptidões de Combate** (todas as aptidões de combate) +
+incremento **Armas de Fogo** (5 armas de fogo + munição e as 7 aptidões
+restritas Saika Ikki) + incremento **Ferramentas Shinobi Utilitárias**
+(9 ferramentas da lista GAS p. 59 + Tampões de Ouvido da tabela GAS
+p. 70; Bomba de Fumaça e Tarja Explosiva do Livro Básico) +
+incremento **Manobras Avaliar/Auxiliar + Criar Arma/Kousen**
+(manobras Avaliar e Auxiliar Aliado, GAS p. 86; Prestar Ajuda, LB
+p. 37; Desarme à Distância e Flechada no Joelho, GAS p. 32–33;
+efeito Criar Arma, LB p. 95–96; manobras da Kousen, LB p. 132) +
+incremento **Shinobi** (o ator shinobi — criação guiada pelos 11
+passos, validação de pontos e limites como aviso, evolução por NC
+com prévia dos pontos ganhos e botão "Subir NC", LB p. 18–32, 53–55, 126) +
+incremento **Kuchiyose** (o poder Kuchiyose e a ficha da invocação —
+23 espécies, LB p. 224–232; GAS p. 46–47; H1; H2) +
+incremento **Kugutsu** (a marionete como ator — 20 dispositivos, 6
+aptidões restritas, Kurohigi/Shirohigi/Akahigi/Hitokugutsu, H2
+p. 85–103; planilha, aba KUGUTSU) +
+incremento **Databook** (a página do Databook — Mapa de Poder com
+radar de 8 eixos, escala 0–5, Biografia e Curiosidades; planilha,
+aba DATABOOK) +
+incremento **Configurações** (a aba Configurações — regras opcionais
+do GAS p. 88–99 como toggles, padrão desligado, e ativações
+automáticas por posse de hijutsu/aptidão/clã; planilha, aba
+CONFIGURAÇÕES) +
+incremento **Poderes das Bijuus para não-Jinchuurikis** (regra
+opcional, toggle padrão desligado — 5 poderes: Aoi Katon, Sanbi
+Suiton, Yonbi Youton, Gobi Futton, Rokubi Suiton, com acesso às
+aptidões do Tensai/Genialidade; GAS p. 99–108; LB p. 241–244) +
+incremento **Jinchuuriki completo** (tabelas de benefícios por
+nível das 9 Bijuu e nível do Controle Total de cada uma, técnicas
+gerais e efeitos exclusivos; H1 p. 22–52) +
+incremento **Ciclo de vantagens elementais** (tabela Suiton >
+Katon > Fuuton > Raiton > Doton > Suiton, com dureza e dano pela
+metade em desvantagem, exceções descritas nos livros e confronto
+escolhido no HUD; LB p. 90) +
+incremento **Selos de mão** (selos como pré-requisito — a técnica
+usa selos ou não; Impedir Selos e Seguir Passo do Samurai, Teste de
+Combate Próximo e Selos Rápidos do Mestre dos Selos; a lista dos 12
+selos por nome NÃO CONSTA nos livros; LB p. 86, 40; H1 p. 77–78) +
+incremento **Hijutsus e clãs divididos por livro** (os 45 hijutsus e
+19 clãs organizados por livro-fonte — Livro Básico 4.1.b, Guia
+Avançado (10 Anos), Livro de Hijutsus 4.1.b e Livro de Hijutsus Vol
+2 (2026) — em 4 compêndios; atualizações posteriores, como o
+Tensai, como UMA só entrada, com a versão atualizada valendo).
+Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+incremento **Hijutsus e clãs divididos por livro** (os 45 hijutsus e
+19 clãs organizados por livro-fonte — Livro Básico 4.1.b, Guia
+Avançado (10 Anos), Livro de Hijutsus 4.1.b e Livro de Hijutsus Vol
+2 (2026) — em 4 compêndios; atualizações posteriores, como o
+Tensai, como UMA só entrada, com a versão atualizada valendo) +
+incremento **Samurai completo** (as 7 aptidões restritas restantes
+do hijutsu Samurai — Espadachim, Sabre Samurai, Iaido, Yojinbo,
+Issen, Iaigiri e Armadura Samurai — com Lâmina/Corte de Chakra,
+Corte Rápido, Yojinbo, Hadan, Iaigiri, Aparar Lâmina e a Armadura
+de Batalha Samurai; H1 p. 75–78) +
+incremento **Manobras de combate restantes** (o catálogo completo
+das manobras do Livro Básico p. 261–268 — comuns, previsões e
+especiais — com posturas (Lutar na Defensiva / Defesa Total),
+Flanquear, Fintar, Agarrar, Derrubar, Desarmar, Empurrar,
+Investida, Disparar e Lançar Projétil com rolagens, e o −2 das
+manobras especiais valendo de verdade (Lutador, Guerreiro,
+Espadachim e arma que permite a manobra); LB p. 261–268; GAS p. 86) +
+incremento **Poderes comuns do Livro Básico** (10 poderes, 74
+efeitos — Ninpou, 5 elementos, Fuuinjutsu, Iryou Ninjutsu, Rasengan
+e Magen — com dano/Dif/dureza comuns e pré-requisitos como aviso;
+LB p. 91–123; GAS p. 48–55) +
+incremento **Fechar os TODOs dos hijutsus** (303 efeitos por nível
+catalogados dos 45 hijutsus e 19 clãs, com fonte livro+página,
+mostrados na ficha e no HUD, e validação de nível como aviso;
+35 dos 63 TODOs fechados, 28 permanecem porque a regra não
+consta — LB, GAS, H1, H2).
+Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.8.0 (incremento Fechar os TODOs dos hijutsus — LB, GAS, H1, H2)
+
+**O que entrou (só fechar os TODOs dos campos `todo` dos hijutsus
+e clãs; nenhum módulo novo; nada que funcionava na v2.7.0 foi
+refeito):**
+- **Levantamento completo:** 63 TODOs nos campos `todo` de
+  `HIJUTSU_DETALHES` (44) e `CLA_DETALHES` (19). Destes, **35
+  foram fechados** nesta versão (todo vazio) e **28 permanecem**
+  como TODO explícito porque a regra não consta nos livros — a
+  lista completa está em `TABELA-REGRAS.md`.
+- **Catálogo de efeitos `EFEITOS_HIJUTSU` / `EFEITOS_CLA` (303
+  efeitos, 38 hijutsus + 18 clãs):** cada efeito traz id, nome,
+  nível (null quando o livro não dá nível), ação, custo de chakra
+  (null quando o livro não informa), custo de Vitalidade,
+  descrição completa e fonte livro+página. Por fonte: Livro
+  Básico 87 efeitos (8 clãs + Dokujutsu, Hachimon, Hibon,
+  Versatilidade, Tensai, Jinchuuriki, Samurai), Hijutsus 4.1.b
+  65 efeitos (6 clãs + Juuinka, Kamijutsu, Nintaijutsu, Rinnegan,
+  Senninka), Vol 2 p. 7–62 65 efeitos (Shimura, Hoshigakure,
+  Bakuton, BukiSenmon, Choujuu Giga, Daikiga, Gorudogumo,
+  Hebinomichi, Jashin, Jingokuon, Jiongu), Vol 2 p. 63–135 +
+  Guia 68 efeitos (Jiton II, Kakuran Tensai, Jinton, Kibaku
+  Nendo, Kuroi Kaminari, Mateki, Mei, Nan no Kaizou, Ranton,
+  Rinbo: Hengoku, Shakuton, Shouton, Souma, Tessenjutsu, Zetsu,
+  Senjutsu, Aoi Katon), Uchiha + Uzumaki 18 efeitos (LB p.
+  180–195). Arquivo gerado `module/efeitos-hijutsu.mjs`
+  (gerador `gerar-efeitos-hijutsu.mjs`, pesquisas em
+  `pesquisa-v280-a.json` … `pesquisa-v280-e.json`).
+- **Destaques fechados:** técnicas do Jiongu (Membros
+  Esticáveis, Tentáculo de Fios, Hasukonsutoraku, Costura de
+  Membros — H2 p. 53–62); os 8 portões do Hachimon (LB p.
+  210–212); Rinbo: Hengoku completo (H2 p. 124–127); Armadura a
+  Vapor e Soprador de Bolhas transcritos na mecânica (H1 p. 43,
+  46); Desarme Agressivo confirmado no livro (LB p. 70);
+  Kagura Shingan fechado — a LB p. 193 remete à p. 213, que não
+  traz regras próprias (a p. 213 é o capítulo do Jinchuuriki);
+  corresponde à aptidão Sensor (LB p. 273); Garra Felina 7+
+  confirmado que NÃO consta (GAS p. 100–102 só lista Aoi Katon
+  4, 5 e 6); Sarutobi confirmado sem poderes próprios (LB p.
+  173).
+- **Ficha (aba Clã/Hijutsu):** cada hijutsu do ator mostra os
+  efeitos catalogados (nome, nível, ação, custo, fonte,
+  descrição) em lista expansível, com aviso dos efeitos acima do
+  nível do item; o clã escolhido mostra os seus efeitos; o
+  catálogo por livro mostra a contagem de efeitos de cada
+  entrada.
+- **HUD (parte "poderes"):** cada hijutsu mostra os efeitos
+  (nome, nível, ação, custo, fonte) em lista expansível, com
+  "acima do nível do item" nos efeitos de nível maior que o do
+  item. O uso continua pelo botão Rolar (`usar()`); nenhum
+  efeito ganhou botão próprio — os efeitos são texto com custo,
+  como no livro.
+- **Validação como aviso (nunca bloqueio):** `validarHijutsu()`
+  agora avisa também os efeitos acima do nível do item (ex.:
+  Hachimon Nv 1 avisa os portões 2–8). A regra clã OU hijutsu
+  (LB p. 29) continua igual.
+- **Compêndios por livro regenerados:** as 45 entradas dos 4
+  compêndios agora trazem o texto dos efeitos no campo
+  `efeitos` (38 entradas com efeitos; 7 sem efeitos
+  catalogados: Kuchiyose, Magen, Sanbi/Yonbi/Gobi/Rokubi Suiton
+  e Kugutsu — ver TODOs). `_id`s preservados; gerador em
+  `gerar-hijutsus.mjs`.
+- **O que NÃO entrou (TODO explícito, 28 campos):** custos de
+  chakra que o livro não informa (Mina Explosiva, efeitos
+  exclusivos de Mei e Ranton, Prisão Cristalina/Aprimorar/
+  Labirinto do Shouton, criação da sombra do Rinbo, Badalar do
+  Sino e Osekkai, Ouro Reluzente do Jiton II, Golem de Pedra do
+  Jinton); custos variáveis registrados como null (nível do
+  poder — Nara, Yamanaka, Kibaku Nendo, Jinton, Zetsu); níveis
+  que o livro não lista (Shikakyu Nv 4; Kagejutsu Nv 2 e 7;
+  Shindenshin Nv 2 e 4); Marionete Morta (manual — H2 p.
+  99–100); pré-requisitos do Seguir Passo (não listados — H1
+  p. 78, confirmar com o mestre); "dominar o par de técnicas do
+  Mangekyou" (não definido — LB p. 192); significado das
+  "Opções 1 e 2" do Uzumaki (não explicado — LB p. 193);
+  Congelamento do Shouton (regras em H1 p. 18, fora do Vol 2);
+  Maximizar do Jinton (sem regras nas p. 71–76); Jashinista
+  Experiente (sem efeito mecânico — H2 p. 45); ficha da Bijuu
+  solta (fora de escopo — H1 p. 23); Garra Felina 7+ e bônus do
+  Manto (confirmado que não consta / o jogador aplica).
+
+**Verificação:** `node --check` nos 8 `.mjs` OK; JSONs válidos;
+`node ~/workspace/shinobi-no-sho/test-v280.mjs` — 2267 pass, 0
+fail; regressões v2.7.0–v0.4.0 só com as falhas conhecidas por
+desenho (asserts de versão antiga, pack `hijutsus.db` removido
+na v2.4.0, contagem de packs/manobras de versões posteriores).
+
+## CHANGELOG — v2.7.0 (incremento Poderes comuns do Livro Básico — LB p. 91–123; GAS p. 48–55)
+
+**O que entrou (só os poderes comuns do Livro Básico; os 7 jutsus
+básicos já estavam na v2.6.0 e NÃO foram refeitos; nenhum hijutsu
+ou clã entra — só as técnicas comuns):**
+- **Catálogo `PODERES_COMUNS` (10 poderes, 74 efeitos):** Ninpou
+  (17 efeitos LB p. 91–102 + 8 efeitos novos do GAS p. 48–55:
+  Dano Contínuo, Deslocamento a Vácuo, Projetar, Purificar,
+  Repelir, Cegante, Flutuar e Desastre), Doton (3, LB p. 103–104),
+  Fuuton (3, LB p. 105–106), Katon (2, LB p. 107–108), Raiton (3,
+  LB p. 109–110), Suiton (3, LB p. 111–113), Fuuinjutsu (11, LB
+  p. 114–119), Iryou Ninjutsu (4, LB p. 120–121), Rasengan (4, LB
+  p. 121–123) e Magen (16, LB p. 233–239). Cada efeito traz ação,
+  alcance, alvo, dano, duração, custo, selos, teste (CC/CD/nenhum),
+  resistência, evoluções, revisões do GAS e fonte livro+página.
+  Taijutsu NÃO tem poderes próprios no livro: é simulado pelas
+  aptidões de combate (manobras, LB p. 30) — não há poder
+  "Taijutsu" no catálogo.
+- **Números que entram nas rolagens:** dano comum do poder =
+  nível usado + Espírito ÷ 2 (LB p. 91); Dif do poder = 9 + nível
+  + Espírito ÷ 2; dureza comum = nível + Espírito ÷ 2 (+2 Doton);
+  bônus de dano do elemento: Fuuton +2, Katon +2, Raiton +1 (LB
+  p. 91); Canhão/Raio/Coluna = 2× nível; Flechas = 2 por projétil
+  (1 por nível); Descarga = metade do dano comum; Lâmina de Vento
+  = 1 por lâmina (1 por nível); Meteoros = 1 fixo por nível por
+  meteoro (sem dano base nem bônus); Colisão de Ondas = 10 fixo
+  (14 no Nv 8, 18 no Nv 10); Rasengan Básico = 2 + nível + Espírito
+  ÷ 2; Rasengan Completo = nível + Espírito; Desastre = 3× nível
+  (GAS p. 55); resistência de Magen = 9 + nível + Inteligência ÷ 2
+  (LB p. 233); cura do Iryou = nível + metade da Medicina (+1
+  Perito, +1 Perícia Inata; em si mesmo, metade até o Nv 3 — LB
+  p. 120); In'yu Shoumetsu = 1 de chakra por 2 de Vitalidade
+  curada (LB p. 121).
+- **Uso em combate (item jutsu com `efeitoId`):** o custo de
+  chakra vem do efeito (nível usado, fixo, 2+nível, 3×nível ou
+  "variável" — nesse caso o sistema não debita e o chat avisa para
+  pagar o que o texto descreve); o dano base vem do efeito (com o
+  bônus do elemento, salvo Meteoros, Colisão de Ondas e Rasengan
+  Elemental); Capacidade só vale para efeitos comuns (não para
+  efeitos exclusivos de elemento — LB p. 91); efeitos sem teste de
+  acerto postam a resistência no chat (teste e Dif); Magen posta a
+  Dif de Inteligência e a Dif de toque (CC, 8 + 2× nível); Barreira,
+  Prisão de Água, Névoa e Nuvem postam a dureza do poder; Rasengan
+  Elemental avisa o dano colateral (o usuário sofre o dano base
+  com grau 1 — o mestre aplica; Senpou Rasengan evita — LB
+  p. 123); Chakra no Mesu causa dano letal 2 por nível usado (LB
+  p. 120–121). Iryou (Cura e Shousen) cura o alvo mirado (ou o
+  próprio usuário) no fim do turno; In'yu Shoumetsu cura até o
+  limite do dano de UM ataque informado pelo jogador (1× por dia,
+  controle manual — padrão do sistema).
+- **Pré-requisitos como aviso (nunca bloqueio):**
+  `validarPoderesComuns()` verifica Fuuinjutsu (Int 6), Iryou
+  (Ninja Médico + Esp 6), Rasengan (Esp 8), Magen (Int 6 +
+  Fascinar, Miragem e Ilusão Profunda), Lâmina de Raios (Esp 8),
+  Arma Elétrica (exige Lâmina de Raios), Névoa (Lutar às Cegas ou
+  sensor), Flutuar (Maestria + Usar Arma: Leque Gigante),
+  Ninjutsu no Wana (Mecanismos 10), Chakra no Souin (Fuuinjutsu
+  7), Shishou Fuuin e Keiyaku Fuuin (Ocultismo 16), Shiki Fuujin
+  (Ocultismo 20), Rasengan Completo (Esp 14 ou 12 + Chakra
+  Expandido), Oodama Rasengan (Esp 16 ou 14 + Chakra Expandido +
+  Técnica Poderosa), Rasengan Elemental (Poder Rasengan 9),
+  Chakra no Mesu e In'yu Shoumetsu (Iryou 6) e Shousen (Iryou 7).
+  O nível do poder é lido do `nivelUsado` do item.
+- **Ficha (aba Poderes):** seção "Poderes Comuns (Livro Básico)"
+  com os 10 poderes (tipo, fonte, nº de efeitos, quantos estão na
+  ficha, pré-requisitos) e os avisos de pré-requisito. Ficha de
+  item jutsu: campo novo "Efeito comum (id do catálogo)".
+- **Compêndio `poderes-comuns.db` (14º pack):** os 74 efeitos como
+  itens jutsu (nome "Efeito (Poder)", rank pela tabela da p. 30,
+  `efeitoId`, descrição completa com evoluções, pré-requisitos,
+  resistências, revisões e TODOs); gerador em
+  `gerar-poderes-comuns.mjs`.
+- **O que NÃO entrou (TODO explícito):** duração exata da Barreira
+  (não consta — LB p. 96); nível base do Tremor (o efeito aparece
+  no bloco de Nv 2 do Doton, mas o Vulcão cita "Tremor Nv 4" — GAS
+  p. 103); tipo de teste para acertar o Algemar (não consta — LB
+  p. 98); uso do Rasengan como Bloqueio (não consta na análise —
+  LB p. 121–123); pré-requisito "elemento nível 2" do Rasengan
+  Elemental (não verificado automaticamente — o jogador confirma
+  na ficha); campo para o dano recebido no In'yu Shoumetsu (o HUD
+  e a ficha não têm onde informar o número — usa-se por macro,
+  `actor.rollInyuShoumetsu(dano)`, até existir o campo).
+
+**Verificação:** `node --check` nos 8 `.mjs` OK; JSONs válidos;
+`node ~/workspace/shinobi-no-sho/test-v270.mjs` — 61 pass, 0 fail.
+
+## CHANGELOG — v2.6.0 (incremento Manobras de combate restantes — LB p. 261–268; GAS p. 86)
+
+**O que entrou (só as manobras restantes; Avaliar, Auxiliar Aliado,
+Prestar Ajuda, Desarme à Distância, Flechada no Joelho, Amarrar,
+Puxar Projétil e Criar Arma já estavam na v1.4.0 e NÃO foram
+refeitas; nada da v2.5.0 foi refeito):**
+- **Catálogo completo `MANOBRAS_DETALHES` (28 entradas novas, total
+  36):** 18 comuns (Ataque Oportuno, Ataque Furtivo, Atrasar
+  Iniciativa, Deslocamento, Disparar, Fintar, Flanquear, Golpe de
+  Misericórdia, Golpear, Investida, Lançar Projétil, Rebater
+  Projétil, Lutar na Defensiva, Defesa Total, Passo Seguro,
+  Preparar, Sacar Arma ou Objeto, Recuar), 5 previsões (Antecipar,
+  Evadir, Anular Técnica, Superar Técnica, Defender com Técnica) e
+  5 especiais (Agarrar, Atropelar, Derrubar, Desarmar, Empurrar) —
+  cada uma com ação, teste, Dif, efeito e fonte livro+página. O
+  catálogo vive na ficha, aba Combate — o HUD só usa as manobras
+  em combate e não o duplica.
+- **Posturas (LB p. 265):** campo novo `system.postura`
+  ("nenhuma" | "defensiva" | "defesaTotal"). Lutar na Defensiva:
+  −3 no ataque corporal (−2 com Combate Defensivo) e +2 Esquiva;
+  Defesa Total: +3 Esquiva e +3 Antecipar (LM). O bônus de Esquiva
+  entra no ESQ derivado — a Dif do ataque contra o personagem já
+  inclui a postura. A postura dura até o início do próximo turno e
+  é encerrada no HUD.
+- **Números que entram nas rolagens:** Fintar (Agi contra
+  Prontidão do alvo — Dif 9 + Prontidão; Fintado: −2 na defesa);
+  Ataque Furtivo (alvo desprevenido: Dif 9 + ESQ − 3); Atrasar
+  Iniciativa (mínimo −10 − iniciativa); Disparar (−3 com inimigo
+  em combate próximo; −2 por incremento de 50% do alcance, GAS
+  p. 86); Lançar Projétil (−3 contra alvo com inimigo adjacente;
+  Dano de Arma dobrado com a mesma quantidade na outra mão);
+  Golpe de Misericórdia (acerto crítico automático, grau 4; vítima
+  testa Vigor Dif 10); Investida (+1 no ataque; −1 na defesa);
+  manobras especiais (CC −2; alvo maior +1 na defesa por
+  categoria; flanqueando −1); Desarmar (item cai a 3 m + 1 m por 4
+  de diferença); Empurrar (1 m + 1 m por 4 de diferença); Escapar
+  do Agarrar (Dif 4 + CC ou 7 + Força do agarrador); Anular
+  Técnica (diferença de nível ≤ 1; chakra pago antes do LM);
+  Superar Técnica (dano base = diferença dos danos, teste com −3).
+- **O −2 das manobras especiais vale de verdade** (antes ficava só
+  no texto das aptidões): `ajusteManobraEspecial()` remove o −2
+  com Lutador (desarmado), Guerreiro (arma na categoria escolhida),
+  Espadachim (espada leve/mediana, exceto Agarrar — H1 p. 76) ou
+  arma que permite a manobra; com Guerreiro E a arma já permitindo
+  a manobra, +1. O `todo` do Espadachim foi atualizado — o Desarme
+  Agressivo continua sem efeito nos livros (TODO).
+- **HUD — parte `manobras` ampliada:** postura (3 botões + estado
+  atual), Flanquear (caixa que tira 1 da defesa do alvo nos
+  ataques de CC), Ataque Oportuno (1/rodada), Ataque Furtivo,
+  Atrasar Iniciativa, Deslocamento (com terreno), Disparar,
+  Fintar (1/rodada, com Prontidão do alvo mirado), Golpe de
+  Misericórdia, Investida (ataque ou manobra especial), Lançar
+  Projétil, Rebater Projétil (só com Saque Rápido), Passo Seguro
+  (1/rodada), Preparar, Sacar Arma, Recuar, Evadir (LM ou 2d8 +
+  Esquiva, GAS p. 86), Anular Técnica (só jutsus Ninpou),
+  Superar Técnica (com elementos), Defender com Técnica (com
+  custo de chakra), manobras especiais (5 botões + controles de
+  arma, tamanho e defesa) e os botões do Agarrar (Escapar, Manter,
+  Acerto no agarrador — 1d8 ≤ 4). O botão Defender com Técnica da
+  parte Ações foi removido — a manobra agora vive na parte
+  Manobras, com os controles (técnica e custo de chakra) junto do
+  botão, sem duplicar.
+- **Ficha (aba Combate):** linha da postura atual e o catálogo
+  completo das 36 manobras (nome, ação, teste, Dif, efeito e
+  fonte). A ficha continua sem rolar as manobras — o uso em
+  combate é no HUD.
+- **Correção (fora do incremento, achada pelo checklist):** o pack
+  `jutsus` estava declarado em `system.json` desde a base, mas o
+  arquivo `packs/jutsus.db` não existia — o compêndio aparecia
+  quebrado no Foundry. Criado agora com os 7 jutsus básicos
+  gratuitos a todo Genin (Bunshin, Henge, Kai, Kawarimi, Kinobori,
+  Shunshin, Tadayou — LB p. 123–125), já definidos em
+  `JUTSUS_BASICOS`; gerador em `gerar-jutsus-basicos.mjs`. Nenhuma
+  regra nova — só o arquivo que faltava.
+- **O que NÃO entrou (TODO explícito):** a Tabela de Armas (LB
+  p. 137) — dano de arma e quantidade mínima de projéteis são
+  informados pelo jogador; a proficiência Usar Arma (−3 em arma
+  marcial sem a aptidão) é aplicada pelo jogador; o teste de
+  Atletismo da Corrida da Investida (LB p. 38) não é rolado — só o
+  ataque; a condição Impedido da vítima/do agarrador e a condição
+  Fintado são marcadas pelo jogador na ficha.
+
+## CHANGELOG — v2.5.0 (incremento Samurai completo — H1 p. 75–78)
+
+**O que entrou (só o Samurai completo; as 2 aptidões de selos já
+estavam na v2.3.0 e NÃO foram refeitas; nada da v2.4.0 foi refeito):**
+- **Catálogo `APTIDOES_SAMURAI` (7 aptidões restritas, H1
+  p. 76–78):** Espadachim (manobras especiais com espada leve ou
+  mediana sem o −2 no teste, exceto Agarrar; benefícios do Desarme
+  Agressivo; Aparar Lâmina [Des 10]), Sabre Samurai (pré-req CC 12;
+  Usar Arma Marcial para espadas, exceto pesadas; Especialista em
+  Espadas: +1 em CC com espadas; Lâmina de Chakra e Corte de
+  Chakra), Iaido (pré-req Des 8, Espadachim, Saque Rápido; Acuidade
+  com espada leve/mediana; katana sem Ambidestria +1 de dano;
+  Corte Rápido: Des no dano, Finta como ação livre), Yojinbo
+  (pré-req Des 10, Espadachim, Saque Rápido, Iaido, Ataque em
+  Movimento; Investida + sacar + atacar, +0,5 no grau, sem as
+  penalidades de defesa da Investida), Issen (pré-req Des 12, Esp
+  12, Sabre Samurai, Ambidestria; Corte de Chakra com duas espadas
+  dobra o Dano de Arma; Hadan), Iaigiri (pré-req Des 14,
+  Espadachim, Saque Rápido, Iaido; só como Golpe de Misericórdia,
+  +1 no grau — total 5) e Armadura Samurai (pré-req For 10 ou Vig
+  12; Usar Armaduras Pesadas + Armadura de Batalha Samurai).
+- **Regras gerais do hijutsu (H1 p. 75):** Restrição de Ninjutsu
+  (sem poder comum nem Aptidão Shinobi; sem Bunshin, Henge ou
+  Shunshin — o mestre pode retirar a restrição opcionalmente) e
+  Restrição de Manobra (algumas aptidões não podem ser usadas com
+  Aptidões de Manobra). Só o "sem Bunshin, Henge ou Shunshin" é
+  verificável pelo sistema (`validarSamurai()` — aviso); "poder
+  comum" e "Aptidão Shinobi" não têm campo que os distinga nos
+  itens — vivem como texto no hijutsu e no resumo da ficha.
+- **Números que entram nas rolagens:** Lâmina de Chakra (ação
+  parcial, sustentada, 3 de chakra, como Energizar); Corte de
+  Chakra (ação padrão, teste de CC, alcance curto 5 m + 1 m/Esp,
+  dano de ataque comum com a Lâmina, custo metade do Espírito —
+  arredonda para cima); Corte Rápido (Des no dano em vez de For;
+  katana sem Ambidestria +1 no dano base); Yojinbo (+0,5 no grau,
+  dano final arredondado para cima); Hadan (Corte de Chakra com a
+  nota de interrupção do movimento); Iaigiri (+1 no grau, total
+  5 no Golpe de Misericórdia); Acuidade do Iaido (CC = base + Des
+  com espada, quando o ator não tem Acuidade) e Especialista em
+  Espadas do Sabre Samurai (+1 em CC com espadas, sem acumular
+  com o Especialista comprado). O Dano de Arma da espada é
+  informado pelo jogador no HUD.
+- **HUD — parte nova `samurai`:** botões Lâmina de Chakra, Corte
+  de Chakra, Corte Rápido, Yojinbo, Hadan, Iaigiri e Aparar
+  Lâmina — cada um só aparece para quem tem a aptidão na ficha —
+  com os controles Dano de Arma da espada, "Lâmina de Chakra
+  ativa", "duas espadas (Issen)" e "katana". A Lâmina de Chakra
+  não tem estado guardado no ator (o código não usa flags de
+  ator): o jogador marca "Lâmina de Chakra ativa" no HUD quando
+  for usar o Corte de Chakra ou o Hadan; sem marcar, o Corte não
+  rola e nenhum chakra é gasto. Impedir Selos e Seguir Passo
+  continuam na parte "poderes" (v2.3.0).
+- **Ficha (aba Clã/Hijutsu):** bloco Samurai com as 9 aptidões
+  restritas (7 da v2.5.0 + 2 de selos da v2.3.0) e presença na
+  ficha (✓/—), as restrições do hijutsu, a nota da Armadura de
+  Batalha Samurai e os avisos de `validarSamurai()`. Os
+  pré-requisitos das 7 entram em `validarAptidoes()` (só aviso,
+  nunca bloqueio) — `aptidaoPorId`/`aptidaoPorNome` passam a
+  resolver também o catálogo Samurai, então as aptidões aparecem
+  na aba Aptidões com efeito e fonte.
+- **Armadura de Batalha Samurai no compêndio Equipamentos
+  (`packs/equipamentos.db`, 1 entrada):** armadura pesada, 600
+  Ryos, Absorção +20, Dureza de Corpo +2, penalidade 0 — sem a
+  aptidão Armadura Samurai, penalidade −5; até quatro espadas
+  (duas leves e duas medianas) sem penalidade; capacete +3 em
+  testes de resistência a veneno. O pack "equipamentos" já era
+  declarado em `system.json` (vazio até agora). Os
+  compartimentos "−3" do livro (a armadura libera 3
+  compartimentos) não cabem no schema (mínimo 0) — o item traz
+  0 e a regra vive na descrição. Gerador:
+  `gerar-armadura-samurai.mjs`.
+- **Arquivos alterados:** `system.json` (2.5.0),
+  `module/config.mjs` (`APTIDOES_SAMURAI`,
+  `aptidaoSamuraiPorId`, `aptidaoSamuraiPorNome`,
+  `alcanceCorteChakra`, `custoCorteChakra`,
+  `danoBaseCorteRapido`, `danoBaseCorteChakra`,
+  `danoFinalMeioGrau`, `ARMADURA_BATALHA_SAMURAI`,
+  `aptidaoPorId`/`aptidaoPorNome` com o catálogo Samurai,
+  entrada `samurai` em `HIJUTSU_DETALHES` com `mecanica` e
+  `todo` atualizados), `module/documents.mjs`
+  (`resumoSamurai`, `validarSamurai`, `_bonusPrecisaoEspada`,
+  `rollLaminaChakra`, `rollCorteChakra`, `rollCorteRapido`,
+  `rollYojinbo`, `rollHadan`, `rollIaigiri`, `rollApararLamina`,
+  `rollAtaque` com `ajusteGrau`/`motivoAjusteGrau`/`nota`,
+  Samurai no checklist de criação),
+  `module/hud/combat-hud.mjs` (parte `samurai`, 7 ações,
+  controles da parte), `module/sheets/actor-sheet.mjs`
+  (contexto `samurai`), `templates/actor-sheet.hbs` (bloco
+  Samurai na aba Clã/Hijutsu), `templates/hud/samurai.hbs`
+  (novo), `lang/pt-BR.json` (15 chaves novas),
+  `packs/hijutsus-hijutsus-4-1b.db` (entrada Samurai
+  regenerada), `packs/README.md`, `README.md`,
+  `TABELA-REGRAS.md`, `DECISOES-AUTOMACAO.md`.
+  **Arquivos criados:** `templates/hud/samurai.hbs`,
+  `packs/equipamentos.db`,
+  `gerar-armadura-samurai.mjs` (fora do sistema),
+  `test-v250.mjs` (na pasta do projeto, fora do sistema).
+- **TODOs desta versão:** efeito próprio do Desarme Agressivo
+  (benefício do Espadachim — não consta na análise, conferir LB
+  p. 56–83); pré-requisitos próprios do Seguir Passo (segue da
+  v2.3.0 — não listados em H1 p. 78); "poder comum" e "Aptidão
+  Shinobi" da Restrição de Ninjutsu não são verificáveis pelo
+  sistema (sem campo que os distinga); manobras especiais só
+  têm nome e ação — a remoção do −2 do Espadachim é aplicada
+  pelo jogador. Seguem os TODOs antigos (Combo de Elementos,
+  Resistência Maior, divergência Jounin/Sannin-Kage, lista dos
+  12 selos por nome).
+
+**Verificação:** `node --check` nos 8 `.mjs` OK; JSONs válidos;
+`test-v250.mjs` com **68 testes, 0 falha**; 500 chaves
+localize usadas, 0 faltando. **Não testado ao vivo no
+Foundry** (templates, CSS, ficha, HUD e o compêndio
+Equipamentos só validam no PC do Ricardo — teste de 5 passos
+abaixo).
+
+## CHANGELOG — v2.4.0 (incremento Hijutsus e clãs divididos por livro)
+
+**O que entrou (só a divisão por livro; nenhuma mecânica nova, nada
+da v2.3.0 foi refeito):**
+- **Cada hijutsu e cada clã agora tem livro de origem (`livro`) e
+  atualizações (`atualizacoes`) no catálogo** (`module/config.mjs` —
+  `HIJUTSU_DETALHES`, `CLA_DETALHES`, e as listas simples `HIJUTSUS`
+  e `CLAS`): Livro Básico 4.1.b (LB), Guia Avançado do Shinobi —
+  Edição 10 Anos SnS 2026 (GAS), Livro de Hijutsus 4.1.b (H1) e
+  Livro de Hijutsus Vol 2 (2026) (H2). Contagem: hijutsus — LB 9,
+  GAS 5, H1 6, H2 25 (total 45); clãs — LB 11, H1 6, H2 2 (total
+  19; nenhum clã nasce no GAS).
+- **Atualizações como UMA só entrada (regra do usuário):** quando um
+  hijutsu/clã tem atualização num livro posterior, não há entrada
+  duplicada — fica uma só, com a versão atualizada valendo, e a
+  atualização registrada no campo `atualizacoes` (tipo `revisao`,
+  `complemento` ou `substituicao`, com fonte). Entradas únicas com
+  atualização: **Tensai** (LB p. 241–244) — 6 complementos: Demônio
+  do Vento (H1 p. 7, Fuuma) e Lâmina da Lua (H1 p. 18, Yotsuki)
+  como Aptidões Especiais; Kakuran Taijutsu (H2 p. 69–71),
+  Relâmpago Negro (H2 p. 104) e Nan no Kaizou (H2 p. 113–115)
+  como novas Aptidões Especiais; Genialidade (GAS p. 99–108);
+  **Dokujutsu** — revisão GAS p. 8–9 (item marcado com *, GAS
+  p. 7: vale o texto do Guia); **Senjutsu** — revisão GAS p. 16–20
+  (Níveis 1–3); **Kuchiyose** — revisão GAS p. 10–12 (Macaco) +
+  novas espécies H2 p. 80–85 (Doninha, Marisco, Salamandra,
+  Tartaruga); **Jinchuuriki** — complemento H1 p. 22–52 (modos,
+  técnicas gerais, tabelas das 9 Bijuu, Controle Total);
+  **Jiton II** — substituição H2 p. 63 (substitui o Jiton, H1
+  p. 53; o Jiton antigo não está listado); **Uchiha** —
+  complemento H2 p. 11–13 (Izanagi/Izanami); **Uzumaki** —
+  complemento H2 p. 13–14 (Regeneração de Vigor); **Shimura** —
+  complemento H2 p. 7 (2ª opção de hijutsu: Tensai).
+- **4 compêndios por livro (o compêndio único
+  `packs/hijutsus.db` foi substituído):**
+  `hijutsus-livro-basico.db` (LB, 9),
+  `hijutsus-guia-avancado.db` (GAS, 5),
+  `hijutsus-hijutsus-4-1b.db` (H1, 6) e
+  `hijutsus-hijutsus-vol-2.db` (H2, 25). Os `_id` das entradas
+  são os mesmos da v0.4.0 (determinísticos pelo nome), e cada
+  entrada traz `system.livro` e `system.atualizacao` (texto
+  resumido das atualizações). O gerador
+  `gerar-hijutsus.mjs` agora escreve os 4 arquivos.
+  `system.json` passa a declarar 13 packs (era 10).
+- **Ficha (aba Clã/Hijutsu):** o catálogo agora aparece agrupado
+  por livro — "Livro Básico 4.1.b (9)", "Guia Avançado do
+  Shinobi — Edição 10 Anos SnS 2026 (5)", "Livro de Hijutsus
+  4.1.b (6)", "Livro de Hijutsus Vol 2 (2026) (25)" — e os clãs
+  também, por livro (LB 11, H1 6, H2 2). Cada entrada mostra a
+  atualização quando há. A ficha do item hijutsu ganhou os campos
+  **Livro** (datalist com os 4 livros) e **Atualização**. O HUD
+  não mudou — ele mostra os itens do ator, não o compêndio.
+- **Arquivos alterados:** `system.json` (2.4.0, 13 packs),
+  `module/config.mjs` (`LIVROS_FONTE`, `livro`/`atualizacoes` em
+  todas as 45 + 19 entradas, `hijutsusPorLivro()`,
+  `clasPorLivro()`, `gruposHijutsusPorLivro()`,
+  `gruposClasPorLivro()`, `nomeLivro()`, `textoAtualizacoes()`,
+  5 poderes Bijuu incluídos na lista `HIJUTSUS`),
+  `module/data/item.mjs` (campos `livro` e `atualizacao` no
+  `HijutsuData`), `module/sheets/actor-sheet.mjs` (contexto
+  `hijutsusPorLivro`/`clasPorLivro`),
+  `templates/actor-sheet.hbs` (catálogos agrupados por livro),
+  `templates/item-sheet.hbs` (campos Livro e Atualização),
+  `lang/pt-BR.json` (4 chaves novas; `HijutsuCatalogoNota`
+  corrigida de 38 para 45 hijutsus), `packs/README.md`,
+  `README.md`, `TABELA-REGRAS.md`, `DECISOES-AUTOMACAO.md`.
+  **Arquivos criados:** `packs/hijutsus-livro-basico.db`,
+  `packs/hijutsus-guia-avancado.db`,
+  `packs/hijutsus-hijutsus-4-1b.db`,
+  `packs/hijutsus-hijutsus-vol-2.db`, `test-v240.mjs` (na pasta
+  do projeto, fora do sistema). **Arquivo removido:**
+  `packs/hijutsus.db` (compêndio único, substituído pelos 4).
+- **TODOs desta versão:** nenhum novo — a divisão não cria
+  mecânica nova. Seguem os TODOs antigos (Samurai completo,
+  Combo de Elementos, Resistência Maior, divergência
+  Jounin/Sannin-Kage, lista dos 12 selos por nome).
+
+**Verificação:** `node --check` nos 8 `.mjs` OK; JSONs válidos;
+`test-v240.mjs` com **38 testes, 0 falha**; 485 chaves
+localize usadas, 0 faltando. **Não testado ao vivo no
+Foundry** (templates, CSS, ficha e os 4 compêndios só validam
+no PC do Ricardo — teste de 5 passos abaixo).
+
+## CHANGELOG — v2.3.0 (incremento Selos de mão — LB p. 86, 40; H1 p. 77–78)
+
+**Verificação feita nos livros ANTES de codificar (o usuário pediu
+para confirmar antes de levar como verdade):**
+- **(1) Aptidão que impede os selos do samurai: CONFIRMADA** —
+  "Impedir Selos" (H1 p. 77–78). Pré-requisitos: Destreza 14;
+  Espadachim; Saque Rápido; Iaido. Ação parcial: quando um inimigo
+  tentar realizar selos de mão dentro do alcance corpo-a-corpo, o
+  samurai saca a arma e o ataca imediatamente; o ataque não causa
+  dano e é automaticamente esquivado, mas impede os selos — a
+  técnica é interrompida e o inimigo não pode usar poderes/técnicas
+  dependentes de selos durante o turno (sem perder a ação).
+- **(2) Regra de combate próximo: CONFIRMADA** — LB p. 87 (alcance)
+  e LB p. 40 (perícia Concentração, Teste de Combate Próximo):
+  técnica de alcance à distância usada com um inimigo no alcance
+  corpo-a-corpo (normalmente 1 m) exige teste de Concentração (Dif
+  3 + nível de CC do inimigo de maior precisão); falhando, a técnica
+  falha e os custos pagos são perdidos. Opcionalmente, em vez do
+  teste, −3 de precisão no teste de CD (se a técnica tiver teste de
+  acerto). O mestre pode dispensar o teste se o inimigo próximo não
+  for uma ameaça.
+- **Lista dos 12 selos por nome: NÃO CONSTA em nenhum dos 4
+  livros.** O LB trata selos genericamente ("todo poder ou técnica
+  necessita de selos de mão ou outro tipo de gestos, a menos que a
+  descrição diga o contrário; é necessário ter ambas as mãos livres"
+  — LB p. 86) e as descrições trazem só o campo "Selos de Mão: Não"
+  quando a técnica dispensa selos. O único nome de selo que aparece
+  é o "meio selo do carneiro" (GAS p. 44). Por isso NÃO há catálogo
+  com os 12 nomes — os nomes seriam inventados (do anime), o que o
+  loop proíbe. O selo entra como **pré-requisito** (a técnica usa
+  selos ou não), que é a função dele no sistema.
+
+**O que entrou (só o módulo Selos de mão; nada da v2.2.0 foi
+refeito):**
+- **Selo como pré-requisito do jutsu:** o campo `selos` do Item
+  jutsu (já existia desde a base, com a caixa "Exige selos de mão"
+  na ficha do item) passa a ser lido no `usar()`: se o ator não
+  pode fazer selos, a técnica nem começa — avisa e retorna antes
+  de gastar chakra. O HUD mostra "selos" ou "sem selos" em cada
+  poder, e a aba Poderes da ficha traz o bloco de referência com a
+  regra geral (LB p. 86) e os avisos de validação (`validarSelos()`).
+- **Quem pode fazer selos (`podeFazerSelos()`, `config.mjs`):**
+  Amputado bloqueia, salvo com Mestre dos Selos + Prestidigitação
+  14 (LB p. 275–278); Modo e Forma Bijuu não fazem selos, Presença
+  e Manto fazem (H1 p. 22); mãos ocupadas bloqueiam (LB p. 86 —
+  o jogador/mestre marca; o sistema não sabe sozinho o que o
+  personagem segura).
+- **Teste de Combate Próximo (LB p. 40):** `rollTesteCombateProximo()`
+  — teste de Concentração, Dif 3 + nível de CC do inimigo de maior
+  precisão. No `usar()`, o jogador marca "Combate próximo (inimigo
+  a 1 m)" no HUD e informa o CC do inimigo; vale para técnicas CD e
+  para técnicas sem teste de acerto de alcance à distância (Pessoal
+  e Toque não precisam; CC também não). O teste vem DEPOIS do gasto
+  de chakra: falhando, a técnica falha e os custos são perdidos
+  (LB p. 40). Marcando "aceitar −3 em CD em vez do teste", o −3
+  entra como `bonusPrecisao` no `rollAtaque()`.
+- **Impedir Selos e Seguir Passo (Samurai, H1 p. 77–78):**
+  catálogo `APTIDOES_SELOS_SAMURAI` em `module/config.mjs`, com
+  `rollImpedirSelos()` e `rollSeguirPasso()` (ação parcial cada um,
+  com o texto da regra no chat) e botões no HUD — só aparecem para
+  quem tem a aptidão na ficha. Seguir Passo: −3 de precisão no
+  teste de CD do oponente que fez o Passo Seguro (LB p. 265) e
+  tenta atacar com técnica de selos, ou teste de combate próximo,
+  à escolha do inimigo (LB p. 40). O `todo` do hijutsu Samurai foi
+  atualizado: só as aptidões fora dos selos (Espadachim, Sabre
+  Samurai, Yojinbo, Iaido, Iaigiri, Issen, Armadura Samurai)
+  seguem como TODO.
+- **Selos Rápidos do Mestre dos Selos (LB p. 56–83):**
+  `rollSelosRapidos(nivel)` — teste de Prestidigitação, Dif 9 +
+  2× nível do poder; falhando, gasta uma ação de movimento extra;
+  falha crítica impede a técnica no turno. (O Mestre dos Selos já
+  estava no catálogo de aptidões desde a v1.1.0; agora o teste
+  existe como método.)
+- **Arquivos alterados:** `system.json` (2.3.0),
+  `module/config.mjs` (regras dos selos, `podeFazerSelos()`,
+  Difs, catálogo `APTIDOES_SELOS_SAMURAI`, `todo` do Samurai),
+  `module/documents.mjs` (métodos de selos, checagem no `usar()`,
+  combate próximo, re-export),
+  `module/hud/combat-hud.mjs` (contexto `exigeSelos`,
+  `temImpedirSelos`/`temSeguirPasso`, ações, leitura dos
+  controles de combate próximo),
+  `templates/hud/poderes.hbs` (tag selos/sem selos, controles de
+  combate próximo, botões Impedir/Seguir),
+  `templates/actor-sheet.hbs` (bloco de referência + avisos na aba
+  Poderes), `module/sheets/actor-sheet.mjs`
+  (`context.validacaoSelos`), `lang/pt-BR.json` (9 chaves),
+  `README.md`, `TABELA-REGRAS.md`, `DECISOES-AUTOMACAO.md`.
+  **Arquivos criados:** `test-v230.mjs` (na pasta do projeto,
+  fora do sistema).
+
+**Verificação:** `node --check` nos 8 `.mjs` OK; JSONs válidos;
+`test-v230.mjs` com **53 testes, 0 falha**; 482 chaves
+localize usadas, 0 faltando. **Não testado ao vivo no
+Foundry** (templates, CSS, ficha, HUD e os botões de selos
+só validam no PC do Ricardo — teste de 5 passos abaixo).
+
+## CHANGELOG — v2.2.0 (incremento Ciclo de vantagens elementais — LB p. 90)
+
+**O que entrou (só o módulo Ciclo de vantagens elementais; nada da
+v2.1.0 foi refeito):**
+- **Ciclo de vantagens confirmado no diagrama da p. 90** (lido no
+  PDF original do Livro Básico em 2026-12-09; o diagrama não era
+  legível na extração inicial): **Suiton > Katon > Fuuton >
+  Raiton > Doton > Suiton** — cada elemento tem vantagem sobre um
+  e desvantagem contra um. O exemplo do texto confirma o ciclo
+  (Raiton tem vantagem sobre Doton, LB p. 90). Mapa
+  `VANTAGEM_ELEMENTAL` em `module/config.mjs`, com
+  `confrontoElemental()` (ciclo geral) e
+  `valorComConfrontoElemental()` (metade, arredonda para cima).
+- **Regra do confronto aplicada (LB p. 90):** elemento em
+  desvantagem tem **dureza e dano reduzidos pela metade**. No
+  `usar()` do jutsu/hijutsu, quando o jogador escolhe o elemento
+  oposto no HUD: ataque com teste (CC/CD) tem o dano base cortado
+  pela metade antes do grau e o chat mostra a redução; técnica
+  sem teste de acerto (defensiva) mostra a dureza padrão (nível +
+  Espírito÷2) e a dureza efetiva pela metade. Ninpou e kekkei
+  genkais de elemento não têm vantagem nem desvantagem (LB p. 90)
+  — confronto neutro, salvo exceção descrita.
+- **Exceções descritas nos livros** (a exceção vence o ciclo,
+  LB p. 90: "salvo se a descrição disser o contrário"):
+  Aoi Katon sem desvantagem contra Suiton (GAS p. 100);
+  Yonbi Youton com desvantagem contra Suiton (GAS p. 102–103);
+  Jiton II com vantagem contra Katon e desvantagem contra Suiton
+  (H2 p. 63); Sabaku (Areia do Ichibi) com vantagem contra Katon
+  e desvantagem contra Suiton e Sakin (H1 p. 30–31); Névoa sem
+  desvantagem contra Doton e com desvantagem contra Fuuton
+  (LB p. 111). Mapa `EXCECOES_CONFRONTO_ELEMENTAL` em
+  `module/config.mjs`, resolvido por nome do poder/efeito
+  (`excecaoConfrontoPorNome()`) e por id do poder das Bijuus.
+- **HUD — elemento oposto escolhido na hora do uso:** a parte
+  "poderes" do HUD ganhou um select "Elemento oposto
+  (confronto):" com os 5 elementos básicos (sem confronto por
+  padrão); `#onUsarJutsu` lê o select no clique e passa
+  `elementoOponente` para `item.usar()`. O sistema não sabe
+  sozinho qual técnica o oponente está usando para se
+  defender/anular — sem escolha, o confronto não se aplica.
+- **Ficha — referência do ciclo, sem duplicar controles:** a aba
+  Poderes mostra o ciclo e a regra da metade (LB p. 90) como
+  texto; o select de confronto existe só no HUD.
+- **Arquivos alterados:** `system.json` (2.2.0),
+  `module/config.mjs` (ciclo, exceções, funções puras),
+  `module/documents.mjs` (`usar({ elementoOponente })`,
+  `rollAtaque()` com `notaConfronto`, re-export),
+  `module/hud/combat-hud.mjs` (select no contexto, leitura no
+  clique), `templates/hud/poderes.hbs` (select),
+  `templates/actor-sheet.hbs` (bloco de referência na aba
+  Poderes), `lang/pt-BR.json` (4 chaves), `README.md`,
+  `TABELA-REGRAS.md`, `DECISOES-AUTOMACAO.md`.
+  **Arquivos criados:** `test-v220.mjs` (na pasta do projeto,
+  fora do sistema).
+
+**Verificação:** `node --check` nos 8 `.mjs` OK; JSONs válidos;
+`test-v220.mjs` com **45 testes, 0 falha**; 473 chaves
+localize usadas, 0 faltando. **Não testado ao vivo no
+Foundry** (templates, CSS, ficha, HUD e o select do confronto
+só validam no PC do Ricardo — teste de 5 passos abaixo).
+
+## CHANGELOG — v2.1.0 (incremento Jinchuuriki completo — H1 p. 22–52)
+
+**O que entrou (só o módulo Jinchuuriki completo; nada da v2.0.0 foi refeito):**
+- **Tabelas de benefícios por nível das 9 Bijuu** (catálogo
+  `TABELAS_BIJUU` em `module/config.mjs`, H1 p. 29–52): Ichibi —
+  Shukaku (CT Nv 5), Nibi — Matatabi (CT Nv 5), Sanbi — Isobu (CT
+  Nv 5), Yonbi — Son Goku (CT Nv 5), Gobi — Kokuō (CT Nv 6),
+  Rokubi — Saiken (CT Nv 6), Nanabi — Chōmei (CT Nv 7), Hachibi —
+  Gyūki (CT Nv 8), Kyuubi — Kurama (CT Nv 10). Cada tabela lista
+  os benefícios por nível (Chakra Bijuu, Presença/Manto/Modo/
+  Forma Bijuu, Bônus por cauda, Onda/Braço/Disparo/Bijuudama,
+  efeitos do elemento da Bijuu) e as diferenças da Forma Bijuu
+  de cada uma (ex.: Ichibi é de areia, sem bônus de Agilidade;
+  Nibi mantém acelerado e Agilidade; Kyuubi tem o Modo Kurama em
+  vez da Forma na tabela).
+- **Campo Bijuu no item Jinchuuriki** (`system.bijuu` — ichibi a
+  kyuubi, com lista na ficha do item, só quando o item se chama
+  "Jinchuuriki") e **Modo Kurama** na lista de modos. A aba
+  Clã/Hijutsu da ficha mostra a tabela da Bijuu escolhida com o
+  nível atual, o nível do Controle Total, a Duração Segura
+  (1 + nível), o bônus de Força do Manto por cauda e os avisos de
+  validação — sem duplicar nada no HUD.
+- **Controle Total** (H1 p. 23): com o nível da tabela atingido,
+  o Jinchuuriki não sofre dano na Vitalidade em nenhum modo — o
+  `usar()` não debita mais o `custoVitalidade` do item — e o
+  custo de chakra passa a ser igual ao nível total do poder, pago
+  uma única vez enquanto ativo (a regra geral de custo = nível já
+  cobria isso). Com **Cura da Raposa** (Kyuubi Nv 2) e sem
+  Controle Total, os custos e danos na Vitalidade pelo uso do
+  poder são reduzidos à metade (o `usar()` debita metade,
+  arredondada para cima).
+- **Técnicas gerais** (H1 p. 26–29) com botões no HUD:
+  **Onda de Chakra** (Nv 3; dano base 2× nível; Vigor Dif
+  7 + 2× nível; área 2 m de diâmetro por nível), **Braço de
+  Chakra** (Nv 4; alcance 10 m + 4 m/nível; dureza 3× nível;
+  precisão do teste 2× nível; Aumento de Número e de Tamanho),
+  **Disparo de Chakra** (Nv 5; dano base 2× nível; alcance Longo
+  15 m + 6 m/nível; rajada +3 de chakra), **Bijuudama** (Nv 7;
+  dano base 3× nível; custo 1/2 do dano, arredonda para cima;
+  Agi Dif 9 + 2× nível após Esquiva/Antecipar; cilindro),
+  **Potência da Besta** (Nv 2; dano base corporal =
+  (Esp ÷ 2) + Dano de Arma 1/2/3/4 nos níveis 1–3/4/5/6+;
+  Potência da Besta Maior no Modo Bijuu) e **Transformação
+  Parcial** (Presença ativa; custo metade do nível). No Modo/
+  Forma Bijuu, Onda/Disparo/Bijuudama ganham +2 de dano (H1
+  p. 22). Onda, Disparo e Bijuudama não rolam teste de ataque:
+  o livro não descreve a perícia do teste — o sistema debita o
+  custo e posta os números; o mestre decide o teste.
+- **Efeitos exclusivos de cada Bijuu** (H1 p. 29–52) com botões
+  no HUD: Ichibi — Areia Especial (Defesa Rápida com teste de
+  LM), Armadura de Areia, Terceiro Olho, Prisão de Areia +
+  Funeral, Areia Suspensa, Pirâmide; Nanabi — Pó de Prata, Rede
+  de Fios, Casulo de Fios; Rokubi — Corrosão da Lesma; Gobi —
+  Tsunoori; Hachibi — Tinta do Polvo, Cauda Morta, Tornado do
+  Polvo, Selamento do Polvo; Kyuubi — Cura da Raposa, Modo
+  Kurama. Os efeitos que já existiam na v2.0.0 (Nekozume,
+  Sangoshō, Espelho d'Água, Manto de Lava, Vulcão, Ebulição,
+  Aceleração/Força-Vapor, Bolhas) **não foram duplicados**: o
+  Jinchuuriki usa os mesmos botões, com o nível do Jinchuuriki
+  como nível do poder — e sem depender do toggle de poderes
+  para não-Jinchuurikis. Sangoshō exige o Modo Bijuu e o Vulcão
+  a Forma Bijuu quando a fonte é o Jinchuuriki (H1 p. 37–40).
+- **Validação como aviso, nunca bloqueio:** Bijuu não escolhida,
+  modo ainda não desbloqueado pela tabela, divergência da Forma
+  Bijuu antes do Controle Total (ver DECISOES-AUTOMACAO.md,
+  BJ16) — em `validarJinchuuriki()` (Actor), mostrada na aba
+  Clã/Hijutsu e na parte do HUD.
+- **HUD:** nova parte **"jinchuuriki"**
+  (`templates/hud/jinchuuriki.hbs`) — só o uso em combate: as 6
+  técnicas gerais (com inputs de braços/tamanho, rajada e
+  cilindro), os efeitos exclusivos da Bijuu escolhida e o botão
+  de **Teste de Domínio** (2d8 sem precisão, Dif 9). Nenhum
+  controle foi duplicado no HUD; a tabela vive só na ficha.
+- Compêndio `packs/hijutsus.db` regenerado: **45 hijutsus**, com
+  o campo `bijuu` novo e a mecânica/todo do Jinchuuriki
+  atualizados (as tabelas de benefícios deixaram de ser TODO).
+  Nenhum pack novo.
+
+**O que ficou para depois:** ficha da Bijuu solta (NC 20, H1
+p. 23) — fora do escopo, a Bijuu solta não tem ficha de ator;
+regras do Nikudan Hari Sensha para o Kagenade (LB p. 152);
+descrição da Armadura a Vapor (H1, Gobi) e do Soprador de
+Bolhas (H1, Rokubi); regras do efeito Meteoros (Katon, LB
+p. 108) para o Vulcão; dano de Arma da Garra Felina para Aoi
+Katon 7+; custo de chakra do Sangoshō e da ativação do Manto de
+Lava; efeitos de Presa de Prata, Vontade do Fogo e Maximizar
+(Tensai, LB p. 155, 174–175); ciclo exato de vantagens
+elementais (LB p. 90); lista dos 12 selos; efeito numérico de
+Resistência Maior; divergência Jounin/Sannin-Kage (confirmar
+com o mestre).
+
+## CHANGELOG — v2.0.0 (incremento Poderes das Bijuus para não-Jinchuurikis — GAS p. 99–108)
+
+**O que entrou (só o módulo Poderes das Bijuus; nada da v1.9.0 foi refeito):**
+- **Regra opcional com toggle** (padrão **desligado**) na aba
+  Configurações: \"Poderes das Bijuus para não-Jinchuurikis\" (GAS
+  p. 99–108). Sem o toggle, os poderes entram na ficha mas o uso é
+  avisado e bloqueado com aviso no HUD e na aba Clã/Hijutsu — a
+  regra é opcional, como as demais da v1.9.0.
+- **5 poderes das Bijuus** (catálogo `PODERES_BIJUU` em
+  `module/config.mjs`, todos com pré-requisito **Espírito 4**):
+  **Aoi Katon** (Matatabi, GAS p. 100 — como o Katon comum, sem
+  desvantagem contra Suiton; Domínio do Fogo gratuito com nível 5;
+  efeito Nv 4 **Nekozume/Garras de Gato**), **Sanbi Suiton** (Isobu,
+  GAS p. 101–102 — como o Suiton comum; efeitos Nv 4
+  **Sangoshō/Soco do Coral** e Nv 5 **Espelho d'Água**),
+  **Yonbi Youton** (Son Goku, GAS p. 102–103 — Ninpou; alcance
+  15 m + 3 m/Esp; tamanho 2 m/Esp; **todo efeito +2 de dano**; só
+  Youton/Doton/Katon; 1 nível grátis em Doton e Katon; efeitos Nv 5
+  **Manto de Lava** e Nv 10 **Vulcão**), **Gobi Futton** (Kokuo,
+  GAS p. 103–105 — regras próprias, não segue o Ninpou; só
+  Futton/Suiton/Katon; benefícios só com a **Armadura a Vapor**;
+  efeitos Nv 2 **Ebulição**, Nv 5 **Aceleração-Vapor** e
+  **Força-Vapor**, com evoluções até Nv 10) e **Rokubi Suiton**
+  (Saiken, GAS p. 106–107 — como o Suiton comum; técnicas de
+  Bolhas com o **Soprador de Bolhas** (+1 de dano e +1 na Dif de
+  resistência, sem Domínio da Água); efeitos Nv 2 **Bolha de
+  Tinta**, Nv 4 **Sopro Ácido**, Nv 5 **Bolha Sufocante** e Nv 7
+  **Bolha Flutuante**).
+- **Genialidade (Tensai, LB p. 241–244):** quem tem um poder das
+  Bijuus pode comprar **Talento Natural** e **Técnica Avançada**
+  (Aptidões Restritas) e **Capacidade, Controle Perfeito e
+  Instinto de Batalha** (Aptidões Especiais) — limite de
+  **2 Especiais no Aoi Katon e 1 nos outros 4**. O catálogo do
+  hijutsu **Tensai** foi reescrito com os efeitos das 5 aptidões
+  (antes só dizia \"dá acesso a 2 Aptidões Especiais\"). Capacidade
+  (+1 no dano base de Ninpou/elementos, exceto efeitos exclusivos)
+  entra em `danoBaseNinpou()`; o limite é validado como aviso.
+- **Validação como aviso, nunca bloqueio** (padrão do sistema):
+  Espírito 4, toggle ligado, não ser Jinchuuriki (os poderes são
+  para não-Jinchuurikis, GAS p. 99) e limite de Aptidões Especiais
+  — em `validarPoderBijuu()` (pura) e `validarPoderesBijuu()`
+  (Actor), mostrada na aba Clã/Hijutsu da ficha.
+- **HUD:** nova parte **\"bijuu\"** (`templates/hud/bijuu.hbs`) —
+  só o uso em combate: os 12 efeitos exclusivos com ação e custo
+  de chakra, inputs para o custo da técnica anulada (Espelho
+  d'Água) e o nível usado (Ebulição), e avisos quando faltam a
+  Armadura a Vapor ou o Soprador de Bolhas. Os poderes em si
+  continuam na lista de poderes do HUD (botão Rolar, com o +2 do
+  Youton já no dano). Nenhum controle foi duplicado no HUD.
+- **Automação só da parte básica:** débito de chakra dos efeitos,
+  dano base e Dif das fórmulas do livro (Nekozume, Sangoshō,
+  Espelho d'Água, Ebulição, Manto de Lava, Vulcão, Aceleração/
+  Força-Vapor, Bolhas), +2 de dano do Youton em `usar()` e nos
+  efeitos exclusivos, +1 de dano das Bolhas, +1 da Capacidade no
+  dano Ninpou (exceto efeitos exclusivos). Bônus sustentados
+  (+3 Agi da Aceleração-Vapor 2, +4 a +8 For da Força-Vapor) são
+  informados no chat — o jogador aplica (não há campo de bônus
+  sustentado na ficha; ver DECISOES-AUTOMACAO.md, BJ7).
+- Compêndio `packs/hijutsus.db` regenerado: **45 hijutsus**
+  (40 + 5 Bijuu), `_id` únicos. Nenhum pack novo.
+
+**O que ficou para depois:** ~~tabelas de benefícios por nível das
+9 Bijuu e nível do Controle Total (H1 p. 29–52)~~ — feito na
+v2.1.0; descrição da
+Armadura a Vapor (H1, Gobi) e do Soprador de Bolhas (H1, Rokubi);
+regras do efeito Meteoros (Katon, LB p. 108) para o Vulcão; dano
+de Arma da Garra Felina para Aoi Katon 7+; custo de chakra do
+Sangoshō e da ativação do Manto de Lava; efeitos de Presa de
+Prata, Vontade do Fogo e Maximizar (Tensai, LB p. 155, 174–175);
+ciclo exato de vantagens elementais (LB p. 90); lista dos 12
+selos; efeito numérico de Resistência Maior; divergência
+Jounin/Sannin-Kage (confirmar com o mestre).
+
+## CHANGELOG — v1.9.0 (incremento Configurações — regras opcionais como toggles, ativações automáticas por posse)
+
+**O que entrou (só o módulo Configurações; nada da v1.8.0 foi refeito):**
+- Nova aba **Configurações** (13ª aba) na ficha: **regras opcionais**
+  como toggles ligáveis e desligáveis, padrão **desligado** (GAS
+  p. 88–99; planilha, aba CONFIGURAÇÕES) — 3/4 pontos de poder por NC
+  (campo 2/3/4; 2 = padrão, LB p. 31; 3 = GAS p. 88–89; 4 =
+  planilha), Aptidões de Habilidade de Combate Banidas (Especialista,
+  Maestria, Reflexos, Intuição — GAS p. 88–89; +4 PP e pré-requisitos
+  que as exigem ignorados), Dano Extra Automático (GAS p. 88–89;
+  gratuito quando CC ou CD ≥ 18), Regras Sociais Yin/Yang (GAS
+  p. 90–96; substituem Carisma/Manipulação, 2 × nível mínimo de
+  atributo com piso 2, 11 ações sociais), Especialização de Crítico
+  (GAS p. 96; Corte/Esmagamento/Perfuração), Furtividade em Grupo
+  (GAS p. 97; soma das diferenças vs. Dif, soma ≥ 0 = sucesso),
+  Recuperação Acelerada (GAS p. 98; 3 opções por troca de cena, com
+  botões na aba) e Pontos Kami = 3 × Arte (variante opcional, H1
+  p. 57–61; o padrão continua 3 × Espírito).
+- **Ativação automática por posse** (regra do usuário): coisas
+  ligadas a hijutsu ou Aptidão ativam sozinhas quando o ator tem a
+  respectiva Aptidão/hijutsu/clã — sem toggle manual. Os 5 recursos
+  especiais (PS, PK, Senjutsu, Kujaku, Jiongu) e o Sensor agora
+  ativam pela posse (a caixa manual continua como override); o máx.
+  do Jiongu passa a vir do nível do Item hijutsu (TODO da v0.4.0
+  fechado). A aba lista ainda as 8 aptidões não restritas, as 22
+  restritas e os 18 recursos extras da planilha, cada um com o
+  estado (ativo/inativo ou disponível/indisponível), a fonte e o
+  efeito — quando o efeito não consta nos livros, está marcado como
+  TODO, sem chute. A condição simples **Acelerado** já existia no
+  sistema (HUD/ficha) e é só referenciada na aba.
+- **Variáveis manuais** da planilha: Alcance da Arma CC Usada
+  (padrão 1 m) e Cor do Recurso Extra (HEX "E74C 3C", usada na barra
+  do HUD). Dureza Manual e Corações do Jiongu continuam onde já
+  existiam (aba Identidade e aba Clã/Hijutsu) — a aba Configurações
+  só mostra os valores atuais, sem duplicar os campos.
+- Catálogo em `module/config.mjs`: `REGRAS_OPCIONAIS`,
+  `PONTOS_PODER_POR_NC_OPCOES`, `APTIDOES_BANIDAS_OPCIONAL`,
+  `ACOES_SOCIAIS_YIN_YANG`, `OPCOES_RECUPERACAO_ACELERADA`,
+  `ATIVACOES_APTIDOES_NAO_RESTRITAS`, `ATIVACOES_RESTRITAS`,
+  `RECURSOS_EXTRAS_CONFIG`, `COR_RECURSO_EXTRA_PADRAO` e funções
+  puras (`poderesPorNC`, `pontosSociaisYinYang`,
+  `valorAcaoSocialYinYang`, `efeitoCriticoEspecializado`,
+  `resultadoFurtividadeGrupo`, `recuperacaoAceleradaValores`,
+  `ativacaoPresente`, `ativacoesDaTabela`,
+  `recursosEspeciaisAutomaticos`). `pontosPorNC()` agora devolve
+  sempre UMA CÓPIA da linha (antes devolvia a linha compartilhada —
+  o bug documentado na decisão J15 da v1.6.0 — e o `ppPorNC` novo
+  torna a cópia obrigatória).
+- Campos novos em `module/data/actor.mjs`: `configuracoes` (PP por
+  NC, 7 toggles, alcanceArmaCC), `sociais.yin`/`yang` e
+  `recursos.recursoExtra.cor`. Em `prepareDerivedData()`: pontos de
+  poder por NC configurável, +4 PP com aptidões banidas, pontos
+  sociais Yin/Yang, ações sociais derivadas, máx. dos recursos
+  especiais pela posse, Sensor ativo e `derivados.alcanceArmaCC`.
+- Métodos novos em `module/documents.mjs`: `configuracoes()`,
+  `ppPorNC()`, `opcaoAtiva()`, `ativacoesAutomaticas()`,
+  `recursosExtrasDisponiveis()`, `recursosEspeciaisAtivos()`,
+  `temSensor()`, `validarConfiguracoes()`,
+  `valorAcaoSocialYinYang()`, `aplicarRecuperacaoAcelerada(opcao)`
+  e `postarFurtividadeGrupo(dif, resultados)`; `bonusAptidoes()`,
+  `_bonusEspecialista()`, `_bonusMaestria()` e `validarAptidoes()`
+  respeitam o banimento; `rollAtaque()` aceita `tipoDano` e posta o
+  efeito de crítico especializado (só texto no chat);
+  `rollTesteSocial()` rola as 11 ações Yin/Yang quando o toggle
+  está ligado; `resumoCriacao()` e `evolucaoPara()` usam o PP por NC
+  e os pontos sociais Yin/Yang configurados.
+- **HUD:** só reflete o que já está ativo — PS/PK aparecem quando o
+  máx. é maior que 0 (manual ou automático) e a barra do Recurso
+  Extra usa a cor configurada. Nenhum controle foi duplicado no HUD.
+  A regra do tabuleiro (GAS p. 98) não virou toggle: é configuração
+  do núcleo do Foundry, não do sistema (ver DECISOES-AUTOMACAO.md,
+  CF10).
+
+**O que ficou para depois:** Cartel de Missões (o usuário disse que
+não precisa — fora do escopo); poderes das Bijuus para
+não-Jinchuurikis (GAS p. 99–108, opcional — precisa das aptidões
+Tensai, grande demais para este incremento) — **resolvido na
+v2.0.0**; efeitos por nível da maioria dos hijutsus; ciclo exato de vantagens elementais (LB p. 90,
+diagrama não legível); lista dos 12 selos; efeito numérico de
+Resistência Maior; divergência Jounin/Sannin-Kage (confirmar com o
+mestre).
+
+## CHANGELOG — v1.8.0 (incremento Databook — Mapa de Poder, radar 0–5)
+
+**O que entrou (só o módulo Databook; nada da v1.7.0 foi refeito):**
+- Nova aba **Databook** (12ª aba) na ficha: resumo com Nome, Clã /
+  Hijutsu, Patente, Jeito Ninja, NC e Vila — exibidos a partir dos
+  campos que já existem na ficha (sem copiar para outro campo);
+  **Mapa de Poder** — gráfico de radar (SVG) com os 8 eixos da
+  planilha (Ninjutsu, Taijutsu, Genjutsu, Inteligência, Força,
+  Velocidade, Estamina, Selos), escala 0–5, preenchido pelo
+  jogador/mestre; **Biografia** exibida só para leitura (a edição
+  continua na aba Notas); **Curiosidades** (texto livre).
+- Catálogo em `module/config.mjs`: `EIXOS_MAPA_PODER` — os 8 eixos
+  com fonte (planilha Ficha SnS 2.1e, aba DATABOOK). Funções puras:
+  `valorEixoMapaPoder` (limita à escala 0–5), `pontosRadarMapaPoder`
+  (pontos do polígono do radar, centro 100,100 e raio máx. 80) e
+  `validarMapaPoder` (valores fora da escala só avisam, nunca
+  bloqueiam).
+- Campo novo em `module/data/actor.mjs`: `databook` (Mapa de Poder
+  com os 8 eixos 0–5 + Curiosidades) no `BaseActorData` — vale para
+  shinobi, NPC, invocação e marionete. O HUD não muda — Databook
+  não é uso em combate.
+- Acessibilidade (estudo de acessibilidade/responsividade): o radar
+  tem `role="img"` com `aria-label` resumindo os 8 valores em
+  texto, e os valores aparecem também na tabela e no parágrafo de
+  resumo — nunca só na forma ou na cor.
+- **Estamina:** o eixo existe no radar porque está na planilha, mas
+  Stamina NÃO CONSTA nos livros (LB §7.5) — o valor é só informação
+  do Databook e não afeta nada no sistema. A aba avisa isso em texto.
+
+## CHANGELOG — v1.7.0 (incremento Kugutsu — marionetes, 20 dispositivos, 6 aptidões restritas)
+
+**O que entrou (só o módulo Kugutsu; nada da v1.6.0 foi refeito):**
+- Catálogos em `module/config.mjs`: `DISPOSITIVOS_KUGUTSU` — 20
+  dispositivos com fonte livro+página (H2 p. 92–96; tabela-resumo
+  p. 103), slot (Leve/Padrão/Pesado/Leve-Padrão/Especial), dano de
+  arma, usos por slot e Mecanismos exigido; `APTIDOES_KUGUTSU` — 6
+  aptidões restritas (Kugutsu (Marionetes), Estrangular, Kurohigi,
+  Shirohigi, Akahigi, Hitokugutsu — H2 p. 85–103) com pré-requisitos,
+  níveis cumulativos do Kurohigi (1–4) e partes Parcial/Completa do
+  Hitokugutsu; `MARIONETES_EXEMPLO` — Ofensiva, Equilibrada e
+  Suporte (H2 p. 102). Cada entrada traz efeito só onde o livro dá
+  valores e `todo` com o que NÃO CONSTA.
+- Funções puras em `module/config.mjs`: `slotsMarionete` (Pequena
+  1/1/1; Média 1/2/1; Grande 1/3/1), `custoMarionete` (300/600/900
+  Ryos), `custoSlotDispositivo` (10/20/30), `absorcaoMarionete`
+  (5 × Mecanismos; Pequena −5, Grande +5; Akahigi 10 × Mecanismos),
+  `durezaCorpoMarionete` (1; Armadura +1, +2 com Mec 14),
+  `danoBaseMarionete` (Mec/2 + dano de arma, p/ cima),
+  `alcanceControleKugutsu` (10 m + 2 m/Esp; com Armadura, Curto),
+  `alcanceAtaqueDistanciaKugutsu` (5 m + 1 m/Esp),
+  `deslocamentoMarionete` (10 m + ½ Prestidigitação),
+  `maxMarionetesControladas` (1; Kurohigi 2–4; Shirohigi 10;
+  Akahigi 100), `maxMarionetesAgirPorRodada` (1; Nv 3: 2; Nv 4: 3),
+  `bonusDanoDispositivoKurohigi` (+1/+2/+3),
+  `tamanhoMaximoMarionete` (Pequena; Média Nv 1; Grande Nv 3),
+  `custoAkahigi` (40), `danoAkahigi` (Mec),
+  `validarDispositivosMarionete` (slots com as conversões do livro:
+  3 Padrão valem 1 Pesado; um slot maior vale um menor; sem 2
+  Pesados iguais; Parede só em Grandes; Marionete Armada dispensa
+  os slots) e `validarKugutsu` (pré-requisitos, tamanho máximo e
+  máximo controlável — tudo como AVISO, nunca bloqueio).
+- Novo ator tipo `marionete` (`system.json`, `module/data/actor.mjs`
+  `MarioneteData`, `module/main.mjs`): reutiliza o schema do shinobi
+  (mesmos 7 atributos, mesmas habilidades, mesmas perícias) com as
+  diferenças do livro — SEM Vitalidade e SEM Chakra próprios (a
+  "vida" é a Absorção), perícias 0 (os testes usam a Prestidigitação
+  do marionetista, H2 p. 86), sem pontos (as aptidões são compradas
+  com os PP do marionetista, H2 p. 90) e vínculo com o marionetista
+  (`system.marionete`: marionetista, tamanho, Mecanismos/
+  Prestidigitação/Espírito fotografados na criação, absorção atual,
+  conectada, conjunto Akahigi, dispositivos e parâmetros da planilha).
+  O shinobi ganhou o campo `kugutsu.receptaculo` (Hitokugutsu —
+  Parcial/Completa, acoplado, ejeções na cena, dispositivos no corpo;
+  Vitalidade do Receptáculo = 2 × Mecanismos, em derivados).
+- Métodos novos em `module/documents.mjs`: `temKugutsu()` (talento
+  restrito ou hijutsu "Kugutsu no Jutsu"), `aptidoesKugutsu()`,
+  `nivelKurohigi()` (nível 0–4 calculado dos pré-requisitos
+  cumpridos + Shirohigi/Akahigi), `marionetes()` (vinculadas pelo
+  marionetista), `resumoKugutsu()`, `validarKugutsuFicha()`,
+  `criarMarionete()` (com exemplo do livro ou vazia, fotografando
+  os valores do marionetista), `criarConjuntoAkahigi()` (40 de
+  chakra, absorção 10 × Mec), `conectarMarionete()` (ação parcial +
+  1 de chakra por marionete; nega acima do máximo controlável ou
+  sem chakra), `desconectarMarionete()` (ação livre),
+  `rollAtaqueMarionete()` (CD do marionetista; dano base Mec/2 +
+  dano de arma + bônus Kurohigi; +3 com Robusto até o teto Mec+3;
+  divisão do dano com Kurohigi Nv 2+; Kousen Dupla com par e +1 de
+  precisão; Maquinário Avançado +1 dano/+15 m por 2 de chakra cada;
+  consome 1 carga dos dispositivos limitados), `repararMarionete()`
+  (restaura a absorção; avisa se não houver Kit de Ferramentas),
+  `sofrerDanoMarionete()` (reduz a absorção; a 0, inutilizável com
+  aviso no chat), `ejetarReceptaculo()` (Hitokugutsu Completa: 2×/
+  cena, 1 de chakra) e `validarMarioneteFicha()`.
+- Ficha: nova aba **Kugutsu** (11ª aba) — no marionetista, resumo
+  (alcances, deslocamento, Kurohigi, máximos, tamanho máximo),
+  criação da marionete (nome, tamanho, exemplo do livro), marionetes
+  vinculadas (absorção, conectada, botões abrir/conectar/
+  desconectar/reparar), aptidões restritas, Receptáculo (Parcial/
+  Completa, acoplado, ejeções na cena, Vitalidade, botões de ejetar)
+  e os avisos; na marionete, vínculo, tamanho, valores do
+  marionetista, absorção atual, conectada, conjunto Akahigi,
+  dispositivos (dispositivo, slot, cargas, Robusto, botões Atacar e
+  Remover, efeito com fonte), parâmetros da planilha (compartimentos,
+  Armazém, Armadura, Difs, cone, durezas, aptidões, Apt. Armada) e
+  os avisos de validação.
+- HUD: nova parte **kugutsu** (`templates/hud/kugutsu.hbs`) — só o
+  uso em combate: resumo do marionetista, botão do conjunto Akahigi,
+  marionetes vinculadas (absorção, conectada, inutilizável) com
+  botões Conectar/Desconectar, Reparar, Ejetar e Atacar por
+  dispositivo (com cargas; desabilitado se desconectada ou
+  inutilizável). A ficha da marionete não aparece no HUD — ela é
+  controlada pelo marionetista.
+- Compendios novos `packs/kugutsu.db` — 3 atores tipo `marionete`
+  (os exemplos do livro, H2 p. 102), gerado por
+  `gerar-kugutsu.mjs` — e `packs/aptidoes-kugutsu.db` — 6 talentos
+  restritos, gerado por `gerar-aptidoes-kugutsu.mjs`.
+- TODO do hijutsu Kugutsu resolvido: dispositivos, parâmetros e
+  aptidões restritas agora estão no catálogo e no ator marionete
+  (o `todo` do item Kugutsu só guarda o que ainda falta: a Marionete
+  Morta do Hitokugutsu Completa é manual — H2 p. 99–100).
+- `aptidaoPorId`/`aptidaoPorNome` agora incluem `APTIDOES_KUGUTSU`,
+  então os talentos restritos de Kugutsu resolvem por `aptidaoId`
+  ou por nome, como os de combate e os do Saika Ikki.
+
+**O que ficou para depois:** Databook, Cartel de Missões e
+Configurações; efeitos por nível da maioria dos hijutsus; Voo (perícia
+da espécie sem regra de teste própria); Judô (só na planilha, sem
+regra nos livros); Gyaku Kuchiyose e Senpou: Ryousei no Jutsu
+(GAS p. 20–21); Marionete Morta do Hitokugutsu Completa (manual);
+alcance base do Cabo de Aço (não consta no livro).
+
+## CHANGELOG — v1.6.0 (incremento Kuchiyose — 23 espécies, ficha da invocação)
+
+**O que entrou (só o módulo Kuchiyose; nada da v1.5.0 foi refeito):**
+- Catálogo `ESPECIES_KUCHIYOSE` em `module/config.mjs` — 23 espécies
+  com fonte livro+página: 6 do Livro Básico (Águias, Cães, Cobras,
+  Lesmas, Macacos, Sapos — LB p. 227–232), Tubarão (H1 p. 8–10),
+  Baku, Doninha, Marisco, Salamandra, Tartaruga (H2 p. 8–9, 80–85),
+  8 do Caminho Animal do Rinnegan (H1 p. 69–71) e Aranhas, Dokis e
+  Desenhos Vivos (H2 p. 27–28, 35–37, 106–107). Cada espécie traz
+  atributos principais, perícias, poderes, aptidões (lista do Guia
+  Avançado quando ela existe — "Use a nova lista em detrimento das
+  originais", GAS p. 46), técnicas, tipos de ataque, limites de
+  tamanho/quantidade e o campo `todo` com o que NÃO CONSTA.
+- Funções puras em `module/config.mjs`: `ncMaximoKuchiyose`
+  (2 × nível usado; −2 com 2 criaturas, 0 na numerosa, −1 nos Dokis),
+  `custoChakraKuchiyose` (2 × nível usado), `usosPorCenaKuchiyose`
+  (1 comum; 2 como Hijutsu), `quantidadeMaximaKuchiyose`,
+  `pontosPoderInvocacao` (1 a cada 2 NC completos),
+  `vitalidadeMaximaInvocacao` (regra comum pela metade; desenhos: 1),
+  `danoCorpoACorpoInvocacao` (Força − 3, mínimo 3; +1 com arma
+  marcial), `penalidadeCapangaKuchiyose` (−3; Dokis −1),
+  `validarTamanhoInvocacao` (Miúdo mín. NC 14; Pequeno máx. NC 8;
+  Grande mín. NC 12; Enorme mín. NC 14; Imenso mín. NC 16) e
+  `validarKuchiyose` (pré-requisito Esp/Int 6, NC, quantidade,
+  tamanho e capanga — tudo como AVISO, nunca bloqueio).
+- Novo ator tipo `invocacao` (`system.json`, `module/data/actor.mjs`
+  `InvocacaoData`, `module/main.mjs`): reutiliza o schema do shinobi
+  (mesmos 7 atributos, mesmas habilidades, mesmas perícias + Judô,
+  só na planilha) com as diferenças do livro — Vitalidade pela metade,
+  1 ponto de poder a cada 2 NC, só 1 poder, perícias da espécie valem
+  o nível do atributo (as demais 0), sem sociais, dano corpo-a-corpo
+  Força − 3 e vínculo com o invocador (`system.kuchiyose`: espécie,
+  invocador, nível do poder, quantidade, como Hijutsu, capanga).
+- Métodos novos em `module/documents.mjs`: `temKuchiyose()` (jutsu
+  comum ou hijutsu chamado "Kuchiyose"), `validarKuchiyoseUso()`,
+  `usosKuchiyoseRestantes()`, `rollInvocar()` (debita 2 × nível de
+  chakra, marca 1 uso da cena e posta a invocação no chat com o
+  lembrete de Comandar Parceiro, LB p. 269), `criarInvocacao()` (cria
+  o ator tipo "invocacao" com o NC máximo do poder e o capanga
+  calculado do invocador), `invocacoes()` (vinculadas pelo pacto),
+  `validarKuchiyoseFicha()`, `especieKuchiyose()`,
+  `falhaAutomaticaInteligencia()` e `postarFalhaInteligencia()`
+  (Baixo Intelecto — tubarão, aranha, doki, desenho). Capanga (−3;
+  Dokis −1) entra em `habilidadeEfetiva()`; o dano corporal da
+  invocação entra em `danoBaseCorporal()`.
+- Ficha: nova aba **Kuchiyose** (10ª aba) — no invocador, espécie,
+  quantidade, NC máximo, custo, usos restantes, botões **Invocar** e
+  **Criar ficha da invocação**, invocações vinculadas com botão de
+  abrir a ficha e o detalhe da espécie; na invocação, espécie,
+  invocador, nível do poder, quantidade, como Hijutsu, capanga, dano
+  corpo-a-corpo e os avisos da ficha. Perícias sem campo de pontos na
+  invocação (LB p. 226); sociais e o botão "Subir NC" ocultos nela
+  (a invocação não evolui por NC — o NC dela é o do poder usado).
+- HUD: nova parte **kuchiyose** (`templates/hud/kuchiyose.hbs`) — só
+  o uso em combate: espécie (com NC máx. na opção), quantidade,
+  custo e usos da cena; botão **Invocar** (desabilitado sem chakra
+  ou sem usos); os usos voltam numa cena nova (`resetarCena`).
+- Compendio novo `packs/kuchiyose.db` — 23 atores tipo `invocacao`
+  (NC 4, tamanho Médio, espécie já escolhida), gerado por
+  `gerar-kuchiyose.mjs` a partir do catálogo.
+- TODO do hijutsu Kuchiyose resolvido: as fichas de cada espécie e
+  os custos por espécie agora estão no catálogo e no ator invocacao
+  (o `todo` do item Kuchiyose só guarda o que ainda falta: Gyaku
+  Kuchiyose e Senpou: Ryousei no Jutsu, GAS p. 20–21).
+- Correção de bug encontrada pelo teste de regressão: `pontosPorNC`
+  devolve a linha COMPARTILHADA da tabela NIVEL_CAMPANHA, e o
+  `InvocacaoData` a mutava ao sobrescrever os pontos — o que
+  corrompia a tabela para os próximos atores (o Sasuke passava a
+  ter 0 pontos de perícia). Corrigido copiando a linha antes de
+  sobrescrever (`{ ...this.derivados.pontosTotais, ... }`).
+
+**O que ficou para depois:** Databook, Cartel de Missões, Kugutsu e
+Configurações; efeitos por nível da maioria dos hijutsus; Voo (perícia
+da espécie sem regra de teste própria); Judô (só na planilha, sem
+regra nos livros); Gyaku Kuchiyose e Senpou: Ryousei no Jutsu
+(GAS p. 20–21).
+
+## CHANGELOG — v1.5.0 (incremento Shinobi — o ator shinobi)
+
+**O que entrou (só o módulo Shinobi; nada da v1.4.0 foi refeito):**
+- Funções puras em `module/config.mjs`: `PASSOS_CRIACAO` (os 11
+  passos da criação, LB p. 18–25), `RYOS_INICIAIS` + `ryosIniciaisPorNC`
+  (Genin 100, Chuunin 1.000, Jounin Especial 5.000, Jounin 13.000,
+  Jounin Elite 36.000, Sannin/Kage 88.000 — LB p. 126),
+  `pontosSociaisPorNC` (2 no NC 4; +2 a cada NC ímpar a partir do
+  NC 7 — LB p. 31–32), `validarBasesCombate` (cada base em [1, 5],
+  soma 12 — LB p. 35), `validarAtributoMinimo` (gastar nos mais
+  baixos primeiro — LB p. 27) e `pontosEvolucao` (+6/+4/+2 por NC,
+  com a exceção do NC 19 → 20: Poderes +6 — LB p. 31–32).
+- Ator `shinobi` (e `npc`, que usa o mesmo schema): campo novo
+  `criacao` em `module/data/actor.mjs` — `estudanteAcademia`
+  (Estudante da Academia usa a pontuação de Genin, mas SEM pontos
+  de poder — LB p. 28; com a caixa marcada, os pontos de poder
+  totais viram 0) e `exp` (contagem 0–100 da Regra de Experiência
+  Opcional — LB p. 32). Os pontos sociais totais agora usam
+  `pontosSociaisPorNC` (mesma fórmula de antes, só movida para o
+  config). Ryos iniciais entram nos derivados (`ryosIniciais`).
+- Métodos novos em `module/documents.mjs`: `validarCriacao()` (os
+  pontos gastos/restantes por categoria, atributo mínimo, máximo
+  de atributo = NC, limite por perícia/poder/social, bases, perícias
+  treinadas [x] com ao menos 1 ponto, Venefício [x][x] só com
+  Químico — LB p. 35 — e as validações já existentes de clã/hijutsu
+  e aptidões; tudo como AVISO, nunca bloqueio), `resumoCriacao()`,
+  `evolucaoPara(ncNovo)` e `evoluirNC(ncNovo)` (sobe o NC e retorna
+  os pontos ganhos, que viram "restantes" na ficha), e
+  `poderesGastosPP()` (jutsus não-básicos + aptidões além das 3
+  gratuitas).
+- Ficha: nova aba **Criação & Evolução** (9ª aba) — tabela de pontos
+  (totais/gastos/restantes por categoria), bases e limites, Ryos
+  iniciais e patente sugerida, checkbox Estudante da Academia,
+  campo EXP (0–100), checklist de validação com os avisos, os 11
+  passos da criação e a prévia da evolução (NC → NC+1) com o botão
+  **Subir NC (+1)**, que confirma mostrando os pontos ganhos antes
+  de subir (LB p. 31–32: o mestre aumenta o NC antes de conceder
+  os pontos).
+- Regras implementadas (só a parte básica, automática): pontos por
+  NC da Tabela de Evolução (LB p. 31) e a divergência Jounin NC 12
+  (p. 28) vs. NC 13 (p. 31) / Sannin-Kage NC 20 (p. 28) vs. NC 19
+  (p. 31) registrada como TODO para confirmar com o mestre, com os
+  pontos seguindo a p. 31 (decisão já existente na base).
+
+**O que ficou para depois:** Databook, Cartel de Missões, Kuchiyose,
+Kugutsu e Configurações; efeitos por nível da maioria dos hijutsus;
+evolução lenta com EXP decimal (LB p. 31–32) — os campos de pontos
+são inteiros.
+
+## CHANGELOG — v1.4.0 (incremento Manobras Avaliar/Auxiliar + Criar Arma/Kousen)
+
+**O que entrou (só o módulo Manobras; nada da v1.3.0 foi refeito):**
+- Catálogo completo em `module/config.mjs`: `MANOBRAS_DETALHES`
+  (8 manobras com teste, Dif, ação e efeito — Avaliar, Auxiliar
+  Aliado, Prestar Ajuda, Desarme à Distância, Flechada no Joelho,
+  Amarrar, Puxar Projétil e Criar Arma) + funções puras
+  (`acaoAvaliar`, `acaoAuxiliarAliado`, `difPrestarAjuda`,
+  `bonusPrestarAjuda`, `distanciaDesarme`, `danoManobraDistancia`,
+  `criarArmaValidar`, `CRIAR_ARMA_EXCLUIDAS`) e os buscadores
+  `manobraPorId`/`manobraPorNome`. Cada entrada tem fonte, efeito só
+  onde o livro dá valores e `todo` com o que não consta — nunca chute.
+- Ficha: o drop de equipamento com Kousen agora avisa que as manobras
+  Amarrar e Puxar Projétil estão na parte Manobras do HUD (antes:
+  "manobras fora da base").
+- HUD: nova parte "manobras" — só o uso em combate: Avaliar
+  (Percepção ou Inteligência Dif 18, GAS p. 86; com Avaliador do
+  Perigo: ação de movimento, +2 de precisão, e com ação padrão a
+  informação vem imediatamente); Auxiliar Aliado (LM ou Esquiva,
+  GAS p. 86–87; com Auxiliador Especialista: ação de movimento);
+  Prestar Ajuda (mesmo teste do líder, Dif −2 ou −5 com Auxiliador,
+  LB p. 37); Desarme à Distância e Flechada no Joelho (CD contra
+  Dif 9 + ESQ, GAS p. 32–33); Amarrar e Puxar Projétil (Kousen,
+  LB p. 132); Criar Arma (jutsu Ninpou/Doton/Suiton Nv 2+, ação
+  Parcial, custo 1 de chakra, LB p. 95–96). O HUD marca a avaliação
+  ativa até o fim da rodada e o alvo amarrado (concentração).
+- Regras implementadas (só a parte básica, automática): Avaliar Dif
+  18; Avaliador do Perigo (+2, movimento, imediato com padrão);
+  Auxiliador Especialista (movimento, Prestar Ajuda Dif −5);
+  Prestar Ajuda +1 ao líder, +1 a cada 4 acima da Dif (crítico
+  sempre sucesso, erro crítico sempre fracasso); Desarmar derruba o
+  item a 3 m + 1 m por 4 de diferença (LB p. 268) e Flechada deixa o
+  alvo Caído; sem dano por padrão, com Disparos Sujos dano em grau 1,
+  no Nível 2 (CD 17, Int 7) dano normal com −1 no grau (mínimo 1) e
+  crítico no Desarmar arremessa a arma por ½ da Destreza; Amarrar sem
+  teste, só contra alvo desprevenido/indefeso (ou fintado, com
+  Des 12), alvo Impedido, escape por ação padrão sem teste ou ação
+  de movimento + Força/Escapar Dif 17; Puxar Projétil: segundo ataque
+  de CD −2 na mesma ação; Criar Arma Nv 6 p/ armas pesadas e tamanho
+  acima de médio, armas de fogo só com Nv 6 + Usar Pólvora (GAS
+  p. 57–58), Fuuma Shuriken só com Fuuma Shuriken Criadas (+1 de
+  chakra p/ kousens já preparadas, com Fuuma Shuriken Kousen).
+- Arquivos alterados: `system.json` (versão 1.4.0, download v1.4.0),
+  `module/config.mjs` (catálogo + funções + TODOs resolvidos),
+  `module/documents.mjs` (métodos de manobra, `jutsus()`,
+  `bonusPrecisao` em `rollAtaque`, Kousen no `rollUsarFerramenta`),
+  `module/sheets/actor-sheet.mjs` (aviso de Kousen),
+  `module/hud/combat-hud.mjs` (parte `manobras`, estado de avaliação
+  e alvo amarrado); templates (`hud/manobras.hbs` novo);
+  `lang/pt-BR.json` (chaves de manobras). Sem compêndio novo — as
+  manobras não têm itens de compêndio (são ações, não itens).
+
+**O que ficou para depois:** Shinobi (o ator shinobi) — **resolvido
+na v1.5.0** (aba Criação & Evolução, validação como aviso, evolução
+por NC); Databook, Missões, Kuchiyose, Kugutsu e
+Configurações; efeitos por nível da maioria dos hijutsus.
+
+## CHANGELOG — v1.3.0 (incremento Ferramentas Shinobi Utilitárias)
+
+**O que entrou (só o módulo Ferramentas Shinobi Utilitárias; nada da
+v1.2.0 foi refeito):**
+- Catálogo completo em `module/config.mjs`: `FERRAMENTAS_UTILITARIAS`
+  (9 ferramentas da lista GAS p. 59 — Boleadeira, Bomba de Fumaça,
+  Bomba de Marcação, Bomba Luminosa, Bomba Som de Trovão, Estrepes,
+  Kousen, Rede e Tarja Explosiva — + Tampões de Ouvido, da tabela GAS
+  p. 70). Bomba de Fumaça (LB p. 130, 137) e Tarja Explosiva (LB
+  p. 134–135, 137) têm os valores do Livro Básico. Cada entrada tem
+  fonte, efeito só onde o livro dá valores e `todo` com o que não
+  consta — nunca chute.
+- Item `equipamento` ganhou os campos da ferramenta
+  (`module/data/item.mjs` `EquipamentoData`): `ferramentaId` e `todo`.
+  Campos antigos mantidos — itens antigos seguem válidos.
+- Ficha: aba Equipamentos ganhou a seção Ferramentas Shinobi
+  Utilitárias (ferramentas na ficha com dano/alcance efetivo/ação
+  efetiva/preço/fonte, avisos de validação) e o catálogo com botão
+  Adicionar; o drop de equipamento com `ferramentaId` avisa (nunca
+  bloqueia) quando falta a Destreza mínima da Boleadeira (Des 10) e
+  quando a ferramenta é a Kousen (manobras fora da base).
+- HUD: nova parte "ferramentas" — só o uso em combate: Boleadeira e
+  Rede rolam ataque de CD (Rede com −2) contra Dif 9 + ESQ do alvo;
+  bombas, Estrepes e Tarja postam o efeito no chat com a Dif que os
+  alvos devem testar; Tampões postam a mensagem de uso. Botão
+  **Usar (Movimento)** aparece só com Utilitarista Rápido, em
+  ferramenta cuja ação base é Padrão.
+- Regras implementadas (só a parte básica, automática): Boleadeira
+  exige Des 10 p/ empunhar (GAS p. 59–60) e no acerto o alvo fica
+  Caído; Rede só contra alvo desprevenido/indefeso, CD −2, e no
+  acerto o alvo fica Impedido; Bomba de Marcação e Bomba Luminosa:
+  máx. 2 bombas por uso, Dif 9 + Int do usuário; Bomba Som de Trovão:
+  Vigor Dif 18 ou Surdo por 10 turnos, Tampões protegem; Estrepes:
+  dano 1/m cruzado, Lentidão na área; Tarja Explosiva: dano 4,
+  5 m de diâmetro, Dif de fuga 7 + Int do usuário, +1 m de diâmetro
+  e +1 na Dif por tag adicional, dano só aumenta a partir da 5ª tag
+  (5 tags = 5, 6 tags = 6...); **Arremessador de Utilitários:**
+  alcance vira 5 m + 1 m por Des (só em ferramenta com alcance > 1 m);
+  **Arremessador Eficiente:** mínimo de projéteis p/ dano cai p/ 1;
+  **Utilitarista Rápido:** ação de ferramenta que custe ação padrão
+  vira ação de movimento — e usar com o benefício bloqueia o Dragão
+  de Fogo (LB p. 102) neste turno (o HUD marca o uso na rodada).
+- Compêndio `packs/ferramentas-utilitarias.db` (10 entradas), gerado
+  do catálogo (`~/workspace/shinobi-no-sho/gerar-ferramentas.mjs`).
+- **TODOs resolvidos:** os campos `todo` de Arremessador de
+  Utilitários e de Utilitarista Rápido na v1.1.0 (\"Ferramentas Shinobi
+  Utilitárias não estão na base\") estão vazios agora — as ferramentas
+  entraram nesta versão. O `todo` do Arremessador Eficiente já estava
+  vazio na v1.1.0; a regra está implementada aqui.
+
+**O que mudou:** `system.json` (versão 1.3.0, pack
+`ferramentas-utilitarias`, `download` → ZIP v1.3.0);
+`module/config.mjs` (catálogo + funções puras `alcanceFerramenta`/
+`acaoFerramenta`/`minimoProjeteis`/`danoTarjaExplosiva`/
+`diametroTarjaExplosiva`/`bonusDifTarjaExplosiva`/
+`difEscapeTarjaExplosiva`); `module/data/item.mjs`
+(`EquipamentoData`); `module/documents.mjs`
+(`rollUsarFerramenta`, `ferramentas`, `detalheFerramenta`,
+`bonusFerramentas`, `alcanceEfetivoFerramenta`, `acaoEfetivaFerramenta`,
+`minimoProjeteisParaDano`, `validarFerramentas`,
+`_consumirFerramenta`, `usar()` de equipamento);
+`module/sheets/actor-sheet.mjs` (catálogos, validação e avisos no drop);
+`module/sheets/item-sheet.mjs` (campo da ferramenta + datalist);
+`module/hud/combat-hud.mjs` (parte `ferramentas`, flag de
+Utilitarista Rápido por rodada); templates (`actor-sheet.hbs`,
+`item-sheet.hbs`, `hud/ferramentas.hbs` novo); `lang/pt-BR.json`
+(chaves de ferramentas).
+
+**O que ficou para depois:** Shinobi (o ator shinobi) — **resolvido
+na v1.5.0**; Databook, Missões, Kuchiyose, Kugutsu e
+Configurações; efeitos por nível da maioria dos hijutsus; **manobras
+Avaliar/Auxiliar Aliado (GAS p. 86) e Criar Arma/Kousen — resolvidas
+na v1.4.0**.
+
+## CHANGELOG — v1.2.0 (incremento Armas de Fogo)
+
+**O que entrou (só o módulo Armas de Fogo; nada da v1.1.0 foi refeito):**
+- Catálogo completo em `module/config.mjs`: `ARMAS_DE_FOGO` (5 armas de
+  fogo + munição — GAS p. 57–58, preços p. 72) e `APTIDOES_SAIKA_IKKI`
+  (7 aptidões restritas — GAS p. 13–15). Cada entrada tem fonte, efeito
+  só onde o livro dá valores e `todo` com o que não consta — nunca chute.
+- Item `equipamento` ganhou os campos da arma de fogo
+  (`module/data/item.mjs` `EquipamentoData`): `armaFogoId`,
+  `danificada`, `carregada`, `modificada`. Campos antigos mantidos —
+  itens antigos seguem válidos.
+- Ficha: aba Equipamentos ganhou a seção Armas de Fogo (armas na ficha
+  com dano/alcance/manuseio/CD, estado Carregada/Danificada/Modificada,
+  munição total e avisos de validação) e o catálogo com botão Adicionar;
+  aba Poderes e Aptidões ganhou o catálogo das 7 restritas Saika Ikki,
+  marcadas "(Restrita)"; o drop de talento/equipamento avisa (nunca
+  bloqueia) quando faltam Usar Pólvora ou a Destreza mínima.
+- HUD: nova parte "armasFogo" — só o uso em combate: Disparar (CD,
+  com Mira Vital quando houver a aptidão), Recarregar (ação de
+  movimento), Recarga Rápida de Pólvora (ação livre, até 2×/rodada,
+  com Simular 1 Dado só com Recarga Precisa), Reparar, Falha de
+  Pólvora manual e Bloqueio Gun Fu (só com Gun Fu).
+- Regras implementadas (só a parte básica, automática): disparo é
+  teste de CD (Dano Final = dano base × grau; Mira Vital × (grau +
+  0,5)); cada disparo descarrega a arma; cada recarga consome 1
+  munição; Falha de Pólvora (falha crítica no disparo, arma alvejada
+  com grau ≥ 2, Bloqueio com a arma, falha na Recarga Rápida) deixa a
+  arma Danificada (−1 em CD) e a segunda falha a destrói; reparo com
+  Mecanismo vs. Manuseio (Dif = Manuseio) + Usar Pólvora, após uma
+  cena de trabalho; Alcance Estendido +10 m (Tiro Longo não o aumenta);
+  Armamento Pesado +1 de dano (só o usuário tem proficiência).
+- Compêndios `packs/armas-fogo.db` (6 entradas) e
+  `packs/saika-ikki.db` (7 entradas), gerados dos catálogos
+  (`~/workspace/shinobi-no-sho/gerar-armas-fogo.mjs`).
+- **TODO de Usar Pólvora resolvido:** o campo `todo` da aptidão na
+  v1.1.0 ("Armas de Fogo não estão na base") está vazio agora — as
+  armas de fogo entraram nesta versão.
+
+**O que mudou:** `system.json` (versão 1.2.0, packs `armas-fogo` e
+`saika-ikki`, `download` → ZIP v1.2.0); `module/config.mjs` (catálogos +
+funções puras `alcanceArmaFogo`/`danoArmaFogo`/`miraVitalDanoFinal`/
+`falhaPolvoraDestroi`); `module/data/item.mjs` (`EquipamentoData`);
+`module/documents.mjs` (`rollDisparo`, `rollRecargaRapida`,
+`recarregarArmaFogo`, `aplicarFalhaPolvora`, `repararArmaFogo`,
+`rollBloqueioGunFu`, `validarArmasFogo`, `usar()` de equipamento);
+`module/sheets/actor-sheet.mjs` (catálogos, validação e avisos no drop);
+`module/sheets/item-sheet.mjs` (campos da arma de fogo + datalist);
+`module/hud/combat-hud.mjs` (parte `armasFogo`, 6 ações, contador de
+Recargas Rápidas por rodada); templates (`actor-sheet.hbs`,
+`item-sheet.hbs`, `hud/armas-fogo.hbs` novo); `lang/pt-BR.json` (chaves
+de armas de fogo).
+
+**O que ficou para depois:** manobras Avaliar/Auxiliar Aliado (GAS
+p. 86) e Criar Arma/Kousen — próximo incremento sugerido; Shinobi (o
+ator shinobi); Databook, Missões, Kuchiyose, Kugutsu e
+Configurações; efeitos por nível da maioria dos hijutsus.
+**Ferramentas Shinobi Utilitárias (GAS p. 70) — resolvidas na v1.3.0.**
+
+## CHANGELOG — v1.1.0 (incremento Aptidões de Combate — TODAS)
+
+**O que entrou (só o módulo Aptidões de Combate; nada da v1.0.0 foi refeito):**
+- Item `talento` já existia — ganhou os campos do catálogo
+  (`module/data/item.mjs` `TalentoData`): `aptidaoId`, `categoria`
+  (ex.: Especialista: Armas de Disparo), `nivel` (1–2), `preRequisitos`,
+  `fonte`, `todo` (“não consta”) e `gratuita`. Campos antigos
+  (`tipo`/`origem`/`custo`/`descricao`) mantidos — itens antigos seguem válidos.
+- Catálogo completo em `module/config.mjs`: `APTIDOES_COMBATE` (45
+  aptidões) — 32 do Livro Básico (LB p. 56–83; lista p. 58–60) + 13
+  novas do Guia Avançado (GAS p. 23–30); 10 marcadas com `*` são
+  revisões do Guia e substituem o texto do Livro Básico (GAS p. 7).
+  Cada entrada tem fonte, efeito só onde o livro dá valores e `todo`
+  com o que não consta — nunca chute.
+- Ficha (aba Poderes e Aptidões): catálogo com botão Adicionar,
+  aptidões da ficha com efeito/pré-requisitos/fonte, avisos de
+  pré-requisito não cumprido (só avisam, nunca bloqueiam — o mestre
+  decide), resumo dos bônus efetivos e custo em pontos de poder
+  (3 gratuitas; demais, 2 PP cada — LB p. 20, 56), descontado dos
+  pontos de poder restantes.
+- HUD: nova parte "aptidoes" — só as aptidões de combate do personagem,
+  com efeito e valor numérico quando houver; botão Esquiva de Risco
+  (GAS p. 23–30) nas defesas, só com a aptidão; ataque desarmado usa
+  o dano de arma do Punho de Ferro; Dif de Esquiva e Iniciativa já
+  entram com Reflexos/Diligente.
+- Compêndio `packs/aptidoes-combate.db`: as 45 aptidões, gerado do
+  catálogo (`~/workspace/shinobi-no-sho/gerar-aptidoes.mjs`).
+- Bônus aplicados nas rolagens (só os sem ambiguidade): Acuidade
+  (CC = base + Des), Reflexos (+1 ESQ), Intuição (+1 LM), Diligente
+  (+3 Iniciativa), Especialista (+1 CC/CD na categoria escolhida),
+  Maestria (+1 CC/CD no poder/técnica), Punho de Ferro (dano de arma
+  desarmado), Velocista (deslocamento 10 + Agi), Oportunista
+  (1 + ⌊Agi/2⌋ ataques oportunos/rodada) e Esquiva de Risco (reação
+  2d8 + ESQ, só Reflexos soma). O resto é informação — o jogador
+  aplica na hora (depende da arma/situação).
+- **Velocista resolvido:** deslocamento = 10 + Agi (dobra a Agilidade
+  para deslocamento) — Sasuke Agi 3 → 13 m, como no exemplo do livro
+  (LB p. 21–24). O TODO da v0.3.0 está fechado.
+
+**O que mudou:** `system.json` (versão 1.1.0, pack
+`aptidoes-combate`, `download` → ZIP v1.1.0); `module/config.mjs`
+(catálogo + funções puras); `module/documents.mjs` (bônus, validação,
+Esquiva de Risco; `rollAtaque`/`rollDefesa`/`rollIniciativa` usam a
+precisão efetiva); `module/sheets/actor-sheet.mjs` (catálogo, validação
+e custo na aba Aptidões; aviso no drop de talento);
+`module/sheets/item-sheet.mjs` (campos do talento + datalist);
+`module/hud/combat-hud.mjs` (parte `aptidoes`, Esquiva de Risco,
+Punho de Ferro no ataque desarmado); templates
+(`actor-sheet.hbs`, `item-sheet.hbs`, `hud/aptidoes.hbs` novo,
+`hud/acoes.hbs`); `lang/pt-BR.json` (chaves de aptidões).
+
+**O que ficou para depois:** Shinobi (o ator shinobi) — **resolvido
+na v1.5.0**; Databook, Missões, Kuchiyose, Kugutsu e
+Configurações; efeitos por nível da maioria dos hijutsus; **Saika Ikki
+e o sistema de Armas de Fogo (GAS p. 56–68) — resolvidos na v1.2.0**;
+**Ferramentas Shinobi Utilitárias (GAS p. 70) — resolvidas na v1.3.0**;
+as manobras Avaliar/Auxiliar Aliado (GAS p. 86) — **resolvidas na
+v1.4.0** (TODOs dos campos `todo` das aptidões ligadas a elas).
 
 > **Nova linha:** a linha antiga 0.5.0–0.9.4 (automações de clãs e combate,
 > 515 testes, validação nativa no Foundry 14.370) foi arquivada na branch
@@ -113,7 +1545,7 @@ campo `todo` de cada item — conferir no livro, sem chute).
 Jogo → Instalar Sistema, use
 `https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/system.json`
 
-**Manual:** baixe `shinobi-no-sho-v1.0.0.zip` e extraia.
+**Manual:** baixe `shinobi-no-sho-v1.5.0.zip` e extraia.
 2. Copie a pasta `shinobi-no-sho` para
    `%LOCALAPPDATA%\FoundryVTT\Data\systems\shinobi-no-sho\`
    — o nome da pasta **deve** ser igual ao `"id"` do `system.json`.
@@ -132,8 +1564,8 @@ Jogo → Instalar Sistema, use
    Prestidigitação 3, Procurar 0, Prontidão 2, Rastrear 0.
 4. Valores esperados: **Vitalidade 33** (10 + 3×1 + 5×4), **Chakra 16**
    (10 + 3×2), CC 3, CD 8, ESQ 7, LM 1, Iniciativa +5 (Agi 3 + Prontidão 2),
-   Deslocamento 12 m (10 + ⌈3/2⌉; o livro traz 13 com Velocista — bônus da
-   aptidão não transcrito na análise, aplique via "Outro" se o mestre souber).
+   Deslocamento 12 m (10 + ⌈3/2⌉) — **com Velocista, 13 m** (10 + Agi 3,
+   LB p. 56–83), como no exemplo do livro (LB p. 21–24).
 5. Aba Poderes: Adicionar **Kawarimi no Jutsu** (gratuito) e um jutsu de
    teste (ex.: Ninpou Nv 2, custo 2).
 
@@ -172,6 +1604,635 @@ Jogo → Instalar Sistema, use
    "manto". Use de novo no HUD: a Vitalidade deve cair 2 (além do
    chakra). Duração Segura esperada: 1 + 2 = 3 turnos.
 
+## Teste em 5 passos — incremento Manobras Avaliar/Auxiliar + Criar Arma/Kousen (v1.4.0)
+
+1. **Catálogos e parte Manobras:** no HUD do Sasuke, role até
+   "Manobras" — devem aparecer as seções Avaliar, Auxiliar Aliado,
+   Prestar Ajuda, Desarme à Distância / Flechada no Joelho (só se o
+   personagem tiver Disparos Sujos), Kousen (só com Kousen no
+   inventário) e Criar Arma (só com jutsu Ninpou/Doton/Suiton Nv 2+).
+   Adicione **Avaliador do Perigo** e **Auxiliador Especialista** na
+   aba Aptidões (2 aptidões ≤ 3 gratuitas: 0 PP) e a **Kousen** na aba
+   Equipamentos.
+2. **Avaliar e Auxiliar:** mire num token inimigo e, no HUD, clique
+   em **Avaliar (Percepção) — Dif 18** — a rolagem deve ser
+   `2d8 + 2` (Per 0 + 2 do Avaliador) e a ação mostrada é **Movimento**
+   (sem Avaliador seria Padrão). O HUD mostra "Avaliação ativa".
+   Clique em **Concentração (não perder a avaliação)** — rola
+   `2d8 + Concentração`. Clique em **Auxiliar Aliado (LM)** — rola
+   `2d8 + 1` com ação **Movimento** (Auxiliador Especialista).
+3. **Prestar Ajuda:** na seção Prestar Ajuda, escolha o teste
+   "Medicina", Dif 20 e clique em **Prestar Ajuda** — a rolagem é
+   `2d8 + Medicina` contra Dif 15 (20 − 5, com Auxiliador
+   Especialista); se passar, o chat mostra o bônus ao líder
+   (+1, +1 a cada 4 acima da Dif).
+4. **Desarme e Flechada:** adicione **Disparos Sujos** na aba
+   Aptidões (aviso de pré-requisito, nunca bloqueio) e uma **Kunai**
+   (dano de arma 2) na aba Equipamentos. No HUD, escolha a Kunai no
+   seletor e clique em **Desarme à Distância** — a rolagem é
+   `2d8 + CD 8` contra Dif 9 + ESQ do alvo; se acertar, o chat diz
+   a distância que o item cai (3 m + 1 m por 4 de diferença) e o dano
+   da manobra é base × grau 1 com Disparos Sujos (Kunai: base 4 → 4). Clique em **Flechada no Joelho** — se acertar, o
+   alvo fica Caído (marque a condição no HUD).
+5. **Kousen e Criar Arma:** mire num alvo **indefeso** e, no HUD,
+   clique em **Amarrar** — não há rolagem: o chat diz que o alvo fica
+   Impedido e o HUD mostra "Alvo amarrado". Clique em **Puxar
+   Projétil** (dano de arma 2) — rola `2d8 + 6` (CD −2). Adicione um
+   jutsu Ninpou Nv 2 (ex.: "Ninpou: Criar Arma") na aba Poderes; na
+   seção Criar Arma, escolha o jutsu, nome "Kunai Criada", categoria
+   Arremesso, dano de arma 2 e clique em **Criar Arma** — o Chakra cai
+   de 16 para 15 e a Kunai Criada aparece na aba Equipamentos (o dano
+   de arma é preenchido manualmente — a Tabela de Armas, LB p. 137,
+   não está na base).
+
+## Teste em 5 passos — incremento Shinobi (v1.5.0)
+
+1. **Aba Criação & Evolução:** abra a ficha do Sasuke e vá na aba
+   **Criação & Evolução** (9ª aba) — devem aparecer a tabela de pontos
+   (Atributos 12/12, Perícias 8/8, Poderes 4/4, Sociais 2/2, todos com
+   0 restantes), as bases (CC 3, CD 4, ESQ 4, LM 1 — soma 12), a
+   patente sugerida ("Estudante da Academia / Genin"), os Ryos iniciais
+   (100) e a lista dos 11 passos da criação. O checklist deve mostrar
+   ✓ em tudo, exceto no item das perícias treinadas [x] (só informação:
+   Lidar com Animais, Mecanismos, Medicina e Ocultismo com 0 pontos).
+2. **Aviso sem bloqueio:** mude a base de CC para 5 e a de LM para 3
+   (soma 14): a aba deve mostrar o aviso "Soma das bases = 14" no
+   checklist e nos avisos, sem bloquear nada. Volte para CC 3 / LM 1.
+3. **Ponto acima do limite:** coloque 3 pontos em Acrobacia (limite 2
+   no NC 4) — deve aparecer o aviso "Acrobacia acima do limite".
+   Coloque 1 ponto em Venefício — deve aparecer o aviso "[x][x] sem
+   Químico". Desfaça os dois.
+4. **Estudante da Academia:** marque a caixa "Estudante da Academia"
+   — os pontos de poder totais devem virar 0 e o checklist de Poderes
+   deve avisar o excesso (os 4 pontos gastos passam do total). Desmarque.
+5. **Evolução:** na seção Evolução, a prévia deve mostrar NC 4 → NC 5:
+   Atributos +6, Perícias +4, Poderes +2, Sociais +0. Clique em
+   **Subir NC (+1)** e confirme — o NC vira 5, os pontos totais viram
+   18/12/6 e os restantes viram 6/4/2 (para gastar seguindo as regras
+   da criação, com o atributo mínimo agora em 1).
+
+## Teste em 5 passos — incremento Kuchiyose (v1.6.0)
+
+1. **Poder na ficha:** no Sasuke (ou num shinobi com Espírito 6+),
+   adicione um jutsu chamado **Kuchiyose** com nível usado 5 (ou um
+   hijutsu Kuchiyose nível 5). Abra a aba **Kuchiyose** (10ª aba) —
+   devem aparecer o nível 5, o custo 10 de chakra e 1 uso restante
+   nesta cena (2, se for hijutsu). Sem o poder, a aba mostra o aviso
+   para adicionar o Kuchiyose.
+2. **Invocar pelo HUD:** abra o HUD de combate do token, vá na parte
+   **Kuchiyose**, escolha **Sapos** (a opção mostra "NC máx. 10") e
+   quantidade 1, e clique em **Invocar** — o chakra deve cair de 16
+   para 6 e o chat deve mostrar a invocação (Sapos, NC 10, custo 10)
+   com o lembrete de Comandar Parceiro. Um segundo clique deve ser
+   negado ("já foi usado nesta cena").
+3. **Criar a ficha:** na aba Kuchiyose da ficha, com Sapos
+   selecionado, clique em **Criar ficha da invocação** — deve ser
+   criado um ator tipo "invocacao" chamado "Sapos — invocação de
+   [nome]", NC 10, vinculado ao invocador, e aparecer na lista de
+   invocações vinculadas com o botão **Abrir ficha**.
+4. **Ficha da invocação:** abra a ficha criada — Vitalidade máxima
+   deve ser a metade da regra comum (ex.: Vig 0, NC 10 → 30), Chakra
+   10 + 3×Esp, pontos de poder 5 (1 a cada 2 NC), perícias da espécie
+   valendo o nível do atributo (Acrobacia = Agi, as demais 0) e o
+   dano corpo-a-corpo Força − 3 (mínimo 3) na aba Kuchiyose. Mude o
+   tamanho para Enorme com NC 10 — deve aparecer o aviso "Enorme
+   exige NC 14 ou maior".
+5. **Capanga e Baixo Intelecto:** crie uma invocação de Tubarão num
+   shinobi com clã e Kuchiyose comum — a ficha deve vir marcada como
+   capanga e os ataques de CC/CD/ESQ/LM devem perder 3 de precisão.
+   Num tubarão, um teste de Inteligência deve falhar
+   automaticamente (Baixo Intelecto — sem rolagem).
+
+## Teste em 5 passos — incremento Configurações (v1.9.0)
+
+1. **Aba Configurações:** abra a ficha do Sasuke e vá na aba
+   **Configurações** (13ª aba) — devem aparecer as regras opcionais
+   (todas desligadas), o campo "Pontos de Poder por NC" em 2, as
+   variáveis (Alcance da Arma CC 1, Cor do Recurso Extra #E74C3C) e
+   as listas de ativações automáticas (Acuidade, Diligente e
+   Velocista inativos no Sasuke; Sharingan ativo, porque o clã é
+   Uchiha). Os pontos de poder totais na aba Criação & Evolução
+   devem ser 4.
+2. **Toggle 3 PP por NC:** mude "Pontos de Poder por NC" para 3 —
+   os pontos de poder totais devem virar 6 (NC 4) e a prévia de
+   evolução 4→5 deve mostrar +3 poderes. Volte para 2 — volta a 4.
+   Ligue "Aptidões de Habilidade de Combate Banidas" — os pontos
+   devem virar 8 (+4). Desligue — volta a 4.
+3. **Ativação automática:** adicione o hijutsu **Senjutsu** à ficha
+   (compêndio Hijutsus) — sem marcar nenhuma caixa, o Chakra
+   Senjutsu deve aparecer com máx. 1 (½ do maior entre Vigor 1 e
+   Espírito 2) na aba Clã/Hijutsu e a lista de ativações deve
+   mostrar o recurso como ativo automaticamente. Adicione o talento
+   **Sensor** — o cabeçalho da ficha deve passar a mostrar "Sensor"
+   em vez de "Não Sensor". Remova os dois itens — tudo volta a 0.
+4. **Yin/Yang:** ligue "Regras Sociais Yin/Yang" — a aba Atributos
+   & Perícias deve mostrar Yin e Yang no lugar de Carisma e
+   Manipulação (total 2 pontos no NC 4) e as 11 ações sociais
+   (Acalmar, Compostura, Convencer, ...). Distribua Yin 1 e Yang 1
+   e role **Acalmar** — a rolagem deve usar Yin 1 + ½ Espírito 2 =
+   2 de precisão. Desligue — Carisma 2 e Manipulação 0 voltam.
+5. **Recuperação Acelerada:** ligue "Recuperação Acelerada", gaste
+   Vitalidade e Chakra do Sasuke (edite os valores atuais para
+   10 e 5) e clique em **Opção 1** na aba Configurações — a
+   Vitalidade deve ir para 18 e o Chakra para 13, com a mensagem no
+   chat. Abra o HUD com o token do Sasuke — PS/PK não aparecem
+   (inativos) e nenhum controle de configuração aparece no HUD.
+
+## Teste em 5 passos — incremento Jinchuuriki completo (v2.1.0)
+
+1. **Escolher a Bijuu:** abra a ficha do Sasuke e adicione o
+   hijutsu **Jinchuuriki** (compêndio Hijutsus, nível 5) à ficha.
+   Na aba Clã/Hijutsu deve aparecer um aviso de que o
+   Jinchuuriki está sem Bijuu escolhida. Abra o item e escolha
+   **Ichibi — Shukaku** no campo Bijuu — a aba deve mostrar a
+   tabela da Ichibi (H1 p. 29–34) com os benefícios até o Nv 5,
+   o Controle Total no Nv 5 (ativo), a Duração Segura de 6
+   turnos e o bônus de Força do Manto +3.
+2. **Modos:** no item Jinchuuriki, coloque o modo **manto** —
+   nenhum aviso de modo deve aparecer. Coloque **forma** com o
+   Jinchuuriki no Nv 4 — deve aparecer o aviso da divergência
+   (a seção geral pede Controle Total para a Forma, mas a tabela
+   libera a Forma no Nv 4). Suba para o Nv 5 — o aviso some.
+3. **Onda de Chakra:** abra o HUD — a parte "Jinchuuriki" deve
+   mostrar a Ichibi Nv 5, o Controle Total ativo e os botões das
+   técnicas. Clique em **Onda de Chakra** — o chat deve mostrar
+   dano base 10 (2×5), Vigor Dif 17 (7 + 2×5), área de 10 m de
+   diâmetro e custo 5 de chakra (16 → 11). Mude o modo para
+   **modo** e clique de novo — o dano base deve ser 12 (+2 do
+   Modo Bijuu).
+4. **Controle Total e Cura da Raposa:** restaure o chakra do
+   Sasuke para 16 (edite na ficha). Com o Jinchuuriki Nv 5
+   (CT ativo), clique em **Rolar** no item Jinchuuriki com
+   custo de Vitalidade 5 na ficha do item — a Vitalidade não
+   deve cair (33) e só o chakra é debitado (16 → 11). Troque a Bijuu para
+   **Kyuubi**, nível 2, modo **manto**, e clique em **Cura da
+   Raposa** — o chat deve mostrar a recuperação dobrada e a
+   Cura em Frenesi; restaure o chakra para 16 e role o item com custo de Vitalidade 2 — a
+   Vitalidade deve cair só 1 (33 → 32, metade).
+5. **Efeito exclusivo e Teste de Domínio:** com a Ichibi Nv 5,
+   clique em **Armadura de Areia** — o chat deve mostrar dureza
+   1 (1 por nível par, máx. 3), −5 m no deslocamento e −3 de
+   precisão em Esquiva/Agilidade/Acrobacia/Furtividade. Clique
+   em **Teste de Domínio** — o chat deve mostrar o teste 2d8
+   sem precisão contra Dif 9.
+
+## Teste em 5 passos — incremento Ciclo de vantagens elementais (v2.2.0)
+
+1. **Referência na ficha:** abra a ficha do Sasuke e vá na aba
+   **Poderes** — deve aparecer o bloco "Confronto de
+   Elementos" com o ciclo Suiton > Katon > Fuuton > Raiton >
+   Doton > Suiton e a regra da metade (LB p. 90). Abra o HUD —
+   a parte "poderes" deve mostrar o select "Elemento oposto
+   (confronto):" com os 5 elementos e "Sem confronto" por
+   padrão.
+2. **Vantagem sem efeito no atacante:** dê ao Sasuke um jutsu
+   de Katon com `elemento` = katon e teste CD (ex.: um jutsu de
+   fogo nível 2, dano base Ninpou = 2 + Esp÷2 = 3). No HUD,
+   escolha o elemento oposto **Fuuton** (Katon tem vantagem
+   sobre Fuuton) e clique em **Rolar** — o chat deve mostrar o
+   dano base 3 (sem redução) e a nota de vantagem (a dureza e
+   o dano do oponente são reduzidos pela metade — o mestre
+   aplica no lado dele).
+3. **Desvantagem corta o dano pela metade:** com o mesmo jutsu
+   de Katon, escolha o elemento oposto **Suiton** e clique em
+   **Rolar** — o chat deve mostrar o dano base reduzido de 3
+   para 2 (metade, arredondando para cima) e a nota de
+   desvantagem. Sem escolher elemento oposto, o dano volta a
+   ser 3 (sem confronto).
+4. **Técnica defensiva — dureza pela metade:** dê ao Sasuke um
+   jutsu de Doton sem teste de acerto (habilidadeTeste "nenhum",
+   nível 2, Espírito 2). No HUD, escolha o elemento oposto
+   **Raiton** (Raiton tem vantagem sobre Doton — o exemplo do
+   livro, LB p. 90) e clique em **Rolar** — o chat deve mostrar
+   a dureza padrão 3 (2 + 2÷2) e a dureza efetiva 2. Escolha
+   **Suiton** (Doton tem vantagem sobre Suiton) — a dureza
+   deve aparecer sem redução, com a nota de vantagem.
+5. **Exceção — Aoi Katon sem desvantagem contra Suiton:** ligue
+   o toggle "Poderes das Bijuus" na aba Configurações e dê ao
+   Sasuke o hijutsu **Aoi Katon** (nível 1). No HUD, escolha o
+   elemento oposto **Suiton** e clique em **Rolar** no Aoi
+   Katon — o chat NÃO deve mostrar redução de dano (a exceção
+   do GAS p. 100 anula a desvantagem do ciclo). Repita com o
+   **Yonbi Youton** (GAS p. 102–103) contra Suiton — aí a
+   desvantagem deve aparecer (dano base pela metade).
+
+## Teste em 5 passos — incremento Selos de mão (v2.3.0)
+
+1. **Referência na ficha:** abra a ficha do Sasuke e vá na aba
+   **Poderes** — deve aparecer o bloco "Selos de Mão" com a regra
+   geral (LB p. 86) e a nota de que a lista dos 12 selos por nome
+   NÃO CONSTA nos livros. Abra o HUD — cada poder na parte
+   "poderes" deve mostrar "selos" ou "sem selos" ao lado do custo.
+2. **Quem não pode fazer selos:** dê ao Sasuke a condição
+   **Amputado** (na parte de condições do HUD) e clique em
+   **Rolar** num jutsu com selos — o uso deve ser avisado e
+   bloqueado antes de gastar chakra (o chakra continua 16).
+   Clique em **Rolar** num jutsu com a caixa "Exige selos de
+   mão" desmarcada — deve usar normalmente. Na aba Poderes da
+   ficha, deve aparecer o aviso de validação listando as técnicas
+   com selos. Remova a condição Amputado — o aviso some.
+3. **Teste de Combate Próximo:** dê ao Sasuke um jutsu de Katon
+   com teste CD (nível 2). No HUD, marque **"Combate próximo
+   (inimigo a 1 m)"** e coloque **CC do inimigo: 5** — clique em
+   **Rolar**: o chat deve mostrar o teste de Concentração (Dif
+   8 = 3 + 5) e, passando, o ataque normal. Repita com **CC do
+   inimigo: 12** (Dif 15) — o teste deve falhar, a técnica falha
+   e o chakra gasto é perdido (o chat avisa os custos perdidos).
+   Marque **"aceitar −3 em CD em vez do teste"** com CC 12 —
+   deve rolar o ataque direto, sem teste de Concentração.
+4. **Impedir Selos:** dê ao Sasuke os talentos **Espadachim**,
+   **Saque Rápido**, **Iaido** e **Impedir Selos** (pré-requisitos:
+   Destreza 14). No HUD, deve aparecer o botão **"Impedir Selos
+   (ação parcial)"** — clique nele: o chat deve mostrar que o
+   ataque não causa dano e é automaticamente esquivado, mas
+   impede os selos e interrompe a técnica do inimigo (sem ele
+   perder a ação). Dê também o talento **Seguir Passo** — o
+   botão correspondente deve aparecer e postar o −3 em CD (ou o
+   teste de combate próximo, à escolha do inimigo).
+5. **Selos Rápidos e Modo Bijuu:** com o talento **Mestre dos
+   Selos** na ficha, o mestre pode rodar os selos rápidos por
+   macro (`actor.rollSelosRapidos(nível do poder)` — teste de
+   Prestidigitação, Dif 9 + 2× nível; falhando, gasta uma ação de
+   movimento extra). Dê ao Sasuke o hijutsu **Jinchuuriki** e
+   coloque o modo **Modo Bijuu** — clicar em **Rolar** num jutsu
+   com selos deve ser avisado e bloqueado (no Modo Bijuu não se
+   fazem selos, H1 p. 22); volte para **Manto Bijuu** — o uso
+   volta a funcionar.
+
+## Teste em 5 passos — incremento Poderes comuns (v2.7.0)
+
+1. **Catálogo e ficha:** abra a ficha do Sasuke, aba **Poderes** —
+   a seção "Poderes Comuns (Livro Básico)" deve listar os 10
+   poderes (Ninpou, Doton, Fuuton, Katon, Raiton, Suiton,
+   Fuuinjutsu, Iryou Ninjutsu, Rasengan e Magen), cada um com tipo,
+   fonte e nº de efeitos (Ninpou 25, Fuuinjutsu 11, Magen 16).
+   Abra a ficha e o HUD sem erro no console. No compêndio
+   "Poderes Comuns (Livro Básico)", confira 74 itens — ex.:
+   "Canhão (Ninpou)" (Rank D, CD, LB p. 95) e "Desastre (Ninpou)"
+   (Rank S, GAS p. 55).
+2. **Canhão Katon:** arraste "Canhão (Ninpou)" do compêndio para a
+   ficha, preencha Elemento "Katon" e Nível usado 2. Mire num token
+   inimigo e clique no jutsu — o chat mostra o teste de CD e o dano
+   (dano base 6 = 2×2 +2 Katon). Confira o chakra debitado (2).
+   Mude o elemento para Doton e clique de novo — o dano base cai
+   para 4 (sem bônus de dano Doton).
+3. **Resistência sem teste:** arraste "Nuvem (Ninpou)" (Nv 4) e
+   clique — o chat mostra a descrição e a resistência (Vigor Dif
+   12, com Esp 2). Arraste "Paralisar (Magen)" (Nv 4) e clique — o
+   chat mostra a Dif de Inteligência (14, com Int 2) e a Dif de
+   toque (CC, 16). Arraste "Barreira (Ninpou)" (Nv 3) — o chat
+   mostra a dureza do poder (4, com Esp 2).
+4. **Iryou Ninjutsu:** dê ao Sasuke a aptidão **Ninja Médico** e
+   arraste "Cura (Iryou Ninjutsu)" (Nv 4). Deixe a Vitalidade em 20
+   e Medicina 4, mire num aliado com Vitalidade 10 e clique na
+   Cura — o aliado recupera 6 de Vitalidade (4 + 2 de Medicina) e
+   o chakra cai 4. Clique na Cura sem mirar ninguém — o próprio
+   Sasuke recupera 6 (Nv 4+, sem a metade). O "In'yu Shoumetsu"
+   precisa do dano do ataque para calcular a cura — use por macro
+   no console (`actor.rollInyuShoumetsu(10)` cura 10 por 5 de
+   chakra, com Vitalidade 20/33); pelo botão do item, sem o dano
+   informado, ele avisa e não cura (o HUD e a ficha não têm campo
+   para esse número — TODO do incremento).
+5. **Pré-requisitos como aviso:** arraste "Lâmina de Raios" para a
+   ficha do Sasuke (Esp 2) — a aba Poderes mostra o aviso "Lâmina
+   de Raios exige Espírito 8 (LB p. 109)" e o jutsu continua
+   usável (aviso, não bloqueio). Arraste "Shiki Fuujin" — o aviso
+   pede Ocultismo 20 e Inteligência 6. Suba o Espírito para 8 e o
+   aviso da Lâmina de Raios some.
+
+## Teste em 5 passos — incremento Fechar os TODOs dos hijutsus (v2.8.0)
+
+1. **Catálogo e ficha:** abra a ficha do Sasuke, aba
+   **Clã/Hijutsu** — o catálogo por livro deve mostrar a contagem
+   de efeitos de cada entrada (ex.: Jiongu 4 efeitos, Hachimon
+   10, Uchiha 13). Abra a ficha e o HUD sem erro no console. No
+   compêndio "Hijutsus — Livro de Hijutsus Vol 2 (2026)", abra o
+   item Jiongu e confira os 4 efeitos no campo de efeitos
+   (Membros Esticáveis, Tentáculo de Fios, Hasukonsutoraku,
+   Costura de Membros).
+2. **Efeitos na ficha:** arraste o Jiongu do compêndio para a
+   ficha (Nv 1). Na aba Clã/Hijutsu, abra "Efeitos (4)" do item
+   — Membros Esticáveis (Nv 1, Parcial, 2 chakra, H2 p. 58)
+   aparece com a descrição completa; o aviso "Efeitos acima do
+   nível do item" lista os demais efeitos de nível maior (só
+   aviso, o item continua usável).
+3. **Efeitos no HUD:** abra o HUD de combate, parte "poderes" —
+   o Jiongu mostra "Efeitos (4)" com nome, nível, ação e custo
+   de cada efeito. Clique em Rolar — o uso continua igual (custo
+   de chakra do item, LB p. 84–86); os efeitos não têm botão
+   próprio, são texto com custo, como no livro.
+4. **Validação de nível:** arraste o Hachimon (Nv 1) para a
+   ficha — a aba Clã/Hijutsu e a aba Criação & Evolução mostram
+   o aviso dos portões 2–8 acima do nível (só aviso). Suba o
+   item para Nv 8 — os avisos somem.
+5. **TODO que permanece:** abra o item Kibaku Nendo e confira o
+   campo "Não consta" — o custo de chakra de Mina Explosiva não
+   consta no livro. Abra o clã Uchiha no catálogo — o campo "Não
+   consta" diz que o livro não define "dominar o par de técnicas
+   do Mangekyou" (LB p. 192). Nada disso bloqueia o uso.
+
+## Teste em 5 passos — incremento Manobras de combate restantes (v2.6.0)
+
+1. **Catálogo e ficha:** abra a ficha do Sasuke, aba **Combate** —
+   o catálogo deve listar as 36 manobras (28 novas da v2.6.0 + 8 da
+   v1.4.0), cada uma com ação, teste, Dif, efeito e fonte (ex.:
+   Fintar — Padrão, Agilidade contra Prontidão, LB p. 263; Agarrar
+   — Padrão, CC −2, LB p. 267–268). A linha da postura deve mostrar
+   "nenhuma". Abra a ficha e o HUD sem erro no console.
+2. **Fintar e Ataque Furtivo:** mire num token inimigo e clique em
+   **Fintar** — o chat mostra o teste de Agilidade (precisão 3, Agi
+   3) contra Dif 9 + Prontidão do alvo. Com o alvo marcado como
+   Fintado (marque a condição na ficha dele), clique em **Ataque
+   Furtivo** com Dano de Arma 0 — o chat mostra o ataque de CC
+   (precisão 3) e a nota do alvo desprevenido. Clique em **Fintar**
+   de novo na mesma rodada — o botão está desabilitado (1/rodada).
+3. **Postura e Flanquear:** clique em **Lutar na Defensiva** — o
+   chat mostra a postura e a ficha (aba Combate) passa a mostrar
+   "Lutar na Defensiva". Clique no ataque corporal da parte Ações —
+   o teste de CC sai com −3 (precisão 0). Marque **Flanqueando** e
+   clique de novo — a Dif contra o alvo cai 1. Clique em
+   **Encerrar postura** — a penalidade some.
+4. **Manobra especial com Espadachim:** dê ao Sasuke as aptidões
+   **Espadachim** e **Lutador** como talentos. Sem arma, clique em
+   **Derrubar** — o chat mostra o teste de CC sem o −2 (Lutador).
+   Remova o Lutador, escolha uma espada (equipamento, categoria
+   Mediana) no select da manobra, marque **"Espada leve/mediana
+   (Espadachim)"** e clique em **Derrubar** — o teste sai sem o −2
+   (Espadachim). Desmarque a caixa e clique de novo — o teste sai
+   com −2 (precisão 1).
+5. **Investida e Agarrar:** clique em **Investida** com a manobra
+   **Derrubar** — o chat mostra o ataque com +1 de precisão e a
+   nota da Corrida (mín. 3 m) e do −1 na defesa. Clique em
+   **Agarrar** — o chat mostra o teste de CC −2 e, no acerto, o
+   efeito Impedido com as Difs de escape (Dif 7 por CC, Dif 7 por
+   Força — CC 3 e For 0 do Sasuke). Clique em **Escapar do
+   Agarrar** com o método CC — o chat mostra o teste resistido.
+
+## Teste em 5 passos — incremento Samurai completo (v2.5.0)
+
+1. **Catálogo e ficha:** abra a ficha do Sasuke, aba
+   **Clã/Hijutsu** — adicione o hijutsu **Samurai** (compêndio
+   Hijutsus — Livro de Hijutsus 4.1.b) e as aptidões
+   **Espadachim**, **Sabre Samurai**, **Iaido** e **Armadura
+   Samurai** como talentos. O bloco Samurai deve listar as 9
+   aptidões (7 com ✓ nas que você adicionou, as outras com —) e
+   as restrições do hijutsu. Adicione o jutsu **Bunshin no
+   Jutsu** à ficha — deve aparecer o aviso de que o Samurai não
+   tem direito aos jutsus básicos (H1 p. 75). Remova o Bunshin —
+   o aviso some.
+2. **Lâmina e Corte de Chakra:** no HUD, parte **Samurai**,
+   informe Dano de Arma 2 e clique em **Lâmina de Chakra** —
+   o chat mostra a lâmina envolta em chakra e o chakra cai de 16
+   para 13. Marque **"Lâmina de Chakra ativa"** e clique em
+   **Corte de Chakra** — o chat mostra o teste de CC (precisão
+   com Acuidade do Iaido: base 3 + Des 4 = 7, +1 do Especialista
+   em Espadas do Sabre Samurai = 8), dano base 2
+   ((For 0 ÷ 2) + Dano de Arma 2) e o alcance curto de 7 m
+   (5 m + 1 m/Esp, Esp 2), com custo 1 de chakra (metade do
+   Espírito 2 — chakra 13 → 12). Desmarque "Lâmina de Chakra
+   ativa" e clique de novo — avisa que a Lâmina precisa estar
+   ativa e NÃO gasta chakra.
+3. **Corte Rápido e Yojinbo:** clique em **Corte Rápido** com
+   Dano de Arma 2 e **katana** marcada — dano base 5
+   ((Des 4 ÷ 2) + 2 + 1 da katana), com a nota da Finta livre.
+   Clique em **Yojinbo** com Dano de Arma 2 — dano base 2 e
+   grau +0,5 (ex.: grau 2 → dano final 5, arredondado para
+   cima: 2 × 2,5 = 5), com a nota da Investida sem penalidades
+   de defesa.
+4. **Iaigiri e Aparar Lâmina:** dê ao Sasuke **Iaigiri** e
+   clique no botão — o chat mostra o ataque com grau +1 e a
+   nota de que só vale como Golpe de Misericórdia (grau total
+   5). Clique em **Aparar Lâmina** — o chat mostra a proteção
+   da espada contra armas que ignoram dureza. Dê ao Sasuke
+   **Issen** e clique em **Hadan** sem a Lâmina marcada —
+   avisa e não gasta chakra.
+5. **Armadura de Batalha Samurai:** no compêndio
+   **Equipamentos**, arraste a **Armadura de Batalha Samurai**
+   para a ficha — o item traz preço 600 Ryos, Absorção +20 e
+   penalidade 0, com a descrição completa (H1 p. 78). Abra a
+   ficha e o HUD sem erro no console.
+
+## Teste em 5 passos — incremento Hijutsus e clãs divididos por livro (v2.4.0)
+
+1. **Compêndios por livro:** no Foundry, abra os compêndios do
+   sistema — devem existir 4 compêndios de hijutsus: "Hijutsus —
+   Livro Básico 4.1.b" (9 entradas), "Hijutsus — Guia Avançado
+   (10 Anos)" (5), "Hijutsus — Livro de Hijutsus 4.1.b" (6) e
+   "Hijutsus — Livro de Hijutsus Vol 2 (2026)" (25). O compêndio
+   único "Hijutsus" não deve mais existir.
+2. **Agrupamento na ficha:** abra a ficha do Sasuke, aba
+   **Clã/Hijutsu** — o catálogo deve aparecer dividido em 4
+   grupos por livro, com as contagens 9/5/6/25, e os clãs em 3
+   grupos (LB 11, H1 6, H2 2). O grupo do Guia Avançado não tem
+   clãs.
+3. **Atualização como entrada única — Tensai:** no grupo do
+   Livro Básico, a entrada **Tensai** deve aparecer UMA só vez,
+   com a nota de atualização listando os complementos (Demônio
+   do Vento, Lâmina da Lua, Kakuran Taijutsu, Relâmpago Negro,
+   Nan no Kaizou e Genialidade). Não deve haver uma segunda
+   entrada "Tensai" em outro grupo.
+4. **Revisão e substituição:** a entrada **Dokujutsu** (LB) deve
+   mostrar a revisão do Guia (GAS p. 8–9) e a **Senjutsu** a
+   revisão GAS p. 16–20; o grupo do Vol 2 deve trazer o
+   **Jiton II** com a nota de que substitui o Jiton do vol. 1 —
+   e o Jiton antigo não deve aparecer em nenhum grupo.
+5. **Arrastar do compêndio:** arraste o **Jiton II** do
+   compêndio do Vol 2 para a ficha — o item criado deve trazer
+   `livro` = "H2" e a atualização na ficha do item; arraste o
+   **Tensai** do compêndio do Livro Básico — o item deve trazer
+   `livro` = "LB". Abra a ficha e o HUD sem erro no console.
+
+## Teste em 5 passos — incremento Poderes das Bijuus (v2.0.0)
+
+1. **Toggle desligado:** abra a ficha do Sasuke e vá na aba
+   **Configurações** — "Poderes das Bijuus para
+   não-Jinchuurikis" deve aparecer desligado. Adicione o hijutsu
+   **Yonbi Youton** (compêndio Hijutsus, nível 5) à ficha — na aba
+   Clã/Hijutsu deve aparecer um aviso de que a regra opcional está
+   desligada (e outro de Espírito 4, porque o Sasuke tem Espírito
+   2). Abra o HUD — a parte "Poderes das Bijuus" deve mostrar o
+   aviso de regra desligada.
+2. **Toggle ligado + Espírito 4:** ligue o toggle na aba
+   Configurações e suba o Espírito do Sasuke para 4 — os avisos
+   devem sumir. Na aba Clã/Hijutsu, o poder deve aparecer com a
+   mecânica (alcance 15 m + 3 m/Esp = 27 m, tamanho 2 m/Esp = 8 m,
+   +2 de dano em todo efeito) e a fonte "GAS p. 102–103".
+3. **Manto de Lava:** no HUD, clique em **Manto de Lava**
+   (Ação Movimento) — o chat deve mostrar a Queimadura com o dano
+   comum do poder (Esp 4 → 2 + 5 + 2 = 9, grau 1), o Ataque com
+   Lava, o Dano Indireto (grau 1; com Yonbi Nv 8 vira grau 2) e o
+   Endurecimento. Como o Sasuke não tem o efeito Energizar na
+   ficha, deve aparecer um aviso de pré-requisito — sem bloquear.
+4. **Genialidade:** adicione os talentos **Capacidade** e
+   **Controle Perfeito** à ficha — a validação deve mostrar o
+   aviso de limite (o Yonbi aceita só 1 Aptidão Especial).
+   Remova um deles — o aviso some. Adicione o talento **Talento
+   Natural** — não conta no limite de Especiais. Com Capacidade,
+   role um jutsu de Ninpou qualquer — o dano base deve ganhar +1
+   (Esp 4, Nv 3 → 2 + 3 + 1 = 6); no Manto de Lava o +1 não entra
+   (efeito exclusivo).
+5. **Outro poder:** troque o hijutsu por **Gobi Futton** (nível 5)
+   e clique em **Ebulição** no HUD com nível usado 3 — o chat deve
+   mostrar Dif 14 (8 + 2×3) e dano base 6 (2×3), custo 3 de
+   chakra. Sem a Armadura a Vapor na ficha, **Aceleração-Vapor**
+   e **Força-Vapor** devem avisar que exigem o item — sem
+   bloquear. Desligue o toggle — os botões voltam a avisar que a
+   regra está desligada.
+
+## Teste em 5 passos — incremento Databook (v1.8.0)
+
+1. **Aba Databook:** abra a ficha do Sasuke e vá na aba **Databook**
+   (12ª aba) — devem aparecer o nome, Clã (Uchiha), Patente, Jeito
+   Ninja, NC e Vila, o radar vazio (todos os eixos 0) e a Biografia
+   (só leitura) e Curiosidades vazias.
+2. **Preencher o Mapa de Poder:** digite Ninjutsu 4, Taijutsu 3,
+   Genjutsu 2, Inteligência 3, Força 2, Velocidade 4, Estamina 3 e
+   Selos 4 — o polígono do radar deve mudar de forma e a tabela e o
+   texto-resumo devem mostrar os mesmos valores ("Ninjutsu 4,
+   Taijutsu 3, ...").
+3. **Valores fora da escala:** tente digitar 9 em Selos — o campo
+   (min 0, max 5) deve limitar a 5 e a validação deve avisar, sem
+   bloquear a ficha.
+4. **Sem efeito mecânico:** com o Mapa de Poder preenchido, os
+   testes da ficha (CC 3, CD 8, ESQ 7, LM 1, Vitalidade 33, Chakra
+   16) devem continuar iguais — nenhum número da ficha muda por
+   causa do Databook. A Estamina 3 não cria recurso nenhum.
+5. **Outros atores:** abra a ficha de uma invocação (sapo) e de uma
+   marionete — a aba Databook deve existir nas duas, com o mesmo
+   radar vazio e o resumo mostrando só os campos do próprio ator
+   (nome, clã/hijutsu, patente, jeito ninja, NC e vila).
+
+## Teste em 5 passos — incremento Kugutsu (v1.7.0)
+
+1. **Kugutsu na ficha:** no Kankuro (ou num shinobi com Mecanismos
+   4+ e a aptidão Engenheiro), adicione o talento restrito
+   **Kugutsu (Marionetes)** (compêndio Aptidões de Kugutsu). Abra a
+   aba **Kugutsu** (11ª aba) — devem aparecer o alcance de controle
+   (10 m + 2 m/Esp), o alcance de ataque (5 m + 1 m/Esp), o
+   deslocamento da marionete (10 m + ½ Prestidigitação) e o máximo de
+   1 marionete controlada (sem Kurohigi, só Pequenas). Sem o Kugutsu,
+   a aba mostra o aviso para adicionar a aptidão.
+2. **Criar a marionete:** na aba Kugutsu, escolha o exemplo
+   **Ofensiva** e clique em **Criar ficha da marionete** — deve ser
+   criado um ator tipo "marionete" com os 4 dispositivos do livro
+   (Lança-Chamas Leve, Jato D'Água e Lança-Chamas Padrão, Maquinário
+   Avançado Pesado), absorção máxima 5 × Mecanismos e o vínculo com
+   o marionetista; ele aparece na lista de marionetes vinculadas.
+   Abra a ficha — os derivados devem mostrar absorção, dureza 1,
+   alcances e dano base (Mec/2).
+3. **Conectar e atacar pelo HUD:** abra o HUD de combate do token,
+   vá na parte **Kugutsu** e clique em **Conectar fios** — o chakra
+   deve cair 1 e a marionete ficar conectada. Clique em **Atacar**
+   no Lança-Chamas — deve rolar 2d8 + CD do marionetista, com dano
+   base Mec/2 + 3 (dano de arma) e consumir 1 carga (5 → 4). Sem
+   conectar, o botão de atacar fica desabilitado.
+4. **Dano e reparo:** na ficha da marionete, reduza a absorção
+   atual até 0 — deve aparecer "Inutilizável". Clique em
+   **Reparar** na aba Kugutsu do marionetista — a absorção volta ao
+   máximo e o chat avisa se não houver Kit de Ferramentas na ficha.
+   Mude o tamanho da marionete para Grande com Kurohigi 1 — deve
+   aparecer o aviso "só pode confeccionar até Média".
+5. **Kurohigi e Akahigi:** adicione o talento **Kurohigi** com
+   Prestidigitação 10 — o resumo deve mostrar 2 marionetes
+   controláveis e +1 de dano de arma nos dispositivos; ao atacar com
+   2 marionetes na mesma rodada, o dano de cada uma é dividido por 2
+   (manual: informe 2 marionetes atacando na hora do ataque). Com
+   Akahigi (Shirohigi + Mec/Pres/Ocu 18), o botão **Criar conjunto
+   Akahigi** deve aparecer — 40 de chakra, conjunto com absorção
+   10 × Mecanismos.
+
+## Teste em 5 passos — incremento Ferramentas Shinobi Utilitárias (v1.3.0)
+
+1. **Catálogos:** na aba Equipamentos do Sasuke, role até
+   "Ferramentas Shinobi Utilitárias" — devem aparecer as 9 ferramentas
+   da lista GAS p. 59 + Tampões de Ouvido, cada uma com fonte (ex.:
+   "GAS p. 59–60"). Adicione **Arremessador de Utilitários**
+   (Des 7, Int 4 — Sasuke Des 4: deve aparecer aviso, mas entra
+   mesmo assim) e **Saque Rápido** na aba Aptidões; clique em
+   **Adicionar** na **Boleadeira** — ela entra com quantidade 6
+   (6 itens por compartimento).
+2. **Alcance com Arremessador:** com Arremessador de Utilitários, a
+   Boleadeira deve mostrar alcance 9 m (5 + Des 4) na ficha e no HUD
+   — a base era 6 m. A Bomba de Fumaça (base 6 m) também mostra 9 m.
+   A Tarja Explosiva não muda (alcance 0 — é lançada com kunai; os
+   5 m são o diâmetro da explosão, não o alcance) e os Tampões de
+   Ouvido também não (alcance 1 m, não é ferramenta de arremesso
+   para o bônus).
+3. **Uso de ataque:** mire num token inimigo e, no HUD, clique em
+   **Usar** na Boleadeira — a rolagem deve ser `2d8 + CD 8` contra
+   Dif 9 + ESQ do alvo; se acertar, o alvo fica Caído (marque a
+   condição na parte Condições do HUD) e a quantidade cai de 6 para 5.
+   Adicione a **Rede** pelo catálogo e use — a rolagem é CD −2
+   (2d8 + 6); se acertar, o alvo fica Impedido.
+4. **Bombas e Tarja:** adicione a **Bomba de Marcação** e use — o
+   chat deve postar "Bomba de Marcação" com Dif 9 + Int do usuário
+   (Sasuke Int 2 → Dif 11) e a quantidade cai 1. Adicione a **Tarja
+   Explosiva** e use com quantidade 5 — o chat deve postar dano 5 e
+   diâmetro 9 m, com Dif de fuga 7 + Int + 4; com 1 tag, dano 4 e
+   diâmetro 5 m.
+5. **Utilitarista Rápido:** adicione **Utilitarista Rápido** na ficha
+   (precisa Des 11, Int 6 e Saque Rápido — aviso de pré-requisito,
+   nunca bloqueio). No HUD, na Bomba de Fumaça, o botão **Usar
+   (Movimento — Utilitarista Rápido)** deve aparecer; clique nele —
+   o HUD mostra o aviso de Dragão de Fogo bloqueado nesta rodada.
+
+## Teste em 5 passos — incremento Armas de Fogo (v1.2.0)
+
+1. **Catálogos:** na aba Equipamentos do Sasuke, role até "Armas de
+   Fogo" — devem aparecer as 5 armas + a munição, cada uma com fonte
+   (ex.: "GAS p. 57; p. 72"). Na aba Poderes e Aptidões, role até
+   "Aptidões Restritas — Saika Ikki" — devem aparecer as 7 restritas,
+   marcadas "(Restrita)". Adicione **Usar Pólvora** e **Saque Rápido**
+   (2 aptidões ≤ 3 gratuitas: 0 PP) e clique em **Adicionar** no
+   **Mosquete** — ele entra descarregado e sem munição.
+2. **Aviso sem bloqueio:** o Sasuke tem Des 4 e o Mosquete exige Des
+   12 — deve aparecer um aviso na seção Armas de Fogo, mas o Mosquete
+   entra mesmo assim (o mestre decide; nunca bloqueia). Adicione a
+   **Munição p/ Armas de Fogo** pelo catálogo (20 itens) — a munição
+   total passa a mostrar 20.
+3. **Recarga e disparo:** no HUD, na parte Armas de Fogo, clique em
+   **Recarregar** — a munição cai para 19 e o Mosquete fica Carregado.
+   Mire num token inimigo e clique em **Disparar** — a rolagem deve ser
+   `2d8 + CD efetiva` (CD 8 + Especialista, se tiver; −1 se Danificada)
+   contra Dif 9 + ESQ do alvo; o Dano Final é dano base × grau e a
+   arma fica Descarregada.
+4. **Falha de Pólvora e reparo:** clique em **Falha de Pólvora** no
+   HUD — o Mosquete fica Danificado e a CD efetiva cai 1. Clique em
+   **Reparar** — o teste é Mecanismo contra Dif 22 (Manuseio do
+   Mosquete); se passar, perde Danificada; se falhar, continua
+   Danificada; falha crítica destrói a arma (ela não some sozinha —
+   remova na ficha).
+5. **Recarga Rápida:** com Saque Rápido + Usar Pólvora, clique em
+   **Recarga Rápida de Pólvora** — o teste é Prestidigitação contra o
+   Manuseio; o contador "Recargas Rápidas nesta rodada" sobe e trava
+   em 2. Adicione **Recarga Precisa** na ficha e o botão **Recarga
+   Rápida (Simular 1 Dado)** aparece — com ele, a rolagem é
+   `1d8 + 8 + Prestidigitação`.
+
+## Teste em 5 passos — incremento Aptidões de Combate (v1.1.0)
+
+1. **Catálogo:** na aba Poderes e Aptidões do Sasuke, role até o
+   catálogo — devem aparecer as 45 aptidões (32 do Livro Básico + 13
+   do Guia Avançado), cada uma com fonte (ex.: "LB p. 58–60; p. 56–83").
+   Clique em **Adicionar** em **Velocista** e em **Reflexos**.
+2. **Bônus efetivos:** com Velocista, o deslocamento do Sasuke deve
+   mostrar **13 m** (10 + Agi 3); com Reflexos, a Dif de Esquiva
+   exibida no HUD deve ser **17** (9 + ESQ 8, com +1 de Reflexos).
+   Os pontos de poder restantes não mudam (2 aptidões ≤ 3 gratuitas).
+3. **Custo:** adicione mais 2 aptidões (ex.: Diligente e Intuição) —
+   agora são 4 aptidões: 3 gratuitas + 1 paga = **2 pontos de poder**
+   descontados dos pontos de poder restantes. A Iniciativa passa a
+   rolar `1d8 + 5 + 3` (Diligente) e o LM efetivo vira 2 (Intuição).
+4. **Pré-requisito como aviso:** arraste **Atirador** do compêndio
+   Aptidões de Combate para a ficha — o Des do Sasuke é 4 e o
+   pré-requisito é Des 12: deve aparecer um aviso, mas a aptidão
+   entra mesmo assim (o mestre decide; nunca bloqueia).
+5. **HUD:** abra o HUD — a parte Aptidões de Combate deve listar
+   Velocista, Reflexos, Diligente e Intuição com seus efeitos; adicione
+   **Esquiva de Risco** na ficha e o botão aparece nas defesas do HUD.
+   O ataque desarmado do HUD usa o dano de arma do Punho de Ferro
+   quando a aptidão estiver na ficha.
+
 ## Decisão de canonicidade (fácil de trocar depois)
 
 - **Base: Livro Básico 4.1.b.** Revisões do Guia Avançado (2026): só os
@@ -184,47 +2245,399 @@ Jogo → Instalar Sistema, use
 
 | Item | Estado |
 |---|---|
-| Databook (Mapa de Poder, radar 0–5), Cartel de Missões, Kuchiyose, Kugutsu, Configurações (toggles) | Fora desta base — próximo incremento, se o grupo quiser |
-| Ciclo exato de vantagens elementais (quem vence quem) | NÃO CONSTA no texto extraído — LB remete ao diagrama da p. 90. Não inferir do anime |
-| Lista dos 12 selos de mão por nome | NÃO CONSTA no Livro Básico. Selos tratados genericamente (sim/não) |
+| Databook (Mapa de Poder, radar 0–5), Cartel de Missões, Configurações (toggles) | **Databook resolvido na v1.8.0** — aba Databook (12ª) com Mapa de Poder (8 eixos, 0–5, só apresentação), Biografia (leitura) e Curiosidades; **Configurações resolvido na v1.9.0** — aba Configurações (13ª) com regras opcionais como toggles (padrão desligado), ativações automáticas por posse e variáveis manuais; Cartel de Missões segue fora da base — o usuário disse que não precisa |
+| Kugutsu (marionetes, dispositivos, aptidões restritas) | **Resolvido na v1.7.0** — catálogo de 20 dispositivos (`DISPOSITIVOS_KUGUTSU`), 6 aptidões restritas (`APTIDOES_KUGUTSU`), ator tipo `marionete`, aba Kugutsu (11ª), parte Kugutsu do HUD e compêndios `packs/kugutsu.db` (3 exemplos, H2 p. 102) e `packs/aptidoes-kugutsu.db` (6 talentos) |
+| Kugutsu — alcance base do Cabo de Aço | NÃO CONSTA no livro (só o aumento de +1 m por Mec com 2 slots, H2 p. 93) — usa o alcance de ataque à distância da marionete (5 m + 1 m por Espírito) |
+| Kugutsu — Marionete Morta (Hitokugutsu Completa) | Manter os Poderes (incl. restritos) e as Aptidões Restritas do corpo é manual — o jogador copia os itens para a ficha da marionete (H2 p. 99–100) |
+| Kugutsu — Akahigi 1×/cena; Ejetar 1×/rodada; Dispositivo Robusto recarga 2 rodadas | O livro limita por cena/rodada, mas o sistema não controla rodadas por ator: o contador de ejeções (2×/cena) existe na ficha; o "1× por cena" do Akahigi e o "1× por rodada" do Ejetar e a recarga do Robusto são manuais (mestre verifica) |
+| Kugutsu — valores do marionetista nos exemplos do livro | NÃO CONSTAM nos exemplos (H2 p. 102) — as 3 marionetes do compêndio vêm com Mec/Pres/Esp 0; o jogador preenche na ficha da marionete |
+| Shinobi (o ator shinobi — criação e evolução) | **Resolvido na v1.5.0** — aba Criação & Evolução, validação como aviso, evolução por NC com botão "Subir NC" |
+| Ciclo exato de vantagens elementais (quem vence quem) | **Resolvido na v2.2.0** — diagrama da p. 90 lido no PDF original: Suiton > Katon > Fuuton > Raiton > Doton > Suiton; desvantagem = dureza e dano pela metade (LB p. 90); exceções Aoi Katon, Yonbi Youton, Jiton II, Sabaku e Névoa implementadas |
+| Combo de Elementos (LB p. 90) | NÃO IMPLEMENTADO — combinar 2 técnicas de elementos diferentes (Espírito ou Inteligência 12, 2 poderes de elemento, ou 1 elemento + Ninpou, e Técnica Acelerada; ou com aliado de elemento diferente; só ações padrão, instantâneas, que causam dano; diferença de nível ≤ 1; precisa de lógica de compatibilidade e aprovação do mestre) — o livro não dá o efeito resultante do combo; TODO para um incremento próprio |
+| Desvantagem da Areia (Sabaku) contra Sakin | A exceção do Sabaku inclui desvantagem contra Sakin (H1 p. 30–31), mas Sakin não é um dos 5 elementos básicos — o confronto só vale contra os 5; a nota fica registrada na exceção e o mestre aplica quando houver confronto Areia × Sakin |
+| Lista dos 12 selos de mão por nome | NÃO CONSTA em nenhum dos 4 livros — verificado no texto extraído dos 4 PDFs em 2026-12-09 (v2.3.0): o LB trata selos genericamente (sim/não por técnica, LB p. 86); o único nome de selo que aparece é o "meio selo do carneiro" (GAS p. 44). **Resolvido na v2.3.0 como pré-requisito** — o selo entra como "a técnica usa selos ou não" (campo `selos` do jutsu), com Impedir Selos, Seguir Passo, Teste de Combate Próximo e Selos Rápidos; os 12 nomes seguem como TODO (não inventar do anime) |
 | "Período" de Vitalidade/Chakra (planilha) | NÃO CONSTA nos livros — campo não implementado |
 | Dif de Testes "9 (ou 7 se Vigor)" (planilha) | NÃO CONSTA como regra geral — o 7 é de Difs específicas (Concentração, Henge etc.) |
 | Efeito numérico de Resistência Maior | Aptidão existe (LB p. 56–83), efeito não transcrito — caixa só marca |
-| Bônus exato de Velocista (deslocamento) | Não transcrito na análise — aplicar via "Outro" |
+| Bônus exato de Velocista (deslocamento) | **Resolvido na v1.1.0** — deslocamento = 10 + Agi (dobra a Agilidade para deslocamento, LB p. 56–83); Sasuke Agi 3 → 13 m |
+| Armas de Fogo (GAS p. 56–68) | **Resolvido na v1.2.0** — catálogo de 5 armas + munição, disparo, recarga, Recarga Rápida, Falha de Pólvora e reparo |
+| Aptidões restritas Saika Ikki (7: Disparos Sujos, Recarga Precisa, Gun Fu, Mira Vital, Armamento Pesado, Alcance Estendido, Atirador Ágil — GAS p. 13–15) | **Resolvido na v1.2.0** — catálogo restrito + compêndio `packs/saika-ikki.db`; Desarme à Distância / Flechada no Joelho (manobras do Disparos Sujos) **resolvidas na v1.4.0** (GAS p. 32–33; dano em grau 1 com Disparos Sujos, Nível 2 com −1 no grau) |
+| Penalidade por usar arma de fogo sem Usar Pólvora | NÃO CONSTA valor no GAS p. 56 (só "sem penalidade" com a aptidão) — aviso na ficha/HUD, sem número inventado |
+| Ferramentas Shinobi Utilitárias (GAS p. 70; LB p. 130, 134–135) | **Resolvido na v1.3.0** — catálogo de 9 ferramentas da lista GAS p. 59 + Tampões de Ouvido da tabela GAS p. 70, uso em combate, Arremessador de Utilitários, Arremessador Eficiente e Utilitarista Rápido; manobras da Kousen (Amarrar e Puxar Projétil, LB p. 132) **resolvidas na v1.4.0**; só resta o TODO dos compartimentos da Kousen (não constam nos livros) |
+| Manobras Avaliar / Auxiliar Aliado (GAS p. 86) | **Resolvido na v1.4.0** — Avaliar (Dif 18), Auxiliar Aliado (LM/Esquiva), Prestar Ajuda (LB p. 37), Desarme à Distância e Flechada no Joelho (GAS p. 32–33), Amarrar e Puxar Projétil (LB p. 132), Criar Arma (LB p. 95–96); TODOs de Avaliador do Perigo, Auxiliador Especialista, Fuuma Shuriken Criadas/Kousen e Disparos Sujos resolvidos |
 | Dureza de corpo no dano | Campo existe; o desconto é manual ao lançar o dano (atua no dano base, antes do grau) |
 | Penalidade de armadura automática | Valor no item; aplicar via "Outro" (negativo) — armadura vestida não é ligada |
 | Ligar absorção da armadura vestida à ficha | TODO — copiar manualmente por enquanto |
-| Chakra Senjutsu (GAS p. 16–18) e Pontos de Saúde do Kujaku Myoho (H2 p. 15–16) | Implementados na v0.4.0 — campo na aba Clã/Hijutsu; Chakra Senjutsu máx. = ½ do maior entre Vigor e Espírito; Kujaku = 10 pontos |
-| Mecânicas completas de cada clã/hijutsu | Catálogo completo na v0.4.0 (40 hijutsus, 19 clãs) + compêndio `packs/hijutsus.db`; efeitos por nível da maioria dos hijutsus: TODO no campo `todo` de cada item — conferir no livro, sem chute |
-| Corações do Jiongu — ligar o máx. ao nível do Item Jiongu | TODO v0.4.0 — o máx. é manual (o nível do poder vive no Item, não no Actor) |
+| Chakra Senjutsu (GAS p. 16–18) e Pontos de Saúde do Kujaku Myoho (H2 p. 15–16) | Implementados na v0.4.0 — campo na aba Clã/Hijutsu; Chakra Senjutsu máx. = ½ do maior entre Vigor e Espírito; Kujaku = 10 pontos; **ativação automática pela posse na v1.9.0** (não precisa mais marcar a caixa) |
+| Samurai completo (7 aptidões restritas restantes) | **Resolvido na v2.5.0** — catálogo `APTIDOES_SAMURAI` (Espadachim, Sabre Samurai, Iaido, Yojinbo, Issen, Iaigiri, Armadura Samurai, H1 p. 76–78), parte Samurai do HUD (Lâmina/Corte de Chakra, Corte Rápido, Yojinbo, Hadan, Iaigiri, Aparar Lâmina), bloco Samurai na aba Clã/Hijutsu e Armadura de Batalha Samurai no compêndio Equipamentos; as 2 de selos já estavam na v2.3.0 |
+| Mecânicas completas de cada clã/hijutsu | Catálogo completo na v0.4.0 (40 hijutsus, 19 clãs), 45 hijutsus desde a v2.0.0; **dividido por livro na v2.4.0** (4 compêndios: LB 9, GAS 5, H1 6, H2 25; clãs LB 11, H1 6, H2 2); efeitos por nível da maioria dos hijutsus: TODO no campo `todo` de cada item — conferir no livro, sem chute |
+| Corações do Jiongu — ligar o máx. ao nível do Item Jiongu | **Resolvido na v1.9.0** — o máx. vem do nível do Item Jiongu (espaços nos níveis 1, 2, 4, 6, 8, máx. 5); sem o item, o máx. continua manual (planilha, "Corações do Jiongu 0") |
 | Tabelas de benefícios por nível das 9 Bijuu e nível do Controle Total | Não transcritas na análise — TODO (conferir H1 p. 29–52) |
-| Fichas de cada espécie invocada (Kuchiyose) e custos por espécie | Não constam na análise — TODO (conferir LB p. 224–232 e GAS p. 46–47) |
-| Efeitos por nível de Hachimon (8 portões), Hibon Ninpou, Versatilidade, Tensai e demais hijutsus | Não constam na análise — TODO no campo `todo` de cada item |
+| Fichas de cada espécie invocada (Kuchiyose) e custos por espécie | **Resolvido na v1.6.0** — catálogo de 23 espécies (`ESPECIES_KUCHIYOSE`), ator tipo `invocacao` e compêndio `packs/kuchiyose.db`; custos: chakra = 2 × nível usado, NC máx. = 2 × nível (−2 com 2 criaturas) |
+| Kuchiyose — Voo (perícia da espécie) | NÃO CONSTA regra de teste própria nos livros — Águias e Pássaro Bico-de-Broca listam "Voo" (LB p. 227–228; H1 p. 69–71), mas Voo não está entre as 18 perícias do sistema; aparece só como texto no detalhe da espécie |
+| Kuchiyose — Judô (planilha, aba KUCHIYOSE) | NÃO CONSTA nos livros — só na planilha (19ª perícia da ficha da invocação, Agi); vale o nível de Agilidade, sem regra própria |
+| Kuchiyose — +1 de dano com arma marcial | O dano corpo-a-corpo da invocação é Força − 3 (mínimo 3); o +1 com arma marcial (LB p. 227) é somado à mão — não há campo "marcial" no equipamento (TODO) |
+| Kuchiyose — Gyaku Kuchiyose e Senpou: Ryousei no Jutsu (Senjutsu, GAS p. 20–21) | Efeitos completos não constam na análise — TODO no hijutsu Senjutsu |
+| Kuchiyose — Chuva de Aranhas, Leito de Morte, Divisão Animal, Camuflagem, Ataque do Cardume, Akumu no Kyūin, Kirikiri Mai, Kijou no Roukaku, Dokugiri, Engolimento, Katsuyu Daibunretsu, Byakugou no In, Henge: Kongounyoi, Tsuiga no Jutsu | Estão no catálogo como texto (técnicas/notas da espécie, com custos e Difs) — a execução é manual (o jogador rola na hora); não há botão próprio para cada técnica |
+| Efeitos por nível de Hachimon (8 portões), Hibon Ninpou, Versatilidade, Tensai e demais hijutsus | Não constam na análise — TODO no campo `todo` de cada item; **Tensai parcialmente resolvido na v2.0.0** — as 5 aptidões do Genialidade (Talento Natural, Técnica Avançada, Capacidade, Controle Perfeito, Instinto de Batalha) têm efeito transcrito e Capacidade (+1 dano Ninpou) e o limite de Especiais estão implementados; Presa de Prata (Hatake), Vontade do Fogo (Sarutobi) e Maximizar (Senju) seguem TODO (LB p. 155, 174–175) |
 | Divergência interna do LB: Jounin NC 12 (p. 28) vs. NC 13 (p. 31); Sannin/Kage NC 20 (p. 28) vs. NC 19 (p. 31) | Confirmar com o mestre. Pontos seguem a p. 31; patentes, 19–20 p/ Sannin/Kage |
 | Ryos Guardados: parte dos 100 ou separado? | Planilha mostra 100 nos dois campos; livro dá 100 no total ao Genin — confirmar com o mestre |
 | Alcance CC de tamanhos menores que Médio | Livro não dá — usa-se 1 m por padrão |
-| Regras opcionais do GAS p. 88–89 (3 PP por NC, banimento de 4 aptidões, Dano Extra automático) e Yin/Yang | Opcionais — NÃO implementadas como padrão |
-| `url` / `manifest` / `download` | Apontam para o repositório real `darkmonsterpro0-droid/shinobi-no-sho` desde a v1.0.0. **Pendente:** a release `v1.0.0` no GitHub ainda não foi criada (não há ferramenta de release no conector) — o `download` aponta para `releases/download/v1.0.0/shinobi-no-sho-v1.0.0.zip`, que só passa a existir quando a release for criada manualmente (tag `v1.0.0` + ZIP do pacote). Até lá, instale pelo ZIP local ou pela `main` |
+| Regras opcionais do GAS p. 88–89 (3 PP por NC, banimento de 4 aptidões, Dano Extra automático) e Yin/Yang | **Resolvido na v1.9.0** — toggles na aba Configurações (padrão desligado): 3 PP/NC (GAS p. 88–89), 4 PP/NC (planilha), aptidões banidas (+4 PP), Dano Extra automático (CC/CD 18), Yin/Yang (GAS p. 90–96, 11 ações), Especialização de Crítico (GAS p. 96), Furtividade em Grupo (GAS p. 97), Recuperação Acelerada (GAS p. 98) e PK = 3 × Arte (H1 p. 57–61). Tabuleiro (GAS p. 98) é configuração do núcleo do Foundry, não do sistema; poderes das Bijuus para não-Jinchuurikis (GAS p. 99–108) — **resolvidos na v2.0.0** (toggle + 5 poderes + Genialidade) |
+| Efeitos de Shunjutsu Nível 1 e 3, Burro de Carga, Chakra Expandido, Controle Perfeito Nv 1 e 2, Instinto de Batalha (planilha, aba CONFIGURAÇÕES) | **Controle Perfeito e Instinto de Batalha resolvidos na v2.0.0** — efeitos transcritos do Tensai (LB p. 244) e contados no limite de Especiais do Genialidade; Shunjutsu Nv 1 e 3, Burro de Carga e Chakra Expandido seguem sem efeito nos livros — as aptidões ativam pela posse na aba Configurações, mas o efeito é só texto (TODO — conferir o livro) |
+| Origem/efeito de Anatomia Gêmea, Byakugou no In, Furtividade Perceptiva, Resistência Insaciável, Shykakyu no Jutsu, Tesouro dos 6 Caminhos (planilha, aba CONFIGURAÇÕES) | NÃO CONSTA a origem exata nem o efeito nos livros — listadas na aba Configurações como TODO (conferir o livro) |
+| Recursos extras sem fórmula de máximo (Boneco de Jashin, Kikaichuu, Pontos de Visão Mangekyo, Marca de Ferro, Peso do Ouro, Tubos de Ar — planilha, aba CONFIGURAÇÕES) | Fórmulas não constam na análise — o jogador preenche o Recurso Extra (único) manualmente; o hijutsu Ototon não está no catálogo da v0.4.0 (TODO — conferir o livro e o catálogo) |
+| Poderes das Bijuus para não-Jinchuurikis (GAS p. 99–108) | **Resolvido na v2.0.0** — regra opcional com toggle (padrão desligado); 5 poderes (Aoi Katon, Sanbi Suiton, Yonbi Youton, Gobi Futton, Rokubi Suiton), Genialidade/Tensai com limite de Especiais, 12 efeitos exclusivos com botões no HUD e compêndio `packs/hijutsus.db` com 45 hijutsus |
+| `url` / `manifest` / `download` | Apontam para o repositório real `darkmonsterpro0-droid/shinobi-no-sho` desde a v1.0.0. **Pendente:** a release `v1.0.0` no GitHub ainda não foi criada (não há ferramenta de release no conector) — e o `download` agora aponta para `releases/download/v2.2.0/shinobi-no-sho-v2.2.0.zip`, que só passa a existir quando a release v2.2.0 for criada manualmente (tag `v2.2.0` + ZIP do pacote). Até lá, instale pelo ZIP local ou pela `main` |
 | Ícones próprios das condições | Placeholder `icons/svg/aura.svg` do core |
 | Dif do alvo no `usar()` sem token mirado | Sem alvo, a rolagem mostra o resultado sem declarar sucesso — o mestre compara com a defesa (LB p. 249) |
 
-## Verificação (2026-12-09, v0.4.0; renumeração v1.0.0 re-verificada)
+## Verificação (2026-12-09, v2.0.0)
 
 Verificado sem Foundry:
+- `node --check` em todos os `.mjs` — OK (8 arquivos).
+- `lang/pt-BR.json` e `system.json` válidos (JSON.parse) — OK.
+- Todas as chaves `localize` usadas nos templates existem no lang — OK
+  (448 chaves usadas, 0 faltando — inclui a parte Bijuu do HUD; 475
+  chaves no lang).
+- Compêndios intactos (`hijutsus.db` 45, `aptidoes-combate.db` 45,
+  `armas-fogo.db` 6, `saika-ikki.db` 7, `ferramentas-utilitarias.db`
+  10, `kuchiyose.db` 23, `kugutsu.db` 3, `aptidoes-kugutsu.db` 6).
+- Teste com stubs do Foundry (`test-v200.mjs`): **93 testes, 0 falhas**
+  — catálogo (45 hijutsus, 5 poderes, limite de Especiais Aoi 2 /
+  demais 1, 5 aptidões do Genialidade); fórmulas (Nekozume 4→2,
+  5→3, 6→4, 7→null; Ebulição dano 2×nível, Dif 8+2×nível, mín. 2/4;
+  Força-Vapor 5→4/4, 7→5/5, 9→6/6, 10→8/7; Sangoshō Dif 9+2×nível
+  e dureza 2×nível; Espelho d'Água mínimo 3; Youton alcance
+  15+3×Esp e tamanho 2×Esp; Bolha Flutuante deslocamento 10+nível
+  e dureza dobrada); validação (Esp 4, toggle, Jinchuuriki, limite
+  de Especiais — só aviso); detecção por posse (Armadura a Vapor,
+  Soprador de Bolhas); Capacidade +1 no dano Ninpou (exceto
+  exclusivos); `usar()` com Yonbi Youton (+2: dano base 6, final
+  12; com Capacidade, base 7, final 14); os 12 efeitos exclusivos
+  com débito de chakra (Nekozume 4, Sangoshō 0, Espelho 3, Ebulição
+  3/4, Manto 0, Vulcão 10, Aceleração 3, Força 6, Bolha de Tinta 2,
+  Sopro Ácido 4, Bolha Sufocante 5, Bolha Flutuante 3); template
+  (aviso `validacaoBijuu` na ficha, parte `bijuu` no HUD, 12 ações)
+  e docs (README 2.0.0, TABELA-REGRAS, BJ1–BJ10).
+- Regressão: `test-v190.mjs` 110 pass, 4 fail e `test-v180.mjs`
+  54 pass, 3 fail e `test-v170.mjs` 155 pass, 2 fail — as únicas
+  falhas são as asserções de versão (esperam 1.9.0 / 1.8.0 /
+  1.7.0), de contagem de toggles (7 → 8) e de compêndio
+  (hijutsus 40 → 45), por design, não regressões.
+- **Não testado ao vivo no Foundry** (só no PC do Ricardo): abrir
+  a ficha e o HUD sem erro de console, a parte Bijuu do HUD, o
+  teste em 5 passos da v2.0.0, os compêndios e o
+  `prepareDerivedData()` com dados reais.
+
+## Verificação (2026-12-09, v1.9.0)
+
+Verificado sem Foundry:
+- `node --check` em todos os `.mjs` — OK (8 arquivos).
+- `lang/pt-BR.json` e `system.json` válidos (JSON.parse) — OK.
+- Todas as chaves `localize` usadas nos templates existem no lang — OK
+  (440 chaves usadas, 0 faltando — inclui a aba Configurações; 467
+  chaves no lang).
+- Compêndios intactos (`hijutsus.db` 40, `aptidoes-combate.db` 45,
+  `armas-fogo.db` 6, `saika-ikki.db` 7, `ferramentas-utilitarias.db`
+  10, `kuchiyose.db` 23, `kugutsu.db` 3, `aptidoes-kugutsu.db` 6).
+- Teste com stubs do Foundry (`test-v190.mjs`): **114 testes, 0 falhas**
+  — catálogos (7 toggles, 11 ações sociais, 8 aptidões não restritas,
+  22 restritas, 18 recursos extras); fórmulas (PP por NC 2/3/4, NC 4
+  = 4/6/8, NC 20 = 40/60/80; evolução 4→5 +2/+3, 19→20 +6/+9;
+  Yin/Yang 2 × mínimo com piso 2; crítico Corte 1/4 dano base,
+  Esmagamento/Perfuração Sangrando 1 + Debilitado; Furtividade em
+  Grupo 17,22,21 vs. Dif 20 = soma 0, sucesso; Recuperação Acelerada
+  NC 4 Vig 1 Esp 2 = 8/8, 2/4, 12/9); ativações por posse (Acuidade,
+  Kaguya, Jinchuuriki, Receptáculo por campo, Senjutsu/Suika/
+  Kamijutsu/Jiongu/Sensor); `ShinobiData` real com stubs (Sasuke:
+  Vit 33, Chakra 16, CC 3, CD 8, ESQ 7, LM 1; toggle pp3 → 6 PP e
+  volta a 4; banidas → +4 PP; Yin/Yang → 2 pontos sociais e ações
+  Acalmar 2, Convencer 2, Empatia 1; Senjutsu na ficha → máx. 1 sem
+  marcar a caixa; Suika → PS 3; Kamijutsu → PK 6, com variante Arte
+  → 3; Jiongu Nv 4 → 3 espaços; caixa manual continua; Sensor → 
+  sensorAtivo; `pontosPorNC(4)` intacto após derivar — regressão
+  J15); métodos do Actor (`bonusAptidoes` com banidas zerando
+  Reflexos/Intuição/Especialista e Dano Extra automático com CC 18;
+  `validarAptidoes` ignorando o req de Reflexos da Mobilidade com
+  banidas; `ativacoesAutomaticas`; `recursosEspeciaisAtivos`;
+  `temSensor`; `validarConfiguracoes`; `resumoCriacao` e
+  `evolucaoPara` com pp3; `rollTesteSocial` Yin/Yang; 
+  `aplicarRecuperacaoAcelerada` e `postarFurtividadeGrupo` com e sem
+  o toggle); template (13ª aba, toggles, variáveis, botões de
+  recuperação, sociais Yin/Yang, estado automático) e HUD (PS/PK
+  pelo máx., cor do recurso extra).
+- Regressão: `test-v180.mjs` 55 pass, 2 fail e `test-v170.mjs` 155
+  pass, 2 fail — as únicas falhas são as asserções de versão
+  (esperam 1.8.0 / 1.7.0), por design, não regressões.
+- **Não testado ao vivo no Foundry** (só no PC do Ricardo): abrir
+  a ficha e o HUD sem erro de console, a aba Configurações com os
+  toggles, o teste em 5 passos da v1.9.0, os compêndios e o
+  `prepareDerivedData()` com dados reais.
+
+## Verificação (2026-12-09, v1.7.0)
+
+Verificado sem Foundry:
+- `node --check` em todos os `.mjs` — OK (8 arquivos).
+- `lang/pt-BR.json` e `system.json` válidos (JSON.parse) — OK.
+- Todas as chaves `localize` usadas nos templates existem no lang — OK
+  (395 chaves usadas, 0 faltando — inclui a aba Kugutsu e a parte
+  Kugutsu do HUD; 422 chaves no lang).
+- Compendios novos `packs/kugutsu.db` com 3 linhas (os exemplos do
+  livro, H2 p. 102) e `packs/aptidoes-kugutsu.db` com 6 linhas (as
+  aptidões restritas), todas com `_id` único — OK. Os demais
+  compêndios seguem intactos (`hijutsus.db` 40,
+  `aptidoes-combate.db` 45, `armas-fogo.db` 6, `saika-ikki.db` 7,
+  `ferramentas-utilitarias.db` 10, `kuchiyose.db` 23).
+- Teste com stubs do Foundry (`test-v170.mjs`): **157 testes, 0 falhas**
+  — catálogos (20 dispositivos, 6 aptidões restritas, 3 exemplos);
+  fórmulas (absorção 5×Mec ±5, Akahigi 10×Mec, dano Mec/2 + arma,
+  alcance de controle 10 + 2×Esp, ataque 5 + Esp, deslocamento
+  10 + ½ Pres, máximos de controle/ação por Kurohigi, bônus de dano
+  +1/+2/+3, tamanho máx. por nível, custo Akahigi 40); validação de
+  dispositivos (slots, conversões 3 Padrão = 1 Pesado, slot maior
+  vale menor, sem 2 Pesados iguais, Parede só em Grandes, Marionete
+  Armada dispensa slots); `MarioneteData` real com stubs (Média Mec
+  8: absorção 40, dureza 1, alcances 18/9, deslocamento 13, dano
+  base 4, Vit/Chakra 0, perícias 0, pontos 0; Pequena 35, Grande 45,
+  Akahigi 120, Armadura dureza 2 e controle 9, Armadura + Mec 14
+  dureza 3, absorção 0 = inutilizável); `temKugutsu` (talento e
+  hijutsu), `nivelKurohigi` (Nv 1–4 pelos pré-requisitos, Shirohigi,
+  Akahigi), `resumoKugutsu`, `validarKugutsuFicha` (sem Kugutsu, Mec
+  < 4, sem Engenheiro), `criarMarionete` (vínculo, valores
+  fotografados, exemplo Ofensiva), `conectarMarionete` (debita 1 de
+  chakra, nega a 4ª com Kurohigi 3, nega sem chakra e sem Kugutsu),
+  `rollAtaqueMarionete` (Lança-Chamas dano base 11 × grau 2 = 22,
+  consome 1 carga, nega desconectada/sem cargas/sem dispositivo,
+  divisão por 2 com Kurohigi, Robusto 13, Maquinário +1 dano por 2
+  de chakra, Kousen Dupla sem par negada e com par +1 precisão),
+  `sofrerDanoMarionete` (absorção 30 → 5 → 0 inutilizável),
+  `repararMarionete` (restaura 60, avisa sem kit),
+  `criarConjuntoAkahigi` (40 de chakra, absorção 180),
+  `ejetarReceptaculo` (1 chakra, 2×/cena, nega a 3ª e sem Completa;
+  Vitalidade do Receptáculo 2 × Mec = 24), `validarMarioneteFicha`
+  (sem vínculo, absorção acima do máx., Baú com Mec 8);
+  regressão Sasuke (Vit 33, Chakra 16, CC 3, CD 8, ESQ 7, LM 1,
+  deslocamento 12, iniciativa +5, pontos 12/8/4 com 0 restantes).
+- Regressão v1.6.0 (`test-v160.mjs`): **112 pass, 2 fail** — só as
+  asserções de versão do próprio script antigo (espera "1.6.0", agora
+  é "1.7.0" por desenho). Regressão v1.5.0 (`test-v150.mjs`):
+  67 pass, 3 fail (2 de versão + 1 da contagem de packs, que subiu
+  para 10 com os 2 packs novos). Regressão v1.4.0 (`test-v140.mjs`):
+  125 pass, 3 fail (mesmo motivo). Regressão v1.3.0
+  (`test-v130.mjs`): 96 pass, 4 fail (2 de versão + 2 da Kousen, já
+  documentadas na v1.4.0 como mudança por desenho). Regressão
+  v1.2.0 (`test-v120.mjs`): 118 pass, 2 fail (só versão).
+  Regressão v1.1.0 (`test-v110.mjs`): 111 pass, 1 fail (só versão).
+  Regressão v0.4.0 (`test-v040.mjs`): 56 pass, 1 fail (só versão).
+
+Verificado na v1.6.0 (sem Foundry, mantido como referência):
+
+## Verificação (2026-12-09, v1.6.0)
+
+Verificado sem Foundry:
+- `node --check` em todos os `.mjs` — OK (8 arquivos).
+- `lang/pt-BR.json` e `system.json` válidos (JSON.parse) — OK.
+- Todas as chaves `localize` usadas nos templates existem no lang — OK
+  (320 chaves usadas, 0 faltando — inclui a aba Kuchiyose e a parte
+  Kuchiyose do HUD).
+- Compendio novo `packs/kuchiyose.db` com 23 linhas (uma por espécie),
+  todas do tipo `invocacao`, `_id` único — OK. Os demais compêndios
+  seguem intactos (`hijutsus.db` 40, `aptidoes-combate.db` 45,
+  `armas-fogo.db` 6, `saika-ikki.db` 7, `ferramentas-utilitarias.db` 10).
+- Teste com stubs do Foundry (`test-v160.mjs`): **114 testes, 0 falhas**
+  — catálogo (23 espécies, ids únicos, todas com fonte, perícias e
+  atributos válidos, Judô só na invocação); fórmulas (NC máx. 10/8/10
+  numerosa/9 dokis, custo 2× nível, usos 1/2, PP 1 a cada 2 NC, Vit
+  metade 15/21, desenho Vit 1, dano For−3 mín. 3, capanga −3/−1,
+  tamanho Miúdo/Pequeno/Enorme/Salamandra/Cão); `InvocacaoData`
+  real com stubs (sapo NC 4: Vit 15, Chakra 22, PP 2, perícias da
+  espécie = atributo, Judô = Agi 3, dano 3; desenho Vit 1/Chakra 0;
+  Perito +2 na perícia da espécie; tabela NIVEL_CAMPANHA intacta
+  após derivar a invocação); `rollInvocar` (debita o chakra, marca o
+  uso, posta no chat com Comandar Parceiro, nega 2º uso e sem
+  chakra); `criarInvocacao` (ator tipo invocacao, NC do poder,
+  vínculo, capanga com clã); `invocacoes()`; dano e precisão da
+  invocação (capanga −3, doki −1); Baixo Intelecto (falha automática);
+  `validarKuchiyoseFicha` (sem espécie, NC acima do máx., 2 poderes);
+  regressão Sasuke (Vit 33, Chakra 16, CC 3, CD 8, ESQ 7, LM 1,
+  deslocamento 12, iniciativa +5, pontos 12/8/4 com 0 restantes).
+- Regressão v1.5.0 (`test-v150.mjs`): **67 pass, 3 fail** — só as
+  asserções de versão do próprio script antigo (espera "1.5.0", agora
+  é "1.6.0" por desenho) e a de "sem pack novo" (a v1.6.0 ADICIONA o
+  pack `kuchiyose`, 8 packs no total). Regressão v1.4.0
+  (`test-v140.mjs`): 125 pass, 3 fail (mesmo motivo). Regressão
+  v1.3.0 (`test-v130.mjs`): 96 pass, 4 fail (2 de versão + 2 da
+  Kousen, já documentadas na v1.4.0 como mudança por desenho).
+  Regressão v1.2.0 (`test-v120.mjs`): 117 pass, 2 fail (só versão).
+  Regressão v1.1.0 (`test-v110.mjs`): 110 pass, 1 fail (só versão).
+  Regressão v0.4.0 (`test-v040.mjs`): 55 pass, 1 fail (só versão).
+
+Verificado na v1.5.0 (sem Foundry, mantido como referência):
+
+## Verificação (2026-12-09, v1.5.0)
+
+Verificado sem Foundry:
+- `node --check` em todos os `.mjs` — OK (8 arquivos).
+- `lang/pt-BR.json` e `system.json` válidos (JSON.parse) — OK.
+- Todas as chaves `localize` usadas nos templates existem no lang — OK
+  (290 chaves usadas, 0 faltando — inclui a aba Criação & Evolução).
+- Sem compêndio novo nesta versão (Shinobi não tem compêndio):
+  `packs/hijutsus.db` com 40 linhas, `packs/aptidoes-combate.db`
+  com 45 linhas, `packs/armas-fogo.db` com 6 linhas,
+  `packs/saika-ikki.db` com 7 linhas e
+  `packs/ferramentas-utilitarias.db` com 10 linhas — OK.
+- Teste com stubs do Foundry (`test-v150.mjs`): **70 testes, 0 falhas**
+  — funções puras (`PASSOS_CRIACAO` 11 passos; Ryos iniciais 100 /
+  1.000 / 5.000 / 13.000 / 36.000 / 88.000; sociais 2/2/4/6/10 nos NC
+  4/6/7/9/13; bases soma 12, base fora de [1, 5], soma 11; atributo
+  mínimo com lista dos abaixo e nota "mais baixos primeiro"; evolução
+  4→5 +6/+4/+2, 19→20 +6/+4/+6, 4→8 +24/+16/+8/+2, 20→21 +6/+4/+2);
+  `prepareDerivedData()` real com stubs (Sasuke: Vit máx 33, Chakra
+  máx 16, pontos 12/8/4 com 0 restantes, Ryos iniciais 100,
+  deslocamento 12, iniciativa +5; Estudante da Academia: poderes
+  totais 0, demais pontos 12/8); `poderesGastosPP()` (jutsus 4,
+  4ª aptidão = 2 PP); `resumoCriacao()` (NC 4, patente Genin, Ryos
+  100, soma 12, limite 2); `validarCriacao()` no Sasuke completo
+  (ok, 0 avisos, checklist com 13 itens — o item das treinadas [x]
+  é só informação e não entra nos avisos); mutações (For 5 → excesso,
+  perícia 3 pontos > limite 2, Venefício sem/com Químico, bases
+  5/5/5/5, NC 7 com For 0 < mínimo 2, Carisma 3 > limite 2, jutsu
+  Nv 3 > limite 2); `evoluirNC(5)` (retorna os ganhos e sobe o NC;
+  de novo = null; descer = null); regressão Sasuke (Vit 33, Chakra
+  16, CD 8, ESQ 7, Dif de Esquiva 16).
+- Regressão v1.4.0 (`test-v140.mjs`): **126 pass, 2 fail** — só as
+  asserções de versão do próprio script antigo (espera "1.4.0", agora
+  é "1.5.0" por desenho). Regressão v1.3.0 (`test-v130.mjs`): 96 pass,
+  4 fail (2 de versão + 2 da Kousen, já documentadas na v1.4.0 como
+  mudança por desenho). Regressão v1.2.0 (`test-v120.mjs`): 116 pass,
+  2 fail (só versão). Regressão v1.1.0 (`test-v110.mjs`): 109 pass,
+  1 fail (só versão). Regressão v0.4.0 (`test-v040.mjs`): 54 pass,
+  1 fail (só versão).
+
+Verificado na v1.4.0 (sem Foundry, mantido como referência):
+
+## Verificação (2026-12-09, v1.4.0)
+
+Verificado sem Foundry:
+- `node --check` em todos os `.mjs` — OK (8 arquivos).
+- `lang/pt-BR.json` e `system.json` válidos (JSON.parse) — OK.
+- Todas as chaves `localize` usadas nos templates existem no lang — OK
+  (270 chaves usadas, 0 faltando — inclui `templates/hud/manobras.hbs`).
+- Sem compêndio novo nesta versão (manobras são ações, não itens):
+  `packs/hijutsus.db` com 40 linhas, `packs/aptidoes-combate.db`
+  com 45 linhas, `packs/armas-fogo.db` com 6 linhas,
+  `packs/saika-ikki.db` com 7 linhas e
+  `packs/ferramentas-utilitarias.db` com 10 linhas — OK.
+- Teste com stubs do Foundry (`test-v140.mjs`): **128 testes, 0 falhas**
+  — catálogo (8 manobras com fonte e efeito; Dif 18 do Avaliar;
+  ações base); funções puras (Avaliar/Auxiliar Padrão → Movimento
+  com a aptidão; Prestar Ajuda Dif −2/−5, bônus +1/+2, crítico e erro
+  crítico; Desarmar 3/3/4/5 m p/ diferença 0/2/4/8; dano da manobra
+  0 sem nada, base × grau 1 com Disparos Sujos, base × (grau − 1)
+  no Nível 2; Criar Arma: Nv 1 não cria, Lâmina Reta/Kage Fushä
+  excluídas, pesada e tamanho acima de Médio só Nv 6, arma de fogo
+  só Nv 6 + Usar Pólvora, Fuuma Shuriken só com Fuuma Criadas);
+  TODOs de Avaliador do Perigo, Auxiliador Especialista, Fuuma
+  Shuriken Criadas/Kousen e Disparos Sujos resolvidos; `rollAvaliar`
+  (Per 0 → 2d8 + 0, fracasso; Per 8 + Avaliador → 2d8 + 10, Movimento,
+  sucesso; como padrão → imediato); `rollConcentracaoAvaliar`
+  (2d8 + 8); `rollAuxiliarAliado` (LM 2d8 + 1, Esquiva 2d8 + 7,
+  Movimento com Auxiliador); `rollPrestarAjuda` (Dif 18 → bônus +1,
+  Dif 15 com Auxiliador → bônus +2, sem Dif = null + aviso, fracasso
+  = bônus 0); `rollDesarmeDistancia` (2d8 + 8, distância 3 m, dano 0
+  sem Disparos Sujos, 4 com, 7 com Mosquete, Nível 2 com CD 17/Int 7);
+  `rollFlechadaJoelho` (Caído, dano 0/4); `rollAmarrar` (sem Kousen =
+  null + aviso; alvo indefeso → Impedido, Dif 17; Fuuma só com a
+  aptidão + item); `rollPuxarProjetil` (2d8 + 6, danoFinal 8);
+  `rollUsarFerramenta` com Kousen agora chama Amarrar;
+  `rollCriarArma` (Kunai Criada, chakra 16 → 15; Nv 1 = null; Lâmina
+  Reta = null; pesada Nv 2 = null, Nv 6 = ok; arma de fogo sem Usar
+  Pólvora = null, Nv 6 + Usar Pólvora = ok; Fuuma sem/com a aptidão;
+  com kousens = custo 2; sem chakra = null); regressão Sasuke
+  (LB p. 21–24) — Vit 33, Chakra 16, CD 8, ESQ 7, Dif de Esquiva 16,
+  iniciativa 1d8 + Agi + Prontidão.
+- Regressão v1.3.0 (`test-v130.mjs`): **96 pass, 4 fail** — 2 falhas
+  são as asserções de versão do próprio script antigo (espera
+  "1.3.0", agora é "1.4.0" por desenho) e 2 são as mudanças de
+  comportamento desta versão por desenho (Kousen: o `todo` agora é
+  só dos compartimentos, e `rollUsarFerramenta` chama Amarrar em vez
+  de retornar null). Todo o resto da v1.3.0 passa. Regressão v1.2.0
+  (`test-v120.mjs`): 116 pass, 2 fail (só versão/download do script
+  antigo). Regressão v1.1.0 (`test-v110.mjs`): 109 pass, 1 fail (só
+  versão). Regressão v0.4.0 (`test-v040.mjs`): 54 pass, 1 fail (só
+  versão).
+
+Verificado na v1.3.0 (sem Foundry, mantido como referência):
+
+## Verificação (2026-12-09, v1.3.0)
+
+Verificado sem Foundry:
+- `node --check` em todos os `.mjs` — OK (8 arquivos).
+- `lang/pt-BR.json` e `system.json` válidos (JSON.parse) — OK.
+- `node ~/workspace/shinobi-no-sho/gerar-ferramentas.mjs` — OK: 10
+  entradas em `packs/ferramentas-utilitarias.db`.
+- Todas as chaves `localize` usadas nos templates existem no lang — OK
+  (233 chaves usadas, 0 faltando).
+- `packs/ferramentas-utilitarias.db`: 10 linhas JSON válidas, uma por
+  ferramenta, `_id` únicos, todas com `ferramentaId` do catálogo e
+  fonte — OK. Quantidade = itens por compartimento (Boleadeira 6,
+  Rede 2, Estrepes 2, Kousen 1) — OK.
+  `packs/hijutsus.db` mantido com 40 linhas,
+  `packs/aptidoes-combate.db` com 45 linhas,
+  `packs/armas-fogo.db` com 6 linhas e `packs/saika-ikki.db` com
+  7 linhas — OK.
+- Teste com stubs do Foundry (`test-v130.mjs`): **100 testes, 0 falhas**
+  — catálogo (10 ferramentas; preços, alcances, itens por
+  compartimento, Estrepes dano 1 Perfuração, Tarja dano 4); funções
+  puras (alcance 5 + Des com Arremessador — Boleadeira Des 4 = 9 m,
+  Des 7 = 12 m; Tampões e Tarja sem bônus; ação Padrão → Movimento
+  com Utilitarista; mínimo de projéteis 3 → 1 com Arremessador
+  Eficiente; Tarja: dano 4/4/5/6 p/ 1/4/5/6 tags, diâmetro 5/9 m p/
+  1/5 tags, Dif de fuga 9/13 p/ 1/5 tags com Int 2); TODOs de
+  Arremessador de Utilitários e Utilitarista Rápido resolvidos;
+  `rollUsarFerramenta` (Boleadeira 2d8 + 8, acerto vs Dif 16, Caído,
+  consome 1; Rede 2d8 + 6, Impedido; erro também consome; Bomba de
+  Marcação com teto de 2 por uso e Dif 11; Bomba Som de Trovão Vigor
+  Dif 18; Estrepes Lento + 1 de dano/m; Tarja 5 tags = dano 5,
+  diâmetro 9 m, Dif 13; Tarja 1 tag = dano 4, diâmetro 5 m, Dif 9;
+  sem estoque = null + aviso; Kousen = null + aviso de Manobras;
+  Tampões com Saque Rápido = ação livre, sem consumir; Utilitarista
+  como movimento = Movimento + Dragão de Fogo bloqueado; sem a
+  aptidão = aviso + Padrão); validação como aviso (Boleadeira Des
+  4 < 10; Des 10 ok); `ShinobiItem.usar()` com `ferramentaId`;
+  regressão Sasuke (LB p. 21–24) — Vit 33, Chakra 16, CD 8, ESQ 7,
+  Dif de Esquiva 16, iniciativa 1d8 + Agi + Prontidão.
+- Regressão v1.2.0 (`test-v120.mjs`): **115 pass, 2 fail** — as duas
+  falhas são as asserções de versão do próprio script antigo (espera
+  "1.2.0", agora é "1.3.0" por desenho). Todo o resto da v1.2.0 passa.
+
+Verificado na v1.2.0 (sem Foundry, mantido como referência):
 - `node --check` em todos os `.mjs` — OK.
 - `lang/pt-BR.json` e `system.json` válidos (JSON.parse) — OK.
 - Import de `module/config.mjs` em Node — OK: 7 atributos, 18 perícias,
   28 condições, 7 jutsus básicos, **40 hijutsus, 19 clãs**;
   `pontosPorNC(4)` = 12/8/4/0; `limitePoderPericia(4)` = 2;
   `duracaoSeguraJinchuuriki(3)` = 4; `espacosCoracaoJiongu(6)` = 4;
-  `espacosCoracaoJiongu(8)` = 5; `chakraSenjutsuMax(10, 6)` = 5.
-- Todas as chaves `localize` usadas nos templates existem no lang — OK.
-- `packs/hijutsus.db`: 40 linhas JSON válidas, uma por hijutsu — OK.
-- Teste com stubs do Foundry: fórmulas de `prepareDerivedData()` e de
-  `documents.mjs` conferidas com o exemplo do Sasuke (LB p. 21–24) —
-  Vit 33, Chakra 16, CD 8, ESQ 7, iniciativa +5, deslocamento 12; e
-  `validarHijutsu()` (conflito clã+hijutsu, 2 tipos sem clã) e
-  `rollTesteDominio()` (2d8 Dif 9, sem precisão).
+  `espacosCoracaoJiongu(8)` = 5; `chakraSenjutsuMax(10, 6)` = 5;
+  **45 aptidões de combate** (32 LB + 13 GAS, 19 gratuitas, 10 revisões);
+  `deslocamentoVelocista(3)` = 13; `punhoDeFerroDanoArma(12)` = 4;
+  `danoExtraBonus(20)` = 2; `ataquesOportunos(5, true)` = 3;
+  `atiradorBonus("arcos")` = 2; `criticoAprimoradoMargem(14)` = 13.
+- Todas as chaves `localize` usadas nos templates existem no lang — OK
+  (187 chaves usadas, 0 faltando).
+- `packs/aptidoes-combate.db`: 45 linhas JSON válidas, uma por aptidão,
+  `_id` únicos, todas com `aptidaoId` do catálogo e fonte — OK.
+  `packs/hijutsus.db` mantido com 40 linhas — OK.
+- Teste com stubs do Foundry (`test-v110.mjs`): **107 testes, 0 falhas**
+  — fórmulas de `prepareDerivedData()` e de `documents.mjs` conferidas
+  com o exemplo do Sasuke (LB p. 21–24) — Vit 33, Chakra 16, CD 8,
+  ESQ 7, iniciativa +5, deslocamento 12; e os bônus de aptidão
+  (Acuidade CC 7, Reflexos ESQ 8, Intuição LM 2, Diligente +3 na
+  iniciativa, Especialista +1 na categoria, Maestria +1 no poder,
+  Velocista 13 m, custo 8 aptidões = 10 PP), `validarAptidoes()`
+  (aviso sem bloqueio — Atirador Des 12; aviso manual — Usar Arma) e
+  `rollEsquivaDeRisco()` (2d8 + 12, dados 10, grau 2).
 
 ## O que NÃO foi testado
 
@@ -237,6 +2650,53 @@ Verificado sem Foundry:
 
 ## Changelog
 
+- **v1.5.0 (2026-12-09)** — Incremento Shinobi (o ator shinobi):
+  criação guiada pelos 11 passos (LB p. 18–25), validação de pontos
+  e limites como aviso (LB p. 18, 27, 29, 35), Ryos iniciais por
+  patente (LB p. 126), Estudante da Academia sem pontos de poder
+  (LB p. 28), evolução por NC com prévia dos ganhos e botão "Subir
+  NC" (LB p. 31–32), EXP opcional 0–100 (LB p. 32) e nova aba
+  Criação & Evolução na ficha.
+  **Verificação:** 70 testes, 0 falhas (`test-v150.mjs`); regressão
+  v1.4.0: 126 pass, 2 fail (só as asserções de versão do script
+  antigo, por desenho).
+- **v1.4.0 (2026-12-09)** — Incremento Manobras Avaliar/Auxiliar +
+  Criar Arma/Kousen (Avaliar Dif 18, Auxiliar Aliado LM/Esquiva,
+  Prestar Ajuda LB p. 37, Desarme à Distância e Flechada no Joelho
+  GAS p. 32–33, Criar Arma LB p. 95–96, Amarrar e Puxar Projétil
+  LB p. 132); parte `manobras` no HUD; TODOs de Avaliador do Perigo,
+  Auxiliador Especialista, Fuuma Shuriken Criadas/Kousen, Disparos
+  Sujos e da Kousen resolvidos.
+  **Verificação:** 128 testes, 0 falhas (`test-v140.mjs`); regressão
+  v1.3.0: 96 pass, 4 fail (2 de versão do script antigo + 2 de
+  mudança de comportamento desta versão, por desenho).
+- **v1.3.0 (2026-12-09)** — Incremento Ferramentas Shinobi Utilitárias
+  (9 ferramentas da lista GAS p. 59 + Tampões de Ouvido da tabela GAS
+  p. 70; Bomba de Fumaça e Tarja Explosiva: LB p. 130, 134–135); Item
+  `equipamento` com `ferramentaId`/`todo`; compêndio
+  `packs/ferramentas-utilitarias.db`; uso em combate no HUD,
+  Arremessador de Utilitários, Arremessador Eficiente e Utilitarista
+  Rápido (com bloqueio do Dragão de Fogo, LB p. 102); TODOs de
+  Arremessador de Utilitários e Utilitarista Rápido resolvidos.
+  **Verificação:** 100 testes, 0 falhas (`test-v130.mjs`); regressão
+  v1.2.0: 115 pass, 2 fail (só as asserções de versão do script
+  antigo, por desenho).
+- **v1.2.0 (2026-12-09)** — Incremento Armas de Fogo (5 armas de fogo
+  + munição, GAS p. 56–58, preços p. 72; 7 aptidões restritas Saika
+  Ikki, GAS p. 13–15); Item `equipamento` com `armaFogoId`/
+  `danificada`/`carregada`/`modificada`; compêndios
+  `packs/armas-fogo.db` e `packs/saika-ikki.db`; disparo, recarga,
+  Recarga Rápida de Pólvora (com Simular 1 Dado só com Recarga
+  Precisa), Falha de Pólvora, reparo e Bloqueio Gun Fu; TODO de Usar
+  Pólvora resolvido. **Verificação:** 116 testes, 0 falhas
+  (`test-v120.mjs`); regressão v1.1.0 com 107 pass e só a asserção de
+  versão do script antigo como falha esperada.
+- **v1.1.0 (2026-12-09)** — Incremento Aptidões de Combate (todas as
+  aptidões de combate: 32 do Livro Básico + 13 novas do Guia Avançado,
+  com as 10 revisões marcadas com `*`); Item `talento` com campos do
+  catálogo; compêndio `packs/aptidoes-combate.db`; bônus passivos nas
+  rolagens; pré-requisitos como aviso; custo (3 gratuitas; demais,
+  2 PP); Velocista resolvido (deslocamento 10 + Agi).
 - **v1.0.0 (2026-12-09)** — Nova linha: base v0.4.0 renumerada (quebra
   total; linha antiga 0.5.0–0.9.4 arquivada na branch `arquivo/0.9.4`,
   tag `v0.9.4` preservada, resgate em `../resgate-0.9.4/`); `system.json`
@@ -279,11 +2739,22 @@ shinobi-no-sho/
 │       ├── recursos.hbs
 │       ├── acoes.hbs
 │       ├── poderes.hbs
+│       ├── aptidoes.hbs
+│       ├── armas-fogo.hbs
+│       ├── samurai.hbs
 │       └── condicoes.hbs
 ├── styles/
 │   └── sistema.css
 ├── lang/
 │   └── pt-BR.json
 └── packs/
-    └── README.md
+    ├── README.md
+    ├── hijutsus-livro-basico.db
+    ├── hijutsus-guia-avancado.db
+    ├── hijutsus-hijutsus-4-1b.db
+    ├── hijutsus-hijutsus-vol-2.db
+    ├── aptidoes-combate.db
+    ├── armas-fogo.db
+    ├── equipamentos.db
+    └── saika-ikki.db
 ```

@@ -12,7 +12,7 @@
 import * as CONFIG_SNS from "./config.mjs";
 import { INITIATIVE_FORMULA, CONDICOES } from "./config.mjs";
 import { ShinobiActor, ShinobiItem } from "./documents.mjs";
-import { ShinobiData, NpcData } from "./data/actor.mjs";
+import { ShinobiData, NpcData, InvocacaoData, MarioneteData } from "./data/actor.mjs";
 import { JutsuData, EquipamentoData, TalentoData, HijutsuData } from "./data/item.mjs";
 import { ShinobiSheet } from "./sheets/actor-sheet.mjs";
 import { ShinobiItemSheet } from "./sheets/item-sheet.mjs";
@@ -25,7 +25,7 @@ Hooks.once("init", () => {
 
   // DataModels — o manifesto (system.json > documentTypes) declara os
   // tipos; aqui eles ganham schema, defaults e validação.
-  Object.assign(CONFIG.Actor.dataModels, { shinobi: ShinobiData, npc: NpcData });
+  Object.assign(CONFIG.Actor.dataModels, { shinobi: ShinobiData, npc: NpcData, invocacao: InvocacaoData, marionete: MarioneteData });
   Object.assign(CONFIG.Item.dataModels, {
     jutsu: JutsuData,
     equipamento: EquipamentoData,
@@ -35,7 +35,7 @@ Hooks.once("init", () => {
 
   // Fichas. Na v14 não há ficha padrão do core para desregistrar.
   foundry.documents.collections.Actors.registerSheet("shinobi-no-sho", ShinobiSheet, {
-    types: ["shinobi", "npc"],
+    types: ["shinobi", "npc", "invocacao", "marionete"],
     makeDefault: true,
     label: "SHINOBI.Sheet.Shinobi"
   });
@@ -70,7 +70,7 @@ Hooks.once("ready", () => {
   // HUD de combate: re-renderiza só a parte afetada quando o Actor muda.
   Hooks.on("updateActor", (actor) => {
     if (CombatHud.instance?.actor?.id === actor.id) {
-      CombatHud.instance.render({ parts: ["recursos", "poderes", "condicoes"] });
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes"] });
     }
   });
 

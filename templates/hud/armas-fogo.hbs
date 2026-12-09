@@ -1,0 +1,40 @@
+{{!-- templates/hud/armas-fogo.hbs — parte "armasFogo" do HUD: só as armas de fogo do personagem --}}
+{{!-- O catálogo vive na ficha (aba Equipamentos) — aqui só o uso em combate (estado + botões). --}}
+{{!-- Regras: GAS p. 56–58 (disparo, recarga, Falha de Pólvora, reparo) e GAS p. 13–15 (Saika Ikki). --}}
+<section class="hud-armas-fogo" aria-label="{{localize "SHINOBI.Hud.ArmasFogo"}}">
+  <h2>{{localize "SHINOBI.Hud.ArmasFogo"}}</h2>
+  {{#if armasFogo.length}}
+    <p class="ajuda">{{localize "SHINOBI.Hud.ArmasFogoNota"}} · {{localize "SHINOBI.Municao"}}: {{municaoTotal}} · {{localize "SHINOBI.Hud.RecargasRapidas"}}: {{recargasRapidas}} / 2</p>
+    <ul class="item-list">
+      {{#each armasFogo as |arma|}}
+      <li class="item">
+        <span class="item-nome">{{arma.name}}{{#if arma.danificada}} — {{localize "SHINOBI.Danificada"}}{{/if}}{{#if arma.modificada}} — {{localize "SHINOBI.Modificada"}}{{/if}}</span>
+        <span class="item-custo">{{localize "SHINOBI.DanoArma"}} {{arma.danoArma}} · {{localize "SHINOBI.Alcance"}} {{arma.alcance}} m · {{localize "SHINOBI.Manuseio"}} {{arma.manuseio}} · CD {{arma.cdEfetiva}} · {{arma.fonte}}</span>
+      </li>
+      <li class="ajuda">
+        {{#if arma.carregada}}{{localize "SHINOBI.Carregada"}}{{else}}{{localize "SHINOBI.Descarregada"}}{{/if}}
+        {{#if arma.danificada}} · {{localize "SHINOBI.Hud.ArmaDanificadaNota"}}{{/if}}
+      </li>
+      <li class="item">
+        <button type="button" data-action="dispararArmaFogo" data-item-id="{{arma.id}}" {{#unless arma.carregada}}disabled{{/unless}}>{{localize "SHINOBI.Disparar"}} (CD {{arma.cdEfetiva}})</button>
+        {{#if ../temMiraVital}}
+        <button type="button" data-action="dispararArmaFogo" data-item-id="{{arma.id}}" data-mira-vital="true" {{#unless arma.carregada}}disabled{{/unless}}>{{localize "SHINOBI.DispararMiraVital"}}</button>
+        {{/if}}
+        <button type="button" data-action="recarregarArmaFogo" data-item-id="{{arma.id}}" {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.Recarregar"}}</button>
+        <button type="button" data-action="recargaRapida" data-item-id="{{arma.id}}" {{#unless ../temSaqueRapido}}disabled{{/unless}} {{#unless ../temUsarPolvora}}disabled{{/unless}} {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.RecargaRapida"}}</button>
+        {{#if ../temRecargaPrecisa}}
+        <button type="button" data-action="recargaRapida" data-item-id="{{arma.id}}" data-simular="true" {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.RecargaRapidaSimular"}}</button>
+        {{/if}}
+        <button type="button" data-action="repararArmaFogo" data-item-id="{{arma.id}}" {{#unless arma.danificada}}disabled{{/unless}}>{{localize "SHINOBI.Reparar"}}</button>
+        <button type="button" data-action="falhaPolvora" data-item-id="{{arma.id}}">{{localize "SHINOBI.FalhaPolvora"}}</button>
+      </li>
+      {{/each}}
+    </ul>
+    {{#if temGunFu}}
+    <button type="button" data-action="bloqueioGunFu">{{localize "SHINOBI.BloqueioGunFu"}} (CD)</button>
+    {{/if}}
+    <p class="ajuda">{{localize "SHINOBI.Hud.FalhaPolvoraNota"}}</p>
+  {{else}}
+    <p>{{localize "SHINOBI.Hud.SemArmasFogo"}}</p>
+  {{/if}}
+</section>

@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Sistema Naruto — Shinobi no Sho para Foundry VTT v14. v1.0.0: nova linha — base v0.4.0 renumerada (quebra total de compatibilidade; a linha antiga 0.5.0–0.9.4 está arquivada na branch arquivo/0.9.4). Incremento Hijutsu — todos os hijutsus (19 clãs, 40 hijutsus) como Item hijutsu + compêndio, com regra clã-ou-hijutsu (LB p. 29) — Livro Básico 4.1.b + revisões do Guia Avançado 2026 e Jiton II do Vol. 2.",
+  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.6.0: Manobras de combate restantes (LB p. 261–268; GAS p. 86) — catálogo completo, posturas e o −2 das manobras especiais valendo de verdade.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -17,6 +17,16 @@
         ]
       },
       "shinobi": {
+        "htmlFields": [
+          "biografia"
+        ]
+      },
+      "invocacao": {
+        "htmlFields": [
+          "biografia"
+        ]
+      },
+      "marionete": {
         "htmlFields": [
           "biografia"
         ]
@@ -29,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v1.0.0/shinobi-no-sho-v1.0.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.4.0/shinobi-no-sho-v2.4.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -54,13 +64,68 @@
       "type": "Item"
     },
     {
+      "label": "Poderes Comuns (Livro Básico)",
+      "name": "poderes-comuns",
+      "type": "Item"
+    },
+    {
       "label": "Equipamentos",
       "name": "equipamentos",
       "type": "Item"
     },
     {
-      "label": "Hijutsus",
-      "name": "hijutsus",
+      "label": "Hijutsus — Livro Básico 4.1.b",
+      "name": "hijutsus-livro-basico",
+      "type": "Item"
+    },
+    {
+      "label": "Hijutsus — Guia Avançado (10 Anos)",
+      "name": "hijutsus-guia-avancado",
+      "type": "Item"
+    },
+    {
+      "label": "Hijutsus — Livro de Hijutsus 4.1.b",
+      "name": "hijutsus-hijutsus-4-1b",
+      "type": "Item"
+    },
+    {
+      "label": "Hijutsus — Livro de Hijutsus Vol 2 (2026)",
+      "name": "hijutsus-hijutsus-vol-2",
+      "type": "Item"
+    },
+    {
+      "label": "Aptidões de Combate",
+      "name": "aptidoes-combate",
+      "type": "Item"
+    },
+    {
+      "label": "Armas de Fogo",
+      "name": "armas-fogo",
+      "type": "Item"
+    },
+    {
+      "label": "Saika Ikki",
+      "name": "saika-ikki",
+      "type": "Item"
+    },
+    {
+      "label": "Ferramentas Utilitárias",
+      "name": "ferramentas-utilitarias",
+      "type": "Item"
+    },
+    {
+      "label": "Espécies de Kuchiyose",
+      "name": "kuchiyose",
+      "type": "Actor"
+    },
+    {
+      "label": "Marionetes (exemplos)",
+      "name": "kugutsu",
+      "type": "Actor"
+    },
+    {
+      "label": "Aptidões de Kugutsu",
+      "name": "aptidoes-kugutsu",
       "type": "Item"
     }
   ],
@@ -72,5 +137,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "1.0.0"
+  "version": "2.8.0"
 }
