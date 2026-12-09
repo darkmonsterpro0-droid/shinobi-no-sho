@@ -24,6 +24,34 @@
        parciais do Samurai; só aparecem para quem tem a aptidão. --}}
   {{#if temImpedirSelos}}<p><button type="button" data-action="impedirSelos">{{localize "SHINOBI.ImpedirSelos"}}</button></p>{{/if}}
   {{#if temSeguirPasso}}<p><button type="button" data-action="seguirPasso">{{localize "SHINOBI.SeguirPasso"}}</button></p>{{/if}}
+  {{!-- v2.9.0 — Combo de Elementos (LB p. 90–91): valida dois efeitos
+       comuns da ficha (ação, duração, dano, níveis, elementos) e posta
+       o resultado no chat. Só aviso, nunca bloqueio. --}}
+  {{#if efeitosCombo.length}}
+  <div class="item">
+    <h3>{{localize "SHINOBI.ComboElementos"}}</h3>
+    <label>{{localize "SHINOBI.ComboPrincipal"}}
+      <select data-combo-principal>
+        {{#each efeitosCombo as |e|}}<option value="{{e.id}}">{{e.nome}}</option>{{/each}}
+      </select></label>
+    <label>{{localize "SHINOBI.ComboSecundario"}}
+      <select data-combo-secundario>
+        {{#each efeitosCombo as |e|}}<option value="{{e.id}}">{{e.nome}}</option>{{/each}}
+      </select></label>
+    <label><input type="checkbox" data-combo-aliado /> {{localize "SHINOBI.ComboAliado"}}</label>
+    <button type="button" data-action="validarCombo">{{localize "SHINOBI.ComboValidar"}}</button>
+  </div>
+  {{/if}}
+  {{!-- v2.9.0 — Bônus de 1 ponto de Chakra Senjutsu (GAS p. 18): ação
+       livre, até o início do próximo turno; no máx. 1 ponto por bônus. --}}
+  {{#if temSenjutsu}}
+  <div class="item">
+    <h3>{{localize "SHINOBI.BonusSenjutsu"}} ({{senjutsuAtual}})</h3>
+    {{#each bonusSenjutsu as |b|}}
+    <button type="button" data-action="bonusSenjutsu" data-bonus-id="{{b.id}}" {{#unless ../senjutsuAtual}}disabled{{/unless}}>{{b.nome}}</button>
+    {{/each}}
+  </div>
+  {{/if}}
   {{#if jutsus.length}}
     <ul class="item-list">
       {{#each jutsus as |jutsu|}}

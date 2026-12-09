@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.8.0: Fechar os TODOs dos hijutsus — catálogo de 303 efeitos (LB/GAS/H1/H2), efeitos na ficha e no HUD. v2.8.1: correção do manifesto (descrição e download).",
+  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.11.0: Redesign do HUD de combate no mesmo visual da planilha — barras pretas de seção, bege/taupe, barras finas de Vitalidade e Chakra com ATUAL / MÁXIMO, botões de 28px (só apresentação, nenhuma regra muda).",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.8.1/shinobi-no-sho-v2.8.1.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.11.0/shinobi-no-sho-v2.11.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -71,6 +71,11 @@
     {
       "label": "Equipamentos",
       "name": "equipamentos",
+      "type": "Item"
+    },
+    {
+      "label": "Tabela de Armas (Livro Básico p. 137–138)",
+      "name": "armas",
       "type": "Item"
     },
     {
@@ -137,5 +142,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.8.1"
+  "version": "2.11.0"
 }

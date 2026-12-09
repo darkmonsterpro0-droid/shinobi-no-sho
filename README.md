@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.8.0 — Incremento Fechar os TODOs dos hijutsus
+**Versão:** 2.11.0 — Redesign do HUD de combate no mesmo visual da planilha Ficha SnS 2.1e
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -80,6 +80,50 @@ mostrados na ficha e no HUD, e validação de nível como aviso;
 35 dos 63 TODOs fechados, 28 permanecem porque a regra não
 consta — LB, GAS, H1, H2).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.11.0 (redesign do HUD de combate no mesmo visual da planilha Ficha SnS 2.1e)
+
+**O que entrou (só apresentação — nenhuma regra, fórmula, dado ou comportamento muda; nenhum botão ou parte some):**
+- **Identidade da planilha no HUD:** fundo bege (#E8E1D1), linhas alternadas bege/taupe (#C9C2B2), barras pretas de seção com título branco em negrito e caixa alta, números grandes centralizados em negrito, bordas retas de 1 px, sem cantos arredondados e sem sombras, fonte Titillium Web com fallback. Ficha e HUD agora têm a mesma identidade visual — o HUD deixa de ser escuro.
+- **Recursos refeitos:** barras finas (16px) de largura total com preenchimento proporcional (verde #38761D para Vitalidade, azul #0B5394 para Chakra, preto para Absorção, cor da planilha para o Recurso Extra) e valores rotulados ATUAL / MÁXIMO na linha abaixo, em negrito. Adaptação de compacidade: na planilha a barra é larga e o valor fica dentro dela; no HUD o texto sobre o preenchimento falharia em contraste quando a barra está quase vazia, então o valor vive fora da barra.
+- **Listas e blocos:** itens com borda preta reta e fundo branco, linhas de ajuda em taupe; blocos avulsos (combo, bônus de Senjutsu, manobras) em caixa branca com borda preta; avisos em amarelo-claro com filete vermelho; subtítulos em negrito e caixa alta com filete preto.
+- **Botões e estados:** botões brancos com borda preta reta, 28px de altura mínima (mínimo WCAG 24px, sem ocupar a altura da ficha); ação selecionada preta com texto branco; ação gasta com fundo taupe + riscado (o rótulo já traz ✓); condição ativa preta com texto branco + ✓; botão desabilitado de verdade quando sem recurso.
+- **Acessibilidade:** contraste verificado (WCAG 2.2 AA, ≥4,5:1) para os mesmos 12 pares da ficha; os tons que falham (#38761D como texto, #6AA84F e #4A90E2 com texto branco) nunca são cor de texto no HUD — só preenchimento de barra ou acento. Barras com equivalente em texto (ATUAL / MÁXIMO) e role="meter"; foco visível de 3 px; alvos ≥28 px; `.window-content` com o fundo claro (o Foundry pinta o fundo padrão escuro por cima).
+- **Mínimo de JS:** só os percentuais das barras (`pctVitalidade`, `pctChakra`, `pctAbsorcao`, `pctRecursoExtra`) calculados em `_prepareContext` do HUD — apresentação pura, mesmo cálculo da ficha.
+
+**Verificação:** `test-v2110.mjs` — testes estáticos (templates do HUD referenciados existem, classes CSS usadas no HUD existem, chaves de localização usadas existem, contrastes ≥4,5:1, nenhum botão ou parte do HUD sumiu em relação à v2.10.0) + regressão Sasuke (Vitalidade 33, Chakra 16, CC 3, CD 8, ESQ 7, LM 1, iniciativa +5). `node --check` nos `.mjs` alterados; JSONs validados. Não testado ao vivo no Foundry.
+
+## CHANGELOG — v2.10.0 (redesign da ficha baseado na planilha Ficha SnS 2.1e)
+
+**O que entrou (só apresentação — nenhuma regra, fórmula, dado ou comportamento muda; nenhum campo some):**
+- **Identidade da planilha na ficha:** fundo bege (#E8E1D1), linhas alternadas bege/taupe (#C9C2B2), barras pretas de seção com título branco em negrito e caixa alta, números grandes centralizados em negrito, bordas retas de 1 px, sem cantos arredondados e sem sombras, fonte Titillium Web com fallback para as fontes do sistema. Faixa preta "SHINOBI NO SHO" no topo da ficha.
+- **Barra de abas resolvida:** as 13 abas agora quebram em linhas (flex-wrap) em vez de estourar numa linha só — todos os nomes inteiros e visíveis de uma vez, sem rolagem escondida; aba ativa preta com texto branco. Escolha justificada: sem conteúdo escondido, ordem de tabulação natural, sem JS.
+- **Grade de atributos resolvida:** cada atributo virou um cartão com botão de rolagem em cima e campos rotulados embaixo (Valor, Precisão grande, Outro, Resistência Maior, Máx.) — rótulo sempre acima do campo, sem sobreposição a partir de 1024×768. Mesmo padrão aplicado às habilidades de combate, perícias (Pontos, Outro, Total, Perito) e sociais.
+- **Cabeçalho resolvido:** Vila, Clã e NC com rótulos em negrito e caixa alta acima de cada campo; Vitalidade/Chakra com barra proporcional de largura total e valores rotulados ATUAL / MÁXIMO (o máximo deixou de ser um campo desativado sem rótulo e virou texto "Máximo N"). Absorção e Recurso Extra no mesmo padrão.
+- **Acessibilidade:** contraste verificado (WCAG 2.2 AA, ≥4,5:1) para todos os pares texto/fundo usados; dois tons da planilha foram ajustados sem mudar a identidade — texto verde #38761D (4,27) → #2E5A15 (6,23); verde-claro #6AA84F e azul-claro #4A90E2 com texto branco falham (2,87 e 3,29) e só aparecem como acento ou com texto escuro; o preenchimento das barras usa os tons escuros #38761D e #0B5394. Barras com equivalente em texto (ATUAL / MÁXIMO) e role="meter"; foco visível de 3 px; alvos ≥32 px.
+- **HUD de combate inalterado:** mantém o tema escuro anterior — as regras da ficha vivem sob `.shinobi-no-sho.sheet` e as do HUD sob `.shinobi-no-sho.combat-hud`.
+- **Mínimo de JS:** só os percentuais das barras (`pctVitalidade`, `pctChakra`, `pctAbsorcao`, `pctRecursoExtra`) calculados em `_prepareContext` — apresentação pura, sem regra.
+
+**Verificação:** `test-v2100.mjs` — testes estáticos (templates referenciados existem, classes CSS usadas existem, chaves de localização usadas existem, contrastes ≥4,5:1) + regressão Sasuke (Vitalidade 33, Chakra 16, CC 3, CD 8, ESQ 7, LM 1, iniciativa +5). `node --check` nos `.mjs` alterados; JSONs validados. Não testado ao vivo no Foundry.
+
+## CHANGELOG — v2.9.0 (incremento Fechar os TODOs restantes fora dos hijutsus — LB; GAS; H1; H2)
+
+**O que entrou (fechamento dos TODOs fora do catálogo de hijutsus/clãs; os 28 TODOs de hijutsus/clãs da v2.8.0 não foram mexidos):**
+- **8 aptidões de combate novas no catálogo (45 → 53):** Agarrar Agressivo (GAS p. 34), Desarme Agressivo (LB p. 70), Resistência Maior (LB p. 76, Esp 6 — refazer um teste de resistência, sem bônus numérico), Shunjutsu (LB p. 85), Imobilização (GAS p. 34), Técnica Acelerada (LB, Esp/Int 12), Roubar (GAS p. 35–36) e Rashoumon (H2 p. 140–141, Aptidão Comum). Correção: pré-requisito do Impedir Selos é Des 12, não 14 (Des 14 é do Iaigiri — H1 p. 78); Seguir Passo é sub-efeito do Impedir Selos, sem pré-requisitos próprios.
+- **Guerreiro:** pré-requisito por categoria de arma — For ou Des 8 (Leves) ou 10 (Medianas, Longas ou Pesadas) (GAS p. 27); a validação avisa o valor exigido quando a categoria está preenchida.
+- **Poderes comuns:** Barreira — duração Sustentada para Ninpou, permanente para sólidas (LB p. 97–98); Algemar — teste de CD (regra geral LB p. 88–89); Tremor — nível base Nv 2, sem conflito (LB p. 103–104); Meteoros — regra completa (LB p. 108); Rasengan Elemental — "elemento nível 2" agora verificado (Katon/Raiton/Fuuton ≥ 2, LB p. 122); In'yu Shoumetsu — campo manual "Dano do último ataque" na ficha (LB p. 121).
+- **Bijuu:** Sangoshō custo 4 e Manto de Lava custo 5 pela regra geral (custo = nível usado, LB p. 91 — o GAS não declara os custos); Kagenade com as regras do Nikudan Hari Sensha (LB p. 152).
+- **Tabela de Armas (LB p. 137–138):** transcrição completa (33 armas) em `TABELA_ARMAS` + novo compêndio `packs/armas.db`; Criar Arma consulta a tabela (valor informado prevalece como override). Novos equipamentos especiais: Armadura a Vapor (H1 p. 42–43), Soprador de Bolhas (H1 p. 46) e Bastão de Yagura (H2 p. 136) — `packs/equipamentos.db` com 4 entradas.
+- **Tamanhos (LB p. 272):** tabela completa dos 10 tamanhos + `ajustesTamanho(atacanteId, defensorId)`.
+- **Combo de Elementos (LB p. 90–91):** validador puro (`validarComboElementos`) + postagem no chat + seletores no HUD (ação completa sozinho, padrão para ambos com aliado; paga os dois custos).
+- **Senjutsu (GAS p. 18):** 7 bônus de 1 ponto de Chakra Senjutsu, com débito e botões no HUD.
+- **Armas de fogo:** recarga dupla com Ambidestria (GAS p. 57); Identificar disparo — Perceber Dif 14 (GAS p. 56); penalidade sem Usar Pólvora: só aviso citando o −3 geral (LB p. 128) — o livro não dá valor próprio (GAS p. 56–58).
+- **Manobras:** Imobilização implementada (`rollImobilizar`, GAS p. 34) com botão no HUD; Prestar Ajuda — ação de movimento (LB p. 36–37); Ajudar Aliado — Dif não consta (LB p. 267; GAS p. 87).
+- **Kuchiyose:** regra de Voo (LB p. 53; p. 270–271) — altura = Agilidade, exibida na ficha da invocação; ataque dos vermes dos Dokis (H2 p. 108–109).
+- **Shinobi:** EXP decimal (Evolução Lenta, LB p. 31); evolução por EXP aos 100 pontos com zeramento (LB p. 32) — botão na ficha; Descansar (LB p. 259–260) — botão no HUD; Chakra 0 = exausto (aviso na ficha e no HUD); Corpulência +3×Vig de Vitalidade (LB p. 150–151); Chakra Expandido +50% (LB p. 193); Rinnegan −10% de chakra (H1 p. 65–75); dureza de corpo derivada (maior fonte vence: Armadura Óssea, Predador Aquático, Resistência Insaciável, Resiliência); Resiliência −5 m no deslocamento (LB p. 151); Burro de Carga — limite de compartimentos 4/5/6 com For 4/8/12 (GAS p. 41); Kousen 1 item/1 comp. (LB p. 138); Tampões de Ouvido sem compartimentos (GAS p. 70).
+- **Regras confirmadas como "não consta" (não inventadas):** fórmula do máximo de Chakra Bijuu (H1 p. 25–26); lista dos 12 selos por nome (GAS p. 44); Rasengan como Bloqueio (LB p. 121–123); Dif de Ajudar Aliado; Judô (só na planilha); Furtividade Perceptiva; Alterações em Poderes; Controle Perfeito Nv 2 (não existe — LB p. 250); divergência Jounin NC 12 vs 13 e Sannin/Kage NC 20 vs 19 (LB p. 28–29 vs p. 31 — confirmar com o mestre).
+
+**Verificação:** `test-v290.mjs` — 83 testes, 0 falhas (regras fechadas + regressão Sasuke: Vitalidade 33, Chakra 16, CC 3, CD 8, ESQ 7, LM 1, iniciativa +5). `node --check` nos `.mjs` alterados; JSONs validados.
 
 ## CHANGELOG — v2.8.1 (correção do manifesto)
 

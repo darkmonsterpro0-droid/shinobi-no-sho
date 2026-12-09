@@ -359,6 +359,11 @@
   <div class="item">
     <button type="button" data-action="manterAgarrar">{{localize "SHINOBI.Manobras.ManterAgarrar"}}</button>
     <button type="button" data-action="acertoAgarrador">{{localize "SHINOBI.Manobras.AcertoAgarrador"}}</button>
+    {{#if temImobilizacao}}
+    <button type="button" data-action="imobilizar">{{localize "SHINOBI.Manobras.Imobilizar"}}</button>
+    <label><input type="checkbox" data-imobilizar-des /> {{localize "SHINOBI.Manobras.ImobilizarDes"}}</label>
+    <label>{{localize "SHINOBI.Manobras.ImobilizarManutencoes"}} <input type="number" data-imobilizar-manutencoes value="0" min="0" step="1" /></label>
+    {{/if}}
   </div>
 
   {{!-- Avaliar (GAS p. 86) --}}

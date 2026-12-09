@@ -65,6 +65,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       removerDispositivo: ShinobiSheet.#onRemoverDispositivo,
       atacarDispositivo: ShinobiSheet.#onAtacarDispositivo,
       evoluirNC: ShinobiSheet.#onEvoluirNC,
+      evoluirPorExp: ShinobiSheet.#onEvoluirPorExp,
       recuperacaoAcelerada: ShinobiSheet.#onRecuperacaoAcelerada
     },
     form: { handler: ShinobiSheet.#onSubmit, submitOnChange: true }
@@ -250,6 +251,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.manobrasDetalhes = MANOBRAS_DETALHES;
     context.faixaVitalidade = this.actor.faixaVitalidade?.() ?? "normal";
     context.difEsquiva = this.actor.difEsquiva?.() ?? 9;
+    // v2.10.0 — Percentual das barras de recurso (só apresentação: o
+    // preenchimento da barra é visual; o valor está no texto ATUAL /
+    // MÁXIMO e no aria-label. Vitalidade pode ser negativa — trava em 0).
+    const pctRecurso = (valor, max) => (max > 0 ? Math.max(0, Math.min(100, Math.round((valor / max) * 100))) : 0);
+    context.pctVitalidade = pctRecurso(sys.recursos?.vitalidade?.value ?? 0, sys.recursos?.vitalidade?.max ?? 0);
+    context.pctChakra = pctRecurso(sys.recursos?.chakra?.value ?? 0, sys.recursos?.chakra?.max ?? 0);
+    context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
+    context.pctRecursoExtra = pctRecurso(sys.recursos?.recursoExtra?.value ?? 0, sys.recursos?.recursoExtra?.max ?? 0);
     context.limitePoderPericia = limitePoderPericia(sys.nivel ?? 4);
     context.jutsusBasicosNaFicha = new Set(context.poderes.map((p) => p.name));
     context.jutsusBasicos = JUTSUS_BASICOS.map((j) => ({
@@ -329,12 +338,18 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     };
     // Compartimentos (LB p. 127): até 3 sem penalidade; acima disso,
     // −3 m no deslocamento e −1 de precisão por compartimento excedente.
+    // v2.9.0 — Burro de Carga (GAS p. 41): limite 4 com Força 4, 5 com
+    // Força 8, 6 com Força 12.
     const compTotal = context.equipamentos.reduce((s, i) => s + (i.system?.compartimentos ?? 0), 0);
+    const forca = this.actor?.atributo?.("for") ?? 0;
+    const temBurro = typeof this.actor?.temAptidao === "function" ? this.actor.temAptidao("burroDeCarga") : false;
+    const limiteCompartimentos = temBurro ? (forca >= 12 ? 6 : forca >= 8 ? 5 : forca >= 4 ? 4 : 3) : 3;
     context.compartimentos = {
       total: compTotal,
-      excedente: Math.max(0, compTotal - 3),
-      penalidadeDeslocamento: Math.max(0, compTotal - 3) * 3,
-      penalidadePrecisao: Math.max(0, compTotal - 3)
+      limite: limiteCompartimentos,
+      excedente: Math.max(0, compTotal - limiteCompartimentos),
+      penalidadeDeslocamento: Math.max(0, compTotal - limiteCompartimentos) * 3,
+      penalidadePrecisao: Math.max(0, compTotal - limiteCompartimentos)
     };
     // v1.6.0 — Kuchiyose (LB p. 224–232; GAS p. 46–47; H1; H2): catálogo
     // de espécies, poder do invocador, invocações vinculadas e
@@ -373,6 +388,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.especieKuchiyoseDetalhe = context.eInvocacao
       ? especieDetalhe(context.especieKuchiyose)
       : especieDetalhe(context.kuchiyoseEspecieSel);
+    // v2.9.0 — Voo da invocação (LB p. 53; p. 270–271): altura = Agilidade,
+    // fora de combate +10 m (derivados.voo de InvocacaoData).
+    context.vooInvocacao = context.eInvocacao ? (this.actor.system?.derivados?.voo ?? null) : null;
     // v1.7.0 — Kugutsu (H2 p. 85–103; planilha, aba KUGUTSU): catálogo
     // de dispositivos, exemplos do livro, resumo do marionetista,
     // marionetes vinculadas e validação (só avisa, nunca bloqueia).
@@ -746,6 +764,20 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       content: `<p>${game.i18n.localize("SHINOBI.Criacao.EvoluirConfirmar")} NC ${ncAtual} → NC ${ncNovo}?</p><p>${game.i18n.localize("SHINOBI.Atributos")} +${ganhos.atributos} · ${game.i18n.localize("SHINOBI.Pericias")} +${ganhos.pericias} · ${game.i18n.localize("SHINOBI.Poderes")} +${ganhos.poderes} · ${game.i18n.localize("SHINOBI.Sociais")} +${ganhos.sociais}</p><p>${game.i18n.localize("SHINOBI.Criacao.EvoluirNota")}</p>`
     });
     if (confirmar) await this.actor.evoluirNC(ncNovo);
+  }
+
+  /** v2.9.0 — Evolução por EXP (LB p. 32): ao completar 100 EXP, o
+   * mestre aumenta o NC e concede os pontos da tabela de evolução;
+   * depois, os pontos são zerados. Confirma antes de aplicar. */
+  static async #onEvoluirPorExp(event, target) {
+    const exp = this.actor.system.criacao?.exp ?? 0;
+    if (exp < 100) return;
+    const ncAtual = this.actor.system.nivel ?? 4;
+    const confirmar = await foundry.applications.api.DialogV2.confirm({
+      window: { title: game.i18n.localize("SHINOBI.Criacao.EvoluirPorExp") },
+      content: `<p>${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpConfirmar")} NC ${ncAtual} → NC ${ncAtual + 1}? ${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpNota")}</p>`
+    });
+    if (confirmar) await this.actor.evoluirPorExp();
   }
 
   /** v1.9.0 — Recuperação Acelerada (GAS p. 98): aplica a opção

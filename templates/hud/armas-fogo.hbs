@@ -33,6 +33,9 @@
     {{#if temGunFu}}
     <button type="button" data-action="bloqueioGunFu">{{localize "SHINOBI.BloqueioGunFu"}} (CD)</button>
     {{/if}}
+    {{!-- v2.9.0 — Tiro barulhento (GAS p. 56): identificar a posição de
+         quem disparou é um teste de Perceber Dif 14. --}}
+    <button type="button" data-action="identificarDisparo">{{localize "SHINOBI.IdentificarDisparo"}}</button>
     <p class="ajuda">{{localize "SHINOBI.Hud.FalhaPolvoraNota"}}</p>
   {{else}}
     <p>{{localize "SHINOBI.Hud.SemArmasFogo"}}</p>

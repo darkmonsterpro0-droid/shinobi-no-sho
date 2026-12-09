@@ -109,9 +109,22 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
          * base; não diminui nem se perde; não acumula (só o maior).
          * NÃO é aplicada automaticamente em sofrerDano() — o dano
          * chega já com o grau aplicado, e a dureza atua no dano BASE.
-         * O mestre/jogador desconta na hora de lançar o dano (TODO).
+         * O mestre/jogador desconta na hora de lançar o dano. A
+         * dureza DERIVADA (clã/aptidão — Armadura Óssea, Predador
+         * Aquático, Resistência Insaciável, Resiliência) vive em
+         * `derivados.durezaCorpo` (v2.9.0); este campo manual continua
+         * para as demais fontes (ex.: armaduras).
          */
         dureza: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+        /**
+         * v2.9.0 — Dano do último ataque recebido (In'yu Shoumetsu,
+         * LB p. 121): o livro não define um campo/valor de "dano
+         * recebido" — é o dano do último ataque, que o jogador
+         * precisa lembrar. Este campo é o registro manual dele na
+         * ficha; `rollInyuShoumetsu` usa-o como padrão quando o
+         * jogador não informa o dano na hora.
+         */
+        ultimoDanoRecebido: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
         /**
          * Recurso Extra (planilha, aba PRINCIPAL; aba CONFIGURAÇÕES:
          * só 1 recurso extra por personagem). Nome livre, sem fórmula
@@ -302,10 +315,12 @@ export class ShinobiData extends BaseActorData {
      * dada diretamente como pontos de ficha, por categoria (LB
      * p. 31–32) — esses pontos aparecem como "restantes" nos
      * derivados, sem campo próprio.
+     * v2.9.0 — EXP decimal (LB p. 31, Evolução Lenta): o campo aceita
+     * decimais (ex.: 0.4, 0.3) — por isso NÃO é `integer`.
      */
     schema.criacao = new fields.SchemaField({
       estudanteAcademia: new fields.BooleanField({ required: true, initial: false }),
-      exp: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 100 })
+      exp: new fields.NumberField({ required: true, initial: 0, min: 0, max: 100 })
     });
 
     /**
@@ -445,8 +460,24 @@ export class ShinobiData extends BaseActorData {
     // Recursos (LB p. 258–260).
     const vig = at("vig");
     const esp = at("esp");
-    this.recursos.vitalidade.max = 10 + 3 * vig + 5 * nc;
-    this.recursos.chakra.max = 10 + 3 * esp;
+    // v2.9.0 — modificadores de máximo verificados nos livros:
+    // - Corpulência (Akimichi, LB p. 150–151): +3× Vigor de Vitalidade.
+    // - Chakra Expandido (Uzumaki, LB p. 193): chakra total +50%.
+    // - Rinnegan (H1 p. 65–75): chakra total −10%.
+    // A detecção é por clã ou pelo talento/hijutsu na ficha (o sinal
+    // da planilha é o nome do talento/hijutsu — ver config.mjs).
+    const normNome = (s) => (s ?? "").trim().toLowerCase();
+    const temTalento = (nome) => itensAtor.some((i) => i.type === "talento" && normNome(i.name) === normNome(nome));
+    const temHijutsu = (nome) => itensAtor.some((i) => i.type === "hijutsu" && normNome(i.name) === normNome(nome));
+    const claLower = normNome(claNome);
+    const corpulencia = claLower === "akimichi" || temTalento("Corpulência");
+    const chakraExpandido = claLower === "uzumaki" || temTalento("Chakra Expandido");
+    const rinnegan = temHijutsu("Rinnegan");
+    this.recursos.vitalidade.max = 10 + 3 * vig + 5 * nc + (corpulencia ? 3 * vig : 0);
+    let chakraMax = 10 + 3 * esp;
+    if (chakraExpandido) chakraMax = Math.floor(chakraMax * 1.5);
+    if (rinnegan) chakraMax = Math.floor(chakraMax * 0.9);
+    this.recursos.chakra.max = chakraMax;
 
     // Recursos especiais condicionais (H1 p. 10–13, p. 57–61).
     // v1.9.0 — ativação automática pela posse (regra do usuário):
@@ -495,10 +526,34 @@ export class ShinobiData extends BaseActorData {
         : ""
     };
 
+    // v2.9.0 — Dureza de corpo DERIVADA (LB p. 274–275: não acumula,
+    // só o maior vence). Fontes verificadas nos livros:
+    // - Armadura Óssea (Kaguya, H1 p. 15): 1; Vig 10 → 2; Vig 14 → 3.
+    // - Predador Aquático (Hoshigaki, H1 p. 8): 1; Vig 8 → 2; Vig 12 → 3.
+    // - Resistência Insaciável (Daikiga, H2 p. 31): 1; Vig 10 → 2; Vig 14 → 3.
+    // - Resiliência (Akimichi, LB p. 151): 1 a cada 4 pontos completos
+    //   de Vigor; −5 m no deslocamento; −3 de precisão em Esquiva e
+    //   nos testes de Agilidade, Acrobacia e Furtividade.
+    // O campo manual `recursos.dureza` continua para as demais fontes
+    // (ex.: armaduras); a dureza efetiva é o MAIOR entre a derivada e
+    // a manual — o jogador soma na hora de lançar o dano.
+    const fontesDureza = [];
+    if (claLower === "kaguya") fontesDureza.push({ nome: "Armadura Óssea", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
+    if (claLower === "hoshigaki") fontesDureza.push({ nome: "Predador Aquático", valor: vig >= 12 ? 3 : vig >= 8 ? 2 : 1 });
+    if (temTalento("Resistência Insaciável")) fontesDureza.push({ nome: "Resistência Insaciável", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
+    const resiliencia = claLower === "akimichi" || temTalento("Resiliência");
+    if (resiliencia) fontesDureza.push({ nome: "Resiliência", valor: Math.floor(vig / 4) });
+    const durezaCorpo = {
+      valor: fontesDureza.reduce((m, f) => Math.max(m, f.valor), 0),
+      fontes: fontesDureza
+    };
+    // Chakra 0 = exausto até recuperar ≥ 1 (LB p. 259–260).
+    const exaustoChakraZero = (this.recursos.chakra.value ?? 0) <= 0;
+
     // Resumo derivado — lido pela ficha e pelo HUD, nunca editado no form.
     const vit = this.recursos.vitalidade.value ?? 0;
     this.derivados = {
-      deslocamento: 10 + Math.ceil(at("agi") / 2),
+      deslocamento: Math.max(1, 10 + Math.ceil(at("agi") / 2) + (resiliencia ? -5 : 0)),
       iniciativaBonus: at("agi") + (this.pericias?.prontidao?.valor ?? 0),
       limitePoderPericia: limite,
       maxAtributo: nc,
@@ -527,7 +582,11 @@ export class ShinobiData extends BaseActorData {
       // v1.5.0 — Ryos iniciais do nível shinobi do NC (LB p. 126).
       ryosIniciais: ryosIniciaisPorNC(nc),
       estudanteAcademia: estudante,
-      faixaVitalidade: vit > 0 ? "normal" : vit === 0 ? "foraDeCombate" : vit >= -10 ? "inconsciente" : vit >= -20 ? "morrendo" : "morto"
+      faixaVitalidade: vit > 0 ? "normal" : vit === 0 ? "foraDeCombate" : vit >= -10 ? "inconsciente" : vit >= -20 ? "morrendo" : "morto",
+      // v2.9.0 — dureza de corpo derivada (maior fonte vence) e exaustão
+      // por Chakra 0 (LB p. 259–260).
+      durezaCorpo,
+      exaustoChakraZero
     };
 
     // v1.7.0 — Receptáculo do Hitokugutsu Completa (H2 p. 98–100):
@@ -618,6 +677,15 @@ export class InvocacaoData extends ShinobiData {
     this.derivados.danoCorpoACorpo = danoCorpoACorpoInvocacao(this.atributos?.for?.valor ?? 0, false);
     this.derivados.especie = especie;
     this.derivados.validacaoTamanho = validarTamanhoInvocacao(nc, this.tamanho ?? "Médio", especie);
+    // v2.9.0 — Voo (LB p. 53; Combate Aéreo, LB p. 270–271): perícia
+    // especial, nível = Agilidade; voa 1 m de altura por nível (fora
+    // de combate +10 m); levantar voo/mover no ar conta como
+    // deslocamento; em combate, recebe a condição "alada". Só vale
+    // para espécies com a perícia Voo na lista.
+    const agi = this.atributos?.agi?.valor ?? 0;
+    this.derivados.voo = (especie?.periciasExtras ?? []).includes("Voo")
+      ? { altura: agi, foraCombate: agi + 10 }
+      : null;
   }
 }
 

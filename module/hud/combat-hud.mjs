@@ -83,7 +83,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { CONDICOES, MANOBRAS, ACOES_TURNO, APTIDOES_COMBATE, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, PODERES_BIJUU, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDeHijutsu, hijutsuIdPorNome } from "../config.mjs";
+import { CONDICOES, MANOBRAS, ACOES_TURNO, APTIDOES_COMBATE, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, PODERES_BIJUU, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDeHijutsu, hijutsuIdPorNome, efeitoComumPorId, BONUS_SENJUTSU } from "../config.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -196,6 +196,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       tintaPolvo: CombatHud.#onTintaPolvo,
       impedirSelos: CombatHud.#onImpedirSelos,
       seguirPasso: CombatHud.#onSeguirPasso,
+      // v2.9.0 — Descansar (LB p. 259–260), Combo de Elementos (LB p. 90–91),
+      // bônus de Senjutsu (GAS p. 18), Imobilização (GAS p. 34),
+      // identificar disparo (GAS p. 56), recarga dupla com Ambidestria (GAS p. 57).
+      descansar: CombatHud.#onDescansar,
+      validarCombo: CombatHud.#onValidarCombo,
+      bonusSenjutsu: CombatHud.#onBonusSenjutsu,
+      imobilizar: CombatHud.#onImobilizar,
+      identificarDisparo: CombatHud.#onIdentificarDisparo,
       laminaChakra: CombatHud.#onLaminaChakra,
       corteChakra: CombatHud.#onCorteChakra,
       corteRapido: CombatHud.#onCorteRapido,
@@ -358,6 +366,20 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // Seguir Passo só aparecem para quem tem a aptidão na ficha.
     context.temImpedirSelos = typeof actor?.temTalento === "function" ? actor.temTalento("Impedir Selos") : false;
     context.temSeguirPasso = typeof actor?.temTalento === "function" ? actor.temTalento("Seguir Passo") : false;
+    // v2.9.0 — Combo de Elementos (LB p. 90–91): efeitos comuns da
+    // ficha (jutsus com efeitoId) para os dois seletores do validador.
+    // v2.9.0 — Bônus de Senjutsu (GAS p. 18): só aparece com Chakra
+    // Senjutsu disponível. v2.9.0 — Chakra 0 = exausto (LB p. 259–260).
+    context.efeitosCombo = (actor?.items.filter((i) => i.type === "jutsu" && (i.system?.efeitoId ?? "")) ?? []).map((i) => {
+      const e = efeitoComumPorId(i.system.efeitoId);
+      return e ? { id: e.id, nome: `${e.nome} (${e.poderId} Nv ${i.system?.nivelUsado ?? e.nivel})`, nivel: i.system?.nivelUsado ?? e.nivel } : null;
+    }).filter(Boolean);
+    context.temSenjutsu = (sys?.recursosEspeciais?.senjutsu?.max ?? 0) > 0;
+    context.senjutsuAtual = sys?.recursosEspeciais?.senjutsu?.value ?? 0;
+    context.bonusSenjutsu = BONUS_SENJUTSU;
+    context.exaustoChakraZero = sys?.derivados?.exaustoChakraZero ?? false;
+    context.temImobilizacao = typeof actor?.temAptidao === "function" ? actor.temAptidao("imobilizacao") : false;
+    context.temAmbidestria = typeof actor?.temAptidao === "function" ? actor.temAptidao("ambidestria") : false;
     const ativos = new Set();
     if (actor) {
       for (const e of actor.effects?.values() ?? []) {
@@ -371,6 +393,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.manobras = MANOBRAS;
     context.kawarimiUsado = this.kawarimiUsado;
     context.faixaVitalidade = actor?.faixaVitalidade?.() ?? "normal";
+    // v2.11.0 — percentuais das barras (só apresentação; mesmo cálculo
+    // da ficha em actor-sheet.mjs — a Vitalidade pode ser negativa, por
+    // isso o mínimo é travado em 0).
+    const pctRecurso = (valor, max) => (max > 0 ? Math.max(0, Math.min(100, Math.round((valor / max) * 100))) : 0);
+    context.pctVitalidade = pctRecurso(sys?.recursos?.vitalidade?.value ?? 0, sys?.recursos?.vitalidade?.max ?? 0);
+    context.pctChakra = pctRecurso(sys?.recursos?.chakra?.value ?? 0, sys?.recursos?.chakra?.max ?? 0);
+    context.pctAbsorcao = pctRecurso(sys?.recursos?.absorcao?.value ?? 0, sys?.recursos?.absorcao?.max ?? 0);
+    context.pctRecursoExtra = pctRecurso(sys?.recursos?.recursoExtra?.value ?? 0, sys?.recursos?.recursoExtra?.max ?? 0);
     context.difEsquiva = actor?.difEsquiva?.() ?? 9;
     context.deslocamento = sys?.derivados?.deslocamento ?? 10;
     // v1.1.0 — Aptidões de Combate: só as do personagem, com efeito e
@@ -662,6 +692,58 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     await this.actor?.rollSeguirPasso();
   }
 
+  /* --- v2.9.0 — Descansar (LB p. 259–260), Combo de Elementos (LB p. 90–91),
+     bônus de Senjutsu (GAS p. 18), Imobilização (GAS p. 34),
+     identificar disparo (GAS p. 56) --- */
+
+  /** Descansar: noite de sono (≥ 8 h) recupera Vit 10+2×Vig e Chakra 5+2×Esp. */
+  static async #onDescansar() {
+    const actor = this.actor;
+    if (!actor) return;
+    await actor.descansar();
+    this.render({ parts: ["recursos"] });
+  }
+
+  /** Combo de Elementos: lê os dois seletores e posta a validação no chat. */
+  static async #onValidarCombo() {
+    const actor = this.actor;
+    if (!actor) return;
+    const secao = this.element?.querySelector(".hud-jutsus");
+    const principal = secao?.querySelector("[data-combo-principal]")?.value || "";
+    const secundario = secao?.querySelector("[data-combo-secundario]")?.value || "";
+    const comAliado = !!secao?.querySelector("[data-combo-aliado]")?.checked;
+    if (!principal || !secundario) {
+      ui.notifications.warn("Combo de Elementos: escolha os dois efeitos (LB p. 90–91).");
+      return;
+    }
+    await actor.postarComboElementos(principal, secundario, { comAliado });
+  }
+
+  /** Bônus de 1 ponto de Chakra Senjutsu (GAS p. 18) — ação livre. */
+  static async #onBonusSenjutsu(event, target) {
+    const actor = this.actor;
+    if (!actor) return;
+    const res = await actor.usarBonusSenjutsu(target.dataset.bonusId);
+    if (res) this.render({ parts: ["recursos", "poderes"] });
+  }
+
+  /** Imobilização (GAS p. 34) — após 1 rodada de agarramento. */
+  static async #onImobilizar() {
+    const actor = this.actor;
+    if (!actor) return;
+    const secao = this.element?.querySelector(".hud-manobras");
+    const usarDes = !!secao?.querySelector("[data-imobilizar-des]")?.checked;
+    const manutencoes = Number(secao?.querySelector("[data-imobilizar-manutencoes]")?.value || 0);
+    await actor.rollImobilizar({ usarDes, manutencoes });
+  }
+
+  /** Identificar a posição de quem disparou (Perceber Dif 14, GAS p. 56). */
+  static async #onIdentificarDisparo() {
+    const actor = this.actor;
+    if (!actor) return;
+    await actor.rollIdentificarDisparo();
+  }
+
   /* --- v2.5.0 — Samurai completo (H1 p. 75–78) --- */
 
   /** Lê os controles da parte "samurai" (Dano de Arma, Lâmina ativa, duas espadas, katana). */
@@ -828,7 +910,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const item = actor.items.get(target.dataset.itemId);
     if (!item) return;
-    const res = await actor.rollRecargaRapida(item, { simular: target.dataset.simular === "true" });
+    // v2.9.0 — Recarga dupla com Ambidestria (GAS p. 57): se houver uma
+    // segunda arma de fogo descarregada, a mesma Recarga Rápida a recarrega.
+    let segundaArmaId = null;
+    if (typeof actor.temAptidao === "function" && actor.temAptidao("ambidestria")) {
+      const segunda = (actor.armasFogo?.() ?? []).find((a) => a.id !== item.id && !a.system?.carregada);
+      segundaArmaId = segunda?.id ?? null;
+    }
+    const res = await actor.rollRecargaRapida(item, { simular: target.dataset.simular === "true", segundaArmaId });
     if (res !== null) this.recargasRapidas += 1;
     this.render({ parts: ["armasFogo"] });
   }

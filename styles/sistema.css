@@ -1,19 +1,57 @@
 /* styles/sistema.css — Shinobi no Sho (Foundry VTT v14)
  * ---------------------------------------------------------------------------
- * Tokens de cor/fonte do sistema. Regras aplicadas (estudo de
- * acessibilidade/responsividade):
- *  - WCAG 2.2 AA: texto normal >= 4,5:1, texto grande >= 3:1.
- *    Texto #f2f0ea sobre fundo #14161a: contraste alto. Testar a paleta
- *    com uma ferramenta de contraste antes de fixar as cores finais.
+ * v2.10.0 — Redesign da ficha baseado na planilha Ficha SnS 2.1e
+ * (estudo em ~/workspace/shinobi-no-sho/estudo-design-planilha-ficha.md):
+ *  - Barras pretas de seção, título branco em negrito e caixa alta.
+ *  - Linhas alternadas bege-claro (#E8E1D1) e taupe (#C9C2B2).
+ *  - Barras de Vitalidade (verde) e Chakra (azul) de largura total.
+ *  - Números grandes centralizados em negrito; bordas retas de 1 px;
+ *    sem cantos arredondados, sem sombras; fonte Titillium Web com
+ *    fallback para as fontes do sistema.
+ * v2.11.0 — Redesign do HUD de combate no mesmo visual da planilha:
+ *  as regras do HUD vivem sob `.shinobi-no-sho.combat-hud` com os
+ *  mesmos tokens da ficha (nomes --hud-*); barras finas de recurso
+ *  com ATUAL / MÁXIMO na linha abaixo; botões de 28px; sem cantos
+ *  arredondados e sem sombras. A ficha e o HUD agora têm a mesma
+ *  identidade visual.
+ *  - A ficha e o HUD são claros (light); as regras da ficha vivem sob
+ *    `.shinobi-no-sho.sheet` e as do HUD sob `.shinobi-no-sho.combat-hud`,
+ *    sem se misturar. Os tokens escuros --sns-* do :root só restam
+ *    como base genérica (a regra .shinobi-no-sho) e não são mais
+ *    usados por ficha ou HUD.
+ *
+ * Contraste verificado (WCAG 2.2 AA, texto normal >= 4,5:1):
+ *  - #111111 sobre #E8E1D1 = 14,50 | #FFFFFF sobre #111111 = 18,88
+ *  - #404040 sobre #E8E1D1 = 7,96 | #404040 sobre #C9C2B2 = 5,85
+ *  - #FFFFFF sobre #38761D (preenchimento Vitalidade) = 5,56
+ *  - #FFFFFF sobre #0B5394 (preenchimento Chakra) = 7,84
+ *  - #2E5A15 sobre #E8E1D1 (rótulo Vitalidade) = 6,23
+ *  - #0B5394 sobre #E8E1D1 (rótulo Chakra) = 6,02
+ *  - #7A1212 sobre #E8E1D1 = 8,38 | #5F1010 sobre #FFF3C4 = 12,60
+ *  - #111111 sobre #C9C2B2 = 10,65 | #111111 sobre #FFFFFF = 18,88
+ * Ajustes em relação à planilha (o tom original falha e foi escurecido
+ * sem mudar a identidade):
+ *  - Texto verde #38761D (4,27 — falha) → #2E5A15 (6,23).
+ *  - Verde-claro #6AA84F e azul-claro #4A90E2 com texto branco falham
+ *    (2,87 e 3,29): só aparecem como acento decorativo ou com texto
+ *    escuro #111111 (6,59 e 7,47). O preenchimento das barras usa os
+ *    tons escuros #38761D e #0B5394.
+ *  - Taupe escuro #9A948A com texto branco falha (3,01): nunca é fundo
+ *    de texto branco.
+ *
+ * Acessibilidade/responsividade (estudo de 2026-12-09):
  *  - Foco sempre visível: :focus-visible com contorno de 3px.
- *  - Alvos clicáveis >= 24x24px (min-height nos botões).
- *  - Layout a partir de 1024px (mínimo do Foundry); abaixo disso, colapsa
- *    para uma coluna antes de encolher o texto. Nunca posição fixa em pixel
- *    para ancorar o HUD: o posicionamento é do Foundry (janela), não do CSS.
+ *  - Alvos clicáveis >= 24x24px (botões da ficha: 32px; abas: 36px).
+ *  - Barras de recurso com equivalente em texto (ATUAL / MÁXIMO) e
+ *    role="meter" com aria-label — nunca só forma/cor.
+ *  - Layout a partir de 1024px; grades com minmax() colapsam para uma
+ *    coluna antes de encolher o texto; nunca posição fixa em pixel.
  *  - Respeita prefers-reduced-motion.
  * ---------------------------------------------------------------------------
  */
 
+/* --- Tokens genéricos (base .shinobi-no-sho; ficha e HUD usam os
+ * próprios tokens claros --ficha-* / --hud-* desde a v2.10.0/v2.11.0) --- */
 :root {
   --sns-bg: #14161a;
   --sns-surface: #1e2126;
@@ -37,193 +75,666 @@
   line-height: 1.45;
 }
 
+/* ==========================================================================
+   FICHA (v2.10.0 — identidade da planilha)
+   Escopo: .shinobi-no-sho.sheet (ficha de ator e de item; o HUD não tem
+   a classe "sheet" e não é afetado).
+   ========================================================================== */
+.shinobi-no-sho.sheet {
+  --ficha-bg: #e8e1d1;
+  --ficha-linha: #c9c2b2;
+  --ficha-linha-clara: #ddd5c3;
+  --ficha-branco: #ffffff;
+  --ficha-preto: #111111;
+  --ficha-texto: #111111;
+  --ficha-mudo: #404040;
+  --ficha-verde: #38761d;
+  --ficha-verde-texto: #2e5a15;
+  --ficha-verde-claro: #6aa84f;
+  --ficha-azul: #0b5394;
+  --ficha-azul-claro: #6fa8dc;
+  --ficha-vermelho: #7a1212;
+  --ficha-aviso-bg: #fff3c4;
+  --ficha-aviso-texto: #5f1010;
+  --ficha-foco: #0b5394;
+  --ficha-fonte: "Titillium Web", "Signika", "Palatino Linotype", sans-serif;
+  background: var(--ficha-bg);
+  color: var(--ficha-texto);
+  font-family: var(--ficha-fonte);
+  font-size: 14px;
+  line-height: 1.45;
+}
+
 /* --- Foco visível (nunca remover sem substituto) --- */
-.shinobi-no-sho :focus-visible {
-  outline: 3px solid var(--sns-focus);
+.shinobi-no-sho.sheet :focus-visible {
+  outline: 3px solid var(--ficha-foco);
   outline-offset: 2px;
 }
 
-/* --- Botões: alvo >= 24x24px, rótulo real, estados genuínos --- */
-.shinobi-no-sho button {
-  min-height: 24px;
-  min-width: 24px;
-  padding: 4px 10px;
-  background: var(--sns-surface-2);
-  color: var(--sns-text);
-  border: 1px solid var(--sns-border);
-  border-radius: var(--sns-radius);
+/* --- Botões da ficha: alvo >= 32px, borda reta preta --- */
+.shinobi-no-sho.sheet button {
+  min-height: 32px;
+  min-width: 32px;
+  padding: 6px 10px;
+  background: var(--ficha-branco);
+  color: var(--ficha-texto);
+  border: 1px solid var(--ficha-preto);
+  border-radius: 0;
   cursor: pointer;
   font: inherit;
+  font-weight: 700;
 }
 
-.shinobi-no-sho button:hover {
-  background: #2f343d;
+.shinobi-no-sho.sheet button:hover {
+  background: var(--ficha-linha-clara);
 }
 
-.shinobi-no-sho button:disabled {
+.shinobi-no-sho.sheet button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
 
-.shinobi-no-sho button[aria-selected="true"] {
-  background: var(--sns-accent);
-  color: var(--sns-accent-text);
-  border-color: var(--sns-accent);
+/* Botão principal de ação (Rolar / Usar): barra preta, texto branco. */
+.shinobi-no-sho.sheet button[data-action="usarItem"],
+.shinobi-no-sho.sheet button[data-action="rollIniciativa"],
+.shinobi-no-sho.sheet button[data-action="invocar"],
+.shinobi-no-sho.sheet button[data-action="criarInvocacao"],
+.shinobi-no-sho.sheet button[data-action="criarMarionete"],
+.shinobi-no-sho.sheet button[data-action="criarConjuntoAkahigi"],
+.shinobi-no-sho.sheet button[data-action="evoluirNC"],
+.shinobi-no-sho.sheet button[data-action="evoluirPorExp"] {
+  background: var(--ficha-preto);
+  color: var(--ficha-branco);
+}
+
+.shinobi-no-sho.sheet button[data-action="usarItem"]:hover,
+.shinobi-no-sho.sheet button[data-action="rollIniciativa"]:hover,
+.shinobi-no-sho.sheet button[data-action="invocar"]:hover,
+.shinobi-no-sho.sheet button[data-action="criarInvocacao"]:hover,
+.shinobi-no-sho.sheet button[data-action="criarMarionete"]:hover,
+.shinobi-no-sho.sheet button[data-action="criarConjuntoAkahigi"]:hover,
+.shinobi-no-sho.sheet button[data-action="evoluirNC"]:hover,
+.shinobi-no-sho.sheet button[data-action="evoluirPorExp"]:hover {
+  background: var(--ficha-mudo);
+}
+
+/* Remover: texto vermelho-escuro (planilha usa vermelho em REMOVER). */
+.shinobi-no-sho.sheet button[data-action="removerItem"],
+.shinobi-no-sho.sheet button[data-action="removerDispositivo"] {
+  color: var(--ficha-vermelho);
+  border-color: var(--ficha-vermelho);
+}
+
+/* Botão de rolagem (nome do atributo/perícia/habilidade): rótulo da
+ * linha, alinhado à esquerda, ocupa a largura do cartão. */
+.shinobi-no-sho.sheet .botao-rolar {
+  width: 100%;
+  text-align: left;
+  text-transform: uppercase;
+}
+
+/* --- Campos da ficha --- */
+.shinobi-no-sho.sheet input,
+.shinobi-no-sho.sheet textarea,
+.shinobi-no-sho.sheet select {
+  background: var(--ficha-branco);
+  color: var(--ficha-texto);
+  border: 1px solid var(--ficha-preto);
+  border-radius: 0;
+  padding: 4px 6px;
+  font: inherit;
+  min-height: 28px;
+}
+
+.shinobi-no-sho.sheet input:disabled {
+  background: var(--ficha-linha);
+  color: var(--ficha-mudo);
+}
+
+.shinobi-no-sho.sheet input[type="number"] {
+  width: 4.5em;
+  min-width: 0;
+  text-align: center;
   font-weight: 700;
 }
 
-/* --- Campos --- */
-.shinobi-no-sho input,
-.shinobi-no-sho textarea,
-.shinobi-no-sho select {
-  background: var(--sns-surface);
-  color: var(--sns-text);
-  border: 1px solid var(--sns-border);
-  border-radius: var(--sns-radius);
-  padding: 4px 6px;
-  font: inherit;
-  min-height: 24px;
-}
-
-.shinobi-no-sho input[type="number"] {
-  width: 4.5em;
-}
-
-/* --- Ficha --- */
-.shinobi-no-sho .sheet-header {
-  display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 8px;
-}
-
-.shinobi-no-sho .profile-img {
-  width: 96px;
-  height: 96px;
-  object-fit: cover;
-  border: 1px solid var(--sns-border);
-  border-radius: var(--sns-radius);
+.shinobi-no-sho.sheet input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  min-height: 20px;
+  min-width: 20px;
+  accent-color: var(--ficha-preto);
   flex: none;
 }
 
-.shinobi-no-sho .header-fields {
+/* Rótulo de campo: negrito, caixa alta, acima do campo (planilha). */
+.shinobi-no-sho.sheet label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  min-width: 0;
+}
+
+/* Rótulo de checkbox: quadrado + texto na mesma linha. */
+.shinobi-no-sho.sheet label:has(> input[type="checkbox"]:first-child) {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  text-transform: none;
+  font-weight: 400;
+  font-size: 0.9rem;
+}
+
+/* --- Faixa de título da ficha (como o logo no topo da planilha) --- */
+.shinobi-no-sho.sheet .shinobi-sheet,
+.shinobi-no-sho.sheet .shinobi-item-sheet {
+  display: flex;
+  flex-direction: column;
+  min-height: 100%;
+  background: var(--ficha-bg);
+}
+
+.shinobi-no-sho.sheet .sheet-titulo {
+  background: var(--ficha-preto);
+  color: var(--ficha-branco);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  letter-spacing: 0.2em;
+  padding: 6px 8px;
+  font-size: 1rem;
+}
+
+/* --- Cabeçalho: retrato + nome + identidade --- */
+.shinobi-no-sho.sheet .sheet-header {
+  display: flex;
+  gap: 12px;
+  align-items: flex-start;
+  padding: 12px;
+  border-bottom: 1px solid var(--ficha-preto);
+}
+
+.shinobi-no-sho.sheet .profile-img {
+  width: 96px;
+  height: 96px;
+  object-fit: cover;
+  border: 1px solid var(--ficha-preto);
+  border-radius: 0;
+  flex: none;
+  background: var(--ficha-linha);
+}
+
+.shinobi-no-sho.sheet .header-fields {
   flex: 1;
   min-width: 0;
 }
 
-.shinobi-no-sho .charname input {
+.shinobi-no-sho.sheet .charname input {
   width: 100%;
-  font-size: 1.25rem;
+  font-size: 1.5rem;
   font-weight: 700;
+  text-transform: uppercase;
 }
 
-.shinobi-no-sho .identidade {
+/* Vila, Clã, NC: grade que colapsa antes de apertar os campos.
+ * (Escopo restrito ao cabeçalho: a aba Identidade usa a mesma classe
+ * "identidade" como anzol de seção e não pode virar grade.) */
+.shinobi-no-sho.sheet .sheet-header .identidade {
   display: grid;
-  grid-template-columns: repeat(4, 1fr);
+  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 8px;
   margin-top: 8px;
 }
 
-.shinobi-no-sho .identidade label {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  color: var(--sns-text-muted);
-  font-size: 0.85rem;
-}
-
-.shinobi-no-sho .recursos {
+/* --- Recursos: barras de largura total (planilha, seção ENERGIAS) --- */
+.shinobi-no-sho.sheet .recursos {
   display: grid;
-  grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 0 8px 8px;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 12px;
+  padding: 12px;
+  border-bottom: 1px solid var(--ficha-preto);
 }
 
-.shinobi-no-sho .recurso {
+.shinobi-no-sho.sheet .recurso {
   display: flex;
   flex-direction: column;
   gap: 4px;
+  min-width: 0;
 }
 
-.shinobi-no-sho .recurso-nome {
+.shinobi-no-sho.sheet .recurso-nome {
   font-weight: 700;
-  text-transform: capitalize;
+  text-transform: uppercase;
+  font-size: 0.95rem;
 }
 
-.shinobi-no-sho .recurso-barra {
-  background: var(--sns-surface-2);
-  border: 1px solid var(--sns-border);
-  border-radius: var(--sns-radius);
+.shinobi-no-sho.sheet .recurso-vitalidade .recurso-nome {
+  color: var(--ficha-verde-texto);
+}
+
+.shinobi-no-sho.sheet .recurso-chakra .recurso-nome {
+  color: var(--ficha-azul);
+}
+
+.shinobi-no-sho.sheet .recurso-barra {
+  background: var(--ficha-branco);
+  border: 1px solid var(--ficha-preto);
+  border-radius: 0;
   min-height: 24px;
   display: flex;
-  align-items: center;
-  justify-content: center;
-}
-/* v1.9.0 — barra do Recurso Extra usa a cor da planilha (HEX "E74C 3C"
- * por padrão, editável na aba Configurações). */
-.shinobi-no-sho .recurso-barra[style*="--cor-recurso-extra"] {
-  background: var(--cor-recurso-extra);
-  color: #fff;
+  align-items: stretch;
+  overflow: hidden;
 }
 
-.shinobi-no-sho .sheet-tabs {
+/* Preenchimento proporcional (só visual — o valor está no texto
+ * ATUAL / MÁXIMO abaixo e no aria-label da barra). */
+.shinobi-no-sho.sheet .recurso-preenchimento {
+  display: block;
+  min-height: 22px;
+}
+
+.shinobi-no-sho.sheet .recurso-vitalidade .recurso-preenchimento {
+  background: var(--ficha-verde);
+}
+
+.shinobi-no-sho.sheet .recurso-chakra .recurso-preenchimento {
+  background: var(--ficha-azul);
+}
+
+.shinobi-no-sho.sheet .recurso-absorcao .recurso-preenchimento {
+  background: var(--ficha-preto);
+}
+
+/* v1.9.0 — a cor do Recurso Extra vem da planilha (HEX "E74C 3C" por
+ * padrão, editável na aba Configurações). O preenchimento é só visual
+ * (o valor está no texto ATUAL / MÁXIMO), então qualquer HEX serve. */
+.shinobi-no-sho.sheet .recurso-extra .recurso-preenchimento {
+  background: var(--cor-recurso-extra, var(--ficha-preto));
+}
+
+.shinobi-no-sho.sheet .recurso-valores {
   display: flex;
-  gap: 4px;
-  padding: 0 8px;
-  border-bottom: 1px solid var(--sns-border);
+  gap: 12px;
+  align-items: flex-end;
+  flex-wrap: wrap;
 }
 
-.shinobi-no-sho .tab {
-  padding: 8px;
+.shinobi-no-sho.sheet .recurso-maximo {
+  font-size: 0.9rem;
+  padding-bottom: 4px;
 }
 
-.shinobi-no-sho .item-list {
+.shinobi-no-sho.sheet .recurso-maximo strong {
+  font-size: 1.25rem;
+}
+
+.shinobi-no-sho.sheet .faixa-vitalidade {
+  font-size: 0.9rem;
+}
+
+/* --- Abas (v2.10.0): quebra em linhas, nunca corta nomes.
+ * Decisão: flex-wrap em vez de rolagem horizontal — todas as 13 abas
+ * ficam visíveis de uma vez, sem conteúdo escondido atrás de rolagem;
+ * a ordem de tabulação e as setas do teclado seguem a ordem visual;
+ * não precisa de JS. Em 780px de largura as abas formam 2–3 linhas;
+ * em janela estreita, mais linhas, sem nunca sobrepor rótulos. */
+.shinobi-no-sho.sheet .sheet-tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0;
+  padding: 8px 8px 0;
+  background: var(--ficha-linha);
+  border-bottom: 2px solid var(--ficha-preto);
+}
+
+.shinobi-no-sho.sheet .sheet-tabs button {
+  flex: 1 1 auto;
+  min-width: 88px;
+  min-height: 36px;
+  padding: 6px 10px;
+  background: var(--ficha-linha);
+  color: var(--ficha-texto);
+  border: 1px solid var(--ficha-preto);
+  border-bottom: none;
+  border-radius: 0;
+  font-size: 0.85rem;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.shinobi-no-sho.sheet .sheet-tabs button:hover {
+  background: var(--ficha-linha-clara);
+}
+
+.shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"] {
+  background: var(--ficha-preto);
+  color: var(--ficha-branco);
+}
+
+/* --- Seções da ficha --- */
+.shinobi-no-sho.sheet .tab {
+  padding: 12px;
+}
+
+/* Título de seção: barra preta (planilha). */
+.shinobi-no-sho.sheet h2 {
+  background: var(--ficha-preto);
+  color: var(--ficha-branco);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  font-size: 1.15rem;
+  padding: 6px 8px;
+  margin: 16px 0 8px;
+}
+
+.shinobi-no-sho.sheet h2:first-child {
+  margin-top: 0;
+}
+
+/* Subtítulo: negrito em caixa alta com filete preto. */
+.shinobi-no-sho.sheet h3 {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 1rem;
+  border-bottom: 2px solid var(--ficha-preto);
+  padding-bottom: 2px;
+  margin: 14px 0 6px;
+}
+
+.shinobi-no-sho.sheet h4 {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  margin: 10px 0 4px;
+}
+
+/* --- Listas de itens: linhas com borda reta, detalhe em taupe --- */
+.shinobi-no-sho.sheet .item-list {
   list-style: none;
   margin: 0;
   padding: 0;
 }
 
-.shinobi-no-sho .item-list .item {
+.shinobi-no-sho.sheet .item-list > li {
+  padding: 8px;
+  border: 1px solid var(--ficha-preto);
+  margin-bottom: -1px;
+  background: var(--ficha-branco);
+}
+
+.shinobi-no-sho.sheet .item-list > li.ajuda {
+  background: var(--ficha-linha);
+}
+
+.shinobi-no-sho.sheet .item-list .item {
   display: flex;
   gap: 8px;
   align-items: center;
-  padding: 6px 4px;
-  border-bottom: 1px solid var(--sns-border);
+  flex-wrap: wrap;
 }
 
-.shinobi-no-sho .item-nome {
+.shinobi-no-sho.sheet .item-nome {
   flex: 1;
   min-width: 0;
+  font-weight: 700;
 }
 
-.shinobi-no-sho .aviso-provisorio {
-  background: var(--sns-surface-2);
-  border: 1px solid var(--sns-accent);
-  border-radius: var(--sns-radius);
-  padding: 8px;
-  color: var(--sns-text);
-}
-
-.shinobi-no-sho .ajuda {
-  color: var(--sns-text-muted);
+.shinobi-no-sho.sheet .item-custo {
+  color: var(--ficha-mudo);
   font-size: 0.85rem;
 }
 
-/* --- HUD de combate --- */
-.shinobi-no-sho.combat-hud {
-  width: 360px;
-  max-width: 100%;
+/* Texto de ajuda: cinza-escuro sobre bege/taupe/branco (sempre >= 4,5:1). */
+.shinobi-no-sho.sheet .ajuda {
+  color: var(--ficha-mudo);
+  font-size: 0.85rem;
 }
 
-.shinobi-no-sho .hud-recursos,
-.shinobi-no-sho .hud-jutsus,
-.shinobi-no-sho .hud-turno {
+/* Aviso: fundo amarelo-claro, filete vermelho, texto vermelho-escuro. */
+.shinobi-no-sho.sheet .aviso {
+  background: var(--ficha-aviso-bg);
+  border: 1px solid var(--ficha-preto);
+  border-left: 6px solid var(--ficha-vermelho);
+  color: var(--ficha-aviso-texto);
   padding: 8px;
+  font-weight: 700;
 }
 
-.shinobi-no-sho .hud-nome {
-  margin: 0 0 8px;
-  font-size: 1.1rem;
+/* --- Tabelas: cabeçalho preto, linhas alternadas bege/taupe --- */
+.shinobi-no-sho.sheet table {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--ficha-preto);
+  margin: 8px 0;
+}
+
+.shinobi-no-sho.sheet th {
+  background: var(--ficha-preto);
+  color: var(--ficha-branco);
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  padding: 6px 8px;
+  text-align: left;
+}
+
+.shinobi-no-sho.sheet td {
+  padding: 6px 8px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-branco);
+}
+
+.shinobi-no-sho.sheet tbody tr:nth-child(even) td {
+  background: var(--ficha-linha);
+}
+
+/* --- Campos em linha (identidade, equipamentos, marionete...) --- */
+.shinobi-no-sho.sheet .campo-linha {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin: 8px 0;
+}
+
+.shinobi-no-sho.sheet .campo-linha > * {
+  flex: 1 1 180px;
+  min-width: 0;
+}
+
+.shinobi-no-sho.sheet .campo-linha > span {
+  flex: 1 1 180px;
+  align-self: flex-end;
+  padding-bottom: 4px;
+}
+
+/* --- Cartões de atributo / habilidade / perícia (v2.10.0)
+ * Cada cartão é uma grade: botão de rolagem em cima, campos rotulados
+ * embaixo — rótulo sempre acima do campo, nunca ao lado apertado.
+ * minmax(300px, 1fr) garante que o cartão nunca fica estreito demais
+ * para os 3 campos da linha; abaixo disso vira uma coluna só. */
+.shinobi-no-sho.sheet .atributo-list,
+.shinobi-no-sho.sheet .habilidade-list,
+.shinobi-no-sho.sheet .pericia-list,
+.shinobi-no-sho.sheet .social-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 8px;
+}
+
+.shinobi-no-sho.sheet .atributo-list .atributo,
+.shinobi-no-sho.sheet .habilidade-list .habilidade,
+.shinobi-no-sho.sheet .pericia-list .pericia {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  background: var(--ficha-branco);
+  border: 1px solid var(--ficha-preto);
+  padding: 8px;
+  min-width: 0;
+}
+
+.shinobi-no-sho.sheet .atributo-campos,
+.shinobi-no-sho.sheet .habilidade-campos,
+.shinobi-no-sho.sheet .pericia-campos {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  align-items: end;
+}
+
+/* Valor derivado grande e centralizado (planilha: números ~18–20 pt). */
+.shinobi-no-sho.sheet .atributo-precisao,
+.shinobi-no-sho.sheet .valor-total {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  text-align: center;
+  min-width: 0;
+}
+
+.shinobi-no-sho.sheet .rotulo {
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.shinobi-no-sho.sheet .atributo-precisao strong,
+.shinobi-no-sho.sheet .valor-total strong {
+  font-size: 1.25rem;
+}
+
+/* Checkbox + limite ocupam a linha de baixo do cartão. */
+.shinobi-no-sho.sheet .atributo-campos .check-resistencia,
+.shinobi-no-sho.sheet .pericia-campos .check-perito {
+  grid-column: span 2;
+}
+
+.shinobi-no-sho.sheet .atributo-campos .limite {
+  align-self: center;
+  font-size: 0.8rem;
+  color: var(--ficha-mudo);
+  text-align: right;
+}
+
+/* Aba Combate: habilidade sem campos — só botão e valor. */
+.shinobi-no-sho.sheet .habilidade-list .valor {
+  font-size: 1.25rem;
+  font-weight: 700;
+  text-align: center;
+}
+
+/* Sociais: linha simples — nome à esquerda, valor à direita. */
+.shinobi-no-sho.sheet .social-list .social {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--ficha-branco);
+  border: 1px solid var(--ficha-preto);
+  padding: 8px;
+  min-width: 0;
+}
+
+.shinobi-no-sho.sheet .social-list .social:nth-child(even) {
+  background: var(--ficha-linha);
+}
+
+.shinobi-no-sho.sheet .social-list .valor {
+  font-size: 1.25rem;
+  font-weight: 700;
+}
+
+/* Resumo de combate: linhas com borda reta. */
+.shinobi-no-sho.sheet .combate-resumo {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shinobi-no-sho.sheet .combate-resumo li {
+  padding: 6px 8px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-branco);
+  margin-bottom: -1px;
+}
+
+/* Catálogo de manobras (aba Combate): lista simples com filete. */
+.shinobi-no-sho.sheet .tab.combate > ul:not(.combate-resumo):not(.habilidade-list) {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shinobi-no-sho.sheet .tab.combate > ul:not(.combate-resumo):not(.habilidade-list) li {
+  padding: 6px 8px;
+  border-bottom: 1px solid var(--ficha-preto);
+}
+
+/* Recursos especiais (aba Clã/Hijutsu): linha com checkbox + valor. */
+.shinobi-no-sho.sheet .recurso-especial {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-branco);
+  margin-bottom: -1px;
+}
+
+/* --- Databook (v1.8.0) — Mapa de Poder (radar) --- */
+/* O radar é informação: os valores estão também na tabela abaixo e no
+ * texto-resumo (aria-label e parágrafo), nunca só na forma/cor. */
+.shinobi-no-sho.sheet .databook-radar {
+  display: block;
+  width: 200px;
+  height: 200px;
+  max-width: 100%;
+  margin: 0.5rem auto;
+}
+.shinobi-no-sho.sheet .databook-radar-grade {
+  fill: none;
+  stroke: var(--ficha-preto);
+  stroke-width: 1;
+}
+.shinobi-no-sho.sheet .databook-radar-valor {
+  fill: var(--ficha-azul);
+  fill-opacity: 0.35;
+  stroke: var(--ficha-azul);
+  stroke-width: 2;
+}
+.shinobi-no-sho.sheet .databook-resumo p {
+  margin: 0.25rem 0;
+}
+.shinobi-no-sho.sheet .databook-biografia {
+  border: 1px solid var(--ficha-preto);
+  border-radius: 0;
+  padding: 0.5rem;
+  margin: 0.5rem 0;
+  background: var(--ficha-branco);
+}
+
+/* --- Campos da ficha de item --- */
+.shinobi-no-sho.sheet .item-fields {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+}
+
+.shinobi-no-sho.sheet .item-descricao {
+  padding: 0 12px 12px;
+}
+
+.shinobi-no-sho.sheet .item-descricao textarea {
+  width: 100%;
+  min-height: 120px;
 }
 
 /* --- Utilitário de acessibilidade: só para leitor de tela --- */
@@ -238,14 +749,16 @@
 
 /* --- Responsividade: colapsar antes de encolher o texto --- */
 @media (max-width: 1023px) {
-  .shinobi-no-sho .identidade {
-    grid-template-columns: repeat(2, 1fr);
+  .shinobi-no-sho.sheet .sheet-header {
+    flex-direction: column;
   }
-  .shinobi-no-sho .recursos {
-    grid-template-columns: 1fr;
+  .shinobi-no-sho.sheet .profile-img {
+    width: 72px;
+    height: 72px;
   }
-  .shinobi-no-sho .sheet-tabs {
-    flex-wrap: wrap;
+  .shinobi-no-sho.sheet .sheet-tabs button {
+    min-width: 76px;
+    font-size: 0.8rem;
   }
 }
 
@@ -256,14 +769,295 @@
   }
 }
 
-/* --- v0.2.0: ficha completa e HUD de combate --- */
-.shinobi-no-sho .atributo-list,
-.shinobi-no-sho .habilidade-list,
-.shinobi-no-sho .pericia-list,
-.shinobi-no-sho .social-list,
-.shinobi-no-sho .combate-resumo,
-.shinobi-no-sho .manobras,
-.shinobi-no-sho .condicao-list {
+/* ==========================================================================
+   HUD DE COMBATE (v2.11.0 — identidade da planilha, como a ficha)
+   Escopo: .shinobi-no-sho.combat-hud (o HUD não tem a classe "sheet").
+   Mesmos tokens da ficha (bege/taupe, barras pretas, verde/azul), com
+   nomes próprios (--hud-*) para os escopos não se misturarem.
+   Adaptações de compacidade (o HUD é um dock sobre o mapa):
+   - Barras de recurso finas (16px) com os valores ATUAL / MÁXIMO na
+     linha abaixo, em negrito — na planilha a barra é larga e o valor
+     fica dentro dela; aqui o texto sobre o preenchimento falharia em
+     contraste quando a barra está quase vazia.
+   - Listas com linhas compactas (6px de padding) e botões de 28px
+     (mínimo WCAG 24px, sem ocupar a altura da ficha).
+   - Janela continua com 380px de largura (DEFAULT_OPTIONS).
+   Contraste verificado (WCAG 2.2 AA, texto normal >= 4,5:1): os
+   mesmos pares da ficha (v2.10.0) — #111111/#E8E1D1 14,50;
+   #FFFFFF/#111111 18,88; #404040/#E8E1D1 7,96; #404040/#C9C2B2 5,85;
+   #FFFFFF/#38761D 5,56; #FFFFFF/#0B5394 7,84; #2E5A15/#E8E1D1 6,23;
+   #0B5394/#E8E1D1 6,02; #7A1212/#E8E1D1 8,38; #5F1010/#FFF3C4 12,60;
+   #111111/#C9C2B2 10,65; #111111/#FFFFFF 18,88. Tons que falham
+   (#38761D como texto, #6AA84F e #4A90E2 com texto branco) nunca são
+   cor de texto — só preenchimento de barra ou acento.
+   ========================================================================== */
+.shinobi-no-sho.combat-hud {
+  --hud-bg: #e8e1d1;
+  --hud-linha: #c9c2b2;
+  --hud-linha-clara: #ddd5c3;
+  --hud-branco: #ffffff;
+  --hud-preto: #111111;
+  --hud-texto: #111111;
+  --hud-mudo: #404040;
+  --hud-verde: #38761d;
+  --hud-verde-texto: #2e5a15;
+  --hud-verde-claro: #6aa84f;
+  --hud-azul: #0b5394;
+  --hud-azul-claro: #6fa8dc;
+  --hud-vermelho: #7a1212;
+  --hud-aviso-bg: #fff3c4;
+  --hud-aviso-texto: #5f1010;
+  --hud-foco: #0b5394;
+  --hud-fonte: "Titillium Web", "Signika", "Palatino Linotype", sans-serif;
+  background: var(--hud-bg);
+  color: var(--hud-texto);
+  font-family: var(--hud-fonte);
+  font-size: 14px;
+  line-height: 1.45;
+  width: 380px;
+  max-width: 100%;
+}
+
+/* O conteúdo da janela herda o fundo claro (o Foundry pinta
+ * .window-content com o fundo padrão escuro por cima). */
+.shinobi-no-sho.combat-hud .window-content {
+  background: var(--hud-bg);
+  color: var(--hud-texto);
+}
+
+/* --- Botões do HUD: alvo >= 28px, borda reta preta --- */
+.shinobi-no-sho.combat-hud button {
+  min-height: 28px;
+  min-width: 28px;
+  padding: 4px 10px;
+  background: var(--hud-branco);
+  color: var(--hud-texto);
+  border: 1px solid var(--hud-preto);
+  border-radius: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.shinobi-no-sho.combat-hud button:hover {
+  background: var(--hud-linha-clara);
+}
+
+.shinobi-no-sho.combat-hud button:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+/* Ação/aba selecionada: preta com texto branco — o rótulo já traz ✓
+ * ou o texto de estado, então a seleção nunca é só cor. */
+.shinobi-no-sho.combat-hud button[aria-selected="true"] {
+  background: var(--hud-preto);
+  color: var(--hud-branco);
+  border-color: var(--hud-preto);
+  font-weight: 700;
+}
+
+.shinobi-no-sho.combat-hud :focus-visible {
+  outline: 3px solid var(--hud-foco);
+  outline-offset: 2px;
+}
+
+.shinobi-no-sho.combat-hud input,
+.shinobi-no-sho.combat-hud textarea,
+.shinobi-no-sho.combat-hud select {
+  background: var(--hud-branco);
+  color: var(--hud-texto);
+  border: 1px solid var(--hud-preto);
+  border-radius: 0;
+  padding: 4px 6px;
+  font: inherit;
+  min-height: 28px;
+}
+
+.shinobi-no-sho.combat-hud input[type="number"] {
+  width: 4.5em;
+}
+
+/* --- Partes do HUD: respiro curto, sem cobrir o mapa --- */
+.shinobi-no-sho.combat-hud section {
+  padding: 8px;
+}
+
+/* Título de seção: barra preta (planilha). */
+.shinobi-no-sho.combat-hud h2 {
+  background: var(--hud-preto);
+  color: var(--hud-branco);
+  font-weight: 700;
+  text-transform: uppercase;
+  text-align: center;
+  font-size: 1.05rem;
+  padding: 6px 8px;
+  margin: 12px 0 6px;
+}
+
+.shinobi-no-sho.combat-hud h2:first-child {
+  margin-top: 0;
+}
+
+/* Nome do ator: mesma barra preta do título de seção. */
+.shinobi-no-sho.combat-hud .hud-nome {
+  margin: 0 0 8px;
+}
+
+/* Subtítulo: negrito em caixa alta com filete preto. */
+.shinobi-no-sho.combat-hud h3 {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+  border-bottom: 2px solid var(--hud-preto);
+  padding-bottom: 2px;
+  margin: 12px 0 6px;
+}
+
+/* Texto de ajuda: cinza-escuro sobre bege/taupe/branco (>= 4,5:1). */
+.shinobi-no-sho.combat-hud .ajuda {
+  color: var(--hud-mudo);
+  font-size: 0.85rem;
+}
+
+/* Aviso: fundo amarelo-claro, filete vermelho, texto vermelho-escuro. */
+.shinobi-no-sho.combat-hud .aviso {
+  background: var(--hud-aviso-bg);
+  border: 1px solid var(--hud-preto);
+  border-left: 6px solid var(--hud-vermelho);
+  color: var(--hud-aviso-texto);
+  padding: 8px;
+  font-weight: 700;
+}
+
+/* --- Listas de itens: linhas com borda reta, detalhe em taupe --- */
+.shinobi-no-sho.combat-hud .item-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.shinobi-no-sho.combat-hud .item-list > li {
+  padding: 6px 8px;
+  border: 1px solid var(--hud-preto);
+  margin-bottom: -1px;
+  background: var(--hud-branco);
+}
+
+.shinobi-no-sho.combat-hud .item-list > li.ajuda {
+  background: var(--hud-linha);
+}
+
+.shinobi-no-sho.combat-hud .item-list .item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+}
+
+.shinobi-no-sho.combat-hud .item-nome {
+  flex: 1;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.shinobi-no-sho.combat-hud .item-custo {
+  color: var(--hud-mudo);
+  font-size: 0.85rem;
+}
+
+/* Bloco avulso (combo, bônus de Senjutsu, manobras): caixa branca
+ * com borda preta, como um bloco da planilha. */
+.shinobi-no-sho.combat-hud .item {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  flex-wrap: wrap;
+  padding: 6px 8px;
+  border: 1px solid var(--hud-preto);
+  background: var(--hud-branco);
+  margin: 6px 0;
+}
+
+/* --- Recursos: barras finas de largura total (planilha, ENERGIAS),
+ * com os valores ATUAL / MÁXIMO na linha abaixo (ver o comentário
+ * no topo desta seção). */
+.shinobi-no-sho.combat-hud .recurso {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 8px;
+}
+
+.shinobi-no-sho.combat-hud .recurso-nome {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.95rem;
+}
+
+.shinobi-no-sho.combat-hud .recurso-vitalidade .recurso-nome {
+  color: var(--hud-verde-texto);
+}
+
+.shinobi-no-sho.combat-hud .recurso-chakra .recurso-nome {
+  color: var(--hud-azul);
+}
+
+.shinobi-no-sho.combat-hud .recurso-barra {
+  background: var(--hud-branco);
+  border: 1px solid var(--hud-preto);
+  border-radius: 0;
+  min-height: 16px;
+  display: flex;
+  align-items: stretch;
+  overflow: hidden;
+}
+
+/* Preenchimento proporcional (só visual — o valor está no texto
+ * ATUAL / MÁXIMO abaixo e no aria-label da barra). */
+.shinobi-no-sho.combat-hud .recurso-preenchimento {
+  display: block;
+  min-height: 14px;
+}
+
+.shinobi-no-sho.combat-hud .recurso-vitalidade .recurso-preenchimento {
+  background: var(--hud-verde);
+}
+
+.shinobi-no-sho.combat-hud .recurso-chakra .recurso-preenchimento {
+  background: var(--hud-azul);
+}
+
+.shinobi-no-sho.combat-hud .recurso-absorcao .recurso-preenchimento {
+  background: var(--hud-preto);
+}
+
+/* v1.9.0 — a cor do Recurso Extra vem da planilha (HEX "E74C 3C"
+ * por padrão, editável na aba Configurações). O preenchimento é só
+ * visual (o valor está no texto ATUAL / MÁXIMO), então qualquer HEX
+ * serve. */
+.shinobi-no-sho.combat-hud .recurso-extra .recurso-preenchimento {
+  background: var(--cor-recurso-extra, var(--hud-preto));
+}
+
+/* Valores rotulados, números grandes em negrito (planilha). */
+.shinobi-no-sho.combat-hud .recurso-texto {
+  font-size: 0.9rem;
+}
+
+.shinobi-no-sho.combat-hud .recurso-texto strong {
+  font-size: 1.15rem;
+}
+
+.shinobi-no-sho.combat-hud .faixa-vitalidade {
+  font-size: 0.9rem;
+  color: var(--hud-mudo);
+}
+
+/* --- Condições: grade de 3 colunas; chip ativo é preto com texto
+ * branco — e o rótulo já traz ✓, então o estado nunca é só cor. --- */
+.shinobi-no-sho.combat-hud .manobras,
+.shinobi-no-sho.combat-hud .condicao-list {
   list-style: none;
   margin: 0;
   padding: 0;
@@ -271,84 +1065,56 @@
   gap: 0.25rem;
 }
 
-.shinobi-no-sho .atributo-list,
-.shinobi-no-sho .pericia-list { grid-template-columns: repeat(2, 1fr); }
-
-.shinobi-no-sho .atributo-list li,
-.shinobi-no-sho .habilidade-list li,
-.shinobi-no-sho .pericia-list li,
-.shinobi-no-sho .social-list li {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
+.shinobi-no-sho.combat-hud .condicao-list {
+  grid-template-columns: repeat(3, 1fr);
 }
 
-.shinobi-no-sho .atributo-list input,
-.shinobi-no-sho .pericia-list input,
-.shinobi-no-sho .social-list input { width: 4rem; }
-
-.shinobi-no-sho .habilidade-list input { width: 3.5rem; }
-
-.shinobi-no-sho .faixa-vitalidade { font-size: 0.9rem; }
-
-.shinobi-no-sho .campo-linha {
-  display: flex;
-  gap: 1rem;
-  flex-wrap: wrap;
+.shinobi-no-sho.combat-hud .condicao-chip {
+  width: 100%;
+  min-height: 28px;
 }
 
-.shinobi-no-sho .condicao-list { grid-template-columns: repeat(3, 1fr); }
-
-.shinobi-no-sho .condicao-chip[aria-pressed="true"] {
-  outline: 2px solid var(--hatch-widget-accent, currentColor);
-  font-weight: bold;
+.shinobi-no-sho.combat-hud .condicao-chip[aria-pressed="true"] {
+  background: var(--hud-preto);
+  color: var(--hud-branco);
+  font-weight: 700;
 }
 
-.shinobi-no-sho .acoes-turno,
-.shinobi-no-sho .ataques,
-.shinobi-no-sho .defesas {
+/* --- Ações, ataques e defesas: botões em linha, quebra antes de
+ * cortar --- */
+.shinobi-no-sho.combat-hud .acoes-turno,
+.shinobi-no-sho.combat-hud .ataques,
+.shinobi-no-sho.combat-hud .defesas {
   display: flex;
   gap: 0.5rem;
   flex-wrap: wrap;
 }
 
-.shinobi-no-sho .acoes-turno button[aria-pressed="true"] {
-  outline: 2px solid var(--hatch-widget-accent, currentColor);
+/* Ação gasta: fundo taupe + riscado (o rótulo já traz ✓). */
+.shinobi-no-sho.combat-hud .acoes-turno button[aria-pressed="true"] {
+  background: var(--hud-linha);
   text-decoration: line-through;
 }
 
-.shinobi-no-sho button:disabled {
-  opacity: 0.55;
-  cursor: not-allowed;
+/* Efeitos do hijutsu (details): sumário em negrito, caixa alta. */
+.shinobi-no-sho.combat-hud details {
+  width: 100%;
 }
 
-/* --- Databook (v1.8.0) — Mapa de Poder (radar) --- */
-/* O radar é informação: os valores estão também na tabela abaixo e no
- * texto-resumo (aria-label e parágrafo), nunca só na forma/cor. */
-.shinobi-no-sho .databook-radar {
-  display: block;
-  width: 200px;
-  height: 200px;
-  max-width: 100%;
-  margin: 0.5rem auto;
+.shinobi-no-sho.combat-hud summary {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+  cursor: pointer;
+  min-height: 28px;
+  display: flex;
+  align-items: center;
 }
-.shinobi-no-sho .databook-radar-grade {
-  fill: none;
-  stroke: var(--sns-border);
-  stroke-width: 1;
-}
-.shinobi-no-sho .databook-radar-valor {
-  fill: var(--sns-accent);
-  fill-opacity: 0.35;
-  stroke: var(--sns-accent);
-  stroke-width: 2;
-}
-.shinobi-no-sho .databook-resumo p {
-  margin: 0.25rem 0;
-}
-.shinobi-no-sho .databook-biografia {
-  border: 1px solid var(--sns-border);
-  border-radius: var(--sns-radius);
-  padding: 0.5rem;
-  margin: 0.5rem 0;
+
+/* --- Janela estreita: a grade de condições vira 2 colunas antes de
+ * apertar os chips --- */
+@media (max-width: 420px) {
+  .shinobi-no-sho.combat-hud .condicao-list {
+    grid-template-columns: repeat(2, 1fr);
+  }
 }

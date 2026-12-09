@@ -1,32 +1,52 @@
 {{!-- templates/hud/recursos.hbs — parte "recursos" do HUD --}}
+{{!-- v2.11.0 — barras finas de largura total com os valores
+     ATUAL / MÁXIMO na linha abaixo (mesmo padrão da ficha v2.10.0).
+     Adaptação de compacidade: na planilha a barra é larga e o valor
+     fica dentro dela; no HUD o texto sobre o preenchimento falharia
+     em contraste quando a barra está quase vazia. Os percentuais
+     (pctVitalidade etc.) são só apresentação, calculados em
+     _prepareContext. --}}
 <section class="hud-recursos" aria-label="{{localize "SHINOBI.Recursos"}}">
   {{#if actor}}
     <h2 class="hud-nome">{{actor.name}}</h2>
-    <div class="recurso">
+    <div class="recurso recurso-vitalidade">
       <span class="recurso-nome">{{localize "SHINOBI.Vitalidade"}}</span>
       <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.vitalidade.value}}" aria-valuemin="-99" aria-valuemax="{{system.recursos.vitalidade.max}}" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">
-        <span class="recurso-texto">{{system.recursos.vitalidade.value}} / {{system.recursos.vitalidade.max}}</span>
+        <span class="recurso-preenchimento" style="width: {{pctVitalidade}}%"></span>
       </div>
+      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursos.vitalidade.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.vitalidade.max}}</strong></span>
       <p class="faixa-vitalidade">{{localize "SHINOBI.FaixaVitalidade"}}: <strong>{{faixaVitalidade}}</strong></p>
     </div>
-    <div class="recurso">
+    <div class="recurso recurso-chakra">
       <span class="recurso-nome">{{localize "SHINOBI.Chakra"}}</span>
       <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.chakra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.chakra.max}}" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}">
-        <span class="recurso-texto">{{system.recursos.chakra.value}} / {{system.recursos.chakra.max}}</span>
+        <span class="recurso-preenchimento" style="width: {{pctChakra}}%"></span>
       </div>
+      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursos.chakra.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.chakra.max}}</strong></span>
     </div>
     {{#if system.recursos.absorcao.max}}
-    <div class="recurso">
+    <div class="recurso recurso-absorcao">
       <span class="recurso-nome">{{localize "SHINOBI.Absorcao"}}</span>
-      <span class="recurso-texto">{{system.recursos.absorcao.value}} / {{system.recursos.absorcao.max}}</span>
+      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.absorcao.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.absorcao.max}}" aria-label="Absorção {{system.recursos.absorcao.value}} de {{system.recursos.absorcao.max}}">
+        <span class="recurso-preenchimento" style="width: {{pctAbsorcao}}%"></span>
+      </div>
+      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursos.absorcao.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.absorcao.max}}</strong></span>
     </div>
     {{/if}}
+    {{!-- v2.9.0 — Chakra 0 = exausto até recuperar ≥ 1 (LB p. 259–260). --}}
+    {{#if exaustoChakraZero}}
+    <p class="faixa-vitalidade">{{localize "SHINOBI.ExaustoChakraZero"}}</p>
+    {{/if}}
+    {{!-- v2.9.0 — Descansar (LB p. 259–260): noite de sono (≥ 8 h)
+         recupera Vit 10 + 2×Vig e Chakra 5 + 2×Esp. --}}
+    <p><button type="button" data-action="descansar">{{localize "SHINOBI.Descansar"}}</button></p>
     {{#if system.recursos.recursoExtra.nome}}
-    <div class="recurso">
+    <div class="recurso recurso-extra">
       <span class="recurso-nome">{{system.recursos.recursoExtra.nome}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.recursoExtra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.recursoExtra.max}}" aria-label="{{system.recursos.recursoExtra.nome}} {{system.recursos.recursoExtra.value}} de {{system.recursos.recursoExtra.max}}" style="--cor-recurso-extra: {{system.recursos.recursoExtra.cor}}">
-        <span class="recurso-texto">{{system.recursos.recursoExtra.value}} / {{system.recursos.recursoExtra.max}}</span>
+      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.recursoExtra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.recursoExtra.max}}" aria-label="{{system.recursos.recursoExtra.nome}} {{system.recursos.recursoExtra.value}} de {{system.recursos.recursoExtra.max}}">
+        <span class="recurso-preenchimento" style="width: {{pctRecursoExtra}}%; --cor-recurso-extra: {{system.recursos.recursoExtra.cor}}"></span>
       </div>
+      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursos.recursoExtra.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.recursoExtra.max}}</strong></span>
     </div>
     {{/if}}
     {{!-- v1.9.0 — o recurso especial aparece quando o máx. é maior que 0,
@@ -35,13 +55,13 @@
     {{#if system.recursosEspeciais.ps.max}}
     <div class="recurso">
       <span class="recurso-nome">{{localize "SHINOBI.PontosSuika"}}</span>
-      <span class="recurso-texto">{{system.recursosEspeciais.ps.value}} / {{system.recursosEspeciais.ps.max}}</span>
+      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursosEspeciais.ps.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursosEspeciais.ps.max}}</strong></span>
     </div>
     {{/if}}
     {{#if system.recursosEspeciais.pk.max}}
     <div class="recurso">
       <span class="recurso-nome">{{localize "SHINOBI.PontosKami"}}</span>
-      <span class="recurso-texto">{{system.recursosEspeciais.pk.value}} / {{system.recursosEspeciais.pk.max}}</span>
+      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursosEspeciais.pk.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursosEspeciais.pk.max}}</strong></span>
     </div>
     {{/if}}
   {{else}}
