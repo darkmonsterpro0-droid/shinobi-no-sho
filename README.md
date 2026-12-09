@@ -81,6 +81,15 @@ mostrados na ficha e no HUD, e validação de nível como aviso;
 consta — LB, GAS, H1, H2).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
 
+## CHANGELOG — v2.8.1 (correção do manifesto)
+
+**O que entrou (só a correção do `system.json`; nenhuma regra, ficha ou HUD muda):**
+- `description` atualizada: estava na v2.6.0 (manobras), agora descreve a v2.8.0 (TODOs dos hijutsus fechados, 303 efeitos) e a correção.
+- `download` corrigido: apontava para o zip da v2.4.0; agora aponta para `releases/download/v2.8.1/shinobi-no-sho-v2.8.1.zip`. Sem isso, quem instalasse pelo manifesto baixaria o sistema v2.4.0.
+- `version` 2.8.0 → 2.8.1.
+
+**Verificação:** JSON válido; zip conferido com `unzip -l` (raiz `shinobi-no-sho/`, `system.json` 2.8.1).
+
 ## CHANGELOG — v2.8.0 (incremento Fechar os TODOs dos hijutsus — LB, GAS, H1, H2)
 
 **O que entrou (só fechar os TODOs dos campos `todo` dos hijutsus
