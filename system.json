@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.11.0: Redesign do HUD de combate no mesmo visual da planilha — barras pretas de seção, bege/taupe, barras finas de Vitalidade e Chakra com ATUAL / MÁXIMO, botões de 28px (só apresentação, nenhuma regra muda).",
+  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.12.0: Auditoria completa + correções + refinamento de design/UX — ficha com rolagem (cabeçalho e abas fixos, só o corpo rola), correção do erro que derrubava os valores derivados (alcance CC vazio), campo do In'yu Shoumetsu reorganizado e feedback de clique nos botões.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.11.0/shinobi-no-sho-v2.11.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.12.0/shinobi-no-sho-v2.12.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -142,5 +142,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.11.0"
+  "version": "2.12.0"
 }

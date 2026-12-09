@@ -129,6 +129,14 @@
   background: var(--ficha-linha-clara);
 }
 
+/* v2.12.0 — Feedback de clique: o botão pressionado inverte para
+ * preto com texto branco, para o jogador ver que o clique foi
+ * registrado antes da re-renderização. */
+.shinobi-no-sho.sheet button:active {
+  background: var(--ficha-preto);
+  color: var(--ficha-branco);
+}
+
 .shinobi-no-sho.sheet button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
@@ -228,13 +236,46 @@
   font-size: 0.9rem;
 }
 
-/* --- Faixa de título da ficha (como o logo no topo da planilha) --- */
+/* --- Faixa de título da ficha (como o logo no topo da planilha) ---
+ * v2.12.0 — ROLAGEM: o ApplicationV2 não rola o conteúdo sozinho.
+ * A ficha usa altura total (height: 100%) e o corpo da aba
+ * (.sheet-body) é o único rolável; título, cabeçalho, recursos e
+ * abas ficam fixos (flex: 0 0 auto). O .window-content fica com
+ * overflow escondido para não haver duas barras de rolagem. A ficha
+ * de item não tem .sheet-body — o próprio formulário rola. */
+.shinobi-no-sho.sheet .window-content {
+  overflow: hidden;
+}
+
 .shinobi-no-sho.sheet .shinobi-sheet,
 .shinobi-no-sho.sheet .shinobi-item-sheet {
   display: flex;
   flex-direction: column;
-  min-height: 100%;
+  height: 100%;
+  min-height: 0;
   background: var(--ficha-bg);
+}
+
+/* Ficha de item: sem .sheet-body, o formulário é o rolável. */
+.shinobi-no-sho.sheet .shinobi-item-sheet {
+  overflow-y: auto;
+}
+
+/* Áreas fixas da ficha de ator: nunca encolhem nem rolam. */
+.shinobi-no-sho.sheet .sheet-titulo,
+.shinobi-no-sho.sheet .sheet-header,
+.shinobi-no-sho.sheet .recursos,
+.shinobi-no-sho.sheet .sheet-tabs {
+  flex: 0 0 auto;
+}
+
+/* Corpo da aba: único rolável da ficha de ator. min-height: 0 é o
+ * que deixa o flex encolher e a rolagem aparecer em janela baixa
+ * (1024×768 e ~600px de altura). */
+.shinobi-no-sho.sheet .sheet-body {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 .shinobi-no-sho.sheet .sheet-titulo {
@@ -409,6 +450,14 @@
   background: var(--ficha-linha-clara);
 }
 
+/* v2.12.0 — Feedback de clique: a aba pressionada fica preta com
+ * texto branco (mesmo visual da aba ativa), para o jogador ver que
+ * o clique foi registrado antes da re-renderização. */
+.shinobi-no-sho.sheet .sheet-tabs button:active {
+  background: var(--ficha-preto);
+  color: var(--ficha-branco);
+}
+
 .shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"] {
   background: var(--ficha-preto);
   color: var(--ficha-branco);
@@ -548,6 +597,41 @@
   flex: 1 1 180px;
   align-self: flex-end;
   padding-bottom: 4px;
+}
+
+/* --- Dano do último ataque (In'yu Shoumetsu, LB p. 121) — v2.12.0:
+ * antes era um .campo-linha solto dentro de .recursos, com o rótulo
+ * longo quebrando no meio. Agora é um bloco próprio, de largura
+ * total, com rótulo curto, campo estreito e a fonte/regra como
+ * texto de ajuda — sem mudar a função (mesmo name). */
+.shinobi-no-sho.sheet .campo-ultimo-dano {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 4px 12px;
+  margin: 8px 0;
+  padding: 8px 10px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-linha-clara);
+}
+
+.shinobi-no-sho.sheet .campo-ultimo-dano > label {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.85rem;
+}
+
+.shinobi-no-sho.sheet .campo-ultimo-dano > input {
+  width: 80px;
+  flex: 0 0 auto;
+  text-align: center;
+  font-weight: 700;
+  font-size: 1rem;
+}
+
+.shinobi-no-sho.sheet .campo-ultimo-dano > .ajuda {
+  flex: 1 1 100%;
+  margin: 0;
 }
 
 /* --- Cartões de atributo / habilidade / perícia (v2.10.0)
@@ -819,10 +903,20 @@
 }
 
 /* O conteúdo da janela herda o fundo claro (o Foundry pinta
- * .window-content com o fundo padrão escuro por cima). */
+ * .window-content com o fundo padrão escuro por cima).
+ * v2.12.0 — ROLAGEM do HUD: sem altura fixa, a janela crescia com
+ * o conteúdo e podia passar da altura da tela. max-height limita a
+ * janela à viewport e o .window-content rola por dentro. */
+.shinobi-no-sho.combat-hud {
+  max-height: calc(100vh - 60px);
+}
+
 .shinobi-no-sho.combat-hud .window-content {
   background: var(--hud-bg);
   color: var(--hud-texto);
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
 }
 
 /* --- Botões do HUD: alvo >= 28px, borda reta preta --- */
@@ -841,6 +935,14 @@
 
 .shinobi-no-sho.combat-hud button:hover {
   background: var(--hud-linha-clara);
+}
+
+/* v2.12.0 — Feedback de clique: o botão pressionado fica preto com
+ * texto branco (mesmo visual do selecionado), para o jogador ver
+ * que o clique foi registrado antes da re-renderização. */
+.shinobi-no-sho.combat-hud button:active {
+  background: var(--hud-preto);
+  color: var(--hud-branco);
 }
 
 .shinobi-no-sho.combat-hud button:disabled {

@@ -50,10 +50,10 @@
     {{#if system.derivados.exaustoChakraZero}}
     <p class="faixa-vitalidade">{{localize "SHINOBI.ExaustoChakraZero"}}</p>
     {{/if}}
-    <div class="campo-linha">
-      <label>{{localize "SHINOBI.UltimoDanoRecebido"}}
-        <input name="system.recursos.ultimoDanoRecebido" type="number" min="0" step="1" value="{{system.recursos.ultimoDanoRecebido}}" />
-      </label>
+    <div class="campo-ultimo-dano">
+      <label for="ultimo-dano">{{localize "SHINOBI.UltimoDanoRecebido"}}</label>
+      <input id="ultimo-dano" name="system.recursos.ultimoDanoRecebido" type="number" min="0" step="1" value="{{system.recursos.ultimoDanoRecebido}}" />
+      <p class="ajuda">{{localize "SHINOBI.UltimoDanoRecebidoAjuda"}}</p>
     </div>
     <p class="faixa-vitalidade">{{localize "SHINOBI.FaixaVitalidade"}}: <strong>{{faixaVitalidade}}</strong></p>
     {{#if system.recursos.absorcao.max}}
@@ -105,6 +105,12 @@
     <button type="button" role="tab" data-action="setTab" data-tab="configuracoes" aria-selected="{{eq tab "configuracoes"}}">{{localize "SHINOBI.Tabs.Configuracoes"}}</button>
   </nav>
 
+  <!-- v2.12.0 — Rolagem: o cabeçalho (título, retrato/identidade,
+       recursos) e a barra de abas ficam fixos; só o corpo da aba
+       rola (.sheet-body). Sem este wrapper, o ApplicationV2 não
+       rola o conteúdo sozinho e tudo abaixo da altura da janela
+       ficava inalcançável. -->
+  <div class="sheet-body">
   {{#if (eq tab "identidade")}}
   <section class="tab identidade" role="tabpanel">
     <div class="campo-linha">
@@ -1250,4 +1256,5 @@
     {{/unless}}
   </section>
   {{/if}}
+  </div><!-- /.sheet-body (v2.12.0 — rolagem da ficha) -->
 </form>

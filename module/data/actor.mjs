@@ -466,6 +466,15 @@ export class ShinobiData extends BaseActorData {
     // - Rinnegan (H1 p. 65–75): chakra total −10%.
     // A detecção é por clã ou pelo talento/hijutsu na ficha (o sinal
     // da planilha é o nome do talento/hijutsu — ver config.mjs).
+    // v2.12.0 — CORREÇÃO: `itensAtor` e `claNome` precisam ser
+    // declarados ANTES do primeiro uso (o bloco abaixo os usava nas
+    // linhas 470–475, mas eles só eram declarados depois, no bloco de
+    // recursos especiais — ReferenceError por TDZ que derrubava
+    // prepareDerivedData() inteiro: `derivados` nunca era criado e a
+    // ficha/HUD mostravam os valores do schema, sem alcance CC,
+    // sem bônus de postura, sem pontos restantes, etc.).
+    const itensAtor = this.parent?.items ?? [];
+    const claNome = (this.identidade?.cla ?? "").trim();
     const normNome = (s) => (s ?? "").trim().toLowerCase();
     const temTalento = (nome) => itensAtor.some((i) => i.type === "talento" && normNome(i.name) === normNome(nome));
     const temHijutsu = (nome) => itensAtor.some((i) => i.type === "hijutsu" && normNome(i.name) === normNome(nome));
@@ -485,8 +494,8 @@ export class ShinobiData extends BaseActorData {
     // ativa sozinho quando o ator tem o hijutsu/aptidão/clã
     // (recursosEspeciaisAutomaticos). O máx. do Jiongu passa a vir
     // do nível do Item hijutsu (antes era só manual — TODO fechado).
-    const itensAtor = this.parent?.items ?? [];
-    const claNome = (this.identidade?.cla ?? "").trim();
+    // (`itensAtor` e `claNome` já foram declarados acima, no bloco de
+    // modificadores de máximo — v2.12.0.)
     const recAuto = recursosEspeciaisAutomaticos(itensAtor, claNome);
     const ps = this.recursosEspeciais?.ps;
     if (ps) ps.max = (ps.ativo || recAuto.ps) ? 3 * vig : 0;
