@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, PERITO_BONUS, TAMANHOS, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, PERITO_BONUS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, hijutsuIdPorNome, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon } from "../config.mjs";
 
 const fields = foundry.data.fields;
 
@@ -375,6 +375,57 @@ export class ShinobiData extends BaseActorData {
     const nc = this.nivel ?? 4;
     const at = (id) => this.atributos?.[id]?.valor ?? 0;
 
+    // v2.22.0 — Regra de tamanho (LB p. 271–272): o tamanho efetivo
+    // (base da ficha + transformações ativas) é resolvido aqui, antes
+    // dos loops, porque afeta habilidades, perícias, Vitalidade e
+    // deslocamento. `itensAtor`/`claNome` também sobem para cá (a
+    // detecção de transformações precisa dos itens — ver v2.12.0:
+    // declarar antes do primeiro uso, senão TDZ derruba o método).
+    const itensAtor = this.parent?.items ?? [];
+    const claNome = (this.identidade?.cla ?? "").trim();
+    const normNome = (s) => (s ?? "").trim().toLowerCase();
+    const temTalento = (nome) => itensAtor.some((i) => i.type === "talento" && normNome(i.name) === normNome(nome));
+    const temHijutsu = (nome) => itensAtor.some((i) => i.type === "hijutsu" && normNome(i.name) === normNome(nome));
+    const modos = lerModos(this.parent ?? this);
+    const baikaAtivo = modos.baika ?? null;
+    const formaBijuuNivel = (() => {
+      const j = itensAtor.find((i) => i.type === "hijutsu" && hijutsuIdPorNome(i.name) === "jinchuuriki");
+      return (j?.system?.modoJinchuuriki ?? "") === "forma" ? (j?.system?.nivel ?? 0) : 0;
+    })();
+    const monstroAtivo = !!modos.monstroDeAgua;
+    const yamataNivel = (() => {
+      if (!modos.yamataNoJutsu) return 0;
+      // O Yamata pode estar como talento ou como item jutsu/hijutsu
+      // criado à mão (não há compêndio de efeitos de clã) — aceita os
+      // dois, no mesmo padrão do nivelYamata() do ator.
+      const t = itensAtor.find((i) => i.type === "talento" && normNome(i.name) === "yamata no jutsu");
+      const nivelTalento = t?.system?.nivel ?? t?.system?.nivelUsado ?? 0;
+      if (nivelTalento) return nivelTalento;
+      const p = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu") && normNome(i.name) === "yamata no jutsu");
+      return p?.system?.nivel ?? p?.system?.nivelUsado ?? 1;
+    })();
+    const modoChouAtivo = !!modos.modoChou;
+    const bunbunAtivo = !!modos.bunbunBaika;
+    const tamInfo = tamanhoEfetivoDe({
+      tamanhoBase: this.tamanho ?? "Médio",
+      baika: baikaAtivo ? { tamanhoId: baikaAtivo.tamanhoId, nivel: baikaAtivo.nivel ?? 0 } : null,
+      formaBijuuNivel, monstroDeAgua: monstroAtivo, yamataNivel
+    });
+    const tamEfetivo = tamanhoPorId(tamInfo.efetivoId) ?? tamanhoPorId("medio");
+    const tamBase = tamanhoPorId(tamInfo.baseId) ?? tamanhoPorId("medio");
+    // Bônus de Força/Vigor: só o PERMANENTE (tamanho base) vale para
+    // pré-requisitos e Vitalidade (LB p. 272); o temporário (Baika,
+    // Forma Bijuu, Monstro de Água, Yamata) vale para o resto (dano,
+    // alcance, deslocamento, Furtividade, Intimidar). Yamata (H2
+    // p. 40–41): bônus em Destreza igual ao de Força e Vigor da forma.
+    const forcaVigorPermanente = tamBase.forcaVigor ?? 0;
+    const forcaVigorDano = tamEfetivo.forcaVigor ?? 0;
+    const bonusDestrezaYamata = yamataNivel > 0 ? (tamEfetivo.forcaVigor ?? 0) : 0;
+    // Atributo efetivo para os usos (habilidades e perícias): só a
+    // Destreza muda, e só na forma Yamata. O campo do atributo na
+    // ficha continua com o valor base.
+    const atEfetivo = (id) => at(id) + (id === "des" ? bonusDestrezaYamata : 0);
+
     // Limites (LB p. 27).
     const limite = limitePoderPericia(nc);
     // v1.5.0 — Estudante da Academia (LB p. 28): pontuação de Genin,
@@ -395,10 +446,12 @@ export class ShinobiData extends BaseActorData {
     if (estudante) pontos.poderes = 0;
 
     // Habilidades de combate: Atributo + Valor Base + Outro (LB p. 35).
+    // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): o bônus em Destreza da
+    // forma entra em CD (as demais habilidades usam outros atributos).
     for (const h of HABILIDADES_COMBATE) {
       const hab = this.habilidades?.[h.id];
       if (!hab) continue;
-      hab.valor = at(h.atributo) + (hab.base ?? 3) + (hab.outro ?? 0);
+      hab.valor = atEfetivo(h.atributo) + (hab.base ?? 3) + (hab.outro ?? 0);
     }
 
     // v2.6.0 — Postura de combate (LB p. 265): Lutar na Defensiva +2
@@ -410,10 +463,13 @@ export class ShinobiData extends BaseActorData {
 
     // Perícias: metade do atributo (p/ cima) + pontos gastos + Outro
     // + Perito (+2, GAS p. 126) (LB p. 35).
+    // v2.22.0 — Regra de tamanho (LB p. 272): o modificador de
+    // Furtividade da tabela entra na perícia Furtividade; perícias de
+    // Destreza levam o bônus da forma Yamata (H2 p. 40–41).
     for (const p of PERICIAS) {
       const per = this.pericias?.[p.id];
       if (!per) continue;
-      per.valor = Math.ceil(at(p.atributo) / 2) + (per.pontos ?? 0) + (per.outro ?? 0) + (per.perito ? PERITO_BONUS : 0);
+      per.valor = Math.ceil(atEfetivo(p.atributo) / 2) + (per.pontos ?? 0) + (per.outro ?? 0) + (per.perito ? PERITO_BONUS : 0) + (p.id === "furtividade" ? (tamEfetivo.furtividade ?? 0) : 0);
       per.limite = limite;
     }
 
@@ -450,11 +506,11 @@ export class ShinobiData extends BaseActorData {
       }
     }
 
-    // Alcance CC pelo tamanho (LB p. 271–272). Tamanho desconhecido
-    // ou menor que Médio: 1 m (TODO — o livro não dá alcance p/ menores).
-    const tamanho = (this.tamanho ?? "Médio").toLowerCase();
-    const tam = TAMANHOS.find((t) => t.nome.toLowerCase() === tamanho);
-    const alcanceCC = tam ? tam.alcanceCC : 1;
+    // v2.22.0 — Alcance CC pelo tamanho EFETIVO (LB p. 271–272): a
+    // tabela já dá alcance 1 m para os menores (não há mais o TODO
+    // antigo). Bunbun Baika (LB p. 152–153) expande braço/perna para
+    // Grande: alcance CC mínimo de 2 m enquanto o efeito dura.
+    const alcanceCC = Math.max(tamEfetivo.alcanceCC ?? 1, bunbunAtivo ? 2 : 1);
 
     // Pontos sociais totais (LB p. 31–32): 2 no NC 4; a partir do
     // NC 7, +2 a cada NC ímpar em que o atributo mínimo sobe.
@@ -482,17 +538,20 @@ export class ShinobiData extends BaseActorData {
     // recursos especiais — ReferenceError por TDZ que derrubava
     // prepareDerivedData() inteiro: `derivados` nunca era criado e a
     // ficha/HUD mostravam os valores do schema, sem alcance CC,
-    // sem bônus de postura, sem pontos restantes, etc.).
-    const itensAtor = this.parent?.items ?? [];
-    const claNome = (this.identidade?.cla ?? "").trim();
-    const normNome = (s) => (s ?? "").trim().toLowerCase();
-    const temTalento = (nome) => itensAtor.some((i) => i.type === "talento" && normNome(i.name) === normNome(nome));
-    const temHijutsu = (nome) => itensAtor.some((i) => i.type === "hijutsu" && normNome(i.name) === normNome(nome));
+    // sem bônus de postura, sem pontos restantes, etc.). v2.22.0:
+    // subiram para o início do método (bloco de tamanho), junto com
+    // `temTalento`/`temHijutsu`/`normNome` — aqui só restam os usos.
     const claLower = normNome(claNome);
     const corpulencia = claLower === "akimichi" || temTalento("Corpulência");
     const chakraExpandido = claLower === "uzumaki" || temTalento("Chakra Expandido");
     const rinnegan = temHijutsu("Rinnegan");
-    this.recursos.vitalidade.max = 10 + 3 * vig + 5 * nc + (corpulencia ? 3 * vig : 0);
+    // v2.22.0 — Vitalidade com o Vigor efetivo PERMANENTE (LB p. 272:
+    // o bônus de Vigor do tamanho vale para a Vitalidade só quando o
+    // aumento é permanente — ex.: Kuchiyose; Baika/Forma Bijuu não
+    // mudam a Vitalidade). A Corpulência (+3× Vigor) usa o mesmo
+    // Vigor efetivo.
+    const vigEfetivo = vig + forcaVigorPermanente;
+    this.recursos.vitalidade.max = 10 + 3 * vigEfetivo + 5 * nc + (corpulencia ? 3 * vigEfetivo : 0);
     let chakraMax = 10 + 3 * esp;
     if (chakraExpandido) chakraMax = Math.floor(chakraMax * 1.5);
     if (rinnegan) chakraMax = Math.floor(chakraMax * 0.9);
@@ -562,6 +621,9 @@ export class ShinobiData extends BaseActorData {
     if (temTalento("Resistência Insaciável")) fontesDureza.push({ nome: "Resistência Insaciável", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
     const resiliencia = claLower === "akimichi" || temTalento("Resiliência");
     if (resiliencia) fontesDureza.push({ nome: "Resiliência", valor: Math.floor(vig / 4) });
+    // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): +1 de Dureza de Corpo
+    // (Nv 2: +2) — mais uma fonte para o "maior vence" (LB p. 274–275).
+    if (yamataNivel > 0) fontesDureza.push({ nome: "Yamata no Jutsu", valor: yamataNivel >= 2 ? 2 : 1 });
     const durezaCorpo = {
       valor: fontesDureza.reduce((m, f) => Math.max(m, f.valor), 0),
       fontes: fontesDureza
@@ -580,10 +642,25 @@ export class ShinobiData extends BaseActorData {
     // para o deslocamento é (Agi + bônus) dobrada.
     const modoHachimon = lerModos(this.parent ?? this).hachimon ?? null;
     const portaoAberto = modoHachimon ? portaoHachimon(modoHachimon.nivel, modoHachimon.nivelPoder ?? 0) : null;
-    const agiDeslocamento = portaoAberto ? (at("agi") + portaoAberto.agi) * 2 : at("agi");
+    // v2.22.0 — Modo Chou (LB p. 154): pode substituir a Agilidade
+    // pelo dobro do nível do Baika Ninpou no cálculo do deslocamento,
+    // caso não esteja sob efeito do aumento de tamanho do Baika no
+    // Jutsu. A substituição vale antes do bônus do Hachimon (que
+    // dobra a Agilidade efetiva para o deslocamento).
+    // O nível do Baika Ninpou vive no item jutsu/hijutsu "Baika Ninpou"
+    // criado à mão (poder de clã, sem compêndio — padrão Juuken).
+    const itemBaikaNinpou = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu") && normNome(i.name) === "baika ninpou");
+    const nivelBaikaNinpou = itemBaikaNinpou?.system?.nivel ?? itemBaikaNinpou?.system?.nivelUsado ?? 0;
+    const agiBase = (modoChouAtivo && !baikaAtivo) ? 2 * nivelBaikaNinpou : at("agi");
+    const agiDeslocamento = portaoAberto ? (agiBase + portaoAberto.agi) * 2 : agiBase;
     const bonusIniciativaHachimon = portaoAberto ? (portaoAberto.condicao === "superAcelerado" ? 4 : 2) : 0;
+    // v2.22.0 — Deslocamento com o modificador de tamanho (LB p. 272;
+    // o modificador não pode reduzir a movimentação a menos de 1 m) e
+    // sem a penalidade da Resiliência quando o Modo Chou está ativo
+    // (LB p. 154: "deixa de sofrer as penalidades da Resiliência").
+    const deslocamento = Math.max(1, 10 + Math.ceil(agiDeslocamento / 2) + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0));
     this.derivados = {
-      deslocamento: Math.max(1, 10 + Math.ceil(agiDeslocamento / 2) + (resiliencia ? -5 : 0)),
+      deslocamento,
       iniciativaBonus: at("agi") + (this.pericias?.prontidao?.valor ?? 0) + bonusIniciativaHachimon,
       limitePoderPericia: limite,
       maxAtributo: nc,
@@ -598,6 +675,26 @@ export class ShinobiData extends BaseActorData {
       pontosSociaisTotais,
       testesSociais,
       alcanceCC,
+      // v2.22.0 — Regra de tamanho (LB p. 271–272): tamanho base da
+      // ficha, tamanho efetivo (com transformações) e os ajustes da
+      // tabela, para a ficha e o HUD lerem sem recalcular. `temporario`
+      // é { origem, tamanhoId } ou null; `forcaVigorPermanente` vale
+      // para Vitalidade/pré-requisitos; `forcaVigorDano` vale para o
+      // dano (o livro exclui explicitamente só o CC, LB p. 251).
+      tamanho: {
+        baseId: tamInfo.baseId, baseNome: tamBase.nome,
+        efetivoId: tamInfo.efetivoId, efetivoNome: tamEfetivo.nome,
+        temporario: tamInfo.temporario,
+        forcaVigorPermanente, forcaVigorDano, bonusDestrezaYamata,
+        bunbunAtivo, modoChouAtivo,
+        ajustes: {
+          forcaVigor: tamEfetivo.forcaVigor ?? 0,
+          alcanceCC: tamEfetivo.alcanceCC ?? 1,
+          furtividade: tamEfetivo.furtividade ?? 0,
+          intimidar: tamEfetivo.intimidar ?? 0,
+          deslocamento: tamEfetivo.deslocamento ?? 0
+        }
+      },
       // v1.9.0 — Configurações: ações sociais Yin/Yang (quando o
       // toggle está ligado), recursos especiais ativados sozinhos
       // pela posse, Sensor ativo e a variável manual de alcance da
@@ -675,7 +772,11 @@ export class InvocacaoData extends ShinobiData {
     const nc = this.nivel ?? 4;
     const especie = especiePorId(this.kuchiyose?.especie ?? "");
     // Vitalidade pela metade (LB p. 226–227); desenhos: fixa 1 (H2 p. 27–28).
-    this.recursos.vitalidade.max = vitalidadeMaximaInvocacao(this.atributos?.vig?.valor ?? 0, nc, especie);
+    // v2.22.0 — Regra de tamanho (LB p. 272): o bônus de Vigor do
+    // tamanho PERMANENTE da invocação vale para a Vitalidade (o livro
+    // cita a Kuchiyose como o exemplo de aumento permanente).
+    const vigEfetivoInvocacao = (this.atributos?.vig?.valor ?? 0) + (this.derivados.tamanho?.forcaVigorPermanente ?? 0);
+    this.recursos.vitalidade.max = vitalidadeMaximaInvocacao(vigEfetivoInvocacao, nc, especie);
     // Sem chakra (desenhos — H2 p. 27–28): o máximo vira 0.
     if (especie?.semChakra) this.recursos.chakra.max = 0;
     // Pontos de poder: 1 a cada 2 NC completos (LB p. 226). Perícias e
@@ -701,10 +802,16 @@ export class InvocacaoData extends ShinobiData {
       const per = this.pericias?.[p.id];
       if (!per) continue;
       const attrVal = this.atributos?.[p.atributo]?.valor ?? 0;
-      per.valor = listaEspecie.has(p.id) ? attrVal + (per.perito ? PERITO_BONUS : 0) + (per.outro ?? 0) : 0;
+      // v2.22.0 — O loop do `super` já somou o modificador de
+      // Furtividade do tamanho; aqui ele seria zerado — reaplicar.
+      per.valor = listaEspecie.has(p.id) ? attrVal + (per.perito ? PERITO_BONUS : 0) + (per.outro ?? 0) + (p.id === "furtividade" ? (this.derivados.tamanho?.ajustes?.furtividade ?? 0) : 0) : 0;
     }
     // Dano corpo-a-corpo da invocação (LB p. 227) e validação de tamanho.
-    this.derivados.danoCorpoACorpo = danoCorpoACorpoInvocacao(this.atributos?.for?.valor ?? 0, false);
+    // v2.22.0 — O dano usa a Força efetiva (com o bônus permanente de
+    // tamanho); o bônus de Força do tamanho vale para o dano (o livro
+    // exclui explicitamente só o CC, LB p. 251).
+    const forEfetivoInvocacao = (this.atributos?.for?.valor ?? 0) + (this.derivados.tamanho?.forcaVigorPermanente ?? 0);
+    this.derivados.danoCorpoACorpo = danoCorpoACorpoInvocacao(forEfetivoInvocacao, false);
     this.derivados.especie = especie;
     this.derivados.validacaoTamanho = validarTamanhoInvocacao(nc, this.tamanho ?? "Médio", especie);
     // v2.9.0 — Voo (LB p. 53; Combate Aéreo, LB p. 270–271): perícia
@@ -806,6 +913,23 @@ export class MarioneteData extends ShinobiData {
     }
     const absorcaoMax = absorcaoMarionete(mec, m.tamanho ?? "Média", conjunto);
     const armazem = (m.dispositivos ?? []).some((d) => d.id === "armazem");
+    // v2.22.0 — O tamanho da marionete (Pequena/Média/Grande, H2
+    // p. 89) afeta os mesmos valores da tabela (LB p. 272): alcance CC
+    // e deslocamento (o resto — Força/Vigor, Furtividade, Intimidar —
+    // vive em `derivados.tamanho.ajustes`). O `super` usou
+    // system.tamanho (sempre "Médio" na marionete); o tamanho efetivo
+    // aqui é o da marionete.
+    const tamMarionete = tamanhoPorId(tamanhoIdPorNome(m.tamanho ?? "Média") ?? "medio") ?? tamanhoPorId("medio");
+    this.derivados.tamanho = {
+      baseId: tamMarionete.id, baseNome: tamMarionete.nome,
+      efetivoId: tamMarionete.id, efetivoNome: tamMarionete.nome,
+      temporario: null,
+      forcaVigorPermanente: tamMarionete.forcaVigor ?? 0, forcaVigorDano: tamMarionete.forcaVigor ?? 0,
+      bonusDestrezaYamata: 0, bunbunAtivo: false, modoChouAtivo: false,
+      ajustes: { forcaVigor: tamMarionete.forcaVigor ?? 0, alcanceCC: tamMarionete.alcanceCC ?? 1, furtividade: tamMarionete.furtividade ?? 0, intimidar: tamMarionete.intimidar ?? 0, deslocamento: tamMarionete.deslocamento ?? 0 }
+    };
+    this.derivados.alcanceCC = tamMarionete.alcanceCC ?? 1;
+    const deslocamentoMarioneteTamanho = Math.max(1, deslocamentoMarionete(pres) + (tamMarionete.deslocamento ?? 0));
     this.derivados.marionete = {
       absorcaoMax,
       absorcaoAtual: Math.min(m.absorcaoAtual ?? 0, absorcaoMax),
@@ -813,7 +937,8 @@ export class MarioneteData extends ShinobiData {
       durezaCorpo: durezaCorpoMarionete(temArmadura, mec),
       alcanceControle: alcanceControleKugutsu(esp, temArmadura),
       alcanceAtaque: alcanceAtaqueDistanciaKugutsu(esp),
-      deslocamento: deslocamentoMarionete(pres),
+      deslocamento: deslocamentoMarioneteTamanho,
+      alcanceCC: tamMarionete.alcanceCC ?? 1,
       danoBase: danoBaseMarionete(mec, 0),
       temArmadura,
       compartimentosArmazem: armazem ? ((m.tamanho ?? "Média") === "Pequena" ? 3 : (m.tamanho ?? "Média") === "Grande" ? 9 : 6) : 0,
@@ -824,5 +949,8 @@ export class MarioneteData extends ShinobiData {
       coneLancaChamas: mec,
       validacaoDispositivos: validarDispositivosMarionete(m.tamanho ?? "Média", m.dispositivos ?? [])
     };
+    // v2.22.0 — O deslocamento da ficha (resumo de Combate) é o da
+    // marionete, com o modificador de tamanho (LB p. 272).
+    this.derivados.deslocamento = deslocamentoMarioneteTamanho;
   }
 }

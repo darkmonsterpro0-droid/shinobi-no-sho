@@ -76,6 +76,8 @@
       {{!-- v2.20.0 — Sub-efeitos Kami Ninpou com custo em Pontos Kami
            (H1 p. 59–61): cada um vira um botão "Usar (N PK)". --}}
       {{#each e.custosPk as |s|}}<li class="item"><span class="item-nome">{{s.nome}}</span><span class="item-custo">{{s.acao}} · {{s.custoPk}} PK</span><button type="button" data-action="usarEfeitoPk" data-efeito-id="{{e.id}}" data-sub-id="{{s.id}}">{{localize "SHINOBI.Usar"}} ({{s.custoPk}} PK)</button></li>{{/each}}
+      {{!-- v2.22.0 — Efeitos de tamanho com uso no HUD (Baika, Jiton II, Jinton, Kibaku Nendo): um botão "Usar" por efeito. --}}
+      {{#if e.botaoTamanho}}<li class="item"><span class="item-nome">{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span><button type="button" data-action="usarEfeitoTamanho" data-efeito-id="{{e.id}}">{{localize "SHINOBI.Usar"}}</button></li>{{/if}}
       {{/each}}</ul>
       </details></li>
       {{/if}}

@@ -26,7 +26,7 @@ import {
   aptidaoPorNome, checarPreRequisito, textoPreRequisito,
   MARIONETES_EXEMPLO, dispositivoKugutsuPorId, dispositivoKugutsuPorNome, aptidaoKugutsuPorId,
   RECURSOS_ESPECIAIS, limitePoderPericia,
-  EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDeHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome, textoEfeito,
+  EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome, textoEfeito,
   ACOES_SOCIAIS_YIN_YANG,
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores
 } from "../config.mjs";
@@ -116,7 +116,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // acima do nível do item (só aviso — ver validarHijutsu()).
     context.hijutsus = this.actor.items.filter((i) => i.type === "hijutsu").map((i) => {
       const detalheId = hijutsuIdPorNome(i.name);
-      const efeitos = efeitosDeHijutsu(detalheId);
+      // v2.22.0 — efeitosDoItemHijutsu inclui os poderes de clã
+      // ("Baika Ninpou", "Yamata no Jutsu"), que não estão no catálogo.
+      const efeitos = efeitosDoItemHijutsu(i.name);
       return {
         id: i.id, name: i.name, system: i.system, efeitos,
         efeitosAcima: efeitosAcimaDoNivel(detalheId, i.system?.nivel ?? 1)

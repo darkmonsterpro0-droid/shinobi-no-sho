@@ -105,7 +105,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { CONDICOES, ACOES_TURNO, APTIDOES_COMBATE, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, PODERES_BIJUU, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDeHijutsu, hijutsuIdPorNome, efeitoComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, categoriasAcaoManobra, manobraNoHud, tipoUsoItem, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "../config.mjs";
+import { CONDICOES, ACOES_TURNO, APTIDOES_COMBATE, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, PODERES_BIJUU, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitoComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, categoriasAcaoManobra, manobraNoHud, tipoUsoItem, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -246,6 +246,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       ajustarRecurso: CombatHud.#onAjustarRecurso,
       usarEfeitoPk: CombatHud.#onUsarEfeitoPk,
       recolherAsas: CombatHud.#onRecolherAsas,
+      // v2.22.0 — Efeitos de tamanho com uso no HUD (Baika, Jiton II,
+      // Jinton, Kibaku Nendo — LB p. 151–153; H2 p. 67–69, 73–74, 76–80).
+      usarEfeitoTamanho: CombatHud.#onUsarEfeitoTamanho,
+      dividirCachorro: CombatHud.#onDividirCachorro,
       fechar: CombatHud.#onFechar
     }
   };
@@ -515,11 +519,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // Pontos Kami (H1 p. 59–61) — cada um vira um botão "Usar (N PK)".
       const nivelItem = i.system.nivel ?? 1;
       const efeitos = hijutsu
-        ? efeitosDeHijutsu(hijutsuIdPorNome(i.name)).map((e) => ({
+        ? efeitosDoItemHijutsu(i.name).map((e) => ({
             id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
             custoChakra: e.custoChakra, fonte: e.fonte,
             acima: typeof e.nivel === "number" && e.nivel > nivelItem,
-            custosPk: (e.custosPk ?? []).map((s) => ({ id: s.id, nome: s.nome, custoPk: s.custoPk, acao: s.acao }))
+            custosPk: (e.custosPk ?? []).map((s) => ({ id: s.id, nome: s.nome, custoPk: s.custoPk, acao: s.acao })),
+            // v2.22.0 — Efeitos de tamanho com uso no HUD (Baika,
+            // Jiton II, Jinton, Kibaku Nendo).
+            botaoTamanho: ["nikudanSensha", "bunbunBaika", "choudanBakugeki", "membrosDeFerro", "golemDePedra", "montaria"].includes(e.id)
           }))
         : [];
       const semChakra = (this.queimarCalorias && temCorpulencia) ? (vitalidadeAtual < 2 * custo) : (chakraAtual < custo);
@@ -710,6 +717,16 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // só para achar a ação dessas duas entradas (S3).
     context.acaoAvaliar = context.manobrasDetalhes.find((m) => m.id === "avaliar")?.acao ?? "";
     context.acaoAuxiliarAliado = context.manobrasDetalhes.find((m) => m.id === "auxiliarAliado")?.acao ?? "";
+    // v2.22.0 — Tamanho do alvo mirado para o campo "tamanho do alvo"
+    // das manobras especiais (LB p. 267–268): o defensor ganha +1 por
+    // categoria maior que o atacante. O valor vem preenchido do alvo
+    // marcado com T; o jogador pode mudar à mão (0 = mesmo tamanho
+    // ou menor).
+    const alvoManobra = this._tokenAlvoMarcado()?.actor ?? null;
+    const alvoManobraTamanhoId = alvoManobra?.system?.derivados?.tamanho?.efetivoId
+      ?? (alvoManobra?.system?.tamanho ? tamanhoIdPorNome(alvoManobra.system.tamanho) : null);
+    const meuTamanhoId = typeof actor?.tamanhoEfetivoId === "function" ? actor.tamanhoEfetivoId() : (tamanhoIdPorNome(actor?.system?.tamanho ?? "") ?? "medio");
+    context.manobraTamanhoPadrao = alvoManobraTamanhoId ? Math.max(0, indiceTamanho(alvoManobraTamanhoId) - indiceTamanho(meuTamanhoId)) : 0;
     context.temManobraDistancia = typeof actor?.temManobra === "function"
       ? (actor.temManobra("desarmeDistancia") || actor.temManobra("flechadaJoelho")) : false;
     // v2.6.0 — Manobras de combate restantes (LB p. 261–268): postura
@@ -765,6 +782,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     } else {
       context.kuchiyose = null;
     }
+    // v2.22.0 — Divisão Animal (H1 p. 69): o Cachorro Quimera com
+    // Vitalidade 0 se divide em duas cópias 1 categoria menores. O
+    // botão vive no HUD da própria invocação.
+    context.divisaoAnimal = typeof actor?.divisaoAnimal === "function" ? actor.divisaoAnimal() : { podeDividir: false };
     // v1.7.0 — Kugutsu (H2 p. 85–103): só o uso em combate — marionetes
     // vinculadas (absorção, conectada ou não), dispositivos com cargas
     // e ações de conectar, atacar e reparar. A ficha da marionete e o
@@ -1078,6 +1099,26 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (temApt("combateDefensivo")) push("combateDefensivo");
     if (temApt("ataquePoderoso")) push("ataquePoderoso");
     if (temApt("golpeAtemi")) push("golpeAtemi");
+    // v2.22.0 — Modos de tamanho: só para quem tem o poder/aptidão.
+    // Baika: o seletor de tamanho mostra os tamanhos que o nível
+    // permite (Nv 4 Grande, Nv 5 Enorme, Nv 6 Imenso — LB p. 151–152).
+    if (actor.nivelBaikaNinpou() > 0) {
+      const nivelBaika = actor.nivelBaikaNinpou();
+      const tamanhoAtualId = modos.baika?.tamanhoId ?? null;
+      push("baika", {
+        nivelBaika,
+        tamanhosDisponiveis: baikaTamanhosDisponiveis(nivelBaika).map((d) => ({ ...d, nome: tamanhoPorId(d.tamanhoId)?.nome ?? d.tamanhoId })),
+        tamanhoAtualNome: tamanhoAtualId ? (tamanhoPorId(tamanhoAtualId)?.nome ?? tamanhoAtualId) : "Roliço"
+      });
+    }
+    // Monstro de Água (H1 p. 13): aptidão Suika + Suiton Nv 7 (o nível é
+    // o do poder Suiton, não de um hijutsu "Suika").
+    if (tem("Suika") && actor.nivelPoderComum("suiton") >= 7) push("monstroDeAgua");
+    if (tem("Yamata no Jutsu") || actor.itemPoderCla("Yamata no Jutsu")) {
+      push("yamataNoJutsu", { nivel: actor.nivelYamata() || 1 });
+    }
+    // Modo Chou (LB p. 154): clã Akimichi ou item "Controle de Caloria".
+    if (actor.temControleDeCaloria()) push("modoChou");
     return lista;
   }
 
@@ -1289,6 +1330,32 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const res = await actor.usarEfeitoPk(target.dataset.efeitoId ?? "", target.dataset.subId ?? "");
     if (!res?.ok) ui.notifications.warn(res?.motivo ?? "Não foi possível usar o efeito.");
     this.render({ parts: ["recursos", "poderes"] });
+  }
+
+  /**
+   * v2.22.0 — Efeito de tamanho com uso no HUD (poderes.hbs): Nikudan
+   * Sensha, Bunbun Baika, Choudan Bakugeki, Membros de Ferro, Golem de
+   * Pedra e Montaria. O débito e as validações vivem em
+   * usarEfeitoTamanho(); aqui só avisa quando não dá e re-renderiza.
+   */
+  static async #onUsarEfeitoTamanho(event, target) {
+    const actor = this.actor;
+    if (!actor) return;
+    const res = await actor.usarEfeitoTamanho(target.dataset.efeitoId ?? "");
+    if (!res?.ok) ui.notifications.warn(res?.motivo ?? "Não foi possível usar o efeito.");
+    this.render({ parts: ["recursos", "poderes", "modos", "ataques"] });
+  }
+
+  /**
+   * v2.22.0 — Divisão Animal (H1 p. 69): o Cachorro Quimera com
+   * Vitalidade 0 se divide em duas cópias 1 categoria menores.
+   */
+  static async #onDividirCachorro() {
+    const actor = this.actor;
+    if (!actor) return;
+    const res = await actor.dividirCachorroQuimera();
+    if (!res?.ok) ui.notifications.warn(res?.motivo ?? "Não foi possível dividir o Cachorro Quimera.");
+    this.render({ parts: ["kuchiyose", "recursos"] });
   }
 
   /** v2.20.0 — Recolhe as asas do Anjo de Papel (encerra o efeito sustentado). */
@@ -1992,7 +2059,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       ? await actor.desativarModo(id)
       : await actor.ativarModo(id, {
           nivel: Number(target.dataset.nivel || target.closest(".hud-modos")?.querySelector("[data-modo-nivel]")?.value || 1),
-          estagio: Number(target.dataset.estagio || target.closest(".hud-modos")?.querySelector("[data-modo-estagio]")?.value || 1)
+          estagio: Number(target.dataset.estagio || target.closest(".hud-modos")?.querySelector("[data-modo-estagio]")?.value || 1),
+          // v2.22.0 — Baika no Jutsu: o tamanho escolhido no seletor
+          // (Grande/Enorme/Imenso — LB p. 151–152).
+          tamanho: target.closest(".hud-modos")?.querySelector("[data-modo-tamanho]")?.value ?? ""
         });
     if (!res.ok) ui.notifications.warn(`${id}: ${res.motivo}`);
     this.render({ parts: ["modos", "recursos", "acoes", "ataques", "manobras", "condicoes"] });

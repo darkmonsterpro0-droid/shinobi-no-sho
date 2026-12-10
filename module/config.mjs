@@ -187,16 +187,136 @@ export function tamanhoPorId(id) {
  * Médio). Retorna { ataque, furtividade, intimidar, deslocamento,
  * forcaVigor } do atacante, já relativos ao defensor.
  */
+/**
+ * Ajustes de tamanho de um atacante contra um defensor (LB p. 272).
+ * O ajuste de ataque da tabela vale contra um Médio; contra outro
+ * tamanho, usa-se a diferença entre os ajustes (tabela é relativa a
+ * Médio). Retorna { ataque, furtividade, intimidar, deslocamento,
+ * forcaVigor } do atacante, já relativos ao defensor.
+ * v2.22.0 — Correção: o livro concede o bônus de ataque só a quem
+ * ataca um alvo MAIOR ("+1 em CC e CD para cada 2 categorias de
+ * diferença ao atacar um alvo maior", LB p. 272). A fórmula antiga
+ * (a.ataqueContraMedio − d.ataqueContraMedio) dava −2 para Grande vs
+ * Minúsculo — penalidade que o livro não prevê; atacar alvo menor
+ * não penaliza nem bonifica. `ataqueContraMedio` da tabela já é
+ * floor(máx(0, 4 − índice)/2), ou seja, a mesma regra.
+ */
 export function ajustesTamanho(atacanteId, defensorId) {
   const a = tamanhoPorId(atacanteId) ?? tamanhoPorId("medio");
   const d = tamanhoPorId(defensorId) ?? tamanhoPorId("medio");
   return {
-    ataque: (a.ataqueContraMedio ?? 0) - (d.ataqueContraMedio ?? 0),
+    ataque: ajusteAtaquePorTamanho(atacanteId, defensorId),
     furtividade: a.furtividade ?? 0,
     intimidar: a.intimidar ?? 0,
     deslocamento: a.deslocamento ?? 0,
     forcaVigor: a.forcaVigor ?? 0
   };
+}
+
+// v2.22.0 — Regra de tamanho, nº 1 (LB p. 272): "+1 em CC e CD para cada
+// 2 categorias de diferença ao atacar um alvo maior". Só vale quando o
+// alvo defende com Esquiva, Bloqueio ou Antecipar. Nunca negativo.
+export function ajusteAtaquePorTamanho(atacanteId, defensorId) {
+  const a = TAMANHOS.indexOf(tamanhoPorId(atacanteId) ?? tamanhoPorId("medio"));
+  const d = TAMANHOS.indexOf(tamanhoPorId(defensorId) ?? tamanhoPorId("medio"));
+  return Math.floor(Math.max(0, d - a) / 2);
+}
+
+// v2.22.0 — Índice da categoria na tabela (Minúsculo 0 … Incrível 9);
+// −1 quando o id não existe.
+export function indiceTamanho(id) {
+  return TAMANHOS.findIndex((t) => t.id === id);
+}
+
+// v2.22.0 — Converte o nome do tamanho (com ou sem acento, qualquer
+// caixa) para o id da tabela; null quando não corresponde a nada.
+// Aceita "Média"/"medio", "Miúdo"/"miudo", "Incrível"/"incrivel" etc.
+export function tamanhoIdPorNome(nome) {
+  const norm = String(nome ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const mapa = { minusculo: "minusculo", diminuto: "diminuto", miudo: "miudo", pequeno: "pequeno", pequena: "pequeno", medio: "medio", media: "medio", grande: "grande", enorme: "enorme", imenso: "imenso", colossal: "colossal", incrivel: "incrivel" };
+  return mapa[norm] ?? null;
+}
+
+// v2.22.0 — Regra de tamanho, nº 7 (LB p. 272): "não é possível bloquear
+// ataques de inimigos 2 ou mais categorias maiores".
+export function podeBloquear(atacanteId, defensorId) {
+  return indiceTamanho(atacanteId) - indiceTamanho(defensorId) < 2;
+}
+
+// v2.22.0 — Regra de tamanho, nº 9 (LB p. 272): a partir de Imenso, se
+// todos os inimigos à frente dentro do alcance CC forem 3+ categorias
+// menores, ataca todos de uma vez com um só teste de CC (sem aptidões
+// de manobra).
+export function podeAtacarTodosImenso(tamanhoId) {
+  return indiceTamanho(tamanhoId) >= 7;
+}
+
+// v2.22.0 — Regra de tamanho, nº 5 (LB p. 272): "O modificador de
+// deslocamento não pode reduzir a movimentação a menos de 1 metro".
+export function deslocamentoComTamanho(base, tamanhoId) {
+  const tam = tamanhoPorId(tamanhoId) ?? tamanhoPorId("medio");
+  return Math.max(1, base + tam.deslocamento);
+}
+
+// v2.22.0 — Baika no Jutsu (LB p. 151–152): Nv 1 — roliço (sem aumento de
+// tamanho, só Nikudan Sensha); Nv 4 — Grande; Nv 5 — Enorme; Nv 6 —
+// Imenso. Nv 2 e 3 não aumentam o tamanho (só liberam Nikudan Sensha e
+// Bunbun Baika). Custo: Nv 1 = 1, Nv 4 = 3, Nv 5 = 4, Nv 6 = 5.
+export function baikaTamanhoPorNivel(nivel) {
+  if (nivel >= 6) return { tamanhoId: "imenso", custoChakra: 5 };
+  if (nivel >= 5) return { tamanhoId: "enorme", custoChakra: 4 };
+  if (nivel >= 4) return { tamanhoId: "grande", custoChakra: 3 };
+  return { tamanhoId: null, custoChakra: 1 };
+}
+
+// v2.22.0 — Tamanhos que o Baika no Jutsu pode atingir num dado nível
+// (a escolha fica com o jogador; custo de cada um como acima).
+export function baikaTamanhosDisponiveis(nivel) {
+  const lista = [];
+  if (nivel >= 4) lista.push({ tamanhoId: "grande", custoChakra: 3 });
+  if (nivel >= 5) lista.push({ tamanhoId: "enorme", custoChakra: 4 });
+  if (nivel >= 6) lista.push({ tamanhoId: "imenso", custoChakra: 5 });
+  return lista;
+}
+
+// v2.22.0 — Forma Bijuu (H1 p. 25): tamanho Enorme; Nv 8 — Imenso;
+// Nv 10 — Colossal.
+export function tamanhoFormaBijuu(nivel) {
+  if (nivel >= 10) return "colossal";
+  if (nivel >= 8) return "imenso";
+  return "enorme";
+}
+
+// v2.22.0 — Yamata no Jutsu (H2 p. 40–41): forma Enorme no Nv 1;
+// Imenso no Nv 2.
+export function tamanhoYamata(nivel) {
+  return nivel >= 2 ? "imenso" : "enorme";
+}
+
+// v2.22.0 — Resolve o tamanho efetivo do ator a partir do tamanho base
+// (campo da ficha) e das transformações ativas. Prioridade quando há
+// mais de uma ao mesmo tempo (decisão L1 — o livro não define): Forma
+// Bijuu > Baika no Jutsu > Monstro de Água > Yamata no Jutsu; o mestre
+// decide em conflito. Devolve { baseId, efetivoId, temporario } onde
+// `temporario` é { origem, tamanhoId } ou null.
+export function tamanhoEfetivoDe({ tamanhoBase = "medio", baika = null, formaBijuuNivel = 0, monstroDeAgua = false, yamataNivel = 0 } = {}) {
+  const baseId = tamanhoIdPorNome(tamanhoBase) ?? "medio";
+  let temporario = null;
+  if (formaBijuuNivel > 0) temporario = { origem: "formaBijuu", tamanhoId: tamanhoFormaBijuu(formaBijuuNivel) };
+  else if (baika) temporario = { origem: "baika", tamanhoId: baika.tamanhoId ?? baikaTamanhoPorNivel(baika.nivel ?? 0).tamanhoId };
+  else if (monstroDeAgua) temporario = { origem: "monstroDeAgua", tamanhoId: "enorme" };
+  else if (yamataNivel > 0) temporario = { origem: "yamata", tamanhoId: tamanhoYamata(yamataNivel) };
+  const efetivoId = temporario?.tamanhoId ?? baseId;
+  return { baseId, efetivoId, temporario };
+}
+
+// v2.22.0 — Banshō Ten'in (H1 p. 72): o custo de chakra da atração varia
+// pelo tamanho do alvo: Pequeno +1, Médio +3, Grande +5, Enorme +7,
+// Imenso +9. (O efeito ainda não está no catálogo — TODO da v2.22.0;
+// a tabela fica pronta aqui para quando entrar.)
+export const CUSTO_ATRAIR_BANSHO = { pequeno: 1, medio: 3, grande: 5, enorme: 7, imenso: 9 };
+export function custoAtrairBansho(tamanhoId) {
+  return CUSTO_ATRAIR_BANSHO[tamanhoId] ?? 3;
 }
 
 /* =========================================================================
@@ -1990,7 +2110,16 @@ export const MODOS = [
   // não consome. Penalidades somam até −3 (LB p. 251).
   { id: "combateDefensivo", nome: "Combate Defensivo", fonte: "LB p. 58–60", tipo: "aptidao", ativacao: "Declarar antes do ataque (ação livre)", custo: "—", duracao: "Até o próximo ataque; +3 Esquiva até o início do próximo turno", beneficios: ["−2 de precisão no ataque corpo-a-corpo ou técnica de alcance toque", "+3 de Esquiva até o início do próximo turno", "Não combina com manobras/aptidões de manobra que dão bônus de precisão (Rasteira, Investida)"] },
   { id: "ataquePoderoso", nome: "Ataque Poderoso", fonte: "LB p. 68–69", tipo: "aptidao", ativacao: "Declarar antes do ataque (ação livre)", custo: "—", duracao: "Até o próximo ataque", beneficios: ["−1 de precisão no ataque corpo-a-corpo", "+1 de bônus de dano", "Pode ser usado com Ataque Múltiplo (no primeiro ataque)"] },
-  { id: "golpeAtemi", nome: "Golpe Atemi", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes do ataque desarmado (ação livre)", custo: "—", duracao: "Até o próximo ataque", beneficios: ["−1 de precisão no ataque", "+2 de bônus de dano no ataque desarmado", "Sem bônus contra armadura completa (o mestre confirma)", "+2 de dano também no acerto crítico sem aptidão de manobra"] }
+  { id: "golpeAtemi", nome: "Golpe Atemi", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes do ataque desarmado (ação livre)", custo: "—", duracao: "Até o próximo ataque", beneficios: ["−1 de precisão no ataque", "+2 de bônus de dano no ataque desarmado", "Sem bônus contra armadura completa (o mestre confirma)", "+2 de dano também no acerto crítico sem aptidão de manobra"] },
+  // v2.22.0 — Modos de tamanho (mesmo mecanismo dos demais modos; só
+  // aparecem no HUD para quem tem o poder/aptidão). Ao ativar, o
+  // tamanho efetivo do ator muda e os valores derivados (alcance CC,
+  // deslocamento, Furtividade, Vitalidade quando permanente) se
+  // recalculam; ao desativar, volta ao tamanho base (LB p. 271–272).
+  { id: "baika", nome: "Baika no Jutsu", fonte: "LB p. 151–152", tipo: "poder", ativacao: "Ação de movimento", custo: "Nv 1: 1; Nv 4: 3; Nv 5: 4; Nv 6: 5 de chakra", duracao: "Contínua (o jogador escolhe quando encerrar)", beneficios: ["Nv 1: fica roliço (Nikudan Sensha)", "Nv 4: tamanho Grande; Nv 5: Enorme; Nv 6: Imenso", "A partir do Nv 4, itens e armas crescem junto (danos não mudam)", "Não pode usar Clone enquanto estiver sob efeito"] },
+  { id: "monstroDeAgua", nome: "Monstro de Água", fonte: "H1 p. 13", tipo: "poder", ativacao: "Ação padrão", custo: "— (o livro não declara custo)", duracao: "Sustentada", beneficios: ["Tamanho Enorme", "Ataques corporais com os benefícios do Braço de Água (+3 de Espírito no lugar da Força)", "Funde-se com água já existente (o livro não declara a quantidade)"] },
+  { id: "yamataNoJutsu", nome: "Yamata no Jutsu", fonte: "H2 p. 40–41", tipo: "aptidao", ativacao: "Ação de movimento", custo: "Nv 1: 5; Nv 2: 7 de chakra", duracao: "Contínua", beneficios: ["Forma de serpente Enorme (Nv 2: Imenso)", "Bônus em Destreza igual ao de Força e Vigor da forma", "+1 de Dureza de Corpo (Nv 2: +2)", "Incapaz de usar armas ou técnicas além das do Hebi Ninpou (sem selos, sem penalidade por combate próximo)"] },
+  { id: "modoChou", nome: "Modo Chou (Controle de Caloria)", fonte: "LB p. 154", tipo: "poder", ativacao: "Ação parcial (Controle de Caloria Nv 3)", custo: "Verde: 3 Vit; Amarelo: 5 Vit; Vermelho: 7 Vit (1×/cena cada nível)", duracao: "1 cena (por pílulas: contínua por 3 turnos)", beneficios: ["Deixa de sofrer as penalidades da Resiliência", "Pode substituir Agilidade pelo dobro do nível do Baika Ninpou no deslocamento e em testes de Finta (sem aumento do Baika)", "Pré-requisito: Controle de Caloria (o custo em Vitalidade e os bônus de Força/chakra de cada nível são aplicados à mão — o modo só marca o estado)"] }
 ];
 
 /** Modo do catálogo MODOS por id (ou null). */
@@ -2375,6 +2504,25 @@ export function textoAtualizacoes(atualizacoes) {
 /** Efeitos catalogados de um hijutsu pelo id do catálogo ([]) quando não há). */
 export function efeitosDeHijutsu(hijutsuId) {
   return EFEITOS_HIJUTSU[hijutsuId] ?? [];
+}
+
+/**
+ * v2.22.0 — Efeitos catalogados de um item hijutsu pelo nome ([]) quando
+ * não há). Os poderes de clã não estão no catálogo de hijutsus
+ * (HIJUTSU_DETALHES) — o "Baika Ninpou" é um efeito do clã Akimichi
+ * (EFEITOS_CLA["akimichi"]) e o "Yamata no Jutsu" é um efeito do
+ * Hebinomichi (EFEITOS_HIJUTSU["hebinomichi"]); sem este desvio, o
+ * item criado à mão na ficha não mostraria nenhum efeito no HUD.
+ */
+export function efeitosDoItemHijutsu(nome) {
+  const id = hijutsuIdPorNome(nome);
+  if (id) return efeitosDeHijutsu(id);
+  const n = (nome ?? "").trim().toLowerCase();
+  if (n === "baika ninpou") {
+    return (EFEITOS_CLA["akimichi"] ?? []).filter((e) => ["baikaNoJutsu", "nikudanSensha", "bunbunBaika", "choudanBakugeki", "controleDeCaloria"].includes(e.id));
+  }
+  if (n === "yamata no jutsu") return efeitosDeHijutsu("hebinomichi").filter((e) => e.id === "yamataNoJutsu");
+  return [];
 }
 
 /**

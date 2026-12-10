@@ -142,7 +142,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosAcimaDoNivel, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, TAMANHOS, tamanhoPorId, ajustesTamanho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosAcimaDoNivel, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
 export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotalBijuu as temControleTotal, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI };
@@ -206,17 +206,99 @@ export class ShinobiActor extends Actor {
   /** Alcance corpo-a-corpo pelo tamanho (LB p. 271–272). */
   alcanceCC() { return this.system.derivados?.alcanceCC ?? 1; }
 
-  /** Dano base corporal: (For÷2) + Dano de Arma, arred. p/ cima, mín. 0 (LB p. 257). Invocação: Força − 3 (mínimo 3); +1 com arma marcial (LB p. 227) — sem Força÷2 nem dano de arma. O +1 de arma marcial é somado à mão pelo jogador (não há campo "marcial" no equipamento — TODO). v2.18.0 — Hachimon Tonkou ativo (LB p. 203–204): o bônus de Força é DOBRADO no cálculo de dano, ou seja, a Força efetiva para o dano é For + 2×bônus. */
+  /** v2.22.0 — Tamanho efetivo deste ator (id da tabela, LB p. 271–272). */
+  tamanhoEfetivoId() { return this.system.derivados?.tamanho?.efetivoId ?? tamanhoIdPorNome(this.system?.tamanho ?? "") ?? "medio"; }
+  /** v2.22.0 — Tamanho base da ficha (id da tabela). */
+  tamanhoBaseId() { return this.system.derivados?.tamanho?.baseId ?? tamanhoIdPorNome(this.system?.tamanho ?? "") ?? "medio"; }
+  /**
+   * v2.22.0 — Nível do poder Baika Ninpou (0 sem o poder). O Baika é um
+   * efeito do clã Akimichi (EFEITOS_CLA["akimichi"], LB p. 151–152) — não
+   * há item hijutsu "Baika Ninpou" no catálogo (HIJUTSU_DETALHES), então
+   * o nível vive no item jutsu/hijutsu "Baika Ninpou" criado à mão na
+   * ficha, no mesmo padrão do Juuken (item por nome, sistema.nivel ou
+   * sistema.nivelUsado).
+   */
+  nivelBaikaNinpou() {
+    const item = this.itemPoderCla("Baika Ninpou");
+    return item?.system?.nivel ?? item?.system?.nivelUsado ?? 0;
+  }
+
+  /**
+   * v2.22.0 — Item de poder/efeito de clã por nome (null sem ele). Os
+   * efeitos de clã (Baika Ninpou, Yamata no Jutsu, Controle de Caloria…)
+   * não estão em nenhum compêndio — o jogador cria o item à mão na ficha
+   * (jutsu ou hijutsu), com o nível do poder/efeito.
+   */
+  itemPoderCla(nome) {
+    const n = (nome ?? "").trim().toLowerCase();
+    return this.items.find((i) => (i.type === "jutsu" || i.type === "hijutsu") && (i.name ?? "").trim().toLowerCase() === n) ?? null;
+  }
+
+  /**
+   * v2.22.0 — Nível do Yamata no Jutsu (0 sem ele). O Yamata é uma
+   * aptidão restrita do Hebinomichi (H2 p. 40–41); o jogador pode tê-la
+   * como talento ou como item jutsu/hijutsu criado à mão — aceita os
+   * dois e lê o nível de onde estiver.
+   */
+  nivelYamata() {
+    const t = this.aptidoes().find((i) => (i.name ?? "").trim().toLowerCase() === "yamata no jutsu");
+    const nivelTalento = t?.system?.nivel ?? t?.system?.nivelUsado ?? 0;
+    if (nivelTalento) return nivelTalento;
+    const item = this.itemPoderCla("Yamata no Jutsu");
+    return item?.system?.nivel ?? item?.system?.nivelUsado ?? 0;
+  }
+
+  /** v2.22.0 — Tem o Yamata no Jutsu (talento ou item de poder de clã)? */
+  temYamata() {
+    return this.temTalento("Yamata no Jutsu") || !!this.itemPoderCla("Yamata no Jutsu");
+  }
+
+  /**
+   * v2.22.0 — Maior nível usado de um poder comum (ex.: "suiton") entre
+   * os jutsus do ator (o nível do efeito é o nível usado do jutsu). 0
+   * quando o ator não tem nenhum efeito desse poder. O Monstro de Água
+   * é um "Efeito Suiton de nível 7 (efeitos Suika)" (H1 p. 13) — o nível
+   * do Suiton é o que abre o efeito.
+   */
+  nivelPoderComum(poderId) {
+    let max = 0;
+    for (const i of this.jutsus()) {
+      const e = efeitoComumPorId(i.system?.efeitoId ?? "");
+      if (e?.poderId === poderId) max = Math.max(max, i.system?.nivelUsado ?? 0);
+    }
+    return max;
+  }
+
+  /** v2.22.0 — Tem o Controle de Caloria (clã Akimichi ou item por nome)? */
+  temControleDeCaloria() {
+    return (this.system.identidade?.cla ?? "").trim().toLowerCase() === "akimichi" || !!this.itemPoderCla("Controle de Caloria");
+  }
+  /** v2.22.0 — Este ator pode bloquear um ataque vindo de um atacante deste tamanho? Regra nº 7 (LB p. 272): não é possível bloquear ataques de inimigos 2+ categorias maiores. */
+  podeBloquearContra(atacanteTamanhoId) { return podeBloquear(atacanteTamanhoId, this.tamanhoEfetivoId()); }
+  /** v2.22.0 — Pode atacar todos os inimigos à frente de uma vez (LB p. 272, nº 9)? Só a partir de Imenso — e só se TODOS os inimigos à frente dentro do alcance CC forem 3+ categorias menores (o mestre confirma; o sistema só verifica o tamanho do atacante). */
+  podeAtacarTodosImenso() { return podeAtacarTodosImenso(this.tamanhoEfetivoId()); }
+
+  /** Dano base corporal: (For÷2) + Dano de Arma, arred. p/ cima, mín. 0 (LB p. 257). Invocação: Força − 3 (mínimo 3); +1 com arma marcial (LB p. 227) — sem Força÷2 nem dano de arma. O +1 de arma marcial é somado à mão pelo jogador (não há campo "marcial" no equipamento — TODO). v2.18.0 — Hachimon Tonkou ativo (LB p. 203–204): o bônus de Força é DOBRADO no cálculo de dano, ou seja, a Força efetiva para o dano é For + 2×bônus. v2.22.0 — Regra de tamanho (LB p. 272): o bônus de Força do tamanho vale para o dano (o livro exclui explicitamente só o CC, LB p. 251); Bunbun Baika (LB p. 152–153): +1 em Força enquanto o efeito dura; Monstro de Água (H1 p. 13): os ataques corporais usam Espírito no lugar da Força (Braço de Água, H1 p. 12–13), com +3 de bônus em Espírito. */
   danoBaseCorporal(danoArma = 0) {
-    if (this.type === "invocacao") return danoCorpoACorpoInvocacao(this.atributo("for"), false);
+    if (this.type === "invocacao") return danoCorpoACorpoInvocacao(this.atributo("for") + (this.system.derivados?.tamanho?.forcaVigorPermanente ?? 0), false);
     const hach = this.bonusHachimon();
-    const forcaDano = this.atributo("for") + (hach ? 2 * hach.forca : 0);
+    let forcaDano;
+    if (this.modoAtivo("monstroDeAgua")) {
+      // Monstro de Água: Espírito (+3) no lugar da Força (H1 p. 13).
+      // O bônus de Força do Hachimon não entra aqui — o ataque não usa
+      // mais a Força (interpretação documentada, decisão L5).
+      forcaDano = this.atributo("esp") + 3;
+    } else {
+      forcaDano = this.atributo("for") + (hach ? 2 * hach.forca : 0)
+        + (this.system.derivados?.tamanho?.forcaVigorDano ?? 0)
+        + (this.modoAtivo("bunbunBaika") ? 1 : 0);
+    }
     return Math.max(0, Math.ceil(forcaDano / 2) + danoArma);
   }
 
-  /** Dano base à distância: (Des÷2) + Dano de Arma (LB p. 257). */
+  /** Dano base à distância: (Des÷2) + Dano de Arma (LB p. 257). v2.22.0 — Yamata no Jutsu (H2 p. 40–41): o bônus em Destreza da forma entra no cálculo. */
   danoBaseDistancia(danoArma = 0) {
-    return Math.max(0, Math.ceil(this.atributo("des") / 2) + danoArma);
+    return Math.max(0, Math.ceil((this.atributo("des") + (this.system.derivados?.tamanho?.bonusDestrezaYamata ?? 0)) / 2) + danoArma);
   }
 
   /** Dano base Ninpou/elementos: (Esp÷2) + Nível usado (LB p. 91).
@@ -277,7 +359,52 @@ export class ShinobiActor extends Actor {
    *   — v2.18.0, passado pelo HUD quando o alvo está em névoa
    *   (LB p. 273): após o acerto, 1d8 ≤ falhaMax erra o ataque.
    */
-  async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false }) {
+  async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null }) {
+    // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): na forma de serpente,
+    // incapaz de usar qualquer arma ou técnica além das do poder Hebi
+    // Ninpou (executadas sem selos e sem penalidade por combate
+    // próximo). Ataque desarmado é permitido (não é arma nem técnica).
+    // O veto devolve um resultado "vetado" (0 de dano) para os
+    // chamadores não quebrarem — o aviso explica o motivo.
+    if (this.modoAtivo("yamataNoJutsu")) {
+      const usaArma = categoria != null && categoria !== "" && categoria !== "desarmado";
+      const poderNome = typeof poder === "string" ? poder : (poder?.nome ?? poder?.id ?? "");
+      const usaTecnica = poderNome !== "" && !/hebi/i.test(poderNome);
+      if (usaArma || usaTecnica) {
+        const motivo = usaArma
+          ? "Na forma Yamata no Jutsu, o personagem não pode usar armas (H2 p. 40–41)."
+          : `Na forma Yamata no Jutsu, o personagem só pode usar técnicas do Hebi Ninpou (H2 p. 40–41) — "${poderNome}" não é uma delas.`;
+        try { ui.notifications.warn(motivo); } catch { /* sem ui no teste */ }
+        return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo };
+      }
+    }
+    // v2.22.0 — Regra de tamanho (LB p. 272): +1 em CC e CD para cada
+    // 2 categorias de diferença ao atacar um alvo maior; só vale
+    // quando o alvo defende com Esquiva, Bloqueio ou Antecipar (o
+    // sistema rola sempre contra a Dif 9 + ESQ — a defesa Defender
+    // com Técnica fica para o fluxo de defesa da v2.24.0). Sem alvo
+    // mirado, sem bônus. O bônus NÃO se soma à regra de manobra
+    // especial (o defensor ganha +1 por categoria maior, LB p. 267–
+    // 268) — as duas valem juntas: a de ataque entra na precisão do
+    // atacante e a de manobra entra na Dif (ver rollManobraEspecial).
+    // Regra nº 7: o alvo não pode bloquear ataques de inimigos 2+
+    // categorias maiores — aviso na mensagem. Regra nº 9: a partir
+    // de Imenso, se todos os inimigos à frente dentro do alcance CC
+    // forem 3+ categorias menores, ataca todos de uma vez (o mestre
+    // confirma; o sistema só verifica o alvo mirado).
+    let bonusTamanho = 0;
+    let notaTamanho = "";
+    const alvoTamanhoId = this._alvoMiradoTamanhoId();
+    // v2.22.0 — `tamanhoAtacanteId`: o tamanho de quem ataca (por
+    // padrão, o do ator; os Membros de Ferro atacam com o tamanho do
+    // membro, H2 p. 67–69).
+    const tamanhoAtacante = tamanhoAtacanteId ?? this.tamanhoEfetivoId();
+    if (alvoTamanhoId) {
+      bonusTamanho = ajusteAtaquePorTamanho(tamanhoAtacante, alvoTamanhoId);
+      if (bonusTamanho > 0) notaTamanho = `Tamanho (LB p. 272): alvo maior — +${bonusTamanho} de precisão no ataque.`;
+      if (!podeBloquear(tamanhoAtacante, alvoTamanhoId)) notaTamanho += `${notaTamanho ? " " : ""}Tamanho (LB p. 272): o alvo não pode bloquear este ataque (atacante 2+ categorias maior).`;
+      if (habilidadeId === "cc" && podeAtacarTodosImenso(tamanhoAtacante) && (indiceTamanho(tamanhoAtacante) - indiceTamanho(alvoTamanhoId)) >= 3) notaTamanho += `${notaTamanho ? " " : ""}Tamanho (LB p. 272): Imenso+ contra alvo 3+ categorias menor — se TODOS os inimigos à frente dentro do alcance CC forem 3+ categorias menores, este ataque atinge todos com um só teste de CC (sem aptidões de manobra); o mestre confirma.`;
+    }
     // v2.6.0 — Lutar na Defensiva (LB p. 265): −3 de precisão no
     // ataque corporal (−2 com Combate Defensivo, GAS p. 23–30). A
     // penalidade vale para TODO ataque de CC enquanto a postura
@@ -299,6 +426,7 @@ export class ShinobiActor extends Actor {
     let ehDesarmado = false;
     let penalidadeModos = 0;
     let notaModos = "";
+    let notaBunbun = "";
     let modosConsumidos = [];
     if (habilidadeId === "cc") {
       ehDesarmado = desarmado ?? (!poder && (categoria === "desarmado" || (categoria == null && typeof this.armaCorpoACorpoEquipada === "function" && !this.armaCorpoACorpoEquipada())));
@@ -313,10 +441,22 @@ export class ShinobiActor extends Actor {
         if (efeitos.esquiva) modos.esquivaCombateDefensivo = this._registroCombateAtual();
         await this._gravarModos(modos);
       }
+      // v2.22.0 — Bunbun Baika (LB p. 152–153): o efeito dura até o
+      // próximo ataque corpo-a-corpo ou manobra especial; o +1 em
+      // Força já entrou no dano base (danoBaseCorporal) e o +1 de
+      // precisão das manobras entra em rollManobraEspecial. Consome
+      // aqui; na manobra, a nota de precisão vive em
+      // rollManobraEspecial, não aqui.
+      if (this.modoAtivo("bunbunBaika")) {
+        const modos = { ...lerModos(this) };
+        delete modos.bunbunBaika;
+        await this._gravarModos(modos);
+        if (!ehManobraEspecial) notaBunbun = "Bunbun Baika (LB p. 152–153): braço/perna expandido para Grande — +1 em Força no dano, alcance CC 2 m. O efeito se encerra após este ataque.";
+      }
     }
-    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder }) + bonusPrecisao + penalidadePostura + penalidadeModos;
+    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder }) + bonusPrecisao + penalidadePostura + penalidadeModos + bonusTamanho;
     const notaPostura = penalidadePostura ? `Lutar na Defensiva: ${penalidadePostura} de precisão no ataque corporal (LB p. 265).` : "";
-    const notaFinal = [nota, notaPostura, notaModos].filter(Boolean).join(" ");
+    const notaFinal = [nota, notaPostura, notaModos, notaTamanho, notaBunbun].filter(Boolean).join(" ");
     const nomeHab = habilidadeId === "cc" ? "Combate Corporal" : "Combate à Distância";
     const res = await this.rollTeste(precisao, `${label || nomeHab}`, difAlvo ?? null);
     // Sem alvo (difAlvo null): não há sucesso/fracasso a declarar — o
@@ -876,6 +1016,61 @@ export class ShinobiActor extends Actor {
       await msg(texto);
       return { ok: true };
     }
+    // v2.22.0 — Modos de tamanho (LB p. 271–272): ao ativar, o
+    // tamanho efetivo do ator muda e os valores derivados (alcance CC,
+    // deslocamento, Furtividade, dano) se recalculam; ao desativar,
+    // volta ao tamanho base. O Baika cobra por tamanho escolhido
+    // (Nv 1: 1; Nv 4: 3; Nv 5: 4; Nv 6: 5 — LB p. 151–152); o jogador
+    // escolhe o tamanho em `opts.tamanho` ("grande" | "enorme" |
+    // "imenso") — sem ele, usa o maior que o nível permite.
+    if (id === "baika") {
+      const nivel = this.nivelBaikaNinpou();
+      if (!nivel) return { ok: false, motivo: "O ator não tem o poder Baika Ninpou." };
+      const disponiveis = baikaTamanhosDisponiveis(nivel);
+      const pedido = (opts.tamanho ?? "").toString().toLowerCase();
+      const escolha = disponiveis.find((d) => d.tamanhoId === pedido) ?? disponiveis[disponiveis.length - 1] ?? null;
+      const custo = escolha?.custoChakra ?? baikaTamanhoPorNivel(nivel).custoChakra;
+      const tamanhoId = escolha?.tamanhoId ?? null;
+      if (!(await this.gastarChakra(custo))) return { ok: false, motivo: `Sem chakra (${custo}) para usar o Baika no Jutsu.` };
+      modos.baika = { ativo: true, tamanhoId, nivel, custoChakra: custo };
+      await this._gravarModos(modos);
+      const tamNome = tamanhoId ? (tamanhoPorId(tamanhoId)?.nome ?? tamanhoId) : "roliço";
+      await msg(`Baika no Jutsu ativo (LB p. 151–152): −${custo} de chakra. ${tamanhoId ? `Tamanho ${tamNome} — alcance CC ${tamanhoPorId(tamanhoId)?.alcanceCC ?? 1} m, Força/Vigor +${tamanhoPorId(tamanhoId)?.forcaVigor ?? 0} no dano e nos testes (não no CC, LB p. 251).` : "Fica roliço (Nikudan Sensha liberado)."} ${nivel >= 4 ? "Itens e armas crescem junto (os danos das armas não mudam)." : ""} Não pode usar Clone enquanto estiver sob efeito. Duração: contínua — desative para voltar ao tamanho normal.`);
+      return { ok: true };
+    }
+    if (id === "monstroDeAgua") {
+      // H1 p. 13 — "Efeito Suiton de nível 7 (efeitos Suika)": o nível é
+      // o do poder Suiton (nivelPoderComum), não de um hijutsu "Suika"
+      // (que não existe no catálogo). Pré-requisitos: aptidão Suika e
+      // efeito Braço de Água — o Braço é o efeito Nv 5 do mesmo poder e
+      // está subsumido pelo Suiton 7; o jogador confirma que o tem.
+      if (!this.temTalento("Suika")) return { ok: false, motivo: "O Monstro de Água exige a aptidão Suika (H1 p. 13)." };
+      if (this.nivelPoderComum("suiton") < 7) return { ok: false, motivo: "O Monstro de Água exige Suiton Nv 7 (efeito Suiton de nível 7, H1 p. 13)." };
+      modos.monstroDeAgua = { ativo: true };
+      await this._gravarModos(modos);
+      await msg(`Monstro de Água ativo (H1 p. 13): funde-se com a água e vira um monstro esférico — tamanho Enorme (alcance CC 3 m). Ataques corporais com os benefícios do Braço de Água, com +3 de bônus em Espírito no lugar da Força. Duração: sustentada.`);
+      return { ok: true };
+    }
+    if (id === "yamataNoJutsu") {
+      const nivel = this.nivelYamata();
+      if (!nivel) return { ok: false, motivo: "O ator não tem o Yamata no Jutsu (H2 p. 40–41)." };
+      const custo = nivel >= 2 ? 7 : 5;
+      if (!(await this.gastarChakra(custo))) return { ok: false, motivo: `Sem chakra (${custo}) para usar o Yamata no Jutsu.` };
+      modos.yamataNoJutsu = { ativo: true, nivel };
+      await this._gravarModos(modos);
+      await msg(`Yamata no Jutsu ativo (H2 p. 40–41): −${custo} de chakra. Forma de serpente ${nivel >= 2 ? "Imensa" : "Enorme"} — bônus em Destreza igual ao de Força e Vigor da forma, +${nivel >= 2 ? 2 : 1} de Dureza de Corpo. Incapaz de usar qualquer arma ou técnica além das do Hebi Ninpou (sem selos, sem penalidade por combate próximo). Duração: contínua.`);
+      return { ok: true };
+    }
+    if (id === "modoChou") {
+      // LB p. 154 — Controle de Caloria, do clã Akimichi (efeito de clã;
+      // não há hijutsu "akimichi" no catálogo). O jogador tem o poder se
+      // for do clã Akimichi ou tiver o item "Controle de Caloria".
+      if (!this.temControleDeCaloria()) return { ok: false, motivo: "O Modo Chou exige o Controle de Caloria (clã Akimichi, LB p. 154)." };
+      modos.modoChou = { ativo: true };
+      await this._gravarModos(modos);
+      await msg(`Modo Chou ativo (LB p. 154): o personagem deixa de sofrer as penalidades da Resiliência e pode substituir a Agilidade pelo dobro do nível do Baika Ninpou no deslocamento e em testes de Finta (sem o aumento de tamanho do Baika). O custo em Vitalidade e os bônus de Força/chakra de cada nível (Verde/Amarelo/Vermelho) são aplicados à mão — o modo só marca o estado. Duração: 1 cena.`);
+      return { ok: true };
+    }
     return { ok: false, motivo: `O modo ${modo.nome} não tem ativação implementada (só referência).` };
   }
 
@@ -1009,6 +1204,234 @@ export class ShinobiActor extends Actor {
       emissarioEstagio: this._flagKami("emissarioDivinoEstagio", 0) ?? 0,
       vooNivel: this.atributo("esp")
     };
+  }
+
+  /* =========================================================================
+   * v2.22.0 — HIJUTSUS DE TAMANHO (LB p. 151–154, 271–272; H1 p. 13, 25,
+   * 69; H2 p. 40–41, 67–69, 73–74, 76–80).
+   * ========================================================================= */
+
+  /** v2.22.0 — Pode usar Clone? Não enquanto estiver sob efeito do Baika no Jutsu (LB p. 151–152). Não há rolagem de Clone no sistema — o veto vive aqui para o HUD/mestre consultarem. */
+  podeUsarClone() {
+    if (this.modoAtivo("baika")) return { ok: false, motivo: "Não pode usar Clone enquanto estiver sob efeito do Baika no Jutsu (LB p. 151–152)." };
+    return { ok: true };
+  }
+
+  /** v2.22.0 — Bunbun Baika no Jutsu (LB p. 152–153): ação livre, sem custo de chakra (o livro não declara custo). Expande braço/perna para Grande: alcance CC 2 m e +1 em Força no dano; +1 de precisão em atropelar, empurrar, agarrar e derrubar; não cumulativo com o bônus de outras manobras. O efeito dura até o próximo ataque/manobra (consumido em rollAtaque/rollManobraEspecial). */
+  async ativarBunbunBaika() {
+    const nivel = this.nivelBaikaNinpou();
+    if (nivel < 3) return { ok: false, motivo: "O Bunbun Baika no Jutsu exige Baika Ninpou Nv 3 (LB p. 152–153)." };
+    if (!this.temAptidao("lutador")) return { ok: false, motivo: "O Bunbun Baika no Jutsu exige a aptidão Lutador (LB p. 152–153)." };
+    if (this.modoAtivo("bunbunBaika")) return { ok: false, motivo: "O Bunbun Baika já está ativo." };
+    const modos = { ...lerModos(this) };
+    modos.bunbunBaika = { ativo: true };
+    await this._gravarModos(modos);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Bunbun Baika no Jutsu — ativado",
+      content: `<p>Bunbun Baika no Jutsu (LB p. 152–153): braço/perna expandido para Grande — alcance CC 2 m e +1 em Força no dano; +1 de precisão em atropelar, empurrar, agarrar e derrubar. Use antes do ataque/manobra; o efeito se encerra após o uso.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "modo", modo: "bunbunBaika" } },
+      messageMode: "public"
+    });
+    return { ok: true };
+  }
+
+  /** v2.22.0 — Nikudan Sensha (LB p. 152): Nv 2 do Baika Ninpou, pré-requisito Lutador; ação completa, instantâneo. Funciona como atropelar com investida, dano de um ataque corporal comum; o alvo tem direito a teste de Vigor para não ser derrubado (Dif 2 + CC). Custo: 1 (Sensha) + custo do Baika (1, se o Baika não estiver ativo — "custo do Sensha 1 + Baika"). */
+  async rollNikudanSensha() {
+    const nivel = this.nivelBaikaNinpou();
+    if (nivel < 2) return { ok: false, motivo: "O Nikudan Sensha exige Baika Ninpou Nv 2 (LB p. 152)." };
+    if (!this.temAptidao("lutador")) return { ok: false, motivo: "O Nikudan Sensha exige a aptidão Lutador (LB p. 152)." };
+    const baikaAtivo = this.modoAtivo("baika");
+    const custo = baikaAtivo ? 1 : 2;
+    if (!(await this.gastarChakra(custo))) return { ok: false, motivo: `Sem chakra (${custo}) para o Nikudan Sensha.` };
+    if (!baikaAtivo) {
+      const modos = { ...lerModos(this) };
+      modos.baika = { ativo: true, tamanhoId: null, nivel, custoChakra: 1 };
+      await this._gravarModos(modos);
+    }
+    // Atropelar com investida: CC com +1 (investida, LB p. 263–264);
+    // o −2 da manobra especial é removido pelo Lutador (LB p. 267–
+    // 268); o defensor ganha +1 por categoria maior (LB p. 267–268)
+    // e o bônus geral de ataque por tamanho (LB p. 272) entra em
+    // rollAtaque (decisão L2: as duas regras valem juntas).
+    const alvoTamanhoId = this._alvoMiradoTamanhoId();
+    const difDefesa = alvoTamanhoId ? Math.max(0, indiceTamanho(alvoTamanhoId) - indiceTamanho(this.tamanhoEfetivoId())) : 0;
+    const difBase = this._difAlvoMirado();
+    const difAlvo = difBase === null ? null : difBase + difDefesa;
+    const res = await this.rollAtaque("cc", {
+      difAlvo, danoBase: this.danoBaseCorporal(0), label: "Nikudan Sensha",
+      bonusPrecisao: 1,
+      nota: `Nikudan Sensha (LB p. 152): atropelar com investida — dano de um ataque corporal comum; custo ${custo} de chakra (1 Sensha + ${baikaAtivo ? 0 : 1} Baika${baikaAtivo ? "" : " — o Baika fica ativo até o jogador desativar"}).${difDefesa > 0 ? ` Alvo maior: +${difDefesa} na defesa (LB p. 267–268).` : ""} O alvo tem direito a um teste de Vigor para não ser derrubado (Dif 2 + CC).`
+    });
+    return { ...res, ok: true };
+  }
+
+  /** v2.22.0 — Choudan Bakugeki (LB p. 152–153): Nv 4 do Baika Ninpou, pré-requisitos Corpulência + Resiliência; ação padrão, alcance toque, instantâneo, custo 3 de chakra. Exige estar no Modo Chou (Controle de Caloria, LB p. 154). Dano comum de ataque corpo a corpo +3 de dano base. Não pode ser usada com o aumento de tamanho do Baika no Jutsu (Nv 7: pode usar com o aumento; Nv 8+: +1 de bônus de dano adicional por nível de poder com o aumento — +4 no Nv 8, +5 no Nv 9...). */
+  async rollChoudanBakugeki() {
+    const nivel = this.nivelBaikaNinpou();
+    if (nivel < 4) return { ok: false, motivo: "O Choudan Bakugeki exige Baika Ninpou Nv 4 (LB p. 152–153)." };
+    if (!this.temCorpulencia()) return { ok: false, motivo: "O Choudan Bakugeki exige Corpulência (LB p. 152–153)." };
+    if (!this.temTalento("Resiliência")) return { ok: false, motivo: "O Choudan Bakugeki exige Resiliência (LB p. 152–153)." };
+    if (!this.modoAtivo("modoChou")) return { ok: false, motivo: "O Choudan Bakugeki exige estar no Modo Chou (Controle de Caloria, LB p. 154)." };
+    const baikaAtivo = this.modoAtivo("baika");
+    if (baikaAtivo && nivel < 7) return { ok: false, motivo: "O Choudan Bakugeki não pode ser usado com o aumento de tamanho do Baika no Jutsu antes do Nv 7 (LB p. 152–153) — desative o Baika ou suba para o Nv 7." };
+    if (!(await this.gastarChakra(3))) return { ok: false, motivo: "Sem chakra (3) para o Choudan Bakugeki." };
+    const bonusDano = 3 + (baikaAtivo ? Math.max(0, nivel - 7) : 0);
+    const res = await this.rollAtaque("cc", {
+      difAlvo: this._difAlvoMirado(), danoBase: this.danoBaseCorporal(0) + bonusDano,
+      label: "Choudan Bakugeki",
+      nota: `Choudan Bakugeki (LB p. 152–153): dano comum de ataque corpo a corpo +${bonusDano} de dano base; custo 3 de chakra; alcance Toque; exige Modo Chou.${baikaAtivo ? " Com o aumento de tamanho do Baika (Nv 7+)." : ""}`
+    });
+    return { ...res, ok: true };
+  }
+
+  /** v2.22.0 — Membros de Ferro (H2 p. 67–69): Nv 4 do Jiton II, pré-requisito Manto de Areia de Ferro. Membros de Areia de Ferro com tamanho Grande; seguem a regra de Tamanho das Criaturas (LB p. 272) para os parâmetros aplicáveis, inclusive alcance corpo a corpo. Atacar com um membro é teste de CD contra a defesa do alvo, com 3 de dano de arma, energizados; no cálculo de dano, soma o bônus de Força por tamanho ao nível de Espírito (decisão L4: dano = (Espírito + bônus de Força por tamanho) ÷ 2 + dano de arma). Não podem ser usados em manobras especiais. Custo 1 de chakra por membro; duração sustentada. Nv 6: viram Asas (Voo = Espírito; armas naturais medianas de corte, dano −1). Nv 8: tamanho Enorme e dano de arma 4. Nv 10: dano de arma 6. */
+  async rollMembrosDeFerro() {
+    const nivel = this.nivelHijutsu("jiton2");
+    if (nivel < 4) return { ok: false, motivo: "Os Membros de Ferro exigem Jiton II Nv 4 (H2 p. 67–69)." };
+    // O Manto de Areia de Ferro é pré-requisito do livro; a ativação
+    // do Manto não é rastreada pelo sistema (TODO) — o jogador
+    // confirma que o Manto está ativo antes de usar.
+    if (!(await this.gastarChakra(1))) return { ok: false, motivo: "Sem chakra (1) para criar um Membro de Ferro." };
+    const tamanhoMembro = nivel >= 8 ? "enorme" : "grande";
+    const bonusForca = tamanhoPorId(tamanhoMembro)?.forcaVigor ?? 1;
+    const danoArma = nivel >= 10 ? 6 : nivel >= 8 ? 4 : 3;
+    const danoBase = Math.max(0, Math.ceil((this.atributo("esp") + bonusForca) / 2) + danoArma);
+    const alcance = tamanhoPorId(tamanhoMembro)?.alcanceCC ?? 2;
+    const res = await this.rollAtaque("cd", {
+      difAlvo: this._difAlvoMirado("cd"), danoBase, label: "Membros de Ferro (Jiton II)",
+      tamanhoAtacanteId: tamanhoMembro,
+      nota: `Membros de Ferro (H2 p. 67–69): membro de Areia de Ferro tamanho ${tamanhoMembro === "enorme" ? "Enorme" : "Grande"} (alcance CC ${alcance} m); teste de CD contra a defesa do alvo; dano = (Espírito + bônus de Força por tamanho) ÷ 2 + dano de arma ${danoArma}; custo 1 de chakra por membro; duração sustentada. Não podem ser usados em manobras especiais.${nivel >= 6 ? " Nv 6+: os membros podem virar Asas (Voo = Espírito; armas naturais medianas de corte, dano −1) — o jogador aplica." : ""}`
+    });
+    return { ...res, ok: true };
+  }
+
+  /** v2.22.0 — Golem de Pedra (H2 p. 73–74): efeito Nv 7 do Jinton; ação Movimento, alcance Pessoal, duração Contínua, sem selos; o livro não declara custo de chakra. Golem de tamanho Grande, com o dobro da dureza comum do poder; segue Comandar Parceiro mas é controlado diretamente (sem mente — imune a Genjutsus e técnicas mentais); pode usar qualquer técnica de Doton com suas ações. Precisões dos testes iguais às do personagem, com −3 de precisão, com aplicação dos modificadores de tamanho; ataque corporal causa dano comum do poder −2. Restaurar: uma ação livre renova totalmente a dureza perdida, uma única vez por golem. Nv 10: tamanho Enorme, comandado por ações livres, duração contínua. */
+  async criarGolemDePedra() {
+    const nivel = this.nivelHijutsu("jinton");
+    if (nivel < 7) return { ok: false, motivo: "O Golem de Pedra exige Jinton Nv 7 (H2 p. 73–74)." };
+    const esp = this.atributo("esp");
+    const tamanhoId = nivel >= 10 ? "enorme" : "grande";
+    const tamanhoNome = tamanhoPorId(tamanhoId)?.nome ?? "Grande";
+    // Dureza comum do poder (Doton/Ninpou, LB p. 91): nível usado +
+    // Espírito ÷ 2; o golem tem o dobro.
+    const dureza = 2 * (nivel + Math.floor(esp / 2));
+    const criar = globalThis.Actor?.create;
+    if (typeof criar !== "function") return { ok: false, motivo: "Actor.create não está disponível." };
+    const atributos = {};
+    for (const a of ATRIBUTOS) atributos[a.id] = { valor: this.atributo(a.id) ?? 0, outro: 0 };
+    const golem = await criar({
+      name: `Golem de Pedra — ${this.name}`,
+      type: "npc",
+      img: "systems/shinobi-no-sho/assets/retrato-padrao.svg",
+      system: {
+        tamanho: tamanhoNome,
+        nivel: this.system.nivel ?? 4,
+        atributos,
+        recursos: { dureza },
+        identidade: { nome: `Golem de Pedra — ${this.name}` }
+      }
+    });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Golem de Pedra — criado (Jinton)",
+      content: `<p>Golem de Pedra criado (H2 p. 73–74): tamanho ${tamanhoNome}, dureza ${dureza} (dobro da dureza comum do poder). Precisões iguais às do personagem, com −3 de precisão e os modificadores de tamanho; ataque corporal causa o dano comum do poder −2. Sem mente — imune a Genjutsus e técnicas mentais; pode usar qualquer técnica de Doton com suas ações. Restaurar (1×/golem, ação livre): renova totalmente a dureza perdida.${nivel >= 10 ? " Nv 10: tamanho Enorme, comandado por ações livres, duração contínua." : ""}</p>`,
+      flags: { "shinobi-no-sho": { tipo: "golemPedra", nivel } },
+      messageMode: "public"
+    });
+    return { ok: true, golem, tamanhoId, dureza };
+  }
+
+  /** v2.22.0 — Montaria de Argila (H2 p. 76–80): efeito Nv 2 do Kibaku Nendo, pré-requisitos Lidar com Animais 4, ou Ciências Naturais 6, ou Mecanismo 6; ação Padrão, custo 5 de chakra. Montaria Especial de tamanho Grande, até 2 pessoas; dureza zero e absorção 8 por nível de Arte; deslocamento 10 + metade do nível em Arte + Modificador de Tamanho. Nv 5: tamanho Enorme (até 5 pessoas) e perícia Voo igual ao nível de Arte. */
+  async criarMontariaArgila() {
+    const nivel = this.nivelHijutsu("kibakuNendo");
+    if (nivel < 2) return { ok: false, motivo: "A Montaria exige Kibaku Nendo Nv 2 (H2 p. 76–80)." };
+    const arte = this.pericia("arte");
+    const okReq = this.pericia("lidarAnimais") >= 4 || this.pericia("ciencias") >= 6 || this.pericia("mecanismos") >= 6;
+    if (!okReq) return { ok: false, motivo: "A Montaria exige Lidar com Animais 4, ou Ciências Naturais 6, ou Mecanismo 6 (H2 p. 76–80)." };
+    if (!(await this.gastarChakra(5))) return { ok: false, motivo: "Sem chakra (5) para criar a Montaria." };
+    const tamanhoId = nivel >= 5 ? "enorme" : "grande";
+    const tamanhoNome = tamanhoPorId(tamanhoId)?.nome ?? "Grande";
+    const absorcaoMax = 8 * arte;
+    const criar = globalThis.Actor?.create;
+    if (typeof criar !== "function") return { ok: false, motivo: "Actor.create não está disponível." };
+    const montaria = await criar({
+      name: `Montaria de Argila — ${this.name}`,
+      type: "npc",
+      img: "systems/shinobi-no-sho/assets/retrato-padrao.svg",
+      system: {
+        tamanho: tamanhoNome,
+        nivel: this.system.nivel ?? 4,
+        recursos: { absorcao: { value: absorcaoMax, max: absorcaoMax }, dureza: 0 },
+        identidade: { nome: `Montaria de Argila — ${this.name}` }
+      }
+    });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Montaria de Argila — criada (Kibaku Nendo)",
+      content: `<p>Montaria de Argila criada (H2 p. 76–80): tamanho ${tamanhoNome}, até ${nivel >= 5 ? 5 : 2} pessoas; dureza zero, absorção ${absorcaoMax} (8 × Arte ${arte}); deslocamento 10 + ${Math.floor(arte / 2)} (½ Arte) + modificador de tamanho.${nivel >= 5 ? " Nv 5: perícia Voo igual ao nível de Arte." : ""}</p>`,
+      flags: { "shinobi-no-sho": { tipo: "montariaArgila", nivel } },
+      messageMode: "public"
+    });
+    return { ok: true, montaria, tamanhoId, absorcaoMax };
+  }
+
+  /** v2.22.0 — Divisão Animal (H1 p. 69): quando a Vitalidade do Cachorro Quimera chega a zero, em vez de morrer ele se divide em duas criaturas idênticas, porém de tamanho inferior — sem custo de chakra ou ações, diminuindo a categoria de tamanho em 1 nível; repete-se; não pode se dividir abaixo de Médio (se a Vitalidade chegar a zero nesse tamanho, morre). Verificação pura (sem criar nada) — a criação vive em dividirCachorroQuimera(). */
+  divisaoAnimal() {
+    if (this.type !== "invocacao") return { podeDividir: false, motivo: "A Divisão Animal só vale para invocações (Cachorro Quimera, H1 p. 69)." };
+    if ((this.system.kuchiyose?.especie ?? "") !== "cachorroQuimera") return { podeDividir: false, motivo: "Só o Cachorro Quimera se divide (H1 p. 69)." };
+    if ((this.system.recursos?.vitalidade?.value ?? 0) > 0) return { podeDividir: false, motivo: "O Cachorro Quimera só se divide quando a Vitalidade chega a zero (H1 p. 69)." };
+    const idx = indiceTamanho(this.tamanhoEfetivoId());
+    if (idx <= 4) return { podeDividir: false, motivo: "O Cachorro Quimera não pode se dividir abaixo de Médio (H1 p. 69)." };
+    const novo = TAMANHOS[idx - 1];
+    return { podeDividir: true, novoTamanhoId: novo.id, novoTamanhoNome: novo.nome };
+  }
+
+  /** v2.22.0 — Executa a Divisão Animal: cria duas cópias do Cachorro Quimera com o tamanho 1 categoria menor. Decisão L6: as cópias começam com a Vitalidade cheia (o máximo do novo tamanho) — o livro diz que são "idênticas, porém de tamanho inferior" e não declara a Vitalidade das cópias; começar com 0 faria a divisão se repetir na hora até Médio, o que esvazia a regra. */
+  async dividirCachorroQuimera() {
+    const chk = this.divisaoAnimal();
+    if (!chk.podeDividir) return { ok: false, motivo: chk.motivo };
+    const criar = globalThis.Actor?.create;
+    if (typeof criar !== "function") return { ok: false, motivo: "Actor.create não está disponível." };
+    const especie = especiePorId(this.system.kuchiyose?.especie ?? "");
+    const nc = this.system.nivel ?? 4;
+    const vigNovo = (this.atributo("vig") ?? 0) + (tamanhoPorId(chk.novoTamanhoId)?.forcaVigor ?? 0);
+    const novoMax = vitalidadeMaximaInvocacao(vigNovo, nc, especie);
+    const base = typeof this.toObject === "function"
+      ? this.toObject()
+      : { name: this.name, type: this.type, system: (globalThis.foundry?.utils?.deepClone ?? ((o) => JSON.parse(JSON.stringify(o, (k, v) => (k === "parent" ? undefined : v)))))(this.system ?? {}) };
+    const copias = [];
+    for (let i = 0; i < 2; i++) {
+      const dados = JSON.parse(JSON.stringify(base));
+      delete dados._id;
+      dados.name = `${this.name} (divisão ${i + 1})`;
+      dados.system = dados.system ?? {};
+      dados.system.tamanho = chk.novoTamanhoNome;
+      dados.system.recursos = dados.system.recursos ?? {};
+      dados.system.recursos.vitalidade = { ...(dados.system.recursos.vitalidade ?? {}), value: novoMax, max: novoMax };
+      copias.push(await criar(dados));
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Divisão Animal — Cachorro Quimera (Rinnegan)",
+      content: `<p>O Cachorro Quimera se dividiu em duas criaturas idênticas, de tamanho ${chk.novoTamanhoNome} (H1 p. 69) — Vitalidade ${novoMax}/${novoMax} cada. A divisão se repete se a Vitalidade de uma cópia chegar a zero; abaixo de Médio, morre.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "divisaoAnimal", novoTamanhoId: chk.novoTamanhoId } },
+      messageMode: "public"
+    });
+    return { ok: true, novoTamanhoId: chk.novoTamanhoId, novoMax, copias };
+  }
+
+  /** v2.22.0 — Despachante dos botões "Usar" dos efeitos de tamanho no HUD (poderes.hbs): Nikudan Sensha, Bunbun Baika, Choudan Bakugeki, Membros de Ferro, Golem de Pedra e Montaria. */
+  async usarEfeitoTamanho(efeitoId) {
+    switch (efeitoId) {
+      case "nikudanSensha": return this.rollNikudanSensha();
+      case "bunbunBaika": return this.ativarBunbunBaika();
+      case "choudanBakugeki": return this.rollChoudanBakugeki();
+      case "membrosDeFerro": return this.rollMembrosDeFerro();
+      case "golemDePedra": return this.criarGolemDePedra();
+      case "montaria": return this.criarMontariaArgila();
+      default: return { ok: false, motivo: `Efeito de tamanho "${efeitoId}" sem uso implementado.` };
+    }
   }
 
   /** Corrida (LB p. 38, perícia Atletismo): com uma ação completa, teste de Atletismo; o deslocamento aumenta em 1 m por ponto do resultado. Retorna {res, resultado, distancia}. */
@@ -1230,6 +1653,14 @@ export class ShinobiActor extends Actor {
     if (typeof alvo.difDefesaContra === "function") return alvo.difDefesaContra(this, tipo);
     if (typeof alvo.esquivaEfetiva === "function") return 9 + alvo.esquivaEfetiva();
     return typeof alvo.habilidade === "function" ? 9 + alvo.habilidade("esq") : null;
+  }
+
+  /** v2.22.0 — Tamanho efetivo do alvo mirado (id da tabela) ou null sem alvo — para o bônus de ataque por tamanho (LB p. 272). */
+  _alvoMiradoTamanhoId() {
+    const alvo = this._alvoMirado();
+    if (!alvo) return null;
+    if (typeof alvo.tamanhoEfetivoId === "function") return alvo.tamanhoEfetivoId();
+    return tamanhoIdPorNome(alvo.system?.tamanho ?? "") ?? "medio";
   }
 
   /**
@@ -5942,7 +6373,11 @@ export class ShinobiActor extends Actor {
     });
     const difBase = this._difContraAlvo();
     const difAlvo = difBase === null ? null : difBase + Math.max(0, tamanhoAlvo) - (flanqueando ? 1 : 0);
-    const bonusPrecisao = ajuste.ajuste + (investida ? bonusInvestida : 0);
+    // v2.22.0 — Bunbun Baika (LB p. 152–153): +1 de precisão em
+    // atropelar, empurrar, agarrar e derrubar; o efeito se encerra
+    // após o uso (o consumo vive em rollAtaque, que é chamado abaixo).
+    const bunbun = this.modoAtivo("bunbunBaika") && ["atropelar", "empurrar", "agarrar", "derrubar"].includes(id);
+    const bonusPrecisao = ajuste.ajuste + (investida ? bonusInvestida : 0) + (bunbun ? 1 : 0);
     const resultado = await this.rollAtaque("cc", {
       difAlvo,
       danoBase: 0,
@@ -5955,7 +6390,7 @@ export class ShinobiActor extends Actor {
       // o Golpe Atemi de crítico.
       desarmado: !arma,
       ehManobraEspecial: true,
-      nota: `${ajuste.nota}${investida ? " Investida: +1 de precisão (LB p. 263–264)." : ""}${flanqueando ? " Flanqueando: −1 na defesa do alvo (LB p. 263)." : ""}${tamanhoAlvo > 0 ? ` Alvo maior: +${tamanhoAlvo} na defesa (LB p. 267–268).` : ""}${notaExtra ? ` ${notaExtra}` : ""}`
+      nota: `${ajuste.nota}${investida ? " Investida: +1 de precisão (LB p. 263–264)." : ""}${flanqueando ? " Flanqueando: −1 na defesa do alvo (LB p. 263)." : ""}${tamanhoAlvo > 0 ? ` Alvo maior: +${tamanhoAlvo} na defesa (LB p. 267–268).` : ""}${bunbun ? " Bunbun Baika (LB p. 152–153): +1 de precisão; o efeito se encerra após este uso." : ""}${notaExtra ? ` ${notaExtra}` : ""}`
     });
     const acertou = difAlvo === null ? !resultado.erroCritico : resultado.sucesso;
     if (!acertou) {

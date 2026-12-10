@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Shinobi no Sho para Foundry VTT v14 — v2.21.0: aptidões como modos ativáveis no HUD, no mesmo esquema da Investida — Combate Defensivo (LB p. 58–60: −2 precisão, +3 Esquiva até o próximo turno; não combina com Investida), Ataque Poderoso (LB p. 68–69: −1 precisão, +1 de bônus de dano) e Golpe Atemi (LB p. 70: −1 precisão, +2 de bônus de dano no ataque desarmado; +2 de dano também no acerto crítico sem aptidão de manobra); Ataque Poderoso e Golpe Atemi entram no catálogo e no compêndio (55 aptidões); Lutar na Defensiva com Combate Defensivo dá +3 de Esquiva (LB p. 265); arma corpo a corpo sem alcance na tabela mostra o alcance derivado (ex.: Chokutō, Alcance 1 m). Nenhuma regra muda.",
+  "description": "Shinobi no Sho para Foundry VTT v14 — v2.22.0: regra de tamanho automatizada (LB p. 271–272) — o tamanho efetivo (base + Baika, Forma Bijuu, Monstro de Água ou Yamata) recalcula alcance CC, deslocamento, Furtividade, Intimidar, Vitalidade (só aumento permanente) e dano (bônus de Força vale para o dano, não para o CC); +1 em CC e CD por 2 categorias ao atacar alvo maior; não dá para bloquear ataques de inimigos 2+ categorias maiores; manobras especiais com o tamanho do alvo mirado já preenchido; Baika no Jutsu como modo (Nv 4 Grande, Nv 5 Enorme, Nv 6 Imenso), Nikudan Sensha, Bunbun Baika e Choudan Bakugeki com uso no HUD; Monstro de Água, Yamata no Jutsu e Modo Chou como modos; Membros de Ferro (Jiton II), Golem de Pedra (Jinton) e Montaria de Argila (Kibaku Nendo) com uso no HUD; Divisão Animal do Cachorro Quimera. Nenhuma regra muda.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.21.0/shinobi-no-sho-v2.21.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.22.0/shinobi-no-sho-v2.22.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -234,5 +234,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.21.0"
+  "version": "2.22.0"
 }

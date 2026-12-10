@@ -61,6 +61,29 @@
   {{#if (eq m.id "shikigamiNoMai")}}
   <p class="ajuda">{{localize "SHINOBI.Hud.PontosKami"}}: {{m.pkAtual}}/{{m.pkMax}}</p>
   {{/if}}
+  {{!-- v2.22.0 — Baika no Jutsu (LB p. 151–152): o jogador escolhe o
+       tamanho antes de ativar; quando ativo, mostra o tamanho em uso. --}}
+  {{#if (eq m.id "baika")}}
+  {{#if m.ativo}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.TamanhoAtual"}}: {{m.tamanhoAtualNome}}</p>
+  {{else}}
+  {{#if m.tamanhosDisponiveis.length}}
+  <div class="item">
+    <label>{{localize "SHINOBI.Hud.TamanhoBaika"}}
+      <select data-modo-tamanho>
+        {{#each m.tamanhosDisponiveis as |t|}}<option value="{{t.tamanhoId}}">{{t.nome}} ({{t.custoChakra}} {{localize "SHINOBI.Chakra"}})</option>{{/each}}
+      </select>
+    </label>
+    <span class="ajuda">{{localize "SHINOBI.Hud.BaikaNivel"}}: {{m.nivelBaika}}</span>
+  </div>
+  {{else}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.BaikaSemTamanho"}}</p>
+  {{/if}}
+  {{/if}}
+  {{/if}}
+  {{#if (eq m.id "yamataNoJutsu")}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.YamataNivel"}}: {{m.nivel}}</p>
+  {{/if}}
   {{#if (eq m.id "jinchuuriki")}}
   <p class="ajuda">{{localize "SHINOBI.Hud.ModoJinchuurikiNota"}}</p>
   {{else}}

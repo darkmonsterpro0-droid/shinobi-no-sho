@@ -697,9 +697,13 @@
       <li>{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{system.derivados.iniciativaBonus}} (Agilidade + Prontidão)
         <button type="button" data-action="rollIniciativa">{{localize "SHINOBI.RolarIniciativa"}}</button>
       </li>
-      <li>{{localize "SHINOBI.Deslocamento"}}: {{system.derivados.deslocamento}} m (10 m + Agilidade ÷ 2)</li>
-      <li>{{localize "SHINOBI.AlcanceCC"}}: {{system.derivados.alcanceCC}} m ({{system.tamanho}} — LB p. 271–272)</li>
-      <li>{{localize "SHINOBI.Tamanho"}}: {{system.tamanho}} · {{localize "SHINOBI.Dureza"}}: {{system.recursos.dureza}}{{#if system.derivados.durezaCorpo.valor}} + {{system.derivados.durezaCorpo.valor}} ({{#each system.derivados.durezaCorpo.fontes}}{{nome}}{{#unless @last}}, {{/unless}}{{/each}}){{/if}} · {{#if system.derivados.sensorAtivo}}{{localize "SHINOBI.Sensor"}}{{else}}{{localize "SHINOBI.NaoSensor"}}{{/if}}</li>
+      <li>{{localize "SHINOBI.Deslocamento"}}: {{system.derivados.deslocamento}} m (10 m + Agilidade ÷ 2{{#if system.derivados.tamanho}} · {{localize "SHINOBI.Tamanho"}}: {{system.derivados.tamanho.ajustes.deslocamento}}{{/if}})</li>
+      <li>{{localize "SHINOBI.AlcanceCC"}}: {{system.derivados.alcanceCC}} m ({{system.derivados.tamanho.efetivoNome}} — LB p. 271–272)</li>
+      <li>{{localize "SHINOBI.Tamanho"}}: {{system.tamanho}}{{#if system.derivados.tamanho.temporario}} → {{system.derivados.tamanho.efetivoNome}} ({{#if (eq system.derivados.tamanho.temporario.origem "baika")}}{{localize "SHINOBI.Hud.Baika"}}{{else if (eq system.derivados.tamanho.temporario.origem "formaBijuu")}}{{localize "SHINOBI.Hud.FormaBijuu"}}{{else if (eq system.derivados.tamanho.temporario.origem "monstroDeAgua")}}{{localize "SHINOBI.Hud.MonstroDeAgua"}}{{else if (eq system.derivados.tamanho.temporario.origem "yamata")}}{{localize "SHINOBI.Hud.Yamata"}}{{else}}{{system.derivados.tamanho.temporario.origem}}{{/if}}){{/if}} · {{localize "SHINOBI.Dureza"}}: {{system.recursos.dureza}}{{#if system.derivados.durezaCorpo.valor}} + {{system.derivados.durezaCorpo.valor}} ({{#each system.derivados.durezaCorpo.fontes}}{{nome}}{{#unless @last}}, {{/unless}}{{/each}}){{/if}} · {{#if system.derivados.sensorAtivo}}{{localize "SHINOBI.Sensor"}}{{else}}{{localize "SHINOBI.NaoSensor"}}{{/if}}</li>
+      {{!-- v2.22.0 — Ajustes da tabela de tamanho (LB p. 271–272) que o sistema aplica: Força/Vigor (dano e Vitalidade quando permanente), Furtividade e Intimidar. --}}
+      {{#if system.derivados.tamanho}}
+      <li>{{localize "SHINOBI.Hud.AjustesTamanho"}}: Força/Vigor {{#if (gt system.derivados.tamanho.ajustes.forcaVigor 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.forcaVigor}} · Furtividade {{#if (gt system.derivados.tamanho.ajustes.furtividade 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.furtividade}} · {{localize "SHINOBI.Hud.Intimidar"}} {{#if (gt system.derivados.tamanho.ajustes.intimidar 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.intimidar}}</li>
+      {{/if}}
       <li>{{localize "SHINOBI.Absorcao"}}: {{system.recursos.absorcao.value}} / {{system.recursos.absorcao.max}}</li>
       <li>{{localize "SHINOBI.DifEsquiva"}}: 9 + ESQ = {{difEsquiva}}</li>
       <li>{{localize "SHINOBI.FaixaVitalidade"}}: <strong>{{faixaVitalidade}}</strong></li>
@@ -871,7 +875,7 @@
       </label>
     </div>
     {{#if derivadosMarionete}}
-    <p class="ajuda">{{localize "SHINOBI.Kugutsu.AbsorcaoMax"}}: {{derivadosMarionete.absorcaoMax}} · {{localize "SHINOBI.Kugutsu.DurezaCorpo"}}: {{derivadosMarionete.durezaCorpo}} · {{localize "SHINOBI.Kugutsu.AlcanceControle"}}: {{derivadosMarionete.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}}: {{derivadosMarionete.alcanceAtaque}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}}: {{derivadosMarionete.deslocamento}} m · {{localize "SHINOBI.Kugutsu.DanoBase"}}: {{derivadosMarionete.danoBase}} (H2 p. 85–91)</p>
+    <p class="ajuda">{{localize "SHINOBI.Kugutsu.AbsorcaoMax"}}: {{derivadosMarionete.absorcaoMax}} · {{localize "SHINOBI.Kugutsu.DurezaCorpo"}}: {{derivadosMarionete.durezaCorpo}} · {{localize "SHINOBI.Kugutsu.AlcanceControle"}}: {{derivadosMarionete.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}}: {{derivadosMarionete.alcanceAtaque}} m · {{localize "SHINOBI.AlcanceCC"}}: {{derivadosMarionete.alcanceCC}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}}: {{derivadosMarionete.deslocamento}} m · {{localize "SHINOBI.Kugutsu.DanoBase"}}: {{derivadosMarionete.danoBase}} (H2 p. 85–91; LB p. 271–272)</p>
     {{#if derivadosMarionete.inutilizavel}}<p class="ajuda"><strong>{{localize "SHINOBI.Kugutsu.Inutilizavel"}}</strong></p>{{/if}}
     {{/if}}
     <h3>{{localize "SHINOBI.Kugutsu.Dispositivos"}}</h3>
