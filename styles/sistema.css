@@ -240,11 +240,38 @@
  * v2.12.0 — ROLAGEM: o ApplicationV2 não rola o conteúdo sozinho.
  * A ficha usa altura total (height: 100%) e o corpo da aba
  * (.sheet-body) é o único rolável; título, cabeçalho, recursos e
- * abas ficam fixos (flex: 0 0 auto). O .window-content fica com
- * overflow escondido para não haver duas barras de rolagem. A ficha
- * de item não tem .sheet-body — o próprio formulário rola. */
+ * abas ficam fixos (flex: 0 0 auto). A ficha de item não tem
+ * .sheet-body — o próprio formulário rola.
+ * v2.13.1 — POR QUE A v2.12.0 FALHOU AO VIVO: o flex estava certo,
+ * mas o chrome fixo era alto demais para a janela de 700px — título
+ * (~31px) + cabeçalho (120px) + recursos em grade (~230px: as duas
+ * barras + o bloco do In'yu + faixa + linha de tamanho, que quebravam
+ * em várias linhas nas colunas estreitas de 280px) + abas em 4 linhas
+ * (~150px) ≈ 530px de ~658px de área útil, e com a ajuda do In'yu
+ * quebrando em 3 linhas o corpo ficava com ~0px: conteúdo no DOM,
+ * mas sem área para rolar (a roda sobre cabeçalho/abas não rola o
+ * corpo e o PageDown não o alcança). Correção em 3 camadas: (1) o
+ * chrome foi encolhido — In'yu, faixa e linha de tamanho saíram do
+ * cabeçalho fixo para a aba Combate (dentro do corpo rolável) e o
+ * retrato/abas foram compactados; (2) a janela padrão baixou para
+ * 680px, cabendo em viewport 1024×768 com a alça de redimensionar
+ * visível; (3) o .window-content virou rolável (overflow-y: auto)
+ * como SEGURANÇA: em operação normal o formulário tem height: 100%
+ * e preenche exatamente o .window-content, então só o .sheet-body
+ * rola e o cabeçalho/abas ficam fixos; se a cadeia de flex falhar
+ * por qualquer motivo (ex.: CSS do núcleo diferente), a ficha
+ * inteira rola em vez de cortar o conteúdo — nada fica inalcançável.
+ * A alternativa descartada na v2.12.0 (rolar só o .window-content)
+ * continua descartada como comportamento principal, pelos mesmos
+ * motivos; aqui ele é só o fallback. */
 .shinobi-no-sho.sheet .window-content {
-  overflow: hidden;
+  overflow-y: auto;
+}
+
+/* v2.13.1 — A janela não pode encolher abaixo do usável: com menos
+ * de ~540px o corpo some mesmo com o chrome compactado. */
+.shinobi-no-sho.sheet {
+  min-height: 540px;
 }
 
 .shinobi-no-sho.sheet .shinobi-sheet,
@@ -285,7 +312,7 @@
   text-transform: uppercase;
   text-align: center;
   letter-spacing: 0.2em;
-  padding: 6px 8px;
+  padding: 5px 8px;
   font-size: 1rem;
 }
 
@@ -294,13 +321,13 @@
   display: flex;
   gap: 12px;
   align-items: flex-start;
-  padding: 12px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--ficha-preto);
 }
 
 .shinobi-no-sho.sheet .profile-img {
-  width: 96px;
-  height: 96px;
+  width: 80px;
+  height: 80px;
   object-fit: cover;
   border: 1px solid var(--ficha-preto);
   border-radius: 0;
@@ -433,15 +460,15 @@
 
 .shinobi-no-sho.sheet .sheet-tabs button {
   flex: 1 1 auto;
-  min-width: 88px;
-  min-height: 36px;
-  padding: 6px 10px;
+  min-width: 80px;
+  min-height: 32px;
+  padding: 5px 8px;
   background: var(--ficha-linha);
   color: var(--ficha-texto);
   border: 1px solid var(--ficha-preto);
   border-bottom: none;
   border-radius: 0;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   text-transform: uppercase;
   white-space: nowrap;
 }

@@ -48,6 +48,20 @@ Hooks.once("init", () => {
   // Iniciativa: 1d8 + Agilidade + Prontidão (LB p. 253).
   CONFIG.Combat.initiative = { formula: INITIATIVE_FORMULA, decimals: 2 };
 
+  // v2.13.1 — Retrato padrão do sistema: atores criados sem imagem
+  // (ou com o retrato padrão do núcleo) recebem o retrato incluído
+  // no pacote (assets/retrato-padrao.svg). No primeiro teste ao vivo
+  // o retrato não carregou em nenhuma ficha; o asset do pacote é
+  // servido pelo mesmo caminho dos estilos do sistema (que carregam),
+  // então não depende do caminho de ícones do núcleo. Atores com
+  // imagem própria ou vindos de compêndio (que já trazem a sua) não
+  // são tocados.
+  Hooks.on("preCreateActor", (actor, data) => {
+    if (!data.img || data.img === "icons/svg/mystery-man.svg") {
+      data.img = "systems/shinobi-no-sho/assets/retrato-padrao.svg";
+    }
+  });
+
   // Condições do sistema (LB p. 275–278) — v14: chaveado por id,
   // adicionar por id, nunca substituir o array inteiro.
   // TODO: ícones próprios por condição — por enquanto, ícone genérico

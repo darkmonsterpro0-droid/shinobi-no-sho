@@ -695,5 +695,19 @@
     "ClasPorLivro": "Clãs por livro",
     "Livro": "Livro",
     "Atualizacao": "Atualização"
+  },
+  "TYPES": {
+    "Actor": {
+      "shinobi": "Shinobi",
+      "npc": "NPC",
+      "invocacao": "Invocação",
+      "marionete": "Marionete"
+    },
+    "Item": {
+      "jutsu": "Jutsu",
+      "equipamento": "Equipamento",
+      "talento": "Talento",
+      "hijutsu": "Hijutsu"
+    }
   }
 }

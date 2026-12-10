@@ -1,5 +1,29 @@
 # packs/ — Compêndios do sistema
 
+## Organização em pastas (v2.13.0)
+
+Na barra de Compendium do Foundry os 15 compêndios aparecem
+organizados em pastas, declaradas em `system.json > packFolders`
+(campo oficial do Foundry v14). Nenhum compêndio mudou de nome,
+tipo ou conteúdo — só a pasta onde aparece:
+
+- **Livros**
+  - **Hijutsus** — `hijutsus-livro-basico`, `hijutsus-guia-avancado`,
+    `hijutsus-hijutsus-4-1b`, `hijutsus-hijutsus-vol-2`
+  - **Poderes Básicos** — `jutsus`, `poderes-comuns`
+- **Aptidões**
+  - **Aptidões de Combate** — `aptidoes-combate`
+  - **Aptidões de Técnica** — `aptidoes-kugutsu`, `saika-ikki`
+- **Equipamentos** — `armas`, `armas-fogo`, `equipamentos`,
+  `ferramentas-utilitarias`
+- **Invocações e Marionetes** — `kuchiyose`, `kugutsu`
+
+Atenção: o Foundry só aplica o `packFolders` uma vez por mundo.
+Em mundos novos as pastas aparecem sozinhas; em mundos que já
+usavam o sistema, o mestre precisa redefinir a configuração de
+compêndios uma vez — ver o CHANGELOG da v2.13.0 no README (o
+comando do console e a alternativa sem comando).
+
 - `kugutsu.db` — v1.7.0. Compêndio de Atores do tipo `marionete`
   (declarado em `system.json > packs`): os 3 exemplos do livro
   (Ofensiva, Equilibrada, Suporte — H2 p. 102) do catálogo

@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.12.0: Auditoria completa + correções + refinamento de design/UX — ficha com rolagem (cabeçalho e abas fixos, só o corpo rola), correção do erro que derrubava os valores derivados (alcance CC vazio), campo do In'yu Shoumetsu reorganizado e feedback de clique nos botões.",
+  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.13.1: Correções do primeiro teste ao vivo — ficha com altura e rolagem de verdade (chrome compactado, janela redimensionável), rótulos em português mesmo com o núcleo em inglês (lang/en.json de fallback + TYPES), retrato padrão incluído no pacote e HUD com altura definida.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.12.0/shinobi-no-sho-v2.12.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.13.1/shinobi-no-sho-v2.13.1.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -51,12 +51,98 @@
   "initiative": "1d8 + @atributos.agi.valor + @pericias.prontidao.valor",
   "languages": [
     {
+      "lang": "en",
+      "name": "English",
+      "path": "lang/en.json"
+    },
+    {
       "lang": "pt-BR",
       "name": "Português (Brasil)",
       "path": "lang/pt-BR.json"
     }
   ],
   "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/system.json",
+  "packFolders": [
+    {
+      "name": "Livros",
+      "sorting": "a",
+      "color": "#1F4E79",
+      "packs": [],
+      "folders": [
+        {
+          "name": "Hijutsus",
+          "sorting": "a",
+          "color": "#1F4E79",
+          "packs": [
+            "hijutsus-livro-basico",
+            "hijutsus-guia-avancado",
+            "hijutsus-hijutsus-4-1b",
+            "hijutsus-hijutsus-vol-2"
+          ],
+          "folders": []
+        },
+        {
+          "name": "Poderes Básicos",
+          "sorting": "a",
+          "color": "#1F4E79",
+          "packs": [
+            "jutsus",
+            "poderes-comuns"
+          ],
+          "folders": []
+        }
+      ]
+    },
+    {
+      "name": "Aptidões",
+      "sorting": "a",
+      "color": "#38761D",
+      "packs": [],
+      "folders": [
+        {
+          "name": "Aptidões de Combate",
+          "sorting": "a",
+          "color": "#38761D",
+          "packs": [
+            "aptidoes-combate"
+          ],
+          "folders": []
+        },
+        {
+          "name": "Aptidões de Técnica",
+          "sorting": "a",
+          "color": "#38761D",
+          "packs": [
+            "aptidoes-kugutsu",
+            "saika-ikki"
+          ],
+          "folders": []
+        }
+      ]
+    },
+    {
+      "name": "Equipamentos",
+      "sorting": "a",
+      "color": "#595959",
+      "packs": [
+        "armas",
+        "armas-fogo",
+        "equipamentos",
+        "ferramentas-utilitarias"
+      ],
+      "folders": []
+    },
+    {
+      "name": "Invocações e Marionetes",
+      "sorting": "a",
+      "color": "#E69138",
+      "packs": [
+        "kuchiyose",
+        "kugutsu"
+      ],
+      "folders": []
+    }
+  ],
   "packs": [
     {
       "label": "Jutsus",
@@ -142,5 +228,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.12.0"
+  "version": "2.13.1"
 }

@@ -35,7 +35,7 @@ const { ActorSheetV2 } = foundry.applications.sheets;
 export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["shinobi-no-sho", "sheet", "actor"],
-    position: { width: 780, height: 700 },
+    position: { width: 780, height: 680 },
     window: { resizable: true },
     actions: {
       setTab: ShinobiSheet.#onSetTab,

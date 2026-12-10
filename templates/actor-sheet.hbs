@@ -50,12 +50,6 @@
     {{#if system.derivados.exaustoChakraZero}}
     <p class="faixa-vitalidade">{{localize "SHINOBI.ExaustoChakraZero"}}</p>
     {{/if}}
-    <div class="campo-ultimo-dano">
-      <label for="ultimo-dano">{{localize "SHINOBI.UltimoDanoRecebido"}}</label>
-      <input id="ultimo-dano" name="system.recursos.ultimoDanoRecebido" type="number" min="0" step="1" value="{{system.recursos.ultimoDanoRecebido}}" />
-      <p class="ajuda">{{localize "SHINOBI.UltimoDanoRecebidoAjuda"}}</p>
-    </div>
-    <p class="faixa-vitalidade">{{localize "SHINOBI.FaixaVitalidade"}}: <strong>{{faixaVitalidade}}</strong></p>
     {{#if system.recursos.absorcao.max}}
     <div class="recurso recurso-absorcao">
       <span class="recurso-nome">{{localize "SHINOBI.Absorcao"}}</span>
@@ -86,7 +80,6 @@
       </div>
     </div>
     {{/if}}
-    <p class="ajuda">{{localize "SHINOBI.Tamanho"}}: {{system.tamanho}} · {{localize "SHINOBI.AlcanceCC"}}: {{system.derivados.alcanceCC}} m · {{localize "SHINOBI.Dureza"}}: {{system.recursos.dureza}}{{#if system.derivados.durezaCorpo.valor}} + {{system.derivados.durezaCorpo.valor}} ({{#each system.derivados.durezaCorpo.fontes}}{{nome}}{{#unless @last}}, {{/unless}}{{/each}}){{/if}} · {{#if system.derivados.sensorAtivo}}{{localize "SHINOBI.Sensor"}}{{else}}{{localize "SHINOBI.NaoSensor"}}{{/if}}</p>
   </section>
 
   <nav class="sheet-tabs" role="tablist" aria-label="{{localize "SHINOBI.Sheet.Shinobi"}}">
@@ -705,11 +698,21 @@
       </li>
       <li>{{localize "SHINOBI.Deslocamento"}}: {{system.derivados.deslocamento}} m (10 m + Agilidade ÷ 2)</li>
       <li>{{localize "SHINOBI.AlcanceCC"}}: {{system.derivados.alcanceCC}} m ({{system.tamanho}} — LB p. 271–272)</li>
+      <li>{{localize "SHINOBI.Tamanho"}}: {{system.tamanho}} · {{localize "SHINOBI.Dureza"}}: {{system.recursos.dureza}}{{#if system.derivados.durezaCorpo.valor}} + {{system.derivados.durezaCorpo.valor}} ({{#each system.derivados.durezaCorpo.fontes}}{{nome}}{{#unless @last}}, {{/unless}}{{/each}}){{/if}} · {{#if system.derivados.sensorAtivo}}{{localize "SHINOBI.Sensor"}}{{else}}{{localize "SHINOBI.NaoSensor"}}{{/if}}</li>
       <li>{{localize "SHINOBI.Absorcao"}}: {{system.recursos.absorcao.value}} / {{system.recursos.absorcao.max}}</li>
       <li>{{localize "SHINOBI.DifEsquiva"}}: 9 + ESQ = {{difEsquiva}}</li>
       <li>{{localize "SHINOBI.FaixaVitalidade"}}: <strong>{{faixaVitalidade}}</strong></li>
       <li>{{localize "SHINOBI.Manobras.Postura"}}: {{#if (eq system.postura "defensiva")}}{{localize "SHINOBI.Hud.PosturaDefensiva"}}{{else if (eq system.postura "defesaTotal")}}{{localize "SHINOBI.Hud.PosturaDefesaTotal"}}{{else}}{{localize "SHINOBI.Hud.PosturaNenhuma"}}{{/if}}</li>
     </ul>
+    {{!-- v2.13.1 — O campo do In'yu Shoumetsu saiu do cabeçalho fixo
+         (onde estourava a altura da janela) e veio para a aba Combate,
+         dentro do corpo rolável: é informação de combate (dano sofrido),
+         não precisa ficar sempre visível. Mesmo campo e mesma função. --}}
+    <div class="campo-ultimo-dano">
+      <label for="ultimo-dano">{{localize "SHINOBI.UltimoDanoRecebido"}}</label>
+      <input id="ultimo-dano" name="system.recursos.ultimoDanoRecebido" type="number" min="0" step="1" value="{{system.recursos.ultimoDanoRecebido}}" />
+      <p class="ajuda">{{localize "SHINOBI.UltimoDanoRecebidoAjuda"}}</p>
+    </div>
     <h3>{{localize "SHINOBI.HabilidadesCombate"}}</h3>
     <ul class="habilidade-list">
       {{#each habilidades as |hab|}}

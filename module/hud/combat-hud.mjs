@@ -91,7 +91,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "shinobi-combat-hud",
     classes: ["shinobi-no-sho", "combat-hud"],
-    position: { width: 380, top: 100, left: 100 },
+    position: { width: 380, height: 600, top: 100, left: 100 },
     window: { title: "SHINOBI.Hud.Titulo", resizable: true, minimizable: true },
     actions: {
       gastarAcao: CombatHud.#onGastarAcao,
@@ -278,6 +278,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     hud.setActor(actor);
     CombatHud.instance = hud;
     await hud.render(true);
+    // v2.13.1 — sempre para frente: no teste ao vivo o HUD abriu
+    // atrás de outra janela e os botões ficaram "cobertos" (o clique
+    // caía na janela de cima). Sem altura definida o HUD também
+    // crescia além da viewport; agora tem altura 600 (ver
+    // DEFAULT_OPTIONS) e o conteúdo rola dentro dele.
+    hud.bringToFront();
     return hud;
   }
 

@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.12.0 — Auditoria completa + correções + refinamento de design/UX
+**Versão:** 2.13.0 — Compêndios organizados em pastas na barra lateral do Foundry
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -50,7 +50,11 @@ incremento **Hijutsus e clãs divididos por livro** (os 45 hijutsus e
 19 clãs organizados por livro-fonte — Livro Básico 4.1.b, Guia
 Avançado (10 Anos), Livro de Hijutsus 4.1.b e Livro de Hijutsus Vol
 2 (2026) — em 4 compêndios; atualizações posteriores, como o
-Tensai, como UMA só entrada, com a versão atualizada valendo).
+Tensai, como UMA só entrada, com a versão atualizada valendo) +
+incremento **Pastas de compêndio** (os 15 compêndios organizados em
+4 pastas na barra lateral do Foundry — Livros, Aptidões,
+Equipamentos e Invocações e Marionetes; nenhum compêndio foi
+renomeado, removido ou duplicado; nenhuma regra muda).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
 
 incremento **Hijutsus e clãs divididos por livro** (os 45 hijutsus e
@@ -80,6 +84,50 @@ mostrados na ficha e no HUD, e validação de nível como aviso;
 35 dos 63 TODOs fechados, 28 permanecem porque a regra não
 consta — LB, GAS, H1, H2).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.13.1 (correção dos defeitos do primeiro teste ao vivo)
+
+**Contexto:** primeiro teste ao vivo no Foundry (mundo "sns teste", Foundry VTT v14 Build 370, como "mestre 2" [GM], sistema na v2.12.0 — as pastas da v2.13.0 ainda não estavam no servidor, por isso a lista plana de compêndios NÃO é bug). O teste encontrou 4 defeitos; todos corrigidos aqui. Nenhuma regra muda.
+
+**1. GRAVE — ficha com altura fixa, sem redimensionar, conteúdo inalcançável.**
+Sintoma ao vivo: a janela abria com ~695 px de altura e sem alça de redimensionamento; cabeçalho + 13 abas em 4 linhas ocupavam toda a altura, restando 0 px para o conteúdo das abas (que existia no DOM, mas era inalcançável — roda do mouse, PageDown e arrastar a borda não adiantavam; a linha da aba CONFIGURAÇÕES aparecia cortada pela borda). Causa raiz: o flex da v2.12.0 estava certo, mas o chrome fixo era alto demais para a janela de 700 px — título (~31 px) + cabeçalho (120 px) + recursos em grade (~230 px: as duas barras + bloco do In'yu + faixa + linha de tamanho, que quebravam em várias linhas nas colunas estreitas de 280 px) + abas em 4 linhas (~150 px) ≈ 530 px de ~658 px de área útil, e com a ajuda do In'yu quebrando em 3 linhas o corpo ficava com ~0 px: sem área para rolar, a roda sobre cabeçalho/abas não rola o corpo e o PageDown não o alcança. Correção em 3 camadas: (a) o chrome foi encolhido — o campo do In'yu Shoumetsu, a faixa de Vitalidade e a linha Tamanho/Alcance/Dureza/Sensor saíram do cabeçalho fixo e foram para a aba Combate (dentro do corpo rolável; a faixa e o alcance já existiam lá como itens do resumo — agora a informação está completa sem duplicar o cabeçalho), o retrato baixou de 96 px para 80 px e as abas foram compactadas (32 px de altura, 80 px de largura mínima); (b) a janela padrão baixou de 700 px para 680 px de altura, cabendo em viewport 1024×768 com a alça de redimensionar visível (a janela já era `resizable: true` — a alça ficava fora da tela quando a janela era maior que o viewport); (c) o `.window-content` virou rolável (`overflow-y: auto`) como SEGURANÇA: em operação normal o formulário tem `height: 100%` e preenche exatamente o `.window-content`, então só o `.sheet-body` rola e cabeçalho/abas ficam fixos; se a cadeia de flex falhar por qualquer motivo, a ficha inteira rola em vez de cortar o conteúdo — nada fica inalcançável. A janela ganhou ainda `min-height: 540px` para não encolher abaixo do usável. A ficha de item usa o mesmo fallback (o formulário dela já rolava). O HUD ganhou altura definida (600 px, antes sem altura — crescia além da viewport) e o `show()` agora sempre traz o HUD para frente (`bringToFront()`), porque no teste ele abriu atrás de outra janela e os botões ficaram "cobertos".
+
+**2. Localização quebrada — chaves i18n cruas em toda a ficha.**
+Sintoma ao vivo: quase todos os rótulos apareciam como chaves cruas (`SHINOBI.Vitalidade`, `SHINOBI.Chakra`, `SHINOBI.Atual`, `SHINOBI.Maximo`, `SHINOBI.Tabs.*`, `SHINOBI.Config.*`) e o título da janela como `TYPES.Actor.shinobi: Actor` — enquanto os textos fixos em português apareciam certos. Causa raiz: o mundo/núcleo estava em inglês ("en", o padrão do Foundry) e o sistema só declarava `lang/pt-BR.json` em `system.json > languages` — o Foundry carrega o arquivo de idioma do sistema conforme o idioma do núcleo, e sem arquivo para "en" nenhum arquivo do sistema era carregado (a checagem da v2.12.0 — 641 chaves, 0 faltando — era estática e não testava o carregamento). Correção: novo `lang/en.json` (conteúdo idêntico ao `pt-BR.json` — o sistema continua em pt-BR; o `en.json` é o arquivo de fallback que o Foundry exige, então os rótulos aparecem em português qualquer que seja o idioma do núcleo) declarado em `system.json > languages`, e chaves `TYPES.Actor` (shinobi, npc, invocacao, marionete) e `TYPES.Item` (jutsu, equipamento, talento, hijutsu) adicionadas aos dois arquivos — o título da janela passa a ser "Shinobi: Actor" em vez de `TYPES.Actor.shinobi: Actor`. Fontes: Community Wiki (Localization) e API v12 (`Localization._fallback` / `has(key, fallback=true)`): sem `en.json` não há fallback para as chaves do sistema.
+
+**3. Retrato do ator quebrado (96×96) em todas as fichas.**
+Sintoma ao vivo: a imagem de retrato falhava em todas as fichas (ícone de imagem quebrada), no ator "Actor" e na invocação "Sapos" do compêndio. Causa raiz (parcialmente confirmada): os atores do compêndio usavam `icons/svg/aura.svg` e os atores criados no mundo usam o padrão do núcleo (`icons/svg/mystery-man.svg`) — ambos existem no núcleo (verificado: `icons/svg/aura.svg` é carregado pelo Foundry; `DEFAULT_TOKEN = "icons/svg/mystery-man.svg"`), então o caminho em si não estava errado; sem acesso ao console do navegador no ambiente de teste não foi possível provar se a falha era do servidor/túnel ao servir `icons/*` ou do documento. Correção (não depende mais do núcleo): novo asset incluído no pacote, `assets/retrato-padrao.svg` (silhueta preta sobre bege, identidade da planilha, verificado dentro do zip); os 26 atores dos compêndios (23 Kuchiyose + 3 Kugutsu) passaram a apontar para ele; e um hook `preCreateActor` faz atores criados sem imagem (ou com o padrão do núcleo) receberem o retrato do pacote. Atores que já existem no mundo de teste com o retrato quebrado NÃO mudam sozinhos — o mestre corrige uma vez no console (F12, como GM): `game.actors.forEach(a => { if (!a.img || a.img === "icons/svg/mystery-man.svg" || a.img === "icons/svg/aura.svg") a.update({ img: "systems/shinobi-no-sho/assets/retrato-padrao.svg" }); });` (ou troca a imagem na ficha, uma a uma).
+
+**4. Painel de condições do HUD inalcançável.**
+Sintoma ao vivo: nenhum painel dedicado de condições foi alcançável (só o campo Postura e menções nos textos das manobras). Causa: o painel EXISTE (`templates/hud/condicoes.hbs`, parte `condicoes` do HUD, com os 28 botões de condição + débito de Sangrando) — estava inalcançável pelo mesmo problema de altura/rolagem do item 1. Com a altura definida (600 px) e o `.window-content` rolável do HUD, o painel fica alcançável rolando o HUD. Nenhum painel novo foi criado.
+
+**O que NÃO é bug (não mexido):** compêndios em lista plana no servidor de teste — o servidor estava na v2.12.0; as pastas são da v2.13.0 (ver CHANGELOG v2.13.0 para o passo manual do mestre). Chakra máximo 10/10 com ESP 0 está correto (10 + 3×0). Não há ator Sasuke de exemplo nesse mundo; nenhum ator de exemplo foi criado.
+
+**Verificação:** `test-v2131.mjs` — confere as opções de janela da ficha/HUD (redimensionável, alturas 680/600), a estrutura flex/overflow com o fallback do `.window-content`, as abas e o retrato compactados, o campo do In'yu dentro do corpo rolável (aba Combate) e fora do cabeçalho fixo, `lang/en.json` declarado e idêntico ao `pt-BR.json` com todas as chaves `localize` usadas resolvidas nos dois arquivos (incluindo `TYPES`), o retrato padrão existindo no pacote e os 26 atores de compêndio apontando para ele, a parte `condicoes` do HUD existindo com handler, e a regressão da v2.13.0 (execução real de `prepareDerivedData()` + Sasuke + `packFolders` com os 15 compêndios). `node --check` nos `.mjs` alterados; JSONs validados. Console do navegador não pôde ser aberto no ambiente de teste — reteste ao vivo pendente (ver teste de 5 passos abaixo).
+
+## CHANGELOG — v2.13.0 (compêndios organizados em pastas na barra lateral)
+
+**O que mudou:** os 15 compêndios, que apareciam todos soltos numa lista plana na barra de Compendium, agora aparecem organizados em 4 pastas, com 2 subpastas em Livros e 2 em Aptidões — divisão pedida pelo usuário (livros: Hijutsus e poderes básicos; aptidões: de combate, de técnica e shinobi; o restante completado por bom senso). Nenhum compêndio foi renomeado, removido ou duplicado: `name`, `type` e `label` de todos os 15 continuam iguais; nenhuma regra do sistema muda. A organização é declarada em `system.json > packFolders` (campo oficial do Foundry v14 — `PackFolderData`, API v14: cada pasta tem `name`, `sorting` (`"a"` = alfabética), `color` e `packs`, com subpastas aninhadas em `folders`, até 3 níveis). As cores seguem a identidade da planilha: Livros azul-marinho `#1F4E79`, Aptidões verde-escuro `#38761D`, Equipamentos cinza-escuro `#595959`, Invocações e Marionetes laranja `#E69138`.
+
+**Árvore final (pasta → compêndios):**
+- **Livros**
+  - **Hijutsus** — Hijutsus — Livro Básico 4.1.b; Hijutsus — Guia Avançado (10 Anos); Hijutsus — Livro de Hijutsus 4.1.b; Hijutsus — Livro de Hijutsus Vol 2 (2026)
+  - **Poderes Básicos** — Jutsus; Poderes Comuns (Livro Básico)
+- **Aptidões**
+  - **Aptidões de Combate** — Aptidões de Combate
+  - **Aptidões de Técnica** — Aptidões de Kugutsu; Saika Ikki
+- **Equipamentos** — Equipamentos; Tabela de Armas (Livro Básico p. 137–138); Armas de Fogo; Ferramentas Utilitárias
+- **Invocações e Marionetes** — Espécies de Kuchiyose; Marionetes (exemplos)
+
+**Decisões de organização (completando o "etc." do pedido):**
+- **Sem pasta "Shinobi" dentro de Aptidões:** o pedido listava "Aptidões de combate, de técnica, shinobi etc.", mas não existe nenhum compêndio de aptidões gerais de shinobi — as aptidões do sistema já estão todas em Aptidões de Combate, Aptidões de Técnica (Kugutsu e Saika Ikki) ou dentro dos hijutsus. Criar a pasta vazia só para cumprir o nome deixaria uma pasta sem nada dentro; se um compêndio de aptidões gerais surgir numa versão futura, a pasta é criada na hora.
+- **"Aptidões de Técnica" = Kugutsu + Saika Ikki:** as duas são aptidões restritas de uma técnica (marionetes e armas de fogo, respectivamente), não aptidões de combate gerais — por isso ficam separadas de Aptidões de Combate. A Aptidão de Kugutsu não foi para "Invocações e Marionetes" porque o compêndio é de aptidões (talentos), não de atores.
+- **"Aptidões de Combate" com um só compêndio:** a pasta foi mantida mesmo com um único compêndio porque o usuário pediu a divisão explicitamente e porque é o lugar natural de futuras aptidões de combate (ex.: as 8 aptidões novas da v2.9.0 já caíram nesse compêndio).
+- **Equipamentos e Invocações e Marionetes sem subpastas:** com 4 e 2 compêndios, respectivamente, subdividir só criaria pastas de um item — a pasta única já organiza o suficiente.
+
+**ATENÇÃO — mundos já existentes (o do Ricardo, por exemplo):** o Foundry só aplica o `packFolders` do manifesto **uma vez por mundo**, na primeira vez que o sistema é carregado naquele mundo. Em mundos novos as pastas aparecem sozinhas. Em mundos que já usavam o sistema, atualizar para a v2.13.0 **não move os compêndios sozinho** — o mestre precisa redefinir a configuração de compêndios uma vez, assim (como GM, no console do Foundry, F12): `game.settings.set("core", "compendiumConfiguration", {});` e depois **atualizar a página duas vezes** (esperar a primeira atualização terminar por completo antes da segunda). Isso restaura a organização padrão do manifesto — inclusive as pastas novas. Aviso: esse comando descarta qualquer organização manual que o mestre tenha feito na barra de Compendium (pastas criadas à mão ou pacotes arrastados). Alternativa sem comando: o GM cria as 4 pastas à mão na barra de Compendium (botão direito → Criar Pasta) e arrasta cada compêndio para a sua pasta — o resultado é o mesmo e não apaga nada.
+
+**Verificação:** `test-v2130.mjs` — confere os 15 compêndios com os mesmos `name`/`type`/`label` da v2.12.0 e arquivos `.db` existentes e válidos, cada compêndio na pasta esperada conforme a árvore acima, nenhuma pasta vazia, nenhuma duplicata de `name`, cores hex válidas, ordenação alfabética e a regressão da v2.12.0 (execução real de `prepareDerivedData()` + Sasuke). `node --check` nos `.mjs` alterados; JSONs validados. Não testado ao vivo no Foundry.
 
 ## CHANGELOG — v2.12.0 (auditoria completa + correções + refinamento de design/UX)
 
@@ -2304,6 +2352,73 @@ Jogo → Instalar Sistema, use
    O ataque desarmado do HUD usa o dano de arma do Punho de Ferro
    quando a aptidão estiver na ficha.
 
+## Teste em 5 passos — incremento Pastas de compêndio (v2.13.0)
+
+1. **Mundo novo (pastas automáticas):** crie um mundo novo com o
+   sistema v2.13.0 e abra a barra de **Compendium** — devem aparecer
+   4 pastas: **Livros**, **Aptidões**, **Equipamentos** e
+   **Invocações e Marionetes**. Abra **Livros** — dentro devem estar
+   as subpastas **Hijutsus** e **Poderes Básicos**; abra **Aptidões**
+   — dentro devem estar **Aptidões de Combate** e **Aptidões de
+   Técnica**. Nenhum compêndio solto fora de pasta.
+2. **Conteúdo das pastas:** confira os 15 compêndios, cada um no seu
+   lugar — Hijutsus: os 4 por livro; Poderes Básicos: Jutsus e
+   Poderes Comuns (Livro Básico); Aptidões de Combate: Aptidões de
+   Combate; Aptidões de Técnica: Aptidões de Kugutsu e Saika Ikki;
+   Equipamentos: Equipamentos, Tabela de Armas, Armas de Fogo e
+   Ferramentas Utilitárias; Invocações e Marionetes: Espécies de
+   Kuchiyose e Marionetes (exemplos). Abra um compêndio de cada
+   pasta e confira que o conteúdo está intacto (ex.: Jutsus com os
+   7 jutsus básicos).
+3. **Mundo já existente (o do Ricardo):** num mundo que já usava o
+   sistema, atualize para a v2.13.0 e abra a barra de Compendium —
+   as pastas **não** aparecem sozinhas (o Foundry só aplica o
+   `packFolders` uma vez por mundo). Como GM, abra o console (F12)
+   e rode `game.settings.set("core", "compendiumConfiguration", {});`
+   e atualize a página **duas vezes** (esperando a primeira terminar)
+   — as 4 pastas devem aparecer como no passo 1.
+4. **Conteúdo intacto após a atualização:** no mundo atualizado,
+   abra a ficha do Sasuke e o HUD — tudo funciona como antes
+   (derivados, rolagem, poderes). Arraste um item de um compêndio
+   (ex.: um hijutsu de "Hijutsus — Livro Básico 4.1.b") para a
+   ficha — o item entra normalmente.
+5. **Sem duplicata nem sumiço:** conte os compêndios na barra — são
+   15, os mesmos de antes, só organizados. Nenhum nome mudou
+   (ex.: "Tabela de Armas (Livro Básico p. 137–138)" continua
+   igual) e nenhum compêndio aparece em duas pastas ao mesmo tempo.
+
+## Teste em 5 passos — reteste ao vivo das correções (v2.13.1)
+
+1. **Atualizar o servidor para a v2.13.1** (o servidor de teste estava
+   na v2.12.0) e abrir a ficha de um shinobi em **1024×768**: a janela
+   deve abrir com cabeçalho, barras de Vitalidade/Chakra e abas
+   visíveis e com espaço real para o conteúdo da aba — a aba
+   Identidade deve mostrar seus campos sem corte.
+2. **Redimensionar e rolar:** arraste o canto inferior direito da
+   janela para deixá-la mais alta e mais baixa — a alça de
+   redimensionar deve funcionar nos dois sentidos (a janela não pode
+   encolher abaixo de ~540 px). Com a janela baixa (~600 px de
+   altura), role o corpo da ficha até o fim em cada aba — o título,
+   o cabeçalho e a barra de abas ficam fixos no topo enquanto o
+   corpo rola; repita com a janela estreita (~600 px de largura).
+3. **Rótulos em português:** todos os rótulos devem aparecer em
+   português — Vitalidade, Chakra, Atual, Máximo, nomes das 13 abas,
+   Configurações — sem nenhuma chave `SHINOBI.*` crua; o título da
+   janela deve ser "Shinobi: &lt;nome&gt;" (não `TYPES.Actor.shinobi`).
+4. **Retrato:** o retrato do ator deve aparecer (silhueta preta sobre
+   bege) em vez do ícone de imagem quebrada — na ficha de um ator
+   criado agora e na de uma invocação do compêndio (ex.: Sapos).
+   Se um ator antigo ainda mostrar o retrato quebrado, rode o
+   comando de correção do CHANGELOG v2.13.1 (item 3) uma vez como GM.
+5. **HUD e condições:** abra o HUD de combate — ele deve abrir com
+   altura contida na tela (sem sumir para baixo) e na frente das
+   outras janelas; role o HUD até o fim e confira o painel
+   **Condições** (os 28 botões + débito de Sangrando) e clique num
+   botão de ataque (ex.: CC) — o clique deve funcionar (não
+   "coberto"). Abra o console (F12) e anote qualquer erro com
+   `shinobi-no-sho` — no teste anterior o console não pôde ser
+   aberto.
+
 ## Decisão de canonicidade (fácil de trocar depois)
 
 - **Base: Livro Básico 4.1.b.** Revisões do Guia Avançado (2026): só os
@@ -2816,8 +2931,11 @@ shinobi-no-sho/
 │       └── condicoes.hbs
 ├── styles/
 │   └── sistema.css
+├── assets/
+│   └── retrato-padrao.svg
 ├── lang/
-│   └── pt-BR.json
+│   ├── pt-BR.json
+│   └── en.json
 └── packs/
     ├── README.md
     ├── hijutsus-livro-basico.db
