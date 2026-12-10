@@ -83,7 +83,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { CONDICOES, MANOBRAS, ACOES_TURNO, APTIDOES_COMBATE, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, PODERES_BIJUU, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDeHijutsu, hijutsuIdPorNome, efeitoComumPorId, BONUS_SENJUTSU } from "../config.mjs";
+import { CONDICOES, ACOES_TURNO, APTIDOES_COMBATE, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, PODERES_BIJUU, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDeHijutsu, hijutsuIdPorNome, efeitoComumPorId, BONUS_SENJUTSU } from "../config.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -396,7 +396,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.condicoesAtivas = [...ativos];
     context.acoes = ACOES_TURNO;
     context.acoesGastas = this.acoesGastas;
-    context.manobras = MANOBRAS;
     context.kawarimiUsado = this.kawarimiUsado;
     context.faixaVitalidade = actor?.faixaVitalidade?.() ?? "normal";
     // v2.11.0 — percentuais das barras (só apresentação; mesmo cálculo
@@ -493,6 +492,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         : m.id === "auxiliarAliado" ? acaoAuxiliarAliado(context.temAuxiliadorEspecialista)
         : m.acaoBase
     }));
+    // v2.14.0 — ação de Avaliar/Auxiliar Aliado direto no contexto: os
+    // cabeçalhos de manobras.hbs antes varriam o catálogo com {{#each}}
+    // só para achar a ação dessas duas entradas (S3).
+    context.acaoAvaliar = context.manobrasDetalhes.find((m) => m.id === "avaliar")?.acao ?? "";
+    context.acaoAuxiliarAliado = context.manobrasDetalhes.find((m) => m.id === "auxiliarAliado")?.acao ?? "";
     context.temManobraDistancia = typeof actor?.temManobra === "function"
       ? (actor.temManobra("desarmeDistancia") || actor.temManobra("flechadaJoelho")) : false;
     // v2.6.0 — Manobras de combate restantes (LB p. 261–268): postura

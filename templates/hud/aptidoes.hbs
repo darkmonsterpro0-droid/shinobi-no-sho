@@ -1,8 +1,9 @@
 {{!-- templates/hud/aptidoes.hbs — parte "aptidoes" do HUD: só as aptidões DE COMBATE do personagem --}}
 {{!-- A mecânica completa vive na ficha/item — aqui só o uso em combate (efeito + valor). --}}
+{{!-- v2.14.0 — a parte só existe quando o personagem tem aptidões de combate: sem elas, era só título + aviso "nenhuma aptidão" (S1). --}}
+{{#if aptidoes.length}}
 <section class="hud-aptidoes" aria-label="{{localize "SHINOBI.Hud.Aptidoes"}}">
   <h2>{{localize "SHINOBI.Hud.Aptidoes"}}</h2>
-  {{#if aptidoes.length}}
     <ul class="item-list">
       {{#each aptidoes as |apt|}}
       <li class="item">
@@ -13,7 +14,5 @@
       {{/each}}
     </ul>
     <p class="ajuda">{{localize "SHINOBI.Hud.AptidoesNota"}}</p>
-  {{else}}
-    <p>{{localize "SHINOBI.Hud.SemAptidoes"}}</p>
-  {{/if}}
 </section>
+{{/if}}

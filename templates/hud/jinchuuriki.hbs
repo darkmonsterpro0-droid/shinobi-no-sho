@@ -1,9 +1,10 @@
 {{!-- templates/hud/jinchuuriki.hbs — parte "jinchuuriki" do HUD: só o uso em combate --}}
 {{!-- Regras: H1 p. 22–52 (tabelas das 9 Bijuu e Controle Total). A tabela
      completa vive na ficha (aba Clã/Hijutsu) — aqui só os botões. --}}
+{{!-- v2.14.0 — a parte só existe quando o personagem é Jinchuuriki (S1); o aviso interno (hijutsu sem Bijuu escolhida) fica, porque só faz sentido com o hijutsu presente. --}}
+{{#if jinchuuriki.tem}}
 <section class="hud-jinchuuriki" aria-label="{{localize "SHINOBI.Hud.Jinchuuriki"}}">
   <h2>{{localize "SHINOBI.Hud.Jinchuuriki"}}</h2>
-  {{#if jinchuuriki.tem}}
   {{#if jinchuuriki.bijuu}}
   <p class="ajuda"><strong>{{jinchuuriki.bijuu.nome}}</strong> — Nv {{jinchuuriki.nivel}} ({{jinchuuriki.bijuu.fonte}}) · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
   <p class="ajuda">{{localize "SHINOBI.ModoAtual"}}: {{#if jinchuuriki.modoAtual}}{{jinchuuriki.modoAtual}}{{else}}—{{/if}}</p>
@@ -38,7 +39,5 @@
   {{else}}
   <p class="aviso" role="alert">{{localize "SHINOBI.JinchuurikiSemBijuu"}}</p>
   {{/if}}
-  {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.SemJinchuuriki"}}</p>
-  {{/if}}
 </section>
+{{/if}}

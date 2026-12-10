@@ -259,7 +259,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.pctChakra = pctRecurso(sys.recursos?.chakra?.value ?? 0, sys.recursos?.chakra?.max ?? 0);
     context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
     context.pctRecursoExtra = pctRecurso(sys.recursos?.recursoExtra?.value ?? 0, sys.recursos?.recursoExtra?.max ?? 0);
-    context.limitePoderPericia = limitePoderPericia(sys.nivel ?? 4);
+    // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
     context.jutsusBasicosNaFicha = new Set(context.poderes.map((p) => p.name));
     context.jutsusBasicos = JUTSUS_BASICOS.map((j) => ({
       ...j, naFicha: context.jutsusBasicosNaFicha.has(j.nome)

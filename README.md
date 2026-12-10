@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.13.0 — Compêndios organizados em pastas na barra lateral do Foundry
+**Versão:** 2.14.0 — Revisão de simplificação (HUD e ficha mais enxutos; nenhuma regra muda)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -51,17 +51,6 @@ incremento **Hijutsus e clãs divididos por livro** (os 45 hijutsus e
 Avançado (10 Anos), Livro de Hijutsus 4.1.b e Livro de Hijutsus Vol
 2 (2026) — em 4 compêndios; atualizações posteriores, como o
 Tensai, como UMA só entrada, com a versão atualizada valendo) +
-incremento **Pastas de compêndio** (os 15 compêndios organizados em
-4 pastas na barra lateral do Foundry — Livros, Aptidões,
-Equipamentos e Invocações e Marionetes; nenhum compêndio foi
-renomeado, removido ou duplicado; nenhuma regra muda).
-Fora desta base: Cartel de Missões (o usuário disse que não precisa).
-
-incremento **Hijutsus e clãs divididos por livro** (os 45 hijutsus e
-19 clãs organizados por livro-fonte — Livro Básico 4.1.b, Guia
-Avançado (10 Anos), Livro de Hijutsus 4.1.b e Livro de Hijutsus Vol
-2 (2026) — em 4 compêndios; atualizações posteriores, como o
-Tensai, como UMA só entrada, com a versão atualizada valendo) +
 incremento **Samurai completo** (as 7 aptidões restritas restantes
 do hijutsu Samurai — Espadachim, Sabre Samurai, Iaido, Yojinbo,
 Issen, Iaigiri e Armadura Samurai — com Lâmina/Corte de Chakra,
@@ -82,8 +71,73 @@ incremento **Fechar os TODOs dos hijutsus** (303 efeitos por nível
 catalogados dos 45 hijutsus e 19 clãs, com fonte livro+página,
 mostrados na ficha e no HUD, e validação de nível como aviso;
 35 dos 63 TODOs fechados, 28 permanecem porque a regra não
-consta — LB, GAS, H1, H2).
+consta — LB, GAS, H1, H2) +
+incremento **Pastas de compêndio** (os 15 compêndios organizados em
+4 pastas na barra lateral do Foundry — Livros, Aptidões,
+Equipamentos e Invocações e Marionetes; nenhum compêndio foi
+renomeado, removido ou duplicado; nenhuma regra muda).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.14.0 (revisão de simplificação — mecânicas e organização do design)
+
+**Contexto:** a pedido do usuário, revisão de todas as mecânicas e da organização do design procurando duplicação e complexidade sem valor. Espírito: sistema simples, compacto e limpo; sem automações complexas; não duplicar o que o Foundry já faz; informação aparece como informação, não como controle. **Nenhuma regra dos livros muda** — tudo aqui é apresentação ou código interno com o mesmo comportamento. As correções ao vivo da v2.13.1 (rolagem, i18n, retrato, HUD na frente) foram mantidas.
+
+**HUD — só mostra o que o personagem tem (S1).** Antes: as 14 partes do HUD sempre renderizavam — um shinobi comum via os títulos Aptidões, Armas de Fogo, Ferramentas, Bijuu, Jinchuuriki e Samurai seguidos de "nenhum(a) X ainda". Depois: cada uma dessas 6 partes só existe quando o personagem tem o conteúdo (`{{#if aptidoes.length}}`, `{{#if armasFogo.length}}`, `{{#if ferramentas.length}}`, `{{#if bijuu.length}}`, `{{#if jinchuuriki.tem}}`, `{{#if samurai.tem}}`) e as notas "Sem X" foram removidas. Os avisos que só fazem sentido com conteúdo presente ficaram DENTRO: "BijuuDesligado" (ator tem poderes mas o toggle está desligado) e "JinchuurikiSemBijuu" (ator tem o hijutsu mas não escolheu Bijuu). Um shinobi comum passa a ver 6 seções em vez de 14 cabeçalhos. `kuchiyose`/`kugutsu` já eram condicionais e não mudaram; `turno`, `recursos`, `acoes`, `poderes`, `manobras` e `condicoes` são sempre relevantes.
+
+**HUD — lista de manobras fora de Ações (S2).** Antes: a parte `acoes` listava os 36 nomes de manobras em texto, sem botão — duplicação pura da parte `manobras` (com botões) e do catálogo da aba Combate da ficha. Depois: a lista saiu; as manobras continuam com botões na parte `manobras` e como referência na ficha. O contexto `manobras` (catálogo inteiro passado ao HUD só para essa lista) saiu de `combat-hud.mjs`.
+
+**HUD — cabeçalhos sem varrer o catálogo (S3).** Antes: os cabeçalhos de Avaliar e Auxiliar Aliado em `manobras.hbs` usavam `{{#each manobrasDetalhes}}{{#if (eq id ...)}}{{acao}}{{/if}}{{/each}}` para achar a ação de uma entrada. Depois: o `_prepareContext` do HUD já mapeava a ação por entrada — agora expõe `acaoAvaliar` e `acaoAuxiliarAliado` direto no contexto e os cabeçalhos usam `{{acaoAvaliar}}` / `{{acaoAuxiliarAliado}}`. Mesmo texto na tela, sem o loop.
+
+**Ficha — Notas some dentro do Databook (S4).** Antes: a aba Notas só tinha o textarea de Biografia — uma aba inteira para um campo. Depois: a aba Notas foi removida (ficha de 13 para 12 abas) e a Biografia passou a ser editada no Databook, onde antes aparecia só para leitura. Mesmo campo (`system.biografia`), mesmo lugar que a planilha usa (página do Databook). A chave `Databook.BiografiaNota` foi atualizada e a chave `Tabs.Notas` foi removida.
+
+**Ficha Identidade — pontos ficam só na Criação (S5).** Antes: 3 linhas de totais de pontos (PontosNC, Limites, PontosRestantes) repetiam informação que já existe na tabela da aba Criação (totais/gastos/restantes por categoria + linha de bases) e na linha de poderes restantes da aba Aptidões; o máximo por atributo já aparece em cada cartão de atributo. Depois: as 3 linhas saíram da Identidade; nada foi apagado do jogador, só o resumo duplicado. A variável de contexto `limitePoderPericia` saiu de `actor-sheet.mjs` (a função continua usada em `pontosPoderes` e na validação).
+
+**Ficha Combate — habilidades duplicadas (S6).** Antes: a aba Combate repetia os 4 botões de rolagem CC/CD/ESQ/LM com os valores — os mesmos botões com edição existem na aba Atributos e no HUD (parte `acoes`). Depois: a lista saiu da aba Combate; ficam o resumo (iniciativa, deslocamento, alcance, tamanho/dureza/sensor, absorção, Dif de Esquiva, faixa, postura), o campo do In'yu Shoumetsu, as condições ativas e o catálogo de manobras.
+
+**Ficha Clã — campo Clã duplicado com o cabeçalho (S7).** Antes: o campo `system.identidade.cla` aparecia duas vezes — no cabeçalho fixo da ficha (editável) e na aba Clã. Depois: o campo saiu da aba Clã; o input de Hijutsu + datalist continua lá (único lugar). O cabeçalho continua sendo onde o Clã é editado.
+
+**Ficha Configurações — seção "Condições Simples" vazia (S8).** Antes: um título e uma nota sem conteúdo nem controle. Depois: título e nota removidos; a informação (Acelerado: +2 na Iniciativa) já existe na lista de condições do HUD e da ficha.
+
+**Ficha Configurações — valores repetidos na nota de Variáveis (S9).** Antes: a nota terminava repetindo Dureza e Corações do Jiongu, valores visíveis nos campos de Identidade (Dureza) e da aba Clã (máx. de Jiongu). Depois: a nota ficou só com o texto, apontando onde cada valor é editado.
+
+**Código — uma só fonte para "Dif do alvo mirado" (M1).** Antes: a conta "9 + ESQ do alvo mirado, ou null sem alvo" vivia em 6 lugares em `documents.mjs`: `_difAlvoMirado()` definido DUAS vezes na mesma classe (a segunda definição silenciosamente sobrescrevia a primeira), `_difContraAlvo()` com a mesma lógica, e cópias inline em `rollDisparo()`, `rollUsarFerramenta()` (Boleadeira/Rede) e `ShinobiItem.usar()`. Depois: só `_difAlvoMirado()` tem a conta; `_difContraAlvo()` delega para ele e os outros 3 lugares chamam um dos dois. Comportamento idêntico — mesma Dif, mesmos retornos null.
+
+**Chaves de idioma mortas (K1).** Antes: 683 chaves em `lang/pt-BR.json`, 24 sem uso aparente. Depois: 25 chaves removidas dos dois arquivos (270 chaves cada, idênticos): as 9 que as mudanças desta versão deixaram órfãs (`Tabs.Notas`, `Config.CondicoesSimples`, `Config.CondicoesSimplesNota`, `Hud.SemAptidoes`, `Hud.SemArmasFogo`, `Hud.SemFerramentas`, `Hud.SemBijuu`, `Hud.SemJinchuuriki`, `Hud.SemSamurai`) e 16 mortas de versões anteriores verificadas uma a uma com grep (`Atuacao`, `Avisos.SemChakra`, `Dano`, `DefenderTecnica`, `HijutsusPorLivro`, `Manobras.Antecipar`, `Manobras.Flanquear`, `MudarAtitude`, `Sheet.Equipamento`, `Sheet.Hijutsu`, `Sheet.Npc`, `Sheet.Talento`, `System`, `Tabs.Atributos`, `Tabs.Biografia`, `Tabs.Jutsus`). As 8 chaves `TYPES.*` foram MANTIDAS — o núcleo do Foundry as lê para os títulos de janela, então o "sem uso" delas é falso positivo. O objeto vazio `Avisos` (que só tinha `SemChakra`) também saiu.
+
+**README — escopo sem fragmento duplicado.** Antes: o parágrafo de escopo listava os incrementos até a v2.4.0, pulava para a v2.13.0, e um segundo parágrafo repetia a entrada da v2.4.0 e trazia as v2.5.0–v2.8.0, com "Fora desta base" duas vezes. Depois: um só parágrafo, com Samurai, Manobras restantes, Poderes comuns e Fechar os TODOs dos hijutsus no lugar cronológico certo e um só "Fora desta base".
+
+**Considerado e deliberadamente mantido:**
+- Resumo "Bônus das Aptidões" na aba Aptidões: mostra de onde vem cada número; os totais estão em Atributos, mas o detalhamento por aptidão não existe em outro lugar num só lugar.
+- Lista de status "Ativações Automáticas" na aba Configurações: único lugar com o liga/desliga de todas as ativações automáticas de relance.
+- Catálogos da aba Poderes (Jutsus Básicos, Poderes Comuns, Confronto de Elementos, Selos de Mão): listas de referência; as listas de "adicionar" seguem o mesmo padrão das de aptidões/armas/ferramentas.
+- Catálogo de manobras (36 entradas em texto) na aba Combate: a referência vive aqui; o HUD tem só os botões.
+- Resumo do Databook + texto-resumo do radar: duplicação intencional de acessibilidade (radar SVG puro é invisível para leitor de tela).
+- Método `usar()` de `ShinobiItem` (224 linhas): roteador com muitos ramos; dividi-lo seria refatoração, não simplificação, com risco de mudar comportamento.
+- `habilidadeEfetiva()` / `bonusAptidoes()`: já são fonte única — `habilidadeEfetiva` chama `bonusAptidoes()`.
+- `rollDisparo()` e `rollAtaqueMarionete()`: regras próprias (disparo descarrega a arma; ataque da marionete usa CD do marionetista), não duplicatas de `rollAtaque`.
+- `en.json` idêntico ao `pt-BR.json`: fallback deliberado (o Foundry exige o arquivo `en` quando o núcleo está em inglês), não duplicação a remover.
+- Avisos de validação aparecendo na aba própria e no checklist da aba Criação: por desenho (o checklist agrega).
+- CSS: os blocos `.shinobi-no-sho.sheet` e `.shinobi-no-sho.combat-hud` são preocupações separadas, não duplicação.
+- `pontosPoderes` é calculado num só lugar (`actor-sheet.mjs`: totais/gastos/gastosAptidoes/restantes/limite).
+- `validarConfiguracoes()` (`documents.mjs`): checa aptidões banidas presentes e totais Yin/Yang — propósito único, sem duplicata.
+
+**Propostas que exigiriam mudar regra ou decisão do usuário — NÃO implementadas:**
+- Esconder abas por tipo de ator (marionete/invocação não precisariam de Clã, Poderes, Criação etc.): exige uma matriz tipo×aba que não está nos livros — pedir decisão ao usuário.
+- Fundir as partes do HUD "bijuu" + "jinchuuriki" numa só "Bijuu": servem atores diferentes (poderes opcionais para não-Jinchuurikis vs modos do Jinchuuriki) com toggles diferentes; com S1 cada uma só renderiza quando relevante.
+- Fundir as abas da ficha "Poderes" + "Clã/Hijutsu": domínios diferentes; a aba Clã já é longa.
+
+**Arquivos alterados/criados:** `system.json` (2.14.0), `README.md`, `DECISOES-AUTOMACAO.md`, `module/documents.mjs` (M1), `module/hud/combat-hud.mjs` (S2/S3), `module/sheets/actor-sheet.mjs` (S5), `templates/actor-sheet.hbs` (S4–S9), `templates/hud/aptidoes.hbs`, `templates/hud/armas-fogo.hbs`, `templates/hud/ferramentas.hbs`, `templates/hud/bijuu.hbs`, `templates/hud/jinchuuriki.hbs`, `templates/hud/samurai.hbs`, `templates/hud/acoes.hbs`, `templates/hud/manobras.hbs` (S1–S3), `styles/sistema.css` (regra órfã `.databook-biografia`), `lang/pt-BR.json`, `lang/en.json` (K1), `test-v2140.mjs` (novo).
+
+**Como testar no Foundry (5 passos):**
+1. Instale a v2.14.0 pelo manifesto e abra a ficha de um shinobi comum (sem aptidões de combate, armas de fogo, ferramentas, Bijuu, Jinchuuriki ou Samurai): o HUD deve mostrar só turno, recursos, ações, poderes, manobras e condições — nenhum título vazio nem "nenhum X ainda".
+2. Dê ao mesmo ator uma aptidão de combate e uma arma de fogo: as partes Aptidões e Armas de Fogo aparecem no HUD com botões; tire os itens e as partes somem.
+3. Abra a ficha: são 12 abas (sem Notas); a Biografia é editada no Databook; a aba Identidade não mostra mais os totais de pontos (eles estão na aba Criação); a aba Combate não repete CC/CD/ESQ/LM (estão em Atributos e no HUD); a aba Clã não tem mais o campo Clã (está no cabeçalho).
+4. Mire um token inimigo e use um ataque à distância, um disparo de arma de fogo e a Boleadeira: a Dif deve ser 9 + ESQ do alvo nos três casos; sem alvo mirado, o sistema não inventa Dif (comportamento igual ao da v2.13.1).
+5. Abra o console (F12) ao abrir ficha e HUD: nenhum erro; todos os rótulos em português (mesmo com o núcleo em inglês).
+
+**TODOs que restam:** os mesmos da v2.13.1 (28 TODOs de hijutsus/clãs porque a regra não consta nos livros; divergência Jounin NC 12 vs 13 e Sannin/Kage NC 19 vs 20 para confirmar com o mestre; reteste ao vivo com a versão nova).
+
+**Próximo incremento sugerido:** reteste ao vivo no servidor do mestre com a v2.14.0 (ficha com 12 abas, HUD só com seções relevantes, console F12 aberto) — ou, se preferir continuar construindo, o próximo módulo a definir com justificativa.
 
 ## CHANGELOG — v2.13.1 (correção dos defeitos do primeiro teste ao vivo)
 

@@ -823,13 +823,6 @@
 .shinobi-no-sho.sheet .databook-resumo p {
   margin: 0.25rem 0;
 }
-.shinobi-no-sho.sheet .databook-biografia {
-  border: 1px solid var(--ficha-preto);
-  border-radius: 0;
-  padding: 0.5rem;
-  margin: 0.5rem 0;
-  background: var(--ficha-branco);
-}
 
 /* --- Campos da ficha de item --- */
 .shinobi-no-sho.sheet .item-fields {

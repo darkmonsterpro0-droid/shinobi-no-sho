@@ -1706,8 +1706,8 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn(`${item.name} está descarregada — recarregue antes de disparar (GAS p. 56).`);
       return null;
     }
-    const alvo = [...(game.user?.targets ?? [])][0]?.actor;
-    const difAlvo = alvo && typeof alvo.habilidade === "function" ? 9 + alvo.habilidade("esq") : null;
+    // v2.14.0 — Dif do alvo mirado numa só fonte (_difAlvoMirado); antes a mesma conta vivia inline aqui.
+    const difAlvo = this._difAlvoMirado();
     const precisao = this.cdEfetivaArmaFogo(item);
     const danoBase = this.danoBaseDistanciaArmaFogo(item, distancia);
     // v2.9.0 — penalidade sem Usar Pólvora (GAS p. 56–58): a seção não
@@ -1980,8 +1980,7 @@ export class ShinobiActor extends Actor {
     if (!(await this._consumirFerramenta(item, quantidade))) return null;
     // Ataques à distância: Boleadeira (CD) e Rede (CD −2) — LB p. 249.
     if (detalhe.id === "boleadeira" || detalhe.id === "rede") {
-      const alvo = [...(game.user?.targets ?? [])][0]?.actor;
-      const difAlvo = alvo && typeof alvo.habilidade === "function" ? 9 + alvo.habilidade("esq") : null;
+      const difAlvo = this._difAlvoMirado();
       const precisao = this.habilidadeEfetiva("cd") + (detalhe.id === "rede" ? -2 : 0);
       const condicao = detalhe.id === "boleadeira" ? "Caído" : "Impedido";
       const res = await this.rollTeste(precisao, `${detalhe.id === "rede" ? "Rede (CD −2)" : "Boleadeira (CD)"} — ${item.name}`, difAlvo);
@@ -2424,12 +2423,6 @@ export class ShinobiActor extends Actor {
       this._bonusEspecialista("espadas")
     );
     return { acuidade, especialista, total: acuidade + especialista };
-  }
-
-  /** Dif do alvo mirado (9 + ESQ), como no rollDisparo — null sem alvo. */
-  _difAlvoMirado() {
-    const alvo = [...(game.user?.targets ?? [])][0]?.actor;
-    return alvo && typeof alvo.habilidade === "function" ? 9 + alvo.habilidade("esq") : null;
   }
 
   /**
@@ -4327,12 +4320,9 @@ export class ShinobiActor extends Actor {
     return alvoToken?.actor ?? null;
   }
 
-  /** Dif do ataque à distância contra o alvo mirado: 9 + ESQ (LB p. 249). Sem alvo, null. */
-  _difContraAlvo() {
-    const alvo = this._alvoMirado();
-    if (!alvo || typeof alvo.habilidade !== "function") return null;
-    return 9 + alvo.habilidade("esq");
-  }
+  /** Dif do ataque à distância contra o alvo mirado: 9 + ESQ (LB p. 249). Sem alvo, null.
+   * v2.14.0 — mesma conta de _difAlvoMirado(): uma só fonte para a Dif do alvo mirado. */
+  _difContraAlvo() { return this._difAlvoMirado(); }
 
   /**
    * Desarme à Distância (GAS p. 32): ataque de CD contra Dif 9 + ESQ
@@ -5378,11 +5368,8 @@ export class ShinobiItem extends Item {
       // Dif do alvo = 9 + precisão do alvo (LB p. 249). Contra Esquiva,
       // Dif = 9 + ESQ do alvo (LB p. 255–256). Se houver um token
       // mirado, usa a Esquiva dele; sem alvo, não inventa Dif nenhuma.
-      const alvoToken = [...(game.user?.targets ?? [])][0];
-      const alvo = alvoToken?.actor;
-      const difAlvo = alvo && typeof alvo.habilidade === "function"
-        ? 9 + alvo.habilidade("esq")
-        : null;
+      // v2.14.0 — mesma conta de _difAlvoMirado() do ator: uma só fonte.
+      const difAlvo = actor._difAlvoMirado();
       let danoBase;
       if (sys.danoBaseTipo === "corporal") danoBase = actor.danoBaseCorporal(sys.danoArma ?? 0);
       else if (sys.danoBaseTipo === "distancia") danoBase = actor.danoBaseDistancia(sys.danoArma ?? 0);

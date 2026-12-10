@@ -1,9 +1,10 @@
 {{!-- templates/hud/armas-fogo.hbs — parte "armasFogo" do HUD: só as armas de fogo do personagem --}}
 {{!-- O catálogo vive na ficha (aba Equipamentos) — aqui só o uso em combate (estado + botões). --}}
 {{!-- Regras: GAS p. 56–58 (disparo, recarga, Falha de Pólvora, reparo) e GAS p. 13–15 (Saika Ikki). --}}
+{{!-- v2.14.0 — a parte só existe quando o personagem tem armas de fogo (S1). --}}
+{{#if armasFogo.length}}
 <section class="hud-armas-fogo" aria-label="{{localize "SHINOBI.Hud.ArmasFogo"}}">
   <h2>{{localize "SHINOBI.Hud.ArmasFogo"}}</h2>
-  {{#if armasFogo.length}}
     <p class="ajuda">{{localize "SHINOBI.Hud.ArmasFogoNota"}} · {{localize "SHINOBI.Municao"}}: {{municaoTotal}} · {{localize "SHINOBI.Hud.RecargasRapidas"}}: {{recargasRapidas}} / 2</p>
     <ul class="item-list">
       {{#each armasFogo as |arma|}}
@@ -37,7 +38,5 @@
          quem disparou é um teste de Perceber Dif 14. --}}
     <button type="button" data-action="identificarDisparo">{{localize "SHINOBI.IdentificarDisparo"}}</button>
     <p class="ajuda">{{localize "SHINOBI.Hud.FalhaPolvoraNota"}}</p>
-  {{else}}
-    <p>{{localize "SHINOBI.Hud.SemArmasFogo"}}</p>
-  {{/if}}
 </section>
+{{/if}}

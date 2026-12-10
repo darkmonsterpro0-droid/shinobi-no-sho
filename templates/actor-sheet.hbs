@@ -90,7 +90,6 @@
     <button type="button" role="tab" data-action="setTab" data-tab="cla" aria-selected="{{eq tab "cla"}}">{{localize "SHINOBI.Tabs.ClaHijutsu"}}</button>
     <button type="button" role="tab" data-action="setTab" data-tab="equipamentos" aria-selected="{{eq tab "equipamentos"}}">{{localize "SHINOBI.Tabs.Equipamentos"}}</button>
     <button type="button" role="tab" data-action="setTab" data-tab="combate" aria-selected="{{eq tab "combate"}}">{{localize "SHINOBI.Tabs.Combate"}}</button>
-    <button type="button" role="tab" data-action="setTab" data-tab="notas" aria-selected="{{eq tab "notas"}}">{{localize "SHINOBI.Tabs.Notas"}}</button>
     <button type="button" role="tab" data-action="setTab" data-tab="criacao" aria-selected="{{eq tab "criacao"}}">{{localize "SHINOBI.Tabs.CriacaoEvolucao"}}</button>
     <button type="button" role="tab" data-action="setTab" data-tab="kuchiyose" aria-selected="{{eq tab "kuchiyose"}}">{{localize "SHINOBI.Tabs.Kuchiyose"}}</button>
     <button type="button" role="tab" data-action="setTab" data-tab="kugutsu" aria-selected="{{eq tab "kugutsu"}}">{{localize "SHINOBI.Tabs.Kugutsu"}}</button>
@@ -125,9 +124,7 @@
         {{#each config.tendencias as |t|}}<option value="{{t}}"></option>{{/each}}
       </datalist>
     </div>
-    <p class="ajuda">{{localize "SHINOBI.PontosNC"}}: {{localize "SHINOBI.Atributos"}} {{system.derivados.pontosTotais.atributos}} · {{localize "SHINOBI.Pericias"}} {{system.derivados.pontosTotais.pericias}} · {{localize "SHINOBI.Poderes"}} {{system.derivados.pontosTotais.poderes}} · {{localize "SHINOBI.AtributoMinimo"}} {{system.derivados.atributoMinimo}}</p>
-    <p class="ajuda">{{localize "SHINOBI.Limites"}}: {{localize "SHINOBI.MaxAtributo"}} = NC ({{system.derivados.maxAtributo}}) · {{localize "SHINOBI.LimitePoderPericia"}} = {{limitePoderPericia}} (metade do NC, arred. p/ baixo — LB p. 27)</p>
-    <p class="ajuda">{{localize "SHINOBI.PontosRestantes"}}: {{localize "SHINOBI.Atributos"}} {{system.derivados.pontosRestantes.atributos}} · {{localize "SHINOBI.Pericias"}} {{system.derivados.pontosRestantes.pericias}} · {{localize "SHINOBI.Sociais"}} {{system.derivados.pontosRestantes.sociais}} · {{localize "SHINOBI.Poderes"}} {{pontosPoderes.restantes}} / {{pontosPoderes.totais}}</p>
+    {{!-- v2.14.0 — os totais de pontos e os limites saíram daqui: já existem na tabela da aba Criação (totais/gastos/restantes por categoria) e na linha de poderes restantes da aba Aptidões; o máximo por atributo aparece em cada cartão de atributo (S5). --}}
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Filiacao"}}
         <input name="system.identidade.filiacao" type="text" value="{{system.identidade.filiacao}}" />
@@ -423,9 +420,7 @@
   {{#if (eq tab "cla")}}
   <section class="tab cla" role="tabpanel">
     <h2>{{localize "SHINOBI.Tabs.ClaHijutsu"}}</h2>
-    <label>{{localize "SHINOBI.Cla"}}
-      <input name="system.identidade.cla" type="text" value="{{system.identidade.cla}}" list="lista-clas" />
-    </label>
+    {{!-- v2.14.0 — o campo Clã saía duplicado aqui: o mesmo campo já é editável no cabeçalho fixo da ficha (S7). --}}
     <label>{{localize "SHINOBI.Hijutsu"}}
       <input name="system.identidade.hijutsu" type="text" value="{{system.identidade.hijutsu}}" list="lista-hijutsus" />
     </label>
@@ -713,15 +708,7 @@
       <input id="ultimo-dano" name="system.recursos.ultimoDanoRecebido" type="number" min="0" step="1" value="{{system.recursos.ultimoDanoRecebido}}" />
       <p class="ajuda">{{localize "SHINOBI.UltimoDanoRecebidoAjuda"}}</p>
     </div>
-    <h3>{{localize "SHINOBI.HabilidadesCombate"}}</h3>
-    <ul class="habilidade-list">
-      {{#each habilidades as |hab|}}
-      <li class="habilidade">
-        <button type="button" class="botao-rolar" data-action="rollHabilidade" data-habilidade="{{hab.id}}">{{hab.nome}} ({{hab.abrev}})</button>
-        <span class="valor">{{hab.valor}}</span>
-      </li>
-      {{/each}}
-    </ul>
+    {{!-- v2.14.0 — as habilidades de combate saíram daqui: os mesmos botões com edição existem na aba Atributos e no HUD (S6). --}}
     {{#if condicoesAtivas.length}}
     <h3>{{localize "SHINOBI.CondicoesAtivas"}}</h3>
     <ul>
@@ -738,14 +725,6 @@
       <li><strong>{{m.nome}}</strong> — {{m.acaoBase}}{{#if m.teste}} · {{m.teste}}{{/if}}{{#if m.dif}} · Dif {{m.dif}}{{/if}} ({{m.fonte}})<br>{{m.efeito}}{{#if m.todo}} <em>{{m.todo}}</em>{{/if}}</li>
       {{/each}}
     </ul>
-  </section>
-  {{/if}}
-
-  {{#if (eq tab "notas")}}
-  <section class="tab notas" role="tabpanel">
-    <label>{{localize "SHINOBI.Biografia"}}
-      <textarea name="system.biografia">{{system.biografia}}</textarea>
-    </label>
   </section>
   {{/if}}
 
@@ -951,9 +930,11 @@
     </ul>
     {{/unless}}
     <p class="ajuda">{{localize "SHINOBI.Databook.EstaminaNota"}}</p>
-    <h3>{{localize "SHINOBI.Biografia"}}</h3>
+    {{!-- v2.14.0 — a Biografia é editada aqui, no Databook: a aba Notas, que só tinha este campo, foi removida (S4). --}}
     <p class="ajuda">{{localize "SHINOBI.Databook.BiografiaNota"}}</p>
-    {{#if system.biografia}}<div class="databook-biografia">{{{system.biografia}}}</div>{{/if}}
+    <label>{{localize "SHINOBI.Biografia"}}
+      <textarea name="system.biografia">{{system.biografia}}</textarea>
+    </label>
     <label>{{localize "SHINOBI.Databook.Curiosidades"}}
       <textarea name="system.databook.curiosidades">{{system.databook.curiosidades}}</textarea>
     </label>
@@ -1210,7 +1191,7 @@
         <input name="system.recursos.recursoExtra.cor" type="text" value="{{system.recursos.recursoExtra.cor}}" />
       </label>
     </div>
-    <p class="ajuda">{{localize "SHINOBI.Config.VariaveisNota"}} {{localize "SHINOBI.Dureza"}}: {{system.recursos.dureza}} · {{localize "SHINOBI.CoracoesJiongu"}}: {{system.recursosEspeciais.jiongu.max}}</p>
+    <p class="ajuda">{{localize "SHINOBI.Config.VariaveisNota"}}</p>
 
     {{#if recuperacaoAtiva}}
     <h3>{{localize "SHINOBI.Config.RecuperacaoAcelerada"}}</h3>
@@ -1248,9 +1229,7 @@
     </ul>
     <p class="ajuda">{{localize "SHINOBI.Config.RecursoExtraAtual"}}: {{#if system.recursos.recursoExtra.nome}}{{system.recursos.recursoExtra.nome}} ({{system.recursos.recursoExtra.value}} / {{system.recursos.recursoExtra.max}}){{else}}{{localize "SHINOBI.Nenhum"}}{{/if}}</p>
 
-    <h3>{{localize "SHINOBI.Config.CondicoesSimples"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.Config.CondicoesSimplesNota"}}</p>
-
+    {{!-- v2.14.0 — a seção "Condições Simples" era só um título e uma nota, sem conteúdo nem controle (S8). --}}
     {{#unless validacaoConfiguracoes.ok}}
     <p class="ajuda">{{localize "SHINOBI.Criacao.Avisos"}}:</p>
     <ul>

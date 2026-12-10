@@ -1,9 +1,10 @@
 {{!-- templates/hud/ferramentas.hbs — parte "ferramentas" do HUD: só as ferramentas do personagem --}}
 {{!-- O catálogo vive na ficha (aba Equipamentos) — aqui só o uso em combate (alcance/ação efetivos + botões). --}}
 {{!-- Regras: GAS p. 59–60 e p. 70 (ferramentas), GAS p. 23–30 (Arremessador, Utilitarista Rápido, Arremessador Eficiente), LB p. 130, 134–135 (Fumaça, Tarja). --}}
+{{!-- v2.14.0 — a parte só existe quando o personagem tem ferramentas (S1). --}}
+{{#if ferramentas.length}}
 <section class="hud-ferramentas" aria-label="{{localize "SHINOBI.Hud.Ferramentas"}}">
   <h2>{{localize "SHINOBI.Hud.Ferramentas"}}</h2>
-  {{#if ferramentas.length}}
     <p class="ajuda">{{localize "SHINOBI.Hud.FerramentasNota"}}</p>
     {{#if temArremessadorEficiente}}
     <p class="ajuda">{{localize "SHINOBI.Hud.ArremessadorEficienteNota"}}</p>
@@ -28,7 +29,5 @@
       </li>
       {{/each}}
     </ul>
-  {{else}}
-    <p>{{localize "SHINOBI.Hud.SemFerramentas"}}</p>
-  {{/if}}
 </section>
+{{/if}}

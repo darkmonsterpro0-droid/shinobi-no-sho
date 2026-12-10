@@ -1,6 +1,8 @@
 {{!-- templates/hud/bijuu.hbs — parte "bijuu" do HUD: só o uso em combate --}}
 {{!-- O catálogo vive no config (PODERES_BIJUU) e na TABELA-REGRAS.md — aqui só os botões. --}}
 {{!-- Regras: GAS p. 99–108 (poderes das Bijuus para não-Jinchuurikis, regra opcional). --}}
+{{!-- v2.14.0 — a parte só existe quando o personagem tem poderes de Bijuu (S1); o aviso de toggle desligado fica DENTRO, porque só faz sentido com poderes presentes. --}}
+{{#if bijuu.length}}
 <section class="hud-bijuu" aria-label="{{localize "SHINOBI.Hud.Bijuu"}}">
   <h2>{{localize "SHINOBI.Hud.Bijuu"}}</h2>
 
@@ -8,7 +10,6 @@
   <p class="aviso" role="alert">{{localize "SHINOBI.Hud.BijuuDesligado"}}</p>
   {{/unless}}
 
-  {{#if bijuu.length}}
   <p class="ajuda">{{localize "SHINOBI.Hud.BijuuNota"}}</p>
   {{#each bijuu as |p|}}
   <h3>{{p.nome}} — Nv {{p.nivel}} ({{p.fonte}})</h3>
@@ -34,7 +35,5 @@
   </div>
   {{/each}}
   {{/each}}
-  {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.SemBijuu"}}</p>
-  {{/if}}
 </section>
+{{/if}}

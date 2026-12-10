@@ -367,7 +367,8 @@
   </div>
 
   {{!-- Avaliar (GAS p. 86) --}}
-  <h3>{{localize "SHINOBI.Manobras.Avaliar"}} — {{#each manobrasDetalhes}}{{#if (eq id "avaliar")}}{{acao}}{{/if}}{{/each}}</h3>
+  {{!-- v2.14.0 — a ação vem direto do contexto (acaoAvaliar): antes o cabeçalho varria o catálogo inteiro só para achar esta entrada (S3). --}}
+  <h3>{{localize "SHINOBI.Manobras.Avaliar"}} — {{acaoAvaliar}}</h3>
   <p class="ajuda">{{localize "SHINOBI.Hud.AvaliarNota"}}{{#if temAvaliadorPerigo}} {{localize "SHINOBI.Hud.AvaliadorPerigoNota"}}{{/if}}</p>
   <div class="item">
     <button type="button" data-action="avaliar" data-atributo="per">{{localize "SHINOBI.Manobras.AvaliarPercepcao"}}</button>
@@ -385,7 +386,8 @@
   {{/if}}
 
   {{!-- Auxiliar Aliado / Ajudar Aliado (GAS p. 86–87; LB p. 267) --}}
-  <h3>{{localize "SHINOBI.Manobras.AuxiliarAliado"}} — {{#each manobrasDetalhes}}{{#if (eq id "auxiliarAliado")}}{{acao}}{{/if}}{{/each}}</h3>
+  {{!-- v2.14.0 — a ação vem direto do contexto (acaoAuxiliarAliado): antes o cabeçalho varria o catálogo inteiro só para achar esta entrada (S3). --}}
+  <h3>{{localize "SHINOBI.Manobras.AuxiliarAliado"}} — {{acaoAuxiliarAliado}}</h3>
   <p class="ajuda">{{localize "SHINOBI.Hud.AuxiliarAliadoNota"}}{{#if temAuxiliadorEspecialista}} {{localize "SHINOBI.Hud.AuxiliadorEspecialistaNota"}}{{/if}}</p>
   <div class="item">
     <button type="button" data-action="auxiliarAliado" data-teste="lm">{{localize "SHINOBI.Manobras.AuxiliarLM"}}</button>

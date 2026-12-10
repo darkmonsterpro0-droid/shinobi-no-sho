@@ -31,10 +31,5 @@
   <p>{{localize "SHINOBI.Deslocamento"}}: {{deslocamento}} m{{#if deslocamentoVelocista}} · {{localize "SHINOBI.Hud.DeslocamentoVelocista"}}: {{deslocamentoVelocista}} m{{/if}} · {{localize "SHINOBI.Hud.PassoSeguro"}}</p>
   <p class="ajuda">{{localize "SHINOBI.Hud.AtaquesOportunos"}}: {{ataquesOportunos}} / {{localize "SHINOBI.Hud.Rodada"}}</p>
 
-  <h3>{{localize "SHINOBI.Hud.Manobras"}}</h3>
-  <ul class="manobras">
-    {{#each manobras.comuns as |m|}}<li>{{m.nome}} — {{m.acao}}</li>{{/each}}
-    {{#each manobras.previsao as |m|}}<li>{{m.nome}} — {{m.acao}}</li>{{/each}}
-    {{#each manobras.especiais as |m|}}<li>{{m.nome}} — {{m.acao}}</li>{{/each}}
-  </ul>
+  {{!-- v2.14.0 — a lista de manobras era só texto aqui (36 nomes sem botão), duplicando a parte "manobras" (com botões) e o catálogo da aba Combate da ficha (S2). --}}
 </section>

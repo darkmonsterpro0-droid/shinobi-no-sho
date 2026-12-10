@@ -7,9 +7,10 @@
      está empunhada. A Lâmina de Chakra não tem estado guardado no
      ator: o jogador marca "Lâmina de Chakra ativa" quando for usar o
      Corte de Chakra ou o Hadan. --}}
+{{!-- v2.14.0 — a parte só existe quando o personagem é Samurai (S1). --}}
+{{#if samurai.tem}}
 <section class="hud-samurai" aria-label="{{localize "SHINOBI.Hud.Samurai"}}">
   <h2>{{localize "SHINOBI.Hud.Samurai"}}</h2>
-  {{#if samurai.tem}}
   <p class="ajuda">{{#each samurai.aptidoes as |a|}}{{#if a.tem}}✓ {{a.nome}}{{else}}— {{a.nome}}{{/if}}{{#unless @last}} · {{/unless}}{{/each}}</p>
   {{#if samurai.avisos.length}}
   <p class="aviso" role="alert">{{#each samurai.avisos as |aviso|}}{{aviso}} {{/each}}</p>
@@ -40,7 +41,5 @@
   {{#if samurai.temArmaduraSamurai}}
   <p class="ajuda">{{localize "SHINOBI.ArmaduraSamuraiNota"}}</p>
   {{/if}}
-  {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.SemSamurai"}}</p>
-  {{/if}}
 </section>
+{{/if}}
