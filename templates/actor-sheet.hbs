@@ -108,19 +108,19 @@
   </section>
 
   <nav class="sheet-tabs" role="tablist" aria-label="{{localize "SHINOBI.Sheet.Shinobi"}}">
-    <button type="button" role="tab" data-action="setTab" data-tab="identidade" aria-selected="{{eq tab "identidade"}}">{{localize "SHINOBI.Tabs.Identidade"}}</button>
-    <button type="button" role="tab" data-action="setTab" data-tab="atributos" aria-selected="{{eq tab "atributos"}}">{{localize "SHINOBI.Tabs.AtributosPericias"}}</button>
-    <button type="button" role="tab" data-action="setTab" data-tab="poderes" aria-selected="{{eq tab "poderes"}}">{{localize "SHINOBI.Tabs.Poderes"}}</button>
-    <button type="button" role="tab" data-action="setTab" data-tab="aptidoes" aria-selected="{{eq tab "aptidoes"}}">{{localize "SHINOBI.Tabs.Aptidoes"}}</button>
-    <button type="button" role="tab" data-action="setTab" data-tab="cla" aria-selected="{{eq tab "cla"}}">{{localize "SHINOBI.Tabs.ClaHijutsu"}}</button>
-    <button type="button" role="tab" data-action="setTab" data-tab="equipamentos" aria-selected="{{eq tab "equipamentos"}}">{{localize "SHINOBI.Tabs.Equipamentos"}}</button>
-    <button type="button" role="tab" data-action="setTab" data-tab="combate" aria-selected="{{eq tab "combate"}}">{{localize "SHINOBI.Tabs.Combate"}}</button>
+    {{!-- v2.23.0 — Ícones de aba (ícones do compêndio, 64×64, em assets/icones/): pequenos, decorativos (alt vazio + aria-hidden), um por aba; Configurações não tem ícone adequado e fica só com o texto. --}}
+    <button type="button" role="tab" data-action="setTab" data-tab="identidade" aria-selected="{{eq tab "identidade"}}"><img class="aba-icone" src="systems/shinobi-no-sho/assets/icones/henge-no-jutsu.png" alt="" aria-hidden="true" />{{localize "SHINOBI.Tabs.Identidade"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="atributos" aria-selected="{{eq tab "atributos"}}"><img class="aba-icone" src="systems/shinobi-no-sho/assets/icones/acuidade.png" alt="" aria-hidden="true" />{{localize "SHINOBI.Tabs.AtributosPericias"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="poderes" aria-selected="{{eq tab "poderes"}}"><img class="aba-icone" src="systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png" alt="" aria-hidden="true" />{{localize "SHINOBI.Tabs.Poderes"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="aptidoes" aria-selected="{{eq tab "aptidoes"}}"><img class="aba-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" />{{localize "SHINOBI.Tabs.Aptidoes"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="cla" aria-selected="{{eq tab "cla"}}"><img class="aba-icone" src="systems/shinobi-no-sho/assets/icones/hachimon-tonkou.png" alt="" aria-hidden="true" />{{localize "SHINOBI.Tabs.ClaHijutsu"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="equipamentos" aria-selected="{{eq tab "equipamentos"}}"><img class="aba-icone" src="systems/shinobi-no-sho/assets/icones/katana.png" alt="" aria-hidden="true" />{{localize "SHINOBI.Tabs.Equipamentos"}}</button>
     {{!-- v2.17.0 — Kuchiyose e Kugutsu são abas condicionais: só aparecem para quem tem acesso (ver mostrarKuchiyose/mostrarKugutsu no contexto). --}}
     {{#if mostrarKuchiyose}}
-    <button type="button" role="tab" data-action="setTab" data-tab="kuchiyose" aria-selected="{{eq tab "kuchiyose"}}">{{localize "SHINOBI.Tabs.Kuchiyose"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="kuchiyose" aria-selected="{{eq tab "kuchiyose"}}"><img class="aba-icone" src="systems/shinobi-no-sho/assets/icones/kuchiyose.png" alt="" aria-hidden="true" />{{localize "SHINOBI.Tabs.Kuchiyose"}}</button>
     {{/if}}
     {{#if mostrarKugutsu}}
-    <button type="button" role="tab" data-action="setTab" data-tab="kugutsu" aria-selected="{{eq tab "kugutsu"}}">{{localize "SHINOBI.Tabs.Kugutsu"}}</button>
+    <button type="button" role="tab" data-action="setTab" data-tab="kugutsu" aria-selected="{{eq tab "kugutsu"}}"><img class="aba-icone" src="systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png" alt="" aria-hidden="true" />{{localize "SHINOBI.Tabs.Kugutsu"}}</button>
     {{/if}}
     <button type="button" role="tab" data-action="setTab" data-tab="configuracoes" aria-selected="{{eq tab "configuracoes"}}">{{localize "SHINOBI.Tabs.Configuracoes"}}</button>
   </nav>
@@ -247,27 +247,31 @@
     {{#if resumoCriacao}}
     <p class="linha-pontos">{{localize "SHINOBI.Atributos"}}: {{resumoCriacao.pontosRestantes.atributos}} / {{resumoCriacao.pontosTotais.atributos}} {{localize "SHINOBI.Criacao.Restantes"}} · {{localize "SHINOBI.Pericias"}}: {{resumoCriacao.pontosRestantes.pericias}} / {{resumoCriacao.pontosTotais.pericias}} {{localize "SHINOBI.Criacao.Restantes"}} · {{localize "SHINOBI.Sociais"}}: {{resumoCriacao.pontosRestantes.sociais}} / {{resumoCriacao.pontosSociaisTotais}} {{localize "SHINOBI.Criacao.Restantes"}}</p>
     {{/if}}
-    <ul class="atributo-list">
-      {{#each atributos as |atrib|}}
-      <li class="atributo">
-        <button type="button" class="botao-rolar" data-action="rollAtributo" data-atributo="{{atrib.id}}" aria-label="Rolar {{atrib.nome}}">{{atrib.nome}} ({{atrib.abrev}})</button>
-        <div class="atributo-campos">
-          <label>Valor
-            <input name="system.atributos.{{atrib.id}}.valor" type="number" min="0" step="1" value="{{atrib.valor}}" />
-          </label>
-          <span class="atributo-precisao"><span class="rotulo">{{localize "SHINOBI.Precisao"}}</span><strong>{{atrib.precisao}}</strong></span>
-          <label>{{localize "SHINOBI.Outro"}}
-            <input name="system.atributos.{{atrib.id}}.outro" type="number" step="1" value="{{atrib.outro}}" />
-          </label>
-          <label class="check-resistencia">
-            <input name="system.atributos.{{atrib.id}}.resistenciaMaior" type="checkbox" {{checked atrib.resistenciaMaior}} />
-            {{localize "SHINOBI.ResistenciaMaior"}}
-          </label>
-          <span class="limite">{{localize "SHINOBI.Maximo"}} {{atrib.limite}}</span>
-        </div>
-      </li>
-      {{/each}}
-    </ul>
+    {{!-- v2.23.0 — Atributos densos (o pedido do usuário: "os botoes estao mal organizados e deixe os atributos de forma compacta"): os 7 cartões grandes viraram uma tabela única com colunas alinhadas — Atributo | Valor | Precisão | Outro | Resistência Maior | Máximo — como a planilha (ATRIBUTOS com linhas VALOR/PRECISÃO/RESISTÊNCIA MAIOR). Nenhum campo ou botão some: os mesmos names (system.atributos.<id>.valor/outro/resistenciaMaior) e o mesmo data-action rollAtributo; o cabeçalho da tabela dá o rótulo das colunas e cada input tem aria-label próprio. --}}
+    <table class="atributos-tabela" aria-label="{{localize "SHINOBI.Atributos"}}">
+      <thead>
+        <tr>
+          <th scope="col">{{localize "SHINOBI.Atributos"}}</th>
+          <th scope="col">Valor</th>
+          <th scope="col">{{localize "SHINOBI.Precisao"}}</th>
+          <th scope="col">{{localize "SHINOBI.Outro"}}</th>
+          <th scope="col">{{localize "SHINOBI.ResistenciaMaior"}}</th>
+          <th scope="col">{{localize "SHINOBI.Maximo"}}</th>
+        </tr>
+      </thead>
+      <tbody>
+        {{#each atributos as |atrib|}}
+        <tr>
+          <th scope="row"><button type="button" class="botao-rolar" data-action="rollAtributo" data-atributo="{{atrib.id}}" aria-label="Rolar {{atrib.nome}}">{{atrib.nome}} ({{atrib.abrev}})</button></th>
+          <td><input name="system.atributos.{{atrib.id}}.valor" type="number" min="0" step="1" value="{{atrib.valor}}" aria-label="Valor de {{atrib.nome}}" /></td>
+          <td class="atributo-precisao"><strong>{{atrib.precisao}}</strong></td>
+          <td><input name="system.atributos.{{atrib.id}}.outro" type="number" step="1" value="{{atrib.outro}}" aria-label="Outro de {{atrib.nome}}" /></td>
+          <td><input name="system.atributos.{{atrib.id}}.resistenciaMaior" type="checkbox" {{checked atrib.resistenciaMaior}} aria-label="Resistência Maior de {{atrib.nome}}" /></td>
+          <td class="atributo-limite"><strong>{{atrib.limite}}</strong></td>
+        </tr>
+        {{/each}}
+      </tbody>
+    </table>
 
     <h2>{{localize "SHINOBI.HabilidadesCombate"}}</h2>
     <ul class="habilidade-list">
@@ -687,44 +691,6 @@
       <p>{{localize "SHINOBI.SemFerramentas"}}</p>
     {{/if}}
     <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.ferramentas-utilitarias">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.FerramentasUtilitarias"}}</button></p>
-  </section>
-  {{/if}}
-
-  {{#if (eq tab "combate")}}
-  <section class="tab combate" role="tabpanel">
-    <h2>{{localize "SHINOBI.Tabs.Combate"}}</h2>
-    <ul class="combate-resumo">
-      <li>{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{system.derivados.iniciativaBonus}} (Agilidade + Prontidão)
-        <button type="button" data-action="rollIniciativa">{{localize "SHINOBI.RolarIniciativa"}}</button>
-      </li>
-      <li>{{localize "SHINOBI.Deslocamento"}}: {{system.derivados.deslocamento}} m (10 m + Agilidade ÷ 2{{#if system.derivados.tamanho}} · {{localize "SHINOBI.Tamanho"}}: {{system.derivados.tamanho.ajustes.deslocamento}}{{/if}})</li>
-      <li>{{localize "SHINOBI.AlcanceCC"}}: {{system.derivados.alcanceCC}} m ({{system.derivados.tamanho.efetivoNome}} — LB p. 271–272)</li>
-      <li>{{localize "SHINOBI.Tamanho"}}: {{system.tamanho}}{{#if system.derivados.tamanho.temporario}} → {{system.derivados.tamanho.efetivoNome}} ({{#if (eq system.derivados.tamanho.temporario.origem "baika")}}{{localize "SHINOBI.Hud.Baika"}}{{else if (eq system.derivados.tamanho.temporario.origem "formaBijuu")}}{{localize "SHINOBI.Hud.FormaBijuu"}}{{else if (eq system.derivados.tamanho.temporario.origem "monstroDeAgua")}}{{localize "SHINOBI.Hud.MonstroDeAgua"}}{{else if (eq system.derivados.tamanho.temporario.origem "yamata")}}{{localize "SHINOBI.Hud.Yamata"}}{{else}}{{system.derivados.tamanho.temporario.origem}}{{/if}}){{/if}} · {{localize "SHINOBI.Dureza"}}: {{system.recursos.dureza}}{{#if system.derivados.durezaCorpo.valor}} + {{system.derivados.durezaCorpo.valor}} ({{#each system.derivados.durezaCorpo.fontes}}{{nome}}{{#unless @last}}, {{/unless}}{{/each}}){{/if}} · {{#if system.derivados.sensorAtivo}}{{localize "SHINOBI.Sensor"}}{{else}}{{localize "SHINOBI.NaoSensor"}}{{/if}}</li>
-      {{!-- v2.22.0 — Ajustes da tabela de tamanho (LB p. 271–272) que o sistema aplica: Força/Vigor (dano e Vitalidade quando permanente), Furtividade e Intimidar. --}}
-      {{#if system.derivados.tamanho}}
-      <li>{{localize "SHINOBI.Hud.AjustesTamanho"}}: Força/Vigor {{#if (gt system.derivados.tamanho.ajustes.forcaVigor 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.forcaVigor}} · Furtividade {{#if (gt system.derivados.tamanho.ajustes.furtividade 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.furtividade}} · {{localize "SHINOBI.Hud.Intimidar"}} {{#if (gt system.derivados.tamanho.ajustes.intimidar 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.intimidar}}</li>
-      {{/if}}
-      <li>{{localize "SHINOBI.Absorcao"}}: {{system.recursos.absorcao.value}} / {{system.recursos.absorcao.max}}</li>
-      <li>{{localize "SHINOBI.DifEsquiva"}}: 9 + ESQ = {{difEsquiva}}</li>
-      <li>{{localize "SHINOBI.FaixaVitalidade"}}: <strong>{{faixaVitalidade}}</strong></li>
-      <li>{{localize "SHINOBI.Manobras.Postura"}}: {{#if (eq system.postura "defensiva")}}{{localize "SHINOBI.Hud.PosturaDefensiva"}}{{else if (eq system.postura "defesaTotal")}}{{localize "SHINOBI.Hud.PosturaDefesaTotal"}}{{else}}{{localize "SHINOBI.Hud.PosturaNenhuma"}}{{/if}}</li>
-    </ul>
-    {{!-- v2.13.1 — O campo do In'yu Shoumetsu saiu do cabeçalho fixo
-         (onde estourava a altura da janela) e veio para a aba Combate,
-         dentro do corpo rolável: é informação de combate (dano sofrido),
-         não precisa ficar sempre visível. Mesmo campo e mesma função. --}}
-    <div class="campo-ultimo-dano">
-      <label for="ultimo-dano">{{localize "SHINOBI.UltimoDanoRecebido"}}</label>
-      <input id="ultimo-dano" name="system.recursos.ultimoDanoRecebido" type="number" min="0" step="1" value="{{system.recursos.ultimoDanoRecebido}}" />
-    </div>
-    {{!-- v2.14.0 — as habilidades de combate saíram daqui: os mesmos botões com edição existem na aba Atributos e no HUD (S6). --}}
-    {{#if condicoesAtivas.length}}
-    <h3>{{localize "SHINOBI.CondicoesAtivas"}}</h3>
-    <ul>
-      {{#each condicoesAtivas as |efeito|}}<li>{{efeito.name}}{{#if efeito.dirigido}} — {{localize "SHINOBI.Hud.CondicaoPor"}} {{#each efeito.origens as |o|}}{{o.nome}}{{#unless @last}} + {{/unless}}{{/each}}{{#if efeito.beneficiario.nome}} · {{localize "SHINOBI.Hud.CondicaoPara"}} {{efeito.beneficiario.nome}}{{/if}}{{/if}}</li>{{/each}}
-    </ul>
-    {{/if}}
-
   </section>
   {{/if}}
 

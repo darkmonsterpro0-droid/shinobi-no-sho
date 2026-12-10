@@ -33,6 +33,10 @@
       <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursos.absorcao.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.absorcao.max}}</strong></span>
     </div>
     {{/if}}
+    {{!-- v2.23.0 — Tamanho efetivo + alcance CC + ajustes (LB p. 271–272): moravam na aba Combate da ficha (removida); o HUD mostra a linha compacta aqui, junto dos recursos. Os ataques e o deslocamento já refletem os valores derivados — aqui é só o resumo, sem duplicar mecânica. --}}
+    {{#if system.derivados.tamanho}}
+    <p class="hud-tamanho">{{localize "SHINOBI.Tamanho"}}: <strong>{{system.derivados.tamanho.efetivoNome}}</strong> · {{localize "SHINOBI.AlcanceCC"}}: <strong>{{system.derivados.alcanceCC}} m</strong> · {{localize "SHINOBI.Hud.AjustesTamanho"}}: Força/Vigor {{#if (gt system.derivados.tamanho.ajustes.forcaVigor 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.forcaVigor}} · Furtividade {{#if (gt system.derivados.tamanho.ajustes.furtividade 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.furtividade}} · {{localize "SHINOBI.Hud.Intimidar"}} {{#if (gt system.derivados.tamanho.ajustes.intimidar 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.intimidar}}</p>
+    {{/if}}
     {{!-- v2.9.0 — Chakra 0 = exausto até recuperar ≥ 1 (LB p. 259–260). --}}
     {{#if exaustoChakraZero}}
     <p class="faixa-vitalidade">{{localize "SHINOBI.ExaustoChakraZero"}}</p>

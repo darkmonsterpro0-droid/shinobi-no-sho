@@ -45,7 +45,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       rollPericia: ShinobiSheet.#onRollPericia,
       rollHabilidade: ShinobiSheet.#onRollHabilidade,
       rollSocial: ShinobiSheet.#onRollSocial,
-      rollIniciativa: ShinobiSheet.#onRollIniciativa,
       usarItem: ShinobiSheet.#onUsarItem,
       editarItem: ShinobiSheet.#onEditarItem,
       removerItem: ShinobiSheet.#onRemoverItem,
@@ -256,15 +255,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.evolucaoProximoNC = typeof this.actor.evolucaoPara === "function"
       ? this.actor.evolucaoPara(ncAtual + 1)
       : null;
-    // v2.18.0 — condições direcionadas: cada efeito ativo ganha a
-    // origem/beneficiário guardados na flag (para a ficha mostrar
-    // "Fintado — por Sasuke, para Naruto").
-    context.condicoesAtivas = [...(this.actor.effects?.values() ?? [])].map((e) => {
-      const flag = e.flags?.["shinobi-no-sho"]?.condicao;
-      return { ...e, name: e.name, dirigido: !!flag, origens: flag?.origens ?? [], beneficiario: flag?.beneficiario ?? null };
-    });
-    context.faixaVitalidade = this.actor.faixaVitalidade?.() ?? "normal";
-    context.difEsquiva = this.actor.difEsquiva?.() ?? 9;
     // v2.10.0 — Percentual das barras de recurso (só apresentação: o
     // preenchimento da barra é visual; o valor está no texto ATUAL /
     // MÁXIMO e no aria-label. Vitalidade pode ser negativa — trava em 0).
@@ -486,7 +476,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // system.databook continua no schema só por migração (dados
     // antigos não se perdem). Aba ativa escondida volta para
     // Identidade (vale para databook, criacao e as condicionais).
-    if (this._tab === "databook" || this._tab === "criacao"
+    if (this._tab === "databook" || this._tab === "criacao" || this._tab === "combate"
       || (this._tab === "kuchiyose" && !context.mostrarKuchiyose)
       || (this._tab === "kugutsu" && !context.mostrarKugutsu)) {
       this._tab = "identidade";
@@ -549,10 +539,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const id = target.dataset.habilidade;
     const nome = HABILIDADES_COMBATE.find((h) => h.id === id)?.nome ?? id;
     await this.actor.rollTeste(this.actor.habilidade(id), nome);
-  }
-
-  static async #onRollIniciativa() {
-    await this.actor.rollIniciativa();
   }
 
   static async #onUsarItem(event, target) {

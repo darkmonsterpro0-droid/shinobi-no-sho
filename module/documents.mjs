@@ -2262,23 +2262,27 @@ export class ShinobiActor extends Actor {
   /**
    * In'yu Shoumetsu (LB p. 121) — v2.7.0.
    * Cura instantânea em si mesmo até o limite do dano de UM ataque
-   * (o dano recebido é informado pelo jogador — `danoRecebido`).
+   * (o dano recebido é informado pelo jogador — `danoRecebido`). O
+   * argumento, quando informado, prevalece.
+   * v2.9.0 — quando nenhum argumento é passado, o dano vem do campo
+   * guardado (`recursos.ultimoDanoRecebido`, LB p. 121: o livro não
+   * define um campo/valor — é o dano do último ataque, que o jogador
+   * precisa lembrar). v2.23.0 — o campo não tem mais lugar visível na
+   * ficha (a aba Combate foi removida) nem no HUD: o HUD pergunta o
+   * dano na hora do uso (#perguntarDanoInyu) e guarda o valor no
+   * campo, que segue existindo como dado guardado e fallback.
    * Custo: 1 de chakra por 2 de Vitalidade curada. Não vale contra
    * acertos críticos nem ataques em área. 1× por dia — o controle é
    * manual (padrão do sistema para limites por cena/dia); o chat
    * lembra o limite a cada uso.
    */
   async rollInyuShoumetsu(danoRecebido = null) {
-    // v2.9.0 — o dano do último ataque é o campo manual da ficha
-    // (`recursos.ultimoDanoRecebido`, LB p. 121: o livro não define
-    // um campo/valor — é o dano do último ataque, que o jogador
-    // precisa lembrar). O argumento, quando informado, prevalece.
     const dano = (danoRecebido ?? 0) > 0 ? danoRecebido : (this.system.recursos?.ultimoDanoRecebido ?? 0);
     const vit = this.system.recursos.vitalidade;
     const falta = (vit.max ?? 0) - (vit.value ?? 0);
     const curar = Math.max(0, Math.min(falta, dano));
     if (curar <= 0) {
-      ui.notifications.warn("In'yu Shoumetsu: informe o dano recebido do ataque (campo 'Dano do último ataque' na ficha, ou na hora) — não vale contra críticos nem área; nada a curar.");
+      ui.notifications.warn("In'yu Shoumetsu: informe o dano recebido do ataque (perguntado na hora do uso no HUD) — não vale contra críticos nem área; nada a curar.");
       return null;
     }
     const custo = custoInyuShoumetsu(curar);
@@ -2289,7 +2293,7 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "In'yu Shoumetsu",
-      content: `<p>Cura instantânea de <strong>${curar} de Vitalidade</strong> (limite do dano do ataque: ${danoRecebido}) por <strong>${custo} de chakra</strong>. Vitalidade ${vit.value ?? 0} → ${novaVit}. 1× por dia (LB p. 121) — controle manual.</p>`,
+      content: `<p>Cura instantânea de <strong>${curar} de Vitalidade</strong> (limite do dano do ataque: ${dano}) por <strong>${custo} de chakra</strong>. Vitalidade ${vit.value ?? 0} → ${novaVit}. 1× por dia (LB p. 121) — controle manual.</p>`,
       messageMode: "public"
     });
     return { valor: curar, custo };

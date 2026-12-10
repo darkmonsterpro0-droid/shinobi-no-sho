@@ -125,6 +125,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       defenderEsquivaRisco: CombatHud.#onDefenderEsquivaRisco,
       usarJutsu: CombatHud.#onUsarJutsu,
       usarKawarimi: CombatHud.#onUsarKawarimi,
+      // v2.23.0 — Iniciativa (LB p. 253): o botão vivia na aba Combate da ficha (removida); rolar fica no HUD, junto da exibição do bônus.
+      rollIniciativa: CombatHud.#onRollIniciativa,
       sofrerSangramento: CombatHud.#onSofrerSangramento,
       toggleCondicao: CombatHud.#onToggleCondicao,
       dispararArmaFogo: CombatHud.#onDispararArmaFogo,
@@ -1277,7 +1279,47 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // "queimar calorias" marcada, o custo de chakra da técnica é pago
     // em Vitalidade (2 Vit = 1 chakra) — ver ShinobiItem.usar().
     const pagarComVitalidade = !!this.element?.querySelector("[data-queimar-calorias]")?.checked;
-    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade });
+    // v2.23.0 — In'yu Shoumetsu (LB p. 121): o dano do último ataque
+    // NÃO tem campo visível no HUD (a aba Combate da ficha foi
+    // removida e o campo sumiu com ela); o valor é perguntado na hora
+    // do uso, com o valor guardado (recursos.ultimoDanoRecebido) como
+    // padrão quando existir. Cancelar aborta o uso.
+    let danoRecebido = 0;
+    if (efeitoId === "inyuShoumetsu") {
+      danoRecebido = await this.#perguntarDanoInyu();
+      if (danoRecebido === null) return;
+    }
+    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade, danoRecebido });
+  }
+
+  /** Iniciativa: 1d8 + Agilidade + Prontidão (LB p. 253). */
+  static async #onRollIniciativa() {
+    await this.actor?.rollIniciativa();
+  }
+
+  /**
+   * v2.23.0 — Pergunta o dano do último ataque para o In'yu
+   * Shoumetsu (LB p. 121) no momento do uso (DialogV2.prompt, padrão
+   * do sistema para diálogos — ver DialogV2.confirm na ficha). O
+   * valor guardado (recursos.ultimoDanoRecebido) vem como padrão
+   * quando existir; o valor informado é guardado de volta nele, para
+   * o fallback continuar funcionando (rollInyuShoumetsu usa o campo
+   * quando nenhum argumento é passado). Sem campo visível no HUD.
+   * @returns {Promise<number|null>} dano informado, ou null se o jogador cancelar.
+   */
+  async #perguntarDanoInyu() {
+    const guardado = this.actor?.system?.recursos?.ultimoDanoRecebido ?? 0;
+    const resultado = await foundry.applications.api.DialogV2.prompt({
+      window: { title: "In'yu Shoumetsu" },
+      content: `<p><label>${game.i18n.localize("SHINOBI.UltimoDanoRecebido")} <input type="number" name="dano" value="${guardado}" min="0" step="1" autofocus /></label></p><p class="ajuda">${game.i18n.localize("SHINOBI.Hud.InyuShoumetsuNota")}</p>`,
+      modal: true,
+      rejectClose: false,
+      ok: { label: game.i18n.localize("SHINOBI.Usar") }
+    }).catch(() => null);
+    if (!resultado) return null;
+    const dano = Math.max(0, Number(resultado?.dano ?? 0) || 0);
+    await this.actor?.update({ "system.recursos.ultimoDanoRecebido": dano });
+    return dano;
   }
 
   /** Impedir Selos (H1 p. 77–78) — ação parcial do Samurai. */

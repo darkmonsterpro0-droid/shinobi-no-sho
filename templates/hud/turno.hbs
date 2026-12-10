@@ -8,5 +8,7 @@
     <p>{{localize "SHINOBI.Hud.SemCombate"}}</p>
   {{/if}}
   <p>{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{iniciativaBonus}}</p>
+  {{!-- v2.23.0 — o botão de rolar Iniciativa vivia na aba Combate da ficha (removida); rolar fica aqui, junto da exibição do bônus (LB p. 253). --}}
+  <p><button type="button" data-action="rollIniciativa">{{localize "SHINOBI.RolarIniciativa"}}</button></p>
   <button type="button" data-action="fechar">{{localize "SHINOBI.Hud.Fechar"}}</button>
 </section>

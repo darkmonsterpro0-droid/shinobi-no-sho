@@ -19,6 +19,17 @@
  *    sem se misturar. Os tokens escuros --sns-* do :root só restam
  *    como base genérica (a regra .shinobi-no-sho) e não são mais
  *    usados por ficha ou HUD.
+ * v2.23.0 — Refinamento completo do design/layout da ficha (só
+ *  apresentação; nenhuma regra muda): atributos densos em tabela com
+ *  colunas alinhadas (pedido do usuário); hierarquia elevada — h2 com
+ *  filete laranja e respiro maior entre blocos, .tab com mais padding,
+ *  linha de pontos em caixa; botões de linha de item menores (28px);
+ *  ícones de aba (8 ícones do compêndio, 64×64, assets/icones/);
+ *  laranja do logo NARUTO (#E69138) só como acento decorativo
+ *  (borda/filete/sublinhado) — nunca como cor de texto, então nenhum
+ *  par de contraste de texto muda. Aba Combate removida (o HUD cobre
+ *  combate): o HUD só ganhou o botão Rolar Iniciativa, a linha
+ *  compacta de tamanho (.hud-tamanho) e a pergunta do dano do In'yu.
  *
  * Contraste verificado (WCAG 2.2 AA, texto normal >= 4,5:1):
  *  - #111111 sobre #E8E1D1 = 14,50 | #FFFFFF sobre #111111 = 18,88
@@ -97,6 +108,12 @@
   --ficha-aviso-bg: #fff3c4;
   --ficha-aviso-texto: #5f1010;
   --ficha-foco: #0b5394;
+  /* v2.23.0 — laranja do logo NARUTO (planilha: #E69138 a #FF9900):
+   * só acento decorativo (borda/filete/sublinhado), nunca cor de
+   * texto — #E69138 sobre o bege da ficha (1,90:1) não passa em
+   * 4,5:1; sobre preto passaria (7,62:1), mas não é usado como texto
+   * em lugar nenhum. */
+  --ficha-laranja: #e69138;
   --ficha-fonte: "Titillium Web", "Signika", "Palatino Linotype", sans-serif;
   background: var(--ficha-bg);
   color: var(--ficha-texto);
@@ -314,6 +331,8 @@
   letter-spacing: 0.2em;
   padding: 5px 8px;
   font-size: 1rem;
+  /* v2.23.0 — filete laranja do logo NARUTO sob a faixa de título. */
+  border-bottom: 3px solid var(--ficha-laranja);
 }
 
 /* --- Cabeçalho: retrato + nome + identidade --- */
@@ -528,7 +547,7 @@
   border: 1px solid var(--ficha-preto);
   border-bottom: none;
   border-radius: 0;
-  font-size: 0.82rem;
+  font-size: 0.85rem;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -548,23 +567,41 @@
 .shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"] {
   background: var(--ficha-preto);
   color: var(--ficha-branco);
+  /* v2.23.0 — sublinhado laranja na aba ativa (o estado já vem do
+   * fundo preto + texto branco, então nunca é só cor). */
+  box-shadow: inset 0 -3px 0 var(--ficha-laranja);
+}
+
+/* v2.23.0 — Ícone de aba: quadradinho 18×18 com o traço preto do
+ * compêndio sobre bege; decorativo (alt vazio + aria-hidden no
+ * template), sem interferir no rótulo nem no alvo de 32px. */
+.shinobi-no-sho.sheet .sheet-tabs button .aba-icone {
+  width: 18px;
+  height: 18px;
+  vertical-align: -4px;
+  margin-right: 4px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-bg);
 }
 
 /* --- Seções da ficha --- */
 .shinobi-no-sho.sheet .tab {
-  padding: 12px;
+  padding: 16px;
 }
 
-/* Título de seção: barra preta (planilha). */
+/* Título de seção: barra preta (planilha). v2.23.0 — filete laranja
+ * à esquerda da barra + mais respiro acima do bloco. */
 .shinobi-no-sho.sheet h2 {
   background: var(--ficha-preto);
   color: var(--ficha-branco);
   font-weight: 700;
   text-transform: uppercase;
   text-align: center;
-  font-size: 1.15rem;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
   padding: 6px 8px;
-  margin: 16px 0 8px;
+  margin: 20px 0 10px;
+  border-left: 4px solid var(--ficha-laranja);
 }
 
 .shinobi-no-sho.sheet h2:first-child {
@@ -596,7 +633,7 @@
 }
 
 .shinobi-no-sho.sheet .item-list > li {
-  padding: 8px;
+  padding: 6px 8px;
   border: 1px solid var(--ficha-preto);
   margin-bottom: -1px;
   background: var(--ficha-branco);
@@ -604,6 +641,16 @@
 
 .shinobi-no-sho.sheet .item-list > li.ajuda {
   background: var(--ficha-linha);
+}
+
+/* v2.23.0 — Botões dentro da linha de item (Rolar/Editar/Remover)
+ * eram grandes demais para uma linha densa: 28px em vez de 32px
+ * (mínimo WCAG 24px, sem apertar o alvo). Botões fora das linhas
+ * ("Abrir compêndio", ações principais) continuam com 32px. */
+.shinobi-no-sho.sheet .item-list .item button {
+  min-height: 28px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
 }
 
 .shinobi-no-sho.sheet .item-list .item {
@@ -691,45 +738,16 @@
  * longo quebrando no meio. Agora é um bloco próprio, de largura
  * total, com rótulo curto, campo estreito e a fonte/regra como
  * texto de ajuda — sem mudar a função (mesmo name). */
-.shinobi-no-sho.sheet .campo-ultimo-dano {
-  display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 4px 12px;
-  margin: 8px 0;
-  padding: 8px 10px;
-  border: 1px solid var(--ficha-preto);
-  background: var(--ficha-linha-clara);
-}
-
-.shinobi-no-sho.sheet .campo-ultimo-dano > label {
-  font-weight: 700;
-  text-transform: uppercase;
-  font-size: 0.85rem;
-}
-
-.shinobi-no-sho.sheet .campo-ultimo-dano > input {
-  width: 80px;
-  flex: 0 0 auto;
-  text-align: center;
-  font-weight: 700;
-  font-size: 1rem;
-}
-
-.shinobi-no-sho.sheet .campo-ultimo-dano > .ajuda {
-  flex: 1 1 100%;
-  margin: 0;
-}
-
-/* --- Cartões de atributo (v2.10.0) e linhas densas de habilidade /
- * perícia (v2.15.0) — o cartão de atributo continua grade (botão em
- * cima, campos embaixo), com padding menor; habilidade e perícia
- * viraram linha de uma linha (ref. WFRP4e: linha com colunas; CoC7:
- * nome + valor sem caixa): botão de rolar + total + campos. 18
- * perícias passam de ~9 cartões altos para 9 linhas de ~30 px.
- * minmax(300px, 1fr) garante que o cartão/linha nunca fica estreito
- * demais; abaixo disso vira uma coluna só. */
-.shinobi-no-sho.sheet .atributo-list,
+/* --- Tabela densa de atributos (v2.23.0) e linhas densas de
+ * habilidade / perícia (v2.15.0) — os 7 cartões de atributo (botão
+ * em cima, campos embaixo, ~110px cada) viraram uma tabela única com
+ * colunas alinhadas, como a planilha (ATRIBUTOS com linhas
+ * VALOR/PRECISÃO/RESISTÊNCIA MAIOR): 7 linhas de ~34px + cabeçalho.
+ * Habilidade e perícia continuam em linha de uma linha (ref. WFRP4e:
+ * linha com colunas; CoC7: nome + valor sem caixa): botão de rolar +
+ * total + campos. minmax(300px, 1fr) garante que a linha de
+ * habilidade/perícia nunca fica estreita demais; abaixo disso vira
+ * uma coluna só. */
 .shinobi-no-sho.sheet .social-list {
   list-style: none;
   margin: 0;
@@ -747,16 +765,6 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 4px;
-}
-
-.shinobi-no-sho.sheet .atributo-list .atributo {
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
-  background: var(--ficha-branco);
-  border: 1px solid var(--ficha-preto);
-  padding: 6px;
-  min-width: 0;
 }
 
 .shinobi-no-sho.sheet .habilidade-list .habilidade,
@@ -814,10 +822,15 @@
 }
 
 /* v2.15.0 — Linha de pontos de poder (restantes/totais): uma linha
- * em negrito, sem parágrafo de explicação. */
+ * em negrito, sem parágrafo de explicação. v2.23.0 — virou caixa
+ * taupe com borda, para ler como resumo da seção e não como texto
+ * solto no meio da lista. */
 .shinobi-no-sho.sheet .linha-pontos {
   font-weight: 700;
-  margin: 6px 0;
+  margin: 8px 0;
+  padding: 6px 8px;
+  background: var(--ficha-linha);
+  border: 1px solid var(--ficha-preto);
 }
 
 /* v2.15.0 — Caixa "Equipada" nas armas da lista de equipamentos. */
@@ -831,44 +844,68 @@
   white-space: nowrap;
 }
 
-.shinobi-no-sho.sheet .atributo-campos {
-  display: grid;
-  grid-template-columns: repeat(3, minmax(0, 1fr));
-  gap: 6px;
-  align-items: end;
+/* --- Tabela densa de atributos (v2.23.0) ---
+ * Cabeçalho preto como as outras tabelas da ficha; linhas alternadas
+ * bege/taupe (planilha); botão de rolar ocupa a célula do nome;
+ * Precisão e Máximo são valores grandes centralizados em negrito;
+ * inputs de número estreitos e centralizados; checkbox de
+ * Resistência Maior centralizado (o rótulo vive no cabeçalho da
+ * coluna e no aria-label da célula). */
+.shinobi-no-sho.sheet .atributos-tabela {
+  width: 100%;
+  border-collapse: collapse;
+  border: 1px solid var(--ficha-preto);
+  margin: 8px 0;
 }
 
-/* Valor derivado grande e centralizado (planilha: números ~18–20 pt). */
-.shinobi-no-sho.sheet .atributo-precisao,
-.shinobi-no-sho.sheet .valor-total {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  text-align: center;
-  min-width: 0;
-}
-
-.shinobi-no-sho.sheet .rotulo {
-  font-size: 0.75rem;
-  font-weight: 700;
+.shinobi-no-sho.sheet .atributos-tabela thead th {
+  background: var(--ficha-preto);
+  color: var(--ficha-branco);
   text-transform: uppercase;
+  font-size: 0.8rem;
+  padding: 5px 8px;
+  text-align: center;
 }
 
-.shinobi-no-sho.sheet .atributo-precisao strong,
-.shinobi-no-sho.sheet .valor-total strong {
+.shinobi-no-sho.sheet .atributos-tabela thead th:first-child {
+  text-align: left;
+}
+
+.shinobi-no-sho.sheet .atributos-tabela td,
+.shinobi-no-sho.sheet .atributos-tabela tbody th {
+  padding: 3px 6px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-branco);
+  text-align: center;
+  vertical-align: middle;
+}
+
+.shinobi-no-sho.sheet .atributos-tabela tbody tr:nth-child(even) td,
+.shinobi-no-sho.sheet .atributos-tabela tbody tr:nth-child(even) th {
+  background: var(--ficha-linha);
+}
+
+.shinobi-no-sho.sheet .atributos-tabela tbody th {
+  text-align: left;
+  padding: 2px;
+}
+
+.shinobi-no-sho.sheet .atributos-tabela .botao-rolar {
+  min-height: 28px;
+  padding: 3px 8px;
+}
+
+.shinobi-no-sho.sheet .atributos-tabela input[type="number"] {
+  width: 56px;
+  min-height: 28px;
+}
+
+.shinobi-no-sho.sheet .atributos-tabela .atributo-precisao strong {
   font-size: 1.25rem;
 }
 
-/* Checkbox + limite ocupam a linha de baixo do cartão. */
-.shinobi-no-sho.sheet .atributo-campos .check-resistencia {
-  grid-column: span 2;
-}
-
-.shinobi-no-sho.sheet .atributo-campos .limite {
-  align-self: center;
-  font-size: 0.8rem;
+.shinobi-no-sho.sheet .atributos-tabela .atributo-limite {
   color: var(--ficha-mudo);
-  text-align: right;
 }
 
 /* Sociais: linha simples — nome à esquerda, valor à direita. */
@@ -893,31 +930,6 @@
 }
 
 /* Resumo de combate: linhas com borda reta. */
-.shinobi-no-sho.sheet .combate-resumo {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.shinobi-no-sho.sheet .combate-resumo li {
-  padding: 6px 8px;
-  border: 1px solid var(--ficha-preto);
-  background: var(--ficha-branco);
-  margin-bottom: -1px;
-}
-
-/* Catálogo de manobras (aba Combate): lista simples com filete. */
-.shinobi-no-sho.sheet .tab.combate > ul:not(.combate-resumo):not(.habilidade-list) {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-}
-
-.shinobi-no-sho.sheet .tab.combate > ul:not(.combate-resumo):not(.habilidade-list) li {
-  padding: 6px 8px;
-  border-bottom: 1px solid var(--ficha-preto);
-}
-
 /* Recursos especiais (aba Clã/Hijutsu): linha com checkbox + valor. */
 .shinobi-no-sho.sheet .recurso-especial {
   display: flex;
@@ -1282,6 +1294,14 @@
 .shinobi-no-sho.combat-hud .faixa-vitalidade {
   font-size: 0.9rem;
   color: var(--hud-mudo);
+}
+
+/* v2.23.0 — Linha compacta de tamanho no HUD (tamanho efetivo +
+ * alcance CC + ajustes, LB p. 271–272): veio da aba Combate da
+ * ficha (removida); mesmo tamanho de texto da faixa de Vitalidade. */
+.shinobi-no-sho.combat-hud .hud-tamanho {
+  font-size: 0.9rem;
+  margin: 4px 0;
 }
 
 /* --- Condições: grade de 3 colunas; chip ativo é preto com texto

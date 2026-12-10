@@ -52,12 +52,15 @@ está em TODO no README.
 ## O que o HUD mostra e o que a ficha mostra (sem duplicar)
 
 - **HUD (só estado de combate):** nome, Vitalidade/Chakra/Absorção/Recurso Extra atuais,
-  faixa de Vitalidade, iniciativa, ações do turno, ataques CC/CD, defesas,
-  poderes com custo, manobras (lista), movimento, condições ativas, Kawarimi.
+  faixa de Vitalidade, iniciativa (com botão de rolar), ações do turno, ataques CC/CD, defesas,
+  poderes com custo, manobras (lista), movimento, condições ativas, Kawarimi, tamanho efetivo
+  + alcance CC + ajustes (linha compacta junto dos recursos).
 - **Ficha (tudo o resto):** criação e pontos, atributos, perícias, sociais,
   poderes e aptidões, clã/hijutsu, equipamentos e Ryos, biografia.
-- A aba Combate da ficha é só um **resumo** (iniciativa, deslocamento,
-  Dif de Esquiva, faixa) — os botões de combate vivem no HUD, não duplicados.
+- A aba Combate da ficha existiu até a v2.22.0 como **resumo** (iniciativa, deslocamento,
+  Dif de Esquiva, faixa) — foi removida na v2.23.0 por direção do usuário (o HUD cobre
+  combate); os botões de combate já viviam no HUD, não duplicados, e os 3 itens que só
+  existiam na aba migraram para ele (ver M9–M10).
 
 ## v0.4.0 — Hijutsu
 
@@ -541,3 +544,18 @@ está em TODO no README.
 | L10 | Modos de tamanho no mesmo mecanismo | Os 4 modos entram no catálogo `MODOS` (baika e monstroDeAgua e modoChou com `tipo: "poder"`, yamataNoJutsu com `tipo: "aptidao"`), em `ativarModo()`/`desativarModo()` e na parte "modos" do HUD (`_listarModos()` só lista para quem tem o poder/aptidão). O Baika ganha um seletor de tamanho no template; os efeitos com uso (Nikudan, Bunbun, Choudan, Membros, Golem, Montaria) ganham o botão "Usar" em `poderes.hbs`, despachado por `usarEfeitoTamanho()` |
 | L11 | `derivados.tamanho` como fonte única | `prepareDerivedData()` resolve o tamanho efetivo uma vez (`tamanhoEfetivoDe()`) e guarda tudo em `derivados.tamanho` (base, efetivo, temporário com origem, Força/Vigor permanente e para o dano, bônus de Destreza do Yamata, flags bunbun/modoChou e os 5 ajustes). A ficha e o HUD leem dali sem recalcular; a marionete recalcula o seu próprio `derivados.tamanho` a partir de `system.marionete.tamanho` |
 | L12 | Chaves de idioma: 14 adicionadas | `Hud.AjustesTamanho`, `Hud.Baika`, `Hud.BaikaNivel`, `Hud.BaikaSemTamanho`, `Hud.DividirCachorro`, `Hud.DivisaoAnimalNota`, `Hud.DivisaoAnimalNovoTamanho`, `Hud.FormaBijuu`, `Hud.Intimidar`, `Hud.MonstroDeAgua`, `Hud.TamanhoAtual`, `Hud.TamanhoBaika`, `Hud.Yamata`, `Hud.YamataNivel`. `en.json` continua idêntico ao `pt-BR.json` (fallback deliberado — decisão C3) |
+
+## v2.23.0 — Refinamento completo do design/layout da ficha
+
+| ID | Item | Decisão |
+|---|---|---|
+| M1 | Atributos em tabela única | Os 7 cartões viraram uma tabela (Atributo \| Valor \| Precisão \| Outro \| Resistência Maior \| Máximo), como a planilha. Mesmos `name` e mesmo `data-action="rollAtributo"` — só o layout muda. O cabeçalho dá o rótulo das colunas; cada input tem `aria-label` próprio. As regras antigas dos cartões (`.atributo-list`, `.atributo-campos`, `.check-resistencia`, `.limite`, `.rotulo`, `.valor-total`) foram removidas do CSS; nada mais as usava |
+| M2 | Laranja só como acento decorativo | `#E69138` (planilha) aparece só em borda/filete/sublinhado (título, h2, aba ativa) — nunca como cor de texto: sobre o bege da ficha não passa em 4,5:1 (1,90:1); sobre preto passaria (7,62:1), mas não é usado como texto em lugar nenhum. Por isso nenhum par de contraste de texto muda; os pares verificados na v2.10.0 continuam valendo |
+| M3 | Ícones de aba (8 de 265) | Um ícone por aba, escolhido pelo que a aba faz (Henge, Acuidade, Rasengan Básico, Punho de Ferro, Hachimon Tonkou, Katana, Kuchiyose, Kurohigi). Só os 8 foram copiados para `assets/icones/`, redimensionados para 64×64 (45 KB no total) — copiar os 265 explodiria o zip. Decorativos (`alt` vazio + `aria-hidden`). Configurações fica só com texto (sem ícone adequado). O ícone da aba Combate (`combate-defensivo.png`) saiu com a aba. A integração completa aos `.db` vem depois da v2.24.0 |
+| M4 | Aba ativa: preto + branco + filete laranja | O sublinhado laranja (`box-shadow: inset 0 -3px 0`) soma-se ao fundo preto com texto branco — o estado nunca é só cor |
+| M5 | Botões de linha de item com 28 px | Rolar/Editar/Remover dentro de `.item-list .item` passam de 32 px para 28 px (mínimo WCAG 24 px). Botões principais ("Abrir compêndio", "Subir NC", ações) continuam com 32 px |
+| M6 | Hierarquia elevada sem trocar a identidade | h2 com filete laranja, 1,2 rem com tracking e margem 20 px; `.tab` com 16 px de padding; `.linha-pontos` virou caixa taupe com borda. Mesma fonte (Titillium Web), mesma paleta, sem cantos arredondados nem sombras |
+| M7 | HUD tocado só pela migração da aba Combate | O refinamento é da ficha, mas a aba Combate foi removida (M9) e 3 itens migraram para o HUD: botão Rolar Iniciativa (`turno.hbs`), linha compacta de tamanho (`recursos.hbs`, regra `.hud-tamanho`) e a pergunta do dano do In'yu (M10). O teste afirma que o bloco do HUD no CSS é igual ao da v2.22.0 salvo a regra `.hud-tamanho` |
+| M8 | Correção de documento: v2.24.0 → v2.26.0 | O README da v2.22.0 apontava a v2.24.0 como destino do fluxo ataque-vs-defesa em dois lugares e a TABELA-REGRAS.md em um; a fila atual é v2.24.0 Poderes Comuns, v2.25.0 itens, v2.26.0 ataque/defesa (que inclui Defender com Técnica). As três referências foram corrigidas para v2.26.0 |
+| M9 | Aba Combate removida (v2.23.0) | Direção do usuário: com o HUD de combate, a aba Combate não é necessária. Cada item foi conferido contra o HUD antes de remover: Iniciativa, Deslocamento, Absorção, Dif de Esquiva, Faixa de Vitalidade, Postura e Condições ativas já existiam no HUD; o botão Rolar Iniciativa não existia e foi para o HUD (`turno.hbs`); tamanho efetivo + alcance CC + ajustes só existiam na aba e ganharam uma linha compacta no HUD (`recursos.hbs`, `.hud-tamanho`) — os ataques e o deslocamento já refletem os valores derivados, então a linha é só resumo; o campo "Dano do último ataque" sumiu com a aba (ver M10). A ficha passa de 10 para 9 abas (shinobi comum vê 7). Removidos junto: contexto morto (`condicoesAtivas`, `faixaVitalidade`, `difEsquiva`), ação `rollIniciativa` da ficha, CSS morto (`.campo-ultimo-dano`, `.combate-resumo`, `.tab.combate`), 7 chaves de idioma mortas, ícone `combate-defensivo.png`; `SHEET_TABS` atualizado (a lista antiga ainda trazia "notas", removida na v2.14.0); ficha com aba salva "combate" volta para Identidade |
+| M10 | In'yu Shoumetsu: dano perguntado na hora, sem campo visível | O campo "Dano do último ataque" sumiu com a aba Combate e o usuário disse "nao precisa mostrar" no HUD. Ao clicar no botão do In'yu no HUD, `DialogV2.prompt` pergunta o dano na hora, com `system.recursos.ultimoDanoRecebido` como padrão quando existir; cancelar aborta o uso. O valor informado vai para `item.usar({ danoRecebido })` e é guardado de volta no campo, que continua existindo como dado guardado e fallback (`rollInyuShoumetsu` usa o campo quando nenhum argumento é passado). Correção junto: a mensagem do chat mostrava o argumento (0 no caminho da ficha), não o dano realmente usado — agora mostra o dano usado |
