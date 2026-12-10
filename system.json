@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.14.0: Revisão de simplificação — o HUD só mostra as seções que o personagem tem; a ficha perde a aba Notas (Biografia editada no Databook), os pontos duplicados da Identidade, as habilidades duplicadas do Combate e o campo Clã duplicado; uma só fonte para a Dif do alvo mirado; 25 chaves de idioma mortas removidas. Nenhuma regra muda.",
+  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.15.0: Mecânicas básicas da ficha — ficha maior (920×700), gasto de pontos ao arrastar aptidão e poder (aviso, nunca bloqueio), token e retrato separados como no D&D, Golpear adaptável à arma equipada (ou ao Punho de Ferro), sem textos explicativos, perícias compactas e catálogos removidos (o fluxo é arrastar do compêndio). Nenhuma regra muda.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.14.0/shinobi-no-sho-v2.14.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.15.0/shinobi-no-sho-v2.15.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -228,5 +228,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.14.0"
+  "version": "2.15.0"
 }

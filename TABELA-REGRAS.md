@@ -774,3 +774,21 @@ livros ou na planilha — ver TODO no README.
 | Domínio Simples | Pré-requisito Ninpou 5; 1×/cena escolher 1 benefício para o Ninpou até o fim da cena: Dano +1, Dureza +2, Dif de resistência +1, Alcance 15 m + 3 m/Esp | GAS p. 35 | `config.mjs` (`ATIVACOES_APTIDOES_NAO_RESTRITAS.dominioSimples`) |
 | Alterações em Poderes | NÃO CONSTA em nenhum dos 4 livros | — | `config.mjs` (`ATIVACOES_APTIDOES_NAO_RESTRITAS.alteracoesPoderes` — permanece como confirmação) |
 | TODOs que permanecem (fora dos hijutsus) | Divergência Jounin/Sannin-Kage (confirmar com o mestre); fórmula do máximo de Chakra Bijuu; lista dos 12 selos por nome; Rasengan como Bloqueio; Dif de Ajudar Aliado; Judô (só na planilha); Furtividade Perceptiva; Alterações em Poderes; Controle Perfeito Nv 2 (não existe); os 28 TODOs de hijutsus/clãs da v2.8.0 | LB; GAS; H1; H2; planilha | `config.mjs` (campos `todo` — confirmados como "não consta"); `test-v290.mjs` (verifica os fechados) |
+
+## Mecânicas básicas da ficha — v2.15.0
+
+| Campo | Fórmula / Regra | Livro + página | Onde no código |
+|---|---|---|---|
+| Gasto de pontos ao arrastar aptidão | 3 grátis na criação; adicionais 2 pontos de poder cada | LB p. 20, 56 | `documents.mjs` (`custoAoAdicionar`, `custoAptidoesPP`); `sheets/actor-sheet.mjs` (`_onDropItem` — aviso, nunca bloqueio) |
+| Gasto de pontos ao arrastar poder/jutsu | 1 ponto de poder por nível usado; limite ⌊NC/2⌋ por poder | LB p. 84, 27 | `documents.mjs` (`custoAoAdicionar`, `poderesGastosPP`, `pontosPoderes`); `sheets/actor-sheet.mjs` (`_onDropItem`) |
+| Jutsus básicos gratuitos | Os 7 jutsus básicos são gratuitos; não entram na conta de pontos | LB p. 123–125 | `documents.mjs` (`custoAoAdicionar` — custo 0; `JUTSUS_BASICOS` em `config.mjs`) |
+| Clã/hijutsu sem custo de pontos | A escolha de clã ou hijutsu não custa pontos | LB p. 29 | `documents.mjs` (`custoAoAdicionar` — custo 0) |
+| Reembolso ao remover item | NÃO CONSTA nos livros; remover o item devolve os pontos porque os totais são derivados dos itens presentes (comportamento, não regra inventada) | — | `documents.mjs` (`pontosPoderes` — derivados); README v2.15.0 |
+| Golpear (corporal) | Dano-Base = (Força ÷ 2) + dano da arma | LB p. 257, 263 | `documents.mjs` (`danoBaseCorporal`, `danoArmaGolpear`); `hud/combat-hud.mjs` (`#onAtacarCC`) |
+| Ataque à distância | Dano-Base = (Destreza ÷ 2) + dano da arma | LB p. 257, 263 | `documents.mjs` (`danoBaseDistancia`, `danoArmaGolpear`); `hud/combat-hud.mjs` (`#onAtacarCD`) |
+| Punho de Ferro | Desarmado: dano letal ou não-letal à escolha; dano de arma 1 (For 8→2, For 10→3, For 12→4 no máximo) | LB p. 58–60 | `config.mjs` (`punhoDeFerroDanoArma`); `documents.mjs` (`danoArmaDesarmado`, `danoArmaGolpear`) |
+| Tabela de Armas — categorias | Corporal: Leve, Mediana, Longa, Pesada; Arremesso vale "CC ou CD"; Disparo só à distância; Explosivo não é arma de Golpear | LB p. 138–140 | `documents.mjs` (`ehArmaCorpoACorpo`, `ehArmaDistancia`, `armaCorpoACorpoEquipada`, `armaDistanciaEquipada`) |
+| Arma equipada | NÃO CONSTA como estado nos livros — campo só de interface para o Golpear usar o dano da arma (uma corporal + uma à distância; Arremesso nos dois grupos) | — | `data/item.mjs` (`EquipamentoData.equipada`); `documents.mjs` (`equiparArma`); `templates/actor-sheet.hbs` (checkbox "Equipada") |
+| Retrato e token separados | Não é regra do livro — interface do Foundry: `actor.img` (retrato) e `prototypeToken.texture.src` (token) | Foundry v14 | `sheets/actor-sheet.mjs` (`tokenImg`, ações `editarRetrato`/`editarToken`); `templates/actor-sheet.hbs` (`.imagens-ator`) |
+| Ficha maior | Janela padrão 920×700 (antes 780×680); cabe em 1024×768; redimensionável, rolagem intacta | — | `sheets/actor-sheet.mjs` (`DEFAULT_OPTIONS.window`) |
+| TODOs novos da v2.15.0 | Compêndio de dispositivos Kugutsu (para tirar o seletor da ficha); −3 de arma marcial sem Usar Arma segue manual; textos explicativos do HUD não foram mexidos | — | README v2.15.0 |

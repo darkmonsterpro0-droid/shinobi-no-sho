@@ -1391,6 +1391,71 @@ export class ShinobiActor extends Actor {
   danoArmaDesarmado() { return this.bonusAptidoes().danoArmaDesarmado; }
 
   /**
+   * v2.15.0 — Arma equipada para o Golpear (LB p. 257, 263; Tabela de
+   * Armas LB p. 138–140). Categorias da tabela: corporal = Leve,
+   * Mediana, Longa, Pesada e Arremesso (a tabela diz que Arremesso
+   * vale "CC ou CD"); distância = Arremesso e Disparo. "Explosivo"
+   * não é arma de Golpear. Armas de fogo ficam fora: o ataque delas
+   * é o Tiro (GAS p. 56–58), não o Golpear.
+   */
+  ehArmaCorpoACorpo(item) {
+    if (!item || item.type !== "equipamento" || item.system?.armaFogoId) return false;
+    return ["Leve", "Mediana", "Longa", "Pesada", "Arremesso"].includes(item.system?.categoria ?? "");
+  }
+
+  /** v2.15.0 — ver ehArmaCorpoACorpo(): Arremesso e Disparo. */
+  ehArmaDistancia(item) {
+    if (!item || item.type !== "equipamento" || item.system?.armaFogoId) return false;
+    return ["Arremesso", "Disparo"].includes(item.system?.categoria ?? "");
+  }
+
+  /** v2.15.0 — Arma corporal equipada (ou null). Arremesso vale nos dois grupos. */
+  armaCorpoACorpoEquipada() {
+    return this.items.find((i) => i.type === "equipamento" && i.system?.equipada && this.ehArmaCorpoACorpo(i)) ?? null;
+  }
+
+  /** v2.15.0 — Arma à distância equipada (ou null). */
+  armaDistanciaEquipada() {
+    return this.items.find((i) => i.type === "equipamento" && i.system?.equipada && this.ehArmaDistancia(i)) ?? null;
+  }
+
+  /** v2.15.0 — Qualquer arma equipada (a corporal primeiro) — ou null se desarmado. */
+  armaEquipada() {
+    return this.armaCorpoACorpoEquipada() ?? this.armaDistanciaEquipada();
+  }
+
+  /**
+   * v2.15.0 — Dano de arma do Golpear: o da arma equipada; desarmado,
+   * o do Punho de Ferro (0 sem a aptidão). É o valor que pré-preenche
+   * os campos de dano das manobras no HUD (o jogador pode editar).
+   */
+  danoArmaGolpear() {
+    const arma = this.armaEquipada();
+    return arma ? (arma.system?.danoArma ?? 0) : this.danoArmaDesarmado();
+  }
+
+  /**
+   * v2.15.0 — Equipa uma arma: marca `equipada` nela e desmarca as
+   * outras do mesmo grupo (uma corporal e uma à distância por vez;
+   * Arremesso ocupa os dois grupos, porque vale CC ou CD). Desequipar
+   * é só desmarcar a caixa na ficha — não passa por aqui.
+   */
+  async equiparArma(item) {
+    if (!item) return;
+    const corpoACorpo = this.ehArmaCorpoACorpo(item);
+    const distancia = this.ehArmaDistancia(item);
+    if (!corpoACorpo && !distancia) return;
+    const desmarcar = [];
+    for (const outro of this.items.filter((i) => i.type === "equipamento" && i.system?.equipada && i.id !== item.id)) {
+      if ((corpoACorpo && this.ehArmaCorpoACorpo(outro)) || (distancia && this.ehArmaDistancia(outro))) {
+        desmarcar.push({ _id: outro.id, "system.equipada": false });
+      }
+    }
+    if (desmarcar.length) await this.updateEmbeddedDocuments("Item", desmarcar);
+    await item.update({ "system.equipada": true });
+  }
+
+  /**
    * Custo em pontos de poder das aptidões (LB p. 20, 56): 3 gratuitas
    * na criação; cada aptidão além das 3 custa 2 pontos de poder.
    * Convenção: as 3 primeiras aptidões da ficha são as gratuitas (o
@@ -3260,6 +3325,42 @@ export class ShinobiActor extends Actor {
       .reduce((s, j) => s + (j.system?.nivelUsado ?? 0), 0);
     const gastosAptidoes = this.custoAptidoesPP().custo;
     return { jutsus: gastosJutsus, aptidoes: gastosAptidoes, total: gastosJutsus + gastosAptidoes };
+  }
+
+  /**
+   * v2.15.0 — Pontos de poder do ator (LB p. 20, 56, 84): totais por
+   * NC (derivados — que já respeitam a regra opcional de PP/NC — ou
+   * Tabela de Evolução), gastos com jutsus e aptidões, e o restante.
+   * Fonte única da conta: a ficha e o aviso de gasto ao arrastar
+   * usam este método (antes o cálculo vivia duplicado na ficha).
+   */
+  pontosPoderes() {
+    const nc = this.system?.nivel ?? 4;
+    const totais = this.system?.derivados?.pontosTotais?.poderes ?? pontosPorNC(nc).poderes;
+    const gastos = this.poderesGastosPP();
+    return {
+      totais, gastos: gastos.jutsus, gastosAptidoes: gastos.aptidoes,
+      restantes: totais - gastos.total, limite: this.system?.derivados?.limitePoderPericia ?? limitePoderPericia(nc)
+    };
+  }
+
+  /**
+   * v2.15.0 — Custo em pontos de poder de arrastar um item para a
+   * ficha, ANTES de ele entrar (LB p. 20, 56, 84): talento = 0 nas
+   * 3 primeiras aptidões, 2 PP nas seguintes; jutsu/poder = nível
+   * usado (jutsus básicos = 0, LB p. 123–125); hijutsu/clã = 0
+   * (LB p. 29); outros tipos = 0. Só informa — nunca bloqueia: o
+   * aviso de gasto ao arrastar usa este valor.
+   */
+  custoAoAdicionar(item) {
+    if (!item) return 0;
+    if (item.type === "talento") return this.aptidoes().length < 3 ? 0 : 2;
+    if (item.type === "jutsu") {
+      const nomesBasicos = new Set(JUTSUS_BASICOS.map((j) => j.nome));
+      if (nomesBasicos.has(item.name)) return 0;
+      return item.system?.nivelUsado ?? 0;
+    }
+    return 0;
   }
 
   /**

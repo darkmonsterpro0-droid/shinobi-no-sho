@@ -14,11 +14,10 @@
 
 import {
   ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS,
-  RANKS_JUTSU, ELEMENTOS, JUTSUS_BASICOS, PASSOS_CRIACAO, CLAS, HIJUTSUS, HIJUTSU_DETALHES,
-  CLA_DETALHES, LIVROS_FONTE, gruposHijutsusPorLivro, gruposClasPorLivro,
-  textoAtualizacoes,
-  TENDENCIAS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO,
-  FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose,
+  RANKS_JUTSU, ELEMENTOS, PASSOS_CRIACAO, CLAS, HIJUTSUS, HIJUTSU_DETALHES,
+  CLA_DETALHES, LIVROS_FONTE,
+  TENDENCIAS,
+  ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose,
   custoChakraKuchiyose, quantidadeMaximaKuchiyose, armaFogoPorId, ferramentaPorId, aptidaoPorId, textoPreRequisitos,
   aptidaoPorNome, checarPreRequisito, textoPreRequisito,
   DISPOSITIVOS_KUGUTSU, MARIONETES_EXEMPLO, dispositivoKugutsuPorId, aptidaoKugutsuPorId,
@@ -26,7 +25,7 @@ import {
   valorEixoMapaPoder, validarMapaPoder,
   EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDeHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome, textoEfeito,
   REGRAS_OPCIONAIS, PONTOS_PODER_POR_NC_OPCOES, ACOES_SOCIAIS_YIN_YANG,
-  OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores, MANOBRAS_DETALHES, PODERES_COMUNS
+  OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores
 } from "../config.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -35,7 +34,7 @@ const { ActorSheetV2 } = foundry.applications.sheets;
 export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["shinobi-no-sho", "sheet", "actor"],
-    position: { width: 780, height: 680 },
+    position: { width: 920, height: 700 },
     window: { resizable: true },
     actions: {
       setTab: ShinobiSheet.#onSetTab,
@@ -47,10 +46,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       usarItem: ShinobiSheet.#onUsarItem,
       editarItem: ShinobiSheet.#onEditarItem,
       removerItem: ShinobiSheet.#onRemoverItem,
-      adicionarJutsuBasico: ShinobiSheet.#onAdicionarJutsuBasico,
-      adicionarAptidao: ShinobiSheet.#onAdicionarAptidao,
-      adicionarArmaFogo: ShinobiSheet.#onAdicionarArmaFogo,
-      adicionarFerramenta: ShinobiSheet.#onAdicionarFerramenta,
+      editarRetrato: ShinobiSheet.#onEditarRetrato,
+      editarToken: ShinobiSheet.#onEditarToken,
+      equiparArma: ShinobiSheet.#onEquiparArma,
+      abrirCompendio: ShinobiSheet.#onAbrirCompendio,
       invocar: ShinobiSheet.#onInvocar,
       criarInvocacao: ShinobiSheet.#onCriarInvocacao,
       abrirInvocacao: ShinobiSheet.#onAbrirInvocacao,
@@ -95,21 +94,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.config = {
       atributos: ATRIBUTOS, habilidades: HABILIDADES_COMBATE, pericias: PERICIAS,
       sociais: ATRIBUTOS_SOCIAIS, ranks: RANKS_JUTSU, elementos: ELEMENTOS,
-      jutsusBasicos: JUTSUS_BASICOS, clas: CLAS, hijutsus: HIJUTSUS,
+      clas: CLAS, hijutsus: HIJUTSUS,
       hijutsuDetalhes: HIJUTSU_DETALHES, claDetalhes: CLA_DETALHES,
       livrosFonte: LIVROS_FONTE,
       tendencias: TENDENCIAS, recursosEspeciais: RECURSOS_ESPECIAIS
     };
-    // v2.4.0 — Hijutsus e clãs divididos por livro: grupos prontos para a
-    // aba Clã/Hijutsu (cada entrada traz `livro` e `atualizacoes`; o texto
-    // da atualização já vem calculado em `atualizacaoTexto`).
-    const comTexto = (lista) => lista.map((e) => ({ ...e, atualizacaoTexto: textoAtualizacoes(e.atualizacoes) }));
-    // v2.8.0 — Efeitos por nível dos hijutsus/clãs: contagem por entrada
-    // do catálogo (o texto completo vive em module/efeitos-hijutsu.mjs).
-    context.hijutsusPorLivro = gruposHijutsusPorLivro()
-      .map((g) => ({ ...g, hijutsus: comTexto(g.hijutsus).map((d) => ({ ...d, totalEfeitos: efeitosDeHijutsu(d.id).length })) }));
-    context.clasPorLivro = gruposClasPorLivro()
-      .map((g) => ({ ...g, clas: comTexto(g.clas).map((c) => ({ ...c, totalEfeitos: efeitosDeCla(c.nome).length })) }));
+    // v2.15.0 — Imagem do token (prototypeToken.texture.src); sem
+    // token próprio, o Foundry usa o retrato (mesmo fallback dele).
+    context.tokenImg = this.actor.prototypeToken?.texture?.src || this.actor.img;
     context.poderes = this.actor.items.filter((i) => i.type === "jutsu");
     // v2.8.0 — Hijutsus do ator com os efeitos catalogados e os efeitos
     // acima do nível do item (só aviso — ver validarHijutsu()).
@@ -140,13 +132,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.validacaoSelos = typeof this.actor.validarSelos === "function"
       ? this.actor.validarSelos()
       : { ok: true, avisos: [] };
-    // v2.7.0 — Poderes comuns (LB p. 91–123; GAS p. 48–55): catálogo
-    // por poder (com nº de efeitos) e validação de pré-requisitos —
-    // só avisa, não bloqueia.
-    context.poderesComuns = PODERES_COMUNS.map((p) => ({
-      ...p, totalEfeitos: p.efeitos.length,
-      naFicha: context.poderes.filter((j) => (j.system?.efeitoId ?? "") && PODERES_COMUNS.some((q) => q.id === p.id && q.efeitos.some((e) => e.id === j.system.efeitoId))).length
-    }));
+    // v2.7.0 — Poderes comuns (LB p. 91–123; GAS p. 48–55): validação
+    // de pré-requisitos dos poderes da ficha — só avisa, não bloqueia.
+    // (O catálogo de poderes saiu da ficha na v2.15.0: arrasta-se do
+    // compêndio poderes-comuns.)
     context.validacaoPoderesComuns = typeof this.actor.validarPoderesComuns === "function"
       ? this.actor.validarPoderesComuns()
       : { ok: true, avisos: [] };
@@ -160,13 +149,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.samurai = typeof this.actor.resumoSamurai === "function"
       ? this.actor.resumoSamurai()
       : { tem: false };
-    context.equipamentos = this.actor.items.filter((i) => i.type === "equipamento");
+    // v2.15.0 — Equipamentos enriquecidos com `ehArma` (a caixa
+    // "Equipada" só aparece nas armas — ver Golpear).
+    context.equipamentos = this.actor.items.filter((i) => i.type === "equipamento").map((item) => ({
+      item, ehArma: this.actor.ehArmaCorpoACorpo(item) || this.actor.ehArmaDistancia(item)
+    }));
     context.talentos = this.actor.items.filter((i) => i.type === "talento");
-    // v1.2.0 — Armas de Fogo (GAS p. 56–58): catálogo, armas da ficha
+    // v1.2.0 — Armas de Fogo (GAS p. 56–58): armas da ficha
     // enriquecidas com o detalhe (alcance efetivo, dano, manuseio,
     // carregada/danificada/modificada) e validação (só avisa, não
     // bloqueia). A munição total entra no aviso de falta de munição.
-    context.armasFogoCatalogo = ARMAS_DE_FOGO;
     const bonusArmas = typeof this.actor.bonusArmasFogo === "function" ? this.actor.bonusArmasFogo() : {};
     context.bonusArmasFogo = bonusArmas;
     context.municaoTotal = typeof this.actor.municaoTotal === "function" ? this.actor.municaoTotal() : 0;
@@ -184,10 +176,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? this.actor.validarArmasFogo()
       : { ok: true, avisos: [] };
     // v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
-    // LB p. 130, 134–135): catálogo, ferramentas da ficha enriquecidas
+    // LB p. 130, 134–135): ferramentas da ficha enriquecidas
     // com o detalhe (alcance efetivo, ação efetiva) e validação (só
     // avisa, não bloqueia). A quantidade do item é o estoque.
-    context.ferramentasCatalogo = FERRAMENTAS_UTILITARIAS;
     const bonusFerramentas = typeof this.actor.bonusFerramentas === "function" ? this.actor.bonusFerramentas() : {};
     context.bonusFerramentas = bonusFerramentas;
     context.ferramentas = typeof this.actor.ferramentas === "function" ? this.actor.ferramentas().map((item) => {
@@ -201,14 +192,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.validacaoFerramentas = typeof this.actor.validarFerramentas === "function"
       ? this.actor.validarFerramentas()
       : { ok: true, avisos: [] };
-    // v1.2.0 — Saika Ikki (GAS p. 13–15): catálogo de aptidões restritas.
-    context.aptidoesSaika = APTIDOES_SAIKA_IKKI;
-    // v1.1.0 — Aptidões de Combate: catálogo, aptidões da ficha
+    // v1.1.0 — Aptidões de Combate: aptidões da ficha
     // enriquecidas com o detalhe, validação de pré-requisitos (só
     // avisa, não bloqueia) e bônus efetivos. O custo em pontos de
     // poder (3 gratuitas; demais, 2 PP — LB p. 20, 56) entra na conta
     // de pontos restantes (ver pontosPoderes abaixo).
-    context.aptidoesCatalogo = APTIDOES_COMBATE;
     const aptidoesCombate = typeof this.actor.aptidoesCombate === "function"
       ? this.actor.aptidoesCombate()
       : [];
@@ -245,10 +233,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? this.actor.evolucaoPara(ncAtual + 1)
       : null;
     context.condicoesAtivas = [...(this.actor.effects?.values() ?? [])];
-    // v2.6.0 — Catálogo de manobras (LB p. 261–268; GAS p. 86): o
-    // catálogo vive na ficha (aba Combate) — o HUD só usa as manobras
-    // em combate e não o duplica.
-    context.manobrasDetalhes = MANOBRAS_DETALHES;
     context.faixaVitalidade = this.actor.faixaVitalidade?.() ?? "normal";
     context.difEsquiva = this.actor.difEsquiva?.() ?? 9;
     // v2.10.0 — Percentual das barras de recurso (só apresentação: o
@@ -260,10 +244,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
     context.pctRecursoExtra = pctRecurso(sys.recursos?.recursoExtra?.value ?? 0, sys.recursos?.recursoExtra?.max ?? 0);
     // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
-    context.jutsusBasicosNaFicha = new Set(context.poderes.map((p) => p.name));
-    context.jutsusBasicos = JUTSUS_BASICOS.map((j) => ({
-      ...j, naFicha: context.jutsusBasicosNaFicha.has(j.nome)
-    }));
     // Listas enriquecidas com os valores do Actor — o template itera
     // direto sobre elas, sem `lookup` com caminho (que o Handlebars
     // não resolve).
@@ -319,28 +299,17 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       return { ...o, vitalidade: v?.vitalidade ?? 0, chakra: v?.chakra ?? 0 };
     });
     context.recuperacaoAtiva = !!cfg.recuperacaoAcelerada;
-    // Pontos de Poder gastos: soma dos níveis usados dos jutsus
-    // (1 nível = 1 ponto, LB p. 84). Jutsus básicos gratuitos
-    // (LB p. 123–125) NÃO entram na conta. v1.1.0: as aptidões além
-    // das 3 gratuitas custam 2 PP cada (LB p. 20, 56) e também saem
-    // dos pontos restantes — ver custoAptidoes acima.
-    const nomesBasicos = new Set(JUTSUS_BASICOS.map((j) => j.nome));
-    const gastosPoderes = context.poderes
-      .filter((j) => !nomesBasicos.has(j.name))
-      .reduce((s, j) => s + (j.system?.nivelUsado ?? 0), 0);
-    const totaisPoderes = sys.derivados?.pontosTotais?.poderes ?? 4;
-    context.pontosPoderes = {
-      totais: totaisPoderes,
-      gastos: gastosPoderes,
-      gastosAptidoes: context.custoAptidoes.custo,
-      restantes: totaisPoderes - gastosPoderes - context.custoAptidoes.custo,
-      limite: sys.derivados?.limitePoderPericia ?? 2
-    };
+    // v2.15.0 — Pontos de poder (totais, gastos, restantes, limite):
+    // a conta vive no ator (ShinobiActor.pontosPoderes(), LB p. 20,
+    // 56, 84) — antes era duplicada aqui. A ficha só exibe.
+    context.pontosPoderes = typeof this.actor.pontosPoderes === "function"
+      ? this.actor.pontosPoderes()
+      : { totais: 4, gastos: 0, gastosAptidoes: 0, restantes: 4, limite: 2 };
     // Compartimentos (LB p. 127): até 3 sem penalidade; acima disso,
     // −3 m no deslocamento e −1 de precisão por compartimento excedente.
     // v2.9.0 — Burro de Carga (GAS p. 41): limite 4 com Força 4, 5 com
     // Força 8, 6 com Força 12.
-    const compTotal = context.equipamentos.reduce((s, i) => s + (i.system?.compartimentos ?? 0), 0);
+    const compTotal = context.equipamentos.reduce((s, e) => s + (e.item.system?.compartimentos ?? 0), 0);
     const forca = this.actor?.atributo?.("for") ?? 0;
     const temBurro = typeof this.actor?.temAptidao === "function" ? this.actor.temAptidao("burroDeCarga") : false;
     const limiteCompartimentos = temBurro ? (forca >= 12 ? 6 : forca >= 8 ? 5 : forca >= 4 ? 4 : 3) : 3;
@@ -516,121 +485,49 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (confirmar) await item.delete();
   }
 
-  /** Adiciona um dos 7 jutsus básicos gratuitos (LB p. 123–125) como Item. */
-  static async #onAdicionarJutsuBasico(event, target) {
-    const basico = JUTSUS_BASICOS.find((j) => j.id === target.dataset.jutsuId);
-    if (!basico) return;
-    if (this.actor.items.some((i) => i.name === basico.nome)) {
-      ui.notifications.warn(`${basico.nome} já está na ficha.`);
-      return;
-    }
-    await this.actor.createEmbeddedDocuments("Item", [{
-      name: basico.nome,
-      type: "jutsu",
-      system: {
-        rank: basico.rank,
-        acao: basico.acao,
-        alcance: basico.alcance,
-        duracao: basico.duracao,
-        custoChakra: basico.custoChakra ?? 0,
-        nivelUsado: 1,
-        habilidadeTeste: "nenhum",
-        danoBaseTipo: "ninpou",
-        descricao: basico.nota ?? ""
-      }
-    }]);
+  /**
+   * v2.15.0 — Retrato e token separados (ref. D&D 5e: a ficha alterna
+   * entre retrato e token; aqui os dois ficam lado a lado no
+   * cabeçalho). Retrato = actor.img; token = prototypeToken.texture.
+   * src. Cada botão abre o FilePicker do Foundry; atores sem token
+   * usam o retrato como textura (comportamento padrão do Foundry).
+   */
+  static #onEditarRetrato(event, target) {
+    const picker = new foundry.applications.apps.FilePicker({
+      type: "image",
+      current: this.actor.img,
+      callback: (path) => this.actor.update({ img: path })
+    });
+    picker.browse();
   }
 
-  /** Adiciona uma aptidão de combate do catálogo como Item talento (v1.1.0; v1.2.0: também as restritas Saika Ikki). */
-  static async #onAdicionarAptidao(event, target) {
-    const aptidao = APTIDOES_COMBATE.find((a) => a.id === target.dataset.aptidaoId)
-      ?? APTIDOES_SAIKA_IKKI.find((a) => a.id === target.dataset.aptidaoId);
-    if (!aptidao) return;
-    if (this.actor.items.some((i) => i.type === "talento" && ((i.system?.aptidaoId ?? "") === aptidao.id || i.name === aptidao.nome))) {
-      ui.notifications.warn(`${aptidao.nome} já está na ficha.`);
-      return;
-    }
-    const totalAptidoes = this.actor.items.filter((i) => i.type === "talento").length;
-    await this.actor.createEmbeddedDocuments("Item", [{
-      name: aptidao.nome,
-      type: "talento",
-      system: {
-        tipo: aptidao.restrita ? "Restrita — Saika Ikki" : "Combate",
-        origem: aptidao.restrita ? "Saika Ikki (restrita)" : (aptidao.revisao ? "Guia Avançado (revisão)" : "Livro Básico"),
-        custo: aptidao.gratuita && totalAptidoes < 3 ? "Gratuita (1 das 3)" : "2 pontos de poder",
-        aptidaoId: aptidao.id,
-        categoria: "",
-        nivel: 1,
-        preRequisitos: textoPreRequisitos(aptidao.preRequisitos),
-        fonte: aptidao.fonte,
-        todo: aptidao.todo ?? "",
-        gratuita: aptidao.gratuita && totalAptidoes < 3,
-        descricao: aptidao.efeito
-      }
-    }]);
+  static #onEditarToken(event, target) {
+    const atual = this.actor.prototypeToken?.texture?.src ?? this.actor.img;
+    const picker = new foundry.applications.apps.FilePicker({
+      type: "image",
+      current: atual,
+      callback: (path) => this.actor.update({ "prototypeToken.texture.src": path })
+    });
+    picker.browse();
   }
 
-  /** Adiciona uma arma de fogo (ou a munição) do catálogo como Item equipamento (v1.2.0). */
-  static async #onAdicionarArmaFogo(event, target) {
-    const arma = ARMAS_DE_FOGO.find((a) => a.id === target.dataset.armaId);
-    if (!arma) return;
-    if (arma.tipo === "arma" && this.actor.items.some((i) => i.type === "equipamento" && (i.system?.armaFogoId ?? "") === arma.id)) {
-      ui.notifications.warn(`${arma.nome} já está na ficha.`);
-      return;
-    }
-    const alcanceTexto = arma.tipo === "arma"
-      ? (arma.alcancePorDes > 0 ? `${arma.alcanceBase} m + ${arma.alcancePorDes}×Des` : `${arma.alcanceBase} m`)
-      : "—";
-    await this.actor.createEmbeddedDocuments("Item", [{
-      name: arma.nome,
-      type: "equipamento",
-      system: {
-        tipo: arma.tipo === "municao" ? "Munição" : "Arma de Fogo",
-        categoria: arma.tipo === "municao" ? "Munição" : "Armas de Fogo",
-        quantidade: arma.tipo === "municao" ? 20 : 1,
-        bonus: "",
-        danoArma: arma.danoArma,
-        alcance: alcanceTexto,
-        preco: arma.preco,
-        compartimentos: arma.compartimentos,
-        absorcao: 0,
-        penalidade: 0,
-        armaFogoId: arma.id,
-        danificada: false,
-        carregada: false,
-        modificada: false,
-        descricao: `${arma.efeito} Manuseio ${arma.manuseio}${arma.desMinimo > 0 ? `; Destreza mínima ${arma.desMinimo}` : ""}. Fonte: ${arma.fonte}.`
-      }
-    }]);
+  /** v2.15.0 — Marca/desmarca "Equipada" numa arma (Golpear). */
+  static async #onEquiparArma(event, target) {
+    const item = this.actor.items.get(target.dataset.itemId);
+    if (!item) return;
+    if (target.checked) await this.actor.equiparArma(item);
+    else await item.update({ "system.equipada": false });
   }
 
-  /** Adiciona uma ferramenta utilitária do catálogo como Item equipamento (v1.3.0). */
-  static async #onAdicionarFerramenta(event, target) {
-    const ferramenta = FERRAMENTAS_UTILITARIAS.find((f) => f.id === target.dataset.ferramentaId);
-    if (!ferramenta) return;
-    if (this.actor.items.some((i) => i.type === "equipamento" && (i.system?.ferramentaId ?? "") === ferramenta.id)) {
-      ui.notifications.warn(`${ferramenta.nome} já está na ficha — aumente a quantidade no item.`);
-      return;
-    }
-    const alcanceTexto = ferramenta.alcance > 0 ? `${ferramenta.alcance} m` : "—";
-    await this.actor.createEmbeddedDocuments("Item", [{
-      name: ferramenta.nome,
-      type: "equipamento",
-      system: {
-        tipo: "Ferramenta Shinobi Utilitária",
-        categoria: "Ferramentas Utilitárias",
-        quantidade: ferramenta.itensPorComp,
-        bonus: "",
-        danoArma: ferramenta.danoArma,
-        alcance: alcanceTexto,
-        preco: ferramenta.preco,
-        compartimentos: ferramenta.compartimentos,
-        absorcao: 0,
-        penalidade: 0,
-        ferramentaId: ferramenta.id,
-        descricao: `${ferramenta.efeito} Fonte: ${ferramenta.fonte}.`
-      }
-    }]);
+  /**
+   * v2.15.0 — Abre o compêndio do pacote indicado (ref. PF2e: o "+"
+   * da lista abre o navegador de compêndio em vez de embutir o
+   * catálogo na ficha). data-pack traz o id completo do pacote.
+   */
+  static #onAbrirCompendio(event, target) {
+    const pack = game.packs?.get(target.dataset.pack ?? "");
+    if (pack) pack.render(true);
+    else ui.notifications.warn(`Compêndio não encontrado: ${target.dataset.pack ?? ""}.`);
   }
 
   /** v1.5.0 — Subir o NC em 1 (evolução, LB p. 31–32): o mestre já
@@ -818,6 +715,22 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * do poder passa do Limite de Poder (metade do NC, LB p. 27).
    */
   async _onDropItem(event, item) {
+    // v2.15.0 — Gasto de pontos ao arrastar (LB p. 20, 56, 84): o
+    // custo aparece na hora; aviso quando faltam pontos, nunca
+    // bloqueio. Remover o item devolve os pontos na conta, porque
+    // os totais são derivados dos itens presentes — não há regra
+    // de reembolso nos livros, e nada foi inventado.
+    if ((item?.type === "talento" || item?.type === "jutsu") && typeof this.actor.custoAoAdicionar === "function") {
+      const custo = this.actor.custoAoAdicionar(item);
+      const pp = typeof this.actor.pontosPoderes === "function" ? this.actor.pontosPoderes() : null;
+      if (pp && custo > 0) {
+        const restantes = pp.restantes - custo;
+        if (restantes < 0) ui.notifications.warn(`${item.name}: −${custo} PP, mas só restam ${pp.restantes} PP — o item entrou mesmo assim (confirme com o mestre).`);
+        else ui.notifications.info(`${item.name}: −${custo} PP. Restam ${restantes} PP.`);
+      } else if (pp && item.type === "talento" && custo === 0) {
+        ui.notifications.info(`${item.name}: gratuita (${this.actor.aptidoes().length + 1}ª das 3 aptidões gratuitas).`);
+      }
+    }
     if (item?.type === "jutsu") {
       const nivelUsado = item.system?.nivelUsado ?? item.system?.custoChakra ?? 0;
       const limite = limitePoderPericia(this.actor.system.nivel ?? 4);

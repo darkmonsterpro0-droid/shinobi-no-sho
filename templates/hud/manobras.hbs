@@ -31,7 +31,7 @@
   <p class="ajuda">{{localize "SHINOBI.Hud.AtaqueOportunoNota"}}</p>
   <div class="item">
     <label>{{localize "SHINOBI.DanoArma"}}
-      <input type="number" data-oportuno-dano min="0" step="1" value="0">
+      <input type="number" data-oportuno-dano min="0" step="1" value="{{danoArmaGolpear}}">
     </label>
     <button type="button" data-action="ataqueOportuno" {{#if ataqueOportunoUsado}}disabled{{/if}}>{{localize "SHINOBI.Manobras.AtaqueOportuno"}}{{#if ataqueOportunoUsado}} — {{localize "SHINOBI.Hud.AtaqueOportunoUsado"}}{{/if}}</button>
   </div>
@@ -47,7 +47,7 @@
       </select>
     </label>
     <label>{{localize "SHINOBI.DanoArma"}}
-      <input type="number" data-furtivo-dano min="0" step="1" value="0">
+      <input type="number" data-furtivo-dano min="0" step="1" value="{{danoArmaGolpear}}">
     </label>
     <button type="button" data-action="ataqueFurtivo">{{localize "SHINOBI.Manobras.AtaqueFurtivo"}}</button>
   </div>
@@ -119,7 +119,7 @@
       </select>
     </label>
     <label>{{localize "SHINOBI.DanoArma"}}
-      <input type="number" data-misericordia-dano min="0" step="1" value="0">
+      <input type="number" data-misericordia-dano min="0" step="1" value="{{danoArmaGolpear}}">
     </label>
     <button type="button" data-action="golpeMisericordia">{{localize "SHINOBI.Manobras.GolpeMisericordia"}}</button>
   </div>
@@ -140,7 +140,7 @@
       </select>
     </label>
     <label>{{localize "SHINOBI.DanoArma"}}
-      <input type="number" data-investida-dano min="0" step="1" value="0">
+      <input type="number" data-investida-dano min="0" step="1" value="{{danoArmaGolpear}}">
     </label>
     <button type="button" data-action="investida">{{localize "SHINOBI.Manobras.Investida"}}</button>
   </div>
@@ -448,7 +448,7 @@
   {{/if}}
   <div class="item">
     <label>{{localize "SHINOBI.DanoArma"}}
-      <input type="number" data-puxar-dano min="0" step="1" value="0">
+      <input type="number" data-puxar-dano min="0" step="1" value="{{danoArmaGolpear}}">
     </label>
     <button type="button" data-action="puxarProjetil">{{localize "SHINOBI.Manobras.PuxarProjetil"}}</button>
   </div>
@@ -481,7 +481,7 @@
       </select>
     </label>
     <label>{{localize "SHINOBI.DanoArma"}}
-      <input type="number" data-criar-dano min="0" step="1" value="0">
+      <input type="number" data-criar-dano min="0" step="1" value="{{danoArmaGolpear}}">
     </label>
   </div>
   <div class="item">

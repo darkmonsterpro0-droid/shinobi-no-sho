@@ -2,7 +2,16 @@
 <form class="shinobi-sheet {{actor.type}}" autocomplete="off">
   <div class="sheet-titulo">Shinobi no Sho</div>
   <header class="sheet-header">
-    <img class="profile-img" src="{{actor.img}}" alt="{{actor.name}}" />
+    <div class="imagens-ator">
+      <button type="button" class="imagem-ator retrato" data-action="editarRetrato" title="{{localize "SHINOBI.EditarRetrato"}}" aria-label="{{localize "SHINOBI.EditarRetrato"}}">
+        <img src="{{actor.img}}" alt="{{localize "SHINOBI.Retrato"}} de {{actor.name}}" />
+        <span class="rotulo-imagem">{{localize "SHINOBI.Retrato"}}</span>
+      </button>
+      <button type="button" class="imagem-ator token" data-action="editarToken" title="{{localize "SHINOBI.EditarToken"}}" aria-label="{{localize "SHINOBI.EditarToken"}}">
+        <img src="{{tokenImg}}" alt="{{localize "SHINOBI.Token"}} de {{actor.name}}" />
+        <span class="rotulo-imagem">{{localize "SHINOBI.Token"}}</span>
+      </button>
+    </div>
     <div class="header-fields">
       <h1 class="charname"><input name="name" type="text" value="{{actor.name}}" aria-label="Nome" /></h1>
       <div class="identidade">
@@ -177,7 +186,6 @@
   {{#if (eq tab "atributos")}}
   <section class="tab atributos" role="tabpanel">
     <h2>{{localize "SHINOBI.Atributos"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.PrecisaoNota"}}</p>
     <ul class="atributo-list">
       {{#each atributos as |atrib|}}
       <li class="atributo">
@@ -201,48 +209,41 @@
     </ul>
 
     <h2>{{localize "SHINOBI.HabilidadesCombate"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.HabilidadeFormula"}}</p>
     <ul class="habilidade-list">
       {{#each habilidades as |hab|}}
       <li class="habilidade">
         <button type="button" class="botao-rolar" data-action="rollHabilidade" data-habilidade="{{hab.id}}" aria-label="Rolar {{hab.nome}}">{{hab.nome}} ({{hab.abrev}})</button>
-        <div class="habilidade-campos">
-          <label>Base
-            <input name="system.habilidades.{{hab.id}}.base" type="number" min="1" max="5" step="1" value="{{hab.base}}" />
-          </label>
-          <label>{{localize "SHINOBI.Outro"}}
-            <input name="system.habilidades.{{hab.id}}.outro" type="number" step="1" value="{{hab.outro}}" />
-          </label>
-          <span class="valor-total"><span class="rotulo">Total</span><strong>{{hab.valor}}</strong></span>
-        </div>
+        <span class="pericia-total" title="Total"><strong>{{hab.valor}}</strong></span>
+        <label class="mini">Base
+          <input name="system.habilidades.{{hab.id}}.base" type="number" min="1" max="5" step="1" value="{{hab.base}}" aria-label="Base de {{hab.nome}}" />
+        </label>
+        <label class="mini">{{localize "SHINOBI.Outro"}}
+          <input name="system.habilidades.{{hab.id}}.outro" type="number" step="1" value="{{hab.outro}}" aria-label="Outro de {{hab.nome}}" />
+        </label>
       </li>
       {{/each}}
     </ul>
 
     {{#if eInvocacao}}
-    <p class="ajuda">{{localize "SHINOBI.Kuchiyose.PericiasNota"}}</p>
     {{/if}}
     <h2>{{localize "SHINOBI.Pericias"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.PericiaFormula"}}</p>
     <ul class="pericia-list">
       {{#each pericias as |per|}}
       <li class="pericia">
         <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
-        <div class="pericia-campos">
-          {{#unless ../eInvocacao}}
-          <label>Pontos
-            <input name="system.pericias.{{per.id}}.pontos" type="number" min="0" step="1" value="{{per.pontos}}" />
-          </label>
-          {{/unless}}
-          <label>{{localize "SHINOBI.Outro"}}
-            <input name="system.pericias.{{per.id}}.outro" type="number" step="1" value="{{per.outro}}" />
-          </label>
-          <span class="valor-total"><span class="rotulo">Total</span><strong>{{per.valor}}</strong></span>
-          <label class="check-perito">
-            <input name="system.pericias.{{per.id}}.perito" type="checkbox" {{checked per.perito}} />
-            {{localize "SHINOBI.Perito"}} (+2)
-          </label>
-        </div>
+        <span class="pericia-total" title="Total"><strong>{{per.valor}}</strong></span>
+        {{#unless ../eInvocacao}}
+        <label class="mini">Pts
+          <input name="system.pericias.{{per.id}}.pontos" type="number" min="0" step="1" value="{{per.pontos}}" aria-label="Pontos de {{per.nome}}" />
+        </label>
+        {{/unless}}
+        <label class="mini">{{localize "SHINOBI.Outro"}}
+          <input name="system.pericias.{{per.id}}.outro" type="number" step="1" value="{{per.outro}}" aria-label="Outro de {{per.nome}}" />
+        </label>
+        <label class="mini check">
+          <input name="system.pericias.{{per.id}}.perito" type="checkbox" {{checked per.perito}} aria-label="Perito em {{per.nome}}" />
+          {{localize "SHINOBI.Perito"}} +2
+        </label>
       </li>
       {{/each}}
     </ul>
@@ -250,7 +251,6 @@
     {{#unless eInvocacao}}
     {{#if yinYangAtivo}}
     <h2>{{localize "SHINOBI.SociaisYinYang"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.SociaisYinYangNota"}}</p>
     <ul class="social-list">
       {{#each sociaisYinYang as |soc|}}
       <li class="social">
@@ -262,13 +262,12 @@
       {{/each}}
     </ul>
     <h3>{{localize "SHINOBI.AcoesSociais"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.AcoesSociaisNota"}}</p>
     <ul class="social-list">
       {{#each acoesSociaisYinYang as |a|}}
       <li class="social">
         <button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="Rolar {{a.nome}}">{{a.nome}}</button>
         <span class="valor">{{a.valor}}</span>
-        <span class="ajuda">{{a.fonte}} — {{a.descricao}}</span>
+        <span class="ajuda">{{a.fonte}}</span>
       </li>
       {{/each}}
     </ul>
@@ -285,7 +284,6 @@
       {{/each}}
     </ul>
     <h3>{{localize "SHINOBI.TestesSociais"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.TestesSociaisNota"}}</p>
     <ul class="social-list">
       {{#each testesSociais as |t|}}
       <li class="social">
@@ -319,51 +317,27 @@
       <p>{{localize "SHINOBI.SemJutsus"}}</p>
     {{/if}}
 
-    <h2>{{localize "SHINOBI.ConfrontoElementos"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.ConfrontoElementosTexto"}}</p>
+    <p class="linha-pontos">{{localize "SHINOBI.PontosPoder"}}: {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} · {{localize "SHINOBI.PoderesGastos"}} {{pontosPoderes.gastos}} + {{localize "SHINOBI.Aptidoes"}} {{pontosPoderes.gastosAptidoes}}</p>
+    {{#unless validacaoPoderesComuns.ok}}
+    <p class="aviso" role="alert">{{localize "SHINOBI.PoderesComunsAvisos"}}: {{#each validacaoPoderesComuns.avisos as |aviso|}}{{aviso}} {{/each}}</p>
+    {{/unless}}
+    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-comuns">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.PoderesComuns"}}</button></p>
 
-    <h2>{{localize "SHINOBI.SelosMaoTitulo"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.SelosMaoTexto"}}</p>
     {{#unless validacaoSelos.ok}}
     <p class="aviso" role="alert">{{#each validacaoSelos.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
 
     <h2>{{localize "SHINOBI.JutsusBasicos"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.JutsusBasicosNota"}}</p>
-    <ul class="item-list">
-      {{#each jutsusBasicos as |jb|}}
-      <li class="item">
-        <span class="item-nome">{{jb.nome}}</span>
-        <span class="item-custo">Rank {{jb.rank}} · {{jb.acao}} · {{#if jb.custoChakra}}{{jb.custoChakra}}{{else}}variável{{/if}} {{localize "SHINOBI.Chakra"}}</span>
-        {{#unless jb.naFicha}}
-        <button type="button" data-action="adicionarJutsuBasico" data-jutsu-id="{{jb.id}}">{{localize "SHINOBI.Adicionar"}}</button>
-        {{/unless}}
-      </li>
-      {{/each}}
-    </ul>
-    <p class="ajuda">{{localize "SHINOBI.RankNota"}}</p>
+    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.jutsus">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.JutsusBasicos"}}</button></p>
 
-    <h2>{{localize "SHINOBI.PoderesComuns"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.PoderesComunsTexto"}}</p>
-    {{#unless validacaoPoderesComuns.ok}}
-    <p class="aviso" role="alert">{{localize "SHINOBI.PoderesComunsAvisos"}}: {{#each validacaoPoderesComuns.avisos as |aviso|}}{{aviso}} {{/each}}</p>
-    {{/unless}}
-    <ul class="item-list">
-      {{#each poderesComuns as |pc|}}
-      <li class="item">
-        <span class="item-nome">{{pc.nome}}</span>
-        <span class="item-custo">{{pc.tipo}} · {{pc.fonte}} · {{pc.totalEfeitos}} efeitos{{#if pc.naFicha}} · {{pc.naFicha}} na ficha{{/if}}{{#if pc.prerequisito}} · Pré-req.: {{pc.prerequisito}}{{/if}}</span>
-      </li>
-      {{/each}}
-    </ul>
+
   </section>
   {{/if}}
 
   {{#if (eq tab "aptidoes")}}
   <section class="tab aptidoes" role="tabpanel">
     <h2>{{localize "SHINOBI.Talentos"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.AptidoesNota"}}</p>
-    <p class="ajuda">{{localize "SHINOBI.AptidoesCusto"}}: {{custoAptidoes.total}} {{localize "SHINOBI.AptidoesTotal"}} · {{custoAptidoes.gratuitas}} {{localize "SHINOBI.AptidoesGratuitas"}} · {{custoAptidoes.pagas}} {{localize "SHINOBI.AptidoesPagas"}} ({{custoAptidoes.custo}} {{localize "SHINOBI.PontosPoder"}}) · {{localize "SHINOBI.PontosRestantes"}}: {{localize "SHINOBI.Poderes"}} {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} ({{localize "SHINOBI.PoderesGastos"}} {{pontosPoderes.gastos}} + {{localize "SHINOBI.Aptidoes"}} {{pontosPoderes.gastosAptidoes}})</p>
+    <p class="linha-pontos">{{localize "SHINOBI.PontosPoder"}}: {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} · {{localize "SHINOBI.Aptidoes"}}: {{custoAptidoes.total}} ({{custoAptidoes.gratuitas}} {{localize "SHINOBI.AptidoesGratuitas"}} · {{custoAptidoes.pagas}} {{localize "SHINOBI.AptidoesPagas"}} — {{custoAptidoes.custo}} PP)</p>
     {{#unless validacaoAptidoes.ok}}
     <p class="aviso" role="alert">{{#each validacaoAptidoes.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
@@ -376,7 +350,7 @@
           <button type="button" data-action="editarItem" data-item-id="{{a.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{a.item.name}}">{{localize "SHINOBI.Editar"}}</button>
           <button type="button" data-action="removerItem" data-item-id="{{a.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{a.item.name}}">{{localize "SHINOBI.Remover"}}</button>
         </li>
-        {{#if a.detalhe}}<li class="ajuda">{{a.detalhe.efeito}}{{#if a.detalhe.nivel2}} {{localize "SHINOBI.AptidaoNivel2"}}: {{a.detalhe.nivel2.efeito}}{{/if}}{{#if a.detalhe.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{a.detalhe.todo}}</em>{{/if}}</li>{{/if}}
+        {{#if a.detalhe.todo}}<li class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{a.detalhe.todo}}</em></li>{{/if}}
         {{/each}}
       </ul>
     {{else}}
@@ -387,33 +361,10 @@
       <li>CC {{localize "SHINOBI.ComAcuidade"}}: {{#if bonusAptidoes.ccAcuidade}}{{bonusAptidoes.ccAcuidade}}{{else}}—{{/if}} · ESQ {{localize "SHINOBI.ComReflexos"}}: +{{bonusAptidoes.esquiva}} · LM {{localize "SHINOBI.ComIntuicao"}}: +{{bonusAptidoes.lm}} · {{localize "SHINOBI.Iniciativa"}} {{localize "SHINOBI.ComDiligente"}}: +{{bonusAptidoes.iniciativa}}</li>
       <li>{{localize "SHINOBI.Deslocamento"}} {{localize "SHINOBI.ComVelocista"}}: {{#if bonusAptidoes.deslocamentoVelocista}}{{bonusAptidoes.deslocamentoVelocista}} m{{else}}—{{/if}} · {{localize "SHINOBI.DanoArmaDesarmado"}} ({{localize "SHINOBI.PunhoDeFerro"}}): +{{bonusAptidoes.danoArmaDesarmado}} · {{localize "SHINOBI.AtaquesOportunos"}}: {{bonusAptidoes.ataquesOportunos}} / {{localize "SHINOBI.Rodada"}} · {{localize "SHINOBI.DanoExtra"}}: +{{bonusAptidoes.danoExtra}} · {{localize "SHINOBI.Bloqueio"}} ({{localize "SHINOBI.BloqueioAmbidestro"}}): +{{bonusAptidoes.bloqueioAmbidestro}}</li>
     </ul>
-    <p class="ajuda">{{localize "SHINOBI.AptidoesBonusNota"}}</p>
 
-    <h2>{{localize "SHINOBI.AptidoesCombateCatalogo"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.AptidoesCatalogoNota"}}</p>
-    <ul class="item-list">
-      {{#each aptidoesCatalogo as |apt|}}
-      <li class="item">
-        <span class="item-nome">{{apt.nome}}{{#if apt.gratuita}} ({{localize "SHINOBI.AptidaoGratuita"}}){{/if}}{{#if apt.revisao}} *{{/if}}</span>
-        <span class="item-custo">{{apt.fonte}}</span>
-        <button type="button" data-action="adicionarAptidao" data-aptidao-id="{{apt.id}}">{{localize "SHINOBI.Adicionar"}}</button>
-      </li>
-      <li class="ajuda">{{apt.efeito}}{{#if apt.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{apt.todo}}</em>{{/if}}</li>
-      {{/each}}
-    </ul>
+    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.aptidoes-combate">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.AptidoesCombateCatalogo"}}</button></p>
 
-    <h2>{{localize "SHINOBI.AptidoesRestritasSaika"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.SaikaIkkiNota"}}</p>
-    <ul class="item-list">
-      {{#each aptidoesSaika as |apt|}}
-      <li class="item">
-        <span class="item-nome">{{apt.nome}} ({{localize "SHINOBI.Restrita"}})</span>
-        <span class="item-custo">{{apt.fonte}}</span>
-        <button type="button" data-action="adicionarAptidao" data-aptidao-id="{{apt.id}}">{{localize "SHINOBI.Adicionar"}}</button>
-      </li>
-      <li class="ajuda">{{apt.efeito}}{{#if apt.nivel2}} {{localize "SHINOBI.AptidaoNivel2"}}: {{apt.nivel2.efeito}}{{/if}}{{#if apt.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{apt.todo}}</em>{{/if}}</li>
-      {{/each}}
-    </ul>
+    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.saika-ikki">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.AptidoesRestritasSaika"}}</button></p>
   </section>
   {{/if}}
 
@@ -427,7 +378,6 @@
     <datalist id="lista-hijutsus">
       {{#each config.hijutsus as |h|}}<option value="{{h.nome}}">{{h.fonte}}</option>{{/each}}
     </datalist>
-    <p class="ajuda">{{localize "SHINOBI.ClaHijutsuNota"}}</p>
     {{#unless validacaoHijutsu.ok}}
     <p class="aviso" role="alert">{{#each validacaoHijutsu.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
@@ -441,7 +391,6 @@
     <h2>{{localize "SHINOBI.Jinchuuriki"}} — {{#if jinchuuriki.bijuu}}{{jinchuuriki.bijuu.nome}}{{else}}{{localize "SHINOBI.JinchuurikiSemBijuu"}}{{/if}}</h2>
     {{#if jinchuuriki.bijuu}}
     <p class="ajuda">{{localize "SHINOBI.Nivel"}} {{jinchuuriki.nivel}} · {{jinchuuriki.bijuu.fonte}} · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
-    <p class="ajuda">{{jinchuuriki.bijuu.formaDiferencas}}</p>
     <table class="tabela-regras" aria-label="{{localize "SHINOBI.TabelaBijuu"}}">
       <thead><tr><th>{{localize "SHINOBI.Nivel"}}</th><th>{{localize "SHINOBI.Beneficios"}}</th></tr></thead>
       <tbody>
@@ -459,10 +408,10 @@
     {{/if}}
     {{/if}}
     {{#if claDetalhe}}
-    <p class="ajuda"><strong>{{claDetalhe.nome}}</strong> ({{claDetalhe.fonte}}){{#if claDetalhe.hijutsu}} — Hijutsu: {{claDetalhe.hijutsu}}{{/if}}{{#if claDetalhe.nota}} — {{claDetalhe.nota}}{{/if}}{{#if claDetalhe.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{claDetalhe.todo}}</em>{{/if}}</p>
+    <p class="ajuda"><strong>{{claDetalhe.nome}}</strong> ({{claDetalhe.fonte}}){{#if claDetalhe.hijutsu}} — Hijutsu: {{claDetalhe.hijutsu}}{{/if}}{{#if claDetalhe.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{claDetalhe.todo}}</em>{{/if}}</p>
     {{#if claEfeitos.length}}
     <details class="ajuda"><summary>{{localize "SHINOBI.Efeitos"}} do clã ({{claEfeitos.length}})</summary>
-    <ul class="item-list">{{#each claEfeitos as |e|}}<li class="item"><span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li><li class="ajuda">{{e.descricao}}</li>{{/each}}</ul>
+    <ul class="item-list">{{#each claEfeitos as |e|}}<li class="item"><span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>{{/each}}</ul>
     </details>
     {{/if}}
     {{/if}}
@@ -471,7 +420,6 @@
          o uso em combate fica no HUD (parte "samurai"). --}}
     {{#if samurai.tem}}
     <h2>{{localize "SHINOBI.Samurai"}}</h2>
-    <p class="ajuda">{{samurai.restricoes}}</p>
     <ul class="item-list">
       {{#each samurai.aptidoes as |a|}}
       <li class="item"><span class="item-nome">{{#if a.tem}}✓ {{else}}— {{/if}}{{a.nome}}</span><span class="item-custo">{{a.fonte}} · {{a.acao}}{{#if a.todo}} · <em>{{localize "SHINOBI.NaoConsta"}}: {{a.todo}}</em>{{/if}}</span></li>
@@ -479,7 +427,6 @@
       <li class="item"><span class="item-nome">{{#if samurai.temImpedirSelos}}✓ {{else}}— {{/if}}{{localize "SHINOBI.ImpedirSelos"}}</span><span class="item-custo">H1 p. 77–78 · {{localize "SHINOBI.AcaoParcial"}}</span></li>
       <li class="item"><span class="item-nome">{{#if samurai.temSeguirPasso}}✓ {{else}}— {{/if}}{{localize "SHINOBI.SeguirPasso"}}</span><span class="item-custo">H1 p. 78 · {{localize "SHINOBI.AcaoParcial"}}</span></li>
     </ul>
-    <p class="ajuda">{{localize "SHINOBI.ArmaduraSamuraiNota"}}</p>
     {{#if samurai.avisos.length}}
     <p class="aviso" role="alert">{{#each samurai.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/if}}
@@ -498,7 +445,7 @@
         </li>
         {{#if h.efeitos.length}}
         <li class="ajuda"><details><summary>{{localize "SHINOBI.Efeitos"}} ({{h.efeitos.length}})</summary>
-        <ul class="item-list">{{#each h.efeitos as |e|}}<li class="item"><span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}{{#if e.custoVitalidade}} · {{e.custoVitalidade}} Vit{{/if}} · {{e.fonte}}</span></li><li class="ajuda">{{e.descricao}}</li>{{/each}}</ul>
+        <ul class="item-list">{{#each h.efeitos as |e|}}<li class="item"><span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}{{#if e.custoVitalidade}} · {{e.custoVitalidade}} Vit{{/if}} · {{e.fonte}}</span></li>{{/each}}</ul>
         </details></li>
         {{#if h.efeitosAcima.length}}<li class="ajuda"><em>{{localize "SHINOBI.EfeitosAcimaNivel"}}: {{#each h.efeitosAcima as |e|}}{{e.nome}} (Nv {{e.nivel}}){{#unless @last}}, {{/unless}}{{/each}}</em></li>{{/if}}
         {{/if}}
@@ -508,30 +455,16 @@
     {{else}}
       <p>{{localize "SHINOBI.SemHijutsus"}}</p>
     {{/if}}
-    <p class="ajuda">{{localize "SHINOBI.HijutsuCatalogoNota"}}</p>
-    {{!-- v2.4.0 — Catálogo dividido por livro; atualizações como entrada única. --}}
-    {{#each hijutsusPorLivro as |grupo|}}
-    <h3>{{grupo.livro.nome}} ({{grupo.hijutsus.length}})</h3>
-    <ul class="item-list">
-      {{#each grupo.hijutsus as |d|}}
-      <li class="item"><span class="item-nome">{{d.nome}}</span><span class="item-custo">{{d.fonte}}{{#if d.totalEfeitos}} · {{d.totalEfeitos}} {{localize "SHINOBI.Efeitos"}}{{/if}}{{#if d.preRequisitos}} · {{localize "SHINOBI.PreRequisitos"}}: {{d.preRequisitos}}{{/if}}{{#if d.atualizacaoTexto}} · {{localize "SHINOBI.Atualizacao"}}: {{d.atualizacaoTexto}}{{/if}}</span></li>
-      {{/each}}
-    </ul>
-    {{/each}}
+    <p>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.hijutsus-livro-basico">{{localize "SHINOBI.AbrirCompendio"}} — Livro Básico</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.hijutsus-guia-avancado">{{localize "SHINOBI.AbrirCompendio"}} — Guia Avançado</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.hijutsus-hijutsus-4-1b">{{localize "SHINOBI.AbrirCompendio"}} — Livro de Hijutsus</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.hijutsus-hijutsus-vol-2">{{localize "SHINOBI.AbrirCompendio"}} — Hijutsus Vol 2</button>
+    </p>
 
-    <h2>{{localize "SHINOBI.ClasPorLivro"}}</h2>
-    {{#each clasPorLivro as |grupo|}}
-    <h3>{{grupo.livro.nome}} ({{grupo.clas.length}})</h3>
-    <ul class="item-list">
-      {{#each grupo.clas as |c|}}
-      <li class="item"><span class="item-nome">{{c.nome}}</span><span class="item-custo">{{c.fonte}}{{#if c.totalEfeitos}} · {{c.totalEfeitos}} {{localize "SHINOBI.Efeitos"}}{{/if}}{{#if c.hijutsu}} · {{localize "SHINOBI.Hijutsu"}}: {{c.hijutsu}}{{/if}}{{#if c.atualizacaoTexto}} · {{localize "SHINOBI.Atualizacao"}}: {{c.atualizacaoTexto}}{{/if}}</span></li>
-      {{/each}}
-    </ul>
-    {{/each}}
+
 
     <h2>{{localize "SHINOBI.RecursosEspeciais"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.RecursosEspeciaisNota"}}</p>
-    <p class="ajuda">{{localize "SHINOBI.RecursosEspeciaisAutoNota"}}</p>
     <ul>
       {{#each recursosEspeciaisAtivos as |r|}}
       <li>{{r.nome}}: {{#if r.ativo}}{{#if r.automatico}}{{localize "SHINOBI.AtivoAutomatico"}}{{else}}{{localize "SHINOBI.AtivoManual"}}{{/if}} (máx. {{r.max}}){{else}}{{localize "SHINOBI.Inativo"}}{{/if}}</li>
@@ -591,7 +524,6 @@
   {{#if (eq tab "equipamentos")}}
   <section class="tab equipamentos" role="tabpanel">
     <h2>{{localize "SHINOBI.Equipamentos"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.CompartimentosNota"}}</p>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Ryos"}}
         <input name="system.ryos" type="number" min="0" step="1" value="{{system.ryos}}" />
@@ -603,12 +535,18 @@
     </div>
     {{#if equipamentos.length}}
       <ul class="item-list">
-        {{#each equipamentos as |item|}}
-        <li class="item" data-item-id="{{item.id}}">
-          <span class="item-nome">{{item.name}}</span>
-          <span class="item-custo">× {{item.system.quantidade}} · {{item.system.compartimentos}} comp.</span>
-          <button type="button" data-action="editarItem" data-item-id="{{item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{item.name}}">{{localize "SHINOBI.Editar"}}</button>
-          <button type="button" data-action="removerItem" data-item-id="{{item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        {{#each equipamentos as |e|}}
+        <li class="item" data-item-id="{{e.item.id}}">
+          <span class="item-nome">{{e.item.name}}</span>
+          <span class="item-custo">× {{e.item.system.quantidade}} · {{e.item.system.compartimentos}} comp.</span>
+          {{#if e.ehArma}}
+          <label class="equipar">
+            <input type="checkbox" data-action="equiparArma" data-item-id="{{e.item.id}}" {{checked e.item.system.equipada}} aria-label="{{localize "SHINOBI.Equipada"}}: {{e.item.name}}" />
+            {{localize "SHINOBI.Equipada"}}
+          </label>
+          {{/if}}
+          <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
         </li>
         {{/each}}
       </ul>
@@ -617,7 +555,7 @@
     {{/if}}
 
     <h2>{{localize "SHINOBI.ArmasFogo"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.ArmasFogoNota"}} · {{localize "SHINOBI.Municao"}}: {{municaoTotal}}</p>
+    <p class="ajuda">{{localize "SHINOBI.Municao"}}: {{municaoTotal}}</p>
     {{#unless validacaoArmasFogo.ok}}
     <p class="aviso" role="alert">{{#each validacaoArmasFogo.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
@@ -630,27 +568,15 @@
           <button type="button" data-action="editarItem" data-item-id="{{a.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{a.item.name}}">{{localize "SHINOBI.Editar"}}</button>
           <button type="button" data-action="removerItem" data-item-id="{{a.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{a.item.name}}">{{localize "SHINOBI.Remover"}}</button>
         </li>
-        <li class="ajuda">{{#if a.item.system.carregada}}{{localize "SHINOBI.Carregada"}}{{else}}{{localize "SHINOBI.Descarregada"}}{{/if}} · {{localize "SHINOBI.DanoBase"}} (Des÷2 + arma): {{a.danoBase}}{{#if a.detalhe.efeito}} · {{a.detalhe.efeito}}{{/if}}</li>
+        <li class="ajuda">{{#if a.item.system.carregada}}{{localize "SHINOBI.Carregada"}}{{else}}{{localize "SHINOBI.Descarregada"}}{{/if}} · {{localize "SHINOBI.DanoBase"}} (Des÷2 + arma): {{a.danoBase}}</li>
         {{/each}}
       </ul>
     {{else}}
       <p>{{localize "SHINOBI.SemArmasFogo"}}</p>
     {{/if}}
-    <h3>{{localize "SHINOBI.ArmasFogoCatalogo"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.ArmasFogoCatalogoNota"}}</p>
-    <ul class="item-list">
-      {{#each armasFogoCatalogo as |arma|}}
-      <li class="item">
-        <span class="item-nome">{{arma.nome}}</span>
-        <span class="item-custo">{{#if (eq arma.tipo "municao")}}{{arma.preco}} {{localize "SHINOBI.Ryos"}} · {{arma.itensPorComp}} / {{localize "SHINOBI.Compartimentos"}}{{else}}{{localize "SHINOBI.DanoArma"}} {{arma.danoArma}} · {{localize "SHINOBI.Alcance"}} {{#if arma.alcancePorDes}}{{arma.alcanceBase}} m + {{arma.alcancePorDes}}×Des{{else}}{{arma.alcanceBase}} m{{/if}} · {{localize "SHINOBI.Manuseio"}} {{arma.manuseio}} · {{arma.preco}} {{localize "SHINOBI.Ryos"}}{{/if}} · {{arma.fonte}}</span>
-        <button type="button" data-action="adicionarArmaFogo" data-arma-id="{{arma.id}}">{{localize "SHINOBI.Adicionar"}}</button>
-      </li>
-      <li class="ajuda">{{arma.efeito}}</li>
-      {{/each}}
-    </ul>
+    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.armas-fogo">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.ArmasFogo"}}</button></p>
 
     <h2>{{localize "SHINOBI.FerramentasUtilitarias"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.FerramentasNota"}}</p>
     {{#unless validacaoFerramentas.ok}}
     <p class="aviso" role="alert">{{#each validacaoFerramentas.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
@@ -663,24 +589,13 @@
           <button type="button" data-action="editarItem" data-item-id="{{f.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{f.item.name}}">{{localize "SHINOBI.Editar"}}</button>
           <button type="button" data-action="removerItem" data-item-id="{{f.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{f.item.name}}">{{localize "SHINOBI.Remover"}}</button>
         </li>
-        <li class="ajuda">{{f.detalhe.efeito}}{{#if f.detalhe.todo}} {{f.detalhe.todo}}{{/if}}</li>
+        {{#if f.detalhe.todo}}<li class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{f.detalhe.todo}}</em></li>{{/if}}
         {{/each}}
       </ul>
     {{else}}
       <p>{{localize "SHINOBI.SemFerramentas"}}</p>
     {{/if}}
-    <h3>{{localize "SHINOBI.FerramentasCatalogo"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.FerramentasCatalogoNota"}}</p>
-    <ul class="item-list">
-      {{#each ferramentasCatalogo as |ferramenta|}}
-      <li class="item">
-        <span class="item-nome">{{ferramenta.nome}}</span>
-        <span class="item-custo">{{#if ferramenta.danoArma}}{{localize "SHINOBI.DanoArma"}} {{ferramenta.danoArma}} · {{/if}}{{#if ferramenta.alcance}}{{localize "SHINOBI.Alcance"}} {{ferramenta.alcance}} m · {{/if}}{{ferramenta.itensPorComp}} / {{localize "SHINOBI.Compartimentos"}} · {{ferramenta.preco}} {{localize "SHINOBI.Ryos"}} · {{ferramenta.fonte}}</span>
-        <button type="button" data-action="adicionarFerramenta" data-ferramenta-id="{{ferramenta.id}}">{{localize "SHINOBI.Adicionar"}}</button>
-      </li>
-      <li class="ajuda">{{ferramenta.efeito}}{{#if ferramenta.todo}} {{ferramenta.todo}}{{/if}}</li>
-      {{/each}}
-    </ul>
+    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.ferramentas-utilitarias">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.FerramentasUtilitarias"}}</button></p>
   </section>
   {{/if}}
 
@@ -706,7 +621,6 @@
     <div class="campo-ultimo-dano">
       <label for="ultimo-dano">{{localize "SHINOBI.UltimoDanoRecebido"}}</label>
       <input id="ultimo-dano" name="system.recursos.ultimoDanoRecebido" type="number" min="0" step="1" value="{{system.recursos.ultimoDanoRecebido}}" />
-      <p class="ajuda">{{localize "SHINOBI.UltimoDanoRecebidoAjuda"}}</p>
     </div>
     {{!-- v2.14.0 — as habilidades de combate saíram daqui: os mesmos botões com edição existem na aba Atributos e no HUD (S6). --}}
     {{#if condicoesAtivas.length}}
@@ -715,23 +629,13 @@
       {{#each condicoesAtivas as |efeito|}}<li>{{efeito.name}}</li>{{/each}}
     </ul>
     {{/if}}
-    {{!-- v2.6.0 — Catálogo de manobras (LB p. 261–268; GAS p. 86): o
-         catálogo vive aqui, na ficha — o HUD só usa as manobras em
-         combate e não o duplica. --}}
-    <h3>{{localize "SHINOBI.Manobras.Catalogo"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.Manobras.CatalogoNota"}}</p>
-    <ul>
-      {{#each manobrasDetalhes as |m|}}
-      <li><strong>{{m.nome}}</strong> — {{m.acaoBase}}{{#if m.teste}} · {{m.teste}}{{/if}}{{#if m.dif}} · Dif {{m.dif}}{{/if}} ({{m.fonte}})<br>{{m.efeito}}{{#if m.todo}} <em>{{m.todo}}</em>{{/if}}</li>
-      {{/each}}
-    </ul>
+
   </section>
   {{/if}}
 
   {{#if (eq tab "criacao")}}
   <section class="tab criacao" role="tabpanel">
     <h2>{{localize "SHINOBI.Criacao.Titulo"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.Criacao.Nota"}} (LB p. 18–25, 27–32).</p>
     {{#if resumoCriacao}}
     <p class="ajuda">{{localize "SHINOBI.Criacao.NC"}} {{resumoCriacao.nc}} · {{localize "SHINOBI.Criacao.PatenteSugerida"}}: {{resumoCriacao.patente}} · {{localize "SHINOBI.Criacao.RyosIniciais"}}: {{resumoCriacao.ryosIniciais}} Ryos (LB p. 126)</p>
     <table>
@@ -788,7 +692,6 @@
   <section class="tab kuchiyose" role="tabpanel">
     <h2>{{localize "SHINOBI.Tabs.Kuchiyose"}}</h2>
     {{#if eInvocacao}}
-    <p class="ajuda">{{localize "SHINOBI.Kuchiyose.FichaNota"}}</p>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kuchiyose.Especie"}}
         <select name="system.kuchiyose.especie">
@@ -887,7 +790,6 @@
     </ul>
     {{/if}}
     {{#if especieKuchiyoseDetalhe.notas}}
-    <p class="ajuda">{{especieKuchiyoseDetalhe.notas}}</p>
     {{/if}}
     {{#if especieKuchiyoseDetalhe.todo}}
     <p class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{especieKuchiyoseDetalhe.todo}}</em></p>
@@ -899,14 +801,12 @@
   {{#if (eq tab "databook")}}
   <section class="tab databook" role="tabpanel">
     <h2>{{localize "SHINOBI.Tabs.Databook"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.Databook.Nota"}}</p>
     <div class="databook-resumo">
       <p><strong>{{actor.name}}</strong></p>
       <p>{{localize "SHINOBI.Cla"}} / {{localize "SHINOBI.Hijutsu"}}: {{#if system.identidade.cla}}{{system.identidade.cla}}{{else}}{{system.identidade.hijutsu}}{{/if}} · {{localize "SHINOBI.Patente"}}: {{system.identidade.patente}} · {{localize "SHINOBI.JeitoNinja"}}: {{system.identidade.jeitoNinja}}</p>
       <p>{{localize "SHINOBI.Nivel"}} (NC): {{system.nivel}} · {{localize "SHINOBI.Vila"}}: {{system.identidade.vila}}</p>
     </div>
     <h3>{{localize "SHINOBI.Databook.MapaPoder"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.Databook.MapaPoderNota"}}</p>
     <svg class="databook-radar" viewBox="0 0 200 200" role="img" aria-label="{{localize "SHINOBI.Databook.MapaPoder"}}: {{resumoMapaPoder}}">
       <polygon points="100,20 156.6,43.4 180,100 156.6,156.6 100,180 43.4,156.6 20,100 43.4,43.4" class="databook-radar-grade" />
       <polygon points="{{radarMapaPoder}}" class="databook-radar-valor" />
@@ -929,9 +829,7 @@
       {{#each validacaoMapaPoder.avisos as |a|}}<li>{{a}}</li>{{/each}}
     </ul>
     {{/unless}}
-    <p class="ajuda">{{localize "SHINOBI.Databook.EstaminaNota"}}</p>
     {{!-- v2.14.0 — a Biografia é editada aqui, no Databook: a aba Notas, que só tinha este campo, foi removida (S4). --}}
-    <p class="ajuda">{{localize "SHINOBI.Databook.BiografiaNota"}}</p>
     <label>{{localize "SHINOBI.Biografia"}}
       <textarea name="system.biografia">{{system.biografia}}</textarea>
     </label>
@@ -945,7 +843,6 @@
   <section class="tab kugutsu" role="tabpanel">
     <h2>{{localize "SHINOBI.Tabs.Kugutsu"}}</h2>
     {{#if eMarionete}}
-    <p class="ajuda">{{localize "SHINOBI.Kugutsu.FichaNota"}}</p>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kugutsu.Marionetista"}}
         <input name="system.marionete.marionetistaNome" type="text" value="{{system.marionete.marionetistaNome}}" />
@@ -987,7 +884,6 @@
     {{#if derivadosMarionete.inutilizavel}}<p class="ajuda"><strong>{{localize "SHINOBI.Kugutsu.Inutilizavel"}}</strong></p>{{/if}}
     {{/if}}
     <h3>{{localize "SHINOBI.Kugutsu.Dispositivos"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.Kugutsu.SlotsNota"}}</p>
     {{#each dispositivosMarionete as |disp|}}
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kugutsu.Dispositivo"}}
@@ -1014,7 +910,7 @@
       <button type="button" data-action="atacarDispositivo" data-dispositivo-id="{{disp.id}}">{{localize "SHINOBI.Kugutsu.Atacar"}}</button>
       <button type="button" data-action="removerDispositivo" data-index="{{@index}}">{{localize "SHINOBI.Kugutsu.Remover"}}</button>
     </div>
-    {{#if disp.detalhe}}<p class="ajuda">{{disp.detalhe.efeito}} ({{disp.detalhe.fonte}}){{#if disp.detalhe.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{disp.detalhe.todo}}</em>{{/if}}</p>{{/if}}
+    {{#if disp.detalhe.todo}}<p class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{disp.detalhe.todo}}</em></p>{{/if}}
     {{/each}}
     <button type="button" data-action="adicionarDispositivo">{{localize "SHINOBI.Kugutsu.AdicionarDispositivo"}}</button>
     {{#if derivadosMarionete.validacaoDispositivos}}
@@ -1115,11 +1011,10 @@
     {{#if aptidoesKugutsu.length}}
     <h3>{{localize "SHINOBI.Kugutsu.AptidoesRestritas"}}</h3>
     <ul>
-      {{#each aptidoesKugutsu as |a|}}<li>{{a.detalhe.nome}} ({{a.detalhe.fonte}}) — {{a.detalhe.efeito}}</li>{{/each}}
+      {{#each aptidoesKugutsu as |a|}}<li>{{a.detalhe.nome}} ({{a.detalhe.fonte}})</li>{{/each}}
     </ul>
     {{/if}}
     <h3>{{localize "SHINOBI.Kugutsu.Receptaculo"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.Kugutsu.ReceptaculoNota"}}</p>
     <div class="campo-linha">
       <label>
         <input name="system.kugutsu.receptaculo.parcial" type="checkbox" {{checked system.kugutsu.receptaculo.parcial}} />
@@ -1157,10 +1052,8 @@
   {{#if (eq tab "configuracoes")}}
   <section class="tab configuracoes" role="tabpanel">
     <h2>{{localize "SHINOBI.Tabs.Configuracoes"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.Config.Nota"}}</p>
 
     <h3>{{localize "SHINOBI.Config.RegrasOpcionais"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.Config.RegrasOpcionaisNota"}}</p>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Config.PontosPoderPorNC"}}
         <select name="system.configuracoes.ppPorNC">
@@ -1170,7 +1063,6 @@
         </select>
       </label>
     </div>
-    <p class="ajuda">{{localize "SHINOBI.Config.PontosPoderPorNCNota"}}</p>
     <ul>
       {{#each regrasOpcionais as |r|}}
       <li>
@@ -1191,11 +1083,9 @@
         <input name="system.recursos.recursoExtra.cor" type="text" value="{{system.recursos.recursoExtra.cor}}" />
       </label>
     </div>
-    <p class="ajuda">{{localize "SHINOBI.Config.VariaveisNota"}}</p>
 
     {{#if recuperacaoAtiva}}
     <h3>{{localize "SHINOBI.Config.RecuperacaoAcelerada"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.Config.RecuperacaoAceleradaNota"}}</p>
     <ul>
       {{#each opcoesRecuperacao as |o|}}
       <li>
@@ -1207,7 +1097,6 @@
     {{/if}}
 
     <h3>{{localize "SHINOBI.Config.AtivacoesAutomaticas"}}</h3>
-    <p class="ajuda">{{localize "SHINOBI.Config.AtivacoesAutomaticasNota"}}</p>
     <h4>{{localize "SHINOBI.Config.AptidoesNaoRestritas"}}</h4>
     <ul>
       {{#each ativacoesAutomaticas.naoRestritas as |a|}}
@@ -1221,7 +1110,6 @@
       {{/each}}
     </ul>
     <h4>{{localize "SHINOBI.Config.RecursosExtras"}}</h4>
-    <p class="ajuda">{{localize "SHINOBI.Config.RecursosExtrasNota"}}</p>
     <ul>
       {{#each ativacoesAutomaticas.recursosExtras as |a|}}
       <li>{{#if a.ativo}}<strong>{{localize "SHINOBI.Disponivel"}}</strong>{{else}}{{localize "SHINOBI.Indisponivel"}}{{/if}} — {{a.nome}} ({{a.fonte}}){{#if a.max}}: {{localize "SHINOBI.Maximo"}} {{a.max}}{{/if}} — {{a.efeito}}</li>

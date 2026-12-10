@@ -407,6 +407,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.pctAbsorcao = pctRecurso(sys?.recursos?.absorcao?.value ?? 0, sys?.recursos?.absorcao?.max ?? 0);
     context.pctRecursoExtra = pctRecurso(sys?.recursos?.recursoExtra?.value ?? 0, sys?.recursos?.recursoExtra?.max ?? 0);
     context.difEsquiva = actor?.difEsquiva?.() ?? 9;
+    // v2.15.0 — Golpear (LB p. 257, 263): a arma equipada na ficha
+    // (uma corporal e uma à distância por vez) e o dano de arma que
+    // ela dá; desarmado, o do Punho de Ferro (0 sem a aptidão). O
+    // botão de ataque e os campos de dano das manobras usam isto.
+    context.armaGolpear = typeof actor?.armaCorpoACorpoEquipada === "function" ? actor.armaCorpoACorpoEquipada() : null;
+    context.armaDistancia = typeof actor?.armaDistanciaEquipada === "function" ? actor.armaDistanciaEquipada() : null;
+    context.danoArmaGolpear = typeof actor?.danoArmaGolpear === "function" ? actor.danoArmaGolpear() : 0;
     context.deslocamento = sys?.derivados?.deslocamento ?? 10;
     // v1.1.0 — Aptidões de Combate: só as do personagem, com efeito e
     // valor numérico quando houver. A mecânica completa vive na ficha.
@@ -637,7 +644,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render({ parts: ["acoes"] });
   }
 
-  /** Ataque corporal desarmado: (For÷2) + dano de arma do Punho de Ferro, se houver (LB p. 257; LB p. 56–83). */
+  /**
+   * v2.15.0 — Golpear (LB p. 257, 263): UM botão que se adapta — com
+   * arma corporal equipada, (For÷2) + dano da arma; desarmado,
+   * (For÷2) + dano do Punho de Ferro (0 sem a aptidão). O jogador
+   * não escolhe versão: a ficha (caixa "Equipada") decide.
+   */
   static async #onAtacarCC() {
     const actor = this.actor;
     if (!actor) return;
@@ -648,17 +660,25 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // parte "manobras" (a posição é verificada pelo mestre no mapa).
     const flanqueando = !!this.element?.querySelector("[data-flanqueando]")?.checked;
     const difAlvo = difBase === null ? null : difBase - (flanqueando ? 1 : 0);
-    const danoArma = typeof actor.danoArmaDesarmado === "function" ? actor.danoArmaDesarmado() : 0;
-    await actor.rollAtaque("cc", { difAlvo, danoBase: actor.danoBaseCorporal(danoArma), label: "Ataque Corporal (desarmado)", categoria: "desarmado", nota: flanqueando ? "Flanqueando: −1 na defesa do alvo (LB p. 263)." : "" });
+    const arma = typeof actor.armaCorpoACorpoEquipada === "function" ? actor.armaCorpoACorpoEquipada() : null;
+    const danoArma = arma ? (arma.system?.danoArma ?? 0) : (typeof actor.danoArmaDesarmado === "function" ? actor.danoArmaDesarmado() : 0);
+    const label = arma ? `Golpear (${arma.name})` : "Golpear (desarmado)";
+    await actor.rollAtaque("cc", { difAlvo, danoBase: actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", nota: flanqueando ? "Flanqueando: −1 na defesa do alvo (LB p. 263)." : "" });
   }
 
-  /** Ataque à distância desarmado/arremesso sem arma: (Des÷2) + 0 (LB p. 257). */
+  /**
+   * v2.15.0 — Ataque à distância (LB p. 257): com arma à distância
+   * equipada, (Des÷2) + dano da arma; sem ela, (Des÷2) + 0.
+   */
   static async #onAtacarCD() {
     const actor = this.actor;
     if (!actor) return;
     const alvo = [...(game.user?.targets ?? [])][0]?.actor;
     const difAlvo = alvo && typeof alvo.habilidade === "function" ? 9 + alvo.habilidade("esq") : null;
-    await actor.rollAtaque("cd", { difAlvo, danoBase: actor.danoBaseDistancia(0), label: "Ataque à Distância (desarmado)", categoria: "desarmado" });
+    const arma = typeof actor.armaDistanciaEquipada === "function" ? actor.armaDistanciaEquipada() : null;
+    const danoArma = arma ? (arma.system?.danoArma ?? 0) : 0;
+    const label = arma ? `Ataque à Distância (${arma.name})` : "Ataque à Distância (desarmado)";
+    await actor.rollAtaque("cd", { difAlvo, danoBase: actor.danoBaseDistancia(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado" });
   }
 
   /** Bloqueio: teste resistido de CC (LB p. 255). Compare com o ataque. */

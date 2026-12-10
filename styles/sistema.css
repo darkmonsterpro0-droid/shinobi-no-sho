@@ -325,14 +325,56 @@
   border-bottom: 1px solid var(--ficha-preto);
 }
 
-.shinobi-no-sho.sheet .profile-img {
-  width: 80px;
-  height: 80px;
+/* v2.15.0 — Retrato e token lado a lado (ref. D&D 5e): dois botões,
+ * cada um abre o FilePicker da sua imagem. O token é redondo (é a
+ * imagem do mapa); o retrato é quadrado (é a imagem da ficha). */
+.shinobi-no-sho.sheet .imagens-ator {
+  display: flex;
+  gap: 6px;
+  align-items: flex-start;
+  flex: none;
+}
+
+.shinobi-no-sho.sheet .imagem-ator {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  min-height: 0;
+  cursor: pointer;
+}
+
+.shinobi-no-sho.sheet .imagem-ator img {
   object-fit: cover;
   border: 1px solid var(--ficha-preto);
-  border-radius: 0;
-  flex: none;
   background: var(--ficha-linha);
+}
+
+.shinobi-no-sho.sheet .imagem-ator.retrato img {
+  width: 80px;
+  height: 80px;
+}
+
+.shinobi-no-sho.sheet .imagem-ator.token img {
+  width: 56px;
+  height: 56px;
+  border-radius: 50%;
+}
+
+.shinobi-no-sho.sheet .imagem-ator .rotulo-imagem {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ficha-mudo);
+}
+
+.shinobi-no-sho.sheet .imagem-ator:hover img,
+.shinobi-no-sho.sheet .imagem-ator:focus-visible img {
+  outline: 2px solid var(--ficha-preto);
+  outline-offset: 1px;
 }
 
 .shinobi-no-sho.sheet .header-fields {
@@ -661,14 +703,15 @@
   margin: 0;
 }
 
-/* --- Cartões de atributo / habilidade / perícia (v2.10.0)
- * Cada cartão é uma grade: botão de rolagem em cima, campos rotulados
- * embaixo — rótulo sempre acima do campo, nunca ao lado apertado.
- * minmax(300px, 1fr) garante que o cartão nunca fica estreito demais
- * para os 3 campos da linha; abaixo disso vira uma coluna só. */
+/* --- Cartões de atributo (v2.10.0) e linhas densas de habilidade /
+ * perícia (v2.15.0) — o cartão de atributo continua grade (botão em
+ * cima, campos embaixo), com padding menor; habilidade e perícia
+ * viraram linha de uma linha (ref. WFRP4e: linha com colunas; CoC7:
+ * nome + valor sem caixa): botão de rolar + total + campos. 18
+ * perícias passam de ~9 cartões altos para 9 linhas de ~30 px.
+ * minmax(300px, 1fr) garante que o cartão/linha nunca fica estreito
+ * demais; abaixo disso vira uma coluna só. */
 .shinobi-no-sho.sheet .atributo-list,
-.shinobi-no-sho.sheet .habilidade-list,
-.shinobi-no-sho.sheet .pericia-list,
 .shinobi-no-sho.sheet .social-list {
   list-style: none;
   margin: 0;
@@ -678,21 +721,99 @@
   gap: 8px;
 }
 
-.shinobi-no-sho.sheet .atributo-list .atributo,
-.shinobi-no-sho.sheet .habilidade-list .habilidade,
-.shinobi-no-sho.sheet .pericia-list .pericia {
+.shinobi-no-sho.sheet .habilidade-list,
+.shinobi-no-sho.sheet .pericia-list {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
+  gap: 4px;
+}
+
+.shinobi-no-sho.sheet .atributo-list .atributo {
   display: flex;
   flex-direction: column;
-  gap: 6px;
+  gap: 4px;
   background: var(--ficha-branco);
   border: 1px solid var(--ficha-preto);
-  padding: 8px;
+  padding: 6px;
   min-width: 0;
 }
 
-.shinobi-no-sho.sheet .atributo-campos,
-.shinobi-no-sho.sheet .habilidade-campos,
-.shinobi-no-sho.sheet .pericia-campos {
+.shinobi-no-sho.sheet .habilidade-list .habilidade,
+.shinobi-no-sho.sheet .pericia-list .pericia {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  background: var(--ficha-branco);
+  border: 1px solid var(--ficha-preto);
+  padding: 4px 6px;
+  min-width: 0;
+}
+
+.shinobi-no-sho.sheet .habilidade-list .habilidade:nth-child(even),
+.shinobi-no-sho.sheet .pericia-list .pericia:nth-child(even) {
+  background: var(--ficha-linha);
+}
+
+.shinobi-no-sho.sheet .habilidade-list .botao-rolar,
+.shinobi-no-sho.sheet .pericia-list .botao-rolar {
+  flex: 1;
+  min-width: 0;
+  width: auto;
+  min-height: 24px;
+  padding: 2px 6px;
+}
+
+.shinobi-no-sho.sheet .pericia-total {
+  min-width: 26px;
+  text-align: center;
+}
+
+.shinobi-no-sho.sheet .pericia-total strong {
+  font-size: 1.1rem;
+}
+
+.shinobi-no-sho.sheet .habilidade-list .mini,
+.shinobi-no-sho.sheet .pericia-list .mini {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.shinobi-no-sho.sheet .habilidade-list .mini input[type="number"],
+.shinobi-no-sho.sheet .pericia-list .mini input[type="number"] {
+  width: 44px;
+  min-height: 24px;
+  padding: 2px 4px;
+  text-align: center;
+}
+
+/* v2.15.0 — Linha de pontos de poder (restantes/totais): uma linha
+ * em negrito, sem parágrafo de explicação. */
+.shinobi-no-sho.sheet .linha-pontos {
+  font-weight: 700;
+  margin: 6px 0;
+}
+
+/* v2.15.0 — Caixa "Equipada" nas armas da lista de equipamentos. */
+.shinobi-no-sho.sheet .item-list .equipar {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: 0.75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.shinobi-no-sho.sheet .atributo-campos {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 6px;
@@ -721,8 +842,7 @@
 }
 
 /* Checkbox + limite ocupam a linha de baixo do cartão. */
-.shinobi-no-sho.sheet .atributo-campos .check-resistencia,
-.shinobi-no-sho.sheet .pericia-campos .check-perito {
+.shinobi-no-sho.sheet .atributo-campos .check-resistencia {
   grid-column: span 2;
 }
 
@@ -731,13 +851,6 @@
   font-size: 0.8rem;
   color: var(--ficha-mudo);
   text-align: right;
-}
-
-/* Aba Combate: habilidade sem campos — só botão e valor. */
-.shinobi-no-sho.sheet .habilidade-list .valor {
-  font-size: 1.25rem;
-  font-weight: 700;
-  text-align: center;
 }
 
 /* Sociais: linha simples — nome à esquerda, valor à direita. */

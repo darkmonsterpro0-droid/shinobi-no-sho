@@ -102,6 +102,14 @@ export class EquipamentoData extends BaseItemData {
     schema.carregada = new fields.BooleanField({ required: true, initial: false });
     schema.modificada = new fields.BooleanField({ required: true, initial: false });
     /**
+     * v2.15.0 — Arma equipada (Golpear): o jogador marca na ficha qual
+     * arma o Golpear usa — uma corporal e uma à distância por vez.
+     * Não é regra dos livros (não há estado "equipada" neles): é só
+     * o seletor de qual arma entra no dano. Atores antigos não têm o
+     * campo — o schema dá `false` como inicial, então nada quebra.
+     */
+    schema.equipada = new fields.BooleanField({ required: true, initial: false });
+    /**
      * v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
      * LB p. 130, 134–135). `ferramentaId` liga o item ao catálogo
      * FERRAMENTAS_UTILITARIAS (config.mjs) — "" = não é ferramenta
