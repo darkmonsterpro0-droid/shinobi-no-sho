@@ -142,7 +142,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosAcimaDoNivel, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosAcimaDoNivel, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
 export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotalBijuu as temControleTotal, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI };
@@ -192,10 +192,21 @@ export class ShinobiActor extends Actor {
   precisaoAtributo(id) {
     const base = this.system.atributos?.[id]?.precisao ?? this.atributo(id);
     const hach = this.bonusHachimon();
-    if (!hach) return base;
-    if (id === "for") return base + hach.forca;
-    if (id === "agi") return base + hach.agi;
-    return base;
+    // v2.24.0 — Corpulência (Akimichi, LB p. 151): +2 de precisão em
+    // todos os testes de Vigor (além do +3× Vigor de Vitalidade, que
+    // já vivia no actor.mjs). Mesma detecção da Vitalidade: clã
+    // Akimichi ou talento "Corpulência" na ficha.
+    if (id === "vig" && (this.temCorpulencia() || this.temTalento("Corpulência"))) return base + 2;
+    // v2.24.0 — Resiliência (Akimichi, LB p. 151): −3 de precisão nos
+    // testes de Agilidade (aqui; Acrobacia/Furtividade entram na
+    // derivação da perícia, actor.mjs; Esquiva, em habilidadeEfetiva).
+    // Some sob o Modo Chou (LB p. 154: "deixa de sofrer as
+    // penalidades da Resiliência") — mesmo critério do deslocamento.
+    const penalidadeResiliencia = (id === "agi" && this.temResiliencia() && !this.modoAtivo("modoChou")) ? -3 : 0;
+    if (!hach) return base + penalidadeResiliencia;
+    if (id === "for") return base + hach.forca + penalidadeResiliencia;
+    if (id === "agi") return base + hach.agi + penalidadeResiliencia;
+    return base + penalidadeResiliencia;
   }
   habilidade(id) { return this.system.habilidades?.[id]?.valor ?? 0; }
   pericia(id) { return this.system.pericias?.[id]?.valor ?? 0; }
@@ -359,7 +370,7 @@ export class ShinobiActor extends Actor {
    *   — v2.18.0, passado pelo HUD quando o alvo está em névoa
    *   (LB p. 273): após o acerto, 1d8 ≤ falhaMax erra o ataque.
    */
-  async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null }) {
+  async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null }) {
     // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): na forma de serpente,
     // incapaz de usar qualquer arma ou técnica além das do poder Hebi
     // Ninpou (executadas sem selos e sem penalidade por combate
@@ -382,7 +393,7 @@ export class ShinobiActor extends Actor {
     // 2 categorias de diferença ao atacar um alvo maior; só vale
     // quando o alvo defende com Esquiva, Bloqueio ou Antecipar (o
     // sistema rola sempre contra a Dif 9 + ESQ — a defesa Defender
-    // com Técnica fica para o fluxo de defesa da v2.24.0). Sem alvo
+    // com Técnica fica para o fluxo de defesa da v2.27.0). Sem alvo
     // mirado, sem bônus. O bônus NÃO se soma à regra de manobra
     // especial (o defensor ganha +1 por categoria maior, LB p. 267–
     // 268) — as duas valem juntas: a de ataque entra na precisão do
@@ -454,37 +465,67 @@ export class ShinobiActor extends Actor {
         if (!ehManobraEspecial) notaBunbun = "Bunbun Baika (LB p. 152–153): braço/perna expandido para Grande — +1 em Força no dano, alcance CC 2 m. O efeito se encerra após este ataque.";
       }
     }
-    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder }) + bonusPrecisao + penalidadePostura + penalidadeModos + bonusTamanho;
+    // v2.24.0 — Usar Arma (LB p. 263): −3 de precisão no ataque
+    // corporal com arma marcial sem a aptidão Usar Arma correspondente
+    // (ou o Espadachim do Samurai, para espadas). Só vale para as
+    // armas da Tabela de Armas; armas especiais fora da tabela
+    // continuam manuais.
+    let penalidadeUsarArma = 0;
+    let notaUsarArma = "";
+    if (habilidadeId === "cc" && armaNome) {
+      penalidadeUsarArma = this._penalidadeUsarArma(armaNome);
+      if (penalidadeUsarArma) notaUsarArma = `Usar Arma (LB p. 263): ${armaNome} é uma arma marcial e o ator não tem a aptidão Usar Arma correspondente — −3 de precisão.`;
+    }
+    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder }) + bonusPrecisao + penalidadePostura + penalidadeModos + bonusTamanho + penalidadeUsarArma;
     const notaPostura = penalidadePostura ? `Lutar na Defensiva: ${penalidadePostura} de precisão no ataque corporal (LB p. 265).` : "";
-    const notaFinal = [nota, notaPostura, notaModos, notaTamanho, notaBunbun].filter(Boolean).join(" ");
+    const notaFinal = [nota, notaPostura, notaModos, notaTamanho, notaBunbun, notaUsarArma].filter(Boolean).join(" ");
     const nomeHab = habilidadeId === "cc" ? "Combate Corporal" : "Combate à Distância";
     const res = await this.rollTeste(precisao, `${label || nomeHab}`, difAlvo ?? null);
     // Sem alvo (difAlvo null): não há sucesso/fracasso a declarar — o
     // acerto é comparado com a defesa do alvo pelo mestre/jogador
     // (teste contra teste, LB p. 249). Dano potencial = base × grau.
-    const acertou = difAlvo == null ? !res.erroCritico : res.sucesso;
+    // v2.24.0 — Ataque Pesado do Hachimon (LB p. 204–205, 207): o piso
+    // de grau e o sucesso automático do 8º Portão vivem em
+    // `modos.ataquePesado` (armado por ativarAtaquePesado, limpo no
+    // início do próximo turno do ator). O erro crítico (2–3) continua
+    // falhando sempre (LB p. 250).
+    const pesado = lerModos(this).ataquePesado ?? null;
+    const acertoAutomatico = !!pesado?.acertoAutomatico;
+    const grauMinimo = pesado?.grauMinimo ?? 0;
+    const acertou = difAlvo == null ? !res.erroCritico : (acertoAutomatico && !res.erroCritico ? true : res.sucesso);
     // v2.5.0 — ajuste de grau (Yojinbo +0,5; Iaigiri +1): o grau
     // efetivo entra no dano final; com decimal, arredonda para cima
     // (regra do Yojinbo, H1 p. 77 — vale para o ajuste inteiro também,
     // já que base × grau inteiro não tem decimal).
-    const grauEfetivo = res.grau + (Number(ajusteGrau) || 0);
+    const grauEfetivoBruto = res.grau + (Number(ajusteGrau) || 0);
+    const grauEfetivo = acertou && grauMinimo ? Math.max(grauEfetivoBruto, grauMinimo) : grauEfetivoBruto;
+    const pisoAplicado = acertou && grauMinimo && grauEfetivo > grauEfetivoBruto;
+    // 8º Portão (LB p. 207): com grau 4 garantido, o ataque pesado é
+    // um acerto crítico automático (sem defesa do alvo).
+    const criticoEfetivo = res.critico || (acertoAutomatico && !res.erroCritico && grauEfetivo >= 4);
     // v2.21.0 — Golpe Atemi (LB p. 70): +2 de bônus de dano no
     // acerto crítico ao atacar sem qualquer aptidão de manobra.
     // Só desarmado, sem poder, sem manobra especial e sem modo
     // consumido neste ataque. O bônus soma na base (decisão SM4).
+    // v2.24.0 — com os portões do Hachimon abertos, o bônus é anulado
+    // (LB p. 204, "Restrição de Bônus").
     let notaCriticoAtemi = "";
     if (acertou && res.critico && habilidadeId === "cc" && ehDesarmado && !poder && !ehManobraEspecial && !modosConsumidos.length && this.temAptidao("golpeAtemi")) {
-      base = Math.max(0, base + 2);
-      notaCriticoAtemi = "Golpe Atemi (LB p. 70): acerto crítico sem aptidão de manobra — +2 de bônus de dano.";
+      if (this.modoAtivo("hachimon")) {
+        notaCriticoAtemi = "Golpe Atemi (LB p. 70): o +2 de bônus de dano no acerto crítico é anulado com os portões do Hachimon abertos (LB p. 204).";
+      } else {
+        base = Math.max(0, base + 2);
+        notaCriticoAtemi = "Golpe Atemi (LB p. 70): acerto crítico sem aptidão de manobra — +2 de bônus de dano.";
+      }
     }
     let danoFinal = acertou ? Math.ceil(base * grauEfetivo) : 0;
-    const grauTexto = ajusteGrau ? `Grau ${res.grau} ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau} = ${grauEfetivo}${motivoAjusteGrau ? ` (${motivoAjusteGrau})` : ""}` : `Grau ${res.grau}`;
+    const grauTexto = (ajusteGrau || pisoAplicado) ? `Grau ${res.grau}${ajusteGrau ? ` ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau}` : ""} = ${grauEfetivo}${motivoAjusteGrau ? ` (${motivoAjusteGrau})` : ""}${pisoAplicado ? ` (Ataque Pesado: grau mínimo ${grauMinimo}, LB p. 204–205)` : ""}` : `Grau ${res.grau}`;
     // v2.18.0 — Camuflagem (LB p. 273): após o acerto (o crítico
     // sempre é bem-sucedido e dispensa o teste), o atacante rola 1d8:
     // parcial falha com ≤ 2, total com ≤ 4. Com Lutar às Cegas
     // (LB p. 56–83; GAS p. 23–30), ao errar o dado, rola de novo.
     let notaCamuflagem = "";
-    if (acertou && !res.critico && camuflagem?.falhaMax) {
+    if (acertou && !criticoEfetivo && camuflagem?.falhaMax) {
       const rolarErro = async () => {
         const r = new Roll("1d8", this.getRollData());
         await r.evaluate();
@@ -504,13 +545,13 @@ export class ShinobiActor extends Actor {
         notaCamuflagem = `Camuflagem ${camuflagem.tipo} (LB p. 273): 1d8 = ${erro} — o ataque passa pela névoa.`;
       }
     }
-    const defesa = res.critico ? "O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250)." : "";
+    const defesa = criticoEfetivo ? "O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250)." : "";
     // v1.9.0 — Especialização de Crítico (GAS p. 96, regra opcional):
     // em acerto crítico, o tipo de dano da arma define o efeito
     // (Sangrando e Ataque/Defesa Debilitada). Só texto no chat — as
     // condições são aplicadas pelo jogador/mestre.
     let criticoEsp = "";
-    if (res.critico && this.opcaoAtiva("especializacaoCritico")) {
+    if (criticoEfetivo && this.opcaoAtiva("especializacaoCritico")) {
       const ef = efeitoCriticoEspecializado(tipoDano, danoBase);
       if (ef) {
         criticoEsp = `<p>Especialização de Crítico (${tipoDano} — GAS p. 96): Sangrando ${ef.sangrando} nível${ef.sangrando === 1 ? "" : "s"}. ${ef.efeito} ${ef.estabilizar}</p>`;
@@ -520,10 +561,10 @@ export class ShinobiActor extends Actor {
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${label || nomeHab} — Dano`,
       content: `<p>Dano base ${base} × ${grauTexto} = <strong>${danoFinal}</strong> de dano.</p>${notaConfronto ? `<p>${notaConfronto}</p>` : ""}${notaFinal ? `<p>${notaFinal}</p>` : ""}${notaCriticoAtemi ? `<p>${notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesa ? `<p>${defesa}</p>` : ""}${criticoEsp}`,
-      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal, grau: grauEfetivo, critico: res.critico } },
+      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal, grau: grauEfetivo, critico: criticoEfetivo } },
       messageMode: "public"
     });
-    return { ...res, danoFinal, grauEfetivo };
+    return { ...res, sucesso: acertou, critico: criticoEfetivo, danoFinal, grauEfetivo };
   }
 
   /**
@@ -557,8 +598,8 @@ export class ShinobiActor extends Actor {
     return roll;
   }
 
-  /** Dif de Esquiva do personagem: 9 + ESQ EFETIVA (Reflexos entra — LB p. 255–256). */
-  difEsquiva() { return 9 + this.habilidadeEfetiva("esq"); }
+  /** Dif de Esquiva do personagem: 9 + precisão da defesa por Esquiva (v2.24.0 — mesma fonte de difDefesaContra; com Sharingan, LM, LB p. 181–183). */
+  difEsquiva() { return 9 + this.precisaoDefesaEsquiva(); }
 
   podeGastarChakra(custo) {
     return this.system.recursos.chakra.value >= custo;
@@ -637,6 +678,19 @@ export class ShinobiActor extends Actor {
    */
   temCorpulencia() {
     return this.ativacoesAutomaticas().restritas.some((a) => a.id === "corpulencia" && a.ativo);
+  }
+
+  /**
+   * v2.24.0 — Tem a Resiliência (Akimichi, LB p. 151)? Mesma detecção
+   * do `actor.mjs` (dureza derivada e −5 m no deslocamento): clã
+   * Akimichi ou talento "Resiliência" na ficha. O −3 de precisão em
+   * Esquiva, testes de Agilidade, Acrobacia e Furtividade (LB p. 151)
+   * vive em precisaoAtributo/habilidadeEfetiva e na derivação das
+   * perícias (actor.mjs) — e some sob o Modo Chou (LB p. 154).
+   */
+  temResiliencia() {
+    const cla = (this.system?.identidade?.cla ?? "").trim().toLowerCase();
+    return cla === "akimichi" || this.temTalento("Resiliência");
   }
 
   /**
@@ -762,7 +816,13 @@ export class ShinobiActor extends Actor {
     return portaoHachimon(h.nivel, h.nivelPoder ?? this.nivelHachimon());
   }
 
-  /** ESQ efetiva para a defesa: com o Sharingan ativo, a Esquiva Perceptiva usa LM no lugar de ESQ (LB p. 181–183). */
+  /**
+   * ESQ efetiva BRUTA para a defesa (sem Reflexos, postura ou
+   * Combate Defensivo): com o Sharingan ativo, a Esquiva Perceptiva
+   * usa LM no lugar de ESQ (LB p. 181–183). Mantida só como fallback
+   * para atores de outros sistemas (ver _difAlvoMirado) — o cálculo
+   * real da defesa do Shinobi é precisaoDefesaEsquiva() (v2.24.0).
+   */
   esquivaEfetiva() { return this.modoAtivo("sharingan") ? this.habilidade("lm") : this.habilidade("esq"); }
 
   /** O alvo não pode ser flanqueado: Byakugan ativo (LB p. 156–157) ou Sharingan ativo com Sandan (LB p. 182, Foco Aprimorado). */
@@ -880,15 +940,23 @@ export class ShinobiActor extends Actor {
   }
 
   /**
-   * Dif de defesa do ator CONTRA um atacante específico (9 + ESQ
-   * efetiva — com o Sharingan ativo, LM; LB p. 181–183): −2 se o ator
-   * estiver Fintado para esse atacante (LB p. 263). Sem atacante, é
-   * a Dif genérica (9 + ESQ efetiva).
+   * Dif de defesa do ator CONTRA um atacante específico (9 + precisão
+   * da defesa por Esquiva — v2.24.0, uma só fonte com difEsquiva; com
+   * o Sharingan ativo, LM, LB p. 181–183): −2 se o ator estiver
+   * Fintado para esse atacante (LB p. 263). Sem atacante, é a Dif
+   * genérica (9 + precisão da defesa).
    */
   difDefesaContra(atacante = null, tipo = "cc") {
-    const base = 9 + this.esquivaEfetiva();
+    const base = 9 + this.precisaoDefesaEsquiva();
     if (atacante && this.fintadoPara(atacante, tipo)) return base - 2;
     return base;
+  }
+
+  /** Condição marcada no ator (ActiveEffect com o status do sistema)? */
+  _condicaoAtiva(id) {
+    try {
+      return [...(this.effects?.values() ?? [])].some((e) => e.statuses?.has(`sns-${id}`));
+    } catch { return false; }
   }
 
   /** Marca uma condição (ActiveEffect com o status do sistema). */
@@ -930,7 +998,7 @@ export class ShinobiActor extends Actor {
       if (!(await this.gastarChakra(1))) return { ok: false, motivo: "Sem chakra (1) para ativar o Sharingan." };
       modos.sharingan = { ativo: true };
       await this._gravarModos(modos);
-      await msg(`Sharingan ativo (LB p. 181–183): −1 chakra. Visão de Chakra, Medir Poder, Distinguir Chakra, Esquiva Perceptiva (LM no lugar de ESQ) e Fascinar pelo Olhar Hipnótico (+1 Dif). Duração: 1 cena.`);
+      await msg(`Sharingan ativo (LB p. 181–183): −1 chakra. Visão de Chakra, Medir Poder, Distinguir Chakra, Esquiva Perceptiva (LM no lugar de ESQ) e Fascinar pelo Olhar Hipnótico (+1 Dif no Fascinar — o +1 é na dificuldade do Fascinar, não na defesa; a aptidão Fascinar não tem rolagem no sistema, o mestre aplica). Duração: 1 cena.`);
       return { ok: true };
     }
     if (id === "byakugan") {
@@ -951,10 +1019,24 @@ export class ShinobiActor extends Actor {
       const vitAtual = this.system.recursos.vitalidade.value ?? 0;
       if (vitAtual <= dano) return { ok: false, motivo: `Abrir o ${portao.nome} custa ${dano} de Vitalidade e o ator só tem ${vitAtual}.` };
       await this.gastarVitalidade(dano);
-      modos.hachimon = { ativo: true, nivel, nivelPoder, turnosRestantes: portao.duracao };
+      // v2.24.0 — Kyūmon (2º portão, LB p. 205–206): "anula as
+      // condições fatigado e exausto enquanto estiver ativo" — e o
+      // benefício é cumulativo com os portões maiores (LB p. 204).
+      // As condições presentes são suprimidas (guardadas em
+      // `cansacoSuprimido`) e voltam ao fechar o portão.
+      let cansacoSuprimido = [];
+      if (nivel >= 2) {
+        for (const cond of ["fatigado", "exausto"]) {
+          if (this._condicaoAtiva(cond)) {
+            cansacoSuprimido.push(cond);
+            await this._desmarcarCondicao(cond);
+          }
+        }
+      }
+      modos.hachimon = { ativo: true, nivel, nivelPoder, turnosRestantes: portao.duracao, ...(cansacoSuprimido.length ? { cansacoSuprimido } : {}) };
       await this._gravarModos(modos);
       await this._marcarCondicao(portao.condicao);
-      await msg(`Hachimon Tonkou — ${portao.nome} aberto (LB p. 203–204): −${dano} de Vitalidade (dano imediato). For +${portao.forca}${portao.agi ? `, Agi +${portao.agi}` : ""}, ${portao.condicao === "superAcelerado" ? "Super Acelerado" : "Acelerado"}. Dano de ${portao.danoPorTurno} de Vitalidade no início de cada turno; duração: ${portao.duracao} turnos.`);
+      await msg(`Hachimon Tonkou — ${portao.nome} aberto (LB p. 203–204): −${dano} de Vitalidade (dano imediato). For +${portao.forca}${portao.agi ? `, Agi +${portao.agi}` : ""}, ${portao.condicao === "superAcelerado" ? "Super Acelerado" : "Acelerado"}. Dano de ${portao.danoPorTurno} de Vitalidade no início de cada turno; duração: ${portao.duracao} turnos.${cansacoSuprimido.length ? ` Recuperação do 2º portão (LB p. 205–206): ${cansacoSuprimido.join(" e ")} suprimido${cansacoSuprimido.length > 1 ? "s" : ""} enquanto os portões estiverem abertos.` : ""}`);
       return { ok: true };
     }
     if (id === "modoEremita") {
@@ -1074,30 +1156,103 @@ export class ShinobiActor extends Actor {
     return { ok: false, motivo: `O modo ${modo.nome} não tem ativação implementada (só referência).` };
   }
 
-  /** Desativa um modo. Juuinka: ao desativar, fica fatigado por 30 min (H1 p. 54–56). Shikigami no Mai: ao desativar, perde todos os Pontos Kami (H1 p. 57–61). */
+  /** Desativa um modo. Juuinka: ao desativar, fica fatigado por 30 min (H1 p. 54–56). Shikigami no Mai: ao desativar, perde todos os Pontos Kami (H1 p. 57–61). Hachimon (v2.24.0, LB p. 203–207): ao fechar, o cansaço suprimido pelo 2º portão volta e o personagem fica fatigado (4 turnos, −1 por nível do poder acima do requerimento do portão, mín. 1 — a duração é contada pelo jogador/mestre); com `pesado` (Ataque Pesado), o cansaço vira exausto; no 8º portão, fica exausto e paralisado por 3 turnos e depois morre (o mestre aplica a morte). */
   async desativarModo(id, opts = {}) {
     const modo = modoPorId(id);
     if (!modo) return { ok: false, motivo: `Modo "${id}" não existe no catálogo.` };
     const modos = { ...lerModos(this) };
     if (!modos[id]) return { ok: false, motivo: `${modo.nome} não está ativo.` };
+    // v2.24.0 — dados do Hachimon antes de apagar o modo (fadiga,
+    // cansaço suprimido e morte do 8º portão dependem deles).
+    const hachimonFechando = id === "hachimon" ? { ...(modos.hachimon ?? {}) } : null;
     delete modos[id];
     await this._gravarModos(modos);
     if (id === "hachimon") await this._desmarcarCondicao("acelerado");
     if (id === "hachimon") await this._desmarcarCondicao("superAcelerado");
+    let extraHachimon = "";
+    if (id === "hachimon" && hachimonFechando) {
+      const nivel = hachimonFechando.nivel ?? 1;
+      const nivelPoder = hachimonFechando.nivelPoder ?? this.nivelHachimon();
+      // O cansaço suprimido pelo 2º portão volta ao fechar (LB p. 205–206).
+      for (const cond of hachimonFechando.cansacoSuprimido ?? []) await this._marcarCondicao(cond);
+      const suprimido = (hachimonFechando.cansacoSuprimido ?? []).join(" e ");
+      if (nivel >= 8) {
+        // Shimon (LB p. 207): exausto e paralisado por 3 turnos; depois morre.
+        await this._marcarCondicao("exausto");
+        await this._marcarCondicao("paralisado");
+        extraHachimon = `${suprimido ? `${suprimido} volta(m). ` : ""}8º portão (LB p. 207): exausto e paralisado por 3 turnos — depois o personagem morre (o mestre aplica).`;
+      } else if (opts.pesado) {
+        // Ataque Pesado (LB p. 204–205): o cansaço após fechar aumenta para exausto.
+        await this._marcarCondicao("exausto");
+        extraHachimon = `${suprimido ? `${suprimido} volta(m). ` : ""}Ataque Pesado (LB p. 204–205): o cansaço após fechar aumenta para exausto.`;
+      } else {
+        // Cansaço (LB p. 203–204): fatigado por 4 turnos, −1 por nível
+        // do poder acima do requerimento do portão, mínimo de 1 turno.
+        const turnosFadiga = Math.max(1, 4 - (nivelPoder - nivel));
+        await this._marcarCondicao("fatigado");
+        extraHachimon = `${suprimido ? `${suprimido} volta(m). ` : ""}Fatigado por ${turnosFadiga} turno${turnosFadiga === 1 ? "" : "s"} (LB p. 203–204; a duração é contada pelo jogador/mestre).`;
+      }
+    }
     if (id === "juuinka") await this._marcarCondicao("fatigado");
     if (id === "shikigamiNoMai") await this.update({ "system.recursosEspeciais.pk.value": 0 });
     if (!opts.silencioso) {
-      const extra = id === "juuinka" ? " Fatigado por 30 min (H1 p. 54–56)." : (id === "shikigamiNoMai" ? " Todos os Pontos Kami foram perdidos (H1 p. 57–61)." : "");
+      const extra = id === "juuinka" ? " Fatigado por 30 min (H1 p. 54–56)." : (id === "shikigamiNoMai" ? " Todos os Pontos Kami foram perdidos (H1 p. 57–61)." : (id === "hachimon" && extraHachimon ? ` ${extraHachimon}` : ""));
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), flavor: `${modo.nome} — desativado`, content: `<p>${modo.nome} desativado.${extra}</p>`, flags: { "shinobi-no-sho": { tipo: "modo", modo: id } }, messageMode: "public" });
     }
     return { ok: true };
   }
 
-  /** Fecha o portão Hachimon ao fim da duração (LB p. 202–207): o modo desativa e a fadiga passa a valer (o cansaço em turnos é contado pelo jogador/mestre — TODO). */
+  /** Fecha o portão Hachimon ao fim da duração (LB p. 202–207): o modo desativa e a fadiga passa a valer — desativarModo marca Fatigado (4 turnos, −1 por nível acima do requerimento, mín. 1; a duração é contada pelo jogador/mestre) e devolve o cansaço suprimido pelo 2º portão; no 8º, marca Exausto + Paralisado. */
   async fecharPortaoHachimon() {
     const h = lerModos(this).hachimon;
     if (!h) return { ok: false };
     return this.desativarModo("hachimon", { silencioso: true });
+  }
+
+  /**
+   * v2.24.0 — Ataque Pesado do Hachimon Tonkou (LB p. 204–205):
+   * a partir do 2º Portão, troca a duração restante por dano massivo.
+   * Todos os ataques naquele turno têm, no mínimo, grau de dano igual
+   * ao número de turnos futuros de duração que o usuário teria direito
+   * (o piso vive em `modos.ataquePesado` e é lido por rollAtaque até o
+   * início do próximo turno do ator). Em contrapartida, os portões são
+   * fechados imediatamente, o usuário recebe de vez todo o dano que
+   * sofreria nos turnos futuros e o cansaço após fechar aumenta para
+   * exausto. O alvo atingido testa Acrobacia para não ficar caído
+   * (Dif 9 + 2× nível do poder) e não pode usar Bloqueio contra o
+   * ataque pesado (tentar bloquear = Sucesso Automático) — os dois são
+   * do lado do defensor e ficam no chat para o mestre aplicar (o fluxo
+   * ataque-vs-defesa é a v2.27.0). No 8º Portão, o ataque pesado tem
+   * sucesso automático e não pode ser defendido por qualquer técnica;
+   * com grau 4 garantido, é um acerto crítico automático (LB p. 207).
+   * @returns {{ok, motivo?, grauMinimo?, acertoAutomatico?, danoFuturo?, turnosRestantes?}}
+   */
+  async ativarAtaquePesado() {
+    const h = lerModos(this).hachimon;
+    if (!h) return { ok: false, motivo: "O Ataque Pesado exige o Hachimon Tonkou ativo." };
+    const nivel = h.nivel ?? 1;
+    if (nivel < 2) return { ok: false, motivo: "O Ataque Pesado só existe a partir do 2º Portão (LB p. 204–205)." };
+    const portao = this.bonusHachimon();
+    if (!portao) return { ok: false, motivo: "O Ataque Pesado exige o Hachimon Tonkou ativo." };
+    const turnosRestantes = h.turnosRestantes ?? portao.duracao;
+    const nivelPoder = h.nivelPoder ?? this.nivelHachimon();
+    const grauMinimo = Math.min(4, Math.max(1, turnosRestantes));
+    const acertoAutomatico = nivel >= 8;
+    const danoFuturo = portao.danoPorTurno * Math.max(0, turnosRestantes);
+    const vitAtual = this.system.recursos.vitalidade.value ?? 0;
+    if (vitAtual <= danoFuturo) return { ok: false, motivo: `O Ataque Pesado cobra ${danoFuturo} de Vitalidade de uma vez (dano dos ${turnosRestantes} turnos futuros) e o ator só tem ${vitAtual}.` };
+    await this.gastarVitalidade(danoFuturo);
+    await this.desativarModo("hachimon", { silencioso: true, pesado: true });
+    const modos = { ...lerModos(this), ataquePesado: { grauMinimo, acertoAutomatico, nivelPoder } };
+    await this._gravarModos(modos);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `Ataque Pesado — ${portao.nome} (LB p. 204–205)`,
+      content: `<p><strong>Ataque Pesado</strong> (${portao.nome}): −${danoFuturo} de Vitalidade (dano dos ${turnosRestantes} turnos futuros, de uma vez). Os portões se fecharam e o cansaço após fechar é <strong>exausto</strong>. Todos os ataques deste turno têm grau de dano mínimo <strong>${grauMinimo}</strong>${acertoAutomatico ? " — 8º Portão: <strong>sucesso automático</strong>, não pode ser defendido por qualquer técnica; com grau 4 garantido, é um <strong>acerto crítico automático</strong> (LB p. 207)" : ""}. O alvo atingido testa <strong>Acrobacia Dif ${9 + 2 * nivelPoder}</strong> (9 + 2× nível do poder) para não ficar caído. Não é possível usar Bloqueio contra o ataque pesado — se o alvo tentar bloquear, o ataque é um Sucesso Automático.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "modo", modo: "ataquePesado" } },
+      messageMode: "public"
+    });
+    return { ok: true, grauMinimo, acertoAutomatico, danoFuturo, turnosRestantes };
   }
 
   /** Revitalização dos Papéis (H1 p. 57–61): ação padrão, 1 chakra → 3 Pontos Kami. Retorna {ok, motivo}. */
@@ -2378,6 +2533,18 @@ export class ShinobiActor extends Actor {
     }) ? 1 : 0;
   }
 
+  /**
+   * v2.24.0 — Penalidade de Usar Arma (LB p. 263): −3 de precisão no
+   * ataque corporal com arma marcial sem a aptidão Usar Arma
+   * correspondente (ou o Espadachim do Samurai, para espadas — H1
+   * p. 77–78). Armas Simples: 0. A categoria do talento "Usar Arma"
+   * é o nome da arma (ex.: "Katana") ou o grupo (ex.: "Espadas").
+   */
+  _penalidadeUsarArma(armaNome) {
+    if (!armaNome) return 0;
+    return penalidadeUsarArma(armaNome, this._categoriasAptidao("usarArma"), this.temAptidao("espadachim"));
+  }
+
   /** +1 de Maestria se o poder/técnica casar com o escolhido. */
   _bonusMaestria(poder) {
     if (!poder) return 0;
@@ -2448,21 +2615,64 @@ export class ShinobiActor extends Actor {
       // mesmo bônus, da mesma fonte — não acumula: vale o maior.
       // O valor derivado já inclui o bônus da postura (actor.mjs),
       // então aqui entra só o complemento até +3.
-      const posturaBonus = bonusPosturaEsquiva(this.postura() ?? "nenhuma");
-      let melhor = posturaBonus;
-      if (this.postura() === "defensiva" && this.temAptidao("combateDefensivo")) melhor = Math.max(melhor, 3);
-      if (this._esquivaCombateDefensivoAtiva()) melhor = Math.max(melhor, 3);
-      valor += Math.max(0, melhor - posturaBonus);
+      valor += this._complementoEsquivaPostura();
+      // v2.24.0 — Resiliência (Akimichi, LB p. 151): −3 de precisão
+      // em Esquiva. Some sob o Modo Chou (LB p. 154).
+      if (this.temResiliencia() && !this.modoAtivo("modoChou")) valor -= 3;
     }
     if (id === "lm") valor += bonus.lm;
     if ((id === "cc" || id === "cd") && opts.categoria) valor += this._bonusEspecialista(opts.categoria);
     if ((id === "cc" || id === "cd") && opts.poder) valor += this._bonusMaestria(opts.poder);
     // v1.6.0 — Capanga (Kuchiyose comum com clã ou outro hijutsu, LB p. 224):
     // −3 nas habilidades de combate (Dokis −1, H2 p. 106).
-    if (this.type === "invocacao" && this.system.kuchiyose?.capanga) {
-      valor -= penalidadeCapangaKuchiyose(especiePorId(this.system.kuchiyose?.especie ?? ""), true);
-    }
+    valor -= this._penalidadeCapangaHabilidades();
     return valor;
+  }
+
+  /**
+   * v2.24.0 — Complemento de Esquiva até +3 (LB p. 58–60, p. 265):
+   * Lutar na Defensiva com Combate Defensivo dá +3 (não +2) e o modo
+   * Combate Defensivo declarado dá +3 até o início do próximo turno.
+   * O valor derivado já inclui o bônus da postura (actor.mjs) — aqui
+   * entra só o que falta até +3. Extraído de habilidadeEfetiva para
+   * ser reutilizado pela Esquiva Perceptiva do Sharingan.
+   */
+  _complementoEsquivaPostura() {
+    const posturaBonus = bonusPosturaEsquiva(this.postura() ?? "nenhuma");
+    let melhor = posturaBonus;
+    if (this.postura() === "defensiva" && this.temAptidao("combateDefensivo")) melhor = Math.max(melhor, 3);
+    if (this._esquivaCombateDefensivoAtiva()) melhor = Math.max(melhor, 3);
+    return Math.max(0, melhor - posturaBonus);
+  }
+
+  /** v2.24.0 — Penalidade de Capanga nas habilidades de combate (LB p. 224; Dokis −1, H2 p. 106). 0 sem Capanga. */
+  _penalidadeCapangaHabilidades() {
+    if (this.type === "invocacao" && this.system.kuchiyose?.capanga) {
+      return penalidadeCapangaKuchiyose(especiePorId(this.system.kuchiyose?.especie ?? ""), true);
+    }
+    return 0;
+  }
+
+  /**
+   * v2.24.0 — Precisão da defesa por Esquiva — UMA só fonte para a
+   * ficha e o HUD (antes, `difDefesaContra` usava a ESQ bruta e o HUD
+   * mostrava 9 + ESQ efetiva — valores diferentes para a mesma defesa).
+   * Sem Sharingan: ESQ efetiva (Reflexos, postura, Combate Defensivo,
+   * Resiliência). Com Sharingan: Esquiva Perceptiva (LB p. 181–183) —
+   * LM no lugar de ESQ; "todas as regras, benefícios e penalidades de
+   * esquiva ainda se aplicam" (Reflexos, postura, Combate Defensivo,
+   * Resiliência, Capanga), mas "não pode utilizar bônus de precisão em
+   * LM (como da aptidão Intuição)" — por isso LM entra bruto, sem
+   * bonus.lm.
+   */
+  precisaoDefesaEsquiva() {
+    if (this.modoAtivo("sharingan")) {
+      let valor = this.habilidade("lm") + this.bonusAptidoes().esquiva + this._complementoEsquivaPostura();
+      if (this.temResiliencia() && !this.modoAtivo("modoChou")) valor -= 3;
+      valor -= this._penalidadeCapangaHabilidades();
+      return valor;
+    }
+    return this.habilidadeEfetiva("esq");
   }
 
   /** Dano de arma de um ataque desarmado: Punho de Ferro (0 sem a aptidão). */
@@ -6058,7 +6268,23 @@ export class ShinobiActor extends Actor {
       return null;
     }
     const dif = difFintar(prontidao);
-    const res = await this.rollTeste(this.precisaoAtributo("agi"), "Fintar (Agilidade contra Prontidão)", dif);
+    // v2.24.0 — Precisão da Finta (LB p. 263): Agilidade contra
+    // Prontidão. Shunjutsu Nv 2 (LB p. 85): pode fintar com Destreza
+    // ou Inteligência no lugar da Agilidade. Modo Chou (LB p. 154):
+    // pode substituir a Agilidade pelo dobro do nível do Baika Ninpou
+    // nos testes de Finta (sem o aumento de tamanho do Baika). O
+    // jogador pode escolher — o sistema usa o maior valor aplicável e
+    // diz qual foi usado no chat.
+    const opcoes = [{ origem: "Agilidade", valor: this.precisaoAtributo("agi") }];
+    if (this.nivelAptidao("shunjutsu") >= 2) {
+      opcoes.push({ origem: "Destreza (Shunjutsu Nv 2)", valor: this.precisaoAtributo("des") });
+      opcoes.push({ origem: "Inteligência (Shunjutsu Nv 2)", valor: this.precisaoAtributo("int") });
+    }
+    if (this.modoAtivo("modoChou") && !this.modoAtivo("baika")) {
+      opcoes.push({ origem: "Modo Chou (2× Baika)", valor: 2 * this.nivelBaikaNinpou() });
+    }
+    const melhor = opcoes.reduce((a, b) => (b.valor > a.valor ? b : a));
+    const res = await this.rollTeste(melhor.valor, `Fintar (${melhor.origem} contra Prontidão)`, dif);
     if (res.sucesso) {
       const alvo = this._alvoMirado();
       const ben = paraAliado
@@ -6388,6 +6614,9 @@ export class ShinobiActor extends Actor {
       label: `${detalhes.nome} (manobra especial)`,
       bonusPrecisao,
       camuflagem,
+      // v2.24.0 — Usar Arma −3 (LB p. 263): a manobra é um ataque
+      // corporal com a arma escolhida no HUD.
+      armaNome: arma ? arma.name : "",
       // v2.21.0 — a manobra é um ataque corpo-a-corpo (a penalidade
       // dos modos de aptidão vale), mas não causa dano (o bônus de
       // dano dos modos não entra) e não é "ataque sem manobra" para

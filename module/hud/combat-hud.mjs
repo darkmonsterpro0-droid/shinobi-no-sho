@@ -144,7 +144,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       desarmeDistancia: CombatHud.#onDesarmeDistancia,
       flechadaJoelho: CombatHud.#onFlechadaJoelho,
       amarrar: CombatHud.#onAmarrar,
-      soltarAmarrado: CombatHud.#onSoltarAmarrado,
       puxarProjetil: CombatHud.#onPuxarProjetil,
       criarArma: CombatHud.#onCriarArma,
       // v2.6.0 — Manobras de combate restantes (LB p. 261–268; GAS p. 86).
@@ -241,6 +240,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // v2.18.0 — Modos (Sharingan, Byakugan, Hachimon, Modo Eremita,
       // Juuinka, Shikigami no Mai) e névoa (regiões, só o mestre).
       modo: CombatHud.#onModo,
+      // v2.24.0 — Ataque Pesado do Hachimon Tonkou (LB p. 204–205).
+      ataquePesado: CombatHud.#onAtaquePesado,
       localizar: CombatHud.#onLocalizar,
       nevoaRegiao: CombatHud.#onNevoaRegiao,
       // v2.20.0 — Recursos extras gerenciáveis (botões −/+) e custos
@@ -289,6 +290,16 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Estado da CENA (só volta numa cena nova). Kawarimi: 1×/cena (LB p. 123). */
   kawarimiUsado = false;
 
+  /**
+   * v2.24.0 — Hachimon Tonkou (LB p. 202–207): usos nesta cena (na
+   * 3ª vez consecutiva na mesma cena, o usuário fica exausto por um
+   * dia) e o turno em que os portões foram fechados (é preciso esperar
+   * pelo menos um turno antes de abri-los novamente). {round, turn}
+   * do combate no fechamento, ou null. Voltam em resetarCena.
+   */
+  hachimonUsosNaCena = 0;
+  hachimonFechadoEm = null;
+
   /** Recargas Rápidas de Pólvora nesta rodada: até 2×/rodada (GAS p. 57). */
   recargasRapidas = 0;
 
@@ -297,9 +308,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Avaliação ativa (GAS p. 86): { atributo, imediato } ou null. Volta a cada rodada. */
   avaliacaoAtiva = null;
-
-  /** Alvo amarrado com Kousen (LB p. 132): manter preso requer concentração; só um alvo. */
-  alvoAmarrado = false;
 
   /** v2.6.0 — Manobras com limite por rodada (LB p. 261–268): Ataque
    * Oportuno 1/rodada, Fintar 1/rodada, Passo Seguro 1/rodada. Voltam
@@ -406,6 +414,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!actor || !combat) return;
     const combatente = combat.combatant;
     if (combatente?.actor?.id !== actor.id) return;
+    // v2.24.0 — o Ataque Pesado (LB p. 204–205) vale só para os
+    // ataques daquele turno: limpo no início do próximo turno do ator.
+    if (lerModos(actor).ataquePesado) {
+      const modos = { ...lerModos(actor) };
+      delete modos.ataquePesado;
+      await actor._gravarModos(modos);
+    }
     if (this.penalidadeInvestida) {
       this.penalidadeInvestida = false;
       this.render({ parts: ["acoes", "ataques"] });
@@ -431,8 +446,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const portao = actor.bonusHachimon();
       const restantes = (h.turnosRestantes ?? portao.duracao) - 1;
       if (restantes <= 0) {
+        // v2.24.0 — fecharPortaoHachimon marca a fadiga (LB p. 203–
+        // 207): Fatigado por max(1, 4 − (nivelPoder − nivel)) turnos;
+        // 8º portão: Exausto + Paralisado 3 turnos, depois a morte.
+        const turnosFadiga = Math.max(1, 4 - ((h.nivelPoder ?? 0) - (h.nivel ?? 0)));
         await actor.fecharPortaoHachimon();
-        ui.notifications.info(`Hachimon Tonkou: o ${portao.nome} se fechou ao fim da duração (LB p. 202–207). Fadiga: ver o livro (TODO).`);
+        this.#registrarFechamentoHachimon();
+        ui.notifications.info((h.nivel ?? 0) >= 8
+          ? `Hachimon Tonkou: o ${portao.nome} se fechou ao fim da duração (LB p. 202–207). 8º portão: exausto e paralisado por 3 turnos — depois o personagem morre (LB p. 207).`
+          : `Hachimon Tonkou: o ${portao.nome} se fechou ao fim da duração (LB p. 202–207). Fatigado por ${turnosFadiga} turno${turnosFadiga === 1 ? "" : "s"} (a contagem dos turnos é do jogador/mestre).`);
         this.render({ parts: ["modos", "recursos", "condicoes"] });
       } else {
         const modos = { ...lerModos(actor), hachimon: { ...h, turnosRestantes: restantes } };
@@ -452,7 +474,16 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this.recargasRapidas = 0;
     this.utilitaristaUsado = false;
     this.avaliacaoAtiva = null;
-    this.alvoAmarrado = false;
+    // v2.24.0 — Hachimon Tonkou (LB p. 203): os usos na cena e o
+    // registro do fechamento voltam numa cena nova; o Ataque Pesado
+    // (LB p. 204–205) também é limpo.
+    this.hachimonUsosNaCena = 0;
+    this.hachimonFechadoEm = null;
+    if (this.actor && typeof this.actor._gravarModos === "function" && lerModos(this.actor).ataquePesado) {
+      const modos = { ...lerModos(this.actor) };
+      delete modos.ataquePesado;
+      this.actor._gravarModos(modos);
+    }
     // v2.6.0 — Ataque Oportuno, Fintar e Passo Seguro: 1/rodada.
     this.ataqueOportunoUsado = false;
     this.fintarUsada = false;
@@ -707,7 +738,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.temKousen = typeof actor?.temKousen === "function" ? actor.temKousen() : false;
     context.temFuumaShuriken = typeof actor?.temFuumaShuriken === "function" ? actor.temFuumaShuriken() : false;
     context.avaliacaoAtiva = this.avaliacaoAtiva;
-    context.alvoAmarrado = this.alvoAmarrado;
     context.manobrasDetalhes = MANOBRAS_DETALHES.map((m) => ({
       ...m,
       acao: m.id === "avaliar" ? acaoAvaliar(context.temAvaliadorPerigo)
@@ -1079,7 +1109,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (tem("Byakugan")) push("byakugan");
     if (temHijutsu("hachimon")) {
       const h = modos.hachimon;
-      push("hachimon", h ? { portaoAtual: h.nivel, turnosRestantes: h.turnosRestantes, nivelPoder: h.nivelPoder ?? actor.nivelHachimon() } : { nivelPoder: actor.nivelHachimon() });
+      // v2.24.0 — Ataque Pesado (LB p. 204–205): só com portões
+      // abertos a partir do 2º.
+      push("hachimon", h ? { portaoAtual: h.nivel, turnosRestantes: h.turnosRestantes, nivelPoder: h.nivelPoder ?? actor.nivelHachimon(), podeAtaquePesado: (h.nivel ?? 0) >= 2 } : { nivelPoder: actor.nivelHachimon() });
     }
     if (temHijutsu("senjutsu")) {
       push("modoEremita", {
@@ -1207,7 +1239,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       this.render({ parts: ["acoes", "ataques", "manobras", "poderes"] });
       return;
     }
-    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", nota, camuflagem: cam.camuflagem });
+    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "" });
   }
 
   /**
@@ -1833,14 +1865,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onAmarrar(event, target) {
     const actor = this.actor;
     if (!actor) return;
-    const res = await actor.rollAmarrar({ usarFuuma: target.dataset.usarFuuma === "true" });
-    if (res?.sucesso) this.alvoAmarrado = true;
-    this.render({ parts: ["manobras"] });
-  }
-
-  /** Soltar o alvo amarrado (a concentração acabou / o alvo escapou). */
-  static #onSoltarAmarrado() {
-    this.alvoAmarrado = false;
+    await actor.rollAmarrar({ usarFuuma: target.dataset.usarFuuma === "true" });
     this.render({ parts: ["manobras"] });
   }
 
@@ -2097,17 +2122,88 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       this.render({ parts: ["modos"] });
       return;
     }
+    // v2.24.0 — Hachimon Tonkou (LB p. 203): após fechar os portões,
+    // é preciso esperar pelo menos um turno antes de abri-los
+    // novamente. O fechamento é registrado com o turno do combate.
+    if (id === "hachimon" && acao === "ativar" && this.hachimonFechadoEm) {
+      const combate = globalThis.game?.combat;
+      if (combate?.active && combate.round === this.hachimonFechadoEm.round && combate.turn === this.hachimonFechadoEm.turn) {
+        ui.notifications.warn("Hachimon Tonkou: após fechar os portões, é preciso esperar pelo menos um turno antes de abri-los novamente (LB p. 203).");
+        return;
+      }
+      this.hachimonFechadoEm = null;
+    }
+    const nivelEscolhido = Number(target.dataset.nivel || target.closest(".hud-modos")?.querySelector("[data-modo-nivel]")?.value || 1);
     const res = acao === "desativar"
       ? await actor.desativarModo(id)
       : await actor.ativarModo(id, {
-          nivel: Number(target.dataset.nivel || target.closest(".hud-modos")?.querySelector("[data-modo-nivel]")?.value || 1),
+          nivel: nivelEscolhido,
           estagio: Number(target.dataset.estagio || target.closest(".hud-modos")?.querySelector("[data-modo-estagio]")?.value || 1),
           // v2.22.0 — Baika no Jutsu: o tamanho escolhido no seletor
           // (Grande/Enorme/Imenso — LB p. 151–152).
           tamanho: target.closest(".hud-modos")?.querySelector("[data-modo-tamanho]")?.value ?? ""
         });
-    if (!res.ok) ui.notifications.warn(`${id}: ${res.motivo}`);
+    if (!res.ok) {
+      ui.notifications.warn(`${id}: ${res.motivo}`);
+      this.render({ parts: ["modos", "recursos", "acoes", "ataques", "manobras", "condicoes"] });
+      return;
+    }
+    if (acao === "desativar") {
+      if (id === "hachimon") this.#registrarFechamentoHachimon();
+      this.render({ parts: ["modos", "recursos", "acoes", "ataques", "manobras", "condicoes"] });
+      return;
+    }
+    // v2.24.0 — Custo de ação da ativação: o livro define a ação de
+    // cada modo (antes, ativar um modo não gastava ação nenhuma).
+    // Sharingan/Byakugan/Juuinka/Modo Chou: parcial; Baika/Yamata:
+    // movimento; Monstro de Água: padrão; Hachimon (LB p. 203):
+    // parcial até metade dos portões possíveis (arredondado para
+    // cima), movimento para liberar todos de uma só vez. Ações livres
+    // (modos de aptidão, Shikigami, Jinchuuriki) não gastam nada — e
+    // o Modo Eremita já gasta a padrão na concentração, acima.
+    // Aviso, não bloqueio: se a ação já estava gasta, o mestre
+    // confirma e a ativação fica registrada mesmo assim.
+    let acaoAtivacao = null;
+    if (["sharingan", "byakugan", "juuinka", "modoChou"].includes(id)) acaoAtivacao = "parcial";
+    else if (["baika", "yamataNoJutsu"].includes(id)) acaoAtivacao = "movimento";
+    else if (id === "monstroDeAgua") acaoAtivacao = "padrao";
+    else if (id === "hachimon") acaoAtivacao = nivelEscolhido <= Math.ceil((actor.nivelHachimon() || 1) / 2) ? "parcial" : "movimento";
+    if (acaoAtivacao) {
+      if (this.acoesGastas[acaoAtivacao]) {
+        ui.notifications.warn(`A ação ${acaoAtivacao} já estava gasta neste turno — a ativação do modo foi registrada mesmo assim; o mestre confirma.`);
+      } else {
+        this.acoesGastas[acaoAtivacao] = true;
+      }
+    }
+    // v2.24.0 — Hachimon Tonkou (LB p. 203): usá-lo pela terceira vez
+    // consecutiva na mesma cena deixa o personagem exausto por um dia.
+    if (id === "hachimon") {
+      this.hachimonUsosNaCena += 1;
+      if (this.hachimonUsosNaCena >= 3) {
+        await actor._marcarCondicao("exausto");
+        ui.notifications.warn("Hachimon Tonkou: 3º uso consecutivo nesta cena — o personagem fica exausto por um dia (LB p. 203).");
+      }
+    }
     this.render({ parts: ["modos", "recursos", "acoes", "ataques", "manobras", "condicoes"] });
+  }
+
+  /** v2.24.0 — Registra o turno do fechamento dos portões (LB p. 203: esperar pelo menos um turno para reabrir). */
+  #registrarFechamentoHachimon() {
+    const combate = globalThis.game?.combat;
+    this.hachimonFechadoEm = combate?.active ? { round: combate.round, turn: combate.turn } : null;
+  }
+
+  /** v2.24.0 — Ataque Pesado do Hachimon Tonkou (LB p. 204–205). */
+  static async #onAtaquePesado() {
+    const actor = this.actor;
+    if (!actor) return;
+    const res = await actor.ativarAtaquePesado();
+    if (!res.ok) {
+      ui.notifications.warn(`Ataque Pesado: ${res.motivo}`);
+      return;
+    }
+    this.#registrarFechamentoHachimon();
+    this.render({ parts: ["modos", "recursos", "condicoes"] });
   }
 
   /**

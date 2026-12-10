@@ -31,6 +31,11 @@ import {
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores
 } from "../config.mjs";
 
+// v2.24.0 — Botão "HUD de Combate" no cabeçalho da ficha: o HUD
+// (module/hud/combat-hud.mjs) só importa config.mjs, então o import
+// estático aqui não cria ciclo.
+import { CombatHud } from "../hud/combat-hud.mjs";
+
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
@@ -67,7 +72,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       atacarDispositivo: ShinobiSheet.#onAtacarDispositivo,
       evoluirNC: ShinobiSheet.#onEvoluirNC,
       evoluirPorExp: ShinobiSheet.#onEvoluirPorExp,
-      recuperacaoAcelerada: ShinobiSheet.#onRecuperacaoAcelerada
+      recuperacaoAcelerada: ShinobiSheet.#onRecuperacaoAcelerada,
+      // v2.24.0 — botão "HUD de Combate" no cabeçalho da ficha.
+      abrirHud: ShinobiSheet.#onAbrirHud
     },
     form: { handler: ShinobiSheet.#onSubmit, submitOnChange: true }
   };
@@ -570,6 +577,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * Atores sem token usam o retrato como textura (comportamento
    * padrão do Foundry).
    */
+  /** v2.24.0 — Botão "HUD de Combate" no cabeçalho da ficha: abre o HUD de combate com o ator da ficha (antes, só por macro/console: game.system.shinobi.CombatHud.show(actor)). */
+  static #onAbrirHud() {
+    if (this.actor) CombatHud.show(this.actor);
+  }
+
   static #onEditarRetrato(event, target) {
     const picker = new foundry.applications.apps.FilePicker({
       type: "image",

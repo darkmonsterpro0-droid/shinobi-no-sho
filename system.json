@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Shinobi no Sho para Foundry VTT v14 — v2.23.0: refinamento completo do design e layout da ficha (só apresentação; nenhuma regra muda) — atributos densos em tabela com colunas alinhadas, hierarquia elevada com o laranja NARUTO como acento, ícones de aba do compêndio e botões de linha menores.",
+  "description": "Shinobi no Sho para Foundry VTT v14 — v2.24.0: refino mecânico completo — auditoria de todas as mecânicas contra os livros (Resiliência/Corpulência do Akimichi, defesa de Esquiva com Sharingan, Hachimon Tonkou completo com Ataque Pesado, Finta com Shunjutsu e Modo Chou, Usar Arma −3, nível 3 de talento, custo de ação dos modos e botão HUD de Combate na ficha; nenhuma regra muda, só correções onde o código contradizia o livro).",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.23.0/shinobi-no-sho-v2.23.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.24.0/shinobi-no-sho-v2.24.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -234,5 +234,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.23.0"
+  "version": "2.24.0"
 }

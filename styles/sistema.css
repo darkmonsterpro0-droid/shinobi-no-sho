@@ -414,6 +414,31 @@
   outline-offset: 1px;
 }
 
+/* v2.24.0 — Botão "HUD de Combate" no cabeçalho da ficha, abaixo do
+ * interruptor Retrato | Token: mesmo padrão visual (fundo preto, texto
+ * branco, caixa alta); o laranja NARUTO fica só no hover/foco, nunca
+ * como texto sobre o bege (contraste 1.90:1, ver v2.23.0). */
+.shinobi-no-sho.sheet .botao-hud {
+  display: block;
+  width: 100%;
+  padding: 4px 6px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-preto);
+  color: #fff;
+  cursor: pointer;
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.2;
+  text-align: center;
+}
+
+.shinobi-no-sho.sheet .botao-hud:hover,
+.shinobi-no-sho.sheet .botao-hud:focus-visible {
+  outline: 2px solid var(--ficha-laranja);
+  outline-offset: 1px;
+}
+
 .shinobi-no-sho.sheet .header-fields {
   flex: 1;
   min-width: 0;

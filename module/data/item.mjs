@@ -157,8 +157,8 @@ export class TalentoData extends BaseItemData {
     schema.aptidaoId = new fields.StringField({ required: true, blank: true, initial: "" });
     /** Categoria escolhida (ex.: "Armas de Disparo", "Katana", "Ninpou"). */
     schema.categoria = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** Nível da aptidão: 1, ou 2 nas evolutivas (ex.: Trespassar, Lutar às Cegas). */
-    schema.nivel = new fields.NumberField({ required: true, integer: true, initial: 1, min: 1, max: 2 });
+    /** Nível da aptidão: 1, 2 nas evolutivas (ex.: Trespassar, Lutar às Cegas) e 3 nas de 3 níveis (Shunjutsu, LB p. 85; Rashoumon, H2 p. 140–141) — v2.24.0. */
+    schema.nivel = new fields.NumberField({ required: true, integer: true, initial: 1, min: 1, max: 3 });
     /** Pré-requisitos em texto (a versão estruturada vive no catálogo). */
     schema.preRequisitos = new fields.StringField({ required: true, blank: true, initial: "" });
     /** Fonte da regra: "LB p. 56–83" ou "GAS p. 23–30". */

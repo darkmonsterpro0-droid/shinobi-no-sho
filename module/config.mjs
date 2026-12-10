@@ -389,6 +389,50 @@ export function armaTabelaPorNome(nome) {
 }
 
 /**
+ * v2.24.0 — Espadas da Tabela de Armas (LB p. 137–139) para a
+ * cobertura do Espadachim (Samurai, H1 p. 77–78): "Usar Arma Marcial
+ * para todos os tipos de espada, com exceção de armas pesadas". A
+ * lista usa os nomes da tabela, normalizados (sem acento). Armas
+ * pesadas não entram (nenhuma espada da tabela é Pesada — a
+ * categoria Pesada vive em `categoria`, não no nome).
+ */
+export const ESPADAS_SAMURAI = [
+  "katana", "chokuto", "espada longa", "espada curta", "tanto",
+  "ninja-to", "wakizashi", "cimitarra", "florete"
+];
+
+/**
+ * v2.24.0 — Penalidade de proficiência com arma (LB p. 263):
+ * armas marciais (e especiais) sem a aptidão Usar Arma correspondente
+ * sofrem −3 de precisão; armas Simples qualquer um usa. `categorias`
+ * são as categorias das aptidões "Usar Arma" do ator (o campo
+ * `categoria` do talento — ex.: "Katana", "Espadas"); `temEspadachim`
+ * é a aptidão restrita do Samurai (H1 p. 77–78), que cobre todas as
+ * espadas da tabela, exceto pesadas. Armas especiais fora da Tabela
+ * de Armas não têm classe nos dados do sistema — a penalidade delas
+ * continua manual (TODO, ver README v2.24.0).
+ * @returns {-3|0}
+ */
+export function penalidadeUsarArma(armaNome, categorias = [], temEspadachim = false) {
+  const entrada = armaTabelaPorNome(armaNome);
+  if (!entrada || entrada.classe !== "Marcial") return 0;
+  const norm = (t) => (t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  const nomeArma = norm(entrada.nome.replace(/\s*\(.*?\)\s*/g, "").trim());
+  const coberto = (categorias ?? []).some((c) => {
+    const cc = norm(c);
+    if (!cc) return false;
+    if (cc === nomeArma || cc.includes(nomeArma) || nomeArma.includes(cc)) return true;
+    // v2.24.0 — o grupo "Espadas" (ou "Espada") cobre qualquer espada
+    // da tabela (ex.: Katana, Chokutō, Wakizashi), não só o nome exato.
+    if ((cc === "espadas" || cc === "espada") && ESPADAS_SAMURAI.includes(nomeArma)) return true;
+    return false;
+  });
+  if (coberto) return 0;
+  if (temEspadachim && ESPADAS_SAMURAI.includes(nomeArma) && entrada.categoria !== "Pesada") return 0;
+  return -3;
+}
+
+/**
  * Dano de arma da tabela por nome (null quando a tabela não lista dano
  * — ex.: Kousen — ou a arma não está na tabela). O chamador decide:
  * Criar Arma usa o valor como padrão e o jogador pode sobrescrever.
@@ -976,7 +1020,7 @@ export function condicaoDirecionada(id) {
 /** A condição é direcionada (guarda origem/alvo) ou geral? */
 export function condicaoEhDirecionada(id) { return !!condicaoDirecionada(id); }
 
-/** Amarrado (Kousen, LB p. 132) é um ESTADO do HUD, não uma condição da lista — o alvo amarrado e quem amarrou vivem no HUD (alvoAmarrado), não aqui. */
+/** Amarrado (Kousen, LB p. 132) não é uma condição da lista: o alvo fica Impedido (condição geral) e a concentração é do jogador — desde a v2.24.0 o HUD não guarda estado de alvo amarrado. */
 export const JUTSUS_BASICOS = [
   { id: "bunshin", nome: "Bunshin no Jutsu", rank: "E", acao: "Movimento ou Padrão", alcance: "Pessoal", duracao: "Sustentada", custoChakra: 1, selos: "—", nota: "1–2 clones ilusórios; fintar: ação padrão, custo 4." },
   { id: "henge", nome: "Henge no Jutsu", rank: "E", acao: "Movimento", alcance: "Pessoal", duracao: "Sustentada", custoChakra: 1, selos: "—", nota: "Transforma-se em pessoa, animal ou objeto da mesma categoria de tamanho." },
@@ -1701,7 +1745,7 @@ export const MANOBRAS_DETALHES = [
   { id: "flanquear", nome: "Flanquear", fonte: "LB p. 263",
     acaoBase: "— (posição)", teste: "— (sem teste)", dif: null,
     efeito: "Não é uma ação — é uma posição. Dois atacantes em lados opostos do alvo: o alvo recebe −1 de precisão na defesa contra qualquer ataque corporal (CC). Não vale à distância. O alvo flanqueado sofre a condição defesa debilitada (LB p. 259).",
-    todo: "A posição de flanqueio é verificada pelo mestre no mapa — o jogador marca a caixa no HUD quando estiver flanqueando." },
+    todo: "A posição de flanqueio é detectada pelo HUD a partir dos tokens no mapa (v2.18.0, LB p. 263) — a caixa manual continua como override quando o mapa não reflete a posição." },
   { id: "golpeMisericordia", nome: "Golpe de Misericórdia", fonte: "LB p. 263",
     acaoBase: "Completa", teste: "CC ou CD", dif: null,
     efeito: "1 ataque corporal ou à distância contra um alvo indefeso ou paralisado — acerto crítico automático (grau 4, dano máximo). A vítima testa Vigor Dif 10: se falhar, morre ou é nocauteada, à escolha do atacante. Capangas não têm direito ao teste. O efeito que deixava a vítima indefesa (ou paralisada) acaba imediatamente após o golpe.",
@@ -1709,11 +1753,11 @@ export const MANOBRAS_DETALHES = [
   { id: "golpear", nome: "Golpear", fonte: "LB p. 263",
     acaoBase: "Padrão", teste: "CC", dif: null,
     efeito: "Ataque corporal comum (teste de CC) contra alvos adjacentes. Armas marciais: −3 de precisão sem a aptidão Usar Arma correspondente; armas improvisadas: −3 (ou mais, a critério do mestre). Dano corporal: (For ÷ 2) + Dano de Arma (LB p. 257).",
-    todo: "A proficiência com a arma (Usar Arma) não é verificada automaticamente — a penalidade de −3 para arma marcial sem a aptidão é aplicada pelo jogador." },
+    todo: "A penalidade de −3 para arma marcial sem a aptidão Usar Arma correspondente é aplicada de verdade no ataque corporal (v2.24.0, LB p. 263) — vale para as armas da Tabela de Armas; armas especiais fora da tabela continuam manuais." },
   { id: "investida", nome: "Investida", fonte: "LB p. 263–264",
     acaoBase: "Completa", teste: "CC", dif: null,
     efeito: "Corrida (Atletismo, mínimo de 3 m em linha reta) + 1 ataque corporal ou manobra especial (Atropelar, Derrubar ou Empurrar). +1 de precisão no ataque; −1 na defesa até o início do próximo turno. Não pode ser usada com técnicas de toque, salvo se a técnica disser o contrário.",
-    todo: "A Corrida (Atletismo) é movimento — o jogador confirma que correu ao menos 3 m em linha reta; o teste de Atletismo da Corrida (LB p. 38) não é rolado aqui, só o ataque." },
+    todo: "A Corrida (Atletismo) é rolada pelo modo Investida no HUD (v2.18.0, LB p. 38, 263–264); o jogador confirma que correu ao menos 3 m em linha reta." },
   { id: "lancarProjetil", nome: "Lançar Projétil", fonte: "LB p. 264",
     acaoBase: "Padrão", teste: "CD", dif: null,
     efeito: "Ataque à distância com projétil (teste de CD) — mesmo em combate próximo. −3 de precisão contra um alvo que tenha um inimigo adjacente a ele. Quantidade mínima de projéteis por ataque (tabela da arma): arremessar a mesma quantidade com a outra mão dobra o Dano de Arma, com um só teste; os projéteis podem ser divididos entre alvos. Rebater Projétil: defesa com a mesma quantidade de projéteis (ver a manobra Rebater Projétil, LB p. 264).",
@@ -2096,7 +2140,7 @@ export function portaoHachimon(nivel, nivelPoder = 0) {
  *   duplicar.
  */
 export const MODOS = [
-  { id: "sharingan", nome: "Sharingan", fonte: "LB p. 181–183", tipo: "aptidao", ativacao: "Ação parcial", custo: "1 de chakra", duracao: "1 cena (contínua)", beneficios: ["Visão de Chakra", "Medir Poder", "Distinguir Chakra", "Esquiva Perceptiva (LM no lugar de ESQ)", "Fascinar pelo Olhar Hipnótico (+1 Dif)"], estagios: "Nidan: +2 vs genjutsu ocular, Mímica Sharingan. Sandan: Visão Acelerada (Intuição + +2 Prontidão vs Fintar), Foco Aprimorado (não pode ser flanqueado), Olhar Hipnótico sem selos (9 m), Visão Acelerada Maior (imune à finta acelerada)." },
+  { id: "sharingan", nome: "Sharingan", fonte: "LB p. 181–183", tipo: "aptidao", ativacao: "Ação parcial", custo: "1 de chakra", duracao: "1 cena (contínua)", beneficios: ["Visão de Chakra", "Medir Poder", "Distinguir Chakra", "Esquiva Perceptiva (LM no lugar de ESQ)", "Fascinar pelo Olhar Hipnótico (+1 Dif no Fascinar)"], estagios: "Nidan: +2 vs genjutsu ocular, Mímica Sharingan. Sandan: Visão Acelerada (Intuição + +2 Prontidão vs Fintar), Foco Aprimorado (não pode ser flanqueado), Olhar Hipnótico sem selos (9 m), Visão Acelerada Maior (imune à finta acelerada)." },
   { id: "byakugan", nome: "Byakugan", fonte: "LB p. 156–157", tipo: "aptidao", ativacao: "Ação parcial", custo: "1 de chakra", duracao: "1 cena (contínua)", beneficios: ["Visão de Raio-X 360° (atravessa matéria e cobertura)", "Imune a camuflagem parcial/total do ambiente", "Visão de Chakra e Através do Chakra", "Não sofre ataque surpresa nem pode ser flanqueado", "1×/cena: simular 2 dados em Percepção/Procurar/Prontidão/Rastrear (ação livre)", "Alcance de visão 10 m + 2 m/Rastrear"] },
   { id: "hachimon", nome: "Hachimon Tonkou", fonte: "LB p. 202–207", tipo: "poder", ativacao: "Liberar o portão (ver texto)", custo: "0 de chakra; dano em Vitalidade por turno", duracao: "Nv 1: 2 turnos; Nv 2+: 5 turnos", beneficios: ["Bônus de Força (dobrado no dano)", "Bônus de Agilidade (testes e deslocamento)", "Acelerado (Nv 1–6) / Super Acelerado (Nv 7–8)", "Resistência a Genjutsus (Dif reduzida)", "Ataque Pesado a partir do 2º Portão"] },
   { id: "modoEremita", nome: "Modo Eremita (Senjutsu)", fonte: "LB p. 239; GAS p. 16–20", tipo: "poder", ativacao: "Ação padrão (concentração até o início do próximo turno)", custo: "Nenhum (Chakra Senjutsu = ½ do maior entre Vig e Esp)", duracao: "Enquanto tiver ≥ 1 Chakra Senjutsu; máx. 10 min/dia", beneficios: ["Sensor de Chakra (5 m + 1 m/Esp; Nv 2: 10 m + 2 m/Esp)", "Bônus de Senjutsu (1 Chakra Senjutsu, ação livre): For +4, Dano Base +2, Precisão de Ataque +1, Precisão de Defesa +1, Acelerado, Dificuldades de Técnicas +1, Dureza de Corpo +1"] },
@@ -2161,6 +2205,13 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
   let bonusDano = 0;
   let esquiva = false;
   if (habilidadeId !== "cc") return { penalidade, bonusDano, consumidos, notas, esquiva };
+  // v2.24.0 — Hachimon Tonkou (LB p. 204, "Restrição de Bônus"):
+  // com os portões abertos, todos os outros bônus de dano ou de
+  // Força são anulados (valem só os bônus de Força por tamanho, o
+  // bônus de dano de arma e os bônus cujo texto diga que podem ser
+  // usados com o poder). As penalidades de precisão dos modos
+  // continuam valendo (não são bônus) e os modos seguem consumidos.
+  const hachimonAtivo = tem("hachimon");
   if (tem("combateDefensivo")) {
     consumidos.push("combateDefensivo");
     penalidade += -2;
@@ -2170,14 +2221,18 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
   if (tem("ataquePoderoso")) {
     consumidos.push("ataquePoderoso");
     penalidade += -1;
-    if (!ehManobraEspecial) bonusDano += 1;
-    notas.push("Ataque Poderoso (LB p. 68–69): −1 de precisão; +1 de bônus de dano.");
+    if (!ehManobraEspecial && !hachimonAtivo) bonusDano += 1;
+    notas.push(hachimonAtivo
+      ? "Ataque Poderoso (LB p. 68–69): −1 de precisão; o +1 de bônus de dano é anulado com os portões do Hachimon abertos (LB p. 204)."
+      : "Ataque Poderoso (LB p. 68–69): −1 de precisão; +1 de bônus de dano.");
   }
   if (tem("golpeAtemi") && desarmado) {
     consumidos.push("golpeAtemi");
     penalidade += -1;
-    if (!ehManobraEspecial) bonusDano += 2;
-    notas.push("Golpe Atemi (LB p. 70): −1 de precisão; +2 de bônus de dano no ataque desarmado (sem bônus contra armadura completa — o mestre confirma).");
+    if (!ehManobraEspecial && !hachimonAtivo) bonusDano += 2;
+    notas.push(hachimonAtivo
+      ? "Golpe Atemi (LB p. 70): −1 de precisão; o +2 de bônus de dano é anulado com os portões do Hachimon abertos (LB p. 204)."
+      : "Golpe Atemi (LB p. 70): −1 de precisão; +2 de bônus de dano no ataque desarmado (sem bônus contra armadura completa — o mestre confirma).");
   }
   // LB p. 251: penalidades de fontes diferentes somam até −3.
   const penalidadeCap = Math.max(-3, penalidade);
@@ -3577,7 +3632,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "des", valor: 10 }, { tipo: "atributo", id: "int", valor: 10 }] }, { tipo: "aptidao", id: "diligente" }, { tipo: "aptidao", id: "velocista" }],
     efeito: "Maximiza a técnica básica Shunshin no Jutsu para usá-la em combate. Usar shunjutsu é uma ação livre feita durante o seu deslocamento normal ou durante a defesa e custa 1 ponto de chakra. Você pode se deslocar usando o Espírito para substituir os atributos ou perícias no cálculo de distância e em qualquer teste de manobra de deslocamento (como Corrida ou a manobra Investida). Permite utilizar a técnica Kawarimi no Jutsu uma vez adicional por cena.",
     bonus: [], nivel2: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "des", valor: 12 }, { tipo: "atributo", id: "int", valor: 12 }] }], efeito: "Nível 2 (Des ou Int 12): você pode fintar utilizando Destreza ou Inteligência no lugar da Agilidade." },
-    nivel3: null, todo: "Nível 3 (Des ou Int 16): você é considerado acelerado enquanto se move com shunjutsu; usá-lo durante a defesa anula a finta acelerada usada pelo oponente (LB p. 85) — o campo `nivel` do talento só vai até 2 no sistema; o Nv 3 fica registrado aqui." },
+    nivel3: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "des", valor: 16 }, { tipo: "atributo", id: "int", valor: 16 }] }], efeito: "Nível 3 (Des ou Int 16): você é considerado acelerado enquanto se move com shunjutsu; usá-lo durante a defesa anula a finta acelerada usada pelo oponente (LB p. 85)." }, todo: "Nível 3: o efeito 'anula a finta acelerada do oponente' não tem automação — a finta acelerada em si não existe no sistema (TODO, v2.24.0); o 'considerado acelerado' ao se mover vale para o deslocamento, aplicado à mão." },
   { id: "imobilizacao", nome: "Imobilização", fonte: "GAS p. 34", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "aptidao", id: "agarrarAgressivo" }, { tipo: "atributo", id: "for", valor: 13 }],
     efeito: "Após 1 rodada de agarramento, com uma ação padrão para manter o agarrão e uma ação de movimento, você melhora o agarrão para imobilização. A vítima testa contra sufocamento (Dif 7 + Força do agarrador) a cada manutenção — repetindo a cada vez que você mantiver, com −1 na Precisão de Vigor a cada teste seguinte — ou sofre Dano Fixo igual à sua Precisão de Força, sem bônus de Força. Com Amarrar sem o benefício do Utilitarista Rápido, pode substituir Força por Destreza (cláusula da Kousen). Não pode ser feita com armas especiais (Braços de Chakra, fios do Jiongu).",
@@ -3594,7 +3649,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 8 }, { tipo: "atributo", id: "int", valor: 8 }] }],
     efeito: "Aptidão Comum (não segue as regras do poder Kuchiyose). Ação de movimento; alcance 5 m + 1 m por nível de Esp ou Int; ergue uma parede de largura/altura ½ m por nível de Esp ou Int, com dureza igual a Esp ou Int; duração contínua; custo ½ Esp ou Int. A defesa é feita com teste de LM +2 (custo pago antes). Nv 2 (Esp/Int 12): +2 de dureza e até 3 portões. Nv 3 (Esp/Int 18): +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza.",
     bonus: [], nivel2: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 12 }, { tipo: "atributo", id: "int", valor: 12 }] }], efeito: "Nível 2: +2 de dureza e até 3 portões." },
-    nivel3: null, todo: "Nível 3 (Esp/Int 18): +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza (H2 p. 140–141) — o campo `nivel` do talento só vai até 2 no sistema; o Nv 3 fica registrado aqui." }
+    nivel3: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 18 }, { tipo: "atributo", id: "int", valor: 18 }] }], efeito: "Nível 3: +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza." }, todo: "A parede do Rashoumon (dureza, portões, defesa com LM +2) é texto — não há rolagem própria no sistema (o mestre aplica; v2.24.0)." }
 ];
 
 /* =========================================================================

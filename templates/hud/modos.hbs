@@ -14,6 +14,13 @@
   {{#if (eq m.id "hachimon")}}
   {{#if m.ativo}}
   <p class="ajuda">{{localize "SHINOBI.Hud.PortaoAtual"}}: {{m.portaoAtual}} · {{localize "SHINOBI.Hud.TurnosRestantes"}}: {{m.turnosRestantes}}</p>
+  {{!-- v2.24.0 — Ataque Pesado (LB p. 204–205): só a partir do 2º portão. --}}
+  {{#if m.podeAtaquePesado}}
+  <div class="item">
+    <button type="button" data-action="ataquePesado">{{localize "SHINOBI.Hud.AtaquePesado"}}</button>
+    <span class="ajuda">{{localize "SHINOBI.Hud.AtaquePesadoNota"}}</span>
+  </div>
+  {{/if}}
   {{else}}
   <div class="item">
     <label>{{localize "SHINOBI.Hud.Portao"}}

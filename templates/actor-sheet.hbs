@@ -23,6 +23,8 @@
         <span class="interruptor-opcao{{#unless mostrarToken}} ativa{{/unless}}">{{localize "SHINOBI.Retrato"}}</span>
         <span class="interruptor-opcao{{#if mostrarToken}} ativa{{/if}}">{{localize "SHINOBI.Token"}}</span>
       </button>
+      {{!-- v2.24.0 — Entrada do HUD de combate na interface: antes, o HUD só abria por macro/console (game.system.shinobi.CombatHud.show(actor)). --}}
+      <button type="button" class="botao-hud" data-action="abrirHud" title="{{localize "SHINOBI.Hud.AbrirHudTitulo"}}">{{localize "SHINOBI.Hud.AbrirHud"}}</button>
     </div>
     <div class="header-fields">
       <h1 class="charname"><input name="name" type="text" value="{{actor.name}}" aria-label="Nome" /></h1>

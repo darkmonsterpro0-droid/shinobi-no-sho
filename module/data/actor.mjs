@@ -466,10 +466,18 @@ export class ShinobiData extends BaseActorData {
     // v2.22.0 — Regra de tamanho (LB p. 272): o modificador de
     // Furtividade da tabela entra na perícia Furtividade; perícias de
     // Destreza levam o bônus da forma Yamata (H2 p. 40–41).
+    // v2.24.0 — Resiliência (Akimichi, LB p. 151): −3 de precisão em
+    // Acrobacia e Furtividade. Mesma detecção do bloco de recursos
+    // abaixo (clã Akimichi ou talento "Resiliência") — declarada aqui
+    // porque o bloco de recursos vem depois do loop (não usar a
+    // variável `resiliencia` de lá: TDZ, ver v2.12.0). Some sob o Modo
+    // Chou (LB p. 154), como o −5 m no deslocamento.
+    const resilienciaPericias = normNome(claNome) === "akimichi" || temTalento("Resiliência");
+    const penalidadeResilienciaPericia = (resilienciaPericias && !modoChouAtivo) ? -3 : 0;
     for (const p of PERICIAS) {
       const per = this.pericias?.[p.id];
       if (!per) continue;
-      per.valor = Math.ceil(atEfetivo(p.atributo) / 2) + (per.pontos ?? 0) + (per.outro ?? 0) + (per.perito ? PERITO_BONUS : 0) + (p.id === "furtividade" ? (tamEfetivo.furtividade ?? 0) : 0);
+      per.valor = Math.ceil(atEfetivo(p.atributo) / 2) + (per.pontos ?? 0) + (per.outro ?? 0) + (per.perito ? PERITO_BONUS : 0) + (p.id === "furtividade" ? (tamEfetivo.furtividade ?? 0) : 0) + ((p.id === "acrobacia" || p.id === "furtividade") ? penalidadeResilienciaPericia : 0);
       per.limite = limite;
     }
 
