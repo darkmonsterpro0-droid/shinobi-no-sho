@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, PERITO_BONUS, TAMANHOS, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, PERITO_BONUS, TAMANHOS, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva } from "../config.mjs";
 
 const fields = foundry.data.fields;
 
@@ -205,10 +205,11 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
        * jogador/mestre — só apresentação, sem efeito em testes,
        * dano ou custos (ver config.mjs, EIXOS_MAPA_PODER). "Estamina"
        * é eixo do radar na planilha, mas Stamina NÃO CONSTA nos
-       * livros (LB §7.5) — o eixo existe como campo e não afeta nada.
-       * Curiosidades: texto livre. Nome, Clã/Hijutsu, Patente e
-       * Jeito Ninja JÁ existem (actor.name, identidade) — o Databook
-       * os EXIBE, não os copia para outro campo.
+       * v2.17.0 — a aba Databook foi removida: o Mapa de Poder (radar)
+       * saiu da ficha (duplicava dados das outras abas) e as
+       * Curiosidades passaram a ser editadas na aba Identidade. O
+       * campo continua no schema só por migração — atores antigos
+       * não perdem os dados (mapaPoder e curiosidades).
        */
       databook: new fields.SchemaField({
         mapaPoder: new fields.SchemaField({
@@ -330,9 +331,15 @@ export class ShinobiData extends BaseActorData {
      * p. 88–89) ou 4 (planilha). Coisas ligadas a hijutsu/aptidão
      * NÃO têm toggle aqui — ativam sozinhas pela posse (ver
      * prepareDerivedData e documents.mjs, ativacoesAutomaticas).
-     * `alcanceArmaCC` é a variável manual da planilha (alcance da
-     * arma CC usada, padrão 1 m) — não substitui o alcance CC
-     * derivado do tamanho (`derivados.alcanceCC`, LB p. 271–272).
+     * v2.17.0 — os toggles de regras opcionais e o ppPorNC são
+     * LEGADO: as regras opcionais e os PP por NC viraram
+     * configurações de MUNDO (game.settings, registradas em main.mjs,
+     * só o mestre altera) e o código lê de lá (opcaoMundo), com o
+     * campo da ficha como fallback. Os campos continuam no schema
+     * para não perder dados antigos. `alcanceArmaCC` é a variável
+     * manual da planilha (alcance da arma CC usada, padrão 1 m) — não
+     * substitui o alcance CC derivado do tamanho
+     * (`derivados.alcanceCC`, LB p. 271–272).
      */
     schema.configuracoes = new fields.SchemaField({
       ppPorNC: new fields.NumberField({ required: true, integer: true, initial: 2, min: 2, max: 4 }),
@@ -377,11 +384,14 @@ export class ShinobiData extends BaseActorData {
     // p. 88–89; 4, planilha, aba CONFIGURAÇÕES) e +4 PP com as
     // aptidões de habilidade de combate banidas (GAS p. 88–89). O
     // Estudante da Academia continua sem PP (LB p. 28).
+    // v2.17.0 — PP por NC e a regra de banidas são configurações de
+    // MUNDO (game.settings, só o mestre altera); o campo da ficha é
+    // só o fallback legado.
     const cfg = this.configuracoes ?? {};
-    const ppPorNC = ppPorNCValido(cfg.ppPorNC);
+    const ppPorNC = ppPorNCValido(opcaoMundo("pontosPoderPorNC", cfg.ppPorNC));
     const pontosTabela = pontosPorNC(nc, ppPorNC);
     const pontos = { ...pontosTabela };
-    if (cfg.aptidoesBanidas) pontos.poderes += BONUS_PP_APTIDOES_BANIDAS;
+    if (opcaoMundo("aptidoesBanidas", cfg.aptidoesBanidas)) pontos.poderes += BONUS_PP_APTIDOES_BANIDAS;
     if (estudante) pontos.poderes = 0;
 
     // Habilidades de combate: Atributo + Valor Base + Outro (LB p. 35).
@@ -421,7 +431,7 @@ export class ShinobiData extends BaseActorData {
     // v1.9.0 — com Yin/Yang ligado (GAS p. 90–96), os testes passam a
     // ser as 11 ações sociais (social + ½ atributo); Carisma e
     // Manipulação deixam de contar.
-    const yinYang = !!cfg.yinYang;
+    const yinYang = !!opcaoMundo("yinYang", cfg.yinYang);
     const carisma = this.sociais?.carisma?.valor ?? 0;
     const testesSociais = {};
     const acoesSociais = {};
@@ -503,7 +513,7 @@ export class ShinobiData extends BaseActorData {
     // PK = 3 × Arte com a variante opcional ligada (H1 p. 57–61);
     // Arte é a perícia Arte (já calculada acima).
     const arte = this.pericias?.arte?.valor ?? 0;
-    if (pk) pk.max = (pk.ativo || recAuto.pk) ? 3 * (cfg.pontosKamiArte ? arte : esp) : 0;
+    if (pk) pk.max = (pk.ativo || recAuto.pk) ? 3 * (opcaoMundo("pontosKamiArte", cfg.pontosKamiArte) ? arte : esp) : 0;
     const sen = this.recursosEspeciais?.senjutsu;
     if (sen) sen.max = (sen.ativo || recAuto.senjutsu) ? chakraSenjutsuMax(vig, esp) : 0;
     const kuj = this.recursosEspeciais?.kujaku;

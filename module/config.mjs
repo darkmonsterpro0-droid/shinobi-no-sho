@@ -1308,20 +1308,6 @@ export function patentePorNC(nc) {
  * evolução e EXP), p. 53–55 (sociais), p. 126 (Ryos iniciais).
  */
 
-/** LB p. 18–25. Os 11 passos da criação de personagem. */
-export const PASSOS_CRIACAO = [
-  { passo: 1, texto: "Definir o Nível de Campanha (NC) — Genin iniciante = NC 4", fonte: "LB p. 18" },
-  { passo: 2, texto: "Escolher 1 clã OU 1 hijutsu (não custa pontos)", fonte: "LB p. 18, 29" },
-  { passo: 3, texto: "Distribuir os pontos de Atributos", fonte: "LB p. 18, 27" },
-  { passo: 4, texto: "Definir as Habilidades de Combate (bases, soma 12)", fonte: "LB p. 19, 35" },
-  { passo: 5, texto: "Distribuir os pontos de Perícias", fonte: "LB p. 20, 35" },
-  { passo: 6, texto: "Escolher as 3 Aptidões gratuitas", fonte: "LB p. 20, 56" },
-  { passo: 7, texto: "Comprar os Poderes", fonte: "LB p. 20, 84" },
-  { passo: 8, texto: "Calcular as Energias (Vitalidade e Chakra)", fonte: "LB p. 20, 258–260" },
-  { passo: 9, texto: "Comprar os Equipamentos (Ryos iniciais)", fonte: "LB p. 20, 126" },
-  { passo: 10, texto: "Distribuir os Atributos Sociais (Carisma/Manipulação)", fonte: "LB p. 20, 53–55" },
-  { passo: 11, texto: "Toques finais: revisar pontos (na criação, todos devem ser gastos), pré-requisitos e conceito", fonte: "LB p. 18" }
-];
 
 /**
  * LB p. 126. Dinheiro inicial por patente (o NC da patente é o da
@@ -4369,100 +4355,25 @@ export function validarKugutsu({ temKugutsu, mecanismos = 0, temEngenheiro = fal
   return { ok: avisos.length === 0, avisos };
 }
 
-/**
- * v1.8.0 — DATABOOK (Planilha Ficha SnS 2.1e, aba DATABOOK).
- * O Mapa de Poder é um gráfico de radar com 8 eixos, escala 0–5,
- * preenchido pelo jogador/mestre — é APRESENTAÇÃO, não mecânica:
- * nenhum eixo entra em testes, dano ou custos, e nenhum valor é
- * derivado de atributos/perícias (o jogador preenche à mão).
- * "Estamina" é um eixo do radar na planilha, mas Stamina NÃO CONSTA
- * nos livros (LB §7.5) — o eixo existe como campo do Databook e não
- * afeta nada no sistema (ver DECISOES-AUTOMACAO.md, decisão D1).
- */
-export const EIXOS_MAPA_PODER = [
-  { id: "ninjutsu", nome: "Ninjutsu", fonte: "Planilha Ficha SnS 2.1e, aba DATABOOK" },
-  { id: "taijutsu", nome: "Taijutsu", fonte: "Planilha Ficha SnS 2.1e, aba DATABOOK" },
-  { id: "genjutsu", nome: "Genjutsu", fonte: "Planilha Ficha SnS 2.1e, aba DATABOOK" },
-  { id: "inteligencia", nome: "Inteligência", fonte: "Planilha Ficha SnS 2.1e, aba DATABOOK" },
-  { id: "forca", nome: "Força", fonte: "Planilha Ficha SnS 2.1e, aba DATABOOK" },
-  { id: "velocidade", nome: "Velocidade", fonte: "Planilha Ficha SnS 2.1e, aba DATABOOK" },
-  { id: "estamina", nome: "Estamina", fonte: "Planilha Ficha SnS 2.1e, aba DATABOOK" },
-  { id: "selos", nome: "Selos", fonte: "Planilha Ficha SnS 2.1e, aba DATABOOK" }
-];
-
-/** Escala máxima do Mapa de Poder (planilha: "Mapa de Poder (máx 5)"). */
-export const MAPA_PODER_MAX = 5;
-
-/**
- * Eixo do Mapa de Poder por id ("" ou desconhecido → null).
- */
-export function eixoMapaPoderPorId(id) {
-  return EIXOS_MAPA_PODER.find((e) => e.id === id) ?? null;
-}
-
-/**
- * Valor de um eixo do Mapa de Poder, limitado à escala 0–5.
- * Valores fora da escala (ficha antiga ou importada à mão) são
- * limitados, nunca descartados — a validação avisa (ver
- * validarMapaPoder()).
- */
-export function valorEixoMapaPoder(valores = {}, id) {
-  const v = Number(valores?.[id] ?? 0);
-  if (Number.isNaN(v)) return 0;
-  return Math.max(0, Math.min(MAPA_PODER_MAX, Math.floor(v)));
-}
-
-/**
- * Pontos do polígono do radar (SVG) para os 8 eixos, em ordem.
- * Centro (100, 100), raio máximo 80; o 1º eixo (Ninjutsu) aponta
- * para cima. Devolve a string "x,y x,y ..." para o atributo
- * `points` do <polygon> — o template só desenha, não calcula.
- * @returns {string} pontos "x,y" com 1 casa decimal, separados por espaço.
- */
-export function pontosRadarMapaPoder(valores = {}) {
-  const cx = 100, cy = 100, rMax = 80;
-  const pts = EIXOS_MAPA_PODER.map((e, i) => {
-    const v = valorEixoMapaPoder(valores, e.id);
-    const ang = (Math.PI * 2 * i) / EIXOS_MAPA_PODER.length - Math.PI / 2;
-    const r = (v / MAPA_PODER_MAX) * rMax;
-    return `${(cx + r * Math.cos(ang)).toFixed(1)},${(cy + r * Math.sin(ang)).toFixed(1)}`;
-  });
-  return pts.join(" ");
-}
-
-/**
- * Valida o Mapa de Poder — só AVISA, nunca bloqueia.
- * @returns {{ok:boolean, avisos:string[]}}
- */
-export function validarMapaPoder(valores = {}) {
-  const avisos = [];
-  for (const e of EIXOS_MAPA_PODER) {
-    const bruto = valores?.[e.id];
-    if (bruto === undefined || bruto === null || bruto === "") continue;
-    const v = Number(bruto);
-    if (Number.isNaN(v)) {
-      avisos.push(`Mapa de Poder — ${e.nome}: valor "${bruto}" não é um número; use 0–5 (planilha, aba DATABOOK).`);
-    } else if (v < 0 || v > MAPA_PODER_MAX) {
-      avisos.push(`Mapa de Poder — ${e.nome}: ${v} fora da escala 0–${MAPA_PODER_MAX} (planilha, aba DATABOOK) — o valor é limitado à escala.`);
-    }
-  }
-  return { ok: avisos.length === 0, avisos };
-}
-
+/* v2.17.0 — Databook removido: o Mapa de Poder (radar) saiu com a aba (duplicava dados das outras abas). As funções EIXOS_MAPA_PODER / valorEixoMapaPoder / pontosRadarMapaPoder / validarMapaPoder foram removidas junto — nada mais as usava. */
 
 /* ==================================================================
  * v1.9.0 — Configurações (planilha Ficha SnS 2.1e, aba CONFIGURAÇÕES;
  * GAS p. 88–99). Regra de design do usuário: coisas ligadas a hijutsu
  * ou Aptidão são ATIVADAS AUTOMATICAMENTE quando o ator tem a
  * respectiva Aptidão/hijutsu — sem toggle manual. Regras opcionais
- * ficam como TOGGLES, padrão DESLIGADO. O HUD só reflete o que já
- * está ativo; nenhum controle é duplicado no HUD.
+ * ficam como CONFIGURAÇÕES DE MUNDO (game.settings, só o mestre
+ * altera, v2.17.0). O HUD só reflete o que já está ativo; nenhum
+ * controle é duplicado no HUD.
  * ================================================================== */
 
 /**
- * Regras opcionais — toggles da aba Configurações (padrão: desligado).
- * Os 3/4 pontos de poder por NC não são booleano: é o campo
- * `ppPorNC` (2, 3 ou 4) — ver `poderesPorNC()`.
+ * Regras opcionais — v2.17.0: NÃO são mais toggles da ficha. São
+ * configurações de MUNDO (game.settings, registradas em main.mjs,
+ * escopo "world", só o mestre altera) porque valem para todos os
+ * jogadores. Padrão: desligado. Os 3/4 pontos de poder por NC não
+ * são booleano: é a configuração de mundo `pontosPoderPorNC`
+ * (2, 3 ou 4) — ver `poderesPorNC()`.
  */
 export const REGRAS_OPCIONAIS = [
   { id: "aptidoesBanidas", nome: "Aptidões de Habilidade de Combate Banidas", fonte: "GAS p. 88–89", descricao: "Jogar sem Especialista, Maestria, Reflexos e Intuição; ignora todos os pré-requisitos que requeiram elas. As personagens ganham +4 pontos de poder para gastar." },
@@ -4486,6 +4397,22 @@ export const PONTOS_PODER_POR_NC_OPCOES = [2, 3, 4];
 /** Valida o valor de PP por NC (qualquer outro valor volta ao padrão 2). */
 export function ppPorNCValido(v) {
   return PONTOS_PODER_POR_NC_OPCOES.includes(v) ? v : 2;
+}
+
+/**
+ * v2.17.0 — Lê uma regra opcional (ou os PP por NC) da configuração
+ * de MUNDO (game.settings, registrada em main.mjs, só o mestre
+ * altera). Quando não há game.settings disponível (testes em node),
+ * usa o valor legado da ficha (system.configuracoes) como fallback,
+ * para não quebrar os testes nem os dados antigos.
+ */
+export function opcaoMundo(id, legado) {
+  try {
+    if (typeof game !== "undefined" && game?.settings?.get) {
+      return game.settings.get("shinobi-no-sho", id);
+    }
+  } catch (e) { /* sem game.settings — usa o legado */ }
+  return legado;
 }
 
 /**

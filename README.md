@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.16.0 — Compêndio de dispositivos Kugutsu
+**Versão:** 2.17.0 — Ficha enxuta: abas condicionais, sem Databook e sem Criação & Evolução, recursos atrelados à fonte e regras opcionais nas configurações de jogo
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -26,11 +26,13 @@ aptidões restritas, Kurohigi/Shirohigi/Akahigi/Hitokugutsu, H2
 p. 85–103; planilha, aba KUGUTSU) +
 incremento **Databook** (a página do Databook — Mapa de Poder com
 radar de 8 eixos, escala 0–5, Biografia e Curiosidades; planilha,
-aba DATABOOK) +
+aba DATABOOK; aba removida na v2.17.0 — Biografia e Curiosidades
+foram para a Identidade e o radar saiu) +
 incremento **Configurações** (a aba Configurações — regras opcionais
 do GAS p. 88–99 como toggles, padrão desligado, e ativações
 automáticas por posse de hijutsu/aptidão/clã; planilha, aba
-CONFIGURAÇÕES) +
+CONFIGURAÇÕES; v2.17.0: as regras opcionais viraram configurações
+de mundo, só o mestre altera) +
 incremento **Poderes das Bijuus para não-Jinchuurikis** (regra
 opcional, toggle padrão desligado — 5 poderes: Aoi Katon, Sanbi
 Suiton, Yonbi Youton, Gobi Futton, Rokubi Suiton, com acesso às
@@ -85,6 +87,87 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.17.0 (ficha enxuta: abas condicionais, sem Databook e sem Criação & Evolução, recursos atrelados à fonte e regras opcionais nas configurações de jogo)
+
+**Contexto:** direção do usuário — a ficha tinha 12 abas e duas delas (Databook e Criação & Evolução) não eram "conteúdo do personagem": o Databook duplicava dados que já aparecem nas outras abas, e a Criação & Evolução só reunia informações que já vivem na ficha de forma intrínseca. As abas Kuchiyose e Kugutsu só fazem sentido para quem tem o conteúdo, e os recursos extras viviam numa seção solta (Configurações) em vez de junto da aptidão/hijutsu que os concede. Por fim, as regras opcionais são regras do mundo (para todos os jogadores, só com permissão do mestre) — não pertenciam à ficha do personagem. **Nenhuma regra muda** — só organização da ficha e onde as regras opcionais são configuradas.
+
+**Aba Databook removida.** Antes: aba própria com Mapa de Poder (radar de 8 eixos, 0–5), Biografia e Curiosidades. Depois: **Biografia** (`system.biografia`) e **Curiosidades** (`system.databook.curiosidades`) são editadas na aba **Identidade** (mesmos campos, sem duplicar nada). O **Mapa de Poder saiu junto** — o radar duplicava dados que já aparecem nas outras abas (atributos, perícias e poderes têm os próprios valores) e nenhum valor dele entrava em testes, dano ou custos. O campo `system.databook` continua no schema só por migração (atores antigos não perdem os dados). As funções do radar (`EIXOS_MAPA_PODER`, `valorEixoMapaPoder`, `pontosRadarMapaPoder`, `validarMapaPoder`) e o CSS do radar foram removidos — nada mais os usava.
+
+**Aba Criação & Evolução removida — sem perder nada.** O que foi realocado para onde (tudo já derivado; a aba só reunia o que já existe):
+
+| Conteúdo da aba | Para onde foi |
+|---|---|
+| Pontos restantes por categoria (Atributos/Perícias/Sociais) | Linha de pontos restantes na aba **Atributos** (logo após o título), com `resumoCriacao.pontosRestantes` |
+| Pontos restantes de Poderes | Já existia a linha de PP nas abas **Poderes** e **Aptidões** (v2.15.0) — nada a mover |
+| Botão "Subir NC (+1)" | **Cabeçalho**, junto ao campo NC (input `system.nivel`); invocação não evolui NC (sem botão) |
+| Prévia da evolução (pontos ao subir 1 NC) | Bloco **Evolução** no fim da aba **Identidade** |
+| EXP (0–100) e botão "Evoluir por EXP" | Bloco **Evolução** na **Identidade** |
+| Checkbox Estudante da Academia | Bloco **Evolução** na **Identidade** |
+| Checklist de validação da criação + avisos | Fim da aba **Identidade** |
+
+O que foi removido porque já existia em outro lugar: a linha de resumo (NC no cabeçalho, patente na Identidade, Ryos no Inventário); a lista dos 11 passos da criação (conteúdo do livro, LB p. 18–32 — `PASSOS_CRIACAO` removido de `config.mjs`); a linha de bases (as bases já estão na aba Atributos; soma/12 e limites ficam no checklist).
+
+**Abas condicionais.** A ficha passa de 12 para **10 abas** no total; um shinobi comum sem Kuchiyose/Kugutsu vê **8**.
+
+| Aba | Quando aparece | Regra |
+|---|---|---|
+| Kuchiyose | Só quando o personagem tem acesso ao poder | Poder restrito, pré-requisito Espírito ou Inteligência 6 (**LB p. 224**). Detecção (`temKuchiyose()`, `documents.mjs`): item hijutsu "Kuchiyose" ou item jutsu "Kuchiyose". O ator do tipo `invocacao` continua com a aba que já tem |
+| Kugutsu | Só quando o personagem tem acesso | Hijutsu Kugutsu, aptidão restrita Kugutsu (pré-requisitos Mecanismos 4 e Engenheiro, **H2 p. 85–86**). Detecção (`temKugutsu()`, `documents.mjs`): hijutsu "Kugutsu"/"Kugutsu no Jutsu" OU aptidão restrita "kugutsu" (via hijutsu ou via aptidão). Exceção obrigatória: o ator do tipo `marionete` **sempre** vê a aba Kugutsu (a marionete é a própria marionete) |
+
+Quando a aba está escondida, nada do assunto aparece na ficha (nem resumo, nem aviso "você não tem"). Se a aba ativa ficar escondida (ex.: ficha aberta no Databook ou na Criação de um ator antigo), ela volta para Identidade.
+
+**Recursos extras atrelados à sua fonte (sem seção solta).** A seção "Recursos Especiais" da aba Clã/Hijutsu e a seção "Recursos Extras" da aba Configurações saíram. Cada recurso agora aparece junto da aptidão/hijutsu/clã que o concede, com o mesmo checkbox manual + campo de valor de antes (o Jiongu mantém também o campo de máximo). O rastreador genérico `system.recursos.recursoExtra` (nome/valor/máx./cor, barra no cabeçalho) **fica** — é o contador manual do jogador para recursos sem máximo derivado (ex.: Kikaichuu, Pontos de Visão). Regra de vínculo de cada um:
+
+| Recurso | Fica junto de | Regra |
+|---|---|---|
+| Pontos Suika (PS, 3 × Vigor) | Talento **Suika** (aba Aptidões) | Hozuki; detecção `recursosEspeciaisAutomaticos()` |
+| Pontos Kami (PK, 3 × Espírito; 3 × Arte com a variante) | Hijutsu **Kamijutsu** ou talento **Shikigami no Mai** | H1 p. 57–61 |
+| Chakra Senjutsu (½ do maior entre Vigor e Espírito) | Hijutsu **Senjutsu** | Senjutsu (hijutsu) |
+| Pontos de Saúde Kujaku (10 ao comprar o 1º ponto) | Clã **Hoshigakure** (detalhe do clã) ou item **Kujaku Myoho** | Poder restrito do clã Hoshigakure, **H2 p. 15–18** |
+| Corações do Jiongu (espaços nos níveis 1/2/4/6/8, máx. 5) | Hijutsu **Jiongu** | Nível do item define os espaços |
+| Kikaichuu (extra da tabela) | Clã **Aburame** | `RECURSOS_EXTRAS_CONFIG`, sinal "Aburame" |
+| Pontos de Saúde Kujaku (extra da tabela) | Clã **Hoshigakure** | Sinal "Hoshigakure" |
+| Elemento Suiton (extra da tabela) | Clã **Suiton** | Sinal "Suiton" |
+| Pontos Suika (extra da tabela) | Talento **Suika** | Sinal "Suika" |
+| Pontos de Visão Mangekyou (extra da tabela) | Talento **Mangekyou** | Sinal "Mangekyou" |
+| Alterações em Poderes, Bastão de Yagura, Domínio Mecânico, Domínio Simples, Elemento Terra, Ouro Pegajoso (extras da tabela) | Talento de mesmo nome | Sinal = nome do talento |
+| Boneco Jashin, Pontos Kami (Arte), Pontos Kami (Espírito), Senjutsu Ativo, Marca de Ferro, Peso do Ouro, Tubos de Ar (extras da tabela) | Hijutsu de mesmo nome | Sinal = nome do hijutsu |
+
+Os extras da tabela (`RECURSOS_EXTRAS_CONFIG`, `config.mjs`) só aparecem quando a fonte está presente (casamento por `em` + `sinal` em `ativacoesDaTabela()`). Nenhum recurso extra tem fonte do tipo jutsu — não há anexo na aba Poderes.
+
+**Regras opcionais nas configurações de jogo (mundo).** Cada regra opcional e os PP por NC viraram configurações de sistema do Foundry (`game.settings`, escopo `"world"`, registradas no hook `init` de `module/main.mjs`), configuráveis só pelo mestre em **Configure Settings → Shinobi no Sho**. O código lê de lá (`opcaoAtiva()` / `ppPorNC()` via `opcaoMundo()`, com fallback para o campo legado da ficha quando não há `game.settings` — testes em node). Os toggles saíram da aba Configurações.
+
+| Regra migrada | Onde passou a ser configurada | Fonte |
+|---|---|---|
+| Aptidões de Habilidade de Combate Banidas | Configuração de mundo `aptidoesBanidas` (Boolean, padrão desligado) | GAS p. 88–89 |
+| Dano Extra Automático | Configuração de mundo `danoExtraAutomatico` | GAS p. 88–89 |
+| Regras Sociais Yin/Yang | Configuração de mundo `yinYang` | GAS p. 90–96 |
+| Especialização de Crítico | Configuração de mundo `especializacaoCritico` | GAS p. 96 |
+| Furtividade em Grupo | Configuração de mundo `furtividadeGrupo` | GAS p. 97 |
+| Recuperação Acelerada | Configuração de mundo `recuperacaoAcelerada` | GAS p. 98 |
+| Pontos Kami = 3 × Arte (variante) | Configuração de mundo `pontosKamiArte` | H1 p. 57–61 |
+| Poderes das Bijuus para não-Jinchuurikis | Configuração de mundo `poderesBijuu` | GAS p. 99–108 |
+| Pontos de Poder por NC (2/3/4) | Configuração de mundo `pontosPoderPorNC` (Number, padrão 2) | LB p. 31; GAS p. 88–89; planilha |
+
+**Atenção ao atualizar (migração manual):** mundos que já usavam as regras opcionais precisam **religá-las em Configure Settings** — os toggles por ator deixaram de ter efeito e as configurações de mundo começam desligadas (padrão). Os campos antigos continuam no schema só para não perder dados. (Efeito colateral corrigido: o toggle `poderesBijuu` nem existia no schema da ficha, então ele nunca persistia por ator; agora a regra funciona de verdade via configuração de mundo.)
+
+**O que restou na aba Configurações:** Variáveis Manuais do ator (alcance da arma CC e cor do Recurso Extra — específicas do ator); Recuperação Acelerada (os 3 botões de opção, quando a regra estiver ativa no mundo); Ativações Automáticas (não restritas e restritas — informação de posse por ator); e a validação das configurações (avisos). O que saiu: a seção Regras Opcionais (toggles + select de PP por NC) e a seção Recursos Extras (lista + linha do Recurso Extra atual).
+
+**Chaves de idioma (K2).** Antes: 245 chaves no topo, 613 no total, nos dois arquivos idênticos. Depois: **235 chaves no topo, 582 no total**, idênticos: removidas `Tabs.Databook`, `Tabs.CriacaoEvolucao`, o objeto `Databook` inteiro (MapaPoder, Eixo, Valor, ResumoTexto, Curiosidades), de `Criacao` (Titulo, NC, PatenteSugerida, RyosIniciais, Categoria, Totais, Gastos, Bases, SomaBases, Passos), `AtributoMinimo` e `LimitePoderPericia` (só a linha de bases removida usava), `Config.RegrasOpcionais`, `Config.PontosPoderPorNC`, `Config.PontosPoderPorNCUnidade`, `Config.RecursosExtras`, `Config.RecursoExtraAtual`, `RecursosEspeciais`, `AtivoAutomatico`, `AtivoManual`, `Disponivel`, `Indisponivel`, `ChakraSenjutsu`, `PontosSaudeKujaku`, `CoracoesJiongu` (só as seções removidas usavam); adicionada `Curiosidades` no topo (rótulo da Identidade). **Mantidas de propósito:** `SHINOBI.Kuchiyose.SemPoder` e `SHINOBI.Kugutsu.SemKugutsu` (os avisos de `rollInvocar` e da instalação ainda usam) e `PontosSuika`/`PontosKami` (o HUD usa). `en.json` continua idêntico ao `pt-BR.json` (fallback deliberado — decisão C3).
+
+**Arquivos alterados/criados:** `system.json` (2.17.0, descrição nova, `download` para a release v2.17.0), `README.md`, `DECISOES-AUTOMACAO.md`, `TABELA-REGRAS.md`, `module/config.mjs` (removidos `PASSOS_CRIACAO` e o bloco do Mapa de Poder; novo helper `opcaoMundo()`), `module/documents.mjs` (`opcaoAtiva()`/`ppPorNC()` lendo `game.settings` com fallback; `validarConfiguracoes()` via `opcaoAtiva()`), `module/data/actor.mjs` (derivados de PP por NC, +4 PP de banidas, Yin/Yang e máx. PK lendo a configuração de mundo; comentários de migração nos schemas `databook` e `configuracoes`), `module/main.mjs` (registro das 8 regras + `pontosPoderPorNC` em `game.settings` no `init`), `module/sheets/actor-sheet.mjs` (sem contexto de Databook/Criação/regras opcionais; `mostrarKuchiyose`/`mostrarKugutsu` + fallback da aba ativa para Identidade; enriquecimento de recursos por fonte em aptidões/hijutsus/clã; `yinYangAtivo`/`recuperacaoAtiva` via `opcaoAtiva()`), `templates/actor-sheet.hbs` (botão Subir NC no cabeçalho; abas Kuchiyose/Kugutsu condicionais; Biografia/Curiosidades + Evolução + checklist na Identidade; linha de pontos na aba Atributos; linhas de recurso sob aptidão/hijutsu/clã; sem seções de Recursos Especiais, Regras Opcionais e Recursos Extras), `styles/sistema.css` (sem o bloco do radar do Databook), `lang/pt-BR.json`, `lang/en.json` (K2), `test-v2170.mjs` (novo).
+
+**Como testar no Foundry (5 passos):**
+1. Instale a v2.17.0 pelo manifesto e abra a ficha de um shinobi comum (Sasuke de exemplo): são **8 abas** — Identidade, Atributos & Perícias, Poderes & Jutsus, Aptidões, Clã/Hijutsu, Equipamentos, Combate e Configurações. Não há abas Databook, Criação & Evolução, Kuchiyose ou Kugutsu.
+2. Na Identidade, edite Biografia e Curiosidades e salve: os valores persistem (mesmos campos de antes). No fim da Identidade estão o bloco Evolução (prévia de pontos, Estudante da Academia, EXP e "Evoluir por EXP") e o checklist de validação. No cabeçalho, junto ao NC, há o botão "Subir NC (+1)". Na aba Atributos, logo após o título, há a linha de pontos restantes.
+3. Arraste o jutsu "Kuchiyose" do compêndio para a ficha (ou crie o item): a aba Kuchiyose aparece. Remova-o: a aba some, sem aviso. Faça o mesmo com o hijutsu "Kugutsu": a aba Kugutsu aparece; numa marionete, a aba Kugutsu está sempre lá, mesmo sem o hijutsu.
+4. Dê ao ator o talento Suika (ou o hijutsu Jiongu / Kamijutsu / Senjutsu, ou o clã Hoshigakure): o recurso correspondente (Pontos Suika / Corações do Jiongu / Pontos Kami / Chakra Senjutsu / Pontos de Saúde Kujaku) aparece **sob o item/clã**, com checkbox e campo de valor — e não existe mais seção "Recursos Especiais" na aba Clã/Hijutsu nem "Recursos Extras" na Configurações.
+5. Como mestre, abra Configure Settings → Shinobi no Sho: as 8 regras opcionais e os PP por NC estão lá (todas desligadas por padrão, PP = 2). Ligue Yin/Yang e recarregue: a seção Yin/Yang aparece na ficha (aba Atributos) e os pontos sociais passam a seguir GAS p. 90–96. Abra o console (F12): nenhum erro ao abrir ficha e HUD; todos os rótulos em português.
+
+**TODOs que restam:** os mesmos das versões anteriores (28 TODOs de hijutsus/clãs porque a regra não consta nos livros; divergência Jounin NC 12 vs 13 e Sannin/Kage NC 19 vs 20 para confirmar com o mestre; reteste ao vivo com a versão nova) + o novo desta versão: em mundos existentes, o mestre precisa religar as regras opcionais em Configure Settings (migração manual, documentada acima) — não é TODO de código, é passo de atualização.
+
+**Próximo incremento sugerido:** reteste ao vivo no servidor do mestre com a v2.17.0 (abas condicionais, ficha com 8 abas no shinobi comum, configurações de mundo, console F12 aberto) — ou, se preferir continuar construindo, o próximo módulo a definir (a fila de incrementos confirmada está esgotada).
 
 ## CHANGELOG — v2.16.0 (compêndio de dispositivos Kugutsu)
 

@@ -63,7 +63,6 @@
     "UsarFerramentaMovimento": "Usar (Movimento — Utilitarista Rápido)",
     "Dificuldade": "Dificuldade",
     "AtaqueDistancia": "Ataque à Distância",
-    "AtributoMinimo": "Atributo Mínimo",
     "Atributos": "Atributos",
     "Atual": "Atual",
     "Biografia": "Biografia",
@@ -96,9 +95,6 @@
     "Hijutsu": "Hijutsu",
     "HijutsuTodoNota": "Só preencha o que está nos livros ou na planilha. O que não consta fica neste campo, com a fonte do que falta — nunca preencha com chute.",
     "Hijutsus": "Hijutsus",
-    "ChakraSenjutsu": "Chakra Senjutsu",
-    "PontosSaudeKujaku": "Pontos de Saúde (Kujaku)",
-    "CoracoesJiongu": "Corações (Jiongu)",
     "TipoHijutsu": "Tipo de Hijutsu",
     "ClaAssociado": "Clã Associado",
     "CustoVitalidade": "Custo em Vitalidade",
@@ -249,7 +245,6 @@
     "Katana": "katana (+1 de dano, sem Ambidestria)",
     "ArmaduraSamuraiNota": "Armadura de Batalha Samurai (H1 p. 78): armadura pesada, 600 Ryos, Absorção +20, Dureza de Corpo +2, penalidade 0 — sem esta aptidão, penalidade −5. Até quatro espadas (duas leves e duas medianas) sem penalidade; capacete +3 em testes de resistência a veneno. A absorção vestida é copiada manualmente para a ficha; a dureza de corpo +2 é aplicada pelo jogador.",
     "Kawarimi": "Kawarimi no Jutsu",
-    "LimitePoderPericia": "Limite de Poder/Perícia",
     "Limites": "Limites",
     "LocalNascimento": "Local de Nascimento",
     "MaxAtributo": "Máximo de Atributo",
@@ -274,7 +269,6 @@
     "Rank": "Rank",
     "RecursoExtra": "Recurso Extra",
     "Recursos": "Recursos",
-    "RecursosEspeciais": "Recursos Especiais",
     "Remover": "Remover",
     "ResistenciaMaior": "Resistência Maior",
     "Rolar": "Rolar",
@@ -298,19 +292,15 @@
       "AtributosPericias": "Atributos & Perícias",
       "ClaHijutsu": "Clã / Hijutsu",
       "Combate": "Combate",
-      "CriacaoEvolucao": "Criação & Evolução",
       "Equipamentos": "Equipamentos",
       "Identidade": "Identidade",
       "Poderes": "Poderes & Jutsus",
       "Kuchiyose": "Kuchiyose",
       "Kugutsu": "Kugutsu",
-      "Databook": "Databook",
       "Configuracoes": "Configurações"
     },
     "Criacao": {
       "Avisos": "Avisos (só avisam, nunca bloqueiam — o mestre decide)",
-      "Bases": "Bases de combate",
-      "Categoria": "Categoria",
       "Checklist": "Validação da criação",
       "EstudanteAcademia": "Estudante da Academia (pontuação de Genin, sem pontos de poder — LB p. 28)",
       "Evolucao": "Evolução",
@@ -322,15 +312,7 @@
       "EvoluirPorExp": "Evoluir por EXP (100 pontos)",
       "EvoluirPorExpConfirmar": "Completou 100 EXP: subir o NC e zerar a EXP?",
       "EvoluirPorExpNota": "Os pontos da tabela de evolução viram \"restantes\" na ficha (LB p. 32).",
-      "Gastos": "Gastos",
-      "NC": "NC",
-      "Passos": "Os 11 passos da criação",
-      "PatenteSugerida": "Patente sugerida",
-      "Restantes": "Restantes",
-      "RyosIniciais": "Ryos iniciais",
-      "SomaBases": "Soma",
-      "Titulo": "Criação & Evolução",
-      "Totais": "Totais"
+      "Restantes": "Restantes"
     },
     "Talentos": "Talentos",
     "Tamanho": "Tamanho",
@@ -566,26 +548,12 @@
       "MarioneteDesconectada": "A marionete não está conectada — conecte os fios de chakra antes de atacar (H2 p. 85).",
       "KousenDuplaSemPar": "Kousen Dupla exige duas marionetes com o dispositivo, a até 3 m uma da outra (H2 p. 94)."
     },
-    "Databook": {
-      "MapaPoder": "Mapa de Poder",
-      "Eixo": "Eixo",
-      "Valor": "Valor (0–5)",
-      "ResumoTexto": "Valores",
-      "Curiosidades": "Curiosidades"
-    },
     "SociaisYinYang": "Atributos Sociais — Yin/Yang",
     "AcoesSociais": "Ações Sociais",
     "Ativo": "Ativo",
-    "AtivoAutomatico": "ativo automaticamente",
-    "AtivoManual": "ativo (manual)",
     "Inativo": "Inativo",
-    "Disponivel": "Disponível",
-    "Indisponivel": "Indisponível",
     "Nenhum": "Nenhum",
     "Config": {
-      "RegrasOpcionais": "Regras Opcionais",
-      "PontosPoderPorNC": "Pontos de Poder por NC",
-      "PontosPoderPorNCUnidade": "pontos de poder por NC",
       "Variaveis": "Variáveis Manuais",
       "AlcanceArmaCC": "Alcance da Arma CC Usada (m)",
       "CorRecursoExtra": "Cor do Recurso Extra (HEX)",
@@ -593,9 +561,7 @@
       "RecuperacaoOpcao": "Opção",
       "AtivacoesAutomaticas": "Ativações Automáticas por Posse",
       "AptidoesNaoRestritas": "Aptidões Não Restritas",
-      "AptidoesRestritas": "Aptidões e Condições Restritas",
-      "RecursosExtras": "Recursos Extras (apenas 1)",
-      "RecursoExtraAtual": "Recurso Extra atual"
+      "AptidoesRestritas": "Aptidões e Condições Restritas"
     },
     "BijuuJinchuuriki": "Bijuu (Jinchuuriki)",
     "BijuuNota": "Escolha a Bijuu do Jinchuuriki. A tabela de benefícios por nível e o nível do Controle Total vêm do livro (H1 p. 29–52).",
@@ -622,7 +588,8 @@
     "Retrato": "Retrato",
     "Token": "Token",
     "DispositivoCatalogo": "Dispositivo Kugutsu do catálogo (id)",
-    "DispositivoNota": "Dispositivo Kugutsu (H2 p. 92–96; tabela p. 103): ao soltar na ficha da marionete ele é instalado — não fica como item. O custo do slot é Leve 10 / Padrão 20 / Pesado 30 Ryos (H2 p. 91)."
+    "DispositivoNota": "Dispositivo Kugutsu (H2 p. 92–96; tabela p. 103): ao soltar na ficha da marionete ele é instalado — não fica como item. O custo do slot é Leve 10 / Padrão 20 / Pesado 30 Ryos (H2 p. 91).",
+    "Curiosidades": "Curiosidades"
   },
   "TYPES": {
     "Actor": {

@@ -804,3 +804,16 @@ livros ou na planilha — ver TODO no README.
 | Retrato e token separados | Não é regra do livro — interface do Foundry: `actor.img` (retrato) e `prototypeToken.texture.src` (token) | Foundry v14 | `sheets/actor-sheet.mjs` (`tokenImg`, ações `editarRetrato`/`editarToken`); `templates/actor-sheet.hbs` (`.imagens-ator`) |
 | Ficha maior | Janela padrão 920×700 (antes 780×680); cabe em 1024×768; redimensionável, rolagem intacta | — | `sheets/actor-sheet.mjs` (`DEFAULT_OPTIONS.window`) |
 | TODOs novos da v2.15.0 | Compêndio de dispositivos Kugutsu (para tirar o seletor da ficha); −3 de arma marcial sem Usar Arma segue manual; textos explicativos do HUD não foram mexidos | — | README v2.15.0 |
+
+## Ficha enxuta — v2.17.0 (sem Databook e sem Criação & Evolução; abas condicionais; recursos atrelados; regras opcionais no mundo)
+
+| Campo | Fórmula / Regra | Livro + página | Onde no código |
+|---|---|---|---|
+| Aba Kuchiyose condicional | Só aparece com acesso ao poder: item hijutsu "Kuchiyose" ou item jutsu "Kuchiyose"; invocação sempre vê a aba | LB p. 224 (poder restrito, Espírito ou Inteligência 6) | `documents.mjs` (`temKuchiyose()`); `sheets/actor-sheet.mjs` (`mostrarKuchiyose`) |
+| Aba Kugutsu condicional | Só aparece com acesso: hijutsu "Kugutsu"/"Kugutsu no Jutsu" ou aptidão restrita "kugutsu"; marionete sempre vê a aba | H2 p. 85–86 (Mecanismos 4 e Engenheiro) | `documents.mjs` (`temKugutsu()`); `sheets/actor-sheet.mjs` (`mostrarKugutsu`) |
+| Biografia e Curiosidades na Identidade | Mesmos campos (`system.biografia`, `system.databook.curiosidades`); Mapa de Poder removido (duplicava dados das outras abas) | Planilha, aba DATABOOK | `templates/actor-sheet.hbs` (Identidade); `data/actor.mjs` (schema `databook` mantido por migração) |
+| Criação & Evolução realocada | Pontos restantes na aba Atributos; "Subir NC" no cabeçalho (junto ao NC); prévia/EXP/Estudante/checklist na Identidade; 11 passos no livro | LB p. 18–32 | `templates/actor-sheet.hbs`; `sheets/actor-sheet.mjs` |
+| Recurso atrelado à fonte | PS ← Suika; PK ← Kamijutsu/Shikigami no Mai; Senjutsu ← Senjutsu; Kujaku ← Hoshigakure/Kujaku Myoho; Jiongu ← Jiongu; extras da tabela por `em` + `sinal` | H1 p. 57–61; H2 p. 15–18; planilha, aba CONFIGURAÇÕES | `sheets/actor-sheet.mjs` (enriquecimento por fonte); `config.mjs` (`RECURSOS_ESPECIAIS`, `RECURSOS_EXTRAS_CONFIG`) |
+| Regras opcionais no mundo | 8 regras + PP por NC como configurações de sistema (`game.settings`, escopo `"world"`, só o mestre altera; padrão desligado/2); toggles da ficha removidos | GAS p. 88–99; H1 p. 57–61; LB p. 31 | `main.mjs` (registro no `init`); `config.mjs` (`opcaoMundo()`); `documents.mjs` (`opcaoAtiva()`, `ppPorNC()`); `data/actor.mjs` (derivados) |
+| Contagem de abas | 10 no total; 8 para shinobi comum sem Kuchiyose/Kugutsu | — | `templates/actor-sheet.hbs` (`data-tab`) |
+| TODOs novos da v2.17.0 | Em mundos existentes, o mestre precisa religar as regras opcionais em Configure Settings (migração manual) | — | README v2.17.0 |

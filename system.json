@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.16.0: Compêndio de dispositivos Kugutsu — os 20 dispositivos do livro (H2 p. 92–96) como itens arrastáveis; a aba Kugutsu perde o seletor e o fluxo passa a ser arrastar do compêndio, como nas outras abas. Nenhuma regra muda.",
+  "description": "Shinobi no Sho para Foundry VTT v14 — v2.17.0: ficha enxuta (10 abas; Databook e Criação & Evolução removidos, conteúdo realocado), abas Kuchiyose e Kugutsu condicionais ao acesso, recursos extras atrelados à aptidão/hijutsu/clã que os concede, e regras opcionais como configurações de mundo (só o mestre altera).",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.16.0/shinobi-no-sho-v2.16.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.17.0/shinobi-no-sho-v2.17.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -234,5 +234,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.16.0"
+  "version": "2.17.0"
 }

@@ -4,8 +4,12 @@
  * ApplicationV2 + HandlebarsApplicationMixin. PARTS permite re-render
  * parcial; ações por `data-action` (nada de activateListeners/jQuery).
  * Abas: Identidade, Atributos & Perícias, Poderes & Jutsus, Aptidões,
- * Clã/Hijutsu, Equipamentos, Combate, Notas, Criação & Evolução,
- * Kuchiyose, Kugutsu, Databook e Configurações (v1.9.0).
+ * Clã/Hijutsu, Equipamentos, Combate, Kuchiyose (só com o poder),
+ * Kugutsu (só com o hijutsu/aptidão ou para a marionete) e
+ * Configurações (v1.9.0; v2.17.0 sem Databook, sem Criação &
+ * Evolução e sem toggles de regras opcionais — viraram configurações
+ * de mundo). Recursos especiais e extras aparecem junto à
+ * aptidão/hijutsu/clã que os concede (v2.17.0), sem seção solta.
  *
  * A ficha NÃO decide nada pelo jogador: os botões rolam testes e
  * debitam custos; escolher alvo, defesa e manobra é decisão de quem joga.
@@ -14,17 +18,16 @@
 
 import {
   ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS,
-  RANKS_JUTSU, ELEMENTOS, PASSOS_CRIACAO, CLAS, HIJUTSUS, HIJUTSU_DETALHES,
+  RANKS_JUTSU, ELEMENTOS, CLAS, HIJUTSUS, HIJUTSU_DETALHES,
   CLA_DETALHES, LIVROS_FONTE,
   TENDENCIAS,
   ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose,
   custoChakraKuchiyose, quantidadeMaximaKuchiyose, armaFogoPorId, ferramentaPorId, aptidaoPorId, textoPreRequisitos,
   aptidaoPorNome, checarPreRequisito, textoPreRequisito,
   MARIONETES_EXEMPLO, dispositivoKugutsuPorId, dispositivoKugutsuPorNome, aptidaoKugutsuPorId,
-  RECURSOS_ESPECIAIS, limitePoderPericia, EIXOS_MAPA_PODER, pontosRadarMapaPoder,
-  valorEixoMapaPoder, validarMapaPoder,
+  RECURSOS_ESPECIAIS, limitePoderPericia,
   EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDeHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome, textoEfeito,
-  REGRAS_OPCIONAIS, PONTOS_PODER_POR_NC_OPCOES, ACOES_SOCIAIS_YIN_YANG,
+  ACOES_SOCIAIS_YIN_YANG,
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores
 } from "../config.mjs";
 
@@ -218,9 +221,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? this.actor.custoAptidoesPP()
       : { total: 0, gratuitas: 0, pagas: 0, custo: 0 };
     // v1.5.0 — Shinobi (criação e evolução, LB p. 18–32, 53–55, 126):
-    // resumo da criação, validação (só avisa, nunca bloqueia), os 11
-    // passos e a prévia dos pontos ganhos ao subir 1 NC.
-    context.passosCriacao = PASSOS_CRIACAO;
+    // resumo da criação, validação (só avisa, nunca bloqueia) e a
+    // prévia dos pontos ganhos ao subir 1 NC. v2.17.0 — a aba Criação
+    // & Evolução foi removida: o resumo vive na aba Atributos (linha
+    // de pontos restantes) e na Identidade (evolução, EXP, checklist);
+    // os 11 passos da criação vivem no livro (LB p. 18–32), não na ficha.
     context.resumoCriacao = typeof this.actor.resumoCriacao === "function"
       ? this.actor.resumoCriacao()
       : null;
@@ -267,25 +272,22 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ...t, valor: sys.derivados?.testesSociais?.[t.id] ?? 0
     }));
     // v1.9.0 — Configurações (planilha, aba CONFIGURAÇÕES; GAS p. 88–99):
-    // toggles de regras opcionais, variáveis manuais, ativações
-    // automáticas por posse e recursos extras disponíveis. O HUD não
-    // duplica nada daqui — só reflete o que já está ativo.
+    // variáveis manuais do ator e ativações automáticas por posse.
+    // v2.17.0 — as regras opcionais NÃO vivem mais aqui: são
+    // configurações de MUNDO (game.settings, só o mestre altera) e o
+    // código lê de lá (opcaoAtiva); os recursos extras também saíram
+    // daqui — cada um aparece junto à sua fonte (ver abaixo).
+    // O HUD não duplica nada daqui — só reflete o que já está ativo.
     const cfg = sys.configuracoes ?? {};
     context.configuracoes = cfg;
-    context.regrasOpcionais = REGRAS_OPCIONAIS.map((r) => ({
-      ...r, ativo: !!cfg[r.id]
-    }));
-    context.ppPorNCOpcoes = PONTOS_PODER_POR_NC_OPCOES;
     context.ativacoesAutomaticas = typeof this.actor.ativacoesAutomaticas === "function"
       ? this.actor.ativacoesAutomaticas()
       : { naoRestritas: [], restritas: [], recursosExtras: [] };
-    context.recursosEspeciaisAtivos = typeof this.actor.recursosEspeciaisAtivos === "function"
-      ? this.actor.recursosEspeciaisAtivos()
-      : [];
     context.validacaoConfiguracoes = typeof this.actor.validarConfiguracoes === "function"
       ? this.actor.validarConfiguracoes()
       : { ok: true, avisos: [] };
-    context.yinYangAtivo = !!cfg.yinYang;
+    context.yinYangAtivo = typeof this.actor.opcaoAtiva === "function"
+      ? this.actor.opcaoAtiva("yinYang") : !!cfg.yinYang;
     context.sociaisYinYang = [
       { id: "yin", nome: "Yin", valor: sys.sociais?.yin?.valor ?? 0 },
       { id: "yang", nome: "Yang", valor: sys.sociais?.yang?.valor ?? 0 }
@@ -297,7 +299,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const v = recuperacaoAceleradaValores(sys.nivel ?? 4, sys.atributos?.vig?.valor ?? 0, sys.atributos?.esp?.valor ?? 0, o.opcao);
       return { ...o, vitalidade: v?.vitalidade ?? 0, chakra: v?.chakra ?? 0 };
     });
-    context.recuperacaoAtiva = !!cfg.recuperacaoAcelerada;
+    context.recuperacaoAtiva = typeof this.actor.opcaoAtiva === "function"
+      ? this.actor.opcaoAtiva("recuperacaoAcelerada") : !!cfg.recuperacaoAcelerada;
     // v2.15.0 — Pontos de poder (totais, gastos, restantes, limite):
     // a conta vive no ator (ShinobiActor.pontosPoderes(), LB p. 20,
     // 56, 84) — antes era duplicada aqui. A ficha só exibe.
@@ -390,18 +393,79 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ...d, detalhe: dispositivoKugutsuPorId(d.id ?? "")
     }));
     context.derivadosMarionete = sys.derivados?.marionete ?? null;
-    // v1.8.0 — Databook (Planilha Ficha SnS 2.1e, aba DATABOOK): Mapa de
-    // Poder (8 eixos, 0–5, só apresentação — nenhum valor é derivado
-    // nem afeta testes) e Curiosidades. Nome, Clã/Hijutsu, Patente e
-    // Jeito Ninja JÁ existem na ficha — o Databook os exibe, sem
-    // copiar para outro campo. A Biografia continua na aba Notas.
-    const valoresMapa = sys.databook?.mapaPoder ?? {};
-    context.eixosMapaPoder = EIXOS_MAPA_PODER.map((e) => ({
-      ...e, valor: valorEixoMapaPoder(valoresMapa, e.id)
-    }));
-    context.radarMapaPoder = pontosRadarMapaPoder(valoresMapa);
-    context.validacaoMapaPoder = validarMapaPoder(valoresMapa);
-    context.resumoMapaPoder = context.eixosMapaPoder.map((e) => `${e.nome} ${e.valor}`).join(", ");
+    // v2.17.0 — Abas condicionais: Kuchiyose só aparece para quem tem
+    // o poder (LB p. 224 — temKuchiyose()) ou é uma invocação;
+    // Kugutsu só para quem tem o hijutsu ou a aptidão restrita
+    // (H2 p. 85–86 — temKugutsu()) ou é uma marionete. Sem acesso,
+    // a aba nem aparece (sem aviso "você não tem").
+    context.mostrarKuchiyose = context.eInvocacao || !!context.kuchiyose;
+    context.mostrarKugutsu = context.eMarionete || !!context.kugutsu;
+    // v2.17.0 — Recursos atrelados à fonte (sem seção solta): cada
+    // recurso especial e cada recurso extra aparece junto à
+    // aptidão/hijutsu/clã que o concede. Fontes (config.mjs,
+    // recursosEspeciaisAutomaticos): PS ← talento Suika; PK ← hijutsu
+    // Kamijutsu ou talento Shikigami no Mai; Senjutsu ← hijutsu
+    // Senjutsu; Kujaku ← clã Hoshigakure ou item Kujaku Myoho;
+    // Jiongu ← hijutsu Jiongu. Os extras (RECURSOS_EXTRAS_CONFIG)
+    // usam o mesmo sinal da ativação (em + sinal).
+    const especiais = typeof this.actor.recursosEspeciaisAtivos === "function"
+      ? this.actor.recursosEspeciaisAtivos() : [];
+    const especialPorId = new Map(especiais.map((r) => [r.id, {
+      ...r, formula: RECURSOS_ESPECIAIS.find((x) => x.id === r.id)?.formula ?? ""
+    }]));
+    const extrasAtivos = (typeof this.actor.ativacoesAutomaticas === "function"
+      ? this.actor.ativacoesAutomaticas().recursosExtras : []).filter((e) => e.ativo);
+    const extrasPorFonte = new Map();
+    for (const e of extrasAtivos) {
+      const chave = `${e.em}:${(e.sinal ?? "").trim().toLowerCase()}`;
+      if (!extrasPorFonte.has(chave)) extrasPorFonte.set(chave, []);
+      extrasPorFonte.get(chave).push(e);
+    }
+    const normFonte = (s) => (s ?? "").trim().toLowerCase();
+    const especialDeFonte = (em, nome, item = null) => {
+      const n = normFonte(nome);
+      if (em === "talento") {
+        if (n === "suika") return especialPorId.get("ps") ?? null;
+        if (n === "shikigami no mai") return especialPorId.get("pk") ?? null;
+        return null;
+      }
+      if (em === "hijutsu") {
+        const porRecurso = { pk: "pk", senjutsu: "senjutsu", jiongu: "jiongu" }[item?.system?.recursoEspecial];
+        if (porRecurso) return especialPorId.get(porRecurso) ?? null;
+        if (n === "kamijutsu") return especialPorId.get("pk") ?? null;
+        if (n === "senjutsu") return especialPorId.get("senjutsu") ?? null;
+        if (n === "jiongu") return especialPorId.get("jiongu") ?? null;
+        if (n === "kujaku myoho") return especialPorId.get("kujaku") ?? null;
+        return null;
+      }
+      return null;
+    };
+    const extrasDeFonte = (em, nome) => extrasPorFonte.get(`${em}:${normFonte(nome)}`) ?? [];
+    for (const a of context.aptidoes) {
+      a.recursoEspecial = especialDeFonte("talento", a.item.name, a.item);
+      a.recursosExtras = extrasDeFonte("talento", a.item.name);
+    }
+    for (const h of context.hijutsus) {
+      h.recursoEspecial = especialDeFonte("hijutsu", h.name, h);
+      h.recursosExtras = extrasDeFonte("hijutsu", h.name);
+    }
+    // Recurso do clã (Kujaku ← Hoshigakure) + extras do clã.
+    const claNome = (sys.identidade?.cla ?? "").trim();
+    context.claRecursoEspecial = normFonte(claNome) === "hoshigakure"
+      ? (especialPorId.get("kujaku") ?? null) : null;
+    context.claRecursosExtras = extrasDeFonte("cla", claNome);
+    // v2.17.0 — Aba Databook removida: Biografia e Curiosidades
+    // vivem na Identidade; o Mapa de Poder (radar) saiu — duplicava
+    // dados que já aparecem nas outras abas. O campo
+    // system.databook continua no schema só por migração (dados
+    // antigos não se perdem). Aba ativa escondida volta para
+    // Identidade (vale para databook, criacao e as condicionais).
+    if (this._tab === "databook" || this._tab === "criacao"
+      || (this._tab === "kuchiyose" && !context.mostrarKuchiyose)
+      || (this._tab === "kugutsu" && !context.mostrarKugutsu)) {
+      this._tab = "identidade";
+    }
+    context.tab = this._tab;
     return context;
   }
 

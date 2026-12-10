@@ -48,6 +48,33 @@ Hooks.once("init", () => {
   // Iniciativa: 1d8 + Agilidade + Prontidão (LB p. 253).
   CONFIG.Combat.initiative = { formula: INITIATIVE_FORMULA, decimals: 2 };
 
+  // v2.17.0 — Regras opcionais como configurações de MUNDO
+  // (scope "world"): valem para todos os jogadores e só o mestre
+  // altera (Configure Settings → Shinobi no Sho). Por isso saíram
+  // da ficha: o toggle por ator não fazia sentido para uma regra do
+  // mundo. O código lê de game.settings (opcaoAtiva / ppPorNC);
+  // mundos antigos precisam religar as regras aqui — os toggles da
+  // ficha viraram só fallback legado e não têm mais efeito.
+  for (const r of CONFIG_SNS.REGRAS_OPCIONAIS) {
+    game.settings.register("shinobi-no-sho", r.id, {
+      name: r.nome,
+      hint: `${r.descricao} (${r.fonte})`,
+      scope: "world",
+      config: true,
+      type: Boolean,
+      default: false
+    });
+  }
+  game.settings.register("shinobi-no-sho", "pontosPoderPorNC", {
+    name: "Pontos de Poder por Nível de Campanha",
+    hint: "2 = padrão (LB p. 31); 3 = regra opcional (GAS p. 88–89); 4 = planilha Ficha SnS 2.1e.",
+    scope: "world",
+    config: true,
+    type: Number,
+    default: 2,
+    choices: { 2: "2 (padrão)", 3: "3", 4: "4" }
+  });
+
   // v2.13.1 — Retrato padrão do sistema: atores criados sem imagem
   // (ou com o retrato padrão do núcleo) recebem o retrato incluído
   // no pacote (assets/retrato-padrao.svg). No primeiro teste ao vivo

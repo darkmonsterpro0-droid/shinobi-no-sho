@@ -912,30 +912,7 @@
   margin-bottom: -1px;
 }
 
-/* --- Databook (v1.8.0) — Mapa de Poder (radar) --- */
-/* O radar é informação: os valores estão também na tabela abaixo e no
- * texto-resumo (aria-label e parágrafo), nunca só na forma/cor. */
-.shinobi-no-sho.sheet .databook-radar {
-  display: block;
-  width: 200px;
-  height: 200px;
-  max-width: 100%;
-  margin: 0.5rem auto;
-}
-.shinobi-no-sho.sheet .databook-radar-grade {
-  fill: none;
-  stroke: var(--ficha-preto);
-  stroke-width: 1;
-}
-.shinobi-no-sho.sheet .databook-radar-valor {
-  fill: var(--ficha-azul);
-  fill-opacity: 0.35;
-  stroke: var(--ficha-azul);
-  stroke-width: 2;
-}
-.shinobi-no-sho.sheet .databook-resumo p {
-  margin: 0.25rem 0;
-}
+/* --- Databook removido na v2.17.0 (a aba saiu; o radar duplicava dados das outras abas). --- */
 
 /* --- Campos da ficha de item --- */
 .shinobi-no-sho.sheet .item-fields {
