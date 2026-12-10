@@ -808,9 +808,55 @@ export const CONDICOES = [
 ];
 
 /**
- * LB p. 123–125. 7 jutsus gratuitos a todo Genin.
- * custoChakra null = custo variável (Kai: = custo do genjutsu cancelado).
+ * v2.18.0 — Condições DIRECIONADAS (LB p. 275–278): as condições cujo
+ * efeito vale só contra quem as causou (ou para quem foi concedido),
+ * não contra todo mundo. Cada uma guarda origem (quem causou) e, no
+ * caso do Fintado, o beneficiário (para quem o −2 vale). As demais
+ * condições da lista (CONDICOES) são gerais: afetam quem as tem, sem
+ * alvo — continuam como estão (só o status sns-*).
+ *
+ * Verificação nos livros (LB p. 275–278 + regras das manobras):
+ * - fintado (LB p. 263, 277): −2 na defesa contra o próximo ataque
+ *   corporal ou técnica de toque DE QUEM FINTOU — ou do aliado a quem
+ *   a finta foi concedida ("em vez de si mesmo"; o aliado recebe o
+ *   benefício tanto à distância quanto corporalmente). Duração: até o
+ *   fim do próximo turno de quem fintou. Guarda: quem fintou
+ *   (origem), quem foi fintado (o alvo, dono do efeito) e para quem
+ *   o −2 vale (beneficiário).
+ * - flanqueado (LB p. 263, 277): −1 na defesa contra OS DOIS inimigos
+ *   que flanqueiam — não contra um terceiro atacante. Guarda: os dois
+ *   flanqueadores (origens).
+ * - agarrado (LB p. 267–268): preso pela manobra Agarrar; quem
+ *   agarrou mantém com concentração; a fuga é testada contra quem
+ *   agarrou. Guarda: quem agarrou (origem).
+ * - assustado / amedrontado / aterrorizado (LB p. 275–276): a condição
+ *   acaba quando não estiver mais na presença da FONTE do medo; o
+ *   personagem se afasta da origem. Guarda: a fonte do medo (origem).
+ * - fascinado (LB p. 276): presta atenção ao efeito fascinante; a
+ *   ameaça que quebra o fascínio é avaliada contra a origem. Guarda:
+ *   o efeito/ator fascinante (origem).
+ * "Fincado" NÃO consta em nenhum dos 4 livros (0 ocorrências) — não
+ * existe como condição; não confundir com Fintado.
  */
+export const CONDICOES_DIRECIONADAS = [
+  { id: "fintado", nome: "Fintado", fonte: "LB p. 263, 277", origem: "quem fintou", beneficiario: "para quem o −2 vale", duracao: "até o fim do próximo turno de quem fintou", multiplasOrigens: false },
+  { id: "flanqueado", nome: "Flanqueado", fonte: "LB p. 263, 277", origem: "os dois flanqueadores", beneficiario: null, duracao: "enquanto os dois flanqueadores estiverem em lados opostos", multiplasOrigens: true },
+  { id: "agarrado", nome: "Agarrado", fonte: "LB p. 267–268", origem: "quem agarrou", beneficiario: null, duracao: "enquanto quem agarrou mantiver a concentração", multiplasOrigens: false },
+  { id: "assustado", nome: "Assustado", fonte: "LB p. 275–276", origem: "a fonte do medo", beneficiario: null, duracao: "até não estar mais na presença da fonte do medo", multiplasOrigens: false },
+  { id: "amedrontado", nome: "Amedrontado", fonte: "LB p. 275–276", origem: "a fonte do medo", beneficiario: null, duracao: "até não estar mais na presença da fonte do medo", multiplasOrigens: false },
+  { id: "aterrorizado", nome: "Aterrorizado", fonte: "LB p. 276", origem: "a fonte do medo", beneficiario: null, duracao: "até não estar mais na presença da fonte do medo", multiplasOrigens: false },
+  { id: "fascinado", nome: "Fascinado", fonte: "LB p. 276", origem: "o efeito fascinante", beneficiario: null, duracao: "enquanto o efeito durar", multiplasOrigens: false }
+];
+
+/** Entrada da condição direcionada pelo id, ou null (condição geral). */
+export function condicaoDirecionada(id) {
+  return CONDICOES_DIRECIONADAS.find((c) => c.id === id) ?? null;
+}
+
+/** A condição é direcionada (guarda origem/alvo) ou geral? */
+export function condicaoEhDirecionada(id) { return !!condicaoDirecionada(id); }
+
+/** Amarrado (Kousen, LB p. 132) é um ESTADO do HUD, não uma condição da lista — o alvo amarrado e quem amarrou vivem no HUD (alvoAmarrado), não aqui. */
 export const JUTSUS_BASICOS = [
   { id: "bunshin", nome: "Bunshin no Jutsu", rank: "E", acao: "Movimento ou Padrão", alcance: "Pessoal", duracao: "Sustentada", custoChakra: 1, selos: "—", nota: "1–2 clones ilusórios; fintar: ação padrão, custo 4." },
   { id: "henge", nome: "Henge no Jutsu", rank: "E", acao: "Movimento", alcance: "Pessoal", duracao: "Sustentada", custoChakra: 1, selos: "—", nota: "Transforma-se em pessoa, animal ou objeto da mesma categoria de tamanho." },
@@ -1667,6 +1713,366 @@ export function danoManobraDistancia(danoBase, grau, { nivel2 = false, disparosS
   if (nivel2) return danoBase * Math.max(grau - 1, 1);
   if (disparosSujos) return danoBase * 1;
   return 0;
+}
+
+/* =========================================================================
+ * v2.18.0 — HUD reorganizado por ataque e por ação (LB p. 261–268).
+ * Classificação automática, flanqueamento, camuflagem/névoa, modos e o
+ * veto da Investida. Tudo função pura e testável — o HUD só lê.
+ * ========================================================================= */
+
+/** Grupos de ação do HUD, na ordem de exibição (LB p. 254–255). */
+export const GRUPOS_ACAO = [
+  { id: "padrao", nome: "Padrão" },
+  { id: "movimento", nome: "Movimento" },
+  { id: "parcial", nome: "Parcial" },
+  { id: "completa", nome: "Completa" },
+  { id: "livre", nome: "Livre" },
+  { id: "reacao", nome: "Reação" }
+];
+
+/**
+ * Normaliza o texto da ação de uma manobra (MANOBRAS_DETALHES.acaoBase)
+ * no grupo do HUD. "Parcial / Movimento / Padrão" cai em Parcial (a
+ * primeira listada) e o texto completo continua exibido como rótulo.
+ * "— (posição)" (Flanquear), "— (declara antes do ataque)" (Lutar na
+ * Defensiva) e "— (na mesma ação do arremesso)" (Puxar Projétil) não
+ * são ações — vão para os baldes "posicao", "postura" e "mesma".
+ */
+export function grupoAcaoDeTexto(acaoBase) {
+  const t = (acaoBase ?? "").trim().toLowerCase();
+  if (t.startsWith("padrão")) return "padrao";
+  if (t.startsWith("movimento")) return "movimento";
+  if (t.startsWith("parcial")) return "parcial";
+  if (t.startsWith("completa")) return "completa";
+  if (t.startsWith("livre")) return "livre";
+  if (t.startsWith("reação")) return "reacao";
+  if (t.includes("posição")) return "posicao";
+  if (t.includes("declara antes do ataque")) return "postura";
+  if (t.includes("mesma ação")) return "mesma";
+  return "outro";
+}
+
+/**
+ * Mecanismo genérico "aptidão muda a categoria da ação": cada entrada
+ * diz que, com a aptidão, a manobra ganha mais uma categoria de ação
+ * (a categoria base continua valendo). O HUD consulta esta tabela —
+ * um item novo que siga o mesmo padrão cai no lugar certo sozinho.
+ * Casos verificados nos livros:
+ * - Ponto Cego: Fintar com ação de movimento (LB p. 58–60).
+ * - Iaido/Corte Rápido: Fintar como ação livre, só logo após sacar a
+ *   espada (H1 p. 77) — o HUD não verifica o saque sozinho (nota).
+ * - Avaliador do Perigo: Avaliar com ação de movimento (GAS p. 23–30);
+ *   com ação padrão, a informação vem imediatamente (por isso a
+ *   categoria base Padrão continua).
+ * - Auxiliador Especialista: Auxiliar Aliado com ação de movimento
+ *   (GAS p. 23–30).
+ * - Utilitarista Rápido: ferramenta que custaria ação padrão pode ser
+ *   usada com ação de movimento (GAS p. 23–30) — já tratado por
+ *   acaoEfetivaFerramenta(); fica aqui como extensão do mecanismo.
+ * - Técnica Acelerada: executar uma técnica de ação padrão como ação
+ *   de movimento (LB p. 58–60) — afeta PODERES, não manobras;
+ *   documentado como extensão, sem botão próprio nesta versão.
+ */
+export const MUDANCAS_CATEGORIA_ACAO = [
+  { aptidao: "pontoCego", manobra: "fintar", adiciona: "movimento", fonte: "LB p. 58–60", nota: "Finta como ação de movimento (normal: ação padrão)." },
+  { aptidao: "iaido", manobra: "fintar", adiciona: "livre", fonte: "H1 p. 77", nota: "Corte Rápido: Finta como ação livre — só logo após sacar a espada (o HUD não verifica o saque)." },
+  { aptidao: "avaliadorPerigo", manobra: "avaliar", adiciona: "movimento", fonte: "GAS p. 23–30", nota: "Avaliar com ação de movimento (+2); com ação padrão, a informação vem imediatamente." },
+  { aptidao: "auxiliadorEspecialista", manobra: "auxiliarAliado", adiciona: "movimento", fonte: "GAS p. 23–30", nota: "Auxiliar Aliado com ação de movimento." },
+  { aptidao: "utilitaristaRapido", manobra: "ferramenta", adiciona: "movimento", fonte: "GAS p. 23–30", nota: "Ferramenta de ação padrão pode ser usada com ação de movimento." },
+  { aptidao: "tecnicaAcelerada", manobra: "poder", adiciona: "movimento", fonte: "LB p. 58–60", nota: "Técnica de ação padrão como ação de movimento — afeta poderes, não manobras (extensão documentada)." }
+];
+
+/**
+ * Categorias de ação de uma manobra, dados os talentos do ator
+ * (flags: { pontoCego, iaido, avaliadorPerigo, auxiliadorEspecialista, ... }).
+ * A categoria base (do livro) sempre vem primeiro.
+ */
+export function categoriasAcaoManobra(manobraId, flags = {}) {
+  const m = manobraPorId(manobraId);
+  if (!m) return [];
+  const grupos = [grupoAcaoDeTexto(m.acaoBase)];
+  for (const mud of MUDANCAS_CATEGORIA_ACAO) {
+    if (mud.manobra !== manobraId) continue;
+    if (!flags[mud.aptidao]) continue;
+    if (!grupos.includes(mud.adiciona)) grupos.push(mud.adiciona);
+  }
+  return grupos;
+}
+
+/**
+ * Manobras que NÃO vão para o HUD (continuam no catálogo da ficha e
+ * no compêndio — nenhuma manobra é removida do sistema). Critério:
+ * manobra muito específica/situacional, que só existe dentro de outra
+ * ação ou de um preparo específico.
+ */
+export const MANOBRAS_FORA_DO_HUD = [
+  { id: "amarrar", motivo: "Exige o Kousen (ferramenta específica) e as linhas preparadas — manobra muito específica; continua no catálogo da ficha (LB p. 132)." },
+  { id: "puxarProjetil", motivo: "Segundo ataque na mesma ação do arremesso com Kousen — só existe junto ao Amarrar; continua no catálogo da ficha (LB p. 132)." },
+  { id: "criarArma", motivo: "É o efeito Criar Arma do Ninpou (LB p. 95–96) — usa-se pelo poder na seção Poderes, não como manobra solta." },
+  { id: "superarTecnica", motivo: "Só existe imediatamente após um Anular Técnica bem-sucedido — é um seguimento, não uma ação solta (LB p. 266–267)." }
+];
+
+/** A manobra aparece no HUD? */
+export function manobraNoHud(id) { return !MANOBRAS_FORA_DO_HUD.some((m) => m.id === id); }
+
+/**
+ * Classificação automática de um item do ator para o HUD, a partir dos
+ * dados do item (não de listas fixas): um item novo arrastado do
+ * compêndio cai no lugar certo sozinho.
+ * - jutsu/hijutsu → "poder" (seção Poderes; a ação vem do efeito usado)
+ * - equipamento com ferramentaId → "utilitario" (seção Utilitários)
+ * - equipamento Arremesso/Disparo → "distancia" (seção A Distância)
+ * - equipamento Leve/Mediana/Longa/Pesada → "corpoACorpo" (seção Corpo a Corpo)
+ * - equipamento arma de fogo → "armaFogo" (seção Armas de Fogo)
+ * - talento → "aptidao" (seção Aptidões)
+ * - o resto → "outro": sem botão no HUD (o item continua na ficha).
+ * TODO: item sem categoria clara (ex.: equipamento sem `categoria`
+ * nem `ferramentaId`) cai em "outro" — o livro não define o tipo de
+ * uso dele; o mestre decide na ficha.
+ */
+export function tipoUsoItem(item) {
+  if (!item) return "outro";
+  if (item.type === "jutsu" || item.type === "hijutsu") return "poder";
+  if (item.type === "talento") return "aptidao";
+  if (item.type === "equipamento") {
+    if (item.system?.ferramentaId) return "utilitario";
+    if (item.system?.armaFogoId) return "armaFogo";
+    const cat = (item.system?.categoria ?? "").trim();
+    if (cat === "Arremesso" || cat === "Disparo") return "distancia";
+    if (cat === "Leve" || cat === "Mediana" || cat === "Longa" || cat === "Pesada") return "corpoACorpo";
+    return "outro";
+  }
+  return "outro";
+}
+
+/** Distância de um ponto a um segmento, em unidades de grade. */
+export function distanciaPontoSegmento(px, py, x1, y1, x2, y2) {
+  const dx = x2 - x1, dy = y2 - y1;
+  const len2 = dx * dx + dy * dy;
+  let t = len2 === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / len2;
+  t = Math.max(0, Math.min(1, t));
+  return Math.hypot(px - (x1 + t * dx), py - (y1 + t * dy));
+}
+
+/**
+ * Flanqueamento (LB p. 263; GAS p. 98 — regra do tabuleiro).
+ * alvo: { x, y, tamanho } — centro em unidades de grade, tamanho em quadrados.
+ * atacantes: [{ x, y, tamanho, alcanceCC }] — alcanceCC em quadrados (padrão 1).
+ * Dois atacantes flanqueiam se: (1) ambos estão no alcance corpo-a-corpo
+ * do alvo (distância entre bordas ≤ alcanceCC); (2) a linha que liga os
+ * centros dos dois passa "por dentro" do alvo (distância do centro do alvo
+ * ao segmento ≤ metade do tamanho do alvo — "a linha passe por dentro do
+ * inimigo", GAS p. 98).
+ * @returns {{a:number,b:number}|null} índices dos dois flanqueadores na lista, ou null.
+ */
+export function flanqueadores(alvo, atacantes = []) {
+  if (!alvo) return null;
+  const raioAlvo = (alvo.tamanho ?? 1) / 2;
+  const lista = (atacantes ?? []).map((a, i) => ({ ...a, i }));
+  const emAlcance = (a) => {
+    const centro = Math.hypot(a.x - alvo.x, a.y - alvo.y);
+    const bordas = centro - (a.tamanho ?? 1) / 2 - raioAlvo;
+    return bordas <= (a.alcanceCC ?? 1);
+  };
+  const proximos = lista.filter(emAlcance);
+  for (let k = 0; k < proximos.length; k++) {
+    for (let j = k + 1; j < proximos.length; j++) {
+      const a = proximos[k], b = proximos[j];
+      if (distanciaPontoSegmento(alvo.x, alvo.y, a.x, a.y, b.x, b.y) <= raioAlvo) return { a: a.i, b: b.i };
+    }
+  }
+  return null;
+}
+
+/**
+ * Camuflagem ao alvejar um alvo em névoa (LB p. 273; efeito Névoa, LB p. 111).
+ * distanciaM: distância atacante→alvo em metros. nivelNevoa: 2 ou 5.
+ * flags: { sensor, avisadoPorSensor, lutarAsCegas, tiroPreciso, tiroPrecisoNv2, byakugan }
+ * - Nv 2: além de 1 m, camuflagem parcial (25%); até 1 m, nada.
+ * - Nv 5: até 1 m, parcial; além, total (50%).
+ * - Sensor (ou Byakugan ativo): localização exata, ignora o erro.
+ * - Aliado avisado por Sensor: pode atacar, mas ainda sofre o erro.
+ * - Lutar às Cegas: ao errar o dado de camuflagem, rola de novo.
+ * - Tiro Preciso: ignora parcial. Tiro Preciso Nv 2: ignora total e
+ *   dispensa localizar (GAS p. 23–30).
+ * - Na total, sem localizar (ou sem ser avisado), não se pode atacar.
+ * @returns {{tipo:"nenhuma"|"parcial"|"total", falhaMax:number|null, precisaLocalizar:boolean, ignora:boolean, rerolarErro:boolean, motivo:string}}
+ */
+export function camuflagemDoAlvo(distanciaM, nivelNevoa, flags = {}) {
+  const vazio = { tipo: "nenhuma", falhaMax: null, precisaLocalizar: false, ignora: false, rerolarErro: false, motivo: "" };
+  if (!nivelNevoa) return vazio;
+  let tipo = "nenhuma";
+  if (nivelNevoa === 2) tipo = distanciaM > 1 ? "parcial" : "nenhuma";
+  else if (nivelNevoa === 5) tipo = distanciaM <= 1 ? "parcial" : "total";
+  else return vazio;
+  if (tipo === "nenhuma") return vazio;
+  if (flags.sensor || flags.byakugan) return { ...vazio, tipo, ignora: true, motivo: "Sensor/Byakugan: localização exata, ignora o erro de camuflagem (LB p. 273)." };
+  if (flags.tiroPrecisoNv2) return { ...vazio, tipo, ignora: true, motivo: "Tiro Preciso Nv 2: ignora camuflagem total e dispensa localizar (GAS p. 23–30)." };
+  if (tipo === "parcial" && flags.tiroPreciso) return { ...vazio, tipo, ignora: true, motivo: "Tiro Preciso: ignora camuflagem parcial (LB p. 56–83)." };
+  return {
+    tipo,
+    falhaMax: tipo === "parcial" ? 2 : 4,
+    precisaLocalizar: tipo === "total" && !flags.avisadoPorSensor,
+    ignora: false,
+    rerolarErro: !!flags.lutarAsCegas,
+    motivo: tipo === "parcial"
+      ? "Camuflagem parcial: após o acerto, 1d8 ≤ 2 erra (LB p. 273)."
+      : "Camuflagem total: após o acerto, 1d8 ≤ 4 erra; sem localizar o alvo, o ataque falha sozinho (LB p. 273)."
+  };
+}
+
+/**
+ * Os Oito Portões do Hachimon Tonkou (LB p. 202–207).
+ * forca/agi: bônus do portão; danoPorTurno: dano em Vitalidade por
+ * turno (a cura do 2º Portão já está descontada nos valores da tabela
+ * — LB p. 203–204). duracaoTurnos: Nv 1 dura 2 turnos; Nv 2+ dura 5
+ * turnos; liberar gradualmente não afeta a duração total (LB p. 203).
+ * forcaPorNivel/danoPorTurnoPorNivel: Nv 7 e 8 usam o nível do poder.
+ */
+export const HACHIMON_PORTOES = [
+  { nivel: 1, nome: "Kaimon (Abertura)", forca: 1, agi: 0, beneficios: ["acelerado"], danoPorTurno: 3, duracaoTurnos: 2, fonte: "LB p. 205", tecnica: "Omote Renge" },
+  { nivel: 2, nome: "Kyūmon (Cura)", forca: 2, agi: 0, beneficios: ["acelerado", "cura"], danoPorTurno: 2, duracaoTurnos: 5, fonte: "LB p. 205–206", tecnica: "" },
+  { nivel: 3, nome: "Seimon (Vida)", forca: 3, agi: 0, beneficios: ["acelerado", "genjutsu-1"], danoPorTurno: 3, duracaoTurnos: 5, fonte: "LB p. 206", tecnica: "Ura Renge" },
+  { nivel: 4, nome: "Shōmon (Dor)", forca: 4, agi: 1, beneficios: ["acelerado", "genjutsu-1"], danoPorTurno: 4, duracaoTurnos: 5, fonte: "LB p. 206", tecnica: "" },
+  { nivel: 5, nome: "Tomon (Limite)", forca: 5, agi: 2, beneficios: ["acelerado", "genjutsu-2"], danoPorTurno: 5, duracaoTurnos: 5, fonte: "LB p. 206", tecnica: "" },
+  { nivel: 6, nome: "Keimon (Visão)", forca: 6, agi: 3, beneficios: ["acelerado", "genjutsu-2"], danoPorTurno: 6, duracaoTurnos: 5, fonte: "LB p. 206", tecnica: "Asa Kujaku" },
+  { nivel: 7, nome: "Kyōmon (Milagre)", forcaPorNivel: 1, agi: 3, beneficios: ["superAcelerado", "genjutsu-3"], danoPorTurnoPorNivel: 1, duracaoTurnos: 5, fonte: "LB p. 207", tecnica: "Hirudora" },
+  { nivel: 8, nome: "Shimon (Morte)", forcaPorNivel: 2, agi: 6, beneficios: ["superAcelerado", "genjutsu-8", "acertoAutomatico"], danoPorTurno: 0, duracaoTurnos: 5, fonte: "LB p. 207", tecnica: "Sekizō, Yagai", morte: true }
+];
+
+/** Benefícios de um portão do Hachimon, dado o nível do poder (para Nv 7–8). */
+export function portaoHachimon(nivel, nivelPoder = 0) {
+  const p = HACHIMON_PORTOES.find((g) => g.nivel === nivel);
+  if (!p) return null;
+  const n = nivelPoder || nivel;
+  return {
+    ...p,
+    forca: p.forca ?? (p.forcaPorNivel ?? 0) * n,
+    danoPorTurno: p.danoPorTurno ?? (p.danoPorTurnoPorNivel ?? 0) * n,
+    // v2.18.0 — aliases derivados: a condição é "acelerado" (Nv 1–6)
+    // ou "superAcelerado" (Nv 7–8), conforme os benefícios; a duração
+    // em turnos é duracaoTurnos (2 no Nv 1, 5 nos demais).
+    condicao: p.beneficios.includes("superAcelerado") ? "superAcelerado" : "acelerado",
+    duracao: p.duracaoTurnos
+  };
+}
+
+/**
+ * Modos: aptidões/poderes ativáveis que concedem benefícios temporários
+ * (não permanentes). Cada entrada traz ativação, custo, duração e
+ * benefícios conforme o livro — nada inventado.
+ * - Sharingan (LB p. 181–183, clã Uchiha): parcial + 1 chakra, 1 cena.
+ * - Byakugan (LB p. 156–157, clã Hyuuga): parcial + 1 chakra, 1 cena.
+ * - Hachimon Tonkou (LB p. 202–207): portões 1–8, ver HACHIMON_PORTOES.
+ * - Modo Eremita / Senjutsu (LB p. 239; GAS p. 16–20, revisão *):
+ *   ação padrão de concentração até o início do próximo turno.
+ * - Juuinka (H1 p. 54–56): Ichi (parcial, 8 Vit) e Ni (parcial, 4 Vit,
+ *   exige Ichi); ao desativar, fatigado por 30 min.
+ * - Shikigami no Mai (H1 p. 57–61): corpo vira papel; dano vai para
+ *   os Pontos Kami; desativar é ação livre (perde os PK).
+ * - Jinchuuriki: os modos (Presença/Manto/Modo/Forma/Kurama) vivem na
+ *   seção Jinchuuriki do HUD (H1 p. 22) — aqui só a referência, sem
+ *   duplicar.
+ */
+export const MODOS = [
+  { id: "sharingan", nome: "Sharingan", fonte: "LB p. 181–183", tipo: "aptidao", ativacao: "Ação parcial", custo: "1 de chakra", duracao: "1 cena (contínua)", beneficios: ["Visão de Chakra", "Medir Poder", "Distinguir Chakra", "Esquiva Perceptiva (LM no lugar de ESQ)", "Fascinar pelo Olhar Hipnótico (+1 Dif)"], estagios: "Nidan: +2 vs genjutsu ocular, Mímica Sharingan. Sandan: Visão Acelerada (Intuição + +2 Prontidão vs Fintar), Foco Aprimorado (não pode ser flanqueado), Olhar Hipnótico sem selos (9 m), Visão Acelerada Maior (imune à finta acelerada)." },
+  { id: "byakugan", nome: "Byakugan", fonte: "LB p. 156–157", tipo: "aptidao", ativacao: "Ação parcial", custo: "1 de chakra", duracao: "1 cena (contínua)", beneficios: ["Visão de Raio-X 360° (atravessa matéria e cobertura)", "Imune a camuflagem parcial/total do ambiente", "Visão de Chakra e Através do Chakra", "Não sofre ataque surpresa nem pode ser flanqueado", "1×/cena: simular 2 dados em Percepção/Procurar/Prontidão/Rastrear (ação livre)", "Alcance de visão 10 m + 2 m/Rastrear"] },
+  { id: "hachimon", nome: "Hachimon Tonkou", fonte: "LB p. 202–207", tipo: "poder", ativacao: "Liberar o portão (ver texto)", custo: "0 de chakra; dano em Vitalidade por turno", duracao: "Nv 1: 2 turnos; Nv 2+: 5 turnos", beneficios: ["Bônus de Força (dobrado no dano)", "Bônus de Agilidade (testes e deslocamento)", "Acelerado (Nv 1–6) / Super Acelerado (Nv 7–8)", "Resistência a Genjutsus (Dif reduzida)", "Ataque Pesado a partir do 2º Portão"] },
+  { id: "modoEremita", nome: "Modo Eremita (Senjutsu)", fonte: "LB p. 239; GAS p. 16–20", tipo: "poder", ativacao: "Ação padrão (concentração até o início do próximo turno)", custo: "Nenhum (Chakra Senjutsu = ½ do maior entre Vig e Esp)", duracao: "Enquanto tiver ≥ 1 Chakra Senjutsu; máx. 10 min/dia", beneficios: ["Sensor de Chakra (5 m + 1 m/Esp; Nv 2: 10 m + 2 m/Esp)", "Bônus de Senjutsu (1 Chakra Senjutsu, ação livre): For +4, Dano Base +2, Precisão de Ataque +1, Precisão de Defesa +1, Acelerado, Dificuldades de Técnicas +1, Dureza de Corpo +1"] },
+  { id: "juuinka", nome: "Juuinka (Selo Amaldiçoado)", fonte: "H1 p. 54–56", tipo: "aptidao", ativacao: "Ação parcial", custo: "Ichi: 8 Vit; Ni: 4 Vit (exige Ichi)", duracao: "Contínua (ao desativar: fatigado 30 min)", beneficios: ["Ichi: 2 bônus à escolha (For +4, Dano Base +2, Precisão de Ataque +1, Precisão de Defesa +1, Dificuldades de Técnicas +1, Dureza de Corpo +1)", "Ni: todos os de Ichi + Acelerado e Chakra +20 (1×/cena) — ou trocar cada um por um bônus da lista de Ichi"] },
+  { id: "shikigamiNoMai", nome: "Shikigami no Mai", fonte: "H1 p. 57–61", tipo: "aptidao", ativacao: "— (o corpo vira papel)", custo: "Pontos Kami (3× Espírito ou 3× Arte)", duracao: "Permanente enquanto tiver chakra ou PK; desativar é ação livre (perde os PK)", beneficios: ["Dano vai para os PK em vez da Vitalidade (fogo/Katon dobra)", "Kami Ninpou melhorado (+1 dano, +1 Dif)", "Revitalização dos Papéis (ação padrão: 1 chakra → 3 PK)", "Intocável (escapar de prisão física, ação padrão)"] },
+  { id: "jinchuuriki", nome: "Modos Bijuu (Jinchuuriki)", fonte: "H1 p. 22", tipo: "poder", ativacao: "Presença: livre; Manto/Modo: parcial; Forma: ver texto", custo: "Ver tabela da Bijuu", duracao: "Ver tabela da Bijuu", beneficios: ["Os modos do Jinchuuriki vivem na seção Jinchuuriki do HUD — não duplicados aqui."], referencia: "jinchuuriki" }
+];
+
+/** Modo do catálogo MODOS por id (ou null). */
+export function modoPorId(id) { return MODOS.find((m) => m.id === id) ?? null; }
+
+/** Lê os modos ativos de um ator (flags shinobi-no-sho.modos). */
+export function lerModos(fonte) {
+  if (!fonte) return {};
+  return fonte.flags?.["shinobi-no-sho"]?.modos ?? fonte._modos ?? {};
+}
+
+/**
+ * Ataques que podem ser o ataque da Investida (LB p. 263–264): um
+ * único ataque corpo-a-corpo (Golpear) ou uma manobra especial
+ * (Atropelar, Derrubar ou Empurrar).
+ */
+export const ATAQUES_INVESTIDA = ["golpear", "atropelar", "derrubar", "empurrar"];
+
+/**
+ * Técnicas que o livro permite EXPLICITAMENTE com a Investida
+ * (exceções à regra geral — "a menos que a técnica diga o contrário",
+ * LB p. 263–264).
+ * - Lâmina de Raios Nv 5+: atacar com a técnica usando Investida
+ *   (+2 de dano, +1 por nível seguinte — LB p. 109).
+ * - Tsunoori: ataca avançando com a manobra Atropelar (H1 p. 41–42).
+ * Kyoudo Kyouka (LB p. 102–103) também permite ("pode usar o ataque
+ * desarmado em manobras comuns, como Investida"), mas o efeito NÃO
+ * está catalogado no sistema — TODO, fora desta lista.
+ */
+export const EXCECOES_INVESTIDA = [
+  { efeitoId: "laminaDeRaios", nivelMin: 5, fonte: "LB p. 109", nota: "Nv 5+: atacar com a técnica usando Investida (+2 de dano, +1 por nível seguinte). TODO: o +2 de dano e o ataque oportuno da guarda aberta ainda não são aplicados." },
+  { efeitoId: "tsunoori", nivelMin: 8, fonte: "H1 p. 41–42", nota: "Ataca avançando com a manobra Atropelar (Dano de Arma 6)." }
+];
+
+/**
+ * Veto da Investida (modo ativo): o que não pode ser usado com ela.
+ * acao: { tipo, id, efeitoId? } — tipo: "manobra" | "ataque" | "poder" |
+ *   "efeito" | "postura" | "samurai" | "invocar" | "marionete".
+ * flags: { temCombateDefensivo }.
+ * Regras aplicadas (só o que o livro diz):
+ * - A ação completa já gastou Padrão + Movimento (LB p. 254–255):
+ *   com o modo ativo, só o que cabe na ação parcial, nas livres e nas
+ *   reações — mais os ataques da própria Investida.
+ * - O ataque da Investida é só corpo a corpo ou Atropelar/Derrubar/
+ *   Empurrar; técnicas de toque são vetadas (LB p. 263–264).
+ * - Combate Defensivo não pode ser usado com a Investida (LB p. 58–60).
+ * - Defesa Total desiste dos ataques do turno (LB p. 265).
+ * - Yojinbo é uma Investida própria (H1 p. 77).
+ * @returns {string|null} motivo do veto, ou null se permitido.
+ */
+export function vetoInvestida(acao, flags = {}) {
+  if (!acao) return null;
+  if (acao.tipo === "manobra") {
+    if (ATAQUES_INVESTIDA.includes(acao.id)) return null;
+    if (acao.id === "investida") return null;
+    // A manobra que não está no catálogo (ex.: uma ferramenta, cuja
+    // ação efetiva vem dos dados do item) usa os grupos informados.
+    const grupos = acao.grupos ?? categoriasAcaoManobra(acao.id, flags);
+    if (grupos.includes("parcial") || grupos.includes("livre") || grupos.includes("reacao")) return null;
+    if (grupos.includes("postura") || grupos.includes("posicao") || grupos.includes("mesma")) return null;
+    return "Investida: a ação completa já gastou Padrão + Movimento (LB p. 254–255); o ataque da Investida é só Golpear ou Atropelar/Derrubar/Empurrar (LB p. 263–264).";
+  }
+  if (acao.tipo === "ataque") {
+    if (acao.id === "cc") return null;
+    return "Investida: o ataque tem que ser corpo a corpo (LB p. 263–264).";
+  }
+  if (acao.tipo === "poder") {
+    if (EXCECOES_INVESTIDA.some((e) => e.efeitoId === acao.efeitoId)) return null;
+    return "Investida: o ataque é corporal ou manobra especial — técnicas não valem; técnicas de toque são vetadas (LB p. 263–264).";
+  }
+  if (acao.tipo === "efeito") {
+    if (acao.id === "tsunoori") return null;
+    return "Investida: o ataque é corporal ou manobra especial (LB p. 263–264).";
+  }
+  if (acao.tipo === "postura") {
+    if (acao.id === "defesaTotal") return "Defesa Total desiste dos ataques do turno (LB p. 265) — não combina com a Investida.";
+    if (acao.id === "defensiva" && flags.temCombateDefensivo) return "Combate Defensivo não pode ser usado com a Investida (LB p. 58–60).";
+    return null;
+  }
+  if (acao.tipo === "samurai") {
+    if (acao.id === "yojinbo") return "Yojinbo é uma Investida própria — não combina com o modo Investida; use um ou outro (H1 p. 77).";
+    if (acao.id === "corteChakra" || acao.id === "laminaChakra") return "Investida: o ataque é corporal ou manobra especial — técnicas de sabre não valem (LB p. 263–264).";
+    if (acao.id === "corteRapido") return "Investida: o ataque é só Golpear ou Atropelar/Derrubar/Empurrar — o Corte Rápido (Iaido) não vale (LB p. 263–264; H1 p. 77).";
+    if (acao.id === "iaigiri") return "Investida: o Iaigiri só é usado como Golpe de Misericórdia — ação completa, já gasta (LB p. 254–255; H1 p. 78).";
+    if (acao.id === "hadan") return "Investida: o Hadan é uma ação completa — a do turno já foi gasta (LB p. 254–255; H1 p. 77).";
+    return null;
+  }
+  if (acao.tipo === "invocar") return "Investida: invocar é um poder — não é o ataque da Investida (LB p. 263–264).";
+  if (acao.tipo === "marionete") return "Investida: o ataque da marionete é à distância (CD) — a Investida é só corpo a corpo (LB p. 263–264; H2 p. 86).";
+  return null;
 }
 
 /* =========================================================================

@@ -20,6 +20,9 @@
   <p class="ajuda"><label><input type="checkbox" data-combate-proximo /> {{localize "SHINOBI.CombateProximo"}}</label>
     <label>{{localize "SHINOBI.CcInimigo"}} <input type="number" data-cc-inimigo value="0" min="0" max="30" /></label>
     <label><input type="checkbox" data-combate-menos3 /> {{localize "SHINOBI.CombateMenos3"}}</label></p>
+  <p class="ajuda">{{localize "SHINOBI.Hud.CcInimigoAlvoNota"}}</p>
+  {{!-- v2.18.0 — com o modo Investida armado, as técnicas são vetadas (LB p. 263–264), salvo a Lâmina de Raios Nv 5+ (LB p. 109). --}}
+  {{#if vetoMotivoPoder}}<p class="aviso" role="alert">{{vetoMotivoPoder}}</p>{{/if}}
   {{!-- v2.3.0 — Impedir Selos e Seguir Passo (H1 p. 77–78): ações
        parciais do Samurai; só aparecem para quem tem a aptidão. --}}
   {{#if temImpedirSelos}}<p><button type="button" data-action="impedirSelos">{{localize "SHINOBI.ImpedirSelos"}}</button></p>{{/if}}
@@ -61,7 +64,7 @@
         {{!-- Botão desabilitado de verdade quando não há chakra: a
              validação vive em ShinobiItem.usar(); o "disabled" aqui é
              só a consequência visível (WCAG: estado + motivo em texto). --}}
-        <button type="button" data-action="usarJutsu" data-item-id="{{jutsu.id}}" {{#if jutsu.semChakra}}disabled{{/if}}>{{localize "SHINOBI.Rolar"}}{{#if jutsu.semChakra}} ({{localize "SHINOBI.SemChakra"}}){{/if}}</button>
+        <button type="button" data-action="usarJutsu" data-item-id="{{jutsu.id}}" {{#if jutsu.semChakra}}disabled{{/if}}{{#if ../vetoMotivoPoder}}{{#unless jutsu.permitidoInvestida}}disabled title="{{../vetoMotivoPoder}}"{{/unless}}{{/if}}>{{localize "SHINOBI.Rolar"}}{{#if jutsu.semChakra}} ({{localize "SHINOBI.SemChakra"}}){{/if}}</button>
       </li>
       {{#if jutsu.efeitos.length}}
       <li class="ajuda"><details><summary>{{localize "SHINOBI.Efeitos"}} ({{jutsu.efeitos.length}})</summary>

@@ -214,9 +214,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.validacaoAptidoes = typeof this.actor.validarAptidoes === "function"
       ? this.actor.validarAptidoes()
       : { ok: true, avisos: [] };
-    context.bonusAptidoes = typeof this.actor.bonusAptidoes === "function"
-      ? this.actor.bonusAptidoes()
-      : {};
+    // v2.18.0 — o resumo "Bônus efetivos das aptidões" saiu da ficha
+    // por decisão do usuário; os bônus continuam sendo aplicados
+    // (bonusAptidoes(), module/documents.mjs) — só a exibição saiu.
     context.custoAptidoes = typeof this.actor.custoAptidoesPP === "function"
       ? this.actor.custoAptidoesPP()
       : { total: 0, gratuitas: 0, pagas: 0, custo: 0 };
@@ -236,7 +236,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.evolucaoProximoNC = typeof this.actor.evolucaoPara === "function"
       ? this.actor.evolucaoPara(ncAtual + 1)
       : null;
-    context.condicoesAtivas = [...(this.actor.effects?.values() ?? [])];
+    // v2.18.0 — condições direcionadas: cada efeito ativo ganha a
+    // origem/beneficiário guardados na flag (para a ficha mostrar
+    // "Fintado — por Sasuke, para Naruto").
+    context.condicoesAtivas = [...(this.actor.effects?.values() ?? [])].map((e) => {
+      const flag = e.flags?.["shinobi-no-sho"]?.condicao;
+      return { ...e, name: e.name, dirigido: !!flag, origens: flag?.origens ?? [], beneficiario: flag?.beneficiario ?? null };
+    });
     context.faixaVitalidade = this.actor.faixaVitalidade?.() ?? "normal";
     context.difEsquiva = this.actor.difEsquiva?.() ?? 9;
     // v2.10.0 — Percentual das barras de recurso (só apresentação: o

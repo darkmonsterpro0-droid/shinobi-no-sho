@@ -1,0 +1,53 @@
+{{!-- templates/hud/ataques.hbs — parte "ataques" do HUD (v2.18.0): Corpo a Corpo e A Distância, só com o nome da arma --}}
+{{!-- Regras: LB p. 257 (dano base), LB p. 263 (Golpear, Flanquear), LB p. 263–264 (Investida), LB p. 273 (camuflagem), GAS p. 98 (flanco no tabuleiro). --}}
+{{!-- A arma equipada na ficha define o botão (v2.15.0); desarmado mostra o ataque desarmado (com Punho de Ferro, quando houver). --}}
+<section class="hud-ataques" aria-label="{{localize "SHINOBI.Hud.Ataques"}}">
+  <h2>{{localize "SHINOBI.Hud.Ataques"}}</h2>
+
+  {{!-- v2.18.0 — Modo Investida armado (LB p. 263–264): o próximo ataque corporal consome o modo (+1 no acerto, −1 na defesa até o início do próximo turno). --}}
+  {{#if modoInvestida}}
+  <p class="aviso" role="alert">{{localize "SHINOBI.Hud.InvestidaArmada"}} {{modoInvestida.distancia}} m. {{localize "SHINOBI.Hud.InvestidaArmadaNota"}}</p>
+  <div class="item">
+    <button type="button" data-action="cancelarInvestida">{{localize "SHINOBI.Hud.InvestidaDesarmar"}}</button>
+  </div>
+  {{/if}}
+
+  {{!-- Flanqueado (LB p. 263; GAS p. 98): detecção automática pela posição dos tokens; a caixa manual continua como override. --}}
+  <div class="item">
+    <label><input type="checkbox" data-flanqueando {{#if flanqueado.flanqueado}}checked{{/if}}> {{localize "SHINOBI.Manobras.Flanqueando"}}</label>
+  </div>
+  {{#if flanqueado.flanqueado}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.FlanqueadoDetectado"}}{{#if flanqueado.parceiro}} {{flanqueado.parceiro}}{{/if}} — {{localize "SHINOBI.Hud.FlanqueadoEfeito"}}</p>
+  {{else}}
+  {{#if flanqueado.motivo}}<p class="ajuda">{{flanqueado.motivo}}</p>{{/if}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.FlanquearNota"}}</p>
+  {{/if}}
+
+  {{!-- Camuflagem em névoa (LB p. 273): o alvo mirado está numa região de névoa? --}}
+  {{#if camuflagemAlvo}}
+  {{#unless (eq camuflagemAlvo.tipo "nenhuma")}}
+  <p class="aviso" role="alert">{{localize "SHINOBI.Hud.Camuflagem"}}: {{camuflagemAlvo.alvoNome}} — {{#if (eq camuflagemAlvo.tipo "parcial")}}{{localize "SHINOBI.Hud.CamuflagemParcial"}}{{else}}{{localize "SHINOBI.Hud.CamuflagemTotal"}}{{/if}}{{#if camuflagemAlvo.distanciaM}} ({{camuflagemAlvo.distanciaM}} m){{/if}} — {{camuflagemAlvo.motivo}}</p>
+  {{#if camuflagemAlvo.precisaLocalizar}}
+  {{#unless camuflagemAlvo.localizado}}
+  <div class="item">
+    <button type="button" data-action="localizar">{{localize "SHINOBI.Hud.Localizar"}} (Procurar)</button>
+    <label><input type="checkbox" data-avisado-sensor> {{localize "SHINOBI.Hud.AvisadoSensor"}}</label>
+  </div>
+  {{else}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.AlvoLocalizado"}}</p>
+  {{/unless}}
+  {{/if}}
+  {{/unless}}
+  {{/if}}
+
+  <h3>{{localize "SHINOBI.Hud.CorpoACorpo"}}</h3>
+  <div class="ataques">
+    <button type="button" data-action="atacarCC">{{#if armaGolpear}}{{armaGolpear.name}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CC)</button>
+  </div>
+
+  <h3>{{localize "SHINOBI.Hud.Distancia"}}</h3>
+  <div class="ataques">
+    <button type="button" data-action="atacarCD" {{#if vetoMotivoDistancia}}disabled title="{{vetoMotivoDistancia}}"{{/if}}>{{#if armaDistancia}}{{armaDistancia.name}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CD)</button>
+  </div>
+  {{#if vetoMotivoDistancia}}<p class="ajuda">{{vetoMotivoDistancia}}</p>{{/if}}
+</section>

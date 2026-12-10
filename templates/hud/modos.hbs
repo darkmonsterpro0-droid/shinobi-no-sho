@@ -1,0 +1,77 @@
+{{!-- templates/hud/modos.hbs — parte "modos" do HUD (v2.18.0): aptidões/poderes ativáveis com benefícios temporários --}}
+{{!-- Regras: Sharingan LB p. 181–183; Byakugan LB p. 156–157; Hachimon Tonkou LB p. 202–207; Modo Eremita LB p. 239 e GAS p. 16–20; Juuinka H1 p. 54–56; Shikigami no Mai H1 p. 57–61; Jinchuuriki H1 p. 22 (só referência à parte dele). --}}
+{{!-- Só aparecem os modos que o ator tem; os benefícios valem enquanto o modo está ativo. --}}
+{{#if modos.length}}
+<section class="hud-modos" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
+  <h2>{{localize "SHINOBI.Hud.Modos"}}</h2>
+  <p class="ajuda">{{localize "SHINOBI.Hud.ModosNota"}}</p>
+  {{#each modos as |m|}}
+  <div class="item">
+    <span class="item-nome">{{m.nome}} ({{m.fonte}}){{#if m.ativo}} — <strong>{{localize "SHINOBI.Hud.ModoAtivo"}}</strong>{{else}} — {{localize "SHINOBI.Hud.ModoInativo"}}{{/if}}</span>
+    <span class="item-custo">{{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}}</span>
+  </div>
+  <p class="ajuda">{{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}</p>
+  {{#if (eq m.id "hachimon")}}
+  {{#if m.ativo}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.PortaoAtual"}}: {{m.portaoAtual}} · {{localize "SHINOBI.Hud.TurnosRestantes"}}: {{m.turnosRestantes}}</p>
+  {{else}}
+  <div class="item">
+    <label>{{localize "SHINOBI.Hud.Portao"}}
+      <select data-modo-nivel>
+        <option value="1">1 — Kaimon</option>
+        <option value="2">2 — Kyūmon</option>
+        <option value="3">3 — Seimon</option>
+        <option value="4">4 — Shōmon</option>
+        <option value="5">5 — Tomon</option>
+        <option value="6">6 — Keimon</option>
+        <option value="7">7 — Kyōmon</option>
+        <option value="8">8 — Shimon</option>
+      </select>
+    </label>
+    <span class="ajuda">{{localize "SHINOBI.Hud.HachimonNivel"}}: {{m.nivelPoder}}</span>
+  </div>
+  {{/if}}
+  {{/if}}
+  {{#if (eq m.id "modoEremita")}}
+  {{#if m.ativo}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.ChakraSenjutsu"}}: {{m.senjutsuAtual}}/{{m.senjutsuMax}}</p>
+  {{else}}
+  {{#if m.concentracao}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.ConcentracaoEremita"}}</p>
+  <div class="item">
+    <button type="button" data-action="modo" data-modo="modoEremita" data-acao="cancelarConcentracao">{{localize "SHINOBI.Hud.CancelarConcentracao"}}</button>
+  </div>
+  {{/if}}
+  {{/if}}
+  {{/if}}
+  {{#if (eq m.id "juuinka")}}
+  {{#if m.ativo}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.JuuinkaEstagio"}}: {{m.estagio}}</p>
+  {{else}}
+  <div class="item">
+    <label>{{localize "SHINOBI.Hud.JuuinkaEstagio"}}
+      <select data-modo-estagio>
+        <option value="1">Ichi</option>
+        {{#if m.temNi}}<option value="2">Ni</option>{{/if}}
+      </select>
+    </label>
+  </div>
+  {{/if}}
+  {{/if}}
+  {{#if (eq m.id "shikigamiNoMai")}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.PontosKami"}}: {{m.pkAtual}}/{{m.pkMax}}</p>
+  {{/if}}
+  {{#if (eq m.id "jinchuuriki")}}
+  <p class="ajuda">{{localize "SHINOBI.Hud.ModoJinchuurikiNota"}}</p>
+  {{else}}
+  <div class="item">
+    {{#if m.ativo}}
+    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="desativar">{{localize "SHINOBI.Hud.DesativarModo"}}</button>
+    {{else}}
+    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="ativar">{{localize "SHINOBI.Hud.AtivarModo"}}</button>
+    {{/if}}
+  </div>
+  {{/if}}
+  {{/each}}
+</section>
+{{/if}}

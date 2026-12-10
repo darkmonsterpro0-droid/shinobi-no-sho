@@ -1,11 +1,18 @@
 {{!-- templates/hud/condicoes.hbs — parte "condicoes" do HUD --}}
+{{!-- v2.18.0 — condições direcionadas (Fintado, Flanqueado, Agarrado, Assustado/Amedrontado/Aterrorizado, Fascinado — LB p. 263, 267–268, 275–277) mostram quem causou e para quem vale, com um botão de remover por efeito (um Fintado por jogador fica separado). O campo de origem abaixo vale ao marcar uma condição dirigida (ou usa o alvo marcado com T). --}}
 <section class="hud-condicoes" aria-label="{{localize "SHINOBI.Hud.Condicoes"}}">
   <h2>{{localize "SHINOBI.Hud.Condicoes"}}</h2>
   <p class="ajuda">{{localize "SHINOBI.Hud.CondicoesNota"}}</p>
+  <p class="ajuda"><label>{{localize "SHINOBI.Hud.CondicaoOrigem"}} <input type="text" data-condicao-origem placeholder="—"></label></p>
   <ul class="condicao-list">
     {{#each condicoes as |c|}}
     <li>
       <button type="button" class="condicao-chip{{#if c.ativa}} ativa{{/if}}" data-action="toggleCondicao" data-condicao="{{c.id}}" aria-pressed="{{c.ativa}}" title="{{c.efeito}}">{{c.nome}}{{#if c.ativa}} ✓{{/if}}</button>
+      {{#if c.dirigida}}
+      {{#each c.dirigidas as |d|}}
+      <span class="condicao-dirigida">{{d.nome}} — {{localize "SHINOBI.Hud.CondicaoPor"}} {{#each d.origens as |o|}}{{o.nome}}{{#unless @last}} + {{/unless}}{{/each}}{{#unless d.origens.length}}{{localize "SHINOBI.Hud.CondicaoOrigemDesconhecida"}}{{/unless}}{{#if d.beneficiario.nome}} · {{localize "SHINOBI.Hud.CondicaoPara"}} {{d.beneficiario.nome}}{{/if}} <button type="button" data-action="toggleCondicao" data-condicao="{{d.id}}" data-effect-id="{{d.effectId}}" title="{{localize "SHINOBI.Hud.CondicaoRemover"}}">✕</button></span>
+      {{/each}}
+      {{/if}}
     </li>
     {{/each}}
   </ul>

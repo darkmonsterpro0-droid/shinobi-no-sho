@@ -1330,3 +1330,39 @@
     grid-template-columns: repeat(2, 1fr);
   }
 }
+
+/* --- v2.18.0 — HUD reorganizado por ataque e por ação ---
+ * Grupos de manobras (h3) usam o subtítulo da seção; cada manobra
+ * (h4) é um título menor em negrito, sem filete, para não pesar a
+ * lista. A condição dirigida é texto pequeno cinza-escuro sob o chip
+ * (nunca só cor: o nome de quem causou e para quem vale está escrito).
+ * Os botões de ataque (Corpo a Corpo / A Distância) usam o mesmo
+ * .item das outras partes; o modo ativo usa a barra preta com texto
+ * branco, como o chip de condição ativo. */
+.shinobi-no-sho.combat-hud .hud-manobras h4 {
+  font-weight: 700;
+  font-size: 0.9rem;
+  margin: 10px 0 2px;
+}
+
+.shinobi-no-sho.combat-hud .condicao-dirigida {
+  display: block;
+  color: var(--hud-mudo);
+  font-size: 0.8rem;
+  margin-top: 2px;
+}
+
+.shinobi-no-sho.combat-hud .condicao-dirigida button {
+  min-height: 24px;
+  padding: 0 6px;
+  font-size: 0.8rem;
+}
+
+.shinobi-no-sho.combat-hud .hud-ataques .item,
+.shinobi-no-sho.combat-hud .hud-modos .item,
+.shinobi-no-sho.combat-hud .hud-nevoa .item {
+  background: var(--hud-branco);
+}
+
+/* O estado do modo vem em texto ("Ativo"/"Inativo") no nome do item —
+ * nunca só por cor. */

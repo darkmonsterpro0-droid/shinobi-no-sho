@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, PERITO_BONUS, TAMANHOS, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, PERITO_BONUS, TAMANHOS, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon } from "../config.mjs";
 
 const fields = foundry.data.fields;
 
@@ -571,9 +571,20 @@ export class ShinobiData extends BaseActorData {
 
     // Resumo derivado — lido pela ficha e pelo HUD, nunca editado no form.
     const vit = this.recursos.vitalidade.value ?? 0;
+    // v2.18.0 — Hachimon Tonkou ativo (LB p. 202–207): o bônus de Agi
+    // vale para o deslocamento (Acelerado dobra a Agi para o
+    // deslocamento; Super Acelerado também) e o Acelerado dá +2 na
+    // iniciativa (+4 com Super Acelerado). O bônus de Agi do portão
+    // NÃO entra na iniciativa (o livro não lista a iniciativa entre
+    // os usos do bônus). Interpretação documentada: a Agi efetiva
+    // para o deslocamento é (Agi + bônus) dobrada.
+    const modoHachimon = lerModos(this.parent ?? this).hachimon ?? null;
+    const portaoAberto = modoHachimon ? portaoHachimon(modoHachimon.nivel, modoHachimon.nivelPoder ?? 0) : null;
+    const agiDeslocamento = portaoAberto ? (at("agi") + portaoAberto.agi) * 2 : at("agi");
+    const bonusIniciativaHachimon = portaoAberto ? (portaoAberto.condicao === "superAcelerado" ? 4 : 2) : 0;
     this.derivados = {
-      deslocamento: Math.max(1, 10 + Math.ceil(at("agi") / 2) + (resiliencia ? -5 : 0)),
-      iniciativaBonus: at("agi") + (this.pericias?.prontidao?.valor ?? 0),
+      deslocamento: Math.max(1, 10 + Math.ceil(agiDeslocamento / 2) + (resiliencia ? -5 : 0)),
+      iniciativaBonus: at("agi") + (this.pericias?.prontidao?.valor ?? 0) + bonusIniciativaHachimon,
       limitePoderPericia: limite,
       maxAtributo: nc,
       atributoMinimo: pontos.atributoMinimo,

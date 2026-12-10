@@ -1,0 +1,20 @@
+{{!-- templates/hud/nevoa.hbs — parte "nevoa" do HUD (v2.18.0): configuração de regiões de névoa — SÓ O MESTRE --}}
+{{!-- Regras: LB p. 273 (camuflagem parcial 25% / total 50%, teste de localização LB p. 41) e LB p. 111 (névoa do Suiton: Nv 2 parcial além de 1 m; Nv 5 parcial até 1 m, total além). --}}
+{{!-- O Foundry v14 não tem um comportamento de região para névoa: a marcação vive nas flags da Region (shinobi-no-sho.nevoa.nivel). --}}
+{{#if regioesNevoa}}
+<section class="hud-nevoa" aria-label="{{localize "SHINOBI.Hud.Nevoa"}}">
+  <h2>{{localize "SHINOBI.Hud.Nevoa"}}</h2>
+  <p class="ajuda">{{localize "SHINOBI.Hud.NevoaNota"}}</p>
+  <ul class="item-list">
+    {{#each regioesNevoa as |r|}}
+    <li class="item">
+      <span class="item-nome">{{r.nome}}</span>
+      <span class="item-custo">{{#if (eq r.nivel 2)}}{{localize "SHINOBI.Hud.NevoaNv2"}}{{else if (eq r.nivel 5)}}{{localize "SHINOBI.Hud.NevoaNv5"}}{{else}}{{localize "SHINOBI.Hud.NevoaNenhuma"}}{{/if}}</span>
+      <button type="button" data-action="nevoaRegiao" data-regiao-id="{{r.id}}" data-nivel="2">{{localize "SHINOBI.Hud.NevoaNv2"}}</button>
+      <button type="button" data-action="nevoaRegiao" data-regiao-id="{{r.id}}" data-nivel="5">{{localize "SHINOBI.Hud.NevoaNv5"}}</button>
+      <button type="button" data-action="nevoaRegiao" data-regiao-id="{{r.id}}" data-nivel="0">{{localize "SHINOBI.Hud.NevoaRemover"}}</button>
+    </li>
+    {{/each}}
+  </ul>
+</section>
+{{/if}}

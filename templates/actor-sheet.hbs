@@ -420,12 +420,7 @@
     {{else}}
       <p>{{localize "SHINOBI.SemTalentos"}}</p>
     {{/if}}
-    <h3>{{localize "SHINOBI.AptidoesBonus"}}</h3>
-    <ul class="combate-resumo">
-      <li>CC {{localize "SHINOBI.ComAcuidade"}}: {{#if bonusAptidoes.ccAcuidade}}{{bonusAptidoes.ccAcuidade}}{{else}}—{{/if}} · ESQ {{localize "SHINOBI.ComReflexos"}}: +{{bonusAptidoes.esquiva}} · LM {{localize "SHINOBI.ComIntuicao"}}: +{{bonusAptidoes.lm}} · {{localize "SHINOBI.Iniciativa"}} {{localize "SHINOBI.ComDiligente"}}: +{{bonusAptidoes.iniciativa}}</li>
-      <li>{{localize "SHINOBI.Deslocamento"}} {{localize "SHINOBI.ComVelocista"}}: {{#if bonusAptidoes.deslocamentoVelocista}}{{bonusAptidoes.deslocamentoVelocista}} m{{else}}—{{/if}} · {{localize "SHINOBI.DanoArmaDesarmado"}} ({{localize "SHINOBI.PunhoDeFerro"}}): +{{bonusAptidoes.danoArmaDesarmado}} · {{localize "SHINOBI.AtaquesOportunos"}}: {{bonusAptidoes.ataquesOportunos}} / {{localize "SHINOBI.Rodada"}} · {{localize "SHINOBI.DanoExtra"}}: +{{bonusAptidoes.danoExtra}} · {{localize "SHINOBI.Bloqueio"}} ({{localize "SHINOBI.BloqueioAmbidestro"}}): +{{bonusAptidoes.bloqueioAmbidestro}}</li>
-    </ul>
-
+    {{!-- v2.18.0 — o resumo "Bônus efetivos das aptidões" saiu daqui por decisão do usuário: basta as aptidões funcionarem. Os bônus continuam sendo aplicados nos cálculos e nas rolagens (bonusAptidoes(), module/documents.mjs) — só a exibição do resumo foi removida. --}}
     <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.aptidoes-combate">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.AptidoesCombateCatalogo"}}</button></p>
 
     <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.saika-ikki">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.AptidoesRestritasSaika"}}</button></p>
@@ -671,7 +666,7 @@
     {{#if condicoesAtivas.length}}
     <h3>{{localize "SHINOBI.CondicoesAtivas"}}</h3>
     <ul>
-      {{#each condicoesAtivas as |efeito|}}<li>{{efeito.name}}</li>{{/each}}
+      {{#each condicoesAtivas as |efeito|}}<li>{{efeito.name}}{{#if efeito.dirigido}} — {{localize "SHINOBI.Hud.CondicaoPor"}} {{#each efeito.origens as |o|}}{{o.nome}}{{#unless @last}} + {{/unless}}{{/each}}{{#if efeito.beneficiario.nome}} · {{localize "SHINOBI.Hud.CondicaoPara"}} {{efeito.beneficiario.nome}}{{/if}}{{/if}}</li>{{/each}}
     </ul>
     {{/if}}
 

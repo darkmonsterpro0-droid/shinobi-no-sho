@@ -19,7 +19,8 @@
     </label>
   </div>
   <div class="item">
-    <button type="button" data-action="invocar" {{#if kuchiyose.semChakra}}disabled{{/if}} {{#unless kuchiyose.usosRestantes}}disabled{{/unless}}>{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>
+    {{!-- v2.18.0 — com o modo Investida armado, Invocar é vetado (a invocação é um poder, LB p. 224; a Investida não combina com técnicas, LB p. 263–264). --}}
+    <button type="button" data-action="invocar" {{#if kuchiyose.semChakra}}disabled{{/if}} {{#unless kuchiyose.usosRestantes}}disabled{{/unless}}{{#if vetoMotivoInvocar}}disabled title="{{vetoMotivoInvocar}}"{{/if}}>{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>
   </div>
   <p class="ajuda">{{localize "SHINOBI.Hud.ComandarParceiroNota"}}</p>
 </section>

@@ -21,7 +21,8 @@
     <ul>
       {{#each m.dispositivos as |d|}}
       <li>{{d.nome}} ({{d.slot}}) — {{localize "SHINOBI.Kugutsu.DanoArma"}} {{d.danoArma}}{{#if d.usos}} · {{d.cargas}}/{{d.usos}} {{localize "SHINOBI.Kugutsu.Usos"}}{{/if}}{{#if d.robusto}} · {{localize "SHINOBI.Kugutsu.Robusto"}}{{/if}}
-        <button type="button" data-action="atacarMarionete" data-marionete-id="{{m.id}}" data-dispositivo-id="{{d.id}}" {{#unless m.conectada}}disabled{{/unless}} {{#if m.inutilizavel}}disabled{{/if}}>{{localize "SHINOBI.Kugutsu.Atacar"}}</button>
+        {{!-- v2.18.0 — com o modo Investida armado, o ataque da marionete é vetado (a marionete não pode usar a Investida, H2 p. 101–102). --}}
+        <button type="button" data-action="atacarMarionete" data-marionete-id="{{m.id}}" data-dispositivo-id="{{d.id}}" {{#unless m.conectada}}disabled{{/unless}} {{#if m.inutilizavel}}disabled{{/if}}{{#if ../../vetoMotivoMarionete}}disabled title="{{../../vetoMotivoMarionete}}"{{/if}}>{{localize "SHINOBI.Kugutsu.Atacar"}}</button>
       </li>
       {{/each}}
     </ul>

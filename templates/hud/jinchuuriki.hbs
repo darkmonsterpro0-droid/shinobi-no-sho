@@ -14,7 +14,7 @@
   <h3>{{localize "SHINOBI.TecnicasGerais"}}</h3>
   {{#each jinchuuriki.tecnicas as |t|}}
   <div class="item">
-    <button type="button" data-action="{{t.id}}" {{#unless t.disponivel}}disabled{{/unless}}>{{t.nome}} — {{t.fonte}}{{#if t.custo}} ({{t.custo}} chakra){{/if}}{{#unless t.disponivel}} (Nv {{t.nivelMin}}){{/unless}}</button>
+    <button type="button" data-action="{{t.id}}" {{#unless t.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito t.id)}}disabled title="{{lookup ../vetoEfeito t.id}}"{{/if}}>{{t.nome}} — {{t.fonte}}{{#if t.custo}} ({{t.custo}} chakra){{/if}}{{#unless t.disponivel}} (Nv {{t.nivelMin}}){{/unless}}</button>
     {{#if (eq t.id "bracoChakra")}}
     <label>{{localize "SHINOBI.Hud.Bracos"}} <input type="number" data-bracos min="1" max="10" step="1" value="1"></label>
     <label><input type="checkbox" data-tamanho> {{localize "SHINOBI.Hud.AumentoTamanho"}}</label>
@@ -30,7 +30,7 @@
   <h3>{{localize "SHINOBI.EfeitosExclusivos"}}</h3>
   {{#each jinchuuriki.efeitos as |e|}}
   <div class="item">
-    <button type="button" data-action="{{e.id}}" {{#unless e.disponivel}}disabled{{/unless}}>{{e.nome}} — {{e.acao}}{{#if e.custoChakra}} ({{e.custoChakra}} chakra){{/if}}{{#unless e.disponivel}} (Nv {{e.nivelMin}}){{/unless}}</button>
+    <button type="button" data-action="{{e.id}}" {{#unless e.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito e.id)}}disabled title="{{lookup ../vetoEfeito e.id}}"{{/if}}>{{e.nome}} — {{e.acao}}{{#if e.custoChakra}} ({{e.custoChakra}} chakra){{/if}}{{#unless e.disponivel}} (Nv {{e.nivelMin}}){{/unless}}</button>
   </div>
   {{/each}}
   <div class="item">

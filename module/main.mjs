@@ -111,19 +111,23 @@ Hooks.once("ready", () => {
   // HUD de combate: re-renderiza só a parte afetada quando o Actor muda.
   Hooks.on("updateActor", (actor) => {
     if (CombatHud.instance?.actor?.id === actor.id) {
-      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes"] });
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes"] });
     }
   });
 
   // Nova rodada: as ações do turno voltam (LB p. 254–255 — ações são
   // recebidas no início de cada rodada). Kawarimi só volta numa cena
-  // nova (1×/cena, LB p. 123–125).
+  // nova (1×/cena, LB p. 123–125). v2.18.0 — no início do turno do
+  // ator do HUD, a penalidade da Investida termina, a concentração
+  // do Modo Eremita se completa e o portão Hachimon perde 1 turno
+  // (ver CombatHud.sincronizarTurno).
   Hooks.on("updateCombat", (combat) => {
     if (!CombatHud.instance) return;
     if (!combat?.active) {
       CombatHud.instance.resetarCena();
     } else {
       CombatHud.instance.sincronizarRodada(combat.round);
+      CombatHud.instance.sincronizarTurno(combat);
     }
     CombatHud.instance.render({ parts: ["turno"] });
   });

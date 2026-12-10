@@ -17,9 +17,10 @@
         {{#if arma.danificada}} · {{localize "SHINOBI.Hud.ArmaDanificadaNota"}}{{/if}}
       </li>
       <li class="item">
-        <button type="button" data-action="dispararArmaFogo" data-item-id="{{arma.id}}" {{#unless arma.carregada}}disabled{{/unless}}>{{localize "SHINOBI.Disparar"}} (CD {{arma.cdEfetiva}})</button>
+        {{!-- v2.18.0 — com o modo Investida armado, o Tiro é vetado (o ataque da Investida é corpo a corpo, LB p. 263–264). --}}
+        <button type="button" data-action="dispararArmaFogo" data-item-id="{{arma.id}}" {{#unless arma.carregada}}disabled{{/unless}}{{#if ../vetoMotivoDistancia}}disabled title="{{../vetoMotivoDistancia}}"{{/if}}>{{localize "SHINOBI.Disparar"}} (CD {{arma.cdEfetiva}})</button>
         {{#if ../temMiraVital}}
-        <button type="button" data-action="dispararArmaFogo" data-item-id="{{arma.id}}" data-mira-vital="true" {{#unless arma.carregada}}disabled{{/unless}}>{{localize "SHINOBI.DispararMiraVital"}}</button>
+        <button type="button" data-action="dispararArmaFogo" data-item-id="{{arma.id}}" data-mira-vital="true" {{#unless arma.carregada}}disabled{{/unless}}{{#if ../vetoMotivoDistancia}}disabled title="{{../vetoMotivoDistancia}}"{{/if}}>{{localize "SHINOBI.DispararMiraVital"}}</button>
         {{/if}}
         <button type="button" data-action="recarregarArmaFogo" data-item-id="{{arma.id}}" {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.Recarregar"}}</button>
         <button type="button" data-action="recargaRapida" data-item-id="{{arma.id}}" {{#unless ../temSaqueRapido}}disabled{{/unless}} {{#unless ../temUsarPolvora}}disabled{{/unless}} {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.RecargaRapida"}}</button>

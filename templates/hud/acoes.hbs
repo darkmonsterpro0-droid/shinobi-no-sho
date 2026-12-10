@@ -10,11 +10,7 @@
   </div>
   <p class="ajuda">{{localize "SHINOBI.Hud.AcoesNota"}}</p>
 
-  <h3>{{localize "SHINOBI.Hud.Ataques"}}</h3>
-  <div class="ataques">
-    <button type="button" data-action="atacarCC">{{localize "SHINOBI.Golpear"}} (CC){{#if armaGolpear}} — {{armaGolpear.name}}{{/if}}</button>
-    <button type="button" data-action="atacarCD">{{localize "SHINOBI.AtaqueDistancia"}} (CD){{#if armaDistancia}} — {{armaDistancia.name}}{{/if}}</button>
-  </div>
+  {{!-- v2.18.0 — os ataques vivem na parte "ataques" (Corpo a Corpo / A Distância, só com o nome da arma). --}}
 
   <h3>{{localize "SHINOBI.Hud.Defesas"}}</h3>
   <p class="ajuda">{{localize "SHINOBI.Hud.EsquivaNota"}}: Dif {{difEsquiva}} (9 + ESQ) — {{localize "SHINOBI.Hud.EsquivaSemTeste"}}</p>
