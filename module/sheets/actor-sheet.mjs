@@ -160,9 +160,20 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       : { tem: false };
     // v2.15.0 — Equipamentos enriquecidos com `ehArma` (a caixa
     // "Equipada" só aparece nas armas — ver Golpear).
+    // v2.20.0 — Aba dividida como o livro (LB cap. 6; GAS p. 56–60):
+    // Armas, Armaduras e Trajes, Itens e Serviços — cada linha exibe
+    // inline os dados principais do item (ver resumoEquipamento()).
+    // Armas de fogo e ferramentas já tinham seção própria e resumo
+    // inline (v1.2.0/v1.3.0). `equipamentos` continua com todos os
+    // itens (a conta de compartimentos abaixo usa a lista completa).
     context.equipamentos = this.actor.items.filter((i) => i.type === "equipamento").map((item) => ({
-      item, ehArma: this.actor.ehArmaCorpoACorpo(item) || this.actor.ehArmaDistancia(item)
+      item, ehArma: this.actor.ehArmaCorpoACorpo(item) || this.actor.ehArmaDistancia(item),
+      resumo: this.actor.resumoEquipamento(item)
     }));
+    const grupoEquipamento = (secao) => context.equipamentos.filter((e) => e.resumo.secao === secao);
+    context.equipamentosArmas = grupoEquipamento("armas");
+    context.equipamentosArmaduras = grupoEquipamento("armaduras");
+    context.equipamentosItens = grupoEquipamento("itens");
     context.talentos = this.actor.items.filter((i) => i.type === "talento");
     // v1.2.0 — Armas de Fogo (GAS p. 56–58): armas da ficha
     // enriquecidas com o detalhe (alcance efetivo, dano, manuseio,

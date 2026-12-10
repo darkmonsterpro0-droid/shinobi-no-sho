@@ -42,8 +42,23 @@
 
   <h3>{{localize "SHINOBI.Hud.CorpoACorpo"}}</h3>
   <div class="ataques">
-    <button type="button" data-action="atacarCC">{{#if armaGolpear}}{{armaGolpear.name}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CC)</button>
+    <button type="button" data-action="atacarCC">{{#if armaGolpear}}{{armaGolpear.name}}{{else}}{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}}{{/if}} (CC)</button>
   </div>
+  {{!-- v2.20.0 — Forma desarmada em uso (sem arma equipada): o ataque
+       desarmado reflete o modificador — Juuken, Potência da Besta ou
+       Nekozume — em vez do desarmado básico (LB p. 157–158; H1 p. 26;
+       GAS p. 100). O seletor só aparece com mais de uma forma; a
+       troca das garras cobra os 4 de chakra da ativação (sustentado).
+       --}}
+  {{#unless armaGolpear}}
+  {{#if temMaisDeUmDesarmado}}
+  <p class="ajuda"><label>{{localize "SHINOBI.Hud.AtaqueDesarmado"}}
+    <select data-ataque-desarmado>
+      {{#each ataquesDesarmados as |f|}}<option value="{{f.id}}" {{#if (eq f.id ../ataqueDesarmado.id)}}selected{{/if}}>{{f.nome}} — {{localize "SHINOBI.DanoBase"}} {{f.danoBase}}{{#if f.custoChakra}} · {{f.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}</option>{{/each}}
+    </select></label></p>
+  {{/if}}
+  {{#if ataqueDesarmado.nota}}<p class="ajuda">{{ataqueDesarmado.nota}} ({{ataqueDesarmado.fonte}})</p>{{/if}}
+  {{/unless}}
 
   <h3>{{localize "SHINOBI.Hud.Distancia"}}</h3>
   <div class="ataques">

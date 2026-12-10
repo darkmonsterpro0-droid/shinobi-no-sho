@@ -254,7 +254,8 @@
       "NevoaNv2": "Névoa Nv 2",
       "NevoaNv5": "Névoa Nv 5",
       "NevoaNenhuma": "Sem névoa",
-      "NevoaRemover": "Remover névoa"
+      "NevoaRemover": "Remover névoa",
+      "AtaqueDesarmado": "Ataque desarmado"
     },
     "Idade": "Idade",
     "Iniciativa": "Iniciativa",
@@ -330,7 +331,6 @@
     "RyosGuardados": "Ryos Guardados",
     "SelosMao": "Exige selos de mão",
     "SemChakra": "Sem Chakra",
-    "SemEquipamentos": "Nenhum equipamento ainda.",
     "SemJutsus": "Nenhum jutsu ainda. Arraste um jutsu do compêndio para cá.",
     "SemTalentos": "Nenhum talento ainda.",
     "Sensor": "Sensor",
@@ -375,6 +375,7 @@
     "Tipo": "Tipo",
     "Vila": "Vila",
     "Vitalidade": "Vitalidade",
+    "Voo": "Voo",
     "Manobras": {
       "Avaliar": "Avaliar",
       "AvaliarPercepcao": "Avaliar (Percepção) — Dif 18",
@@ -643,7 +644,23 @@
     "Token": "Token",
     "DispositivoCatalogo": "Dispositivo Kugutsu do catálogo (id)",
     "DispositivoNota": "Dispositivo Kugutsu (H2 p. 92–96; tabela p. 103): ao soltar na ficha da marionete ele é instalado — não fica como item. O custo do slot é Leve 10 / Padrão 20 / Pesado 30 Ryos (H2 p. 91).",
-    "Curiosidades": "Curiosidades"
+    "Curiosidades": "Curiosidades",
+    "ArmadurasTrajes": "Armaduras e Trajes",
+    "Armas": "Armas",
+    "AsasCriadas": "Asas do Anjo de Papel criadas",
+    "CoracoesJiongu": "Corações do Jiongu",
+    "Critico": "Crítico",
+    "Gastar": "Gastar",
+    "ItensServicos": "Itens e Serviços",
+    "PontosKujaku": "Pontos de Saúde Kujaku",
+    "QueimarCalorias": "Queimar calorias (2 Vit = 1 chakra)",
+    "RecolherAsas": "Recolher as asas",
+    "Recuperar": "Recuperar",
+    "RecursosExtras": "Recursos Extras",
+    "SemArmaduras": "Nenhuma armadura ou traje ainda.",
+    "SemArmas": "Nenhuma arma ainda.",
+    "SemItensServicos": "Nenhum item ou serviço ainda.",
+    "Usar": "Usar"
   },
   "TYPES": {
     "Actor": {

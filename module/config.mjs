@@ -2789,6 +2789,19 @@ export function danoArmaPotenciaBesta(nivel) {
 }
 
 /**
+ * v2.20.0 — Dano de Arma do Juuken (LB p. 157–158): 1 por padrão;
+ * Juuken 4 → 2; 5 → 3; 6 → 4 (máximo). Dano base do ataque corporal
+ * na postura Juuken = (Destreza ÷ 2) + Dano de Arma. Só vale com o
+ * Byakugan ativo (o poder exige Byakugan — ver ataqueDesarmado()).
+ */
+export function danoArmaJuuken(nivel) {
+  if (nivel >= 6) return 4;
+  if (nivel === 5) return 3;
+  if (nivel === 4) return 2;
+  return 1;
+}
+
+/**
  * Bônus de dano da Potência da Besta Maior (Modo Bijuu, H1 p. 22):
  * 1/2 do bônus de Força do Manto Bijuu por número de caudas.
  * Interpretação (ver BJ15): metade do bônus (arredondada para

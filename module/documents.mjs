@@ -142,7 +142,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosAcimaDoNivel, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, TAMANHOS, tamanhoPorId, ajustesTamanho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosAcimaDoNivel, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, TAMANHOS, tamanhoPorId, ajustesTamanho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
 export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotalBijuu as temControleTotal, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI };
@@ -397,6 +397,70 @@ export class ShinobiActor extends Actor {
     if (!this.podeGastarChakra(custo)) return false;
     await this.update({ "system.recursos.chakra.value": this.system.recursos.chakra.value - custo });
     return true;
+  }
+
+  /**
+   * v2.20.0 — Paga um custo em Vitalidade DIRETO (sem passar pela
+   * Absorção): custos não são dano — a Absorção da armadura só absorve
+   * dano de ataque (LB p. 135–136). Usado pela Corpulência Akimichi
+   * (LB p. 150–151: 2 Vit por 1 chakra). Retorna false sem alterar
+   * nada se a Vitalidade não bastar (mesmo padrão de gastarChakra).
+   */
+  async pagarVitalidade(valor) {
+    const atual = this.system.recursos.vitalidade.value ?? 0;
+    if (atual < valor) return false;
+    await this.update({ "system.recursos.vitalidade.value": atual - valor });
+    return true;
+  }
+
+  /**
+   * v2.20.0 — Debita um recurso especial (ps, pk, senjutsu, kujaku,
+   * jiongu) ou o Recurso Extra genérico, pelo `id`. Retorna false sem
+   * alterar nada se o recurso não bastar (o chamador avisa). O HUD
+   * usa este método para os custos em PK dos efeitos Kamijutsu
+   * (H1 p. 59–61) e para os botões −/+ dos recursos extras.
+   */
+  async gastarRecursoEspecial(id, quantidade) {
+    const chave = id === "recursoExtra" ? "recursoExtra" : id;
+    const atual = chave === "recursoExtra"
+      ? (this.system.recursos.recursoExtra.value ?? 0)
+      : (this.system.recursosEspeciais?.[chave]?.value ?? 0);
+    if (atual < quantidade) return false;
+    const caminho = chave === "recursoExtra"
+      ? "system.recursos.recursoExtra.value"
+      : `system.recursosEspeciais.${chave}.value`;
+    await this.update({ [caminho]: atual - quantidade });
+    return true;
+  }
+
+  /**
+   * v2.20.0 — Ajusta um recurso extra em `delta` (botões −/+ do HUD),
+   * travado entre 0 e o máximo. Não devolve nada além do novo valor.
+   * Recurso Extra genérico usa o id "recursoExtra".
+   */
+  async ajustarRecursoEspecial(id, delta) {
+    const chave = id === "recursoExtra" ? "recursoExtra" : id;
+    const rec = chave === "recursoExtra"
+      ? this.system.recursos.recursoExtra
+      : this.system.recursosEspeciais?.[chave];
+    if (!rec) return null;
+    const novo = Math.max(0, Math.min(rec.max ?? 0, (rec.value ?? 0) + delta));
+    const caminho = chave === "recursoExtra"
+      ? "system.recursos.recursoExtra.value"
+      : `system.recursosEspeciais.${chave}.value`;
+    await this.update({ [caminho]: novo });
+    return novo;
+  }
+
+  /**
+   * v2.20.0 — Tem a Corpulência (Akimichi, LB p. 150–151)? Mesma
+   * convenção das ativações automáticas do sistema (ATIVACOES_
+   * RESTRITAS, em: "cla", sinal: "Akimichi"): o clã Akimichi ativa.
+   * O jogador opta por usar o pagamento em Vitalidade a cada técnica
+   * (toggle no HUD) — nada é debitado sozinho.
+   */
+  temCorpulencia() {
+    return this.ativacoesAutomaticas().restritas.some((a) => a.id === "corpulencia" && a.ativo);
   }
 
   /**
@@ -776,10 +840,115 @@ export class ShinobiActor extends Actor {
     return { ok: true, novo };
   }
 
+  /**
+   * v2.20.0 — Estado dos efeitos Kamijutsu com duração ou sequência
+   * (flags "shinobi-no-sho"): anjoDePapelVoar (asas criadas, H1
+   * p. 59), emissarioDivinoEstagio (0/1/2, H1 p. 59–60) e vooRapido
+   * (a próxima Corrida usa Espírito — consumido no uso).
+   */
+  _flagKami(chave, padrao = null) {
+    return this.flags?.["shinobi-no-sho"]?.[chave] ?? padrao;
+  }
+  async _gravarFlagKami(chave, valor) {
+    await this.update({ [`flags.shinobi-no-sho.${chave}`]: valor });
+    return valor;
+  }
+
+  /**
+   * v2.20.0 — Usa um sub-efeito Kami Ninpou com custo em Pontos Kami
+   * (H1 p. 59–61). Os custos vivem no catálogo (efeitos-hijutsu.mjs,
+   * campo `custosPk`, gerado de pesquisa-v280-b.json).
+   * - anjoDePapel / voar (2 PK, ação parcial): cria as asas, com
+   *   perícia Voo = Espírito (o livro permite Arte como perícia-chave
+   *   do Kami Ninpou — o sistema usa Espírito, padrão; Arte fica a
+   *   cargo do mestre). Duração Sustentada: flag anjoDePapelVoar.
+   * - anjoDePapel / vooRapido (1 PK): exige as asas criadas; a
+   *   próxima Corrida usa Espírito no lugar de Atletismo (flag
+   *   vooRapido, consumida em rollCorrida).
+   * - shikigamiNoMaiNivel2 / afastarSeguro (4 PK, ação livre).
+   * - emissarioDivino / primeiroEstagio (10 PK, ação completa) e
+   *   segundoEstagio (12 PK, ação completa), em sequência — o 2º
+   *   exige o 1º; explosaoFinal (0 PK, ação padrão) exige o 2º e
+   *   encerra a sequência. A interrupção entre estágios (o livro
+   *   desfaz a técnica) é tratada pelo mestre.
+   * Os demais pré-requisitos (Shikigami no Mai, Fuuinjutsu 8, etc.)
+   * vivem no texto do efeito e na ficha — o sistema só verifica o
+   * nível do Kamijutsu, como os outros efeitos (só aviso, nunca
+   * bloqueio, salvo o custo em PK, que é débito de recurso).
+   * @returns {{ok:boolean, motivo?:string, sub?:object}}
+   */
+  async usarEfeitoPk(efeitoId, subId) {
+    const efeito = efeitosDeHijutsu("kamijutsu").find((e) => e.id === efeitoId);
+    const sub = efeito?.custosPk?.find((s) => s.id === subId);
+    if (!efeito || !sub) return { ok: false, motivo: "Efeito Kami Ninpou não encontrado." };
+    const kami = this.hijutsus().find((i) => (i.name ?? "").trim().toLowerCase() === "kamijutsu");
+    const nivelKami = kami?.system?.nivel ?? 0;
+    if (typeof efeito.nivel === "number" && nivelKami < efeito.nivel) {
+      return { ok: false, motivo: `${efeito.nome} exige Kamijutsu Nv ${efeito.nivel} (H1 p. 59–61).` };
+    }
+    if (subId === "vooRapido" && !this._flagKami("anjoDePapelVoar")) {
+      return { ok: false, motivo: "Voo Rápido exige as asas do Anjo de Papel criadas (use Voar antes — H1 p. 59)." };
+    }
+    if (subId === "segundoEstagio" && this._flagKami("emissarioDivinoEstagio", 0) !== 1) {
+      return { ok: false, motivo: "O Segundo Estágio exige o Primeiro Estágio concluído (H1 p. 59–60)." };
+    }
+    if (subId === "explosaoFinal" && this._flagKami("emissarioDivinoEstagio", 0) !== 2) {
+      return { ok: false, motivo: "A Explosão Final exige o Segundo Estágio concluído (H1 p. 59–60)." };
+    }
+    if (sub.custoPk > 0 && !(await this.gastarRecursoEspecial("pk", sub.custoPk))) {
+      return { ok: false, motivo: `Pontos Kami insuficientes: ${sub.nome} custa ${sub.custoPk} PK (H1 p. 59–61).` };
+    }
+    if (subId === "voar") await this._gravarFlagKami("anjoDePapelVoar", true);
+    if (subId === "vooRapido") await this._gravarFlagKami("vooRapido", true);
+    if (subId === "primeiroEstagio") await this._gravarFlagKami("emissarioDivinoEstagio", 1);
+    if (subId === "segundoEstagio") await this._gravarFlagKami("emissarioDivinoEstagio", 2);
+    if (subId === "explosaoFinal") await this._gravarFlagKami("emissarioDivinoEstagio", 0);
+    const vooNivel = this.atributo("esp");
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `${sub.nome} — ${efeito.nome} (Kami Ninpou)`,
+      content: `<p>${sub.descricao}</p><p>Custo: <strong>${sub.custoPk} Pontos Kami</strong> · Ação: ${sub.acao ?? "ver texto"} · Fonte: ${efeito.fonte}.</p>${subId === "voar" ? `<p>Asas criadas — perícia Voo nível ${vooNivel} (Espírito; o livro permite Arte como perícia-chave do Kami Ninpou — o mestre aplica Arte no lugar, se for o caso).</p>` : ""}${subId === "vooRapido" ? `<p>A próxima manobra Corrida usa Espírito (${vooNivel}) no lugar de Atletismo.</p>` : ""}`,
+      flags: { "shinobi-no-sho": { tipo: "efeitoPk", efeitoId, subId, custoPk: sub.custoPk } },
+      messageMode: "public"
+    });
+    return { ok: true, sub };
+  }
+
+  /**
+   * v2.20.0 — Recolhe as asas do Anjo de Papel (encerra o efeito
+   * sustentado, sem custo — o livro não define ação nem custo para
+   * encerrar um efeito sustentado).
+   */
+  async recolherAsas() {
+    if (!this._flagKami("anjoDePapelVoar")) return { ok: false, motivo: "As asas do Anjo de Papel não estão criadas." };
+    await this._gravarFlagKami("anjoDePapelVoar", false);
+    return { ok: true };
+  }
+
+  /** v2.20.0 — Estado dos efeitos Kamijutsu com duração/sequência, para o HUD. */
+  estadoKami() {
+    return {
+      voar: !!this._flagKami("anjoDePapelVoar"),
+      vooRapido: !!this._flagKami("vooRapido"),
+      emissarioEstagio: this._flagKami("emissarioDivinoEstagio", 0) ?? 0,
+      vooNivel: this.atributo("esp")
+    };
+  }
+
   /** Corrida (LB p. 38, perícia Atletismo): com uma ação completa, teste de Atletismo; o deslocamento aumenta em 1 m por ponto do resultado. Retorna {res, resultado, distancia}. */
-  async rollCorrida() {
+  /**
+   * Corrida (LB p. 38): teste de Atletismo; deslocamento + resultado.
+   * v2.20.0 — Voo Rápido (H1 p. 59): com a flag vooRapido (1 PK pago
+   * em usarEfeitoPk), a Corrida usa Espírito no lugar de Atletismo;
+   * a flag é consumida no uso (vale uma manobra Corrida).
+   */
+  async rollCorrida({ usarEspirito = false } = {}) {
     const deslocamento = this.system.derivados?.deslocamento ?? 10;
-    const res = await this.rollTeste(this.pericia("atletismo"), "Corrida (Atletismo)", null);
+    const vooRapido = usarEspirito || !!this._flagKami("vooRapido");
+    if (vooRapido) await this._gravarFlagKami("vooRapido", false);
+    const nivelTeste = vooRapido ? this.atributo("esp") : this.pericia("atletismo");
+    const rotulo = vooRapido ? "Corrida (Espírito — Voo Rápido, H1 p. 59)" : "Corrida (Atletismo)";
+    const res = await this.rollTeste(nivelTeste, rotulo, null);
     const resultado = res.roll?.total ?? 0;
     const distancia = deslocamento + resultado;
     await ChatMessage.create({
@@ -1054,9 +1223,14 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn("Dano de Arma da Garra Felina para Aoi Katon 7+: não consta no livro (GAS p. 100) — o mestre decide.");
       return null;
     }
-    if (!(await this.gastarChakra(4))) {
-      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
-      return null;
+    // v2.20.0 — Se as garras já são a forma desarmada em uso (ativadas
+    // pelo seletor do HUD, com os 4 de chakra já pagos), o ataque não
+    // cobra de novo: o efeito é sustentado (GAS p. 100).
+    if (this.ataqueDesarmado().id !== "nekozume") {
+      if (!(await this.gastarChakra(4))) {
+        ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+        return null;
+      }
     }
     const danoBase = danoArma + Math.ceil(this.atributo("esp") / 2);
     const res = await this.rollAtaque("cc", { difAlvo: this._difAlvoMirado(), danoBase, label: "Nekozume (Garras de Gato)", poder: "Aoi Katon", tipoDano: "Corte" });
@@ -1773,6 +1947,113 @@ export class ShinobiActor extends Actor {
   danoArmaDesarmado() { return this.bonusAptidoes().danoArmaDesarmado; }
 
   /**
+   * v2.20.0 — O poder Juuken do personagem (Hyuuga, LB p. 157–158),
+   * como item de jutsu ou hijutsu criado na ficha (não há item de
+   * compêndio para o poder). Devolve { item, nivel } ou null.
+   */
+  juuken() {
+    const item = this.items.find((i) => (i.type === "jutsu" || i.type === "hijutsu") && (i.name ?? "").trim().toLowerCase() === "juuken") ?? null;
+    if (!item) return null;
+    return { item, nivel: item.system?.nivel ?? item.system?.nivelUsado ?? 0 };
+  }
+
+  /**
+   * v2.20.0 — Formas de ataque desarmado disponíveis para o personagem.
+   * O desarmado básico é sempre possível; as outras formas mudam o
+   * cálculo de dano conforme o livro e são mutuamente exclusivas — o
+   * Punho de Ferro NÃO se soma a elas (LB p. 58–60: "Não vale para
+   * ataques desarmados com dano de arma próprio (ex.: Juuken, Potência
+   * da Besta do Jinchuuriki)").
+   * - basico: (For÷2) + Punho de Ferro; dano não-letal (LB p. 130).
+   * - potenciaBesta: Jinchuuriki Nv 2+ — (Esp÷2) + dano de arma
+   *   (1; 4→2; 5→3; 6+→4), letal (H1 p. 26); no Modo/Forma Bijuu soma
+   *   a Potência da Besta Maior (H1 p. 26).
+   * - nekozume: Aoi Katon Nv 4–6 — dano de arma (2/3/4) + ½ Espírito,
+   *   tipo corte, sustentado, 4 de chakra para ativar (GAS p. 100).
+   *   Aoi Katon 7+: dano não consta no livro — fora da lista (TODO).
+   * - juuken: poder Juuken + Byakugan ativo — (Des÷2) + dano de arma
+   *   (1; 4→2; 5→3; 6→4 máx.), letal, ignora metade da dureza de
+   *   corpo passiva (máx. 2 ignorados) (LB p. 157–158).
+   */
+  ataquesDesarmadosDisponiveis() {
+    const formas = [{
+      id: "basico", nome: "Desarmado",
+      danoBase: this.danoBaseCorporal(this.danoArmaDesarmado()),
+      danoArma: this.danoArmaDesarmado(), tipoDano: "Esmagamento", letal: false,
+      fonte: "LB p. 130; Punho de Ferro LB p. 58–60",
+      nota: "Dano não-letal (LB p. 130)."
+    }];
+    const { nivel: nivelJin } = this.jinchuuriki();
+    if (nivelJin >= 2) {
+      const modoAtual = this.jinchuuriki().item?.system?.modoJinchuuriki ?? "";
+      const maior = ["modo", "forma"].includes(modoAtual)
+        ? bonusPotenciaBestaMaior(nivelJin, this.bijuuJinchuuriki()?.caudas ?? 0) : 0;
+      formas.push({
+        id: "potenciaBesta", nome: "Potência da Besta",
+        danoBase: this.danoBasePotenciaBesta() + maior,
+        danoArma: danoArmaPotenciaBesta(nivelJin), tipoDano: "", letal: true,
+        fonte: "H1 p. 26", bonusMaior: maior
+      });
+    }
+    const aoi = this._bijuuAtivo("aoiKaton");
+    if (aoi && aoi.nivel >= 4) {
+      const danoArma = danoArmaNekozume(aoi.nivel);
+      if (danoArma !== null) {
+        formas.push({
+          id: "nekozume", nome: "Nekozume (Garras de Gato)",
+          danoBase: danoArma + Math.ceil(this.atributo("esp") / 2),
+          danoArma, tipoDano: "Corte", letal: true, fonte: "GAS p. 100", custoChakra: 4
+        });
+      }
+    }
+    const j = this.juuken();
+    if (j && this.modoAtivo("byakugan")) {
+      formas.push({
+        id: "juuken", nome: "Juuken (Punho Gentil)",
+        danoBase: Math.max(0, Math.ceil(this.atributo("des") / 2) + danoArmaJuuken(j.nivel)),
+        danoArma: danoArmaJuuken(j.nivel), tipoDano: "", letal: true,
+        fonte: "LB p. 157–158",
+        nota: "Ignora metade da dureza de corpo passiva (máx. 2 pontos)."
+      });
+    }
+    return formas;
+  }
+
+  /**
+   * v2.20.0 — A forma desarmada em uso (flag "shinobi-no-sho".
+   * ataqueDesarmado; padrão "basico"). Se a forma escolhida deixou
+   * de estar disponível (ex.: Byakugan desativado), volta ao básico.
+   */
+  ataqueDesarmado() {
+    const formas = this.ataquesDesarmadosDisponiveis();
+    const escolhido = this.flags?.["shinobi-no-sho"]?.ataqueDesarmado ?? "basico";
+    return formas.find((f) => f.id === escolhido) ?? formas[0];
+  }
+
+  /**
+   * v2.20.0 — Escolhe a forma desarmada em uso. Nekozume cobra os 4
+   * de chakra da ativação (sustentado — GAS p. 100) uma só vez, ao
+   * escolher; trocar para outra forma encerra as garras sem custo
+   * (o livro não define ação nem custo para encerrar um efeito
+   * sustentado). Retorna false (sem trocar) se a forma não estiver
+   * disponível ou se faltar chakra para ativar as garras.
+   */
+  async selecionarAtaqueDesarmado(id) {
+    const formas = this.ataquesDesarmadosDisponiveis();
+    const forma = formas.find((f) => f.id === id);
+    if (!forma) return false;
+    const atual = this.ataqueDesarmado().id;
+    if (id === "nekozume" && atual !== "nekozume") {
+      if (!(await this.gastarChakra(4))) {
+        ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+        return false;
+      }
+    }
+    await this.update({ "flags.shinobi-no-sho.ataqueDesarmado": id });
+    return true;
+  }
+
+  /**
    * v2.15.0 — Arma equipada para o Golpear (LB p. 257, 263; Tabela de
    * Armas LB p. 138–140). Categorias da tabela: corporal = Leve,
    * Mediana, Longa, Pesada e Arremesso (a tabela diz que Arremesso
@@ -1814,6 +2095,68 @@ export class ShinobiActor extends Actor {
   danoArmaGolpear() {
     const arma = this.armaEquipada();
     return arma ? (arma.system?.danoArma ?? 0) : this.danoArmaDesarmado();
+  }
+
+  /**
+   * v2.20.0 — Seção da aba de Equipamentos a que o item pertence,
+   * seguindo a divisão do Livro Básico cap. 6 + Guia Avançado:
+   * 6.3 Armas (LB p. 127–134, tabelas p. 137–139); 6.4 Armaduras e
+   * Trajes (LB p. 135–136, tabela p. 139); 6.5 Itens e Serviços
+   * (tabela LB p. 140); Armas de Fogo (GAS p. 56–58); Ferramentas
+   * Shinobi Utilitárias (GAS p. 59–60, p. 70). Armas de fogo e
+   * ferramentas têm seção própria (já existiam); "armas" cobre as
+   * armas de Golpear (Leve/Mediana/Longa/Pesada/Arremesso/Disparo)
+   * mais Explosivo e Arma Especial (tabela LB p. 137–139).
+   */
+  secaoEquipamento(item) {
+    if (!item || item.type !== "equipamento") return "itens";
+    if (item.system?.armaFogoId) return "armasFogo";
+    if (item.system?.ferramentaId) return "ferramentas";
+    if (this.ehArmaCorpoACorpo(item) || this.ehArmaDistancia(item)) return "armas";
+    if ((item.system?.categoria ?? "") === "Explosivo") return "armas";
+    const tipo = (item.system?.tipo ?? "").trim().toLowerCase();
+    // v2.20.0 — Armadura/Traje ANTES do prefixo "arma": "armadura"
+    // começa com "arma" e cairia na seção de armas por engano.
+    if (tipo.startsWith("armadura") || tipo.startsWith("traje")) return "armaduras";
+    if (tipo.startsWith("arma")) return "armas";
+    return "itens";
+  }
+
+  /**
+   * v2.20.0 — Dados principais do item para exibir inline na linha
+   * da aba de Equipamentos, sem abrir o item. Só campos que existem
+   * no item ou na Tabela de Armas (LB p. 137–139) — nada inventado:
+   * - Armas: dano de arma, alcance, tipo de dano e crítico (tipo e
+   *   crítico só quando a arma está na tabela; arma feita à mão sem
+   *   entrada na tabela mostra só dano e alcance do item).
+   * - Armaduras e Trajes: absorção e penalidade (LB p. 135–136).
+   * - Itens e Serviços: dano, alcance, absorção, preço e bônus —
+   *   só os preenchidos (ex.: utilitário com alcance de área).
+   * Armas de fogo e ferramentas já mostravam o resumo inline nas
+   * próprias seções (v1.2.0/v1.3.0) e não passam por aqui.
+   */
+  resumoEquipamento(item) {
+    const secao = this.secaoEquipamento(item);
+    const sys = item?.system ?? {};
+    const resumo = {
+      secao,
+      danoArma: sys.danoArma ?? 0,
+      alcance: null, tipoDano: null, critico: null,
+      absorcao: sys.absorcao ?? 0, penalidade: sys.penalidade ?? 0,
+      preco: sys.preco ?? 0, bonus: (sys.bonus ?? "").trim() || null
+    };
+    if (secao === "armas") {
+      const tabela = armaTabelaPorNome(item.name);
+      const alcanceItem = (sys.alcance ?? "").trim();
+      resumo.alcance = (alcanceItem && alcanceItem !== "—") ? alcanceItem
+        : (tabela?.alcanceTexto && tabela.alcanceTexto !== "—" ? tabela.alcanceTexto : null);
+      resumo.tipoDano = (tabela?.tipo && tabela.tipo !== "—") ? tabela.tipo : null;
+      resumo.critico = (tabela?.critico && tabela.critico !== "—") ? tabela.critico : null;
+    } else if (secao === "itens") {
+      const alcanceItem = (sys.alcance ?? "").trim();
+      resumo.alcance = (alcanceItem && alcanceItem !== "—") ? alcanceItem : null;
+    }
+    return resumo;
   }
 
   /**
@@ -5269,16 +5612,19 @@ export class ShinobiActor extends Actor {
    * Combate Defensivo não combina com o +1 da Investida (LB p. 58–60)
    * — com a postura defensiva E Combate Defensivo, o +1 não entra.
    */
-  async rollInvestida({ manobra = "ataque", danoArma = 0, armaId = "", armaPermite = false, espadaLeveMediana = false, flanqueando = false, tamanhoAlvo = 0, defesaAlvo = "esquiva", camuflagem = null, label = "Investida — ataque corporal" } = {}) {
+  async rollInvestida({ manobra = "ataque", danoArma = 0, danoBase = null, armaId = "", armaPermite = false, espadaLeveMediana = false, flanqueando = false, tamanhoAlvo = 0, defesaAlvo = "esquiva", camuflagem = null, label = "Investida — ataque corporal" } = {}) {
     const semBonusInvestida = this.temAptidao("combateDefensivo") && this.postura() === "defensiva";
     const bonusInvestida = semBonusInvestida ? 0 : 1;
     const notaInvestida = `Investida (LB p. 263–264): Corrida (Atletismo, mín. 3 m em linha reta) + ataque. ${bonusInvestida ? "+1 de precisão no ataque" : "Sem o +1 da Investida — Combate Defensivo não combina com bônus de precisão (LB p. 58–60)"}; −1 na defesa até o início do próximo turno.`;
     if (manobra === "ataque") {
       const difBase = this._difContraAlvo();
       const difAlvo = difBase === null ? null : difBase - (flanqueando ? 1 : 0);
+      // v2.20.0 — danoBase explícito (formas desarmadas com cálculo
+      // próprio, ex.: Juuken e Potência da Besta) prevalece sobre o
+      // cálculo corporal padrão (For÷2 + dano de arma).
       return this.rollAtaque("cc", {
         difAlvo,
-        danoBase: this.danoBaseCorporal(danoArma),
+        danoBase: danoBase ?? this.danoBaseCorporal(danoArma),
         label,
         bonusPrecisao: bonusInvestida,
         nota: notaInvestida,
@@ -5860,10 +6206,29 @@ export class ShinobiItem extends Item {
       const custoEfeito = custoChakraEfeito(efeito, nivel);
       custo = custoEfeito === null ? 0 : custoEfeito;
     }
-    const ok = await actor.gastarChakra(custo);
-    if (!ok) {
-      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
-      return false;
+    // v2.20.0 — Corpulência (Akimichi, LB p. 150–151): com a opção do
+    // HUD (opts.pagarComVitalidade), o custo de chakra da técnica é
+    // pago em Vitalidade, 2 Vit por 1 chakra, "durante a execução de
+    // uma técnica". Só o custo de chakra converte — o custoVitalidade
+    // do item (ex.: Jinchuuriki) continua debitado separadamente
+    // abaixo. O débito é direto (pagarVitalidade), sem passar pela
+    // Absorção: custo não é dano. Sem Vitalidade suficiente, avisa e
+    // a técnica nem começa (mesmo padrão do SemChakra).
+    let pagoComVitalidade = false;
+    if (opts?.pagarComVitalidade && actor.temCorpulencia() && custo > 0) {
+      const custoVit = 2 * custo;
+      if (!(await actor.pagarVitalidade(custoVit))) {
+        ui.notifications.warn(`Vitalidade insuficiente: queimar calorias custa ${custoVit} de Vitalidade para ${custo} de chakra (Corpulência, LB p. 150–151).`);
+        return false;
+      }
+      pagoComVitalidade = true;
+    }
+    if (!pagoComVitalidade) {
+      const ok = await actor.gastarChakra(custo);
+      if (!ok) {
+        ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+        return false;
+      }
     }
     // Custo em Vitalidade (só quando o livro prevê — ex.: Jinchuuriki).
     // Jinchuuriki (H1 p. 22–52): ao ativar Manto ou Modo Bijuu, dano na
@@ -5989,7 +6354,11 @@ export class ShinobiItem extends Item {
       const notaEfeito = efeito?.id === "rasenganElemental"
         ? "Rasengan Elemental (LB p. 123): dano colateral — o usuário sofre o dano base com grau 1 (o mestre aplica; Senpou Rasengan evita). Explosão de 10 m ao redor do alvo direto."
         : "";
-      await actor.rollAtaque(teste, { difAlvo, danoBase, label: this.name, poder: this.name, notaConfronto: notaDanoConfronto, bonusPrecisao: bonusPrecisaoCombateProximo, nota: notaEfeito });
+      // v2.20.0 — mostra o pagamento em Vitalidade no chat da rolagem.
+      const notaPagamento = pagoComVitalidade
+        ? `Queimar calorias (Corpulência, LB p. 150–151): ${2 * custo} de Vitalidade pagos no lugar de ${custo} de chakra.`
+        : "";
+      await actor.rollAtaque(teste, { difAlvo, danoBase, label: this.name, poder: this.name, notaConfronto: notaDanoConfronto, bonusPrecisao: bonusPrecisaoCombateProximo, nota: [notaEfeito, notaPagamento].filter(Boolean).join(" ") });
     } else {
       // Técnica sem teste de acerto (ex.: defensiva): o confronto
       // vale para a dureza — a dureza padrão do poder é nível usado +
@@ -6024,7 +6393,9 @@ export class ShinobiItem extends Item {
       }
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor }),
-        flavor: `${this.name} — ${custo} de Chakra`,
+        flavor: pagoComVitalidade
+          ? `${this.name} — ${2 * custo} de Vitalidade (queimar calorias, LB p. 150–151)`
+          : `${this.name} — ${custo} de Chakra`,
         content: (sys.descricao || "") + conteudoExtra,
         flags: { "shinobi-no-sho": { itemId: this.id, custoChakra: custo } },
         messageMode: "public"

@@ -27,6 +27,10 @@
        parciais do Samurai; só aparecem para quem tem a aptidão. --}}
   {{#if temImpedirSelos}}<p><button type="button" data-action="impedirSelos">{{localize "SHINOBI.ImpedirSelos"}}</button></p>{{/if}}
   {{#if temSeguirPasso}}<p><button type="button" data-action="seguirPasso">{{localize "SHINOBI.SeguirPasso"}}</button></p>{{/if}}
+  {{!-- v2.20.0 — Corpulência (Akimichi, LB p. 150–151): queimar as
+       calorias acumuladas — pagar o custo de chakra da técnica em
+       Vitalidade, 2 Vit por 1 chakra, durante a execução. --}}
+  {{#if temCorpulencia}}<p class="ajuda"><label><input type="checkbox" data-queimar-calorias {{#if queimarCalorias}}checked{{/if}} /> {{localize "SHINOBI.QueimarCalorias"}}</label></p>{{/if}}
   {{!-- v2.9.0 — Combo de Elementos (LB p. 90–91): valida dois efeitos
        comuns da ficha (ação, duração, dano, níveis, elementos) e posta
        o resultado no chat. Só aviso, nunca bloqueio. --}}
@@ -68,12 +72,22 @@
       </li>
       {{#if jutsu.efeitos.length}}
       <li class="ajuda"><details><summary>{{localize "SHINOBI.Efeitos"}} ({{jutsu.efeitos.length}})</summary>
-      <ul class="item-list">{{#each jutsu.efeitos as |e|}}<li class="item"><span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>{{/each}}</ul>
+      <ul class="item-list">{{#each jutsu.efeitos as |e|}}<li class="item"><span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>
+      {{!-- v2.20.0 — Sub-efeitos Kami Ninpou com custo em Pontos Kami
+           (H1 p. 59–61): cada um vira um botão "Usar (N PK)". --}}
+      {{#each e.custosPk as |s|}}<li class="item"><span class="item-nome">{{s.nome}}</span><span class="item-custo">{{s.acao}} · {{s.custoPk}} PK</span><button type="button" data-action="usarEfeitoPk" data-efeito-id="{{e.id}}" data-sub-id="{{s.id}}">{{localize "SHINOBI.Usar"}} ({{s.custoPk}} PK)</button></li>{{/each}}
+      {{/each}}</ul>
       </details></li>
       {{/if}}
       {{/each}}
     </ul>
   {{else}}
     <p>{{localize "SHINOBI.SemJutsus"}}</p>
+  {{/if}}
+  {{!-- v2.20.0 — Asas do Anjo de Papel criadas (H1 p. 59): perícia Voo
+       com nível igual ao Espírito; o botão recolhe as asas (encerra o
+       efeito sustentado, sem custo). --}}
+  {{#if estadoKami.voar}}
+  <p><button type="button" data-action="recolherAsas">{{localize "SHINOBI.RecolherAsas"}}</button> <span class="ajuda">{{localize "SHINOBI.AsasCriadas"}} — {{localize "SHINOBI.Voo"}} {{estadoKami.vooNivel}}</span></p>
   {{/if}}
 </section>

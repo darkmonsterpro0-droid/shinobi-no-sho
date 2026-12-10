@@ -585,12 +585,19 @@
       </label>
       <span>{{localize "SHINOBI.Compartimentos"}}: {{compartimentos.total}} / {{compartimentos.limite}}{{#if compartimentos.excedente}} · {{localize "SHINOBI.Penalidade"}}: −{{compartimentos.penalidadeDeslocamento}} m {{localize "SHINOBI.Deslocamento"}} e −{{compartimentos.penalidadePrecisao}} {{localize "SHINOBI.Precisao"}}{{/if}}</span>
     </div>
-    {{#if equipamentos.length}}
+    {{!-- v2.20.0 — Aba dividida como o livro (LB cap. 6): 6.3 Armas
+         (LB p. 127–134, tabelas p. 137–139); 6.4 Armaduras e Trajes
+         (LB p. 135–136, tabela p. 139); 6.5 Itens e Serviços (tabela
+         LB p. 140). Cada linha mostra inline os dados principais do
+         item (dano, alcance, tipo, crítico, absorção, penalidade),
+         sem abrir as especificações do item. --}}
+    <h3>{{localize "SHINOBI.Armas"}}</h3>
+    {{#if equipamentosArmas.length}}
       <ul class="item-list">
-        {{#each equipamentos as |e|}}
+        {{#each equipamentosArmas as |e|}}
         <li class="item" data-item-id="{{e.item.id}}">
           <span class="item-nome">{{e.item.name}}</span>
-          <span class="item-custo">× {{e.item.system.quantidade}} · {{e.item.system.compartimentos}} comp.</span>
+          <span class="item-custo">× {{e.item.system.quantidade}} · {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.tipoDano}} · {{localize "SHINOBI.Tipo"}} {{e.resumo.tipoDano}}{{/if}}{{#if e.resumo.critico}} · {{localize "SHINOBI.Critico"}} {{e.resumo.critico}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           {{#if e.ehArma}}
           <label class="equipar">
             <input type="checkbox" data-action="equiparArma" data-item-id="{{e.item.id}}" {{checked e.item.system.equipada}} aria-label="{{localize "SHINOBI.Equipada"}}: {{e.item.name}}" />
@@ -603,7 +610,39 @@
         {{/each}}
       </ul>
     {{else}}
-      <p>{{localize "SHINOBI.SemEquipamentos"}}</p>
+      <p>{{localize "SHINOBI.SemArmas"}}</p>
+    {{/if}}
+
+    <h3>{{localize "SHINOBI.ArmadurasTrajes"}}</h3>
+    {{#if equipamentosArmaduras.length}}
+      <ul class="item-list">
+        {{#each equipamentosArmaduras as |e|}}
+        <li class="item" data-item-id="{{e.item.id}}">
+          <span class="item-nome">{{e.item.name}}</span>
+          <span class="item-custo">× {{e.item.system.quantidade}} · {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{#if e.resumo.penalidade}} · {{localize "SHINOBI.Penalidade"}} {{e.resumo.penalidade}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemArmaduras"}}</p>
+    {{/if}}
+
+    <h3>{{localize "SHINOBI.ItensServicos"}}</h3>
+    {{#if equipamentosItens.length}}
+      <ul class="item-list">
+        {{#each equipamentosItens as |e|}}
+        <li class="item" data-item-id="{{e.item.id}}">
+          <span class="item-nome">{{e.item.name}}</span>
+          <span class="item-custo">× {{e.item.system.quantidade}}{{#if e.resumo.danoArma}} · {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{/if}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.absorcao}} · {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{/if}}{{#if e.resumo.preco}} · {{localize "SHINOBI.Preco"}} {{e.resumo.preco}} Ryos{{/if}}{{#if e.resumo.bonus}} · {{e.resumo.bonus}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemItensServicos"}}</p>
     {{/if}}
 
     <h2>{{localize "SHINOBI.ArmasFogo"}}</h2>

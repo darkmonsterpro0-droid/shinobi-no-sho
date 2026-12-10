@@ -241,6 +241,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       modo: CombatHud.#onModo,
       localizar: CombatHud.#onLocalizar,
       nevoaRegiao: CombatHud.#onNevoaRegiao,
+      // v2.20.0 — Recursos extras gerenciáveis (botões −/+) e custos
+      // alternativos em PK (Kami Ninpou, H1 p. 59–61).
+      ajustarRecurso: CombatHud.#onAjustarRecurso,
+      usarEfeitoPk: CombatHud.#onUsarEfeitoPk,
+      recolherAsas: CombatHud.#onRecolherAsas,
       fechar: CombatHud.#onFechar
     }
   };
@@ -301,6 +306,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   modoInvestida = null;
   /** v2.18.0 — Penalidade de defesa da Investida (−1 até o início do próximo turno, LB p. 263–264). */
   penalidadeInvestida = false;
+  /** v2.20.0 — "Queimar calorias" (Corpulência, LB p. 150–151): pagar o custo de chakra da técnica em Vitalidade (2 Vit = 1 chakra). Escolha da sessão; o débito vive em ShinobiItem.usar(). */
+  queimarCalorias = false;
   /** v2.18.0 — Alvos localizados em névoa total (Set de ids de token — LB p. 41, 273). Volta a cada rodada. */
   alvosLocalizados = new Set();
   /** v2.18.0 — Concentração do Modo Eremita em andamento (LB p. 239; GAS p. 16–20): true entre a ação padrão de concentrar e o início do próximo turno. */
@@ -332,6 +339,27 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   setActor(actor) {
     this.actor = actor ?? null;
     if (this.rendered) this.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "manobras", "kuchiyose", "kugutsu", "bijuu", "jinchuuriki", "samurai", "nevoa", "condicoes", "turno", "acoes", "ataques"] });
+  }
+
+  /**
+   * v2.20.0 — Controles que mudam sem clique em botão: o seletor da
+   * forma desarmada (ataques.hbs) e a caixa "queimar calorias"
+   * (poderes.hbs). O change re-renderiza só a parte afetada; se a
+   * troca da forma desarmada falhar (ex.: sem chakra para as garras),
+   * o seletor volta ao valor atual na re-renderização.
+   */
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    const el = this.element;
+    if (!el) return;
+    el.querySelector("[data-ataque-desarmado]")?.addEventListener("change", async (ev) => {
+      const ok = await this.actor?.selecionarAtaqueDesarmado(ev.target.value);
+      this.render({ parts: ok ? ["ataques", "recursos"] : ["ataques"] });
+    });
+    el.querySelector("[data-queimar-calorias]")?.addEventListener("change", (ev) => {
+      this.queimarCalorias = !!ev.target.checked;
+      this.render({ parts: ["poderes"] });
+    });
   }
 
   /** Nova rodada: ações voltam. Chamado por main.mjs (hook updateCombat). */
@@ -448,6 +476,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // usado — LB p. 84–86) e se há chakra para usar (o botão desabilita;
     // a validação de verdade vive em ShinobiItem.usar()).
     const chakraAtual = sys?.recursos?.chakra?.value ?? 0;
+    const vitalidadeAtual = sys?.recursos?.vitalidade?.value ?? 0;
+    // v2.20.0 — Corpulência (Akimichi, LB p. 150–151): com o toggle
+    // "queimar calorias", o custo de chakra é pago em Vitalidade
+    // (2 Vit = 1 chakra) — o botão "Rolar" desabilita pela Vitalidade
+    // nesse caso; a validação de verdade vive em ShinobiItem.usar().
+    const temCorpulencia = typeof actor?.temCorpulencia === "function" ? actor.temCorpulencia() : false;
     // Poderes: jutsus + hijutsus (v0.4.0). O HUD mostra só o uso em
     // combate (nome, custo, botão) — a mecânica vive na ficha/item.
     const listarPoder = (i, hijutsu) => {
@@ -458,15 +492,19 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // v2.8.0 — Efeitos catalogados do hijutsu (só nome, nível, ação e
       // custo — o texto completo vive na ficha; `acima` marca efeito de
       // nível maior que o do item, só aviso).
+      // v2.20.0 — `custosPk`: sub-efeitos Kami Ninpou com custo em
+      // Pontos Kami (H1 p. 59–61) — cada um vira um botão "Usar (N PK)".
       const nivelItem = i.system.nivel ?? 1;
       const efeitos = hijutsu
         ? efeitosDeHijutsu(hijutsuIdPorNome(i.name)).map((e) => ({
             id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
             custoChakra: e.custoChakra, fonte: e.fonte,
-            acima: typeof e.nivel === "number" && e.nivel > nivelItem
+            acima: typeof e.nivel === "number" && e.nivel > nivelItem,
+            custosPk: (e.custosPk ?? []).map((s) => ({ id: s.id, nome: s.nome, custoPk: s.custoPk, acao: s.acao }))
           }))
         : [];
-      return { id: i.id, name: i.name, custoChakra: custo, custoVitalidade: i.system.custoVitalidade ?? 0, semChakra: chakraAtual < custo, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (i.system.selos ?? true), nivel: nivelItem, efeitoId: i.system?.efeitoId ?? "", efeitos };
+      const semChakra = (this.queimarCalorias && temCorpulencia) ? (vitalidadeAtual < 2 * custo) : (chakraAtual < custo);
+      return { id: i.id, name: i.name, custoChakra: custo, custoVitalidade: i.system.custoVitalidade ?? 0, semChakra, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (i.system.selos ?? true), nivel: nivelItem, efeitoId: i.system?.efeitoId ?? "", efeitos };
     };
     context.jutsus = [
       ...(actor?.items.filter((i) => i.type === "jutsu") ?? []).map((i) => listarPoder(i, false)),
@@ -491,6 +529,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.senjutsuAtual = sys?.recursosEspeciais?.senjutsu?.value ?? 0;
     context.bonusSenjutsu = BONUS_SENJUTSU;
     context.exaustoChakraZero = sys?.derivados?.exaustoChakraZero ?? false;
+    // v2.20.0 — Corpulência (Akimichi, LB p. 150–151): o toggle
+    // "queimar calorias" paga o custo de chakra em Vitalidade.
+    context.temCorpulencia = temCorpulencia;
+    context.queimarCalorias = !!this.queimarCalorias;
+    // v2.20.0 — Estado dos efeitos Kamijutsu (H1 p. 59–61): asas
+    // criadas, estágio do Emissário Divino e Voo Rápido armado.
+    context.estadoKami = typeof actor?.estadoKami === "function"
+      ? actor.estadoKami()
+      : { voar: false, vooRapido: false, emissarioEstagio: 0, vooNivel: 0 };
     context.temImobilizacao = typeof actor?.temAptidao === "function" ? actor.temAptidao("imobilizacao") : false;
     context.temAmbidestria = typeof actor?.temAptidao === "function" ? actor.temAptidao("ambidestria") : false;
     const ativos = new Set();
@@ -522,6 +569,23 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.pctChakra = pctRecurso(sys?.recursos?.chakra?.value ?? 0, sys?.recursos?.chakra?.max ?? 0);
     context.pctAbsorcao = pctRecurso(sys?.recursos?.absorcao?.value ?? 0, sys?.recursos?.absorcao?.max ?? 0);
     context.pctRecursoExtra = pctRecurso(sys?.recursos?.recursoExtra?.value ?? 0, sys?.recursos?.recursoExtra?.max ?? 0);
+    // v2.20.0 — Recursos extras gerenciáveis no HUD: todos os
+    // especiais ativos (max > 0, atrelados à fonte desde a v2.17.0)
+    // mais o Recurso Extra genérico quando tem nome. Cada um ganha
+    // botões −/+ (data-action="ajustarRecurso") — o débito ao usar
+    // as habilidades que os consomem já existia (ex.: PK no
+    // Shikigami no Mai); aqui o jogador também ajusta à mão.
+    const nomesEspeciais = { ps: "SHINOBI.PontosSuika", pk: "SHINOBI.PontosKami", senjutsu: "SHINOBI.ChakraSenjutsu", kujaku: "SHINOBI.PontosKujaku", jiongu: "SHINOBI.CoracoesJiongu" };
+    context.recursosExtras = ["ps", "pk", "senjutsu", "kujaku", "jiongu"]
+      .filter((id) => (sys?.recursosEspeciais?.[id]?.max ?? 0) > 0)
+      .map((id) => {
+        const r = sys.recursosEspeciais[id];
+        return { id, chaveNome: nomesEspeciais[id], nome: null, atual: r.value ?? 0, max: r.max ?? 0, pct: pctRecurso(r.value ?? 0, r.max ?? 0), cor: null };
+      });
+    if (sys?.recursos?.recursoExtra?.nome) {
+      const r = sys.recursos.recursoExtra;
+      context.recursosExtras.push({ id: "recursoExtra", chaveNome: null, nome: r.nome, atual: r.value ?? 0, max: r.max ?? 0, pct: pctRecurso(r.value ?? 0, r.max ?? 0), cor: r.cor ?? "#E74C3C" });
+    }
     context.difEsquiva = actor?.difEsquiva?.() ?? 9;
     // v2.15.0 — Golpear (LB p. 257, 263): a arma equipada na ficha
     // (uma corporal e uma à distância por vez) e o dano de arma que
@@ -530,6 +594,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.armaGolpear = typeof actor?.armaCorpoACorpoEquipada === "function" ? actor.armaCorpoACorpoEquipada() : null;
     context.armaDistancia = typeof actor?.armaDistanciaEquipada === "function" ? actor.armaDistanciaEquipada() : null;
     context.danoArmaGolpear = typeof actor?.danoArmaGolpear === "function" ? actor.danoArmaGolpear() : 0;
+    // v2.20.0 — Forma desarmada em uso (sem arma equipada): básica
+    // (Punho de Ferro), Juuken, Potência da Besta ou Nekozume — cada
+    // uma com o dano calculado (ver ataqueDesarmado()). O seletor
+    // aparece na parte "ataques" só quando há mais de uma forma.
+    context.ataqueDesarmado = typeof actor?.ataqueDesarmado === "function" ? actor.ataqueDesarmado() : null;
+    context.ataquesDesarmados = typeof actor?.ataquesDesarmadosDisponiveis === "function" ? actor.ataquesDesarmadosDisponiveis() : [];
+    context.temMaisDeUmDesarmado = context.ataquesDesarmados.length > 1;
     context.deslocamento = sys?.derivados?.deslocamento ?? 10;
     // v1.1.0 — Aptidões de Combate: só as do personagem, com efeito e
     // valor numérico quando houver. A mecânica completa vive na ficha.
@@ -1045,8 +1116,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const flanqueando = detec.flanqueado || !!this.element?.querySelector("[data-flanqueando]")?.checked;
     const difAlvo = difBase === null ? null : difBase - (flanqueando ? 1 : 0);
     const arma = typeof actor.armaCorpoACorpoEquipada === "function" ? actor.armaCorpoACorpoEquipada() : null;
-    const danoArma = arma ? (arma.system?.danoArma ?? 0) : (typeof actor.danoArmaDesarmado === "function" ? actor.danoArmaDesarmado() : 0);
-    const label = arma ? `Golpear (${arma.name})` : "Golpear (desarmado)";
+    // v2.20.0 — Desarmado: a forma em uso (básica com Punho de Ferro,
+    // Juuken, Potência da Besta ou Nekozume) define o dano, o rótulo
+    // e o tipo de dano — ver ataqueDesarmado(). Com arma, como antes.
+    const forma = !arma && typeof actor.ataqueDesarmado === "function" ? actor.ataqueDesarmado() : null;
+    const danoArma = arma ? (arma.system?.danoArma ?? 0) : (forma?.danoArma ?? 0);
+    const label = arma ? `Golpear (${arma.name})` : `Golpear (${forma?.nome ?? "desarmado"})`;
     // v2.18.0 — Camuflagem em névoa (LB p. 273): na total sem
     // localizar, não pode atacar; na parcial/total localizada, o
     // dado de erro entra no rollAtaque.
@@ -1055,16 +1130,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const investida = this.modoInvestida;
     const nota = [
       flanqueando ? "Flanqueando: −1 na defesa do alvo (LB p. 263)." : "",
-      investida ? `Investida (LB p. 263–264): +1 no acerto; defesa −1 até o início do próximo turno.` : ""
+      investida ? `Investida (LB p. 263–264): +1 no acerto; defesa −1 até o início do próximo turno.` : "",
+      forma?.nota ?? ""
     ].filter(Boolean).join(" ");
     if (investida) {
-      await actor.rollInvestida({ manobra: "ataque", danoArma, flanqueando, camuflagem: cam.camuflagem, label });
+      await actor.rollInvestida({ manobra: "ataque", danoArma, danoBase: forma ? forma.danoBase : null, flanqueando, camuflagem: cam.camuflagem, label });
       this.modoInvestida = null;
       this.penalidadeInvestida = true;
       this.render({ parts: ["acoes", "ataques", "manobras", "poderes"] });
       return;
     }
-    await actor.rollAtaque("cc", { difAlvo, danoBase: actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", nota, camuflagem: cam.camuflagem });
+    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", nota, camuflagem: cam.camuflagem });
   }
 
   /**
@@ -1132,7 +1208,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (alvo && typeof alvo.habilidade === "function") ccInimigo = alvo.habilidade("cc");
     }
     const aceitarMenos3 = !!this.element?.querySelector("[data-combate-menos3]")?.checked;
-    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3 });
+    // v2.20.0 — Corpulência (Akimichi, LB p. 150–151): com a caixa
+    // "queimar calorias" marcada, o custo de chakra da técnica é pago
+    // em Vitalidade (2 Vit = 1 chakra) — ver ShinobiItem.usar().
+    const pagarComVitalidade = !!this.element?.querySelector("[data-queimar-calorias]")?.checked;
+    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade });
   }
 
   /** Impedir Selos (H1 p. 77–78) — ação parcial do Samurai. */
@@ -1155,6 +1235,45 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!actor) return;
     await actor.descansar();
     this.render({ parts: ["recursos"] });
+  }
+
+  /**
+   * v2.20.0 — Botões −/+ dos recursos extras (recursos.hbs): debita
+   * ou recupera 1 ponto do recurso (travado em 0/máx. — ver
+   * ajustarRecursoEspecial). O jogador usa para acompanhar o gasto
+   * das habilidades que consomem o recurso.
+   */
+  static async #onAjustarRecurso(event, target) {
+    const actor = this.actor;
+    if (!actor) return;
+    const id = target.dataset.recurso ?? "";
+    const delta = Number(target.dataset.delta ?? 0);
+    if (!id || !delta || typeof actor.ajustarRecursoEspecial !== "function") return;
+    await actor.ajustarRecursoEspecial(id, delta);
+    this.render({ parts: ["recursos", "poderes"] });
+  }
+
+  /**
+   * v2.20.0 — Sub-efeito Kami Ninpou com custo em PK (poderes.hbs):
+   * Voar, Voo Rápido, Afastar Seguro e os estágios do Emissário
+   * Divino (H1 p. 59–61). O débito e as validações vivem em
+   * usarEfeitoPk(); aqui só avisa quando não dá e re-renderiza.
+   */
+  static async #onUsarEfeitoPk(event, target) {
+    const actor = this.actor;
+    if (!actor) return;
+    const res = await actor.usarEfeitoPk(target.dataset.efeitoId ?? "", target.dataset.subId ?? "");
+    if (!res?.ok) ui.notifications.warn(res?.motivo ?? "Não foi possível usar o efeito.");
+    this.render({ parts: ["recursos", "poderes"] });
+  }
+
+  /** v2.20.0 — Recolhe as asas do Anjo de Papel (encerra o efeito sustentado). */
+  static async #onRecolherAsas() {
+    const actor = this.actor;
+    if (!actor) return;
+    const res = await actor.recolherAsas();
+    if (!res?.ok) ui.notifications.warn(res?.motivo ?? "As asas do Anjo de Papel não estão criadas.");
+    this.render({ parts: ["poderes"] });
   }
 
   /** Combo de Elementos: lê os dois seletores e posta a validação no chat. */

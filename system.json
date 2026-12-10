@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Shinobi no Sho para Foundry VTT v14 — v2.19.0: retrato e token no mesmo espaço do cabeçalho, com um interruptor sutil (Retrato | Token) que alterna entre as duas imagens (ref. D&D 5e); clicar na imagem exibida abre o FilePicker dela (retrato = actor.img, token = prototypeToken.texture.src); sem token próprio, o token mostra o retrato. Nenhuma regra muda.",
+  "description": "Shinobi no Sho para Foundry VTT v14 — v2.20.0: recursos extras gerenciáveis no HUD de combate (botões −/+ em Chakra Senjutsu, Pontos Kami, Corações do Jiongu, Pontos de Saúde Kujaku, Pontos Suika e Recurso Extra); custos alternativos — Corpulência Akimichi paga o chakra da técnica em Vitalidade (2 Vit = 1 chakra, LB p. 150–151) e efeitos Kami Ninpou com custo em Pontos Kami (Voar, Voo Rápido, Afastar Seguro e Emissário Divino, H1 p. 59–61); aba de Equipamentos dividida como o livro (Armas, Armaduras e Trajes, Itens e Serviços) com os dados principais de cada item na linha; Golpear desarmado reflete o modificador em uso (Juuken, Potência da Besta ou Nekozume). Nenhuma regra muda.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.19.0/shinobi-no-sho-v2.19.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.20.0/shinobi-no-sho-v2.20.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -234,5 +234,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.19.0"
+  "version": "2.20.0"
 }

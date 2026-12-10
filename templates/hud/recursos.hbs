@@ -40,29 +40,28 @@
     {{!-- v2.9.0 — Descansar (LB p. 259–260): noite de sono (≥ 8 h)
          recupera Vit 10 + 2×Vig e Chakra 5 + 2×Esp. --}}
     <p><button type="button" data-action="descansar">{{localize "SHINOBI.Descansar"}}</button></p>
-    {{#if system.recursos.recursoExtra.nome}}
+    {{!-- v2.20.0 — Recursos extras gerenciáveis (atrelados à fonte
+         desde a v2.17.0 — ex.: Chakra Senjutsu, Pontos Kami, Corações
+         do Jiongu, Pontos de Saúde Kujaku): cada um com valor
+         atual/máximo e botões −/+ para debitar/recuperar 1 ponto
+         (travado em 0/máx.). O débito ao usar as habilidades que os
+         consomem já existia (ex.: PK nos efeitos Kami Ninpou,
+         H1 p. 59–61); aqui o jogador também ajusta à mão. --}}
+    {{#if recursosExtras.length}}
+    <h3>{{localize "SHINOBI.RecursosExtras"}}</h3>
+    {{#each recursosExtras as |r|}}
     <div class="recurso recurso-extra">
-      <span class="recurso-nome">{{system.recursos.recursoExtra.nome}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.recursoExtra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.recursoExtra.max}}" aria-label="{{system.recursos.recursoExtra.nome}} {{system.recursos.recursoExtra.value}} de {{system.recursos.recursoExtra.max}}">
-        <span class="recurso-preenchimento" style="width: {{pctRecursoExtra}}%; --cor-recurso-extra: {{system.recursos.recursoExtra.cor}}"></span>
+      <span class="recurso-nome">{{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}}</span>
+      <div class="recurso-barra" role="meter" aria-valuenow="{{r.atual}}" aria-valuemin="0" aria-valuemax="{{r.max}}" aria-label="{{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} {{r.atual}} de {{r.max}}">
+        <span class="recurso-preenchimento" style="width: {{r.pct}}%{{#if r.cor}}; --cor-recurso-extra: {{r.cor}}{{/if}}"></span>
       </div>
-      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursos.recursoExtra.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.recursoExtra.max}}</strong></span>
+      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{r.atual}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{r.max}}</strong></span>
+      <span class="recurso-ajuste">
+        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" aria-label="{{localize "SHINOBI.Gastar"}} 1">{{localize "SHINOBI.Gastar"}} −1</button>
+        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" aria-label="{{localize "SHINOBI.Recuperar"}} 1">{{localize "SHINOBI.Recuperar"}} +1</button>
+      </span>
     </div>
-    {{/if}}
-    {{!-- v1.9.0 — o recurso especial aparece quando o máx. é maior que 0,
-      ou seja, quando está ativo (manual ou automático pela posse do
-      hijutsu/aptidão/clã). O HUD não tem controle próprio aqui. --}}
-    {{#if system.recursosEspeciais.ps.max}}
-    <div class="recurso">
-      <span class="recurso-nome">{{localize "SHINOBI.PontosSuika"}}</span>
-      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursosEspeciais.ps.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursosEspeciais.ps.max}}</strong></span>
-    </div>
-    {{/if}}
-    {{#if system.recursosEspeciais.pk.max}}
-    <div class="recurso">
-      <span class="recurso-nome">{{localize "SHINOBI.PontosKami"}}</span>
-      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursosEspeciais.pk.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursosEspeciais.pk.max}}</strong></span>
-    </div>
+    {{/each}}
     {{/if}}
   {{else}}
     <p>Selecione um token com um shinobi para exibir o HUD.</p>
