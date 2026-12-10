@@ -483,3 +483,13 @@ está em TODO no README.
 | H9 | Alvo marcado com T como padrão | Uma só fonte: `_alvoMirado()` no ator e `_tokenAlvoMarcado()` no HUD. Fallbacks documentados no README v2.18.0 (sem alvo: aviso, rolagem sem Dif, ou input manual — conforme a ação). O Anular Técnica e o Superar Técnica continuam pedindo os dados do inimigo à mão (não dá para ler do ator do alvo) |
 | H10 | Resumo de bônus das aptidões removido | Direção do usuário: basta as aptidões funcionarem. Saiu o bloco da aba Aptidões e a chave `SHINOBI.AptidoesBonus` (e 5 chaves mortas dos blocos removidos do HUD). `bonusAptidoes()` e todos os cálculos continuam — só a exibição saiu. O HUD nunca mostrou o resumo |
 | H11 | Defesa Total no grupo Padrão | A classificação por ação coloca a Defesa Total em Padrão (`acaoBase` "Padrão") — o template segue os dados, mesmo sendo uma declaração de postura. A postura atual continua sendo mostrada no grupo Postura. Lutar na Defensiva fica no grupo Postura (o grupo dela é "postura", que não é um grupo de ação) |
+
+## v2.19.0 — Retrato e token no mesmo espaço, com interruptor
+
+| ID | Item | Decisão |
+|---|---|---|
+| I1 | Um só espaço de imagem no cabeçalho | Direção do usuário: retrato e token ocupavam dois espaços lado a lado (v2.15.0); agora ocupam o mesmo espaço (80×80). O interruptor (`alternarImagem`) troca qual imagem aparece — pílula sutil `Retrato | Token` embaixo da imagem, opção ativa em preto. Ref. D&D 5e, que alterna retrato/token no mesmo espaço |
+| I2 | A escolha é só da sessão | `_mostrarToken` vive na instância da ficha (padrão `false` = retrato). Não é gravada no ator: não muda `actor.img`, não muda `prototypeToken.texture.src`, não muda o token no mapa. Fechar e reabrir a ficha volta para o retrato |
+| I3 | Clicar na imagem edita a imagem exibida | Com o retrato na tela, o botão é `editarRetrato` (`actor.img`); com o token na tela, é `editarToken` (`prototypeToken.texture.src`). Os dois handlers da v2.15.0 continuam iguais — só o botão visível muda |
+| I4 | Fallback do token sem imagem própria | `tokenImg = prototypeToken.texture.src || actor.img` (já existia na v2.15.0): sem token próprio, o espaço do token mostra o retrato, como o Foundry faz por padrão |
+| I5 | Chaves de idioma: 1 adicionada | `AlternarImagem` ("Alternar entre retrato e token") no topo; `Retrato`/`Token`/`EditarRetrato`/`EditarToken` mantidas. `en.json` continua idêntico ao `pt-BR.json` (fallback deliberado — decisão C3). A regra CSS `.rotulo-imagem` morreu com os rótulos dos dois botões |

@@ -51,6 +51,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       removerItem: ShinobiSheet.#onRemoverItem,
       editarRetrato: ShinobiSheet.#onEditarRetrato,
       editarToken: ShinobiSheet.#onEditarToken,
+      alternarImagem: ShinobiSheet.#onAlternarImagem,
       equiparArma: ShinobiSheet.#onEquiparArma,
       abrirCompendio: ShinobiSheet.#onAbrirCompendio,
       invocar: ShinobiSheet.#onInvocar,
@@ -79,6 +80,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Aba ativa (padrão: identidade). Guardada na instância, não no banco. */
   _tab = "identidade";
 
+  /** v2.19.0 — Qual imagem o cabeçalho mostra: retrato (false) ou token
+   * (true). Estado da sessão, não do banco — o padrão é o retrato. */
+  _mostrarToken = false;
+
   /** Escolha transitória da aba Kuchiyose (espécie/quantidade a invocar) — não é dado da ficha, só da sessão. */
   _kuchiyoseEspecie = "";
   _kuchiyoseQuantidade = 1;
@@ -104,6 +109,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.15.0 — Imagem do token (prototypeToken.texture.src); sem
     // token próprio, o Foundry usa o retrato (mesmo fallback dele).
     context.tokenImg = this.actor.prototypeToken?.texture?.src || this.actor.img;
+    // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
+    context.mostrarToken = this._mostrarToken;
     context.poderes = this.actor.items.filter((i) => i.type === "jutsu");
     // v2.8.0 — Hijutsus do ator com os efeitos catalogados e os efeitos
     // acima do nível do item (só aviso — ver validarHijutsu()).
@@ -557,10 +564,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /**
    * v2.15.0 — Retrato e token separados (ref. D&D 5e: a ficha alterna
-   * entre retrato e token; aqui os dois ficam lado a lado no
-   * cabeçalho). Retrato = actor.img; token = prototypeToken.texture.
-   * src. Cada botão abre o FilePicker do Foundry; atores sem token
-   * usam o retrato como textura (comportamento padrão do Foundry).
+   * entre retrato e token). v2.19.0: as duas imagens ocupam o MESMO
+   * espaço no cabeçalho — o interruptor (`#onAlternarImagem`) troca
+   * qual delas aparece; clicar na imagem exibida abre o FilePicker
+   * dela. Retrato = actor.img; token = prototypeToken.texture.src.
+   * Atores sem token usam o retrato como textura (comportamento
+   * padrão do Foundry).
    */
   static #onEditarRetrato(event, target) {
     const picker = new foundry.applications.apps.FilePicker({
@@ -579,6 +588,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       callback: (path) => this.actor.update({ "prototypeToken.texture.src": path })
     });
     picker.browse();
+  }
+
+  /** v2.19.0 — Interruptor retrato/token: troca qual imagem o único
+   * espaço do cabeçalho exibe e re-renderiza a ficha. Estado só da
+   * sessão (`_mostrarToken`); nada é gravado no ator. */
+  static #onAlternarImagem(event, target) {
+    this._mostrarToken = !this._mostrarToken;
+    this.render();
   }
 
   /** v2.15.0 — Marca/desmarca "Equipada" numa arma (Golpear). */

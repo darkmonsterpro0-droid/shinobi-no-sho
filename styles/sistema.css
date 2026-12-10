@@ -325,21 +325,21 @@
   border-bottom: 1px solid var(--ficha-preto);
 }
 
-/* v2.15.0 — Retrato e token lado a lado (ref. D&D 5e): dois botões,
- * cada um abre o FilePicker da sua imagem. O token é redondo (é a
- * imagem do mapa); o retrato é quadrado (é a imagem da ficha). */
+/* v2.19.0 — Retrato e token no MESMO espaço (ref. D&D 5e: a ficha
+ * alterna entre retrato e token): um só botão de imagem (80×80;
+ * redondo quando mostra o token) e um interruptor sutil embaixo
+ * (Retrato | Token) que troca qual imagem aparece. Clicar na imagem
+ * abre o FilePicker da imagem exibida. */
 .shinobi-no-sho.sheet .imagens-ator {
   display: flex;
-  gap: 6px;
-  align-items: flex-start;
+  flex-direction: column;
+  gap: 2px;
+  align-items: center;
   flex: none;
 }
 
 .shinobi-no-sho.sheet .imagem-ator {
   display: flex;
-  flex-direction: column;
-  gap: 2px;
-  align-items: center;
   padding: 0;
   border: 0;
   background: transparent;
@@ -348,31 +348,49 @@
 }
 
 .shinobi-no-sho.sheet .imagem-ator img {
+  width: 80px;
+  height: 80px;
   object-fit: cover;
   border: 1px solid var(--ficha-preto);
   background: var(--ficha-linha);
 }
 
-.shinobi-no-sho.sheet .imagem-ator.retrato img {
-  width: 80px;
-  height: 80px;
-}
-
 .shinobi-no-sho.sheet .imagem-ator.token img {
-  width: 56px;
-  height: 56px;
   border-radius: 50%;
-}
-
-.shinobi-no-sho.sheet .imagem-ator .rotulo-imagem {
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  color: var(--ficha-mudo);
 }
 
 .shinobi-no-sho.sheet .imagem-ator:hover img,
 .shinobi-no-sho.sheet .imagem-ator:focus-visible img {
+  outline: 2px solid var(--ficha-preto);
+  outline-offset: 1px;
+}
+
+/* Interruptor sutil: pílula pequena com as duas opções; a ativa fica
+ * em preto com texto branco, a inativa em cinza. */
+.shinobi-no-sho.sheet .interruptor-imagem {
+  display: flex;
+  padding: 0;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-linha);
+  cursor: pointer;
+  font-size: 0.6rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.shinobi-no-sho.sheet .interruptor-imagem .interruptor-opcao {
+  padding: 3px 5px;
+  color: var(--ficha-mudo);
+}
+
+.shinobi-no-sho.sheet .interruptor-imagem .interruptor-opcao.ativa {
+  background: var(--ficha-preto);
+  color: #fff;
+}
+
+.shinobi-no-sho.sheet .interruptor-imagem:hover,
+.shinobi-no-sho.sheet .interruptor-imagem:focus-visible {
   outline: 2px solid var(--ficha-preto);
   outline-offset: 1px;
 }

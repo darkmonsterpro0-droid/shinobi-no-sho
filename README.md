@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.18.0 — HUD reorganizado por ataque e por ação (Corpo a Corpo / A Distância só com o nome da arma; Poderes e Utilitários; manobras agrupadas por Padrão/Movimento/Parcial/Completa/Livre/Reação a partir dos dados, com mudança de categoria por aptidão), Investida como modo de ação completa com vetos, seção de Modos, flanqueio detectado pela posição dos tokens, regiões de névoa com camuflagem automática, condições direcionadas (Fintado guarda quem fintou, quem foi fintado e para quem o −2 vale), alvo marcado com T como padrão de todas as ações, e remoção da exibição do resumo de bônus das aptidões (os bônus continuam aplicados)
+**Versão:** 2.19.0 — Retrato e token no mesmo espaço do cabeçalho, com interruptor sutil (Retrato | Token) que alterna entre as duas imagens (ref. D&D 5e)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,18 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.19.0 (retrato e token no mesmo espaço, com interruptor)
+
+**Contexto:** direção do usuário — desde a v2.15.0 o retrato e o token ficavam lado a lado no cabeçalho, ocupando dois espaços (80 px + 56 px + rótulos). Ele pediu que ocupem o mesmo espaço, com um botão interruptor que troca entre elas de forma sutil. **Nenhuma regra muda** — só apresentação do cabeçalho.
+
+**Antes:** dois botões lado a lado — Retrato (80×80, quadrado, `data-action="editarRetrato"`) e Token (56×56, redondo, `data-action="editarToken"`), cada um com seu rótulo embaixo. **Depois:** um só espaço de imagem (80×80) no cabeçalho. Por padrão ele mostra o retrato (quadrado); o interruptor embaixo — uma pílula pequena `Retrato | Token`, com a opção ativa em preto e a inativa em cinza — troca para o token (redondo, 80×80) e vice-versa. Clicar na imagem exibida abre o FilePicker daquela imagem: com o retrato na tela, edita o retrato (`actor.img`); com o token na tela, edita o token (`prototypeToken.texture.src`). Sem token próprio, o espaço do token mostra o retrato (mesmo fallback do Foundry — `tokenImg = prototypeToken.texture.src || actor.img`). A escolha retrato/token é só da sessão (campo `_mostrarToken` na instância da ficha, padrão retrato): não é gravada no ator, não muda o token no mapa nem o retrato, e abrir a ficha de novo volta para o retrato. Referência: D&D 5e do Foundry, que alterna retrato/token no mesmo espaço.
+
+**Como testar no Foundry (5 passos):** 1. Instale a v2.19.0 pelo manifesto e abra a ficha: o cabeçalho tem UM espaço de imagem (retrato) com uma pílula pequena "Retrato | Token" embaixo, "Retrato" em destaque. 2. Clique na pílula: a imagem vira o token (redondo) e "Token" passa a ficar em destaque; clique de novo e volta o retrato. 3. Com o retrato na tela, clique na imagem e escolha outra no FilePicker: só o retrato muda (o token continua o mesmo). 4. Troque para o token, clique na imagem e escolha outra: só o token muda (veja no mapa ao arrastar o ator para a cena); crie um ator novo sem tocar no token: o espaço do token mostra o retrato. 5. Feche e reabra a ficha: volta mostrando o retrato; abra o console (F12): nenhum erro, todos os rótulos em português.
+
+**Arquivos alterados/criados:** `templates/actor-sheet.hbs` (um só espaço de imagem + interruptor); `module/sheets/actor-sheet.mjs` (`_mostrarToken`, `context.mostrarToken`, ação `alternarImagem`); `styles/sistema.css` (layout de um espaço + pílula do interruptor; regra `.rotulo-imagem` removida); `lang/pt-BR.json` e `lang/en.json` (chave nova `AlternarImagem`; arquivos continuam idênticos); `system.json` (2.19.0); `test-v2190.mjs` (novo, em `~/workspace/shinobi-no-sho/` — **53 pass, 0 fail**).
+
+**TODOs:** nenhum novo nesta versão (restam os da v2.18.0).
 
 ## CHANGELOG — v2.18.0 (HUD reorganizado por ataque e por ação — LB p. 254–268, 273, 40–41, 90, 156–157, 181–183, 202–207, 239, 275–278; GAS p. 16–20, 23–30, 86, 98; H1 p. 22, 41–42, 54–61, 75–78, 109; H2 p. 85–86, 92–96, 101–102)
 

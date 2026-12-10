@@ -2,14 +2,26 @@
 <form class="shinobi-sheet {{actor.type}}" autocomplete="off">
   <div class="sheet-titulo">Shinobi no Sho</div>
   <header class="sheet-header">
+    {{!-- v2.19.0 — Retrato e token no MESMO espaço (ref. D&D 5e: a ficha
+      alterna entre retrato e token): um só botão de imagem (80×80;
+      redondo quando mostra o token) e um interruptor sutil embaixo
+      (Retrato | Token) que troca qual imagem aparece. Clicar na imagem
+      abre o FilePicker da imagem exibida (retrato = actor.img, token =
+      prototypeToken.texture.src). Sem token próprio, o token mostra o
+      retrato (mesmo fallback do Foundry). --}}
     <div class="imagens-ator">
-      <button type="button" class="imagem-ator retrato" data-action="editarRetrato" title="{{localize "SHINOBI.EditarRetrato"}}" aria-label="{{localize "SHINOBI.EditarRetrato"}}">
-        <img src="{{actor.img}}" alt="{{localize "SHINOBI.Retrato"}} de {{actor.name}}" />
-        <span class="rotulo-imagem">{{localize "SHINOBI.Retrato"}}</span>
-      </button>
+      {{#if mostrarToken}}
       <button type="button" class="imagem-ator token" data-action="editarToken" title="{{localize "SHINOBI.EditarToken"}}" aria-label="{{localize "SHINOBI.EditarToken"}}">
         <img src="{{tokenImg}}" alt="{{localize "SHINOBI.Token"}} de {{actor.name}}" />
-        <span class="rotulo-imagem">{{localize "SHINOBI.Token"}}</span>
+      </button>
+      {{else}}
+      <button type="button" class="imagem-ator retrato" data-action="editarRetrato" title="{{localize "SHINOBI.EditarRetrato"}}" aria-label="{{localize "SHINOBI.EditarRetrato"}}">
+        <img src="{{actor.img}}" alt="{{localize "SHINOBI.Retrato"}} de {{actor.name}}" />
+      </button>
+      {{/if}}
+      <button type="button" class="interruptor-imagem" data-action="alternarImagem" title="{{localize "SHINOBI.AlternarImagem"}}" aria-label="{{localize "SHINOBI.AlternarImagem"}}" aria-pressed="{{mostrarToken}}">
+        <span class="interruptor-opcao{{#unless mostrarToken}} ativa{{/unless}}">{{localize "SHINOBI.Retrato"}}</span>
+        <span class="interruptor-opcao{{#if mostrarToken}} ativa{{/if}}">{{localize "SHINOBI.Token"}}</span>
       </button>
     </div>
     <div class="header-fields">

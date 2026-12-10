@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Shinobi no Sho para Foundry VTT v14 — v2.18.0: HUD reorganizado por ataque e por ação (Corpo a Corpo / A Distância só com o nome da arma; Poderes e Utilitários; manobras agrupadas por Padrão/Movimento/Parcial/Completa/Livre/Reação a partir dos dados, com mudança de categoria por aptidão), Investida como modo de ação completa com vetos, seção de Modos (Sharingan, Byakugan, Hachimon, Modo Eremita, Juuinka, Shikigami), flanqueio detectado pela posição dos tokens, regiões de névoa com camuflagem automática, condições direcionadas (Fintado guarda quem fintou, quem foi fintado e para quem o −2 vale), alvo marcado com T como padrão de todas as ações, e remoção da exibição do resumo de bônus das aptidões (os bônus continuam aplicados).",
+  "description": "Shinobi no Sho para Foundry VTT v14 — v2.19.0: retrato e token no mesmo espaço do cabeçalho, com um interruptor sutil (Retrato | Token) que alterna entre as duas imagens (ref. D&D 5e); clicar na imagem exibida abre o FilePicker dela (retrato = actor.img, token = prototypeToken.texture.src); sem token próprio, o token mostra o retrato. Nenhuma regra muda.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.18.0/shinobi-no-sho-v2.18.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.19.0/shinobi-no-sho-v2.19.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -234,5 +234,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.18.0"
+  "version": "2.19.0"
 }
