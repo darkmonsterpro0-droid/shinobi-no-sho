@@ -775,6 +775,18 @@ livros ou na planilha — ver TODO no README.
 | Alterações em Poderes | NÃO CONSTA em nenhum dos 4 livros | — | `config.mjs` (`ATIVACOES_APTIDOES_NAO_RESTRITAS.alteracoesPoderes` — permanece como confirmação) |
 | TODOs que permanecem (fora dos hijutsus) | Divergência Jounin/Sannin-Kage (confirmar com o mestre); fórmula do máximo de Chakra Bijuu; lista dos 12 selos por nome; Rasengan como Bloqueio; Dif de Ajudar Aliado; Judô (só na planilha); Furtividade Perceptiva; Alterações em Poderes; Controle Perfeito Nv 2 (não existe); os 28 TODOs de hijutsus/clãs da v2.8.0 | LB; GAS; H1; H2; planilha | `config.mjs` (campos `todo` — confirmados como "não consta"); `test-v290.mjs` (verifica os fechados) |
 
+## Dispositivos Kugutsu em compêndio — v2.16.0
+
+| Campo | Fórmula / Regra | Livro + página | Onde no código |
+|---|---|---|---|
+| Dispositivos Kugutsu (20) | Armadura, Armazém, Baú, Bombas, Cabo de Aço, Cápsula de Pergaminho, Chakra Cortante, Dama de Ferro, Dispositivo Robusto, Divisão do Corpo, Escudo de Chakra, Facas Ocultas, Jato D'Água Cortante, Kousen Dupla, Lança-Chamas, Maquinário Avançado, Marionete Armada, Membro Elástico, Parede, Projéteis — todos verificados no livro (nomes, slots e usos) | H2 p. 92–96; tabela-resumo p. 103 | `config.mjs` (`DISPOSITIVOS_KUGUTSU`); `packs/dispositivos-kugutsu.db` (gerado por `gerar-dispositivos-kugutsu.mjs`) |
+| Slot de dispositivo | Leve, Padrão ou Pesado; "Leve/Padrão" pode ser comprado como qualquer um dos dois; "Especial" não ocupa slot normal (Dispositivo Robusto: slot Padrão adicional sobre outro dispositivo; Marionete Armada: dispensa todos os slots) | H2 p. 90–91, 93–95 | `config.mjs` (`DISPOSITIVOS_KUGUTSU`, `validarDispositivosMarionete`); `documents.mjs` (`instalarDispositivo` — "Leve/Padrão" entra como Leve) |
+| Custo do slot | Leve 10 / Padrão 20 / Pesado 30 Ryos — o livro cobra pelo slot, não pelo dispositivo; o débito em Ryos continua manual | H2 p. 91 | `gerar-dispositivos-kugutsu.mjs` (custo no texto da descrição; `preco` 0); README v2.16.0 |
+| Usos por slot | Projéteis 10, Bombas 5, Jato D'Água Cortante 5, Lança-Chamas 5, Dama de Ferro 5; demais ilimitados (null); usos restaurados na Vila | H2 p. 91, 93–95 | `config.mjs` (`DISPOSITIVOS_KUGUTSU.usos`); `documents.mjs` (`instalarDispositivo` — cargas começam cheias) |
+| Pré-requisito de Mecanismos | Baú e Dispositivo Robusto exigem Mecanismos 10; os demais não exigem | H2 p. 92–93 | `config.mjs` (`DISPOSITIVOS_KUGUTSU.requerMecanismos`); `documents.mjs` (`instalarDispositivo` — aviso, nunca bloqueio) |
+| Instalar dispositivo | Arrastar do compêndio para a ficha da marionete instala em `system.marionete.dispositivos` (slot, cargas, robusto); o item NÃO fica embutido; em ator que não é marionete, avisa e não embute | H2 p. 92–96 (dispositivos); Foundry v14 (drag/drop) | `documents.mjs` (`instalarDispositivo`); `sheets/actor-sheet.mjs` (`_onDropItem` — intercepto); `data/item.mjs` (`EquipamentoData.dispositivoId`) |
+| Compêndio de dispositivos | 16º compêndio; pack `dispositivos-kugutsu` (Item) na pasta "Invocações e Marionetes" com `kuchiyose` e `kugutsu`; nenhum compêndio existente mudou de lugar ou de nome | — | `system.json` (`packs`, `packFolders`); `packs/dispositivos-kugutsu.db`; `packs/README.md` |
+
 ## Mecânicas básicas da ficha — v2.15.0
 
 | Campo | Fórmula / Regra | Livro + página | Onde no código |

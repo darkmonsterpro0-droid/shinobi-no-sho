@@ -3019,6 +3019,45 @@ export class ShinobiActor extends Actor {
   }
 
   /**
+   * v2.16.0 — Instala um dispositivo do catálogo na marionete
+   * (H2 p. 92–96; tabela p. 103). O dispositivo vira uma entrada
+   * em system.marionete.dispositivos — o mesmo formato que o
+   * seletor antigo e os exemplos do livro usavam — e NÃO fica como
+   * item embutido (o item do compêndio é só o catálogo arrastável).
+   * Slot padrão: o slot do catálogo; "Leve/Padrão" entra como Leve
+   * (o mais barato — H2 p. 91); "Especial" não ocupa slot normal,
+   * então guarda "Padrão" como placeholder (a validação ignora o
+   * slot de dispositivos Especiais — ver validarDispositivosMarionete).
+   * Cargas começam cheias (usos do catálogo, ou 0 quando ilimitado).
+   * Só AVISA, nunca bloqueia: duplicata e Mecanismos abaixo do
+   * pré-requisito (Baú e Dispositivo Robusto exigem Mecanismos 10 —
+   * H2 p. 92–93) entram mesmo assim, e a validação da ficha continua
+   * avisando sobre slots excedidos, 2 Pesados iguais e Parede fora
+   * de marionete Grande. O custo do slot em Ryos (Leve 10 / Padrão
+   * 20 / Pesado 30 — H2 p. 91) continua manual — não há automação
+   * de compra no sistema.
+   * @param {string} dispositivoId id do catálogo DISPOSITIVOS_KUGUTSU
+   * @returns {{ok:boolean, avisos:string[]}}
+   */
+  async instalarDispositivo(dispositivoId) {
+    const det = dispositivoKugutsuPorId(dispositivoId ?? "");
+    if (!det) return { ok: false, avisos: [`Dispositivo desconhecido: ${dispositivoId ?? ""}.`] };
+    const lista = [...(this.system.marionete?.dispositivos ?? [])];
+    const slot = det.slot === "Leve/Padrão" ? "Leve" : det.slot === "Especial" ? "Padrão" : det.slot;
+    lista.push({ id: det.id, slot, cargas: det.usos ?? 0, robusto: false });
+    await this.update({ "system.marionete.dispositivos": lista });
+    const avisos = [];
+    if (lista.filter((d) => d.id === det.id).length > 1) {
+      avisos.push(`${det.nome} já estava instalado na marionete — entrou uma segunda cópia (confirme com o mestre).`);
+    }
+    const mec = this.system.marionete?.mecanismos ?? 0;
+    if (mec < (det.requerMecanismos ?? 0)) {
+      avisos.push(`${det.nome}: requer Mecanismos ${det.requerMecanismos} (atual ${mec} — ${det.fonte}). Confirme com o mestre.`);
+    }
+    return { ok: true, avisos };
+  }
+
+  /**
    * Cria o conjunto Akahigi (H2 p. 97–98): 100 marionetes sem
    * dispositivos nem aptidões, num único ator (conjunto). Custo 40
    * de chakra; 1× por cena (o controle de "1× por cena" é manual —

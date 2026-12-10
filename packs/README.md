@@ -2,7 +2,7 @@
 
 ## Organização em pastas (v2.13.0)
 
-Na barra de Compendium do Foundry os 15 compêndios aparecem
+Na barra de Compendium do Foundry os 16 compêndios aparecem
 organizados em pastas, declaradas em `system.json > packFolders`
 (campo oficial do Foundry v14). Nenhum compêndio mudou de nome,
 tipo ou conteúdo — só a pasta onde aparece:
@@ -16,7 +16,7 @@ tipo ou conteúdo — só a pasta onde aparece:
   - **Aptidões de Técnica** — `aptidoes-kugutsu`, `saika-ikki`
 - **Equipamentos** — `armas`, `armas-fogo`, `equipamentos`,
   `ferramentas-utilitarias`
-- **Invocações e Marionetes** — `kuchiyose`, `kugutsu`
+- **Invocações e Marionetes** — `dispositivos-kugutsu`, `kuchiyose`, `kugutsu`
 
 Atenção: o Foundry só aplica o `packFolders` uma vez por mundo.
 Em mundos novos as pastas aparecem sozinhas; em mundos que já
@@ -24,6 +24,20 @@ usavam o sistema, o mestre precisa redefinir a configuração de
 compêndios uma vez — ver o CHANGELOG da v2.13.0 no README (o
 comando do console e a alternativa sem comando).
 
+- `dispositivos-kugutsu.db` — v2.16.0. Compêndio de Itens do tipo
+  `equipamento` (declarado em `system.json > packs`): os 20
+  dispositivos Kugutsu do catálogo (`module/config.mjs >
+  DISPOSITIVOS_KUGUTSU` — H2 p. 92–96; tabela-resumo p. 103), uma
+  por linha. Cada entrada traz nome, tipo "Dispositivo Kugutsu",
+  dano de arma, `dispositivoId`, o efeito com fonte (livro +
+  página) e o campo `todo` com o que NÃO CONSTA nos livros para
+  aquele dispositivo. O preço fica 0 porque o livro cobra pelo slot
+  (Leve 10 / Padrão 20 / Pesado 30 Ryos — H2 p. 91), e o custo vai
+  no texto da descrição. O compêndio é gerado a partir do catálogo
+  — para regenerar:
+  `node ~/workspace/shinobi-no-sho/gerar-dispositivos-kugutsu.mjs`
+  (o script lê `DISPOSITIVOS_KUGUTSU`; guarde-o fora da pasta do
+  sistema).
 - `kugutsu.db` — v1.7.0. Compêndio de Atores do tipo `marionete`
   (declarado em `system.json > packs`): os 3 exemplos do livro
   (Ofensiva, Equilibrada, Suporte — H2 p. 102) do catálogo

@@ -20,7 +20,7 @@ import {
   ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose,
   custoChakraKuchiyose, quantidadeMaximaKuchiyose, armaFogoPorId, ferramentaPorId, aptidaoPorId, textoPreRequisitos,
   aptidaoPorNome, checarPreRequisito, textoPreRequisito,
-  DISPOSITIVOS_KUGUTSU, MARIONETES_EXEMPLO, dispositivoKugutsuPorId, aptidaoKugutsuPorId,
+  MARIONETES_EXEMPLO, dispositivoKugutsuPorId, dispositivoKugutsuPorNome, aptidaoKugutsuPorId,
   RECURSOS_ESPECIAIS, limitePoderPericia, EIXOS_MAPA_PODER, pontosRadarMapaPoder,
   valorEixoMapaPoder, validarMapaPoder,
   EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDeHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome, textoEfeito,
@@ -60,7 +60,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       desconectarMarionete: ShinobiSheet.#onDesconectarMarionete,
       repararMarionete: ShinobiSheet.#onRepararMarionete,
       ejetarReceptaculo: ShinobiSheet.#onEjetarReceptaculo,
-      adicionarDispositivo: ShinobiSheet.#onAdicionarDispositivo,
       removerDispositivo: ShinobiSheet.#onRemoverDispositivo,
       atacarDispositivo: ShinobiSheet.#onAtacarDispositivo,
       evoluirNC: ShinobiSheet.#onEvoluirNC,
@@ -360,11 +359,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.9.0 — Voo da invocação (LB p. 53; p. 270–271): altura = Agilidade,
     // fora de combate +10 m (derivados.voo de InvocacaoData).
     context.vooInvocacao = context.eInvocacao ? (this.actor.system?.derivados?.voo ?? null) : null;
-    // v1.7.0 — Kugutsu (H2 p. 85–103; planilha, aba KUGUTSU): catálogo
-    // de dispositivos, exemplos do livro, resumo do marionetista,
-    // marionetes vinculadas e validação (só avisa, nunca bloqueia).
+    // v1.7.0 — Kugutsu (H2 p. 85–103; planilha, aba KUGUTSU): exemplos
+    // do livro, resumo do marionetista, marionetes vinculadas e
+    // validação (só avisa, nunca bloqueia). Desde a v2.16.0 o catálogo
+    // de dispositivos vive no compêndio (packs/dispositivos-kugutsu.db)
+    // — a ficha não expõe mais a lista (o fluxo é arrastar do compêndio).
     context.eMarionete = this.actor.type === "marionete";
-    context.dispositivosKugutsu = DISPOSITIVOS_KUGUTSU;
     context.marionetesExemplo = MARIONETES_EXEMPLO;
     context.kugutsu = typeof this.actor.temKugutsu === "function" ? this.actor.temKugutsu() : null;
     context.resumoKugutsu = typeof this.actor.resumoKugutsu === "function" ? this.actor.resumoKugutsu() : null;
@@ -617,13 +617,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (marionete) await this.actor.ejetarReceptaculo(marionete);
   }
 
-  /** v1.7.0 — Adicionar um slot de dispositivo vazio na ficha da marionete. */
-  static async #onAdicionarDispositivo(event, target) {
-    const lista = [...(this.actor.system.marionete?.dispositivos ?? [])];
-    lista.push({ id: "projeteis", slot: "Leve", cargas: 10, robusto: false });
-    await this.actor.update({ "system.marionete.dispositivos": lista });
-  }
-
   /** v1.7.0 — Remover um dispositivo instalado na ficha da marionete. */
   static async #onRemoverDispositivo(event, target) {
     const idx = parseInt(target.dataset.index ?? "-1", 10);
@@ -715,6 +708,30 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * do poder passa do Limite de Poder (metade do NC, LB p. 27).
    */
   async _onDropItem(event, item) {
+    // v2.16.0 — Dispositivo Kugutsu (H2 p. 92–96): o item do compêndio
+    // é só o catálogo arrastável — ao soltar na ficha da marionete
+    // ele vira uma entrada instalada (system.marionete.dispositivos)
+    // e NÃO fica como item embutido. Em outro tipo de ator, avisa e
+    // não embute (o dispositivo não serve no inventário de um shinobi).
+    // Só o campo dispositivoId dispara o fluxo (um equipamento com o
+    // mesmo nome de um dispositivo NÃO é instalado por engano).
+    if (item?.type === "equipamento" && item.system?.dispositivoId) {
+      const det = dispositivoKugutsuPorId(item.system.dispositivoId) ?? dispositivoKugutsuPorNome(item.name ?? "");
+      if (this.actor.type !== "marionete") {
+        ui.notifications.warn(`Dispositivos Kugutsu só podem ser instalados em marionetes — arraste para a ficha da marionete (${det?.fonte ?? "H2 p. 92–96"}).`);
+        return;
+      }
+      if (typeof this.actor.instalarDispositivo === "function") {
+        const res = await this.actor.instalarDispositivo(det?.id ?? item.system.dispositivoId);
+        if (res?.ok) {
+          ui.notifications.info(`${det?.nome ?? item.name} instalado na marionete.`);
+          for (const a of res.avisos ?? []) ui.notifications.warn(a);
+        } else {
+          for (const a of res?.avisos ?? []) ui.notifications.warn(a);
+        }
+      }
+      return;
+    }
     // v2.15.0 — Gasto de pontos ao arrastar (LB p. 20, 56, 84): o
     // custo aparece na hora; aviso quando faltam pontos, nunca
     // bloqueio. Remover o item devolve os pontos na conta, porque

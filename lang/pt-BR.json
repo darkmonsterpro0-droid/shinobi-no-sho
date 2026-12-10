@@ -518,7 +518,6 @@
       "Robusto": "Robusto (+3 dano)",
       "Atacar": "Atacar",
       "Remover": "Remover",
-      "AdicionarDispositivo": "Adicionar dispositivo",
       "Parametros": "Parâmetros (planilha, aba KUGUTSU)",
       "Compartimentos": "Compartimentos",
       "Armazem": "Armazém (compartimentos)",
@@ -621,7 +620,9 @@
     "Equipada": "Equipada",
     "Golpear": "Golpear",
     "Retrato": "Retrato",
-    "Token": "Token"
+    "Token": "Token",
+    "DispositivoCatalogo": "Dispositivo Kugutsu do catálogo (id)",
+    "DispositivoNota": "Dispositivo Kugutsu (H2 p. 92–96; tabela p. 103): ao soltar na ficha da marionete ele é instalado — não fica como item. O custo do slot é Leve 10 / Padrão 20 / Pesado 30 Ryos (H2 p. 91)."
   },
   "TYPES": {
     "Actor": {

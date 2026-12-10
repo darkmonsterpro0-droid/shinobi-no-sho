@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.15.0 — Mecânicas básicas da ficha + ficha maior e mais intuitiva
+**Versão:** 2.16.0 — Compêndio de dispositivos Kugutsu
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -76,7 +76,42 @@ incremento **Pastas de compêndio** (os 15 compêndios organizados em
 4 pastas na barra lateral do Foundry — Livros, Aptidões,
 Equipamentos e Invocações e Marionetes; nenhum compêndio foi
 renomeado, removido ou duplicado; nenhuma regra muda).
+incremento **Pastas de compêndio** (os 15 compêndios organizados em
+4 pastas na barra lateral do Foundry — Livros, Aptidões,
+Equipamentos e Invocações e Marionetes; nenhum compêndio foi
+renomeado, removido ou duplicado; nenhuma regra muda) +
+incremento **Compêndio de dispositivos Kugutsu** (os 20 dispositivos
+do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
+seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
+abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.16.0 (compêndio de dispositivos Kugutsu)
+
+**Contexto:** na v2.15.0 a ficha passou a funcionar à base dos arrastáveis do compêndio e o seletor de dispositivos Kugutsu ficou como a única exceção — era a única forma de montar a marionete porque não existia compêndio de dispositivos. Este incremento completa o fluxo "tudo pelo compêndio" na aba Kugutsu. **Nenhuma regra muda** — os 20 dispositivos, slots, danos, usos e pré-requisitos são os mesmos do catálogo da v1.7.0, verificados de novo no livro (H2 p. 92–96 e tabela-resumo p. 103): todos os 20 nomes, slots e usos conferem (ex.: Jato D'Água Cortante e Lança-Chamas Leve/Padrão, 5 usos, +3; Projéteis 10 usos; Bombas e Dama de Ferro 5 usos).
+
+**Novo compêndio `dispositivos-kugutsu` (16º compêndio do sistema).** Os 20 dispositivos do catálogo `DISPOSITIVOS_KUGUTSU` (`module/config.mjs`) viraram itens tipo `equipamento` com `dispositivoId` — o mesmo padrão de `ferramentaId` (v1.3.0) e `armaFogoId` (v1.2.0): o item carrega o id do catálogo e a ficha do item mostra o campo com datalist dos 20 dispositivos. Cada entrada traz nome, tipo "Dispositivo Kugutsu", categoria "Dispositivos Kugutsu", dano de arma do catálogo, `dispositivoId`, o efeito completo com fonte (livro + página) e o campo `todo` com o que não consta. O preço do dispositivo **não é fixo nos livros**: o livro cobra pelo slot (Leve 10 / Padrão 20 / Pesado 30 Ryos — H2 p. 91), então `preco` fica 0 e o custo do slot vai no texto da descrição (exceto nos dispositivos "Especial" — Dispositivo Robusto e Marionete Armada — que não ocupam slot normal). Gerado por `gerar-dispositivos-kugutsu.mjs` (fora da pasta do sistema, como os outros geradores). Os `_id` são determinísticos (hash do id do catálogo), como nos outros compêndios.
+
+**Aba Kugutsu sem seletor — o fluxo é arrastar do compêndio.** Antes: cada linha de dispositivo tinha um `<select>` com os 20 dispositivos (o catálogo embutido na ficha) e um botão "Adicionar dispositivo" que criava uma linha vazia (sempre Projéteis, Leve, 10 cargas). Depois: a linha mostra o nome do dispositivo instalado (nome + slot do catálogo + dano de arma + usos, ou o id quando o catálogo não reconhece) e um botão **"Abrir compêndio — Dispositivos"** (`shinobi-no-sho.dispositivos-kugutsu`, ação `abrirCompendio`, mesmo padrão da v2.15.0). Ao arrastar um dispositivo do compêndio para a ficha da marionete, o método novo `ShinobiActor.instalarDispositivo(id)` instala o dispositivo em `system.marionete.dispositivos` — o mesmo formato que o seletor antigo e os exemplos do livro usavam — e o item **não fica como item embutido** (o item do compêndio é só o catálogo arrastável). Padrões da instalação: slot do catálogo ("Leve/Padrão" entra como Leve, o mais barato; "Especial" guarda "Padrão" como placeholder, ignorado pela validação); cargas começam cheias (usos do catálogo, ou 0 quando ilimitado). A validação da ficha (`validarDispositivosMarionete`) continua avisando sobre slots excedidos, 2 dispositivos Pesados iguais, Parede fora de marionete Grande e Dispositivo Robusto sem dispositivo de ataque — nada mudou nela. Os dispositivos já instalados (incluindo os das 3 marionetes de exemplo do compêndio `kugutsu.db`) continuam aparecendo normalmente, com slot, cargas, Robusto, Atacar e Remover — só o seletor e o botão de adicionar sumiram. O resto da aba Kugutsu não muda (marionetista, tamanho, Mecanismos, absorção, parâmetros, receptáculo, reparo, etc.).
+
+**Avisos ao instalar (só avisam, nunca bloqueiam — padrão do sistema).** Ao arrastar: se o dispositivo já estiver instalado, avisa que entrou uma segunda cópia; se os Mecanismos da marionete estiverem abaixo do pré-requisito do dispositivo (Baú e Dispositivo Robusto exigem Mecanismos 10 — H2 p. 92–93), avisa com o valor atual e a fonte. Em ambos os casos o dispositivo entra mesmo assim — a decisão final é do mestre. Arrastar um dispositivo para um ator que **não** é marionete avisa ("só podem ser instalados em marionetes") e **não embute** o item — o dispositivo não serve no inventário de um shinobi. O custo do slot em Ryos (H2 p. 91) continua **manual**: não há automação de compra no sistema e o jogador abate os Ryos na ficha — documentado como decisão em `DECISOES-AUTOMACAO.md`, não como TODO inventado.
+
+**Organização dos compêndios.** O pack novo foi declarado em `system.json > packs` (`Dispositivos Kugutsu`, tipo Item) e incluído na árvore `packFolders` sob **"Invocações e Marionetes"**, junto de `kuchiyose` e `kugutsu` (em ordem alfabética: `dispositivos-kugutsu`, `kuchiyose`, `kugutsu`). Nenhum compêndio existente mudou de lugar ou de nome. São agora **16 compêndios** em 4 pastas. Atenção: como na v2.13.0, o `packFolders` só é aplicado uma vez por mundo — em mundos que já usam o sistema, o mestre precisa redefinir a configuração de compêndios uma vez (ver o CHANGELOG da v2.13.0) para a pasta nova aparecer; em mundos novos ela aparece sozinha.
+
+**Chaves de idioma (K2).** Antes: 243 chaves no topo, 612 no total, nos dois arquivos idênticos. Depois: **245 chaves no topo, 613 no total**, idênticos: removida `SHINOBI.Kugutsu.AdicionarDispositivo` (só o botão antigo usava) e adicionadas `SHINOBI.DispositivoCatalogo` ("Dispositivo Kugutsu do catálogo (id)") e `SHINOBI.DispositivoNota` (explica o fluxo instalar-não-embutir e o custo do slot, na ficha do item — mesmo padrão das notas de arma de fogo e ferramenta). `SHINOBI.Kugutsu.Dispositivo` foi MANTIDA — continua como rótulo do nome do dispositivo instalado.
+
+**Arquivos alterados/criados:** `system.json` (2.16.0, pack novo, packFolders com 16 compêndios), `README.md`, `DECISOES-AUTOMACAO.md`, `TABELA-REGRAS.md`, `packs/README.md`, `packs/dispositivos-kugutsu.db` (novo, 20 entradas), `module/data/item.mjs` (`dispositivoId` em `EquipamentoData`), `module/documents.mjs` (`instalarDispositivo()`), `module/sheets/actor-sheet.mjs` (intercepto do drop, sem `dispositivosKugutsu` no contexto, sem `#onAdicionarDispositivo`), `module/sheets/item-sheet.mjs` (contexto `dispositivos`), `templates/actor-sheet.hbs` (nome fixo + botão "Abrir compêndio"), `templates/item-sheet.hbs` (campo `dispositivoId` + datalist), `styles/sistema.css` (sem mudança), `lang/pt-BR.json`, `lang/en.json` (K2), `gerar-dispositivos-kugutsu.mjs` (novo, fora do sistema), `test-v2160.mjs` (novo).
+
+**Como testar no Foundry (5 passos):**
+1. Instale a v2.16.0 pelo manifesto e abra a barra de Compendium: a pasta "Invocações e Marionetes" traz 3 packs — Dispositivos Kugutsu, Espécies de Kuchiyose e Marionetes (exemplos). Abra o pack Dispositivos Kugutsu: 20 dispositivos, com dano de arma e fonte na descrição.
+2. Crie uma marionete (ou abra uma das 3 de exemplo) e abra a aba Kugutsu: os dispositivos já instalados aparecem com nome, slot, cargas, Robusto, Atacar e Remover — sem seletor de dispositivo e sem botão "Adicionar dispositivo". Há um botão "Abrir compêndio — Dispositivos" no lugar.
+3. Arraste "Projéteis" do compêndio para a ficha: ele entra instalado como Leve, com 10 cargas; arraste "Cabo de Aço": entra como Padrão, 0 cargas; arraste "Baú" numa marionete com Mecanismos abaixo de 10: o aviso de pré-requisito aparece e o dispositivo entra mesmo assim; arraste o mesmo dispositivo duas vezes: o aviso de duplicata aparece.
+4. Arraste um dispositivo para a ficha de um shinobi (não marionete): aparece o aviso de que só pode ser instalado em marionetes e nada é adicionado ao inventário dele.
+5. Abra o console (F12) ao abrir ficha e HUD: nenhum erro; todos os rótulos em português (mesmo com o núcleo em inglês); o botão "Abrir compêndio — Dispositivos" abre o pack certo; em mundo existente, se a pasta nova não aparecer, rode o comando de reset da v2.13.0 no console como GM e atualize a página duas vezes.
+
+**TODOs que restam:** os mesmos da v2.15.0 (28 TODOs de hijutsus/clãs porque a regra não consta nos livros; divergência Jounin NC 12 vs 13 e Sannin/Kage NC 19 vs 20 para confirmar com o mestre; reteste ao vivo com a versão nova) + os novos desta versão: nenhum — o débito do custo do slot em Ryos (H2 p. 91) continua manual por decisão (não há automação de compra no sistema), não por falta de regra.
+
+**Próximo incremento sugerido:** reteste ao vivo no servidor do mestre com a v2.16.0 (arrastar dispositivos, pasta nova do compêndio, console F12 aberto) — ou, se preferir continuar construindo, o próximo módulo a definir (a fila de incrementos confirmada está esgotada: Hijutsu, Aptidões de Combate, Shinobi, e depois v2.13.0–v2.16.0 foram refinamentos/pastas/previews decididos ao longo do caminho).
 
 ## CHANGELOG — v2.15.0 (mecânicas básicas da ficha + ficha maior e mais intuitiva)
 

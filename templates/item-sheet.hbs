@@ -85,6 +85,11 @@
       {{#each ferramentas as |ferramenta|}}<option value="{{ferramenta.id}}">{{ferramenta.nome}} — {{ferramenta.fonte}}</option>{{/each}}
     </datalist>
     <p class="ajuda">{{localize "SHINOBI.FerramentaNota"}}</p>
+    <label>{{localize "SHINOBI.DispositivoCatalogo"}} <input name="system.dispositivoId" type="text" value="{{system.dispositivoId}}" list="lista-dispositivos" /></label>
+    <datalist id="lista-dispositivos">
+      {{#each dispositivos as |disp|}}<option value="{{disp.id}}">{{disp.nome}} ({{disp.slot}}) — {{disp.fonte}}</option>{{/each}}
+    </datalist>
+    <p class="ajuda">{{localize "SHINOBI.DispositivoNota"}}</p>
   </section>
   {{/if}}
 

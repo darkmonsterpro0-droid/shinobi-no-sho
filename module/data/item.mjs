@@ -118,6 +118,16 @@ export class EquipamentoData extends BaseItemData {
      * `rollUsarFerramenta()`).
      */
     schema.ferramentaId = new fields.StringField({ required: true, blank: true, initial: "" });
+    /**
+     * v2.16.0 — Dispositivos Kugutsu (H2 p. 92–96; tabela p. 103).
+     * `dispositivoId` liga o item ao catálogo DISPOSITIVOS_KUGUTSU
+     * (config.mjs) — "" = não é dispositivo. O item é o catálogo
+     * arrastável do compêndio; ao soltar na ficha da marionete ele
+     * vira uma entrada instalada (system.marionete.dispositivos) e
+     * NÃO fica como item embutido (ver ShinobiActor.instalarDispositivo
+     * e ShinobiSheet._onDropItem). Segue o padrão de ferramentaId.
+     */
+    schema.dispositivoId = new fields.StringField({ required: true, blank: true, initial: "" });
     /** O que NÃO CONSTA nos livros para este equipamento (fonte do que falta) — v1.3.0. */
     schema.todo = new fields.StringField({ required: true, blank: true, initial: "" });
     return schema;

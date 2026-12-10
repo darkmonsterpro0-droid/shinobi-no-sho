@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.15.0: Mecânicas básicas da ficha — ficha maior (920×700), gasto de pontos ao arrastar aptidão e poder (aviso, nunca bloqueio), token e retrato separados como no D&D, Golpear adaptável à arma equipada (ou ao Punho de Ferro), sem textos explicativos, perícias compactas e catálogos removidos (o fluxo é arrastar do compêndio). Nenhuma regra muda.",
+  "description": "Sistema comunitário de Shinobi no Sho para Foundry VTT 14. Fichas manuais em português. v2.16.0: Compêndio de dispositivos Kugutsu — os 20 dispositivos do livro (H2 p. 92–96) como itens arrastáveis; a aba Kugutsu perde o seletor e o fluxo passa a ser arrastar do compêndio, como nas outras abas. Nenhuma regra muda.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.15.0/shinobi-no-sho-v2.15.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.16.0/shinobi-no-sho-v2.16.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -137,6 +137,7 @@
       "sorting": "a",
       "color": "#E69138",
       "packs": [
+        "dispositivos-kugutsu",
         "kuchiyose",
         "kugutsu"
       ],
@@ -218,6 +219,11 @@
       "label": "Aptidões de Kugutsu",
       "name": "aptidoes-kugutsu",
       "type": "Item"
+    },
+    {
+      "label": "Dispositivos Kugutsu",
+      "name": "dispositivos-kugutsu",
+      "type": "Item"
     }
   ],
   "primaryTokenAttribute": "recursos.vitalidade",
@@ -228,5 +234,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.15.0"
+  "version": "2.16.0"
 }

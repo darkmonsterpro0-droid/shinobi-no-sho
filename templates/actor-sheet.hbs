@@ -884,14 +884,11 @@
     {{#if derivadosMarionete.inutilizavel}}<p class="ajuda"><strong>{{localize "SHINOBI.Kugutsu.Inutilizavel"}}</strong></p>{{/if}}
     {{/if}}
     <h3>{{localize "SHINOBI.Kugutsu.Dispositivos"}}</h3>
+    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.dispositivos-kugutsu">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.Kugutsu.Dispositivos"}}</button></p>
     {{#each dispositivosMarionete as |disp|}}
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kugutsu.Dispositivo"}}
-        <select name="system.marionete.dispositivos.{{@index}}.id">
-          {{#each ../dispositivosKugutsu as |d|}}
-          <option value="{{d.id}}" {{#if (eq d.id disp.id)}}selected{{/if}}>{{d.nome}} ({{d.slot}}){{#if d.danoArma}} — {{localize "SHINOBI.Kugutsu.DanoArma"}} {{d.danoArma}}{{/if}}{{#if d.usos}} — {{d.usos}} {{localize "SHINOBI.Kugutsu.Usos"}}{{/if}}</option>
-          {{/each}}
-        </select>
+        <strong>{{#if disp.detalhe}}{{disp.detalhe.nome}} ({{disp.detalhe.slot}}){{#if disp.detalhe.danoArma}} — {{localize "SHINOBI.Kugutsu.DanoArma"}} {{disp.detalhe.danoArma}}{{/if}}{{#if disp.detalhe.usos}} — {{disp.detalhe.usos}} {{localize "SHINOBI.Kugutsu.Usos"}}{{/if}}{{else}}{{disp.id}}{{/if}}</strong>
       </label>
       <label>{{localize "SHINOBI.Kugutsu.Slot"}}
         <select name="system.marionete.dispositivos.{{@index}}.slot">
@@ -912,7 +909,6 @@
     </div>
     {{#if disp.detalhe.todo}}<p class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{disp.detalhe.todo}}</em></p>{{/if}}
     {{/each}}
-    <button type="button" data-action="adicionarDispositivo">{{localize "SHINOBI.Kugutsu.AdicionarDispositivo"}}</button>
     {{#if derivadosMarionete.validacaoDispositivos}}
     {{#unless derivadosMarionete.validacaoDispositivos.ok}}
     <p class="ajuda">{{localize "SHINOBI.Criacao.Avisos"}}:</p>

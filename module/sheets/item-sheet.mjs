@@ -6,7 +6,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS } from "../config.mjs";
+import { APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, DISPOSITIVOS_KUGUTSU } from "../config.mjs";
 
 const { HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -35,6 +35,10 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // v1.3.0 — Ferramentas Shinobi Utilitárias: catálogo p/ o datalist
     // do campo ferramenta utilitária.
     context.ferramentas = FERRAMENTAS_UTILITARIAS;
+    // v2.16.0 — Dispositivos Kugutsu: catálogo p/ o datalist do campo
+    // dispositivo (o item do compêndio liga-se ao catálogo por
+    // dispositivoId, como ferramentaId).
+    context.dispositivos = DISPOSITIVOS_KUGUTSU;
     return context;
   }
 
