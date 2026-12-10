@@ -404,6 +404,16 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       this.penalidadeInvestida = false;
       this.render({ parts: ["acoes", "ataques"] });
     }
+    // v2.21.0 — o +3 de Esquiva do Combate Defensivo expira no
+    // início do próximo turno do ator (LB p. 58–60). A validade
+    // também é checada em _esquivaCombateDefensivoAtiva (caso o
+    // HUD esteja fechado), mas aqui a flag é limpa de fato.
+    if (lerModos(actor).esquivaCombateDefensivo) {
+      const modos = { ...lerModos(actor) };
+      delete modos.esquivaCombateDefensivo;
+      await actor._gravarModos(modos);
+      this.render({ parts: ["acoes", "ataques"] });
+    }
     if (this.concentracaoEremita) {
       this.concentracaoEremita = false;
       const res = await actor.ativarModo("modoEremita");
@@ -455,6 +465,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         if (typeof this.actor.modoAtivo === "function" && this.actor.modoAtivo(id)) {
           this.actor.desativarModo(id, { silencioso: true });
         }
+      }
+      // v2.21.0 — o +3 de Esquiva do Combate Defensivo não passa
+      // para a cena seguinte (LB p. 58–60: até o início do próximo
+      // turno); os modos de aptidão em si não são desativados aqui
+      // — só o bônus de Esquiva já consumido.
+      if (typeof this.actor._gravarModos === "function" && lerModos(this.actor).esquivaCombateDefensivo) {
+        const modos = { ...lerModos(this.actor) };
+        delete modos.esquivaCombateDefensivo;
+        this.actor._gravarModos(modos);
       }
     }
     // v1.6.0 — Kuchiyose: os usos por cena voltam (1 comum; 2 como Hijutsu — LB p. 224; H1 p. 22).
@@ -1054,6 +1073,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       push("shikigamiNoMai", { pkAtual: actor.system?.recursosEspeciais?.pk?.value ?? 0, pkMax: actor.system?.recursosEspeciais?.pk?.max ?? 0 });
     }
     if (typeof actor.resumoJinchuuriki === "function" && actor.resumoJinchuuriki()?.tem) push("jinchuuriki");
+    // v2.21.0 — Modos de aptidão: só para quem tem a aptidão.
+    const temApt = (id) => typeof actor.temAptidao === "function" ? actor.temAptidao(id) : false;
+    if (temApt("combateDefensivo")) push("combateDefensivo");
+    if (temApt("ataquePoderoso")) push("ataquePoderoso");
+    if (temApt("golpeAtemi")) push("golpeAtemi");
     return lista;
   }
 
@@ -1134,7 +1158,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       forma?.nota ?? ""
     ].filter(Boolean).join(" ");
     if (investida) {
-      await actor.rollInvestida({ manobra: "ataque", danoArma, danoBase: forma ? forma.danoBase : null, flanqueando, camuflagem: cam.camuflagem, label });
+      await actor.rollInvestida({ manobra: "ataque", danoArma, danoBase: forma ? forma.danoBase : null, flanqueando, camuflagem: cam.camuflagem, label, desarmado: !arma });
       this.modoInvestida = null;
       this.penalidadeInvestida = true;
       this.render({ parts: ["acoes", "ataques", "manobras", "poderes"] });
@@ -1903,6 +1927,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const actor = this.actor;
     if (!actor) return;
     if (this.modoInvestida) { await this.#onCancelarInvestida(); return; }
+    // v2.21.0 — Combate Defensivo ativo não combina com a Investida
+    // (LB p. 58–60): desative o modo antes de armar a Investida.
+    if (typeof actor.modoAtivo === "function" && actor.modoAtivo("combateDefensivo")) {
+      ui.notifications.warn("Investida não combina com o Combate Defensivo (LB p. 58–60): desative o modo antes de armar a Investida.");
+      return;
+    }
     if (this.#vetado({ tipo: "manobra", id: "investida" })) return;
     if (this.acoesGastas.completa || this.acoesGastas.padrao || this.acoesGastas.movimento) {
       ui.notifications.warn("Investida: a ação completa (ou a ação padrão/movimento) já foi gasta nesta rodada (LB p. 254–255).");
@@ -1939,6 +1969,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!actor) return;
     const id = target.dataset.modo ?? "";
     const acao = target.dataset.acao ?? "ativar";
+    // v2.21.0 — Combate Defensivo não combina com a Investida
+    // (LB p. 58–60): nem armar o modo com a Investida armada, nem
+    // o contrário (ver #onModoInvestida).
+    if (id === "combateDefensivo" && acao === "ativar" && this.modoInvestida) {
+      ui.notifications.warn("Combate Defensivo não combina com a Investida (LB p. 58–60): cancele a Investida antes de declarar o modo.");
+      return;
+    }
     if (id === "modoEremita" && acao === "ativar" && !this.concentracaoEremita && !actor.modoAtivo("modoEremita")) {
       this.concentracaoEremita = true;
       this.acoesGastas.padrao = true;

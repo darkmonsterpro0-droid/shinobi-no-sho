@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Shinobi no Sho para Foundry VTT v14 — v2.20.0: recursos extras gerenciáveis no HUD de combate (botões −/+ em Chakra Senjutsu, Pontos Kami, Corações do Jiongu, Pontos de Saúde Kujaku, Pontos Suika e Recurso Extra); custos alternativos — Corpulência Akimichi paga o chakra da técnica em Vitalidade (2 Vit = 1 chakra, LB p. 150–151) e efeitos Kami Ninpou com custo em Pontos Kami (Voar, Voo Rápido, Afastar Seguro e Emissário Divino, H1 p. 59–61); aba de Equipamentos dividida como o livro (Armas, Armaduras e Trajes, Itens e Serviços) com os dados principais de cada item na linha; Golpear desarmado reflete o modificador em uso (Juuken, Potência da Besta ou Nekozume). Nenhuma regra muda.",
+  "description": "Shinobi no Sho para Foundry VTT v14 — v2.21.0: aptidões como modos ativáveis no HUD, no mesmo esquema da Investida — Combate Defensivo (LB p. 58–60: −2 precisão, +3 Esquiva até o próximo turno; não combina com Investida), Ataque Poderoso (LB p. 68–69: −1 precisão, +1 de bônus de dano) e Golpe Atemi (LB p. 70: −1 precisão, +2 de bônus de dano no ataque desarmado; +2 de dano também no acerto crítico sem aptidão de manobra); Ataque Poderoso e Golpe Atemi entram no catálogo e no compêndio (55 aptidões); Lutar na Defensiva com Combate Defensivo dá +3 de Esquiva (LB p. 265); arma corpo a corpo sem alcance na tabela mostra o alcance derivado (ex.: Chokutō, Alcance 1 m). Nenhuma regra muda.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.20.0/shinobi-no-sho-v2.20.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.21.0/shinobi-no-sho-v2.21.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -234,5 +234,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.20.0"
+  "version": "2.21.0"
 }

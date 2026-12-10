@@ -1982,7 +1982,15 @@ export const MODOS = [
   { id: "modoEremita", nome: "Modo Eremita (Senjutsu)", fonte: "LB p. 239; GAS p. 16–20", tipo: "poder", ativacao: "Ação padrão (concentração até o início do próximo turno)", custo: "Nenhum (Chakra Senjutsu = ½ do maior entre Vig e Esp)", duracao: "Enquanto tiver ≥ 1 Chakra Senjutsu; máx. 10 min/dia", beneficios: ["Sensor de Chakra (5 m + 1 m/Esp; Nv 2: 10 m + 2 m/Esp)", "Bônus de Senjutsu (1 Chakra Senjutsu, ação livre): For +4, Dano Base +2, Precisão de Ataque +1, Precisão de Defesa +1, Acelerado, Dificuldades de Técnicas +1, Dureza de Corpo +1"] },
   { id: "juuinka", nome: "Juuinka (Selo Amaldiçoado)", fonte: "H1 p. 54–56", tipo: "aptidao", ativacao: "Ação parcial", custo: "Ichi: 8 Vit; Ni: 4 Vit (exige Ichi)", duracao: "Contínua (ao desativar: fatigado 30 min)", beneficios: ["Ichi: 2 bônus à escolha (For +4, Dano Base +2, Precisão de Ataque +1, Precisão de Defesa +1, Dificuldades de Técnicas +1, Dureza de Corpo +1)", "Ni: todos os de Ichi + Acelerado e Chakra +20 (1×/cena) — ou trocar cada um por um bônus da lista de Ichi"] },
   { id: "shikigamiNoMai", nome: "Shikigami no Mai", fonte: "H1 p. 57–61", tipo: "aptidao", ativacao: "— (o corpo vira papel)", custo: "Pontos Kami (3× Espírito ou 3× Arte)", duracao: "Permanente enquanto tiver chakra ou PK; desativar é ação livre (perde os PK)", beneficios: ["Dano vai para os PK em vez da Vitalidade (fogo/Katon dobra)", "Kami Ninpou melhorado (+1 dano, +1 Dif)", "Revitalização dos Papéis (ação padrão: 1 chakra → 3 PK)", "Intocável (escapar de prisão física, ação padrão)"] },
-  { id: "jinchuuriki", nome: "Modos Bijuu (Jinchuuriki)", fonte: "H1 p. 22", tipo: "poder", ativacao: "Presença: livre; Manto/Modo: parcial; Forma: ver texto", custo: "Ver tabela da Bijuu", duracao: "Ver tabela da Bijuu", beneficios: ["Os modos do Jinchuuriki vivem na seção Jinchuuriki do HUD — não duplicados aqui."], referencia: "jinchuuriki" }
+  { id: "jinchuuriki", nome: "Modos Bijuu (Jinchuuriki)", fonte: "H1 p. 22", tipo: "poder", ativacao: "Presença: livre; Manto/Modo: parcial; Forma: ver texto", custo: "Ver tabela da Bijuu", duracao: "Ver tabela da Bijuu", beneficios: ["Os modos do Jinchuuriki vivem na seção Jinchuuriki do HUD — não duplicados aqui."], referencia: "jinchuuriki" },
+  // v2.21.0 — Modos de aptidão (mesmo mecanismo dos demais modos;
+  // só aparecem no HUD para quem tem a aptidão). Declarar antes do
+  // ataque: o modo é consumido pelo próximo ataque corpo-a-corpo
+  // que se qualifica (Golpe Atemi só desarmado); ataque à distância
+  // não consome. Penalidades somam até −3 (LB p. 251).
+  { id: "combateDefensivo", nome: "Combate Defensivo", fonte: "LB p. 58–60", tipo: "aptidao", ativacao: "Declarar antes do ataque (ação livre)", custo: "—", duracao: "Até o próximo ataque; +3 Esquiva até o início do próximo turno", beneficios: ["−2 de precisão no ataque corpo-a-corpo ou técnica de alcance toque", "+3 de Esquiva até o início do próximo turno", "Não combina com manobras/aptidões de manobra que dão bônus de precisão (Rasteira, Investida)"] },
+  { id: "ataquePoderoso", nome: "Ataque Poderoso", fonte: "LB p. 68–69", tipo: "aptidao", ativacao: "Declarar antes do ataque (ação livre)", custo: "—", duracao: "Até o próximo ataque", beneficios: ["−1 de precisão no ataque corpo-a-corpo", "+1 de bônus de dano", "Pode ser usado com Ataque Múltiplo (no primeiro ataque)"] },
+  { id: "golpeAtemi", nome: "Golpe Atemi", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes do ataque desarmado (ação livre)", custo: "—", duracao: "Até o próximo ataque", beneficios: ["−1 de precisão no ataque", "+2 de bônus de dano no ataque desarmado", "Sem bônus contra armadura completa (o mestre confirma)", "+2 de dano também no acerto crítico sem aptidão de manobra"] }
 ];
 
 /** Modo do catálogo MODOS por id (ou null). */
@@ -1992,6 +2000,82 @@ export function modoPorId(id) { return MODOS.find((m) => m.id === id) ?? null; }
 export function lerModos(fonte) {
   if (!fonte) return {};
   return fonte.flags?.["shinobi-no-sho"]?.modos ?? fonte._modos ?? {};
+}
+
+/**
+ * v2.21.0 — Efeitos dos modos de aptidão (Combate Defensivo,
+ * Ataque Poderoso, Golpe Atemi) sobre um ataque. Função pura, para
+ * teste sem Foundry. `modos` é o objeto de lerModos (chave = id do
+ * modo ativo); `habilidadeId` é "cc" ou "cd"; `desarmado` é true
+ * quando o ataque é desarmado (categoria "desarmado", sem poder);
+ * `ehManobraEspecial` é true para Derrubar/Desarmar/etc. — a
+ * manobra não causa dano (o bônus de dano não entra), mas a
+ * penalidade de precisão vale, porque a manobra é um ataque
+ * corpo-a-corpo (LB p. 263–264 trata a manobra especial como
+ * ataque). Regras: Combate Defensivo LB p. 58–60 (−2 precisão,
+ * +3 Esquiva até o próximo turno); Ataque Poderoso LB p. 68–69
+ * (−1 precisão, +1 de bônus de dano); Golpe Atemi LB p. 70
+ * (−1 precisão, +2 de bônus de dano no ataque desarmado).
+ * Penalidades de fontes diferentes somam até −3 num mesmo teste
+ * (LB p. 251). Bônus de dano soma na base (decisão SM4). Só
+ * ataques de CC consomem os modos; ataque à distância não
+ * consome (o modo fica armado para o próximo ataque de CC).
+ * Devolve { penalidade, bonusDano, consumidos, notas, esquiva }:
+ * `esquiva` é true quando o ataque consumiu o Combate Defensivo
+ * (o +3 de Esquiva passa a valer até o início do próximo turno).
+ */
+export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = false, ehManobraEspecial = false } = {}) {
+  const tem = (id) => !!(modos ?? {})[id];
+  const consumidos = [];
+  const notas = [];
+  let penalidade = 0;
+  let bonusDano = 0;
+  let esquiva = false;
+  if (habilidadeId !== "cc") return { penalidade, bonusDano, consumidos, notas, esquiva };
+  if (tem("combateDefensivo")) {
+    consumidos.push("combateDefensivo");
+    penalidade += -2;
+    esquiva = true;
+    notas.push("Combate Defensivo (LB p. 58–60): −2 de precisão; +3 de Esquiva até o início do próximo turno.");
+  }
+  if (tem("ataquePoderoso")) {
+    consumidos.push("ataquePoderoso");
+    penalidade += -1;
+    if (!ehManobraEspecial) bonusDano += 1;
+    notas.push("Ataque Poderoso (LB p. 68–69): −1 de precisão; +1 de bônus de dano.");
+  }
+  if (tem("golpeAtemi") && desarmado) {
+    consumidos.push("golpeAtemi");
+    penalidade += -1;
+    if (!ehManobraEspecial) bonusDano += 2;
+    notas.push("Golpe Atemi (LB p. 70): −1 de precisão; +2 de bônus de dano no ataque desarmado (sem bônus contra armadura completa — o mestre confirma).");
+  }
+  // LB p. 251: penalidades de fontes diferentes somam até −3.
+  const penalidadeCap = Math.max(-3, penalidade);
+  if (penalidadeCap !== penalidade) notas.push(`Penalidades limitadas a −3 no mesmo teste (LB p. 251): ${penalidade} → ${penalidadeCap}.`);
+  return { penalidade: penalidadeCap, bonusDano, consumidos, notas, esquiva };
+}
+
+/**
+ * v2.21.0 — Validade do +3 de Esquiva do Combate Defensivo
+ * (LB p. 58–60: até o início do próximo turno). `registro` é o
+ * que foi gravado ao consumir o modo: { rodada, turno } do combate
+ * no momento do ataque (null fora de combate). `combate` é o
+ * combate atual: { rodada, turno, indiceAtor } — indiceAtor é a
+ * posição do combatente do ator em game.combat.turns (−1 fora do
+ * combate). O bônus vale até o turno do ator começar de novo:
+ * se o turno do ator é depois do turno do consumo na mesma rodada,
+ * expira no turno dele dessa rodada; senão, na rodada seguinte.
+ * Fora de combate (registro sem rodada/turno), vale enquanto não
+ * houver combate; combate encerrado expira o bônus.
+ */
+export function esquivaCombateDefensivoValida(registro, combate) {
+  if (!registro) return false;
+  if (registro.rodada == null || registro.turno == null) return combate == null;
+  if (!combate) return false;
+  if (combate.indiceAtor == null || combate.indiceAtor < 0) return false;
+  const proximaRodada = combate.indiceAtor > registro.turno ? registro.rodada : registro.rodada + 1;
+  return combate.rodada < proximaRodada || (combate.rodada === proximaRodada && combate.turno < combate.indiceAtor);
 }
 
 /**
@@ -3158,7 +3242,15 @@ export const APTIDOES_COMBATE = [
     bonus: [{ tipo: "bloqueio", valor: 1 }], nivel2: null, todo: "" },
   { id: "combateDefensivo", nome: "Combate Defensivo", fonte: "LB p. 58–60; p. 56–83", gratuita: true, revisao: false,
     preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 9 }],
-    efeito: "Antes de um ataque corpo-a-corpo ou técnica de toque: −2 na precisão do ataque, +3 de Esquiva até o próximo turno. Não combina com manobras ou aptidões de manobra que dão bônus de precisão (ex.: Rasteira, Investida). É declarado pelo jogador — o sistema não aplica sozinho.",
+    efeito: "Antes de um ataque corpo-a-corpo ou técnica de toque: −2 na precisão do ataque, +3 de Esquiva até o próximo turno. Não combina com manobras ou aptidões de manobra que dão bônus de precisão (ex.: Rasteira, Investida). Modo ativável no HUD (v2.21.0): declare antes do ataque e o sistema aplica a penalidade e o bônus.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "ataquePoderoso", nome: "Ataque Poderoso", fonte: "LB p. 68–69; p. 56–83", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 7 }],
+    efeito: "Declare que está usando esta aptidão antes de fazer um ataque corpo-a-corpo. Você sofre uma penalidade de –1 na precisão de ataque, mas recebe +1 em bônus de dano. Pode ser usada com Ataque Múltiplo (no primeiro ataque) e com outra aptidão de manobra que não conceda bônus de precisão nem de dano. Modo ativável no HUD (v2.21.0): declare antes do ataque e o sistema aplica a penalidade e o bônus.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "golpeAtemi", nome: "Golpe Atemi", fonte: "LB p. 70; p. 56–83", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "aptidao", id: "ataquePoderoso" }, { tipo: "aptidao", id: "criticoAprimorado" }],
+    efeito: "Você mira um ponto vital do alvo quando o ataca, sofrendo -1 de precisão no acerto, mas recebendo +2 de bônus de dano no seu ataque desarmado. Você também recebe esse bônus de dano caso consiga um acerto crítico ao atacar sem qualquer aptidão de manobra. Você não recebe bônus caso o oponente não tenha pontos vitais desprotegidos (ex.: armadura completa). Modo ativável no HUD (v2.21.0): declare antes do ataque desarmado e o sistema aplica a penalidade e o bônus; o bônus de crítico sem manobra também é aplicado sozinho.",
     bonus: [], nivel2: null, todo: "" },
   { id: "criticoAprimorado", nome: "Crítico Aprimorado", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: false, revisao: true,
     preRequisitos: [{ tipo: "aptidao", id: "especialista" }, { tipo: "ou", opcoes: [{ tipo: "habilidade", id: "cc", valor: 13 }, { tipo: "habilidade", id: "cd", valor: 13 }] }],
@@ -4972,7 +5064,9 @@ export const OPCOES_RECUPERACAO_ACELERADA = [
 /** Aptidões não restritas da planilha (aba CONFIGURAÇÕES). */
 export const ATIVACOES_APTIDOES_NAO_RESTRITAS = [
   { id: "acuidade", nome: "Acuidade", fonte: "LB p. 58–60; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Acuidade", efeito: "CC passa a usar Destreza em vez de Força (bonusAptidoes().ccAcuidade). Já aplicado por posse desde a v1.1.0." },
-  { id: "combateDefensivo", nome: "Combate Defensivo", fonte: "LB p. 58–60; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Combate Defensivo", efeito: "Efeito situacional (defesa com arma) — não consta um bônus numérico único nos livros; o jogador aplica na hora. A presença na ficha é o que ativa a aptidão." },
+  { id: "combateDefensivo", nome: "Combate Defensivo", fonte: "LB p. 58–60; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Combate Defensivo", efeito: "Modo ativável no HUD (v2.21.0): declare antes do ataque; −2 de precisão, +3 de Esquiva até o início do próximo turno. Não combina com Investida/Rasteira. Lutar na Defensiva com a aptidão dá −2 de precisão e +3 de Esquiva (LB p. 265)." },
+  { id: "ataquePoderoso", nome: "Ataque Poderoso", fonte: "LB p. 68–69; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Ataque Poderoso", efeito: "Modo ativável no HUD (v2.21.0): declare antes do ataque corpo-a-corpo; −1 de precisão, +1 de bônus de dano." },
+  { id: "golpeAtemi", nome: "Golpe Atemi", fonte: "LB p. 70; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Golpe Atemi", efeito: "Modo ativável no HUD (v2.21.0): declare antes do ataque desarmado; −1 de precisão, +2 de bônus de dano. +2 de dano também no acerto crítico sem aptidão de manobra; sem bônus contra armadura completa." },
   { id: "diligente", nome: "Diligente", fonte: "LB p. 58–60; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Diligente", efeito: "+3 na Iniciativa (bonusAptidoes().iniciativa). Já aplicado por posse desde a v1.1.0." },
   { id: "quimico", nome: "Químico", fonte: "LB p. 35; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Químico", efeito: "Permite Venefício [x][x] (validarCriacao). Já aplicado por posse desde a v1.5.0." },
   { id: "velocista", nome: "Velocista", fonte: "LB p. 58–60; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Velocista", efeito: "Deslocamento = 10 + Agilidade (bonusAptidoes().deslocamentoVelocista). Já aplicado por posse desde a v1.1.0." },

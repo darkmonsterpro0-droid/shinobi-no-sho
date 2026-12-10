@@ -142,7 +142,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosAcimaDoNivel, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, TAMANHOS, tamanhoPorId, ajustesTamanho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosAcimaDoNivel, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, TAMANHOS, tamanhoPorId, ajustesTamanho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
 export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotalBijuu as temControleTotal, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI };
@@ -277,7 +277,7 @@ export class ShinobiActor extends Actor {
    *   — v2.18.0, passado pelo HUD quando o alvo está em névoa
    *   (LB p. 273): após o acerto, 1d8 ≤ falhaMax erra o ataque.
    */
-  async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null }) {
+  async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false }) {
     // v2.6.0 — Lutar na Defensiva (LB p. 265): −3 de precisão no
     // ataque corporal (−2 com Combate Defensivo, GAS p. 23–30). A
     // penalidade vale para TODO ataque de CC enquanto a postura
@@ -287,9 +287,36 @@ export class ShinobiActor extends Actor {
     if (habilidadeId === "cc" && this.postura() === "defensiva") {
       penalidadePostura = penalidadePosturaDefensiva(this.temAptidao("combateDefensivo"));
     }
-    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder }) + bonusPrecisao + penalidadePostura;
+    // v2.21.0 — Modos de aptidão (LB p. 58–60, 68–69, 70):
+    // declarados antes do ataque, consumidos pelo próximo ataque
+    // de CC que se qualifica. `desarmado` explícito prevalece;
+    // sem ele, desarmado = sem poder e sem arma corpo-a-corpo
+    // equipada (a categoria "desarmado" vem do HUD). Ataque à
+    // distância não consome os modos. O bônus de dano soma na
+    // base (decisão SM4); o +3 de Esquiva do Combate Defensivo
+    // passa a valer até o início do próximo turno.
+    let base = danoBase;
+    let ehDesarmado = false;
+    let penalidadeModos = 0;
+    let notaModos = "";
+    let modosConsumidos = [];
+    if (habilidadeId === "cc") {
+      ehDesarmado = desarmado ?? (!poder && (categoria === "desarmado" || (categoria == null && typeof this.armaCorpoACorpoEquipada === "function" && !this.armaCorpoACorpoEquipada())));
+      const efeitos = efeitosModosAptidaoAtaque(lerModos(this), { habilidadeId, desarmado: ehDesarmado, ehManobraEspecial });
+      penalidadeModos = efeitos.penalidade;
+      base = Math.max(0, (Number(danoBase) || 0) + efeitos.bonusDano);
+      notaModos = efeitos.notas.join(" ");
+      modosConsumidos = efeitos.consumidos;
+      if (modosConsumidos.length) {
+        const modos = { ...lerModos(this) };
+        for (const id of modosConsumidos) delete modos[id];
+        if (efeitos.esquiva) modos.esquivaCombateDefensivo = this._registroCombateAtual();
+        await this._gravarModos(modos);
+      }
+    }
+    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder }) + bonusPrecisao + penalidadePostura + penalidadeModos;
     const notaPostura = penalidadePostura ? `Lutar na Defensiva: ${penalidadePostura} de precisão no ataque corporal (LB p. 265).` : "";
-    const notaFinal = [nota, notaPostura].filter(Boolean).join(" ");
+    const notaFinal = [nota, notaPostura, notaModos].filter(Boolean).join(" ");
     const nomeHab = habilidadeId === "cc" ? "Combate Corporal" : "Combate à Distância";
     const res = await this.rollTeste(precisao, `${label || nomeHab}`, difAlvo ?? null);
     // Sem alvo (difAlvo null): não há sucesso/fracasso a declarar — o
@@ -301,7 +328,16 @@ export class ShinobiActor extends Actor {
     // (regra do Yojinbo, H1 p. 77 — vale para o ajuste inteiro também,
     // já que base × grau inteiro não tem decimal).
     const grauEfetivo = res.grau + (Number(ajusteGrau) || 0);
-    let danoFinal = acertou ? Math.ceil(danoBase * grauEfetivo) : 0;
+    // v2.21.0 — Golpe Atemi (LB p. 70): +2 de bônus de dano no
+    // acerto crítico ao atacar sem qualquer aptidão de manobra.
+    // Só desarmado, sem poder, sem manobra especial e sem modo
+    // consumido neste ataque. O bônus soma na base (decisão SM4).
+    let notaCriticoAtemi = "";
+    if (acertou && res.critico && habilidadeId === "cc" && ehDesarmado && !poder && !ehManobraEspecial && !modosConsumidos.length && this.temAptidao("golpeAtemi")) {
+      base = Math.max(0, base + 2);
+      notaCriticoAtemi = "Golpe Atemi (LB p. 70): acerto crítico sem aptidão de manobra — +2 de bônus de dano.";
+    }
+    let danoFinal = acertou ? Math.ceil(base * grauEfetivo) : 0;
     const grauTexto = ajusteGrau ? `Grau ${res.grau} ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau} = ${grauEfetivo}${motivoAjusteGrau ? ` (${motivoAjusteGrau})` : ""}` : `Grau ${res.grau}`;
     // v2.18.0 — Camuflagem (LB p. 273): após o acerto (o crítico
     // sempre é bem-sucedido e dispensa o teste), o atacante rola 1d8:
@@ -343,7 +379,7 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${label || nomeHab} — Dano`,
-      content: `<p>Dano base ${danoBase} × ${grauTexto} = <strong>${danoFinal}</strong> de dano.</p>${notaConfronto ? `<p>${notaConfronto}</p>` : ""}${notaFinal ? `<p>${notaFinal}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesa ? `<p>${defesa}</p>` : ""}${criticoEsp}`,
+      content: `<p>Dano base ${base} × ${grauTexto} = <strong>${danoFinal}</strong> de dano.</p>${notaConfronto ? `<p>${notaConfronto}</p>` : ""}${notaFinal ? `<p>${notaFinal}</p>` : ""}${notaCriticoAtemi ? `<p>${notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesa ? `<p>${defesa}</p>` : ""}${criticoEsp}`,
       flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal, grau: grauEfetivo, critico: res.critico } },
       messageMode: "public"
     });
@@ -539,6 +575,26 @@ export class ShinobiActor extends Actor {
   /** Modos ativos do ator (flags "shinobi-no-sho".modos). */
   modosAtivos() { return lerModos(this); }
   modoAtivo(id) { return !!lerModos(this)[id]; }
+
+  /** v2.21.0 — Posição atual no combate (para a duração do +3 de Esquiva do Combate Defensivo, LB p. 58–60). */
+  _registroCombateAtual() {
+    try {
+      const c = globalThis.game?.combat;
+      if (!c) return { rodada: null, turno: null };
+      return { rodada: c.round ?? null, turno: c.turn ?? null };
+    } catch { return { rodada: null, turno: null }; }
+  }
+
+  /** v2.21.0 — O +3 de Esquiva do Combate Defensivo ainda vale? (LB p. 58–60: até o início do próximo turno.) */
+  _esquivaCombateDefensivoAtiva() {
+    try {
+      const registro = lerModos(this).esquivaCombateDefensivo ?? null;
+      if (!registro) return false;
+      const c = globalThis.game?.combat;
+      const combate = c ? { rodada: c.round ?? 0, turno: c.turn ?? 0, indiceAtor: (c.turns ?? []).findIndex((t) => t?.actor?.id === this.id) } : null;
+      return esquivaCombateDefensivoValida(registro, combate);
+    } catch { return false; }
+  }
 
   /** Grava as flags de modos (com fallback para o stub de teste). */
   async _gravarModos(modos) {
@@ -798,6 +854,26 @@ export class ShinobiActor extends Actor {
       modos.shikigamiNoMai = { ativo: true };
       await this._gravarModos(modos);
       await msg(`Shikigami no Mai ativo (H1 p. 57–61): sempre que sofrer dano, pode retirá-lo dos Pontos Kami em vez da Vitalidade; danos de fogo/Katon dobrados. Duração: permanente, enquanto possuir chakra ou Pontos Kami.`);
+      return { ok: true };
+    }
+    // v2.21.0 — Modos de aptidão (Combate Defensivo, Ataque
+    // Poderoso, Golpe Atemi): declarar antes do ataque; o modo é
+    // consumido pelo próximo ataque de CC que se qualifica
+    // (Golpe Atemi só desarmado) — ver rollAtaque. Sem custo de
+    // chakra; a ativação é uma ação livre (o livro diz só
+    // "declare", sem gastar ação). O conflito com a Investida
+    // (Combate Defensivo não combina — LB p. 58–60) é bloqueado
+    // no HUD, que é o único lugar onde a Investida é armada.
+    if (id === "combateDefensivo" || id === "ataquePoderoso" || id === "golpeAtemi") {
+      if (!this.temAptidao(id)) return { ok: false, motivo: `O ator não tem a aptidão ${modo.nome}.` };
+      modos[id] = { ativo: true };
+      await this._gravarModos(modos);
+      const texto = id === "combateDefensivo"
+        ? "Combate Defensivo declarado (LB p. 58–60): o próximo ataque corpo-a-corpo ou técnica de alcance toque sofre −2 de precisão; +3 de Esquiva até o início do próximo turno. Não combina com Investida/Rasteira."
+        : id === "ataquePoderoso"
+          ? "Ataque Poderoso declarado (LB p. 68–69): o próximo ataque corpo-a-corpo sofre −1 de precisão e recebe +1 de bônus de dano."
+          : "Golpe Atemi declarado (LB p. 70): o próximo ataque desarmado sofre −1 de precisão e recebe +2 de bônus de dano (sem bônus contra armadura completa — o mestre confirma).";
+      await msg(texto);
       return { ok: true };
     }
     return { ok: false, motivo: `O modo ${modo.nome} não tem ativação implementada (só referência).` };
@@ -1931,6 +2007,17 @@ export class ShinobiActor extends Actor {
     if (id === "esq") {
       valor += bonus.esquiva;
       if (opts.oportuno) valor += bonus.esquivaOportuno;
+      // v2.21.0 — Combate Defensivo (LB p. 58–60, p. 265): Lutar
+      // na Defensiva com a aptidão dá +3 de Esquiva (não +2); o
+      // modo declarado dá +3 até o início do próximo turno. É o
+      // mesmo bônus, da mesma fonte — não acumula: vale o maior.
+      // O valor derivado já inclui o bônus da postura (actor.mjs),
+      // então aqui entra só o complemento até +3.
+      const posturaBonus = bonusPosturaEsquiva(this.postura() ?? "nenhuma");
+      let melhor = posturaBonus;
+      if (this.postura() === "defensiva" && this.temAptidao("combateDefensivo")) melhor = Math.max(melhor, 3);
+      if (this._esquivaCombateDefensivoAtiva()) melhor = Math.max(melhor, 3);
+      valor += Math.max(0, melhor - posturaBonus);
     }
     if (id === "lm") valor += bonus.lm;
     if ((id === "cc" || id === "cd") && opts.categoria) valor += this._bonusEspecialista(opts.categoria);
@@ -2150,6 +2237,14 @@ export class ShinobiActor extends Actor {
       const alcanceItem = (sys.alcance ?? "").trim();
       resumo.alcance = (alcanceItem && alcanceItem !== "—") ? alcanceItem
         : (tabela?.alcanceTexto && tabela.alcanceTexto !== "—" ? tabela.alcanceTexto : null);
+      // v2.21.0 — Arma corpo a corpo sem alcance na tabela (ex.:
+      // Chokutō, alcance "—"): mostra o alcance corpo a corpo da
+      // ficha, derivado do tamanho (derivados.alcanceCC, LB p.
+      // 271–272) — o mesmo valor que a aba Combate já usa. Armas
+      // com alcance na tabela continuam mostrando o valor da tabela.
+      if (!resumo.alcance && this.ehArmaCorpoACorpo(item) && !this.ehArmaDistancia(item)) {
+        resumo.alcance = `${this.alcanceCC()} m`;
+      }
       resumo.tipoDano = (tabela?.tipo && tabela.tipo !== "—") ? tabela.tipo : null;
       resumo.critico = (tabela?.critico && tabela.critico !== "—") ? tabela.critico : null;
     } else if (secao === "itens") {
@@ -5612,7 +5707,7 @@ export class ShinobiActor extends Actor {
    * Combate Defensivo não combina com o +1 da Investida (LB p. 58–60)
    * — com a postura defensiva E Combate Defensivo, o +1 não entra.
    */
-  async rollInvestida({ manobra = "ataque", danoArma = 0, danoBase = null, armaId = "", armaPermite = false, espadaLeveMediana = false, flanqueando = false, tamanhoAlvo = 0, defesaAlvo = "esquiva", camuflagem = null, label = "Investida — ataque corporal" } = {}) {
+  async rollInvestida({ manobra = "ataque", danoArma = 0, danoBase = null, armaId = "", armaPermite = false, espadaLeveMediana = false, flanqueando = false, tamanhoAlvo = 0, defesaAlvo = "esquiva", camuflagem = null, label = "Investida — ataque corporal", desarmado = null } = {}) {
     const semBonusInvestida = this.temAptidao("combateDefensivo") && this.postura() === "defensiva";
     const bonusInvestida = semBonusInvestida ? 0 : 1;
     const notaInvestida = `Investida (LB p. 263–264): Corrida (Atletismo, mín. 3 m em linha reta) + ataque. ${bonusInvestida ? "+1 de precisão no ataque" : "Sem o +1 da Investida — Combate Defensivo não combina com bônus de precisão (LB p. 58–60)"}; −1 na defesa até o início do próximo turno.`;
@@ -5628,7 +5723,11 @@ export class ShinobiActor extends Actor {
         label,
         bonusPrecisao: bonusInvestida,
         nota: notaInvestida,
-        camuflagem
+        camuflagem,
+        // v2.21.0 — Ataque Poderoso/Golpe Atemi combinam com a
+        // Investida (o livro só veta o Combate Defensivo, LB p.
+        // 58–60 — esse é bloqueado no HUD); o desarmado vem do HUD.
+        desarmado
       });
     }
     if (!["atropelar", "derrubar", "empurrar"].includes(manobra)) {
@@ -5850,6 +5949,12 @@ export class ShinobiActor extends Actor {
       label: `${detalhes.nome} (manobra especial)`,
       bonusPrecisao,
       camuflagem,
+      // v2.21.0 — a manobra é um ataque corpo-a-corpo (a penalidade
+      // dos modos de aptidão vale), mas não causa dano (o bônus de
+      // dano dos modos não entra) e não é "ataque sem manobra" para
+      // o Golpe Atemi de crítico.
+      desarmado: !arma,
+      ehManobraEspecial: true,
       nota: `${ajuste.nota}${investida ? " Investida: +1 de precisão (LB p. 263–264)." : ""}${flanqueando ? " Flanqueando: −1 na defesa do alvo (LB p. 263)." : ""}${tamanhoAlvo > 0 ? ` Alvo maior: +${tamanhoAlvo} na defesa (LB p. 267–268).` : ""}${notaExtra ? ` ${notaExtra}` : ""}`
     });
     const acertou = difAlvo === null ? !resultado.erroCritico : resultado.sucesso;
