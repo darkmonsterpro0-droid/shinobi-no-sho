@@ -388,7 +388,18 @@
     {{#unless validacaoPoderesComuns.ok}}
     <p class="aviso" role="alert">{{localize "SHINOBI.PoderesComunsAvisos"}}: {{#each validacaoPoderesComuns.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
-    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-comuns">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.PoderesComuns"}}</button></p>
+    <p>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-ninpou">{{localize "SHINOBI.AbrirCompendio"}} — Ninpou</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-doton">{{localize "SHINOBI.AbrirCompendio"}} — Doton</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-fuuton">{{localize "SHINOBI.AbrirCompendio"}} — Fuuton</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-katon">{{localize "SHINOBI.AbrirCompendio"}} — Katon</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-raiton">{{localize "SHINOBI.AbrirCompendio"}} — Raiton</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-suiton">{{localize "SHINOBI.AbrirCompendio"}} — Suiton</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-fuuinjutsu">{{localize "SHINOBI.AbrirCompendio"}} — Fuuinjutsu</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-iryou">{{localize "SHINOBI.AbrirCompendio"}} — Iryou Ninjutsu</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-rasengan">{{localize "SHINOBI.AbrirCompendio"}} — Rasengan</button>
+      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-magen">{{localize "SHINOBI.AbrirCompendio"}} — Magen</button>
+    </p>
 
     {{#unless validacaoSelos.ok}}
     <p class="aviso" role="alert">{{#each validacaoSelos.avisos as |aviso|}}{{aviso}} {{/each}}</p>

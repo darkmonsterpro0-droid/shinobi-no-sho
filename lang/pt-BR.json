@@ -277,7 +277,6 @@
     "JeitoNinja": "Jeito Ninja",
     "Jutsus": "Jutsus",
     "JutsusBasicos": "Jutsus Básicos (gratuitos)",
-    "PoderesComuns": "Poderes Comuns (Livro Básico)",
     "PoderesComunsAvisos": "Pré-requisitos (aviso, não bloqueio)",
     "EfeitoComum": "Efeito comum (id do catálogo)",
     "EfeitoComumNota": "Id do efeito no catálogo de poderes comuns (ex.: canhao, laminaDeRaios, rasenganBasico, paralisar). Vazio = técnica fora do catálogo. O custo, a Dif e o dano base passam a vir do efeito (LB p. 91–123).",

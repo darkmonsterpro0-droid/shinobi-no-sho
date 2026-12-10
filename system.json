@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Shinobi no Sho para Foundry VTT v14 — v2.24.0: refino mecânico completo — auditoria de todas as mecânicas contra os livros (Resiliência/Corpulência do Akimichi, defesa de Esquiva com Sharingan, Hachimon Tonkou completo com Ataque Pesado, Finta com Shunjutsu e Modo Chou, Usar Arma −3, nível 3 de talento, custo de ação dos modos e botão HUD de Combate na ficha; nenhuma regra muda, só correções onde o código contradizia o livro).",
+  "description": "Shinobi no Sho para Foundry VTT v14 — v2.25.0: Poderes Comuns separados por poder (10 packs, um por poder, para arrastar os efeitos de acordo com os níveis) + 267 ícones integrados aos compêndios (265 gerados + Ataque Poderoso e Golpe Atemi, otimizados para 256×256); nenhuma regra muda, só organização dos compêndios e imagens.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.24.0/shinobi-no-sho-v2.24.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.25.0/shinobi-no-sho-v2.25.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -87,7 +87,16 @@
           "color": "#1F4E79",
           "packs": [
             "jutsus",
-            "poderes-comuns"
+            "poderes-ninpou",
+            "poderes-doton",
+            "poderes-fuuton",
+            "poderes-katon",
+            "poderes-raiton",
+            "poderes-suiton",
+            "poderes-fuuinjutsu",
+            "poderes-iryou",
+            "poderes-rasengan",
+            "poderes-magen"
           ],
           "folders": []
         }
@@ -151,8 +160,53 @@
       "type": "Item"
     },
     {
-      "label": "Poderes Comuns (Livro Básico)",
-      "name": "poderes-comuns",
+      "label": "Ninpou (Poderes Comuns)",
+      "name": "poderes-ninpou",
+      "type": "Item"
+    },
+    {
+      "label": "Doton (Poderes Comuns)",
+      "name": "poderes-doton",
+      "type": "Item"
+    },
+    {
+      "label": "Fuuton (Poderes Comuns)",
+      "name": "poderes-fuuton",
+      "type": "Item"
+    },
+    {
+      "label": "Katon (Poderes Comuns)",
+      "name": "poderes-katon",
+      "type": "Item"
+    },
+    {
+      "label": "Raiton (Poderes Comuns)",
+      "name": "poderes-raiton",
+      "type": "Item"
+    },
+    {
+      "label": "Suiton (Poderes Comuns)",
+      "name": "poderes-suiton",
+      "type": "Item"
+    },
+    {
+      "label": "Fuuinjutsu (Poderes Comuns)",
+      "name": "poderes-fuuinjutsu",
+      "type": "Item"
+    },
+    {
+      "label": "Iryou Ninjutsu (Poderes Comuns)",
+      "name": "poderes-iryou",
+      "type": "Item"
+    },
+    {
+      "label": "Rasengan (Poderes Comuns)",
+      "name": "poderes-rasengan",
+      "type": "Item"
+    },
+    {
+      "label": "Magen (Poderes Comuns)",
+      "name": "poderes-magen",
       "type": "Item"
     },
     {
@@ -234,5 +288,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.24.0"
+  "version": "2.25.0"
 }

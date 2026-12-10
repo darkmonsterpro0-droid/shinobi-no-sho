@@ -151,8 +151,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       : { ok: true, avisos: [] };
     // v2.7.0 — Poderes comuns (LB p. 91–123; GAS p. 48–55): validação
     // de pré-requisitos dos poderes da ficha — só avisa, não bloqueia.
-    // (O catálogo de poderes saiu da ficha na v2.15.0: arrasta-se do
-    // compêndio poderes-comuns.)
+    // (O catálogo de poderes saiu da ficha na v2.15.0: arrasta-se dos
+    // compêndios por poder — v2.25.0 separou poderes-comuns em 10 packs.)
     context.validacaoPoderesComuns = typeof this.actor.validarPoderesComuns === "function"
       ? this.actor.validarPoderesComuns()
       : { ok: true, avisos: [] };
