@@ -158,4 +158,39 @@ Hooks.once("ready", () => {
   Hooks.on("controlToken", (token, controlled) => {
     CombatHud.sincronizarSelecao(token, controlled);
   });
+
+  // v2.29.0 — Botões do fluxo ataque-vs-defesa e da Técnica Eficiente
+  // no chat (LB p. 256, 74): o prompt de defesa é resolvido por quem
+  // clica (o defensor ou o mestre por ele) — sem gate de permissão
+  // nesta versão (ver DECISOES-AUTOMACAO.md). Mensagem já resolvida
+  // tem os botões desativados (o resolver também barra o re-uso).
+  Hooks.on("renderChatMessage", (msg, html) => {
+    const el = html?.[0] ?? html;
+    if (!el || typeof el.querySelectorAll !== "function") return;
+    const flags = msg?.flags?.["shinobi-no-sho"] ?? {};
+    if (flags.fluxo?.resolvido) {
+      for (const botao of el.querySelectorAll("[data-sns-defesa]")) botao.disabled = true;
+    } else {
+      for (const botao of el.querySelectorAll("[data-sns-defesa]")) {
+        botao.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          const escolha = botao.dataset.snsDefesa;
+          const desaparecer = !!el.querySelector("[data-desaparecer]")?.checked;
+          const tecnica = el.querySelector("[data-tecnica-nome]")?.value?.trim() ?? "";
+          const custoChakra = Number(el.querySelector("[data-tecnica-custo]")?.value) || 0;
+          await ShinobiActor.resolverDefesaChat(msg, escolha, { desaparecer, tecnica, custoChakra });
+        });
+      }
+    }
+    if (flags.tecnicaEficienteUsada) {
+      for (const botao of el.querySelectorAll("[data-sns-rerolar-grau]")) botao.disabled = true;
+    } else {
+      for (const botao of el.querySelectorAll("[data-sns-rerolar-grau]")) {
+        botao.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.rerolarGrauChat(msg);
+        });
+      }
+    }
+  });
 });

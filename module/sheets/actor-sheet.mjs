@@ -29,7 +29,7 @@ import {
   EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome, textoEfeito,
   ACOES_SOCIAIS_YIN_YANG,
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores,
-  compendioDisponivel
+  compendioDisponivel, patentePorNC
 } from "../config.mjs";
 
 // v2.24.0 — Botão "HUD de Combate" no cabeçalho da ficha: o HUD
@@ -104,6 +104,55 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Aba ativa (padrão: identidade). Guardada na instância, não no banco. */
   _tab = "identidade";
 
+  /** v2.29.0 — Última aba para a qual a altura da janela foi ajustada
+   * (auto-fit). Re-renders da mesma aba (edição de campo) não
+   * re-ajustam — o redimensionamento manual do usuário não é
+   * contrariado. */
+  _abaAjustada = null;
+
+  /**
+   * v2.29.0 — Auto-fit da altura da janela: na abertura e na troca de
+   * aba, a janela cresce/encolhe para o conteúdo do corpo (sem o
+   * vazio bege em abas curtas), limitada a [540, 700] e à viewport
+   * − 40px. Só ajusta se diferir mais de 2px. O conteúdo é medido
+   * com o corpo temporariamente sem crescer (flex: 0 0 auto), porque
+   * com o flex o scrollHeight do corpo esticado é igual ao
+   * clientHeight e não revela o tamanho real do conteúdo.
+   */
+  _onRender(context, options) {
+    super._onRender?.(context, options);
+    // v2.29.0 — Nome do ator (frente 5): a causa raiz era o <form>
+    // aninhado (frente 2) — o submit não recolhia os campos. Como
+    // defesa em profundidade, o nome tem salvamento próprio no change:
+    // atualiza só o nome no ator, sem quebrar os demais campos. O
+    // input mantém name="name" para o submit geral incluí-lo.
+    const inputNome = this.element?.querySelector('.charname input[name="name"]');
+    if (inputNome && !inputNome.dataset.snsNomeLigado) {
+      inputNome.dataset.snsNomeLigado = "1";
+      inputNome.addEventListener("change", async () => {
+        const valor = inputNome.value?.trim() ?? "";
+        if (valor && valor !== this.actor.name) {
+          await this.actor.update({ name: valor });
+        }
+      });
+    }
+    if (this._abaAjustada === this._tab) return;
+    this._abaAjustada = this._tab;
+    const corpo = this.element?.querySelector(".sheet-body");
+    if (!corpo) return;
+    const alturaAntes = corpo.clientHeight;
+    const flexAntes = corpo.style.flex;
+    corpo.style.flex = "0 0 auto";
+    const conteudo = corpo.scrollHeight;
+    corpo.style.flex = flexAntes;
+    const alturaAlvo = this.position.height - alturaAntes + conteudo;
+    const maxViewport = Math.max(540, (globalThis.innerHeight || 768) - 40);
+    const alvo = Math.max(540, Math.min(700, alturaAlvo, maxViewport));
+    if (Math.abs(alvo - this.position.height) > 2) {
+      this.setPosition({ height: alvo });
+    }
+  }
+
   /** v2.19.0 — Qual imagem o cabeçalho mostra: retrato (false) ou token
    * (true). Estado da sessão, não do banco — o padrão é o retrato. */
   _mostrarToken = false;
@@ -138,7 +187,25 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     };
     // v2.15.0 — Imagem do token (prototypeToken.texture.src); sem
     // token próprio, o Foundry usa o retrato (mesmo fallback dele).
-    context.tokenImg = this.actor.prototypeToken?.texture?.src || this.actor.img;
+    // v2.29.0 — Fallback defensivo: ator existente com img vazia ou
+    // caminho inexistente mostrava a imagem quebrada (o preCreateActor
+    // só corrige na criação). O retrato usa actor.img quando não
+    // vazio, senão o retrato padrão; o token usa
+    // prototypeToken.texture.src → actor.img → retrato padrão.
+    const retratoPadrao = "systems/shinobi-no-sho/assets/retrato-padrao.svg";
+    const imgAtor = (this.actor.img ?? "").trim();
+    context.retratoImg = imgAtor ? this.actor.img : retratoPadrao;
+    const tokenSrc = (this.actor.prototypeToken?.texture?.src ?? "").trim();
+    context.tokenImg = tokenSrc || context.retratoImg;
+    // v2.29.0 — Cabeçalho: Hijutsu só leitura, derivado dos itens
+    // hijutsu arrastados (tiposHijutsu); PP/NC é a taxa do mundo
+    // (2 por padrão, LB p. 31; 3/4 opcional, GAS p. 88–89); a
+    // patente vazia mostra a patente da tabela por NC como placeholder
+    // (só exibição, não grava nada).
+    context.hijutsuCabecalho = typeof this.actor.tiposHijutsu === "function"
+      ? (this.actor.tiposHijutsu().join(", ") || "—") : "—";
+    context.ppPorNC = typeof this.actor.ppPorNC === "function" ? this.actor.ppPorNC() : 2;
+    context.patentePlaceholder = patentePorNC(sys.nivel ?? 4);
     // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
     context.mostrarToken = this._mostrarToken;
     // v2.26.2 — Poderes agrupados por poder (gruposPoderes) + jutsus
@@ -270,38 +337,24 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.validacaoArmasFogo = typeof this.actor.validarArmasFogo === "function"
       ? this.actor.validarArmasFogo()
       : { ok: true, avisos: [] };
-    // v2.26.2 — Armas agrupadas por classe e categoria (LB p. 137–139;
-    // GAS p. 56–58): [{classe, categorias: [{categoria, linhas}]}],
-    // só grupos não vazios. Armas de fogo vão para Marciais/Fogo (a
-    // seção "Armas de Fogo" separada saiu; as linhas — com detalhe e
-    // Disparar/Recarregar — passam a ser renderizadas no grupo Fogo).
-    // A munição de fogo (tipo "municao") entra no grupo Fogo como
-    // linha simples (antes só aparecia o total em "Munição: N").
-    const ORDEM_CATEGORIAS_ARMAS = ["Leve", "Mediana", "Longa", "Pesada", "Arremesso", "Disparo", "Explosivo", "Munição", "Fogo"];
-    const linhasArmasPorGrupo = new Map();
-    const linhaArma = (classe, categoria) => {
-      const chave = `${classe}/${categoria}`;
-      if (!linhasArmasPorGrupo.has(chave)) linhasArmasPorGrupo.set(chave, []);
-      return linhasArmasPorGrupo.get(chave);
-    };
-    for (const e of context.equipamentosArmas) {
-      const g = typeof this.actor.grupoArmaDe === "function" ? this.actor.grupoArmaDe(e.item) : { classe: "Simples", categoria: e.item.system?.categoria ?? "" };
-      linhaArma(g.classe, g.categoria).push({ ...e, ehFogo: false, ehMunicao: false });
-    }
-    for (const f of context.armasFogo) {
-      linhaArma("Marciais", "Fogo").push({ ...f, ehFogo: true, ehMunicao: false, resumo: null });
-    }
-    for (const e of context.equipamentos) {
-      if (e.resumo?.secao !== "armasFogo") continue;
-      if ((e.item.system?.tipo ?? "").trim().toLowerCase() !== "munição") continue;
-      linhaArma("Marciais", "Fogo").push({ ...e, ehFogo: true, ehMunicao: true });
-    }
-    context.gruposArmas = ["Simples", "Marciais"].map((classe) => ({
-      classe,
-      categorias: ORDEM_CATEGORIAS_ARMAS
-        .map((categoria) => ({ categoria, linhas: linhasArmasPorGrupo.get(`${classe}/${categoria}`) ?? [] }))
-        .filter((c) => c.linhas.length > 0)
-    })).filter((g) => g.categorias.length > 0);
+    // v2.29.0 — Aba Equipamentos em 5 grupos (Armas, Armaduras,
+    // Consumíveis, Utilitários, Munições): a divisão fina
+    // Simples/Marciais → categorias era SÓ para o compêndio e para os
+    // dados (pré-requisitos de aptidão) — na ficha, as armas vão
+    // todas numa lista só. `armas`: equipamentos de seção "armas"
+    // exceto categoria "Munição" (flechas/virotes) + armas de fogo.
+    // `municoes`: categoria "Munição" + munição de fogo (seção
+    // "armasFogo", tipo "munição"). A Manopla é tipo "Armadura" no
+    // dado e cai em Armaduras pela secaoEquipamento (o livro a lista
+    // como arma leve — caso a observar).
+    context.armas = [
+      ...context.equipamentosArmas.filter((e) => (e.item.system?.categoria ?? "") !== "Munição").map((e) => ({ ...e, ehFogo: false, ehMunicao: false })),
+      ...context.armasFogo.map((f) => ({ ...f, ehFogo: true, ehMunicao: false, resumo: null }))
+    ];
+    context.municoes = [
+      ...context.equipamentosArmas.filter((e) => (e.item.system?.categoria ?? "") === "Munição").map((e) => ({ ...e, ehFogo: false, ehMunicao: true })),
+      ...context.equipamentos.filter((e) => e.resumo?.secao === "armasFogo" && (e.item.system?.tipo ?? "").trim().toLowerCase() === "munição").map((e) => ({ ...e, ehFogo: true, ehMunicao: true }))
+    ];
     // v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
     // LB p. 130, 134–135): ferramentas da ficha enriquecidas
     // com o detalhe (alcance efetivo, ação efetiva) e validação (só
@@ -414,8 +467,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }));
     context.pericias = PERICIAS.filter((p) => this.actor.type === "invocacao" || !p.somenteInvocacao).map((p) => ({
       ...p, pontos: sys.pericias?.[p.id]?.pontos ?? 0, valor: sys.pericias?.[p.id]?.valor ?? 0,
-      outro: sys.pericias?.[p.id]?.outro ?? 0, perito: sys.pericias?.[p.id]?.perito ?? false
+      outro: sys.pericias?.[p.id]?.outro ?? 0
     }));
+    // v2.29.0 — Perícias agrupadas por atributo (ordem de ATRIBUTOS;
+    // Vigor e Espírito não têm perícias — só grupos não vazios). O
+    // `atributo` já vive em PERICIAS (config.mjs).
+    context.gruposPericias = ATRIBUTOS.map((a) => ({
+      id: a.id, nome: a.nome,
+      pericias: context.pericias.filter((p) => p.atributo === a.id)
+    })).filter((g) => g.pericias.length > 0);
     context.sociais = ATRIBUTOS_SOCIAIS.map((s) => ({
       ...s, valor: sys.sociais?.[s.id]?.valor ?? 0
     }));

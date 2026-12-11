@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, PERITO_BONUS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, hijutsuIdPorNome, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, hijutsuIdPorNome, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon } from "../config.mjs";
 
 const fields = foundry.data.fields;
 
@@ -62,7 +62,6 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
       identidade: new fields.SchemaField({
         vila: new fields.StringField({ required: true, blank: true, initial: "" }),
         cla: new fields.StringField({ required: true, blank: true, initial: "" }),
-        hijutsu: new fields.StringField({ required: true, blank: true, initial: "" }),
         patente: new fields.StringField({ required: true, blank: true, initial: "" }),
         tendencia: new fields.StringField({ required: true, blank: true, initial: "" }),
         /** Campos da planilha (aba PRINCIPAL). Sem regra nos livros — só texto. */
@@ -263,10 +262,12 @@ export class ShinobiData extends BaseActorData {
         // Pontos GASTOS na perícia (o nível inicial vem do atributo).
         pontos: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
         // `outro`: bônus/penalidade manual (planilha, coluna Outro).
-        outro: new fields.NumberField({ required: true, integer: true, initial: 0, min: -9, max: 9 }),
-        // `perito`: aptidão Perito nesta perícia — +2 de precisão
-        // (GAS p. 126: "Perito: Acrobacia (+2 de Precisão)").
-        perito: new fields.BooleanField({ required: true, initial: false })
+        outro: new fields.NumberField({ required: true, integer: true, initial: 0, min: -9, max: 9 })
+        // v2.29.0 — o campo `perito` saiu: o checkbox "Perito +2" não
+        // era automatizado e não funcionava; a aptidão Perito vai
+        // carregar a escolha da perícia e o +2 entrará automaticamente
+        // (incremento futuro — ver TODO no README). PERITO_BONUS
+        // continua em config.mjs para a aptidão (GAS p. 126) e a cura.
       });
     }
     schema.pericias = new fields.SchemaField(pericias);
@@ -445,7 +446,8 @@ export class ShinobiData extends BaseActorData {
     if (esq) esq.valor += bonusPosturaEsquiva(this.postura ?? "nenhuma");
 
     // Perícias: metade do atributo (p/ cima) + pontos gastos + Outro
-    // + Perito (+2, GAS p. 126) (LB p. 35).
+    // (LB p. 35). O +2 da aptidão Perito (GAS p. 126) não soma aqui —
+    // a automação da aptidão é incremento futuro (v2.29.0).
     // v2.22.0 — Regra de tamanho (LB p. 272): o modificador de
     // Furtividade da tabela entra na perícia Furtividade; perícias de
     // Destreza levam o bônus da forma Yamata (H2 p. 40–41).
@@ -460,7 +462,7 @@ export class ShinobiData extends BaseActorData {
     for (const p of PERICIAS) {
       const per = this.pericias?.[p.id];
       if (!per) continue;
-      per.valor = Math.ceil(atEfetivo(p.atributo) / 2) + (per.pontos ?? 0) + (per.outro ?? 0) + (per.perito ? PERITO_BONUS : 0) + (p.id === "furtividade" ? (tamEfetivo.furtividade ?? 0) : 0) + ((p.id === "acrobacia" || p.id === "furtividade") ? penalidadeResilienciaPericia : 0);
+      per.valor = Math.ceil(atEfetivo(p.atributo) / 2) + (per.pontos ?? 0) + (per.outro ?? 0) + (p.id === "furtividade" ? (tamEfetivo.furtividade ?? 0) : 0) + ((p.id === "acrobacia" || p.id === "furtividade") ? penalidadeResilienciaPericia : 0);
       per.limite = limite;
     }
 
@@ -782,8 +784,8 @@ export class InvocacaoData extends ShinobiData {
     this.derivados.pontosSociaisTotais = 0;
     this.derivados.pontosRestantes.pericias = 0;
     this.derivados.pontosRestantes.sociais = 0;
-    // Perícias da espécie valem o nível do atributo (+ Perito +2 e
-    // Outro manual); as demais são 0 (LB p. 226). Judô (só planilha)
+    // Perícias da espécie valem o nível do atributo (e Outro manual);
+    // as demais são 0 (LB p. 226). Judô (só planilha)
     // vale o nível de Agilidade, como as demais da espécie.
     const listaEspecie = new Set([...(especie?.pericias ?? []), "judo"]);
     for (const p of PERICIAS) {
@@ -792,7 +794,7 @@ export class InvocacaoData extends ShinobiData {
       const attrVal = this.atributos?.[p.atributo]?.valor ?? 0;
       // v2.22.0 — O loop do `super` já somou o modificador de
       // Furtividade do tamanho; aqui ele seria zerado — reaplicar.
-      per.valor = listaEspecie.has(p.id) ? attrVal + (per.perito ? PERITO_BONUS : 0) + (per.outro ?? 0) + (p.id === "furtividade" ? (this.derivados.tamanho?.ajustes?.furtividade ?? 0) : 0) : 0;
+      per.valor = listaEspecie.has(p.id) ? attrVal + (per.outro ?? 0) + (p.id === "furtividade" ? (this.derivados.tamanho?.ajustes?.furtividade ?? 0) : 0) : 0;
     }
     // Dano corpo-a-corpo da invocação (LB p. 227) e validação de tamanho.
     // v2.22.0 — O dano usa a Força efetiva (com o bônus permanente de

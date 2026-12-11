@@ -597,6 +597,62 @@ export function penalidadeAlcance(distanciaM, alcanceM) {
 }
 
 /**
+ * v2.29.0 — Teto global de penalidades (LB p. 252): "Caso você sofra
+ * mais de uma penalidade de precisão por fontes diferentes, aplique
+ * todas, mas somente até o limite de -3 de precisão para um mesmo
+ * teste." `penalidades` é a lista das penalidades do teste (cada uma
+ * ≤ 0 — bônus positivos NÃO entram no teto). `teto` é −3 por padrão;
+ * com Instinto de Batalha Nv 2 o máximo cai para −2 (LB p. 244).
+ * Devolve o total limitado (sempre ≤ 0).
+ */
+export function limitarPenalidade(penalidades, teto = -3) {
+  const limite = Math.min(0, Number(teto) || -3);
+  const soma = (penalidades ?? []).reduce((t, p) => t + Math.min(0, Number(p) || 0), 0);
+  return Math.max(soma, limite);
+}
+
+/**
+ * v2.29.0 — Dano com dureza (LB p. 274–275). A dureza de corpo reduz
+ * o DANO BASE em 1 por ponto (antes do grau) e não é cumulativa —
+ * vale só a maior fonte (o chamador passa a dureza efetiva já
+ * resolvida). Contra dano fixo, a dureza vale o dobro na comparação.
+ * Ignorar dureza reduz a dureza pelo valor ignorado (efeitos que
+ * ignoram não acumulam — vale só o maior, que o chamador já resolve).
+ * Dano base mínimo zero (LB p. 257).
+ * @returns {{base:number, fixo:number, durezaEfetiva:number}}
+ */
+export function danoComDureza(danoBase, dureza, { danoFixo = 0, ignorarDureza = 0 } = {}) {
+  const durezaEfetiva = Math.max(0, (Number(dureza) || 0) - Math.max(0, Number(ignorarDureza) || 0));
+  return {
+    base: Math.max(0, (Number(danoBase) || 0) - durezaEfetiva),
+    fixo: Math.max(0, (Number(danoFixo) || 0) - durezaEfetiva * 2),
+    durezaEfetiva
+  };
+}
+
+/**
+ * v2.29.0 — Resolução de um teste contra teste (LB p. 249–250).
+ * `ataque` e `defesa` são { dados (soma dos 2d8), total (2d8 + precisão),
+ * precisao, critico, erroCritico }. Regras: acerto crítico sempre vence,
+ * mesmo com resultado/precisão menor; se AMBOS criticarem, é empate e os
+ * testes são refeitos; erro crítico (2–3) sempre falha; em empate, vence
+ * quem tiver a maior precisão; precisões iguais → refazer.
+ * @returns {{vencedor:"ataque"|"defesa"|"refazer", motivo:string}}
+ */
+export function resolverTesteOposto(ataque, defesa) {
+  if (ataque.critico && defesa.critico) return { vencedor: "refazer", motivo: "Ambos com acerto crítico — empate, os testes são refeitos (LB p. 250)." };
+  if (ataque.critico) return { vencedor: "ataque", motivo: "Acerto crítico do ataque sempre vence (LB p. 250)." };
+  if (ataque.erroCritico) return { vencedor: "defesa", motivo: "Erro crítico do ataque — a defesa é bem-sucedida automaticamente (LB p. 250)." };
+  if (defesa.critico) return { vencedor: "defesa", motivo: "Acerto crítico da defesa sempre vence (LB p. 250)." };
+  if (defesa.erroCritico) return { vencedor: "ataque", motivo: "Erro crítico da defesa — o ataque vence (LB p. 250)." };
+  if (ataque.total > defesa.total) return { vencedor: "ataque", motivo: `Total do ataque (${ataque.total}) maior que o da defesa (${defesa.total}) (LB p. 249).` };
+  if (defesa.total > ataque.total) return { vencedor: "defesa", motivo: `Total da defesa (${defesa.total}) maior que o do ataque (${ataque.total}) (LB p. 249).` };
+  if (ataque.precisao > defesa.precisao) return { vencedor: "ataque", motivo: `Empate no total — vence a maior precisão (ataque ${ataque.precisao} × defesa ${defesa.precisao}) (LB p. 249).` };
+  if (defesa.precisao > ataque.precisao) return { vencedor: "defesa", motivo: `Empate no total — vence a maior precisão (defesa ${defesa.precisao} × ataque ${ataque.precisao}) (LB p. 249).` };
+  return { vencedor: "refazer", motivo: "Empate no total e na precisão — o teste é refeito (LB p. 249)." };
+}
+
+/**
  * v2.26.0 — Alcance corpo a corpo com uma arma (LB p. 128, 131): arma
  * longa dobra o alcance natural do atacante (2 m pequeno/médio, 4 m
  * grande, 6 m enorme); Chicote e Corrente com Cravos atacam a até 4 m.

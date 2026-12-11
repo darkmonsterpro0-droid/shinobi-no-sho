@@ -8,8 +8,8 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Compêndio do Shinobi no Sho para Foundry VTT v14 — os 25 compêndios do sistema (321 entradas + 23 pastas): 10 poderes comuns + 7 jutsus básicos, 45 hijutsus por livro, 55 aptidões de combate + 6 de Kugutsu + 7 Saika Ikki, 45 armas + 6 armas de fogo + 10 equipamentos + 10 ferramentas utilitárias + 20 dispositivos Kugutsu, 23 espécies de Kuchiyose e 3 marionetes de exemplo. Requer o sistema Shinobi no Sho v2.27.0 ou superior (o módulo sozinho não joga: os tipos de documento vivem no sistema). Atualizações do compêndio saem por aqui, sem reinstalar o sistema.",
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/compendium-v1.0.1/shinobi-no-sho-compendium-v1.0.1.zip",
+  "description": "Compêndio do Shinobi no Sho para Foundry VTT v14 — os 25 compêndios do sistema (321 entradas + 83 pastas): 10 poderes comuns + 7 jutsus básicos, 45 hijutsus por livro, 55 aptidões de combate + 6 de Kugutsu + 7 Saika Ikki, 45 armas + 6 armas de fogo + 10 equipamentos + 10 ferramentas utilitárias + 20 dispositivos Kugutsu, 23 espécies de Kuchiyose e 3 marionetes de exemplo. Packs em LevelDB (formato do Foundry v11+) com pastas dentro dos compêndios. Requer o sistema Shinobi no Sho v2.27.0 ou superior (o módulo sozinho não joga: os tipos de documento vivem no sistema). Atualizações do compêndio saem por aqui, sem reinstalar o sistema.",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/compendium-v1.0.2/shinobi-no-sho-compendium-v1.0.2.zip",
   "id": "shinobi-no-sho-compendium",
   "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
   "packFolders": [
@@ -257,5 +257,5 @@
   ],
   "title": "Shinobi no Sho — Compêndio",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "1.0.1"
+  "version": "1.0.2"
 }

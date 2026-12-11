@@ -1,5 +1,5 @@
 {{!-- templates/item-sheet.hbs — Ficha de Item (Livro Básico 4.1.b) --}}
-<form class="shinobi-item-sheet {{item.type}}" autocomplete="off">
+<div class="shinobi-item-sheet {{item.type}}">
   <header class="sheet-header">
     <img class="profile-img" src="{{item.img}}" alt="{{item.name}}" />
     <h1 class="charname"><input name="name" type="text" value="{{item.name}}" aria-label="Nome" /></h1>
@@ -127,4 +127,4 @@
     </label>
   </section>
   {{/unless}}
-</form>
+</div>

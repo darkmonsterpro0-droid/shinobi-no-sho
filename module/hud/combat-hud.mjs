@@ -1332,6 +1332,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // +1 dano de arma. A distância do alvo mirado vai para o rollAtaque
     // (Lança arremessada usa CC — LB p. 132 — com a penalidade de alcance).
     const acaoCompleta = !!this.element?.querySelector("[data-machado-acao-completa]")?.checked;
+    // v2.29.0 — Com alvo marcado com T, o ataque passa pelo fluxo
+    // ataque-vs-defesa (o prompt de defesa vai para o chat antes de
+    // rolar, LB p. 256); sem alvo, o fluxo atual continua igual.
+    const alvoCC = this._alvoMarcado();
+    if (alvoCC) {
+      await actor.iniciarFluxoAtaqueDefesa("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, acaoCompleta, defensor: alvoCC, flanqueando });
+      return;
+    }
     await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, acaoCompleta });
   }
 
@@ -1357,6 +1365,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // v2.26.0 — passa o nome da arma (Usar Arma −3, crítico da arma,
     // pré-requisitos) e a distância do alvo mirado (penalidade de
     // alcance, LB p. 129) ao rollAtaque.
+    // v2.29.0 — Com alvo marcado com T, o ataque passa pelo fluxo
+    // ataque-vs-defesa (LB p. 256); sem alvo, o fluxo atual continua.
+    const alvoCD = this._alvoMarcado();
+    if (alvoCD) {
+      await actor.iniciarFluxoAtaqueDefesa("cd", { difAlvo, danoBase: actor.danoBaseDistancia(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, defensor: alvoCD, flanqueando: false });
+      return;
+    }
     await actor.rollAtaque("cd", { difAlvo, danoBase: actor.danoBaseDistancia(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM });
   }
 

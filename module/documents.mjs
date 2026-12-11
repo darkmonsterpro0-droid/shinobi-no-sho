@@ -142,7 +142,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
 export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotalBijuu as temControleTotal, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI };
@@ -601,7 +601,10 @@ export class ShinobiActor extends Actor {
     const erroCritico = dados <= 3;
     const sucesso = critico || (!erroCritico && dif !== null && roll.total >= dif);
     const grau = erroCritico ? 0 : grauDeDano(dados);
-    const resultado = critico ? "Acerto Crítico" : erroCritico ? "Erro Crítico" : sucesso ? "Sucesso" : "Fracasso";
+    // v2.29.0 — Teste oposto (LB p. 249): sem Dif fixa, o sucesso só é
+    // decidido na comparação com o outro teste — o rótulo não declara
+    // "Sucesso"/"Fracasso" (o confronto decide depois).
+    const resultado = opts.confronto ? "Confronto" : critico ? "Acerto Crítico" : erroCritico ? "Erro Crítico" : sucesso ? "Sucesso" : "Fracasso";
     await roll.toMessage({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${label} — ${resultado}${dif !== null ? ` (Dif ${dif})` : ""}${grau ? ` — Grau ${grau}` : ""}`,
@@ -629,6 +632,59 @@ export class ShinobiActor extends Actor {
    *   (LB p. 273): após o acerto, 1d8 ≤ falhaMax erra o ataque.
    */
   async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null, distancia = null, acaoCompleta = false }) {
+    // v2.29.0 — O ataque é preparado (sem gravar), os modos são
+    // consumidos, o teste é rolado e o dano é calculado — os mesmos
+    // passos que o fluxo ataque-vs-defesa usa (ver
+    // iniciarFluxoAtaqueDefesa). Sem alvo mirado, o fluxo não entra:
+    // o acerto é comparado com a defesa do alvo pelo mestre/jogador
+    // (teste contra teste, LB p. 249).
+    const preparo = this._prepararAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao, tipoDano, notaConfronto, ajusteGrau, motivoAjusteGrau, nota, camuflagem, desarmado, ehManobraEspecial, tamanhoAtacanteId, armaNome, distancia, acaoCompleta });
+    if (preparo.vetado) {
+      return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: preparo.motivo };
+    }
+    await this._consumirModosAtaque(preparo);
+    const res = await this.rollTeste(preparo.precisao, `${label || preparo.nomeHab}`, difAlvo ?? null, { criticoMin: preparo.criticoMin });
+    const dano = this._calcularDanoAtaque(preparo, res, { difAlvo, ajusteGrau, motivoAjusteGrau, poder });
+    let danoFinal = dano.danoFinal;
+    let notaCamuflagem = "";
+    if (camuflagem?.falhaMax) {
+      const cam = await this._rolarCamuflagem(camuflagem, dano.acertou, dano.criticoEfetivo);
+      notaCamuflagem = cam.nota;
+      if (cam.falhou) danoFinal = 0;
+    }
+    const defesa = dano.criticoEfetivo ? "O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258)." : "";
+    const criticoEsp = dano.criticoEfetivo ? this._notaCriticoEspecializado(tipoDano, danoBase) : "";
+    // v2.29.0 — Técnica Eficiente (LB p. 74): o botão de re-rolagem
+    // do grau vive na mensagem de dano, só quando o ataque foi uma
+    // técnica, acertou e o atacante tem a aptidão (Esp/Int 10). O
+    // custo (ação de movimento) é manual — o sistema não controla
+    // ações restantes; o botão só pode ser usado uma vez por acerto.
+    const poderNome = typeof poder === "string" ? poder : (poder?.nome ?? poder?.id ?? "");
+    const podeReRolarGrau = dano.acertou && poderNome !== "" && this.temTecnicaEficiente();
+    const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${this.id}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `${label || preparo.nomeHab} — Dano`,
+      content: `<p>Dano base ${dano.base} × ${dano.grauTexto} = <strong>${danoFinal}</strong> de dano.</p>${notaConfronto ? `<p>${notaConfronto}</p>` : ""}${preparo.notaFinal ? `<p>${preparo.notaFinal}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${dano.notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesa ? `<p>${defesa}</p>` : ""}${criticoEsp}${botaoReRolarGrau}`,
+      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau, motivoAjusteGrau, grauMinimo: dano.grauMinimo, atacanteId: this.id, tecnicaEficienteUsada: false } },
+      messageMode: "public"
+    });
+    return { ...res, sucesso: dano.acertou, critico: dano.criticoEfetivo, danoFinal, grauEfetivo: dano.grauEfetivo };
+  }
+
+  /**
+   * v2.29.0 — Prepara um ataque SEM gravar nada: vetos (Yamata,
+   * alcance), tamanho, postura, modos (só calculados — o consumo vive
+   * em _consumirModosAtaque), Usar Arma, crítico, pré-requisitos e
+   * penalidade de alcance. Devolve o preparo (precisão, base, notas)
+   * ou { vetado: true, motivo }. O teto global de penalidades
+   * (LB p. 252: −3 por teste, −2 com Instinto de Batalha Nv 2, LB
+   * p. 244) é aplicado aqui, sobre [postura, modos, Usar Arma,
+   * alcance, min(0, bonusPrecisao)]; bônus (tamanho, bonusPrecisao
+   * positivo) ficam fora do teto. O fluxo ataque-vs-defesa e o
+   * rollAtaque usam o mesmo preparo.
+   */
+  _prepararAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null, distancia = null, acaoCompleta = false }) {
     // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): na forma de serpente,
     // incapaz de usar qualquer arma ou técnica além das do poder Hebi
     // Ninpou (executadas sem selos e sem penalidade por combate
@@ -644,7 +700,7 @@ export class ShinobiActor extends Actor {
           ? "Na forma Yamata no Jutsu, o personagem não pode usar armas (H2 p. 40–41)."
           : `Na forma Yamata no Jutsu, o personagem só pode usar técnicas do Hebi Ninpou (H2 p. 40–41) — "${poderNome}" não é uma delas.`;
         try { ui.notifications.warn(motivo); } catch { /* sem ui no teste */ }
-        return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo };
+        return { vetado: true, motivo };
       }
     }
     // v2.22.0 — Regra de tamanho (LB p. 272): +1 em CC e CD para cada
@@ -697,6 +753,8 @@ export class ShinobiActor extends Actor {
     let notaModos = "";
     let notaBunbun = "";
     let modosConsumidos = [];
+    let esquivaModo = false;
+    let bunbunBaika = false;
     if (habilidadeId === "cc") {
       ehDesarmado = desarmado ?? (!poder && (categoria === "desarmado" || (categoria == null && typeof this.armaCorpoACorpoEquipada === "function" && !this.armaCorpoACorpoEquipada())));
       const efeitos = efeitosModosAptidaoAtaque(lerModos(this), { habilidadeId, desarmado: ehDesarmado, ehManobraEspecial });
@@ -704,24 +762,15 @@ export class ShinobiActor extends Actor {
       base = Math.max(0, (Number(danoBase) || 0) + efeitos.bonusDano);
       notaModos = efeitos.notas.join(" ");
       modosConsumidos = efeitos.consumidos;
-      if (modosConsumidos.length) {
-        const modos = { ...lerModos(this) };
-        for (const id of modosConsumidos) delete modos[id];
-        if (efeitos.esquiva) modos.esquivaCombateDefensivo = this._registroCombateAtual();
-        await this._gravarModos(modos);
-      }
+      esquivaModo = !!efeitos.esquiva;
       // v2.22.0 — Bunbun Baika (LB p. 152–153): o efeito dura até o
       // próximo ataque corpo-a-corpo ou manobra especial; o +1 em
       // Força já entrou no dano base (danoBaseCorporal) e o +1 de
       // precisão das manobras entra em rollManobraEspecial. Consome
       // aqui; na manobra, a nota de precisão vive em
       // rollManobraEspecial, não aqui.
-      if (this.modoAtivo("bunbunBaika")) {
-        const modos = { ...lerModos(this) };
-        delete modos.bunbunBaika;
-        await this._gravarModos(modos);
-        if (!ehManobraEspecial) notaBunbun = "Bunbun Baika (LB p. 152–153): braço/perna expandido para Grande — +1 em Força no dano, alcance CC 2 m. O efeito se encerra após este ataque.";
-      }
+      bunbunBaika = this.modoAtivo("bunbunBaika");
+      if (bunbunBaika && !ehManobraEspecial) notaBunbun = "Bunbun Baika (LB p. 152–153): braço/perna expandido para Grande — +1 em Força no dano, alcance CC 2 m. O efeito se encerra após este ataque.";
     }
     // v2.24.0 — Usar Arma (LB p. 263): −3 de precisão no ataque
     // com arma marcial sem a aptidão Usar Arma correspondente
@@ -793,7 +842,7 @@ export class ShinobiActor extends Actor {
         const resAlcance = penalidadeAlcance(distancia, alcance);
         if (!resAlcance.podeAtacar) {
           try { ui.notifications.warn(resAlcance.nota); } catch { /* sem ui no teste */ }
-          return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: resAlcance.nota };
+          return { vetado: true, motivo: resAlcance.nota };
         }
         penalidadeAlcanceValor = resAlcance.penalidade;
         notaAlcance = resAlcance.nota;
@@ -807,11 +856,46 @@ export class ShinobiActor extends Actor {
       const temEspKatana = this._categoriasAptidao("especialista").some((c) => (c ?? "").toLowerCase().includes("katana"));
       if (temEspKatana) notaDaisho = "Daisho (LB p. 132): benefícios da Katana (Especialista) valem para a Wakizashi.";
     }
-    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder, armaNome }) + bonusPrecisao + penalidadePostura + penalidadeModos + bonusTamanho + penalidadeUsarArma + penalidadeAlcanceValor;
+    // v2.29.0 — Teto global de penalidades (LB p. 252): as
+    // penalidades de fontes diferentes somam até −3 por teste
+    // (−2 com Instinto de Batalha Nv 2, LB p. 244). O bônus de
+    // tamanho nunca é negativo e fica fora do teto.
+    const tetoPenalidade = this.nivelInstintoBatalha() >= 2 ? -2 : -3;
+    const penalidades = limitarPenalidade([penalidadePostura, penalidadeModos, penalidadeUsarArma, penalidadeAlcanceValor, Math.min(0, bonusPrecisao)], tetoPenalidade);
+    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder, armaNome }) + bonusTamanho + Math.max(0, bonusPrecisao) + penalidades;
     const notaPostura = penalidadePostura ? `Lutar na Defensiva: ${penalidadePostura} de precisão no ataque corporal (LB p. 265).` : "";
     const notaFinal = [nota, notaPostura, notaModos, notaTamanho, notaBunbun, notaUsarArma, notaCritico, notaArma, notaAlcance, notaDaisho].filter(Boolean).join(" ");
     const nomeHab = habilidadeId === "cc" ? "Combate Corporal" : "Combate à Distância";
-    const res = await this.rollTeste(precisao, `${label || nomeHab}`, difAlvo ?? null, { criticoMin });
+    return {
+      habilidadeId, precisao, criticoMin, base, ehDesarmado, modosConsumidos, esquivaModo, bunbunBaika,
+      notaFinal, nomeHab, armaNome: armaNome ?? "", categoria: categoria ?? "", poder: poder ?? null,
+      ehManobraEspecial: !!ehManobraEspecial
+    };
+  }
+
+  /**
+   * v2.29.0 — Consome os modos do preparo (grava): modos de aptidão
+   * usados no ataque e o Bunbun Baika. Separado do preparo para que
+   * um veto de alcance não queime os modos (antes, o consumo
+   * acontecia antes do veto) e para que o fluxo ataque-vs-defesa só
+   * consuma quando a defesa for escolhida e o ataque for rolado.
+   */
+  async _consumirModosAtaque(preparo) {
+    if (!preparo) return;
+    if (preparo.modosConsumidos?.length) {
+      const modos = { ...lerModos(this) };
+      for (const id of preparo.modosConsumidos) delete modos[id];
+      if (preparo.esquivaModo) modos.esquivaCombateDefensivo = this._registroCombateAtual();
+      await this._gravarModos(modos);
+    }
+    if (preparo.bunbunBaika) {
+      const modos = { ...lerModos(this) };
+      delete modos.bunbunBaika;
+      await this._gravarModos(modos);
+    }
+  }
+
+
     // Sem alvo (difAlvo null): não há sucesso/fracasso a declarar — o
     // acerto é comparado com a defesa do alvo pelo mestre/jogador
     // (teste contra teste, LB p. 249). Dano potencial = base × grau.
@@ -820,10 +904,25 @@ export class ShinobiActor extends Actor {
     // `modos.ataquePesado` (armado por ativarAtaquePesado, limpo no
     // início do próximo turno do ator). O erro crítico (2–3) continua
     // falhando sempre (LB p. 250).
+  /**
+   * v2.29.0 — Pós-rolagem do ataque: acerto (automático do Hachimon
+   * ou pela Dif), grau efetivo (ajuste + piso do Ataque Pesado),
+   * crítico efetivo, Golpe Atemi e dano final. `opts.dureza` é a
+   * dureza de corpo do alvo (LB p. 274–275: cada ponto reduz o dano
+   * base antes do grau; `opts.ignorarDureza` é o quanto o ataque
+   * ignora — Juuken, LB p. 157–158); sem alvo, dureza 0 e o dano é
+   * o de antes. `opts.acertou` força o acerto (fluxo: o vencedor do
+   * teste oposto; sem ele, vale a regra da Dif do rollAtaque).
+   * @returns {{acertou, grauEfetivo, grauBase, criticoEfetivo, danoFinal, danoBaseEfetivo, base, grauTexto, notaCriticoAtemi, pisoAplicado, grauMinimo}}
+   */
+  _calcularDanoAtaque(preparo, res, opts = {}) {
+    const { habilidadeId, ehDesarmado, modosConsumidos, ehManobraEspecial } = preparo;
+    let base = preparo.base;
+    const { ajusteGrau = 0, motivoAjusteGrau = "", poder = null } = opts;
     const pesado = lerModos(this).ataquePesado ?? null;
-    const acertoAutomatico = !!pesado?.acertoAutomatico;
-    const grauMinimo = pesado?.grauMinimo ?? 0;
-    const acertou = difAlvo == null ? !res.erroCritico : (acertoAutomatico && !res.erroCritico ? true : res.sucesso);
+    const acertoAutomatico = opts.acertoAutomatico ?? !!pesado?.acertoAutomatico;
+    const grauMinimo = opts.grauMinimo ?? pesado?.grauMinimo ?? 0;
+    const acertou = opts.acertou !== undefined ? !!opts.acertou : (opts.difAlvo == null ? !res.erroCritico : (acertoAutomatico && !res.erroCritico ? true : res.sucesso));
     // v2.5.0 — ajuste de grau (Yojinbo +0,5; Iaigiri +1): o grau
     // efetivo entra no dano final; com decimal, arredonda para cima
     // (regra do Yojinbo, H1 p. 77 — vale para o ajuste inteiro também,
@@ -849,13 +948,28 @@ export class ShinobiActor extends Actor {
         notaCriticoAtemi = "Golpe Atemi (LB p. 70): acerto crítico sem aptidão de manobra — +2 de bônus de dano.";
       }
     }
-    let danoFinal = acertou ? Math.ceil(base * grauEfetivo) : 0;
+    // v2.29.0 — Dureza (LB p. 274–275): reduz o dano BASE antes
+    // de multiplicar pelo grau (dano fixo não há aqui — ver TODO em
+    // DECISOES-AUTOMACAO.md). O valor multiplicado é devolvido como
+    // danoBaseEfetivo (a re-rolagem da Técnica Eficiente o reutiliza).
+    const durezaRes = danoComDureza(base, Number(opts.dureza) || 0, { ignorarDureza: Number(opts.ignorarDureza) || 0 });
+    const danoBaseEfetivo = acertou ? durezaRes.base : 0;
+    let danoFinal = acertou ? Math.ceil(danoBaseEfetivo * grauEfetivo) : 0;
     const grauTexto = (ajusteGrau || pisoAplicado) ? `Grau ${res.grau}${ajusteGrau ? ` ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau}` : ""} = ${grauEfetivo}${motivoAjusteGrau ? ` (${motivoAjusteGrau})` : ""}${pisoAplicado ? ` (Ataque Pesado: grau mínimo ${grauMinimo}, LB p. 204–205)` : ""}` : `Grau ${res.grau}`;
-    // v2.18.0 — Camuflagem (LB p. 273): após o acerto (o crítico
-    // sempre é bem-sucedido e dispensa o teste), o atacante rola 1d8:
-    // parcial falha com ≤ 2, total com ≤ 4. Com Lutar às Cegas
-    // (LB p. 56–83; GAS p. 23–30), ao errar o dado, rola de novo.
+    return { acertou, grauEfetivo, grauBase: res.grau, criticoEfetivo, danoFinal, danoBaseEfetivo, base, grauTexto, notaCriticoAtemi, pisoAplicado, grauMinimo };
+  }
+
+  /**
+   * v2.18.0 — Camuflagem (LB p. 273): após o acerto (o crítico
+   * sempre é bem-sucedido e dispensa o teste), o atacante rola 1d8:
+   * parcial falha com ≤ 2, total com ≤ 4. Com Lutar às Cegas
+   * (LB p. 56–83; GAS p. 23–30), ao errar o dado, rola de novo.
+   * v2.29.0 — extraído de rollAtaque para o fluxo reutilizar.
+   * @returns {{nota:string, falhou:boolean}}
+   */
+  async _rolarCamuflagem(camuflagem, acertou, criticoEfetivo) {
     let notaCamuflagem = "";
+    let falhou = false;
     if (acertou && !criticoEfetivo && camuflagem?.falhaMax) {
       const rolarErro = async () => {
         const r = new Roll("1d8", this.getRollData());
@@ -871,33 +985,32 @@ export class ShinobiActor extends Actor {
         notaCamuflagem = `Camuflagem ${camuflagem.tipo} (LB p. 273): 1d8 = ${erro} (falha com ≤ ${camuflagem.falhaMax}).`;
       }
       if (erro <= camuflagem.falhaMax) {
-        danoFinal = 0;
+        falhou = true;
       } else {
         notaCamuflagem = `Camuflagem ${camuflagem.tipo} (LB p. 273): 1d8 = ${erro} — o ataque passa pela névoa.`;
       }
     }
-    const defesa = criticoEfetivo ? "O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250)." : "";
-    // v1.9.0 — Especialização de Crítico (GAS p. 96, regra opcional):
-    // em acerto crítico, o tipo de dano da arma define o efeito
-    // (Sangrando e Ataque/Defesa Debilitada). Só texto no chat — as
-    // condições são aplicadas pelo jogador/mestre.
+    return { nota: notaCamuflagem, falhou };
+  }
+
+
+  /**
+   * v1.9.0 — Especialização de Crítico (GAS p. 96, regra opcional):
+   * em acerto crítico, o tipo de dano da arma define o efeito
+   * (Sangrando e Ataque/Defesa Debilitada). Só texto no chat — as
+   * condições são aplicadas pelo jogador/mestre. v2.29.0 — extraído
+   * de rollAtaque para o fluxo reutilizar.
+   */
+  _notaCriticoEspecializado(tipoDano, danoBase) {
     let criticoEsp = "";
-    if (criticoEfetivo && this.opcaoAtiva("especializacaoCritico")) {
+    if (this.opcaoAtiva("especializacaoCritico")) {
       const ef = efeitoCriticoEspecializado(tipoDano, danoBase);
       if (ef) {
         criticoEsp = `<p>Especialização de Crítico (${tipoDano} — GAS p. 96): Sangrando ${ef.sangrando} nível${ef.sangrando === 1 ? "" : "s"}. ${ef.efeito} ${ef.estabilizar}</p>`;
       }
     }
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }),
-      flavor: `${label || nomeHab} — Dano`,
-      content: `<p>Dano base ${base} × ${grauTexto} = <strong>${danoFinal}</strong> de dano.</p>${notaConfronto ? `<p>${notaConfronto}</p>` : ""}${notaFinal ? `<p>${notaFinal}</p>` : ""}${notaCriticoAtemi ? `<p>${notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesa ? `<p>${defesa}</p>` : ""}${criticoEsp}`,
-      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal, grau: grauEfetivo, critico: criticoEfetivo } },
-      messageMode: "public"
-    });
-    return { ...res, sucesso: acertou, critico: criticoEfetivo, danoFinal, grauEfetivo };
+    return criticoEsp;
   }
-
   /**
    * Defesa resistida (Bloqueio com CC, Antecipar com LM — LB p. 255–256).
    * Rola 2d8 + precisão EFETIVA (Reflexos, Intuição, Especialista);
@@ -909,8 +1022,419 @@ export class ShinobiActor extends Actor {
     // início do próximo turno. Vale para a defesa de LM (Antecipar e
     // Defender com Técnica); Bloqueio (CC) não recebe o bônus.
     const bonusPostura = habilidadeId === "lm" ? bonusPosturaAntecipar(this.postura()) : 0;
-    const precisao = this.habilidadeEfetiva(habilidadeId, opts) + bonusPostura;
-    return this.rollTeste(precisao, bonusPostura ? `${label || "Defesa"} (+3 Defesa Total)` : (label || "Defesa"));
+    // v2.29.0 — `bonusPrecisao` (ex.: Flanquear −1, LB p. 263; arma
+    // pesada contra bloqueio leve/mediano −1, LB p. 255–256) e
+    // `confronto` (teste oposto, LB p. 249). A precisão é devolvida
+    // junto (o desempate do teste oposto compara as precisões).
+    const precisao = this.habilidadeEfetiva(habilidadeId, opts) + bonusPostura + (Number(opts.bonusPrecisao) || 0);
+    const res = await this.rollTeste(precisao, bonusPostura ? `${label || "Defesa"} (+3 Defesa Total)` : (label || "Defesa"), null, { confronto: !!opts.confronto });
+    return { ...res, precisao };
+  }
+
+  // ------------------------------------------------------------------
+  // v2.29.0 — Fluxo ataque-vs-defesa (LB p. 249–250, 255–258, 263,
+  // 266–267, 274–275) + Hiraishin/Desaparecer (LB p. 244–247) +
+  // Técnica Eficiente (LB p. 74).
+  // ------------------------------------------------------------------
+
+  /** Dureza de corpo efetiva: maior entre a derivada (maior fonte vence, LB p. 274–275) e a manual. */
+  durezaCorpoEfetiva() {
+    const derivada = Number(this.system?.derivados?.durezaCorpo?.valor) || 0;
+    const manual = Number(this.system?.recursos?.dureza) || 0;
+    return Math.max(derivada, manual);
+  }
+
+  /** Nível do talento Instinto de Batalha (0 sem ele); Nv 2 reduz o teto de penalidade para −2 (LB p. 244). */
+  nivelInstintoBatalha() {
+    const t = this.items?.find((i) => i.type === "talento" && (i.name ?? "").trim() === "Instinto de Batalha");
+    return Number(t?.system?.nivel) || 0;
+  }
+
+  /** Tem o talento Deus do Trovão (Fuuinjutsu 8, Int 14 — LB p. 244): pode usar o Hiraishin. */
+  temHiraishin() { return this.temTalento("Deus do Trovão"); }
+
+  /** Tem a aptidão Técnica Eficiente (Esp/Int 10 — LB p. 74). */
+  temTecnicaEficiente() { return this.temTalento("Técnica Eficiente"); }
+
+  /** Ataque Pesado do Hachimon com acerto automático (8º Portão, LB p. 207): pula o prompt de defesa. */
+  temAtaquePesadoAutomatico() {
+    return !!lerModos(this).ataquePesado?.acertoAutomatico;
+  }
+
+  /**
+   * Juuken (LB p. 157–158): ignora metade da dureza de corpo passiva
+   * do alvo, com máximo de 2 pontos ignorados. O livro não diz como
+   * arredondar a metade — arredonda-se para baixo (decisão de
+   * implementação, ver DECISOES-AUTOMACAO.md). Só no ataque desarmado
+   * com o Juuken.
+   */
+  _ignorarDureza(alvo, preparo) {
+    if (!alvo || !preparo?.ehDesarmado || !this.juuken()) return 0;
+    return Math.min(2, Math.floor(alvo.durezaCorpoEfetiva() / 2));
+  }
+
+  /**
+   * v2.29.0 — Valida uma defesa para este defensor contra um ataque.
+   * @param {ShinobiActor} atacante o ator que ataca.
+   * @param {"esquiva"|"bloqueio"|"antecipar"|"tecnica"} tipo a defesa.
+   * @param {object} opts { habilidadeId: "cc"|"cd", poder: string|null, flanqueando: bool, categoria: string (categoria da arma do atacante) }
+   * @returns {{valida: boolean, motivo?: string, bonusPrecisao?: number}}
+   * Regras (LB p. 255–256, 263, 266–267): indefeso não pode se
+   * defender; Bloqueio exige algo em mãos capaz de bloquear
+   * (impossível desarmado, mesmo com manopla), é impossível contra
+   * inimigo 2+ categorias de tamanho maior e, contra poder, só com
+   * arma capaz (Bastão Adamantino) ou arma sob Energizar; arma pesada
+   * do atacante contra arma leve/mediana do defensor: −1 no teste;
+   * Defender com Técnica só vale contra o uso de um poder inimigo e
+   * com técnica defensiva disponível. Esquiva e Antecipar são sempre
+   * válidas aqui (Esquiva sem teste, Dif 9 + ESQ; Antecipar é reação
+   * e vale mesmo desprevenido — LB p. 266–267).
+   */
+  validarDefesa(atacante, tipo, opts = {}) {
+    if (this._condicaoAtiva("indefeso")) {
+      return { valida: false, motivo: "Indefeso: o personagem não pode se defender — os ataques contra ele são sucessos automáticos (LB p. 250)." };
+    }
+    if (tipo === "esquiva") return { valida: true };
+    if (tipo === "bloqueio") {
+      const armaDef = this.armaEquipada();
+      if (!armaDef) return { valida: false, motivo: "Bloqueio impossível desarmado — é preciso ter em mãos algo capaz de bloquear (LB p. 255–256)." };
+      if (!this.podeBloquearContra(atacante?.tamanhoEfetivoId?.() ?? "medio")) {
+        return { valida: false, motivo: "Bloqueio impossível contra inimigo 2 ou mais categorias de tamanho maior (LB p. 255–256)." };
+      }
+      if (opts.poder) {
+        const bastao = (armaDef.name ?? "") === "Bastão Adamantino";
+        if (!bastao && !this.temEfeito("Energizar")) {
+          return { valida: false, motivo: "Bloqueio impossível contra técnica/poder sem arma capaz (Bastão Adamantino) ou arma sob Energizar (LB p. 255–256)." };
+        }
+      }
+      let bonusPrecisao = 0;
+      const catAtacante = (opts.categoria ?? "").trim();
+      const catDef = (armaDef.system?.categoria ?? "").trim();
+      if (catAtacante === "Pesada" && (catDef === "Leve" || catDef === "Mediana")) bonusPrecisao -= 1;
+      return { valida: true, bonusPrecisao };
+    }
+    if (tipo === "antecipar") return { valida: true };
+    if (tipo === "tecnica") {
+      if (!opts.poder) return { valida: false, motivo: "Defender com Técnica só vale contra o uso de um poder inimigo (LB p. 266–267)." };
+      const temTecnica = this.items?.some((i) => (i.type === "jutsu" || i.type === "hijutsu"));
+      if (!temTecnica) return { valida: false, motivo: "Defender com Técnica exige uma técnica defensiva disponível (LB p. 266–267)." };
+      return { valida: true };
+    }
+    return { valida: false, motivo: "Defesa desconhecida." };
+  }
+
+  /**
+   * v2.29.0 — Entrada do fluxo: o atacante (this) ataca o defensor
+   * com um alvo marcado. Posta o prompt de defesa no chat ANTES de
+   * rolar; a resolução acontece em _executarFluxoDefesa quando o
+   * defensor (ou o mestre) escolhe. Sem defensor, cai no rollAtaque
+   * direto. Com Ataque Pesado automático do Hachimon, também direto
+   * (LB p. 207 — sem direito a defesa). Indefeso ou sem nenhuma
+   * defesa válida: sucesso automático, resolvido direto, sem prompt
+   * (LB p. 250).
+   * @param {string} habilidadeId "cc" | "cd"
+   * @param {object} opts as de rollAtaque + { defensor, flanqueando }
+   */
+  async iniciarFluxoAtaqueDefesa(habilidadeId, opts = {}) {
+    const defensor = opts.defensor ?? null;
+    if (!defensor) return this.rollAtaque(habilidadeId, opts);
+    if (this.temAtaquePesadoAutomatico()) return this.rollAtaque(habilidadeId, opts);
+    const preparo = this._prepararAtaque(habilidadeId, opts);
+    if (preparo.vetado) {
+      return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: preparo.motivo };
+    }
+    if (defensor._condicaoAtiva("indefeso")) {
+      return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Indefeso: o alvo não pode se defender (LB p. 250).");
+    }
+    const opcoes = [];
+    for (const tipo of ["esquiva", "bloqueio", "antecipar", "tecnica"]) {
+      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "" });
+      opcoes.push({ tipo, ...v });
+    }
+    const validas = opcoes.filter((o) => o.valida);
+    if (!validas.length) {
+      return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).");
+    }
+    const podeDesaparecer = defensor.temHiraishin() && validas.some((o) => o.tipo === "esquiva" || o.tipo === "antecipar");
+    const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", tecnica: "Defender com Técnica" };
+    const linhas = opcoes.map((o) => {
+      const rotulo = rotuloDefesa[o.tipo];
+      const detalhe = o.tipo === "esquiva" ? `Dif ${defensor.difDefesaContra(this, habilidadeId)}` : o.tipo === "bloqueio" ? "teste resistido de CC" : o.tipo === "antecipar" ? "teste resistido de LM" : "teste resistido de LM + chakra";
+      if (o.valida) return `<li><button type="button" data-sns-defesa="${o.tipo}">${rotulo}</button> — ${detalhe}${o.bonusPrecisao ? ` (${o.bonusPrecisao} na precisão)` : ""}</li>`;
+      return `<li><button type="button" disabled>${rotulo}</button> — inválida: ${o.motivo}</li>`;
+    }).join("");
+    const msg = await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: defensor }),
+      flavor: `${this.name} ataca ${defensor.name} — escolha a defesa`,
+      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}). O defensor (ou o mestre por ele) escolhe a defesa — o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p><ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${validas.some((o) => o.tipo === "tecnica") ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}`,
+      flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: { atacanteId: this.id, defensorId: defensor.id, habilidadeId, ataque: { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta }, flanqueando: !!opts.flanqueando, resolvido: false } } },
+      messageMode: "public"
+    });
+    return { fluxo: true, mensagemId: msg?.id ?? null };
+  }
+
+  /**
+   * v2.29.0 — Resolve o prompt de defesa (chamado por
+   * resolverDefesaChat): cobra os custos no anúncio — Desaparecer, 2
+   * de chakra (LB p. 246); Defender com Técnica paga o chakra ANTES
+   * do teste de LM (LB p. 266–267) — e rola o ataque primeiro e a
+   * defesa depois (LB p. 256). Devolve null quando a defesa não pôde
+   * ser realizada (chakra insuficiente: o prompt continua aberto).
+   * @param {object} fluxo as flags do prompt.
+   * @param {string} escolha "esquiva" | "bloqueio" | "antecipar" | "tecnica".
+   * @param {object} extras { desaparecer: bool, tecnica: string, custoChakra: number }
+   */
+  async _executarFluxoDefesa(fluxo, escolha, extras = {}) {
+    const atacante = game.actors?.get(fluxo.atacanteId) ?? null;
+    const defensor = this;
+    if (!atacante) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante não encontrado."); return null; }
+    const ataque = fluxo.ataque ?? {};
+    const habilidadeId = fluxo.habilidadeId;
+    const preparo = atacante._prepararAtaque(habilidadeId, { ...ataque, poder: ataque.poder ?? null });
+    if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return { vetado: true, motivo: preparo.motivo }; }
+    await atacante._consumirModosAtaque(preparo);
+    let desaparecer = !!extras.desaparecer && defensor.temHiraishin() && (escolha === "esquiva" || escolha === "antecipar");
+    if (desaparecer) {
+      if (!(await defensor.gastarChakra(2))) {
+        ui.notifications?.warn("Desaparecer (Hiraishin, LB p. 246): chakra insuficiente para os 2 de chakra — a defesa segue sem Desaparecer.");
+        desaparecer = false;
+      }
+    }
+    if (escolha === "tecnica") {
+      const custo = Number(extras.custoChakra) || 0;
+      if (custo > 0 && !(await defensor.gastarChakra(custo))) {
+        ui.notifications?.warn(`Defender com Técnica: chakra insuficiente — a técnica defensiva custa ${custo} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi realizada.`);
+        return null;
+      }
+    }
+    const resAtaque = await atacante.rollTeste(preparo.precisao, `${ataque.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
+    const bonusFlanqueio = (fluxo.flanqueando && habilidadeId === "cc") ? -1 : 0;
+    return atacante._resolverConfronto(defensor, preparo, resAtaque, escolha, { fluxo, desaparecer, bonusFlanqueio, tecnica: extras.tecnica ?? "" });
+  }
+
+  /**
+   * v2.29.0 — Confronto ataque-vs-defesa (no atacante): erro crítico
+   * e acerto crítico do ataque resolvem sem teste de defesa (LB p.
+   * 250); senão rola a defesa e compara com resolverTesteOposto
+   * (LB p. 249–250), com loop de empate (teto de 5 re-rolagens
+   * compartilhado com o Desaparecer — depois disso, os totais vão
+   * para o mestre decidir, sem inventar vencedor e sem dano).
+   * Desaparecer (LB p. 246): se o ataque venceu (não-crítico), o
+   * atacante re-rola e fica com o pior resultado; se o Antecipar foi
+   * falha crítica, o Desaparecer é anulado.
+   */
+  async _resolverConfronto(defensor, preparo, resAtaque, escolha, ctx) {
+    const atacante = this;
+    const { fluxo } = ctx;
+    const ataque = fluxo.ataque ?? {};
+    const habilidadeId = fluxo.habilidadeId;
+    let desaparecer = !!ctx.desaparecer;
+    const notas = [];
+    const contador = { n: 0 };
+    const labelAtaque = ataque.label || preparo.nomeHab;
+    const rolarAtaque = async () => {
+      const r = await atacante.rollTeste(preparo.precisao, labelAtaque, null, { criticoMin: preparo.criticoMin, confronto: true });
+      return { res: r, total: preparo.precisao + (Number(r.dados) || 0) };
+    };
+    const rolarDefesa = async () => {
+      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!fluxo.flanqueando, categoria: ataque.categoria ?? "" });
+      if (!validacao.valida) return { invalidada: true, motivo: validacao.motivo };
+      if (escolha === "esquiva") {
+        const dif = defensor.difDefesaContra(atacante, habilidadeId, { ignorarFinta: desaparecer }) + ctx.bonusFlanqueio;
+        return { res: null, total: dif, precisao: defensor.precisaoEsquivaContra(), dif, rotulo: `Esquiva (Dif ${dif})` };
+      }
+      const hab = escolha === "bloqueio" ? "cc" : "lm";
+      const rotulo = escolha === "bloqueio" ? "Bloqueio (CC)" : escolha === "antecipar" ? "Antecipar (LM)" : `Defender com Técnica (LM${ctx.tecnica ? ` — ${ctx.tecnica}` : ""})`;
+      const bonusPrecisao = (Number(validacao.bonusPrecisao) || 0) + ctx.bonusFlanqueio;
+      const r = await defensor.rollDefesa(hab, rotulo, { bonusPrecisao, confronto: true });
+      return { res: r, total: r.precisao + (Number(r.dados) || 0), precisao: r.precisao, rotulo };
+    };
+    const ladoAtaque = (a) => ({ total: a.total, precisao: preparo.precisao, critico: !!a.res.critico, erroCritico: !!a.res.erroCritico });
+    const ladoDefesa = (d) => ({ total: d.total, precisao: d.precisao, critico: !!d.res?.critico, erroCritico: !!d.res?.erroCritico });
+    const confrontar = async (atkAtual, defAtual) => {
+      let r = resolverTesteOposto(ladoAtaque(atkAtual), ladoDefesa(defAtual));
+      while (r.vencedor === "refazer" && contador.n < 5) {
+        contador.n += 1;
+        notas.push(`Empate (${r.motivo}) — os testes são refeitos (${contador.n}/5).`);
+        atkAtual = await rolarAtaque();
+        if (escolha !== "esquiva") {
+          defAtual = await rolarDefesa();
+          if (defAtual.invalidada) return { invalidada: true, motivo: defAtual.motivo, atk: atkAtual, def: defAtual };
+        }
+        r = resolverTesteOposto(ladoAtaque(atkAtual), ladoDefesa(defAtual));
+      }
+      return { resultado: r, atk: atkAtual, def: defAtual };
+    };
+    let atk = { res: resAtaque, total: preparo.precisao + (Number(resAtaque.dados) || 0) };
+    if (atk.res.erroCritico) {
+      return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "defesa", motivo: "Erro crítico do ataque (2–3) — a defesa é bem-sucedida automaticamente, sem testes (LB p. 250).", notas, desaparecer: false });
+    }
+    if (atk.res.critico) {
+      return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "ataque", motivo: "Acerto crítico (15–16) — o alvo não tem direito a teste de defesa (LB p. 250).", notas, desaparecer: false });
+    }
+    let def = await rolarDefesa();
+    if (def.invalidada) {
+      return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "ataque", motivo: `Defesa invalidada na resolução: ${def.motivo}`, notas, desaparecer: false, invalidada: true });
+    }
+    let conf = await confrontar(atk, def);
+    if (conf.invalidada) {
+      return this._postarResultadoFluxo({ defensor, preparo, atk: conf.atk, def: null, escolha, fluxo, vencedor: "ataque", motivo: `Defesa invalidada na resolução: ${conf.motivo}`, notas, desaparecer: false, invalidada: true });
+    }
+    atk = conf.atk; def = conf.def;
+    let resultado = conf.resultado;
+    if (resultado.vencedor === "refazer") {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: `${labelAtaque} — empate sem desempate`,
+        content: `<p>Após 5 re-rolagens, o confronto segue empatado (ataque ${atk.total} × defesa ${def.total}, precisão ${preparo.precisao} × ${def.precisao}). O mestre decide o desfecho (LB p. 249) — nenhum dano foi aplicado.</p>`,
+        messageMode: "public"
+      });
+      return { vencedor: "indeciso", motivo: "Empate após 5 re-rolagens — o mestre decide.", danoFinal: 0, grauEfetivo: 0 };
+    }
+    if (resultado.vencedor === "ataque" && desaparecer && !atk.res.critico) {
+      if (escolha === "antecipar" && def.res?.erroCritico) {
+        notas.push("Desaparecer anulado: o teste de Antecipar foi uma falha crítica (LB p. 246) — vale o rolamento original do ataque.");
+        desaparecer = false;
+      } else {
+        const novo = await rolarAtaque();
+        if (novo.total < atk.total) {
+          notas.push(`Desaparecer (Hiraishin, LB p. 246): o ataque é re-rolado e vale o pior resultado (total ${atk.total} → ${novo.total}).`);
+          atk = novo;
+          conf = await confrontar(atk, def);
+          if (conf.invalidada) {
+            return this._postarResultadoFluxo({ defensor, preparo, atk: conf.atk, def: null, escolha, fluxo, vencedor: "ataque", motivo: `Defesa invalidada na resolução: ${conf.motivo}`, notas, desaparecer: false, invalidada: true });
+          }
+          atk = conf.atk; def = conf.def;
+          resultado = conf.resultado;
+          if (resultado.vencedor === "refazer") {
+            await ChatMessage.create({
+              speaker: ChatMessage.getSpeaker({ actor: this }),
+              flavor: `${labelAtaque} — empate sem desempate`,
+              content: `<p>Após 5 re-rolagens, o confronto segue empatado (ataque ${atk.total} × defesa ${def.total}, precisão ${preparo.precisao} × ${def.precisao}). O mestre decide o desfecho (LB p. 249) — nenhum dano foi aplicado.</p>`,
+              messageMode: "public"
+            });
+            return { vencedor: "indeciso", motivo: "Empate após 5 re-rolagens — o mestre decide.", danoFinal: 0, grauEfetivo: 0 };
+          }
+        } else {
+          notas.push(`Desaparecer (Hiraishin, LB p. 246): o ataque é re-rolado e vale o pior resultado (novo total ${novo.total} não é pior que ${atk.total} — vale o original).`);
+        }
+      }
+    }
+    return this._postarResultadoFluxo({ defensor, preparo, atk, def, escolha, fluxo, vencedor: resultado.vencedor, motivo: resultado.motivo, notas, desaparecer });
+  }
+
+  /**
+   * v2.29.0 — Ataque sem defesa (indefeso ou nenhuma defesa válida):
+   * sucesso automático do atacante (LB p. 250), mas o 2d8 ainda é
+   * rolado para o grau, com grau mínimo 1 (LB p. 258); o erro crítico
+   * (2–3) continua falhando sempre (LB p. 250).
+   */
+  async _resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, motivo) {
+    await this._consumirModosAtaque(preparo);
+    const res = await this.rollTeste(preparo.precisao, `${opts.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
+    const atk = { res, total: preparo.precisao + (Number(res.dados) || 0) };
+    const fluxo = { habilidadeId, ataque: { ...opts, poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null) }, flanqueando: !!opts.flanqueando };
+    if (res.erroCritico) {
+      return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha: "esquiva", fluxo, vencedor: "defesa", motivo: `${motivo} Mas o ataque foi um erro crítico (2–3) — falha sempre (LB p. 250).`, notas: [], desaparecer: false, semDefesa: true });
+    }
+    return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha: "esquiva", fluxo, vencedor: "ataque", motivo, notas: [], desaparecer: false, semDefesa: true });
+  }
+
+  /**
+   * v2.29.0 — Mensagem de resultado do fluxo (no atacante): calcula
+   * o dano com a dureza do alvo (LB p. 274–275), rola a camuflagem
+   * quando há, e posta ataque × defesa, vencedor e dano — com o botão
+   * da Técnica Eficiente quando o ataque foi uma técnica e o atacante
+   * tem a aptidão (LB p. 74). As flags são as mesmas da mensagem de
+   * dano do rollAtaque, para o rerolarGrauChat reutilizar.
+   */
+  async _postarResultadoFluxo({ defensor, preparo, atk, def, escolha, fluxo, vencedor, motivo, notas = [], desaparecer = false, semDefesa = false, invalidada = false }) {
+    const ataque = fluxo.ataque ?? {};
+    const habilidadeId = fluxo.habilidadeId;
+    const acertou = vencedor === "ataque" && !atk.res.erroCritico;
+    let dano = { danoFinal: 0, grauEfetivo: 0, grauBase: atk.res.grau, criticoEfetivo: false, danoBaseEfetivo: 0, base: preparo.base, grauTexto: `Grau ${atk.res.grau}`, notaCriticoAtemi: "", pisoAplicado: false, grauMinimo: 0 };
+    let notaCamuflagem = "";
+    if (acertou) {
+      dano = this._calcularDanoAtaque(preparo, atk.res, { dureza: defensor.durezaCorpoEfetiva(), ignorarDureza: this._ignorarDureza(defensor, preparo), acertou: true, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", poder: ataque.poder ?? null });
+      if (ataque.camuflagem?.falhaMax) {
+        const cam = await this._rolarCamuflagem(ataque.camuflagem, true, dano.criticoEfetivo);
+        notaCamuflagem = cam.nota;
+        if (cam.falhou) dano.danoFinal = 0;
+      }
+    }
+    const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", tecnica: "Defender com Técnica" }[escolha] ?? "Defesa";
+    const linhaAtaque = `<p>Ataque: 2d8 + ${preparo.precisao} = <strong>${atk.total}</strong> (dados ${atk.res.dados})${atk.res.critico ? " — acerto crítico" : ""}${atk.res.erroCritico ? " — erro crítico" : ""}.</p>`;
+    const linhaDefesa = semDefesa ? `<p>Sem defesa — ${motivo}</p>` : def ? `<p>Defesa (${rotuloDefesa}): ${def.dif != null ? `Dif ${def.dif}` : `2d8 + ${def.precisao} = <strong>${def.total}</strong> (dados ${def.res.dados})${def.res.critico ? " — acerto crítico" : ""}${def.res.erroCritico ? " — erro crítico" : ""}`}.</p>` : `<p>Defesa (${rotuloDefesa}): sem teste — ${motivo}</p>`;
+    const linhaDano = acertou ? `<p>Dano base ${dano.base} × ${dano.grauTexto} = <strong>${dano.danoFinal}</strong> de dano.</p>` : `<p>A defesa se sustenta — nenhum dano.</p>`;
+    const desapareceu = desaparecer && vencedor === "defesa";
+    const linhaDesaparecer = desapareceu ? `<p>Desaparecer (Hiraishin, LB p. 246): a defesa foi bem-sucedida — o defensor pode usar sua ação parcial ou de movimento para se deslocar para qualquer ponto com um selo jutsu-shiki (mova o token manualmente).</p>` : "";
+    const linhaFinta = desaparecer && defensor.fintadoPara?.(this, habilidadeId) ? `<p>Desaparecer anula o −2 de Fintado na defesa (LB p. 246).</p>` : "";
+    const defesaNota = dano.criticoEfetivo ? `<p>O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258).</p>` : "";
+    const criticoEsp = dano.criticoEfetivo ? this._notaCriticoEspecializado(ataque.tipoDano ?? "", ataque.danoBase ?? 0) : "";
+    const poderNome = typeof ataque.poder === "string" ? ataque.poder : "";
+    const podeReRolarGrau = acertou && poderNome !== "" && this.temTecnicaEficiente();
+    const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${this.id}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
+    const linhasNotas = notas.map((n) => `<p>${n}</p>`).join("");
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `${ataque.label || preparo.nomeHab} — ${this.name} × ${defensor.name}`,
+      content: `${linhaAtaque}${linhaDefesa}<p>${motivo}</p>${linhasNotas}${linhaDano}${preparo.notaFinal ? `<p>${preparo.notaFinal}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${dano.notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesaNota}${criticoEsp}${linhaDesaparecer}${linhaFinta}${botaoReRolarGrau}`,
+      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal: dano.danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", grauMinimo: dano.grauMinimo, atacanteId: this.id, tecnicaEficienteUsada: false, fluxo: true } },
+      messageMode: "public"
+    });
+    return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo };
+  }
+
+  /**
+   * v2.29.0 — Resolve um clique num botão de defesa do prompt do fluxo
+   * (hook renderChatMessage em main.mjs). `dados` traz o que foi lido
+   * do DOM da mensagem (checkbox Desaparecer, nome/custo da técnica).
+   * Marca o prompt como resolvido, salvo quando a defesa não pôde ser
+   * realizada (chakra insuficiente — o prompt continua aberto).
+   */
+  static async resolverDefesaChat(msg, escolha, dados = {}) {
+    const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
+    if (!fluxo || msg.flags["shinobi-no-sho"].tipo !== "fluxo-defesa") return null;
+    if (fluxo.resolvido) { ui.notifications?.warn("Esta defesa já foi resolvida."); return null; }
+    const defensor = game.actors?.get(fluxo.defensorId) ?? null;
+    if (!defensor) { ui.notifications?.warn("Fluxo ataque-vs-defesa: defensor não encontrado."); return null; }
+    const res = await defensor._executarFluxoDefesa(fluxo, escolha, dados);
+    if (res === null) return null;
+    try { await msg.update({ "flags.shinobi-no-sho.fluxo.resolvido": true }); } catch { /* o stub de teste não tem update real */ }
+    return res;
+  }
+
+  /**
+   * v2.29.0 — Re-rolagem do grau da Técnica Eficiente (LB p. 74):
+   * após acertar com uma técnica, o atacante gasta sua ação de
+   * movimento e rola os 2d8 do grau de novo, mantendo o MELHOR grau
+   * entre o original e o novo. O custo da ação é manual — o sistema
+   * não controla ações restantes. Só uma vez por acerto (flag
+   * tecnicaEficienteUsada na mensagem de dano).
+   */
+  static async rerolarGrauChat(msg) {
+    const f = msg?.flags?.["shinobi-no-sho"] ?? null;
+    if (!f || f.tipo !== "ataque" || f.tecnicaEficienteUsada) return null;
+    const atacante = game.actors?.get(f.atacanteId) ?? null;
+    if (!atacante || !atacante.temTecnicaEficiente()) { ui.notifications?.warn("Técnica Eficiente: só quem tem a aptidão (Esp/Int 10, LB p. 74) pode re-rolar o grau."); return null; }
+    const roll = new Roll("2d8", atacante.getRollData?.() ?? {});
+    await roll.evaluate();
+    const novoGrau = grauDeDano(roll.dice?.[0]?.total ?? roll.total ?? 0);
+    const melhor = Math.max(Number(f.grauBase) || 0, novoGrau);
+    const ajusteGrau = Number(f.ajusteGrau) || 0;
+    let grauEfetivo = melhor + ajusteGrau;
+    const grauMinimo = Number(f.grauMinimo) || 0;
+    if (grauMinimo && grauEfetivo < grauMinimo) grauEfetivo = grauMinimo;
+    const danoFinal = Math.ceil((Number(f.danoBaseEfetivo) || 0) * grauEfetivo);
+    try { await msg.update({ "flags.shinobi-no-sho.tecnicaEficienteUsada": true }); } catch { /* stub de teste */ }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: atacante }),
+      flavor: "Técnica Eficiente — re-rolagem do grau",
+      content: `<p>Técnica Eficiente (LB p. 74): o grau é rolado de novo (ação de movimento) e vale o melhor — original Grau ${f.grauBase}, novo 2d8 = Grau ${novoGrau}; melhor Grau ${melhor}${ajusteGrau ? ` ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau} = Grau ${grauEfetivo}` : ""}. Dano base ${f.danoBaseEfetivo} × Grau ${grauEfetivo} = <strong>${danoFinal}</strong> de dano.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: f.habilidade, danoFinal, grau: grauEfetivo, grauBase: melhor, critico: !!f.critico, danoBaseEfetivo: f.danoBaseEfetivo, ajusteGrau, motivoAjusteGrau: f.motivoAjusteGrau ?? "", grauMinimo, atacanteId: f.atacanteId, tecnicaEficienteUsada: true } },
+      messageMode: "public"
+    });
+    return { grauEfetivo, danoFinal, novoGrau, melhor };
   }
 
   /** Iniciativa: 1d8 + Agilidade + Prontidão (LB p. 253); Diligente dá +3 (LB p. 56–83). */
@@ -1260,15 +1784,42 @@ export class ShinobiActor extends Actor {
   }
 
   /**
+   * v2.29.0 — Precisão de Esquiva sem os bônus de reação (LB p. 252:
+   * desprevenido ou sem poder se mover perde os bônus de Esquiva —
+   * Reflexos e os da postura, base e complemento até +3; as
+   * penalidades ficam: Resiliência, armadura, Capanga). Com Sharingan
+   * a precisão é LM e não inclui o bônus base da postura (ver
+   * precisaoDefesaEsquiva), então só Reflexos e o complemento saem.
+   */
+  _precisaoEsquivaSemBonusReacao() {
+    let valor = this.precisaoDefesaEsquiva() - this.bonusAptidoes().esquiva - this._complementoEsquivaPostura();
+    if (!this.modoAtivo("sharingan")) valor -= bonusPosturaEsquiva(this.postura() ?? "nenhuma");
+    return valor;
+  }
+
+  /**
+   * v2.29.0 — Precisão efetiva de Esquiva para o desempate do teste
+   * oposto (LB p. 249): desprevenido/impedido usa a precisão sem os
+   * bônus de reação (LB p. 252); senão, a precisão cheia.
+   */
+  precisaoEsquivaContra() {
+    if (this._condicaoAtiva("desprevenido") || this._condicaoAtiva("impedido")) return this._precisaoEsquivaSemBonusReacao();
+    return this.precisaoDefesaEsquiva();
+  }
+
+  /**
    * Dif de defesa do ator CONTRA um atacante específico (9 + precisão
    * da defesa por Esquiva — v2.24.0, uma só fonte com difEsquiva; com
    * o Sharingan ativo, LM, LB p. 181–183): −2 se o ator estiver
    * Fintado para esse atacante (LB p. 263). Sem atacante, é a Dif
    * genérica (9 + precisão da defesa).
+   * v2.29.0 — opts.ignorarFinta (Desaparecer do Hiraishin anula o −2
+   * de Fintado, LB p. 246); desprevenido/impedido perde os bônus de
+   * Esquiva na Dif (LB p. 252) — ver _precisaoEsquivaSemBonusReacao.
    */
-  difDefesaContra(atacante = null, tipo = "cc") {
-    const base = 9 + this.precisaoDefesaEsquiva();
-    if (atacante && this.fintadoPara(atacante, tipo)) return base - 2;
+  difDefesaContra(atacante = null, tipo = "cc", opts = {}) {
+    const base = 9 + this.precisaoEsquivaContra();
+    if (atacante && this.fintadoPara(atacante, tipo) && !opts.ignorarFinta) return base - 2;
     return base;
   }
 
@@ -6389,15 +6940,17 @@ export class ShinobiActor extends Actor {
   /**
    * Teste de Concentração para não perder a avaliação (GAS p. 86):
    * se o avaliador sofrer dano ou condição que distraia antes do alvo
-   * agir. Perito em Concentração: +2 de precisão (PERITO_BONUS, GAS
-   * p. 126); Perícia Inata: refazer o teste uma vez, sem falha
+   * agir. Perito em Concentração: +2 de precisão (GAS p. 126) —
+   * manual por enquanto; a automação da aptidão é incremento futuro
+   * (v2.29.0). Perícia Inata: refazer o teste uma vez, sem falha
    * crítica — o jogador usa o botão "Refazer (Perícia Inata)" no
    * chat da rolagem. A Dif não consta no livro — o mestre decide.
    * @param {number|null} dificuldade Dif do teste (null = mestre decide).
    */
   async rollConcentracaoAvaliar(dificuldade = null) {
-    // pericia() retorna o valor DERIVADO, que já inclui Perito +2
-    // (module/data/actor.mjs) — não somar de novo.
+    // v2.29.0 — pericia() retorna o valor DERIVADO; o +2 da aptidão
+    // Perito (GAS p. 126) NÃO soma aqui ainda — a automação da
+    // aptidão é incremento futuro.
     const precisao = this.pericia("concentracao");
     const temInata = this.aptidoes().some((i) => (i.system?.categoria ?? "").toLowerCase().includes("concentração")
       && ((i.system?.aptidaoId ?? "") === "periciaInata" || (i.name ?? "").toLowerCase().includes("perícia inata")));
@@ -6454,7 +7007,8 @@ export class ShinobiActor extends Actor {
     let precisao = 0;
     let label = "";
     if (tipo === "pericia") {
-      // pericia() retorna o valor DERIVADO (já inclui Perito +2).
+      // v2.29.0 — pericia() retorna o valor DERIVADO (sem o +2 da
+      // aptidão Perito — automação futura).
       precisao = this.pericia(id);
       label = `Prestar Ajuda (${PERICIAS.find((p) => p.id === id)?.nome ?? id})`;
     } else if (tipo === "atributo") {

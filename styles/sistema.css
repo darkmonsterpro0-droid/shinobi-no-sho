@@ -331,6 +331,17 @@
  * rola e o cabeçalho/abas ficam fixos; se a cadeia de flex falhar
  * por qualquer motivo (ex.: CSS do núcleo diferente), a ficha
  * inteira rola em vez de cortar o conteúdo — nada fica inalcançável.
+ * v2.29.0 — CAUSA RAIZ DO VAZIO E DO NOME NÃO SALVO: o template
+ * rendia um <form> DENTRO do <form> raiz do DocumentSheetV2
+ * (tag: "form"). Formulário aninhado é HTML inválido: o parser
+ * descarta a tag interna, então não existia .shinobi-sheet no DOM —
+ * a cadeia de flex quebrava (o .sheet-body não rolava internamente,
+ * a janela inteira rolava e o cabeçalho sumia) e o submit não
+ * recolhia os campos (this.form não encontrava o formulário). O
+ * template agora usa <div> na raiz; a cadeia é: <form> raiz do
+ * DocumentSheetV2 (coluna flex, height: 100%) > .shinobi-sheet
+ * (flex: 1 1 auto) > .sheet-body (rolável). O fallback do
+ * .window-content continua valendo.
  * A alternativa descartada na v2.12.0 (rolar só o .window-content)
  * continua descartada como comportamento principal, pelos mesmos
  * motivos; aqui ele é só o fallback. */
@@ -339,16 +350,21 @@
 }
 
 /* v2.13.1 — A janela não pode encolher abaixo do usável: com menos
- * de ~540px o corpo some mesmo com o chrome compactado. */
+ * de ~540px o corpo some mesmo com o chrome compactado.
+ * v2.29.0 — a raiz (o <form> do DocumentSheetV2) é a coluna flex:
+ * sem ela, o .shinobi-sheet (agora <div>) não preenche a janela. */
 .shinobi-no-sho.sheet {
   min-height: 540px;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
 }
 
 .shinobi-no-sho.sheet .shinobi-sheet,
 .shinobi-no-sho.sheet .shinobi-item-sheet {
   display: flex;
   flex-direction: column;
-  height: 100%;
+  flex: 1 1 auto;
   min-height: 0;
   background: var(--ficha-bg);
 }
@@ -409,13 +425,18 @@
  * alterna entre retrato e token): um só botão de imagem (80×80;
  * redondo quando mostra o token) e um interruptor sutil embaixo
  * (Retrato | Token) que troca qual imagem aparece. Clicar na imagem
- * abre o FilePicker da imagem exibida. */
+ * abre o FilePicker da imagem exibida.
+ * v2.29.0 — Coluna de largura fixa (80px): o botão HUD DE COMBATE
+ * (width: 100%) esticava a coluna além dos 80px da imagem e
+ * desalinhava o bloco com os campos do cabeçalho. */
 .shinobi-no-sho.sheet .imagens-ator {
   display: flex;
   flex-direction: column;
   gap: 2px;
   align-items: center;
   flex: none;
+  width: 80px;
+  flex-basis: 80px;
 }
 
 .shinobi-no-sho.sheet .imagem-ator {
@@ -478,11 +499,13 @@
 /* v2.24.0 — Botão "HUD de Combate" no cabeçalho da ficha, abaixo do
  * interruptor Retrato | Token: mesmo padrão visual (fundo preto, texto
  * branco, caixa alta); o laranja NARUTO fica só no hover/foco, nunca
- * como texto sobre o bege (contraste 1.90:1, ver v2.23.0). */
+ * como texto sobre o bege (contraste 1.90:1, ver v2.23.0).
+ * v2.29.0 — padding menor (4px 2px): o texto quebra em 2 linhas sem
+ * estourar a coluna fixa de 80px do bloco da imagem. */
 .shinobi-no-sho.sheet .botao-hud {
   display: block;
   width: 100%;
-  padding: 4px 6px;
+  padding: 4px 2px;
   border: 1px solid var(--ficha-preto);
   background: var(--ficha-preto);
   color: #fff;
@@ -514,12 +537,33 @@
 
 /* Vila, Clã, NC: grade que colapsa antes de apertar os campos.
  * (Escopo restrito ao cabeçalho: a aba Identidade usa a mesma classe
- * "identidade" como anzol de seção e não pode virar grade.) */
+ * "identidade" como anzol de seção e não pode virar grade.)
+ * v2.29.0 — 6 campos (Vila, Clã, Hijutsu, Patente, NC, PP/NC): a
+ * grade quebra em 2 linhas a 920px; os campos só leitura (Hijutsu,
+ * PP/NC) usam o mesmo rótulo das labels, com o valor em 1rem sem
+ * caixa alta e min-height de 32px alinhado com os inputs. */
 .shinobi-no-sho.sheet .sheet-header .identidade {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
   gap: 8px;
   margin-top: 8px;
+}
+
+.shinobi-no-sho.sheet .sheet-header .campo-leitura {
+  display: flex;
+  flex-direction: column;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.shinobi-no-sho.sheet .sheet-header .campo-valor {
+  font-size: 1rem;
+  font-weight: 400;
+  text-transform: none;
+  min-height: 32px;
+  display: flex;
+  align-items: center;
 }
 
 /* --- Recursos: barras de largura total (planilha, seção ENERGIAS) --- */
@@ -1615,3 +1659,39 @@
 
 /* O estado do modo vem em texto ("Ativo"/"Inativo") no nome do item —
  * nunca só por cor. */
+
+/* --- v2.29.0 — Botões do fluxo ataque-vs-defesa e da Técnica Eficiente
+ * no chat: mesmo visual da ficha (borda reta preta, sem cantos
+ * arredondados, sem sombras; alvo >= 28px). O botão desativado (fluxo
+ * já resolvido / grau já re-rolado) fica cinza e sem cursor. */
+.chat-message [data-sns-defesa],
+.chat-message [data-sns-rerolar-grau] {
+  min-height: 28px;
+  padding: 4px 10px;
+  background: #111111;
+  color: #ffffff;
+  border: 1px solid #111111;
+  border-radius: 0;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 700;
+}
+
+.chat-message [data-sns-defesa]:hover,
+.chat-message [data-sns-rerolar-grau]:hover {
+  background: #404040;
+}
+
+.chat-message [data-sns-defesa]:disabled,
+.chat-message [data-sns-rerolar-grau]:disabled {
+  background: #c9c2b2;
+  color: #404040;
+  border-color: #9a948a;
+  cursor: default;
+}
+
+.chat-message [data-sns-defesa]:focus-visible,
+.chat-message [data-sns-rerolar-grau]:focus-visible {
+  outline: 3px solid #e69138;
+  outline-offset: 1px;
+}

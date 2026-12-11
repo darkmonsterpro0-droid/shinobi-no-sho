@@ -93,7 +93,7 @@ livros ou na planilha — ver TODO no README.
 | Alcance CC | Médio 1 m; Grande 2 m; Enorme 3 m; Imenso 4 m; Colossal 5 m; Incrível 6 m; armas longas dobram | LB p. 271–272 | `config.mjs` (`TAMANHOS`); `actor.mjs` (`derivados.alcanceCC`) |
 | Tamanho | Categoria do personagem; padrão Médio | LB p. 271–272 | `actor.mjs` (`tamanho`); ficha (Identidade) |
 | Ações por turno | 1 Padrão + 1 Movimento + 1 Parcial + Livres/Reações, OU 1 Completa (Padrão+Movimento) + 1 Parcial | LB p. 254–255 | `config.mjs` (`ACOES_TURNO`); HUD (indicador + reset por rodada) |
-| Penalidade de fontes diferentes | Somam até −3 num mesmo teste | LB p. 251 | Não automatizada — manual (ver DECISOES M2) |
+| Penalidade de fontes diferentes | Somam até −3 num mesmo teste; −2 com Instinto de Batalha Nv 2 | LB p. 252, 244 | `config.mjs` (`limitarPenalidade`); `documents.mjs` (`_prepararAtaque` — no ataque); em `rollDefesa`, aproximação por decomposição (ver DECISOES T6) |
 
 ## Dano
 
@@ -103,7 +103,7 @@ livros ou na planilha — ver TODO no README.
 | Dano à distância | (Des÷2) + Dano de Arma | LB p. 257–258 | `documents.mjs` (`danoBaseDistancia`) |
 | Dano Ninpou / elementos | (Esp÷2) + Nível usado | LB p. 91 | `documents.mjs` (`danoBaseNinpou`) |
 | Grau de dano (2d8) | 2–3 falha crítica; 4–8 grau 1; 9–11 grau 2; 12–14 grau 3; 15–16 grau 4 | LB p. 257–258 | `documents.mjs` (`grauDeDano`) |
-| Dano Final | Dano Base × Grau; dano base mínimo 0 | LB p. 257–258 | `documents.mjs` (`rollAtaque`) |
+| Dano Final | Dano Base × Grau; dano base mínimo 0; dureza de corpo reduz a base antes do grau; contra dano fixo, dureza×2 | LB p. 257–258, 274–275 | `config.mjs` (`danoComDureza`); `documents.mjs` (`_calcularDanoAtaque`, `_postarResultadoFluxo`) |
 | Dano não-letal | Vit 0 ou menos → inconsciente, sem morte; converter letal↔não-letal custa −3 na precisão | LB p. 259–260 | Não automatizado — manual |
 | Sangrando | 2 Vit no início de cada turno, por acúmulo; estabilizar: Vigor Dif 18 (reação) ou Medicina Dif 16 (padrão) | LB p. 277 | `documents.mjs` (`sofrerSangramento`); HUD (botão) |
 | Dureza (Ninpou) | Nível usado + Esp÷2 | LB p. 91–95 | Não automatizada — ver cálculo na ficha do poder (TODO compêndio) |
@@ -117,8 +117,26 @@ livros ou na planilha — ver TODO no README.
 | Esquiva | Reação, sem teste; Dif do atacante = 9 + ESQ | LB p. 255–256 | `documents.mjs` (`difEsquiva`); HUD (texto, sem botão de rolagem) |
 | Bloqueio | Reação, teste resistido de CC; exige arma/escudo | LB p. 255–256 | `documents.mjs` (`rollDefesa`); HUD |
 | Antecipar | Reação, teste resistido de LM | LB p. 255–256 | `documents.mjs` (`rollDefesa`); HUD |
-| Defender com Técnica | Ação parcial/movimento/padrão + teste de LM; consome chakra | LB p. 255–256 | HUD (teste de LM; pagar o chakra é manual — ver DECISOES) |
+| Defender com Técnica | Ação parcial/movimento/padrão + teste de LM contra poder inimigo; chakra pago ANTES do teste; LM falhou → defesa não acontece, custo não volta | LB p. 255–256, 266–267 | `documents.mjs` (`validarDefesa`, `_executarFluxoDefesa`); fluxo v2.29.0 |
 | Kawarimi | 1×/cena, ação defensiva, 1 de chakra, evita completamente o ataque, sem teste | LB p. 123–125 | HUD (`usarKawarimi`); `config.mjs` (`JUTSUS_BASICOS`) |
+
+## v2.29.0 — Fluxo ataque-vs-defesa, re-rolagem de grau e Hiraishin
+
+| Campo | Fórmula / regra | Livro + página | Onde está no código |
+|---|---|---|---|
+| Prompt de defesa | Ataque CC/CD com alvo marcado com T posta as opções no chat antes de rolar; sem alvo, o fluxo atual | LB p. 255–256 | `documents.mjs` (`iniciarFluxoAtaqueDefesa`); `combat-hud.mjs`; `main.mjs` (hook `renderChatMessage`) |
+| Teste contra teste | Vence o maior total; empate, maior precisão; precisões iguais → refazer; crítico 15–16 sempre vence; erro crítico 2–3 sempre perde; ambos críticos → refazer | LB p. 249–250 | `config.mjs` (`resolverTesteOposto`); `documents.mjs` (`_resolverConfronto`) |
+| Empate | Re-rolar (só o ataque, se Esquiva); grau do ÚLTIMO rolamento; teto de 5, depois o mestre decide | LB p. 249, 258 | `documents.mjs` (`_resolverConfronto`) |
+| Acerto automático | Crítico 15–16: sem defesa, dano máximo (grau 4), sempre sangrando; sucesso automático ainda rola 2d8 para o grau, mínimo 1 | LB p. 250, 258 | `documents.mjs` (`_resolverAtaqueSemDefesa`, `_calcularDanoAtaque`) |
+| Defesa inválida | Não pode ser tentada na situação (Bloqueio desarmado, bloquear inimigo 2+ categorias maior, previsão contra ataque oportuno ou desprevenido) — desativada no prompt | LB p. 255–256, 266–267 | `documents.mjs` (`validarDefesa`) |
+| Defesa invalidada | Era válida e foi anulada na resolução (teste de defesa com erro crítico 2–3, defesa contra acerto crítico, LM da técnica defensiva falhou) | LB p. 250, 266–267 | `documents.mjs` (`_resolverConfronto`, `_executarFluxoDefesa`) |
+| Dureza de corpo | Reduz o dano base antes do grau; contra dano fixo, dureza×2; ignorar dureza reduz a dureza (não acumula, vale o maior) | LB p. 274–275 | `config.mjs` (`danoComDureza`); `documents.mjs` (`durezaCorpoEfetiva`, `_calcularDanoAtaque`) |
+| Juuken | Ignora metade da dureza de corpo passiva, máx. 2 pontos (piso — decisão de implementação, o livro não especifica o arredondamento) | LB p. 157–158 | `documents.mjs` (`_ignorarDureza`) |
+| Hiraishin — Desaparecer | Defensor com Deus do Trovão (Fuuinjutsu 8, Int 14): junto com Esquiva/Antecipar, 2 de chakra; ataque bem-sucedido (não-crítico) re-rola e vale o pior; Antecipar com falha crítica anula; anula o −2 de Fintado; defesa bem-sucedida permite deslocar a um selo com a ação parcial/movimento | LB p. 244–246 | `documents.mjs` (`temHiraishin`, `_executarFluxoDefesa`, `_resolverConfronto`) |
+| Técnica Eficiente [META] | Ao acertar com uma técnica, gastar a ação de movimento e re-rolar os 2d8 do grau, mantendo o melhor; pré-requisito Espírito ou Inteligência 10 | LB p. 74 | `documents.mjs` (`temTecnicaEficiente`, `rerolarGrauChat`) |
+| Flanquear no fluxo | −1 na defesa contra ataque corporal; não vale à distância | LB p. 263 | `documents.mjs` (`_executarFluxoDefesa`, `_resolverConfronto`) |
+| Hiraishin — Ni no Dan / Dörai | Técnicas separadas — NÃO entram na v2.29.0 | LB p. 246–247 | Não implementado |
+| Ajudar Aliado | Teste de LM + ação padrão — é a v2.30.0, NÃO entra aqui | LB p. 267 | Não implementado |
 
 ## Poderes, chakra e custos
 
