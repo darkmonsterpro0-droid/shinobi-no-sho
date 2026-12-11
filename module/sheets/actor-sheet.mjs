@@ -119,7 +119,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.mostrarToken = this._mostrarToken;
     context.poderes = this.actor.items.filter((i) => i.type === "jutsu");
     // v2.8.0 — Hijutsus do ator com os efeitos catalogados e os efeitos
-    // acima do nível do item (só aviso — ver validarHijutsu()).
+    // acima do nível do item (só marca visual por efeito; o aviso em
+    // lista foi removido na v2.26.1).
     context.hijutsus = this.actor.items.filter((i) => i.type === "hijutsu").map((i) => {
       const detalheId = hijutsuIdPorNome(i.name);
       // v2.22.0 — efeitosDoItemHijutsu inclui os poderes de clã

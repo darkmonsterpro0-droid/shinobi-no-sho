@@ -994,4 +994,5 @@ livros ou na planilha — ver TODO no README.
 | Campo | Fórmula / Regra | Livro + página | Onde no código |
 |---|---|---|---|
 | Botões "Abrir compêndio" | Removidos os 20 botões da ficha (Poderes 10, Jutsus Básicos 1, Aptidões 2, Clã/Hijutsu 4, Equipamentos 2, Kugutsu 1); handler e chave de idioma removidos; compêndios continuam na barra lateral de Compendium | — (correção de interface, sem regra) | `templates/actor-sheet.hbs`; `module/sheets/actor-sheet.mjs`; `lang/pt-BR.json`, `lang/en.json` |
+| Aviso de nível dos efeitos de hijutsu | Removido o aviso em lista ("Efeito X exige nível Y — o item está no Nv 1"); um Hachimon Tonkou Nv 1 gerava 7 avisos repetidos e poluía a ficha. O nível do efeito vs. o nível do item continua visível em cada linha de efeito (marcador `acima`); os avisos de conflito clã/hijutsu continuam | LB p. 206 (níveis dos portões) | `module/documents.mjs` (`validarHijutsu()`); `module/config.mjs` (`efeitosAcimaDoNivel()` mantida); `module/sheets/actor-sheet.mjs` (`efeitosAcima`) |
 | TODOs novos da v2.26.1 | Nenhum — os TODOs da v2.26.0 continuam valendo | — | README v2.26.1 |

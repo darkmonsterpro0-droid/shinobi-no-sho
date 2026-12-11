@@ -2791,8 +2791,9 @@ export function textoAtualizacoes(atualizacoes) {
  *   custoVitalidade (null = não há), descricao, fonte }.
  * A exibição é só leitura (ficha, aba Clã/Hijutsu; compêndio, campo
  * `efeitos` do Item hijutsu) — o uso em combate continua pelo `usar()`
- * do item. Efeito com nível acima do nível do item vira AVISO (nunca
- * bloqueio) em `efeitosAcimaDoNivel()` / `validarHijutsu()`.
+ * do item. Efeito com nível acima do nível do item é só marcado na
+ * linha do efeito (`efeitosAcimaDoNivel()`); o aviso em lista foi
+ * removido na v2.26.1 a pedido do usuário (poluía a ficha).
  */
 
 /** Efeitos catalogados de um hijutsu pelo id do catálogo ([]) quando não há). */
