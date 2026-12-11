@@ -15,12 +15,10 @@
     {{/if}}
     <ul class="item-list">
       {{#each ferramentas as |ferramenta|}}
+      {{!-- v2.28.0 — padrão de linha em 2 <li> (nome + ajuda), como poderes.hbs: os botões ficam na linha do nome e quebram para baixo dentro da mesma caixa quando não cabem (flex-wrap). --}}
       <li class="item">
         <span class="item-nome">{{ferramenta.name}}</span>
         <span class="item-custo">× {{ferramenta.quantidade}}{{#if ferramenta.danoArma}} · {{localize "SHINOBI.DanoArma"}} {{ferramenta.danoArma}}{{/if}}{{#if ferramenta.alcance}} · {{localize "SHINOBI.Alcance"}} {{ferramenta.alcance}} m{{/if}}{{#if ferramenta.acao}} · {{ferramenta.acao}}{{/if}}{{#if ferramenta.area}} · {{ferramenta.area}}{{/if}} · {{ferramenta.fonte}}</span>
-      </li>
-      <li class="ajuda">{{ferramenta.efeito}}{{#if ferramenta.dif}} {{localize "SHINOBI.Dificuldade"}}: {{ferramenta.dif}}.{{/if}}{{#if ferramenta.todo}} {{ferramenta.todo}}{{/if}}</li>
-      <li class="item">
         <button type="button" data-action="usarFerramenta" data-item-id="{{ferramenta.id}}" {{#unless ferramenta.quantidade}}disabled{{/unless}}{{#if ferramenta.vetado}}disabled title="{{ferramenta.vetado}}"{{/if}}>{{localize "SHINOBI.UsarFerramenta"}}{{#if ferramenta.acao}} ({{ferramenta.acao}}){{/if}}</button>
         {{#if ../temUtilitaristaRapido}}
         {{#if (eq ferramenta.acaoBase "Padrão")}}
@@ -28,6 +26,7 @@
         {{/if}}
         {{/if}}
       </li>
+      <li class="ajuda">{{ferramenta.efeito}}{{#if ferramenta.dif}} {{localize "SHINOBI.Dificuldade"}}: {{ferramenta.dif}}.{{/if}}{{#if ferramenta.todo}} {{ferramenta.todo}}{{/if}}</li>
       {{/each}}
     </ul>
 </section>

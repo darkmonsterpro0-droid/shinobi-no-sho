@@ -581,9 +581,10 @@
   background: var(--ficha-preto);
 }
 
-/* v1.9.0 — a cor do Recurso Extra vem da planilha (HEX "E74C 3C" por
- * padrão, editável na aba Configurações). O preenchimento é só visual
- * (o valor está no texto ATUAL / MÁXIMO), então qualquer HEX serve. */
+/* v1.9.0 — a cor do Recurso Extra vem da fonte do recurso (a
+ * planilha usa o HEX "E74C 3C" por padrão). O preenchimento é só
+ * visual (o valor está no texto ATUAL / MÁXIMO), então qualquer HEX
+ * serve. */
 .shinobi-no-sho.sheet .recurso-extra .recurso-preenchimento {
   background: var(--cor-recurso-extra, var(--ficha-preto));
 }
@@ -1174,6 +1175,10 @@
   --hud-aviso-bg: #fff3c4;
   --hud-aviso-texto: #5f1010;
   --hud-foco: #0b5394;
+  /* v2.28.0 — laranja do logo NARUTO (planilha: #E69138 a #FF9900):
+   * só acento decorativo (filete), nunca cor de texto — mesmo uso
+   * da ficha (--ficha-laranja). */
+  --hud-laranja: #e69138;
   --hud-fonte: "Titillium Web", "Signika", "Palatino Linotype", sans-serif;
   background: var(--hud-bg);
   color: var(--hud-texto);
@@ -1191,6 +1196,13 @@
  * janela à viewport e o .window-content rola por dentro. */
 .shinobi-no-sho.combat-hud {
   max-height: calc(100vh - 60px);
+}
+
+/* v2.28.0 — o HUD é um container: a grade de condições reage à
+ * largura REAL da janela (container query), não ao viewport — o
+ * mesmo problema que a ficha resolveu na v2.26.2. */
+.shinobi-no-sho.combat-hud {
+  container-type: inline-size;
 }
 
 .shinobi-no-sho.combat-hud .window-content {
@@ -1233,6 +1245,15 @@
   cursor: not-allowed;
 }
 
+/* v2.28.0 — Botões dentro da linha de item (Rolar, Disparar, Usar):
+ * 28px / 0.85rem, igual à ficha — eram grandes demais para uma
+ * linha densa. Escopado ao .window-content (v2.26.2). */
+.shinobi-no-sho.combat-hud .window-content .item-list .item button {
+  min-height: 28px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+}
+
 /* Ação/aba selecionada: preta com texto branco — o rótulo já traz ✓
  * ou o texto de estado, então a seleção nunca é só cor. */
 .shinobi-no-sho.combat-hud button[aria-selected="true"] {
@@ -1268,35 +1289,50 @@
   padding: 8px;
 }
 
-/* Título de seção: barra preta (planilha). */
+/* Título de seção: barra preta (planilha). v2.28.0 — filete laranja
+ * à esquerda da barra + mesmo tamanho e respiro da ficha. */
 .shinobi-no-sho.combat-hud h2 {
   background: var(--hud-preto);
   color: var(--hud-branco);
   font-weight: 700;
   text-transform: uppercase;
   text-align: center;
-  font-size: 1.05rem;
+  font-size: 1.2rem;
+  letter-spacing: 0.08em;
   padding: 6px 8px;
-  margin: 12px 0 6px;
+  margin: 16px 0 8px;
+  border-left: 4px solid var(--hud-laranja);
 }
 
 .shinobi-no-sho.combat-hud h2:first-child {
   margin-top: 0;
 }
 
-/* Nome do ator: mesma barra preta do título de seção. */
+/* Nome do ator: mesma barra preta do título de seção. v2.28.0 —
+ * filete laranja sob a faixa, como a faixa de título da ficha. */
 .shinobi-no-sho.combat-hud .hud-nome {
   margin: 0 0 8px;
+  border-bottom: 3px solid var(--hud-laranja);
 }
 
 /* Subtítulo: negrito em caixa alta com filete preto. */
 .shinobi-no-sho.combat-hud h3 {
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.95rem;
+  font-size: 1rem;
   border-bottom: 2px solid var(--hud-preto);
   padding-bottom: 2px;
-  margin: 12px 0 6px;
+  margin: 14px 0 6px;
+}
+
+/* Título de manobra (só existe em manobras.hbs): igual ao h4 da
+ * ficha — negrito em caixa alta, sem filete. v2.28.0 — antes era
+ * regra só de .hud-manobras, sem caixa alta. */
+.shinobi-no-sho.combat-hud h4 {
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.9rem;
+  margin: 10px 0 4px;
 }
 
 /* Texto de ajuda: cinza-escuro sobre bege/taupe/branco (>= 4,5:1). */
@@ -1364,6 +1400,13 @@
   margin: 6px 0;
 }
 
+/* v2.28.0 — dispositivos da marionete: a lista aninhada usa a mesma
+ * classe das demais listas (sem marcador nem recuo padrão) e ocupa
+ * a largura total da caixa. */
+.shinobi-no-sho.combat-hud .item > .item-list {
+  width: 100%;
+}
+
 /* --- Recursos: barras finas de largura total (planilha, ENERGIAS),
  * com os valores ATUAL / MÁXIMO na linha abaixo (ver o comentário
  * no topo desta seção). */
@@ -1417,8 +1460,8 @@
   background: var(--hud-preto);
 }
 
-/* v1.9.0 — a cor do Recurso Extra vem da planilha (HEX "E74C 3C"
- * por padrão, editável na aba Configurações). O preenchimento é só
+/* v1.9.0 — a cor do Recurso Extra vem da fonte do recurso (a
+ * planilha usa o HEX "E74C 3C" por padrão). O preenchimento é só
  * visual (o valor está no texto ATUAL / MÁXIMO), então qualquer HEX
  * serve. */
 .shinobi-no-sho.combat-hud .recurso-extra .recurso-preenchimento {
@@ -1434,6 +1477,21 @@
   font-size: 1.15rem;
 }
 
+/* v2.28.0 — recursos extras: valor e botões −/+ na mesma linha
+ * (2 linhas por recurso em vez de 3). */
+.shinobi-no-sho.combat-hud .recurso-linha {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+}
+
+.shinobi-no-sho.combat-hud .recurso-ajuste {
+  display: flex;
+  gap: 6px;
+}
+
 .shinobi-no-sho.combat-hud .faixa-vitalidade {
   font-size: 0.9rem;
   color: var(--hud-mudo);
@@ -1445,6 +1503,21 @@
 .shinobi-no-sho.combat-hud .hud-tamanho {
   font-size: 0.9rem;
   margin: 4px 0;
+}
+
+/* v2.28.0 — faixa de turno compacta: 2 linhas logo abaixo do nome
+ * (turno/rodada + combatente; iniciativa + Rolar). "É o seu turno!"
+ * usa o padrão preto-com-texto-branco dos demais estados. */
+.shinobi-no-sho.combat-hud .hud-turno-linha {
+  margin: 4px 0;
+}
+
+.shinobi-no-sho.combat-hud .hud-seu-turno {
+  background: var(--hud-preto);
+  color: var(--hud-branco);
+  font-weight: 700;
+  text-transform: uppercase;
+  padding: 0 6px;
 }
 
 /* --- Condições: grade de 3 colunas; chip ativo é preto com texto
@@ -1505,8 +1578,9 @@
 }
 
 /* --- Janela estreita: a grade de condições vira 2 colunas antes de
- * apertar os chips --- */
-@media (max-width: 420px) {
+ * apertar os chips — container query (largura DA JANELA, não do
+ * viewport; v2.28.0, mesmo padrão da ficha v2.26.2) --- */
+@container (max-width: 360px) {
   .shinobi-no-sho.combat-hud .condicao-list {
     grid-template-columns: repeat(2, 1fr);
   }
@@ -1514,18 +1588,12 @@
 
 /* --- v2.18.0 — HUD reorganizado por ataque e por ação ---
  * Grupos de manobras (h3) usam o subtítulo da seção; cada manobra
- * (h4) é um título menor em negrito, sem filete, para não pesar a
- * lista. A condição dirigida é texto pequeno cinza-escuro sob o chip
- * (nunca só cor: o nome de quem causou e para quem vale está escrito).
- * Os botões de ataque (Corpo a Corpo / A Distância) usam o mesmo
- * .item das outras partes; o modo ativo usa a barra preta com texto
- * branco, como o chip de condição ativo. */
-.shinobi-no-sho.combat-hud .hud-manobras h4 {
-  font-weight: 700;
-  font-size: 0.9rem;
-  margin: 10px 0 2px;
-}
-
+ * (h4) segue a regra global do HUD, igual à ficha. A condição
+ * dirigida é texto pequeno cinza-escuro sob o chip (nunca só cor: o
+ * nome de quem causou e para quem vale está escrito). Os botões de
+ * ataque (Corpo a Corpo / A Distância) usam o mesmo .item das outras
+ * partes; o modo ativo usa a barra preta com texto branco, como o
+ * chip de condição ativo. */
 .shinobi-no-sho.combat-hud .condicao-dirigida {
   display: block;
   color: var(--hud-mudo);
@@ -1534,7 +1602,7 @@
 }
 
 .shinobi-no-sho.combat-hud .condicao-dirigida button {
-  min-height: 24px;
+  min-height: 28px;
   padding: 0 6px;
   font-size: 0.8rem;
 }

@@ -1,14 +1,11 @@
 {{!-- templates/hud/turno.hbs — parte "turno" do HUD --}}
+{{!-- v2.28.0 — faixa compacta de status (sem h2), logo abaixo do nome do ator (a parte "recursos" agora é a primeira): turno/rodada + combatente atual na 1ª linha, iniciativa + Rolar na 2ª. "É o seu turno!" usa o padrão preto-com-texto-branco dos demais estados. O botão "Fechar HUD" mudou para o fim de condicoes.hbs. --}}
 <section class="hud-turno" aria-label="{{localize "SHINOBI.Hud.Turno"}}">
   {{#if combate.ativo}}
-    <p>{{localize "SHINOBI.Hud.Turno"}} {{combate.turn}} — Rodada {{combate.round}}</p>
-    <p>{{localize "SHINOBI.Hud.CombatenteAtual"}}: {{combate.combatenteAtual}}</p>
-    {{#if combate.ehMeuTurno}}<p><strong>{{localize "SHINOBI.Hud.SeuTurno"}}</strong></p>{{/if}}
+    <p class="hud-turno-linha">{{localize "SHINOBI.Hud.Turno"}} {{combate.turn}} — Rodada {{combate.round}} · {{localize "SHINOBI.Hud.CombatenteAtual"}}: {{combate.combatenteAtual}}{{#if combate.ehMeuTurno}} · <span class="hud-seu-turno">{{localize "SHINOBI.Hud.SeuTurno"}}</span>{{/if}}</p>
   {{else}}
-    <p>{{localize "SHINOBI.Hud.SemCombate"}}</p>
+    <p class="hud-turno-linha">{{localize "SHINOBI.Hud.SemCombate"}}</p>
   {{/if}}
-  <p>{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{iniciativaBonus}}</p>
   {{!-- v2.23.0 — o botão de rolar Iniciativa vivia na aba Combate da ficha (removida); rolar fica aqui, junto da exibição do bônus (LB p. 253). --}}
-  <p><button type="button" data-action="rollIniciativa">{{localize "SHINOBI.RolarIniciativa"}}</button></p>
-  <button type="button" data-action="fechar">{{localize "SHINOBI.Hud.Fechar"}}</button>
+  <p class="hud-turno-linha">{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{iniciativaBonus}} <button type="button" data-action="rollIniciativa">{{localize "SHINOBI.RolarIniciativa"}}</button></p>
 </section>

@@ -18,7 +18,8 @@
     {{#if ../kugutsu.receptaculo.ativa}}
     <button type="button" data-action="ejetarReceptaculo" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.Ejetar"}}</button>
     {{/if}}
-    <ul>
+    {{!-- v2.28.0 — a lista aninhada de dispositivos usa a classe .item-list (sem marcador nem recuo padrão), com largura total dentro da caixa. --}}
+    <ul class="item-list">
       {{#each m.dispositivos as |d|}}
       <li>{{d.nome}} ({{d.slot}}) — {{localize "SHINOBI.Kugutsu.DanoArma"}} {{d.danoArma}}{{#if d.usos}} · {{d.cargas}}/{{d.usos}} {{localize "SHINOBI.Kugutsu.Usos"}}{{/if}}{{#if d.robusto}} · {{localize "SHINOBI.Kugutsu.Robusto"}}{{/if}}
         {{!-- v2.18.0 — com o modo Investida armado, o ataque da marionete é vetado (a marionete não pode usar a Investida, H2 p. 101–102). --}}

@@ -9,6 +9,14 @@
   <div class="item">
     <span class="item-nome">{{m.nome}} ({{m.fonte}}){{#if m.ativo}} — <strong>{{localize "SHINOBI.Hud.ModoAtivo"}}</strong>{{else}} — {{localize "SHINOBI.Hud.ModoInativo"}}{{/if}}</span>
     <span class="item-custo">{{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}}</span>
+    {{!-- v2.28.0 — o botão Ativar/Desativar ficava no fim do bloco, depois dos benefícios; agora fica na linha do nome, como o Rolar dos poderes. O Jinchuuriki não tem botão (o modo é ativado na parte dele). --}}
+    {{#unless (eq m.id "jinchuuriki")}}
+    {{#if m.ativo}}
+    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="desativar">{{localize "SHINOBI.Hud.DesativarModo"}}</button>
+    {{else}}
+    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="ativar">{{localize "SHINOBI.Hud.AtivarModo"}}</button>
+    {{/if}}
+    {{/unless}}
   </div>
   <p class="ajuda">{{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}</p>
   {{#if (eq m.id "hachimon")}}
@@ -93,14 +101,6 @@
   {{/if}}
   {{#if (eq m.id "jinchuuriki")}}
   <p class="ajuda">{{localize "SHINOBI.Hud.ModoJinchuurikiNota"}}</p>
-  {{else}}
-  <div class="item">
-    {{#if m.ativo}}
-    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="desativar">{{localize "SHINOBI.Hud.DesativarModo"}}</button>
-    {{else}}
-    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="ativar">{{localize "SHINOBI.Hud.AtivarModo"}}</button>
-    {{/if}}
-  </div>
   {{/if}}
   {{/each}}
 </section>

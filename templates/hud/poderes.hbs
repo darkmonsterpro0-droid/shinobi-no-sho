@@ -35,8 +35,9 @@
        comuns da ficha (ação, duração, dano, níveis, elementos) e posta
        o resultado no chat. Só aviso, nunca bloqueio. --}}
   {{#if efeitosCombo.length}}
+  {{!-- v2.28.0 — o h3 vivia dentro da caixa .item (filete preto dentro de caixa branca); agora fica acima, como os demais. --}}
+  <h3>{{localize "SHINOBI.ComboElementos"}}</h3>
   <div class="item">
-    <h3>{{localize "SHINOBI.ComboElementos"}}</h3>
     <label>{{localize "SHINOBI.ComboPrincipal"}}
       <select data-combo-principal>
         {{#each efeitosCombo as |e|}}<option value="{{e.id}}">{{e.nome}}</option>{{/each}}
@@ -52,8 +53,9 @@
   {{!-- v2.9.0 — Bônus de 1 ponto de Chakra Senjutsu (GAS p. 18): ação
        livre, até o início do próximo turno; no máx. 1 ponto por bônus. --}}
   {{#if temSenjutsu}}
+  {{!-- v2.28.0 — o h3 vivia dentro da caixa .item; agora fica acima, como os demais. --}}
+  <h3>{{localize "SHINOBI.BonusSenjutsu"}} ({{senjutsuAtual}})</h3>
   <div class="item">
-    <h3>{{localize "SHINOBI.BonusSenjutsu"}} ({{senjutsuAtual}})</h3>
     {{#each bonusSenjutsu as |b|}}
     <button type="button" data-action="bonusSenjutsu" data-bonus-id="{{b.id}}" {{#unless ../senjutsuAtual}}disabled{{/unless}}>{{b.nome}}</button>
     {{/each}}

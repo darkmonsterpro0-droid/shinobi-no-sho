@@ -17,4 +17,6 @@
     {{/each}}
   </ul>
   <button type="button" data-action="sofrerSangramento" data-acumulos="1">{{localize "SHINOBI.Hud.SangrandoTick"}}</button>
+  {{!-- v2.28.0 — o botão "Fechar HUD" morava em turno.hbs (topo da janela); fechar é ação de fim de uso, então fica aqui, no fim da última parte. Mesmo data-action="fechar", handler e close() não mudam. --}}
+  <p><button type="button" data-action="fechar">{{localize "SHINOBI.Hud.Fechar"}}</button></p>
 </section>

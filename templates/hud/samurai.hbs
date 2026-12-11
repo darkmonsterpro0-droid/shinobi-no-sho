@@ -15,29 +15,30 @@
   {{#if samurai.avisos.length}}
   <p class="aviso" role="alert">{{#each samurai.avisos as |aviso|}}{{aviso}} {{/each}}</p>
   {{/if}}
-  <p class="ajuda"><label>{{localize "SHINOBI.DanoArmaEspada"}} <input type="number" data-dano-arma value="0" min="0" max="20" /></label>
-    <label><input type="checkbox" data-lamina-ativa /> {{localize "SHINOBI.LaminaAtiva"}}</label></p>
+  {{!-- v2.28.0 — os botões e checkboxes viviam em <p> soltos; agora usam a caixa .item das demais partes. --}}
+  <div class="item"><label>{{localize "SHINOBI.DanoArmaEspada"}} <input type="number" data-dano-arma value="0" min="0" max="20" /></label>
+    <label><input type="checkbox" data-lamina-ativa /> {{localize "SHINOBI.LaminaAtiva"}}</label></div>
   {{#if samurai.temSabreSamurai}}
   {{!-- v2.18.0 — com o modo Investida armado, as técnicas de sabre são vetadas (LB p. 263–264); o Yojinbo é uma Investida própria (H1 p. 77); o Iaigiri só é usado como Golpe de Misericórdia (H1 p. 78); o Hadan é uma ação completa (H1 p. 77). --}}
-  <p><button type="button" data-action="laminaChakra" {{#if (lookup vetoSamurai "laminaChakra")}}disabled title="{{lookup vetoSamurai "laminaChakra"}}"{{/if}}>{{localize "SHINOBI.LaminaChakra"}}</button>
+  <div class="item"><button type="button" data-action="laminaChakra" {{#if (lookup vetoSamurai "laminaChakra")}}disabled title="{{lookup vetoSamurai "laminaChakra"}}"{{/if}}>{{localize "SHINOBI.LaminaChakra"}}</button>
     <button type="button" data-action="corteChakra" {{#if (lookup vetoSamurai "corteChakra")}}disabled title="{{lookup vetoSamurai "corteChakra"}}"{{/if}}>{{localize "SHINOBI.CorteChakra"}}</button>
-    <label><input type="checkbox" data-duas-espadas /> {{localize "SHINOBI.DuasEspadas"}}</label></p>
+    <label><input type="checkbox" data-duas-espadas /> {{localize "SHINOBI.DuasEspadas"}}</label></div>
   {{/if}}
   {{#if samurai.temIaido}}
-  <p><button type="button" data-action="corteRapido" {{#if (lookup vetoSamurai "corteRapido")}}disabled title="{{lookup vetoSamurai "corteRapido"}}"{{/if}}>{{localize "SHINOBI.CorteRapido"}}</button>
-    <label><input type="checkbox" data-katana /> {{localize "SHINOBI.Katana"}}</label></p>
+  <div class="item"><button type="button" data-action="corteRapido" {{#if (lookup vetoSamurai "corteRapido")}}disabled title="{{lookup vetoSamurai "corteRapido"}}"{{/if}}>{{localize "SHINOBI.CorteRapido"}}</button>
+    <label><input type="checkbox" data-katana /> {{localize "SHINOBI.Katana"}}</label></div>
   {{/if}}
   {{#if samurai.temYojinbo}}
-  <p><button type="button" data-action="yojinbo" {{#if (lookup vetoSamurai "yojinbo")}}disabled title="{{lookup vetoSamurai "yojinbo"}}"{{/if}}>{{localize "SHINOBI.Yojinbo"}}</button></p>
+  <div class="item"><button type="button" data-action="yojinbo" {{#if (lookup vetoSamurai "yojinbo")}}disabled title="{{lookup vetoSamurai "yojinbo"}}"{{/if}}>{{localize "SHINOBI.Yojinbo"}}</button></div>
   {{/if}}
   {{#if samurai.temIssen}}
-  <p><button type="button" data-action="hadan" {{#if (lookup vetoSamurai "hadan")}}disabled title="{{lookup vetoSamurai "hadan"}}"{{/if}}>{{localize "SHINOBI.Hadan"}}</button></p>
+  <div class="item"><button type="button" data-action="hadan" {{#if (lookup vetoSamurai "hadan")}}disabled title="{{lookup vetoSamurai "hadan"}}"{{/if}}>{{localize "SHINOBI.Hadan"}}</button></div>
   {{/if}}
   {{#if samurai.temIaigiri}}
-  <p><button type="button" data-action="iaigiri" {{#if (lookup vetoSamurai "iaigiri")}}disabled title="{{lookup vetoSamurai "iaigiri"}}"{{/if}}>{{localize "SHINOBI.Iaigiri"}}</button></p>
+  <div class="item"><button type="button" data-action="iaigiri" {{#if (lookup vetoSamurai "iaigiri")}}disabled title="{{lookup vetoSamurai "iaigiri"}}"{{/if}}>{{localize "SHINOBI.Iaigiri"}}</button></div>
   {{/if}}
   {{#if samurai.temEspadachim}}
-  <p><button type="button" data-action="apararLamina">{{localize "SHINOBI.ApararLamina"}}</button></p>
+  <div class="item"><button type="button" data-action="apararLamina">{{localize "SHINOBI.ApararLamina"}}</button></div>
   {{/if}}
   {{#if samurai.temArmaduraSamurai}}
   <p class="ajuda">{{localize "SHINOBI.ArmaduraSamuraiNota"}}</p>

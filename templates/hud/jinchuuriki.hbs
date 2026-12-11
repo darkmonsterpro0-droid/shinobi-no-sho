@@ -6,7 +6,8 @@
 <section class="hud-jinchuuriki" aria-label="{{localize "SHINOBI.Hud.Jinchuuriki"}}">
   <h2>{{localize "SHINOBI.Hud.Jinchuuriki"}}</h2>
   {{#if jinchuuriki.bijuu}}
-  <p class="ajuda"><strong>{{jinchuuriki.bijuu.nome}}</strong> — Nv {{jinchuuriki.nivel}} ({{jinchuuriki.bijuu.fonte}}) · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
+  {{!-- v2.28.0 — cabeçalho denso virou linha de resumo compacta (padrão .hud-tamanho), sem tirar informação. --}}
+  <p class="hud-tamanho"><strong>{{jinchuuriki.bijuu.nome}}</strong> — Nv {{jinchuuriki.nivel}} ({{jinchuuriki.bijuu.fonte}}) · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
   <p class="ajuda">{{localize "SHINOBI.ModoAtual"}}: {{#if jinchuuriki.modoAtual}}{{jinchuuriki.modoAtual}}{{else}}—{{/if}}</p>
   {{#if jinchuuriki.avisos.length}}
   <p class="aviso" role="alert">{{#each jinchuuriki.avisos as |aviso|}}{{aviso}} {{/each}}</p>

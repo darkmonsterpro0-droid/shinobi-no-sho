@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "v2.27.0: compêndio separado em módulo próprio \"Shinobi no Sho — Compêndio\" (v1.0.0, obrigatório): os 25 compêndios (321 entradas) e os 285 ícones saíram do sistema — instale o módulo junto (o sistema pede na instalação); sem ele, o sistema avisa ao abrir o mundo/ficha e segue funcionando, sem o arrastar do compêndio. Shinobi no Sho para Foundry VTT v14 — v2.26.0: funcionalidades extras de cada item automatizadas (Tabela de Armas completa com as 12 armas da LB p. 139, crítico da arma + Crítico Aprimorado com Especialista, pré-requisitos de atributo como avisos, penalidade de alcance, arma longa dobra o CC, manobras sem penalidade derivadas da arma, Daisho e as 6 armaduras do Livro Básico com vestir/absorção/penalidade) + emblemas dos clãs Uchiha (leque) e Uzumaki (espiral) nas aptidões de clã + ícones dos 45 hijutsus revisados (4 refeitos: Hibon Ninpou, Tensai, Gorudogumo, Daikiga). v2.26.1: botões \"Abrir compêndio\" removidos da ficha (os compêndios continuam acessíveis pela barra lateral de Compendium do Foundry). v2.26.2: correção e reorganização — sem pré-requisito de clã para aptidões (o mestre administra; ativação por clã e aviso clã/hijutsu mantidos); aba Configurações e recurso extra genérico removidos (Recuperação Acelerada foi para a Identidade); NC só editável pelo mestre (botão Subir NC removido); Poderes agrupados por poder com diálogo de editar (arrastar o poder, PP = nível do poder, LB p. 84) e dois modelos (efeitos escolhidos × técnicas ganhas por nível, LB p. 85); hijutsu sem Rolar/descrição/bloco de efeitos (só o ativador); Poderes divididos em Comuns e de Clã/Hijutsu (Sharingan é aptidão, não poder — LB p. 180–181); Aptidões agrupadas por categoria do livro com tooltip de descrição breve; Armas agrupadas por classe e categoria; cabeçalho da ficha alinhado (container query); HUD abre ao selecionar o token; ficha de item e botões da janela arrumados.",
+  "description": "v2.28.0: refino de design e layout do HUD de combate (filete laranja e títulos no padrão da ficha, nova ordem das partes, linhas padronizadas em 2, notas curtas) — nenhuma mecânica muda. v2.27.0: compêndio separado em módulo próprio \"Shinobi no Sho — Compêndio\" (v1.0.0, obrigatório): os 25 compêndios (321 entradas) e os 285 ícones saíram do sistema — instale o módulo junto (o sistema pede na instalação); sem ele, o sistema avisa ao abrir o mundo/ficha e segue funcionando, sem o arrastar do compêndio. Shinobi no Sho para Foundry VTT v14 — v2.26.0: funcionalidades extras de cada item automatizadas (Tabela de Armas completa com as 12 armas da LB p. 139, crítico da arma + Crítico Aprimorado com Especialista, pré-requisitos de atributo como avisos, penalidade de alcance, arma longa dobra o CC, manobras sem penalidade derivadas da arma, Daisho e as 6 armaduras do Livro Básico com vestir/absorção/penalidade) + emblemas dos clãs Uchiha (leque) e Uzumaki (espiral) nas aptidões de clã + ícones dos 45 hijutsus revisados (4 refeitos: Hibon Ninpou, Tensai, Gorudogumo, Daikiga). v2.26.1: botões \"Abrir compêndio\" removidos da ficha (os compêndios continuam acessíveis pela barra lateral de Compendium do Foundry). v2.26.2: correção e reorganização — sem pré-requisito de clã para aptidões (o mestre administra; ativação por clã e aviso clã/hijutsu mantidos); aba Configurações e recurso extra genérico removidos (Recuperação Acelerada foi para a Identidade); NC só editável pelo mestre (botão Subir NC removido); Poderes agrupados por poder com diálogo de editar (arrastar o poder, PP = nível do poder, LB p. 84) e dois modelos (efeitos escolhidos × técnicas ganhas por nível, LB p. 85); hijutsu sem Rolar/descrição/bloco de efeitos (só o ativador); Poderes divididos em Comuns e de Clã/Hijutsu (Sharingan é aptidão, não poder — LB p. 180–181); Aptidões agrupadas por categoria do livro com tooltip de descrição breve; Armas agrupadas por classe e categoria; cabeçalho da ficha alinhado (container query); HUD abre ao selecionar o token; ficha de item e botões da janela arrumados.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.27.0/shinobi-no-sho-v2.27.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.28.0/shinobi-no-sho-v2.28.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -70,7 +70,7 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.27.0",
+  "version": "2.28.0",
   "relationships": {
     "requires": [
       {
@@ -79,7 +79,7 @@
         "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
         "compatibility": {
           "minimum": "1.0.0",
-          "verified": "1.0.0"
+          "verified": "1.0.1"
         }
       }
     ]

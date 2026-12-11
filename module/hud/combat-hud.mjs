@@ -262,24 +262,29 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   };
 
+  // v2.28.0 — ordem das partes (só apresentação): o que se consulta
+  // e usa em todo turno primeiro (recursos, turno, ações, ataques,
+  // condições); poderes e modos depois; manobras (a parte mais longa)
+  // depois dos usos diretos; o resto condicional no fim; névoa por
+  // último (só o mestre). Os renders parciais usam nomes, não posição.
   static PARTS = {
-    turno: { template: "systems/shinobi-no-sho/templates/hud/turno.hbs" },
     recursos: { template: "systems/shinobi-no-sho/templates/hud/recursos.hbs" },
+    turno: { template: "systems/shinobi-no-sho/templates/hud/turno.hbs" },
     acoes: { template: "systems/shinobi-no-sho/templates/hud/acoes.hbs" },
     ataques: { template: "systems/shinobi-no-sho/templates/hud/ataques.hbs" },
+    condicoes: { template: "systems/shinobi-no-sho/templates/hud/condicoes.hbs" },
     poderes: { template: "systems/shinobi-no-sho/templates/hud/poderes.hbs" },
-    aptidoes: { template: "systems/shinobi-no-sho/templates/hud/aptidoes.hbs" },
     modos: { template: "systems/shinobi-no-sho/templates/hud/modos.hbs" },
+    manobras: { template: "systems/shinobi-no-sho/templates/hud/manobras.hbs" },
+    aptidoes: { template: "systems/shinobi-no-sho/templates/hud/aptidoes.hbs" },
     armasFogo: { template: "systems/shinobi-no-sho/templates/hud/armas-fogo.hbs" },
     ferramentas: { template: "systems/shinobi-no-sho/templates/hud/ferramentas.hbs" },
-    manobras: { template: "systems/shinobi-no-sho/templates/hud/manobras.hbs" },
     kuchiyose: { template: "systems/shinobi-no-sho/templates/hud/kuchiyose.hbs" },
     kugutsu: { template: "systems/shinobi-no-sho/templates/hud/kugutsu.hbs" },
     bijuu: { template: "systems/shinobi-no-sho/templates/hud/bijuu.hbs" },
     jinchuuriki: { template: "systems/shinobi-no-sho/templates/hud/jinchuuriki.hbs" },
     samurai: { template: "systems/shinobi-no-sho/templates/hud/samurai.hbs" },
-    nevoa: { template: "systems/shinobi-no-sho/templates/hud/nevoa.hbs" },
-    condicoes: { template: "systems/shinobi-no-sho/templates/hud/condicoes.hbs" }
+    nevoa: { template: "systems/shinobi-no-sho/templates/hud/nevoa.hbs" }
   };
 
   /** Instância única aberta (ou null). */

@@ -59,11 +59,14 @@
       <div class="recurso-barra" role="meter" aria-valuenow="{{r.atual}}" aria-valuemin="0" aria-valuemax="{{r.max}}" aria-label="{{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} {{r.atual}} de {{r.max}}">
         <span class="recurso-preenchimento" style="width: {{r.pct}}%{{#if r.cor}}; --cor-recurso-extra: {{r.cor}}{{/if}}"></span>
       </div>
-      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{r.atual}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{r.max}}</strong></span>
-      <span class="recurso-ajuste">
-        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" aria-label="{{localize "SHINOBI.Gastar"}} 1">{{localize "SHINOBI.Gastar"}} −1</button>
-        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" aria-label="{{localize "SHINOBI.Recuperar"}} 1">{{localize "SHINOBI.Recuperar"}} +1</button>
-      </span>
+      {{!-- v2.28.0 — valor e botões −/+ na mesma linha (flex), 2 linhas por recurso em vez de 3. --}}
+      <div class="recurso-linha">
+        <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{r.atual}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{r.max}}</strong></span>
+        <span class="recurso-ajuste">
+          <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" aria-label="{{localize "SHINOBI.Gastar"}} 1">{{localize "SHINOBI.Gastar"}} −1</button>
+          <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" aria-label="{{localize "SHINOBI.Recuperar"}} 1">{{localize "SHINOBI.Recuperar"}} +1</button>
+        </span>
+      </div>
     </div>
     {{/each}}
     {{/if}}
