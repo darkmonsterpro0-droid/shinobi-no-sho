@@ -126,22 +126,6 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
          */
         ultimoDanoRecebido: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
         /**
-         * Recurso Extra (planilha, aba PRINCIPAL; aba CONFIGURAÇÕES:
-         * só 1 recurso extra por personagem). Nome livre, sem fórmula
-         * — o valor máximo depende do recurso escolhido (ex.: PS, PK,
-         * Pontos de Saúde) e é preenchido manualmente (TODO).
-         */
-        recursoExtra: new fields.SchemaField({
-          nome: new fields.StringField({ required: true, blank: true, initial: "" }),
-          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-          /**
-           * v1.9.0 — Cor do Recurso Extra (planilha, aba CONFIGURAÇÕES:
-           * HEX "E74C 3C"). Só apresentação (cor da barra no HUD).
-           */
-          cor: new fields.StringField({ required: true, blank: true, initial: "#E74C3C" })
-        }),
-        /**
          * Sensor (aptidão Sensor, LB p. 56–83): dá a localização exata
          * e ignora camuflagem (LB p. 273). A planilha traz "NÃO SENSOR"
          * — false por padrão. Sem efeito automático (TODO).
@@ -336,9 +320,9 @@ export class ShinobiData extends BaseActorData {
      * configurações de MUNDO (game.settings, registradas em main.mjs,
      * só o mestre altera) e o código lê de lá (opcaoMundo), com o
      * campo da ficha como fallback. Os campos continuam no schema
-     * para não perder dados antigos. `alcanceArmaCC` é a variável
-     * manual da planilha (alcance da arma CC usada, padrão 1 m) — não
-     * substitui o alcance CC derivado do tamanho
+     * para não perder dados antigos. v2.26.2 — `alcanceArmaCC` (a
+     * variável manual da planilha) foi removido junto com a aba
+     * Configurações; o alcance CC é só o derivado do tamanho
      * (`derivados.alcanceCC`, LB p. 271–272).
      */
     schema.configuracoes = new fields.SchemaField({
@@ -349,8 +333,7 @@ export class ShinobiData extends BaseActorData {
       especializacaoCritico: new fields.BooleanField({ required: true, initial: false }),
       furtividadeGrupo: new fields.BooleanField({ required: true, initial: false }),
       recuperacaoAcelerada: new fields.BooleanField({ required: true, initial: false }),
-      pontosKamiArte: new fields.BooleanField({ required: true, initial: false }),
-      alcanceArmaCC: new fields.NumberField({ required: true, integer: true, initial: 1, min: 1 })
+      pontosKamiArte: new fields.BooleanField({ required: true, initial: false })
     });
 
     // v1.7.0 — Receptáculo do Hitokugutsu (H2 p. 98–100). Parcial:
@@ -705,14 +688,11 @@ export class ShinobiData extends BaseActorData {
       },
       // v1.9.0 — Configurações: ações sociais Yin/Yang (quando o
       // toggle está ligado), recursos especiais ativados sozinhos
-      // pela posse, Sensor ativo e a variável manual de alcance da
-      // arma CC (planilha, aba CONFIGURAÇÕES).
-      acoesSociais,
-      yinYang,
-      recursosEspeciaisAuto: recAuto,
-      sensorAtivo,
+      // v2.26.2 — AlcanceArmaCC saiu com a aba Configurações: o
+      // alcance corpo a corpo é derivado das regras de arma/tamanho
+      // (v2.26.0); o campo manual não tinha nenhum leitor além do
+      // próprio input da aba.
       ppPorNC,
-      alcanceArmaCC: cfg.alcanceArmaCC ?? 1,
       hijutsuRegra,
       // v1.5.0 — Ryos iniciais do nível shinobi do NC (LB p. 126).
       ryosIniciais: ryosIniciaisPorNC(nc),

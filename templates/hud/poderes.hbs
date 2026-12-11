@@ -68,7 +68,13 @@
         {{!-- Botão desabilitado de verdade quando não há chakra: a
              validação vive em ShinobiItem.usar(); o "disabled" aqui é
              só a consequência visível (WCAG: estado + motivo em texto). --}}
+        {{!-- v2.26.2 — o hijutsu em si não é rolado (escopo 5): só os
+             efeitos dele são poderes usáveis (aba Poderes e este HUD).
+             O botão Rolar some para entradas hijutsu; a lista de
+             efeitos (details) continua. --}}
+        {{#unless jutsu.hijutsu}}
         <button type="button" data-action="usarJutsu" data-item-id="{{jutsu.id}}" {{#if jutsu.semChakra}}disabled{{/if}}{{#if ../vetoMotivoPoder}}{{#unless jutsu.permitidoInvestida}}disabled title="{{../vetoMotivoPoder}}"{{/unless}}{{/if}}>{{localize "SHINOBI.Rolar"}}{{#if jutsu.semChakra}} ({{localize "SHINOBI.SemChakra"}}){{/if}}</button>
+        {{/unless}}
       </li>
       {{#if jutsu.efeitos.length}}
       <li class="ajuda"><details><summary>{{localize "SHINOBI.Efeitos"}} ({{jutsu.efeitos.length}})</summary>

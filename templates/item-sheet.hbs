@@ -25,6 +25,11 @@
     <label>{{localize "SHINOBI.DanoFixo"}} <input name="system.danoFixo" type="number" min="0" step="1" value="{{system.danoFixo}}" /></label>
     <label>{{localize "SHINOBI.EfeitoComum"}} <input name="system.efeitoId" type="text" value="{{system.efeitoId}}" /></label>
     <p class="ajuda">{{localize "SHINOBI.EfeitoComumNota"}}</p>
+    {{!-- v2.26.2 — item de PODER (arrastar o poder, não os efeitos): poderId + nível do poder (LB p. 84). Só aparece quando o item é um poder. --}}
+    {{#if system.poderId}}
+    <label>{{localize "SHINOBI.PoderId"}} <input name="system.poderId" type="text" value="{{system.poderId}}" readonly /></label>
+    <label>{{localize "SHINOBI.NivelPoder"}} <input name="system.nivel" type="number" min="1" max="10" step="1" value="{{system.nivel}}" /></label>
+    {{/if}}
     <label><input name="system.selos" type="checkbox" {{checked system.selos}} /> {{localize "SHINOBI.SelosMao"}}</label>
   </section>
   {{/if}}
@@ -114,9 +119,12 @@
   </section>
   {{/if}}
 
+  {{!-- v2.26.2 — o hijutsu é só o ativador do clã (escopo 5): sem editor de descrição na ficha de item (os dados continuam intactos nos compêndios). --}}
+  {{#unless (eq item.type "hijutsu")}}
   <section class="item-descricao">
     <label>{{localize "SHINOBI.Descricao"}}
       <textarea name="system.descricao">{{system.descricao}}</textarea>
     </label>
   </section>
+  {{/unless}}
 </form>

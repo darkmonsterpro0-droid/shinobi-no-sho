@@ -58,6 +58,16 @@ export class JutsuData extends BaseItemData {
     schema.danoFixo = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
     /** Id do efeito no catálogo PODERES_COMUNS (v2.7.0) — "" = técnica fora do catálogo (ex.: jutsus básicos). */
     schema.efeitoId = new fields.StringField({ required: true, blank: true, initial: "" });
+    /**
+     * v2.26.2 — Item de PODER (o poder em si, ex.: "Katon"): o jogador
+     * arrasta o PODER do compêndio e escolhe os efeitos dentro dele
+     * (diálogo de editar o poder). `poderId` liga o item ao catálogo
+     * PODERES_COMUNS; `nivel` é o nível do poder (1–10, LB p. 84: 1
+     * nível = 1 ponto de poder). Efeitos têm `efeitoId` e `poderId`
+     * vazio; poderes têm `poderId` e `efeitoId` vazio.
+     */
+    schema.poderId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.nivel = new fields.NumberField({ required: true, integer: true, initial: 1, min: 0, max: 10 });
     schema.selos = new fields.BooleanField({ required: true, initial: true });
     return schema;
   }
@@ -69,6 +79,12 @@ export class EquipamentoData extends BaseItemData {
     const schema = super.defineSchema();
     schema.tipo = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.categoria = new fields.StringField({ required: true, blank: true, initial: "" });
+    /**
+     * v2.26.2 — Classe da arma na Tabela de Armas (LB p. 137–139):
+     * "Simples" | "Marciais" — "" = não consta (ex.: armas de fogo,
+     * cuja classe o Guia Avançado não atribui, GAS p. 56–58).
+     */
+    schema.classe = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.quantidade = new fields.NumberField({ required: true, integer: true, initial: 1, min: 0 });
     schema.bonus = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.danoArma = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });

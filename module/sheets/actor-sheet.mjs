@@ -4,12 +4,12 @@
  * ApplicationV2 + HandlebarsApplicationMixin. PARTS permite re-render
  * parcial; ações por `data-action` (nada de activateListeners/jQuery).
  * Abas: Identidade, Atributos & Perícias, Poderes & Jutsus, Aptidões,
- * Clã/Hijutsu, Equipamentos, Combate, Kuchiyose (só com o poder),
- * Kugutsu (só com o hijutsu/aptidão ou para a marionete) e
- * Configurações (v1.9.0; v2.17.0 sem Databook, sem Criação &
- * Evolução e sem toggles de regras opcionais — viraram configurações
- * de mundo). Recursos especiais e extras aparecem junto à
- * aptidão/hijutsu/clã que os concede (v2.17.0), sem seção solta.
+ * Clã/Hijutsu, Equipamentos, Kuchiyose (só com o poder),
+ * Kugutsu (só com o hijutsu/aptidão ou para a marionete).
+ * v2.26.2 — a aba Configurações saiu (as regras opcionais são de
+ * mundo; a Recuperação Acelerada mudou para a Identidade). Recursos
+ * especiais e extras aparecem junto à aptidão/hijutsu/clã que os
+ * concede (v2.17.0), sem seção solta.
  *
  * A ficha NÃO decide nada pelo jogador: os botões rolam testes e
  * debitam custos; escolher alvo, defesa e manobra é decisão de quem joga.
@@ -23,7 +23,7 @@ import {
   TENDENCIAS,
   ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose,
   custoChakraKuchiyose, quantidadeMaximaKuchiyose, armaFogoPorId, ferramentaPorId, aptidaoPorId, textoPreRequisitos,
-  aptidaoPorNome, checarPreRequisito, textoPreRequisito,
+  aptidaoPorNome, checarPreRequisito, textoPreRequisito, poderComumPorId, efeitoComumPorId,
   MARIONETES_EXEMPLO, dispositivoKugutsuPorId, dispositivoKugutsuPorNome, aptidaoKugutsuPorId,
   RECURSOS_ESPECIAIS, limitePoderPericia,
   EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome, textoEfeito,
@@ -39,6 +39,20 @@ import { CombatHud } from "../hud/combat-hud.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
+/**
+ * v2.26.2 — Descrição breve para o tooltip da aptidão (escopo 17):
+ * primeira frase do texto do livro, cortada em ~200 caracteres com
+ * "…". Sem texto, "" (sem tooltip). O texto vem do catálogo — nada é
+ * inventado aqui.
+ */
+function descricaoBreve(texto) {
+  const t = (texto ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  if (!t) return "";
+  const fim = t.search(/[.!?]\s/);
+  const primeira = fim >= 0 ? t.slice(0, fim + 1) : t;
+  return primeira.length > 200 ? `${primeira.slice(0, 197).trimEnd()}…` : primeira;
+}
+
 export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["shinobi-no-sho", "sheet", "actor"],
@@ -51,6 +65,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       rollHabilidade: ShinobiSheet.#onRollHabilidade,
       rollSocial: ShinobiSheet.#onRollSocial,
       usarItem: ShinobiSheet.#onUsarItem,
+      usarEfeitoClaHijutsu: ShinobiSheet.#onUsarEfeitoClaHijutsu,
       editarItem: ShinobiSheet.#onEditarItem,
       removerItem: ShinobiSheet.#onRemoverItem,
       editarRetrato: ShinobiSheet.#onEditarRetrato,
@@ -70,8 +85,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ejetarReceptaculo: ShinobiSheet.#onEjetarReceptaculo,
       removerDispositivo: ShinobiSheet.#onRemoverDispositivo,
       atacarDispositivo: ShinobiSheet.#onAtacarDispositivo,
-      evoluirNC: ShinobiSheet.#onEvoluirNC,
       evoluirPorExp: ShinobiSheet.#onEvoluirPorExp,
+      // v2.26.2 — o botão "Subir NC" saiu (só o mestre edita o NC,
+      // digitando o número); editarPoder abre o diálogo do poder.
+      editarPoder: ShinobiSheet.#onEditarPoder,
       recuperacaoAcelerada: ShinobiSheet.#onRecuperacaoAcelerada,
       // v2.24.0 — botão "HUD de Combate" no cabeçalho da ficha.
       abrirHud: ShinobiSheet.#onAbrirHud
@@ -103,6 +120,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const context = await super._prepareContext(options);
     const sys = this.actor.system;
     context.system = sys;
+    // v2.26.2 — o NC só é editável pelo mestre (o input fica
+    // desabilitado para não-mestres; o bloqueio vive em _preUpdate).
+    context.isGM = game.user?.isGM ?? false;
     context.tab = this._tab;
     context.config = {
       atributos: ATRIBUTOS, habilidades: HABILIDADES_COMBATE, pericias: PERICIAS,
@@ -117,20 +137,62 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.tokenImg = this.actor.prototypeToken?.texture?.src || this.actor.img;
     // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
     context.mostrarToken = this._mostrarToken;
-    context.poderes = this.actor.items.filter((i) => i.type === "jutsu");
-    // v2.8.0 — Hijutsus do ator com os efeitos catalogados e os efeitos
-    // acima do nível do item (só marca visual por efeito; o aviso em
-    // lista foi removido na v2.26.1).
-    context.hijutsus = this.actor.items.filter((i) => i.type === "hijutsu").map((i) => {
-      const detalheId = hijutsuIdPorNome(i.name);
-      // v2.22.0 — efeitosDoItemHijutsu inclui os poderes de clã
-      // ("Baika Ninpou", "Yamata no Jutsu"), que não estão no catálogo.
-      const efeitos = efeitosDoItemHijutsu(i.name);
-      return {
-        id: i.id, name: i.name, system: i.system, efeitos,
-        efeitosAcima: efeitosAcimaDoNivel(detalheId, i.system?.nivel ?? 1)
-      };
-    });
+    // v2.26.2 — Poderes agrupados por poder (gruposPoderes) + jutsus
+    // fora do catálogo (renderização plana de antes). O nível do grupo
+    // é o nível do item de poder (escopo 7); sem ele, o maior
+    // nivelUsado do grupo (legado).
+    context.gruposPoderes = typeof this.actor.gruposPoderes === "function" ? this.actor.gruposPoderes() : [];
+    context.poderesForaCatalogo = typeof this.actor.poderesForaCatalogo === "function" ? this.actor.poderesForaCatalogo() : [];
+    // v2.26.2 — Hijutsus do ator: só o ativador (nome, Nv, custo,
+    // fonte). O botão Rolar e o bloco "Efeitos (N)" saíram (escopos 5
+    // e 6); os efeitos vivem na seção "Poderes de Clã/Hijutsu" da aba
+    // Poderes (escopo 14, abaixo) e no HUD.
+    context.hijutsus = this.actor.items.filter((i) => i.type === "hijutsu").map((i) => ({
+      id: i.id, name: i.name, system: i.system
+    }));
+    // v2.26.2 — Poderes de Clã/Hijutsu (escopo 14): os efeitos dos
+    // hijutsus do ator e os efeitos do clã escolhido, com Rolar e
+    // custo de chakra. Sem custo de PP e sem item próprio — só
+    // exibição/rolagem. A marcação de efeitos acima do nível do
+    // hijutsu continua (como o sistema já fazia). Correção do
+    // usuário: efeitos com acao "Aptidão" (ex.: os 4 estágios do
+    // Sharingan, LB p. 180–181) NÃO são poderes — vão para a aba
+    // Aptidões, grupo Clã/Hijutsu (aptidoesClaHijutsu, abaixo).
+    const poderesClaHijutsu = [];
+    const aptidoesClaHijutsu = [];
+    // v2.26.2 — dedupe por id: Maximizar vive em EFEITOS_HIJUTSU
+    // ["tensai"] e em EFEITOS_CLA["senju"] (mesma aptidão, LB p. 175)
+    // e apareceria duas vezes num ator com Tensai + clã Senju.
+    const efeitosVistos = new Set();
+    const separarEfeitosClaHijutsu = (origem, tipo, nivel, efeitos, acima) => {
+      const poderes = [];
+      const aptidoes = [];
+      for (const e of efeitos) {
+        // v2.26.2 — efeitos com acao "Item" (auditoria do escopo 14:
+        // Espadas Super-Vibrantes, Espada de Chakra Branco, Sanshoku
+        // no Gan'yaku) são equipamento — não vão para nenhuma das
+        // duas seções.
+        if ((e.acao ?? "") === "Item") continue;
+        if (efeitosVistos.has(e.id)) continue;
+        efeitosVistos.add(e.id);
+        if ((e.acao ?? "") === "Aptidão") aptidoes.push({ ...e, acima: acima.includes(e.id) });
+        else poderes.push({ ...e, acima: acima.includes(e.id) });
+      }
+      if (poderes.length > 0) poderesClaHijutsu.push({ origem, tipo, nivel, efeitos: poderes });
+      if (aptidoes.length > 0) aptidoesClaHijutsu.push({ origem, tipo, nivel, efeitos: aptidoes });
+    };
+    for (const h of context.hijutsus) {
+      const efeitos = efeitosDoItemHijutsu(h.name);
+      if (efeitos.length === 0) continue;
+      const acima = efeitosAcimaDoNivel(hijutsuIdPorNome(h.name), h.system?.nivel ?? 1) ?? [];
+      separarEfeitosClaHijutsu(h.name, "hijutsu", h.system?.nivel ?? 1, efeitos, acima);
+    }
+    const efeitosCla = efeitosDeCla(sys.identidade?.cla ?? "");
+    if (efeitosCla.length > 0) {
+      separarEfeitosClaHijutsu((sys.identidade?.cla ?? "").trim(), "cla", null, efeitosCla, []);
+    }
+    context.poderesClaHijutsu = poderesClaHijutsu;
+    context.aptidoesClaHijutsu = aptidoesClaHijutsu;
     // v0.4.0 — Hijutsu: detalhe do clã escolhido e validação da regra
     // clã OU hijutsu (LB p. 29) — só avisa, não bloqueia.
     context.claDetalhe = CLA_DETALHES.find((c) => c.nome === (sys.identidade?.cla ?? "").trim()) ?? null;
@@ -204,6 +266,38 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.validacaoArmasFogo = typeof this.actor.validarArmasFogo === "function"
       ? this.actor.validarArmasFogo()
       : { ok: true, avisos: [] };
+    // v2.26.2 — Armas agrupadas por classe e categoria (LB p. 137–139;
+    // GAS p. 56–58): [{classe, categorias: [{categoria, linhas}]}],
+    // só grupos não vazios. Armas de fogo vão para Marciais/Fogo (a
+    // seção "Armas de Fogo" separada saiu; as linhas — com detalhe e
+    // Disparar/Recarregar — passam a ser renderizadas no grupo Fogo).
+    // A munição de fogo (tipo "municao") entra no grupo Fogo como
+    // linha simples (antes só aparecia o total em "Munição: N").
+    const ORDEM_CATEGORIAS_ARMAS = ["Leve", "Mediana", "Longa", "Pesada", "Arremesso", "Disparo", "Explosivo", "Munição", "Fogo"];
+    const linhasArmasPorGrupo = new Map();
+    const linhaArma = (classe, categoria) => {
+      const chave = `${classe}/${categoria}`;
+      if (!linhasArmasPorGrupo.has(chave)) linhasArmasPorGrupo.set(chave, []);
+      return linhasArmasPorGrupo.get(chave);
+    };
+    for (const e of context.equipamentosArmas) {
+      const g = typeof this.actor.grupoArmaDe === "function" ? this.actor.grupoArmaDe(e.item) : { classe: "Simples", categoria: e.item.system?.categoria ?? "" };
+      linhaArma(g.classe, g.categoria).push({ ...e, ehFogo: false, ehMunicao: false });
+    }
+    for (const f of context.armasFogo) {
+      linhaArma("Marciais", "Fogo").push({ ...f, ehFogo: true, ehMunicao: false, resumo: null });
+    }
+    for (const e of context.equipamentos) {
+      if (e.resumo?.secao !== "armasFogo") continue;
+      if ((e.item.system?.tipo ?? "").trim().toLowerCase() !== "munição") continue;
+      linhaArma("Marciais", "Fogo").push({ ...e, ehFogo: true, ehMunicao: true });
+    }
+    context.gruposArmas = ["Simples", "Marciais"].map((classe) => ({
+      classe,
+      categorias: ORDEM_CATEGORIAS_ARMAS
+        .map((categoria) => ({ categoria, linhas: linhasArmasPorGrupo.get(`${classe}/${categoria}`) ?? [] }))
+        .filter((c) => c.linhas.length > 0)
+    })).filter((g) => g.categorias.length > 0);
     // v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
     // LB p. 130, 134–135): ferramentas da ficha enriquecidas
     // com o detalhe (alcance efetivo, ação efetiva) e validação (só
@@ -235,9 +329,39 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       return {
         item, detalhe,
         preRequisitosTexto: detalhe ? textoPreRequisitos(detalhe.preRequisitos) : (item.system?.preRequisitos ?? ""),
-        nivel2Texto: detalhe?.nivel2 ? textoPreRequisitos(detalhe.nivel2.preRequisitos) : ""
+        nivel2Texto: detalhe?.nivel2 ? textoPreRequisitos(detalhe.nivel2.preRequisitos) : "",
+        // v2.26.2 — descrição breve para o tooltip da aptidão
+        // (escopo 17): primeira frase do texto do livro, ~200 car.
+        descricaoBreve: descricaoBreve(detalhe?.efeito ?? item.system?.descricao ?? "")
       };
     });
+    // v2.26.2 — Aptidões agrupadas por categoria do livro (escopo 13):
+    // Combate, Manobra, Técnicas, Shinobi, Gerais (LB p. 56–83; GAS
+    // p. 23–36 para as novas do GAS; Rashoumon em Shinobi por
+    // aproximação — H2 p. 140–141 não atribui categoria), Clã/Hijutsu
+    // (efeitos com acao "Aptidão" dos hijutsus/clã do ator, ex.: os 4
+    // estágios do Sharingan, LB p. 180–181) e Especiais (as 3 Aptidões
+    // Especiais do Tensai: Presa de Prata, Vontade do Fogo, Maximizar —
+    // LB p. 155/174/175). Só grupos não vazios. A categoria do item vem
+    // do catálogo (detalhe.categoria); itens antigos sem categoria no
+    // system usam o detalhe. Desarme Agressivo é caso duplo: aptidão
+    // comum de Manobra (LB p. 70) E efeito do hijutsu Samurai — como
+    // item aparece em Manobra; como efeito, em Clã/Hijutsu.
+    const ESPECIAIS_TENSAI = new Set(["presaDePrata", "vontadeDoFogo", "maximizar"]);
+    const ORDEM_GRUPOS_APTIDOES = ["Combate", "Manobra", "Técnicas", "Shinobi", "Gerais", "Clã/Hijutsu", "Especiais"];
+    const gruposAptidoes = ORDEM_GRUPOS_APTIDOES.map((categoria) => ({ categoria, aptidoes: [] }));
+    const grupoPorCategoria = new Map(gruposAptidoes.map((g) => [g.categoria, g]));
+    for (const a of context.aptidoes) {
+      const categoria = a.detalhe?.categoria || a.item.system?.categoria || "";
+      grupoPorCategoria.get(categoria)?.aptidoes.push(a);
+    }
+    for (const grupo of context.aptidoesClaHijutsu ?? []) {
+      for (const e of grupo.efeitos) {
+        const entrada = { efeito: { ...e, descricaoBreve: descricaoBreve(e.descricao ?? "") }, origem: grupo.origem, tipo: grupo.tipo, nivel: grupo.nivel, acima: e.acima ?? false };
+        grupoPorCategoria.get(ESPECIAIS_TENSAI.has(e.id) ? "Especiais" : "Clã/Hijutsu")?.aptidoes.push(entrada);
+      }
+    }
+    context.gruposAptidoes = gruposAptidoes.filter((g) => g.aptidoes.length > 0);
     context.validacaoAptidoes = typeof this.actor.validarAptidoes === "function"
       ? this.actor.validarAptidoes()
       : { ok: true, avisos: [] };
@@ -270,7 +394,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.pctVitalidade = pctRecurso(sys.recursos?.vitalidade?.value ?? 0, sys.recursos?.vitalidade?.max ?? 0);
     context.pctChakra = pctRecurso(sys.recursos?.chakra?.value ?? 0, sys.recursos?.chakra?.max ?? 0);
     context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
-    context.pctRecursoExtra = pctRecurso(sys.recursos?.recursoExtra?.value ?? 0, sys.recursos?.recursoExtra?.max ?? 0);
+    // v2.26.2 — pctRecursoExtra saiu com o recurso extra genérico.
     // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
     // Listas enriquecidas com os valores do Actor — o template itera
     // direto sobre elas, sem `lookup` com caminho (que o Handlebars
@@ -295,21 +419,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.testesSociais = TESTES_SOCIAIS.map((t) => ({
       ...t, valor: sys.derivados?.testesSociais?.[t.id] ?? 0
     }));
-    // v1.9.0 — Configurações (planilha, aba CONFIGURAÇÕES; GAS p. 88–99):
-    // variáveis manuais do ator e ativações automáticas por posse.
-    // v2.17.0 — as regras opcionais NÃO vivem mais aqui: são
-    // configurações de MUNDO (game.settings, só o mestre altera) e o
-    // código lê de lá (opcaoAtiva); os recursos extras também saíram
-    // daqui — cada um aparece junto à sua fonte (ver abaixo).
-    // O HUD não duplica nada daqui — só reflete o que já está ativo.
+    // v2.26.2 — a aba Configurações saiu: as regras opcionais são
+    // configurações de MUNDO (opcaoAtiva) e os recursos extras
+    // aparecem junto à sua fonte (abaixo). O aviso de Yin/Yang que
+    // vivia em validarConfiguracoes() mudou para validarCriacao().
+    // A Recuperação Acelerada mudou para a aba Identidade (é ação do
+    // personagem, não configuração).
     const cfg = sys.configuracoes ?? {};
-    context.configuracoes = cfg;
-    context.ativacoesAutomaticas = typeof this.actor.ativacoesAutomaticas === "function"
-      ? this.actor.ativacoesAutomaticas()
-      : { naoRestritas: [], restritas: [], recursosExtras: [] };
-    context.validacaoConfiguracoes = typeof this.actor.validarConfiguracoes === "function"
-      ? this.actor.validarConfiguracoes()
-      : { ok: true, avisos: [] };
     context.yinYangAtivo = typeof this.actor.opcaoAtiva === "function"
       ? this.actor.opcaoAtiva("yinYang") : !!cfg.yinYang;
     context.sociaisYinYang = [
@@ -488,7 +604,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // system.databook continua no schema só por migração (dados
     // antigos não se perdem). Aba ativa escondida volta para
     // Identidade (vale para databook, criacao e as condicionais).
-    if (this._tab === "databook" || this._tab === "criacao" || this._tab === "combate"
+    if (this._tab === "databook" || this._tab === "criacao" || this._tab === "combate" || this._tab === "configuracoes"
       || (this._tab === "kuchiyose" && !context.mostrarKuchiyose)
       || (this._tab === "kugutsu" && !context.mostrarKugutsu)) {
       this._tab = "identidade";
@@ -558,6 +674,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onUsarItem(event, target) {
     const item = this.actor.items.get(target.dataset.itemId);
     if (item) await item.usar();
+  }
+
+  /** v2.26.2 — Usa um efeito de clã/hijutsu (seção "Poderes de Clã/Hijutsu" da aba Poderes): debita o chakra e posta o uso no chat (ver usarEfeitoClaHijutsu). */
+  static async #onUsarEfeitoClaHijutsu(event, target) {
+    const res = await this.actor.usarEfeitoClaHijutsu(target.dataset.efeitoId ?? "");
+    if (res && !res.ok && res.motivo) ui.notifications.warn(res.motivo);
   }
 
   static #onEditarItem(event, target) {
@@ -748,24 +870,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await marionetista.rollAtaqueMarionete({ marionete: this.actor, dispositivoId });
   }
 
-  static async #onEvoluirNC(event, target) {
-    const ncAtual = this.actor.system.nivel ?? 4;
-    const ncNovo = ncAtual + 1;
-    const ganhos = typeof this.actor.evolucaoPara === "function"
-      ? this.actor.evolucaoPara(ncNovo)
-      : null;
-    if (!ganhos) return;
-    const confirmar = await foundry.applications.api.DialogV2.confirm({
-      window: { title: game.i18n.localize("SHINOBI.Criacao.Evoluir") },
-      content: `<p>${game.i18n.localize("SHINOBI.Criacao.EvoluirConfirmar")} NC ${ncAtual} → NC ${ncNovo}?</p><p>${game.i18n.localize("SHINOBI.Atributos")} +${ganhos.atributos} · ${game.i18n.localize("SHINOBI.Pericias")} +${ganhos.pericias} · ${game.i18n.localize("SHINOBI.Poderes")} +${ganhos.poderes} · ${game.i18n.localize("SHINOBI.Sociais")} +${ganhos.sociais}</p><p>${game.i18n.localize("SHINOBI.Criacao.EvoluirNota")}</p>`
-    });
-    if (confirmar) await this.actor.evoluirNC(ncNovo);
-  }
-
   /** v2.9.0 — Evolução por EXP (LB p. 32): ao completar 100 EXP, o
    * mestre aumenta o NC e concede os pontos da tabela de evolução;
-   * depois, os pontos são zerados. Confirma antes de aplicar. */
+   * depois, os pontos são zerados. Confirma antes de aplicar.
+   * v2.26.2 — só o mestre aumenta o NC (o botão some para
+   * não-mestres no template; a guarda aqui cobre macro/console). */
   static async #onEvoluirPorExp(event, target) {
+    if (!game.user?.isGM) {
+      ui.notifications.warn("Somente o mestre pode aumentar o NC de um personagem.");
+      return;
+    }
     const exp = this.actor.system.criacao?.exp ?? 0;
     if (exp < 100) return;
     const ncAtual = this.actor.system.nivel ?? 4;
@@ -774,6 +888,58 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       content: `<p>${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpConfirmar")} NC ${ncAtual} → NC ${ncAtual + 1}? ${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpNota")}</p>`
     });
     if (confirmar) await this.actor.evoluirPorExp();
+  }
+
+  /**
+   * v2.26.2 — Editar o poder: nível do poder + efeitos escolhidos
+   * (DialogV2.prompt, padrão do sistema — ver #perguntarDanoInyu no
+   * HUD). Dois modelos (LB p. 85): efeitos escolhidos — checkboxes
+   * (só até o nível do poder; 1 por nível, LB p. 92); técnicas
+   * ganhas — só o nível, com a lista de técnicas desbloqueadas/
+   * bloqueadas (sem escolha). Ao salvar, atualizarPoder() cria/
+   * remove/sincroniza os itens jutsu dos efeitos do poder.
+   */
+  static async #onEditarPoder(event, target) {
+    const poderId = target.dataset.poderId ?? "";
+    const poder = poderComumPorId(poderId);
+    if (!poder) return;
+    const nomePoder = poder.nome.replace(/\s*\(.*\)$/, "");
+    const grupo = (typeof this.actor.gruposPoderes === "function" ? this.actor.gruposPoderes() : []).find((g) => g.poderId === poderId);
+    const nivelAtual = grupo?.nivel ?? 1;
+    const modelo = poder.modelo ?? "efeitos-escolhidos";
+    let corpo = "";
+    if (modelo === "tecnicas-ganhas") {
+      const linhas = poder.efeitos.map((e) => {
+        const desbloqueada = (e.nivel ?? 1) <= nivelAtual;
+        return `<li>${desbloqueada ? "✓" : "·"} <strong>${e.nome}</strong> — Nv ${e.nivel}${desbloqueada ? "" : ` (${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")})`}</li>`;
+      }).join("");
+      corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderTecnicasNota")}</p><ul>${linhas}</ul>`;
+    } else {
+      const escolhidos = new Set((grupo?.efeitos ?? []).map((e) => e.system?.efeitoId ?? ""));
+      const linhas = poder.efeitos.map((e) => {
+        const acima = (e.nivel ?? 1) > nivelAtual;
+        return `
+      <label class="poder-efeito-opcao">
+        <input type="checkbox" name="efeito-${e.id}" ${escolhidos.has(e.id) ? "checked" : ""} ${acima ? "disabled" : ""} />
+        <span><strong>${e.nome}</strong> — Nv ${e.nivel}${typeof e.custo === "number" ? ` · ${e.custo} Chakra` : ""}${acima ? ` (${game.i18n.localize("SHINOBI.PoderEfeitoAcima")})` : ""}</span>
+      </label>`;
+      }).join("");
+      corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderEditarNota")}</p>${linhas}`;
+    }
+    const resultado = await foundry.applications.api.DialogV2.prompt({
+      window: { title: `${nomePoder} — ${game.i18n.localize("SHINOBI.PoderEditar")}` },
+      content: `<form>${corpo}
+        <p><label>${game.i18n.localize("SHINOBI.Nivel")} <input type="number" name="nivel" min="1" max="10" step="1" value="${nivelAtual}" /></label></p></form>`,
+      modal: true,
+      rejectClose: false,
+      ok: { label: game.i18n.localize("SHINOBI.Salvar") }
+    }).catch(() => null);
+    if (!resultado) return;
+    const nivel = Math.max(1, Math.min(10, Number(resultado?.nivel ?? nivelAtual) || nivelAtual));
+    const efeitos = modelo === "tecnicas-ganhas" ? [] : poder.efeitos.map((e) => ({ efeitoId: e.id, escolhido: !!resultado?.[`efeito-${e.id}`] }));
+    const res = await this.actor.atualizarPoder(poderId, { nivel, efeitos });
+    if (res?.ok) ui.notifications.info(`${nomePoder} Nv ${res.nivel}: ${res.criados.length} efeito(s) adicionado(s), ${res.removidos.length} removido(s).`);
+    else if (res?.motivo) ui.notifications.warn(res.motivo);
   }
 
   /** v1.9.0 — Recuperação Acelerada (GAS p. 98): aplica a opção
@@ -855,7 +1021,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }
     }
     if (item?.type === "jutsu") {
-      const nivelUsado = item.system?.nivelUsado ?? item.system?.custoChakra ?? 0;
+      // v2.26.2 — o nível efetivo é o nível do poder (item de poder)
+      // ou o nível usado (efeito/técnica), ver nivelJutsu().
+      const nivelUsado = typeof this.actor.nivelJutsu === "function"
+        ? this.actor.nivelJutsu(item)
+        : (item.system?.nivelUsado ?? item.system?.custoChakra ?? 0);
       const limite = limitePoderPericia(this.actor.system.nivel ?? 4);
       if (nivelUsado > limite) {
         ui.notifications.warn(`Nível usado (${nivelUsado}) acima do Limite de Poder/Perícia (${limite} = metade do NC, LB p. 27). O item entrou mesmo assim — confirme com o mestre.`);
@@ -907,6 +1077,26 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         }
       }
     }
-    return super._onDropItem(event, item);
+    const resultado = await super._onDropItem(event, item);
+    // v2.26.2 — Atalho: arrastar um EFEITO diretamente cria o item de
+    // poder correspondente no nível mínimo do efeito, se não existir
+    // (o fluxo documentado é arrastar o poder; o efeito sozinho custa
+    // 0 PP — o poder é pago no nível dele). O item já está embutido
+    // aqui (o super._onDropItem acima cria o embedded).
+    if (item?.type === "jutsu" && (item.system?.efeitoId ?? "")) {
+      const efeito = efeitoComumPorId(item.system.efeitoId);
+      if (efeito) {
+        const temPoder = this.actor.jutsus().some((j) => (j.system?.poderId ?? "") === efeito.poderId && !(j.system?.efeitoId ?? ""));
+        if (!temPoder) {
+          const poder = poderComumPorId(efeito.poderId);
+          if (poder && typeof this.actor.dadosItemPoder === "function") {
+            await this.actor.createEmbeddedDocuments("Item", [this.actor.dadosItemPoder(poder, efeito.nivel ?? 1)]);
+            const pp = typeof this.actor.pontosPoderes === "function" ? this.actor.pontosPoderes() : null;
+            ui.notifications.info(`${poder.nome.replace(/\s*\(.*\)$/, "")} criado no Nv ${efeito.nivel ?? 1} (−${efeito.nivel ?? 1} PP${pp ? `; restam ${pp.restantes} PP` : ""}).`);
+          }
+        }
+      }
+    }
+    return resultado;
   }
 }

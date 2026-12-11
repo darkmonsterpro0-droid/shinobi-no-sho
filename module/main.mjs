@@ -108,6 +108,16 @@ Hooks.once("setup", () => {
 });
 
 Hooks.once("ready", () => {
+  // v2.26.2 — Migração dos poderes (escopo 7): atores antigos com
+  // efeitos arrastados ganham o item de poder correspondente (nível =
+  // maior nivelUsado do grupo) e as técnicas ganhas são sincronizadas
+  // com o nível. Só o mestre migra, uma vez por mundo.
+  if (game.user?.isGM) {
+    for (const ator of game.actors ?? []) {
+      if (typeof ator.migrarPoderes === "function") ator.migrarPoderes().catch((erro) => console.warn("Shinobi no Sho | migrarPoderes falhou para", ator.name, erro));
+    }
+  }
+
   // HUD de combate: re-renderiza só a parte afetada quando o Actor muda.
   Hooks.on("updateActor", (actor) => {
     if (CombatHud.instance?.actor?.id === actor.id) {
@@ -132,8 +142,11 @@ Hooks.once("ready", () => {
     CombatHud.instance.render({ parts: ["turno"] });
   });
 
+  // v2.26.2 — o HUD abre ao selecionar o token (como o Token HUD do
+  // D&D): selecionar abre para o ator, trocar a seleção troca o ator,
+  // desselecionar fecha; fechar manualmente dispensa até a próxima
+  // mudança de seleção (ver CombatHud.sincronizarSelecao).
   Hooks.on("controlToken", (token, controlled) => {
-    if (!controlled || !token?.actor) return;
-    if (CombatHud.instance) CombatHud.instance.setActor(token.actor);
+    CombatHud.sincronizarSelecao(token, controlled);
   });
 });

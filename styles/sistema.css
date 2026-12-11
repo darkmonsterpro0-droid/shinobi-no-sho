@@ -128,8 +128,11 @@
   outline-offset: 2px;
 }
 
-/* --- Botões da ficha: alvo >= 32px, borda reta preta --- */
-.shinobi-no-sho.sheet button {
+/* --- Botões da ficha: alvo >= 32px, borda reta preta ---
+ * v2.26.2 — escopados ao .window-content: os botões do .window-header
+ * (configurar/minimizar/maximizar/fechar) vivem no mesmo elemento e
+ * viravam quadrados brancos de 32px (escopo 11). */
+.shinobi-no-sho.sheet .window-content button {
   min-height: 32px;
   min-width: 32px;
   padding: 6px 10px;
@@ -142,19 +145,35 @@
   font-weight: 700;
 }
 
-.shinobi-no-sho.sheet button:hover {
+.shinobi-no-sho.sheet .window-content button:hover {
   background: var(--ficha-linha-clara);
+}
+
+/* v2.26.2 — botões do cabeçalho da janela: padrão do Foundry
+ * (fundo transparente, sem borda, ícone visível, ~24px). */
+.shinobi-no-sho.sheet .window-header .header-button,
+.shinobi-no-sho.combat-hud .window-header .header-button {
+  min-width: 0;
+  min-height: 0;
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  color: inherit;
+  font-size: 14px;
 }
 
 /* v2.12.0 — Feedback de clique: o botão pressionado inverte para
  * preto com texto branco, para o jogador ver que o clique foi
  * registrado antes da re-renderização. */
-.shinobi-no-sho.sheet button:active {
+.shinobi-no-sho.sheet .window-content button:active {
   background: var(--ficha-preto);
   color: var(--ficha-branco);
 }
 
-.shinobi-no-sho.sheet button:disabled {
+.shinobi-no-sho.sheet .window-content button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }
@@ -166,7 +185,6 @@
 .shinobi-no-sho.sheet button[data-action="criarInvocacao"],
 .shinobi-no-sho.sheet button[data-action="criarMarionete"],
 .shinobi-no-sho.sheet button[data-action="criarConjuntoAkahigi"],
-.shinobi-no-sho.sheet button[data-action="evoluirNC"],
 .shinobi-no-sho.sheet button[data-action="evoluirPorExp"] {
   background: var(--ficha-preto);
   color: var(--ficha-branco);
@@ -178,7 +196,6 @@
 .shinobi-no-sho.sheet button[data-action="criarInvocacao"]:hover,
 .shinobi-no-sho.sheet button[data-action="criarMarionete"]:hover,
 .shinobi-no-sho.sheet button[data-action="criarConjuntoAkahigi"]:hover,
-.shinobi-no-sho.sheet button[data-action="evoluirNC"]:hover,
 .shinobi-no-sho.sheet button[data-action="evoluirPorExp"]:hover {
   background: var(--ficha-mudo);
 }
@@ -371,7 +388,15 @@
   border-bottom: 3px solid var(--ficha-laranja);
 }
 
-/* --- Cabeçalho: retrato + nome + identidade --- */
+/* --- Cabeçalho: retrato + nome + identidade ---
+ * v2.26.2 — a ficha é um container: o cabeçalho reage à largura REAL
+ * da ficha (container query), não ao viewport (escopo 8). Em 680px
+ * (largura padrão) fica em linha única; só abaixo de ~480px empilha,
+ * com o bloco do retrato centralizado e os campos em largura total. */
+.shinobi-no-sho.sheet {
+  container-type: inline-size;
+}
+
 .shinobi-no-sho.sheet .sheet-header {
   display: flex;
   gap: 12px;
@@ -862,8 +887,12 @@
   padding: 2px 6px;
 }
 
+/* v2.26.2 — colunas fixas: o total tem largura fixa (30px) e os
+ * minis não encolhem — só a coluna do nome (flex: 1) varia; sem isso
+ * a largura do nome mudava com o conteúdo (escopo 4). */
 .shinobi-no-sho.sheet .pericia-total {
-  min-width: 26px;
+  flex: 0 0 30px;
+  min-width: 30px;
   text-align: center;
 }
 
@@ -873,6 +902,7 @@
 
 .shinobi-no-sho.sheet .habilidade-list .mini,
 .shinobi-no-sho.sheet .pericia-list .mini {
+  flex: none;
   display: flex;
   align-items: center;
   gap: 3px;
@@ -1013,7 +1043,24 @@
 
 /* --- Databook removido na v2.17.0 (a aba saiu; o radar duplicava dados das outras abas). --- */
 
-/* --- Campos da ficha de item --- */
+/* --- Campos da ficha de item ---
+ * v2.26.2 — cabeçalho do item (escopo 10): a imagem tinha tamanho
+ * intrínseco (ícones 256×256) e estourava o cabeçalho — a caixa
+ * branca vazia do print. Agora 64×64, como o retrato da ficha. */
+.shinobi-no-sho.sheet .sheet-header .profile-img {
+  width: 64px;
+  height: 64px;
+  flex: none;
+  object-fit: cover;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-linha);
+}
+
+.shinobi-no-sho.sheet .shinobi-item-sheet {
+  display: flex;
+  flex-direction: column;
+}
+
 .shinobi-no-sho.sheet .item-fields {
   display: flex;
   flex-direction: column;
@@ -1021,13 +1068,36 @@
   padding: 12px;
 }
 
+/* v2.26.2 — descrição no padrão da ficha: rótulo em bloco, textarea
+ * com fundo branco e borda reta de 1px, crescendo com a janela (sem a
+ * caixinha pequena com rolagem do print). */
 .shinobi-no-sho.sheet .item-descricao {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
   padding: 0 12px 12px;
 }
 
+.shinobi-no-sho.sheet .item-descricao label {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
 .shinobi-no-sho.sheet .item-descricao textarea {
+  flex: 1;
   width: 100%;
-  min-height: 120px;
+  min-height: 180px;
+  resize: vertical;
+  background: var(--ficha-branco);
+  border: 1px solid var(--ficha-preto);
+  border-radius: 0;
+  font: inherit;
+  font-weight: 400;
+  text-transform: none;
 }
 
 /* --- Utilitário de acessibilidade: só para leitor de tela --- */
@@ -1040,14 +1110,17 @@
   white-space: nowrap;
 }
 
-/* --- Responsividade: colapsar antes de encolher o texto --- */
-@media (max-width: 1023px) {
+/* --- Responsividade: o cabeçalho empilha só quando a FICHA é
+ * estreita (container query, v2.26.2) — a media query de viewport
+ * antiga empilhava sem desenho em viewport < 1023px mesmo com a
+ * janela em 680px (escopo 8). --- */
+@container (max-width: 479px) {
   .shinobi-no-sho.sheet .sheet-header {
     flex-direction: column;
+    align-items: center;
   }
-  .shinobi-no-sho.sheet .profile-img {
-    width: 72px;
-    height: 72px;
+  .shinobi-no-sho.sheet .header-fields {
+    width: 100%;
   }
   .shinobi-no-sho.sheet .sheet-tabs button {
     min-width: 76px;
@@ -1128,8 +1201,9 @@
   overflow-y: auto;
 }
 
-/* --- Botões do HUD: alvo >= 28px, borda reta preta --- */
-.shinobi-no-sho.combat-hud button {
+/* --- Botões do HUD: alvo >= 28px, borda reta preta ---
+ * v2.26.2 — escopados ao .window-content (mesmo motivo da ficha). */
+.shinobi-no-sho.combat-hud .window-content button {
   min-height: 28px;
   min-width: 28px;
   padding: 4px 10px;
@@ -1142,19 +1216,19 @@
   font-weight: 700;
 }
 
-.shinobi-no-sho.combat-hud button:hover {
+.shinobi-no-sho.combat-hud .window-content button:hover {
   background: var(--hud-linha-clara);
 }
 
 /* v2.12.0 — Feedback de clique: o botão pressionado fica preto com
  * texto branco (mesmo visual do selecionado), para o jogador ver
  * que o clique foi registrado antes da re-renderização. */
-.shinobi-no-sho.combat-hud button:active {
+.shinobi-no-sho.combat-hud .window-content button:active {
   background: var(--hud-preto);
   color: var(--hud-branco);
 }
 
-.shinobi-no-sho.combat-hud button:disabled {
+.shinobi-no-sho.combat-hud .window-content button:disabled {
   opacity: 0.55;
   cursor: not-allowed;
 }

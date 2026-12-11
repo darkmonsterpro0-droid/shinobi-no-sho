@@ -107,6 +107,11 @@
 
 import { CONDICOES, ACOES_TURNO, APTIDOES_COMBATE, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, PODERES_BIJUU, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitoComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, categoriasAcaoManobra, manobraNoHud, tipoUsoItem, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
+// v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
+// de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
+// não importa o HUD.
+import { ShinobiActor } from "../documents.mjs";
+
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
@@ -280,6 +285,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Instância única aberta (ou null). */
   static instance = null;
 
+  /**
+   * v2.26.2 — Id do ator cujo HUD foi dispensado manualmente (fechado
+   * com o token selecionado): não reabre enquanto o token continuar
+   * selecionado; só reabre na próxima mudança de seleção. A abertura
+   * manual (botão "HUD de Combate") sempre vale e limpa o estado.
+   */
+  static dispensadoPara = null;
+
   /** Actor exibido no HUD (o do token controlado, em geral). */
   actor = null;
 
@@ -331,15 +344,20 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   kuchiyoseEspecie = "";
   kuchiyoseQuantidade = 1;
 
-  static async show(actor) {
+  static async show(actor, { token } = {}) {
+    // Abertura manual sempre vale (limpa o "dispensado").
+    CombatHud.dispensadoPara = null;
+    const posicao = CombatHud._posicaoPertoDoToken(token);
     if (CombatHud.instance) {
       CombatHud.instance.setActor(actor);
+      if (posicao) CombatHud.instance.setPosition(posicao);
       CombatHud.instance.bringToFront();
       return CombatHud.instance;
     }
     const hud = new CombatHud();
     hud.setActor(actor);
     CombatHud.instance = hud;
+    if (posicao) hud.setPosition(posicao);
     await hud.render(true);
     // v2.13.1 — sempre para frente: no teste ao vivo o HUD abriu
     // atrás de outra janela e os botões ficaram "cobertos" (o clique
@@ -348,6 +366,62 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // DEFAULT_OPTIONS) e o conteúdo rola dentro dele.
     hud.bringToFront();
     return hud;
+  }
+
+  /**
+   * v2.26.2 — Posição do HUD perto do token selecionado (como o Token
+   * HUD do D&D): à direita do token, dentro da viewport (HUD 380×600).
+   * Sem token ou sem canvas, null (posição padrão, 100,100).
+   */
+  static _posicaoPertoDoToken(token) {
+    try {
+      const centro = token?.center;
+      const aplicar = globalThis.canvas?.stage?.worldTransform?.apply;
+      if (!centro || typeof aplicar !== "function") return null;
+      const tela = aplicar.call(globalThis.canvas.stage.worldTransform, { x: centro.x, y: centro.y });
+      const largura = 380;
+      const altura = 600;
+      const vw = globalThis.window?.innerWidth ?? 0;
+      const vh = globalThis.window?.innerHeight ?? 0;
+      const left = vw > 0 ? Math.max(8, Math.min(vw - largura - 8, tela.x + 24)) : tela.x + 24;
+      const top = vh > 0 ? Math.max(8, Math.min(vh - altura - 8, tela.y - altura / 2)) : tela.y - altura / 2;
+      return { left, top };
+    } catch {
+      return null;
+    }
+  }
+
+  /**
+   * v2.26.2 — Abre/fecha/troca o HUD com a seleção do token (hook
+   * controlToken, em main.mjs): selecionar um token shinobi abre o
+   * HUD para ele; selecionar outro troca o ator; desselecionar fecha.
+   * Fechar manualmente com o token selecionado dispensa o HUD para
+   * aquele ator até a próxima mudança de seleção (ver close()).
+   */
+  static async sincronizarSelecao(token, controlled) {
+    const ator = token?.actor ?? null;
+    if (controlled && ator instanceof ShinobiActor) {
+      if (CombatHud.dispensadoPara === ator.id) return;
+      if (CombatHud.instance?.actor?.id === ator.id) return;
+      await CombatHud.show(ator, { token });
+      return;
+    }
+    if (!controlled) {
+      // v2.26.2 — a seleção mudou (o token foi desselecionado): o
+      // "dispensado" daquele ator deixa de valer — na próxima seleção
+      // o HUD reabre. Sem isso, um fechar manual bloqueava o HUD
+      // para sempre naquele ator.
+      if (ator?.id && CombatHud.dispensadoPara === ator.id) CombatHud.dispensadoPara = null;
+      if (!CombatHud.instance) return;
+      const atual = CombatHud.instance.actor;
+      if (!atual || atual.id !== ator?.id) return;
+      const outro = (globalThis.canvas?.tokens?.controlled ?? []).find((t) => t?.actor instanceof ShinobiActor && t.actor.id !== ator.id);
+      if (outro) {
+        await CombatHud.show(outro.actor, { token: outro });
+        return;
+      }
+      await CombatHud.instance.close({ pelaSelecao: true });
+    }
   }
 
   setActor(actor) {
@@ -518,7 +592,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async close(options = {}) {
-    if (CombatHud.instance === this) CombatHud.instance = null;
+    if (CombatHud.instance === this) {
+      CombatHud.instance = null;
+      // v2.26.2 — fechar manualmente com o token selecionado dispensa
+      // o HUD para esse ator até a próxima mudança de seleção.
+      if (!options?.pelaSelecao && this.actor?.id) CombatHud.dispensadoPara = this.actor.id;
+    }
     return super.close(options);
   }
 
@@ -552,7 +631,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // Pontos Kami (H1 p. 59–61) — cada um vira um botão "Usar (N PK)".
       const nivelItem = i.system.nivel ?? 1;
       const efeitos = hijutsu
-        ? efeitosDoItemHijutsu(i.name).map((e) => ({
+        ? efeitosDoItemHijutsu(i.name).filter((e) => (e.acao ?? "") !== "Item").map((e) => ({
             id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
             custoChakra: e.custoChakra, fonte: e.fonte,
             // v2.26.0 — emblema do clã nas aptidões de clã (Uchiha/Uzumaki).
@@ -567,8 +646,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const semChakra = (this.queimarCalorias && temCorpulencia) ? (vitalidadeAtual < 2 * custo) : (chakraAtual < custo);
       return { id: i.id, name: i.name, custoChakra: custo, custoVitalidade: i.system.custoVitalidade ?? 0, semChakra, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (i.system.selos ?? true), nivel: nivelItem, efeitoId: i.system?.efeitoId ?? "", efeitos };
     };
+    // v2.26.2 — itens de PODER (poderId) não são roláveis: só os
+    // efeitos agrupados sob eles rolam. Sem isso o poder apareceria
+    // como "Katon — 1 Chakra".
     context.jutsus = [
-      ...(actor?.items.filter((i) => i.type === "jutsu") ?? []).map((i) => listarPoder(i, false)),
+      ...(actor?.items.filter((i) => i.type === "jutsu" && !(i.system?.poderId ?? "")) ?? []).map((i) => listarPoder(i, false)),
       ...(actor?.items.filter((i) => i.type === "hijutsu") ?? []).map((i) => listarPoder(i, true))
     ];
     // v2.2.0 — Confronto de Elementos (LB p. 90): só os 5 elementos
@@ -629,13 +711,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.pctVitalidade = pctRecurso(sys?.recursos?.vitalidade?.value ?? 0, sys?.recursos?.vitalidade?.max ?? 0);
     context.pctChakra = pctRecurso(sys?.recursos?.chakra?.value ?? 0, sys?.recursos?.chakra?.max ?? 0);
     context.pctAbsorcao = pctRecurso(sys?.recursos?.absorcao?.value ?? 0, sys?.recursos?.absorcao?.max ?? 0);
-    context.pctRecursoExtra = pctRecurso(sys?.recursos?.recursoExtra?.value ?? 0, sys?.recursos?.recursoExtra?.max ?? 0);
-    // v2.20.0 — Recursos extras gerenciáveis no HUD: todos os
-    // especiais ativos (max > 0, atrelados à fonte desde a v2.17.0)
-    // mais o Recurso Extra genérico quando tem nome. Cada um ganha
-    // botões −/+ (data-action="ajustarRecurso") — o débito ao usar
-    // as habilidades que os consomem já existia (ex.: PK no
-    // Shikigami no Mai); aqui o jogador também ajusta à mão.
+    // v2.20.0 — Recursos extras gerenciáveis no HUD: só os especiais
+    // previstos nos livros (ps/pk/senjutsu/kujaku/jiongu, atrelados à
+    // fonte desde a v2.17.0). O Recurso Extra genérico saiu na v2.26.2
+    // (escopo 1) — cada um ganha botões −/+ (data-action=
+    // "ajustarRecurso") — o débito ao usar as habilidades que os
+    // consomem já existia (ex.: PK no Shikigami no Mai); aqui o
+    // jogador também ajusta à mão.
     const nomesEspeciais = { ps: "SHINOBI.PontosSuika", pk: "SHINOBI.PontosKami", senjutsu: "SHINOBI.ChakraSenjutsu", kujaku: "SHINOBI.PontosKujaku", jiongu: "SHINOBI.CoracoesJiongu" };
     context.recursosExtras = ["ps", "pk", "senjutsu", "kujaku", "jiongu"]
       .filter((id) => (sys?.recursosEspeciais?.[id]?.max ?? 0) > 0)
@@ -643,10 +725,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         const r = sys.recursosEspeciais[id];
         return { id, chaveNome: nomesEspeciais[id], nome: null, atual: r.value ?? 0, max: r.max ?? 0, pct: pctRecurso(r.value ?? 0, r.max ?? 0), cor: null };
       });
-    if (sys?.recursos?.recursoExtra?.nome) {
-      const r = sys.recursos.recursoExtra;
-      context.recursosExtras.push({ id: "recursoExtra", chaveNome: null, nome: r.nome, atual: r.value ?? 0, max: r.max ?? 0, pct: pctRecurso(r.value ?? 0, r.max ?? 0), cor: r.cor ?? "#E74C3C" });
-    }
     context.difEsquiva = actor?.difEsquiva?.() ?? 9;
     // v2.15.0 — Golpear (LB p. 257, 263): a arma equipada na ficha
     // (uma corporal e uma à distância por vez) e o dano de arma que
@@ -776,7 +854,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.passoSeguroUsado = this.passoSeguroUsado;
     context.temSaqueRapido = typeof actor?.temAptidao === "function" ? actor.temAptidao("saqueRapido") : false;
     context.jutsusNinpou = typeof actor?.jutsus === "function"
-      ? actor.jutsus().filter((j) => (j.system?.danoBaseTipo ?? "").toLowerCase() === "ninpou").map((j) => ({ id: j.id, name: j.name, nivelUsado: j.system?.nivelUsado ?? 0 }))
+      ? actor.jutsus().filter((j) => !(j.system?.poderId ?? "") && (j.system?.danoBaseTipo ?? "").toLowerCase() === "ninpou").map((j) => ({ id: j.id, name: j.name, nivelUsado: j.system?.nivelUsado ?? 0 }))
       : [];
     // Testes que o líder pode pedir em Prestar Ajuda (LB p. 37): perícias,
     // atributos e habilidades de combate.
