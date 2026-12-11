@@ -1,24 +1,26 @@
 # Shinobi no Sho — Compêndio (módulo Foundry VTT v14)
 
 Compêndio do sistema **Shinobi no Sho** como pacote Foundry próprio
-(v1.0.2). Um repositório, dois pacotes: o sistema vive na raiz do
+(v1.0.3). Um repositório, dois pacotes: o sistema vive na raiz do
 repositório e o módulo vive em `compendium/` (a raiz do git é
 `sistema/`, então uma pasta irmã ficaria fora do repositório).
 
 ## O que tem aqui
 
-25 compêndios (321 entradas + 83 linhas de pasta), declarados em
+24 compêndios (318 entradas + 82 linhas de pasta), declarados em
 `module.json > packs` e organizados em pastas por `module.json >
 packFolders` (os mesmos nomes, pastas e conteúdos que o sistema tinha
 até a v2.26.2 — nenhuma entrada mudou de `_id`, nome, tipo ou
 conteúdo na separação), com pastas DENTRO dos compêndios (v1.0.2):
 
-- **Poderes Básicos** — `jutsus` (7 jutsus básicos) + 10 packs de
+- **Poderes Básicos** — `jutsus` (7 jutsus básicos) + 9 packs de
   poderes comuns (`poderes-ninpou`, `poderes-doton`, `poderes-fuuton`,
   `poderes-katon`, `poderes-raiton`, `poderes-suiton`,
-  `poderes-fuuinjutsu`, `poderes-iryou`, `poderes-rasengan`,
-  `poderes-magen`) — 74 efeitos + 10 itens de poder.
-- **Hijutsus** — um pack por livro: `hijutsus-livro-basico` (9),
+  `poderes-fuuinjutsu`, `poderes-iryou`, `poderes-rasengan`) — 58
+  efeitos + 9 itens de poder. O poder Magen (1 item + 16 efeitos)
+  vive no pack `hijutsus-livro-basico`, pasta "Magen" (v1.0.3).
+- **Hijutsus** — um pack por livro: `hijutsus-livro-basico` (9
+  hijutsus + o poder Magen e seus 16 efeitos na pasta "Magen"),
   `hijutsus-guia-avancado` (5), `hijutsus-hijutsus-4-1b` (6),
   `hijutsus-hijutsus-vol-2` (25) — 45 no total. Cada pack tem a pasta
   "Hijutsus" com uma subpasta por hijutsu, com o item dentro dela.
@@ -27,7 +29,7 @@ conteúdo na separação), com pastas DENTRO dos compêndios (v1.0.2):
   Técnicas", "Aptidões de Manobra", "Aptidões Shinobi"),
   `aptidoes-kugutsu` (6) na pasta "Kugutsu no Jutsu", `saika-ikki`
   (7).
-- **Equipamentos** — `armas` (45) em 16 pastas (Simples/Marciais →
+- **Equipamentos** — `armas` (42) em 15 pastas (Simples/Marciais →
   categoria), `armas-fogo` (6) em 2 pastas (Marciais → Fogo),
   `equipamentos` (10), `ferramentas-utilitarias` (10),
   `dispositivos-kugutsu` (20) na pasta "Kugutsu no Jutsu".
@@ -43,8 +45,7 @@ apareciam. Os `.db` continuam no repositório como fonte legível e
 testável (geradores `gerar-*.mjs` escrevem neles); o LevelDB é
 compilado por `compilar-packs-leveldb.mjs` (CLI oficial do Foundry) e
 verificado chave a chave contra o `.db`. Teste das pastas:
-`node ~/workspace/shinobi-no-sho/test-v2290-pastas.mjs` (1071
-asserções).
+`node ~/workspace/shinobi-no-sho/test-v1030.mjs`.
 
 Os 285 ícones vivem em `assets/icones/` e os `img` das entradas
 apontam para `modules/shinobi-no-sho-compendium/assets/icones/`. Os
@@ -78,7 +79,7 @@ obrigatório para não criar dependência circular.
   Se uma release do módulo virasse Latest sem o `system.json`
   anexado, o manifesto do sistema daria 404. Os `download` são por
   tag e imutáveis: módulo
-  `releases/download/compendium-v1.0.2/shinobi-no-sho-compendium-v1.0.2.zip`.
+  `releases/download/compendium-v1.0.3/shinobi-no-sho-compendium-v1.0.3.zip`.
   Tags do módulo: `compendium-vX.Y.Z` (as do sistema são `vX.Y.Z`).
 
 ## Regenerar os packs
@@ -91,6 +92,53 @@ Os packs são gerados pelos scripts `gerar-*.mjs` (fora do pacote, em
 `node ~/workspace/shinobi-no-sho/test-v2270.mjs` (220 asserções).
 
 ## Changelog
+
+### v1.0.3 — reorganização: dedup dos explosivos + Magen na pasta de hijutsus (2026-12-11)
+
+- **Dedup dos explosivos (pedido do usuário: tirar as repetições,
+  manter em Ferramentas).** Bomba Luminosa, Bomba de Fumaça e Tarja
+  Explosiva existiam 2 vezes cada: em `armas` (Tabela de Armas, LB
+  p. 137–139) e em `ferramentas-utilitarias` (regras de uso). Agora
+  existe **uma só entrada por item, em `ferramentas-utilitarias`**,
+  com a descrição mesclada: regras de uso + linha da Tabela de Armas
+  (Simples, Explosivo; dano; alcance da tabela; 6 itens/1 comp.;
+  preço 10 Ryos). Nada se perdeu: `_id`, `ferramentaId`, quantidade,
+  `danoArma` e `alcance` ("6 m" é o arremesso; "10 m de diâmetro" é
+  a área de efeito, já dita na descrição da ferramenta) continuam os
+  mesmos. As 3 cópias de `armas` foram removidas e a pasta
+  "Explosivo" (que ficou vazia) também: `armas` passa de 45 entradas
+  e 16 pastas para 42 e 15. `TABELA_ARMAS` e o catálogo de ferramentas
+  continuam intactos no `config.mjs` (o runtime usa os dois); o
+  filtro é só nos geradores (`gerar-armas.mjs` e
+  `gerar-ferramentas.mjs`), para a regeneração reproduzir o resultado.
+- **Magen na pasta de hijutsus (pedido do usuário: na pasta de
+  hijutsus, numa pasta chamada Magen como os outros).** O poder Magen
+  + 16 efeitos saíram do pack `poderes-magen` e foram para
+  `hijutsus-livro-basico`, dentro da pasta "Magen" (que já existia e
+  continha só o item do hijutsu). Os 17 documentos são byte-idênticos
+  aos antigos, salvo `folder` (pasta Magen) e `sort` (601000–602600,
+  logo após o item do hijutsu Magen, antes do Senjutsu): mesmos `_id`,
+  nomes, tipos e `img` (que continuam em
+  `assets/icones/poderes-comuns/`, válidos). O pack `poderes-magen`
+  deixa de existir: removido de `module.json` (packs e packFolders
+  "Poderes Básicos") e do repositório (`.db` + pasta LevelDB).
+  **Consequência conhecida:** as 17 entradas mudam de pack, então o
+  UUID de compêndio delas muda (a coleção muda; o `_id` é mantido).
+  Itens já arrastados para atores não são afetados (são cópias).
+  `PODERES_COMUNS` continua com o Magen no `config.mjs` (o runtime
+  usa `poderId: "magen"`); a mudança é só nos geradores
+  (`gerar-poderes-comuns.mjs` pula o Magen e apaga o `.db`;
+  `gerar-hijutsus.mjs` gera as 17 entradas no pack do Livro Básico).
+- **Contagens:** 25 → 24 packs; 321 → 318 entradas (só os 3
+  explosivos removidos; o Magen só mudou de pack); 83 → 82 pastas
+  (só a Explosivo removida). Nenhuma outra entrada mudou de `_id`,
+  nome, tipo ou pack (verificado por diff contra os `.db` anteriores:
+  os 21 `.db` não tocados estão byte-idênticos).
+- **Atualização:** basta **atualizar** o módulo pelo manifesto — desta
+  vez **não é preciso reinstalar**, porque o formato continua LevelDB
+  (a v1.0.2 exigiu reinstalação porque o formato mudou de NeDB para
+  LevelDB; aqui só o conteúdo dos packs mudou). Teste:
+  `test-v1030.mjs` (1074 asserções).
 
 ### v1.0.2 — correção: pastas dentro dos compêndios (2026-12-11)
 
