@@ -223,13 +223,49 @@
   font-weight: 700;
 }
 
-.shinobi-no-sho.sheet input[type="checkbox"] {
+/* v2.26.1 — Checkbox próprio da ficha e do HUD: o accent-color preto
+ * pintava o checkbox marcado inteiro de preto e o "✓" branco sumia
+ * em 20px (quadrado preto sólido). Agora: fundo branco, borda preta
+ * de 1px e marca de seleção desenhada no estado marcado — nunca o
+ * quadrado inteiro. O marcado-desabilitado mantém a marca visível. */
+.shinobi-no-sho.sheet input[type="checkbox"],
+.shinobi-no-sho.combat-hud input[type="checkbox"] {
+  appearance: none;
+  -webkit-appearance: none;
   width: 20px;
   height: 20px;
   min-height: 20px;
   min-width: 20px;
-  accent-color: var(--ficha-preto);
+  margin: 0;
+  padding: 0;
+  background: #fff;
+  border: 1px solid var(--ficha-preto, #111111);
+  border-radius: 0;
   flex: none;
+  cursor: pointer;
+  display: inline-grid;
+  place-content: center;
+}
+
+.shinobi-no-sho.sheet input[type="checkbox"]:checked::before,
+.shinobi-no-sho.combat-hud input[type="checkbox"]:checked::before {
+  content: "";
+  width: 14px;
+  height: 14px;
+  background: var(--ficha-preto, #111111);
+  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+
+.shinobi-no-sho.sheet input[type="checkbox"]:disabled,
+.shinobi-no-sho.combat-hud input[type="checkbox"]:disabled {
+  cursor: default;
+  opacity: 1;
+}
+
+.shinobi-no-sho.sheet input[type="checkbox"]:focus-visible,
+.shinobi-no-sho.combat-hud input[type="checkbox"]:focus-visible {
+  outline: 2px solid var(--ficha-preto, #111111);
+  outline-offset: 1px;
 }
 
 /* Rótulo de campo: negrito, caixa alta, acima do campo (planilha). */
