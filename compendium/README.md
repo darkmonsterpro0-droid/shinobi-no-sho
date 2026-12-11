@@ -1,7 +1,7 @@
 # Shinobi no Sho — Compêndio (módulo Foundry VTT v14)
 
 Compêndio do sistema **Shinobi no Sho** como pacote Foundry próprio
-(v1.0.0). Um repositório, dois pacotes: o sistema vive na raiz do
+(v1.0.1). Um repositório, dois pacotes: o sistema vive na raiz do
 repositório e o módulo vive em `compendium/` (a raiz do git é
 `sistema/`, então uma pasta irmã ficaria fora do repositório).
 
@@ -60,7 +60,7 @@ obrigatório para não criar dependência circular.
   Se uma release do módulo virasse Latest sem o `system.json`
   anexado, o manifesto do sistema daria 404. Os `download` são por
   tag e imutáveis: módulo
-  `releases/download/compendium-v1.0.0/shinobi-no-sho-compendium-v1.0.0.zip`.
+  `releases/download/compendium-v1.0.1/shinobi-no-sho-compendium-v1.0.1.zip`.
   Tags do módulo: `compendium-vX.Y.Z` (as do sistema são `vX.Y.Z`).
 
 ## Regenerar os packs
@@ -71,3 +71,17 @@ Os packs são gerados pelos scripts `gerar-*.mjs` (fora do pacote, em
 `integrar-icones.py` (originais 1600×1600 em `icones/`, otimizados
 256×256 em `sistema/compendium/assets/icones/`). Teste:
 `node ~/workspace/shinobi-no-sho/test-v2270.mjs` (220 asserções).
+
+## Changelog
+
+### v1.0.1 — correção (2026-12-11)
+
+- **Os 25 packs passam a declarar `"system": "shinobi-no-sho"` em
+  `module.json`.** O Foundry v14 exige esse campo para packs de Actor
+  e Item em módulos — sem ele, o módulo falhava na validação ao
+  instalar ("The Compendium pack ... must declare the \"system\" upon
+  which it depends") e o sistema não conseguia instalar a dependência
+  automaticamente. Nos `system.json` até a v2.26.2 o campo não era
+  necessário (os packs pertenciam ao próprio sistema), por isso o erro
+  só apareceu depois da separação do compêndio em módulo na v2.27.0.
+  Nenhuma entrada mudou de conteúdo; só o manifesto.

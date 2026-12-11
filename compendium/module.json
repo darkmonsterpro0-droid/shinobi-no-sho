@@ -9,7 +9,7 @@
     "verified": 14
   },
   "description": "Compêndio do Shinobi no Sho para Foundry VTT v14 — os 25 compêndios do sistema (321 entradas + 23 pastas): 10 poderes comuns + 7 jutsus básicos, 45 hijutsus por livro, 55 aptidões de combate + 6 de Kugutsu + 7 Saika Ikki, 45 armas + 6 armas de fogo + 10 equipamentos + 10 ferramentas utilitárias + 20 dispositivos Kugutsu, 23 espécies de Kuchiyose e 3 marionetes de exemplo. Requer o sistema Shinobi no Sho v2.27.0 ou superior (o módulo sozinho não joga: os tipos de documento vivem no sistema). Atualizações do compêndio saem por aqui, sem reinstalar o sistema.",
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/compendium-v1.0.0/shinobi-no-sho-compendium-v1.0.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/compendium-v1.0.1/shinobi-no-sho-compendium-v1.0.1.zip",
   "id": "shinobi-no-sho-compendium",
   "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
   "packFolders": [
@@ -107,130 +107,155 @@
     {
       "label": "Jutsus",
       "name": "jutsus",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Ninpou (Poderes Comuns)",
       "name": "poderes-ninpou",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Doton (Poderes Comuns)",
       "name": "poderes-doton",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Fuuton (Poderes Comuns)",
       "name": "poderes-fuuton",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Katon (Poderes Comuns)",
       "name": "poderes-katon",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Raiton (Poderes Comuns)",
       "name": "poderes-raiton",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Suiton (Poderes Comuns)",
       "name": "poderes-suiton",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Fuuinjutsu (Poderes Comuns)",
       "name": "poderes-fuuinjutsu",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Iryou Ninjutsu (Poderes Comuns)",
       "name": "poderes-iryou",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Rasengan (Poderes Comuns)",
       "name": "poderes-rasengan",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Magen (Poderes Comuns)",
       "name": "poderes-magen",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Equipamentos",
       "name": "equipamentos",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Tabela de Armas (Livro Básico p. 137–138)",
       "name": "armas",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Hijutsus — Livro Básico 4.1.b",
       "name": "hijutsus-livro-basico",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Hijutsus — Guia Avançado (10 Anos)",
       "name": "hijutsus-guia-avancado",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Hijutsus — Livro de Hijutsus 4.1.b",
       "name": "hijutsus-hijutsus-4-1b",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Hijutsus — Livro de Hijutsus Vol 2 (2026)",
       "name": "hijutsus-hijutsus-vol-2",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Aptidões de Combate",
       "name": "aptidoes-combate",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Armas de Fogo",
       "name": "armas-fogo",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Saika Ikki",
       "name": "saika-ikki",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Ferramentas Utilitárias",
       "name": "ferramentas-utilitarias",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Espécies de Kuchiyose",
       "name": "kuchiyose",
-      "type": "Actor"
+      "type": "Actor",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Marionetes (exemplos)",
       "name": "kugutsu",
-      "type": "Actor"
+      "type": "Actor",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Aptidões de Kugutsu",
       "name": "aptidoes-kugutsu",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     },
     {
       "label": "Dispositivos Kugutsu",
       "name": "dispositivos-kugutsu",
-      "type": "Item"
+      "type": "Item",
+      "system": "shinobi-no-sho"
     }
   ],
   "title": "Shinobi no Sho — Compêndio",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "1.0.0"
+  "version": "1.0.1"
 }
