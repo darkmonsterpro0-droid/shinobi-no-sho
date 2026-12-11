@@ -1,6 +1,8 @@
 {{!-- templates/actor-sheet.hbs — Ficha de personagem (Livro Básico 4.1.b) --}}
 <form class="shinobi-sheet {{actor.type}}" autocomplete="off">
   <div class="sheet-titulo">Shinobi no Sho</div>
+  {{!-- v2.27.0 — Sem o módulo do compêndio, a ficha avisa (o resto funciona, só o arrastar do compêndio não). --}}
+  {{#if compendioAusente}}<p class="aviso" role="alert">{{localize "SHINOBI.CompendioAusente"}}</p>{{/if}}
   <header class="sheet-header">
     {{!-- v2.19.0 — Retrato e token no MESMO espaço (ref. D&D 5e: a ficha
       alterna entre retrato e token): um só botão de imagem (80×80;

@@ -18,19 +18,20 @@
  *   está implementado.
  * - Todo o resto do Vol. 2 e do Hijutsus 4.1.b é adição/complemento.
  *   v0.4.0 (Hijutsu): o catálogo completo vive em HIJUTSU_DETALHES e
- *   CLA_DETALHES abaixo, e os itens de hijutsu vivem no compêndio
- *   packs/hijutsus.db. REGRA DESTE INCREMENTO (correção do usuário):
+ *   CLA_DETALHES abaixo, e os itens de hijutsu vivem no módulo do compêndio
+ *   (compendium/packs/hijutsus-*.db, um por livro). REGRA DESTE INCREMENTO (correção do usuário):
  *   só entram regras que ESTÃO nos livros ou na planilha. Tudo que
  *   não consta fica em `todo` com a fonte do que falta — nunca com
  *   chute ou aproximação, e o campo fica vazio/desabilitado.
  * - v1.3.0 (Ferramentas Shinobi Utilitárias): o catálogo completo vive
  *   em FERRAMENTAS_UTILITARIAS abaixo (9 da lista GAS p. 59 + Tampões
  *   de Ouvido da tabela GAS p. 70), e os itens de ferramenta vivem no
- *   compêndio packs/ferramentas-utilitarias.db. Os TODOs de Arremessador
+ *   módulo do compêndio (compendium/packs/ferramentas-utilitarias.db). Os TODOs de Arremessador
  *   de Utilitários e Utilitarista Rápido foram limpos; o de Arremessador
  *   Eficiente já estava vazio — a regra vive em `minimoProjeteis()`.
  *   APTIDOES_COMBATE abaixo (32 do LB + 13 novas do GAS), e os itens
- *   de aptidão vivem no compêndio packs/aptidoes-combate.db. As 10
+ *   de aptidão vivem no módulo do compêndio
+ *   (compendium/packs/aptidoes-combate.db). As 10
  *   aptidões marcadas com `*` no GAS são REVISÕES e substituem o
  *   texto do LB (regra do Guia, p. 7); o campo `revisao` marca isso
  *   e `fonte` traz as duas referências. Pré-requisitos são dados
@@ -54,6 +55,23 @@ export { EFEITOS_HIJUTSU, EFEITOS_CLA };
 
 /** LB p. 253. Roll data: @atributos.agi.valor e @pericias.prontidao.valor. */
 export const INITIATIVE_FORMULA = "1d8 + @atributos.agi.valor + @pericias.prontidao.valor";
+
+// v2.27.0 — O compêndio vive no módulo próprio "Shinobi no Sho —
+// Compêndio" (pacote separado, mesmo repositório): os 25 packs e os
+// 285 ícones saíram do sistema. O sistema declara o módulo como
+// obrigatório (system.json > relationships.requires); sem ele, os
+// compêndios não existem no mundo e o arrastar do compêndio não
+// funciona — o sistema avisa e segue funcionando (ver main.mjs).
+export const COMPENDIUM_ID = "shinobi-no-sho-compendium";
+export const COMPENDIUM_MANIFEST_URL = "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json";
+export const COMPENDIUM_MIN_VERSION = "1.0.0";
+
+/** v2.27.0 — true quando o módulo do compêndio está ativo no mundo.
+ * Recebe um objeto no formato de `game` (para testar sem o Foundry);
+ * sem `game` (import fora do Foundry), retorna false. */
+export function compendioDisponivel(jogo = globalThis.game) {
+  return jogo?.modules?.get(COMPENDIUM_ID)?.active === true;
+}
 
 /** Recursos do personagem. LB p. 258–260: só Vitalidade e Chakra existem.
  *  Stamina NÃO CONSTA no livro (LB §7.5) e foi removido. */
@@ -1147,7 +1165,7 @@ export function penalidadeArmaduraEfetiva(armaduraOuNome, temUsarArmadurasPesada
  * v2.9.0 — Equipamentos especiais transcritos nos livros (TODOs fechados):
  * Armadura a Vapor (Gobi, H1 p. 42–43), Soprador de Bolhas (Rokubi,
  * H1 p. 46) e Bastão de Yagura (H2 p. 136). Entram no compêndio
- * `packs/equipamentos.db` pelo gerador `gerar-armadura-samurai.mjs`
+ * `compendium/packs/equipamentos.db` pelo gerador `gerar-armadura-samurai.mjs`
  * (que gera também a Armadura de Batalha Samurai).
  * Campos: como o schema EquipamentoData (item.mjs) — descricao, tipo,
  * categoria, preco, danoArma, alcance, compartimentos, absorcao,
@@ -1280,7 +1298,7 @@ export const JUTSUS_BASICOS = [
  *
  * Divisão por livro (v2.4.0): cada poder/efeito traz livro + página.
  * Os 7 jutsus básicos (LB p. 123–125) NÃO estão aqui: já têm
- * compêndio próprio (packs/jutsus.db, v2.6.0).
+ * compêndio próprio no módulo (compendium/packs/jutsus.db, v2.6.0).
  *
  * Campos de cada efeito:
  * - dano: "comum" (dano comum do poder), "2xNivel", "2porProjetil",

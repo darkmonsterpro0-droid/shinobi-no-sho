@@ -104,10 +104,19 @@ Hooks.once("init", () => {
 
 Hooks.once("setup", () => {
   // API pública do sistema (para macros e outros módulos).
-  game.system.shinobi = { CombatHud, config: CONFIG_SNS };
+  game.system.shinobi = { CombatHud, config: CONFIG_SNS, compendioDisponivel: CONFIG_SNS.compendioDisponivel };
 });
 
 Hooks.once("ready", () => {
+  // v2.27.0 — O compêndio vive no módulo próprio "Shinobi no Sho —
+  // Compêndio" (obrigatório desde a v2.27.0): sem ele, os 25 compêndios
+  // não existem no mundo e o arrastar do compêndio não funciona. Aviso
+  // só ao mestre (só ele instala o módulo), uma vez por abertura do
+  // mundo; a ficha também mostra o aviso (banner) para todo mundo.
+  if (game.user?.isGM && !CONFIG_SNS.compendioDisponivel()) {
+    ui.notifications.warn("Shinobi no Sho | Módulo do compêndio ausente: instale o módulo \"Shinobi no Sho — Compêndio\" (mesmo repositório do sistema) para ter os compêndios de poderes, aptidões, armas e hijutsus. Sem ele, o sistema funciona, mas não dá para arrastar do compêndio.", { permanent: true });
+  }
+
   // v2.26.2 — Migração dos poderes (escopo 7): atores antigos com
   // efeitos arrastados ganham o item de poder correspondente (nível =
   // maior nivelUsado do grupo) e as técnicas ganhas são sincronizadas

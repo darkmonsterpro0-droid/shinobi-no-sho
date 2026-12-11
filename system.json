@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Shinobi no Sho para Foundry VTT v14 — v2.26.0: funcionalidades extras de cada item automatizadas (Tabela de Armas completa com as 12 armas da LB p. 139, crítico da arma + Crítico Aprimorado com Especialista, pré-requisitos de atributo como avisos, penalidade de alcance, arma longa dobra o CC, manobras sem penalidade derivadas da arma, Daisho e as 6 armaduras do Livro Básico com vestir/absorção/penalidade) + emblemas dos clãs Uchiha (leque) e Uzumaki (espiral) nas aptidões de clã + ícones dos 45 hijutsus revisados (4 refeitos: Hibon Ninpou, Tensai, Gorudogumo, Daikiga). v2.26.1: botões \"Abrir compêndio\" removidos da ficha (os compêndios continuam acessíveis pela barra lateral de Compendium do Foundry). v2.26.2: correção e reorganização — sem pré-requisito de clã para aptidões (o mestre administra; ativação por clã e aviso clã/hijutsu mantidos); aba Configurações e recurso extra genérico removidos (Recuperação Acelerada foi para a Identidade); NC só editável pelo mestre (botão Subir NC removido); Poderes agrupados por poder com diálogo de editar (arrastar o poder, PP = nível do poder, LB p. 84) e dois modelos (efeitos escolhidos × técnicas ganhas por nível, LB p. 85); hijutsu sem Rolar/descrição/bloco de efeitos (só o ativador); Poderes divididos em Comuns e de Clã/Hijutsu (Sharingan é aptidão, não poder — LB p. 180–181); Aptidões agrupadas por categoria do livro com tooltip de descrição breve; Armas agrupadas por classe e categoria; cabeçalho da ficha alinhado (container query); HUD abre ao selecionar o token; ficha de item e botões da janela arrumados.",
+  "description": "v2.27.0: compêndio separado em módulo próprio \"Shinobi no Sho — Compêndio\" (v1.0.0, obrigatório): os 25 compêndios (321 entradas) e os 285 ícones saíram do sistema — instale o módulo junto (o sistema pede na instalação); sem ele, o sistema avisa ao abrir o mundo/ficha e segue funcionando, sem o arrastar do compêndio. Shinobi no Sho para Foundry VTT v14 — v2.26.0: funcionalidades extras de cada item automatizadas (Tabela de Armas completa com as 12 armas da LB p. 139, crítico da arma + Crítico Aprimorado com Especialista, pré-requisitos de atributo como avisos, penalidade de alcance, arma longa dobra o CC, manobras sem penalidade derivadas da arma, Daisho e as 6 armaduras do Livro Básico com vestir/absorção/penalidade) + emblemas dos clãs Uchiha (leque) e Uzumaki (espiral) nas aptidões de clã + ícones dos 45 hijutsus revisados (4 refeitos: Hibon Ninpou, Tensai, Gorudogumo, Daikiga). v2.26.1: botões \"Abrir compêndio\" removidos da ficha (os compêndios continuam acessíveis pela barra lateral de Compendium do Foundry). v2.26.2: correção e reorganização — sem pré-requisito de clã para aptidões (o mestre administra; ativação por clã e aviso clã/hijutsu mantidos); aba Configurações e recurso extra genérico removidos (Recuperação Acelerada foi para a Identidade); NC só editável pelo mestre (botão Subir NC removido); Poderes agrupados por poder com diálogo de editar (arrastar o poder, PP = nível do poder, LB p. 84) e dois modelos (efeitos escolhidos × técnicas ganhas por nível, LB p. 85); hijutsu sem Rolar/descrição/bloco de efeitos (só o ativador); Poderes divididos em Comuns e de Clã/Hijutsu (Sharingan é aptidão, não poder — LB p. 180–181); Aptidões agrupadas por categoria do livro com tooltip de descrição breve; Armas agrupadas por classe e categoria; cabeçalho da ficha alinhado (container query); HUD abre ao selecionar o token; ficha de item e botões da janela arrumados.",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.26.2/shinobi-no-sho-v2.26.2.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.27.0/shinobi-no-sho-v2.27.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -62,224 +62,6 @@
     }
   ],
   "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/system.json",
-  "packFolders": [
-    {
-      "name": "Livros",
-      "sorting": "a",
-      "color": "#1F4E79",
-      "packs": [],
-      "folders": [
-        {
-          "name": "Hijutsus",
-          "sorting": "a",
-          "color": "#1F4E79",
-          "packs": [
-            "hijutsus-livro-basico",
-            "hijutsus-guia-avancado",
-            "hijutsus-hijutsus-4-1b",
-            "hijutsus-hijutsus-vol-2"
-          ],
-          "folders": []
-        },
-        {
-          "name": "Poderes Básicos",
-          "sorting": "a",
-          "color": "#1F4E79",
-          "packs": [
-            "jutsus",
-            "poderes-ninpou",
-            "poderes-doton",
-            "poderes-fuuton",
-            "poderes-katon",
-            "poderes-raiton",
-            "poderes-suiton",
-            "poderes-fuuinjutsu",
-            "poderes-iryou",
-            "poderes-rasengan",
-            "poderes-magen"
-          ],
-          "folders": []
-        }
-      ]
-    },
-    {
-      "name": "Aptidões",
-      "sorting": "a",
-      "color": "#38761D",
-      "packs": [],
-      "folders": [
-        {
-          "name": "Aptidões de Combate",
-          "sorting": "a",
-          "color": "#38761D",
-          "packs": [
-            "aptidoes-combate"
-          ],
-          "folders": []
-        },
-        {
-          "name": "Aptidões de Técnica",
-          "sorting": "a",
-          "color": "#38761D",
-          "packs": [
-            "aptidoes-kugutsu",
-            "saika-ikki"
-          ],
-          "folders": []
-        }
-      ]
-    },
-    {
-      "name": "Equipamentos",
-      "sorting": "a",
-      "color": "#595959",
-      "packs": [
-        "armas",
-        "armas-fogo",
-        "equipamentos",
-        "ferramentas-utilitarias"
-      ],
-      "folders": []
-    },
-    {
-      "name": "Invocações e Marionetes",
-      "sorting": "a",
-      "color": "#E69138",
-      "packs": [
-        "dispositivos-kugutsu",
-        "kuchiyose",
-        "kugutsu"
-      ],
-      "folders": []
-    }
-  ],
-  "packs": [
-    {
-      "label": "Jutsus",
-      "name": "jutsus",
-      "type": "Item"
-    },
-    {
-      "label": "Ninpou (Poderes Comuns)",
-      "name": "poderes-ninpou",
-      "type": "Item"
-    },
-    {
-      "label": "Doton (Poderes Comuns)",
-      "name": "poderes-doton",
-      "type": "Item"
-    },
-    {
-      "label": "Fuuton (Poderes Comuns)",
-      "name": "poderes-fuuton",
-      "type": "Item"
-    },
-    {
-      "label": "Katon (Poderes Comuns)",
-      "name": "poderes-katon",
-      "type": "Item"
-    },
-    {
-      "label": "Raiton (Poderes Comuns)",
-      "name": "poderes-raiton",
-      "type": "Item"
-    },
-    {
-      "label": "Suiton (Poderes Comuns)",
-      "name": "poderes-suiton",
-      "type": "Item"
-    },
-    {
-      "label": "Fuuinjutsu (Poderes Comuns)",
-      "name": "poderes-fuuinjutsu",
-      "type": "Item"
-    },
-    {
-      "label": "Iryou Ninjutsu (Poderes Comuns)",
-      "name": "poderes-iryou",
-      "type": "Item"
-    },
-    {
-      "label": "Rasengan (Poderes Comuns)",
-      "name": "poderes-rasengan",
-      "type": "Item"
-    },
-    {
-      "label": "Magen (Poderes Comuns)",
-      "name": "poderes-magen",
-      "type": "Item"
-    },
-    {
-      "label": "Equipamentos",
-      "name": "equipamentos",
-      "type": "Item"
-    },
-    {
-      "label": "Tabela de Armas (Livro Básico p. 137–138)",
-      "name": "armas",
-      "type": "Item"
-    },
-    {
-      "label": "Hijutsus — Livro Básico 4.1.b",
-      "name": "hijutsus-livro-basico",
-      "type": "Item"
-    },
-    {
-      "label": "Hijutsus — Guia Avançado (10 Anos)",
-      "name": "hijutsus-guia-avancado",
-      "type": "Item"
-    },
-    {
-      "label": "Hijutsus — Livro de Hijutsus 4.1.b",
-      "name": "hijutsus-hijutsus-4-1b",
-      "type": "Item"
-    },
-    {
-      "label": "Hijutsus — Livro de Hijutsus Vol 2 (2026)",
-      "name": "hijutsus-hijutsus-vol-2",
-      "type": "Item"
-    },
-    {
-      "label": "Aptidões de Combate",
-      "name": "aptidoes-combate",
-      "type": "Item"
-    },
-    {
-      "label": "Armas de Fogo",
-      "name": "armas-fogo",
-      "type": "Item"
-    },
-    {
-      "label": "Saika Ikki",
-      "name": "saika-ikki",
-      "type": "Item"
-    },
-    {
-      "label": "Ferramentas Utilitárias",
-      "name": "ferramentas-utilitarias",
-      "type": "Item"
-    },
-    {
-      "label": "Espécies de Kuchiyose",
-      "name": "kuchiyose",
-      "type": "Actor"
-    },
-    {
-      "label": "Marionetes (exemplos)",
-      "name": "kugutsu",
-      "type": "Actor"
-    },
-    {
-      "label": "Aptidões de Kugutsu",
-      "name": "aptidoes-kugutsu",
-      "type": "Item"
-    },
-    {
-      "label": "Dispositivos Kugutsu",
-      "name": "dispositivos-kugutsu",
-      "type": "Item"
-    }
-  ],
   "primaryTokenAttribute": "recursos.vitalidade",
   "secondaryTokenAttribute": "recursos.chakra",
   "socket": false,
@@ -288,5 +70,18 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.26.2"
+  "version": "2.27.0",
+  "relationships": {
+    "requires": [
+      {
+        "id": "shinobi-no-sho-compendium",
+        "type": "module",
+        "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
+        "compatibility": {
+          "minimum": "1.0.0",
+          "verified": "1.0.0"
+        }
+      }
+    ]
+  }
 }

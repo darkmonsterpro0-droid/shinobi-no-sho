@@ -28,7 +28,8 @@ import {
   RECURSOS_ESPECIAIS, limitePoderPericia,
   EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome, textoEfeito,
   ACOES_SOCIAIS_YIN_YANG,
-  OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores
+  OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores,
+  compendioDisponivel
 } from "../config.mjs";
 
 // v2.24.0 — Botão "HUD de Combate" no cabeçalho da ficha: o HUD
@@ -123,6 +124,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.26.2 — o NC só é editável pelo mestre (o input fica
     // desabilitado para não-mestres; o bloqueio vive em _preUpdate).
     context.isGM = game.user?.isGM ?? false;
+    // v2.27.0 — sem o módulo do compêndio, a ficha mostra o aviso
+    // (o arrastar do compêndio não funciona; o resto funciona).
+    context.compendioAusente = !compendioDisponivel();
     context.tab = this._tab;
     context.config = {
       atributos: ATRIBUTOS, habilidades: HABILIDADES_COMBATE, pericias: PERICIAS,
@@ -509,7 +513,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v1.7.0 — Kugutsu (H2 p. 85–103; planilha, aba KUGUTSU): exemplos
     // do livro, resumo do marionetista, marionetes vinculadas e
     // validação (só avisa, nunca bloqueia). Desde a v2.16.0 o catálogo
-    // de dispositivos vive no compêndio (packs/dispositivos-kugutsu.db)
+    // de dispositivos vive no módulo do compêndio (compendium/packs/dispositivos-kugutsu.db)
     // — a ficha não expõe mais a lista (o fluxo é arrastar do compêndio).
     context.eMarionete = this.actor.type === "marionete";
     context.marionetesExemplo = MARIONETES_EXEMPLO;
