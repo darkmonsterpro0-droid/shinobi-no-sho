@@ -80,10 +80,11 @@ export class EquipamentoData extends BaseItemData {
      * Absorção e penalidade da armadura (LB p. 135–136, tabela p. 139):
      * absorção = pontos extras de Vitalidade; penalidade aplica-se em
      * Esquiva e testes de Agilidade, Acrobacia, Atletismo, Escapar e
-     * Furtividade — o jogador aplica via "Outro" (negativo) nas
-     * perícias/habilidade, porque a armadura vestida não é ligada
-     * automaticamente (TODO). A absorção VESTIDA é copiada manualmente
-     * para system.recursos.absorcao na ficha (TODO: ligar os dois).
+     * Furtividade. v2.26.0 — a armadura VESTIDA (`vestida`) é ligada
+     * automaticamente por ShinobiActor.vestirArmadura(): a absorção vai
+     * para system.recursos.absorcao (máx. e valor) e a penalidade entra
+     * em habilidadeEfetiva ("esq"), precisaoAtributo ("agi") e
+     * periciaEfetiva (perícias com `armadura: true`).
      */
     schema.absorcao = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
     schema.penalidade = new fields.NumberField({ required: true, integer: true, initial: 0, min: -9, max: 0 });
@@ -109,6 +110,14 @@ export class EquipamentoData extends BaseItemData {
      * campo — o schema dá `false` como inicial, então nada quebra.
      */
     schema.equipada = new fields.BooleanField({ required: true, initial: false });
+    /**
+     * v2.26.0 — Armadura vestida (LB p. 135–136): uma só por vez. Quando
+     * marcada, a absorção do item vai para `recursos.absorcao` e a
+     * penalidade vale em Esquiva/Agilidade/Acrobacia/Atletismo/Escapar/
+     * Furtividade (ver ShinobiActor.vestirArmadura()). Atores antigos
+     * não têm o campo — o schema dá `false` como inicial, nada quebra.
+     */
+    schema.vestida = new fields.BooleanField({ required: true, initial: false });
     /**
      * v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
      * LB p. 130, 134–135). `ferramentaId` liga o item ao catálogo

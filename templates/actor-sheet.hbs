@@ -499,7 +499,7 @@
     <p class="ajuda"><strong>{{claDetalhe.nome}}</strong> ({{claDetalhe.fonte}}){{#if claDetalhe.hijutsu}} — Hijutsu: {{claDetalhe.hijutsu}}{{/if}}{{#if claDetalhe.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{claDetalhe.todo}}</em>{{/if}}</p>
     {{#if claEfeitos.length}}
     <details class="ajuda"><summary>{{localize "SHINOBI.Efeitos"}} do clã ({{claEfeitos.length}})</summary>
-    <ul class="item-list">{{#each claEfeitos as |e|}}<li class="item"><span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>{{/each}}</ul>
+    <ul class="item-list">{{#each claEfeitos as |e|}}<li class="item">{{#if e.img}}<img class="efeito-emblema" src="{{e.img}}" alt="">{{/if}}<span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>{{/each}}</ul>
     </details>
     {{/if}}
     {{!-- v2.17.0 — recurso do clã (Kujaku ← Hoshigakure, H2 p. 15–16) e extras com sinal do clã (Kikaichuu ← Aburame; Pontos de Saúde Kujaku ← Hoshigakure; Elemento Suiton ← clã Suiton). --}}
@@ -548,7 +548,7 @@
         </li>
         {{#if h.efeitos.length}}
         <li class="ajuda"><details><summary>{{localize "SHINOBI.Efeitos"}} ({{h.efeitos.length}})</summary>
-        <ul class="item-list">{{#each h.efeitos as |e|}}<li class="item"><span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}{{#if e.custoVitalidade}} · {{e.custoVitalidade}} Vit{{/if}} · {{e.fonte}}</span></li>{{/each}}</ul>
+        <ul class="item-list">{{#each h.efeitos as |e|}}<li class="item">{{#if e.img}}<img class="efeito-emblema" src="{{e.img}}" alt="">{{/if}}<span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}{{#if e.custoVitalidade}} · {{e.custoVitalidade}} Vit{{/if}} · {{e.fonte}}</span></li>{{/each}}</ul>
         </details></li>
         {{#if h.efeitosAcima.length}}<li class="ajuda"><em>{{localize "SHINOBI.EfeitosAcimaNivel"}}: {{#each h.efeitosAcima as |e|}}{{e.nome}} (Nv {{e.nivel}}){{#unless @last}}, {{/unless}}{{/each}}</em></li>{{/if}}
         {{/if}}
@@ -637,6 +637,11 @@
         <li class="item" data-item-id="{{e.item.id}}">
           <span class="item-nome">{{e.item.name}}</span>
           <span class="item-custo">× {{e.item.system.quantidade}} · {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{#if e.resumo.penalidade}} · {{localize "SHINOBI.Penalidade"}} {{e.resumo.penalidade}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          {{!-- v2.26.0 — Vestir armadura (LB p. 135–136): uma só por vez; liga a absorção ao recurso e aplica a penalidade. --}}
+          <label class="equipar">
+            <input type="checkbox" data-action="vestirArmadura" data-item-id="{{e.item.id}}" {{checked e.item.system.vestida}} aria-label="{{localize "SHINOBI.Vestida"}}: {{e.item.name}}" />
+            {{localize "SHINOBI.Vestida"}}
+          </label>
           <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
           <button type="button" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
         </li>

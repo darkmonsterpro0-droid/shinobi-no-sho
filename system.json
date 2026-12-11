@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Shinobi no Sho para Foundry VTT v14 — v2.25.0: Poderes Comuns separados por poder (10 packs, um por poder, para arrastar os efeitos de acordo com os níveis) + 267 ícones integrados aos compêndios (265 gerados + Ataque Poderoso e Golpe Atemi, otimizados para 256×256); nenhuma regra muda, só organização dos compêndios e imagens.",
+  "description": "Shinobi no Sho para Foundry VTT v14 — v2.26.0: funcionalidades extras de cada item automatizadas (Tabela de Armas completa com as 12 armas da LB p. 139, crítico da arma + Crítico Aprimorado com Especialista, pré-requisitos de atributo como avisos, penalidade de alcance, arma longa dobra o CC, manobras sem penalidade derivadas da arma, Daisho e as 6 armaduras do Livro Básico com vestir/absorção/penalidade) + emblemas dos clãs Uchiha (leque) e Uzumaki (espiral) nas aptidões de clã + ícones dos 45 hijutsus revisados (4 refeitos: Hibon Ninpou, Tensai, Gorudogumo, Daikiga).",
   "documentTypes": {
     "Actor": {
       "npc": {
@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.25.0/shinobi-no-sho-v2.25.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.26.0/shinobi-no-sho-v2.26.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -288,5 +288,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.25.0"
+  "version": "2.26.0"
 }

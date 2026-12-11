@@ -691,6 +691,14 @@
   font-weight: 700;
 }
 
+/* v2.26.0 — Emblema do clã nas aptidões de clã (ficha e HUD). */
+.shinobi-no-sho.sheet .efeito-emblema,
+.shinobi-no-sho.combat-hud .efeito-emblema {
+  width: 24px;
+  height: 24px;
+  flex: 0 0 auto;
+}
+
 .shinobi-no-sho.sheet .item-custo {
   color: var(--ficha-mudo);
   font-size: 0.85rem;

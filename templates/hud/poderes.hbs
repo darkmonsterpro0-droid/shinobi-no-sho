@@ -72,7 +72,7 @@
       </li>
       {{#if jutsu.efeitos.length}}
       <li class="ajuda"><details><summary>{{localize "SHINOBI.Efeitos"}} ({{jutsu.efeitos.length}})</summary>
-      <ul class="item-list">{{#each jutsu.efeitos as |e|}}<li class="item"><span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>
+      <ul class="item-list">{{#each jutsu.efeitos as |e|}}<li class="item">{{#if e.img}}<img class="efeito-emblema" src="{{e.img}}" alt="">{{/if}}<span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>
       {{!-- v2.20.0 — Sub-efeitos Kami Ninpou com custo em Pontos Kami
            (H1 p. 59–61): cada um vira um botão "Usar (N PK)". --}}
       {{#each e.custosPk as |s|}}<li class="item"><span class="item-nome">{{s.nome}}</span><span class="item-custo">{{s.acao}} · {{s.custoPk}} PK</span><button type="button" data-action="usarEfeitoPk" data-efeito-id="{{e.id}}" data-sub-id="{{s.id}}">{{localize "SHINOBI.Usar"}} ({{s.custoPk}} PK)</button></li>{{/each}}

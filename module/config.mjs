@@ -94,7 +94,10 @@ export const HABILIDADES_COMBATE = [
  * treinada: só pode ser usada com pelo menos 1 ponto gasto.
  * Venefício é [x][x]: não pode ser comprada em nenhum nível, salvo com a
  * aptidão Químico (requer Inteligência 8).
- * armadura: sofre penalidade de armadura (Acrobacia, Atletismo, Furtividade).
+ * armadura: sofre penalidade de armadura (LB p. 135–136: Acrobacia,
+ * Atletismo, Escapar e Furtividade — v2.26.0 corrige Escapar, que
+ * estava false; a Esquiva e os testes de Agilidade entram por
+ * habilidadeEfetiva/precisaoAtributo).
  */
 export const PERICIAS = [
   { id: "acrobacia", nome: "Acrobacia", atributo: "agi", treinada: false, armadura: true },
@@ -104,7 +107,7 @@ export const PERICIAS = [
   { id: "concentracao", nome: "Concentração", atributo: "int", treinada: false, armadura: false },
   { id: "cultura", nome: "Cultura", atributo: "int", treinada: false, armadura: false },
   { id: "disfarces", nome: "Disfarces", atributo: "per", treinada: false, armadura: false },
-  { id: "escapar", nome: "Escapar", atributo: "des", treinada: false, armadura: false },
+  { id: "escapar", nome: "Escapar", atributo: "des", treinada: false, armadura: true },
   { id: "furtividade", nome: "Furtividade", atributo: "agi", treinada: false, armadura: true },
   { id: "lidarAnimais", nome: "Lidar com Animais", atributo: "per", treinada: true, armadura: false },
   { id: "mecanismos", nome: "Mecanismos", atributo: "int", treinada: true, armadura: false },
@@ -320,12 +323,12 @@ export function custoAtrairBansho(tamanhoId) {
 }
 
 /* =========================================================================
- * TABELA DE ARMAS (v2.9.0) — Livro Básico, p. 137–138.
+ * TABELA DE ARMAS (v2.9.0; v2.26.0 completa p. 139) — Livro Básico, p. 137–139.
  * -------------------------------------------------------------------------
  * Transcrição da tabela impressa (colunas: Arma, Preço, Dano, Alcance,
  * Crítico, Compartimentos, Tipo). Campos: id, nome, classe ("Simples" |
  * "Marcial"), categoria ("Leve" | "Mediana" | "Longa" | "Pesada" |
- * "Arremesso" | "Disparo" | "Explosivo"), preco (Ryos; null = "—" no
+ * "Arremesso" | "Disparo" | "Explosivo" | "Munição"), preco (Ryos; null = "—" no
  * livro), danoArma (null = "—"; 0 = "+0"), danoTexto (texto original
  * quando é duplo, ex.: "+1/+1" — uma arma em cada mão), alcance (m;
  * 0 = "—"), alcanceTexto (quando é área, ex.: "5 m de diâmetro"),
@@ -366,11 +369,24 @@ export const TABELA_ARMAS = [
   { id: "chokuto", nome: "Chokutō", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "cimitarra", nome: "Cimitarra", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "correnteCravos", nome: "Corrente com Cravos", classe: "Marcial", categoria: "Mediana", preco: 25, danoArma: 1, danoTexto: "+1", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
-  { id: "espadaLonga", nome: "Espada Longa", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
+  { id: "espadaLonga", nome: "Espada Longa", classe: "Marcial", categoria: "Mediana", preco: 15, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "florete", nome: "Florete", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
   { id: "katana", nome: "Katana", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "machado", nome: "Machado", classe: "Marcial", categoria: "Mediana", preco: 10, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
-  { id: "marteloGuerra", nome: "Martelo de Guerra", classe: "Marcial", categoria: "Mediana", preco: 12, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" }
+  { id: "marteloGuerra", nome: "Martelo de Guerra", classe: "Marcial", categoria: "Mediana", preco: 12, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
+  // --- v2.26.0 — Armas da p. 139 (continuação da seção ARMAS MARCIAIS) ---
+  { id: "foice", nome: "Foice", classe: "Marcial", categoria: "Longa", preco: 18, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Bloquear desarmado contra ela: −1 de precisão no teste de CC (LB p. 131)." },
+  { id: "lequeGigante", nome: "Leque Gigante", classe: "Marcial", categoria: "Longa", preco: 100, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Esmagamento", minProjeteis: null, notas: "Pré-req. só Des 8; Fuuton sem selos; Potencializar p/ Fuuton gratuito (LB p. 133)." },
+  { id: "espadaDuasLaminas", nome: "Espada de Duas Lâminas (D)", classe: "Marcial", categoria: "Pesada", preco: 100, danoArma: 2, danoTexto: "+2/+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Arma dupla: +2 em cada extremidade." },
+  { id: "espadaGrande", nome: "Espada Grande", classe: "Marcial", categoria: "Pesada", preco: 20, danoArma: 5, danoTexto: "+5", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "" },
+  { id: "machadoGrande", nome: "Machado Grande", classe: "Marcial", categoria: "Pesada", preco: 50, danoArma: 5, danoTexto: "+5 (+1)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Ação completa: +1 dano de arma; sem aptidões de manobra (LB p. 133)." },
+  { id: "fuumaGigante", nome: "Fuuma Shuriken Gigante", classe: "Marcial", categoria: "Arremesso", preco: 10, danoArma: 5, danoTexto: "+5", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Pré-req. For/Des 12; 1 por ação; alvo testa Vigor Dif 7+Des ou fica Caído (LB p. 131)." },
+  { id: "fuumaLaminaReta", nome: "Fuuma Shuriken Lâmina Reta", classe: "Marcial", categoria: "Arremesso", preco: 15, danoArma: 3, danoTexto: "+3", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 2, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Pré-req. For/Des 10 + Ponto Cego; Finta com Des ao puxar o Kousen (LB p. 131–132)." },
+  { id: "fuumaKageFusha", nome: "Fuuma Shuriken Kage Fushä", classe: "Marcial", categoria: "Arremesso", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 20, alcanceTexto: "20 m", critico: "14-15-16", itensPorComp: 2, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Pré-req. For/Des 8 + Ponto Cego; não recebe Crítico Aprimorado (LB p. 132)." },
+  { id: "arcoComposto", nome: "Arco Composto/Longo", classe: "Marcial", categoria: "Disparo", preco: 100, danoArma: 3, danoTexto: "+3", alcance: 10, alcanceTexto: "10 m + 2 m × Des", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Alcance 10 m + 2 m por nível de Destreza; exige duas mãos (LB p. 130, 139)." },
+  { id: "bestaPesada", nome: "Besta Pesada", classe: "Marcial", categoria: "Disparo", preco: 50, danoArma: 4, danoTexto: "+4", alcance: 35, alcanceTexto: "35 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Recarregar: ação padrão; exige duas mãos (LB p. 130)." },
+  { id: "flechas", nome: "Flechas para arcos", classe: "Simples", categoria: "Munição", preco: 1, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 20, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade; dividem o compartimento com o arco (LB p. 128, 139)." },
+  { id: "virotes", nome: "Virotes para bestas", classe: "Simples", categoria: "Munição", preco: 1, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 20, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade; dividem o compartimento com a besta (LB p. 128, 139)." }
 ];
 
 /** Arma da Tabela de Armas por id (ou null) — v2.9.0. */
@@ -425,6 +441,9 @@ export function penalidadeUsarArma(armaNome, categorias = [], temEspadachim = fa
     // v2.24.0 — o grupo "Espadas" (ou "Espada") cobre qualquer espada
     // da tabela (ex.: Katana, Chokutō, Wakizashi), não só o nome exato.
     if ((cc === "espadas" || cc === "espada") && ESPADAS_SAMURAI.includes(nomeArma)) return true;
+    // v2.26.0 — Daisho (LB p. 132): comprar Usar Arma: Katana dá
+    // proficiência para a Wakizashi também.
+    if (nomeArma === "wakizashi" && cc === "katana") return true;
     return false;
   });
   if (coberto) return 0;
@@ -440,6 +459,167 @@ export function penalidadeUsarArma(armaNome, categorias = [], temEspadachim = fa
 export function danoArmaTabela(nome) {
   const arma = armaTabelaPorNome(nome);
   return arma ? arma.danoArma : null;
+}
+
+/**
+ * v2.26.0 — Margem mínima de crítico de uma arma da tabela (LB p. 129:
+ * "Quando um personagem acerta um ataque com um resultado 15 ou 16 nos
+ * dados, consegue um acerto crítico. Algumas armas têm margem de ameaça
+ * maior que 15-16. Por exemplo, um acerto com uma Cimitarra pode ser um
+ * crítico com um rolamento 14, 15 ou 16."). "15-16" → 15; "14-15-16" →
+ * 14; "—" (ex.: explosivos, munições) → null (sem margem de crítico).
+ */
+export function criticoMinArma(armaOuNome) {
+  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
+  if (!a || !a.critico || a.critico === "—") return null;
+  const nums = a.critico.split("-").map((n) => Number(n)).filter((n) => Number.isFinite(n));
+  return nums.length ? Math.min(...nums) : 15;
+}
+
+/**
+ * v2.26.0 — Pré-requisitos de atributo para empunhar uma arma (LB p. 128):
+ * Leve For/Des 8; Mediana For/Des 10; Longa For/Des 10; Pesada For 12;
+ * Disparo Des 8 (simples) / 10 (marcial). Armas de arremesso usáveis no
+ * corpo a corpo (Kunai, Senbon) não têm pré-requisito (LB p. 128); demais
+ * Arremesso/Explosivo/Munição também não têm pré-requisito na regra geral
+ * — só os específicos abaixo. Específicos (LB p. 130–132): Aian Nakkuru
+ * For/Des 10; Fuuma Gigante For/Des 12; Lâmina Reta For/Des 10 + Ponto
+ * Cego; Kage Fushä For/Des 8 + Ponto Cego; Leque Gigante só Des 8.
+ * Tantō: pode usar sem o pré-req, mas o dano base cai −1 (LB p. 134).
+ * @returns {{for:number|null, des:number|null, aptidaoId:string|null, aptidaoNome:string|null, semPreReqDano:number, nota:string}|null}
+ * for/des: mínimo em UM dos dois ("For ou Des"); null nos dois = sem pré-req.
+ */
+export function preRequisitosArma(armaOuNome) {
+  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
+  if (!a) return null;
+  switch (a.id) {
+    case "tanto":
+      return { for: 8, des: 8, aptidaoId: null, aptidaoNome: null, semPreReqDano: 1, nota: "Tantō: pode usar sem o pré-requisito (For/Des 8), mas o dano base cai −1 (LB p. 134)." };
+    case "aianNakkuru":
+      return { for: 10, des: 10, aptidaoId: null, aptidaoNome: null, semPreReqDano: 0, nota: "Aian Nakkuru: é necessário Força ou Destreza 10 para usá-las (LB p. 130)." };
+    case "lequeGigante":
+      return { for: null, des: 8, aptidaoId: null, aptidaoNome: null, semPreReqDano: 0, nota: "Leque Gigante: requer somente Destreza 8 para ser empunhado (LB p. 133)." };
+    case "fuumaGigante":
+      return { for: 12, des: 12, aptidaoId: null, aptidaoNome: null, semPreReqDano: 0, nota: "Fuuma Shuriken Gigante: requer Força ou Destreza 12 (LB p. 131)." };
+    case "fuumaLaminaReta":
+      return { for: 10, des: 10, aptidaoId: "pontoCego", aptidaoNome: "Ponto Cego", semPreReqDano: 0, nota: "Fuuma Shuriken Lâmina Reta: requer Força ou Destreza 10 e Ponto Cego (LB p. 131–132)." };
+    case "fuumaKageFusha":
+      return { for: 8, des: 8, aptidaoId: "pontoCego", aptidaoNome: "Ponto Cego", semPreReqDano: 0, nota: "Fuuma Shuriken Kage Fushä: requer Força ou Destreza 8 e Ponto Cego (LB p. 132)." };
+    default:
+      break;
+  }
+  switch (a.categoria) {
+    case "Leve":
+      // Arremesso usável corpo a corpo (Kunai, Senbon) não tem pré-req.
+      return { for: 8, des: 8, aptidaoId: null, aptidaoNome: null, semPreReqDano: 0, nota: "Arma leve: é necessário nível 8 ou mais em Força ou Destreza (LB p. 128)." };
+    case "Mediana":
+      return { for: 10, des: 10, aptidaoId: null, aptidaoNome: null, semPreReqDano: 0, nota: "Arma mediana: é necessário nível 10 ou mais em Força ou Destreza (LB p. 128)." };
+    case "Longa":
+      return { for: 10, des: 10, aptidaoId: null, aptidaoNome: null, semPreReqDano: 0, nota: "Arma longa: é necessário nível 10 ou mais em Força ou Destreza (LB p. 128)." };
+    case "Pesada":
+      return { for: 12, des: null, aptidaoId: null, aptidaoNome: null, semPreReqDano: 0, nota: "Arma pesada: é necessário Força 12 ou mais (LB p. 128)." };
+    case "Disparo":
+      return a.classe === "Marcial"
+        ? { for: null, des: 10, aptidaoId: null, aptidaoNome: null, semPreReqDano: 0, nota: "Arma de disparo marcial: é necessário nível 10 ou mais em Destreza (LB p. 128)." }
+        : { for: null, des: 8, aptidaoId: null, aptidaoNome: null, semPreReqDano: 0, nota: "Arma de disparo simples: é necessário nível 8 ou mais em Destreza (LB p. 128)." };
+    default:
+      return null;
+  }
+}
+
+/**
+ * v2.26.0 — Verifica os pré-requisitos de uma arma (só avisa, nunca
+ * bloqueia — regra do projeto). `temAptidao` é uma função (id) => bool.
+ * @returns {{ok:boolean, avisos:string[], danoBasePenalidade:number}}
+ */
+export function verificarPreRequisitosArma(armaOuNome, forca, destreza, temAptidao = () => false) {
+  const req = preRequisitosArma(armaOuNome);
+  if (!req) return { ok: true, avisos: [], danoBasePenalidade: 0 };
+  const avisos = [];
+  // "For ou Des X": basta UM dos dois (quando os dois são informados).
+  const okAtributo = (req.for != null && req.des != null)
+    ? ((forca ?? 0) >= req.for || (destreza ?? 0) >= req.des)
+    : (req.for != null ? (forca ?? 0) >= req.for : (req.des != null ? (destreza ?? 0) >= req.des : true));
+  if (!okAtributo) {
+    if (req.semPreReqDano > 0) {
+      avisos.push(`${req.nota} Dano base −${req.semPreReqDano} aplicado.`);
+      return { ok: true, avisos, danoBasePenalidade: req.semPreReqDano };
+    }
+    avisos.push(`Pré-requisito não cumprido: ${req.nota}`);
+  }
+  if (req.aptidaoId && !temAptidao(req.aptidaoId)) avisos.push(`Pré-requisito não cumprido: requer a aptidão ${req.aptidaoNome} (LB p. 131–132).`);
+  return { ok: avisos.length === 0, avisos, danoBasePenalidade: 0 };
+}
+
+/**
+ * v2.26.0 — Alcance efetivo de uma arma de disparo/arremesso (LB p. 129,
+ * 139). Arco Composto/Longo: 10 m + 2 m por nível de Destreza; demais
+ * armas usam o alcance da tabela. `destreza` é o nível do atributo.
+ */
+export function alcanceEfetivoArma(armaOuNome, destreza = 0) {
+  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
+  if (!a) return 0;
+  if (a.id === "arcoComposto") return 10 + 2 * (Number(destreza) || 0);
+  return a.alcance ?? 0;
+}
+
+/**
+ * v2.26.0 — Penalidade de precisão por distância (LB p. 129): até o
+ * alcance, sem penalidade; até o dobro, −1; até o quádruplo, −3; além
+ * disso, não pode atacar. `distanciaM` null = sem alvo mirado (sem
+ * penalidade; o mestre confirma).
+ * @returns {{penalidade:number, podeAtacar:boolean, nota:string}}
+ */
+export function penalidadeAlcance(distanciaM, alcanceM) {
+  if (distanciaM == null || !alcanceM || alcanceM <= 0) return { penalidade: 0, podeAtacar: true, nota: "" };
+  if (distanciaM <= alcanceM) return { penalidade: 0, podeAtacar: true, nota: "" };
+  if (distanciaM <= 2 * alcanceM) return { penalidade: -1, podeAtacar: true, nota: `Alcance (LB p. 129): alvo a ${distanciaM} m — até o dobro do alcance (${alcanceM} m) — −1 de precisão.` };
+  if (distanciaM <= 4 * alcanceM) return { penalidade: -3, podeAtacar: true, nota: `Alcance (LB p. 129): alvo a ${distanciaM} m — até o quádruplo do alcance (${alcanceM} m) — −3 de precisão.` };
+  return { penalidade: 0, podeAtacar: false, nota: `Alcance (LB p. 129): alvo a ${distanciaM} m — além do quádruplo do alcance (${alcanceM} m) — não pode atacar.` };
+}
+
+/**
+ * v2.26.0 — Alcance corpo a corpo com uma arma (LB p. 128, 131): arma
+ * longa dobra o alcance natural do atacante (2 m pequeno/médio, 4 m
+ * grande, 6 m enorme); Chicote e Corrente com Cravos atacam a até 4 m.
+ * `tamanhoId` é o id da tabela de tamanhos ("Pequeno" | "Médio" |
+ * "Grande" | "Enorme" | "Imenso"...). null = sem arma (usa o alcance
+ * por tamanho, que vive em derivados.alcanceCC).
+ */
+export function alcanceCCArma(armaOuNome, tamanhoId) {
+  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
+  if (!a) return null;
+  if (a.id === "chicote" || a.id === "correnteCravos") return 4;
+  if (a.categoria === "Longa") {
+    // Dobra o alcance natural do atacante (tabela de tamanhos, LB p. 271):
+    // 2 m pequeno/médio, 4 m grande, 6 m enorme, 8 m imenso.
+    const natural = tamanhoPorId(tamanhoId)?.alcanceCC ?? 1;
+    return 2 * natural;
+  }
+  return null;
+}
+
+/**
+ * v2.26.0 — Manobras especiais que uma arma permite sem as penalidades
+ * comuns (LB p. 131–133): Chicote e Corrente com Cravos → Desarmar e
+ * Derrubar; Nunchaku → Agarrar; Sai → Desarmar. `manobraId` é
+ * "agarrar" | "derrubar" | "desarmar" | "empurrar" | "atropelar".
+ */
+export function armaPermiteManobra(armaOuNome, manobraId) {
+  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
+  if (!a || !manobraId) return false;
+  const m = String(manobraId).toLowerCase();
+  switch (a.id) {
+    case "chicote":
+    case "correnteCravos":
+      return m === "desarmar" || m === "derrubar";
+    case "nunchaku":
+      return m === "agarrar";
+    case "sai":
+      return m === "desarmar";
+    default:
+      return false;
+  }
 }
 
 /**
@@ -903,6 +1083,65 @@ export const ARMADURA_BATALHA_SAMURAI = {
   penalidadeSemAptidao: -5,
   fonte: "H1 p. 78"
 };
+
+/**
+ * v2.26.0 — Armaduras do Livro Básico (LB p. 135–136, tabela p. 139).
+ * Campos: nome, tipo ("Leve" | "Pesada"), preco (Ryos), absorcao
+ * (pontos extras de Vitalidade), penalidade (valor fora dos parênteses
+ * — com Usar Armaduras Pesadas), penalidadeSemAptidao (valor dentro
+ * dos parênteses — sem a aptidão; null = igual à penalidade),
+ * compartimentos (delta: +1 = libera 1; −1/−2 = ocupa; 0 = neutro),
+ * requisitos (texto), vestir (tempo p/ vestir ou remover), descricao,
+ * fonte, todo. Regras (LB p. 135–136): penalidade em Esquiva e testes
+ * de Agilidade, Acrobacia, Atletismo, Escapar e Furtividade; não se
+ * pode vestir uma armadura sobre outra; leve veste/remove com ação
+ * completa, pesada com 5 minutos; pesada exige For 10 ou Vig 15.
+ */
+export const ARMADURAS_LB = [
+  { nome: "Roupa Comum", tipo: "Leve", preco: 10, absorcao: 0, penalidade: 0, penalidadeSemAptidao: null, compartimentos: 0,
+    requisitos: "", vestir: "Ação completa",
+    descricao: "Roupa comum de ninja, sem proteção especial. Absorção +0; sem penalidade de armadura.",
+    fonte: "LB p. 139", todo: "" },
+  { nome: "Manopla", tipo: "Leve", preco: 5, absorcao: 0, penalidade: 0, penalidadeSemAptidao: null, compartimentos: 0,
+    requisitos: "", vestir: "Ação completa",
+    descricao: "Luva com proteção metálica leve nas costas das mãos e/ou antebraços. Permite realizar a reação de Bloqueio sem sofrer ferimentos (regras específicas, como Afiar e Armas Especiais e Pesadas, ainda devem ser observadas caso a caso). Não atrapalha o movimento das mãos: é possível realizar selos e aptidões de manobra normalmente com ela. Absorção zero; é destruída se receber qualquer dano que ignore dureza.",
+    fonte: "LB p. 136, 139", todo: "" },
+  { nome: "Colete Ninja", tipo: "Leve", preco: 100, absorcao: 0, penalidade: 0, penalidadeSemAptidao: null, compartimentos: 1,
+    requisitos: "Chuunin ou superior", vestir: "Ação completa",
+    descricao: "Colete de couro batido, tingido com as cores da vila, com bolsos adicionais (+1 compartimento). Absorção +0; sem penalidade de armadura. Só pode ser usado por ninjas de patente Chuunin ou superior.",
+    fonte: "LB p. 136, 139", todo: "" },
+  { nome: "Colete Ninja Resistente", tipo: "Leve", preco: 150, absorcao: 10, penalidade: 0, penalidadeSemAptidao: null, compartimentos: -1,
+    requisitos: "Chuunin ou superior", vestir: "Ação completa",
+    descricao: "Colete de couro reforçado para dar proteção. Absorção +10; sem penalidade de armadura; −1 compartimento. Só pode ser usado por ninjas de patente Chuunin ou superior.",
+    fonte: "LB p. 136, 139", todo: "" },
+  { nome: "Armadura de Batalha", tipo: "Pesada", preco: 250, absorcao: 15, penalidade: 0, penalidadeSemAptidao: -2, compartimentos: -1,
+    requisitos: "Força 10 ou Vigor 15", vestir: "5 minutos",
+    descricao: "Meia-armadura, combinação de cota de malha e placas de metal sobre as áreas vitais. Absorção +15; penalidade de armadura 0 com Usar Armaduras Pesadas, −2 sem ela; −1 compartimento. Pré-requisito: Força 10 ou Vigor 15.",
+    fonte: "LB p. 136, 139", todo: "" },
+  { nome: "Armadura de Batalha Reforçada", tipo: "Pesada", preco: 600, absorcao: 20, penalidade: -2, penalidadeSemAptidao: -4, compartimentos: -2,
+    requisitos: "Força 10 ou Vigor 15", vestir: "5 minutos",
+    descricao: "Armadura de batalha mais reforçada, com elmo incluso (pode ser aberto ou fechado). Absorção +20; penalidade de armadura −2 com Usar Armaduras Pesadas, −4 sem ela; −2 compartimentos. Pré-requisito: Força 10 ou Vigor 15.",
+    fonte: "LB p. 136, 139", todo: "" }
+];
+
+/** Armadura do Livro Básico por nome (ou null) — v2.26.0. */
+export function armaduraLbPorNome(nome) {
+  const n = (nome ?? "").trim().toLowerCase();
+  if (!n) return null;
+  return ARMADURAS_LB.find((a) => a.nome.toLowerCase() === n) ?? null;
+}
+
+/**
+ * v2.26.0 — Penalidade efetiva de uma armadura (LB p. 135–136): armaduras
+ * pesadas têm dois valores — fora dos parênteses com Usar Armaduras
+ * Pesadas, dentro sem ela. Leves e pesadas com a aptidão usam `penalidade`.
+ */
+export function penalidadeArmaduraEfetiva(armaduraOuNome, temUsarArmadurasPesadas) {
+  const a = typeof armaduraOuNome === "string" ? armaduraLbPorNome(armaduraOuNome) : armaduraOuNome;
+  if (!a) return 0;
+  if (a.tipo === "Pesada" && !temUsarArmadurasPesadas && a.penalidadeSemAptidao != null) return a.penalidadeSemAptidao;
+  return a.penalidade ?? 0;
+}
 
 /**
  * v2.9.0 — Equipamentos especiais transcritos nos livros (TODOs fechados):
@@ -2571,7 +2810,14 @@ export function efeitosDeHijutsu(hijutsuId) {
  */
 export function efeitosDoItemHijutsu(nome) {
   const id = hijutsuIdPorNome(nome);
-  if (id) return efeitosDeHijutsu(id);
+  if (id) {
+    const efeitos = efeitosDeHijutsu(id);
+    // v2.26.0 — Aptidões especiais do Tensai ligadas a clãs (LB p. 155,
+    // 174–175): a aptidão usa o emblema do clã como imagem — só os
+    // clãs com emblema em EMBLEMA_CLA ganham imagem (ver abaixo).
+    if (id === "tensai") return efeitos.map((e) => emblemaEfeitoCla(e, CLA_APTIDAO_TENSAI[e.id] ?? ""));
+    return efeitos;
+  }
   const n = (nome ?? "").trim().toLowerCase();
   if (n === "baika ninpou") {
     return (EFEITOS_CLA["akimichi"] ?? []).filter((e) => ["baikaNoJutsu", "nikudanSensha", "bunbunBaika", "choudanBakugeki", "controleDeCaloria"].includes(e.id));
@@ -2596,9 +2842,54 @@ export function chaveCla(nome) {
   return (nome ?? "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
 }
 
+/**
+ * v2.26.0 — Emblemas dos clãs (a foto das aptidões de cada clã passa a
+ * ser o emblema do clã). Só 2 clãs têm emblema verificado:
+ * - Uchiha: o leque (símbolo canônico do clã; LB p. 180 não traz o
+ *   desenho, mas o leque é o símbolo canônico confirmado pelo usuário).
+ * - Uzumaki: o espiral (confirmado pelo próprio Ricardo; LB p. 193).
+ * Os outros 17 clãs NÃO têm emblema nos livros: as páginas de clã do
+ * Livro Básico (p. 142–196), do Livro de Hijutsus (p. 7–21) e do Vol. 2
+ * (p. 7–18) trazem só o nome do clã em texto e ilustrações de
+ * personagens — nenhum emblema desenhado. Por regra do projeto, o
+ * emblema não foi inventado: as aptidões desses clãs seguem sem imagem
+ * (TODO — ver README v2.26.0). Quando um emblema for confirmado, basta
+ * adicionar o arquivo em assets/icones/emblemas-clas/ e uma linha aqui.
+ */
+export const EMBLEMA_CLA = {
+  uchiha: "systems/shinobi-no-sho/assets/icones/emblemas-clas/uchiha.png",
+  uzumaki: "systems/shinobi-no-sho/assets/icones/emblemas-clas/uzumaki.png"
+};
+
+/**
+ * v2.26.0 — Aptidão especial do Tensai → clã (LB p. 155, 174–175):
+ * Presa de Prata (Hatake), Vontade do Fogo (Sarutobi), Maximizar
+ * (Senju). Demônio do Vento (Fuuma), Lâmina da Lua (Yotsuki) e
+ * Congelamento (Yuki) vivem só em EFEITOS_CLA (sem entrada no Tensai)
+ * e usam o emblema pela via do clã (efeitosDeCla).
+ */
+export const CLA_APTIDAO_TENSAI = {
+  presaDePrata: "hatake",
+  vontadeDoFogo: "sarutobi",
+  maximizar: "senju"
+};
+
+/**
+ * v2.26.0 — Devolve o efeito com o emblema do clã em `img` quando ele
+ * for uma Aptidão do clã e o clã tiver emblema (EMBLEMA_CLA). Outros
+ * efeitos (poderes, técnicas) e clãs sem emblema voltam como estão —
+ * sem inventar imagem. Não muta o efeito original.
+ */
+export function emblemaEfeitoCla(efeito, claChave) {
+  if (!efeito || efeito.acao !== "Aptidão") return efeito;
+  const img = EMBLEMA_CLA[claChave ?? ""] ?? null;
+  return img ? { ...efeito, img } : efeito;
+}
+
 /** Efeitos catalogados de um clã pelo nome ([]) quando não há). */
 export function efeitosDeCla(nomeCla) {
-  return EFEITOS_CLA[chaveCla(nomeCla)] ?? [];
+  const chave = chaveCla(nomeCla);
+  return (EFEITOS_CLA[chave] ?? []).map((e) => emblemaEfeitoCla(e, chave));
 }
 
 /** Efeito catalogado de um hijutsu pelo id do efeito (null quando não há). */

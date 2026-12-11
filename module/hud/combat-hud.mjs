@@ -555,6 +555,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         ? efeitosDoItemHijutsu(i.name).map((e) => ({
             id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
             custoChakra: e.custoChakra, fonte: e.fonte,
+            // v2.26.0 — emblema do clã nas aptidões de clã (Uchiha/Uzumaki).
+            img: e.img ?? null,
             acima: typeof e.nivel === "number" && e.nivel > nivelItem,
             custosPk: (e.custosPk ?? []).map((s) => ({ id: s.id, nome: s.nome, custoPk: s.custoPk, acao: s.acao })),
             // v2.22.0 — Efeitos de tamanho com uso no HUD (Baika,
@@ -652,6 +654,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // botão de ataque e os campos de dano das manobras usam isto.
     context.armaGolpear = typeof actor?.armaCorpoACorpoEquipada === "function" ? actor.armaCorpoACorpoEquipada() : null;
     context.armaDistancia = typeof actor?.armaDistanciaEquipada === "function" ? actor.armaDistanciaEquipada() : null;
+    // v2.26.0 — Machado Grande (LB p. 133): com ação completa, +1 dano
+    // de arma — a caixa aparece na parte "ataques" quando ele é a arma
+    // corporal equipada.
+    context.machadoGrande = (context.armaGolpear?.name ?? "") === "Machado Grande";
     context.danoArmaGolpear = typeof actor?.danoArmaGolpear === "function" ? actor.danoArmaGolpear() : 0;
     // v2.20.0 — Forma desarmada em uso (sem arma equipada): básica
     // (Punho de Ferro), Juuken, Potência da Besta ou Nekozume — cada
@@ -1239,7 +1245,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       this.render({ parts: ["acoes", "ataques", "manobras", "poderes"] });
       return;
     }
-    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "" });
+    // v2.26.0 — Machado Grande (LB p. 133): a caixa "ação completa" dá
+    // +1 dano de arma. A distância do alvo mirado vai para o rollAtaque
+    // (Lança arremessada usa CC — LB p. 132 — com a penalidade de alcance).
+    const acaoCompleta = !!this.element?.querySelector("[data-machado-acao-completa]")?.checked;
+    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, acaoCompleta });
   }
 
   /**
@@ -1261,7 +1271,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const label = arma ? `Ataque à Distância (${arma.name})` : "Ataque à Distância (desarmado)";
     const cam = this._camuflagemParaAtaque();
     if (cam.bloqueado) { ui.notifications.warn(cam.motivo); return; }
-    await actor.rollAtaque("cd", { difAlvo, danoBase: actor.danoBaseDistancia(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem });
+    // v2.26.0 — passa o nome da arma (Usar Arma −3, crítico da arma,
+    // pré-requisitos) e a distância do alvo mirado (penalidade de
+    // alcance, LB p. 129) ao rollAtaque.
+    await actor.rollAtaque("cd", { difAlvo, danoBase: actor.danoBaseDistancia(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM });
   }
 
   /** Bloqueio: teste resistido de CC (LB p. 255). Compare com o ataque. */

@@ -57,6 +57,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       editarToken: ShinobiSheet.#onEditarToken,
       alternarImagem: ShinobiSheet.#onAlternarImagem,
       equiparArma: ShinobiSheet.#onEquiparArma,
+      vestirArmadura: ShinobiSheet.#onVestirArmadura,
       abrirCompendio: ShinobiSheet.#onAbrirCompendio,
       invocar: ShinobiSheet.#onInvocar,
       criarInvocacao: ShinobiSheet.#onCriarInvocacao,
@@ -337,7 +338,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const compTotal = context.equipamentos.reduce((s, e) => s + (e.item.system?.compartimentos ?? 0), 0);
     const forca = this.actor?.atributo?.("for") ?? 0;
     const temBurro = typeof this.actor?.temAptidao === "function" ? this.actor.temAptidao("burroDeCarga") : false;
-    const limiteCompartimentos = temBurro ? (forca >= 12 ? 6 : forca >= 8 ? 5 : forca >= 4 ? 4 : 3) : 3;
+    // v2.26.0 — Armadura vestida (LB p. 136, 139): o delta de
+    // compartimentos da tabela soma ao limite (Colete Ninja +1; Colete
+    // Resistente e Armadura de Batalha −1; Reforçada −2).
+    const deltaArmadura = typeof this.actor?.deltaCompartimentosArmadura === "function" ? this.actor.deltaCompartimentosArmadura() : 0;
+    const limiteCompartimentos = (temBurro ? (forca >= 12 ? 6 : forca >= 8 ? 5 : forca >= 4 ? 4 : 3) : 3) + deltaArmadura;
     context.compartimentos = {
       total: compTotal,
       limite: limiteCompartimentos,
@@ -538,7 +543,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ui.notifications.warn(`${per.nome} é uma perícia treinada — precisa de ao menos 1 ponto gasto para ser usada (LB p. 35).`);
       return;
     }
-    await this.actor.rollTeste(this.actor.pericia(id), per?.nome ?? id);
+    // v2.26.0 — a perícia efetiva inclui a penalidade de armadura
+    // (Acrobacia, Atletismo, Escapar e Furtividade — LB p. 135–136).
+    await this.actor.rollTeste(this.actor.periciaEfetiva(id), per?.nome ?? id);
   }
 
   /** Teste de habilidade de combate: 2d8 + CC/CD/ESQ/LM (LB p. 248). */
@@ -615,6 +622,18 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!item) return;
     if (target.checked) await this.actor.equiparArma(item);
     else await item.update({ "system.equipada": false });
+  }
+
+  /**
+   * v2.26.0 — Marca/desmarca "Vestida" numa armadura (LB p. 135–136):
+   * vestir liga a absorção ao recurso e aplica a penalidade; remover
+   * zera a absorção junto (ver ShinobiActor.vestirArmadura()).
+   */
+  static async #onVestirArmadura(event, target) {
+    const item = this.actor.items.get(target.dataset.itemId);
+    if (!item) return;
+    if (target.checked) await this.actor.vestirArmadura(item);
+    else await this.actor.removerArmadura(item);
   }
 
   /**

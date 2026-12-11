@@ -44,6 +44,12 @@
   <div class="ataques">
     <button type="button" data-action="atacarCC">{{#if armaGolpear}}{{armaGolpear.name}}{{else}}{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}}{{/if}} (CC)</button>
   </div>
+  {{!-- v2.26.0 — Machado Grande (LB p. 133): atacar com ação completa dá +1 dano de arma (sem aptidões de manobra dessa forma). --}}
+  {{#if machadoGrande}}
+  <div class="item">
+    <label><input type="checkbox" data-machado-acao-completa> {{localize "SHINOBI.Hud.MachadoAcaoCompleta"}}</label>
+  </div>
+  {{/if}}
   {{!-- v2.20.0 — Forma desarmada em uso (sem arma equipada): o ataque
        desarmado reflete o modificador — Juuken, Potência da Besta ou
        Nekozume — em vez do desarmado básico (LB p. 157–158; H1 p. 26;

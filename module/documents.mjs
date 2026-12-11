@@ -142,7 +142,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosAcimaDoNivel, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosAcimaDoNivel, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
 export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotalBijuu as temControleTotal, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI };
@@ -203,19 +203,42 @@ export class ShinobiActor extends Actor {
     // Some sob o Modo Chou (LB p. 154: "deixa de sofrer as
     // penalidades da Resiliência") — mesmo critério do deslocamento.
     const penalidadeResiliencia = (id === "agi" && this.temResiliencia() && !this.modoAtivo("modoChou")) ? -3 : 0;
-    if (!hach) return base + penalidadeResiliencia;
+    // v2.26.0 — Penalidade de armadura (LB p. 135–136): vale nos testes
+    // de Agilidade (Acrobacia, Atletismo, Escapar e Furtividade entram
+    // em periciaEfetiva; Esquiva, em habilidadeEfetiva).
+    const penalidadeArmadura = id === "agi" ? this.penalidadeArmadura() : 0;
+    if (!hach) return base + penalidadeResiliencia + penalidadeArmadura;
     if (id === "for") return base + hach.forca + penalidadeResiliencia;
-    if (id === "agi") return base + hach.agi + penalidadeResiliencia;
+    if (id === "agi") return base + hach.agi + penalidadeResiliencia + penalidadeArmadura;
     return base + penalidadeResiliencia;
   }
   habilidade(id) { return this.system.habilidades?.[id]?.valor ?? 0; }
   pericia(id) { return this.system.pericias?.[id]?.valor ?? 0; }
+  /**
+   * v2.26.0 — Perícia efetiva para testes (LB p. 248): valor + penalidade
+   * de armadura nas perícias com `armadura: true` (Acrobacia, Atletismo,
+   * Escapar e Furtividade — LB p. 135–136; o campo vive em PERICIAS).
+   */
+  periciaEfetiva(id) {
+    const sofreArmadura = PERICIAS.find((p) => p.id === id)?.armadura ?? false;
+    return this.pericia(id) + (sofreArmadura ? this.penalidadeArmadura() : 0);
+  }
   /** Testes sociais da planilha (LB p. 53–55), já derivados. */
   testeSocial(id) { return this.system.derivados?.testesSociais?.[id] ?? 0; }
   faixaVitalidade() { return faixaDeVitalidade(this.system.recursos.vitalidade.value ?? 0); }
 
-  /** Alcance corpo-a-corpo pelo tamanho (LB p. 271–272). */
-  alcanceCC() { return this.system.derivados?.alcanceCC ?? 1; }
+  /**
+   * Alcance corpo-a-corpo pelo tamanho (LB p. 271–272) e pela arma
+   * equipada (LB p. 128, 131): arma longa dobra o alcance (2/4/6/8 m
+   * por tamanho); Chicote e Corrente com Cravos atacam a até 4 m. Vale
+   * o maior entre o alcance por tamanho e o da arma.
+   */
+  alcanceCC() {
+    const base = this.system.derivados?.alcanceCC ?? 1;
+    const arma = typeof this.armaCorpoACorpoEquipada === "function" ? this.armaCorpoACorpoEquipada() : null;
+    const alcanceArma = arma ? alcanceCCArma(arma.name, this.tamanhoEfetivoId?.() ?? null) : null;
+    return alcanceArma != null ? Math.max(base, alcanceArma) : base;
+  }
 
   /** v2.22.0 — Tamanho efetivo deste ator (id da tabela, LB p. 271–272). */
   tamanhoEfetivoId() { return this.system.derivados?.tamanho?.efetivoId ?? tamanhoIdPorNome(this.system?.tamanho ?? "") ?? "medio"; }
@@ -334,12 +357,16 @@ export class ShinobiActor extends Actor {
    * @param {number|null} dif Dificuldade (null = teste sem Dif definida).
    * @returns {{roll, dados, critico, erroCritico, sucesso, grau}}
    */
-  async rollTeste(precisao, label, dif = null) {
+  async rollTeste(precisao, label, dif = null, opts = {}) {
     const roll = new Roll(`2d8 + ${precisao}`, this.getRollData());
     await roll.evaluate();
     // Soma dos dois d8 (sem a precisão): define crítico e grau.
     const dados = roll.dice[0]?.total ?? 0;
-    const critico = dados >= 15;
+    // v2.26.0 — Margem de crítico da arma (LB p. 129): o padrão é 15–16,
+    // mas algumas armas têm margem maior (ex.: Cimitarra 14–16). O
+    // chamador passa `criticoMin`; "—" (sem margem) vira 17 (nunca).
+    const criticoMin = Number(opts.criticoMin ?? 15) || 15;
+    const critico = dados >= criticoMin;
     const erroCritico = dados <= 3;
     const sucesso = critico || (!erroCritico && dif !== null && roll.total >= dif);
     const grau = erroCritico ? 0 : grauDeDano(dados);
@@ -370,7 +397,7 @@ export class ShinobiActor extends Actor {
    *   — v2.18.0, passado pelo HUD quando o alvo está em névoa
    *   (LB p. 273): após o acerto, 1d8 ≤ falhaMax erra o ataque.
    */
-  async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null }) {
+  async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null, distancia = null, acaoCompleta = false }) {
     // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): na forma de serpente,
     // incapaz de usar qualquer arma ou técnica além das do poder Hebi
     // Ninpou (executadas sem selos e sem penalidade por combate
@@ -466,21 +493,94 @@ export class ShinobiActor extends Actor {
       }
     }
     // v2.24.0 — Usar Arma (LB p. 263): −3 de precisão no ataque
-    // corporal com arma marcial sem a aptidão Usar Arma correspondente
+    // com arma marcial sem a aptidão Usar Arma correspondente
     // (ou o Espadachim do Samurai, para espadas). Só vale para as
     // armas da Tabela de Armas; armas especiais fora da tabela
     // continuam manuais.
+    // v2.26.0 — vale também para o ataque à distância (Arco Composto,
+    // Besta Pesada e Fuuma Shuriken são marciais): o livro não restringe
+    // a penalidade ao corpo a corpo (LB p. 263).
     let penalidadeUsarArma = 0;
     let notaUsarArma = "";
-    if (habilidadeId === "cc" && armaNome) {
+    if (armaNome) {
       penalidadeUsarArma = this._penalidadeUsarArma(armaNome);
       if (penalidadeUsarArma) notaUsarArma = `Usar Arma (LB p. 263): ${armaNome} é uma arma marcial e o ator não tem a aptidão Usar Arma correspondente — −3 de precisão.`;
     }
-    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder }) + bonusPrecisao + penalidadePostura + penalidadeModos + bonusTamanho + penalidadeUsarArma;
+    // v2.26.0 — Margem de crítico da arma (LB p. 129) + Crítico
+    // Aprimorado (LB p. 58–60; GAS p. 23–30, revisão: com Especialista
+    // na arma — ou no combate desarmado — o crítico sai com 1 ponto a
+    // menos; não acumula com outro bônus do mesmo tipo). A Kage Fushä
+    // não recebe Crítico Aprimorado nem qualquer outro do mesmo tipo
+    // (LB p. 132).
+    let criticoMin = 15;
+    let notaCritico = "";
+    const idArma = armaNome ? (armaTabelaPorNome(armaNome)?.id ?? "") : "";
+    if (armaNome) {
+      const margemArma = criticoMinArma(armaNome);
+      if (margemArma != null) criticoMin = margemArma;
+    }
+    const ehKageFusha = idArma === "fuumaKageFusha";
+    if (!ehKageFusha && this.temAptidao("criticoAprimorado") && this._bonusEspecialista(categoria, armaNome) > 0) {
+      criticoMin = criticoAprimoradoMargem(criticoMin);
+      notaCritico = `Crítico Aprimorado (GAS p. 23–30): margem de crítico ${criticoMin}–16 (arma com Especialista).`;
+    }
+    // v2.26.0 — Regras da arma no ataque (LB p. 128–134): pré-requisitos
+    // de atributo só avisam, nunca bloqueiam. Tantō sem o pré-req: dano
+    // base −1 (LB p. 134). Florete sem Acuidade: dano base −1 (LB p. 131).
+    // Machado Grande com ação completa: +1 dano de arma (LB p. 133).
+    // Fuuma Shuriken Gigante: o alvo atingido testa Vigor ou fica Caído.
+    let notaArma = "";
+    let ajusteDanoArma = 0;
+    if (armaNome) {
+      const verif = verificarPreRequisitosArma(armaNome, this.atributo("for"), this.atributo("des"), (id) => this.temAptidao(id));
+      if (verif.avisos.length) notaArma = verif.avisos.join(" ");
+      ajusteDanoArma -= verif.danoBasePenalidade;
+      if (idArma === "florete" && !this.temAptidao("acuidade")) {
+        ajusteDanoArma -= 1;
+        notaArma += `${notaArma ? " " : ""}Florete sem Acuidade: −1 de dano base (LB p. 131).`;
+      }
+      if (idArma === "machadoGrande" && acaoCompleta) {
+        ajusteDanoArma += 1;
+        notaArma += `${notaArma ? " " : ""}Machado Grande com ação completa: +1 dano de arma; sem aptidões de manobra dessa forma (LB p. 133).`;
+      }
+      if (idArma === "fuumaGigante") {
+        notaArma += `${notaArma ? " " : ""}Fuuma Shuriken Gigante: o alvo atingido testa Vigor (Dif ${7 + (this.atributo("des") ?? 0)}) ou fica Caído (LB p. 131).`;
+      }
+    }
+    if (ajusteDanoArma !== 0) base = Math.max(0, base + ajusteDanoArma);
+    // v2.26.0 — Penalidade de alcance (LB p. 129): até ×2 do alcance
+    // −1; até ×4 −3; além disso não pode atacar (aviso + retorno).
+    // No corpo a corpo, só vale para a Lança arremessada (LB p. 132:
+    // arremessar a lança usa CC com dano de Força) quando o alvo está
+    // além do alcance corpo a corpo — aí é arremesso, não golpe.
+    let penalidadeAlcanceValor = 0;
+    let notaAlcance = "";
+    if (armaNome && distancia != null) {
+      const alcance = alcanceEfetivoArma(armaNome, this.atributo("des"));
+      const ehArremessoCC = habilidadeId === "cc" && idArma === "lanca" && distancia > this.alcanceCC();
+      if (alcance > 0 && (habilidadeId === "cd" || ehArremessoCC)) {
+        const resAlcance = penalidadeAlcance(distancia, alcance);
+        if (!resAlcance.podeAtacar) {
+          try { ui.notifications.warn(resAlcance.nota); } catch { /* sem ui no teste */ }
+          return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: resAlcance.nota };
+        }
+        penalidadeAlcanceValor = resAlcance.penalidade;
+        notaAlcance = resAlcance.nota;
+      }
+    }
+    // v2.26.0 — Daisho (LB p. 132): benefícios da Katana (ex.:
+    // Especialista) valem para a Wakizashi — a nota explica o +1
+    // quando ele vem daí (o bônus em si vive em _bonusEspecialista).
+    let notaDaisho = "";
+    if (idArma === "wakizashi") {
+      const temEspKatana = this._categoriasAptidao("especialista").some((c) => (c ?? "").toLowerCase().includes("katana"));
+      if (temEspKatana) notaDaisho = "Daisho (LB p. 132): benefícios da Katana (Especialista) valem para a Wakizashi.";
+    }
+    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder, armaNome }) + bonusPrecisao + penalidadePostura + penalidadeModos + bonusTamanho + penalidadeUsarArma + penalidadeAlcanceValor;
     const notaPostura = penalidadePostura ? `Lutar na Defensiva: ${penalidadePostura} de precisão no ataque corporal (LB p. 265).` : "";
-    const notaFinal = [nota, notaPostura, notaModos, notaTamanho, notaBunbun, notaUsarArma].filter(Boolean).join(" ");
+    const notaFinal = [nota, notaPostura, notaModos, notaTamanho, notaBunbun, notaUsarArma, notaCritico, notaArma, notaAlcance, notaDaisho].filter(Boolean).join(" ");
     const nomeHab = habilidadeId === "cc" ? "Combate Corporal" : "Combate à Distância";
-    const res = await this.rollTeste(precisao, `${label || nomeHab}`, difAlvo ?? null);
+    const res = await this.rollTeste(precisao, `${label || nomeHab}`, difAlvo ?? null, { criticoMin });
     // Sem alvo (difAlvo null): não há sucesso/fracasso a declarar — o
     // acerto é comparado com a defesa do alvo pelo mestre/jogador
     // (teste contra teste, LB p. 249). Dano potencial = base × grau.
@@ -2521,15 +2621,26 @@ export class ShinobiActor extends Actor {
   }
 
   /** +1 de Especialista se a categoria do ataque casar com a escolhida. */
-  _bonusEspecialista(categoria) {
-    if (!categoria) return 0;
+  _bonusEspecialista(categoria, armaNome = null) {
+    if (!categoria && !armaNome) return 0;
     // v1.9.0 — com as aptidões banidas (GAS p. 88–89), Especialista
     // não dá bônus.
     if (this.opcaoAtiva("aptidoesBanidas")) return 0;
-    const cat = categoria.toLowerCase();
+    const cat = (categoria ?? "").toLowerCase();
+    // v2.26.0 — o nome da arma também casa: Especialista (Katana) vale
+    // para a Katana, Especialista (Espadas) vale para qualquer espada da
+    // tabela (ESPADAS_SAMURAI) e, pelo Daisho (LB p. 132), Especialista
+    // (Katana) vale para a Wakizashi.
+    const norm = (t) => (t ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s*\(.*?\)\s*/g, "").trim();
+    const nome = norm(armaNome);
     return this._categoriasAptidao("especialista").some((c) => {
       const cc = (c ?? "").toLowerCase();
-      return cc && (cc.includes(cat) || cat.includes(cc));
+      if (!cc) return false;
+      if (cat && (cc.includes(cat) || cat.includes(cc))) return true;
+      if (nome && (cc.includes(nome) || nome.includes(cc))) return true;
+      if ((cc === "espadas" || cc === "espada") && nome && ESPADAS_SAMURAI.includes(nome)) return true;
+      if (nome === "wakizashi" && cc === "katana") return true;
+      return false;
     }) ? 1 : 0;
   }
 
@@ -2619,9 +2730,11 @@ export class ShinobiActor extends Actor {
       // v2.24.0 — Resiliência (Akimichi, LB p. 151): −3 de precisão
       // em Esquiva. Some sob o Modo Chou (LB p. 154).
       if (this.temResiliencia() && !this.modoAtivo("modoChou")) valor -= 3;
+      // v2.26.0 — Penalidade de armadura (LB p. 135–136): vale em Esquiva.
+      valor += this.penalidadeArmadura();
     }
     if (id === "lm") valor += bonus.lm;
-    if ((id === "cc" || id === "cd") && opts.categoria) valor += this._bonusEspecialista(opts.categoria);
+    if ((id === "cc" || id === "cd") && (opts.categoria || opts.armaNome)) valor += this._bonusEspecialista(opts.categoria, opts.armaNome);
     if ((id === "cc" || id === "cd") && opts.poder) valor += this._bonusMaestria(opts.poder);
     // v1.6.0 — Capanga (Kuchiyose comum com clã ou outro hijutsu, LB p. 224):
     // −3 nas habilidades de combate (Dokis −1, H2 p. 106).
@@ -2792,16 +2905,22 @@ export class ShinobiActor extends Actor {
    * vale "CC ou CD"); distância = Arremesso e Disparo. "Explosivo"
    * não é arma de Golpear. Armas de fogo ficam fora: o ataque delas
    * é o Tiro (GAS p. 56–58), não o Golpear.
+   * v2.26.0 — Armas leves arremessáveis (Aian Nakkuru, Sai — LB p. 130,
+   * 133) também contam como armas à distância: têm alcance na tabela e
+   * podem ser arremessadas (teste de CD).
    */
   ehArmaCorpoACorpo(item) {
     if (!item || item.type !== "equipamento" || item.system?.armaFogoId) return false;
     return ["Leve", "Mediana", "Longa", "Pesada", "Arremesso"].includes(item.system?.categoria ?? "");
   }
 
-  /** v2.15.0 — ver ehArmaCorpoACorpo(): Arremesso e Disparo. */
+  /** v2.15.0 — ver ehArmaCorpoACorpo(): Arremesso e Disparo (+ Leve com alcance, v2.26.0). */
   ehArmaDistancia(item) {
     if (!item || item.type !== "equipamento" || item.system?.armaFogoId) return false;
-    return ["Arremesso", "Disparo"].includes(item.system?.categoria ?? "");
+    const cat = item.system?.categoria ?? "";
+    if (["Arremesso", "Disparo"].includes(cat)) return true;
+    if (cat === "Leve") return (armaTabelaPorNome(item.name)?.alcance ?? 0) > 0;
+    return false;
   }
 
   /** v2.15.0 — Arma corporal equipada (ou null). Arremesso vale nos dois grupos. */
@@ -2918,6 +3037,101 @@ export class ShinobiActor extends Actor {
     }
     if (desmarcar.length) await this.updateEmbeddedDocuments("Item", desmarcar);
     await item.update({ "system.equipada": true });
+  }
+
+  /**
+   * v2.26.0 — Esta peça é uma armadura (tipo "Armadura" ou categoria
+   * "Armadura ...", como as do compêndio Equipamentos).
+   */
+  ehArmadura(item) {
+    if (!item || item.type !== "equipamento") return false;
+    const tipo = (item.system?.tipo ?? "").toLowerCase();
+    const cat = (item.system?.categoria ?? "").toLowerCase();
+    return tipo === "armadura" || cat.startsWith("armadura");
+  }
+
+  /**
+   * v2.26.0 — Armadura vestida (LB p. 135–136): uma só por vez (não se
+   * pode vestir uma armadura sobre outra).
+   */
+  armaduraVestida() {
+    return this.items.find((i) => i.type === "equipamento" && i.system?.vestida && this.ehArmadura(i)) ?? null;
+  }
+
+  /** v2.26.0 — Absorção da armadura vestida (LB p. 136: pontos extras de Vitalidade). */
+  absorcaoArmadura() {
+    const a = this.armaduraVestida();
+    return a ? (a.system?.absorcao ?? 0) : 0;
+  }
+
+  /**
+   * v2.26.0 — Penalidade de armadura efetiva (LB p. 135–136): vale em
+   * Esquiva e testes de Agilidade, Acrobacia, Atletismo, Escapar e
+   * Furtividade. Armaduras pesadas do Livro Básico têm dois valores —
+   * fora dos parênteses com Usar Armaduras Pesadas, dentro sem ela.
+   * Armadura de Batalha Samurai (H1 p. 78): 0 com Armadura Samurai,
+   * −5 sem ela. Demais armaduras: o campo `penalidade` do item.
+   */
+  penalidadeArmadura() {
+    const a = this.armaduraVestida();
+    if (!a) return 0;
+    const lb = armaduraLbPorNome(a.name);
+    if (lb) return penalidadeArmaduraEfetiva(lb, this.temAptidao("usarArmadurasPesadas"));
+    if (a.name === "Armadura de Batalha Samurai") return this.temAptidao("armaduraSamurai") ? 0 : -5;
+    return a.system?.penalidade ?? 0;
+  }
+
+  /**
+   * v2.26.0 — Veste uma armadura (desveste as demais; liga a absorção
+   * ao recurso `recursos.absorcao`, fechando o TODO do schema). O máximo
+   * do recurso passa a ser o da armadura; o valor atual é mantido,
+   * limitado ao máximo (não há cura grátis ao vestir). Pré-requisitos
+   * (pesada: For 10 ou Vig 15; coletes: Chuunin+) só avisam — o mestre
+   * confirma (regra do projeto: aviso, nunca bloqueio).
+   */
+  async vestirArmadura(item) {
+    if (!item || !this.ehArmadura(item)) return;
+    const desvestir = [];
+    for (const outro of this.items.filter((i) => i.type === "equipamento" && i.system?.vestida && i.id !== item.id)) {
+      desvestir.push({ _id: outro.id, "system.vestida": false });
+    }
+    if (desvestir.length) await this.updateEmbeddedDocuments("Item", desvestir);
+    await item.update({ "system.vestida": true });
+    const abs = item.system?.absorcao ?? 0;
+    const atual = this.system.recursos?.absorcao?.value ?? 0;
+    await this.update({ "system.recursos.absorcao.max": abs, "system.recursos.absorcao.value": Math.min(atual, abs) });
+    const lb = armaduraLbPorNome(item.name);
+    if (lb?.tipo === "Pesada" && (this.atributo("for") ?? 0) < 10 && (this.atributo("vig") ?? 0) < 15) {
+      try { ui.notifications.warn(`Armadura pesada: pré-requisito Força 10 ou Vigor 15 (LB p. 135) — o personagem não cumpre; o mestre confirma.`); } catch { /* sem ui no teste */ }
+    }
+    if (lb?.requisitos === "Chuunin ou superior") {
+      const patente = patentePorNC(this.system?.nivel ?? 4);
+      if (!/chuunin|jounin|sannin|kage/i.test(patente ?? "")) {
+        try { ui.notifications.warn(`Colete Ninja: só pode ser usado por ninjas de patente Chuunin ou superior (LB p. 136) — o mestre confirma.`); } catch { /* sem ui no teste */ }
+      }
+    }
+  }
+
+  /**
+   * v2.26.0 — Delta de compartimentos da armadura vestida (LB p. 136,
+   * tabela p. 139): Colete Ninja +1 (bolsos adicionais); Colete Ninja
+   * Resistente e Armadura de Batalha −1; Armadura de Batalha Reforçada
+   * −2. Soma ao limite de compartimentos da ficha (não é ocupação).
+   */
+  deltaCompartimentosArmadura() {
+    const a = this.armaduraVestida();
+    if (!a) return 0;
+    return armaduraLbPorNome(a.name)?.compartimentos ?? 0;
+  }
+
+  /**
+   * v2.26.0 — Remove a armadura vestida (a absorção do recurso zera
+   * junto — a absorção é da armadura, não do personagem).
+   */
+  async removerArmadura(item) {
+    if (!item) return;
+    await item.update({ "system.vestida": false });
+    if (!this.armaduraVestida()) await this.update({ "system.recursos.absorcao.max": 0, "system.recursos.absorcao.value": 0 });
   }
 
   /**
@@ -6594,7 +6808,11 @@ export class ShinobiActor extends Actor {
       manobraId: id,
       armado: !!arma,
       categoriaArma: arma?.system?.categoria ?? "",
-      armaPermite,
+      // v2.26.0 — a arma pode permitir a manobra por si só (LB p. 131–133:
+      // Chicote/Corrente → Desarmar e Derrubar; Nunchaku → Agarrar; Sai →
+      // Desarmar): deriva do nome da arma; a caixa manual do HUD continua
+      // como override (ou).
+      armaPermite: armaPermite || armaPermiteManobra(arma?.name ?? "", id),
       temLutador: this.temAptidao("lutador"),
       temGuerreiro: this.temAptidao("guerreiro"),
       categoriasGuerreiro: this._categoriasAptidao("guerreiro"),
