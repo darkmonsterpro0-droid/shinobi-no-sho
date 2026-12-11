@@ -1123,6 +1123,191 @@ export class ShinobiActor extends Actor {
     return { valida: false, motivo: "Defesa desconhecida." };
   }
 
+  // ------------------------------------------------------------------
+  // v2.30.0 — Defender aliado (Barreira, Repelir, Ajudar Aliado —
+  // LB p. 266–267; GAS p. 87). O prompt do fluxo lista os aliados do
+  // alvo na cena (mesma disposição) e cada um pode defender o alvo
+  // com uma das três ações. A resolução vive em
+  // _executarFluxoDefesaAliado (no aliado) e o resultado em
+  // _postarResultadoFluxoAliado (no atacante); se a defesa do aliado
+  // falhar, o alvo ainda se defende com um novo prompt
+  // (_postarPromptDefesaAposAliado), reutilizando o rolamento do
+  // ataque já feito.
+  // ------------------------------------------------------------------
+
+  /** Token deste ator na cena ativa (null sem canvas/token — sem cena, não há aliados para listar). */
+  _tokenNaCena() {
+    try {
+      const tokens = globalThis.canvas?.tokens?.placeables ?? [];
+      return tokens.find((t) => t?.actor?.id === this.id) ?? null;
+    } catch { return null; }
+  }
+
+  /**
+   * Inimigos adjacentes ao token deste ator: atores de tokens com
+   * disposição diferente, sem quadrado vazio entre as bordas
+   * (distância entre centros − metade dos tamanhos ≤ 0). "Adjacente"
+   * aqui é geometria (sem espaço entre os tokens), não o alcance de
+   * ataque do flanqueamento (bordas ≤ alcanceCC) — ver
+   * DECISOES-AUTOMACAO.md. Sem canvas/token, retorna [].
+   * @returns {ShinobiActor[]}
+   */
+  _inimigosAdjacentes() {
+    try {
+      const meu = this._tokenNaCena();
+      if (!meu) return [];
+      const size = globalThis.canvas?.grid?.size || 50;
+      const centro = (t) => ({ x: (t.x ?? 0) + ((t.document?.width ?? 1) * size) / 2, y: (t.y ?? 0) + ((t.document?.height ?? 1) * size) / 2 });
+      const c = centro(meu);
+      const disp = meu.document?.disposition;
+      const inimigos = [];
+      for (const t of (globalThis.canvas?.tokens?.placeables ?? [])) {
+        if (!t?.actor || t === meu || t.document?.disposition === disp) continue;
+        const o = centro(t);
+        const gap = Math.hypot(o.x - c.x, o.y - c.y) / size - ((meu.document?.width ?? 1) + (t.document?.width ?? 1)) / 2;
+        if (gap <= 0) inimigos.push(t.actor);
+      }
+      return inimigos;
+    } catch { return []; }
+  }
+
+  /**
+   * Aliados deste ator na cena: atores de tokens com a mesma
+   * disposição do meu token, excluindo os ids dados (o alvo e o
+   * atacante, normalmente). Sem canvas/token, retorna [].
+   * @returns {ShinobiActor[]}
+   */
+  aliadosNaCena(excluirIds = []) {
+    try {
+      const meu = this._tokenNaCena();
+      if (!meu) return [];
+      const disp = meu.document?.disposition;
+      const fora = new Set(excluirIds);
+      const aliados = [];
+      for (const t of (globalThis.canvas?.tokens?.placeables ?? [])) {
+        if (!t?.actor || t === meu || t.document?.disposition !== disp) continue;
+        if (fora.has(t.actor.id)) continue;
+        if (aliados.some((a) => a.id === t.actor.id)) continue;
+        aliados.push(t.actor);
+      }
+      return aliados;
+    } catch { return []; }
+  }
+
+  /**
+   * v2.30.0 — Valida a defesa de aliado deste ator (o aliado) contra
+   * um ataque do atacante ao alvo (opts.alvo). O nível usado pode vir
+   * em opts.nivel (input do prompt); sem ele, usa o nivelUsado do
+   * efeito na ficha, limitado a ele (não se usa o efeito acima do
+   * nível que se tem).
+   * @param {ShinobiActor} atacante
+   * @param {"barreira"|"repelir"|"ajudarAliado"} tipo
+   * @param {object} opts { alvo: ShinobiActor, nivel: number }
+   * @returns {{valida, motivo, bonusPrecisao, custoChakra, nivelEfeito, dureza, precisaConcentracao, ccInimigo}}
+   * Regras: desprevenido bloqueia as três (LB p. 266 — "Exceto
+   * Antecipar, nenhuma [manobra de previsão] pode ser usada [...]
+   * quando se está desprevenido"); indefeso bloqueia tudo (LB p.
+   * 250). Barreira exige o efeito Barreira e atacante NÃO adjacente
+   * ao aliado (LB p. 97–98: "Deve haver espaço entre você e o
+   * inimigo"); Repelir exige o efeito Repelir e, com inimigo
+   * adjacente ao aliado, teste de Concentração antes (GAS p. 50–51;
+   * LB p. 40). Ajudar Aliado não exige item (LB p. 267; GAS p. 87).
+   * Barreira: LM +2 (LB p. 97–98); Repelir: LM +1 (GAS p. 50–51);
+   * custo de chakra = nível usado, pago antes do teste (LB p. 266).
+   * Dureza = dureza comum do poder (LB p. 91, 103–104); Barreira
+   * Nv 9: +2 (LB p. 97–98). O efeito é localizado por `efeitoId`
+   * (não pelo nome — os itens de efeito levam o sufixo do poder,
+   * ex.: "Barreira (Ninpou)").
+   */
+  validarDefesaAliada(atacante, tipo, opts = {}) {
+    const zeros = { bonusPrecisao: 0, custoChakra: 0, nivelEfeito: 0, dureza: 0, precisaConcentracao: false, ccInimigo: 0 };
+    if (this._condicaoAtiva("indefeso")) return { valida: false, motivo: `${this.name} está indefeso e não pode defender ninguém (LB p. 250).`, ...zeros };
+    if (this._condicaoAtiva("desprevenido")) return { valida: false, motivo: `${this.name} está desprevenido — as Manobras de Previsão não podem ser usadas (LB p. 266).`, ...zeros };
+    if (tipo === "ajudarAliado") return { valida: true, motivo: "", ...zeros };
+    const efeitoId = tipo === "barreira" ? "barreira" : "repelir";
+    const item = this.jutsus().find((j) => (j.system?.efeitoId ?? "") === efeitoId);
+    if (!item) {
+      const nome = tipo === "barreira" ? "Barreira" : "Repelir";
+      const fonte = tipo === "barreira" ? "LB p. 97–98" : "GAS p. 50–51";
+      return { valida: false, motivo: `${this.name} não tem o efeito ${nome} (Ninpou Nv 3, ${fonte}).`, ...zeros };
+    }
+    const nivelMax = Math.max(1, Number(item.system?.nivelUsado) || 1);
+    const nivel = Math.max(1, Math.min(Number(opts.nivel) || nivelMax, nivelMax));
+    const bonusPrecisao = tipo === "barreira" ? 2 : 1;
+    const efeito = efeitoComumPorId(efeitoId);
+    let dureza = durezaPoderComum(efeito?.poderId ?? "ninpou", nivel, Number(this.system?.atributos?.esp?.valor) || 0);
+    if (tipo === "barreira" && nivel >= 9) dureza += 2;
+    if (tipo === "barreira") {
+      const adjacentes = this._inimigosAdjacentes();
+      if (adjacentes.some((a) => a.id === atacante?.id)) {
+        return { valida: false, motivo: `O atacante está adjacente a ${this.name} — não há espaço para criar a barreira (LB p. 97–98).`, ...zeros, nivelEfeito: nivel };
+      }
+      return { valida: true, motivo: "", bonusPrecisao, custoChakra: nivel, nivelEfeito: nivel, dureza, precisaConcentracao: false, ccInimigo: 0 };
+    }
+    // Repelir: com inimigo adjacente ao aliado, teste de Concentração antes (GAS p. 50–51; LB p. 40).
+    const adjacentes = this._inimigosAdjacentes();
+    let ccInimigo = 0;
+    for (const a of adjacentes) ccInimigo = Math.max(ccInimigo, (typeof a.habilidade === "function" ? Number(a.habilidade("cc")) : 0) || 0);
+    return { valida: true, motivo: "", bonusPrecisao, custoChakra: nivel, nivelEfeito: nivel, dureza, precisaConcentracao: adjacentes.length > 0, ccInimigo };
+  }
+
+  /**
+   * v2.30.0 — Linhas de opções de defesa do alvo para o prompt do
+   * fluxo (extraído de iniciarFluxoAtaqueDefesa para o segundo
+   * prompt — após a defesa de aliado falhar — reutilizar). Devolve
+   * as linhas HTML, as opções válidas e se o Desaparecer pode
+   * aparecer. O HTML é o mesmo do prompt original.
+   */
+  _opcoesDefesaPrompt(defensor, habilidadeId, ataque) {
+    const opcoes = [];
+    for (const tipo of ["esquiva", "bloqueio", "antecipar", "tecnica"]) {
+      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!ataque.flanqueando, categoria: ataque.categoria ?? "" });
+      opcoes.push({ tipo, ...v });
+    }
+    const validas = opcoes.filter((o) => o.valida);
+    const podeDesaparecer = defensor.temHiraishin() && validas.some((o) => o.tipo === "esquiva" || o.tipo === "antecipar");
+    const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", tecnica: "Defender com Técnica" };
+    const linhas = opcoes.map((o) => {
+      const rotulo = rotuloDefesa[o.tipo];
+      const detalhe = o.tipo === "esquiva" ? `Dif ${defensor.difDefesaContra(this, habilidadeId)}` : o.tipo === "bloqueio" ? "teste resistido de CC" : o.tipo === "antecipar" ? "teste resistido de LM" : "teste resistido de LM + chakra";
+      if (o.valida) return `<li><button type="button" data-sns-defesa="${o.tipo}">${rotulo}</button> — ${detalhe}${o.bonusPrecisao ? ` (${o.bonusPrecisao} na precisão)` : ""}</li>`;
+      return `<li><button type="button" disabled>${rotulo}</button> — inválida: ${o.motivo}</li>`;
+    }).join("");
+    return { linhas, opcoes, validas, podeDesaparecer, temTecnica: validas.some((o) => o.tipo === "tecnica") };
+  }
+
+  /**
+   * v2.30.0 — Seção "Defender este aliado" do prompt: por aliado do
+   * alvo na cena, os botões Barreira / Repelir / Ajudar Aliado com
+   * o nível usado (Barreira/Repelir) e o seletor LM/Esquiva
+   * (Ajudar Aliado). Opções inválidas aparecem desativadas com o
+   * motivo. Sem aliados na cena, retorna "" (sem ruído no prompt).
+   */
+  _secaoDefesaAliado(defensor) {
+    const aliados = defensor.aliadosNaCena([defensor.id, this.id]);
+    if (!aliados.length) return "";
+    const blocos = aliados.map((aliado) => {
+      const itens = [];
+      for (const tipo of ["barreira", "repelir", "ajudarAliado"]) {
+        const v = aliado.validarDefesaAliada(this, tipo, { alvo: defensor });
+        if (tipo === "ajudarAliado") {
+          if (v.valida) itens.push(`<button type="button" data-sns-defesa-aliado="ajudarAliado" data-aliado-id="${aliado.id}">Ajudar Aliado</button> <select data-ajudar-teste><option value="lm">LM</option><option value="esq">Esquiva</option></select> — teste resistido de LM ou Esquiva (2d8 + Esquiva), ação padrão (LB p. 267; GAS p. 87)`);
+          else itens.push(`<button type="button" disabled>Ajudar Aliado</button> — inválida: ${v.motivo}`);
+          continue;
+        }
+        const rotulo = tipo === "barreira" ? "Barreira" : "Repelir";
+        const fonte = tipo === "barreira" ? "LB p. 97–98" : "GAS p. 50–51";
+        if (v.valida) {
+          itens.push(`<button type="button" data-sns-defesa-aliado="${tipo}" data-aliado-id="${aliado.id}">${rotulo}</button> <input type="number" data-nivel-${tipo} value="${v.nivelEfeito}" min="1" max="10" style="width: 3.5em"> nível — teste resistido de LM +${v.bonusPrecisao}, ${v.custoChakra} de chakra (dureza ${v.dureza})${v.precisaConcentracao ? `; com inimigo adjacente, exige teste de Concentração (Dif ${difCombateProximo(v.ccInimigo)})` : ""} (${fonte})`);
+        } else {
+          itens.push(`<button type="button" disabled>${rotulo}</button> — inválida: ${v.motivo}`);
+        }
+      }
+      return `<li><strong>${aliado.name}</strong>: ${itens.join(" · ")}</li>`;
+    }).join("");
+    return `<p><strong>Defender este aliado</strong> — outro personagem pode defender ${defensor.name} (LB p. 266–267; as defesas são anunciadas antes de rolar, LB p. 256). O nível é o do efeito na ficha do aliado; o chakra é pago antes do teste e não volta se o teste falhar.</p><ul>${blocos}</ul>`;
+  }
+
   /**
    * v2.29.0 — Entrada do fluxo: o atacante (this) ataca o defensor
    * com um alvo marcado. Posta o prompt de defesa no chat ANTES de
@@ -1146,27 +1331,15 @@ export class ShinobiActor extends Actor {
     if (defensor._condicaoAtiva("indefeso")) {
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Indefeso: o alvo não pode se defender (LB p. 250).");
     }
-    const opcoes = [];
-    for (const tipo of ["esquiva", "bloqueio", "antecipar", "tecnica"]) {
-      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "" });
-      opcoes.push({ tipo, ...v });
-    }
-    const validas = opcoes.filter((o) => o.valida);
+    const { linhas, validas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "" });
     if (!validas.length) {
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).");
     }
-    const podeDesaparecer = defensor.temHiraishin() && validas.some((o) => o.tipo === "esquiva" || o.tipo === "antecipar");
-    const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", tecnica: "Defender com Técnica" };
-    const linhas = opcoes.map((o) => {
-      const rotulo = rotuloDefesa[o.tipo];
-      const detalhe = o.tipo === "esquiva" ? `Dif ${defensor.difDefesaContra(this, habilidadeId)}` : o.tipo === "bloqueio" ? "teste resistido de CC" : o.tipo === "antecipar" ? "teste resistido de LM" : "teste resistido de LM + chakra";
-      if (o.valida) return `<li><button type="button" data-sns-defesa="${o.tipo}">${rotulo}</button> — ${detalhe}${o.bonusPrecisao ? ` (${o.bonusPrecisao} na precisão)` : ""}</li>`;
-      return `<li><button type="button" disabled>${rotulo}</button> — inválida: ${o.motivo}</li>`;
-    }).join("");
+    const secaoAliados = this._secaoDefesaAliado(defensor);
     const msg = await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: defensor }),
       flavor: `${this.name} ataca ${defensor.name} — escolha a defesa`,
-      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}). O defensor (ou o mestre por ele) escolhe a defesa — o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p><ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${validas.some((o) => o.tipo === "tecnica") ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}`,
+      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}). O defensor (ou o mestre por ele) escolhe a defesa — o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p><ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
       flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: { atacanteId: this.id, defensorId: defensor.id, habilidadeId, ataque: { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta }, flanqueando: !!opts.flanqueando, resolvido: false } } },
       messageMode: "public"
     });
@@ -1180,6 +1353,11 @@ export class ShinobiActor extends Actor {
    * do teste de LM (LB p. 266–267) — e rola o ataque primeiro e a
    * defesa depois (LB p. 256). Devolve null quando a defesa não pôde
    * ser realizada (chakra insuficiente: o prompt continua aberto).
+   * v2.30.0 — segundo prompt (após a defesa de aliado falhar):
+   * `fluxo.ataqueRolado` traz o rolamento do ataque já feito — ele
+   * é reutilizado em vez de rolar de novo (o ataque só é rolado uma
+   * vez, LB p. 256) e os modos do atacante não são consumidos de
+   * novo (já foram, quando o ataque rolou).
    * @param {object} fluxo as flags do prompt.
    * @param {string} escolha "esquiva" | "bloqueio" | "antecipar" | "tecnica".
    * @param {object} extras { desaparecer: bool, tecnica: string, custoChakra: number }
@@ -1192,7 +1370,8 @@ export class ShinobiActor extends Actor {
     const habilidadeId = fluxo.habilidadeId;
     const preparo = atacante._prepararAtaque(habilidadeId, { ...ataque, poder: ataque.poder ?? null });
     if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return { vetado: true, motivo: preparo.motivo }; }
-    await atacante._consumirModosAtaque(preparo);
+    const ataqueRolado = fluxo.ataqueRolado ?? null;
+    if (!ataqueRolado) await atacante._consumirModosAtaque(preparo);
     let desaparecer = !!extras.desaparecer && defensor.temHiraishin() && (escolha === "esquiva" || escolha === "antecipar");
     if (desaparecer) {
       if (!(await defensor.gastarChakra(2))) {
@@ -1207,9 +1386,210 @@ export class ShinobiActor extends Actor {
         return null;
       }
     }
-    const resAtaque = await atacante.rollTeste(preparo.precisao, `${ataque.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
+    const resAtaque = ataqueRolado
+      ? { dados: ataqueRolado.dados ?? 0, grau: ataqueRolado.grau ?? 1, critico: !!ataqueRolado.critico, erroCritico: !!ataqueRolado.erroCritico }
+      : await atacante.rollTeste(preparo.precisao, `${ataque.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
     const bonusFlanqueio = (fluxo.flanqueando && habilidadeId === "cc") ? -1 : 0;
     return atacante._resolverConfronto(defensor, preparo, resAtaque, escolha, { fluxo, desaparecer, bonusFlanqueio, tecnica: extras.tecnica ?? "" });
+  }
+
+  /**
+   * v2.30.0 — Resolve a defesa de aliado escolhida no prompt (no
+   * aliado — this). Cobra o chakra antes do teste (LB p. 266);
+   * Repelir com inimigo adjacente exige o teste de Concentração
+   * antes (GAS p. 50–51; LB p. 40) — se falhar, a técnica falha, os
+   * custos pagos são perdidos e o alvo ainda se defende com um novo
+   * prompt (o ataque ainda não rolou nesse caso). O ataque rola
+   * primeiro e a defesa do aliado depois (LB p. 256); crítico 15–16
+   * do ataque não dá direito a defesa e erro crítico 2–3 falha
+   * sempre (LB p. 250). O rolamento do ataque é guardado em
+   * `fluxo.ataqueRolado`: se o teste do aliado falhar, a defesa não
+   * é realizada a tempo (LB p. 266) e o alvo se defende com um novo
+   * prompt — o ataque só é rolado uma vez. O −1 de Flanquear NÃO
+   * vale no teste do aliado (é na defesa do alvo flanqueado, LB p.
+   * 263 — ver DECISOES-AUTOMACAO.md).
+   * @param {object} fluxo as flags do prompt.
+   * @param {"barreira"|"repelir"|"ajudarAliado"} escolha
+   * @param {object} dados { aliadoId, nivel, ajudarTeste }
+   * @returns {object|null} null = defesa não realizada (chakra insuficiente ou defesa inválida na resolução — o prompt continua aberto).
+   */
+  async _executarFluxoDefesaAliado(fluxo, escolha, dados = {}) {
+    const atacante = game.actors?.get(fluxo.atacanteId) ?? null;
+    const defensor = game.actors?.get(fluxo.defensorId) ?? null;
+    if (!atacante || !defensor) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante ou alvo não encontrado."); return null; }
+    const aliado = this;
+    const ataque = fluxo.ataque ?? {};
+    const habilidadeId = fluxo.habilidadeId;
+    const validacao = aliado.validarDefesaAliada(atacante, escolha, { alvo: defensor, nivel: Number(dados.nivel) || 0 });
+    if (!validacao.valida) {
+      ui.notifications?.warn(`Defesa de aliado inválida: ${validacao.motivo}`);
+      return null;
+    }
+    const nivel = validacao.nivelEfeito;
+    const nomeAcao = escolha === "barreira" ? "Barreira" : escolha === "repelir" ? "Repelir" : "Ajudar Aliado";
+    const notas = [];
+    if (validacao.custoChakra > 0) {
+      if (!(await aliado.gastarChakra(validacao.custoChakra))) {
+        ui.notifications?.warn(`${nomeAcao}: chakra insuficiente — a defesa custa ${validacao.custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi realizada.`);
+        return null;
+      }
+      notas.push(`${nomeAcao} Nv ${nivel}: ${validacao.custoChakra} de chakra pago antes do teste (LB p. 266).`);
+    }
+    if (escolha === "ajudarAliado") notas.push("Ajudar Aliado: ação padrão (ação de movimento com Auxiliador Especialista, GAS p. 23–30) — anotada como manual, o sistema não controla ações restantes.");
+    // Repelir com inimigo adjacente: teste de Concentração antes (o custo já foi pago — se falhar, é perdido, LB p. 40).
+    if (escolha === "repelir" && validacao.precisaConcentracao) {
+      const cp = await aliado.rollTesteCombateProximo(validacao.ccInimigo);
+      if (!cp.passou) {
+        await atacante._postarPromptDefesaAposAliado(fluxo, aliado, `o teste de Concentração falhou (Dif ${difCombateProximo(validacao.ccInimigo)}) — a técnica falha e os ${validacao.custoChakra} de chakra pagos são perdidos (LB p. 40)`, { ataqueJaRolado: false });
+        return { vencedor: "ataque", concentracaoFalhou: true, motivo: "Repelir: teste de Concentração falhou — o alvo se defende com um novo prompt.", danoFinal: 0, grauEfetivo: 0 };
+      }
+      notas.push(`Repelir: teste de Concentração bem-sucedido (Dif ${difCombateProximo(validacao.ccInimigo)}) com inimigo adjacente (LB p. 40).`);
+    }
+    const preparo = atacante._prepararAtaque(habilidadeId, { ...ataque, poder: ataque.poder ?? null });
+    if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return { vetado: true, motivo: preparo.motivo }; }
+    await atacante._consumirModosAtaque(preparo);
+    const labelAtaque = ataque.label || preparo.nomeHab;
+    const resAtaque = await atacante.rollTeste(preparo.precisao, labelAtaque, null, { criticoMin: preparo.criticoMin, confronto: true });
+    const atk = { res: resAtaque, total: preparo.precisao + (Number(resAtaque.dados) || 0) };
+    fluxo.ataqueRolado = { dados: Number(resAtaque.dados) || 0, total: atk.total, critico: !!resAtaque.critico, erroCritico: !!resAtaque.erroCritico, grau: resAtaque.grau };
+    if (resAtaque.erroCritico) {
+      return atacante._postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "defesa", motivo: "Erro crítico do ataque (2–3) — a defesa é bem-sucedida automaticamente, sem testes (LB p. 250).", notas, validacao, nivel });
+    }
+    if (resAtaque.critico) {
+      return atacante._postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "ataque", motivo: `Acerto crítico (15–16) — o alvo não tem direito a teste de defesa (LB p. 250). A defesa de ${aliado.name} não foi realizada (o chakra pago antes do teste já foi gasto).`, notas, validacao, nivel });
+    }
+    const rotuloDef = escolha === "barreira" ? `Barreira (LM +2, Nv ${nivel})` : escolha === "repelir" ? `Repelir (LM +1, Nv ${nivel})` : `Ajudar Aliado (${dados.ajudarTeste === "esq" ? "Esquiva" : "LM"})`;
+    const rolarDefesaAliado = async () => {
+      if (escolha === "ajudarAliado" && dados.ajudarTeste === "esq") {
+        const prec = aliado.habilidadeEfetiva("esq");
+        const r = await aliado.rollTeste(prec, rotuloDef, null, { confronto: true });
+        return { res: r, total: prec + (Number(r.dados) || 0), precisao: prec, rotulo: rotuloDef };
+      }
+      const r = await aliado.rollDefesa("lm", rotuloDef, { bonusPrecisao: validacao.bonusPrecisao, confronto: true });
+      return { res: r, total: r.precisao + (Number(r.dados) || 0), precisao: r.precisao, rotulo: rotuloDef };
+    };
+    let def = await rolarDefesaAliado();
+    const ladoDefesa = (d) => ({ total: d.total, precisao: d.precisao, critico: !!d.res?.critico, erroCritico: !!d.res?.erroCritico });
+    const ladoAtaque = () => ({ total: atk.total, precisao: preparo.precisao, critico: !!atk.res.critico, erroCritico: !!atk.res.erroCritico });
+    const contador = { n: 0 };
+    let resultado = resolverTesteOposto(ladoAtaque(), ladoDefesa(def));
+    while (resultado.vencedor === "refazer" && contador.n < 5) {
+      contador.n += 1;
+      notas.push(`Empate (${resultado.motivo}) — os testes são refeitos (${contador.n}/5).`);
+      const novoAtk = await atacante.rollTeste(preparo.precisao, labelAtaque, null, { criticoMin: preparo.criticoMin, confronto: true });
+      atk.res = novoAtk; atk.total = preparo.precisao + (Number(novoAtk.dados) || 0);
+      fluxo.ataqueRolado = { dados: Number(novoAtk.dados) || 0, total: atk.total, critico: !!novoAtk.critico, erroCritico: !!novoAtk.erroCritico, grau: novoAtk.grau };
+      def = await rolarDefesaAliado();
+      resultado = resolverTesteOposto(ladoAtaque(), ladoDefesa(def));
+    }
+    if (resultado.vencedor === "refazer") {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: `${labelAtaque} — empate sem desempate`,
+        content: `<p>Após 5 re-rolagens, o confronto segue empatado (ataque ${atk.total} × defesa de ${aliado.name} ${def.total}, precisão ${preparo.precisao} × ${def.precisao}). O mestre decide o desfecho (LB p. 249) — nenhum dano foi aplicado.</p>`,
+        messageMode: "public"
+      });
+      return { vencedor: "indeciso", motivo: "Empate após 5 re-rolagens — o mestre decide.", danoFinal: 0, grauEfetivo: 0 };
+    }
+    if (resultado.vencedor === "ataque") {
+      await atacante._postarPromptDefesaAposAliado(fluxo, aliado, `o teste de ${rotuloDef} (${def.total}) não venceu o ataque (${atk.total})`);
+      return { vencedor: "ataque", aliadoFalhou: true, motivo: "A defesa do aliado falhou — o alvo se defende com um novo prompt.", danoFinal: 0, grauEfetivo: 0 };
+    }
+    return atacante._postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def, escolha, fluxo, vencedor: "defesa", motivo: resultado.motivo, notas, validacao, nivel });
+  }
+
+  /**
+   * v2.30.0 — Novo prompt para a defesa própria do alvo, após a
+   * defesa do aliado falhar (LB p. 266: a defesa não foi realizada
+   * a tempo — o alvo ainda pode se defender). O rolamento do ataque
+   * já feito vai nas flags (`ataqueRolado`) e é reutilizado na
+   * resolução — o ataque só é rolado uma vez (LB p. 256). Sem a
+   * seção de aliados (uma só tentativa de defesa de aliado por
+   * ataque — ver DECISOES-AUTOMACAO.md). Sem defesa própria válida,
+   * resolve direto como acerto automático com o rolamento guardado.
+   */
+  async _postarPromptDefesaAposAliado(fluxo, aliado, motivoFalha, { ataqueJaRolado = true } = {}) {
+    const defensor = game.actors?.get(fluxo.defensorId) ?? null;
+    if (!defensor) return null;
+    const habilidadeId = fluxo.habilidadeId;
+    const ataque = fluxo.ataque ?? {};
+    const { linhas, validas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, ataque);
+    if (!validas.length) {
+      const preparo = this._prepararAtaque(habilidadeId, { ...ataque, poder: ataque.poder ?? null });
+      const ar = fluxo.ataqueRolado ?? {};
+      const atk = { res: { dados: ar.dados ?? 0, grau: ar.grau ?? 1, critico: !!ar.critico, erroCritico: !!ar.erroCritico }, total: ar.total ?? 0 };
+      return this._postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def: null, escolha: "esquiva", fluxo, vencedor: "ataque", motivo: `${motivoFalha} ${defensor.name} não tem nenhuma defesa válida — sucesso automático do atacante (LB p. 250).`, notas: [], validacao: null, nivel: 0 });
+    }
+    const novoFluxo = { ...fluxo, ataqueRolado: fluxo.ataqueRolado ?? null, resolvido: false };
+    const avisoRolagem = ataqueJaRolado ? "O ataque já foi rolado — o total só será revelado no resultado." : "O ataque ainda não foi rolado — ele será rolado depois da escolha (LB p. 256).";
+    const msg = await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: defensor }),
+      flavor: `${this.name} ataca ${defensor.name} — escolha a defesa`,
+      content: `<p><strong>${aliado.name}</strong> tentou defender <strong>${defensor.name}</strong> e falhou (${motivoFalha}). ${avisoRolagem} ${defensor.name} ainda pode se defender (LB p. 266–267: a defesa do aliado não foi realizada a tempo).</p><ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}`,
+      flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: novoFluxo } },
+      messageMode: "public"
+    });
+    return { fluxo: true, mensagemId: msg?.id ?? null };
+  }
+
+  /**
+   * v2.30.0 — Mensagem de resultado da defesa de aliado (no
+   * atacante): espelha _postarResultadoFluxo, com o dano da defesa
+   * de aliado. Barreira/Repelir com sucesso absorvem a base até a
+   * dureza (LB p. 97–98; GAS p. 50–51); o resto sofre a dureza de
+   * corpo do alvo antes do grau (LB p. 274–275). Ajudar Aliado com
+   * sucesso: o aliado se interpõe e sofre o ataque no lugar do alvo
+   * (LB p. 267; GAS p. 87). Repelir absorvendo tudo repele os
+   * adjacentes à técnica 1 m (manual — o jogador move os tokens).
+   * As flags são as mesmas da mensagem de dano do rollAtaque, para
+   * o rerolarGrauChat reutilizar.
+   */
+  async _postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def, escolha, fluxo, vencedor, motivo, notas = [], validacao = null, nivel = 0 }) {
+    const ataque = fluxo.ataque ?? {};
+    const habilidadeId = fluxo.habilidadeId;
+    const acertou = vencedor === "ataque" && !atk.res.erroCritico;
+    const rotuloDef = escolha === "barreira" ? `Barreira (Nv ${nivel})` : escolha === "repelir" ? `Repelir (Nv ${nivel})` : "Ajudar Aliado";
+    let dano = { danoFinal: 0, grauEfetivo: 0, grauBase: atk.res.grau, criticoEfetivo: false, danoBaseEfetivo: 0, base: preparo.base, grauTexto: `Grau ${atk.res.grau}`, notaCriticoAtemi: "", pisoAplicado: false, grauMinimo: 0 };
+    let notaCamuflagem = "";
+    let linhaAbsorcao = "";
+    let linhaInterpor = "";
+    if (vencedor === "defesa" && !atk.res.erroCritico && (escolha === "barreira" || escolha === "repelir")) {
+      const r1 = danoComDureza(preparo.base, validacao?.dureza ?? 0);
+      if (r1.base === 0) {
+        linhaAbsorcao = `<p>${rotuloDef} de ${aliado.name} (dureza ${validacao.dureza}) absorveu todo o dano base ${preparo.base} — nenhum dano passa.${escolha === "repelir" ? " Os adjacentes à técnica são repelidos 1 m para trás (mova os tokens manualmente, GAS p. 50–51)." : ""}</p>`;
+      } else {
+        dano = this._calcularDanoAtaque({ ...preparo, base: r1.base }, atk.res, { dureza: defensor.durezaCorpoEfetiva(), ignorarDureza: this._ignorarDureza(defensor, preparo), acertou: true, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", poder: ataque.poder ?? null });
+        linhaAbsorcao = `<p>${rotuloDef} de ${aliado.name} (dureza ${validacao.dureza}) absorveu ${preparo.base - r1.base} do dano base ${preparo.base} — restam ${r1.base} antes da dureza de corpo de ${defensor.name} (${defensor.durezaCorpoEfetiva()}).</p>`;
+      }
+    } else if (vencedor === "defesa" && !atk.res.erroCritico && escolha === "ajudarAliado") {
+      dano = this._calcularDanoAtaque(preparo, atk.res, { dureza: aliado.durezaCorpoEfetiva(), ignorarDureza: this._ignorarDureza(aliado, preparo), acertou: true, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", poder: ataque.poder ?? null });
+      linhaInterpor = `<p>Ajudar Aliado: ${aliado.name} se interpôs e sofre o ataque no lugar de ${defensor.name} (LB p. 267; GAS p. 87).</p>`;
+    } else if (acertou) {
+      dano = this._calcularDanoAtaque(preparo, atk.res, { dureza: defensor.durezaCorpoEfetiva(), ignorarDureza: this._ignorarDureza(defensor, preparo), acertou: true, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", poder: ataque.poder ?? null });
+    }
+    if (dano.danoFinal > 0 && ataque.camuflagem?.falhaMax) {
+      const cam = await this._rolarCamuflagem(ataque.camuflagem, true, dano.criticoEfetivo);
+      notaCamuflagem = cam.nota;
+      if (cam.falhou) dano.danoFinal = 0;
+    }
+    const linhaAtaque = `<p>Ataque: 2d8 + ${preparo.precisao} = <strong>${atk.total}</strong> (dados ${atk.res.dados})${atk.res.critico ? " — acerto crítico" : ""}${atk.res.erroCritico ? " — erro crítico" : ""}.</p>`;
+    const linhaDefesa = def ? `<p>Defesa de aliado (${rotuloDef}, ${aliado.name}): 2d8 + ${def.precisao} = <strong>${def.total}</strong> (dados ${def.res.dados})${def.res.critico ? " — acerto crítico" : ""}${def.res.erroCritico ? " — erro crítico" : ""}.</p>` : `<p>Defesa de aliado (${rotuloDef}, ${aliado.name}): sem teste — ${motivo}</p>`;
+    const vitima = (vencedor === "defesa" && escolha === "ajudarAliado") ? aliado : defensor;
+    const linhaDano = dano.danoFinal > 0 ? `<p>Dano base ${dano.danoBaseEfetivo} × ${dano.grauTexto} = <strong>${dano.danoFinal}</strong> de dano em ${vitima.name}.</p>` : `<p>A defesa de aliado se sustenta — nenhum dano.</p>`;
+    const defesaNota = dano.criticoEfetivo ? `<p>O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258).</p>` : "";
+    const criticoEsp = dano.criticoEfetivo ? this._notaCriticoEspecializado(ataque.tipoDano ?? "", ataque.danoBase ?? 0) : "";
+    const poderNome = typeof ataque.poder === "string" ? ataque.poder : "";
+    const podeReRolarGrau = dano.danoFinal > 0 && poderNome !== "" && this.temTecnicaEficiente();
+    const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${this.id}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
+    const linhasNotas = notas.map((n) => `<p>${n}</p>`).join("");
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: `${ataque.label || preparo.nomeHab} — ${this.name} × ${defensor.name} (defesa de ${aliado.name})`,
+      content: `${linhaAtaque}${linhaDefesa}<p>${motivo}</p>${linhasNotas}${linhaAbsorcao}${linhaInterpor}${linhaDano}${preparo.notaFinal ? `<p>${preparo.notaFinal}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${dano.notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesaNota}${criticoEsp}${botaoReRolarGrau}`,
+      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal: dano.danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", grauMinimo: dano.grauMinimo, atacanteId: this.id, tecnicaEficienteUsada: false, fluxo: true } },
+      messageMode: "public"
+    });
+    return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo };
   }
 
   /**
@@ -1399,6 +1779,26 @@ export class ShinobiActor extends Actor {
     const defensor = game.actors?.get(fluxo.defensorId) ?? null;
     if (!defensor) { ui.notifications?.warn("Fluxo ataque-vs-defesa: defensor não encontrado."); return null; }
     const res = await defensor._executarFluxoDefesa(fluxo, escolha, dados);
+    if (res === null) return null;
+    try { await msg.update({ "flags.shinobi-no-sho.fluxo.resolvido": true }); } catch { /* o stub de teste não tem update real */ }
+    return res;
+  }
+
+  /**
+   * v2.30.0 — Resolve um clique num botão de defesa de aliado do
+   * prompt do fluxo (hook renderChatMessage em main.mjs). `dados`
+   * traz o que foi lido do DOM da mensagem (aliado, nível usado,
+   * teste do Ajudar Aliado). Marca o prompt como resolvido, salvo
+   * quando a defesa não pôde ser realizada (chakra insuficiente ou
+   * defesa inválida na resolução — o prompt continua aberto).
+   */
+  static async resolverDefesaAliadoChat(msg, escolha, dados = {}) {
+    const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
+    if (!fluxo || msg.flags["shinobi-no-sho"].tipo !== "fluxo-defesa") return null;
+    if (fluxo.resolvido) { ui.notifications?.warn("Esta defesa já foi resolvida."); return null; }
+    const aliado = game.actors?.get(dados.aliadoId) ?? null;
+    if (!aliado) { ui.notifications?.warn("Fluxo ataque-vs-defesa: aliado não encontrado."); return null; }
+    const res = await aliado._executarFluxoDefesaAliado(fluxo, escolha, dados);
     if (res === null) return null;
     try { await msg.update({ "flags.shinobi-no-sho.fluxo.resolvido": true }); } catch { /* o stub de teste não tem update real */ }
     return res;

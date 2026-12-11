@@ -164,12 +164,16 @@ Hooks.once("ready", () => {
   // clica (o defensor ou o mestre por ele) — sem gate de permissão
   // nesta versão (ver DECISOES-AUTOMACAO.md). Mensagem já resolvida
   // tem os botões desativados (o resolver também barra o re-uso).
+  // v2.30.0 — Botões de defesa de aliado (LB p. 266–267): o nível
+  // usado e o teste do Ajudar Aliado são lidos da linha (<li>) do
+  // botão clicado.
   Hooks.on("renderChatMessage", (msg, html) => {
     const el = html?.[0] ?? html;
     if (!el || typeof el.querySelectorAll !== "function") return;
     const flags = msg?.flags?.["shinobi-no-sho"] ?? {};
     if (flags.fluxo?.resolvido) {
       for (const botao of el.querySelectorAll("[data-sns-defesa]")) botao.disabled = true;
+      for (const botao of el.querySelectorAll("[data-sns-defesa-aliado]")) botao.disabled = true;
     } else {
       for (const botao of el.querySelectorAll("[data-sns-defesa]")) {
         botao.addEventListener("click", async (ev) => {
@@ -179,6 +183,17 @@ Hooks.once("ready", () => {
           const tecnica = el.querySelector("[data-tecnica-nome]")?.value?.trim() ?? "";
           const custoChakra = Number(el.querySelector("[data-tecnica-custo]")?.value) || 0;
           await ShinobiActor.resolverDefesaChat(msg, escolha, { desaparecer, tecnica, custoChakra });
+        });
+      }
+      for (const botao of el.querySelectorAll("[data-sns-defesa-aliado]")) {
+        botao.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          const escolha = botao.dataset.snsDefesaAliado;
+          const aliadoId = botao.dataset.aliadoId ?? "";
+          const li = botao.closest("li");
+          const nivel = Number(li?.querySelector(`[data-nivel-${escolha}]`)?.value) || 0;
+          const ajudarTeste = li?.querySelector("[data-ajudar-teste]")?.value || "lm";
+          await ShinobiActor.resolverDefesaAliadoChat(msg, escolha, { aliadoId, nivel, ajudarTeste });
         });
       }
     }
