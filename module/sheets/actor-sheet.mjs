@@ -58,7 +58,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       alternarImagem: ShinobiSheet.#onAlternarImagem,
       equiparArma: ShinobiSheet.#onEquiparArma,
       vestirArmadura: ShinobiSheet.#onVestirArmadura,
-      abrirCompendio: ShinobiSheet.#onAbrirCompendio,
       invocar: ShinobiSheet.#onInvocar,
       criarInvocacao: ShinobiSheet.#onCriarInvocacao,
       abrirInvocacao: ShinobiSheet.#onAbrirInvocacao,
@@ -634,17 +633,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!item) return;
     if (target.checked) await this.actor.vestirArmadura(item);
     else await this.actor.removerArmadura(item);
-  }
-
-  /**
-   * v2.15.0 — Abre o compêndio do pacote indicado (ref. PF2e: o "+"
-   * da lista abre o navegador de compêndio em vez de embutir o
-   * catálogo na ficha). data-pack traz o id completo do pacote.
-   */
-  static #onAbrirCompendio(event, target) {
-    const pack = game.packs?.get(target.dataset.pack ?? "");
-    if (pack) pack.render(true);
-    else ui.notifications.warn(`Compêndio não encontrado: ${target.dataset.pack ?? ""}.`);
   }
 
   /** v1.5.0 — Subir o NC em 1 (evolução, LB p. 31–32): o mestre já

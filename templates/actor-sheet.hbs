@@ -388,25 +388,11 @@
     {{#unless validacaoPoderesComuns.ok}}
     <p class="aviso" role="alert">{{localize "SHINOBI.PoderesComunsAvisos"}}: {{#each validacaoPoderesComuns.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
-    <p>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-ninpou">{{localize "SHINOBI.AbrirCompendio"}} — Ninpou</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-doton">{{localize "SHINOBI.AbrirCompendio"}} — Doton</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-fuuton">{{localize "SHINOBI.AbrirCompendio"}} — Fuuton</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-katon">{{localize "SHINOBI.AbrirCompendio"}} — Katon</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-raiton">{{localize "SHINOBI.AbrirCompendio"}} — Raiton</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-suiton">{{localize "SHINOBI.AbrirCompendio"}} — Suiton</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-fuuinjutsu">{{localize "SHINOBI.AbrirCompendio"}} — Fuuinjutsu</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-iryou">{{localize "SHINOBI.AbrirCompendio"}} — Iryou Ninjutsu</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-rasengan">{{localize "SHINOBI.AbrirCompendio"}} — Rasengan</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.poderes-magen">{{localize "SHINOBI.AbrirCompendio"}} — Magen</button>
-    </p>
-
     {{#unless validacaoSelos.ok}}
     <p class="aviso" role="alert">{{#each validacaoSelos.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
 
     <h2>{{localize "SHINOBI.JutsusBasicos"}}</h2>
-    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.jutsus">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.JutsusBasicos"}}</button></p>
 
 
   </section>
@@ -450,9 +436,6 @@
       <p>{{localize "SHINOBI.SemTalentos"}}</p>
     {{/if}}
     {{!-- v2.18.0 — o resumo "Bônus efetivos das aptidões" saiu daqui por decisão do usuário: basta as aptidões funcionarem. Os bônus continuam sendo aplicados nos cálculos e nas rolagens (bonusAptidoes(), module/documents.mjs) — só a exibição do resumo foi removida. --}}
-    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.aptidoes-combate">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.AptidoesCombateCatalogo"}}</button></p>
-
-    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.saika-ikki">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.AptidoesRestritasSaika"}}</button></p>
   </section>
   {{/if}}
 
@@ -578,12 +561,6 @@
     {{else}}
       <p>{{localize "SHINOBI.SemHijutsus"}}</p>
     {{/if}}
-    <p>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.hijutsus-livro-basico">{{localize "SHINOBI.AbrirCompendio"}} — Livro Básico</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.hijutsus-guia-avancado">{{localize "SHINOBI.AbrirCompendio"}} — Guia Avançado</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.hijutsus-hijutsus-4-1b">{{localize "SHINOBI.AbrirCompendio"}} — Livro de Hijutsus</button>
-      <button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.hijutsus-hijutsus-vol-2">{{localize "SHINOBI.AbrirCompendio"}} — Hijutsus Vol 2</button>
-    </p>
 
 
 
@@ -687,7 +664,6 @@
     {{else}}
       <p>{{localize "SHINOBI.SemArmasFogo"}}</p>
     {{/if}}
-    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.armas-fogo">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.ArmasFogo"}}</button></p>
 
     <h2>{{localize "SHINOBI.FerramentasUtilitarias"}}</h2>
     {{#unless validacaoFerramentas.ok}}
@@ -708,7 +684,6 @@
     {{else}}
       <p>{{localize "SHINOBI.SemFerramentas"}}</p>
     {{/if}}
-    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.ferramentas-utilitarias">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.FerramentasUtilitarias"}}</button></p>
   </section>
   {{/if}}
 
@@ -863,7 +838,6 @@
     {{#if derivadosMarionete.inutilizavel}}<p class="ajuda"><strong>{{localize "SHINOBI.Kugutsu.Inutilizavel"}}</strong></p>{{/if}}
     {{/if}}
     <h3>{{localize "SHINOBI.Kugutsu.Dispositivos"}}</h3>
-    <p><button type="button" data-action="abrirCompendio" data-pack="shinobi-no-sho.dispositivos-kugutsu">{{localize "SHINOBI.AbrirCompendio"}} — {{localize "SHINOBI.Kugutsu.Dispositivos"}}</button></p>
     {{#each dispositivosMarionete as |disp|}}
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kugutsu.Dispositivo"}}

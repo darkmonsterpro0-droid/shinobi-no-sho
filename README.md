@@ -88,6 +88,20 @@ seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
 
+## CHANGELOG — v2.26.1 (correção: botões "Abrir compêndio" removidos da ficha)
+
+**Contexto:** pedido direto do usuário (2026-12-10) — tirar os botões de "Abrir compêndio" da ficha. Correção de interface, sem nenhuma mudança de regra: os compêndios continuam acessíveis pela barra lateral de Compendium do Foundry, como sempre.
+
+**O que saiu:** os 20 botões `data-action="abrirCompendio"` da ficha — Poderes (10, um por poder: Ninpou, Doton, Fuuton, Katon, Raiton, Suiton, Fuuinjutsu, Iryou Ninjutsu, Rasengan, Magen), Jutsus Básicos (1), Aptidões (2: Aptidões de Combate e Saika Ikki), Clã/Hijutsu (4, um por livro), Equipamentos (2: Armas de Fogo e Ferramentas Utilitárias) e Kugutsu (1: Dispositivos). Junto com eles saíram o handler `#onAbrirCompendio` e seu registro na lista de ações da ficha, e a chave `SHINOBI.AbrirCompendio` dos dois arquivos de idioma (não era usada em nenhum outro lugar — conferido com grep). Nenhum pack, nenhuma regra e nenhum outro botão foram tocados.
+
+**Como testar no Foundry (5 passos):** 1. Instale a v2.26.1 pelo manifesto; abra a ficha de um shinobi. 2. Aba Poderes: não há mais os 10 botões "Abrir compêndio" nem o de Jutsus Básicos; a lista de poderes e jutsus continua igual. 3. Abas Aptidões, Clã/Hijutsu e Equipamentos: nenhum botão "Abrir compêndio"; as listas continuam iguais. 4. Aba Kugutsu: sem o botão de Dispositivos; os dispositivos da marionete continuam lá. 5. Abra um compêndio pela barra lateral de Compendium do Foundry (ex.: Armas, 45 entradas) e arraste um item para a ficha — funciona como antes. Console (F12): nenhum erro ao abrir a ficha; nada do resto mudou.
+
+**Arquivos alterados/criados:** `templates/actor-sheet.hbs` (20 botões removidos); `module/sheets/actor-sheet.mjs` (handler `#onAbrirCompendio` e registro removidos); `lang/pt-BR.json` e `lang/en.json` (chave `AbrirCompendio` removida); `system.json` (2.26.1); `README.md` (este changelog); `TABELA-REGRAS.md` (seção v2.26.1); `DECISOES-AUTOMACAO.md` (item Q1); `test-v2261.mjs` (novo, em `~/workspace/shinobi-no-sho/` — **157 pass, 0 fail**).
+
+**TODOs novos da v2.26.1:** nenhum — os TODOs da v2.26.0 continuam valendo.
+
+**Próximo incremento sugerido:** v2.27.0 — fluxo ataque-vs-defesa (incl. Defender com Técnica) + re-rolagem de grau + Hiraishin + teto global −3 (LB p. 251); depois v2.28.0 defender aliado (Barreira, Repelir etc.).
+
 ## CHANGELOG — v2.26.0 (funcionalidades extras de cada item + emblemas dos clãs + ícones dos 45 hijutsus revisados)
 
 **Contexto:** direção do usuário (2026-12-10) — "Automatize as funcionalidades 3xtras de cada item", mais dois acréscimos do mesmo dia: "a foto das aptidões de cada clã passa a ser o emblema do clã" e "usar algo muito específico e memorável do respectivo hijutsu como ícone de cada hijutsu". Auditoria primeiro, implementação depois: cada item dos compêndios foi conferido nos 4 livros; o que tinha mecânica clara e verificável entrou; o resto virou TODO explícito (ver fim desta seção).

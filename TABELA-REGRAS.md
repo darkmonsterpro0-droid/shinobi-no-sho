@@ -988,3 +988,10 @@ livros ou na planilha — ver TODO no README.
 | Emblemas dos clãs | Uchiha = leque; Uzumaki = espiral — nas aptidões de clã (ficha e HUD). Os outros 17 clãs sem emblema: não consta nos livros (as páginas dos clãs não trazem emblema desenhado) | LB p. 180 (Uchiha); LB p. 193 (Uzumaki); LB p. 136 (coletes com o símbolo Uzumaki) | `config.mjs` (`EMBLEMA_CLA`, `emblemaEfeitoCla()`); `assets/icones/emblemas-clas/` |
 | Ícones dos hijutsus | 41 mantidos; 4 refeitos (Hibon Ninpou, Tensai, Gorudogumo, Daikiga), mesmos nomes de arquivo | LB p. 212; LB p. 241–244; H2 p. 29–30 | `icones/hijutsus-*/`; `assets/icones/hijutsus-*/` |
 | TODOs novos da v2.26.0 | Recarga de bestas (Leve = movimento, Pesada = padrão); Leque Gigante Fuuton sem selos + Potencializar gratuito; Aian Nakkuru Energizar +1 / Afiar +2, −2 em Desarmar contra o usuário, arremesso +1 cada; Sai arremesso +1; Foice −1 ao bloquear desarmado; Finta com Des ao puxar o Kousen; Puxar Projétil com Kousen; Tarja Explosiva (ativação remota); Kugutsu (extras de dispositivos); Itens e Serviços (sem mecânica de combate); tamanho da arma; arma improvisada; arremesso de arma não-arremessável; Nekozume Crítico Aprimorado; Daisho (empunhar as duas); Manopla (Bloqueio sem ferimentos); 17 emblemas de clã (não consta); Vontade do Fogo / Presa de Prata só no texto do Tensai | LB p. 128–134; LB p. 136; LB p. 140; GAS p. 100 | README v2.26.0 |
+
+## Botões "Abrir compêndio" removidos da ficha — v2.26.1
+
+| Campo | Fórmula / Regra | Livro + página | Onde no código |
+|---|---|---|---|
+| Botões "Abrir compêndio" | Removidos os 20 botões da ficha (Poderes 10, Jutsus Básicos 1, Aptidões 2, Clã/Hijutsu 4, Equipamentos 2, Kugutsu 1); handler e chave de idioma removidos; compêndios continuam na barra lateral de Compendium | — (correção de interface, sem regra) | `templates/actor-sheet.hbs`; `module/sheets/actor-sheet.mjs`; `lang/pt-BR.json`, `lang/en.json` |
+| TODOs novos da v2.26.1 | Nenhum — os TODOs da v2.26.0 continuam valendo | — | README v2.26.1 |
