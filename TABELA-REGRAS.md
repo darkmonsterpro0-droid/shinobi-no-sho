@@ -138,6 +138,22 @@ livros ou na planilha — ver TODO no README.
 | Hiraishin — Ni no Dan / Dörai | Técnicas separadas — NÃO entram na v2.29.0 | LB p. 246–247 | Não implementado |
 | Ajudar Aliado | Teste de LM ou Esquiva (2d8 + Esquiva) + ação padrão — ver seção v2.30.0 | LB p. 267; GAS p. 87 | `documents.mjs` (`validarDefesaAliada`, `_executarFluxoDefesaAliado`); fluxo v2.30.0 |
 
+## v2.34.0 — Prompt multi-alvo para ataques em área no fluxo ataque-vs-defesa
+
+| Campo | Fórmula / regra | Livro + página | Onde está no código |
+|---|---|---|---|
+| Área multi-alvo com T | Técnica/poder de área (via `usar()`: Míssil, Meteoros, Ninjutsu no Wana) com 2+ alvos marcados com T (atores do sistema, sem repetir ator) posta um prompt de defesa por alvo; um alvo só = fluxo da v2.31.0; sem alvo = rolagem direta; alvo de outro sistema fica fora do grupo | LB p. 86–89, 256 | `documents.mjs` (`ShinobiItem.usar()`, `_alvosMiradosFluxo`, `iniciarFluxoAreaMultiAlvo`) |
+| Anúncio antes de rolar | Se um ataque pode atingir mais um alvo, todos dizem suas defesas antes de se rolarem os dados: clicar anuncia a defesa daquele alvo (custos pagos no anúncio) e a resolução espera o último anúncio | LB p. 256, 246, 266 | `documents.mjs` (`resolverDefesaChat`, `resolverDefesaAliadoChat`, flags `grupoArea`/`anuncio`) |
+| Um único teste de acerto | Poder de ataque que atinge mais de um alvo ao mesmo tempo: um único teste de acerto; cada alvo realiza sua defesa individualmente contra ele; dano/dureza e resultado por alvo | LB p. 89 | `documents.mjs` (`_resolverGrupoArea`, `_postarResultadoFluxo`, `_postarResultadoFluxoAliado`) |
+| Defesa de aliado por alvo | Barreira/Repelir/Ajudar Aliado no prompt de cada alvo; defesas que alteram todo o cenário são roladas antes das demais; se a do aliado falhar, novo prompt individual reutilizando o rolamento compartilhado | LB p. 256, 266–267; GAS p. 87 | `documents.mjs` (`_secaoDefesaAliado`, `_resolverGrupoArea`, `_postarPromptDefesaAposAliado`) |
+| Bloqueio vs área / Defender com Técnica | Bloqueio impossível contra ataque em área, mesmo com Bastão Adamantino/Energizar; contra área valem Esquiva e Antecipar; Defender com Técnica vale (é poder) | LB p. 86–88, 266–267 | `documents.mjs` (`validarDefesa`, flag `area`); `config.mjs` (`efeitoEmArea`) |
+| Indefeso / sem defesa válida no grupo | Sem prompt; sucesso automático resolvido junto com o grupo após os anúncios (o total não vaza antes); todos sem defesa = resolução imediata, um rolamento | LB p. 250, 89 | `documents.mjs` (`iniciarFluxoAreaMultiAlvo`, `_resolverGrupoArea`) |
+| Crítico / erro crítico no grupo | Crítico 15–16: nenhum alvo tem teste de defesa, grau 4 + Sangrando em cada um; erro crítico 2–3: falha contra todos | LB p. 250, 258 | `documents.mjs` (`_resolverConfronto`, `_executarFluxoDefesaAliado`) |
+| Empate / Desaparecer no grupo | Empate re-rola só a defesa daquele alvo (o teste de acerto é único); empate contra Esquiva fica indeciso para o mestre; Desaparecer: pior resultado só contra aquele defensor — leituras registradas, livro não cobre | LB p. 89, 246, 249 | `documents.mjs` (`_resolverConfronto` com `multiAlvo`, `_executarFluxoDefesaAliado`); DECISOES E4 |
+| Não-área com vários T | Técnica que não é de área continua pelo alvo mirado; projéteis em sequência (Raio, Flechas, Lança, Ricochete) defendem separado, com regras próprias | LB p. 87, 95, 108–109; GAS p. 48–49 | `documents.mjs` (`usar()`); TODO |
+| Esquiva contra área | Agarrado/impedido: sem Antecipar, Esquiva com valor fixo 9; caído: −3 em Esquiva e Antecipar — ainda não modelados | LB p. 86–87 | Não implementado (TODO, próximo sugerido) |
+| Meteoros mirado | Mirar em criaturas específicas custa −3 de precisão e o alvo não pode usar Esquiva ou Antecipar — não imposto | LB p. 108 | Não implementado (TODO) |
+
 ## v2.33.0 — Manobras especiais sem Investida no fluxo ataque-vs-defesa
 
 | Campo | Fórmula / regra | Livro + página | Onde está no código |
