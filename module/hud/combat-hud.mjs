@@ -1322,7 +1322,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       forma?.nota ?? ""
     ].filter(Boolean).join(" ");
     if (investida) {
-      await actor.rollInvestida({ manobra: "ataque", danoArma, danoBase: forma ? forma.danoBase : null, flanqueando, camuflagem: cam.camuflagem, label, desarmado: !arma });
+      // v2.32.0 — com alvo marcado, rollInvestida posta o prompt de
+      // defesa do fluxo (o modo é consumido e a penalidade ligada no
+      // anúncio); os dados da arma vão como no Golpear normal.
+      const acaoCompletaInv = !!this.element?.querySelector("[data-machado-acao-completa]")?.checked;
+      await actor.rollInvestida({ manobra: "ataque", danoArma, danoBase: forma ? forma.danoBase : null, flanqueando, camuflagem: cam.camuflagem, label, desarmado: !arma, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", armaNome: arma ? arma.name : "", tipoDano: forma?.tipoDano ?? "", acaoCompleta: acaoCompletaInv, distancia: cam.distanciaM });
       this.modoInvestida = null;
       this.penalidadeInvestida = true;
       this.render({ parts: ["acoes", "ataques", "manobras", "poderes"] });

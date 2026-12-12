@@ -138,6 +138,25 @@ livros ou na planilha — ver TODO no README.
 | Hiraishin — Ni no Dan / Dörai | Técnicas separadas — NÃO entram na v2.29.0 | LB p. 246–247 | Não implementado |
 | Ajudar Aliado | Teste de LM ou Esquiva (2d8 + Esquiva) + ação padrão — ver seção v2.30.0 | LB p. 267; GAS p. 87 | `documents.mjs` (`validarDefesaAliada`, `_executarFluxoDefesaAliado`); fluxo v2.30.0 |
 
+## v2.32.0 — Investida no fluxo ataque-vs-defesa
+
+| Campo | Fórmula / regra | Livro + página | Onde está no código |
+|---|---|---|---|
+| Investida com alvo mirado | Golpear/Atropelar/Derrubar/Empurrar com alvo mirado (ator do sistema) postam o prompt de defesa antes de rolar; sem alvo (ou alvo de outro sistema), rolagem direta como antes. O Guia Avançado não revisa a Investida | LB p. 249–250, 255–256, 263–264 | `documents.mjs` (`rollInvestida`, `rollManobraEspecial`, `_defensorFluxoMirado`, `iniciarFluxoAtaqueDefesa`); `combat-hud.mjs` (`#onAtacarCC`, `#onManobraEspecial`) |
+| Investida (regra) | Ação completa: Corrida (Atletismo, mín. 3 m em linha reta) + 1 ataque corporal ou manobra especial (Atropelar, Derrubar ou Empurrar); +1 de precisão no ataque; −1 na defesa até o início do próximo turno; não vale com técnicas de toque, salvo se a técnica disser o contrário; sem o +1 com Combate Defensivo em postura defensiva | LB p. 263–264; LB p. 58–60 | `documents.mjs` (`rollInvestida`); `config.mjs` (`vetoInvestida`, `ATAQUES_INVESTIDA`, `EXCECOES_INVESTIDA`); HUD (modo Investida, `penalidadeInvestida`) |
+| Manobra especial da Investida | Teste de CC −2 contra a defesa do alvo (+1 da Investida; exceções do −2: Lutador, Guerreiro, Espadachim, arma que permite) | LB p. 267–268 | `documents.mjs` (`rollManobraEspecial`); `config.mjs` (`ajusteManobraEspecial`) |
+| Atropelar no fluxo | Vitória: alvo Caído e atacante avança. Alvo vence com Esquiva/Antecipar: sai da frente. Vence com Bloqueio: continua de pé e detém o avanço. Outras defesas: efeitos descritos nelas | LB p. 268 | `documents.mjs` (`_efeitoManobraEspecialFluxo`) |
+| Derrubar no fluxo | Vitória: alvo Caído; a queda normalmente não causa dano | LB p. 268 | `documents.mjs` (`_efeitoManobraEspecialFluxo`) |
+| Empurrar no fluxo | Vitória: empurra 1 m + 1 m por 4 de diferença entre os testes; atacante avança junto até o limite do deslocamento. Sem teste de defesa (crítico/sem defesa), a diferença usa a Dif de Esquiva do alvo | LB p. 268 | `documents.mjs` (`_efeitoManobraEspecialFluxo`, postagens do fluxo); `config.mjs` (`distanciaEmpurrar`) |
+| Alvo maior contra manobra | +1 de precisão na defesa do alvo por categoria de tamanho acima do atacante — na Dif da Esquiva e no teste resistido; não entra no teste do aliado | LB p. 267–268 | `documents.mjs` (`bonusDefesaTamanho`, `_opcoesDefesaPrompt`, `_resolverConfronto`) |
+| Defender com Técnica vs Investida | Inválido — só vale contra o uso de um poder inimigo | LB p. 266–267 | `documents.mjs` (`validarDefesa`) |
+| Defesa de aliado na Investida | Barreira/Repelir/Ajudar Aliado no prompt; chakra pago antes; se falhar, novo prompt reutilizando o rolamento; Ajudar Aliado com sucesso sofre o efeito no lugar do alvo | LB p. 256, 266–267; GAS p. 87 | `documents.mjs` (`_secaoDefesaAliado`, `_executarFluxoDefesaAliado`, `_efeitoManobraEspecialFluxo`) |
+| Camuflagem na manobra | Após o acerto, 1d8 de erro (parcial ≤ 2, total ≤ 4); falhou, o efeito é negado como o dano; crítico dispensa | LB p. 273 | `documents.mjs` (`_rolarCamuflagem`, postagens do fluxo) |
+| Crítico/erro crítico/empate na Investida | Crítico 15–16 sem defesa (manobra: sem Sangrando, sem dano letal; sem re-rolagem de grau — Técnica Eficiente é só técnica); erro crítico 2–3 falha sempre; empate re-rola (teto 5), depois o mestre decide sem efeito | LB p. 249–250, 258; LB p. 74 | `documents.mjs` (`_resolverConfronto`, postagens do fluxo) |
+| Dados da arma no Golpear da Investida (correção) | Categoria/nome/tipo de dano/distância/caixa "ação completa" como no Golpear normal: Usar Arma −3, margem de crítico da arma, pré-requisitos, Bloqueio contra arma pesada; Machado Grande +1 só com a caixa marcada (escolha do jogador) | LB p. 129, 133, 255–256, 263 | `combat-hud.mjs` (`#onAtacarCC`); `documents.mjs` (`rollInvestida`, `_prepararAtaque`) |
+| Manobras especiais sem Investida | Agarrar/Desarmar/Derrubar/Empurrar como ação padrão continuam diretas nesta versão | LB p. 267–268 | `documents.mjs` (`rollManobraEspecial` — roteia só com `investida`); TODO (próximo incremento) |
+| Lâmina de Raios com Investida | Nv 5+: atacar com a técnica usando a Investida (+2 de dano, +1 por nível seguinte); guarda aberta permite ataque oportuno se o alvo Esquivar/Antecipar — não aplicados | LB p. 109 | `config.mjs` (`EXCECOES_INVESTIDA`); TODO |
+
 ## v2.31.0 — usar() no fluxo ataque-vs-defesa
 
 | Campo | Fórmula / regra | Livro + página | Onde está no código |
