@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.37.0 — penalidades de condição fora de área no fluxo ataque-vs-defesa
+**Versão:** 2.38.0 — gate de permissão nos botões do chat do fluxo ataque-vs-defesa
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,34 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.38.0 (gate de permissão nos botões do chat do fluxo ataque-vs-defesa)
+
+**Contexto:** pedido confirmado do usuário em 2026-12-12 ("proximo"): até a v2.37.0, qualquer jogador podia clicar nos botões do prompt de defesa de outro personagem (o gate era TODO desde a v2.29.0). Um incremento por versão, sem quebrar o que existe. Este incremento é de interface/permissão, não de regra de jogo — nenhuma mecânica muda.
+
+**O que mudou — só o dono do personagem (ou o mestre) clica nos botões dele:** os três tipos de botão que o sistema posta no chat ganharam gate. **Defesa própria** (Esquiva/Bloqueio/Antecipar/Defender com Técnica, incluindo o anúncio no grupo multi-alvo e o segundo prompt após a defesa de aliado falhar): só o dono do defensor ou o mestre. **Defesa de aliado** (Barreira/Repelir/Ajudar Aliado): só o dono daquele aliado ou o mestre — nem o dono do alvo anuncia pelo aliado. **Técnica Eficiente** (re-rolar o grau): só o dono do atacante ou o mestre. A posse é a do Foundry: `testUserPermission(usuario, "OWNER")` (ownership OWNER; observador/limitado não clica pelo personagem), com o mapa `ownership` como fallback. NPC sem dono jogador continua sendo só do mestre, como é o padrão do Foundry. Clique de terceiro é **recusado com aviso** ("Só o dono de X (ou o mestre) pode…"), sem anunciar nada, sem gastar chakra/custo, sem rolar dado e sem fechar o prompt — ele continua aberto esperando o dono ou o mestre. No cliente de quem não pode clicar, os botões (e os campos daquela defesa: Desaparecer, nome/custo da técnica, nível do aliado, teste do Ajudar Aliado) já nascem **desativados**, com o motivo no title; a trava visual é só conforto — quem barra de verdade é o resolver, então clique forçado também é recusado.
+
+**O que continua igual:** o mestre clica por qualquer um (é a saída quando um jogador some no meio do anúncio do grupo multi-alvo); dono e mestre clicam exatamente como antes, com os mesmos custos, anúncios e resoluções das v2.29.0–v2.37.0. Nenhuma regra de defesa, dano ou condição muda.
+
+**Decisões registradas** (`DECISOES-AUTOMACAO.md` I1–I5): dono = ownership OWNER (não basta ser observador nem ter o personagem atribuído sem posse); mestre assistente conta como mestre (`isGM`); sem dados de posse no ator (não acontece num Actor do mundo no Foundry v14, que sempre tem `testUserPermission`/`ownership` — é stub/macro fora do documento real) o gate não bloqueia, para não quebrar chamadas programáticas antigas.
+
+**O que NÃO entrou (fica para depois):** cobertura parcial/total do ambiente (adiada pelo usuário em 2026-12-12 para depois que o sistema estiver finalizado — regra muito complexa de automatizar); condições do próprio aliado na defesa de aliado (F3(c)); técnica que não é de área com vários T; camuflagem/névoa e flanqueio em técnicas; os TODOs das versões anteriores continuam valendo.
+
+| Campo | Regra | Onde está no código |
+|---|---|---|
+| Defesa própria (alvo único, grupo, segundo prompt) | Só o dono do defensor (OWNER) ou o mestre anuncia; terceiro recusado sem custo/anúncio, prompt aberto | `documents.mjs` (`usuarioPodeControlarAtor`, `_gateBotaoChat`, `resolverDefesaChat`); `main.mjs` (botões/campos desativados) |
+| Defesa de aliado | Só o dono daquele aliado ou o mestre anuncia Barreira/Repelir/Ajudar Aliado | `documents.mjs` (`resolverDefesaAliadoChat`); `main.mjs` (botão/campos por aliado) |
+| Técnica Eficiente (re-rolar grau) | Só o dono do atacante ou o mestre re-rola (LB p. 74) | `documents.mjs` (`rerolarGrauChat`); `main.mjs` |
+| Posse | `testUserPermission(usuario, "OWNER")`; fallback mapa `ownership` (nível 3 = dono); mestre (`isGM`) sempre pode; NPC sem dono jogador = só mestre | `documents.mjs` (`usuarioPodeControlarAtor`) |
+| Recusa | Aviso ao clicante, nenhum custo gasto, nenhum dado rolado, prompt continua aberto | `documents.mjs` (`_gateBotaoChat`) |
+
+**Compatibilidade com o módulo:** o sistema continua declarando o módulo do compêndio verificado na **1.0.3** (`relationships.requires`, `verified` 1.0.3, `minimum` continua 1.0.0). O módulo não mudou nesta versão — atualizar pelo manifesto basta.
+
+**Como testar no Foundry (5 passos, com dois jogadores e o mestre):** 1. Instale a v2.38.0 pelo manifesto (o módulo v1.0.3 já instalado continua valendo — não precisa reinstalar); confira que cada personagem de jogador tem o dono certo em Configure Ownership. 2. Ataque o personagem do jogador A com alvo marcado: no cliente do jogador B, confira os botões de defesa desativados (title explicando); no cliente do A, anuncie a defesa normalmente e confira a resolução igual à de antes. 3. Repita com um aliado do jogador B na cena: o A não consegue clicar na Barreira do B (botão desativado para ele), o B anuncia a defesa de aliado dele e o chakra é pago uma vez só. 4. Ataque em área com dois alvos de donos diferentes: cada dono anuncia o seu prompt; o mestre anuncia por um alvo cujo jogador "sumiu" e o grupo resolve com um único rolamento. 5. Acerte uma técnica com Técnica Eficiente: só o dono do atacante (ou o mestre) re-rola o grau; NPC sem dono jogador só o mestre defende/re-rola. Console (F12) sem erros.
+
+**Arquivos alterados/criados:** `system.json` (2.38.0, `download` por tag); `module/documents.mjs` (`usuarioPodeControlarAtor`/`_gateBotaoChat` novos, gate nos três resolvers do chat, nota no prompt); `module/main.mjs` (botões/campos desativados para quem não pode clicar); `README.md`, `TABELA-REGRAS.md` e `DECISOES-AUTOMACAO.md` (esta versão); `test-v2380.mjs` novo (fora do repo).
+
+**Testes:** `test-v2380.mjs` **88/88**; `test-v2370.mjs` re-rodado 112/114 — 2 falhas esperadas: versão 2.38.0 e download (por desenho); `test-v1030.mjs` (pastas do compêndio) **1074/1074**.
 
 ## CHANGELOG — v2.37.0 (penalidades de condição fora de área no fluxo ataque-vs-defesa)
 

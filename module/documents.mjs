@@ -1572,7 +1572,7 @@ export class ShinobiActor extends Actor {
     return ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: defensor }),
       flavor: `${this.name} ataca ${defensor.name} — escolha a defesa`,
-      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}${opts.area ? "; ataque em área — Bloqueio impossível (LB p. 86)" : ""}${anotacaoMeteoros}${anotacaoInvestidaManobra}). O defensor (ou o mestre por ele) escolhe a defesa — o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p>${anotacaoGrupo}<ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
+      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}${opts.area ? "; ataque em área — Bloqueio impossível (LB p. 86)" : ""}${anotacaoMeteoros}${anotacaoInvestidaManobra}). O defensor (ou o mestre por ele) escolhe a defesa — só o dono do personagem ou o mestre clica nos botões — e o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p>${anotacaoGrupo}<ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
       flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: { atacanteId: this.id, defensorId: defensor.id, habilidadeId, ataque: this._ataqueFlagsFluxo(opts), flanqueando: !!opts.flanqueando, resolvido: false, ...(grupoArea ? { grupoArea, anuncio: null } : {}) } } },
       messageMode: "public"
     });
@@ -2302,11 +2302,57 @@ export class ShinobiActor extends Actor {
   }
 
   /**
+   * v2.38.0 — Gate de permissão dos botões do chat: quem pode clicar
+   * por um ator é o DONO dele (ownership OWNER no Foundry) ou o
+   * mestre (isGM — inclui o mestre assistente). É o padrão do
+   * Foundry: NPC sem dono jogador só o mestre controla; personagem
+   * com dono, o dono (ou o mestre por ele, ex.: jogador ausente no
+   * meio do anúncio do grupo multi-alvo). `testUserPermission` é a
+   * fonte autoritativa no Foundry v14 (considera ownership por
+   * usuário, padrão e o mestre); o mapa `ownership` é o fallback.
+   * Sem nenhum dado de posse (não acontece num Actor do mundo, que
+   * sempre tem os dois — é stub/macro fora do documento real), não
+   * bloqueia, para não quebrar chamadas programáticas antigas.
+   * @param {object} ator Actor (ou stub com ownership/testUserPermission).
+   * @param {object} [usuario] usuário clicante (padrão: game.user).
+   * @returns {boolean}
+   */
+  static usuarioPodeControlarAtor(ator, usuario = globalThis.game?.user ?? null) {
+    if (!ator || !usuario) return false;
+    if (usuario.isGM) return true;
+    if (typeof ator.testUserPermission === "function") {
+      try { return !!ator.testUserPermission(usuario, "OWNER"); } catch { return false; }
+    }
+    const ownership = ator.ownership;
+    if (ownership && typeof ownership === "object" && Object.keys(ownership).length) {
+      // Níveis do Foundry: 0 nenhum, 1 limitado, 2 observador, 3 dono.
+      const nivel = Number(ownership[usuario.id] ?? ownership.default ?? 0) || 0;
+      return nivel >= 3;
+    }
+    return true;
+  }
+
+  /**
+   * v2.38.0 — Recusa do gate: avisa o clicante e devolve false sem
+   * anunciar nada, sem gastar custo e sem resolver o prompt (ele
+   * continua aberto esperando o dono ou o mestre).
+   * @param {object} ator dono do botão clicado.
+   * @param {string} acao o que o botão faria (ex.: "anunciar a defesa dele").
+   */
+  static _gateBotaoChat(ator, acao) {
+    if (ShinobiActor.usuarioPodeControlarAtor(ator)) return true;
+    ui.notifications?.warn(`Só o dono de ${ator.name} (ou o mestre) pode ${acao} — o clique foi recusado, nada foi gasto e o prompt continua aberto.`);
+    return false;
+  }
+
+  /**
    * v2.29.0 — Resolve um clique num botão de defesa do prompt do fluxo
    * (hook renderChatMessage em main.mjs). `dados` traz o que foi lido
    * do DOM da mensagem (checkbox Desaparecer, nome/custo da técnica).
    * Marca o prompt como resolvido, salvo quando a defesa não pôde ser
    * realizada (chakra insuficiente — o prompt continua aberto).
+   * v2.38.0 — gate de permissão: só o dono do defensor (ou o mestre)
+   * anuncia a defesa dele, no alvo único, no grupo e no segundo prompt.
    */
   static async resolverDefesaChat(msg, escolha, dados = {}) {
     const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
@@ -2314,6 +2360,7 @@ export class ShinobiActor extends Actor {
     if (fluxo.resolvido) { ui.notifications?.warn("Esta defesa já foi resolvida."); return null; }
     const defensor = game.actors?.get(fluxo.defensorId) ?? null;
     if (!defensor) { ui.notifications?.warn("Fluxo ataque-vs-defesa: defensor não encontrado."); return null; }
+    if (!ShinobiActor._gateBotaoChat(defensor, "anunciar a defesa dele")) return null;
     // v2.34.0 — prompt de grupo multi-alvo: o clique só ANUNCIA a
     // defesa (LB p. 256 — todos dizem suas defesas antes de se
     // rolarem os dados). Os custos são pagos no anúncio, como no
@@ -2356,6 +2403,8 @@ export class ShinobiActor extends Actor {
    * teste do Ajudar Aliado). Marca o prompt como resolvido, salvo
    * quando a defesa não pôde ser realizada (chakra insuficiente ou
    * defesa inválida na resolução — o prompt continua aberto).
+   * v2.38.0 — gate de permissão: só o dono do ALIADO (ou o mestre)
+   * anuncia a defesa de aliado dele — não o dono do alvo nem terceiros.
    */
   static async resolverDefesaAliadoChat(msg, escolha, dados = {}) {
     const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
@@ -2363,6 +2412,7 @@ export class ShinobiActor extends Actor {
     if (fluxo.resolvido) { ui.notifications?.warn("Esta defesa já foi resolvida."); return null; }
     const aliado = game.actors?.get(dados.aliadoId) ?? null;
     if (!aliado) { ui.notifications?.warn("Fluxo ataque-vs-defesa: aliado não encontrado."); return null; }
+    if (!ShinobiActor._gateBotaoChat(aliado, "anunciar a defesa de aliado dele")) return null;
     // v2.34.0 — prompt de grupo multi-alvo: o clique só ANUNCIA a
     // defesa de aliado (LB p. 256). Valida e paga o chakra no
     // anúncio (LB p. 266); o teste de Concentração do Repelir fica
@@ -2404,11 +2454,14 @@ export class ShinobiActor extends Actor {
    * entre o original e o novo. O custo da ação é manual — o sistema
    * não controla ações restantes. Só uma vez por acerto (flag
    * tecnicaEficienteUsada na mensagem de dano).
+   * v2.38.0 — gate de permissão: só o dono do atacante (ou o mestre)
+   * re-rola o grau dele.
    */
   static async rerolarGrauChat(msg) {
     const f = msg?.flags?.["shinobi-no-sho"] ?? null;
     if (!f || f.tipo !== "ataque" || f.tecnicaEficienteUsada) return null;
     const atacante = game.actors?.get(f.atacanteId) ?? null;
+    if (atacante && !ShinobiActor._gateBotaoChat(atacante, "re-rolar o grau da Técnica Eficiente dele")) return null;
     if (!atacante || !atacante.temTecnicaEficiente()) { ui.notifications?.warn("Técnica Eficiente: só quem tem a aptidão (Esp/Int 10, LB p. 74) pode re-rolar o grau."); return null; }
     const roll = new Roll("2d8", atacante.getRollData?.() ?? {});
     await roll.evaluate();

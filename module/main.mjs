@@ -161,21 +161,38 @@ Hooks.once("ready", () => {
 
   // v2.29.0 — Botões do fluxo ataque-vs-defesa e da Técnica Eficiente
   // no chat (LB p. 256, 74): o prompt de defesa é resolvido por quem
-  // clica (o defensor ou o mestre por ele) — sem gate de permissão
-  // nesta versão (ver DECISOES-AUTOMACAO.md). Mensagem já resolvida
-  // tem os botões desativados (o resolver também barra o re-uso).
+  // clica. Mensagem já resolvida tem os botões desativados (o
+  // resolver também barra o re-uso).
   // v2.30.0 — Botões de defesa de aliado (LB p. 266–267): o nível
   // usado e o teste do Ajudar Aliado são lidos da linha (<li>) do
   // botão clicado.
+  // v2.38.0 — Gate de permissão: neste cliente, botão de ator que o
+  // usuário não controla (nem é o mestre) já nasce desativado, com o
+  // motivo no title — defesa própria = dono do defensor, defesa de
+  // aliado = dono daquele aliado, re-rolar grau = dono do atacante.
+  // É só a parte visual: quem barra de verdade é o resolver
+  // (ShinobiActor._gateBotaoChat), então clique forçado/console de
+  // terceiro também é recusado sem gastar nada. O mestre clica por
+  // qualquer um (saída quando um jogador some no meio do anúncio).
   Hooks.on("renderChatMessage", (msg, html) => {
     const el = html?.[0] ?? html;
     if (!el || typeof el.querySelectorAll !== "function") return;
     const flags = msg?.flags?.["shinobi-no-sho"] ?? {};
+    const travarBotao = (botao, ator) => {
+      botao.disabled = true;
+      if (ator) botao.title = `Só o dono de ${ator.name} ou o mestre pode clicar aqui.`;
+    };
     if (flags.fluxo?.resolvido) {
       for (const botao of el.querySelectorAll("[data-sns-defesa]")) botao.disabled = true;
       for (const botao of el.querySelectorAll("[data-sns-defesa-aliado]")) botao.disabled = true;
     } else {
+      const defensor = game.actors?.get(flags.fluxo?.defensorId) ?? null;
+      const podeDefesa = !defensor || ShinobiActor.usuarioPodeControlarAtor(defensor);
+      if (!podeDefesa) {
+        for (const campo of el.querySelectorAll("[data-desaparecer], [data-tecnica-nome], [data-tecnica-custo]")) campo.disabled = true;
+      }
       for (const botao of el.querySelectorAll("[data-sns-defesa]")) {
+        if (!podeDefesa) { travarBotao(botao, defensor); continue; }
         botao.addEventListener("click", async (ev) => {
           ev.preventDefault();
           const escolha = botao.dataset.snsDefesa;
@@ -186,6 +203,13 @@ Hooks.once("ready", () => {
         });
       }
       for (const botao of el.querySelectorAll("[data-sns-defesa-aliado]")) {
+        const aliado = game.actors?.get(botao.dataset.aliadoId) ?? null;
+        if (aliado && !ShinobiActor.usuarioPodeControlarAtor(aliado)) {
+          travarBotao(botao, aliado);
+          const li = botao.closest("li");
+          if (li) for (const campo of li.querySelectorAll("input, select")) campo.disabled = true;
+          continue;
+        }
         botao.addEventListener("click", async (ev) => {
           ev.preventDefault();
           const escolha = botao.dataset.snsDefesaAliado;
@@ -200,7 +224,9 @@ Hooks.once("ready", () => {
     if (flags.tecnicaEficienteUsada) {
       for (const botao of el.querySelectorAll("[data-sns-rerolar-grau]")) botao.disabled = true;
     } else {
+      const atacante = game.actors?.get(flags.atacanteId) ?? null;
       for (const botao of el.querySelectorAll("[data-sns-rerolar-grau]")) {
+        if (atacante && !ShinobiActor.usuarioPodeControlarAtor(atacante)) { travarBotao(botao, atacante); continue; }
         botao.addEventListener("click", async (ev) => {
           ev.preventDefault();
           await ShinobiActor.rerolarGrauChat(msg);

@@ -138,6 +138,18 @@ livros ou na planilha — ver TODO no README.
 | Hiraishin — Ni no Dan / Dörai | Técnicas separadas — NÃO entram na v2.29.0 | LB p. 246–247 | Não implementado |
 | Ajudar Aliado | Teste de LM ou Esquiva (2d8 + Esquiva) + ação padrão — ver seção v2.30.0 | LB p. 267; GAS p. 87 | `documents.mjs` (`validarDefesaAliada`, `_executarFluxoDefesaAliado`); fluxo v2.30.0 |
 
+## v2.38.0 — Gate de permissão nos botões do chat do fluxo ataque-vs-defesa
+
+Incremento de interface/permissão, sem regra de jogo nova (a única regra citada é a da Técnica Eficiente, que não muda).
+
+| Campo | Regra | Livro + página | Onde está no código |
+|---|---|---|---|
+| Defesa própria no chat | Só o dono do defensor (ownership OWNER no Foundry) ou o mestre anuncia Esquiva/Bloqueio/Antecipar/Defender com Técnica — alvo único, anúncio do grupo multi-alvo e segundo prompt pós-aliado | — (permissão do Foundry) | `documents.mjs` (`usuarioPodeControlarAtor`, `_gateBotaoChat`, `resolverDefesaChat`); `main.mjs` (botões/campos desativados no cliente de quem não pode) |
+| Defesa de aliado no chat | Só o dono daquele aliado ou o mestre anuncia Barreira/Repelir/Ajudar Aliado (nem o dono do alvo anuncia pelo aliado) | — (permissão do Foundry) | `documents.mjs` (`resolverDefesaAliadoChat`); `main.mjs` (botão/campos por aliado) |
+| Técnica Eficiente no chat | Só o dono do atacante ou o mestre re-rola o grau | LB p. 74 (regra inalterada) | `documents.mjs` (`rerolarGrauChat`); `main.mjs` |
+| Posse / quem é o dono | `testUserPermission(usuario, "OWNER")` é a fonte autoritativa; fallback: mapa `ownership`, nível 3 = dono (2 observador e 1 limitado não clicam pelo personagem); mestre (`isGM`, inclui assistente) sempre pode; NPC sem dono jogador = só o mestre | — (permissão do Foundry) | `documents.mjs` (`usuarioPodeControlarAtor`) |
+| Clique recusado | Aviso ao clicante nomeando quem pode clicar; nada anunciado, nenhum custo gasto, nenhum dado rolado, prompt continua aberto | — | `documents.mjs` (`_gateBotaoChat`) |
+
 ## v2.37.0 — Penalidades de condição fora de área no fluxo ataque-vs-defesa
 
 | Campo | Fórmula / regra | Livro + página | Onde está no código |
