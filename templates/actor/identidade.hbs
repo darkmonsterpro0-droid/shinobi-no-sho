@@ -1,0 +1,99 @@
+{{!-- templates/actor/identidade.hbs — parte "identidade" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico à antiga aba do actor-sheet.hbs) --}}
+  <section class="sheet-body tab identidade {{tab.cssClass}}" data-group="primary" data-tab="identidade" role="tabpanel">
+    <div class="campo-linha">
+      <label>{{localize "SHINOBI.Tendencia"}}
+        <input name="system.identidade.tendencia" type="text" value="{{system.identidade.tendencia}}" list="lista-tendencias" />
+      </label>
+      <datalist id="lista-tendencias">
+        {{#each config.tendencias as |t|}}<option value="{{t}}"></option>{{/each}}
+      </datalist>
+    </div>
+    {{!-- v2.17.0 — os totais de pontos saíram daqui (v2.14.0): os restantes de Atributos/Perícias/Sociais ficam na aba Atributos e os de Poderes nas linhas de PP das abas Poderes e Aptidões; o máximo por atributo aparece em cada cartão de atributo. --}}
+    <div class="campo-linha">
+      <label>{{localize "SHINOBI.Filiacao"}}
+        <input name="system.identidade.filiacao" type="text" value="{{system.identidade.filiacao}}" />
+      </label>
+      <label>{{localize "SHINOBI.Genero"}}
+        <input name="system.identidade.genero" type="text" value="{{system.identidade.genero}}" />
+      </label>
+      <label>{{localize "SHINOBI.Idade"}}
+        <input name="system.identidade.idade" type="number" min="0" step="1" value="{{system.identidade.idade}}" />
+      </label>
+      <label>{{localize "SHINOBI.LocalNascimento"}}
+        <input name="system.identidade.localNascimento" type="text" value="{{system.identidade.localNascimento}}" />
+      </label>
+      <label>{{localize "SHINOBI.Sexualidade"}}
+        <input name="system.identidade.sexualidade" type="text" value="{{system.identidade.sexualidade}}" />
+      </label>
+      <label>{{localize "SHINOBI.JeitoNinja"}}
+        <input name="system.identidade.jeitoNinja" type="text" value="{{system.identidade.jeitoNinja}}" />
+      </label>
+    </div>
+    <div class="campo-linha">
+      <label>{{localize "SHINOBI.Tamanho"}}
+        <input name="system.tamanho" type="text" value="{{system.tamanho}}" list="lista-tamanhos" />
+      </label>
+      <datalist id="lista-tamanhos">
+        <option value="Minúsculo"></option><option value="Diminuto"></option><option value="Miúdo"></option><option value="Pequeno"></option><option value="Médio"></option><option value="Grande"></option><option value="Enorme"></option><option value="Imenso"></option><option value="Colossal"></option><option value="Incrível"></option>
+      </datalist>
+      <label>{{localize "SHINOBI.Dureza"}}
+        <input name="system.recursos.dureza" type="number" min="0" step="1" value="{{system.recursos.dureza}}" />
+      </label>
+      <label>
+        <input name="system.recursos.sensor" type="checkbox" {{checked system.recursos.sensor}} />
+        {{localize "SHINOBI.Sensor"}}
+      </label>
+    </div>
+    {{!-- v2.17.0 — Biografia e Curiosidades moram aqui desde que a aba Databook foi removida (mesmos campos: system.biografia e system.databook.curiosidades). --}}
+    <label>{{localize "SHINOBI.Biografia"}}
+      <textarea name="system.biografia">{{system.biografia}}</textarea>
+    </label>
+    <label>{{localize "SHINOBI.Curiosidades"}}
+      <textarea name="system.databook.curiosidades">{{system.databook.curiosidades}}</textarea>
+    </label>
+    {{!-- v2.26.2 — Recuperação Acelerada mudou da aba Configurações para cá: é ação do personagem, não configuração (GAS p. 98). --}}
+    {{#if recuperacaoAtiva}}
+    <h3>{{localize "SHINOBI.Config.RecuperacaoAcelerada"}}</h3>
+    <ul>
+      {{#each opcoesRecuperacao as |o|}}
+      <li>
+        <button type="button" data-action="recuperacaoAcelerada" data-opcao="{{o.opcao}}">{{localize "SHINOBI.Config.RecuperacaoOpcao"}} {{o.opcao}}</button>
+        {{o.descricao}} — <strong>+{{o.vitalidade}} {{localize "SHINOBI.Vitalidade"}}</strong>, <strong>+{{o.chakra}} {{localize "SHINOBI.Chakra"}}</strong>
+      </li>
+      {{/each}}
+    </ul>
+    {{/if}}
+    {{!-- v2.17.0 — Evolução e validação da criação moram aqui desde que a aba Criação & Evolução foi removida. v2.26.2 — o botão "Subir NC" saiu: só o mestre edita o NC, digitando o número no cabeçalho (os pontos da tabela de evolução são concedidos na mudança, LB p. 31–32). --}}
+    {{#if evolucaoProximoNC}}
+    <h3>{{localize "SHINOBI.Criacao.Evolucao"}}</h3>
+    <p class="ajuda">{{localize "SHINOBI.Criacao.EvolucaoTexto"}} NC {{evolucaoProximoNC.ncAntigo}} → NC {{evolucaoProximoNC.ncNovo}}: {{localize "SHINOBI.Atributos"}} +{{evolucaoProximoNC.atributos}} · {{localize "SHINOBI.Pericias"}} +{{evolucaoProximoNC.pericias}} · {{localize "SHINOBI.Poderes"}} +{{evolucaoProximoNC.poderes}} · {{localize "SHINOBI.Sociais"}} +{{evolucaoProximoNC.sociais}} (LB p. 31–32).</p>
+    {{/if}}
+    <div class="campo-linha">
+      <label>
+        <input name="system.criacao.estudanteAcademia" type="checkbox" {{checked system.criacao.estudanteAcademia}} />
+        {{localize "SHINOBI.Criacao.EstudanteAcademia"}}
+      </label>
+      <label>{{localize "SHINOBI.Criacao.Exp"}}
+        <input name="system.criacao.exp" type="number" min="0" max="100" step="0.1" value="{{system.criacao.exp}}" />
+      </label>
+      {{#if (gte system.criacao.exp 100)}}
+      {{#if isGM}}
+      <button type="button" data-action="evoluirPorExp">{{localize "SHINOBI.Criacao.EvoluirPorExp"}}</button>
+      {{/if}}
+      {{/if}}
+    </div>
+    <h3>{{localize "SHINOBI.Criacao.Checklist"}}</h3>
+    {{#if validacaoCriacao}}
+    <ul>
+      {{#each validacaoCriacao.checklist as |c|}}
+      <li>{{#if c.ok}}✓{{else}}✗{{/if}} {{c.texto}}{{#if c.nota}} — {{c.nota}}{{/if}}</li>
+      {{/each}}
+    </ul>
+    {{#unless validacaoCriacao.ok}}
+    <p class="ajuda">{{localize "SHINOBI.Criacao.Avisos"}}:</p>
+    <ul>
+      {{#each validacaoCriacao.avisos as |a|}}<li>{{a}}</li>{{/each}}
+    </ul>
+    {{/unless}}
+    {{/if}}
+  </section>

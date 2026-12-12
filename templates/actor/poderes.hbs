@@ -1,0 +1,64 @@
+{{!-- templates/actor/poderes.hbs — parte "poderes" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico à antiga aba do actor-sheet.hbs) --}}
+  <section class="sheet-body tab poderes {{tab.cssClass}}" data-group="primary" data-tab="poderes" role="tabpanel">
+    <h2>{{localize "SHINOBI.Poderes"}}</h2>
+    {{!-- v2.26.2 — Poderes Comuns agrupados por poder (escopos 3 e 7): o cabeçalho mostra o nível do item de poder; abaixo, "efeitos:" com os efeitos escolhidos (ou as técnicas ganhas, nos poderes de técnicas por nível — LB p. 85). O jogador arrasta o PODER do compêndio e escolhe os efeitos no diálogo de editar o poder; o PP é o nível do poder (LB p. 84). --}}
+    <h3>{{localize "SHINOBI.PoderesComuns"}}</h3>
+    {{#if gruposPoderes.length}}
+      {{#each gruposPoderes as |g|}}
+      <h4>{{g.poderNome}} Nv {{g.nivel}} <button type="button" data-action="editarPoder" data-poder-id="{{g.poderId}}" aria-label="{{localize "SHINOBI.PoderEditar"}} {{g.poderNome}}">{{localize "SHINOBI.Editar"}}</button></h4>
+      <p class="ajuda">{{localize "SHINOBI.Efeitos"}}:</p>
+      <ul class="item-list">
+        {{#each g.efeitos as |jutsu|}}
+        <li class="item" data-item-id="{{jutsu.id}}">
+          <span class="item-nome">{{jutsu.name}}</span>
+          <span class="item-custo">Nv {{jutsu.system.nivelUsado}} · {{jutsu.system.custoChakra}} {{localize "SHINOBI.Chakra"}}</span>
+          <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}">{{localize "SHINOBI.Rolar"}}</button>
+          {{!-- v2.36.0 — Meteoros mirado (LB p. 108): mesma caixa do HUD. --}}
+          {{#if (eq jutsu.system.efeitoId "meteoros")}}<label><input type="checkbox" data-meteoros-mirado /> {{localize "SHINOBI.MeteorosMirado"}}</label>{{/if}}
+          <button type="button" data-action="removerItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{jutsu.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+      {{/each}}
+    {{else}}
+      <p>{{localize "SHINOBI.SemJutsus"}}</p>
+    {{/if}}
+    {{#if poderesForaCatalogo.length}}
+      <ul class="item-list">
+        {{#each poderesForaCatalogo as |jutsu|}}
+        <li class="item" data-item-id="{{jutsu.id}}">
+          <span class="item-nome">{{jutsu.name}}</span>
+          <span class="item-custo">Rank {{jutsu.system.rank}} · {{jutsu.system.custoChakra}} {{localize "SHINOBI.Chakra"}}</span>
+          <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}">{{localize "SHINOBI.Rolar"}}</button>
+          <button type="button" data-action="editarItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{jutsu.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{jutsu.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    {{/if}}
+
+    {{!-- v2.26.2 — Poderes de Clã/Hijutsu (escopo 14): os efeitos dos hijutsus do ator e do clã, agrupados por origem, com Rolar e custo de chakra. Sem custo de PP e sem item próprio. Efeitos com acao "Aptidão" (ex.: os 4 estágios do Sharingan, LB p. 180–181) NÃO estão aqui — vão para a aba Aptidões, grupo Clã/Hijutsu. --}}
+    {{#if poderesClaHijutsu.length}}
+    <h3>{{localize "SHINOBI.PoderesClaHijutsu"}}</h3>
+      {{#each poderesClaHijutsu as |g|}}
+      <h4>{{g.origem}}{{#if g.nivel}} Nv {{g.nivel}}{{/if}}</h4>
+      <ul class="item-list">
+        {{#each g.efeitos as |e|}}
+        <li class="item">
+          <span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span>
+          <span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span>
+          <button type="button" data-action="usarEfeitoClaHijutsu" data-efeito-id="{{e.id}}">{{localize "SHINOBI.Rolar"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+      {{/each}}
+    {{/if}}
+
+    <p class="linha-pontos">{{localize "SHINOBI.PontosPoder"}}: {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} · {{localize "SHINOBI.PoderesGastos"}} {{pontosPoderes.gastos}} + {{localize "SHINOBI.Aptidoes"}} {{pontosPoderes.gastosAptidoes}}</p>
+    {{#unless validacaoPoderesComuns.ok}}
+    <p class="aviso" role="alert">{{localize "SHINOBI.PoderesComunsAvisos"}}: {{#each validacaoPoderesComuns.avisos as |aviso|}}{{aviso}} {{/each}}</p>
+    {{/unless}}
+    {{#unless validacaoSelos.ok}}
+    <p class="aviso" role="alert">{{#each validacaoSelos.avisos as |aviso|}}{{aviso}} {{/each}}</p>
+    {{/unless}}
+  </section>

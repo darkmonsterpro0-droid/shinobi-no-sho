@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.38.0 — gate de permissão nos botões do chat do fluxo ataque-vs-defesa
+**Versão:** 2.39.0 — fundação da ficha (PARTS, abas oficiais, rolagem persistente)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,34 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.39.0 (fundação da ficha: PARTS, abas oficiais, rolagem persistente)
+
+**Contexto:** em 2026-12-12 o usuário pediu pesquisa para melhorar a navegação da ficha ("está dividida, não dá para ver o que tem nela direito sem scrollar para baixo") e delegou as decisões ("faça o que achar melhor"). O estudo (`pesquisa-ux-ficha-foundry-v14.md`, fora do repo) gerou um plano em incrementos; este é o **incremento 1 — fundação invisível**: só estrutura, sem mudança visual nem de mecânica. A navegação nova (aba Principal em colunas, Identidade por último) é o incremento 2 e NÃO entrou aqui — a ficha continua abrindo em Identidade, com as mesmas 8 abas (6 para shinobi comum), na mesma ordem e com o mesmo conteúdo.
+
+**O que mudou — a ficha virou PARTS de verdade (padrão oficial do Foundry v14):** o template único `templates/actor-sheet.hbs` (1045 linhas, uma PART só) foi dividido em `templates/actor/` — `header.hbs`, `tabs.hbs` e um template por aba (`identidade`, `atributos`, `poderes`, `aptidoes`, `cla`, `equipamentos`, `kuchiyose`, `kugutsu`), com o conteúdo movido sem alteração. Só o cabeçalho, a barra de abas e a **aba ativa** renderizam; `_preparePartContext` prepara só a part visível (antes, `_prepareContext` preparava as 8 abas a cada render — editar um campo recalculava a ficha inteira). As abas caseiras (`_tab` + ação `setTab`) viraram as **abas oficiais** do ApplicationV2 (`static TABS` + `tabGroups` + `data-action="tab"`): a aba ativa é **lembrada entre fechar e reabrir** a ficha. Cada aba declara `scrollable`, então a **rolagem persiste no re-render** — editar um campo no fim da aba não joga mais para o topo; trocar de aba e voltar também restaura a posição lembrada de cada aba. O interruptor retrato/token virou render parcial (`render({parts: ["header"]})`), sem tocar a aba nem a rolagem. Kuchiyose/Kugutsu continuam condicionais (sem acesso, a aba nem aparece; aba ativa que perde o acesso volta para Identidade, como antes).
+
+**O que continua igual:** tudo o que o jogador vê — mesmas abas, ordem, campos, botões, ícones, cores (bege `#E8E1D1`, barras pretas, Titillium Web) e o auto-fit de altura da janela. Nenhuma regra, custo ou rolagem muda; arrastar do compêndio, edição de campos, retrato/token e HUD funcionam como antes. Única diferença estrutural visível possível: o preenchimento (padding) da seção da aba agora fica no próprio contêiner rolável, o que pode mudar minimamente o respiro no fim da rolagem — sem mudança de conteúdo.
+
+**Decisões registradas** (`DECISOES-AUTOMACAO.md` J1–J5): só a aba ativa no DOM (render parcial não remove part antiga sozinho — o `_onRender` remove e o CSS esconde aba inativa residual); barra de abas customizada sobre o TABS oficial porque os ícones são PNG (o `icon` oficial é classe FontAwesome); rolagem lembrada por aba na instância além do `scrollable` oficial; `TABELA-REGRAS.md` não foi tocada (nenhuma regra mudou — os ponteiros históricos para `templates/actor-sheet.hbs` nela e nos changelogs antigos descrevem onde as coisas estavam).
+
+**O que NÃO entrou (fica para depois):** navegação nova (incremento 2: cabeçalho compacto com vitais, aba Principal em colunas, Identidade por último); listas usáveis (busca/filtro/colapsáveis); modo Jogar/Editar; hijutsu como container com efeitos escolhidos; limpeza dos monólitos. Cobertura do ambiente continua adiada (decisão de 2026-12-12).
+
+| Campo | Regra | Onde está no código |
+|---|---|---|
+| Parts da ficha | header/tabs/uma part por aba; só header+tabs+aba ativa renderizam | `actor-sheet.mjs` (`PARTS`, `_configureRenderOptions`); `templates/actor/*.hbs` |
+| Abas oficiais | `static TABS` + `tabGroups`; aba lembrada entre aberturas; inicial Identidade | `actor-sheet.mjs` (`TABS`, `changeTab`, `_abaAtiva`); `templates/actor/tabs.hbs` |
+| Rolagem persistente | `scrollable` nas abas + posição lembrada por aba na troca/fechar | `actor-sheet.mjs` (`PARTS`, `_scrollAba`, `_onRender`, `_onClose`) |
+| Contexto por part | `_preparePartContext` prepara só a aba visível | `actor-sheet.mjs` (`_prepareContext` base, `_preparar*`) |
+| Render parcial | retrato/token re-renderiza só o cabeçalho | `actor-sheet.mjs` (`#onAlternarImagem`) |
+
+**Compatibilidade com o módulo:** o sistema continua declarando o módulo do compêndio verificado na **1.0.3** (`relationships.requires`, `verified` 1.0.3, `minimum` continua 1.0.0). O módulo não mudou nesta versão — atualizar pelo manifesto basta.
+
+**Como testar no Foundry (5 passos):** 1. Instale a v2.39.0 pelo manifesto (o módulo v1.0.3 já instalado continua valendo — não precisa reinstalar) e abra a ficha de um shinobi: ela abre em Identidade, igual a antes. 2. Troque de aba algumas vezes (Atributos, Poderes, Equipamentos): conteúdo e visual idênticos aos de antes; feche a ficha e reabra — ela volta na **última aba** em que estava. 3. Numa aba longa (Equipamentos ou Aptidões), role até o fim, edite um campo (ex.: quantidade de um item): a rolagem **fica onde estava**, sem voltar ao topo; troque de aba e volte — a posição é restaurada. 4. Clique no interruptor retrato/token no cabeçalho: só a imagem alterna, sem mexer na aba nem na rolagem; arraste um item do compêndio para a ficha e confira que ele entra e a aba atualiza. 5. Abra a ficha de um personagem sem Kuchiyose/Kugutsu (abas não aparecem) e de uma invocação/marionete (a aba condicional aparece); selecione o token e confira o HUD abrindo como antes. Console (F12) sem erros.
+
+**Arquivos alterados/criados:** `system.json` (2.39.0, `download` por tag); `module/sheets/actor-sheet.mjs` (PARTS/TABS oficiais, contexto por part, rolagem lembrada, render parcial do cabeçalho); `templates/actor/` novos (`header`, `tabs` e 8 abas) e `templates/actor-sheet.hbs` removido; `styles/sistema.css` (fundo bege no form raiz, área fixa do cabeçalho, proteção de aba inativa); `README.md` e `DECISOES-AUTOMACAO.md` (esta versão); `test-v2390.mjs` novo (fora do repo).
+
+**Testes:** `test-v2390.mjs` **136/136** (estrutura PARTS/TABS/scrollable, render só da aba ativa, contexto por part, troca de aba com rolagem lembrada, render parcial, regressão v2.29.0–v2.38.0); `test-v2380.mjs` re-rodado 86/88 — 2 falhas esperadas: versão 2.39.0 e download (por desenho); `test-v1030.mjs` (pastas do compêndio) **1074/1074**.
 
 ## CHANGELOG — v2.38.0 (gate de permissão nos botões do chat do fluxo ataque-vs-defesa)
 

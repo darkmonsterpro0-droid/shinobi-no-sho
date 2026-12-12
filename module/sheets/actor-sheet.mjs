@@ -10,6 +10,15 @@
  * mundo; a Recuperação Acelerada mudou para a Identidade). Recursos
  * especiais e extras aparecem junto à aptidão/hijutsu/clã que os
  * concede (v2.17.0), sem seção solta.
+ * v2.39.0 — Fundação da ficha (incremento 1 do plano de melhoria de
+ * UX, pesquisa-ux-ficha-foundry-v14.md): PARTS de verdade (header /
+ * tabs / uma part por aba, templates em templates/actor/), abas
+ * oficiais (static TABS + tabGroups — a aba ativa é lembrada entre
+ * aberturas), `scrollable` declarado nas abas (a rolagem persiste no
+ * re-render) e `_preparePartContext` preparando só a aba visível.
+ * Estrutura apenas: mesmas abas, mesmo conteúdo, mesma ordem, mesmo
+ * visual e nenhuma mecânica muda. A navegação nova (Principal em
+ * colunas, Identidade por último) é o incremento 2.
  *
  * A ficha NÃO decide nada pelo jogador: os botões rolam testes e
  * debitam custos; escolher alvo, defesa e manobra é decisão de quem joga.
@@ -40,6 +49,22 @@ import { CombatHud } from "../hud/combat-hud.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
 
+/** v2.39.0 — Ícone de cada aba (os mesmos PNGs da antiga barra de
+ * abas caseira; o `icon` do static TABS é classe FontAwesome, então
+ * o caminho da imagem vai no contexto da parte "tabs"). A ordem das
+ * chaves é a ordem das abas (a mesma de SHEET_TABS, config.mjs). */
+const ICONES_ABA = {
+  identidade: "systems/shinobi-no-sho/assets/icones/henge-no-jutsu.png",
+  atributos: "systems/shinobi-no-sho/assets/icones/acuidade.png",
+  poderes: "systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png",
+  aptidoes: "systems/shinobi-no-sho/assets/icones/punho-de-ferro.png",
+  cla: "systems/shinobi-no-sho/assets/icones/hachimon-tonkou.png",
+  equipamentos: "systems/shinobi-no-sho/assets/icones/katana.png",
+  kuchiyose: "systems/shinobi-no-sho/assets/icones/kuchiyose.png",
+  kugutsu: "systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png"
+};
+const ABAS_FICHA = Object.keys(ICONES_ABA);
+
 /**
  * v2.26.2 — Descrição breve para o tooltip da aptidão (escopo 17):
  * primeira frase do texto do livro, cortada em ~200 caracteres com
@@ -60,7 +85,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     position: { width: 920, height: 700 },
     window: { resizable: true },
     actions: {
-      setTab: ShinobiSheet.#onSetTab,
       rollAtributo: ShinobiSheet.#onRollAtributo,
       rollPericia: ShinobiSheet.#onRollPericia,
       rollHabilidade: ShinobiSheet.#onRollHabilidade,
@@ -97,18 +121,148 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     form: { handler: ShinobiSheet.#onSubmit, submitOnChange: true }
   };
 
+  /** v2.39.0 — PARTS de verdade (padrão oficial do Foundry v14):
+   * header / tabs / uma part por aba. Só header + tabs + a aba ativa
+   * renderizam (ver _configureRenderOptions); as abas declaram
+   * `scrollable: [""]` para a rolagem persistir no re-render. */
   static PARTS = {
-    header: { template: "systems/shinobi-no-sho/templates/actor-sheet.hbs" }
+    header: { template: "systems/shinobi-no-sho/templates/actor/header.hbs" },
+    tabs: { template: "systems/shinobi-no-sho/templates/actor/tabs.hbs" },
+    identidade: { template: "systems/shinobi-no-sho/templates/actor/identidade.hbs", scrollable: [""] },
+    atributos: { template: "systems/shinobi-no-sho/templates/actor/atributos.hbs", scrollable: [""] },
+    poderes: { template: "systems/shinobi-no-sho/templates/actor/poderes.hbs", scrollable: [""] },
+    aptidoes: { template: "systems/shinobi-no-sho/templates/actor/aptidoes.hbs", scrollable: [""] },
+    cla: { template: "systems/shinobi-no-sho/templates/actor/cla.hbs", scrollable: [""] },
+    equipamentos: { template: "systems/shinobi-no-sho/templates/actor/equipamentos.hbs", scrollable: [""] },
+    kuchiyose: { template: "systems/shinobi-no-sho/templates/actor/kuchiyose.hbs", scrollable: [""] },
+    kugutsu: { template: "systems/shinobi-no-sho/templates/actor/kugutsu.hbs", scrollable: [""] }
   };
 
-  /** Aba ativa (padrão: identidade). Guardada na instância, não no banco. */
-  _tab = "identidade";
+  /** v2.39.0 — Abas oficiais do ApplicationV2: o estado vive em
+   * `tabGroups.primary` (instância retida da ficha do documento —
+   * a aba ativa é lembrada entre fechar/reabrir). A aba inicial
+   * continua Identidade neste incremento; Kuchiyose/Kugutsu são
+   * condicionais e saem do contexto sem acesso (ver _prepareContext). */
+  static TABS = {
+    primary: {
+      tabs: [
+        { id: "identidade", label: "SHINOBI.Tabs.Identidade" },
+        { id: "atributos", label: "SHINOBI.Tabs.AtributosPericias" },
+        { id: "poderes", label: "SHINOBI.Tabs.Poderes" },
+        { id: "aptidoes", label: "SHINOBI.Tabs.Aptidoes" },
+        { id: "cla", label: "SHINOBI.Tabs.ClaHijutsu" },
+        { id: "equipamentos", label: "SHINOBI.Tabs.Equipamentos" },
+        { id: "kuchiyose", label: "SHINOBI.Tabs.Kuchiyose" },
+        { id: "kugutsu", label: "SHINOBI.Tabs.Kugutsu" }
+      ],
+      initial: "identidade"
+    }
+  };
 
   /** v2.29.0 — Última aba para a qual a altura da janela foi ajustada
    * (auto-fit). Re-renders da mesma aba (edição de campo) não
    * re-ajustam — o redimensionamento manual do usuário não é
    * contrariado. */
   _abaAjustada = null;
+
+  /** v2.39.0 — Rolagem lembrada por aba ao trocar de aba/fechar (a
+   * rolagem dentro da aba no re-render é do `scrollable` oficial;
+   * esta memória cobre a troca de aba, em que a part antiga sai do
+   * DOM). `_restaurarScroll` marca a aba a restaurar no próximo
+   * _onRender. */
+  _scrollAba = {};
+  _restaurarScroll = null;
+
+  /**
+   * v2.17.0/v2.39.0 — Acesso às abas condicionais: Kuchiyose só para
+   * quem tem o poder (LB p. 224 — temKuchiyose()) ou é uma
+   * invocação; Kugutsu só para quem tem o hijutsu ou a aptidão
+   * restrita (H2 p. 85–86 — temKugutsu()) ou é uma marionete. Sem
+   * acesso, a aba nem aparece (sem aviso "você não tem").
+   */
+  _acessoAbas() {
+    const eInvocacao = this.actor.type === "invocacao";
+    const eMarionete = this.actor.type === "marionete";
+    const kuchiyose = typeof this.actor.temKuchiyose === "function" ? this.actor.temKuchiyose() : null;
+    const kugutsu = typeof this.actor.temKugutsu === "function" ? this.actor.temKugutsu() : null;
+    return {
+      eInvocacao, eMarionete, kuchiyose, kugutsu,
+      mostrarKuchiyose: eInvocacao || !!kuchiyose,
+      mostrarKugutsu: eMarionete || !!kugutsu
+    };
+  }
+
+  /**
+   * v2.39.0 — Aba ativa válida: a de `tabGroups.primary`, com volta
+   * para Identidade se for uma aba removida (databook/criacao/
+   * combate/configuracoes de versões antigas) ou condicional sem
+   * acesso. Corrige `tabGroups` para o _prepareTabs marcar certo.
+   */
+  _abaAtiva(acesso = this._acessoAbas()) {
+    let aba = this.tabGroups?.primary;
+    if (!ABAS_FICHA.includes(aba)
+      || (aba === "kuchiyose" && !acesso.mostrarKuchiyose)
+      || (aba === "kugutsu" && !acesso.mostrarKugutsu)) {
+      aba = "identidade";
+      if (this.tabGroups) this.tabGroups.primary = aba;
+    }
+    return aba;
+  }
+
+  /**
+   * v2.39.0 — Só header + tabs + a aba ativa renderizam (as outras
+   * abas nem preparam contexto). Render parcial explícito
+   * (render({parts})) é respeitado — só perde part de aba
+   * condicional sem acesso. Um pedido com TODAS as parts é tratado
+   * como render completo (é o preenchimento padrão do núcleo).
+   */
+  _configureRenderOptions(options) {
+    const partesExplicitas = options.parts;
+    super._configureRenderOptions(options);
+    const acesso = this._acessoAbas();
+    const ativa = this._abaAtiva(acesso);
+    const todas = Object.keys(ShinobiSheet.PARTS);
+    const completo = !partesExplicitas
+      || (partesExplicitas.length === todas.length && todas.every((p) => partesExplicitas.includes(p)));
+    if (completo) {
+      options.parts = ["header", "tabs", ativa];
+      return;
+    }
+    options.parts = partesExplicitas.filter((p) =>
+      (p !== "kuchiyose" || acesso.mostrarKuchiyose)
+      && (p !== "kugutsu" || acesso.mostrarKugutsu));
+  }
+
+  /**
+   * v2.39.0 — Troca de aba oficial (data-action="tab"): o núcleo
+   * atualiza `tabGroups` e as classes; como só a aba ativa está no
+   * DOM, re-renderiza para a part nova entrar (a antiga sai no
+   * _onRender). A rolagem da aba que sai é lembrada e a da que
+   * entra, restaurada. Chamadas adiadas do núcleo (_deferred,
+   * durante o primeiro render) e ficha fechada não re-renderizam.
+   */
+  changeTab(tab, group, options = {}) {
+    const anterior = this.tabGroups?.primary;
+    super.changeTab(tab, group, options);
+    if (group !== "primary" || options._deferred || !this.rendered) return;
+    if (anterior === tab && !options.force) return;
+    const corpo = this.element?.querySelector(".sheet-body");
+    if (anterior && corpo) this._scrollAba[anterior] = corpo.scrollTop;
+    this._restaurarScroll = tab;
+    this.render();
+  }
+
+  /** v2.39.0 — Fechar lembra a rolagem da aba ativa (reabrir volta
+   * para a mesma aba, na mesma posição). */
+  _onClose(options) {
+    const ativa = this.tabGroups?.primary;
+    const corpo = this.element?.querySelector(".sheet-body");
+    if (ativa && corpo) {
+      this._scrollAba[ativa] = corpo.scrollTop;
+      this._restaurarScroll = ativa;
+    }
+    super._onClose?.(options);
+  }
 
   /**
    * v2.29.0 — Auto-fit da altura da janela: na abertura e na troca de
@@ -118,9 +272,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * com o corpo temporariamente sem crescer (flex: 0 0 auto), porque
    * com o flex o scrollHeight do corpo esticado é igual ao
    * clientHeight e não revela o tamanho real do conteúdo.
+   * v2.39.0 — também remove part de aba antiga que tenha ficado no
+   * DOM na troca de aba e restaura a rolagem lembrada da aba ativa.
    */
   _onRender(context, options) {
     super._onRender?.(context, options);
+    const ativa = this._abaAtiva();
+    for (const el of this.element?.querySelectorAll('.tab[data-group="primary"]') ?? []) {
+      if (el.dataset.tab !== ativa) el.remove();
+    }
     // v2.29.0 — Nome do ator (frente 5): a causa raiz era o <form>
     // aninhado (frente 2) — o submit não recolhia os campos. Como
     // defesa em profundidade, o nome tem salvamento próprio no change:
@@ -136,20 +296,25 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         }
       });
     }
-    if (this._abaAjustada === this._tab) return;
-    this._abaAjustada = this._tab;
     const corpo = this.element?.querySelector(".sheet-body");
-    if (!corpo) return;
-    const alturaAntes = corpo.clientHeight;
-    const flexAntes = corpo.style.flex;
-    corpo.style.flex = "0 0 auto";
-    const conteudo = corpo.scrollHeight;
-    corpo.style.flex = flexAntes;
-    const alturaAlvo = this.position.height - alturaAntes + conteudo;
-    const maxViewport = Math.max(540, (globalThis.innerHeight || 768) - 40);
-    const alvo = Math.max(540, Math.min(700, alturaAlvo, maxViewport));
-    if (Math.abs(alvo - this.position.height) > 2) {
-      this.setPosition({ height: alvo });
+    const renderizouAba = !options?.parts || options.parts.includes(ativa);
+    if (corpo && renderizouAba && this._abaAjustada !== ativa) {
+      this._abaAjustada = ativa;
+      const alturaAntes = corpo.clientHeight;
+      const flexAntes = corpo.style.flex;
+      corpo.style.flex = "0 0 auto";
+      const conteudo = corpo.scrollHeight;
+      corpo.style.flex = flexAntes;
+      const alturaAlvo = this.position.height - alturaAntes + conteudo;
+      const maxViewport = Math.max(540, (globalThis.innerHeight || 768) - 40);
+      const alvo = Math.max(540, Math.min(700, alturaAlvo, maxViewport));
+      if (Math.abs(alvo - this.position.height) > 2) {
+        this.setPosition({ height: alvo });
+      }
+    }
+    if (corpo && this._restaurarScroll === ativa) {
+      corpo.scrollTop = this._scrollAba[ativa] ?? 0;
+      this._restaurarScroll = null;
     }
   }
 
@@ -166,6 +331,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _kugutsuNome = "";
   _kugutsuTamanho = "Média";
 
+  /**
+   * v2.39.0 — Contexto base (barato, toda renderização): sistema,
+   * mestre, compêndio, config, acesso às abas condicionais e as
+   * abas oficiais. O conteúdo de cada aba é preparado em
+   * _preparePartContext, só para a part que vai renderizar — editar
+   * um campo não prepara mais as 8 abas.
+   */
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const sys = this.actor.system;
@@ -176,7 +348,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.27.0 — sem o módulo do compêndio, a ficha mostra o aviso
     // (o arrastar do compêndio não funciona; o resto funciona).
     context.compendioAusente = !compendioDisponivel();
-    context.tab = this._tab;
     context.config = {
       atributos: ATRIBUTOS, habilidades: HABILIDADES_COMBATE, pericias: PERICIAS,
       sociais: ATRIBUTOS_SOCIAIS, ranks: RANKS_JUTSU, elementos: ELEMENTOS,
@@ -185,35 +356,44 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       livrosFonte: LIVROS_FONTE,
       tendencias: TENDENCIAS, recursosEspeciais: RECURSOS_ESPECIAIS
     };
-    // v2.15.0 — Imagem do token (prototypeToken.texture.src); sem
-    // token próprio, o Foundry usa o retrato (mesmo fallback dele).
-    // v2.29.0 — Fallback defensivo: ator existente com img vazia ou
-    // caminho inexistente mostrava a imagem quebrada (o preCreateActor
-    // só corrige na criação). O retrato usa actor.img quando não
-    // vazio, senão o retrato padrão; o token usa
-    // prototypeToken.texture.src → actor.img → retrato padrão.
-    const retratoPadrao = "systems/shinobi-no-sho/assets/retrato-padrao.svg";
-    const imgAtor = (this.actor.img ?? "").trim();
-    context.retratoImg = imgAtor ? this.actor.img : retratoPadrao;
-    const tokenSrc = (this.actor.prototypeToken?.texture?.src ?? "").trim();
-    context.tokenImg = tokenSrc || context.retratoImg;
-    // v2.29.0 — Cabeçalho: Hijutsu só leitura, derivado dos itens
-    // hijutsu arrastados (tiposHijutsu); PP/NC é a taxa do mundo
-    // (2 por padrão, LB p. 31; 3/4 opcional, GAS p. 88–89); a
-    // patente vazia mostra a patente da tabela por NC como placeholder
-    // (só exibição, não grava nada).
-    context.hijutsuCabecalho = typeof this.actor.tiposHijutsu === "function"
-      ? (this.actor.tiposHijutsu().join(", ") || "—") : "—";
-    context.ppPorNC = typeof this.actor.ppPorNC === "function" ? this.actor.ppPorNC() : 2;
-    context.patentePlaceholder = patentePorNC(sys.nivel ?? 4);
-    // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
-    context.mostrarToken = this._mostrarToken;
-    // v2.26.2 — Poderes agrupados por poder (gruposPoderes) + jutsus
-    // fora do catálogo (renderização plana de antes). O nível do grupo
-    // é o nível do item de poder (escopo 7); sem ele, o maior
-    // nivelUsado do grupo (legado).
-    context.gruposPoderes = typeof this.actor.gruposPoderes === "function" ? this.actor.gruposPoderes() : [];
-    context.poderesForaCatalogo = typeof this.actor.poderesForaCatalogo === "function" ? this.actor.poderesForaCatalogo() : [];
+    const acesso = this._acessoAbas();
+    context.eInvocacao = acesso.eInvocacao;
+    context.eMarionete = acesso.eMarionete;
+    context.mostrarKuchiyose = acesso.mostrarKuchiyose;
+    context.mostrarKugutsu = acesso.mostrarKugutsu;
+    // Aba escondida/legada volta para Identidade antes de marcar a ativa.
+    this._abaAtiva(acesso);
+    context.tabs = this._prepareTabs("primary");
+    if (!acesso.mostrarKuchiyose) delete context.tabs.kuchiyose;
+    if (!acesso.mostrarKugutsu) delete context.tabs.kugutsu;
+    for (const aba of Object.values(context.tabs)) aba.icone = ICONES_ABA[aba.id] ?? "";
+    return context;
+  }
+
+  /** v2.39.0 — Prepara só a part que vai renderizar (header ou a
+   * aba ativa). A part da aba recebe `tab` (id/label/active/cssClass
+   * oficiais) para a raiz da seção. */
+  async _preparePartContext(partId, context, options) {
+    context = await super._preparePartContext(partId, context, options);
+    switch (partId) {
+      case "header": this._prepararHeader(context); break;
+      case "identidade": this._prepararIdentidade(context); break;
+      case "atributos": this._prepararAtributos(context); break;
+      case "poderes": this._prepararPoderes(context); break;
+      case "aptidoes": this._prepararAptidoes(context); break;
+      case "cla": this._prepararCla(context); break;
+      case "equipamentos": this._prepararEquipamentos(context); break;
+      case "kuchiyose": this._prepararKuchiyose(context); break;
+      case "kugutsu": this._prepararKugutsu(context); break;
+    }
+    if (context.tabs?.[partId]) context.tab = context.tabs[partId];
+    return context;
+  }
+
+  /** Hijutsus do ator + efeitos de clã/hijutsu separados em
+   * poderes (aba Poderes) e aptidões (aba Aptidões). */
+  _efeitosClaHijutsu(context) {
+    const sys = this.actor.system;
     // v2.26.2 — Hijutsus do ator: só o ativador (nome, Nv, custo,
     // fonte). O botão Rolar e o bloco "Efeitos (N)" saíram (escopos 5
     // e 6); os efeitos vivem na seção "Poderes de Clã/Hijutsu" da aba
@@ -264,19 +444,202 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     context.poderesClaHijutsu = poderesClaHijutsu;
     context.aptidoesClaHijutsu = aptidoesClaHijutsu;
-    // v0.4.0 — Hijutsu: detalhe do clã escolhido e validação da regra
-    // clã OU hijutsu (LB p. 29) — só avisa, não bloqueia.
-    context.claDetalhe = CLA_DETALHES.find((c) => c.nome === (sys.identidade?.cla ?? "").trim()) ?? null;
-    // v2.8.0 — Efeitos catalogados do clã escolhido (LB p. 142–195; H1; H2).
-    context.claEfeitos = efeitosDeCla(sys.identidade?.cla ?? "");
-    context.validacaoHijutsu = typeof this.actor.validarHijutsu === "function"
-      ? this.actor.validarHijutsu()
-      : { ok: true, avisos: [] };
-    // v2.0.0 — Poderes das Bijuus (GAS p. 99–108): validação (Esp 4,
-    // toggle, Jinchuuriki, limite de Especiais) — só avisa, não bloqueia.
-    context.validacaoBijuu = typeof this.actor.validarPoderesBijuu === "function"
-      ? this.actor.validarPoderesBijuu()
-      : { ok: true, avisos: [] };
+  }
+
+  /** Recursos especiais/extras junto à fonte (aptidões e/ou hijutsus). */
+  _anexarRecursosFonte(context, { aptidoes = null, hijutsus = null } = {}) {
+    const sys = this.actor.system;
+    // v2.17.0 — Recursos atrelados à fonte (sem seção solta): cada
+    // recurso especial e cada recurso extra aparece junto à
+    // aptidão/hijutsu/clã que o concede. Fontes (config.mjs,
+    // recursosEspeciaisAutomaticos): PS ← talento Suika; PK ← hijutsu
+    // Kamijutsu ou talento Shikigami no Mai; Senjutsu ← hijutsu
+    // Senjutsu; Kujaku ← clã Hoshigakure ou item Kujaku Myoho;
+    // Jiongu ← hijutsu Jiongu. Os extras (RECURSOS_EXTRAS_CONFIG)
+    // usam o mesmo sinal da ativação (em + sinal).
+    const especiais = typeof this.actor.recursosEspeciaisAtivos === "function"
+      ? this.actor.recursosEspeciaisAtivos() : [];
+    const especialPorId = new Map(especiais.map((r) => [r.id, {
+      ...r, formula: RECURSOS_ESPECIAIS.find((x) => x.id === r.id)?.formula ?? ""
+    }]));
+    const extrasAtivos = (typeof this.actor.ativacoesAutomaticas === "function"
+      ? this.actor.ativacoesAutomaticas().recursosExtras : []).filter((e) => e.ativo);
+    const extrasPorFonte = new Map();
+    for (const e of extrasAtivos) {
+      const chave = `${e.em}:${(e.sinal ?? "").trim().toLowerCase()}`;
+      if (!extrasPorFonte.has(chave)) extrasPorFonte.set(chave, []);
+      extrasPorFonte.get(chave).push(e);
+    }
+    const normFonte = (s) => (s ?? "").trim().toLowerCase();
+    const especialDeFonte = (em, nome, item = null) => {
+      const n = normFonte(nome);
+      if (em === "talento") {
+        if (n === "suika") return especialPorId.get("ps") ?? null;
+        if (n === "shikigami no mai") return especialPorId.get("pk") ?? null;
+        return null;
+      }
+      if (em === "hijutsu") {
+        const porRecurso = { pk: "pk", senjutsu: "senjutsu", jiongu: "jiongu" }[item?.system?.recursoEspecial];
+        if (porRecurso) return especialPorId.get(porRecurso) ?? null;
+        if (n === "kamijutsu") return especialPorId.get("pk") ?? null;
+        if (n === "senjutsu") return especialPorId.get("senjutsu") ?? null;
+        if (n === "jiongu") return especialPorId.get("jiongu") ?? null;
+        if (n === "kujaku myoho") return especialPorId.get("kujaku") ?? null;
+        return null;
+      }
+      return null;
+    };
+    const extrasDeFonte = (em, nome) => extrasPorFonte.get(`${em}:${normFonte(nome)}`) ?? [];
+    if (aptidoes) for (const a of aptidoes) {
+      a.recursoEspecial = especialDeFonte("talento", a.item.name, a.item);
+      a.recursosExtras = extrasDeFonte("talento", a.item.name);
+    }
+    if (hijutsus) for (const h of hijutsus) {
+      h.recursoEspecial = especialDeFonte("hijutsu", h.name, h);
+      h.recursosExtras = extrasDeFonte("hijutsu", h.name);
+    }
+    // Recurso do clã (Kujaku ← Hoshigakure) + extras do clã.
+    const claNome = (sys.identidade?.cla ?? "").trim();
+    context.claRecursoEspecial = normFonte(claNome) === "hoshigakure"
+      ? (especialPorId.get("kujaku") ?? null) : null;
+    context.claRecursosExtras = extrasDeFonte("cla", claNome);
+  }
+
+  /** Pontos de poder exibidos nas abas Poderes e Aptidões. */
+  _pontosPoderes(context) {
+    // v2.15.0 — Pontos de poder (totais, gastos, restantes, limite):
+    // a conta vive no ator (ShinobiActor.pontosPoderes(), LB p. 20,
+    // 56, 84) — antes era duplicada aqui. A ficha só exibe.
+    context.pontosPoderes = typeof this.actor.pontosPoderes === "function"
+      ? this.actor.pontosPoderes()
+      : { totais: 4, gastos: 0, gastosAptidoes: 0, restantes: 4, limite: 2 };
+  }
+
+  /** Parte "header": retrato/token, Vila/Clã/Hijutsu/Patente/NC/PP e barras. */
+  _prepararHeader(context) {
+    const sys = this.actor.system;
+    // v2.15.0 — Imagem do token (prototypeToken.texture.src); sem
+    // token próprio, o Foundry usa o retrato (mesmo fallback dele).
+    // v2.29.0 — Fallback defensivo: ator existente com img vazia ou
+    // caminho inexistente mostrava a imagem quebrada (o preCreateActor
+    // só corrige na criação). O retrato usa actor.img quando não
+    // vazio, senão o retrato padrão; o token usa
+    // prototypeToken.texture.src → actor.img → retrato padrão.
+    const retratoPadrao = "systems/shinobi-no-sho/assets/retrato-padrao.svg";
+    const imgAtor = (this.actor.img ?? "").trim();
+    context.retratoImg = imgAtor ? this.actor.img : retratoPadrao;
+    const tokenSrc = (this.actor.prototypeToken?.texture?.src ?? "").trim();
+    context.tokenImg = tokenSrc || context.retratoImg;
+    // v2.29.0 — Cabeçalho: Hijutsu só leitura, derivado dos itens
+    // hijutsu arrastados (tiposHijutsu); PP/NC é a taxa do mundo
+    // (2 por padrão, LB p. 31; 3/4 opcional, GAS p. 88–89); a
+    // patente vazia mostra a patente da tabela por NC como placeholder
+    // (só exibição, não grava nada).
+    context.hijutsuCabecalho = typeof this.actor.tiposHijutsu === "function"
+      ? (this.actor.tiposHijutsu().join(", ") || "—") : "—";
+    context.ppPorNC = typeof this.actor.ppPorNC === "function" ? this.actor.ppPorNC() : 2;
+    context.patentePlaceholder = patentePorNC(sys.nivel ?? 4);
+    // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
+    context.mostrarToken = this._mostrarToken;
+    // v2.10.0 — Percentual das barras de recurso (só apresentação: o
+    // preenchimento da barra é visual; o valor está no texto ATUAL /
+    // MÁXIMO e no aria-label. Vitalidade pode ser negativa — trava em 0).
+    const pctRecurso = (valor, max) => (max > 0 ? Math.max(0, Math.min(100, Math.round((valor / max) * 100))) : 0);
+    context.pctVitalidade = pctRecurso(sys.recursos?.vitalidade?.value ?? 0, sys.recursos?.vitalidade?.max ?? 0);
+    context.pctChakra = pctRecurso(sys.recursos?.chakra?.value ?? 0, sys.recursos?.chakra?.max ?? 0);
+    context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
+    // v2.26.2 — pctRecursoExtra saiu com o recurso extra genérico.
+    // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
+  }
+
+  /** Aba Identidade: validação de criação, evolução e recuperação. */
+  _prepararIdentidade(context) {
+    const sys = this.actor.system;
+    context.validacaoCriacao = typeof this.actor.validarCriacao === "function"
+      ? this.actor.validarCriacao()
+      : { ok: true, avisos: [], checklist: [] };
+    const ncAtual = sys.nivel ?? 4;
+    context.evolucaoProximoNC = typeof this.actor.evolucaoPara === "function"
+      ? this.actor.evolucaoPara(ncAtual + 1)
+      : null;
+    const cfg = sys.configuracoes ?? {};
+    context.opcoesRecuperacao = OPCOES_RECUPERACAO_ACELERADA.map((o) => {
+      const v = recuperacaoAceleradaValores(sys.nivel ?? 4, sys.atributos?.vig?.valor ?? 0, sys.atributos?.esp?.valor ?? 0, o.opcao);
+      return { ...o, vitalidade: v?.vitalidade ?? 0, chakra: v?.chakra ?? 0 };
+    });
+    context.recuperacaoAtiva = typeof this.actor.opcaoAtiva === "function"
+      ? this.actor.opcaoAtiva("recuperacaoAcelerada") : !!cfg.recuperacaoAcelerada;
+  }
+
+  /** Aba Atributos & Perícias (+ resumo da criação). */
+  _prepararAtributos(context) {
+    const sys = this.actor.system;
+    // Listas enriquecidas com os valores do Actor — o template itera
+    // direto sobre elas, sem `lookup` com caminho (que o Handlebars
+    // não resolve).
+    context.atributos = ATRIBUTOS.map((a) => ({
+      ...a, valor: sys.atributos?.[a.id]?.valor ?? 0, limite: sys.atributos?.[a.id]?.limite ?? sys.nivel ?? 4,
+      outro: sys.atributos?.[a.id]?.outro ?? 0, precisao: sys.atributos?.[a.id]?.precisao ?? sys.atributos?.[a.id]?.valor ?? 0,
+      resistenciaMaior: sys.atributos?.[a.id]?.resistenciaMaior ?? false
+    }));
+    context.habilidades = HABILIDADES_COMBATE.map((h) => ({
+      ...h, base: sys.habilidades?.[h.id]?.base ?? 3, valor: sys.habilidades?.[h.id]?.valor ?? 3,
+      outro: sys.habilidades?.[h.id]?.outro ?? 0
+    }));
+    context.pericias = PERICIAS.filter((p) => this.actor.type === "invocacao" || !p.somenteInvocacao).map((p) => ({
+      ...p, pontos: sys.pericias?.[p.id]?.pontos ?? 0, valor: sys.pericias?.[p.id]?.valor ?? 0,
+      outro: sys.pericias?.[p.id]?.outro ?? 0
+    }));
+    // v2.29.0 — Perícias agrupadas por atributo (ordem de ATRIBUTOS;
+    // Vigor e Espírito não têm perícias — só grupos não vazios). O
+    // `atributo` já vive em PERICIAS (config.mjs).
+    context.gruposPericias = ATRIBUTOS.map((a) => ({
+      id: a.id, nome: a.nome,
+      pericias: context.pericias.filter((p) => p.atributo === a.id)
+    })).filter((g) => g.pericias.length > 0);
+    context.sociais = ATRIBUTOS_SOCIAIS.map((s) => ({
+      ...s, valor: sys.sociais?.[s.id]?.valor ?? 0
+    }));
+    // Testes sociais da planilha (LB p. 53–55).
+    context.testesSociais = TESTES_SOCIAIS.map((t) => ({
+      ...t, valor: sys.derivados?.testesSociais?.[t.id] ?? 0
+    }));
+    // v2.26.2 — a aba Configurações saiu: as regras opcionais são
+    // configurações de MUNDO (opcaoAtiva) e os recursos extras
+    // aparecem junto à sua fonte (abaixo). O aviso de Yin/Yang que
+    // vivia em validarConfiguracoes() mudou para validarCriacao().
+    // A Recuperação Acelerada mudou para a aba Identidade (é ação do
+    // personagem, não configuração).
+    const cfg = sys.configuracoes ?? {};
+    context.yinYangAtivo = typeof this.actor.opcaoAtiva === "function"
+      ? this.actor.opcaoAtiva("yinYang") : !!cfg.yinYang;
+    context.sociaisYinYang = [
+      { id: "yin", nome: "Yin", valor: sys.sociais?.yin?.valor ?? 0 },
+      { id: "yang", nome: "Yang", valor: sys.sociais?.yang?.valor ?? 0 }
+    ];
+    context.acoesSociaisYinYang = ACOES_SOCIAIS_YIN_YANG.map((a) => ({
+      ...a, valor: sys.derivados?.acoesSociais?.[a.id] ?? 0
+    }));
+    // v1.5.0 — Shinobi (criação e evolução, LB p. 18–32, 53–55, 126):
+    // resumo da criação, validação (só avisa, nunca bloqueia) e a
+    // prévia dos pontos ganhos ao subir 1 NC. v2.17.0 — a aba Criação
+    // & Evolução foi removida: o resumo vive na aba Atributos (linha
+    // de pontos restantes) e na Identidade (evolução, EXP, checklist);
+    // os 11 passos da criação vivem no livro (LB p. 18–32), não na ficha.
+    context.resumoCriacao = typeof this.actor.resumoCriacao === "function"
+      ? this.actor.resumoCriacao()
+      : null;
+  }
+
+  /** Aba Poderes: grupos por poder, clã/hijutsu, validações e PP. */
+  _prepararPoderes(context) {
+    // v2.26.2 — Poderes agrupados por poder (gruposPoderes) + jutsus
+    // fora do catálogo (renderização plana de antes). O nível do grupo
+    // é o nível do item de poder (escopo 7); sem ele, o maior
+    // nivelUsado do grupo (legado).
+    context.gruposPoderes = typeof this.actor.gruposPoderes === "function" ? this.actor.gruposPoderes() : [];
+    context.poderesForaCatalogo = typeof this.actor.poderesForaCatalogo === "function" ? this.actor.poderesForaCatalogo() : [];
+    this._efeitosClaHijutsu(context);
     // v2.3.0 — Selos de mão (LB p. 86): avisa quando há jutsus com
     // selos na ficha e o ator não pode fazê-los (Amputado, Modo/Forma
     // Bijuu, mãos ocupadas).
@@ -290,88 +653,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.validacaoPoderesComuns = typeof this.actor.validarPoderesComuns === "function"
       ? this.actor.validarPoderesComuns()
       : { ok: true, avisos: [] };
-    // v2.1.0 — Jinchuuriki completo (H1 p. 29–52): resumo da Bijuu
-    // escolhida (tabela, Controle Total, modos, técnicas, efeitos).
-    context.jinchuuriki = typeof this.actor.resumoJinchuuriki === "function"
-      ? this.actor.resumoJinchuuriki()
-      : { tem: false };
-    // v2.5.0 — Samurai completo (H1 p. 75–78): resumo das 9 aptidões
-    // restritas (7 da v2.5.0 + 2 de selos da v2.3.0) e restrições.
-    context.samurai = typeof this.actor.resumoSamurai === "function"
-      ? this.actor.resumoSamurai()
-      : { tem: false };
-    // v2.15.0 — Equipamentos enriquecidos com `ehArma` (a caixa
-    // "Equipada" só aparece nas armas — ver Golpear).
-    // v2.20.0 — Aba dividida como o livro (LB cap. 6; GAS p. 56–60):
-    // Armas, Armaduras e Trajes, Itens e Serviços — cada linha exibe
-    // inline os dados principais do item (ver resumoEquipamento()).
-    // Armas de fogo e ferramentas já tinham seção própria e resumo
-    // inline (v1.2.0/v1.3.0). `equipamentos` continua com todos os
-    // itens (a conta de compartimentos abaixo usa a lista completa).
-    context.equipamentos = this.actor.items.filter((i) => i.type === "equipamento").map((item) => ({
-      item, ehArma: this.actor.ehArmaCorpoACorpo(item) || this.actor.ehArmaDistancia(item),
-      resumo: this.actor.resumoEquipamento(item)
-    }));
-    const grupoEquipamento = (secao) => context.equipamentos.filter((e) => e.resumo.secao === secao);
-    context.equipamentosArmas = grupoEquipamento("armas");
-    context.equipamentosArmaduras = grupoEquipamento("armaduras");
-    context.equipamentosItens = grupoEquipamento("itens");
+    this._pontosPoderes(context);
+  }
+
+  /** Aba Aptidões: grupos por categoria, recursos da fonte e PP. */
+  _prepararAptidoes(context) {
     context.talentos = this.actor.items.filter((i) => i.type === "talento");
-    // v1.2.0 — Armas de Fogo (GAS p. 56–58): armas da ficha
-    // enriquecidas com o detalhe (alcance efetivo, dano, manuseio,
-    // carregada/danificada/modificada) e validação (só avisa, não
-    // bloqueia). A munição total entra no aviso de falta de munição.
-    const bonusArmas = typeof this.actor.bonusArmasFogo === "function" ? this.actor.bonusArmasFogo() : {};
-    context.bonusArmasFogo = bonusArmas;
-    context.municaoTotal = typeof this.actor.municaoTotal === "function" ? this.actor.municaoTotal() : 0;
-    context.armasFogo = typeof this.actor.armasFogo === "function" ? this.actor.armasFogo().map((item) => {
-      const detalhe = typeof this.actor.detalheArmaFogo === "function" ? this.actor.detalheArmaFogo(item) : null;
-      return {
-        item, detalhe,
-        alcanceEfetivo: typeof this.actor.alcanceEfetivoArmaFogo === "function" ? this.actor.alcanceEfetivoArmaFogo(item) : 0,
-        danoArma: typeof this.actor.danoArmaArmaFogo === "function" ? this.actor.danoArmaArmaFogo(item) : 0,
-        danoBase: typeof this.actor.danoBaseDistanciaArmaFogo === "function" ? this.actor.danoBaseDistanciaArmaFogo(item) : 0,
-        cdEfetiva: typeof this.actor.cdEfetivaArmaFogo === "function" ? this.actor.cdEfetivaArmaFogo(item) : 0
-      };
-    }) : [];
-    context.validacaoArmasFogo = typeof this.actor.validarArmasFogo === "function"
-      ? this.actor.validarArmasFogo()
-      : { ok: true, avisos: [] };
-    // v2.29.0 — Aba Equipamentos em 5 grupos (Armas, Armaduras,
-    // Consumíveis, Utilitários, Munições): a divisão fina
-    // Simples/Marciais → categorias era SÓ para o compêndio e para os
-    // dados (pré-requisitos de aptidão) — na ficha, as armas vão
-    // todas numa lista só. `armas`: equipamentos de seção "armas"
-    // exceto categoria "Munição" (flechas/virotes) + armas de fogo.
-    // `municoes`: categoria "Munição" + munição de fogo (seção
-    // "armasFogo", tipo "munição"). A Manopla é tipo "Armadura" no
-    // dado e cai em Armaduras pela secaoEquipamento (o livro a lista
-    // como arma leve — caso a observar).
-    context.armas = [
-      ...context.equipamentosArmas.filter((e) => (e.item.system?.categoria ?? "") !== "Munição").map((e) => ({ ...e, ehFogo: false, ehMunicao: false })),
-      ...context.armasFogo.map((f) => ({ ...f, ehFogo: true, ehMunicao: false, resumo: null }))
-    ];
-    context.municoes = [
-      ...context.equipamentosArmas.filter((e) => (e.item.system?.categoria ?? "") === "Munição").map((e) => ({ ...e, ehFogo: false, ehMunicao: true })),
-      ...context.equipamentos.filter((e) => e.resumo?.secao === "armasFogo" && (e.item.system?.tipo ?? "").trim().toLowerCase() === "munição").map((e) => ({ ...e, ehFogo: true, ehMunicao: true }))
-    ];
-    // v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
-    // LB p. 130, 134–135): ferramentas da ficha enriquecidas
-    // com o detalhe (alcance efetivo, ação efetiva) e validação (só
-    // avisa, não bloqueia). A quantidade do item é o estoque.
-    const bonusFerramentas = typeof this.actor.bonusFerramentas === "function" ? this.actor.bonusFerramentas() : {};
-    context.bonusFerramentas = bonusFerramentas;
-    context.ferramentas = typeof this.actor.ferramentas === "function" ? this.actor.ferramentas().map((item) => {
-      const detalhe = typeof this.actor.detalheFerramenta === "function" ? this.actor.detalheFerramenta(item) : null;
-      return {
-        item, detalhe,
-        alcanceEfetivo: typeof this.actor.alcanceEfetivoFerramenta === "function" ? this.actor.alcanceEfetivoFerramenta(item) : 0,
-        acaoEfetiva: typeof this.actor.acaoEfetivaFerramenta === "function" ? this.actor.acaoEfetivaFerramenta(item) : (detalhe?.acao ?? "")
-      };
-    }) : [];
-    context.validacaoFerramentas = typeof this.actor.validarFerramentas === "function"
-      ? this.actor.validarFerramentas()
-      : { ok: true, avisos: [] };
+    this._efeitosClaHijutsu(context);
     // v1.1.0 — Aptidões de Combate: aptidões da ficha
     // enriquecidas com o detalhe, validação de pré-requisitos (só
     // avisa, não bloqueia) e bônus efetivos. O custo em pontos de
@@ -428,89 +716,113 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.custoAptidoes = typeof this.actor.custoAptidoesPP === "function"
       ? this.actor.custoAptidoesPP()
       : { total: 0, gratuitas: 0, pagas: 0, custo: 0 };
-    // v1.5.0 — Shinobi (criação e evolução, LB p. 18–32, 53–55, 126):
-    // resumo da criação, validação (só avisa, nunca bloqueia) e a
-    // prévia dos pontos ganhos ao subir 1 NC. v2.17.0 — a aba Criação
-    // & Evolução foi removida: o resumo vive na aba Atributos (linha
-    // de pontos restantes) e na Identidade (evolução, EXP, checklist);
-    // os 11 passos da criação vivem no livro (LB p. 18–32), não na ficha.
-    context.resumoCriacao = typeof this.actor.resumoCriacao === "function"
-      ? this.actor.resumoCriacao()
-      : null;
-    context.validacaoCriacao = typeof this.actor.validarCriacao === "function"
-      ? this.actor.validarCriacao()
-      : { ok: true, avisos: [], checklist: [] };
-    const ncAtual = sys.nivel ?? 4;
-    context.evolucaoProximoNC = typeof this.actor.evolucaoPara === "function"
-      ? this.actor.evolucaoPara(ncAtual + 1)
-      : null;
-    // v2.10.0 — Percentual das barras de recurso (só apresentação: o
-    // preenchimento da barra é visual; o valor está no texto ATUAL /
-    // MÁXIMO e no aria-label. Vitalidade pode ser negativa — trava em 0).
-    const pctRecurso = (valor, max) => (max > 0 ? Math.max(0, Math.min(100, Math.round((valor / max) * 100))) : 0);
-    context.pctVitalidade = pctRecurso(sys.recursos?.vitalidade?.value ?? 0, sys.recursos?.vitalidade?.max ?? 0);
-    context.pctChakra = pctRecurso(sys.recursos?.chakra?.value ?? 0, sys.recursos?.chakra?.max ?? 0);
-    context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
-    // v2.26.2 — pctRecursoExtra saiu com o recurso extra genérico.
-    // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
-    // Listas enriquecidas com os valores do Actor — o template itera
-    // direto sobre elas, sem `lookup` com caminho (que o Handlebars
-    // não resolve).
-    context.atributos = ATRIBUTOS.map((a) => ({
-      ...a, valor: sys.atributos?.[a.id]?.valor ?? 0, limite: sys.atributos?.[a.id]?.limite ?? sys.nivel ?? 4,
-      outro: sys.atributos?.[a.id]?.outro ?? 0, precisao: sys.atributos?.[a.id]?.precisao ?? sys.atributos?.[a.id]?.valor ?? 0,
-      resistenciaMaior: sys.atributos?.[a.id]?.resistenciaMaior ?? false
+    this._anexarRecursosFonte(context, { aptidoes: context.aptidoes });
+    this._pontosPoderes(context);
+  }
+
+  /** Aba Clã/Hijutsu: hijutsus, detalhe/efeitos do clã, Jinchuuriki, Samurai. */
+  _prepararCla(context) {
+    const sys = this.actor.system;
+    this._efeitosClaHijutsu(context);
+    // v0.4.0 — Hijutsu: detalhe do clã escolhido e validação da regra
+    // clã OU hijutsu (LB p. 29) — só avisa, não bloqueia.
+    context.claDetalhe = CLA_DETALHES.find((c) => c.nome === (sys.identidade?.cla ?? "").trim()) ?? null;
+    // v2.8.0 — Efeitos catalogados do clã escolhido (LB p. 142–195; H1; H2).
+    context.claEfeitos = efeitosDeCla(sys.identidade?.cla ?? "");
+    context.validacaoHijutsu = typeof this.actor.validarHijutsu === "function"
+      ? this.actor.validarHijutsu()
+      : { ok: true, avisos: [] };
+    // v2.0.0 — Poderes das Bijuus (GAS p. 99–108): validação (Esp 4,
+    // toggle, Jinchuuriki, limite de Especiais) — só avisa, não bloqueia.
+    context.validacaoBijuu = typeof this.actor.validarPoderesBijuu === "function"
+      ? this.actor.validarPoderesBijuu()
+      : { ok: true, avisos: [] };
+    // v2.1.0 — Jinchuuriki completo (H1 p. 29–52): resumo da Bijuu
+    // escolhida (tabela, Controle Total, modos, técnicas, efeitos).
+    context.jinchuuriki = typeof this.actor.resumoJinchuuriki === "function"
+      ? this.actor.resumoJinchuuriki()
+      : { tem: false };
+    // v2.5.0 — Samurai completo (H1 p. 75–78): resumo das 9 aptidões
+    // restritas (7 da v2.5.0 + 2 de selos da v2.3.0) e restrições.
+    context.samurai = typeof this.actor.resumoSamurai === "function"
+      ? this.actor.resumoSamurai()
+      : { tem: false };
+    this._anexarRecursosFonte(context, { hijutsus: context.hijutsus });
+  }
+
+  /** Aba Equipamentos: 5 grupos, armas/munições, fogo, ferramentas, compartimentos. */
+  _prepararEquipamentos(context) {
+    // v2.15.0 — Equipamentos enriquecidos com `ehArma` (a caixa
+    // "Equipada" só aparece nas armas — ver Golpear).
+    // v2.20.0 — Aba dividida como o livro (LB cap. 6; GAS p. 56–60):
+    // Armas, Armaduras e Trajes, Itens e Serviços — cada linha exibe
+    // inline os dados principais do item (ver resumoEquipamento()).
+    // Armas de fogo e ferramentas já tinham seção própria e resumo
+    // inline (v1.2.0/v1.3.0). `equipamentos` continua com todos os
+    // itens (a conta de compartimentos abaixo usa a lista completa).
+    context.equipamentos = this.actor.items.filter((i) => i.type === "equipamento").map((item) => ({
+      item, ehArma: this.actor.ehArmaCorpoACorpo(item) || this.actor.ehArmaDistancia(item),
+      resumo: this.actor.resumoEquipamento(item)
     }));
-    context.habilidades = HABILIDADES_COMBATE.map((h) => ({
-      ...h, base: sys.habilidades?.[h.id]?.base ?? 3, valor: sys.habilidades?.[h.id]?.valor ?? 3,
-      outro: sys.habilidades?.[h.id]?.outro ?? 0
-    }));
-    context.pericias = PERICIAS.filter((p) => this.actor.type === "invocacao" || !p.somenteInvocacao).map((p) => ({
-      ...p, pontos: sys.pericias?.[p.id]?.pontos ?? 0, valor: sys.pericias?.[p.id]?.valor ?? 0,
-      outro: sys.pericias?.[p.id]?.outro ?? 0
-    }));
-    // v2.29.0 — Perícias agrupadas por atributo (ordem de ATRIBUTOS;
-    // Vigor e Espírito não têm perícias — só grupos não vazios). O
-    // `atributo` já vive em PERICIAS (config.mjs).
-    context.gruposPericias = ATRIBUTOS.map((a) => ({
-      id: a.id, nome: a.nome,
-      pericias: context.pericias.filter((p) => p.atributo === a.id)
-    })).filter((g) => g.pericias.length > 0);
-    context.sociais = ATRIBUTOS_SOCIAIS.map((s) => ({
-      ...s, valor: sys.sociais?.[s.id]?.valor ?? 0
-    }));
-    // Testes sociais da planilha (LB p. 53–55).
-    context.testesSociais = TESTES_SOCIAIS.map((t) => ({
-      ...t, valor: sys.derivados?.testesSociais?.[t.id] ?? 0
-    }));
-    // v2.26.2 — a aba Configurações saiu: as regras opcionais são
-    // configurações de MUNDO (opcaoAtiva) e os recursos extras
-    // aparecem junto à sua fonte (abaixo). O aviso de Yin/Yang que
-    // vivia em validarConfiguracoes() mudou para validarCriacao().
-    // A Recuperação Acelerada mudou para a aba Identidade (é ação do
-    // personagem, não configuração).
-    const cfg = sys.configuracoes ?? {};
-    context.yinYangAtivo = typeof this.actor.opcaoAtiva === "function"
-      ? this.actor.opcaoAtiva("yinYang") : !!cfg.yinYang;
-    context.sociaisYinYang = [
-      { id: "yin", nome: "Yin", valor: sys.sociais?.yin?.valor ?? 0 },
-      { id: "yang", nome: "Yang", valor: sys.sociais?.yang?.valor ?? 0 }
+    const grupoEquipamento = (secao) => context.equipamentos.filter((e) => e.resumo.secao === secao);
+    context.equipamentosArmas = grupoEquipamento("armas");
+    context.equipamentosArmaduras = grupoEquipamento("armaduras");
+    context.equipamentosItens = grupoEquipamento("itens");
+    // v1.2.0 — Armas de Fogo (GAS p. 56–58): armas da ficha
+    // enriquecidas com o detalhe (alcance efetivo, dano, manuseio,
+    // carregada/danificada/modificada) e validação (só avisa, não
+    // bloqueia). A munição total entra no aviso de falta de munição.
+    const bonusArmas = typeof this.actor.bonusArmasFogo === "function" ? this.actor.bonusArmasFogo() : {};
+    context.bonusArmasFogo = bonusArmas;
+    context.municaoTotal = typeof this.actor.municaoTotal === "function" ? this.actor.municaoTotal() : 0;
+    context.armasFogo = typeof this.actor.armasFogo === "function" ? this.actor.armasFogo().map((item) => {
+      const detalhe = typeof this.actor.detalheArmaFogo === "function" ? this.actor.detalheArmaFogo(item) : null;
+      return {
+        item, detalhe,
+        alcanceEfetivo: typeof this.actor.alcanceEfetivoArmaFogo === "function" ? this.actor.alcanceEfetivoArmaFogo(item) : 0,
+        danoArma: typeof this.actor.danoArmaArmaFogo === "function" ? this.actor.danoArmaArmaFogo(item) : 0,
+        danoBase: typeof this.actor.danoBaseDistanciaArmaFogo === "function" ? this.actor.danoBaseDistanciaArmaFogo(item) : 0,
+        cdEfetiva: typeof this.actor.cdEfetivaArmaFogo === "function" ? this.actor.cdEfetivaArmaFogo(item) : 0
+      };
+    }) : [];
+    context.validacaoArmasFogo = typeof this.actor.validarArmasFogo === "function"
+      ? this.actor.validarArmasFogo()
+      : { ok: true, avisos: [] };
+    // v2.29.0 — Aba Equipamentos em 5 grupos (Armas, Armaduras,
+    // Consumíveis, Utilitários, Munições): a divisão fina
+    // Simples/Marciais → categorias era SÓ para o compêndio e para os
+    // dados (pré-requisitos de aptidão) — na ficha, as armas vão
+    // todas numa lista só. `armas`: equipamentos de seção "armas"
+    // exceto categoria "Munição" (flechas/virotes) + armas de fogo.
+    // `municoes`: categoria "Munição" + munição de fogo (seção
+    // "armasFogo", tipo "munição"). A Manopla é tipo "Armadura" no
+    // dado e cai em Armaduras pela secaoEquipamento (o livro a lista
+    // como arma leve — caso a observar).
+    context.armas = [
+      ...context.equipamentosArmas.filter((e) => (e.item.system?.categoria ?? "") !== "Munição").map((e) => ({ ...e, ehFogo: false, ehMunicao: false })),
+      ...context.armasFogo.map((f) => ({ ...f, ehFogo: true, ehMunicao: false, resumo: null }))
     ];
-    context.acoesSociaisYinYang = ACOES_SOCIAIS_YIN_YANG.map((a) => ({
-      ...a, valor: sys.derivados?.acoesSociais?.[a.id] ?? 0
-    }));
-    context.opcoesRecuperacao = OPCOES_RECUPERACAO_ACELERADA.map((o) => {
-      const v = recuperacaoAceleradaValores(sys.nivel ?? 4, sys.atributos?.vig?.valor ?? 0, sys.atributos?.esp?.valor ?? 0, o.opcao);
-      return { ...o, vitalidade: v?.vitalidade ?? 0, chakra: v?.chakra ?? 0 };
-    });
-    context.recuperacaoAtiva = typeof this.actor.opcaoAtiva === "function"
-      ? this.actor.opcaoAtiva("recuperacaoAcelerada") : !!cfg.recuperacaoAcelerada;
-    // v2.15.0 — Pontos de poder (totais, gastos, restantes, limite):
-    // a conta vive no ator (ShinobiActor.pontosPoderes(), LB p. 20,
-    // 56, 84) — antes era duplicada aqui. A ficha só exibe.
-    context.pontosPoderes = typeof this.actor.pontosPoderes === "function"
-      ? this.actor.pontosPoderes()
-      : { totais: 4, gastos: 0, gastosAptidoes: 0, restantes: 4, limite: 2 };
+    context.municoes = [
+      ...context.equipamentosArmas.filter((e) => (e.item.system?.categoria ?? "") === "Munição").map((e) => ({ ...e, ehFogo: false, ehMunicao: true })),
+      ...context.equipamentos.filter((e) => e.resumo?.secao === "armasFogo" && (e.item.system?.tipo ?? "").trim().toLowerCase() === "munição").map((e) => ({ ...e, ehFogo: true, ehMunicao: true }))
+    ];
+    // v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
+    // LB p. 130, 134–135): ferramentas da ficha enriquecidas
+    // com o detalhe (alcance efetivo, ação efetiva) e validação (só
+    // avisa, não bloqueia). A quantidade do item é o estoque.
+    const bonusFerramentas = typeof this.actor.bonusFerramentas === "function" ? this.actor.bonusFerramentas() : {};
+    context.bonusFerramentas = bonusFerramentas;
+    context.ferramentas = typeof this.actor.ferramentas === "function" ? this.actor.ferramentas().map((item) => {
+      const detalhe = typeof this.actor.detalheFerramenta === "function" ? this.actor.detalheFerramenta(item) : null;
+      return {
+        item, detalhe,
+        alcanceEfetivo: typeof this.actor.alcanceEfetivoFerramenta === "function" ? this.actor.alcanceEfetivoFerramenta(item) : 0,
+        acaoEfetiva: typeof this.actor.acaoEfetivaFerramenta === "function" ? this.actor.acaoEfetivaFerramenta(item) : (detalhe?.acao ?? "")
+      };
+    }) : [];
+    context.validacaoFerramentas = typeof this.actor.validarFerramentas === "function"
+      ? this.actor.validarFerramentas()
+      : { ok: true, avisos: [] };
     // Compartimentos (LB p. 127): até 3 sem penalidade; acima disso,
     // −3 m no deslocamento e −1 de precisão por compartimento excedente.
     // v2.9.0 — Burro de Carga (GAS p. 41): limite 4 com Força 4, 5 com
@@ -530,6 +842,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       penalidadeDeslocamento: Math.max(0, compTotal - limiteCompartimentos) * 3,
       penalidadePrecisao: Math.max(0, compTotal - limiteCompartimentos)
     };
+  }
+
+  /** Aba Kuchiyose. */
+  _prepararKuchiyose(context) {
+    const sys = this.actor.system;
     // v1.6.0 — Kuchiyose (LB p. 224–232; GAS p. 46–47; H1; H2): catálogo
     // de espécies, poder do invocador, invocações vinculadas e
     // validação da ficha da invocação (só avisa, nunca bloqueia).
@@ -570,6 +887,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.9.0 — Voo da invocação (LB p. 53; p. 270–271): altura = Agilidade,
     // fora de combate +10 m (derivados.voo de InvocacaoData).
     context.vooInvocacao = context.eInvocacao ? (this.actor.system?.derivados?.voo ?? null) : null;
+  }
+
+  /** Aba Kugutsu. */
+  _prepararKugutsu(context) {
+    const sys = this.actor.system;
     // v1.7.0 — Kugutsu (H2 p. 85–103; planilha, aba KUGUTSU): exemplos
     // do livro, resumo do marionetista, marionetes vinculadas e
     // validação (só avisa, nunca bloqueia). Desde a v2.16.0 o catálogo
@@ -601,86 +923,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ...d, detalhe: dispositivoKugutsuPorId(d.id ?? "")
     }));
     context.derivadosMarionete = sys.derivados?.marionete ?? null;
-    // v2.17.0 — Abas condicionais: Kuchiyose só aparece para quem tem
-    // o poder (LB p. 224 — temKuchiyose()) ou é uma invocação;
-    // Kugutsu só para quem tem o hijutsu ou a aptidão restrita
-    // (H2 p. 85–86 — temKugutsu()) ou é uma marionete. Sem acesso,
-    // a aba nem aparece (sem aviso "você não tem").
-    context.mostrarKuchiyose = context.eInvocacao || !!context.kuchiyose;
-    context.mostrarKugutsu = context.eMarionete || !!context.kugutsu;
-    // v2.17.0 — Recursos atrelados à fonte (sem seção solta): cada
-    // recurso especial e cada recurso extra aparece junto à
-    // aptidão/hijutsu/clã que o concede. Fontes (config.mjs,
-    // recursosEspeciaisAutomaticos): PS ← talento Suika; PK ← hijutsu
-    // Kamijutsu ou talento Shikigami no Mai; Senjutsu ← hijutsu
-    // Senjutsu; Kujaku ← clã Hoshigakure ou item Kujaku Myoho;
-    // Jiongu ← hijutsu Jiongu. Os extras (RECURSOS_EXTRAS_CONFIG)
-    // usam o mesmo sinal da ativação (em + sinal).
-    const especiais = typeof this.actor.recursosEspeciaisAtivos === "function"
-      ? this.actor.recursosEspeciaisAtivos() : [];
-    const especialPorId = new Map(especiais.map((r) => [r.id, {
-      ...r, formula: RECURSOS_ESPECIAIS.find((x) => x.id === r.id)?.formula ?? ""
-    }]));
-    const extrasAtivos = (typeof this.actor.ativacoesAutomaticas === "function"
-      ? this.actor.ativacoesAutomaticas().recursosExtras : []).filter((e) => e.ativo);
-    const extrasPorFonte = new Map();
-    for (const e of extrasAtivos) {
-      const chave = `${e.em}:${(e.sinal ?? "").trim().toLowerCase()}`;
-      if (!extrasPorFonte.has(chave)) extrasPorFonte.set(chave, []);
-      extrasPorFonte.get(chave).push(e);
-    }
-    const normFonte = (s) => (s ?? "").trim().toLowerCase();
-    const especialDeFonte = (em, nome, item = null) => {
-      const n = normFonte(nome);
-      if (em === "talento") {
-        if (n === "suika") return especialPorId.get("ps") ?? null;
-        if (n === "shikigami no mai") return especialPorId.get("pk") ?? null;
-        return null;
-      }
-      if (em === "hijutsu") {
-        const porRecurso = { pk: "pk", senjutsu: "senjutsu", jiongu: "jiongu" }[item?.system?.recursoEspecial];
-        if (porRecurso) return especialPorId.get(porRecurso) ?? null;
-        if (n === "kamijutsu") return especialPorId.get("pk") ?? null;
-        if (n === "senjutsu") return especialPorId.get("senjutsu") ?? null;
-        if (n === "jiongu") return especialPorId.get("jiongu") ?? null;
-        if (n === "kujaku myoho") return especialPorId.get("kujaku") ?? null;
-        return null;
-      }
-      return null;
-    };
-    const extrasDeFonte = (em, nome) => extrasPorFonte.get(`${em}:${normFonte(nome)}`) ?? [];
-    for (const a of context.aptidoes) {
-      a.recursoEspecial = especialDeFonte("talento", a.item.name, a.item);
-      a.recursosExtras = extrasDeFonte("talento", a.item.name);
-    }
-    for (const h of context.hijutsus) {
-      h.recursoEspecial = especialDeFonte("hijutsu", h.name, h);
-      h.recursosExtras = extrasDeFonte("hijutsu", h.name);
-    }
-    // Recurso do clã (Kujaku ← Hoshigakure) + extras do clã.
-    const claNome = (sys.identidade?.cla ?? "").trim();
-    context.claRecursoEspecial = normFonte(claNome) === "hoshigakure"
-      ? (especialPorId.get("kujaku") ?? null) : null;
-    context.claRecursosExtras = extrasDeFonte("cla", claNome);
-    // v2.17.0 — Aba Databook removida: Biografia e Curiosidades
-    // vivem na Identidade; o Mapa de Poder (radar) saiu — duplicava
-    // dados que já aparecem nas outras abas. O campo
-    // system.databook continua no schema só por migração (dados
-    // antigos não se perdem). Aba ativa escondida volta para
-    // Identidade (vale para databook, criacao e as condicionais).
-    if (this._tab === "databook" || this._tab === "criacao" || this._tab === "combate" || this._tab === "configuracoes"
-      || (this._tab === "kuchiyose" && !context.mostrarKuchiyose)
-      || (this._tab === "kugutsu" && !context.mostrarKugutsu)) {
-      this._tab = "identidade";
-    }
-    context.tab = this._tab;
-    return context;
   }
 
-  static #onSetTab(event, target) {
-    this._tab = target.dataset.tab;
-    this.render();
-  }
 
   /** Teste de atributo: 2d8 + Precisão do atributo (LB p. 248). */
   static async #onRollAtributo(event, target) {
@@ -798,11 +1042,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /** v2.19.0 — Interruptor retrato/token: troca qual imagem o único
-   * espaço do cabeçalho exibe e re-renderiza a ficha. Estado só da
-   * sessão (`_mostrarToken`); nada é gravado no ator. */
+   * espaço do cabeçalho exibe e re-renderiza só o cabeçalho
+   * (v2.39.0: render parcial — a aba e a rolagem não são tocadas).
+   * Estado só da sessão (`_mostrarToken`); nada é gravado no ator. */
   static #onAlternarImagem(event, target) {
     this._mostrarToken = !this._mostrarToken;
-    this.render();
+    this.render({ parts: ["header"] });
   }
 
   /** v2.15.0 — Marca/desmarca "Equipada" numa arma (Golpear). */

@@ -352,15 +352,18 @@
 /* v2.13.1 — A janela não pode encolher abaixo do usável: com menos
  * de ~540px o corpo some mesmo com o chrome compactado.
  * v2.29.0 — a raiz (o <form> do DocumentSheetV2) é a coluna flex:
- * sem ela, o .shinobi-sheet (agora <div>) não preenche a janela. */
+ * sem ela, o .shinobi-sheet (agora <div>) não preenche a janela.
+ * v2.39.0 — PARTS de verdade: o <form> raiz recebe direto as parts
+ * (header/tabs/aba ativa); o fundo bege que vivia no .shinobi-sheet
+ * mudou para o form. Mesmo visual. */
 .shinobi-no-sho.sheet {
   min-height: 540px;
   display: flex;
   flex-direction: column;
   height: 100%;
+  background: var(--ficha-bg);
 }
 
-.shinobi-no-sho.sheet .shinobi-sheet,
 .shinobi-no-sho.sheet .shinobi-item-sheet {
   display: flex;
   flex-direction: column;
@@ -375,11 +378,19 @@
 }
 
 /* Áreas fixas da ficha de ator: nunca encolhem nem rolam. */
+.shinobi-no-sho.sheet .sheet-header-wrap,
 .shinobi-no-sho.sheet .sheet-titulo,
 .shinobi-no-sho.sheet .sheet-header,
 .shinobi-no-sho.sheet .recursos,
 .shinobi-no-sho.sheet .sheet-tabs {
   flex: 0 0 auto;
+}
+
+/* v2.39.0 — Só a aba ativa fica no DOM (o _onRender remove a part
+ * antiga na troca); esta regra é a proteção caso uma part de aba
+ * inativa sobreviva a um render parcial — ela nunca aparece. */
+.shinobi-no-sho.sheet .tab[data-group="primary"]:not(.active) {
+  display: none;
 }
 
 /* Corpo da aba: único rolável da ficha de ator. min-height: 0 é o

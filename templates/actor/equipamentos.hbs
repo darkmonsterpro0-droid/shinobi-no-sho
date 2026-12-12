@@ -1,0 +1,130 @@
+{{!-- templates/actor/equipamentos.hbs — parte "equipamentos" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico à antiga aba do actor-sheet.hbs) --}}
+  <section class="sheet-body tab equipamentos {{tab.cssClass}}" data-group="primary" data-tab="equipamentos" role="tabpanel">
+    <h2>{{localize "SHINOBI.Equipamentos"}}</h2>
+    <div class="campo-linha">
+      <label>{{localize "SHINOBI.Ryos"}}
+        <input name="system.ryos" type="number" min="0" step="1" value="{{system.ryos}}" />
+      </label>
+      <label>{{localize "SHINOBI.RyosGuardados"}}
+        <input name="system.ryosGuardados" type="number" min="0" step="1" value="{{system.ryosGuardados}}" />
+      </label>
+      <span>{{localize "SHINOBI.Compartimentos"}}: {{compartimentos.total}} / {{compartimentos.limite}}{{#if compartimentos.excedente}} · {{localize "SHINOBI.Penalidade"}}: −{{compartimentos.penalidadeDeslocamento}} m {{localize "SHINOBI.Deslocamento"}} e −{{compartimentos.penalidadePrecisao}} {{localize "SHINOBI.Precisao"}}{{/if}}</span>
+    </div>
+    {{!-- v2.29.0 — Aba em 5 grupos (Armas, Armaduras, Consumíveis,
+         Utilitários, Munições). A divisão fina Simples/Marciais →
+         categorias era só para o compêndio e os dados (pré-requisitos
+         de aptidão); na ficha, TODAS as armas vão numa lista só, sem
+         subgrupos de classe (h4) nem de categoria (h5). Armas de fogo
+         entram em Armas; flechas/virotes e munição de fogo, em
+         Munições (o total "Munição: N" conta só munição de fogo —
+         municaoTotal() — ver README). --}}
+    <h3>{{localize "SHINOBI.Armas"}}</h3>
+    {{#if armas.length}}
+      <ul class="item-list">
+        {{#each armas as |e|}}
+        {{#if e.ehFogo}}
+        <li class="item" data-item-id="{{e.item.id}}">
+          <span class="item-nome">{{e.item.name}}{{#if e.item.system.danificada}} — {{localize "SHINOBI.Danificada"}}{{/if}}{{#if e.item.system.modificada}} — {{localize "SHINOBI.Modificada"}}{{/if}}</span>
+          <span class="item-custo">{{localize "SHINOBI.DanoArma"}} {{e.danoArma}} · {{localize "SHINOBI.Alcance"}} {{e.alcanceEfetivo}} m · {{localize "SHINOBI.Manuseio"}} {{e.detalhe.manuseio}} · CD {{e.cdEfetiva}} · {{e.detalhe.fonte}}</span>
+          <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        <li class="ajuda">{{#if e.item.system.carregada}}{{localize "SHINOBI.Carregada"}}{{else}}{{localize "SHINOBI.Descarregada"}}{{/if}} · {{localize "SHINOBI.DanoBase"}} (Des÷2 + arma): {{e.danoBase}}</li>
+        {{else}}
+        <li class="item" data-item-id="{{e.item.id}}">
+          <span class="item-nome">{{e.item.name}}</span>
+          <span class="item-custo">× {{e.item.system.quantidade}} · {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.tipoDano}} · {{localize "SHINOBI.Tipo"}} {{e.resumo.tipoDano}}{{/if}}{{#if e.resumo.critico}} · {{localize "SHINOBI.Critico"}} {{e.resumo.critico}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          {{#if e.ehArma}}
+          <label class="equipar">
+            <input type="checkbox" data-action="equiparArma" data-item-id="{{e.item.id}}" {{checked e.item.system.equipada}} aria-label="{{localize "SHINOBI.Equipada"}}: {{e.item.name}}" />
+            {{localize "SHINOBI.Equipada"}}
+          </label>
+          {{/if}}
+          <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/if}}
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemArmas"}}</p>
+    {{/if}}
+    {{#unless validacaoArmasFogo.ok}}
+    <p class="aviso" role="alert">{{#each validacaoArmasFogo.avisos as |aviso|}}{{aviso}} {{/each}}</p>
+    {{/unless}}
+
+    <h3>{{localize "SHINOBI.Armaduras"}}</h3>
+    {{#if equipamentosArmaduras.length}}
+      <ul class="item-list">
+        {{#each equipamentosArmaduras as |e|}}
+        <li class="item" data-item-id="{{e.item.id}}">
+          <span class="item-nome">{{e.item.name}}</span>
+          <span class="item-custo">× {{e.item.system.quantidade}} · {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{#if e.resumo.penalidade}} · {{localize "SHINOBI.Penalidade"}} {{e.resumo.penalidade}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          {{!-- v2.26.0 — Vestir armadura (LB p. 135–136): uma só por vez; liga a absorção ao recurso e aplica a penalidade. --}}
+          <label class="equipar">
+            <input type="checkbox" data-action="vestirArmadura" data-item-id="{{e.item.id}}" {{checked e.item.system.vestida}} aria-label="{{localize "SHINOBI.Vestida"}}: {{e.item.name}}" />
+            {{localize "SHINOBI.Vestida"}}
+          </label>
+          <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemArmaduras"}}</p>
+    {{/if}}
+
+    <h3>{{localize "SHINOBI.Consumiveis"}}</h3>
+    {{#if equipamentosItens.length}}
+      <ul class="item-list">
+        {{#each equipamentosItens as |e|}}
+        <li class="item" data-item-id="{{e.item.id}}">
+          <span class="item-nome">{{e.item.name}}</span>
+          <span class="item-custo">× {{e.item.system.quantidade}}{{#if e.resumo.danoArma}} · {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{/if}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.absorcao}} · {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{/if}}{{#if e.resumo.preco}} · {{localize "SHINOBI.Preco"}} {{e.resumo.preco}} Ryos{{/if}}{{#if e.resumo.bonus}} · {{e.resumo.bonus}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemItensServicos"}}</p>
+    {{/if}}
+
+    <h3>{{localize "SHINOBI.Utilitarios"}}</h3>
+    {{#unless validacaoFerramentas.ok}}
+    <p class="aviso" role="alert">{{#each validacaoFerramentas.avisos as |aviso|}}{{aviso}} {{/each}}</p>
+    {{/unless}}
+    {{#if ferramentas.length}}
+      <ul class="item-list">
+        {{#each ferramentas as |f|}}
+        <li class="item" data-item-id="{{f.item.id}}">
+          <span class="item-nome">{{f.item.name}}</span>
+          <span class="item-custo">× {{f.item.system.quantidade}}{{#if f.detalhe.danoArma}} · {{localize "SHINOBI.DanoArma"}} {{f.detalhe.danoArma}}{{/if}}{{#if f.alcanceEfetivo}} · {{localize "SHINOBI.Alcance"}} {{f.alcanceEfetivo}} m{{/if}}{{#if f.acaoEfetiva}} · {{f.acaoEfetiva}}{{/if}} · {{f.detalhe.fonte}}</span>
+          <button type="button" data-action="editarItem" data-item-id="{{f.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{f.item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{f.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{f.item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{#if f.detalhe.todo}}<li class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{f.detalhe.todo}}</em></li>{{/if}}
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemFerramentas"}}</p>
+    {{/if}}
+
+    <h3>{{localize "SHINOBI.Municoes"}}</h3>
+    {{#if municoes.length}}
+      <ul class="item-list">
+        {{#each municoes as |e|}}
+        <li class="item" data-item-id="{{e.item.id}}">
+          <span class="item-nome">{{e.item.name}}</span>
+          <span class="item-custo">× {{e.item.system.quantidade}}{{#if e.resumo.preco}} · {{localize "SHINOBI.Preco"}} {{e.resumo.preco}} Ryos{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    {{else}}
+      <p>{{localize "SHINOBI.SemMunicoes"}}</p>
+    {{/if}}
+    <p class="ajuda">{{localize "SHINOBI.Municao"}}: {{municaoTotal}}</p>
+
+  </section>
