@@ -737,7 +737,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static async #onUsarItem(event, target) {
     const item = this.actor.items.get(target.dataset.itemId);
-    if (item) await item.usar();
+    // v2.36.0 — Meteoros mirado (LB p. 108): mesma caixa do HUD, na
+    // linha do item na aba Poderes.
+    const meteorosMirado = !!target.closest(".item")?.querySelector("[data-meteoros-mirado]")?.checked;
+    if (item) await item.usar({ meteorosMirado });
   }
 
   /** v2.26.2 — Usa um efeito de clã/hijutsu (seção "Poderes de Clã/Hijutsu" da aba Poderes): debita o chakra e posta o uso no chat (ver usarEfeitoClaHijutsu). */

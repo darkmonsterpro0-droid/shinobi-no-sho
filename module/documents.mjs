@@ -1077,7 +1077,7 @@ export class ShinobiActor extends Actor {
    * v2.29.0 — Valida uma defesa para este defensor contra um ataque.
    * @param {ShinobiActor} atacante o ator que ataca.
    * @param {"esquiva"|"bloqueio"|"antecipar"|"tecnica"} tipo a defesa.
-   * @param {object} opts { habilidadeId: "cc"|"cd", poder: string|null, flanqueando: bool, categoria: string (categoria da arma do atacante), area: bool (v2.31.0 — ataque em área: Bloqueio impossível, LB p. 86) }
+   * @param {object} opts { habilidadeId: "cc"|"cd", poder: string|null, flanqueando: bool, categoria: string (categoria da arma do atacante), area: bool (v2.31.0 — ataque em área: Bloqueio impossível, LB p. 86), meteorosMirado: bool (v2.36.0 — Meteoros mirado em criaturas específicas: sem Esquiva/Antecipar, LB p. 108) }
    * @returns {{valida: boolean, motivo?: string, bonusPrecisao?: number, difFixa?: number, notaArea?: string}}
    * Regras (LB p. 255–256, 263, 266–267): indefeso não pode se
    * defender; Bloqueio exige algo em mãos capaz de bloquear
@@ -1098,6 +1098,12 @@ export class ShinobiActor extends Actor {
    * contra área em geral (Defender com Técnica incluído, leitura da
    * condição Caído). As condições são as marcadas no ator (status
    * sns-*); fora de área, nada muda nesta versão.
+   * v2.36.0 — Meteoros mirado (opts.meteorosMirado, LB p. 108): o
+   * alvo não pode se defender com Esquiva nem com Antecipar. O
+   * texto não proíbe Defender com Técnica (é poder inimigo, LB p.
+   * 266–267) nem a defesa de aliado; e o modo mirado continua sendo
+   * ataque em área para o Bloqueio (LB p. 86) e para os
+   * modificadores de condição da v2.35.0.
    */
   validarDefesa(atacante, tipo, opts = {}) {
     if (this._condicaoAtiva("indefeso")) {
@@ -1109,6 +1115,10 @@ export class ShinobiActor extends Actor {
     const semDeslocar = !!opts.area && (this._condicaoAtiva("agarrado") || this._condicaoAtiva("impedido"));
     const caidoArea = !!opts.area && this._condicaoAtiva("caido");
     if (tipo === "esquiva") {
+      // v2.36.0 — LB p. 108: mirado em criaturas específicas, o alvo
+      // não tem direito a se defender com Esquiva (nem a Dif fixa 9
+      // do impedido entra — a proibição do efeito prevalece).
+      if (opts.meteorosMirado) return { valida: false, motivo: "Esquiva impossível: Meteoros mirado em criaturas específicas — o alvo não pode se defender com Esquiva (LB p. 108)." };
       if (semDeslocar) return { valida: true, difFixa: 9, notaArea: "alvo agarrado/impedido contra área: Esquiva com valor fixo 9 (LB p. 86–87, 278)" };
       if (caidoArea) return { valida: true, bonusPrecisao: -3, notaArea: "alvo caído contra área: −3 de precisão em Esquiva (LB p. 86–87, 277)" };
       return { valida: true };
@@ -1140,6 +1150,8 @@ export class ShinobiActor extends Actor {
       return { valida: true, bonusPrecisao };
     }
     if (tipo === "antecipar") {
+      // v2.36.0 — LB p. 108: Meteoros mirado também nega o Antecipar.
+      if (opts.meteorosMirado) return { valida: false, motivo: "Antecipar impossível: Meteoros mirado em criaturas específicas — o alvo não pode se defender com a manobra Antecipar (LB p. 108)." };
       // v2.35.0 — LB p. 86–87: alvo agarrado/impedido contra área
       // não pode usar Antecipar (precisa se deslocar); caído: −3.
       if (semDeslocar) return { valida: false, motivo: "Antecipar impossível: alvo agarrado/impedido não pode se deslocar contra um ataque em área (LB p. 86–87, 278)." };
@@ -1306,7 +1318,7 @@ export class ShinobiActor extends Actor {
     const bonusFlanqueio = (ataque.flanqueando && habilidadeId === "cc") ? -1 : 0;
     const opcoes = [];
     for (const tipo of ["esquiva", "bloqueio", "antecipar", "tecnica"]) {
-      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!ataque.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area });
+      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!ataque.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area, meteorosMirado: !!ataque.meteorosMirado });
       opcoes.push({ tipo, ...v });
     }
     const validas = opcoes.filter((o) => o.valida);
@@ -1327,6 +1339,18 @@ export class ShinobiActor extends Actor {
       return `<li><button type="button" disabled>${rotulo}</button> — inválida: ${o.motivo}</li>`;
     }).join("");
     return { linhas, opcoes, validas, podeDesaparecer, temTecnica: validas.some((o) => o.tipo === "tecnica") };
+  }
+
+  /**
+   * v2.36.0 — Há alguma defesa de aliado válida para este defensor?
+   * Importa quando o alvo não tem defesa própria válida (ex.:
+   * Meteoros mirado sem Defender com Técnica, LB p. 108): o prompt
+   * ainda abre só para Barreira/Repelir/Ajudar Aliado, em vez de
+   * resolver como sucesso automático sem dar chance ao aliado.
+   */
+  _temDefesaAliadoValida(defensor) {
+    return defensor.aliadosNaCena([defensor.id, this.id]).some((aliado) =>
+      ["barreira", "repelir", "ajudarAliado"].some((tipo) => aliado.validarDefesaAliada(this, tipo, { alvo: defensor }).valida));
   }
 
   /**
@@ -1379,7 +1403,7 @@ export class ShinobiActor extends Actor {
    * o mesmo formato em cada alvo).
    */
   _ataqueFlagsFluxo(opts = {}) {
-    return { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", area: !!opts.area, camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta, investida: !!opts.investida, manobraEspecialId: opts.manobraEspecialId ?? null, bonusDefesaTamanho: Math.max(0, Number(opts.bonusDefesaTamanho) || 0), manobraDanoArma: Number(opts.manobraDanoArma) || 0, agarrarAgressivo: !!opts.agarrarAgressivo, desarmeAgressivo: !!opts.desarmeAgressivo };
+    return { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", area: !!opts.area, camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta, investida: !!opts.investida, manobraEspecialId: opts.manobraEspecialId ?? null, bonusDefesaTamanho: Math.max(0, Number(opts.bonusDefesaTamanho) || 0), manobraDanoArma: Number(opts.manobraDanoArma) || 0, agarrarAgressivo: !!opts.agarrarAgressivo, desarmeAgressivo: !!opts.desarmeAgressivo, meteorosMirado: !!opts.meteorosMirado };
   }
 
   /**
@@ -1391,20 +1415,23 @@ export class ShinobiActor extends Actor {
    * anunciarem, com um único teste de acerto (LB p. 89).
    */
   async _postarPromptDefesaFluxo(defensor, habilidadeId, opts, grupoArea = null) {
-    const { linhas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "", area: !!opts.area, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0 });
+    const { linhas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "", area: !!opts.area, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: !!opts.meteorosMirado });
     const secaoAliados = this._secaoDefesaAliado(defensor);
     // v2.33.0 — a anotação da manobra especial vale com ou sem
     // Investida (LB p. 267–268); sem Investida, ela é a ação padrão.
     const anotacaoInvestidaManobra = opts.investida
       ? `; Investida (LB p. 263–264)${opts.manobraEspecialId ? " — manobra especial (CC −2, LB p. 267–268)" : ""}`
       : opts.manobraEspecialId ? "; manobra especial (CC −2, LB p. 267–268), ação padrão" : "";
+    const anotacaoMeteoros = opts.meteorosMirado
+      ? `; Meteoros mirado em criaturas específicas: −3 de precisão no teste de acerto e o alvo não pode usar Esquiva ou Antecipar (LB p. 108)`
+      : "";
     const anotacaoGrupo = grupoArea
       ? `<p><strong>Ataque em área contra ${grupoArea.total} alvos</strong> — cada alvo anuncia sua defesa antes de qualquer dado ser rolado (LB p. 256); o atacante faz um único teste de acerto e cada alvo se defende individualmente contra ele (LB p. 89). Ao clicar, a defesa de ${defensor.name} fica anunciada; a resolução acontece quando todos os alvos anunciarem. Defesas que alteram o cenário (Barreira/Repelir de aliado) são resolvidas antes das demais (LB p. 256).</p>`
       : "";
     return ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: defensor }),
       flavor: `${this.name} ataca ${defensor.name} — escolha a defesa`,
-      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}${opts.area ? "; ataque em área — Bloqueio impossível (LB p. 86)" : ""}${anotacaoInvestidaManobra}). O defensor (ou o mestre por ele) escolhe a defesa — o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p>${anotacaoGrupo}<ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
+      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}${opts.area ? "; ataque em área — Bloqueio impossível (LB p. 86)" : ""}${anotacaoMeteoros}${anotacaoInvestidaManobra}). O defensor (ou o mestre por ele) escolhe a defesa — o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p>${anotacaoGrupo}<ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
       flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: { atacanteId: this.id, defensorId: defensor.id, habilidadeId, ataque: this._ataqueFlagsFluxo(opts), flanqueando: !!opts.flanqueando, resolvido: false, ...(grupoArea ? { grupoArea, anuncio: null } : {}) } } },
       messageMode: "public"
     });
@@ -1421,9 +1448,12 @@ export class ShinobiActor extends Actor {
     if (defensor._condicaoAtiva("indefeso")) {
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Indefeso: o alvo não pode se defender (LB p. 250).");
     }
-    const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "", area: !!opts.area, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0 });
-    if (!validas.length) {
-      return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).");
+    const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "", area: !!opts.area, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: !!opts.meteorosMirado });
+    if (!validas.length && !this._temDefesaAliadoValida(defensor)) {
+      const motivoSemDefesa = opts.meteorosMirado
+        ? "Meteoros mirado: sem Esquiva/Antecipar (LB p. 108), sem Defender com Técnica e sem defesa de aliado válida — sucesso automático do atacante (LB p. 250)."
+        : "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).";
+      return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, motivoSemDefesa);
     }
     const msg = await this._postarPromptDefesaFluxo(defensor, habilidadeId, opts);
     return { fluxo: true, mensagemId: msg?.id ?? null };
@@ -1456,8 +1486,13 @@ export class ShinobiActor extends Actor {
         semDefesa.push({ defensorId: defensor.id, motivo: "Indefeso: o alvo não pode se defender (LB p. 250)." });
         continue;
       }
-      const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "", area: !!opts.area, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0 });
-      if (!validas.length) semDefesa.push({ defensorId: defensor.id, motivo: "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250)." });
+      const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "", area: !!opts.area, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: !!opts.meteorosMirado });
+      if (!validas.length && !this._temDefesaAliadoValida(defensor)) {
+        const motivoSemDefesa = opts.meteorosMirado
+          ? "Meteoros mirado: sem Esquiva/Antecipar (LB p. 108), sem Defender com Técnica e sem defesa de aliado válida — sucesso automático do atacante (LB p. 250)."
+          : "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).";
+        semDefesa.push({ defensorId: defensor.id, motivo: motivoSemDefesa });
+      }
       else comPrompt.push(defensor);
     }
     const grupoArea = {
@@ -1933,7 +1968,7 @@ export class ShinobiActor extends Actor {
     };
     let notaAreaAnotada = false;
     const rolarDefesa = async () => {
-      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!fluxo.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area });
+      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!fluxo.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area, meteorosMirado: !!ataque.meteorosMirado });
       if (!validacao.valida) return { invalidada: true, motivo: validacao.motivo };
       // v2.35.0 — modificador de condição contra área (LB p. 86–87,
       // 277–278) anotado uma vez no resultado.
@@ -8932,11 +8967,15 @@ export class ShinobiItem extends Item {
    */
   /**
    * Usa um jutsu/hijutsu (cobra chakra/Vitalidade e rola o teste).
-   * @param {{elementoOponente?:string}} opts elementoOponente: elemento
-   *   da técnica oposta no confronto (LB p. 90) — escolhido pelo
-   *   jogador no HUD (o sistema não sabe sozinho qual técnica o
-   *   oponente está usando para se defender/anular). Sem ele, o
-   *   confronto não se aplica.
+   * @param {{elementoOponente?:string, meteorosMirado?:boolean}} opts
+   *   elementoOponente: elemento da técnica oposta no confronto
+   *   (LB p. 90) — escolhido pelo jogador no HUD (o sistema não sabe
+   *   sozinho qual técnica o oponente está usando para se
+   *   defender/anular). Sem ele, o confronto não se aplica.
+   *   meteorosMirado (v2.36.0): só para o efeito Meteoros — mirar em
+   *   criaturas específicas (alvos marcados com T) custa −3 de
+   *   precisão e nega Esquiva/Antecipar ao alvo (LB p. 108); a
+   *   escolha é a caixa no HUD/ficha, ao lado do item.
    */
   async usar(opts = {}) {
     const actor = this.actor;
@@ -8981,6 +9020,16 @@ export class ShinobiItem extends Item {
     // caso o jogador paga o que o texto descreve; o custo debitado aqui
     // é 0 e o aviso sai no chat).
     const efeito = this.type === "jutsu" ? efeitoComumPorId(sys.efeitoId ?? "") : null;
+    // v2.36.0 — Meteoros mirado (LB p. 108): a escolha só vale para
+    // o efeito Meteoros e exige criaturas específicas marcadas com
+    // T. Sem alvo marcado, avisa e retorna ANTES de gastar chakra —
+    // mirar em ninguém não é o modo do livro; desmarque a caixa para
+    // usar em área comum.
+    const meteorosMirado = efeito?.id === "meteoros" && !!opts?.meteorosMirado;
+    if (meteorosMirado && !(game.user?.targets?.size > 0)) {
+      ui.notifications.warn("Meteoros mirado (LB p. 108): marque as criaturas específicas com T antes de usar — ou desmarque a caixa para usar em área comum.");
+      return false;
+    }
     let custo = (sys.custoChakra ?? 0) > 0 ? sys.custoChakra : nivel;
     if (efeito) {
       const custoEfeito = custoChakraEfeito(efeito, nivel);
@@ -9099,7 +9148,11 @@ export class ShinobiItem extends Item {
       // v2.31.0 — com o tipo correto: o −2 de Fintado vale só em CC
       // (LB p. 263); antes, o padrão "cc" o aplicava também a técnicas
       // de CD. Sem alvo, segue null (sem Dif inventada).
-      const difAlvo = actor._difAlvoMirado(teste);
+      // v2.36.0 — no Meteoros mirado a Dif de Esquiva não é a
+      // referência (o alvo não pode esquivar, LB p. 108): sem Dif
+      // inventada; no fluxo, quem decide é a defesa anunciada
+      // (Técnica/aliado) ou o sucesso automático.
+      const difAlvo = meteorosMirado ? null : actor._difAlvoMirado(teste);
       let danoBase;
       if (sys.danoBaseTipo === "corporal") danoBase = actor.danoBaseCorporal(sys.danoArma ?? 0);
       else if (sys.danoBaseTipo === "distancia") danoBase = actor.danoBaseDistancia(sys.danoArma ?? 0);
@@ -9138,6 +9191,9 @@ export class ShinobiItem extends Item {
         ? "Rasengan Elemental (LB p. 123): dano colateral — o usuário sofre o dano base com grau 1 (o mestre aplica; Senpou Rasengan evita). Explosão de 10 m ao redor do alvo direto."
         : "";
       // v2.20.0 — mostra o pagamento em Vitalidade no chat da rolagem.
+      const notaMeteoros = meteorosMirado
+        ? "Meteoros mirado em criaturas específicas (LB p. 108): −3 de precisão no teste de acerto; o alvo não pode se defender com Esquiva ou Antecipar. Continua ataque em área (Bloqueio impossível, LB p. 86). A distribuição dos seis meteoros entre os alvos e a sobreposição de explosões são manuais (cada meteoro: 1 de dano fixo por nível usado)."
+        : "";
       const notaPagamento = pagoComVitalidade
         ? `Queimar calorias (Corpulência, LB p. 150–151): ${2 * custo} de Vitalidade pagos no lugar de ${custo} de chakra.`
         : "";
@@ -9169,11 +9225,11 @@ export class ShinobiItem extends Item {
       // mirado (projéteis em sequência defendem separado — TODO).
       const defensoresArea = emArea ? actor._alvosMiradosFluxo() : [];
       if (defensoresArea.length >= 2) {
-        return await actor.iniciarFluxoAreaMultiAlvo(teste, { difAlvo, danoBase, label: this.name, poder: this.name, bonusPrecisao: bonusPrecisaoCombateProximo, nota: [notaDanoConfronto, notaEfeito, notaPagamento].filter(Boolean).join(" "), area: true, defensores: defensoresArea });
+        return await actor.iniciarFluxoAreaMultiAlvo(teste, { difAlvo, danoBase, label: this.name, poder: this.name, bonusPrecisao: bonusPrecisaoCombateProximo + (meteorosMirado ? -3 : 0), nota: [notaDanoConfronto, notaEfeito, notaMeteoros, notaPagamento].filter(Boolean).join(" "), area: true, meteorosMirado, defensores: defensoresArea });
       } else if (podeFluxo) {
-        return await actor.iniciarFluxoAtaqueDefesa(teste, { difAlvo, danoBase, label: this.name, poder: this.name, bonusPrecisao: bonusPrecisaoCombateProximo, nota: [notaDanoConfronto, notaEfeito, notaPagamento].filter(Boolean).join(" "), area: emArea, defensor });
+        return await actor.iniciarFluxoAtaqueDefesa(teste, { difAlvo, danoBase, label: this.name, poder: this.name, bonusPrecisao: bonusPrecisaoCombateProximo + (meteorosMirado ? -3 : 0), nota: [notaDanoConfronto, notaEfeito, notaMeteoros, notaPagamento].filter(Boolean).join(" "), area: emArea, meteorosMirado, defensor });
       } else {
-        return await actor.rollAtaque(teste, { difAlvo, danoBase, label: this.name, poder: this.name, notaConfronto: notaDanoConfronto, bonusPrecisao: bonusPrecisaoCombateProximo, nota: [notaEfeito, notaPagamento].filter(Boolean).join(" ") });
+        return await actor.rollAtaque(teste, { difAlvo, danoBase, label: this.name, poder: this.name, notaConfronto: notaDanoConfronto, bonusPrecisao: bonusPrecisaoCombateProximo + (meteorosMirado ? -3 : 0), nota: [notaEfeito, notaMeteoros, notaPagamento].filter(Boolean).join(" ") });
       }
     } else {
       // Técnica sem teste de acerto (ex.: defensiva): o confronto

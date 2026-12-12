@@ -138,6 +138,18 @@ livros ou na planilha — ver TODO no README.
 | Hiraishin — Ni no Dan / Dörai | Técnicas separadas — NÃO entram na v2.29.0 | LB p. 246–247 | Não implementado |
 | Ajudar Aliado | Teste de LM ou Esquiva (2d8 + Esquiva) + ação padrão — ver seção v2.30.0 | LB p. 267; GAS p. 87 | `documents.mjs` (`validarDefesaAliada`, `_executarFluxoDefesaAliado`); fluxo v2.30.0 |
 
+## v2.36.0 — Meteoros mirado no fluxo ataque-vs-defesa
+
+| Campo | Fórmula / regra | Livro + página | Onde está no código |
+|---|---|---|---|
+| Meteoros mirado — escolha | Caixa na linha do item Meteoros (HUD e aba Poderes da ficha); mirar exige criaturas específicas marcadas com T — sem alvo marcado, avisa e não gasta chakra; sem marcar a caixa, área comum como antes | LB p. 108 | `templates/hud/poderes.hbs`; `templates/actor-sheet.hbs`; `combat-hud.mjs` (`#onUsarJutsu`); `actor-sheet.mjs` (`#onUsarItem`); `documents.mjs` (`ShinobiItem.usar()`) |
+| Meteoros mirado — precisão | −3 de precisão no teste de acerto, uma única vez (alvo único e grupo multi-alvo); entra no teto global de penalidades (até −3 por teste; −2 com Instinto de Batalha Nv 2) | LB p. 108, 252, 244 | `documents.mjs` (`usar()` soma −3 ao `bonusPrecisao`; `_prepararAtaque`/`limitarPenalidade`) |
+| Meteoros mirado — Esquiva/Antecipar | O alvo não tem direito a se defender com Esquiva ou com a manobra Antecipar (botões desativados com o motivo; Desaparecer não oferecido, pois depende dessas defesas); sem Defender com Técnica e sem defesa de aliado válida, sucesso automático com o grau ainda rolado e erro crítico falhando | LB p. 108, 246, 250 | `documents.mjs` (`validarDefesa` com `opts.meteorosMirado`, `_opcoesDefesaPrompt`, `iniciarFluxoAtaqueDefesa`, `iniciarFluxoAreaMultiAlvo`, `_resolverConfronto`) |
+| Meteoros mirado — continua área | O modo mirado não deixa de ser ataque em área: Bloqueio impossível mesmo com arma especial; modificadores de condição da v2.35.0 continuam (caído −3 nas reações de defesa contra área) | LB p. 86–87, 108, 277 | `documents.mjs` (`validarDefesa` com `opts.area` + `opts.meteorosMirado`) |
+| Meteoros mirado — Técnica/aliado | Defender com Técnica continua válido (o texto só nega Esquiva/Antecipar; é poder inimigo); defesa de aliado continua (Barreira/Repelir/Ajudar Aliado, inclusive Ajudar com o teste de Esquiva do aliado); alvo sem Técnica mas com aliado válido recebe prompt só para a defesa de aliado, no alvo único e no grupo | LB p. 108, 266–267; GAS p. 87 | `documents.mjs` (`validarDefesa`, `validarDefesaAliada`, `_temDefesaAliadoValida`, `_secaoDefesaAliado`, `_postarPromptDefesaAposAliado`) |
+| Meteoros — esferas e dano | Seis esferas de 5 m; cada meteoro causa 1 de dano fixo por nível usado (sem dano base nem bônus); criatura ao alcance de mais de um meteoro sofre o dano de todos — distribuição das esferas entre os alvos e sobreposição manuais, anotadas no resultado | LB p. 108 | `config.mjs` (efeito `meteoros` em `PODERES_COMUNS`, `danoBaseEfeitoComum`); `documents.mjs` (nota do mirado em `usar()`) |
+| Vulcão (Yonbi Youton) | Segue as regras do Meteoros com seis focos de 10 m — o modo mirado do Vulcão NÃO entrou (outro uso, fora do `usar()` do efeito) | GAS p. 102–103; LB p. 108 | Não implementado (TODO) |
+
 ## v2.35.0 — Modificadores de defesa contra área no fluxo ataque-vs-defesa
 
 | Campo | Fórmula / regra | Livro + página | Onde está no código |
@@ -147,7 +159,7 @@ livros ou na planilha — ver TODO no README.
 | Agarrado/impedido + caído | O valor fixo 9 prevalece na Esquiva (sem −3 adicional) e o Antecipar continua impossível; Defender com Técnica mantém o −3 de caído — o livro não cobre a combinação, leitura registrada | LB p. 86–87, 277–278 | `documents.mjs` (`validarDefesa`); DECISOES F3 |
 | Defesa de aliado vs área | Barreira/Repelir/Ajudar Aliado não recebem o modificador do estado do alvo (quem reage é o aliado); o segundo prompt, se o aliado falhar, mantém os modificadores do alvo | LB p. 86–87, 266–267 | `documents.mjs` (`validarDefesaAliada`, `_postarPromptDefesaAposAliado`) |
 | Fora de área | Sem a flag de área, agarrado/impedido/caído não mudam a defesa nesta versão (o −3 de caído contra corpo-a-corpo e a defesa debilitada genérica seguem manuais — TODO) | LB p. 277–278 | `documents.mjs` (`validarDefesa`); TODO |
-| Meteoros mirado | Mirar em criaturas específicas custa −3 de precisão e o alvo não pode usar Esquiva ou Antecipar — não imposto (fora do escopo, mecanismo próprio) | LB p. 108 | Não implementado (TODO) |
+| Meteoros mirado | Mirar em criaturas específicas custa −3 de precisão e o alvo não pode usar Esquiva ou Antecipar — **implementado na v2.36.0** (ver seção v2.36.0) | LB p. 108 | `documents.mjs` (`usar()`, `validarDefesa` com `opts.meteorosMirado`) |
 
 ## v2.34.0 — Prompt multi-alvo para ataques em área no fluxo ataque-vs-defesa
 
@@ -163,7 +175,7 @@ livros ou na planilha — ver TODO no README.
 | Empate / Desaparecer no grupo | Empate re-rola só a defesa daquele alvo (o teste de acerto é único); empate contra Esquiva fica indeciso para o mestre; Desaparecer: pior resultado só contra aquele defensor — leituras registradas, livro não cobre | LB p. 89, 246, 249 | `documents.mjs` (`_resolverConfronto` com `multiAlvo`, `_executarFluxoDefesaAliado`); DECISOES E4 |
 | Não-área com vários T | Técnica que não é de área continua pelo alvo mirado; projéteis em sequência (Raio, Flechas, Lança, Ricochete) defendem separado, com regras próprias | LB p. 87, 95, 108–109; GAS p. 48–49 | `documents.mjs` (`usar()`); TODO |
 | Esquiva contra área | Agarrado/impedido: sem Antecipar, Esquiva com valor fixo 9; caído: −3 em Esquiva e Antecipar — **implementado na v2.35.0** (ver seção v2.35.0) | LB p. 86–87 | `documents.mjs` (`validarDefesa` com `opts.area`) |
-| Meteoros mirado | Mirar em criaturas específicas custa −3 de precisão e o alvo não pode usar Esquiva ou Antecipar — não imposto | LB p. 108 | Não implementado (TODO) |
+| Meteoros mirado | Mirar em criaturas específicas custa −3 de precisão e o alvo não pode usar Esquiva ou Antecipar — **implementado na v2.36.0** (ver seção v2.36.0) | LB p. 108 | `documents.mjs` (`usar()`, `validarDefesa` com `opts.meteorosMirado`) |
 
 ## v2.33.0 — Manobras especiais sem Investida no fluxo ataque-vs-defesa
 
@@ -219,7 +231,7 @@ livros ou na planilha — ver TODO no README.
 | Empate / crítico / erro crítico | Iguais ao fluxo CC/CD: empate re-rola (teto 5), crítico 15–16 sem defesa, erro crítico 2–3 falha sempre | LB p. 249–250 | `documents.mjs` (`_resolverConfronto`); `config.mjs` (`resolverTesteOposto`) |
 | Prompt multi-alvo | Se um ataque pode atingir mais um alvo, todos devem dizer suas defesas antes de se rolarem os dados — hoje só o alvo mirado recebe prompt; demais alvos na área continuam manuais | LB p. 256 | Não implementado (TODO) |
 | Esquiva contra área | Agarrado/impedido: sem Antecipar, Esquiva com valor fixo 9; caído: −3 em Esquiva e Antecipar — não modelados | LB p. 86–87 | Não implementado (TODO) |
-| Meteoros mirado | Quando mirado em criaturas específicas, o alvo não pode usar Esquiva ou Antecipar — não imposto | LB p. 108 | Não implementado (TODO) |
+| Meteoros mirado | Quando mirado em criaturas específicas, o alvo não pode usar Esquiva ou Antecipar — **implementado na v2.36.0** (ver seção v2.36.0) | LB p. 108 | `documents.mjs` (`usar()`, `validarDefesa` com `opts.meteorosMirado`) |
 | Sopro Destrutivo Nv 7 | Após Esquiva/Antecipar bem-sucedida, teste de Acrobacia (Dif = valor do teste de ataque) ou sofre o dano — efeito com teste "nenhum", fora do fluxo, manual | LB p. 97 | Não implementado (TODO) |
 | Raio | Não pode ser defendido com Bloqueio, salvo com uma arma especial — regra de evolução do efeito, não automatizada | LB p. 95 | Não implementado (TODO) |
 | Orbe Nv 7 | Não pode ser bloqueado (nem com Bloqueio nem com as aptidões de bloqueio) — regra de evolução do efeito, não automatizada | GAS p. 48 | Não implementado (TODO) |

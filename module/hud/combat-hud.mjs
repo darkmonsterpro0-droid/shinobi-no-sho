@@ -649,7 +649,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           }))
         : [];
       const semChakra = (this.queimarCalorias && temCorpulencia) ? (vitalidadeAtual < 2 * custo) : (chakraAtual < custo);
-      return { id: i.id, name: i.name, custoChakra: custo, custoVitalidade: i.system.custoVitalidade ?? 0, semChakra, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (i.system.selos ?? true), nivel: nivelItem, efeitoId: i.system?.efeitoId ?? "", efeitos };
+      return { id: i.id, name: i.name, custoChakra: custo, custoVitalidade: i.system.custoVitalidade ?? 0, semChakra, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (i.system.selos ?? true), nivel: nivelItem, efeitoId: i.system?.efeitoId ?? "", meteoros: (i.system?.efeitoId ?? "") === "meteoros", efeitos };
     };
     // v2.26.2 — itens de PODER (poderId) não são roláveis: só os
     // efeitos agrupados sob eles rolam. Sem isso o poder apareceria
@@ -1426,6 +1426,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // "queimar calorias" marcada, o custo de chakra da técnica é pago
     // em Vitalidade (2 Vit = 1 chakra) — ver ShinobiItem.usar().
     const pagarComVitalidade = !!this.element?.querySelector("[data-queimar-calorias]")?.checked;
+    // v2.36.0 — Meteoros mirado (LB p. 108): a caixa fica na linha do
+    // próprio item; sem marcar, é área comum como antes.
+    const meteorosMirado = !!target.closest(".item")?.querySelector("[data-meteoros-mirado]")?.checked;
     // v2.23.0 — In'yu Shoumetsu (LB p. 121): o dano do último ataque
     // NÃO tem campo visível no HUD (a aba Combate da ficha foi
     // removida e o campo sumiu com ela); o valor é perguntado na hora
@@ -1436,7 +1439,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       danoRecebido = await this.#perguntarDanoInyu();
       if (danoRecebido === null) return;
     }
-    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade, danoRecebido });
+    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade, danoRecebido, meteorosMirado });
   }
 
   /** Iniciativa: 1d8 + Agilidade + Prontidão (LB p. 253). */
