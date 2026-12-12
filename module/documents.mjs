@@ -142,7 +142,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
 export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotalBijuu as temControleTotal, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI };
@@ -1077,7 +1077,7 @@ export class ShinobiActor extends Actor {
    * v2.29.0 — Valida uma defesa para este defensor contra um ataque.
    * @param {ShinobiActor} atacante o ator que ataca.
    * @param {"esquiva"|"bloqueio"|"antecipar"|"tecnica"} tipo a defesa.
-   * @param {object} opts { habilidadeId: "cc"|"cd", poder: string|null, flanqueando: bool, categoria: string (categoria da arma do atacante) }
+   * @param {object} opts { habilidadeId: "cc"|"cd", poder: string|null, flanqueando: bool, categoria: string (categoria da arma do atacante), area: bool (v2.31.0 — ataque em área: Bloqueio impossível, LB p. 86) }
    * @returns {{valida: boolean, motivo?: string, bonusPrecisao?: number}}
    * Regras (LB p. 255–256, 263, 266–267): indefeso não pode se
    * defender; Bloqueio exige algo em mãos capaz de bloquear
@@ -1095,7 +1095,15 @@ export class ShinobiActor extends Actor {
       return { valida: false, motivo: "Indefeso: o personagem não pode se defender — os ataques contra ele são sucessos automáticos (LB p. 250)." };
     }
     if (tipo === "esquiva") return { valida: true };
-    if (tipo === "bloqueio") {
+    // v2.31.0 — LB p. 86: "Não é possível usar a reação de defesa Bloqueio
+  // contra um ataque em área." Sem exceção — nem com Bastão Adamantino ou
+  // Energizar (a permissão de arma especial, LB p. 87, vale só para poder
+  // de ataque que NÃO seja em área). Contra área valem Esquiva e Antecipar
+  // (LB p. 86–88). `opts.area` vem da flag do fluxo (ver `usar()`).
+  if (tipo === "bloqueio") {
+    if (opts.area) {
+      return { valida: false, motivo: "Bloqueio é impossível contra um ataque em área (LB p. 86), mesmo com arma especial." };
+    }
       const armaDef = this.armaEquipada();
       if (!armaDef) return { valida: false, motivo: "Bloqueio impossível desarmado — é preciso ter em mãos algo capaz de bloquear (LB p. 255–256)." };
       if (!this.podeBloquearContra(atacante?.tamanhoEfetivoId?.() ?? "medio")) {
@@ -1261,7 +1269,7 @@ export class ShinobiActor extends Actor {
   _opcoesDefesaPrompt(defensor, habilidadeId, ataque) {
     const opcoes = [];
     for (const tipo of ["esquiva", "bloqueio", "antecipar", "tecnica"]) {
-      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!ataque.flanqueando, categoria: ataque.categoria ?? "" });
+      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!ataque.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area });
       opcoes.push({ tipo, ...v });
     }
     const validas = opcoes.filter((o) => o.valida);
@@ -1318,7 +1326,7 @@ export class ShinobiActor extends Actor {
    * defesa válida: sucesso automático, resolvido direto, sem prompt
    * (LB p. 250).
    * @param {string} habilidadeId "cc" | "cd"
-   * @param {object} opts as de rollAtaque + { defensor, flanqueando }
+   * @param {object} opts as de rollAtaque + { defensor, flanqueando, area } (v2.31.0 — `area` vem de `usar()` via `efeitoEmArea`; o fluxo também é a entrada dos ataques de técnica/poder com alvo mirado)
    */
   async iniciarFluxoAtaqueDefesa(habilidadeId, opts = {}) {
     const defensor = opts.defensor ?? null;
@@ -1331,7 +1339,7 @@ export class ShinobiActor extends Actor {
     if (defensor._condicaoAtiva("indefeso")) {
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Indefeso: o alvo não pode se defender (LB p. 250).");
     }
-    const { linhas, validas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "" });
+    const { linhas, validas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "", area: !!opts.area });
     if (!validas.length) {
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).");
     }
@@ -1339,8 +1347,8 @@ export class ShinobiActor extends Actor {
     const msg = await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: defensor }),
       flavor: `${this.name} ataca ${defensor.name} — escolha a defesa`,
-      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}). O defensor (ou o mestre por ele) escolhe a defesa — o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p><ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
-      flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: { atacanteId: this.id, defensorId: defensor.id, habilidadeId, ataque: { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta }, flanqueando: !!opts.flanqueando, resolvido: false } } },
+      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}${opts.area ? "; ataque em área — Bloqueio impossível (LB p. 86)" : ""}). O defensor (ou o mestre por ele) escolhe a defesa — o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p><ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
+      flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: { atacanteId: this.id, defensorId: defensor.id, habilidadeId, ataque: { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", area: !!opts.area, camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta }, flanqueando: !!opts.flanqueando, resolvido: false } } },
       messageMode: "public"
     });
     return { fluxo: true, mensagemId: msg?.id ?? null };
@@ -1617,7 +1625,7 @@ export class ShinobiActor extends Actor {
       return { res: r, total: preparo.precisao + (Number(r.dados) || 0) };
     };
     const rolarDefesa = async () => {
-      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!fluxo.flanqueando, categoria: ataque.categoria ?? "" });
+      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!fluxo.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area });
       if (!validacao.valida) return { invalidada: true, motivo: validacao.motivo };
       if (escolha === "esquiva") {
         const dif = defensor.difDefesaContra(atacante, habilidadeId, { ignorarFinta: desaparecer }) + ctx.bonusFlanqueio;
@@ -8589,7 +8597,10 @@ export class ShinobiItem extends Item {
       // Dif = 9 + ESQ do alvo (LB p. 255–256). Se houver um token
       // mirado, usa a Esquiva dele; sem alvo, não inventa Dif nenhuma.
       // v2.14.0 — mesma conta de _difAlvoMirado() do ator: uma só fonte.
-      const difAlvo = actor._difAlvoMirado();
+      // v2.31.0 — com o tipo correto: o −2 de Fintado vale só em CC
+      // (LB p. 263); antes, o padrão "cc" o aplicava também a técnicas
+      // de CD. Sem alvo, segue null (sem Dif inventada).
+      const difAlvo = actor._difAlvoMirado(teste);
       let danoBase;
       if (sys.danoBaseTipo === "corporal") danoBase = actor.danoBaseCorporal(sys.danoArma ?? 0);
       else if (sys.danoBaseTipo === "distancia") danoBase = actor.danoBaseDistancia(sys.danoArma ?? 0);
@@ -8631,7 +8642,31 @@ export class ShinobiItem extends Item {
       const notaPagamento = pagoComVitalidade
         ? `Queimar calorias (Corpulência, LB p. 150–151): ${2 * custo} de Vitalidade pagos no lugar de ${custo} de chakra.`
         : "";
-      await actor.rollAtaque(teste, { difAlvo, danoBase, label: this.name, poder: this.name, notaConfronto: notaDanoConfronto, bonusPrecisao: bonusPrecisaoCombateProximo, nota: [notaEfeito, notaPagamento].filter(Boolean).join(" ") });
+      // v2.31.0 — o `usar()` retorna o resultado da rolagem direta
+  // (rollAtaque) ou do fluxo ({ fluxo: true, mensagemId }), como os
+  // demais retornos do método (true/false) — os chamadores (HUD,
+  // ficha) ignoram o retorno hoje, mas ele deixa o roteamento
+  // testável e o chamador saber se houve prompt.
+  // v2.31.0 — com alvo mirado (ator do sistema), a técnica passa
+      // pelo fluxo ataque-vs-defesa (LB p. 249–250, 255–256, 266–267):
+      // o alvo anuncia a defesa antes de rolar — Esquiva, Antecipar,
+      // Bloqueio (só com arma capaz contra poder, LB p. 87; impossível
+      // contra área, LB p. 86) e Defender com Técnica (LB p. 266–267),
+      // mais a defesa de aliado (Barreira/Repelir/Ajudar Aliado,
+      // v2.30.0). O chakra já foi pago acima (LB p. 86: pago 1× ao
+      // iniciar, sem devolução se falhar) — o prompt vem depois do
+      // pagamento. A nota de confronto é fundida em `nota` porque o
+      // fluxo só leva `nota` (via preparo.notaFinal); sem o fluxo, ela
+      // continua separada como antes. Sem alvo — ou alvo de outro
+      // sistema — a rolagem direta continua (comportamento anterior).
+      const defensor = actor._alvoMirado();
+      const emArea = efeito ? efeitoEmArea(efeito) : false;
+      const podeFluxo = defensor && typeof defensor.validarDefesa === "function" && typeof defensor.difDefesaContra === "function";
+      if (podeFluxo) {
+        return await actor.iniciarFluxoAtaqueDefesa(teste, { difAlvo, danoBase, label: this.name, poder: this.name, bonusPrecisao: bonusPrecisaoCombateProximo, nota: [notaDanoConfronto, notaEfeito, notaPagamento].filter(Boolean).join(" "), area: emArea, defensor });
+      } else {
+        return await actor.rollAtaque(teste, { difAlvo, danoBase, label: this.name, poder: this.name, notaConfronto: notaDanoConfronto, bonusPrecisao: bonusPrecisaoCombateProximo, nota: [notaEfeito, notaPagamento].filter(Boolean).join(" ") });
+      }
     } else {
       // Técnica sem teste de acerto (ex.: defensiva): o confronto
       // vale para a dureza — a dureza padrão do poder é nível usado +

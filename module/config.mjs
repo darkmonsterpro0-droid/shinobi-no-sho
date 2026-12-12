@@ -1566,6 +1566,25 @@ export function efeitoComumPorId(id) {
 }
 
 /**
+ * v2.31.0 — Diz se um efeito comum do catálogo atinge uma ÁREA (LB
+ * p. 86–88), a partir do campo estruturado `alvo` do efeito. Os tipos de
+ * área do livro são Cone, Círculo, Cilindro, Esfera, Linha e Onda
+ * (o livro diz "5 tipos" mas lista 6); "Meia-esfera" (redoma da Barreira,
+ * LB p. 97) e "esferas" (Meteoros, LB p. 108) são variantes cobertas aqui.
+ * "Uma ou mais criaturas" NÃO é área — são projéteis em sequência
+ * (ex.: Raio, Flechas, Lança, Ricochete), cada alvo defende separado.
+ * Efeitos fora do catálogo (jutsus básicos, hijutsus) não têm dado de
+ * área — retornam false e o mestre adjudica (TODO v2.31.0).
+ * Contra ataque em área, Bloqueio é impossível — nem com Bastão
+ * Adamantino ou Energizar (LB p. 86).
+ */
+export function efeitoEmArea(efeito) {
+  if (!efeito?.alvo) return false;
+  const alvo = String(efeito.alvo).toLowerCase();
+  return /cone|c[íi]rculo|cilindro|esfera|linha|onda|meia-esfera|esferas|área/.test(alvo);
+}
+
+/**
  * v2.9.0 — Combo de Elementos (LB p. 90–91). Validação pura (só
  * aviso, nunca bloqueio): une 2 técnicas de elementos diferentes
  * (ou elemento + Ninpou). Regras verificadas:

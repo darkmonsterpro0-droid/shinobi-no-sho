@@ -138,6 +138,33 @@ livros ou na planilha — ver TODO no README.
 | Hiraishin — Ni no Dan / Dörai | Técnicas separadas — NÃO entram na v2.29.0 | LB p. 246–247 | Não implementado |
 | Ajudar Aliado | Teste de LM ou Esquiva (2d8 + Esquiva) + ação padrão — ver seção v2.30.0 | LB p. 267; GAS p. 87 | `documents.mjs` (`validarDefesaAliada`, `_executarFluxoDefesaAliado`); fluxo v2.30.0 |
 
+## v2.31.0 — usar() no fluxo ataque-vs-defesa
+
+| Campo | Fórmula / regra | Livro + página | Onde está no código |
+|---|---|---|---|
+| usar() com alvo mirado | Técnica/poder com teste cc/cd e alvo mirado (ator do sistema) posta o prompt de defesa antes de rolar; sem alvo (ou alvo de outro sistema), rolagem direta como antes | LB p. 249–250, 255–256, 266–267 | `documents.mjs` (`ShinobiItem.usar()`, `iniciarFluxoAtaqueDefesa`); `combat-hud.mjs` (`#onUsarJutsu`) |
+| Chakra antes do prompt | Custo = nível usado (ou do efeito), pago ao iniciar; sem devolução se a técnica falhar | LB p. 84–86 | `documents.mjs` (`usar()` — ordem inalterada) |
+| Defender com Técnica contra técnica | Contra poder: teste resistido de LM, chakra da técnica defensiva pago antes; venceu = técnica a tempo, defensor recebe os efeitos da descrição | LB p. 266–267 | `documents.mjs` (`validarDefesa`, `_resolverConfronto`) |
+| Bloqueio vs área | Impossível contra ataque em área, mesmo com Bastão Adamantino/Energizar; contra área valem Esquiva e Antecipar | LB p. 86–88 | `documents.mjs` (`validarDefesa`, flag `area`); `config.mjs` (`efeitoEmArea`) |
+| Área no catálogo | `alvo` com Cone, Círculo, Cilindro, Esfera, Linha, Onda, Meia-esfera, esferas ou "Área de 3× o comum" = área; "Uma ou mais criaturas" = projéteis, não área | LB p. 87 | `config.mjs` (`efeitoEmArea`) |
+| Área com teste no fluxo | Só Míssil (Linha), Meteoros (Seis esferas) e Ninjutsu no Wana (Círculo) — os demais efeitos de área têm teste "nenhum" e ficam fora do fluxo | LB p. 86–88, 108 | `documents.mjs` (`usar()`); `config.mjs` (catálogo `alvo`, `habilidadeTeste`) |
+| Efeitos de área sem teste | Sopro Destrutivo (Cone), Coluna (Cilindro), Nuvem (Círculo), Correnteza (Onda), Colisão de Ondas (Onda), Restringente (Círculo) têm teste "nenhum" — fora do fluxo, manuais como hoje | LB p. 86–88, 97, 108 | Não implementado (fora do fluxo) |
+| Defesa de aliado na técnica | Barreira/Repelir/Ajudar Aliado aparecem no prompt da técnica quando há aliados na cena; se falhar, novo prompt com o rolamento reutilizado | LB p. 256, 266–267 | `documents.mjs` (`_secaoDefesaAliado`, `_executarFluxoDefesaAliado`) |
+| Fintado em CD (correção) | O −2 de Fintado só vale em CC para quem fintou; técnicas de CD usam `_difAlvoMirado("cd")` | LB p. 263 | `documents.mjs` (`usar()`, `_difAlvoMirado`) |
+| Nota de confronto no fluxo | Fundida em `nota` (o fluxo só leva `nota`); no caminho direto, continua separada | LB p. 90 | `documents.mjs` (`usar()`, `_prepararAtaque`) |
+| Empate / crítico / erro crítico | Iguais ao fluxo CC/CD: empate re-rola (teto 5), crítico 15–16 sem defesa, erro crítico 2–3 falha sempre | LB p. 249–250 | `documents.mjs` (`_resolverConfronto`); `config.mjs` (`resolverTesteOposto`) |
+| Prompt multi-alvo | Se um ataque pode atingir mais um alvo, todos devem dizer suas defesas antes de se rolarem os dados — hoje só o alvo mirado recebe prompt; demais alvos na área continuam manuais | LB p. 256 | Não implementado (TODO) |
+| Esquiva contra área | Agarrado/impedido: sem Antecipar, Esquiva com valor fixo 9; caído: −3 em Esquiva e Antecipar — não modelados | LB p. 86–87 | Não implementado (TODO) |
+| Meteoros mirado | Quando mirado em criaturas específicas, o alvo não pode usar Esquiva ou Antecipar — não imposto | LB p. 108 | Não implementado (TODO) |
+| Sopro Destrutivo Nv 7 | Após Esquiva/Antecipar bem-sucedida, teste de Acrobacia (Dif = valor do teste de ataque) ou sofre o dano — efeito com teste "nenhum", fora do fluxo, manual | LB p. 97 | Não implementado (TODO) |
+| Raio | Não pode ser defendido com Bloqueio, salvo com uma arma especial — regra de evolução do efeito, não automatizada | LB p. 95 | Não implementado (TODO) |
+| Orbe Nv 7 | Não pode ser bloqueado (nem com Bloqueio nem com as aptidões de bloqueio) — regra de evolução do efeito, não automatizada | GAS p. 48 | Não implementado (TODO) |
+| Flechas Nv 6/9 | Se o alvo esquivou ou antecipou, pode refazer o teste de ataque com metade do dano (Nv 9: dano integral) — não automatizado | LB p. 108 | Não implementado (TODO) |
+| Lança Nv 6/9 | Ignora coberturas e bônus de defesa de criaturas caídas e até 2 de Dureza de Corpo (Nv 9: teste de Prontidão antes da defesa; falhou = desprevenido; ignora toda a Dureza e a Dureza de Corpo) — não automatizado | GAS p. 48–49 | Não implementado (TODO) |
+| Ricochete | Se um alvo defender bem, o efeito acaba (a cadeia de projéteis para) — não automatizado | LB p. 109 | Não implementado (TODO) |
+| Camuflagem em técnicas | O HUD não calcula a camuflagem (névoa) no `usar()` — o fluxo suporta, mas a opção não é passada | LB p. 86–88 | Não implementado (TODO) |
+| Jutsus/hijutsus sem dado de área | Sem catálogo, tratados como não-área; o mestre adjudica se o efeito for de área | LB p. 86–88 | Não implementado (TODO) |
+
 ## v2.30.0 — Defender aliado (Barreira, Repelir, Ajudar Aliado)
 
 | Campo | Fórmula / regra | Livro + página | Onde está no código |
