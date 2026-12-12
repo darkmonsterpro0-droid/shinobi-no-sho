@@ -1074,11 +1074,113 @@ export class ShinobiActor extends Actor {
   }
 
   /**
+   * v2.37.0 — Modificador de precisão da defesa pelas condições
+   * marcadas no defensor (status sns-*, LB p. 275–278), dentro e
+   * fora de área. Componentes:
+   * - Caído (LB p. 277): reações de defesa debilitadas (−3) contra
+   *   corpo-a-corpo e área; cobertura parcial (+3 nas defesas)
+   *   contra ataques à distância de outros tipos (cobertura parcial
+   *   = +3 na precisão de defesa, LB p. 273). Em área não há +3 —
+   *   vale o −3, sem dupla contagem com a v2.35.0.
+   * - Defesa debilitada genérica (LB p. 276: −1 em todos os testes
+   *   de defesa e na Esquiva): Desprevenido −3 e Exausto −3
+   *   (LB p. 277); Fatigado, Impedido/Agarrado (agarrado fica
+   *   impedido, LB p. 276), Debilitado e Amedrontado (debilitado,
+   *   LB p. 276) −1 cada. Condição mais grave substitui a menos
+   *   grave (LB p. 276): Fatigado + Exausto conta só o Exausto;
+   *   Agarrado + Impedido conta uma vez; Amedrontado +
+   *   Aterrorizado conta só o Aterrorizado (sem penalidade de
+   *   defesa declarada). Assustado só debilita se não puder se
+   *   afastar — a marca sozinha não prova a circunstância, fica
+   *   manual (TODO).
+   * - Fintado −2 direcionado (LB p. 263, 277), só para o
+   *   beneficiário e no tipo certo (`fintadoPara`); o Desaparecer
+   *   anula (LB p. 246) — por isso `opts.desaparecer` exclui o
+   *   componente na resolução. No prompt ele entra, porque a caixa
+   *   do Desaparecer ainda não foi marcada.
+   * - Flanqueado −1 contra ataque corporal (LB p. 263), pela flag
+   *   do fluxo (`opts.flanqueando`) — a marca sns-flanqueado não é
+   *   lida aqui para não duplicar o −1.
+   * Penalidades de fontes diferentes somam até −3 no mesmo teste
+   * (LB p. 276; teto geral LB p. 252), ou −2 com Instinto de
+   * Batalha Nv 2 (LB p. 244). O +3 de cobertura é bônus e fica
+   * fora do teto. `opts.componentesExtras` traz penalidades da
+   * própria defesa (ex.: arma pesada contra Bloqueio leve/mediano,
+   * −1, LB p. 255–256) para entrarem no mesmo teto.
+   * @returns {{bonusPrecisao:number, notaCondicao:string, notaArea?:string}}
+   */
+  _modificadorDefesaCondicoes(atacante, tipo, opts = {}) {
+    const habilidadeId = opts.habilidadeId ?? null;
+    const penalidades = [];
+    const notas = [];
+    let bonusPositivo = 0;
+    const penalizar = (valor, nota) => { penalidades.push(valor); notas.push(nota); };
+    if (this._condicaoAtiva("caido")) {
+      if (opts.area) {
+        penalizar(-3, tipo === "esquiva"
+          ? "alvo caído contra área: −3 de precisão em Esquiva (LB p. 86–87, 277)"
+          : tipo === "antecipar"
+            ? "alvo caído contra área: −3 de precisão no teste de Antecipar (LB p. 86–87, 277)"
+            : "alvo caído contra área: −3 de precisão nas reações de defesa (LB p. 277)");
+      } else if (habilidadeId === "cc") {
+        penalizar(-3, "alvo caído: reações de defesa debilitadas (−3) contra corpo-a-corpo (LB p. 277)");
+      } else if (habilidadeId === "cd") {
+        bonusPositivo += 3;
+        notas.push("alvo caído: cobertura parcial contra ataque à distância, +3 de precisão nas defesas (LB p. 277, 273)");
+      }
+    }
+    if (this._condicaoAtiva("desprevenido")) {
+      penalizar(-3, "alvo desprevenido: defesa debilitada (−3) (LB p. 277)");
+    }
+    if (this._condicaoAtiva("exausto")) {
+      penalizar(-3, "alvo exausto: defesa debilitada (−3) (LB p. 277)");
+    } else if (this._condicaoAtiva("fatigado")) {
+      penalizar(-1, "alvo fatigado: defesa debilitada (−1) (LB p. 276–277)");
+    }
+    if (this._condicaoAtiva("agarrado") || this._condicaoAtiva("impedido")) {
+      // Contra área, Esquiva fixa 9 e Antecipar impossível já são
+      // tratados em validarDefesa (LB p. 86–87, 278); o −1 genérico
+      // vale nas demais defesas (Bloqueio fora de área, Defender
+      // com Técnica em área e fora dela).
+      penalizar(-1, this._condicaoAtiva("agarrado")
+        ? "alvo agarrado (fica impedido): defesa debilitada (−1) (LB p. 276, 278)"
+        : "alvo impedido: defesa debilitada (−1) (LB p. 276, 278)");
+    }
+    if (this._condicaoAtiva("debilitado")) {
+      penalizar(-1, "alvo debilitado: −1 de precisão em todos os testes (LB p. 276)");
+    }
+    if (this._condicaoAtiva("amedrontado") && !this._condicaoAtiva("aterrorizado")) {
+      penalizar(-1, "alvo amedrontado: debilitado, −1 de precisão (LB p. 276)");
+    }
+    if (atacante && !opts.desaparecer && habilidadeId && this.fintadoPara(atacante, habilidadeId)) {
+      penalizar(-2, "alvo fintado: defesa debilitada (−2) contra este atacante (LB p. 263, 277)");
+    }
+    if (opts.flanqueando && habilidadeId === "cc") {
+      penalizar(-1, "alvo flanqueado: −1 de precisão na defesa contra ataque corporal (LB p. 263)");
+    }
+    for (const extra of (opts.componentesExtras ?? [])) {
+      if (extra?.valor) penalizar(extra.valor, extra.nota);
+    }
+    const teto = this.nivelInstintoBatalha() >= 2 ? -2 : -3;
+    const somaPenalidades = penalidades.reduce((t, v) => t + Math.min(0, v), 0);
+    const penalidade = limitarPenalidade(penalidades, teto);
+    if (somaPenalidades < penalidade) {
+      notas.push(`penalidades limitadas a −${Math.abs(teto)} no mesmo teste (LB p. 276${teto === -2 ? ", 244" : ""})`);
+    }
+    const notaCondicao = notas.join("; ");
+    return {
+      bonusPrecisao: penalidade + bonusPositivo,
+      notaCondicao,
+      ...(opts.area && notaCondicao ? { notaArea: notaCondicao } : {})
+    };
+  }
+
+  /**
    * v2.29.0 — Valida uma defesa para este defensor contra um ataque.
    * @param {ShinobiActor} atacante o ator que ataca.
    * @param {"esquiva"|"bloqueio"|"antecipar"|"tecnica"} tipo a defesa.
-   * @param {object} opts { habilidadeId: "cc"|"cd", poder: string|null, flanqueando: bool, categoria: string (categoria da arma do atacante), area: bool (v2.31.0 — ataque em área: Bloqueio impossível, LB p. 86), meteorosMirado: bool (v2.36.0 — Meteoros mirado em criaturas específicas: sem Esquiva/Antecipar, LB p. 108) }
-   * @returns {{valida: boolean, motivo?: string, bonusPrecisao?: number, difFixa?: number, notaArea?: string}}
+   * @param {object} opts { habilidadeId: "cc"|"cd", poder: string|null, flanqueando: bool, categoria: string (categoria da arma do atacante), area: bool (v2.31.0 — ataque em área: Bloqueio impossível, LB p. 86), meteorosMirado: bool (v2.36.0 — Meteoros mirado em criaturas específicas: sem Esquiva/Antecipar, LB p. 108), desaparecer: bool (v2.37.0 — anula o −2 de Fintado na resolução, LB p. 246) }
+   * @returns {{valida: boolean, motivo?: string, bonusPrecisao?: number, difFixa?: number, notaCondicao?: string, notaArea?: string}}
    * Regras (LB p. 255–256, 263, 266–267): indefeso não pode se
    * defender; Bloqueio exige algo em mãos capaz de bloquear
    * (impossível desarmado, mesmo com manopla), é impossível contra
@@ -1086,7 +1188,9 @@ export class ShinobiActor extends Actor {
    * arma capaz (Bastão Adamantino) ou arma sob Energizar; arma pesada
    * do atacante contra arma leve/mediana do defensor: −1 no teste;
    * Defender com Técnica só vale contra o uso de um poder inimigo e
-   * com técnica defensiva disponível. Esquiva e Antecipar são sempre
+   * com técnica defensiva disponível — e não vale desprevenido:
+   * exceto Antecipar, nenhuma Manobra de Previsão pode ser usada
+   * desprevenido (LB p. 266). Esquiva e Antecipar são sempre
    * válidas aqui (Esquiva sem teste, Dif 9 + ESQ; Antecipar é reação
    * e vale mesmo desprevenido — LB p. 266–267).
    * v2.35.0 — contra ataque em área (opts.area), as condições do
@@ -1097,7 +1201,16 @@ export class ShinobiActor extends Actor {
    * em Esquiva e no teste de Antecipar — e nas reações de defesa
    * contra área em geral (Defender com Técnica incluído, leitura da
    * condição Caído). As condições são as marcadas no ator (status
-   * sns-*); fora de área, nada muda nesta versão.
+   * sns-*).
+   * v2.37.0 — penalidades de condição também FORA de área, pelo
+   * mesmo `_modificadorDefesaCondicoes` (caído −3 contra
+   * corpo-a-corpo e +3 de cobertura parcial contra distância,
+   * LB p. 277, 273; defesa debilitada genérica, LB p. 276–278;
+   * Fintado −2 direcionado e flanqueio −1 entram no mesmo teto
+   * −3/−2). Sem condição, nada muda. A defesa de aliado continua
+   * sem o modificador do estado do alvo (quem reage é o aliado);
+   * as condições do próprio aliado seguem sem modificador, como
+   * registrado em DECISOES F3(c) — confirmar.
    * v2.36.0 — Meteoros mirado (opts.meteorosMirado, LB p. 108): o
    * alvo não pode se defender com Esquiva nem com Antecipar. O
    * texto não proíbe Defender com Técnica (é poder inimigo, LB p.
@@ -1113,15 +1226,19 @@ export class ShinobiActor extends Actor {
     // do alvo (LB p. 86–87, 276–278). Agarrado fica impedido (LB p.
     // 276); os dois ids contam, pois o jogador pode marcar só um.
     const semDeslocar = !!opts.area && (this._condicaoAtiva("agarrado") || this._condicaoAtiva("impedido"));
-    const caidoArea = !!opts.area && this._condicaoAtiva("caido");
     if (tipo === "esquiva") {
       // v2.36.0 — LB p. 108: mirado em criaturas específicas, o alvo
       // não tem direito a se defender com Esquiva (nem a Dif fixa 9
       // do impedido entra — a proibição do efeito prevalece).
       if (opts.meteorosMirado) return { valida: false, motivo: "Esquiva impossível: Meteoros mirado em criaturas específicas — o alvo não pode se defender com Esquiva (LB p. 108)." };
-      if (semDeslocar) return { valida: true, difFixa: 9, notaArea: "alvo agarrado/impedido contra área: Esquiva com valor fixo 9 (LB p. 86–87, 278)" };
-      if (caidoArea) return { valida: true, bonusPrecisao: -3, notaArea: "alvo caído contra área: −3 de precisão em Esquiva (LB p. 86–87, 277)" };
-      return { valida: true };
+      // v2.35.0 — o valor fixo 9 prevalece sobre as demais
+      // penalidades de condição na Esquiva contra área (LB p.
+      // 86–87, 278; leitura F3(b)).
+      if (semDeslocar) {
+        const nota = "alvo agarrado/impedido contra área: Esquiva com valor fixo 9 (LB p. 86–87, 278)";
+        return { valida: true, difFixa: 9, notaCondicao: nota, notaArea: nota };
+      }
+      return { valida: true, ...this._modificadorDefesaCondicoes(atacante, tipo, opts) };
     }
     // v2.31.0 — LB p. 86: "Não é possível usar a reação de defesa Bloqueio
   // contra um ataque em área." Sem exceção — nem com Bastão Adamantino ou
@@ -1143,11 +1260,12 @@ export class ShinobiActor extends Actor {
           return { valida: false, motivo: "Bloqueio impossível contra técnica/poder sem arma capaz (Bastão Adamantino) ou arma sob Energizar (LB p. 255–256)." };
         }
       }
-      let bonusPrecisao = 0;
       const catAtacante = (opts.categoria ?? "").trim();
       const catDef = (armaDef.system?.categoria ?? "").trim();
-      if (catAtacante === "Pesada" && (catDef === "Leve" || catDef === "Mediana")) bonusPrecisao -= 1;
-      return { valida: true, bonusPrecisao };
+      const componentesExtras = (catAtacante === "Pesada" && (catDef === "Leve" || catDef === "Mediana"))
+        ? [{ valor: -1, nota: "arma pesada contra arma leve/mediana: −1 no teste de Bloqueio (LB p. 255–256)" }]
+        : [];
+      return { valida: true, ...this._modificadorDefesaCondicoes(atacante, tipo, { ...opts, componentesExtras }) };
     }
     if (tipo === "antecipar") {
       // v2.36.0 — LB p. 108: Meteoros mirado também nega o Antecipar.
@@ -1155,22 +1273,41 @@ export class ShinobiActor extends Actor {
       // v2.35.0 — LB p. 86–87: alvo agarrado/impedido contra área
       // não pode usar Antecipar (precisa se deslocar); caído: −3.
       if (semDeslocar) return { valida: false, motivo: "Antecipar impossível: alvo agarrado/impedido não pode se deslocar contra um ataque em área (LB p. 86–87, 278)." };
-      if (caidoArea) return { valida: true, bonusPrecisao: -3, notaArea: "alvo caído contra área: −3 de precisão no teste de Antecipar (LB p. 86–87, 277)" };
-      return { valida: true };
+      return { valida: true, ...this._modificadorDefesaCondicoes(atacante, tipo, opts) };
     }
     if (tipo === "tecnica") {
       if (!opts.poder) return { valida: false, motivo: "Defender com Técnica só vale contra o uso de um poder inimigo (LB p. 266–267)." };
+      // v2.37.0 — LB p. 266: exceto Antecipar, nenhuma Manobra de
+      // Previsão pode ser usada desprevenido (Defender com Técnica
+      // incluído). O −3 de desprevenido continua valendo nas
+      // defesas que restam (Esquiva/Bloqueio/Antecipar).
+      if (this._condicaoAtiva("desprevenido")) return { valida: false, motivo: "Defender com Técnica impossível desprevenido — exceto Antecipar, as Manobras de Previsão não podem ser usadas desprevenido (LB p. 266)." };
       const temTecnica = this.items?.some((i) => (i.type === "jutsu" || i.type === "hijutsu"));
       if (!temTecnica) return { valida: false, motivo: "Defender com Técnica exige uma técnica defensiva disponível (LB p. 266–267)." };
-      // v2.35.0 — a condição Caído debilita as reações de defesa
-      // contra ataques em área (LB p. 277); a regra de área cita
-      // Esquiva e Antecipar (LB p. 86–87) e a leitura inclui
-      // Defender com Técnica. Agarrado/impedido não restringe a
-      // técnica defensiva (não consta).
-      if (caidoArea) return { valida: true, bonusPrecisao: -3, notaArea: "alvo caído contra área: −3 de precisão nas reações de defesa (LB p. 277)" };
-      return { valida: true };
+      // v2.35.0/v2.37.0 — as condições debilitam as reações de
+      // defesa (caído −3 contra corpo-a-corpo e área, LB p. 277;
+      // defesa debilitada genérica, LB p. 276–278). Agarrado/
+      // impedido não restringe a técnica defensiva (não consta),
+      // só debilita o teste em −1.
+      return { valida: true, ...this._modificadorDefesaCondicoes(atacante, tipo, opts) };
     }
     return { valida: false, motivo: "Defesa desconhecida." };
+  }
+
+  /**
+   * v2.37.0 — Dif de Esquiva que o fluxo usa contra este atacante:
+   * 9 + precisão de Esquiva (sem bônus de reação se desprevenido/
+   * impedido/agarrado) + bônus de alvo maior + modificador de
+   * condições (caído, defesa debilitada, Fintado, flanqueio — já
+   * com o teto). O −2 de Fintado entra pelo modificador, por isso
+   * `difDefesaContra` é chamado com `ignorarFinta` (sem dupla
+   * contagem). Contra área com agarrado/impedido, é a fixa 9.
+   */
+  _difEsquivaFluxo(atacante, habilidadeId, opts = {}) {
+    const v = this.validarDefesa(atacante, "esquiva", { ...opts, habilidadeId });
+    if (v.difFixa != null) return v.difFixa;
+    const bonusTamanho = Math.max(0, Number(opts.bonusDefesaTamanho) || 0);
+    return this.difDefesaContra(atacante, habilidadeId, { ignorarFinta: true }) + bonusTamanho + (Number(v.bonusPrecisao) || 0);
   }
 
   // ------------------------------------------------------------------
@@ -1311,11 +1448,12 @@ export class ShinobiActor extends Actor {
   _opcoesDefesaPrompt(defensor, habilidadeId, ataque) {
     // v2.32.0 — manobra especial da Investida: alvo maior ganha +1 de
     // precisão na defesa por categoria acima do atacante (LB p.
-    // 267–268) — entra na Dif da Esquiva e no teste resistido. O −1
-    // de Flanquear (LB p. 263) também entra na Dif exibida, para o
-    // prompt mostrar a Dif que a resolução vai usar.
+    // 267–268) — entra na Dif da Esquiva e no teste resistido.
+    // v2.37.0 — o −1 de Flanquear (LB p. 263), o −2 de Fintado e as
+    // penalidades de condição já vêm no `bonusPrecisao` da
+    // validação (com o teto) — o prompt mostra a Dif que a
+    // resolução vai usar, sem somar nada de novo.
     const bonusTamanho = Math.max(0, Number(ataque.bonusDefesaTamanho) || 0);
-    const bonusFlanqueio = (ataque.flanqueando && habilidadeId === "cc") ? -1 : 0;
     const opcoes = [];
     for (const tipo of ["esquiva", "bloqueio", "antecipar", "tecnica"]) {
       const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!ataque.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area, meteorosMirado: !!ataque.meteorosMirado });
@@ -1326,16 +1464,19 @@ export class ShinobiActor extends Actor {
     const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", tecnica: "Defender com Técnica" };
     const linhas = opcoes.map((o) => {
       const rotulo = rotuloDefesa[o.tipo];
-      // v2.35.0 — contra área, a Dif exibida é a que a resolução vai
-      // usar: fixa 9 se agarrado/impedido (LB p. 86–87, 278), −3 se
-      // caído (LB p. 86–87, 277); a nota explica o modificador.
+      // v2.35.0/v2.37.0 — a Dif exibida é a que a resolução vai
+      // usar: fixa 9 se agarrado/impedido contra área (LB p. 86–87,
+      // 278); senão, Dif cheia + alvo maior + modificador de
+      // condições (caído −3/+3, defesa debilitada, Fintado,
+      // flanqueio). A nota explica o modificador.
+      const nota = o.notaCondicao || o.notaArea || "";
       const detalheEsquiva = o.difFixa != null
-        ? `Dif ${o.difFixa} fixa (${o.notaArea})`
-        : `Dif ${defensor.difDefesaContra(this, habilidadeId) + bonusTamanho + bonusFlanqueio + (Number(o.bonusPrecisao) || 0)}${bonusTamanho ? ` (inclui +${bonusTamanho} de alvo maior, LB p. 267–268)` : ""}${o.notaArea ? ` (${o.notaArea})` : ""}`;
+        ? `Dif ${o.difFixa} fixa (${nota})`
+        : `Dif ${defensor.difDefesaContra(this, habilidadeId, { ignorarFinta: true }) + bonusTamanho + (Number(o.bonusPrecisao) || 0)}${bonusTamanho ? ` (inclui +${bonusTamanho} de alvo maior, LB p. 267–268)` : ""}${nota ? ` (${nota})` : ""}`;
       const detalhe = o.tipo === "esquiva" ? detalheEsquiva : o.tipo === "bloqueio" ? "teste resistido de CC" : o.tipo === "antecipar" ? "teste resistido de LM" : "teste resistido de LM + chakra";
       const detalheTamanho = (bonusTamanho && o.tipo !== "esquiva") ? ` (+${bonusTamanho} de alvo maior, LB p. 267–268)` : "";
-      const detalheNota = (o.notaArea && o.tipo !== "esquiva") ? ` (${o.notaArea})` : "";
-      if (o.valida) return `<li><button type="button" data-sns-defesa="${o.tipo}">${rotulo}</button> — ${detalhe}${detalheTamanho}${detalheNota}${o.bonusPrecisao && o.tipo !== "esquiva" ? ` (${o.bonusPrecisao} na precisão)` : ""}</li>`;
+      const detalheNota = (nota && o.tipo !== "esquiva") ? ` (${nota})` : "";
+      if (o.valida) return `<li><button type="button" data-sns-defesa="${o.tipo}">${rotulo}</button> — ${detalhe}${detalheTamanho}${detalheNota}${o.bonusPrecisao && o.tipo !== "esquiva" ? ` (${o.bonusPrecisao > 0 ? "+" : ""}${o.bonusPrecisao} na precisão)` : ""}</li>`;
       return `<li><button type="button" disabled>${rotulo}</button> — inválida: ${o.motivo}</li>`;
     }).join("");
     return { linhas, opcoes, validas, podeDesaparecer, temTecnica: validas.some((o) => o.tipo === "tecnica") };
@@ -1636,8 +1777,7 @@ export class ShinobiActor extends Actor {
     const resAtaque = ataqueRolado
       ? { dados: ataqueRolado.dados ?? 0, grau: ataqueRolado.grau ?? 1, critico: !!ataqueRolado.critico, erroCritico: !!ataqueRolado.erroCritico }
       : await atacante.rollTeste(preparo.precisao, `${ataque.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
-    const bonusFlanqueio = (fluxo.flanqueando && habilidadeId === "cc") ? -1 : 0;
-    return atacante._resolverConfronto(defensor, preparo, resAtaque, escolha, { fluxo, desaparecer, bonusFlanqueio, tecnica: extras.tecnica ?? "", multiAlvo: !!fluxo.grupoArea });
+    return atacante._resolverConfronto(defensor, preparo, resAtaque, escolha, { fluxo, desaparecer, tecnica: extras.tecnica ?? "", multiAlvo: !!fluxo.grupoArea });
   }
 
   /**
@@ -1923,7 +2063,7 @@ export class ShinobiActor extends Actor {
     // Sem teste de defesa (crítico/sem defesa válida), a diferença do
     // Empurrar usa a Dif de Esquiva do alvo — mesma conta do caminho
     // direto (rollManobraEspecial compara com a Dif do alvo).
-    const diferenca = def ? atk.total - def.total : atk.total - (defensor.difDefesaContra(this, habilidadeId) + Math.max(0, Number(ataque.bonusDefesaTamanho) || 0) + ((fluxo.flanqueando && habilidadeId === "cc") ? -1 : 0));
+    const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: !!fluxo.flanqueando, area: !!ataque.area, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });
     const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca, camuflagemFalhou, interposicao, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
     const linhaDano = manobraId ? efeito.html : dano.danoFinal > 0 ? `<p>Dano base ${dano.danoBaseEfetivo} × ${dano.grauTexto} = <strong>${dano.danoFinal}</strong> de dano em ${vitima.name}.</p>` : `<p>A defesa de aliado se sustenta — nenhum dano.</p>`;
     const defesaNota = (dano.criticoEfetivo && !manobraId) ? `<p>O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258).</p>` : "";
@@ -1966,32 +2106,39 @@ export class ShinobiActor extends Actor {
       const r = await atacante.rollTeste(preparo.precisao, labelAtaque, null, { criticoMin: preparo.criticoMin, confronto: true });
       return { res: r, total: preparo.precisao + (Number(r.dados) || 0) };
     };
-    let notaAreaAnotada = false;
+    let notaCondicaoAnotada = false;
     const rolarDefesa = async () => {
-      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!fluxo.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area, meteorosMirado: !!ataque.meteorosMirado });
+      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!fluxo.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area, meteorosMirado: !!ataque.meteorosMirado, desaparecer });
       if (!validacao.valida) return { invalidada: true, motivo: validacao.motivo };
-      // v2.35.0 — modificador de condição contra área (LB p. 86–87,
-      // 277–278) anotado uma vez no resultado.
-      if (validacao.notaArea && !notaAreaAnotada) { notas.push(`Defesa contra área: ${validacao.notaArea}.`); notaAreaAnotada = true; }
+      // v2.35.0/v2.37.0 — modificador de condições do alvo (LB p.
+      // 86–87, 263, 273, 276–278) anotado uma vez no resultado.
+      const notaCondicao = validacao.notaCondicao || validacao.notaArea || "";
+      if (notaCondicao && !notaCondicaoAnotada) {
+        notas.push(ataque.area ? `Defesa contra área: ${notaCondicao}.` : `Condições do alvo: ${notaCondicao}.`);
+        notaCondicaoAnotada = true;
+      }
       // v2.32.0/v2.33.0 — alvo maior contra manobra especial: +1 na defesa
       // por categoria acima (LB p. 267–268), na Dif e no resistido.
       const bonusTamanho = Math.max(0, Number(ataque.bonusDefesaTamanho) || 0);
       if (escolha === "esquiva") {
         // v2.35.0 — agarrado/impedido contra área: Dif fixa 9, sem
         // somar tamanho/flanqueio (valor fixo, LB p. 86–87, 278) e
-        // precisão efetiva 0 no desempate; caído: −3 na Dif e na
-        // precisão (LB p. 86–87, 277).
+        // precisão efetiva 0 no desempate.
+        // v2.37.0 — fora disso, o modificador de condições entra na
+        // Dif e na precisão de desempate (caído −3/+3, defesa
+        // debilitada, Fintado −2 salvo Desaparecer, flanqueio −1 —
+        // tudo já com o teto, sem dupla contagem).
         if (validacao.difFixa != null) {
           const dif = validacao.difFixa;
           return { res: null, total: dif, precisao: 0, dif, rotulo: `Esquiva (Dif ${dif} fixa)` };
         }
-        const bonusArea = Number(validacao.bonusPrecisao) || 0;
-        const dif = defensor.difDefesaContra(atacante, habilidadeId, { ignorarFinta: desaparecer }) + ctx.bonusFlanqueio + bonusTamanho + bonusArea;
-        return { res: null, total: dif, precisao: defensor.precisaoEsquivaContra() + bonusArea, dif, rotulo: `Esquiva (Dif ${dif})` };
+        const bonusCondicoes = Number(validacao.bonusPrecisao) || 0;
+        const dif = defensor.difDefesaContra(atacante, habilidadeId, { ignorarFinta: true }) + bonusTamanho + bonusCondicoes;
+        return { res: null, total: dif, precisao: defensor.precisaoEsquivaContra() + bonusCondicoes, dif, rotulo: `Esquiva (Dif ${dif})` };
       }
       const hab = escolha === "bloqueio" ? "cc" : "lm";
       const rotulo = escolha === "bloqueio" ? "Bloqueio (CC)" : escolha === "antecipar" ? "Antecipar (LM)" : `Defender com Técnica (LM${ctx.tecnica ? ` — ${ctx.tecnica}` : ""})`;
-      const bonusPrecisao = (Number(validacao.bonusPrecisao) || 0) + ctx.bonusFlanqueio + bonusTamanho;
+      const bonusPrecisao = (Number(validacao.bonusPrecisao) || 0) + bonusTamanho;
       const r = await defensor.rollDefesa(hab, rotulo, { bonusPrecisao, confronto: true });
       return { res: r, total: r.precisao + (Number(r.dados) || 0), precisao: r.precisao, rotulo };
     };
@@ -2130,7 +2277,7 @@ export class ShinobiActor extends Actor {
     const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", tecnica: "Defender com Técnica" }[escolha] ?? "Defesa";
     const linhaAtaque = `<p>Ataque: 2d8 + ${preparo.precisao} = <strong>${atk.total}</strong> (dados ${atk.res.dados})${atk.res.critico ? " — acerto crítico" : ""}${atk.res.erroCritico ? " — erro crítico" : ""}.</p>`;
     const linhaDefesa = semDefesa ? `<p>Sem defesa — ${motivo}</p>` : def ? `<p>Defesa (${rotuloDefesa}): ${def.dif != null ? `Dif ${def.dif}` : `2d8 + ${def.precisao} = <strong>${def.total}</strong> (dados ${def.res.dados})${def.res.critico ? " — acerto crítico" : ""}${def.res.erroCritico ? " — erro crítico" : ""}`}.</p>` : `<p>Defesa (${rotuloDefesa}): sem teste — ${motivo}</p>`;
-    const diferenca = def ? atk.total - def.total : atk.total - (defensor.difDefesaContra(this, habilidadeId) + Math.max(0, Number(ataque.bonusDefesaTamanho) || 0) + ((fluxo.flanqueando && habilidadeId === "cc") ? -1 : 0));
+    const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: !!fluxo.flanqueando, area: !!ataque.area, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });
     const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima: defensor, escolha, vencedor, diferenca, camuflagemFalhou, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
     const linhaDano = manobraId ? efeito.html : acertou ? `<p>Dano base ${dano.base} × ${dano.grauTexto} = <strong>${dano.danoFinal}</strong> de dano.</p>` : `<p>A defesa se sustenta — nenhum dano.</p>`;
     const desapareceu = desaparecer && vencedor === "defesa";
@@ -2649,7 +2796,10 @@ export class ShinobiActor extends Actor {
    * bônus de reação (LB p. 252); senão, a precisão cheia.
    */
   precisaoEsquivaContra() {
-    if (this._condicaoAtiva("desprevenido") || this._condicaoAtiva("impedido")) return this._precisaoEsquivaSemBonusReacao();
+    // v2.37.0 — agarrado fica impedido (LB p. 276), então perde os
+    // bônus de reação como o impedido (antes só a marca Impedido
+    // contava — TODO da v2.35.0, F4).
+    if (this._condicaoAtiva("desprevenido") || this._condicaoAtiva("impedido") || this._condicaoAtiva("agarrado")) return this._precisaoEsquivaSemBonusReacao();
     return this.precisaoDefesaEsquiva();
   }
 
