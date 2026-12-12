@@ -3,9 +3,10 @@
  * ---------------------------------------------------------------------------
  * ApplicationV2 + HandlebarsApplicationMixin. PARTS permite re-render
  * parcial; ações por `data-action` (nada de activateListeners/jQuery).
- * Abas: Identidade, Atributos & Perícias, Poderes & Jutsus, Aptidões,
- * Clã/Hijutsu, Equipamentos, Kuchiyose (só com o poder),
- * Kugutsu (só com o hijutsu/aptidão ou para a marionete).
+ * Abas (v2.40.0): Principal (Atributos, Habilidades, Perícias e
+ * Sociais em colunas), Poderes & Jutsus, Aptidões, Clã/Hijutsu,
+ * Equipamentos, Kuchiyose (só com o poder), Kugutsu (só com o
+ * hijutsu/aptidão ou para a marionete) e Identidade por último.
  * v2.26.2 — a aba Configurações saiu (as regras opcionais são de
  * mundo; a Recuperação Acelerada mudou para a Identidade). Recursos
  * especiais e extras aparecem junto à aptidão/hijutsu/clã que os
@@ -17,8 +18,12 @@
  * aberturas), `scrollable` declarado nas abas (a rolagem persiste no
  * re-render) e `_preparePartContext` preparando só a aba visível.
  * Estrutura apenas: mesmas abas, mesmo conteúdo, mesma ordem, mesmo
- * visual e nenhuma mecânica muda. A navegação nova (Principal em
- * colunas, Identidade por último) é o incremento 2.
+ * visual e nenhuma mecânica muda.
+ * v2.40.0 — Navegação nova (incremento 2 do plano de UX): cabeçalho
+ * compacto numa faixa (nome, identidade numa linha, Vitalidade/Chakra
+ * compactos e CC/CD/ESQ/LM + iniciativa/deslocamento sempre
+ * visíveis), aba Principal em 3 colunas como a que abre, Identidade
+ * por último. Layout apenas: mesmos campos, cálculos e ações.
  *
  * A ficha NÃO decide nada pelo jogador: os botões rolam testes e
  * debitam custos; escolher alvo, defesa e manobra é decisão de quem joga.
@@ -54,14 +59,14 @@ const { ActorSheetV2 } = foundry.applications.sheets;
  * o caminho da imagem vai no contexto da parte "tabs"). A ordem das
  * chaves é a ordem das abas (a mesma de SHEET_TABS, config.mjs). */
 const ICONES_ABA = {
-  identidade: "systems/shinobi-no-sho/assets/icones/henge-no-jutsu.png",
-  atributos: "systems/shinobi-no-sho/assets/icones/acuidade.png",
+  principal: "systems/shinobi-no-sho/assets/icones/acuidade.png",
   poderes: "systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png",
   aptidoes: "systems/shinobi-no-sho/assets/icones/punho-de-ferro.png",
   cla: "systems/shinobi-no-sho/assets/icones/hachimon-tonkou.png",
   equipamentos: "systems/shinobi-no-sho/assets/icones/katana.png",
   kuchiyose: "systems/shinobi-no-sho/assets/icones/kuchiyose.png",
-  kugutsu: "systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png"
+  kugutsu: "systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png",
+  identidade: "systems/shinobi-no-sho/assets/icones/henge-no-jutsu.png"
 };
 const ABAS_FICHA = Object.keys(ICONES_ABA);
 
@@ -128,34 +133,35 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static PARTS = {
     header: { template: "systems/shinobi-no-sho/templates/actor/header.hbs" },
     tabs: { template: "systems/shinobi-no-sho/templates/actor/tabs.hbs" },
-    identidade: { template: "systems/shinobi-no-sho/templates/actor/identidade.hbs", scrollable: [""] },
-    atributos: { template: "systems/shinobi-no-sho/templates/actor/atributos.hbs", scrollable: [""] },
+    principal: { template: "systems/shinobi-no-sho/templates/actor/principal.hbs", scrollable: [""] },
     poderes: { template: "systems/shinobi-no-sho/templates/actor/poderes.hbs", scrollable: [""] },
     aptidoes: { template: "systems/shinobi-no-sho/templates/actor/aptidoes.hbs", scrollable: [""] },
     cla: { template: "systems/shinobi-no-sho/templates/actor/cla.hbs", scrollable: [""] },
     equipamentos: { template: "systems/shinobi-no-sho/templates/actor/equipamentos.hbs", scrollable: [""] },
     kuchiyose: { template: "systems/shinobi-no-sho/templates/actor/kuchiyose.hbs", scrollable: [""] },
-    kugutsu: { template: "systems/shinobi-no-sho/templates/actor/kugutsu.hbs", scrollable: [""] }
+    kugutsu: { template: "systems/shinobi-no-sho/templates/actor/kugutsu.hbs", scrollable: [""] },
+    identidade: { template: "systems/shinobi-no-sho/templates/actor/identidade.hbs", scrollable: [""] }
   };
 
-  /** v2.39.0 — Abas oficiais do ApplicationV2: o estado vive em
-   * `tabGroups.primary` (instância retida da ficha do documento —
-   * a aba ativa é lembrada entre fechar/reabrir). A aba inicial
-   * continua Identidade neste incremento; Kuchiyose/Kugutsu são
-   * condicionais e saem do contexto sem acesso (ver _prepareContext). */
+  /** v2.39.0/v2.40.0 — Abas oficiais do ApplicationV2: o estado
+   * vive em `tabGroups.primary` (instância retida da ficha do
+   * documento — a aba ativa é lembrada entre fechar/reabrir). A aba
+   * inicial é a Principal (a "aba de jogar"); Identidade é a
+   * última; Kuchiyose/Kugutsu são condicionais e saem do contexto
+   * sem acesso (ver _prepareContext). */
   static TABS = {
     primary: {
       tabs: [
-        { id: "identidade", label: "SHINOBI.Tabs.Identidade" },
-        { id: "atributos", label: "SHINOBI.Tabs.AtributosPericias" },
+        { id: "principal", label: "SHINOBI.Tabs.Principal" },
         { id: "poderes", label: "SHINOBI.Tabs.Poderes" },
         { id: "aptidoes", label: "SHINOBI.Tabs.Aptidoes" },
         { id: "cla", label: "SHINOBI.Tabs.ClaHijutsu" },
         { id: "equipamentos", label: "SHINOBI.Tabs.Equipamentos" },
         { id: "kuchiyose", label: "SHINOBI.Tabs.Kuchiyose" },
-        { id: "kugutsu", label: "SHINOBI.Tabs.Kugutsu" }
+        { id: "kugutsu", label: "SHINOBI.Tabs.Kugutsu" },
+        { id: "identidade", label: "SHINOBI.Tabs.Identidade" }
       ],
-      initial: "identidade"
+      initial: "principal"
     }
   };
 
@@ -193,17 +199,18 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /**
-   * v2.39.0 — Aba ativa válida: a de `tabGroups.primary`, com volta
-   * para Identidade se for uma aba removida (databook/criacao/
-   * combate/configuracoes de versões antigas) ou condicional sem
-   * acesso. Corrige `tabGroups` para o _prepareTabs marcar certo.
+   * v2.39.0/v2.40.0 — Aba ativa válida: a de `tabGroups.primary`,
+   * com volta para a Principal se for uma aba removida (atributos —
+   * virou Principal —, databook/criacao/combate/configuracoes de
+   * versões antigas) ou condicional sem acesso. Corrige
+   * `tabGroups` para o _prepareTabs marcar certo.
    */
   _abaAtiva(acesso = this._acessoAbas()) {
     let aba = this.tabGroups?.primary;
     if (!ABAS_FICHA.includes(aba)
       || (aba === "kuchiyose" && !acesso.mostrarKuchiyose)
       || (aba === "kugutsu" && !acesso.mostrarKugutsu)) {
-      aba = "identidade";
+      aba = "principal";
       if (this.tabGroups) this.tabGroups.primary = aba;
     }
     return aba;
@@ -361,7 +368,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.eMarionete = acesso.eMarionete;
     context.mostrarKuchiyose = acesso.mostrarKuchiyose;
     context.mostrarKugutsu = acesso.mostrarKugutsu;
-    // Aba escondida/legada volta para Identidade antes de marcar a ativa.
+    // Aba escondida/legada volta para a Principal antes de marcar a ativa.
     this._abaAtiva(acesso);
     context.tabs = this._prepareTabs("primary");
     if (!acesso.mostrarKuchiyose) delete context.tabs.kuchiyose;
@@ -378,7 +385,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     switch (partId) {
       case "header": this._prepararHeader(context); break;
       case "identidade": this._prepararIdentidade(context); break;
-      case "atributos": this._prepararAtributos(context); break;
+      case "principal": this._prepararPrincipal(context); break;
       case "poderes": this._prepararPoderes(context); break;
       case "aptidoes": this._prepararAptidoes(context); break;
       case "cla": this._prepararCla(context); break;
@@ -548,6 +555,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.pctVitalidade = pctRecurso(sys.recursos?.vitalidade?.value ?? 0, sys.recursos?.vitalidade?.max ?? 0);
     context.pctChakra = pctRecurso(sys.recursos?.chakra?.value ?? 0, sys.recursos?.chakra?.max ?? 0);
     context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
+    // v2.40.0 — Resumo de combate do cabeçalho compacto: CC/CD/ESQ/LM
+    // + iniciativa/deslocamento sempre visíveis (só leitura — rolar
+    // continua na Principal/HUD; os valores são os derivados, sem
+    // recalcular nada aqui). A marionete usa o deslocamento dela
+    // (derivados.marionete), não o do shinobi.
+    context.habilidadesResumo = HABILIDADES_COMBATE.map((h) => ({
+      id: h.id, abrev: h.abrev, nome: h.nome, valor: sys.habilidades?.[h.id]?.valor ?? 0
+    }));
+    context.iniciativaBonus = sys.derivados?.iniciativaBonus ?? null;
+    context.deslocamento = sys.derivados?.marionete?.deslocamento ?? sys.derivados?.deslocamento ?? null;
     // v2.26.2 — pctRecursoExtra saiu com o recurso extra genérico.
     // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
   }
@@ -571,8 +588,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? this.actor.opcaoAtiva("recuperacaoAcelerada") : !!cfg.recuperacaoAcelerada;
   }
 
-  /** Aba Atributos & Perícias (+ resumo da criação). */
-  _prepararAtributos(context) {
+  /** Aba Principal: Atributos, Habilidades, Perícias e Sociais
+   * (+ resumo da criação) — a antiga aba Atributos & Perícias,
+   * reorganizada em colunas no template (v2.40.0). */
+  _prepararPrincipal(context) {
     const sys = this.actor.system;
     // Listas enriquecidas com os valores do Actor — o template itera
     // direto sobre elas, sem `lookup` com caminho (que o Handlebars
@@ -597,6 +616,19 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       id: a.id, nome: a.nome,
       pericias: context.pericias.filter((p) => p.atributo === a.id)
     })).filter((g) => g.pericias.length > 0);
+    // v2.40.0 — Perícias repartidas em duas colunas da Principal
+    // (ordem dos grupos preservada; o corte equilibra o nº de
+    // linhas: shinobi comum = For/Des/Agi/Per | Int). A terceira
+    // coluna leva a segunda metade + Sociais, sem rolar em 920×700.
+    const totalPericias = context.gruposPericias.reduce((s, g) => s + g.pericias.length, 0);
+    let acumulado = 0;
+    let corte = context.gruposPericias.length;
+    for (let i = 0; i < context.gruposPericias.length; i++) {
+      acumulado += context.gruposPericias[i].pericias.length;
+      if (acumulado >= totalPericias / 2) { corte = i + 1; break; }
+    }
+    context.gruposPericiasA = context.gruposPericias.slice(0, corte);
+    context.gruposPericiasB = context.gruposPericias.slice(corte);
     context.sociais = ATRIBUTOS_SOCIAIS.map((s) => ({
       ...s, valor: sys.sociais?.[s.id]?.valor ?? 0
     }));

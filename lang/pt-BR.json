@@ -365,13 +365,13 @@
     "Sociais": "Atributos Sociais",
     "Tabs": {
       "Aptidoes": "Aptidões",
-      "AtributosPericias": "Atributos & Perícias",
       "ClaHijutsu": "Clã / Hijutsu",
       "Equipamentos": "Equipamentos",
       "Identidade": "Identidade",
       "Poderes": "Poderes & Jutsus",
       "Kuchiyose": "Kuchiyose",
-      "Kugutsu": "Kugutsu"
+      "Kugutsu": "Kugutsu",
+      "Principal": "Principal"
     },
     "Criacao": {
       "Avisos": "Avisos (só avisam, nunca bloqueiam — o mestre decide)",

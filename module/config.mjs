@@ -3107,8 +3107,8 @@ export const TENDENCIAS = [
   "Leal e Maligno", "Neutro e Maligno", "Caótico e Maligno"
 ];
 
-/** Abas da ficha de personagem (ordem de exibição). v2.23.0 — a aba Combate foi removida (o HUD cobre combate); a lista antiga ainda trazia "notas" (removida na v2.14.0). v2.26.2 — a aba Configurações foi removida (o usuário não precisa dela: as regras opcionais são configurações de mundo, o alcance CC é derivado e o recurso extra genérico saiu). */
-export const SHEET_TABS = ["identidade", "atributos", "poderes", "aptidoes", "cla", "equipamentos", "kuchiyose", "kugutsu"];
+/** Abas da ficha de personagem (ordem de exibição). v2.23.0 — a aba Combate foi removida (o HUD cobre combate); a lista antiga ainda trazia "notas" (removida na v2.14.0). v2.26.2 — a aba Configurações foi removida (o usuário não precisa dela: as regras opcionais são configurações de mundo, o alcance CC é derivado e o recurso extra genérico saiu). v2.40.0 — navegação nova: Principal primeiro (a antiga Atributos & Perícias em colunas), Identidade por último. */
+export const SHEET_TABS = ["principal", "poderes", "aptidoes", "cla", "equipamentos", "kuchiyose", "kugutsu", "identidade"];
 
 /* ===========================================================================
  * v0.4.0 — HIJUTSU (todos os hijutsus)

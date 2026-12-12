@@ -731,6 +731,307 @@
   padding: 16px;
 }
 
+/* --- v2.40.0 — Navegação nova: cabeçalho compacto + Principal em
+ * colunas (incremento 2 do plano de UX). O chrome fixo cai de
+ * ~300px para ~200px: faixa de título enxuta, retrato 64px com o
+ * interruptor embaixo, nome + botão HUD numa linha, identidade
+ * numa linha só, recursos em linha única (nome + barra + atual/
+ * máximo) e chips CC/CD/ESQ/LM + iniciativa/deslocamento sempre
+ * visíveis. Mesma identidade visual (bege, barras pretas, Titillium
+ * Web, verde/azul, laranja só como acento). */
+.shinobi-no-sho.sheet .sheet-titulo {
+  padding: 3px 8px;
+  font-size: 0.85rem;
+}
+
+.shinobi-no-sho.sheet .sheet-header {
+  gap: 10px;
+  align-items: center;
+  padding: 8px 12px;
+}
+
+.shinobi-no-sho.sheet .imagens-ator {
+  width: 64px;
+  flex-basis: 64px;
+}
+
+.shinobi-no-sho.sheet .imagem-ator img {
+  width: 64px;
+  height: 64px;
+}
+
+.shinobi-no-sho.sheet .header-nome {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shinobi-no-sho.sheet .header-nome .charname {
+  flex: 1;
+  min-width: 0;
+  margin: 0;
+}
+
+.shinobi-no-sho.sheet .charname input {
+  font-size: 1.25rem;
+  min-height: 30px;
+  padding: 2px 6px;
+}
+
+.shinobi-no-sho.sheet .header-nome .botao-hud {
+  width: auto;
+  flex: none;
+  padding: 5px 10px;
+  font-size: 0.7rem;
+  white-space: nowrap;
+}
+
+/* Identidade numa linha só: Vila | Clã | Hijutsu | Patente | NC | PP/NC. */
+.shinobi-no-sho.sheet .sheet-header .identidade {
+  grid-template-columns: 1.1fr 1.1fr 1.2fr 1.2fr 0.55fr 0.55fr;
+  gap: 6px;
+  margin-top: 6px;
+}
+
+.shinobi-no-sho.sheet .sheet-header .identidade label,
+.shinobi-no-sho.sheet .sheet-header .campo-leitura {
+  font-size: 0.68rem;
+}
+
+.shinobi-no-sho.sheet .sheet-header .identidade input {
+  width: 100%;
+  min-height: 26px;
+  padding: 2px 6px;
+}
+
+.shinobi-no-sho.sheet .sheet-header .campo-valor {
+  font-size: 0.95rem;
+  min-height: 26px;
+}
+
+/* Recursos em linha única + chips de combate. */
+.shinobi-no-sho.sheet .recursos {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px 16px;
+  padding: 8px 12px;
+}
+
+.shinobi-no-sho.sheet .recurso {
+  flex: 1 1 230px;
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+}
+
+.shinobi-no-sho.sheet .recurso-nome {
+  font-size: 0.8rem;
+  white-space: nowrap;
+}
+
+.shinobi-no-sho.sheet .recurso-barra {
+  flex: 1;
+  min-width: 60px;
+  min-height: 16px;
+}
+
+.shinobi-no-sho.sheet .recurso-preenchimento {
+  min-height: 14px;
+}
+
+.shinobi-no-sho.sheet .recurso-valores {
+  flex: none;
+  flex-wrap: nowrap;
+  gap: 4px;
+  align-items: center;
+}
+
+.shinobi-no-sho.sheet .recurso-valores label {
+  display: block;
+}
+
+.shinobi-no-sho.sheet .recurso-valores input[type="number"] {
+  width: 52px;
+  min-height: 24px;
+  padding: 2px 4px;
+}
+
+.shinobi-no-sho.sheet .recurso-maximo {
+  font-size: 0.85rem;
+  padding-bottom: 0;
+  white-space: nowrap;
+}
+
+.shinobi-no-sho.sheet .recurso-maximo strong {
+  font-size: 1.05rem;
+}
+
+.shinobi-no-sho.sheet .faixa-vitalidade {
+  flex-basis: 100%;
+  margin: 0;
+}
+
+/* Chips CC/CD/ESQ/LM + iniciativa/deslocamento (só leitura). */
+.shinobi-no-sho.sheet .combate-resumo {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.shinobi-no-sho.sheet .combate-chip {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 4px;
+  padding: 2px 6px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-branco);
+  white-space: nowrap;
+}
+
+.shinobi-no-sho.sheet .combate-chip-nome {
+  font-size: 0.65rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  color: var(--ficha-mudo);
+}
+
+.shinobi-no-sho.sheet .combate-chip strong {
+  font-size: 1.05rem;
+}
+
+/* --- Principal em 3 colunas: Atributos+Habilidades | Perícias |
+ * Perícias (cont.)+Sociais — tudo visível sem rolar em 920×700. */
+.shinobi-no-sho.sheet .tab {
+  padding: 12px;
+}
+
+.shinobi-no-sho.sheet .principal .linha-pontos {
+  margin: 0 0 8px;
+  padding: 4px 8px;
+  font-size: 0.85rem;
+}
+
+.shinobi-no-sho.sheet .principal-colunas {
+  display: grid;
+  grid-template-columns: 1.15fr 1fr 1.05fr;
+  gap: 12px;
+  align-items: start;
+}
+
+.shinobi-no-sho.sheet .principal-coluna {
+  min-width: 0;
+}
+
+.shinobi-no-sho.sheet .principal h2 {
+  font-size: 1rem;
+  padding: 4px 6px;
+  margin: 12px 0 6px;
+}
+
+.shinobi-no-sho.sheet .principal-coluna > h2:first-child {
+  margin-top: 0;
+}
+
+.shinobi-no-sho.sheet .principal h3 {
+  font-size: 0.85rem;
+  margin: 8px 0 4px;
+}
+
+/* Continuação das Perícias na 3ª coluna: alinha com o h2 da 2ª. */
+.shinobi-no-sho.sheet .principal-coluna > h3.principal-continuacao:first-child {
+  margin-top: 4px;
+}
+
+.shinobi-no-sho.sheet .principal .habilidade-list,
+.shinobi-no-sho.sheet .principal .pericia-list,
+.shinobi-no-sho.sheet .principal .social-list {
+  grid-template-columns: 1fr;
+  gap: 3px;
+}
+
+.shinobi-no-sho.sheet .principal .habilidade,
+.shinobi-no-sho.sheet .principal .pericia,
+.shinobi-no-sho.sheet .principal .social {
+  padding: 2px 6px;
+}
+
+.shinobi-no-sho.sheet .principal .botao-rolar {
+  min-height: 24px;
+  padding: 2px 4px;
+  font-size: 0.85rem;
+}
+
+.shinobi-no-sho.sheet .principal .pericia-total {
+  flex-basis: 26px;
+  min-width: 26px;
+}
+
+.shinobi-no-sho.sheet .principal .mini input[type="number"] {
+  width: 38px;
+  min-height: 22px;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela {
+  margin: 0;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela thead th {
+  font-size: 0.68rem;
+  padding: 3px 4px;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela td,
+.shinobi-no-sho.sheet .principal .atributos-tabela tbody th {
+  padding: 2px 3px;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela input[type="number"] {
+  width: 40px;
+  min-height: 24px;
+  padding: 2px;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela .botao-rolar {
+  min-height: 24px;
+  padding: 2px 4px;
+  font-size: 0.85rem;
+}
+
+.shinobi-no-sho.sheet .principal .social .valor {
+  font-size: 1.05rem;
+}
+
+/* Janela estreita (redimensionada): colunas quebram sem apertar. */
+@container (max-width: 820px) {
+  .shinobi-no-sho.sheet .principal-colunas {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .shinobi-no-sho.sheet .principal-coluna:last-child {
+    grid-column: span 2;
+  }
+
+  .shinobi-no-sho.sheet .sheet-header .identidade {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@container (max-width: 560px) {
+  .shinobi-no-sho.sheet .principal-colunas {
+    grid-template-columns: 1fr;
+  }
+
+  .shinobi-no-sho.sheet .principal-coluna:last-child {
+    grid-column: auto;
+  }
+
+  .shinobi-no-sho.sheet .sheet-header .identidade {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
 /* Título de seção: barra preta (planilha). v2.23.0 — filete laranja
  * à esquerda da barra + mais respiro acima do bloco. */
 .shinobi-no-sho.sheet h2 {

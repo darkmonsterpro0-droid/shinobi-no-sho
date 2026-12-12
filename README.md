@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.39.0 — fundação da ficha (PARTS, abas oficiais, rolagem persistente)
+**Versão:** 2.40.0 — navegação nova da ficha (cabeçalho compacto, Principal em colunas)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,16 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.40.0 (navegação nova da ficha: cabeçalho compacto, Principal em colunas)
+
+**Contexto:** incremento 2 do plano de UX de 2026-12-12 (o usuário delegou as decisões: navegação A — abas enxutas + Principal em colunas, Identidade por último). A queixa era a ficha dividida em abas de coluna única, sem ver o conteúdo sem rolar, abrindo em Identidade (biografia) em vez do que se usa em jogo. **Só layout e ordem: nenhuma mecânica, campo, cálculo ou ação mudou** — mesmos `name`s, mesmos `data-action`s, arrastar do compêndio e gate de permissão intactos. Busca/filtro/colapsáveis (incremento 3) e modo Jogar/Editar (incremento 4) NÃO entraram.
+
+**Cabeçalho compacto (vitais sempre visíveis):** o chrome fixo cai de ~300px para ~200px dos 700px da janela. Retrato/token 64px com o interruptor embaixo; nome + botão "Abrir HUD" numa linha (o botão saiu de baixo da imagem); Vila, Clã, Hijutsu (só leitura), Patente, NC e PP/NC numa linha só; Vitalidade, Chakra (e Absorção, quando existe) em linha única — nome, barra, atual editável e máximo; e um resumo de combate só leitura sempre visível em qualquer aba: **CC, CD, ESQ, LM + iniciativa (bônus) e deslocamento** (a marionete mostra o deslocamento dela). Os chips duplicam os valores da Principal de propósito — é o número à vista sem trocar de aba, como as barras de Vitalidade/Chakra já faziam; rolar/editar continua na Principal e no HUD.
+
+**Aba Principal em 3 colunas (a que abre):** a antiga aba "Atributos & Perícias" virou **Principal** — Atributos + Habilidades de Combate | Perícias (Força→Percepção) | Perícias (Inteligência) + Sociais/Testes Sociais, tudo visível de uma vez em 920×700, sem rolar (a invocação mostra Judô na coluna do meio; Yin/Yang opcional pode passar um pouco e rola). Os grupos de perícias são repartidos por equilíbrio de linhas, na ordem dos atributos. Janela redimensionada: 2 colunas abaixo de 820px, 1 coluna abaixo de 560px (container queries).
+
+**Ordem das abas:** **Principal · Poderes · Aptidões · Clã/Hijutsu · Equipamentos · Kuchiyose · Kugutsu · Identidade** (Kuchiyose/Kugutsu condicionais, antes da Identidade para ela ser sempre a última; shinobi comum vê 6). A aba lembrada continua valendo; aba salva que não existe mais (`atributos`, `databook`, `criacao`, `combate`, `configuracoes`) ou condicional sem acesso cai na Principal. O template `templates/actor/atributos.hbs` virou `templates/actor/principal.hbs`; `SHINOBI.Tabs.AtributosPericias` virou `SHINOBI.Tabs.Principal`.
 
 ## CHANGELOG — v2.39.0 (fundação da ficha: PARTS, abas oficiais, rolagem persistente)
 

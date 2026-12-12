@@ -1,4 +1,4 @@
-{{!-- templates/actor/header.hbs — parte "header" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico ao topo do antigo actor-sheet.hbs) --}}
+{{!-- templates/actor/header.hbs — parte "header" da ficha (v2.39.0: PARTS de verdade; v2.40.0: cabeçalho compacto numa faixa — nome, identidade numa linha, Vitalidade/Chakra compactos e CC/CD/ESQ/LM + iniciativa/deslocamento sempre visíveis; mesmos campos e ações) --}}
 <div class="sheet-header-wrap">
   <div class="sheet-titulo">Shinobi no Sho</div>
   {{!-- v2.27.0 — Sem o módulo do compêndio, a ficha avisa (o resto funciona, só o arrastar do compêndio não). --}}
@@ -25,11 +25,13 @@
         <span class="interruptor-opcao{{#unless mostrarToken}} ativa{{/unless}}">{{localize "SHINOBI.Retrato"}}</span>
         <span class="interruptor-opcao{{#if mostrarToken}} ativa{{/if}}">{{localize "SHINOBI.Token"}}</span>
       </button>
-      {{!-- v2.24.0 — Entrada do HUD de combate na interface: antes, o HUD só abria por macro/console (game.system.shinobi.CombatHud.show(actor)). --}}
-      <button type="button" class="botao-hud" data-action="abrirHud" title="{{localize "SHINOBI.Hud.AbrirHudTitulo"}}">{{localize "SHINOBI.Hud.AbrirHud"}}</button>
     </div>
     <div class="header-fields">
-      <h1 class="charname"><input name="name" type="text" value="{{actor.name}}" aria-label="Nome" /></h1>
+      <div class="header-nome">
+        <h1 class="charname"><input name="name" type="text" value="{{actor.name}}" aria-label="Nome" /></h1>
+        {{!-- v2.24.0/v2.40.0 — Entrada do HUD de combate, ao lado do nome (antes embaixo do retrato, esticando a coluna da imagem). --}}
+        <button type="button" class="botao-hud" data-action="abrirHud" title="{{localize "SHINOBI.Hud.AbrirHudTitulo"}}">{{localize "SHINOBI.Hud.AbrirHud"}}</button>
+      </div>
       <div class="identidade">
         <label>{{localize "SHINOBI.Vila"}}
           <input name="system.identidade.vila" type="text" value="{{system.identidade.vila}}" />
@@ -74,43 +76,51 @@
       <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.vitalidade.value}}" aria-valuemin="-99" aria-valuemax="{{system.recursos.vitalidade.max}}" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">
         <span class="recurso-preenchimento" style="width: {{pctVitalidade}}%"></span>
       </div>
-      <div class="recurso-valores">
-        <label>{{localize "SHINOBI.Atual"}}
-          <input name="system.recursos.vitalidade.value" type="number" step="1" value="{{system.recursos.vitalidade.value}}" />
+      <span class="recurso-valores">
+        <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
+          <input name="system.recursos.vitalidade.value" type="number" step="1" value="{{system.recursos.vitalidade.value}}" aria-label="{{localize "SHINOBI.Vitalidade"}} {{localize "SHINOBI.Atual"}}" />
         </label>
-        <span class="recurso-maximo">{{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.vitalidade.max}}</strong></span>
-      </div>
+        <span class="recurso-maximo">/ <strong>{{system.recursos.vitalidade.max}}</strong></span>
+      </span>
     </div>
     <div class="recurso recurso-chakra">
       <span class="recurso-nome">{{localize "SHINOBI.Chakra"}}</span>
       <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.chakra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.chakra.max}}" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}">
         <span class="recurso-preenchimento" style="width: {{pctChakra}}%"></span>
       </div>
-      <div class="recurso-valores">
-        <label>{{localize "SHINOBI.Atual"}}
-          <input name="system.recursos.chakra.value" type="number" step="1" value="{{system.recursos.chakra.value}}" />
+      <span class="recurso-valores">
+        <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
+          <input name="system.recursos.chakra.value" type="number" step="1" value="{{system.recursos.chakra.value}}" aria-label="{{localize "SHINOBI.Chakra"}} {{localize "SHINOBI.Atual"}}" />
         </label>
-        <span class="recurso-maximo">{{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.chakra.max}}</strong></span>
-      </div>
+        <span class="recurso-maximo">/ <strong>{{system.recursos.chakra.max}}</strong></span>
+      </span>
     </div>
-    {{#if system.derivados.exaustoChakraZero}}
-    <p class="faixa-vitalidade">{{localize "SHINOBI.ExaustoChakraZero"}}</p>
-    {{/if}}
     {{#if system.recursos.absorcao.max}}
     <div class="recurso recurso-absorcao">
       <span class="recurso-nome">{{localize "SHINOBI.Absorcao"}}</span>
       <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.absorcao.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.absorcao.max}}" aria-label="Absorção {{system.recursos.absorcao.value}} de {{system.recursos.absorcao.max}}">
         <span class="recurso-preenchimento" style="width: {{pctAbsorcao}}%"></span>
       </div>
-      <div class="recurso-valores">
-        <label>{{localize "SHINOBI.Atual"}}
-          <input name="system.recursos.absorcao.value" type="number" step="1" value="{{system.recursos.absorcao.value}}" />
+      <span class="recurso-valores">
+        <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
+          <input name="system.recursos.absorcao.value" type="number" step="1" value="{{system.recursos.absorcao.value}}" aria-label="{{localize "SHINOBI.Absorcao"}} {{localize "SHINOBI.Atual"}}" />
         </label>
-        <label>{{localize "SHINOBI.Maximo"}}
-          <input name="system.recursos.absorcao.max" type="number" step="1" value="{{system.recursos.absorcao.max}}" />
+        <label><span class="sr-only">{{localize "SHINOBI.Maximo"}}</span>
+          <input name="system.recursos.absorcao.max" type="number" step="1" value="{{system.recursos.absorcao.max}}" aria-label="{{localize "SHINOBI.Absorcao"}} {{localize "SHINOBI.Maximo"}}" />
         </label>
-      </div>
+      </span>
     </div>
+    {{/if}}
+    {{!-- v2.40.0 — Resumo de combate sempre visível (só leitura): CC/CD/ESQ/LM + iniciativa/deslocamento derivados. Rolar continua na Principal/HUD — aqui é o número à vista em qualquer aba. --}}
+    <div class="combate-resumo" aria-label="{{localize "SHINOBI.HabilidadesCombate"}}">
+      {{#each habilidadesResumo as |hab|}}
+      <span class="combate-chip" title="{{hab.nome}}"><span class="combate-chip-nome">{{hab.abrev}}</span><strong>{{hab.valor}}</strong></span>
+      {{/each}}
+      {{#if (ne iniciativaBonus null)}}<span class="combate-chip" title="{{localize "SHINOBI.Iniciativa"}} (1d8 + {{iniciativaBonus}})"><span class="combate-chip-nome">{{localize "SHINOBI.Iniciativa"}}</span><strong>{{#if (gte iniciativaBonus 0)}}+{{/if}}{{iniciativaBonus}}</strong></span>{{/if}}
+      {{#if (ne deslocamento null)}}<span class="combate-chip" title="{{localize "SHINOBI.Deslocamento"}}"><span class="combate-chip-nome">{{localize "SHINOBI.Deslocamento"}}</span><strong>{{deslocamento}} m</strong></span>{{/if}}
+    </div>
+    {{#if system.derivados.exaustoChakraZero}}
+    <p class="faixa-vitalidade">{{localize "SHINOBI.ExaustoChakraZero"}}</p>
     {{/if}}
     {{!-- v2.26.2 — o recurso extra genérico saiu: só os recursos previstos nos livros (ps, pk, senjutsu, kujaku, jiongu) aparecem, junto à sua fonte. --}}
   </section>

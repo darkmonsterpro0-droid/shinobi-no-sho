@@ -1,0 +1,150 @@
+{{!-- templates/actor/principal.hbs — parte "principal" da ficha (v2.40.0: navegação nova, incremento 2 do plano de UX; é a antiga aba Atributos & Perícias reorganizada em 3 colunas — Atributos+Habilidades | Perícias (1ª metade) | Perícias (2ª metade)+Sociais — para ver tudo sem rolar em 920×700. Mesmos campos, names e data-actions de antes.) --}}
+  <section class="sheet-body tab principal {{tab.cssClass}}" data-group="primary" data-tab="principal" role="tabpanel">
+    {{!-- v2.17.0 — pontos restantes de Atributos/Perícias/Sociais (a tabela da aba Criação foi removida; os de Poderes ficam nas linhas de PP das abas Poderes e Aptidões). --}}
+    {{#if resumoCriacao}}
+    <p class="linha-pontos">{{localize "SHINOBI.Atributos"}}: {{resumoCriacao.pontosRestantes.atributos}} / {{resumoCriacao.pontosTotais.atributos}} {{localize "SHINOBI.Criacao.Restantes"}} · {{localize "SHINOBI.Pericias"}}: {{resumoCriacao.pontosRestantes.pericias}} / {{resumoCriacao.pontosTotais.pericias}} {{localize "SHINOBI.Criacao.Restantes"}} · {{localize "SHINOBI.Sociais"}}: {{resumoCriacao.pontosRestantes.sociais}} / {{resumoCriacao.pontosSociaisTotais}} {{localize "SHINOBI.Criacao.Restantes"}}</p>
+    {{/if}}
+    <div class="principal-colunas">
+      <div class="principal-coluna">
+        <h2>{{localize "SHINOBI.Atributos"}}</h2>
+        {{!-- v2.23.0 — Atributos densos: tabela única com colunas alinhadas — Atributo | Valor | Precisão | Outro | Resistência Maior | Máximo — como a planilha. Nenhum campo ou botão some: os mesmos names (system.atributos.<id>.valor/outro/resistenciaMaior) e o mesmo data-action rollAtributo. --}}
+        <table class="atributos-tabela" aria-label="{{localize "SHINOBI.Atributos"}}">
+          <thead>
+            <tr>
+              <th scope="col">{{localize "SHINOBI.Atributos"}}</th>
+              <th scope="col">Valor</th>
+              <th scope="col">{{localize "SHINOBI.Precisao"}}</th>
+              <th scope="col">{{localize "SHINOBI.Outro"}}</th>
+              <th scope="col">{{localize "SHINOBI.ResistenciaMaior"}}</th>
+              <th scope="col">{{localize "SHINOBI.Maximo"}}</th>
+            </tr>
+          </thead>
+          <tbody>
+            {{#each atributos as |atrib|}}
+            <tr>
+              <th scope="row"><button type="button" class="botao-rolar" data-action="rollAtributo" data-atributo="{{atrib.id}}" aria-label="Rolar {{atrib.nome}}">{{atrib.nome}} ({{atrib.abrev}})</button></th>
+              <td><input name="system.atributos.{{atrib.id}}.valor" type="number" min="0" step="1" value="{{atrib.valor}}" aria-label="Valor de {{atrib.nome}}" /></td>
+              <td class="atributo-precisao"><strong>{{atrib.precisao}}</strong></td>
+              <td><input name="system.atributos.{{atrib.id}}.outro" type="number" step="1" value="{{atrib.outro}}" aria-label="Outro de {{atrib.nome}}" /></td>
+              <td><input name="system.atributos.{{atrib.id}}.resistenciaMaior" type="checkbox" {{checked atrib.resistenciaMaior}} aria-label="Resistência Maior de {{atrib.nome}}" /></td>
+              <td class="atributo-limite"><strong>{{atrib.limite}}</strong></td>
+            </tr>
+            {{/each}}
+          </tbody>
+        </table>
+
+        <h2>{{localize "SHINOBI.HabilidadesCombate"}}</h2>
+        <ul class="habilidade-list">
+          {{#each habilidades as |hab|}}
+          <li class="habilidade">
+            <button type="button" class="botao-rolar" data-action="rollHabilidade" data-habilidade="{{hab.id}}" aria-label="Rolar {{hab.nome}}">{{hab.nome}} ({{hab.abrev}})</button>
+            <span class="pericia-total" title="Total"><strong>{{hab.valor}}</strong></span>
+            <label class="mini">Base
+              <input name="system.habilidades.{{hab.id}}.base" type="number" min="1" max="5" step="1" value="{{hab.base}}" aria-label="Base de {{hab.nome}}" />
+            </label>
+            <label class="mini">{{localize "SHINOBI.Outro"}}
+              <input name="system.habilidades.{{hab.id}}.outro" type="number" step="1" value="{{hab.outro}}" aria-label="Outro de {{hab.nome}}" />
+            </label>
+          </li>
+          {{/each}}
+        </ul>
+      </div>
+
+      <div class="principal-coluna">
+        <h2>{{localize "SHINOBI.Pericias"}}</h2>
+        {{!-- v2.29.0 — Perícias agrupadas por atributo (Força, Destreza,
+          Agilidade, Percepção, Inteligência; Vigor e Espírito não têm
+          perícias). v2.40.0 — grupos repartidos em duas colunas
+          (gruposPericiasA/B, ver _prepararPrincipal). --}}
+        {{#each gruposPericiasA as |grupo|}}
+        <h3>{{grupo.nome}}</h3>
+        <ul class="pericia-list">
+          {{#each grupo.pericias as |per|}}
+          <li class="pericia">
+            <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
+            <span class="pericia-total" title="Total"><strong>{{per.valor}}</strong></span>
+            {{#unless ../../eInvocacao}}
+            <label class="mini">Pts
+              <input name="system.pericias.{{per.id}}.pontos" type="number" min="0" step="1" value="{{per.pontos}}" aria-label="Pontos de {{per.nome}}" />
+            </label>
+            {{/unless}}
+            <label class="mini">{{localize "SHINOBI.Outro"}}
+              <input name="system.pericias.{{per.id}}.outro" type="number" step="1" value="{{per.outro}}" aria-label="Outro de {{per.nome}}" />
+            </label>
+          </li>
+          {{/each}}
+        </ul>
+        {{/each}}
+      </div>
+
+      <div class="principal-coluna">
+        {{#each gruposPericiasB as |grupo|}}
+        <h3 class="principal-continuacao">{{grupo.nome}}</h3>
+        <ul class="pericia-list">
+          {{#each grupo.pericias as |per|}}
+          <li class="pericia">
+            <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
+            <span class="pericia-total" title="Total"><strong>{{per.valor}}</strong></span>
+            {{#unless ../../eInvocacao}}
+            <label class="mini">Pts
+              <input name="system.pericias.{{per.id}}.pontos" type="number" min="0" step="1" value="{{per.pontos}}" aria-label="Pontos de {{per.nome}}" />
+            </label>
+            {{/unless}}
+            <label class="mini">{{localize "SHINOBI.Outro"}}
+              <input name="system.pericias.{{per.id}}.outro" type="number" step="1" value="{{per.outro}}" aria-label="Outro de {{per.nome}}" />
+            </label>
+          </li>
+          {{/each}}
+        </ul>
+        {{/each}}
+
+        {{#unless eInvocacao}}
+        {{#if yinYangAtivo}}
+        <h2>{{localize "SHINOBI.SociaisYinYang"}}</h2>
+        <ul class="social-list">
+          {{#each sociaisYinYang as |soc|}}
+          <li class="social">
+            <span>{{soc.nome}}</span>
+            <label><span class="sr-only">{{soc.nome}}</span>
+              <input name="system.sociais.{{soc.id}}.valor" type="number" min="0" step="1" value="{{soc.valor}}" />
+            </label>
+          </li>
+          {{/each}}
+        </ul>
+        <h3>{{localize "SHINOBI.AcoesSociais"}}</h3>
+        <ul class="social-list">
+          {{#each acoesSociaisYinYang as |a|}}
+          <li class="social">
+            <button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="Rolar {{a.nome}}">{{a.nome}}</button>
+            <span class="valor">{{a.valor}}</span>
+            <span class="ajuda">{{a.fonte}}</span>
+          </li>
+          {{/each}}
+        </ul>
+        {{else}}
+        <h2>{{localize "SHINOBI.Sociais"}}</h2>
+        <ul class="social-list">
+          {{#each sociais as |soc|}}
+          <li class="social">
+            <span>{{soc.nome}}</span>
+            <label><span class="sr-only">{{soc.nome}}</span>
+              <input name="system.sociais.{{soc.id}}.valor" type="number" min="0" step="1" value="{{soc.valor}}" />
+            </label>
+          </li>
+          {{/each}}
+        </ul>
+        <h3>{{localize "SHINOBI.TestesSociais"}}</h3>
+        <ul class="social-list">
+          {{#each testesSociais as |t|}}
+          <li class="social">
+            <button type="button" data-action="rollSocial" data-social="{{t.id}}" aria-label="Rolar {{t.nome}}">{{t.nome}}</button>
+            <span class="valor">{{t.valor}}</span>
+            <span class="ajuda">{{t.formula}}</span>
+          </li>
+          {{/each}}
+        </ul>
+        {{/if}}
+        {{/unless}}
+      </div>
+    </div>
+  </section>
