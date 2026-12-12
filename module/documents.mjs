@@ -1334,7 +1334,7 @@ export class ShinobiActor extends Actor {
    * defesa válida: sucesso automático, resolvido direto, sem prompt
    * (LB p. 250).
    * @param {string} habilidadeId "cc" | "cd"
-   * @param {object} opts as de rollAtaque + { defensor, flanqueando, area } (v2.31.0 — `area` vem de `usar()` via `efeitoEmArea`; o fluxo também é a entrada dos ataques de técnica/poder com alvo mirado; v2.32.0 — `investida`/`manobraEspecialId`/`bonusDefesaTamanho` vêm da Investida: Golpear e Atropelar/Derrubar/Empurrar com alvo mirado)
+   * @param {object} opts as de rollAtaque + { defensor, flanqueando, area } (v2.31.0 — `area` vem de `usar()` via `efeitoEmArea`; o fluxo também é a entrada dos ataques de técnica/poder com alvo mirado; v2.32.0 — `investida`/`manobraEspecialId`/`bonusDefesaTamanho` vêm da Investida: Golpear e Atropelar/Derrubar/Empurrar com alvo mirado; v2.33.0 — as mesmas flags vêm das manobras especiais sem Investida: Agarrar/Desarmar/Derrubar/Empurrar como ação padrão, mais `manobraDanoArma` e as aptidões agressivas para o efeito)
    */
   async iniciarFluxoAtaqueDefesa(habilidadeId, opts = {}) {
     const defensor = opts.defensor ?? null;
@@ -1352,11 +1352,16 @@ export class ShinobiActor extends Actor {
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).");
     }
     const secaoAliados = this._secaoDefesaAliado(defensor);
+    // v2.33.0 — a anotação da manobra especial vale com ou sem
+    // Investida (LB p. 267–268); sem Investida, ela é a ação padrão.
+    const anotacaoInvestidaManobra = opts.investida
+      ? `; Investida (LB p. 263–264)${opts.manobraEspecialId ? " — manobra especial (CC −2, LB p. 267–268)" : ""}`
+      : opts.manobraEspecialId ? "; manobra especial (CC −2, LB p. 267–268), ação padrão" : "";
     const msg = await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: defensor }),
       flavor: `${this.name} ataca ${defensor.name} — escolha a defesa`,
-      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}${opts.area ? "; ataque em área — Bloqueio impossível (LB p. 86)" : ""}${opts.investida ? `; Investida (LB p. 263–264)${opts.manobraEspecialId ? " — manobra especial (CC −2, LB p. 267–268)" : ""}` : ""}). O defensor (ou o mestre por ele) escolhe a defesa — o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p><ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
-      flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: { atacanteId: this.id, defensorId: defensor.id, habilidadeId, ataque: { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", area: !!opts.area, camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta, investida: !!opts.investida, manobraEspecialId: opts.manobraEspecialId ?? null, bonusDefesaTamanho: Math.max(0, Number(opts.bonusDefesaTamanho) || 0) }, flanqueando: !!opts.flanqueando, resolvido: false } } },
+      content: `<p><strong>${this.name}</strong> ataca <strong>${defensor.name}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}${opts.area ? "; ataque em área — Bloqueio impossível (LB p. 86)" : ""}${anotacaoInvestidaManobra}). O defensor (ou o mestre por ele) escolhe a defesa — o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p><ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
+      flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: { atacanteId: this.id, defensorId: defensor.id, habilidadeId, ataque: { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", area: !!opts.area, camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta, investida: !!opts.investida, manobraEspecialId: opts.manobraEspecialId ?? null, bonusDefesaTamanho: Math.max(0, Number(opts.bonusDefesaTamanho) || 0), manobraDanoArma: Number(opts.manobraDanoArma) || 0, agarrarAgressivo: !!opts.agarrarAgressivo, desarmeAgressivo: !!opts.desarmeAgressivo }, flanqueando: !!opts.flanqueando, resolvido: false } } },
       messageMode: "public"
     });
     return { fluxo: true, mensagemId: msg?.id ?? null };
@@ -1549,51 +1554,75 @@ export class ShinobiActor extends Actor {
   }
 
   /**
-   * v2.32.0 — Efeito da manobra especial da Investida no resultado do
-   * fluxo (Atropelar/Derrubar/Empurrar, LB p. 267–268): a manobra não
-   * causa dano — o desfecho é o efeito, conforme quem venceu e qual
-   * defesa foi usada. Vitória do ataque: Atropelar derruba (Caído) e
-   * o atacante avança; Derrubar derruba (Caído, queda sem dano);
-   * Empurrar empurra 1 m + 1 m por 4 de diferença e o atacante
-   * avança junto. Atropelar vencido por Esquiva/Antecipar: o alvo sai
-   * da frente; vencido por Bloqueio: continua de pé e detém o avanço;
-   * outras defesas (Barreira/Repelir do aliado) aplicam os efeitos
-   * descritos nelas. Ajudar Aliado com sucesso: o aliado se interpõe
-   * e sofre o efeito no lugar do alvo (mesma leitura do dano, LB p.
-   * 267; GAS p. 87 — decisão registrada em DECISOES-AUTOMACAO.md).
+   * v2.32.0/v2.33.0 — Efeito da manobra especial no resultado do
+   * fluxo (LB p. 267–268): Atropelar/Derrubar/Empurrar da Investida
+   * e Agarrar/Desarmar/Derrubar/Empurrar como ação padrão. A manobra
+   * não causa dano por si só — o desfecho é o efeito, conforme quem
+   * venceu e qual defesa foi usada. Vitória do ataque: Agarrar deixa
+   * a vítima Impedida (com as regras de escapar/manter); Desarmar faz
+   * o item cair a 3 m + 1 m por 4 de diferença; Atropelar/Derrubar
+   * deixam Caído (Atropelar: o atacante avança); Empurrar empurra
+   * 1 m + 1 m por 4 de diferença e o atacante avança junto.
+   * Atropelar vencido por Esquiva/Antecipar: o alvo sai da frente;
+   * vencido por Bloqueio: continua de pé e detém o avanço; outras
+   * defesas (Barreira/Repelir do aliado) aplicam os efeitos descritos
+   * nelas. Nas demais manobras, defesa vencedora = nenhum efeito.
+   * Ajudar Aliado com sucesso: o aliado se interpõe e sofre o efeito
+   * no lugar do alvo (mesma leitura do dano, LB p. 267; GAS p. 87 —
+   * decisão registrada em DECISOES-AUTOMACAO.md). Agarrar Agressivo
+   * (GAS p. 31) e Desarme Agressivo (LB p. 70) espelham o caminho
+   * direto: o dano (base corporal × grau) é anotado no resultado
+   * para aplicação manual, sem entrar no danoFinal do fluxo.
    * Camuflagem que falha nega o efeito, como nega o dano (LB p. 273).
    * As condições são marcadas pelo jogador/mestre (o sistema não
    * marca sozinho, como no caminho direto).
-   * @returns {{html: string, aplicado: boolean, distancia: number|null}}
+   * @returns {{html: string, aplicado: boolean, distancia: number|null, danoAgressivo: number}}
    */
-  _efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca = 0, camuflagemFalhou = false, interposicao = false }) {
-    if (!manobraId) return { html: "", aplicado: false, distancia: null };
-    const nome = { atropelar: "Atropelar", derrubar: "Derrubar", empurrar: "Empurrar" }[manobraId] ?? "Manobra especial";
+  _efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca = 0, camuflagemFalhou = false, interposicao = false, grau = 1, danoArma = 0, agarrarAgressivo = false, desarmeAgressivo = false }) {
+    if (!manobraId) return { html: "", aplicado: false, distancia: null, danoAgressivo: 0 };
+    const nome = { agarrar: "Agarrar", atropelar: "Atropelar", derrubar: "Derrubar", desarmar: "Desarmar", empurrar: "Empurrar" }[manobraId] ?? "Manobra especial";
     if (camuflagemFalhou) {
-      return { html: `<p><strong>${nome}</strong> — a camuflagem fez o ataque errar na névoa: nenhum efeito (LB p. 273).</p>`, aplicado: false, distancia: null };
+      return { html: `<p><strong>${nome}</strong> — a camuflagem fez o ataque errar na névoa: nenhum efeito (LB p. 273).</p>`, aplicado: false, distancia: null, danoAgressivo: 0 };
     }
     if (vencedor === "ataque" || interposicao) {
       const quem = vitima?.name ?? defensor?.name ?? "o alvo";
       const interposto = interposicao ? ` ${quem} se interpôs pelo Ajudar Aliado e sofre o efeito no lugar de ${defensor.name} (LB p. 267; GAS p. 87).` : "";
+      const grauEfetivo = Math.max(1, Number(grau) || 1);
+      if (manobraId === "agarrar") {
+        const difs = difEscaparAgarrar(this.habilidade("cc"), this.atributo("for"));
+        const danoAgressivo = agarrarAgressivo ? this.danoBaseCorporal(Number(danoArma) || 0) * grauEfetivo : 0;
+        const agressivo = agarrarAgressivo
+          ? `<p><strong>Agarrar Agressivo</strong> (GAS p. 31): ${this.name} pode optar por causar dano igual ao ataque desarmado ou à arma usada — <strong>${danoAgressivo} de dano</strong> (dano base corporal × Grau ${grauEfetivo}). Optando pelo dano, ${quem} testa Vigor (Dif ${2 + this.habilidade("cc")}) para não ficar agarrado (o dano é causado normalmente).</p>`
+          : "";
+        return { html: `<p><strong>Agarrar</strong> — ${quem} fica <strong>Impedido</strong>: não pode se deslocar, ataque e defesa debilitados, sem Esquiva/Antecipar contra ataques de área (defesa fixa 9). Marque a condição Impedido em ${quem} (LB p. 267–268).${interposto}</p><p>Escapar: ação padrão, teste resistido de CC ou de Força, ou Escapar (Dif ${difs.porCC} por CC ou ${difs.porForca} por Força, à escolha do atacante). Manter: ação padrão por turno, mãos ocupadas, lento, arrasta a vítima; soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação (LB p. 267–268).</p>${agressivo}`, aplicado: true, distancia: null, danoAgressivo };
+      }
+      if (manobraId === "desarmar") {
+        const distancia = distanciaDesarme(Math.max(0, Number(diferenca) || 0));
+        const danoAgressivo = desarmeAgressivo ? this.danoBaseCorporal(Number(danoArma) || 0) * grauEfetivo : 0;
+        const agressivo = desarmeAgressivo
+          ? `<p><strong>Desarme Agressivo</strong> (LB p. 70): além de desarmar, causa <strong>${danoAgressivo} de dano</strong> em ${quem} (dano base corporal × Grau ${grauEfetivo}).</p>`
+          : "";
+        return { html: `<p><strong>Desarmar</strong> — o item de ${quem} cai a <strong>${distancia} m</strong> do portador (3 m + 1 m por 4 de diferença). Apanhar o item é uma ação parcial (LB p. 268).${interposto}</p>${agressivo}`, aplicado: true, distancia, danoAgressivo };
+      }
       if (manobraId === "atropelar") {
-        return { html: `<p><strong>Atropelar</strong> — ${quem} cai (Caído) e ${this.name} avança. Marque a condição Caído em ${quem} (LB p. 268).${interposto}</p>`, aplicado: true, distancia: null };
+        return { html: `<p><strong>Atropelar</strong> — ${quem} cai (Caído) e ${this.name} avança. Marque a condição Caído em ${quem} (LB p. 268).${interposto}</p>`, aplicado: true, distancia: null, danoAgressivo: 0 };
       }
       if (manobraId === "derrubar") {
-        return { html: `<p><strong>Derrubar</strong> — ${quem} cai (Caído). Marque a condição Caído em ${quem}. A queda normalmente não causa dano (LB p. 268).${interposto}</p>`, aplicado: true, distancia: null };
+        return { html: `<p><strong>Derrubar</strong> — ${quem} cai (Caído). Marque a condição Caído em ${quem}. A queda normalmente não causa dano (LB p. 268).${interposto}</p>`, aplicado: true, distancia: null, danoAgressivo: 0 };
       }
       const distancia = distanciaEmpurrar(Math.max(0, Number(diferenca) || 0));
-      return { html: `<p><strong>Empurrar</strong> — ${quem} é empurrado <strong>${distancia} m</strong> (1 m + 1 m por 4 de diferença). ${this.name} deve avançar junto, até o limite do deslocamento (LB p. 268).${interposto}</p>`, aplicado: true, distancia };
+      return { html: `<p><strong>Empurrar</strong> — ${quem} é empurrado <strong>${distancia} m</strong> (1 m + 1 m por 4 de diferença). ${this.name} deve avançar junto, até o limite do deslocamento (LB p. 268).${interposto}</p>`, aplicado: true, distancia, danoAgressivo: 0 };
     }
     if (manobraId === "atropelar") {
       if (escolha === "esquiva" || escolha === "antecipar") {
-        return { html: `<p><strong>Atropelar</strong> — ${defensor.name} saiu da frente com ${escolha === "esquiva" ? "Esquiva" : "Antecipar"} e evita a manobra (LB p. 268).</p>`, aplicado: false, distancia: null };
+        return { html: `<p><strong>Atropelar</strong> — ${defensor.name} saiu da frente com ${escolha === "esquiva" ? "Esquiva" : "Antecipar"} e evita a manobra (LB p. 268).</p>`, aplicado: false, distancia: null, danoAgressivo: 0 };
       }
       if (escolha === "bloqueio") {
-        return { html: `<p><strong>Atropelar</strong> — ${defensor.name} venceu com Bloqueio: continua de pé e detém o avanço de ${this.name} (LB p. 268).</p>`, aplicado: false, distancia: null };
+        return { html: `<p><strong>Atropelar</strong> — ${defensor.name} venceu com Bloqueio: continua de pé e detém o avanço de ${this.name} (LB p. 268).</p>`, aplicado: false, distancia: null, danoAgressivo: 0 };
       }
-      return { html: `<p><strong>Atropelar</strong> — a defesa venceu; outras defesas aplicam os efeitos descritos nelas (LB p. 268) — confirme com o mestre.</p>`, aplicado: false, distancia: null };
+      return { html: `<p><strong>Atropelar</strong> — a defesa venceu; outras defesas aplicam os efeitos descritos nelas (LB p. 268) — confirme com o mestre.</p>`, aplicado: false, distancia: null, danoAgressivo: 0 };
     }
-    return { html: `<p><strong>${nome}</strong> — a defesa se sustenta: nenhum efeito (LB p. 267–268).</p>`, aplicado: false, distancia: null };
+    return { html: `<p><strong>${nome}</strong> — a defesa se sustenta: nenhum efeito (LB p. 267–268).</p>`, aplicado: false, distancia: null, danoAgressivo: 0 };
   }
 
   /**
@@ -1617,7 +1646,7 @@ export class ShinobiActor extends Actor {
     let notaCamuflagem = "";
     let linhaAbsorcao = "";
     let linhaInterpor = "";
-    // v2.32.0 — manobra especial da Investida: sem dano para absorver
+    // v2.32.0/v2.33.0 — manobra especial (Investida ou ação padrão): sem dano para absorver
     // ou interpor — o desfecho é o efeito (ver _efeitoManobraEspecialFluxo).
     const manobraId = ataque.manobraEspecialId ?? null;
     if (!manobraId && vencedor === "defesa" && !atk.res.erroCritico && (escolha === "barreira" || escolha === "repelir")) {
@@ -1648,7 +1677,7 @@ export class ShinobiActor extends Actor {
     // Empurrar usa a Dif de Esquiva do alvo — mesma conta do caminho
     // direto (rollManobraEspecial compara com a Dif do alvo).
     const diferenca = def ? atk.total - def.total : atk.total - (defensor.difDefesaContra(this, habilidadeId) + Math.max(0, Number(ataque.bonusDefesaTamanho) || 0) + ((fluxo.flanqueando && habilidadeId === "cc") ? -1 : 0));
-    const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca, camuflagemFalhou, interposicao });
+    const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca, camuflagemFalhou, interposicao, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
     const linhaDano = manobraId ? efeito.html : dano.danoFinal > 0 ? `<p>Dano base ${dano.danoBaseEfetivo} × ${dano.grauTexto} = <strong>${dano.danoFinal}</strong> de dano em ${vitima.name}.</p>` : `<p>A defesa de aliado se sustenta — nenhum dano.</p>`;
     const defesaNota = (dano.criticoEfetivo && !manobraId) ? `<p>O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258).</p>` : "";
     const criticoEsp = (dano.criticoEfetivo && !manobraId) ? this._notaCriticoEspecializado(ataque.tipoDano ?? "", ataque.danoBase ?? 0) : "";
@@ -1663,7 +1692,7 @@ export class ShinobiActor extends Actor {
       flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal: dano.danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", grauMinimo: dano.grauMinimo, atacanteId: this.id, tecnicaEficienteUsada: false, fluxo: true, investida: !!ataque.investida, manobraEspecialId: manobraId } },
       messageMode: "public"
     });
-    return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo, manobraEspecialId: manobraId, efeitoManobraAplicado: efeito.aplicado, diferenca };
+    return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo, manobraEspecialId: manobraId, efeitoManobraAplicado: efeito.aplicado, danoManobraAgressiva: efeito.danoAgressivo ?? 0, diferenca };
   }
 
   /**
@@ -1693,7 +1722,7 @@ export class ShinobiActor extends Actor {
     const rolarDefesa = async () => {
       const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!fluxo.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area });
       if (!validacao.valida) return { invalidada: true, motivo: validacao.motivo };
-      // v2.32.0 — alvo maior contra manobra especial: +1 na defesa
+      // v2.32.0/v2.33.0 — alvo maior contra manobra especial: +1 na defesa
       // por categoria acima (LB p. 267–268), na Dif e no resistido.
       const bonusTamanho = Math.max(0, Number(ataque.bonusDefesaTamanho) || 0);
       if (escolha === "esquiva") {
@@ -1812,7 +1841,7 @@ export class ShinobiActor extends Actor {
     let dano = { danoFinal: 0, grauEfetivo: 0, grauBase: atk.res.grau, criticoEfetivo: false, danoBaseEfetivo: 0, base: preparo.base, grauTexto: `Grau ${atk.res.grau}`, notaCriticoAtemi: "", pisoAplicado: false, grauMinimo: 0 };
     let notaCamuflagem = "";
     let camuflagemFalhou = false;
-    // v2.32.0 — manobra especial da Investida: o desfecho é o efeito
+    // v2.32.0/v2.33.0 — manobra especial (Investida ou ação padrão): o desfecho é o efeito
     // (Caído/empurrão/avanço), não dano — ver _efeitoManobraEspecialFluxo.
     const manobraId = ataque.manobraEspecialId ?? null;
     if (acertou) {
@@ -1827,7 +1856,7 @@ export class ShinobiActor extends Actor {
     const linhaAtaque = `<p>Ataque: 2d8 + ${preparo.precisao} = <strong>${atk.total}</strong> (dados ${atk.res.dados})${atk.res.critico ? " — acerto crítico" : ""}${atk.res.erroCritico ? " — erro crítico" : ""}.</p>`;
     const linhaDefesa = semDefesa ? `<p>Sem defesa — ${motivo}</p>` : def ? `<p>Defesa (${rotuloDefesa}): ${def.dif != null ? `Dif ${def.dif}` : `2d8 + ${def.precisao} = <strong>${def.total}</strong> (dados ${def.res.dados})${def.res.critico ? " — acerto crítico" : ""}${def.res.erroCritico ? " — erro crítico" : ""}`}.</p>` : `<p>Defesa (${rotuloDefesa}): sem teste — ${motivo}</p>`;
     const diferenca = def ? atk.total - def.total : atk.total - (defensor.difDefesaContra(this, habilidadeId) + Math.max(0, Number(ataque.bonusDefesaTamanho) || 0) + ((fluxo.flanqueando && habilidadeId === "cc") ? -1 : 0));
-    const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima: defensor, escolha, vencedor, diferenca, camuflagemFalhou });
+    const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima: defensor, escolha, vencedor, diferenca, camuflagemFalhou, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
     const linhaDano = manobraId ? efeito.html : acertou ? `<p>Dano base ${dano.base} × ${dano.grauTexto} = <strong>${dano.danoFinal}</strong> de dano.</p>` : `<p>A defesa se sustenta — nenhum dano.</p>`;
     const desapareceu = desaparecer && vencedor === "defesa";
     const linhaDesaparecer = desapareceu ? `<p>Desaparecer (Hiraishin, LB p. 246): a defesa foi bem-sucedida — o defensor pode usar sua ação parcial ou de movimento para se deslocar para qualquer ponto com um selo jutsu-shiki (mova o token manualmente).</p>` : "";
@@ -1847,7 +1876,7 @@ export class ShinobiActor extends Actor {
       flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal: dano.danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", grauMinimo: dano.grauMinimo, atacanteId: this.id, tecnicaEficienteUsada: false, fluxo: true, investida: !!ataque.investida, manobraEspecialId: manobraId } },
       messageMode: "public"
     });
-    return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo, manobraEspecialId: manobraId, efeitoManobraAplicado: efeito.aplicado, diferenca };
+    return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo, manobraEspecialId: manobraId, efeitoManobraAplicado: efeito.aplicado, danoManobraAgressiva: efeito.danoAgressivo ?? 0, diferenca };
   }
 
   /**
@@ -8192,9 +8221,12 @@ export class ShinobiActor extends Actor {
    * manobra (ajusteManobraEspecial). Atropelar só existe com Investida.
    * v2.32.0 — com Investida E alvo mirado, Atropelar/Derrubar/Empurrar
    * passam pelo fluxo ataque-vs-defesa (prompt antes de rolar, LB p.
-   * 256; efeito resolvido em _efeitoManobraEspecialFluxo). Sem
-   * Investida, as manobras especiais continuam diretas nesta versão
-   * (incremento próprio depois); sem alvo, idem.
+   * 256; efeito resolvido em _efeitoManobraEspecialFluxo).
+   * v2.33.0 — sem Investida, Agarrar/Desarmar/Derrubar/Empurrar como
+   * ação padrão também passam pelo fluxo quando há alvo mirado
+   * (defesas do alvo + defesa de aliado; Defender com Técnica segue
+   * inválido, pois manobra especial não é poder, LB p. 266–267).
+   * Sem alvo — ou alvo de outro sistema — a rolagem direta continua.
    */
   async rollManobraEspecial(id, { armaId = "", armaPermite = false, espadaLeveMediana = false, investida = false, bonusInvestida = 1, flanqueando = false, tamanhoAlvo = 0, defesaAlvo = "esquiva", notaExtra = "", camuflagem = null } = {}) {
     const detalhes = manobraPorId(id);
@@ -8233,31 +8265,38 @@ export class ShinobiActor extends Actor {
     const bunbun = this.modoAtivo("bunbunBaika") && ["atropelar", "empurrar", "agarrar", "derrubar"].includes(id);
     const bonusPrecisao = ajuste.ajuste + (investida ? bonusInvestida : 0) + (bunbun ? 1 : 0);
     const notaManobra = `${ajuste.nota}${investida ? " Investida: +1 de precisão (LB p. 263–264)." : ""}${flanqueando ? " Flanqueando: −1 na defesa do alvo (LB p. 263)." : ""}${tamanhoAlvo > 0 ? ` Alvo maior: +${tamanhoAlvo} na defesa (LB p. 267–268).` : ""}${bunbun ? " Bunbun Baika (LB p. 152–153): +1 de precisão; o efeito se encerra após este uso." : ""}${notaExtra ? ` ${notaExtra}` : ""}`;
-    // v2.32.0 — Investida com alvo mirado: fluxo ataque-vs-defesa. O
+    // v2.32.0/v2.33.0 — manobra especial com alvo mirado: fluxo
+    // ataque-vs-defesa, com Investida (Atropelar/Derrubar/Empurrar)
+    // ou como ação padrão (Agarrar/Desarmar/Derrubar/Empurrar). O
     // bônus de tamanho do alvo entra na defesa dele (Dif/teste), não
     // no teste do aliado que defende por ele (é a defesa do alvo
-    // maior, LB p. 267–268 — como o −1 de Flanquear, v2.30.0).
-    if (investida) {
-      const defensor = this._defensorFluxoMirado();
-      if (defensor) {
-        return this.iniciarFluxoAtaqueDefesa("cc", {
-          difAlvo,
-          danoBase: 0,
-          label: `${detalhes.nome} (manobra especial)`,
-          categoria: arma ? (arma.system?.categoria ?? "") : "desarmado",
-          bonusPrecisao,
-          camuflagem,
-          armaNome: arma ? arma.name : "",
-          desarmado: !arma,
-          ehManobraEspecial: true,
-          nota: notaManobra,
-          defensor,
-          flanqueando,
-          investida: true,
-          manobraEspecialId: id,
-          bonusDefesaTamanho: Math.max(0, tamanhoAlvo)
-        });
-      }
+    // maior, LB p. 267–268 — como o −1 de Flanquear, v2.30.0). As
+    // aptidões agressivas e o dano da arma vão nas flags para o
+    // efeito no resultado espelhar o caminho direto.
+    const defensor = this._defensorFluxoMirado();
+    // Ataque Pesado automático (Hachimon, LB p. 207) pula o prompt:
+    // fica no caminho direto, que posta o efeito da manobra.
+    if (defensor && !this.temAtaquePesadoAutomatico()) {
+      return this.iniciarFluxoAtaqueDefesa("cc", {
+        difAlvo,
+        danoBase: 0,
+        label: `${detalhes.nome} (manobra especial)`,
+        categoria: arma ? (arma.system?.categoria ?? "") : "desarmado",
+        bonusPrecisao,
+        camuflagem,
+        armaNome: arma ? arma.name : "",
+        desarmado: !arma,
+        ehManobraEspecial: true,
+        nota: notaManobra,
+        defensor,
+        flanqueando,
+        investida: !!investida,
+        manobraEspecialId: id,
+        bonusDefesaTamanho: Math.max(0, tamanhoAlvo),
+        manobraDanoArma: arma?.system?.danoArma ?? 0,
+        agarrarAgressivo: this.temAptidao("agarrarAgressivo"),
+        desarmeAgressivo: this.temAptidao("desarmeAgressivo")
+      });
     }
     const resultado = await this.rollAtaque("cc", {
       difAlvo,
@@ -8298,13 +8337,13 @@ export class ShinobiActor extends Actor {
     let efeito = "";
     if (id === "agarrar") {
       const difs = difEscaparAgarrar(this.habilidade("cc"), this.atributo("for"));
-      // v2.9.0 — Agarrar Agressivo (GAS p. 34): ao realizar o agarrão,
+      // v2.9.0 — Agarrar Agressivo (GAS p. 31): ao realizar o agarrão,
       // pode optar por causar dano igual ao ataque desarmado ou à arma
       // usada; optando, a vítima testa Vigor (Dif 2 + CC do atacante)
       // para não ficar agarrada (o dano é causado normalmente).
       const danoAgarrar = this.danoBaseCorporal(arma?.system?.danoArma ?? 0) * resultado.grau;
       const agarrarAgressivo = this.temAptidao("agarrarAgressivo")
-        ? `<p><strong>Agarrar Agressivo</strong> (GAS p. 34): você pode optar por causar dano igual ao ataque desarmado ou à arma usada — <strong>${danoAgarrar} de dano base × Grau ${resultado.grau}</strong>. Optando pelo dano, a vítima testa Vigor (Dif ${2 + this.habilidade("cc")}) para não ficar agarrada (o dano é causado normalmente).</p>`
+        ? `<p><strong>Agarrar Agressivo</strong> (GAS p. 31): você pode optar por causar dano igual ao ataque desarmado ou à arma usada — <strong>${danoAgarrar} de dano base × Grau ${resultado.grau}</strong>. Optando pelo dano, a vítima testa Vigor (Dif ${2 + this.habilidade("cc")}) para não ficar agarrada (o dano é causado normalmente).</p>`
         : "";
       efeito = `<p><strong>Agarrar</strong> — a vítima fica <strong>Impedida</strong>: não pode se deslocar, ataque e defesa debilitados, sem Esquiva/Antecipar contra ataques de área (defesa fixa 9). Marque a condição Impedido na vítima.</p><p>Escapar: ação padrão, teste resistido de CC ou de Força, ou Escapar (Dif ${difs.porCC} por CC ou ${difs.porForca} por Força, à escolha do atacante). Manter: ação padrão por turno, mãos ocupadas, lento, arrasta a vítima; soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação (LB p. 267–268).</p>${agarrarAgressivo}`;
     } else if (id === "atropelar") {

@@ -2563,7 +2563,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       if (this.#vetado({ tipo: "manobra", id }, this._flagsAptidoes())) return;
     }
-    await actor.rollManobraEspecial(id, c);
+    // v2.33.0 — sem Investida, a manobra especial com alvo mirado
+    // entra no fluxo ataque-vs-defesa (rollManobraEspecial roteia);
+    // a camuflagem do alvo vale como nos outros ataques corporais
+    // (LB p. 273) e névoa total sem localizar bloqueia.
+    const cam = this._camuflagemParaAtaque();
+    if (cam.bloqueado) { ui.notifications.warn(cam.motivo); return; }
+    await actor.rollManobraEspecial(id, { ...c, camuflagem: cam.camuflagem });
     this.render({ parts: ["manobras"] });
   }
 

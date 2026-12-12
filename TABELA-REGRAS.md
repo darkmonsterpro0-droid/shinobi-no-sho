@@ -138,6 +138,24 @@ livros ou na planilha — ver TODO no README.
 | Hiraishin — Ni no Dan / Dörai | Técnicas separadas — NÃO entram na v2.29.0 | LB p. 246–247 | Não implementado |
 | Ajudar Aliado | Teste de LM ou Esquiva (2d8 + Esquiva) + ação padrão — ver seção v2.30.0 | LB p. 267; GAS p. 87 | `documents.mjs` (`validarDefesaAliada`, `_executarFluxoDefesaAliado`); fluxo v2.30.0 |
 
+## v2.33.0 — Manobras especiais sem Investida no fluxo ataque-vs-defesa
+
+| Campo | Fórmula / regra | Livro + página | Onde está no código |
+|---|---|---|---|
+| Manobra especial sem Investida com alvo mirado | Agarrar/Desarmar/Derrubar/Empurrar (ação padrão) com alvo mirado (ator do sistema) postam o prompt de defesa antes de rolar; sem alvo (ou alvo de outro sistema), rolagem direta como antes. O Guia Avançado não revisa as manobras especiais em si | LB p. 249–250, 255–256, 267–268 | `documents.mjs` (`rollManobraEspecial`, `_defensorFluxoMirado`, `iniciarFluxoAtaqueDefesa`); `combat-hud.mjs` (`#onManobraEspecial`) |
+| Manobra especial (regra) | Ação padrão, teste de CC −2 contra a defesa do alvo, que tem direito a defesa; exceções do −2: Lutador (desarmado), Guerreiro (categoria), Espadachim (espada leve/mediana, exceto Agarrar), arma que permite | LB p. 267–268 | `documents.mjs` (`rollManobraEspecial`); `config.mjs` (`ajusteManobraEspecial`) |
+| Agarrar no fluxo | Exige mãos livres ou arma que permita. Vitória: vítima Impedida (sem deslocar, ataque/defesa debilitados, sem Esquiva/Antecipar contra área, defesa fixa 9). Escapar: ação padrão, CC ou Força resistidos, ou Escapar Dif 4 + CC / 7 + Força. Manter: ação padrão, mãos ocupadas, lento, arrasta; soltar é ação livre; dano ao manter dá escape como reação | LB p. 267–268 | `documents.mjs` (`_efeitoManobraEspecialFluxo`); `config.mjs` (`difEscaparAgarrar`) |
+| Desarmar no fluxo | Vitória: o item cai a 3 m + 1 m por 4 de diferença entre o teste de acerto e a defesa; apanhar é ação parcial | LB p. 268 | `documents.mjs` (`_efeitoManobraEspecialFluxo`); `config.mjs` (`distanciaDesarme`) |
+| Derrubar/Empurrar sem Investida | Derrubar: alvo Caído, queda normalmente sem dano. Empurrar: 1 m + 1 m por 4 de diferença; atacante avança junto até o limite do deslocamento. Sem teste de defesa (crítico/sem defesa), a diferença usa a Dif de Esquiva do alvo | LB p. 268 | `documents.mjs` (`_efeitoManobraEspecialFluxo`, postagens do fluxo); `config.mjs` (`distanciaEmpurrar`) |
+| Agarrar Agressivo | Ao agarrar, pode optar por dano igual ao ataque desarmado ou à arma usada (base corporal × grau); optando, a vítima testa Vigor Dif 2 + CC do atacante para não ficar agarrada (dano causado normalmente). Anotado no resultado, aplicação manual | GAS p. 31 | `documents.mjs` (flags `agarrarAgressivo`/`manobraDanoArma`, `_efeitoManobraEspecialFluxo`) |
+| Desarme Agressivo | Ao desarmar, além de desarmar, causa dano (base corporal × grau). Anotado no resultado, aplicação manual | LB p. 70 | `documents.mjs` (flags `desarmeAgressivo`/`manobraDanoArma`, `_efeitoManobraEspecialFluxo`) |
+| Alvo maior contra manobra | +1 de precisão na defesa do alvo por categoria de tamanho acima do atacante — na Dif da Esquiva e no teste resistido; não entra no teste do aliado | LB p. 267–268 | `documents.mjs` (`bonusDefesaTamanho` nas flags, `_opcoesDefesaPrompt`, `_resolverConfronto`) |
+| Defender com Técnica vs manobra | Inválido — só vale contra o uso de um poder inimigo | LB p. 266–267 | `documents.mjs` (`validarDefesa`) |
+| Defesa de aliado na manobra | Barreira/Repelir/Ajudar Aliado no prompt; chakra pago antes; se falhar, novo prompt reutilizando o rolamento; Ajudar Aliado com sucesso sofre o efeito no lugar do alvo (Impedido, item caído, Caído ou empurrão) | LB p. 256, 266–267; GAS p. 87 | `documents.mjs` (`_secaoDefesaAliado`, `_executarFluxoDefesaAliado`, `_efeitoManobraEspecialFluxo`) |
+| Camuflagem na manobra sem Investida | HUD calcula a camuflagem; névoa total sem localizar bloqueia; após o acerto, 1d8 de erro (parcial ≤ 2, total ≤ 4) — falhou, o efeito é negado como o dano; crítico dispensa | LB p. 273 | `combat-hud.mjs` (`#onManobraEspecial`); `documents.mjs` (`_rolarCamuflagem`, postagens do fluxo) |
+| Crítico/erro crítico/empate na manobra | Crítico 15–16 sem defesa (sem Sangrando, sem dano letal; sem re-rolagem de grau — Técnica Eficiente é só técnica); erro crítico 2–3 falha sempre; empate re-rola (teto 5), depois o mestre decide sem efeito | LB p. 249–250, 258; LB p. 74 | `documents.mjs` (`_resolverConfronto`, postagens do fluxo) |
+| Derrubar Agressivo / Arremessar / Roubar | Aptidões que modificam Derrubar/Desarmar — sem automação no efeito, como no caminho direto | LB p. 70; GAS p. 31–32, 35–36 | Não implementado (TODO) |
+
 ## v2.32.0 — Investida no fluxo ataque-vs-defesa
 
 | Campo | Fórmula / regra | Livro + página | Onde está no código |
