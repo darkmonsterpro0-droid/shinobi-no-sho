@@ -1078,7 +1078,7 @@ export class ShinobiActor extends Actor {
    * @param {ShinobiActor} atacante o ator que ataca.
    * @param {"esquiva"|"bloqueio"|"antecipar"|"tecnica"} tipo a defesa.
    * @param {object} opts { habilidadeId: "cc"|"cd", poder: string|null, flanqueando: bool, categoria: string (categoria da arma do atacante), area: bool (v2.31.0 — ataque em área: Bloqueio impossível, LB p. 86) }
-   * @returns {{valida: boolean, motivo?: string, bonusPrecisao?: number}}
+   * @returns {{valida: boolean, motivo?: string, bonusPrecisao?: number, difFixa?: number, notaArea?: string}}
    * Regras (LB p. 255–256, 263, 266–267): indefeso não pode se
    * defender; Bloqueio exige algo em mãos capaz de bloquear
    * (impossível desarmado, mesmo com manopla), é impossível contra
@@ -1089,12 +1089,30 @@ export class ShinobiActor extends Actor {
    * com técnica defensiva disponível. Esquiva e Antecipar são sempre
    * válidas aqui (Esquiva sem teste, Dif 9 + ESQ; Antecipar é reação
    * e vale mesmo desprevenido — LB p. 266–267).
+   * v2.35.0 — contra ataque em área (opts.area), as condições do
+   * alvo modificam a defesa (LB p. 86–87; condições LB p. 276–278):
+   * agarrado/impedido (ou outra condição que limite ou impeça o
+   * deslocamento) não pode usar Antecipar e a Esquiva tem valor fixo
+   * igual a 9 ("defesa fixa igual a 9"); caído recebe −3 de precisão
+   * em Esquiva e no teste de Antecipar — e nas reações de defesa
+   * contra área em geral (Defender com Técnica incluído, leitura da
+   * condição Caído). As condições são as marcadas no ator (status
+   * sns-*); fora de área, nada muda nesta versão.
    */
   validarDefesa(atacante, tipo, opts = {}) {
     if (this._condicaoAtiva("indefeso")) {
       return { valida: false, motivo: "Indefeso: o personagem não pode se defender — os ataques contra ele são sucessos automáticos (LB p. 250)." };
     }
-    if (tipo === "esquiva") return { valida: true };
+    // v2.35.0 — modificadores de defesa contra área pelas condições
+    // do alvo (LB p. 86–87, 276–278). Agarrado fica impedido (LB p.
+    // 276); os dois ids contam, pois o jogador pode marcar só um.
+    const semDeslocar = !!opts.area && (this._condicaoAtiva("agarrado") || this._condicaoAtiva("impedido"));
+    const caidoArea = !!opts.area && this._condicaoAtiva("caido");
+    if (tipo === "esquiva") {
+      if (semDeslocar) return { valida: true, difFixa: 9, notaArea: "alvo agarrado/impedido contra área: Esquiva com valor fixo 9 (LB p. 86–87, 278)" };
+      if (caidoArea) return { valida: true, bonusPrecisao: -3, notaArea: "alvo caído contra área: −3 de precisão em Esquiva (LB p. 86–87, 277)" };
+      return { valida: true };
+    }
     // v2.31.0 — LB p. 86: "Não é possível usar a reação de defesa Bloqueio
   // contra um ataque em área." Sem exceção — nem com Bastão Adamantino ou
   // Energizar (a permissão de arma especial, LB p. 87, vale só para poder
@@ -1121,11 +1139,23 @@ export class ShinobiActor extends Actor {
       if (catAtacante === "Pesada" && (catDef === "Leve" || catDef === "Mediana")) bonusPrecisao -= 1;
       return { valida: true, bonusPrecisao };
     }
-    if (tipo === "antecipar") return { valida: true };
+    if (tipo === "antecipar") {
+      // v2.35.0 — LB p. 86–87: alvo agarrado/impedido contra área
+      // não pode usar Antecipar (precisa se deslocar); caído: −3.
+      if (semDeslocar) return { valida: false, motivo: "Antecipar impossível: alvo agarrado/impedido não pode se deslocar contra um ataque em área (LB p. 86–87, 278)." };
+      if (caidoArea) return { valida: true, bonusPrecisao: -3, notaArea: "alvo caído contra área: −3 de precisão no teste de Antecipar (LB p. 86–87, 277)" };
+      return { valida: true };
+    }
     if (tipo === "tecnica") {
       if (!opts.poder) return { valida: false, motivo: "Defender com Técnica só vale contra o uso de um poder inimigo (LB p. 266–267)." };
       const temTecnica = this.items?.some((i) => (i.type === "jutsu" || i.type === "hijutsu"));
       if (!temTecnica) return { valida: false, motivo: "Defender com Técnica exige uma técnica defensiva disponível (LB p. 266–267)." };
+      // v2.35.0 — a condição Caído debilita as reações de defesa
+      // contra ataques em área (LB p. 277); a regra de área cita
+      // Esquiva e Antecipar (LB p. 86–87) e a leitura inclui
+      // Defender com Técnica. Agarrado/impedido não restringe a
+      // técnica defensiva (não consta).
+      if (caidoArea) return { valida: true, bonusPrecisao: -3, notaArea: "alvo caído contra área: −3 de precisão nas reações de defesa (LB p. 277)" };
       return { valida: true };
     }
     return { valida: false, motivo: "Defesa desconhecida." };
@@ -1284,9 +1314,16 @@ export class ShinobiActor extends Actor {
     const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", tecnica: "Defender com Técnica" };
     const linhas = opcoes.map((o) => {
       const rotulo = rotuloDefesa[o.tipo];
-      const detalhe = o.tipo === "esquiva" ? `Dif ${defensor.difDefesaContra(this, habilidadeId) + bonusTamanho + bonusFlanqueio}${bonusTamanho ? ` (inclui +${bonusTamanho} de alvo maior, LB p. 267–268)` : ""}` : o.tipo === "bloqueio" ? "teste resistido de CC" : o.tipo === "antecipar" ? "teste resistido de LM" : "teste resistido de LM + chakra";
+      // v2.35.0 — contra área, a Dif exibida é a que a resolução vai
+      // usar: fixa 9 se agarrado/impedido (LB p. 86–87, 278), −3 se
+      // caído (LB p. 86–87, 277); a nota explica o modificador.
+      const detalheEsquiva = o.difFixa != null
+        ? `Dif ${o.difFixa} fixa (${o.notaArea})`
+        : `Dif ${defensor.difDefesaContra(this, habilidadeId) + bonusTamanho + bonusFlanqueio + (Number(o.bonusPrecisao) || 0)}${bonusTamanho ? ` (inclui +${bonusTamanho} de alvo maior, LB p. 267–268)` : ""}${o.notaArea ? ` (${o.notaArea})` : ""}`;
+      const detalhe = o.tipo === "esquiva" ? detalheEsquiva : o.tipo === "bloqueio" ? "teste resistido de CC" : o.tipo === "antecipar" ? "teste resistido de LM" : "teste resistido de LM + chakra";
       const detalheTamanho = (bonusTamanho && o.tipo !== "esquiva") ? ` (+${bonusTamanho} de alvo maior, LB p. 267–268)` : "";
-      if (o.valida) return `<li><button type="button" data-sns-defesa="${o.tipo}">${rotulo}</button> — ${detalhe}${detalheTamanho}${o.bonusPrecisao ? ` (${o.bonusPrecisao} na precisão)` : ""}</li>`;
+      const detalheNota = (o.notaArea && o.tipo !== "esquiva") ? ` (${o.notaArea})` : "";
+      if (o.valida) return `<li><button type="button" data-sns-defesa="${o.tipo}">${rotulo}</button> — ${detalhe}${detalheTamanho}${detalheNota}${o.bonusPrecisao && o.tipo !== "esquiva" ? ` (${o.bonusPrecisao} na precisão)` : ""}</li>`;
       return `<li><button type="button" disabled>${rotulo}</button> — inválida: ${o.motivo}</li>`;
     }).join("");
     return { linhas, opcoes, validas, podeDesaparecer, temTecnica: validas.some((o) => o.tipo === "tecnica") };
@@ -1769,7 +1806,7 @@ export class ShinobiActor extends Actor {
         const agressivo = agarrarAgressivo
           ? `<p><strong>Agarrar Agressivo</strong> (GAS p. 31): ${this.name} pode optar por causar dano igual ao ataque desarmado ou à arma usada — <strong>${danoAgressivo} de dano</strong> (dano base corporal × Grau ${grauEfetivo}). Optando pelo dano, ${quem} testa Vigor (Dif ${2 + this.habilidade("cc")}) para não ficar agarrado (o dano é causado normalmente).</p>`
           : "";
-        return { html: `<p><strong>Agarrar</strong> — ${quem} fica <strong>Impedido</strong>: não pode se deslocar, ataque e defesa debilitados, sem Esquiva/Antecipar contra ataques de área (defesa fixa 9). Marque a condição Impedido em ${quem} (LB p. 267–268).${interposto}</p><p>Escapar: ação padrão, teste resistido de CC ou de Força, ou Escapar (Dif ${difs.porCC} por CC ou ${difs.porForca} por Força, à escolha do atacante). Manter: ação padrão por turno, mãos ocupadas, lento, arrasta a vítima; soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação (LB p. 267–268).</p>${agressivo}`, aplicado: true, distancia: null, danoAgressivo };
+        return { html: `<p><strong>Agarrar</strong> — ${quem} fica <strong>Impedido</strong>: não pode se deslocar, ataque e defesa debilitados, sem Antecipar contra ataques de área, Esquiva com valor fixo 9 (LB p. 86–87). Marque a condição Impedido em ${quem} (LB p. 267–268).${interposto}</p><p>Escapar: ação padrão, teste resistido de CC ou de Força, ou Escapar (Dif ${difs.porCC} por CC ou ${difs.porForca} por Força, à escolha do atacante). Manter: ação padrão por turno, mãos ocupadas, lento, arrasta a vítima; soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação (LB p. 267–268).</p>${agressivo}`, aplicado: true, distancia: null, danoAgressivo };
       }
       if (manobraId === "desarmar") {
         const distancia = distanciaDesarme(Math.max(0, Number(diferenca) || 0));
@@ -1894,15 +1931,28 @@ export class ShinobiActor extends Actor {
       const r = await atacante.rollTeste(preparo.precisao, labelAtaque, null, { criticoMin: preparo.criticoMin, confronto: true });
       return { res: r, total: preparo.precisao + (Number(r.dados) || 0) };
     };
+    let notaAreaAnotada = false;
     const rolarDefesa = async () => {
       const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!fluxo.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area });
       if (!validacao.valida) return { invalidada: true, motivo: validacao.motivo };
+      // v2.35.0 — modificador de condição contra área (LB p. 86–87,
+      // 277–278) anotado uma vez no resultado.
+      if (validacao.notaArea && !notaAreaAnotada) { notas.push(`Defesa contra área: ${validacao.notaArea}.`); notaAreaAnotada = true; }
       // v2.32.0/v2.33.0 — alvo maior contra manobra especial: +1 na defesa
       // por categoria acima (LB p. 267–268), na Dif e no resistido.
       const bonusTamanho = Math.max(0, Number(ataque.bonusDefesaTamanho) || 0);
       if (escolha === "esquiva") {
-        const dif = defensor.difDefesaContra(atacante, habilidadeId, { ignorarFinta: desaparecer }) + ctx.bonusFlanqueio + bonusTamanho;
-        return { res: null, total: dif, precisao: defensor.precisaoEsquivaContra(), dif, rotulo: `Esquiva (Dif ${dif})` };
+        // v2.35.0 — agarrado/impedido contra área: Dif fixa 9, sem
+        // somar tamanho/flanqueio (valor fixo, LB p. 86–87, 278) e
+        // precisão efetiva 0 no desempate; caído: −3 na Dif e na
+        // precisão (LB p. 86–87, 277).
+        if (validacao.difFixa != null) {
+          const dif = validacao.difFixa;
+          return { res: null, total: dif, precisao: 0, dif, rotulo: `Esquiva (Dif ${dif} fixa)` };
+        }
+        const bonusArea = Number(validacao.bonusPrecisao) || 0;
+        const dif = defensor.difDefesaContra(atacante, habilidadeId, { ignorarFinta: desaparecer }) + ctx.bonusFlanqueio + bonusTamanho + bonusArea;
+        return { res: null, total: dif, precisao: defensor.precisaoEsquivaContra() + bonusArea, dif, rotulo: `Esquiva (Dif ${dif})` };
       }
       const hab = escolha === "bloqueio" ? "cc" : "lm";
       const rotulo = escolha === "bloqueio" ? "Bloqueio (CC)" : escolha === "antecipar" ? "Antecipar (LM)" : `Defender com Técnica (LM${ctx.tecnica ? ` — ${ctx.tecnica}` : ""})`;
@@ -8611,7 +8661,7 @@ export class ShinobiActor extends Actor {
       const agarrarAgressivo = this.temAptidao("agarrarAgressivo")
         ? `<p><strong>Agarrar Agressivo</strong> (GAS p. 31): você pode optar por causar dano igual ao ataque desarmado ou à arma usada — <strong>${danoAgarrar} de dano base × Grau ${resultado.grau}</strong>. Optando pelo dano, a vítima testa Vigor (Dif ${2 + this.habilidade("cc")}) para não ficar agarrada (o dano é causado normalmente).</p>`
         : "";
-      efeito = `<p><strong>Agarrar</strong> — a vítima fica <strong>Impedida</strong>: não pode se deslocar, ataque e defesa debilitados, sem Esquiva/Antecipar contra ataques de área (defesa fixa 9). Marque a condição Impedido na vítima.</p><p>Escapar: ação padrão, teste resistido de CC ou de Força, ou Escapar (Dif ${difs.porCC} por CC ou ${difs.porForca} por Força, à escolha do atacante). Manter: ação padrão por turno, mãos ocupadas, lento, arrasta a vítima; soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação (LB p. 267–268).</p>${agarrarAgressivo}`;
+      efeito = `<p><strong>Agarrar</strong> — a vítima fica <strong>Impedida</strong>: não pode se deslocar, ataque e defesa debilitados, sem Antecipar contra ataques de área, Esquiva com valor fixo 9 (LB p. 86–87). Marque a condição Impedido na vítima.</p><p>Escapar: ação padrão, teste resistido de CC ou de Força, ou Escapar (Dif ${difs.porCC} por CC ou ${difs.porForca} por Força, à escolha do atacante). Manter: ação padrão por turno, mãos ocupadas, lento, arrasta a vítima; soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação (LB p. 267–268).</p>${agarrarAgressivo}`;
     } else if (id === "atropelar") {
       efeito = "<p><strong>Atropelar</strong> — o alvo cai (Caído) e você avança. Marque a condição Caído no alvo (LB p. 268).</p>";
     } else if (id === "derrubar") {

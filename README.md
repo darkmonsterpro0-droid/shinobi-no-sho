@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.34.0 — Prompt multi-alvo para ataques em área no fluxo ataque-vs-defesa
+**Versão:** 2.35.0 — Modificadores de defesa contra área no fluxo ataque-vs-defesa
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,33 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.35.0 (modificadores de defesa contra área no fluxo ataque-vs-defesa)
+
+**Contexto:** pedido confirmado do usuário em 2026-12-12 ("proxima") para fechar o capítulo de defesa contra área: até a v2.34.0, um alvo agarrado/impedido ou caído defendia contra área como se estivesse livre e de pé. Um incremento por versão, sem quebrar o que existe; nada inventado — cada regra abaixo tem livro+página, e o que não consta virou TODO. O Guia Avançado não revisa a defesa contra área nem as condições (conferido) — vale o Livro Básico.
+
+**O que mudou — a condição do alvo modifica a defesa contra área:** quando o ataque é em área (a mesma flag da v2.31.0, vinda de `efeitoEmArea`), o prompt e a resolução leem as condições marcadas no alvo. **Agarrado ou impedido** (LB p. 86–87: "Alvo agarrado, impedido ou em outra condição que limite ou impeça o deslocamento: não pode usar Antecipar; poderá usar Esquiva, que terá valor fixo igual a 9"; condição Impedido, LB p. 278: "não pode utilizar Esquiva ou Antecipar contra ataques em área, ficando com defesa fixa igual a 9"): o Antecipar aparece desativado com o motivo e a Esquiva mostra **Dif 9 fixa**, que é a Dif usada na resolução. **Caído** (LB p. 86–87: "Alvo caído: receberá -3 de precisão em Esquiva e no teste de Antecipar"; condição Caído, LB p. 277: reações de defesa debilitadas −3 contra corpo-a-corpo e área): a Dif da Esquiva cai 3 e os testes de Antecipar e Defender com Técnica rolam com **−3**, anotado no prompt e no resultado. Vale no alvo único, no grupo multi-alvo da v2.34.0 e no segundo prompt depois que a defesa de aliado falha. Sem a condição — ou fora de área — nada muda: o −3 de caído contra corpo-a-corpo e as penalidades genéricas de condição continuam manuais (outro capítulo, TODO). A defesa de aliado (Barreira/Repelir/Ajudar Aliado) não recebe o modificador do estado do alvo, porque quem reage é o aliado.
+
+**Leituras onde o livro é silente** (registradas em `DECISOES-AUTOMACAO.md` F3, para confirmação): o −3 de caído vale também para Defender com Técnica contra área (a condição fala em reações de defesa em geral, LB p. 277); agarrado/impedido + caído ao mesmo tempo mantém a Esquiva fixa 9, sem −3 adicional; "outra condição que limite o deslocamento" não foi estendida além de Agarrado/Impedido (Lento não entra — o mestre marca Impedido se for o caso).
+
+**Correção dobrada:** as descrições do Impedido e do Agarrar diziam "sem Esquiva/Antecipar contra área (defesa fixa 9)", o que sugeria Esquiva proibida; o livro permite a Esquiva com valor fixo 9 e proíbe só o Antecipar. Textos corrigidos no catálogo, nas postagens do Agarrar e na nota de idioma.
+
+**O que NÃO entrou (fica para depois):** Meteoros mirado em criaturas sem Esquiva/Antecipar e −3 de precisão (LB p. 108 — a proibição vem do efeito, não da condição do alvo; mecanismo próprio); penalidades de condição fora de área (−3 de caído contra corpo-a-corpo, cobertura parcial +3 contra projéteis, defesa debilitada genérica — LB p. 277–278); técnica que não é de área com vários T; camuflagem/névoa e flanqueio em técnicas; gate de permissão nos botões do chat; os TODOs das versões anteriores continuam valendo.
+
+| Campo | Fórmula / regra | Livro + página | Onde está no código |
+|---|---|---|---|
+| Agarrado/impedido contra área | Sem Antecipar; Esquiva com valor fixo 9 ("defesa fixa igual a 9"); agarrado fica impedido; condições lidas das marcas no ator | LB p. 86–87, 276, 278 | `documents.mjs` (`validarDefesa` com `opts.area`, `_opcoesDefesaPrompt`, `_resolverConfronto`) |
+| Caído contra área | −3 de precisão em Esquiva (Dif −3), no teste de Antecipar e nas reações de defesa contra área (Defender com Técnica incluído) | LB p. 86–87, 277 | `documents.mjs` (`validarDefesa` com `opts.area`, `_opcoesDefesaPrompt`, `_resolverConfronto`) |
+| Combinações | Agarrado/impedido + caído: fixa 9 prevalece, sem −3 adicional; defesa de aliado sem o modificador do alvo; segundo prompt mantém os modificadores | LB p. 86–87, 266–267, 277–278 | `documents.mjs` (`validarDefesa`, `validarDefesaAliada`, `_postarPromptDefesaAposAliado`); DECISOES F3 |
+| Fora de área | Sem a flag de área, as condições não mudam a defesa nesta versão | LB p. 277–278 | `documents.mjs` (`validarDefesa`); TODO |
+
+**Compatibilidade com o módulo:** o sistema continua declarando o módulo do compêndio verificado na **1.0.3** (`relationships.requires`, `verified` 1.0.3, `minimum` continua 1.0.0). O módulo não mudou nesta versão — atualizar pelo manifesto basta.
+
+**Como testar no Foundry (5 passos, com o Sasuke de exemplo, NC 4):** 1. Instale a v2.35.0 pelo manifesto (o módulo v1.0.3 já instalado continua valendo — não precisa reinstalar). 2. Numa cena, coloque o Sasuke com Míssil Nv 3 e um inimigo; marque a condição **Impedido** no inimigo, marque-o com T e use o Míssil pelo HUD: confira que o prompt mostra a Esquiva com **Dif 9 fixa** e o Antecipar desativado com o motivo; clique Esquiva e confira a resolução contra a Dif 9, com a nota do modificador no resultado. 3. Tire o Impedido e marque **Caído**: confira que o prompt mostra a Dif da Esquiva 3 menor e o −3 anotado em Antecipar/Defender com Técnica; defenda com Antecipar e confira o −3 no total da defesa. 4. Coloque dois inimigos, um Impedido e um Caído, marque os dois com T e use o Míssil: confira um prompt por alvo, cada um com o modificador do seu estado; anuncie as duas defesas e confira um único rolamento do ataque e os dois resultados. 5. Sem condição nenhuma, repita o Míssil: confira que nada mudou (Dif cheia, Antecipar disponível); e um Golpear corpo a corpo num alvo caído continua como antes. Console (F12) sem erros.
+
+**Arquivos alterados/criados:** `system.json` (2.35.0, `download` por tag); `module/documents.mjs` (modificadores em `validarDefesa`, Dif real e nota no `_opcoesDefesaPrompt`, Dif fixa/−3 e nota no `_resolverConfronto`, textos do Agarrar corrigidos); `module/config.mjs` (descrições do Impedido e da manobra Agarrar corrigidas); `lang/pt-BR.json` e `lang/en.json` (AgarrarNota corrigida); `README.md` (este changelog); `TABELA-REGRAS.md` (regras novas); `DECISOES-AUTOMACAO.md` (novos itens F1+); `test-v2350.mjs` (novo, em `~/workspace/shinobi-no-sho/`).
+
+**Testes:** `test-v2350.mjs` **96/96**; `test-v2340.mjs` re-rodado 101/103 — 2 falhas esperadas: versão 2.35.0 e download (por desenho); `test-v1030.mjs` (pastas do compêndio) **1074/1074**.
 
 ## CHANGELOG — v2.34.0 (prompt multi-alvo para ataques em área no fluxo ataque-vs-defesa)
 

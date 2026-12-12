@@ -138,6 +138,17 @@ livros ou na planilha — ver TODO no README.
 | Hiraishin — Ni no Dan / Dörai | Técnicas separadas — NÃO entram na v2.29.0 | LB p. 246–247 | Não implementado |
 | Ajudar Aliado | Teste de LM ou Esquiva (2d8 + Esquiva) + ação padrão — ver seção v2.30.0 | LB p. 267; GAS p. 87 | `documents.mjs` (`validarDefesaAliada`, `_executarFluxoDefesaAliado`); fluxo v2.30.0 |
 
+## v2.35.0 — Modificadores de defesa contra área no fluxo ataque-vs-defesa
+
+| Campo | Fórmula / regra | Livro + página | Onde está no código |
+|---|---|---|---|
+| Agarrado/impedido contra área | Alvo agarrado, impedido ou em outra condição que limite ou impeça o deslocamento: não pode usar Antecipar; a Esquiva tem valor fixo igual a 9 ("defesa fixa igual a 9"). Agarrado fica impedido. Vale no alvo único e no grupo multi-alvo; as condições são as marcadas no ator (status) | LB p. 86–87, 276, 278 | `documents.mjs` (`validarDefesa` com `opts.area`, `_opcoesDefesaPrompt`, `_resolverConfronto`) |
+| Caído contra área | −3 de precisão em Esquiva e no teste de Antecipar; a condição Caído debilita as reações de defesa (−3) contra corpo-a-corpo e área — a leitura inclui Defender com Técnica contra área. Dif da Esquiva cai 3; Antecipar/Técnica rolam com −3 | LB p. 86–87, 277 | `documents.mjs` (`validarDefesa` com `opts.area`, `_opcoesDefesaPrompt`, `_resolverConfronto`) |
+| Agarrado/impedido + caído | O valor fixo 9 prevalece na Esquiva (sem −3 adicional) e o Antecipar continua impossível; Defender com Técnica mantém o −3 de caído — o livro não cobre a combinação, leitura registrada | LB p. 86–87, 277–278 | `documents.mjs` (`validarDefesa`); DECISOES F3 |
+| Defesa de aliado vs área | Barreira/Repelir/Ajudar Aliado não recebem o modificador do estado do alvo (quem reage é o aliado); o segundo prompt, se o aliado falhar, mantém os modificadores do alvo | LB p. 86–87, 266–267 | `documents.mjs` (`validarDefesaAliada`, `_postarPromptDefesaAposAliado`) |
+| Fora de área | Sem a flag de área, agarrado/impedido/caído não mudam a defesa nesta versão (o −3 de caído contra corpo-a-corpo e a defesa debilitada genérica seguem manuais — TODO) | LB p. 277–278 | `documents.mjs` (`validarDefesa`); TODO |
+| Meteoros mirado | Mirar em criaturas específicas custa −3 de precisão e o alvo não pode usar Esquiva ou Antecipar — não imposto (fora do escopo, mecanismo próprio) | LB p. 108 | Não implementado (TODO) |
+
 ## v2.34.0 — Prompt multi-alvo para ataques em área no fluxo ataque-vs-defesa
 
 | Campo | Fórmula / regra | Livro + página | Onde está no código |
@@ -151,7 +162,7 @@ livros ou na planilha — ver TODO no README.
 | Crítico / erro crítico no grupo | Crítico 15–16: nenhum alvo tem teste de defesa, grau 4 + Sangrando em cada um; erro crítico 2–3: falha contra todos | LB p. 250, 258 | `documents.mjs` (`_resolverConfronto`, `_executarFluxoDefesaAliado`) |
 | Empate / Desaparecer no grupo | Empate re-rola só a defesa daquele alvo (o teste de acerto é único); empate contra Esquiva fica indeciso para o mestre; Desaparecer: pior resultado só contra aquele defensor — leituras registradas, livro não cobre | LB p. 89, 246, 249 | `documents.mjs` (`_resolverConfronto` com `multiAlvo`, `_executarFluxoDefesaAliado`); DECISOES E4 |
 | Não-área com vários T | Técnica que não é de área continua pelo alvo mirado; projéteis em sequência (Raio, Flechas, Lança, Ricochete) defendem separado, com regras próprias | LB p. 87, 95, 108–109; GAS p. 48–49 | `documents.mjs` (`usar()`); TODO |
-| Esquiva contra área | Agarrado/impedido: sem Antecipar, Esquiva com valor fixo 9; caído: −3 em Esquiva e Antecipar — ainda não modelados | LB p. 86–87 | Não implementado (TODO, próximo sugerido) |
+| Esquiva contra área | Agarrado/impedido: sem Antecipar, Esquiva com valor fixo 9; caído: −3 em Esquiva e Antecipar — **implementado na v2.35.0** (ver seção v2.35.0) | LB p. 86–87 | `documents.mjs` (`validarDefesa` com `opts.area`) |
 | Meteoros mirado | Mirar em criaturas específicas custa −3 de precisão e o alvo não pode usar Esquiva ou Antecipar — não imposto | LB p. 108 | Não implementado (TODO) |
 
 ## v2.33.0 — Manobras especiais sem Investida no fluxo ataque-vs-defesa
