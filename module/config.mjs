@@ -162,12 +162,146 @@ export const TESTES_SOCIAIS = [
 
 /**
  * Bônus da aptidão Perito numa perícia: +2 de precisão.
- * O efeito exato da aptidão Perito não está transcrito na análise do
- * LB (p. 56–83); o valor +2 é confirmado pelo Guia Avançado, que cita
- * o "bônus de 'Perito: Acrobacia' (+2 de Precisão)" (GAS p. 126) e o
- * usa em Henge Perfeito (GAS p. 152). Se o mestre discordar, mude aqui.
+ * LB p. 76 (Aptidões Gerais): "Escolha uma perícia. O personagem será
+ * especialmente treinado na perícia selecionada. Benefício: O
+ * personagem recebe +2 de precisão nos testes da perícia escolhida."
+ * Sem pré-requisito no texto. É aptidão GENÉRICA (LB p. 57): pode ser
+ * comprada mais de uma vez, sempre para categorias (perícias)
+ * diferentes — nunca +4 na mesma perícia.
  */
 export const PERITO_BONUS = 2;
+
+/* =========================================================================
+ * APTIDÕES GENÉRICAS COM ESCOLHA (v2.41.0 bloco 3 — LB p. 57, 76)
+ * -------------------------------------------------------------------------
+ * Perito (escolha uma perícia, +2 de precisão nos testes dela),
+ * Resistência Maior (escolha um atributo, refazer um teste de
+ * resistência dele recém-realizado, aceitando a segunda rolagem,
+ * sem falha crítica no primeiro) e Perícia Inata (escolha uma
+ * perícia, refazer um teste dela — automação da re-rolagem ainda
+ * TODO, fora do bloco 3) são as três Aptidões Gerais genéricas da
+ * LB p. 76 (lista p. 59). Nenhuma tem pré-requisito no texto — o
+ * "Espírito 6" que o catálogo atribuía à Resistência Maior é o
+ * pré-requisito do Clone, na mesma página; corrigido no bloco 3.
+ * Como genéricas (LB p. 57), podem ser compradas mais de uma vez,
+ * sempre para categorias diferentes.
+ *
+ * A ESCOLHA vive em `system.categoria` do item talento — o mesmo
+ * campo da categoria escolhida de Especialista/Usar Arma/Maestria/
+ * Guerreiro (decisão F3 do bloco 1) — guardada pelo NOME da
+ * perícia/atributo ("Acrobacia", "Vigor"), como as demais escolhas.
+ * Itens antigos/criados à mão também são reconhecidos pelo nome
+ * ("Perito: Medicina", "Perito (Medicina)", "Resistência Maior
+ * (Vigor)") quando a categoria não resolve. Categoria do compêndio
+ * ("Gerais") não é escolha: sem escolha resolvida, nenhum bônus/
+ * re-rolagem é aplicado e a ficha avisa para escolher.
+ * ========================================================================= */
+
+/** Normaliza p/ comparar nomes de perícia/atributo: sem acento/caixa. */
+const _normEscolha = (v) => (v ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+
+/** As três genéricas da LB p. 76 e o tipo de escolha de cada uma. */
+export const APTIDOES_GENERICAS_ESCOLHA = [
+  { id: "perito", nome: "Perito", escolha: "pericia" },
+  { id: "resistenciaMaior", nome: "Resistência Maior", escolha: "atributo" },
+  { id: "periciaInata", nome: "Perícia Inata", escolha: "pericia" }
+];
+
+/**
+ * Resolve a escolha guardada num item talento genérico.
+ * @returns {{aptidaoId:string, nome:string, escolha:"pericia"|"atributo",
+ *   escolhaId:string, escolhaNome:string}|null}
+ *   null = não é uma das três genéricas; escolhaId "" = genérica sem
+ *   escolha resolvida (categoria vazia/"Gerais"/texto desconhecido).
+ */
+export function escolhaAptidaoGenerica(item) {
+  if (!item || item.type !== "talento") return null;
+  const aptidaoId = (item.system?.aptidaoId ?? "").trim();
+  const nomeItem = (item.name ?? "").trim();
+  const nomeNorm = _normEscolha(nomeItem);
+  const generica = APTIDOES_GENERICAS_ESCOLHA.find((g) => g.id === aptidaoId)
+    ?? APTIDOES_GENERICAS_ESCOLHA.find((g) => {
+      const base = _normEscolha(g.nome);
+      return nomeNorm === base || nomeNorm.startsWith(`${base}:`) || nomeNorm.startsWith(`${base} (`) || nomeNorm.startsWith(`${base} -`);
+    })
+    ?? null;
+  if (!generica) return null;
+  const lista = generica.escolha === "pericia" ? PERICIAS : ATRIBUTOS;
+  const resolver = (texto) => {
+    const t = _normEscolha(texto);
+    if (!t) return null;
+    return lista.find((e) => e.id === t || _normEscolha(e.nome) === t || _normEscolha(e.abrev ?? "") === t) ?? null;
+  };
+  // 1) categoria escolhida do item; 2) sufixo do nome ("Perito: X").
+  let resolvida = resolver(item.system?.categoria ?? "");
+  if (!resolvida) {
+    const base = _normEscolha(generica.nome);
+    if (nomeNorm.startsWith(base)) {
+      resolvida = resolver(nomeItem.slice(generica.nome.length).replace(/^[\s:()\-–—]+|[\s)]+$/g, ""));
+    }
+  }
+  return {
+    aptidaoId: generica.id, nome: generica.nome, escolha: generica.escolha,
+    escolhaId: resolvida?.id ?? "", escolhaNome: resolvida?.nome ?? ""
+  };
+}
+
+/**
+ * Bônus de Perito por perícia: {periciaId: PERITO_BONUS}. Genérica
+ * não acumula na mesma categoria (LB p. 57): dois Peritos na mesma
+ * perícia valem +2 uma vez só (a ficha avisa a duplicidade).
+ */
+export function peritoBonusPorPericia(itens) {
+  const bonus = {};
+  for (const item of itens ?? []) {
+    const e = escolhaAptidaoGenerica(item);
+    if (e?.aptidaoId === "perito" && e.escolhaId) bonus[e.escolhaId] = PERITO_BONUS;
+  }
+  return bonus;
+}
+
+/** Atributos com Resistência Maior escolhida (sem repetir — LB p. 57). */
+export function resistenciaMaiorAtributos(itens) {
+  const atributos = [];
+  for (const item of itens ?? []) {
+    const e = escolhaAptidaoGenerica(item);
+    if (e?.aptidaoId === "resistenciaMaior" && e.escolhaId && !atributos.includes(e.escolhaId)) {
+      atributos.push(e.escolhaId);
+    }
+  }
+  return atributos;
+}
+
+/**
+ * Avisos (nunca bloqueio) das genéricas: escolha faltando e mesma
+ * categoria comprada 2× (LB p. 57 — só vale uma, para categoria
+ * diferente). `atributosLegado`: ids marcados no campo antigo
+ * `atributos.<id>.resistenciaMaior` (checkbox removido na v2.40.2) —
+ * com um item Resistência Maior sem escolha, a marcação antiga conta
+ * como a escolha, então o aviso de escolha faltando não aparece.
+ */
+export function avisosAptidoesGenericas(itens, { atributosLegado = [] } = {}) {
+  const avisos = [];
+  const vistos = new Map();
+  let rmSemEscolha = 0;
+  for (const item of itens ?? []) {
+    const e = escolhaAptidaoGenerica(item);
+    if (!e) continue;
+    if (!e.escolhaId) {
+      if (e.aptidaoId === "resistenciaMaior") rmSemEscolha++;
+      else avisos.push(`${item.name}: escolha a perícia na ficha da aptidão — sem escolha, o benefício não é aplicado (LB p. 76).`);
+      continue;
+    }
+    const chave = `${e.aptidaoId}:${e.escolhaId}`;
+    if (vistos.has(chave)) {
+      avisos.push(`${item.name}: ${e.nome} já foi comprado para ${e.escolhaNome} — aptidão genérica só pode ser comprada de novo para categoria diferente, e o benefício não acumula (LB p. 57). Confirme com o mestre.`);
+    } else vistos.set(chave, item);
+  }
+  if (rmSemEscolha > 0 && !(atributosLegado ?? []).length) {
+    avisos.push(`Resistência Maior: escolha o atributo na ficha da aptidão — sem escolha, a re-rolagem não é oferecida (LB p. 76).`);
+  }
+  return avisos;
+}
 
 /**
  * LB p. 271–272. Tabela completa de tamanhos (v2.9.0 — antes só havia
@@ -253,7 +387,13 @@ export function indiceTamanho(id) {
 // caixa) para o id da tabela; null quando não corresponde a nada.
 // Aceita "Média"/"medio", "Miúdo"/"miudo", "Incrível"/"incrivel" etc.
 export function tamanhoIdPorNome(nome) {
-  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  // v2.41.0 (bloco 2) — correção: lia `texto` (inexistente) em vez
+  // do parâmetro `nome` e retornava antes do mapa — ReferenceError
+  // em tamanhoEfetivoDe(), chamado no prepareDerivedData de TODO
+  // ator: os derivados (habilidades etc.) nunca eram calculados e
+  // os chips CC/CD/ESQ/LM mostravam 0 (a Principal mascarava com
+  // o fallback 3). Mesma classe do chaveCla corrigido no bloco 1.
+  const norm = (nome ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const mapa = { minusculo: "minusculo", diminuto: "diminuto", miudo: "miudo", pequeno: "pequeno", pequena: "pequeno", medio: "medio", media: "medio", grande: "grande", enorme: "enorme", imenso: "imenso", colossal: "colossal", incrivel: "incrivel" };
   return mapa[norm] ?? null;
 }
@@ -450,7 +590,10 @@ export const ESPADAS_SAMURAI = [
 export function penalidadeUsarArma(armaNome, categorias = [], temEspadachim = false) {
   const entrada = armaTabelaPorNome(armaNome);
   if (!entrada || entrada.classe !== "Marcial") return 0;
-  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  // v2.41.0 (bloco 2) — correção: a linha do helper `norm` tinha
+  // virado `return (texto ?? ...)` (`texto` inexistente) —
+  // ReferenceError ao atacar com arma marcial.
+  const norm = (t) => (t ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const nomeArma = norm(entrada.nome.replace(/\s*\(.*?\)\s*/g, "").trim());
   const coberto = (categorias ?? []).some((c) => {
     const cc = norm(c);
@@ -759,7 +902,10 @@ export const VANTAGEM_ELEMENTAL = {
  * Ex.: "Katon" → "katon"; "Trovão" → "raiton"; "Arte Ninja" → "ninpou".
  */
 export function normalizarElemento(valor) {
-  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  // v2.41.0 (bloco 2) — correção: lia `texto` (inexistente) em vez
+  // do parâmetro `valor` — ReferenceError em todo confronto
+  // elemental (HUD/documentos).
+  const v = (valor ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   if (!v) return null;
   const mapa = {
     doton: "doton", terra: "doton",
@@ -823,7 +969,9 @@ export function excecaoConfrontoElemental(chave) {
  * Ex.: "Aoi Katon" → aoiKaton; "Sakin" → jiton2; "Névoa" → nevoa.
  */
 export function excecaoConfrontoPorNome(nome) {
-  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  // v2.41.0 (bloco 2) — correção: lia `texto` (inexistente) em vez
+  // do parâmetro `nome` — ReferenceError nas exceções de confronto.
+  const n = (nome ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   if (!n) return null;
   if (n.includes("aoi katon")) return EXCECOES_CONFRONTO_ELEMENTAL.aoiKaton;
   if (n.includes("yonbi youton")) return EXCECOES_CONFRONTO_ELEMENTAL.yonbiYouton;
@@ -2933,7 +3081,11 @@ export function hijutsuIdPorNome(nome) {
 
 /** Normaliza o nome do clã para a chave de EFEITOS_CLA (minúsculas, sem acento). */
 export function chaveCla(nome) {
-  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  // v2.41.0 (bloco 1) — correção: lia `texto` (inexistente) em vez do
+  // parâmetro `nome` — ReferenceError em todo efeitosDeCla(), que é
+  // chamado no contexto das abas Poderes/Aptidões/Clã e no HUD
+  // ("texto is not defined", abas fechando a ficha em silêncio).
+  return (nome ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 
 /**
@@ -4004,9 +4156,26 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "aptidao", id: "lutador" }, { tipo: "aptidao", id: "guerreiro" }] }],
     efeito: "Quando usa a manobra Desarmar, além de desarmar o alvo, você também causa dano (o dano do ataque — a manobra é um ataque; o livro não dá valor próprio).",
     bonus: [], nivel2: null, todo: "" },
+  /* v2.41.0 bloco 3 — as três Aptidões Gerais genéricas da LB p. 76
+   * (lista p. 59), relidas no PDF: nenhuma tem pré-requisito no
+   * texto. O "Espírito 6" que a Resistência Maior carregava é o
+   * pré-requisito do Clone, na mesma página — corrigido. Perito e
+   * Perícia Inata faltavam no catálogo (logo, no compêndio gerado
+   * dele): entram agora; o pack só ganha as entradas na próxima
+   * regeneração do compêndio (bloco futuro — compêndio intocado
+   * neste bloco). A escolha (perícia/atributo) vive em
+   * system.categoria do item — ver escolhaAptidaoGenerica acima. */
+  { id: "perito", categoria: "Gerais", nome: "Perito", fonte: "LB p. 76", gratuita: true, revisao: false,
+    preRequisitos: [],
+    efeito: "Escolha uma perícia. O personagem será especialmente treinado na perícia selecionada. Benefício: o personagem recebe +2 de precisão nos testes da perícia escolhida. Aptidão genérica: pode ser comprada mais de uma vez, sempre para perícias diferentes (LB p. 57).",
+    bonus: [{ tipo: "perito" }], nivel2: null, todo: "" },
+  { id: "periciaInata", categoria: "Gerais", nome: "Perícia Inata", fonte: "LB p. 76", gratuita: true, revisao: false,
+    preRequisitos: [],
+    efeito: "O personagem possui grande talento na perícia. Benefício: escolha uma perícia. Você pode refazer um teste dessa perícia que tenha recém realizado. Você deve aceitar a segunda rolagem, mesmo que seja pior que a primeira. Você não pode usar esta aptidão se sofreu uma falha crítica no primeiro teste. Aptidão genérica: pode ser comprada mais de uma vez, sempre para perícias diferentes (LB p. 57).",
+    bonus: [], nivel2: null, todo: "A re-rolagem da Perícia Inata ainda não é automatizada (a da Resistência Maior entrou na v2.41.0 bloco 3; esta é o mesmo mecanismo, incremento futuro) — por enquanto, refaça o teste à mão." },
   { id: "resistenciaMaior", categoria: "Gerais", nome: "Resistência Maior", fonte: "LB p. 76", gratuita: true, revisao: false,
-    preRequisitos: [{ tipo: "atributo", id: "esp", valor: 6 }],
-    efeito: "Escolha um atributo. Você pode refazer um teste de resistência desse atributo que tenha recém realizado. Você deve aceitar a segunda rolagem, mesmo que seja pior que a primeira. Você não pode usar esta aptidão se sofreu uma falha crítica no primeiro teste.",
+    preRequisitos: [],
+    efeito: "Você é especialmente resistente a determinados tipos de perigo. Benefício: escolha um atributo. Você pode refazer um teste de resistência desse atributo que tenha recém realizado. Você deve aceitar a segunda rolagem, mesmo que seja pior que a primeira. Você não pode usar esta aptidão se sofreu uma falha crítica no primeiro teste. Aptidão genérica: pode ser comprada mais de uma vez, sempre para atributos diferentes (LB p. 57).",
     bonus: [], nivel2: null, todo: "" },
   { id: "shunjutsu", categoria: "Shinobi", nome: "Shunjutsu", fonte: "LB p. 83", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "des", valor: 10 }, { tipo: "atributo", id: "int", valor: 10 }] }, { tipo: "aptidao", id: "diligente" }, { tipo: "aptidao", id: "velocista" }],
@@ -4840,7 +5009,9 @@ export function especiePorId(id) {
 
 /** Espécie por nome (comparação sem acento/maiúscula — o nome vem da ficha). */
 export function especiePorNome(nome) {
-  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  // v2.41.0 (bloco 2) — correção: a linha do helper `norm` tinha
+  // virado `return (texto ?? ...)` (`texto` inexistente).
+  const norm = (t) => (t ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   return ESPECIES_KUCHIYOSE.find((e) => norm(e.nome) === norm(nome)) ?? null;
 }
 
@@ -5523,12 +5694,44 @@ export function opcaoMundo(id, legado) {
  * v2.40.5 — Normalização para busca por digitação (combobox de clã
  * do cabeçalho, pedido do usuário: "eu gostaria de conseguir
  * pesquisar o nome do clan para agilizar o processo de selecionar"):
- * minúsculas e sem acentos, para "hyuga" achar "Hyuuga" e "sem"
- * achar "— Sem clã —". Só apresentação/filtro — o valor salvo
- * continua sendo o nome exato do catálogo.
+ * minúsculas e sem acentos, para "sem" achar "— Sem clã —". Só
+ * apresentação/filtro — o valor salvo continua sendo o nome exato
+ * do catálogo.
+ *
+ * v2.41.0 (bloco 2) — o reteste mostrou que "hyuga" NÃO achava
+ * "Hyuuga" ("hyu" achava): a normalização antiga só tirava acento
+ * e caixa, e "hyuuga".includes("hyuga") é falso. Agora a busca
+ * também dobra as grafias de vogal longa dos nomes japoneses dos
+ * livros, dos DOIS lados (termo e texto), de forma simples e
+ * previsível: letra repetida vira uma só (Hyuuga→hyuga,
+ * Fuuma→fuma, Juuinka→juinka, Senninka→seninka, Futton→futon) e
+ * "ou" vira "o" (Youton→yoton, Shouton→shoton, Souma→soma).
+ * Pontuação vira espaço ("Chouju-Giga"→"choju giga",
+ * "Rinbo: Hengoku"→"rinbo hengoku", "— Sem clã —"→"sem cla").
+ * É a mesma normalização do combobox de clã e do filtro das
+ * listas das abas (listas usáveis, bloco 2).
  */
 export function normalizarBusca(texto) {
-  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return (texto ?? "").toString()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, " ")
+    .replace(/ou/g, "o")
+    .replace(/([a-z])\1+/g, "$1")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+/**
+ * v2.41.0 (bloco 2) — O termo digitado casa com o texto? Termo
+ * vazio casa com tudo (lista inteira). Comparação por substring
+ * sobre a forma normalizada dos dois lados (ver normalizarBusca).
+ * Usado pelo combobox de clã e pelo filtro das listas das abas.
+ */
+export function correspondeBusca(termo, texto) {
+  const t = normalizarBusca(termo);
+  if (!t) return true;
+  return normalizarBusca(texto).includes(t);
 }
 
 /**

@@ -1,0 +1,43 @@
+{{!-- templates/item/efeito-restrito.hbs — poder/efeito de hijutsu/clã escolhido (catálogo em código): somente leitura + estado, botão Usar pelo fluxo de sempre. --}}
+<section class="item-corpo" data-subtipo="efeito-restrito">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  <div class="item-grade">
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.Origem"}}</span>
+      <span class="item-valor">{{ficha.origemRotulo}}</span>
+    </div>
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Nivel"}}</span>
+      <span class="item-valor">{{#if ficha.nivel}}{{ficha.nivel}}{{else}}—{{/if}}</span>
+    </div>
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Acao"}}</span>
+      <span class="item-valor">{{ficha.acao}}</span>
+    </div>
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.CustoChakra"}}</span>
+      <span class="item-valor">{{ficha.custoChakraTexto}}{{#if ficha.custoVitalidadeTexto}} + {{ficha.custoVitalidadeTexto}}{{/if}}</span>
+    </div>
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.Estado"}}</span>
+      <span class="item-valor">{{ficha.estado}}</span>
+    </div>
+    {{#if ficha.recursoEspecialNome}}
+    <div class="item-campo item-campo-largo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.RecursoEspecial"}}</span>
+      <span class="item-valor">{{ficha.recursoEspecialNome}}</span>
+    </div>
+    {{/if}}
+    {{#if ficha.custosPk}}
+    <div class="item-campo item-campo-largo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.PontosKami"}}</span>
+      <span class="item-valor">{{#each ficha.custosPk as |s|}}{{s.nome}}: {{s.custoPk}} PK{{#unless @last}} · {{/unless}}{{/each}}</span>
+    </div>
+    {{/if}}
+  </div>
+  {{#if ficha.podeUsar}}
+  <div class="item-acoes">
+    <button type="button" data-action="usarEfeito">{{localize "SHINOBI.Usar"}}</button>
+  </div>
+  {{/if}}
+</section>

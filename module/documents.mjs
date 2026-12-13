@@ -142,7 +142,8 @@
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { PRESETS_CRIACAO_ITEM, presetCriacaoItem } from "./item-subtipo.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
 export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotalBijuu as temControleTotal, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI };
@@ -213,15 +214,52 @@ export class ShinobiActor extends Actor {
     return base + penalidadeResiliencia;
   }
   habilidade(id) { return this.system.habilidades?.[id]?.valor ?? 0; }
+  /** NÍVEL da perícia (sem o +2 de precisão do Perito — pré-requisitos e parâmetros usam o nível, LB p. 56–60). */
   pericia(id) { return this.system.pericias?.[id]?.valor ?? 0; }
   /**
-   * v2.26.0 — Perícia efetiva para testes (LB p. 248): valor + penalidade
-   * de armadura nas perícias com `armadura: true` (Acrobacia, Atletismo,
-   * Escapar e Furtividade — LB p. 135–136; o campo vive em PERICIAS).
+   * v2.41.0 bloco 3 — Bônus de Perito (LB p. 76) nesta perícia: 2 se
+   * algum item Perito escolheu esta perícia (system.categoria ou
+   * nome "Perito: X"), senão 0. Não acumula (LB p. 57).
+   */
+  bonusPerito(id) {
+    return this.system.pericias?.[id]?.peritoBonus ?? peritoBonusPorPericia(this.aptidoes())[id] ?? 0;
+  }
+  /**
+   * Perícia efetiva para TESTES (LB p. 248): precisão derivada
+   * (nível + Perito +2, LB p. 76) + penalidade de armadura nas
+   * perícias com `armadura: true` (Acrobacia, Atletismo, Escapar e
+   * Furtividade — LB p. 135–136; v2.26.0). Sem derivado calculado
+   * (stub), soma o Perito ao vivo a partir dos itens.
    */
   periciaEfetiva(id) {
     const sofreArmadura = PERICIAS.find((p) => p.id === id)?.armadura ?? false;
-    return this.pericia(id) + (sofreArmadura ? this.penalidadeArmadura() : 0);
+    const precisao = this.system.pericias?.[id]?.precisao ?? (this.pericia(id) + this.bonusPerito(id));
+    return precisao + (sofreArmadura ? this.penalidadeArmadura() : 0);
+  }
+  /**
+   * v2.41.0 bloco 3 — Atributos com Resistência Maior (LB p. 76)
+   * escolhidos nos itens. Compatibilidade: com um item Resistência
+   * Maior SEM escolha, a marcação antiga
+   * `atributos.<id>.resistenciaMaior` (checkbox removido na
+   * v2.40.2) conta como a escolha — sem o item, a marcação sozinha
+   * não concede nada (a automação vive na aptidão).
+   */
+  atributosResistenciaMaior() {
+    const escolhidos = resistenciaMaiorAtributos(this.aptidoes());
+    const temItemSemEscolha = this.aptidoes().some((i) => {
+      const e = escolhaAptidaoGenerica(i);
+      return e?.aptidaoId === "resistenciaMaior" && !e.escolhaId;
+    });
+    if (temItemSemEscolha) {
+      for (const a of ATRIBUTOS) {
+        if (this.system.atributos?.[a.id]?.resistenciaMaior && !escolhidos.includes(a.id)) escolhidos.push(a.id);
+      }
+    }
+    return escolhidos;
+  }
+  /** Tem Resistência Maior para este atributo? (LB p. 76) */
+  temResistenciaMaior(atributoId) {
+    return this.atributosResistenciaMaior().includes(atributoId);
   }
   /** Testes sociais da planilha (LB p. 53–55), já derivados. */
   testeSocial(id) { return this.system.derivados?.testesSociais?.[id] ?? 0; }
@@ -611,6 +649,41 @@ export class ShinobiActor extends Actor {
       messageMode: "public"
     });
     return { roll, dados, critico, erroCritico, sucesso, grau };
+  }
+
+  /**
+   * Teste de atributo: 2d8 + Precisão do atributo (LB p. 248).
+   * v2.41.0 bloco 3 — Resistência Maior (LB p. 76): se o atributo é
+   * o escolhido na aptidão e o teste não foi falha crítica, uma
+   * mensagem com o botão de refazer o teste segue a rolagem. O
+   * livro fala em "teste de resistência desse atributo que tenha
+   * recém realizado" — o sistema não sabe se esta rolagem genérica
+   * foi de resistência (veneno, sufocamento, efeito…), por isso o
+   * botão é OFERECIDO e quem decide clicar é o jogador/mestre; o
+   * rótulo diz a condição. Sem custo nem limite por dia/cena no
+   * texto — nada é cobrado; uma re-rolagem por teste (a segunda
+   * rolagem é a que vale, mesmo pior; o botão some depois do uso).
+   * Defesas do fluxo ataque-vs-defesa (Esquiva/Bloqueio/Antecipar/
+   * Defender com Técnica) são testes de habilidade, não de
+   * resistência de atributo — a Resistência Maior não entra nelas.
+   * @param {string} id Atributo ("for"|"des"|"agi"|"per"|"int"|"vig"|"esp").
+   * @param {{dif?:number|null, label?:string, oferecerResistenciaMaior?:boolean}} opts
+   */
+  async rollAtributo(id, { dif = null, label = null, oferecerResistenciaMaior = true } = {}) {
+    const nome = ATRIBUTOS.find((a) => a.id === id)?.nome ?? id;
+    const precisao = this.precisaoAtributo(id);
+    const rotulo = label || nome;
+    const res = await this.rollTeste(precisao, rotulo, dif);
+    if (oferecerResistenciaMaior && !res.erroCritico && this.temResistenciaMaior(id)) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: `Resistência Maior (${nome})`,
+        content: `<p><button type="button" data-sns-rerolar-resistencia data-ator-id="${this.id}">Resistência Maior: refazer o teste de resistência de ${nome}</button> — se o teste recém-realizado foi de resistência, você pode refazê-lo e deve aceitar a segunda rolagem, mesmo que seja pior (LB p. 76).</p>`,
+        flags: { "shinobi-no-sho": { tipo: "resistencia-maior", atorId: this.id, atributo: id, precisao, dif, label: rotulo, totalOriginal: res.roll?.total ?? null, dadosOriginal: res.dados, usada: false } },
+        messageMode: "public"
+      });
+    }
+    return res;
   }
 
   /**
@@ -2483,6 +2556,61 @@ export class ShinobiActor extends Actor {
     return { grauEfetivo, danoFinal, novoGrau, melhor };
   }
 
+  /**
+   * v2.41.0 bloco 3 — Re-rolagem da Resistência Maior (LB p. 76):
+   * refaz o teste de resistência do atributo escolhido com a MESMA
+   * precisão do teste original (fotografada nas flags da mensagem
+   * do botão — é o mesmo teste refeito) e a segunda rolagem vale,
+   * mesmo pior. Uma vez por teste: a flag `usada` consome o botão
+   * (o livro não dá limite por dia/cena nem custo — nada é
+   * cobrado; refazer a própria re-rolagem não consta). Falha
+   * crítica no teste original nem gera botão (rollAtributo), e o
+   * resolver confere de novo pelas flags.
+   * Gate de permissão (v2.38.0): só o dono do ator (ou o mestre)
+   * clica — terceiro é recusado sem gastar nada e o botão continua.
+   */
+  static async rerolarResistenciaChat(msg) {
+    const f = msg?.flags?.["shinobi-no-sho"] ?? null;
+    if (!f || f.tipo !== "resistencia-maior") return null;
+    if (f.usada) { ui.notifications?.warn("Resistência Maior: este teste já foi refeito — vale a segunda rolagem (LB p. 76)."); return null; }
+    const ator = game.actors?.get(f.atorId) ?? null;
+    if (!ator) { ui.notifications?.warn("Resistência Maior: ator não encontrado."); return null; }
+    if (!ShinobiActor._gateBotaoChat(ator, "refazer o teste de resistência dele")) return null;
+    const nome = ATRIBUTOS.find((a) => a.id === f.atributo)?.nome ?? f.atributo;
+    if (!ator.temResistenciaMaior(f.atributo)) {
+      ui.notifications?.warn(`Resistência Maior: ${ator.name} não tem a aptidão para ${nome} (LB p. 76) — a re-rolagem não foi feita.`);
+      return null;
+    }
+    if ((Number(f.dadosOriginal) || 0) <= 3 && f.dadosOriginal !== null && f.dadosOriginal !== undefined) {
+      ui.notifications?.warn("Resistência Maior: não pode ser usada se o primeiro teste foi uma falha crítica (LB p. 76).");
+      return null;
+    }
+    const precisao = Number(f.precisao) || 0;
+    const roll = new Roll(`2d8 + ${precisao}`, ator.getRollData?.() ?? {});
+    await roll.evaluate();
+    const dados = roll.dice?.[0]?.total ?? 0;
+    const critico = dados >= 15;
+    const erroCritico = dados <= 3;
+    const dif = (f.dif === null || f.dif === undefined) ? null : Number(f.dif);
+    const sucesso = critico || (!erroCritico && dif !== null && roll.total >= dif);
+    const resultado = critico ? "Acerto Crítico" : erroCritico ? "Erro Crítico" : dif === null ? "compare com a Dif" : sucesso ? "Sucesso" : "Fracasso";
+    try { await msg.update({ "flags.shinobi-no-sho.usada": true }); } catch { /* stub de teste */ }
+    if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].usada = true;
+    await roll.toMessage({
+      speaker: ChatMessage.getSpeaker({ actor: ator }),
+      flavor: `${f.label || nome} — Resistência Maior (teste refeito) — ${resultado}${dif !== null ? ` (Dif ${dif})` : ""}`,
+      messageMode: "public"
+    });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: ator }),
+      flavor: `Resistência Maior (${nome}) — segunda rolagem vale`,
+      content: `<p>Resistência Maior (LB p. 76): o teste de resistência de ${nome} foi refeito — original <strong>${f.totalOriginal ?? "?"}</strong>, refeito <strong>${roll.total}</strong>. Vale a segunda rolagem, mesmo que seja pior${dif !== null ? ` — ${sucesso ? "sucesso" : "fracasso"} contra a Dif ${dif}` : " (o mestre compara com a Dif)"}.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "resistencia-maior-resultado", atorId: ator.id, atributo: f.atributo, totalOriginal: f.totalOriginal ?? null, total: roll.total, dados, critico, erroCritico, sucesso: dif === null ? null : sucesso, dif } },
+      messageMode: "public"
+    });
+    return { total: roll.total, dados, critico, erroCritico, sucesso: dif === null ? null : sucesso };
+  }
+
   /** Iniciativa: 1d8 + Agilidade + Prontidão (LB p. 253); Diligente dá +3 (LB p. 56–83). */
   async rollIniciativa() {
     const bonusDiligente = this.bonusAptidoes().iniciativa;
@@ -3559,7 +3687,7 @@ export class ShinobiActor extends Actor {
     const deslocamento = this.system.derivados?.deslocamento ?? 10;
     const vooRapido = usarEspirito || !!this._flagKami("vooRapido");
     if (vooRapido) await this._gravarFlagKami("vooRapido", false);
-    const nivelTeste = vooRapido ? this.atributo("esp") : this.pericia("atletismo");
+    const nivelTeste = vooRapido ? this.atributo("esp") : this.periciaEfetiva("atletismo");
     const rotulo = vooRapido ? "Corrida (Espírito — Voo Rápido, H1 p. 59)" : "Corrida (Atletismo)";
     const res = await this.rollTeste(nivelTeste, rotulo, null);
     const resultado = res.roll?.total ?? 0;
@@ -3581,10 +3709,10 @@ export class ShinobiActor extends Actor {
     let dif = opts.dif ?? null;
     let furtividade = null;
     if (alvo && typeof alvo.pericia === "function") {
-      furtividade = alvo.pericia("furtividade");
+      furtividade = typeof alvo.periciaEfetiva === "function" ? alvo.periciaEfetiva("furtividade") : alvo.pericia("furtividade");
       dif = 9 + furtividade;
     }
-    const res = await this.rollTeste(this.pericia("procurar"), "Localizar (Procurar)", dif);
+    const res = await this.rollTeste(this.periciaEfetiva("procurar"), "Localizar (Procurar)", dif);
     return { res, sucesso: dif !== null ? (res.roll?.total ?? 0) >= dif : null, dif };
   }
 
@@ -4349,12 +4477,16 @@ export class ShinobiActor extends Actor {
     const paciente = alvo ?? this;
     const self = paciente === this;
     const emSi = emSiMesmo ?? self;
+    // NÍVEL de Medicina (sem o +2 de precisão do Perito): a fórmula
+    // já soma o +1 próprio do Perito: Medicina (LB p. 120) — contar
+    // o +2 dentro da metade duplicaria o benefício.
     const medicina = paciente.pericia("medicina");
-    // Perito/Perícia Inata em Medicina: casa por aptidaoId ou pelo nome
-    // (o talento pode estar como "Perito: Medicina" ou "Perito (Medicina)").
-    const temBonus = (id) => paciente.aptidoes().some((i) =>
-      ((i.system?.aptidaoId ?? "") === id || (i.name ?? "").toLowerCase().includes(id === "perito" ? "perito" : "perícia inata"))
-      && ((i.system?.categoria ?? "") + " " + (i.name ?? "")).toLowerCase().includes("medicina"));
+    // Perito/Perícia Inata em Medicina pela escolha guardada no item
+    // (system.categoria ou nome "Perito: Medicina" — LB p. 76).
+    const temBonus = (id) => paciente.aptidoes().some((i) => {
+      const e = escolhaAptidaoGenerica(i);
+      return e?.aptidaoId === id && e.escolhaId === "medicina";
+    });
     const perito = temBonus("perito");
     const inata = temBonus("periciaInata");
     const valor = curaIryou(nivel, medicina, { perito, periciaInata: inata, emSiMesmo: emSi });
@@ -5081,6 +5213,12 @@ export class ShinobiActor extends Actor {
         }
       }
     }
+    // v2.41.0 bloco 3 — genéricas (Perito/Resistência Maior/Perícia
+    // Inata, LB p. 57, 76): escolha faltando ou mesma categoria 2×
+    // só avisam. A marcação antiga de Resistência Maior conta como
+    // escolha (compatibilidade) e cala o aviso correspondente.
+    const atributosLegado = ATRIBUTOS.filter((a) => this.system.atributos?.[a.id]?.resistenciaMaior).map((a) => a.id);
+    avisos.push(...avisosAptidoesGenericas(this.aptidoes(), { atributosLegado }));
     return { ok: avisos.length === 0, avisos };
   }
 
@@ -5245,7 +5383,7 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn("Sem munição — cada recarga consome 1 Munição p/ Armas de Fogo (GAS p. 58).");
       return false;
     }
-    const precisao = this.pericia("prestidigitacao");
+    const precisao = this.periciaEfetiva("prestidigitacao");
     let res;
     if (simular && b.recargaPrecisa) {
       // Simular 1 Dado (LB p. 251): assume-se 1d8 = 8; rola só o outro dado.
@@ -5397,7 +5535,7 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn("Reparar arma de fogo exige Usar Pólvora (GAS p. 57).");
       return false;
     }
-    const res = await this.rollTeste(this.pericia("mecanismos"), `Reparo — ${item.name} (Mecanismo)`, detalhe.manuseio);
+    const res = await this.rollTeste(this.periciaEfetiva("mecanismos"), `Reparo — ${item.name} (Mecanismo)`, detalhe.manuseio);
     if (res.erroCritico) {
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor: this }),
@@ -5787,7 +5925,7 @@ export class ShinobiActor extends Actor {
   async rollTesteCombateProximo(ccInimigo, { aceitarMenos3 = false } = {}) {
     if (aceitarMenos3) return { usarMenos3: true, passou: null };
     const dif = difCombateProximo(ccInimigo);
-    const res = await this.rollTeste(this.pericia("concentracao"), "Teste de Combate Próximo (Concentração)", dif);
+    const res = await this.rollTeste(this.periciaEfetiva("concentracao"), "Teste de Combate Próximo (Concentração)", dif);
     if (!res.sucesso) {
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor: this }),
@@ -5882,7 +6020,7 @@ export class ShinobiActor extends Actor {
       return { ok: false, motivo: "Sem Mestre dos Selos." };
     }
     const dif = difSelosRapidos(nivel);
-    const res = await this.rollTeste(this.pericia("prestidigitacao"), `Selos Rápidos — Mestre dos Selos (Dif ${dif})`, dif);
+    const res = await this.rollTeste(this.periciaEfetiva("prestidigitacao"), `Selos Rápidos — Mestre dos Selos (Dif ${dif})`, dif);
     if (res.erroCritico) {
       return { ok: false, motivo: "Falha crítica nos selos rápidos: a técnica não pode ser usada neste turno (LB p. 56–83)." };
     }
@@ -8015,24 +8153,27 @@ export class ShinobiActor extends Actor {
   /**
    * Teste de Concentração para não perder a avaliação (GAS p. 86):
    * se o avaliador sofrer dano ou condição que distraia antes do alvo
-   * agir. Perito em Concentração: +2 de precisão (GAS p. 126) —
-   * manual por enquanto; a automação da aptidão é incremento futuro
-   * (v2.29.0). Perícia Inata: refazer o teste uma vez, sem falha
-   * crítica — o jogador usa o botão "Refazer (Perícia Inata)" no
-   * chat da rolagem. A Dif não consta no livro — o mestre decide.
+   * agir. v2.41.0 bloco 3 — Perito em Concentração comprado já entra
+   * na precisão efetiva (LB p. 76); o Avaliador do Perigo concede os
+   * benefícios de Perito em Concentração contra distração (GAS
+   * p. 23–30), então sem o Perito comprado soma +2 aqui — e com ele,
+   * não soma duas vezes (benefício gratuito não acumula, LB p. 57).
+   * Perícia Inata: refazer o teste uma vez, sem falha crítica — a
+   * re-rolagem dela ainda é manual (TODO; o aviso lembra). A Dif não
+   * consta no livro — o mestre decide.
    * @param {number|null} dificuldade Dif do teste (null = mestre decide).
    */
   async rollConcentracaoAvaliar(dificuldade = null) {
-    // v2.29.0 — pericia() retorna o valor DERIVADO; o +2 da aptidão
-    // Perito (GAS p. 126) NÃO soma aqui ainda — a automação da
-    // aptidão é incremento futuro.
-    const precisao = this.pericia("concentracao");
-    const temInata = this.aptidoes().some((i) => (i.system?.categoria ?? "").toLowerCase().includes("concentração")
-      && ((i.system?.aptidaoId ?? "") === "periciaInata" || (i.name ?? "").toLowerCase().includes("perícia inata")));
+    const avaliador = this.bonusManobras().avaliadorPerigo;
+    const precisao = this.periciaEfetiva("concentracao") + (avaliador && !this.bonusPerito("concentracao") ? 2 : 0);
+    const temInata = this.aptidoes().some((i) => {
+      const e = escolhaAptidaoGenerica(i);
+      return e?.aptidaoId === "periciaInata" && e.escolhaId === "concentracao";
+    });
     const label = "Concentração (Avaliar)";
     const resultado = await this.rollTeste(precisao, label, dificuldade);
-    if (temInata) {
-      ui.notifications.info("Perícia Inata (Concentração): você pode refazer o teste uma vez — o jogador usa o botão \"Refazer (Perícia Inata)\" no chat da rolagem (LB p. 60–61).");
+    if (temInata || avaliador) {
+      ui.notifications.info("Perícia Inata (Concentração): você pode refazer o teste uma vez, aceitando a segunda rolagem e sem falha crítica no primeiro (LB p. 76) — refaça à mão por enquanto.");
     }
     return resultado;
   }
@@ -8082,9 +8223,8 @@ export class ShinobiActor extends Actor {
     let precisao = 0;
     let label = "";
     if (tipo === "pericia") {
-      // v2.29.0 — pericia() retorna o valor DERIVADO (sem o +2 da
-      // aptidão Perito — automação futura).
-      precisao = this.pericia(id);
+      // Precisão de teste: nível + Perito +2 se comprado (LB p. 76).
+      precisao = this.periciaEfetiva(id);
       label = `Prestar Ajuda (${PERICIAS.find((p) => p.id === id)?.nome ?? id})`;
     } else if (tipo === "atributo") {
       precisao = this.precisaoAtributo(id);
@@ -8315,7 +8455,7 @@ export class ShinobiActor extends Actor {
   _prontidaoAlvo() {
     const alvo = this._alvoMirado();
     if (!alvo || typeof alvo.pericia !== "function") return null;
-    return alvo.pericia("prontidao");
+    return typeof alvo.periciaEfetiva === "function" ? alvo.periciaEfetiva("prontidao") : alvo.pericia("prontidao");
   }
 
   /** O alvo mirado está desprevenido ou indefeso (status da ficha)? null sem alvo. */
@@ -8966,10 +9106,10 @@ export class ShinobiActor extends Actor {
         return null;
       }
       const dif = difEscaparAgarrar(ccAtacante ?? 0, forcaAtacante ?? 0)[base === "forca" ? "porForca" : "porCC"];
-      return this.rollTeste(this.pericia("escapar"), `Escapar do Agarrar (Escapar — Dif ${dif})`, dif);
+      return this.rollTeste(this.periciaEfetiva("escapar"), `Escapar do Agarrar (Escapar — Dif ${dif})`, dif);
     }
     if (metodo === "forca") {
-      return this.rollTeste(this.precisaoAtributo("for"), "Escapar do Agarrar (Força resistida)", null);
+      return this.rollAtributo("for", { label: "Escapar do Agarrar (Força resistida)" });
     }
     return this.rollTeste(this.habilidadeEfetiva("cc"), "Escapar do Agarrar (CC resistido)", null);
   }
@@ -9186,8 +9326,50 @@ export class ShinobiActor extends Actor {
   }
 }
 
-/** Item do Shinobi no Sho (jutsu, equipamento, talento). */
+/** Item do Shinobi no Sho (jutsu, equipamento, talento, hijutsu). */
 export class ShinobiItem extends Item {
+  /**
+   * v2.41.0 (bloco 1) — Criação de item à mão com escolha de subtipo
+   * (desenho-fichas-item-v2410.md §3): o diálogo pergunta nome +
+   * subtipo (arma, armadura, ferramenta/consumível, munição,
+   * dispositivo, genérico, aptidão, aptidão restrita, técnica/jutsu
+   * básico, hijutsu/clã) e pré-preenche type/tipo/categoria/classe
+   * do preset — o item já nasce na ficha certa, sem tipo de documento
+   * novo. Poder comum/efeito não têm preset: nascem do catálogo
+   * (arrastar do compêndio / diálogo de escolher efeitos). Criação
+   * embutida ou em compêndio segue o diálogo do núcleo.
+   */
+  static async createDialog(data = {}, options = {}) {
+    if (options?.parent || options?.pack || !foundry?.applications?.api?.DialogV2) {
+      return super.createDialog(data, options);
+    }
+    const opcoesHtml = PRESETS_CRIACAO_ITEM.map((preset) =>
+      `<option value="${preset.id}">${preset.rotulo}</option>`).join("");
+    const resultado = await foundry.applications.api.DialogV2.prompt({
+      window: { title: game.i18n.localize("SHINOBI.Item.CriarItem") },
+      content: `<form>
+        <p><label>${game.i18n.localize("SHINOBI.Nome")} <input type="text" name="nome" value="${(data.name ?? "").replace(/"/g, "&quot;")}" autofocus /></label></p>
+        <p><label>${game.i18n.localize("SHINOBI.Item.Subtipo")} <select name="subtipo">${opcoesHtml}</select></label></p>
+        <p class="ajuda">${game.i18n.localize("SHINOBI.Item.CriarItemNota")}</p>
+      </form>`,
+      modal: true,
+      rejectClose: false,
+      ok: { label: game.i18n.localize("SHINOBI.Item.Criar") }
+    }).catch(() => null);
+    if (!resultado) return null;
+    const preset = presetCriacaoItem(resultado.subtipo) ?? PRESETS_CRIACAO_ITEM[0];
+    const nome = (resultado.nome ?? "").trim() || preset.rotulo;
+    const criado = await this.create({
+      name: nome,
+      type: preset.type,
+      img: preset.img,
+      system: { ...preset.system },
+      ...(options?.folder ? { folder: options.folder } : {})
+    }, options);
+    criado?.sheet?.render(true);
+    return criado;
+  }
+
   /**
    * Usar um jutsu: debita o chakra (regra geral: custo = nível usado,
    * LB p. 84–86; custo explícito vence) e, se houver teste de acerto,

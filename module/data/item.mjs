@@ -89,6 +89,18 @@ export class EquipamentoData extends BaseItemData {
     schema.bonus = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.danoArma = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
     schema.alcance = new fields.StringField({ required: true, blank: true, initial: "" });
+    /**
+     * v2.41.0 (bloco 1) — Crítico e tipo de dano da arma (Tabela de
+     * Armas, LB p. 137–139): até aqui só viviam no catálogo
+     * TABELA_ARMAS/ARMAS_DE_FOGO. Adição compatível: initial vazio =
+     * "vem do catálogo" (a ficha de item mostra o do catálogo somente
+     * leitura); preenchido, é o valor do item (arma fora do catálogo
+     * ou especial). Itens/packs antigos sem os campos ganham o
+     * initial — sem migração, sem regenerar packs.
+     */
+    schema.critico = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** "Corte" | "Perfuração" | "Esmagamento" | "Fogo" | "" (catálogo/não consta). */
+    schema.tipoDano = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.preco = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
     /** Compartimentos ocupados (LB p. 127: até 3 sem penalidade). */
     schema.compartimentos = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });

@@ -105,7 +105,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { CONDICOES, ACOES_TURNO, APTIDOES_COMBATE, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, PODERES_BIJUU, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitoComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, categoriasAcaoManobra, manobraNoHud, tipoUsoItem, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { CONDICOES, ACOES_TURNO, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitoComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, categoriasAcaoManobra, manobraNoHud, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -294,6 +294,57 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** Instância única aberta (ou null). */
   static instance = null;
+
+  /**
+   * v2.41.0 (bloco 4) — Grupos de Manobras recolhidos, por ator,
+   * nesta sessão (só apresentação; nada gravado no documento).
+   * Manobras é a parte mais longa do HUD (6 grupos); recolher um
+   * grupo esconde os irmãos do h3 até o próximo h3 — os controles
+   * continuam no DOM (handlers que leem inputs não mudam) e o
+   * estado é reaplicado a cada render, inclusive parcial.
+   */
+  static _gruposManobrasRecolhidos = new Map();
+
+  _ligarColapsoManobras() {
+    const secao = this.element?.querySelector(".hud-manobras");
+    if (!secao) return;
+    const chave = this.actor?.id ?? this.actor?.name ?? "?";
+    if (!CombatHud._gruposManobrasRecolhidos.has(chave)) {
+      CombatHud._gruposManobrasRecolhidos.set(chave, new Set());
+    }
+    const recolhidos = CombatHud._gruposManobrasRecolhidos.get(chave);
+    const aplicar = (titulo, recolhido) => {
+      for (let irmao = titulo.nextElementSibling; irmao && irmao.tagName !== "H3"; irmao = irmao.nextElementSibling) {
+        irmao.hidden = recolhido;
+      }
+      const botao = titulo.querySelector(".hud-grupo-alternar");
+      if (botao) {
+        botao.textContent = recolhido ? "▸" : "▾";
+        botao.setAttribute("aria-expanded", recolhido ? "false" : "true");
+        const rotulo = game.i18n?.localize?.(recolhido ? "SHINOBI.ExpandirSecao" : "SHINOBI.RecolherSecao") ?? "";
+        botao.setAttribute("aria-label", titulo.dataset.grupo ? `${rotulo}: ${titulo.dataset.grupo}` : rotulo);
+      }
+    };
+    for (const titulo of secao.querySelectorAll(":scope > h3")) {
+      const grupo = (titulo.textContent ?? "").trim();
+      if (!grupo) continue;
+      titulo.dataset.grupo = grupo;
+      titulo.classList.add("hud-grupo-titulo");
+      if (!titulo.querySelector(".hud-grupo-alternar")) {
+        const botao = document.createElement("button");
+        botao.type = "button";
+        botao.className = "hud-grupo-alternar";
+        botao.addEventListener("click", (event) => {
+          event.preventDefault();
+          if (recolhidos.has(grupo)) recolhidos.delete(grupo);
+          else recolhidos.add(grupo);
+          aplicar(titulo, recolhidos.has(grupo));
+        });
+        titulo.appendChild(botao);
+      }
+      aplicar(titulo, recolhidos.has(grupo));
+    }
+  }
 
   /**
    * v2.26.2 — Id do ator cujo HUD foi dispensado manualmente (fechado
@@ -583,6 +634,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       this.queimarCalorias = !!ev.target.checked;
       this.render({ parts: ["poderes"] });
     });
+    // v2.41.0 (bloco 4) — colapso dos grupos de Manobras (só DOM).
+    this._ligarColapsoManobras();
   }
 
   /** Nova rodada: ações voltam. Chamado por main.mjs (hook updateCombat). */

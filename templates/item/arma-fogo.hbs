@@ -1,0 +1,60 @@
+{{!-- templates/item/arma-fogo.hbs — arma de fogo (GAS p. 56–58): sem classe (não consta no Guia), bloco de estado carregada/danificada/modificada com a regra no tooltip. --}}
+<section class="item-corpo" data-subtipo="arma-fogo">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  <div class="item-grade">
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.DanoArma"}}</span>
+      <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" />
+    </label>
+    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.CriticoCatalogoNota"}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Critico"}}</span>
+      <span class="item-valor">{{#if ficha.criticoValor}}{{ficha.criticoValor}}{{else}}—{{/if}}</span>
+    </div>
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.TipoDano"}}</span>
+      <span class="item-valor">{{#if ficha.tipoDanoValor}}{{ficha.tipoDanoValor}}{{else}}—{{/if}}</span>
+    </div>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Alcance"}}</span>
+      <input name="system.alcance" type="text" value="{{system.alcance}}" />
+    </label>
+    {{#if ficha.catalogo}}
+    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.catalogo.fonte}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Manuseio"}}</span>
+      <span class="item-valor">{{ficha.catalogo.manuseio}}{{#if ficha.catalogo.desMinimo}} · Des {{ficha.catalogo.desMinimo}}+{{/if}}{{#if ficha.catalogo.duasMaos}} · {{localize "SHINOBI.Item.DuasMaos"}}{{/if}}</span>
+    </div>
+    {{/if}}
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Preco"}} (Ryos)</span>
+      <input name="system.preco" type="number" min="0" step="1" value="{{system.preco}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Compartimentos"}}</span>
+      <input name="system.compartimentos" type="number" min="0" step="1" value="{{system.compartimentos}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Quantidade"}}</span>
+      <input name="system.quantidade" type="number" min="0" step="1" value="{{system.quantidade}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
+      <input name="system.bonus" type="text" value="{{system.bonus}}" />
+    </label>
+  </div>
+  <h3>{{localize "SHINOBI.Item.Estado"}}</h3>
+  <div class="item-grade">
+    <label class="item-campo item-campo-check" title="{{localize "SHINOBI.Item.CarregadaNota"}}">
+      <input name="system.carregada" type="checkbox" {{checked system.carregada}} />
+      <span>{{localize "SHINOBI.Carregada"}}</span>
+    </label>
+    <label class="item-campo item-campo-check" title="{{localize "SHINOBI.Item.DanificadaNota"}}">
+      <input name="system.danificada" type="checkbox" {{checked system.danificada}} />
+      <span>{{localize "SHINOBI.Danificada"}}</span>
+    </label>
+    <label class="item-campo item-campo-check" title="{{localize "SHINOBI.Item.ModificadaNota"}}">
+      <input name="system.modificada" type="checkbox" {{checked system.modificada}} />
+      <span>{{localize "SHINOBI.Modificada"}}</span>
+    </label>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.ArmaFogoNota"}}</p>
+</section>

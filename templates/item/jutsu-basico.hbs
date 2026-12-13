@@ -1,0 +1,60 @@
+{{!-- templates/item/jutsu-basico.hbs — jutsu básico (LB p. 123–125, grátis) ou técnica manual fora do catálogo: mesmos campos do efeito, custo explícito editável. --}}
+<section class="item-corpo" data-subtipo="jutsu-basico">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  <div class="item-grade">
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.NivelUsado"}}</span>
+      <input name="system.nivelUsado" type="number" min="0" max="10" step="1" value="{{system.nivelUsado}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.CustoChakra"}}</span>
+      <input name="system.custoChakra" type="number" min="0" step="1" value="{{system.custoChakra}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Acao"}}</span>
+      <input name="system.acao" type="text" value="{{system.acao}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Alcance"}}</span>
+      <input name="system.alcance" type="text" value="{{system.alcance}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Duracao"}}</span>
+      <input name="system.duracao" type="text" value="{{system.duracao}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Rank"}}</span>
+      <select name="system.rank">{{#each ficha.rankOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Elemento"}}</span>
+      <select name="system.elemento">{{#each ficha.elementoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.TesteAcerto"}}</span>
+      <select name="system.habilidadeTeste">{{#each ficha.testeOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.DanoBaseTipo"}}</span>
+      <select name="system.danoBaseTipo">{{#each ficha.danoBaseOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.DanoArma"}}</span>
+      <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.DanoFixo"}}</span>
+      <input name="system.danoFixo" type="number" min="0" step="1" value="{{system.danoFixo}}" />
+    </label>
+    <label class="item-campo item-campo-check">
+      <input name="system.selos" type="checkbox" {{checked system.selos}} />
+      <span>{{localize "SHINOBI.SelosMao"}}</span>
+    </label>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.CustoChakraNota"}}</p>
+  {{#if ficha.temActor}}
+  <div class="item-acoes">
+    <button type="button" data-action="usarItem">{{localize "SHINOBI.Usar"}}</button>
+  </div>
+  {{/if}}
+</section>

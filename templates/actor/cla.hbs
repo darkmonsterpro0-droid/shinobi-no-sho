@@ -1,4 +1,5 @@
-{{!-- templates/actor/cla.hbs — parte "cla" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico à antiga aba do actor-sheet.hbs) --}}
+{{!-- templates/actor/cla.hbs — parte "cla" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico à antiga aba do actor-sheet.hbs)
+  v2.41.0 (bloco 2) — listas usáveis: avisos no topo da aba, busca/filtro logo abaixo, Jinchuuriki/Clã/Samurai/Hijutsus como seções colapsáveis (.lista-secao) e ícone em toda linha (reserva quando falta). O <details> dos efeitos do clã virou a própria seção colapsável (um recolhimento só, lembrado). --}}
   <section class="sheet-body tab cla {{tab.cssClass}}" data-group="primary" data-tab="cla" role="tabpanel">
     <h2>{{localize "SHINOBI.Tabs.ClaHijutsu"}}</h2>
     {{!-- v2.14.0 — o campo Clã saía duplicado aqui: o mesmo campo já é editável no cabeçalho fixo da ficha (S7).
@@ -10,107 +11,128 @@
     {{#unless validacaoBijuu.ok}}
     <p class="aviso" role="alert">{{#each validacaoBijuu.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
-    {{!-- v2.1.0 — Jinchuuriki completo (H1 p. 29–52): tabela da Bijuu
-         com os benefícios desbloqueados; o uso em combate fica no HUD. --}}
-    {{#if jinchuuriki.tem}}
-    <h3>{{localize "SHINOBI.Jinchuuriki"}} — {{#if jinchuuriki.bijuu}}{{jinchuuriki.bijuu.nome}}{{else}}{{localize "SHINOBI.JinchuurikiSemBijuu"}}{{/if}}</h3>
-    {{#if jinchuuriki.bijuu}}
-    <p class="ajuda">{{localize "SHINOBI.Nivel"}} {{jinchuuriki.nivel}} · {{jinchuuriki.bijuu.fonte}} · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
-    <table class="tabela-regras" aria-label="{{localize "SHINOBI.TabelaBijuu"}}">
-      <thead><tr><th>{{localize "SHINOBI.Nivel"}}</th><th>{{localize "SHINOBI.Beneficios"}}</th></tr></thead>
-      <tbody>
-        {{#each jinchuuriki.bijuu.tabela as |linha|}}
-        <tr><td>Nv {{linha.nivel}}{{#if linha.ate}}–{{linha.ate}}{{/if}}</td><td>{{#each linha.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}</td></tr>
-        {{/each}}
-      </tbody>
-    </table>
+    {{!-- v2.41.0 (bloco 2) — avisos de Jinchuuriki/Samurai também no
+      topo (antes ficavam dentro das seções, depois da lista). --}}
     {{#if jinchuuriki.avisos.length}}
     <p class="aviso" role="alert">{{#each jinchuuriki.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/if}}
-    {{#if jinchuuriki.bijuu.todo}}<p class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{jinchuuriki.bijuu.todo}}</em></p>{{/if}}
-    {{else}}
-    <p class="aviso" role="alert">{{localize "SHINOBI.JinchuurikiSemBijuu"}}</p>
+    {{#if samurai.avisos.length}}
+    <p class="aviso" role="alert">{{#each samurai.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/if}}
-    {{/if}}
-    {{#if claDetalhe}}
-    <p class="ajuda"><strong>{{claDetalhe.nome}}</strong> ({{claDetalhe.fonte}}){{#if claDetalhe.hijutsu}} — Hijutsu: {{claDetalhe.hijutsu}}{{/if}}{{#if claDetalhe.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{claDetalhe.todo}}</em>{{/if}}</p>
-    {{#if claEfeitos.length}}
-    <details class="ajuda"><summary>{{localize "SHINOBI.Efeitos"}} do clã ({{claEfeitos.length}})</summary>
-    <ul class="item-list">{{#each claEfeitos as |e|}}<li class="item">{{#if e.img}}<img class="efeito-emblema" src="{{e.img}}" alt="">{{/if}}<span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>{{/each}}</ul>
-    </details>
-    {{/if}}
-    {{!-- v2.17.0 — recurso do clã (Kujaku ← Hoshigakure, H2 p. 15–16) e extras com sinal do clã (Kikaichuu ← Aburame; Pontos de Saúde Kujaku ← Hoshigakure; Elemento Suiton ← clã Suiton). --}}
-    {{#if claRecursoEspecial}}
-    <div class="recurso-especial">
-      <label>
-        <input name="system.recursosEspeciais.{{claRecursoEspecial.id}}.ativo" type="checkbox" {{checked claRecursoEspecial.ativo}} />
-        {{claRecursoEspecial.nome}} — {{claRecursoEspecial.formula}} (máx. {{claRecursoEspecial.max}})
-      </label>
-      <label><span class="sr-only">{{claRecursoEspecial.nome}} atuais</span>
-        <input name="system.recursosEspeciais.{{claRecursoEspecial.id}}.value" type="number" min="0" step="1" value="{{claRecursoEspecial.value}}" />
-      </label>
+    <div class="lista-busca">
+      <label><span class="sr-only">{{localize "SHINOBI.BuscarNaLista"}}</span><input type="search" class="lista-busca-input" placeholder="{{localize "SHINOBI.BuscarNaLista"}}" autocomplete="off" /></label>
+      <span class="lista-busca-contagem" aria-live="polite"></span>
+    </div>
+    {{!-- v2.1.0 — Jinchuuriki completo (H1 p. 29–52): tabela da Bijuu
+         com os benefícios desbloqueados; o uso em combate fica no HUD. --}}
+    {{#if jinchuuriki.tem}}
+    <div class="lista-secao" data-secao="jinchuuriki">
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Jinchuuriki"}} — {{#if jinchuuriki.bijuu}}{{jinchuuriki.bijuu.nome}}{{else}}{{localize "SHINOBI.JinchuurikiSemBijuu"}}{{/if}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Jinchuuriki"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-corpo">
+      {{#if jinchuuriki.bijuu}}
+      <p class="ajuda">{{localize "SHINOBI.Nivel"}} {{jinchuuriki.nivel}} · {{jinchuuriki.bijuu.fonte}} · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
+      <table class="tabela-regras" aria-label="{{localize "SHINOBI.TabelaBijuu"}}">
+        <thead><tr><th>{{localize "SHINOBI.Nivel"}}</th><th>{{localize "SHINOBI.Beneficios"}}</th></tr></thead>
+        <tbody>
+          {{#each jinchuuriki.bijuu.tabela as |linha|}}
+          <tr class="lista-linha"><td>Nv {{linha.nivel}}{{#if linha.ate}}–{{linha.ate}}{{/if}}</td><td>{{#each linha.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}</td></tr>
+          {{/each}}
+        </tbody>
+      </table>
+      {{#if jinchuuriki.bijuu.todo}}<p class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{jinchuuriki.bijuu.todo}}</em></p>{{/if}}
+      {{else}}
+      <p class="aviso" role="alert">{{localize "SHINOBI.JinchuurikiSemBijuu"}}</p>
+      {{/if}}
+      </div>
     </div>
     {{/if}}
-    {{#each claRecursosExtras as |re|}}
-    <p class="ajuda">{{re.nome}} ({{re.fonte}}){{#if re.max}}: {{localize "SHINOBI.Maximo"}} {{re.max}}{{/if}} — {{re.efeito}}</p>
-    {{/each}}
+    {{#if claDetalhe}}
+    <div class="lista-secao" data-secao="cla">
+      <div class="lista-secao-cabecalho"><h3>{{claDetalhe.nome}} ({{claDetalhe.fonte}})</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{claDetalhe.nome}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-corpo">
+      {{#if claDetalhe.hijutsu}}<p class="ajuda">Hijutsu: {{claDetalhe.hijutsu}}</p>{{/if}}
+      {{#if claDetalhe.todo}}<p class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{claDetalhe.todo}}</em></p>{{/if}}
+      {{#if claEfeitos.length}}
+      <p class="ajuda">{{localize "SHINOBI.Efeitos"}} do clã ({{claEfeitos.length}})</p>
+      <ul class="item-list">{{#each claEfeitos as |e|}}<li class="item lista-linha">{{#if e.img}}<img class="item-icone" src="{{e.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/hachimon-tonkou.png" alt="" aria-hidden="true" />{{/if}}<span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span><button type="button" data-action="abrirEfeitoClaHijutsu" data-efeito-id="{{e.id}}" data-origem="{{claDetalhe.nome}}" data-origem-tipo="cla" aria-label="{{localize "SHINOBI.Item.Abrir"}} {{e.nome}}">{{localize "SHINOBI.Item.Abrir"}}</button></li>{{/each}}</ul>
+      {{/if}}
+      {{!-- v2.17.0 — recurso do clã (Kujaku ← Hoshigakure, H2 p. 15–16) e extras com sinal do clã (Kikaichuu ← Aburame; Pontos de Saúde Kujaku ← Hoshigakure; Elemento Suiton ← clã Suiton). --}}
+      {{#if claRecursoEspecial}}
+      <div class="recurso-especial lista-linha">
+        <label>
+          <input name="system.recursosEspeciais.{{claRecursoEspecial.id}}.ativo" type="checkbox" {{checked claRecursoEspecial.ativo}} />
+          {{claRecursoEspecial.nome}} — {{claRecursoEspecial.formula}} (máx. {{claRecursoEspecial.max}})
+        </label>
+        <label><span class="sr-only">{{claRecursoEspecial.nome}} atuais</span>
+          <input name="system.recursosEspeciais.{{claRecursoEspecial.id}}.value" type="number" min="0" step="1" value="{{claRecursoEspecial.value}}" />
+        </label>
+      </div>
+      {{/if}}
+      {{#each claRecursosExtras as |re|}}
+      <p class="ajuda lista-linha">{{re.nome}} ({{re.fonte}}){{#if re.max}}: {{localize "SHINOBI.Maximo"}} {{re.max}}{{/if}} — {{re.efeito}}</p>
+      {{/each}}
+      </div>
+    </div>
     {{/if}}
     {{!-- v2.5.0 — Samurai completo (H1 p. 75–78): as 7 aptidões
          restantes + as 2 de selos da v2.3.0, com presença na ficha;
          o uso em combate fica no HUD (parte "samurai"). --}}
     {{#if samurai.tem}}
-    <h3>{{localize "SHINOBI.Samurai"}}</h3>
-    <ul class="item-list">
-      {{#each samurai.aptidoes as |a|}}
-      <li class="item"><span class="item-nome">{{#if a.tem}}✓ {{else}}— {{/if}}{{a.nome}}</span><span class="item-custo">{{a.fonte}} · {{a.acao}}{{#if a.todo}} · <em>{{localize "SHINOBI.NaoConsta"}}: {{a.todo}}</em>{{/if}}</span></li>
-      {{/each}}
-      <li class="item"><span class="item-nome">{{#if samurai.temImpedirSelos}}✓ {{else}}— {{/if}}{{localize "SHINOBI.ImpedirSelos"}}</span><span class="item-custo">H1 p. 77–78 · {{localize "SHINOBI.AcaoParcial"}}</span></li>
-      <li class="item"><span class="item-nome">{{#if samurai.temSeguirPasso}}✓ {{else}}— {{/if}}{{localize "SHINOBI.SeguirPasso"}}</span><span class="item-custo">H1 p. 78 · {{localize "SHINOBI.AcaoParcial"}}</span></li>
-    </ul>
-    {{#if samurai.avisos.length}}
-    <p class="aviso" role="alert">{{#each samurai.avisos as |aviso|}}{{aviso}} {{/each}}</p>
-    {{/if}}
-    {{/if}}
-
-    <h3>{{localize "SHINOBI.Hijutsus"}}</h3>
-    {{#if hijutsus.length}}
+    <div class="lista-secao" data-secao="samurai">
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Samurai"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Samurai"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-corpo">
       <ul class="item-list">
-        {{#each hijutsus as |h|}}
-        {{!-- v2.26.2 — o hijutsu é só o ativador (escopos 5 e 6): sem Rolar (o hijutsu em si não é rolado; os efeitos são poderes na aba Poderes e no HUD) e sem o bloco "Efeitos (N)". --}}
-        <li class="item" data-item-id="{{h.id}}">
-          {{#if h.img}}<img class="item-icone" src="{{h.img}}" alt="" aria-hidden="true" />{{/if}}
-          <span class="item-nome">{{h.name}}</span>
-          <span class="item-custo">Nv {{h.system.nivel}} · {{#if h.system.custoChakra}}{{h.system.custoChakra}}{{else}}{{h.system.nivel}}{{/if}} {{localize "SHINOBI.Chakra"}}{{#if h.system.custoVitalidade}} + {{h.system.custoVitalidade}} Vit{{/if}}{{#if h.system.fonte}} · {{h.system.fonte}}{{/if}}</span>
-          <button type="button" data-action="editarItem" data-item-id="{{h.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{h.name}}">{{localize "SHINOBI.Editar"}}</button>
-          <button type="button" data-action="removerItem" data-item-id="{{h.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{h.name}}">{{localize "SHINOBI.Remover"}}</button>
-        </li>
-        {{#if h.system.todo}}<li class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{h.system.todo}}</em></li>{{/if}}
-        {{!-- v2.17.0 — recurso atrelado ao hijutsu que o concede: PK ← Kamijutsu; Senjutsu ← Senjutsu; Jiongu ← Jiongu; Kujaku ← Kujaku Myoho; extras da tabela com sinal deste hijutsu. --}}
-        {{#if h.recursoEspecial}}
-        <li class="recurso-especial">
-          <label>
-            <input name="system.recursosEspeciais.{{h.recursoEspecial.id}}.ativo" type="checkbox" {{checked h.recursoEspecial.ativo}} />
-            {{h.recursoEspecial.nome}} — {{h.recursoEspecial.formula}} (máx. {{h.recursoEspecial.max}})
-          </label>
-          <label><span class="sr-only">{{h.recursoEspecial.nome}} atuais</span>
-            <input name="system.recursosEspeciais.{{h.recursoEspecial.id}}.value" type="number" min="0" step="1" value="{{h.recursoEspecial.value}}" />
-          </label>
-          {{#if (eq h.recursoEspecial.id "jiongu")}}
-          <label><span class="sr-only">Corações Jiongu máximos</span>
-            <input name="system.recursosEspeciais.jiongu.max" type="number" min="0" max="5" step="1" value="{{h.recursoEspecial.max}}" />
-          </label>
-          {{/if}}
-        </li>
-        {{/if}}
-        {{#each h.recursosExtras as |re|}}
-        <li class="ajuda">{{re.nome}} ({{re.fonte}}){{#if re.max}}: {{localize "SHINOBI.Maximo"}} {{re.max}}{{/if}} — {{re.efeito}}</li>
+        {{#each samurai.aptidoes as |a|}}
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" /><span class="item-nome">{{#if a.tem}}✓ {{else}}— {{/if}}{{a.nome}}</span><span class="item-custo">{{a.fonte}} · {{a.acao}}{{#if a.todo}} · <em>{{localize "SHINOBI.NaoConsta"}}: {{a.todo}}</em>{{/if}}</span></li>
         {{/each}}
-        {{/each}}
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" /><span class="item-nome">{{#if samurai.temImpedirSelos}}✓ {{else}}— {{/if}}{{localize "SHINOBI.ImpedirSelos"}}</span><span class="item-custo">H1 p. 77–78 · {{localize "SHINOBI.AcaoParcial"}}</span></li>
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" /><span class="item-nome">{{#if samurai.temSeguirPasso}}✓ {{else}}— {{/if}}{{localize "SHINOBI.SeguirPasso"}}</span><span class="item-custo">H1 p. 78 · {{localize "SHINOBI.AcaoParcial"}}</span></li>
       </ul>
-    {{else}}
-      <p>{{localize "SHINOBI.SemHijutsus"}}</p>
+      </div>
+    </div>
     {{/if}}
 
-
+    <div class="lista-secao" data-secao="hijutsus">
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Hijutsus"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Hijutsus"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-corpo">
+      {{#if hijutsus.length}}
+        <ul class="item-list">
+          {{#each hijutsus as |h|}}
+          {{!-- v2.26.2 — o hijutsu é só o ativador (escopos 5 e 6): sem Rolar (o hijutsu em si não é rolado; os efeitos são poderes na aba Poderes e no HUD) e sem o bloco "Efeitos (N)". --}}
+          <li class="item lista-linha" data-item-id="{{h.id}}">
+            {{#if h.img}}<img class="item-icone" src="{{h.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/hachimon-tonkou.png" alt="" aria-hidden="true" />{{/if}}
+            <span class="item-nome">{{h.name}}</span>
+            <span class="item-custo">Nv {{h.system.nivel}} · {{#if h.system.custoChakra}}{{h.system.custoChakra}}{{else}}{{h.system.nivel}}{{/if}} {{localize "SHINOBI.Chakra"}}{{#if h.system.custoVitalidade}} + {{h.system.custoVitalidade}} Vit{{/if}}{{#if h.system.fonte}} · {{h.system.fonte}}{{/if}}</span>
+            <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{h.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{h.name}}">{{localize "SHINOBI.Editar"}}</button>
+            <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{h.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{h.name}}">{{localize "SHINOBI.Remover"}}</button>
+          </li>
+          {{#if h.system.todo}}<li class="ajuda lista-linha-aux"><em>{{localize "SHINOBI.NaoConsta"}}: {{h.system.todo}}</em></li>{{/if}}
+          {{!-- v2.17.0 — recurso atrelado ao hijutsu que o concede: PK ← Kamijutsu; Senjutsu ← Senjutsu; Jiongu ← Jiongu; Kujaku ← Kujaku Myoho; extras da tabela com sinal deste hijutsu. --}}
+          {{#if h.recursoEspecial}}
+          <li class="recurso-especial lista-linha">
+            <label>
+              <input name="system.recursosEspeciais.{{h.recursoEspecial.id}}.ativo" type="checkbox" {{checked h.recursoEspecial.ativo}} />
+              {{h.recursoEspecial.nome}} — {{h.recursoEspecial.formula}} (máx. {{h.recursoEspecial.max}})
+            </label>
+            <label><span class="sr-only">{{h.recursoEspecial.nome}} atuais</span>
+              <input name="system.recursosEspeciais.{{h.recursoEspecial.id}}.value" type="number" min="0" step="1" value="{{h.recursoEspecial.value}}" />
+            </label>
+            {{#if (eq h.recursoEspecial.id "jiongu")}}
+            <label><span class="sr-only">Corações Jiongu máximos</span>
+              <input name="system.recursosEspeciais.jiongu.max" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" max="5" step="1" value="{{h.recursoEspecial.max}}" />
+            </label>
+            {{/if}}
+          </li>
+          {{/if}}
+          {{#each h.recursosExtras as |re|}}
+          <li class="ajuda lista-linha">{{re.nome}} ({{re.fonte}}){{#if re.max}}: {{localize "SHINOBI.Maximo"}} {{re.max}}{{/if}} — {{re.efeito}}</li>
+          {{/each}}
+          {{/each}}
+        </ul>
+      {{else}}
+        <p class="lista-vazia">{{localize "SHINOBI.SemHijutsus"}}</p>
+      {{/if}}
+      </div>
+    </div>
 
   </section>

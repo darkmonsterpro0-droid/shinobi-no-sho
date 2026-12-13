@@ -38,6 +38,22 @@
  * (a automação viverá na aptidão — incremento futuro). Sem mecânica
  * nova.
  *
+ * v2.41.0 (bloco 4) — Modo Jogar/Editar (incremento 4 do plano de
+ * UX, pesquisa-ux-ficha-foundry-v14.md; modelo Play/Edit do dnd5e):
+ * alternância no cabeçalho, estado lembrado por ator nesta sessão
+ * (nada gravado no ator — não é dado de jogo). Jogar (padrão) =
+ * mesa: rolagens, vitais/recursos atuais, equipar/vestir, busca e
+ * listas limpas — botões de construção (.so-editar: Editar/Remover/
+ * Editar poder/Criar ficha/Remover dispositivo) e linhas de pontos
+ * somem por CSS e os campos de construção nascem desabilitados/
+ * somente leitura no template. Editar = construção: tudo como
+ * antes do bloco. Só apresentação: nenhuma mecânica, custo ou
+ * permissão de documento muda — quem não é dono nem mestre nem vê
+ * a alternância (fica em Jogar; a trava real de edição continua
+ * sendo a do Foundry). Limite assumido da versão segura: arrastar
+ * item do compêndio continua possível em Jogar (o drop é do
+ * núcleo; bloquear exigiria interceptar o _onDrop — TODO).
+ *
  * A ficha NÃO decide nada pelo jogador: os botões rolam testes e
  * debitam custos; escolher alvo, defesa e manobra é decisão de quem joga.
  * ---------------------------------------------------------------------------
@@ -50,13 +66,16 @@ import {
   ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose,
   custoChakraKuchiyose, quantidadeMaximaKuchiyose, armaFogoPorId, ferramentaPorId, aptidaoPorId, textoPreRequisitos,
   aptidaoPorNome, checarPreRequisito, textoPreRequisito, poderComumPorId, efeitoComumPorId,
-  MARIONETES_EXEMPLO, dispositivoKugutsuPorId, dispositivoKugutsuPorNome, aptidaoKugutsuPorId,
+  MARIONETES_EXEMPLO, dispositivoKugutsuPorId, dispositivoKugutsuPorNome,
   RECURSOS_ESPECIAIS, limitePoderPericia,
-  EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome, textoEfeito,
+  EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome,
   ACOES_SOCIAIS_YIN_YANG,
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores,
-  compendioDisponivel, patentePorNC, normalizarBusca, opcaoMundo
+  compendioDisponivel, patentePorNC, normalizarBusca, correspondeBusca, opcaoMundo,
+  escolhaAptidaoGenerica
 } from "../config.mjs";
+import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
+import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -108,12 +127,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // changeTab abaixo) e tem listener direto no nav como caminho
       // redundante (ver _onRender).
       trocarAba: ShinobiSheet.#onTrocarAba,
+      alternarModo: ShinobiSheet.#onAlternarModo,
       rollAtributo: ShinobiSheet.#onRollAtributo,
       rollPericia: ShinobiSheet.#onRollPericia,
       rollHabilidade: ShinobiSheet.#onRollHabilidade,
       rollSocial: ShinobiSheet.#onRollSocial,
       usarItem: ShinobiSheet.#onUsarItem,
       usarEfeitoClaHijutsu: ShinobiSheet.#onUsarEfeitoClaHijutsu,
+      // v2.41.0 (bloco 1) — abre a ficha do efeito escolhido de
+      // clã/hijutsu (aptidão/poder restrito, somente leitura).
+      abrirEfeitoClaHijutsu: ShinobiSheet.#onAbrirEfeitoClaHijutsu,
       editarItem: ShinobiSheet.#onEditarItem,
       removerItem: ShinobiSheet.#onRemoverItem,
       editarRetrato: ShinobiSheet.#onEditarRetrato,
@@ -186,6 +209,172 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * _onRender. */
   _scrollAba = {};
   _restaurarScroll = null;
+
+  /**
+   * v2.41.0 (bloco 2) — Listas usáveis (incremento 3 do plano de
+   * UX, pesquisa-ux-ficha-foundry-v14.md): busca/filtro por texto
+   * e seções colapsáveis nas abas de lista (Poderes, Aptidões,
+   * Clã/Hijutsu, Equipamentos, Kuchiyose, Kugutsu). O estado
+   * (termo + seções recolhidas) é lembrado por ATOR e por ABA
+   * nesta sessão — fechar/reabrir a ficha ou trocar de aba mantém
+   * o filtro; nada é gravado no ator (não é dado de jogo) e
+   * filtrar/recolher é só DOM: sem re-render, sem submit, sem
+   * fechar a ficha e sem mudar a altura da janela (o corpo da aba
+   * rola por dentro, como já rolava). Buscar expande as seções
+   * com resultado (padrão dnd5e/Tidy da pesquisa); limpar a busca
+   * restaura o recolhimento lembrado.
+   */
+  static _estadoListas = new Map();
+
+  /**
+   * v2.41.0 (bloco 4) — Modo Jogar/Editar lembrado por ATOR nesta
+   * sessão (mesmo padrão do estado das listas: Map estático, nada
+   * gravado no documento). Padrão "jogar" (a ficha abre pronta
+   * para a mesa, como o Play do dnd5e); quem constrói alterna uma
+   * vez e a ficha lembra enquanto a sessão durar.
+   */
+  static _modoPorAtor = new Map();
+
+  /** Só dono ou mestre alterna para Editar (apresentação; a trava
+   * real de escrita é a permissão do documento no Foundry). */
+  _podeEditarModo() {
+    return !!(game.user?.isGM || this.actor?.isOwner !== false);
+  }
+
+  _modo() {
+    if (!this._podeEditarModo()) return "jogar";
+    return ShinobiSheet._modoPorAtor.get(this.actor?.id ?? this.actor?.name ?? "?") ?? "jogar";
+  }
+
+  /** Clique em Jogar/Editar no cabeçalho: grava o modo do ator e
+   * re-renderiza header/tabs/aba ativa pelo mesmo caminho provado
+   * da troca de aba (rolagem e aba ativa preservadas, altura da
+   * janela intacta). Clicar no modo já ativo é no-op — é o que
+   * torna o listener direto do _onRender idempotente. */
+  static #onAlternarModo(event, target) {
+    event?.preventDefault?.();
+    const modo = target?.dataset?.modo;
+    if ((modo !== "jogar" && modo !== "editar") || !this._podeEditarModo()) return;
+    if (this._modo() === modo) return;
+    ShinobiSheet._modoPorAtor.set(this.actor?.id ?? this.actor?.name ?? "?", modo);
+    this.atualizarAposDocumento();
+  }
+
+  _estadoLista(aba) {
+    const chave = `${this.actor?.id ?? this.actor?.name ?? "?"}:${aba}`;
+    if (!ShinobiSheet._estadoListas.has(chave)) {
+      ShinobiSheet._estadoListas.set(chave, { termo: "", recolhidas: new Set() });
+    }
+    return ShinobiSheet._estadoListas.get(chave);
+  }
+
+  /** Aplica termo + recolhimento ao DOM de uma aba (sem render). */
+  _aplicarLista(abaEl) {
+    const aba = abaEl?.dataset?.tab;
+    if (!abaEl || !aba) return;
+    const estado = this._estadoLista(aba);
+    const buscando = !!normalizarBusca(estado.termo);
+    let visiveis = 0;
+    for (const secao of abaEl.querySelectorAll(".lista-secao")) {
+      let visiveisSecao = 0;
+      let ultimaVisivel = true;
+      for (const linha of secao.querySelectorAll(".lista-linha, .lista-linha-aux")) {
+        if (linha.classList.contains("lista-linha")) {
+          const visivel = correspondeBusca(estado.termo, linha.dataset?.busca ?? linha.textContent ?? "");
+          linha.hidden = !visivel;
+          ultimaVisivel = visivel;
+          if (visivel) { visiveisSecao++; visiveis++; }
+        } else {
+          // Linha auxiliar (ajuda/recurso/todo) acompanha a linha
+          // principal anterior: some junto com ela no filtro.
+          linha.hidden = !ultimaVisivel;
+        }
+      }
+      for (const vazia of secao.querySelectorAll(".lista-vazia")) vazia.hidden = buscando;
+      const recolhida = estado.recolhidas.has(secao.dataset.secao);
+      const corpo = secao.querySelector(".lista-secao-corpo");
+      if (corpo) corpo.hidden = buscando ? false : recolhida;
+      const alternar = secao.querySelector(".secao-alternar");
+      if (alternar) {
+        const expandida = buscando ? true : !recolhida;
+        alternar.setAttribute("aria-expanded", expandida ? "true" : "false");
+        alternar.textContent = expandida ? "▾" : "▸";
+        const rotulo = game.i18n?.localize?.(expandida ? "SHINOBI.RecolherSecao" : "SHINOBI.ExpandirSecao") ?? "";
+        alternar.setAttribute("aria-label", alternar.dataset.titulo ? `${rotulo}: ${alternar.dataset.titulo}` : rotulo);
+      }
+      secao.hidden = buscando && visiveisSecao === 0;
+    }
+    // Título de grupo (ex.: "Poderes Comuns") some quando todas as
+    // seções dele somem no filtro.
+    for (const titulo of abaEl.querySelectorAll(".lista-grupo-titulo")) {
+      let algumaVisivel = false;
+      for (let irmao = titulo.nextElementSibling; irmao; irmao = irmao.nextElementSibling) {
+        if (irmao.classList?.contains("lista-grupo-titulo")) break;
+        if (irmao.classList?.contains("lista-secao") && !irmao.hidden) { algumaVisivel = true; break; }
+      }
+      titulo.hidden = buscando && !algumaVisivel;
+    }
+    const contagem = abaEl.querySelector(".lista-busca-contagem");
+    if (contagem) {
+      contagem.textContent = !buscando ? ""
+        : visiveis > 0 ? `${visiveis} ${game.i18n?.localize?.("SHINOBI.ResultadosBusca") ?? ""}`.trim()
+        : (game.i18n?.localize?.("SHINOBI.NenhumResultadoBusca") ?? "");
+    }
+  }
+
+  /**
+   * Liga busca e botões de recolher da aba visível (chamado no
+   * _onRender; cada elemento novo ganha o listener uma vez, no
+   * mesmo padrão do combobox de clã) e reaplica o estado lembrado
+   * — é isso que faz o filtro sobreviver ao re-render (editar um
+   * campo, trocar de aba e voltar) sem fechar a ficha.
+   */
+  _ligarListasUsaveis() {
+    for (const entrada of this.element?.querySelectorAll(".lista-busca-input") ?? []) {
+      const abaEl = entrada.closest(".sheet-body.tab");
+      const aba = abaEl?.dataset?.tab;
+      if (!abaEl || !aba) continue;
+      const estado = this._estadoLista(aba);
+      if (entrada.value !== estado.termo) entrada.value = estado.termo;
+      if (!entrada.dataset.snsListaLigada) {
+        entrada.dataset.snsListaLigada = "1";
+        entrada.addEventListener("input", () => {
+          estado.termo = entrada.value;
+          this._aplicarLista(abaEl);
+        });
+        entrada.addEventListener("keydown", (event) => {
+          // Enter não submete o formulário da ficha; Esc limpa.
+          if (event.key === "Enter") event.preventDefault();
+          else if (event.key === "Escape" && entrada.value) {
+            event.preventDefault();
+            entrada.value = "";
+            estado.termo = "";
+            this._aplicarLista(abaEl);
+          }
+        });
+        // Sem name, o campo não é submetido; o change também não
+        // pode disparar o submitOnChange (re-render fecharia o
+        // foco no meio da digitação).
+        entrada.addEventListener("change", (event) => event.stopPropagation());
+      }
+      this._aplicarLista(abaEl);
+    }
+    for (const botao of this.element?.querySelectorAll(".secao-alternar") ?? []) {
+      if (botao.dataset.snsSecaoLigada) continue;
+      botao.dataset.snsSecaoLigada = "1";
+      botao.addEventListener("click", (event) => {
+        event.preventDefault();
+        const abaEl = botao.closest(".sheet-body.tab");
+        const secao = botao.closest(".lista-secao");
+        if (!abaEl || !secao) return;
+        const estado = this._estadoLista(abaEl.dataset.tab);
+        const id = secao.dataset.secao;
+        if (estado.recolhidas.has(id)) estado.recolhidas.delete(id);
+        else estado.recolhidas.add(id);
+        this._aplicarLista(abaEl);
+      });
+    }
+  }
 
   /**
    * v2.17.0/v2.39.0 — Acesso às abas condicionais: Kuchiyose só para
@@ -384,6 +573,20 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   _onRender(context, options) {
     super._onRender?.(context, options);
+    // v2.41.0 (bloco 4) — Classe do modo na raiz da ficha (é ela
+    // que esconde .so-editar no Jogar) e listener direto nos
+    // botões Jogar/Editar como caminho redundante idempotente ao
+    // data-action="alternarModo" (mesmo padrão das abas).
+    this.element?.classList?.toggle("modo-jogar", this._modo() === "jogar");
+    this.element?.classList?.toggle("modo-editar", this._modo() === "editar");
+    for (const botao of this.element?.querySelectorAll(".modo-alternar button[data-modo]") ?? []) {
+      if (botao.dataset.snsModoLigado) continue;
+      botao.dataset.snsModoLigado = "1";
+      botao.addEventListener("click", (event) => {
+        event.preventDefault();
+        ShinobiSheet.#onAlternarModo.call(this, event, botao);
+      });
+    }
     // v2.40.1 — Título da janela acompanha o nome do ator ao
     // renomear (a auditoria viu o título velho depois de salvar).
     const titulo = this.element?.querySelector(".window-title");
@@ -478,7 +681,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         // Sem termo (ou ainda mostrando o clã atual): lista inteira.
         const mostrarTudo = !termo || termo === rotuloAtual;
         for (const o of opcoes) {
-          o.hidden = !mostrarTudo && !normalizarBusca(o.textContent).includes(termo);
+          // v2.41.0 (bloco 2) — correspondeBusca dobra vogal longa
+          // dos dois lados: "hyuga" acha "Hyuuga" (o reteste viu
+          // "hyuga" não achar e "hyu" achar).
+          o.hidden = !mostrarTudo && !correspondeBusca(buscaCla.value, o.textContent);
         }
       };
       const abrir = () => {
@@ -530,6 +736,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         });
       }
     }
+    // v2.41.0 (bloco 2) — Listas usáveis: liga busca/colapso da
+    // aba visível e reaplica o estado lembrado por ator/aba.
+    this._ligarListasUsaveis();
     const corpo = this.element?.querySelector(".sheet-body");
     if (corpo && this._restaurarScroll === ativa) {
       corpo.scrollTop = this._scrollAba[ativa] ?? 0;
@@ -570,6 +779,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.26.2 — o NC só é editável pelo mestre (o input fica
     // desabilitado para não-mestres; o bloqueio vive em _preUpdate).
     context.isGM = game.user?.isGM ?? false;
+    // v2.41.0 (bloco 4) — Modo Jogar/Editar no contexto base: toda
+    // part lê o mesmo modo (templates travam campo de construção
+    // com {{#if @root.modoJogar}}disabled{{/if}}; botões/pontos
+    // somem pela classe .so-editar + .modo-jogar na raiz).
+    context.modo = this._modo();
+    context.modoJogar = context.modo === "jogar";
+    context.modoEditar = context.modo === "editar";
+    context.podeEditarModo = this._podeEditarModo();
     // v2.27.0 — sem o módulo do compêndio, a ficha mostra o aviso
     // (o arrastar do compêndio não funciona; o resto funciona).
     context.compendioAusente = !compendioDisponivel();
@@ -739,6 +956,25 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       : { totais: 4, gastos: 0, gastosAptidoes: 0, restantes: 4, limite: 2 };
   }
 
+  /**
+   * v2.41.0 (bloco 2) — Total de uma habilidade de combate para
+   * exibição: o derivado (`valor` = atributo + base + outro,
+   * LB p. 35, calculado no prepareDerivedData). Se o derivado
+   * ainda não existir (ator recém-criado/migrado antes do primeiro
+   * prepare), recalcula a MESMA conta a partir dos campos — nunca
+   * um número inventado. Cabeçalho (chips CC/CD/ESQ/LM) e
+   * Principal usam este helper: o reteste viu chips em 0 com a
+   * Principal em 3 porque cada um tinha um fallback próprio
+   * (0 no cabeçalho, 3 na Principal) e o derivado não existia —
+   * a causa-raiz era o ReferenceError em tamanhoIdPorNome()
+   * derrubando o prepareDerivedData inteiro (config.mjs, bloco 2).
+   */
+  _valorHabilidade(sys, h) {
+    const hab = sys.habilidades?.[h.id];
+    if (hab?.valor !== undefined && hab?.valor !== null) return hab.valor;
+    return (sys.atributos?.[h.atributo]?.valor ?? 0) + (hab?.base ?? h.base ?? 3) + (hab?.outro ?? 0);
+  }
+
   /** Parte "header": retrato/token, Vila/Clã/Hijutsu/Patente/NC/PP e barras. */
   _prepararHeader(context) {
     const sys = this.actor.system;
@@ -812,7 +1048,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // recalcular nada aqui). A marionete usa o deslocamento dela
     // (derivados.marionete), não o do shinobi.
     context.habilidadesResumo = HABILIDADES_COMBATE.map((h) => ({
-      id: h.id, abrev: h.abrev, nome: h.nome, valor: sys.habilidades?.[h.id]?.valor ?? 0
+      id: h.id, abrev: h.abrev, nome: h.nome, valor: this._valorHabilidade(sys, h)
     }));
     // v2.40.3 — Dureza no resumo sempre visível (pedido do usuário;
     // a aba Identidade saiu do sistema). Valor EFETIVO: o maior
@@ -881,23 +1117,40 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // direto sobre elas, sem `lookup` com caminho (que o Handlebars
     // não resolve).
     // v2.40.2 — A coluna de checkbox "Resistência Maior" saiu da
-    // tabela (decisão do usuário): a automação viverá na aptidão
-    // Resistência Maior, oferecendo a re-rolagem no teste certo
-    // (incremento futuro). O campo continua no schema
-    // (module/data/actor.mjs) por compatibilidade com atores
-    // existentes, só não é mais exibido nem editado na ficha.
+    // tabela (decisão do usuário). v2.41.0 bloco 3 — a automação
+    // vive na aptidão (escolha no item, botão de re-rolagem no
+    // chat); aqui o atributo escolhido só ganha o tooltip de
+    // origem, sem coluna nova.
+    const rmAtributos = typeof this.actor.atributosResistenciaMaior === "function"
+      ? this.actor.atributosResistenciaMaior() : [];
     context.atributos = ATRIBUTOS.map((a) => ({
       ...a, valor: sys.atributos?.[a.id]?.valor ?? 0, limite: sys.atributos?.[a.id]?.limite ?? sys.nivel ?? 4,
-      outro: sys.atributos?.[a.id]?.outro ?? 0, precisao: sys.atributos?.[a.id]?.precisao ?? sys.atributos?.[a.id]?.valor ?? 0
+      outro: sys.atributos?.[a.id]?.outro ?? 0, precisao: sys.atributos?.[a.id]?.precisao ?? sys.atributos?.[a.id]?.valor ?? 0,
+      resistenciaMaior: rmAtributos.includes(a.id),
+      resistenciaMaiorTooltip: rmAtributos.includes(a.id)
+        ? `Resistência Maior (${a.nome}): refazer um teste de resistência de ${a.nome} recém-realizado, aceitando a segunda rolagem — botão no chat após rolar (LB p. 76).`
+        : ""
     }));
     context.habilidades = HABILIDADES_COMBATE.map((h) => ({
-      ...h, base: sys.habilidades?.[h.id]?.base ?? 3, valor: sys.habilidades?.[h.id]?.valor ?? 3,
+      ...h, base: sys.habilidades?.[h.id]?.base ?? 3, valor: this._valorHabilidade(sys, h),
       outro: sys.habilidades?.[h.id]?.outro ?? 0
     }));
-    context.pericias = PERICIAS.filter((p) => this.actor.type === "invocacao" || !p.somenteInvocacao).map((p) => ({
-      ...p, pontos: sys.pericias?.[p.id]?.pontos ?? 0, valor: sys.pericias?.[p.id]?.valor ?? 0,
-      outro: sys.pericias?.[p.id]?.outro ?? 0
-    }));
+    // v2.41.0 bloco 3 — o total da linha é a PRECISÃO de teste
+    // (nível + Perito +2 quando comprado para a perícia, LB p. 76);
+    // a origem do bônus vai no tooltip e na marca "+2" ao lado.
+    context.pericias = PERICIAS.filter((p) => this.actor.type === "invocacao" || !p.somenteInvocacao).map((p) => {
+      const nivel = sys.pericias?.[p.id]?.valor ?? 0;
+      const peritoBonus = sys.pericias?.[p.id]?.peritoBonus
+        ?? (typeof this.actor.bonusPerito === "function" ? this.actor.bonusPerito(p.id) : 0);
+      const precisao = sys.pericias?.[p.id]?.precisao ?? (nivel + peritoBonus);
+      return {
+        ...p, pontos: sys.pericias?.[p.id]?.pontos ?? 0, valor: precisao, nivel, peritoBonus,
+        outro: sys.pericias?.[p.id]?.outro ?? 0,
+        totalTooltip: peritoBonus
+          ? `Total ${precisao} = nível ${nivel} + ${peritoBonus} de Perito: ${p.nome} (LB p. 76). O +2 é de precisão: não conta para pré-requisitos.`
+          : "Total"
+      };
+    });
     // v2.40.3 — Perícias SEM agrupamento por atributo (pedido do
     // usuário: "dividirmos as perícias por atributos está
     // dificultando a nossa organização"): duas listas, metade em
@@ -987,8 +1240,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const detalhePorItem = new Map(aptidoesCombate.map(({ item, detalhe }) => [item.id, detalhe]));
     context.aptidoes = context.talentos.map((item) => {
       const detalhe = detalhePorItem.get(item.id) ?? null;
+      // v2.41.0 bloco 3 — genérica com escolha (LB p. 76): a linha
+      // mostra a perícia/atributo escolhido (ou que falta escolher).
+      const generica = escolhaAptidaoGenerica(item);
       return {
         item, detalhe,
+        escolhaTexto: generica
+          ? (generica.escolhaNome ? `— ${generica.escolhaNome}` : "— escolher na ficha da aptidão")
+          : "",
         preRequisitosTexto: detalhe ? textoPreRequisitos(detalhe.preRequisitos) : (item.system?.preRequisitos ?? ""),
         nivel2Texto: detalhe?.nivel2 ? textoPreRequisitos(detalhe.nivel2.preRequisitos) : "",
         // v2.26.2 — descrição breve para o tooltip da aptidão
@@ -1252,7 +1511,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       await this.actor.postarFalhaInteligencia(nome);
       return;
     }
-    await this.actor.rollTeste(this.actor.precisaoAtributo(id), nome);
+    // v2.41.0 bloco 3 — rollAtributo oferece o botão da Resistência
+    // Maior (LB p. 76) quando o atributo é o escolhido na aptidão.
+    if (typeof this.actor.rollAtributo === "function") await this.actor.rollAtributo(id);
+    else await this.actor.rollTeste(this.actor.precisaoAtributo(id), nome);
   }
 
   /** Teste social da planilha: 2d8 + Atuação / Mudar Atitude (LB p. 53–55). */
@@ -1307,6 +1569,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onUsarEfeitoClaHijutsu(event, target) {
     const res = await this.actor.usarEfeitoClaHijutsu(target.dataset.efeitoId ?? "");
     if (res && !res.ok && res.motivo) ui.notifications.warn(res.motivo);
+  }
+
+  /** v2.41.0 (bloco 1) — Abre a ficha do efeito escolhido de clã/hijutsu (mesma moldura da ficha de item; o efeito não é item arrastável). */
+  static #onAbrirEfeitoClaHijutsu(event, target) {
+    abrirFichaEfeitoClaHijutsu({
+      actor: this.actor,
+      origemTipo: target.dataset.origemTipo ?? "",
+      origemNome: target.dataset.origem ?? "",
+      efeitoId: target.dataset.efeitoId ?? ""
+    });
   }
 
   static #onEditarItem(event, target) {
@@ -1521,54 +1793,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /**
    * v2.26.2 — Editar o poder: nível do poder + efeitos escolhidos
-   * (DialogV2.prompt, padrão do sistema — ver #perguntarDanoInyu no
-   * HUD). Dois modelos (LB p. 85): efeitos escolhidos — checkboxes
-   * (só até o nível do poder; 1 por nível, LB p. 92); técnicas
-   * ganhas — só o nível, com a lista de técnicas desbloqueadas/
-   * bloqueadas (sem escolha). Ao salvar, atualizarPoder() cria/
-   * remove/sincroniza os itens jutsu dos efeitos do poder.
+   * (dois modelos, LB p. 85). v2.41.0 (bloco 1) — o diálogo mora em
+   * module/dialogo-poder.mjs, compartilhado com o botão "Escolher
+   * efeitos" da ficha do item de poder; comportamento idêntico.
    */
   static async #onEditarPoder(event, target) {
-    const poderId = target.dataset.poderId ?? "";
-    const poder = poderComumPorId(poderId);
-    if (!poder) return;
-    const nomePoder = poder.nome.replace(/\s*\(.*\)$/, "");
-    const grupo = (typeof this.actor.gruposPoderes === "function" ? this.actor.gruposPoderes() : []).find((g) => g.poderId === poderId);
-    const nivelAtual = grupo?.nivel ?? 1;
-    const modelo = poder.modelo ?? "efeitos-escolhidos";
-    let corpo = "";
-    if (modelo === "tecnicas-ganhas") {
-      const linhas = poder.efeitos.map((e) => {
-        const desbloqueada = (e.nivel ?? 1) <= nivelAtual;
-        return `<li>${desbloqueada ? "✓" : "·"} <strong>${e.nome}</strong> — Nv ${e.nivel}${desbloqueada ? "" : ` (${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")})`}</li>`;
-      }).join("");
-      corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderTecnicasNota")}</p><ul>${linhas}</ul>`;
-    } else {
-      const escolhidos = new Set((grupo?.efeitos ?? []).map((e) => e.system?.efeitoId ?? ""));
-      const linhas = poder.efeitos.map((e) => {
-        const acima = (e.nivel ?? 1) > nivelAtual;
-        return `
-      <label class="poder-efeito-opcao">
-        <input type="checkbox" name="efeito-${e.id}" ${escolhidos.has(e.id) ? "checked" : ""} ${acima ? "disabled" : ""} />
-        <span><strong>${e.nome}</strong> — Nv ${e.nivel}${typeof e.custo === "number" ? ` · ${e.custo} Chakra` : ""}${acima ? ` (${game.i18n.localize("SHINOBI.PoderEfeitoAcima")})` : ""}</span>
-      </label>`;
-      }).join("");
-      corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderEditarNota")}</p>${linhas}`;
-    }
-    const resultado = await foundry.applications.api.DialogV2.prompt({
-      window: { title: `${nomePoder} — ${game.i18n.localize("SHINOBI.PoderEditar")}` },
-      content: `<form>${corpo}
-        <p><label>${game.i18n.localize("SHINOBI.Nivel")} <input type="number" name="nivel" min="1" max="10" step="1" value="${nivelAtual}" /></label></p></form>`,
-      modal: true,
-      rejectClose: false,
-      ok: { label: game.i18n.localize("SHINOBI.Salvar") }
-    }).catch(() => null);
-    if (!resultado) return;
-    const nivel = Math.max(1, Math.min(10, Number(resultado?.nivel ?? nivelAtual) || nivelAtual));
-    const efeitos = modelo === "tecnicas-ganhas" ? [] : poder.efeitos.map((e) => ({ efeitoId: e.id, escolhido: !!resultado?.[`efeito-${e.id}`] }));
-    const res = await this.actor.atualizarPoder(poderId, { nivel, efeitos });
-    if (res?.ok) ui.notifications.info(`${nomePoder} Nv ${res.nivel}: ${res.criados.length} efeito(s) adicionado(s), ${res.removidos.length} removido(s).`);
-    else if (res?.motivo) ui.notifications.warn(res.motivo);
+    await abrirDialogoEditarPoder(this.actor, target.dataset.poderId ?? "");
   }
 
   /** v1.9.0 — Recuperação Acelerada (GAS p. 98): aplica a opção
@@ -1716,6 +1946,21 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }
     }
     const resultado = await super._onDropItem(event, item);
+    // v2.41.0 bloco 3 — genérica com escolha (Perito/Resistência
+    // Maior/Perícia Inata, LB p. 57, 76): ao arrastar, avisa na hora
+    // se falta escolher a perícia/atributo (na ficha da aptidão) ou
+    // se a mesma categoria já foi comprada (não acumula). Só aviso.
+    if (item?.type === "talento") {
+      const generica = escolhaAptidaoGenerica(item);
+      if (generica && !generica.escolhaId) {
+        ui.notifications.info(`${item.name}: escolha ${generica.escolha === "pericia" ? "a perícia" : "o atributo"} na ficha da aptidão (botão Editar na aba Aptidões) — sem escolha, o benefício não é aplicado (LB p. 76).`);
+      } else if (generica?.escolhaId) {
+        const duplicada = this.actor.items.some((i) => i !== resultado && i.id !== resultado?.id
+          && escolhaAptidaoGenerica(i)?.aptidaoId === generica.aptidaoId
+          && escolhaAptidaoGenerica(i)?.escolhaId === generica.escolhaId);
+        if (duplicada) ui.notifications.warn(`${item.name}: ${generica.nome} já foi comprado para ${generica.escolhaNome} — genérica só de novo para categoria diferente, sem acumular (LB p. 57). Confirme com o mestre.`);
+      }
+    }
     // v2.26.2 — Atalho: arrastar um EFEITO diretamente cria o item de
     // poder correspondente no nível mínimo do efeito, se não existir
     // (o fluxo documentado é arrastar o poder; o efeito sozinho custa

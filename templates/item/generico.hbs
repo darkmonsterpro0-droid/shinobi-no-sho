@@ -1,0 +1,31 @@
+{{!-- templates/item/generico.hbs — item genérico/utilitário sem subtipo conhecido (criado à mão): campos mínimos, nenhum campo de arma/armadura à toa. Tipo/categoria editáveis — preencher um subtipo conhecido troca a ficha. --}}
+<section class="item-corpo" data-subtipo="generico">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  <div class="item-grade">
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Tipo"}}</span>
+      <input name="system.tipo" type="text" value="{{system.tipo}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Categoria"}}</span>
+      <input name="system.categoria" type="text" value="{{system.categoria}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Quantidade"}}</span>
+      <input name="system.quantidade" type="number" min="0" step="1" value="{{system.quantidade}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Preco"}} (Ryos)</span>
+      <input name="system.preco" type="number" min="0" step="1" value="{{system.preco}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Compartimentos"}}</span>
+      <input name="system.compartimentos" type="number" min="0" step="1" value="{{system.compartimentos}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
+      <input name="system.bonus" type="text" value="{{system.bonus}}" />
+    </label>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.Item.GenericoNota"}}</p>
+</section>

@@ -1,0 +1,94 @@
+{{!-- templates/item/aptidao-restrita.hbs — aptidão restrita: item talento restrito (kugutsu/Saika Ikki) ou efeito escolhido de clã/hijutsu (Sharingan em cadeia, LB p. 180–184). Catálogo somente leitura; estado editável só no item. --}}
+<section class="item-corpo" data-subtipo="aptidao-restrita">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  {{#if ficha.origemNome}}
+  {{!-- Efeito escolhido do container: somente leitura + estado. --}}
+  <div class="item-grade">
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.Origem"}}</span>
+      <span class="item-valor">{{ficha.origemRotulo}}</span>
+    </div>
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Nivel"}}</span>
+      <span class="item-valor">{{#if ficha.nivel}}{{ficha.nivel}}{{else}}—{{/if}}</span>
+    </div>
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Acao"}}</span>
+      <span class="item-valor">{{ficha.acao}}</span>
+    </div>
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.CustoChakra"}}</span>
+      <span class="item-valor">{{ficha.custoChakraTexto}}{{#if ficha.custoVitalidadeTexto}} + {{ficha.custoVitalidadeTexto}}{{/if}}</span>
+    </div>
+    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.custoPPTooltip}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.CustoPP"}}</span>
+      <span class="item-valor">{{ficha.custoPP}} PP</span>
+    </div>
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.Estado"}}</span>
+      <span class="item-valor">{{ficha.estado}}</span>
+    </div>
+    {{#if ficha.recursoEspecialNome}}
+    <div class="item-campo item-campo-largo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.RecursoEspecial"}}</span>
+      <span class="item-valor">{{ficha.recursoEspecialNome}}</span>
+    </div>
+    {{/if}}
+  </div>
+  {{#if ficha.cadeia}}
+  <h3>{{localize "SHINOBI.Item.CadeiaSharingan"}}</h3>
+  <div class="item-acoes">
+    {{#if ficha.cadeia.anterior}}
+    <button type="button" data-action="abrirEfeito" data-efeito-id="{{ficha.cadeia.anterior.id}}" data-origem="{{ficha.origemNome}}" data-origem-tipo="{{ficha.origemTipo}}">← {{ficha.cadeia.anterior.nome}} ({{ficha.cadeia.anterior.fonte}})</button>
+    {{/if}}
+    {{#if ficha.cadeia.proximo}}
+    <button type="button" data-action="abrirEfeito" data-efeito-id="{{ficha.cadeia.proximo.id}}" data-origem="{{ficha.origemNome}}" data-origem-tipo="{{ficha.origemTipo}}">{{ficha.cadeia.proximo.nome}}{{#if ficha.cadeia.proximo.nivel}} (Nv {{ficha.cadeia.proximo.nivel}}){{/if}} ({{ficha.cadeia.proximo.fonte}}) →</button>
+    {{/if}}
+  </div>
+  {{/if}}
+  {{else}}
+  {{!-- Item talento restrito embutido/compêndio. --}}
+  <div class="item-grade">
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Tipo"}}</span>
+      <select name="system.tipo">{{#each ficha.tipoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Nivel"}}{{#if ficha.evolutiva}} ({{localize "SHINOBI.Item.Evolutiva"}}){{/if}}</span>
+      <input name="system.nivel" type="number" min="1" max="3" step="1" value="{{system.nivel}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.CategoriaEscolhida"}}</span>
+      <input name="system.categoria" type="text" value="{{system.categoria}}" />
+    </label>
+    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.custoPPTooltip}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.CustoPP"}}</span>
+      <span class="item-valor">{{ficha.custoPP}} PP</span>
+    </div>
+    <label class="item-campo item-campo-check">
+      <input name="system.gratuita" type="checkbox" {{checked system.gratuita}} />
+      <span>{{localize "SHINOBI.AptidaoGratuita"}}</span>
+    </label>
+    {{#if ficha.preRequisitosCatalogo}}
+    <div class="item-campo item-campo-largo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.PreRequisitosCatalogoNota"}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
+      <span class="item-valor">{{ficha.preRequisitosCatalogo}}{{#if ficha.nivel2Texto}} · {{localize "SHINOBI.AptidaoNivel2"}}: {{ficha.nivel2Texto}}{{/if}}</span>
+    </div>
+    {{else}}
+    <label class="item-campo item-campo-largo">
+      <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
+      <input name="system.preRequisitos" type="text" value="{{system.preRequisitos}}" />
+    </label>
+    {{/if}}
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Origem"}}</span>
+      <input name="system.origem" type="text" value="{{system.origem}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Fonte"}}</span>
+      <input name="system.fonte" type="text" value="{{system.fonte}}" />
+    </label>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.Item.AptidaoRestritaNota"}}</p>
+  {{/if}}
+</section>

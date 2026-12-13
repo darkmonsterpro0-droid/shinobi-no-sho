@@ -1,0 +1,9 @@
+{{!-- templates/item/descricao.hbs — descrição do item/efeito (v2.41.0 bloco 1). Altura proporcional com rolagem interna; somente leitura vira texto (efeito escolhido, item de compêndio). A descrição do hijutsu voltou (container). --}}
+<section class="item-descricao">
+  <h2>{{localize "SHINOBI.Descricao"}}</h2>
+  {{#if editavel}}
+  <textarea name="system.descricao" aria-label="{{localize "SHINOBI.Descricao"}}">{{descricao}}</textarea>
+  {{else}}
+  <div class="item-descricao-texto">{{{descricao}}}</div>
+  {{/if}}
+</section>

@@ -1,0 +1,66 @@
+{{!-- templates/item/efeito.hbs — efeito de poder comum materializado (LB p. 84–123). Custo efetivo derivado do catálogo com a regra no tooltip; campo explícito só fora do catálogo. --}}
+<section class="item-corpo" data-subtipo="efeito">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  <div class="item-grade">
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.NivelUsado"}}</span>
+      <input name="system.nivelUsado" type="number" min="0" max="10" step="1" value="{{system.nivelUsado}}" />
+    </label>
+    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.custoChakraTooltip}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.CustoChakra"}}</span>
+      <span class="item-valor">{{#if ficha.custoChakraEfetivo}}{{ficha.custoChakraEfetivo}}{{else}}0{{/if}}</span>
+    </div>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Acao"}}</span>
+      <input name="system.acao" type="text" value="{{system.acao}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Alcance"}}</span>
+      <input name="system.alcance" type="text" value="{{system.alcance}}" />
+    </label>
+    {{#if ficha.alvo}}
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.Alvo"}}</span>
+      <span class="item-valor">{{ficha.alvo}}</span>
+    </div>
+    {{/if}}
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Duracao"}}</span>
+      <input name="system.duracao" type="text" value="{{system.duracao}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Rank"}}</span>
+      <select name="system.rank">{{#each ficha.rankOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Elemento"}}</span>
+      <select name="system.elemento">{{#each ficha.elementoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.TesteAcerto"}}</span>
+      <select name="system.habilidadeTeste">{{#each ficha.testeOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.DanoBaseTipo"}}</span>
+      <select name="system.danoBaseTipo">{{#each ficha.danoBaseOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.DanoArma"}}</span>
+      <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.DanoFixo"}}</span>
+      <input name="system.danoFixo" type="number" min="0" step="1" value="{{system.danoFixo}}" />
+    </label>
+    <label class="item-campo item-campo-check">
+      <input name="system.selos" type="checkbox" {{checked system.selos}} />
+      <span>{{localize "SHINOBI.SelosMao"}}</span>
+    </label>
+  </div>
+  {{#if ficha.evolucao}}<p class="ajuda">{{ficha.evolucao}}</p>{{/if}}
+  {{#if ficha.temActor}}
+  <div class="item-acoes">
+    <button type="button" data-action="usarItem">{{localize "SHINOBI.Usar"}}</button>
+  </div>
+  {{/if}}
+</section>

@@ -1,0 +1,60 @@
+{{!-- templates/item/aptidao.hbs — aptidão comum (LB p. 56–83). Categoria do livro e pré-requisitos somente leitura do catálogo; categoria escolhida/gratuita/nível são do item; custo em PP derivado. --}}
+<section class="item-corpo" data-subtipo="aptidao">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  <div class="item-grade">
+    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.CategoriaLivroNota"}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.CategoriaLivro"}}</span>
+      <span class="item-valor">{{#if ficha.categoriaLivro}}{{ficha.categoriaLivro}}{{else}}{{localize "SHINOBI.NaoConsta"}}{{/if}}</span>
+    </div>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Tipo"}}</span>
+      <select name="system.tipo">{{#each ficha.tipoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Nivel"}}{{#if ficha.evolutiva}} ({{localize "SHINOBI.Item.Evolutiva"}}){{/if}}</span>
+      <input name="system.nivel" type="number" min="1" max="3" step="1" value="{{system.nivel}}" />
+    </label>
+    {{!-- v2.41.0 bloco 3 — genérica com escolha (Perito/Resistência Maior/Perícia Inata, LB p. 76): seletor de perícia/atributo no mesmo campo system.categoria; estado do benefício abaixo da grade. --}}
+    {{#if ficha.escolhaGenerica}}
+    <label class="item-campo">
+      <span class="item-rotulo">{{#if (eq ficha.escolhaGenerica.tipo "pericia")}}{{localize "SHINOBI.Item.PericiaEscolhida"}}{{else}}{{localize "SHINOBI.Item.AtributoEscolhido"}}{{/if}}</span>
+      <select name="system.categoria">{{#each ficha.escolhaGenerica.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    {{else}}
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.CategoriaEscolhida"}}</span>
+      <input name="system.categoria" type="text" value="{{system.categoria}}" />
+    </label>
+    {{/if}}
+    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.custoPPTooltip}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.CustoPP"}}</span>
+      <span class="item-valor">{{ficha.custoPP}} PP</span>
+    </div>
+    <label class="item-campo item-campo-check">
+      <input name="system.gratuita" type="checkbox" {{checked system.gratuita}} />
+      <span>{{localize "SHINOBI.AptidaoGratuita"}}</span>
+    </label>
+    {{#if ficha.preRequisitosCatalogo}}
+    <div class="item-campo item-campo-largo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.PreRequisitosCatalogoNota"}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
+      <span class="item-valor">{{ficha.preRequisitosCatalogo}}{{#if ficha.nivel2Texto}} · {{localize "SHINOBI.AptidaoNivel2"}}: {{ficha.nivel2Texto}}{{/if}}</span>
+    </div>
+    {{else}}
+    <label class="item-campo item-campo-largo">
+      <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
+      <input name="system.preRequisitos" type="text" value="{{system.preRequisitos}}" />
+    </label>
+    {{/if}}
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Origem"}}</span>
+      <input name="system.origem" type="text" value="{{system.origem}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Fonte"}}</span>
+      <input name="system.fonte" type="text" value="{{system.fonte}}" />
+    </label>
+  </div>
+  {{#if ficha.escolhaGenerica}}<p class="ajuda">{{ficha.escolhaGenerica.estado}}</p>{{/if}}
+  <p class="ajuda">{{localize "SHINOBI.CategoriaNota"}}</p>
+  <p class="ajuda">{{localize "SHINOBI.AptidaoGratuitaNota"}}</p>
+</section>

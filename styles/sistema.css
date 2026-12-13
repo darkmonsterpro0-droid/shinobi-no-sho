@@ -364,17 +364,12 @@
   background: var(--ficha-bg);
 }
 
-.shinobi-no-sho.sheet .shinobi-item-sheet {
-  display: flex;
-  flex-direction: column;
-  flex: 1 1 auto;
-  min-height: 0;
-  background: var(--ficha-bg);
-}
-
-/* Ficha de item: sem .sheet-body, o formulário é o rolável. */
-.shinobi-no-sho.sheet .shinobi-item-sheet {
+/* v2.41.0 (bloco 1) — Ficha de item: parts direto no <form> raiz
+ * (cabecalho/corpo/descricao/referencia); o formulário rola e o
+ * cabeçalho fica fixo no topo. */
+.shinobi-no-sho.sheet.item {
   overflow-y: auto;
+  overflow-x: hidden;
 }
 
 /* Áreas fixas da ficha de ator: nunca encolhem nem rolam. */
@@ -1038,13 +1033,6 @@
   box-sizing: border-box;
 }
 
-/* Ficha de item: o raiz dela continua sendo o rolável. */
-.shinobi-no-sho.sheet .shinobi-item-sheet {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-}
-
 /* Retrato/token contidos na coluna de 64px, sem corte nem invasão. */
 .shinobi-no-sho.sheet .window-content .imagens-ator {
   width: 72px;
@@ -1673,61 +1661,278 @@
 
 /* --- Databook removido na v2.17.0 (a aba saiu; o radar duplicava dados das outras abas). --- */
 
-/* --- Campos da ficha de item ---
- * v2.26.2 — cabeçalho do item (escopo 10): a imagem tinha tamanho
- * intrínseco (ícones 256×256) e estourava o cabeçalho — a caixa
- * branca vazia do print. Agora 64×64, como o retrato da ficha. */
-.shinobi-no-sho.sheet .sheet-header .profile-img {
+/* --- Ficha de item por subtipo (v2.41.0 bloco 1) ---
+ * Mesma identidade da ficha do ator: bege #E8E1D1, barras pretas de
+ * seção (h2), linhas alternadas bege/taupe, bordas retas 1px,
+ * Titillium Web, laranja só como acento. Cabeçalho com ícone
+ * clicável 64×64 + nome largo + subtítulo; grade de campos em 2
+ * colunas com alturas iguais e centradas; descrição proporcional com
+ * rolagem interna; referência em fonte pequena. */
+.shinobi-no-sho.sheet.item .item-cabecalho {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  padding: 12px 12px 10px;
+  background: var(--ficha-bg);
+  border-bottom: 3px solid var(--ficha-laranja);
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet.item .item-icone-botao {
+  flex: none;
+  width: 64px;
+  height: 64px;
+  min-width: 64px;
+  min-height: 64px;
+  padding: 0;
+  background: var(--ficha-linha);
+  border: 1px solid var(--ficha-preto);
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet.item .item-icone-grande {
   width: 64px;
   height: 64px;
   flex: none;
-  object-fit: cover;
+  object-fit: contain;
   border: 1px solid var(--ficha-preto);
+  background: var(--ficha-linha);
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet.item .item-icone-botao .item-icone-grande {
+  border: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shinobi-no-sho.sheet.item .item-titulo {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.shinobi-no-sho.sheet.item .item-nome {
+  margin: 0;
+  font-size: 1.35rem;
+  line-height: 1.2;
+}
+
+.shinobi-no-sho.sheet.item .item-nome input {
+  width: 100%;
+  box-sizing: border-box;
+  font: inherit;
+  font-weight: 700;
+  background: var(--ficha-branco);
+  border: 1px solid var(--ficha-preto);
+  border-radius: 0;
+  padding: 4px 8px;
+}
+
+.shinobi-no-sho.sheet.item .item-subtitulo {
+  margin: 4px 0 0;
+  color: var(--ficha-mudo);
+  font-size: 0.9rem;
+}
+
+.shinobi-no-sho.sheet.item .item-corpo,
+.shinobi-no-sho.sheet.item .item-descricao,
+.shinobi-no-sho.sheet.item .item-referencia {
+  padding: 0 12px 12px;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet.item .item-corpo h3,
+.shinobi-no-sho.sheet.item .item-corpo h4 {
+  margin: 12px 0 6px;
+}
+
+.shinobi-no-sho.sheet.item .item-grade {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 6px 10px;
+}
+
+.shinobi-no-sho.sheet.item .item-campo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-height: 32px;
+  padding: 3px 8px;
+  background: var(--ficha-linha-clara);
+  border: 1px solid var(--ficha-preto);
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+3),
+.shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+4) {
   background: var(--ficha-linha);
 }
 
-.shinobi-no-sho.sheet .shinobi-item-sheet {
-  display: flex;
-  flex-direction: column;
+.shinobi-no-sho.sheet.item .item-campo-largo {
+  grid-column: 1 / -1;
 }
 
-.shinobi-no-sho.sheet .item-fields {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-  padding: 12px;
-}
-
-/* v2.26.2 — descrição no padrão da ficha: rótulo em bloco, textarea
- * com fundo branco e borda reta de 1px, crescendo com a janela (sem a
- * caixinha pequena com rolagem do print). */
-.shinobi-no-sho.sheet .item-descricao {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  padding: 0 12px 12px;
-}
-
-.shinobi-no-sho.sheet .item-descricao label {
-  flex: 1;
-  display: flex;
-  flex-direction: column;
-  gap: 4px;
+.shinobi-no-sho.sheet.item .item-rotulo {
   font-weight: 700;
   text-transform: uppercase;
+  font-size: 0.78rem;
+  letter-spacing: 0.03em;
 }
 
-.shinobi-no-sho.sheet .item-descricao textarea {
-  flex: 1;
-  width: 100%;
-  min-height: 180px;
-  resize: vertical;
+.shinobi-no-sho.sheet.item .item-campo input[type="text"],
+.shinobi-no-sho.sheet.item .item-campo input[type="number"],
+.shinobi-no-sho.sheet.item .item-campo select {
+  flex: 0 1 55%;
+  min-width: 0;
+  height: 26px;
+  box-sizing: border-box;
   background: var(--ficha-branco);
   border: 1px solid var(--ficha-preto);
   border-radius: 0;
   font: inherit;
-  font-weight: 400;
-  text-transform: none;
+  padding: 2px 6px;
+  text-align: right;
+}
+
+.shinobi-no-sho.sheet.item .item-campo select {
+  text-align: left;
+}
+
+.shinobi-no-sho.sheet.item .item-campo-largo input[type="text"] {
+  flex: 1 1 auto;
+  text-align: left;
+}
+
+.shinobi-no-sho.sheet.item .item-valor {
+  font-weight: 700;
+  text-align: right;
+}
+
+.shinobi-no-sho.sheet.item .item-campo-check {
+  justify-content: flex-start;
+  cursor: pointer;
+}
+
+.shinobi-no-sho.sheet.item .item-campo-check input[type="checkbox"] {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  margin: 0;
+}
+
+.shinobi-no-sho.sheet.item .item-acoes {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-top: 12px;
+}
+
+.shinobi-no-sho.sheet.item .item-lista-efeitos {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  border: 1px solid var(--ficha-preto);
+}
+
+.shinobi-no-sho.sheet.item .item-linha-efeito {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 32px;
+  padding: 3px 8px;
+  background: var(--ficha-linha-clara);
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet.item .item-linha-efeito:nth-child(even) {
+  background: var(--ficha-linha);
+}
+
+.shinobi-no-sho.sheet.item .item-linha-efeito.acima {
+  color: var(--ficha-mudo);
+}
+
+.shinobi-no-sho.sheet.item .item-linha-nome {
+  flex: 1 1 auto;
+  min-width: 0;
+  font-weight: 700;
+}
+
+.shinobi-no-sho.sheet.item .item-linha-detalhe {
+  color: var(--ficha-mudo);
+  font-size: 0.85rem;
+  text-align: right;
+}
+
+.shinobi-no-sho.sheet.item .item-linha-efeito button {
+  flex: none;
+}
+
+.shinobi-no-sho.sheet.item .item-descricao textarea {
+  width: 100%;
+  min-height: 120px;
+  max-height: 260px;
+  resize: vertical;
+  box-sizing: border-box;
+  background: var(--ficha-branco);
+  border: 1px solid var(--ficha-preto);
+  border-radius: 0;
+  font: inherit;
+  padding: 8px;
+}
+
+.shinobi-no-sho.sheet.item .item-descricao-texto {
+  max-height: 260px;
+  overflow-y: auto;
+  white-space: pre-wrap;
+  background: var(--ficha-branco);
+  border: 1px solid var(--ficha-preto);
+  padding: 8px;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet.item .item-referencia-lista {
+  margin: 0;
+  font-size: 0.85rem;
+}
+
+.shinobi-no-sho.sheet.item .item-referencia-linha {
+  display: flex;
+  gap: 8px;
+  padding: 3px 8px;
+  background: var(--ficha-linha-clara);
+  border: 1px solid var(--ficha-preto);
+  margin-top: -1px;
+}
+
+.shinobi-no-sho.sheet.item .item-referencia-linha:nth-child(even) {
+  background: var(--ficha-linha);
+}
+
+.shinobi-no-sho.sheet.item .item-referencia-linha dt {
+  flex: 0 0 110px;
+  font-weight: 700;
+  text-transform: uppercase;
+  font-size: 0.75rem;
+  letter-spacing: 0.03em;
+}
+
+.shinobi-no-sho.sheet.item .item-referencia-linha dd {
+  margin: 0;
+  min-width: 0;
+}
+
+@container (max-width: 479px) {
+  .shinobi-no-sho.sheet.item .item-grade {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shinobi-no-sho.sheet.item .item-linha-efeito {
+    flex-wrap: wrap;
+  }
 }
 
 /* --- Utilitário de acessibilidade: só para leitor de tela --- */
@@ -2463,6 +2668,18 @@
   min-width: 30px;
   text-align: center;
   line-height: 1;
+}
+
+/* v2.41.0 bloco 3 — marca de aptidão genérica na Principal: "+2"
+ * do Perito ao lado do total da perícia e "RM" no atributo da
+ * Resistência Maior (origem completa no tooltip). Pequena para não
+ * mudar a altura da linha densa. */
+.shinobi-no-sho.sheet .principal .marca-aptidao {
+  font-size: 0.58rem;
+  font-weight: 700;
+  vertical-align: super;
+  margin-left: 1px;
+  white-space: nowrap;
 }
 
 .shinobi-no-sho.sheet .principal .mini {
@@ -3471,4 +3688,217 @@
   padding: 2px;
   background: #e8e1d1;
   box-sizing: border-box;
+}
+
+/* ==========================================================================
+   v2.41.0 (bloco 2) — Listas usáveis + Pts/Outros em linha.
+   Busca/filtro e seções colapsáveis nas abas de lista (Poderes,
+   Aptidões, Clã/Hijutsu, Equipamentos, Kuchiyose, Kugutsu):
+   PP/avisos no topo, busca logo abaixo, cabeçalho de seção com
+   botão de recolher à direita no mesmo ritmo dos h3/h4 de antes.
+   Filtrar/recolher é só DOM (hidden) — a altura da janela não
+   muda; o corpo da aba rola por dentro. E o pedido do usuário
+   "Pts [ ] Outros [ ]": rótulo ao lado da caixa nas linhas de
+   perícia/habilidade, sem aumentar a altura da linha (24px) nem
+   quebrar o ritmo da Principal em 1360×820.
+   ========================================================================== */
+
+/* Busca da lista: campo + contagem de resultados na mesma linha. */
+.shinobi-no-sho.sheet .lista-busca {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 0 8px;
+}
+
+.shinobi-no-sho.sheet .lista-busca label {
+  flex: 1 1 auto;
+  min-width: 0;
+}
+
+.shinobi-no-sho.sheet .lista-busca-input {
+  width: 100%;
+  height: 28px;
+  min-height: 28px;
+  padding: 2px 8px;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .lista-busca-contagem {
+  flex: none;
+  color: var(--ficha-mudo);
+  font-size: 0.85rem;
+  line-height: 1.15;
+  white-space: nowrap;
+}
+
+.shinobi-no-sho.sheet .lista-busca-contagem:empty {
+  display: none;
+}
+
+/* Cabeçalho de seção colapsável: título ocupa a largura (mesmo
+   fundo/filete do h3/h4 de antes) e o botão de recolher fica à
+   direita, centrado na altura do título. */
+.shinobi-no-sho.sheet .lista-secao-cabecalho {
+  display: flex;
+  align-items: stretch;
+  gap: 6px;
+  margin: 12px 0 6px;
+}
+
+.shinobi-no-sho.sheet .lista-busca + .lista-grupo-titulo,
+.shinobi-no-sho.sheet .lista-busca + .lista-secao > .lista-secao-cabecalho {
+  margin-top: 0;
+}
+
+.shinobi-no-sho.sheet .lista-secao-cabecalho > h3,
+.shinobi-no-sho.sheet .lista-secao-cabecalho > h4 {
+  flex: 1 1 auto;
+  min-width: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shinobi-no-sho.sheet .window-content .secao-alternar {
+  flex: none;
+  width: 30px;
+  min-width: 30px;
+  min-height: 26px;
+  padding: 0;
+  font-size: 0.85rem;
+  line-height: 1;
+  align-self: center;
+  box-sizing: border-box;
+}
+
+/* hidden vence os display:flex das linhas/seções no filtro. */
+.shinobi-no-sho.sheet .lista-secao[hidden],
+.shinobi-no-sho.sheet .lista-secao-corpo[hidden],
+.shinobi-no-sho.sheet .lista-grupo-titulo[hidden],
+.shinobi-no-sho.sheet .lista-linha[hidden],
+.shinobi-no-sho.sheet .lista-linha-aux[hidden],
+.shinobi-no-sho.sheet .lista-vazia[hidden] {
+  display: none !important;
+}
+
+.shinobi-no-sho.sheet .lista-vazia {
+  margin: 6px 0;
+}
+
+/* Pts/Outros em linha (pedido do usuário): o rótulo sai de cima
+   da caixinha (mini-coluna) e fica ao lado dela — "Pts [ ]" e
+   "Outros [ ]" — na mesma altura de linha de antes (24px, ritmo
+   de 26px entre colunas preservado). O nome continua flexível e
+   encolhe primeiro; total e caixas mantêm largura fixa e a borda
+   direita alinhada entre linhas e colunas. */
+.shinobi-no-sho.sheet .principal .mini {
+  flex-direction: row;
+  align-items: center;
+  gap: 3px;
+  height: 22px;
+  font-size: 0.62rem;
+  line-height: 1;
+  white-space: nowrap;
+}
+
+.shinobi-no-sho.sheet .principal .mini-rotulo {
+  line-height: 1;
+}
+
+.shinobi-no-sho.sheet .principal .mini input[type="number"] {
+  width: 34px;
+  height: 18px;
+  min-height: 18px;
+}
+
+/* --- v2.41.0 (bloco 4) — Modo Jogar/Editar da ficha ---
+   Alternância na faixa de título (mesma altura da faixa: a janela
+   não muda de tamanho ao alternar) e esconderijo dos controles de
+   construção no Jogar (.so-editar: Editar/Remover/Criar/pontos).
+   Os campos de construção travados nascem disabled/readonly no
+   template; aqui só o visual de "não é campo de mesa agora". */
+.shinobi-no-sho.sheet .sheet-titulo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.shinobi-no-sho.sheet .sheet-titulo-nome {
+  flex: 1 1 auto;
+  text-align: center;
+  /* Compensa a largura da alternância para o título ficar centrado. */
+  margin-left: 132px;
+}
+
+.shinobi-no-sho.sheet .modo-alternar {
+  flex: 0 0 auto;
+  display: inline-flex;
+  border: 1px solid var(--ficha-branco);
+  border-radius: 3px;
+  overflow: hidden;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+.shinobi-no-sho.sheet .modo-alternar .modo-opcao {
+  min-width: 64px;
+  min-height: 20px;
+  padding: 1px 8px;
+  border: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--ficha-branco);
+  font-size: 0.72rem;
+  font-weight: 700;
+  line-height: 1.2;
+  cursor: pointer;
+}
+
+.shinobi-no-sho.sheet .modo-alternar .modo-opcao.ativa {
+  background: var(--ficha-laranja);
+  color: var(--ficha-preto);
+}
+
+.shinobi-no-sho.sheet .modo-alternar .modo-opcao:focus-visible {
+  outline: 2px solid var(--ficha-branco);
+  outline-offset: -2px;
+}
+
+.shinobi-no-sho.sheet.actor.modo-jogar .so-editar {
+  display: none !important;
+}
+
+/* Campo de construção travado no Jogar: continua legível (é o
+   valor em uso), só perde a cara de editável. */
+.shinobi-no-sho.sheet.actor.modo-jogar input:disabled,
+.shinobi-no-sho.sheet.actor.modo-jogar select:disabled,
+.shinobi-no-sho.sheet.actor.modo-jogar input[readonly],
+.shinobi-no-sho.sheet.actor.modo-jogar textarea[readonly] {
+  opacity: 0.75;
+  cursor: default;
+}
+
+/* --- v2.41.0 (bloco 4) — HUD: grupos de Manobras colapsáveis ---
+   O botão ▾/▸ é injetado no h3 pelo _onRender do HUD (só DOM,
+   estado por ator na sessão); recolher esconde os irmãos até o
+   próximo h3 — os controles escondidos continuam no DOM e os
+   handlers que os leem não mudam. */
+.shinobi-no-sho.combat-hud .hud-manobras h3.hud-grupo-titulo {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.shinobi-no-sho.combat-hud .hud-grupo-alternar {
+  flex: 0 0 auto;
+  min-width: 24px;
+  min-height: 20px;
+  padding: 0 4px;
+  line-height: 1;
+  cursor: pointer;
 }

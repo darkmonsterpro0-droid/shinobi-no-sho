@@ -1,0 +1,16 @@
+{{!-- templates/item/referencia.hbs — fonte/livro/atualização/não-consta e o vínculo de catálogo (id) em linha pequena somente leitura (v2.41.0 bloco 1). Sempre visível: é a honestidade do dado. --}}
+<section class="item-referencia">
+  <h2>{{localize "SHINOBI.Item.Referencia"}}</h2>
+  {{#if referencia.length}}
+  <dl class="item-referencia-lista">
+    {{#each referencia as |r|}}
+    <div class="item-referencia-linha"{{#if r.tooltip}} data-tooltip="{{r.tooltip}}" tabindex="0"{{/if}}>
+      <dt>{{r.rotulo}}</dt>
+      <dd>{{r.valor}}</dd>
+    </div>
+    {{/each}}
+  </dl>
+  {{else}}
+  <p class="ajuda">—</p>
+  {{/if}}
+</section>

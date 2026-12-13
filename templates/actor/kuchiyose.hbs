@@ -1,10 +1,21 @@
-{{!-- templates/actor/kuchiyose.hbs — parte "kuchiyose" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico à antiga aba do actor-sheet.hbs) --}}
+{{!-- templates/actor/kuchiyose.hbs — parte "kuchiyose" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico à antiga aba do actor-sheet.hbs)
+  v2.41.0 (bloco 2) — listas usáveis onde aplicável: aviso da ficha no topo, busca/filtro e seções colapsáveis nas listas (invocações vinculadas; poderes/aptidões/técnicas/ataques da espécie), ícone em toda linha. Os campos de formulário ficam fora do filtro. --}}
   <section class="sheet-body tab kuchiyose {{tab.cssClass}}" data-group="primary" data-tab="kuchiyose" role="tabpanel">
     <h2>{{localize "SHINOBI.Tabs.Kuchiyose"}}</h2>
+    {{#unless validacaoKuchiyoseFicha.ok}}
+    <p class="aviso" role="alert">{{localize "SHINOBI.Criacao.Avisos"}}:</p>
+    <ul>
+      {{#each validacaoKuchiyoseFicha.avisos as |a|}}<li>{{a}}</li>{{/each}}
+    </ul>
+    {{/unless}}
+    <div class="lista-busca">
+      <label><span class="sr-only">{{localize "SHINOBI.BuscarNaLista"}}</span><input type="search" class="lista-busca-input" placeholder="{{localize "SHINOBI.BuscarNaLista"}}" autocomplete="off" /></label>
+      <span class="lista-busca-contagem" aria-live="polite"></span>
+    </div>
     {{#if eInvocacao}}
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kuchiyose.Especie"}}
-        <select name="system.kuchiyose.especie">
+        <select name="system.kuchiyose.especie" {{#if @root.modoJogar}}disabled{{/if}}>
           <option value="">{{localize "SHINOBI.Kuchiyose.EscolhaEspecie"}}</option>
           {{#each especiesKuchiyose as |esp|}}
           <option value="{{esp.id}}" {{#if (eq esp.id ../system.kuchiyose.especie)}}selected{{/if}}>{{esp.nome}} ({{esp.fonte}})</option>
@@ -12,32 +23,26 @@
         </select>
       </label>
       <label>{{localize "SHINOBI.Kuchiyose.Invocador"}}
-        <input name="system.kuchiyose.invocadorNome" type="text" value="{{system.kuchiyose.invocadorNome}}" />
+        <input name="system.kuchiyose.invocadorNome" {{#if @root.modoJogar}}readonly{{/if}} type="text" value="{{system.kuchiyose.invocadorNome}}" />
       </label>
     </div>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kuchiyose.NivelPoder"}}
-        <input name="system.kuchiyose.nivelPoder" type="number" min="0" max="10" step="1" value="{{system.kuchiyose.nivelPoder}}" />
+        <input name="system.kuchiyose.nivelPoder" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" max="10" step="1" value="{{system.kuchiyose.nivelPoder}}" />
       </label>
       <label>{{localize "SHINOBI.Kuchiyose.Quantidade"}}
         <input name="system.kuchiyose.quantidade" type="number" min="1" max="8" step="1" value="{{system.kuchiyose.quantidade}}" />
       </label>
       <label>
-        <input name="system.kuchiyose.comoHijutsu" type="checkbox" {{checked system.kuchiyose.comoHijutsu}} />
+        <input name="system.kuchiyose.comoHijutsu" {{#if @root.modoJogar}}disabled{{/if}} type="checkbox" {{checked system.kuchiyose.comoHijutsu}} />
         {{localize "SHINOBI.Kuchiyose.ComoHijutsu"}}
       </label>
       <label>
-        <input name="system.kuchiyose.capanga" type="checkbox" {{checked system.kuchiyose.capanga}} />
+        <input name="system.kuchiyose.capanga" {{#if @root.modoJogar}}disabled{{/if}} type="checkbox" {{checked system.kuchiyose.capanga}} />
         {{localize "SHINOBI.Kuchiyose.Capanga"}}
       </label>
     </div>
     <p class="ajuda">{{localize "SHINOBI.Kuchiyose.DanoCorpoACorpo"}}: {{danoCorpoACorpo}} (LB p. 227) · {{localize "SHINOBI.Kuchiyose.VitalidadeMetade"}}</p>
-    {{#unless validacaoKuchiyoseFicha.ok}}
-    <p class="ajuda">{{localize "SHINOBI.Criacao.Avisos"}}:</p>
-    <ul>
-      {{#each validacaoKuchiyoseFicha.avisos as |a|}}<li>{{a}}</li>{{/each}}
-    </ul>
-    {{/unless}}
     {{else}}
     <p class="ajuda">{{localize "SHINOBI.Kuchiyose.PoderInfo"}}: {{kuchiyose.item.name}} — {{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyoseCusto}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{usosKuchiyoseRestantes}} (LB p. 224)</p>
     <div class="campo-linha">
@@ -56,15 +61,19 @@
     {{#if kuchiyoseEspecieSel}}
     <p class="ajuda">NC {{localize "SHINOBI.Kuchiyose.Maximo"}}: {{kuchiyoseNcMaximo}} · {{localize "SHINOBI.Kuchiyose.Custo"}}: {{kuchiyoseCusto}} {{localize "SHINOBI.Chakra"}}</p>
     <button type="button" data-action="invocar" {{#unless usosKuchiyoseRestantes}}disabled{{/unless}}>{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>
-    <button type="button" data-action="criarInvocacao">{{localize "SHINOBI.Kuchiyose.CriarFicha"}}</button>
+    <button type="button" class="so-editar" data-action="criarInvocacao">{{localize "SHINOBI.Kuchiyose.CriarFicha"}}</button>
     {{/if}}
     {{#if invocacoes.length}}
-    <h3>{{localize "SHINOBI.Kuchiyose.InvocacoesVinculadas"}}</h3>
-    <ul>
-      {{#each invocacoes as |inv|}}
-      <li>{{inv.name}} — NC {{inv.nc}} ({{inv.especieNome}}) <button type="button" data-action="abrirInvocacao" data-invocacao-id="{{inv.id}}">{{localize "SHINOBI.Kuchiyose.AbrirFicha"}}</button></li>
-      {{/each}}
-    </ul>
+    <div class="lista-secao" data-secao="invocacoes-vinculadas">
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kuchiyose.InvocacoesVinculadas"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kuchiyose.InvocacoesVinculadas"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-corpo">
+      <ul class="item-list">
+        {{#each invocacoes as |inv|}}
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kuchiyose.png" alt="" aria-hidden="true" /><span class="item-nome">{{inv.name}}</span><span class="item-custo">NC {{inv.nc}} ({{inv.especieNome}})</span> <button type="button" data-action="abrirInvocacao" data-invocacao-id="{{inv.id}}">{{localize "SHINOBI.Kuchiyose.AbrirFicha"}}</button></li>
+        {{/each}}
+      </ul>
+      </div>
+    </div>
     {{/if}}
     {{/if}}
     {{#if especieKuchiyoseDetalhe}}
@@ -75,25 +84,44 @@
     <p class="ajuda">{{localize "SHINOBI.Kuchiyose.Voo"}}: {{vooInvocacao.altura}} m ({{localize "SHINOBI.Kuchiyose.VooForaCombate"}}: {{vooInvocacao.foraCombate}} m) — LB p. 53; p. 270–271</p>
     {{/if}}
     {{#if especieKuchiyoseDetalhe.poderes.length}}
-    <p class="ajuda">{{localize "SHINOBI.Poderes"}}: {{#each especieKuchiyoseDetalhe.poderes}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+    <div class="lista-secao" data-secao="especie-poderes">
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Poderes"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Poderes"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-corpo">
+      <ul class="item-list">
+        {{#each especieKuchiyoseDetalhe.poderes as |pod|}}<li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kuchiyose.png" alt="" aria-hidden="true" /><span class="item-nome">{{pod}}</span></li>{{/each}}
+      </ul>
+      </div>
+    </div>
     {{/if}}
     {{#if especieKuchiyoseDetalhe.aptidoes.length}}
-    <h3>{{localize "SHINOBI.Aptidoes"}}</h3>
-    <ul>
-      {{#each especieKuchiyoseDetalhe.aptidoes as |ap|}}<li>{{ap}}</li>{{/each}}
-    </ul>
+    <div class="lista-secao" data-secao="especie-aptidoes">
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Aptidoes"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Aptidoes"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-corpo">
+      <ul class="item-list">
+        {{#each especieKuchiyoseDetalhe.aptidoes as |ap|}}<li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kuchiyose.png" alt="" aria-hidden="true" /><span class="item-nome">{{ap}}</span></li>{{/each}}
+      </ul>
+      </div>
+    </div>
     {{/if}}
     {{#if especieKuchiyoseDetalhe.tecnicas.length}}
-    <h3>{{localize "SHINOBI.Kuchiyose.Tecnicas"}}</h3>
-    <ul>
-      {{#each especieKuchiyoseDetalhe.tecnicas as |tec|}}<li>{{tec}}</li>{{/each}}
-    </ul>
+    <div class="lista-secao" data-secao="especie-tecnicas">
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kuchiyose.Tecnicas"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kuchiyose.Tecnicas"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-corpo">
+      <ul class="item-list">
+        {{#each especieKuchiyoseDetalhe.tecnicas as |tec|}}<li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kuchiyose.png" alt="" aria-hidden="true" /><span class="item-nome">{{tec}}</span></li>{{/each}}
+      </ul>
+      </div>
+    </div>
     {{/if}}
     {{#if especieKuchiyoseDetalhe.ataques.length}}
-    <h3>{{localize "SHINOBI.Kuchiyose.Ataques"}}</h3>
-    <ul>
-      {{#each especieKuchiyoseDetalhe.ataques as |at|}}<li>{{at}}</li>{{/each}}
-    </ul>
+    <div class="lista-secao" data-secao="especie-ataques">
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kuchiyose.Ataques"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kuchiyose.Ataques"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-corpo">
+      <ul class="item-list">
+        {{#each especieKuchiyoseDetalhe.ataques as |at|}}<li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kuchiyose.png" alt="" aria-hidden="true" /><span class="item-nome">{{at}}</span></li>{{/each}}
+      </ul>
+      </div>
+    </div>
     {{/if}}
     {{#if especieKuchiyoseDetalhe.notas}}
     {{/if}}

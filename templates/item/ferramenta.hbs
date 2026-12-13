@@ -1,0 +1,37 @@
+{{!-- templates/item/ferramenta.hbs — ferramenta utilitária/consumível (GAS p. 59–60, 70; LB p. 130, 134–135). Consumível é informação do catálogo (uso consome estoque), não checkbox inventado. --}}
+<section class="item-corpo" data-subtipo="ferramenta">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  <div class="item-grade">
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Quantidade"}} ({{localize "SHINOBI.Item.Estoque"}})</span>
+      <input name="system.quantidade" type="number" min="0" step="1" value="{{system.quantidade}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Preco"}} (Ryos)</span>
+      <input name="system.preco" type="number" min="0" step="1" value="{{system.preco}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Compartimentos"}}</span>
+      <input name="system.compartimentos" type="number" min="0" step="1" value="{{system.compartimentos}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Alcance"}}</span>
+      <input name="system.alcance" type="text" value="{{system.alcance}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.DanoArma"}}</span>
+      <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
+      <input name="system.bonus" type="text" value="{{system.bonus}}" />
+    </label>
+    {{#if ficha.catalogo}}
+    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.catalogo.fonte}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Acao"}}</span>
+      <span class="item-valor">{{#if ficha.catalogo.acao}}{{ficha.catalogo.acao}}{{else}}—{{/if}}{{#if ficha.catalogo.area}} · {{ficha.catalogo.area}}{{/if}}{{#if ficha.catalogo.dif}} · Dif {{ficha.catalogo.dif}}{{/if}}</span>
+    </div>
+    {{/if}}
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.FerramentaNota"}}{{#if ficha.itensPorComp}} {{ficha.itensPorComp}} {{localize "SHINOBI.Item.ItensPorCompartimento"}}.{{/if}}</p>
+</section>

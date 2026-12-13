@@ -15,7 +15,8 @@ import { ShinobiActor, ShinobiItem } from "./documents.mjs";
 import { ShinobiData, NpcData, InvocacaoData, MarioneteData } from "./data/actor.mjs";
 import { JutsuData, EquipamentoData, TalentoData, HijutsuData } from "./data/item.mjs";
 import { ShinobiSheet } from "./sheets/actor-sheet.mjs";
-import { ShinobiItemSheet } from "./sheets/item-sheet.mjs";
+import { ShinobiItemSheet, ShinobiEfeitoSheet, abrirFichaEfeitoClaHijutsu } from "./sheets/item-sheet.mjs";
+import { resolverSubtipoItem, iconeReservaSubtipo } from "./item-subtipo.mjs";
 import { CombatHud } from "./hud/combat-hud.mjs";
 
 // v2.40.2 — Liga/desliga do HUD de combate na barra de controles da
@@ -101,6 +102,16 @@ Hooks.once("init", () => {
     }
   });
 
+  // v2.41.0 (bloco 1) — Item criado sem imagem (ou com o genérico de
+  // item do núcleo) recebe o ícone de reserva do subtipo resolvido —
+  // o ícone quebrado/vazio da ficha antiga não volta. Item do
+  // compêndio já traz o ícone ilustrado e não é tocado.
+  Hooks.on("preCreateItem", (item, data) => {
+    if (!data.img || data.img === "icons/svg/item-bag.svg") {
+      data.img = iconeReservaSubtipo(resolverSubtipoItem({ type: data.type, name: data.name, system: data.system ?? {} }));
+    }
+  });
+
   // Condições do sistema (LB p. 275–278) — v14: chaveado por id,
   // adicionar por id, nunca substituir o array inteiro.
   // TODO: ícones próprios por condição — por enquanto, ícone genérico
@@ -116,7 +127,7 @@ Hooks.once("init", () => {
 
 Hooks.once("setup", () => {
   // API pública do sistema (para macros e outros módulos).
-  game.system.shinobi = { CombatHud, config: CONFIG_SNS, compendioDisponivel: CONFIG_SNS.compendioDisponivel };
+  game.system.shinobi = { CombatHud, ShinobiItemSheet, ShinobiEfeitoSheet, abrirFichaEfeitoClaHijutsu, config: CONFIG_SNS, compendioDisponivel: CONFIG_SNS.compendioDisponivel };
 });
 
 Hooks.once("ready", () => {
@@ -263,6 +274,21 @@ Hooks.once("ready", () => {
         botao.addEventListener("click", async (ev) => {
           ev.preventDefault();
           await ShinobiActor.rerolarGrauChat(msg);
+        });
+      }
+    }
+    // v2.41.0 bloco 3 — Resistência Maior (LB p. 76): botão de
+    // refazer o teste de resistência, com o mesmo gate da v2.38.0
+    // (dono do ator ou mestre; já usado = desativado). Quem barra
+    // de verdade é o resolver (rerolarResistenciaChat).
+    if (flags.tipo === "resistencia-maior") {
+      const ator = game.actors?.get(flags.atorId) ?? null;
+      for (const botao of el.querySelectorAll("[data-sns-rerolar-resistencia]")) {
+        if (flags.usada) { botao.disabled = true; continue; }
+        if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
+        botao.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.rerolarResistenciaChat(msg);
         });
       }
     }

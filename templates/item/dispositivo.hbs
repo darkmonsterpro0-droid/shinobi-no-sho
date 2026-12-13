@@ -1,0 +1,43 @@
+{{!-- templates/item/dispositivo.hbs — dispositivo de kugutsu (H2 p. 92–96, tabela p. 103). Slot/custo somente leitura do catálogo; ao soltar na marionete, instala e sai do inventário. --}}
+<section class="item-corpo" data-subtipo="dispositivo">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  <div class="item-grade">
+    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.SlotNota"}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.Slot"}}</span>
+      <span class="item-valor">{{#if ficha.slot}}{{ficha.slot}}{{else}}{{localize "SHINOBI.NaoConsta"}}{{/if}}</span>
+    </div>
+    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.CustoSlotNota"}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.CustoSlot"}}</span>
+      <span class="item-valor">{{#if ficha.custoSlot}}{{ficha.custoSlot}} Ryos{{else}}{{localize "SHINOBI.NaoConsta"}}{{/if}}</span>
+    </div>
+    {{#if ficha.requerMecanismos}}
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.RequerMecanismos"}}</span>
+      <span class="item-valor">{{ficha.requerMecanismos}}</span>
+    </div>
+    {{/if}}
+    {{#if ficha.usos}}
+    <div class="item-campo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.Usos"}}</span>
+      <span class="item-valor">{{ficha.usos}}</span>
+    </div>
+    {{/if}}
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.DanoArma"}}</span>
+      <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Quantidade"}}</span>
+      <input name="system.quantidade" type="number" min="0" step="1" value="{{system.quantidade}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Preco"}} (Ryos)</span>
+      <input name="system.preco" type="number" min="0" step="1" value="{{system.preco}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
+      <input name="system.bonus" type="text" value="{{system.bonus}}" />
+    </label>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.DispositivoNota"}}</p>
+</section>

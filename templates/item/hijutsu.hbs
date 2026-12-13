@@ -1,0 +1,133 @@
+{{!-- templates/item/hijutsu.hbs — hijutsu/clã container (somente leitura dos efeitos derivados nesta versão; escolha guardada é do incremento do hijutsu-container). Descrição de volta; bloco Bijuu no Jinchuuriki (H1 p. 22–52). --}}
+<section class="item-corpo" data-subtipo="hijutsu">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  <div class="item-grade">
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.TipoHijutsu"}}</span>
+      <select name="system.tipo">{{#each ficha.tipoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Nivel"}}</span>
+      <input name="system.nivel" type="number" min="0" max="10" step="1" value="{{system.nivel}}" />
+    </label>
+    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.custoPPTooltip}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.CustoPP"}}</span>
+      <span class="item-valor">{{ficha.custoPP}} PP</span>
+    </div>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Livro"}}</span>
+      <select name="system.livro">{{#each ficha.livroOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Fonte"}}</span>
+      <input name="system.fonte" type="text" value="{{system.fonte}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.ClaAssociado"}}</span>
+      <input name="system.claAssociado" type="text" value="{{system.claAssociado}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Acao"}}</span>
+      <input name="system.acao" type="text" value="{{system.acao}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.CustoChakra"}}</span>
+      <input name="system.custoChakra" type="number" min="0" step="1" value="{{system.custoChakra}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.CustoVitalidade"}}</span>
+      <input name="system.custoVitalidade" type="number" min="0" step="1" value="{{system.custoVitalidade}}" />
+    </label>
+    {{#if ficha.recursoEspecialNome}}
+    <div class="item-campo item-campo-largo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.RecursoEspecial"}}</span>
+      <span class="item-valor">{{ficha.recursoEspecialNome}}</span>
+    </div>
+    {{/if}}
+    <label class="item-campo item-campo-largo">
+      <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
+      <input name="system.preRequisitos" type="text" value="{{system.preRequisitos}}" />
+    </label>
+    <label class="item-campo item-campo-largo">
+      <span class="item-rotulo">{{localize "SHINOBI.Atualizacao"}}</span>
+      <input name="system.atualizacao" type="text" value="{{system.atualizacao}}" />
+    </label>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.CustoChakraNota"}}</p>
+
+  {{#if ficha.ehJinchuuriki}}
+  <h3>{{localize "SHINOBI.BijuuJinchuuriki"}}</h3>
+  <div class="item-grade">
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.BijuuJinchuuriki"}}</span>
+      <select name="system.bijuu">{{#each ficha.bijuuOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.ModoAtualNota"}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.ModoAtual"}}</span>
+      <span class="item-valor">{{ficha.modoAtualRotulo}}</span>
+    </div>
+  </div>
+  <p class="ajuda">{{localize "SHINOBI.BijuuNota"}}</p>
+  {{/if}}
+
+  <h3>{{localize "SHINOBI.Efeitos"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.Item.ContainerNota"}}</p>
+  {{#if ficha.aptidoes.length}}
+  <h4>{{localize "SHINOBI.Aptidoes"}} ({{ficha.aptidoes.length}})</h4>
+  <ul class="item-lista-efeitos">
+    {{#each ficha.aptidoes as |e|}}
+    <li class="item-linha-efeito{{#if e.acima}} acima{{/if}}">
+      <span class="item-linha-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span>
+      <span class="item-linha-detalhe">{{e.estado}}{{#if e.fonte}} · {{e.fonte}}{{/if}}</span>
+      <button type="button" data-action="abrirEfeito" data-efeito-id="{{e.id}}" data-origem="{{../nomeItem}}" data-origem-tipo="hijutsu">{{localize "SHINOBI.Item.Abrir"}}</button>
+    </li>
+    {{/each}}
+  </ul>
+  {{/if}}
+  {{#if ficha.poderes.length}}
+  <h4>{{localize "SHINOBI.Poderes"}} ({{ficha.poderes.length}})</h4>
+  <ul class="item-lista-efeitos">
+    {{#each ficha.poderes as |e|}}
+    <li class="item-linha-efeito{{#if e.acima}} acima{{/if}}">
+      <span class="item-linha-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span>
+      <span class="item-linha-detalhe">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.estado}}{{#if e.fonte}} · {{e.fonte}}{{/if}}</span>
+      <button type="button" data-action="abrirEfeito" data-efeito-id="{{e.id}}" data-origem="{{../nomeItem}}" data-origem-tipo="hijutsu">{{localize "SHINOBI.Item.Abrir"}}</button>
+    </li>
+    {{/each}}
+  </ul>
+  {{/if}}
+  {{#if ficha.itens.length}}
+  <h4>{{localize "SHINOBI.Equipamentos"}} ({{ficha.itens.length}})</h4>
+  <ul class="item-lista-efeitos">
+    {{#each ficha.itens as |e|}}
+    <li class="item-linha-efeito{{#if e.acima}} acima{{/if}}">
+      <span class="item-linha-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span>
+      <span class="item-linha-detalhe">{{e.estado}}{{#if e.fonte}} · {{e.fonte}}{{/if}}</span>
+      <button type="button" data-action="abrirEfeito" data-efeito-id="{{e.id}}" data-origem="{{../nomeItem}}" data-origem-tipo="hijutsu">{{localize "SHINOBI.Item.Abrir"}}</button>
+    </li>
+    {{/each}}
+  </ul>
+  {{/if}}
+  {{#unless ficha.aptidoes.length}}{{#unless ficha.poderes.length}}{{#unless ficha.itens.length}}
+  <p class="ajuda">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
+  {{/unless}}{{/unless}}{{/unless}}
+
+  {{#if ficha.invocacoes.length}}
+  <h4>{{localize "SHINOBI.Item.InvocacoesExclusivas"}} ({{ficha.invocacoes.length}})</h4>
+  <ul class="item-lista-efeitos">
+    {{#each ficha.invocacoes as |inv|}}
+    <li class="item-linha-efeito">
+      <span class="item-linha-nome">{{inv.nome}}</span>
+      <span class="item-linha-detalhe">{{inv.fonte}}</span>
+    </li>
+    {{/each}}
+    {{#each ficha.invocacoesVinculadas as |inv|}}
+    <li class="item-linha-efeito">
+      <span class="item-linha-nome">{{inv.nome}}</span>
+      <span class="item-linha-detalhe">{{localize "SHINOBI.Item.InvocacaoVinculada"}}</span>
+      <button type="button" data-action="abrirInvocacao" data-invocacao-id="{{inv.id}}">{{localize "SHINOBI.Item.Abrir"}}</button>
+    </li>
+    {{/each}}
+  </ul>
+  {{/if}}
+</section>

@@ -1,0 +1,46 @@
+{{!-- templates/item/poder.hbs — poder comum (LB p. 84–92): nível pago editável, PP derivado, modelo somente leitura e lista de efeitos com estado; escolher é no diálogo existente (mesmo da aba Poderes). --}}
+<section class="item-corpo" data-subtipo="poder">
+  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
+  <div class="item-grade">
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.NivelPoder"}}</span>
+      <input name="system.nivel" type="number" min="1" max="10" step="1" value="{{system.nivel}}" />
+    </label>
+    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.CustoPPoderNota"}}" tabindex="0">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.CustoPP"}}</span>
+      <span class="item-valor">{{ficha.custoPP}} PP</span>
+    </div>
+    <div class="item-campo item-campo-largo item-campo-leitura">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.Modelo"}}</span>
+      <span class="item-valor">{{ficha.modeloRotulo}}</span>
+    </div>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Elemento"}}</span>
+      <input name="system.elemento" type="text" value="{{system.elemento}}" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Alcance"}}</span>
+      <input name="system.alcance" type="text" value="{{system.alcance}}" />
+    </label>
+  </div>
+  <h3>{{localize "SHINOBI.Efeitos"}} ({{ficha.efeitos.length}})</h3>
+  {{#if ficha.efeitos.length}}
+  <ul class="item-lista-efeitos">
+    {{#each ficha.efeitos as |e|}}
+    <li class="item-linha-efeito{{#if e.acima}} acima{{/if}}">
+      <span class="item-linha-nome">Nv {{e.nivel}} — {{e.nome}}</span>
+      <span class="item-linha-detalhe">{{e.estado}}{{#if e.fonte}} · {{e.fonte}}{{/if}}</span>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="ajuda">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
+  {{/if}}
+  {{#if ficha.temActor}}
+  <div class="item-acoes">
+    <button type="button" data-action="escolherEfeitos">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button>
+  </div>
+  {{else}}
+  <p class="ajuda">{{localize "SHINOBI.Item.PoderSemActorNota"}}</p>
+  {{/if}}
+</section>

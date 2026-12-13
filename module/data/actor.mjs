@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, hijutsuIdPorNome, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, hijutsuIdPorNome, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia } from "../config.mjs";
 
 const fields = foundry.data.fields;
 
@@ -32,13 +32,14 @@ const fields = foundry.data.fields;
  * `outro`: bônus/penalidade manual (ex.: aptidões, condições) — soma na
  * Precisão, que é o número usado nos testes (LB p. 248–251: precisão =
  * nível do atributo, perícia ou habilidade usada, + bônus/penalidades).
- * `resistenciaMaior`: marca a aptidão genérica Resistência Maior (LB
- * p. 56–83) para este atributo — o efeito numérico NÃO CONSTA na
- * análise dos livros, por isso a caixa NÃO dá bônus automático (TODO).
- * v2.40.2 — A coluna de checkbox saiu da ficha (decisão do usuário:
- * a automação viverá na aptidão, oferecendo a re-rolagem no teste
- * certo — incremento futuro). O campo FICA no schema por
- * compatibilidade com atores existentes; nada o exibe nem o edita.
+ * `resistenciaMaior`: marcação antiga da aptidão Resistência Maior
+ * (LB p. 76: escolher um atributo e refazer um teste de resistência
+ * dele). v2.40.2 — a coluna de checkbox saiu da ficha; v2.41.0
+ * bloco 3 — a automação vive na aptidão (a escolha é o
+ * `system.categoria` do item; a re-rolagem é botão no chat, ver
+ * documents.mjs `rollAtributo`/`rerolarResistenciaChat`). O campo
+ * FICA no schema por compatibilidade: com um item Resistência
+ * Maior sem escolha, a marcação antiga conta como a escolha.
  */
 function campoAtributo() {
   return new fields.SchemaField({
@@ -246,10 +247,10 @@ export class ShinobiData extends BaseActorData {
         // `outro`: bônus/penalidade manual (planilha, coluna Outro).
         outro: new fields.NumberField({ required: true, integer: true, initial: 0, min: -9, max: 9 })
         // v2.29.0 — o campo `perito` saiu: o checkbox "Perito +2" não
-        // era automatizado e não funcionava; a aptidão Perito vai
-        // carregar a escolha da perícia e o +2 entrará automaticamente
-        // (incremento futuro — ver TODO no README). PERITO_BONUS
-        // continua em config.mjs para a aptidão (GAS p. 126) e a cura.
+        // era automatizado e não funcionava. v2.41.0 bloco 3 — a
+        // aptidão Perito (LB p. 76) carrega a escolha da perícia em
+        // `system.categoria` do item e o +2 entra sozinho na precisão
+        // derivada (`pericias.<id>.precisao`, prepareDerivedData).
       });
     }
     schema.pericias = new fields.SchemaField(pericias);
@@ -435,8 +436,17 @@ export class ShinobiData extends BaseActorData {
     if (esq) esq.valor += bonusPosturaEsquiva(this.postura ?? "nenhuma");
 
     // Perícias: metade do atributo (p/ cima) + pontos gastos + Outro
-    // (LB p. 35). O +2 da aptidão Perito (GAS p. 126) não soma aqui —
-    // a automação da aptidão é incremento futuro (v2.29.0).
+    // (LB p. 35) = `valor` (o NÍVEL da perícia). v2.41.0 bloco 3 —
+    // Perito (LB p. 76): +2 de precisão nos testes da perícia
+    // escolhida no item (system.categoria). O bônus NÃO entra no
+    // nível: bônus de precisão não conta para pré-requisitos
+    // (LB p. 56–60) nem para parâmetros derivados do nível (½
+    // Medicina da cura do Iryou, que já soma +1 próprio do Perito,
+    // LB p. 120; ½ Arte da Atuação; Mecanismos do receptáculo).
+    // Ele vive em `peritoBonus` e a precisão de teste em `precisao`
+    // (= valor + peritoBonus) — é o total que a Principal mostra e
+    // o que periciaEfetiva() rola. Dois Peritos na mesma perícia
+    // não acumulam (genérica, LB p. 57).
     // v2.22.0 — Regra de tamanho (LB p. 272): o modificador de
     // Furtividade da tabela entra na perícia Furtividade; perícias de
     // Destreza levam o bônus da forma Yamata (H2 p. 40–41).
@@ -448,10 +458,13 @@ export class ShinobiData extends BaseActorData {
     // Chou (LB p. 154), como o −5 m no deslocamento.
     const resilienciaPericias = normNome(claNome) === "akimichi" || temTalento("Resiliência");
     const penalidadeResilienciaPericia = (resilienciaPericias && !modoChouAtivo) ? -3 : 0;
+    const bonusPerito = peritoBonusPorPericia(itensAtor);
     for (const p of PERICIAS) {
       const per = this.pericias?.[p.id];
       if (!per) continue;
       per.valor = Math.ceil(atEfetivo(p.atributo) / 2) + (per.pontos ?? 0) + (per.outro ?? 0) + (p.id === "furtividade" ? (tamEfetivo.furtividade ?? 0) : 0) + ((p.id === "acrobacia" || p.id === "furtividade") ? penalidadeResilienciaPericia : 0);
+      per.peritoBonus = bonusPerito[p.id] ?? 0;
+      per.precisao = per.valor + per.peritoBonus;
       per.limite = limite;
     }
 
@@ -785,6 +798,12 @@ export class InvocacaoData extends ShinobiData {
       // v2.22.0 — O loop do `super` já somou o modificador de
       // Furtividade do tamanho; aqui ele seria zerado — reaplicar.
       per.valor = listaEspecie.has(p.id) ? attrVal + (per.outro ?? 0) + (p.id === "furtividade" ? (this.derivados.tamanho?.ajustes?.furtividade ?? 0) : 0) : 0;
+      // v2.41.0 bloco 3 — Perito da invocação (espécies listam
+      // Perito entre as aptidões possíveis): o +2 vale na precisão
+      // da perícia da espécie; fora da espécie a perícia é 0 e o
+      // bônus não a ressuscita (LB p. 226).
+      if (!listaEspecie.has(p.id)) per.peritoBonus = 0;
+      per.precisao = per.valor + (per.peritoBonus ?? 0);
     }
     // Dano corpo-a-corpo da invocação (LB p. 227) e validação de tamanho.
     // v2.22.0 — O dano usa a Força efetiva (com o bônus permanente de
@@ -885,11 +904,14 @@ export class MarioneteData extends ShinobiData {
     this.derivados.pontosRestantes.pericias = 0;
     this.derivados.pontosRestantes.sociais = 0;
     // Perícias da marionete: 0 — os testes usam a Prestidigitação
-    // do marionetista (H2 p. 86).
+    // do marionetista (H2 p. 86). O Perito dela não cria precisão
+    // própria (v2.41.0 bloco 3).
     for (const p of PERICIAS) {
       const per = this.pericias?.[p.id];
       if (!per) continue;
       per.valor = 0;
+      per.peritoBonus = 0;
+      per.precisao = 0;
     }
     const absorcaoMax = absorcaoMarionete(mec, m.tamanho ?? "Média", conjunto);
     const armazem = (m.dispositivos ?? []).some((d) => d.id === "armazem");
