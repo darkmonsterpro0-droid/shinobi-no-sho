@@ -35,7 +35,7 @@ import {
 } from "../config.mjs";
 import { resolverSubtipoItem, iconeReservaSubtipo, CATEGORIAS_ARMA } from "../item-subtipo.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
-import { garantirJanelaNaTela, setPositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
+import { updatePositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -535,7 +535,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["shinobi-no-sho", "sheet", "item"],
     // Desenho §2.1: janela menor que a do ator, altura estável.
-    position: { width: 520, height: 640 },
+    position: { width: 520, height: 640, left: 200, top: 80 },
     window: { resizable: true },
     actions: {
       editarIcone: ShinobiItemSheet.#onEditarIcone,
@@ -549,16 +549,14 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   static PARTS = PARTS_ITEM;
 
-  /** v2.43.2 — Arrastar/redimensionar respeita a área útil (ver janela.mjs). */
-  setPosition(posicao) {
-    return setPositionNaTela(this, posicao, super.setPosition);
+  /** v2.44.2 — Clamp no _updatePosition oficial + abertura
+   * force/focus com frente depois do await (ver janela.mjs). */
+  _updatePosition(posicao) {
+    return updatePositionNaTela(this, posicao, super._updatePosition);
   }
 
-  /** v2.44.1 — Abertura visível e na frente por qualquer caminho
-   * (duplo clique, compêndio, botão Editar): posição/frente depois
-   * do render do núcleo; bringToFront imediato era no-op. */
-  async render(options) {
-    return renderizarJanelaNaTela(this, super.render, options);
+  async render(options, _options) {
+    return renderizarJanelaNaTela(this, super.render, options, _options);
   }
 
   _nomeJanela() { return this.item?.name ?? ""; }
@@ -585,10 +583,6 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
-    // v2.43.2 — A ficha de item abria fora da tela/invisível (teste
-    // ao vivo 2026-12-13): nasce centralizada no espaço útil e todo
-    // render clampa à área útil (viewport sem a barra lateral).
-    garantirJanelaNaTela(this, { centralizarNaPrimeira: true });
     limparCorpoAntigo(this, this._subtipo());
     // Nome com salvamento próprio no change (defesa em profundidade,
     // padrão da ficha do ator): nome vazio nunca vai no patch.
@@ -637,7 +631,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   /** Container: abre a ficha do ator invocação vinculado. */
   static #onAbrirInvocacao(event, target) {
     const invocacao = game.actors?.get(target.dataset.invocacaoId);
-    if (invocacao?.sheet) invocacao.sheet.render(true);
+    if (invocacao?.sheet) invocacao.sheet.render({ force: true });
   }
 
   /** Efeito/jutsu básico embutido: usa pelo fluxo de sempre (usar()). */
@@ -690,7 +684,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     classes: ["shinobi-no-sho", "sheet", "item", "efeito-restrito"],
-    position: { width: 520, height: 640 },
+    position: { width: 520, height: 640, left: 200, top: 80 },
     window: { resizable: true },
     actions: {
       usarEfeito: ShinobiEfeitoSheet.#onUsarEfeito,
@@ -708,16 +702,14 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
     this._efeito = efeito;
   }
 
-  /** v2.43.2 — Arrastar/redimensionar respeita a área útil (ver janela.mjs). */
-  setPosition(posicao) {
-    return setPositionNaTela(this, posicao, super.setPosition);
+  /** v2.44.2 — Clamp no _updatePosition oficial + abertura
+   * force/focus com frente depois do await (ver janela.mjs). */
+  _updatePosition(posicao) {
+    return updatePositionNaTela(this, posicao, super._updatePosition);
   }
 
-  /** v2.44.1 — Abertura visível e na frente por qualquer caminho
-   * (duplo clique, compêndio, botão Editar): posição/frente depois
-   * do render do núcleo; bringToFront imediato era no-op. */
-  async render(options) {
-    return renderizarJanelaNaTela(this, super.render, options);
+  async render(options, _options) {
+    return renderizarJanelaNaTela(this, super.render, options, _options);
   }
 
   _nomeJanela() { return this._efeito?.nome ?? ""; }
@@ -738,7 +730,6 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
 
   _onRender(context, options) {
     super._onRender?.(context, options);
-    garantirJanelaNaTela(this, { centralizarNaPrimeira: true });
     limparCorpoAntigo(this, this._subtipo());
   }
 
@@ -780,6 +771,6 @@ export function abrirFichaEfeitoClaHijutsu({ actor = null, origemTipo = "", orig
   } else {
     ficha._actor = actor ?? ficha._actor;
   }
-  ficha.render(true);
+  ficha.render({ force: true });
   return ficha;
 }

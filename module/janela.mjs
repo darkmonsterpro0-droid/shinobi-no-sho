@@ -1,5 +1,5 @@
 /**
- * janela.mjs — Posição das janelas do sistema (v2.43.2)
+ * janela.mjs — Posição das janelas do sistema (v2.44.2)
  * ---------------------------------------------------------------------------
  * Teste ao vivo 2026-12-13: a ficha do ator nascia cortada à direita
  * (fora da tela, cobrindo a barra lateral) e a ficha de item abria
@@ -91,30 +91,77 @@ export function clampPosicaoJanela(posicao = {}, ambiente = ambienteJanela()) {
   return posicaoNaArea(posicao, areaUtilJanela(ambiente));
 }
 
+/** Janela minimizada/destacada não é clampada (vive em outra
+ * janela do navegador ou só como barra; innerWidth não vale). */
+function janelaForaDoClamp(app) {
+  if (!app || app.minimized || app.maximized) return true;
+  if (app.window?.detached || app.options?.window?.detached) return true;
+  const doc = app.element?.ownerDocument;
+  if (doc && globalThis.document && doc !== globalThis.document) return true;
+  return false;
+}
+
 /**
- * Garante a janela (ApplicationV2) dentro da área útil. Na primeira
- * vez por instância, com `centralizarNaPrimeira`, nasce centralizada
- * se estiver sem posição/fora da área; nas demais, só clampa (posição
- * válida escolhida pelo usuário não é mexida). Retorna a posição
- * aplicada ou null se nada mudou/sem ambiente.
+ * v2.44.2 — Clamp no ponto de extensão oficial do ApplicationV2
+ * (pesquisa-janela-v14.md): TODA posição pedida (nascimento
+ * cascade, arrastar, redimensionar, setPosition parcial do núcleo,
+ * render com position, posição salva restaurada) passa por
+ * _updatePosition e o núcleo aplica o retorno — impossível de
+ * sobrescrever depois, ao contrário do clamp em _onRender e do
+ * override de setPosition (que lutava com parciais do núcleo:
+ * width:"auto", refit, minimizar/maximizar). width/height "auto"
+ * são preservados; left/top indefinidos (cascade não resolvido)
+ * centralizam na área útil com o tamanho declarado; posição
+ * válida do usuário não é mexida.
  */
-export function garantirJanelaNaTela(app, { centralizarNaPrimeira = false, centralizarSeFora = false, ambiente = ambienteJanela() } = {}) {
+export function updatePositionNaTela(app, posicao, superUpdatePosition, ambiente = ambienteJanela()) {
+  let resolvida;
+  try { resolvida = superUpdatePosition?.call(app, posicao); } catch { resolvida = null; }
+  if (!resolvida || typeof resolvida !== "object") {
+    resolvida = { ...(app?.position ?? {}), ...(posicao ?? {}) };
+  }
+  if (!ambiente || janelaForaDoClamp(app)) return resolvida;
+  const area = areaUtilJanela(ambiente);
+  const padrao = app?.constructor?.DEFAULT_OPTIONS?.position ?? {};
+  const numero = (v) => (Number.isFinite(v) ? v : null);
+  let width = numero(resolvida.width);
+  if (width !== null) width = Math.max(1, Math.min(width, Math.max(1, area.width)));
+  let height = numero(resolvida.height);
+  if (height !== null) height = Math.max(1, Math.min(height, Math.max(1, area.height)));
+  const larguraRef = width ?? numero(padrao.width) ?? area.width;
+  const alturaRef = height ?? numero(padrao.height) ?? area.height;
+  let left = numero(resolvida.left);
+  left = left === null
+    ? area.left + Math.max(0, Math.round((area.width - larguraRef) / 2))
+    : Math.max(area.left, Math.min(left, Math.max(area.left, area.right - larguraRef)));
+  let top = numero(resolvida.top);
+  top = top === null
+    ? area.top + Math.max(0, Math.round((area.height - alturaRef) / 2))
+    : Math.max(area.top, Math.min(top, Math.max(area.top, area.bottom - alturaRef)));
+  return {
+    ...resolvida, left, top,
+    ...(width !== null ? { width } : {}),
+    ...(height !== null ? { height } : {})
+  };
+}
+
+/**
+ * Resgate pós-render (posição salva inválida / tamanho real do
+ * elemento maior que o declarado): só corrige o que está fora da
+ * área útil, centralizando se fora. Sem rAF — com o clamp em
+ * _updatePosition, o setPosition daqui já nasce clampado pelo
+ * núcleo. Posição válida não é mexida.
+ */
+export function garantirJanelaNaTela(app, { centralizarSeFora = false, ambiente = ambienteJanela() } = {}) {
   try {
-    if (!app?.position || !ambiente) return null;
-    const primeira = !app._snsJanelaPosicionada;
-    app._snsJanelaPosicionada = true;
+    if (!app?.position || !ambiente || janelaForaDoClamp(app)) return null;
     const area = areaUtilJanela(ambiente);
-    // v2.44.1 — Tamanho REAL do elemento conta: se o conteúdo/faixa
-    // empurra a janela além do width declarado, clampar pelo
-    // declarado deixava a borda direita cortada mesmo "dentro".
     const efetiva = {
       ...app.position,
       width: Math.max(Number(app.position.width) || 0, app.element?.offsetWidth || 0) || app.position.width,
       height: Math.max(Number(app.position.height) || 0, app.element?.offsetHeight || 0) || app.position.height
     };
-    const nova = posicaoNaArea(efetiva, area, {
-      centralizar: centralizarSeFora || (centralizarNaPrimeira && primeira)
-    });
+    const nova = posicaoNaArea(efetiva, area, { centralizar: centralizarSeFora });
     const atual = app.position;
     if (nova.left === atual.left && nova.top === atual.top
       && nova.width === atual.width && nova.height === atual.height) return null;
@@ -126,44 +173,24 @@ export function garantirJanelaNaTela(app, { centralizarNaPrimeira = false, centr
 }
 
 /**
- * v2.44.1 — Render de ABERTURA com posição/frente garantidas DEPOIS
- * do núcleo. Reteste ao vivo: a ficha de ator ainda nascia cortada
- * à direita e a de item abria invisível/atrás, mesmo com o clamp no
- * _onRender e bringToFront logo após render(true). Causa: o
- * ApplicationV2 posiciona/atribui z-index no fim do primeiro render
- * (depois do _onRender) e render() é assíncrono — o clamp do
- * _onRender era sobrescrito pela posição de nascimento do núcleo e
- * o bringToFront imediato caía antes de o elemento existir/ter
- * z-index (no-op). Aqui esperamos o render do núcleo terminar e só
- * então clampamos (centralizando se fora da área útil) e trazemos
- * para a frente; um segundo passe no próximo frame cobre o layout
- * assentando (fontes/faixa). Re-render interno (partes) não rouba
- * foco: só abertura (não renderizada, render(true) ou focus).
+ * v2.44.2 — Abertura oficial v14 (pesquisa-janela-v14.md): o
+ * caminho de abertura é render({force:true}) — objeto, sem focus.
+ * A detecção antiga (!rendered || true || focus) furava a
+ * instância existente atrás/minimizada (ficha de item reaberta):
+ * nem clamp nem bringToFront rodavam. Agora abertura cobre
+ * force/focus/true/não-renderizada; depois do await, desminimiza
+ * (bringToFront sozinho não desminimiza nem move para a tela),
+ * resgata posição e traz para a frente. Assinatura completa
+ * render(options, _options) repassada ao núcleo. Re-render
+ * interno (partes) não rouba foco.
  */
-export async function renderizarJanelaNaTela(app, superRender, options) {
-  const abertura = !app?.rendered || options === true || !!options?.focus;
-  const resultado = await superRender.call(app, options);
+export async function renderizarJanelaNaTela(app, superRender, options, _options) {
+  const abertura = !app?.rendered || options === true || !!options?.force || !!options?.focus;
+  const resultado = await superRender.call(app, options, _options);
   if (abertura) {
+    if (app.minimized) { try { await app.maximize?.(); } catch { /* já restaurada */ } }
     garantirJanelaNaTela(app, { centralizarSeFora: true });
     app.bringToFront?.();
-    globalThis.requestAnimationFrame?.(() => {
-      if (!app.rendered) return;
-      garantirJanelaNaTela(app, { centralizarSeFora: true });
-      app.bringToFront?.();
-    });
   }
   return resultado;
-}
-
-/**
- * setPosition com clamp, para as classes de janela usarem no lugar do
- * padrão: arrastar/redimensionar também respeita a área útil (não
- * cobre a barra lateral nem sai da tela). Posição parcial é fundida
- * com a atual antes do clamp.
- */
-export function setPositionNaTela(app, posicao, superSetPosition) {
-  const fundida = { ...(app?.position ?? {}), ...(posicao ?? {}) };
-  const ambiente = ambienteJanela();
-  const final = ambiente ? posicaoNaArea(fundida, areaUtilJanela(ambiente)) : fundida;
-  return superSetPosition.call(app, final);
 }

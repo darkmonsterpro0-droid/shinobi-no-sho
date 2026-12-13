@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.44.1 — correções do reteste ao vivo (janelas, selo de turno, iniciativa)
+**Versão:** 2.44.2 — janela ApplicationV2 pelo caminho oficial v14 (pesquisa na documentação)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,39 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.44.2 (janela pelo caminho oficial v14, pesquisa 2026-12-13)
+
+A ficha ainda nascia cortada e a de item atrás na v2.44.1.
+Pesquisa na documentação oficial v14 (`pesquisa-janela-v14.md`)
+mostrou o porquê: clamp em `_onRender`/`setPosition` luta com o
+núcleo, e a detecção de abertura não cobria `render({force:true})`
+em instância existente. Correção exata da pesquisa:
+
+- **Clamp em `_updatePosition`** (ator, item, efeito, HUD): toda
+  posição pedida — nascimento cascade, arrastar, redimensionar,
+  parcial do núcleo, posição salva — passa pelo ponto oficial e o
+  núcleo aplica o retorno. Removidos override de `setPosition`,
+  clamp de `_onRender` e o passe em `requestAnimationFrame`.
+  `width/height: "auto"` preservados; minimizada/destacada sem
+  clamp; posição válida do usuário intacta; área útil sem a barra
+  lateral direita.
+- **Nascimento declarado**: `left/top` seguros em
+  `DEFAULT_OPTIONS.position` (ator 80/40, item/efeito 200/80).
+- **Abertura oficial**: chamadores usam `render({force:true})`;
+  abertura cobre instância existente atrás/minimizada —
+  `maximize()` se minimizada + resgate de posição + `bringToFront()`
+  depois do `await`; assinatura `render(options, _options)`
+  completa repassada ao núcleo.
+
+Teste de 5 passos: (1) criar ator — ficha nasce inteira na tela,
+sem cobrir a barra lateral; (2) arrastar para a direita sobre a
+barra e soltar — volta para dentro; (3) duplo clique num item,
+fechar, reabrir o mesmo item e clicar num item do compêndio com a
+ficha aberta — item visível na frente; (4) minimizar a ficha do
+item e reabrir pelo duplo clique — volta restaurada na frente;
+(5) redimensionar o navegador menor que a ficha e reabrir —
+dentro da tela.
 
 ## CHANGELOG — v2.44.1 (correções do reteste ao vivo 2026-12-13)
 

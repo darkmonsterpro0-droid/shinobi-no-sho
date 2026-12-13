@@ -111,7 +111,7 @@ import { CONDICOES, ACOES_TURNO, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIE
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
 // não importa o HUD.
 import { ShinobiActor } from "../documents.mjs";
-import { garantirJanelaNaTela, setPositionNaTela, clampPosicaoJanela } from "../janela.mjs";
+import { garantirJanelaNaTela, updatePositionNaTela, renderizarJanelaNaTela, clampPosicaoJanela } from "../janela.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -427,9 +427,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     if (CombatHud.instance) {
       CombatHud.instance.setActor(actor, token);
-      if (posicao) CombatHud.instance.setPosition(posicao);
-      // Minimizado não volta só com bringToFront: restaura antes.
+      // Minimizado não volta só com bringToFront: restaura antes
+      // de posicionar (clamp pula janela minimizada).
       try { await CombatHud.instance.maximize?.(); } catch { /* já maximizado */ }
+      if (posicao) CombatHud.instance.setPosition(posicao);
       CombatHud.instance.bringToFront();
       CombatHud._garantirNaTela(CombatHud.instance);
       CombatHud._sincronizarControleCena(true);
@@ -445,7 +446,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // 'style')", reteste ao vivo da v2.40.2 — o HUD não abria nem
       // pela seleção do token nem pelo botão lateral). A posição
       // perto do token entra depois que o elemento existe.
-      await hud.render(true);
+      await hud.render({ force: true });
       if (posicao) hud.setPosition(posicao);
     } catch (err) {
       // Não deixa instância quebrada registrada: o próximo clique
@@ -614,10 +615,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.rendered) this.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "manobras", "kuchiyose", "kugutsu", "bijuu", "jinchuuriki", "samurai", "nevoa", "condicoes", "turno", "acoes", "ataques"] });
   }
 
-  /** v2.43.2 — Arrastar/redimensionar respeita a área útil (viewport
-   * sem a barra lateral direita; ver module/janela.mjs). */
-  setPosition(posicao) {
-    return setPositionNaTela(this, posicao, super.setPosition);
+  /** v2.44.2 — Clamp no _updatePosition oficial + abertura
+   * force/focus com frente depois do await (ver janela.mjs). */
+  _updatePosition(posicao) {
+    return updatePositionNaTela(this, posicao, super._updatePosition);
+  }
+
+  async render(options, _options) {
+    return renderizarJanelaNaTela(this, super.render, options, _options);
   }
 
   /**
@@ -696,7 +701,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!el) return;
     // v2.43.2 — HUD dentro da área útil + soltar item adiciona ao
     // ator (delegação na raiz, uma vez por elemento).
-    garantirJanelaNaTela(this);
     if (!el.dataset.snsDropLigado) {
       el.dataset.snsDropLigado = "1";
       el.addEventListener("dragover", (ev) => {

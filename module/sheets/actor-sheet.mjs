@@ -76,7 +76,7 @@ import {
 } from "../config.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
-import { garantirJanelaNaTela, setPositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
+import { updatePositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -119,8 +119,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.40.2 — Tamanho padrão pedido pelo usuário (o print dele:
     // janela ~1370px de largura, organização aprovada). É só o
     // padrão de abertura: redimensionar continua livre e, em tela
-    // menor, o _onRender limita a janela ao viewport uma vez.
-    position: { width: 1360, height: 820 },
+    // menor, o _updatePosition limita a janela à área útil.
+    position: { width: 1360, height: 820, left: 80, top: 40 },
     window: { resizable: true },
     actions: {
       // v2.40.1/v2.40.2 — Troca de aba com handler próprio. A
@@ -250,18 +250,20 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return ShinobiSheet._modoPorAtor.get(this.actor?.id ?? this.actor?.name ?? "?") ?? "jogar";
   }
 
-  /** v2.43.2 — Arrastar/redimensionar respeita a área útil (viewport
-   * sem a barra lateral direita): a ficha não cobre a barra nem sai
-   * da tela (ver module/janela.mjs). */
-  setPosition(posicao) {
-    return setPositionNaTela(this, posicao, super.setPosition);
+  /** v2.44.2 — Clamp de posição no ponto oficial do ApplicationV2
+   * (pesquisa-janela-v14.md): nascimento/arrastar/redimensionar/
+   * posição salva passam por _updatePosition e o núcleo aplica o
+   * retorno. Sem override de setPosition (lutava com parciais do
+   * núcleo) nem clamp em _onRender (sobrescrito no nascimento). */
+  _updatePosition(posicao) {
+    return updatePositionNaTela(this, posicao, super._updatePosition);
   }
 
-  /** v2.44.1 — Abertura: posição/frente garantidas depois do render
-   * do núcleo (o clamp do _onRender era sobrescrito pela posição de
-   * nascimento e a ficha nascia cortada à direita; ver janela.mjs). */
-  async render(options) {
-    return renderizarJanelaNaTela(this, super.render, options);
+  /** v2.44.2 — Abertura oficial: force/focus/instância existente
+   * atrás ou minimizada vem para a frente depois do await;
+   * assinatura completa repassada (ver janela.mjs). */
+  async render(options, _options) {
+    return renderizarJanelaNaTela(this, super.render, options, _options);
   }
 
   /** v2.43.2 — Abre a ficha do item embutido (duplo clique na linha
@@ -270,7 +272,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _abrirItemDaLinha(itemId) {
     const item = this.actor?.items?.get?.(itemId);
     if (!item?.sheet) return false;
-    item.sheet.render(true);
+    item.sheet.render({ force: true });
     return true;
   }
 
@@ -638,14 +640,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         this.changeTab(botao.dataset.tab, botao.dataset.group || "primary", { event });
       });
     }
-    // v2.43.2 — Posição da janela (teste ao vivo 2026-12-13: a ficha
-    // nascia cortada à direita, cobrindo a barra lateral). Na
-    // primeira abertura nasce centralizada no espaço útil (viewport
-    // sem a barra lateral direita); depois, todo render clampa
-    // posição/tamanho à área útil — posição salva fora da tela ou
-    // redimensionamento que estoura volta para dentro. Posição
-    // válida escolhida pelo usuário não é mexida.
-    garantirJanelaNaTela(this, { centralizarNaPrimeira: true });
     // v2.43.2 — Duplo clique na linha do item e clique no nome/ícone
     // abrem a ficha do item (delegação na raiz, uma vez por elemento;
     // botões/inputs da linha mantêm o próprio comportamento).
@@ -1623,7 +1617,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static #onEditarItem(event, target) {
     const item = this.actor.items.get(target.dataset.itemId);
-    if (item) item.sheet.render(true);
+    if (item) item.sheet.render({ force: true });
   }
 
   static async #onRemoverItem(event, target) {
@@ -1729,7 +1723,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onAbrirInvocacao(event, target) {
     const id = target.dataset.invocacaoId;
     const invocacao = (typeof game !== "undefined" && game.actors?.get) ? game.actors.get(id) : null;
-    if (invocacao?.sheet) invocacao.sheet.render(true);
+    if (invocacao?.sheet) invocacao.sheet.render({ force: true });
   }
 
   /**
@@ -1755,7 +1749,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onAbrirMarionete(event, target) {
     const id = target.dataset.marioneteId;
     const marionete = (typeof game !== "undefined" && game.actors?.get) ? game.actors.get(id) : null;
-    if (marionete?.sheet) marionete.sheet.render(true);
+    if (marionete?.sheet) marionete.sheet.render({ force: true });
   }
 
   /** v1.7.0 — Conectar os fios de chakra (ação parcial + 1 chakra — H2 p. 85). */

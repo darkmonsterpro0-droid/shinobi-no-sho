@@ -9602,7 +9602,7 @@ export class ShinobiItem extends Item {
       system: { ...preset.system },
       ...(options?.folder ? { folder: options.folder } : {})
     }, options);
-    criado?.sheet?.render(true);
+    criado?.sheet?.render({ force: true });
     return criado;
   }
 
