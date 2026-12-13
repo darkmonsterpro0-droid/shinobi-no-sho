@@ -73,7 +73,6 @@ import {
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores,
   compendioDisponivel, patentePorNC, normalizarBusca, correspondeBusca, opcaoMundo,
   escolhaAptidaoGenerica, efeitoClaHijutsuVisivel, posseClaHijutsu,
-  PARES_MANGEKYOU, parMangekyouPorId
 } from "../config.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
@@ -549,16 +548,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   atualizarAposDocumento() {
     if (!this.rendered) return Promise.resolve(this);
-    // v2.45.0 — Par de técnicas do Mangekyou (LB p. 183): seletor na
-    // configuração da aptidão (aba Aptidões) grava no ator; as
-    // técnicas fora do par somem de Poderes/HUD (efeitoClaHijutsuVisivel).
-    for (const seletor of this.element?.querySelectorAll("[data-par-mangekyou]") ?? []) {
-      if (seletor.dataset.snsParLigado) continue;
-      seletor.dataset.snsParLigado = "1";
-      seletor.addEventListener("change", async () => {
-        await this.actor.update({ "system.claHijutsu.parMangekyou": seletor.value });
-      });
-    }
     const ativa = this._abaAtiva();
     const corpo = this.element?.querySelector(".sheet-body");
     if (corpo) this._scrollAba[ativa] = corpo.scrollTop;
@@ -892,7 +881,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // usuário: efeitos com acao "Aptidão" (ex.: os 4 estágios do
     // Sharingan, LB p. 180–181) NÃO são poderes — vão para a aba
     // Aptidões, grupo Clã/Hijutsu (aptidoesClaHijutsu, abaixo).
-    const poderesClaHijutsu = [];
     const aptidoesClaHijutsu = [];
     // v2.45.0 — Sem aba Clã/Hijutsu e sem catálogo: só aparece o que
     // o ator POSSUI. Aptidão restrita possuída = item talento (LB
@@ -907,7 +895,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // e apareceria duas vezes num ator com Tensai + clã Senju.
     const efeitosVistos = new Set();
     const separarEfeitosClaHijutsu = (origem, tipo, nivel, efeitos, acima) => {
-      const poderes = [];
       const aptidoes = [];
       for (const e of efeitos) {
         // v2.26.2 — efeitos com acao "Item" (auditoria do escopo 14:
@@ -924,9 +911,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           continue;
         }
         if ((e.acao ?? "") === "Aptidão") aptidoes.push({ ...e, acima: acima.includes(e.id) });
-        else poderes.push({ ...e, acima: acima.includes(e.id) });
       }
-      if (poderes.length > 0) poderesClaHijutsu.push({ origem, tipo, nivel, efeitos: poderes });
+      // v2.45.1 — poderes/técnicas não listam na ficha; rolam no HUD.
       if (aptidoes.length > 0) aptidoesClaHijutsu.push({ origem, tipo, nivel, efeitos: aptidoes });
     };
     for (const h of context.hijutsus) {
@@ -939,22 +925,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (efeitosCla.length > 0) {
       separarEfeitosClaHijutsu((sys.identidade?.cla ?? "").trim(), "cla", null, efeitosCla, []);
     }
-    context.poderesClaHijutsu = poderesClaHijutsu;
     context.aptidoesClaHijutsu = aptidoesClaHijutsu;
     context.restritasAdquiriveis = adquiriveis;
-    // v2.45.0 — Configuração do Mangekyou (par de técnicas, LB p. 183)
-    // junto à aptidão na aba Aptidões: seletor no modo Editar, texto
-    // do par no Jogar. Só para quem possui o Mangekyou (ou legado).
-    const temMangekyou = [...aptidoesClaHijutsu.flatMap((g) => g.efeitos),
-      ...posse.talentos.map((t) => ({ id: t.system?.aptidaoId ?? "", nome: t.name }))]
-      .some((e) => e.id === "mangekyouSharingan" || e.id === "eienNoMangekyouSharingan"
-        || /mangekyou/i.test(e.nome ?? ""));
-    context.mangekyou = temMangekyou ? {
-      parAtual: posse.parMangekyou,
-      parNome: parMangekyouPorId(posse.parMangekyou)?.nome ?? "",
-      opcoes: [{ valor: "", rotulo: "— escolher o par (LB p. 183) —", selecionado: !posse.parMangekyou },
-        ...PARES_MANGEKYOU.map((p) => ({ valor: p.id, rotulo: p.nome, selecionado: p.id === posse.parMangekyou }))]
-    } : null;
+    // v2.45.1 — Par do Mangekyou só na ficha da aptidão (item-sheet).
   }
 
   /** Recursos especiais/extras junto à fonte (aptidões e/ou hijutsus). */
@@ -1338,17 +1311,19 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // comum de Manobra (LB p. 70) E efeito do hijutsu Samurai — como
     // item aparece em Manobra; como efeito, em Clã/Hijutsu.
     const ESPECIAIS_TENSAI = new Set(["presaDePrata", "vontadeDoFogo", "maximizar"]);
-    const ORDEM_GRUPOS_APTIDOES = ["Combate", "Manobra", "Técnicas", "Shinobi", "Gerais", "Clã/Hijutsu", "Especiais"];
+    const ORDEM_GRUPOS_APTIDOES = ["Combate", "Manobra", "Técnicas", "Shinobi", "Gerais", "Especiais"];
     const gruposAptidoes = ORDEM_GRUPOS_APTIDOES.map((categoria) => ({ categoria, aptidoes: [] }));
     const grupoPorCategoria = new Map(gruposAptidoes.map((g) => [g.categoria, g]));
     for (const a of context.aptidoes) {
       const categoria = a.detalhe?.categoria || a.item.system?.categoria || "";
-      grupoPorCategoria.get(categoria)?.aptidoes.push(a);
+      // v2.45.1 — Restrita possuída (categoria Clã/Hijutsu) vive no
+      // grupo normal Gerais, sem seção separada na ficha.
+      grupoPorCategoria.get(categoria === "Clã/Hijutsu" ? "Gerais" : categoria)?.aptidoes.push(a);
     }
     for (const grupo of context.aptidoesClaHijutsu ?? []) {
       for (const e of grupo.efeitos) {
         const entrada = { efeito: { ...e, descricaoBreve: descricaoBreve(e.descricao ?? "") }, origem: grupo.origem, tipo: grupo.tipo, nivel: grupo.nivel, acima: e.acima ?? false };
-        grupoPorCategoria.get(ESPECIAIS_TENSAI.has(e.id) ? "Especiais" : "Clã/Hijutsu")?.aptidoes.push(entrada);
+        grupoPorCategoria.get(ESPECIAIS_TENSAI.has(e.id) ? "Especiais" : "Gerais")?.aptidoes.push(entrada);
       }
     }
     context.gruposAptidoes = gruposAptidoes.filter((g) => g.aptidoes.length > 0);

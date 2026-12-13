@@ -1,6 +1,24 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.45.0 — sem aba Clã/Hijutsu: aptidão restrita possuída em Aptidões, técnicas do Mangekyou pelo par escolhido na configuração da aptidão (LB p. 183); faixa superior em foto
+**Versão:** 2.45.1 — seções Poderes de Clã/Hijutsu e Clã/Hijutsu/Hijutsus fora da ficha; posse/benefício preservados, técnicas rolam no HUD
+
+### v2.45.1 — "retire esse dois": seções clã/hijutsu fora da ficha
+- Decisão do Ricardo (2026-12-13, com prints): seção PODERES DE
+  CLÃ/HIJUTSU (aba Poderes) e seção CLÃ/HIJUTSU + MANGEKYOU
+  SHARINGAN — PAR DE TÉCNICAS + HIJUTSUS (aba Aptidões) removidas
+  da ficha do ator.
+- Posse/benefício preservados: aptidão restrita possuída (item
+  talento) aparece no grupo normal Gerais de Aptidões, sem seção
+  separada; efeitos possuídos/legado idem. Aquisição só-Editar,
+  Jinchuuriki/Samurai e recurso do clã continuam.
+- Par do Mangekyou só na configuração/ficha da aptidão possuída
+  (LB p. 183). Técnicas/poderes de clã/hijutsu possuídos rolam no
+  HUD (gate de posse/par inalterado); hijutsu possuído gerenciável
+  pelo item/HUD, recurso preservado. Atores legados intactos.
+- Teste (5 passos): 1) Poderes sem seção de clã; 2) Aptidões sem
+  grupo Clã/Hijutsu/par/Hijutsus, restrita possuída em Gerais;
+  3) abrir Mangekyou possuído e escolher par; 4) HUD rola par +
+  Susanoo, fora do par não; 5) legado abre sem perder acesso.
 
 ### v2.45.0 — sem aba Clã/Hijutsu; Mangekyou pelo par; faixa em foto
 - Decisão do Ricardo (2026-12-13, com prints da aba Uchiha): a aba

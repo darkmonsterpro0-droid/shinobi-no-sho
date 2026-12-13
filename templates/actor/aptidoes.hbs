@@ -10,7 +10,7 @@
       <label><span class="sr-only">{{localize "SHINOBI.BuscarNaLista"}}</span><input type="search" class="lista-busca-input" placeholder="{{localize "SHINOBI.BuscarNaLista"}}" autocomplete="off" /></label>
       <span class="lista-busca-contagem" aria-live="polite"></span>
     </div>
-    {{!-- v2.26.2 — Aptidões agrupadas por categoria do livro (escopo 13): Combate, Manobra, Técnicas, Shinobi, Gerais, Clã/Hijutsu, Especiais. Só grupos não vazios. As derivadas de clã/hijutsu (efeito, sem item) não têm Editar/Remover — vivem no hijutsu/clã que as concede. --}}
+    {{!-- v2.26.2 — Aptidões agrupadas por categoria do livro (escopo 13): Combate, Manobra, Técnicas, Shinobi, Gerais (inclui restritas possuídas), Especiais. Só grupos não vazios. As derivadas de clã/hijutsu (efeito, sem item) não têm Editar/Remover — vivem no hijutsu/clã que as concede. --}}
     {{#if gruposAptidoes.length}}
       {{#each gruposAptidoes as |g|}}
       <div class="lista-secao" data-secao="aptidoes-{{g.categoria}}">
@@ -77,20 +77,7 @@
     {{#if samurai.avisos.length}}
     <p class="aviso" role="alert">{{#each samurai.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/if}}
-    {{#if mangekyou}}
-    <div class="lista-secao" data-secao="mangekyou">
-      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.MangekyouPar"}}</h3></div>
-      <div class="lista-secao-corpo">
-        <p class="ajuda">{{localize "SHINOBI.MangekyouParNota"}}</p>
-        <label class="so-editar"><span class="sr-only">{{localize "SHINOBI.MangekyouPar"}}</span>
-          <select data-par-mangekyou>
-            {{#each mangekyou.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}
-          </select>
-        </label>
-        {{#if mangekyou.parNome}}<p class="ajuda">{{localize "SHINOBI.MangekyouParAtual"}}: {{mangekyou.parNome}} + Susanoo</p>{{/if}}
-      </div>
-    </div>
-    {{/if}}
+    {{!-- v2.45.1 — Par do Mangekyou só na ficha da aptidão possuída. --}}
     {{#if restritasAdquiriveis.length}}
     <div class="lista-secao so-editar" data-secao="restritas-adquirir">
       <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.RestritasAdquirir"}}</h3></div>
@@ -142,49 +129,7 @@
     </div>
     {{/if}}
 
-    <div class="lista-secao" data-secao="hijutsus">
-      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Hijutsus"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Hijutsus"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
-      <div class="lista-secao-corpo">
-      {{#if hijutsus.length}}
-        <ul class="item-list">
-          {{#each hijutsus as |h|}}
-          {{!-- v2.26.2 — o hijutsu é só o ativador (escopos 5 e 6): sem Rolar (o hijutsu em si não é rolado; os efeitos são poderes na aba Poderes e no HUD) e sem o bloco "Efeitos (N)". --}}
-          <li class="item lista-linha" data-item-id="{{h.id}}">
-            {{#if h.img}}<img class="item-icone" src="{{h.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/hachimon-tonkou.png" alt="" aria-hidden="true" />{{/if}}
-            <span class="item-nome">{{h.name}}</span>
-            <span class="item-custo">Nv {{h.system.nivel}} · {{#if h.system.custoChakra}}{{h.system.custoChakra}}{{else}}{{h.system.nivel}}{{/if}} {{localize "SHINOBI.Chakra"}}{{#if h.system.custoVitalidade}} + {{h.system.custoVitalidade}} Vit{{/if}}{{#if h.system.fonte}} · {{h.system.fonte}}{{/if}}</span>
-            <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{h.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{h.name}}">{{localize "SHINOBI.Editar"}}</button>
-            <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{h.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{h.name}}">{{localize "SHINOBI.Remover"}}</button>
-          </li>
-          {{#if h.system.todo}}<li class="ajuda lista-linha-aux"><em>{{localize "SHINOBI.NaoConsta"}}: {{h.system.todo}}</em></li>{{/if}}
-          {{!-- v2.17.0 — recurso atrelado ao hijutsu que o concede: PK ← Kamijutsu; Senjutsu ← Senjutsu; Jiongu ← Jiongu; Kujaku ← Kujaku Myoho; extras da tabela com sinal deste hijutsu. --}}
-          {{#if h.recursoEspecial}}
-          <li class="recurso-especial lista-linha">
-            <label>
-              <input name="system.recursosEspeciais.{{h.recursoEspecial.id}}.ativo" type="checkbox" {{checked h.recursoEspecial.ativo}} />
-              {{h.recursoEspecial.nome}} — {{h.recursoEspecial.formula}} (máx. {{h.recursoEspecial.max}})
-            </label>
-            <label><span class="sr-only">{{h.recursoEspecial.nome}} atuais</span>
-              <input name="system.recursosEspeciais.{{h.recursoEspecial.id}}.value" type="number" min="0" step="1" value="{{h.recursoEspecial.value}}" />
-            </label>
-            {{#if (eq h.recursoEspecial.id "jiongu")}}
-            <label><span class="sr-only">Corações Jiongu máximos</span>
-              <input name="system.recursosEspeciais.jiongu.max" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" max="5" step="1" value="{{h.recursoEspecial.max}}" />
-            </label>
-            {{/if}}
-          </li>
-          {{/if}}
-          {{#each h.recursosExtras as |re|}}
-          <li class="ajuda lista-linha">{{re.nome}} ({{re.fonte}}){{#if re.max}}: {{localize "SHINOBI.Maximo"}} {{re.max}}{{/if}} — {{re.efeito}}</li>
-          {{/each}}
-          {{/each}}
-        </ul>
-      {{else}}
-        <p class="lista-vazia">{{localize "SHINOBI.SemHijutsus"}}</p>
-      {{/if}}
-      </div>
-    </div>
-
+    {{!-- v2.45.1 — Seção Hijutsus removida da ficha (Ricardo): hijutsu possuído gerenciável pelo item/HUD, recurso preservado. --}}
       {{#if claRecursoEspecial}}
       <div class="recurso-especial lista-linha">
         <label>

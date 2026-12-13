@@ -62,27 +62,6 @@
       </div>
     {{/if}}
 
-    {{!-- v2.26.2 — Poderes de Clã/Hijutsu (escopo 14): os efeitos dos hijutsus do ator e do clã, agrupados por origem, com Rolar e custo de chakra. Sem custo de PP e sem item próprio. Efeitos com acao "Aptidão" (ex.: os 4 estágios do Sharingan, LB p. 180–181) NÃO estão aqui — vão para a aba Aptidões, grupo Clã/Hijutsu. --}}
-    {{#if poderesClaHijutsu.length}}
-    <h3 class="lista-grupo-titulo">{{localize "SHINOBI.PoderesClaHijutsu"}}</h3>
-      {{#each poderesClaHijutsu as |g|}}
-      <div class="lista-secao" data-secao="poderes-cla-hijutsu-{{g.origem}}">
-        <div class="lista-secao-cabecalho"><h4>{{g.origem}}{{#if g.nivel}} Nv {{g.nivel}}{{/if}}</h4><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{g.origem}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
-        <div class="lista-secao-corpo">
-        <ul class="item-list">
-          {{#each g.efeitos as |e|}}
-          <li class="item lista-linha">
-            {{#if e.img}}<img class="item-icone" src="{{e.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png" alt="" aria-hidden="true" />{{/if}}
-            <span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span>
-            <span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span>
-            <button type="button" data-action="abrirEfeitoClaHijutsu" data-efeito-id="{{e.id}}" data-origem="{{g.origem}}" data-origem-tipo="{{g.tipo}}" aria-label="{{localize "SHINOBI.Item.Abrir"}} {{e.nome}}">{{localize "SHINOBI.Item.Abrir"}}</button>
-            <button type="button" data-action="usarEfeitoClaHijutsu" data-efeito-id="{{e.id}}">{{localize "SHINOBI.Rolar"}}</button>
-          </li>
-          {{/each}}
-        </ul>
-        </div>
-      </div>
-      {{/each}}
-    {{/if}}
+    {{!-- v2.45.1 — Seção Poderes de Clã/Hijutsu removida da ficha (Ricardo): técnicas/poderes de clã/hijutsu possuídos rolam no HUD. --}}
 
   </section>
