@@ -2651,6 +2651,38 @@ export class ShinobiActor extends Actor {
         : "Iniciativa (1d8 + Agilidade + Prontidão)",
       messageMode: "public"
     });
+    // v2.43.2 — A iniciativa rolada vale no combate (teste ao vivo
+    // 2026-12-13: rolava no chat e o HUD continuava "Fora de
+    // combate"): grava no combatente do rastreador — criando o
+    // combatente do token ativo se o combate existe e ele ainda não
+    // está nele — e lembra a última rolagem na flag para o HUD
+    // mostrar mesmo fora de combate. Sem combate ativo, só chat+flag.
+    try {
+      await this.setFlag?.("shinobi-no-sho", "ultimaIniciativa", roll.total);
+    } catch { /* flag é só exibição no HUD */ }
+    const combate = globalThis.game?.combat ?? null;
+    if (combate) {
+      try {
+        const token = this.getActiveTokens?.()?.[0] ?? null;
+        let combatente = [...(combate.combatants ?? [])].find((c) =>
+          (token && c.tokenId === token.id) || c.actorId === this.id || c.actor?.id === this.id) ?? null;
+        if (!combatente && token && typeof combate.createEmbeddedDocuments === "function") {
+          const criados = await combate.createEmbeddedDocuments("Combatant", [{
+            tokenId: token.id,
+            actorId: this.id,
+            sceneId: token.scene?.id ?? combate.scene?.id ?? null
+          }]);
+          combatente = criados?.[0] ?? null;
+        }
+        if (combatente && typeof combate.setInitiative === "function") {
+          await combate.setInitiative(combatente.id, roll.total);
+        } else if (combatente && typeof combatente.update === "function") {
+          await combatente.update({ initiative: roll.total });
+        }
+      } catch (erro) {
+        console.warn("Shinobi no Sho | Não consegui gravar a iniciativa no combate", erro);
+      }
+    }
     return roll;
   }
 
@@ -5034,15 +5066,25 @@ export class ShinobiActor extends Actor {
    * 133) também contam como armas à distância: têm alcance na tabela e
    * podem ser arremessadas (teste de CD).
    */
+  /** v2.43.2 — Categoria efetiva da arma: a do item ou, se o item
+   * nasceu sem categoria (feito à mão/importado), a da Tabela de
+   * Armas pelo nome (LB p. 137–139) — Kunai equipada sem categoria
+   * não aparecia nos Ataques do HUD (teste ao vivo 2026-12-13). */
+  categoriaEfetivaArma(item) {
+    const cat = (item?.system?.categoria ?? "").trim();
+    if (cat) return cat;
+    return armaTabelaPorNome(item?.name ?? "")?.categoria ?? "";
+  }
+
   ehArmaCorpoACorpo(item) {
     if (!item || item.type !== "equipamento" || item.system?.armaFogoId) return false;
-    return ["Leve", "Mediana", "Longa", "Pesada", "Arremesso"].includes(item.system?.categoria ?? "");
+    return ["Leve", "Mediana", "Longa", "Pesada", "Arremesso"].includes(this.categoriaEfetivaArma(item));
   }
 
   /** v2.15.0 — ver ehArmaCorpoACorpo(): Arremesso e Disparo (+ Leve com alcance, v2.26.0). */
   ehArmaDistancia(item) {
     if (!item || item.type !== "equipamento" || item.system?.armaFogoId) return false;
-    const cat = item.system?.categoria ?? "";
+    const cat = this.categoriaEfetivaArma(item);
     if (["Arremesso", "Disparo"].includes(cat)) return true;
     if (cat === "Leve") return (armaTabelaPorNome(item.name)?.alcance ?? 0) > 0;
     return false;

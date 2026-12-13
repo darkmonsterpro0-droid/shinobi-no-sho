@@ -4594,3 +4594,45 @@
   padding-bottom: 12px;
   scroll-padding-bottom: 12px;
 }
+
+/* ============================================================
+ * v2.43.2 — Nome longo não quebra o cabeçalho; Patente legível
+ * (teste ao vivo 2026-12-13). Nome em 1 linha com ellipsis (o
+ * nome completo fica no title e no título da janela), subtítulo
+ * com ellipsis, coluna da Patente mais larga à custa do Hijutsu
+ * (leitura) e fonte menor no campo — "Estudante da Academia /
+ * Genin" cabe sem truncar no meio. Altura do cabeçalho intacta.
+ * ============================================================ */
+.shinobi-no-sho.sheet .charname {
+  margin: 0;
+  min-width: 0;
+}
+.shinobi-no-sho.sheet .charname input {
+  display: block;
+  width: 100%;
+  height: calc(1.85rem * 1.05 + 4px);
+  line-height: 1.05;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shinobi-no-sho.sheet .header-subtitulo {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shinobi-no-sho.sheet .sheet-header .identidade {
+  grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.6fr) minmax(0, 0.8fr) minmax(0, 0.45fr) minmax(0, 0.45fr);
+}
+.shinobi-no-sho.sheet .sheet-header .identidade input[name="system.identidade.patente"] {
+  font-size: 0.85rem;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* v2.43.2 — Nome/ícone das listas abrem a ficha do item (clique);
+ * duplo clique na linha também. Cursor indica o clique. */
+.shinobi-no-sho.sheet .item-list > li.item[data-item-id] .item-nome,
+.shinobi-no-sho.sheet .item-list > li.item[data-item-id] .item-icone {
+  cursor: pointer;
+}

@@ -158,7 +158,7 @@ Hooks.once("ready", () => {
   // marca o ator (_snsAtualizandoPelaFicha) para não duplicar aqui.
   Hooks.on("updateActor", (actor) => {
     if (CombatHud.instance?.actor?.id === actor.id) {
-      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes"] });
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes", "ataques", "acoes", "turno"] });
     }
     if (!actor._snsAtualizandoPelaFicha && actor.sheet?.rendered
       && typeof actor.sheet.atualizarAposDocumento === "function") {
@@ -172,6 +172,14 @@ Hooks.once("ready", () => {
     const ator = item?.parent;
     if (ator?.sheet?.rendered && typeof ator.sheet.atualizarAposDocumento === "function") {
       ator.sheet.atualizarAposDocumento();
+    }
+    // v2.43.2 — Item criado/alterado/removido também atualiza o HUD
+    // do mesmo ator (teste ao vivo 2026-12-13: Kunai equipada na
+    // ficha não aparecia em Ataques — o botão continuava "Desarmado"
+    // e só o chat mostrava "Golpear (Kunai)", porque updateItem não
+    // re-renderizava o HUD e updateActor não incluía "ataques").
+    if (ator && CombatHud.instance?.actor?.id === ator.id) {
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "ataques", "acoes", "armasFogo", "ferramentas", "condicoes", "turno"] });
     }
   };
   Hooks.on("createItem", atualizarFichaDoItem);
@@ -202,6 +210,31 @@ Hooks.once("ready", () => {
   Hooks.on("controlToken", (token, controlled) => {
     CombatHud.sincronizarSelecao(token, controlled);
   });
+
+  // v2.43.2 — HUD órfão (teste ao vivo 2026-12-13): apagar o ator ou
+  // o token dele fecha o HUD. deleteToken recebe o documento do
+  // token (actorId/token id); deleteActor, o ator.
+  Hooks.on("deleteActor", (actor) => {
+    void CombatHud.fecharSeDocumentoApagado({ actorId: actor?.id ?? null });
+  });
+  Hooks.on("deleteToken", (tokenDoc) => {
+    void CombatHud.fecharSeDocumentoApagado({
+      actorId: tokenDoc?.actorId ?? tokenDoc?.actor?.id ?? null,
+      tokenId: tokenDoc?.id ?? null
+    });
+  });
+
+  // v2.43.2 — A parte "turno" do HUD reflete o rastreador: combatente
+  // criado/alterado/removido e combate criado/apagado re-renderizam
+  // (iniciativa gravada por rollIniciativa entra por updateCombatant).
+  const atualizarTurnoHud = () => {
+    if (CombatHud.instance) CombatHud.instance.render({ parts: ["turno"] });
+  };
+  Hooks.on("createCombat", atualizarTurnoHud);
+  Hooks.on("deleteCombat", atualizarTurnoHud);
+  Hooks.on("createCombatant", atualizarTurnoHud);
+  Hooks.on("updateCombatant", atualizarTurnoHud);
+  Hooks.on("deleteCombatant", atualizarTurnoHud);
 
   // v2.29.0 — Botões do fluxo ataque-vs-defesa e da Técnica Eficiente
   // no chat (LB p. 256, 74): o prompt de defesa é resolvido por quem

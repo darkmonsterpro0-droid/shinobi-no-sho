@@ -76,6 +76,7 @@ import {
 } from "../config.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
+import { garantirJanelaNaTela, setPositionNaTela } from "../janela.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -244,6 +245,24 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   _modo() {
     if (!this._podeEditarModo()) return "jogar";
     return ShinobiSheet._modoPorAtor.get(this.actor?.id ?? this.actor?.name ?? "?") ?? "jogar";
+  }
+
+  /** v2.43.2 — Arrastar/redimensionar respeita a área útil (viewport
+   * sem a barra lateral direita): a ficha não cobre a barra nem sai
+   * da tela (ver module/janela.mjs). */
+  setPosition(posicao) {
+    return setPositionNaTela(this, posicao, super.setPosition);
+  }
+
+  /** v2.43.2 — Abre a ficha do item embutido (duplo clique na linha
+   * ou clique no nome/ícone das listas; antes só o botão Editar do
+   * modo Editar abria, e no Jogar não havia caminho). */
+  _abrirItemDaLinha(itemId) {
+    const item = this.actor?.items?.get?.(itemId);
+    if (!item?.sheet) return false;
+    item.sheet.render(true);
+    item.sheet.bringToFront?.();
+    return true;
   }
 
   /** Clique em Jogar/Editar no cabeçalho: grava o modo do ator e
@@ -610,19 +629,31 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         this.changeTab(botao.dataset.tab, botao.dataset.group || "primary", { event });
       });
     }
-    // v2.40.2 — Janela maior que o viewport (tela menor que o
-    // padrão 1360×820): encolhe uma vez para caber, sem brigar com
-    // redimensionamento manual posterior (a marca é da instância;
-    // fechar/reabrir na mesma sessão mantém o tamanho escolhido).
-    if (!this._tamanhoLimitadoAoViewport) {
-      this._tamanhoLimitadoAoViewport = true;
-      const vw = globalThis.innerWidth || 0;
-      const vh = globalThis.innerHeight || 0;
-      const largura = vw > 0 ? Math.min(this.position.width, Math.max(560, vw - 16)) : this.position.width;
-      const altura = vh > 0 ? Math.min(this.position.height, Math.max(540, vh - 16)) : this.position.height;
-      if (largura !== this.position.width || altura !== this.position.height) {
-        this.setPosition({ width: largura, height: altura });
-      }
+    // v2.43.2 — Posição da janela (teste ao vivo 2026-12-13: a ficha
+    // nascia cortada à direita, cobrindo a barra lateral). Na
+    // primeira abertura nasce centralizada no espaço útil (viewport
+    // sem a barra lateral direita); depois, todo render clampa
+    // posição/tamanho à área útil — posição salva fora da tela ou
+    // redimensionamento que estoura volta para dentro. Posição
+    // válida escolhida pelo usuário não é mexida.
+    garantirJanelaNaTela(this, { centralizarNaPrimeira: true });
+    // v2.43.2 — Duplo clique na linha do item e clique no nome/ícone
+    // abrem a ficha do item (delegação na raiz, uma vez por elemento;
+    // botões/inputs da linha mantêm o próprio comportamento).
+    if (this.element && !this.element.dataset.snsAbrirItemLigado) {
+      this.element.dataset.snsAbrirItemLigado = "1";
+      const linhaDoEvento = (event) => event.target?.closest?.("li.item[data-item-id]") ?? null;
+      const emControle = (event) => !!event.target?.closest?.("button, input, select, textarea, a, label");
+      this.element.addEventListener("dblclick", (event) => {
+        if (emControle(event)) return;
+        const linha = linhaDoEvento(event);
+        if (linha && this._abrirItemDaLinha(linha.dataset.itemId)) event.preventDefault();
+      });
+      this.element.addEventListener("click", (event) => {
+        if (!event.target?.closest?.(".item-nome, .item-icone")) return;
+        const linha = linhaDoEvento(event);
+        if (linha && this._abrirItemDaLinha(linha.dataset.itemId)) event.preventDefault();
+      });
     }
     // v2.29.0 — Nome do ator (frente 5): a causa raiz era o <form>
     // aninhado (frente 2) — o submit não recolhia os campos. Como

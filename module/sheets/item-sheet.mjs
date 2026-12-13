@@ -35,6 +35,7 @@ import {
 } from "../config.mjs";
 import { resolverSubtipoItem, iconeReservaSubtipo, CATEGORIAS_ARMA } from "../item-subtipo.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
+import { garantirJanelaNaTela, setPositionNaTela } from "../janela.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -548,6 +549,11 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   static PARTS = PARTS_ITEM;
 
+  /** v2.43.2 — Arrastar/redimensionar respeita a área útil (ver janela.mjs). */
+  setPosition(posicao) {
+    return setPositionNaTela(this, posicao, super.setPosition);
+  }
+
   _nomeJanela() { return this.item?.name ?? ""; }
   _subtipo() { return resolverSubtipoItem(this.item); }
   _ator() { return this.item?.actor ?? this.item?.parent ?? null; }
@@ -572,6 +578,10 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
+    // v2.43.2 — A ficha de item abria fora da tela/invisível (teste
+    // ao vivo 2026-12-13): nasce centralizada no espaço útil e todo
+    // render clampa à área útil (viewport sem a barra lateral).
+    garantirJanelaNaTela(this, { centralizarNaPrimeira: true });
     limparCorpoAntigo(this, this._subtipo());
     // Nome com salvamento próprio no change (defesa em profundidade,
     // padrão da ficha do ator): nome vazio nunca vai no patch.
@@ -691,6 +701,11 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
     this._efeito = efeito;
   }
 
+  /** v2.43.2 — Arrastar/redimensionar respeita a área útil (ver janela.mjs). */
+  setPosition(posicao) {
+    return setPositionNaTela(this, posicao, super.setPosition);
+  }
+
   _nomeJanela() { return this._efeito?.nome ?? ""; }
   _subtipo() { return (this._efeito?.acao ?? "") === "Aptidão" ? "aptidao-restrita" : "efeito-restrito"; }
 
@@ -709,6 +724,7 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
 
   _onRender(context, options) {
     super._onRender?.(context, options);
+    garantirJanelaNaTela(this, { centralizarNaPrimeira: true });
     limparCorpoAntigo(this, this._subtipo());
   }
 
@@ -751,5 +767,6 @@ export function abrirFichaEfeitoClaHijutsu({ actor = null, origemTipo = "", orig
     ficha._actor = actor ?? ficha._actor;
   }
   ficha.render(true);
+  ficha.bringToFront?.();
   return ficha;
 }

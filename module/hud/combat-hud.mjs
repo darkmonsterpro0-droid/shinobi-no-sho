@@ -111,6 +111,7 @@ import { CONDICOES, ACOES_TURNO, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIE
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
 // não importa o HUD.
 import { ShinobiActor } from "../documents.mjs";
+import { garantirJanelaNaTela, setPositionNaTela, clampPosicaoJanela } from "../janela.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -425,7 +426,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       CombatHud.instance = null;
     }
     if (CombatHud.instance) {
-      CombatHud.instance.setActor(actor);
+      CombatHud.instance.setActor(actor, token);
       if (posicao) CombatHud.instance.setPosition(posicao);
       // Minimizado não volta só com bringToFront: restaura antes.
       try { await CombatHud.instance.maximize?.(); } catch { /* já maximizado */ }
@@ -435,7 +436,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       return CombatHud.instance;
     }
     const hud = new CombatHud();
-    hud.setActor(actor);
+    hud.setActor(actor, token);
     CombatHud.instance = hud;
     try {
       // v2.40.3 — Renderizar ANTES de posicionar: setPosition numa
@@ -548,15 +549,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * fora; posição válida escolhida pelo usuário não é mexida.
    */
   static _garantirNaTela(hud) {
-    try {
-      const vw = globalThis.window?.innerWidth ?? 0;
-      const vh = globalThis.window?.innerHeight ?? 0;
-      if (!vw || !vh || !hud?.position) return;
-      const { left = 100, top = 100, width = 380, height = 600 } = hud.position;
-      const novoLeft = Math.max(8, Math.min(left, Math.max(8, vw - Math.min(width, vw) - 8)));
-      const novoTop = Math.max(8, Math.min(top, Math.max(8, vh - Math.min(height, vh) - 8)));
-      if (novoLeft !== left || novoTop !== top) hud.setPosition({ left: novoLeft, top: novoTop });
-    } catch { /* posição é cosmética; nunca quebra a abertura */ }
+    // v2.43.2 — área útil compartilhada (viewport sem a barra
+    // lateral direita), mesma regra das fichas (janela.mjs).
+    garantirJanelaNaTela(hud);
   }
 
   /**
@@ -570,13 +565,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const aplicar = globalThis.canvas?.stage?.worldTransform?.apply;
       if (!centro || typeof aplicar !== "function") return null;
       const tela = aplicar.call(globalThis.canvas.stage.worldTransform, { x: centro.x, y: centro.y });
-      const largura = 380;
-      const altura = 600;
-      const vw = globalThis.window?.innerWidth ?? 0;
-      const vh = globalThis.window?.innerHeight ?? 0;
-      const left = vw > 0 ? Math.max(8, Math.min(vw - largura - 8, tela.x + 24)) : tela.x + 24;
-      const top = vh > 0 ? Math.max(8, Math.min(vh - altura - 8, tela.y - altura / 2)) : tela.y - altura / 2;
-      return { left, top };
+      const pos = clampPosicaoJanela({ left: tela.x + 24, top: tela.y - 300, width: 380, height: 600 });
+      return { left: pos.left, top: pos.top };
     } catch {
       return null;
     }
@@ -615,9 +605,82 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
-  setActor(actor) {
+  setActor(actor, token = null) {
     this.actor = actor ?? null;
+    // v2.43.2 — token dono do HUD, para fechar quando ator/token é
+    // apagado (HUD órfão do teste ao vivo 2026-12-13).
+    if (token) this._tokenId = token.id ?? token.document?.id ?? null;
+    else if (actor?.token?.id) this._tokenId = actor.token.id;
     if (this.rendered) this.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "manobras", "kuchiyose", "kugutsu", "bijuu", "jinchuuriki", "samurai", "nevoa", "condicoes", "turno", "acoes", "ataques"] });
+  }
+
+  /** v2.43.2 — Arrastar/redimensionar respeita a área útil (viewport
+   * sem a barra lateral direita; ver module/janela.mjs). */
+  setPosition(posicao) {
+    return setPositionNaTela(this, posicao, super.setPosition);
+  }
+
+  /**
+   * v2.43.2 — Fecha o HUD se o ator ou o token dele foi apagado
+   * (teste ao vivo 2026-12-13: apagar o ator deixava o HUD órfão
+   * aberto). Chamado pelos hooks deleteActor/deleteToken (main.mjs).
+   * Não dispensa o HUD (pelaSelecao) — ator novo selecionado reabre.
+   */
+  static async fecharSeDocumentoApagado({ actorId = null, tokenId = null } = {}) {
+    const hud = CombatHud.instance;
+    if (actorId && CombatHud.dispensadoPara === actorId) CombatHud.dispensadoPara = null;
+    if (!hud) return false;
+    const bateAtor = !!actorId && (hud.actor?.id === actorId);
+    const bateToken = !!tokenId && (hud._tokenId === tokenId || hud.actor?.token?.id === tokenId);
+    if (!bateAtor && !bateToken) return false;
+    await hud.close({ pelaSelecao: true });
+    return true;
+  }
+
+  /**
+   * v2.43.2 — Soltar item no HUD adiciona ao ator, como na ficha
+   * (teste ao vivo 2026-12-13: arrastar para o HUD não fazia nada e
+   * não avisava). Aceita o payload padrão do Foundry ({type:"Item",
+   * uuid} do compêndio/mundo ou {type:"Item", data}); qualquer outra
+   * coisa avisa em vez de silêncio.
+   */
+  async _receberDrop(event) {
+    event?.preventDefault?.();
+    event?.stopPropagation?.();
+    const actor = this.actor;
+    if (!actor) return false;
+    let dados = null;
+    try {
+      dados = JSON.parse(event?.dataTransfer?.getData("text/plain") || "null");
+    } catch { dados = null; }
+    if (!dados || dados.type !== "Item") {
+      ui.notifications?.warn("Solte um item (do compêndio ou do mundo) sobre o HUD para adicioná-lo ao personagem.");
+      return false;
+    }
+    try {
+      let item = null;
+      if (dados.uuid && typeof globalThis.fromUuid === "function") item = await globalThis.fromUuid(dados.uuid);
+      const origem = item?.toObject?.() ?? dados.data ?? null;
+      if (!origem?.name || !origem?.type) {
+        ui.notifications?.warn("Não consegui ler o item solto no HUD — arraste de novo do compêndio ou solte na ficha.");
+        return false;
+      }
+      if (item?.parent?.id === actor.id) {
+        ui.notifications?.info(`${origem.name} já está neste personagem.`);
+        return false;
+      }
+      const copia = { ...origem };
+      delete copia._id;
+      delete copia.folder;
+      const criados = await actor.createEmbeddedDocuments("Item", [copia]);
+      ui.notifications?.info(`${origem.name} adicionado a ${actor.name}.`);
+      this.render({ parts: ["recursos", "poderes", "aptidoes", "ataques", "acoes", "armasFogo", "ferramentas", "condicoes"] });
+      return criados?.[0] ?? true;
+    } catch (erro) {
+      console.error("Shinobi no Sho | Falha ao soltar item no HUD", erro);
+      ui.notifications?.warn(`Não consegui adicionar o item pelo HUD: ${erro?.message ?? erro}`);
+      return false;
+    }
   }
 
   /**
@@ -631,6 +694,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender?.(context, options);
     const el = this.element;
     if (!el) return;
+    // v2.43.2 — HUD dentro da área útil + soltar item adiciona ao
+    // ator (delegação na raiz, uma vez por elemento).
+    garantirJanelaNaTela(this);
+    if (!el.dataset.snsDropLigado) {
+      el.dataset.snsDropLigado = "1";
+      el.addEventListener("dragover", (ev) => {
+        ev.preventDefault();
+        if (ev.dataTransfer) ev.dataTransfer.dropEffect = "copy";
+      });
+      el.addEventListener("drop", (ev) => { void this._receberDrop(ev); });
+    }
     el.querySelector("[data-ataque-desarmado]")?.addEventListener("change", async (ev) => {
       const ok = await this.actor?.selecionarAtaqueDesarmado(ev.target.value);
       this.render({ parts: ok ? ["ataques", "recursos"] : ["ataques"] });
@@ -802,6 +876,30 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const sys = actor?.system ?? null;
     context.actor = actor;
     context.system = sys;
+    // v2.43.2 — Estado do combate para a parte "turno" (teste ao
+    // vivo 2026-12-13: context.combate nunca era preenchido e o HUD
+    // dizia "Fora de combate" mesmo com iniciativa rolada). Reflete
+    // o rastreador do Foundry: rodada/turno, combatente atual, se é
+    // o turno deste ator e a iniciativa dele; fora de combate, a
+    // última iniciativa rolada (flag gravada em rollIniciativa).
+    {
+      const combate = globalThis.game?.combat ?? null;
+      const combatente = combate
+        ? [...(combate.combatants ?? [])].find((c) =>
+            (this._tokenId && c.tokenId === this._tokenId)
+            || c.actorId === actor?.id || c.actor?.id === actor?.id) ?? null
+        : null;
+      context.combate = {
+        ativo: !!combate?.active,
+        round: combate?.round ?? 0,
+        turn: (combate?.turn ?? 0) + 1,
+        combatenteAtual: combate?.combatant?.name ?? combate?.combatant?.actor?.name ?? "",
+        ehMeuTurno: !!combate?.active && !!combatente && combate.combatant?.id === combatente.id,
+        noCombate: !!combatente,
+        minhaIniciativa: combatente?.initiative ?? null,
+        ultimaIniciativa: actor?.flags?.["shinobi-no-sho"]?.ultimaIniciativa ?? null
+      };
+    }
     // Poderes enriquecidos: custo efetivo (custo explícito, senão nível
     // usado — LB p. 84–86) e se há chakra para usar (o botão desabilita;
     // a validação de verdade vive em ShinobiItem.usar()).
@@ -1646,6 +1744,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   /** Iniciativa: 1d8 + Agilidade + Prontidão (LB p. 253). */
   static async #onRollIniciativa() {
     await this.actor?.rollIniciativa();
+    this.render({ parts: ["turno"] });
   }
 
   /** v2.43.0 — Uso declarado de Aptidão de Combate base (documents.usarAptidaoCombate). */
@@ -1654,7 +1753,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render({ parts: ["aptidoes", "condicoes"] });
   }
   static async #onMirarApurada() { await this.actor?.mirarApurada(); }
-  static async #onRefazerIniciativa() { await this.actor?.refazerIniciativaDiligente(); }
+  static async #onRefazerIniciativa() { await this.actor?.refazerIniciativaDiligente(); this.render({ parts: ["turno"] }); }
   static async #onCambalhota() { await this.actor?.rollCambalhota(); }
 
   /**

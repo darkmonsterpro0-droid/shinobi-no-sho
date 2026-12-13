@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.43.1 — correção do carimbo sobre o subtítulo
+**Versão:** 2.43.2 — correções do teste ao vivo (janelas, HUD, iniciativa)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,47 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.43.2 (correções do teste ao vivo 2026-12-13)
+
+Caça a bugs pedida pelo Ricardo após o teste ao vivo da v2.43.0.
+Nenhuma mecânica nova; só correções:
+
+1. **Ficha nasce dentro da tela** — a ficha do ator abria cortada à
+   direita, cobrindo a barra lateral. Agora nasce centralizada no
+   espaço útil (viewport sem a barra lateral direita) e posição/
+   tamanho são limitados a essa área ao abrir, arrastar,
+   redimensionar e restaurar posição salva fora da tela
+   (`module/janela.mjs`, fonte única).
+2. **Ficha de item visível** — abria fora da tela/invisível; mesma
+   regra de posição (item e efeito de clã/hijutsu).
+3. **Abrir item da lista** — duplo clique na linha ou clique no
+   nome/ícone abre a ficha do item (antes só o Editar do modo
+   Editar; no Jogar não havia caminho).
+4. **Soltar item no HUD** — arrastar do compêndio/mundo para o HUD
+   adiciona ao personagem, como na ficha; soltar outra coisa avisa.
+5. **Arma equipada nos Ataques** — Kunai equipada não aparecia (o
+   botão ficava "Desarmado" e o chat resolvia "Golpear (Kunai)"):
+   item criado/alterado/removido agora re-renderiza o HUD, e arma
+   sem categoria no item usa a categoria da Tabela de Armas pelo
+   nome (LB p. 137–139).
+6. **Iniciativa no combate** — rolar iniciativa grava no combatente
+   do rastreador (criando o combatente do token ativo se o combate
+   existe); o HUD reflete rodada/turno/combatente atual/iniciativa
+   e, fora de combate, a última iniciativa rolada.
+7. **HUD órfão** — apagar o ator ou o token dele fecha o HUD.
+8. **Nome longo/Patente** — nome em 1 linha com ellipsis (completo
+   no title), subtítulo com ellipsis, coluna da Patente mais larga
+   e fonte menor ("Estudante da Academia / Genin" legível).
+
+Teste de 5 passos: (1) abrir a ficha — centralizada, sem cobrir a
+barra lateral, aba Equipamentos visível; (2) duplo clique numa
+aptidão e clique no nome de uma arma — ficha do item abre visível;
+(3) arrastar um item do compêndio para o HUD — entra no personagem
+com aviso; (4) equipar a Kunai na ficha com o HUD aberto — Ataques
+mostra "Kunai (CC/CD)"; (5) com combate ativo, rolar iniciativa no
+HUD — combatente entra/atualiza no rastreador e o HUD mostra
+rodada/turno/iniciativa; apagar o ator de teste fecha o HUD.
 
 ## CHANGELOG — v2.43.1 (correção: carimbo sobre o subtítulo)
 
