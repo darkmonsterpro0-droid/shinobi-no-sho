@@ -76,7 +76,7 @@ import {
 } from "../config.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
-import { garantirJanelaNaTela, setPositionNaTela } from "../janela.mjs";
+import { garantirJanelaNaTela, setPositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -257,6 +257,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return setPositionNaTela(this, posicao, super.setPosition);
   }
 
+  /** v2.44.1 — Abertura: posição/frente garantidas depois do render
+   * do núcleo (o clamp do _onRender era sobrescrito pela posição de
+   * nascimento e a ficha nascia cortada à direita; ver janela.mjs). */
+  async render(options) {
+    return renderizarJanelaNaTela(this, super.render, options);
+  }
+
   /** v2.43.2 — Abre a ficha do item embutido (duplo clique na linha
    * ou clique no nome/ícone das listas; antes só o botão Editar do
    * modo Editar abria, e no Jogar não havia caminho). */
@@ -264,7 +271,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const item = this.actor?.items?.get?.(itemId);
     if (!item?.sheet) return false;
     item.sheet.render(true);
-    item.sheet.bringToFront?.();
     return true;
   }
 

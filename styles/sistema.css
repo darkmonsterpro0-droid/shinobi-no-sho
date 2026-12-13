@@ -2352,6 +2352,10 @@
   font-weight: 700;
   text-transform: uppercase;
   padding: 0 6px;
+  /* v2.44.1 — Selo em 1 linha: inline quebrava "É O SEU / TURNO!"
+   * sobreposto na linha do turno (reteste ao vivo). */
+  display: inline-block;
+  white-space: nowrap;
 }
 
 /* --- Condições: grade de 3 colunas; chip ativo é preto com texto

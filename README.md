@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.44.0 — design da foto de referência (faixa ilustrada, abas, rodapé)
+**Versão:** 2.44.1 — correções do reteste ao vivo (janelas, selo de turno, iniciativa)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,39 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.44.1 (correções do reteste ao vivo 2026-12-13)
+
+Reteste da v2.44.0/módulo 1.2.0 passou design, compêndio plano,
+Perito +2 e HUD (drop/ataques/iniciativa/fechar). Restaram 4 bugs:
+
+- **Ficha de ator nascia cortada à direita** (criar ator): o clamp
+  no `_onRender` era sobrescrito pela posição de nascimento que o
+  núcleo aplica no fim do primeiro render. Agora a abertura espera
+  o render do núcleo terminar e só então garante posição (dentro da
+  área útil, sem cobrir a barra lateral, centralizada se fora;
+  tamanho real do elemento conta) + frente, com segundo passe no
+  frame seguinte. Posição salva inválida é resgatada; posição
+  válida do usuário não é mexida; re-render interno não rouba foco.
+- **Ficha de item invisível/atrás** (duplo clique no Jogar, clique
+  no compêndio): `bringToFront` logo após `render(true)` caía antes
+  de o elemento existir/ter z-index (no-op). Mesmo caminho novo:
+  visível e na frente ao abrir por qualquer caminho (item e efeito
+  de clã/hijutsu).
+- **Selo "É O SEU TURNO!"** do HUD quebrava em 2 linhas: 1 linha
+  (`nowrap` + `inline-block`).
+- **Iniciativa rolada fora de combate** não era aproveitada ao
+  entrar: combatente novo sem iniciativa recebe a última rolagem
+  lembrada (flag); só o cliente do mestre grava; iniciativa já
+  definida nunca é sobrescrita.
+
+Teste de 5 passos: (1) criar ator — ficha nasce inteira na tela,
+sem cobrir a barra lateral; (2) fechar/reabrir e abrir ator
+existente — dentro da tela, posição válida preservada; (3) duplo
+clique num item no modo Jogar e clique num item do compêndio —
+ficha do item visível na frente; (4) combate com turno do ator —
+selo "É O SEU TURNO!" em 1 linha; (5) rolar iniciativa fora de
+combate, entrar no rastreador — combatente já com o valor rolado.
 
 ## CHANGELOG — v2.44.0 (design da foto de referência do Ricardo)
 

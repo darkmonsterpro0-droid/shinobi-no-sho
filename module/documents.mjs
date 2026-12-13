@@ -2433,6 +2433,35 @@ export class ShinobiActor extends Actor {
   }
 
   /**
+   * v2.44.1 — Iniciativa rolada fora de combate vale ao entrar
+   * (reteste ao vivo: rolou, entrou no rastreador e o combatente
+   * nasceu "—"). Ao criar o combatente, se ele ainda não tem
+   * iniciativa e o ator tem a última rolagem lembrada (flag
+   * ultimaIniciativa, gravada por rollIniciativa), aplica. Só o
+   * cliente do mestre grava (hook roda em todos); iniciativa já
+   * definida nunca é sobrescrita.
+   */
+  static async aplicarUltimaIniciativaAoCombatente(combatente, combate = combatente?.parent ?? null) {
+    try {
+      if (!combatente || combatente.initiative !== null && combatente.initiative !== undefined) return false;
+      if (!globalThis.game?.user?.isGM) return false;
+      const ator = combatente.actor
+        ?? globalThis.game?.actors?.get?.(combatente.actorId) ?? null;
+      const lembrada = ator?.getFlag?.("shinobi-no-sho", "ultimaIniciativa")
+        ?? ator?.flags?.["shinobi-no-sho"]?.ultimaIniciativa ?? null;
+      if (lembrada === null || lembrada === undefined || !Number.isFinite(Number(lembrada))) return false;
+      if (combate && typeof combate.setInitiative === "function") {
+        await combate.setInitiative(combatente.id, Number(lembrada));
+      } else if (typeof combatente.update === "function") {
+        await combatente.update({ initiative: Number(lembrada) });
+      } else return false;
+      return true;
+    } catch {
+      return false; // nunca quebra a criação do combatente
+    }
+  }
+
+  /**
    * v2.38.0 — Recusa do gate: avisa o clicante e devolve false sem
    * anunciar nada, sem gastar custo e sem resolver o prompt (ele
    * continua aberto esperando o dono ou o mestre).

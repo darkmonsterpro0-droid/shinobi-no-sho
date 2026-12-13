@@ -232,7 +232,12 @@ Hooks.once("ready", () => {
   };
   Hooks.on("createCombat", atualizarTurnoHud);
   Hooks.on("deleteCombat", atualizarTurnoHud);
-  Hooks.on("createCombatant", atualizarTurnoHud);
+  // v2.44.1 — Combatente novo aproveita a iniciativa rolada fora de
+  // combate (flag ultimaIniciativa), em vez de nascer "—".
+  Hooks.on("createCombatant", (combatente) => {
+    void ShinobiActor.aplicarUltimaIniciativaAoCombatente(combatente);
+    atualizarTurnoHud();
+  });
   Hooks.on("updateCombatant", atualizarTurnoHud);
   Hooks.on("deleteCombatant", atualizarTurnoHud);
 

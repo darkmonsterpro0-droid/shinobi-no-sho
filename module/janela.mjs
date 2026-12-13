@@ -98,13 +98,23 @@ export function clampPosicaoJanela(posicao = {}, ambiente = ambienteJanela()) {
  * válida escolhida pelo usuário não é mexida). Retorna a posição
  * aplicada ou null se nada mudou/sem ambiente.
  */
-export function garantirJanelaNaTela(app, { centralizarNaPrimeira = false, ambiente = ambienteJanela() } = {}) {
+export function garantirJanelaNaTela(app, { centralizarNaPrimeira = false, centralizarSeFora = false, ambiente = ambienteJanela() } = {}) {
   try {
     if (!app?.position || !ambiente) return null;
     const primeira = !app._snsJanelaPosicionada;
     app._snsJanelaPosicionada = true;
     const area = areaUtilJanela(ambiente);
-    const nova = posicaoNaArea(app.position, area, { centralizar: centralizarNaPrimeira && primeira });
+    // v2.44.1 — Tamanho REAL do elemento conta: se o conteúdo/faixa
+    // empurra a janela além do width declarado, clampar pelo
+    // declarado deixava a borda direita cortada mesmo "dentro".
+    const efetiva = {
+      ...app.position,
+      width: Math.max(Number(app.position.width) || 0, app.element?.offsetWidth || 0) || app.position.width,
+      height: Math.max(Number(app.position.height) || 0, app.element?.offsetHeight || 0) || app.position.height
+    };
+    const nova = posicaoNaArea(efetiva, area, {
+      centralizar: centralizarSeFora || (centralizarNaPrimeira && primeira)
+    });
     const atual = app.position;
     if (nova.left === atual.left && nova.top === atual.top
       && nova.width === atual.width && nova.height === atual.height) return null;
@@ -113,6 +123,36 @@ export function garantirJanelaNaTela(app, { centralizarNaPrimeira = false, ambie
   } catch {
     return null; // posição é cosmética; nunca quebra a abertura
   }
+}
+
+/**
+ * v2.44.1 — Render de ABERTURA com posição/frente garantidas DEPOIS
+ * do núcleo. Reteste ao vivo: a ficha de ator ainda nascia cortada
+ * à direita e a de item abria invisível/atrás, mesmo com o clamp no
+ * _onRender e bringToFront logo após render(true). Causa: o
+ * ApplicationV2 posiciona/atribui z-index no fim do primeiro render
+ * (depois do _onRender) e render() é assíncrono — o clamp do
+ * _onRender era sobrescrito pela posição de nascimento do núcleo e
+ * o bringToFront imediato caía antes de o elemento existir/ter
+ * z-index (no-op). Aqui esperamos o render do núcleo terminar e só
+ * então clampamos (centralizando se fora da área útil) e trazemos
+ * para a frente; um segundo passe no próximo frame cobre o layout
+ * assentando (fontes/faixa). Re-render interno (partes) não rouba
+ * foco: só abertura (não renderizada, render(true) ou focus).
+ */
+export async function renderizarJanelaNaTela(app, superRender, options) {
+  const abertura = !app?.rendered || options === true || !!options?.focus;
+  const resultado = await superRender.call(app, options);
+  if (abertura) {
+    garantirJanelaNaTela(app, { centralizarSeFora: true });
+    app.bringToFront?.();
+    globalThis.requestAnimationFrame?.(() => {
+      if (!app.rendered) return;
+      garantirJanelaNaTela(app, { centralizarSeFora: true });
+      app.bringToFront?.();
+    });
+  }
+  return resultado;
 }
 
 /**

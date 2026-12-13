@@ -35,7 +35,7 @@ import {
 } from "../config.mjs";
 import { resolverSubtipoItem, iconeReservaSubtipo, CATEGORIAS_ARMA } from "../item-subtipo.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
-import { garantirJanelaNaTela, setPositionNaTela } from "../janela.mjs";
+import { garantirJanelaNaTela, setPositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
@@ -554,6 +554,13 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     return setPositionNaTela(this, posicao, super.setPosition);
   }
 
+  /** v2.44.1 — Abertura visível e na frente por qualquer caminho
+   * (duplo clique, compêndio, botão Editar): posição/frente depois
+   * do render do núcleo; bringToFront imediato era no-op. */
+  async render(options) {
+    return renderizarJanelaNaTela(this, super.render, options);
+  }
+
   _nomeJanela() { return this.item?.name ?? ""; }
   _subtipo() { return resolverSubtipoItem(this.item); }
   _ator() { return this.item?.actor ?? this.item?.parent ?? null; }
@@ -706,6 +713,13 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
     return setPositionNaTela(this, posicao, super.setPosition);
   }
 
+  /** v2.44.1 — Abertura visível e na frente por qualquer caminho
+   * (duplo clique, compêndio, botão Editar): posição/frente depois
+   * do render do núcleo; bringToFront imediato era no-op. */
+  async render(options) {
+    return renderizarJanelaNaTela(this, super.render, options);
+  }
+
   _nomeJanela() { return this._efeito?.nome ?? ""; }
   _subtipo() { return (this._efeito?.acao ?? "") === "Aptidão" ? "aptidao-restrita" : "efeito-restrito"; }
 
@@ -767,6 +781,5 @@ export function abrirFichaEfeitoClaHijutsu({ actor = null, origemTipo = "", orig
     ficha._actor = actor ?? ficha._actor;
   }
   ficha.render(true);
-  ficha.bringToFront?.();
   return ficha;
 }
