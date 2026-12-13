@@ -4836,15 +4836,13 @@
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
 }
 
-/* --- Seções: faixa vermelho-escura, nuvens nos cantos, losangos --- */
+/* --- Seções: foto madeira vermelho-marrom, nuvens e losangos (v2.45.0) --- */
 .shinobi-no-sho.sheet h2,
 .shinobi-no-sho.combat-hud h2 {
   position: relative;
-  background:
-    url("../assets/design/nuvem-ornamento.svg") left -6px center / 64px auto no-repeat,
-    url("../assets/design/nuvem-ornamento.svg") right -6px center / 64px auto no-repeat,
-    linear-gradient(180deg, #7a2412, #4a1206 70%, #380d04);
+  background: url("../assets/design/faixa-secao.webp") center / cover no-repeat #4a1206;
   color: #f8ecd2;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.55);
   text-align: center;
   text-transform: uppercase;
   border: 1.5px solid #2a0d04;
@@ -4858,7 +4856,7 @@
 }
 .shinobi-no-sho.sheet h2::before,
 .shinobi-no-sho.combat-hud h2::before {
-  content: "◆";
+  content: none;
   position: absolute;
   left: 46px;
   top: 50%;
@@ -4868,7 +4866,7 @@
 }
 .shinobi-no-sho.sheet h2::after,
 .shinobi-no-sho.combat-hud h2::after {
-  content: "◆";
+  content: none;
   position: absolute;
   right: 46px;
   top: 50%;
@@ -4912,7 +4910,7 @@
   min-height: 50px;
   margin-top: 4px;
   padding: 2px 8px 30px;
-  background: url("../assets/design/rodape.svg") center bottom / 100% 48px no-repeat;
+  background: url("../assets/design/faixa-rodape.webp") center / cover no-repeat;
   border-top: 2px solid rgba(90, 58, 30, 0.55);
 }
 .shinobi-no-sho.sheet .principal-criacao .rodape-faixa {
@@ -4930,7 +4928,7 @@
 }
 .shinobi-no-sho.sheet.item .window-content {
   background:
-    url("../assets/design/rodape.svg") center bottom / 100% 44px no-repeat,
+    url("../assets/design/faixa-rodape.webp") center bottom / 100% 44px no-repeat,
     radial-gradient(ellipse 90% 60% at 18% 8%, rgba(160, 110, 50, 0.10), transparent 60%),
     var(--ficha-bg);
   padding-bottom: 48px;
@@ -4950,7 +4948,7 @@
 }
 .shinobi-no-sho.combat-hud .window-content {
   background:
-    url("../assets/design/rodape.svg") center bottom / 100% 40px no-repeat,
+    url("../assets/design/faixa-rodape.webp") center bottom / 100% 40px no-repeat,
     radial-gradient(ellipse 90% 60% at 18% 8%, rgba(160, 110, 50, 0.10), transparent 60%),
     linear-gradient(90deg, rgba(140, 43, 22, 0.35), transparent 14px, transparent calc(100% - 14px), rgba(140, 43, 22, 0.35)),
     var(--hud-bg);

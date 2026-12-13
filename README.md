@@ -43,6 +43,13 @@
   centro livre p/ título) no lugar do desenho SVG — ficha, item e
   HUD, mesma altura (48px), Principal sem rolar, sem position na
   raiz da janela (lição v2.44.3).
+- Mesmo tratamento nos outros fundos (pedido do Ricardo com prints):
+  cabeçalhos de seção em foto madeira vermelho-marrom com nuvens e
+  losangos dourados (assets/design/faixa-secao.webp, 2240×187,
+  ~27 KB) e rodapé em foto pergaminho com rolo, bandana, sakura,
+  kunais, shuriken e selo de cera (assets/design/faixa-rodape.webp,
+  2240×187, ~53 KB), no lugar do desenho CSS/SVG — ficha, item e
+  HUD, alturas preservadas, texto legível por cima.
 - TODO: entradas de aptidão restrita no compêndio (módulo) para
   arrastar — hoje a aquisição é pelo seletor do modo Editar ou item
   talento criado pelo mestre.
