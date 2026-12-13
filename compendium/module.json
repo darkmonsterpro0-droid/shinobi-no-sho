@@ -8,98 +8,190 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Compêndio do Shinobi no Sho para Foundry VTT v14 — os 24 compêndios do sistema (318 entradas + 82 pastas): 9 poderes comuns + 7 jutsus básicos, 45 hijutsus por livro (o poder Magen vive no pack do Livro Básico, pasta Magen), 55 aptidões de combate + 6 de Kugutsu + 7 Saika Ikki, 42 armas + 6 armas de fogo + 10 equipamentos + 10 ferramentas utilitárias + 20 dispositivos Kugutsu, 23 espécies de Kuchiyose e 3 marionetes de exemplo. Packs em LevelDB (formato do Foundry v11+) com pastas dentro dos compêndios. Requer o sistema Shinobi no Sho v2.27.0 ou superior (o módulo sozinho não joga: os tipos de documento vivem no sistema). Atualizações do compêndio saem por aqui, sem reinstalar o sistema.",
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/compendium-v1.0.3/shinobi-no-sho-compendium-v1.0.3.zip",
+  "description": "Compêndio do Shinobi no Sho para Foundry VTT v14 — os 28 compêndios do sistema (318 entradas + 85 pastas), organizados na hierarquia LIVROS: uma pasta por livro (Livro Básico, Guia Avançado, Livro de Hijutsus 4.1.b, Hijutsus Vol. 2) e, dentro de cada livro, categorias (Hijutsus, Poderes Comuns, Aptidões, Equipamentos, Invocações, Kugutsu) sem misturar conteúdo entre livros e sem duplicação. Revisões do Guia Avançado ficam como entrada única atualizada no livro de origem. Packs em LevelDB (formato do Foundry v11+) com pastas dentro dos compêndios. Requer o sistema Shinobi no Sho v2.27.0 ou superior (o módulo sozinho não joga: os tipos de documento vivem no sistema). Atualizações do compêndio saem por aqui, sem reinstalar o sistema.",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/compendium-v1.1.0/shinobi-no-sho-compendium-v1.1.0.zip",
   "id": "shinobi-no-sho-compendium",
   "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
   "packFolders": [
     {
-      "name": "Livros",
+      "name": "LIVROS",
       "sorting": "a",
       "color": "#1F4E79",
       "packs": [],
       "folders": [
         {
-          "name": "Hijutsus",
+          "name": "Livro Básico",
           "sorting": "a",
           "color": "#1F4E79",
-          "packs": [
-            "hijutsus-livro-basico",
-            "hijutsus-guia-avancado",
-            "hijutsus-hijutsus-4-1b",
-            "hijutsus-hijutsus-vol-2"
-          ],
-          "folders": []
+          "packs": [],
+          "folders": [
+            {
+              "name": "Hijutsus",
+              "sorting": "a",
+              "color": "#1F4E79",
+              "packs": [
+                "hijutsus-livro-basico"
+              ],
+              "folders": []
+            },
+            {
+              "name": "Poderes Comuns",
+              "sorting": "a",
+              "color": "#1F4E79",
+              "packs": [
+                "jutsus",
+                "poderes-ninpou",
+                "poderes-doton",
+                "poderes-fuuton",
+                "poderes-katon",
+                "poderes-raiton",
+                "poderes-suiton",
+                "poderes-fuuinjutsu",
+                "poderes-iryou",
+                "poderes-rasengan"
+              ],
+              "folders": []
+            },
+            {
+              "name": "Aptidões",
+              "sorting": "a",
+              "color": "#1F4E79",
+              "packs": [
+                "aptidoes-combate"
+              ],
+              "folders": []
+            },
+            {
+              "name": "Equipamentos",
+              "sorting": "a",
+              "color": "#1F4E79",
+              "packs": [
+                "armas",
+                "equipamentos"
+              ],
+              "folders": []
+            },
+            {
+              "name": "Invocações",
+              "sorting": "a",
+              "color": "#1F4E79",
+              "packs": [
+                "kuchiyose-livro-basico"
+              ],
+              "folders": []
+            }
+          ]
         },
         {
-          "name": "Poderes Básicos",
-          "sorting": "a",
-          "color": "#1F4E79",
-          "packs": [
-            "jutsus",
-            "poderes-ninpou",
-            "poderes-doton",
-            "poderes-fuuton",
-            "poderes-katon",
-            "poderes-raiton",
-            "poderes-suiton",
-            "poderes-fuuinjutsu",
-            "poderes-iryou",
-            "poderes-rasengan"
-          ],
-          "folders": []
-        }
-      ]
-    },
-    {
-      "name": "Aptidões",
-      "sorting": "a",
-      "color": "#38761D",
-      "packs": [],
-      "folders": [
-        {
-          "name": "Aptidões de Combate",
+          "name": "Guia Avançado",
           "sorting": "a",
           "color": "#38761D",
-          "packs": [
-            "aptidoes-combate"
-          ],
-          "folders": []
+          "packs": [],
+          "folders": [
+            {
+              "name": "Hijutsus",
+              "sorting": "a",
+              "color": "#38761D",
+              "packs": [
+                "hijutsus-guia-avancado",
+                "saika-ikki"
+              ],
+              "folders": []
+            },
+            {
+              "name": "Equipamentos",
+              "sorting": "a",
+              "color": "#38761D",
+              "packs": [
+                "armas-fogo",
+                "ferramentas-utilitarias"
+              ],
+              "folders": []
+            }
+          ]
         },
         {
-          "name": "Aptidões de Técnica",
+          "name": "Livro de Hijutsus 4.1.b",
           "sorting": "a",
-          "color": "#38761D",
-          "packs": [
-            "aptidoes-kugutsu",
-            "saika-ikki"
-          ],
-          "folders": []
+          "color": "#BF8F00",
+          "packs": [],
+          "folders": [
+            {
+              "name": "Hijutsus",
+              "sorting": "a",
+              "color": "#BF8F00",
+              "packs": [
+                "hijutsus-hijutsus-4-1b"
+              ],
+              "folders": []
+            },
+            {
+              "name": "Equipamentos",
+              "sorting": "a",
+              "color": "#BF8F00",
+              "packs": [
+                "equipamentos-hijutsus-4-1b"
+              ],
+              "folders": []
+            },
+            {
+              "name": "Invocações",
+              "sorting": "a",
+              "color": "#BF8F00",
+              "packs": [
+                "kuchiyose"
+              ],
+              "folders": []
+            }
+          ]
+        },
+        {
+          "name": "Hijutsus Vol. 2",
+          "sorting": "a",
+          "color": "#674EA7",
+          "packs": [],
+          "folders": [
+            {
+              "name": "Hijutsus",
+              "sorting": "a",
+              "color": "#674EA7",
+              "packs": [
+                "hijutsus-hijutsus-vol-2"
+              ],
+              "folders": []
+            },
+            {
+              "name": "Kugutsu",
+              "sorting": "a",
+              "color": "#674EA7",
+              "packs": [
+                "aptidoes-kugutsu",
+                "dispositivos-kugutsu",
+                "kugutsu"
+              ],
+              "folders": []
+            },
+            {
+              "name": "Equipamentos",
+              "sorting": "a",
+              "color": "#674EA7",
+              "packs": [
+                "equipamentos-hijutsus-vol-2"
+              ],
+              "folders": []
+            },
+            {
+              "name": "Invocações",
+              "sorting": "a",
+              "color": "#674EA7",
+              "packs": [
+                "kuchiyose-hijutsus-vol-2"
+              ],
+              "folders": []
+            }
+          ]
         }
       ]
-    },
-    {
-      "name": "Equipamentos",
-      "sorting": "a",
-      "color": "#595959",
-      "packs": [
-        "armas",
-        "armas-fogo",
-        "equipamentos",
-        "ferramentas-utilitarias"
-      ],
-      "folders": []
-    },
-    {
-      "name": "Invocações e Marionetes",
-      "sorting": "a",
-      "color": "#E69138",
-      "packs": [
-        "dispositivos-kugutsu",
-        "kuchiyose",
-        "kugutsu"
-      ],
-      "folders": []
     }
   ],
   "packs": [
@@ -164,7 +256,7 @@
       "system": "shinobi-no-sho"
     },
     {
-      "label": "Equipamentos",
+      "label": "Equipamentos — Livro Básico",
       "name": "equipamentos",
       "type": "Item",
       "system": "shinobi-no-sho"
@@ -224,7 +316,7 @@
       "system": "shinobi-no-sho"
     },
     {
-      "label": "Espécies de Kuchiyose",
+      "label": "Espécies de Kuchiyose — Livro de Hijutsus 4.1.b",
       "name": "kuchiyose",
       "type": "Actor",
       "system": "shinobi-no-sho"
@@ -246,9 +338,33 @@
       "name": "dispositivos-kugutsu",
       "type": "Item",
       "system": "shinobi-no-sho"
+    },
+    {
+      "label": "Equipamentos — Livro de Hijutsus 4.1.b",
+      "name": "equipamentos-hijutsus-4-1b",
+      "type": "Item",
+      "system": "shinobi-no-sho"
+    },
+    {
+      "label": "Equipamentos — Hijutsus Vol. 2",
+      "name": "equipamentos-hijutsus-vol-2",
+      "type": "Item",
+      "system": "shinobi-no-sho"
+    },
+    {
+      "label": "Espécies de Kuchiyose — Livro Básico",
+      "name": "kuchiyose-livro-basico",
+      "type": "Actor",
+      "system": "shinobi-no-sho"
+    },
+    {
+      "label": "Espécies de Kuchiyose — Hijutsus Vol. 2",
+      "name": "kuchiyose-hijutsus-vol-2",
+      "type": "Actor",
+      "system": "shinobi-no-sho"
     }
   ],
   "title": "Shinobi no Sho — Compêndio",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "1.0.3"
+  "version": "1.1.0"
 }

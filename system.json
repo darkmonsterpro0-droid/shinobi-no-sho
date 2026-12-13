@@ -79,7 +79,7 @@
         "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
         "compatibility": {
           "minimum": "1.0.0",
-          "verified": "1.0.3"
+          "verified": "1.1.0"
         }
       }
     ]

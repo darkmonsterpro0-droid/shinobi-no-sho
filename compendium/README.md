@@ -1,42 +1,58 @@
 # Shinobi no Sho — Compêndio (módulo Foundry VTT v14)
 
 Compêndio do sistema **Shinobi no Sho** como pacote Foundry próprio
-(v1.0.3). Um repositório, dois pacotes: o sistema vive na raiz do
+(v1.1.0). Um repositório, dois pacotes: o sistema vive na raiz do
 repositório e o módulo vive em `compendium/` (a raiz do git é
 `sistema/`, então uma pasta irmã ficaria fora do repositório).
 
 ## O que tem aqui
 
-24 compêndios (318 entradas + 82 linhas de pasta), declarados em
-`module.json > packs` e organizados em pastas por `module.json >
-packFolders` (os mesmos nomes, pastas e conteúdos que o sistema tinha
-até a v2.26.2 — nenhuma entrada mudou de `_id`, nome, tipo ou
-conteúdo na separação), com pastas DENTRO dos compêndios (v1.0.2):
+28 compêndios (318 entradas + 85 linhas de pasta), declarados em
+`module.json > packs` e organizados na hierarquia **LIVROS** por
+`module.json > packFolders` (v1.1.0): uma pasta por livro e, dentro de
+cada livro, as categorias que o livro tem — sem pastas vazias, sem
+misturar conteúdo entre livros e sem duplicação. Revisões do Guia
+Avançado ficam como entrada única atualizada no livro de origem.
+Pastas DENTRO dos compêndios desde a v1.0.2.
 
-- **Poderes Básicos** — `jutsus` (7 jutsus básicos) + 9 packs de
-  poderes comuns (`poderes-ninpou`, `poderes-doton`, `poderes-fuuton`,
-  `poderes-katon`, `poderes-raiton`, `poderes-suiton`,
-  `poderes-fuuinjutsu`, `poderes-iryou`, `poderes-rasengan`) — 58
-  efeitos + 9 itens de poder. O poder Magen (1 item + 16 efeitos)
-  vive no pack `hijutsus-livro-basico`, pasta "Magen" (v1.0.3).
-- **Hijutsus** — um pack por livro: `hijutsus-livro-basico` (9
-  hijutsus + o poder Magen e seus 16 efeitos na pasta "Magen"),
-  `hijutsus-guia-avancado` (5), `hijutsus-hijutsus-4-1b` (6),
-  `hijutsus-hijutsus-vol-2` (25) — 45 no total. Cada pack tem a pasta
-  "Hijutsus" com uma subpasta por hijutsu, com o item dentro dela.
-- **Aptidões** — `aptidoes-combate` (55) em 5 pastas com os nomes do
-  Ricardo ("Aptidões de Combate", "Aptidões Gerais", "Aptidões de
-  Técnicas", "Aptidões de Manobra", "Aptidões Shinobi"),
-  `aptidoes-kugutsu` (6) na pasta "Kugutsu no Jutsu", `saika-ikki`
-  (7).
-- **Equipamentos** — `armas` (42) em 15 pastas (Simples/Marciais →
-  categoria), `armas-fogo` (6) em 2 pastas (Marciais → Fogo),
-  `equipamentos` (10), `ferramentas-utilitarias` (10),
-  `dispositivos-kugutsu` (20) na pasta "Kugutsu no Jutsu".
-- **Invocações e Marionetes** — `kuchiyose` (23 espécies) na pasta
-  "Kuchiyose" → "Geral" (10) + exclusivas por clã/hijutsu (Hatake,
-  Sarutobi, Hoshigaki, Shimura, Rinnegan, Gorudogumo), `kugutsu` (3
-  marionetes de exemplo) na pasta "Kugutsu no Jutsu".
+```text
+LIVROS
+├── Livro Básico
+│   ├── Hijutsus          hijutsus-livro-basico (9 + Magen poder/16 efeitos)
+│   ├── Poderes Comuns    jutsus (7) + 9 packs poderes-* (58 efeitos + 9 poderes)
+│   ├── Aptidões          aptidoes-combate (55, 5 pastas por categoria)
+│   ├── Equipamentos      armas (42) + equipamentos (6)
+│   └── Invocações        kuchiyose-livro-basico (6 espécies)
+├── Guia Avançado
+│   ├── Hijutsus          hijutsus-guia-avancado (5) + saika-ikki (7, restrita)
+│   └── Equipamentos      armas-fogo (6) + ferramentas-utilitarias (10)
+├── Livro de Hijutsus 4.1.b
+│   ├── Hijutsus          hijutsus-hijutsus-4-1b (6)
+│   ├── Equipamentos      equipamentos-hijutsus-4-1b (3)
+│   └── Invocações        kuchiyose (9 espécies)
+└── Hijutsus Vol. 2
+    ├── Hijutsus          hijutsus-hijutsus-vol-2 (25)
+    ├── Kugutsu           aptidoes-kugutsu (6) + dispositivos-kugutsu (20) + kugutsu (3)
+    ├── Equipamentos      equipamentos-hijutsus-vol-2 (1)
+    └── Invocações        kuchiyose-hijutsus-vol-2 (8 espécies)
+```
+
+Cada pack de hijutsus tem a pasta "Hijutsus" com uma subpasta por
+hijutsu, com o item dentro dela (o poder Magen e seus 16 efeitos
+vivem na pasta "Magen" do Livro Básico). As 5 pastas de
+`aptidoes-combate` têm os nomes do Ricardo ("Aptidões de Combate",
+"Aptidões Gerais", "Aptidões de Técnicas", "Aptidões de Manobra",
+"Aptidões Shinobi"). `armas` tem 15 pastas (Simples/Marciais →
+categoria), `armas-fogo` 2 (Marciais → Fogo), os packs Kugutsu a
+pasta "Kugutsu no Jutsu" e os de Kuchiyose a pasta "Kuchiyose" →
+"Geral" + exclusivas por clã/hijutsu (Hatake/Sarutobi no Livro
+Básico, Hoshigaki/Rinnegan no 4.1.b, Shimura/Gorudogumo no Vol. 2).
+
+**Atenção:** o Foundry aplica `packFolders` **uma vez por mundo**. Em
+mundo novo a hierarquia LIVROS aparece sozinha; em mundo existente é
+preciso **redefinir a configuração de compêndios do mundo** para ver a
+nova organização (o conteúdo não muda — só as pastas da barra
+lateral).
 
 Os packs são distribuídos em **LevelDB** (`packs/<nome>/`, formato do
 Foundry v11+) porque o NeDB (`.db`) não suporta pastas: as linhas
@@ -44,8 +60,8 @@ Folder escritas no `.db` viravam itens na migração e as pastas não
 apareciam. Os `.db` continuam no repositório como fonte legível e
 testável (geradores `gerar-*.mjs` escrevem neles); o LevelDB é
 compilado por `compilar-packs-leveldb.mjs` (CLI oficial do Foundry) e
-verificado chave a chave contra o `.db`. Teste das pastas:
-`node ~/workspace/shinobi-no-sho/test-v1030.mjs`.
+verificado chave a chave contra o `.db`. Teste da estrutura:
+`node ~/workspace/shinobi-no-sho/test-v1100.mjs`.
 
 Os 285 ícones vivem em `assets/icones/` e os `img` das entradas
 apontam para `modules/shinobi-no-sho-compendium/assets/icones/`. Os
@@ -79,7 +95,7 @@ obrigatório para não criar dependência circular.
   Se uma release do módulo virasse Latest sem o `system.json`
   anexado, o manifesto do sistema daria 404. Os `download` são por
   tag e imutáveis: módulo
-  `releases/download/compendium-v1.0.3/shinobi-no-sho-compendium-v1.0.3.zip`.
+  `releases/download/compendium-v1.1.0/shinobi-no-sho-compendium-v1.1.0.zip`.
   Tags do módulo: `compendium-vX.Y.Z` (as do sistema são `vX.Y.Z`).
 
 ## Regenerar os packs
@@ -92,6 +108,50 @@ Os packs são gerados pelos scripts `gerar-*.mjs` (fora do pacote, em
 `node ~/workspace/shinobi-no-sho/test-v2270.mjs` (220 asserções).
 
 ## Changelog
+
+### v1.1.0 — hierarquia LIVROS: um espaço por livro (2026-12-13)
+
+- **Organização pedida pelo usuário:** pasta central `LIVROS`, uma
+  pasta por livro (Livro Básico, Guia Avançado, Livro de Hijutsus
+  4.1.b, Hijutsus Vol. 2) e, dentro de cada livro, as categorias que
+  ele tem (Hijutsus com pasta por hijutsu, Poderes Comuns, Aptidões
+  por tipo, Equipamentos, Invocações, Kugutsu) — sem pastas vazias
+  artificiais, sem misturar livros e sem duplicação. Desenho e
+  análise em `desenho-compendio-livros.md` (fora do pacote); opção B
+  aprovada pelo usuário (divisão mínima dos packs mistos; revisão do
+  Guia fica no livro de origem, como nos hijutsus).
+- **Só 2 packs misturavam livros** e foram divididos por livro,
+  movendo só a minoria — **18 entradas mudaram de pack** (UUID de
+  compêndio novo; `_id`, nome, tipo e conteúdo byte-idênticos; itens
+  já arrastados não são afetados; nenhuma referência no código usa
+  UUID de compêndio):
+  - `equipamentos` (10) → Livro Básico fica com 6; Armadura de
+    Batalha Samurai, Armadura a Vapor e Soprador de Bolhas →
+    `equipamentos-hijutsus-4-1b`; Bastão de Yagura →
+    `equipamentos-hijutsus-vol-2`.
+  - `kuchiyose` (23) → o maior grupo (H1, 9 espécies: Tubarões + 8
+    do Rinnegan) fica no pack `kuchiyose`; Águias, Cães (Ninken),
+    Cobras (Kyodaija), Lesmas, Macacos e Sapos →
+    `kuchiyose-livro-basico`; Baku, Doninhas, Mariscos, Salamandras,
+    Tartarugas, Aranhas, Dokis e Desenhos Vivos →
+    `kuchiyose-hijutsus-vol-2`. As pastas de exclusividade
+    acompanharam as espécies (a pasta-raiz "Kuchiyose" e a "Geral"
+    existem em mais de um pack, com o mesmo `_id` — o UUID inclui o
+    pack, sem colisão).
+- **Contagens:** 24 → 28 packs; 318 entradas (nenhuma perdida,
+  duplicada ou alterada — verificado linha a linha contra os `.db`
+  anteriores); 82 → 85 pastas (+3 linhas de pasta Kuchiyose/Geral
+  repetidas entre os packs divididos). Geradores
+  `gerar-kuchiyose.mjs` e `gerar-armadura-samurai.mjs` atualizados
+  para gerar os packs por livro (livro = prefixo da `fonte`), então
+  regenerar reproduz a divisão. Só os 6 packs alterados/novos foram
+  recompilados em LevelDB.
+- **Atualização:** basta **atualizar** o módulo pelo manifesto, sem
+  reinstalar (formato LevelDB inalterado). Em mundo existente, a
+  hierarquia LIVROS só aparece após **redefinir a configuração de
+  compêndios do mundo** (`packFolders` é aplicado uma vez por
+  mundo). O `system.json` passou a declarar o módulo verificado
+  1.1.0, sem bump de versão do sistema. Teste: `test-v1100.mjs`.
 
 ### v1.0.3 — reorganização: dedup dos explosivos + Magen na pasta de hijutsus (2026-12-11)
 

@@ -14,29 +14,46 @@ entradas apontam para `modules/shinobi-no-sho-compendium/assets/icones/`.
 Nenhuma entrada mudou de `_id`, nome, tipo ou conteúdo na mudança —
 só o lugar onde vive e o prefixo do caminho do ícone.
 
-## Organização em pastas (v2.13.0)
+## Organização em pastas — hierarquia LIVROS (módulo v1.1.0)
 
-Na barra de Compendium do Foundry os 25 compêndios aparecem
-organizados em pastas, declaradas em `module.json > packFolders`
-(campo oficial do Foundry v14). Nenhum compêndio mudou de nome,
-tipo ou conteúdo — só a pasta onde aparece:
+Na barra de Compendium do Foundry os 28 compêndios aparecem na
+hierarquia **LIVROS**, declarada em `module.json > packFolders`
+(campo oficial do Foundry v14, aninhado em 3 níveis): uma pasta por
+livro e, dentro de cada livro, as categorias que ele tem — sem
+pastas vazias, sem misturar conteúdo entre livros e sem duplicação.
+Revisões do Guia Avançado ficam como entrada única atualizada no
+livro de origem.
 
-- **Livros**
-  - **Hijutsus** — `hijutsus-livro-basico`, `hijutsus-guia-avancado`,
-    `hijutsus-hijutsus-4-1b`, `hijutsus-hijutsus-vol-2`
-  - **Poderes Básicos** — `jutsus`, `poderes-ninpou`, `poderes-doton`, `poderes-fuuton`, `poderes-katon`, `poderes-raiton`, `poderes-suiton`, `poderes-fuuinjutsu`, `poderes-iryou`, `poderes-rasengan`, `poderes-magen`
-- **Aptidões**
-  - **Aptidões de Combate** — `aptidoes-combate`
-  - **Aptidões de Técnica** — `aptidoes-kugutsu`, `saika-ikki`
-- **Equipamentos** — `armas`, `armas-fogo`, `equipamentos`,
-  `ferramentas-utilitarias`
-- **Invocações e Marionetes** — `dispositivos-kugutsu`, `kuchiyose`, `kugutsu`
+- **LIVROS**
+  - **Livro Básico**
+    - **Hijutsus** — `hijutsus-livro-basico`
+    - **Poderes Comuns** — `jutsus`, `poderes-ninpou`, `poderes-doton`, `poderes-fuuton`, `poderes-katon`, `poderes-raiton`, `poderes-suiton`, `poderes-fuuinjutsu`, `poderes-iryou`, `poderes-rasengan`
+    - **Aptidões** — `aptidoes-combate`
+    - **Equipamentos** — `armas`, `equipamentos`
+    - **Invocações** — `kuchiyose-livro-basico`
+  - **Guia Avançado**
+    - **Hijutsus** — `hijutsus-guia-avancado`, `saika-ikki`
+    - **Equipamentos** — `armas-fogo`, `ferramentas-utilitarias`
+  - **Livro de Hijutsus 4.1.b**
+    - **Hijutsus** — `hijutsus-hijutsus-4-1b`
+    - **Equipamentos** — `equipamentos-hijutsus-4-1b`
+    - **Invocações** — `kuchiyose`
+  - **Hijutsus Vol. 2**
+    - **Hijutsus** — `hijutsus-hijutsus-vol-2`
+    - **Kugutsu** — `aptidoes-kugutsu`, `dispositivos-kugutsu`, `kugutsu`
+    - **Equipamentos** — `equipamentos-hijutsus-vol-2`
+    - **Invocações** — `kuchiyose-hijutsus-vol-2`
+
+Os dois packs que misturavam livros foram divididos por livro na
+v1.1.0 (`equipamentos` e `kuchiyose`, movendo só a minoria — 18
+entradas com UUID de compêndio novo, `_id` e conteúdo preservados;
+detalhes no changelog do `compendium/README.md`).
 
 Atenção: o Foundry só aplica o `packFolders` uma vez por mundo.
-Em mundos novos as pastas aparecem sozinhas; em mundos que já
-usavam o sistema, o mestre precisa redefinir a configuração de
-compêndios uma vez — ver o CHANGELOG da v2.13.0 no README (o
-comando do console e a alternativa sem comando).
+Em mundos novos a hierarquia aparece sozinha; em mundos existentes,
+o mestre precisa **redefinir a configuração de compêndios do mundo**
+uma vez para ver a nova organização (o conteúdo não muda — só as
+pastas da barra lateral).
 
 - `dispositivos-kugutsu.db` — v2.16.0. Compêndio de Itens do tipo
   `equipamento` (declarado em `module.json > packs`): os 20
@@ -78,8 +95,11 @@ comando do console e a alternativa sem comando).
   `node ~/workspace/shinobi-no-sho/gerar-aptidoes-kugutsu.mjs`
   (o script lê `APTIDOES_KUGUTSU`; guarde-o fora da pasta do
   sistema).
-- `kuchiyose.db` — v1.6.0. Compêndio de Atores do tipo `invocacao`
-  (declarado em `module.json > packs`): as 23 espécies de Kuchiyose
+- `kuchiyose.db`, `kuchiyose-livro-basico.db`,
+  `kuchiyose-hijutsus-vol-2.db` — v1.6.0, divididos por livro no
+  módulo v1.1.0 (LB 6, H1 9 no pack `kuchiyose`, H2 8). Compêndios
+  de Atores do tipo `invocacao`
+  (declarados em `module.json > packs`): as 23 espécies de Kuchiyose
   do catálogo (`module/config.mjs > ESPECIES_KUCHIYOSE`), uma por
   linha (formato JSONL do Foundry). Cada entrada traz nome, espécie
   já escolhida (`system.kuchiyose.especie`), NC 4, tamanho Médio e a
@@ -150,9 +170,12 @@ comando do console e a alternativa sem comando).
   ~/workspace/shinobi-no-sho/gerar-hijutsus.mjs` (o script lê
   `HIJUTSU_DETALHES` e `efeitos-hijutsu.mjs`; guarde-o fora da pasta do sistema).
 
-- `equipamentos/` — declarado em `module.json > packs`; desde a
-  v2.5.0 traz a Armadura de Batalha Samurai (H1 p. 78) — 1 entrada,
-  gerada por `gerar-armadura-samurai.mjs` (fora do sistema).
+- `equipamentos.db`, `equipamentos-hijutsus-4-1b.db`,
+  `equipamentos-hijutsus-vol-2.db` — declarados em
+  `module.json > packs`; divididos por livro no módulo v1.1.0
+  (Livro Básico 6, H1 3 incluindo a Armadura de Batalha Samurai,
+  H2 1 — o Bastão de Yagura), gerados por
+  `gerar-armadura-samurai.mjs` (fora do sistema).
 - `jutsus/` — declarado em `module.json > packs`; desde a
   v2.6.0 traz os 7 jutsus básicos gratuitos a todo Genin (LB p.
   123–125), gerado por `gerar-jutsus-basicos.mjs` (fora do sistema).
