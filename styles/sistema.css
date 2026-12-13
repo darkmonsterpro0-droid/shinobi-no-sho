@@ -3902,3 +3902,27 @@
   line-height: 1;
   cursor: pointer;
 }
+
+/* ==========================================================================
+   v2.41.1 — Correções do reteste ao vivo da v2.41.0.
+   Texto branco sobre fundo claro: o tema do núcleo do Foundry colore
+   h1/h3/h4 com cor clara própria, que vence a herança do contêiner da
+   ficha/HUD. Onde a regra nossa não declarava cor (h4 de grupo de
+   poder "Doton NV 1", título h1 da ficha de item "KUNAI", h3/h4 do
+   HUD), o título sumia sobre o bege. Cor explícita em todos os
+   títulos sobre fundo claro; h2 continua branco sobre a barra preta.
+   ========================================================================== */
+.shinobi-no-sho.sheet h1,
+.shinobi-no-sho.sheet h3,
+.shinobi-no-sho.sheet h4,
+.shinobi-no-sho.sheet .lista-secao-cabecalho > h3,
+.shinobi-no-sho.sheet .lista-secao-cabecalho > h4,
+.shinobi-no-sho.sheet.item .item-cabecalho .item-nome,
+.shinobi-no-sho.sheet.item .item-cabecalho .item-nome input {
+  color: var(--ficha-texto);
+}
+
+.shinobi-no-sho.combat-hud h3,
+.shinobi-no-sho.combat-hud h4 {
+  color: var(--hud-texto);
+}

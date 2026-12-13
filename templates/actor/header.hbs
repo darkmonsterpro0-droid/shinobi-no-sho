@@ -52,7 +52,7 @@
         </span>
         {{!-- v2.29.0 — Patente ninja no cabeçalho (antes na aba Identidade). Se vazia, o placeholder mostra a patente da tabela por NC. --}}
         <label>{{localize "SHINOBI.Patente"}}
-          <input name="system.identidade.patente" {{#if modoJogar}}readonly{{/if}} type="text" value="{{system.identidade.patente}}" list="lista-patentes" placeholder="{{patentePlaceholder}}" />
+          <input name="system.identidade.patente" {{#if modoJogar}}disabled{{/if}} type="text" value="{{system.identidade.patente}}" list="lista-patentes" placeholder="{{patentePlaceholder}}" />
         </label>
         {{!-- v2.40.4 — Tamanho no sempre visível (pedido do usuário; saiu do rodapé da Principal). Select compacto com os tamanhos do livro (LB p. 271–272); o valor continua em system.tamanho. --}}
         <label>{{localize "SHINOBI.Tamanho"}}

@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.41.0 — grande atualização: fichas por tipo de item, correções do reteste, listas usáveis, Perito/Resistência Maior, modo Jogar/Editar
+**Versão:** 2.41.1 — correções do reteste ao vivo da v2.41.0 (títulos legíveis, Patente travada no Jogar)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,15 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.41.1 (correções do reteste ao vivo da v2.41.0)
+
+**Contexto:** reteste ao vivo da v2.41.0 aprovou HUD, abas, chips, Principal sem rolar, busca de clã, fichas de item, listas, Resistência Maior e Jogar/Editar; restaram dois defeitos, corrigidos aqui sem mudar organização nem alturas.
+
+- **Texto branco sobre fundo claro:** o tema do núcleo do Foundry colore h1/h3/h4 com cor clara própria, vencendo a herança do contêiner; onde a regra nossa não declarava cor (h4 de grupo de poder na aba Poderes, título h1 da ficha de item, h3/h4 do HUD), o título sumia sobre o bege. Cor explícita `--ficha-texto`/`--hud-texto` em todos os títulos sobre fundo claro (h2 segue branco sobre a barra preta).
+- **Patente no modo Jogar:** o campo era `readonly` com `datalist`, e a lista de patentes continuava abrindo/selecionável; virou `disabled` como Tamanho/NC/Clã.
+
+**Teste de 5 passos:** 1) atualizar sistema para 2.41.1 (módulo compêndio continua 1.1.0); 2) abrir a ficha, aba Poderes — cabeçalho do grupo de poder legível sobre o bege; 3) abrir uma arma do compêndio — título da ficha de item legível; 4) modo Jogar — Patente desabilitada, sem abrir a lista; 5) modo Editar — Patente editável com a lista normalmente.
 
 ## CHANGELOG — v2.41.0 (grande atualização)
 
