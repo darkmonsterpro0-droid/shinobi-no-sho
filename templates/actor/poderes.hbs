@@ -1,6 +1,16 @@
 {{!-- templates/actor/poderes.hbs — parte "poderes" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico à antiga aba do actor-sheet.hbs) --}}
   <section class="sheet-body tab poderes {{tab.cssClass}}" data-group="primary" data-tab="poderes" role="tabpanel">
     <h2>{{localize "SHINOBI.Poderes"}}</h2>
+    {{!-- v2.40.5 — Caixa de pontos no topo, na mesma posição da aba
+      Aptidões (auditoria de alinhamento: antes ficava abaixo da
+      lista aqui e acima lá — abas irmãs, mesmo lugar). --}}
+    <p class="linha-pontos">{{localize "SHINOBI.PontosPoder"}}: {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} · {{localize "SHINOBI.PoderesGastos"}} {{pontosPoderes.gastos}} + {{localize "SHINOBI.Aptidoes"}} {{pontosPoderes.gastosAptidoes}}</p>
+    {{#unless validacaoPoderesComuns.ok}}
+    <p class="aviso" role="alert">{{localize "SHINOBI.PoderesComunsAvisos"}}: {{#each validacaoPoderesComuns.avisos as |aviso|}}{{aviso}} {{/each}}</p>
+    {{/unless}}
+    {{#unless validacaoSelos.ok}}
+    <p class="aviso" role="alert">{{#each validacaoSelos.avisos as |aviso|}}{{aviso}} {{/each}}</p>
+    {{/unless}}
     {{!-- v2.26.2 — Poderes Comuns agrupados por poder (escopos 3 e 7): o cabeçalho mostra o nível do item de poder; abaixo, "efeitos:" com os efeitos escolhidos (ou as técnicas ganhas, nos poderes de técnicas por nível — LB p. 85). O jogador arrasta o PODER do compêndio e escolhe os efeitos no diálogo de editar o poder; o PP é o nível do poder (LB p. 84). --}}
     <h3>{{localize "SHINOBI.PoderesComuns"}}</h3>
     {{#if gruposPoderes.length}}
@@ -10,6 +20,7 @@
       <ul class="item-list">
         {{#each g.efeitos as |jutsu|}}
         <li class="item" data-item-id="{{jutsu.id}}">
+          {{#if jutsu.img}}<img class="item-icone" src="{{jutsu.img}}" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{jutsu.name}}</span>
           <span class="item-custo">Nv {{jutsu.system.nivelUsado}} · {{jutsu.system.custoChakra}} {{localize "SHINOBI.Chakra"}}</span>
           <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}">{{localize "SHINOBI.Rolar"}}</button>
@@ -27,6 +38,7 @@
       <ul class="item-list">
         {{#each poderesForaCatalogo as |jutsu|}}
         <li class="item" data-item-id="{{jutsu.id}}">
+          {{#if jutsu.img}}<img class="item-icone" src="{{jutsu.img}}" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{jutsu.name}}</span>
           <span class="item-custo">Rank {{jutsu.system.rank}} · {{jutsu.system.custoChakra}} {{localize "SHINOBI.Chakra"}}</span>
           <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}">{{localize "SHINOBI.Rolar"}}</button>
@@ -54,11 +66,4 @@
       {{/each}}
     {{/if}}
 
-    <p class="linha-pontos">{{localize "SHINOBI.PontosPoder"}}: {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} · {{localize "SHINOBI.PoderesGastos"}} {{pontosPoderes.gastos}} + {{localize "SHINOBI.Aptidoes"}} {{pontosPoderes.gastosAptidoes}}</p>
-    {{#unless validacaoPoderesComuns.ok}}
-    <p class="aviso" role="alert">{{localize "SHINOBI.PoderesComunsAvisos"}}: {{#each validacaoPoderesComuns.avisos as |aviso|}}{{aviso}} {{/each}}</p>
-    {{/unless}}
-    {{#unless validacaoSelos.ok}}
-    <p class="aviso" role="alert">{{#each validacaoSelos.avisos as |aviso|}}{{aviso}} {{/each}}</p>
-    {{/unless}}
   </section>

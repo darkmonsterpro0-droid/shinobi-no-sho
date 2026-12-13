@@ -34,12 +34,17 @@
         <label>{{localize "SHINOBI.Vila"}}
           <input name="system.identidade.vila" type="text" value="{{system.identidade.vila}}" />
         </label>
-        {{!-- v2.40.1 — Clã é escolha: select com seta e opção vazia explícita (antes input+datalist parecia caixa vazia). --}}
+        {{!-- v2.40.1 — Clã é escolha: select com seta e opção vazia explícita (antes input+datalist parecia caixa vazia).
+          v2.40.5 — Clã pesquisável (pedido do usuário): combobox com filtro por digitação sobre a mesma lista (nomes + referência de página); o valor salvo continua em system.identidade.cla (input oculto), o campo de texto é só busca. Ligação em _onRender (actor-sheet.mjs). --}}
         <label>{{localize "SHINOBI.Cla"}}
-          <select name="system.identidade.cla" aria-label="{{localize "SHINOBI.Cla"}}">
-            <option value="" {{#if semClaSelecionado}}selected{{/if}}>{{localize "SHINOBI.SemCla"}}</option>
-            {{#each clasCabecalho as |c|}}<option value="{{c.nome}}" {{#if c.selecionado}}selected{{/if}}>{{c.nome}}{{#if c.fonte}} ({{c.fonte}}){{/if}}</option>{{/each}}
-          </select>
+          <span class="cla-busca">
+            <input class="cla-busca-input" type="text" value="{{#if semClaSelecionado}}{{localize "SHINOBI.SemCla"}}{{else}}{{claAtual}}{{/if}}" data-rotulo="{{#if semClaSelecionado}}{{localize "SHINOBI.SemCla"}}{{else}}{{claAtual}}{{/if}}" placeholder="{{localize "SHINOBI.BuscarCla"}}" role="combobox" aria-expanded="false" aria-controls="lista-clas" aria-autocomplete="list" autocomplete="off" aria-label="{{localize "SHINOBI.Cla"}}" />
+            <input type="hidden" name="system.identidade.cla" value="{{claAtual}}" />
+            <span class="cla-lista" id="lista-clas" role="listbox" aria-label="{{localize "SHINOBI.Cla"}}" hidden>
+              <button type="button" class="cla-opcao" id="cla-opcao-sem-cla" role="option" aria-selected="{{semClaSelecionado}}" data-valor="" data-rotulo="{{localize "SHINOBI.SemCla"}}">{{localize "SHINOBI.SemCla"}}</button>
+              {{#each clasCabecalho as |c|}}<button type="button" class="cla-opcao" id="cla-opcao-{{@index}}" role="option" aria-selected="{{c.selecionado}}" data-valor="{{c.nome}}" data-rotulo="{{c.nome}}">{{c.nome}}{{#if c.fonte}} ({{c.fonte}}){{/if}}</button>{{/each}}
+            </span>
+          </span>
         </label>
         {{!-- v2.29.0 — Hijutsu só leitura, derivado dos itens hijutsu arrastados (o campo digitado saiu da aba Clã/Hijutsu). --}}
         <span class="campo-leitura">{{localize "SHINOBI.Hijutsu"}}
@@ -64,12 +69,12 @@
             <option value="Incrível" {{#if (eq system.tamanho "Incrível")}}selected{{/if}}>Incrível</option>
           </select>
         </label>
-        <label>{{localize "SHINOBI.Nivel"}} (NC)
+        <label class="campo-nc">{{localize "SHINOBI.Nivel"}} (NC)
           {{!-- v2.26.2 — só o mestre edita o NC (input desabilitado para não-mestres; o bloqueio vive em _preUpdate). Subir o NC concede os pontos da tabela de evolução (LB p. 31–32). --}}
           <input name="system.nivel" type="number" min="1" step="1" value="{{system.nivel}}" {{#unless isGM}}disabled{{/unless}} />
         </label>
         {{!-- v2.29.0 — PP por NC só leitura: taxa do mundo (2 por padrão, LB p. 31; 3/4 opcional, GAS p. 88–89). --}}
-        <span class="campo-leitura">PP/NC
+        <span class="campo-leitura campo-pp">PP/NC
           <span class="campo-valor">{{ppPorNC}}</span>
         </span>
       </div>
@@ -151,6 +156,8 @@
       <span class="combate-chip combate-chip-dureza" title="{{localize "SHINOBI.Dureza"}}{{#if durezaChip.derivada}} (derivada {{durezaChip.derivada}} · manual {{durezaChip.manual}}){{/if}}"><span class="combate-chip-nome">{{localize "SHINOBI.Dureza"}}</span><strong>{{durezaChip.valor}}</strong>{{#if (ne durezaChip.manual null)}}<label class="dureza-manual"><span class="sr-only">{{localize "SHINOBI.DurezaManual"}}</span><input name="system.recursos.dureza" type="number" min="0" step="1" value="{{system.recursos.dureza}}" aria-label="{{localize "SHINOBI.DurezaManual"}}" title="{{localize "SHINOBI.DurezaManual"}}" /></label>{{/if}}</span>
       {{#if (ne iniciativaBonus null)}}<span class="combate-chip" title="{{localize "SHINOBI.Iniciativa"}} (1d8 + {{iniciativaBonus}})"><span class="combate-chip-nome">{{localize "SHINOBI.Iniciativa"}}</span><strong>{{#if (gte iniciativaBonus 0)}}+{{/if}}{{iniciativaBonus}}</strong></span>{{/if}}
       {{#if (ne deslocamento null)}}<span class="combate-chip" title="{{localize "SHINOBI.Deslocamento"}}"><span class="combate-chip-nome">{{localize "SHINOBI.Deslocamento"}}</span><strong>{{deslocamento}} m</strong></span>{{/if}}
+      {{!-- v2.40.5 — EXP no sempre visível (pedido do usuário): só com a regra opcional de mundo ligada; jogador só lê, só o mestre modifica (input desabilitado + bloqueio em _preUpdate). O botão Evoluir por EXP mora no mesmo chip e continua só do mestre. --}}
+      {{#if expAtiva}}<span class="combate-chip combate-chip-exp" title="{{localize "SHINOBI.Criacao.Exp"}}"><span class="combate-chip-nome">{{localize "SHINOBI.Criacao.ExpCurto"}}</span><label class="exp-campo"><span class="sr-only">{{localize "SHINOBI.Criacao.Exp"}}</span><input name="system.criacao.exp" type="number" min="0" max="100" step="0.1" value="{{system.criacao.exp}}" {{#unless isGM}}disabled{{/unless}} aria-label="{{localize "SHINOBI.Criacao.Exp"}}" /></label>{{#if (gte system.criacao.exp 100)}}{{#if isGM}}<button type="button" class="exp-evoluir" data-action="evoluirPorExp">{{localize "SHINOBI.Criacao.EvoluirPorExp"}}</button>{{/if}}{{/if}}</span>{{/if}}
     </div>
     {{#if system.derivados.exaustoChakraZero}}
     <p class="faixa-vitalidade">{{localize "SHINOBI.ExaustoChakraZero"}}</p>

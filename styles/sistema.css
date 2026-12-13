@@ -2973,3 +2973,502 @@
   text-align: center;
   box-sizing: border-box;
 }
+
+/* ==========================================================================
+   v2.40.5 — Correção de alinhamento (auditoria visual da v2.40.3,
+   auditoria-alinhamento-v2403.md) + pedidos do usuário (busca de
+   clã, Estudante/EXP como regras de mundo). Só apresentação na
+   ficha do ator; ficha de item fica para o incremento v2.41.0
+   (fichas por tipo) e a barra lateral de compêndios é do núcleo.
+   A altura da janela não pula mais entre abas: o auto-fit por aba
+   saiu do actor-sheet.mjs (altura estável, redimensionar é do
+   usuário).
+   ========================================================================== */
+
+/* --- Abas: larguras iguais, mesma altura, ícone e respiro iguais.
+ * Antes flex: 1 1 auto fazia PRINCIPAL mais estreita que PODERES &
+ * JUTSUS/EQUIPAMENTOS e o respiro ícone↔texto variava. --- */
+.shinobi-no-sho.sheet .sheet-tabs {
+  padding: 8px 12px 0;
+}
+
+.shinobi-no-sho.sheet .sheet-tabs button {
+  flex: 1 1 0;
+  min-width: 0;
+  height: 34px;
+  min-height: 34px;
+  padding: 4px 6px;
+  gap: 6px;
+  font-size: 0.82rem;
+  letter-spacing: 0.02em;
+  line-height: 1.1;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .sheet-tabs button .aba-icone {
+  width: 18px;
+  height: 18px;
+  flex: none;
+  object-fit: contain;
+  padding: 1px;
+  box-sizing: border-box;
+}
+
+@container (max-width: 560px) {
+  .shinobi-no-sho.sheet .sheet-tabs button {
+    flex: 1 1 30%;
+  }
+}
+
+/* --- Margem das abas de lista coincidiendo com o cabeçalho (12px)
+ * e recuos internos consistentes: título, caixa de pontos, frase
+ * de vazio e listas começam na mesma vertical. --- */
+.shinobi-no-sho.sheet .sheet-body.tab {
+  padding: 10px 12px;
+}
+
+.shinobi-no-sho.sheet .principal {
+  padding: 6px 12px;
+}
+
+.shinobi-no-sho.sheet .sheet-body > h2 {
+  margin: 0 0 8px;
+}
+
+.shinobi-no-sho.sheet .sheet-body > .linha-pontos {
+  margin: 0 0 8px;
+  padding: 4px 8px;
+}
+
+.shinobi-no-sho.sheet .sheet-body > p:not(.linha-pontos):not(.aviso) {
+  margin: 6px 0;
+  padding: 0;
+}
+
+.shinobi-no-sho.sheet .sheet-body > .aviso {
+  margin: 0 0 8px;
+}
+
+.shinobi-no-sho.sheet .sheet-body h3 {
+  margin: 12px 0 6px;
+}
+
+.shinobi-no-sho.sheet .sheet-body h2 + h3,
+.shinobi-no-sho.sheet .sheet-body .linha-pontos + h3 {
+  margin-top: 0;
+}
+
+/* --- Cabeçalho: retrato com a mesma linha de topo do nome. --- */
+.shinobi-no-sho.sheet .sheet-header {
+  align-items: flex-start;
+  padding: 8px 12px;
+}
+
+/* Retrato/Token: metades iguais, mesmo peso de texto (a ativa só
+ * muda fundo/cor, como já era). */
+.shinobi-no-sho.sheet .window-content .imagens-ator .interruptor-opcao {
+  flex: 1 1 0;
+  text-align: center;
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Identidade: tratamento interno único — mesma altura, mesma fonte,
+ * mesmo respiro; NC e PP/NC centrados; placeholder da Patente sem
+ * fonte menor/marrom. */
+.shinobi-no-sho.sheet .sheet-header .identidade label,
+.shinobi-no-sho.sheet .sheet-header .campo-leitura {
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.shinobi-no-sho.sheet .sheet-header .identidade input,
+.shinobi-no-sho.sheet .sheet-header .identidade select,
+.shinobi-no-sho.sheet .sheet-header .campo-valor {
+  height: 28px;
+  min-height: 28px;
+  padding: 2px 6px;
+  font-size: 0.9rem;
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .sheet-header .campo-valor {
+  display: flex;
+  align-items: center;
+}
+
+.shinobi-no-sho.sheet .sheet-header .identidade input::placeholder {
+  color: var(--ficha-texto);
+  opacity: 0.75;
+  font-size: inherit;
+  font-style: normal;
+}
+
+.shinobi-no-sho.sheet .sheet-header .campo-nc input,
+.shinobi-no-sho.sheet .sheet-header .campo-pp .campo-valor {
+  text-align: center;
+  justify-content: center;
+  font-weight: 700;
+}
+
+/* Clã pesquisável (combobox): campo no padrão do cabeçalho, lista
+ * suspensa por cima do conteúdo, opção destacada/selecionada. */
+.shinobi-no-sho.sheet .cla-busca {
+  position: relative;
+  display: block;
+}
+
+.shinobi-no-sho.sheet .cla-busca-input {
+  width: 100%;
+}
+
+.shinobi-no-sho.sheet .cla-lista {
+  position: absolute;
+  top: calc(100% + 2px);
+  left: 0;
+  right: 0;
+  z-index: 30;
+  max-height: 280px;
+  overflow-y: auto;
+  background: var(--ficha-branco);
+  border: 1px solid var(--ficha-preto);
+  box-shadow: 0 4px 10px rgb(0 0 0 / 25%);
+}
+
+.shinobi-no-sho.sheet .window-content .cla-opcao {
+  display: block;
+  width: 100%;
+  min-height: 26px;
+  padding: 3px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--ficha-texto);
+  font-size: 0.88rem;
+  font-weight: 400;
+  text-align: left;
+  line-height: 1.2;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .window-content .cla-opcao[aria-selected="true"] {
+  font-weight: 700;
+  background: var(--ficha-linha);
+}
+
+.shinobi-no-sho.sheet .window-content .cla-opcao.destacada,
+.shinobi-no-sho.sheet .window-content .cla-opcao:hover {
+  background: var(--ficha-preto);
+  color: var(--ficha-branco);
+}
+
+/* --- Recursos e chips: barras, caixas e "/máx" na mesma altura e
+ * centro; respiros laterais iguais aos do cabeçalho (12px). --- */
+.shinobi-no-sho.sheet .recursos {
+  padding: 8px 12px;
+  gap: 8px 12px;
+}
+
+.shinobi-no-sho.sheet .recurso-nome {
+  flex: 0 0 88px;
+  text-align: left;
+  line-height: 1.1;
+}
+
+.shinobi-no-sho.sheet .recurso-barra {
+  height: 24px;
+  min-height: 24px;
+  align-self: center;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .recurso-preenchimento {
+  height: 100%;
+  min-height: 0;
+}
+
+.shinobi-no-sho.sheet .recurso-valores input[type="number"] {
+  width: 52px;
+  height: 24px;
+  min-height: 24px;
+  padding: 0 4px;
+  font-size: 1rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .recurso-maximo {
+  display: inline-flex;
+  align-items: center;
+  height: 24px;
+  font-size: 0.9rem;
+  line-height: 1;
+}
+
+.shinobi-no-sho.sheet .recurso-maximo strong {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.shinobi-no-sho.sheet .combate-resumo {
+  gap: 6px;
+  align-items: center;
+}
+
+.shinobi-no-sho.sheet .combate-chip {
+  height: 28px;
+  min-height: 28px;
+  padding: 0 8px;
+  gap: 5px;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .combate-chip-nome {
+  line-height: 1;
+}
+
+.shinobi-no-sho.sheet .combate-chip strong {
+  font-size: 1rem;
+  line-height: 1;
+}
+
+/* Chip EXP (sempre visível com a regra ligada; só o mestre edita). */
+.shinobi-no-sho.sheet .combate-chip-exp .exp-campo {
+  display: inline-flex;
+  align-items: center;
+}
+
+.shinobi-no-sho.sheet .combate-chip-exp input[type="number"] {
+  width: 52px;
+  height: 20px;
+  min-height: 20px;
+  padding: 0 2px;
+  font-size: 0.9rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .window-content .combate-chip-exp .exp-evoluir {
+  height: 20px;
+  min-height: 20px;
+  padding: 0 6px;
+  font-size: 0.68rem;
+  line-height: 1;
+}
+
+/* --- Principal: barra de pontos distribuída, ritmo de linhas
+ * igual entre colunas (passo de 26px: linha de 24px + 2px de
+ * respiro nas listas; tabela de atributos com linhas de 26px e
+ * cabeçalho de 26px, então as divisórias alinham entre colunas). --- */
+.shinobi-no-sho.sheet .principal .pontos-criacao {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 2px 18px;
+}
+
+.shinobi-no-sho.sheet .principal-colunas {
+  grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr) minmax(0, 1fr);
+  gap: 12px;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela thead th {
+  height: 26px;
+  padding: 0 4px;
+  vertical-align: middle;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela tbody tr {
+  height: 26px;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela td,
+.shinobi-no-sho.sheet .principal .atributos-tabela tbody th {
+  padding: 0 3px;
+  vertical-align: middle;
+}
+
+/* Colunas proporcionais: Precisão/Máximo sem largura sobrando. */
+.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(1) { width: 36%; }
+.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(2) { width: 16%; }
+.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(3) { width: 16%; }
+.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(4) { width: 16%; }
+.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(5) { width: 16%; }
+
+/* Botão do atributo ocupa a célula; números com tamanho/peso e
+ * linha de base comuns; listra por linha atravessa a linha inteira
+ * (inputs/botão transparentes sobre a faixa, sem xadrez). */
+.shinobi-no-sho.sheet .principal .atributos-tabela .botao-rolar {
+  width: 100%;
+  height: 20px;
+  min-height: 20px;
+  background: transparent;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela input[type="number"] {
+  width: 40px;
+  height: 20px;
+  min-height: 20px;
+  background: transparent;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.shinobi-no-sho.sheet .principal .atributo-precisao strong,
+.shinobi-no-sho.sheet .principal .atributo-limite strong {
+  font-size: 0.95rem;
+  line-height: 1;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela .atributo-limite {
+  color: var(--ficha-texto);
+}
+
+/* Mini-colunas Pts/Outro sem encostar nas divisórias da linha. */
+.shinobi-no-sho.sheet .principal .mini {
+  height: 22px;
+  gap: 1px;
+}
+
+/* Sociais: nome no mesmo padrão dos botões (maiúsculas, negrito). */
+.shinobi-no-sho.sheet .principal .social > span:first-child {
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.05;
+}
+
+/* --- Linhas de item (Poderes/Aptidões/Clã/Equipamentos): ícone
+ * quadrado normalizado, nome flexível, detalhe centrado na linha,
+ * botões com a mesma largura e respiros iguais. --- */
+.shinobi-no-sho.sheet .item-list .item {
+  min-height: 36px;
+  padding: 4px 8px;
+  gap: 8px;
+  align-items: center;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .item-icone {
+  width: 24px;
+  height: 24px;
+  flex: none;
+  object-fit: contain;
+  padding: 2px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-bg);
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .item-nome {
+  line-height: 1.15;
+}
+
+.shinobi-no-sho.sheet .item-custo {
+  flex: 0 1 auto;
+  text-align: right;
+  line-height: 1.15;
+}
+
+.shinobi-no-sho.sheet .item-list .item button {
+  flex: none;
+  min-width: 64px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 8px;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+/* Cabeçalho de grupo de poder: nome à esquerda, Editar à direita
+ * na mesma largura dos botões das linhas. */
+.shinobi-no-sho.sheet .sheet-body h4 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 10px 0 4px;
+  line-height: 1.15;
+}
+
+.shinobi-no-sho.sheet .window-content .sheet-body h4 button {
+  margin-left: auto;
+  flex: none;
+  min-width: 64px;
+  height: 26px;
+  min-height: 26px;
+  padding: 0 8px;
+  font-size: 0.85rem;
+  line-height: 1;
+  box-sizing: border-box;
+}
+
+/* --- Equipamentos: Ryos/Ryos Guardados/Compartimentos em grade,
+ * compartimentos como caixa de leitura alinhada à direita. --- */
+.shinobi-no-sho.sheet .equipamentos-ryos {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 12px;
+  align-items: end;
+  margin: 0 0 8px;
+}
+
+.shinobi-no-sho.sheet .equipamentos-ryos label {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  font-size: 0.68rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1.15;
+}
+
+.shinobi-no-sho.sheet .equipamentos-ryos input[type="number"] {
+  width: 100%;
+  height: 28px;
+  min-height: 28px;
+  padding: 2px 6px;
+  font-size: 0.95rem;
+  line-height: 1.2;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .equipamentos-ryos .compartimentos {
+  display: flex;
+  align-items: center;
+  height: 28px;
+  padding: 2px 8px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-linha);
+  font-weight: 700;
+  line-height: 1.15;
+  box-sizing: border-box;
+}
+
+@container (max-width: 560px) {
+  .shinobi-no-sho.sheet .equipamentos-ryos {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* --- Compêndio: normalizar a arte dos ícones dentro do quadrado
+ * (auditoria item 35 — escalas/centramentos diferentes fazem os
+ * ícones "dançarem"). Só apresentação: contain + respiro igual +
+ * fundo bege do sistema; a arte em si não é regenerada (TODO se
+ * ainda assim dançar: normalizar os PNGs na fonte). --- */
+.compendium-directory .directory-item img,
+.compendium .directory-item img {
+  object-fit: contain;
+  padding: 2px;
+  background: #e8e1d1;
+  box-sizing: border-box;
+}

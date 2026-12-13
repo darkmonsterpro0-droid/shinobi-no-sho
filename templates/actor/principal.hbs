@@ -3,7 +3,10 @@
     {{!-- v2.17.0 — pontos restantes de Atributos/Perícias/Sociais (a tabela da aba Criação foi removida; os de Poderes ficam nas linhas de PP das abas Poderes e Aptidões). --}}
     {{!-- v2.40.1 — Pontos rotulados sem ambiguidade: "restam X de Y" (antes "X / Y Restantes"). --}}
     {{#if mostrarPontosCriacao}}
-    <p class="linha-pontos">{{localize "SHINOBI.Atributos"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.atributos}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.atributos}} · {{localize "SHINOBI.Pericias"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.pericias}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.pericias}} · {{localize "SHINOBI.Sociais"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.sociais}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosSociaisTotais}}</p>
+    {{!-- v2.40.5 — Três blocos distribuídos na largura da barra
+      (auditoria: texto encostado à esquerda com mais de metade da
+      barra vazia). --}}
+    <p class="linha-pontos pontos-criacao"><span>{{localize "SHINOBI.Atributos"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.atributos}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.atributos}}</span><span>{{localize "SHINOBI.Pericias"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.pericias}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.pericias}}</span><span>{{localize "SHINOBI.Sociais"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.sociais}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosSociaisTotais}}</span></p>
     {{/if}}
     {{#if eInvocacao}}<p class="linha-pontos">{{localize "SHINOBI.InvocacaoSemPontosPericia"}}</p>{{/if}}
     {{#if eMarionete}}<p class="linha-pontos">{{localize "SHINOBI.MarioneteSemPontos"}}</p>{{/if}}
@@ -159,23 +162,18 @@
       Dureza (manual) foram para o cabeçalho sempre visível; o
       checkbox Sensor saiu (sensor deriva da aptidão Sensor — visões
       extras são incremento futuro). Fica só o funcional compacto:
-      Estudante da Academia, EXP (só com a regra opcional do mundo
-      ligada) e recuperação. --}}
+      Estudante da Academia e recuperação.
+      v2.40.5 — Estudante é regra de mundo selecionada pelo mestre
+      (ligada por padrão): desligada, o checkbox some. O EXP saiu
+      daqui para o chip do cabeçalho sempre visível (só o mestre
+      modifica). --}}
     <div class="principal-criacao">
       <div class="campo-linha rodape-faixa">
+        {{#if estudanteAtiva}}
         <label title="{{localize "SHINOBI.Criacao.EstudanteAcademia"}}">
           <input name="system.criacao.estudanteAcademia" type="checkbox" {{checked system.criacao.estudanteAcademia}} />
           {{localize "SHINOBI.Criacao.EstudanteAcademiaCurto"}}
         </label>
-        {{#if expAtiva}}
-        <label title="{{localize "SHINOBI.Criacao.Exp"}}">{{localize "SHINOBI.Criacao.ExpCurto"}}
-          <input name="system.criacao.exp" type="number" min="0" max="100" step="0.1" value="{{system.criacao.exp}}" />
-        </label>
-        {{#if (gte system.criacao.exp 100)}}
-        {{#if isGM}}
-        <button type="button" data-action="evoluirPorExp">{{localize "SHINOBI.Criacao.EvoluirPorExp"}}</button>
-        {{/if}}
-        {{/if}}
         {{/if}}
         <span class="recuperacao-natural" title="{{localize "SHINOBI.RecuperacaoNaturalNota"}}">{{localize "SHINOBI.RecuperacaoNatural"}}: <strong>+{{recuperacaoNatural.vitalidade}} {{localize "SHINOBI.Vitalidade"}}</strong> · <strong>+{{recuperacaoNatural.chakra}} {{localize "SHINOBI.Chakra"}}</strong></span>
         {{#if recuperacaoAtiva}}

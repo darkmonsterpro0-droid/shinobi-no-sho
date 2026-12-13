@@ -13,6 +13,7 @@
         {{#each g.aptidoes as |a|}}
         {{#if a.item}}
         <li class="item" data-item-id="{{a.item.id}}">
+          {{#if a.item.img}}<img class="item-icone" src="{{a.item.img}}" alt="" aria-hidden="true" />{{/if}}
           {{!-- v2.26.2 — tooltip da aptidão (escopo 17): descrição breve do livro (data-tooltip do Foundry; aparece no hover e no foco do teclado). Sem texto catalogado, sem tooltip. --}}
           <span class="item-nome"{{#if a.descricaoBreve}} data-tooltip="{{a.descricaoBreve}}" tabindex="0"{{/if}}>{{a.item.name}}{{#unless (eq a.item.system.nivel 1)}} (Nv {{a.item.system.nivel}}){{/unless}}{{#if a.item.system.gratuita}} ({{localize "SHINOBI.AptidaoGratuita"}}){{/if}}</span>
           <span class="item-custo">{{#if a.detalhe}}{{a.detalhe.fonte}}{{#if a.preRequisitosTexto}} · {{localize "SHINOBI.PreRequisitos"}}: {{a.preRequisitosTexto}}{{/if}}{{else}}{{a.item.system.tipo}} · {{a.item.system.origem}}{{/if}}</span>

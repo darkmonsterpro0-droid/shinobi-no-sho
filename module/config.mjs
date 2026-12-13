@@ -253,7 +253,7 @@ export function indiceTamanho(id) {
 // caixa) para o id da tabela; null quando não corresponde a nada.
 // Aceita "Média"/"medio", "Miúdo"/"miudo", "Incrível"/"incrivel" etc.
 export function tamanhoIdPorNome(nome) {
-  const norm = String(nome ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const mapa = { minusculo: "minusculo", diminuto: "diminuto", miudo: "miudo", pequeno: "pequeno", pequena: "pequeno", medio: "medio", media: "medio", grande: "grande", enorme: "enorme", imenso: "imenso", colossal: "colossal", incrivel: "incrivel" };
   return mapa[norm] ?? null;
 }
@@ -450,7 +450,7 @@ export const ESPADAS_SAMURAI = [
 export function penalidadeUsarArma(armaNome, categorias = [], temEspadachim = false) {
   const entrada = armaTabelaPorNome(armaNome);
   if (!entrada || entrada.classe !== "Marcial") return 0;
-  const norm = (t) => (t ?? "").normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().trim();
+  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const nomeArma = norm(entrada.nome.replace(/\s*\(.*?\)\s*/g, "").trim());
   const coberto = (categorias ?? []).some((c) => {
     const cc = norm(c);
@@ -759,7 +759,7 @@ export const VANTAGEM_ELEMENTAL = {
  * Ex.: "Katon" → "katon"; "Trovão" → "raiton"; "Arte Ninja" → "ninpou".
  */
 export function normalizarElemento(valor) {
-  const v = (valor ?? "").toString().trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   if (!v) return null;
   const mapa = {
     doton: "doton", terra: "doton",
@@ -823,7 +823,7 @@ export function excecaoConfrontoElemental(chave) {
  * Ex.: "Aoi Katon" → aoiKaton; "Sakin" → jiton2; "Névoa" → nevoa.
  */
 export function excecaoConfrontoPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   if (!n) return null;
   if (n.includes("aoi katon")) return EXCECOES_CONFRONTO_ELEMENTAL.aoiKaton;
   if (n.includes("yonbi youton")) return EXCECOES_CONFRONTO_ELEMENTAL.yonbiYouton;
@@ -2933,7 +2933,7 @@ export function hijutsuIdPorNome(nome) {
 
 /** Normaliza o nome do clã para a chave de EFEITOS_CLA (minúsculas, sem acento). */
 export function chaveCla(nome) {
-  return (nome ?? "").trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 
 /**
@@ -4840,7 +4840,7 @@ export function especiePorId(id) {
 
 /** Espécie por nome (comparação sem acento/maiúscula — o nome vem da ficha). */
 export function especiePorNome(nome) {
-  const norm = (s) => (s ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   return ESPECIES_KUCHIYOSE.find((e) => norm(e.nome) === norm(nome)) ?? null;
 }
 
@@ -5475,7 +5475,16 @@ export const REGRAS_OPCIONAIS = [
   { id: "yinYang", nome: "Regras Sociais Yin/Yang", fonte: "GAS p. 90–96", descricao: "Substitui Carisma/Manipulação por Yin/Yang + 11 ações sociais. Pontos sociais = 2 × nível mínimo de atributo (mínimo 2 — Genin NC 4 tem 2 pontos)." },
   { id: "especializacaoCritico", nome: "Especialização de Crítico", fonte: "GAS p. 96", descricao: "Efeitos de crítico por tipo de dano da arma: Corte (Sangrando 1 por cada 4 de dano base), Esmagamento (Sangrando 1 + Ataque Debilitado −1) e Perfuração (Sangrando 1 + Defesa Debilitada −1)." },
   { id: "furtividadeGrupo", nome: "Furtividade em Grupo", fonte: "GAS p. 97", descricao: "Teste de furtividade em equipe: soma das diferenças de cada resultado em relação à Dif; soma ≥ 0 = sucesso do grupo." },
-  { id: "experienciaOpcional", nome: "Regra de Experiência Opcional (EXP)", fonte: "LB p. 32", descricao: "Contagem de EXP de 0 a 100 na ficha; ao completar 100, o mestre aumenta o NC e concede os pontos da tabela de evolução, e a contagem zera. Desligado por padrão — o campo EXP só aparece na ficha com esta opção ligada." },
+  { id: "experienciaOpcional", nome: "Regra de Experiência Opcional (EXP)", fonte: "LB p. 32", descricao: "Contagem de EXP de 0 a 100 no cabeçalho sempre visível da ficha; só o mestre modifica o valor e, ao completar 100, aumenta o NC e concede os pontos da tabela de evolução, e a contagem zera. Desligado por padrão — o EXP só aparece na ficha com esta opção ligada." },
+  // v2.40.5 — Estudante da Academia virou regra de MUNDO (pedido do
+  // usuário: "a regra de estudante e a de xp deve ser selecionada pelo
+  // mestre em configurações de jogo"). Padrão LIGADO (padrao: true):
+  // até a v2.40.4 o checkbox funcionava sem opção nenhuma, então
+  // mundos existentes mantêm o comportamento atual sem o mestre
+  // precisar ligar nada. Desligada: sem checkbox na ficha e sem o
+  // efeito (pontos de poder zerados) — a marcação guardada no ator
+  // não é apagada, só deixa de valer enquanto a regra estiver fora.
+  { id: "estudanteAcademia", nome: "Estudante da Academia", fonte: "LB p. 28", padrao: true, descricao: "Permite marcar um personagem como Estudante da Academia na ficha: pontuação de Genin, mas sem pontos de poder. Ligado por padrão (era o comportamento até a v2.40.4); desligando, o checkbox some da ficha e a marcação deixa de ter efeito." },
   { id: "recuperacaoAcelerada", nome: "Recuperação Acelerada", fonte: "GAS p. 98", descricao: "A cada troca de cena o narrador declara uma das 3 recuperações para todos os envolvidos na cena (2× NC; 2× Vig/Esp; ou 10 + 2× Vig / 5 + 2× Esp)." },
   { id: "pontosKamiArte", nome: "Pontos Kami = 3 × Arte (variante)", fonte: "H1 p. 57–61", descricao: "Variante opcional do Kamijutsu: Pontos Kami = 3 × Arte em vez de 3 × Espírito. O padrão do sistema é 3 × Espírito." },
   { id: "poderesBijuu", nome: "Poderes das Bijuus para não-Jinchuurikis", fonte: "GAS p. 99–108", descricao: "Regra opcional: personagens não Jinchuurikis podem comprar os 5 poderes das Bijuus (Aoi Katon, Sanbi Suiton, Yonbi Youton, Gobi Futton, Rokubi Suiton), com acesso às aptidões do Tensai (Genialidade). Desligado por padrão." }
@@ -5508,6 +5517,18 @@ export function opcaoMundo(id, legado) {
     }
   } catch (e) { /* sem game.settings — usa o legado */ }
   return legado;
+}
+
+/**
+ * v2.40.5 — Normalização para busca por digitação (combobox de clã
+ * do cabeçalho, pedido do usuário: "eu gostaria de conseguir
+ * pesquisar o nome do clan para agilizar o processo de selecionar"):
+ * minúsculas e sem acentos, para "hyuga" achar "Hyuuga" e "sem"
+ * achar "— Sem clã —". Só apresentação/filtro — o valor salvo
+ * continua sendo o nome exato do catálogo.
+ */
+export function normalizarBusca(texto) {
+  return (texto ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 }
 
 /**

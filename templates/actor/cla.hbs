@@ -13,7 +13,7 @@
     {{!-- v2.1.0 — Jinchuuriki completo (H1 p. 29–52): tabela da Bijuu
          com os benefícios desbloqueados; o uso em combate fica no HUD. --}}
     {{#if jinchuuriki.tem}}
-    <h2>{{localize "SHINOBI.Jinchuuriki"}} — {{#if jinchuuriki.bijuu}}{{jinchuuriki.bijuu.nome}}{{else}}{{localize "SHINOBI.JinchuurikiSemBijuu"}}{{/if}}</h2>
+    <h3>{{localize "SHINOBI.Jinchuuriki"}} — {{#if jinchuuriki.bijuu}}{{jinchuuriki.bijuu.nome}}{{else}}{{localize "SHINOBI.JinchuurikiSemBijuu"}}{{/if}}</h3>
     {{#if jinchuuriki.bijuu}}
     <p class="ajuda">{{localize "SHINOBI.Nivel"}} {{jinchuuriki.nivel}} · {{jinchuuriki.bijuu.fonte}} · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
     <table class="tabela-regras" aria-label="{{localize "SHINOBI.TabelaBijuu"}}">
@@ -59,7 +59,7 @@
          restantes + as 2 de selos da v2.3.0, com presença na ficha;
          o uso em combate fica no HUD (parte "samurai"). --}}
     {{#if samurai.tem}}
-    <h2>{{localize "SHINOBI.Samurai"}}</h2>
+    <h3>{{localize "SHINOBI.Samurai"}}</h3>
     <ul class="item-list">
       {{#each samurai.aptidoes as |a|}}
       <li class="item"><span class="item-nome">{{#if a.tem}}✓ {{else}}— {{/if}}{{a.nome}}</span><span class="item-custo">{{a.fonte}} · {{a.acao}}{{#if a.todo}} · <em>{{localize "SHINOBI.NaoConsta"}}: {{a.todo}}</em>{{/if}}</span></li>
@@ -72,12 +72,13 @@
     {{/if}}
     {{/if}}
 
-    <h2>{{localize "SHINOBI.Hijutsus"}}</h2>
+    <h3>{{localize "SHINOBI.Hijutsus"}}</h3>
     {{#if hijutsus.length}}
       <ul class="item-list">
         {{#each hijutsus as |h|}}
         {{!-- v2.26.2 — o hijutsu é só o ativador (escopos 5 e 6): sem Rolar (o hijutsu em si não é rolado; os efeitos são poderes na aba Poderes e no HUD) e sem o bloco "Efeitos (N)". --}}
         <li class="item" data-item-id="{{h.id}}">
+          {{#if h.img}}<img class="item-icone" src="{{h.img}}" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{h.name}}</span>
           <span class="item-custo">Nv {{h.system.nivel}} · {{#if h.system.custoChakra}}{{h.system.custoChakra}}{{else}}{{h.system.nivel}}{{/if}} {{localize "SHINOBI.Chakra"}}{{#if h.system.custoVitalidade}} + {{h.system.custoVitalidade}} Vit{{/if}}{{#if h.system.fonte}} · {{h.system.fonte}}{{/if}}</span>
           <button type="button" data-action="editarItem" data-item-id="{{h.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{h.name}}">{{localize "SHINOBI.Editar"}}</button>

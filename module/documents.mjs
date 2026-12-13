@@ -7020,9 +7020,26 @@ export class ShinobiActor extends Actor {
    * por `evoluirPorExp`) passa `options.shinobiEvolucao` e não passa
    * por aqui — ele posta a própria mensagem. (O `_preUpdate` base do
    * Foundry é um gancho vazio; não há `super` a chamar.)
+   * v2.40.5 — EXP também só para o mestre (pedido do usuário: "a de
+   * xp caso selecionada deve aparecer nos sempre visíveis, e só deve
+   * ser modificada pelo mestre"): o campo EXP do cabeçalho fica
+   * somente leitura para jogador e qualquer atualização da EXP por
+   * não-mestre é revertida aqui, no mesmo padrão do NC. O zerar da
+   * EXP em `evoluirPorExp()` é ação do mestre (botão só para ele).
    */
   async _preUpdate(changes, options, user) {
     const chaves = changes ?? {};
+    // EXP (system.criacao.exp): só o mestre modifica.
+    const expChave = ("system.criacao.exp" in chaves) ? "system.criacao.exp"
+      : (chaves.system?.criacao && "exp" in chaves.system.criacao ? "system.criacao" : null);
+    if (expChave && !(user?.isGM ?? false)) {
+      const expNova = expChave === "system.criacao.exp" ? chaves["system.criacao.exp"] : chaves.system.criacao.exp;
+      if (expNova !== (this.system.criacao?.exp ?? 0)) {
+        if (expChave === "system.criacao.exp") delete chaves["system.criacao.exp"];
+        else delete chaves.system.criacao.exp;
+        ui.notifications.warn("Somente o mestre pode alterar o EXP de um personagem.");
+      }
+    }
     const nivelChave = ("system.nivel" in chaves) ? "system.nivel"
       : (chaves.system && "nivel" in chaves.system ? "system" : null);
     if (!nivelChave) return;

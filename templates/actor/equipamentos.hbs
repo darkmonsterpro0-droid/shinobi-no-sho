@@ -1,14 +1,18 @@
 {{!-- templates/actor/equipamentos.hbs — parte "equipamentos" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico à antiga aba do actor-sheet.hbs) --}}
   <section class="sheet-body tab equipamentos {{tab.cssClass}}" data-group="primary" data-tab="equipamentos" role="tabpanel">
     <h2>{{localize "SHINOBI.Equipamentos"}}</h2>
-    <div class="campo-linha">
+    {{!-- v2.40.5 — Linha Ryos/Compartimentos alinhada (auditoria:
+      vão enorme entre os ryos e "Compartimentos" flutuando solto):
+      grade de 3 colunas, compartimentos como caixa de leitura
+      encostada à direita, mesma altura dos campos. --}}
+    <div class="campo-linha equipamentos-ryos">
       <label>{{localize "SHINOBI.Ryos"}}
         <input name="system.ryos" type="number" min="0" step="1" value="{{system.ryos}}" />
       </label>
       <label>{{localize "SHINOBI.RyosGuardados"}}
         <input name="system.ryosGuardados" type="number" min="0" step="1" value="{{system.ryosGuardados}}" />
       </label>
-      <span>{{localize "SHINOBI.Compartimentos"}}: {{compartimentos.total}} / {{compartimentos.limite}}{{#if compartimentos.excedente}} · {{localize "SHINOBI.Penalidade"}}: −{{compartimentos.penalidadeDeslocamento}} m {{localize "SHINOBI.Deslocamento"}} e −{{compartimentos.penalidadePrecisao}} {{localize "SHINOBI.Precisao"}}{{/if}}</span>
+      <span class="compartimentos">{{localize "SHINOBI.Compartimentos"}}: {{compartimentos.total}} / {{compartimentos.limite}}{{#if compartimentos.excedente}} · {{localize "SHINOBI.Penalidade"}}: −{{compartimentos.penalidadeDeslocamento}} m {{localize "SHINOBI.Deslocamento"}} e −{{compartimentos.penalidadePrecisao}} {{localize "SHINOBI.Precisao"}}{{/if}}</span>
     </div>
     {{!-- v2.29.0 — Aba em 5 grupos (Armas, Armaduras, Consumíveis,
          Utilitários, Munições). A divisão fina Simples/Marciais →
@@ -24,6 +28,7 @@
         {{#each armas as |e|}}
         {{#if e.ehFogo}}
         <li class="item" data-item-id="{{e.item.id}}">
+          {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{e.item.name}}{{#if e.item.system.danificada}} — {{localize "SHINOBI.Danificada"}}{{/if}}{{#if e.item.system.modificada}} — {{localize "SHINOBI.Modificada"}}{{/if}}</span>
           <span class="item-custo">{{localize "SHINOBI.DanoArma"}} {{e.danoArma}} · {{localize "SHINOBI.Alcance"}} {{e.alcanceEfetivo}} m · {{localize "SHINOBI.Manuseio"}} {{e.detalhe.manuseio}} · CD {{e.cdEfetiva}} · {{e.detalhe.fonte}}</span>
           <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
@@ -32,6 +37,7 @@
         <li class="ajuda">{{#if e.item.system.carregada}}{{localize "SHINOBI.Carregada"}}{{else}}{{localize "SHINOBI.Descarregada"}}{{/if}} · {{localize "SHINOBI.DanoBase"}} (Des÷2 + arma): {{e.danoBase}}</li>
         {{else}}
         <li class="item" data-item-id="{{e.item.id}}">
+          {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{e.item.name}}</span>
           <span class="item-custo">× {{e.item.system.quantidade}} · {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.tipoDano}} · {{localize "SHINOBI.Tipo"}} {{e.resumo.tipoDano}}{{/if}}{{#if e.resumo.critico}} · {{localize "SHINOBI.Critico"}} {{e.resumo.critico}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           {{#if e.ehArma}}
@@ -58,6 +64,7 @@
       <ul class="item-list">
         {{#each equipamentosArmaduras as |e|}}
         <li class="item" data-item-id="{{e.item.id}}">
+          {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{e.item.name}}</span>
           <span class="item-custo">× {{e.item.system.quantidade}} · {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{#if e.resumo.penalidade}} · {{localize "SHINOBI.Penalidade"}} {{e.resumo.penalidade}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           {{!-- v2.26.0 — Vestir armadura (LB p. 135–136): uma só por vez; liga a absorção ao recurso e aplica a penalidade. --}}
@@ -79,6 +86,7 @@
       <ul class="item-list">
         {{#each equipamentosItens as |e|}}
         <li class="item" data-item-id="{{e.item.id}}">
+          {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{e.item.name}}</span>
           <span class="item-custo">× {{e.item.system.quantidade}}{{#if e.resumo.danoArma}} · {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{/if}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.absorcao}} · {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{/if}}{{#if e.resumo.preco}} · {{localize "SHINOBI.Preco"}} {{e.resumo.preco}} Ryos{{/if}}{{#if e.resumo.bonus}} · {{e.resumo.bonus}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
@@ -98,6 +106,7 @@
       <ul class="item-list">
         {{#each ferramentas as |f|}}
         <li class="item" data-item-id="{{f.item.id}}">
+          {{#if f.item.img}}<img class="item-icone" src="{{f.item.img}}" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{f.item.name}}</span>
           <span class="item-custo">× {{f.item.system.quantidade}}{{#if f.detalhe.danoArma}} · {{localize "SHINOBI.DanoArma"}} {{f.detalhe.danoArma}}{{/if}}{{#if f.alcanceEfetivo}} · {{localize "SHINOBI.Alcance"}} {{f.alcanceEfetivo}} m{{/if}}{{#if f.acaoEfetiva}} · {{f.acaoEfetiva}}{{/if}} · {{f.detalhe.fonte}}</span>
           <button type="button" data-action="editarItem" data-item-id="{{f.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{f.item.name}}">{{localize "SHINOBI.Editar"}}</button>
@@ -115,6 +124,7 @@
       <ul class="item-list">
         {{#each municoes as |e|}}
         <li class="item" data-item-id="{{e.item.id}}">
+          {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{e.item.name}}</span>
           <span class="item-custo">× {{e.item.system.quantidade}}{{#if e.resumo.preco}} · {{localize "SHINOBI.Preco"}} {{e.resumo.preco}} Ryos{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           <button type="button" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
@@ -125,6 +135,9 @@
     {{else}}
       <p>{{localize "SHINOBI.SemMunicoes"}}</p>
     {{/if}}
-    <p class="ajuda">{{localize "SHINOBI.Municao"}}: {{municaoTotal}}</p>
+    {{!-- v2.40.5 — Total de munição de fogo só quando há munição:
+      com a lista vazia, duplicava a frase "Nenhuma munição ainda"
+      e quebrava o ritmo das outras seções (auditoria). --}}
+    {{#if municoes.length}}{{#if municaoTotal}}<p class="ajuda municao-total">{{localize "SHINOBI.Municao"}}: {{municaoTotal}}</p>{{/if}}{{/if}}
 
   </section>

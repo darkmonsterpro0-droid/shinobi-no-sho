@@ -55,7 +55,7 @@ import {
   EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome, textoEfeito,
   ACOES_SOCIAIS_YIN_YANG,
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores,
-  compendioDisponivel, patentePorNC
+  compendioDisponivel, patentePorNC, normalizarBusca, opcaoMundo
 } from "../config.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -178,12 +178,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       initial: "principal"
     }
   };
-
-  /** v2.29.0 — Última aba para a qual a altura da janela foi ajustada
-   * (auto-fit). Re-renders da mesma aba (edição de campo) não
-   * re-ajustam — o redimensionamento manual do usuário não é
-   * contrariado. */
-  _abaAjustada = null;
 
   /** v2.39.0 — Rolagem lembrada por aba ao trocar de aba/fechar (a
    * rolagem dentro da aba no re-render é do `scrollable` oficial;
@@ -374,21 +368,19 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /**
-   * v2.29.0 — Auto-fit da altura da janela: na abertura e na troca de
-   * aba, a janela cresce/encolhe para o conteúdo do corpo (sem o
-   * vazio bege em abas curtas), limitada a [540, 820] e à viewport
-   * − 40px (o teto era 700; subiu para 820 na v2.40.2, junto com o
-   * tamanho padrão 1360×820 pedido pelo usuário). Só ajusta se
-   * diferir mais de 2px. O conteúdo é medido com o corpo
-   * temporariamente sem crescer (flex: 0 0 auto), porque com o flex
-   * o scrollHeight do corpo esticado é igual ao clientHeight e não
-   * revela o tamanho real do conteúdo.
-   * v2.39.0 — também remove part de aba antiga que tenha ficado no
-   * DOM na troca de aba e restaura a rolagem lembrada da aba ativa.
+   * v2.39.0 — Remove part de aba antiga que tenha ficado no DOM na
+   * troca de aba e restaura a rolagem lembrada da aba ativa.
    * v2.40.2 — listener direto nos botões do nav de abas (caminho
    * redundante idempotente ao data-action="trocarAba"; ver
    * changeTab) e limite da janela ao viewport na abertura (tela
    * menor que o padrão 1360×820 não abre a ficha cortada).
+   * v2.40.5 — O auto-fit de altura por aba (v2.29.0) SAIU: a
+   * auditoria de alinhamento viu a janela "pular" de tamanho ao
+   * trocar de aba (Principal/Equipamentos ~820px, Poderes/
+   * Aptidões/Clã encolhendo para metade). A altura agora é estável
+   * entre abas — abre no padrão 1360×820 (limitado ao viewport uma
+   * vez) e só muda se o usuário redimensionar; aba curta mostra o
+   * fundo da ficha abaixo do conteúdo, sem encolher a janela.
    */
   _onRender(context, options) {
     super._onRender?.(context, options);
@@ -444,22 +436,101 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         }
       });
     }
-    const corpo = this.element?.querySelector(".sheet-body");
-    const renderizouAba = !options?.parts || options.parts.includes(ativa);
-    if (corpo && renderizouAba && this._abaAjustada !== ativa) {
-      this._abaAjustada = ativa;
-      const alturaAntes = corpo.clientHeight;
-      const flexAntes = corpo.style.flex;
-      corpo.style.flex = "0 0 auto";
-      const conteudo = corpo.scrollHeight;
-      corpo.style.flex = flexAntes;
-      const alturaAlvo = this.position.height - alturaAntes + conteudo;
-      const maxViewport = Math.max(540, (globalThis.innerHeight || 768) - 40);
-      const alvo = Math.max(540, Math.min(820, alturaAlvo, maxViewport));
-      if (Math.abs(alvo - this.position.height) > 2) {
-        this.setPosition({ height: alvo });
+    // v2.40.5 — Clã pesquisável (pedido do usuário: pesquisar o
+    // nome do clã para agilizar a seleção): combobox com filtro por
+    // digitação sobre a mesma lista do antigo <select> (nomes +
+    // referência de página). O valor salvo continua idêntico
+    // (system.identidade.cla = nome exato do catálogo, ou "" para
+    // "— Sem clã —") e mora no input oculto do formulário; o campo
+    // de texto é só busca/exibição (sem name, não é submetido).
+    // Teclado: digitar filtra (sem acento/caixa, normalizarBusca),
+    // setas movem o destaque, Enter escolhe, Esc cancela e volta o
+    // rótulo atual sem mudar o valor. Sair do campo sem escolher
+    // também cancela. Escolher salva na hora, como o select fazia
+    // (submitOnChange), pelo mesmo caminho do nome.
+    const buscaCla = this.element?.querySelector(".cla-busca-input");
+    if (buscaCla && !buscaCla.dataset.snsClaLigado) {
+      buscaCla.dataset.snsClaLigado = "1";
+      const caixa = buscaCla.closest(".cla-busca");
+      const lista = caixa?.querySelector(".cla-lista");
+      const oculto = caixa?.querySelector('input[type="hidden"]');
+      const opcoes = [...(lista?.querySelectorAll(".cla-opcao") ?? [])];
+      let destacado = -1;
+      const visiveis = () => opcoes.filter((o) => !o.hidden);
+      const fechar = () => {
+        if (lista) lista.hidden = true;
+        buscaCla.setAttribute("aria-expanded", "false");
+        buscaCla.removeAttribute("aria-activedescendant");
+        destacado = -1;
+        for (const o of opcoes) o.classList.remove("destacada");
+      };
+      const destacar = (indice) => {
+        const vis = visiveis();
+        if (!vis.length) { destacado = -1; return; }
+        destacado = ((indice % vis.length) + vis.length) % vis.length;
+        for (const o of opcoes) o.classList.toggle("destacada", o === vis[destacado]);
+        buscaCla.setAttribute("aria-activedescendant", vis[destacado].id);
+        vis[destacado].scrollIntoView?.({ block: "nearest" });
+      };
+      const filtrar = () => {
+        const termo = normalizarBusca(buscaCla.value);
+        const rotuloAtual = normalizarBusca(buscaCla.dataset.rotulo ?? "");
+        // Sem termo (ou ainda mostrando o clã atual): lista inteira.
+        const mostrarTudo = !termo || termo === rotuloAtual;
+        for (const o of opcoes) {
+          o.hidden = !mostrarTudo && !normalizarBusca(o.textContent).includes(termo);
+        }
+      };
+      const abrir = () => {
+        if (!lista) return;
+        filtrar();
+        lista.hidden = false;
+        buscaCla.setAttribute("aria-expanded", "true");
+      };
+      const cancelar = () => {
+        buscaCla.value = buscaCla.dataset.rotulo ?? "";
+        fechar();
+      };
+      const escolher = async (opcao) => {
+        if (!opcao) return;
+        const valor = opcao.dataset.valor ?? "";
+        buscaCla.value = opcao.dataset.rotulo ?? valor;
+        buscaCla.dataset.rotulo = buscaCla.value;
+        if (oculto) oculto.value = valor;
+        fechar();
+        if (valor !== (this.actor.system.identidade?.cla ?? "").trim()) {
+          await this._atualizarAtor({ "system.identidade.cla": valor });
+        }
+      };
+      buscaCla.addEventListener("focus", () => { abrir(); buscaCla.select?.(); });
+      buscaCla.addEventListener("input", () => { abrir(); destacar(0); });
+      buscaCla.addEventListener("keydown", (event) => {
+        if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+          event.preventDefault();
+          if (lista?.hidden) { abrir(); destacar(event.key === "ArrowDown" ? 0 : visiveis().length - 1); }
+          else destacar(destacado + (event.key === "ArrowDown" ? 1 : -1));
+        } else if (event.key === "Enter") {
+          if (!lista?.hidden && destacado >= 0) {
+            event.preventDefault();
+            escolher(visiveis()[destacado]);
+          }
+        } else if (event.key === "Escape") {
+          if (!lista?.hidden) { event.preventDefault(); cancelar(); }
+        }
+      });
+      caixa?.addEventListener("focusout", (event) => {
+        if (!caixa.contains(event.relatedTarget)) cancelar();
+      });
+      for (const opcao of opcoes) {
+        // mousedown (não click): escolher antes de o campo perder o
+        // foco, sem o focusout cancelar a escolha no meio.
+        opcao.addEventListener("mousedown", (event) => {
+          event.preventDefault();
+          escolher(opcao);
+        });
       }
     }
+    const corpo = this.element?.querySelector(".sheet-body");
     if (corpo && this._restaurarScroll === ativa) {
       corpo.scrollTop = this._scrollAba[ativa] ?? 0;
       this._restaurarScroll = null;
@@ -552,7 +623,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // e 6); os efeitos vivem na seção "Poderes de Clã/Hijutsu" da aba
     // Poderes (escopo 14, abaixo) e no HUD.
     context.hijutsus = this.actor.items.filter((i) => i.type === "hijutsu").map((i) => ({
-      id: i.id, name: i.name, system: i.system
+      id: i.id, name: i.name, img: i.img, system: i.system
     }));
     // v2.26.2 — Poderes de Clã/Hijutsu (escopo 14): os efeitos dos
     // hijutsus do ator e os efeitos do clã escolhido, com Rolar e
@@ -694,12 +765,25 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // um <select> com os clãs do catálogo e a opção vazia explícita,
     // em vez de um input com datalist que parecia caixa vazia sem
     // seta. Valor legado fora do catálogo continua selecionável.
+    // v2.40.5 — O select virou combobox pesquisável (pedido do
+    // usuário): mesma lista, mesmo valor salvo; claAtual é o valor
+    // do input oculto e o rótulo inicial do campo de busca.
     const claAtual = (sys.identidade?.cla ?? "").trim();
+    context.claAtual = claAtual;
     context.clasCabecalho = CLAS.map((c) => ({ nome: c.nome, fonte: c.fonte, selecionado: c.nome === claAtual }));
     if (claAtual && !context.clasCabecalho.some((c) => c.nome === claAtual)) {
       context.clasCabecalho.unshift({ nome: claAtual, fonte: "", selecionado: true });
     }
     context.semClaSelecionado = !claAtual;
+    // v2.40.5 — EXP no sempre visível (pedido do usuário): com a
+    // regra opcional de mundo ligada, o chip EXP mora no cabeçalho
+    // junto dos chips de combate; jogador só lê (input desabilitado
+    // no template) e só o mestre modifica — o bloqueio também vive
+    // em _preUpdate (documents.mjs), como o do NC. Desligada, nada
+    // aparece. O botão Evoluir por EXP acompanha no mesmo chip.
+    const cfgHeader = sys.configuracoes ?? {};
+    context.expAtiva = typeof this.actor.opcaoAtiva === "function"
+      ? this.actor.opcaoAtiva("experienciaOpcional") : !!cfgHeader.experienciaOpcional;
     context.ppPorNC = typeof this.actor.ppPorNC === "function" ? this.actor.ppPorNC() : 2;
     context.patentePlaceholder = patentePorNC(sys.nivel ?? 4);
     // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
@@ -748,16 +832,25 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /** v2.40.3/v2.40.4 — Rodapé mínimo da Principal: Estudante da
-   * Academia, EXP (só com a regra opcional do mundo ligada) e
-   * recuperação. A validação da criação e o texto de evolução
-   * saíram da ficha a pedido do usuário ("as condições para a
-   * ficha estar certa não precisam estar 100% na ficha") — a
-   * lógica de validarCriacao() continua no ator e os avisos de
-   * arrastar do compêndio/pré-requisitos continuam nos seus
-   * momentos; a linha de pontos restantes da Principal continua. */
+   * Academia (só com a regra de mundo ligada — v2.40.5) e
+   * recuperação. O EXP saiu daqui para o cabeçalho sempre visível
+   * (v2.40.5, ver _prepararHeader). A validação da criação e o
+   * texto de evolução saíram da ficha a pedido do usuário ("as
+   * condições para a ficha estar certa não precisam estar 100% na
+   * ficha") — a lógica de validarCriacao() continua no ator e os
+   * avisos de arrastar do compêndio/pré-requisitos continuam nos
+   * seus momentos; a linha de pontos restantes da Principal
+   * continua. */
   _prepararCriacao(context) {
     const sys = this.actor.system;
     const cfg = sys.configuracoes ?? {};
+    // v2.40.5 — Estudante da Academia é regra selecionada pelo
+    // mestre em configurações de mundo (ligada por padrão, como era
+    // sem opção até a v2.40.4): desligada, o checkbox some do
+    // rodapé e a marcação guardada deixa de ter efeito nos
+    // derivados (data/actor.mjs). Ligada, a marcação por ator
+    // continua editável aqui, compacta, como antes.
+    context.estudanteAtiva = opcaoMundo("estudanteAcademia", cfg.estudanteAcademia ?? true) !== false;
     context.expAtiva = typeof this.actor.opcaoAtiva === "function"
       ? this.actor.opcaoAtiva("experienciaOpcional") : !!cfg.experienciaOpcional;
     context.opcoesRecuperacao = OPCOES_RECUPERACAO_ACELERADA.map((o) => {

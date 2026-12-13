@@ -70,7 +70,11 @@ Hooks.once("init", () => {
       scope: "world",
       config: true,
       type: Boolean,
-      default: false
+      // v2.40.5 — padrão por regra: quase todas nascem desligadas,
+      // mas o Estudante da Academia (padrao: true) já funcionava sem
+      // opção até a v2.40.4 — mundos existentes não mudam de
+      // comportamento sem o mestre desligar em Configure Settings.
+      default: r.padrao ?? false
     });
   }
   game.settings.register("shinobi-no-sho", "pontosPoderPorNC", {

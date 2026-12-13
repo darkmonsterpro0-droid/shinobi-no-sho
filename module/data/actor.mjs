@@ -394,9 +394,17 @@ export class ShinobiData extends BaseActorData {
 
     // Limites (LB p. 27).
     const limite = limitePoderPericia(nc);
+    const cfg = this.configuracoes ?? {};
     // v1.5.0 — Estudante da Academia (LB p. 28): pontuação de Genin,
     // mas SEM pontos de poder — os pontos de poder totais viram 0.
-    const estudante = this.criacao?.estudanteAcademia ?? false;
+    // v2.40.5 — A regra é selecionada pelo mestre em configurações
+    // de mundo (pedido do usuário), LIGADA por padrão (era o
+    // comportamento sem opção até a v2.40.4). Desligada: a marcação
+    // guardada no ator não é apagada, só deixa de ter efeito aqui e
+    // o checkbox some da ficha. Sem game.settings (testes), o
+    // fallback é ligado — mesmo padrão do registro.
+    const estudante = (this.criacao?.estudanteAcademia ?? false)
+      && opcaoMundo("estudanteAcademia", cfg.estudanteAcademia ?? true) !== false;
     // v1.9.0 — Configurações: PP por NC (2 padrão, LB p. 31; 3, GAS
     // p. 88–89; 4, planilha, aba CONFIGURAÇÕES) e +4 PP com as
     // aptidões de habilidade de combate banidas (GAS p. 88–89). O
@@ -404,7 +412,6 @@ export class ShinobiData extends BaseActorData {
     // v2.17.0 — PP por NC e a regra de banidas são configurações de
     // MUNDO (game.settings, só o mestre altera); o campo da ficha é
     // só o fallback legado.
-    const cfg = this.configuracoes ?? {};
     const ppPorNC = ppPorNCValido(opcaoMundo("pontosPoderPorNC", cfg.ppPorNC));
     const pontosTabela = pontosPorNC(nc, ppPorNC);
     const pontos = { ...pontosTabela };
