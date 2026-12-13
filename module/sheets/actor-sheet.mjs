@@ -28,6 +28,15 @@
  * de troca de aba, nome do ator no contexto, re-render explícito de
  * header/tabs/aba ativa após atualizar o documento e título da janela
  * sincronizado. Sem mecânica nova.
+ * v2.40.2 — Correção do reteste ao vivo da v2.40.1 + pedidos do
+ * usuário: troca de aba autossuficiente (não depende do changeTab do
+ * núcleo nem só do dispatch de data-action — listener direto no nav
+ * como caminho redundante idempotente), botão do HUD removido da
+ * ficha (o liga/desliga foi para a barra lateral, estilo Argon),
+ * tamanho padrão 1360×820 (o print do usuário), passada de
+ * alinhamento e remoção da coluna de checkbox "Resistência Maior"
+ * (a automação viverá na aptidão — incremento futuro). Sem mecânica
+ * nova.
  *
  * A ficha NÃO decide nada pelo jogador: os botões rolam testes e
  * debitam custos; escolher alvo, defesa e manobra é decisão de quem joga.
@@ -49,11 +58,6 @@ import {
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores,
   compendioDisponivel, patentePorNC
 } from "../config.mjs";
-
-// v2.24.0 — Botão "HUD de Combate" no cabeçalho da ficha: o HUD
-// (module/hud/combat-hud.mjs) só importa config.mjs, então o import
-// estático aqui não cria ciclo.
-import { CombatHud } from "../hud/combat-hud.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -91,14 +95,20 @@ function descricaoBreve(texto) {
 export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["shinobi-no-sho", "sheet", "actor"],
-    position: { width: 920, height: 700 },
+    // v2.40.2 — Tamanho padrão pedido pelo usuário (o print dele:
+    // janela ~1370px de largura, organização aprovada). É só o
+    // padrão de abertura: redimensionar continua livre e, em tela
+    // menor, o _onRender limita a janela ao viewport uma vez.
+    position: { width: 1360, height: 820 },
     window: { resizable: true },
     actions: {
-      // v2.40.1 — Troca de aba com handler próprio. A auditoria ao
-      // vivo mostrou que data-action="tab" não era tratado pelo
-      // núcleo nesta ficha (só a Principal abria); o clique agora
-      // chama changeTab() explicitamente, mantendo tabGroups, aba
-      // lembrada, condicionais e fallback.
+      // v2.40.1/v2.40.2 — Troca de aba com handler próprio. A
+      // auditoria ao vivo mostrou que data-action="tab" não era
+      // tratado pelo núcleo nesta ficha (só a Principal abria) e o
+      // reteste da v2.40.1 mostrou que chamar o changeTab do núcleo
+      // também não trocava; a troca agora é autossuficiente (ver
+      // changeTab abaixo) e tem listener direto no nav como caminho
+      // redundante (ver _onRender).
       trocarAba: ShinobiSheet.#onTrocarAba,
       rollAtributo: ShinobiSheet.#onRollAtributo,
       rollPericia: ShinobiSheet.#onRollPericia,
@@ -129,9 +139,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // v2.26.2 — o botão "Subir NC" saiu (só o mestre edita o NC,
       // digitando o número); editarPoder abre o diálogo do poder.
       editarPoder: ShinobiSheet.#onEditarPoder,
-      recuperacaoAcelerada: ShinobiSheet.#onRecuperacaoAcelerada,
-      // v2.24.0 — botão "HUD de Combate" no cabeçalho da ficha.
-      abrirHud: ShinobiSheet.#onAbrirHud
+      recuperacaoAcelerada: ShinobiSheet.#onRecuperacaoAcelerada
     },
     form: { handler: ShinobiSheet.#onSubmit, submitOnChange: true }
   };
@@ -251,33 +259,69 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /**
-   * v2.39.0/v2.40.1 — Troca de aba: `changeTab` atualiza
-   * `tabGroups` e as classes; como só a aba ativa está no DOM,
-   * re-renderiza para a part nova entrar (a antiga sai no
-   * _onRender). A rolagem da aba que sai é lembrada e a da que
-   * entra, restaurada. Chamadas adiadas do núcleo (_deferred,
-   * durante o primeiro render) e ficha fechada não re-renderizam.
+   * v2.39.0/v2.40.1/v2.40.2 — Troca de aba AUTOSSUFICIENTE.
+   *
+   * Histórico ao vivo: na v2.39.0 o clique dependia do
+   * data-action="tab" do núcleo e não trocava; na v2.40.1 o handler
+   * próprio chamava super.changeTab() + this.render() e o reteste
+   * mostrou que continuava não trocando (Principal sempre
+   * selecionada, sem aviso). Ou seja: algum elo entre o
+   * changeTab do núcleo (que procura o nav pela convenção dele —
+   * classe "tabs"/data-group do template genérico — e pode abortar
+   * antes de gravar tabGroups) e o render() sem parts explícitas
+   * quebrava em silêncio nesta ficha, e os testes estáticos não
+   * pegavam porque o FakeApp dos testes implementava o changeTab
+   * "ideal".
+   *
+   * A correção não depende de nenhum dos dois elos: grava
+   * tabGroups.primary diretamente (é esse estado que _prepareTabs,
+   * _abaAtiva e a aba lembrada leem), reflete a troca no DOM na
+   * hora (classes/aria-selected — feedback imediato mesmo se o
+   * render demorar) e re-renderiza com parts EXPLÍCITAS
+   * ["tabs", aba] — o mesmo caminho de render parcial que o
+   * atualizarAposDocumento já provou ao vivo. O clique chega por
+   * dois caminhos idempotentes: o data-action="trocarAba" e um
+   * listener direto nos botões do nav ligado no _onRender (se um
+   * dos dois não disparar na versão do núcleo, o outro troca; se
+   * os dois dispararem, o segundo encontra anterior === tab e
+   * volta sem renderizar de novo). Chamadas adiadas do núcleo
+   * (_deferred, durante o primeiro render) só gravam o estado.
    * Aba condicional sem acesso (ou id desconhecido) volta para a
-   * Principal antes de trocar — o clique nunca abre uma part que o
-   * contexto escondeu.
+   * Principal — o clique nunca abre uma part que o contexto
+   * escondeu. Grupos que não são o "primary" (nenhum hoje) seguem
+   * para o núcleo.
    */
   changeTab(tab, group, options = {}) {
-    if (group === "primary") {
-      const acesso = this._acessoAbas();
-      if (!ABAS_FICHA.includes(tab)
-        || (tab === "kuchiyose" && !acesso.mostrarKuchiyose)
-        || (tab === "kugutsu" && !acesso.mostrarKugutsu)) {
-        tab = "principal";
-      }
+    if (group !== "primary") {
+      super.changeTab?.(tab, group, options);
+      return;
+    }
+    const acesso = this._acessoAbas();
+    if (!ABAS_FICHA.includes(tab)
+      || (tab === "kuchiyose" && !acesso.mostrarKuchiyose)
+      || (tab === "kugutsu" && !acesso.mostrarKugutsu)) {
+      tab = "principal";
     }
     const anterior = this.tabGroups?.primary;
-    super.changeTab(tab, group, options);
-    if (group !== "primary" || options._deferred || !this.rendered) return;
+    if (!this.tabGroups) this.tabGroups = {};
+    this.tabGroups.primary = tab;
+    // Reflexo imediato no DOM (o render abaixo confirma com o
+    // contexto novo; sem isto, um render que falhasse deixaria o
+    // nav marcando a aba velha).
+    for (const botao of this.element?.querySelectorAll('.sheet-tabs button[data-tab]') ?? []) {
+      const ativa = botao.dataset.tab === tab;
+      botao.classList.toggle("active", ativa);
+      botao.setAttribute("aria-selected", ativa ? "true" : "false");
+    }
+    for (const secao of this.element?.querySelectorAll('.tab[data-group="primary"]') ?? []) {
+      secao.classList.toggle("active", secao.dataset.tab === tab);
+    }
+    if (options._deferred || !this.rendered) return;
     if (anterior === tab && !options.force) return;
     const corpo = this.element?.querySelector(".sheet-body");
     if (anterior && corpo) this._scrollAba[anterior] = corpo.scrollTop;
     this._restaurarScroll = tab;
-    this.render();
+    this.render({ parts: ["tabs", tab] });
   }
 
   /** v2.40.1 — Clique numa aba (data-action="trocarAba"). */
@@ -336,13 +380,19 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /**
    * v2.29.0 — Auto-fit da altura da janela: na abertura e na troca de
    * aba, a janela cresce/encolhe para o conteúdo do corpo (sem o
-   * vazio bege em abas curtas), limitada a [540, 700] e à viewport
-   * − 40px. Só ajusta se diferir mais de 2px. O conteúdo é medido
-   * com o corpo temporariamente sem crescer (flex: 0 0 auto), porque
-   * com o flex o scrollHeight do corpo esticado é igual ao
-   * clientHeight e não revela o tamanho real do conteúdo.
+   * vazio bege em abas curtas), limitada a [540, 820] e à viewport
+   * − 40px (o teto era 700; subiu para 820 na v2.40.2, junto com o
+   * tamanho padrão 1360×820 pedido pelo usuário). Só ajusta se
+   * diferir mais de 2px. O conteúdo é medido com o corpo
+   * temporariamente sem crescer (flex: 0 0 auto), porque com o flex
+   * o scrollHeight do corpo esticado é igual ao clientHeight e não
+   * revela o tamanho real do conteúdo.
    * v2.39.0 — também remove part de aba antiga que tenha ficado no
    * DOM na troca de aba e restaura a rolagem lembrada da aba ativa.
+   * v2.40.2 — listener direto nos botões do nav de abas (caminho
+   * redundante idempotente ao data-action="trocarAba"; ver
+   * changeTab) e limite da janela ao viewport na abertura (tela
+   * menor que o padrão 1360×820 não abre a ficha cortada).
    */
   _onRender(context, options) {
     super._onRender?.(context, options);
@@ -354,6 +404,34 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const ativa = this._abaAtiva();
     for (const el of this.element?.querySelectorAll('.tab[data-group="primary"]') ?? []) {
       if (el.dataset.tab !== ativa) el.remove();
+    }
+    // v2.40.2 — Clique de aba por listener direto (redundante ao
+    // data-action): cada botão do nav ganha o listener uma vez por
+    // elemento (o nav é substituído quando a part "tabs"
+    // re-renderiza, e o botão novo ganha o seu). Se o dispatch de
+    // data-action também disparar no mesmo clique, o segundo
+    // caminho encontra a aba já trocada e volta sem efeito.
+    for (const botao of this.element?.querySelectorAll('.sheet-tabs button[data-tab]') ?? []) {
+      if (botao.dataset.snsAbaLigada) continue;
+      botao.dataset.snsAbaLigada = "1";
+      botao.addEventListener("click", (event) => {
+        event.preventDefault();
+        this.changeTab(botao.dataset.tab, botao.dataset.group || "primary", { event });
+      });
+    }
+    // v2.40.2 — Janela maior que o viewport (tela menor que o
+    // padrão 1360×820): encolhe uma vez para caber, sem brigar com
+    // redimensionamento manual posterior (a marca é da instância;
+    // fechar/reabrir na mesma sessão mantém o tamanho escolhido).
+    if (!this._tamanhoLimitadoAoViewport) {
+      this._tamanhoLimitadoAoViewport = true;
+      const vw = globalThis.innerWidth || 0;
+      const vh = globalThis.innerHeight || 0;
+      const largura = vw > 0 ? Math.min(this.position.width, Math.max(560, vw - 16)) : this.position.width;
+      const altura = vh > 0 ? Math.min(this.position.height, Math.max(540, vh - 16)) : this.position.height;
+      if (largura !== this.position.width || altura !== this.position.height) {
+        this.setPosition({ width: largura, height: altura });
+      }
     }
     // v2.29.0 — Nome do ator (frente 5): a causa raiz era o <form>
     // aninhado (frente 2) — o submit não recolhia os campos. Como
@@ -381,7 +459,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       corpo.style.flex = flexAntes;
       const alturaAlvo = this.position.height - alturaAntes + conteudo;
       const maxViewport = Math.max(540, (globalThis.innerHeight || 768) - 40);
-      const alvo = Math.max(540, Math.min(700, alturaAlvo, maxViewport));
+      const alvo = Math.max(540, Math.min(820, alturaAlvo, maxViewport));
       if (Math.abs(alvo - this.position.height) > 2) {
         this.setPosition({ height: alvo });
       }
@@ -690,10 +768,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Listas enriquecidas com os valores do Actor — o template itera
     // direto sobre elas, sem `lookup` com caminho (que o Handlebars
     // não resolve).
+    // v2.40.2 — A coluna de checkbox "Resistência Maior" saiu da
+    // tabela (decisão do usuário): a automação viverá na aptidão
+    // Resistência Maior, oferecendo a re-rolagem no teste certo
+    // (incremento futuro). O campo continua no schema
+    // (module/data/actor.mjs) por compatibilidade com atores
+    // existentes, só não é mais exibido nem editado na ficha.
     context.atributos = ATRIBUTOS.map((a) => ({
       ...a, valor: sys.atributos?.[a.id]?.valor ?? 0, limite: sys.atributos?.[a.id]?.limite ?? sys.nivel ?? 4,
-      outro: sys.atributos?.[a.id]?.outro ?? 0, precisao: sys.atributos?.[a.id]?.precisao ?? sys.atributos?.[a.id]?.valor ?? 0,
-      resistenciaMaior: sys.atributos?.[a.id]?.resistenciaMaior ?? false
+      outro: sys.atributos?.[a.id]?.outro ?? 0, precisao: sys.atributos?.[a.id]?.precisao ?? sys.atributos?.[a.id]?.valor ?? 0
     }));
     context.habilidades = HABILIDADES_COMBATE.map((h) => ({
       ...h, base: sys.habilidades?.[h.id]?.base ?? 3, valor: sys.habilidades?.[h.id]?.valor ?? 3,
@@ -1148,12 +1231,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * Atores sem token usam o retrato como textura (comportamento
    * padrão do Foundry).
    */
-  /** v2.24.0 — Botão "HUD de Combate" no cabeçalho da ficha: abre o HUD de combate com o ator da ficha (antes, só por macro/console: game.system.shinobi.CombatHud.show(actor)). */
-  static async #onAbrirHud() {
-    if (this.actor) await CombatHud.show(this.actor);
-  }
-
   static #onEditarRetrato(event, target) {
+    // v2.40.2 (item 7) — Retrato e token são imagens DIFERENTES de
+    // propósito: retrato grava só em actor.img; token grava só em
+    // prototypeToken.texture.src (o que o Foundry usa ao arrastar o
+    // ator para a cena/grid). Nenhum dos dois sobrescreve o outro;
+    // sem imagem própria, a exibição cai para o retrato padrão
+    // (ver _prepararHeader) sem gravar nada.
     const picker = new foundry.applications.apps.FilePicker({
       type: "image",
       current: this.actor.img,

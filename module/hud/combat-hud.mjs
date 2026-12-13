@@ -115,6 +115,11 @@ import { ShinobiActor } from "../documents.mjs";
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
 export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
+  /** v2.40.2 — Nome da ferramenta do HUD nos controles de cena
+   * (barra da esquerda, pedido do usuário no estilo Argon): o
+   * liga/desliga manual do HUD mora lá, não mais num botão da ficha. */
+  static NOME_FERRAMENTA_CENA = "shinobiHudCombate";
+
   static DEFAULT_OPTIONS = {
     id: "shinobi-combat-hud",
     classes: ["shinobi-no-sho", "combat-hud"],
@@ -353,29 +358,143 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // Abertura manual sempre vale (limpa o "dispensado").
     CombatHud.dispensadoPara = null;
     const posicao = CombatHud._posicaoPertoDoToken(token);
+    // v2.40.2 — Instância existente mas NÃO renderizada é
+    // descartada e uma nova é criada. No reteste ao vivo da
+    // v2.40.1 o botão da ficha foi clicado 3 vezes sem HUD e sem
+    // aviso: uma instância presa em estado fechado/minimizado (ou
+    // fora da tela, pela posição perto do token) engolia a
+    // abertura em silêncio. Estado de cena/rodada de uma instância
+    // não renderizada não vale mais que um HUD que abre.
+    if (CombatHud.instance && !CombatHud.instance.rendered) {
+      CombatHud.instance = null;
+    }
     if (CombatHud.instance) {
       CombatHud.instance.setActor(actor);
       if (posicao) CombatHud.instance.setPosition(posicao);
-      // v2.40.1 — Instância existente mas não renderizada (fechada
-      // por caminho que não limpou a referência) precisa renderizar
-      // de novo; antes show() só trazia para frente uma janela que
-      // não estava na tela e o botão parecia não fazer nada.
-      if (!CombatHud.instance.rendered) await CombatHud.instance.render(true);
+      // Minimizado não volta só com bringToFront: restaura antes.
+      try { await CombatHud.instance.maximize?.(); } catch { /* já maximizado */ }
       CombatHud.instance.bringToFront();
+      CombatHud._garantirNaTela(CombatHud.instance);
+      CombatHud._sincronizarControleCena(true);
       return CombatHud.instance;
     }
     const hud = new CombatHud();
     hud.setActor(actor);
     CombatHud.instance = hud;
     if (posicao) hud.setPosition(posicao);
-    await hud.render(true);
+    try {
+      await hud.render(true);
+    } catch (err) {
+      // Não deixa instância quebrada registrada: o próximo clique
+      // tenta de novo do zero (e quem chamou recebe o erro).
+      if (CombatHud.instance === hud) CombatHud.instance = null;
+      throw err;
+    }
     // v2.13.1 — sempre para frente: no teste ao vivo o HUD abriu
     // atrás de outra janela e os botões ficaram "cobertos" (o clique
     // caía na janela de cima). Sem altura definida o HUD também
     // crescia além da viewport; agora tem altura 600 (ver
     // DEFAULT_OPTIONS) e o conteúdo rola dentro dele.
     hud.bringToFront();
+    CombatHud._garantirNaTela(hud);
+    CombatHud._sincronizarControleCena(true);
     return hud;
+  }
+
+  /**
+   * v2.40.2 — Registra o liga/desliga do HUD na barra de controles
+   * da esquerda (hook oficial getSceneControlButtons do Foundry
+   * v14: controls é um Record por nome e cada controle tem tools
+   * também em Record). A ferramenta entra no fim das ferramentas de
+   * Token como toggle: o estado ativo reflete o HUD aberto, inclusive
+   * quando ele abre pela seleção do token (ver
+   * _sincronizarControleCena). O título é chave de localização (o
+   * núcleo localiza title de controle/ferramenta automaticamente).
+   */
+  static registrarControleCena(controls) {
+    const tokens = controls?.tokens;
+    if (!tokens) return null;
+    tokens.tools ??= {};
+    const ferramenta = {
+      name: CombatHud.NOME_FERRAMENTA_CENA,
+      title: "SHINOBI.Hud.ControleCena",
+      icon: "fa-solid fa-user-ninja",
+      order: Object.keys(tokens.tools).length,
+      toggle: true,
+      active: !!CombatHud.instance?.rendered,
+      onChange: (_event, ativo) => { void CombatHud.alternarPeloControleCena(ativo); }
+    };
+    tokens.tools[CombatHud.NOME_FERRAMENTA_CENA] = ferramenta;
+    return ferramenta;
+  }
+
+  /**
+   * v2.40.2 — Clique no botão lateral: alterna o HUD do token
+   * selecionado. Fechar dispensa o HUD para aquele ator até a
+   * próxima mudança de seleção (close()); abrir reaproveita o
+   * show() robusto. Sem token selecionado, avisa e desliga o
+   * toggle — nunca clique sem resposta. Falha ao abrir também
+   * vira aviso visível e o toggle volta a desligado.
+   */
+  static async alternarPeloControleCena(ativo) {
+    const querAbrir = typeof ativo === "boolean" ? ativo : !CombatHud.instance?.rendered;
+    if (!querAbrir) {
+      if (CombatHud.instance) await CombatHud.instance.close();
+      else CombatHud._sincronizarControleCena(false);
+      return false;
+    }
+    const token = (globalThis.canvas?.tokens?.controlled ?? [])
+      .find((t) => t?.actor instanceof ShinobiActor) ?? null;
+    if (!token) {
+      ui.notifications?.warn(game.i18n?.localize?.("SHINOBI.Hud.ControleCenaSemToken")
+        ?? "Selecione um token para abrir o HUD de Combate.");
+      CombatHud._sincronizarControleCena(false);
+      return false;
+    }
+    try {
+      await CombatHud.show(token.actor, { token });
+      return true;
+    } catch (err) {
+      console.error("Shinobi no Sho | Falha ao abrir o HUD de Combate", err);
+      ui.notifications?.error(`${game.i18n?.localize?.("SHINOBI.Hud.ControleCenaFalha")
+        ?? "Falha ao abrir o HUD de Combate"}: ${err?.message ?? err}`);
+      CombatHud._sincronizarControleCena(false);
+      return false;
+    }
+  }
+
+  /**
+   * v2.40.2 — Reflete o estado do HUD no toggle da barra lateral
+   * (abriu pela seleção, fechou no X, desselecionou etc.): grava
+   * active na ferramenta registrada e re-renderiza os controles.
+   * Sem controles montados (testes, canvas desligado), não faz nada.
+   */
+  static _sincronizarControleCena(ativo = !!CombatHud.instance?.rendered) {
+    try {
+      const ferramenta = globalThis.ui?.controls?.controls?.tokens?.tools?.[CombatHud.NOME_FERRAMENTA_CENA];
+      if (!ferramenta) return;
+      ferramenta.active = !!ativo;
+      const render = globalThis.ui.controls.render?.(true);
+      render?.catch?.(() => { /* controles são cosméticos aqui */ });
+    } catch { /* idem: nunca quebra abrir/fechar o HUD */ }
+  }
+
+  /**
+   * v2.40.2 — Garante o HUD dentro do viewport: se a posição
+   * (perto do token ou restaurada) deixar a janela fora da tela,
+   * traz de volta para uma margem visível. Só corrige o que está
+   * fora; posição válida escolhida pelo usuário não é mexida.
+   */
+  static _garantirNaTela(hud) {
+    try {
+      const vw = globalThis.window?.innerWidth ?? 0;
+      const vh = globalThis.window?.innerHeight ?? 0;
+      if (!vw || !vh || !hud?.position) return;
+      const { left = 100, top = 100, width = 380, height = 600 } = hud.position;
+      const novoLeft = Math.max(8, Math.min(left, Math.max(8, vw - Math.min(width, vw) - 8)));
+      const novoTop = Math.max(8, Math.min(top, Math.max(8, vh - Math.min(height, vh) - 8)));
+      if (novoLeft !== left || novoTop !== top) hud.setPosition({ left: novoLeft, top: novoTop });
+    } catch { /* posição é cosmética; nunca quebra a abertura */ }
   }
 
   /**
@@ -608,7 +727,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // o HUD para esse ator até a próxima mudança de seleção.
       if (!options?.pelaSelecao && this.actor?.id) CombatHud.dispensadoPara = this.actor.id;
     }
-    return super.close(options);
+    const fechado = await super.close(options);
+    CombatHud._sincronizarControleCena(false);
+    return fechado;
   }
 
   async _prepareContext(options) {

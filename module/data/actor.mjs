@@ -35,6 +35,10 @@ const fields = foundry.data.fields;
  * `resistenciaMaior`: marca a aptidão genérica Resistência Maior (LB
  * p. 56–83) para este atributo — o efeito numérico NÃO CONSTA na
  * análise dos livros, por isso a caixa NÃO dá bônus automático (TODO).
+ * v2.40.2 — A coluna de checkbox saiu da ficha (decisão do usuário:
+ * a automação viverá na aptidão, oferecendo a re-rolagem no teste
+ * certo — incremento futuro). O campo FICA no schema por
+ * compatibilidade com atores existentes; nada o exibe nem o edita.
  */
 function campoAtributo() {
   return new fields.SchemaField({

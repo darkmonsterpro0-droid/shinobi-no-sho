@@ -10,7 +10,8 @@
     <div class="principal-colunas">
       <div class="principal-coluna">
         <h2>{{localize "SHINOBI.Atributos"}}</h2>
-        {{!-- v2.23.0 — Atributos densos: tabela única com colunas alinhadas — Atributo | Valor | Precisão | Outro | Resistência Maior | Máximo — como a planilha. Nenhum campo ou botão some: os mesmos names (system.atributos.<id>.valor/outro/resistenciaMaior) e o mesmo data-action rollAtributo. --}}
+        {{!-- v2.23.0 — Atributos densos: tabela única com colunas alinhadas — Atributo | Valor | Precisão | Outro | Máximo — como a planilha.
+          v2.40.2 — A coluna de checkbox "Resistência Maior" saiu (decisão do usuário): a automação viverá na aptidão Resistência Maior, oferecendo a re-rolagem no teste certo (incremento futuro). O campo continua no schema por compatibilidade, sem exibição. --}}
         <table class="atributos-tabela" aria-label="{{localize "SHINOBI.Atributos"}}">
           <thead>
             <tr>
@@ -18,7 +19,6 @@
               <th scope="col">Valor</th>
               <th scope="col">{{localize "SHINOBI.Precisao"}}</th>
               <th scope="col">{{localize "SHINOBI.Outro"}}</th>
-              <th scope="col">{{localize "SHINOBI.ResistenciaMaior"}}</th>
               <th scope="col">{{localize "SHINOBI.Maximo"}}</th>
             </tr>
           </thead>
@@ -29,7 +29,6 @@
               <td><input name="system.atributos.{{atrib.id}}.valor" type="number" min="0" step="1" value="{{atrib.valor}}" aria-label="Valor de {{atrib.nome}}" /></td>
               <td class="atributo-precisao"><strong>{{atrib.precisao}}</strong></td>
               <td><input name="system.atributos.{{atrib.id}}.outro" type="number" step="1" value="{{atrib.outro}}" aria-label="Outro de {{atrib.nome}}" /></td>
-              <td><input name="system.atributos.{{atrib.id}}.resistenciaMaior" type="checkbox" {{checked atrib.resistenciaMaior}} aria-label="Resistência Maior de {{atrib.nome}}" /></td>
               <td class="atributo-limite"><strong>{{atrib.limite}}</strong></td>
             </tr>
             {{/each}}

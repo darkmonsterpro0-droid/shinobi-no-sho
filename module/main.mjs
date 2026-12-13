@@ -18,6 +18,14 @@ import { ShinobiSheet } from "./sheets/actor-sheet.mjs";
 import { ShinobiItemSheet } from "./sheets/item-sheet.mjs";
 import { CombatHud } from "./hud/combat-hud.mjs";
 
+// v2.40.2 — Liga/desliga do HUD de combate na barra de controles da
+// esquerda (pedido do usuário, estilo Argon), no lugar do botão que
+// ficava na ficha. Registrado já na carga do módulo para o hook
+// existir quando os controles de cena forem inicializados.
+Hooks.on("getSceneControlButtons", (controls) => {
+  CombatHud.registrarControleCena(controls);
+});
+
 Hooks.once("init", () => {
   // Classes de documento customizadas.
   CONFIG.Actor.documentClass = ShinobiActor;

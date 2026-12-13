@@ -507,33 +507,6 @@
   outline-offset: 1px;
 }
 
-/* v2.24.0 — Botão "HUD de Combate" no cabeçalho da ficha, abaixo do
- * interruptor Retrato | Token: mesmo padrão visual (fundo preto, texto
- * branco, caixa alta); o laranja NARUTO fica só no hover/foco, nunca
- * como texto sobre o bege (contraste 1.90:1, ver v2.23.0).
- * v2.29.0 — padding menor (4px 2px): o texto quebra em 2 linhas sem
- * estourar a coluna fixa de 80px do bloco da imagem. */
-.shinobi-no-sho.sheet .botao-hud {
-  display: block;
-  width: 100%;
-  padding: 4px 2px;
-  border: 1px solid var(--ficha-preto);
-  background: var(--ficha-preto);
-  color: #fff;
-  cursor: pointer;
-  font-size: 0.65rem;
-  font-weight: 700;
-  text-transform: uppercase;
-  line-height: 1.2;
-  text-align: center;
-}
-
-.shinobi-no-sho.sheet .botao-hud:hover,
-.shinobi-no-sho.sheet .botao-hud:focus-visible {
-  outline: 2px solid var(--ficha-laranja);
-  outline-offset: 1px;
-}
-
 .shinobi-no-sho.sheet .header-fields {
   flex: 1;
   min-width: 0;
@@ -776,14 +749,6 @@
   font-size: 1.25rem;
   min-height: 30px;
   padding: 2px 6px;
-}
-
-.shinobi-no-sho.sheet .header-nome .botao-hud {
-  width: auto;
-  flex: none;
-  padding: 5px 10px;
-  font-size: 0.7rem;
-  white-space: nowrap;
 }
 
 /* Identidade numa linha só: Vila | Clã | Hijutsu | Patente | NC | PP/NC. */
@@ -1186,12 +1151,6 @@
   box-sizing: border-box;
 }
 
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(1) { width: 34%; }
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(2) { width: 14%; }
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(3) { width: 15%; }
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(4) { width: 13%; }
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(5) { width: 13%; }
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(6) { width: 11%; }
 
 .shinobi-no-sho.sheet .principal .atributos-tabela thead th {
   overflow-wrap: anywhere;
@@ -1337,11 +1296,6 @@
 
   .shinobi-no-sho.sheet .header-nome {
     flex-wrap: wrap;
-  }
-
-  .shinobi-no-sho.sheet .header-nome .botao-hud {
-    flex: 1 1 auto;
-    white-space: normal;
   }
 
   .shinobi-no-sho.sheet .sheet-tabs button {
@@ -2330,4 +2284,233 @@
 .chat-message [data-sns-rerolar-grau]:focus-visible {
   outline: 3px solid #e69138;
   outline-offset: 1px;
+}
+
+/* ==========================================================================
+   v2.40.2 — Alinhamento da ficha (pedido do usuário; a organização
+   aprovada NÃO muda) + interruptor Retrato/Token legível.
+   ========================================================================== */
+
+/* Interruptor Retrato/Token: a coluna de 72px quebrava "RETRATO" em
+ * "RAT/TOR/EN" (overflow-wrap: anywhere da v2.40.1). Coluna de 96px,
+ * imagem de 80px centrada e rótulos numa linha só, sem corte, em
+ * largura padrão e estreita. */
+.shinobi-no-sho.sheet .window-content .imagens-ator {
+  width: 96px;
+  flex: 0 0 96px;
+}
+
+.shinobi-no-sho.sheet .window-content .imagens-ator .imagem-ator {
+  width: 80px;
+  height: 80px;
+  min-width: 80px;
+  min-height: 80px;
+}
+
+.shinobi-no-sho.sheet .window-content .imagens-ator .interruptor-imagem {
+  width: 96px;
+  min-height: 24px;
+  overflow: visible;
+}
+
+.shinobi-no-sho.sheet .window-content .imagens-ator .interruptor-opcao {
+  padding: 4px 2px;
+  font-size: 0.62rem;
+  letter-spacing: 0.02em;
+  white-space: nowrap;
+  overflow-wrap: normal;
+}
+
+/* Cabeçalho: nome em altura consistente (o botão do HUD saiu da
+ * ficha na v2.40.2 — o liga/desliga mora na barra lateral). */
+.shinobi-no-sho.sheet .header-nome {
+  align-items: stretch;
+}
+
+.shinobi-no-sho.sheet .header-nome .charname input {
+  min-height: 32px;
+  box-sizing: border-box;
+}
+
+/* Identidade: rótulos e campos com linha de base comum (a altura
+ * fixa de 64px da grade antiga saiu; cada campo é coluna
+ * rótulo-sobre-caixa e todas as caixas têm a mesma altura). */
+.shinobi-no-sho.sheet .sheet-header .identidade {
+  height: auto;
+  align-items: end;
+}
+
+.shinobi-no-sho.sheet .sheet-header .identidade label,
+.shinobi-no-sho.sheet .sheet-header .campo-leitura {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  line-height: 1.15;
+}
+
+.shinobi-no-sho.sheet .sheet-header .identidade input,
+.shinobi-no-sho.sheet .sheet-header .identidade select,
+.shinobi-no-sho.sheet .sheet-header .campo-valor {
+  min-height: 28px;
+  box-sizing: border-box;
+  display: flex;
+  align-items: center;
+}
+
+/* Recursos: rótulos com a mesma largura (as barras começam no mesmo
+ * x), barra/valores/chips centrados na mesma linha. */
+.shinobi-no-sho.sheet .recursos {
+  align-items: center;
+}
+
+.shinobi-no-sho.sheet .recurso-nome {
+  flex: 0 0 88px;
+  text-align: right;
+}
+
+.shinobi-no-sho.sheet .recurso-barra {
+  align-self: center;
+}
+
+.shinobi-no-sho.sheet .combate-resumo {
+  align-items: center;
+}
+
+.shinobi-no-sho.sheet .combate-chip {
+  align-items: center;
+  min-height: 28px;
+  box-sizing: border-box;
+}
+
+/* Abas: ícone e rótulo centrados na mesma linha. */
+.shinobi-no-sho.sheet .sheet-tabs button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+}
+
+.shinobi-no-sho.sheet .sheet-tabs button .aba-icone {
+  flex: none;
+  margin-right: 0;
+  vertical-align: baseline;
+}
+
+/* Principal: títulos de seção/grupo com caixa consistente; o título
+ * de continuação da 3ª coluna alinha com o h2 da 2ª. Títulos de
+ * grupo das perícias legíveis (fundo taupe, texto preto — antes
+ * esmaecidos/cortados atrás das caixas). */
+.shinobi-no-sho.sheet .principal h2 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 28px;
+  box-sizing: border-box;
+  line-height: 1.15;
+}
+
+.shinobi-no-sho.sheet .principal h3 {
+  background: var(--ficha-linha);
+  color: var(--ficha-preto);
+  padding: 3px 6px;
+  border-bottom: 2px solid var(--ficha-preto);
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .principal-coluna > h3.principal-continuacao:first-child {
+  display: flex;
+  align-items: center;
+  min-height: 28px;
+  margin: 0 0 5px;
+}
+
+/* Linhas das colunas com altura consistente e elementos centrados:
+ * nome flexível, total com largura fixa, Pts/Outro como mini-colunas
+ * rótulo-sobre-caixa alinhadas entre linhas e colunas. Altura um
+ * pouco menor a pedido do usuário ("fica mais bonito, diminua um
+ * pouco") — mesmo padrão em perícias, habilidades e sociais para
+ * manter homogeneidade, sem apertar campos nem textos. */
+.shinobi-no-sho.sheet .principal .habilidade,
+.shinobi-no-sho.sheet .principal .pericia,
+.shinobi-no-sho.sheet .principal .social {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 30px;
+  padding: 0 5px;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .principal .botao-rolar,
+.shinobi-no-sho.sheet .principal .social button {
+  flex: 1 1 auto;
+  display: flex;
+  align-items: center;
+  min-height: 22px;
+  padding: 0 4px;
+  line-height: 1.1;
+}
+
+/* Retângulo do nome um pouco mais estreito a pedido do usuário
+ * ("dá diminuir isso um pouco também, na largura" — print das
+ * Habilidades de Combate): antes o botão ocupava toda a sobra da
+ * linha (~70%); agora fica em 60% da linha, com o respiro entre ele
+ * e o total. Total e mini-colunas Base/Outro (Pts/Outro) continuam
+ * encostados à direita e alinhados entre linhas — mesmo padrão em
+ * habilidades, perícias e sociais; nomes longos (Combate à
+ * Distância, Prestidigitação, Ciências Naturais) continuam cabendo
+ * sem cortar (quebra suave só em janela muito estreita). A tabela
+ * de Atributos não é afetada (botão fora das listas). */
+.shinobi-no-sho.sheet .principal .habilidade .botao-rolar,
+.shinobi-no-sho.sheet .principal .pericia .botao-rolar,
+.shinobi-no-sho.sheet .principal .social button {
+  flex: 0 1 60%;
+  margin-right: auto;
+}
+
+.shinobi-no-sho.sheet .principal .pericia-total {
+  flex: 0 0 30px;
+  min-width: 30px;
+  text-align: center;
+  line-height: 1;
+}
+
+.shinobi-no-sho.sheet .principal .mini {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 0;
+  font-size: 0.58rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  line-height: 1;
+}
+
+.shinobi-no-sho.sheet .principal .mini input[type="number"] {
+  width: 40px;
+  min-height: 20px;
+  padding: 0 2px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+/* Tabela de atributos sem a coluna Resistência Maior (v2.40.2):
+ * 5 colunas redistribuídas, células centradas verticalmente. */
+.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(1) { width: 38%; }
+.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(2) { width: 16%; }
+.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(3) { width: 17%; }
+.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(4) { width: 15%; }
+.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(5) { width: 14%; }
+
+.shinobi-no-sho.sheet .principal .atributos-tabela th,
+.shinobi-no-sho.sheet .principal .atributos-tabela td {
+  vertical-align: middle;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela input[type="number"],
+.shinobi-no-sho.sheet .principal .atributos-tabela .atributo-precisao,
+.shinobi-no-sho.sheet .principal .atributos-tabela .atributo-limite {
+  text-align: center;
 }
