@@ -4526,3 +4526,71 @@
     transition: none;
   }
 }
+
+/* ============================================================
+ * v2.43.1 — Correção: carimbo não cobre o subtítulo (print do
+ * Ricardo, 2026-12-13). Nome e subtítulo empilhados à esquerda,
+ * carimbo em coluna própria no fluxo (não mais overlay sobre o
+ * texto). Altura compensada nos respiros do cabeçalho.
+ * ============================================================ */
+.shinobi-no-sho.sheet .header-nome {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  grid-template-areas:
+    "nome carimbo"
+    "subtitulo carimbo";
+  column-gap: 10px;
+  align-items: center;
+}
+.shinobi-no-sho.sheet .header-nome .charname {
+  grid-area: nome;
+  min-width: 0;
+}
+.shinobi-no-sho.sheet .charname input {
+  font-size: 1.85rem;
+  padding-right: 2px;
+}
+.shinobi-no-sho.sheet .header-subtitulo {
+  grid-area: subtitulo;
+  margin: 0;
+  line-height: 1.15;
+  min-width: 0;
+}
+.shinobi-no-sho.sheet .carimbo-nc {
+  grid-area: carimbo;
+  position: static;
+  width: 54px;
+  height: 54px;
+  flex: none;
+}
+/* Compensa a linha do subtítulo empilhado: respiros enxugam. */
+.shinobi-no-sho.sheet .sheet-header {
+  padding-top: 3px;
+  padding-bottom: 3px;
+}
+.shinobi-no-sho.sheet .sheet-header .identidade {
+  margin-top: 2px;
+}
+/* Varredura da mesma classe: overlays do Pergaminho não cobrem
+ * texto nem controles. Ponta direita do rolo superior atrás do
+ * Jogar/Editar; selo de cera só sobre o canto do retrato; rolo
+ * inferior mais fino e corpo com respiro para a última linha
+ * nunca ficar sob ele ao rolar. */
+.shinobi-no-sho.sheet .sheet-titulo::after {
+  z-index: 0;
+}
+.shinobi-no-sho.sheet .modo-alternar {
+  position: relative;
+  z-index: 2;
+}
+.shinobi-no-sho.sheet .imagens-ator::after {
+  top: 50px;
+  right: -6px;
+}
+.shinobi-no-sho.sheet::after {
+  height: 10px;
+}
+.shinobi-no-sho.sheet .sheet-body {
+  padding-bottom: 12px;
+  scroll-padding-bottom: 12px;
+}

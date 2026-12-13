@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.43.0 — automação das Aptidões de Combate base
+**Versão:** 2.43.1 — correção do carimbo sobre o subtítulo
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,16 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.43.1 (correção: carimbo sobre o subtítulo)
+
+Print do Ricardo: o subtítulo "clã · patente · vila" ficava no canto superior direito, cortado e sobreposto pelo carimbo circular de NC. Causa: nome, subtítulo e carimbo disputavam a mesma linha (flex), com o carimbo em overlay absoluto.
+
+- Nome e subtítulo empilhados à esquerda; carimbo em coluna própria, no fluxo do layout — nunca cobre texto, com subtítulo ou nome longos (ellipsis só no limite).
+- Varredura da mesma classe: ponta do rolo superior atrás do Jogar/Editar, selo de cera só sobre o canto do retrato, rolo inferior mais fino com respiro no corpo para a última linha não ficar sob ele.
+- Organização, alturas e Principal sem rolar preservados (respiros do cabeçalho compensam a linha do subtítulo).
+
+**Teste de 5 passos:** (1) abrir ficha com clã e patente longos: subtítulo legível sob o nome, sem carimbo por cima; (2) nome longo: não encosta no carimbo; (3) Jogar/Editar clicáveis sem overlay; (4) Principal inteira sem rolar em 1360×820, rodapé visível; (5) retrato com selo de cera no canto, Retrato/Token legíveis.
 
 ## CHANGELOG — v2.43.0 (automação das Aptidões de Combate base)
 
