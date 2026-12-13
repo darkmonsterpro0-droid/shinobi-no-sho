@@ -1,26 +1,26 @@
 # Shinobi no Sho — Compêndio (módulo Foundry VTT v14)
 
 Compêndio do sistema **Shinobi no Sho** como pacote Foundry próprio
-(v1.1.0). Um repositório, dois pacotes: o sistema vive na raiz do
+(v1.2.0). Um repositório, dois pacotes: o sistema vive na raiz do
 repositório e o módulo vive em `compendium/` (a raiz do git é
 `sistema/`, então uma pasta irmã ficaria fora do repositório).
 
 ## O que tem aqui
 
-28 compêndios (318 entradas + 85 linhas de pasta), declarados em
+28 compêndios (320 entradas, sem pastas internas), declarados em
 `module.json > packs` e organizados na hierarquia **LIVROS** por
 `module.json > packFolders` (v1.1.0): uma pasta por livro e, dentro de
 cada livro, as categorias que o livro tem — sem pastas vazias, sem
 misturar conteúdo entre livros e sem duplicação. Revisões do Guia
 Avançado ficam como entrada única atualizada no livro de origem.
-Pastas DENTRO dos compêndios desde a v1.0.2.
+Desde a v1.2.0 não há pastas dentro dos packs: os itens aparecem direto ao abrir o pack, e a organização é só a hierarquia LIVROS da barra lateral.
 
 ```text
 LIVROS
 ├── Livro Básico
 │   ├── Hijutsus          hijutsus-livro-basico (9 + Magen poder/16 efeitos)
 │   ├── Poderes Comuns    jutsus (7) + 9 packs poderes-* (58 efeitos + 9 poderes)
-│   ├── Aptidões          aptidoes-combate (55, 5 pastas por categoria)
+│   ├── Aptidões          aptidoes-combate (57)
 │   ├── Equipamentos      armas (42) + equipamentos (6)
 │   └── Invocações        kuchiyose-livro-basico (6 espécies)
 ├── Guia Avançado
@@ -37,16 +37,10 @@ LIVROS
     └── Invocações        kuchiyose-hijutsus-vol-2 (8 espécies)
 ```
 
-Cada pack de hijutsus tem a pasta "Hijutsus" com uma subpasta por
-hijutsu, com o item dentro dela (o poder Magen e seus 16 efeitos
-vivem na pasta "Magen" do Livro Básico). As 5 pastas de
-`aptidoes-combate` têm os nomes do Ricardo ("Aptidões de Combate",
-"Aptidões Gerais", "Aptidões de Técnicas", "Aptidões de Manobra",
-"Aptidões Shinobi"). `armas` tem 15 pastas (Simples/Marciais →
-categoria), `armas-fogo` 2 (Marciais → Fogo), os packs Kugutsu a
-pasta "Kugutsu no Jutsu" e os de Kuchiyose a pasta "Kuchiyose" →
-"Geral" + exclusivas por clã/hijutsu (Hatake/Sarutobi no Livro
-Básico, Hoshigaki/Rinnegan no 4.1.b, Shimura/Gorudogumo no Vol. 2).
+Dentro de cada pack os itens ficam soltos (sem pasta interna,
+v1.2.0): abrir "Aptidões de Combate" mostra as aptidões direto.
+A categoria de cada aptidão continua no campo `system.categoria`
+do item e na aba Aptidões da ficha.
 
 **Atenção:** o Foundry aplica `packFolders` **uma vez por mundo**. Em
 mundo novo a hierarquia LIVROS aparece sozinha; em mundo existente é
@@ -95,7 +89,7 @@ obrigatório para não criar dependência circular.
   Se uma release do módulo virasse Latest sem o `system.json`
   anexado, o manifesto do sistema daria 404. Os `download` são por
   tag e imutáveis: módulo
-  `releases/download/compendium-v1.1.0/shinobi-no-sho-compendium-v1.1.0.zip`.
+  `releases/download/compendium-v1.2.0/shinobi-no-sho-compendium-v1.2.0.zip`.
   Tags do módulo: `compendium-vX.Y.Z` (as do sistema são `vX.Y.Z`).
 
 ## Regenerar os packs
@@ -108,6 +102,33 @@ Os packs são gerados pelos scripts `gerar-*.mjs` (fora do pacote, em
 `node ~/workspace/shinobi-no-sho/test-v2270.mjs` (220 asserções).
 
 ## Changelog
+
+### v1.2.0 — sem pastas dentro dos packs; Perito e Perícia Inata (2026-12-13)
+
+- **Organização pedida pelo usuário (prints):** dentro do pack não
+  deve haver pasta de categoria — abrindo "Aptidões de Combate"
+  aparecem as aptidões direto. Removidas as 85 pastas internas de
+  todos os packs; os 318 itens ficaram soltos (`folder: null`),
+  com `_id`, conteúdo e referências preservados (nenhum UUID de
+  compêndio muda). A organização é só a hierarquia **LIVROS** da
+  barra lateral (`packFolders`, inalterada): todos os itens do
+  sistema somente nela, cada pack na pasta do seu livro/categoria.
+  Nenhum pack foi dividido: a categoria das aptidões já vive no
+  item (`system.categoria`) e na ficha, então dividir
+  `aptidoes-combate` por categoria só trocaria UUIDs sem ganho.
+- **Perito e Perícia Inata** (Aptidões Gerais, LB p. 76) entraram
+  no pack `aptidoes-combate`, arrastáveis, com a escolha de perícia
+  na ficha do item (automação da v2.41.0). Sem ícone próprio ainda
+  (TODO: arte no padrão bege; por enquanto `icons/svg/aura.svg`).
+  De quebra, o pré-requisito da Resistência Maior no pack foi
+  corrigido para o do catálogo (sem pré-requisito; "Espírito 6" era
+  do Clone, LB p. 76).
+- **Contagens:** 28 packs; 318 → 320 entradas; 85 → 0 pastas
+  internas. Transformação reproduzível por
+  `achatar-packs-v120.mjs` (fora do pacote) sobre os `.db`;
+  atenção: os geradores `gerar-*.mjs` ainda escrevem pastas
+  internas — regenerar um pack exige rodar o achatamento depois.
+  Todos os packs recompilados em LevelDB. Teste: `test-v1200.mjs`.
 
 ### v1.1.0 — hierarquia LIVROS: um espaço por livro (2026-12-13)
 
