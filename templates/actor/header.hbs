@@ -132,6 +132,8 @@
       {{#each habilidadesResumo as |hab|}}
       <span class="combate-chip" title="{{hab.nome}}"><span class="combate-chip-nome">{{hab.abrev}}</span><strong>{{hab.valor}}</strong></span>
       {{/each}}
+      {{!-- v2.40.3 — Dureza sempre visível (pedido do usuário; a aba Identidade saiu). Valor efetivo (maior entre derivada e manual); a conta e o campo manual ficam no rodapé da Principal. --}}
+      <span class="combate-chip" title="{{localize "SHINOBI.Dureza"}}{{#if durezaChip.derivada}} (derivada {{durezaChip.derivada}} · manual {{durezaChip.manual}}){{/if}}"><span class="combate-chip-nome">{{localize "SHINOBI.Dureza"}}</span><strong>{{durezaChip.valor}}</strong></span>
       {{#if (ne iniciativaBonus null)}}<span class="combate-chip" title="{{localize "SHINOBI.Iniciativa"}} (1d8 + {{iniciativaBonus}})"><span class="combate-chip-nome">{{localize "SHINOBI.Iniciativa"}}</span><strong>{{#if (gte iniciativaBonus 0)}}+{{/if}}{{iniciativaBonus}}</strong></span>{{/if}}
       {{#if (ne deslocamento null)}}<span class="combate-chip" title="{{localize "SHINOBI.Deslocamento"}}"><span class="combate-chip-nome">{{localize "SHINOBI.Deslocamento"}}</span><strong>{{deslocamento}} m</strong></span>{{/if}}
     </div>

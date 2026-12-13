@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.40.2 — correção do reteste ao vivo da v2.40.1 + pedidos do usuário (abas, HUD na barra lateral, tamanho, alinhamento)
+**Versão:** 2.40.3 — correção do reteste ao vivo da v2.40.2 + pedidos do usuário (HUD abre, Identidade fora, Dureza no cabeçalho, perícias compactas sem grupos)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,18 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.40.3 (correção do reteste ao vivo da v2.40.2 + pedidos do usuário)
+
+**Contexto:** o reteste ao vivo da v2.40.2 confirmou abas trocando e lembradas, tamanho 1360×820, sem coluna Resistência Maior, sem botão do HUD na ficha, alinhamento e retrato×token separados — mas **o HUD não abria** (erro explícito ao clicar no botão lateral). O usuário pediu ainda: tirar a Identidade do sistema, Dureza na parte sempre visível e perícias sem divisão por atributo, em duas listas bem compactas. Correção +0.0.1, **nenhuma mecânica nova, sem antecipar o incremento 3**. O módulo do compêndio não foi tocado (continua v1.0.3, verificado).
+
+**Corrigidos:** (1) **HUD abre** — a causa era `setPosition` numa janela ainda sem elemento (antes do `render`), e o núcleo lia `style` de undefined; agora renderiza primeiro e posiciona depois. Selecionar token abre e acende o botão lateral; o botão alterna abrir/fechar com estado refletido. (2) **Mensagens do HUD em português** — as strings do controle lateral no idioma inglês viraram português, como o resto do sistema. (3) **Título "PODERES COMUNS" legível** — subtítulos de seção com o mesmo contraste dos títulos de grupo. (4) **Janela redimensionável (verificado)** — `resizable: true`, sem largura mínima travada; abre em 1360×820 e estreita/alarga livremente (a automação do reteste não conseguiu arrastar a borda).
+
+**Pedidos do usuário:** (5) **Identidade fora do sistema** — aba, template e campos de biografia/curiosidades/idade/etc. removidos do schema e das línguas ("não iremos precisar dessas informações"); atores antigos com esses dados têm os campos descartados pelo Foundry ao salvar, e a aba lembrada "identidade" cai na Principal. O bloco funcional que vivia lá (tamanho, sensor, dureza manual, recuperação acelerada, evolução/EXP, checklist de criação) desceu compacto para o rodapé da Principal. Nova ordem: Principal · Poderes · Aptidões · Clã/Hijutsu · Equipamentos (+ Kuchiyose/Kugutsu condicionais por último). (6) **Dureza no cabeçalho** — chip "DUREZA n" sempre visível junto de CC/CD/ESQ/LM, valor efetivo (maior entre derivada e manual, conta no tooltip; campo manual no rodapé da Principal; marionete mostra a dureza dela). (7) **Perícias sem grupos, bem compactas** — duas listas em ordem alfabética nas colunas 2–3 (metade em cada uma, só para equilibrar), sem títulos de atributo; linhas de 30px para 24px, mesmo padrão em habilidades e sociais; Sociais na coluna 2 e Testes Sociais na 3 — meta: Principal inteira visível sem rolar em 1360×820 para shinobi comum.
+
+**Como testar no Foundry (5 passos):** 1. Atualize pelo manifesto para a v2.40.3 (módulo v1.0.3 continua) e abra a ficha: **sem aba Identidade**, chip **DUREZA** no cabeçalho junto de CC/CD/ESQ/LM, perícias em **duas listas alfabéticas sem grupos**, bem compactas, e a **Principal inteira visível sem rolar** em 1360×820. 2. Selecione um token: o **HUD abre** e o botão lateral (ninja) acende; clique nele para fechar e de novo para reabrir — sem erro e em português; sem token, o aviso pede para selecionar um token. 3. Na aba Poderes, confira o título **PODERES COMUNS** legível. 4. Estreite e alargue a janela da ficha: redimensiona livremente e as colunas refluem. 5. No rodapé da Principal, confira tamanho/sensor/dureza manual/recuperação/EXP/checklist; mude a dureza manual e veja o chip do cabeçalho acompanhar. Console (F12) sem erros.
+
+**Testes:** `test-v2403.mjs` novo **52/52** (abertura do HUD com o núcleo simulado lendo `style` de elemento inexistente, toggle lateral, mensagens em português nos dois idiomas, Identidade removida com fallback de aba legada, chip de Dureza, perícias em duas listas alfabéticas sem grupos e verificação cruzada `data-action` × `actions` intacta); `test-v2402.mjs` 55/57 (2 falhas esperadas: versão antiga e a asserção da aba Identidade, removida de propósito) e `test-v1030.mjs` **1074/1074**. O clique e o visual reais só o teste ao vivo prova.
 
 ## CHANGELOG — v2.40.2 (correção do reteste ao vivo da v2.40.1 + pedidos do usuário)
 

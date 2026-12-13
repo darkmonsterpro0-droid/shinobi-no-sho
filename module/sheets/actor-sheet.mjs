@@ -47,7 +47,6 @@ import {
   ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS,
   RANKS_JUTSU, ELEMENTOS, CLAS, HIJUTSUS, HIJUTSU_DETALHES,
   CLA_DETALHES, LIVROS_FONTE,
-  TENDENCIAS,
   ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose,
   custoChakraKuchiyose, quantidadeMaximaKuchiyose, armaFogoPorId, ferramentaPorId, aptidaoPorId, textoPreRequisitos,
   aptidaoPorNome, checarPreRequisito, textoPreRequisito, poderComumPorId, efeitoComumPorId,
@@ -73,8 +72,7 @@ const ICONES_ABA = {
   cla: "systems/shinobi-no-sho/assets/icones/hachimon-tonkou.png",
   equipamentos: "systems/shinobi-no-sho/assets/icones/katana.png",
   kuchiyose: "systems/shinobi-no-sho/assets/icones/kuchiyose.png",
-  kugutsu: "systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png",
-  identidade: "systems/shinobi-no-sho/assets/icones/henge-no-jutsu.png"
+  kugutsu: "systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png"
 };
 const ABAS_FICHA = Object.keys(ICONES_ABA);
 
@@ -157,8 +155,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     cla: { template: "systems/shinobi-no-sho/templates/actor/cla.hbs", scrollable: [""] },
     equipamentos: { template: "systems/shinobi-no-sho/templates/actor/equipamentos.hbs", scrollable: [""] },
     kuchiyose: { template: "systems/shinobi-no-sho/templates/actor/kuchiyose.hbs", scrollable: [""] },
-    kugutsu: { template: "systems/shinobi-no-sho/templates/actor/kugutsu.hbs", scrollable: [""] },
-    identidade: { template: "systems/shinobi-no-sho/templates/actor/identidade.hbs", scrollable: [""] }
+    kugutsu: { template: "systems/shinobi-no-sho/templates/actor/kugutsu.hbs", scrollable: [""] }
   };
 
   /** v2.39.0/v2.40.0 — Abas oficiais do ApplicationV2: o estado
@@ -176,8 +173,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         { id: "cla", label: "SHINOBI.Tabs.ClaHijutsu" },
         { id: "equipamentos", label: "SHINOBI.Tabs.Equipamentos" },
         { id: "kuchiyose", label: "SHINOBI.Tabs.Kuchiyose" },
-        { id: "kugutsu", label: "SHINOBI.Tabs.Kugutsu" },
-        { id: "identidade", label: "SHINOBI.Tabs.Identidade" }
+        { id: "kugutsu", label: "SHINOBI.Tabs.Kugutsu" }
       ],
       initial: "principal"
     }
@@ -512,7 +508,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       clas: CLAS, hijutsus: HIJUTSUS,
       hijutsuDetalhes: HIJUTSU_DETALHES, claDetalhes: CLA_DETALHES,
       livrosFonte: LIVROS_FONTE,
-      tendencias: TENDENCIAS, recursosEspeciais: RECURSOS_ESPECIAIS
+      recursosEspeciais: RECURSOS_ESPECIAIS
     };
     const acesso = this._acessoAbas();
     context.eInvocacao = acesso.eInvocacao;
@@ -535,7 +531,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context = await super._preparePartContext(partId, context, options);
     switch (partId) {
       case "header": this._prepararHeader(context); break;
-      case "identidade": this._prepararIdentidade(context); break;
       case "principal": this._prepararPrincipal(context); break;
       case "poderes": this._prepararPoderes(context); break;
       case "aptidoes": this._prepararAptidoes(context); break;
@@ -735,14 +730,27 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.habilidadesResumo = HABILIDADES_COMBATE.map((h) => ({
       id: h.id, abrev: h.abrev, nome: h.nome, valor: sys.habilidades?.[h.id]?.valor ?? 0
     }));
+    // v2.40.3 — Dureza no resumo sempre visível (pedido do usuário;
+    // a aba Identidade saiu do sistema). Valor EFETIVO: o maior
+    // entre a derivada (clã/aptidão, derivados.durezaCorpo) e a
+    // manual (recursos.dureza, ex.: armadura — editável na
+    // Principal, onde fica a conta). Marionete: a dureza de corpo
+    // dela (derivados.marionete.durezaCorpo, H2 p. 89–91).
+    const durezaDerivada = Number(sys.derivados?.durezaCorpo?.valor) || 0;
+    const durezaManual = Number(sys.recursos?.dureza) || 0;
+    context.durezaChip = sys.derivados?.marionete
+      ? { valor: Number(sys.derivados.marionete.durezaCorpo) || 0, derivada: null, manual: null }
+      : { valor: Math.max(durezaDerivada, durezaManual), derivada: durezaDerivada, manual: durezaManual };
     context.iniciativaBonus = sys.derivados?.iniciativaBonus ?? null;
     context.deslocamento = sys.derivados?.marionete?.deslocamento ?? sys.derivados?.deslocamento ?? null;
     // v2.26.2 — pctRecursoExtra saiu com o recurso extra genérico.
     // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
   }
 
-  /** Aba Identidade: validação de criação, evolução e recuperação. */
-  _prepararIdentidade(context) {
+  /** v2.40.3 — Criação/evolução/recuperação (viviam na aba
+   * Identidade, removida do sistema a pedido do usuário): o bloco
+   * funcional desceu para o rodapé da Principal. */
+  _prepararCriacao(context) {
     const sys = this.actor.system;
     context.validacaoCriacao = typeof this.actor.validarCriacao === "function"
       ? this.actor.validarCriacao()
@@ -786,26 +794,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ...p, pontos: sys.pericias?.[p.id]?.pontos ?? 0, valor: sys.pericias?.[p.id]?.valor ?? 0,
       outro: sys.pericias?.[p.id]?.outro ?? 0
     }));
-    // v2.29.0 — Perícias agrupadas por atributo (ordem de ATRIBUTOS;
-    // Vigor e Espírito não têm perícias — só grupos não vazios). O
-    // `atributo` já vive em PERICIAS (config.mjs).
-    context.gruposPericias = ATRIBUTOS.map((a) => ({
-      id: a.id, nome: a.nome,
-      pericias: context.pericias.filter((p) => p.atributo === a.id)
-    })).filter((g) => g.pericias.length > 0);
-    // v2.40.0 — Perícias repartidas em duas colunas da Principal
-    // (ordem dos grupos preservada; o corte equilibra o nº de
-    // linhas: shinobi comum = For/Des/Agi/Per | Int). A terceira
-    // coluna leva a segunda metade + Sociais, sem rolar em 920×700.
-    const totalPericias = context.gruposPericias.reduce((s, g) => s + g.pericias.length, 0);
-    let acumulado = 0;
-    let corte = context.gruposPericias.length;
-    for (let i = 0; i < context.gruposPericias.length; i++) {
-      acumulado += context.gruposPericias[i].pericias.length;
-      if (acumulado >= totalPericias / 2) { corte = i + 1; break; }
-    }
-    context.gruposPericiasA = context.gruposPericias.slice(0, corte);
-    context.gruposPericiasB = context.gruposPericias.slice(corte);
+    // v2.40.3 — Perícias SEM agrupamento por atributo (pedido do
+    // usuário: "dividirmos as perícias por atributos está
+    // dificultando a nossa organização"): duas listas, metade em
+    // cada coluna da Principal, só para equilibrar a quantidade.
+    // Ordem alfabética (a ordem do catálogo PERICIAS, config.mjs)
+    // — achar pelo nome, sem títulos de grupo.
+    const metadePericias = Math.ceil(context.pericias.length / 2);
+    context.periciasA = context.pericias.slice(0, metadePericias);
+    context.periciasB = context.pericias.slice(metadePericias);
     context.sociais = ATRIBUTOS_SOCIAIS.map((s) => ({
       ...s, valor: sys.sociais?.[s.id]?.valor ?? 0
     }));
@@ -843,6 +840,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // aparece para quem distribui, e uma nota curta explica o
     // desenho em vez de mostrar 0/0 como se fosse erro.
     context.mostrarPontosCriacao = !context.eInvocacao && !context.eMarionete && !!context.resumoCriacao;
+    this._prepararCriacao(context);
   }
 
   /** Aba Poderes: grupos por poder, clã/hijutsu, validações e PP. */

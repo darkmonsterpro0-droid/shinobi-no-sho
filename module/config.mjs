@@ -3100,15 +3100,10 @@ export const RECURSOS_ESPECIAIS = [
   { id: "jiongu", nome: "Corações (Jiongu)", formula: "Espaços nos níveis 1, 2, 4, 6, 8 — máx. 5", condicao: "Poder Jiongu", fonte: "H2 p. 53–57" }
 ];
 
-/** LB p. 282–284. Dois eixos (Ético × Moral) → 9 tendências. */
-export const TENDENCIAS = [
-  "Leal e Bom", "Neutro e Bom", "Caótico e Bom",
-  "Leal e Neutro", "Neutro", "Caótico e Neutro",
-  "Leal e Maligno", "Neutro e Maligno", "Caótico e Maligno"
-];
+/* v2.40.3 — TENDENCIAS saiu com a aba Identidade (removida do sistema a pedido do usuário). */
 
-/** Abas da ficha de personagem (ordem de exibição). v2.23.0 — a aba Combate foi removida (o HUD cobre combate); a lista antiga ainda trazia "notas" (removida na v2.14.0). v2.26.2 — a aba Configurações foi removida (o usuário não precisa dela: as regras opcionais são configurações de mundo, o alcance CC é derivado e o recurso extra genérico saiu). v2.40.0 — navegação nova: Principal primeiro (a antiga Atributos & Perícias em colunas), Identidade por último. */
-export const SHEET_TABS = ["principal", "poderes", "aptidoes", "cla", "equipamentos", "kuchiyose", "kugutsu", "identidade"];
+/** Abas da ficha de personagem (ordem de exibição). v2.23.0 — a aba Combate foi removida (o HUD cobre combate); a lista antiga ainda trazia "notas" (removida na v2.14.0). v2.26.2 — a aba Configurações foi removida (o usuário não precisa dela: as regras opcionais são configurações de mundo, o alcance CC é derivado e o recurso extra genérico saiu). v2.40.0 — navegação nova: Principal primeiro (a antiga Atributos & Perícias em colunas). v2.40.3 — a aba Identidade saiu do sistema (pedido do usuário); Kuchiyose/Kugutsu condicionais por último. */
+export const SHEET_TABS = ["principal", "poderes", "aptidoes", "cla", "equipamentos", "kuchiyose", "kugutsu"];
 
 /* ===========================================================================
  * v0.4.0 — HIJUTSU (todos os hijutsus)

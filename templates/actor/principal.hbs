@@ -54,18 +54,17 @@
 
       <div class="principal-coluna">
         <h2>{{localize "SHINOBI.Pericias"}}</h2>
-        {{!-- v2.29.0 — Perícias agrupadas por atributo (Força, Destreza,
-          Agilidade, Percepção, Inteligência; Vigor e Espírito não têm
-          perícias). v2.40.0 — grupos repartidos em duas colunas
-          (gruposPericiasA/B, ver _prepararPrincipal). --}}
-        {{#each gruposPericiasA as |grupo|}}
-        <h3>{{grupo.nome}}</h3>
+        {{!-- v2.40.3 — Perícias sem agrupamento por atributo (pedido
+          do usuário): duas listas em ordem alfabética, metade em
+          cada coluna só para equilibrar a quantidade; Sociais na
+          coluna 2 e Testes Sociais na 3 para a Principal inteira
+          caber sem rolar em 1360×820. --}}
         <ul class="pericia-list">
-          {{#each grupo.pericias as |per|}}
+          {{#each periciasA as |per|}}
           <li class="pericia">
             <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
             <span class="pericia-total" title="Total"><strong>{{per.valor}}</strong></span>
-            {{#unless ../../eInvocacao}}
+            {{#unless ../eInvocacao}}
             <label class="mini">Pts
               <input name="system.pericias.{{per.id}}.pontos" type="number" min="0" step="1" value="{{per.pontos}}" aria-label="Pontos de {{per.nome}}" />
             </label>
@@ -76,29 +75,6 @@
           </li>
           {{/each}}
         </ul>
-        {{/each}}
-      </div>
-
-      <div class="principal-coluna">
-        {{#each gruposPericiasB as |grupo|}}
-        <h3 class="principal-continuacao">{{grupo.nome}}</h3>
-        <ul class="pericia-list">
-          {{#each grupo.pericias as |per|}}
-          <li class="pericia">
-            <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
-            <span class="pericia-total" title="Total"><strong>{{per.valor}}</strong></span>
-            {{#unless ../../eInvocacao}}
-            <label class="mini">Pts
-              <input name="system.pericias.{{per.id}}.pontos" type="number" min="0" step="1" value="{{per.pontos}}" aria-label="Pontos de {{per.nome}}" />
-            </label>
-            {{/unless}}
-            <label class="mini">{{localize "SHINOBI.Outro"}}
-              <input name="system.pericias.{{per.id}}.outro" type="number" step="1" value="{{per.outro}}" aria-label="Outro de {{per.nome}}" />
-            </label>
-          </li>
-          {{/each}}
-        </ul>
-        {{/each}}
 
         {{#unless eInvocacao}}
         {{#if yinYangAtivo}}
@@ -110,16 +86,6 @@
             <label><span class="sr-only">{{soc.nome}}</span>
               <input name="system.sociais.{{soc.id}}.valor" type="number" min="0" step="1" value="{{soc.valor}}" />
             </label>
-          </li>
-          {{/each}}
-        </ul>
-        <h3>{{localize "SHINOBI.AcoesSociais"}}</h3>
-        <ul class="social-list">
-          {{#each acoesSociaisYinYang as |a|}}
-          <li class="social">
-            <button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="Rolar {{a.nome}}">{{a.nome}}</button>
-            <span class="valor">{{a.valor}}</span>
-            <span class="ajuda">{{a.fonte}}</span>
           </li>
           {{/each}}
         </ul>
@@ -135,7 +101,43 @@
           </li>
           {{/each}}
         </ul>
-        <h3>{{localize "SHINOBI.TestesSociais"}}</h3>
+        {{/if}}
+        {{/unless}}
+      </div>
+
+      <div class="principal-coluna">
+        <h2>{{localize "SHINOBI.Pericias"}}</h2>
+        <ul class="pericia-list">
+          {{#each periciasB as |per|}}
+          <li class="pericia">
+            <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
+            <span class="pericia-total" title="Total"><strong>{{per.valor}}</strong></span>
+            {{#unless ../eInvocacao}}
+            <label class="mini">Pts
+              <input name="system.pericias.{{per.id}}.pontos" type="number" min="0" step="1" value="{{per.pontos}}" aria-label="Pontos de {{per.nome}}" />
+            </label>
+            {{/unless}}
+            <label class="mini">{{localize "SHINOBI.Outro"}}
+              <input name="system.pericias.{{per.id}}.outro" type="number" step="1" value="{{per.outro}}" aria-label="Outro de {{per.nome}}" />
+            </label>
+          </li>
+          {{/each}}
+        </ul>
+
+        {{#unless eInvocacao}}
+        {{#if yinYangAtivo}}
+        <h2>{{localize "SHINOBI.AcoesSociais"}}</h2>
+        <ul class="social-list">
+          {{#each acoesSociaisYinYang as |a|}}
+          <li class="social">
+            <button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="Rolar {{a.nome}}">{{a.nome}}</button>
+            <span class="valor">{{a.valor}}</span>
+            <span class="ajuda">{{a.fonte}}</span>
+          </li>
+          {{/each}}
+        </ul>
+        {{else}}
+        <h2>{{localize "SHINOBI.TestesSociais"}}</h2>
         <ul class="social-list">
           {{#each testesSociais as |t|}}
           <li class="social">
@@ -148,5 +150,64 @@
         {{/if}}
         {{/unless}}
       </div>
+    </div>
+
+    {{!-- v2.40.3 — Bloco funcional que vivia na aba Identidade
+      (removida do sistema a pedido do usuário): tamanho, sensor,
+      dureza manual (a conta do chip do cabeçalho), recuperação
+      acelerada, evolução/EXP e checklist de criação. Compacto, em
+      largura total, no rodapé da Principal. --}}
+    <div class="principal-criacao">
+      <div class="campo-linha">
+        <label>{{localize "SHINOBI.Tamanho"}}
+          <input name="system.tamanho" type="text" value="{{system.tamanho}}" list="lista-tamanhos" />
+        </label>
+        <datalist id="lista-tamanhos">
+          <option value="Minúsculo"></option><option value="Diminuto"></option><option value="Miúdo"></option><option value="Pequeno"></option><option value="Médio"></option><option value="Grande"></option><option value="Enorme"></option><option value="Imenso"></option><option value="Colossal"></option><option value="Incrível"></option>
+        </datalist>
+        <label>{{localize "SHINOBI.DurezaManual"}}
+          <input name="system.recursos.dureza" type="number" min="0" step="1" value="{{system.recursos.dureza}}" />
+        </label>
+        <label>
+          <input name="system.recursos.sensor" type="checkbox" {{checked system.recursos.sensor}} />
+          {{localize "SHINOBI.Sensor"}}
+        </label>
+        <label>
+          <input name="system.criacao.estudanteAcademia" type="checkbox" {{checked system.criacao.estudanteAcademia}} />
+          {{localize "SHINOBI.Criacao.EstudanteAcademia"}}
+        </label>
+        <label>{{localize "SHINOBI.Criacao.Exp"}}
+          <input name="system.criacao.exp" type="number" min="0" max="100" step="0.1" value="{{system.criacao.exp}}" />
+        </label>
+        {{#if (gte system.criacao.exp 100)}}
+        {{#if isGM}}
+        <button type="button" data-action="evoluirPorExp">{{localize "SHINOBI.Criacao.EvoluirPorExp"}}</button>
+        {{/if}}
+        {{/if}}
+      </div>
+      {{#if evolucaoProximoNC}}
+      <p class="ajuda">{{localize "SHINOBI.Criacao.Evolucao"}}: NC {{evolucaoProximoNC.ncAntigo}} → NC {{evolucaoProximoNC.ncNovo}}: {{localize "SHINOBI.Atributos"}} +{{evolucaoProximoNC.atributos}} · {{localize "SHINOBI.Pericias"}} +{{evolucaoProximoNC.pericias}} · {{localize "SHINOBI.Poderes"}} +{{evolucaoProximoNC.poderes}} · {{localize "SHINOBI.Sociais"}} +{{evolucaoProximoNC.sociais}} (LB p. 31–32).</p>
+      {{/if}}
+      {{#if recuperacaoAtiva}}
+      <div class="campo-linha">
+        <strong>{{localize "SHINOBI.Config.RecuperacaoAcelerada"}}</strong>
+        {{#each opcoesRecuperacao as |o|}}
+        <span><button type="button" data-action="recuperacaoAcelerada" data-opcao="{{o.opcao}}">{{localize "SHINOBI.Config.RecuperacaoOpcao"}} {{o.opcao}}</button>
+        {{o.descricao}} — <strong>+{{o.vitalidade}} {{localize "SHINOBI.Vitalidade"}}</strong>, <strong>+{{o.chakra}} {{localize "SHINOBI.Chakra"}}</strong></span>
+        {{/each}}
+      </div>
+      {{/if}}
+      {{#if validacaoCriacao}}
+      <div class="campo-linha criacao-checklist">
+        <strong>{{localize "SHINOBI.Criacao.Checklist"}}</strong>
+        {{#each validacaoCriacao.checklist as |c|}}
+        <span>{{#if c.ok}}✓{{else}}✗{{/if}} {{c.texto}}{{#if c.nota}} — {{c.nota}}{{/if}}</span>
+        {{/each}}
+      </div>
+      {{#unless validacaoCriacao.ok}}
+      <p class="ajuda">{{localize "SHINOBI.Criacao.Avisos"}}:
+        {{#each validacaoCriacao.avisos as |a|}}{{a}} {{/each}}</p>
+      {{/unless}}
+      {{/if}}
     </div>
   </section>

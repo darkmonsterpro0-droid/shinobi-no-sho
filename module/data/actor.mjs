@@ -66,15 +66,13 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
       identidade: new fields.SchemaField({
         vila: new fields.StringField({ required: true, blank: true, initial: "" }),
         cla: new fields.StringField({ required: true, blank: true, initial: "" }),
-        patente: new fields.StringField({ required: true, blank: true, initial: "" }),
-        tendencia: new fields.StringField({ required: true, blank: true, initial: "" }),
-        /** Campos da planilha (aba PRINCIPAL). Sem regra nos livros — só texto. */
-        filiacao: new fields.StringField({ required: true, blank: true, initial: "" }),
-        genero: new fields.StringField({ required: true, blank: true, initial: "" }),
-        idade: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-        localNascimento: new fields.StringField({ required: true, blank: true, initial: "" }),
-        sexualidade: new fields.StringField({ required: true, blank: true, initial: "" }),
-        jeitoNinja: new fields.StringField({ required: true, blank: true, initial: "" })
+        patente: new fields.StringField({ required: true, blank: true, initial: "" })
+        // v2.40.3 — tendência/filiação/gênero/idade/local de
+        // nascimento/sexualidade/jeito ninja saíram do schema com a
+        // aba Identidade (removida do sistema a pedido do usuário:
+        // "não iremos precisar dessas informações"). Atores antigos
+        // com esses dados: o Foundry descarta campo fora do schema
+        // ao salvar.
       }),
       /** Nível de Campanha (NC). Genin iniciante = NC 4 (LB p. 18, 27). */
       nivel: new fields.NumberField({ required: true, integer: true, initial: 4, min: 1 }),
@@ -185,32 +183,8 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
           max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 })
         })
       }),
-      biografia: new fields.HTMLField({ required: true, blank: true, initial: "" }),
-      /**
-       * v1.8.0 — DATABOOK (Planilha Ficha SnS 2.1e, aba DATABOOK).
-       * Mapa de Poder: 8 eixos, escala 0–5, preenchidos pelo
-       * jogador/mestre — só apresentação, sem efeito em testes,
-       * dano ou custos (ver config.mjs, EIXOS_MAPA_PODER). "Estamina"
-       * é eixo do radar na planilha, mas Stamina NÃO CONSTA nos
-       * v2.17.0 — a aba Databook foi removida: o Mapa de Poder (radar)
-       * saiu da ficha (duplicava dados das outras abas) e as
-       * Curiosidades passaram a ser editadas na aba Identidade. O
-       * campo continua no schema só por migração — atores antigos
-       * não perdem os dados (mapaPoder e curiosidades).
-       */
-      databook: new fields.SchemaField({
-        mapaPoder: new fields.SchemaField({
-          ninjutsu: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 5 }),
-          taijutsu: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 5 }),
-          genjutsu: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 5 }),
-          inteligencia: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 5 }),
-          forca: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 5 }),
-          velocidade: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 5 }),
-          estamina: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 5 }),
-          selos: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 5 })
-        }),
-        curiosidades: new fields.StringField({ required: true, blank: true, initial: "" })
-      })
+      // v2.40.3 — biografia e databook (curiosidades/Mapa de Poder)
+      // saíram do schema com a aba Identidade (idem acima).
     };
   }
 

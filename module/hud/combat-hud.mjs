@@ -381,9 +381,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const hud = new CombatHud();
     hud.setActor(actor);
     CombatHud.instance = hud;
-    if (posicao) hud.setPosition(posicao);
     try {
+      // v2.40.3 — Renderizar ANTES de posicionar: setPosition numa
+      // janela ainda sem elemento faz o núcleo ler `style` de
+      // undefined ("Cannot read properties of undefined (reading
+      // 'style')", reteste ao vivo da v2.40.2 — o HUD não abria nem
+      // pela seleção do token nem pelo botão lateral). A posição
+      // perto do token entra depois que o elemento existe.
       await hud.render(true);
+      if (posicao) hud.setPosition(posicao);
     } catch (err) {
       // Não deixa instância quebrada registrada: o próximo clique
       // tenta de novo do zero (e quem chamou recebe o erro).

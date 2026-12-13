@@ -904,11 +904,6 @@
   margin: 8px 0 4px;
 }
 
-/* Continuação das Perícias na 3ª coluna: alinha com o h2 da 2ª. */
-.shinobi-no-sho.sheet .principal-coluna > h3.principal-continuacao:first-child {
-  margin-top: 4px;
-}
-
 .shinobi-no-sho.sheet .principal .habilidade-list,
 .shinobi-no-sho.sheet .principal .pericia-list,
 .shinobi-no-sho.sheet .principal .social-list {
@@ -2419,13 +2414,6 @@
   box-sizing: border-box;
 }
 
-.shinobi-no-sho.sheet .principal-coluna > h3.principal-continuacao:first-child {
-  display: flex;
-  align-items: center;
-  min-height: 28px;
-  margin: 0 0 5px;
-}
-
 /* Linhas das colunas com altura consistente e elementos centrados:
  * nome flexível, total com largura fixa, Pts/Outro como mini-colunas
  * rótulo-sobre-caixa alinhadas entre linhas e colunas. Altura um
@@ -2513,4 +2501,127 @@
 .shinobi-no-sho.sheet .principal .atributos-tabela .atributo-precisao,
 .shinobi-no-sho.sheet .principal .atributos-tabela .atributo-limite {
   text-align: center;
+}
+
+/* ==========================================================================
+   v2.40.3 — Correção do reteste da v2.40.2 + pedidos do usuário:
+   título "Poderes Comuns" legível, perícias em duas listas sem
+   grupos e linhas bem compactas, bloco funcional no rodapé da
+   Principal (a aba Identidade saiu do sistema).
+   ========================================================================== */
+
+/* Subtítulos de seção (ex.: "PODERES COMUNS" na aba Poderes) com o
+ * mesmo contraste dos títulos de grupo da Principal — antes o h3
+ * herdava cor apagada do tema e sumia sobre o bege. */
+.shinobi-no-sho.sheet .sheet-body h3 {
+  background: var(--ficha-linha);
+  color: var(--ficha-preto);
+  padding: 3px 6px;
+  letter-spacing: 0.06em;
+  line-height: 1.15;
+  box-sizing: border-box;
+}
+
+/* Linhas BEM compactas (pedido do usuário: "faça elas bem
+ * compactas") — perícias, habilidades e sociais no mesmo padrão:
+ * 30px → 24px, botão/campos menores, sem perder legibilidade nem
+ * usabilidade dos inputs. */
+.shinobi-no-sho.sheet .principal .habilidade,
+.shinobi-no-sho.sheet .principal .pericia,
+.shinobi-no-sho.sheet .principal .social {
+  min-height: 24px;
+  gap: 4px;
+  padding: 0 4px;
+}
+
+.shinobi-no-sho.sheet .principal .botao-rolar,
+.shinobi-no-sho.sheet .principal .social button {
+  min-height: 18px;
+  padding: 0 3px;
+  font-size: 0.8rem;
+  line-height: 1.05;
+}
+
+.shinobi-no-sho.sheet .principal .pericia-total strong {
+  font-size: 1rem;
+}
+
+.shinobi-no-sho.sheet .principal .mini {
+  font-size: 0.52rem;
+}
+
+.shinobi-no-sho.sheet .principal .mini input[type="number"] {
+  width: 36px;
+  min-height: 17px;
+  font-size: 0.8rem;
+}
+
+.shinobi-no-sho.sheet .principal .habilidade-list,
+.shinobi-no-sho.sheet .principal .pericia-list,
+.shinobi-no-sho.sheet .principal .social-list {
+  gap: 2px;
+}
+
+/* Rodapé funcional da Principal (tamanho/sensor/dureza manual/
+ * recuperação/evolução/checklist — viviam na aba Identidade). */
+.shinobi-no-sho.sheet .principal-criacao {
+  margin-top: 10px;
+  padding: 6px 8px;
+  border: 1px solid var(--ficha-preto);
+  background: var(--ficha-linha);
+  font-size: 0.8rem;
+}
+
+.shinobi-no-sho.sheet .principal-criacao .campo-linha {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px 14px;
+}
+
+.shinobi-no-sho.sheet .principal-criacao input[type="number"] {
+  width: 52px;
+  min-height: 20px;
+  padding: 0 3px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.shinobi-no-sho.sheet .principal-criacao .ajuda {
+  margin: 4px 0 0;
+}
+
+/* Principal inteira sem rolar em 1360×820 (meta do usuário):
+ * títulos e tabela de atributos um pouco mais baixos, rodapé
+ * funcional enxuto. Estimativa: coluna mais alta ~350px +
+ * linha de pontos ~28px + rodapé ~85px, dentro do corpo útil. */
+.shinobi-no-sho.sheet .principal h2 {
+  min-height: 24px;
+  margin: 8px 0 4px;
+  padding: 2px 6px;
+}
+
+.shinobi-no-sho.sheet .principal-coluna > h2:first-child {
+  margin-top: 0;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela td,
+.shinobi-no-sho.sheet .principal .atributos-tabela tbody th {
+  padding: 1px 3px;
+}
+
+.shinobi-no-sho.sheet .principal .atributos-tabela input[type="number"] {
+  min-height: 20px;
+  padding: 0 2px;
+}
+
+.shinobi-no-sho.sheet .principal .linha-pontos {
+  padding: 2px 8px;
+  margin-bottom: 4px;
+}
+
+.shinobi-no-sho.sheet .principal-criacao {
+  margin-top: 8px;
+  padding: 4px 6px;
+  font-size: 0.75rem;
 }
