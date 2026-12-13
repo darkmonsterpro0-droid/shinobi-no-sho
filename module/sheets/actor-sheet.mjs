@@ -747,25 +747,36 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
   }
 
-  /** v2.40.3 — Criação/evolução/recuperação (viviam na aba
-   * Identidade, removida do sistema a pedido do usuário): o bloco
-   * funcional desceu para o rodapé da Principal. */
+  /** v2.40.3/v2.40.4 — Rodapé mínimo da Principal: Estudante da
+   * Academia, EXP (só com a regra opcional do mundo ligada) e
+   * recuperação. A validação da criação e o texto de evolução
+   * saíram da ficha a pedido do usuário ("as condições para a
+   * ficha estar certa não precisam estar 100% na ficha") — a
+   * lógica de validarCriacao() continua no ator e os avisos de
+   * arrastar do compêndio/pré-requisitos continuam nos seus
+   * momentos; a linha de pontos restantes da Principal continua. */
   _prepararCriacao(context) {
     const sys = this.actor.system;
-    context.validacaoCriacao = typeof this.actor.validarCriacao === "function"
-      ? this.actor.validarCriacao()
-      : { ok: true, avisos: [], checklist: [] };
-    const ncAtual = sys.nivel ?? 4;
-    context.evolucaoProximoNC = typeof this.actor.evolucaoPara === "function"
-      ? this.actor.evolucaoPara(ncAtual + 1)
-      : null;
     const cfg = sys.configuracoes ?? {};
+    context.expAtiva = typeof this.actor.opcaoAtiva === "function"
+      ? this.actor.opcaoAtiva("experienciaOpcional") : !!cfg.experienciaOpcional;
     context.opcoesRecuperacao = OPCOES_RECUPERACAO_ACELERADA.map((o) => {
       const v = recuperacaoAceleradaValores(sys.nivel ?? 4, sys.atributos?.vig?.valor ?? 0, sys.atributos?.esp?.valor ?? 0, o.opcao);
       return { ...o, vitalidade: v?.vitalidade ?? 0, chakra: v?.chakra ?? 0 };
     });
     context.recuperacaoAtiva = typeof this.actor.opcaoAtiva === "function"
       ? this.actor.opcaoAtiva("recuperacaoAcelerada") : !!cfg.recuperacaoAcelerada;
+    // v2.40.4 — Recuperação natural sempre visível na faixa do
+    // rodapé (o reteste não achou "recupera" na Principal: a
+    // Recuperação Acelerada é regra opcional, GAS p. 98, e só
+    // aparece com a opção ligada — igual antes da v2.40.3, na aba
+    // Identidade). A natural é regra de todos: noite ≥ 8 h
+    // recupera Vitalidade 10 + 2× Vigor e Chakra 5 + 2× Espírito
+    // (LB p. 259–260, mesma conta de descansar() em documents.mjs).
+    context.recuperacaoNatural = {
+      vitalidade: 10 + 2 * (sys.atributos?.vig?.valor ?? 0),
+      chakra: 5 + 2 * (sys.atributos?.esp?.valor ?? 0)
+    };
   }
 
   /** Aba Principal: Atributos, Habilidades, Perícias e Sociais

@@ -128,8 +128,12 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
         ultimoDanoRecebido: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
         /**
          * Sensor (aptidão Sensor, LB p. 56–83): dá a localização exata
-         * e ignora camuflagem (LB p. 273). A planilha traz "NÃO SENSOR"
-         * — false por padrão. Sem efeito automático (TODO).
+         * e ignora camuflagem (LB p. 273). v2.40.4 — checkbox removido
+         * da ficha (pedido do usuário): sensor deriva da posse da
+         * aptidão/efeito (recursosEspeciaisAutomaticos/temSensor). O
+         * campo fica no schema, oculto e sem leitor, para o
+         * incremento futuro de visões extras (TODO: visão às cegas
+         * de sensor passivo etc., tipo D&D no Foundry).
          */
         sensor: new fields.BooleanField({ required: true, initial: false })
       }),
@@ -555,9 +559,10 @@ export class ShinobiData extends BaseActorData {
       // ativo manual sem o item: mantém o máx. manual (planilha,
       // "Corações do Jiongu 0").
     }
-    // Sensor: talento "Sensor" (LB p. 56–83) ativa sozinho; a caixa
-    // manual continua como override.
-    const sensorAtivo = (this.recursos?.sensor ?? false) || recAuto.sensor;
+    // Sensor: talento "Sensor" (LB p. 56–83) ativa sozinho pela
+    // posse (v2.40.4 — sem caixa manual na ficha; o campo do schema
+    // fica oculto para as visões extras futuras).
+    const sensorAtivo = recAuto.sensor;
     // Regra clã OU hijutsu (LB p. 29): personagem de clã não pode
     // comprar Hijutsus; sem clã, no máximo 1 tipo de hijutsu, salvo
     // se a regra do hijutsu permitir (ex.: Hachimon, Senjutsu). Só

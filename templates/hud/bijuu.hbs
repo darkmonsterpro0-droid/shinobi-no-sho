@@ -2,6 +2,8 @@
 {{!-- O catálogo vive no config (PODERES_BIJUU) e na TABELA-REGRAS.md — aqui só os botões. --}}
 {{!-- Regras: GAS p. 99–108 (poderes das Bijuus para não-Jinchuurikis, regra opcional). --}}
 {{!-- v2.14.0 — a parte só existe quando o personagem tem poderes de Bijuu (S1); o aviso de toggle desligado fica DENTRO, porque só faz sentido com poderes presentes. --}}
+{{!-- v2.40.4 — raiz única sempre renderizada: o ApplicationV2 exige UM elemento-raiz por part; sem o invólucro, a condição falsa renderizava zero elementos e o HUD não abria (erro "must render a single HTML element"). display:contents = sem efeito visual. --}}
+<div class="hud-parte">
 {{#if bijuu.length}}
 <section class="hud-bijuu" aria-label="{{localize "SHINOBI.Hud.Bijuu"}}">
   <h2>{{localize "SHINOBI.Hud.Bijuu"}}</h2>
@@ -38,3 +40,4 @@
   {{/each}}
 </section>
 {{/if}}
+</div>

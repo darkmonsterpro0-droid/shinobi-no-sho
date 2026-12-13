@@ -3651,10 +3651,13 @@ export class ShinobiActor extends Actor {
     }));
   }
 
-  /** Sensor ativo: talento "Sensor" (LB p. 56–83) ou caixa manual. */
+  /** Sensor ativo: derivado da posse da aptidão/efeito Sensor
+   * (LB p. 56–83). v2.40.4 — a caixa manual saiu da ficha (pedido
+   * do usuário): quem é sensor fica registrado ao adquirir algum
+   * sensor; o campo system.recursos.sensor fica no schema, oculto,
+   * para o incremento futuro de visões extras. */
   temSensor() {
-    return (this.system.recursos?.sensor ?? false)
-      || recursosEspeciaisAutomaticos(this.items ?? [], "").sensor;
+    return recursosEspeciaisAutomaticos(this.items ?? [], "").sensor;
   }
 
   /* v2.26.2 — validarConfiguracoes() saiu com a aba Configurações:

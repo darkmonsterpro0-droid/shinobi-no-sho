@@ -1,6 +1,8 @@
 {{!-- templates/hud/aptidoes.hbs — parte "aptidoes" do HUD: só as aptidões DE COMBATE do personagem --}}
 {{!-- A mecânica completa vive na ficha/item — aqui só o uso em combate (efeito + valor). --}}
 {{!-- v2.14.0 — a parte só existe quando o personagem tem aptidões de combate: sem elas, era só título + aviso "nenhuma aptidão" (S1). --}}
+{{!-- v2.40.4 — raiz única sempre renderizada: o ApplicationV2 exige UM elemento-raiz por part; sem o invólucro, a condição falsa renderizava zero elementos e o HUD não abria (erro "must render a single HTML element"). display:contents = sem efeito visual. --}}
+<div class="hud-parte">
 {{#if aptidoes.length}}
 <section class="hud-aptidoes" aria-label="{{localize "SHINOBI.Hud.Aptidoes"}}">
   <h2>{{localize "SHINOBI.Hud.Aptidoes"}}</h2>
@@ -16,3 +18,4 @@
     <p class="ajuda">{{localize "SHINOBI.Hud.AptidoesNota"}}</p>
 </section>
 {{/if}}
+</div>

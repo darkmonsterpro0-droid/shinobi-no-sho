@@ -49,6 +49,21 @@
         <label>{{localize "SHINOBI.Patente"}}
           <input name="system.identidade.patente" type="text" value="{{system.identidade.patente}}" list="lista-patentes" placeholder="{{patentePlaceholder}}" />
         </label>
+        {{!-- v2.40.4 — Tamanho no sempre visível (pedido do usuário; saiu do rodapé da Principal). Select compacto com os tamanhos do livro (LB p. 271–272); o valor continua em system.tamanho. --}}
+        <label>{{localize "SHINOBI.Tamanho"}}
+          <select name="system.tamanho" aria-label="{{localize "SHINOBI.Tamanho"}}">
+            <option value="Minúsculo" {{#if (eq system.tamanho "Minúsculo")}}selected{{/if}}>Minúsculo</option>
+            <option value="Diminuto" {{#if (eq system.tamanho "Diminuto")}}selected{{/if}}>Diminuto</option>
+            <option value="Miúdo" {{#if (eq system.tamanho "Miúdo")}}selected{{/if}}>Miúdo</option>
+            <option value="Pequeno" {{#if (eq system.tamanho "Pequeno")}}selected{{/if}}>Pequeno</option>
+            <option value="Médio" {{#if (eq system.tamanho "Médio")}}selected{{/if}}>Médio</option>
+            <option value="Grande" {{#if (eq system.tamanho "Grande")}}selected{{/if}}>Grande</option>
+            <option value="Enorme" {{#if (eq system.tamanho "Enorme")}}selected{{/if}}>Enorme</option>
+            <option value="Imenso" {{#if (eq system.tamanho "Imenso")}}selected{{/if}}>Imenso</option>
+            <option value="Colossal" {{#if (eq system.tamanho "Colossal")}}selected{{/if}}>Colossal</option>
+            <option value="Incrível" {{#if (eq system.tamanho "Incrível")}}selected{{/if}}>Incrível</option>
+          </select>
+        </label>
         <label>{{localize "SHINOBI.Nivel"}} (NC)
           {{!-- v2.26.2 — só o mestre edita o NC (input desabilitado para não-mestres; o bloqueio vive em _preUpdate). Subir o NC concede os pontos da tabela de evolução (LB p. 31–32). --}}
           <input name="system.nivel" type="number" min="1" step="1" value="{{system.nivel}}" {{#unless isGM}}disabled{{/unless}} />
@@ -132,8 +147,8 @@
       {{#each habilidadesResumo as |hab|}}
       <span class="combate-chip" title="{{hab.nome}}"><span class="combate-chip-nome">{{hab.abrev}}</span><strong>{{hab.valor}}</strong></span>
       {{/each}}
-      {{!-- v2.40.3 — Dureza sempre visível (pedido do usuário; a aba Identidade saiu). Valor efetivo (maior entre derivada e manual); a conta e o campo manual ficam no rodapé da Principal. --}}
-      <span class="combate-chip" title="{{localize "SHINOBI.Dureza"}}{{#if durezaChip.derivada}} (derivada {{durezaChip.derivada}} · manual {{durezaChip.manual}}){{/if}}"><span class="combate-chip-nome">{{localize "SHINOBI.Dureza"}}</span><strong>{{durezaChip.valor}}</strong></span>
+      {{!-- v2.40.3/v2.40.4 — Dureza sempre visível (pedido do usuário). Valor efetivo (maior entre derivada e manual); a dureza manual virou campo pequeno editável no próprio chip (saiu do rodapé da Principal). Marionete: só o valor derivado dela, sem campo manual. --}}
+      <span class="combate-chip combate-chip-dureza" title="{{localize "SHINOBI.Dureza"}}{{#if durezaChip.derivada}} (derivada {{durezaChip.derivada}} · manual {{durezaChip.manual}}){{/if}}"><span class="combate-chip-nome">{{localize "SHINOBI.Dureza"}}</span><strong>{{durezaChip.valor}}</strong>{{#if (ne durezaChip.manual null)}}<label class="dureza-manual"><span class="sr-only">{{localize "SHINOBI.DurezaManual"}}</span><input name="system.recursos.dureza" type="number" min="0" step="1" value="{{system.recursos.dureza}}" aria-label="{{localize "SHINOBI.DurezaManual"}}" title="{{localize "SHINOBI.DurezaManual"}}" /></label>{{/if}}</span>
       {{#if (ne iniciativaBonus null)}}<span class="combate-chip" title="{{localize "SHINOBI.Iniciativa"}} (1d8 + {{iniciativaBonus}})"><span class="combate-chip-nome">{{localize "SHINOBI.Iniciativa"}}</span><strong>{{#if (gte iniciativaBonus 0)}}+{{/if}}{{iniciativaBonus}}</strong></span>{{/if}}
       {{#if (ne deslocamento null)}}<span class="combate-chip" title="{{localize "SHINOBI.Deslocamento"}}"><span class="combate-chip-nome">{{localize "SHINOBI.Deslocamento"}}</span><strong>{{deslocamento}} m</strong></span>{{/if}}
     </div>

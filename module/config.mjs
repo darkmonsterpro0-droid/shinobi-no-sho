@@ -5475,6 +5475,7 @@ export const REGRAS_OPCIONAIS = [
   { id: "yinYang", nome: "Regras Sociais Yin/Yang", fonte: "GAS p. 90–96", descricao: "Substitui Carisma/Manipulação por Yin/Yang + 11 ações sociais. Pontos sociais = 2 × nível mínimo de atributo (mínimo 2 — Genin NC 4 tem 2 pontos)." },
   { id: "especializacaoCritico", nome: "Especialização de Crítico", fonte: "GAS p. 96", descricao: "Efeitos de crítico por tipo de dano da arma: Corte (Sangrando 1 por cada 4 de dano base), Esmagamento (Sangrando 1 + Ataque Debilitado −1) e Perfuração (Sangrando 1 + Defesa Debilitada −1)." },
   { id: "furtividadeGrupo", nome: "Furtividade em Grupo", fonte: "GAS p. 97", descricao: "Teste de furtividade em equipe: soma das diferenças de cada resultado em relação à Dif; soma ≥ 0 = sucesso do grupo." },
+  { id: "experienciaOpcional", nome: "Regra de Experiência Opcional (EXP)", fonte: "LB p. 32", descricao: "Contagem de EXP de 0 a 100 na ficha; ao completar 100, o mestre aumenta o NC e concede os pontos da tabela de evolução, e a contagem zera. Desligado por padrão — o campo EXP só aparece na ficha com esta opção ligada." },
   { id: "recuperacaoAcelerada", nome: "Recuperação Acelerada", fonte: "GAS p. 98", descricao: "A cada troca de cena o narrador declara uma das 3 recuperações para todos os envolvidos na cena (2× NC; 2× Vig/Esp; ou 10 + 2× Vig / 5 + 2× Esp)." },
   { id: "pontosKamiArte", nome: "Pontos Kami = 3 × Arte (variante)", fonte: "H1 p. 57–61", descricao: "Variante opcional do Kamijutsu: Pontos Kami = 3 × Arte em vez de 3 × Espírito. O padrão do sistema é 3 × Espírito." },
   { id: "poderesBijuu", nome: "Poderes das Bijuus para não-Jinchuurikis", fonte: "GAS p. 99–108", descricao: "Regra opcional: personagens não Jinchuurikis podem comprar os 5 poderes das Bijuus (Aoi Katon, Sanbi Suiton, Yonbi Youton, Gobi Futton, Rokubi Suiton), com acesso às aptidões do Tensai (Genialidade). Desligado por padrão." }
@@ -5765,8 +5766,11 @@ export function ativacoesDaTabela(tabela, ctx = {}) {
  *   ainda não comprou o 1º ponto do poder.
  * - Jiongu: hijutsu Jiongu (H2 p. 53–57); o nível do item define os
  *   espaços de coração (espacosCoracaoJiongu).
- * - Sensor: talento "Sensor" (LB p. 56–83) — antes era só a caixa
- *   manual `system.recursos.sensor`.
+ * - Sensor: talento "Sensor" (LB p. 56–83). v2.40.4 — a caixa
+ *   manual `system.recursos.sensor` saiu da ficha (pedido do
+ *   usuário): sensor é derivado da posse da aptidão/efeito; o
+ *   campo fica no schema, oculto, para o incremento futuro de
+ *   visões extras (tipo visão às cegas).
  * Função pura sobre itens simples {type, name, system} — testável
  * sem Foundry.
  * @param {Array} itens Itens do ator (type/name/system).

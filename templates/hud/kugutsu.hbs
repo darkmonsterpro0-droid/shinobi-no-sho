@@ -1,6 +1,8 @@
 {{!-- templates/hud/kugutsu.hbs — parte "kugutsu" do HUD: só o uso em combate --}}
 {{!-- A ficha da marionete (ator tipo "marionete") e o catálogo de dispositivos vivem na ficha — aqui só os botões. --}}
 {{!-- Regras: H2 p. 85–103 (conectar fios, alcances, absorção, dano, dispositivos, Kurohigi, Akahigi, Hitokugutsu). --}}
+{{!-- v2.40.4 — raiz única sempre renderizada: o ApplicationV2 exige UM elemento-raiz por part; sem o invólucro, a condição falsa renderizava zero elementos e o HUD não abria (erro "must render a single HTML element"). display:contents = sem efeito visual. --}}
+<div class="hud-parte">
 {{#if kugutsu}}
 <section class="hud-kugutsu" aria-label="{{localize "SHINOBI.Hud.Kugutsu"}}">
   <h2>{{localize "SHINOBI.Hud.Kugutsu"}}</h2>
@@ -34,3 +36,4 @@
   {{/unless}}
 </section>
 {{/if}}
+</div>

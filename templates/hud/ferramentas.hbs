@@ -2,6 +2,8 @@
 {{!-- O catálogo vive na ficha (aba Equipamentos) — aqui só o uso em combate (alcance/ação efetivos + botões). --}}
 {{!-- Regras: GAS p. 59–60 e p. 70 (ferramentas), GAS p. 23–30 (Arremessador, Utilitarista Rápido, Arremessador Eficiente), LB p. 130, 134–135 (Fumaça, Tarja). --}}
 {{!-- v2.14.0 — a parte só existe quando o personagem tem ferramentas (S1). --}}
+{{!-- v2.40.4 — raiz única sempre renderizada: o ApplicationV2 exige UM elemento-raiz por part; sem o invólucro, a condição falsa renderizava zero elementos e o HUD não abria (erro "must render a single HTML element"). display:contents = sem efeito visual. --}}
+<div class="hud-parte">
 {{#if ferramentas.length}}
 {{!-- v2.18.0 — seção "Utilitários": ferramentas e itens utilitários do personagem, com botões de usar. O veto da Investida depende da ação efetiva de cada ferramenta. --}}
 <section class="hud-ferramentas" aria-label="{{localize "SHINOBI.Hud.Utilitarios"}}">
@@ -31,3 +33,4 @@
     </ul>
 </section>
 {{/if}}
+</div>

@@ -2,6 +2,8 @@
 {{!-- O catálogo vive na ficha (aba Equipamentos) — aqui só o uso em combate (estado + botões). --}}
 {{!-- Regras: GAS p. 56–58 (disparo, recarga, Falha de Pólvora, reparo) e GAS p. 13–15 (Saika Ikki). --}}
 {{!-- v2.14.0 — a parte só existe quando o personagem tem armas de fogo (S1). --}}
+{{!-- v2.40.4 — raiz única sempre renderizada: o ApplicationV2 exige UM elemento-raiz por part; sem o invólucro, a condição falsa renderizava zero elementos e o HUD não abria (erro "must render a single HTML element"). display:contents = sem efeito visual. --}}
+<div class="hud-parte">
 {{#if armasFogo.length}}
 <section class="hud-armas-fogo" aria-label="{{localize "SHINOBI.Hud.ArmasFogo"}}">
   <h2>{{localize "SHINOBI.Hud.ArmasFogo"}}</h2>
@@ -41,3 +43,4 @@
     <p class="ajuda">{{localize "SHINOBI.Hud.FalhaPolvoraNota"}}</p>
 </section>
 {{/if}}
+</div>

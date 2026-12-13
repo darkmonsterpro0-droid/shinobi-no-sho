@@ -39,7 +39,7 @@
       "talento": {}
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.40.3/shinobi-no-sho-v2.40.3.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v2.40.4/shinobi-no-sho-v2.40.4.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -70,7 +70,7 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "2.40.3",
+  "version": "2.40.4",
   "relationships": {
     "requires": [
       {

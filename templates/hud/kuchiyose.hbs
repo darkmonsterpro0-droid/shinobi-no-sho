@@ -2,6 +2,8 @@
 {{!-- O catálogo de espécies vive em config.mjs (ESPECIES_KUCHIYOSE) e na ficha — aqui só os botões. --}}
 {{!-- Regras: LB p. 224–232 (poder, NC máx., custo, usos por cena, ficha da criatura), LB p. 269 (Comandar Parceiro), GAS p. 46–47 (listas atualizadas), H1 p. 8–10 e p. 69–71, H2 p. 8–9, 27–28, 35–37, 80–85, 106–107. --}}
 {{!-- v2.22.0 — Divisão Animal (H1 p. 69): o Cachorro Quimera com Vitalidade 0 se divide em duas cópias 1 categoria menores. --}}
+{{!-- v2.40.4 — raiz única sempre renderizada: o ApplicationV2 exige UM elemento-raiz por part; sem o invólucro, a condição falsa renderizava zero elementos e o HUD não abria (erro "must render a single HTML element"). display:contents = sem efeito visual. --}}
+<div class="hud-parte">
 {{#if divisaoAnimal.podeDividir}}
 {{!-- v2.28.0 — a seção da Divisão Animal tinha o mesmo h2 "Kuchiyose" da seção abaixo; agora tem h2 próprio. --}}
 <section class="hud-kuchiyose" aria-label="Divisão Animal">
@@ -37,3 +39,4 @@
   <p class="ajuda">{{localize "SHINOBI.Hud.ComandarParceiroNota"}}</p>
 </section>
 {{/if}}
+</div>

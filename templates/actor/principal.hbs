@@ -152,31 +152,23 @@
       </div>
     </div>
 
-    {{!-- v2.40.3 — Bloco funcional que vivia na aba Identidade
-      (removida do sistema a pedido do usuário): tamanho, sensor,
-      dureza manual (a conta do chip do cabeçalho), recuperação
-      acelerada, evolução/EXP e checklist de criação. Compacto, em
-      largura total, no rodapé da Principal. --}}
+    {{!-- v2.40.4 — Rodapé mínimo da Principal (pedidos do usuário):
+      a validação da criação e o texto de evolução saíram da ficha
+      (a lógica de validarCriacao() continua no ator e os avisos de
+      arrastar/pré-requisito continuam nos seus momentos); Tamanho e
+      Dureza (manual) foram para o cabeçalho sempre visível; o
+      checkbox Sensor saiu (sensor deriva da aptidão Sensor — visões
+      extras são incremento futuro). Fica só o funcional compacto:
+      Estudante da Academia, EXP (só com a regra opcional do mundo
+      ligada) e recuperação. --}}
     <div class="principal-criacao">
-      <div class="campo-linha">
-        <label>{{localize "SHINOBI.Tamanho"}}
-          <input name="system.tamanho" type="text" value="{{system.tamanho}}" list="lista-tamanhos" />
-        </label>
-        <datalist id="lista-tamanhos">
-          <option value="Minúsculo"></option><option value="Diminuto"></option><option value="Miúdo"></option><option value="Pequeno"></option><option value="Médio"></option><option value="Grande"></option><option value="Enorme"></option><option value="Imenso"></option><option value="Colossal"></option><option value="Incrível"></option>
-        </datalist>
-        <label>{{localize "SHINOBI.DurezaManual"}}
-          <input name="system.recursos.dureza" type="number" min="0" step="1" value="{{system.recursos.dureza}}" />
-        </label>
-        <label>
-          <input name="system.recursos.sensor" type="checkbox" {{checked system.recursos.sensor}} />
-          {{localize "SHINOBI.Sensor"}}
-        </label>
-        <label>
+      <div class="campo-linha rodape-faixa">
+        <label title="{{localize "SHINOBI.Criacao.EstudanteAcademia"}}">
           <input name="system.criacao.estudanteAcademia" type="checkbox" {{checked system.criacao.estudanteAcademia}} />
-          {{localize "SHINOBI.Criacao.EstudanteAcademia"}}
+          {{localize "SHINOBI.Criacao.EstudanteAcademiaCurto"}}
         </label>
-        <label>{{localize "SHINOBI.Criacao.Exp"}}
+        {{#if expAtiva}}
+        <label title="{{localize "SHINOBI.Criacao.Exp"}}">{{localize "SHINOBI.Criacao.ExpCurto"}}
           <input name="system.criacao.exp" type="number" min="0" max="100" step="0.1" value="{{system.criacao.exp}}" />
         </label>
         {{#if (gte system.criacao.exp 100)}}
@@ -184,30 +176,14 @@
         <button type="button" data-action="evoluirPorExp">{{localize "SHINOBI.Criacao.EvoluirPorExp"}}</button>
         {{/if}}
         {{/if}}
-      </div>
-      {{#if evolucaoProximoNC}}
-      <p class="ajuda">{{localize "SHINOBI.Criacao.Evolucao"}}: NC {{evolucaoProximoNC.ncAntigo}} → NC {{evolucaoProximoNC.ncNovo}}: {{localize "SHINOBI.Atributos"}} +{{evolucaoProximoNC.atributos}} · {{localize "SHINOBI.Pericias"}} +{{evolucaoProximoNC.pericias}} · {{localize "SHINOBI.Poderes"}} +{{evolucaoProximoNC.poderes}} · {{localize "SHINOBI.Sociais"}} +{{evolucaoProximoNC.sociais}} (LB p. 31–32).</p>
-      {{/if}}
-      {{#if recuperacaoAtiva}}
-      <div class="campo-linha">
-        <strong>{{localize "SHINOBI.Config.RecuperacaoAcelerada"}}</strong>
+        {{/if}}
+        <span class="recuperacao-natural" title="{{localize "SHINOBI.RecuperacaoNaturalNota"}}">{{localize "SHINOBI.RecuperacaoNatural"}}: <strong>+{{recuperacaoNatural.vitalidade}} {{localize "SHINOBI.Vitalidade"}}</strong> · <strong>+{{recuperacaoNatural.chakra}} {{localize "SHINOBI.Chakra"}}</strong></span>
+        {{#if recuperacaoAtiva}}
+        <span class="recuperacao-acelerada"><strong>{{localize "SHINOBI.Config.RecuperacaoAcelerada"}}</strong>
         {{#each opcoesRecuperacao as |o|}}
-        <span><button type="button" data-action="recuperacaoAcelerada" data-opcao="{{o.opcao}}">{{localize "SHINOBI.Config.RecuperacaoOpcao"}} {{o.opcao}}</button>
-        {{o.descricao}} — <strong>+{{o.vitalidade}} {{localize "SHINOBI.Vitalidade"}}</strong>, <strong>+{{o.chakra}} {{localize "SHINOBI.Chakra"}}</strong></span>
-        {{/each}}
+        <button type="button" data-action="recuperacaoAcelerada" data-opcao="{{o.opcao}}" title="{{o.descricao}} — +{{o.vitalidade}} {{localize "SHINOBI.Vitalidade"}}, +{{o.chakra}} {{localize "SHINOBI.Chakra"}}">{{localize "SHINOBI.Config.RecuperacaoOpcao"}} {{o.opcao}} (+{{o.vitalidade}}/{{o.chakra}})</button>
+        {{/each}}</span>
+        {{/if}}
       </div>
-      {{/if}}
-      {{#if validacaoCriacao}}
-      <div class="campo-linha criacao-checklist">
-        <strong>{{localize "SHINOBI.Criacao.Checklist"}}</strong>
-        {{#each validacaoCriacao.checklist as |c|}}
-        <span>{{#if c.ok}}✓{{else}}✗{{/if}} {{c.texto}}{{#if c.nota}} — {{c.nota}}{{/if}}</span>
-        {{/each}}
-      </div>
-      {{#unless validacaoCriacao.ok}}
-      <p class="ajuda">{{localize "SHINOBI.Criacao.Avisos"}}:
-        {{#each validacaoCriacao.avisos as |a|}}{{a}} {{/each}}</p>
-      {{/unless}}
-      {{/if}}
     </div>
   </section>
