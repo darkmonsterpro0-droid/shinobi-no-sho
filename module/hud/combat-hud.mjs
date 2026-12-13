@@ -105,7 +105,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { CONDICOES, ACOES_TURNO, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitoComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, categoriasAcaoManobra, manobraNoHud, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { CONDICOES, ACOES_TURNO, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, efeitoComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, categoriasAcaoManobra, manobraNoHud, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -268,6 +268,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // v2.22.0 — Efeitos de tamanho com uso no HUD (Baika, Jiton II,
       // Jinton, Kibaku Nendo — LB p. 151–153; H2 p. 67–69, 73–74, 76–80).
       usarEfeitoTamanho: CombatHud.#onUsarEfeitoTamanho,
+      usarEfeitoClaHijutsu: CombatHud.#onUsarEfeitoClaHijutsu,
       dividirCachorro: CombatHud.#onDividirCachorro,
       fechar: CombatHud.#onFechar
     }
@@ -928,7 +929,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // Pontos Kami (H1 p. 59–61) — cada um vira um botão "Usar (N PK)".
       const nivelItem = i.system.nivel ?? 1;
       const efeitos = hijutsu
-        ? efeitosDoItemHijutsu(i.name).filter((e) => (e.acao ?? "") !== "Item").map((e) => ({
+        ? efeitosDoItemHijutsu(i.name)
+          .filter((e) => (e.acao ?? "") !== "Item" && efeitoClaHijutsuVisivel(e, posseClaHijutsu(actor)))
+          .map((e) => ({
             id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
             custoChakra: e.custoChakra, fonte: e.fonte,
             // v2.26.0 — emblema do clã nas aptidões de clã (Uchiha/Uzumaki).
@@ -937,7 +940,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
             custosPk: (e.custosPk ?? []).map((s) => ({ id: s.id, nome: s.nome, custoPk: s.custoPk, acao: s.acao })),
             // v2.22.0 — Efeitos de tamanho com uso no HUD (Baika,
             // Jiton II, Jinton, Kibaku Nendo).
-            botaoTamanho: ["nikudanSensha", "bunbunBaika", "choudanBakugeki", "membrosDeFerro", "golemDePedra", "montaria"].includes(e.id)
+            botaoTamanho: ["nikudanSensha", "bunbunBaika", "choudanBakugeki", "membrosDeFerro", "golemDePedra", "montaria"].includes(e.id),
+            // v2.45.0 — poder/técnica possuída rola daqui (mesmo fluxo
+            // da aba Poderes); aptidão restrita é só informação.
+            rolavel: (e.acao ?? "") !== "Aptidão"
           }))
         : [];
       const semChakra = (this.queimarCalorias && temCorpulencia) ? (vitalidadeAtual < 2 * custo) : (chakraAtual < custo);
@@ -950,6 +956,28 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       ...(actor?.items.filter((i) => i.type === "jutsu" && !(i.system?.poderId ?? "")) ?? []).map((i) => listarPoder(i, false)),
       ...(actor?.items.filter((i) => i.type === "hijutsu") ?? []).map((i) => listarPoder(i, true))
     ];
+    // v2.45.0 — Técnicas do clã possuídas no HUD (ex.: par do
+    // Mangekyou + Susanoo, LB p. 183): grupo do clã com só os poderes
+    // visíveis/possuídos, roláveis pelo mesmo fluxo da aba Poderes.
+    const claNomeHud = (sys?.identidade?.cla ?? "").trim();
+    if (claNomeHud) {
+      const posseHud = posseClaHijutsu(actor);
+      const efeitosClaHud = efeitosDeCla(claNomeHud)
+        .filter((e) => (e.acao ?? "") !== "Item" && (e.acao ?? "") !== "Aptidão"
+          && efeitoClaHijutsuVisivel(e, posseHud))
+        .map((e) => ({
+          id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
+          custoChakra: e.custoChakra, fonte: e.fonte, img: e.img ?? null,
+          acima: false, custosPk: [], botaoTamanho: false, rolavel: true
+        }));
+      if (efeitosClaHud.length) {
+        context.jutsus.push({
+          id: "cla", name: claNomeHud, custoChakra: 0, custoVitalidade: 0,
+          semChakra: false, hijutsu: true, exigeSelos: true, nivel: null,
+          efeitoId: "", meteoros: false, efeitos: efeitosClaHud
+        });
+      }
+    }
     // v2.2.0 — Confronto de Elementos (LB p. 90): só os 5 elementos
     // básicos entram no ciclo (Ninpou fica fora — neutro).
     context.elementosConfronto = ELEMENTOS.filter((e) => ELEMENTOS_BASICOS.includes(e.id));
@@ -1849,6 +1877,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const res = await actor.usarEfeitoTamanho(target.dataset.efeitoId ?? "");
     if (!res?.ok) ui.notifications.warn(res?.motivo ?? "Não foi possível usar o efeito.");
     this.render({ parts: ["recursos", "poderes", "modos", "ataques"] });
+  }
+
+  /** v2.45.0 — Poder/técnica de clã/hijutsu possuída (poderes.hbs):
+   * mesmo fluxo da aba Poderes (usarEfeitoClaHijutsu, com gate de
+   * posse/par do Mangekyou). */
+  static async #onUsarEfeitoClaHijutsu(event, target) {
+    const actor = this.actor;
+    if (!actor) return;
+    const res = await actor.usarEfeitoClaHijutsu(target.dataset.efeitoId ?? "");
+    if (!res?.ok) ui.notifications.warn(res?.motivo ?? "Não foi possível usar o efeito.");
+    this.render({ parts: ["recursos", "poderes"] });
   }
 
   /**

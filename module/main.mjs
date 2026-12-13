@@ -100,6 +100,17 @@ Hooks.once("init", () => {
     if (!data.img || data.img === "icons/svg/mystery-man.svg") {
       data.img = "systems/shinobi-no-sho/assets/retrato-padrao.svg";
     }
+    // v2.45.0 — Ator novo não é legado de clã/hijutsu: só vê aptidões
+    // restritas que possuir (item talento). Ator existente mantém o
+    // initial legado=true do schema (nada possuído some). Criação com
+    // dados completos (compêndio/importação com itens ou clã) também
+    // não é tocada — só a ficha nova vazia nasce não-legado.
+    const sys = data.system ?? {};
+    const vazio = !(data.items?.length) && !(sys.identidade?.cla ?? "").trim()
+      && sys.claHijutsu?.legado === undefined;
+    if (vazio) {
+      data.system = { ...sys, claHijutsu: { ...(sys.claHijutsu ?? {}), legado: false } };
+    }
   });
 
   // v2.41.0 (bloco 1) — Item criado sem imagem (ou com o genérico de

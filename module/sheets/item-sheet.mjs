@@ -31,7 +31,7 @@ import {
   poderComumPorId, efeitoComumPorId, custoChakraEfeito, rankPorNivel,
   JUTSUS_BASICOS, HIJUTSU_DETALHES, ESPECIES_KUCHIYOSE,
   RECURSOS_ESPECIAIS, efeitosDoItemHijutsu, efeitosDeCla,
-  chaveCla, EMBLEMA_CLA
+  chaveCla, EMBLEMA_CLA, PARES_MANGEKYOU, parMangekyouPorId
 } from "../config.mjs";
 import { resolverSubtipoItem, iconeReservaSubtipo, CATEGORIAS_ARMA } from "../item-subtipo.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
@@ -58,6 +58,33 @@ const opcoes = (valores, atual) => {
   });
 };
 const juntar = (partes) => partes.filter((p) => texto(p)).join(" · ");
+
+/** v2.45.0 — Configuração do Mangekyou na ficha da aptidão: par de
+ * técnicas escolhido (LB p. 183), gravado no ator
+ * (system.claHijutsu.parMangekyou). Sem ator, só leitura da regra. */
+function configMangekyou(actor) {
+  const atual = actor?.system?.claHijutsu?.parMangekyou ?? "";
+  return {
+    parAtual: atual,
+    parNome: parMangekyouPorId(atual)?.nome ?? "",
+    temActor: !!actor,
+    opcoes: opcoes([{ valor: "", rotulo: "— escolher o par (LB p. 183) —" },
+      ...PARES_MANGEKYOU.map((p) => ({ valor: p.id, rotulo: p.nome }))], atual)
+  };
+}
+const ehMangekyou = (id, nome) => id === "mangekyouSharingan"
+  || id === "eienNoMangekyouSharingan" || /mangekyou/i.test(nome ?? "");
+/** Listener do seletor do par (ficha de item e de efeito). */
+function ligarSeletorParMangekyou(sheet, actor) {
+  for (const seletor of sheet.element?.querySelectorAll("[data-par-mangekyou]") ?? []) {
+    if (seletor.dataset.snsParLigado) continue;
+    seletor.dataset.snsParLigado = "1";
+    seletor.addEventListener("change", async () => {
+      if (actor) await actor.update({ "system.claHijutsu.parMangekyou": seletor.value });
+      sheet.render();
+    });
+  }
+}
 
 /** Cadeia do Sharingan (LB p. 180–184): aptidões em cadeia, não poder. */
 const CADEIA_SHARINGAN = ["sharinganNv1", "nidanSharingan", "sandanSharingan", "mangekyouSharingan", "eienNoMangekyouSharingan"];
@@ -224,6 +251,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true } = {}) 
     }
     ficha.nivel2Texto = det?.nivel2 ? textoPreRequisitos(det.nivel2.preRequisitos) : "";
     ficha.evolutiva = !!(det?.nivel2 || det?.nivel3);
+    if (ehMangekyou(texto(sys.aptidaoId), item.name)) ficha.mangekyou = configMangekyou(actor);
     ficha.custoPP = sys.gratuita ? 0 : 2;
     ficha.custoPPTooltip = sys.gratuita
       ? "Uma das 3 aptidões gratuitas da criação (LB p. 20). A conta de PP da ficha é pelo total de aptidões (3 gratuitas; demais 2 PP — LB p. 56), não por esta marcação."
@@ -434,6 +462,7 @@ export function contextoEfeitoRestrito(efeito, { actor = null, origemTipo = "hij
     custoPP: ehAptidao ? 2 : null,
     custoPPTooltip: "Aptidões de clã/hijutsu: 2 PP por aptidão adicional (LB p. 55); só a primeira pode ser gratuita na criação quando o livro diz (ex.: Sharingan). A conta de PP da ficha ainda não cobra aptidões derivadas (TODO registrado)."
   };
+  if (ehMangekyou(efeito?.id ?? "", efeito?.nome)) ficha.mangekyou = configMangekyou(actor);
   // Sharingan em cadeia (LB p. 180–184): estágio atual e próximo.
   const idx = CADEIA_SHARINGAN.indexOf(efeito?.id ?? "");
   if (idx >= 0) {
@@ -584,6 +613,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   _onRender(context, options) {
     super._onRender?.(context, options);
     limparCorpoAntigo(this, this._subtipo());
+    ligarSeletorParMangekyou(this, this._ator());
     // Nome com salvamento próprio no change (defesa em profundidade,
     // padrão da ficha do ator): nome vazio nunca vai no patch.
     const inputNome = this.element?.querySelector('.item-nome input[name="name"]');
@@ -731,6 +761,7 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
   _onRender(context, options) {
     super._onRender?.(context, options);
     limparCorpoAntigo(this, this._subtipo());
+    ligarSeletorParMangekyou(this, this._actor);
   }
 
   static async #onUsarEfeito(event, target) {

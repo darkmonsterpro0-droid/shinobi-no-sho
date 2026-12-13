@@ -739,7 +739,14 @@
       "TrocarIcone": "Trocar ícone",
       "Usos": "Usos",
       "VestirRemover": "Vestir/remover"
-    }
+    },
+    "MangekyouPar": "Mangekyou Sharingan — par de técnicas",
+    "MangekyouParNota": "Escolha um par de técnicas para os olhos (uma para o direito e uma para o esquerdo); o Susanoo é a terceira técnica, fixa (LB p. 183). Só as técnicas do par aparecem em Poderes e no HUD.",
+    "MangekyouParAtual": "Par escolhido",
+    "RestritasAdquirir": "Adquirir aptidão restrita",
+    "RestritasAdquirirNota": "Aptidões restritas do seu clã/hijutsu ainda não possuídas. Comprar custa 2 PP, ou uma das 3 gratuitas da criação se os pré-requisitos permitirem (LB p. 29, 55–56) — marque gratuita na ficha da aptidão, se for o caso.",
+    "Adquirir": "Adquirir",
+    "Escolher": "escolher"
   },
   "TYPES": {
     "Actor": {

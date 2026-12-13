@@ -1,6 +1,58 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.44.3 — causa-raiz da janela fora da tela: removido `position: relative` da raiz da ficha (diagnostico-janela-v2443.md)
+**Versão:** 2.45.0 — sem aba Clã/Hijutsu: aptidão restrita possuída em Aptidões, técnicas do Mangekyou pelo par escolhido na configuração da aptidão (LB p. 183); faixa superior em foto
+
+### v2.45.0 — sem aba Clã/Hijutsu; Mangekyou pelo par; faixa em foto
+- Decisão do Ricardo (2026-12-13, com prints da aba Uchiha): a aba
+  Clã/Hijutsu saiu — ela não agregava e mostrava ao jogador o
+  catálogo do que ele pode pegar pelo clã. Aba lembrada "cla" cai
+  para a Principal; nenhum dado de ator é apagado.
+- Regras: escolher clã/hijutsu só dá acesso de compra às aptidões e
+  poderes exclusivos, sem custo pela escolha (LB p. 29); aptidão
+  restrita pode ser uma das 3 gratuitas se os pré-requisitos forem
+  alcançáveis por Genin NC 4, senão 2 PP (LB p. 55–56).
+- Aptidão restrita POSSUÍDA = item talento na ficha (comprada/grátis,
+  arrastada ou adquirida no modo Editar da aba Aptidões — seletor só
+  no Editar, PP pela conta de sempre). Possuídas aparecem no grupo
+  Clã/Hijutsu da aba Aptidões e concedem os benefícios como hoje;
+  não possuídas não aparecem no Jogar.
+- Técnicas ligadas a aptidão ficam na configuração da aptidão:
+  Mangekyou escolhe um par — Tsukuyomi e Amaterasu, Kagutsuchi e
+  Amaterasu ou Kamui (curto e longo) — e o Susanoo é a terceira
+  técnica, fixa (LB p. 183; Susanoo p. 192; todas nível 10). Par
+  escolhido na aba Aptidões ou na ficha da aptidão Mangekyou,
+  gravado em system.claHijutsu.parMangekyou; só o par + Susanoo
+  aparecem roláveis em Poderes e no HUD. Generalizado pelo
+  pré-requisito do livro: Mímica ← Nidan (LB p. 181–182), Hipnose ←
+  Sandan (LB p. 182), Hakke ← Tenketsu Byakugan, Suika, Corpulência,
+  Companheiro Animal, Elemento Natural: Terra, Sensibilidade
+  Auditiva, Ritual de Conexão. Poder sem esse gate continua rolável
+  em Poderes de Clã/Hijutsu como hoje — nada possuído some.
+- Migração: ator existente é legado (system.claHijutsu.legado) e
+  mantém tudo que já aparecia, inclusive técnicas do Mangekyou sem
+  par escolhido; ao escolher o par, filtra. Ator novo nasce
+  não-legado e só vê o que possui.
+- O que vivia na aba e continua necessário foi para Aptidões: avisos
+  clã OU hijutsu/Bijuu/Jinchuuriki/Samurai, itens hijutsu possuídos
+  com recurso atrelado, resumos Jinchuuriki/Samurai e recurso do clã.
+  HUD coerente: efeitos filtrados pela posse e técnicas do clã
+  possuídas roláveis no HUD.
+- Faixa superior em FOTO panorâmica gerada/aprovada pelo Ricardo
+  (assets/design/faixa-cabecalho.webp, 2240×280, ~101 KB; sakura,
+  nuvens douradas, emblema, montanha com rostos de pedra e torre,
+  centro livre p/ título) no lugar do desenho SVG — ficha, item e
+  HUD, mesma altura (48px), Principal sem rolar, sem position na
+  raiz da janela (lição v2.44.3).
+- TODO: entradas de aptidão restrita no compêndio (módulo) para
+  arrastar — hoje a aquisição é pelo seletor do modo Editar ou item
+  talento criado pelo mestre.
+- Teste (5 passos): 1) ficha abre sem aba Clã/Hijutsu, Principal sem
+  rolar, faixa em foto legível com Jogar/Editar; 2) Uchiha novo sem
+  itens: Aptidões/Poderes sem catálogo do clã; 3) Editar → adquirir
+  Sharingan/Nidan/Mangekyou: aparecem em Aptidões, Mímica rolável,
+  Hipnose não; 4) escolher par Tsukuyomi/Amaterasu na configuração:
+  Poderes/HUD só com Tsukuyomi, Amaterasu e Susanoo; 5) ator antigo
+  (legado): tudo como antes até escolher o par.
 
 ### v2.44.3 — janela fora da tela / barra lateral empurrada (causa-raiz)
 - A regra do rolo inferior do pergaminho (v2.42.0) declarava

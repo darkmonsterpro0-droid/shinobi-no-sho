@@ -91,4 +91,17 @@
   </div>
   <p class="ajuda">{{localize "SHINOBI.Item.AptidaoRestritaNota"}}</p>
   {{/if}}
+  {{#if ficha.mangekyou}}
+  <h3>{{localize "SHINOBI.MangekyouPar"}}</h3>
+  <p class="ajuda">{{localize "SHINOBI.MangekyouParNota"}}</p>
+  {{#if ficha.mangekyou.temActor}}
+  <label class="item-campo">
+    <span class="item-rotulo">{{localize "SHINOBI.MangekyouPar"}}</span>
+    <select data-par-mangekyou>
+      {{#each ficha.mangekyou.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}
+    </select>
+  </label>
+  {{/if}}
+  {{#if ficha.mangekyou.parNome}}<p class="ajuda">{{localize "SHINOBI.MangekyouParAtual"}}: {{ficha.mangekyou.parNome}} + Susanoo</p>{{/if}}
+  {{/if}}
 </section>

@@ -78,6 +78,20 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
       /** Nível de Campanha (NC). Genin iniciante = NC 4 (LB p. 18, 27). */
       nivel: new fields.NumberField({ required: true, integer: true, initial: 4, min: 1 }),
       /**
+       * v2.45.0 — Posse de clã/hijutsu sem aba própria (decisão do
+       * Ricardo): aptidão restrita possuída = item talento na ficha
+       * (comprada/grátis, LB p. 29, 55–56); aqui só o par de técnicas
+       * do Mangekyou escolhido na configuração da aptidão (LB p. 183)
+       * e a marca de legado. `legado` nasce true no schema para ator
+       * EXISTENTE (campo ausente nos dados salvos) manter tudo que já
+       * aparecia; ator criado a partir da v2.45.0 nasce legado=false
+       * (preCreateActor em main.mjs) e só vê o que possui.
+       */
+      claHijutsu: new fields.SchemaField({
+        legado: new fields.BooleanField({ required: true, initial: true }),
+        parMangekyou: new fields.StringField({ required: true, blank: true, initial: "" })
+      }),
+      /**
        * v2.6.0 — Postura de combate (LB p. 265): "nenhuma" |
        * "defensiva" (Lutar na Defensiva: −3 no ataque corporal, +2
        * Esquiva) | "defesaTotal" (Defesa Total: +3 Esquiva e +3

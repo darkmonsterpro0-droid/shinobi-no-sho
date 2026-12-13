@@ -3138,6 +3138,113 @@ export function efeitosDeCla(nomeCla) {
   return (EFEITOS_CLA[chave] ?? []).map((e) => emblemaEfeitoCla(e, chave));
 }
 
+/**
+ * v2.45.0 — Posse de aptidões restritas e técnicas ligadas a aptidão
+ * (decisão do Ricardo, 2026-12-13: a aba Clã/Hijutsu saiu; não se
+ * mostra ao jogador o catálogo do que ele pode pegar pelo clã).
+ * Regras: escolher clã/hijutsu só dá ACESSO DE COMPRA às aptidões e
+ * poderes exclusivos — a escolha em si não custa pontos (LB p. 29);
+ * aptidão restrita pode ser uma das 3 gratuitas se os pré-requisitos
+ * forem alcançáveis por Genin NC 4, senão custa 2 PP como as demais
+ * aptidões adicionais (LB p. 55–56). Posse = item talento na ficha
+ * (comprado/grátis, arrastado ou adquirido no modo Editar), como já
+ * era com as aptidões restritas de Kugutsu/Saika Ikki. Atores
+ * existentes antes da v2.45.0 são "legado" (system.claHijutsu.legado):
+ * tudo que já aparecia continua aparecendo — nada possuído some.
+ */
+export const PARES_MANGEKYOU = [
+  { id: "tsukuyomi-amaterasu", nome: "Tsukuyomi e Amaterasu", tecnicas: ["tsukuyomi", "amaterasu"], fonte: "LB p. 183" },
+  { id: "kagutsuchi-amaterasu", nome: "Kagutsuchi e Amaterasu", tecnicas: ["kagutsuchi", "amaterasu"], fonte: "LB p. 183" },
+  { id: "kamui", nome: "Kamui (curto e longo alcance)", tecnicas: ["kamui"], fonte: "LB p. 183" }
+];
+/** Técnicas do Mangekyou: o par escolhido + Susanoo, terceira técnica
+ * fixa, aprendida ao atingir os requisitos das outras duas (LB p. 183;
+ * Susanoo p. 192). Todas nível de poder 10 (LB p. 183). */
+export const TECNICAS_MANGEKYOU = ["amaterasu", "kagutsuchi", "kamui", "tsukuyomi", "susanoo"];
+export function parMangekyouPorId(id) {
+  return PARES_MANGEKYOU.find((p) => p.id === id) ?? null;
+}
+export function tecnicasDoParMangekyou(parId) {
+  const par = parMangekyouPorId(parId);
+  return par ? [...par.tecnicas, "susanoo"] : [];
+}
+/**
+ * Técnica que só existe com a aptidão que a concede (pré-requisito do
+ * próprio texto do efeito nos livros): Mímica ← Nidan (LB p. 181–182),
+ * Hipnose ← Sandan/Olhar Hipnótico (LB p. 182), técnicas do Mangekyou
+ * ← Mangekyou + par escolhido (LB p. 183), Hakke ← Tenketsu Byakugan,
+ * Suika, Corpulência, Companheiro Animal, Elemento Natural: Terra,
+ * Sensibilidade Auditiva, Ritual de Conexão e Rinnegan (pré-requisitos
+ * nas descrições catalogadas). Fora deste mapa, o poder possuído
+ * continua rolável como hoje (posse pelo container clã/hijutsu).
+ */
+export const TECNICA_APTIDAO_REQUERIDA = {
+  mimicaSharingan: "nidanSharingan",
+  hipnoseSharingan: "sandanSharingan",
+  amaterasu: "mangekyouSharingan",
+  kagutsuchi: "mangekyouSharingan",
+  kamui: "mangekyouSharingan",
+  tsukuyomi: "mangekyouSharingan",
+  susanoo: "mangekyouSharingan",
+  hakkeSanjuuniShou: "tenketsuByakugan",
+  hakkeRokujuuyonShou: "tenketsuByakugan",
+  hakkeHyakunijuuhachiShou: "tenketsuByakugan",
+  bracoDeAgua: "suika",
+  afogar: "suika",
+  monstroDeAgua: "suika",
+  cloneDeOleo: "suika",
+  choudanBakugeki: "corpulencia",
+  juujinBunshin: "companheiroAnimal",
+  adicaoDePeso: "elementoNaturalTerra",
+  osekkai: "sensibilidadeAuditiva",
+  pontosVitais: "ritualDeConexao"
+};
+const normNomeRestrita = (s) => (s ?? "").toString().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^nv\s*\d+\s*[—-]\s*/, "").trim();
+/** O ator possui esta aptidão restrita? Item talento com aptidaoId do
+ * efeito ou nome igual (sem o prefixo "Nv N —"), ou ator legado. */
+export function aptidaoRestritaPossuida(efeito, { talentos = [], legado = false } = {}) {
+  if (!efeito) return false;
+  if (legado) return true;
+  return talentos.some((t) => (t.system?.aptidaoId ?? "") === efeito.id
+    || normNomeRestrita(t.name) === normNomeRestrita(efeito.nome));
+}
+export function temAptidaoRestritaId(aptidaoId, { talentos = [], legado = false, nome = "" } = {}) {
+  if (legado) return true;
+  return talentos.some((t) => (t.system?.aptidaoId ?? "") === aptidaoId
+    || (nome && normNomeRestrita(t.name) === normNomeRestrita(nome)));
+}
+/**
+ * Efeito de clã/hijutsu visível/rolável para este ator (v2.45.0):
+ * - Aptidão restrita: só possuída (item talento) ou legado.
+ * - Técnica do Mangekyou: exige Mangekyou possuído e estar no par
+ *   escolhido (+ Susanoo); legado sem par escolhido mantém todas
+ *   (migração: acesso preservado até escolher o par na configuração).
+ * - Técnica ligada a aptidão (mapa acima): exige a aptidão possuída.
+ * - Demais poderes: como hoje (posse pelo clã/hijutsu do ator).
+ */
+export function efeitoClaHijutsuVisivel(efeito, { talentos = [], legado = false, parMangekyou = "" } = {}) {
+  if (!efeito) return false;
+  if ((efeito.acao ?? "") === "Aptidão") return aptidaoRestritaPossuida(efeito, { talentos, legado });
+  if (TECNICAS_MANGEKYOU.includes(efeito.id)) {
+    if (!temAptidaoRestritaId("mangekyouSharingan", { talentos, legado, nome: "Mangekyou Sharingan" })
+      && !temAptidaoRestritaId("eienNoMangekyouSharingan", { talentos, legado, nome: "Eien no Mangekyou Sharingan" })) return false;
+    if (!parMangekyou) return legado;
+    return tecnicasDoParMangekyou(parMangekyou).includes(efeito.id);
+  }
+  const requerida = TECNICA_APTIDAO_REQUERIDA[efeito.id];
+  if (requerida) return temAptidaoRestritaId(requerida, { talentos, legado });
+  return true;
+}
+/** Estado de posse do ator p/ os filtros acima (system.claHijutsu). */
+export function posseClaHijutsu(actor) {
+  return {
+    talentos: (actor?.items ?? []).filter((i) => i.type === "talento"),
+    legado: actor?.system?.claHijutsu?.legado !== false,
+    parMangekyou: actor?.system?.claHijutsu?.parMangekyou ?? ""
+  };
+}
+
 /** Efeito catalogado de um hijutsu pelo id do efeito (null quando não há). */
 export function efeitoHijutsuPorId(hijutsuId, efeitoId) {
   return efeitosDeHijutsu(hijutsuId).find((e) => e.id === efeitoId) ?? null;

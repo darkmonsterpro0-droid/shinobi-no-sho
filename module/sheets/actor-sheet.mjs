@@ -72,7 +72,8 @@ import {
   ACOES_SOCIAIS_YIN_YANG,
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores,
   compendioDisponivel, patentePorNC, normalizarBusca, correspondeBusca, opcaoMundo,
-  escolhaAptidaoGenerica
+  escolhaAptidaoGenerica, efeitoClaHijutsuVisivel, posseClaHijutsu,
+  PARES_MANGEKYOU, parMangekyouPorId
 } from "../config.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
@@ -92,7 +93,6 @@ const ICONES_ABA = {
   principal: "systems/shinobi-no-sho/assets/design/icone-principal.svg",
   poderes: "systems/shinobi-no-sho/assets/design/icone-poderes.svg",
   aptidoes: "systems/shinobi-no-sho/assets/design/icone-aptidoes.svg",
-  cla: "systems/shinobi-no-sho/assets/design/icone-cla.svg",
   equipamentos: "systems/shinobi-no-sho/assets/design/icone-equipamentos.svg",
   kuchiyose: "systems/shinobi-no-sho/assets/design/icone-kuchiyose.svg",
   kugutsu: "systems/shinobi-no-sho/assets/design/icone-kugutsu.svg"
@@ -141,6 +141,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // v2.41.0 (bloco 1) — abre a ficha do efeito escolhido de
       // clã/hijutsu (aptidão/poder restrito, somente leitura).
       abrirEfeitoClaHijutsu: ShinobiSheet.#onAbrirEfeitoClaHijutsu,
+      adquirirRestrita: ShinobiSheet.#onAdquirirRestrita,
       editarItem: ShinobiSheet.#onEditarItem,
       removerItem: ShinobiSheet.#onRemoverItem,
       editarRetrato: ShinobiSheet.#onEditarRetrato,
@@ -179,7 +180,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     principal: { template: "systems/shinobi-no-sho/templates/actor/principal.hbs", scrollable: [""] },
     poderes: { template: "systems/shinobi-no-sho/templates/actor/poderes.hbs", scrollable: [""] },
     aptidoes: { template: "systems/shinobi-no-sho/templates/actor/aptidoes.hbs", scrollable: [""] },
-    cla: { template: "systems/shinobi-no-sho/templates/actor/cla.hbs", scrollable: [""] },
     equipamentos: { template: "systems/shinobi-no-sho/templates/actor/equipamentos.hbs", scrollable: [""] },
     kuchiyose: { template: "systems/shinobi-no-sho/templates/actor/kuchiyose.hbs", scrollable: [""] },
     kugutsu: { template: "systems/shinobi-no-sho/templates/actor/kugutsu.hbs", scrollable: [""] }
@@ -197,7 +197,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         { id: "principal", label: "SHINOBI.Tabs.Principal" },
         { id: "poderes", label: "SHINOBI.Tabs.Poderes" },
         { id: "aptidoes", label: "SHINOBI.Tabs.Aptidoes" },
-        { id: "cla", label: "SHINOBI.Tabs.ClaHijutsu" },
         { id: "equipamentos", label: "SHINOBI.Tabs.Equipamentos" },
         { id: "kuchiyose", label: "SHINOBI.Tabs.Kuchiyose" },
         { id: "kugutsu", label: "SHINOBI.Tabs.Kugutsu" }
@@ -218,7 +217,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * v2.41.0 (bloco 2) — Listas usáveis (incremento 3 do plano de
    * UX, pesquisa-ux-ficha-foundry-v14.md): busca/filtro por texto
    * e seções colapsáveis nas abas de lista (Poderes, Aptidões,
-   * Clã/Hijutsu, Equipamentos, Kuchiyose, Kugutsu). O estado
+   * Equipamentos, Kuchiyose, Kugutsu). O estado
    * (termo + seções recolhidas) é lembrado por ATOR e por ABA
    * nesta sessão — fechar/reabrir a ficha ou trocar de aba mantém
    * o filtro; nada é gravado no ator (não é dado de jogo) e
@@ -550,6 +549,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   atualizarAposDocumento() {
     if (!this.rendered) return Promise.resolve(this);
+    // v2.45.0 — Par de técnicas do Mangekyou (LB p. 183): seletor na
+    // configuração da aptidão (aba Aptidões) grava no ator; as
+    // técnicas fora do par somem de Poderes/HUD (efeitoClaHijutsuVisivel).
+    for (const seletor of this.element?.querySelectorAll("[data-par-mangekyou]") ?? []) {
+      if (seletor.dataset.snsParLigado) continue;
+      seletor.dataset.snsParLigado = "1";
+      seletor.addEventListener("change", async () => {
+        await this.actor.update({ "system.claHijutsu.parMangekyou": seletor.value });
+      });
+    }
     const ativa = this._abaAtiva();
     const corpo = this.element?.querySelector(".sheet-body");
     if (corpo) this._scrollAba[ativa] = corpo.scrollTop;
@@ -856,7 +865,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       case "principal": this._prepararPrincipal(context); break;
       case "poderes": this._prepararPoderes(context); break;
       case "aptidoes": this._prepararAptidoes(context); break;
-      case "cla": this._prepararCla(context); break;
       case "equipamentos": this._prepararEquipamentos(context); break;
       case "kuchiyose": this._prepararKuchiyose(context); break;
       case "kugutsu": this._prepararKugutsu(context); break;
@@ -886,6 +894,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Aptidões, grupo Clã/Hijutsu (aptidoesClaHijutsu, abaixo).
     const poderesClaHijutsu = [];
     const aptidoesClaHijutsu = [];
+    // v2.45.0 — Sem aba Clã/Hijutsu e sem catálogo: só aparece o que
+    // o ator POSSUI. Aptidão restrita possuída = item talento (LB
+    // p. 29, 55–56); técnica ligada a aptidão (Mangekyou e afins) só
+    // com a aptidão e, no Mangekyou, no par escolhido (LB p. 183);
+    // ator legado mantém tudo (migração). As não possuídas ficam só
+    // no seletor de aquisição do modo Editar (context.restritasAdquiriveis).
+    const posse = posseClaHijutsu(this.actor);
+    const adquiriveis = [];
     // v2.26.2 — dedupe por id: Maximizar vive em EFEITOS_HIJUTSU
     // ["tensai"] e em EFEITOS_CLA["senju"] (mesma aptidão, LB p. 175)
     // e apareceria duas vezes num ator com Tensai + clã Senju.
@@ -901,6 +917,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if ((e.acao ?? "") === "Item") continue;
         if (efeitosVistos.has(e.id)) continue;
         efeitosVistos.add(e.id);
+        if (!efeitoClaHijutsuVisivel(e, posse)) {
+          if ((e.acao ?? "") === "Aptidão") {
+            adquiriveis.push({ id: e.id, nome: e.nome, origem, tipo, fonte: e.fonte ?? "" });
+          }
+          continue;
+        }
         if ((e.acao ?? "") === "Aptidão") aptidoes.push({ ...e, acima: acima.includes(e.id) });
         else poderes.push({ ...e, acima: acima.includes(e.id) });
       }
@@ -919,6 +941,20 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     context.poderesClaHijutsu = poderesClaHijutsu;
     context.aptidoesClaHijutsu = aptidoesClaHijutsu;
+    context.restritasAdquiriveis = adquiriveis;
+    // v2.45.0 — Configuração do Mangekyou (par de técnicas, LB p. 183)
+    // junto à aptidão na aba Aptidões: seletor no modo Editar, texto
+    // do par no Jogar. Só para quem possui o Mangekyou (ou legado).
+    const temMangekyou = [...aptidoesClaHijutsu.flatMap((g) => g.efeitos),
+      ...posse.talentos.map((t) => ({ id: t.system?.aptidaoId ?? "", nome: t.name }))]
+      .some((e) => e.id === "mangekyouSharingan" || e.id === "eienNoMangekyouSharingan"
+        || /mangekyou/i.test(e.nome ?? ""));
+    context.mangekyou = temMangekyou ? {
+      parAtual: posse.parMangekyou,
+      parNome: parMangekyouPorId(posse.parMangekyou)?.nome ?? "",
+      opcoes: [{ valor: "", rotulo: "— escolher o par (LB p. 183) —", selecionado: !posse.parMangekyou },
+        ...PARES_MANGEKYOU.map((p) => ({ valor: p.id, rotulo: p.nome, selecionado: p.id === posse.parMangekyou }))]
+    } : null;
   }
 
   /** Recursos especiais/extras junto à fonte (aptidões e/ou hijutsus). */
@@ -1327,17 +1363,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       : { total: 0, gratuitas: 0, pagas: 0, custo: 0 };
     this._anexarRecursosFonte(context, { aptidoes: context.aptidoes });
     this._pontosPoderes(context);
+    this._prepararClaHijutsu(context);
   }
 
-  /** Aba Clã/Hijutsu: hijutsus, detalhe/efeitos do clã, Jinchuuriki, Samurai. */
-  _prepararCla(context) {
-    const sys = this.actor.system;
-    this._efeitosClaHijutsu(context);
-    // v0.4.0 — Hijutsu: detalhe do clã escolhido e validação da regra
-    // clã OU hijutsu (LB p. 29) — só avisa, não bloqueia.
-    context.claDetalhe = CLA_DETALHES.find((c) => c.nome === (sys.identidade?.cla ?? "").trim()) ?? null;
-    // v2.8.0 — Efeitos catalogados do clã escolhido (LB p. 142–195; H1; H2).
-    context.claEfeitos = efeitosDeCla(sys.identidade?.cla ?? "");
+  /** v2.45.0 — O que vivia na aba Clã/Hijutsu e continua necessário,
+   * agora na aba Aptidões: avisos (clã OU hijutsu LB p. 29, Bijuu,
+   * Jinchuuriki, Samurai), itens hijutsu possuídos com recurso
+   * atrelado, resumos Jinchuuriki/Samurai e recurso do clã. O
+   * catálogo de efeitos do clã NÃO entra (decisão do Ricardo). */
+  _prepararClaHijutsu(context) {
     context.validacaoHijutsu = typeof this.actor.validarHijutsu === "function"
       ? this.actor.validarHijutsu()
       : { ok: true, avisos: [] };
@@ -1613,6 +1647,28 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       origemNome: target.dataset.origem ?? "",
       efeitoId: target.dataset.efeitoId ?? ""
     });
+  }
+
+  /** v2.45.0 — Adquire aptidão restrita do próprio clã/hijutsu (modo
+   * Editar): cria o item talento possuído (comprada/grátis conforme
+   * LB p. 55–56; PP pela conta de sempre, custoAptidoesPP). O mestre
+   * administra o acesso — pré-requisitos só avisam, como no resto. */
+  static async #onAdquirirRestrita(event, target) {
+    const seletor = this.element?.querySelector("[data-restrita-adquirir]");
+    const valor = seletor?.value ?? "";
+    if (!valor) { ui.notifications.warn("Escolha a aptidão restrita para adquirir."); return; }
+    const [origemTipo, origem, efeitoId] = valor.split("|");
+    const efeitos = origemTipo === "cla" ? efeitosDeCla(origem) : efeitosDoItemHijutsu(origem);
+    const efeito = efeitos.find((e) => e.id === efeitoId);
+    if (!efeito) { ui.notifications.warn("Aptidão restrita não encontrada no catálogo."); return; }
+    await this.actor.createEmbeddedDocuments("Item", [{
+      name: efeito.nome, type: "talento", img: efeito.img ?? undefined,
+      system: {
+        tipo: "Restrita", origem, aptidaoId: efeito.id, categoria: "Clã/Hijutsu",
+        fonte: efeito.fonte ?? "", descricao: efeito.descricao ?? "", gratuita: false
+      }
+    }]);
+    ui.notifications.info(`${efeito.nome} adquirida — aptidão restrita possuída (LB p. 55–56).`);
   }
 
   static #onEditarItem(event, target) {
