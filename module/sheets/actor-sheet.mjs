@@ -85,14 +85,17 @@ const { ActorSheetV2 } = foundry.applications.sheets;
  * abas caseira; o `icon` do static TABS é classe FontAwesome, então
  * o caminho da imagem vai no contexto da parte "tabs"). A ordem das
  * chaves é a ordem das abas (a mesma de SHEET_TABS, config.mjs). */
+// v2.44.0 — Ícones de aba do design da foto de referência do Ricardo
+// (espiral, pergaminho, shuriken, leque, mochila; Kuchiyose/Kugutsu
+// no mesmo traço: pata e marionete), desenhados em assets/design/.
 const ICONES_ABA = {
-  principal: "systems/shinobi-no-sho/assets/icones/acuidade.png",
-  poderes: "systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png",
-  aptidoes: "systems/shinobi-no-sho/assets/icones/punho-de-ferro.png",
-  cla: "systems/shinobi-no-sho/assets/icones/hachimon-tonkou.png",
-  equipamentos: "systems/shinobi-no-sho/assets/icones/katana.png",
-  kuchiyose: "systems/shinobi-no-sho/assets/icones/kuchiyose.png",
-  kugutsu: "systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png"
+  principal: "systems/shinobi-no-sho/assets/design/icone-principal.svg",
+  poderes: "systems/shinobi-no-sho/assets/design/icone-poderes.svg",
+  aptidoes: "systems/shinobi-no-sho/assets/design/icone-aptidoes.svg",
+  cla: "systems/shinobi-no-sho/assets/design/icone-cla.svg",
+  equipamentos: "systems/shinobi-no-sho/assets/design/icone-equipamentos.svg",
+  kuchiyose: "systems/shinobi-no-sho/assets/design/icone-kuchiyose.svg",
+  kugutsu: "systems/shinobi-no-sho/assets/design/icone-kugutsu.svg"
 };
 const ABAS_FICHA = Object.keys(ICONES_ABA);
 

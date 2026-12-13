@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.43.2 — correções do teste ao vivo (janelas, HUD, iniciativa)
+**Versão:** 2.44.0 — design da foto de referência (faixa ilustrada, abas, rodapé)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,48 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.44.0 (design da foto de referência do Ricardo)
+
+Pedido do Ricardo (2026-12-13): "utilize esse design para melhorar a
+aparencia da ficha, utilize todos os elementos presentes na foto."
+Arte própria desenhada em SVG (`assets/design/`), sem copiar a imagem
+de referência. Só visual — organização, abas, mecânicas e
+comportamentos intactos; Principal sem rolar em 1360×820 preservado
+(faixa e rodapé compensados nos respiros).
+
+Elementos da foto aplicados:
+- **Faixa superior ilustrada** compacta (48px): sakura nos cantos,
+  nuvens espirais douradas, emblema espiral vermelho, montanha dos
+  Hokages com rostos + torre de telhado vermelho, pergaminho aberto
+  na base da faixa; título "SHINOBI NO SHO" em pincelada com
+  subtítulo "FICHA DE SHINOBI"; **Jogar laranja / Editar
+  azul-marinho**.
+- **Cabeçalho**: nome pesado em caixa alta, rótulos itálicos em caixa
+  alta (Vila/Clã/Hijutsu/Patente/Tamanho/Nível/PP), Retrato/Token em
+  placas escuras, Vitalidade/Chakra em pincelada verde/azul.
+- **Abas com os ícones da foto**: espiral (Principal), pergaminho
+  (Poderes & Jutsus), shuriken (Aptidões), leque (Clã/Hijutsu),
+  mochila (Equipamentos); Kuchiyose (pata) e Kugutsu (marionete) no
+  mesmo traço. Aba ativa vermelho-escura, inativas em pergaminho.
+- **Seções** em faixa vermelho-escura com nuvens espirais nos cantos
+  e losangos dourados; **molduras decoradas** nos blocos da Principal
+  (borda marrom, cantos vermelhos); linhas creme/bege alternadas;
+  bordas laterais vermelhas.
+- **Rodapé ilustrado**: pergaminho, bandana com placa de metal e
+  espiral, sakura, kunai, shuriken e selo vermelho 忍.
+- **Ficha de item e HUD** no mesmo material: faixa ilustrada no topo
+  e rodapé ilustrado embaixo.
+
+Teste de 5 passos: (1) abrir a ficha — faixa com sakura/nuvens/
+montanha/pergaminho, título pincelada, Jogar laranja e Editar
+azul-marinho clicáveis; (2) Principal inteira sem rolar em 1360×820,
+seções vermelho-escuras com nuvens nos cantos, rodapé com bandana/
+kunai/shuriken/selo visível sem cobrir a recuperação; (3) trocar de
+aba — ícones espiral/pergaminho/shuriken/leque/mochila, ativa
+vermelho-escura; (4) abrir ficha de item — faixa no topo, rodapé
+embaixo, texto legível; (5) selecionar token — HUD com faixa no nome
+e rodapé ilustrado, botões respondendo.
 
 ## CHANGELOG — v2.43.2 (correções do teste ao vivo 2026-12-13)
 
