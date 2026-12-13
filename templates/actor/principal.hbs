@@ -1,9 +1,12 @@
 {{!-- templates/actor/principal.hbs — parte "principal" da ficha (v2.40.0: navegação nova, incremento 2 do plano de UX; é a antiga aba Atributos & Perícias reorganizada em 3 colunas — Atributos+Habilidades | Perícias (1ª metade) | Perícias (2ª metade)+Sociais — para ver tudo sem rolar em 920×700. Mesmos campos, names e data-actions de antes.) --}}
   <section class="sheet-body tab principal {{tab.cssClass}}" data-group="primary" data-tab="principal" role="tabpanel">
     {{!-- v2.17.0 — pontos restantes de Atributos/Perícias/Sociais (a tabela da aba Criação foi removida; os de Poderes ficam nas linhas de PP das abas Poderes e Aptidões). --}}
-    {{#if resumoCriacao}}
-    <p class="linha-pontos">{{localize "SHINOBI.Atributos"}}: {{resumoCriacao.pontosRestantes.atributos}} / {{resumoCriacao.pontosTotais.atributos}} {{localize "SHINOBI.Criacao.Restantes"}} · {{localize "SHINOBI.Pericias"}}: {{resumoCriacao.pontosRestantes.pericias}} / {{resumoCriacao.pontosTotais.pericias}} {{localize "SHINOBI.Criacao.Restantes"}} · {{localize "SHINOBI.Sociais"}}: {{resumoCriacao.pontosRestantes.sociais}} / {{resumoCriacao.pontosSociaisTotais}} {{localize "SHINOBI.Criacao.Restantes"}}</p>
+    {{!-- v2.40.1 — Pontos rotulados sem ambiguidade: "restam X de Y" (antes "X / Y Restantes"). --}}
+    {{#if mostrarPontosCriacao}}
+    <p class="linha-pontos">{{localize "SHINOBI.Atributos"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.atributos}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.atributos}} · {{localize "SHINOBI.Pericias"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.pericias}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.pericias}} · {{localize "SHINOBI.Sociais"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.sociais}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosSociaisTotais}}</p>
     {{/if}}
+    {{#if eInvocacao}}<p class="linha-pontos">{{localize "SHINOBI.InvocacaoSemPontosPericia"}}</p>{{/if}}
+    {{#if eMarionete}}<p class="linha-pontos">{{localize "SHINOBI.MarioneteSemPontos"}}</p>{{/if}}
     <div class="principal-colunas">
       <div class="principal-coluna">
         <h2>{{localize "SHINOBI.Atributos"}}</h2>

@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.40.0 — navegação nova da ficha (cabeçalho compacto, Principal em colunas)
+**Versão:** 2.40.1 — correção da auditoria ao vivo da v2.40.0 (abas, nome, derivados, layout)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,22 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.40.1 (correção da auditoria ao vivo da v2.40.0)
+
+**Contexto:** a auditoria ao vivo da v2.40.0 (mundo "sns teste", Foundry 14 Build 370, 2026-12-12) encontrou erros que os testes estáticos não pegaram; o usuário autorizou corrigir tudo numa versão de correção (+0.0.1). **Nenhuma mecânica nova e sem antecipar o incremento 3 (listas usáveis).** O módulo do compêndio não foi tocado (continua v1.0.3, verificado).
+
+**Quebravam o uso — corrigidos:** (1) **Abas não trocavam ao clicar** — `data-action="tab"` não era tratado pelo núcleo nesta ficha; agora o clique tem handler próprio (`trocarAba` → `changeTab`), mantendo aba lembrada, condicionais e fallback para a Principal. (2) **Nome sempre em branco e salvamentos descartados** — o contexto não tinha `actor` (o DocumentSheetV2 fornece `document`), o template lia `{{actor.name}}` vazio e o submit mandava `name` vazio/undefined; agora o contexto traz `actor`/`nomeAtor`, o submit nunca manda nome vazio, o título da janela acompanha o renomear e o alt do retrato/token traz o nome. (3) **Derivados velhos até fechar/reabrir** — salvar na ficha e mudar o ator/item fora dela agora re-renderiza explicitamente header + tabs + aba ativa, preservando aba e rolagem; os meters acessíveis de Vitalidade/Chakra acompanham o valor. (4) **Principal sobreposta em 920px e cabeçalho rolando junto** — a cadeia flex agora termina no corpo da aba (só ele rola; cabeçalho, chips e abas fixos), as colunas usam `minmax(0, ...)` e a tabela de atributos tem layout fixo. (5) **Botão COMBAT HUD avisava 2× "não tem este poder das Bijuus"** — montar o contexto do HUD consultava as formas desarmadas, e a consulta usava a validação com aviso; consulta de disponibilidade agora é silenciosa (aviso só ao tentar usar), e `CombatHud.show()` renderiza instância existente não renderizada. (6) **Ficha estreita colapsando** — reflow 3→2→1 colunas com trilhas `minmax(0, ...)` e altura correta do contêiner rolável.
+
+**Visuais — corrigidos:** retrato/token e interruptor contidos na coluna (sem sobrepor Vila, sem corte); textos longos (perícias, "Ler Movimento (LM)", "Mudar Atitude") quebram dentro da caixa e a Patente não trunca por estouro da grade; primeira aba **"Principal"** também no idioma inglês (era "Main"); **Clã virou select** com seta e opção "— Sem clã —" (clã é escolha, não somente leitura — o input com datalist parecia caixa vazia) e **Hijutsu somente leitura** ganhou caixa de leitura visível; checkbox de Resistência Maior desmarcado é quadrado branco vazio e marcado mostra o ✓; pontos agora leem **"restam X de Y"**.
+
+**Verificado, está correto (sem mudança):** "Aptidões Gerais" tem só **Resistência Maior** porque é a única aptidão do catálogo nessa categoria (LB p. 76). Os dois itens "Magen" na pasta Magen são o **hijutsu/poder restrito** e o **poder comum** homônimos (LB p. 233; duplicidade conhecida do desenho atual, a revisar no incremento do hijutsu-container — renomear mexeria no módulo, que versiona separado).
+
+**Tipos de ator:** `shinobi` passou a ser o primeiro tipo declarado em `documentTypes`, então a criação de ator abre em **Shinobi** (antes abria em NPC). **Marionete** não tem Vitalidade/Chakra próprios (H2 p. 89) — o cabeçalho agora mostra a **Absorção derivada** com nota, em vez de barras zeradas; pontos 0 são o desenho (aptidões compradas com PP do marionetista, H2 p. 90) e a Principal explica. **Invocação** com Perícias sem pontos é o desenho (LB p. 226: perícias da espécie valem o nível do atributo, demais 0) — a Principal agora explica em vez de mostrar 0/0.
+
+**Como testar no Foundry (5 passos):** 1. Atualize pelo manifesto para a v2.40.1 (módulo v1.0.3 continua) e abra a ficha: ela abre na Principal, o **Nome aparece preenchido** e a primeira aba chama-se **Principal**. 2. Clique em **todas as abas** (Poderes, Aptidões, Clã/Hijutsu, Equipamentos, Identidade): cada uma troca; feche e reabra — volta na última aba. 3. Na Principal, mude **Força** e **Vitalidade atual**: precisão, pontos ("restam X de Y"), chip CC e barra/meter atualizam **na hora**, sem fechar; role o conteúdo — cabeçalho, chips e abas ficam fixos; renomeie o personagem e confira o título da janela. 4. Clique em **COMBAT HUD**: o HUD abre uma vez, **sem** aviso de Bijuu; confira retrato/token sem sobrepor Vila, Clã como select com seta, Hijutsu em caixa de leitura e checkbox desmarcado branco. 5. Estreite a janela para ~465px: as colunas refluem 3→2→1 sem colapsar; crie um ator novo (abre em **Shinobi**), uma marionete (cabeçalho mostra Absorção) e uma invocação (nota das perícias). Console (F12) sem erros.
+
+**Testes:** `test-v2401.mjs` novo **43/43**; `test-v2400.mjs` 159/162 — 3 falhas esperadas (versão, download e a asserção do antigo `data-action="tab"`, substituído de propósito); `test-v1030.mjs` **1074/1074**. O visual real em 920×700 e ~465px só o teste ao vivo prova.
 
 ## CHANGELOG — v2.40.0 (navegação nova da ficha: cabeçalho compacto, Principal em colunas)
 

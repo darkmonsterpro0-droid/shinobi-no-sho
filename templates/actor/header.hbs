@@ -14,11 +14,11 @@
     <div class="imagens-ator">
       {{#if mostrarToken}}
       <button type="button" class="imagem-ator token" data-action="editarToken" title="{{localize "SHINOBI.EditarToken"}}" aria-label="{{localize "SHINOBI.EditarToken"}}">
-        <img src="{{tokenImg}}" alt="{{localize "SHINOBI.Token"}} de {{actor.name}}" />
+        <img src="{{tokenImg}}" alt="{{localize "SHINOBI.Token"}} de {{nomeAtor}}" />
       </button>
       {{else}}
       <button type="button" class="imagem-ator retrato" data-action="editarRetrato" title="{{localize "SHINOBI.EditarRetrato"}}" aria-label="{{localize "SHINOBI.EditarRetrato"}}">
-        <img src="{{retratoImg}}" alt="{{localize "SHINOBI.Retrato"}} de {{actor.name}}" />
+        <img src="{{retratoImg}}" alt="{{localize "SHINOBI.Retrato"}} de {{nomeAtor}}" />
       </button>
       {{/if}}
       <button type="button" class="interruptor-imagem" data-action="alternarImagem" title="{{localize "SHINOBI.AlternarImagem"}}" aria-label="{{localize "SHINOBI.AlternarImagem"}}" aria-pressed="{{mostrarToken}}">
@@ -28,7 +28,7 @@
     </div>
     <div class="header-fields">
       <div class="header-nome">
-        <h1 class="charname"><input name="name" type="text" value="{{actor.name}}" aria-label="Nome" /></h1>
+        <h1 class="charname"><input name="name" type="text" value="{{nomeAtor}}" aria-label="Nome" /></h1>
         {{!-- v2.24.0/v2.40.0 — Entrada do HUD de combate, ao lado do nome (antes embaixo do retrato, esticando a coluna da imagem). --}}
         <button type="button" class="botao-hud" data-action="abrirHud" title="{{localize "SHINOBI.Hud.AbrirHudTitulo"}}">{{localize "SHINOBI.Hud.AbrirHud"}}</button>
       </div>
@@ -36,8 +36,12 @@
         <label>{{localize "SHINOBI.Vila"}}
           <input name="system.identidade.vila" type="text" value="{{system.identidade.vila}}" />
         </label>
+        {{!-- v2.40.1 — Clã é escolha: select com seta e opção vazia explícita (antes input+datalist parecia caixa vazia). --}}
         <label>{{localize "SHINOBI.Cla"}}
-          <input name="system.identidade.cla" type="text" value="{{system.identidade.cla}}" list="lista-clas" />
+          <select name="system.identidade.cla" aria-label="{{localize "SHINOBI.Cla"}}">
+            <option value="" {{#if semClaSelecionado}}selected{{/if}}>{{localize "SHINOBI.SemCla"}}</option>
+            {{#each clasCabecalho as |c|}}<option value="{{c.nome}}" {{#if c.selecionado}}selected{{/if}}>{{c.nome}}{{#if c.fonte}} ({{c.fonte}}){{/if}}</option>{{/each}}
+          </select>
         </label>
         {{!-- v2.29.0 — Hijutsu só leitura, derivado dos itens hijutsu arrastados (o campo digitado saiu da aba Clã/Hijutsu). --}}
         <span class="campo-leitura">{{localize "SHINOBI.Hijutsu"}}
@@ -64,13 +68,26 @@
         <option value="Jounin Elite">NC 16</option>
         <option value="Sannin / Kage">NC 19–20</option>
       </datalist>
-      <datalist id="lista-clas">
-        {{#each config.clas as |c|}}<option value="{{c.nome}}">{{c.fonte}}</option>{{/each}}
-      </datalist>
     </div>
   </header>
 
   <section class="recursos" aria-label="{{localize "SHINOBI.Recursos"}}">
+    {{!-- v2.40.1 — Marionete: sem Vitalidade/Chakra próprios (H2 p. 89); a "vida" é a Absorção derivada. --}}
+    {{#if eMarionete}}
+    <div class="recurso recurso-absorcao">
+      <span class="recurso-nome">{{localize "SHINOBI.Absorcao"}}</span>
+      <div class="recurso-barra" role="meter" aria-valuenow="{{absorcaoMarionete.value}}" aria-valuemin="0" aria-valuemax="{{absorcaoMarionete.max}}" aria-label="Absorção {{absorcaoMarionete.value}} de {{absorcaoMarionete.max}}">
+        <span class="recurso-preenchimento" style="width: {{absorcaoMarionete.pct}}%"></span>
+      </div>
+      <span class="recurso-valores">
+        <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
+          <input name="system.marionete.absorcaoAtual" type="number" min="0" step="1" value="{{absorcaoMarionete.value}}" aria-label="{{localize "SHINOBI.Absorcao"}} {{localize "SHINOBI.Atual"}}" />
+        </label>
+        <span class="recurso-maximo">/ <strong>{{absorcaoMarionete.max}}</strong></span>
+      </span>
+    </div>
+    <p class="faixa-vitalidade">{{localize "SHINOBI.MarioneteSemVitalidadeChakra"}}</p>
+    {{else}}
     <div class="recurso recurso-vitalidade">
       <span class="recurso-nome">{{localize "SHINOBI.Vitalidade"}}</span>
       <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.vitalidade.value}}" aria-valuemin="-99" aria-valuemax="{{system.recursos.vitalidade.max}}" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">
@@ -110,6 +127,7 @@
         </label>
       </span>
     </div>
+    {{/if}}
     {{/if}}
     {{!-- v2.40.0 — Resumo de combate sempre visível (só leitura): CC/CD/ESQ/LM + iniciativa/deslocamento derivados. Rolar continua na Principal/HUD — aqui é o número à vista em qualquer aba. --}}
     <div class="combate-resumo" aria-label="{{localize "SHINOBI.HabilidadesCombate"}}">

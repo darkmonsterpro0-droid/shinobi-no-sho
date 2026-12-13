@@ -356,6 +356,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (CombatHud.instance) {
       CombatHud.instance.setActor(actor);
       if (posicao) CombatHud.instance.setPosition(posicao);
+      // v2.40.1 — Instância existente mas não renderizada (fechada
+      // por caminho que não limpou a referência) precisa renderizar
+      // de novo; antes show() só trazia para frente uma janela que
+      // não estava na tela e o botão parecia não fazer nada.
+      if (!CombatHud.instance.rendered) await CombatHud.instance.render(true);
       CombatHud.instance.bringToFront();
       return CombatHud.instance;
     }

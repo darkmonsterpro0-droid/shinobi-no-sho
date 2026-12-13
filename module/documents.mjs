@@ -3774,7 +3774,7 @@ export class ShinobiActor extends Actor {
    * nível do poder não-Jinchuuriki. O caminho Jinchuuriki não
    * depende do toggle de poderes para não-Jinchuurikis.
    */
-  _fontePoderBijuu(poderId) {
+  _fontePoderBijuu(poderId, { avisar = true } = {}) {
     const j = this.jinchuuriki();
     if (j.item) {
       const b = bijuuPorId(j.bijuuId);
@@ -3782,19 +3782,25 @@ export class ShinobiActor extends Actor {
       if (comp) return { nivel: j.nivel, origem: "jinchuuriki", efeitoId: comp.id, item: j.item };
     }
     if (!this.opcaoAtiva("poderesBijuu")) {
-      ui.notifications.warn("Poderes das Bijuus para não-Jinchuurikis está desligado nas Configurações (GAS p. 99–108).");
+      if (avisar) ui.notifications.warn("Poderes das Bijuus para não-Jinchuurikis está desligado nas Configurações (GAS p. 99–108).");
       return null;
     }
     const p = this.poderesBijuu().find((x) => x.detalhe.id === poderId);
     if (!p) {
-      ui.notifications.warn("O personagem não tem este poder das Bijuus na ficha.");
+      if (avisar) ui.notifications.warn("O personagem não tem este poder das Bijuus na ficha.");
       return null;
     }
     return { nivel: p.nivel, origem: "naoJinchuuriki", item: p.item };
   }
 
-  /** Guarda: a regra opcional precisa estar ligada (toggle nas Configurações). */
-  _bijuuAtivo(poderId) { return this._fontePoderBijuu(poderId); }
+  /**
+   * Guarda: a regra opcional precisa estar ligada (toggle nas
+   * Configurações). v2.40.1 — `avisar: false` para consultas de
+   * disponibilidade (montar contexto/lista): só tentar USAR um
+   * efeito ausente avisa. Antes, abrir o HUD consultava as formas
+   * desarmadas duas vezes e disparava dois avisos indevidos.
+   */
+  _bijuuAtivo(poderId, opcoes) { return this._fontePoderBijuu(poderId, opcoes); }
 
   /**
    * v2.1.0 — Guarda de modo do Jinchuuriki: o modo atual do item
@@ -4687,7 +4693,7 @@ export class ShinobiActor extends Actor {
         fonte: "H1 p. 26", bonusMaior: maior
       });
     }
-    const aoi = this._bijuuAtivo("aoiKaton");
+    const aoi = this._bijuuAtivo("aoiKaton", { avisar: false });
     if (aoi && aoi.nivel >= 4) {
       const danoArma = danoArmaNekozume(aoi.nivel);
       if (danoArma !== null) {

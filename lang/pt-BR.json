@@ -82,6 +82,10 @@
     "Categoria": "Categoria",
     "Chakra": "Chakra",
     "Cla": "Clã",
+    "SemCla": "— Sem clã —",
+    "MarioneteSemVitalidadeChakra": "Marionete não tem Vitalidade nem Chakra próprios — a \"vida\" é a Absorção (H2 p. 89).",
+    "InvocacaoSemPontosPericia": "Invocação não distribui pontos de perícia: as perícias da espécie valem o nível do atributo e as demais são 0 (LB p. 226).",
+    "MarioneteSemPontos": "Marionete não distribui pontos: as aptidões dela são compradas com os pontos de poder do marionetista (H2 p. 90).",
     "Compartimentos": "Compartimentos",
     "Custo": "Custo",
     "CustoChakra": "Custo de Chakra",
@@ -383,7 +387,9 @@
       "EvoluirPorExp": "Evoluir por EXP (100 pontos)",
       "EvoluirPorExpConfirmar": "Completou 100 EXP: subir o NC e zerar a EXP?",
       "EvoluirPorExpNota": "Os pontos da tabela de evolução viram \"restantes\" na ficha (LB p. 32).",
-      "Restantes": "Restantes"
+      "Restantes": "Restantes",
+      "Restam": "restam",
+      "De": "de"
     },
     "Tamanho": "Tamanho",
     "Tendencia": "Tendência",

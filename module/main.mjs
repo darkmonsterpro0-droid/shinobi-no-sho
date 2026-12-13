@@ -128,11 +128,32 @@ Hooks.once("ready", () => {
   }
 
   // HUD de combate: re-renderiza só a parte afetada quando o Actor muda.
+  // v2.40.1 — A ficha aberta também re-renderiza header/tabs/aba
+  // ativa quando o ator muda fora dela (HUD, macro, outro cliente):
+  // derivados/chips/barras não ficam velhos até fechar/reabrir.
+  // Quando a própria ficha salvou, ela já re-renderiza uma vez e
+  // marca o ator (_snsAtualizandoPelaFicha) para não duplicar aqui.
   Hooks.on("updateActor", (actor) => {
     if (CombatHud.instance?.actor?.id === actor.id) {
       CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes"] });
     }
+    if (!actor._snsAtualizandoPelaFicha && actor.sheet?.rendered
+      && typeof actor.sheet.atualizarAposDocumento === "function") {
+      actor.sheet.atualizarAposDocumento();
+    }
   });
+
+  // v2.40.1 — Item embutido criado/alterado/removido muda derivados
+  // e pontos da ficha (PP, grupos, condicionais): mesma atualização.
+  const atualizarFichaDoItem = (item) => {
+    const ator = item?.parent;
+    if (ator?.sheet?.rendered && typeof ator.sheet.atualizarAposDocumento === "function") {
+      ator.sheet.atualizarAposDocumento();
+    }
+  };
+  Hooks.on("createItem", atualizarFichaDoItem);
+  Hooks.on("updateItem", atualizarFichaDoItem);
+  Hooks.on("deleteItem", atualizarFichaDoItem);
 
   // Nova rodada: as ações do turno voltam (LB p. 254–255 — ações são
   // recebidas no início de cada rodada). Kawarimi só volta numa cena

@@ -24,6 +24,10 @@
  * compactos e CC/CD/ESQ/LM + iniciativa/deslocamento sempre
  * visíveis), aba Principal em 3 colunas como a que abre, Identidade
  * por último. Layout apenas: mesmos campos, cálculos e ações.
+ * v2.40.1 — Correção da auditoria ao vivo da v2.40.0: handler próprio
+ * de troca de aba, nome do ator no contexto, re-render explícito de
+ * header/tabs/aba ativa após atualizar o documento e título da janela
+ * sincronizado. Sem mecânica nova.
  *
  * A ficha NÃO decide nada pelo jogador: os botões rolam testes e
  * debitam custos; escolher alvo, defesa e manobra é decisão de quem joga.
@@ -90,6 +94,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     position: { width: 920, height: 700 },
     window: { resizable: true },
     actions: {
+      // v2.40.1 — Troca de aba com handler próprio. A auditoria ao
+      // vivo mostrou que data-action="tab" não era tratado pelo
+      // núcleo nesta ficha (só a Principal abria); o clique agora
+      // chama changeTab() explicitamente, mantendo tabGroups, aba
+      // lembrada, condicionais e fallback.
+      trocarAba: ShinobiSheet.#onTrocarAba,
       rollAtributo: ShinobiSheet.#onRollAtributo,
       rollPericia: ShinobiSheet.#onRollPericia,
       rollHabilidade: ShinobiSheet.#onRollHabilidade,
@@ -241,14 +251,25 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   /**
-   * v2.39.0 — Troca de aba oficial (data-action="tab"): o núcleo
-   * atualiza `tabGroups` e as classes; como só a aba ativa está no
-   * DOM, re-renderiza para a part nova entrar (a antiga sai no
+   * v2.39.0/v2.40.1 — Troca de aba: `changeTab` atualiza
+   * `tabGroups` e as classes; como só a aba ativa está no DOM,
+   * re-renderiza para a part nova entrar (a antiga sai no
    * _onRender). A rolagem da aba que sai é lembrada e a da que
    * entra, restaurada. Chamadas adiadas do núcleo (_deferred,
    * durante o primeiro render) e ficha fechada não re-renderizam.
+   * Aba condicional sem acesso (ou id desconhecido) volta para a
+   * Principal antes de trocar — o clique nunca abre uma part que o
+   * contexto escondeu.
    */
   changeTab(tab, group, options = {}) {
+    if (group === "primary") {
+      const acesso = this._acessoAbas();
+      if (!ABAS_FICHA.includes(tab)
+        || (tab === "kuchiyose" && !acesso.mostrarKuchiyose)
+        || (tab === "kugutsu" && !acesso.mostrarKugutsu)) {
+        tab = "principal";
+      }
+    }
     const anterior = this.tabGroups?.primary;
     super.changeTab(tab, group, options);
     if (group !== "primary" || options._deferred || !this.rendered) return;
@@ -257,6 +278,47 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (anterior && corpo) this._scrollAba[anterior] = corpo.scrollTop;
     this._restaurarScroll = tab;
     this.render();
+  }
+
+  /** v2.40.1 — Clique numa aba (data-action="trocarAba"). */
+  static #onTrocarAba(event, target) {
+    event?.preventDefault?.();
+    const aba = target?.dataset?.tab;
+    if (aba) this.changeTab(aba, target.dataset.group || "primary", { event });
+  }
+
+  /**
+   * v2.40.1 — Re-render explícito depois que o documento muda:
+   * header (nome, barras, chips), tabs (condicionais podem entrar/
+   * sair) e a aba visível (derivados, pontos, totais). A rolagem da
+   * aba ativa é lembrada antes e restaurada no _onRender; a aba
+   * ativa não muda. Sem isto, a auditoria ao vivo viu derivados
+   * velhos até fechar/reabrir a ficha.
+   */
+  atualizarAposDocumento() {
+    if (!this.rendered) return Promise.resolve(this);
+    const ativa = this._abaAtiva();
+    const corpo = this.element?.querySelector(".sheet-body");
+    if (corpo) this._scrollAba[ativa] = corpo.scrollTop;
+    this._restaurarScroll = ativa;
+    return this.render({ parts: ["header", "tabs", ativa] });
+  }
+
+  /**
+   * v2.40.1 — Atualização originada nesta ficha: marca o ator para
+   * o hook updateActor (main.mjs) não re-renderizar em duplicidade
+   * neste cliente e, ao terminar, re-renderiza header/tabs/aba
+   * ativa uma vez. Em outros clientes a marca não existe e o hook
+   * atualiza a ficha aberta normalmente.
+   */
+  async _atualizarAtor(dados) {
+    this.actor._snsAtualizandoPelaFicha = true;
+    try {
+      await this.actor.update(dados);
+    } finally {
+      delete this.actor._snsAtualizandoPelaFicha;
+    }
+    await this.atualizarAposDocumento();
   }
 
   /** v2.39.0 — Fechar lembra a rolagem da aba ativa (reabrir volta
@@ -284,6 +346,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   _onRender(context, options) {
     super._onRender?.(context, options);
+    // v2.40.1 — Título da janela acompanha o nome do ator ao
+    // renomear (a auditoria viu o título velho depois de salvar).
+    const titulo = this.element?.querySelector(".window-title");
+    if (titulo && this.actor?.name) titulo.textContent = this.actor.name;
+    if (this.options?.window && this.actor?.name) this.options.window.title = this.actor.name;
     const ativa = this._abaAtiva();
     for (const el of this.element?.querySelectorAll('.tab[data-group="primary"]') ?? []) {
       if (el.dataset.tab !== ativa) el.remove();
@@ -299,7 +366,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       inputNome.addEventListener("change", async () => {
         const valor = inputNome.value?.trim() ?? "";
         if (valor && valor !== this.actor.name) {
-          await this.actor.update({ name: valor });
+          await this._atualizarAtor({ name: valor });
         }
       });
     }
@@ -348,6 +415,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   async _prepareContext(options) {
     const context = await super._prepareContext(options);
     const sys = this.actor.system;
+    // v2.40.1 — O DocumentSheetV2 fornece `document`, não `actor`;
+    // o template do cabeçalho lia {{actor.name}} e o campo Nome
+    // nascia vazio (e o submit mandava name vazio/undefined,
+    // descartando qualquer edição). O ator e o nome vão explícitos.
+    context.actor = this.actor;
+    context.nomeAtor = this.actor.name ?? "";
     context.system = sys;
     // v2.26.2 — o NC só é editável pelo mestre (o input fica
     // desabilitado para não-mestres; o bloqueio vive em _preUpdate).
@@ -544,6 +617,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // (só exibição, não grava nada).
     context.hijutsuCabecalho = typeof this.actor.tiposHijutsu === "function"
       ? (this.actor.tiposHijutsu().join(", ") || "—") : "—";
+    // v2.40.1 — Clã é escolha (não somente leitura): o campo virou
+    // um <select> com os clãs do catálogo e a opção vazia explícita,
+    // em vez de um input com datalist que parecia caixa vazia sem
+    // seta. Valor legado fora do catálogo continua selecionável.
+    const claAtual = (sys.identidade?.cla ?? "").trim();
+    context.clasCabecalho = CLAS.map((c) => ({ nome: c.nome, fonte: c.fonte, selecionado: c.nome === claAtual }));
+    if (claAtual && !context.clasCabecalho.some((c) => c.nome === claAtual)) {
+      context.clasCabecalho.unshift({ nome: claAtual, fonte: "", selecionado: true });
+    }
+    context.semClaSelecionado = !claAtual;
     context.ppPorNC = typeof this.actor.ppPorNC === "function" ? this.actor.ppPorNC() : 2;
     context.patentePlaceholder = patentePorNC(sys.nivel ?? 4);
     // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
@@ -555,6 +638,17 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.pctVitalidade = pctRecurso(sys.recursos?.vitalidade?.value ?? 0, sys.recursos?.vitalidade?.max ?? 0);
     context.pctChakra = pctRecurso(sys.recursos?.chakra?.value ?? 0, sys.recursos?.chakra?.max ?? 0);
     context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
+    // v2.40.1 — Marionete não tem Vitalidade/Chakra próprios
+    // (H2 p. 89): o cabeçalho mostra a Absorção derivada
+    // (atual editável em system.marionete.absorcaoAtual, máximo
+    // derivado de Mecanismos/tamanho/conjunto) em vez de barras
+    // zeradas que pareciam bug de inicialização.
+    const absorcaoMarionete = sys.derivados?.marionete;
+    context.absorcaoMarionete = absorcaoMarionete ? {
+      value: sys.marionete?.absorcaoAtual ?? absorcaoMarionete.absorcaoAtual ?? 0,
+      max: absorcaoMarionete.absorcaoMax ?? 0,
+      pct: pctRecurso(sys.marionete?.absorcaoAtual ?? absorcaoMarionete.absorcaoAtual ?? 0, absorcaoMarionete.absorcaoMax ?? 0)
+    } : null;
     // v2.40.0 — Resumo de combate do cabeçalho compacto: CC/CD/ESQ/LM
     // + iniciativa/deslocamento sempre visíveis (só leitura — rolar
     // continua na Principal/HUD; os valores são os derivados, sem
@@ -661,6 +755,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.resumoCriacao = typeof this.actor.resumoCriacao === "function"
       ? this.actor.resumoCriacao()
       : null;
+    // v2.40.1 — Invocação e marionete não distribuem pontos como o
+    // shinobi (LB p. 226; H2 p. 90): a linha "restam X de Y" só
+    // aparece para quem distribui, e uma nota curta explica o
+    // desenho em vez de mostrar 0/0 como se fosse erro.
+    context.mostrarPontosCriacao = !context.eInvocacao && !context.eMarionete && !!context.resumoCriacao;
   }
 
   /** Aba Poderes: grupos por poder, clã/hijutsu, validações e PP. */
@@ -1050,8 +1149,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * padrão do Foundry).
    */
   /** v2.24.0 — Botão "HUD de Combate" no cabeçalho da ficha: abre o HUD de combate com o ator da ficha (antes, só por macro/console: game.system.shinobi.CombatHud.show(actor)). */
-  static #onAbrirHud() {
-    if (this.actor) CombatHud.show(this.actor);
+  static async #onAbrirHud() {
+    if (this.actor) await CombatHud.show(this.actor);
   }
 
   static #onEditarRetrato(event, target) {
@@ -1314,7 +1413,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     delete dados.kugutsuExemplo;
     delete dados.kugutsuNome;
     delete dados.kugutsuTamanho;
-    await this.actor.update(dados);
+    // v2.40.1 — Nome vazio/undefined nunca vai no patch: era ele que
+    // gerava "name: may not be undefined" e descartava a edição de
+    // qualquer outro campo. Nome preenchido vai aparado.
+    if (typeof dados.name === "string") {
+      dados.name = dados.name.trim();
+      if (!dados.name) delete dados.name;
+    } else if ("name" in dados) {
+      delete dados.name;
+    }
+    await this._atualizarAtor(dados);
   }
 
   /**

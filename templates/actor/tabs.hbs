@@ -1,7 +1,7 @@
-{{!-- templates/actor/tabs.hbs — parte "tabs" da ficha (v2.39.0: abas oficiais do ApplicationV2, static TABS + data-action="tab"; mesmo visual da antiga barra de abas, com os mesmos ícones — o icone de cada aba vem do contexto, ver _prepareContext) --}}
+{{!-- templates/actor/tabs.hbs — parte "tabs" da ficha (v2.39.0: static TABS; v2.40.1: clique com handler próprio data-action="trocarAba" chamando changeTab — o data-action de aba do núcleo não trocava ao vivo; mesmo visual e ícones) --}}
 <nav class="sheet-tabs" role="tablist" aria-label="{{localize "SHINOBI.Sheet.Shinobi"}}">
   {{!-- v2.17.0 — Kuchiyose e Kugutsu são abas condicionais: só entram no contexto para quem tem acesso (ver _prepareContext). --}}
   {{#each tabs}}
-  <button type="button" role="tab" class="{{cssClass}}" data-action="tab" data-group="primary" data-tab="{{id}}" aria-selected="{{active}}"><img class="aba-icone" src="{{icone}}" alt="" aria-hidden="true" />{{localize label}}</button>
+  <button type="button" role="tab" class="{{cssClass}}" data-action="trocarAba" data-group="primary" data-tab="{{id}}" aria-selected="{{active}}"><img class="aba-icone" src="{{icone}}" alt="" aria-hidden="true" />{{localize label}}</button>
   {{/each}}
 </nav>
