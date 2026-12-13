@@ -4044,9 +4044,15 @@
 }
 
 /* Rolo inferior do pergaminho: faixa cilíndrica sobre a borda de
- * baixo da janela (overlay, sem altura nova no layout). */
+ * baixo da janela (overlay, sem altura nova no layout).
+ * v2.44.3 — NUNCA declarar position aqui: .shinobi-no-sho.sheet é o
+ * elemento RAIZ da janela ApplicationV2; position:relative (v2.42.0)
+ * vencia o absolute do núcleo, punha a janela no fluxo da interface,
+ * empurrava a barra lateral e somava left/top à posição estática
+ * (ficha nascia em 765+80=845). O ::after ancora na janela absoluta
+ * do núcleo sem precisar de relative. Diagnóstico completo em
+ * diagnostico-janela-v2443.md. */
 .shinobi-no-sho.sheet {
-  position: relative;
   box-shadow: inset 0 -14px 10px -8px rgba(58, 31, 16, 0.55);
 }
 .shinobi-no-sho.sheet::after {

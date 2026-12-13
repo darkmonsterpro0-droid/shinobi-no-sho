@@ -1,6 +1,22 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.44.2 — janela ApplicationV2 pelo caminho oficial v14 (pesquisa na documentação)
+**Versão:** 2.44.3 — causa-raiz da janela fora da tela: removido `position: relative` da raiz da ficha (diagnostico-janela-v2443.md)
+
+### v2.44.3 — janela fora da tela / barra lateral empurrada (causa-raiz)
+- A regra do rolo inferior do pergaminho (v2.42.0) declarava
+  `position: relative` em `.shinobi-no-sho.sheet`, que é o elemento
+  raiz da janela ApplicationV2. Isso vencia o `absolute` do núcleo:
+  a janela entrava no fluxo da interface, empurrava a barra lateral
+  (~1155px) e o `left/top` virava deslocamento da posição estática
+  (ficha nascia em 765+80=845; item em 1600+200=1800).
+- Correção: removido o `position` da raiz (sombra mantida); o rolo
+  `::after` ancora na janela absoluta do núcleo. Clamp/abertura da
+  v2.44.2 permanecem, agora com efeito real.
+- Teste (5 passos): 1) criar ator — ficha nasce inteira, barra no
+  lugar; 2) item do compêndio — visível na frente, fechar alcançável;
+  3) duplo clique em item da ficha — idem; 4) arrastar ficha/item
+  para a direita — clamp sem cobrir a barra; 5) rolo inferior do
+  pergaminho visível na base.
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
