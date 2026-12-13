@@ -296,7 +296,10 @@
       "TamanhoAtual": "Tamanho atual",
       "TamanhoBaika": "Tamanho do Baika",
       "Yamata": "Yamata no Jutsu",
-      "YamataNivel": "Nível do Yamata no Jutsu"
+      "YamataNivel": "Nível do Yamata no Jutsu",
+      "MiraApurada": "Mira Apurada (mirar — +1 CD)",
+      "RefazerIniciativa": "Refazer Iniciativa (Diligente, 1×/cena)",
+      "Cambalhota": "Cambalhota (Acrobacia +2 — Mobilidade)"
     },
     "Iniciativa": "Iniciativa",
     "Jutsus": "Jutsus",

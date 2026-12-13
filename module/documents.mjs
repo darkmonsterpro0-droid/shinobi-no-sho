@@ -142,7 +142,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, custoChakraEfeito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, hijutsuIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 import { PRESETS_CRIACAO_ITEM, presetCriacaoItem } from "./item-subtipo.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
@@ -1198,12 +1198,26 @@ export class ShinobiActor extends Actor {
       } else if (habilidadeId === "cc") {
         penalizar(-3, "alvo caído: reações de defesa debilitadas (−3) contra corpo-a-corpo (LB p. 277)");
       } else if (habilidadeId === "cd") {
-        bonusPositivo += 3;
-        notas.push("alvo caído: cobertura parcial contra ataque à distância, +3 de precisão nas defesas (LB p. 277, 273)");
+        // v2.43.0 — Tiro Preciso (LB p. 58–60): arma de disparo ignora
+        // cobertura parcial — o +3 do alvo caído não entra.
+        if (atacante?.temAptidao?.("tiroPreciso") && (opts.categoria ?? "") === "Disparo") {
+          notas.push("alvo caído: cobertura parcial ignorada pelo Tiro Preciso do atacante (LB p. 58–60, 273)");
+        } else {
+          bonusPositivo += 3;
+          notas.push("alvo caído: cobertura parcial contra ataque à distância, +3 de precisão nas defesas (LB p. 277, 273)");
+        }
       }
     }
     if (this._condicaoAtiva("desprevenido")) {
-      penalizar(-3, "alvo desprevenido: defesa debilitada (−3) (LB p. 277)");
+      // v2.43.0 — Lutar às Cegas (LB p. 58–60; GAS revisão): não fica
+      // desprevenido contra inimigo que não vê por camuflagem do
+      // ambiente/visão prejudicada — só quando o fluxo declara essa
+      // causa (opts.desprevenidoPorVisao); sem a causa, vale o −3.
+      if (opts.desprevenidoPorVisao && this.temAptidao("lutarAsCegas")) {
+        notas.push("Lutar às Cegas: não fica desprevenido contra inimigo que não vê (LB p. 58–60)");
+      } else {
+        penalizar(-3, "alvo desprevenido: defesa debilitada (−3) (LB p. 277)");
+      }
     }
     if (this._condicaoAtiva("exausto")) {
       penalizar(-3, "alvo exausto: defesa debilitada (−3) (LB p. 277)");
@@ -1338,7 +1352,20 @@ export class ShinobiActor extends Actor {
       const componentesExtras = (catAtacante === "Pesada" && (catDef === "Leve" || catDef === "Mediana"))
         ? [{ valor: -1, nota: "arma pesada contra arma leve/mediana: −1 no teste de Bloqueio (LB p. 255–256)" }]
         : [];
-      return { valida: true, ...this._modificadorDefesaCondicoes(atacante, tipo, { ...opts, componentesExtras }) };
+      const resBloqueio = this._modificadorDefesaCondicoes(atacante, tipo, { ...opts, componentesExtras });
+      // v2.43.0 — Bloqueio Ambidestro (LB p. 58–60): +1 com duas armas
+      // equipadas ou uma arma dupla (danoTexto "+X/+Y" da tabela).
+      const equipadas = (this.items ?? []).filter((i) => i.type === "equipamento" && i.system?.equipada && (this.ehArmaCorpoACorpo(i) || this.ehArmaDistancia(i)));
+      const tabDef = armaTabelaPorNome(armaDef.name);
+      const bonusAmb = bonusBloqueioAmbidestro(this.temAptidao("bloqueioAmbidestro"), {
+        armasEquipadas: equipadas.length,
+        armaDupla: /\+\d+\s*\/\s*\+\d+/.test(tabDef?.danoTexto ?? "") || /\(d\)/i.test(armaDef.name ?? "")
+      });
+      if (bonusAmb) {
+        resBloqueio.bonusPrecisao = (resBloqueio.bonusPrecisao ?? 0) + bonusAmb;
+        resBloqueio.notaCondicao = [resBloqueio.notaCondicao, "Bloqueio Ambidestro: +1 no teste de Bloqueio (LB p. 58–60)"].filter(Boolean).join("; ");
+      }
+      return { valida: true, ...resBloqueio };
     }
     if (tipo === "antecipar") {
       // v2.36.0 — LB p. 108: Meteoros mirado também nega o Antecipar.
@@ -2625,6 +2652,110 @@ export class ShinobiActor extends Actor {
       messageMode: "public"
     });
     return roll;
+  }
+
+  // ------------------------------------------------------------------
+  // v2.43.0 — Aptidões de Combate base (LB p. 58–60; GAS p. 23–30):
+  // usos declarados no HUD + Mira Apurada + Diligente. Ação/movimento
+  // continua sendo do jogador/mestre (o sistema não move token nem
+  // conta ações sozinho) — o uso valida a posse, registra no chat com
+  // a regra e aplica o que é mecânico (condição, flag 1×/cena, bônus).
+  // ------------------------------------------------------------------
+
+  /** Flag do ator (namespace do sistema), com fallback para stub de teste. */
+  _flagAptidao(nome) { return this.flags?.["shinobi-no-sho"]?.[nome] ?? null; }
+  async _setFlagAptidao(nome, valor) {
+    try { await this.setFlag("shinobi-no-sho", nome, valor); }
+    catch { this.flags = { ...(this.flags ?? {}), "shinobi-no-sho": { ...(this.flags?.["shinobi-no-sho"] ?? {}), [nome]: valor } }; }
+  }
+
+  /** Mira Apurada (LB p. 58–60): ação de movimento mirando o alvo marcado; +1 CD contra ele na mesma rodada. */
+  async mirarApurada() {
+    if (!this.temAptidao("miraApurada")) { ui.notifications.warn("Mira Apurada exige a aptidão Mira Apurada (LB p. 58–60)."); return null; }
+    const alvo = this._alvoMirado();
+    const rodada = globalThis.game?.combat?.round ?? null;
+    await this._setFlagAptidao("miraApurada", { alvoId: alvo?.id ?? null, alvoNome: alvo?.name ?? "", rodada });
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Mira Apurada",
+      content: `<p><strong>Mira Apurada</strong> (LB p. 58–60): ação de movimento mirando${alvo ? ` <strong>${alvo.name}</strong>` : " o alvo"} — +1 de precisão em CD contra ele na mesma rodada (aplicado no próximo Disparar/Lançar Projétil).</p>`,
+      messageMode: "public"
+    });
+    return { alvoId: alvo?.id ?? null, rodada };
+  }
+
+  /** Consome a Mira Apurada se for a mesma rodada (sem combate, vale no próximo ataque de CD). */
+  async _consumirMiraApurada() {
+    const f = this._flagAptidao("miraApurada");
+    if (!f || !this.temAptidao("miraApurada")) return 0;
+    const rodada = globalThis.game?.combat?.round ?? null;
+    if (f.rodada !== null && rodada !== null && f.rodada !== rodada) return 0;
+    const alvo = this._alvoMirado();
+    if (f.alvoId && alvo && alvo.id !== f.alvoId) return 0;
+    await this._setFlagAptidao("miraApurada", null);
+    return bonusMiraApurada(true, true);
+  }
+
+  /** Diligente (LB p. 58–60): 1×/cena refaz a Iniciativa e aceita o segundo resultado. */
+  async refazerIniciativaDiligente() {
+    if (!this.temAptidao("diligente")) { ui.notifications.warn("Refazer Iniciativa exige a aptidão Diligente (LB p. 58–60)."); return null; }
+    if (this._flagAptidao("diligenteUsado")) { ui.notifications.warn("Diligente: a re-rolagem de Iniciativa já foi usada nesta cena (1×/cena — LB p. 58–60)."); return null; }
+    await this._setFlagAptidao("diligenteUsado", true);
+    const roll = await this.rollIniciativa();
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Diligente — Iniciativa refeita",
+      content: `<p><strong>Diligente</strong> (LB p. 58–60): Iniciativa refeita (1×/cena) — vale o segundo resultado (<strong>${roll.total}</strong>), mesmo que pior.${this.bonusAptidoes().diligenteNv2 ? " Diligente Nível 2 (GAS p. 23–30): na 1ª rodada (não a de surpresa), quem ainda não teve turno conta como fintado em relação a você; na rodada de surpresa, você tem todas as ações." : ""}</p>`,
+      messageMode: "public"
+    });
+    return roll;
+  }
+
+  /** Mobilidade (GAS revisão): Cambalhota com Perito: Acrobacia (+2), sem reduzir o deslocamento pela metade. */
+  async rollCambalhota() {
+    const bonus = this.temAptidao("mobilidade") ? 2 : 0;
+    return this.rollTeste(this.periciaEfetiva("acrobacia") + bonus,
+      `Cambalhota (Acrobacia${bonus ? " +2 Mobilidade/Perito, deslocamento inteiro" : ""})`, null);
+  }
+
+  /**
+   * Uso declarado das Aptidões de Combate de ação/movimento
+   * (v2.43.0): valida a posse, registra a regra no chat e aplica o
+   * mecânico — De Pé/Rolamento removem Caído; limites 1×/cena e
+   * 1×/rodada por flag. Movimento/posição continua do jogador.
+   */
+  async usarAptidaoCombate(id) {
+    const REGRAS = {
+      ataqueEmMovimento: { nome: "Ataque em Movimento", texto: "divide o deslocamento em duas partes, antes e depois do ataque, sem passar do máximo; sem ataque oportuno do inimigo atacado ao passar por ele. Não vale com Investida; corpo-a-corpo exige alvo a mais de 1 m. Com Ataque Múltiplo, move-se entre os ataques, no máximo 2 vezes na rodada (LB p. 58–60)." },
+      dePe: { nome: "De Pé", texto: "levanta-se com ação livre no próprio turno (em vez de ação de movimento); 1×/cena, como reação logo após ser derrubado (LB p. 58–60).", removeCaido: true, umaVezCena: "dePeUsado" },
+      rolamento: { nome: "Rolamento", texto: "após cair ou ser derrubado, fica de pé imediatamente como reação; dano de queda: dobra a redução de altura dos testes de Acrobacia/Atletismo (LB p. 58–60, 275).", removeCaido: true },
+      retiradaRapida: { nome: "Retirada Rápida", texto: "no Deslocamento, usa a ação parcial junto com a de movimento para fugir do corpo-a-corpo sem provocar ataques oportunos; 1×/cena, +10 m de deslocamento ao usar (LB p. 58–60; GAS revisão).", umaVezCena: "retiradaRapidaUsado" },
+      trespassar: { nome: "Trespassar", texto: "ao abater uma criatura em combate corporal, ataque corporal extra contra criatura ao alcance — 1×/rodada, só no próprio turno (LB p. 58–60). Mire no novo alvo e ataque pelo HUD.", umaVezRodada: "trespassarRodada" },
+      oportunistaNv2: { nome: "Oportunista Nível 2", texto: "oponente se move a até 10 m: Ataque Oportuno com arma de disparo/arremesso empunhada (com Saque Rápido, saca durante o oportuno). Não impede a movimentação, sem manobras especiais; não vale contra Passo Seguro, Recuar ou Acelerado. Cambalhota na área exige Acrobacia Dif 2 + CD (GAS p. 23–30)." },
+      diligenteNv2: { nome: "Diligente Nível 2", texto: "na 1ª rodada (não a de surpresa), quem ainda não teve turno conta como fintado em relação a você; na rodada de surpresa, todas as ações em vez de só padrão ou movimento (GAS p. 23–30)." }
+    };
+    const regra = REGRAS[id];
+    if (!regra) return null;
+    const tem = this.temAptidao(id) || (id === "diligenteNv2" && this.nivelAptidao("diligente") >= 2);
+    if (!tem) { ui.notifications.warn(`${regra.nome} exige a aptidão ${regra.nome}.`); return null; }
+    if (regra.umaVezCena && this._flagAptidao(regra.umaVezCena)) {
+      ui.notifications.warn(`${regra.nome}: já usado nesta cena (1×/cena).`); return null;
+    }
+    const rodada = globalThis.game?.combat?.round ?? null;
+    if (regra.umaVezRodada && rodada !== null && this._flagAptidao(regra.umaVezRodada) === rodada) {
+      ui.notifications.warn(`${regra.nome}: já usado nesta rodada (1×/rodada).`); return null;
+    }
+    if (regra.umaVezCena) await this._setFlagAptidao(regra.umaVezCena, true);
+    if (regra.umaVezRodada && rodada !== null) await this._setFlagAptidao(regra.umaVezRodada, rodada);
+    let extra = "";
+    if (regra.removeCaido && this._condicaoAtiva("caido")) {
+      await this._desmarcarCondicao("caido");
+      extra = " Condição <strong>Caído</strong> removida.";
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }), flavor: regra.nome,
+      content: `<p><strong>${regra.nome}</strong>: ${regra.texto}${extra}</p>`,
+      messageMode: "public"
+    });
+    return { sucesso: true, id };
   }
 
   /** Dif de Esquiva do personagem: 9 + precisão da defesa por Esquiva (v2.24.0 — mesma fonte de difDefesaContra; com Sharingan, LM, LB p. 181–183). */
@@ -4689,6 +4820,12 @@ export class ShinobiActor extends Actor {
       bloqueioAmbidestro: this.temAptidao("bloqueioAmbidestro") ? 1 : 0,
       danoExtra: (this.temAptidao("danoExtra") || danoExtraAuto) ? danoExtraBonus(Math.max(this.habilidade("cc"), this.habilidade("cd"))) : 0,
       esquivaDeRisco: this.temAptidao("esquivaDeRisco"),
+      // v2.43.0 — Aptidões de Combate base: flags/bônus consumidos nos fluxos.
+      atiradorEscolhas: this._categoriasAptidao("atirador"),
+      corpoEsguio: bonusCorpoEsguio(this.temAptidao("corpoEsguio")),
+      miraApurada: this.temAptidao("miraApurada"),
+      pontoCego: this.temAptidao("pontoCego"),
+      diligenteNv2: this.temAptidao("diligenteNv2") || this.nivelAptidao("diligente") >= 2,
       especialistaCategorias: banidas ? [] : this._categoriasAptidao("especialista"),
       maestriaPoderes: banidas ? [] : this._categoriasAptidao("maestria")
     };
@@ -8250,7 +8387,14 @@ export class ShinobiActor extends Actor {
   _danoBaseArmaDistancia(item) {
     if (!item) return 0;
     if (this.detalheArmaFogo(item)) return this.danoBaseDistanciaArmaFogo(item);
-    return this.danoBaseDistancia(item.system?.danoArma ?? 0);
+    // v2.43.0 — Atirador (LB p. 58–60; GAS revisão): +2 arco / +3
+    // arremesso simples, conforme a escolha gravada na aptidão.
+    const tab = armaTabelaPorNome(item.name);
+    const bonus = bonusAtirador(this._categoriasAptidao("atirador"), {
+      nome: item.name, categoria: tab?.categoria ?? item.system?.categoria ?? "",
+      classe: tab?.classe ?? item.system?.classe ?? ""
+    });
+    return this.danoBaseDistancia((item.system?.danoArma ?? 0) + bonus);
   }
 
   /** Alvo mirado (primeiro token) — ou null. */
@@ -8478,7 +8622,7 @@ export class ShinobiActor extends Actor {
       difAlvo,
       danoBase: this.danoBaseCorporal(danoArma),
       label: "Ataque Oportuno",
-      nota: "Ataque oportuno (LB p. 261): 1 por rodada, ação livre. Defesa do alvo: só Esquiva, Antecipar ou Bloqueio; aliados não podem intervir."
+      nota: `Ataque oportuno (LB p. 261): ${this.bonusAptidoes().ataquesOportunos} por rodada${this.temAptidao("oportunista") ? " (Oportunista: extras contra inimigos diferentes; vale mesmo desprevenido — LB p. 58–60)" : ""}, ação livre. Defesa do alvo: só Esquiva, Antecipar ou Bloqueio; aliados não podem intervir.`
     });
   }
 
@@ -8571,11 +8715,12 @@ export class ShinobiActor extends Actor {
     }
     const penalidade = (inimigoProximo ? -3 : 0) + (-2 * Math.max(0, incrementosAlcance));
     const difAlvo = this._difContraAlvo();
+    const bonusMira = await this._consumirMiraApurada();
     return this.rollAtaque("cd", {
       difAlvo,
       danoBase: this._danoBaseArmaDistancia(item),
       label: "Disparar",
-      bonusPrecisao: penalidade,
+      bonusPrecisao: penalidade + bonusMira,
       nota: `Disparar (LB p. 262${incrementosAlcance > 0 ? "; GAS p. 86" : ""}): ${inimigoProximo ? "−3 por inimigo em combate próximo. " : ""}${incrementosAlcance > 0 ? `−${2 * incrementosAlcance} por ${incrementosAlcance} incremento(s) de 50% do alcance. ` : ""}Recarregar a arma é uma ação parcial.`
     });
   }
@@ -8602,7 +8747,7 @@ export class ShinobiActor extends Actor {
    * sistema só avisa e o mestre marca à mão).
    * @param {{paraAliado?:boolean, prontidaoAlvo?:number|null, beneficiario?:{actorId?:string|null, nome?:string}|null}} opts
    */
-  async rollFintar({ paraAliado = false, prontidaoAlvo = null, beneficiario = null } = {}) {
+  async rollFintar({ paraAliado = false, prontidaoAlvo = null, beneficiario = null, comTecnica = false } = {}) {
     const prontidao = typeof prontidaoAlvo === "number" ? prontidaoAlvo : this._prontidaoAlvo();
     if (prontidao === null || prontidao === undefined) {
       ui.notifications.warn("Fintar: mire no alvo (ou informe a Prontidão dele) — a Dif é 9 + Prontidão do alvo (LB p. 263).");
@@ -8624,8 +8769,14 @@ export class ShinobiActor extends Actor {
     if (this.modoAtivo("modoChou") && !this.modoAtivo("baika")) {
       opcoes.push({ origem: "Modo Chou (2× Baika)", valor: 2 * this.nivelBaikaNinpou() });
     }
+    // v2.43.0 — Mestre dos Selos (LB p. 58–60): benefícios de Perito
+    // (+2) e Perícia Inata no Prestidigitação para fintar com técnicas.
+    if (comTecnica && (this.temAptidao("mestreDosSelos") || this.temTalento("Mestre dos Selos"))) {
+      opcoes.push({ origem: "Prestidigitação +2 (Mestre dos Selos)", valor: this.periciaEfetiva("prestidigitacao") + 2 });
+    }
     const melhor = opcoes.reduce((a, b) => (b.valor > a.valor ? b : a));
-    const res = await this.rollTeste(melhor.valor, `Fintar (${melhor.origem} contra Prontidão)`, dif);
+    const acaoFinta = acaoFintar(this.temAptidao("pontoCego"));
+    const res = await this.rollTeste(melhor.valor, `Fintar (${melhor.origem} contra Prontidão — ação de ${acaoFinta.toLowerCase()}${acaoFinta === "Movimento" ? ", Ponto Cego" : ""})`, dif);
     if (res.sucesso) {
       const alvo = this._alvoMirado();
       const ben = paraAliado
@@ -8774,13 +8925,20 @@ export class ShinobiActor extends Actor {
       return null;
     }
     const danoArma = item.system?.danoArma ?? 0;
-    const danoBase = danoBaseLancarProjetil(this.atributo("des"), danoArma, duasMaos);
+    // v2.43.0 — Atirador (arremesso simples): +3 de dano à distância.
+    const tabProj = armaTabelaPorNome(item.name);
+    const bonusAtir = bonusAtirador(this._categoriasAptidao("atirador"), {
+      nome: item.name, categoria: tabProj?.categoria ?? item.system?.categoria ?? "",
+      classe: tabProj?.classe ?? item.system?.classe ?? ""
+    });
+    const danoBase = danoBaseLancarProjetil(this.atributo("des"), danoArma + bonusAtir, duasMaos);
     const difAlvo = this._difContraAlvo();
+    const bonusMira = await this._consumirMiraApurada();
     return this.rollAtaque("cd", {
       difAlvo,
       danoBase,
       label: "Lançar Projétil",
-      bonusPrecisao: inimigoAdjacente ? -3 : 0,
+      bonusPrecisao: (inimigoAdjacente ? -3 : 0) + bonusMira,
       nota: `Lançar Projétil (LB p. 264): ${inimigoAdjacente ? "−3 — o alvo tem um inimigo adjacente a ele. " : ""}${duasMaos ? "Mesma quantidade de projéteis na outra mão: Dano de Arma dobrado. " : ""}A quantidade mínima de projéteis é da tabela da arma; os projéteis podem ser divididos entre alvos.`
     });
   }
@@ -9106,12 +9264,16 @@ export class ShinobiActor extends Actor {
         return null;
       }
       const dif = difEscaparAgarrar(ccAtacante ?? 0, forcaAtacante ?? 0)[base === "forca" ? "porForca" : "porCC"];
-      return this.rollTeste(this.periciaEfetiva("escapar"), `Escapar do Agarrar (Escapar — Dif ${dif})`, dif);
+      // v2.43.0 — Corpo Esguio (GAS p. 23–30): +2 e ação parcial no
+      // próprio turno para sair de agarrado (idem algemas/cordas).
+      const bonusEsguio = bonusCorpoEsguio(this.temAptidao("corpoEsguio"));
+      return this.rollTeste(this.periciaEfetiva("escapar") + bonusEsguio, `Escapar do Agarrar (Escapar${bonusEsguio ? " +2 Corpo Esguio, ação parcial" : ""} — Dif ${dif})`, dif);
     }
+    const bonusEsguio = bonusCorpoEsguio(this.temAptidao("corpoEsguio"));
     if (metodo === "forca") {
-      return this.rollAtributo("for", { label: "Escapar do Agarrar (Força resistida)" });
+      return this.rollTeste(this.precisaoAtributo("for") + bonusEsguio, `Escapar do Agarrar (Força resistida${bonusEsguio ? " +2 Corpo Esguio, ação parcial" : ""})`, null);
     }
-    return this.rollTeste(this.habilidadeEfetiva("cc"), "Escapar do Agarrar (CC resistido)", null);
+    return this.rollTeste(this.habilidadeEfetiva("cc") + bonusEsguio, `Escapar do Agarrar (CC resistido${bonusEsguio ? " +2 Corpo Esguio, ação parcial" : ""})`, null);
   }
 
   /**
@@ -9224,10 +9386,13 @@ export class ShinobiActor extends Actor {
    * ação de movimento. Entregar um objeto: ação de movimento + sacar.
    */
   async rollSacarArma({ oQue = "arma ou objeto" } = {}) {
+    // v2.43.0 — Saque Rápido (LB p. 58–60; GAS revisão): sacar/guardar
+    // arma ou munição como ação livre (inclusive durante Bloqueio).
+    const saqueRapido = this.temAptidao("saqueRapido");
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Sacar Arma ou Objeto",
-      content: `<p><strong>Sacar Arma ou Objeto</strong> (LB p. 266): ${oQue} sacado (ação parcial). Armas de arremesso: várias de uma vez (normalmente 3 por mão). Duas armas com Ambidestria: 1 ação. Munição: ação parcial — ou ação livre, se sacar a arma de disparo no mesmo turno. Apanhar outro objeto: ação de movimento. Entregar um objeto: ação de movimento + sacar.</p>`,
+      content: `<p><strong>Sacar Arma ou Objeto</strong> (LB p. 266): ${oQue} sacado (${saqueRapido ? "ação livre — Saque Rápido, LB p. 58–60" : "ação parcial"}). Armas de arremesso: várias de uma vez (normalmente 3 por mão). Duas armas com Ambidestria: 1 ação. Munição: ação parcial — ou ação livre, se sacar a arma de disparo no mesmo turno. Apanhar outro objeto: ação de movimento. Entregar um objeto: ação de movimento + sacar.</p>`,
       messageMode: "public"
     });
     return { sucesso: true };

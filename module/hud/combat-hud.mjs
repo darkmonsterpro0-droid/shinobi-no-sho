@@ -137,6 +137,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       usarKawarimi: CombatHud.#onUsarKawarimi,
       // v2.23.0 — Iniciativa (LB p. 253): o botão vivia na aba Combate da ficha (removida); rolar fica no HUD, junto da exibição do bônus.
       rollIniciativa: CombatHud.#onRollIniciativa,
+      // v2.43.0 — Aptidões de Combate base: usos declarados.
+      usarAptidaoCombate: CombatHud.#onUsarAptidaoCombate,
+      mirarApurada: CombatHud.#onMirarApurada,
+      refazerIniciativa: CombatHud.#onRefazerIniciativa,
+      cambalhota: CombatHud.#onCambalhota,
       sofrerSangramento: CombatHud.#onSofrerSangramento,
       toggleCondicao: CombatHud.#onToggleCondicao,
       dispararArmaFogo: CombatHud.#onDispararArmaFogo,
@@ -947,6 +952,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       categoria: item.system?.categoria ?? "", nivel: item.system?.nivel ?? 1,
       todo: detalhe.todo ?? ""
     }));
+    // v2.43.0 — botões de uso das Aptidões de Combate base no HUD.
+    const temApt = (id) => typeof actor?.temAptidao === "function" ? actor.temAptidao(id) : false;
+    context.usosAptidoesCombate = [
+      ["ataqueEmMovimento", "Ataque em Movimento"], ["dePe", "De Pé"], ["rolamento", "Rolamento"],
+      ["retiradaRapida", "Retirada Rápida"], ["trespassar", "Trespassar"],
+      ["oportunistaNv2", "Oportunista Nível 2"], ["diligenteNv2", "Diligente Nível 2"]
+    ].filter(([id]) => temApt(id) || (id === "diligenteNv2" && (actor?.nivelAptidao?.("diligente") ?? 0) >= 2))
+      .map(([id, nome]) => ({ id, nome }));
+    context.temMiraApurada = temApt("miraApurada");
+    context.temDiligente = temApt("diligente");
+    context.temMobilidade = temApt("mobilidade");
     context.iniciativaBonus = sys?.derivados?.iniciativaBonus ?? 0;
     context.iniciativaBonus = sys?.derivados?.iniciativaBonus ?? 0;
     // v1.2.0 — Armas de Fogo (GAS p. 56–58): só as armas do personagem,
@@ -1631,6 +1647,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onRollIniciativa() {
     await this.actor?.rollIniciativa();
   }
+
+  /** v2.43.0 — Uso declarado de Aptidão de Combate base (documents.usarAptidaoCombate). */
+  static async #onUsarAptidaoCombate(event, target) {
+    await this.actor?.usarAptidaoCombate(target.dataset.aptidao);
+    this.render({ parts: ["aptidoes", "condicoes"] });
+  }
+  static async #onMirarApurada() { await this.actor?.mirarApurada(); }
+  static async #onRefazerIniciativa() { await this.actor?.refazerIniciativaDiligente(); }
+  static async #onCambalhota() { await this.actor?.rollCambalhota(); }
 
   /**
    * v2.23.0 — Pergunta o dano do último ataque para o In'yu

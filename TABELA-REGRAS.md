@@ -1223,3 +1223,18 @@ Incremento de interface/permissão, sem regra de jogo nova (a única regra citad
 | Gate do botão | Só dono do ator ou mestre clica; botão nasce travado para terceiros e o resolver recusa sem gastar nada | — (v2.38.0) | `documents.mjs` (`_gateBotaoChat`); `main.mjs` |
 | Perícia Inata | Entrou no catálogo com escolha na ficha; re-rolagem ainda manual (TODO — mesmo mecanismo da Resistência Maior, incremento futuro) | LB p. 76 | `config.mjs` (catálogo, `todo`) |
 | Compêndio | Perito/Perícia Inata só entram no pack na próxima regeneração do compêndio (bloco futuro); até lá, criar à mão pelo preset Aptidão com o nome exato | — (arquitetura) | TODO no README v2.41.0 bloco 3 |
+
+## Aptidões de Combate base — automação v2.43.0
+
+| Regra | Texto | Fonte | Código |
+|---|---|---|---|
+| Atirador | Escolhe arcos (+2 dano) ou armas simples de arremesso (+3 dano à distância); só dano de arma | LB p. 58–60; GAS p. 23–30 (revisão) | `config.bonusAtirador`; `documents._danoBaseArmaDistancia/rollLancarProjetil` |
+| Bloqueio Ambidestro | +1 nos testes de Bloqueio com duas armas ou arma dupla | LB p. 58–60 | `config.bonusBloqueioAmbidestro`; `documents.validarDefesa` |
+| Corpo Esguio | +2 para escapar do Agarrar; escapar vira ação parcial | GAS p. 23–30 | `documents.rollEscaparAgarrar` |
+| Mira Apurada | Mirar (ação de movimento) dá +1 CD no próximo ataque à distância | LB p. 58–60 | `documents.mirarApurada/_consumirMiraApurada`; HUD Aptidões |
+| Diligente | +3 iniciativa; refazer iniciativa 1×/cena aceitando o segundo resultado | LB p. 58–60 | `documents.refazerIniciativaDiligente`; HUD |
+| Mobilidade | Cambalhota: Acrobacia +2 | GAS p. 23–30 (revisão) | `documents.rollCambalhota`; HUD |
+| Ponto Cego / Mestre dos Selos | Fintar vira ação de movimento; fintar com técnica usa Prestidigitação +2 | LB p. 58–60; GAS p. 23–30 | `config.acaoFintar`; `documents.rollFintar` |
+| Tiro Preciso | Ignora camuflagem/cobertura parcial (Nv2: total) | LB p. 58–60; GAS p. 23–30 | `documents.camuflagemDoAlvo/_modificadorDefesaCondicoes` |
+| Lutar às Cegas | Sem desprevenido por visão; re-rola erro de camuflagem | LB p. 58–60 | `documents._modificadorDefesaCondicoes` |
+| Usos declarados | Ataque em Movimento, De Pé, Rolamento, Retirada Rápida, Trespassar, Oportunista/Diligente Nv2 | LB p. 58–60; GAS p. 23–30 | `documents.usarAptidaoCombate`; HUD Aptidões |

@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.42.0 — visual Pergaminho de Missão (direção B escolhida pelo Ricardo)
+**Versão:** 2.43.0 — automação das Aptidões de Combate base
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,16 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.43.0 (automação das Aptidões de Combate base)
+
+Pedido do Ricardo: automatizar por partes as aptidões base (sem clã/hijutsu), começando pelas de Combate. Auditoria completa das 45 em `auditoria-aptidoes-combate.md` (fora do sistema): antes 25 automatizadas, 10 parciais, 10 só descrição.
+
+- **Numéricas de verdade:** Atirador (+2 arco / +3 arremesso simples no dano base, conforme escolha gravada; sem escolha, sem bônus), Bloqueio Ambidestro (+1 no Bloqueio com duas armas/arma dupla), Corpo Esguio (+2 para escapar do Agarrar, ação parcial), Mira Apurada (botão Mirar no HUD; +1 CD consumido no próximo disparo/arremesso), Diligente (refazer iniciativa 1×/cena, segundo resultado vale), Mobilidade (Cambalhota Acrobacia +2 no HUD), Ponto Cego (Fintar como ação de movimento) + Mestre dos Selos (fintar com técnica usa Prestidigitação +2), Tiro Preciso ignora também cobertura parcial do alvo caído, Lutar às Cegas anula desprevenido por visão quando o fluxo declara a causa, Saque Rápido declara sacar/guardar como ação livre.
+- **Usos declarados no HUD (parte Aptidões):** Ataque em Movimento, De Pé (remove Caído, 1×/cena como reação), Rolamento (remove Caído), Retirada Rápida (1×/cena, +10 m), Trespassar (1×/rodada), Oportunista Nível 2, Diligente Nível 2 — o sistema valida posse/limite e registra a regra no chat; movimento, gatilho e contagem de ações continuam do jogador/mestre (não move token).
+- **Continua parcial:** Ambidestria (soma de dano das duas armas no campo do HUD). Sem resumo visual de bônus na ficha (decisão antiga).
+
+**Teste de 5 passos:** (1) personagem com Atirador (escolha Arcos) e arco equipado: dano base do arco +2 no HUD/chat; (2) Bloqueio Ambidestro com duas armas equipadas: defender com Bloqueio mostra +1 na nota; (3) Mira Apurada: clicar Mirar no HUD e disparar — CD +1 uma vez só; (4) Diligente: Refazer Iniciativa uma vez; segunda tentativa recusada; (5) De Pé caído: botão no HUD remove Caído; repetir na cena é recusado.
 
 ## CHANGELOG — v2.42.0 (visual Pergaminho de Missão)
 

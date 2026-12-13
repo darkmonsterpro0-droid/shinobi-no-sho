@@ -4339,6 +4339,33 @@ export function atiradorBonus(tipo) {
   return 0;
 }
 
+/** v2.43.0 — Atirador (LB p. 58–60; GAS p. 23–30 revisão): a escolha
+ * gravada na aptidão ("Arcos" × "Arremesso") casa com o tipo da arma.
+ * Arco = nome contém "arco" (Arco Curto, Arco Composto/Longo);
+ * arremesso simples = categoria Arremesso e classe Simples. Sem
+ * escolha registrada, 0 — o livro manda escolher (aviso, não chute). */
+export function bonusAtirador(escolhas, { nome = "", categoria = "", classe = "" } = {}) {
+  const esc = (escolhas ?? []).map((c) => (c ?? "").toLowerCase());
+  const n = (nome ?? "").toLowerCase();
+  if (esc.some((c) => c.includes("arco")) && n.includes("arco")) return atiradorBonus("arcos");
+  if (esc.some((c) => c.includes("arremesso")) && categoria === "Arremesso" && classe === "Simples") return atiradorBonus("arremesso");
+  return 0;
+}
+
+/** v2.43.0 — Bloqueio Ambidestro (LB p. 58–60): +1 no Bloqueio com duas armas ou uma arma dupla. */
+export function bonusBloqueioAmbidestro(tem, { armasEquipadas = 0, armaDupla = false } = {}) {
+  return tem && (armasEquipadas >= 2 || armaDupla) ? 1 : 0;
+}
+
+/** v2.43.0 — Corpo Esguio (GAS p. 23–30): +2 para sair de agarrado/algemas/cordas. */
+export function bonusCorpoEsguio(tem) { return tem ? 2 : 0; }
+
+/** v2.43.0 — Mira Apurada (LB p. 58–60): +1 de CD contra o alvo mirado na mesma rodada. */
+export function bonusMiraApurada(tem, mirado) { return tem && mirado ? 1 : 0; }
+
+/** v2.43.0 — Ação do Fintar: Movimento com Ponto Cego (LB p. 58–60), senão Padrão (LB p. 263). */
+export function acaoFintar(temPontoCego) { return temPontoCego ? "Movimento" : "Padrão"; }
+
 /** GAS p. 23–30 (revisão). Crítico Aprimorado: crítico com 1 ponto a menos (ex.: margem 14 → 13). */
 export function criticoAprimoradoMargem(margem) { return margem - 1; }
 

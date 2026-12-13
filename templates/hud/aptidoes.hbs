@@ -15,6 +15,15 @@
       <li class="ajuda">{{apt.efeito}}{{#if apt.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{apt.todo}}</em>{{/if}}</li>
       {{/each}}
     </ul>
+    {{!-- v2.43.0 — usos declarados das Aptidões de Combate base --}}
+    {{#if usosAptidoesCombate.length}}
+    <p>
+      {{#each usosAptidoesCombate as |u|}}<button type="button" data-action="usarAptidaoCombate" data-aptidao="{{u.id}}">{{u.nome}}</button> {{/each}}
+    </p>
+    {{/if}}
+    {{#if temMiraApurada}}<p><button type="button" data-action="mirarApurada">{{localize "SHINOBI.Hud.MiraApurada"}}</button></p>{{/if}}
+    {{#if temDiligente}}<p><button type="button" data-action="refazerIniciativa">{{localize "SHINOBI.Hud.RefazerIniciativa"}}</button></p>{{/if}}
+    {{#if temMobilidade}}<p><button type="button" data-action="cambalhota">{{localize "SHINOBI.Hud.Cambalhota"}}</button></p>{{/if}}
     <p class="ajuda">{{localize "SHINOBI.Hud.AptidoesNota"}}</p>
 </section>
 {{/if}}

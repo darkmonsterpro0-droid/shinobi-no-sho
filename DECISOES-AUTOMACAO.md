@@ -933,3 +933,12 @@ está em TODO no README.
 
 - Bump 2.40.5 → 2.41.0 (download por tag v2.41.0; módulo do compêndio verificado em 1.1.0, hierarquia LIVROS publicada à parte). Os 4 blocos acima (fichas por tipo; correções do reteste + listas usáveis + Pts/Outros; Perito/Resistência Maior; Jogar/Editar + refinamentos) saem juntos nesta versão, por decisão do usuário de uma atualização grande de uma vez só.
 - Sem migração de mundo e sem regenerar o compêndio: Perito/Perícia Inata existem no catálogo mas só entram no pack na próxima regeneração (TODO). Hijutsu-container completo com migração, cobertura de ambiente e prévia do celular continuam fora, como combinado.
+
+## v2.43.0 — Aptidões de Combate base automatizadas
+
+- Auditoria das 45 (LB p. 58–60; GAS p. 23–30) em `auditoria-aptidoes-combate.md`: 25 já automatizadas, 10 parciais, 10 só descrição. Sem clã/hijutsu neste incremento (pedido do Ricardo).
+- Atirador: escolha gravada em `categoria` ("Arcos"/"Arremesso"); sem escolha = sem bônus (livro manda escolher; não chutar). +2 arco, +3 arremesso simples, no dano base.
+- Bloqueio Ambidestro: +1 consumido em `validarDefesa` (duas armas equipadas ou arma dupla detectada); antes era calculado e nunca usado.
+- Usos declarados (Ataque em Movimento, De Pé, Rolamento, Retirada Rápida, Trespassar, Oportunista/Diligente Nv2): botão no HUD valida posse e limite (flag por cena/rodada), posta a regra e remove Caído quando a regra manda; posição/movimento/ações são da mesa — sistema não move token.
+- Lutar às Cegas só anula desprevenido com causa de visão declarada (`desprevenidoPorVisao`); desprevenido comum continua −3.
+- Diligente Nv2 "fintado na 1ª rodada" e Oportunista Nv2 gatilho de movimento: sem rastreio de turno/movimento no sistema — declarado no chat, mesa aplica.
