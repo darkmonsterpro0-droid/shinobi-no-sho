@@ -29,6 +29,9 @@
     <div class="header-fields">
       <div class="header-nome">
         <h1 class="charname"><input name="name" {{#if modoJogar}}readonly{{/if}} type="text" value="{{nomeAtor}}" aria-label="Nome" /></h1>
+        {{!-- v2.42.0 — Pergaminho de Missão: subtítulo de relatório (clã · patente · vila, só leitura; os campos editáveis continuam abaixo) + carimbo circular de NC. --}}
+        <p class="header-subtitulo">{{#unless semClaSelecionado}}{{claAtual}} · {{/unless}}{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}{{patentePlaceholder}}{{/if}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}</p>
+        <div class="carimbo-nc" aria-hidden="true"><span>NC</span><strong>{{system.nivel}}</strong></div>
       </div>
       <div class="identidade">
         <label>{{localize "SHINOBI.Vila"}}
@@ -106,7 +109,7 @@
     </div>
     <p class="faixa-vitalidade">{{localize "SHINOBI.MarioneteSemVitalidadeChakra"}}</p>
     {{else}}
-    <div class="recurso recurso-vitalidade">
+    <div class="recurso recurso-vitalidade{{#unless (gte pctVitalidade 25)}} recurso-critico{{/unless}}">
       <span class="recurso-nome">{{localize "SHINOBI.Vitalidade"}}</span>
       <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.vitalidade.value}}" aria-valuemin="-99" aria-valuemax="{{system.recursos.vitalidade.max}}" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">
         <span class="recurso-preenchimento" style="width: {{pctVitalidade}}%"></span>
@@ -118,7 +121,7 @@
         <span class="recurso-maximo">/ <strong>{{system.recursos.vitalidade.max}}</strong></span>
       </span>
     </div>
-    <div class="recurso recurso-chakra">
+    <div class="recurso recurso-chakra{{#unless (gte pctChakra 25)}} recurso-critico{{/unless}}">
       <span class="recurso-nome">{{localize "SHINOBI.Chakra"}}</span>
       <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.chakra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.chakra.max}}" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}">
         <span class="recurso-preenchimento" style="width: {{pctChakra}}%"></span>

@@ -3926,3 +3926,603 @@
 .shinobi-no-sho.combat-hud h4 {
   color: var(--hud-texto);
 }
+
+/* ==========================================================================
+   v2.42.0 — Visual Pergaminho de Missão (direção B, escolha do Ricardo;
+   estudo em estudos/design-ficha-ousado.md). Só pele/material/presença:
+   organização, alturas, passo de 26px e Principal sem rolar em
+   1360×820 NÃO mudam. Rolos e bordas do pergaminho são moldura INTERNA
+   (gradiente/sombra dentro da janela) — nenhuma largura útil é roubada
+   das colunas. Paleta dos livros: pergaminho tostado, marrom de faixa
+   #3A1F10, vermelho de seção #7A1E12, chama só como acento, dourado do
+   selo. Tipografia carregada de verdade: Titillium Web (400/600/700/900)
+   e Caveat Brush (display pincelada livre, espírito da Kristen ITC dos
+   livros sem embutir fonte proprietária) — ambas SIL OFL 1.1, arquivos
+   em assets/fontes/ com as licenças ao lado, registradas também no
+   system.json ("fonts"). Contraste: títulos escuros sobre pergaminho
+   (não regride a correção da v2.41.1); pares novos conferidos no
+   test-v2420.mjs (texto/mudo/vermelho sobre pergaminho e linhas,
+   creme sobre marrom/preto dos chips e faixas).
+   ========================================================================== */
+@font-face {
+  font-family: "Titillium Web";
+  src: url("../assets/fontes/titillium-web-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Titillium Web";
+  src: url("../assets/fontes/titillium-web-600.woff2") format("woff2");
+  font-weight: 600;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Titillium Web";
+  src: url("../assets/fontes/titillium-web-700.woff2") format("woff2");
+  font-weight: 700;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Titillium Web";
+  src: url("../assets/fontes/titillium-web-900.woff2") format("woff2");
+  font-weight: 900;
+  font-style: normal;
+  font-display: swap;
+}
+@font-face {
+  font-family: "Caveat Brush";
+  src: url("../assets/fontes/caveat-brush-400.woff2") format("woff2");
+  font-weight: 400;
+  font-style: normal;
+  font-display: swap;
+}
+
+/* --- Tokens pergaminho (ficha + HUD no mesmo material) --- */
+.shinobi-no-sho.sheet {
+  --ficha-bg: #ead9b8;
+  --ficha-linha: #cdb287;
+  --ficha-linha-clara: #e3d0a6;
+  --ficha-branco: #f8f0dc;
+  --ficha-preto: #1a120b;
+  --ficha-texto: #211408;
+  --ficha-mudo: #4a3820;
+  --ficha-vermelho: #7a1e12;
+  --ficha-laranja: #d96c00;
+  --perg-marrom: #3a1f10;
+  --perg-marrom-claro: #5a3a1e;
+  --perg-vermelho: #7a1e12;
+  --perg-dourado: #8a6d14;
+  --perg-chama: #ff7a00;
+  --perg-creme: #f8f0dc;
+  --ficha-fonte-display: "Caveat Brush", "Titillium Web", "Signika", sans-serif;
+}
+.shinobi-no-sho.combat-hud {
+  --hud-bg: #ead9b8;
+  --hud-linha: #cdb287;
+  --hud-linha-clara: #e3d0a6;
+  --hud-branco: #f8f0dc;
+  --hud-preto: #1a120b;
+  --hud-texto: #211408;
+  --hud-mudo: #4a3820;
+  --hud-vermelho: #7a1e12;
+  --hud-laranja: #d96c00;
+  --perg-marrom: #3a1f10;
+  --perg-marrom-claro: #5a3a1e;
+  --perg-vermelho: #7a1e12;
+  --perg-dourado: #8a6d14;
+  --perg-chama: #ff7a00;
+  --perg-creme: #f8f0dc;
+  --hud-fonte-display: "Caveat Brush", "Titillium Web", "Signika", sans-serif;
+}
+
+/* --- Pergaminho: textura sutil + vinheta de borda, sem imagem ---
+ * Camadas de gradiente sobre o fundo: manchas quentes muito leves e
+ * escurecimento nas laterais (borda enrolada vista de frente). Tudo
+ * dentro da caixa atual — largura útil intacta. */
+.shinobi-no-sho.sheet,
+.shinobi-no-sho.combat-hud .window-content {
+  background:
+    radial-gradient(ellipse 90% 60% at 18% 8%, rgba(160, 110, 50, 0.10), transparent 60%),
+    radial-gradient(ellipse 80% 55% at 85% 92%, rgba(140, 90, 40, 0.12), transparent 60%),
+    radial-gradient(ellipse 60% 40% at 70% 20%, rgba(255, 246, 220, 0.35), transparent 65%),
+    linear-gradient(90deg, rgba(90, 58, 30, 0.22), transparent 26px, transparent calc(100% - 26px), rgba(90, 58, 30, 0.22)),
+    var(--ficha-bg, var(--hud-bg));
+}
+.shinobi-no-sho.combat-hud .window-content {
+  background:
+    radial-gradient(ellipse 90% 60% at 18% 8%, rgba(160, 110, 50, 0.10), transparent 60%),
+    radial-gradient(ellipse 80% 55% at 85% 92%, rgba(140, 90, 40, 0.12), transparent 60%),
+    linear-gradient(90deg, rgba(90, 58, 30, 0.22), transparent 20px, transparent calc(100% - 20px), rgba(90, 58, 30, 0.22)),
+    var(--hud-bg);
+}
+
+/* Rolo inferior do pergaminho: faixa cilíndrica sobre a borda de
+ * baixo da janela (overlay, sem altura nova no layout). */
+.shinobi-no-sho.sheet {
+  position: relative;
+  box-shadow: inset 0 -14px 10px -8px rgba(58, 31, 16, 0.55);
+}
+.shinobi-no-sho.sheet::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 12px;
+  pointer-events: none;
+  background: linear-gradient(180deg, #8a6238 0%, #c49a5e 30%, #e8cf9e 48%, #a87c44 72%, #5a3a1e 100%);
+  box-shadow: 0 -3px 6px rgba(58, 31, 16, 0.45);
+  z-index: 5;
+}
+
+/* --- Faixa de título = rolo superior do pergaminho --- */
+.shinobi-no-sho.sheet .sheet-titulo {
+  position: relative;
+  background: linear-gradient(180deg, #5a3a1e 0%, #a87c44 26%, #e8cf9e 46%, #c49a5e 66%, #6b4525 100%);
+  color: var(--perg-marrom);
+  border-bottom: 2px solid var(--perg-marrom);
+  box-shadow: 0 3px 6px rgba(58, 31, 16, 0.45);
+}
+.shinobi-no-sho.sheet .sheet-titulo-nome {
+  font-family: var(--ficha-fonte-display);
+  font-size: 1.3rem;
+  letter-spacing: 0.14em;
+  color: var(--perg-marrom);
+  text-shadow: 0 1px 0 rgba(248, 240, 220, 0.7);
+}
+/* Pontas do rolo (cilindro visto de frente). */
+.shinobi-no-sho.sheet .sheet-titulo::before,
+.shinobi-no-sho.sheet .sheet-titulo::after {
+  content: "";
+  position: absolute;
+  top: 50%;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  transform: translateY(-50%);
+  background: radial-gradient(circle at 38% 38%, #e8cf9e, #a87c44 55%, #5a3a1e 100%);
+  box-shadow: inset 0 0 0 2px rgba(58, 31, 16, 0.65);
+  pointer-events: none;
+}
+.shinobi-no-sho.sheet .sheet-titulo::before { left: 8px; }
+.shinobi-no-sho.sheet .sheet-titulo::after { right: 8px; }
+.shinobi-no-sho.sheet .modo-alternar {
+  background: rgba(58, 31, 16, 0.85);
+  border-color: var(--perg-marrom);
+}
+.shinobi-no-sho.sheet .modo-alternar .modo-opcao {
+  color: var(--perg-creme);
+}
+.shinobi-no-sho.sheet .modo-alternar .modo-opcao.ativa {
+  background: linear-gradient(180deg, #ffb03a, var(--perg-chama));
+  color: var(--perg-marrom);
+}
+
+/* --- Cabeçalho de relatório de missão --- */
+.shinobi-no-sho.sheet .sheet-header {
+  border-bottom: 2px solid var(--perg-marrom);
+  box-shadow: inset 0 -1px 0 rgba(248, 240, 220, 0.6);
+}
+/* Retrato com moldura dupla + selo de cera sobreposto no canto. */
+.shinobi-no-sho.sheet .imagens-ator {
+  position: relative;
+}
+.shinobi-no-sho.sheet .imagem-ator img {
+  border: 2px solid var(--perg-marrom);
+  box-shadow: 0 0 0 2px var(--perg-creme), 0 0 0 4px var(--perg-marrom-claro), 2px 3px 6px rgba(58, 31, 16, 0.45);
+  background: var(--ficha-linha-clara);
+}
+.shinobi-no-sho.sheet .imagens-ator::after {
+  content: "❖";
+  position: absolute;
+  right: -7px;
+  top: 62px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50% 46% 52% 48% / 48% 52% 46% 54%;
+  background: radial-gradient(circle at 36% 32%, #c0392b, #8c2b16 55%, #5f1408 100%);
+  color: #f8e8d8;
+  font-size: 0.8rem;
+  line-height: 26px;
+  text-align: center;
+  box-shadow: 1px 2px 4px rgba(58, 31, 16, 0.55), inset 0 0 0 2px rgba(95, 20, 8, 0.8);
+  pointer-events: none;
+  z-index: 2;
+}
+.shinobi-no-sho.sheet .interruptor-imagem {
+  border-color: var(--perg-marrom);
+  background: var(--ficha-linha-clara);
+  border-radius: 3px;
+  overflow: hidden;
+}
+.shinobi-no-sho.sheet .interruptor-imagem .interruptor-opcao.ativa {
+  background: var(--perg-marrom);
+  color: var(--perg-creme);
+}
+/* Nome protagonista em display pincelada, como caligrafia do relatório. */
+.shinobi-no-sho.sheet .header-fields {
+  position: relative;
+}
+.shinobi-no-sho.sheet .charname input {
+  font-family: var(--ficha-fonte-display);
+  font-size: 2rem;
+  line-height: 1.05;
+  letter-spacing: 0.03em;
+  color: var(--perg-marrom);
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid rgba(122, 30, 18, 0.55);
+  border-radius: 0;
+  padding: 0 84px 2px 2px;
+  box-shadow: none;
+}
+.shinobi-no-sho.sheet .charname input:focus-visible {
+  outline: 2px solid var(--perg-vermelho);
+  outline-offset: 1px;
+}
+/* Subtítulo clã · patente · vila (informação do cabeçalho, só leitura). */
+.shinobi-no-sho.sheet .header-subtitulo {
+  margin: 2px 0 0;
+  font-size: 0.8rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+  color: var(--perg-vermelho);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+/* Carimbo circular de NC, girado, sobre o canto do cabeçalho. */
+.shinobi-no-sho.sheet .carimbo-nc {
+  position: absolute;
+  top: -4px;
+  right: 2px;
+  width: 62px;
+  height: 62px;
+  border: 3px double var(--perg-vermelho);
+  border-radius: 50%;
+  transform: rotate(-9deg);
+  color: var(--perg-vermelho);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  line-height: 1;
+  opacity: 0.88;
+  mix-blend-mode: multiply;
+  pointer-events: none;
+  z-index: 2;
+}
+.shinobi-no-sho.sheet .carimbo-nc span {
+  font-size: 0.62rem;
+  font-weight: 900;
+  letter-spacing: 0.24em;
+}
+.shinobi-no-sho.sheet .carimbo-nc strong {
+  font-family: var(--ficha-fonte-display);
+  font-size: 1.7rem;
+  font-weight: 400;
+}
+/* Compensa a linha do subtítulo: respiros do cabeçalho enxugam o
+ * mesmo tanto, para a altura do chrome (e o sem-rolar) não mudar. */
+.shinobi-no-sho.sheet .sheet-header {
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+.shinobi-no-sho.sheet .sheet-header .identidade {
+  margin-top: 4px;
+}
+
+/* --- Campos e botões em material pergaminho --- */
+.shinobi-no-sho.sheet input,
+.shinobi-no-sho.sheet textarea,
+.shinobi-no-sho.sheet select,
+.shinobi-no-sho.combat-hud input,
+.shinobi-no-sho.combat-hud textarea,
+.shinobi-no-sho.combat-hud select {
+  background: var(--ficha-branco, var(--hud-branco));
+  border-color: var(--perg-marrom-claro);
+  border-radius: 3px;
+  box-shadow: inset 0 1px 3px rgba(90, 58, 30, 0.25);
+}
+.shinobi-no-sho.sheet .window-content button,
+.shinobi-no-sho.combat-hud .window-content button {
+  background: linear-gradient(180deg, #f3e6c8, #e0c896);
+  border-color: var(--perg-marrom);
+  border-radius: 3px;
+  color: var(--perg-marrom);
+  box-shadow: 0 1px 2px rgba(58, 31, 16, 0.35);
+  transition: background 120ms ease, box-shadow 120ms ease;
+}
+.shinobi-no-sho.sheet .window-content button:hover,
+.shinobi-no-sho.combat-hud .window-content button:hover {
+  background: linear-gradient(180deg, #f8efdb, #ecd7a8);
+  box-shadow: 0 2px 4px rgba(58, 31, 16, 0.4);
+}
+.shinobi-no-sho.sheet button[data-action="usarItem"],
+.shinobi-no-sho.sheet .botao-rolar,
+.shinobi-no-sho.combat-hud button[data-action="usarItem"] {
+  background: linear-gradient(180deg, var(--perg-marrom-claro), var(--perg-marrom));
+  color: var(--perg-creme);
+  border-color: var(--perg-marrom);
+}
+.shinobi-no-sho.sheet button[data-action="usarItem"]:hover,
+.shinobi-no-sho.sheet .botao-rolar:hover,
+.shinobi-no-sho.combat-hud button[data-action="usarItem"]:hover {
+  background: linear-gradient(180deg, #6b4525, #452812);
+  color: var(--perg-creme);
+}
+
+/* --- Recursos: barras vivas com gradiente e segmentação --- */
+.shinobi-no-sho.sheet .recursos {
+  border-bottom: 2px solid var(--perg-marrom);
+}
+.shinobi-no-sho.sheet .recurso-barra,
+.shinobi-no-sho.combat-hud .recurso-barra {
+  background: linear-gradient(180deg, #d8c096, #efe0ba);
+  border: 1px solid var(--perg-marrom);
+  border-radius: 4px;
+  box-shadow: inset 0 2px 4px rgba(58, 31, 16, 0.4);
+}
+.shinobi-no-sho.sheet .recurso-preenchimento,
+.shinobi-no-sho.combat-hud .recurso-preenchimento {
+  background-image: repeating-linear-gradient(90deg, transparent 0 22px, rgba(26, 18, 11, 0.28) 22px 23px);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.45), inset 0 -3px 5px rgba(0, 0, 0, 0.3);
+}
+.shinobi-no-sho.sheet .recurso-vitalidade .recurso-preenchimento,
+.shinobi-no-sho.combat-hud .recurso-vitalidade .recurso-preenchimento {
+  background-color: var(--ficha-verde, var(--hud-verde));
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(26, 18, 11, 0.28) 22px 23px),
+    linear-gradient(180deg, #6aa84f, #38761d 55%, #2e5a15);
+}
+.shinobi-no-sho.sheet .recurso-chakra .recurso-preenchimento,
+.shinobi-no-sho.combat-hud .recurso-chakra .recurso-preenchimento {
+  background-color: var(--ficha-azul, var(--hud-azul));
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(26, 18, 11, 0.28) 22px 23px),
+    linear-gradient(180deg, #6fa8dc, #0b5394 55%, #083d6e);
+}
+.shinobi-no-sho.sheet .recurso-absorcao .recurso-preenchimento,
+.shinobi-no-sho.combat-hud .recurso-absorcao .recurso-preenchimento {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(248, 240, 220, 0.3) 22px 23px),
+    linear-gradient(180deg, #5a3a1e, #1a120b);
+}
+/* Estado crítico (< 25%): preenchimento avermelha e pulsa de leve. */
+.shinobi-no-sho.sheet .recurso-critico .recurso-preenchimento {
+  background-image:
+    repeating-linear-gradient(90deg, transparent 0 22px, rgba(26, 18, 11, 0.3) 22px 23px),
+    linear-gradient(180deg, #c0392b, #7a1e12 60%, #5f1408);
+}
+.shinobi-no-sho.sheet .recurso-critico .recurso-nome {
+  color: var(--perg-vermelho);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shinobi-no-sho.sheet .recurso-critico .recurso-barra {
+    animation: sns-critico-pulso 1.6s ease-in-out infinite;
+  }
+  @keyframes sns-critico-pulso {
+    0%, 100% { box-shadow: inset 0 2px 4px rgba(58, 31, 16, 0.4), 0 0 0 rgba(192, 57, 43, 0); }
+    50% { box-shadow: inset 0 2px 4px rgba(58, 31, 16, 0.4), 0 0 8px rgba(192, 57, 43, 0.75); }
+  }
+}
+
+/* --- Chips de combate: placas escuras com número creme e filete chama --- */
+.shinobi-no-sho.sheet .combate-chip {
+  background: linear-gradient(160deg, #4a2f18, var(--perg-marrom) 60%, #241305);
+  border: 1px solid var(--perg-marrom);
+  border-radius: 4px;
+  color: var(--perg-creme);
+  box-shadow: inset 0 1px 0 rgba(248, 240, 220, 0.35), inset 0 -3px 0 var(--perg-chama), 0 2px 3px rgba(58, 31, 16, 0.45);
+}
+.shinobi-no-sho.sheet .combate-chip-nome {
+  color: #e8cf9e;
+  letter-spacing: 0.08em;
+}
+.shinobi-no-sho.sheet .combate-chip strong {
+  color: var(--perg-creme);
+  font-size: 1.1rem;
+  font-variant-numeric: tabular-nums;
+}
+.shinobi-no-sho.sheet .combate-chip input[type="number"] {
+  background: var(--perg-creme);
+  color: var(--perg-marrom);
+  border-color: var(--perg-marrom-claro);
+}
+
+/* --- Abas como etiquetas de pergaminho penduradas --- */
+.shinobi-no-sho.sheet .sheet-tabs {
+  background: linear-gradient(180deg, rgba(90, 58, 30, 0.28), rgba(90, 58, 30, 0.1));
+  border-bottom: 2px solid var(--perg-marrom);
+  gap: 4px;
+}
+.shinobi-no-sho.sheet .sheet-tabs button {
+  position: relative;
+  background: linear-gradient(180deg, #e8d5a8, #d3b67e);
+  border: 1px solid var(--perg-marrom-claro);
+  border-bottom: none;
+  border-radius: 7px 7px 0 0;
+  color: var(--perg-marrom);
+  box-shadow: inset 0 1px 0 rgba(248, 240, 220, 0.8), 0 -1px 3px rgba(58, 31, 16, 0.3);
+}
+/* Furo da etiqueta com o cordão. */
+.shinobi-no-sho.sheet .sheet-tabs button::before {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 50%;
+  width: 7px;
+  height: 7px;
+  margin-left: -3.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #5a3a1e 0 2px, #e8cf9e 2.5px 3.5px);
+  box-shadow: inset 0 1px 2px rgba(26, 18, 11, 0.8);
+  pointer-events: none;
+}
+.shinobi-no-sho.sheet .sheet-tabs button:hover {
+  background: linear-gradient(180deg, #f3e6c8, #e0c896);
+}
+.shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"] {
+  background: linear-gradient(180deg, #8c2b16, var(--perg-vermelho) 70%, #5f1408);
+  color: var(--perg-creme);
+  border-color: var(--perg-marrom);
+  box-shadow: inset 0 1px 0 rgba(248, 240, 220, 0.4), inset 0 -3px 0 var(--perg-chama), 0 -2px 5px rgba(58, 31, 16, 0.5);
+}
+.shinobi-no-sho.sheet .sheet-tabs button .aba-icone {
+  border: 0;
+  background: transparent;
+}
+.shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"] .aba-icone {
+  filter: invert(90%) sepia(35%) saturate(350%) hue-rotate(-12deg) brightness(1.05);
+}
+
+/* --- Seções: faixa marrom de capítulo + vermelho entre réguas --- */
+.shinobi-no-sho.sheet h2,
+.shinobi-no-sho.combat-hud h2 {
+  background: linear-gradient(180deg, var(--perg-marrom-claro), var(--perg-marrom) 65%, #241305);
+  color: var(--perg-creme);
+  font-family: var(--ficha-fonte-display, var(--hud-fonte-display));
+  font-weight: 400;
+  font-size: 1.45rem;
+  letter-spacing: 0.1em;
+  border-left: 0;
+  border-top: 1px solid var(--perg-dourado);
+  border-bottom: 3px solid var(--perg-chama);
+  border-radius: 3px;
+  box-shadow: 0 2px 4px rgba(58, 31, 16, 0.4);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
+}
+.shinobi-no-sho.sheet h3,
+.shinobi-no-sho.combat-hud h3 {
+  color: var(--perg-vermelho);
+  border-bottom: 3px double var(--perg-marrom-claro);
+  letter-spacing: 0.06em;
+}
+.shinobi-no-sho.sheet h4,
+.shinobi-no-sho.combat-hud h4 {
+  color: var(--perg-marrom);
+}
+.shinobi-no-sho.sheet table,
+.shinobi-no-sho.combat-hud table {
+  border-color: var(--perg-marrom);
+  box-shadow: 0 1px 3px rgba(58, 31, 16, 0.3);
+}
+.shinobi-no-sho.sheet th,
+.shinobi-no-sho.combat-hud th {
+  background: linear-gradient(180deg, var(--perg-marrom-claro), var(--perg-marrom));
+  color: var(--perg-creme);
+}
+
+/* --- Linhas: alternância quente, hover com filete vermelho --- */
+.shinobi-no-sho.sheet .item-list > li,
+.shinobi-no-sho.combat-hud .item-list > li {
+  background: rgba(248, 240, 220, 0.55);
+  border-color: rgba(90, 58, 30, 0.55);
+  transition: background 120ms ease, box-shadow 120ms ease;
+}
+.shinobi-no-sho.sheet .item-list > li:nth-child(even),
+.shinobi-no-sho.combat-hud .item-list > li:nth-child(even) {
+  background: rgba(205, 178, 135, 0.45);
+}
+.shinobi-no-sho.sheet .item-list > li:hover,
+.shinobi-no-sho.combat-hud .item-list > li:hover {
+  background: rgba(248, 240, 220, 0.92);
+  box-shadow: inset 4px 0 0 var(--perg-vermelho);
+}
+.shinobi-no-sho.sheet .item-icone,
+.shinobi-no-sho.combat-hud .item-icone {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+.shinobi-no-sho.sheet .principal .pericia:hover,
+.shinobi-no-sho.sheet .principal .habilidade:hover,
+.shinobi-no-sho.sheet .principal .social:hover {
+  background: rgba(248, 240, 220, 0.75);
+  box-shadow: inset 3px 0 0 var(--perg-vermelho);
+}
+/* Total em destaque: selo escuro com número creme. */
+.shinobi-no-sho.sheet .principal .pericia-total strong {
+  display: inline-block;
+  min-width: 26px;
+  padding: 0 4px;
+  border-radius: 3px;
+  background: linear-gradient(180deg, var(--perg-marrom-claro), var(--perg-marrom));
+  color: var(--perg-creme);
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+  box-shadow: inset 0 -2px 0 var(--perg-chama);
+}
+.shinobi-no-sho.sheet .principal .valor {
+  font-variant-numeric: tabular-nums;
+}
+
+/* --- Ficha de item: página do pergaminho de missão --- */
+.shinobi-no-sho.sheet.item .item-cabecalho {
+  background: linear-gradient(180deg, rgba(90, 58, 30, 0.16), transparent);
+  border-bottom: 3px double var(--perg-marrom-claro);
+}
+.shinobi-no-sho.sheet.item .item-icone-botao,
+.shinobi-no-sho.sheet.item .item-icone-grande {
+  border: 2px solid var(--perg-marrom);
+  border-radius: 4px;
+  background: rgba(248, 240, 220, 0.7);
+  box-shadow: 0 0 0 2px var(--perg-creme), 0 0 0 3px var(--perg-marrom-claro), 2px 3px 5px rgba(58, 31, 16, 0.4);
+}
+.shinobi-no-sho.sheet.item .item-nome,
+.shinobi-no-sho.sheet.item .item-nome input {
+  font-family: var(--ficha-fonte-display);
+  font-size: 1.9rem;
+  line-height: 1.1;
+  color: var(--perg-marrom);
+}
+.shinobi-no-sho.sheet.item .item-nome input {
+  background: transparent;
+  border: 0;
+  border-bottom: 2px solid rgba(122, 30, 18, 0.55);
+  box-shadow: none;
+}
+.shinobi-no-sho.sheet.item .item-subtitulo {
+  color: var(--perg-vermelho);
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  font-size: 0.8rem;
+}
+.shinobi-no-sho.sheet.item .item-campo {
+  background: rgba(248, 240, 220, 0.5);
+  border-color: rgba(90, 58, 30, 0.55);
+  border-radius: 3px;
+}
+.shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+3),
+.shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+4) {
+  background: rgba(205, 178, 135, 0.45);
+}
+.shinobi-no-sho.sheet.item .item-rotulo {
+  color: var(--perg-marrom);
+}
+
+/* --- HUD no mesmo material --- */
+.shinobi-no-sho.combat-hud .hud-nome {
+  font-family: var(--hud-fonte-display);
+  font-size: 1.7rem;
+  letter-spacing: 0.06em;
+  border-bottom: 3px solid var(--perg-chama);
+}
+.shinobi-no-sho.combat-hud .condicao-chip[aria-pressed="true"] {
+  background: linear-gradient(180deg, #8c2b16, var(--perg-vermelho));
+  color: var(--perg-creme);
+  border-color: var(--perg-marrom);
+}
+@media (prefers-reduced-motion: reduce) {
+  .shinobi-no-sho.sheet .window-content button,
+  .shinobi-no-sho.combat-hud .window-content button,
+  .shinobi-no-sho.sheet .item-list > li,
+  .shinobi-no-sho.combat-hud .item-list > li {
+    transition: none;
+  }
+}

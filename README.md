@@ -1,6 +1,6 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.41.1 — correções do reteste ao vivo da v2.41.0 (títulos legíveis, Patente travada no Jogar)
+**Versão:** 2.42.0 — visual Pergaminho de Missão (direção B escolhida pelo Ricardo)
 **Foundry:** v14 (compatibilidade mínima e verificada: 14)
 **Idioma:** pt-BR
 **Repositório:** https://github.com/darkmonsterpro0-droid/shinobi-no-sho
@@ -87,6 +87,22 @@ do livro como itens arrastáveis do compêndio; a aba Kugutsu perde o
 seletor e o fluxo passa a ser arrastar do compêndio, como nas outras
 abas; H2 p. 92–96, tabela p. 103).
 Fora desta base: Cartel de Missões (o usuário disse que não precisa).
+
+## CHANGELOG — v2.42.0 (visual Pergaminho de Missão)
+
+**Contexto:** a ficha estava bem organizada mas "sem sal" (Ricardo); direção B — Pergaminho de Missão — escolhida entre três direções ousadas no estilo dos livros (estudo em `estudos/design-ficha-ousado.md`). Só pele/material/presença: organização, alturas, passo de 26px e Principal sem rolar em 1360×820 intactos; rolos/bordas do pergaminho são moldura interna (gradiente/sombra dentro da janela), sem roubar largura das colunas. Nenhuma mecânica muda.
+
+- **Pergaminho:** fundo tostado texturizado por gradientes (sem imagem pesada), vinheta/bordas enroladas nas laterais, faixa de título como rolo superior com pontas de cilindro e rolo inferior em overlay na borda da janela.
+- **Cabeçalho de relatório de missão:** retrato com moldura dupla e selo de cera (❖ dos livros) sobreposto, nome protagonista em display pincelada, subtítulo clã · patente · vila (só leitura) e carimbo circular de NC girado; a linha do subtítulo é compensada nos respiros do cabeçalho para a altura do chrome não mudar.
+- **Chips e barras:** chips de combate como placas escuras com número creme, rótulo dourado e filete chama; Vitalidade/Chakra com gradiente, segmentação e estado crítico (preenchimento avermelhado + pulso, respeita `prefers-reduced-motion`) abaixo de 25%.
+- **Abas-etiqueta:** etiquetas de pergaminho com furo/cordão, ativa em vermelho-escuro com filete chama e ícone clareado; ícones sem caixa-dentro-de-caixa.
+- **Seções e linhas:** h2 em faixa marrom de capítulo com display pincelada e filete chama, h3 vermelho-escuro entre réguas duplas (livros), linhas com alternância quente, hover com filete vermelho e total da perícia em selo escuro.
+- **Ficha de item e HUD** no mesmo material (título display, subtítulo vermelho, campos alternados; HUD com nome display, seções e barras iguais).
+- **Tipografia de verdade:** Titillium Web 400/600/700/900 e Caveat Brush embutidas (`assets/fontes/`, SIL OFL 1.1 com licenças ao lado), `@font-face` no CSS e registro em `system.json` (`fonts`) — antes a Titillium era só declarada e podia cair para Signika em silêncio. Kristen ITC/Forte dos livros não foram embutidas (licença não verificada).
+
+**Teste de 5 passos:** 1) atualizar sistema para 2.42.0 (módulo compêndio continua 1.1.0) e abrir a ficha em 1360×820 — Principal inteira sem rolar, pergaminho com rolos e selo de cera no retrato; 2) cabeçalho — nome em pincelada, subtítulo clã·patente·vila, carimbo de NC legível sem cobrir campos, chips escuros com número claro; 3) baixar a Vitalidade para menos de 25% — barra avermelha/pulsa, voltar ao normal desfaz; 4) trocar de aba — etiquetas legíveis, ativa vermelha com ícone claro, listas com hover e total em selo; 5) abrir uma ficha de item e o HUD (selecionar token) — mesmo pergaminho, títulos legíveis, console sem erro de fonte.
+
+**TODOs novos da v2.42.0:** (1) verificação ao vivo do teste de 5 passos, com atenção a nome longo × carimbo, Principal sem rolar com o subtítulo e carregamento das fontes; (2) os TODOs das versões anteriores continuam valendo (Perito/Perícia Inata no compêndio etc.).
 
 ## CHANGELOG — v2.41.1 (correções do reteste ao vivo da v2.41.0)
 
