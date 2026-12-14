@@ -849,8 +849,7 @@ export function contextoEfeitoRestrito(efeito, { actor = null, origemTipo = "hij
     execucaoTexto: "",
     preRequisitos: []
   };
-  ficha.chips = [ficha.origemRotulo,
-    typeof ficha.nivel === "number" ? `Nv ${ficha.nivel}` : ""].filter(Boolean);
+  ficha.chips = [typeof ficha.nivel === "number" ? `Nv ${ficha.nivel}` : ""].filter(Boolean);
   ficha.execucaoTexto = execucaoTexto({
     acao: ehAptidao ? "" : ficha.acao,
     chakra: juntar([ficha.custoChakraTexto, ficha.custoVitalidadeTexto])
@@ -903,7 +902,7 @@ export function contextoEfeitoRestrito(efeito, { actor = null, origemTipo = "hij
     ehPoderFicha: !ehAptidao,
     ehResumoFicha: true,
     // Origem só no chip (subtítulo não duplica, sem página).
-    subtitulo: ehAptidao ? "Aptidão restrita" : "Poder de clã/hijutsu",
+    subtitulo: ehAptidao ? "Aptidão restrita" : `${ficha.origemRotulo} · Técnica restrita`,
     system: {},
     ficha,
     referencia,

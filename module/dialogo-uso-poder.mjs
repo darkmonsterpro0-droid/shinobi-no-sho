@@ -26,14 +26,14 @@ export async function abrirDialogoUsoPoder({ titulo, minimo = 1, comprado = 10, 
   const inicial = Math.max(minimo, Math.min(teto, padrao ?? teto));
   const linhas = (nivel) => (typeof preview === "function" ? preview(nivel) ?? [] : [])
     .map((l) => `<li>${escaparHtml(l)}</li>`).join("");
-  const resultado = await foundry.applications.api.DialogV2.prompt({
+  const resultado = await foundry.applications.api.DialogV2.input({
     window: { title: `${titulo} — usar` },
-    content: `<form>
+    content: `<div>
       <p><label>Nível usado (máx. comprado ${teto})
         <input type="number" name="nivelUsado" min="${minimo}" max="${teto}" step="1" value="${inicial}" /></label></p>
       <ul data-preview-uso aria-live="polite">${linhas(inicial)}</ul>
       <p class="ajuda">O nível usado vale só para este uso (custo/dano) — não grava no item.</p>
-    </form>`,
+    </div>`,
     modal: true,
     rejectClose: false,
     ok: { label: "Usar" },
@@ -62,7 +62,7 @@ export async function abrirDialogoUsoSimples({ titulo, linhas = [] } = {}) {
     .map((l) => `<li>${escaparHtml(l)}</li>`).join("");
   const resultado = await foundry.applications.api.DialogV2.prompt({
     window: { title: `${titulo} — usar` },
-    content: `<form><ul data-preview-uso>${itens}</ul></form>`,
+    content: `<div><ul data-preview-uso>${itens}</ul></div>`,
     modal: true,
     rejectClose: false,
     ok: { label: "Usar" }

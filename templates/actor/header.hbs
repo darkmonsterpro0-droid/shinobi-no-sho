@@ -42,7 +42,7 @@
         <label>{{localize "SHINOBI.Cla"}}
           <span class="cla-busca">
             <input class="cla-busca-input" {{#if modoJogar}}disabled{{/if}} type="text" value="{{#if semClaSelecionado}}{{localize "SHINOBI.SemCla"}}{{else}}{{claAtual}}{{/if}}" data-rotulo="{{#if semClaSelecionado}}{{localize "SHINOBI.SemCla"}}{{else}}{{claAtual}}{{/if}}" placeholder="{{localize "SHINOBI.BuscarCla"}}" role="combobox" aria-expanded="false" aria-controls="lista-clas" aria-autocomplete="list" autocomplete="off" aria-label="{{localize "SHINOBI.Cla"}}" />
-            <input type="hidden" name="system.identidade.cla" value="{{claAtual}}" />
+            <input type="hidden" name="system.identidade.cla" value="{{claSalvo}}" />
             <span class="cla-lista" id="lista-clas" role="listbox" aria-label="{{localize "SHINOBI.Cla"}}" hidden>
               <button type="button" class="cla-opcao" id="cla-opcao-sem-cla" role="option" aria-selected="{{semClaSelecionado}}" data-valor="" data-rotulo="{{localize "SHINOBI.SemCla"}}">{{localize "SHINOBI.SemCla"}}</button>
               {{#each clasCabecalho as |c|}}<button type="button" class="cla-opcao" id="cla-opcao-{{@index}}" role="option" aria-selected="{{c.selecionado}}" data-valor="{{c.nome}}" data-rotulo="{{c.nome}}">{{c.nome}}{{#if c.fonte}} ({{c.fonte}}){{/if}}</button>{{/each}}

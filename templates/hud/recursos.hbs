@@ -1,100 +1,54 @@
-{{!-- templates/hud/recursos.hbs — parte "recursos" do HUD --}}
-{{!-- v2.11.0 — barras finas de largura total com os valores
-     ATUAL / MÁXIMO na linha abaixo (mesmo padrão da ficha v2.10.0).
-     Adaptação de compacidade: na planilha a barra é larga e o valor
-     fica dentro dela; no HUD o texto sobre o preenchimento falharia
-     em contraste quando a barra está quase vazia. Os percentuais
-     (pctVitalidade etc.) são só apresentação, calculados em
-     _prepareContext. --}}
+{{!-- v2.64.0 — topo compacto: nome, Vit/Chakra, busca/favoritos. --}}
 <section class="hud-recursos" aria-label="{{localize "SHINOBI.Recursos"}}">
   {{#if actor}}
-    {{!-- v2.58.0 — busca (sem acento, setas+Enter, Esc limpa) e faixa
-         curta de favoritos no topo; botões da faixa são montados em
-         _ligarBuscaFavoritos a partir da flag do ator (máx. 8). --}}
+    <div class="hud-topo">
+      <h2 class="hud-nome">{{actor.name}}</h2>
+      <button type="button" class="hud-descansar" data-action="descansar" title="{{localize "SHINOBI.Descansar"}}" aria-label="{{localize "SHINOBI.Descansar"}}">☾</button>
+    </div>
+    <div class="hud-barras">
+      <div class="recurso recurso-vitalidade">
+        <span class="recurso-nome">Vit</span>
+        <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.vitalidade.value}}" aria-valuemin="-99" aria-valuemax="{{system.recursos.vitalidade.max}}" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}{{#if faixaVitalidade}} — {{faixaVitalidade}}{{/if}}"><span class="recurso-preenchimento" style="width: {{pctVitalidade}}%"></span></div>
+        <span class="recurso-texto"><strong>{{system.recursos.vitalidade.value}}</strong>/{{system.recursos.vitalidade.max}}</span>
+      </div>
+      <div class="recurso recurso-chakra">
+        <span class="recurso-nome">Chakra</span>
+        <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.chakra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.chakra.max}}" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}"><span class="recurso-preenchimento" style="width: {{pctChakra}}%"></span></div>
+        <span class="recurso-texto"><strong>{{system.recursos.chakra.value}}</strong>/{{system.recursos.chakra.max}}</span>
+      </div>
+      {{#if system.recursos.absorcao.max}}
+      <div class="recurso recurso-absorcao">
+        <span class="recurso-nome">Abs</span>
+        <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.absorcao.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.absorcao.max}}" aria-label="Absorção {{system.recursos.absorcao.value}} de {{system.recursos.absorcao.max}}"><span class="recurso-preenchimento" style="width: {{pctAbsorcao}}%"></span></div>
+        <span class="recurso-texto"><strong>{{system.recursos.absorcao.value}}</strong>/{{system.recursos.absorcao.max}}</span>
+      </div>
+      {{/if}}
+    </div>
+    {{#if exaustoChakraZero}}<p class="aviso" role="alert">{{localize "SHINOBI.ExaustoChakraZero"}}</p>{{/if}}
+    {{#if recursosExtras.length}}
+    <div class="hud-recursos-extras">
+      {{#each recursosExtras as |r|}}
+      <span class="recurso-extra-chip">
+        <span>{{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} <strong>{{r.atual}}</strong>/{{r.max}}</span>
+        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Gastar"}} 1">−</button>
+        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Recuperar"}} 1">+</button>
+      </span>
+      {{/each}}
+    </div>
+    {{/if}}
     <div class="hud-busca">
-      <label for="shinobi-hud-busca">{{localize "SHINOBI.Hud.BuscaRotulo"}}</label>
-      <input id="shinobi-hud-busca" type="search" data-hud-busca
-        placeholder="{{localize "SHINOBI.Hud.BuscaPlaceholder"}}"
-        aria-describedby="shinobi-hud-busca-dica" autocomplete="off">
-      <span id="shinobi-hud-busca-dica" class="hud-busca-dica">{{localize "SHINOBI.Hud.BuscaDica"}}</span>
+      <label class="sr-only" for="shinobi-hud-busca">{{localize "SHINOBI.Hud.BuscaRotulo"}}</label>
+      <input id="shinobi-hud-busca" type="search" data-hud-busca placeholder="{{localize "SHINOBI.Hud.BuscaPlaceholder"}}" title="{{localize "SHINOBI.Hud.BuscaDica"}}" aria-describedby="shinobi-hud-busca-dica" autocomplete="off">
+      <span id="shinobi-hud-busca-dica" class="sr-only">{{localize "SHINOBI.Hud.BuscaDica"}}</span>
+      <button type="button" class="hud-compacto-alternar" data-hud-compacto aria-pressed="false">{{localize "SHINOBI.Hud.Compacto"}}</button>
       <span class="hud-busca-status" data-hud-busca-status role="status" aria-live="polite"></span>
     </div>
-    <div class="hud-favoritos" data-hud-favoritos role="group"
-      aria-label="{{localize "SHINOBI.Hud.Favoritos"}}"></div>
-    {{!-- v2.62.0 — filtro por custo de ação (LB p. 254–255; chips
-         montados em _ligarFiltroCompacto) + modo compacto. Filtro é
-         apresentação: lembra a economia de ação, não trava uso;
-         botão sem custo declarado fica visível e marcado. --}}
-    <div class="hud-filtro-acao" data-hud-filtro-acao role="group"
-      aria-label="{{localize "SHINOBI.Hud.FiltroAcao"}}"></div>
-    <p class="hud-apresentacao-linha">
-      <button type="button" class="hud-compacto-alternar" data-hud-compacto aria-pressed="false">{{localize "SHINOBI.Hud.Compacto"}}</button>
-      <span class="ajuda">{{localize "SHINOBI.Hud.FiltroNota"}}</span>
-    </p>
+    <div class="hud-favoritos" data-hud-favoritos role="group" aria-label="{{localize "SHINOBI.Hud.Favoritos"}}"></div>
+    <details class="hud-filtro-detalhes">
+      <summary>{{localize "SHINOBI.Hud.FiltroAcao"}}</summary>
+      <div class="hud-filtro-acao" data-hud-filtro-acao role="group" aria-label="{{localize "SHINOBI.Hud.FiltroAcao"}}"></div>
+    </details>
     <p class="ajuda" data-hud-busca-vazio hidden>{{localize "SHINOBI.Hud.BuscaSemResultado"}}</p>
-    <h2 class="hud-nome">{{actor.name}}</h2>
-    <div class="recurso recurso-vitalidade">
-      <span class="recurso-nome">{{localize "SHINOBI.Vitalidade"}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.vitalidade.value}}" aria-valuemin="-99" aria-valuemax="{{system.recursos.vitalidade.max}}" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">
-        <span class="recurso-preenchimento" style="width: {{pctVitalidade}}%"></span>
-      </div>
-      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursos.vitalidade.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.vitalidade.max}}</strong></span>
-      <p class="faixa-vitalidade">{{localize "SHINOBI.FaixaVitalidade"}}: <strong>{{faixaVitalidade}}</strong></p>
-    </div>
-    <div class="recurso recurso-chakra">
-      <span class="recurso-nome">{{localize "SHINOBI.Chakra"}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.chakra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.chakra.max}}" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}">
-        <span class="recurso-preenchimento" style="width: {{pctChakra}}%"></span>
-      </div>
-      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursos.chakra.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.chakra.max}}</strong></span>
-    </div>
-    {{#if system.recursos.absorcao.max}}
-    <div class="recurso recurso-absorcao">
-      <span class="recurso-nome">{{localize "SHINOBI.Absorcao"}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.absorcao.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.absorcao.max}}" aria-label="Absorção {{system.recursos.absorcao.value}} de {{system.recursos.absorcao.max}}">
-        <span class="recurso-preenchimento" style="width: {{pctAbsorcao}}%"></span>
-      </div>
-      <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{system.recursos.absorcao.value}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{system.recursos.absorcao.max}}</strong></span>
-    </div>
-    {{/if}}
-    {{!-- v2.23.0 — Tamanho efetivo + alcance CC + ajustes (LB p. 271–272): moravam na aba Combate da ficha (removida); o HUD mostra a linha compacta aqui, junto dos recursos. Os ataques e o deslocamento já refletem os valores derivados — aqui é só o resumo, sem duplicar mecânica. --}}
-    {{#if system.derivados.tamanho}}
-    <p class="hud-tamanho">{{localize "SHINOBI.Tamanho"}}: <strong>{{system.derivados.tamanho.efetivoNome}}</strong> · {{localize "SHINOBI.AlcanceCC"}}: <strong>{{system.derivados.alcanceCC}} m</strong> · {{localize "SHINOBI.Hud.AjustesTamanho"}}: Força/Vigor {{#if (gt system.derivados.tamanho.ajustes.forcaVigor 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.forcaVigor}} · Furtividade {{#if (gt system.derivados.tamanho.ajustes.furtividade 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.furtividade}} · {{localize "SHINOBI.Hud.Intimidar"}} {{#if (gt system.derivados.tamanho.ajustes.intimidar 0)}}+{{/if}}{{system.derivados.tamanho.ajustes.intimidar}}</p>
-    {{/if}}
-    {{!-- v2.9.0 — Chakra 0 = exausto até recuperar ≥ 1 (LB p. 259–260). --}}
-    {{#if exaustoChakraZero}}
-    <p class="faixa-vitalidade">{{localize "SHINOBI.ExaustoChakraZero"}}</p>
-    {{/if}}
-    {{!-- v2.9.0 — Descansar (LB p. 259–260): noite de sono (≥ 8 h)
-         recupera Vit 10 + 2×Vig e Chakra 5 + 2×Esp. --}}
-    <p><button type="button" data-action="descansar">{{localize "SHINOBI.Descansar"}}</button></p>
-    {{!-- v2.20.0 — Recursos extras gerenciáveis (atrelados à fonte
-         desde a v2.17.0 — ex.: Chakra Senjutsu, Pontos Kami, Corações
-         do Jiongu, Pontos de Saúde Kujaku): cada um com valor
-         atual/máximo e botões −/+ para debitar/recuperar 1 ponto
-         (travado em 0/máx.). O débito ao usar as habilidades que os
-         consomem já existia (ex.: PK nos efeitos Kami Ninpou,
-         H1 p. 59–61); aqui o jogador também ajusta à mão. --}}
-    {{#if recursosExtras.length}}
-    <h3>{{localize "SHINOBI.RecursosExtras"}}</h3>
-    {{#each recursosExtras as |r|}}
-    <div class="recurso recurso-extra">
-      <span class="recurso-nome">{{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{r.atual}}" aria-valuemin="0" aria-valuemax="{{r.max}}" aria-label="{{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} {{r.atual}} de {{r.max}}">
-        <span class="recurso-preenchimento" style="width: {{r.pct}}%{{#if r.cor}}; --cor-recurso-extra: {{r.cor}}{{/if}}"></span>
-      </div>
-      {{!-- v2.28.0 — valor e botões −/+ na mesma linha (flex), 2 linhas por recurso em vez de 3. --}}
-      <div class="recurso-linha">
-        <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{r.atual}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{r.max}}</strong></span>
-        <span class="recurso-ajuste">
-          {{!-- v2.62.0 — Shift+clique = ±5 (clamp 0/máx. no ator) --}}
-          <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Gastar"}} 1 — {{localize "SHINOBI.Hud.RecursoShiftDica"}}">{{localize "SHINOBI.Gastar"}} −1</button>
-          <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Recuperar"}} 1 — {{localize "SHINOBI.Hud.RecursoShiftDica"}}">{{localize "SHINOBI.Recuperar"}} +1</button>
-        </span>
-      </div>
-    </div>
-    {{/each}}
-    {{/if}}
   {{else}}
     <p>Selecione um token com um shinobi para exibir o HUD.</p>
   {{/if}}

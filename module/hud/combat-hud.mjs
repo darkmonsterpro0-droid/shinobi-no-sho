@@ -127,7 +127,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, estadoCombatePadrao } from "./estado-combate.mjs";
-import { CONDICOES, resolverEscolhaAptidao, ACOES_TURNO, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, naturezaItemPoder, nomeElemento, efeitoComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, categoriasAcaoManobra, manobraNoHud, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { CONDICOES, resolverEscolhaAptidao, ACOES_TURNO, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, naturezaItemPoder, nomeElemento, efeitoComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, categoriasAcaoManobra, manobraNoHud, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -154,6 +154,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       desfazerGasto: CombatHud.#onDesfazerGasto,
       atacarCC: CombatHud.#onAtacarCC,
       atacarCD: CombatHud.#onAtacarCD,
+      defenderEsquiva: CombatHud.#onDefenderEsquiva,
+      abrirJinchuuriki: CombatHud.#onAbrirJinchuuriki,
       defenderBloqueio: CombatHud.#onDefenderBloqueio,
       defenderAntecipar: CombatHud.#onDefenderAntecipar,
       defenderEsquivaRisco: CombatHud.#onDefenderEsquivaRisco,
@@ -161,6 +163,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       usarKawarimi: CombatHud.#onUsarKawarimi,
       // v2.23.0 — Iniciativa (LB p. 253): o botão vivia na aba Combate da ficha (removida); rolar fica no HUD, junto da exibição do bônus.
       rollIniciativa: CombatHud.#onRollIniciativa,
+      rollAtributo: CombatHud.#onRollAtributoHud,
+      rollPericia: CombatHud.#onRollPericiaHud,
+      rollHabilidade: CombatHud.#onRollHabilidadeHud,
+      rollSocial: CombatHud.#onRollSocialHud,
       // v2.43.0 — Aptidões de Combate base: usos declarados.
       usarAptidaoCombate: CombatHud.#onUsarAptidaoCombate,
       mirarApurada: CombatHud.#onMirarApurada,
@@ -310,14 +316,25 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * outra lista de nomes de parte no HUD. */
   static PARTES_HUD = [
     ["recursos", "recursos"], ["turno", "turno"], ["acoes", "acoes"],
-    ["ataques", "ataques"], ["condicoes", "condicoes"],
-    ["poderes", "poderes"], ["modos", "modos"], ["manobras", "manobras"],
-    ["aptidoes", "aptidoes"], ["armasFogo", "armas-fogo"],
-    ["ferramentas", "ferramentas"], ["kuchiyose", "kuchiyose"],
-    ["kugutsu", "kugutsu"], ["bijuu", "bijuu"],
+    ["ataques", "ataques"], ["modos", "modos"], ["condicoes", "condicoes"],
+    ["rolagens", "rolagens"], ["poderes", "poderes"],
+    ["aptidoes", "aptidoes"], ["manobras", "manobras"],
+    ["armasFogo", "armas-fogo"], ["ferramentas", "ferramentas"],
+    ["kuchiyose", "kuchiyose"], ["kugutsu", "kugutsu"], ["bijuu", "bijuu"],
     ["jinchuuriki", "jinchuuriki"], ["samurai", "samurai"],
     ["nevoa", "nevoa"]
   ];
+
+  /** v2.64.0 — Secundárias nascem recolhidas: o HUD abre no que
+   * resolve o turno (topo, ações básicas, ataques, modos,
+   * condições e rolagens); catálogos longos ficam a um clique,
+   * busca ou favorito. A escolha do jogador persiste em
+   * hudApresentacao.abertas/recolhidas. */
+  static SECOES_SECUNDARIAS_HUD = new Set([
+    "hud-rolagens", "hud-jutsus", "hud-aptidoes", "hud-manobras", "hud-armas-fogo",
+    "hud-ferramentas", "hud-kuchiyose", "hud-kugutsu", "hud-bijuu",
+    "hud-jinchuuriki", "hud-samurai", "hud-nevoa"
+  ]);
 
   static PARTS = Object.fromEntries(CombatHud.PARTES_HUD.map(([id, arquivo]) =>
     [id, { template: `systems/shinobi-no-sho/templates/hud/${arquivo}.hbs` }]));
@@ -345,7 +362,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const recolhidas = Array.isArray(bruto?.recolhidas)
       ? [...new Set(bruto.recolhidas.filter((c) => typeof c === "string" && c).map(String))]
       : [];
-    return { recolhidas, compacto: !!bruto?.compacto };
+    const abertas = Array.isArray(bruto?.abertas)
+      ? [...new Set(bruto.abertas.filter((c) => typeof c === "string" && c).map(String))]
+      : [];
+    return { recolhidas, abertas, compacto: !!bruto?.compacto };
   }
 
   /** Apresentação do ator: memória da sessão (fallback/espelho) ou flag. */
@@ -377,14 +397,24 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   /** Alterna uma seção/grupo recolhido e persiste (nunca lança). */
-  static async alternarRecolhidaHud(actor, chaveSecao, base = null) {
+  static async alternarRecolhidaHud(actor, chaveSecao, base = null, padraoRecolhida = false) {
     const atual = CombatHud.sanitizarApresentacaoHud(base ?? CombatHud.lerApresentacaoHud(actor));
     const recolhidas = new Set(atual.recolhidas);
-    if (recolhidas.has(chaveSecao)) recolhidas.delete(chaveSecao);
-    else recolhidas.add(chaveSecao);
+    const abertas = new Set(atual.abertas);
+    let recolhida;
+    if (padraoRecolhida) {
+      if (abertas.has(chaveSecao)) { abertas.delete(chaveSecao); recolhida = true; }
+      else { abertas.add(chaveSecao); recolhida = false; }
+      recolhidas.delete(chaveSecao);
+    } else {
+      if (recolhidas.has(chaveSecao)) recolhidas.delete(chaveSecao);
+      else recolhidas.add(chaveSecao);
+      abertas.delete(chaveSecao);
+      recolhida = recolhidas.has(chaveSecao);
+    }
     const resultado = await CombatHud.salvarApresentacaoHud(actor,
-      { ...atual, recolhidas: [...recolhidas] });
-    return { ...resultado, recolhida: recolhidas.has(chaveSecao) };
+      { ...atual, recolhidas: [...recolhidas], abertas: [...abertas] });
+    return { ...resultado, recolhida };
   }
 
   /** Liga/desliga o modo compacto e persiste (nunca lança). */
@@ -426,7 +456,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   static ACOES_SEM_FILTRO_HUD = new Set([
     "gastarAcao", "desfazerGasto", "resetarAcoes",
-    "toggleCondicao", "ajustarSangrando", "sofrerSangramento",
+    "toggleCondicao", "ajustarSangrando", "sofrerSangramento", "defenderEsquiva",
+    "rollAtributo", "rollPericia", "rollHabilidade", "rollSocial",
     "ajustarRecurso", "descansar", "rollIniciativa", "nevoaRegiao"
   ]);
 
@@ -512,9 +543,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     return CombatHud.lerApresentacaoHud(this.actor);
   }
 
-  async _alternarRecolhida(chaveSecao) {
+  async _alternarRecolhida(chaveSecao, padraoRecolhida = false) {
     const base = this._apresentacaoAtual();
-    await CombatHud.alternarRecolhidaHud(this.actor, chaveSecao, base);
+    await CombatHud.alternarRecolhidaHud(this.actor, chaveSecao, base, padraoRecolhida);
     this._ligarApresentacaoHud();
     this.aplicarBuscaHud();
   }
@@ -539,6 +570,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!el) return;
     const apres = this._apresentacaoAtual();
     const recolhidas = new Set(apres.recolhidas);
+    const abertas = new Set(apres.abertas);
     if (apres.compacto) el.classList.add("hud-compacto");
     else el.classList.remove("hud-compacto");
     const loc = (k, padrao) => game.i18n?.localize?.(k) ?? padrao;
@@ -568,12 +600,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         botao.className = "hud-secao-alternar";
         botao.addEventListener("click", (event) => {
           event.preventDefault();
-          void this._alternarRecolhida(botao.dataset.chave);
+          void this._alternarRecolhida(botao.dataset.chave, botao.dataset.padraoRecolhida === "1");
         });
         titulo.appendChild(botao);
       }
       botao.dataset.chave = chave;
-      const recolhida = recolhidas.has(chave);
+      const padraoRecolhida = CombatHud.SECOES_SECUNDARIAS_HUD.has(classe);
+      botao.dataset.padraoRecolhida = padraoRecolhida ? "1" : "0";
+      secao.classList.toggle("hud-secao-secundaria", padraoRecolhida);
+      const recolhida = padraoRecolhida ? !abertas.has(chave) : recolhidas.has(chave);
       botao.textContent = recolhida ? "▸" : "▾";
       botao.setAttribute("aria-expanded", recolhida ? "false" : "true");
       const rotulo = loc(recolhida ? "SHINOBI.ExpandirSecao" : "SHINOBI.RecolherSecao",
@@ -936,8 +971,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     "usarEfeitoPk", "usarEfeitoTamanho", "usarAptidaoCombate",
     "mirarApurada", "refazerIniciativa", "cambalhota",
     "dispararArmaFogo", "recarregarArmaFogo", "usarFerramenta",
-    "defenderBloqueio", "defenderAntecipar", "defenderEsquivaRisco",
-    "usarKawarimi", "rollIniciativa"
+    "defenderEsquiva", "defenderBloqueio", "defenderAntecipar", "defenderEsquivaRisco",
+    "usarKawarimi", "rollIniciativa", "rollAtributo", "rollPericia",
+    "rollHabilidade", "rollSocial", "passoSeguro", "deslocamento",
+    "lutarDefensiva", "defesaTotal"
   ]);
 
   static payloadAcaoHotbar({ actor, item = null, acao, dataset = {}, label = "", img = "" } = {}) {
@@ -1233,6 +1270,24 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       await CombatHud.instance.close({ pelaSelecao: true });
     }
+  }
+
+  /** v2.64.0 — Ator atualizado fora do HUD (aplicar dano no chat,
+   * ficha, outro cliente): se é o mesmo personagem mas outra
+   * instância (base × sintético do token não-vinculado), adota a
+   * instância atualizada — senão o HUD re-renderiza lendo a
+   * Vitalidade velha da outra instância. Token diferente do HUD
+   * não sequestra a exibição. Retorna true se é o ator do HUD. */
+  sincronizarAtorAtualizado(actor) {
+    if (!actor || !this.actor || actor.id !== this.actor.id) return false;
+    const tokenAtualizado = actor.token?.id ?? null;
+    if (tokenAtualizado && this._tokenId && tokenAtualizado !== this._tokenId) return false;
+    if (actor.uuid && this.actor.uuid && actor.uuid !== this.actor.uuid) {
+      this.actor = actor;
+      if (tokenAtualizado) this._tokenId = tokenAtualizado;
+      this._carregarEstado();
+    }
+    return true;
   }
 
   setActor(actor, token = null) {
@@ -1771,7 +1826,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           // seção/grupo, tooltip e texto vizinho faziam "bunshin"
           // casar manobras genéricas.
           const nomeLinha = linha?.querySelector?.(".item-nome")?.textContent ?? "";
-          const contexto = [nomeLinha,
+          const contexto = [nomeLinha, no.getAttribute?.("aria-label") ?? "",
             (no.textContent ?? "").replace(textoSemCusto, "")].join(" ");
           passa = CombatHud.correspondeBuscaHud(contexto, busca);
         }
@@ -2158,7 +2213,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.condicoesAtivasLista = context.condicoes.filter((c) => c.ativa);
     context.totalCondicoes = CONDICOES.length;
     }
-    if (querParte("acoes", "recursos")) {
+    if (querParte("acoes", "recursos", "modos")) {
     context.acoes = ACOES_TURNO;
     context.acoesGastas = this.acoesGastas;
     context.kawarimiUsado = this.kawarimiUsado;
@@ -2186,7 +2241,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     context.difEsquiva = actor?.difEsquiva?.() ?? 9;
     }
-    if (querParte("ataques", "aptidoes", "acoes", "turno", "manobras")) {
+    if (querParte("ataques", "aptidoes", "acoes", "turno", "manobras", "modos", "rolagens")) {
     // v2.15.0 — Golpear (LB p. 257, 263): a arma equipada na ficha
     // (uma corporal e uma à distância por vez) e o dano de arma que
     // ela dá; desarmado, o do Punho de Ferro (0 sem a aptidão). O
@@ -2293,7 +2348,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       };
     }) : [];
     }
-    if (querParte("manobras")) {
+    if (querParte("manobras", "modos", "acoes")) {
     context.temSaqueRapido = typeof actor?.temAptidao === "function" ? actor.temAptidao("saqueRapido") : false;
     // v1.4.0 — Manobras Avaliar/Auxiliar + Criar Arma/Kousen (GAS p. 86;
     // GAS p. 23–30, 32–33, 57–58; LB p. 37, 95–96, 132, 267–268): só as
@@ -2526,6 +2581,53 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // Modos (LB/H1): só os que o ator tem; o Jinchuuriki fica na
     // parte dele (sem duplicar).
     context.modos = querParte("modos") ? this._listarModos() : [];
+    // v2.64.0 — Modos de poder × modos de combate: Jinchuuriki,
+    // Juuinka, Sennin/Eremita, Hachimon, doujutsu e formas de um
+    // lado; declaração p/ o próximo ataque (Combate Defensivo,
+    // Ataque Poderoso, Golpe Atemi) do outro, junto de postura e
+    // Mira Apurada no template. Mesmo toggle/estado de sempre.
+    const IDS_MODO_COMBATE = new Set(["combateDefensivo", "ataquePoderoso", "golpeAtemi"]);
+    context.modosPoder = context.modos.filter((m) => !IDS_MODO_COMBATE.has(m.id));
+    context.modosCombate = context.modos.filter((m) => IDS_MODO_COMBATE.has(m.id));
+    context.temModosHud = !!actor;
+    // v2.64.0 — Rolagens rápidas (mesmos fluxos da ficha Principal):
+    // atributos, habilidades, perícias e sociais com o valor que
+    // entra no 2d8. Perícia treinada sem ponto nasce desabilitada
+    // com o motivo no title (LB p. 35), como na ficha.
+    if (querParte("rolagens")) {
+      const yinYang = typeof actor?.opcaoAtiva === "function"
+        ? actor.opcaoAtiva("yinYang") : !!sys?.configuracoes?.yinYang;
+      context.rolagensAtributos = ATRIBUTOS.map((a) => ({
+        ...a, valor: typeof actor?.precisaoAtributo === "function"
+          ? actor.precisaoAtributo(a.id) : (sys?.atributos?.[a.id]?.precisao ?? 0)
+      }));
+      context.rolagensHabilidades = [
+        ["cc", "Combate Corporal", "CC"], ["cd", "Combate à Distância", "CD"],
+        ["esq", "Esquiva", "ESQ"], ["lm", "Ler Movimento", "LM"]
+      ].map(([id, nome, abrev]) => ({
+        id, nome, abrev,
+        valor: typeof actor?.habilidadeEfetiva === "function"
+          ? actor.habilidadeEfetiva(id) : (sys?.habilidades?.[id]?.valor ?? 0)
+      }));
+      context.rolagensPericias = PERICIAS
+        .filter((per) => actor?.type === "invocacao" || !per.somenteInvocacao)
+        .map((per) => {
+          const pontos = sys?.pericias?.[per.id]?.pontos ?? 0;
+          const bloqueada = !!per.treinada && pontos < 1 && actor?.type !== "invocacao";
+          return {
+            ...per, pontos, bloqueada,
+            valor: typeof actor?.periciaEfetiva === "function"
+              ? actor.periciaEfetiva(per.id) : (sys?.pericias?.[per.id]?.precisao ?? 0)
+          };
+        });
+      context.rolagensSociaisAtributos = yinYang
+        ? [{ id: "yin", nome: "Yin", valor: sys?.sociais?.yin?.valor ?? 0 },
+           { id: "yang", nome: "Yang", valor: sys?.sociais?.yang?.valor ?? 0 }]
+        : ATRIBUTOS_SOCIAIS.map((a) => ({ ...a, valor: sys?.sociais?.[a.id]?.valor ?? 0 }));
+      context.rolagensSociaisTestes = yinYang
+        ? ACOES_SOCIAIS_YIN_YANG.map((a) => ({ ...a, valor: sys?.derivados?.acoesSociais?.[a.id] ?? 0 }))
+        : TESTES_SOCIAIS.map((t) => ({ ...t, valor: sys?.derivados?.testesSociais?.[t.id] ?? 0 }));
+    }
     // Regiões de névoa da cena (só o mestre vê — a configuração é do
     // mestre, não do jogador).
     context.regioesNevoa = (querParte("nevoa") && globalThis.game?.user?.isGM) ? this._listarRegioesNevoa() : null;
@@ -2903,6 +3005,80 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.actor) await this.actor.rollDefesa("lm", "Antecipar (LM) — compare com o total do ataque");
   }
 
+  /** v2.64.0 — Esquiva é Dif fixa (9 + ESQ, LB p. 255–256), sem
+   * teste do defensor: um clique anuncia a Dif no chat p/ resolver
+   * contra o total do ataque, sem inventar rolagem. */
+  static async #onDefenderEsquiva() {
+    if (!this.actor) return;
+    const dif = typeof this.actor.difEsquiva === "function" ? this.actor.difEsquiva() : 9;
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this.actor }),
+      flavor: "Esquiva",
+      content: `<p><strong>${this.actor.name}</strong> defende com <strong>Esquiva</strong>: o atacante testa contra <strong>Dif ${dif}</strong> (9 + ESQ, LB p. 255–256).</p>`,
+      messageMode: "public"
+    });
+  }
+
+  /** Jinchuuriki: estado nos Modos de Poder, técnicas na parte dele. */
+  static async #onAbrirJinchuuriki() {
+    const secao = this.element?.querySelector(".hud-jinchuuriki");
+    if (!secao) return;
+    if (secao.classList.contains("hud-secao-recolhida")) {
+      secao.querySelector(".hud-secao-alternar")?.click();
+    }
+    secao.scrollIntoView?.({ block: "start", behavior: "smooth" });
+  }
+
+  /* --- v2.64.0 — Rolagens rápidas: mesmos fluxos da ficha
+   * Principal (rollAtributo/rollTeste/rollTesteSocial), um clique. */
+  static async #onRollAtributoHud(event, target) {
+    const actor = this.actor; if (!actor) return;
+    const id = target.dataset.atributo;
+    const nome = ATRIBUTOS.find((a) => a.id === id)?.nome ?? id;
+    if (id === "int" && actor.falhaAutomaticaInteligencia?.()) {
+      await actor.postarFalhaInteligencia(nome); return;
+    }
+    if (typeof actor.rollAtributo === "function") await actor.rollAtributo(id);
+    else await actor.rollTeste(actor.precisaoAtributo(id), nome);
+  }
+
+  static async #onRollPericiaHud(event, target) {
+    const actor = this.actor; if (!actor) return;
+    const id = target.dataset.pericia;
+    const per = PERICIAS.find((x) => x.id === id);
+    if (per?.atributo === "int" && actor.falhaAutomaticaInteligencia?.()) {
+      await actor.postarFalhaInteligencia(per.nome); return;
+    }
+    const pontos = actor.system?.pericias?.[id]?.pontos ?? 0;
+    if (per?.treinada && pontos < 1 && actor.type !== "invocacao") {
+      ui.notifications.warn(`${per.nome} é uma perícia treinada — precisa de ao menos 1 ponto gasto para ser usada (LB p. 35).`);
+      return;
+    }
+    await actor.rollTeste(actor.periciaEfetiva(id), per?.nome ?? id);
+  }
+
+  static async #onRollHabilidadeHud(event, target) {
+    const actor = this.actor; if (!actor) return;
+    const id = target.dataset.habilidade;
+    const nome = { cc: "Combate Corporal", cd: "Combate à Distância", esq: "Esquiva", lm: "Ler Movimento" }[id] ?? id;
+    const valor = typeof actor.habilidadeEfetiva === "function"
+      ? actor.habilidadeEfetiva(id) : actor.habilidade(id);
+    await actor.rollTeste(valor, nome);
+  }
+
+  static async #onRollSocialHud(event, target) {
+    const actor = this.actor; if (!actor) return;
+    const id = target.dataset.social;
+    const atributo = [...ATRIBUTOS_SOCIAIS, { id: "yin", nome: "Yin" }, { id: "yang", nome: "Yang" }]
+      .find((a) => a.id === id);
+    if (atributo) {
+      await actor.rollTeste(actor.system?.sociais?.[id]?.valor ?? 0, atributo.nome);
+      return;
+    }
+    const teste = [...TESTES_SOCIAIS, ...ACOES_SOCIAIS_YIN_YANG].find((t) => t.id === id);
+    await actor.rollTesteSocial(id, teste?.nome ?? id);
+  }
+
   /** Esquiva de Risco (GAS p. 23–30): teste resistido 2d8 + ESQ (só Reflexos soma). */
   static async #onDefenderEsquivaRisco() {
     if (this.actor) await this.actor.rollEsquivaDeRisco();
@@ -2967,7 +3143,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     await this.actor?.usarAptidaoCombate(target.dataset.aptidao);
     this.render({ parts: ["aptidoes", "condicoes"] });
   }
-  static async #onMirarApurada() { await this.actor?.mirarApurada(); }
+  static async #onMirarApurada() { await this.actor?.mirarApurada(); this.render({ parts: ["modos", "aptidoes"] }); }
   static async #onRefazerIniciativa() { await this.actor?.refazerIniciativaDiligente(); this.render({ parts: ["turno"] }); }
   static async #onCambalhota() { await this.actor?.rollCambalhota(); }
 
@@ -2983,7 +3159,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   async #perguntarDanoInyu() {
     const guardado = this.actor?.system?.recursos?.ultimoDanoRecebido ?? 0;
-    const resultado = await foundry.applications.api.DialogV2.prompt({
+    const resultado = await foundry.applications.api.DialogV2.input({
       window: { title: "In'yu Shoumetsu" },
       content: `<p><label>${game.i18n.localize("SHINOBI.UltimoDanoRecebido")} <input type="number" name="dano" value="${guardado}" min="0" step="1" autofocus /></label></p><p class="ajuda">${game.i18n.localize("SHINOBI.Hud.InyuShoumetsuNota")}</p>`,
       modal: true,
@@ -3954,7 +4130,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // usar esta aptidão se atacar usando a manobra Investida").
     if (this.#vetado({ tipo: "postura", id: "defensiva" }, { temCombateDefensivo: typeof this.actor.temAptidao === "function" ? this.actor.temAptidao("combateDefensivo") : false })) return;
     await this.actor.definirPostura("defensiva");
-    this.render({ parts: ["manobras", "acoes"] });
+    this.render({ parts: ["manobras", "acoes", "modos"] });
   }
 
   /** Defesa Total (LB p. 265): +3 Esquiva e +3 Antecipar (LM) até o início do próximo turno. */
@@ -3965,14 +4141,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // atacar com a Investida).
     if (this.#vetado({ tipo: "postura", id: "defesaTotal" })) return;
     await this.actor.definirPostura("defesaTotal");
-    this.render({ parts: ["manobras", "acoes"] });
+    this.render({ parts: ["manobras", "acoes", "modos"] });
   }
 
   /** Encerrar a postura (a postura dura até o início do próximo turno — LB p. 265). */
   static async #onEncerrarPostura() {
     if (!this.actor) return;
     await this.actor.definirPostura("nenhuma");
-    this.render({ parts: ["manobras", "acoes"] });
+    this.render({ parts: ["manobras", "acoes", "modos"] });
   }
 
   /** Passo Seguro (LB p. 265): ação de movimento; 1 m sem ataques oportunos. Máx. 1/rodada. */
@@ -3990,7 +4166,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     await actor.rollPassoSeguro();
     this.passoSeguroUsado = true;
-    this.render({ parts: ["manobras"] });
+    this.render({ parts: ["manobras", "acoes"] });
   }
 
   /** Preparar (LB p. 265–266): ação padrão; define ação + gatilho. */

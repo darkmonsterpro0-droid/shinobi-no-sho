@@ -1,75 +1,27 @@
-{{!-- templates/hud/ataques.hbs — parte "ataques" do HUD (v2.18.0): Corpo a Corpo e A Distância, só com o nome da arma --}}
-{{!-- Regras: LB p. 257 (dano base), LB p. 263 (Golpear, Flanquear), LB p. 263–264 (Investida), LB p. 273 (camuflagem), GAS p. 98 (flanco no tabuleiro). --}}
-{{!-- A arma equipada na ficha define o botão (v2.15.0); desarmado mostra o ataque desarmado (com Punho de Ferro, quando houver). --}}
+{{!-- v2.64.0 — ataques básicos em grade; alertas só quando valem. --}}
 <section class="hud-ataques" aria-label="{{localize "SHINOBI.Hud.Ataques"}}">
   <h2>{{localize "SHINOBI.Hud.Ataques"}}</h2>
-  <p class="ajuda">{{localize "SHINOBI.Hud.AcessoRapidoNota"}}</p>
-
-  {{!-- v2.18.0 — Modo Investida armado (LB p. 263–264): o próximo ataque corporal consome o modo (+1 no acerto, −1 na defesa até o início do próximo turno). --}}
   {{#if modoInvestida}}
-  <p class="aviso" role="alert">{{localize "SHINOBI.Hud.InvestidaArmada"}} {{modoInvestida.distancia}} m. {{localize "SHINOBI.Hud.InvestidaArmadaNota"}}</p>
-  <div class="item">
-    <button type="button" data-action="cancelarInvestida">{{localize "SHINOBI.Hud.InvestidaDesarmar"}}</button>
-  </div>
+  <p class="aviso" role="alert">{{localize "SHINOBI.Hud.InvestidaArmada"}} {{modoInvestida.distancia}} m.
+    <button type="button" data-action="cancelarInvestida">{{localize "SHINOBI.Hud.InvestidaDesarmar"}}</button></p>
   {{/if}}
-
-  {{!-- Flanqueado (LB p. 263; GAS p. 98): detecção automática pela posição dos tokens; a caixa manual continua como override. --}}
-  <div class="item">
-    <label><input type="checkbox" data-flanqueando {{#if flanqueado.flanqueado}}checked{{/if}}> {{localize "SHINOBI.Manobras.Flanqueando"}}</label>
-  </div>
-  {{#if flanqueado.flanqueado}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.FlanqueadoDetectado"}}{{#if flanqueado.parceiro}} {{flanqueado.parceiro}}{{/if}} — {{localize "SHINOBI.Hud.FlanqueadoEfeito"}}</p>
-  {{else}}
-  {{#if flanqueado.motivo}}<p class="ajuda">{{flanqueado.motivo}}</p>{{/if}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.FlanquearNota"}}</p>
-  {{/if}}
-
-  {{!-- Camuflagem em névoa (LB p. 273): o alvo mirado está numa região de névoa? --}}
-  {{#if camuflagemAlvo}}
-  {{#unless (eq camuflagemAlvo.tipo "nenhuma")}}
-  <p class="aviso" role="alert">{{localize "SHINOBI.Hud.Camuflagem"}}: {{camuflagemAlvo.alvoNome}} — {{#if (eq camuflagemAlvo.tipo "parcial")}}{{localize "SHINOBI.Hud.CamuflagemParcial"}}{{else}}{{localize "SHINOBI.Hud.CamuflagemTotal"}}{{/if}}{{#if camuflagemAlvo.distanciaM}} ({{camuflagemAlvo.distanciaM}} m){{/if}} — {{camuflagemAlvo.motivo}}</p>
-  {{#if camuflagemAlvo.precisaLocalizar}}
-  {{#unless camuflagemAlvo.localizado}}
-  <div class="item">
+  {{#if camuflagemAlvo}}{{#unless (eq camuflagemAlvo.tipo "nenhuma")}}
+  <p class="aviso" role="alert">{{localize "SHINOBI.Hud.Camuflagem"}}: {{camuflagemAlvo.alvoNome}} — {{#if (eq camuflagemAlvo.tipo "parcial")}}{{localize "SHINOBI.Hud.CamuflagemParcial"}}{{else}}{{localize "SHINOBI.Hud.CamuflagemTotal"}}{{/if}}{{#if camuflagemAlvo.distanciaM}} ({{camuflagemAlvo.distanciaM}} m){{/if}}
+    {{#if camuflagemAlvo.precisaLocalizar}}{{#unless camuflagemAlvo.localizado}}
     <button type="button" data-action="localizar">{{localize "SHINOBI.Hud.Localizar"}} (Procurar)</button>
     <label><input type="checkbox" data-avisado-sensor> {{localize "SHINOBI.Hud.AvisadoSensor"}}</label>
+    {{/unless}}{{/if}}</p>
+  {{/unless}}{{/if}}
+  <div class="hud-basicas hud-ataques-grade">
+    <button type="button" class="hud-ataque-principal" data-action="atacarCC" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{#if armaGolpear}}{{armaGolpear.name}}{{else}}{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}}{{/if}} (CC) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
+    <button type="button" class="hud-ataque-principal" data-action="atacarCD" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}" {{#if vetoMotivoDistancia}}disabled title="{{vetoMotivoDistancia}}"{{/if}}>{{#if armaDistancia}}{{armaDistancia.name}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CD) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
+    <label class="hud-chip-info" title="{{localize "SHINOBI.Hud.FlanquearNota"}}"><input type="checkbox" data-flanqueando {{#if flanqueado.flanqueado}}checked{{/if}}> {{localize "SHINOBI.Manobras.Flanqueando"}}{{#if flanqueado.parceiro}} ({{flanqueado.parceiro}}){{/if}}</label>
+    {{#if machadoGrande}}<label class="hud-chip-info"><input type="checkbox" data-machado-acao-completa> {{localize "SHINOBI.Hud.MachadoAcaoCompleta"}}</label>{{/if}}
   </div>
-  {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.AlvoLocalizado"}}</p>
-  {{/unless}}
-  {{/if}}
-  {{/unless}}
-  {{/if}}
-
-  <h3>{{localize "SHINOBI.Hud.CorpoACorpo"}}</h3>
-  <div class="ataques">
-    <button type="button" data-action="atacarCC" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{#if armaGolpear}}{{armaGolpear.name}}{{else}}{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}}{{/if}} (CC) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
-  </div>
-  {{!-- v2.26.0 — Machado Grande (LB p. 133): atacar com ação completa dá +1 dano de arma (sem aptidões de manobra dessa forma). --}}
-  {{#if machadoGrande}}
-  <div class="item">
-    <label><input type="checkbox" data-machado-acao-completa> {{localize "SHINOBI.Hud.MachadoAcaoCompleta"}}</label>
-  </div>
-  {{/if}}
-  {{!-- v2.20.0 — Forma desarmada em uso (sem arma equipada): o ataque
-       desarmado reflete o modificador — Juuken, Potência da Besta ou
-       Nekozume — em vez do desarmado básico (LB p. 157–158; H1 p. 26;
-       GAS p. 100). O seletor só aparece com mais de uma forma; a
-       troca das garras cobra os 4 de chakra da ativação (sustentado).
-       --}}
-  {{#unless armaGolpear}}
-  {{#if temMaisDeUmDesarmado}}
-  <p class="ajuda"><label>{{localize "SHINOBI.Hud.AtaqueDesarmado"}}
+  {{#unless armaGolpear}}{{#if temMaisDeUmDesarmado}}
+  <label class="hud-seletor">{{localize "SHINOBI.Hud.AtaqueDesarmado"}}
     <select data-ataque-desarmado>
       {{#each ataquesDesarmados as |f|}}<option value="{{f.id}}" {{#if (eq f.id ../ataqueDesarmado.id)}}selected{{/if}}>{{f.nome}} — {{localize "SHINOBI.DanoBase"}} {{f.danoBase}}{{#if f.custoChakra}} · {{f.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}</option>{{/each}}
-    </select></label></p>
-  {{/if}}
-  {{#if ataqueDesarmado.nota}}<p class="ajuda">{{ataqueDesarmado.nota}} ({{ataqueDesarmado.fonte}})</p>{{/if}}
-  {{/unless}}
-
-  <h3>{{localize "SHINOBI.Hud.Distancia"}}</h3>
-  <div class="ataques">
-    <button type="button" data-action="atacarCD" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}" {{#if vetoMotivoDistancia}}disabled title="{{vetoMotivoDistancia}}"{{/if}}>{{#if armaDistancia}}{{armaDistancia.name}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CD) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
-  </div>
-  {{#if vetoMotivoDistancia}}<p class="ajuda">{{vetoMotivoDistancia}}</p>{{/if}}
+    </select></label>
+  {{/if}}{{/unless}}
 </section>

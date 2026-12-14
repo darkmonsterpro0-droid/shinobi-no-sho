@@ -1,6 +1,74 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.63.3 — sem seção Restritas; só Poderes (módulo v1.4.0)
+**Versão:** 2.64.0 — HUD de combate reorganizado + correções do reteste (módulo v1.4.0)
+
+### v2.64.0 — HUD de combate reorganizado + correções do reteste v2.63.2
+- Ricardo (print do HUD): "ele nem parece um hud de combate, me
+  parece somente um amontoado de informação, o hud deve agilizar o
+  combate, com as ações básicas de combate que não dependam de RP
+  e que sejam resolvidas de forma rápida, e rolagens de atributos
+  (normais e sociais), perícias (normais e sociais), além dos modos
+  de poder, como Jinchuuriki, Juuinka, Senninka etc. e os modos de
+  combate, Combate Defensivo, Mira Apurada etc."
+- Pesquisa antes de construir
+  (`pesquisa-pericias-hud-outros-sistemas.md`): Argon põe
+  Saves/Skills/Tools numa gaveta acima do retrato; Token Action HUD
+  separa Attributes/Saves/Skills em categorias; Dragonbane promove
+  perícia de combate p/ o grupo Combat e mantém o catálogo em
+  Skills; social não ganha área própria em nenhum HUD; favoritos/
+  busca alcançam testes; fora de combate o HUD troca o conteúdo
+  contextual. Layouts: dock inferior (Argon/Beaver), barra de
+  categorias (Token Action HUD), menu lateral com abas (Stylish),
+  radial só p/ controles/macros. Recomendação aplicada: janela
+  atual estreita (mapa visível), caminho principal só combate,
+  gavetas recolhidas, nome+valor no botão.
+- Antes → depois: topo (nome/barras/notas/filtro) vira faixa
+  compacta nome/Vit/Chakra/alvo/turno/iniciativa/busca/favoritos;
+  Ações+Defesas+Movimento viram **Ações básicas** de um clique
+  (economia, Esquiva anunciando a Dif, Bloqueio, Antecipar,
+  Kawarimi, Mover/Passo Seguro) e Ataques em grade CC/CD; Modos
+  separam **Modos de Poder** (só possuídos, toggle com estado,
+  benefício no tooltip) de **Modos de Combate** (Combate Defensivo,
+  Ataque Poderoso, Golpe Atemi, posturas, Mira Apurada, Investida);
+  nova gaveta **Rolagens** recolhida (Atributos+CC/CD/ESQ/LM,
+  Perícias, Sociais) rolando pelo mesmo fluxo da ficha Principal,
+  favorável p/ faixa do topo e achável pela busca; Poderes,
+  Aptidões, Manobras e partes condicionais nascem recolhidos
+  (escolha persiste por ator; busca/filtro suspendem o colapso).
+  Sem texto explicativo no caminho principal; fluxos/automação
+  existentes preservados.
+- Correções do reteste v2.63.2: diálogos de formulário usam
+  `DialogV2.input` — `DialogV2.prompt` sem callback devolve só a
+  ação, não os campos (Katon Nv1 marcar Canhão salvava "0
+  adicionados" e ficava pendente; idem nível usado, criar item,
+  escolher efeitos do container e dano do In'yu). Iniciativa:
+  re-preparação com `prepareData()` (não `reset()`) sempre que
+  condição/item muda — cabeçalho mostra Diligente +3/Acelerado +2
+  sem reabrir, e o chat lista a composição completa. Golpe de
+  Misericórdia: só executa contra alvo mirado Indefeso/Paralisado,
+  encerra a condição após o golpe e gera cartão de dano (crítico
+  letal com dano 0 aplica Sangrando ao aplicar). HUD adota a
+  instância atualizada do ator (base × sintético do token) —
+  Vitalidade atualiza ao aplicar dano. Técnica restrita diz a
+  origem no cabeçalho (ex.: "Clã Akimichi · Técnica restrita") e o
+  cabeçalho da ficha nomeia o clã do container possuído sem gravar
+  identidade. Ator novo nasce com Vit/Chakra cheios: os três
+  `preCreate` usam `updateSource()` (mutar `data` não chegava ao
+  documento — era a causa do 10/30). Dano preserva o uuid do token
+  em toda a cadeia (fluxo/grupo/aliado/técnica): aplicar debita o
+  ator do token, não o template base.
+- Teste em 5 passos: (1) selecionar token — HUD abre enxuto
+  (topo/ações básicas/ataques/modos/condições; Rolagens e
+  catálogos recolhidos), mapa visível; (2) Esquiva anuncia Dif,
+  Bloqueio/Antecipar rolam, Mover/Passo Seguro e CC/CD de um
+  clique; (3) abrir Rolagens — atributo, perícia (treinada sem
+  ponto bloqueada) e social rolam; favoritar uma perícia e rolar
+  pela faixa; buscar "furtividade" acha e executa; (4) Katon Nv1
+  marcar Canhão e salvar — 1 adicionado, sem pendente; Diligente/
+  Acelerado sobem cabeçalho e chat de iniciativa; (5) Golpe de
+  Misericórdia sem Indefeso recusa, com Indefeso encerra a
+  condição e o cartão aplica dano/Sangrando; aplicar dano muda a
+  Vitalidade no HUD na hora.
 
 ### v2.63.3 — sem seção Restritas; só Poderes
 - Ricardo (prints RESTRITAS e PODERES COMUNS): "retire isto tbm, e

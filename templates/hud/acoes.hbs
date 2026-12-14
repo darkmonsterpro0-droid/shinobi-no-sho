@@ -1,32 +1,22 @@
-{{!-- templates/hud/acoes.hbs — parte "acoes" do HUD: ações, defesas, manobras, movimento --}}
-<section class="hud-acoes" aria-label="{{localize "SHINOBI.Hud.Acoes"}}">
-  <h2>{{localize "SHINOBI.Hud.Acoes"}}</h2>
-  <div class="acoes-turno">
+{{!-- v2.64.0 — ações básicas mecânicas, um clique, sem texto de regra. --}}
+<section class="hud-acoes" aria-label="{{localize "SHINOBI.Hud.AcoesBasicas"}}">
+  <h2>{{localize "SHINOBI.Hud.AcoesBasicas"}}</h2>
+  <div class="acoes-turno" role="group" aria-label="{{localize "SHINOBI.Hud.Acoes"}}">
     <button type="button" data-action="gastarAcao" data-acao="padrao" aria-pressed="{{acoesGastas.padrao}}">{{localize "SHINOBI.AcaoPadrao"}}{{#if acoesGastas.padrao}} ✓{{/if}}</button>
     <button type="button" data-action="gastarAcao" data-acao="movimento" aria-pressed="{{acoesGastas.movimento}}">{{localize "SHINOBI.AcaoMovimento"}}{{#if acoesGastas.movimento}} ✓{{/if}}</button>
     <button type="button" data-action="gastarAcao" data-acao="parcial" aria-pressed="{{acoesGastas.parcial}}">{{localize "SHINOBI.AcaoParcial"}}{{#if acoesGastas.parcial}} ✓{{/if}}</button>
     <button type="button" data-action="gastarAcao" data-acao="completa" aria-pressed="{{acoesGastas.completa}}">{{localize "SHINOBI.AcaoCompleta"}}{{#if acoesGastas.completa}} ✓{{/if}}</button>
-    <button type="button" data-action="desfazerGasto">{{localize "SHINOBI.Hud.DesfazerGasto"}}</button>
-    <button type="button" data-action="resetarAcoes">{{localize "SHINOBI.Hud.ResetarAcoes"}}</button>
+    <button type="button" data-action="desfazerGasto" title="{{localize "SHINOBI.Hud.DesfazerGasto"}}" aria-label="{{localize "SHINOBI.Hud.DesfazerGasto"}}">↩</button>
+    <button type="button" data-action="resetarAcoes" title="{{localize "SHINOBI.Hud.ResetarAcoes"}}" aria-label="{{localize "SHINOBI.Hud.ResetarAcoes"}}">↺</button>
   </div>
-  <p class="ajuda">{{localize "SHINOBI.Hud.AcoesNota"}}</p>
-
-  {{!-- v2.18.0 — os ataques vivem na parte "ataques" (Corpo a Corpo / A Distância, só com o nome da arma). --}}
-
-  <h3>{{localize "SHINOBI.Hud.Defesas"}}</h3>
-  <p class="ajuda">{{localize "SHINOBI.Hud.EsquivaNota"}}: Dif {{difEsquiva}} (9 + ESQ) — {{localize "SHINOBI.Hud.EsquivaSemTeste"}}</p>
-  <div class="defesas">
+  <div class="hud-basicas">
+    <button type="button" data-action="defenderEsquiva" title="{{localize "SHINOBI.Hud.EsquivaNota"}}: Dif {{difEsquiva}} (9 + ESQ)">{{localize "SHINOBI.Hud.EsquivaNota"}} Dif {{difEsquiva}}</button>
     <button type="button" data-action="defenderBloqueio">{{localize "SHINOBI.Bloqueio"}} (CC)</button>
     <button type="button" data-action="defenderAntecipar">{{localize "SHINOBI.Antecipar"}} (LM)</button>
-    {{#if temEsquivaDeRisco}}
-    <button type="button" data-action="defenderEsquivaRisco">{{localize "SHINOBI.EsquivaDeRisco"}} (ESQ)</button>
-    {{/if}}
+    {{#if temEsquivaDeRisco}}<button type="button" data-action="defenderEsquivaRisco">{{localize "SHINOBI.EsquivaDeRisco"}} (ESQ)</button>{{/if}}
+    <button type="button" data-action="usarKawarimi" {{#if kawarimiUsado}}disabled{{/if}}>{{localize "SHINOBI.Kawarimi"}}{{#if kawarimiUsado}} ✓{{/if}}</button>
+    <button type="button" data-action="deslocamento" title="{{localize "SHINOBI.Deslocamento"}}">{{localize "SHINOBI.Hud.Mover"}} {{deslocamento}} m{{#if deslocamentoVelocista}} ({{deslocamentoVelocista}} m){{/if}}</button>
+    <button type="button" data-action="passoSeguro" {{#if passoSeguroUsado}}disabled{{/if}} title="{{localize "SHINOBI.Hud.PassoSeguro"}}">{{localize "SHINOBI.Manobras.PassoSeguro"}} 1 m{{#if passoSeguroUsado}} ✓{{/if}}</button>
+    <span class="hud-chip-info" title="{{localize "SHINOBI.Hud.AtaquesOportunos"}}">{{localize "SHINOBI.Hud.OportunosCurto"}} {{ataquesOportunos}}/{{localize "SHINOBI.Hud.Rodada"}}</span>
   </div>
-  <button type="button" data-action="usarKawarimi" {{#if kawarimiUsado}}disabled{{/if}}>{{localize "SHINOBI.Kawarimi"}}{{#if kawarimiUsado}} — {{localize "SHINOBI.Hud.KawarimiUsado"}}{{/if}}</button>
-
-  <h3>{{localize "SHINOBI.Hud.Movimento"}}</h3>
-  <p>{{localize "SHINOBI.Deslocamento"}}: {{deslocamento}} m{{#if deslocamentoVelocista}} · {{localize "SHINOBI.Hud.DeslocamentoVelocista"}}: {{deslocamentoVelocista}} m{{/if}} · {{localize "SHINOBI.Hud.PassoSeguro"}}</p>
-  <p class="ajuda">{{localize "SHINOBI.Hud.AtaquesOportunos"}}: {{ataquesOportunos}} / {{localize "SHINOBI.Hud.Rodada"}}</p>
-
-  {{!-- v2.14.0 — a lista de manobras era só texto aqui (36 nomes sem botão), duplicando a parte "manobras" (com botões) e o catálogo da aba Combate da ficha (S2). --}}
 </section>

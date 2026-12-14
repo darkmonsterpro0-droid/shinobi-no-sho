@@ -1,13 +1,13 @@
-{{!-- templates/hud/turno.hbs — parte "turno" do HUD --}}
-{{!-- v2.28.0 — faixa compacta de status (sem h2), logo abaixo do nome do ator (a parte "recursos" agora é a primeira): turno/rodada + combatente atual na 1ª linha, iniciativa + Rolar na 2ª. "É o seu turno!" usa o padrão preto-com-texto-branco dos demais estados. v2.62.0 — sem botão "Fechar HUD" (X/toggle/Alt+H fecham). --}}
+{{!-- v2.64.0 — turno/alvo/iniciativa numa faixa só. --}}
 <section class="hud-turno" aria-label="{{localize "SHINOBI.Hud.Turno"}}">
-  {{#if combate.ativo}}
-    <p class="hud-turno-linha">{{localize "SHINOBI.Hud.Turno"}} {{combate.turn}} — Rodada {{combate.round}} · {{localize "SHINOBI.Hud.CombatenteAtual"}}: {{combate.combatenteAtual}}{{#if combate.ehMeuTurno}} · <span class="hud-seu-turno">{{localize "SHINOBI.Hud.SeuTurno"}}</span>{{/if}}{{#if combate.noCombate}} · {{localize "SHINOBI.Iniciativa"}}: {{#if (ne combate.minhaIniciativa null)}}{{combate.minhaIniciativa}}{{else}}—{{/if}}{{/if}}</p>
-  {{else}}
-    <p class="hud-turno-linha">{{localize "SHINOBI.Hud.SemCombate"}}{{#if (ne combate.ultimaIniciativa null)}} · {{localize "SHINOBI.Iniciativa"}}: {{combate.ultimaIniciativa}}{{/if}}</p>
-  {{/if}}
-  {{!-- v2.23.0 — o botão de rolar Iniciativa vivia na aba Combate da ficha (removida); rolar fica aqui, junto da exibição do bônus (LB p. 253). --}}
-  {{!-- v2.59.0 — alvo T visível (nativo; extras só em área) --}}
-  <p class="hud-turno-linha hud-alvo">{{#if alvoAtual}}<span class="hud-alvo-reticulo" aria-hidden="true">◎</span>{{#if alvoAtual.img}}<img class="hud-alvo-img" src="{{alvoAtual.img}}" alt="">{{/if}}{{localize "SHINOBI.Hud.AlvoAtual"}}: <strong>{{alvoAtual.nome}}</strong>{{#if alvoAtual.extras}} (+{{alvoAtual.extras}}){{/if}}{{else}}{{localize "SHINOBI.Hud.SemAlvo"}}{{/if}}</p>
-  <p class="hud-turno-linha">{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{iniciativaBonus}}{{#if iniciativaComposicao}} <span class="ajuda">({{iniciativaComposicao}})</span>{{/if}} <button type="button" data-action="rollIniciativa">{{localize "SHINOBI.RolarIniciativa"}}</button></p>
+  <div class="hud-turno-linha">
+    {{#if combate.ativo}}
+      <span>R{{combate.round}} · {{localize "SHINOBI.Hud.Turno"}} {{combate.turn}}{{#if combate.combatenteAtual}} · {{combate.combatenteAtual}}{{/if}}</span>
+      {{#if combate.ehMeuTurno}}<span class="hud-seu-turno">{{localize "SHINOBI.Hud.SeuTurno"}}</span>{{/if}}
+    {{else}}
+      <span>{{localize "SHINOBI.Hud.SemCombate"}}</span>
+    {{/if}}
+    <span class="hud-alvo">{{#if alvoAtual}}<span class="hud-alvo-reticulo" aria-hidden="true">◎</span>{{#if alvoAtual.img}}<img class="hud-alvo-img" src="{{alvoAtual.img}}" alt="">{{/if}}<strong>{{alvoAtual.nome}}</strong>{{#if alvoAtual.extras}} (+{{alvoAtual.extras}}){{/if}}{{else}}{{localize "SHINOBI.Hud.SemAlvo"}}{{/if}}</span>
+    <button type="button" data-action="rollIniciativa" title="{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{iniciativaBonus}}{{#if iniciativaComposicao}} ({{iniciativaComposicao}}){{/if}}">{{localize "SHINOBI.Iniciativa"}} {{#if (ne combate.minhaIniciativa null)}}{{combate.minhaIniciativa}}{{else}}{{#if (ne combate.ultimaIniciativa null)}}{{combate.ultimaIniciativa}}{{else}}1d8+{{iniciativaBonus}}{{/if}}{{/if}}</button>
+  </div>
 </section>

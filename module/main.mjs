@@ -107,8 +107,12 @@ Hooks.once("init", () => {
   // imagem própria ou vindos de compêndio (que já trazem a sua) não
   // são tocados.
   Hooks.on("preCreateActor", (actor, data) => {
+    // v2.64.0 — updateSource, não mutação de `data`: o documento já
+    // foi construído quando o hook roda e o payload é toObject();
+    // mutar `data` não chegava ao _source (ator novo 10/30, legado
+    // preso em true). Vale p/ os três preCreate abaixo.
     if (!data.img || data.img === "icons/svg/mystery-man.svg") {
-      data.img = "systems/shinobi-no-sho/assets/retrato-padrao.svg";
+      actor.updateSource({ img: "systems/shinobi-no-sho/assets/retrato-padrao.svg" });
     }
     // v2.45.0 — Ator novo não é legado de clã/hijutsu: só vê aptidões
     // restritas que possuir (item talento). Ator existente mantém o
@@ -117,21 +121,25 @@ Hooks.once("init", () => {
     // não é tocada — só a ficha nova vazia nasce não-legado.
     const sys = data.system ?? {};
     const vazio = !(data.items?.length) && !(sys.identidade?.cla ?? "").trim()
-      && sys.claHijutsu?.legado === undefined;
+      && !data._id
+      && (sys.claHijutsu?.legado === undefined
+        || ((sys.recursos?.vitalidade?.value ?? 10) === 10
+          && (sys.recursos?.chakra?.value ?? 10) === 10));
     if (vazio) {
-      data.system = { ...sys, claHijutsu: { ...(sys.claHijutsu ?? {}), legado: false } };
-    }
-    // v2.63.2 — ator novo nasce cheio: Vitalidade/Chakra atuais =
-    // máximos derivados (NC/Vigor/Espírito dos dados de criação);
-    // antes nascia 10/30 (initial do schema × máximo NC 4).
-    if (vazio && (data.type ?? "shinobi") === "shinobi") {
-      const nc = sys.nivel ?? 4;
-      const vig = sys.atributos?.vig?.valor ?? 0;
-      const esp = sys.atributos?.esp?.valor ?? 0;
-      const recursos = { ...(data.system.recursos ?? {}) };
-      recursos.vitalidade = { ...(recursos.vitalidade ?? {}), value: 10 + 3 * vig + 5 * nc };
-      recursos.chakra = { ...(recursos.chakra ?? {}), value: 10 + 3 * esp };
-      data.system = { ...data.system, recursos };
+      const fonte = { system: { claHijutsu: { legado: false } } };
+      // v2.63.2 — ator novo nasce cheio: Vitalidade/Chakra atuais =
+      // máximos derivados (NC/Vigor/Espírito dos dados de criação);
+      // antes nascia 10/30 (initial do schema × máximo NC 4).
+      if ((data.type ?? "shinobi") === "shinobi") {
+        const nc = sys.nivel ?? 4;
+        const vig = sys.atributos?.vig?.valor ?? 0;
+        const esp = sys.atributos?.esp?.valor ?? 0;
+        fonte.system.recursos = {
+          vitalidade: { value: 10 + 3 * vig + 5 * nc },
+          chakra: { value: 10 + 3 * esp }
+        };
+      }
+      actor.updateSource(fonte);
     }
   });
 
@@ -142,11 +150,12 @@ Hooks.once("init", () => {
   Hooks.on("preCreateItem", (item, data) => {
     // v2.46.0 — talento criado à mão sem identidade ganha o aptidaoId
     // pelo nome na criação (uma vez); depois, renomear não desliga.
+    const fonteItem = {};
     if (data.type === "talento") {
       const id = idAptidaoParaMigracao({ type: data.type, name: data.name, system: data.system ?? {} });
-      if (id) data.system = { ...(data.system ?? {}), aptidaoId: id };
+      if (id) fonteItem.aptidaoId = id;
       const escolha = escolhaParaMigracao({ type: data.type, name: data.name, system: data.system ?? {} });
-      if (escolha) data.system = { ...(data.system ?? {}), escolha };
+      if (escolha) fonteItem.escolha = escolha;
     }
     // v2.51.0 — identidade dos poderes na criação (uma vez, pelo
     // nome/catálogo); depois renomear não desliga.
@@ -162,14 +171,15 @@ Hooks.once("init", () => {
       if ((sysNovo.poderId ?? "").trim() && !(sysNovo.efeitoId ?? "").trim() && !sysNovo.nivelComprado) {
         sysNovo.nivelComprado = nivelCompradoValido({ system: sysNovo });
       }
-      data.system = sysNovo;
+      Object.assign(fonteItem, sysNovo);
     }
     if (data.type === "hijutsu" && !(data.system?.hijutsuId ?? "").trim()) {
       const id = hijutsuIdPorNome(data.name);
-      if (id) data.system = { ...(data.system ?? {}), hijutsuId: id };
+      if (id) fonteItem.hijutsuId = id;
     }
+    if (Object.keys(fonteItem).length) item.updateSource({ system: fonteItem });
     if (!data.img || data.img === "icons/svg/item-bag.svg") {
-      data.img = iconeReservaSubtipo(resolverSubtipoItem({ type: data.type, name: data.name, system: data.system ?? {} }));
+      item.updateSource({ img: iconeReservaSubtipo(resolverSubtipoItem({ type: data.type, name: data.name, system: data.system ?? {} })) });
     }
   });
 
@@ -191,9 +201,11 @@ Hooks.once("init", () => {
     const condicao = status ? condicaoPorId(String(status).slice(4)) : null;
     if (!condicao) return;
     const dados = dadosCondicao(condicao.id);
-    data.name = data.name && data.name !== status ? data.name : dados.name;
-    data.img = dados.img;
-    data.showIcon = dados.showIcon;
+    efeito.updateSource({
+      name: data.name && data.name !== status ? data.name : dados.name,
+      img: dados.img,
+      showIcon: dados.showIcon
+    });
   });
 });
 
@@ -242,12 +254,13 @@ Hooks.once("ready", () => {
   const sincronizarCondicoes = (efeito) => {
     const ator = efeito?.parent;
     if (!ator?.id) return;
-    if (CombatHud.instance?.actor?.id === ator.id
-      || (ator.uuid && CombatHud.instance?.actor?.uuid === ator.uuid)) {
-      // v2.63.2 — condição muda iniciativa derivada (Acelerado/Surdo):
-      // re-prepara antes de renderizar.
-      ator.reset?.();
-      CombatHud.instance.render({ parts: ["condicoes", "recursos", "turno"] });
+    // v2.64.0 — condição muda iniciativa derivada (Acelerado/Surdo):
+    // re-prepara SEMPRE (ficha aberta sem HUD lia derivado velho) e
+    // com prepareData — reset() só volta os dados à fonte, não
+    // recalcula derivados.
+    ator.prepareData?.();
+    if (CombatHud.instance?.sincronizarAtorAtualizado(ator)) {
+      CombatHud.instance.render({ parts: ["condicoes", "recursos", "turno", "rolagens"] });
     }
     if (ator.sheet?.rendered && typeof ator.sheet.atualizarAposDocumento === "function") {
       ator.sheet.atualizarAposDocumento();
@@ -264,9 +277,8 @@ Hooks.once("ready", () => {
   // Quando a própria ficha salvou, ela já re-renderiza uma vez e
   // marca o ator (_snsAtualizandoPelaFicha) para não duplicar aqui.
   Hooks.on("updateActor", (actor) => {
-    if (CombatHud.instance?.actor?.id === actor.id
-      || (actor.uuid && CombatHud.instance?.actor?.uuid === actor.uuid)) {
-      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes", "ataques", "acoes", "turno"] });
+    if (CombatHud.instance?.sincronizarAtorAtualizado(actor)) {
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes", "ataques", "acoes", "turno", "rolagens"] });
     }
     if (!actor._snsAtualizandoPelaFicha && actor.sheet?.rendered
       && typeof actor.sheet.atualizarAposDocumento === "function") {
@@ -280,7 +292,7 @@ Hooks.once("ready", () => {
     const ator = item?.parent;
     // v2.63.2 — item muda derivados (Diligente +3 iniciativa):
     // re-prepara o ator antes de ficha/HUD lerem o número velho.
-    ator?.reset?.();
+    ator?.prepareData?.();
     if (ator?.sheet?.rendered && typeof ator.sheet.atualizarAposDocumento === "function") {
       ator.sheet.atualizarAposDocumento();
     }
@@ -289,8 +301,8 @@ Hooks.once("ready", () => {
     // ficha não aparecia em Ataques — o botão continuava "Desarmado"
     // e só o chat mostrava "Golpear (Kunai)", porque updateItem não
     // re-renderizava o HUD e updateActor não incluía "ataques").
-    if (ator && CombatHud.instance?.actor?.id === ator.id) {
-      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "ataques", "acoes", "armasFogo", "ferramentas", "condicoes", "turno"] });
+    if (ator && CombatHud.instance?.sincronizarAtorAtualizado(ator)) {
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "ataques", "acoes", "armasFogo", "ferramentas", "condicoes", "turno", "rolagens"] });
     }
   };
   Hooks.on("createItem", atualizarFichaDoItem);

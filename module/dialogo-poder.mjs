@@ -53,13 +53,13 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
     corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderEditarNota")}</p>`
       + `<p class="poder-escolha-contador" data-contador-escolha aria-live="polite">${marcadosIniciais} de ${nivelAtual} escolha(s)</p>${linhas}`;
   }
-  const resultado = await foundry.applications.api.DialogV2.prompt({
+  const resultado = await foundry.applications.api.DialogV2.input({
     window: { title: `${nomePoder} — ${game.i18n.localize("SHINOBI.PoderEditar")}` },
-    content: `<form class="shinobi-editar-poder">
+    content: `<div class="shinobi-editar-poder">
         <header class="poder-editar-cabecalho"><strong>${nomePoder}</strong>
           <label>${game.i18n.localize("SHINOBI.NivelPoder")} <input type="number" name="nivel" min="1" max="10" step="1" value="${nivelAtual}" /></label>
           <button type="button" data-evoluir>Evoluir +1</button>
-        </header>${corpo}</form>`,
+        </header>${corpo}</div>`,
     modal: true,
     rejectClose: false,
     ok: { label: game.i18n.localize("SHINOBI.Salvar") },
@@ -138,9 +138,9 @@ export async function abrirDialogoEscolherEfeitosHijutsu(actor, itemId) {
         <span><strong>${e.nome}</strong>${typeof e.nivel === "number" ? ` — Nv ${e.nivel}` : ""}${acima ? " (acima do nível do container)" : ""}${gate ? "" : " (exige aptidão/par — não rola sem a posse)"}</span>
       </label>`;
   }).join("");
-  const resultado = await foundry.applications.api.DialogV2.prompt({
+  const resultado = await foundry.applications.api.DialogV2.input({
     window: { title: `${item.name} — escolher efeitos` },
-    content: `<form><p class="ajuda">Marque os efeitos que o personagem conhece. Efeito por nível desbloqueia pelo nível do container; só o escolhido rola no HUD. Aptidões restritas são posse separada (item talento).</p>${linhas || "<p>Sem efeitos roláveis no catálogo deste container.</p>"}</form>`,
+    content: `<div><p class="ajuda">Marque os efeitos que o personagem conhece. Efeito por nível desbloqueia pelo nível do container; só o escolhido rola no HUD. Aptidões restritas são posse separada (item talento).</p>${linhas || "<p>Sem efeitos roláveis no catálogo deste container.</p>"}</div>`,
     modal: true,
     rejectClose: false,
     ok: { label: game.i18n.localize("SHINOBI.Salvar") }

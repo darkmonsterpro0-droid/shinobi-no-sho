@@ -344,7 +344,14 @@
       "CondicoesAtivas": "Ativas",
       "CondicoesNenhumaAtiva": "Nenhuma condição ativa.",
       "CondicoesTodas": "Todas as condições",
-      "RecursoShiftDica": "Shift+clique: ±5"
+      "RecursoShiftDica": "Shift+clique: ±5",
+      "AcoesBasicas": "Ações básicas",
+      "Rolagens": "Rolagens",
+      "ModosPoder": "Modos de poder",
+      "ModosCombate": "Modos de combate",
+      "Mover": "Mover",
+      "OportunosCurto": "Oportunos",
+      "JinchuurikiTecnicas": "Técnicas"
     },
     "Iniciativa": "Iniciativa",
     "Jutsus": "Jutsus",

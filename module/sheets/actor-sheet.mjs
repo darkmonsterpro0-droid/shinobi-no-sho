@@ -1055,8 +1055,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.40.5 — O select virou combobox pesquisável (pedido do
     // usuário): mesma lista, mesmo valor salvo; claAtual é o valor
     // do input oculto e o rótulo inicial do campo de busca.
-    const claAtual = (sys.identidade?.cla ?? "").trim();
+    const claSalvo = (sys.identidade?.cla ?? "").trim();
+    // v2.64.0 — exibição derivada: container de clã possuído (ex.:
+    // Controle de Caloria → Clã Akimichi) nomeia o cabeçalho mesmo
+    // sem identidade.cla gravada; o input oculto guarda só o salvo,
+    // p/ o clã não sobreviver à remoção do container.
+    const claAtual = claSalvo || (claNomeDoAtor(this.actor) ?? "");
     context.claAtual = claAtual;
+    context.claSalvo = claSalvo;
     context.clasCabecalho = CLAS.map((c) => ({ nome: c.nome, fonte: c.fonte, selecionado: c.nome === claAtual }));
     if (claAtual && !context.clasCabecalho.some((c) => c.nome === claAtual)) {
       context.clasCabecalho.unshift({ nome: claAtual, fonte: "", selecionado: true });

@@ -3,10 +3,8 @@
 {{!-- v2.62.0 — ativas em destaque no topo (chip grande com × p/ remover; Sangrando ×N com +/− no controle abaixo, mantido) e a lista completa das 28 sob demanda em <details> (a busca abre se houver resultado dentro). Fechar o HUD é X/minimizar da janela, toggle lateral ou Alt+H — sem botão redundante aqui. --}}
 <section class="hud-condicoes" aria-label="{{localize "SHINOBI.Hud.Condicoes"}}">
   <h2>{{localize "SHINOBI.Hud.Condicoes"}}</h2>
-  <p class="ajuda">{{localize "SHINOBI.Hud.CondicoesNota"}}</p>
-  <p class="ajuda"><label>{{localize "SHINOBI.Hud.CondicaoOrigem"}} <input type="text" data-condicao-origem placeholder="—"></label></p>
+  <label class="hud-condicao-origem">{{localize "SHINOBI.Hud.CondicaoOrigem"}} <input type="text" data-condicao-origem placeholder="—"></label>
   {{#if condicoesAtivasLista.length}}
-  <h3>{{localize "SHINOBI.Hud.CondicoesAtivas"}}</h3>
   <ul class="condicoes-ativas">
     {{#each condicoesAtivasLista as |c|}}
     <li class="condicao-ativa-item">
@@ -20,8 +18,6 @@
     </li>
     {{/each}}
   </ul>
-  {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.CondicoesNenhumaAtiva"}}</p>
   {{/if}}
   <details class="condicoes-completa">
     <summary>{{localize "SHINOBI.Hud.CondicoesTodas"}} ({{totalCondicoes}})</summary>
