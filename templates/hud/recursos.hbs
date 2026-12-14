@@ -8,6 +8,30 @@
      _prepareContext. --}}
 <section class="hud-recursos" aria-label="{{localize "SHINOBI.Recursos"}}">
   {{#if actor}}
+    {{!-- v2.58.0 — busca (sem acento, setas+Enter, Esc limpa) e faixa
+         curta de favoritos no topo; botões da faixa são montados em
+         _ligarBuscaFavoritos a partir da flag do ator (máx. 8). --}}
+    <div class="hud-busca">
+      <label for="shinobi-hud-busca">{{localize "SHINOBI.Hud.BuscaRotulo"}}</label>
+      <input id="shinobi-hud-busca" type="search" data-hud-busca
+        placeholder="{{localize "SHINOBI.Hud.BuscaPlaceholder"}}"
+        aria-describedby="shinobi-hud-busca-dica" autocomplete="off">
+      <span id="shinobi-hud-busca-dica" class="hud-busca-dica">{{localize "SHINOBI.Hud.BuscaDica"}}</span>
+      <span class="hud-busca-status" data-hud-busca-status role="status" aria-live="polite"></span>
+    </div>
+    <div class="hud-favoritos" data-hud-favoritos role="group"
+      aria-label="{{localize "SHINOBI.Hud.Favoritos"}}"></div>
+    {{!-- v2.62.0 — filtro por custo de ação (LB p. 254–255; chips
+         montados em _ligarFiltroCompacto) + modo compacto. Filtro é
+         apresentação: lembra a economia de ação, não trava uso;
+         botão sem custo declarado fica visível e marcado. --}}
+    <div class="hud-filtro-acao" data-hud-filtro-acao role="group"
+      aria-label="{{localize "SHINOBI.Hud.FiltroAcao"}}"></div>
+    <p class="hud-apresentacao-linha">
+      <button type="button" class="hud-compacto-alternar" data-hud-compacto aria-pressed="false">{{localize "SHINOBI.Hud.Compacto"}}</button>
+      <span class="ajuda">{{localize "SHINOBI.Hud.FiltroNota"}}</span>
+    </p>
+    <p class="ajuda" data-hud-busca-vazio hidden>{{localize "SHINOBI.Hud.BuscaSemResultado"}}</p>
     <h2 class="hud-nome">{{actor.name}}</h2>
     <div class="recurso recurso-vitalidade">
       <span class="recurso-nome">{{localize "SHINOBI.Vitalidade"}}</span>
@@ -63,8 +87,9 @@
       <div class="recurso-linha">
         <span class="recurso-texto">{{localize "SHINOBI.Atual"}} <strong>{{r.atual}}</strong> / {{localize "SHINOBI.Maximo"}} <strong>{{r.max}}</strong></span>
         <span class="recurso-ajuste">
-          <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" aria-label="{{localize "SHINOBI.Gastar"}} 1">{{localize "SHINOBI.Gastar"}} −1</button>
-          <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" aria-label="{{localize "SHINOBI.Recuperar"}} 1">{{localize "SHINOBI.Recuperar"}} +1</button>
+          {{!-- v2.62.0 — Shift+clique = ±5 (clamp 0/máx. no ator) --}}
+          <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Gastar"}} 1 — {{localize "SHINOBI.Hud.RecursoShiftDica"}}">{{localize "SHINOBI.Gastar"}} −1</button>
+          <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Recuperar"}} 1 — {{localize "SHINOBI.Hud.RecursoShiftDica"}}">{{localize "SHINOBI.Recuperar"}} +1</button>
         </span>
       </div>
     </div>

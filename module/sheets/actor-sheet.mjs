@@ -64,15 +64,16 @@ import {
   RANKS_JUTSU, ELEMENTOS, CLAS, HIJUTSUS, HIJUTSU_DETALHES,
   CLA_DETALHES, LIVROS_FONTE,
   ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose,
-  custoChakraKuchiyose, quantidadeMaximaKuchiyose, armaFogoPorId, ferramentaPorId, aptidaoPorId, textoPreRequisitos,
-  aptidaoPorNome, checarPreRequisito, textoPreRequisito, poderComumPorId, efeitoComumPorId,
+  custoChakraKuchiyose, quantidadeMaximaKuchiyose, armaFogoPorId, ferramentaPorId, textoPreRequisitos,
+  detalheAptidaoItem, checarPreRequisito, textoPreRequisito, poderComumPorId, efeitoComumPorId,
   MARIONETES_EXEMPLO, dispositivoKugutsuPorId, dispositivoKugutsuPorNome,
   RECURSOS_ESPECIAIS, limitePoderPericia,
   EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome,
   ACOES_SOCIAIS_YIN_YANG,
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores,
   compendioDisponivel, patentePorNC, normalizarBusca, correspondeBusca, opcaoMundo,
-  escolhaAptidaoGenerica, efeitoClaHijutsuVisivel, posseClaHijutsu,
+  escolhaAptidaoGenerica, resolverEscolhaAptidao, efeitoClaHijutsuVisivel, posseClaHijutsu, idAptidaoItem,
+  claIdPorNome, claIdDoAtor, claNomeDoAtor, idHijutsuItem, poderIdConhecido, efeitoIdConhecido, basicoIdConhecido, hijutsuIdConhecido, idBasicoItem,
 } from "../config.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
@@ -105,7 +106,11 @@ const ABAS_FICHA = Object.keys(ICONES_ABA);
  * inventado aqui.
  */
 function descricaoBreve(texto) {
-  const t = (texto ?? "").replace(/<[^>]*>/g, "").replace(/\s+/g, " ").trim();
+  // v2.45.2 — tooltip sem citação de página (pedido do Ricardo).
+  const t = (texto ?? "").replace(/<[^>]*>/g, "")
+    .replace(/\s*\((?:LB|GAS|H1|H2) p\.[^)]*\)/g, "")
+    .replace(/\b(?:LB|GAS|H1|H2) p\. [\d–\-, ]+/g, "")
+    .replace(/\s+/g, " ").trim();
   if (!t) return "";
   const fim = t.search(/[.!?]\s/);
   const primeira = fim >= 0 ? t.slice(0, fim + 1) : t;
@@ -737,7 +742,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (oculto) oculto.value = valor;
         fechar();
         if (valor !== (this.actor.system.identidade?.cla ?? "").trim()) {
-          await this._atualizarAtor({ "system.identidade.cla": valor });
+          await this._atualizarAtor({
+            "system.identidade.cla": valor,
+            "system.identidade.claId": claIdPorNome(valor) ?? ""
+          });
         }
       };
       buscaCla.addEventListener("focus", () => { abrir(); buscaCla.select?.(); });
@@ -916,14 +924,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (aptidoes.length > 0) aptidoesClaHijutsu.push({ origem, tipo, nivel, efeitos: aptidoes });
     };
     for (const h of context.hijutsus) {
-      const efeitos = efeitosDoItemHijutsu(h.name);
+      const efeitos = efeitosDoItemHijutsu(h);
       if (efeitos.length === 0) continue;
-      const acima = efeitosAcimaDoNivel(hijutsuIdPorNome(h.name), h.system?.nivel ?? 1) ?? [];
+      const acima = efeitosAcimaDoNivel(idHijutsuItem(h), h.system?.nivel ?? 1) ?? [];
       separarEfeitosClaHijutsu(h.name, "hijutsu", h.system?.nivel ?? 1, efeitos, acima);
     }
-    const efeitosCla = efeitosDeCla(sys.identidade?.cla ?? "");
+    const efeitosCla = efeitosDeCla(claIdDoAtor(this.actor));
     if (efeitosCla.length > 0) {
-      separarEfeitosClaHijutsu((sys.identidade?.cla ?? "").trim(), "cla", null, efeitosCla, []);
+      separarEfeitosClaHijutsu(claNomeDoAtor(this.actor), "cla", null, efeitosCla, []);
     }
     context.aptidoesClaHijutsu = aptidoesClaHijutsu;
     context.restritasAdquiriveis = adquiriveis;
@@ -1248,7 +1256,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.26.2 — Poderes agrupados por poder (gruposPoderes) + jutsus
     // fora do catálogo (renderização plana de antes). O nível do grupo
     // é o nível do item de poder (escopo 7); sem ele, o maior
-    // nivelUsado do grupo (legado).
+    // nível conhecido do grupo (legado).
     context.gruposPoderes = typeof this.actor.gruposPoderes === "function" ? this.actor.gruposPoderes() : [];
     context.poderesForaCatalogo = typeof this.actor.poderesForaCatalogo === "function" ? this.actor.poderesForaCatalogo() : [];
     this._efeitosClaHijutsu(context);
@@ -1285,11 +1293,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const detalhe = detalhePorItem.get(item.id) ?? null;
       // v2.41.0 bloco 3 — genérica com escolha (LB p. 76): a linha
       // mostra a perícia/atributo escolhido (ou que falta escolher).
-      const generica = escolhaAptidaoGenerica(item);
+      const escolha = resolverEscolhaAptidao(item,
+        { parMangekyou: this.actor.system?.claHijutsu?.parMangekyou ?? "" });
       return {
         item, detalhe,
-        escolhaTexto: generica
-          ? (generica.escolhaNome ? `— ${generica.escolhaNome}` : "— escolher na ficha da aptidão")
+        escolhaTexto: escolha
+          ? (escolha.pendente ? "— escolha pendente" : `— ${escolha.nome}`)
           : "",
         preRequisitosTexto: detalhe ? textoPreRequisitos(detalhe.preRequisitos) : (item.system?.preRequisitos ?? ""),
         nivel2Texto: detalhe?.nivel2 ? textoPreRequisitos(detalhe.nivel2.preRequisitos) : "",
@@ -1315,7 +1324,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const gruposAptidoes = ORDEM_GRUPOS_APTIDOES.map((categoria) => ({ categoria, aptidoes: [] }));
     const grupoPorCategoria = new Map(gruposAptidoes.map((g) => [g.categoria, g]));
     for (const a of context.aptidoes) {
-      const categoria = a.detalhe?.categoria || a.item.system?.categoria || "";
+      const categoria = a.detalhe?.categoria
+        || (a.item.system?.restrita ? "Clã/Hijutsu" : a.item.system?.categoriaLegada || "");
       // v2.45.1 — Restrita possuída (categoria Clã/Hijutsu) vive no
       // grupo normal Gerais, sem seção separada na ficha.
       grupoPorCategoria.get(categoria === "Clã/Hijutsu" ? "Gerais" : categoria)?.aptidoes.push(a);
@@ -1639,8 +1649,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await this.actor.createEmbeddedDocuments("Item", [{
       name: efeito.nome, type: "talento", img: efeito.img ?? undefined,
       system: {
-        tipo: "Restrita", origem, aptidaoId: efeito.id, categoria: "Clã/Hijutsu",
-        fonte: efeito.fonte ?? "", descricao: efeito.descricao ?? "", gratuita: false
+        restrita: true, aptidaoId: efeito.id,
+        descricao: efeito.descricao ?? ""
       }
     }]);
     ui.notifications.info(`${efeito.nome} adquirida — aptidão restrita possuída (LB p. 55–56).`);
@@ -1942,7 +1952,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // bloqueio. Remover o item devolve os pontos na conta, porque
     // os totais são derivados dos itens presentes — não há regra
     // de reembolso nos livros, e nada foi inventado.
-    if ((item?.type === "talento" || item?.type === "jutsu") && typeof this.actor.custoAoAdicionar === "function") {
+    if ((item?.type === "talento" || item?.type === "jutsu" || item?.type === "hijutsu") && typeof this.actor.custoAoAdicionar === "function") {
       const custo = this.actor.custoAoAdicionar(item);
       const pp = typeof this.actor.pontosPoderes === "function" ? this.actor.pontosPoderes() : null;
       if (pp && custo > 0) {
@@ -1958,20 +1968,60 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // ou o nível usado (efeito/técnica), ver nivelJutsu().
       const nivelUsado = typeof this.actor.nivelJutsu === "function"
         ? this.actor.nivelJutsu(item)
-        : (item.system?.nivelUsado ?? item.system?.custoChakra ?? 0);
+        : (item.system?.nivelComprado ?? item.system?.custoChakra ?? 0);
       const limite = limitePoderPericia(this.actor.system.nivel ?? 4);
       if (nivelUsado > limite) {
         ui.notifications.warn(`Nível usado (${nivelUsado}) acima do Limite de Poder/Perícia (${limite} = metade do NC, LB p. 27). O item entrou mesmo assim — confirme com o mestre.`);
+      }
+      // v2.51.0 — identidade: desconhecido/duplicado avisa sem bloquear.
+      const poderIdNovo = (item.system?.poderId ?? "").trim();
+      const efeitoIdNovo = (item.system?.efeitoId ?? "").trim();
+      const basicoIdNovo = (item.system?.basicoId ?? "").trim();
+      if (poderIdNovo && !efeitoIdNovo && !poderIdConhecido(poderIdNovo)) {
+        ui.notifications.warn(`${item.name}: poder desconhecido (${poderIdNovo}) — sem automação do catálogo até o mestre corrigir.`);
+      } else if (poderIdNovo && !efeitoIdNovo
+        && this.actor.items.some((i) => i.type === "jutsu" && (i.system?.poderId ?? "") === poderIdNovo && !(i.system?.efeitoId ?? ""))) {
+        ui.notifications.warn(`${item.name}: poder já possuído — a duplicada entrou mesmo assim e o PP conta de novo (evoluir é na ficha do poder).`);
+      }
+      if (efeitoIdNovo && !efeitoIdConhecido(efeitoIdNovo)) {
+        ui.notifications.warn(`${item.name}: efeito desconhecido (${efeitoIdNovo}) — sem automação do catálogo até o mestre corrigir.`);
+      } else if (efeitoIdNovo
+        && this.actor.items.some((i) => i.type === "jutsu" && (i.system?.efeitoId ?? "") === efeitoIdNovo)) {
+        ui.notifications.warn(`${item.name}: efeito já possuído — a duplicada entrou mesmo assim. Confirme com o mestre.`);
+      }
+      const efeitoRestritoNovo = (item.system?.efeitoRestritoId ?? "").trim();
+      if (efeitoRestritoNovo
+        && this.actor.items.some((i) => i.type === "jutsu"
+          && (i.system?.efeitoRestritoId ?? "") === efeitoRestritoNovo
+          && (i.system?.origemId ?? "") === (item.system?.origemId ?? ""))) {
+        ui.notifications.warn(`${item.name}: técnica restrita já possuída — a duplicada entrou mesmo assim. Confirme com o mestre.`);
+      }
+      if (basicoIdNovo && !basicoIdConhecido(basicoIdNovo)) {
+        ui.notifications.warn(`${item.name}: jutsu básico desconhecido (${basicoIdNovo}) — não é grátis até o mestre corrigir.`);
+      } else if (idBasicoItem(item)
+        && this.actor.items.some((i) => i.type === "jutsu" && idBasicoItem(i) === idBasicoItem(item))) {
+        ui.notifications.warn(`${item.name}: jutsu básico já possuído — a duplicada entrou mesmo assim.`);
       }
     }
     if (item?.type === "hijutsu") {
       // Regra clã OU hijutsu (LB p. 29): só avisa, não bloqueia — o
       // mestre pode permitir 2+ hijutsus ou hijutsu + clã (opcional).
-      const cla = (this.actor.system.identidade?.cla ?? "").trim();
-      const tipos = [...new Set([...this.actor.items.filter((i) => i.type === "hijutsu").map((i) => i.name), item.name])];
-      if (cla) {
+      const cla = claNomeDoAtor(this.actor);
+      const claContainerNovo = (item.system?.claId ?? "").trim();
+      const tipos = [...new Set([...this.actor.tiposHijutsu(), item.name])];
+      const idNovoHijutsu = idHijutsuItem(item);
+      if (claContainerNovo && this.actor.items.some((i) => i.type === "hijutsu"
+        && (i.system?.claId ?? "").trim() === claContainerNovo)) {
+        ui.notifications.warn(`${item.name}: container de clã já possuído — a duplicada entrou mesmo assim e o PP conta de novo. Confirme com o mestre.`);
+      }
+      if ((item.system?.hijutsuId ?? "").trim() && !hijutsuIdConhecido(item.system.hijutsuId)) {
+        ui.notifications.warn(`${item.name}: hijutsu desconhecido (${item.system.hijutsuId.trim()}) — sem efeitos do catálogo até o mestre corrigir.`);
+      } else if (idNovoHijutsu && this.actor.items.some((i) => i.type === "hijutsu" && idHijutsuItem(i) === idNovoHijutsu)) {
+        ui.notifications.warn(`${item.name}: hijutsu já possuído — a duplicada entrou mesmo assim. Confirme com o mestre.`);
+      }
+      if (cla && !claContainerNovo) {
         ui.notifications.warn(`Clã (${cla}) e Hijutsu (${item.name}) no mesmo personagem: personagem de clã não pode comprar Hijutsus (LB p. 29) — confirme com o mestre.`);
-      } else if (tipos.length > 1 && !tipos.some((t) => ["Hachimon Tonkou", "Senjutsu"].includes(t))) {
+      } else if (!claContainerNovo && tipos.length > 1 && ![...this.actor.items.filter((i) => i.type === "hijutsu").map((i) => idHijutsuItem(i)), idNovoHijutsu].some((id) => ["hachimon", "senjutsu"].includes(id))) {
         ui.notifications.warn(`Mais de um tipo de Hijutsu (${tipos.join(", ")}): sem clã, no máximo 1 tipo, salvo se a regra do hijutsu permitir — ex.: Hachimon, Senjutsu (LB p. 29).`);
       }
     }
@@ -1996,11 +2046,22 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }
     }
     if (item?.type === "talento") {
+      // v2.49.0 — Arrastar aptidão já possuída (restritas do compêndio
+      // incluídas): avisa sem bloquear — evolução é ação na ficha da
+      // aptidão (Editar > Evoluir, +2 PP); repetível p/ outra escolha
+      // (Especialista, Dano Extra, Usar Arma, genéricas) não avisa.
+      const idNovo = idAptidaoItem(item);
+      const repetiveis = ["especialista", "danoExtra", "usarArma", "maestria",
+        "perito", "periciaInata", "resistenciaMaior"];
+      if (idNovo && !repetiveis.includes(idNovo)
+        && this.actor.items.some((i) => i.type === "talento" && idAptidaoItem(i) === idNovo)) {
+        ui.notifications.warn(`${item.name}: o personagem já possui esta aptidão — a duplicada entrou mesmo assim (evoluir é na ficha da aptidão; confirme com o mestre).`);
+      }
       // v1.1.0 — Aptidões de Combate: pré-requisitos só avisam, nunca
       // bloqueiam — a decisão final é do mestre (LB p. 56–83). O item
       // solto ainda não está no ator, por isso a checagem é direta
       // nele (não via validarAptidoes(), que só vê a ficha).
-      const detalhe = aptidaoPorId(item.system?.aptidaoId ?? "") ?? aptidaoPorNome(item.name);
+      const detalhe = detalheAptidaoItem(item);
       if (detalhe && typeof this.actor._contextoPreRequisitos === "function") {
         const ctx = this.actor._contextoPreRequisitos();
         for (const req of detalhe.preRequisitos ?? []) {
@@ -2017,6 +2078,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // se a mesma categoria já foi comprada (não acumula). Só aviso.
     if (item?.type === "talento") {
       const generica = escolhaAptidaoGenerica(item);
+      const escolhaNova = resolverEscolhaAptidao(item);
+      if (escolhaNova?.pendente && !generica) {
+        ui.notifications.info(`${item.name}: escolha pendente (${escolhaNova.rotulo.toLowerCase()}) na ficha da aptidão — sem bônus até escolher.`);
+      }
       if (generica && !generica.escolhaId) {
         ui.notifications.info(`${item.name}: escolha ${generica.escolha === "pericia" ? "a perícia" : "o atributo"} na ficha da aptidão (botão Editar na aba Aptidões) — sem escolha, o benefício não é aplicado (LB p. 76).`);
       } else if (generica?.escolhaId) {
@@ -2044,6 +2109,32 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           }
         }
       }
+    }
+    // v2.55.0 — arrastar técnica restrita garante container da
+    // origem + técnica escolhida (compra explícita; PP no container).
+    if (item?.type === "jutsu" && (item.system?.efeitoRestritoId ?? "").trim()
+      && typeof this.actor.garantirAcessoEfeitoRestrito === "function") {
+      const acesso = await this.actor.garantirAcessoEfeitoRestrito(item);
+      if (acesso?.criado) {
+        const pp = typeof this.actor.pontosPoderes === "function" ? this.actor.pontosPoderes() : null;
+        ui.notifications.info(`${acesso.container.name} criado no Nv ${acesso.container.system?.nivel ?? 1} com ${item.name} escolhida${pp ? ` (restam ${pp.restantes} PP)` : ""}.`);
+      }
+      if (acesso?.acima) {
+        ui.notifications.warn(`${item.name} é Nv ${acesso.efeito.nivel} e o container ${acesso.container.name} está no Nv ${acesso.container.system?.nivel ?? 1} — suba o nível do container para rolar.`);
+      }
+    }
+    // v2.52.0 — arrastar poder/container sem escolha: pendente na
+    // hora, sem bloquear e sem efeito até escolher.
+    if (item?.type === "jutsu" && (item.system?.poderId ?? "").trim() && !(item.system?.efeitoId ?? "").trim()) {
+      const poderNovo = poderComumPorId(item.system.poderId.trim());
+      if (poderNovo && poderNovo.modelo !== "tecnicas-ganhas"
+        && !(item.system?.efeitosEscolhidos?.length)) {
+        ui.notifications.info(`${item.name}: escolha pendente — escolha os efeitos na ficha do poder (1 por nível); sem escolha, nenhum efeito entra.`);
+      }
+    }
+    if (item?.type === "hijutsu" && item.system?.escolhaDefinida !== true
+      && ["poderRestrito", "poderEAptidoes"].includes(item.system?.tipo ?? "")) {
+      ui.notifications.info(`${item.name}: escolha pendente no container — escolha os efeitos na ficha do hijutsu; sem escolha definida, nenhum efeito restrito rola.`);
     }
     return resultado;
   }

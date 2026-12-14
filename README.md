@@ -1,6 +1,530 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.45.1 — seções Poderes de Clã/Hijutsu e Clã/Hijutsu/Hijutsus fora da ficha; posse/benefício preservados, técnicas rolam no HUD
+**Versão:** 2.63.0 — HUD incremento 7: limpeza final (local, não publicada; módulo v1.4.0)
+
+### v2.63.0 — HUD, incremento 7: limpeza final (local)
+- **Lista única de partes:** `PARTES_HUD` (id + template, na ordem de
+  apresentação) deriva `PARTS` e `TODAS_PARTES_HUD`; o render completo
+  (trocar de ator) usa a lista única — nenhuma outra lista de nomes.
+- **Contexto por parte de verdade:** render parcial só prepara os
+  blocos das partes pedidas (`options.parts`); abertura/render completo
+  prepara tudo, como antes. Padrões vazios mantêm o bloco de veto da
+  Investida seguro em qualquer parcial.
+- **Código morto/duplicação fora:** espelho legado em memória dos
+  grupos de Manobras (a flag `hudApresentacao` já é a fonte, chaves
+  `manobras:<grupo>`), `iniciativaBonus` atribuído duas vezes e
+  `temSaqueRapido` sobrescrito (agora cada parte lê a sua fonte).
+- **Estado legado saneado:** `normalizarEstadoCombate` só mantém
+  chaves conhecidas — campo morto de flag antiga não volta ao gravar;
+  valores válidos preservados. Favoritos/apresentação já saneavam.
+- **Comentários obsoletos fora** (condições/Sangrando pré-v2.60.0, aba
+  Clã/Hijutsu removida). Leituras de DOM restantes são entradas de
+  formulário (caixas/seletores), busca/filtro e apresentação — não
+  estado de regra escondido no DOM.
+- Nenhuma mecânica muda. Teste em 5 passos: (1) abrir o HUD e conferir
+  todas as seções; (2) gastar ação e desfazer; (3) buscar técnica e
+  favoritar/desfavoritar; (4) marcar condição e Sangrando +/−;
+  (5) recolher seção/grupo de Manobras, fechar/reabrir e conferir.
+
+### v2.62.0 — HUD, incremento 6: refino visual (local)
+- **Seções colapsáveis persistentes:** toda seção do HUD (exceto
+  recursos/nome e turno) ganha ícone + botão recolher/expandir
+  (`aria-expanded`); estado por ator na flag `hudApresentacao`
+  (fallback em memória sem permissão de escrita), grupos h3 de
+  Manobras na mesma persistência. Busca e filtro suspendem o
+  colapso (acham dentro de seção recolhida) e limpar restaura.
+  Ícone reusa `assets/design/icone-*.svg` da ficha onde existe e
+  genérico onde não (TODO arte dedicada).
+- **Filtro por custo de ação:** chips Todas/Padrão/Movimento/
+  Parcial/Completa/Livre/Reação (LB p. 254–255) no topo, combinando
+  com a busca (AND), chip ativo com `aria-pressed` + ✓. Custo vem
+  do que já é exibido (`data-custo-acao`, grupo de Manobras, selo,
+  rótulo) e de custos já declarados no código (defesas = reação
+  etc.); **sem custo declarado o botão fica visível e marcado**
+  "sem custo declarado" — esconder o desconhecido fingiria o custo
+  e travaria o uso. Controles que não são ação (marcadores de ação
+  gasta, condições, recursos, iniciativa, névoa do mestre) não são
+  filtrados. Filtro é apresentação: não gasta nem trava nada.
+- **Condições:** ativas em destaque no topo da seção (chip grande
+  com ícone, × p/ remover, origem dirigida preservada, Sangrando
+  ×N com +/− mantido) e lista completa das 28 sob demanda em
+  `<details>`; a busca abre a lista se houver resultado dentro.
+- **Recurso extra ±5:** Shift+clique nos botões Gastar/Recuperar
+  ajusta 5 (title/aria ensinam; clamp 0/máx. no ator).
+- **Modo compacto:** botão no topo (`aria-pressed`, persiste na
+  mesma flag) densifica seções/botões com alvo ≥ 24px (28px no
+  padrão); janela estreitada (< 340px) entra na mesma densidade
+  por container query. Janela segue 380px — compacto nunca alarga
+  e nenhuma regra nova declara `position` na raiz (bug v2.44.3).
+- **Chat:** o modificador de maior impacto absoluto da lista de
+  condições de defesa ganha destaque no cartão (negrito/filete +
+  "maior impacto"), sem mudar conta nem texto de regra. Demais
+  modificadores do fluxo seguem em texto corrido (sem lista
+  estruturada, sem destaque inventado).
+- **Botão "Fechar HUD" removido** de Condições (redundante): fechar
+  é X/minimizar da janela, toggle lateral ou Alt+H.
+- Teste em 5 passos: (1) recolher Jutsus e um grupo de Manobras,
+  fechar/reabrir o HUD e conferir recolhidos; buscar uma técnica
+  da seção recolhida e ver ela aparecer, limpar e voltar recolhida;
+  (2) chip Padrão: Movimento conhecido some, botão sem custo fica
+  marcado, clicar de novo volta p/ Todas; (3) marcar Caído: chip
+  grande no topo de Condições com ×, lista completa fechada em
+  "Todas as condições (28)"; (4) Shift+clique em Gastar de um
+  recurso extra: −5 (sem passar de 0); (5) ligar Compacto, fechar/
+  reabrir e conferir denso e salvo; atacar alvo caído+fatigado e
+  ver o −3 do caído destacado no chat.
+
+### v2.61.0 — HUD, incremento 5: dano aplicar (local)
+- **Cartão-proposta:** resultado do fluxo (alvo único, área por alvo,
+  defesa de aliado/interposição, Técnica Eficiente e rolagem direta
+  com vítima) guarda vítima/estado nas flags e mostra
+  **"Aplicar dano em [vítima]"** + ajuste do mestre. Rolar ≠ aplicar.
+- **Aplicar:** gate dono da vítima ou mestre; debita Absorção →
+  Vitalidade (`sofrerDano`), crítico letal soma Sangrando +1
+  (LB p. 258; não-letal não), idempotente pelo estado do cartão.
+  Cartão mostra absorvido e Vitalidade antes → depois (faixa).
+- **Desfazer:** snapshot de Absorção/Vitalidade/acúmulos de
+  Sangrando restaurado pelo botão no cartão (mesmo gate).
+- **Conta conferida no livro antes de aplicar:** dano fixo fora do
+  grau com dureza em dobro (LB p. 258, 274–275) — Meteoros
+  1/nível/meteoro (LB p. 108) e Dano Contínuo = nível
+  (GAS p. 48–49) não multiplicam mais pelo grau; crítico de margem
+  expandida (ex. 14) é grau 4 (LB p. 258); conta do chat fecha
+  (base efetiva × grau + fixo); Especialização de Crítico não
+  anuncia mais "Sangrando 0".
+- Teste em 5 passos: (1) acertar com alvo T e ver botão no cartão;
+  (2) dono/mestre aplica: Absorção cai antes da Vitalidade;
+  (3) clicar de novo: nada debita; (4) Desfazer restaura tudo;
+  (5) crítico letal aplicado marca Sangrando +1 no token.
+
+### v2.60.0 — HUD, incremento 4: condições no token (local)
+- **Ícone no token:** as 28 condições têm ícone distinto
+  (`assets/icones/condicoes/`, simples provisório — TODO arte) e
+  `showIcon` ALWAYS (v14); marcar no HUD, no Token HUD ou por
+  macro mostra no token mesmo sem duração. Registro por id em
+  `CONFIG.statusEffects` (paleta do núcleo preservada) e
+  `preCreateActiveEffect` normaliza qualquer caminho.
+- **Sangrando com acúmulos:** flag no efeito, +/− no HUD (0 remove
+  condição e ícone), nome "Sangrando ×N", tick automático de
+  2 Vit/acúmulo no início do turno (LB p. 277, uma vez por turno,
+  sem HUD aberto) e botão de tick manual fora de combate.
+- **Migração/sincronia:** efeitos antigos ganham ícone/showIcon
+  (Sangrando antigo = 1 acúmulo) ao abrir o mundo como mestre;
+  hooks de ActiveEffect sincronizam HUD e ficha do mesmo ator.
+- Teste em 5 passos: (1) marcar Caído no HUD e ver ícone no token;
+  (2) alternar pelo Token HUD e ver chip do HUD acompanhar;
+  (3) Sangrando + duas vezes: chip ×2 e nome do efeito ×2;
+  (4) avançar p/ turno dele: −4 Vit uma vez só; (5) − até 0:
+  condição e ícone somem.
+
+### v2.59.0 — HUD, incremento 3: alvo/turno/estado (local)
+- **Alvo T visível:** faixa com retrato/nome do alvo marcado (+N
+  extras, área usa todos) ou aviso sem alvo; hook `targetToken`
+  re-renderiza turno/ataques/manobras/poderes. Sem picker — alvo
+  continua o nativo do Foundry.
+- **Estado persistente:** ações gastas, Kawarimi, limites 1×/rodada,
+  Investida armada/penalidade, concentração do Eremita, Hachimon
+  (usos/fechamento), avaliação e alvos localizados vivem em flag do
+  ator (`hudEstadoCombate`) — fechar o HUD não apaga, mestre vê,
+  outro cliente sincroniza. Rodada nova/cena nova resetam mesmo sem
+  HUD aberto. Botão **Desfazer gasto** desfaz a última ação marcada.
+- **Efeitos de turno sem HUD aberto:** início do turno processa no
+  ator (Investida/Eremita/Hachimon/bônus temporários), execução
+  única por turno e só num cliente (mestre ativo ou dono).
+- **Iniciativa numa via só:** fórmula do tracker =
+  `1d8 + @derivados.iniciativaBonus` (Agi + Prontidão + Diligente +
+  Hachimon); HUD/ficha/tracker leem o mesmo número.
+- Teste em 5 passos: (1) marcar alvo T e ver a faixa; (2) gastar
+  ação, fechar/reabrir HUD e conferir marcada; (3) Desfazer gasto;
+  (4) avançar turno sem HUD do ator aberto (Hachimon cobra);
+  (5) rolar iniciativa pelo tracker com Diligente (+3 incluso).
+
+### v2.58.0 — HUD, incremento 2: busca + favoritos (local)
+- **Busca no topo do HUD:** filtra todas as ações/seções sem acento
+  nem caixa (vários termos = todos precisam casar; casa nome da
+  linha, botão, grupo e seção), esconde linha/seção vazia, abre o
+  `<details>` de efeitos com resultado e suspende o colapso de
+  Manobras enquanto busca (volta ao limpar). **↓/↑** navega entre
+  os resultados, **Enter** usa (Shift+Enter = uso rápido do
+  incremento 1), **Esc** limpa; contagem em região `aria-live` e
+  aviso quando nada casa. Recursos/turno (status) nunca somem.
+- **Favoritos do verbo:** estrela (☆/★, `aria-pressed`) ao lado de
+  cada ação favorável (mesma lista da hotbar) ou arrastar a ação/
+  item possuído para a **faixa curta no topo**; teto de **8** com
+  aviso (não adiciona o 9º, nada mais é bloqueado), × remove da
+  faixa. Persistem em flag do ator (seguem o personagem entre
+  clientes/sessões, identidade sem custo/saldo — mudar custo não
+  duplica).
+- **Usar favorito = usar o botão original:** clicar na faixa
+  dispara o botão da lista (mesmo `usar()`, alvo T, defesa,
+  diálogo, caixa da linha, veto e custo/saldo do botão); Shift+
+  clique rápido, clique-direito abre o item e arrastar p/ hotbar
+  continuam valendo na faixa. Favorito órfão (item apagado) some
+  da faixa com aviso e é podado da flag, sem quebrar o HUD.
+- Teste (5 passos): 1) buscar "canhao" sem acento: só a técnica e
+  sua seção ficam, Esc restaura tudo; 2) ↓/↑ + Enter usa o
+  resultado com alvo T, Shift+Enter sem diálogo; 3) ☆ em 2 ações
+  (e arrastar outra p/ faixa): faixa no topo, fechar/reabrir o HUD
+  mantém; 4) clicar favorito (e Shift+clique) = mesmo fluxo do
+  botão, clique-direito abre o item; 5) favoritar até 8: o 9º
+  avisa e não entra; apagar item favoritado: some da faixa com
+  aviso.
+
+### v2.57.0 — HUD, incremento 1: acesso rápido (local)
+- **Alt+H registrável** (Configurar Controles) abre/fecha o HUD do
+  token selecionado, pelo mesmo toggle da barra lateral.
+- **Hotbar:** arrastar ação do HUD (ataque, poder/técnica, aptidão,
+  arma de fogo, ferramenta, defesa, Kawarimi, iniciativa) ou item
+  possuído para a hotbar cria macro que executa o mesmo fluxo
+  (alvo T, defesa e diálogo inclusos), sem duplicar a hotbar nativa.
+  Macro de item removido/personagem ausente avisa, não falha calada.
+- **Gestos:** Shift+clique em poder comum/restrito usa sem o diálogo
+  de nível (nível comprado); clique-direito abre a ficha do item/
+  técnica. Botões seguem focáveis por teclado, com dica no título.
+- **Custo/saldo no botão:** ataques e Mira/Cambalhota mostram a ação;
+  poderes mostram ação + chakra custo/saldo (e Vitalidade quando há);
+  ferramentas/arma de fogo levam custo de ação nos dados do botão.
+- Teste (5 passos): 1) Alt+H abre/fecha e pode ser trocado em
+  Configurar Controles; 2) arrastar Golpear e um poder p/ hotbar e
+  executar com alvo T; 3) Shift+clique num poder: sem diálogo, chakra
+  debitado; 4) clique-direito abre o item; 5) custo/saldo conferem
+  antes e depois do uso.
+
+### v2.56.0 — poderes, incremento 6: limpeza final (local)
+- **Campos mortos/duplicados fora dos schemas** (auditoria campo a
+  campo: leitura em module/templates, geradores e packs):
+  `JutsuData.elemento` (natureza estruturada/catálogo manda),
+  `JutsuData.nivel` (duplicava `nivelComprado` no poder) e
+  `JutsuData.nivelUsado` (nível usado é escolha transitória do
+  diálogo de uso, v2.53.0 — não é estado do item);
+  `HijutsuData.efeitos` (texto gigante duplicando o catálogo,
+  nunca lido), `fonte`, `livro`, `atualizacao` e `todo` (só
+  catálogo em código). Cópias fora do schema da técnica restrita
+  do pack (`fonte`/`livro`/`natureza`/`custoVitalidade`) também
+  saem na migração.
+- **Migração segura e idempotente** (`migrateData`, padrão
+  v2.50.0): texto `elemento`/`natureza` → `naturezaId`; nível
+  conhecido (`nivel` do poder/manual, senão o antigo
+  `nivelUsado` do efeito/técnica) → `nivelComprado` quando vazio.
+  Posse, escolha, PP, HUD, uso e AE intactos; item de pack antigo
+  migra ao arrastar/abrir — packs e módulo **não** regenerados
+  (módulo segue v1.4.0).
+- **Preservados com função:** `rank`/`acao`/`alcance`/`duracao`/
+  `custoChakra`/`habilidadeTeste`/`dano*`/`selos` (técnica manual
+  do mestre + fallback), container livre `tipo`/`claAssociado`/
+  `acao`/`custos`/`preRequisitos`/`recursoEspecial`/
+  `modoJinchuuriki`/`bijuu` e o `nivel` do container (é o nível
+  comprado dele, sem duplicado). Geradores nascem no schema limpo.
+- Teste (5 passos): 1) abrir ator antigo: poder/efeito/container
+  com mesmo nível, escolha e PP; 2) arrastar poder+efeito do
+  compêndio: natureza e nível conhecidos certos, sem campo morto
+  na ficha; 3) usar efeito: diálogo de nível usado transitório,
+  chakra/cartão/AE como antes; 4) arrastar container hijutsu e
+  técnica restrita: escolha/gate/PP intactos; 5) técnica manual:
+  rank/ação/custo editáveis e nível conhecido no Editar.
+
+### v2.55.0 — poderes, incremento 5: restritos arrastáveis + AE (local)
+- Compêndio (módulo v1.4.0): **641 entradas** em 28 packs (era 447) —
+  +19 containers de clã e +176 técnicas restritas roláveis direto
+  nos packs de hijutsus do livro de origem (LIVROS, sem pasta
+  interna: LB 135 · GAS 6 · H1 86 · H2 156), −1 container Magen.
+  Aptidões/itens/definições do poder não duplicam (talento, fluxo de
+  equipamento e container já existem).
+- **Magen é um poder só** (LB p. 233: poder restrito, Int 6 +
+  Fascinar/Miragem/Ilusão Profunda): compra/efeitos/PP no item de
+  poder comum `magen` (16 efeitos escolhidos); container duplicado
+  saiu do compêndio e o legado no ator não cobra PP (aviso p/
+  remover). Dois itens compráveis duplicavam acesso e PP.
+- Identidade estruturada `(origemTipo, origemId, efeitoRestritoId)`,
+  gate (`requerAptidaoId`, par do Mangekyou) e **traits** no item +
+  `CONFIG.Item.compendiumIndexFields` (filtro por origem/livro/
+  ação/gate no índice). Arrastar técnica garante o container da
+  origem e marca a escolhida (compra explícita; PP no container,
+  técnica custa 0); container abaixo do nível avisa sem evoluir
+  sozinho; gate de aptidão/par continua no uso. Container de clã
+  manda em nível/escolha/PP; sem container, legado por clã intacto.
+- **AE aplicado/manutenção:** cartão de uso (restrito e comum sem
+  teste) traz "Aplicar efeito (AE)" — copia AE marcador aos alvos
+  marcados (T) ou ao próprio usuário, com origem + nível usado nas
+  flags, gate dono/mestre, sem duplicar a mesma origem+efeito.
+  Sem changes/duração inventados: texto do efeito manda.
+- Correção: `efeitosEscolhidos`/`escolhaDefinida` do container
+  viviam no schema de equipamento; agora no `HijutsuData`.
+- Teste (5 passos): 1) arrastar Amaterasu sem container Uchiha:
+  container criado, técnica escolhida, PP conta 1×; 2) usar sem
+  Mangekyou/par: gate recusa; com: rola e cartão traz botão AE;
+  3) marcar alvo (T) e aplicar AE: marcador com origem/nível,
+  clicar de novo atualiza sem duplicar; 4) arrastar Clã Hyuuga e
+  escolher efeitos: HUD lista 1×, sem duplicar grupo do clã;
+  5) Magen: só poder comum no compêndio; container legado avisa e
+  não cobra PP.
+
+### v2.54.0 — poderes, incremento 4: ficha refinada (local)
+- Ficha de poder comum/restrito no padrão da aptidão: resumo em
+  destaque (curado nos 10 poderes + 74 efeitos comuns; restrito por
+  truncamento fiel da descrição), chips natureza/nível/tipo/origem,
+  linha de execução (ação · selos · alcance/alvo · duração · chakra
+  de uso visível), gate/pré-requisito ✓/✗/? sem bloquear, efeitos
+  agrupados por estado com próximo desbloqueio esmaecido, Usar e
+  descrição completa recolhível. Jogar = leitura limpa; Editar = só
+  o necessário (catalogado não editável).
+- **PP e página fora da ficha** (subtítulo, campos, referência e
+  linhas de efeito); conta interna de PP intacta. Chakra de uso
+  continua visível — é custo de mesa.
+- Teste (5 passos): 1) Katon: resumo/chips/grupos, próximo
+  desbloqueio esmaecido; 2) Magen sem Int/aptidões: gate ✗, com:
+  ✓; 3) efeito Canhão: execução + chakra, Usar abre diálogo;
+  4) container hijutsu: resumo, pré-requisito ?, grupos com Abrir;
+  5) Amaterasu: gate aptidão/par ✓/✗, sem PP/página em nenhuma.
+
+### v2.53.0 — poderes, incremento 3: diálogo de uso (local)
+- Usar poder comum (HUD, aba Poderes ou ficha do efeito — mesmo
+  fluxo `usar()`) abre diálogo: nível usado transitório ≤ comprado
+  (padrão = comprado), preview ao vivo de chakra derivado, dano
+  base do catálogo, Dif de resistência, execução
+  (ação/alcance/alvo/área/duração) e selos. Cancelar não gasta.
+  Nível usado **não grava no item** — vai para a nota da rolagem /
+  cartão e flags (`nivelUsado`, `efeitoId`, `poderId`).
+- Pendente não rola: efeito não escolhido (escolha pendente) ou
+  técnica ganha acima do nível comprado recusa com motivo, antes
+  de gastar chakra. Selos continuam gate antes do gasto.
+- Restrito (`usarEfeitoClaHijutsu`, HUD/ficha do efeito): mesmo
+  diálogo, nível ≤ container (clã sem container: nível do
+  efeito), preview chakra/Vitalidade/ação; selos e pré-requisito
+  não são campo do catálogo restrito — aviso "ver texto", sem
+  bloqueio inventado. **Custo de Vitalidade do catálogo agora
+  debita** (direto, sem Absorção), validado junto com o chakra
+  antes de debitar qualquer um; insuficiente recusa sem gastar.
+  Cartão/flags levam nível usado e custos.
+- Uso programático: `opts.nivelUsado` / `opts.semDialogoUso`
+  pulam o diálogo (nível continua transitório e preso ao teto).
+- Teste (5 passos): 1) Katon Nv 4 usar Canhão: diálogo padrão 4,
+  baixar p/ 2 muda chakra/dano no preview, cancelar não gasta;
+  2) confirmar: cartão/rolagem mostra nível usado, item intacto;
+  3) poder pendente: efeito não escolhido recusa com motivo;
+  4) restrito com custo de Vitalidade: preview mostra, debita os
+  dois ou nenhum; 5) Mangekyou/par e legado rolam como antes.
+
+### v2.52.0 — poderes, incremento 2: escolha estruturada + pendente (local)
+- Comum de efeitos escolhidos: escolha na compra gravada no item de
+  poder (`efeitosEscolhidos: [ids]`, 1 por nível, LB p. 92); itens
+  dos efeitos seguem materializados p/ uso/HUD. Arrastar poder sem
+  efeitos nasce **pendente** (aviso ao arrastar, na aba Poderes, na
+  ficha do poder e na validação), sem bloquear e sem efeito até
+  escolher. Faltante/excedente/acima do nível/desconhecido avisam e
+  persistem. Diálogo com contador "X de N" reagindo ao nível
+  digitado (acima desabilita; técnicas ganhas atualizam ✓/·).
+- Técnicas ganhas (Fuuinjutsu/Iryou/Rasengan) são efeito **por
+  nível derivado** do nível comprado (LB p. 85), separadas da
+  escolha na compra — não gravam `efeitosEscolhidos`.
+- Restrito (hijutsu-container): container guarda
+  `efeitosEscolhidos` + `escolhaDefinida`; diálogo na ficha do
+  hijutsu marca os efeitos conhecidos (acima do nível desabilitado,
+  sem cota inventada — livro não dá 1/nível p/ restrito). Sem
+  escolha definida, pendente e nenhum efeito restrito rola; efeito
+  acima do nível do container ou não escolhido não rola (motivo no
+  uso/HUD). Gate de aptidão/par do Mangekyou preservado; clã sem
+  container segue como antes. Legado migra definido com os efeitos
+  já desbloqueados/visíveis — nada que rolava deixa de rolar.
+- **PP conta restrito**: container poder restrito/poder+aptidões
+  soma o nível na conta de PP (1 nível = 1 PP, LB p. 84), inclusive
+  aviso ao arrastar; container só de aptidões é acesso gratuito
+  (LB p. 29, aptidão paga 2 PP cada); tipo não consta = 0 (não
+  inventa). Atenção: PP restante de ator com poder restrito cai
+  pelo nível do container (antes fora da conta). Magen comum +
+  container Magen contam os dois — duplicidade é o incremento 5.
+- Migração: escolha comum legada (itens de efeito) vira ids
+  gravados; container legado define escolha (acima). Packs atuais
+  migram ao arrastar/abrir; módulo segue v1.3.0.
+- Teste (5 passos): 1) arrastar Katon: pendente, sem efeito;
+  escolher no diálogo com contador reagindo ao nível; 2) evoluir
+  poder: faltante novo aparece pendente; 3) Fuuinjutsu: técnicas
+  por nível sem escolha; 4) arrastar Kamijutsu: pendente, PP conta
+  o nível, escolher efeitos e rolar no HUD, acima do nível não
+  rola; 5) ator legado/Uchiha: técnicas e par do Mangekyou iguais.
+
+### v2.51.0 — poderes, incremento 1: identidade + nível (local)
+- Identidade consistente: poder/efeito já eram `poderId`/`efeitoId`;
+  jutsu básico ganha `basicoId` (grátis pelo id — renomear não faz
+  pagar PP), container ganha `hijutsuId` e o ator `identidade.claId`
+  (nome vira exibição/legado). Renomear container/clã não quebra
+  lista, HUD nem recurso. Migração uma vez pelo nome (mestre, no
+  `ready`; criação também preenche), posse/nível intactos.
+- ID desconhecido (poder/efeito/básico/hijutsu/clã/natureza) e
+  duplicado (poder/efeito/básico/hijutsu) avisam na validação da
+  aba Poderes, na ficha do item e ao arrastar — sem bloquear.
+- Natureza estruturada `naturezaId` (5 elementos + Ninpou): a
+  automação lê dela/catálogo, não do texto `elemento` (legado).
+  2º poder elemental sem Espírito 10 avisa (LB p. 89–90); texto
+  divergente da natureza avisa e não manda.
+- `nivelComprado` é o teto conhecido (PP = nível, LB p. 84):
+  Evoluir como ação na ficha do poder (+1 nível/+1 PP), diálogo e
+  evolução avisam limite metade do NC (LB p. 27) e PP que falta,
+  sem bloquear o mestre. Nível usado fica preso a
+  [mínimo do efeito, comprado] no uso, na ficha e ao salvar o
+  diálogo. Ficha do poder: nível/natureza somente leitura.
+- Restrito: gate no dado do catálogo (`requerAptidaoId` nas 19
+  técnicas ligadas a aptidão + Mangekyou/par), nunca registro
+  externo. Escolha estruturada/pendente é o incremento 2.
+- Geradores do compêndio já nascem com os ids (packs atuais migram
+  ao arrastar; módulo segue v1.3.0).
+- Teste (5 passos): 1) ator antigo abre: poderes/efeitos/básicos,
+  container e clã com posse e PP iguais; 2) renomear Bunshin,
+  container e poder: grátis/efeitos/automação intactos; 3) arrastar
+  poder/efeito já possuído: aviso de duplicado; 4) Evoluir poder
+  acima do limite/sem PP: aviso, entra mesmo assim; 5) efeito com
+  nível usado acima do comprado: uso preso ao teto com aviso.
+
+### v2.50.0 — aptidões, incremento 5: limpeza final (local)
+- Campos mortos do item talento aposentados do schema: `tipo`,
+  `origem`, `custo`, `fonte`, `todo`, `gratuita` e `categoria`
+  (dois sentidos). O que tinha função migrou no `migrateData`:
+  tipo "Restrita…" → booleano `restrita`; texto de `categoria` →
+  `categoriaLegada` (escolha antiga preservada p/ migração da
+  escolha estruturada e exibição). Categoria do livro, fonte e
+  resumo vêm do catálogo; gratuitas contam pelo total (3
+  primeiras unidades). Item antigo/pack antigo migra ao abrir;
+  posse, escolha e automação intactas.
+- Bônus numérico fechado lido do catálogo num lugar só
+  (`bonusCatalogoAptidao`): Reflexos, Mobilidade, Intuição,
+  Diligente e Bloqueio Ambidestro não duplicam o número em
+  documents.mjs. Fluxos especiais continuam código por id.
+- Presets de criação, aquisição de restrita e geradores do
+  compêndio já nascem no schema limpo (packs atuais migram ao
+  arrastar; módulo segue v1.3.0).
+- Teste (5 passos): 1) ator antigo abre: aptidões possuídas com
+  bônus e escolha intactos; 2) restrita antiga abre na ficha
+  restrita; 3) Especialista antiga sem escolha estruturada:
+  texto antigo à vista, pendente sem bônus; 4) criar aptidão e
+  aptidão restrita à mão: fichas certas; 5) Diligente/Reflexos:
+  iniciativa/ESQ iguais aos de antes.
+
+### v2.49.0 — aptidões, incremento 4: restritas no compêndio (local)
+- Aptidões restritas de clã/hijutsu arrastáveis do compêndio (módulo
+  v1.3.0): 127 entradas talento nos packs de hijutsus do livro de
+  origem sob LIVROS (LB 31, H1 37, H2 59), itens direto no pack sem
+  pasta interna, sem catálogo na ficha. Cobertura: efeitos "Aptidão"
+  de clã/hijutsu (Maximizar uma vez só; Desarme Agressivo já estava em
+  Aptidões de Combate) + Samurai (9) + Tensai/Genialidade (5). Saika
+  Ikki e Kugutsu já tinham pack próprio.
+- Ao arrastar: identidade por `aptidaoId`, escolha estruturada vazia
+  (par do Mangekyou pendente na ficha da aptidão), benefício concedido
+  pela posse (gate da v2.45.0). Arrastar já possuída avisa sem
+  bloquear (evoluir é na ficha da aptidão). Ícone genérico nas
+  restritas sem emblema de clã — TODO arte.
+- Teste (5 passos): 1) compêndio LB > Hijutsus: arrastar Mangekyou,
+  escolher o par na ficha; 2) H1: arrastar Suika, recurso/benefício
+  ativos; 3) arrastar a mesma de novo: aviso de duplicada; 4) Samurai
+  Espadachim do pack H1; 5) ficha sem catálogo de clã/hijutsu.
+
+### v2.48.0 — aptidões, incremento 3: ficha refinada (local)
+- Resumo curado do que a aptidão faz nas 45 de Combate (campo
+  `resumo` do catálogo, 1–3 frases fiéis ao livro; Diligente no
+  exemplo do Ricardo). Demais categorias seguem no truncamento do
+  efeito até serem curadas.
+- Pré-requisitos com estado por item na ficha: ✓ cumprido / ✗
+  faltando / ? manual (contexto do ator dono; sem ator, só texto),
+  sem bloquear. Sem pré-requisito, a linha some. Guerreiro checa
+  For ou Des pela categoria escolhida.
+- Botão Usar + estado na ficha (mesmo fluxo do HUD): usos
+  declarados de Combate e Refazer Iniciativa do Diligente, com
+  "1×/cena — disponível/já usada" e "1×/rodada" do Trespassar.
+- Hierarquia limpa: categoria só no chip (subtítulo não duplica),
+  escolha em largura cheia, par do Mangekyou sem repetir o
+  escolhido, restrita sem chip "não consta" e estado em linguagem
+  do jogador ("Disponível").
+- Editar enxuto: escolha (seletor), Evoluir como ação (só
+  evolutiva, em vez de número livre) e campos só de aptidão livre;
+  categoria/pré-requisitos/descrição de aptidão catalogada não são
+  editáveis. Sem página, sem custo na ficha.
+- Teste (5 passos): 1) Diligente: resumo curado, Refazer
+  Iniciativa disponível → usada desabilita; 2) Mira Apurada sem
+  Des 12/Tiro Longo: ✗ nos dois; 3) Especialista: escolha em
+  largura cheia, Editar sem campos mortos; 4) Lutar às Cegas:
+  Evoluir para o Nível 2 no Editar; 5) Mangekyou: par no seletor,
+  sem linha repetindo o escolhido.
+
+### v2.47.0 — aptidões, incremento 2: escolha estruturada (local)
+- Escolha da aptidão gravada estruturada no item
+  (`system.escolha = {tipo, valor}`, valor = id de opção do catálogo
+  `ESCOLHAS_APTIDAO`): Especialista/Guerreiro/Dano Extra (categoria
+  de arma), Atirador (arcos × arremesso), Maestria (poder), Usar Arma
+  (arma marcial/especial ou Espadas), Perito/Perícia Inata (perícia),
+  Resistência Maior (atributo) e par do Mangekyou (mesma definição;
+  fonte continua o par gravado no ator). Seletor na ficha da aptidão
+  (Editar) com opções do catálogo; Jogar mostra a escolha ou
+  "escolha pendente". Sem página/custo na ficha.
+- Pendente avisa sem bloquear: ficha, lista de Aptidões, HUD e
+  validação; sem bônus até escolher (Dano Extra incluído).
+- Migração: texto legado em `categoria`/sufixo do nome que casa com
+  opção conhecida vira estruturada uma vez (abrir mundo como mestre
+  ou criar o item); texto antigo preservado. Não casando (ex.:
+  Especialista "Katana", Maestria "Canhão"), fica pendente com o
+  texto à vista — nada inventado, nada apagado.
+- Automação lê só a escolha estruturada (Especialista, Maestria,
+  Usar Arma, Atirador, Guerreiro, genéricas, pré-requisitos por
+  categoria). Correção: `bonusAptidoes` referenciava `avisos`
+  inexistente (identidade desconhecida) — aviso movido p/ validação.
+- Teste (5 passos): 1) Especialista novo: pendente, escolher
+  categoria no Editar, +1 só nela; 2) Atirador arcos: +2 arco, 0
+  arremesso; 3) item antigo "Armas de Disparo": migra sozinho;
+  4) texto que não casa: pendente com texto preservado; 5) Mangekyou
+  sem par: aviso na ficha, par escolhido filtra técnicas.
+
+### v2.46.0 — aptidões, incremento 1: identidade + custo (local)
+- Pesquisa aprovada pelo Ricardo (pesquisa-aptidoes-itens-foundry.md):
+  identidade da aptidão é só o `aptidaoId` — renomear o item não
+  desliga automação, nome igual com outro id não liga. Nome só na
+  migração/criação (preenche o id uma vez em item antigo/à mão,
+  posse e escolha intactas) e legado transitório sem id. Id
+  presente e desconhecido avisa na ficha/validação, sem casar pelo
+  nome e sem apagar nada. Restrita de clã/hijutsu idem.
+- Custo interno conta níveis: evolução cobra +2 sempre (subir
+  `nivel` incluído); base + entrada separada "Nível 2" (Diligente/
+  Oportunista/Tiro Preciso) é a evolução uma vez só, sem dupla
+  cobrança se as duas representações coexistirem. Sem página/custo
+  na ficha, como decidido.
+- Gratuitas: conta pelo total (3 primeiras unidades) — decisão
+  padrão da pesquisa. TODO decisão Ricardo: mestre marcar quais são
+  as 3 no Editar da aba Aptidões, sem mostrar custo na ficha.
+- Aviso: quem já evoluiu pelo campo `nivel` passa a pagar os +2 que
+  a conta antiga não cobrava (regra do Ricardo; conferir PP).
+- Teste (5 passos): 1) renomear Diligente: bônus segue; 2) item
+  antigo sem id: ganha id ao abrir o mundo (mestre); 3) evoluir
+  aptidão: PP +2; 4) base + Nível 2 separado: sem dupla; 5) id
+  desconhecido: aviso na ficha, sem automação.
+
+### v2.45.3 — resumo da aptidão, sem custo (local)
+- Ricardo: custo de aptidão é sempre 2 (evolução +2) — fora da
+  ficha da aptidão (chip, subtítulo, campo gratuita e selo na lista);
+  conta interna de PP preservada (3 gratuitas da criação).
+- Resumo do que ela faz em destaque no topo do corpo, derivado do
+  efeito catalogado (1–3 frases, nada inventado; ex.: Diligente +3
+  de Iniciativa e re-rolagem 1×/cena aceitando a segunda). Depois
+  categoria/nível, escolha, pré-requisitos; descrição completa só
+  recolhível quando passa do resumo. Jogar leitura, Editar campos.
+- Teste (5 passos): 1) Diligente: resumo, sem custo; 2) aptidão de
+  texto longo: completa recolhível; 3) Perito escolhe perícia;
+  4) Mangekyou par; 5) lista/HUD sem custo de aptidão.
+
+### v2.45.2 — revisão da ficha de aptidão
+- Pedido do Ricardo (2026-12-13, prints do Diligente): aptidão não
+  cita página na UI do jogador — lista, HUD, subtítulo, referência
+  e tooltips sem "LB p. …" (dado interno preservado; outros itens
+  mantêm a referência).
+- Ficha enxuta: cabeçalho legível sobre a foto (nome creme com véu
+  escuro), descrição/efeito em destaque logo abaixo, chips de
+  categoria/custo/nível, pré-requisitos e escolha da aptidão
+  (perícia/atributo do Perito e cia., categoria escolhida, par do
+  Mangekyou). Saíram TIPO × CATEGORIA (LIVRO) × CATEGORIA ESCOLHIDA
+  duplicados, ORIGEM, FONTE e notas longas de sistema.
+- Jogar = leitura limpa; Editar = campos de construção (escolha,
+  nível, gratuita, pré-requisitos sem catálogo). Rodapé em foto com
+  respiro, sem cobrir o texto. Posse/automação intactas.
+- Teste (5 passos): 1) lista/HUD sem página; 2) abrir Diligente no
+  Jogar: nome legível, descrição, chips, sem campos; 3) Editar:
+  campos aparecem; 4) Perito escolhe perícia; 5) Mangekyou escolhe
+  par e HUD rola só o par + Susanoo.
 
 ### v2.45.1 — "retire esse dois": seções clã/hijutsu fora da ficha
 - Decisão do Ricardo (2026-12-13, com prints): seção PODERES DE

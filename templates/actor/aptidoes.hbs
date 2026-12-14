@@ -22,8 +22,8 @@
           <li class="item lista-linha" data-item-id="{{a.item.id}}">
             {{#if a.item.img}}<img class="item-icone" src="{{a.item.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" />{{/if}}
             {{!-- v2.26.2 — tooltip da aptidão (escopo 17): descrição breve do livro (data-tooltip do Foundry; aparece no hover e no foco do teclado). Sem texto catalogado, sem tooltip. --}}
-            <span class="item-nome"{{#if a.descricaoBreve}} data-tooltip="{{a.descricaoBreve}}" tabindex="0"{{/if}}>{{a.item.name}}{{#if a.escolhaTexto}} {{a.escolhaTexto}}{{/if}}{{#unless (eq a.item.system.nivel 1)}} (Nv {{a.item.system.nivel}}){{/unless}}{{#if a.item.system.gratuita}} ({{localize "SHINOBI.AptidaoGratuita"}}){{/if}}</span>
-            <span class="item-custo">{{#if a.detalhe}}{{a.detalhe.fonte}}{{#if a.preRequisitosTexto}} · {{localize "SHINOBI.PreRequisitos"}}: {{a.preRequisitosTexto}}{{/if}}{{else}}{{a.item.system.tipo}} · {{a.item.system.origem}}{{/if}}</span>
+            <span class="item-nome"{{#if a.descricaoBreve}} data-tooltip="{{a.descricaoBreve}}" tabindex="0"{{/if}}>{{a.item.name}}{{#if a.escolhaTexto}} {{a.escolhaTexto}}{{/if}}{{#unless (eq a.item.system.nivel 1)}} (Nv {{a.item.system.nivel}}){{/unless}}</span>
+            <span class="item-custo">{{#if a.preRequisitosTexto}}{{localize "SHINOBI.PreRequisitos"}}: {{a.preRequisitosTexto}}{{/if}}</span>
             <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{a.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{a.item.name}}">{{localize "SHINOBI.Editar"}}</button>
             <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{a.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{a.item.name}}">{{localize "SHINOBI.Remover"}}</button>
           </li>
@@ -41,13 +41,13 @@
           </li>
           {{/if}}
           {{#each a.recursosExtras as |re|}}
-          <li class="ajuda lista-linha">{{re.nome}} ({{re.fonte}}){{#if re.max}}: {{localize "SHINOBI.Maximo"}} {{re.max}}{{/if}} — {{re.efeito}}</li>
+          <li class="ajuda lista-linha">{{re.nome}}{{#if re.max}}: {{localize "SHINOBI.Maximo"}} {{re.max}}{{/if}} — {{re.efeito}}</li>
           {{/each}}
           {{else}}
           <li class="item lista-linha">
             {{#if a.efeito.img}}<img class="item-icone" src="{{a.efeito.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" />{{/if}}
             <span class="item-nome"{{#if a.efeito.descricaoBreve}} data-tooltip="{{a.efeito.descricaoBreve}}" tabindex="0"{{/if}}>{{#if a.efeito.nivel}}Nv {{a.efeito.nivel}} — {{/if}}{{a.efeito.nome}}{{#if a.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span>
-            <span class="item-custo">{{a.efeito.acao}}{{#if a.efeito.custoChakra}} · {{a.efeito.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{a.efeito.fonte}} ({{a.origem}})</span>
+            <span class="item-custo">{{a.efeito.acao}}{{#if a.efeito.custoChakra}} · {{a.efeito.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} ({{a.origem}})</span>
             <button type="button" data-action="abrirEfeitoClaHijutsu" data-efeito-id="{{a.efeito.id}}" data-origem="{{a.origem}}" data-origem-tipo="{{a.tipo}}" aria-label="{{localize "SHINOBI.Item.Abrir"}} {{a.efeito.nome}}">{{localize "SHINOBI.Item.Abrir"}}</button>
           </li>
           {{/if}}
@@ -86,7 +86,7 @@
         <label><span class="sr-only">{{localize "SHINOBI.RestritasAdquirir"}}</span>
           <select data-restrita-adquirir>
             <option value="">— {{localize "SHINOBI.Escolher"}} —</option>
-            {{#each restritasAdquiriveis as |r|}}<option value="{{r.tipo}}|{{r.origem}}|{{r.id}}">{{r.nome}} ({{r.origem}}{{#if r.fonte}} · {{r.fonte}}{{/if}})</option>{{/each}}
+            {{#each restritasAdquiriveis as |r|}}<option value="{{r.tipo}}|{{r.origem}}|{{r.id}}">{{r.nome}} ({{r.origem}})</option>{{/each}}
           </select>
         </label>
         <button type="button" data-action="adquirirRestrita">{{localize "SHINOBI.Adquirir"}}</button>
@@ -120,7 +120,7 @@
       <div class="lista-secao-corpo">
       <ul class="item-list">
         {{#each samurai.aptidoes as |a|}}
-        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" /><span class="item-nome">{{#if a.tem}}✓ {{else}}— {{/if}}{{a.nome}}</span><span class="item-custo">{{a.fonte}} · {{a.acao}}{{#if a.todo}} · <em>{{localize "SHINOBI.NaoConsta"}}: {{a.todo}}</em>{{/if}}</span></li>
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" /><span class="item-nome">{{#if a.tem}}✓ {{else}}— {{/if}}{{a.nome}}</span><span class="item-custo">{{a.acao}}{{#if a.todo}} · <em>{{localize "SHINOBI.NaoConsta"}}: {{a.todo}}</em>{{/if}}</span></li>
         {{/each}}
         <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" /><span class="item-nome">{{#if samurai.temImpedirSelos}}✓ {{else}}— {{/if}}{{localize "SHINOBI.ImpedirSelos"}}</span><span class="item-custo">H1 p. 77–78 · {{localize "SHINOBI.AcaoParcial"}}</span></li>
         <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" /><span class="item-nome">{{#if samurai.temSeguirPasso}}✓ {{else}}— {{/if}}{{localize "SHINOBI.SeguirPasso"}}</span><span class="item-custo">H1 p. 78 · {{localize "SHINOBI.AcaoParcial"}}</span></li>
@@ -142,7 +142,7 @@
       </div>
       {{/if}}
       {{#each claRecursosExtras as |re|}}
-      <p class="ajuda lista-linha">{{re.nome}} ({{re.fonte}}){{#if re.max}}: {{localize "SHINOBI.Maximo"}} {{re.max}}{{/if}} — {{re.efeito}}</p>
+      <p class="ajuda lista-linha">{{re.nome}}{{#if re.max}}: {{localize "SHINOBI.Maximo"}} {{re.max}}{{/if}} — {{re.efeito}}</p>
       {{/each}}
 
   </section>

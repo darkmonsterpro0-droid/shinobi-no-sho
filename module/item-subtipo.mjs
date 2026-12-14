@@ -52,13 +52,13 @@ export function resolverSubtipoItem(item) {
       return "generico";
     }
     case "talento": {
-      // Aptidões restritas de kugutsu/Saika Ikki são itens talento com
-      // tipo "Restrita …" — ficha própria (somente leitura do catálogo
-      // + estado), diferente da aptidão comum editável.
-      if (tipo.startsWith("restrita")) return "aptidao-restrita";
+      // v2.50.0 — restrita é o booleano `restrita`; tipo "Restrita …"
+      // só como legado de objeto ainda não migrado (pack antigo).
+      if (sys.restrita === true || tipo.startsWith("restrita")) return "aptidao-restrita";
       return "aptidao";
     }
     case "jutsu": {
+      if ((sys.efeitoRestritoId ?? "").trim()) return "efeito-restrito";
       if ((sys.poderId ?? "").trim() && !(sys.efeitoId ?? "").trim()) return "poder";
       if ((sys.efeitoId ?? "").trim()) return "efeito";
       return "jutsu-basico";
@@ -102,17 +102,17 @@ export const PRESETS_CRIACAO_ITEM = [
     system: { tipo: "", categoria: "", quantidade: 1 } },
   { id: "aptidao", rotulo: "Aptidão", type: "talento",
     img: "icons/svg/book.svg",
-    system: { tipo: "Combate", categoria: "Combate", nivel: 1 } },
+    system: { nivel: 1 } },
   { id: "aptidao-restrita", rotulo: "Aptidão restrita (clã/hijutsu/kugutsu)", type: "talento",
     img: "icons/svg/book.svg",
-    system: { tipo: "Restrita", categoria: "", nivel: 1 } },
+    system: { restrita: true, nivel: 1 } },
   // Poder comum e efeito de poder NÃO têm preset: nascem do catálogo
   // (poderId/efeitoId) arrastando do compêndio ou pelo diálogo de
   // escolher efeitos — criar um à mão sem vínculo cairia na ficha de
   // técnica manual abaixo, que tem os mesmos campos editáveis.
   { id: "jutsu-basico", rotulo: "Técnica / jutsu básico (manual)", type: "jutsu",
     img: "icons/svg/aura.svg",
-    system: { nivelUsado: 1, custoChakra: 1 } },
+    system: { nivelComprado: 1, custoChakra: 1 } },
   { id: "hijutsu", rotulo: "Hijutsu / clã (container)", type: "hijutsu",
     img: "icons/svg/aura.svg",
     system: { tipo: "naoConsta", nivel: 1 } }

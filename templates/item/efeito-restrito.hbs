@@ -1,42 +1,32 @@
-{{!-- templates/item/efeito-restrito.hbs — poder/efeito de hijutsu/clã escolhido (catálogo em código): somente leitura + estado, botão Usar pelo fluxo de sempre. --}}
-<section class="item-corpo" data-subtipo="efeito-restrito">
-  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
-  <div class="item-grade">
-    <div class="item-campo item-campo-leitura">
-      <span class="item-rotulo">{{localize "SHINOBI.Item.Origem"}}</span>
-      <span class="item-valor">{{ficha.origemRotulo}}</span>
-    </div>
-    <div class="item-campo item-campo-leitura">
-      <span class="item-rotulo">{{localize "SHINOBI.Nivel"}}</span>
-      <span class="item-valor">{{#if ficha.nivel}}{{ficha.nivel}}{{else}}—{{/if}}</span>
-    </div>
-    <div class="item-campo item-campo-leitura">
-      <span class="item-rotulo">{{localize "SHINOBI.Acao"}}</span>
-      <span class="item-valor">{{ficha.acao}}</span>
-    </div>
-    <div class="item-campo item-campo-leitura">
-      <span class="item-rotulo">{{localize "SHINOBI.CustoChakra"}}</span>
-      <span class="item-valor">{{ficha.custoChakraTexto}}{{#if ficha.custoVitalidadeTexto}} + {{ficha.custoVitalidadeTexto}}{{/if}}</span>
-    </div>
-    <div class="item-campo item-campo-leitura">
-      <span class="item-rotulo">{{localize "SHINOBI.Item.Estado"}}</span>
-      <span class="item-valor">{{ficha.estado}}</span>
-    </div>
-    {{#if ficha.recursoEspecialNome}}
-    <div class="item-campo item-campo-largo item-campo-leitura">
-      <span class="item-rotulo">{{localize "SHINOBI.RecursoEspecial"}}</span>
-      <span class="item-valor">{{ficha.recursoEspecialNome}}</span>
-    </div>
-    {{/if}}
-    {{#if ficha.custosPk}}
-    <div class="item-campo item-campo-largo item-campo-leitura">
-      <span class="item-rotulo">{{localize "SHINOBI.PontosKami"}}</span>
-      <span class="item-valor">{{#each ficha.custosPk as |s|}}{{s.nome}}: {{s.custoPk}} PK{{#unless @last}} · {{/unless}}{{/each}}</span>
-    </div>
-    {{/if}}
+{{!-- templates/item/efeito-restrito.hbs — poder de clã/hijutsu
+  refinado (v2.54.0): resumo por truncamento fiel → chips origem/
+  nível → execução (ação · chakra/Vitalidade) → gate ✓/✗/? (aptidão
+  requerida, par do Mangekyou) → estado → Usar. Somente leitura.
+  Sem PP, sem página. --}}
+<section class="item-corpo poder-corpo" data-subtipo="efeito-restrito">
+  {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
+  {{#if ficha.chips.length}}
+  <div class="poder-chips">
+    {{#each ficha.chips as |chip|}}<span class="poder-chip">{{chip}}</span>{{/each}}
   </div>
+  {{/if}}
+  {{#if ficha.execucaoTexto}}<p class="poder-execucao">{{ficha.execucaoTexto}}</p>{{/if}}
+  {{#if ficha.preRequisitos.length}}
+  <div class="poder-pre-bloco">
+    <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
+    <ul class="poder-pre-lista">
+      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}{{pre.texto}}</li>{{/each}}
+    </ul>
+  </div>
+  {{/if}}
+
+  {{#if ficha.estado}}<p class="poder-pre"><strong>{{localize "SHINOBI.Item.Estado"}}:</strong> {{ficha.estado}}</p>{{/if}}
+  {{#if ficha.recursoEspecialNome}}<p class="poder-pre"><strong>{{localize "SHINOBI.RecursoEspecial"}}:</strong> {{ficha.recursoEspecialNome}}</p>{{/if}}
+  {{#if ficha.custosPk}}
+  <p class="poder-pre"><strong>{{localize "SHINOBI.PontosKami"}}:</strong> {{#each ficha.custosPk as |s|}}{{s.nome}}: {{s.custoPk}} PK{{#unless @last}} · {{/unless}}{{/each}}</p>
+  {{/if}}
   {{#if ficha.podeUsar}}
-  <div class="item-acoes">
+  <div class="item-acoes poder-acoes">
     <button type="button" data-action="usarEfeito">{{localize "SHINOBI.Usar"}}</button>
   </div>
   {{/if}}

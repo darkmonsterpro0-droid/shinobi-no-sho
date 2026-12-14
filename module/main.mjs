@@ -10,7 +10,7 @@
  */
 
 import * as CONFIG_SNS from "./config.mjs";
-import { INITIATIVE_FORMULA, CONDICOES } from "./config.mjs";
+import { INITIATIVE_FORMULA, CONDICOES, dadosCondicao, condicaoPorId, idAptidaoParaMigracao, escolhaParaMigracao, basicoIdPorNome, hijutsuIdPorNome, naturezaItemPoder, nivelCompradoValido } from "./config.mjs";
 import { ShinobiActor, ShinobiItem } from "./documents.mjs";
 import { ShinobiData, NpcData, InvocacaoData, MarioneteData } from "./data/actor.mjs";
 import { JutsuData, EquipamentoData, TalentoData, HijutsuData } from "./data/item.mjs";
@@ -28,9 +28,19 @@ Hooks.on("getSceneControlButtons", (controls) => {
 });
 
 Hooks.once("init", () => {
+  // v2.57.0 — Alt+H registrável p/ abrir/fechar o HUD de combate.
+  CombatHud.registrarAtalho();
   // Classes de documento customizadas.
   CONFIG.Actor.documentClass = ShinobiActor;
   CONFIG.Item.documentClass = ShinobiItem;
+  // v2.55.0 — traits/gate/identidade no índice do compêndio
+  // (filtro por origem/natureza/gate sem carregar o documento).
+  CONFIG.Item.compendiumIndexFields = [
+    "system.traits", "system.requerAptidaoId", "system.origemTipo",
+    "system.origemId", "system.efeitoRestritoId", "system.poderId",
+    "system.efeitoId", "system.hijutsuId", "system.claId",
+    "system.aptidaoId", "system.naturezaId"
+  ];
 
   // DataModels — o manifesto (system.json > documentTypes) declara os
   // tipos; aqui eles ganham schema, defaults e validação.
@@ -118,22 +128,61 @@ Hooks.once("init", () => {
   // o ícone quebrado/vazio da ficha antiga não volta. Item do
   // compêndio já traz o ícone ilustrado e não é tocado.
   Hooks.on("preCreateItem", (item, data) => {
+    // v2.46.0 — talento criado à mão sem identidade ganha o aptidaoId
+    // pelo nome na criação (uma vez); depois, renomear não desliga.
+    if (data.type === "talento") {
+      const id = idAptidaoParaMigracao({ type: data.type, name: data.name, system: data.system ?? {} });
+      if (id) data.system = { ...(data.system ?? {}), aptidaoId: id };
+      const escolha = escolhaParaMigracao({ type: data.type, name: data.name, system: data.system ?? {} });
+      if (escolha) data.system = { ...(data.system ?? {}), escolha };
+    }
+    // v2.51.0 — identidade dos poderes na criação (uma vez, pelo
+    // nome/catálogo); depois renomear não desliga.
+    if (data.type === "jutsu") {
+      const sysNovo = { ...(data.system ?? {}) };
+      if (!(sysNovo.basicoId ?? "").trim() && !(sysNovo.poderId ?? "").trim()
+        && !(sysNovo.efeitoId ?? "").trim()) {
+        const id = basicoIdPorNome(data.name);
+        if (id) sysNovo.basicoId = id;
+      }
+      const natureza = naturezaItemPoder({ type: data.type, name: data.name, system: sysNovo });
+      if (natureza) sysNovo.naturezaId = natureza;
+      if ((sysNovo.poderId ?? "").trim() && !(sysNovo.efeitoId ?? "").trim() && !sysNovo.nivelComprado) {
+        sysNovo.nivelComprado = nivelCompradoValido({ system: sysNovo });
+      }
+      data.system = sysNovo;
+    }
+    if (data.type === "hijutsu" && !(data.system?.hijutsuId ?? "").trim()) {
+      const id = hijutsuIdPorNome(data.name);
+      if (id) data.system = { ...(data.system ?? {}), hijutsuId: id };
+    }
     if (!data.img || data.img === "icons/svg/item-bag.svg") {
       data.img = iconeReservaSubtipo(resolverSubtipoItem({ type: data.type, name: data.name, system: data.system ?? {} }));
     }
   });
 
-  // Condições do sistema (LB p. 275–278) — v14: chaveado por id,
-  // adicionar por id, nunca substituir o array inteiro.
-  // TODO: ícones próprios por condição — por enquanto, ícone genérico
-  // do core; trocar quando houver arte do sistema.
+  // Condições do sistema (LB p. 275–278) — v14: statusEffects é
+  // Proxy indexado por id; registra por id (nunca substitui a lista,
+  // paleta do núcleo fica). v2.60.0: ícone distinto por condição
+  // (simples provisório, TODO arte) + showIcon ALWAYS, p/ alternar
+  // pelo Token HUD já nascer visível no token.
   for (const condicao of CONDICOES) {
-    CONFIG.statusEffects.push({
+    CONFIG.statusEffects[`sns-${condicao.id}`] = {
       id: `sns-${condicao.id}`,
-      name: condicao.nome,
-      img: "icons/svg/aura.svg"
-    });
+      ...dadosCondicao(condicao.id)
+    };
   }
+  // AE de condição criado por qualquer caminho (Token HUD, macro)
+  // nasce com ícone/showIcon certos.
+  Hooks.on("preCreateActiveEffect", (efeito, data) => {
+    const status = [...(data.statuses ?? [])].find((s) => String(s).startsWith("sns-"));
+    const condicao = status ? condicaoPorId(String(status).slice(4)) : null;
+    if (!condicao) return;
+    const dados = dadosCondicao(condicao.id);
+    data.name = data.name && data.name !== status ? data.name : dados.name;
+    data.img = dados.img;
+    data.showIcon = dados.showIcon;
+  });
 });
 
 Hooks.once("setup", () => {
@@ -142,6 +191,8 @@ Hooks.once("setup", () => {
 });
 
 Hooks.once("ready", () => {
+  // v2.57.0 — arrastar ação do HUD/item possuído p/ hotbar gera macro.
+  CombatHud.registrarHotbarDrop();
   // v2.27.0 — O compêndio vive no módulo próprio "Shinobi no Sho —
   // Compêndio" (obrigatório desde a v2.27.0): sem ele, os 25 compêndios
   // não existem no mundo e o arrastar do compêndio não funciona. Aviso
@@ -153,13 +204,42 @@ Hooks.once("ready", () => {
 
   // v2.26.2 — Migração dos poderes (escopo 7): atores antigos com
   // efeitos arrastados ganham o item de poder correspondente (nível =
-  // maior nivelUsado do grupo) e as técnicas ganhas são sincronizadas
+  // maior nível conhecido do grupo) e as técnicas ganhas são sincronizadas
   // com o nível. Só o mestre migra, uma vez por mundo.
   if (game.user?.isGM) {
     for (const ator of game.actors ?? []) {
       if (typeof ator.migrarPoderes === "function") ator.migrarPoderes().catch((erro) => console.warn("Shinobi no Sho | migrarPoderes falhou para", ator.name, erro));
+      // v2.46.0 — identidade das aptidões: preenche aptidaoId pelo nome
+      // uma vez em item antigo (posse/escolha intactas; idempotente).
+      if (typeof ator.migrarIdentidadeAptidoes === "function") ator.migrarIdentidadeAptidoes().catch((erro) => console.warn("Shinobi no Sho | migrarIdentidadeAptidoes falhou para", ator.name, erro));
+      // v2.51.0 — identidade dos poderes/container/clã pelo nome uma vez.
+      if (typeof ator.migrarIdentidadePoderes === "function") ator.migrarIdentidadePoderes().catch((erro) => console.warn("Shinobi no Sho | migrarIdentidadePoderes falhou para", ator.name, erro));
     }
   }
+
+  // v2.60.0 — condições antigas (ícone genérico, sem showIcon)
+  // ganham ícone distinto e visibilidade no token; idempotente, só
+  // mestre grava. Sangrando antigo vira 1 acúmulo na flag.
+  if (game.user?.isGM) {
+    for (const ator of game.actors ?? []) {
+      void ator.migrarCondicoesToken?.().catch((erro) => console.warn("Shinobi no Sho | migrarCondicoesToken falhou para", ator.name, erro));
+    }
+  }
+  // v2.60.0 — condição mudou (HUD, Token HUD, ficha, outro cliente):
+  // HUD e ficha do mesmo ator sincronizam sem fechar/reabrir.
+  const sincronizarCondicoes = (efeito) => {
+    const ator = efeito?.parent;
+    if (!ator?.id) return;
+    if (CombatHud.instance?.actor?.id === ator.id) {
+      CombatHud.instance.render({ parts: ["condicoes", "recursos", "turno"] });
+    }
+    if (ator.sheet?.rendered && typeof ator.sheet.atualizarAposDocumento === "function") {
+      ator.sheet.atualizarAposDocumento();
+    }
+  };
+  Hooks.on("createActiveEffect", sincronizarCondicoes);
+  Hooks.on("updateActiveEffect", sincronizarCondicoes);
+  Hooks.on("deleteActiveEffect", sincronizarCondicoes);
 
   // HUD de combate: re-renderiza só a parte afetada quando o Actor muda.
   // v2.40.1 — A ficha aberta também re-renderiza header/tabs/aba
@@ -203,15 +283,23 @@ Hooks.once("ready", () => {
   // ator do HUD, a penalidade da Investida termina, a concentração
   // do Modo Eremita se completa e o portão Hachimon perde 1 turno
   // (ver CombatHud.sincronizarTurno).
+  // v2.59.0 — estado/turno sem HUD aberto: rodada e início de turno
+  // processam no ator (execução única); HUD aberto só re-renderiza.
   Hooks.on("updateCombat", (combat) => {
-    if (!CombatHud.instance) return;
     if (!combat?.active) {
-      CombatHud.instance.resetarCena();
+      for (const c of combat?.combatants ?? []) void c.actor?.resetarEstadoCena?.();
+      CombatHud.instance?.resetarCena();
     } else {
-      CombatHud.instance.sincronizarRodada(combat.round);
-      CombatHud.instance.sincronizarTurno(combat);
+      for (const c of combat.combatants ?? []) void c.actor?.sincronizarEstadoRodada?.(combat);
+      void combat.combatant?.actor?.processarInicioTurnoCombate?.(combat, combat.combatant);
+      CombatHud.instance?.sincronizarRodada(combat.round, combat.id);
+      void CombatHud.instance?.sincronizarTurno(combat);
     }
-    CombatHud.instance.render({ parts: ["turno"] });
+    CombatHud.instance?.render({ parts: ["turno"] });
+  });
+  // v2.59.0 — alvo T mudou: faixa do alvo e partes que leem o alvo.
+  Hooks.on("targetToken", () => {
+    CombatHud.instance?.render({ parts: ["turno", "ataques", "manobras", "poderes"] });
   });
 
   // v2.26.2 — o HUD abre ao selecionar o token (como o Token HUD do
@@ -242,7 +330,11 @@ Hooks.once("ready", () => {
     if (CombatHud.instance) CombatHud.instance.render({ parts: ["turno"] });
   };
   Hooks.on("createCombat", atualizarTurnoHud);
-  Hooks.on("deleteCombat", atualizarTurnoHud);
+  Hooks.on("deleteCombat", (combat) => {
+    for (const c of combat?.combatants ?? []) void c.actor?.resetarEstadoCena?.();
+    CombatHud.instance?.resetarCena();
+    atualizarTurnoHud();
+  });
   // v2.44.1 — Combatente novo aproveita a iniciativa rolada fora de
   // combate (flag ultimaIniciativa), em vez de nascer "—".
   Hooks.on("createCombatant", (combatente) => {
@@ -330,6 +422,39 @@ Hooks.once("ready", () => {
     // refazer o teste de resistência, com o mesmo gate da v2.38.0
     // (dono do ator ou mestre; já usado = desativado). Quem barra
     // de verdade é o resolver (rerolarResistenciaChat).
+    // v2.55.0 — AE aplicado/manutenção do poder (gate no resolver).
+    if (flags.tipo === "efeito-poder-aplicavel") {
+      const origem = game.actors?.get(flags.atorId) ?? null;
+      for (const botao of el.querySelectorAll("[data-sns-aplicar-efeito-poder]")) {
+        if (origem && !ShinobiActor.usuarioPodeControlarAtor(origem)) { travarBotao(botao, origem); continue; }
+        botao.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.aplicarEfeitoPoderChat(msg);
+        });
+      }
+    }
+    // v2.61.0 — cartão-proposta de dano: aplicar/desfazer com gate
+    // dono da vítima/mestre; estado nas flags desativa o botão.
+    if (flags.propostaDano) {
+      const vitima = game.actors?.get(flags.propostaDano.vitimaId) ?? null;
+      for (const botao of el.querySelectorAll("[data-sns-aplicar-dano]")) {
+        if (flags.propostaDano.estado !== "pendente") { botao.disabled = true; continue; }
+        if (vitima && !ShinobiActor.usuarioPodeControlarAtor(vitima)) { travarBotao(botao, vitima); continue; }
+        botao.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          const ajuste = el.querySelector("[data-sns-ajuste-dano]")?.value;
+          await ShinobiActor.aplicarDanoChat(msg, { ajuste: ajuste === undefined ? null : Number(ajuste) });
+        });
+      }
+      for (const botao of el.querySelectorAll("[data-sns-desfazer-dano]")) {
+        if (flags.propostaDano.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (vitima && !ShinobiActor.usuarioPodeControlarAtor(vitima)) { travarBotao(botao, vitima); continue; }
+        botao.addEventListener("click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.desfazerDanoChat(msg);
+        });
+      }
+    }
     if (flags.tipo === "resistencia-maior") {
       const ator = game.actors?.get(flags.atorId) ?? null;
       for (const botao of el.querySelectorAll("[data-sns-rerolar-resistencia]")) {

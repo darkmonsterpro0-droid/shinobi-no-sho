@@ -43,14 +43,12 @@ class BaseItemData extends foundry.abstract.TypeDataModel {
 export class JutsuData extends BaseItemData {
   static defineSchema() {
     const schema = super.defineSchema();
+    /** Rank: só técnica manual/livre (catalogado deriva do catálogo). */
     schema.rank = new fields.StringField({ required: true, blank: true, initial: "E" });
-    schema.elemento = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.acao = new fields.StringField({ required: true, blank: true, initial: "Padrão" });
     schema.alcance = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.duracao = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.custoChakra = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
-    /** Nível usado do poder/efeito — custo padrão de chakra = nível usado. */
-    schema.nivelUsado = new fields.NumberField({ required: true, integer: true, initial: 1, min: 0, max: 10 });
     schema.habilidadeTeste = new fields.StringField({ required: true, blank: true, initial: "nenhum" });
     schema.danoBaseTipo = new fields.StringField({ required: true, blank: true, initial: "ninpou" });
     /** Dano de arma (p/ corporal/distância) ou dano fixo (p/ "fixo"). */
@@ -62,14 +60,82 @@ export class JutsuData extends BaseItemData {
      * v2.26.2 — Item de PODER (o poder em si, ex.: "Katon"): o jogador
      * arrasta o PODER do compêndio e escolhe os efeitos dentro dele
      * (diálogo de editar o poder). `poderId` liga o item ao catálogo
-     * PODERES_COMUNS; `nivel` é o nível do poder (1–10, LB p. 84: 1
-     * nível = 1 ponto de poder). Efeitos têm `efeitoId` e `poderId`
-     * vazio; poderes têm `poderId` e `efeitoId` vazio.
+     * PODERES_COMUNS (1 nível = 1 ponto de poder, LB p. 84).
+     * Efeitos têm `efeitoId` e `poderId` vazio; poderes têm
+     * `poderId` e `efeitoId` vazio.
      */
     schema.poderId = new fields.StringField({ required: true, blank: true, initial: "" });
-    schema.nivel = new fields.NumberField({ required: true, integer: true, initial: 1, min: 0, max: 10 });
+    /**
+     * v2.51.0 — Poderes incremento 1 (identidade + nível):
+     * - `basicoId`: identidade do jutsu básico (grátis pelo id, não
+     *   pelo nome — renomear não faz pagar PP).
+     * - `naturezaId`: natureza estruturada (doton/fuuton/katon/
+     *   raiton/suiton/ninpou) que a automação lê.
+     * - `nivelComprado`: nível conhecido — teto do poder (PP =
+     *   nível, LB p. 84); no efeito, o nível conhecido dele
+     *   (mínimo do catálogo, ou maior no legado); na técnica
+     *   manual/básica, o nível dela. Nível USADO não é estado do
+     *   item: é escolha transitória do diálogo de uso (v2.53.0).
+     */
+    schema.basicoId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.naturezaId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.nivelComprado = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 10 });
     schema.selos = new fields.BooleanField({ required: true, initial: true });
+    /** v2.52.0 — Escolha na compra do poder comum (ids de efeito,
+     * 1 por nível, LB p. 92). Técnicas ganhas não gravam (derivadas). */
+    schema.efeitosEscolhidos = new fields.ArrayField(
+      new fields.StringField({ required: true, blank: true, initial: "" }),
+      { required: true, initial: [] });
+    /** v2.55.0 — Técnica restrita arrastável: identidade é
+     * (origemTipo, origemId, efeitoRestritoId); gate e traits
+     * estruturados p/ índice do compêndio. O item é referência
+     * materializada — posse/escolha/PP moram no container. */
+    schema.origemTipo = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.origemId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.efeitoRestritoId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.requerAptidaoId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.traits = new fields.ArrayField(
+      new fields.StringField({ required: true, blank: true, initial: "" }),
+      { required: true, initial: [] });
     return schema;
+  }
+
+  /**
+   * v2.56.0 — Limpeza (incremento 6): aposenta elemento/nivel/
+   * nivelUsado do jutsu. O que tinha função migra ANTES de apagar:
+   * texto `elemento`/`natureza` → `naturezaId`; nível conhecido
+   * (`nivel` do poder/manual, senão `nivelUsado` do efeito/técnica)
+   * → `nivelComprado` quando vazio — posse/PP/legado intactos.
+   * fonte/livro/custoVitalidade eram cópia de catálogo fora do
+   * schema (técnica restrita do pack): fora. Idempotente.
+   */
+  static migrateData(source, options) {
+    const dados = super.migrateData(source, options);
+    if (dados && typeof dados === "object") {
+      if (!(dados.naturezaId ?? "").trim()) {
+        const mapa = {
+          doton: "doton", terra: "doton", fuuton: "fuuton", vento: "fuuton",
+          katon: "katon", fogo: "katon", raiton: "raiton", "trovão": "raiton",
+          trovao: "raiton", suiton: "suiton", "água": "suiton", agua: "suiton",
+          ninpou: "ninpou", "arte ninja": "ninpou"
+        };
+        for (const texto of [dados.elemento, dados.natureza]) {
+          const natureza = typeof texto === "string" ? mapa[texto.trim().toLowerCase()] : null;
+          if (natureza) { dados.naturezaId = natureza; break; }
+        }
+      }
+      if (!dados.nivelComprado) {
+        const conhecido = typeof dados.nivel === "number" && dados.nivel > 0
+          && ((dados.poderId ?? "").trim() || !(dados.efeitoId ?? "").trim())
+          ? dados.nivel
+          : (typeof dados.nivelUsado === "number" && dados.nivelUsado > 0 ? dados.nivelUsado : 0);
+        if (conhecido > 0) dados.nivelComprado = Math.max(0, Math.min(10, conhecido));
+      }
+      for (const campo of ["elemento", "nivel", "nivelUsado", "natureza", "fonte", "livro", "custoVitalidade"]) {
+        delete dados[campo];
+      }
+    }
+    return dados;
   }
 }
 
@@ -175,36 +241,68 @@ export class EquipamentoData extends BaseItemData {
  * Talento — Aptidão (LB p. 56–83) ou habilidade de clã/hijutsu.
  * Aptidões adicionais custam 2 pontos de poder cada (LB p. 56);
  * 3 aptidões gratuitas na criação (LB p. 20).
- * v1.1.0 — Aptidões de Combate: os campos novos ligam o item ao
- * catálogo APTIDOES_COMBATE (config.mjs) — id, categoria escolhida
- * (ex.: Especialista: Armas de Disparo; Usar Arma: Katana), nível
- * (1 ou 2, p/ aptidões evolutivas), fonte e `todo`. `gratuita`
- * marca se esta é uma das 3 gratuitas da criação; as demais custam
- * 2 pontos de poder (a conta vive em documents.mjs, custoAptidoesPP).
- * Itens antigos (só tipo/origem/custo) continuam válidos: os campos
- * novos têm valor inicial vazio e a ficha os completa à mão.
+ * Identidade é o `aptidaoId` (catálogo em config.mjs); escolha é
+ * `escolha` estruturada; categoria do livro, fonte e resumo vêm do
+ * catálogo — o item não duplica. Custo interno: 3 unidades
+ * gratuitas, demais 2 PP, evolução +2 (custoAptidoesPP).
  */
 export class TalentoData extends BaseItemData {
   static defineSchema() {
     const schema = super.defineSchema();
-    schema.tipo = new fields.StringField({ required: true, blank: true, initial: "" });
-    schema.origem = new fields.StringField({ required: true, blank: true, initial: "" });
-    schema.custo = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** Id no catálogo APTIDOES_COMBATE ("" = aptidão fora do catálogo). */
+    /** Id no catálogo de aptidões ("" = aptidão livre do mestre). */
     schema.aptidaoId = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** Categoria escolhida (ex.: "Armas de Disparo", "Katana", "Ninpou"). */
-    schema.categoria = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** Nível da aptidão: 1, 2 nas evolutivas (ex.: Trespassar, Lutar às Cegas) e 3 nas de 3 níveis (Shunjutsu, LB p. 85; Rashoumon, H2 p. 140–141) — v2.24.0. */
+    /** Aptidão restrita de clã/hijutsu/kugutsu (ficha própria). */
+    schema.restrita = new fields.BooleanField({ required: true, initial: false });
+    /**
+     * v2.50.0 — Texto legado da antiga `categoria` (escolha em texto
+     * livre pré-v2.47.0 ou categoria de aptidão livre). Só serve p/
+     * migrar/exibir o texto antigo; a escolha de verdade é
+     * `escolha` e a categoria do livro vem do catálogo.
+     */
+    schema.categoriaLegada = new fields.StringField({ required: true, blank: true, initial: "" });
+    /**
+     * v2.47.0 — Escolha estruturada da aptidão: {tipo, valor} com valor
+     * = id de opção do catálogo ESCOLHAS_APTIDAO (config.mjs). Item
+     * antigo sem o campo ganha initial vazio = escolha pendente/legado.
+     */
+    schema.escolha = new fields.SchemaField({
+      tipo: new fields.StringField({ required: true, blank: true, initial: "" }),
+      valor: new fields.StringField({ required: true, blank: true, initial: "" })
+    });
+    /** Nível da aptidão: 1, 2 nas evolutivas e 3 nas de 3 níveis. */
     schema.nivel = new fields.NumberField({ required: true, integer: true, initial: 1, min: 1, max: 3 });
-    /** Pré-requisitos em texto (a versão estruturada vive no catálogo). */
+    /** Pré-requisitos em texto (só aptidão livre; catalogada usa o catálogo). */
     schema.preRequisitos = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** Fonte da regra: "LB p. 56–83" ou "GAS p. 23–30". */
-    schema.fonte = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** O que NÃO CONSTA nos livros para esta aptidão (fonte do que falta). */
-    schema.todo = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** Uma das 3 gratuitas da criação (LB p. 20) — as demais custam 2 PP. */
-    schema.gratuita = new fields.BooleanField({ required: true, initial: false });
+    /** v2.55.0 — Traits estruturadas p/ índice do compêndio. */
+    schema.traits = new fields.ArrayField(
+      new fields.StringField({ required: true, blank: true, initial: "" }),
+      { required: true, initial: [] });
+    schema.requerAptidaoId = new fields.StringField({ required: true, blank: true, initial: "" });
     return schema;
+  }
+
+  /**
+   * v2.50.0 — Limpeza (incremento 5): aposenta tipo/origem/custo/
+   * fonte/todo/gratuita/categoria do item talento. O que tinha
+   * função migra: tipo "Restrita…" → `restrita`; texto de
+   * `categoria` → `categoriaLegada` (escolha antiga preservada p/
+   * migração da escolha estruturada). Fonte/todo/custo vivem no
+   * catálogo; gratuitas contam pelo total (3 primeiras unidades).
+   * Idempotente; item novo sem campos velhos passa intacto.
+   */
+  static migrateData(source, options) {
+    const dados = super.migrateData(source, options);
+    if (dados && typeof dados === "object") {
+      if (typeof dados.tipo === "string"
+        && dados.tipo.trim().toLowerCase().startsWith("restrita")) dados.restrita = true;
+      if (!dados.categoriaLegada && typeof dados.categoria === "string" && dados.categoria.trim()) {
+        dados.categoriaLegada = dados.categoria;
+      }
+      for (const campo of ["tipo", "origem", "custo", "fonte", "todo", "gratuita", "categoria"]) {
+        delete dados[campo];
+      }
+    }
+    return dados;
   }
 }
 
@@ -214,22 +312,24 @@ export class TalentoData extends BaseItemData {
  * Hijutsus; sem clã, no máximo 1 tipo de hijutsu, salvo se a regra do
  * hijutsu permitir (ex.: Hachimon, Senjutsu). A validação vive em
  * ShinobiActor.validarHijutsu() — aqui só os parâmetros do item.
- * `todo`: o que NÃO CONSTA nos livros para este hijutsu (fonte do que
- * falta) — fica vazio na ficha/compêndio, nunca preenchido com chute.
+ * Fonte/livro/atualização/não-consta e a lista de efeitos vivem no
+ * catálogo em código (HIJUTSU_DETALHES/EFEITOS_*), não no item
+ * (v2.56.0 — eram cópia nunca lida).
  * Custo: regra geral, custo de chakra = nível usado (LB p. 84–86);
  * `custoVitalidade` só quando o livro diz (ex.: Jinchuuriki, Hachimon).
  */
 export class HijutsuData extends BaseItemData {
   static defineSchema() {
     const schema = super.defineSchema();
+    /** v2.51.0 — Identidade do container no catálogo (renomear não
+     * quebra lista/HUD/recurso; nome só migra legado uma vez). */
+    schema.hijutsuId = new fields.StringField({ required: true, blank: true, initial: "" });
     /** "poderRestrito" | "aptidoesRestritas" | "poderEAptidoes" | "naoConsta". */
     schema.tipo = new fields.StringField({ required: true, blank: true, initial: "naoConsta" });
     /** Clã associado (ex.: "Hozuki") — vazio para hijutsus sem clã. */
     schema.claAssociado = new fields.StringField({ required: true, blank: true, initial: "" });
     /** Nível do poder (1–10); 1 nível = 1 ponto de poder (LB p. 84). */
     schema.nivel = new fields.NumberField({ required: true, integer: true, initial: 1, min: 0, max: 10 });
-    /** Efeitos desbloqueados por nível — texto livre, lido do livro. */
-    schema.efeitos = new fields.StringField({ required: true, blank: true, initial: "" });
     /** Custo de chakra explícito; 0 = regra geral (custo = nível usado). */
     schema.custoChakra = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
     /** Custo em Vitalidade (só quando o livro prevê — ex.: Jinchuuriki). */
@@ -243,14 +343,36 @@ export class HijutsuData extends BaseItemData {
     schema.bijuu = new fields.StringField({ required: true, blank: true, initial: "" });
     /** Ação para usar (ex.: "Padrão", "Parcial", "Livre"). */
     schema.acao = new fields.StringField({ required: true, blank: true, initial: "Padrão" });
-    /** Fonte da regra: "LB p. 213; H1 p. 22–52". */
-    schema.fonte = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** Livro de origem: "LB" | "GAS" | "H1" | "H2" (v2.4.0 — divisão por livro). */
-    schema.livro = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** Resumo textual das atualizações posteriores (revisão/complemento/substituição) — "" quando não há (v2.4.0). */
-    schema.atualizacao = new fields.StringField({ required: true, blank: true, initial: "" });
-    /** O que NÃO CONSTA nos livros para este hijutsu (com a fonte do que falta). */
-    schema.todo = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** v2.55.0 — Container de clã arrastável: claId manda (hijutsuId
+     * vazio); escolha guardada do container restrito (v2.52.0 — os
+     * campos viviam por engano no schema de equipamento e o
+     * container não os persistia de verdade); traits p/ índice. */
+    schema.claId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.efeitosEscolhidos = new fields.ArrayField(
+      new fields.StringField({ required: true, blank: true, initial: "" }),
+      { required: true, initial: [] });
+    schema.escolhaDefinida = new fields.BooleanField({ required: true, initial: false });
+    schema.requerAptidaoId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.traits = new fields.ArrayField(
+      new fields.StringField({ required: true, blank: true, initial: "" }),
+      { required: true, initial: [] });
     return schema;
   }
+  /**
+   * v2.56.0 — Limpeza (incremento 6): aposenta efeitos (texto
+   * gigante duplicando o catálogo, nunca lido), fonte, livro,
+   * atualizacao e todo (só catálogo — a ficha lê HIJUTSU_DETALHES).
+   * Container livre do mestre mantém tipo/claAssociado/acao/custos/
+   * preRequisitos/recursoEspecial/modoJinchuuriki/bijuu. Idempotente.
+   */
+  static migrateData(source, options) {
+    const dados = super.migrateData(source, options);
+    if (dados && typeof dados === "object") {
+      for (const campo of ["efeitos", "fonte", "livro", "atualizacao", "todo"]) {
+        delete dados[campo];
+      }
+    }
+    return dados;
+  }
 }
+

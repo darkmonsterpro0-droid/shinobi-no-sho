@@ -1,46 +1,66 @@
-{{!-- templates/item/poder.hbs — poder comum (LB p. 84–92): nível pago editável, PP derivado, modelo somente leitura e lista de efeitos com estado; escolher é no diálogo existente (mesmo da aba Poderes). --}}
-<section class="item-corpo" data-subtipo="poder">
-  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
-  <div class="item-grade">
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.NivelPoder"}}</span>
-      <input name="system.nivel" type="number" min="1" max="10" step="1" value="{{system.nivel}}" />
-    </label>
-    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.CustoPPoderNota"}}" tabindex="0">
-      <span class="item-rotulo">{{localize "SHINOBI.Item.CustoPP"}}</span>
-      <span class="item-valor">{{ficha.custoPP}} PP</span>
-    </div>
-    <div class="item-campo item-campo-largo item-campo-leitura">
-      <span class="item-rotulo">{{localize "SHINOBI.Item.Modelo"}}</span>
-      <span class="item-valor">{{ficha.modeloRotulo}}</span>
-    </div>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Elemento"}}</span>
-      <input name="system.elemento" type="text" value="{{system.elemento}}" />
-    </label>
+{{!-- templates/item/poder.hbs — poder comum refinado (v2.54.0, padrão
+  aptidão v2.48.0): resumo curado em destaque → chips natureza/tipo/
+  nível/modelo → execução → gate ✓/✗/? → efeitos agrupados por estado
+  (escolhidos/disponíveis, pendente, próximo desbloqueio esmaecido).
+  Jogar = leitura limpa; Editar = só o livre (alcance/natureza do poder
+  sem catálogo). Sem PP, sem página. Escolher/evoluir como antes. --}}
+<section class="item-corpo poder-corpo" data-subtipo="poder">
+  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem automação até o mestre corrigir.</p>{{/if}}
+  {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
+  {{#if ficha.chips.length}}
+  <div class="poder-chips">
+    {{#each ficha.chips as |chip|}}<span class="poder-chip">{{chip}}</span>{{/each}}
+  </div>
+  {{/if}}
+  {{#if ficha.execucaoTexto}}<p class="poder-execucao">{{ficha.execucaoTexto}}</p>{{/if}}
+  {{#if ficha.preRequisitos.length}}
+  <div class="poder-pre-bloco">
+    <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
+    <ul class="poder-pre-lista">
+      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}{{pre.texto}}</li>{{/each}}
+    </ul>
+  </div>
+  {{/if}}
+
+  {{#if ficha.escolha.pendente}}<p class="aviso" role="alert">Escolha pendente: {{ficha.escolhaTexto}}. Sem escolha, nenhum efeito novo entra.</p>{{/if}}
+
+  {{#if ficha.gruposEfeitos.length}}
+  {{#each ficha.gruposEfeitos as |grupo|}}
+  <h4 class="poder-grupo-titulo">{{grupo.titulo}} ({{grupo.efeitos.length}})</h4>
+  <ul class="item-lista-efeitos">
+    {{#each grupo.efeitos as |e|}}
+    <li class="item-linha-efeito{{#if grupo.esmaecido}} esmaecido{{/if}}">
+      <span class="item-linha-nome">Nv {{e.nivel}} — {{e.nome}}</span>
+      <span class="item-linha-detalhe">{{e.estado}}{{#if e.detalhe}} · {{e.detalhe}}{{/if}}</span>
+    </li>
+    {{/each}}
+  </ul>
+  {{/each}}
+  {{else}}
+  <p class="ajuda">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
+  {{/if}}
+
+  {{#if ficha.temActor}}
+  <div class="item-acoes poder-acoes">
+    <button type="button" data-action="escolherEfeitos">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button>
+    {{#if ficha.evolucaoPoder.podeEvoluir}}<button type="button" data-action="evoluirPoder">{{localize "SHINOBI.Item.EvoluirParaNivel"}} {{ficha.evolucaoPoder.proximoNivel}}</button>{{/if}}
+  </div>
+  {{else}}
+  <p class="ajuda">{{localize "SHINOBI.Item.PoderSemActorNota"}}</p>
+  {{/if}}
+
+  {{#if modoEditar}}
+  {{#unless ficha.catalogo}}
+  <div class="item-grade poder-editar">
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Alcance"}}</span>
       <input name="system.alcance" type="text" value="{{system.alcance}}" />
     </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Elemento"}}</span>
+      <select name="system.naturezaId">{{#each ficha.naturezaOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
   </div>
-  <h3>{{localize "SHINOBI.Efeitos"}} ({{ficha.efeitos.length}})</h3>
-  {{#if ficha.efeitos.length}}
-  <ul class="item-lista-efeitos">
-    {{#each ficha.efeitos as |e|}}
-    <li class="item-linha-efeito{{#if e.acima}} acima{{/if}}">
-      <span class="item-linha-nome">Nv {{e.nivel}} — {{e.nome}}</span>
-      <span class="item-linha-detalhe">{{e.estado}}{{#if e.fonte}} · {{e.fonte}}{{/if}}</span>
-    </li>
-    {{/each}}
-  </ul>
-  {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
-  {{/if}}
-  {{#if ficha.temActor}}
-  <div class="item-acoes">
-    <button type="button" data-action="escolherEfeitos">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button>
-  </div>
-  {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Item.PoderSemActorNota"}}</p>
+  {{/unless}}
   {{/if}}
 </section>

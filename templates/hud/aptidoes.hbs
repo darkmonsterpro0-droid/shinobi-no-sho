@@ -10,7 +10,6 @@
       {{#each aptidoes as |apt|}}
       <li class="item">
         <span class="item-nome">{{apt.name}}{{#if apt.categoria}} — {{apt.categoria}}{{/if}}{{#unless (eq apt.nivel 1)}} (Nv {{apt.nivel}}){{/unless}}</span>
-        <span class="item-custo">{{apt.fonte}}</span>
       </li>
       <li class="ajuda">{{apt.efeito}}{{#if apt.todo}} <em>{{localize "SHINOBI.NaoConsta"}}: {{apt.todo}}</em>{{/if}}</li>
       {{/each}}
@@ -21,9 +20,9 @@
       {{#each usosAptidoesCombate as |u|}}<button type="button" data-action="usarAptidaoCombate" data-aptidao="{{u.id}}">{{u.nome}}</button> {{/each}}
     </p>
     {{/if}}
-    {{#if temMiraApurada}}<p><button type="button" data-action="mirarApurada">{{localize "SHINOBI.Hud.MiraApurada"}}</button></p>{{/if}}
+    {{#if temMiraApurada}}<p><button type="button" data-action="mirarApurada" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}">{{localize "SHINOBI.Hud.MiraApurada"}} <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}</span></button></p>{{/if}}
     {{#if temDiligente}}<p><button type="button" data-action="refazerIniciativa">{{localize "SHINOBI.Hud.RefazerIniciativa"}}</button></p>{{/if}}
-    {{#if temMobilidade}}<p><button type="button" data-action="cambalhota">{{localize "SHINOBI.Hud.Cambalhota"}}</button></p>{{/if}}
+    {{#if temMobilidade}}<p><button type="button" data-action="cambalhota" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}">{{localize "SHINOBI.Hud.Cambalhota"}} <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}</span></button></p>{{/if}}
     <p class="ajuda">{{localize "SHINOBI.Hud.AptidoesNota"}}</p>
 </section>
 {{/if}}

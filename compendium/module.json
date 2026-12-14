@@ -8,8 +8,8 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Compêndio do Shinobi no Sho para Foundry VTT v14 — os 28 compêndios do sistema (320 entradas, sem pastas internas), organizados na hierarquia LIVROS: uma pasta por livro (Livro Básico, Guia Avançado, Livro de Hijutsus 4.1.b, Hijutsus Vol. 2) e, dentro de cada livro, categorias (Hijutsus, Poderes Comuns, Aptidões, Equipamentos, Invocações, Kugutsu) sem misturar conteúdo entre livros e sem duplicação. Revisões do Guia Avançado ficam como entrada única atualizada no livro de origem. Packs em LevelDB (formato do Foundry v11+), itens soltos dentro de cada pack — organização só pela hierarquia LIVROS da barra lateral. Requer o sistema Shinobi no Sho v2.27.0 ou superior (o módulo sozinho não joga: os tipos de documento vivem no sistema). Atualizações do compêndio saem por aqui, sem reinstalar o sistema.",
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/compendium-v1.2.0/shinobi-no-sho-compendium-v1.2.0.zip",
+  "description": "Compêndio do Shinobi no Sho para Foundry VTT v14 — os 28 compêndios do sistema (641 entradas, sem pastas internas), organizados na hierarquia LIVROS: uma pasta por livro (Livro Básico, Guia Avançado, Livro de Hijutsus 4.1.b, Hijutsus Vol. 2) e, dentro de cada livro, categorias (Hijutsus, Poderes Comuns, Aptidões, Equipamentos, Invocações, Kugutsu) sem misturar conteúdo entre livros e sem duplicação. Revisões do Guia Avançado ficam como entrada única atualizada no livro de origem. Packs em LevelDB (formato do Foundry v11+), itens soltos dentro de cada pack — organização só pela hierarquia LIVROS da barra lateral. Requer o sistema Shinobi no Sho v2.27.0 ou superior (o módulo sozinho não joga: os tipos de documento vivem no sistema). Atualizações do compêndio saem por aqui, sem reinstalar o sistema.",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/compendium-v1.4.0/shinobi-no-sho-compendium-v1.4.0.zip",
   "id": "shinobi-no-sho-compendium",
   "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
   "packFolders": [
@@ -366,5 +366,5 @@
   ],
   "title": "Shinobi no Sho — Compêndio",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "1.2.0"
+  "version": "1.4.0"
 }

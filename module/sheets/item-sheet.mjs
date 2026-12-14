@@ -26,15 +26,23 @@
 import {
   armaTabelaPorNome, armaduraLbPorNome, EQUIPAMENTOS_ESPECIAIS,
   armaFogoPorId, ferramentaPorId, dispositivoKugutsuPorId, custoSlotDispositivo,
-  aptidaoPorId, aptidaoPorNome, textoPreRequisitos,
-  PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, PERITO_BONUS,
-  poderComumPorId, efeitoComumPorId, custoChakraEfeito, rankPorNivel,
+  detalheAptidaoItem, aptidaoIdConhecido, textoPreRequisitos,
+  checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro,
+  PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, resolverEscolhaAptidao, PERITO_BONUS,
+  poderComumPorId, efeitoComumPorId, custoChakraEfeito,
+  resumoPoderComum, resumoEfeitoComum,
+  basicoPorId, idBasicoItem, naturezaItemPoder, nomeElemento,
+  nivelCompradoValido, nivelUsadoValido, hijutsuPorId, idHijutsuItem,
+  claIdDoAtor, claNomeDoAtor, estadoEscolhaPoderComum, efeitosEscolhidosItem,
+  estadoEscolhaHijutsu, custoPPHijutsu,
   JUTSUS_BASICOS, HIJUTSU_DETALHES, ESPECIES_KUCHIYOSE,
   RECURSOS_ESPECIAIS, efeitosDoItemHijutsu, efeitosDeCla,
-  chaveCla, EMBLEMA_CLA, PARES_MANGEKYOU, parMangekyouPorId
+  chaveCla, EMBLEMA_CLA, PARES_MANGEKYOU, parMangekyouPorId,
+  aptidaoPorId, temAptidaoRestritaId, TECNICAS_MANGEKYOU, tecnicasDoParMangekyou,
+  efeitoRestritoPorOrigem, claPorId, tipoContainerCla
 } from "../config.mjs";
 import { resolverSubtipoItem, iconeReservaSubtipo, CATEGORIAS_ARMA } from "../item-subtipo.mjs";
-import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
+import { abrirDialogoEditarPoder, abrirDialogoEscolherEfeitosHijutsu } from "../dialogo-poder.mjs";
 import { updatePositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -59,6 +67,120 @@ const opcoes = (valores, atual) => {
 };
 const juntar = (partes) => partes.filter((p) => texto(p)).join(" · ");
 
+/** v2.45.3 — Resumo do que a aptidão faz (pedido do Ricardo): 1–3
+ * frases derivadas do efeito/descrição catalogados (texto do livro
+ * já resumido no catálogo — nada inventado). Ex.: Diligente "+3 nos
+ * testes de Iniciativa. 1×/cena: rola de novo…" inteiro, por ser
+ * curto. Texto longo: primeiras frases até ~300 caracteres; o
+ * completo fica recolhível na ficha. */
+export function resumoAptidao(textoCompleto) {
+  const t = texto(textoCompleto).replace(/<[^>]*>/g, "").replace(/\s+/g, " ");
+  if (!t) return "";
+  if (t.length <= 320) return t;
+  const frases = t.match(/[^.!?]+[.!?]+/g) ?? [t];
+  let resumo = "";
+  for (const f of frases.slice(0, 3)) {
+    if (resumo && (resumo + f).length > 320) break;
+    resumo += f;
+  }
+  return resumo.trim() || t.slice(0, 320).trim();
+}
+
+/** v2.54.0 — Ficha refinada de poderes (mesma linguagem da aptidão
+ * v2.48.0): resumo em destaque, chips, linha de execução, gate
+ * ✓/✗/? sem bloquear, efeitos agrupados por estado. PP e página
+ * fora da ficha (conta interna preservada, só não exibe). */
+const SUBTIPOS_PODER = ["poder", "efeito", "efeito-restrito", "hijutsu", "jutsu-basico"];
+
+/** Linha de pré-requisito: ok true/false, null = manual (?), sem
+ * ator = só texto (padrão da aptidão). Nunca bloqueia. */
+const linhaGate = (textoGate, ok, temActor) => ({
+  texto: textoGate,
+  estado: !temActor ? "" : ok === null ? "manual" : ok ? "ok" : "falta",
+  marca: !temActor ? "" : ok === null ? "?" : ok ? "✓" : "✗"
+});
+
+function atributoAtor(actor, id) {
+  if (!actor) return null;
+  if (typeof actor._contextoPreRequisitos === "function") {
+    const v = actor._contextoPreRequisitos()?.atributos?.[id];
+    if (typeof v === "number") return v;
+  }
+  if (typeof actor.atributo === "function") {
+    const v = actor.atributo(id);
+    if (typeof v === "number") return v;
+  }
+  const bruto = actor.system?.atributos?.[id];
+  const v = typeof bruto === "number" ? bruto : bruto?.valor;
+  return typeof v === "number" ? v : null;
+}
+
+const normNomeGate = (s) => texto(s).normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase();
+
+/** Aptidão geral/shinobi/técnica pelo nome (Ninja Médico, Fascinar…)
+ * não tem id no catálogo em código — posse é pelo item talento,
+ * mesmo caminho de documents.temTalento. */
+function temAptidaoNome(actor, nome) {
+  if (!actor) return null;
+  if (typeof actor.temTalento === "function") return !!actor.temTalento(nome);
+  const alvo = normNomeGate(nome);
+  return [...(actor.items ?? [])].some((i) => i.type === "talento"
+    && normNomeGate(i.name) === alvo);
+}
+
+/** Gate do poder comum (só os 4 com pré-requisito no catálogo). */
+function gatesPoderComum(poderId, actor) {
+  const temActor = !!actor;
+  const atributo = (id, nome, valor) => {
+    const atual = atributoAtor(actor, id);
+    return linhaGate(`${nome} ${valor}`, atual === null ? null : atual >= valor, temActor);
+  };
+  const aptidao = (nome) => linhaGate(`Aptidão ${nome}`, temAptidaoNome(actor, nome), temActor);
+  switch (poderId) {
+    case "fuuinjutsu": return [atributo("int", "Inteligência", 6)];
+    case "iryou": return [aptidao("Ninja Médico"), atributo("esp", "Espírito", 6)];
+    case "rasengan": return [atributo("esp", "Espírito", 8)];
+    case "magen": return [atributo("int", "Inteligência", 6),
+      aptidao("Fascinar"), aptidao("Miragem"), aptidao("Ilusão Profunda")];
+    default: return [];
+  }
+}
+
+/** Linha de execução: ação · selos · alcance/alvo · duração · chakra. */
+function execucaoTexto({ acao = "", selos = null, alcance = "", alvo = "", duracao = "", chakra = "" } = {}) {
+  return juntar([
+    texto(acao),
+    selos === true ? "selos de mão" : selos === false ? "sem selos" : "",
+    texto(alcance) ? `alcance ${texto(alcance)}` : "",
+    texto(alvo) && texto(alvo) !== "—" ? `alvo ${texto(alvo)}` : "",
+    texto(duracao) ? `duração ${texto(duracao)}` : "",
+    texto(chakra)
+  ]);
+}
+
+/** Agrupa linhas de efeito por estado: disponíveis/escolhidos,
+ * pendente, próximo desbloqueio (menor nível acima, esmaecido) e
+ * níveis seguintes. `grupo` de cada linha: "dentro" | "pendente" |
+ * "acima". Grupos vazios somem. */
+function agruparEfeitos(linhas, { tituloDentro, tituloPendente = "Escolha pendente" } = {}) {
+  const grupos = [];
+  const dentro = linhas.filter((l) => l.grupo === "dentro");
+  const pendente = linhas.filter((l) => l.grupo === "pendente");
+  const acima = linhas.filter((l) => l.grupo === "acima")
+    .sort((a, b) => (a.nivel ?? 99) - (b.nivel ?? 99));
+  if (dentro.length) grupos.push({ titulo: tituloDentro, efeitos: dentro, esmaecido: false });
+  if (pendente.length) grupos.push({ titulo: tituloPendente, efeitos: pendente, esmaecido: false });
+  if (acima.length) {
+    const proximoNivel = acima[0].nivel;
+    const proximo = acima.filter((l) => l.nivel === proximoNivel);
+    const seguintes = acima.filter((l) => l.nivel !== proximoNivel);
+    grupos.push({ titulo: `Próximo desbloqueio — Nv ${proximoNivel}`, efeitos: proximo, esmaecido: true });
+    if (seguintes.length) grupos.push({ titulo: "Níveis seguintes", efeitos: seguintes, esmaecido: true });
+  }
+  return grupos;
+}
+
 /** v2.45.0 — Configuração do Mangekyou na ficha da aptidão: par de
  * técnicas escolhido (LB p. 183), gravado no ator
  * (system.claHijutsu.parMangekyou). Sem ator, só leitura da regra. */
@@ -68,12 +190,14 @@ function configMangekyou(actor) {
     parAtual: atual,
     parNome: parMangekyouPorId(atual)?.nome ?? "",
     temActor: !!actor,
-    opcoes: opcoes([{ valor: "", rotulo: "— escolher o par (LB p. 183) —" },
+    opcoes: opcoes([{ valor: "", rotulo: "— escolher o par —" },
       ...PARES_MANGEKYOU.map((p) => ({ valor: p.id, rotulo: p.nome }))], atual)
   };
 }
+// v2.46.0 — identidade manda; nome só legado sem id (efeito restrito
+// aberto pelo catálogo traz o id do efeito, sem item).
 const ehMangekyou = (id, nome) => id === "mangekyouSharingan"
-  || id === "eienNoMangekyouSharingan" || /mangekyou/i.test(nome ?? "");
+  || id === "eienNoMangekyouSharingan" || (!id && /mangekyou/i.test(nome ?? ""));
 /** Listener do seletor do par (ficha de item e de efeito). */
 function ligarSeletorParMangekyou(sheet, actor) {
   for (const seletor of sheet.element?.querySelectorAll("[data-par-mangekyou]") ?? []) {
@@ -96,9 +220,31 @@ const CADEIA_SHARINGAN = ["sharinganNv1", "nidanSharingan", "sandanSharingan", "
  * escolhidos do poder, invocações vinculadas, PP); sem ator, a ficha
  * mostra só o catálogo/item (compêndio ou item solto no mundo).
  */
-export function contextoFichaItem(item, { actor = null, editavel = true } = {}) {
+export function contextoFichaItem(item, { actor = null, editavel = true, modo = null } = {}) {
   const sys = item?.system ?? {};
   const subtipo = resolverSubtipoItem(item);
+  // v2.55.0 — técnica restrita arrastável: mesma ficha somente
+  // leitura do efeito do container (resumo/gate/Usar), identidade
+  // por (origemTipo, origemId, efeitoRestritoId).
+  if (subtipo === "efeito-restrito") {
+    const origemTipo = texto(sys.origemTipo) || "hijutsu";
+    const origemId = texto(sys.origemId);
+    const efeito = efeitoRestritoPorOrigem(origemTipo, origemId, texto(sys.efeitoRestritoId));
+    const origemNome = origemTipo === "cla"
+      ? (claPorId(origemId)?.nome ?? origemId)
+      : (hijutsuPorId(origemId)?.nome ?? origemId);
+    if (efeito) {
+      const ctx = contextoEfeitoRestrito(efeito, { actor, origemTipo, origemNome });
+      ctx.item = item;
+      ctx.nomeItem = item?.name ?? efeito.nome;
+      ctx.imgItem = texto(item?.img) || ctx.imgItem;
+      ctx.system = sys;
+      ctx.editavel = editavel;
+      ctx.modoEditar = false;
+      ctx.modoJogar = true;
+      return ctx;
+    }
+  }
   const ficha = {};
   const referencia = [];
   let subtitulo = "";
@@ -210,60 +356,121 @@ export function contextoFichaItem(item, { actor = null, editavel = true } = {}) 
   }
 
   if (subtipo === "aptidao" || subtipo === "aptidao-restrita") {
-    const det = aptidaoPorId(texto(sys.aptidaoId)) ?? aptidaoPorNome(item.name);
+    const det = detalheAptidaoItem(item);
+    // v2.46.0 — id desconhecido avisa na ficha (sem página/custo).
+    ficha.identidadeDesconhecida = texto(sys.aptidaoId) && !aptidaoIdConhecido(texto(sys.aptidaoId))
+      ? texto(sys.aptidaoId) : "";
     ficha.catalogo = det;
     ficha.categoriaLivro = det?.categoria ?? (subtipo === "aptidao-restrita" ? "Restrita" : "");
-    // A categoria do livro vem do catálogo (somente leitura); o campo
-    // `tipo` do item só distingue comum × restrita (subtipo da ficha).
-    ficha.tipoOpcoes = opcoes(["Combate", "Restrita"], texto(sys.tipo));
-    // Sem pré-requisito no catálogo = "nenhum" somente leitura (não
-    // cai no campo editável com texto velho do pack — ex.: o
-    // "Espírito 6" que a Resistência Maior carregava, corrigido no
-    // bloco 3; LB p. 76 não dá pré-requisito a ela).
-    ficha.preRequisitosCatalogo = det ? (textoPreRequisitos(det.preRequisitos) || "nenhum") : "";
-    // v2.41.0 bloco 3 — genéricas com escolha (Perito/Resistência
-    // Maior/Perícia Inata, LB p. 57, 76): a escolha é um seletor de
-    // perícia/atributo gravado em system.categoria (o mesmo campo da
-    // categoria escolhida das demais genéricas), com o estado do
-    // benefício. Categoria do compêndio ("Gerais") não é escolha —
-    // o seletor nasce em "— escolher —".
-    const generica = escolhaAptidaoGenerica(item);
-    if (generica) {
-      const lista = generica.escolha === "pericia"
-        ? PERICIAS.filter((p) => !p.somenteInvocacao)
-        : ATRIBUTOS;
-      ficha.escolhaGenerica = {
-        aptidaoId: generica.aptidaoId,
-        tipo: generica.escolha,
-        opcoes: opcoes(
-          [{ valor: "", rotulo: "— escolher —" }, ...lista.map((e) => e.nome)],
-          generica.escolhaNome),
-        estado: !generica.escolhaId
-          ? (generica.escolha === "pericia"
-            ? "Sem perícia escolhida — o benefício não é aplicado. Escolha acima (LB p. 76)."
-            : "Sem atributo escolhido — a re-rolagem não é oferecida. Escolha acima (LB p. 76).")
-          : generica.aptidaoId === "perito"
-            ? `+${PERITO_BONUS} de precisão nos testes de ${generica.escolhaNome} — já somado no total da Principal e nas rolagens (LB p. 76).`
-            : generica.aptidaoId === "resistenciaMaior"
-              ? `Refazer um teste de resistência de ${generica.escolhaNome} recém-realizado, aceitando a segunda rolagem (sem falha crítica no primeiro) — botão no chat após rolar ${generica.escolhaNome} (LB p. 76).`
-              : `Refazer um teste de ${generica.escolhaNome} recém-realizado, aceitando a segunda rolagem (sem falha crítica no primeiro) — re-rolagem ainda manual (LB p. 76).`
+    // A categoria do livro vem do catálogo (somente leitura);
+    // comum × restrita é o booleano `restrita` (subtipo da ficha).
+    // v2.48.0 — pré-requisitos com estado ✓/✗ por item (contexto do
+    // ator dono; sem ator, só texto), sem bloquear. Sem pré-requisito
+    // a linha some (não cai no campo editável com texto velho do pack
+    // — ex.: o "Espírito 6" que a Resistência Maior carregava).
+    ficha.preRequisitosCatalogo = det ? textoPreRequisitos(det.preRequisitos) : "";
+    ficha.preRequisitos = [];
+    if (det) {
+      const ctxPre = actor && typeof actor._contextoPreRequisitos === "function"
+        ? actor._contextoPreRequisitos() : null;
+      const linhaPre = (req, prefixo = "") => {
+        const res = ctxPre ? checarPreRequisito(req, ctxPre) : null;
+        return {
+          texto: `${prefixo}${textoPreRequisito(req)}`,
+          estado: !res ? "" : res.manual ? "manual" : res.ok ? "ok" : "falta",
+          marca: !res ? "" : res.manual ? "?" : res.ok ? "✓" : "✗"
+        };
       };
+      if (det.id === "guerreiro") {
+        // Pré-requisito depende da categoria escolhida (GAS p. 27).
+        const escG = resolverEscolhaAptidao(item);
+        const exigido = preRequisitoGuerreiro(escG?.valor ?? "");
+        ficha.preRequisitos.push(exigido === null
+          ? { texto: "For ou Des 8 (Leves) ou 10 (demais) — depende da categoria", estado: "manual", marca: ctxPre ? "?" : "" }
+          : {
+              texto: `For ou Des ${exigido} (${escG.nome})`,
+              estado: !ctxPre ? "" : Math.max(ctxPre.atributos?.for ?? 0, ctxPre.atributos?.des ?? 0) >= exigido ? "ok" : "falta",
+              marca: !ctxPre ? "" : Math.max(ctxPre.atributos?.for ?? 0, ctxPre.atributos?.des ?? 0) >= exigido ? "✓" : "✗"
+            });
+      } else {
+        for (const req of det.preRequisitos ?? []) ficha.preRequisitos.push(linhaPre(req));
+      }
+      if (det.nivel2) for (const req of det.nivel2.preRequisitos ?? []) ficha.preRequisitos.push(linhaPre(req, "Nível 2: "));
+      if (det.nivel3) for (const req of det.nivel3.preRequisitos ?? []) ficha.preRequisitos.push(linhaPre(req, "Nível 3: "));
+    }
+    // v2.47.0 — escolha estruturada (todas que escolhem): seletor com
+    // opções do catálogo gravando system.escolha {tipo, valor=id};
+    // pendente avisa sem bloquear; texto legado preservado à vista.
+    const escolha = resolverEscolhaAptidao(item,
+      { parMangekyou: actor?.system?.claHijutsu?.parMangekyou ?? "" });
+    if (escolha && escolha.tipo !== "parMangekyou") {
+      const generica = escolhaAptidaoGenerica(item);
+      ficha.escolha = {
+        aptidaoId: escolha.aptidaoId, tipo: escolha.tipo, rotulo: escolha.rotulo,
+        valor: escolha.valor, nome: escolha.nome, pendente: escolha.pendente,
+        textoLegado: escolha.textoLegado,
+        opcoes: opcoes([{ valor: "", rotulo: "— escolher —" },
+          ...escolha.opcoes.map((o) => ({ valor: o.valor, rotulo: o.nome }))], escolha.valor),
+        estado: escolha.pendente
+          ? `Escolha pendente — sem bônus até escolher.${escolha.textoLegado ? ` Texto antigo preservado: "${escolha.textoLegado}".` : ""}`
+          : generica?.aptidaoId === "perito"
+            ? `+${PERITO_BONUS} de precisão nos testes de ${escolha.nome} — já somado no total da Principal e nas rolagens.`
+            : generica?.aptidaoId === "resistenciaMaior"
+              ? `Refazer um teste de resistência de ${escolha.nome} recém-realizado, aceitando a segunda rolagem (sem falha crítica no primeiro) — botão no chat após rolar ${escolha.nome}.`
+              : generica?.aptidaoId === "periciaInata"
+                ? `Refazer um teste de ${escolha.nome} recém-realizado, aceitando a segunda rolagem (sem falha crítica no primeiro) — re-rolagem ainda manual.`
+                : ""
+      };
+      // Compat: testes/templates antigos liam escolhaGenerica.
+      if (generica) ficha.escolhaGenerica = ficha.escolha;
     }
     ficha.nivel2Texto = det?.nivel2 ? textoPreRequisitos(det.nivel2.preRequisitos) : "";
     ficha.evolutiva = !!(det?.nivel2 || det?.nivel3);
+    // v2.48.0 — evolução como ação no Editar (não número livre):
+    // nível atual/máximo do catálogo; evoluir cobra +2 na conta
+    // interna (custo não aparece na ficha).
+    const nivelAtual = Math.max(1, sys.nivel ?? 1);
+    const nivelMaximo = det?.nivel3 ? 3 : det?.nivel2 ? 2 : 1;
+    ficha.evolucao = ficha.evolutiva
+      ? { nivelAtual, nivelMaximo, podeEvoluir: nivelAtual < nivelMaximo, proximoNivel: nivelAtual + 1 }
+      : null;
+    // v2.48.0 — botão Usar + estado na ficha, mesmo fluxo do HUD
+    // (documents.usarAptidaoCombate / refazerIniciativaDiligente).
+    // Só com ator dono; sem ator (compêndio/mundo) não há uso.
+    if (actor && det) {
+      const USOS_FICHA = {
+        ataqueEmMovimento: {}, dePe: { flagCena: "dePeUsado" }, rolamento: {},
+        retiradaRapida: { flagCena: "retiradaRapidaUsado" },
+        trespassar: { flagRodada: "trespassarRodada" },
+        oportunistaNv2: {}, diligenteNv2: {},
+        diligente: { flagCena: "diligenteUsado", rotulo: "Refazer Iniciativa" }
+      };
+      const uso = USOS_FICHA[det.id];
+      if (uso) {
+        const flag = (nome) => actor.flags?.["shinobi-no-sho"]?.[nome] ?? null;
+        let estadoTexto = "";
+        let disponivel = true;
+        if (uso.flagCena) {
+          disponivel = !flag(uso.flagCena);
+          estadoTexto = disponivel ? "1×/cena — disponível" : "1×/cena — já usada nesta cena";
+        } else if (uso.flagRodada) {
+          const rodada = globalThis.game?.combat?.round ?? null;
+          disponivel = rodada === null || flag(uso.flagRodada) !== rodada;
+          estadoTexto = disponivel ? "1×/rodada — disponível" : "1×/rodada — já usada nesta rodada";
+        }
+        ficha.uso = { id: det.id, rotulo: uso.rotulo ?? "Usar", estadoTexto, disponivel };
+      }
+    }
     if (ehMangekyou(texto(sys.aptidaoId), item.name)) ficha.mangekyou = configMangekyou(actor);
-    ficha.custoPP = sys.gratuita ? 0 : 2;
-    ficha.custoPPTooltip = sys.gratuita
-      ? "Uma das 3 aptidões gratuitas da criação (LB p. 20). A conta de PP da ficha é pelo total de aptidões (3 gratuitas; demais 2 PP — LB p. 56), não por esta marcação."
-      : "2 PP por aptidão além das 3 gratuitas da criação (LB p. 20, 56). A conta de PP da ficha é pelo total de aptidões.";
-    const fonte = texto(sys.fonte) || det?.fonte || "";
-    subtitulo = juntar([
-      subtipo === "aptidao-restrita" ? `Aptidão ${texto(sys.tipo) || "Restrita"}` : `Aptidão de ${ficha.categoriaLivro || texto(sys.tipo) || "Combate"}`,
-      fonte,
-      sys.gratuita ? "gratuita da criação" : "2 PP"
-    ]);
-    refCatalogo(sys.aptidaoId, det?.fonte);
-    ref("Não consta", sys.todo || det?.todo);
+    // v2.45.3 — custo fora da ficha da aptidão (Ricardo: custo é
+    // sempre 2, evolução +2; conta interna de PP preservada, só não
+    // exibe). v2.45.2 — sem citação de página na UI.
+    // v2.48.0 — categoria só no chip (subtítulo não duplica).
+    subtitulo = subtipo === "aptidao-restrita" ? "Aptidão restrita" : "Aptidão";
+    ficha.descricaoCatalogo = texto(det?.efeito);
+    // v2.48.0 — resumo curado do catálogo quando existe (Combate);
+    // sem ele, truncamento do efeito/descrição como antes.
+    ficha.resumo = texto(det?.resumo) || resumoAptidao(ficha.descricaoCatalogo || sys.descricao);
   }
 
   if (subtipo === "poder") {
@@ -271,35 +478,83 @@ export function contextoFichaItem(item, { actor = null, editavel = true } = {}) 
     ficha.catalogo = poder;
     ficha.modelo = poder?.modelo ?? "";
     ficha.modeloRotulo = ficha.modelo === "tecnicas-ganhas"
-      ? "Técnicas ganhas por nível (LB p. 85)" : "Efeitos escolhidos (1 por nível, LB p. 92)";
-    ficha.custoPP = sys.nivel ?? 1;
+      ? "Técnicas ganhas por nível" : "Efeitos escolhidos (1 por nível)";
+    // PP é conta interna (nível comprado) — fora da ficha, como o
+    // custo da aptidão; o campo fica p/ compatibilidade de testes.
+    ficha.custoPP = nivelCompradoValido(item);
+    ficha.nivelComprado = ficha.custoPP;
+    ficha.identidadeDesconhecida = texto(sys.poderId) && !poder ? texto(sys.poderId) : "";
+    ficha.naturezaNome = nomeElemento(naturezaItemPoder(item));
+    ficha.naturezaOpcoes = opcoes(
+      [{ valor: "", rotulo: "—" },
+       { valor: "doton", rotulo: "Doton" }, { valor: "fuuton", rotulo: "Fuuton" },
+       { valor: "katon", rotulo: "Katon" }, { valor: "raiton", rotulo: "Raiton" },
+       { valor: "suiton", rotulo: "Suiton" }, { valor: "ninpou", rotulo: "Ninpou" }],
+      naturezaItemPoder(item));
+    ficha.resumo = resumoPoderComum(texto(sys.poderId))
+      || resumoAptidao(poder?.descricao || sys.descricao);
+    ficha.descricaoCatalogo = texto(poder?.descricao);
+    ficha.chips = [ficha.naturezaNome, poder?.tipo ?? "", `Nv ${ficha.nivelComprado}`,
+      poder ? ficha.modeloRotulo : ""].filter(Boolean);
+    ficha.execucaoTexto = execucaoTexto({
+      alcance: poder?.alcance || sys.alcance,
+      alvo: poder?.tamanho && poder.tamanho !== "—" ? `tamanho ${poder.tamanho}` : ""
+    });
+    ficha.preRequisitos = gatesPoderComum(texto(sys.poderId), actor);
+    ficha.evolucaoPoder = actor && poder
+      ? { podeEvoluir: ficha.nivelComprado < 10, proximoNivel: ficha.nivelComprado + 1 } : null;
     const grupo = actor && typeof actor.gruposPoderes === "function"
       ? actor.gruposPoderes().find((g) => g.poderId === texto(sys.poderId)) : null;
-    const escolhidos = new Set((grupo?.efeitos ?? []).map((e) => e.system?.efeitoId ?? ""));
+    ficha.escolha = estadoEscolhaPoderComum(texto(sys.poderId), {
+      nivel: ficha.nivelComprado, escolhidos: efeitosEscolhidosItem(item),
+      efeitosItems: grupo?.efeitos ?? [] });
+    ficha.escolhaTexto = ficha.modelo === "tecnicas-ganhas"
+      ? `${ficha.escolha.porNivel.length} técnica(s) ganha(s) por nível`
+      : `${ficha.escolha.escolhidos.length} de ${ficha.nivelComprado} escolha(s)${ficha.escolha.faltam ? ` — pendente: faltam ${ficha.escolha.faltam}` : ""}${ficha.escolha.excedentes ? ` — excedente de ${ficha.escolha.excedentes}` : ""}`;
+    const escolhidosIds = new Set(ficha.escolha.escolhidos);
+    const porNivelIds = new Set(ficha.escolha.porNivel);
     ficha.efeitos = (poder?.efeitos ?? []).map((e) => {
-      const acima = (e.nivel ?? 1) > (sys.nivel ?? 1);
+      const acima = (e.nivel ?? 1) > ficha.nivelComprado;
+      const chakra = custoChakraEfeito(e, e.nivel ?? 1);
       const estado = ficha.modelo === "tecnicas-ganhas"
-        ? (acima ? "bloqueada" : "ganha por nível")
-        : escolhidos.has(e.id) ? "escolhido" : acima ? "acima do nível" : "disponível";
-      return { id: e.id, nome: e.nome, nivel: e.nivel, fonte: e.fonte ?? "", estado, acima };
+        ? (acima ? "acima do nível" : porNivelIds.has(e.id) ? "ganha por nível" : "substituída por nível maior")
+        : escolhidosIds.has(e.id) ? "escolhido" : acima ? "acima do nível" : "disponível";
+      return { id: e.id, nome: e.nome, nivel: e.nivel, estado, acima,
+        grupo: acima ? "acima"
+          : ficha.modelo === "tecnicas-ganhas" && !porNivelIds.has(e.id) ? "pendente"
+          : "dentro",
+        detalhe: juntar([texto(e.acao),
+          chakra === null ? "chakra variável (ver texto)" : `${chakra} chakra`,
+          e.selos ? "selos de mão" : "sem selos"]) };
+    });
+    ficha.gruposEfeitos = agruparEfeitos(ficha.efeitos, {
+      tituloDentro: ficha.modelo === "tecnicas-ganhas"
+        ? (texto(sys.poderId) === "rasengan" ? "Técnica atual" : "Técnicas ganhas")
+        : ficha.escolha.faltam ? `Disponíveis — escolha pendente (faltam ${ficha.escolha.faltam})`
+        : "Escolhidos e disponíveis",
+      tituloPendente: "Substituída por nível maior"
     });
     ficha.temActor = !!actor;
-    subtitulo = juntar(["Poder", texto(sys.elemento), poder?.fonte ?? "LB p. 84", `${ficha.custoPP} PP`]);
-    ref("Fonte", poder?.fonte);
-    ref("Pré-requisito do poder", poder?.prerequisito);
-    refCatalogo(sys.poderId, poder?.fonte);
+    subtitulo = "Poder comum";
   }
 
   if (subtipo === "efeito" || subtipo === "jutsu-basico") {
     const efeito = subtipo === "efeito" ? efeitoComumPorId(texto(sys.efeitoId)) : null;
     const poder = efeito ? poderComumPorId(efeito.poderId) : null;
-    const basico = JUTSUS_BASICOS.find((j) => j.nome === item.name) ?? null;
-    ficha.catalogo = efeito;
+    const basico = subtipo === "jutsu-basico" ? basicoPorId(idBasicoItem(item)) : null;
+    ficha.catalogo = efeito ?? basico;
+    ficha.identidadeDesconhecida = subtipo === "efeito" && texto(sys.efeitoId) && !efeito
+      ? texto(sys.efeitoId)
+      : texto(sys.basicoId) && !basico ? texto(sys.basicoId) : "";
+    ficha.naturezaNome = nomeElemento(naturezaItemPoder(item));
+    ficha.naturezaOpcoes = opcoes(
+      [{ valor: "", rotulo: "—" },
+       { valor: "doton", rotulo: "Doton" }, { valor: "fuuton", rotulo: "Fuuton" },
+       { valor: "katon", rotulo: "Katon" }, { valor: "raiton", rotulo: "Raiton" },
+       { valor: "suiton", rotulo: "Suiton" }, { valor: "ninpou", rotulo: "Ninpou" }],
+      naturezaItemPoder(item));
     ficha.poderNome = poder ? poder.nome.replace(/\s*\(.*\)$/, "") : "";
     ficha.rankOpcoes = opcoes(["E", "D", "C", "B", "A", "S"], texto(sys.rank));
-    ficha.elementoOpcoes = opcoes(
-      [{ valor: "", rotulo: "—" }, "Doton", "Fuuton", "Katon", "Raiton", "Suiton", "Ninpou"],
-      texto(sys.elemento));
     ficha.testeOpcoes = opcoes([
       { valor: "cc", rotulo: "CC — corpo-a-corpo / toque" },
       { valor: "cd", rotulo: "CD — à distância" },
@@ -311,79 +566,153 @@ export function contextoFichaItem(item, { actor = null, editavel = true } = {}) 
       { valor: "ninpou", rotulo: "ninpou — (Esp÷2) + nível" },
       { valor: "fixo", rotulo: "fixo" }
     ], texto(sys.danoBaseTipo) || "ninpou");
-    const nivelUsado = sys.nivelUsado ?? 1;
+    const nivelUsado = sys.nivelComprado || efeito?.nivel || 1;
+    ficha.nivelUsado = nivelUsado;
     ficha.custoChakraEfetivo = efeito ? custoChakraEfeito(efeito, nivelUsado)
+      : basico ? basico.custoChakra
       : (sys.custoChakra > 0 ? sys.custoChakra : nivelUsado);
+    ficha.chakraTexto = ficha.custoChakraEfetivo === null
+      ? "chakra variável (ver texto)" : `${ficha.custoChakraEfetivo} chakra`;
     ficha.custoChakraTooltip = efeito
       ? (efeito.custo == null
-        ? `Regra geral: custo = nível usado (${nivelUsado}) — LB p. 84–86.`
-        : `Custo próprio do efeito no catálogo (${efeito.fonte}); o campo Custo de Chakra do item só vale fora do catálogo.`)
+        ? `Regra geral: custo = nível usado (${nivelUsado}).`
+        : "Custo próprio do efeito no catálogo; o campo Custo de Chakra do item só vale fora do catálogo.")
       : (sys.custoChakra > 0
-        ? "Custo explícito do item (técnica com custo próprio — LB p. 84–86)."
-        : `Regra geral: custo = nível usado (${nivelUsado}) — LB p. 84–86. Preencha o custo explícito só se a técnica tiver custo próprio.`);
+        ? "Custo explícito do item (técnica com custo próprio)."
+        : `Regra geral: custo = nível usado (${nivelUsado}). Preencha o custo explícito só se a técnica tiver custo próprio.`);
     ficha.alvo = efeito?.alvo ?? "";
     ficha.evolucao = efeito?.evolucao ?? "";
     ficha.temActor = !!actor;
-    subtitulo = subtipo === "efeito"
-      ? juntar([`${ficha.poderNome} Nv ${efeito?.nivel ?? nivelUsado}`.trim(),
-          texto(sys.rank) ? `Rank ${texto(sys.rank)}` : "", efeito?.fonte ?? ""])
-      : juntar([basico ? "Jutsu básico" : "Técnica", basico ? "grátis" : "",
-          texto(sys.rank) ? `Rank ${texto(sys.rank)}` : "",
-          basico ? "LB p. 123–125" : ""]);
-    ref("Fonte", efeito?.fonte ?? (basico ? "LB p. 123–125" : ""));
-    ref("Rank (referência)", texto(sys.rank) ? `${texto(sys.rank)} — tabela de referência, não pré-requisito (LB p. 30); nível ${nivelUsado} é Rank ${rankPorNivel(nivelUsado)}` : "");
-    refCatalogo(sys.efeitoId, efeito?.fonte);
-    ref("Não consta", efeito?.todo);
+    if (subtipo === "efeito") {
+      ficha.resumo = resumoEfeitoComum(texto(sys.efeitoId))
+        || resumoAptidao(efeito?.descricao || sys.descricao);
+      ficha.descricaoCatalogo = efeito
+        ? [efeito.descricao ?? "", efeito.evolucao ? `Evolução: ${efeito.evolucao}` : ""]
+            .filter(Boolean).join("\n\n")
+        : "";
+      ficha.chips = [ficha.poderNome,
+        efeito ? `Nv ${efeito.nivel}` : "", ficha.naturezaNome].filter(Boolean);
+      ficha.execucaoTexto = execucaoTexto({
+        acao: efeito?.acao || sys.acao,
+        selos: efeito ? efeito.selos !== false : !!sys.selos,
+        alcance: efeito?.alcance || sys.alcance,
+        alvo: efeito?.alvo ?? "",
+        duracao: efeito?.duracao || sys.duracao,
+        chakra: ficha.chakraTexto
+      });
+      ficha.preRequisitos = [
+        ...gatesPoderComum(efeito?.poderId ?? "", actor),
+        ...(texto(efeito?.prerequisito)
+          ? [linhaGate(texto(efeito.prerequisito), null, !!actor)] : [])
+      ];
+      subtitulo = "Efeito de poder comum";
+    } else if (basico) {
+      ficha.resumo = resumoAptidao(basico.nota);
+      ficha.descricaoCatalogo = texto(basico.nota);
+      ficha.chips = ["Jutsu básico", basico.rank ? `Rank ${basico.rank}` : ""].filter(Boolean);
+      ficha.execucaoTexto = execucaoTexto({
+        acao: basico.acao, selos: null,
+        alcance: basico.alcance, duracao: basico.duracao, chakra: ficha.chakraTexto
+      });
+      if (texto(basico.selos) && texto(basico.selos) !== "—") {
+        ficha.execucaoTexto = juntar([ficha.execucaoTexto, `selos: ${texto(basico.selos)}`]);
+      }
+      ficha.preRequisitos = [];
+      subtitulo = "Jutsu básico";
+    } else {
+      // Técnica manual fora do catálogo: campos livres no Editar.
+      ficha.resumo = resumoAptidao(sys.descricao);
+      ficha.descricaoCatalogo = "";
+      ficha.chips = ["Técnica", ficha.naturezaNome,
+        texto(sys.rank) ? `Rank ${texto(sys.rank)}` : ""].filter(Boolean);
+      ficha.execucaoTexto = execucaoTexto({
+        acao: sys.acao, selos: !!sys.selos, alcance: sys.alcance,
+        duracao: sys.duracao, chakra: ficha.chakraTexto
+      });
+      ficha.preRequisitos = texto(sys.preRequisitos)
+        ? [linhaGate(texto(sys.preRequisitos), null, !!actor)] : [];
+      subtitulo = "Técnica";
+    }
   }
 
   if (subtipo === "hijutsu") {
-    const detalhe = HIJUTSU_DETALHES.find((h) => h.nome === item.name) ?? null;
-    ficha.catalogo = detalhe;
+    const claContainer = claPorId(texto(sys.claId));
+    const detalhe = hijutsuPorId(idHijutsuItem(item));
+    ficha.catalogo = detalhe ?? claContainer;
+    ficha.identidadeDesconhecida = texto(sys.claId) && !claContainer
+      ? texto(sys.claId)
+      : texto(sys.hijutsuId) && !detalhe
+        && !["baikaNinpou", "yamataNoJutsu"].includes(texto(sys.hijutsuId))
+        ? texto(sys.hijutsuId) : "";
     ficha.tipoOpcoes = opcoes([
       { valor: "poderRestrito", rotulo: "Poder Restrito" },
       { valor: "aptidoesRestritas", rotulo: "Aptidões Restritas" },
       { valor: "poderEAptidoes", rotulo: "Poder + Aptidões" },
       { valor: "naoConsta", rotulo: "Não consta" }
     ], texto(sys.tipo) || "naoConsta");
-    ficha.livroOpcoes = opcoes([
-      { valor: "", rotulo: "—" },
-      { valor: "LB", rotulo: "LB — Livro Básico 4.1.b" },
-      { valor: "GAS", rotulo: "GAS — Guia Avançado (10 Anos)" },
-      { valor: "H1", rotulo: "H1 — Livro de Hijutsus 4.1.b" },
-      { valor: "H2", rotulo: "H2 — Livro de Hijutsus Vol 2 (2026)" }
-    ], texto(sys.livro));
-    const poderRestrito = ["poderRestrito", "poderEAptidoes"].includes(texto(sys.tipo));
-    ficha.custoPP = poderRestrito ? (sys.nivel ?? 1) : 0;
-    ficha.custoPPTooltip = poderRestrito
-      ? "Poder restrito comprado em níveis: 1 nível = 1 PP (LB p. 84). A conta de PP da ficha ainda não soma o hijutsu (TODO registrado) — o valor aqui é o do livro."
-      : texto(sys.tipo) === "aptidoesRestritas"
-        ? "Container gratuito; aptidões de clã/hijutsu custam 2 PP cada (LB p. 55) quando escolhidas — a escolha guardada entra no incremento do hijutsu-container."
-        : "Tipo não consta nos livros para este hijutsu — custo em PP a confirmar com o mestre (nada inventado).";
+    const tipoContainer = detalhe?.tipo
+      ?? (claContainer ? tipoContainerCla(claContainer.id) : texto(sys.tipo));
+    const tipoRotulo = { poderRestrito: "Poder restrito", aptidoesRestritas: "Aptidões restritas", poderEAptidoes: "Poder + aptidões", naoConsta: "tipo não consta" }[tipoContainer] ?? tipoContainer;
+    // PP é conta interna — fora da ficha; campo fica p/ compatibilidade.
+    ficha.custoPP = custoPPHijutsu(item);
+    ficha.custoPPTooltip = "";
+    // Resumo restrito: truncamento fiel da mecânica/descrição do
+    // container, sem inventar; completa recolhível na descrição.
+    ficha.resumo = resumoAptidao(detalhe?.mecanica || sys.descricao);
+    ficha.descricaoCatalogo = texto(detalhe?.mecanica) || texto(sys.descricao);
+    ficha.chips = [tipoRotulo, `Nv ${sys.nivel ?? 1}`,
+      texto(sys.claAssociado) ? `Clã ${texto(sys.claAssociado)}` : ""].filter(Boolean);
+    ficha.execucaoTexto = "";
+    const preTexto = texto(detalhe?.preRequisitos) || texto(sys.preRequisitos);
+    ficha.preRequisitos = preTexto
+      ? preTexto.split(";").map((t) => t.trim()).filter(Boolean)
+          .map((t) => linhaGate(t, null, !!actor))
+      : [];
+    ficha.escolha = estadoEscolhaHijutsu(item);
+    ficha.escolhaTexto = ficha.escolha.pendente
+      ? "Escolha pendente — nenhum efeito rola até escolher."
+      : ficha.escolha.definida
+        ? `${ficha.escolha.escolhidos.length} efeito(s) escolhido(s) de ${ficha.escolha.porNivel.length} desbloqueado(s) por nível.`
+        : "";
     const recurso = RECURSOS_ESPECIAIS.find((r) => r.id === texto(sys.recursoEspecial));
-    ficha.recursoEspecialNome = recurso ? `${recurso.nome} — ${recurso.formula} (${recurso.fonte})` : "";
-    // Lista do container (somente leitura nesta versão): efeitos
-    // derivados do catálogo em código, agrupados como na ficha do
-    // ator. A escolha guardada (efeitosEscolhidos) é do incremento do
-    // hijutsu-container; aqui o estado é derivado do nível.
-    const efeitos = efeitosDoItemHijutsu(item.name);
+    ficha.recursoEspecialNome = recurso ? `${recurso.nome} — ${recurso.formula}` : "";
+    const efeitos = efeitosDoItemHijutsu(item);
     const nivelItem = sys.nivel ?? 1;
-    const linha = (e) => ({
-      id: e.id, nome: e.nome, nivel: e.nivel ?? null, acao: e.acao ?? "ver texto",
-      custoChakra: e.custoChakra ?? null, fonte: e.fonte ?? "",
-      acima: typeof e.nivel === "number" && e.nivel > nivelItem,
-      estado: typeof e.nivel === "number"
-        ? (e.nivel > nivelItem ? "acima do nível" : "disponível (derivado)")
-        : "derivado"
-    });
+    const linha = (e) => {
+      const acima = typeof e.nivel === "number" && e.nivel > nivelItem;
+      const estado = (e.acao ?? "") === "Aptidão" ? "posse separada (talento)"
+        : acima ? "acima do nível"
+        : ficha.escolha.pendente ? "escolha pendente"
+        : ficha.escolha.escolhidos.includes(e.id) ? "escolhido"
+        : ficha.escolha.definida ? "não escolhido" : "por nível";
+      return {
+        id: e.id, nome: e.nome, nivel: e.nivel ?? null, acao: e.acao ?? "ver texto",
+        custoChakra: e.custoChakra ?? null, acima, estado,
+        grupo: acima ? "acima"
+          : estado === "escolha pendente" || estado === "não escolhido" ? "pendente"
+          : "dentro",
+        detalhe: juntar([texto(e.acao) !== "Aptidão" ? texto(e.acao) : "",
+          typeof e.custoChakra === "number" ? `${e.custoChakra} chakra` : "",
+          typeof e.custoVitalidade === "number" ? `${e.custoVitalidade} Vitalidade` : "",
+          estado])
+      };
+    };
     ficha.aptidoes = efeitos.filter((e) => e.acao === "Aptidão").map(linha);
     ficha.poderes = efeitos.filter((e) => e.acao !== "Aptidão" && e.acao !== "Item").map(linha);
     ficha.itens = efeitos.filter((e) => e.acao === "Item").map(linha);
-    // Invocações exclusivas: espécies cuja exclusiva é este
-    // hijutsu/clã (ESPECIES_KUCHIYOSE) + atores invocação vinculados
-    // ao dono, quando o item está embutido.
+    ficha.gruposEfeitos = [
+      ...agruparEfeitos(ficha.poderes, { tituloDentro: "Poderes — escolhidos e disponíveis" })
+        .filter((g) => !g.esmaecido),
+      ...agruparEfeitos(ficha.aptidoes, { tituloDentro: "Aptidões restritas" })
+        .filter((g) => !g.esmaecido),
+      ...agruparEfeitos(ficha.itens, { tituloDentro: "Equipamentos" })
+        .filter((g) => !g.esmaecido),
+      ...agruparEfeitos([...ficha.poderes, ...ficha.aptidoes, ...ficha.itens]
+        .filter((l) => l.grupo === "acima"), { tituloDentro: "" })
+    ];
     const especies = ESPECIES_KUCHIYOSE.filter((e) =>
       e.exclusiva && (e.exclusiva === item.name || e.exclusiva === texto(sys.claAssociado)));
-    ficha.invocacoes = especies.map((e) => ({ id: e.id, nome: e.nome, fonte: e.fonte }));
+    ficha.invocacoes = especies.map((e) => ({ id: e.id, nome: e.nome }));
     ficha.invocacoesVinculadas = [];
     if (actor && especies.length && typeof game !== "undefined" && game.actors) {
       const ids = new Set(especies.map((e) => e.id));
@@ -395,7 +724,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true } = {}) 
         }
       }
     }
-    ficha.ehJinchuuriki = item.name === "Jinchuuriki";
+    ficha.ehJinchuuriki = idHijutsuItem(item) === "jinchuuriki";
     ficha.bijuuOpcoes = opcoes([
       { valor: "", rotulo: "— escolher —" },
       { valor: "ichibi", rotulo: "Ichibi — Shukaku" },
@@ -408,11 +737,11 @@ export function contextoFichaItem(item, { actor = null, editavel = true } = {}) 
       { valor: "hachibi", rotulo: "Hachibi — Gyūki" },
       { valor: "kyuubi", rotulo: "Kyuubi — Kurama" }
     ], texto(sys.bijuu));
+    ficha.bijuuNome = ficha.bijuuOpcoes.find((o) => o.selecionado && o.valor)?.rotulo ?? "";
     const MODOS_BIJUU = { "": "— nenhum modo ativo —", presenca: "Presença Bijuu", manto: "Manto Bijuu", modo: "Modo Bijuu", forma: "Forma Bijuu", kurama: "Modo Kurama" };
     ficha.modoAtualRotulo = MODOS_BIJUU[texto(sys.modoJinchuuriki)] ?? texto(sys.modoJinchuuriki);
-    const tipoRotulo = { poderRestrito: "Poder restrito", aptidoesRestritas: "Aptidões restritas", poderEAptidoes: "Poder + aptidões", naoConsta: "tipo não consta" }[texto(sys.tipo)] ?? texto(sys.tipo);
-    subtitulo = juntar(["Hijutsu", tipoRotulo, texto(sys.fonte) || detalhe?.fonte || ""]);
-    ref("Não consta", sys.todo || detalhe?.todo);
+    ficha.temActor = !!actor;
+    subtitulo = claContainer ? "Clã (container)" : "Hijutsu";
   }
 
   const img = texto(item?.img);
@@ -424,12 +753,32 @@ export function contextoFichaItem(item, { actor = null, editavel = true } = {}) 
     // grava nada; clicar no ícone troca a imagem de verdade.
     imgItem: img && img !== "icons/svg/item-bag.svg" ? img : iconeReservaSubtipo(subtipo),
     subtipo,
+    ehAptidaoFicha: subtipo.startsWith("aptidao"),
+    ehPoderFicha: SUBTIPOS_PODER.includes(subtipo),
+    ehResumoFicha: subtipo.startsWith("aptidao") || SUBTIPOS_PODER.includes(subtipo),
     subtitulo,
     system: sys,
     ficha,
     referencia,
     descricao: sys.descricao ?? "",
-    editavel
+    // v2.54.0 — poder catalogado: descrição do catálogo manda (a do
+    // item do pack carrega fonte/página e campos mortos). Livre e
+    // demais itens: a do item; sem ela, a do catálogo.
+    descricaoExibicao: (SUBTIPOS_PODER.includes(subtipo) && ficha.catalogo
+      ? ficha.descricaoCatalogo || texto(sys.descricao)
+      : texto(sys.descricao) || ficha.descricaoCatalogo) || "",
+    // Descrição completa recolhível só quando passa do resumo.
+    descricaoCompleta: (() => {
+      const completa = (SUBTIPOS_PODER.includes(subtipo) && ficha.catalogo
+        ? ficha.descricaoCatalogo || texto(sys.descricao)
+        : texto(sys.descricao) || ficha.descricaoCatalogo) || "";
+      return ficha.resumo && completa !== ficha.resumo ? completa : "";
+    })(),
+    editavel,
+    // Jogar = leitura limpa; Editar = campos. Sem ator (compêndio/
+    // mundo) vale a permissão do documento.
+    modoEditar: editavel && (modo ? modo === "editar" : !actor),
+    modoJogar: !(editavel && (modo ? modo === "editar" : !actor))
   };
 }
 
@@ -441,7 +790,10 @@ export function contextoFichaItem(item, { actor = null, editavel = true } = {}) 
 export function contextoEfeitoRestrito(efeito, { actor = null, origemTipo = "hijutsu", origemNome = "" } = {}) {
   const ehAptidao = (efeito?.acao ?? "") === "Aptidão";
   const subtipo = ehAptidao ? "aptidao-restrita" : "efeito-restrito";
-  const itemHijutsu = actor?.items?.find?.((i) => i.type === "hijutsu" && i.name === origemNome) ?? null;
+  const itemHijutsu = actor?.items?.find?.((i) => i.type === "hijutsu"
+    && (i.name === origemNome || idHijutsuItem(i) === origemNome
+      || (i.system?.claId ?? "") === origemNome
+      || claPorId(i.system?.claId ?? "")?.nome === origemNome)) ?? null;
   const nivelOrigem = itemHijutsu?.system?.nivel ?? null;
   const acima = typeof efeito?.nivel === "number" && nivelOrigem !== null && efeito.nivel > nivelOrigem;
   const ficha = {
@@ -450,18 +802,51 @@ export function contextoEfeitoRestrito(efeito, { actor = null, origemTipo = "hij
     origemRotulo: origemTipo === "cla" ? `Clã ${origemNome}` : origemNome,
     nivel: efeito?.nivel ?? null,
     acao: efeito?.acao ?? "ver texto",
-    custoChakraTexto: typeof efeito?.custoChakra === "number" ? `${efeito.custoChakra} chakra`
-      : "não consta / varia — ver descrição",
+    // v2.48.0 — chip de chakra só com custo numérico (aptidão
+    // passiva não mostra "não consta / varia" — ruído).
+    custoChakraTexto: typeof efeito?.custoChakra === "number" ? `${efeito.custoChakra} chakra` : "",
     custoVitalidadeTexto: typeof efeito?.custoVitalidade === "number" ? `${efeito.custoVitalidade} Vitalidade` : "",
     custosPk: efeito?.custosPk ?? null,
-    estado: acima ? `acima do nível do hijutsu (Nv ${nivelOrigem})`
-      : actor ? "disponível (derivado da origem)" : "derivado da origem",
+    // v2.48.0 — estado em linguagem do jogador, sem "derivado".
+    estado: acima ? `Acima do nível do hijutsu (Nv ${nivelOrigem}) — ainda não disponível`
+      : actor ? "Disponível" : "",
     acima,
     podeUsar: !!actor && !ehAptidao && (efeito?.acao ?? "") !== "Item",
     efeitoId: efeito?.id ?? "",
-    custoPP: ehAptidao ? 2 : null,
-    custoPPTooltip: "Aptidões de clã/hijutsu: 2 PP por aptidão adicional (LB p. 55); só a primeira pode ser gratuita na criação quando o livro diz (ex.: Sharingan). A conta de PP da ficha ainda não cobra aptidões derivadas (TODO registrado)."
+    // v2.54.0 — resumo restrito: truncamento fiel da descrição,
+    // aptidão e poder (sem inventar); completa recolhível.
+    resumo: resumoAptidao(efeito?.descricao),
+    chips: [],
+    execucaoTexto: "",
+    preRequisitos: []
   };
+  ficha.chips = [ficha.origemRotulo,
+    typeof ficha.nivel === "number" ? `Nv ${ficha.nivel}` : ""].filter(Boolean);
+  ficha.execucaoTexto = execucaoTexto({
+    acao: ehAptidao ? "" : ficha.acao,
+    chakra: juntar([ficha.custoChakraTexto, ficha.custoVitalidadeTexto])
+  });
+  // Gate restrito sem bloquear: aptidão requerida e par do Mangekyou.
+  const talentos = [...(actor?.items ?? [])].filter((i) => i.type === "talento");
+  const legado = actor?.system?.claHijutsu?.legado === true;
+  const requeridaId = texto(efeito?.requerAptidaoId);
+  if (requeridaId) {
+    const daOrigem = [...efeitosDeCla(origemNome),
+      ...efeitosDoItemHijutsu(itemHijutsu ?? origemNome)];
+    const nomeRequerida = daOrigem.find((e) => e.id === requeridaId)?.nome
+      ?? aptidaoPorId(requeridaId)?.nome ?? requeridaId;
+    ficha.preRequisitos.push(linhaGate(`Aptidão ${nomeRequerida}`,
+      actor ? temAptidaoRestritaId(requeridaId, { talentos, legado, nome: nomeRequerida }) : null,
+      !!actor));
+  }
+  if (TECNICAS_MANGEKYOU.includes(efeito?.id ?? "")) {
+    const parAtual = actor?.system?.claHijutsu?.parMangekyou ?? "";
+    const parNome = parMangekyouPorId(parAtual)?.nome ?? "";
+    ficha.preRequisitos.push(linhaGate(
+      parNome ? `Par do Mangekyou: ${parNome}` : "Par do Mangekyou escolhido",
+      actor ? tecnicasDoParMangekyou(parAtual).includes(efeito.id) : null,
+      !!actor));
+  }
   if (ehMangekyou(efeito?.id ?? "", efeito?.nome)) ficha.mangekyou = configMangekyou(actor);
   // Sharingan em cadeia (LB p. 180–184): estágio atual e próximo.
   const idx = CADEIA_SHARINGAN.indexOf(efeito?.id ?? "");
@@ -471,33 +856,37 @@ export function contextoEfeitoRestrito(efeito, { actor = null, origemTipo = "hij
     const anterior = idx > 0 ? porId(CADEIA_SHARINGAN[idx - 1]) : null;
     const proximo = idx < CADEIA_SHARINGAN.length - 1 ? porId(CADEIA_SHARINGAN[idx + 1]) : null;
     ficha.cadeia = {
-      anterior: anterior ? { id: anterior.id, nome: anterior.nome, fonte: anterior.fonte } : null,
-      proximo: proximo ? { id: proximo.id, nome: proximo.nome, nivel: proximo.nivel ?? null, fonte: proximo.fonte } : null
+      anterior: anterior ? { id: anterior.id, nome: anterior.nome } : null,
+      proximo: proximo ? { id: proximo.id, nome: proximo.nome, nivel: proximo.nivel ?? null } : null
     };
   }
   const recurso = RECURSOS_ESPECIAIS.find((r) => r.id === texto(itemHijutsu?.system?.recursoEspecial));
-  ficha.recursoEspecialNome = recurso ? `${recurso.nome} — ${recurso.formula} (${recurso.fonte})`
-    : efeito?.custosPk ? "Pontos Kami (PK) — 3 × Espírito (H1 p. 57–61)" : "";
+  ficha.recursoEspecialNome = recurso ? `${recurso.nome} — ${recurso.formula}`
+    : efeito?.custosPk ? "Pontos Kami (PK) — 3 × Espírito" : "";
+  // v2.54.0 — sem referência/página na ficha de poder (como aptidão).
   const referencia = [];
-  if (texto(efeito?.fonte)) referencia.push({ rotulo: "Fonte", valor: texto(efeito.fonte), tooltip: "" });
-  referencia.push({ rotulo: "Origem", valor: ficha.origemRotulo, tooltip: "Efeito derivado do container (clã/hijutsu) — não é item arrastável; a escolha guardada entra no incremento do hijutsu-container." });
-  referencia.push({ rotulo: "Catálogo", valor: texto(efeito?.id), tooltip: "Vínculo com o catálogo em código (efeitos-hijutsu.mjs)." });
   return {
     item: { name: efeito?.nome ?? "", type: ehAptidao ? "talento" : "jutsu" },
     nomeItem: efeito?.nome ?? "",
     imgItem: texto(efeito?.img) || EMBLEMA_CLA[chaveCla(origemNome)] || iconeReservaSubtipo(subtipo),
     subtipo,
-    subtitulo: juntar([
-      ehAptidao ? "Aptidão restrita" : "Poder de clã/hijutsu",
-      origemNome,
-      efeito?.fonte ?? "",
-      ehAptidao ? "2 PP" : ""
-    ]),
+    ehAptidaoFicha: subtipo.startsWith("aptidao"),
+    ehPoderFicha: !ehAptidao,
+    ehResumoFicha: true,
+    // Origem só no chip (subtítulo não duplica, sem página).
+    subtitulo: ehAptidao ? "Aptidão restrita" : "Poder de clã/hijutsu",
     system: {},
     ficha,
     referencia,
     descricao: [efeito?.descricao ?? "", efeito?.evolucao ? `Evolução: ${efeito.evolucao}` : ""].filter(Boolean).join("\n\n"),
-    editavel: false
+    descricaoExibicao: [efeito?.descricao ?? "", efeito?.evolucao ? `Evolução: ${efeito.evolucao}` : ""].filter(Boolean).join("\n\n"),
+    descricaoCompleta: (() => {
+      const completa = [efeito?.descricao ?? "", efeito?.evolucao ? `Evolução: ${efeito.evolucao}` : ""].filter(Boolean).join("\n\n");
+      return ficha.resumo && completa !== ficha.resumo ? completa : "";
+    })(),
+    editavel: false,
+    modoEditar: false,
+    modoJogar: true
   };
 }
 
@@ -509,18 +898,19 @@ export function resolverEfeitoRestrito(efeitoId, { actor = null, origemTipo = ""
     if (e) return { efeito: e, origemTipo: "cla", origemNome };
   }
   if (origemNome) {
-    const e = procurar(efeitosDoItemHijutsu(origemNome));
+    const e = procurar(efeitosDoItemHijutsu(origemNome))
+      ?? procurar(efeitosDoItemHijutsu({ name: "", system: { hijutsuId: origemNome } }));
     if (e) return { efeito: e, origemTipo: "hijutsu", origemNome };
   }
   // Sem origem conhecida: procura nos hijutsus/clã do ator.
   for (const h of actor?.items?.filter?.((i) => i.type === "hijutsu") ?? []) {
-    const e = procurar(efeitosDoItemHijutsu(h.name));
+    const e = procurar(efeitosDoItemHijutsu(h));
     if (e) return { efeito: e, origemTipo: "hijutsu", origemNome: h.name };
   }
-  const cla = texto(actor?.system?.identidade?.cla);
-  if (cla) {
-    const e = procurar(efeitosDeCla(cla));
-    if (e) return { efeito: e, origemTipo: "cla", origemNome: cla };
+  const claId = claIdDoAtor(actor);
+  if (claId) {
+    const e = procurar(efeitosDeCla(claId));
+    if (e) return { efeito: e, origemTipo: "cla", origemNome: claNomeDoAtor(actor) };
   }
   return null;
 }
@@ -543,7 +933,11 @@ function configurarPartes(sheet, options, subtipo) {
   const completo = !explicitas
     || (explicitas.length === todas.length && todas.every((p) => explicitas.includes(p)));
   if (completo) {
-    options.parts = ["cabecalho", subtipo, "descricao", "referencia"];
+    // v2.54.0 — aptidão e poder enxutos: sem a seção Referência
+    // (PP/página/catálogo fora da UI).
+    options.parts = subtipo.startsWith("aptidao") || SUBTIPOS_PODER.includes(subtipo)
+      ? ["cabecalho", subtipo, "descricao"]
+      : ["cabecalho", subtipo, "descricao", "referencia"];
     return;
   }
   options.parts = explicitas.filter((p) => todas.includes(p));
@@ -569,9 +963,14 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     actions: {
       editarIcone: ShinobiItemSheet.#onEditarIcone,
       escolherEfeitos: ShinobiItemSheet.#onEscolherEfeitos,
+      escolherEfeitosHijutsu: ShinobiItemSheet.#onEscolherEfeitosHijutsu,
       abrirEfeito: ShinobiItemSheet.#onAbrirEfeito,
       abrirInvocacao: ShinobiItemSheet.#onAbrirInvocacao,
-      usarItem: ShinobiItemSheet.#onUsarItem
+      usarItem: ShinobiItemSheet.#onUsarItem,
+      usarEfeito: ShinobiItemSheet.#onUsarEfeitoRestrito,
+      usarAptidao: ShinobiItemSheet.#onUsarAptidao,
+      evoluirAptidao: ShinobiItemSheet.#onEvoluirAptidao,
+      evoluirPoder: ShinobiItemSheet.#onEvoluirPoder
     },
     form: { handler: ShinobiItemSheet.#onSubmit, submitOnChange: true }
   };
@@ -604,7 +1003,8 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // mesmo defeito corrigido na ficha do ator na v2.40.1).
     Object.assign(context, contextoFichaItem(this.item, {
       actor: this._ator(),
-      editavel: this.isEditable ?? true
+      editavel: this.isEditable ?? true,
+      modo: this._ator()?.sheet?._modo?.() ?? null
     }));
     context.isGM = game.user?.isGM ?? false;
     return context;
@@ -648,6 +1048,17 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     this.render();
   }
 
+  /** Container restrito: diálogo de escolha guardada dos efeitos. */
+  static async #onEscolherEfeitosHijutsu(event, target) {
+    const actor = this._ator();
+    if (!actor) {
+      ui.notifications.warn("Escolher efeitos é no container do personagem — arraste o hijutsu para a ficha do ator primeiro.");
+      return;
+    }
+    await abrirDialogoEscolherEfeitosHijutsu(actor, this.item.id);
+    this.render();
+  }
+
   /** Container/poder: abre a ficha do efeito escolhido (somente leitura). */
   static #onAbrirEfeito(event, target) {
     abrirFichaEfeitoClaHijutsu({
@@ -669,6 +1080,43 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     if (typeof this.item.usar === "function") await this.item.usar();
   }
 
+  /** v2.55.0 — Técnica restrita arrastável: uso pelo container/clã. */
+  static async #onUsarEfeitoRestrito(event, target) {
+    const actor = this._ator();
+    if (!actor || typeof actor.usarEfeitoClaHijutsu !== "function") return;
+    const res = await actor.usarEfeitoClaHijutsu(texto(this.item.system?.efeitoRestritoId));
+    if (res && !res.ok && res.motivo) ui.notifications.warn(res.motivo);
+  }
+
+  /** v2.48.0 — Usar da ficha da aptidão: mesmo fluxo do HUD. */
+  static async #onUsarAptidao(event, target) {
+    const actor = this._ator();
+    const id = target.dataset.aptidao ?? "";
+    if (!actor || !id) return;
+    if (id === "diligente") await actor.refazerIniciativaDiligente?.();
+    else await actor.usarAptidaoCombate?.(id);
+    this.render();
+  }
+
+  /** v2.48.0 — Evoluir no Editar: sobe o nível (conta interna +2). */
+  static async #onEvoluirAptidao(event, target) {
+    const det = detalheAptidaoItem(this.item);
+    const maximo = det?.nivel3 ? 3 : det?.nivel2 ? 2 : 1;
+    const atual = Math.max(1, this.item.system?.nivel ?? 1);
+    if (atual < maximo) await this.item.update({ "system.nivel": atual + 1 });
+    this.render();
+  }
+
+  /** v2.51.0 — Evoluir o poder (+1 nível comprado/PP, avisos sem bloquear). */
+  static async #onEvoluirPoder(event, target) {
+    const actor = this._ator();
+    if (!actor || typeof actor.evoluirPoder !== "function") return;
+    const res = await actor.evoluirPoder(texto(this.item.system?.poderId));
+    if (res?.ok) ui.notifications.info(`${this.item.name} Nv ${res.nivel}.`);
+    else if (res?.motivo) ui.notifications.warn(res.motivo);
+    this.render();
+  }
+
   static async #onSubmit(event, form, formData) {
     const dados = { ...formData.object };
     if (typeof dados.name === "string") {
@@ -681,6 +1129,20 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // arma por grupo; absorção/penalidade da armadura vestida) — o
     // checkbox da ficha não grava o boolean cru por cima dela.
     const actor = this._ator();
+    // v2.56.0 — nível conhecido do efeito preso a [mínimo do
+    // efeito, comprado do poder]; nível usado é transitório do
+    // diálogo de uso, não campo do item.
+    if (dados["system.nivelComprado"] !== undefined && this.item.type === "jutsu") {
+      const efeito = efeitoComumPorId(texto(this.item.system?.efeitoId));
+      if (efeito) {
+        const comprado = actor && typeof actor.nivelPoderComum === "function"
+          ? actor.nivelPoderComum(efeito.poderId) : 0;
+        dados["system.nivelComprado"] = nivelUsadoValido(Number(dados["system.nivelComprado"]) || efeito.nivel,
+          { minimo: efeito.nivel ?? 1, comprado: comprado || 10 });
+      } else {
+        dados["system.nivelComprado"] = Math.max(0, Math.min(10, Number(dados["system.nivelComprado"]) || 0));
+      }
+    }
     const equipada = dados["system.equipada"];
     const vestida = dados["system.vestida"];
     delete dados["system.equipada"];

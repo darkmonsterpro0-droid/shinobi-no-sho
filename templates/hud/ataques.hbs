@@ -3,6 +3,7 @@
 {{!-- A arma equipada na ficha define o botão (v2.15.0); desarmado mostra o ataque desarmado (com Punho de Ferro, quando houver). --}}
 <section class="hud-ataques" aria-label="{{localize "SHINOBI.Hud.Ataques"}}">
   <h2>{{localize "SHINOBI.Hud.Ataques"}}</h2>
+  <p class="ajuda">{{localize "SHINOBI.Hud.AcessoRapidoNota"}}</p>
 
   {{!-- v2.18.0 — Modo Investida armado (LB p. 263–264): o próximo ataque corporal consome o modo (+1 no acerto, −1 na defesa até o início do próximo turno). --}}
   {{#if modoInvestida}}
@@ -42,7 +43,7 @@
 
   <h3>{{localize "SHINOBI.Hud.CorpoACorpo"}}</h3>
   <div class="ataques">
-    <button type="button" data-action="atacarCC">{{#if armaGolpear}}{{armaGolpear.name}}{{else}}{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}}{{/if}} (CC)</button>
+    <button type="button" data-action="atacarCC" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{#if armaGolpear}}{{armaGolpear.name}}{{else}}{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}}{{/if}} (CC) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
   </div>
   {{!-- v2.26.0 — Machado Grande (LB p. 133): atacar com ação completa dá +1 dano de arma (sem aptidões de manobra dessa forma). --}}
   {{#if machadoGrande}}
@@ -68,7 +69,7 @@
 
   <h3>{{localize "SHINOBI.Hud.Distancia"}}</h3>
   <div class="ataques">
-    <button type="button" data-action="atacarCD" {{#if vetoMotivoDistancia}}disabled title="{{vetoMotivoDistancia}}"{{/if}}>{{#if armaDistancia}}{{armaDistancia.name}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CD)</button>
+    <button type="button" data-action="atacarCD" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}" {{#if vetoMotivoDistancia}}disabled title="{{vetoMotivoDistancia}}"{{/if}}>{{#if armaDistancia}}{{armaDistancia.name}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CD) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
   </div>
   {{#if vetoMotivoDistancia}}<p class="ajuda">{{vetoMotivoDistancia}}</p>{{/if}}
 </section>

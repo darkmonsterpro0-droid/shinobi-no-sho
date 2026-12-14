@@ -1,60 +1,71 @@
-{{!-- templates/item/aptidao.hbs — aptidão comum (LB p. 56–83). Categoria do livro e pré-requisitos somente leitura do catálogo; categoria escolhida/gratuita/nível são do item; custo em PP derivado. --}}
-<section class="item-corpo" data-subtipo="aptidao">
-  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
-  <div class="item-grade">
-    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.CategoriaLivroNota"}}" tabindex="0">
-      <span class="item-rotulo">{{localize "SHINOBI.Item.CategoriaLivro"}}</span>
-      <span class="item-valor">{{#if ficha.categoriaLivro}}{{ficha.categoriaLivro}}{{else}}{{localize "SHINOBI.NaoConsta"}}{{/if}}</span>
-    </div>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Tipo"}}</span>
-      <select name="system.tipo">{{#each ficha.tipoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+{{!-- templates/item/aptidao.hbs — aptidão (v2.48.0, incremento 3):
+  resumo curado em destaque → categoria/nível → escolha → pré-requisitos
+  ✓/✗ → Usar/estado. Jogar = leitura limpa; Editar = só o necessário
+  (escolha, evoluir, campos de aptidão livre). Sem página, sem custo. --}}
+<section class="item-corpo aptidao-corpo" data-subtipo="aptidao">
+  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem automação até o mestre corrigir.</p>{{/if}}
+  {{#if ficha.resumo}}<p class="aptidao-resumo">{{ficha.resumo}}</p>{{/if}}
+  <div class="aptidao-chips">
+    <span class="aptidao-chip">{{#if ficha.categoriaLivro}}{{ficha.categoriaLivro}}{{else}}Aptidão{{/if}}</span>
+    {{#if ficha.evolutiva}}<span class="aptidao-chip">{{localize "SHINOBI.Nivel"}} {{system.nivel}}</span>{{/if}}
+  </div>
+
+  {{#if ficha.escolha}}
+  <div class="item-grade aptidao-escolha">
+    <label class="item-campo item-campo-largo">
+      <span class="item-rotulo">{{ficha.escolha.rotulo}}</span>
+      {{#if modoEditar}}
+      <input type="hidden" name="system.escolha.tipo" value="{{ficha.escolha.tipo}}" />
+      <select name="system.escolha.valor">{{#each ficha.escolha.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      {{else}}
+      <span class="item-valor">{{#if ficha.escolha.pendente}}escolha pendente{{else}}{{ficha.escolha.nome}}{{/if}}</span>
+      {{/if}}
     </label>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Nivel"}}{{#if ficha.evolutiva}} ({{localize "SHINOBI.Item.Evolutiva"}}){{/if}}</span>
-      <input name="system.nivel" type="number" min="1" max="3" step="1" value="{{system.nivel}}" />
-    </label>
-    {{!-- v2.41.0 bloco 3 — genérica com escolha (Perito/Resistência Maior/Perícia Inata, LB p. 76): seletor de perícia/atributo no mesmo campo system.categoria; estado do benefício abaixo da grade. --}}
-    {{#if ficha.escolhaGenerica}}
-    <label class="item-campo">
-      <span class="item-rotulo">{{#if (eq ficha.escolhaGenerica.tipo "pericia")}}{{localize "SHINOBI.Item.PericiaEscolhida"}}{{else}}{{localize "SHINOBI.Item.AtributoEscolhido"}}{{/if}}</span>
-      <select name="system.categoria">{{#each ficha.escolhaGenerica.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
-    </label>
-    {{else}}
+  </div>
+  {{#if ficha.escolha.estado}}<p class="ajuda aptidao-escolha-estado"{{#if ficha.escolha.pendente}} role="alert"{{/if}}>{{ficha.escolha.estado}}</p>{{/if}}
+  {{else if system.categoriaLegada}}
+  <p class="aptidao-pre"><strong>{{localize "SHINOBI.Item.CategoriaEscolhida"}}:</strong> {{system.categoriaLegada}}</p>
+  {{/if}}
+
+  {{#if ficha.preRequisitos.length}}
+  <div class="aptidao-pre-bloco">
+    <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
+    <ul class="aptidao-pre-lista">
+      {{#each ficha.preRequisitos as |pre|}}<li class="aptidao-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="aptidao-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}{{pre.texto}}</li>{{/each}}
+    </ul>
+  </div>
+  {{else if system.preRequisitos}}
+  <p class="aptidao-pre"><strong>{{localize "SHINOBI.PreRequisitos"}}:</strong> {{system.preRequisitos}}</p>
+  {{/if}}
+
+  {{#if ficha.uso}}
+  <div class="item-acoes aptidao-uso">
+    <button type="button" data-action="usarAptidao" data-aptidao="{{ficha.uso.id}}"{{#unless ficha.uso.disponivel}} disabled{{/unless}}>{{ficha.uso.rotulo}}</button>
+    {{#if ficha.uso.estadoTexto}}<span class="ajuda">{{ficha.uso.estadoTexto}}</span>{{/if}}
+  </div>
+  {{/if}}
+
+  {{#if modoEditar}}
+  {{#if ficha.evolucao.podeEvoluir}}
+  <div class="item-acoes aptidao-evoluir">
+    <button type="button" data-action="evoluirAptidao">{{localize "SHINOBI.Item.EvoluirParaNivel"}} {{ficha.evolucao.proximoNivel}}</button>
+  </div>
+  {{/if}}
+  {{#unless ficha.catalogo}}
+  <div class="item-grade aptidao-editar">
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Item.CategoriaEscolhida"}}</span>
-      <input name="system.categoria" type="text" value="{{system.categoria}}" />
+      <input name="system.categoriaLegada" type="text" value="{{system.categoriaLegada}}" placeholder="—" />
     </label>
-    {{/if}}
-    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.custoPPTooltip}}" tabindex="0">
-      <span class="item-rotulo">{{localize "SHINOBI.Item.CustoPP"}}</span>
-      <span class="item-valor">{{ficha.custoPP}} PP</span>
-    </div>
-    <label class="item-campo item-campo-check">
-      <input name="system.gratuita" type="checkbox" {{checked system.gratuita}} />
-      <span>{{localize "SHINOBI.AptidaoGratuita"}}</span>
-    </label>
-    {{#if ficha.preRequisitosCatalogo}}
-    <div class="item-campo item-campo-largo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.PreRequisitosCatalogoNota"}}" tabindex="0">
-      <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
-      <span class="item-valor">{{ficha.preRequisitosCatalogo}}{{#if ficha.nivel2Texto}} · {{localize "SHINOBI.AptidaoNivel2"}}: {{ficha.nivel2Texto}}{{/if}}</span>
-    </div>
-    {{else}}
-    <label class="item-campo item-campo-largo">
+    <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
       <input name="system.preRequisitos" type="text" value="{{system.preRequisitos}}" />
     </label>
-    {{/if}}
     <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Origem"}}</span>
-      <input name="system.origem" type="text" value="{{system.origem}}" />
-    </label>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Fonte"}}</span>
-      <input name="system.fonte" type="text" value="{{system.fonte}}" />
+      <span class="item-rotulo">{{localize "SHINOBI.Nivel"}}</span>
+      <input name="system.nivel" type="number" min="1" max="3" step="1" value="{{system.nivel}}" />
     </label>
   </div>
-  {{#if ficha.escolhaGenerica}}<p class="ajuda">{{ficha.escolhaGenerica.estado}}</p>{{/if}}
-  <p class="ajuda">{{localize "SHINOBI.CategoriaNota"}}</p>
-  <p class="ajuda">{{localize "SHINOBI.AptidaoGratuitaNota"}}</p>
+  {{/unless}}
+  {{/if}}
 </section>

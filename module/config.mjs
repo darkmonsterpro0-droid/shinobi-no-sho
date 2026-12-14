@@ -53,8 +53,12 @@
 import { EFEITOS_HIJUTSU, EFEITOS_CLA } from "./efeitos-hijutsu.mjs";
 export { EFEITOS_HIJUTSU, EFEITOS_CLA };
 
-/** LB p. 253. Roll data: @atributos.agi.valor e @pericias.prontidao.valor. */
-export const INITIATIVE_FORMULA = "1d8 + @atributos.agi.valor + @pericias.prontidao.valor";
+/**
+ * LB p. 253. v2.59.0 — uma via só: tracker e HUD usam o bônus
+ * derivado (Agi + Prontidão + Diligente + Hachimon), sem conta
+ * paralela no rollIniciativa.
+ */
+export const INITIATIVE_FORMULA = "1d8 + @derivados.iniciativaBonus";
 
 // v2.27.0 — O compêndio vive no módulo próprio "Shinobi no Sho —
 // Compêndio" (pacote separado, mesmo repositório): os 25 packs e os
@@ -186,9 +190,8 @@ export const PERITO_BONUS = 2;
  * Como genéricas (LB p. 57), podem ser compradas mais de uma vez,
  * sempre para categorias diferentes.
  *
- * A ESCOLHA vive em `system.categoria` do item talento — o mesmo
- * campo da categoria escolhida de Especialista/Usar Arma/Maestria/
- * Guerreiro (decisão F3 do bloco 1) — guardada pelo NOME da
+ * A ESCOLHA vive em `system.escolha` do item talento (v2.47.0;
+ * texto antigo em `categoriaLegada` só migra) — guardada pelo NOME da
  * perícia/atributo ("Acrobacia", "Vigor"), como as demais escolhas.
  * Itens antigos/criados à mão também são reconhecidos pelo nome
  * ("Perito: Medicina", "Perito (Medicina)", "Resistência Maior
@@ -219,11 +222,12 @@ export function escolhaAptidaoGenerica(item) {
   const aptidaoId = (item.system?.aptidaoId ?? "").trim();
   const nomeItem = (item.name ?? "").trim();
   const nomeNorm = _normEscolha(nomeItem);
+  // v2.46.0 — identidade só por aptidaoId; nome só legado sem id.
   const generica = APTIDOES_GENERICAS_ESCOLHA.find((g) => g.id === aptidaoId)
-    ?? APTIDOES_GENERICAS_ESCOLHA.find((g) => {
+    ?? (aptidaoId ? null : APTIDOES_GENERICAS_ESCOLHA.find((g) => {
       const base = _normEscolha(g.nome);
       return nomeNorm === base || nomeNorm.startsWith(`${base}:`) || nomeNorm.startsWith(`${base} (`) || nomeNorm.startsWith(`${base} -`);
-    })
+    }))
     ?? null;
   if (!generica) return null;
   const lista = generica.escolha === "pericia" ? PERICIAS : ATRIBUTOS;
@@ -232,8 +236,10 @@ export function escolhaAptidaoGenerica(item) {
     if (!t) return null;
     return lista.find((e) => e.id === t || _normEscolha(e.nome) === t || _normEscolha(e.abrev ?? "") === t) ?? null;
   };
-  // 1) categoria escolhida do item; 2) sufixo do nome ("Perito: X").
-  let resolvida = resolver(item.system?.categoria ?? "");
+  // v2.47.0 — 1) escolha estruturada; 2) texto legado em categoria;
+  // 3) sufixo do nome ("Perito: X").
+  let resolvida = resolver(item.system?.escolha?.valor ?? "")
+    ?? resolver(item.system?.categoriaLegada ?? item.system?.categoria ?? "");
   if (!resolvida) {
     const base = _normEscolha(generica.nome);
     if (nomeNorm.startsWith(base)) {
@@ -596,7 +602,9 @@ export function penalidadeUsarArma(armaNome, categorias = [], temEspadachim = fa
   const norm = (t) => (t ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   const nomeArma = norm(entrada.nome.replace(/\s*\(.*?\)\s*/g, "").trim());
   const coberto = (categorias ?? []).some((c) => {
-    const cc = norm(c);
+    // v2.47.0 — escolha estruturada grava o id da arma (ex.: "katana").
+    const porId = TABELA_ARMAS.find((a) => a.id === c);
+    const cc = norm(porId ? porId.nome.replace(/\s*\(.*?\)\s*/g, "") : c);
     if (!cc) return false;
     if (cc === nomeArma || cc.includes(nomeArma) || nomeArma.includes(cc)) return true;
     // v2.24.0 — o grupo "Espadas" (ou "Espada") cobre qualquer espada
@@ -1433,6 +1441,32 @@ export const CONDICOES = [
 ];
 
 /**
+ * v2.60.0 — Condições no token: ícone próprio (simples, provisório —
+ * TODO arte) e dados do ActiveEffect com showIcon ALWAYS (v14:
+ * CONST.ACTIVE_EFFECT_SHOW_ICON.ALWAYS = 2), p/ o ícone aparecer no
+ * token mesmo sem duração. "paralisado" é apelido de Indefeso.
+ */
+export function condicaoPorId(id) {
+  const canonico = id === "paralisado" ? "indefeso" : id;
+  return CONDICOES.find((c) => c.id === canonico) ?? null;
+}
+export function iconeCondicao(id) {
+  const c = condicaoPorId(id);
+  return c ? `systems/shinobi-no-sho/assets/icones/condicoes/${c.id}.svg` : "icons/svg/aura.svg";
+}
+export function dadosCondicao(id, extra = {}) {
+  const c = condicaoPorId(id);
+  const canonico = c?.id ?? id;
+  return {
+    name: c?.nome ?? id,
+    img: iconeCondicao(id),
+    statuses: [`sns-${canonico}`],
+    showIcon: globalThis.CONST?.ACTIVE_EFFECT_SHOW_ICON?.ALWAYS ?? 2,
+    ...extra
+  };
+}
+
+/**
  * v2.18.0 — Condições DIRECIONADAS (LB p. 275–278): as condições cujo
  * efeito vale só contra quem as causou (ou para quem foi concedido),
  * não contra todo mundo. Cada uma guarda origem (quem causou) e, no
@@ -1549,7 +1583,7 @@ export const PODERES_COMUNS = [
       { id: "algemar", nome: "Algemar", nivel: 6, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma criatura", dano: "nenhum", duracao: "Concentração", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Algemas do elemento prendem o alvo: vítima impedida. Teste de acerto: CD — o alcance do Ninpou é Médio (à distância) pela regra geral (LB p. 88–89; p. 102). A vítima pode destruir as algemas (dureza comum do poder) ou se libertar com Força ou Escapar (ação padrão).", evolucao: "Nv 8: duração Sustentada. Nv 10: até 3 alvos a 5 m entre si; usar 2× nos mesmos alvos os deixa indefesos.", fonte: "LB p. 98", todo: "" },
       { id: "ondaExplosiva", nome: "Onda Explosiva", nivel: 6, acao: "Padrão", alcance: "Comum do poder", alvo: "Meia-esfera/Círculo (dobro do diâmetro)", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", resistencia: { teste: "Vigor", dif: "padrao-2" }, descricao: "Explosão do elemento em meia-esfera ou círculo com o dobro do diâmetro comum do poder: vítimas empurradas até o limite da área. Pode gastar a ação de movimento como custo adicional para não sofrer −3 em CD com inimigo próximo — aí não recebe benefícios de Aptidões de Técnica. Não pode usar Potencializar.", evolucao: "Nv 8: falha no teste de Vigor = Caído.", fonte: "LB p. 98", revisao: "GAS p. 52" },
       // Efeitos novos do Guia Avançado (GAS p. 48–55) — Ninpou/elementais.
-      { id: "danoContinuo", nome: "Dano Contínuo", nivel: 2, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma criatura", dano: "comum", duracao: "Ver texto", custo: null, selos: true, habilidadeTeste: "cd", disponivel: ["katon", "raiton"], resistencia: { teste: "Vigor", dif: "padrao-3" }, descricao: "Projétil que ateia fogo (Katon) ou carga elétrica (Raiton): a vítima sofre dano fixo igual ao nível do poder imediatamente e a partir do 2º turno. Dura até retirar a condição (ação completa, teste de Vigor Dif do poder −3) ou 3 turnos (3 danos).", evolucao: "Nv 7: dura 5 turnos; a Dif para retirar é a Dif do poder.", fonte: "GAS p. 48" },
+      { id: "danoContinuo", nome: "Dano Contínuo", nivel: 2, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma criatura", dano: "danoContinuo", duracao: "Ver texto", custo: null, selos: true, habilidadeTeste: "cd", disponivel: ["katon", "raiton"], resistencia: { teste: "Vigor", dif: "padrao-3" }, descricao: "Projétil que ateia fogo (Katon) ou carga elétrica (Raiton): a vítima sofre dano fixo igual ao nível do poder imediatamente e a partir do 2º turno. Dura até retirar a condição (ação completa, teste de Vigor Dif do poder −3) ou 3 turnos (3 danos).", evolucao: "Nv 7: dura 5 turnos; a Dif para retirar é a Dif do poder.", fonte: "GAS p. 48" },
       { id: "deslocamentoVacuo", nome: "Deslocamento a Vácuo", nivel: 2, acao: "Parcial", alcance: "Comum do poder", alvo: "Uma criatura", dano: "nenhum", duracao: "1 rodada", custo: 2, selos: true, habilidadeTeste: "nenhum", disponivel: ["doton", "fuuton", "suiton"], descricao: "O alvo ganha bônus no deslocamento igual à metade do Espírito até o início do próximo turno do usuário.", evolucao: "Nv 7: até 5 alvos, custo 3 (uma única vez para todos).", fonte: "GAS p. 48–49" },
       { id: "projetar", nome: "Projetar", nivel: 2, acao: "Padrão", alcance: "Metade do comum", alvo: "Uma criatura", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", resistencia: { teste: "Vigor", dif: "padrao-2" }, descricao: "Projétil que desloca o alvo em linha reta até o grau de dano causado; o alvo não é derrubado.", evolucao: "Nv 7: não pode ser bloqueado; deslocamento = metade do tamanho comum do poder; falha crítica no teste de Vigor = Caído.", fonte: "GAS p. 49" },
       { id: "purificar", nome: "Purificar", nivel: 2, acao: "Padrão", alcance: "Comum do poder", alvo: "Círculo (diâmetro comum)", dano: "nenhum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", disponivel: ["fuuton", "suiton"], descricao: "Purifica a área do elemento de veneno ou impureza. O nível usado deve ser maior que o do efeito no ambiente; venenos: o nível ×2 deve ser maior que o Venefício do produtor. Em empate, teste de Espírito contra a Dif da substância.", evolucao: "", fonte: "GAS p. 49" },
@@ -1694,6 +1728,104 @@ export const PODERES_COMUNS = [
   }
 ];
 
+
+/**
+ * v2.54.0 — Poderes incremento 4: resumo curado do catálogo comum
+ * (10 poderes + 74 efeitos), 1–2 frases fiéis à descrição do livro
+ * já catalogada, sem página. Restrito resume por truncamento fiel
+ * na ficha (lotes) até curadoria própria.
+ */
+export const RESUMOS_PODERES_COMUNS = {
+  "ninpou": "Ninjutsu base sem elemento: efeitos escolhidos de nível 1 a 10, dano e Dif pelo nível usado e Espírito.",
+  "doton": "Elemento Terra: efeitos do Ninpou com dureza adicional; efeitos exclusivos de pedra e solo.",
+  "fuuton": "Elemento Vento: efeitos do Ninpou com bônus de dano; efeitos exclusivos de vento e lâminas.",
+  "katon": "Elemento Fogo: efeitos do Ninpou com bônus de dano e tamanho maior; efeitos exclusivos de fogo.",
+  "raiton": "Elemento Raio: efeitos do Ninpou com bônus de dano; efeitos exclusivos de eletricidade.",
+  "suiton": "Elemento Água: efeitos do Ninpou; efeitos exclusivos de água e névoa.",
+  "fuuinjutsu": "Técnicas de selamento ganhas por nível: selos permanentes de armazenamento, armadilha e contenção.",
+  "iryou": "Ninjutsu médico: técnicas de cura ganhas por nível, sem selos de mão.",
+  "rasengan": "Esfera de chakra giratório na palma da mão: formas ganhas por nível, sem selos de mão.",
+  "magen": "Genjutsu: ilusões escolhidas que afetam a mente; o alvo resiste com Inteligência."
+};
+export const RESUMOS_EFEITOS_COMUNS = {
+  canhao: "Jato ou projétil do elemento contra um alvo. A partir do Nv 2 do poder, pode ser usado sem custo de chakra, com o dano dividido pela metade (os bônus de dano também são divididos) e sem acumular benefícios de outros efeitos, aptidões e poderes.",
+  criarArma: "Cria uma arma simples ou marcial leve, longa, mediana ou de arremesso, com o mesmo dano da versão comum.",
+  orbe: "Esfera do elemento lançada contra um alvo.",
+  raio: "Raio do elemento contra um ou mais alvos. Não pode ser defendido com Bloqueio, salvo com uma arma especial.",
+  restringente: "Cria uma área que prende os pés das criaturas: vítimas lentas; com ação livre, teste de Força (Dif do poder) para retirar os pés e se livrar do lento até o fim do turno.",
+  barreira: "Muro ou semicilindro de metade do tamanho comum do poder, com a dureza comum do poder.",
+  flechas: "1 projétil por nível usado; cada projétil causa 2 de dano base.",
+  lanca: "Lança do elemento arremessada contra um ou mais alvos.",
+  ricochete: "Projétil que salta de alvo em alvo: +1 alvo diferente por 2 níveis no poder, a até 10 m do alvo original.",
+  coluna: "Coluna do elemento que irrompe do chão contra todos na área (cilindro de tamanho comum do poder).",
+  energizar: "Envolve uma arma ou o corpo em chakra do elemento. Substitui Força ou Destreza por Espírito no dano (opcional).",
+  nuvem: "Nuvem do elemento que ocupa um círculo com o dobro do tamanho comum do poder: 1 de dano fixo por nível usado + lento; dureza imaginária = dureza comum do poder (a nuvem pode ser dispersada por dano).",
+  soproDestrutivo: "Sopro do elemento em cone (tamanho comum do poder) contra todos na área.",
+  correnteza: "Onda do elemento que empurra as criaturas atingidas até o fim da distância da onda; +1 de dano de concussão se colidirem com um obstáculo.",
+  missil: "Projétil em linha contra todos na trajetória. Após acertar, role o teste de ataque de novo (o alvo não refaz a defesa): acertou = +1 de dano base.",
+  algemar: "Algemas do elemento prendem o alvo: vítima impedida. Teste de acerto: CD — o alcance do Ninpou é Médio (à distância) pela regra geral.",
+  ondaExplosiva: "Explosão do elemento em meia-esfera ou círculo com o dobro do diâmetro comum do poder: vítimas empurradas até o limite da área.",
+  danoContinuo: "Projétil que ateia fogo (Katon) ou carga elétrica (Raiton): a vítima sofre dano fixo igual ao nível do poder imediatamente e a partir do 2º turno.",
+  deslocamentoVacuo: "O alvo ganha bônus no deslocamento igual à metade do Espírito até o início do próximo turno do usuário.",
+  projetar: "Projétil que desloca o alvo em linha reta até o grau de dano causado; o alvo não é derrubado.",
+  purificar: "Purifica a área do elemento de veneno ou impureza. O nível usado deve ser maior que o do efeito no ambiente; venenos: o nível ×2 deve ser maior que o Venefício do produtor.",
+  repelir: "Reação a um ataque de projétil, técnica de toque ou golpe (contra você ou alguém no alcance).",
+  cegante: "Além do dano, a vítima sofre as penalidades de camuflagem parcial até limpar o rosto ou por 3 turnos.",
+  flutuar: "Com o Leque Gigante empunhado e sem obstáculo ou inimigo adjacente: flutua com Kinobori (custo já incluso) e ganha Voo com precisão = Espírito e a condição Alado.",
+  desastre: "Desastre natural do elemento (tempestade, furacão, terremoto etc.) contra a área.",
+  imergir: "Funde-se com o elemento (solo, parede, Barreira). Perito em Furtividade; sem mover-se; visão limitada a 10 m.",
+  tremor: "Criaturas na área: defesa; falhou = Caído. Podem gastar a ação de movimento + teste de Acrobacia imediato para se manter de pé.",
+  peleDePedra: "Dureza de corpo = dureza comum do poder (+2 Doton) até o fim do turno.",
+  venenoso: "Névoa ou fumaça venenosa com um veneno produzido com Venefício (só venenos até nível II).",
+  afiar: "Só armas reais cortantes ou perfurantes (nunca naturais ou de Criar Arma).",
+  laminaDeVento: "1 lâmina por nível usado; cada uma causa 1 de dano base (total = nível + 2 com o bônus Fuuton).",
+  inflamavel: "Cria uma área de gás inflamável. Modo Meta-aptidão (ação padrão): Canhão Katon/Raiton + faísca = combustão, dano do Canhão +2.",
+  meteoros: "Seis meteoros: cada um causa 1 de dano fixo por nível usado (sem dano base nem bônus).",
+  laminaDeRaios: "Lâmina de raios na mão; teste de CC para tocar; dano comum, ignora 1 de dureza; destrói arma comum usada como bloqueio (falha na defesa), mesmo sob Energizar (exceto Fuuton/Raiton).",
+  armaEletrica: "Energizar (3 de chakra, só corte/perfuração); Criar Projéteis (1 de chakra, arremesso de eletricidade, duram até o início do próximo turno); Criar Lâmina (4 de chakra, espada curta/leve, dano do Energizar, ignora 1 de dureza; estender até 5 m: ação padrão, CC ou CD, sem custo extra).",
+  descarga: "Descarga em meia-esfera ou círculo (tamanho comum do poder) com metade do dano comum; se causar dano, a vítima testa Vigor (Dif do poder −3) ou fica atordoada até o fim do próximo turno.",
+  nevoa: "Névoa densa: além de 1 m, camuflagem parcial (25%). Dureza imaginária = dureza comum do poder; ataques em área (explosões/ventos) reduzem a dureza; zero = dissipa.",
+  prisaoDeAgua: "Teste de CD a 1 m (−3 pela proximidade ou Concentração por combate próximo).",
+  colisaoDeOndas: "Onda de 10 de dano base; construções recebem o dobro. Manter: metade do custo por turno; quem falhar na defesa é capturado: Atletismo (ação de movimento) para nadar à superfície ou sufocamento (dano fixo = dano base); ação padrão para nadar sem testes; submersos não são alvos de outros ataques físicos.",
+  seloArmazenamento: "Sela até 3 compartimentos de itens, jutsus de até 3 de chakra, ou 1 objeto pequeno ou inferior por compartimento.",
+  seloArmazenamentoMaior: "Como o Selo de Armazenamento, com 6 compartimentos ou até 1 + 1 por nível de poder em chakra.",
+  misshi: "Selo avançado: grava uma mensagem de até 20 palavras; ativado por uma assinatura de chakra conhecida; ao tocar, reproduz a mensagem e se autodestrói.",
+  bakudan: "Tarjas explosivas customizadas: esfera de 2 m por nível do poder; 2 de dano por nível usado.",
+  gensouNoIn: "Selo de ilusão: cria a ilusão de que algo existe no local (objetos ou criaturas, até 1 m por nível de Inteligência).",
+  ninjutsuNoWana: "Armadilha fixa que lança um ninjutsu pré-selecionado quando ativada.",
+  chakraNoSouin: "Selo de absorção: na ativação, o chakra do usuário cai para 1 (precisa ter ao menos 15 antes).",
+  kekkaiNoIn: "Parede invisível e indestrutível de chakra (1 cm de espessura, formato quadrado): nada atravessa; dá cobertura, mas não esconde.",
+  shishouFuuin: "Ritual para selar uma Bijuu numa pessoa ou objeto especial.",
+  keiyakuFuuin: "Cancela o controle de um usuário do Mangekyou Sharingan sobre uma Bijuu.",
+  shikiFuujin: "Invoca o Shinigami e sela a alma do alvo com a do usuário — ambos morrem.",
+  iryouCura: "No fim de cada turno sob tratamento, o paciente recupera Vitalidade pela taxa de cura do Iryou.",
+  chakraNoMesu: "Duas lâminas de chakra (cortes internos, sem ferida aberta).",
+  inyuShoumetsu: "Cura instantânea em si mesmo até o limite do dano de um ataque (prevê onde será atingido).",
+  shousen: "Taxa de cura padrão do Iryou Ninjutsu (mesma da técnica base).",
+  rasenganBasico: "Dano 2 + nível do poder + metade do Espírito. Pode manter na mão com ação parcial (sustentada).",
+  rasenganCompleto: "Como o Básico, com ação padrão para preparar e atacar. Dano = nível do poder + Espírito.",
+  oodamaRasengan: "Como o Completo, com Técnica Poderosa (dano aumentado). Teste para se manter de pé: +1 Dif.",
+  rasenganElemental: "Como o Completo + efeito elemental (vantagens e desvantagens do elemento, sem o bônus de dano do elemento).",
+  extase: "Compulsão. Alvo fascinado. Pode ser repetido na mesma cena no mesmo alvo, com 1 turno de imunidade após se libertar (também após Fascinar).",
+  amedrontar: "Aflição. Alvo assustado.",
+  confundir: "Compulsão. Alucinações ou ilusões aleatórias a cada rodada; a vítima fica confusa.",
+  fadigar: "Aflição. Vítima fatigada (não acumula para exausto ou inconsciente).",
+  segurar: "Compulsão. Vítima sofre os efeitos da condição Agarrado. Lutador é imune.",
+  adormecer: "Compulsão. Vítima fatigada por 5 turnos e cai inconsciente no final do 5º turno.",
+  anularSentido: "Compulsão. Prejudica ou anula um sentido: audição (−2 em Procurar/Prontidão auditivos), olfato (sem cheiro), visão (camuflagem parcial).",
+  desequilibrar: "Aflição. Vítima caída e não pode se levantar até o fim do próximo turno dela.",
+  desorientar: "Compulsão. Fracasso automático em Rastrear; a vítima anda em círculos.",
+  falsaVelocidade: "Fantasma. Como Fintar (ação padrão, ou ação de movimento com Ponto Cego), 2 de chakra por uso: o inimigo testa Notar Genjutsu ao ser atacado; falhou = fintado contra o ataque.",
+  aliviamento: "Aflição. Vítima desprevenida pela duração do efeito. Ao ser atacada, percebe a ilusão, mas as penalidades permanecem.",
+  falsaPosicao: "Fantasma. Os inimigos ignoram sua presença (acreditam que está noutro lugar): ao ser atacado, teste de Notar Genjutsu; falhou = camuflagem parcial pelo resto da cena.",
+  petrificar: "Compulsão. Vítima lenta; a partir do início do 2º turno, impedida.",
+  paralisar: "Compulsão. Vítima imóvel (só fala) e indefesa. Golpe de misericórdia quebra a ilusão (e ela pode se defender).",
+  adoecer: "Compulsão. Vítima tonta pela duração da ilusão.",
+  atordoar: "Aflição. Vítima atordoada até o fim do próximo turno. Pode ser repetido na mesma cena no mesmo alvo.",
+};
+export const resumoPoderComum=(id)=>RESUMOS_PODERES_COMUNS[id]??"";
+export const resumoEfeitoComum=(id)=>RESUMOS_EFEITOS_COMUNS[id]??"";
+
 /**
  * Busca um poder comum por id.
  */
@@ -1711,6 +1843,313 @@ export function efeitoComumPorId(id) {
     if (e) return { ...e, poderId: p.id };
   }
   return null;
+}
+
+/**
+ * v2.51.0 — Poderes incremento 1: identidade + nível (mesmo método
+ * das aptidões v2.46.0). Identidade é o id (poderId/efeitoId/
+ * basicoId/hijutsuId/claId); nome só serve p/ migrar legado uma vez
+ * — renomear não desliga automação, id presente e desconhecido
+ * avisa sem casar pelo nome. Nível comprado é o teto conhecido
+ * (PP = nível, LB p. 84); nível usado ≤ comprado é escolha de uso.
+ */
+const normIdentidadePoder = (s) => (s ?? "").toString().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+export function basicoPorId(id) {
+  return JUTSUS_BASICOS.find((j) => j.id === (id ?? "").trim()) ?? null;
+}
+export function basicoIdPorNome(nome) {
+  const alvo = normIdentidadePoder(nome);
+  return JUTSUS_BASICOS.find((j) => normIdentidadePoder(j.nome) === alvo)?.id ?? null;
+}
+export const poderIdConhecido = (id) => !!poderComumPorId((id ?? "").trim());
+export const efeitoIdConhecido = (id) => !!efeitoComumPorId((id ?? "").trim());
+export const basicoIdConhecido = (id) => !!basicoPorId(id);
+/** Id do jutsu básico do item: basicoId manda; sem id e sem vínculo
+ * de poder/efeito, nome exato é legado ainda não migrado. */
+export function idBasicoItem(item) {
+  const sys = item?.system ?? {};
+  const id = (sys.basicoId ?? "").trim();
+  if (id) return id;
+  if ((sys.poderId ?? "").trim() || (sys.efeitoId ?? "").trim()) return "";
+  return basicoIdPorNome(item?.name ?? "") ?? "";
+}
+export const ehJutsuBasicoItem = (item) => basicoIdConhecido(idBasicoItem(item));
+
+/** Natureza estruturada: elementais são o próprio poder; Ninpou é
+ * não-elemental; Fuuinjutsu/Iryou/Rasengan/Magen não têm natureza
+ * do ciclo (LB p. 89–90). */
+export function naturezaPoderComum(poderId) {
+  if (ELEMENTOS_BASICOS.includes(poderId)) return poderId;
+  return poderId === "ninpou" ? "ninpou" : "";
+}
+export function naturezaEfeitoComum(efeito) {
+  return efeito ? naturezaPoderComum(efeito.poderId) : "";
+}
+export const NATUREZAS_PODER = [...ELEMENTOS_BASICOS, "ninpou"];
+/** Natureza que a automação lê: naturezaId estruturada vence;
+ * depois catálogo (poder/efeito). Texto `elemento` aposentado
+ * na v2.56.0 (migração converte p/ naturezaId). */
+export function naturezaItemPoder(item) {
+  const sys = item?.system ?? {};
+  const estruturada = (sys.naturezaId ?? "").trim();
+  if (NATUREZAS_PODER.includes(estruturada)) return estruturada;
+  const doPoder = naturezaPoderComum((sys.poderId ?? "").trim());
+  if (doPoder) return doPoder;
+  const doEfeito = naturezaEfeitoComum(efeitoComumPorId((sys.efeitoId ?? "").trim()));
+  if (doEfeito) return doEfeito;
+  return "";
+}
+/** Nível comprado/conhecido bruto do jutsu (só nivelComprado —
+ * nivel/nivelUsado aposentados na v2.56.0, migração converte). */
+export function nivelCompradoItem(item) {
+  const bruto = item?.system?.nivelComprado ?? 1;
+  return typeof bruto === "number" && bruto > 0 ? bruto : 1;
+}
+/** Nível conhecido de qualquer item de poder: jutsu lê
+ * nivelComprado; hijutsu/talento leem nivel (container/aptidão). */
+export function nivelConhecidoItem(item) {
+  const sys = item?.system ?? {};
+  return item?.type === "jutsu" ? (sys.nivelComprado ?? 0) : (sys.nivel ?? 0);
+}
+/** Nível comprado utilizável: 1–10 (fora disso, aviso — não inventa). */
+export function nivelCompradoValido(item) {
+  return Math.max(1, Math.min(10, nivelCompradoItem(item) || 1));
+}
+/** Nível usado preso ao teto: [mínimo do efeito, comprado]. */
+export function nivelUsadoValido(nivelUsado, { minimo = 1, comprado = 10 } = {}) {
+  const teto = Math.max(minimo, Math.min(10, comprado || 10));
+  return Math.max(minimo, Math.min(teto, nivelUsado || minimo));
+}
+
+/**
+ * Avisos de identidade/nível/natureza dos poderes (só aviso, nunca
+ * bloqueio — mestre decide): id desconhecido, duplicado, nível
+ * comprado fora de 1–10 ou acima do limite metade do NC (LB p. 27),
+ * nível usado acima do comprado ou abaixo do mínimo do efeito,
+ * 2º poder elemental sem Espírito 10 (LB p. 89–90) e texto de
+ * elemento divergindo da natureza estruturada/catálogo.
+ */
+export function avisosPoderesIdentidadeNivel({ items = [], nc = 4, espirito = 0, claId = "", claNome = "" } = {}) {
+  const avisos = [];
+  const limite = limitePoderPericia(nc);
+  const vistos = { poder: new Map(), efeito: new Map(), basico: new Map(), hijutsu: new Map(), claContainer: new Map(), efeitoRestrito: new Map() };
+  const comprados = new Map();
+  const elementais = new Set();
+  const duplicado = (tipo, chave, nome, rotulo) => {
+    if (!chave) return;
+    if (vistos[tipo].has(chave)) {
+      avisos.push(`"${nome}": ${rotulo} duplicado (${chave}) — já possuído; a duplicada entrou mesmo assim e o PP conta de novo. Confirme com o mestre.`);
+    } else vistos[tipo].set(chave, nome);
+  };
+  // Teto comprado primeiro: aviso do efeito não depende da ordem.
+  for (const item of items) {
+    const sys = item?.system ?? {};
+    if (item?.type === "jutsu" && (sys.poderId ?? "").trim() && !(sys.efeitoId ?? "").trim()) {
+      const poderId = sys.poderId.trim();
+      comprados.set(poderId, Math.max(comprados.get(poderId) ?? 0, nivelCompradoValido(item)));
+    }
+  }
+  for (const item of items) {
+    const sys = item?.system ?? {};
+    if (item?.type === "hijutsu") {
+      const id = idHijutsuItem(item);
+      const claContainerId = (sys.claId ?? "").trim();
+      if ((sys.hijutsuId ?? "").trim() && !hijutsuIdConhecido(sys.hijutsuId)) {
+        avisos.push(`"${item.name}": hijutsu desconhecido (${sys.hijutsuId.trim()}) — sem efeitos do catálogo até o mestre corrigir.`);
+      }
+      if (claContainerId && !claIdConhecido(claContainerId)) {
+        avisos.push(`"${item.name}": clã desconhecido (${claContainerId}) — sem efeitos do catálogo até o mestre corrigir.`);
+      }
+      if (claContainerId) duplicado("claContainer", claContainerId, item.name, "container de clã");
+      else duplicado("hijutsu", id || normIdentidadePoder(item.name), item.name, "hijutsu");
+      if (id === "magen") {
+        avisos.push(`"${item.name}": Magen é um poder só — o container legado não cobra PP; a compra/efeitos são do item de poder Magen. Pode remover o container.`);
+      }
+      continue;
+    }
+    if (item?.type !== "jutsu") continue;
+    const poderId = (sys.poderId ?? "").trim();
+    const efeitoId = (sys.efeitoId ?? "").trim();
+    const efeitoRestritoId = (sys.efeitoRestritoId ?? "").trim();
+    if (efeitoRestritoId) {
+      const origemTipo = (sys.origemTipo ?? "").trim();
+      const origemId = (sys.origemId ?? "").trim();
+      const efeito = efeitoRestritoPorOrigem(origemTipo, origemId, efeitoRestritoId);
+      if (!efeito) {
+        avisos.push(`"${item.name}": efeito restrito desconhecido (${origemTipo}:${origemId}:${efeitoRestritoId}) — sem automação do catálogo até o mestre corrigir.`);
+      } else {
+        duplicado("efeitoRestrito", `${origemTipo}:${origemId}:${efeitoRestritoId}`, item.name, "efeito restrito");
+        if (typeof efeito.nivel === "number" && (sys.nivelComprado ?? efeito.nivel) < efeito.nivel) {
+          avisos.push(`"${item.name}": nível conhecido ${sys.nivelComprado} abaixo do mínimo do efeito (${efeito.nome} é Nv ${efeito.nivel}).`);
+        }
+      }
+    }
+    const basicoId = (sys.basicoId ?? "").trim();
+    const naturezaId = (sys.naturezaId ?? "").trim();
+    if (naturezaId && !NATUREZAS_PODER.includes(naturezaId)) {
+      avisos.push(`"${item.name}": natureza desconhecida (${naturezaId}) — a automação usa a do catálogo/legado.`);
+    }
+    if (poderId && !efeitoId) {
+      if (!poderIdConhecido(poderId)) {
+        avisos.push(`"${item.name}": poder desconhecido (${poderId}) — sem automação do catálogo até o mestre corrigir.`);
+      }
+      duplicado("poder", poderId, item.name, "poder");
+      const comprado = nivelCompradoItem(item);
+      comprados.set(poderId, Math.max(comprados.get(poderId) ?? 0, nivelCompradoValido(item)));
+      if (comprado < 1 || comprado > 10) {
+        avisos.push(`"${item.name}": nível comprado ${comprado} fora de 1–10 (LB p. 84).`);
+      } else if (comprado > limite) {
+        avisos.push(`"${item.name}": nível comprado ${comprado} acima do Limite de Poder/Perícia (${limite} = metade do NC ${nc}, LB p. 27) — confirme com o mestre.`);
+      }
+      const natureza = naturezaPoderComum(poderId);
+      if (ELEMENTOS_BASICOS.includes(natureza)) elementais.add(natureza);
+    }
+    if (efeitoId) {
+      const efeito = efeitoComumPorId(efeitoId);
+      if (!efeito) {
+        avisos.push(`"${item.name}": efeito desconhecido (${efeitoId}) — sem automação do catálogo até o mestre corrigir.`);
+      } else {
+        duplicado("efeito", efeitoId, item.name, "efeito");
+        const conhecido = sys.nivelComprado ?? efeito.nivel;
+        if (conhecido < efeito.nivel) {
+          avisos.push(`"${item.name}": nível conhecido ${conhecido} abaixo do mínimo do efeito (${efeito.nome} é Nv ${efeito.nivel}).`);
+        }
+        const comprado = comprados.get(efeito.poderId);
+        if (comprado !== undefined && conhecido > comprado) {
+          avisos.push(`"${item.name}": nível conhecido ${conhecido} acima do nível comprado do poder (${comprado}) — o uso é preso ao teto.`);
+        }
+      }
+    }
+    if (basicoId) {
+      if (!basicoIdConhecido(basicoId)) {
+        avisos.push(`"${item.name}": jutsu básico desconhecido (${basicoId}) — não é grátis até o mestre corrigir.`);
+      } else duplicado("basico", basicoId, item.name, "jutsu básico");
+    }
+  }
+  if (elementais.size > 1 && espirito < 10) {
+    avisos.push(`Mais de um poder elemental (${[...elementais].map(nomeElemento).join(", ")}): só 1 poder elemental; o 2º exige Espírito 10 (LB p. 89–90) — confirme com o mestre.`);
+  }
+  const cla = (claId ?? "").trim();
+  if (cla && !claIdConhecido(cla)) {
+    avisos.push(`Clã desconhecido (${cla}) — sem efeitos do catálogo até o mestre corrigir.`);
+  } else if (!cla && (claNome ?? "").trim() && !claIdPorNome(claNome)) {
+    avisos.push(`Clã "${claNome.trim()}" fora do catálogo — sem efeitos de clã (nome legado não migrado).`);
+  }
+  return avisos;
+}
+
+/**
+ * v2.52.0 — Poderes incremento 2: escolha estruturada + pendente.
+ * Comum "efeitos-escolhidos": a escolha na compra mora no item de
+ * poder (`system.efeitosEscolhidos: [ids]`, 1 por nível, LB p. 92);
+ * os itens jutsu dos efeitos continuam materializados p/ uso/HUD.
+ * "tecnicas-ganhas": efeito por nível é DERIVADO do nível comprado
+ * (LB p. 85), nunca gravado como escolha. Pendente/excedente avisa
+ * sem bloquear; sem escolha, nenhum efeito entra (arrastar nasce
+ * pendente). Restrito: container guarda `efeitosEscolhidos` +
+ * `escolhaDefinida`; efeito por nível desbloqueia pelo nível do
+ * container, mas só rola se escolhido (legado migra definido com o
+ * que já estava desbloqueado/visível — nada possuído some).
+ */
+export function efeitosEscolhidosItem(item) {
+  const brutos = item?.system?.efeitosEscolhidos;
+  if (!Array.isArray(brutos)) return [];
+  return [...new Set(brutos.map((id) => (id ?? "").toString().trim()).filter(Boolean))];
+}
+export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], efeitosItems = [] } = {}) {
+  const poder = poderComumPorId(poderId);
+  const modelo = poder?.modelo ?? "";
+  const nivelEfetivo = Math.max(1, Math.min(10, nivel || 1));
+  if (!poder) return { poderId, modelo, nivel: nivelEfetivo, escolhidos: [], desconhecidos: [...escolhidos], acima: [], faltam: 0, excedentes: 0, pendente: false, porNivel: [] };
+  if (modelo === "tecnicas-ganhas") {
+    const desbloqueadas = poder.efeitos.filter((e) => (e.nivel ?? 1) <= nivelEfetivo);
+    const vigentes = poderId === "rasengan" && desbloqueadas.length
+      ? [desbloqueadas.reduce((a, b) => ((b.nivel ?? 0) > (a.nivel ?? 0) ? b : a))]
+      : desbloqueadas;
+    return { poderId, modelo, nivel: nivelEfetivo, escolhidos: [], desconhecidos: [], acima: [],
+      faltam: 0, excedentes: 0, pendente: false, porNivel: vigentes.map((e) => e.id) };
+  }
+  const idsCatalogo = new Set(poder.efeitos.map((e) => e.id));
+  const daEscolha = [...new Set((escolhidos ?? []).map((id) => (id ?? "").toString().trim()).filter(Boolean))];
+  const dosItens = [...new Set((efeitosItems ?? []).map((i) => (i?.system?.efeitoId ?? i ?? "").toString().trim()).filter(Boolean))];
+  // Escolha gravada manda; item materializado sem escolha gravada é
+  // legado ainda não migrado (conta como escolhido, migra no ready).
+  const todos = [...new Set([...daEscolha, ...dosItens])];
+  const validos = todos.filter((id) => idsCatalogo.has(id));
+  const desconhecidos = todos.filter((id) => !idsCatalogo.has(id));
+  const acima = validos.filter((id) => (poder.efeitos.find((e) => e.id === id)?.nivel ?? 1) > nivelEfetivo);
+  const dentro = validos.filter((id) => !acima.includes(id));
+  const faltam = Math.max(0, nivelEfetivo - dentro.length);
+  const excedentes = Math.max(0, dentro.length - nivelEfetivo);
+  return { poderId, modelo, nivel: nivelEfetivo, escolhidos: dentro, desconhecidos, acima,
+    faltam, excedentes, pendente: faltam > 0 || excedentes > 0 || acima.length > 0, porNivel: [] };
+}
+/** PP do container restrito: poder restrito compra em níveis
+ * (1 nível = 1 PP, LB p. 84); container só de aptidões é acesso
+ * gratuito (LB p. 29 — aptidão paga 2 PP cada); tipo não consta = 0
+ * (não inventa). Tipo do catálogo vence texto editado divergente. */
+export function custoPPHijutsu(item) {
+  // v2.55.0 — Magen é UM poder só (LB p. 233): o container legado
+  // Magen é só acesso/gate; quem cobra PP é o item de poder comum
+  // poderId "magen" (efeitos escolhidos). Sem dupla cobrança.
+  if (idHijutsuItem(item) === "magen") return 0;
+  const detalhe = hijutsuPorId(idHijutsuItem(item));
+  const tipo = detalhe?.tipo ?? (item?.system?.tipo ?? "");
+  if (!["poderRestrito", "poderEAptidoes"].includes(tipo)) return 0;
+  return Math.max(0, Math.min(10, item?.system?.nivel ?? 1));
+}
+export function estadoEscolhaHijutsu(item, { posse = null } = {}) {
+  const efeitos = efeitosDoItemHijutsu(item);
+  const nivel = Math.max(0, Math.min(10, item?.system?.nivel ?? 1));
+  const rolaveis = efeitos.filter((e) => !["Aptidão", "Item"].includes(e.acao ?? ""));
+  const escolhidosBrutos = efeitosEscolhidosItem(item);
+  const idsRolaveis = new Set(rolaveis.map((e) => e.id));
+  const escolhidos = escolhidosBrutos.filter((id) => idsRolaveis.has(id));
+  const desconhecidos = escolhidosBrutos.filter((id) => !idsRolaveis.has(id));
+  const porNivel = rolaveis.filter((e) => typeof e.nivel !== "number" || e.nivel <= nivel).map((e) => e.id);
+  const acima = rolaveis.filter((e) => typeof e.nivel === "number" && e.nivel > nivel).map((e) => e.id);
+  const definida = item?.system?.escolhaDefinida === true;
+  const poderRestrito = custoPPHijutsu(item) > 0
+    || ["poderRestrito", "poderEAptidoes"].includes(hijutsuPorId(idHijutsuItem(item))?.tipo ?? item?.system?.tipo ?? "");
+  return { nivel, definida, poderRestrito, escolhidos, desconhecidos, porNivel, acima,
+    pendente: poderRestrito && rolaveis.length > 0 && !definida,
+    disponiveis: definida ? escolhidos.filter((id) => porNivel.includes(id)) : [] };
+}
+/** Avisos de escolha pendente/excedente (comum + container restrito). */
+export function avisosEscolhasPoderes({ items = [] } = {}) {
+  const avisos = [];
+  const efeitosPorPoder = new Map();
+  for (const item of items) {
+    const efeito = item?.type === "jutsu" ? efeitoComumPorId((item.system?.efeitoId ?? "").trim()) : null;
+    if (efeito) {
+      if (!efeitosPorPoder.has(efeito.poderId)) efeitosPorPoder.set(efeito.poderId, []);
+      efeitosPorPoder.get(efeito.poderId).push(item);
+    }
+  }
+  for (const item of items) {
+    const sys = item?.system ?? {};
+    if (item?.type === "jutsu" && (sys.poderId ?? "").trim() && !(sys.efeitoId ?? "").trim()) {
+      const poder = poderComumPorId(sys.poderId.trim());
+      if (!poder || poder.modelo === "tecnicas-ganhas") continue;
+      const estado = estadoEscolhaPoderComum(poder.id, {
+        nivel: nivelCompradoValido(item), escolhidos: efeitosEscolhidosItem(item),
+        efeitosItems: efeitosPorPoder.get(poder.id) ?? [] });
+      const nome = poder.nome.replace(/\s*\(.*\)$/, "");
+      if (estado.faltam > 0) avisos.push(`${nome}: escolha pendente — faltam ${estado.faltam} efeito(s) (${estado.escolhidos.length} de ${estado.nivel}, 1 por nível, LB p. 92). Escolha na ficha do poder; sem escolha, nenhum efeito novo entra.`);
+      if (estado.excedentes > 0) avisos.push(`${nome}: ${estado.escolhidos.length} efeitos escolhidos p/ Nv ${estado.nivel} — excedente de ${estado.excedentes} (1 por nível, LB p. 92). Confirme com o mestre.`);
+      if (estado.acima.length) avisos.push(`${nome}: efeito(s) escolhido(s) acima do nível (${estado.acima.join(", ")}) não entram até subir o nível do poder.`);
+      if (estado.desconhecidos.length) avisos.push(`${nome}: escolha com id desconhecido (${estado.desconhecidos.join(", ")}) — sem efeito até o mestre corrigir.`);
+    }
+    if (item?.type === "hijutsu") {
+      const estado = estadoEscolhaHijutsu(item);
+      if (estado.pendente) avisos.push(`${item.name}: escolha pendente no container — escolha os efeitos na ficha do hijutsu; sem escolha definida, nenhum efeito restrito rola.`);
+      if (estado.desconhecidos.length) avisos.push(`${item.name}: escolha com id desconhecido (${estado.desconhecidos.join(", ")}) — sem efeito até o mestre corrigir.`);
+      const acimaEscolhidos = estado.escolhidos.filter((id) => estado.acima.includes(id));
+      if (acimaEscolhidos.length) avisos.push(`${item.name}: efeito(s) escolhido(s) acima do nível do container (${acimaEscolhidos.join(", ")}) só rolam ao subir o nível.`);
+    }
+  }
+  return avisos;
 }
 
 /**
@@ -1815,6 +2254,15 @@ export function bonusDanoElemento(elemento) {
  * - "3xNivel": 3 × nível (Desastre, GAS p. 55).
  * - "nenhum": 0.
  */
+/** v2.61.0 — Dano FIXO de efeito comum (LB p. 258: sem grau, dureza
+ * vale o dobro): Meteoros 1/nível por meteoro (LB p. 108) e Dano
+ * Contínuo = nível (GAS p. 48–49). 0 = efeito sem dano fixo. */
+export function danoFixoEfeitoComum(efeitoId, nivel) {
+  const e = efeitoComumPorId(efeitoId);
+  if (e?.dano === "meteoros" || e?.dano === "danoContinuo") return Math.max(0, Number(nivel) || 0);
+  return 0;
+}
+
 export function danoBaseEfeitoComum(efeitoId, nivel, espirito = 0) {
   const esp2 = Math.ceil(espirito / 2);
   const e = efeitoComumPorId(efeitoId);
@@ -1824,7 +2272,8 @@ export function danoBaseEfeitoComum(efeitoId, nivel, espirito = 0) {
     case "2porProjetil": return 2;
     case "metadeComum": return Math.floor((nivel + esp2) / 2);
     case "laminaVento": return nivel;
-    case "meteoros": return nivel;
+    case "meteoros": return 0; // fixo: ver danoFixoEfeitoComum
+    case "danoContinuo": return 0; // fixo: ver danoFixoEfeitoComum
     case "colisaoOndas": return nivel >= 10 ? 18 : nivel >= 8 ? 14 : 10;
     case "rasenganBasico": return 2 + nivel + esp2;
     case "rasenganCompleto": return nivel + espirito;
@@ -1853,6 +2302,51 @@ export function custoChakraEfeito(efeito, nivel) {
  * Dif de resistência de um efeito comum (LB p. 91: Dif do poder =
  * 9 + nível + Espírito ÷ 2). "padrao-2"/"padrao-3" aplicam o redutor.
  */
+/**
+ * v2.53.0 — Preview do diálogo de uso (poderes incremento 3): nível
+ * usado transitório ≤ comprado, chakra derivado, dano base do
+ * catálogo, execução e selos. Puro/testável; bônus da ficha
+ * (Capacidade, elemento, aptidões) entram na rolagem, não aqui.
+ */
+export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10, espirito = 0, inteligencia = 0 } = {}) {
+  if (!efeito) return null;
+  const minimo = efeito.nivel ?? 1;
+  const teto = Math.max(minimo, Math.min(10, comprado || 10));
+  const nivel = nivelUsadoValido(nivelUsado ?? teto, { minimo, comprado: teto });
+  const chakra = custoChakraEfeito(efeito, nivel);
+  let danoBase = null;
+  if (efeito.dano && efeito.dano !== "nenhum") {
+    danoBase = efeito.id === "chakraNoMesu" ? 2 * nivel
+      : danoBaseEfeitoComum(efeito.id, nivel, espirito);
+  }
+  const poderId = efeito.poderId
+    ?? PODERES_COMUNS.find((p) => p.efeitos.some((e) => e.id === efeito.id))?.id;
+  const dif = poderId === "magen" ? difResistenciaMagen(nivel, inteligencia)
+    : efeito.resistencia ? difResistenciaEfeito(efeito, nivel, espirito) : null;
+  return { nivelUsado: nivel, minimo, comprado: teto, chakra,
+    danoFixo: danoFixoEfeitoComum(efeito.id, nivel),
+    chakraVariavel: chakra === null, danoBase, difResistencia: dif,
+    dureza: durezaPoderComum(poderId, nivel, espirito),
+    execucao: { acao: efeito.acao ?? "", alcance: efeito.alcance ?? "",
+      alvo: efeito.alvo ?? "", duracao: efeito.duracao ?? "",
+      selos: efeito.selos ?? true, habilidadeTeste: efeito.habilidadeTeste ?? "nenhum",
+      area: efeitoEmArea(efeito) } };
+}
+/** Preview restrito: custo do catálogo (null = variável/não consta,
+ * não inventa), Vitalidade quando o livro cobra, ação do efeito.
+ * Selos/pré-requisito não são campo do catálogo restrito — ver texto. */
+export function previewUsoEfeitoRestrito(efeito, { nivelUsado = null, comprado = null } = {}) {
+  if (!efeito) return null;
+  const minimo = typeof efeito.nivel === "number" ? efeito.nivel : 1;
+  const teto = Math.max(minimo, Math.min(10, comprado ?? minimo));
+  const nivel = nivelUsadoValido(nivelUsado ?? teto, { minimo, comprado: teto });
+  return { nivelUsado: nivel, minimo, comprado: teto,
+    chakra: typeof efeito.custoChakra === "number" ? efeito.custoChakra : null,
+    chakraVariavel: typeof efeito.custoChakra !== "number",
+    vitalidade: typeof efeito.custoVitalidade === "number" ? efeito.custoVitalidade : 0,
+    execucao: { acao: efeito.acao ?? "", selos: null } };
+}
+
 export function difResistenciaEfeito(efeito, nivel, espirito = 0) {
   const base = 9 + nivel + Math.ceil(espirito / 2);
   const dif = efeito?.resistencia?.dif ?? "padrao";
@@ -3037,9 +3531,18 @@ export function textoAtualizacoes(atualizacoes) {
  * removido na v2.26.1 a pedido do usuário (poluía a ficha).
  */
 
+/** v2.51.0 — Gate no dado do catálogo: técnica ligada a aptidão
+ * carrega `requerAptidaoId` (nunca registro externo — compêndio
+ * separado não pode quebrar o gate em silêncio). */
+export function efeitoRestritoComGate(efeito) {
+  if (!efeito) return efeito;
+  const requerida = TECNICA_APTIDAO_REQUERIDA[efeito.id] ?? "";
+  return requerida ? { ...efeito, requerAptidaoId: requerida } : efeito;
+}
+
 /** Efeitos catalogados de um hijutsu pelo id do catálogo ([]) quando não há). */
 export function efeitosDeHijutsu(hijutsuId) {
-  return EFEITOS_HIJUTSU[hijutsuId] ?? [];
+  return (EFEITOS_HIJUTSU[hijutsuId] ?? []).map(efeitoRestritoComGate);
 }
 
 /**
@@ -3050,8 +3553,22 @@ export function efeitosDeHijutsu(hijutsuId) {
  * Hebinomichi (EFEITOS_HIJUTSU["hebinomichi"]); sem este desvio, o
  * item criado à mão na ficha não mostraria nenhum efeito no HUD.
  */
-export function efeitosDoItemHijutsu(nome) {
-  const id = hijutsuIdPorNome(nome);
+export function efeitosDoItemHijutsu(itemOuNome) {
+  // v2.51.0 — identidade manda: item com hijutsuId resolve por id
+  // (renomear não quebra; id desconhecido = sem efeitos + aviso na
+  // validação). Nome só legado sem id / migração.
+  const item = itemOuNome && typeof itemOuNome === "object" ? itemOuNome : null;
+  const nome = item ? item.name : itemOuNome;
+  const claContainerId = (item?.system?.claId ?? "").trim();
+  if (claContainerId) return efeitosDeCla(claContainerId);
+  const idGravado = (item?.system?.hijutsuId ?? "").trim();
+  if (idGravado === "baikaNinpou") {
+    return efeitosDeCla("akimichi").filter((e) => ["baikaNoJutsu", "nikudanSensha", "bunbunBaika", "choudanBakugeki", "controleDeCaloria"].includes(e.id));
+  }
+  if (idGravado === "yamataNoJutsu") {
+    return efeitosDeHijutsu("hebinomichi").filter((e) => e.id === "yamataNoJutsu");
+  }
+  const id = idGravado || hijutsuIdPorNome(nome);
   if (id) {
     const efeitos = efeitosDeHijutsu(id);
     // v2.26.0 — Aptidões especiais do Tensai ligadas a clãs (LB p. 155,
@@ -3060,9 +3577,10 @@ export function efeitosDoItemHijutsu(nome) {
     if (id === "tensai") return efeitos.map((e) => emblemaEfeitoCla(e, CLA_APTIDAO_TENSAI[e.id] ?? ""));
     return efeitos;
   }
+  if (idGravado) return [];
   const n = (nome ?? "").trim().toLowerCase();
   if (n === "baika ninpou") {
-    return (EFEITOS_CLA["akimichi"] ?? []).filter((e) => ["baikaNoJutsu", "nikudanSensha", "bunbunBaika", "choudanBakugeki", "controleDeCaloria"].includes(e.id));
+    return efeitosDeCla("akimichi").filter((e) => ["baikaNoJutsu", "nikudanSensha", "bunbunBaika", "choudanBakugeki", "controleDeCaloria"].includes(e.id));
   }
   if (n === "yamata no jutsu") return efeitosDeHijutsu("hebinomichi").filter((e) => e.id === "yamataNoJutsu");
   return [];
@@ -3070,13 +3588,26 @@ export function efeitosDoItemHijutsu(nome) {
 
 /**
  * v2.8.0 — Id do catálogo de um hijutsu pelo nome do item na ficha.
- * Compara sem caixa (o item pode vir do compêndio ou ser criado à mão).
+ * v2.51.0 — compara sem caixa/acento; só p/ migração/legado.
  * Devolve null quando não há hijutsu com esse nome.
  */
 export function hijutsuIdPorNome(nome) {
-  const alvo = (nome ?? "").trim().toLowerCase();
-  const entrada = HIJUTSU_DETALHES.find((h) => h.nome.trim().toLowerCase() === alvo);
-  return entrada ? entrada.id : null;
+  const alvo = normIdentidadePoder(nome);
+  const entrada = HIJUTSU_DETALHES.find((h) => normIdentidadePoder(h.nome) === alvo);
+  if (entrada) return entrada.id;
+  if (alvo === "baika ninpou") return "baikaNinpou";
+  if (alvo === "yamata no jutsu") return "yamataNoJutsu";
+  return null;
+}
+export function hijutsuPorId(id) {
+  return HIJUTSU_DETALHES.find((h) => h.id === (id ?? "").trim()) ?? null;
+}
+export const hijutsuIdConhecido = (id) => !!hijutsuPorId(id)
+  || ["baikaNinpou", "yamataNoJutsu"].includes((id ?? "").trim());
+/** Id do container: hijutsuId gravado manda; sem ele, nome legado. */
+export function idHijutsuItem(item) {
+  const id = (item?.system?.hijutsuId ?? "").trim();
+  return id || (hijutsuIdPorNome(item?.name ?? "") ?? "");
 }
 
 /** Normaliza o nome do clã para a chave de EFEITOS_CLA (minúsculas, sem acento). */
@@ -3132,10 +3663,91 @@ export function emblemaEfeitoCla(efeito, claChave) {
   return img ? { ...efeito, img } : efeito;
 }
 
-/** Efeitos catalogados de um clã pelo nome ([]) quando não há). */
-export function efeitosDeCla(nomeCla) {
-  const chave = chaveCla(nomeCla);
-  return (EFEITOS_CLA[chave] ?? []).map((e) => emblemaEfeitoCla(e, chave));
+/** Efeitos catalogados de um clã pelo id (ou nome legado) ([]) quando não há). */
+export function efeitosDeCla(claIdOuNome) {
+  const chave = chaveCla(claIdOuNome);
+  return (EFEITOS_CLA[chave] ?? []).map((e) => emblemaEfeitoCla(efeitoRestritoComGate(e), chave));
+}
+
+/**
+ * v2.55.0 — Poderes incremento 5: restritos arrastáveis + AE.
+ * Identidade do efeito restrito é (origemTipo, origemId,
+ * efeitoRestritoId) — nunca o nome. Traits estruturadas vivem no
+ * item do compêndio e entram no índice (CONFIG.Item.
+ * compendiumIndexFields) p/ filtro por origem/gate/ação/natureza.
+ */
+export function efeitoRestritoPorOrigem(origemTipo, origemId, efeitoId) {
+  const lista = origemTipo === "cla" ? efeitosDeCla(origemId)
+    : origemTipo === "hijutsu" ? efeitosDeHijutsu(origemId) : [];
+  return lista.find((e) => e.id === (efeitoId ?? "").trim()) ?? null;
+}
+const traitSlug = (v) => (v ?? "").toString().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+export function traitsRestrito({ origemTipo = "", origemId = "", livro = "", efeito = null, naturezaId = "" } = {}) {
+  const traits = ["restrito"];
+  if (origemTipo && origemId) traits.push(`origem:${origemTipo}:${origemId}`);
+  if (livro) traits.push(`livro:${livro.toLowerCase()}`);
+  if (naturezaId) traits.push(`natureza:${naturezaId}`);
+  if (efeito?.acao) traits.push(`acao:${traitSlug(efeito.acao)}`);
+  const requerida = efeito?.requerAptidaoId ?? (efeito ? TECNICA_APTIDAO_REQUERIDA[efeito.id] : "");
+  if (requerida) traits.push(`gate:aptidao:${requerida}`);
+  if (efeito && TECNICAS_MANGEKYOU.includes(efeito.id)) traits.push("gate:par-mangekyou");
+  return [...new Set(traits)];
+}
+/** Técnicas restritas arrastáveis: tudo que não é aptidão (talento),
+ * item/equipamento nem a definição do próprio poder (container). */
+export function efeitosRestritosArrastaveis() {
+  const linhas = [];
+  for (const h of HIJUTSU_DETALHES) {
+    for (const e of efeitosDeHijutsu(h.id)) {
+      if (["Aptidão", "Item", "Poder"].includes(e.acao ?? "")) continue;
+      linhas.push({ origemTipo: "hijutsu", origemId: h.id, origemNome: h.nome, livro: h.livro, efeito: e });
+    }
+  }
+  for (const c of CLAS) {
+    for (const e of efeitosDeCla(c.id)) {
+      if (["Aptidão", "Item", "Poder"].includes(e.acao ?? "")) continue;
+      linhas.push({ origemTipo: "cla", origemId: c.id, origemNome: c.nome, livro: c.livro, efeito: e });
+    }
+  }
+  return linhas;
+}
+/** Tipo do container de clã pelo catálogo: poder comprado em níveis
+ * quando há técnica/poder; só aptidões = acesso gratuito (LB p. 29);
+ * sem efeitos catalogados (Sarutobi) = não consta, 0 PP. */
+export function tipoContainerCla(claId) {
+  const efeitos = efeitosDeCla(claId);
+  const temPoder = efeitos.some((e) => !["Aptidão", "Item"].includes(e.acao ?? ""));
+  const temAptidao = efeitos.some((e) => (e.acao ?? "") === "Aptidão");
+  if (temPoder && temAptidao) return "poderEAptidoes";
+  if (temPoder) return "poderRestrito";
+  if (temAptidao) return "aptidoesRestritas";
+  return "naoConsta";
+}
+/**
+ * AE aplicado/manutenção de poder (v2.55.0): marcador copiado ao
+ * alvo (nunca transfer — ligaria a possuir, não a ser alvo), com
+ * origem + nível usado + escolha nas flags. Sem changes numéricos
+ * nem duração inventados: o texto do efeito manda, a mesa resolve;
+ * o AE só torna o estado visível/rastreável no token.
+ */
+export function dadosEfeitoAplicadoPoder({ nome = "", img = "", descricao = "",
+  origemActorId = null, origemNome = "", origemUuid = "",
+  efeitoId = "", poderId = "", origemTipo = "", origemId = "",
+  nivelUsado = null } = {}) {
+  return {
+    name: nome || efeitoId || "Efeito de poder",
+    img: img || "icons/svg/aura.svg",
+    description: descricao || "",
+    origin: origemUuid || undefined,
+    transfer: false,
+    changes: [],
+    statuses: [],
+    flags: { "shinobi-no-sho": { efeitoPoder: {
+      efeitoId, poderId, origemTipo, origemId, nivelUsado,
+      origem: { actorId: origemActorId, nome: origemNome }
+    } } }
+  };
 }
 
 /**
@@ -3206,13 +3818,15 @@ const normNomeRestrita = (s) => (s ?? "").toString().normalize("NFD")
 export function aptidaoRestritaPossuida(efeito, { talentos = [], legado = false } = {}) {
   if (!efeito) return false;
   if (legado) return true;
-  return talentos.some((t) => (t.system?.aptidaoId ?? "") === efeito.id
-    || normNomeRestrita(t.name) === normNomeRestrita(efeito.nome));
+  return talentos.some((t) => (t.system?.aptidaoId ?? "").trim()
+    ? (t.system.aptidaoId).trim() === efeito.id
+    : normNomeRestrita(t.name) === normNomeRestrita(efeito.nome));
 }
 export function temAptidaoRestritaId(aptidaoId, { talentos = [], legado = false, nome = "" } = {}) {
   if (legado) return true;
-  return talentos.some((t) => (t.system?.aptidaoId ?? "") === aptidaoId
-    || (nome && normNomeRestrita(t.name) === normNomeRestrita(nome)));
+  return talentos.some((t) => (t.system?.aptidaoId ?? "").trim()
+    ? (t.system.aptidaoId).trim() === aptidaoId
+    : (nome && normNomeRestrita(t.name) === normNomeRestrita(nome)));
 }
 /**
  * Efeito de clã/hijutsu visível/rolável para este ator (v2.45.0):
@@ -3223,7 +3837,7 @@ export function temAptidaoRestritaId(aptidaoId, { talentos = [], legado = false,
  * - Técnica ligada a aptidão (mapa acima): exige a aptidão possuída.
  * - Demais poderes: como hoje (posse pelo clã/hijutsu do ator).
  */
-export function efeitoClaHijutsuVisivel(efeito, { talentos = [], legado = false, parMangekyou = "" } = {}) {
+export function efeitoClaHijutsuVisivel(efeito, { talentos = [], legado = false, parMangekyou = "", container = null } = {}) {
   if (!efeito) return false;
   if ((efeito.acao ?? "") === "Aptidão") return aptidaoRestritaPossuida(efeito, { talentos, legado });
   if (TECNICAS_MANGEKYOU.includes(efeito.id)) {
@@ -3232,8 +3846,15 @@ export function efeitoClaHijutsuVisivel(efeito, { talentos = [], legado = false,
     if (!parMangekyou) return legado;
     return tecnicasDoParMangekyou(parMangekyou).includes(efeito.id);
   }
-  const requerida = TECNICA_APTIDAO_REQUERIDA[efeito.id];
-  if (requerida) return temAptidaoRestritaId(requerida, { talentos, legado });
+  const requerida = efeito.requerAptidaoId ?? TECNICA_APTIDAO_REQUERIDA[efeito.id];
+  if (requerida && !temAptidaoRestritaId(requerida, { talentos, legado })) return false;
+  // v2.52.0 — Container restrito: nível + escolha guardada. Legado
+  // (ator pré-v2.45.0) mantém o acesso antigo até a migração definir
+  // a escolha; clã sem container segue gate de aptidão/par acima.
+  if (container && !legado) {
+    const estado = estadoEscolhaHijutsu(container);
+    if (estado.poderRestrito) return estado.disponiveis.includes(efeito.id);
+  }
   return true;
 }
 /** Estado de posse do ator p/ os filtros acima (system.claHijutsu). */
@@ -3277,17 +3898,39 @@ export function textoEfeitos(efeitos) {
  * Hoshigakure; Uchiha e Uzumaki são complementos ao LB).
  */
 export const CLAS = [
-  { nome: "Aburame", livro: "LB", fonte: "LB p. 142" }, { nome: "Akimichi", livro: "LB", fonte: "LB p. 150" },
-  { nome: "Hatake", livro: "LB", fonte: "LB p. 155" }, { nome: "Hyuuga", livro: "LB", fonte: "LB p. 157" },
-  { nome: "Inuzuka", livro: "LB", fonte: "LB p. 163" }, { nome: "Nara", livro: "LB", fonte: "LB p. 168" },
-  { nome: "Sarutobi", livro: "LB", fonte: "LB p. 173" }, { nome: "Senju", livro: "LB", fonte: "LB p. 174" },
-  { nome: "Uchiha", livro: "LB", fonte: "LB p. 180; H2 p. 11" }, { nome: "Uzumaki", livro: "LB", fonte: "LB p. 193; H2 p. 13" },
-  { nome: "Yamanaka", livro: "LB", fonte: "LB p. 196" },
-  { nome: "Fuuma", livro: "H1", fonte: "H1 p. 7" }, { nome: "Hoshigaki", livro: "H1", fonte: "H1 p. 8" },
-  { nome: "Hozuki", livro: "H1", fonte: "H1 p. 10" }, { nome: "Kaguya", livro: "H1", fonte: "H1 p. 14" },
-  { nome: "Yotsuki", livro: "H1", fonte: "H1 p. 18" }, { nome: "Yuki", livro: "H1", fonte: "H1 p. 18" },
-  { nome: "Shimura", livro: "H2", fonte: "H2 p. 7" }, { nome: "Hoshigakure", livro: "H2", fonte: "H2 p. 15" }
+  { id: "aburame", nome: "Aburame", livro: "LB", fonte: "LB p. 142" }, { id: "akimichi", nome: "Akimichi", livro: "LB", fonte: "LB p. 150" },
+  { id: "hatake", nome: "Hatake", livro: "LB", fonte: "LB p. 155" }, { id: "hyuuga", nome: "Hyuuga", livro: "LB", fonte: "LB p. 157" },
+  { id: "inuzuka", nome: "Inuzuka", livro: "LB", fonte: "LB p. 163" }, { id: "nara", nome: "Nara", livro: "LB", fonte: "LB p. 168" },
+  { id: "sarutobi", nome: "Sarutobi", livro: "LB", fonte: "LB p. 173" }, { id: "senju", nome: "Senju", livro: "LB", fonte: "LB p. 174" },
+  { id: "uchiha", nome: "Uchiha", livro: "LB", fonte: "LB p. 180; H2 p. 11" }, { id: "uzumaki", nome: "Uzumaki", livro: "LB", fonte: "LB p. 193; H2 p. 13" },
+  { id: "yamanaka", nome: "Yamanaka", livro: "LB", fonte: "LB p. 196" },
+  { id: "fuuma", nome: "Fuuma", livro: "H1", fonte: "H1 p. 7" }, { id: "hoshigaki", nome: "Hoshigaki", livro: "H1", fonte: "H1 p. 8" },
+  { id: "hozuki", nome: "Hozuki", livro: "H1", fonte: "H1 p. 10" }, { id: "kaguya", nome: "Kaguya", livro: "H1", fonte: "H1 p. 14" },
+  { id: "yotsuki", nome: "Yotsuki", livro: "H1", fonte: "H1 p. 18" }, { id: "yuki", nome: "Yuki", livro: "H1", fonte: "H1 p. 18" },
+  { id: "shimura", nome: "Shimura", livro: "H2", fonte: "H2 p. 7" }, { id: "hoshigakure", nome: "Hoshigakure", livro: "H2", fonte: "H2 p. 15" }
 ];
+
+/** v2.51.0 — Clã por identidade: claId manda, nome é exibição/legado. */
+export function claPorId(id) {
+  return CLAS.find((c) => c.id === (id ?? "").trim()) ?? null;
+}
+export function claIdPorNome(nome) {
+  const alvo = normIdentidadePoder(nome);
+  return CLAS.find((c) => normIdentidadePoder(c.nome) === alvo)?.id ?? null;
+}
+export const claIdConhecido = (id) => !!claPorId(id);
+/** Id do clã do ator: claId gravado (mesmo desconhecido, p/ avisar);
+ * sem ele, nome legado que casa com o catálogo. */
+export function claIdDoAtor(actor) {
+  const id = (actor?.system?.identidade?.claId ?? "").trim();
+  if (id) return id;
+  return claIdPorNome(actor?.system?.identidade?.cla ?? "") ?? "";
+}
+/** Nome de exibição do clã do ator (catálogo pelo id; senão o texto). */
+export function claNomeDoAtor(actor) {
+  return claPorId(claIdDoAtor(actor))?.nome
+    ?? (actor?.system?.identidade?.cla ?? "").trim();
+}
 
 /**
  * Catálogo de hijutsus (nomes + fonte). Mecânicas completas: TODO compêndio.
@@ -4271,7 +4914,7 @@ export const APTIDOES_COMBATE = [
    * dele): entram agora; o pack só ganha as entradas na próxima
    * regeneração do compêndio (bloco futuro — compêndio intocado
    * neste bloco). A escolha (perícia/atributo) vive em
-   * system.categoria do item — ver escolhaAptidaoGenerica acima. */
+   * categoriaLegada do item — ver escolhaAptidaoGenerica acima. */
   { id: "perito", categoria: "Gerais", nome: "Perito", fonte: "LB p. 76", gratuita: true, revisao: false,
     preRequisitos: [],
     efeito: "Escolha uma perícia. O personagem será especialmente treinado na perícia selecionada. Benefício: o personagem recebe +2 de precisão nos testes da perícia escolhida. Aptidão genérica: pode ser comprada mais de uma vez, sempre para perícias diferentes (LB p. 57).",
@@ -4307,6 +4950,62 @@ export const APTIDOES_COMBATE = [
     bonus: [], nivel2: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 12 }, { tipo: "atributo", id: "int", valor: 12 }] }], efeito: "Nível 2: +2 de dureza e até 3 portões." },
     nivel3: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 18 }, { tipo: "atributo", id: "int", valor: 18 }] }], efeito: "Nível 3: +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza." }, todo: "A parede do Rashoumon (dureza, portões, defesa com LM +2) é texto — não há rolagem própria no sistema (o mestre aplica; v2.24.0)." }
 ];
+
+/* v2.48.0 — Incremento 3 da pesquisa de aptidões: resumo curado do
+ * que a aptidão faz (1–3 frases fiéis ao efeito catalogado do livro,
+ * sem nota de sistema/revisão — o completo fica no `efeito`).
+ * Combate primeiro (45); demais categorias caem no truncamento até
+ * serem curadas. Diligente segue o exemplo aprovado pelo Ricardo. */
+export const RESUMOS_APTIDOES_COMBATE = {
+  acuidade: "Usa Destreza no lugar de Força para calcular o CC com ataques desarmados, técnicas de toque, armas leves e de arremesso usáveis em corpo-a-corpo. O dano não muda.",
+  ambidestria: "Ataca com armas duplas, em par ou leves em cada mão, somando o dano das duas armas. Armas diferentes precisam do mesmo atributo de dano, margem de crítico e precisão.",
+  ataqueEmMovimento: "Divide o deslocamento em duas partes, antes e depois de um ataque, sem passar do máximo e sem sofrer ataque oportuno do inimigo atacado ao passar por ele.",
+  atirador: "Escolhe arcos ou armas simples de arremesso: +2 de dano com qualquer arco, ou +3 de dano à distância com qualquer arma simples de arremesso.",
+  bloqueioAmbidestro: "+1 nos testes de Bloqueio usando duas armas ou uma arma dupla.",
+  combateDefensivo: "Antes de um ataque corpo-a-corpo ou técnica de toque: −2 na precisão do ataque e +3 de Esquiva até o próximo turno.",
+  criticoAprimorado: "Com arma ou combate desarmado que tenha Especialista, o crítico sai com 1 ponto a menos (ex.: 14–16 vira 13–16).",
+  danoExtra: "Escolhe uma categoria de arma ou desarmado: +1 de dano base, e +1 a cada 2 níveis de CC ou CD acima de 18. Pode comprar de novo para outra categoria.",
+  dePe: "Levanta-se com ação livre no próprio turno, em vez de ação de movimento. 1×/cena: como reação imediatamente após ser derrubado.",
+  diligente: "Aumenta sua Iniciativa em +3 e possibilita rolar de novo a Iniciativa 1×/cena, ficando com a segunda rolagem, mesmo que pior.",
+  especialista: "Escolhe uma categoria de arma: +1 de precisão em CC ou CD com ela. Pode comprar de novo para outra categoria.",
+  guerreiro: "Escolhe Leves, Medianas, Longas ou Pesadas: usa as manobras especiais da categoria sem penalidade de precisão; se a arma já permitir a manobra, +1 na jogada de CC.",
+  intuicao: "+1 de precisão em Ler Movimento.",
+  lutador: "Sem a penalidade de −2 nas manobras especiais desarmado ou com armas naturais (agarrar, atropelar, derrubar, desarmar, empurrar).",
+  lutarAsCegas: "Não fica desprevenido contra inimigos que não vê por camuflagem do ambiente ou visão prejudicada; ao errar um ataque por camuflagem, rola de novo a chance de acerto.",
+  maestria: "Escolhe um poder ou técnica: +1 de precisão em CC e CD com ele. Não acumula com Especialista.",
+  mestreDosSelos: "Benefícios de Perito e Perícia Inata no Prestidigitação para fintar com técnicas; com Prestidigitação 14, faz selos com uma só mão. Selos rápidos exigem teste de Prestidigitação.",
+  miraApurada: "Gasta uma ação de movimento para mirar um alvo com arma de disparo: +1 de precisão em CD contra ele na mesma rodada.",
+  mobilidade: "+3 de Esquiva contra ataques oportunos provocados ao se movimentar, e Perito: Acrobacia (+2) na Cambalhota sem reduzir o deslocamento pela metade.",
+  oportunista: "Ataques oportunos adicionais iguais à metade da Agilidade, sempre contra inimigos diferentes; permite ataque oportuno mesmo desprevenido.",
+  pontoCego: "Finta como ação de movimento, em vez de ação padrão — vale também para poderes e técnicas com fintas especiais.",
+  punhoDeFerro: "Desarmado causa dano letal ou não-letal à escolha, com +1 de dano de arma (mais com Força alta, até +4).",
+  reflexos: "+1 de precisão em Esquiva.",
+  retiradaRapida: "Usa a ação parcial junto com a de movimento para fugir do corpo-a-corpo sem provocar ataques oportunos. 1×/cena: +10 m de deslocamento ao usar.",
+  rolamento: "Após cair ou ser derrubado, fica de pé imediatamente como reação; em dano de queda, dobra a redução de altura dos testes de Acrobacia ou Atletismo.",
+  saqueRapido: "Saca ou guarda arma (ou munição) como ação livre, inclusive sacar arma corpo-a-corpo durante Bloqueio; recarrega bestas mais rápido.",
+  tiroLongo: "Dobra a distância de acerto de qualquer arma de disparo ou arremesso.",
+  tiroPreciso: "Ataques com qualquer arma de disparo ignoram cobertura parcial e camuflagem parcial.",
+  trespassar: "Ao abater uma criatura em combate corporal, faz um ataque corporal extra contra criatura ao alcance — 1×/rodada, só no próprio turno.",
+  usarArma: "Escolhe uma arma marcial ou especial e a usa sem penalidades (sem a aptidão, −3 de precisão). Pode comprar de novo para outras armas.",
+  usarArmadurasPesadas: "Sabe usar armaduras pesadas sem a penalidade maior de quem não sabe.",
+  velocista: "Sem armadura ou com armadura leve, dobra a Agilidade para o deslocamento; acelerado ou super acelerado, +10 m em vez disso.",
+  arremessadorUtilitarios: "Ferramenta Shinobi Utilitária com alcance além de 1 m passa a alcançar 5 m + 1 m por nível de Destreza.",
+  arremessadorEficiente: "O mínimo de projéteis para causar dano com arma de arremesso cai para 1.",
+  auxiliadorEspecialista: "Usa Auxiliar Aliado com ação de movimento; ao Prestar Ajuda, testa com Dif −5 em vez de −2.",
+  avaliadorPerigo: "Usa Avaliar com ação de movimento e +2 de precisão no teste escolhido, com Perito e Perícia Inata em Concentração contra distração.",
+  corpoEsguio: "No próprio turno, tenta sair de agarrado com ação parcial e +2 no teste; mesmo bônus para sair de algemas ou cordas.",
+  diligenteNv2: "Na 1ª rodada (não a de surpresa), quem ainda não teve turno conta como fintado em relação a você; na rodada de surpresa, tem direito a todas as ações.",
+  esquivaDeRisco: "Reação defensiva: teste resistido de 2d8 + precisão de Esquiva, sem bônus além de Reflexos. Conta como Esquiva.",
+  fuumaShurikenCriadas: "Cria qualquer Fuuma Shuriken com o efeito Criar Arma; com Usar Arma: Kousen, cria kousens já preparadas nas Fuuma shurikens pagando +1 de chakra.",
+  fuumaShurikenKousen: "Usa todas as manobras das Kousens com Fuuma Shurikens, cada uma arremessando uma única Fuuma Shuriken.",
+  oportunistaNv2: "Se um oponente se mover a até 10 m, faz Ataque Oportuno com arma de disparo ou arremesso empunhada, sem impedir a movimentação dele.",
+  tiroPrecisoNv2: "Ataques com arma de disparo ignoram camuflagem total e não precisam de meio alternativo para localizar o alvo.",
+  usarPolvora: "Proficiência com Armas de Fogo, sem penalidades; faz manutenção para retirar a condição Danificada de arma de fogo.",
+  utilitaristaRapido: "Ação com Ferramenta Shinobi Utilitária que custaria ação padrão pode ser feita com ação de movimento."
+};
+for (const _apt of APTIDOES_COMBATE) {
+  if (RESUMOS_APTIDOES_COMBATE[_apt.id]) _apt.resumo = RESUMOS_APTIDOES_COMBATE[_apt.id];
+}
 
 /* =========================================================================
  * ARMAS DE FOGO (v1.2.0) — Guia Avançado, p. 56–58 (lista) e p. 72 (preços)
@@ -4452,10 +5151,10 @@ export function atiradorBonus(tipo) {
  * arremesso simples = categoria Arremesso e classe Simples. Sem
  * escolha registrada, 0 — o livro manda escolher (aviso, não chute). */
 export function bonusAtirador(escolhas, { nome = "", categoria = "", classe = "" } = {}) {
-  const esc = (escolhas ?? []).map((c) => (c ?? "").toLowerCase());
+  const esc = (escolhas ?? []).map((c) => (c ?? "").toString().trim().toLowerCase());
   const n = (nome ?? "").toLowerCase();
-  if (esc.some((c) => c.includes("arco")) && n.includes("arco")) return atiradorBonus("arcos");
-  if (esc.some((c) => c.includes("arremesso")) && categoria === "Arremesso" && classe === "Simples") return atiradorBonus("arremesso");
+  if (esc.includes("arcos") && n.includes("arco")) return atiradorBonus("arcos");
+  if (esc.includes("arremesso") && categoria === "Arremesso" && classe === "Simples") return atiradorBonus("arremesso");
   return 0;
 }
 
@@ -4582,7 +5281,9 @@ export function checarPreRequisito(req, ctx) {
     case "aptidao": return { ok: (ctx.aptidoes ?? []).some((a) => a.id === req.id), manual: false };
     case "aptidaoCategoria": {
       const alvo = (req.categoria ?? "").toLowerCase();
-      return { ok: (ctx.aptidoes ?? []).some((a) => a.id === req.id && (a.categoria ?? "").toLowerCase().includes(alvo)), manual: false };
+      return { ok: (ctx.aptidoes ?? []).some((a) => a.id === req.id
+        && ((a.categoria ?? "").toLowerCase().includes(alvo)
+          || (a.escolhaNome ?? "").toLowerCase().includes(alvo))), manual: false };
     }
     case "iniciativa": return { ok: (ctx.iniciativa ?? 0) >= req.valor, manual: false };
     case "ou": {
@@ -4596,8 +5297,7 @@ export function checarPreRequisito(req, ctx) {
 
 /**
  * v2.9.0 — Guerreiro (GAS p. 27, revisão * do LB p. 58–60): o
- * pré-requisito depende da categoria escolhida no item (campo
- * `categoria` do talento): Leves → For ou Des 8; Medianas, Longas ou
+ * pré-requisito depende da categoria escolhida no item: Leves → For ou Des 8; Medianas, Longas ou
  * Pesadas → For ou Des 10. Categoria vazia/não reconhecida → null
  * (o mestre confirma). O pré-requisito estruturado da entrada
  * (o "ou" de 8) é o piso; esta função é a checagem por categoria,
@@ -4613,9 +5313,9 @@ export function preRequisitoGuerreiro(categoria) {
   return null;
 }
 
-/** Aptidão do catálogo por id (ou null) — combate, restrita Saika Ikki (v1.2.0), restrita Kugutsu (v1.7.0) ou restrita Samurai (v2.5.0). */
+/** Aptidão do catálogo por id (ou null) — combate, restrita Saika Ikki (v1.2.0), restrita Kugutsu (v1.7.0), restrita Samurai/selos (v2.5.0) ou Tensai/Genialidade (v2.49.0, arrastável no compêndio). */
 export function aptidaoPorId(id) {
-  return APTIDOES_COMBATE.find((a) => a.id === id) ?? APTIDOES_SAIKA_IKKI.find((a) => a.id === id) ?? APTIDOES_KUGUTSU.find((a) => a.id === id) ?? APTIDOES_SAMURAI.find((a) => a.id === id) ?? null;
+  return APTIDOES_COMBATE.find((a) => a.id === id) ?? APTIDOES_SAIKA_IKKI.find((a) => a.id === id) ?? APTIDOES_KUGUTSU.find((a) => a.id === id) ?? APTIDOES_SAMURAI.find((a) => a.id === id) ?? APTIDOES_SELOS_SAMURAI.find((a) => a.id === id) ?? GENIALIDADE_APTIDOES.find((a) => a.id === id) ?? null;
 }
 
 /** Aptidão do catálogo por nome (insensível a maiúsculas — p/ itens criados à mão). */
@@ -4625,7 +5325,300 @@ export function aptidaoPorNome(nome) {
   return APTIDOES_COMBATE.find((a) => a.nome.toLowerCase() === n)
     ?? APTIDOES_SAIKA_IKKI.find((a) => a.nome.toLowerCase() === n)
     ?? APTIDOES_KUGUTSU.find((a) => a.nome.toLowerCase() === n)
-    ?? APTIDOES_SAMURAI.find((a) => a.nome.toLowerCase() === n) ?? null;
+    ?? APTIDOES_SAMURAI.find((a) => a.nome.toLowerCase() === n)
+    ?? APTIDOES_SELOS_SAMURAI.find((a) => a.nome.toLowerCase() === n)
+    ?? GENIALIDADE_APTIDOES.find((a) => a.nome.toLowerCase() === n) ?? null;
+}
+
+/**
+ * v2.50.0 — Bônus numérico fechado lido do catálogo num lugar só
+ * (campo `bonus` da entrada): valor do bônus `tipo` da aptidão
+ * `id`, ou 0. Fluxos especiais (gate/uso/modo) continuam código
+ * por id; o número não fica duplicado em documents.mjs.
+ */
+export function bonusCatalogoAptidao(id, tipo) {
+  const entrada = aptidaoPorId(id);
+  const bonus = (entrada?.bonus ?? []).find((b) => b.tipo === tipo);
+  return typeof bonus?.valor === "number" ? bonus.valor : 0;
+}
+
+/* --- v2.46.0 — Incremento 1 da pesquisa de aptidões: identidade + custo.
+ * Identidade é SÓ o `aptidaoId` do item talento: renomear não desliga
+ * automação. Nome só serve na migração/criação (preencher o id uma vez
+ * em item antigo/criado à mão) e como legado transitório enquanto o id
+ * está vazio. Item com id presente e desconhecido NÃO casa pelo nome —
+ * vira aviso (validarAptidoes), nunca automação silenciosa errada. */
+
+/** Entradas separadas "X Nível 2" do catálogo = evolução da base. */
+export const APTIDOES_EVOLUCAO_SEPARADA = {
+  diligenteNv2: { base: "diligente", nivel: 2 },
+  oportunistaNv2: { base: "oportunista", nivel: 2 },
+  tiroPrecisoNv2: { base: "tiroPreciso", nivel: 2 }
+};
+
+/** Id de identidade do item talento ("" = sem identidade gravada). */
+export function idAptidaoItem(item) {
+  return (item?.system?.aptidaoId ?? "").toString().trim();
+}
+
+/** Detalhe do catálogo do item: id presente manda; nome só legado sem id. */
+export function detalheAptidaoItem(item) {
+  const id = idAptidaoItem(item);
+  return id ? aptidaoPorId(id) : aptidaoPorNome(item?.name);
+}
+
+const _normNomeEfeito = (s) => (s ?? "").toString().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/^nv\s*\d+\s*[—-]\s*/, "").trim();
+
+/** Efeito restrito de clã/hijutsu pelo nome (só migração/legado). */
+export function efeitoRestritoPorNome(nome) {
+  const n = _normNomeEfeito(nome);
+  if (!n) return null;
+  for (const fonte of [EFEITOS_HIJUTSU, EFEITOS_CLA]) {
+    for (const lista of Object.values(fonte ?? {})) {
+      const e = (lista ?? []).find((x) => _normNomeEfeito(x.nome) === n);
+      if (e) return e;
+    }
+  }
+  return null;
+}
+
+/** Id conhecido? Catálogos base/restritos ou efeito de clã/hijutsu. */
+export function aptidaoIdConhecido(id) {
+  const v = (id ?? "").toString().trim();
+  if (!v) return false;
+  if (aptidaoPorId(v)) return true;
+  for (const fonte of [EFEITOS_HIJUTSU, EFEITOS_CLA]) {
+    for (const lista of Object.values(fonte ?? {})) {
+      if ((lista ?? []).some((x) => x.id === v)) return true;
+    }
+  }
+  return false;
+}
+
+/**
+ * Id para gravar na migração/criação de item talento sem identidade:
+ * casa o nome uma única vez (catálogo base ou efeito restrito).
+ * null = já tem id, não é talento ou nome desconhecido (aptidão livre
+ * do mestre — fica sem id, sem automação, sem apagar nada).
+ */
+export function idAptidaoParaMigracao(item) {
+  if (!item || item.type !== "talento" || idAptidaoItem(item)) return null;
+  return aptidaoPorNome(item.name)?.id ?? efeitoRestritoPorNome(item.name)?.id ?? null;
+}
+
+const _nivelItem = (item) => Math.min(3, Math.max(1, Math.trunc(item?.system?.nivel ?? 1) || 1));
+
+/**
+ * Nível efetivo da aptidão `id` nos itens talento (0 = não possui).
+ * Só identidade: item sem id conta pelo nome legado (pré-migração);
+ * item com id conta só pelo id. Entrada separada "Nv2" e base com
+ * nivel 2 são a mesma evolução — vale o maior, sem somar.
+ */
+export function nivelEfetivoAptidao(itens, id) {
+  let nivel = 0;
+  const evolucao = APTIDOES_EVOLUCAO_SEPARADA[id];
+  for (const item of itens ?? []) {
+    if (item?.type !== "talento") continue;
+    const itemId = idAptidaoItem(item) || aptidaoPorNome(item.name)?.id || "";
+    if (itemId === id) nivel = Math.max(nivel, _nivelItem(item));
+    else if (APTIDOES_EVOLUCAO_SEPARADA[itemId]?.base === id) {
+      nivel = Math.max(nivel, APTIDOES_EVOLUCAO_SEPARADA[itemId].nivel);
+    } else if (evolucao && itemId === evolucao.base && _nivelItem(item) >= evolucao.nivel) {
+      nivel = Math.max(nivel, evolucao.nivel);
+    }
+  }
+  return nivel;
+}
+
+/** Possui a aptidão `id`? (identidade, com evolução separada valendo) */
+export function temAptidaoId(itens, id) {
+  return nivelEfetivoAptidao(itens, id) > 0;
+}
+
+/**
+ * Custo interno em PP das aptidões (LB p. 20, 56; Ricardo: sempre 2,
+ * evolução +2): conta UNIDADES = níveis. Subir `nivel` cobra +2 por
+ * nível; base + entrada separada "Nv2" = 2 unidades (a evolução uma
+ * vez só, sem dupla cobrança mesmo se as duas representações
+ * coexistirem). Gratuitas: conta pelo total — as 3 primeiras unidades
+ * (decisão padrão da pesquisa; TODO decisão Ricardo: mestre marcar
+ * quais são as 3 no Editar da aba, sem custo na ficha da aptidão).
+ * @returns {{total:number, unidades:number, itens:number,
+ *   gratuitas:number, pagas:number, custo:number}}
+ */
+export function custoAptidoesPPDeItens(itens) {
+  const talentos = (itens ?? []).filter((i) => i?.type === "talento");
+  const idDe = (item) => idAptidaoItem(item) || aptidaoPorNome(item.name)?.id || "";
+  let unidades = 0;
+  const contados = new Set();
+  for (const [nv2Id, { base, nivel }] of Object.entries(APTIDOES_EVOLUCAO_SEPARADA)) {
+    const bases = talentos.filter((i) => idDe(i) === base);
+    const nv2s = talentos.filter((i) => idDe(i) === nv2Id);
+    if (!bases.length && !nv2s.length) continue;
+    bases.concat(nv2s).forEach((i) => contados.add(i));
+    const principal = Math.max(
+      bases.length ? Math.max(...bases.map(_nivelItem)) : 0,
+      (bases.length ? 1 : 0) + (nv2s.length ? 1 : 0),
+      nv2s.length ? nivel : 0);
+    const extras = bases.slice(1).reduce((s, i) => s + _nivelItem(i), 0)
+      + Math.max(0, nv2s.length - 1);
+    unidades += principal + extras;
+  }
+  for (const item of talentos) {
+    if (!contados.has(item)) unidades += _nivelItem(item);
+  }
+  const gratuitas = Math.min(3, unidades);
+  const pagas = Math.max(0, unidades - 3);
+  return { total: unidades, unidades, itens: talentos.length, gratuitas, pagas, custo: pagas * 2 };
+}
+
+
+/* --- v2.47.0 — Incremento 2: escolha estruturada da aptidão.
+ * A escolha vive no item como `system.escolha = {tipo, valor}` (valor
+ * é ID de opção do catálogo, não texto exibido) e as opções vêm daqui
+ * — uma fonte só p/ ficha, migração e automação. Texto legado em
+ * `system.categoriaLegada` (ou sufixo do nome nas genéricas) só serve p/
+ * migrar uma vez quando casa com opção conhecida; não casando, fica
+ * escolha PENDENTE com o texto antigo preservado (nunca apagado, nada
+ * inventado) e sem bônus até escolher. Sem página/custo na ficha. */
+
+const _opcao = (valor, nome, sinonimos = []) => ({ valor, nome, sinonimos });
+const _CATEGORIAS_ARMA_ESCOLHA = [
+  _opcao("desarmado", "Desarmado", ["ataque desarmado", "desarmados"]),
+  _opcao("naturais", "Armas Naturais", ["natural", "armas naturais"]),
+  _opcao("disparo", "Armas de Disparo", ["disparo", "armas de disparo"]),
+  _opcao("arremesso", "Armas de Arremesso", ["arremesso", "armas de arremesso"]),
+  _opcao("leves", "Armas Leves", ["leve", "leves", "armas leves"]),
+  _opcao("medianas", "Armas Medianas", ["mediana", "medianas", "armas medianas"]),
+  _opcao("longas", "Armas Longas", ["longa", "longas", "armas longas"]),
+  _opcao("pesadas", "Armas Pesadas", ["pesada", "pesadas", "armas pesadas"]),
+  _opcao("especiais", "Armas Especiais", ["especial", "especiais", "armas especiais"]),
+  _opcao("armasFogo", "Armas de Fogo", ["armas de fogo", "arma de fogo", "fogo"])
+];
+
+/** Definição de escolha por aptidaoId: {tipo, rotulo, opcoes:[{valor,nome,sinonimos}]}. */
+export const ESCOLHAS_APTIDAO = {
+  especialista: { tipo: "categoriaArma", rotulo: "Categoria de arma", opcoes: _CATEGORIAS_ARMA_ESCOLHA },
+  danoExtra: { tipo: "categoriaArma", rotulo: "Categoria de arma", opcoes: _CATEGORIAS_ARMA_ESCOLHA },
+  guerreiro: { tipo: "categoriaArma", rotulo: "Categoria de arma", opcoes: [
+    _opcao("leve", "Leves", ["leve", "leves", "armas leves"]),
+    _opcao("mediana", "Medianas", ["mediana", "medianas", "armas medianas"]),
+    _opcao("longa", "Longas", ["longa", "longas", "armas longas"]),
+    _opcao("pesada", "Pesadas", ["pesada", "pesadas", "armas pesadas"])
+  ] },
+  atirador: { tipo: "atirador", rotulo: "Arcos ou arremesso", opcoes: [
+    _opcao("arcos", "Arcos", ["arco", "arcos"]),
+    _opcao("arremesso", "Armas simples de arremesso", ["arremesso", "armas simples de arremesso", "arremesso simples"])
+  ] },
+  maestria: { tipo: "poder", rotulo: "Poder ou técnica",
+    opcoes: PODERES_COMUNS.map((p) => _opcao(p.id, p.nome.replace(/\s*\(.*?\)\s*$/, ""), [p.nome])) },
+  usarArma: { tipo: "arma", rotulo: "Arma", opcoes: [
+    ...TABELA_ARMAS.filter((a) => a.classe === "Marcial")
+      .map((a) => _opcao(a.id, a.nome.replace(/\s*\(.*?\)\s*$/, ""), [a.nome])),
+    _opcao("soproDeBolhas", "Soprador de Bolhas", ["soprador de bolhas"]),
+    _opcao("bastaoDeYagura", "Bastão de Yagura", ["bastao de yagura"]),
+    _opcao("espadas", "Espadas", ["espada", "espadas"])
+  ] },
+  perito: { tipo: "pericia", rotulo: "Perícia escolhida",
+    opcoes: PERICIAS.filter((p) => !p.somenteInvocacao).map((p) => _opcao(p.id, p.nome)) },
+  periciaInata: { tipo: "pericia", rotulo: "Perícia escolhida",
+    opcoes: PERICIAS.filter((p) => !p.somenteInvocacao).map((p) => _opcao(p.id, p.nome)) },
+  resistenciaMaior: { tipo: "atributo", rotulo: "Atributo escolhido",
+    opcoes: ATRIBUTOS.map((a) => _opcao(a.id, a.nome, [a.abrev ?? ""])) },
+  mangekyouSharingan: { tipo: "parMangekyou", rotulo: "Par de técnicas",
+    opcoes: PARES_MANGEKYOU.map((p) => _opcao(p.id, p.nome)) },
+  eienNoMangekyouSharingan: { tipo: "parMangekyou", rotulo: "Par de técnicas",
+    opcoes: PARES_MANGEKYOU.map((p) => _opcao(p.id, p.nome)) }
+};
+
+const _normEscolhaValor = (v) => (v ?? "").toString().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+const _CATEGORIAS_LIVRO = new Set(["combate", "manobra", "tecnicas", "shinobi", "gerais", "cla/hijutsu", "restrita"]);
+
+/**
+ * Resolve a escolha de um item talento.
+ * @param {object} item item talento (documento ou objeto)
+ * @param {{parMangekyou?:string}} opts par gravado no ator (Mangekyou:
+ *   a fonte continua `system.claHijutsu.parMangekyou` do ator; aqui só
+ *   se lê p/ estado/aviso — a escolha estruturada é a mesma definição)
+ * @returns {null|{aptidaoId,tipo,rotulo,opcoes,valor,nome,pendente,
+ *   origem:"estruturada"|"legado"|"", textoLegado:string}}
+ *   null = aptidão sem escolha. pendente = escolhe mas não resolveu.
+ */
+export function resolverEscolhaAptidao(item, { parMangekyou = "" } = {}) {
+  if (!item || item.type !== "talento") return null;
+  const aptidaoId = idAptidaoItem(item) || aptidaoPorNome(item.name)?.id
+    || efeitoRestritoPorNome(item.name)?.id || "";
+  const def = ESCOLHAS_APTIDAO[aptidaoId];
+  if (!def) return null;
+  const base = { aptidaoId, tipo: def.tipo, rotulo: def.rotulo, opcoes: def.opcoes };
+  const achar = (texto) => {
+    const t = _normEscolhaValor(texto);
+    if (!t) return null;
+    return def.opcoes.find((o) => o.valor === texto
+      || _normEscolhaValor(o.nome) === t
+      || (o.sinonimos ?? []).some((sin) => _normEscolhaValor(sin) === t)) ?? null;
+  };
+  // 1) Estruturada no item (Mangekyou: par do ator).
+  const gravada = def.tipo === "parMangekyou"
+    ? { tipo: def.tipo, valor: parMangekyou }
+    : (item.system?.escolha ?? {});
+  if (gravada.valor && (!gravada.tipo || gravada.tipo === def.tipo)) {
+    const opcao = def.opcoes.find((o) => o.valor === gravada.valor) ?? null;
+    if (opcao) return { ...base, valor: opcao.valor, nome: opcao.nome,
+      pendente: false, origem: gravada.tipo ? "estruturada" : "legado", textoLegado: "" };
+  }
+  // 2) Legado: texto em categoria / sufixo do nome (genéricas).
+  const textos = [item.system?.categoriaLegada ?? item.system?.categoria ?? ""];
+  const nomeBase = aptidaoPorId(aptidaoId)?.nome ?? "";
+  if (nomeBase && _normEscolhaValor(item.name).startsWith(_normEscolhaValor(nomeBase))) {
+    textos.push((item.name ?? "").slice(nomeBase.length).replace(/^[\s:()\-–—]+|[\s)]+$/g, ""));
+  }
+  for (const texto of textos) {
+    const opcao = achar(texto);
+    if (opcao) return { ...base, valor: opcao.valor, nome: opcao.nome,
+      pendente: false, origem: "legado", textoLegado: "" };
+  }
+  const textoLegado = [gravada.valor, item.system?.categoriaLegada ?? item.system?.categoria]
+    .map((t) => (t ?? "").toString().trim())
+    .find((t) => t && !_CATEGORIAS_LIVRO.has(_normEscolhaValor(t))) ?? "";
+  return { ...base, valor: "", nome: "", pendente: true, origem: "", textoLegado };
+}
+
+/** Escolha p/ gravar na migração (só legado que casou); null = nada a fazer. */
+export function escolhaParaMigracao(item) {
+  const r = resolverEscolhaAptidao(item);
+  if (!r || r.pendente || r.origem !== "legado" || r.tipo === "parMangekyou") return null;
+  return { tipo: r.tipo, valor: r.valor };
+}
+
+/** Valores estruturados escolhidos da aptidão `id` (automação lê daqui). */
+export function valoresEscolhaAptidao(itens, id) {
+  return (itens ?? [])
+    .filter((i) => i?.type === "talento"
+      && (idAptidaoItem(i) || aptidaoPorNome(i.name)?.id || "") === id)
+    .map((i) => resolverEscolhaAptidao(i))
+    .filter((r) => r && !r.pendente)
+    .map((r) => r.valor);
+}
+
+/**
+ * Avisos de escolha pendente (nunca bloqueio). Genéricas e Guerreiro
+ * já avisam nos fluxos próprios; Mangekyou sem par pode ser legado
+ * (técnicas liberadas) — não nagar aqui, a ficha mostra o estado.
+ */
+export function avisosEscolhasAptidoes(itens) {
+  const avisos = [];
+  for (const item of itens ?? []) {
+    const r = resolverEscolhaAptidao(item);
+    if (!r?.pendente) continue;
+    if (["perito", "periciaInata", "resistenciaMaior", "guerreiro"].includes(r.aptidaoId)) continue;
+    if (r.tipo === "parMangekyou") continue;
+    avisos.push(`${item.name}: escolha pendente (${r.rotulo.toLowerCase()}) — sem bônus até escolher na ficha da aptidão.${r.textoLegado ? ` Texto antigo preservado: "${r.textoLegado}".` : ""}`);
+  }
+  return avisos;
 }
 
 /** Aptidão restrita do Saika Ikki por id (ou null) — v1.2.0. */

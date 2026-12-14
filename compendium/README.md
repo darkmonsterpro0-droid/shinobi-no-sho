@@ -1,13 +1,13 @@
 # Shinobi no Sho — Compêndio (módulo Foundry VTT v14)
 
 Compêndio do sistema **Shinobi no Sho** como pacote Foundry próprio
-(v1.2.0). Um repositório, dois pacotes: o sistema vive na raiz do
+(v1.4.0). Um repositório, dois pacotes: o sistema vive na raiz do
 repositório e o módulo vive em `compendium/` (a raiz do git é
 `sistema/`, então uma pasta irmã ficaria fora do repositório).
 
 ## O que tem aqui
 
-28 compêndios (320 entradas, sem pastas internas), declarados em
+28 compêndios (641 entradas, sem pastas internas), declarados em
 `module.json > packs` e organizados na hierarquia **LIVROS** por
 `module.json > packFolders` (v1.1.0): uma pasta por livro e, dentro de
 cada livro, as categorias que o livro tem — sem pastas vazias, sem
@@ -18,7 +18,7 @@ Desde a v1.2.0 não há pastas dentro dos packs: os itens aparecem direto ao abr
 ```text
 LIVROS
 ├── Livro Básico
-│   ├── Hijutsus          hijutsus-livro-basico (9 + Magen poder/16 efeitos)
+│   ├── Hijutsus          hijutsus-livro-basico (9 + Magen poder/16 efeitos + 31 aptidões restritas)
 │   ├── Poderes Comuns    jutsus (7) + 9 packs poderes-* (58 efeitos + 9 poderes)
 │   ├── Aptidões          aptidoes-combate (57)
 │   ├── Equipamentos      armas (42) + equipamentos (6)
@@ -27,11 +27,11 @@ LIVROS
 │   ├── Hijutsus          hijutsus-guia-avancado (5) + saika-ikki (7, restrita)
 │   └── Equipamentos      armas-fogo (6) + ferramentas-utilitarias (10)
 ├── Livro de Hijutsus 4.1.b
-│   ├── Hijutsus          hijutsus-hijutsus-4-1b (6)
+│   ├── Hijutsus          hijutsus-hijutsus-4-1b (6 + 37 aptidões restritas)
 │   ├── Equipamentos      equipamentos-hijutsus-4-1b (3)
 │   └── Invocações        kuchiyose (9 espécies)
 └── Hijutsus Vol. 2
-    ├── Hijutsus          hijutsus-hijutsus-vol-2 (25)
+    ├── Hijutsus          hijutsus-hijutsus-vol-2 (25 + 59 aptidões restritas)
     ├── Kugutsu           aptidoes-kugutsu (6) + dispositivos-kugutsu (20) + kugutsu (3)
     ├── Equipamentos      equipamentos-hijutsus-vol-2 (1)
     └── Invocações        kuchiyose-hijutsus-vol-2 (8 espécies)
@@ -89,19 +89,48 @@ obrigatório para não criar dependência circular.
   Se uma release do módulo virasse Latest sem o `system.json`
   anexado, o manifesto do sistema daria 404. Os `download` são por
   tag e imutáveis: módulo
-  `releases/download/compendium-v1.2.0/shinobi-no-sho-compendium-v1.2.0.zip`.
+  `releases/download/compendium-v1.4.0/shinobi-no-sho-compendium-v1.4.0.zip`.
   Tags do módulo: `compendium-vX.Y.Z` (as do sistema são `vX.Y.Z`).
 
 ## Regenerar os packs
 
 Os packs são gerados pelos scripts `gerar-*.mjs` (fora do pacote, em
 `~/workspace/shinobi-no-sho/`), que escrevem em
-`sistema/compendium/packs/`. Os ícones são otimizados por
+`sistema/compendium/packs/`. Ordem p/ os packs de hijutsus:
+`gerar-hijutsus.mjs` → `gerar-aptidoes-restritas.mjs` (127 restritas
+arrastáveis, v1.3.0) → `gerar-poderes-restritos.mjs` (19 containers
+de clã + 176 técnicas restritas, v1.4.0) → `achatar-packs-v120.mjs` (tira pastas
+internas) → `compilar-packs-leveldb.mjs`. Os ícones são otimizados por
 `integrar-icones.py` (originais 1600×1600 em `icones/`, otimizados
 256×256 em `sistema/compendium/assets/icones/`). Teste:
 `node ~/workspace/shinobi-no-sho/test-v2270.mjs` (220 asserções).
 
 ## Changelog
+
+### v1.4.0 — poderes restritos arrastáveis (local)
+
+- +19 containers de clã e +176 técnicas restritas roláveis nos packs
+  de hijutsus do livro de origem, direto no pack (LB 135 · GAS 6 ·
+  H1 86 · H2 156); −1 container Magen (um poder só, LB p. 233 —
+  compra/PP no poder comum). Total: **641 entradas em 28 packs**.
+- Identidade `(origemTipo, origemId, efeitoRestritoId)`, gate e
+  traits no item (índice do compêndio). Gerador
+  `gerar-poderes-restritos.mjs` (idempotente); sistema v2.55.0
+  acompanha. Ícone genérico onde não há emblema — TODO arte.
+
+### v1.3.0 — aptidões restritas de clã/hijutsu arrastáveis (local)
+
+- 127 entradas talento de aptidão restrita nos packs de hijutsus do
+  livro de origem (LB 31 em `hijutsus-livro-basico`, H1 37 em
+  `hijutsus-hijutsus-4-1b`, H2 59 em `hijutsus-hijutsus-vol-2`),
+  direto no pack, sem pasta interna, sem duplicação (Maximizar uma
+  vez; Desarme Agressivo já em `aptidoes-combate`). Total do módulo:
+  447 entradas em 28 packs. Ícone genérico onde não há emblema de
+  clã (Uchiha/Uzumaki têm) — TODO arte.
+- Gerador `gerar-aptidoes-restritas.mjs` (idempotente); sistema
+  v2.49.0 acompanha (identidade/escolha ao arrastar, aviso de
+  duplicada).
+
 
 ### v1.2.0 — sem pastas dentro dos packs; Perito e Perícia Inata (2026-12-13)
 

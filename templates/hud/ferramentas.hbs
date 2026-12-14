@@ -21,10 +21,10 @@
       <li class="item">
         <span class="item-nome">{{ferramenta.name}}</span>
         <span class="item-custo">× {{ferramenta.quantidade}}{{#if ferramenta.danoArma}} · {{localize "SHINOBI.DanoArma"}} {{ferramenta.danoArma}}{{/if}}{{#if ferramenta.alcance}} · {{localize "SHINOBI.Alcance"}} {{ferramenta.alcance}} m{{/if}}{{#if ferramenta.acao}} · {{ferramenta.acao}}{{/if}}{{#if ferramenta.area}} · {{ferramenta.area}}{{/if}} · {{ferramenta.fonte}}</span>
-        <button type="button" data-action="usarFerramenta" data-item-id="{{ferramenta.id}}" {{#unless ferramenta.quantidade}}disabled{{/unless}}{{#if ferramenta.vetado}}disabled title="{{ferramenta.vetado}}"{{/if}}>{{localize "SHINOBI.UsarFerramenta"}}{{#if ferramenta.acao}} ({{ferramenta.acao}}){{/if}}</button>
+        <button type="button" data-action="usarFerramenta" data-custo-acao="{{ferramenta.acao}}" data-saldo="{{ferramenta.quantidade}}" data-item-id="{{ferramenta.id}}" {{#unless ferramenta.quantidade}}disabled{{/unless}}{{#if ferramenta.vetado}}disabled title="{{ferramenta.vetado}}"{{/if}}>{{localize "SHINOBI.UsarFerramenta"}}{{#if ferramenta.acao}} ({{ferramenta.acao}}){{/if}}</button>
         {{#if ../temUtilitaristaRapido}}
         {{#if (eq ferramenta.acaoBase "Padrão")}}
-        <button type="button" data-action="usarFerramenta" data-item-id="{{ferramenta.id}}" data-como-movimento="true" {{#unless ferramenta.quantidade}}disabled{{/unless}}{{#if ferramenta.vetado}}disabled title="{{ferramenta.vetado}}"{{/if}}>{{localize "SHINOBI.UsarFerramentaMovimento"}}</button>
+        <button type="button" data-action="usarFerramenta" data-custo-acao="{{ferramenta.acao}}" data-saldo="{{ferramenta.quantidade}}" data-item-id="{{ferramenta.id}}" data-como-movimento="true" {{#unless ferramenta.quantidade}}disabled{{/unless}}{{#if ferramenta.vetado}}disabled title="{{ferramenta.vetado}}"{{/if}}>{{localize "SHINOBI.UsarFerramentaMovimento"}}</button>
         {{/if}}
         {{/if}}
       </li>

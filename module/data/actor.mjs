@@ -36,7 +36,7 @@ const fields = foundry.data.fields;
  * (LB p. 76: escolher um atributo e refazer um teste de resistência
  * dele). v2.40.2 — a coluna de checkbox saiu da ficha; v2.41.0
  * bloco 3 — a automação vive na aptidão (a escolha é o
- * `system.categoria` do item; a re-rolagem é botão no chat, ver
+ * `system.escolha` do item; a re-rolagem é botão no chat, ver
  * documents.mjs `rollAtributo`/`rerolarResistenciaChat`). O campo
  * FICA no schema por compatibilidade: com um item Resistência
  * Maior sem escolha, a marcação antiga conta como a escolha.
@@ -67,6 +67,8 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
       identidade: new fields.SchemaField({
         vila: new fields.StringField({ required: true, blank: true, initial: "" }),
         cla: new fields.StringField({ required: true, blank: true, initial: "" }),
+        /** v2.51.0 — Identidade do clã (cla é exibição/legado). */
+        claId: new fields.StringField({ required: true, blank: true, initial: "" }),
         patente: new fields.StringField({ required: true, blank: true, initial: "" })
         // v2.40.3 — tendência/filiação/gênero/idade/local de
         // nascimento/sexualidade/jeito ninja saíram do schema com a
@@ -263,7 +265,7 @@ export class ShinobiData extends BaseActorData {
         // v2.29.0 — o campo `perito` saiu: o checkbox "Perito +2" não
         // era automatizado e não funcionava. v2.41.0 bloco 3 — a
         // aptidão Perito (LB p. 76) carrega a escolha da perícia em
-        // `system.categoria` do item e o +2 entra sozinho na precisão
+        // `system.escolha` do item e o +2 entra sozinho na precisão
         // derivada (`pericias.<id>.precisao`, prepareDerivedData).
       });
     }
@@ -380,10 +382,10 @@ export class ShinobiData extends BaseActorData {
       // criado à mão (não há compêndio de efeitos de clã) — aceita os
       // dois, no mesmo padrão do nivelYamata() do ator.
       const t = itensAtor.find((i) => i.type === "talento" && normNome(i.name) === "yamata no jutsu");
-      const nivelTalento = t?.system?.nivel ?? t?.system?.nivelUsado ?? 0;
+      const nivelTalento = t?.system?.nivel ?? t?.system?.nivelComprado ?? 0;
       if (nivelTalento) return nivelTalento;
       const p = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu") && normNome(i.name) === "yamata no jutsu");
-      return p?.system?.nivel ?? p?.system?.nivelUsado ?? 1;
+      return p?.system?.nivel ?? p?.system?.nivelComprado ?? 1;
     })();
     const modoChouAtivo = !!modos.modoChou;
     const bunbunAtivo = !!modos.bunbunBaika;
@@ -452,7 +454,7 @@ export class ShinobiData extends BaseActorData {
     // Perícias: metade do atributo (p/ cima) + pontos gastos + Outro
     // (LB p. 35) = `valor` (o NÍVEL da perícia). v2.41.0 bloco 3 —
     // Perito (LB p. 76): +2 de precisão nos testes da perícia
-    // escolhida no item (system.categoria). O bônus NÃO entra no
+    // escolhida no item (system.escolha). O bônus NÃO entra no
     // nível: bônus de precisão não conta para pré-requisitos
     // (LB p. 56–60) nem para parâmetros derivados do nível (½
     // Medicina da cura do Iryou, que já soma +1 próprio do Perito,
@@ -660,7 +662,7 @@ export class ShinobiData extends BaseActorData {
     // O nível do Baika Ninpou vive no item jutsu/hijutsu "Baika Ninpou"
     // criado à mão (poder de clã, sem compêndio — padrão Juuken).
     const itemBaikaNinpou = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu") && normNome(i.name) === "baika ninpou");
-    const nivelBaikaNinpou = itemBaikaNinpou?.system?.nivel ?? itemBaikaNinpou?.system?.nivelUsado ?? 0;
+    const nivelBaikaNinpou = itemBaikaNinpou?.system?.nivel ?? itemBaikaNinpou?.system?.nivelComprado ?? 0;
     const agiBase = (modoChouAtivo && !baikaAtivo) ? 2 * nivelBaikaNinpou : at("agi");
     const agiDeslocamento = portaoAberto ? (agiBase + portaoAberto.agi) * 2 : agiBase;
     const bonusIniciativaHachimon = portaoAberto ? (portaoAberto.condicao === "superAcelerado" ? 4 : 2) : 0;
@@ -671,7 +673,10 @@ export class ShinobiData extends BaseActorData {
     const deslocamento = Math.max(1, 10 + Math.ceil(agiDeslocamento / 2) + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0));
     this.derivados = {
       deslocamento,
-      iniciativaBonus: at("agi") + (this.pericias?.prontidao?.valor ?? 0) + bonusIniciativaHachimon,
+      // v2.59.0 — Diligente (+3) entra no bônus derivado: tracker,
+      // HUD e ficha leem o mesmo número (identidade por aptidaoId).
+      iniciativaBonus: at("agi") + (this.pericias?.prontidao?.valor ?? 0) + bonusIniciativaHachimon
+        + (itensAtor.some((i) => i.type === "talento" && i.system?.aptidaoId === "diligente") ? 3 : 0),
       limitePoderPericia: limite,
       maxAtributo: nc,
       atributoMinimo: pontos.atributoMinimo,

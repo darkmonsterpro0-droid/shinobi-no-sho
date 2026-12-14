@@ -5,7 +5,7 @@
     {{!-- v2.40.5 — Caixa de pontos no topo, na mesma posição da aba
       Aptidões (auditoria de alinhamento: antes ficava abaixo da
       lista aqui e acima lá — abas irmãs, mesmo lugar). --}}
-    <p class="linha-pontos so-editar">{{localize "SHINOBI.PontosPoder"}}: {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} · {{localize "SHINOBI.PoderesGastos"}} {{pontosPoderes.gastos}} + {{localize "SHINOBI.Aptidoes"}} {{pontosPoderes.gastosAptidoes}}</p>
+    <p class="linha-pontos so-editar">{{localize "SHINOBI.PontosPoder"}}: {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} · {{localize "SHINOBI.PoderesGastos"}} {{pontosPoderes.gastos}}{{#if pontosPoderes.gastosRestritos}} + restritos {{pontosPoderes.gastosRestritos}}{{/if}} + {{localize "SHINOBI.Aptidoes"}} {{pontosPoderes.gastosAptidoes}}</p>
     {{#unless validacaoPoderesComuns.ok}}
     <p class="aviso" role="alert">{{localize "SHINOBI.PoderesComunsAvisos"}}: {{#each validacaoPoderesComuns.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
@@ -23,13 +23,14 @@
       <div class="lista-secao" data-secao="poder-{{g.poderId}}">
         <div class="lista-secao-cabecalho"><h4>{{g.poderNome}} Nv {{g.nivel}} <button type="button" class="so-editar" data-action="editarPoder" data-poder-id="{{g.poderId}}" aria-label="{{localize "SHINOBI.PoderEditar"}} {{g.poderNome}}">{{localize "SHINOBI.Editar"}}</button></h4><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{g.poderNome}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
         <div class="lista-secao-corpo">
+        {{#if g.escolha.pendente}}<p class="aviso" role="alert">Escolha pendente: {{g.escolha.escolhidos.length}} de {{g.nivel}} efeito(s){{#if g.escolha.faltam}} — faltam {{g.escolha.faltam}}{{/if}}{{#if g.escolha.excedentes}} — excedente de {{g.escolha.excedentes}}{{/if}}. Escolha no Editar do poder.</p>{{/if}}
         <p class="ajuda">{{localize "SHINOBI.Efeitos"}}:</p>
         <ul class="item-list">
           {{#each g.efeitos as |jutsu|}}
           <li class="item lista-linha" data-item-id="{{jutsu.id}}">
             {{#if jutsu.img}}<img class="item-icone" src="{{jutsu.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png" alt="" aria-hidden="true" />{{/if}}
             <span class="item-nome">{{jutsu.name}}</span>
-            <span class="item-custo">Nv {{jutsu.system.nivelUsado}} · {{jutsu.system.custoChakra}} {{localize "SHINOBI.Chakra"}}</span>
+            <span class="item-custo">Nv {{jutsu.system.nivelComprado}} · {{jutsu.system.custoChakra}} {{localize "SHINOBI.Chakra"}}</span>
             <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}">{{localize "SHINOBI.Rolar"}}</button>
             {{!-- v2.36.0 — Meteoros mirado (LB p. 108): mesma caixa do HUD. --}}
             {{#if (eq jutsu.system.efeitoId "meteoros")}}<label><input type="checkbox" data-meteoros-mirado /> {{localize "SHINOBI.MeteorosMirado"}}</label>{{/if}}

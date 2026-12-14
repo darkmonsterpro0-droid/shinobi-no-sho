@@ -1,10 +1,37 @@
-{{!-- templates/item/jutsu-basico.hbs — jutsu básico (LB p. 123–125, grátis) ou técnica manual fora do catálogo: mesmos campos do efeito, custo explícito editável. --}}
-<section class="item-corpo" data-subtipo="jutsu-basico">
-  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
-  <div class="item-grade">
+{{!-- templates/item/jutsu-basico.hbs — jutsu básico refinado
+  (v2.54.0): resumo fiel da nota → chips → execução com chakra de uso
+  → Usar. Catalogado sem campo editável morto; técnica manual livre
+  edita os campos no Editar. Sem PP, sem página. --}}
+<section class="item-corpo poder-corpo" data-subtipo="jutsu-basico">
+  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — não é grátis até o mestre corrigir.</p>{{/if}}
+  {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
+  {{#if ficha.chips.length}}
+  <div class="poder-chips">
+    {{#each ficha.chips as |chip|}}<span class="poder-chip">{{chip}}</span>{{/each}}
+  </div>
+  {{/if}}
+  {{#if ficha.execucaoTexto}}<p class="poder-execucao">{{ficha.execucaoTexto}}</p>{{/if}}
+  {{#if ficha.preRequisitos.length}}
+  <div class="poder-pre-bloco">
+    <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
+    <ul class="poder-pre-lista">
+      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}{{pre.texto}}</li>{{/each}}
+    </ul>
+  </div>
+  {{/if}}
+
+  {{#if ficha.temActor}}
+  <div class="item-acoes poder-acoes">
+    <button type="button" data-action="usarItem">{{localize "SHINOBI.Usar"}}</button>
+  </div>
+  {{/if}}
+
+  {{#if modoEditar}}
+  {{#unless ficha.catalogo}}
+  <div class="item-grade poder-editar">
     <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.NivelUsado"}}</span>
-      <input name="system.nivelUsado" type="number" min="0" max="10" step="1" value="{{system.nivelUsado}}" />
+      <span class="item-rotulo">{{localize "SHINOBI.NivelConhecido"}}</span>
+      <input name="system.nivelComprado" type="number" min="0" max="10" step="1" value="{{system.nivelComprado}}" />
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.CustoChakra"}}</span>
@@ -28,7 +55,7 @@
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Elemento"}}</span>
-      <select name="system.elemento">{{#each ficha.elementoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      <select name="system.naturezaId">{{#each ficha.naturezaOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.TesteAcerto"}}</span>
@@ -52,9 +79,6 @@
     </label>
   </div>
   <p class="ajuda">{{localize "SHINOBI.CustoChakraNota"}}</p>
-  {{#if ficha.temActor}}
-  <div class="item-acoes">
-    <button type="button" data-action="usarItem">{{localize "SHINOBI.Usar"}}</button>
-  </div>
+  {{/unless}}
   {{/if}}
 </section>
