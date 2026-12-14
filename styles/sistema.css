@@ -5917,3 +5917,10 @@
 }
 .shinobi-no-sho.combat-hud .hud-condicoes-busca { width: 100%; margin: 4px 0; }
 .shinobi-no-sho.combat-hud .hud-controles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+
+/* v2.69.1 — HUD enorme: height auto + teto viewport deixava conteudo
+   mandar na altura. Base fixa 840x240; esquerda sem rolar, direita
+   rola dentro, lados alinhados (stretch). */
+.shinobi-no-sho.combat-hud.hud-layout-compacto{max-height:none}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{height:100%;min-height:0;max-height:100%;overflow:hidden;align-items:stretch;grid-template-rows:auto minmax(0,1fr)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{overflow-y:auto;max-height:100%;min-height:0;align-self:stretch}

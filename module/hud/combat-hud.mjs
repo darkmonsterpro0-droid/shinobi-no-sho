@@ -155,7 +155,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "shinobi-combat-hud",
     classes: ["shinobi-no-sho", "combat-hud"],
-    position: { width: 840, height: "auto", top: 100, left: 100 },
+    position: { width: 840, height: 240, top: 100, left: 100 },
     window: { title: "SHINOBI.Hud.Titulo", resizable: true, minimizable: true },
     actions: {
       atacarCC: CombatHud.#onAtacarCC,

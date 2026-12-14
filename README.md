@@ -1,6 +1,10 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.69.0 — guardar × informar no HUD (módulo v1.4.0)
+## v2.69.1 — HUD enorme
+
+Teste reproduziu altura automática com teto de viewport; causa confirmada: conteúdo mandava na altura. Base fixa 840×240, esquerda sem rolar, direita com scroll interno, lados alinhados. Teste em 5 passos: atualizar; abrir HUD; conferir tamanho; trocar abas; rolar painel direito.
+
+**Versão:** 2.69.1 — guardar × informar no HUD (módulo v1.4.0)
 
 ### v2.69.0 — guardar × informar: HUD não pergunta o que já sabe
 - Pesquisa `pesquisa-guardar-vs-informar.md`; teste primeiro
