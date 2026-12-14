@@ -5938,3 +5938,19 @@
 .shinobi-no-sho.combat-hud .hud-ataques-grade{grid-template-columns:1fr 32px 1fr 32px;grid-auto-rows:32px}
 .shinobi-no-sho.combat-hud .hud-ataques-grade .hud-chip-info{grid-column:1 / -1;display:flex;align-items:center;gap:6px}
 .shinobi-no-sho.combat-hud .hud-ataques-grade .hud-favorito-estrela{width:32px;height:32px}
+
+/* v2.70.1 — correcoes do teste vivo anterior (test-v2701.mjs).
+   Causas: (a) regra generica .window-content button (0-4-1,
+   white-space normal + overflow-wrap anywhere) vencia .hud-aba
+   (0-3-0, nowrap) e quebrava a aba no meio da palavra;
+   (b) estrela e item de grade proprio: auto-fill minmax(132px)
+   em secao de meia largura (painel 2 colunas) virava 1 coluna e
+   a estrela caia sozinha abaixo do botao (ex.: Modos). */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas .hud-aba{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;overflow-wrap:normal;min-width:0}
+.shinobi-no-sho.combat-hud .hud-basicas{grid-template-columns:minmax(0,1fr) 32px}
+.shinobi-no-sho.combat-hud .hud-ataques-grade{grid-template-columns:1fr 32px 1fr 32px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel>.hud-parte:has(>.hud-rolagens){grid-column:1 / -1}
+.shinobi-no-sho.combat-hud .hud-rolagem-grade{grid-template-columns:repeat(2,minmax(0,1fr) 32px)}
+.shinobi-no-sho.combat-hud .hud-basicas .hud-favorito-estrela,.shinobi-no-sho.combat-hud .hud-rolagem-grade .hud-favorito-estrela{width:32px;height:32px;justify-self:stretch}
+.shinobi-no-sho.combat-hud .hud-painel-rolavel .item:has(> .hud-favorito-estrela){flex-wrap:nowrap}
+.shinobi-no-sho.combat-hud .hud-painel-rolavel .item:has(> .hud-favorito-estrela)>.item-nome,.shinobi-no-sho.combat-hud .hud-painel-rolavel .item:has(> .hud-favorito-estrela)>select{min-width:0}

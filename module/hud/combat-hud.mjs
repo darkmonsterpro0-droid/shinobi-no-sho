@@ -2190,20 +2190,32 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** v2.70.0 — Expande para cima (referencia Argon: barra embaixo,
       bandeja abre p/ cima): base inferior fixa, topo sobe ao abrir
-      aba e volta ao fechar. Base 840x240 minimizada. */
+      aba e volta ao fechar. Base 840x240 minimizada.
+      v2.70.1 — causa do "nao expande" ao vivo: _onRender roda com
+      rendered=false e antes de o nucleo posicionar a janela
+      (pesquisa-janela-v14.md), entao o guard !rendered descartava a
+      expansao na abertura e na 1a aba (que renderiza partes novas).
+      Agora a intencao e registrada e o setPosition e adiado p/ o
+      proximo frame, ja com a janela posicionada pelo nucleo. */
   _expandirParaCimaHud(aberto) {
-    const el = this.element;
-    if (!el?.getBoundingClientRect || !this.rendered) return;
+    if (!this.element?.getBoundingClientRect) return;
     if (!!this._hudExpandido === !!aberto) return;
-    const rect = el.getBoundingClientRect();
-    if (!rect.height) return;
-    const base = rect.top + rect.height;
-    const altura = aberto
-      ? Math.min(440, Math.max(240, (globalThis.innerHeight ?? 720) - 32))
-      : 240;
-    if (Math.abs(altura - rect.height) < 2) { this._hudExpandido = !!aberto; return; }
     this._hudExpandido = !!aberto;
-    this.setPosition({ top: base - altura, height: altura });
+    const aplicar = () => {
+      const el = this.element;
+      if (!el?.getBoundingClientRect || el.isConnected === false) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect.height) return;
+      const base = rect.top + rect.height;
+      const altura = aberto
+        ? Math.min(440, Math.max(240, (globalThis.innerHeight ?? 720) - 32))
+        : 240;
+      if (Math.abs(altura - rect.height) < 2) return;
+      this.setPosition({ top: base - altura, height: altura });
+    };
+    if (typeof globalThis.requestAnimationFrame === "function") {
+      globalThis.requestAnimationFrame(aplicar);
+    } else aplicar();
   }
 
   /** v2.65.0 — Visibilidade do layout compacto (aba/atributo/busca). */
@@ -2544,8 +2556,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
             .replace("{n}", String(visiveis)).replace("{filtro}", nomeFiltro)
           : loc("SHINOBI.Hud.BuscaSemResultado", "Nenhuma ação encontrada.");
     }
-    const vazio = el.querySelector("[data-hud-busca-vazio]");
-    if (vazio) vazio.hidden = !(ativo && !visiveis);
+    // v2.70.1 — vazio unico: o status aria-live acima ja diz
+    // "Nenhuma acao encontrada."; o paragrafo duplicado saiu.
     this._aplicarLayoutCompactoHud(busca);
     this._ajustarAlturaHud();
     return visiveis;

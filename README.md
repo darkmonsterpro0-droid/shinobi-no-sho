@@ -1,5 +1,45 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.70.1 — correção HUD (teste vivo da v2.70.0)
+
+Teste primeiro (`test-v2701.mjs`: 9 falhas antes, 14/14 depois).
+Causas confirmadas dos 4 sintomas:
+
+- Não expandia para cima: `_onRender` roda com `rendered=false` e
+  antes de o núcleo posicionar a janela; o guard `!rendered`
+  descartava a expansão na abertura e na 1ª aba (que renderiza
+  partes novas). Correção: intenção registrada e `setPosition`
+  adiado para o próximo frame (`requestAnimationFrame`), base
+  inferior fixa (840×240 → até 440; fechar volta a 240).
+- Abas quebravam no meio da palavra: a regra genérica
+  `.window-content button` (especificidade 0-4-1, `white-space:
+  normal` + `overflow-wrap: anywhere`) vencia `.hud-aba` (0-3-0,
+  `nowrap`). Seletor reforçado: 7 abas numa linha, sem quebra.
+- Estrela órfã abaixo de Modos: a estrela é item de grade próprio;
+  `auto-fill minmax(132px)` em seção de meia largura (painel em 2
+  colunas) virava 1 coluna e a estrela caía sozinha abaixo do
+  botão. Grades de pares botão+32px em ações/modos/rolagens
+  (rolagens em largura inteira, 2 pares) e linha `.item` com
+  estrela sem quebrar (`flex-wrap: nowrap` via `:has`).
+- "Nenhuma ação encontrada." duplicado: status `aria-live` da
+  busca e parágrafo do template diziam o mesmo; fica só o status.
+
+Mantidos: dock embaixo, Padrão em 2 colunas com Favoritos no topo
+sem duplicar, esquerda sem barras/sem rolar, lados alinhados,
+modos toggle 2ª vez, sem contar ações, sem lembretes de regra,
+Ataque Furtivo fora. Arquivos: `module/hud/combat-hud.mjs`,
+`styles/sistema.css`, `templates/hud/recursos.hbs`, `system.json`,
+`README.md`.
+
+- Teste em 5 passos: 1) Abrir o HUD — janela cresce para cima com
+  a base inferior fixa e abas embaixo numa linha só, sem palavra
+  quebrada. 2) Clicar Modos — estrela colada ao lado de Lutar
+  Defensiva/Defesa Total, nenhuma órfã abaixo. 3) Clicar num
+  atributo à esquerda — rolagens em largura inteira, estrela ao
+  lado de cada botão. 4) Buscar termo inexistente — "Nenhuma ação
+  encontrada." uma vez só. 5) Clicar na aba aberta de novo —
+  encolhe de volta a 840×240 com a base fixa.
+
 ## v2.70.0 — aba Padrão reorganizada, expande para cima
 
 Referência (internet): Argon Combat HUD — barra de ações embaixo,
