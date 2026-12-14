@@ -2098,6 +2098,9 @@
 /* v2.58.0 — busca + favoritos no topo do HUD. [hidden] vence o
  * display:flex das linhas/seções (filtro da busca e colapso). */
 .shinobi-no-sho.combat-hud [hidden] { display: none !important; }
+/* v2.65.2 — o contêiner nunca some: .window-content é <section>
+ * no v14 e um loop de sections o escondia (HUD bege em branco). */
+.shinobi-no-sho.combat-hud .window-content[hidden] { display: block !important; }
 .shinobi-no-sho.combat-hud .hud-busca {
   display: flex; flex-wrap: wrap; align-items: center; gap: 4px 6px;
   margin-bottom: 6px;
@@ -5686,7 +5689,7 @@
    clicar. Sem position na raiz da janela (regra v2.44.3). */
 .shinobi-no-sho.combat-hud.hud-layout-compacto { width: 840px; max-width: 96vw; }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content {
-  display: grid; grid-template-columns: 366px minmax(0, 1fr);
+  display: grid !important; grid-template-columns: 366px minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr); align-content: start;
   align-items: start; gap: 0; padding: 0; overflow-y: auto;
   background: var(--hud-bg);

@@ -127,7 +127,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, estadoCombatePadrao } from "./estado-combate.mjs";
-import { CONDICOES, resolverEscolhaAptidao, ACOES_TURNO, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, naturezaItemPoder, nomeElemento, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, categoriasAcaoManobra, manobraNoHud, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { CONDICOES, resolverEscolhaAptidao, ACOES_TURNO, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, naturezaItemPoder, nomeElemento, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, manobraNoHud, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -616,6 +616,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     else el.classList.remove("hud-compacto");
     const loc = (k, padrao) => { const v = game.i18n?.localize?.(k); return v && v !== k ? v : padrao; };
     for (const secao of el.querySelectorAll("section")) {
+      if (secao.classList.contains("window-content")) continue;
       if (secao.classList.contains("hud-recursos")
         || secao.classList.contains("hud-turno")) continue;
       const titulo = secao.querySelector(":scope > h2");
@@ -2045,13 +2046,19 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     }
     // Painel fechado: nenhuma seção de mecânica aparece. Info e
-    // barra de abas nunca somem (v2.65.1: janela bege em branco).
+    // barra de abas nunca somem. v2.65.2 — causa do branco ao vivo:
+    // o .window-content do Foundry v14 é um <section>
+    // (window.contentTag padrão "section"), então esconder "toda
+    // section exceto recursos" escondia o próprio contêiner.
     const recursos = el.querySelector(".hud-recursos");
     if (recursos) recursos.hidden = false;
     const barra = el.querySelector(".hud-barra-abas");
     if (barra) barra.hidden = false;
+    const conteudo = el.querySelector(".window-content");
+    if (conteudo) conteudo.hidden = false;
     if (!aberto) {
       for (const secao of el.querySelectorAll("section")) {
+        if (secao.classList.contains("window-content")) continue;
         if (!secao.classList.contains("hud-recursos")) secao.hidden = true;
       }
     }
@@ -2144,6 +2151,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     let visiveis = 0;
     this._vistosBuscaHud = new Set();
     for (const secao of el.querySelectorAll("section")) {
+      // v2.65.2 — .window-content é <section> no v14: não é seção
+      // do HUD (processar escondia/duplicava tudo; ver layout).
+      if (secao.classList.contains("window-content")) continue;
       const tituloSecao = secao.querySelector(":scope > h2")?.textContent ?? "";
       let tituloGrupo = "";
       const botoes = [];

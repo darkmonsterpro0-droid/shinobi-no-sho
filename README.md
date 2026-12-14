@@ -1,6 +1,32 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.65.1 — correção urgente do HUD em branco (módulo v1.4.0)
+**Versão:** 2.65.2 — causa do HUD em branco confirmada e corrigida (módulo v1.4.0)
+
+### v2.65.2 — HUD em branco: causa era o contêiner escondido
+- Teste hostil primeiro (pipeline fiel ApplicationV2: frame +
+  18 parts de raiz única + contexto/templates reais + parcial),
+  pesquisa depois (docs v14: `window.contentTag` padrão é
+  `"section"`), correção por último — regra do Ricardo.
+- Causa confirmada: o `.window-content` do Foundry v14 é um
+  `<section>`; o layout compacto escondia toda `section` exceto
+  a info com o painel fechado, inclusive o próprio contêiner —
+  janela bege vazia, sem erro (por isso o fallback da v2.65.1,
+  que só age em exceção, não salvava).
+- Correção: os três loops de `section` (layout, busca/filtro e
+  apresentação) pulam o `.window-content`, o contêiner é
+  desocultado explicitamente e há guarda CSS
+  (`.window-content[hidden]` nunca some; grade compacta com
+  `!important` p/ continuar grade). Teste confere a cadeia de
+  ancestrais visível, não só o nó (o teste anterior olhava o nó
+  e passava com o pai escondido). Bônus da auditoria: import
+  faltante de `grupoAcaoDeTexto` (desde a v2.18.0) derrubava o
+  `_prepareContext` de quem tinha ferramenta — reproduzido no
+  mesmo teste e importado.
+- Teste em 5 passos: 1) selecionar token — HUD abre com info e
+  abas; 2) aba Padrão — Ataques/Poderes/Fintas/Outros; 3) clicar
+  de novo na aba — volta ao minimizado visível; 4) atributo —
+  resistência/perícias; 5) buscar, Esc, aplicar dano — sem
+  branco nem duplicar busca.
 
 ### v2.65.1 — HUD não abre mais em branco
 - Correção urgente: ao vivo, o HUD da v2.65.0 abria janela bege
