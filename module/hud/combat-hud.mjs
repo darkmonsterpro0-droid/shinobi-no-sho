@@ -2188,12 +2188,31 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
+  /** v2.70.0 — Expande para cima (referencia Argon: barra embaixo,
+      bandeja abre p/ cima): base inferior fixa, topo sobe ao abrir
+      aba e volta ao fechar. Base 840x240 minimizada. */
+  _expandirParaCimaHud(aberto) {
+    const el = this.element;
+    if (!el?.getBoundingClientRect || !this.rendered) return;
+    if (!!this._hudExpandido === !!aberto) return;
+    const rect = el.getBoundingClientRect();
+    if (!rect.height) return;
+    const base = rect.top + rect.height;
+    const altura = aberto
+      ? Math.min(440, Math.max(240, (globalThis.innerHeight ?? 720) - 32))
+      : 240;
+    if (Math.abs(altura - rect.height) < 2) { this._hudExpandido = !!aberto; return; }
+    this._hudExpandido = !!aberto;
+    this.setPosition({ top: base - altura, height: altura });
+  }
+
   /** v2.65.0 — Visibilidade do layout compacto (aba/atributo/busca). */
   _aplicarLayoutCompactoHud(busca = "") {
     const el = this.element;
     if (!el?.classList?.contains("hud-layout-compacto")) return;
     const aberto = !!busca || !!this._abaHud || !!this._atributoHud || !!this._condicoesGavetaHud;
     el.classList.toggle("hud-painel-aberto", aberto);
+    this._expandirParaCimaHud(aberto);
     for (const b of el.querySelectorAll("[data-hud-aba-botao]")) {
       const ativa = b.dataset.hudAbaBotao === this._abaHud && !busca;
       b.classList.toggle("on", ativa);

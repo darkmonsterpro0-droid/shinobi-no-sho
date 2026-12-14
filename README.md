@@ -1,5 +1,31 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.70.0 — aba Padrão reorganizada, expande para cima
+
+Referência (internet): Argon Combat HUD — barra de ações embaixo,
+painéis abrem como bandeja para cima; estilo compacto com tiles
+pequenos agrupados por tipo de ação. Teste primeiro
+(`test-v2700.mjs`: 9 falhas antes, 10/10 depois). Causa confirmada
+do print: barra de abas na linha 1 e painel embaixo (expandia para
+baixo) + grade `auto-fill` orfanando estrela e checkbox Flanqueando.
+
+- Dock embaixo: busca + abas na linha inferior; painel acima delas.
+  Abrir aba cresce a janela para cima com a base inferior fixa
+  (840×240 minimizado, até 440 aberto); fechar volta a 240.
+- Padrão em grade de 2 colunas: Favoritos e Ataques em largura
+  inteira no topo; Poderes, Fintas e Outros lado a lado — menor
+  scroll. Ataques CC/CD com estrela colada (1fr 32px 1fr 32px) e
+  Flanqueando em linha própria, sem órfãos.
+- Mantidos: esquerda sem barras/sem rolar, lados alinhados, modos
+  toggle 2ª vez, sem contar ações, sem lembretes, Ataque Furtivo fora.
+- Arquivos: `module/hud/combat-hud.mjs`, `styles/sistema.css`,
+  `system.json`, `README.md`.
+- Teste em 5 passos: 1) Abrir HUD — barra de abas embaixo, painel
+  acima. 2) Clicar Padrão — janela cresce para cima, base fixa.
+  3) Ataques CC/CD lado a lado com estrela colada, Flanqueando em
+  linha própria. 4) Poderes/Fintas/Outros em 2 colunas, scroll menor.
+  5) Clicar Padrão de novo — encolhe de volta a 840×240.
+
 ## v2.69.1 — HUD enorme
 
 Teste reproduziu altura automática com teto de viewport; causa confirmada: conteúdo mandava na altura. Base fixa 840×240, esquerda sem rolar, direita com scroll interno, lados alinhados. Teste em 5 passos: atualizar; abrir HUD; conferir tamanho; trocar abas; rolar painel direito.

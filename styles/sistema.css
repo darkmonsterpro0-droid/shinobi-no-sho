@@ -5924,3 +5924,17 @@
 .shinobi-no-sho.combat-hud.hud-layout-compacto{max-height:none}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{height:100%;min-height:0;max-height:100%;overflow:hidden;align-items:stretch;grid-template-rows:auto minmax(0,1fr)}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{overflow-y:auto;max-height:100%;min-height:0;align-self:stretch}
+
+/* v2.70.0 — aba Padrao reorganizada + expande para cima.
+   Referencia: Argon Combat HUD (barra embaixo, paineis abrem como
+   bandeja para cima; compacto = tiles pequenos). Causa do print:
+   barra na linha 1 e painel embaixo (expandia p/ baixo) + grade
+   auto-fill orfanando estrela e Flanqueando. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{grid-template-rows:minmax(0,1fr) auto;align-content:end}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-barra-abas{grid-column:2;grid-row:2;align-self:end;border-top:2px solid #3a1f10;padding:4px 0 6px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{grid-column:2;grid-row:1;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-content:start;overflow-y:auto}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel>*{min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-favoritos-topo,.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-ataques{grid-column:1 / -1}
+.shinobi-no-sho.combat-hud .hud-ataques-grade{grid-template-columns:1fr 32px 1fr 32px;grid-auto-rows:32px}
+.shinobi-no-sho.combat-hud .hud-ataques-grade .hud-chip-info{grid-column:1 / -1;display:flex;align-items:center;gap:6px}
+.shinobi-no-sho.combat-hud .hud-ataques-grade .hud-favorito-estrela{width:32px;height:32px}
