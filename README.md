@@ -1,6 +1,30 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.65.4 — nome da perícia legível no hover (módulo v1.4.0)
+**Versão:** 2.66.0 — HUD sem faixas foto, compacto, modos toggle (módulo v1.4.0)
+
+### v2.66.0 — proposta de melhoria do HUD (aprovada)
+- Teste primeiro (`test-v2660.mjs`, 12 falhas antes) e causa confirmada
+  por bug do teste vivo v2.65.4, depois correção (regra do Ricardo):
+  faixas foto da ficha reaproveitadas no HUD sobrepunham favorito e
+  cortavam texto; scroll era da janela inteira; nowrap nos chips
+  sociais; aba ativa sem contraste/sinal; limpar busca sem aba
+  anterior deixava vazio; `context.equipamentos` aceitava qualquer
+  equipamento (Colete como arma); postura não era toggle.
+- Correções: faixas foto fora do HUD (só na ficha), cabeçalho de
+  seção em texto simples, info fixa + scroll só no painel com teto,
+  estrela 32×32, aba ativa contraste+negrito+borda, chips sem corte,
+  grade densa, limpar busca restaura aba (padrão Padrão), selects de
+  ataque só com armas, todos os modos toggle na 2ª vez (posturas
+  inclusas; modos de poder já alternavam com aria-pressed).
+- Ataque Furtivo fora do HUD (decisão do Ricardo): mestre marca
+  Desprevenido manualmente + turno extra de iniciativa.
+- Arquivos: `module/hud/combat-hud.mjs`, `styles/sistema.css`,
+  `templates/hud/manobras.hbs`, `system.json`, `README.md`.
+- Teste em 5 passos: 1) token — HUD sem foto, info+abas; 2) Padrão —
+  favoritos clicáveis, sem Colete em Disparar; 3) buscar e limpar —
+  volta à aba; 4) Modos — ativar e apertar de novo desativa (postura
+  idem); 5) rolar painel — info fixa, sem Ataque Furtivo.
+- TODO: reteste ao vivo completo; teto de favoritos a decidir.
 
 ### v2.65.4 — Prestidigitação ilegível no hover
 - Teste primeiro reproduziu pela cascata real do CSS: no hover, fundo

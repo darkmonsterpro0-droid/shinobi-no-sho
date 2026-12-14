@@ -1712,7 +1712,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         campo.addEventListener("input", () => {
           if (campo.value && !this._buscaHud) this._abaAntesBuscaHud = this._abaHud;
           this._buscaHud = campo.value;
-          if (!campo.value) this._abaHud = this._abaAntesBuscaHud;
+          if (!campo.value) this._abaHud = this._abaAntesBuscaHud ?? "padrao";
           this.aplicarBuscaHud();
         });
         campo.addEventListener("focus", () => { this._buscaFocada = true; });
@@ -1837,7 +1837,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _limparBusca() {
     this._buscaHud = "";
-    this._abaHud = this._abaAntesBuscaHud;
+    this._abaHud = this._abaAntesBuscaHud ?? "padrao";
     const campo = this.element?.querySelector("[data-hud-busca]");
     if (campo) { campo.value = ""; campo.focus?.(); }
     this.aplicarBuscaHud();
@@ -1934,6 +1934,18 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       fav.className = "hud-favoritos-topo";
       fav.setAttribute("aria-label", "Favoritos");
       barra.after(fav);
+    }
+    // v2.66.0 — painel rolavel proprio: info fixa, janela sem
+    // scroll, teto de altura so no painel da aba.
+    let painel = conteudo.querySelector(":scope > .hud-painel-rolavel");
+    if (!painel) {
+      painel = document.createElement("div");
+      painel.className = "hud-painel-rolavel";
+      barra.after(painel);
+    }
+    for (const filho of [...conteudo.children]) {
+      if (filho === recursos || filho === barra || filho === painel) continue;
+      painel.appendChild(filho);
     }
     // Atributos/sociais clicáveis da info.
     for (const chip of el.querySelectorAll("[data-hud-atributo]")) {
@@ -2784,7 +2796,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     })) : [];
     // Equipamentos da ficha (para Desarme à Distância / Flechada no Joelho:
     // o jogador escolhe a arma de Arremesso ou de Disparo usada — GAS p. 32–33).
-    context.equipamentos = [...(actor?.items ?? [])].filter((i) => i.type === "equipamento").map((i) => ({ id: i.id, name: i.name }));
+    context.equipamentos = [...(actor?.items ?? [])].filter((i) => i.type === "equipamento" && (actor.ehArmaCorpoACorpo?.(i) || actor.ehArmaDistancia?.(i))).map((i) => ({ id: i.id, name: i.name })); // v2.66.0 so armas: Colete/armadura fora dos selects de ataque
     }
     if (querParte("kuchiyose")) {
     // v1.6.0 — Kuchiyose (LB p. 224–232): só o uso em combate — espécie,
@@ -4500,7 +4512,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // vetada só com Combate Defensivo (LB p. 58–60: "Você não pode
     // usar esta aptidão se atacar usando a manobra Investida").
     if (this.#vetado({ tipo: "postura", id: "defensiva" }, { temCombateDefensivo: typeof this.actor.temAptidao === "function" ? this.actor.temAptidao("combateDefensivo") : false })) return;
-    await this.actor.definirPostura("defensiva");
+    await this.actor.definirPostura(this.actor.postura() === "defensiva" ? "nenhuma" : "defensiva"); // v2.66.0 toggle 2a vez
     this.render({ parts: ["manobras", "acoes", "modos"] });
   }
 
@@ -4511,7 +4523,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // (LB p. 265: "Desiste dos ataques do turno" — incompatível com
     // atacar com a Investida).
     if (this.#vetado({ tipo: "postura", id: "defesaTotal" })) return;
-    await this.actor.definirPostura("defesaTotal");
+    await this.actor.definirPostura(this.actor.postura() === "defesaTotal" ? "nenhuma" : "defesaTotal"); // v2.66.0 toggle 2a vez
     this.render({ parts: ["manobras", "acoes", "modos"] });
   }
 

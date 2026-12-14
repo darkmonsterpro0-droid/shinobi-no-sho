@@ -36,21 +36,7 @@
     <button type="button" data-action="auxiliarAliado" data-teste="esq" data-acao="padrao" {{#if (lookup vetoManobra "auxiliarAliado")}}disabled title="{{lookup vetoManobra "auxiliarAliado"}}"{{/if}}>{{localize "SHINOBI.Manobras.AuxiliarEsquiva"}}</button>
   </div>
 
-  {{!-- Ataque Furtivo (LB p. 261) --}}
-  <h4>{{localize "SHINOBI.Manobras.AtaqueFurtivo"}}</h4>
-  <p class="ajuda">{{localize "SHINOBI.Hud.AtaqueFurtivoNota"}}</p>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.TipoAtaque"}}
-      <select data-furtivo-tipo>
-        <option value="cc">{{localize "SHINOBI.Manobras.Corporal"}}</option>
-        <option value="cd">{{localize "SHINOBI.Manobras.Distancia"}}</option>
-      </select>
-    </label>
-    <label>{{localize "SHINOBI.DanoArma"}}
-      <input type="number" data-furtivo-dano min="0" step="1" value="{{danoArmaGolpear}}">
-    </label>
-    <button type="button" data-action="ataqueFurtivo" {{#if (lookup vetoManobra "ataqueFurtivo")}}disabled title="{{lookup vetoManobra "ataqueFurtivo"}}"{{/if}}>{{localize "SHINOBI.Manobras.AtaqueFurtivo"}}</button>
-  </div>
+  {{!-- v2.66.0 Ataque Furtivo fora do HUD (Ricardo): mestre marca Desprevenido manual + turno extra de iniciativa. --}}
 
   {{!-- Disparar (LB p. 262; GAS p. 86) --}}
   {{#if equipamentos.length}}

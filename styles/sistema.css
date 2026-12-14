@@ -5795,3 +5795,60 @@
   background: linear-gradient(180deg, #6b4525, #452812);
   color: var(--perg-creme);
 }
+
+/* v2.66.0 — proposta HUD aprovada: faixas foto SO na ficha.
+   Causas (teste v2.65.4): foto reaproveitada sobrepunha favorito,
+   scroll da janela esvaziava info, nowrap cortava sociais,
+   aba ativa sem contraste/sinal. HUD texto simples, compacto. */
+.shinobi-no-sho.combat-hud .hud-nome {
+  background: none; color: inherit; text-shadow: none;
+  border: none; border-bottom: 2px solid #7a1212; padding: 2px 0;
+}
+.shinobi-no-sho.combat-hud .window-content {
+  background: var(--hud-bg); padding-bottom: 0;
+}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content {
+  overflow: hidden; max-height: calc(100vh - 24px);
+}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos {
+  background: var(--hud-bg); position: sticky; top: 0;
+  align-self: start; max-height: calc(100vh - 24px); overflow-y: auto;
+}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel {
+  grid-column: 2; grid-row: 2; min-width: 0; min-height: 0;
+  max-height: calc(100vh - 120px); overflow-y: auto; padding: 0 8px 8px;
+}
+.shinobi-no-sho.combat-hud.hud-layout-compacto section h2 {
+  background: none; color: #5a1a0a; text-shadow: none;
+  font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em;
+  margin: 8px 0 4px; padding: 0 0 2px; border-bottom: 1px solid #b99b6b;
+}
+.shinobi-no-sho.combat-hud .window-content .hud-favorito-estrela {
+  width: 32px; height: 32px; min-width: 32px; min-height: 32px;
+  flex: none; position: relative; z-index: 2; padding: 0; text-align: center;
+}
+.shinobi-no-sho.combat-hud .hud-aba.on {
+  background: #5f0d0d; color: #fff6e0; font-weight: 700;
+  border-bottom: 4px solid #d96c00;
+}
+.shinobi-no-sho.combat-hud .window-content .hud-atributo-chip {
+  min-height: 32px; white-space: normal; overflow: visible;
+  text-overflow: clip; overflow-wrap: anywhere; line-height: 1.15;
+}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content button {
+  min-height: 32px; white-space: normal; overflow-wrap: anywhere;
+}
+.shinobi-no-sho.combat-hud .hud-basicas,
+.shinobi-no-sho.combat-hud .hud-favoritos-grade {
+  display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 4px;
+}
+.shinobi-no-sho.combat-hud .item-nome {
+  white-space: normal; overflow-wrap: anywhere; min-width: 0;
+}
+.shinobi-no-sho.combat-hud .hud-custo { white-space: nowrap; flex: none; }
+.shinobi-no-sho.combat-hud [aria-pressed="true"] {
+  outline: 2px solid #7a1212; outline-offset: -2px; font-weight: 700;
+}
+@media (prefers-reduced-motion: reduce) {
+  .shinobi-no-sho.combat-hud * { transition: none !important; animation: none !important; }
+}
