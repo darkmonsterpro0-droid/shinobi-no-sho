@@ -5676,3 +5676,5 @@
 .shinobi-no-sho.combat-hud .hud-rolagem-grade button {
   min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.2;
 }
+.shinobi-editar-poder .poder-efeito-vaga { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-weight: bold; }
+.shinobi-editar-poder .poder-efeito-vaga select { flex: 1 1 auto; min-width: 0; }

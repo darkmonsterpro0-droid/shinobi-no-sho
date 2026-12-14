@@ -7,7 +7,7 @@
  * a lista de efeitos da ficha do poder nunca duplicar a escolha
  * (desenho-fichas-item-v2410.md, risco c).
  *
- * Dois modelos (LB p. 85): efeitos escolhidos — checkboxes (só até o
+ * Dois modelos (LB p. 85): efeitos escolhidos — dropdowns (select) (só até o
  * nível do poder; 1 por nível, LB p. 92); técnicas ganhas — só o
  * nível, com a lista de técnicas desbloqueadas/bloqueadas (sem
  * escolha). Ao salvar, actor.atualizarPoder() cria/remove/sincroniza
@@ -15,7 +15,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { poderComumPorId, efeitosEscolhiveisPoderComum, efeitosDoItemHijutsu, efeitosEscolhidosItem, estadoEscolhaHijutsu, efeitoClaHijutsuVisivel, posseClaHijutsu } from "./config.mjs";
+import { poderComumPorId, efeitosEscolhiveisPoderComum, opcoesEfeitoPoderComum, efeitosDoItemHijutsu, efeitosEscolhidosItem, estadoEscolhaHijutsu, efeitoClaHijutsuVisivel, posseClaHijutsu } from "./config.mjs";
 
 /**
  * Abre o diálogo de editar o poder `poderId` do ator e salva via
@@ -37,21 +37,40 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
     }).join("");
     corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderTecnicasNota")}</p><div data-grupo-agora>${linhas}</div>`;
   } else {
-    const escolhidos = new Set((grupo?.efeitos ?? []).map((e) => e.system?.efeitoId ?? ""));
-    const opcoes = efeitosEscolhiveisPoderComum(poderId).map((e) => {
-      const acima = (e.nivel ?? 1) > nivelAtual;
-      return { acima, html: `
-      <label class="poder-efeito-opcao${acima ? " acima" : ""}" data-efeito-nivel="${e.nivel ?? 1}">
-        <input type="checkbox" name="efeito-${e.id}" ${escolhidos.has(e.id) ? "checked" : ""} ${acima ? "disabled" : ""} />
-        <span class="poder-efeito-nome"><strong>${e.nome}</strong></span>
-        <span class="poder-efeito-meta">Nv ${e.nivel}${typeof e.custo === "number" ? ` · ${e.custo} Chakra` : ""}</span>
-      </label>` };
-    });
-    const linhas = `<div data-grupo-agora>${opcoes.filter((o) => !o.acima).map((o) => o.html).join("")}</div>`
-      + `<details class="poder-acima"><summary data-resumo-acima>Acima do nível (${opcoes.filter((o) => o.acima).length})</summary><div data-grupo-acima>${opcoes.filter((o) => o.acima).map((o) => o.html).join("")}</div></details>`;
-    const marcadosIniciais = efeitosEscolhiveisPoderComum(poderId).filter((e) => escolhidos.has(e.id) && (e.nivel ?? 1) <= nivelAtual).length;
+    // v2.64.2 — Seleção por dropdown (select, igual Tamanho): uma
+    // vaga por nível; opções excluem efeito já pego (outra vaga) e
+    // pré-requisito não atendido (opcoesEfeitoPoderComum).
+    const escolhidosIniciais = (grupo?.efeitos ?? []).map((e) => e.system?.efeitoId ?? "").filter(Boolean);
     corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderEditarNota")}</p>`
-      + `<p class="poder-escolha-contador" data-contador-escolha aria-live="polite">${marcadosIniciais} de ${nivelAtual} escolha(s)</p>${linhas}`;
+      + `<p class="poder-escolha-contador" data-contador-escolha aria-live="polite"></p><div data-vagas></div>`;
+    var montarVagas = (raiz, nivel, valores) => {
+      const base = typeof actor._contextoPreRequisitos === "function" ? actor._contextoPreRequisitos() : {};
+      const poderes = {}; const pegosTodos = [];
+      for (const g of (typeof actor.gruposPoderes === "function" ? actor.gruposPoderes() : [])) {
+        poderes[g.poderId] = g.nivel ?? 1;
+        for (const e of g.efeitos ?? []) if (e.system?.efeitoId) pegosTodos.push(e.system.efeitoId);
+      }
+      poderes[poderId] = nivel;
+      const ctx = { ...base, poderes, efeitosPegos: [...new Set([...pegosTodos, ...valores.filter(Boolean)])] };
+      const vagas = raiz.querySelector("[data-vagas]");
+      if (!vagas) return;
+      vagas.innerHTML = Array.from({ length: nivel }, (_, i) => {
+        const atual = valores[i] ?? "";
+        const outros = valores.filter((v, j) => j !== i && v);
+        const opcoes = opcoesEfeitoPoderComum(poderId, { nivel, ctx, jaPegos: outros });
+        if (atual && !opcoes.some((e) => e.id === atual)) {
+          const proprio = efeitosEscolhiveisPoderComum(poderId).find((e) => e.id === atual);
+          if (proprio && (proprio.nivel ?? 1) <= nivel) opcoes.unshift(proprio);
+        }
+        const opts = [`<option value="">— escolher efeito —</option>`,
+          ...opcoes.map((e) => `<option value="${e.id}" ${e.id === atual ? "selected" : ""}>${e.nome} — Nv ${e.nivel}${typeof e.custo === "number" ? ` · ${e.custo} Chakra` : ""}</option>`)].join("");
+        return `<label class="poder-efeito-vaga">Efeito ${i + 1} <select name="escolha-${i}">${opts}</select></label>`;
+      }).join("");
+      const marcados = valores.slice(0, nivel).filter(Boolean).length;
+      const contador = raiz.querySelector("[data-contador-escolha]");
+      if (contador) contador.textContent = `${marcados} de ${nivel} escolha(s)${marcados < nivel ? " — escolha pendente" : ""}`;
+    };
+    var valoresIniciais = escolhidosIniciais;
   }
   const resultado = await foundry.applications.api.DialogV2.input({
     window: { title: `${nomePoder} — ${game.i18n.localize("SHINOBI.PoderEditar")}` },
@@ -71,22 +90,10 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
       const campoNivel = raiz.querySelector('input[name="nivel"]');
       const atualizar = () => {
         const nivel = Math.max(1, Math.min(10, Number(campoNivel?.value) || nivelAtual));
-        let marcados = 0;
-        const grupoAgora = raiz.querySelector("[data-grupo-agora]");
-        const grupoAcima = raiz.querySelector("[data-grupo-acima]");
-        let totalAcima = 0;
-        for (const opcao of raiz.querySelectorAll("[data-efeito-nivel]")) {
-          const caixa = opcao.querySelector('input[type="checkbox"]');
-          const acima = Number(opcao.dataset.efeitoNivel) > nivel;
-          opcao.classList?.toggle("acima", acima);
-          if (acima) totalAcima++;
-          (acima ? grupoAcima : grupoAgora)?.appendChild(opcao);
-          if (caixa) { caixa.disabled = acima; if (acima) caixa.checked = false; if (caixa.checked) marcados++; }
+        if (typeof montarVagas === "function") {
+          const atuais = [...raiz.querySelectorAll('select[name^="escolha-"]')].map((sel) => sel.value);
+          montarVagas(raiz, nivel, atuais.length ? atuais : (valoresIniciais ?? []));
         }
-        const resumoAcima = raiz.querySelector("[data-resumo-acima]");
-        if (resumoAcima) resumoAcima.textContent = `Acima do nível (${totalAcima})`;
-        const contador = raiz.querySelector("[data-contador-escolha]");
-        if (contador) contador.textContent = `${marcados} de ${nivel} escolha(s)${marcados < nivel ? " — escolha pendente" : marcados > nivel ? " — excedente, confirme com o mestre" : ""}`;
         for (const linha of raiz.querySelectorAll("[data-tecnica-nivel]")) {
           const desbloqueada = Number(linha.dataset.tecnicaNivel) <= nivel;
           const marca = linha.querySelector("[data-tecnica-marca]");
@@ -106,7 +113,8 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
   }).catch(() => null);
   if (!resultado) return null;
   const nivel = Math.max(1, Math.min(10, Number(resultado?.nivel ?? nivelAtual) || nivelAtual));
-  const efeitos = modelo === "tecnicas-ganhas" ? [] : efeitosEscolhiveisPoderComum(poderId).map((e) => ({ efeitoId: e.id, escolhido: !!resultado?.[`efeito-${e.id}`] }));
+  const escolhidosFinais = new Set(Array.from({ length: nivel }, (_, i) => resultado?.[`escolha-${i}`]).filter(Boolean));
+  const efeitos = modelo === "tecnicas-ganhas" ? [] : efeitosEscolhiveisPoderComum(poderId).map((e) => ({ efeitoId: e.id, escolhido: escolhidosFinais.has(e.id) }));
   const res = await actor.atualizarPoder(poderId, { nivel, efeitos });
   if (res?.ok) ui.notifications.info(`${nomePoder} Nv ${res.nivel}: ${res.criados.length} efeito(s) adicionado(s), ${res.removidos.length} removido(s).`);
   else if (res?.motivo) ui.notifications.warn(res.motivo);
@@ -129,25 +137,21 @@ export async function abrirDialogoEscolherEfeitosHijutsu(actor, itemId) {
   const escolhidos = new Set(efeitosEscolhidosItem(item));
   const rolaveis = efeitosDoItemHijutsu(item)
     .filter((e) => !["Aptidão", "Item"].includes(e.acao ?? ""));
-  const linhas = rolaveis.map((e) => {
-    const acima = typeof e.nivel === "number" && e.nivel > estado.nivel;
-    const gate = efeitoClaHijutsuVisivel(e, { ...posse, legado: true });
-    return `
-      <label class="poder-efeito-opcao">
-        <input type="checkbox" name="efeito-${e.id}" ${escolhidos.has(e.id) ? "checked" : ""} ${acima ? "disabled" : ""} />
-        <span><strong>${e.nome}</strong>${typeof e.nivel === "number" ? ` — Nv ${e.nivel}` : ""}${acima ? " (acima do nível do container)" : ""}${gate ? "" : " (exige aptidão/par — não rola sem a posse)"}</span>
-      </label>`;
-  }).join("");
+  const elegiveis = rolaveis.filter((e) => !(typeof e.nivel === "number" && e.nivel > estado.nivel)
+    && efeitoClaHijutsuVisivel(e, { ...posse, legado: true }));
+  const linhas = `<label class="poder-efeito-vaga">Efeitos conhecidos <select name="efeitos" multiple size="${Math.min(8, Math.max(2, elegiveis.length))}">`
+    + elegiveis.map((e) => `<option value="${e.id}" ${escolhidos.has(e.id) ? "selected" : ""}>${e.nome}${typeof e.nivel === "number" ? ` — Nv ${e.nivel}` : ""}</option>`).join("")
+    + `</select></label>`;
   const resultado = await foundry.applications.api.DialogV2.input({
     window: { title: `${item.name} — escolher efeitos` },
-    content: `<div><p class="ajuda">Marque os efeitos que o personagem conhece. Efeito por nível desbloqueia pelo nível do container; só o escolhido rola no HUD. Aptidões restritas são posse separada (item talento).</p>${linhas || "<p>Sem efeitos roláveis no catálogo deste container.</p>"}</div>`,
+    content: `<div><p class="ajuda">Selecione no dropdown os efeitos que o personagem conhece (Ctrl/Cmd p/ vários). Efeito acima do nível ou sem pré-requisito não aparece; só o escolhido rola no HUD. Aptidões restritas são posse separada (item talento).</p>${linhas || "<p>Sem efeitos roláveis no catálogo deste container.</p>"}</div>`,
     modal: true,
     rejectClose: false,
     ok: { label: game.i18n.localize("SHINOBI.Salvar") }
   }).catch(() => null);
   if (!resultado) return null;
-  const ids = rolaveis.filter((e) => resultado?.[`efeito-${e.id}`]
-    && !(typeof e.nivel === "number" && e.nivel > estado.nivel)).map((e) => e.id);
+  const bruto = resultado?.efeitos;
+  const ids = (Array.isArray(bruto) ? bruto : bruto ? [bruto] : []).filter((id) => elegiveis.some((e) => e.id === id));
   await item.update({ "system.efeitosEscolhidos": ids, "system.escolhaDefinida": true });
   ui.notifications.info(`${item.name}: ${ids.length} efeito(s) escolhido(s).`);
   return { ok: true, escolhidos: ids };

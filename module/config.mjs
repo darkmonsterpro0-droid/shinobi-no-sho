@@ -2078,6 +2078,59 @@ export function efeitosEscolhiveisPoderComum(poderId) {
   return base.filter((e) => !vistos.has(e.id) && vistos.add(e.id))
     .sort((a, b) => (a.nivel ?? 1) - (b.nivel ?? 1) || a.nome.localeCompare(b.nome, "pt-BR"));
 }
+/** v2.64.2 — Opções do dropdown de escolha de efeito: exclui efeito
+ * já pego (jaPegos) e efeito com pré-requisito não atendido (nível
+ * acima do poder, requerAptidaoId sem posse, texto `prerequisito`).
+ * ctx: {atributos, pericias, aptidoes:[{id,escolhaNome}], poderes:
+ * {poderId:nivel}, efeitosPegos:[ids]}. */
+export function preRequisitoEfeitoAtendido(efeito, { nivel = 1, ctx = {} } = {}) {
+  if ((efeito?.nivel ?? 1) > nivel) return false;
+  const aptidoes = ctx.aptidoes ?? [];
+  const temApt = (id) => aptidoes.some((a) => a.id === id);
+  if (efeito?.requerAptidaoId && !temApt(efeito.requerAptidaoId)) return false;
+  const texto = (efeito?.prerequisito ?? "").trim();
+  if (!texto) return true;
+  const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const pegos = new Set(ctx.efeitosPegos ?? []);
+  const clausula = (c) => {
+    c = c.trim(); const n = norm(c);
+    let m;
+    if ((m = n.match(/^(forca|destreza|agilidade|percepcao|inteligencia|vigor|espirito) (\d+)(?: \(ou (\d+) \+ chakra expandido\))?$/))) {
+      const id = { forca: "for", destreza: "des", agilidade: "agi", percepcao: "per", inteligencia: "int", vigor: "vig", espirito: "esp" }[m[1]];
+      const v = ctx.atributos?.[id] ?? 0;
+      return v >= +m[2] || (!!m[3] && v >= +m[3] && temApt("chakraExpandido"));
+    }
+    if ((m = n.match(/^([a-z ]+) (\d+)$/)) && PERICIAS.some((p) => norm(p.nome) === m[1] || norm(p.nome).startsWith(m[1]))) {
+      const per = PERICIAS.find((p) => norm(p.nome) === m[1] || norm(p.nome).startsWith(m[1]));
+      return (ctx.pericias?.[per.id] ?? 0) >= +m[2];
+    }
+    if ((m = n.match(/^(?:poder )?([a-z ]+?)(?: nivel)? (\d+)$/))) {
+      const poder = PODERES_COMUNS.find((p) => norm(p.nome.replace(/\s*\(.*\)$/, "")) === m[1] || norm(p.id) === m[1].replace(/ /g, ""));
+      if (poder) return (ctx.poderes?.[poder.id] ?? 0) >= +m[2];
+    }
+    if ((m = n.match(/^elemento nivel (\d+) \(([^)]+)\)$/)))
+      return m[2].split(",").some((el) => (ctx.poderes?.[norm(el).trim()] ?? 0) >= +m[1]);
+    if (n === "lutar as cegas ou habilidade de sensor")
+      return temApt("lutarAsCegas") || aptidoes.some((a) => /sensor/.test(norm(a.id ?? "")));
+    if (n.startsWith("maestria")) return temApt("maestria");
+    if (n.startsWith("usar arma:")) return aptidoes.some((a) => a.id === "usarArma" && norm(a.escolhaNome ?? "").includes(norm(c.split(":")[1] ?? "")));
+    if (n === "perito e pericia inata para medicina")
+      return aptidoes.some((a) => a.id === "perito" && norm(a.escolhaNome ?? "").includes("medicina"))
+        && aptidoes.some((a) => a.id === "periciaInata" && norm(a.escolhaNome ?? "").includes("medicina"));
+    // Nome de efeito já pego ou de aptidão possuída.
+    const efeitoReq = PODERES_COMUNS.flatMap((p) => p.efeitos ?? []).find((e) => norm(e.nome) === n);
+    if (efeitoReq) return pegos.has(efeitoReq.id);
+    const aptReq = aptidaoPorNome(c);
+    if (aptReq) return temApt(aptReq.id);
+    return false; // não verificável = não atendido (fora das opções)
+  };
+  return texto.split(";").every(clausula);
+}
+export function opcoesEfeitoPoderComum(poderId, { nivel = 1, ctx = {}, jaPegos = [] } = {}) {
+  const pegos = new Set(jaPegos);
+  return efeitosEscolhiveisPoderComum(poderId)
+    .filter((e) => !pegos.has(e.id) && preRequisitoEfeitoAtendido(e, { nivel, ctx }));
+}
 export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], efeitosItems = [] } = {}) {
   const poder = poderComumPorId(poderId);
   const modelo = poder?.modelo ?? "";

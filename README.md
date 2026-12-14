@@ -1,6 +1,19 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.64.1 — correções funcionais do teste ao vivo da v2.64.0 (módulo v1.4.0)
+**Versão:** 2.64.2 — seleção de efeitos por dropdown (módulo v1.4.0)
+
+### v2.64.2 — efeitos por dropdown
+- Editar poder: sem caixa selecionável/checkbox; seleção em
+  dropdown (`select`, igual Tamanho), uma vaga por nível.
+- Opções excluem efeito já pego (outra vaga) e efeito com
+  pré-requisito não atendido (nível, aptidão, atributo/perícia/
+  poder/efeito exigido). Contador, escolha estruturada e salvar
+  preservados; container restrito em dropdown múltiplo só com
+  elegíveis.
+- Teste em 5 passos: 1) Editar Doton Nv2 com Canhão pego;
+  2) vaga nova não lista Canhão; 3) escolher Criar Arma e salvar;
+  4) Raiton sem Espírito 8 não lista Lâmina de Raios;
+  5) reabrir e conferir contador/escolhas.
 
 ### v2.64.1 — correções funcionais (visual do HUD aguarda referências)
 - Busca do HUD: casa também o poder dono do efeito ("katon" acha o
