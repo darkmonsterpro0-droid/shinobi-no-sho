@@ -1,290 +1,42 @@
-{{!-- templates/hud/manobras.hbs — parte "manobras" do HUD: só o uso em combate --}}
-{{!-- O catálogo vive no config (MANOBRAS_DETALHES) e na TABELA-REGRAS.md — aqui só os botões. --}}
-{{!-- v2.68.0 — manobra aparece uma vez; custo alternativo no botao (data-custos-acao) e surge nas abas correspondentes. v2.18.0 — as manobras são agrupadas por TIPO DE AÇÃO (Padrão, Movimento, Parcial, Completa, Livre, Reação, Postura) a partir dos dados de cada uma (categoriasAcaoManobra, config.mjs) — não de listas fixas. Uma manobra muda de categoria quando uma aptidão diz (Ponto Cego: Fintar também como Movimento; Iaido: Fintar também como Livre; Avaliador do Perigo: Avaliar também como Movimento; Auxiliador Especialista: Auxiliar Aliado também como Movimento). As manobras muito específicas NÃO aparecem aqui (Amarrar, Puxar Projétil, Criar Arma e Superar Técnica — continuam no catálogo da ficha/compêndio; ver README v2.18.0). --}}
-{{!-- Regras: GAS p. 86 (Avaliar, Auxiliar Aliado, Disparar*, Evadir*), GAS p. 23–30 (Avaliador do Perigo, Auxiliador Especialista, Fuuma Shuriken, Combate Defensivo), GAS p. 32–33 (Desarme à Distância, Flechada no Joelho), GAS p. 57–58 (Criar Arma Nv 6 p/ armas de fogo), LB p. 37 (Prestar Ajuda), LB p. 95–96 (Criar Arma), LB p. 132 (Kousen), LB p. 261–268 (manobras de combate restantes — v2.6.0). --}}
+{{!-- v2.71.0 — manobras resumidas (ditado Ricardo): Fintar propria, Anular Tecnica, manobras especiais em botoes (sequencia do sistema, arma equipada), Desarme a Distancia/Flechada e Rebater Projetil. Fora do HUD: Avaliar, Auxiliar, finta p/ aliado, Preparar, Prestar Ajuda, Evadir/Antecipar (cartao de chat), Sacar (aba Equipamentos), Misericordia, Recuar, Ataque Oportuno, Atrasar Iniciativa e Escape automatizado. --}}
 <section class="hud-manobras" aria-label="{{localize "SHINOBI.Hud.Manobras"}}">
   <h2>{{localize "SHINOBI.Hud.Manobras"}}</h2>
-
-  {{!-- Padrão (LB p. 254–255) --}}
   <h3>{{localize "SHINOBI.Hud.GrupoPadrao"}}</h3>
-
-  {{!-- Avaliar (GAS p. 86) --}}
-  {{!-- v2.14.0 — a ação vem direto do contexto (acaoAvaliar): antes o cabeçalho varria o catálogo inteiro só para achar esta entrada (S3). --}}
-  <h4>{{localize "SHINOBI.Manobras.Avaliar"}} — {{acaoAvaliar}}</h4>
-  <div class="item">
-    <button type="button" data-action="avaliar" data-atributo="per" data-acao="padrao" data-custos-acao="padrao{{#if temAvaliadorPerigo}} movimento{{/if}}" {{#if (lookup vetoManobra "avaliar")}}disabled title="{{lookup vetoManobra "avaliar"}}"{{/if}}>{{localize "SHINOBI.Manobras.AvaliarPercepcao"}}</button>
-    <button type="button" data-action="avaliar" data-atributo="int" data-acao="padrao" data-custos-acao="padrao{{#if temAvaliadorPerigo}} movimento{{/if}}" {{#if (lookup vetoManobra "avaliar")}}disabled title="{{lookup vetoManobra "avaliar"}}"{{/if}}>{{localize "SHINOBI.Manobras.AvaliarInteligencia"}}</button>
-    {{#if temAvaliadorPerigo}}
-    <button type="button" data-action="avaliar" data-atributo="per" data-como-padrao="true" data-acao="padrao" {{#if (lookup vetoManobra "avaliar")}}disabled title="{{lookup vetoManobra "avaliar"}}"{{/if}}>{{localize "SHINOBI.Manobras.AvaliarPadraoImediato"}}</button>
-    {{/if}}
-  </div>
-  {{#if avaliacaoAtiva}}
-  <p class="hud-estado">{{localize "SHINOBI.Hud.AvaliacaoAtiva"}}</p>
-  <div class="item">
-    <button type="button" data-action="concentracaoAvaliar">{{localize "SHINOBI.Manobras.ConcentracaoAvaliar"}}</button>
-    <button type="button" data-action="encerrarAvaliacao">{{localize "SHINOBI.Manobras.EncerrarAvaliacao"}}</button>
-  </div>
-  {{/if}}
-
-  {{!-- Auxiliar Aliado / Ajudar Aliado (GAS p. 86–87; LB p. 267) --}}
-  <h4>{{localize "SHINOBI.Manobras.AuxiliarAliado"}} — {{acaoAuxiliarAliado}}</h4>
-  <div class="item">
-    <button type="button" data-action="auxiliarAliado" data-teste="lm" data-acao="padrao" data-custos-acao="padrao{{#if temAuxiliadorEspecialista}} movimento{{/if}}" {{#if (lookup vetoManobra "auxiliarAliado")}}disabled title="{{lookup vetoManobra "auxiliarAliado"}}"{{/if}}>{{localize "SHINOBI.Manobras.AuxiliarLM"}}</button>
-    <button type="button" data-action="auxiliarAliado" data-teste="esq" data-acao="padrao" data-custos-acao="padrao{{#if temAuxiliadorEspecialista}} movimento{{/if}}" {{#if (lookup vetoManobra "auxiliarAliado")}}disabled title="{{lookup vetoManobra "auxiliarAliado"}}"{{/if}}>{{localize "SHINOBI.Manobras.AuxiliarEsquiva"}}</button>
-  </div>
-
-  {{!-- v2.66.0 Ataque Furtivo fora do HUD (Ricardo): mestre marca Desprevenido manual + turno extra de iniciativa. --}}
-
-  {{!-- Disparar (LB p. 262; GAS p. 86) --}}
-  {{#if equipamentos.length}}
-  <h4>{{localize "SHINOBI.Manobras.Disparar"}}</h4>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.ArmaUsada"}}
-      <select data-arma-disparo>
-        {{#each equipamentos as |eq|}}
-        <option value="{{eq.id}}"{{#if eq.equipada}} data-equipada="1"{{/if}}>{{eq.name}}</option>
-        {{/each}}
-      </select>
-    </label>
-    <label><input type="checkbox" data-disparar-inimigo> {{localize "SHINOBI.Manobras.InimigoProximo"}}</label>
-    <label>{{localize "SHINOBI.Manobras.IncrementosAlcance"}}
-      <input type="number" data-disparar-incrementos min="0" step="1" value="0">
-    </label>
-    <button type="button" data-action="disparar" {{#if (lookup vetoManobra "disparar")}}disabled title="{{lookup vetoManobra "disparar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Disparar"}}</button>
-  </div>
-  {{/if}}
-
-  {{!-- Fintar (LB p. 263) — ação padrão na base; com Ponto Cego, também como Movimento; com Iaido, também como Livre. --}}
   <div data-fintar-bloco>
     <h4>{{localize "SHINOBI.Manobras.Fintar"}}</h4>
     <div class="item">
-      <label><input type="checkbox" data-fintar-aliado> {{localize "SHINOBI.Manobras.ParaAliado"}}</label>
-      <label>{{localize "SHINOBI.Hud.FintarAliadoNome"}}
-        <select data-fintar-aliado-nome>
-          <option value="">—</option>
-          {{#each atoresCena as |a|}}<option value="{{a.nome}}">{{a.nome}}</option>{{/each}}
-        </select>
-      </label>
       <button type="button" data-action="fintar" data-acao="padrao" data-custos-acao="padrao{{#if temPontoCego}} movimento{{/if}}{{#if temIaido}} livre{{/if}}" {{#if fintarUsada}}disabled{{/if}}{{#if (lookup vetoManobra "fintar")}}disabled title="{{lookup vetoManobra "fintar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Fintar"}}{{#if fintarUsada}} — {{localize "SHINOBI.Hud.FintarUsada"}}{{/if}}</button>
     </div>
   </div>
-
-  {{!-- Lançar Projétil (LB p. 264) --}}
-  {{#if equipamentos.length}}
-  <h4>{{localize "SHINOBI.Manobras.LancarProjetil"}}</h4>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.Projetil"}}
-      <select data-arma-projetil>
-        {{#each equipamentos as |eq|}}
-        <option value="{{eq.id}}"{{#if eq.equipada}} data-equipada="1"{{/if}}>{{eq.name}}</option>
-        {{/each}}
-      </select>
-    </label>
-    <label><input type="checkbox" data-projetil-adjacente> {{localize "SHINOBI.Manobras.AlvoAdjacente"}}</label>
-    <label><input type="checkbox" data-projetil-duas-maos> {{localize "SHINOBI.Manobras.DuasMaos"}}</label>
-    <button type="button" data-action="lancarProjetil" {{#if (lookup vetoManobra "lancarProjetil")}}disabled title="{{lookup vetoManobra "lancarProjetil"}}"{{/if}}>{{localize "SHINOBI.Manobras.LancarProjetil"}}</button>
-  </div>
-  {{/if}}
-
-  {{!-- Preparar (LB p. 265–266) --}}
-  <h4>{{localize "SHINOBI.Manobras.Preparar"}}</h4>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.AcaoPreparada"}}
-      <input type="text" data-preparar-acao>
-    </label>
-    <label>{{localize "SHINOBI.Manobras.Gatilho"}}
-      <input type="text" data-preparar-gatilho>
-    </label>
-    <button type="button" data-action="preparar" {{#if (lookup vetoManobra "preparar")}}disabled title="{{lookup vetoManobra "preparar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Preparar"}}</button>
-  </div>
-
-  {{!-- Anular Técnica (LB p. 266–267) --}}
   {{#if jutsusNinpou.length}}
   <h4>{{localize "SHINOBI.Manobras.AnularTecnica"}}</h4>
   <div class="item">
     <label>{{localize "SHINOBI.Manobras.JutsuRevide"}}
       <select data-anular-jutsu>
-        {{#each jutsusNinpou as |j|}}
-        <option value="{{j.id}}">{{j.name}} (Nv {{j.nivelUsado}})</option>
-        {{/each}}
+        {{#each jutsusNinpou as |j|}}<option value="{{j.id}}">{{j.name}} (Nv {{j.nivelUsado}})</option>{{/each}}
       </select>
-    </label>
-    <label>{{localize "SHINOBI.Manobras.NivelInimigo"}}
-      <input type="number" data-anular-nivel-inimigo min="1" step="1">
     </label>
     <button type="button" data-action="anularTecnica" {{#if (lookup vetoManobra "anularTecnica")}}disabled title="{{lookup vetoManobra "anularTecnica"}}"{{/if}}>{{localize "SHINOBI.Manobras.AnularTecnica"}}</button>
   </div>
   {{/if}}
-
-  {{!-- Manobras especiais (LB p. 267–268): Agarrar, Derrubar, Desarmar, Empurrar — ação padrão; Atropelar só com a Investida. --}}
   <h4>{{localize "SHINOBI.Manobras.Especiais"}}</h4>
   <div class="item">
-    <label>{{localize "SHINOBI.Manobras.ArmaEspecial"}}
-      <select data-manobra-arma>
-        <option value="">{{localize "SHINOBI.Manobras.Desarmado"}}</option>
-        {{#each equipamentos as |eq|}}
-        <option value="{{eq.id}}"{{#if eq.equipada}} data-equipada="1"{{/if}}>{{eq.name}}</option>
-        {{/each}}
-      </select>
-    </label>
-  </div>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.DefesaUsada"}}
-      <select data-manobra-defesa>
-        <option value="esquiva">{{localize "SHINOBI.Manobras.DefesaEsquiva"}}</option>
-        <option value="antecipar">{{localize "SHINOBI.Manobras.DefesaAntecipar"}}</option>
-        <option value="bloqueio">{{localize "SHINOBI.Manobras.DefesaBloqueio"}}</option>
-        <option value="outra">{{localize "SHINOBI.Manobras.DefesaOutra"}}</option>
-      </select>
-    </label>
     <button type="button" data-action="manobraEspecial" data-manobra="agarrar" {{#if (lookup vetoManobra "agarrar")}}disabled title="{{lookup vetoManobra "agarrar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Agarrar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="atropelar" {{#if (lookup vetoManobra "atropelar")}}disabled title="{{lookup vetoManobra "atropelar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Atropelar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="derrubar" {{#if (lookup vetoManobra "derrubar")}}disabled title="{{lookup vetoManobra "derrubar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Derrubar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="desarmar" {{#if (lookup vetoManobra "desarmar")}}disabled title="{{lookup vetoManobra "desarmar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Desarmar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="empurrar" {{#if (lookup vetoManobra "empurrar")}}disabled title="{{lookup vetoManobra "empurrar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Empurrar"}}</button>
   </div>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.MetodoEscapar"}}
-      <select data-escapar-metodo>
-        <option value="cc">{{localize "SHINOBI.Manobras.EscaparCC"}}</option>
-        <option value="forca">{{localize "SHINOBI.Manobras.EscaparForca"}}</option>
-        <option value="escapar">{{localize "SHINOBI.Manobras.EscaparPericia"}}</option>
-      </select>
-    </label>
-    <label>{{localize "SHINOBI.Manobras.BaseEscapar"}}
-      <select data-escapar-base>
-        <option value="cc">{{localize "SHINOBI.Manobras.BaseCC"}}</option>
-        <option value="forca">{{localize "SHINOBI.Manobras.BaseForca"}}</option>
-      </select>
-    </label>
-    <button type="button" data-action="escaparAgarrar">{{localize "SHINOBI.Manobras.EscaparAgarrar"}}</button>
-  </div>
-  <div class="item">
-    <button type="button" data-action="manterAgarrar">{{localize "SHINOBI.Manobras.ManterAgarrar"}}</button>
-    <button type="button" data-action="acertoAgarrador">{{localize "SHINOBI.Manobras.AcertoAgarrador"}}</button>
-    {{#if temImobilizacao}}
-    <button type="button" data-action="imobilizar">{{localize "SHINOBI.Manobras.Imobilizar"}}</button>
-    <label><input type="checkbox" data-imobilizar-des /> {{localize "SHINOBI.Manobras.ImobilizarDes"}}</label>
-    <label>{{localize "SHINOBI.Manobras.ImobilizarManutencoes"}} <input type="number" data-imobilizar-manutencoes value="0" min="0" step="1" /></label>
-    {{/if}}
-  </div>
-
-  {{!-- Desarme à Distância / Flechada no Joelho (GAS p. 32–33) --}}
   {{#if temManobraDistancia}}
-  <h4>{{localize "SHINOBI.Manobras.DesarmarDistancia"}} / {{localize "SHINOBI.Manobras.FlechadaJoelho"}}</h4>
   <div class="item">
-    <label>{{localize "SHINOBI.Manobras.ArmaUsada"}}
-      <select data-arma-manobra>
-        {{#each equipamentos as |eq|}}
-        <option value="{{eq.id}}"{{#if eq.equipada}} data-equipada="1"{{/if}}>{{eq.name}}</option>
-        {{/each}}
-      </select>
-    </label>
     <button type="button" data-action="desarmeDistancia" {{#if (lookup vetoManobra "desarmeDistancia")}}disabled title="{{lookup vetoManobra "desarmeDistancia"}}"{{/if}}>{{localize "SHINOBI.Manobras.DesarmarDistancia"}}</button>
     <button type="button" data-action="flechadaJoelho" {{#if (lookup vetoManobra "flechadaJoelho")}}disabled title="{{lookup vetoManobra "flechadaJoelho"}}"{{/if}}>{{localize "SHINOBI.Manobras.FlechadaJoelho"}}</button>
   </div>
   {{/if}}
-
-  {{!-- Movimento (LB p. 254–255) --}}
-  <h3>{{localize "SHINOBI.Hud.GrupoMovimento"}}</h3>
-
-  {{!-- Prestar Ajuda (LB p. 37) --}}
-  <h4>{{localize "SHINOBI.Manobras.PrestarAjuda"}}</h4>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.TesteAjudado"}}
-      <select data-prestar-teste>
-        {{#each testesAjuda as |t|}}
-        <option value="{{t.tipo}}:{{t.id}}">{{t.nome}}</option>
-        {{/each}}
-      </select>
-    </label>
-    <label>{{localize "SHINOBI.Dificuldade"}}
-      <input type="number" data-prestar-dif min="4" max="28" step="1" value="18">
-    </label>
-    <button type="button" data-action="prestarAjuda" {{#if (lookup vetoManobra "prestarAjuda")}}disabled title="{{lookup vetoManobra "prestarAjuda"}}"{{/if}}>{{localize "SHINOBI.Manobras.PrestarAjuda"}}</button>
-  </div>
-
-  {{!-- Evadir (LB p. 266–267; GAS p. 86) --}}
-  <h4>{{localize "SHINOBI.Manobras.Evadir"}}</h4>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.EvadirComo"}}
-      <select data-evadir-esquiva>
-        <option value="lm">{{localize "SHINOBI.Manobras.EvadirLM"}}</option>
-        <option value="esq">{{localize "SHINOBI.Manobras.EvadirEsquiva"}}</option>
-      </select>
-    </label>
-    <button type="button" data-action="evadir" {{#if (lookup vetoManobra "evadir")}}disabled title="{{lookup vetoManobra "evadir"}}"{{/if}}>{{localize "SHINOBI.Manobras.Evadir"}}</button>
-  </div>
-
-  {{!-- Parcial (LB p. 254–255) --}}
-  <h3>{{localize "SHINOBI.Hud.GrupoParcial"}}</h3>
-
-  {{!-- Sacar Arma ou Objeto (LB p. 266) --}}
-  <h4>{{localize "SHINOBI.Manobras.SacarArma"}}</h4>
-  <div class="item">
-    <button type="button" data-action="sacarArma" {{#if (lookup vetoManobra "sacarArma")}}disabled title="{{lookup vetoManobra "sacarArma"}}"{{/if}}>{{localize "SHINOBI.Manobras.SacarArma"}}</button>
-  </div>
-
-  {{!-- Rebater Projétil (LB p. 264) --}}
   {{#if temSaqueRapido}}
-  <h4>{{localize "SHINOBI.Manobras.RebaterProjetil"}}</h4>
+  <h3>{{localize "SHINOBI.Hud.GrupoParcial"}}</h3>
   <div class="item">
     <button type="button" data-action="rebaterProjetil" {{#if (lookup vetoManobra "rebaterProjetil")}}disabled title="{{lookup vetoManobra "rebaterProjetil"}}"{{/if}}>{{localize "SHINOBI.Manobras.RebaterProjetil"}}</button>
   </div>
   {{/if}}
-
-  {{!-- Defender com Técnica (LB p. 266–267): escolha entre técnicas conhecidas; custo derivado do item. --}}
-  {{#if tecnicasDefensivas.length}}
-  <h4>{{localize "SHINOBI.Manobras.DefenderTecnica"}}</h4>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.TecnicaDefensiva"}}
-      <select data-defender-tecnica>
-        {{#each tecnicasDefensivas as |t|}}<option value="{{t.id}}">{{t.nome}} · {{t.custoChakra}} {{localize "SHINOBI.Chakra"}}</option>{{/each}}
-      </select>
-    </label>
-    <button type="button" data-action="defenderComTecnica" {{#if (lookup vetoManobra "defenderComTecnica")}}disabled title="{{lookup vetoManobra "defenderComTecnica"}}"{{/if}}>{{localize "SHINOBI.Manobras.DefenderTecnica"}}</button>
-  </div>
-  {{/if}}
-
-  {{!-- Completa (LB p. 254–255) --}}
-  <h3>{{localize "SHINOBI.Hud.GrupoCompleta"}}</h3>
-
-  {{!-- Golpe de Misericórdia (LB p. 263) --}}
-  <h4>{{localize "SHINOBI.Manobras.GolpeMisericordia"}}</h4>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.TipoAtaque"}}
-      <select data-misericordia-tipo>
-        <option value="cc">{{localize "SHINOBI.Manobras.Corporal"}}</option>
-        <option value="cd">{{localize "SHINOBI.Manobras.Distancia"}}</option>
-      </select>
-    </label>
-    <button type="button" data-action="golpeMisericordia" {{#if (lookup vetoManobra "golpeMisericordia")}}disabled title="{{lookup vetoManobra "golpeMisericordia"}}"{{/if}}>{{localize "SHINOBI.Manobras.GolpeMisericordia"}}</button>
-  </div>
-
-  {{!-- Recuar (LB p. 261–262) --}}
-  <h4>{{localize "SHINOBI.Manobras.Recuar"}}</h4>
-  <div class="item">
-    <button type="button" data-action="recuar" {{#if (lookup vetoManobra "recuar")}}disabled title="{{lookup vetoManobra "recuar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Recuar"}}</button>
-  </div>
-
-  {{!-- Livre (LB p. 254–255) --}}
-  <h3>{{localize "SHINOBI.Hud.GrupoLivre"}}</h3>
-
-  {{!-- Ataque Oportuno (LB p. 261) --}}
-  <h4>{{localize "SHINOBI.Manobras.AtaqueOportuno"}}</h4>
-  <div class="item">
-    <button type="button" data-action="ataqueOportuno" {{#if ataqueOportunoUsado}}disabled{{/if}}{{#if (lookup vetoManobra "ataqueOportuno")}}disabled title="{{lookup vetoManobra "ataqueOportuno"}}"{{/if}}>{{localize "SHINOBI.Manobras.AtaqueOportuno"}}{{#if ataqueOportunoUsado}} — {{localize "SHINOBI.Hud.AtaqueOportunoUsado"}}{{/if}}</button>
-  </div>
-
-  {{!-- Atrasar Iniciativa (LB p. 262) --}}
-  <h4>{{localize "SHINOBI.Manobras.AtrasarIniciativa"}}</h4>
-  <div class="item">
-    <label>{{localize "SHINOBI.Manobras.NovaIniciativa"}}
-      <input type="number" data-atrasar-valor step="1" value="0">
-    </label>
-    <button type="button" data-action="atrasarIniciativa" {{#if (lookup vetoManobra "atrasarIniciativa")}}disabled title="{{lookup vetoManobra "atrasarIniciativa"}}"{{/if}}>{{localize "SHINOBI.Manobras.AtrasarIniciativa"}}</button>
-  </div>
-
-  {{!-- Flanquear (LB p. 263): a caixa vive na parte "ataques", junto aos botões de ataque, com detecção automática (GAS p. 98) — não duplicar aqui. --}}
-  {{!-- Manobras fora do HUD (continuam no catálogo da ficha/compêndio) --}}
 </section>

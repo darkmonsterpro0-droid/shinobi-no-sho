@@ -1,0 +1,9 @@
+{{!-- v2.71.0 — aba Equipamentos (no lugar de Reacao): equipar so o que o sistema precisa saber — armas (dano etc.). Sacar vira equipar aqui. --}}
+<section class="hud-equipamentos" aria-label="Equipamentos">
+  <h2>Equipamentos</h2>
+  <div class="hud-basicas">
+    {{#each armasEquipaveis as |a|}}
+    <button type="button" data-action="equiparArmaHud" data-arma-id="{{a.id}}" aria-pressed="{{#if a.equipada}}true{{else}}false{{/if}}">{{a.name}}{{#if a.cc}} (CC){{/if}}{{#if a.cd}} (CD){{/if}} · Dano +{{a.danoArma}}{{#if a.equipada}} ✓{{/if}}</button>
+    {{/each}}
+  </div>
+</section>

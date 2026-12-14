@@ -1631,6 +1631,12 @@ export class ShinobiActor extends Actor {
       }
       return { valida: true, ...resBloqueio };
     }
+    if (tipo === "evadir") {
+      // v2.71.0 — Evadir no cartao de chat (ditado Ricardo): defesa
+      // com deslocamento (LB p. 266-267; GAS p. 86), teste de LM.
+      if (semDeslocar) return { valida: false, motivo: "Evadir impossível: alvo agarrado/impedido não pode se deslocar contra um ataque em área (LB p. 86–87, 278)." };
+      return { valida: true, ...this._modificadorDefesaCondicoes(atacante, tipo, opts) };
+    }
     if (tipo === "antecipar") {
       // v2.36.0 — LB p. 108: Meteoros mirado também nega o Antecipar.
       if (opts.meteorosMirado) return { valida: false, motivo: "Antecipar impossível: Meteoros mirado em criaturas específicas — o alvo não pode se defender com a manobra Antecipar (LB p. 108)." };
@@ -1819,13 +1825,13 @@ export class ShinobiActor extends Actor {
     // resolução vai usar, sem somar nada de novo.
     const bonusTamanho = Math.max(0, Number(ataque.bonusDefesaTamanho) || 0);
     const opcoes = [];
-    for (const tipo of ["esquiva", "bloqueio", "antecipar", "tecnica"]) {
+    for (const tipo of ["esquiva", "bloqueio", "antecipar", "evadir", "tecnica"]) {
       const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!ataque.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area, meteorosMirado: !!ataque.meteorosMirado });
       opcoes.push({ tipo, ...v });
     }
     const validas = opcoes.filter((o) => o.valida);
     const podeDesaparecer = defensor.temHiraishin() && validas.some((o) => o.tipo === "esquiva" || o.tipo === "antecipar");
-    const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", tecnica: "Defender com Técnica" };
+    const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", evadir: "Evadir", tecnica: "Defender com Técnica" };
     const linhas = opcoes.map((o) => {
       const rotulo = rotuloDefesa[o.tipo];
       // v2.35.0/v2.37.0 — a Dif exibida é a que a resolução vai
@@ -1837,7 +1843,7 @@ export class ShinobiActor extends Actor {
       const detalheEsquiva = o.difFixa != null
         ? `Dif ${o.difFixa} fixa (${nota})`
         : `Dif ${defensor.difDefesaContra(this, habilidadeId, { ignorarFinta: true }) + bonusTamanho + (Number(o.bonusPrecisao) || 0)}${bonusTamanho ? ` (inclui +${bonusTamanho} de alvo maior, LB p. 267–268)` : ""}${nota ? ` (${nota})` : ""}`;
-      const detalhe = o.tipo === "esquiva" ? detalheEsquiva : o.tipo === "bloqueio" ? "teste resistido de CC" : o.tipo === "antecipar" ? "teste resistido de LM" : "teste resistido de LM + chakra";
+      const detalhe = o.tipo === "esquiva" ? detalheEsquiva : o.tipo === "bloqueio" ? "teste resistido de CC" : o.tipo === "antecipar" ? "teste resistido de LM" : o.tipo === "evadir" ? "teste resistido de LM, deslocando" : "teste resistido de LM + chakra";
       const detalheTamanho = (bonusTamanho && o.tipo !== "esquiva") ? ` (+${bonusTamanho} de alvo maior, LB p. 267–268)` : "";
       const detalheNota = (nota && o.tipo !== "esquiva") ? ` (${nota})` : "";
       if (o.valida) return `<li><button type="button" data-sns-defesa="${o.tipo}">${rotulo}</button> — ${detalhe}${detalheTamanho}${detalheNota}${o.bonusPrecisao && o.tipo !== "esquiva" ? ` (${o.bonusPrecisao > 0 ? "+" : ""}${o.bonusPrecisao} na precisão)` : ""}</li>`;
@@ -2503,7 +2509,7 @@ export class ShinobiActor extends Actor {
         return { res: null, total: dif, precisao: defensor.precisaoEsquivaContra() + bonusCondicoes, dif, rotulo: `Esquiva (Dif ${dif})` };
       }
       const hab = escolha === "bloqueio" ? "cc" : "lm";
-      const rotulo = escolha === "bloqueio" ? "Bloqueio (CC)" : escolha === "antecipar" ? "Antecipar (LM)" : `Defender com Técnica (LM${ctx.tecnica ? ` — ${ctx.tecnica}` : ""})`;
+      const rotulo = escolha === "bloqueio" ? "Bloqueio (CC)" : escolha === "antecipar" ? "Antecipar (LM)" : escolha === "evadir" ? "Evadir (LM)" : `Defender com Técnica (LM${ctx.tecnica ? ` — ${ctx.tecnica}` : ""})`;
       const bonusPrecisao = (Number(validacao.bonusPrecisao) || 0) + bonusTamanho;
       const r = await defensor.rollDefesa(hab, rotulo, { bonusPrecisao, confronto: true });
       return { res: r, total: r.precisao + (Number(r.dados) || 0), precisao: r.precisao, rotulo };
@@ -2640,7 +2646,7 @@ export class ShinobiActor extends Actor {
         if (cam.falhou) { dano.danoFinal = 0; camuflagemFalhou = true; }
       }
     }
-    const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", tecnica: "Defender com Técnica" }[escolha] ?? "Defesa";
+    const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", evadir: "Evadir", tecnica: "Defender com Técnica" }[escolha] ?? "Defesa";
     const linhaAtaque = `<p>Ataque: 2d8 + ${preparo.precisao} = <strong>${atk.total}</strong> (dados ${atk.res.dados})${atk.res.critico ? " — acerto crítico" : ""}${atk.res.erroCritico ? " — erro crítico" : ""}.</p>`;
     const linhaDefesa = semDefesa ? `<p>Sem defesa — ${motivo}</p>` : def ? `<p>Defesa (${rotuloDefesa}): ${def.dif != null ? `Dif ${def.dif}` : `2d8 + ${def.precisao} = <strong>${def.total}</strong> (dados ${def.res.dados})${def.res.critico ? " — acerto crítico" : ""}${def.res.erroCritico ? " — erro crítico" : ""}`}.</p>` : `<p>Defesa (${rotuloDefesa}): sem teste — ${motivo}</p>`;
     const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: !!fluxo.flanqueando, area: !!ataque.area, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });

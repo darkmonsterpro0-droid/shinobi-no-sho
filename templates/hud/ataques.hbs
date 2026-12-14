@@ -1,4 +1,4 @@
-{{!-- v2.64.0 — ataques básicos em grade; alertas só quando valem. --}}
+{{!-- v2.71.0 — ataques resumidos por arma do inventario (ditado Ricardo): Arco (CD), Kunai (CC)/(CD) conforme as manobras possiveis; clique equipa se preciso e segue a sequencia do sistema. Poderes na secao Poderes. --}}
 <section class="hud-ataques" aria-label="{{localize "SHINOBI.Hud.Ataques"}}">
   <h2>{{localize "SHINOBI.Hud.Ataques"}}</h2>
   {{#if camuflagemAlvo}}{{#unless (eq camuflagemAlvo.tipo "nenhuma")}}
@@ -9,15 +9,12 @@
     {{/unless}}{{/if}}</p>
   {{/unless}}{{/if}}
   <div class="hud-basicas hud-ataques-grade">
-    <button type="button" class="hud-ataque-principal" data-action="atacarCC" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{#if armaGolpear}}{{armaGolpear.name}}{{else}}{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}}{{/if}} (CC) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
-    <button type="button" class="hud-ataque-principal" data-action="atacarCD" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}" {{#if vetoMotivoDistancia}}disabled title="{{vetoMotivoDistancia}}"{{/if}}>{{#if armaDistancia}}{{armaDistancia.name}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CD) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
+    {{#each ataquesArmas as |a|}}
+      {{#if a.cc}}<button type="button" class="hud-ataque-principal" data-action="atacarArma" data-arma-id="{{a.id}}" data-modo="cc" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{a.name}} (CC) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>{{/if}}
+      {{#if a.cd}}<button type="button" class="hud-ataque-principal" data-action="atacarArma" data-arma-id="{{a.id}}" data-modo="cd" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{a.name}} (CD) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>{{/if}}
+    {{/each}}
+    <button type="button" class="hud-ataque-principal" data-action="atacarCC" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CC) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
     <label class="hud-chip-info"><input type="checkbox" data-flanqueando {{#if flanqueado.flanqueado}}checked{{/if}}> {{localize "SHINOBI.Manobras.Flanqueando"}}{{#if flanqueado.parceiro}} ({{flanqueado.parceiro}}){{/if}}</label>
     {{#if machadoGrande}}<label class="hud-chip-info"><input type="checkbox" data-machado-acao-completa> {{localize "SHINOBI.Hud.MachadoAcaoCompleta"}}</label>{{/if}}
   </div>
-  {{#unless armaGolpear}}{{#if temMaisDeUmDesarmado}}
-  <label class="hud-seletor">{{localize "SHINOBI.Hud.AtaqueDesarmado"}}
-    <select data-ataque-desarmado>
-      {{#each ataquesDesarmados as |f|}}<option value="{{f.id}}" {{#if (eq f.id ../ataqueDesarmado.id)}}selected{{/if}}>{{f.nome}} — {{localize "SHINOBI.DanoBase"}} {{f.danoBase}}{{#if f.custoChakra}} · {{f.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}</option>{{/each}}
-    </select></label>
-  {{/if}}{{/unless}}
 </section>

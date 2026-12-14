@@ -1,5 +1,36 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.71.0 — ditado HUD (resumido por arma, aba Equipamentos)
+
+Teste primeiro (`test-v2710.mjs`: 29 falhas antes, depois ver
+relatorio). Causa: blocos genericos com selects (Disparar/Lancar/
+manobra) e aba Reacao fixa no template/codigo.
+
+- Ataques por arma do inventario: Arco (CD), Kunai (CC) e Kunai
+  (CD) conforme as manobras possiveis com a arma; clique equipa se
+  preciso e segue a sequencia do sistema (fluxo ataque-vs-defesa,
+  cartao de chat). Poderes do arsenal na secao Poderes.
+- Manobras especiais resumidas: botao por manobra (Agarrar,
+  Atropelar, Derrubar, Desarmar, Empurrar), arma equipada e defesa
+  escolhida no cartao; Escape sem automacao.
+- Evadir e Antecipar sao defesas no cartao de chat (Evadir = LM
+  deslocando); defesas de reacao fora do HUD.
+- Aba Equipamentos no lugar de Reacao: equipar/desequipar so armas
+  (o que o sistema precisa saber p/ dano etc.); Sacar vira equipar.
+- Fora do HUD por enquanto: Avaliar, Auxiliar, finta p/ aliado,
+  Preparar, Prestar Ajuda (testes ajudados), Golpe de Misericordia,
+  Recuar, Ataque Oportuno, Atrasar Iniciativa.
+- Mantidos: base 840x240 expande p/ cima, esquerda sem barras/sem
+  rolar, lados alinhados, modos toggle, sem contar acoes, sem
+  lembretes, Ataque Furtivo fora. Modulo 1.4.0.
+
+- Teste em 5 passos: 1) Padrão — botoes por arma (CC/CD possiveis)
+  + desarmado; clicar Kunai (CD) equipa e ataca. 2) Manobras —
+  so Fintar/Anular/especiais em botoes, sem selects. 3) Aba
+  Equipamentos no lugar de Reacao — toggle equipar arma. 4) Atacar
+  alvo marcado — cartao lista Esquiva/Bloqueio/Antecipar/Evadir/
+  Tecnica. 5) Buscar Avaliar/Preparar/Recuar — nada no HUD.
+
 ## v2.70.1 — correção HUD (teste vivo da v2.70.0)
 
 Teste primeiro (`test-v2701.mjs`: 9 falhas antes, 14/14 depois).
