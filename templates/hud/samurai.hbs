@@ -18,8 +18,7 @@
   <p class="aviso" role="alert">{{#each samurai.avisos as |aviso|}}{{aviso}} {{/each}}</p>
   {{/if}}
   {{!-- v2.28.0 — os botões e checkboxes viviam em <p> soltos; agora usam a caixa .item das demais partes. --}}
-  <div class="item"><label>{{localize "SHINOBI.DanoArmaEspada"}} <input type="number" data-dano-arma value="0" min="0" max="20" /></label>
-    <label><input type="checkbox" data-lamina-ativa /> {{localize "SHINOBI.LaminaAtiva"}}</label></div>
+  <div class="item"><label><input type="checkbox" data-lamina-ativa /> {{localize "SHINOBI.LaminaAtiva"}}</label></div>
   {{#if samurai.temSabreSamurai}}
   {{!-- v2.18.0 — com o modo Investida armado, as técnicas de sabre são vetadas (LB p. 263–264); o Yojinbo é uma Investida própria (H1 p. 77); o Iaigiri só é usado como Golpe de Misericórdia (H1 p. 78); o Hadan é uma ação completa (H1 p. 77). --}}
   <div class="item"><button type="button" data-action="laminaChakra" {{#if (lookup vetoSamurai "laminaChakra")}}disabled title="{{lookup vetoSamurai "laminaChakra"}}"{{/if}}>{{localize "SHINOBI.LaminaChakra"}}</button>
@@ -28,7 +27,7 @@
   {{/if}}
   {{#if samurai.temIaido}}
   <div class="item"><button type="button" data-action="corteRapido" {{#if (lookup vetoSamurai "corteRapido")}}disabled title="{{lookup vetoSamurai "corteRapido"}}"{{/if}}>{{localize "SHINOBI.CorteRapido"}}</button>
-    <label><input type="checkbox" data-katana /> {{localize "SHINOBI.Katana"}}</label></div>
+</div>
   {{/if}}
   {{#if samurai.temYojinbo}}
   <div class="item"><button type="button" data-action="yojinbo" {{#if (lookup vetoSamurai "yojinbo")}}disabled title="{{lookup vetoSamurai "yojinbo"}}"{{/if}}>{{localize "SHINOBI.Yojinbo"}}</button></div>
@@ -41,8 +40,6 @@
   {{/if}}
   {{#if samurai.temEspadachim}}
   <div class="item"><button type="button" data-action="apararLamina">{{localize "SHINOBI.ApararLamina"}}</button></div>
-  {{/if}}
-  {{#if samurai.temArmaduraSamurai}}
   {{/if}}
 </section>
 {{/if}}

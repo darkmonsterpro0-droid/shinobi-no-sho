@@ -583,6 +583,27 @@ export const ESPADAS_SAMURAI = [
   "ninja-to", "wakizashi", "cimitarra", "florete"
 ];
 
+const _normArmaHud = (t) => (t ?? "").toString().normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s*\(.*?\)\s*/g, "").trim();
+
+/** v2.69.0 — Espada leve/mediana derivada da arma (nome na lista +
+ * categoria do item/tabela); o HUD não pergunta mais (H1 p. 76). */
+export function ehEspadaLeveMediana(armaOuNome) {
+  if (!armaOuNome) return false;
+  const nome = typeof armaOuNome === "string" ? armaOuNome : (armaOuNome.name ?? "");
+  if (!ESPADAS_SAMURAI.includes(_normArmaHud(nome))) return false;
+  const categoria = (typeof armaOuNome === "object"
+    ? (armaOuNome.system?.categoria ?? armaOuNome.categoria) : null)
+    ?? armaTabelaPorNome(nome)?.categoria ?? "";
+  return ["leve", "mediana"].includes(_normArmaHud(categoria));
+}
+
+/** v2.69.0 — Katana derivada da arma equipada (Iaido, H1 p. 77). */
+export function ehKatana(armaOuNome) {
+  const nome = typeof armaOuNome === "string" ? armaOuNome : (armaOuNome?.name ?? "");
+  return _normArmaHud(nome) === "katana";
+}
+
 /**
  * v2.24.0 — Penalidade de proficiência com arma (LB p. 263):
  * armas marciais (e especiais) sem a aptidão Usar Arma correspondente

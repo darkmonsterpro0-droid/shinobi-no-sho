@@ -1,6 +1,65 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.68.0 — simplifica mecânicas do HUD (módulo v1.4.0)
+**Versão:** 2.69.0 — guardar × informar no HUD (módulo v1.4.0)
+
+### v2.69.0 — guardar × informar: HUD não pergunta o que já sabe
+- Pesquisa `pesquisa-guardar-vs-informar.md`; teste primeiro
+  (`test-v2690.mjs`: 6/32 antes, 32/32 depois). Causa confirmada:
+  handlers liam campos digitados e o alvo/equipada só valia como
+  fallback com campo vazio — pergunta derivável com override sem trava.
+- Derivado, não perguntado: checkbox "espada leve/mediana" e a leitura
+  morta "arma permite" fora — `ehEspadaLeveMediana(arma)` +
+  `manobrasSemPenalidade` derivam da arma escolhida em
+  `rollManobraEspecial`/`rollInvestida` (sem parâmetros manuais);
+  dano/katana do Samurai e dano de Misericórdia/Oportuno derivam da
+  arma equipada (`ehKatana`); Prontidão (Fintar), CC/Força do
+  agarrador (Escapar, ou origem do Agarrado), Des (Rebater), tamanho
+  do alvo (manobras especiais) e CC do inimigo (Combate Próximo)
+  derivam do alvo marcado — sem alvo, `null`/0, não inventa.
+- Defender com Técnica: texto livre + custo digitado fora; vira
+  select das técnicas conhecidas (sem técnica, bloco some) com nome
+  e custo derivados do item. Aliado da Fintar e origem da condição:
+  select dos atores da cena. Sacar sem campo de texto.
+- **Excluídos (duplicação/morto/sem função):** Investida só em Modos
+  (cópias em Manobras/Ataques fora); Encerrar Postura (toggle da
+  postura basta); botões Deslocamento/Passo Seguro + terreno
+  (movimento não automatizado; deslocamento segue como informação à
+  esquerda; estado `passoSeguroUsado` fora da flag); handlers
+  fora-do-HUD (Ataque Furtivo, Amarrar, Puxar Projétil, Criar Arma,
+  Superar Técnica, iniciativa — métodos do ator/catálogo ficam);
+  hotbar/favoritos sem essas ações (macro antiga avisa inválida);
+  contexto morto (percentuais de barra, iniciativa, Criar Arma,
+  categorias/grupos de manobra, favoritos, flags sem uso), imports
+  mortos, blocos vazios (Armadura Samurai, Arremessador Eficiente) e
+  chaves de idioma dos controles removidos.
+- Padrões lembrados: contexto de cena não lembra (confronto de
+  elemento, defesa do alvo, aliado da finta, origem da condição) e
+  arma equipada vence select lembrado (`data-equipada`).
+- Mantidos: contexto de cena legítimo (Preparar ação/gatilho, nível
+  da técnica inimiga, Dif do Prestar Ajuda, confronto, combate
+  próximo/−3, defesa usada, escolhas de arma/técnica/nível), sem
+  contar ações, sem lembretes de regra, modos toggle 2ª vez, Ataque
+  Furtivo fora, esquerda sem barras/sem rolar, direita menor scroll
+  e lados alinhados. Mira Apurada segue surgindo em Movimento
+  (Aptidões) e Modos pelo custo — uma ação, duas abas.
+- Arquivos: `lang/en.json`, `lang/pt-BR.json`, `module/config.mjs`,
+  `module/documents.mjs`, `module/hud/combat-hud.mjs`,
+  `module/hud/estado-combate.mjs`, `templates/hud/{acoes,ataques,
+  condicoes,ferramentas,manobras,modos,poderes,samurai}.hbs`,
+  `system.json`, `README.md`.
+- Teste em 5 passos: 1) Espadachim + Katana na manobra especial —
+  Desarmar sem −2 sem marcar nada; Chicote — Desarmar/Derrubar sem
+  −2. 2) Marcar alvo (T) e Fintar/Escapar/Rebater/técnica em combate
+  próximo — valores do alvo, nenhum campo para digitar. 3) Samurai
+  com Katana equipada — Corte Rápido com dano dela +1; Defender com
+  Técnica — escolher técnica conhecida, chakra debitado pelo custo
+  dela. 4) Modos — Investida liga/desliga só ali, postura desliga no
+  2º clique, sem botão de movimento/Encerrar Postura. 5) Trocar arma
+  equipada e reabrir — select segue a equipada; confronto de elemento
+  não volta lembrado na próxima abertura.
+- TODO: reteste ao vivo completo; `armaId` + catálogo GAS/H1/H2 de
+  manobras sem penalidade e memória de preferência (último nível
+  usado) seguem como próximos incrementos da pesquisa.
 
 ### v2.68.0 — simplifica mecânicas do HUD
 - Pesquisa aprovada `pesquisa-simplificar-mecanicas-hud.md`; teste

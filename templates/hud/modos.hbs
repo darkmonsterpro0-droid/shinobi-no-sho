@@ -105,7 +105,6 @@
   <div class="hud-basicas hud-modos-combate">
     <button type="button" data-action="lutarDefensiva" aria-pressed="{{#if (eq postura "defensiva")}}true{{else}}false{{/if}}" {{#if vetoPosturaDefensiva}}disabled title="{{vetoPosturaDefensiva}}"{{/if}}>{{localize "SHINOBI.Manobras.LutarDefensiva"}}{{#if (eq postura "defensiva")}} ✓{{/if}}</button>
     <button type="button" data-action="defesaTotal" aria-pressed="{{#if (eq postura "defesaTotal")}}true{{else}}false{{/if}}" {{#if vetoPosturaDefesaTotal}}disabled title="{{vetoPosturaDefesaTotal}}"{{/if}}>{{localize "SHINOBI.Manobras.DefesaTotal"}}{{#if (eq postura "defesaTotal")}} ✓{{/if}}</button>
-    {{#unless (eq postura "nenhuma")}}<button type="button" data-action="encerrarPostura">{{localize "SHINOBI.Manobras.EncerrarPostura"}}</button>{{/unless}}
     {{#if temMiraApurada}}<button type="button" data-action="mirarApurada" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}">{{localize "SHINOBI.Hud.MiraApurada"}} <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}</span></button>{{/if}}
     {{#if modoInvestida}}<button type="button" data-action="cancelarInvestida" aria-pressed="true">{{localize "SHINOBI.Hud.InvestidaDesarmar"}} ✓</button>{{else}}<button type="button" data-action="modoInvestida" aria-pressed="false">{{localize "SHINOBI.Hud.ModoInvestidaArmar"}}</button>{{/if}}
   </div>

@@ -1,10 +1,6 @@
 {{!-- v2.64.0 — ataques básicos em grade; alertas só quando valem. --}}
 <section class="hud-ataques" aria-label="{{localize "SHINOBI.Hud.Ataques"}}">
   <h2>{{localize "SHINOBI.Hud.Ataques"}}</h2>
-  {{#if modoInvestida}}
-  <p class="aviso" role="alert">{{localize "SHINOBI.Hud.InvestidaArmada"}} {{modoInvestida.distancia}} m.
-    <button type="button" data-action="cancelarInvestida">{{localize "SHINOBI.Hud.InvestidaDesarmar"}}</button></p>
-  {{/if}}
   {{#if camuflagemAlvo}}{{#unless (eq camuflagemAlvo.tipo "nenhuma")}}
   <p class="aviso" role="alert">{{localize "SHINOBI.Hud.Camuflagem"}}: {{camuflagemAlvo.alvoNome}} — {{#if (eq camuflagemAlvo.tipo "parcial")}}{{localize "SHINOBI.Hud.CamuflagemParcial"}}{{else}}{{localize "SHINOBI.Hud.CamuflagemTotal"}}{{/if}}{{#if camuflagemAlvo.distanciaM}} ({{camuflagemAlvo.distanciaM}} m){{/if}}
     {{#if camuflagemAlvo.precisaLocalizar}}{{#unless camuflagemAlvo.localizado}}
