@@ -1,6 +1,19 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.65.3 — rodapé da ficha conectado (módulo v1.4.0)
+**Versão:** 2.65.4 — nome da perícia legível no hover (módulo v1.4.0)
+
+### v2.65.4 — Prestidigitação ilegível no hover
+- Teste primeiro reproduziu pela cascata real do CSS: no hover, fundo
+  `#f8efdb` (claro) com texto creme — luminâncias iguais.
+- Pesquisa de especificidade confirmou a causa: `.window-content
+  button:hover` (0-4-1) vencia o fundo do `.botao-rolar:hover` (0-4-0),
+  mas a cor creme deste vencia a cor genérica — par quebrado.
+- Correção: seletor reforçado `.window-content .botao-rolar:hover`
+  mantém fundo marrom escuro + texto creme. Vale p/ toda perícia,
+  habilidade e atributo (mesmo botão), não só Prestidigitação.
+- Teste em 5 passos: 1) abrir Principal; 2) passar o mouse em
+  Prestidigitação — nome legível; 3) idem outra perícia/atributo;
+  4) clicar — rola igual; 5) Principal sem rolar.
 
 ### v2.65.3 — rodapé desconexo
 - Teste primeiro reproduziu (arte fora da linha de texto), pesquisa na cascata CSS confirmou a causa: arte no fundo do contêiner + padding-bottom de 30px + véu só no texto criava duas faixas separadas.

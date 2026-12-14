@@ -5784,3 +5784,14 @@
     linear-gradient(rgba(248,240,220,0.78), rgba(248,240,220,0.62)),
     url("../assets/design/faixa-rodape.webp") center / cover no-repeat;
 }
+
+/* v2.65.4 — nome da perícia legível no hover (print Prestidigitação).
+   Causa confirmada por teste de cascata: o hover genérico
+   (.window-content button:hover, especificidade 0-4-1) vencia o fundo
+   do .botao-rolar:hover (0-4-0) e pintava fundo claro, mas a cor creme
+   do .botao-rolar:hover vencia a cor genérica — creme sobre claro.
+   Seletor reforçado mantém o par fundo escuro + texto creme. */
+.shinobi-no-sho.sheet .window-content .botao-rolar:hover {
+  background: linear-gradient(180deg, #6b4525, #452812);
+  color: var(--perg-creme);
+}
