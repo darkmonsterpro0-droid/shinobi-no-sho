@@ -7,24 +7,10 @@
       <small class="hud-subtitulo">{{#if system.identidade.patente}}{{system.identidade.patente}} · {{/if}}NC {{system.nivel}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}</small></div>
       <button type="button" class="hud-descansar" data-action="descansar" title="{{localize "SHINOBI.Descansar"}}" aria-label="{{localize "SHINOBI.Descansar"}}">☾</button>
     </div>
-    <div class="hud-barras">
-      <div class="recurso recurso-vitalidade">
-        <span class="recurso-nome">Vit</span>
-        <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.vitalidade.value}}" aria-valuemin="-99" aria-valuemax="{{system.recursos.vitalidade.max}}" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}{{#if faixaVitalidade}} — {{faixaVitalidade}}{{/if}}"><span class="recurso-preenchimento" style="width: {{pctVitalidade}}%"></span></div>
-        <span class="recurso-texto"><strong>{{system.recursos.vitalidade.value}}</strong>/{{system.recursos.vitalidade.max}}</span>
-      </div>
-      <div class="recurso recurso-chakra">
-        <span class="recurso-nome">Chakra</span>
-        <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.chakra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.chakra.max}}" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}"><span class="recurso-preenchimento" style="width: {{pctChakra}}%"></span></div>
-        <span class="recurso-texto"><strong>{{system.recursos.chakra.value}}</strong>/{{system.recursos.chakra.max}}</span>
-      </div>
-      {{#if system.recursos.absorcao.max}}
-      <div class="recurso recurso-absorcao">
-        <span class="recurso-nome">Abs</span>
-        <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.absorcao.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.absorcao.max}}" aria-label="Absorção {{system.recursos.absorcao.value}} de {{system.recursos.absorcao.max}}"><span class="recurso-preenchimento" style="width: {{pctAbsorcao}}%"></span></div>
-        <span class="recurso-texto"><strong>{{system.recursos.absorcao.value}}</strong>/{{system.recursos.absorcao.max}}</span>
-      </div>
-      {{/if}}
+    <div class="hud-recursos-numeros" aria-label="Vitalidade e Chakra">
+      <span class="hud-recurso-numero vit" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">VIT <strong>{{system.recursos.vitalidade.value}}</strong>/{{system.recursos.vitalidade.max}}</span>
+      <span class="hud-recurso-numero chakra" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}">CHAKRA <strong>{{system.recursos.chakra.value}}</strong>/{{system.recursos.chakra.max}}</span>
+      {{#if system.recursos.absorcao.max}}<span class="hud-recurso-numero abs">ABS <strong>{{system.recursos.absorcao.value}}</strong>/{{system.recursos.absorcao.max}}</span>{{/if}}
     </div>
     <div class="hud-atributos" role="group" aria-label="{{localize "SHINOBI.Atributos"}}">
       {{#each rolagensAtributos as |a|}}<button type="button" class="hud-atributo-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" title="{{a.nome}} — resistência e perícias">{{a.abrev}} {{a.valor}}</button>{{/each}}

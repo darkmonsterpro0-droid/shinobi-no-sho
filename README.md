@@ -1,6 +1,32 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.66.1 — sem contagem de ações + alinhamento do HUD (módulo v1.4.0)
+**Versão:** 2.67.0 — 10 refinos do HUD (módulo v1.4.0)
+
+### v2.67.0 — 10 refinos do HUD de combate
+- Pesquisa especializada por refino salva em
+  `pesquisa-10-refinos-hud.md`; teste primeiro
+  (`test-v2670.mjs`, 10 falhas antes, 12/12 depois).
+- 1) Esquerda sem barras Vit/Chakra: números compactos.
+  2) Esquerda sem rolar (overflow visible, blocos compactos).
+  3) Lados sempre alinhados (grid único, stretch, mesma altura).
+  4) Direita densa: tiles 32px, grade min 132px, menor scroll.
+  5) Cabeçalhos de seção sticky no painel.
+  6) Busca/abas compactas 28px fora do scroll.
+  7) Texto longo clamp 2 linhas, custo nunca corta.
+  8) Foco visível interno, toggle com ✓ (não só cor), forced-colors,
+     setas/Home/End nas abas.
+  9) Altura adaptativa `height:auto` com teto no conteúdo.
+  10) Scroll do painel preservado entre renders + contain nas seções.
+- Mantidos: sem faixas foto no HUD, modos toggle 2ª vez, sem contar
+  ações, Ataque Furtivo fora.
+- Arquivos: `module/hud/combat-hud.mjs`, `styles/sistema.css`,
+  `templates/hud/recursos.hbs`, `system.json`, `README.md`.
+- Teste em 5 passos: 1) abrir HUD — esquerda números sem barras, sem
+  rolar; 2) lados mesma altura/alinhados; 3) aba com muitos itens —
+  tiles densos, cabeçalho sticky, scroll mínimo; 4) teclado nas abas
+  e modo liga/desliga com ✓; 5) rolar painel, trocar aba e voltar —
+  scroll preservado.
+- TODO: reteste ao vivo completo.
 
 ### v2.66.1 — sem contagem de ações + alinhamento do HUD
 - Teste primeiro (`test-v2661.mjs`, 11 falhas antes) e causa

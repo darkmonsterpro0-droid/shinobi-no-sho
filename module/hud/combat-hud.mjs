@@ -146,7 +146,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "shinobi-combat-hud",
     classes: ["shinobi-no-sho", "combat-hud"],
-    position: { width: 840, height: 240, top: 100, left: 100 },
+    position: { width: 840, height: "auto", top: 100, left: 100 },
     window: { title: "SHINOBI.Hud.Titulo", resizable: true, minimizable: true },
     actions: {
       atacarCC: CombatHud.#onAtacarCC,
@@ -1899,6 +1899,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         b.dataset.hudAbaBotao = aba.id;
         b.setAttribute("role", "tab");
         b.textContent = aba.nome;
+        b.addEventListener("keydown", (ev) => {
+          const abasEls = [...barra.querySelectorAll("[data-hud-aba-botao]")];
+          const i = abasEls.indexOf(b);
+          const alvo = ev.key === "ArrowRight" ? abasEls[(i + 1) % abasEls.length]
+            : ev.key === "ArrowLeft" ? abasEls[(i - 1 + abasEls.length) % abasEls.length]
+            : ev.key === "Home" ? abasEls[0] : ev.key === "End" ? abasEls.at(-1) : null;
+          if (alvo) { ev.preventDefault(); alvo.focus(); alvo.click(); }
+        });
         b.addEventListener("click", () => {
           this._abaHud = this._abaHud === aba.id ? null : aba.id;
           this._atributoHud = null;
@@ -1993,6 +2001,18 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         if (no && !["H3", "H4"].includes(no.tagName)) sec.appendChild(no);
         manobras.before(sec);
       }
+    }
+  }
+
+  /** v2.67.0 refino 9/10 — altura adaptativa sem setPosition por
+      aba (height auto + teto CSS) e scroll do painel preservado
+      entre renders parciais. */
+  _ajustarAlturaHud() {
+    const painel = this.element?.querySelector(".hud-painel-rolavel");
+    if (painel && this._scrollPainelHud != null) painel.scrollTop = this._scrollPainelHud;
+    if (painel && !painel.dataset.snsScroll) {
+      painel.dataset.snsScroll = "1";
+      painel.addEventListener("scroll", () => { this._scrollPainelHud = painel.scrollTop; }, { passive: true });
     }
   }
 
@@ -2308,6 +2328,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const vazio = el.querySelector("[data-hud-busca-vazio]");
     if (vazio) vazio.hidden = !(ativo && !visiveis);
     this._aplicarLayoutCompactoHud(busca);
+    this._ajustarAlturaHud();
     return visiveis;
   }
 

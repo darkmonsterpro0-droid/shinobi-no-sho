@@ -5902,3 +5902,40 @@
 .shinobi-no-sho.combat-hud .hud-favorito-grupo { height: 38px; align-items: stretch; }
 .shinobi-no-sho.combat-hud .hud-favorito { height: 38px; overflow: hidden; }
 .shinobi-no-sho.combat-hud .hud-modo-linha { min-height: 38px; align-items: center; }
+
+/* v2.67.0 — 10 refinos HUD (pesquisa-10-refinos-hud.md).
+   Causas: barras ocupavam altura esquerda; esquerda overflow-y
+   auto rolava; colunas align start desalinhavam; tiles 38px e
+   cabecalhos nao-sticky geravam scroll/perda de contexto direita. */
+/* 1+2 esquerda sem barras, sem rolar, blocos compactos */
+.shinobi-no-sho.combat-hud .hud-recursos-numeros{display:flex;gap:6px;margin-top:5px}
+.shinobi-no-sho.combat-hud .hud-recurso-numero{flex:1;text-align:center;font-size:11px;padding:3px 2px;border:1px solid #b99b6b;border-radius:3px;background:rgba(255,250,235,.7);white-space:nowrap}
+.shinobi-no-sho.combat-hud .hud-recurso-numero.vit strong{color:#1d6b1d}
+.shinobi-no-sho.combat-hud .hud-recurso-numero.chakra strong{color:#14549e}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos{overflow: visible;max-height:none;align-self:stretch;position:static}
+.shinobi-no-sho.combat-hud .hud-recursos-extras{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:5px}
+.shinobi-no-sho.combat-hud .hud-status-info{margin-top:5px}
+/* 3 alinhamento: grid unico, lados mesma altura */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{align-items: stretch;grid-template-columns:clamp(300px,40%,340px) minmax(0,1fr);max-height:calc(100vh - 24px)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{align-self:stretch;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-top:26px;max-height:calc(100vh - 110px)}
+/* 4 densidade direita: tiles 32px, grade mais colunas */
+.shinobi-no-sho.combat-hud .hud-basicas,.shinobi-no-sho.combat-hud .hud-favoritos-grade,.shinobi-no-sho.combat-hud .hud-rolagem-grade{grid-auto-rows: 32px;gap:3px;grid-template-columns:repeat(auto-fill,minmax(132px,1fr))}
+.shinobi-no-sho.combat-hud .hud-basicas>button,.shinobi-no-sho.combat-hud .hud-rolagem-grade button,.shinobi-no-sho.combat-hud .hud-favorito,.shinobi-no-sho.combat-hud .hud-favorito-grupo{height:32px;min-height:32px;max-height:32px}
+.shinobi-no-sho.combat-hud .hud-modo-linha{min-height:32px}
+/* 5 cabecalhos sticky no painel */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section h2{position: sticky;top:0;z-index:3;background:var(--hud-bg);min-height:20px;margin:6px 0 3px}
+/* 6 busca/abas compactas fixas fora do scroll */
+.shinobi-no-sho.combat-hud .hud-barra-abas{padding:6px 0 4px}
+.shinobi-no-sho.combat-hud .hud-aba{height:28px;min-height:28px}
+.shinobi-no-sho.combat-hud .hud-busca input{min-height:28px}
+/* 7 texto longo: clamp 2 linhas, custo nunca corta */
+.shinobi-no-sho.combat-hud .item-nome,.shinobi-no-sho.combat-hud .hud-basicas button{display:-webkit-box;-webkit-line-clamp: 2;-webkit-box-orient:vertical;overflow:hidden}
+.shinobi-no-sho.combat-hud .hud-custo{flex:none;white-space:nowrap}
+/* 8 foco/teclado + toggle nao so cor */
+.shinobi-no-sho.combat-hud.hud-layout-compacto :focus-visible{outline:3px solid var(--hud-foco);outline-offset:-3px}
+.shinobi-no-sho.combat-hud [aria-pressed="true"]::before{content:"✓ "}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud .hud-aba.on,.shinobi-no-sho.combat-hud [aria-pressed="true"]{outline:2px solid Highlight}}
+/* 9 altura adaptativa: teto no conteudo, sem animar altura */
+.shinobi-no-sho.combat-hud.hud-layout-compacto{max-height:calc(100vh - 16px)}
+/* 10 performance: contencao so nos grupos da lista */
+.shinobi-no-sho.combat-hud .hud-painel-rolavel section{contain:content}
