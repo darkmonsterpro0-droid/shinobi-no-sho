@@ -213,7 +213,7 @@
   <h4>{{localize "SHINOBI.Manobras.DefesaTotal"}}</h4>
   <p class="ajuda">{{localize "SHINOBI.Hud.PosturaNota"}}</p>
   <div class="item">
-    <button type="button" data-action="defesaTotal" {{#if vetoPosturaDefesaTotal}}disabled title="{{vetoPosturaDefesaTotal}}"{{/if}}>{{localize "SHINOBI.Manobras.DefesaTotal"}}</button>
+    <button type="button" data-action="defesaTotal" aria-pressed="{{#if (eq postura "defesaTotal")}}true{{else}}false{{/if}}" {{#if vetoPosturaDefesaTotal}}disabled title="{{vetoPosturaDefesaTotal}}"{{/if}}>{{localize "SHINOBI.Manobras.DefesaTotal"}}{{#if (eq postura "defesaTotal")}} ✓{{/if}}</button>
   </div>
 
   {{!-- Movimento (LB p. 254–255) --}}
@@ -443,7 +443,7 @@
     {{else}}{{localize "SHINOBI.Hud.PosturaNenhuma"}}{{/if}}
   </p>
   <div class="item">
-    <button type="button" data-action="lutarDefensiva" {{#if vetoPosturaDefensiva}}disabled title="{{vetoPosturaDefensiva}}"{{/if}}>{{localize "SHINOBI.Manobras.LutarDefensiva"}}</button>
+    <button type="button" data-action="lutarDefensiva" aria-pressed="{{#if (eq postura "defensiva")}}true{{else}}false{{/if}}" {{#if vetoPosturaDefensiva}}disabled title="{{vetoPosturaDefensiva}}"{{/if}}>{{localize "SHINOBI.Manobras.LutarDefensiva"}}{{#if (eq postura "defensiva")}} ✓{{/if}}</button>
     {{#unless (eq postura "nenhuma")}}
     <button type="button" data-action="encerrarPostura">{{localize "SHINOBI.Manobras.EncerrarPostura"}}</button>
     {{/unless}}

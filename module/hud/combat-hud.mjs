@@ -9,9 +9,9 @@
  * Regras do Livro Básico aplicadas (só CÁLCULOS são automatizados):
  * - Iniciativa 1d8 + Agi + Prontidão; ordem do combate do Foundry (LB p. 253)
  * - Ações por turno: Padrão + Movimento + Parcial (+ Livres/Reações) ou
- *   Completa (Padrão + Movimento) + Parcial (LB p. 254–255). As ações
- *   voltam no início de cada rodada — o HUD só MARCA o que foi gasto;
- *   decidir o que gastar é do jogador.
+ *   Completa (Padrão + Movimento) + Parcial (LB p. 254–255) — só
+ *   organizam as abas; o sistema NÃO conta ações gastas/restantes
+ *   (v2.66.1, decisão do Ricardo: regra básica lembrada pelo jogador).
  * - Ataque CC/CD: 2d8 + precisão vs. Dif 9 + precisão do alvo (LB p. 249)
  * - Defesas: Esquiva (Dif 9 + ESQ, sem teste), Bloqueio (teste de CC),
  *   Antecipar (teste de LM), Defender com Técnica (teste de LM + técnica,
@@ -127,7 +127,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, estadoCombatePadrao } from "./estado-combate.mjs";
-import { CONDICOES, resolverEscolhaAptidao, ACOES_TURNO, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, naturezaItemPoder, nomeElemento, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, manobraNoHud, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, naturezaItemPoder, nomeElemento, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, manobraNoHud, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -149,9 +149,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     position: { width: 840, height: 240, top: 100, left: 100 },
     window: { title: "SHINOBI.Hud.Titulo", resizable: true, minimizable: true },
     actions: {
-      gastarAcao: CombatHud.#onGastarAcao,
-      resetarAcoes: CombatHud.#onResetarAcoes,
-      desfazerGasto: CombatHud.#onDesfazerGasto,
       atacarCC: CombatHud.#onAtacarCC,
       atacarCD: CombatHud.#onAtacarCD,
       defenderEsquiva: CombatHud.#onDefenderEsquiva,
@@ -468,8 +465,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       "ajustarSangrando", "sofrerSangramento", "rollAtributo", "rollPericia",
       "rollHabilidade", "rollSocial", "ajustarRecurso", "descansar",
       "nevoaRegiao"].includes(acao)) return null;
-    if (["desfazerGasto", "resetarAcoes"].includes(acao)) return "todas";
-    if (acao === "gastarAcao") return dataset.acao ?? "padrao";
     if (secao === "hud-modos" || ["modo", "lutarDefensiva", "defesaTotal",
       "encerrarPostura", "modoInvestida", "cancelarInvestida",
       "abrirJinchuuriki", "ataquePesado"].includes(acao)) return "modos";
@@ -496,7 +491,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * economia de ação, não travar o HUD (Argon).
    */
   static ACOES_SEM_FILTRO_HUD = new Set([
-    "gastarAcao", "desfazerGasto", "resetarAcoes",
     "toggleCondicao", "ajustarSangrando", "sofrerSangramento", "defenderEsquiva",
     "rollAtributo", "rollPericia", "rollHabilidade", "rollSocial",
     "ajustarRecurso", "descansar", "rollIniciativa", "nevoaRegiao"
@@ -799,7 +793,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   /** v2.62.0 — Filtro por custo de ação (instância; "todas" = sem filtro). */
   _filtroAcaoHud = "todas";
   /** v2.65.0 — Estado único da view: aba × atributo × busca. */
-  _abaHud = null;
+  _abaHud = "padrao"; // v2.66.1 abre na Padrao (painel nao vazio)
   _atributoHud = null;
   _abaAntesBuscaHud = null;
 
@@ -816,13 +810,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   get _est() { return this._estado ??= estadoCombatePadrao(); }
   get _ultimaRodada() { return this._est.round; }
   set _ultimaRodada(v) { this._est.round = v; this._agendarSalvarEstado(); }
-  get acoesGastas() {
-    const hud = this;
-    return new Proxy(this._est.acoesGastas, {
-      set(alvo, prop, valor) { alvo[prop] = valor; hud._agendarSalvarEstado(); return true; }
-    });
-  }
-  set acoesGastas(v) { this._est.acoesGastas = { ...v }; this._agendarSalvarEstado(); }
   get alvosLocalizados() {
     if (!this._alvosSet) {
       this._alvosSet = new Set(this._est.alvosLocalizados ?? []);
@@ -2324,7 +2311,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     return visiveis;
   }
 
-  /** Nova rodada: ações voltam (estado persistente). Chamado por main.mjs. */
+  /** Nova rodada: limites por rodada voltam (estado persistente). */
   sincronizarRodada(rodada, combatId = null) {
     if (this._estado.round === null || rodada !== this._estado.round || (combatId && this._estado.combatId !== combatId)) {
       resetarRodadaEstado(this._estado, rodada, combatId ?? this._estado.combatId);
@@ -2597,8 +2584,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.totalCondicoes = CONDICOES.length;
     }
     if (querParte("acoes", "recursos", "modos")) {
-    context.acoes = ACOES_TURNO;
-    context.acoesGastas = this.acoesGastas;
     context.kawarimiUsado = this.kawarimiUsado;
     context.faixaVitalidade = actor?.faixaVitalidade?.() ?? "normal";
     // v2.11.0 — percentuais das barras (só apresentação; mesmo cálculo
@@ -3240,42 +3225,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const motivo = vetoInvestida(acao, flags);
     if (motivo) { ui.notifications.warn(motivo); return true; }
     return false;
-  }
-
-  static #onGastarAcao(event, target) {
-    const id = target.dataset.acao;
-    if (id in this.acoesGastas && !this.acoesGastas[id]) {
-      this._estado.historicoAcoes = [...(this._estado.historicoAcoes ?? []), id];
-    }
-    if (id === "completa") {
-      // Completa consome Padrão + Movimento (LB p. 254–255).
-      this.acoesGastas = { padrao: true, movimento: true, parcial: this.acoesGastas.parcial, completa: true };
-    } else if (id in this.acoesGastas) {
-      this.acoesGastas[id] = !this.acoesGastas[id];
-    }
-    this.render({ parts: ["acoes"] });
-  }
-
-  static #onResetarAcoes() {
-    this.acoesGastas = { padrao: false, movimento: false, parcial: false, completa: false };
-    this._estado.historicoAcoes = [];
-    this._agendarSalvarEstado();
-    this.render({ parts: ["acoes"] });
-  }
-
-  /** v2.59.0 — Desfazer o último gasto de ação marcado (tracking lembra, não trava). */
-  static #onDesfazerGasto() {
-    const historico = [...(this._estado.historicoAcoes ?? [])];
-    const ultima = historico.pop();
-    if (!ultima) return;
-    this._estado.historicoAcoes = historico;
-    if (ultima === "completa") {
-      this.acoesGastas = { padrao: false, movimento: false, parcial: this.acoesGastas.parcial, completa: false };
-    } else {
-      this.acoesGastas[ultima] = false;
-    }
-    this._agendarSalvarEstado();
-    this.render({ parts: ["acoes"] });
   }
 
   /**
@@ -3995,11 +3944,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.#vetado({ tipo: "manobra", id: "avaliar" }, this._flagsAptidoes())) return;
     const res = await actor.rollAvaliar(target.dataset.atributo ?? "per", { comoPadrao: target.dataset.comoPadrao === "true" });
     if (res) {
-      // v2.18.0 — marca a ação gasta conforme a categoria do botão:
-      // Padrão (base) ou Movimento (Avaliador do Perigo, GAS p. 23–30).
-      const acao = target.dataset.acao ?? "padrao";
-      if (acao === "movimento") this.acoesGastas.movimento = true;
-      else if (acao === "padrao") this.acoesGastas.padrao = true;
       if (res.sucesso) this.avaliacaoAtiva = { atributo: target.dataset.atributo ?? "per", imediato: !!res.imediato };
     }
     this.render({ parts: ["manobras", "acoes"] });
@@ -4024,11 +3968,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // v2.18.0 — com o modo Investida armado, Auxiliar Aliado é vetado (ação padrão — ou de movimento com Auxiliador Especialista; ambas gastas, LB p. 254–255).
     if (this.#vetado({ tipo: "manobra", id: "auxiliarAliado" }, this._flagsAptidoes())) return;
     await actor.rollAuxiliarAliado(target.dataset.teste ?? "lm");
-    // v2.18.0 — marca a ação gasta conforme a categoria do botão:
-    // Padrão (base) ou Movimento (Auxiliador Especialista, GAS p. 23–30).
-    const acaoAux = target.dataset.acao ?? "padrao";
-    if (acaoAux === "movimento") this.acoesGastas.movimento = true;
-    else if (acaoAux === "padrao") this.acoesGastas.padrao = true;
     this.render({ parts: ["manobras", "acoes"] });
   }
 
@@ -4043,8 +3982,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const [tipo, id] = teste.split(":");
     const dif = Number(secao?.querySelector("[data-prestar-dif]")?.value);
     await actor.rollPrestarAjuda(tipo, id, dif);
-    // v2.18.0 — Prestar Ajuda é ação de movimento (LB p. 37).
-    this.acoesGastas.movimento = true;
     this.render({ parts: ["manobras", "acoes"] });
   }
 
@@ -4182,7 +4119,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // v2.18.0 — com o modo Investida armado, o Deslocamento é vetado (a ação de movimento já foi gasta na Corrida, LB p. 254–255).
     if (this.#vetado({ tipo: "manobra", id: "deslocamento" })) return;
     if (this.passoSeguroUsado) {
-      ui.notifications.warn("Deslocamento: você já deu o Passo Seguro nesta rodada — se já usou a ação de movimento, não pode se deslocar (LB p. 262, 265).");
+      ui.notifications.warn("Deslocamento: Passo Seguro já usado nesta rodada — confira com o mestre se ainda pode se deslocar (LB p. 262, 265).");
     }
     const secao = target.closest(".hud-manobras");
     const terreno = secao?.querySelector("[data-deslocamento-terreno]")?.value ?? "normal";
@@ -4245,12 +4182,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const res = await actor.rollFintar({ paraAliado, prontidaoAlvo, beneficiario });
     if (res) {
       this.fintarUsada = true;
-      // v2.18.0 — marca a ação gasta conforme a categoria do botão:
-      // Padrão (base), Movimento (Ponto Cego, LB p. 58–60) ou Livre
-      // (Iaido/Corte Rápido, H1 p. 77).
-      const acao = target.dataset.acao ?? "padrao";
-      if (acao === "movimento") this.acoesGastas.movimento = true;
-      else if (acao === "padrao") this.acoesGastas.padrao = true;
     }
     this.render({ parts: ["manobras", "acoes"] });
   }
@@ -4289,22 +4220,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     if (this.#vetado({ tipo: "manobra", id: "investida" })) return;
-    if (this.acoesGastas.completa || this.acoesGastas.padrao || this.acoesGastas.movimento) {
-      ui.notifications.warn("Investida: a ação completa (ou a ação padrão/movimento) já foi gasta nesta rodada (LB p. 254–255).");
-      return;
-    }
     const corrida = await actor.rollCorrida();
     if (!corrida) return;
     if (corrida.distancia < 3) {
-      ui.notifications.warn(`Investida: a Corrida alcançou ${corrida.distancia} m — a Investida exige ao menos 3 m em linha reta (LB p. 263–264). A ação completa NÃO foi gasta.`);
+      ui.notifications.warn(`Investida: a Corrida alcançou ${corrida.distancia} m — a Investida exige ao menos 3 m em linha reta (LB p. 263–264).`);
       return;
     }
     this.modoInvestida = { distancia: corrida.distancia, resultadoCorrida: corrida.resultado };
-    this.acoesGastas = { padrao: true, movimento: true, parcial: this.acoesGastas.parcial, completa: true };
     this.render({ parts: ["acoes", "ataques", "manobras", "poderes"] });
   }
 
-  /** Desarma o modo Investida (a ação completa continua gasta — LB p. 254–255). */
+  /** Desarma o modo Investida. */
   static async #onCancelarInvestida() {
     if (!this.modoInvestida) return;
     this.modoInvestida = null;
@@ -4333,7 +4259,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     if (id === "modoEremita" && acao === "ativar" && !this.concentracaoEremita && !actor.modoAtivo("modoEremita")) {
       this.concentracaoEremita = true;
-      this.acoesGastas.padrao = true;
       ui.notifications.info("Modo Eremita: concentração iniciada (ação padrão). Se for atacado e receber dano, ou forçado a se defender, a concentração é perdida (LB p. 239; GAS p. 16–20) — o mestre desmarca a concentração na parte Modos.");
       this.render({ parts: ["modos", "acoes"] });
       return;
@@ -4374,29 +4299,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       this.render({ parts: ["modos", "recursos", "acoes", "ataques", "manobras", "condicoes"] });
       return;
     }
-    // v2.24.0 — Custo de ação da ativação: o livro define a ação de
-    // cada modo (antes, ativar um modo não gastava ação nenhuma).
-    // Sharingan/Byakugan/Juuinka/Modo Chou: parcial; Baika/Yamata:
-    // movimento; Monstro de Água: padrão; Hachimon (LB p. 203):
-    // parcial até metade dos portões possíveis (arredondado para
-    // cima), movimento para liberar todos de uma só vez. Ações livres
-    // (modos de aptidão, Shikigami, Jinchuuriki) não gastam nada — e
-    // o Modo Eremita já gasta a padrão na concentração, acima.
-    // Aviso, não bloqueio: se a ação já estava gasta, o mestre
-    // confirma e a ativação fica registrada mesmo assim.
-    let acaoAtivacao = null;
-    if (["sharingan", "byakugan", "juuinka", "modoChou"].includes(id)) acaoAtivacao = "parcial";
-    else if (["baika", "yamataNoJutsu"].includes(id)) acaoAtivacao = "movimento";
-    else if (id === "monstroDeAgua") acaoAtivacao = "padrao";
-    else if (id === "hachimon") acaoAtivacao = nivelEscolhido <= Math.ceil((actor.nivelHachimon() || 1) / 2) ? "parcial" : "movimento";
-    if (acaoAtivacao) {
-      if (this.acoesGastas[acaoAtivacao]) {
-        ui.notifications.warn(`A ação ${acaoAtivacao} já estava gasta neste turno — a ativação do modo foi registrada mesmo assim; o mestre confirma.`);
-      } else {
-        this.acoesGastas[acaoAtivacao] = true;
-      }
-    }
-    // v2.24.0 — Hachimon Tonkou (LB p. 203): usá-lo pela terceira vez
+    // v2.24.0 — Hachimon Tonkou \(LB p\. 203\): usá-lo pela terceira vez
     // consecutiva na mesma cena deixa o personagem exausto por um dia.
     if (id === "hachimon") {
       this.hachimonUsosNaCena += 1;
@@ -4544,9 +4447,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       ui.notifications.warn("Passo Seguro: máximo de 1 por rodada (LB p. 265).");
       return;
     }
-    if (this.acoesGastas.movimento) {
-      ui.notifications.warn("Passo Seguro: você já usou a ação de movimento nesta rodada — se já se deslocou, não pode dar o Passo Seguro (LB p. 262, 265).");
-    }
     await actor.rollPassoSeguro();
     this.passoSeguroUsado = true;
     this.render({ parts: ["manobras", "acoes"] });
@@ -4590,9 +4490,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!actor) return;
     // v2.18.0 — com o modo Investida armado, Evadir é vetado (ação de movimento, LB p. 254–255).
     if (this.#vetado({ tipo: "manobra", id: "evadir" })) return;
-    if (this.acoesGastas.movimento) {
-      ui.notifications.warn("Evadir: você já se deslocou nesta rodada — Evadir não pode ser usada se o personagem já se deslocou (LB p. 266–267).");
-    }
     const secao = target.closest(".hud-manobras");
     const usarEsquiva = secao?.querySelector("[data-evadir-esquiva]")?.value === "esq";
     await actor.rollEvadir({ usarEsquiva });

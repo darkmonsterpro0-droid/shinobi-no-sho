@@ -1,14 +1,6 @@
 {{!-- v2.64.0 — ações básicas mecânicas, um clique, sem texto de regra. --}}
 <section class="hud-acoes" aria-label="{{localize "SHINOBI.Hud.AcoesBasicas"}}">
   <h2>{{localize "SHINOBI.Hud.AcoesBasicas"}}</h2>
-  <div class="acoes-turno" role="group" aria-label="{{localize "SHINOBI.Hud.Acoes"}}">
-    <button type="button" data-action="gastarAcao" data-acao="padrao" aria-pressed="{{acoesGastas.padrao}}">{{localize "SHINOBI.AcaoPadrao"}}{{#if acoesGastas.padrao}} ✓{{/if}}</button>
-    <button type="button" data-action="gastarAcao" data-acao="movimento" aria-pressed="{{acoesGastas.movimento}}">{{localize "SHINOBI.AcaoMovimento"}}{{#if acoesGastas.movimento}} ✓{{/if}}</button>
-    <button type="button" data-action="gastarAcao" data-acao="parcial" aria-pressed="{{acoesGastas.parcial}}">{{localize "SHINOBI.AcaoParcial"}}{{#if acoesGastas.parcial}} ✓{{/if}}</button>
-    <button type="button" data-action="gastarAcao" data-acao="completa" aria-pressed="{{acoesGastas.completa}}">{{localize "SHINOBI.AcaoCompleta"}}{{#if acoesGastas.completa}} ✓{{/if}}</button>
-    <button type="button" data-action="desfazerGasto" title="{{localize "SHINOBI.Hud.DesfazerGasto"}}" aria-label="{{localize "SHINOBI.Hud.DesfazerGasto"}}">↩</button>
-    <button type="button" data-action="resetarAcoes" title="{{localize "SHINOBI.Hud.ResetarAcoes"}}" aria-label="{{localize "SHINOBI.Hud.ResetarAcoes"}}">↺</button>
-  </div>
   <div class="hud-basicas">
     <button type="button" data-action="defenderEsquiva" title="{{localize "SHINOBI.Hud.EsquivaNota"}}: Dif {{difEsquiva}} (9 + ESQ)">{{localize "SHINOBI.Hud.EsquivaNota"}} Dif {{difEsquiva}}</button>
     <button type="button" data-action="defenderBloqueio">{{localize "SHINOBI.Bloqueio"}} (CC)</button>

@@ -28,6 +28,8 @@
     </div>
     <div class="hud-atributos" role="group" aria-label="{{localize "SHINOBI.Atributos"}}">
       {{#each rolagensAtributos as |a|}}<button type="button" class="hud-atributo-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" title="{{a.nome}} — resistência e perícias">{{a.abrev}} {{a.valor}}</button>{{/each}}
+    </div>
+    <div class="hud-sociais" role="group" aria-label="Atributos sociais">
       {{#each rolagensSociaisAtributos as |a|}}<button type="button" class="hud-atributo-chip hud-social-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" title="{{a.nome}} — resistência e testes sociais">{{a.nome}} {{a.valor}}</button>{{/each}}
     </div>
     <div class="hud-status-info">

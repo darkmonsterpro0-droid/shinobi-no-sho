@@ -9,8 +9,6 @@ export const FLAG_ESTADO_COMBATE = "hudEstadoCombate";
 export function estadoCombatePadrao() {
   return {
     combatId: null, round: null, ultimoTurnoProcessado: null,
-    acoesGastas: { padrao: false, movimento: false, parcial: false, completa: false },
-    historicoAcoes: [],
     kawarimiUsado: false,
     hachimonUsosNaCena: 0, hachimonFechadoEm: null,
     recargasRapidas: 0, utilitaristaUsado: false, avaliacaoAtiva: null,
@@ -29,13 +27,6 @@ export function normalizarEstadoCombate(bruto) {
   for (const chave of Object.keys(padrao)) {
     if (bruto && chave in bruto) e[chave] = bruto[chave];
   }
-  e.acoesGastas = { ...padrao.acoesGastas };
-  for (const chave of Object.keys(padrao.acoesGastas)) {
-    if (bruto?.acoesGastas && chave in bruto.acoesGastas) {
-      e.acoesGastas[chave] = !!bruto.acoesGastas[chave];
-    }
-  }
-  e.historicoAcoes = Array.isArray(e.historicoAcoes) ? e.historicoAcoes.filter((a) => a in e.acoesGastas) : [];
   e.alvosLocalizados = Array.isArray(e.alvosLocalizados) ? [...new Set(e.alvosLocalizados)] : [];
   return e;
 }
@@ -57,8 +48,6 @@ export async function gravarEstadoCombate(actor, estado) {
 /** Nova rodada: ações/limites da rodada voltam; cena (Kawarimi etc.) fica. */
 export function resetarRodadaEstado(e, round, combatId = e.combatId) {
   e.combatId = combatId; e.round = round;
-  e.acoesGastas = { padrao: false, movimento: false, parcial: false, completa: false };
-  e.historicoAcoes = [];
   e.recargasRapidas = 0; e.utilitaristaUsado = false; e.avaliacaoAtiva = null;
   e.ataqueOportunoUsado = false; e.fintarUsada = false; e.passoSeguroUsado = false;
   e.modoInvestida = null; e.alvosLocalizados = [];

@@ -5852,3 +5852,53 @@
 @media (prefers-reduced-motion: reduce) {
   .shinobi-no-sho.combat-hud * { transition: none !important; animation: none !important; }
 }
+
+/* v2.66.1 — alinhamento HUD + sem contagem de acoes.
+   Causas (teste+pesquisa): sociais nome inteiro em 1 de 9 colunas
+   (~36px) com anywhere quebrava/sobrepunha; @container 700px
+   trocava abas p/ 4 colunas = 2 linhas; secoes no painel com
+   margens duplas (painel padding + margin 0 8px antiga) deslocavam
+   cabecalhos; tiles sem altura fixa variavam com o texto. */
+.shinobi-no-sho.combat-hud .hud-atributos {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px;
+}
+.shinobi-no-sho.combat-hud .hud-sociais {
+  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 3px;
+}
+.shinobi-no-sho.combat-hud .window-content .hud-atributo-chip {
+  height: 32px; min-height: 32px; padding: 0 2px; font-size: 11px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  overflow-wrap: normal; line-height: 1; text-align: center;
+  display: inline-flex; align-items: center; justify-content: center;
+}
+.shinobi-no-sho.combat-hud .hud-abas {
+  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px;
+}
+.shinobi-no-sho.combat-hud .hud-aba {
+  height: 32px; min-height: 32px; padding: 0 1px; font-size: 11px;
+  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
+}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel > * { margin: 0; }
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section { padding: 0; margin: 0; }
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section h2 {
+  display: flex; align-items: center; gap: 6px; min-height: 22px;
+  margin: 8px 0 4px; padding: 0 0 2px; line-height: 1.2;
+}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel > :first-child section h2,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel > section:first-child h2 { margin-top: 2px; }
+.shinobi-no-sho.combat-hud .hud-basicas,
+.shinobi-no-sho.combat-hud .hud-favoritos-grade,
+.shinobi-no-sho.combat-hud .hud-rolagem-grade {
+  grid-auto-rows: 38px; align-items: stretch;
+}
+.shinobi-no-sho.combat-hud .hud-basicas > button,
+.shinobi-no-sho.combat-hud .hud-basicas > label,
+.shinobi-no-sho.combat-hud .hud-basicas > span,
+.shinobi-no-sho.combat-hud .hud-rolagem-grade button {
+  height: 38px; min-height: 38px; max-height: 38px; overflow: hidden;
+  display: inline-flex; align-items: center; justify-content: center;
+  text-align: center; line-height: 1.15; padding: 2px 6px;
+}
+.shinobi-no-sho.combat-hud .hud-favorito-grupo { height: 38px; align-items: stretch; }
+.shinobi-no-sho.combat-hud .hud-favorito { height: 38px; overflow: hidden; }
+.shinobi-no-sho.combat-hud .hud-modo-linha { min-height: 38px; align-items: center; }

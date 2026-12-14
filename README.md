@@ -1,6 +1,40 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.66.0 — HUD sem faixas foto, compacto, modos toggle (módulo v1.4.0)
+**Versão:** 2.66.1 — sem contagem de ações + alinhamento do HUD (módulo v1.4.0)
+
+### v2.66.1 — sem contagem de ações + alinhamento do HUD
+- Teste primeiro (`test-v2661.mjs`, 11 falhas antes) e causa
+  confirmada por bug, depois correção (regra do Ricardo).
+- Sem contagem de ações (decisão do Ricardo: regra básica lembrada
+  pelo jogador, como na maioria dos sistemas Foundry): botões
+  Padrão/Movimento/Parcial/Completa gastos, desfazer e resetar fora;
+  marcação automática (Avaliar/Auxiliar/Prestar Ajuda/Fintar/
+  Investida/Eremita/ativação de modo) e vetos/avisos por ação gasta
+  fora; `acoesGastas`/`historicoAcoes` fora do estado (legado some
+  na normalização). Abas por tipo de ação continuam só organizando.
+  Limites próprios de manobra/modo (Fintar 1/rodada, Kawarimi
+  1/cena etc.) ficam — não são contagem de ações do turno.
+- Alinhamento — causas: sociais com nome inteiro em 1 de 9 colunas
+  (~36px) e `overflow-wrap:anywhere` quebravam/sobrepunham;
+  `@container 700px` trocava as abas p/ 4 colunas (2 linhas);
+  seções no painel com margem dupla deslocavam cabeçalhos; tiles
+  sem altura fixa variavam com o texto; `_abaHud=null` abria painel
+  vazio; postura nas Manobras sem aria-pressed/✓ dessincronizava
+  do toggle em Modos.
+- Correções: atributos 7 colunas + sociais em linha própria de 2,
+  chip 32px nowrap centrado; abas sempre 7 numa linha; painel com
+  margem uniforme e h2 flex; tiles/favoritos/rolagens 38px fixos;
+  HUD abre na aba Padrão; postura com aria-pressed+✓ nas Manobras.
+- Arquivos: `module/hud/combat-hud.mjs`,
+  `module/hud/estado-combate.mjs`, `styles/sistema.css`,
+  `templates/hud/acoes.hbs`, `templates/hud/recursos.hbs`,
+  `templates/hud/manobras.hbs`, `system.json`, `README.md`.
+- Teste em 5 passos: 1) abrir HUD — Padrão já aberta, sem contador
+  de ações; 2) esquerda — atributos/sociais alinhados, sem quebra;
+  3) abas numa linha só, cabeçalhos alinhados, tiles mesma altura;
+  4) Modos/Manobras — postura liga e 2ª vez desliga, ✓ sincronizado;
+  5) Investida/modo ativam sem aviso de ação gasta.
+- TODO: reteste ao vivo completo.
 
 ### v2.66.0 — proposta de melhoria do HUD (aprovada)
 - Teste primeiro (`test-v2660.mjs`, 12 falhas antes) e causa confirmada
