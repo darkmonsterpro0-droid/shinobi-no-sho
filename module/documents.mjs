@@ -892,10 +892,12 @@ export class ShinobiActor extends Actor {
     // v2.29.0 — Teste oposto (LB p. 249): sem Dif fixa, o sucesso só é
     // decidido na comparação com o outro teste — o rótulo não declara
     // "Sucesso"/"Fracasso" (o confronto decide depois).
-    const resultado = opts.confronto ? "Confronto" : critico ? "Acerto Crítico" : erroCritico ? "Erro Crítico" : sucesso ? "Sucesso" : "Fracasso";
-    await roll.toMessage({
+    // v2.64.1 — sem Dif (ataque sem alvo) não há Fracasso nem grau
+    // a declarar: o confronto com a defesa decide depois.
+    const resultado = opts.confronto ? "Confronto" : critico ? "Acerto Crítico" : erroCritico ? "Erro Crítico" : dif === null ? "" : sucesso ? "Sucesso" : "Fracasso";
+    if (!opts.semMensagem) await roll.toMessage({
       speaker: ChatMessage.getSpeaker({ actor: this }),
-      flavor: `${label} — ${resultado}${dif !== null ? ` (Dif ${dif})` : ""}${grau ? ` — Grau ${grau}` : ""}`,
+      flavor: `${label}${resultado ? ` — ${resultado}` : ""}${dif !== null ? ` (Dif ${dif})` : ""}${grau && dif !== null ? ` — Grau ${grau}` : ""}`,
       messageMode: "public"
     });
     return { roll, dados, critico, erroCritico, sucesso, grau };
@@ -9579,7 +9581,9 @@ export class ShinobiActor extends Actor {
       return null;
     }
     const danoBase = hab === "cd" ? this.danoBaseDistancia(danoArma) : this.danoBaseCorporal(danoArma);
-    const res = await this.rollTeste(this.habilidadeEfetiva(hab), `Golpe de Misericórdia (${hab === "cd" ? "Combate à Distância" : "Combate Corporal"})`, null);
+    // v2.64.1 — sem cartão genérico: o cartão do Golpe abaixo é o
+    // resultado (antes saía um "Fracasso — Grau" espúrio antes).
+    const res = await this.rollTeste(this.habilidadeEfetiva(hab), `Golpe de Misericórdia (${hab === "cd" ? "Combate à Distância" : "Combate Corporal"})`, null, { semMensagem: true });
     if (res.erroCritico) {
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor: this }),

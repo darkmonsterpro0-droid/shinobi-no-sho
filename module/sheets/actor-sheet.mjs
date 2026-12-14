@@ -1047,7 +1047,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // patente vazia mostra a patente da tabela por NC como placeholder
     // (só exibição, não grava nada).
     context.hijutsuCabecalho = typeof this.actor.tiposHijutsu === "function"
-      ? (this.actor.tiposHijutsu().join(", ") || "—") : "—";
+      ? this.actor.tiposHijutsu().join(", ") : "";
+    context.temHijutsuCabecalho = !!context.hijutsuCabecalho;
     // v2.40.1 — Clã é escolha (não somente leitura): o campo virou
     // um <select> com os clãs do catálogo e a opção vazia explícita,
     // em vez de um input com datalist que parecia caixa vazia sem
@@ -2080,7 +2081,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         "perito", "periciaInata", "resistenciaMaior"];
       if (idNovo && !repetiveis.includes(idNovo)
         && this.actor.items.some((i) => i.type === "talento" && idAptidaoItem(i) === idNovo)) {
-        ui.notifications.warn(`${item.name}: o personagem já possui esta aptidão — a duplicada entrou mesmo assim (evoluir é na ficha da aptidão; confirme com o mestre).`);
+        ui.notifications.warn(`${item.name}: o personagem já possui esta aptidão — duplicata bloqueada (evoluir é na ficha da aptidão).`);
+        return false;
       }
       // v1.1.0 — Aptidões de Combate: pré-requisitos só avisam, nunca
       // bloqueiam — a decisão final é do mestre (LB p. 56–83). O item

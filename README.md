@@ -1,6 +1,29 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.64.0 — HUD de combate reorganizado + correções do reteste (módulo v1.4.0)
+**Versão:** 2.64.1 — correções funcionais do teste ao vivo da v2.64.0 (módulo v1.4.0)
+
+### v2.64.1 — correções funcionais (visual do HUD aguarda referências)
+- Busca do HUD: casa também o poder dono do efeito ("katon" acha o
+  Canhão) e recursos/turno nunca somem — buscar sem resultado
+  apagava a janela.
+- i18n: fallback quando `localize` devolve a própria chave (saía
+  `SHINOBI.Hud.*` cru); chaves Hud novas traduzidas no en;
+  `ChakraSenjutsu` e `Kugutsu.AptidoesRestritas` criadas nos dois
+  idiomas.
+- Layout quebrado mínimo (sem redesenho): banner compacto não
+  sobrepõe o descansar, estrela de favorito não vira célula larga
+  da grade, Mudar Atitude quebra na grade social; favoritar não
+  recolhe Perícias (details mantêm estado entre renders).
+- Chat: ataque sem alvo não declara Fracasso/grau; Golpe de
+  Misericórdia não posta cartão genérico antes do próprio.
+- Cabeçalho sem campo HIJUTSU vazio p/ clã sem hijutsu (Akimichi).
+- Duplicata: mesma aptidão duas vezes no mesmo ator é bloqueada na
+  criação (arrastar/criar); repetíveis p/ outra escolha livres.
+- Teste em 5 passos: (1) buscar "katon"/"canhao" no HUD — acha o
+  Canhão e o topo fica; (2) favoritar uma perícia com Perícias
+  aberta — continua aberta; (3) atacar sem alvo — sem Fracasso/grau;
+  (4) Golpe de Misericórdia — um cartão só; (5) arrastar Diligente
+  de novo — bloqueia com aviso.
 
 ### v2.64.0 — HUD de combate reorganizado + correções do reteste v2.63.2
 - Ricardo (print do HUD): "ele nem parece um hud de combate, me

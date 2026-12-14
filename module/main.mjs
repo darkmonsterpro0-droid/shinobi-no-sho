@@ -10,7 +10,7 @@
  */
 
 import * as CONFIG_SNS from "./config.mjs";
-import { INITIATIVE_FORMULA, CONDICOES, dadosCondicao, condicaoPorId, idAptidaoParaMigracao, escolhaParaMigracao, basicoIdPorNome, hijutsuIdPorNome, naturezaItemPoder, nivelCompradoValido } from "./config.mjs";
+import { INITIATIVE_FORMULA, CONDICOES, dadosCondicao, condicaoPorId, idAptidaoItem, idAptidaoParaMigracao, escolhaParaMigracao, basicoIdPorNome, hijutsuIdPorNome, naturezaItemPoder, nivelCompradoValido } from "./config.mjs";
 import { ShinobiActor, ShinobiItem } from "./documents.mjs";
 import { ShinobiData, NpcData, InvocacaoData, MarioneteData } from "./data/actor.mjs";
 import { JutsuData, EquipamentoData, TalentoData, HijutsuData } from "./data/item.mjs";
@@ -148,6 +148,20 @@ Hooks.once("init", () => {
   // o ícone quebrado/vazio da ficha antiga não volta. Item do
   // compêndio já traz o ícone ilustrado e não é tocado.
   Hooks.on("preCreateItem", (item, data) => {
+    // v2.64.1 — mesma aptidão duas vezes no mesmo ator: bloqueia
+    // (Diligente duplicava e o bônus contava em dobro). Repetíveis
+    // p/ outra escolha (Especialista, Perito etc.) continuam livres.
+    if (data.type === "talento" && item.parent?.items) {
+      const idNovo = idAptidaoItem({ type: data.type, name: data.name, system: data.system ?? {} })
+        || idAptidaoParaMigracao({ type: data.type, name: data.name, system: data.system ?? {} });
+      const repetiveis = ["especialista", "danoExtra", "usarArma", "maestria",
+        "perito", "periciaInata", "resistenciaMaior"];
+      if (idNovo && !repetiveis.includes(idNovo)
+        && [...item.parent.items].some((i) => i.type === "talento" && idAptidaoItem(i) === idNovo)) {
+        ui.notifications?.warn(`${data.name}: o personagem já possui esta aptidão — duplicata bloqueada (evoluir é na ficha da aptidão).`);
+        return false;
+      }
+    }
     // v2.46.0 — talento criado à mão sem identidade ganha o aptidaoId
     // pelo nome na criação (uma vez); depois, renomear não desliga.
     const fonteItem = {};

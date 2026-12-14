@@ -5662,3 +5662,17 @@
   .shinobi-no-sho.combat-hud .hud-rolagem-grade { grid-template-columns: repeat(3, 1fr); }
   .shinobi-no-sho.combat-hud .hud-rolagem-pericias { grid-template-columns: 1fr; }
 }
+
+/* v2.64.1 — só layout quebrado (visual do HUD aguarda referências
+   do Ricardo): banner não sobrepõe o descansar no compacto, estrela
+   de favorito não vira célula larga da grade, Mudar Atitude quebra. */
+.shinobi-no-sho.combat-hud .hud-topo .hud-nome { flex: 1 1 auto; min-width: 0; }
+.shinobi-no-sho.combat-hud.hud-compacto .hud-nome { padding: 4px 8px; font-size: 1rem; }
+.shinobi-no-sho.combat-hud .hud-basicas .hud-favorito-estrela,
+.shinobi-no-sho.combat-hud .hud-rolagem-grade .hud-favorito-estrela {
+  width: 28px; min-width: 28px; justify-self: start; padding: 2px;
+}
+.shinobi-no-sho.combat-hud .hud-rolagem-sociais { grid-template-columns: repeat(2, 1fr); }
+.shinobi-no-sho.combat-hud .hud-rolagem-grade button {
+  min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.2;
+}

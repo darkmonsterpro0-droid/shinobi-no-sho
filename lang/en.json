@@ -344,7 +344,14 @@
       "CondicoesAtivas": "Ativas",
       "CondicoesNenhumaAtiva": "Nenhuma condição ativa.",
       "CondicoesTodas": "Todas as condições",
-      "RecursoShiftDica": "Shift+clique: ±5"
+      "RecursoShiftDica": "Shift+clique: ±5",
+      "AcoesBasicas": "Basic actions",
+      "JinchuurikiTecnicas": "Techniques",
+      "ModosCombate": "Combat modes",
+      "ModosPoder": "Power modes",
+      "Mover": "Move",
+      "OportunosCurto": "Opportunity",
+      "Rolagens": "Rolls"
     },
     "Iniciativa": "Iniciativa",
     "Jutsus": "Jutsus",
@@ -677,7 +684,8 @@
       "DispositivoNaoInstalado": "Este dispositivo não está instalado na marionete.",
       "SemCargas": "Dispositivo sem cargas — recarregue na Vila (H2 p. 91).",
       "MarioneteDesconectada": "A marionete não está conectada — conecte os fios de chakra antes de atacar (H2 p. 85).",
-      "KousenDuplaSemPar": "Kousen Dupla exige duas marionetes com o dispositivo, a até 3 m uma da outra (H2 p. 94)."
+      "KousenDuplaSemPar": "Kousen Dupla exige duas marionetes com o dispositivo, a até 3 m uma da outra (H2 p. 94).",
+      "AptidoesRestritas": "Restricted aptitudes"
     },
     "SociaisYinYang": "Atributos Sociais — Yin/Yang",
     "AcoesSociais": "Ações Sociais",
@@ -794,7 +802,8 @@
     "RestritasAdquirirNota": "Restricted aptitudes of your clan/hijutsu not yet owned. Buying costs 2 PP, or one of the 3 free creation aptitudes if prerequisites allow (LB p. 29, 55–56) — mark it free on the aptitude sheet if so.",
     "Adquirir": "Acquire",
     "Escolher": "choose",
-    "MangekyouParEscolha": "Chosen pair"
+    "MangekyouParEscolha": "Chosen pair",
+    "ChakraSenjutsu": "Senjutsu Chakra"
   },
   "TYPES": {
     "Actor": {

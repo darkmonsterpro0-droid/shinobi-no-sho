@@ -75,7 +75,7 @@
              O botão Rolar some para entradas hijutsu; a lista de
              efeitos (details) continua. --}}
         {{#unless jutsu.hijutsu}}
-        <button type="button" data-action="usarJutsu" data-item-id="{{jutsu.id}}" data-custo-acao="{{jutsu.acao}}" data-custo-chakra="{{jutsu.custoChakra}}" data-saldo-chakra="{{jutsu.saldoChakra}}" {{#if jutsu.semChakra}}disabled{{/if}}{{#if ../vetoMotivoPoder}}{{#unless jutsu.permitidoInvestida}}disabled title="{{../vetoMotivoPoder}}"{{/unless}}{{/if}}>{{localize "SHINOBI.Rolar"}} <span class="hud-custo">{{#if jutsu.acao}}{{jutsu.acao}} · {{/if}}{{jutsu.custoChakra}}/{{jutsu.saldoChakra}} {{localize "SHINOBI.Chakra"}}</span>{{#if jutsu.semChakra}} ({{localize "SHINOBI.SemChakra"}}){{/if}}</button>
+        <button type="button" data-action="usarJutsu" data-item-id="{{jutsu.id}}" data-busca-nome="{{jutsu.nomeBusca}}" data-custo-acao="{{jutsu.acao}}" data-custo-chakra="{{jutsu.custoChakra}}" data-saldo-chakra="{{jutsu.saldoChakra}}" {{#if jutsu.semChakra}}disabled{{/if}}{{#if ../vetoMotivoPoder}}{{#unless jutsu.permitidoInvestida}}disabled title="{{../vetoMotivoPoder}}"{{/unless}}{{/if}}>{{localize "SHINOBI.Rolar"}} <span class="hud-custo">{{#if jutsu.acao}}{{jutsu.acao}} · {{/if}}{{jutsu.custoChakra}}/{{jutsu.saldoChakra}} {{localize "SHINOBI.Chakra"}}</span>{{#if jutsu.semChakra}} ({{localize "SHINOBI.SemChakra"}}){{/if}}</button>
         {{!-- v2.36.0 — Meteoros mirado (LB p. 108): mirar nas criaturas marcadas com T custa −3 de precisão e nega Esquiva/Antecipar ao alvo. Sem marcar, área comum. --}}
         {{#if jutsu.meteoros}}<label><input type="checkbox" data-meteoros-mirado /> {{localize "SHINOBI.MeteorosMirado"}}</label>{{/if}}
         {{/unless}}

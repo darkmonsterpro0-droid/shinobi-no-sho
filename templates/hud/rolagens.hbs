@@ -18,7 +18,7 @@
   </details>
   <details class="hud-rolagem-grupo">
     <summary>{{localize "SHINOBI.Sociais"}} + {{localize "SHINOBI.TestesSociais"}}</summary>
-    <div class="hud-rolagem-grade">
+    <div class="hud-rolagem-grade hud-rolagem-sociais">
       {{#each rolagensSociaisAtributos as |a|}}<button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="Rolar {{a.nome}}">{{a.nome}} <strong>{{a.valor}}</strong></button>{{/each}}
       {{#each rolagensSociaisTestes as |t|}}<button type="button" data-action="rollSocial" data-social="{{t.id}}" aria-label="Rolar {{t.nome}}{{#if t.formula}} ({{t.formula}}){{/if}}" {{#if t.formula}}title="{{t.formula}}"{{/if}}>{{t.nome}} <strong>{{t.valor}}</strong></button>{{/each}}
     </div>

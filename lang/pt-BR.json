@@ -684,7 +684,8 @@
       "DispositivoNaoInstalado": "Este dispositivo não está instalado na marionete.",
       "SemCargas": "Dispositivo sem cargas — recarregue na Vila (H2 p. 91).",
       "MarioneteDesconectada": "A marionete não está conectada — conecte os fios de chakra antes de atacar (H2 p. 85).",
-      "KousenDuplaSemPar": "Kousen Dupla exige duas marionetes com o dispositivo, a até 3 m uma da outra (H2 p. 94)."
+      "KousenDuplaSemPar": "Kousen Dupla exige duas marionetes com o dispositivo, a até 3 m uma da outra (H2 p. 94).",
+      "AptidoesRestritas": "Aptidões restritas"
     },
     "SociaisYinYang": "Atributos Sociais — Yin/Yang",
     "AcoesSociais": "Ações Sociais",
@@ -801,7 +802,8 @@
     "RestritasAdquirirNota": "Aptidões restritas do seu clã/hijutsu ainda não possuídas. Comprar custa 2 PP, ou uma das 3 gratuitas da criação se os pré-requisitos permitirem (LB p. 29, 55–56) — marque gratuita na ficha da aptidão, se for o caso.",
     "Adquirir": "Adquirir",
     "Escolher": "escolher",
-    "MangekyouParEscolha": "Par escolhido"
+    "MangekyouParEscolha": "Par escolhido",
+    "ChakraSenjutsu": "Chakra Senjutsu"
   },
   "TYPES": {
     "Actor": {

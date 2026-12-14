@@ -50,9 +50,9 @@
           </span>
         </label>
         {{!-- v2.29.0 — Hijutsu só leitura, derivado dos itens hijutsu arrastados (o campo digitado saiu da aba Clã/Hijutsu). --}}
-        <span class="campo-leitura">{{localize "SHINOBI.Hijutsu"}}
+        {{#if temHijutsuCabecalho}}<span class="campo-leitura">{{localize "SHINOBI.Hijutsu"}}
           <span class="campo-valor">{{hijutsuCabecalho}}</span>
-        </span>
+        </span>{{/if}}
         {{!-- v2.29.0 — Patente ninja no cabeçalho (antes na aba Identidade). Se vazia, o placeholder mostra a patente da tabela por NC. --}}
         <label>{{localize "SHINOBI.Patente"}}
           <input name="system.identidade.patente" {{#if modoJogar}}disabled{{/if}} type="text" value="{{system.identidade.patente}}" list="lista-patentes" placeholder="{{patentePlaceholder}}" title="{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}{{patentePlaceholder}}{{/if}}" />
