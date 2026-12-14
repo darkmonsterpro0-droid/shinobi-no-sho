@@ -1,6 +1,20 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.65.0 — HUD compacto da prévia aprovada (módulo v1.4.0)
+**Versão:** 2.65.1 — correção urgente do HUD em branco (módulo v1.4.0)
+
+### v2.65.1 — HUD não abre mais em branco
+- Correção urgente: ao vivo, o HUD da v2.65.0 abria janela bege
+  em branco. A camada de apresentação compacta agora tem
+  fallback visível em erro (degrada p/ layout anterior, nunca
+  janela vazia), esconder-tudo só vale com o layout aplicado e
+  nunca esconde controles da info (descansar/recursos extras),
+  grid explícito sem `span 99`, nós movidos (busca, condições
+  ativas, Fintas) deduplicados no render parcial e info/barra
+  de abas nunca ocultas. Design e automação da v2.65.0 intactos.
+- Teste em 5 passos: 1) selecionar token — HUD abre com info e
+  abas visíveis; 2) aba Padrão — seções e favoritos no topo;
+  3) clicar atributo — resistência/perícias; 4) buscar e Esc;
+  5) aplicar dano/condição — HUD atualiza sem duplicar busca.
 
 ### v2.65.0 — HUD compacto (prévia aprovada, design da ficha)
 - Bloco único no Pergaminho/foto dos Hokages: info à esquerda

@@ -5687,17 +5687,22 @@
 .shinobi-no-sho.combat-hud.hud-layout-compacto { width: 840px; max-width: 96vw; }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content {
   display: grid; grid-template-columns: 366px minmax(0, 1fr);
-  align-items: stretch; gap: 0; padding: 0; overflow-y: auto;
+  grid-template-rows: auto minmax(0, 1fr); align-content: start;
+  align-items: start; gap: 0; padding: 0; overflow-y: auto;
   background: var(--hud-bg);
 }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos {
-  grid-column: 1; grid-row: 1 / span 99; align-self: stretch;
+  grid-column: 1; grid-row: 1 / -1; align-self: stretch;
   border-right: 2px solid #3a1f10; padding: 6px 8px; margin: 0;
   background: linear-gradient(rgba(232,225,209,.94), rgba(232,225,209,.94)),
     url("../assets/design/faixa-cabecalho.webp") center / cover no-repeat #14203a;
 }
-.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content > :not(.hud-recursos) {
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content > :not(.hud-recursos),
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content > .hud-parte > section {
   grid-column: 2; min-width: 0; margin: 0 8px;
+}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-barra-abas {
+  grid-row: 1; align-self: start;
 }
 .shinobi-no-sho.combat-hud .hud-barra-abas { padding: 8px 0 6px; }
 .shinobi-no-sho.combat-hud .hud-barra-abas .hud-busca { margin-bottom: 6px; }

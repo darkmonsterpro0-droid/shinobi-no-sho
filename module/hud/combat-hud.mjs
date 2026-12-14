@@ -1483,8 +1483,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // reaplicado a cada render parcial (termo vive na instância).
     this._ligarBuscaFavoritos();
     this._ligarAcessoRapido();
-    this._ligarLayoutCompactoHud();
-    this.aplicarBuscaHud();
+    // v2.65.1 — Apresentação nunca deixa o HUD em branco: se a
+    // camada compacta lançar (DOM parcial, nó movido, favorito
+    // estranho), degrada p/ o layout anterior visível e loga.
+    try {
+      this._ligarLayoutCompactoHud();
+      this.aplicarBuscaHud();
+    } catch (erro) {
+      console.error("Shinobi no Sho | Layout compacto do HUD falhou; voltando ao layout visível", erro);
+      el.classList.remove("hud-layout-compacto", "hud-painel-aberto");
+      for (const no of el.querySelectorAll("section, button[data-action]")) no.hidden = false;
+    }
   }
 
   /**
@@ -1912,7 +1921,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       barra.appendChild(abas);
       recursos?.after(barra);
     }
-    const busca = el.querySelector(".hud-busca");
+    // v2.65.1 — Render parcial substitui a part dona e recria o nó
+    // movido: deduplica antes de mover (busca/condições/fintas).
+    const buscas = [...el.querySelectorAll(".hud-busca")];
+    const busca = buscas.find((b) => b.parentElement === barra) ?? buscas[0] ?? null;
+    for (const extra of buscas) if (extra !== busca) extra.remove();
     if (busca && busca.parentElement !== barra) barra.prepend(busca);
     // Favoritos: seção no topo do painel (a faixa antiga some).
     if (!conteudo.querySelector(":scope > .hud-favoritos-topo")) {
@@ -1934,12 +1947,30 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     // Condições ativas + Sangrando viram informação na info.
     const destino = el.querySelector("[data-hud-condicoes-info]");
-    const ativas = el.querySelector(".hud-condicoes .condicoes-ativas");
-    if (destino && ativas && ativas.parentElement !== destino) destino.appendChild(ativas);
-    const sangrando = el.querySelector(".hud-condicoes .sangrando-controle");
-    if (destino && sangrando && sangrando.parentElement !== destino) destino.appendChild(sangrando);
+    for (const seletor of [".condicoes-ativas", ".sangrando-controle"]) {
+      const nos = [...el.querySelectorAll(seletor)];
+      const manter = nos.find((n) => destino?.contains(n))
+        ?? nos.find((n) => n.closest(".hud-condicoes")) ?? nos[0] ?? null;
+      for (const extra of nos) if (extra !== manter) extra.remove();
+      if (destino && manter && manter.parentElement !== destino) destino.appendChild(manter);
+    }
     // Fintas: bloco próprio na aba Padrão (move o h4 + irmãos).
     const manobras = el.querySelector(".hud-manobras");
+    if (manobras && conteudo.querySelector(":scope > .hud-fintas")) {
+      // Part manobras re-renderizada recria o bloco: remove a cópia.
+      const dup = [...manobras.querySelectorAll(":scope > h4")]
+        .find((h) => (h.textContent ?? "").trim().startsWith("Fintar")
+          && !h.textContent.includes("Movimento"));
+      if (dup) {
+        let no = dup;
+        while (no) {
+          const prox = no.nextElementSibling;
+          no.remove();
+          if (!prox || ["H3", "H4"].includes(prox.tagName)) break;
+          no = prox;
+        }
+      }
+    }
     if (manobras && !conteudo.querySelector(":scope > .hud-fintas")) {
       const titulo = [...manobras.querySelectorAll(":scope > h4")]
         .find((h) => (h.textContent ?? "").trim().startsWith("Fintar")
@@ -2013,7 +2044,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         }
       }
     }
-    // Painel fechado: nenhuma seção de mecânica aparece.
+    // Painel fechado: nenhuma seção de mecânica aparece. Info e
+    // barra de abas nunca somem (v2.65.1: janela bege em branco).
+    const recursos = el.querySelector(".hud-recursos");
+    if (recursos) recursos.hidden = false;
+    const barra = el.querySelector(".hud-barra-abas");
+    if (barra) barra.hidden = false;
     if (!aberto) {
       for (const secao of el.querySelectorAll("section")) {
         if (!secao.classList.contains("hud-recursos")) secao.hidden = true;
@@ -2028,7 +2064,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         if (h2 && !h2.dataset.hudRotuloOriginal) {
           h2.dataset.hudRotuloOriginal = h2.textContent;
         }
-        if (h2) h2.firstChild.textContent = rotulo;
+        if (h2?.firstChild) h2.firstChild.textContent = rotulo;
       }
     }
     this._montarFavoritosTopoHud(busca);
@@ -2144,10 +2180,16 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           acao: no.dataset.action, dataset: no.dataset, secao: classeSecao, custos
         });
         no.dataset.hudAba = abaBotao ?? "";
-        if (abaBotao === null) passa = false;
+        // v2.65.1 — Esconder tudo só com o layout compacto aplicado
+        // e nunca os controles da info (descansar/recursos extras):
+        // sem a classe, vale o comportamento v2.64.2 (visível).
+        const compacto = el.classList?.contains("hud-layout-compacto");
+        const naInfo = secao.classList?.contains("hud-recursos");
+        if (!compacto || naInfo) passa = busca ? passa : true;
+        else if (abaBotao === null) passa = false;
         else if (passa && filtrando) passa = abaBotao === filtro || abaBotao === "todas";
         else if (passa && !busca && !this._atributoHud) passa = false;
-        if (this._atributoHud && !busca) passa = false;
+        if (compacto && !naInfo && this._atributoHud && !busca) passa = false;
         // v2.65.0 — busca sem duplicados (mesma ação em duas
         // seções/grupos aparece uma vez; identidade por chave).
         if (passa && busca) {
