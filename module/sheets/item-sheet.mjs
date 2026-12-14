@@ -86,6 +86,31 @@ export function resumoAptidao(textoCompleto) {
   return resumo.trim() || t.slice(0, 320).trim();
 }
 
+
+/** v2.63.3 — Descrição completa só se acrescentar informação ao
+ * resumo (print Diligente: resumo e completa iguais). Normaliza
+ * (sem acento/pontuação/HTML) e esconde quando a completa é igual,
+ * subconjunto ou quase o mesmo conteúdo do resumo; completa bem
+ * mais longa sempre aparece. Vale aptidão/poder/item. */
+export function descricaoAcrescenta(resumo, completa) {
+  const norm = (t) => texto(t).replace(/<[^>]*>/g, " ").normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase()
+    .replace(/[^a-z0-9+]+/g, " ").trim();
+  const r = norm(resumo), c = norm(completa);
+  if (!c) return false;
+  if (!r) return true;
+  if (c === r || r.includes(c)) return false;
+  // Resumo curado é paráfrase: completa de tamanho parecido com o
+  // resumo é o mesmo conteúdo reescrito, não informação nova.
+  if (c.length <= r.length * 1.3) return false;
+  if (c.length > r.length * 1.6) return true;
+  const tokensR = new Set(r.split(" ").filter((w) => w.length > 2));
+  const tokensC = [...new Set(c.split(" ").filter((w) => w.length > 2))];
+  if (!tokensC.length) return false;
+  const contidos = tokensC.filter((w) => tokensR.has(w)).length;
+  return contidos / tokensC.length < 0.6;
+}
+
 /** v2.54.0 — Ficha refinada de poderes (mesma linguagem da aptidão
  * v2.48.0): resumo em destaque, chips, linha de execução, gate
  * ✓/✗/? sem bloquear, efeitos agrupados por estado. PP e página
@@ -776,7 +801,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       const completa = (SUBTIPOS_PODER.includes(subtipo) && ficha.catalogo
         ? ficha.descricaoCatalogo || texto(sys.descricao)
         : texto(sys.descricao) || ficha.descricaoCatalogo) || "";
-      return ficha.resumo && completa !== ficha.resumo ? completa : "";
+      return descricaoAcrescenta(ficha.resumo, completa) ? completa : "";
     })(),
     editavel,
     // Jogar = leitura limpa; Editar = campos. Sem ator (compêndio/
@@ -886,7 +911,7 @@ export function contextoEfeitoRestrito(efeito, { actor = null, origemTipo = "hij
     descricaoExibicao: [efeito?.descricao ?? "", efeito?.evolucao ? `Evolução: ${efeito.evolucao}` : ""].filter(Boolean).join("\n\n"),
     descricaoCompleta: (() => {
       const completa = [efeito?.descricao ?? "", efeito?.evolucao ? `Evolução: ${efeito.evolucao}` : ""].filter(Boolean).join("\n\n");
-      return ficha.resumo && completa !== ficha.resumo ? completa : "";
+      return descricaoAcrescenta(ficha.resumo, completa) ? completa : "";
     })(),
     editavel: false,
     modoEditar: false,

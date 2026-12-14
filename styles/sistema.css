@@ -5579,3 +5579,17 @@
 .shinobi-no-sho.combat-hud .hud-alvo-reticulo { color: #ffb066; font-size: 1.2em; line-height: 1; }
 .shinobi-no-sho.combat-hud .hud-favorito { flex: 1 1 auto; height: auto; }
 .shinobi-no-sho.combat-hud .hud-favorito-remover { flex: none; }
+
+/* v2.63.3 — ficha de edição do poder: material claro do item,
+   sem lista escura enorme; acima do nível recolhível/esmaecido. */
+.shinobi-editar-poder { background: #f3ead6; color: #2e2118; padding: 10px 12px; border-radius: 6px; max-height: 70vh; overflow-y: auto; }
+.shinobi-editar-poder .poder-editar-cabecalho { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 2px solid #8a3324; margin-bottom: 8px; }
+.shinobi-editar-poder .poder-editar-cabecalho strong { font-size: 1.25em; flex: 1 1 auto; }
+.shinobi-editar-poder .poder-editar-cabecalho input[name="nivel"] { width: 4em; }
+.shinobi-editar-poder .poder-escolha-contador { font-weight: bold; margin: 4px 0 8px; }
+.shinobi-editar-poder .poder-efeito-opcao { display: flex; align-items: center; gap: 8px; padding: 5px 8px; margin: 3px 0; background: #fffaf0; border: 1px solid #d8c9a8; border-radius: 4px; cursor: pointer; }
+.shinobi-editar-poder .poder-efeito-nome { flex: 1 1 auto; }
+.shinobi-editar-poder .poder-efeito-meta { color: #6b543a; white-space: nowrap; }
+.shinobi-editar-poder .poder-efeito-opcao.acima { opacity: .55; cursor: default; }
+.shinobi-editar-poder details.poder-acima { margin-top: 10px; }
+.shinobi-editar-poder details.poder-acima summary { cursor: pointer; font-weight: bold; color: #6b543a; padding: 4px 0; }

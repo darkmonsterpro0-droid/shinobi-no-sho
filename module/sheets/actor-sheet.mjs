@@ -1331,21 +1331,24 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // comum de Manobra (LB p. 70) E efeito do hijutsu Samurai — como
     // item aparece em Manobra; como efeito, em Clã/Hijutsu.
     const ESPECIAIS_TENSAI = new Set(["presaDePrata", "vontadeDoFogo", "maximizar"]);
-    const ORDEM_GRUPOS_APTIDOES = ["Combate", "Manobra", "Técnicas", "Shinobi", "Gerais", "Restritas", "Especiais"];
+    const ORDEM_GRUPOS_APTIDOES = ["Combate", "Manobra", "Técnicas", "Shinobi", "Gerais", "Especiais"];
     const gruposAptidoes = ORDEM_GRUPOS_APTIDOES.map((categoria) => ({ categoria, aptidoes: [] }));
     const grupoPorCategoria = new Map(gruposAptidoes.map((g) => [g.categoria, g]));
     for (const a of context.aptidoes) {
       const categoria = a.detalhe?.categoria
         || (a.item.system?.restrita ? "Clã/Hijutsu" : a.item.system?.categoriaLegada || "");
-      // v2.63.2 — Restrita possuída tem grupo próprio "Restritas"
-      // (só o que possui; catálogo do clã continua fora — v2.45.1).
-      // Em Gerais ela se passava por aptidão comum (Byakugan).
-      grupoPorCategoria.get(categoria === "Clã/Hijutsu" || a.item.system?.restrita ? "Restritas" : categoria)?.aptidoes.push(a);
+      // v2.63.3 — Ricardo: sem seção "Restritas" na ficha. A aptidão
+      // restrita possuída não é listada (posse/benefício/HUD intactos,
+      // gerenciável pelo item/HUD); nada é apagado.
+      if (categoria === "Clã/Hijutsu" || a.item.system?.restrita) continue;
+      grupoPorCategoria.get(categoria)?.aptidoes.push(a);
     }
     for (const grupo of context.aptidoesClaHijutsu ?? []) {
       for (const e of grupo.efeitos) {
         const entrada = { efeito: { ...e, descricaoBreve: descricaoBreve(e.descricao ?? "") }, origem: grupo.origem, tipo: grupo.tipo, nivel: grupo.nivel, acima: e.acima ?? false };
-        grupoPorCategoria.get(ESPECIAIS_TENSAI.has(e.id) ? "Especiais" : "Restritas")?.aptidoes.push(entrada);
+        // v2.63.3 — efeito restrito do clã/hijutsu também fora da
+        // lista (só Especiais do Tensai seguem); benefício/HUD intactos.
+        if (ESPECIAIS_TENSAI.has(e.id)) grupoPorCategoria.get("Especiais")?.aptidoes.push(entrada);
       }
     }
     context.gruposAptidoes = gruposAptidoes.filter((g) => g.aptidoes.length > 0);

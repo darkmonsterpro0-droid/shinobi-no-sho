@@ -1,6 +1,27 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.63.2 — correções do teste ao vivo da v2.63.0 (módulo v1.4.0)
+**Versão:** 2.63.3 — sem seção Restritas; só Poderes (módulo v1.4.0)
+
+### v2.63.3 — sem seção Restritas; só Poderes
+- Ricardo (prints RESTRITAS e PODERES COMUNS): "retire isto tbm, e
+  deixe so poderes no outro". Grupo/seção "Restritas" fora da aba
+  Aptidões — aptidão/efeito restrito possuído não é listado, sem
+  apagar nada: posse, benefício e HUD intactos, gerenciável pelo
+  item/HUD. Especiais do Tensai seguem listadas.
+- "Poderes Comuns" vira só "Poderes" na aba Poderes & Jutsus.
+- Descrição completa só aparece se acrescentar informação ao
+  resumo (igual/subconjunto/quase igual some — print Diligente),
+  em aptidão/poder/item.
+- Ficha de edição do poder própria (print Doton Editar): material
+  claro do item, nome + nível comprado editável + Evoluir +1 no
+  topo, contador X/N, efeitos escolhíveis agora em cartões claros
+  (Nv · Chakra) e acima do nível recolhível/esmaecido — sem lista
+  escura enorme; salvar/cancelar e escolha estruturada intactos.
+- Teste em 5 passos: (1) Uchiha com Sharingan — aba Aptidões sem
+  seção Restritas; (2) benefício/HUD do Sharingan intactos;
+  (3) aba Poderes & Jutsus — título "Poderes"; (4) arrastar aptidão
+  restrita do compêndio — entra sem aparecer na lista; (5) Tensai —
+  Especiais continuam visíveis.
 
 ### v2.63.2 — correções do teste ao vivo da v2.63.0 (local, sem publicar)
 - Rodapé Principal/HUD: arte só na faixa inferior/rolando com o

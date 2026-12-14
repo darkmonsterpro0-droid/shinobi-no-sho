@@ -35,25 +35,31 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
       const desbloqueada = (e.nivel ?? 1) <= nivelAtual;
       return `<li data-tecnica-nivel="${e.nivel ?? 1}"><span data-tecnica-marca>${desbloqueada ? "✓" : "·"}</span> <strong>${e.nome}</strong> — Nv ${e.nivel}<span data-tecnica-bloqueada>${desbloqueada ? "" : ` (${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")})`}</span></li>`;
     }).join("");
-    corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderTecnicasNota")}</p><ul>${linhas}</ul>`;
+    corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderTecnicasNota")}</p><div data-grupo-agora>${linhas}</div>`;
   } else {
     const escolhidos = new Set((grupo?.efeitos ?? []).map((e) => e.system?.efeitoId ?? ""));
-    const linhas = efeitosEscolhiveisPoderComum(poderId).map((e) => {
+    const opcoes = efeitosEscolhiveisPoderComum(poderId).map((e) => {
       const acima = (e.nivel ?? 1) > nivelAtual;
-      return `
-      <label class="poder-efeito-opcao" data-efeito-nivel="${e.nivel ?? 1}">
+      return { acima, html: `
+      <label class="poder-efeito-opcao${acima ? " acima" : ""}" data-efeito-nivel="${e.nivel ?? 1}">
         <input type="checkbox" name="efeito-${e.id}" ${escolhidos.has(e.id) ? "checked" : ""} ${acima ? "disabled" : ""} />
-        <span><strong>${e.nome}</strong> — Nv ${e.nivel}${typeof e.custo === "number" ? ` · ${e.custo} Chakra` : ""}${acima ? ` (${game.i18n.localize("SHINOBI.PoderEfeitoAcima")})` : ""}</span>
-      </label>`;
-    }).join("");
+        <span class="poder-efeito-nome"><strong>${e.nome}</strong></span>
+        <span class="poder-efeito-meta">Nv ${e.nivel}${typeof e.custo === "number" ? ` · ${e.custo} Chakra` : ""}</span>
+      </label>` };
+    });
+    const linhas = `<div data-grupo-agora>${opcoes.filter((o) => !o.acima).map((o) => o.html).join("")}</div>`
+      + `<details class="poder-acima"><summary data-resumo-acima>Acima do nível (${opcoes.filter((o) => o.acima).length})</summary><div data-grupo-acima>${opcoes.filter((o) => o.acima).map((o) => o.html).join("")}</div></details>`;
     const marcadosIniciais = efeitosEscolhiveisPoderComum(poderId).filter((e) => escolhidos.has(e.id) && (e.nivel ?? 1) <= nivelAtual).length;
     corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderEditarNota")}</p>`
       + `<p class="poder-escolha-contador" data-contador-escolha aria-live="polite">${marcadosIniciais} de ${nivelAtual} escolha(s)</p>${linhas}`;
   }
   const resultado = await foundry.applications.api.DialogV2.prompt({
     window: { title: `${nomePoder} — ${game.i18n.localize("SHINOBI.PoderEditar")}` },
-    content: `<form>${corpo}
-        <p><label>${game.i18n.localize("SHINOBI.NivelPoder")} <input type="number" name="nivel" min="1" max="10" step="1" value="${nivelAtual}" /></label></p></form>`,
+    content: `<form class="shinobi-editar-poder">
+        <header class="poder-editar-cabecalho"><strong>${nomePoder}</strong>
+          <label>${game.i18n.localize("SHINOBI.NivelPoder")} <input type="number" name="nivel" min="1" max="10" step="1" value="${nivelAtual}" /></label>
+          <button type="button" data-evoluir>Evoluir +1</button>
+        </header>${corpo}</form>`,
     modal: true,
     rejectClose: false,
     ok: { label: game.i18n.localize("SHINOBI.Salvar") },
@@ -66,11 +72,19 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
       const atualizar = () => {
         const nivel = Math.max(1, Math.min(10, Number(campoNivel?.value) || nivelAtual));
         let marcados = 0;
+        const grupoAgora = raiz.querySelector("[data-grupo-agora]");
+        const grupoAcima = raiz.querySelector("[data-grupo-acima]");
+        let totalAcima = 0;
         for (const opcao of raiz.querySelectorAll("[data-efeito-nivel]")) {
           const caixa = opcao.querySelector('input[type="checkbox"]');
           const acima = Number(opcao.dataset.efeitoNivel) > nivel;
+          opcao.classList?.toggle("acima", acima);
+          if (acima) totalAcima++;
+          (acima ? grupoAcima : grupoAgora)?.appendChild(opcao);
           if (caixa) { caixa.disabled = acima; if (acima) caixa.checked = false; if (caixa.checked) marcados++; }
         }
+        const resumoAcima = raiz.querySelector("[data-resumo-acima]");
+        if (resumoAcima) resumoAcima.textContent = `Acima do nível (${totalAcima})`;
         const contador = raiz.querySelector("[data-contador-escolha]");
         if (contador) contador.textContent = `${marcados} de ${nivel} escolha(s)${marcados < nivel ? " — escolha pendente" : marcados > nivel ? " — excedente, confirme com o mestre" : ""}`;
         for (const linha of raiz.querySelectorAll("[data-tecnica-nivel]")) {
@@ -81,6 +95,10 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
           if (bloqueada) bloqueada.textContent = desbloqueada ? "" : ` (${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")})`;
         }
       };
+      raiz.querySelector("[data-evoluir]")?.addEventListener("click", () => {
+        if (campoNivel) campoNivel.value = Math.min(10, (Number(campoNivel.value) || nivelAtual) + 1);
+        atualizar();
+      });
       campoNivel?.addEventListener("input", atualizar);
       raiz.addEventListener("change", atualizar);
       atualizar();
