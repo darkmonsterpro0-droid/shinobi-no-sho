@@ -5954,3 +5954,18 @@
 .shinobi-no-sho.combat-hud .hud-basicas .hud-favorito-estrela,.shinobi-no-sho.combat-hud .hud-rolagem-grade .hud-favorito-estrela{width:32px;height:32px;justify-self:stretch}
 .shinobi-no-sho.combat-hud .hud-painel-rolavel .item:has(> .hud-favorito-estrela){flex-wrap:nowrap}
 .shinobi-no-sho.combat-hud .hud-painel-rolavel .item:has(> .hud-favorito-estrela)>.item-nome,.shinobi-no-sho.combat-hud .hud-painel-rolavel .item:has(> .hud-favorito-estrela)>select{min-width:0}
+
+/* v2.72.0 — sem separacoes no HUD (pedido Ricardo: tirar
+   Acoes/Fintas/Outros etc.). Causa: h2/h3/h4/summary dos
+   templates + JS renomeando secoes da Padrao, criando secao
+   Fintas e h2 Favoritos + h2 sticky. Cabecalhos ficam no DOM
+   (grupo h3 e fonte do custo das manobras; aria-labels das
+   secoes seguem p/ leitor de tela), mas nada separa visualmente:
+   lista continua, sem caixa/borda/margem de secao. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section h2,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section h3,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section h4,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-favoritos-topo h2{display:none}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-rolagem-grupo>summary,.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .condicoes-completa>summary{display:none}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section{border:none;background:none;box-shadow:none;margin:0;padding:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{gap:4px 10px;scroll-padding-top:0}

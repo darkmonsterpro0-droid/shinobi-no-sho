@@ -524,13 +524,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     return "padrao";
   }
 
-  /** v2.65.0 — Seção da aba Padrão: Ataques/Poderes/Fintas/Outros. */
-  static secaoPadraoHud({ acao = "", secao = "" } = {}) {
-    if (acao === "fintar") return "Fintas";
-    if (secao === "hud-ataques" || ["atacarCC", "atacarCD"].includes(acao)) return "Ataques";
-    if (secao === "hud-jutsus") return "Poderes";
-    return "Outros";
-  }
 
   /**
    * v2.62.0 — Controles que NÃO são ação de turno (marcadores,
@@ -2160,26 +2153,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       for (const extra of nos) if (extra !== manter) extra.remove();
       if (destino && manter && manter.parentElement !== destino) destino.appendChild(manter);
     }
-    // Fintas: bloco próprio (manobra única, v2.68.0) — move o
-    // [data-fintar-bloco] p/ seção Fintas; re-render da parte
-    // manobras recria o bloco e a cópia antiga sai.
-    const manobras = el.querySelector(".hud-manobras");
-    const blocoFintar = manobras?.querySelector("[data-fintar-bloco]") ?? null;
-    if (blocoFintar) {
-      let sec = conteudo.querySelector(".hud-fintas");
-      if (!sec) {
-        sec = document.createElement("section");
-        sec.className = "hud-fintas";
-        sec.setAttribute("aria-label", "Fintas");
-        const h2 = document.createElement("h2");
-        h2.textContent = "Fintas";
-        sec.appendChild(h2);
-        manobras.before(sec);
-      }
-      const antigo = sec.querySelector("[data-fintar-bloco]");
-      if (antigo && antigo !== blocoFintar) antigo.remove();
-      sec.appendChild(blocoFintar);
-    }
+    // v2.72.0 — sem separacoes: Fintar fica junto das demais
+    // manobras, sem secao Fintas propria.
+
   }
 
   /** v2.67.0 refino 9/10 — altura adaptativa sem setPosition por
@@ -2299,18 +2275,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         if (!secao.classList.contains("hud-recursos")) secao.hidden = true;
       }
     }
-    // Padrão: rótulos Ataques/Poderes/Outros (Fintas já é seção).
-    if (this._abaHud === "padrao" && !busca) {
-      const rotulos = { "hud-ataques": "Ataques", "hud-jutsus": "Poderes",
-        "hud-manobras": "Outros", "hud-aptidoes": "Outros" };
-      for (const [classe, rotulo] of Object.entries(rotulos)) {
-        const h2 = el.querySelector(`.${classe} > h2`);
-        if (h2 && !h2.dataset.hudRotuloOriginal) {
-          h2.dataset.hudRotuloOriginal = h2.textContent;
-        }
-        if (h2?.firstChild) h2.firstChild.textContent = rotulo;
-      }
-    }
+    // v2.72.0 — sem separacoes: nenhum rotulo de secao na aba.
     this._montarFavoritosTopoHud(busca);
   }
 
@@ -2331,9 +2296,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     topo.replaceChildren();
     topo.hidden = !visiveis.length;
     if (!visiveis.length) return;
-    const h2 = document.createElement("h2");
-    h2.textContent = "★ Favoritos";
-    topo.appendChild(h2);
+    // v2.72.0 — favoritos sobem sem rotulo de separacao.
     const grade = document.createElement("div");
     grade.className = "hud-favoritos-grade";
     topo.appendChild(grade);

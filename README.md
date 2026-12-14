@@ -1,5 +1,32 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.72.0 — HUD sem separações
+
+Teste primeiro (`test-v2720.mjs`: 9 falhas antes, 15/15 depois).
+Causa pesquisada: separações visíveis vinham de h2/h3/h4/summary
+dos templates, do JS renomeando seções da Padrão para
+Ataques/Poderes/Outros, criando seção Fintas e h2 Favoritos, e
+do h2 sticky no painel.
+
+- Fora toda separação visual do painel: sem Ações/Fintas/Outros/
+  Ataques/Poderes/Favoritos etc., sem caixa/borda/margem de seção;
+  lista contínua nas abas por tipo de ação.
+- Favoritos continuam subindo ao topo, sem rótulo; Fintar fica
+  junto das demais manobras, sem seção própria.
+- Cabeçalhos ficam no DOM invisíveis: grupo interno segue fonte
+  do custo das manobras e aria-labels seguem p/ leitor de tela.
+  Summary de Efeitos do poder continua (é controle, não separação).
+- Mantidos: base 840x240 expande p/ cima, esquerda sem barras/sem
+  rolar, lados alinhados, modos toggle, sem contar ações, sem
+  lembretes, Ataque Furtivo fora. Módulo 1.4.0.
+
+- Teste em 5 passos: 1) Padrão — nenhum rótulo Ataques/Fintas/
+  Outros, lista contínua. 2) Favoritar ataque — sobe ao topo sem
+  título Favoritos e sem duplicar. 3) Modos/Equipamentos — sem
+  cabeçalho de seção. 4) Atributo à esquerda — rolagens sem
+  separação Atributos/Perícias/Sociais. 5) Buscar "fintar" —
+  acha Fintar; limpar restaura a aba.
+
 ## v2.71.0 — ditado HUD (resumido por arma, aba Equipamentos)
 
 Teste primeiro (`test-v2710.mjs`: 29 falhas antes, depois ver
