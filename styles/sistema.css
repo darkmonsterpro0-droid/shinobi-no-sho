@@ -5766,3 +5766,21 @@
 @media (prefers-reduced-motion: reduce) {
   .shinobi-no-sho.combat-hud.hud-layout-compacto * { transition: none !important; animation: none !important; }
 }
+
+/* v2.65.3 — rodapé conectado: arte e texto na mesma faixa.
+   Causa do desconexo: arte no fundo do contêiner (bottom 30px)
+   + padding-bottom 30px + véu só na linha de texto = duas faixas. */
+.shinobi-no-sho.sheet .principal-criacao {
+  min-height: 0;
+  padding: 0;
+  background: none;
+}
+.shinobi-no-sho.sheet .principal-criacao .rodape-faixa {
+  min-height: 44px;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 0;
+  background:
+    linear-gradient(rgba(248,240,220,0.78), rgba(248,240,220,0.62)),
+    url("../assets/design/faixa-rodape.webp") center / cover no-repeat;
+}

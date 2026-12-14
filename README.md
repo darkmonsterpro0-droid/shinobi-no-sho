@@ -1,6 +1,11 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.65.2 — causa do HUD em branco confirmada e corrigida (módulo v1.4.0)
+**Versão:** 2.65.3 — rodapé da ficha conectado (módulo v1.4.0)
+
+### v2.65.3 — rodapé desconexo
+- Teste primeiro reproduziu (arte fora da linha de texto), pesquisa na cascata CSS confirmou a causa: arte no fundo do contêiner + padding-bottom de 30px + véu só no texto criava duas faixas separadas.
+- Correção: arte e texto na mesma faixa (`.rodape-faixa` com véu sobre a foto), sem faixa vazia embaixo.
+- Teste em 5 passos: 1) abrir Principal; 2) rodapé Estudante/Recuperação sobre a arte; 3) sem faixa separada; 4) texto legível; 5) Principal sem rolar.
 
 ### v2.65.2 — HUD em branco: causa era o contêiner escondido
 - Teste hostil primeiro (pipeline fiel ApplicationV2: frame +
