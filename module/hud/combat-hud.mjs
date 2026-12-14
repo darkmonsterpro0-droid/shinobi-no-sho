@@ -1213,7 +1213,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const ator = token?.actor ?? null;
     if (controlled && ator instanceof ShinobiActor) {
       if (CombatHud.dispensadoPara === ator.id) return;
-      if (CombatHud.instance?.actor?.id === ator.id) return;
+      if (CombatHud.instance?.actor?.uuid && CombatHud.instance.actor.uuid === ator.uuid) return;
       await CombatHud.show(ator, { token });
       return;
     }
@@ -1237,8 +1237,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   setActor(actor, token = null) {
     // v2.58.0 — busca é do personagem exibido: trocar de ator limpa.
-    if ((actor?.id ?? null) !== (this.actor?.id ?? null)) this._buscaHud = "";
-    const trocouAtor = (actor?.id ?? null) !== (this.actor?.id ?? null);
+    const chaveAtor = (a) => a?.uuid ?? a?.id ?? null;
+    if (chaveAtor(actor) !== chaveAtor(this.actor)) this._buscaHud = "";
+    const trocouAtor = chaveAtor(actor) !== chaveAtor(this.actor);
     this.actor = actor ?? null;
     if (trocouAtor) this._carregarEstado();
     // v2.43.2 — token dono do HUD, para fechar quando ator/token é
@@ -1766,9 +1767,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         const linha = no.closest?.("li, .item");
         let passa = true;
         if (busca) {
-          const contexto = [tituloSecao, tituloGrupo, linha?.textContent ?? "",
-            (no.textContent ?? "").replace(textoSemCusto, ""), no.title ?? "",
-            no.getAttribute?.("aria-label") ?? ""].join(" ");
+          // v2.63.2 — busca só no nome da ação/item: título de
+          // seção/grupo, tooltip e texto vizinho faziam "bunshin"
+          // casar manobras genéricas.
+          const nomeLinha = linha?.querySelector?.(".item-nome")?.textContent ?? "";
+          const contexto = [nomeLinha,
+            (no.textContent ?? "").replace(textoSemCusto, "")].join(" ");
           passa = CombatHud.correspondeBuscaHud(contexto, busca);
         }
         let semCusto = false;
@@ -1815,7 +1819,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           .filter((b) => !b.dataset.hudDestaque);
         linha.hidden = dentro.length
           ? dentro.every((b) => b.hidden)
-          : !!busca && !CombatHud.correspondeBuscaHud(`${tituloSecao} ${linha.textContent ?? ""}`, busca);
+          : !!busca && !CombatHud.correspondeBuscaHud(linha.querySelector?.(".item-nome")?.textContent ?? linha.textContent ?? "", busca);
       }
       for (const detalhes of secao.querySelectorAll("details")) {
         if (!ativo) {
@@ -1833,6 +1837,18 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         detalhes.open = [...detalhes.querySelectorAll("button[data-action]")]
           .some((b) => !b.hidden && !b.dataset.hudDestaque
             && (!!busca || !CombatHud.ACOES_SEM_FILTRO_HUD.has(b.dataset.action)));
+      }
+      // v2.63.2 — títulos h4 das manobras somem sem resultado até o
+      // próximo h4/h3 (busca "bunshin" deixava todos os títulos).
+      for (const titulo of secao.querySelectorAll("h4")) {
+        if (!ativo) { titulo.hidden = false; continue; }
+        let algum = false;
+        for (let irmao = titulo.nextElementSibling;
+          irmao && !["H3", "H4"].includes(irmao.tagName); irmao = irmao.nextElementSibling) {
+          if (irmao.matches?.("button[data-action]:not([hidden])")
+            || irmao.querySelector?.("button[data-action]:not([hidden])")) { algum = true; break; }
+        }
+        titulo.hidden = !algum;
       }
       // Grupos (h3): título some sem resultado até o próximo h3;
       // irmãos recolhidos de Manobras reaparecem p/ busca/filtro.
@@ -2218,6 +2234,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.temDiligente = temApt("diligente");
     context.temMobilidade = temApt("mobilidade");
     context.iniciativaBonus = sys?.derivados?.iniciativaBonus ?? 0;
+    { const c = sys?.derivados?.iniciativaComposicao;
+      context.iniciativaComposicao = c ? `Agilidade ${c.agilidade} + Prontidão ${c.prontidao}`
+        + (c.acelerado ? ` + Acelerado ${c.acelerado}` : "")
+        + (c.diligente ? ` + Diligente ${c.diligente}` : "")
+        + (c.surdo ? ` + Surdo ${c.surdo}` : "") : ""; }
     }
     if (querParte("armasFogo")) {
     // v1.2.0 — Armas de Fogo (GAS p. 56–58): só as armas do personagem,
@@ -2819,7 +2840,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // defesa do fluxo (o modo é consumido e a penalidade ligada no
       // anúncio); os dados da arma vão como no Golpear normal.
       const acaoCompletaInv = !!this.element?.querySelector("[data-machado-acao-completa]")?.checked;
-      await actor.rollInvestida({ manobra: "ataque", danoArma, danoBase: forma ? forma.danoBase : null, flanqueando, camuflagem: cam.camuflagem, label, desarmado: !arma, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", armaNome: arma ? arma.name : "", tipoDano: forma?.tipoDano ?? "", acaoCompleta: acaoCompletaInv, distancia: cam.distanciaM });
+      await actor.rollInvestida({ manobra: "ataque", danoArma, danoBase: forma ? forma.danoBase : null, flanqueando, camuflagem: cam.camuflagem, label, desarmado: !arma, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", armaNome: arma ? arma.name : "", tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, acaoCompleta: acaoCompletaInv, distancia: cam.distanciaM });
       this.modoInvestida = null;
       this.penalidadeInvestida = true;
       this.render({ parts: ["acoes", "ataques", "manobras", "poderes"] });
@@ -2834,10 +2855,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // rolar, LB p. 256); sem alvo, o fluxo atual continua igual.
     const alvoCC = this._alvoMarcado();
     if (alvoCC) {
-      await actor.iniciarFluxoAtaqueDefesa("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, acaoCompleta, defensor: alvoCC, flanqueando });
+      await actor.iniciarFluxoAtaqueDefesa("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, acaoCompleta, defensor: alvoCC, flanqueando });
       return;
     }
-    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, acaoCompleta });
+    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, acaoCompleta });
   }
 
   /**

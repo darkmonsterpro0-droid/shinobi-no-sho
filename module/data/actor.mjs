@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, hijutsuIdPorNome, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, hijutsuIdPorNome, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId } from "../config.mjs";
 
 const fields = foundry.data.fields;
 
@@ -666,6 +666,18 @@ export class ShinobiData extends BaseActorData {
     const agiBase = (modoChouAtivo && !baikaAtivo) ? 2 * nivelBaikaNinpou : at("agi");
     const agiDeslocamento = portaoAberto ? (agiBase + portaoAberto.agi) * 2 : agiBase;
     const bonusIniciativaHachimon = portaoAberto ? (portaoAberto.condicao === "superAcelerado" ? 4 : 2) : 0;
+    // v2.63.2 — Acelerado/Super Acelerado da CONDIÇÃO (toggle do HUD,
+    // Token HUD) também entra na iniciativa (+2/+4, LB p. 275–278);
+    // antes só o modo Hachimon somava e o toggle manual não fazia
+    // nada no número. max() com o Hachimon: ele já marca a condição,
+    // somar dobraria. Surdo −3 idem (condição promete, número cumpre).
+    const statusesCondicao = new Set([...(this.parent?.effects ?? [])]
+      .filter((e) => !e.disabled).flatMap((e) => [...(e.statuses ?? [])]));
+    const bonusIniciativaCondicao = statusesCondicao.has("sns-superAcelerado") ? 4
+      : statusesCondicao.has("sns-acelerado") ? 2 : 0;
+    const bonusIniciativaAcelerado = Math.max(bonusIniciativaHachimon, bonusIniciativaCondicao);
+    const penalidadeIniciativaSurdo = statusesCondicao.has("sns-surdo") ? -3 : 0;
+    const prontidaoIniciativa = this.pericias?.prontidao?.valor ?? 0;
     // v2.22.0 — Deslocamento com o modificador de tamanho (LB p. 272;
     // o modificador não pode reduzir a movimentação a menos de 1 m) e
     // sem a penalidade da Resiliência quando o Modo Chou está ativo
@@ -675,8 +687,15 @@ export class ShinobiData extends BaseActorData {
       deslocamento,
       // v2.59.0 — Diligente (+3) entra no bônus derivado: tracker,
       // HUD e ficha leem o mesmo número (identidade por aptidaoId).
-      iniciativaBonus: at("agi") + (this.pericias?.prontidao?.valor ?? 0) + bonusIniciativaHachimon
-        + (itensAtor.some((i) => i.type === "talento" && i.system?.aptidaoId === "diligente") ? 3 : 0),
+      iniciativaBonus: at("agi") + prontidaoIniciativa + bonusIniciativaAcelerado
+        + penalidadeIniciativaSurdo
+        + (temAptidaoId(itensAtor, "diligente") ? 3 : 0),
+      // v2.63.2 — composição p/ subclasses corrigirem o delta quando
+      // zeram/recalculam perícias (iniciativa fantasma +3).
+      iniciativaProntidaoUsada: prontidaoIniciativa,
+      iniciativaComposicao: { agilidade: at("agi"), prontidao: prontidaoIniciativa,
+        acelerado: bonusIniciativaAcelerado, surdo: penalidadeIniciativaSurdo,
+        diligente: temAptidaoId(itensAtor, "diligente") ? 3 : 0 },
       limitePoderPericia: limite,
       maxAtributo: nc,
       atributoMinimo: pontos.atributoMinimo,
@@ -824,6 +843,11 @@ export class InvocacaoData extends ShinobiData {
       if (!listaEspecie.has(p.id)) per.peritoBonus = 0;
       per.precisao = per.valor + (per.peritoBonus ?? 0);
     }
+    // v2.63.2 — perícias recalculadas acima: iniciativa acompanha a
+    // Prontidão exibida (sem o +3 fantasma da fórmula do shinobi).
+    this.derivados.iniciativaBonus += (this.pericias?.prontidao?.valor ?? 0)
+      - (this.derivados.iniciativaProntidaoUsada ?? 0);
+    this.derivados.iniciativaProntidaoUsada = this.pericias?.prontidao?.valor ?? 0;
     // Dano corpo-a-corpo da invocação (LB p. 227) e validação de tamanho.
     // v2.22.0 — O dano usa a Força efetiva (com o bônus permanente de
     // tamanho); o bônus de Força do tamanho vale para o dano (o livro
@@ -973,5 +997,10 @@ export class MarioneteData extends ShinobiData {
     // v2.22.0 — O deslocamento da ficha (resumo de Combate) é o da
     // marionete, com o modificador de tamanho (LB p. 272).
     this.derivados.deslocamento = deslocamentoMarioneteTamanho;
+    // v2.63.2 — perícias zeradas acima: iniciativa sem Prontidão
+    // fantasma (marionete mostrava Prontidão 0 e iniciativa +3).
+    this.derivados.iniciativaBonus += (this.pericias?.prontidao?.valor ?? 0)
+      - (this.derivados.iniciativaProntidaoUsada ?? 0);
+    this.derivados.iniciativaProntidaoUsada = this.pericias?.prontidao?.valor ?? 0;
   }
 }

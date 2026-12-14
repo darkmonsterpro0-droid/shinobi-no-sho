@@ -53,3 +53,19 @@ export async function abrirDialogoUsoPoder({ titulo, minimo = 1, comprado = 10, 
   if (!resultado) return null;
   return Math.max(minimo, Math.min(teto, Number(resultado.nivelUsado) || inicial));
 }
+
+/** v2.63.2 — Diálogo de uso simples (jutsu básico/manual, ex.:
+ * Bunshin): confirma custo/execução antes de gastar; cancelar não
+ * gasta nada. Shift+clique (semDialogoUso) continua direto. */
+export async function abrirDialogoUsoSimples({ titulo, linhas = [] } = {}) {
+  const itens = linhas.filter(Boolean)
+    .map((l) => `<li>${escaparHtml(l)}</li>`).join("");
+  const resultado = await foundry.applications.api.DialogV2.prompt({
+    window: { title: `${titulo} — usar` },
+    content: `<form><ul data-preview-uso>${itens}</ul></form>`,
+    modal: true,
+    rejectClose: false,
+    ok: { label: "Usar" }
+  }).catch(() => null);
+  return resultado !== null && resultado !== undefined;
+}

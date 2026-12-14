@@ -8,6 +8,6 @@
   {{/if}}
   {{!-- v2.23.0 — o botão de rolar Iniciativa vivia na aba Combate da ficha (removida); rolar fica aqui, junto da exibição do bônus (LB p. 253). --}}
   {{!-- v2.59.0 — alvo T visível (nativo; extras só em área) --}}
-  <p class="hud-turno-linha hud-alvo">{{#if alvoAtual}}{{#if alvoAtual.img}}<img class="hud-alvo-img" src="{{alvoAtual.img}}" alt="">{{/if}}{{localize "SHINOBI.Hud.AlvoAtual"}}: <strong>{{alvoAtual.nome}}</strong>{{#if alvoAtual.extras}} (+{{alvoAtual.extras}}){{/if}}{{else}}{{localize "SHINOBI.Hud.SemAlvo"}}{{/if}}</p>
-  <p class="hud-turno-linha">{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{iniciativaBonus}} <button type="button" data-action="rollIniciativa">{{localize "SHINOBI.RolarIniciativa"}}</button></p>
+  <p class="hud-turno-linha hud-alvo">{{#if alvoAtual}}<span class="hud-alvo-reticulo" aria-hidden="true">◎</span>{{#if alvoAtual.img}}<img class="hud-alvo-img" src="{{alvoAtual.img}}" alt="">{{/if}}{{localize "SHINOBI.Hud.AlvoAtual"}}: <strong>{{alvoAtual.nome}}</strong>{{#if alvoAtual.extras}} (+{{alvoAtual.extras}}){{/if}}{{else}}{{localize "SHINOBI.Hud.SemAlvo"}}{{/if}}</p>
+  <p class="hud-turno-linha">{{localize "SHINOBI.Iniciativa"}}: 1d8 + {{iniciativaBonus}}{{#if iniciativaComposicao}} <span class="ajuda">({{iniciativaComposicao}})</span>{{/if}} <button type="button" data-action="rollIniciativa">{{localize "SHINOBI.RolarIniciativa"}}</button></p>
 </section>

@@ -5495,3 +5495,87 @@
 .shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+4) {
   background: #f3ecdb;
 }
+
+/* ==========================================================================
+   v2.63.2 — correções do teste ao vivo da v2.63.0 (só apresentação)
+   1 rodapé: arte só na faixa inferior, texto sobre véu, sem nowrap
+     truncando; HUD: arte rola com o conteúdo (attachment local).
+   3 ícone branco visível: fundo escuro atrás do ícone (ícone opaco
+     do compêndio cobre; transparente branco aparece).
+   8 alvo T: chip escuro + retículo (token branco não some).
+   9 condições: grade fluida + chip quebra linha (rótulo não corta).
+   10 favoritos: grupo/botão quebram sem sobrepor.
+   ========================================================================== */
+.shinobi-no-sho.sheet .principal-criacao {
+  background:
+    url("../assets/design/faixa-rodape.webp") center bottom / 100% 30px no-repeat,
+    rgba(248, 240, 220, 0.85);
+}
+.shinobi-no-sho.sheet .principal-criacao .rodape-faixa {
+  background: rgba(248, 240, 220, 0.82);
+  padding: 2px 6px;
+  border-radius: 4px;
+}
+.shinobi-no-sho.sheet .principal-criacao label,
+.shinobi-no-sho.sheet .principal-criacao .recuperacao-natural,
+.shinobi-no-sho.sheet .principal-criacao .recuperacao-acelerada {
+  white-space: normal;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.shinobi-no-sho.combat-hud .window-content {
+  background-attachment: local, scroll, scroll, scroll;
+}
+.shinobi-no-sho.sheet .item-icone,
+.shinobi-no-sho.combat-hud .item-icone {
+  background: #4a3421;
+  border-radius: 4px;
+}
+.shinobi-no-sho.sheet.item .item-icone-grande,
+.shinobi-no-sho.sheet.item .item-icone-botao {
+  background: #4a3421;
+}
+.shinobi-no-sho.combat-hud .hud-alvo {
+  background: #241a10;
+  color: #f8ecd2;
+  border: 1.5px solid #d96c00;
+  border-radius: 6px;
+  padding: 4px 8px;
+}
+.shinobi-no-sho.combat-hud .hud-alvo-img {
+  background: #4a3421;
+  border: 2px solid #d96c00;
+  outline: 1px dashed #f8ecd2;
+  outline-offset: 2px;
+}
+.shinobi-no-sho.combat-hud .condicao-list {
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+}
+.shinobi-no-sho.combat-hud .condicao-chip {
+  padding: 4px 6px;
+  min-width: 0;
+  white-space: normal;
+  text-align: left;
+  line-height: 1.2;
+}
+.shinobi-no-sho.combat-hud .hud-favoritos {
+  align-items: flex-start;
+}
+.shinobi-no-sho.combat-hud .hud-favorito-grupo {
+  display: inline-flex;
+  align-items: stretch;
+  max-width: 100%;
+  min-width: 0;
+}
+.shinobi-no-sho.combat-hud .hud-favorito {
+  min-width: 0;
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  line-height: 1.25;
+  text-align: left;
+}
+
+.shinobi-no-sho.combat-hud .hud-alvo-reticulo { color: #ffb066; font-size: 1.2em; line-height: 1; }
+.shinobi-no-sho.combat-hud .hud-favorito { flex: 1 1 auto; height: auto; }
+.shinobi-no-sho.combat-hud .hud-favorito-remover { flex: none; }

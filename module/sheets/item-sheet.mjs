@@ -33,7 +33,7 @@ import {
   resumoPoderComum, resumoEfeitoComum,
   basicoPorId, idBasicoItem, naturezaItemPoder, nomeElemento,
   nivelCompradoValido, nivelUsadoValido, hijutsuPorId, idHijutsuItem,
-  claIdDoAtor, claNomeDoAtor, estadoEscolhaPoderComum, efeitosEscolhidosItem,
+  claIdDoAtor, claNomeDoAtor, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, efeitosEscolhidosItem,
   estadoEscolhaHijutsu, custoPPHijutsu,
   JUTSUS_BASICOS, HIJUTSU_DETALHES, ESPECIES_KUCHIYOSE,
   RECURSOS_ESPECIAIS, efeitosDoItemHijutsu, efeitosDeCla,
@@ -517,7 +517,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       : `${ficha.escolha.escolhidos.length} de ${ficha.nivelComprado} escolha(s)${ficha.escolha.faltam ? ` — pendente: faltam ${ficha.escolha.faltam}` : ""}${ficha.escolha.excedentes ? ` — excedente de ${ficha.escolha.excedentes}` : ""}`;
     const escolhidosIds = new Set(ficha.escolha.escolhidos);
     const porNivelIds = new Set(ficha.escolha.porNivel);
-    ficha.efeitos = (poder?.efeitos ?? []).map((e) => {
+    ficha.efeitos = efeitosEscolhiveisPoderComum(texto(sys.poderId)).map((e) => {
       const acima = (e.nivel ?? 1) > ficha.nivelComprado;
       const chakra = custoChakraEfeito(e, e.nivel ?? 1);
       const estado = ficha.modelo === "tecnicas-ganhas"

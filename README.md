@@ -1,6 +1,39 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.63.1 — ficha de item com design próprio (módulo v1.4.0)
+**Versão:** 2.63.2 — correções do teste ao vivo da v2.63.0 (módulo v1.4.0)
+
+### v2.63.2 — correções do teste ao vivo da v2.63.0 (local, sem publicar)
+- Rodapé Principal/HUD: arte só na faixa inferior/rolando com o
+  conteúdo, texto sobre véu e sem `nowrap` truncando.
+- Iniciativa: invocação/marionete sem Prontidão fantasma (+3);
+  Acelerado/Super Acelerado e Surdo da condição entram no número
+  (sem dobrar o Hachimon); Diligente pela identidade completa.
+- Restritas: aviso ao arrastar/na ficha sem a origem (Byakugan sem
+  clã), grupo próprio "Restritas" (catálogo continua fora), ícone
+  branco visível sobre fundo escuro; título já resolvido na v2.63.1.
+- Técnica restrita possuída (Controle de Caloria) aparece em
+  Poderes p/ usar/remover; container de clã diz o clã no cabeçalho
+  (sem "Sem clã × Hijutsu Clã Akimichi"); ator novo nasce cheio
+  (sem Vitalidade 10/30).
+- Katon/elementais escolhem efeitos de Ninpou usáveis com o
+  elemento (LB p. 103–113) — sem escolha pendente impossível.
+- Bunshin/jutsu básico/manual abre diálogo de uso (ficha e
+  favorito; Shift+clique continua direto).
+- Busca do HUD casa só nome da ação/item ("bunshin" sem manobras
+  genéricas); alvo T em chip escuro com retículo; condições e
+  favoritos sem rótulo cortado/sobreposto.
+- Aplicar dano resolve a vítima por uuid (token não-vinculado) e o
+  HUD atualiza a Vitalidade; crítico desarmado básico é não-letal
+  (sem promessa de Sangrando) e crítico letal com dano 0 aplica
+  Sangrando pelo cartão.
+- Teste em 5 passos: (1) ator novo NC 4 — Vitalidade 30/30, rodapé
+  legível; (2) arrastar Byakugan sem clã — aviso + grupo Restritas,
+  e Controle de Caloria em Poderes com clã Akimichi no cabeçalho;
+  (3) Katon Nv 1 escolher Canhão e rolar; Bunshin pela ficha e pelo
+  favorito abre diálogo; (4) HUD: buscar "bunshin", alvo T visível,
+  Acelerado sobe a iniciativa, favorito longo sem sobrepor;
+  (5) aplicar dano no alvo e ver a Vitalidade do HUD mudar;
+  crítico desarmado sem Sangrando prometido.
 
 ### v2.63.1 — ficha de item com design próprio
 - Ricardo (print Diligente): "voce nao precisa usar o mesmo design da

@@ -15,7 +15,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { poderComumPorId, efeitosDoItemHijutsu, efeitosEscolhidosItem, estadoEscolhaHijutsu, efeitoClaHijutsuVisivel, posseClaHijutsu } from "./config.mjs";
+import { poderComumPorId, efeitosEscolhiveisPoderComum, efeitosDoItemHijutsu, efeitosEscolhidosItem, estadoEscolhaHijutsu, efeitoClaHijutsuVisivel, posseClaHijutsu } from "./config.mjs";
 
 /**
  * Abre o diálogo de editar o poder `poderId` do ator e salva via
@@ -38,7 +38,7 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
     corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderTecnicasNota")}</p><ul>${linhas}</ul>`;
   } else {
     const escolhidos = new Set((grupo?.efeitos ?? []).map((e) => e.system?.efeitoId ?? ""));
-    const linhas = poder.efeitos.map((e) => {
+    const linhas = efeitosEscolhiveisPoderComum(poderId).map((e) => {
       const acima = (e.nivel ?? 1) > nivelAtual;
       return `
       <label class="poder-efeito-opcao" data-efeito-nivel="${e.nivel ?? 1}">
@@ -46,7 +46,7 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
         <span><strong>${e.nome}</strong> — Nv ${e.nivel}${typeof e.custo === "number" ? ` · ${e.custo} Chakra` : ""}${acima ? ` (${game.i18n.localize("SHINOBI.PoderEfeitoAcima")})` : ""}</span>
       </label>`;
     }).join("");
-    const marcadosIniciais = poder.efeitos.filter((e) => escolhidos.has(e.id) && (e.nivel ?? 1) <= nivelAtual).length;
+    const marcadosIniciais = efeitosEscolhiveisPoderComum(poderId).filter((e) => escolhidos.has(e.id) && (e.nivel ?? 1) <= nivelAtual).length;
     corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderEditarNota")}</p>`
       + `<p class="poder-escolha-contador" data-contador-escolha aria-live="polite">${marcadosIniciais} de ${nivelAtual} escolha(s)</p>${linhas}`;
   }
@@ -88,7 +88,7 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
   }).catch(() => null);
   if (!resultado) return null;
   const nivel = Math.max(1, Math.min(10, Number(resultado?.nivel ?? nivelAtual) || nivelAtual));
-  const efeitos = modelo === "tecnicas-ganhas" ? [] : poder.efeitos.map((e) => ({ efeitoId: e.id, escolhido: !!resultado?.[`efeito-${e.id}`] }));
+  const efeitos = modelo === "tecnicas-ganhas" ? [] : efeitosEscolhiveisPoderComum(poderId).map((e) => ({ efeitoId: e.id, escolhido: !!resultado?.[`efeito-${e.id}`] }));
   const res = await actor.atualizarPoder(poderId, { nivel, efeitos });
   if (res?.ok) ui.notifications.info(`${nomePoder} Nv ${res.nivel}: ${res.criados.length} efeito(s) adicionado(s), ${res.removidos.length} removido(s).`);
   else if (res?.motivo) ui.notifications.warn(res.motivo);

@@ -121,6 +121,18 @@ Hooks.once("init", () => {
     if (vazio) {
       data.system = { ...sys, claHijutsu: { ...(sys.claHijutsu ?? {}), legado: false } };
     }
+    // v2.63.2 — ator novo nasce cheio: Vitalidade/Chakra atuais =
+    // máximos derivados (NC/Vigor/Espírito dos dados de criação);
+    // antes nascia 10/30 (initial do schema × máximo NC 4).
+    if (vazio && (data.type ?? "shinobi") === "shinobi") {
+      const nc = sys.nivel ?? 4;
+      const vig = sys.atributos?.vig?.valor ?? 0;
+      const esp = sys.atributos?.esp?.valor ?? 0;
+      const recursos = { ...(data.system.recursos ?? {}) };
+      recursos.vitalidade = { ...(recursos.vitalidade ?? {}), value: 10 + 3 * vig + 5 * nc };
+      recursos.chakra = { ...(recursos.chakra ?? {}), value: 10 + 3 * esp };
+      data.system = { ...data.system, recursos };
+    }
   });
 
   // v2.41.0 (bloco 1) — Item criado sem imagem (ou com o genérico de
@@ -230,7 +242,11 @@ Hooks.once("ready", () => {
   const sincronizarCondicoes = (efeito) => {
     const ator = efeito?.parent;
     if (!ator?.id) return;
-    if (CombatHud.instance?.actor?.id === ator.id) {
+    if (CombatHud.instance?.actor?.id === ator.id
+      || (ator.uuid && CombatHud.instance?.actor?.uuid === ator.uuid)) {
+      // v2.63.2 — condição muda iniciativa derivada (Acelerado/Surdo):
+      // re-prepara antes de renderizar.
+      ator.reset?.();
       CombatHud.instance.render({ parts: ["condicoes", "recursos", "turno"] });
     }
     if (ator.sheet?.rendered && typeof ator.sheet.atualizarAposDocumento === "function") {
@@ -248,7 +264,8 @@ Hooks.once("ready", () => {
   // Quando a própria ficha salvou, ela já re-renderiza uma vez e
   // marca o ator (_snsAtualizandoPelaFicha) para não duplicar aqui.
   Hooks.on("updateActor", (actor) => {
-    if (CombatHud.instance?.actor?.id === actor.id) {
+    if (CombatHud.instance?.actor?.id === actor.id
+      || (actor.uuid && CombatHud.instance?.actor?.uuid === actor.uuid)) {
       CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes", "ataques", "acoes", "turno"] });
     }
     if (!actor._snsAtualizandoPelaFicha && actor.sheet?.rendered
@@ -261,6 +278,9 @@ Hooks.once("ready", () => {
   // e pontos da ficha (PP, grupos, condicionais): mesma atualização.
   const atualizarFichaDoItem = (item) => {
     const ator = item?.parent;
+    // v2.63.2 — item muda derivados (Diligente +3 iniciativa):
+    // re-prepara o ator antes de ficha/HUD lerem o número velho.
+    ator?.reset?.();
     if (ator?.sheet?.rendered && typeof ator.sheet.atualizarAposDocumento === "function") {
       ator.sheet.atualizarAposDocumento();
     }
@@ -436,7 +456,7 @@ Hooks.once("ready", () => {
     // v2.61.0 — cartão-proposta de dano: aplicar/desfazer com gate
     // dono da vítima/mestre; estado nas flags desativa o botão.
     if (flags.propostaDano) {
-      const vitima = game.actors?.get(flags.propostaDano.vitimaId) ?? null;
+      const vitima = ShinobiActor._vitimaProposta(flags.propostaDano);
       for (const botao of el.querySelectorAll("[data-sns-aplicar-dano]")) {
         if (flags.propostaDano.estado !== "pendente") { botao.disabled = true; continue; }
         if (vitima && !ShinobiActor.usuarioPodeControlarAtor(vitima)) { travarBotao(botao, vitima); continue; }

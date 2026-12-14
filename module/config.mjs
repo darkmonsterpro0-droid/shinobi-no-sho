@@ -2057,6 +2057,27 @@ export function efeitosEscolhidosItem(item) {
   if (!Array.isArray(brutos)) return [];
   return [...new Set(brutos.map((id) => (id ?? "").toString().trim()).filter(Boolean))];
 }
+/** v2.63.2 — Efeitos que o poder pode escolher: os próprios + os de
+ * Ninpou usáveis com o elemento ("Todos os efeitos de Ninpou podem
+ * ser usados com Katon/Doton/…", LB p. 103–113), respeitando
+ * `disponivel`. Sem isso Katon Nv 1 pedia 1 escolha sem nenhum
+ * efeito elegível (próprios só Nv 5/9) — pendência impossível.
+ * Ninpou não escolhe efeito restrito a elemento (disponivel). */
+export function efeitosEscolhiveisPoderComum(poderId) {
+  const poder = poderComumPorId(poderId);
+  if (!poder) return [];
+  if (poder.modelo === "tecnicas-ganhas") return [...poder.efeitos];
+  const ninpou = poderComumPorId("ninpou");
+  const base = poderId === "ninpou"
+    ? poder.efeitos.filter((e) => !e.disponivel?.length)
+    : ELEMENTOS_BASICOS.includes(poderId)
+      ? [...(ninpou?.efeitos ?? []).filter((e) => !e.disponivel?.length || e.disponivel.includes(poderId)),
+         ...poder.efeitos]
+      : [...poder.efeitos];
+  const vistos = new Set();
+  return base.filter((e) => !vistos.has(e.id) && vistos.add(e.id))
+    .sort((a, b) => (a.nivel ?? 1) - (b.nivel ?? 1) || a.nome.localeCompare(b.nome, "pt-BR"));
+}
 export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], efeitosItems = [] } = {}) {
   const poder = poderComumPorId(poderId);
   const modelo = poder?.modelo ?? "";
@@ -2070,7 +2091,8 @@ export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], e
     return { poderId, modelo, nivel: nivelEfetivo, escolhidos: [], desconhecidos: [], acima: [],
       faltam: 0, excedentes: 0, pendente: false, porNivel: vigentes.map((e) => e.id) };
   }
-  const idsCatalogo = new Set(poder.efeitos.map((e) => e.id));
+  const escolhiveis = efeitosEscolhiveisPoderComum(poderId);
+  const idsCatalogo = new Set(escolhiveis.map((e) => e.id));
   const daEscolha = [...new Set((escolhidos ?? []).map((id) => (id ?? "").toString().trim()).filter(Boolean))];
   const dosItens = [...new Set((efeitosItems ?? []).map((i) => (i?.system?.efeitoId ?? i ?? "").toString().trim()).filter(Boolean))];
   // Escolha gravada manda; item materializado sem escolha gravada é
@@ -2078,7 +2100,7 @@ export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], e
   const todos = [...new Set([...daEscolha, ...dosItens])];
   const validos = todos.filter((id) => idsCatalogo.has(id));
   const desconhecidos = todos.filter((id) => !idsCatalogo.has(id));
-  const acima = validos.filter((id) => (poder.efeitos.find((e) => e.id === id)?.nivel ?? 1) > nivelEfetivo);
+  const acima = validos.filter((id) => (escolhiveis.find((e) => e.id === id)?.nivel ?? 1) > nivelEfetivo);
   const dentro = validos.filter((id) => !acima.includes(id));
   const faltam = Math.max(0, nivelEfetivo - dentro.length);
   const excedentes = Math.max(0, dentro.length - nivelEfetivo);
@@ -3924,7 +3946,46 @@ export const claIdConhecido = (id) => !!claPorId(id);
 export function claIdDoAtor(actor) {
   const id = (actor?.system?.identidade?.claId ?? "").trim();
   if (id) return id;
-  return claIdPorNome(actor?.system?.identidade?.cla ?? "") ?? "";
+  const porNome = claIdPorNome(actor?.system?.identidade?.cla ?? "") ?? "";
+  if (porNome) return porNome;
+  // v2.63.2 — container de clã possuído (técnica restrita arrastada)
+  // também diz o clã: cabeçalho não mostra mais "Sem clã × Hijutsu
+  // Clã Akimichi".
+  const container = (actor?.items ?? []).find((i) => i.type === "hijutsu"
+    && (i.system?.claId ?? "").trim());
+  return (container?.system?.claId ?? "").trim();
+}
+/** v2.63.2 — Origem de item restrito pelas traits do pack
+ * (`origem:cla:hyuuga` / `origem:hijutsu:…`); null sem trait. */
+export function origemRestritaItem(item) {
+  for (const t of item?.system?.traits ?? []) {
+    const m = /^origem:(cla|hijutsu):(.+)$/.exec(String(t ?? "").trim());
+    if (m) return { origemTipo: m[1], origemId: m[2] };
+  }
+  const tipo = (item?.system?.origemTipo ?? "").trim();
+  const id = (item?.system?.origemId ?? "").trim();
+  return tipo && id ? { origemTipo: tipo, origemId: id } : null;
+}
+/** v2.63.2 — Aviso (nunca bloqueio) quando aptidão/técnica restrita
+ * entra em ator sem a origem: Byakugan em ator sem clã entrava
+ * calada. Posse = identidade/container do clã ou container do
+ * hijutsu. Retorna texto ou null. */
+export function avisoOrigemRestrita(actor, item) {
+  const origem = origemRestritaItem(item);
+  const restrito = item?.system?.restrita === true || !!origem
+    || (item?.system?.traits ?? []).includes("restrito");
+  if (!restrito) return null;
+  if (!origem) return `${item?.name ?? "Item restrito"}: aptidão/técnica restrita sem origem registrada — confirme com o mestre se o personagem pode tê-la.`;
+  if (origem.origemTipo === "cla") {
+    if (claIdDoAtor(actor) === origem.origemId) return null;
+    const nome = claPorId(origem.origemId)?.nome ?? origem.origemId;
+    return `${item.name}: restrita do clã ${nome}, mas o personagem não é desse clã — entrou mesmo assim, confirme com o mestre.`;
+  }
+  const tem = (actor?.items ?? []).some((i) => i.type === "hijutsu"
+    && idHijutsuItem(i) === origem.origemId);
+  if (tem) return null;
+  const nome = hijutsuPorId(origem.origemId)?.nome ?? origem.origemId;
+  return `${item.name}: restrita do hijutsu ${nome}, mas o personagem não o possui — entrou mesmo assim, confirme com o mestre.`;
 }
 /** Nome de exibição do clã do ator (catálogo pelo id; senão o texto). */
 export function claNomeDoAtor(actor) {

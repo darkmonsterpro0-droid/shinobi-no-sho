@@ -73,7 +73,7 @@ import {
   OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores,
   compendioDisponivel, patentePorNC, normalizarBusca, correspondeBusca, opcaoMundo,
   escolhaAptidaoGenerica, resolverEscolhaAptidao, efeitoClaHijutsuVisivel, posseClaHijutsu, idAptidaoItem,
-  claIdPorNome, claIdDoAtor, claNomeDoAtor, idHijutsuItem, poderIdConhecido, efeitoIdConhecido, basicoIdConhecido, hijutsuIdConhecido, idBasicoItem,
+  claIdPorNome, claIdDoAtor, avisoOrigemRestrita, claNomeDoAtor, idHijutsuItem, poderIdConhecido, efeitoIdConhecido, basicoIdConhecido, hijutsuIdConhecido, idBasicoItem,
 } from "../config.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
@@ -1113,6 +1113,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? { valor: Number(sys.derivados.marionete.durezaCorpo) || 0, derivada: null, manual: null }
       : { valor: Math.max(durezaDerivada, durezaManual), derivada: durezaDerivada, manual: durezaManual };
     context.iniciativaBonus = sys.derivados?.iniciativaBonus ?? null;
+    { const c = sys?.derivados?.iniciativaComposicao;
+      context.iniciativaComposicao = c ? `Agilidade ${c.agilidade} + Prontidão ${c.prontidao}`
+        + (c.acelerado ? ` + Acelerado ${c.acelerado}` : "")
+        + (c.diligente ? ` + Diligente ${c.diligente}` : "")
+        + (c.surdo ? ` + Surdo ${c.surdo}` : "") : ""; }
     context.deslocamento = sys.derivados?.marionete?.deslocamento ?? sys.derivados?.deslocamento ?? null;
     // v2.26.2 — pctRecursoExtra saiu com o recurso extra genérico.
     // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
@@ -1259,6 +1264,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // nível conhecido do grupo (legado).
     context.gruposPoderes = typeof this.actor.gruposPoderes === "function" ? this.actor.gruposPoderes() : [];
     context.poderesForaCatalogo = typeof this.actor.poderesForaCatalogo === "function" ? this.actor.poderesForaCatalogo() : [];
+    // v2.63.2 — técnica restrita POSSUÍDA (item materializado, ex.:
+    // Controle de Caloria) aparece em Poderes p/ usar/remover; o
+    // catálogo do clã continua fora (decisão v2.45.1).
+    context.tecnicasRestritas = this.actor.items.filter((i) => i.type === "jutsu"
+      && (i.system?.efeitoRestritoId ?? "").trim());
+    context.containersRestritos = this.actor.items.filter((i) => i.type === "hijutsu");
     this._efeitosClaHijutsu(context);
     // v2.3.0 — Selos de mão (LB p. 86): avisa quando há jutsus com
     // selos na ficha e o ator não pode fazê-los (Amputado, Modo/Forma
@@ -1320,20 +1331,21 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // comum de Manobra (LB p. 70) E efeito do hijutsu Samurai — como
     // item aparece em Manobra; como efeito, em Clã/Hijutsu.
     const ESPECIAIS_TENSAI = new Set(["presaDePrata", "vontadeDoFogo", "maximizar"]);
-    const ORDEM_GRUPOS_APTIDOES = ["Combate", "Manobra", "Técnicas", "Shinobi", "Gerais", "Especiais"];
+    const ORDEM_GRUPOS_APTIDOES = ["Combate", "Manobra", "Técnicas", "Shinobi", "Gerais", "Restritas", "Especiais"];
     const gruposAptidoes = ORDEM_GRUPOS_APTIDOES.map((categoria) => ({ categoria, aptidoes: [] }));
     const grupoPorCategoria = new Map(gruposAptidoes.map((g) => [g.categoria, g]));
     for (const a of context.aptidoes) {
       const categoria = a.detalhe?.categoria
         || (a.item.system?.restrita ? "Clã/Hijutsu" : a.item.system?.categoriaLegada || "");
-      // v2.45.1 — Restrita possuída (categoria Clã/Hijutsu) vive no
-      // grupo normal Gerais, sem seção separada na ficha.
-      grupoPorCategoria.get(categoria === "Clã/Hijutsu" ? "Gerais" : categoria)?.aptidoes.push(a);
+      // v2.63.2 — Restrita possuída tem grupo próprio "Restritas"
+      // (só o que possui; catálogo do clã continua fora — v2.45.1).
+      // Em Gerais ela se passava por aptidão comum (Byakugan).
+      grupoPorCategoria.get(categoria === "Clã/Hijutsu" || a.item.system?.restrita ? "Restritas" : categoria)?.aptidoes.push(a);
     }
     for (const grupo of context.aptidoesClaHijutsu ?? []) {
       for (const e of grupo.efeitos) {
         const entrada = { efeito: { ...e, descricaoBreve: descricaoBreve(e.descricao ?? "") }, origem: grupo.origem, tipo: grupo.tipo, nivel: grupo.nivel, acima: e.acima ?? false };
-        grupoPorCategoria.get(ESPECIAIS_TENSAI.has(e.id) ? "Especiais" : "Gerais")?.aptidoes.push(entrada);
+        grupoPorCategoria.get(ESPECIAIS_TENSAI.has(e.id) ? "Especiais" : "Restritas")?.aptidoes.push(entrada);
       }
     }
     context.gruposAptidoes = gruposAptidoes.filter((g) => g.aptidoes.length > 0);
@@ -2044,6 +2056,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (des < (detalheFerramenta.desMinimo ?? 0)) ui.notifications.warn(`${item.name}: Destreza ${des} abaixo do mínimo ${detalheFerramenta.desMinimo} para empunhar (GAS p. 59–60).`);
         if (detalheFerramenta.id === "kousen") ui.notifications.warn("Kousen: as manobras Amarrar e Puxar Projétil (LB p. 132) estão na parte Manobras do HUD (v1.4.0).");
       }
+    }
+    if (item?.type === "talento" || (item?.type === "jutsu" && (item.system?.efeitoRestritoId ?? "").trim())) {
+      const avisoOrigem = avisoOrigemRestrita(this.actor, item);
+      if (avisoOrigem) ui.notifications.warn(avisoOrigem);
     }
     if (item?.type === "talento") {
       // v2.49.0 — Arrastar aptidão já possuída (restritas do compêndio

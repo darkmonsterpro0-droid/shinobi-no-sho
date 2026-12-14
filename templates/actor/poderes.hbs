@@ -63,6 +63,38 @@
       </div>
     {{/if}}
 
-    {{!-- v2.45.1 — Seção Poderes de Clã/Hijutsu removida da ficha (Ricardo): técnicas/poderes de clã/hijutsu possuídos rolam no HUD. --}}
+    {{!-- v2.63.2 — Técnicas restritas POSSUÍDAS (item materializado):
+      usar/remover aqui; catálogo do clã continua fora (v2.45.1). --}}
+    {{#if tecnicasRestritas.length}}
+    <h3 class="lista-grupo-titulo">Técnicas restritas</h3>
+    <div class="lista-secao" data-secao="tecnicas-restritas"><div class="lista-secao-corpo">
+      <ul class="item-list">
+        {{#each tecnicasRestritas as |jutsu|}}
+        <li class="item lista-linha" data-item-id="{{jutsu.id}}">
+          {{#if jutsu.img}}<img class="item-icone" src="{{jutsu.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png" alt="" aria-hidden="true" />{{/if}}
+          <span class="item-nome">{{jutsu.name}}</span>
+          <span class="item-custo">Nv {{jutsu.system.nivelComprado}}</span>
+          <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}">{{localize "SHINOBI.Rolar"}}</button>
+          <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{jutsu.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    </div></div>
+    {{/if}}
+    {{#if containersRestritos.length}}
+    <div class="lista-secao" data-secao="containers-restritos"><div class="lista-secao-corpo">
+      <ul class="item-list">
+        {{#each containersRestritos as |item|}}
+        <li class="item lista-linha" data-item-id="{{item.id}}">
+          {{#if item.img}}<img class="item-icone" src="{{item.img}}" alt="" aria-hidden="true" />{{/if}}
+          <span class="item-nome">{{item.name}}</span>
+          <span class="item-custo">Nv {{item.system.nivel}}</span>
+          <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        </li>
+        {{/each}}
+      </ul>
+    </div></div>
+    {{/if}}
 
   </section>

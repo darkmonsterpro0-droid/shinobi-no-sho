@@ -143,13 +143,13 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, chaveTurno, clienteExecutaTurno } from "./hud/estado-combate.mjs";
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, detalheAptidaoItem, idAptidaoItem, idAptidaoParaMigracao, aptidaoIdConhecido, efeitoRestritoPorNome, nivelEfetivoAptidao, temAptidaoId, custoAptidoesPPDeItens, resolverEscolhaAptidao, escolhaParaMigracao, valoresEscolhaAptidao, avisosEscolhasAptidoes, bonusCatalogoAptidao, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, danoFixoEfeitoComum, custoChakraEfeito, previewUsoPoderComum, previewUsoEfeitoRestrito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitoRestritoPorOrigem, traitsRestrito, tipoContainerCla, dadosEfeitoAplicadoPoder, hijutsuPorId, claPorId, efeitoClaHijutsuVisivel, posseClaHijutsu, basicoIdPorNome, ehJutsuBasicoItem, naturezaPoderComum, naturezaItemPoder, nivelCompradoItem, nivelCompradoValido, nivelUsadoValido, avisosPoderesIdentidadeNivel, efeitosEscolhidosItem, estadoEscolhaPoderComum, estadoEscolhaHijutsu, avisosEscolhasPoderes, custoPPHijutsu, hijutsuIdPorNome, idHijutsuItem, claIdPorNome, claIdDoAtor, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, CONDICOES_DIRECIONADAS, condicaoDirecionada, condicaoPorId, dadosCondicao, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, detalheAptidaoItem, idAptidaoItem, idAptidaoParaMigracao, aptidaoIdConhecido, efeitoRestritoPorNome, nivelEfetivoAptidao, temAptidaoId, custoAptidoesPPDeItens, resolverEscolhaAptidao, escolhaParaMigracao, valoresEscolhaAptidao, avisosEscolhasAptidoes, bonusCatalogoAptidao, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, danoFixoEfeitoComum, custoChakraEfeito, previewUsoPoderComum, previewUsoEfeitoRestrito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitoRestritoPorOrigem, traitsRestrito, tipoContainerCla, dadosEfeitoAplicadoPoder, hijutsuPorId, claPorId, efeitoClaHijutsuVisivel, posseClaHijutsu, basicoIdPorNome, basicoPorId, idBasicoItem, ehJutsuBasicoItem, naturezaPoderComum, naturezaItemPoder, nivelCompradoItem, nivelCompradoValido, nivelUsadoValido, avisosPoderesIdentidadeNivel, efeitosEscolhidosItem, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, avisoOrigemRestrita, estadoEscolhaHijutsu, avisosEscolhasPoderes, custoPPHijutsu, hijutsuIdPorNome, idHijutsuItem, claIdPorNome, claIdDoAtor, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, CONDICOES_DIRECIONADAS, condicaoDirecionada, condicaoPorId, dadosCondicao, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 
 /** v2.55.0 — Botão do cartão p/ aplicar o AE do poder (alvos T ou
  * o próprio usuário); resolver em aplicarEfeitoPoderChat. */
 const botaoAplicarEfeitoPoder = () =>
   `<p><button type="button" data-sns-aplicar-efeito-poder>Aplicar efeito (AE) — alvos marcados ou você</button></p>`;
-import { abrirDialogoUsoPoder } from "./dialogo-uso-poder.mjs";
+import { abrirDialogoUsoPoder, abrirDialogoUsoSimples } from "./dialogo-uso-poder.mjs";
 import { PRESETS_CRIACAO_ITEM, presetCriacaoItem } from "./item-subtipo.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
@@ -411,11 +411,22 @@ export class ShinobiActor extends Actor {
     for (const j of this.jutsus()) {
       const efeito = efeitoComumPorId(j.system?.efeitoId ?? "");
       if (!efeito) continue;
-      const g = poderes.get(efeito.poderId) ?? { poderId: efeito.poderId, poderNome: "", nivel: 0, poderItemId: null, efeitos: [] };
-      if (!g.poderNome) g.poderNome = poderComumPorId(efeito.poderId)?.nome?.replace(/\s*\(.*\)$/, "") ?? efeito.poderId;
+      // v2.63.2 — efeito de Ninpou escolhido num elemental (Canhão
+      // Katon) pertence ao grupo do elemental: poderId do item manda;
+      // legado sem poderId usa a natureza quando o grupo existe e o
+      // efeito é escolhível nele.
+      const donoDeclarado = (j.system?.poderId ?? "").trim();
+      const natureza = naturezaItemPoder(j);
+      const dono = donoDeclarado && efeitosEscolhiveisPoderComum(donoDeclarado).some((e) => e.id === efeito.id)
+        ? donoDeclarado
+        : natureza && poderes.has(natureza)
+          && efeitosEscolhiveisPoderComum(natureza).some((e) => e.id === efeito.id)
+          ? natureza : efeito.poderId;
+      const g = poderes.get(dono) ?? { poderId: dono, poderNome: "", nivel: 0, poderItemId: null, efeitos: [] };
+      if (!g.poderNome) g.poderNome = poderComumPorId(dono)?.nome?.replace(/\s*\(.*\)$/, "") ?? dono;
       g.efeitos.push(j);
       if (!g.poderItemId) g.nivel = Math.max(g.nivel, j.system?.nivelComprado ?? 0);
-      poderes.set(efeito.poderId, g);
+      poderes.set(dono, g);
     }
     for (const g of poderes.values()) {
       g.escolha = estadoEscolhaPoderComum(g.poderId, {
@@ -482,7 +493,7 @@ export class ShinobiActor extends Actor {
         custoChakra: typeof ef.custo === "number" ? ef.custo : 0,
         habilidadeTeste: ef.habilidadeTeste ?? "nenhum",
         danoBaseTipo: "ninpou", danoArma: 0, danoFixo: 0, selos: ef.selos !== false,
-        efeitoId: ef.id, poderId: "",
+        efeitoId: ef.id, poderId: poder?.id ?? "",
         basicoId: "", naturezaId: naturezaPoderComum(poder?.id ?? ""),
         nivelComprado: ef.nivel ?? 1
       }
@@ -605,10 +616,11 @@ export class ShinobiActor extends Actor {
       const res = await this.sincronizarTecnicas(poderId, nivelEfetivo);
       return { ok: true, criados: res.criados, removidos: res.removidos, nivel: nivelEfetivo };
     }
+    const escolhiveis = efeitosEscolhiveisPoderComum(poderId);
     const marcados = (efeitos ?? []).filter((e) => e?.escolhido).map((e) => e.efeitoId);
-    const acima = marcados.filter((id) => (poder.efeitos.find((e) => e.id === id)?.nivel ?? 1) > nivelEfetivo);
+    const acima = marcados.filter((id) => (escolhiveis.find((e) => e.id === id)?.nivel ?? 1) > nivelEfetivo);
     if (acima.length > 0) {
-      const nomes = acima.map((id) => poder.efeitos.find((e) => e.id === id)?.nome ?? id);
+      const nomes = acima.map((id) => escolhiveis.find((e) => e.id === id)?.nome ?? id);
       ui.notifications.warn(`Efeito(s) acima do nível do poder (${nomes.join(", ")} exigem nível maior que ${nivelEfetivo}) não entraram — suba o nível do poder para escolhê-los (LB p. 92).`);
     }
     const validos = marcados.filter((id) => !acima.includes(id));
@@ -618,9 +630,13 @@ export class ShinobiActor extends Actor {
     if (validos.length > nivelEfetivo) ui.notifications.warn(`${validos.length} efeitos escolhidos para ${poder.nome.replace(/\s*\(.*\)$/, "")} Nv ${nivelEfetivo} — o livro dá 1 escolha por nível do poder (LB p. 92). Confirme com o mestre.`);
     const criados = [];
     const removidos = [];
-    for (const ef of poder.efeitos) {
+    for (const ef of escolhiveis) {
       const marcado = validos.includes(ef.id);
-      const existente = this.jutsus().find((j) => (j.system?.efeitoId ?? "") === ef.id);
+      // v2.63.2 — mesmo efeito em dois poderes (Canhão Ninpou ×
+      // Katon) são itens distintos: casa pelo poder dono/natureza.
+      const existente = this.jutsus().find((j) => (j.system?.efeitoId ?? "") === ef.id
+        && (((j.system?.poderId ?? "").trim() === poderId)
+          || (!(j.system?.poderId ?? "").trim() && naturezaItemPoder(j) === naturezaPoderComum(poderId))));
       if (!marcado) {
         if (existente) { removidos.push(existente.name); await existente.delete(); }
         continue;
@@ -791,7 +807,15 @@ export class ShinobiActor extends Actor {
 
   /** v2.22.0 — Tem o Controle de Caloria (clã Akimichi ou item por nome)? */
   temControleDeCaloria() {
-    return (this.system.identidade?.cla ?? "").trim().toLowerCase() === "akimichi" || !!this.itemPoderCla("Controle de Caloria");
+    // v2.63.2 — identidade, não nome exato: técnica arrastada
+    // ("Controle de Caloria (Técnica Restrita)") e container Akimichi
+    // com a técnica escolhida contam (Modo Chou aparecia sem ela).
+    return claIdDoAtor(this) === "akimichi"
+      || (this.items ?? []).some((i) => (i.system?.efeitoRestritoId ?? "") === "controleDeCaloria")
+      || (this.items ?? []).some((i) => i.type === "hijutsu"
+        && (i.system?.claId ?? "") === "akimichi"
+        && efeitosEscolhidosItem(i).includes("controleDeCaloria"))
+      || !!this.itemPoderCla("Controle de Caloria");
   }
   /** v2.22.0 — Este ator pode bloquear um ataque vindo de um atacante deste tamanho? Regra nº 7 (LB p. 272): não é possível bloquear ataques de inimigos 2+ categorias maiores. */
   podeBloquearContra(atacanteTamanhoId) { return podeBloquear(atacanteTamanhoId, this.tamanhoEfetivoId()); }
@@ -966,7 +990,7 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${label || preparo.nomeHab} — Dano`,
-      content: `<p>${ShinobiActor._linhaContaDano({ ...dano, danoFinal })}.</p>${notaConfronto ? `<p>${notaConfronto}</p>` : ""}${preparo.notaFinal ? `<p>${preparo.notaFinal}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${dano.notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesa ? `<p>${defesa}</p>` : ""}${criticoEsp}${botaoReRolarGrau}${ShinobiActor._htmlPropostaDano(vitima, danoFinal)}`,
+      content: `<p>${ShinobiActor._linhaContaDano({ ...dano, danoFinal })}.</p>${notaConfronto ? `<p>${notaConfronto}</p>` : ""}${preparo.notaFinal ? `<p>${preparo.notaFinal}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${dano.notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesa ? `<p>${defesa}</p>` : ""}${criticoEsp}${botaoReRolarGrau}${ShinobiActor._htmlPropostaDano(vitima, danoFinal, { critico: propostaDano?.critico, letal: propostaDano?.letal })}`,
       flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau, motivoAjusteGrau, grauMinimo: dano.grauMinimo, atacanteId: this.id, tecnicaEficienteUsada: false, danoFixoEfetivo: dano.danoFixoEfetivo ?? 0, propostaDano } },
       messageMode: "public"
     });
@@ -2413,7 +2437,7 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${ataque.label || preparo.nomeHab} — ${this.name} × ${defensor.name} (defesa de ${aliado.name})`,
-      content: `${linhaAtaque}${linhaDefesa}<p>${motivo}</p>${linhasNotas}${linhaAbsorcao}${linhaInterpor}${linhaDano}${preparo.notaFinal ? `<p>${preparo.notaFinal}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${dano.notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesaNota}${criticoEsp}${botaoReRolarGrau}${ShinobiActor._htmlPropostaDano(vitima, propostaDano?.danoFinal ?? 0)}`,
+      content: `${linhaAtaque}${linhaDefesa}<p>${motivo}</p>${linhasNotas}${linhaAbsorcao}${linhaInterpor}${linhaDano}${preparo.notaFinal ? `<p>${preparo.notaFinal}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${dano.notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesaNota}${criticoEsp}${botaoReRolarGrau}${ShinobiActor._htmlPropostaDano(vitima, propostaDano?.danoFinal ?? 0, { critico: propostaDano?.critico, letal: propostaDano?.letal })}`,
       flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal: dano.danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", grauMinimo: dano.grauMinimo, atacanteId: this.id, tecnicaEficienteUsada: false, fluxo: true, investida: !!ataque.investida, manobraEspecialId: manobraId, danoFixoEfetivo: dano.danoFixoEfetivo ?? 0, propostaDano } },
       messageMode: "public"
     });
@@ -2633,7 +2657,7 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${ataque.label || preparo.nomeHab} — ${this.name} × ${defensor.name}`,
-      content: `${linhaAtaque}${linhaDefesa}<p>${motivo}</p>${linhasNotas}${linhaDano}${preparo.notaFinal ? `<p>${preparo.notaFinal}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${dano.notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesaNota}${criticoEsp}${linhaDesaparecer}${linhaFinta}${botaoReRolarGrau}${ShinobiActor._htmlPropostaDano(defensor, propostaDano?.danoFinal ?? 0)}`,
+      content: `${linhaAtaque}${linhaDefesa}<p>${motivo}</p>${linhasNotas}${linhaDano}${preparo.notaFinal ? `<p>${preparo.notaFinal}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${dano.notaCriticoAtemi}</p>` : ""}${notaCamuflagem ? `<p>${notaCamuflagem}</p>` : ""}${defesaNota}${criticoEsp}${linhaDesaparecer}${linhaFinta}${botaoReRolarGrau}${ShinobiActor._htmlPropostaDano(defensor, propostaDano?.danoFinal ?? 0, { critico: propostaDano?.critico, letal: propostaDano?.letal })}`,
       flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal: dano.danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", grauMinimo: dano.grauMinimo, atacanteId: this.id, tecnicaEficienteUsada: false, fluxo: true, investida: !!ataque.investida, manobraEspecialId: manobraId, danoFixoEfetivo: dano.danoFixoEfetivo ?? 0, propostaDano } },
       messageMode: "public"
     });
@@ -2710,13 +2734,22 @@ export class ShinobiActor extends Actor {
 
   /** v2.61.0 — Cartão-proposta de dano (HUD incremento 5): rolar ≠
    * aplicar. Botão + ajuste do mestre; flags guardam vítima/estado. */
-  static _htmlPropostaDano(vitima, danoFinal) {
-    if (!vitima || !(danoFinal > 0)) return "";
+  static _htmlPropostaDano(vitima, danoFinal, { critico = false, letal = true } = {}) {
+    // v2.63.2 — crítico letal com dano 0 ainda aplica (Sangrando);
+    // dano 0 sem crítico letal não gera cartão (nada a aplicar).
+    if (!vitima || (!(danoFinal > 0) && !(critico && letal !== false))) return "";
     return `<p><button type="button" data-sns-aplicar-dano>Aplicar dano em ${vitima.name}</button> <label>Ajuste (mestre): <input type="number" data-sns-ajuste-dano min="0" value="${danoFinal}" style="width:5em"></label></p>`;
   }
   static _propostaDano(vitima, danoFinal, { critico = false, letal = true } = {}) {
-    if (!vitima || !(danoFinal > 0)) return null;
-    return { vitimaId: vitima.id, vitimaNome: vitima.name, danoFinal, critico: !!critico, letal: letal !== false, estado: "pendente", snapshot: null, resultado: null };
+    if (!vitima || (!(danoFinal > 0) && !(critico && letal !== false))) return null;
+    // vitimaUuid: token não-vinculado é ator sintético — aplicar no
+    // ator base não atualizava o HUD do token (bug 11).
+    return { vitimaId: vitima.id, vitimaUuid: vitima.uuid ?? "", vitimaNome: vitima.name, danoFinal, critico: !!critico, letal: letal !== false, estado: "pendente", snapshot: null, resultado: null };
+  }
+  static _vitimaProposta(p) {
+    const porUuid = p?.vitimaUuid && typeof globalThis.fromUuidSync === "function"
+      ? globalThis.fromUuidSync(p.vitimaUuid) : null;
+    return porUuid?.actor ?? porUuid ?? game.actors?.get(p?.vitimaId) ?? null;
   }
   static _linhaContaDano(dano) {
     const fixo = dano.danoFixoEfetivo ? ` + ${dano.danoFixoEfetivo} fixo` : "";
@@ -2731,7 +2764,7 @@ export class ShinobiActor extends Actor {
     const p = f?.propostaDano ?? null;
     if (!p) return null;
     if (p.estado !== "pendente") { ui.notifications?.warn("Este dano já foi aplicado (ou desfeito) — nada debitado de novo."); return null; }
-    const vitima = game.actors?.get(p.vitimaId) ?? null;
+    const vitima = ShinobiActor._vitimaProposta(p);
     if (!vitima) { ui.notifications?.warn("Aplicar dano: vítima não encontrada."); return null; }
     if (!ShinobiActor._gateBotaoChat(vitima, `aplicar o dano em ${vitima.name}`)) return null;
     let valor = Number(p.danoFinal) || 0;
@@ -2746,7 +2779,7 @@ export class ShinobiActor extends Actor {
     };
     const res = await vitima.sofrerDano(valor);
     let sangrando = 0;
-    if (p.critico && p.letal && valor > 0 && typeof vitima.aplicarSangrando === "function") {
+    if (p.critico && p.letal && typeof vitima.aplicarSangrando === "function") {
       sangrando = 1;
       await vitima.aplicarSangrando(1);
     }
@@ -2763,7 +2796,7 @@ export class ShinobiActor extends Actor {
   static async desfazerDanoChat(msg) {
     const p = msg?.flags?.["shinobi-no-sho"]?.propostaDano ?? null;
     if (!p || p.estado !== "aplicado" || !p.snapshot) { ui.notifications?.warn("Nada para desfazer neste cartão."); return null; }
-    const vitima = game.actors?.get(p.vitimaId) ?? null;
+    const vitima = ShinobiActor._vitimaProposta(p);
     if (!vitima) { ui.notifications?.warn("Desfazer dano: vítima não encontrada."); return null; }
     if (!ShinobiActor._gateBotaoChat(vitima, `desfazer o dano em ${vitima.name}`)) return null;
     await vitima.update({
@@ -2917,7 +2950,7 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: atacante }),
       flavor: "Técnica Eficiente — re-rolagem do grau",
-      content: `<p>Técnica Eficiente (LB p. 74): o grau é rolado de novo (ação de movimento) e vale o melhor — original Grau ${f.grauBase}, novo 2d8 = Grau ${novoGrau}; melhor Grau ${melhor}${ajusteGrau ? ` ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau} = Grau ${grauEfetivo}` : ""}. ${ShinobiActor._linhaContaDano({ danoBaseEfetivo: f.danoBaseEfetivo, danoFixoEfetivo: f.danoFixoEfetivo ?? 0, grauTexto: `Grau ${grauEfetivo}`, danoFinal })}.</p>${f.propostaDano ? ShinobiActor._htmlPropostaDano(game.actors?.get(f.propostaDano.vitimaId) ?? { name: f.propostaDano.vitimaNome }, danoFinal) : ""}`,
+      content: `<p>Técnica Eficiente (LB p. 74): o grau é rolado de novo (ação de movimento) e vale o melhor — original Grau ${f.grauBase}, novo 2d8 = Grau ${novoGrau}; melhor Grau ${melhor}${ajusteGrau ? ` ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau} = Grau ${grauEfetivo}` : ""}. ${ShinobiActor._linhaContaDano({ danoBaseEfetivo: f.danoBaseEfetivo, danoFixoEfetivo: f.danoFixoEfetivo ?? 0, grauTexto: `Grau ${grauEfetivo}`, danoFinal })}.</p>${f.propostaDano ? ShinobiActor._htmlPropostaDano(ShinobiActor._vitimaProposta(f.propostaDano) ?? { name: f.propostaDano.vitimaNome }, danoFinal, { critico: f.propostaDano.critico, letal: f.propostaDano.letal }) : ""}`,
       flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: f.habilidade, danoFinal, grau: grauEfetivo, grauBase: melhor, critico: !!f.critico, danoBaseEfetivo: f.danoBaseEfetivo, ajusteGrau, motivoAjusteGrau: f.motivoAjusteGrau ?? "", grauMinimo, atacanteId: f.atacanteId, tecnicaEficienteUsada: true, danoFixoEfetivo: f.danoFixoEfetivo ?? 0, propostaDano: f.propostaDano ? { ...f.propostaDano, danoFinal, estado: "pendente", snapshot: null, resultado: null } : null } },
       messageMode: "public"
     });
@@ -5958,6 +5991,13 @@ export class ShinobiActor extends Actor {
    */
   validarAptidoes() {
     const avisos = [];
+    // v2.63.2 — restrita sem a origem avisa na ficha (Byakugan sem
+    // clã entrava calada); nunca bloqueia (mestre administra).
+    for (const i of this.items ?? []) {
+      if (i.type !== "talento") continue;
+      const aviso = avisoOrigemRestrita(this, i);
+      if (aviso) avisos.push(aviso);
+    }
     const ctx = this._contextoPreRequisitos();
     // v1.9.0 — aptidões banidas (GAS p. 88–89): os pré-requisitos
     // das 4 banidas e os que exigem uma delas são ignorados; a
@@ -6579,6 +6619,8 @@ export class ShinobiActor extends Actor {
   tiposHijutsu() {
     const porIdentidade = new Map();
     for (const i of this.hijutsus()) {
+      // v2.63.2 — container de clã não é hijutsu (cabeçalho/validação).
+      if ((i.system?.claId ?? "").trim()) continue;
       const chave = idHijutsuItem(i) || (i.name ?? "").trim().toLowerCase();
       if (!porIdentidade.has(chave)) porIdentidade.set(chave, i.name);
     }
@@ -10293,11 +10335,23 @@ export class ShinobiItem extends Item {
     // para a nota/cartão. HUD, aba Poderes e ficha do efeito passam
     // por aqui: mesmo fluxo.
     if (efeito) {
+      // v2.63.2 — dono do efeito: poderId do item (Canhão Katon) ou
+      // natureza elemental com o efeito escolhido; senão o catálogo.
+      const donoDeclarado = (sys.poderId ?? "").trim();
+      const naturezaEfeito = naturezaItemPoder(this);
+      const grupoDono = typeof actor.gruposPoderes === "function"
+        ? actor.gruposPoderes().find((g) => g.efeitos?.some((e) => e.id === this.id)) : null;
+      const poderDonoId = donoDeclarado
+        && efeitosEscolhiveisPoderComum(donoDeclarado).some((e) => e.id === efeito.id)
+        ? donoDeclarado
+        : grupoDono?.poderId
+          ?? (naturezaEfeito && efeitosEscolhiveisPoderComum(naturezaEfeito).some((e) => e.id === efeito.id)
+            ? naturezaEfeito : efeito.poderId);
       const comprado = typeof actor.nivelPoderComum === "function"
-        ? actor.nivelPoderComum(efeito.poderId) : 0;
+        ? actor.nivelPoderComum(poderDonoId) : 0;
       const grupo = typeof actor.gruposPoderes === "function"
-        ? actor.gruposPoderes().find((g) => g.poderId === efeito.poderId) : null;
-      const estado = estadoEscolhaPoderComum(efeito.poderId, {
+        ? actor.gruposPoderes().find((g) => g.poderId === poderDonoId) : null;
+      const estado = estadoEscolhaPoderComum(poderDonoId, {
         nivel: comprado || grupo?.nivel || 1,
         escolhidos: grupo?.efeitosEscolhidos ?? [],
         efeitosItems: grupo?.efeitos ?? [this] });
@@ -10344,6 +10398,21 @@ export class ShinobiItem extends Item {
     if (meteorosMirado && !(game.user?.targets?.size > 0)) {
       ui.notifications.warn("Meteoros mirado (LB p. 108): marque as criaturas específicas com T antes de usar — ou desmarque a caixa para usar em área comum.");
       return false;
+    }
+    // v2.63.2 — jutsu básico/manual (Bunshin…) também abre diálogo
+    // de uso (ficha e favorito passam por aqui); Shift+clique pula.
+    if (!efeito && this.type === "jutsu" && !opts?.semDialogoUso) {
+      const basico = basicoPorId(idBasicoItem(this));
+      const custoPrevio = basico?.custoChakra ?? ((sys.custoChakra ?? 0) > 0 ? sys.custoChakra : nivel);
+      const confirmou = await abrirDialogoUsoSimples({
+        titulo: this.name,
+        linhas: [
+          basico ? `Jutsu básico Rank ${basico.rank}` : "Técnica manual",
+          `Ação: ${basico?.acao || sys.acao || "ver texto"} · alcance ${basico?.alcance || sys.alcance || "ver texto"} · duração ${basico?.duracao || sys.duracao || "ver texto"}`,
+          custoPrevio === null ? "Chakra: variável — pague o que o texto descreve" : `Chakra: ${custoPrevio} (saldo ${actor.system.recursos.chakra.value ?? 0})`,
+          basico?.nota ?? sys.descricao ?? ""
+        ] });
+      if (!confirmou) return false;
     }
     let custo = (sys.custoChakra ?? 0) > 0 ? sys.custoChakra : nivel;
     if (efeito) {
