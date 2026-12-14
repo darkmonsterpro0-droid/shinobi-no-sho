@@ -1,6 +1,29 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.64.2 — seleção de efeitos por dropdown (módulo v1.4.0)
+**Versão:** 2.65.0 — HUD compacto da prévia aprovada (módulo v1.4.0)
+
+### v2.65.0 — HUD compacto (prévia aprovada, design da ficha)
+- Bloco único no Pergaminho/foto dos Hokages: info à esquerda
+  (mesma altura da direita minimizada) com retrato, Vitalidade/
+  Chakra, atributos e sociais clicáveis (resistência + perícias/
+  testes ligados), deslocamento e condições ativas como
+  informação; busca + abas Padrão · Movimento · Parcial ·
+  Completa · Reação · Livre · Modos à direita, painel só expande
+  ao clicar.
+- Padrão separado em Ataques/Poderes/Fintas/Outros; estrela
+  favorita sobe o item p/ ★ Favoritos no topo da aba (sem
+  duplicar). Sem movimento automatizado (Shunshin/Kinobori/
+  Tadayou fora), sem iniciativa/turno/alvo e sem abas Favoritos/
+  Rolagens/Condições/Aptidões — aptidão entra pelo custo dela.
+- Botões pequenos, estado único por id, busca sem duplicados
+  restaurando a aba anterior, Esc limpa/fecha, aria-expanded/
+  pressed/selected. Automação e fluxos existentes preservados;
+  ApplicationV2 sem `position` na raiz.
+- Teste em 5 passos: 1) abrir HUD — bloco minimizado, mapa
+  visível; 2) aba Padrão — Ataques/Poderes/Fintas/Outros e
+  favoritar sobe p/ o topo; 3) clicar INT/Carisma — resistência
+  e perícias/testes roláveis; 4) buscar "katon", Esc — volta p/
+  aba anterior; 5) Reação — Esquiva/Bloqueio/Antecipar/Kawarimi.
 
 ### v2.64.2 — efeitos por dropdown
 - Editar poder: sem caixa selecionável/checkbox; seleção em

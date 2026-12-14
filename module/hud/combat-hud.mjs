@@ -146,7 +146,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "shinobi-combat-hud",
     classes: ["shinobi-no-sho", "combat-hud"],
-    position: { width: 380, height: 600, top: 100, left: 100 },
+    position: { width: 840, height: 240, top: 100, left: 100 },
     window: { title: "SHINOBI.Hud.Titulo", resizable: true, minimizable: true },
     actions: {
       gastarAcao: CombatHud.#onGastarAcao,
@@ -447,6 +447,47 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * ids/rótulos de GRUPOS_ACAO, config.mjs, + "Todas"). */
   static FILTROS_ACAO_HUD = [{ id: "todas", nome: "Todas" },
     ...GRUPOS_ACAO.map((g) => ({ id: g.id, nome: g.nome }))];
+
+  /** v2.65.0 — Abas do HUD compacto (prévia aprovada): tipos de
+   * ação numa linha + Modos. Sem Favoritos/Rolagens/Condições/
+   * Aptidões como aba: favorito sobe p/ o topo da aba dele,
+   * rolagens vivem nos atributos clicáveis da info, condições
+   * ativas são informação e aptidão entra pelo custo dela. */
+  static ABAS_HUD = [
+    { id: "padrao", nome: "Padrão" }, { id: "movimento", nome: "Movimento" },
+    { id: "parcial", nome: "Parcial" }, { id: "completa", nome: "Completa" },
+    { id: "reacao", nome: "Reação" }, { id: "livre", nome: "Livre" },
+    { id: "modos", nome: "Modos" }
+  ];
+
+  /** v2.65.0 — Aba de um botão (identidade/custo, nunca o nome):
+   * null = fora do HUD (movimento comum, iniciativa, turno/alvo,
+   * condições, rolagens soltas); "todas" = economia/desfazer. */
+  static abaDoBotaoHud({ acao = "", dataset = {}, secao = "", custos = [] } = {}) {
+    if (["deslocamento", "passoSeguro", "rollIniciativa", "toggleCondicao",
+      "ajustarSangrando", "sofrerSangramento", "rollAtributo", "rollPericia",
+      "rollHabilidade", "rollSocial", "ajustarRecurso", "descansar",
+      "nevoaRegiao"].includes(acao)) return null;
+    if (["desfazerGasto", "resetarAcoes"].includes(acao)) return "todas";
+    if (acao === "gastarAcao") return dataset.acao ?? "padrao";
+    if (secao === "hud-modos" || ["modo", "lutarDefensiva", "defesaTotal",
+      "encerrarPostura", "modoInvestida", "cancelarInvestida",
+      "abrirJinchuuriki", "ataquePesado"].includes(acao)) return "modos";
+    if (acao === "refazerIniciativa") return "livre";
+    if (["defenderEsquiva", "defenderBloqueio", "defenderAntecipar",
+      "defenderEsquivaRisco", "usarKawarimi"].includes(acao)) return "reacao";
+    if (GRUPOS_ACAO.some((g) => g.id === dataset.acao)) return dataset.acao;
+    if (custos.length) return custos[0];
+    return "padrao";
+  }
+
+  /** v2.65.0 — Seção da aba Padrão: Ataques/Poderes/Fintas/Outros. */
+  static secaoPadraoHud({ acao = "", secao = "" } = {}) {
+    if (acao === "fintar") return "Fintas";
+    if (secao === "hud-ataques" || ["atacarCC", "atacarCD"].includes(acao)) return "Ataques";
+    if (secao === "hud-jutsus") return "Poderes";
+    return "Outros";
+  }
 
   /**
    * v2.62.0 — Controles que NÃO são ação de turno (marcadores,
@@ -756,6 +797,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** v2.62.0 — Filtro por custo de ação (instância; "todas" = sem filtro). */
   _filtroAcaoHud = "todas";
+  /** v2.65.0 — Estado único da view: aba × atributo × busca. */
+  _abaHud = null;
+  _atributoHud = null;
+  _abaAntesBuscaHud = null;
 
   /**
    * v2.59.0 — Estado de rodada/cena persistente em flag do ator
@@ -1438,6 +1483,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // reaplicado a cada render parcial (termo vive na instância).
     this._ligarBuscaFavoritos();
     this._ligarAcessoRapido();
+    this._ligarLayoutCompactoHud();
     this.aplicarBuscaHud();
   }
 
@@ -1654,7 +1700,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!campo.dataset.snsBusca) {
         campo.dataset.snsBusca = "1";
         campo.addEventListener("input", () => {
+          if (campo.value && !this._buscaHud) this._abaAntesBuscaHud = this._abaHud;
           this._buscaHud = campo.value;
+          if (!campo.value) this._abaHud = this._abaAntesBuscaHud;
           this.aplicarBuscaHud();
         });
         campo.addEventListener("focus", () => { this._buscaFocada = true; });
@@ -1779,6 +1827,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   _limparBusca() {
     this._buscaHud = "";
+    this._abaHud = this._abaAntesBuscaHud;
     const campo = this.element?.querySelector("[data-hud-busca]");
     if (campo) { campo.value = ""; campo.focus?.(); }
     this.aplicarBuscaHud();
@@ -1787,7 +1836,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   _teclaBusca(event, campo) {
     if (event.key === "Escape") {
       event.preventDefault();
-      this._limparBusca();
+      if (this._buscaHud) this._limparBusca();
+      else { this._abaHud = null; this._atributoHud = null; this.aplicarBuscaHud(); }
     } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
       event.preventDefault();
       this._moverFocoBusca(null, event.key === "ArrowDown" ? 1 : -1);
@@ -1819,18 +1869,244 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * de seções (classe na raiz, CSS) e de grupos de Manobras —
    * limpar os dois restaura a apresentação persistida.
    */
+  /**
+   * v2.65.0 — Layout compacto da prévia aprovada, no design da
+   * ficha: bloco único, info à esquerda (mesma altura da direita
+   * minimizada), busca + abas por tipo de ação à direita e painel
+   * que só expande ao clicar numa aba/atributo. Só apresentação:
+   * os botões, handlers e estado são os de sempre — esta camada
+   * classifica (abaDoBotaoHud), esconde o que saiu do HUD (turno/
+   * alvo/iniciativa, movimento comum, condições completas,
+   * rolagens soltas) e monta abas/favoritos-no-topo/atributos.
+   * Nenhuma `position` na raiz da janela (regra v2.44.3).
+   */
+  _ligarLayoutCompactoHud() {
+    const el = this.element;
+    if (!el || !this.actor) return;
+    el.classList.add("hud-layout-compacto");
+    const conteudo = el.querySelector(".window-content") ?? el;
+    const recursos = el.querySelector(".hud-recursos");
+    // Barra direita: busca (movida da info) + abas numa linha.
+    let barra = conteudo.querySelector(":scope > .hud-barra-abas");
+    if (!barra) {
+      barra = document.createElement("nav");
+      barra.className = "hud-barra-abas";
+      barra.setAttribute("aria-label", "Ações por tipo");
+      const abas = document.createElement("div");
+      abas.className = "hud-abas";
+      abas.setAttribute("role", "tablist");
+      for (const aba of CombatHud.ABAS_HUD) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "hud-aba";
+        b.dataset.hudAbaBotao = aba.id;
+        b.setAttribute("role", "tab");
+        b.textContent = aba.nome;
+        b.addEventListener("click", () => {
+          this._abaHud = this._abaHud === aba.id ? null : aba.id;
+          this._atributoHud = null;
+          this.aplicarBuscaHud();
+        });
+        abas.appendChild(b);
+      }
+      barra.appendChild(abas);
+      recursos?.after(barra);
+    }
+    const busca = el.querySelector(".hud-busca");
+    if (busca && busca.parentElement !== barra) barra.prepend(busca);
+    // Favoritos: seção no topo do painel (a faixa antiga some).
+    if (!conteudo.querySelector(":scope > .hud-favoritos-topo")) {
+      const fav = document.createElement("section");
+      fav.className = "hud-favoritos-topo";
+      fav.setAttribute("aria-label", "Favoritos");
+      barra.after(fav);
+    }
+    // Atributos/sociais clicáveis da info.
+    for (const chip of el.querySelectorAll("[data-hud-atributo]")) {
+      if (chip.dataset.snsAtributo) continue;
+      chip.dataset.snsAtributo = "1";
+      chip.addEventListener("click", () => {
+        const id = chip.dataset.hudAtributo;
+        this._atributoHud = this._atributoHud === id ? null : id;
+        this._abaHud = null;
+        this.aplicarBuscaHud();
+      });
+    }
+    // Condições ativas + Sangrando viram informação na info.
+    const destino = el.querySelector("[data-hud-condicoes-info]");
+    const ativas = el.querySelector(".hud-condicoes .condicoes-ativas");
+    if (destino && ativas && ativas.parentElement !== destino) destino.appendChild(ativas);
+    const sangrando = el.querySelector(".hud-condicoes .sangrando-controle");
+    if (destino && sangrando && sangrando.parentElement !== destino) destino.appendChild(sangrando);
+    // Fintas: bloco próprio na aba Padrão (move o h4 + irmãos).
+    const manobras = el.querySelector(".hud-manobras");
+    if (manobras && !conteudo.querySelector(":scope > .hud-fintas")) {
+      const titulo = [...manobras.querySelectorAll(":scope > h4")]
+        .find((h) => (h.textContent ?? "").trim().startsWith("Fintar")
+          && !h.textContent.includes("Movimento"));
+      if (titulo) {
+        const sec = document.createElement("section");
+        sec.className = "hud-fintas";
+        sec.setAttribute("aria-label", "Fintas");
+        const h2 = document.createElement("h2");
+        h2.textContent = "Fintas";
+        sec.appendChild(h2);
+        let no = titulo;
+        while (no && !["H3", "H4"].includes(no.nextElementSibling?.tagName ?? "")
+          && no.nextElementSibling) {
+          const prox = no.nextElementSibling;
+          sec.appendChild(no);
+          no = prox;
+          if (["H3", "H4"].includes(no.tagName)) break;
+        }
+        if (no && !["H3", "H4"].includes(no.tagName)) sec.appendChild(no);
+        manobras.before(sec);
+      }
+    }
+  }
+
+  /** v2.65.0 — Visibilidade do layout compacto (aba/atributo/busca). */
+  _aplicarLayoutCompactoHud(busca = "") {
+    const el = this.element;
+    if (!el?.classList?.contains("hud-layout-compacto")) return;
+    const aberto = !!busca || !!this._abaHud || !!this._atributoHud;
+    el.classList.toggle("hud-painel-aberto", aberto);
+    for (const b of el.querySelectorAll("[data-hud-aba-botao]")) {
+      const ativa = b.dataset.hudAbaBotao === this._abaHud && !busca;
+      b.classList.toggle("on", ativa);
+      b.setAttribute("aria-selected", ativa ? "true" : "false");
+      b.setAttribute("aria-expanded", ativa ? "true" : "false");
+    }
+    for (const chip of el.querySelectorAll("[data-hud-atributo]")) {
+      const ativo = chip.dataset.hudAtributo === this._atributoHud && !busca;
+      chip.classList.toggle("on", ativo);
+      chip.setAttribute("aria-expanded", ativo ? "true" : "false");
+      chip.setAttribute("aria-pressed", ativo ? "true" : "false");
+    }
+    // Fora do HUD: turno/alvo/iniciativa, condições completas,
+    // filtro/compacto/faixa de favoritos antigos.
+    for (const sel of [".hud-turno", ".hud-condicoes", ".hud-filtro-detalhes",
+      "[data-hud-favoritos]", "[data-hud-compacto]"]) {
+      for (const no of el.querySelectorAll(sel)) no.hidden = true;
+    }
+    // Rolagens só no painel do atributo: resistência + perícias
+    // ligadas (sociais: resistência + testes sociais ligados).
+    const rolagens = el.querySelector(".hud-rolagens");
+    if (rolagens) {
+      const mostrar = !!this._atributoHud && !busca;
+      rolagens.hidden = !mostrar;
+      if (mostrar) {
+        for (const det of rolagens.querySelectorAll("details")) det.open = true;
+        for (const b of rolagens.querySelectorAll("button[data-action]")) {
+          const id = this._atributoHud;
+          b.hidden = !(
+            (b.dataset.action === "rollAtributo" && b.dataset.atributo === id)
+            || (b.dataset.action === "rollPericia" && b.dataset.atributo === id)
+            || (b.dataset.action === "rollSocial"
+              && (b.dataset.social === id || b.dataset.atributoSocial === id)));
+          const estrela = b.nextElementSibling;
+          if (estrela?.classList?.contains("hud-favorito-estrela")) estrela.hidden = b.hidden;
+        }
+        for (const det of rolagens.querySelectorAll("details")) {
+          det.hidden = ![...det.querySelectorAll("button[data-action]")]
+            .some((b) => !b.hidden);
+        }
+      }
+    }
+    // Painel fechado: nenhuma seção de mecânica aparece.
+    if (!aberto) {
+      for (const secao of el.querySelectorAll("section")) {
+        if (!secao.classList.contains("hud-recursos")) secao.hidden = true;
+      }
+    }
+    // Padrão: rótulos Ataques/Poderes/Outros (Fintas já é seção).
+    if (this._abaHud === "padrao" && !busca) {
+      const rotulos = { "hud-ataques": "Ataques", "hud-jutsus": "Poderes",
+        "hud-manobras": "Outros", "hud-aptidoes": "Outros" };
+      for (const [classe, rotulo] of Object.entries(rotulos)) {
+        const h2 = el.querySelector(`.${classe} > h2`);
+        if (h2 && !h2.dataset.hudRotuloOriginal) {
+          h2.dataset.hudRotuloOriginal = h2.textContent;
+        }
+        if (h2) h2.firstChild.textContent = rotulo;
+      }
+    }
+    this._montarFavoritosTopoHud(busca);
+  }
+
+  /** v2.65.0 — Favoritos no topo da aba/busca (estrela sobe o
+   * item; o original some p/ não duplicar — identidade por chave). */
+  _montarFavoritosTopoHud(busca = "") {
+    const el = this.element;
+    const topo = el?.querySelector(".hud-favoritos-topo");
+    if (!topo) return;
+    const { validos } = CombatHud.favoritosValidosHud(this.actor);
+    const visiveis = validos.filter((f) => {
+      const custos = CombatHud.custosAcaoBotaoHud({
+        acao: f.acao, dataset: f.dataset, textoBotao: f.label });
+      const aba = CombatHud.abaDoBotaoHud({ acao: f.acao, dataset: f.dataset, custos });
+      if (busca) return CombatHud.correspondeBuscaHud(f.label, busca);
+      return !!this._abaHud && (aba === this._abaHud || aba === "todas");
+    });
+    topo.replaceChildren();
+    topo.hidden = !visiveis.length;
+    if (!visiveis.length) return;
+    const h2 = document.createElement("h2");
+    h2.textContent = "★ Favoritos";
+    topo.appendChild(h2);
+    const grade = document.createElement("div");
+    grade.className = "hud-favoritos-grade";
+    topo.appendChild(grade);
+    const chaves = new Set(visiveis.map((f) => CombatHud.chaveFavoritoHud(f)));
+    for (const favorito of visiveis) {
+      const grupo = document.createElement("span");
+      grupo.className = "hud-favorito-grupo";
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = "hud-favorito";
+      botao.textContent = favorito.label;
+      botao.addEventListener("click", (event) => { void this._usarFavorito(favorito, event); });
+      const remover = document.createElement("button");
+      remover.type = "button";
+      remover.className = "hud-favorito-remover";
+      remover.textContent = "×";
+      remover.setAttribute("aria-label", `Remover favorito ${favorito.label}`);
+      remover.addEventListener("click", () => {
+        void this._alternarFavorito({ ...favorito, actorUuid: this.actor.uuid });
+      });
+      grupo.append(botao, remover);
+      grade.appendChild(grupo);
+    }
+    for (const b of el.querySelectorAll("button[data-action]")) {
+      if (b.closest?.(".hud-favoritos-topo, [data-hud-favoritos]")) continue;
+      if (!CombatHud.ACOES_HOTBAR.has(b.dataset.action)) continue;
+      const chave = CombatHud.chaveFavoritoHud(this._payloadDoBotao(b) ?? {});
+      if (chaves.has(chave)) {
+        b.hidden = true;
+        const estrela = b.nextElementSibling;
+        if (estrela?.classList?.contains("hud-favorito-estrela")) estrela.hidden = true;
+        const linha = b.closest?.("li.item, .item");
+        if (linha && ![...linha.querySelectorAll("button[data-action]")]
+          .some((x) => !x.hidden)) linha.hidden = true;
+      }
+    }
+  }
+
   aplicarBuscaHud(termo = this._buscaHud) {
     const el = this.element;
     if (!el) return 0;
     const busca = CombatHud.normalizarBuscaHud(termo);
-    const filtro = this._filtroAcaoHud ?? "todas";
-    const filtrando = filtro !== "todas";
-    const ativo = !!busca || filtrando;
+    // v2.65.0 — a aba É o filtro por custo; busca suspende a aba e
+    // limpar restaura a anterior. Atributo aberto mostra rolagens.
+    const filtro = busca ? "todas" : (this._abaHud ?? "todas");
+    const filtrando = !busca && !!this._abaHud;
+    const ativo = !!busca || filtrando || !!this._atributoHud;
     if (ativo) el.classList.add("hud-apresentacao-suspensa");
     else el.classList.remove("hud-apresentacao-suspensa");
     const loc = (k, padrao) => { const v = game.i18n?.localize?.(k); return v && v !== k ? v : padrao; };
     const textoSemCusto = loc("SHINOBI.Hud.SemCustoDeclarado", "sem custo declarado");
     let visiveis = 0;
+    this._vistosBuscaHud = new Set();
     for (const secao of el.querySelectorAll("section")) {
       const tituloSecao = secao.querySelector(":scope > h2")?.textContent ?? "";
       let tituloGrupo = "";
@@ -1855,16 +2131,31 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         }
         let semCusto = false;
         const isento = CombatHud.ACOES_SEM_FILTRO_HUD.has(no.dataset.action);
-        if (passa && filtrando && !isento) {
-          const custos = CombatHud.custosAcaoBotaoHud({
-            acao: no.dataset.action, dataset: no.dataset,
-            textoBotao: no.textContent ?? "",
-            textoCusto: no.querySelector?.(".hud-custo")?.textContent ?? "",
-            textoLinhaCusto: linha?.querySelector?.(".item-custo")?.textContent ?? "",
-            grupo: secao.classList?.contains("hud-manobras") ? tituloGrupo : ""
-          });
-          semCusto = !custos.length;
-          passa = CombatHud.correspondeFiltroAcaoHud(custos, filtro);
+        const classeSecao = String(secao.className ?? "").split(/\s+/)
+          .find((c) => c.startsWith("hud-")) ?? "";
+        const custos = CombatHud.custosAcaoBotaoHud({
+          acao: no.dataset.action, dataset: no.dataset,
+          textoBotao: no.textContent ?? "",
+          textoCusto: no.querySelector?.(".hud-custo")?.textContent ?? "",
+          textoLinhaCusto: linha?.querySelector?.(".item-custo")?.textContent ?? "",
+          grupo: secao.classList?.contains("hud-manobras") ? tituloGrupo : ""
+        });
+        const abaBotao = CombatHud.abaDoBotaoHud({
+          acao: no.dataset.action, dataset: no.dataset, secao: classeSecao, custos
+        });
+        no.dataset.hudAba = abaBotao ?? "";
+        if (abaBotao === null) passa = false;
+        else if (passa && filtrando) passa = abaBotao === filtro || abaBotao === "todas";
+        else if (passa && !busca && !this._atributoHud) passa = false;
+        if (this._atributoHud && !busca) passa = false;
+        // v2.65.0 — busca sem duplicados (mesma ação em duas
+        // seções/grupos aparece uma vez; identidade por chave).
+        if (passa && busca) {
+          const chaveDup = CombatHud.chaveFavoritoHud(
+            this._payloadDoBotao?.(no) ?? { acao: no.dataset.action, dataset: no.dataset });
+          this._vistosBuscaHud ??= new Set();
+          if (this._vistosBuscaHud.has(chaveDup)) passa = false;
+          else this._vistosBuscaHud.add(chaveDup);
         }
         no.hidden = !passa;
         if (passa && ativo && (busca || !isento)) visiveis++;
@@ -1945,8 +2236,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           && !(busca && CombatHud.correspondeBuscaHud(titulo.textContent ?? "", busca));
       }
       for (const nota of secao.querySelectorAll("p.ajuda")) nota.hidden = !!busca;
-      const status = secao.classList?.contains("hud-recursos")
-        || secao.classList?.contains("hud-turno");
+      const status = secao.classList?.contains("hud-recursos");
       // v2.64.1 — recursos/turno (busca incluída) nunca somem:
       // buscar "katon" sem resultado apagava a janela inteira.
       secao.hidden = status ? false : ativo && botoes.length > 0
@@ -1966,6 +2256,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const vazio = el.querySelector("[data-hud-busca-vazio]");
     if (vazio) vazio.hidden = !(ativo && !visiveis);
+    this._aplicarLayoutCompactoHud(busca);
     return visiveis;
   }
 
@@ -2215,7 +2506,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.temImobilizacao = typeof actor?.temAptidao === "function" ? actor.temAptidao("imobilizacao") : false;
     context.temAmbidestria = typeof actor?.temAptidao === "function" ? actor.temAptidao("ambidestria") : false;
     }
-    if (querParte("condicoes")) {
+    if (querParte("condicoes", "recursos")) {
     const ativos = new Set();
     if (actor) {
       for (const e of actor.effects?.values() ?? []) {
@@ -2269,7 +2560,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       });
     context.difEsquiva = actor?.difEsquiva?.() ?? 9;
     }
-    if (querParte("ataques", "aptidoes", "acoes", "turno", "manobras", "modos", "rolagens")) {
+    if (querParte("ataques", "aptidoes", "acoes", "turno", "manobras", "modos", "rolagens", "recursos")) {
     // v2.15.0 — Golpear (LB p. 257, 263): a arma equipada na ficha
     // (uma corporal e uma à distância por vez) e o dano de arma que
     // ela dá; desarmado, o do Punho de Ferro (0 sem a aptidão). O
@@ -2622,7 +2913,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // atributos, habilidades, perícias e sociais com o valor que
     // entra no 2d8. Perícia treinada sem ponto nasce desabilitada
     // com o motivo no title (LB p. 35), como na ficha.
-    if (querParte("rolagens")) {
+    if (querParte("rolagens", "recursos")) {
       const yinYang = typeof actor?.opcaoAtiva === "function"
         ? actor.opcaoAtiva("yinYang") : !!sys?.configuracoes?.yinYang;
       context.rolagensAtributos = ATRIBUTOS.map((a) => ({

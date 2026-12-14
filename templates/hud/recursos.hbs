@@ -1,8 +1,10 @@
-{{!-- v2.64.0 — topo compacto: nome, Vit/Chakra, busca/favoritos. --}}
+{{!-- v2.65.0 — info à esquerda (prévia aprovada): retrato/nome, Vit/Chakra, atributos/sociais clicáveis, deslocamento e condições ativas como informação. Busca/abas ficam à direita (movidas pelo layout). --}}
 <section class="hud-recursos" aria-label="{{localize "SHINOBI.Recursos"}}">
   {{#if actor}}
     <div class="hud-topo">
-      <h2 class="hud-nome">{{actor.name}}</h2>
+      {{#if actor.img}}<img class="hud-retrato" src="{{actor.img}}" alt="">{{/if}}
+      <div class="hud-identidade"><h2 class="hud-nome">{{actor.name}}</h2>
+      <small class="hud-subtitulo">{{#if system.identidade.patente}}{{system.identidade.patente}} · {{/if}}NC {{system.nivel}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}</small></div>
       <button type="button" class="hud-descansar" data-action="descansar" title="{{localize "SHINOBI.Descansar"}}" aria-label="{{localize "SHINOBI.Descansar"}}">☾</button>
     </div>
     <div class="hud-barras">
@@ -23,6 +25,14 @@
         <span class="recurso-texto"><strong>{{system.recursos.absorcao.value}}</strong>/{{system.recursos.absorcao.max}}</span>
       </div>
       {{/if}}
+    </div>
+    <div class="hud-atributos" role="group" aria-label="{{localize "SHINOBI.Atributos"}}">
+      {{#each rolagensAtributos as |a|}}<button type="button" class="hud-atributo-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" title="{{a.nome}} — resistência e perícias">{{a.abrev}} {{a.valor}}</button>{{/each}}
+      {{#each rolagensSociaisAtributos as |a|}}<button type="button" class="hud-atributo-chip hud-social-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" title="{{a.nome}} — resistência e testes sociais">{{a.nome}} {{a.valor}}</button>{{/each}}
+    </div>
+    <div class="hud-status-info">
+      <span class="hud-chip-info">{{localize "SHINOBI.Deslocamento"}} {{deslocamento}}m</span>
+      <span data-hud-condicoes-info></span>
     </div>
     {{#if exaustoChakraZero}}<p class="aviso" role="alert">{{localize "SHINOBI.ExaustoChakraZero"}}</p>{{/if}}
     {{#if recursosExtras.length}}
