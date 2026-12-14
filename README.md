@@ -1,6 +1,53 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.67.0 — 10 refinos do HUD (módulo v1.4.0)
+**Versão:** 2.68.0 — simplifica mecânicas do HUD (módulo v1.4.0)
+
+### v2.68.0 — simplifica mecânicas do HUD
+- Pesquisa aprovada `pesquisa-simplificar-mecanicas-hud.md`; teste
+  primeiro (`test-v2680.mjs`: 6/33 antes, 36/36 depois).
+- P0: fluxo único — clique usa com padrão sensato, diálogo só com
+  escolha real de nível, Shift+clique abre opções (HUD e ficha);
+  selects lembram a última escolha por ator (flag `hudPadroes` +
+  memória; equipada/principal primeiro sem escolha anterior; forma
+  desarmada não é padrão lembrado); manobra aparece uma vez com
+  custo alternativo no botão e surge nas abas correspondentes
+  (Avaliar/Auxiliar/Fintar; postura só em Modos); indisponível some
+  em vez de desabilitar (exceções: modo ativo p/ desligar, favorito,
+  condição ativa); faixa turno/alvo/iniciativa e chip de oportunos
+  fora (parte `turno` removida).
+- P1: só a aba aberta monta (busca monta/varre tudo; troca de ator
+  remonta tudo p/ não vazar dado do anterior); seções vazias somem
+  (Poderes sem jutsu sem controles órfãos); custo/saldo no botão
+  (selo genérico + favoritos/kuchiyose/bijuu/jinchuuriki/modos);
+  condições ativas como informação à esquerda + gaveta única com
+  busca p/ aplicar/remover.
+- Lembretes de regra fora da UI (HUD/ficha/diálogos): textos/notas
+  de regra exibidos removidos, sem remover mecânica/automação,
+  estado, custo/saldo, descrições nem avisos sem bloquear.
+  **Nunca mais colocar lembretes desse tipo.**
+- Arma guarda se faz manobra sem penalidade: dado estruturado
+  `manobrasSemPenalidade` no catálogo (`TABELA_ARMAS`, só onde
+  LB p. 131–133 indica: Chicote/Corrente com Cravos →
+  Desarmar+Derrubar; Nunchaku → Agarrar; Sai → Desarmar) e no item
+  (`system.manobrasSemPenalidade`); HUD/mecânica usam o dado
+  (`armaPermiteManobra`), caixa manual fora; sem dado = não consta,
+  não afirmar nem automatizar. Ficha da arma mostra quando consta.
+- Mantidos: sem faixas foto no HUD, esquerda sem barras/sem rolar,
+  direita menor scroll, lados alinhados, modos toggle 2ª vez, sem
+  contar ações, Ataque Furtivo fora, movimento não automatizado,
+  dano clique+desfazer, aviso sem bloquear.
+- Arquivos: `lang/en.json`, `lang/pt-BR.json`, `module/config.mjs`, `module/data/item.mjs`, `module/dialogo-poder.mjs`, `module/dialogo-uso-poder.mjs`, `module/documents.mjs`, `module/hud/combat-hud.mjs`, `module/hud/fluxo-uso.mjs`, `module/main.mjs`, `module/sheets/actor-sheet.mjs`, `module/sheets/item-sheet.mjs`, `styles/sistema.css`, `templates/actor/*.hbs`, `templates/hud/*.hbs`, `(turno.hbs`, `removido)`, `templates/item/*.hbs`, `system.json`, `README.md`.
+- Teste em 5 passos: 1) clicar poder nível único — usa direto;
+  Shift+clique — opções; poder com faixa de nível — diálogo.
+  2) trocar select de arma, fechar/reabrir HUD e trocar de ator —
+  escolha lembrada por ator. 3) com Ponto Cego/Iaido, Fintar uma vez
+  surgindo em Padrão/Movimento/Livre com custo no botão; sem
+  chakra o botão some (favorito/modo ativo ficam). 4) sem faixa
+  turno/alvo nem chip oportunos; gaveta Condições à esquerda abre
+  lista com busca, aplicar/remover funciona. 5) Chicote equipado +
+  Desarmar/Derrubar sem −2 e ficha do Chicote mostra as manobras;
+  nenhum lembrete de regra na UI.
+- TODO: reteste ao vivo completo (sem teste ao vivo nesta entrega).
 
 ### v2.67.0 — 10 refinos do HUD de combate
 - Pesquisa especializada por refino salva em

@@ -150,6 +150,7 @@ import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, perito
 const botaoAplicarEfeitoPoder = () =>
   `<p><button type="button" data-sns-aplicar-efeito-poder>Aplicar efeito (AE) — alvos marcados ou você</button></p>`;
 import { abrirDialogoUsoPoder, abrirDialogoUsoSimples } from "./dialogo-uso-poder.mjs";
+import { decidirDialogoUso, decidirDialogoSimples } from "./hud/fluxo-uso.mjs";
 import { PRESETS_CRIACAO_ITEM, presetCriacaoItem } from "./item-subtipo.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
@@ -4179,7 +4180,12 @@ export class ShinobiActor extends Actor {
     // inventar bloqueio. Cancelar não gasta nada.
     const compradoRestrito = container ? (container.system?.nivel ?? efeito.nivel ?? 1) : (efeito.nivel ?? 1);
     let nivelUsado = opts?.nivelUsado ?? null;
-    if (nivelUsado === null && !opts?.semDialogoUso) {
+    // v2.68.0 — fluxo único: clique usa no nível comprado; diálogo
+    // só com escolha real de nível ou Shift (opções).
+    if (nivelUsado === null && decidirDialogoUso({
+      minimo: typeof efeito.nivel === "number" ? efeito.nivel : 1,
+      comprado: compradoRestrito,
+      abrirOpcoes: !!opts?.abrirOpcoesUso, semDialogoUso: !!opts?.semDialogoUso }).abrir) {
       nivelUsado = await abrirDialogoUsoPoder({
         titulo: efeito.nome, minimo: typeof efeito.nivel === "number" ? efeito.nivel : 1,
         comprado: compradoRestrito, padrao: compradoRestrito,
@@ -9889,7 +9895,7 @@ export class ShinobiActor extends Actor {
       // Chicote/Corrente → Desarmar e Derrubar; Nunchaku → Agarrar; Sai →
       // Desarmar): deriva do nome da arma; a caixa manual do HUD continua
       // como override (ou).
-      armaPermite: armaPermite || armaPermiteManobra(arma?.name ?? "", id),
+      armaPermite: armaPermite || armaPermiteManobra(arma, id),
       temLutador: this.temAptidao("lutador"),
       temGuerreiro: this.temAptidao("guerreiro"),
       categoriasGuerreiro: this._categoriasAptidao("guerreiro"),
@@ -10275,7 +10281,6 @@ export class ShinobiItem extends Item {
       content: `<form>
         <p><label>${game.i18n.localize("SHINOBI.Nome")} <input type="text" name="nome" value="${(data.name ?? "").replace(/"/g, "&quot;")}" autofocus /></label></p>
         <p><label>${game.i18n.localize("SHINOBI.Item.Subtipo")} <select name="subtipo">${opcoesHtml}</select></label></p>
-        <p class="ajuda">${game.i18n.localize("SHINOBI.Item.CriarItemNota")}</p>
       </form>`,
       modal: true,
       rejectClose: false,
@@ -10398,7 +10403,9 @@ export class ShinobiItem extends Item {
         return false;
       }
       if (opts?.nivelUsado != null) nivel = opts.nivelUsado;
-      else if (!opts?.semDialogoUso) {
+      else if (decidirDialogoUso({ minimo: efeito.nivel ?? 1,
+        comprado: comprado || 10, abrirOpcoes: !!opts?.abrirOpcoesUso,
+        semDialogoUso: !!opts?.semDialogoUso }).abrir) {
         const escolhido = await abrirDialogoUsoPoder({
           titulo: this.name, minimo: efeito.nivel ?? 1,
           comprado: comprado || 10, padrao: comprado || nivel || efeito.nivel,
@@ -10433,9 +10440,9 @@ export class ShinobiItem extends Item {
       ui.notifications.warn("Meteoros mirado (LB p. 108): marque as criaturas específicas com T antes de usar — ou desmarque a caixa para usar em área comum.");
       return false;
     }
-    // v2.63.2 — jutsu básico/manual (Bunshin…) também abre diálogo
-    // de uso (ficha e favorito passam por aqui); Shift+clique pula.
-    if (!efeito && this.type === "jutsu" && !opts?.semDialogoUso) {
+    // v2.68.0 — jutsu básico/manual usa direto (sem escolha);
+    // Shift+clique abre as opções (diálogo de confirmação).
+    if (!efeito && this.type === "jutsu" && decidirDialogoSimples({ abrirOpcoes: !!opts?.abrirOpcoesUso, semDialogoUso: !!opts?.semDialogoUso }).abrir) {
       const basico = basicoPorId(idBasicoItem(this));
       const custoPrevio = basico?.custoChakra ?? ((sys.custoChakra ?? 0) > 0 ? sys.custoChakra : nivel);
       const confirmou = await abrirDialogoUsoSimples({

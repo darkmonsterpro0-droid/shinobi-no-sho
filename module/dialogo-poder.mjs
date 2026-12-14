@@ -35,14 +35,13 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
       const desbloqueada = (e.nivel ?? 1) <= nivelAtual;
       return `<li data-tecnica-nivel="${e.nivel ?? 1}"><span data-tecnica-marca>${desbloqueada ? "✓" : "·"}</span> <strong>${e.nome}</strong> — Nv ${e.nivel}<span data-tecnica-bloqueada>${desbloqueada ? "" : ` (${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")})`}</span></li>`;
     }).join("");
-    corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderTecnicasNota")}</p><div data-grupo-agora>${linhas}</div>`;
+    corpo = `<div data-grupo-agora>${linhas}</div>`;
   } else {
     // v2.64.2 — Seleção por dropdown (select, igual Tamanho): uma
     // vaga por nível; opções excluem efeito já pego (outra vaga) e
     // pré-requisito não atendido (opcoesEfeitoPoderComum).
     const escolhidosIniciais = (grupo?.efeitos ?? []).map((e) => e.system?.efeitoId ?? "").filter(Boolean);
-    corpo = `<p class="ajuda">${game.i18n.localize("SHINOBI.PoderEditarNota")}</p>`
-      + `<p class="poder-escolha-contador" data-contador-escolha aria-live="polite"></p><div data-vagas></div>`;
+    corpo = `<p class="poder-escolha-contador" data-contador-escolha aria-live="polite"></p><div data-vagas></div>`;
     var montarVagas = (raiz, nivel, valores) => {
       const base = typeof actor._contextoPreRequisitos === "function" ? actor._contextoPreRequisitos() : {};
       const poderes = {}; const pegosTodos = [];
@@ -144,7 +143,7 @@ export async function abrirDialogoEscolherEfeitosHijutsu(actor, itemId) {
     + `</select></label>`;
   const resultado = await foundry.applications.api.DialogV2.input({
     window: { title: `${item.name} — escolher efeitos` },
-    content: `<div><p class="ajuda">Selecione no dropdown os efeitos que o personagem conhece (Ctrl/Cmd p/ vários). Efeito acima do nível ou sem pré-requisito não aparece; só o escolhido rola no HUD. Aptidões restritas são posse separada (item talento).</p>${linhas || "<p>Sem efeitos roláveis no catálogo deste container.</p>"}</div>`,
+    content: `<div>${linhas || "<p>Sem efeitos roláveis no catálogo deste container.</p>"}</div>`,
     modal: true,
     rejectClose: false,
     ok: { label: game.i18n.localize("SHINOBI.Salvar") }

@@ -204,6 +204,12 @@ export class EquipamentoData extends BaseItemData {
      * campo — o schema dá `false` como inicial, então nada quebra.
      */
     schema.equipada = new fields.BooleanField({ required: true, initial: false });
+    /** v2.68.0 — Manobras especiais sem penalidades comuns nesta
+     * arma (ids agarrar/derrubar/desarmar/empurrar/atropelar), so
+     * onde livros/catalogo indicam (LB p. 131-133). Vazio = nao
+     * consta no item; mecanica cai p/ catalogo pelo nome. */
+    schema.manobrasSemPenalidade = new fields.ArrayField(
+      new fields.StringField({ required: true, blank: false }), { initial: [] });
     /**
      * v2.26.0 — Armadura vestida (LB p. 135–136): uma só por vez. Quando
      * marcada, a absorção do item vai para `recursos.absorcao` e a

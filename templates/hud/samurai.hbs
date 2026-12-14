@@ -13,7 +13,7 @@
 {{#if samurai.tem}}
 <section class="hud-samurai" aria-label="{{localize "SHINOBI.Hud.Samurai"}}">
   <h2>{{localize "SHINOBI.Hud.Samurai"}}</h2>
-  <p class="ajuda">{{#each samurai.aptidoes as |a|}}{{#if a.tem}}✓ {{a.nome}}{{else}}— {{a.nome}}{{/if}}{{#unless @last}} · {{/unless}}{{/each}}</p>
+  <p class="hud-estado">{{#each samurai.aptidoes as |a|}}{{#if a.tem}}✓ {{a.nome}}{{else}}— {{a.nome}}{{/if}}{{#unless @last}} · {{/unless}}{{/each}}</p>
   {{#if samurai.avisos.length}}
   <p class="aviso" role="alert">{{#each samurai.avisos as |aviso|}}{{aviso}} {{/each}}</p>
   {{/if}}
@@ -43,7 +43,6 @@
   <div class="item"><button type="button" data-action="apararLamina">{{localize "SHINOBI.ApararLamina"}}</button></div>
   {{/if}}
   {{#if samurai.temArmaduraSamurai}}
-  <p class="ajuda">{{localize "SHINOBI.ArmaduraSamuraiNota"}}</p>
   {{/if}}
 </section>
 {{/if}}

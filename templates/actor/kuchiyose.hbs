@@ -42,9 +42,9 @@
         {{localize "SHINOBI.Kuchiyose.Capanga"}}
       </label>
     </div>
-    <p class="ajuda">{{localize "SHINOBI.Kuchiyose.DanoCorpoACorpo"}}: {{danoCorpoACorpo}} (LB p. 227) · {{localize "SHINOBI.Kuchiyose.VitalidadeMetade"}}</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.DanoCorpoACorpo"}}: {{danoCorpoACorpo}} (LB p. 227) · {{localize "SHINOBI.Kuchiyose.VitalidadeMetade"}}</p>
     {{else}}
-    <p class="ajuda">{{localize "SHINOBI.Kuchiyose.PoderInfo"}}: {{kuchiyose.item.name}} — {{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyoseCusto}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{usosKuchiyoseRestantes}} (LB p. 224)</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.PoderInfo"}}: {{kuchiyose.item.name}} — {{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyoseCusto}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{usosKuchiyoseRestantes}} (LB p. 224)</p>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kuchiyose.Especie"}}
         <select name="kuchiyoseEspecie">
@@ -59,7 +59,7 @@
       </label>
     </div>
     {{#if kuchiyoseEspecieSel}}
-    <p class="ajuda">NC {{localize "SHINOBI.Kuchiyose.Maximo"}}: {{kuchiyoseNcMaximo}} · {{localize "SHINOBI.Kuchiyose.Custo"}}: {{kuchiyoseCusto}} {{localize "SHINOBI.Chakra"}}</p>
+    <p class="ficha-estado">NC {{localize "SHINOBI.Kuchiyose.Maximo"}}: {{kuchiyoseNcMaximo}} · {{localize "SHINOBI.Kuchiyose.Custo"}}: {{kuchiyoseCusto}} {{localize "SHINOBI.Chakra"}}</p>
     <button type="button" data-action="invocar" {{#unless usosKuchiyoseRestantes}}disabled{{/unless}}>{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>
     <button type="button" class="so-editar" data-action="criarInvocacao">{{localize "SHINOBI.Kuchiyose.CriarFicha"}}</button>
     {{/if}}
@@ -78,10 +78,10 @@
     {{/if}}
     {{#if especieKuchiyoseDetalhe}}
     <h3>{{especieKuchiyoseDetalhe.nome}} ({{especieKuchiyoseDetalhe.fonte}})</h3>
-    <p class="ajuda">{{localize "SHINOBI.Kuchiyose.AtributosPrincipais"}}: {{#each especieKuchiyoseDetalhe.atributosNomes}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
-    <p class="ajuda">{{localize "SHINOBI.Pericias"}}: {{#each especieKuchiyoseDetalhe.periciasNomes}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}{{#if especieKuchiyoseDetalhe.periciasExtras}} · {{localize "SHINOBI.Kuchiyose.PericiasExtras"}}: {{#each especieKuchiyoseDetalhe.periciasExtras}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}{{/if}}</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.AtributosPrincipais"}}: {{#each especieKuchiyoseDetalhe.atributosNomes}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Pericias"}}: {{#each especieKuchiyoseDetalhe.periciasNomes}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}{{#if especieKuchiyoseDetalhe.periciasExtras}} · {{localize "SHINOBI.Kuchiyose.PericiasExtras"}}: {{#each especieKuchiyoseDetalhe.periciasExtras}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}{{/if}}</p>
     {{#if vooInvocacao}}
-    <p class="ajuda">{{localize "SHINOBI.Kuchiyose.Voo"}}: {{vooInvocacao.altura}} m ({{localize "SHINOBI.Kuchiyose.VooForaCombate"}}: {{vooInvocacao.foraCombate}} m) — LB p. 53; p. 270–271</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.Voo"}}: {{vooInvocacao.altura}} m ({{localize "SHINOBI.Kuchiyose.VooForaCombate"}}: {{vooInvocacao.foraCombate}} m) — LB p. 53; p. 270–271</p>
     {{/if}}
     {{#if especieKuchiyoseDetalhe.poderes.length}}
     <div class="lista-secao" data-secao="especie-poderes">
@@ -126,7 +126,7 @@
     {{#if especieKuchiyoseDetalhe.notas}}
     {{/if}}
     {{#if especieKuchiyoseDetalhe.todo}}
-    <p class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{especieKuchiyoseDetalhe.todo}}</em></p>
+    <p class="ficha-estado"><em>{{localize "SHINOBI.NaoConsta"}}: {{especieKuchiyoseDetalhe.todo}}</em></p>
     {{/if}}
     {{/if}}
   </section>

@@ -6,7 +6,7 @@
       <span class="item-rotulo">{{localize "SHINOBI.DanoArma"}}</span>
       <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" />
     </label>
-    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.CriticoCatalogoNota"}}" tabindex="0">
+    <div class="item-campo item-campo-leitura" tabindex="0">
       <span class="item-rotulo">{{localize "SHINOBI.Critico"}}</span>
       <span class="item-valor">{{#if ficha.criticoValor}}{{ficha.criticoValor}}{{else}}—{{/if}}</span>
     </div>
@@ -43,18 +43,17 @@
   </div>
   <h3>{{localize "SHINOBI.Item.Estado"}}</h3>
   <div class="item-grade">
-    <label class="item-campo item-campo-check" title="{{localize "SHINOBI.Item.CarregadaNota"}}">
+    <label class="item-campo item-campo-check">
       <input name="system.carregada" type="checkbox" {{checked system.carregada}} />
       <span>{{localize "SHINOBI.Carregada"}}</span>
     </label>
-    <label class="item-campo item-campo-check" title="{{localize "SHINOBI.Item.DanificadaNota"}}">
+    <label class="item-campo item-campo-check">
       <input name="system.danificada" type="checkbox" {{checked system.danificada}} />
       <span>{{localize "SHINOBI.Danificada"}}</span>
     </label>
-    <label class="item-campo item-campo-check" title="{{localize "SHINOBI.Item.ModificadaNota"}}">
+    <label class="item-campo item-campo-check">
       <input name="system.modificada" type="checkbox" {{checked system.modificada}} />
       <span>{{localize "SHINOBI.Modificada"}}</span>
     </label>
   </div>
-  <p class="ajuda">{{localize "SHINOBI.ArmaFogoNota"}}</p>
 </section>

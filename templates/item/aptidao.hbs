@@ -41,7 +41,7 @@
   {{#if ficha.uso}}
   <div class="item-acoes aptidao-uso">
     <button type="button" data-action="usarAptidao" data-aptidao="{{ficha.uso.id}}"{{#unless ficha.uso.disponivel}} disabled{{/unless}}>{{ficha.uso.rotulo}}</button>
-    {{#if ficha.uso.estadoTexto}}<span class="ajuda">{{ficha.uso.estadoTexto}}</span>{{/if}}
+    {{#if ficha.uso.estadoTexto}}<span class="ficha-estado">{{ficha.uso.estadoTexto}}</span>{{/if}}
   </div>
   {{/if}}
 

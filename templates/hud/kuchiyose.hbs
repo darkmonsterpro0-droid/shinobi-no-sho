@@ -8,7 +8,6 @@
 {{!-- v2.28.0 — a seção da Divisão Animal tinha o mesmo h2 "Kuchiyose" da seção abaixo; agora tem h2 próprio. --}}
 <section class="hud-kuchiyose" aria-label="Divisão Animal">
   <h2>Divisão Animal</h2>
-  <p class="ajuda">{{localize "SHINOBI.Hud.DivisaoAnimalNota"}} — {{localize "SHINOBI.Hud.DivisaoAnimalNovoTamanho"}}: {{divisaoAnimal.novoTamanhoNome}} (H1 p. 69)</p>
   <div class="item">
     <button type="button" data-action="dividirCachorro">{{localize "SHINOBI.Hud.DividirCachorro"}}</button>
   </div>
@@ -18,7 +17,7 @@
 <section class="hud-kuchiyose" aria-label="{{localize "SHINOBI.Hud.Kuchiyose"}}">
   <h2>{{localize "SHINOBI.Hud.Kuchiyose"}}</h2>
   {{!-- v2.28.0 — cabeçalho denso virou linha de resumo compacta (padrão .hud-tamanho), sem tirar informação. --}}
-  <p class="hud-tamanho">{{localize "SHINOBI.Hud.KuchiyoseNota"}} — {{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyose.custo}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{kuchiyose.usosRestantes}}/{{kuchiyose.usosMax}} (LB p. 224)</p>
+  <p class="hud-tamanho">{{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyose.custo}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{kuchiyose.usosRestantes}}/{{kuchiyose.usosMax}} (LB p. 224)</p>
   <div class="item">
     <label>{{localize "SHINOBI.Kuchiyose.Especie"}}
       <select data-kuchiyose-especie aria-label="{{localize "SHINOBI.Kuchiyose.Especie"}}">
@@ -34,9 +33,8 @@
   </div>
   <div class="item">
     {{!-- v2.18.0 — com o modo Investida armado, Invocar é vetado (a invocação é um poder, LB p. 224; a Investida não combina com técnicas, LB p. 263–264). --}}
-    <button type="button" data-action="invocar" {{#if kuchiyose.semChakra}}disabled{{/if}} {{#unless kuchiyose.usosRestantes}}disabled{{/unless}}{{#if vetoMotivoInvocar}}disabled title="{{vetoMotivoInvocar}}"{{/if}}>{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>
+    <button type="button" data-action="invocar" data-custo-chakra="{{kuchiyose.custo}}" data-saldo-chakra="{{saldoChakra}}" data-saldo="{{kuchiyose.usosRestantes}}/{{kuchiyose.usosMax}}" {{#if kuchiyose.semChakra}}disabled{{/if}} {{#unless kuchiyose.usosRestantes}}disabled{{/unless}}{{#if vetoMotivoInvocar}}disabled title="{{vetoMotivoInvocar}}"{{/if}}>{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>
   </div>
-  <p class="ajuda">{{localize "SHINOBI.Hud.ComandarParceiroNota"}}</p>
 </section>
 {{/if}}
 </div>

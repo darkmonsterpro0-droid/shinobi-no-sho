@@ -83,7 +83,6 @@
 
   {{#if ficha.mangekyou}}
   <h3>{{localize "SHINOBI.MangekyouPar"}}</h3>
-  <p class="ajuda">{{localize "SHINOBI.MangekyouParNota"}}</p>
   {{#if ficha.mangekyou.temActor}}
   <div class="item-grade aptidao-escolha">
     <label class="item-campo item-campo-largo">
@@ -93,7 +92,7 @@
       </select>
     </label>
   </div>
-  {{#unless ficha.mangekyou.parNome}}<p class="ajuda" role="alert">Escolha pendente — escolha o par de técnicas.</p>{{/unless}}
+  {{#unless ficha.mangekyou.parNome}}<p class="ficha-estado" role="alert">Escolha pendente — escolha o par de técnicas.</p>{{/unless}}
   {{/if}}
   {{/if}}
 </section>

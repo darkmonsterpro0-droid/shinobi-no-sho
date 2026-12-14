@@ -497,7 +497,9 @@ export function custoAtrairBansho(tamanhoId) {
  * quando é duplo, ex.: "+1/+1" — uma arma em cada mão), alcance (m;
  * 0 = "—"), alcanceTexto (quando é área, ex.: "5 m de diâmetro"),
  * critico, itensPorComp, compartimentos, tipo, minProjeteis (mínimo
- * por ataque, só arremesso), notas.
+ * por ataque, só arremesso), notas, manobrasSemPenalidade (v2.68.0: ids de manobra especial
+ * sem penalidades comuns, so onde LB p. 131-133 indica; ausente =
+ * nao consta, nao afirmar).
  * O dano de arma da tabela é usado por Criar Arma, Puxar Projétil,
  * Disparar e Lançar Projétil (ver `armaTabelaPorNome` e
  * `danoArmaTabela`). Preço "—" = o livro não lista preço.
@@ -526,13 +528,13 @@ export const TABELA_ARMAS = [
   // --- Armas Marciais ---
   { id: "aianNakkuru", nome: "Aian Nakkuru (par)", classe: "Marcial", categoria: "Leve", preco: 100, danoArma: 1, danoTexto: "+1/+1", alcance: 15, alcanceTexto: "15 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "Um par: +1 em cada mão." },
   { id: "kousenTabela", nome: "Kousen (15 m)", classe: "Marcial", categoria: "Leve", preco: 2, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 1, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Kousen de 15 m; ver a ferramenta Kousen (manobra Amarrar, LB p. 132)." },
-  { id: "nunchaku", nome: "Nunchaku", classe: "Marcial", categoria: "Leve", preco: 2, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
-  { id: "sai", nome: "Sai (par)", classe: "Marcial", categoria: "Leve", preco: 5, danoArma: 1, danoTexto: "+1/+1", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Um par: +1 em cada mão." },
+  { id: "nunchaku", nome: "Nunchaku", classe: "Marcial", categoria: "Leve", preco: 2, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" , manobrasSemPenalidade: ["agarrar"] },
+  { id: "sai", nome: "Sai (par)", classe: "Marcial", categoria: "Leve", preco: 5, danoArma: 1, danoTexto: "+1/+1", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Um par: +1 em cada mão." , manobrasSemPenalidade: ["desarmar"] },
   { id: "wakizashi", nome: "Wakizashi", classe: "Marcial", categoria: "Leve", preco: 15, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
-  { id: "chicote", nome: "Chicote", classe: "Marcial", categoria: "Mediana", preco: 1, danoArma: 0, danoTexto: "+0", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
+  { id: "chicote", nome: "Chicote", classe: "Marcial", categoria: "Mediana", preco: 1, danoArma: 0, danoTexto: "+0", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" , manobrasSemPenalidade: ["desarmar", "derrubar"] },
   { id: "chokuto", nome: "Chokutō", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "cimitarra", nome: "Cimitarra", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
-  { id: "correnteCravos", nome: "Corrente com Cravos", classe: "Marcial", categoria: "Mediana", preco: 25, danoArma: 1, danoTexto: "+1", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
+  { id: "correnteCravos", nome: "Corrente com Cravos", classe: "Marcial", categoria: "Mediana", preco: 25, danoArma: 1, danoTexto: "+1", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" , manobrasSemPenalidade: ["desarmar", "derrubar"] },
   { id: "espadaLonga", nome: "Espada Longa", classe: "Marcial", categoria: "Mediana", preco: 15, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "florete", nome: "Florete", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
   { id: "katana", nome: "Katana", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
@@ -830,21 +832,18 @@ export function alcanceCCArma(armaOuNome, tamanhoId) {
  * Derrubar; Nunchaku → Agarrar; Sai → Desarmar. `manobraId` é
  * "agarrar" | "derrubar" | "desarmar" | "empurrar" | "atropelar".
  */
+export function manobrasSemPenalidadeArma(armaOuNome) {
+  const doItem = armaOuNome?.system?.manobrasSemPenalidade;
+  if (Array.isArray(doItem) && doItem.length) return [...doItem];
+  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome)
+    : (armaOuNome?.manobrasSemPenalidade ? armaOuNome : armaTabelaPorNome(armaOuNome?.name ?? ""));
+  return Array.isArray(a?.manobrasSemPenalidade) ? [...a.manobrasSemPenalidade] : [];
+}
+
 export function armaPermiteManobra(armaOuNome, manobraId) {
-  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
-  if (!a || !manobraId) return false;
-  const m = String(manobraId).toLowerCase();
-  switch (a.id) {
-    case "chicote":
-    case "correnteCravos":
-      return m === "desarmar" || m === "derrubar";
-    case "nunchaku":
-      return m === "agarrar";
-    case "sai":
-      return m === "desarmar";
-    default:
-      return false;
-  }
+  if (!armaOuNome || !manobraId) return false;
+  return manobrasSemPenalidadeArma(armaOuNome)
+    .includes(String(manobraId).toLowerCase());
 }
 
 /**

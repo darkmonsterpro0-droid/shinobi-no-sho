@@ -274,7 +274,7 @@ Hooks.once("ready", () => {
     // recalcula derivados.
     ator.prepareData?.();
     if (CombatHud.instance?.sincronizarAtorAtualizado(ator)) {
-      CombatHud.instance.render({ parts: ["condicoes", "recursos", "turno", "rolagens"] });
+      CombatHud.instance.render({ parts: ["condicoes", "recursos", "rolagens"] });
     }
     if (ator.sheet?.rendered && typeof ator.sheet.atualizarAposDocumento === "function") {
       ator.sheet.atualizarAposDocumento();
@@ -292,7 +292,7 @@ Hooks.once("ready", () => {
   // marca o ator (_snsAtualizandoPelaFicha) para não duplicar aqui.
   Hooks.on("updateActor", (actor) => {
     if (CombatHud.instance?.sincronizarAtorAtualizado(actor)) {
-      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes", "ataques", "acoes", "turno", "rolagens"] });
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes", "ataques", "acoes", "rolagens"] });
     }
     if (!actor._snsAtualizandoPelaFicha && actor.sheet?.rendered
       && typeof actor.sheet.atualizarAposDocumento === "function") {
@@ -316,7 +316,7 @@ Hooks.once("ready", () => {
     // e só o chat mostrava "Golpear (Kunai)", porque updateItem não
     // re-renderizava o HUD e updateActor não incluía "ataques").
     if (ator && CombatHud.instance?.sincronizarAtorAtualizado(ator)) {
-      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "ataques", "acoes", "armasFogo", "ferramentas", "condicoes", "turno", "rolagens"] });
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "ataques", "acoes", "armasFogo", "ferramentas", "condicoes", "rolagens"] });
     }
   };
   Hooks.on("createItem", atualizarFichaDoItem);
@@ -341,11 +341,10 @@ Hooks.once("ready", () => {
       CombatHud.instance?.sincronizarRodada(combat.round, combat.id);
       void CombatHud.instance?.sincronizarTurno(combat);
     }
-    CombatHud.instance?.render({ parts: ["turno"] });
   });
-  // v2.59.0 — alvo T mudou: faixa do alvo e partes que leem o alvo.
+  // Alvo T mudou: partes que leem o alvo (sem faixa de alvo, v2.68.0).
   Hooks.on("targetToken", () => {
-    CombatHud.instance?.render({ parts: ["turno", "ataques", "manobras", "poderes"] });
+    CombatHud.instance?.render({ parts: ["ataques", "manobras", "poderes"] });
   });
 
   // v2.26.2 — o HUD abre ao selecionar o token (como o Token HUD do
@@ -369,12 +368,10 @@ Hooks.once("ready", () => {
     });
   });
 
-  // v2.43.2 — A parte "turno" do HUD reflete o rastreador: combatente
-  // criado/alterado/removido e combate criado/apagado re-renderizam
-  // (iniciativa gravada por rollIniciativa entra por updateCombatant).
-  const atualizarTurnoHud = () => {
-    if (CombatHud.instance) CombatHud.instance.render({ parts: ["turno"] });
-  };
+  // v2.68.0 — sem faixa turno/alvo/iniciativa no HUD (Combat
+  // Tracker/mira do canvas mostram); hooks de combate só mantêm
+  // estado/cena, sem re-render de faixa.
+  const atualizarTurnoHud = () => {};
   Hooks.on("createCombat", atualizarTurnoHud);
   Hooks.on("deleteCombat", (combat) => {
     for (const c of combat?.combatants ?? []) void c.actor?.resetarEstadoCena?.();

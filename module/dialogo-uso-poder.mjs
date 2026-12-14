@@ -32,7 +32,6 @@ export async function abrirDialogoUsoPoder({ titulo, minimo = 1, comprado = 10, 
       <p><label>Nível usado (máx. comprado ${teto})
         <input type="number" name="nivelUsado" min="${minimo}" max="${teto}" step="1" value="${inicial}" /></label></p>
       <ul data-preview-uso aria-live="polite">${linhas(inicial)}</ul>
-      <p class="ajuda">O nível usado vale só para este uso (custo/dano) — não grava no item.</p>
     </div>`,
     modal: true,
     rejectClose: false,
@@ -56,7 +55,7 @@ export async function abrirDialogoUsoPoder({ titulo, minimo = 1, comprado = 10, 
 
 /** v2.63.2 — Diálogo de uso simples (jutsu básico/manual, ex.:
  * Bunshin): confirma custo/execução antes de gastar; cancelar não
- * gasta nada. Shift+clique (semDialogoUso) continua direto. */
+ * gasta nada. Só abre com Shift+clique (opções, v2.68.0). */
 export async function abrirDialogoUsoSimples({ titulo, linhas = [] } = {}) {
   const itens = linhas.filter(Boolean)
     .map((l) => `<li>${escaparHtml(l)}</li>`).join("");

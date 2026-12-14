@@ -15,7 +15,7 @@
       <input name="system.penalidade" type="number" min="-9" max="0" step="1" value="{{system.penalidade}}" />
     </label>
     {{#if ficha.penalidadeSemAptidao}}
-    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.PenalidadeSemAptidaoNota"}}" tabindex="0">
+    <div class="item-campo item-campo-leitura" tabindex="0">
       <span class="item-rotulo">{{localize "SHINOBI.Item.PenalidadeSemAptidao"}}</span>
       <span class="item-valor">{{ficha.penalidadeSemAptidao}}</span>
     </div>
@@ -41,5 +41,4 @@
       <span>{{localize "SHINOBI.Vestida"}}</span>
     </label>
   </div>
-  <p class="ajuda">{{localize "SHINOBI.Item.ArmaduraPenalidadeNota"}}{{#if ficha.requisitos}} {{localize "SHINOBI.PreRequisitos"}}: {{ficha.requisitos}}.{{/if}}{{#if ficha.vestir}} {{localize "SHINOBI.Item.VestirRemover"}}: {{ficha.vestir}}.{{/if}}</p>
 </section>

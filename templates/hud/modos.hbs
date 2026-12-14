@@ -9,7 +9,7 @@
   {{#if modosPoder.length}}<h3>{{localize "SHINOBI.Hud.ModosPoder"}}</h3>{{/if}}
   {{#each modosPoder as |m|}}
   <div class="item hud-modo-linha">
-    <span class="item-nome" title="{{m.fonte}} · {{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}} · {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}">{{m.nome}}{{#if m.ativo}} ✓{{/if}}</span>
+    <span class="item-nome" title="{{m.fonte}} · {{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}} · {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}">{{m.nome}}{{#if m.ativo}} ✓{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}</span>
     {{!-- v2.28.0 — o botão Ativar/Desativar ficava no fim do bloco, depois dos benefícios; agora fica na linha do nome, como o Rolar dos poderes. O Jinchuuriki não tem botão (o modo é ativado na parte dele). --}}
     {{#if (eq m.id "jinchuuriki")}}<button type="button" data-action="abrirJinchuuriki">{{localize "SHINOBI.Hud.JinchuurikiTecnicas"}}</button>{{/if}}
     {{#unless (eq m.id "jinchuuriki")}}
@@ -22,12 +22,11 @@
   </div>
   {{#if (eq m.id "hachimon")}}
   {{#if m.ativo}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.PortaoAtual"}}: {{m.portaoAtual}} · {{localize "SHINOBI.Hud.TurnosRestantes"}}: {{m.turnosRestantes}}</p>
+  <p class="hud-estado">{{localize "SHINOBI.Hud.PortaoAtual"}}: {{m.portaoAtual}} · {{localize "SHINOBI.Hud.TurnosRestantes"}}: {{m.turnosRestantes}}</p>
   {{!-- v2.24.0 — Ataque Pesado (LB p. 204–205): só a partir do 2º portão. --}}
   {{#if m.podeAtaquePesado}}
   <div class="item">
     <button type="button" data-action="ataquePesado">{{localize "SHINOBI.Hud.AtaquePesado"}}</button>
-    <span class="ajuda">{{localize "SHINOBI.Hud.AtaquePesadoNota"}}</span>
   </div>
   {{/if}}
   {{else}}
@@ -44,16 +43,16 @@
         <option value="8">8 — Shimon</option>
       </select>
     </label>
-    <span class="ajuda">{{localize "SHINOBI.Hud.HachimonNivel"}}: {{m.nivelPoder}}</span>
+    <span class="hud-estado">{{localize "SHINOBI.Hud.HachimonNivel"}}: {{m.nivelPoder}}</span>
   </div>
   {{/if}}
   {{/if}}
   {{#if (eq m.id "modoEremita")}}
   {{#if m.ativo}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.ChakraSenjutsu"}}: {{m.senjutsuAtual}}/{{m.senjutsuMax}}</p>
+  <p class="hud-estado">{{localize "SHINOBI.Hud.ChakraSenjutsu"}}: {{m.senjutsuAtual}}/{{m.senjutsuMax}}</p>
   {{else}}
   {{#if m.concentracao}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.ConcentracaoEremita"}}</p>
+  <p class="hud-estado">{{localize "SHINOBI.Hud.ConcentracaoEremita"}}</p>
   <div class="item">
     <button type="button" data-action="modo" data-modo="modoEremita" data-acao="cancelarConcentracao">{{localize "SHINOBI.Hud.CancelarConcentracao"}}</button>
   </div>
@@ -62,7 +61,7 @@
   {{/if}}
   {{#if (eq m.id "juuinka")}}
   {{#if m.ativo}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.JuuinkaEstagio"}}: {{m.estagio}}</p>
+  <p class="hud-estado">{{localize "SHINOBI.Hud.JuuinkaEstagio"}}: {{m.estagio}}</p>
   {{else}}
   <div class="item">
     <label>{{localize "SHINOBI.Hud.JuuinkaEstagio"}}
@@ -75,13 +74,13 @@
   {{/if}}
   {{/if}}
   {{#if (eq m.id "shikigamiNoMai")}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.PontosKami"}}: {{m.pkAtual}}/{{m.pkMax}}</p>
+  <p class="hud-estado">{{localize "SHINOBI.Hud.PontosKami"}}: {{m.pkAtual}}/{{m.pkMax}}</p>
   {{/if}}
   {{!-- v2.22.0 — Baika no Jutsu (LB p. 151–152): o jogador escolhe o
        tamanho antes de ativar; quando ativo, mostra o tamanho em uso. --}}
   {{#if (eq m.id "baika")}}
   {{#if m.ativo}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.TamanhoAtual"}}: {{m.tamanhoAtualNome}}</p>
+  <p class="hud-estado">{{localize "SHINOBI.Hud.TamanhoAtual"}}: {{m.tamanhoAtualNome}}</p>
   {{else}}
   {{#if m.tamanhosDisponiveis.length}}
   <div class="item">
@@ -90,15 +89,15 @@
         {{#each m.tamanhosDisponiveis as |t|}}<option value="{{t.tamanhoId}}">{{t.nome}} ({{t.custoChakra}} {{localize "SHINOBI.Chakra"}})</option>{{/each}}
       </select>
     </label>
-    <span class="ajuda">{{localize "SHINOBI.Hud.BaikaNivel"}}: {{m.nivelBaika}}</span>
+    <span class="hud-estado">{{localize "SHINOBI.Hud.BaikaNivel"}}: {{m.nivelBaika}}</span>
   </div>
   {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.BaikaSemTamanho"}}</p>
+  <p class="hud-estado">{{localize "SHINOBI.Hud.BaikaSemTamanho"}}</p>
   {{/if}}
   {{/if}}
   {{/if}}
   {{#if (eq m.id "yamataNoJutsu")}}
-  <p class="ajuda">{{localize "SHINOBI.Hud.YamataNivel"}}: {{m.nivel}}</p>
+  <p class="hud-estado">{{localize "SHINOBI.Hud.YamataNivel"}}: {{m.nivel}}</p>
   {{/if}}
 
   {{/each}}
@@ -112,7 +111,7 @@
   </div>
   {{#each modosCombate as |m|}}
   <div class="item hud-modo-linha">
-    <span class="item-nome" title="{{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}">{{m.nome}}{{#if m.ativo}} ✓{{/if}}</span>
+    <span class="item-nome" title="{{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}">{{m.nome}}{{#if m.ativo}} ✓{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}</span>
     <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="{{#if m.ativo}}desativar{{else}}ativar{{/if}}" aria-pressed="{{m.ativo}}">{{#if m.ativo}}{{localize "SHINOBI.Hud.DesativarModo"}}{{else}}{{localize "SHINOBI.Hud.AtivarModo"}}{{/if}}</button>
   </div>
   {{/each}}

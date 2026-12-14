@@ -12,7 +12,6 @@
   <p class="aviso" role="alert">{{localize "SHINOBI.Hud.BijuuDesligado"}}</p>
   {{/unless}}
 
-  <p class="ajuda">{{localize "SHINOBI.Hud.BijuuNota"}}</p>
   {{#each bijuu as |p|}}
   <h3>{{p.nome}} — Nv {{p.nivel}} ({{p.fonte}})</h3>
   {{#if (eq p.id "gobiFutton")}}
@@ -24,7 +23,7 @@
   {{#each p.efeitos as |e|}}
   <div class="item">
     {{!-- v2.18.0 — com o modo Investida armado, os efeitos são vetados, salvo o Tsunoori (H1 p. 41–42). --}}
-    <button type="button" data-action="{{e.id}}" {{#if (lookup ../../vetoEfeito e.id)}}disabled title="{{lookup ../../vetoEfeito e.id}}"{{/if}}>{{e.nome}} — {{e.acao}}{{#if e.custoChakra}} ({{e.custoChakra}} chakra){{/if}}</button>
+    <button type="button" data-action="{{e.id}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{../../saldoChakra}}" {{#if (lookup ../../vetoEfeito e.id)}}disabled title="{{lookup ../../vetoEfeito e.id}}"{{/if}}>{{e.nome}}</button>
     {{#if (eq e.id "espelhoAgua")}}
     <label>{{localize "SHINOBI.Hud.CustoAnulada"}}
       <input type="number" data-custo-anulada min="0" max="30" step="1" value="0">

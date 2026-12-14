@@ -21,6 +21,7 @@
     <div class="hud-status-info">
       <span class="hud-chip-info">{{localize "SHINOBI.Deslocamento"}} {{deslocamento}}m</span>
       <span data-hud-condicoes-info></span>
+      <button type="button" class="hud-condicoes-gaveta-btn" data-hud-condicoes-gaveta aria-expanded="false">{{localize "SHINOBI.Hud.Condicoes"}}</button>
     </div>
     {{#if exaustoChakraZero}}<p class="aviso" role="alert">{{localize "SHINOBI.ExaustoChakraZero"}}</p>{{/if}}
     {{#if recursosExtras.length}}
@@ -46,7 +47,7 @@
       <summary>{{localize "SHINOBI.Hud.FiltroAcao"}}</summary>
       <div class="hud-filtro-acao" data-hud-filtro-acao role="group" aria-label="{{localize "SHINOBI.Hud.FiltroAcao"}}"></div>
     </details>
-    <p class="ajuda" data-hud-busca-vazio hidden>{{localize "SHINOBI.Hud.BuscaSemResultado"}}</p>
+    <p class="hud-estado" data-hud-busca-vazio hidden>{{localize "SHINOBI.Hud.BuscaSemResultado"}}</p>
   {{else}}
     <p>Selecione um token com um shinobi para exibir o HUD.</p>
   {{/if}}

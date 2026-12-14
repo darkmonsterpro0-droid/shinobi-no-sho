@@ -19,7 +19,7 @@
       <select name="system.tipoDano">{{#each ficha.tipoDanoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
     </label>
     {{#if ficha.criticoSomenteLeitura}}
-    <div class="item-campo item-campo-leitura" data-tooltip="{{localize "SHINOBI.Item.CriticoCatalogoNota"}}" tabindex="0">
+    <div class="item-campo item-campo-leitura" tabindex="0">
       <span class="item-rotulo">{{localize "SHINOBI.Critico"}}</span>
       <span class="item-valor">{{ficha.criticoValor}}</span>
     </div>
@@ -54,6 +54,6 @@
       <span>{{localize "SHINOBI.Equipada"}}</span>
     </label>
   </div>
-  {{#if ficha.itensPorComp}}<p class="ajuda">{{ficha.itensPorComp}} {{localize "SHINOBI.Item.ItensPorCompartimento"}}{{#if ficha.minProjeteis}} · {{localize "SHINOBI.Item.MinProjeteis"}}: {{ficha.minProjeteis}}{{/if}} (LB p. 137–139).</p>{{/if}}
-  {{#if ficha.notasCatalogo}}<p class="ajuda">{{ficha.notasCatalogo}}</p>{{/if}}
+  {{#if ficha.manobrasSemPenalidade}}<p class="ficha-estado">{{localize "SHINOBI.Item.ManobrasSemPenalidade"}}: {{ficha.manobrasSemPenalidade}}</p>{{/if}}
+  {{#if ficha.itensPorComp}}<p class="ficha-estado">{{ficha.itensPorComp}} {{localize "SHINOBI.Item.ItensPorCompartimento"}}{{#if ficha.minProjeteis}} · {{localize "SHINOBI.Item.MinProjeteis"}}: {{ficha.minProjeteis}}{{/if}} (LB p. 137–139).</p>{{/if}}
 </section>

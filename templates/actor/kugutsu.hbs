@@ -64,8 +64,8 @@
       </label>
     </div>
     {{#if derivadosMarionete}}
-    <p class="ajuda">{{localize "SHINOBI.Kugutsu.AbsorcaoMax"}}: {{derivadosMarionete.absorcaoMax}} · {{localize "SHINOBI.Kugutsu.DurezaCorpo"}}: {{derivadosMarionete.durezaCorpo}} · {{localize "SHINOBI.Kugutsu.AlcanceControle"}}: {{derivadosMarionete.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}}: {{derivadosMarionete.alcanceAtaque}} m · {{localize "SHINOBI.AlcanceCC"}}: {{derivadosMarionete.alcanceCC}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}}: {{derivadosMarionete.deslocamento}} m · {{localize "SHINOBI.Kugutsu.DanoBase"}}: {{derivadosMarionete.danoBase}} (H2 p. 85–91; LB p. 271–272)</p>
-    {{#if derivadosMarionete.inutilizavel}}<p class="ajuda"><strong>{{localize "SHINOBI.Kugutsu.Inutilizavel"}}</strong></p>{{/if}}
+    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.AbsorcaoMax"}}: {{derivadosMarionete.absorcaoMax}} · {{localize "SHINOBI.Kugutsu.DurezaCorpo"}}: {{derivadosMarionete.durezaCorpo}} · {{localize "SHINOBI.Kugutsu.AlcanceControle"}}: {{derivadosMarionete.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}}: {{derivadosMarionete.alcanceAtaque}} m · {{localize "SHINOBI.AlcanceCC"}}: {{derivadosMarionete.alcanceCC}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}}: {{derivadosMarionete.deslocamento}} m · {{localize "SHINOBI.Kugutsu.DanoBase"}}: {{derivadosMarionete.danoBase}} (H2 p. 85–91; LB p. 271–272)</p>
+    {{#if derivadosMarionete.inutilizavel}}<p class="ficha-estado"><strong>{{localize "SHINOBI.Kugutsu.Inutilizavel"}}</strong></p>{{/if}}
     {{/if}}
     <div class="lista-secao" data-secao="dispositivos">
       <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kugutsu.Dispositivos"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kugutsu.Dispositivos"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
@@ -136,7 +136,7 @@
     </label>
     {{else}}
     {{#if resumoKugutsu}}
-    <p class="ajuda">{{localize "SHINOBI.Kugutsu.ResumoInfo"}}: {{localize "SHINOBI.Kugutsu.AlcanceControle"}} {{resumoKugutsu.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}} {{resumoKugutsu.alcanceAtaque}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}} {{resumoKugutsu.deslocamento}} m · {{localize "SHINOBI.Kugutsu.Kurohigi"}} {{localize "SHINOBI.Nivel"}} {{resumoKugutsu.nivelKurohigi}} · {{localize "SHINOBI.Kugutsu.MaxControladas"}} {{resumoKugutsu.maxControladas}} · {{localize "SHINOBI.Kugutsu.MaxAgir"}} {{resumoKugutsu.maxAgir}} · {{localize "SHINOBI.Kugutsu.TamanhoMaximo"}} {{resumoKugutsu.tamanhoMaximo}} (H2 p. 85–86, 96–97)</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.ResumoInfo"}}: {{localize "SHINOBI.Kugutsu.AlcanceControle"}} {{resumoKugutsu.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}} {{resumoKugutsu.alcanceAtaque}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}} {{resumoKugutsu.deslocamento}} m · {{localize "SHINOBI.Kugutsu.Kurohigi"}} {{localize "SHINOBI.Nivel"}} {{resumoKugutsu.nivelKurohigi}} · {{localize "SHINOBI.Kugutsu.MaxControladas"}} {{resumoKugutsu.maxControladas}} · {{localize "SHINOBI.Kugutsu.MaxAgir"}} {{resumoKugutsu.maxAgir}} · {{localize "SHINOBI.Kugutsu.TamanhoMaximo"}} {{resumoKugutsu.tamanhoMaximo}} (H2 p. 85–86, 96–97)</p>
     {{/if}}
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kugutsu.NomeMarionete"}}
@@ -207,7 +207,7 @@
       </label>
     </div>
     {{#if resumoKugutsu.receptaculo.ativa}}
-    <p class="ajuda">{{localize "SHINOBI.Kugutsu.VitalidadeReceptaculo"}}: {{resumoKugutsu.receptaculo.vitalidadeMax}} (2 × {{localize "SHINOBI.Kugutsu.Mecanismos"}} — H2 p. 98–100)</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.VitalidadeReceptaculo"}}: {{resumoKugutsu.receptaculo.vitalidadeMax}} (2 × {{localize "SHINOBI.Kugutsu.Mecanismos"}} — H2 p. 98–100)</p>
     {{#each marionetes as |m|}}
     <button type="button" data-action="ejetarReceptaculo" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.EjetarPara"}} {{m.name}}</button>
     {{/each}}

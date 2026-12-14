@@ -135,7 +135,7 @@
           <li class="social">
             <button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="Rolar {{a.nome}}">{{a.nome}}</button>
             <span class="valor">{{a.valor}}</span>
-            <span class="ajuda">{{a.fonte}}</span>
+            <span class="ficha-estado">{{a.fonte}}</span>
           </li>
           {{/each}}
         </ul>
@@ -146,7 +146,7 @@
           <li class="social">
             <button type="button" data-action="rollSocial" data-social="{{t.id}}" aria-label="Rolar {{t.nome}}">{{t.nome}}</button>
             <span class="valor">{{t.valor}}</span>
-            <span class="ajuda">{{t.formula}}</span>
+            <span class="ficha-estado">{{t.formula}}</span>
           </li>
           {{/each}}
         </ul>
@@ -175,7 +175,7 @@
           {{localize "SHINOBI.Criacao.EstudanteAcademiaCurto"}}
         </label>
         {{/if}}
-        <span class="recuperacao-natural" title="{{localize "SHINOBI.RecuperacaoNaturalNota"}}">{{localize "SHINOBI.RecuperacaoNatural"}}: <strong>+{{recuperacaoNatural.vitalidade}} {{localize "SHINOBI.Vitalidade"}}</strong> · <strong>+{{recuperacaoNatural.chakra}} {{localize "SHINOBI.Chakra"}}</strong></span>
+        <span class="recuperacao-natural">{{localize "SHINOBI.RecuperacaoNatural"}}: <strong>+{{recuperacaoNatural.vitalidade}} {{localize "SHINOBI.Vitalidade"}}</strong> · <strong>+{{recuperacaoNatural.chakra}} {{localize "SHINOBI.Chakra"}}</strong></span>
         {{#if recuperacaoAtiva}}
         <span class="recuperacao-acelerada"><strong>{{localize "SHINOBI.Config.RecuperacaoAcelerada"}}</strong>
         {{#each opcoesRecuperacao as |o|}}

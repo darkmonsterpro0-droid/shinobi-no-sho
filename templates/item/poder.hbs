@@ -37,7 +37,7 @@
   </ul>
   {{/each}}
   {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
+  <p class="ficha-estado">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
   {{/if}}
 
   {{#if ficha.temActor}}
@@ -46,7 +46,6 @@
     {{#if ficha.evolucaoPoder.podeEvoluir}}<button type="button" data-action="evoluirPoder">{{localize "SHINOBI.Item.EvoluirParaNivel"}} {{ficha.evolucaoPoder.proximoNivel}}</button>{{/if}}
   </div>
   {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Item.PoderSemActorNota"}}</p>
   {{/if}}
 
   {{#if modoEditar}}

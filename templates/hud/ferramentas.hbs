@@ -8,12 +8,10 @@
 {{!-- v2.18.0 — seção "Utilitários": ferramentas e itens utilitários do personagem, com botões de usar. O veto da Investida depende da ação efetiva de cada ferramenta. --}}
 <section class="hud-ferramentas" aria-label="{{localize "SHINOBI.Hud.Utilitarios"}}">
   <h2>{{localize "SHINOBI.Hud.Utilitarios"}}</h2>
-    <p class="ajuda">{{localize "SHINOBI.Hud.FerramentasNota"}}</p>
     {{#if temArremessadorEficiente}}
-    <p class="ajuda">{{localize "SHINOBI.Hud.ArremessadorEficienteNota"}}</p>
     {{/if}}
     {{#if utilitaristaUsado}}
-    <p class="ajuda">{{localize "SHINOBI.Hud.DragaoFogoBloqueado"}}</p>
+    <p class="hud-estado">{{localize "SHINOBI.Hud.DragaoFogoBloqueado"}}</p>
     {{/if}}
     <ul class="item-list">
       {{#each ferramentas as |ferramenta|}}
@@ -28,7 +26,7 @@
         {{/if}}
         {{/if}}
       </li>
-      <li class="ajuda">{{ferramenta.efeito}}{{#if ferramenta.dif}} {{localize "SHINOBI.Dificuldade"}}: {{ferramenta.dif}}.{{/if}}{{#if ferramenta.todo}} {{ferramenta.todo}}{{/if}}</li>
+      <li class="hud-estado">{{ferramenta.efeito}}{{#if ferramenta.dif}} {{localize "SHINOBI.Dificuldade"}}: {{ferramenta.dif}}.{{/if}}{{#if ferramenta.todo}} {{ferramenta.todo}}{{/if}}</li>
       {{/each}}
     </ul>
 </section>

@@ -8,7 +8,7 @@
 <section class="hud-armas-fogo" aria-label="{{localize "SHINOBI.Hud.ArmasFogo"}}">
   <h2>{{localize "SHINOBI.Hud.ArmasFogo"}}</h2>
     {{!-- v2.28.0 — cabeçalho denso virou linha de resumo compacta (padrão .hud-tamanho), sem tirar informação. --}}
-    <p class="hud-tamanho">{{localize "SHINOBI.Hud.ArmasFogoNota"}} · {{localize "SHINOBI.Municao"}}: {{municaoTotal}} · {{localize "SHINOBI.Hud.RecargasRapidas"}}: {{recargasRapidas}} / 2</p>
+    <p class="hud-tamanho">{{localize "SHINOBI.Municao"}}: {{municaoTotal}} · {{localize "SHINOBI.Hud.RecargasRapidas"}}: {{recargasRapidas}} / 2</p>
     <ul class="item-list">
       {{#each armasFogo as |arma|}}
       {{!-- v2.28.0 — padrão de linha em 2 <li> (nome + ajuda), como poderes.hbs: os botões ficam na linha do nome e quebram para baixo dentro da mesma caixa quando não cabem (flex-wrap). --}}
@@ -28,9 +28,9 @@
         <button type="button" data-action="repararArmaFogo" data-item-id="{{arma.id}}" {{#unless arma.danificada}}disabled{{/unless}}>{{localize "SHINOBI.Reparar"}}</button>
         <button type="button" data-action="falhaPolvora" data-item-id="{{arma.id}}">{{localize "SHINOBI.FalhaPolvora"}}</button>
       </li>
-      <li class="ajuda">
+      <li class="hud-estado">
         {{#if arma.carregada}}{{localize "SHINOBI.Carregada"}}{{else}}{{localize "SHINOBI.Descarregada"}}{{/if}}
-        {{#if arma.danificada}} · {{localize "SHINOBI.Hud.ArmaDanificadaNota"}}{{/if}}
+
       </li>
       {{/each}}
     </ul>
@@ -40,7 +40,6 @@
     {{!-- v2.9.0 — Tiro barulhento (GAS p. 56): identificar a posição de
          quem disparou é um teste de Perceber Dif 14. --}}
     <button type="button" data-action="identificarDisparo">{{localize "SHINOBI.IdentificarDisparo"}}</button>
-    <p class="ajuda">{{localize "SHINOBI.Hud.FalhaPolvoraNota"}}</p>
 </section>
 {{/if}}
 </div>

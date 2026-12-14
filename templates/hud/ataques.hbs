@@ -15,7 +15,7 @@
   <div class="hud-basicas hud-ataques-grade">
     <button type="button" class="hud-ataque-principal" data-action="atacarCC" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{#if armaGolpear}}{{armaGolpear.name}}{{else}}{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}}{{/if}} (CC) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
     <button type="button" class="hud-ataque-principal" data-action="atacarCD" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}" {{#if vetoMotivoDistancia}}disabled title="{{vetoMotivoDistancia}}"{{/if}}>{{#if armaDistancia}}{{armaDistancia.name}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CD) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
-    <label class="hud-chip-info" title="{{localize "SHINOBI.Hud.FlanquearNota"}}"><input type="checkbox" data-flanqueando {{#if flanqueado.flanqueado}}checked{{/if}}> {{localize "SHINOBI.Manobras.Flanqueando"}}{{#if flanqueado.parceiro}} ({{flanqueado.parceiro}}){{/if}}</label>
+    <label class="hud-chip-info"><input type="checkbox" data-flanqueando {{#if flanqueado.flanqueado}}checked{{/if}}> {{localize "SHINOBI.Manobras.Flanqueando"}}{{#if flanqueado.parceiro}} ({{flanqueado.parceiro}}){{/if}}</label>
     {{#if machadoGrande}}<label class="hud-chip-info"><input type="checkbox" data-machado-acao-completa> {{localize "SHINOBI.Hud.MachadoAcaoCompleta"}}</label>{{/if}}
   </div>
   {{#unless armaGolpear}}{{#if temMaisDeUmDesarmado}}

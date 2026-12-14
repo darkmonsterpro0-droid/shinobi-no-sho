@@ -6,7 +6,6 @@
 {{#if kugutsu}}
 <section class="hud-kugutsu" aria-label="{{localize "SHINOBI.Hud.Kugutsu"}}">
   <h2>{{localize "SHINOBI.Hud.Kugutsu"}}</h2>
-  <p class="ajuda">{{localize "SHINOBI.Hud.KugutsuNota"}} — {{localize "SHINOBI.Kugutsu.AlcanceControle"}} {{kugutsu.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}} {{kugutsu.alcanceAtaque}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}} {{kugutsu.deslocamento}} m · {{localize "SHINOBI.Kugutsu.Kurohigi"}} {{localize "SHINOBI.Nivel"}} {{kugutsu.nivelKurohigi}} · {{localize "SHINOBI.Kugutsu.MaxControladas"}} {{kugutsu.maxControladas}} · {{localize "SHINOBI.Kugutsu.MaxAgir"}} {{kugutsu.maxAgir}} (H2 p. 85–86, 96–97)</p>
   {{#if kugutsu.akahigi}}
   <div class="item">
     <button type="button" data-action="criarConjuntoAkahigi">{{localize "SHINOBI.Kugutsu.CriarConjuntoAkahigi"}}</button>
@@ -32,7 +31,7 @@
   </div>
   {{/each}}
   {{#unless kugutsu.marionetes.length}}
-  <p class="ajuda">{{localize "SHINOBI.Kugutsu.SemMarionetes"}}</p>
+  <p class="hud-estado">{{localize "SHINOBI.Kugutsu.SemMarionetes"}}</p>
   {{/unless}}
 </section>
 {{/if}}

@@ -5,11 +5,11 @@
        elemento da técnica oposta (defesa/anulação) quando há confronto;
        sem escolha, o confronto não se aplica. O sistema não sabe sozinho
        qual técnica o oponente está usando. --}}
-  <p class="ajuda"><label>{{localize "SHINOBI.ConfrontoOponente"}}
+  {{#if jutsus.length}}<div class="item hud-controles"><label>{{localize "SHINOBI.ConfrontoOponente"}}
     <select data-confronto-elemento>
       <option value="">{{localize "SHINOBI.ConfrontoSem"}}</option>
       {{#each elementosConfronto as |el|}}<option value="{{el.id}}">{{el.nome}}</option>{{/each}}
-    </select></label></p>
+    </select></label></div>
   {{!-- v2.3.0 — Teste de Combate Próximo (LB p. 40; LB p. 87): técnica
        de alcance à distância com um inimigo no alcance corpo-a-corpo
        (normalmente 1 m) exige teste de Concentração (Dif 3 + nível de
@@ -17,10 +17,9 @@
        CD, à escolha do jogador. O jogador marca aqui quando for o caso;
        sem marcar, o teste não acontece (o sistema não sabe sozinho
        onde os inimigos estão). --}}
-  <p class="ajuda"><label><input type="checkbox" data-combate-proximo /> {{localize "SHINOBI.CombateProximo"}}</label>
+  <div class="item hud-controles"><label><input type="checkbox" data-combate-proximo /> {{localize "SHINOBI.CombateProximo"}}</label>
     <label>{{localize "SHINOBI.CcInimigo"}} <input type="number" data-cc-inimigo value="0" min="0" max="30" /></label>
-    <label><input type="checkbox" data-combate-menos3 /> {{localize "SHINOBI.CombateMenos3"}}</label></p>
-  <p class="ajuda">{{localize "SHINOBI.Hud.CcInimigoAlvoNota"}}</p>
+    <label><input type="checkbox" data-combate-menos3 /> {{localize "SHINOBI.CombateMenos3"}}</label></div>{{/if}}
   {{!-- v2.18.0 — com o modo Investida armado, as técnicas são vetadas (LB p. 263–264), salvo a Lâmina de Raios Nv 5+ (LB p. 109). --}}
   {{#if vetoMotivoPoder}}<p class="aviso" role="alert">{{vetoMotivoPoder}}</p>{{/if}}
   {{!-- v2.3.0 — Impedir Selos e Seguir Passo (H1 p. 77–78): ações
@@ -30,7 +29,7 @@
   {{!-- v2.20.0 — Corpulência (Akimichi, LB p. 150–151): queimar as
        calorias acumuladas — pagar o custo de chakra da técnica em
        Vitalidade, 2 Vit por 1 chakra, durante a execução. --}}
-  {{#if temCorpulencia}}<p class="ajuda"><label><input type="checkbox" data-queimar-calorias {{#if queimarCalorias}}checked{{/if}} /> {{localize "SHINOBI.QueimarCalorias"}}</label></p>{{/if}}
+  {{#if temCorpulencia}}{{#if jutsus.length}}<div class="item hud-controles"><label><input type="checkbox" data-queimar-calorias {{#if queimarCalorias}}checked{{/if}} /> {{localize "SHINOBI.QueimarCalorias"}}</label></div>{{/if}}{{/if}}
   {{!-- v2.9.0 — Combo de Elementos (LB p. 90–91): valida dois efeitos
        comuns da ficha (ação, duração, dano, níveis, elementos) e posta
        o resultado no chat. Só aviso, nunca bloqueio. --}}
@@ -81,7 +80,7 @@
         {{/unless}}
       </li>
       {{#if jutsu.efeitos.length}}
-      <li class="ajuda"><details><summary>{{localize "SHINOBI.Efeitos"}} ({{jutsu.efeitos.length}})</summary>
+      <li class="hud-estado"><details><summary>{{localize "SHINOBI.Efeitos"}} ({{jutsu.efeitos.length}})</summary>
       <ul class="item-list">{{#each jutsu.efeitos as |e|}}<li class="item">{{#if e.img}}<img class="efeito-emblema" src="{{e.img}}" alt="">{{/if}}<span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>
       {{!-- v2.20.0 — Sub-efeitos Kami Ninpou com custo em Pontos Kami
            (H1 p. 59–61): cada um vira um botão "Usar (N PK)". --}}
@@ -93,13 +92,11 @@
       {{/if}}
       {{/each}}
     </ul>
-  {{else}}
-    <p>{{localize "SHINOBI.SemJutsus"}}</p>
   {{/if}}
   {{!-- v2.20.0 — Asas do Anjo de Papel criadas (H1 p. 59): perícia Voo
        com nível igual ao Espírito; o botão recolhe as asas (encerra o
        efeito sustentado, sem custo). --}}
   {{#if estadoKami.voar}}
-  <p><button type="button" data-action="recolherAsas">{{localize "SHINOBI.RecolherAsas"}}</button> <span class="ajuda">{{localize "SHINOBI.AsasCriadas"}} — {{localize "SHINOBI.Voo"}} {{estadoKami.vooNivel}}</span></p>
+  <p><button type="button" data-action="recolherAsas">{{localize "SHINOBI.RecolherAsas"}}</button> <span class="hud-estado">{{localize "SHINOBI.AsasCriadas"}} — {{localize "SHINOBI.Voo"}} {{estadoKami.vooNivel}}</span></p>
   {{/if}}
 </section>

@@ -29,7 +29,7 @@
   <p class="poder-pre"><strong>{{localize "SHINOBI.BijuuJinchuuriki"}}:</strong> {{#if ficha.bijuuNome}}{{ficha.bijuuNome}}{{else}}— escolher —{{/if}} · {{localize "SHINOBI.ModoAtual"}}: {{ficha.modoAtualRotulo}}</p>
   {{/if}}
 
-  {{#if ficha.escolha.pendente}}<p class="aviso" role="alert">{{ficha.escolhaTexto}}</p>{{else}}{{#if ficha.escolhaTexto}}<p class="ajuda">{{ficha.escolhaTexto}}</p>{{/if}}{{/if}}
+  {{#if ficha.escolha.pendente}}<p class="aviso" role="alert">{{ficha.escolhaTexto}}</p>{{else}}{{#if ficha.escolhaTexto}}<p class="ficha-estado">{{ficha.escolhaTexto}}</p>{{/if}}{{/if}}
   {{#if ficha.escolha.poderRestrito}}<div class="item-acoes poder-acoes"><button type="button" data-action="escolherEfeitosHijutsu">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button></div>{{/if}}
 
   {{#if ficha.gruposEfeitos.length}}
@@ -46,7 +46,7 @@
   </ul>
   {{/each}}
   {{else}}
-  <p class="ajuda">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
+  <p class="ficha-estado">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
   {{/if}}
 
   {{#if ficha.invocacoes.length}}
@@ -106,6 +106,6 @@
     </label>
     {{/unless}}
   </div>
-  {{#if ficha.ehJinchuuriki}}<p class="ajuda">{{localize "SHINOBI.BijuuNota"}}</p>{{/if}}
+  {{#if ficha.ehJinchuuriki}}{{/if}}
   {{/if}}
 </section>

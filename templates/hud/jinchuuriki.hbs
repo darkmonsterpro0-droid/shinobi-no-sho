@@ -10,14 +10,14 @@
   {{#if jinchuuriki.bijuu}}
   {{!-- v2.28.0 — cabeçalho denso virou linha de resumo compacta (padrão .hud-tamanho), sem tirar informação. --}}
   <p class="hud-tamanho"><strong>{{jinchuuriki.bijuu.nome}}</strong> — Nv {{jinchuuriki.nivel}} ({{jinchuuriki.bijuu.fonte}}) · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
-  <p class="ajuda">{{localize "SHINOBI.ModoAtual"}}: {{#if jinchuuriki.modoAtual}}{{jinchuuriki.modoAtual}}{{else}}—{{/if}}</p>
+  <p class="hud-estado">{{localize "SHINOBI.ModoAtual"}}: {{#if jinchuuriki.modoAtual}}{{jinchuuriki.modoAtual}}{{else}}—{{/if}}</p>
   {{#if jinchuuriki.avisos.length}}
   <p class="aviso" role="alert">{{#each jinchuuriki.avisos as |aviso|}}{{aviso}} {{/each}}</p>
   {{/if}}
   <h3>{{localize "SHINOBI.TecnicasGerais"}}</h3>
   {{#each jinchuuriki.tecnicas as |t|}}
   <div class="item">
-    <button type="button" data-action="{{t.id}}" {{#unless t.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito t.id)}}disabled title="{{lookup ../vetoEfeito t.id}}"{{/if}}>{{t.nome}} — {{t.fonte}}{{#if t.custo}} ({{t.custo}} chakra){{/if}}{{#unless t.disponivel}} (Nv {{t.nivelMin}}){{/unless}}</button>
+    <button type="button" data-action="{{t.id}}" data-custo-chakra="{{t.custo}}" data-saldo-chakra="{{../saldoChakra}}" {{#unless t.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito t.id)}}disabled title="{{lookup ../vetoEfeito t.id}}"{{/if}}>{{t.nome}} — {{t.fonte}}{{#unless t.disponivel}} (Nv {{t.nivelMin}}){{/unless}}</button>
     {{#if (eq t.id "bracoChakra")}}
     <label>{{localize "SHINOBI.Hud.Bracos"}} <input type="number" data-bracos min="1" max="10" step="1" value="1"></label>
     <label><input type="checkbox" data-tamanho> {{localize "SHINOBI.Hud.AumentoTamanho"}}</label>
@@ -33,7 +33,7 @@
   <h3>{{localize "SHINOBI.EfeitosExclusivos"}}</h3>
   {{#each jinchuuriki.efeitos as |e|}}
   <div class="item">
-    <button type="button" data-action="{{e.id}}" {{#unless e.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito e.id)}}disabled title="{{lookup ../vetoEfeito e.id}}"{{/if}}>{{e.nome}} — {{e.acao}}{{#if e.custoChakra}} ({{e.custoChakra}} chakra){{/if}}{{#unless e.disponivel}} (Nv {{e.nivelMin}}){{/unless}}</button>
+    <button type="button" data-action="{{e.id}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{../saldoChakra}}" {{#unless e.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito e.id)}}disabled title="{{lookup ../vetoEfeito e.id}}"{{/if}}>{{e.nome}}{{#unless e.disponivel}} (Nv {{e.nivelMin}}){{/unless}}</button>
   </div>
   {{/each}}
   <div class="item">

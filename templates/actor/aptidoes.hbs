@@ -82,7 +82,6 @@
     <div class="lista-secao so-editar" data-secao="restritas-adquirir">
       <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.RestritasAdquirir"}}</h3></div>
       <div class="lista-secao-corpo">
-        <p class="ajuda">{{localize "SHINOBI.RestritasAdquirirNota"}}</p>
         <label><span class="sr-only">{{localize "SHINOBI.RestritasAdquirir"}}</span>
           <select data-restrita-adquirir>
             <option value="">— {{localize "SHINOBI.Escolher"}} —</option>
@@ -98,7 +97,7 @@
       <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Jinchuuriki"}} — {{#if jinchuuriki.bijuu}}{{jinchuuriki.bijuu.nome}}{{else}}{{localize "SHINOBI.JinchuurikiSemBijuu"}}{{/if}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Jinchuuriki"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
       <div class="lista-secao-corpo">
       {{#if jinchuuriki.bijuu}}
-      <p class="ajuda">{{localize "SHINOBI.Nivel"}} {{jinchuuriki.nivel}} · {{jinchuuriki.bijuu.fonte}} · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
+      <p class="ficha-estado">{{localize "SHINOBI.Nivel"}} {{jinchuuriki.nivel}} · {{jinchuuriki.bijuu.fonte}} · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
       <table class="tabela-regras" aria-label="{{localize "SHINOBI.TabelaBijuu"}}">
         <thead><tr><th>{{localize "SHINOBI.Nivel"}}</th><th>{{localize "SHINOBI.Beneficios"}}</th></tr></thead>
         <tbody>
@@ -107,7 +106,7 @@
           {{/each}}
         </tbody>
       </table>
-      {{#if jinchuuriki.bijuu.todo}}<p class="ajuda"><em>{{localize "SHINOBI.NaoConsta"}}: {{jinchuuriki.bijuu.todo}}</em></p>{{/if}}
+      {{#if jinchuuriki.bijuu.todo}}<p class="ficha-estado"><em>{{localize "SHINOBI.NaoConsta"}}: {{jinchuuriki.bijuu.todo}}</em></p>{{/if}}
       {{else}}
       <p class="aviso" role="alert">{{localize "SHINOBI.JinchuurikiSemBijuu"}}</p>
       {{/if}}

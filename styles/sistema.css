@@ -1167,7 +1167,7 @@
   gap: 6px;
 }
 
-.shinobi-no-sho.sheet .principal .social .ajuda {
+.shinobi-no-sho.sheet .principal .social .ficha-estado {
   min-width: 0;
   overflow-wrap: anywhere;
   text-align: right;
@@ -1343,7 +1343,7 @@
   background: var(--ficha-branco);
 }
 
-.shinobi-no-sho.sheet .item-list > li.ajuda {
+.shinobi-no-sho.sheet .item-list > li.ficha-estado {
   background: var(--ficha-linha);
 }
 
@@ -1383,8 +1383,8 @@
   font-size: 0.85rem;
 }
 
-/* Texto de ajuda: cinza-escuro sobre bege/taupe/branco (sempre >= 4,5:1). */
-.shinobi-no-sho.sheet .ajuda {
+/* Estado (v2.68.0, sem lembrete de regra): cinza-escuro sobre bege/taupe/branco (sempre >= 4,5:1). */
+.shinobi-no-sho.sheet .ficha-estado {
   color: var(--ficha-mudo);
   font-size: 0.85rem;
 }
@@ -2223,8 +2223,8 @@
   margin: 10px 0 4px;
 }
 
-/* Texto de ajuda: cinza-escuro sobre bege/taupe/branco (>= 4,5:1). */
-.shinobi-no-sho.combat-hud .ajuda {
+/* Estado (v2.68.0, sem lembrete de regra): cinza-escuro sobre bege/taupe/branco (>= 4,5:1). */
+.shinobi-no-sho.combat-hud .hud-estado {
   color: var(--hud-mudo);
   font-size: 0.85rem;
 }
@@ -2253,7 +2253,7 @@
   background: var(--hud-branco);
 }
 
-.shinobi-no-sho.combat-hud .item-list > li.ajuda {
+.shinobi-no-sho.combat-hud .item-list > li.hud-estado {
   background: var(--hud-linha);
 }
 
@@ -2393,26 +2393,7 @@
   margin: 4px 0;
 }
 
-/* v2.28.0 — faixa de turno compacta: 2 linhas logo abaixo do nome
- * (turno/rodada + combatente; iniciativa + Rolar). "É o seu turno!"
- * usa o padrão preto-com-texto-branco dos demais estados. */
-.shinobi-no-sho.combat-hud .hud-turno-linha {
-  margin: 4px 0;
-}
-
-.shinobi-no-sho.combat-hud .hud-alvo { display: flex; align-items: center; gap: 6px; }
-.shinobi-no-sho.combat-hud .hud-alvo-img { width: 24px; height: 24px; object-fit: cover; border-radius: 4px; }
-.shinobi-no-sho.combat-hud .hud-seu-turno {
-  background: var(--hud-preto);
-  color: var(--hud-branco);
-  font-weight: 700;
-  text-transform: uppercase;
-  padding: 0 6px;
-  /* v2.44.1 — Selo em 1 linha: inline quebrava "É O SEU / TURNO!"
-   * sobreposto na linha do turno (reteste ao vivo). */
-  display: inline-block;
-  white-space: nowrap;
-}
+/* v2.68.0 — faixa turno/alvo/iniciativa removida do HUD. */
 
 /* --- Condições: grade de 3 colunas; chip ativo é preto com texto
  * branco — e o rótulo já traz ✓, então o estado nunca é só cor. --- */
@@ -2878,7 +2859,7 @@
   box-sizing: border-box;
 }
 
-.shinobi-no-sho.sheet .principal-criacao .ajuda {
+.shinobi-no-sho.sheet .principal-criacao .ficha-estado {
   margin: 4px 0 0;
 }
 
@@ -3113,7 +3094,7 @@
   white-space: nowrap;
 }
 
-.shinobi-no-sho.sheet .principal-criacao .ajuda {
+.shinobi-no-sho.sheet .principal-criacao .ficha-estado {
   margin: 2px 0 0;
   font-size: 0.72rem;
   line-height: 1.2;
@@ -3236,7 +3217,7 @@
   text-align: center;
 }
 
-.shinobi-no-sho.sheet .principal .social .ajuda {
+.shinobi-no-sho.sheet .principal .social .ficha-estado {
   grid-column: 3;
   align-self: center;
   text-align: right;
@@ -5367,7 +5348,7 @@
 }
 .shinobi-no-sho.combat-hud.hud-compacto .window-content .item,
 .shinobi-no-sho.combat-hud.hud-compacto .window-content .item-list > li { padding: 3px 6px; }
-.shinobi-no-sho.combat-hud.hud-compacto .window-content .ajuda { font-size: 0.8rem; }
+.shinobi-no-sho.combat-hud.hud-compacto .window-content .hud-estado { font-size: 0.8rem; }
 .shinobi-no-sho.combat-hud.hud-compacto .window-content .recurso { margin-bottom: 4px; gap: 2px; }
 .shinobi-no-sho.combat-hud.hud-compacto .window-content .hud-secao-icone { width: 20px; height: 20px; }
 .shinobi-no-sho.combat-hud.hud-compacto .window-content .condicao-ativa-chip { min-height: 28px; padding: 2px 8px; }
@@ -5538,19 +5519,8 @@
 .shinobi-no-sho.sheet.item .item-icone-botao {
   background: #4a3421;
 }
-.shinobi-no-sho.combat-hud .hud-alvo {
-  background: #241a10;
-  color: #f8ecd2;
-  border: 1.5px solid #d96c00;
-  border-radius: 6px;
-  padding: 4px 8px;
-}
-.shinobi-no-sho.combat-hud .hud-alvo-img {
-  background: #4a3421;
-  border: 2px solid #d96c00;
-  outline: 1px dashed #f8ecd2;
-  outline-offset: 2px;
-}
+
+
 .shinobi-no-sho.combat-hud .condicao-list {
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
 }
@@ -5579,7 +5549,7 @@
   text-align: left;
 }
 
-.shinobi-no-sho.combat-hud .hud-alvo-reticulo { color: #ffb066; font-size: 1.2em; line-height: 1; }
+
 .shinobi-no-sho.combat-hud .hud-favorito { flex: 1 1 auto; height: auto; }
 .shinobi-no-sho.combat-hud .hud-favorito-remover { flex: none; }
 
@@ -5625,10 +5595,8 @@
 .shinobi-no-sho.combat-hud .recurso-extra-chip button { min-width: 24px; min-height: 24px; padding: 0; }
 .shinobi-no-sho.combat-hud .hud-filtro-detalhes { margin-top: 0.25rem; }
 .shinobi-no-sho.combat-hud .hud-filtro-detalhes summary { font-size: 0.8rem; }
-.shinobi-no-sho.combat-hud .hud-turno-linha {
-  display: flex; align-items: center; flex-wrap: wrap; gap: 0.4rem 0.6rem;
-}
-.shinobi-no-sho.combat-hud .hud-turno-linha .hud-alvo { margin-right: auto; }
+
+
 .shinobi-no-sho.combat-hud .hud-basicas {
   display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; margin: 0.35rem 0;
 }
@@ -5939,3 +5907,13 @@
 .shinobi-no-sho.combat-hud.hud-layout-compacto{max-height:calc(100vh - 16px)}
 /* 10 performance: contencao so nos grupos da lista */
 .shinobi-no-sho.combat-hud .hud-painel-rolavel section{contain:content}
+
+/* v2.68.0 — gaveta de condicoes: botao na esquerda, busca no painel. */
+.shinobi-no-sho.combat-hud .hud-condicoes-gaveta-btn {
+  min-height: 24px; padding: 2px 8px; font-size: 0.8rem; white-space: nowrap;
+}
+.shinobi-no-sho.combat-hud .hud-condicoes-gaveta-btn.on {
+  background: var(--hud-preto); color: var(--hud-branco); font-weight: 700;
+}
+.shinobi-no-sho.combat-hud .hud-condicoes-busca { width: 100%; margin: 4px 0; }
+.shinobi-no-sho.combat-hud .hud-controles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }

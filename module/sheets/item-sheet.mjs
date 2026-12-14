@@ -300,6 +300,12 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     ficha.itensPorComp = tabela?.itensPorComp ?? null;
     ficha.minProjeteis = tabela?.minProjeteis ?? null;
     ficha.notasCatalogo = tabela?.notas ?? "";
+    // v2.68.0 — manobras sem penalidade guardadas (item ou catalogo);
+    // sem dado = nao consta, nao exibe nada.
+    const nomesManobra = { agarrar: "Agarrar", derrubar: "Derrubar", desarmar: "Desarmar", empurrar: "Empurrar", atropelar: "Atropelar" };
+    const semPen = (Array.isArray(sys.manobrasSemPenalidade) && sys.manobrasSemPenalidade.length
+      ? sys.manobrasSemPenalidade : tabela?.manobrasSemPenalidade) ?? [];
+    ficha.manobrasSemPenalidade = semPen.map((id) => nomesManobra[id] ?? id).join(", ");
     const fonte = especial?.fonte ?? "LB p. 137–139";
     subtitulo = juntar([
       classe ? `Arma ${classe}` : "Arma Especial",
@@ -1105,14 +1111,14 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   /** Efeito/jutsu básico embutido: usa pelo fluxo de sempre (usar()). */
   static async #onUsarItem(event, target) {
-    if (typeof this.item.usar === "function") await this.item.usar();
+    if (typeof this.item.usar === "function") await this.item.usar({ abrirOpcoesUso: !!event?.shiftKey });
   }
 
   /** v2.55.0 — Técnica restrita arrastável: uso pelo container/clã. */
   static async #onUsarEfeitoRestrito(event, target) {
     const actor = this._ator();
     if (!actor || typeof actor.usarEfeitoClaHijutsu !== "function") return;
-    const res = await actor.usarEfeitoClaHijutsu(texto(this.item.system?.efeitoRestritoId));
+    const res = await actor.usarEfeitoClaHijutsu(texto(this.item.system?.efeitoRestritoId), { abrirOpcoesUso: !!event?.shiftKey });
     if (res && !res.ok && res.motivo) ui.notifications.warn(res.motivo);
   }
 
@@ -1256,7 +1262,7 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
 
   static async #onUsarEfeito(event, target) {
     if (!this._actor || typeof this._actor.usarEfeitoClaHijutsu !== "function") return;
-    const res = await this._actor.usarEfeitoClaHijutsu(this._efeito?.id ?? "");
+    const res = await this._actor.usarEfeitoClaHijutsu(this._efeito?.id ?? "", { abrirOpcoesUso: !!event?.shiftKey });
     if (res && !res.ok && res.motivo) ui.notifications.warn(res.motivo);
   }
 
