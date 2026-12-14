@@ -20,7 +20,7 @@
   </div>
   {{/if}}
   <h4>{{localize "SHINOBI.Manobras.Especiais"}}</h4>
-  <div class="item">
+  <div class="item hud-manobras-especiais">
     <button type="button" data-action="manobraEspecial" data-manobra="agarrar" {{#if (lookup vetoManobra "agarrar")}}disabled title="{{lookup vetoManobra "agarrar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Agarrar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="atropelar" {{#if (lookup vetoManobra "atropelar")}}disabled title="{{lookup vetoManobra "atropelar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Atropelar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="derrubar" {{#if (lookup vetoManobra "derrubar")}}disabled title="{{lookup vetoManobra "derrubar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Derrubar"}}</button>

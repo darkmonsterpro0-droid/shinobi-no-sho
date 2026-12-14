@@ -1,5 +1,24 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.72.1 — manobras especiais lado a lado
+
+Teste primeiro (`test-v2721.mjs`: 4 falhas antes, 6/6 depois).
+Causa pesquisada: os 5 botões viviam num `.item` genérico sem
+flex/grid; na meia largura do painel compacto (2 colunas)
+quebravam um por linha (print do Ricardo).
+
+- Agarrar/Atropelar/Derrubar/Desarmar/Empurrar em grade
+  `auto-fit` lado a lado, quebrando só quando não cabe.
+- Mantidos: sem separações, base 840x240 expande p/ cima,
+  esquerda sem barras/sem rolar, lados alinhados, modos toggle,
+  sem contar ações, sem lembretes, Ataque Furtivo fora.
+  Módulo 1.4.0.
+
+- Teste em 5 passos: 1) Padrão — manobras especiais lado a
+  lado, não empilhadas. 2) Clicar Agarrar — sequência normal.
+  3) Estreitar janela — grade quebra sem sobrepor. 4) Buscar
+  "derrubar" — acha e usa. 5) Modos — toggle 2ª vez desliga.
+
 ## v2.72.0 — HUD sem separações
 
 Teste primeiro (`test-v2720.mjs`: 9 falhas antes, 15/15 depois).

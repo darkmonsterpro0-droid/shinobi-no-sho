@@ -5969,3 +5969,11 @@
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-rolagem-grupo>summary,.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .condicoes-completa>summary{display:none}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section{border:none;background:none;box-shadow:none;margin:0;padding:0}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{gap:4px 10px;scroll-padding-top:0}
+
+/* v2.72.1 — manobras especiais lado a lado (print Ricardo:
+   Agarrar/Atropelar/Derrubar/Desarmar/Empurrar empilhados).
+   Causa: .item generico sem flex/grid na meia largura do painel
+   compacto (2 colunas) quebrava um botao por linha. Grade
+   auto-fit: lado a lado, quebra so quando nao cabe. */
+.shinobi-no-sho.combat-hud .hud-manobras-especiais{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px}
+.shinobi-no-sho.combat-hud .hud-manobras-especiais button{min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
