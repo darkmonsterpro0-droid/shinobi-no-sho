@@ -5401,3 +5401,97 @@
   letter-spacing: 0.04em;
   white-space: nowrap;
 }
+
+/* ==========================================================================
+   v2.63.1 — Ficha de item com design PRÓPRIO, simples e limpo
+   (Ricardo, print Diligente: "voce nao precisa usar o mesmo design
+   da aba principal"). Sai a faixa foto dos Hokages, sai o rodapé
+   foto, sai a faixa de seção em foto: cabeçalho claro legível
+   (ícone + nome + categoria), resumo em cartão, chips discretos,
+   h2 simples. Janela nasce no tamanho do conteúdo (height auto).
+   A ficha do ator e o HUD mantêm o design da foto. Sem position
+   na raiz da janela (v2.44.3).
+   ========================================================================== */
+.shinobi-no-sho.sheet.item {
+  box-shadow: none;
+}
+.shinobi-no-sho.sheet.item .window-content {
+  background: #f3ecdb;
+  padding: 0 0 14px;
+}
+.shinobi-no-sho.sheet.item .item-cabecalho {
+  padding: 14px 16px 12px;
+  background: linear-gradient(180deg, #faf5e8, #efe4c8);
+  border-bottom: 2px solid #8c2b16;
+}
+.shinobi-no-sho.sheet.item .item-icone-grande,
+.shinobi-no-sho.sheet.item .item-icone-botao {
+  width: 56px;
+  height: 56px;
+  min-width: 56px;
+  min-height: 56px;
+  border: 1.5px solid #5a3a1e;
+  border-radius: 8px;
+  background: #fffaf0;
+}
+.shinobi-no-sho.sheet.item .item-nome,
+.shinobi-no-sho.sheet.item .item-nome input {
+  color: #211408;
+  text-shadow: none;
+}
+.shinobi-no-sho.sheet.item .item-nome input {
+  background: #fffaf0;
+  border: 1px solid #b39b6d;
+  border-radius: 4px;
+}
+.shinobi-no-sho.sheet.item .item-subtitulo {
+  color: #8c2b16;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  font-size: 0.78rem;
+  text-shadow: none;
+}
+.shinobi-no-sho.sheet.item .item-corpo,
+.shinobi-no-sho.sheet.item .item-descricao,
+.shinobi-no-sho.sheet.item .item-referencia {
+  padding: 10px 16px 0;
+}
+.shinobi-no-sho.sheet.item h2 {
+  background: none;
+  color: #8c2b16;
+  text-shadow: none;
+  text-align: left;
+  border: 0;
+  border-bottom: 1.5px solid #c9b183;
+  border-radius: 0;
+  padding: 0 0 3px;
+  font-size: 0.95rem;
+  letter-spacing: 0.06em;
+}
+.shinobi-no-sho.sheet.item .aptidao-resumo,
+.shinobi-no-sho.sheet.item .poder-resumo {
+  margin: 0 0 10px;
+  padding: 10px 12px;
+  border: 1px solid #d8c49a;
+  border-left: 4px solid #8c2b16;
+  border-radius: 4px;
+  background: #fffaf0;
+  font-size: 1rem;
+  line-height: 1.5;
+}
+.shinobi-no-sho.sheet.item .aptidao-chip {
+  border: 1px solid #8c2b16;
+  background: #f7ecd2;
+  color: #5a1a0c;
+  font-size: 0.8rem;
+}
+.shinobi-no-sho.sheet.item .item-campo {
+  background: #faf5e8;
+  border: 1px solid #d8c49a;
+  border-radius: 4px;
+}
+.shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+3),
+.shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+4) {
+  background: #f3ecdb;
+}

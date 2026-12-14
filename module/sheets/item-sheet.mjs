@@ -362,6 +362,10 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       ? texto(sys.aptidaoId) : "";
     ficha.catalogo = det;
     ficha.categoriaLivro = det?.categoria ?? (subtipo === "aptidao-restrita" ? "Restrita" : "");
+    // v2.63.1 — "Categoria escolhida" só p/ aptidão livre: na
+    // catalogada sem escolha, categoriaLegada é a categoria do
+    // livro vazada do pack (ex.: Diligente "Combate") — campo morto.
+    ficha.categoriaLegadaExibir = !det ? texto(sys.categoriaLegada) : "";
     // A categoria do livro vem do catálogo (somente leitura);
     // comum × restrita é o booleano `restrita` (subtipo da ficha).
     // v2.48.0 — pré-requisitos com estado ✓/✗ por item (contexto do
@@ -958,7 +962,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   static DEFAULT_OPTIONS = {
     classes: ["shinobi-no-sho", "sheet", "item"],
     // Desenho §2.1: janela menor que a do ator, altura estável.
-    position: { width: 520, height: 640, left: 200, top: 80 },
+    position: { width: 460, height: "auto", left: 200, top: 80 },
     window: { resizable: true },
     actions: {
       editarIcone: ShinobiItemSheet.#onEditarIcone,
@@ -1176,7 +1180,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     classes: ["shinobi-no-sho", "sheet", "item", "efeito-restrito"],
-    position: { width: 520, height: 640, left: 200, top: 80 },
+    position: { width: 460, height: "auto", left: 200, top: 80 },
     window: { resizable: true },
     actions: {
       usarEfeito: ShinobiEfeitoSheet.#onUsarEfeito,

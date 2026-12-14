@@ -1,6 +1,21 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-**Versão:** 2.63.0 — HUD incremento 7: limpeza final (local, não publicada; módulo v1.4.0)
+**Versão:** 2.63.1 — ficha de item com design próprio (módulo v1.4.0)
+
+### v2.63.1 — ficha de item com design próprio
+- Ricardo (print Diligente): "voce nao precisa usar o mesmo design da
+  aba principal". Fichas de item simples/limpas: sem faixa foto dos
+  Hokages, sem rodapé foto, sem faixa de seção em foto — cabeçalho
+  claro legível (ícone + nome + categoria), resumo em cartão, chips
+  discretos, h2 simples. Ficha do ator e HUD mantêm o design da foto.
+- Janela de item nasce no tamanho do conteúdo (460 × auto), sem
+  vazio enorme. Campo morto "Categoria escolhida: Combate" fora da
+  aptidão catalogada sem escolha (só aptidão livre mostra).
+- Teste em 5 passos: (1) abrir Diligente — cabeçalho claro, resumo,
+  chip Combate, Refazer Iniciativa, sem categoria escolhida, janela
+  justa; (2) abrir poder/arma — mesma linguagem limpa; (3) Editar
+  aptidão com escolha (Perito) — seletor presente; (4) descrição
+  completa recolhível abre; (5) ficha do ator/HUD com foto intactos.
 
 ### v2.63.0 — HUD, incremento 7: limpeza final (local)
 - **Lista única de partes:** `PARTES_HUD` (id + template, na ordem de

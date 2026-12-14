@@ -23,8 +23,8 @@
     </label>
   </div>
   {{#if ficha.escolha.estado}}<p class="ajuda aptidao-escolha-estado"{{#if ficha.escolha.pendente}} role="alert"{{/if}}>{{ficha.escolha.estado}}</p>{{/if}}
-  {{else if system.categoriaLegada}}
-  <p class="aptidao-pre"><strong>{{localize "SHINOBI.Item.CategoriaEscolhida"}}:</strong> {{system.categoriaLegada}}</p>
+  {{else if ficha.categoriaLegadaExibir}}
+  <p class="aptidao-pre"><strong>{{localize "SHINOBI.Item.CategoriaEscolhida"}}:</strong> {{ficha.categoriaLegadaExibir}}</p>
   {{/if}}
 
   {{#if ficha.preRequisitos.length}}
