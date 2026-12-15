@@ -347,13 +347,16 @@
       "RecursoShiftDica": "Shift+clique: ±5",
       "AcoesBasicas": "Ações básicas",
       "Rolagens": "Rolagens",
-      "ModosPoder": "Modos de poder",
+      "ModosPoder": "Poder",
       "ModosCombate": "Modos de combate",
       "Mover": "Mover",
       "OportunosCurto": "Oportunos",
       "JinchuurikiTecnicas": "Técnicas",
       "CondicaoTurnos": "Duração (turnos)",
-      "CondicaoTurnosDica": "0 = sem duração; com turnos, expira no fim do turno e o HUD mostra os restantes"
+      "CondicaoTurnosDica": "0 = sem duração; com turnos, expira no fim do turno e o HUD mostra os restantes",
+      "ModosManobra": "Manobra",
+      "ModosAptidao": "Aptidão",
+      "ModosNenhum": "Nenhum modo deste tipo."
     },
     "Iniciativa": "Iniciativa",
     "Jutsus": "Jutsus",

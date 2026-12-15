@@ -1,5 +1,30 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.93.0 — aba Modos dividida (local, sem publicar)
+
+Teste primeiro (`test-v2930.mjs`: 12 falhas antes, 13/13
+depois; regressão v2.92.0 só falha na versão antiga).
+Causa: aba Modos era lista única Poder × Combate e, com
+28 modos de manobra + modos de poder/aptidão, virou
+rolagem longa sem separação por origem.
+
+- Subabas **Manobra / Poder / Aptidão** dentro de Modos;
+  abrir Modos mostra **Manobra primeiro** (aptidões de
+  manobra, Combate Defensivo, postura, Mira, Investida).
+- **Poder**: Jinchuuriki, Modo Eremita (Sennin),
+  Hachimon, Baika, Monstro de Água, Modo Chou.
+- **Aptidão**: Juuinka, Sharingan, Byakugan,
+  Shikigami no Mai, Yamata.
+- Classificação única `grupoDoModo` (config.mjs):
+  manobra vence o tipo aptidão do catálogo.
+- Busca varre os três grupos; grupo vazio avisa.
+  Mecânicas/toggles intactos.
+
+- Teste em 5 passos: 1) Abrir Modos: cai em Manobra.
+  2) Clicar Poder: Jinchuuriki/Eremita. 3) Clicar
+  Aptidão: Juuinka. 4) Buscar "juuinka": aparece sem
+  trocar subaba. 5) Fechar e reabrir Modos: Manobra.
+
 ## v2.92.0 — dano em um clique + duração das condições (local, sem publicar)
 
 Teste primeiro (`test-v2920.mjs`: 11 falhas antes, 12/12

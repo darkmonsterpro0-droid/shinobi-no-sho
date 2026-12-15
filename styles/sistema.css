@@ -6233,3 +6233,10 @@
 .shinobi-no-sho.combat-hud .hud-condicao-turnos{position:absolute;left:-4px;bottom:-5px;background:#7a1f16;color:#fff;border-radius:999px;padding:0 4px;font-size:9px;font-weight:800;line-height:14px}
 .shinobi-no-sho.combat-hud .hud-condicao-turnos-campo{display:flex;gap:6px;align-items:center;font-size:12px}
 .shinobi-no-sho.combat-hud .hud-condicao-turnos-campo input{width:52px;min-height:28px}
+
+/* v2.93.0 — subabas da aba Modos: Manobra/Poder/Aptidao numa
+   linha, mesmo tile das abas (padrao v2.85.0). */
+.shinobi-no-sho.combat-hud .hud-subabas-modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 6px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas-modos>button{min-height:32px;height:32px;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.shinobi-no-sho.combat-hud .hud-subabas-modos>button.on{background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}
+.shinobi-no-sho.combat-hud .hud-modos [data-grupo-modos][hidden]{display:none}

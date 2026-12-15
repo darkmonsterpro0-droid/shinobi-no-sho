@@ -135,7 +135,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, estadoCombatePadrao } from "./estado-combate.mjs";
-import { CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, duracaoCondicaoRestante, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, duracaoCondicaoRestante, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -288,6 +288,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // v2.18.0 — Modos (Sharingan, Byakugan, Hachimon, Modo Eremita,
       // Juuinka, Shikigami no Mai) e névoa (regiões, só o mestre).
       modo: CombatHud.#onModo,
+      subAbaModos: CombatHud.#onSubAbaModos,
       // v2.24.0 — Ataque Pesado do Hachimon Tonkou (LB p. 204–205).
       ataquePesado: CombatHud.#onAtaquePesado,
       localizar: CombatHud.#onLocalizar,
@@ -1443,6 +1444,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   /** v2.68.0 — Abre/troca aba montando só as partes dela. */
   async _abrirAbaHud(abaId) {
     this._abaHud = this._abaHud === abaId ? null : abaId;
+    // v2.93.0 — abrir Modos mostra Manobra primeiro (pedido Ricardo).
+    if (this._abaHud === "modos") this._subAbaModos = "manobra";
     this._atributoHud = null;
     this._condicoesGavetaHud = false;
     if (this._abaHud) {
@@ -2423,6 +2426,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         // (a busca acha a mesma condição na lista completa).
         if (no.dataset.hudDestaque) { no.hidden = false; continue; }
         botoes.push(no);
+        // v2.93.0 — subaba de Modos não é ação: visível só na aba
+        // Modos sem busca (busca varre os três grupos).
+        if (no.dataset.action === "subAbaModos") {
+          no.hidden = !(filtrando && filtro === "modos");
+          continue;
+        }
         const linha = no.closest?.("li, .item");
         let passa = true;
         if (busca) {
@@ -2574,8 +2583,30 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // v2.70.1 — vazio unico: o status aria-live acima ja diz
     // "Nenhuma acao encontrada."; o paragrafo duplicado saiu.
     this._aplicarLayoutCompactoHud(busca);
+    this._aplicarSubAbaModos(busca);
     this._ajustarAlturaHud();
     return visiveis;
+  }
+
+  /** v2.93.0 — Subaba ativa de Modos: só o grupo dela aparece;
+   * busca mostra os três (resultado não some atrás da subaba). */
+  _aplicarSubAbaModos(busca = "") {
+    const el = this.element;
+    if (!el) return;
+    const sub = this._subAbaModos ?? "manobra";
+    for (const grupo of el.querySelectorAll("[data-grupo-modos]")) {
+      grupo.hidden = !busca && grupo.dataset.grupoModos !== sub;
+    }
+    for (const b of el.querySelectorAll("[data-subaba-modos]")) {
+      const ativa = b.dataset.subabaModos === sub;
+      b.classList.toggle("on", ativa);
+      b.setAttribute("aria-selected", ativa ? "true" : "false");
+    }
+  }
+
+  static #onSubAbaModos(event, target) {
+    this._subAbaModos = target.dataset.subabaModos ?? "manobra";
+    this.aplicarBuscaHud();
   }
 
   /** Nova rodada: limites por rodada voltam (estado persistente). */
@@ -3180,9 +3211,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // lado; declaração p/ o próximo ataque (Combate Defensivo,
     // Ataque Poderoso, Golpe Atemi) do outro, junto de postura e
     // Mira Apurada no template. Mesmo toggle/estado de sempre.
-    const IDS_MODO_COMBATE = new Set(["combateDefensivo", ...MODOS_MANOBRA_DETALHES.map(m=>m.id)]); // modosManobra v2.89.0
-    context.modosPoder = context.modos.filter((m) => !IDS_MODO_COMBATE.has(m.id));
-    context.modosCombate = context.modos.filter((m) => IDS_MODO_COMBATE.has(m.id));
+    // v2.93.0 — aba Modos dividida (pedido Ricardo): Manobra
+    // primeiro, depois Poder (Jinchuuriki/Eremita) e Aptidão
+    // (Juuinka/Sharingan); subabas alternam sem sair da aba.
+    context.modosManobra = context.modos.filter((m) => grupoDoModo(m.id) === "manobra");
+    context.modosPoder = context.modos.filter((m) => grupoDoModo(m.id) === "poder");
+    context.modosAptidao = context.modos.filter((m) => grupoDoModo(m.id) === "aptidao");
+    context.modosCombate = context.modosManobra; // alias legado
+    context.subAbaModos = this._subAbaModos ?? "manobra";
     context.temModosHud = !!actor;
     // v2.64.0 — Rolagens rápidas (mesmos fluxos da ficha Principal):
     // atributos, habilidades, perícias e sociais com o valor que

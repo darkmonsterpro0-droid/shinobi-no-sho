@@ -348,12 +348,15 @@
       "AcoesBasicas": "Basic actions",
       "JinchuurikiTecnicas": "Techniques",
       "ModosCombate": "Combat modes",
-      "ModosPoder": "Power modes",
+      "ModosPoder": "Power",
       "Mover": "Move",
       "OportunosCurto": "Opportunity",
       "Rolagens": "Rolls",
       "CondicaoTurnos": "Duration (turns)",
-      "CondicaoTurnosDica": "0 = no duration; with turns, expires at turn end and HUD shows remaining"
+      "CondicaoTurnosDica": "0 = no duration; with turns, expires at turn end and HUD shows remaining",
+      "ModosManobra": "Maneuver",
+      "ModosAptidao": "Aptitude",
+      "ModosNenhum": "No modes of this type."
     },
     "Iniciativa": "Iniciativa",
     "Jutsus": "Jutsus",

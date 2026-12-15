@@ -3404,6 +3404,16 @@ export const MODOS_MANOBRA = {
 };
 
 
+/** v2.93.0 — Grupo da aba Modos (pedido Ricardo): Manobra
+ * (aptidões de manobra + Combate Defensivo), Poder (Jinchuuriki,
+ * Eremita/Sennin, Hachimon, Baika...) e Aptidão (Juuinka,
+ * Sharingan, Byakugan...). Manobra vence o tipo "aptidao" do
+ * catálogo; o resto segue o tipo declarado em MODOS. */
+export function grupoDoModo(id) {
+  if (id === "combateDefensivo" || MODOS_MANOBRA_DETALHES.some((m) => m.id === id)) return "manobra";
+  return modoPorId(id)?.tipo === "poder" ? "poder" : "aptidao";
+}
+
 /** Modo do catálogo MODOS por id (ou null). */
 export function modoPorId(id) { return MODOS.find((m) => m.id === id) ?? null; }
 
