@@ -6,6 +6,7 @@
   <label class="sr-only" for="shinobi-hud-condicoes-busca">{{localize "SHINOBI.Hud.BuscaRotulo"}}</label>
   <input id="shinobi-hud-condicoes-busca" class="hud-condicoes-busca" type="search" data-hud-condicoes-busca placeholder="{{localize "SHINOBI.Hud.BuscaPlaceholder"}}" autocomplete="off">
   <label class="hud-condicao-origem">{{localize "SHINOBI.Hud.CondicaoOrigem"}} <select data-condicao-origem><option value="">—</option>{{#each atoresCena as |a|}}<option value="{{a.nome}}">{{a.nome}}</option>{{/each}}</select></label>
+  <label class="hud-condicao-turnos-campo">{{localize "SHINOBI.Hud.CondicaoTurnos"}} <input type="number" min="0" step="1" value="0" data-condicao-turnos title="{{localize "SHINOBI.Hud.CondicaoTurnosDica"}}"></label>
   <details class="condicoes-completa">
     <summary>{{localize "SHINOBI.Hud.CondicoesTodas"}} ({{totalCondicoes}})</summary>
     <ul class="condicao-list">

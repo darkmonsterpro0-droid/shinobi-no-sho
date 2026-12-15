@@ -2512,7 +2512,7 @@ export class ShinobiActor extends Actor {
     const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca, camuflagemFalhou, interposicao, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
     const cartao = cartaoAtaqueHtml({ atacante: this.name, arma: this._armaDoAtaque(preparo, ataque.label ?? "", typeof ataque.poder === "string" ? ataque.poder : ""), alvos: ShinobiActor._alvosDoFluxo(fluxo, defensor), danoBase: dano.danoBaseEfetivo, grau: dano.grauEfetivo || atk.res.grau, grauTexto: dano.grauTexto, danoFixo: dano.danoFixoEfetivo ?? 0, danoTotal: dano.danoFinal, semDano: !!manobraId });
     const linhaDano = manobraId ? `${cartao}${efeito.html}` : dano.danoFinal > 0 ? cartao : `${cartao}<p>A defesa de aliado se sustenta — nenhum dano.</p>`;
-    const propostaDano = manobraId ? null : ShinobiActor._propostaDano(vitima, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
+    const propostaDano = manobraId ? ShinobiActor._propostaDano(vitima, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(vitima, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
     const defesaNota = (dano.criticoEfetivo && !manobraId) ? (ataque.letal === false ? `<p>O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250); dano não-letal não causa Sangrando (LB p. 258).</p>` : `<p>O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258).</p>`) : "";
     const criticoEsp = (dano.criticoEfetivo && !manobraId) ? this._notaCriticoEspecializado(ataque.tipoDano ?? "", ataque.danoBase ?? 0) : "";
     const poderNome = typeof ataque.poder === "string" ? ataque.poder : "";
@@ -2728,7 +2728,7 @@ export class ShinobiActor extends Actor {
     const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima: defensor, escolha, vencedor, diferenca, camuflagemFalhou, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
     const cartao = cartaoAtaqueHtml({ atacante: this.name, arma: this._armaDoAtaque(preparo, ataque.label ?? "", typeof ataque.poder === "string" ? ataque.poder : ""), alvos: ShinobiActor._alvosDoFluxo(fluxo, defensor), danoBase: dano.danoBaseEfetivo, grau: dano.grauEfetivo || atk.res.grau, grauTexto: dano.grauTexto, danoFixo: dano.danoFixoEfetivo ?? 0, danoTotal: dano.danoFinal, semDano: !!manobraId });
     const linhaDano = manobraId ? `${cartao}${efeito.html}` : acertou ? cartao : `${cartao}<p>A defesa se sustenta — nenhum dano.</p>`;
-    const propostaDano = manobraId ? null : ShinobiActor._propostaDano(defensor, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
+    const propostaDano = manobraId ? ShinobiActor._propostaDano(defensor, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(defensor, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
     const desapareceu = desaparecer && vencedor === "defesa";
     const linhaDesaparecer = desapareceu ? `<p>Desaparecer (Hiraishin, LB p. 246): a defesa foi bem-sucedida — o defensor pode usar sua ação parcial ou de movimento para se deslocar para qualquer ponto com um selo jutsu-shiki (mova o token manualmente).</p>` : "";
     const linhaFinta = desaparecer && defensor.fintadoPara?.(this, habilidadeId) ? `<p>Desaparecer anula o −2 de Fintado na defesa (LB p. 246).</p>` : "";
@@ -2824,7 +2824,7 @@ export class ShinobiActor extends Actor {
     // v2.63.2 — crítico letal com dano 0 ainda aplica (Sangrando);
     // dano 0 sem crítico letal não gera cartão (nada a aplicar).
     if (!vitima || (!(danoFinal > 0) && !(critico && letal !== false))) return "";
-    return `<p><button type="button" data-sns-aplicar-dano>Aplicar dano em ${vitima.name}</button> <label>Ajuste (mestre): <input type="number" data-sns-ajuste-dano min="0" value="${danoFinal}" style="width:5em"></label></p>`;
+    return `<p><button type="button" data-sns-aplicar-dano>Aplicar ${danoFinal} de dano em ${vitima.name}</button> <label>Ajuste (mestre): <input type="number" data-sns-ajuste-dano min="0" value="${danoFinal}" style="width:5em"></label></p>`;
   }
   static _propostaDano(vitima, danoFinal, { critico = false, letal = true, encerrarIndefeso = false } = {}) {
     if (!vitima || (!(danoFinal > 0) && !(critico && letal !== false))) return null;
@@ -3810,13 +3810,13 @@ export class ShinobiActor extends Actor {
       : null;
     try {
       if (mesmo) {
-        await mesmo.update({ "flags.shinobi-no-sho.condicao": flag });
+        await mesmo.update({ "flags.shinobi-no-sho.condicao": flag, ...(opts.turnos > 0 ? dadosCondicao(id, { turnos: opts.turnos }) : {}) });
         return mesmo;
       }
       if (!dirigida && id === "sangrando") { await this.aplicarSangrando(opts.acumulos ?? 1); return efeitos[0] ?? null; }
-      if (!dirigida && efeitos.length) return efeitos[0];
+      if (!dirigida && efeitos.length) { if (opts.turnos > 0) await efeitos[0].update(dadosCondicao(id, { turnos: opts.turnos })); return efeitos[0]; }
       const criados = await this.createEmbeddedDocuments("ActiveEffect", [
-        dadosCondicao(id, { flags: { "shinobi-no-sho": { condicao: flag } } })
+        dadosCondicao(id, { turnos: opts.turnos, flags: { "shinobi-no-sho": { condicao: flag } } })
       ]);
       return criados?.[0] ?? null;
     } catch {
@@ -6523,11 +6523,13 @@ export class ShinobiActor extends Actor {
     }
     await item.update({ "system.carregada": false });
     if (res.erroCritico) await this.aplicarFalhaPolvora(item);
+    const alvoDisparo = [...(globalThis.game?.user?.targets ?? [])].map((t) => t?.actor ?? t).find((a) => a && a !== this) ?? null;
+    const propostaDano = acertou ? ShinobiActor._propostaDano(alvoDisparo, danoFinal, { critico: res.critico, letal: true }) : null;
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${item.name} — Dano`,
-      content: `<p>Dano base ${danoBase} × ${grauTexto} = <strong>${danoFinal}</strong> de dano.</p>`,
-      flags: { "shinobi-no-sho": { tipo: "disparo", armaFogoId: detalhe.id, danoFinal, grau: res.grau, critico: res.critico } },
+      content: `<p>Dano base ${danoBase} × ${grauTexto} = <strong>${danoFinal}</strong> de dano.</p>${ShinobiActor._htmlPropostaDano(alvoDisparo, danoFinal, { critico: res.critico, letal: true })}`,
+      flags: { "shinobi-no-sho": { tipo: "disparo", armaFogoId: detalhe.id, danoFinal, grau: res.grau, critico: res.critico, propostaDano } },
       messageMode: "public"
     });
     return { ...res, danoFinal, difAlvo };

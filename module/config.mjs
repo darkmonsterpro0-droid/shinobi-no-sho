@@ -1516,13 +1516,39 @@ export function iconeCondicao(id) {
 export function dadosCondicao(id, extra = {}) {
   const c = condicaoPorId(id);
   const canonico = c?.id ?? id;
+  const { turnos, ...resto } = extra ?? {};
+  const n = Math.floor(Number(turnos) || 0);
+  const combate = globalThis.game?.combat ?? null;
+  const duracao = n > 0 ? {
+    duration: { value: n, units: "turns", expiry: "turnEnd" },
+    start: { combat: combate?.id ?? null, round: combate?.round ?? null, turn: combate?.turn ?? null, time: globalThis.game?.time?.worldTime ?? null }
+  } : {};
   return {
     name: c?.nome ?? id,
     img: iconeCondicao(id),
     statuses: [`sns-${canonico}`],
     showIcon: globalThis.CONST?.ACTIVE_EFFECT_SHOW_ICON?.ALWAYS ?? 2,
-    ...extra
+    ...duracao,
+    ...resto
   };
+}
+/** v2.92.0 — Turnos restantes da condição (Foundry v14:
+ * duration.value/units + start.round/turn; legado rounds/turns).
+ * Sem duração ou fora de combate: null (não inventa contagem). */
+export function duracaoCondicaoRestante(efeito, combate = globalThis.game?.combat ?? null) {
+  const d = efeito?.duration ?? {};
+  const valor = Number(d.value ?? d.turns ?? d.rounds);
+  if (!Number.isFinite(valor) || valor <= 0) return null;
+  const unidades = d.units ?? (d.turns != null ? "turns" : "rounds");
+  if (!combate) return valor;
+  const inicioRodada = Number(efeito?.start?.round ?? d.startRound);
+  const inicioTurno = Number(efeito?.start?.turn ?? d.startTurn);
+  if (!Number.isFinite(inicioRodada)) return valor;
+  const porRodada = Math.max(1, combate.turns?.length ?? combate.combatants?.size ?? 1);
+  const decorridos = unidades === "rounds"
+    ? Math.max(0, (combate.round ?? inicioRodada) - inicioRodada)
+    : Math.max(0, ((combate.round ?? inicioRodada) - inicioRodada) * porRodada + ((combate.turn ?? inicioTurno) - (Number.isFinite(inicioTurno) ? inicioTurno : 0)));
+  return Math.max(0, valor - decorridos);
 }
 
 /**

@@ -30,7 +30,7 @@
     {{#if condicoesAtivasLista.length}}
     <div class="hud-condicoes-jogador" role="group" aria-label="{{localize "SHINOBI.Hud.Condicoes"}}">
       {{#each condicoesAtivasLista as |c|}}
-      <button type="button" class="hud-condicao-mini" data-action="toggleCondicao" data-condicao="{{c.id}}" title="{{c.nome}} — {{c.efeito}}" aria-label="{{localize "SHINOBI.Hud.CondicaoRemover"}}: {{c.nome}}"><img class="hud-condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true">{{#if c.acumulos}}<span class="hud-condicao-acumulos" aria-hidden="true">×{{c.acumulos}}</span>{{/if}}<span class="hud-condicao-x" aria-hidden="true">×</span></button>
+      <button type="button" class="hud-condicao-mini" data-action="toggleCondicao" data-condicao="{{c.id}}" title="{{c.nome}}{{#if c.turnosRestantes}} · {{c.turnosRestantes}} turno(s) restante(s){{/if}} — {{c.efeito}}" aria-label="{{localize "SHINOBI.Hud.CondicaoRemover"}}: {{c.nome}}"><img class="hud-condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true">{{#if c.acumulos}}<span class="hud-condicao-acumulos" aria-hidden="true">×{{c.acumulos}}</span>{{/if}}{{#if c.turnosRestantes}}<span class="hud-condicao-turnos" aria-hidden="true">{{c.turnosRestantes}}t</span>{{/if}}<span class="hud-condicao-x" aria-hidden="true">×</span></button>
       {{/each}}
       {{#if acumulosSangrando}}
       <span class="sangrando-controle">

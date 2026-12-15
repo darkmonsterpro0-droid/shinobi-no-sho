@@ -351,7 +351,9 @@
       "ModosCombate": "Modos de combate",
       "Mover": "Mover",
       "OportunosCurto": "Oportunos",
-      "JinchuurikiTecnicas": "Técnicas"
+      "JinchuurikiTecnicas": "Técnicas",
+      "CondicaoTurnos": "Duração (turnos)",
+      "CondicaoTurnosDica": "0 = sem duração; com turnos, expira no fim do turno e o HUD mostra os restantes"
     },
     "Iniciativa": "Iniciativa",
     "Jutsus": "Jutsus",

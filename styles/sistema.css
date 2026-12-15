@@ -6228,3 +6228,8 @@
   text-shadow:0 1px 2px #000}
 .shinobi-no-sho.combat-hud .hud-condicao-mini:hover .hud-condicao-x,
 .shinobi-no-sho.combat-hud .hud-condicao-mini:focus-visible .hud-condicao-x{color:#fff}
+
+/* v2.92.0 — selo de turnos restantes na condição (só ícone + Nt) */
+.shinobi-no-sho.combat-hud .hud-condicao-turnos{position:absolute;left:-4px;bottom:-5px;background:#7a1f16;color:#fff;border-radius:999px;padding:0 4px;font-size:9px;font-weight:800;line-height:14px}
+.shinobi-no-sho.combat-hud .hud-condicao-turnos-campo{display:flex;gap:6px;align-items:center;font-size:12px}
+.shinobi-no-sho.combat-hud .hud-condicao-turnos-campo input{width:52px;min-height:28px}

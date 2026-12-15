@@ -135,7 +135,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, estadoCombatePadrao } from "./estado-combate.mjs";
-import { CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, duracaoCondicaoRestante, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -2802,6 +2802,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       ...c,
       icone: iconeCondicao(c.id),
       acumulos: c.id === "sangrando" ? context.acumulosSangrando : 0,
+      turnosRestantes: (() => { const e=[...(actor?.effects?.values() ?? [])].find((x)=>!x.disabled && x.statuses?.has(`sns-${c.id}`)); return e ? duracaoCondicaoRestante(e) : null; })(),
       ativa: ativos.has(`sns-${c.id}`),
       dirigida: condicaoEhDirecionada(c.id),
       dirigidas: dirigidas.filter((d) => d.id === c.id)
@@ -4068,6 +4069,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       return;
     }
     const id = target.dataset.condicao;
+    const turnos = Math.max(0, Math.floor(Number(target.closest(".hud-condicoes")?.querySelector("[data-condicao-turnos]")?.value) || 0));
     if (typeof actor.aplicarCondicao === "function" && condicaoEhDirecionada(id)) {
       const secao = target.closest(".hud-condicoes");
       const origemNome = secao?.querySelector("[data-condicao-origem]")?.value?.trim() ?? "";
@@ -4079,7 +4081,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (existentes.length) {
         await actor.removerCondicao(id);
       } else {
-        await actor.aplicarCondicao(id, { origem });
+        await actor.aplicarCondicao(id, { origem, turnos });
       }
       this.render({ parts: ["condicoes", "recursos"] });
       return;
@@ -4088,7 +4090,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (existente) {
       await existente.delete();
     } else {
-      await actor.createEmbeddedDocuments("ActiveEffect", [dadosCondicao(target.dataset.condicao)]);
+      await actor.createEmbeddedDocuments("ActiveEffect", [dadosCondicao(target.dataset.condicao, { turnos })]);
     }
     this.render({ parts: ["condicoes", "recursos"] });
   }

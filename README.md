@@ -1,5 +1,33 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.92.0 — dano em um clique + duração das condições (local, sem publicar)
+
+Teste primeiro (`test-v2920.mjs`: 11 falhas antes, 12/12
+depois; regressão v2.91.0 só falha na versão antiga).
+Pesquisa/causa: Foundry v14 guarda duração de
+ActiveEffect em `duration.value/units` + `start`
+(round/turn) e expira no evento; o sistema criava
+condição sem duração e o HUD não mostrava restantes.
+Dano já tinha aplicar/desfazer no card principal, mas
+disparo de arma de fogo e dano agressivo de manobra
+(Agarrar/Desarme Agressivo) nasciam sem proposta.
+
+- Card: botão **Aplicar N de dano em Alvo** em um
+  clique (ajuste do mestre continua), Desfazer por
+  snapshot como antes; proposta também no disparo
+  (alvo marcado com T) e no dano agressivo de manobra.
+- Condições: campo **Duração (turnos)** na gaveta
+  (0 = sem duração); com turnos, grava duração nativa
+  v14 e expira no fim do turno.
+- HUD: faixa só-ícone ganha selo **Nt** com turnos
+  restantes e title com a contagem; sem duração, nada.
+
+- Teste em 5 passos: 1) Atacar alvo marcado e clicar
+  Aplicar N de dano. 2) Desfazer restaura. 3) Disparar
+  arma de fogo: card com aplicar. 4) Gaveta: duração
+  3, marcar Atordoado: selo 3t. 5) Avançar turnos:
+  selo cai e expira no fim.
+
 ## v2.91.0 — ícones de condição expressivos (local, sem publicar)
 
 Teste primeiro (`test-v2910.mjs`: 6 falhas antes, 11/11
