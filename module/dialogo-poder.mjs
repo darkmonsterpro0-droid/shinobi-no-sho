@@ -15,7 +15,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { poderComumPorId, efeitosEscolhiveisPoderComum, opcoesEfeitoPoderComum, efeitosDoItemHijutsu, efeitosEscolhidosItem, estadoEscolhaHijutsu, efeitoClaHijutsuVisivel, posseClaHijutsu } from "./config.mjs";
+import { poderComumPorId, efeitosEscolhiveisPoderComum, opcoesEscolhaNivelPoder, escolhasPoderItem, efeitosDoItemHijutsu, efeitosEscolhidosItem, estadoEscolhaHijutsu, efeitoClaHijutsuVisivel, posseClaHijutsu } from "./config.mjs";
 
 /**
  * Abre o diálogo de editar o poder `poderId` do ator e salva via
@@ -38,10 +38,9 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
     }).join("");
     corpo = `<div data-grupo-agora>${linhas}</div>`;
   } else {
-    // v2.64.2 — Seleção por dropdown (select, igual Tamanho): uma
-    // vaga por nível; opções excluem efeito já pego (outra vaga) e
-    // pré-requisito não atendido (opcoesEfeitoPoderComum).
-    const escolhidosIniciais = (grupo?.efeitos ?? []).map((e) => e.system?.efeitoId ?? "").filter(Boolean);
+    // v2.94.0 — Uma vaga por nível do poder (slot): aprender efeito
+    // novo ou evoluir aprendido (LB p. 92, 94). Valor "efeitoId@tier".
+    const escolhasIniciais = itemPoder ? escolhasPoderItem(itemPoder) : [];
     corpo = `<p class="poder-escolha-contador" data-contador-escolha aria-live="polite"></p><div data-vagas></div>`;
     var montarVagas = (raiz, nivel, valores) => {
       const base = typeof actor._contextoPreRequisitos === "function" ? actor._contextoPreRequisitos() : {};
@@ -50,27 +49,29 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
         poderes[g.poderId] = g.nivel ?? 1;
         for (const e of g.efeitos ?? []) if (e.system?.efeitoId) pegosTodos.push(e.system.efeitoId);
       }
-      poderes[poderId] = nivel;
-      const ctx = { ...base, poderes, efeitosPegos: [...new Set([...pegosTodos, ...valores.filter(Boolean)])] };
+      const ctx = { ...base, poderes, efeitosPegos: pegosTodos };
       const vagas = raiz.querySelector("[data-vagas]");
       if (!vagas) return;
+      const parse = (v) => { const [efeitoId, tier] = (v ?? "").split("@"); return efeitoId ? { efeitoId, tier: Number(tier) || 0 } : null; };
       vagas.innerHTML = Array.from({ length: nivel }, (_, i) => {
+        const slot = i + 1;
         const atual = valores[i] ?? "";
-        const outros = valores.filter((v, j) => j !== i && v);
-        const opcoes = opcoesEfeitoPoderComum(poderId, { nivel, ctx, jaPegos: outros, item: itemPoder });
-        if (atual && !opcoes.some((e) => e.id === atual)) {
-          const proprio = efeitosEscolhiveisPoderComum(poderId, itemPoder).find((e) => e.id === atual);
-          if (proprio && (proprio.nivel ?? 1) <= nivel) opcoes.unshift(proprio);
-        }
-        const opts = [`<option value="">— escolher efeito —</option>`,
-          ...opcoes.map((e) => `<option value="${e.id}" ${e.id === atual ? "selected" : ""}>${e.nome} — Nv ${e.nivel}${typeof e.custo === "number" ? ` · ${e.custo} Chakra` : ""}</option>`)].join("");
-        return `<label class="poder-efeito-vaga">Efeito ${i + 1} <select name="escolha-${i}">${opts}</select></label>`;
+        const anteriores = valores.slice(0, i).map((v, j) => { const c = parse(v); return c ? { nivel: j + 1, ...c } : null; }).filter(Boolean);
+        const opcoes = opcoesEscolhaNivelPoder(poderId, { slot, escolhasAnteriores: anteriores, ctx });
+        const opts = [`<option value="">— escolher —</option>`,
+          ...opcoes.map((o) => `<option value="${o.efeitoId}@${o.tier}" ${`${o.efeitoId}@${o.tier}` === atual ? "selected" : ""}>${o.tipo === "evoluir" ? "Evoluir" : "Aprender"}: ${o.nome}${o.tier ? ` (evolução ${o.tier})` : ""} — Nv ${o.nivelMinimo}</option>`)].join("");
+        const atualFora = atual && !opcoes.some((o) => `${o.efeitoId}@${o.tier}` === atual)
+          ? `<option value="${atual}" selected>${atual.replace("@", " · evolução ")} (atual)</option>` : "";
+        return `<label class="poder-efeito-vaga" data-slot-nivel="${slot}">Nível ${slot} <select name="escolha-${i}">${opts}${atualFora}</select></label>`;
       }).join("");
       const marcados = valores.slice(0, nivel).filter(Boolean).length;
       const contador = raiz.querySelector("[data-contador-escolha]");
       if (contador) contador.textContent = `${marcados} de ${nivel} escolha(s)${marcados < nivel ? " — escolha pendente" : ""}`;
     };
-    var valoresIniciais = escolhidosIniciais;
+    var valoresIniciais = Array.from({ length: 10 }, (_, i) => {
+      const c = escolhasIniciais.find((x) => x.nivel === i + 1);
+      return c ? `${c.efeitoId}@${c.tier}` : "";
+    });
   }
   const resultado = await foundry.applications.api.DialogV2.input({
     window: { title: `${nomePoder} — ${game.i18n.localize("SHINOBI.PoderEditar")}` },
@@ -113,9 +114,11 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
   }).catch(() => null);
   if (!resultado) return null;
   const nivel = Math.max(1, Math.min(10, Number(resultado?.nivel ?? nivelAtual) || nivelAtual));
-  const escolhidosFinais = new Set(Array.from({ length: nivel }, (_, i) => resultado?.[`escolha-${i}`]).filter(Boolean));
-  const efeitos = modelo === "tecnicas-ganhas" ? [] : efeitosEscolhiveisPoderComum(poderId, itemPoder).map((e) => ({ efeitoId: e.id, escolhido: escolhidosFinais.has(e.id) }));
-  const res = await actor.atualizarPoder(poderId, { nivel, efeitos });
+  const escolhas = modelo === "tecnicas-ganhas" ? [] : Array.from({ length: nivel }, (_, i) => {
+    const [efeitoId, tier] = (resultado?.[`escolha-${i}`] ?? "").split("@");
+    return efeitoId ? { nivel: i + 1, efeitoId, tier: Number(tier) || 0 } : null;
+  }).filter(Boolean);
+  const res = await actor.atualizarPoder(poderId, { nivel, escolhas });
   if (res?.ok) ui.notifications.info(`${nomePoder} Nv ${res.nivel}: ${res.criados.length} efeito(s) adicionado(s), ${res.removidos.length} removido(s).`);
   else if (res?.motivo) ui.notifications.warn(res.motivo);
   return res;

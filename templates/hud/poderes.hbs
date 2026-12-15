@@ -63,7 +63,7 @@
     <ul class="item-list">
       {{#each jutsus as |jutsu|}}
       <li class="item">
-        <span class="item-nome">{{jutsu.name}}{{#if jutsu.hijutsu}} ({{localize "SHINOBI.Hijutsu"}}){{/if}}</span>
+        <span class="item-nome">{{jutsu.name}}{{#if jutsu.tier}} · evolução {{jutsu.tier}}{{/if}}{{#if jutsu.hijutsu}} ({{localize "SHINOBI.Hijutsu"}}){{/if}}</span>
         <span class="item-custo">{{#if jutsu.acao}}{{jutsu.acao}} · {{/if}}{{jutsu.custoChakra}} {{localize "SHINOBI.Chakra"}} ({{localize "SHINOBI.Hud.Saldo"}} {{jutsu.saldoChakra}}){{#if jutsu.custoVitalidade}} + {{jutsu.custoVitalidade}} Vit ({{localize "SHINOBI.Hud.Saldo"}} {{jutsu.saldoVitalidade}}){{/if}}{{#if jutsu.exigeSelos}} · {{localize "SHINOBI.SelosExige"}}{{else}} · {{localize "SHINOBI.SelosNaoExige"}}{{/if}}</span>
         {{!-- Botão desabilitado de verdade quando não há chakra: a
              validação vive em ShinobiItem.usar(); o "disabled" aqui é

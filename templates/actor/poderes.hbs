@@ -23,7 +23,7 @@
       <div class="lista-secao" data-secao="poder-{{g.poderId}}">
         <div class="lista-secao-cabecalho"><h4>{{g.poderNome}} Nv {{g.nivel}} <button type="button" class="so-editar" data-action="editarPoder" data-poder-id="{{g.poderId}}" aria-label="{{localize "SHINOBI.PoderEditar"}} {{g.poderNome}}">{{localize "SHINOBI.Editar"}}</button></h4><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{g.poderNome}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
         <div class="lista-secao-corpo">
-        {{#if g.escolha.pendente}}<p class="aviso" role="alert">Escolha pendente: {{g.escolha.escolhidos.length}} de {{g.nivel}} efeito(s){{#if g.escolha.faltam}} — faltam {{g.escolha.faltam}}{{/if}}{{#if g.escolha.excedentes}} — excedente de {{g.escolha.excedentes}}{{/if}}. Escolha no Editar do poder.</p>{{/if}}
+        {{#if g.escolha.pendente}}<p class="aviso" role="alert">Escolha pendente: {{g.escolha.porNivel.length}} de {{g.nivel}} escolha(s) de nível{{#if g.escolha.faltam}} — faltam {{g.escolha.faltam}}{{/if}}{{#if g.escolha.excedentes}} — excedente de {{g.escolha.excedentes}}{{/if}}. Escolha no Editar do poder.</p>{{/if}}
         <p class="ficha-estado">{{localize "SHINOBI.Efeitos"}}:</p>
         <ul class="item-list">
           {{#each g.efeitos as |jutsu|}}

@@ -6240,3 +6240,8 @@
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas-modos>button{min-height:32px;height:32px;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
 .shinobi-no-sho.combat-hud .hud-subabas-modos>button.on{background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}
 .shinobi-no-sho.combat-hud .hud-modos [data-grupo-modos][hidden]{display:none}
+/* v2.94.0 — divisões Manobras|Poder em Padrão/Movimento: linha compacta sob as abas, mesmo lacre das subabas de Modos. */
+.shinobi-no-sho.combat-hud .hud-divisoes-acao{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px;flex:1 1 100%;margin:2px 0 0}
+.shinobi-no-sho.combat-hud .hud-divisoes-acao[hidden]{display:none}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-divisoes-acao>button{min-height:28px;height:28px;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.shinobi-no-sho.combat-hud .hud-divisoes-acao>button.on{background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}

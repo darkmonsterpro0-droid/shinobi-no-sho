@@ -1,5 +1,40 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.94.0 — poderes no modelo antigo adaptado + divisões do HUD (local, sem publicar)
+
+Teste primeiro (`test-v2940.mjs`: 16 falhas + 4 do adendo
+antes, 21/21 depois; regressões v2.93.0/v2.92.0 só falham
+na versão antiga). Pesquisa/causa: o catálogo central já
+existia, mas cada item carregava snapshot `efeitosCatalogo`
+e a escolha era lista solta de ids, sem nível nem tier; o
+HUD excluía efeito com `poderId` (efeito aprendido sumia) e
+dureza/dano usavam o poder de origem, não o dono. Livro:
+uma escolha por nível do poder (LB p. 92) e evoluir efeito
+custa uma escolha (LB p. 94).
+
+- Fluxo mantido: **arrastar do compêndio** e editar na
+  ficha (sem botão de adicionar). Item guarda nível +
+  `escolhasPoder` [{nivel, efeitoId, tier}]; catálogo é
+  central (config.mjs), sem snapshot no item/pack.
+- Diálogo: uma vaga por nível, opções **Aprender/Evoluir**
+  válidas naquele slot (nível mínimo, pré-requisito, limiar
+  de evolução); técnicas ganhas derivam do nível.
+- HUD mostra efeitos usáveis aprendidos (Canhão, Raio,
+  Barreira…), com selo de evolução; uso aplica o poder
+  dono: Doton Barreira dureza +2, Katon Canhão dano +2.
+- Adendo: abas **Padrão** e **Movimento** divididas em
+  **Manobras | Poder** (mesma lógica das subabas de Modos;
+  abrir cai em Manobras, busca varre as duas) p/ pouco scroll.
+- Limite: restritos/clã perderam o snapshot e resolvem pelo
+  catálogo central, mas não ganharam escolha por nível/tier.
+
+- Teste em 5 passos: 1) Arrastar Doton do compêndio, editar
+  p/ Nv 3 e aprender Barreira na vaga do Nv 3. 2) Subir p/
+  Nv 6: vaga do Nv 6 oferece Evoluir Barreira. 3) HUD >
+  Movimento > Poder: Barreira aparece; Manobras não a mostra.
+  4) Usar Barreira: dureza com +2 do Doton. 5) Buscar
+  "barreira": aparece sem trocar divisão.
+
 ## v2.93.0 — aba Modos dividida (local, sem publicar)
 
 Teste primeiro (`test-v2930.mjs`: 12 falhas antes, 13/13

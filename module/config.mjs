@@ -2169,6 +2169,77 @@ export function efeitosEscolhidosItem(item) {
   if (!Array.isArray(brutos)) return [];
   return [...new Set(brutos.map((id) => (id ?? "").toString().trim()).filter(Boolean))];
 }
+
+/** v2.94.0 — Tiers de evolução do efeito (LB p. 94: evolução custa
+ * uma escolha de nível, não é automática). Tier 0 = aprender;
+ * tiers seguintes = limiares "Nv X" do texto de evolução. */
+export function tiersEfeitoComum(efeito) {
+  if (!efeito) return [];
+  const limiares = [...new Set([...(efeito.evolucao ?? "").matchAll(/Nv (\d+)/g)]
+    .map((m) => Number(m[1])).filter((n) => n > (efeito.nivel ?? 1) && n <= 10))].sort((a,b)=>a-b);
+  return [{ tier: 0, nivel: efeito.nivel ?? 1 },
+    ...limiares.map((nivel, i) => ({ tier: i + 1, nivel }))];
+}
+/** v2.94.0 — Escolhas por nível do item de poder:
+ * [{nivel, efeitoId, tier}] (slot = nível do poder em que escolheu).
+ * Legado efeitosEscolhidos vira slots sequenciais tier 0. */
+export function escolhasPoderItem(item) {
+  const brutas = item?.system?.escolhasPoder;
+  if (Array.isArray(brutas) && brutas.length) {
+    const vistos = new Set(); const out = [];
+    for (const c of brutas) {
+      const nivel = Math.max(1, Math.min(10, Number(c?.nivel) || 0));
+      const efeitoId = (c?.efeitoId ?? "").toString().trim();
+      if (!nivel || !efeitoId || vistos.has(nivel)) continue;
+      vistos.add(nivel);
+      out.push({ nivel, efeitoId, tier: Math.max(0, Number(c?.tier) || 0) });
+    }
+    return out.sort((a,b)=>a.nivel-b.nivel);
+  }
+  return efeitosEscolhidosItem(item).map((efeitoId, i) => ({ nivel: i + 1, efeitoId, tier: 0 }));
+}
+/** v2.94.0 — Efeitos aprendidos a partir das escolhas por nível:
+ * [{efeitoId, tier, nivelAprendido}] — evoluir sobe o tier. */
+export function efeitosAprendidosPoder(poderId, escolhas = []) {
+  const escolhiveis = new Map(efeitosEscolhiveisPoderComum(poderId).map((e) => [e.id, e]));
+  const mapa = new Map();
+  for (const c of [...(escolhas ?? [])].sort((a,b)=>(a.nivel??0)-(b.nivel??0))) {
+    const efeito = escolhiveis.get(c?.efeitoId);
+    if (!efeito) continue;
+    const atual = mapa.get(c.efeitoId);
+    if (!atual && (c.tier ?? 0) === 0) {
+      mapa.set(c.efeitoId, { efeitoId: c.efeitoId, tier: 0, nivelAprendido: c.nivel });
+    } else if (atual && (c.tier ?? 0) === atual.tier + 1
+      && tiersEfeitoComum(efeito).some((t) => t.tier === c.tier)) {
+      atual.tier = c.tier;
+    }
+  }
+  return [...mapa.values()];
+}
+/** v2.94.0 — Opções da escolha do nível (slot): aprender efeito novo
+ * (nível mínimo <= slot, pré-requisito atendido) ou evoluir efeito
+ * aprendido em slot anterior (limiar do tier <= slot). */
+export function opcoesEscolhaNivelPoder(poderId, { slot = 1, escolhasAnteriores = [], ctx = {} } = {}) {
+  const aprendidos = efeitosAprendidosPoder(poderId, escolhasAnteriores);
+  const porId = new Map(aprendidos.map((a) => [a.efeitoId, a]));
+  const ctxSlot = { ...ctx, poderes: { ...(ctx.poderes ?? {}), [poderId]: slot },
+    efeitosPegos: [...new Set([...(ctx.efeitosPegos ?? []), ...aprendidos.map((a)=>a.efeitoId)])] };
+  const opcoes = [];
+  for (const e of efeitosEscolhiveisPoderComum(poderId)) {
+    const atual = porId.get(e.id);
+    if (!atual) {
+      if ((e.nivel ?? 1) <= slot && preRequisitoEfeitoAtendido(e, { nivel: slot, ctx: ctxSlot })) {
+        opcoes.push({ efeitoId: e.id, nome: e.nome, tier: 0, tipo: "aprender", nivelMinimo: e.nivel ?? 1, custo: e.custo });
+      }
+    } else {
+      const prox = tiersEfeitoComum(e).find((t) => t.tier === atual.tier + 1);
+      if (prox && prox.nivel <= slot) {
+        opcoes.push({ efeitoId: e.id, nome: e.nome, tier: prox.tier, tipo: "evoluir", nivelMinimo: prox.nivel, custo: e.custo });
+      }
+    }
+  }
+  return opcoes.sort((a,b)=>a.nivelMinimo-b.nivelMinimo || a.nome.localeCompare(b.nome,"pt-BR"));
+}
 /** v2.63.2 — Efeitos que o poder pode escolher: os próprios + os de
  * Ninpou usáveis com o elemento ("Todos os efeitos de Ninpou podem
  * ser usados com Katon/Doton/…", LB p. 103–113), respeitando
@@ -2176,8 +2247,8 @@ export function efeitosEscolhidosItem(item) {
  * efeito elegível (próprios só Nv 5/9) — pendência impossível.
  * Ninpou não escolhe efeito restrito a elemento (disponivel). */
 export function efeitosEscolhiveisPoderComum(poderId, item = null) {
-  const embutidos = item?.system?.efeitosCatalogo;
-  if (Array.isArray(embutidos) && embutidos.length) return [...embutidos];
+  // v2.94.0 — catálogo central em código manda (modelo antigo):
+  // compêndio é porta de entrada, item não guarda snapshot.
   const poder = poderComumPorId(poderId);
   if (!poder) return [];
   if (poder.modelo === "tecnicas-ganhas") return [...poder.efeitos];
@@ -2245,7 +2316,7 @@ export function opcoesEfeitoPoderComum(poderId, { nivel = 1, ctx = {}, jaPegos =
   return efeitosEscolhiveisPoderComum(poderId, item)
     .filter((e) => !pegos.has(e.id) && preRequisitoEfeitoAtendido(e, { nivel, ctx }));
 }
-export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], efeitosItems = [] } = {}) {
+export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], efeitosItems = [], escolhas = null } = {}) {
   const poder = poderComumPorId(poderId);
   const modelo = poder?.modelo ?? "";
   const nivelEfetivo = Math.max(1, Math.min(10, nivel || 1));
@@ -2260,19 +2331,22 @@ export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], e
   }
   const escolhiveis = efeitosEscolhiveisPoderComum(poderId);
   const idsCatalogo = new Set(escolhiveis.map((e) => e.id));
-  const daEscolha = [...new Set((escolhidos ?? []).map((id) => (id ?? "").toString().trim()).filter(Boolean))];
+  // v2.94.0 — escolhas por nível/tier mandam; legado (ids soltos ou
+  // item materializado) vira slots sequenciais tier 0.
   const dosItens = [...new Set((efeitosItems ?? []).map((i) => (i?.system?.efeitoId ?? i ?? "").toString().trim()).filter(Boolean))];
-  // Escolha gravada manda; item materializado sem escolha gravada é
-  // legado ainda não migrado (conta como escolhido, migra no ready).
-  const todos = [...new Set([...daEscolha, ...dosItens])];
-  const validos = todos.filter((id) => idsCatalogo.has(id));
-  const desconhecidos = todos.filter((id) => !idsCatalogo.has(id));
-  const acima = validos.filter((id) => (escolhiveis.find((e) => e.id === id)?.nivel ?? 1) > nivelEfetivo);
-  const dentro = validos.filter((id) => !acima.includes(id));
-  const faltam = Math.max(0, nivelEfetivo - dentro.length);
-  const excedentes = Math.max(0, dentro.length - nivelEfetivo);
-  return { poderId, modelo, nivel: nivelEfetivo, escolhidos: dentro, desconhecidos, acima,
-    faltam, excedentes, pendente: faltam > 0 || excedentes > 0 || acima.length > 0, porNivel: [] };
+  const slots = Array.isArray(escolhas) && escolhas.length
+    ? escolhas
+    : [...new Set([...(escolhidos ?? []), ...dosItens])].map((efeitoId, i) => ({ nivel: i + 1, efeitoId, tier: 0 }));
+  const aprendidos = efeitosAprendidosPoder(poderId, slots.filter((c) => (c.nivel ?? 0) <= nivelEfetivo));
+  const desconhecidos = [...new Set(slots.map((c)=>c.efeitoId).filter((id)=>id && !idsCatalogo.has(id)))];
+  const acima = aprendidos.filter((a) => (escolhiveis.find((e) => e.id === a.efeitoId)?.nivel ?? 1) > nivelEfetivo).map((a)=>a.efeitoId);
+  const dentro = aprendidos.map((a)=>a.efeitoId).filter((id) => !acima.includes(id));
+  const preenchidos = new Set(slots.filter((c)=>(c.nivel??0)>=1 && (c.nivel??0)<=nivelEfetivo).map((c)=>c.nivel)).size;
+  const faltam = Math.max(0, nivelEfetivo - preenchidos);
+  const excedentes = slots.filter((c)=>(c.nivel??0)>nivelEfetivo).length;
+  return { poderId, modelo, nivel: nivelEfetivo, escolhidos: dentro, aprendidos, desconhecidos, acima,
+    faltam, excedentes, pendente: faltam > 0 || excedentes > 0 || acima.length > 0,
+    porNivel: [...slots].sort((a,b)=>(a.nivel??0)-(b.nivel??0)) };
 }
 /** PP do container restrito: poder restrito compra em níveis
  * (1 nível = 1 PP, LB p. 84); container só de aptidões é acesso
@@ -2497,7 +2571,7 @@ export function custoChakraEfeito(efeito, nivel) {
  * catálogo, execução e selos. Puro/testável; bônus da ficha
  * (Capacidade, elemento, aptidões) entram na rolagem, não aqui.
  */
-export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10, espirito = 0, inteligencia = 0 } = {}) {
+export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10, espirito = 0, inteligencia = 0, poderDonoId = "" } = {}) {
   if (!efeito) return null;
   const minimo = efeito.nivel ?? 1;
   const teto = Math.max(minimo, Math.min(10, comprado || 10));
@@ -2508,8 +2582,13 @@ export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10,
     danoBase = efeito.id === "chakraNoMesu" ? 2 * nivel
       : danoBaseEfeitoComum(efeito.id, nivel, espirito);
   }
-  const poderId = efeito.poderId
-    ?? PODERES_COMUNS.find((p) => p.efeitos.some((e) => e.id === efeito.id))?.id;
+  const poderId = poderDonoId || efeito.poderId
+    || PODERES_COMUNS.find((p) => p.efeitos.some((e) => e.id === efeito.id))?.id;
+  // v2.94.0 — funcionamento pelo poder dono: Katon/Fuuton +2 dano,
+  // Raiton +1, Doton +2 dureza (durezaPoderComum abaixo).
+  if (danoBase !== null && !efeito.exclusivo && !["meteoros","colisaoDeOndas"].includes(efeito.id)) {
+    danoBase += poderComumPorId(poderId)?.danoAdicional ?? 0;
+  }
   const dif = poderId === "magen" ? difResistenciaMagen(nivel, inteligencia)
     : efeito.resistencia ? difResistenciaEfeito(efeito, nivel, espirito) : null;
   return { nivelUsado: nivel, minimo, comprado: teto, chakra,
@@ -3851,14 +3930,7 @@ export function efeitosDoItemHijutsu(itemOuNome) {
   // v2.84.3 — catálogo embutido no item (compêndio v1.5.0, um item
   // por poder/container) manda, como no poder comum; sem ele, código.
   // Antes o snapshot de hijutsu/clã era dado morto (287 KB sem leitor).
-  const embutidos = itemOuNome?.system?.efeitosCatalogo;
-  if (Array.isArray(embutidos) && embutidos.length) {
-    const efeitos = embutidos.map(efeitoRestritoComGate);
-    if ((itemOuNome.system?.hijutsuId ?? "").trim() === "tensai") {
-      return efeitos.map((e) => emblemaEfeitoCla(e, CLA_APTIDAO_TENSAI[e.id] ?? ""));
-    }
-    return efeitos;
-  }
+  // v2.94.0 — sem snapshot no item: catálogo central resolve.
   // v2.51.0 — identidade manda: item com hijutsuId resolve por id
   // (renomear não quebra; id desconhecido = sem efeitos + aviso na
   // validação). Nome só legado sem id / migração.

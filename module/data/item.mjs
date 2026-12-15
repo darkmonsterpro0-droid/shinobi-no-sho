@@ -86,11 +86,11 @@ export class JutsuData extends BaseItemData {
     schema.efeitosEscolhidos = new fields.ArrayField(
       new fields.StringField({ required: true, blank: true, initial: "" }),
       { required: true, initial: [] });
-    /** v2.76.0 — Um item por poder: o item guarda os efeitos que
-     * podem ser pegos e o funcionamento deles (snapshot do catálogo
-     * do livro); edição escolhe daqui, sem item por efeito no
-     * compêndio. Vazio = legado, cai p/ catálogo em código. */
-    schema.efeitosCatalogo = new fields.ArrayField(new fields.ObjectField(), { required: true, initial: [] });
+    /** v2.94.0 — Modelo antigo adaptado: o item guarda só família
+     * (poderId), nível comprado e escolhas por nível/tier
+     * [{nivel, efeitoId, tier}]; funcionamento vem do catálogo
+     * central em código. Sem snapshot no item/compêndio. */
+    schema.escolhasPoder = new fields.ArrayField(new fields.ObjectField(), { required: true, initial: [] });
     /** v2.55.0 — Técnica restrita arrastável: identidade é
      * (origemTipo, origemId, efeitoRestritoId); gate e traits
      * estruturados p/ índice do compêndio. O item é referência
@@ -136,7 +136,7 @@ export class JutsuData extends BaseItemData {
           : (typeof dados.nivelUsado === "number" && dados.nivelUsado > 0 ? dados.nivelUsado : 0);
         if (conhecido > 0) dados.nivelComprado = Math.max(0, Math.min(10, conhecido));
       }
-      for (const campo of ["elemento", "nivel", "nivelUsado", "natureza", "fonte", "livro", "custoVitalidade"]) {
+      for (const campo of ["elemento", "nivel", "nivelUsado", "natureza", "fonte", "livro", "custoVitalidade", "efeitosCatalogo"]) {
         delete dados[campo];
       }
     }
@@ -363,8 +363,6 @@ export class HijutsuData extends BaseItemData {
       new fields.StringField({ required: true, blank: true, initial: "" }),
       { required: true, initial: [] });
     schema.escolhaDefinida = new fields.BooleanField({ required: true, initial: false });
-    /** v2.76.0 — Container guarda efeitos/funcionamento (ver JutsuData). */
-    schema.efeitosCatalogo = new fields.ArrayField(new fields.ObjectField(), { required: true, initial: [] });
     schema.requerAptidaoId = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.traits = new fields.ArrayField(
       new fields.StringField({ required: true, blank: true, initial: "" }),
@@ -381,7 +379,7 @@ export class HijutsuData extends BaseItemData {
   static migrateData(source, options) {
     const dados = super.migrateData(source, options);
     if (dados && typeof dados === "object") {
-      for (const campo of ["efeitos", "fonte", "livro", "atualizacao", "todo"]) {
+      for (const campo of ["efeitos", "fonte", "livro", "atualizacao", "todo", "efeitosCatalogo"]) {
         delete dados[campo];
       }
     }

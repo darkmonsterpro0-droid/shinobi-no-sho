@@ -143,7 +143,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, chaveTurno, clienteExecutaTurno } from "./hud/estado-combate.mjs";
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, detalheAptidaoItem, idAptidaoItem, idAptidaoParaMigracao, aptidaoIdConhecido, efeitoRestritoPorNome, nivelEfetivoAptidao, temAptidaoId, custoAptidoesPPDeItens, resolverEscolhaAptidao, escolhaParaMigracao, valoresEscolhaAptidao, avisosEscolhasAptidoes, bonusCatalogoAptidao, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, danoExtraParaAtaque, dividirDanoBaseAtaqueMultiplo, MODOS_MANOBRA, MODOS_MANOBRA_DETALHES, modoManobraPorId, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, danoFixoEfeitoComum, custoChakraEfeito, previewUsoPoderComum, previewUsoEfeitoRestrito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitoRestritoPorOrigem, traitsRestrito, tipoContainerCla, dadosEfeitoAplicadoPoder, hijutsuPorId, claPorId, efeitoClaHijutsuVisivel, posseClaHijutsu, basicoIdPorNome, basicoPorId, idBasicoItem, ehJutsuBasicoItem, naturezaPoderComum, naturezaItemPoder, nivelCompradoItem, nivelCompradoValido, nivelUsadoValido, avisosPoderesIdentidadeNivel, efeitosEscolhidosItem, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, avisoOrigemRestrita, estadoEscolhaHijutsu, avisosEscolhasPoderes, custoPPHijutsu, hijutsuIdPorNome, idHijutsuItem, claIdPorNome, claIdDoAtor, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, cartaoAtaqueHtml, escaparHtmlChat, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ehEspadaLeveMediana, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, CONDICOES_DIRECIONADAS, condicaoDirecionada, condicaoPorId, dadosCondicao, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, detalheAptidaoItem, idAptidaoItem, idAptidaoParaMigracao, aptidaoIdConhecido, efeitoRestritoPorNome, nivelEfetivoAptidao, temAptidaoId, custoAptidoesPPDeItens, resolverEscolhaAptidao, escolhaParaMigracao, valoresEscolhaAptidao, avisosEscolhasAptidoes, bonusCatalogoAptidao, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, danoExtraParaAtaque, dividirDanoBaseAtaqueMultiplo, MODOS_MANOBRA, MODOS_MANOBRA_DETALHES, modoManobraPorId, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, danoFixoEfeitoComum, custoChakraEfeito, previewUsoPoderComum, previewUsoEfeitoRestrito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitoRestritoPorOrigem, traitsRestrito, tipoContainerCla, dadosEfeitoAplicadoPoder, hijutsuPorId, claPorId, efeitoClaHijutsuVisivel, posseClaHijutsu, basicoIdPorNome, basicoPorId, idBasicoItem, ehJutsuBasicoItem, naturezaPoderComum, naturezaItemPoder, nivelCompradoItem, nivelCompradoValido, nivelUsadoValido, avisosPoderesIdentidadeNivel, efeitosEscolhidosItem, escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, avisoOrigemRestrita, estadoEscolhaHijutsu, avisosEscolhasPoderes, custoPPHijutsu, hijutsuIdPorNome, idHijutsuItem, claIdPorNome, claIdDoAtor, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, cartaoAtaqueHtml, escaparHtmlChat, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ehEspadaLeveMediana, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, CONDICOES_DIRECIONADAS, condicaoDirecionada, condicaoPorId, dadosCondicao, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 
 /** v2.55.0 — Botão do cartão p/ aplicar o AE do poder (alvos T ou
  * o próprio usuário); resolver em aplicarEfeitoPoderChat. */
@@ -404,7 +404,7 @@ export class ShinobiActor extends Actor {
       const efeitoId = (j.system?.efeitoId ?? "").trim();
       if (poderId && !efeitoId) {
         const g = poderes.get(poderId) ?? { poderId, poderNome: "", nivel: 0, poderItemId: null, efeitos: [] };
-        if (!g.poderItemId) { g.poderNome = j.name; g.poderItemId = j.id; g.efeitosEscolhidos = efeitosEscolhidosItem(j); }
+        if (!g.poderItemId) { g.poderNome = j.name; g.poderItemId = j.id; g.efeitosEscolhidos = efeitosEscolhidosItem(j); g.escolhasPoder = escolhasPoderItem(j); }
         g.nivel = Math.max(g.nivel, nivelCompradoValido(j));
         poderes.set(poderId, g);
       }
@@ -431,7 +431,9 @@ export class ShinobiActor extends Actor {
     }
     for (const g of poderes.values()) {
       g.escolha = estadoEscolhaPoderComum(g.poderId, {
-        nivel: g.nivel || 1, escolhidos: g.efeitosEscolhidos ?? [], efeitosItems: g.efeitos });
+        nivel: g.nivel || 1, escolhidos: g.efeitosEscolhidos ?? [], efeitosItems: g.efeitos,
+        escolhas: g.escolhasPoder ?? null });
+      g.aprendidos = g.escolha.aprendidos ?? [];
     }
     return [...poderes.values()].sort((a, b) => a.poderNome.localeCompare(b.poderNome, "pt-BR"));
   }
@@ -478,7 +480,7 @@ export class ShinobiActor extends Actor {
         acao: "", alcance: poder?.alcance ?? "", duracao: "", custoChakra: 0,
         habilidadeTeste: "nenhum", danoBaseTipo: "ninpou", danoArma: 0, danoFixo: 0,
         selos: false, efeitoId: "", poderId: poder?.id ?? "",
-        basicoId: "", naturezaId: naturezaPoderComum(poder?.id ?? ""), nivelComprado: nivel, efeitosEscolhidos: []
+        basicoId: "", naturezaId: naturezaPoderComum(poder?.id ?? ""), nivelComprado: nivel, efeitosEscolhidos: [], escolhasPoder: []
       }
     };
   }
@@ -584,7 +586,7 @@ export class ShinobiActor extends Actor {
    *   (sincronizarTecnicas). O diálogo não oferece escolha.
    * Retorna {ok, criados, removidos, nivel}.
    */
-  async atualizarPoder(poderId, { nivel, efeitos = [] } = {}) {
+  async atualizarPoder(poderId, { nivel, efeitos = [], escolhas = null } = {}) {
     const poder = poderComumPorId(poderId);
     if (!poder) return { ok: false, motivo: `Poder "${poderId}" fora do catálogo.` };
     const nivelEfetivo = Math.max(1, Math.min(10, nivel ?? 1));
@@ -618,17 +620,21 @@ export class ShinobiActor extends Actor {
       return { ok: true, criados: res.criados, removidos: res.removidos, nivel: nivelEfetivo };
     }
     const escolhiveis = efeitosEscolhiveisPoderComum(poderId);
-    const marcados = (efeitos ?? []).filter((e) => e?.escolhido).map((e) => e.efeitoId);
+    // v2.94.0 — escolhas por nível/tier mandam; legado efeitos[] vira slots.
+    const slots = Array.isArray(escolhas)
+      ? escolhas.filter((c) => c?.efeitoId && (c.nivel ?? 0) >= 1 && (c.nivel ?? 0) <= nivelEfetivo)
+      : (efeitos ?? []).filter((e) => e?.escolhido).map((e, i) => ({ nivel: i + 1, efeitoId: e.efeitoId, tier: 0 }));
+    const marcados = efeitosAprendidosPoder(poderId, slots).map((a) => a.efeitoId);
     const acima = marcados.filter((id) => (escolhiveis.find((e) => e.id === id)?.nivel ?? 1) > nivelEfetivo);
     if (acima.length > 0) {
       const nomes = acima.map((id) => escolhiveis.find((e) => e.id === id)?.nome ?? id);
       ui.notifications.warn(`Efeito(s) acima do nível do poder (${nomes.join(", ")} exigem nível maior que ${nivelEfetivo}) não entraram — suba o nível do poder para escolhê-los (LB p. 92).`);
     }
     const validos = marcados.filter((id) => !acima.includes(id));
-    // v2.52.0 — escolha gravada no item de poder (ids); excedente
-    // persiste e avisa (pendente), acima do nível não entra.
-    if (poderItem) await poderItem.update({ "system.efeitosEscolhidos": validos });
-    if (validos.length > nivelEfetivo) ui.notifications.warn(`${validos.length} efeitos escolhidos para ${poder.nome.replace(/\s*\(.*\)$/, "")} Nv ${nivelEfetivo} — o livro dá 1 escolha por nível do poder (LB p. 92). Confirme com o mestre.`);
+    // v2.94.0 — item guarda escolhas por nível/tier (+ ids p/ compat).
+    if (poderItem) await poderItem.update({
+      "system.escolhasPoder": slots.filter((c) => validos.includes(c.efeitoId)),
+      "system.efeitosEscolhidos": validos });
     const criados = [];
     const removidos = [];
     for (const ef of escolhiveis) {
@@ -706,6 +712,7 @@ export class ShinobiActor extends Actor {
       if (!poder) continue;
       const dados = this.dadosItemPoder(poder, g.nivel || 1);
       dados.system.efeitosEscolhidos = (g.efeitos ?? []).map((e) => e.system?.efeitoId ?? "").filter(Boolean);
+      dados.system.escolhasPoder = dados.system.efeitosEscolhidos.map((efeitoId, i) => ({ nivel: i + 1, efeitoId, tier: 0 }));
       const docs = await this.createEmbeddedDocuments("Item", [dados]);
       if (docs?.[0]) criados.push(poder.id);
     }
@@ -733,8 +740,7 @@ export class ShinobiActor extends Actor {
     const atual = this.nivelPoderComum(poderId);
     if (atual >= 10) return { ok: false, motivo: `${poder.nome.replace(/\s*\(.*\)$/, "")} já está no Nv 10 (máximo, LB p. 84).` };
     const grupo = this.gruposPoderes().find((g) => g.poderId === poderId);
-    const efeitos = (grupo?.efeitos ?? []).map((e) => ({ efeitoId: e.system?.efeitoId ?? "", escolhido: true }));
-    const res = await this.atualizarPoder(poderId, { nivel: atual + 1, efeitos });
+    const res = await this.atualizarPoder(poderId, { nivel: atual + 1, escolhas: grupo?.escolhasPoder ?? [] });
     return { ...res, nivelAnterior: atual };
   }
 
@@ -10605,6 +10611,7 @@ export class ShinobiItem extends Item {
     // caso o jogador paga o que o texto descreve; o custo debitado aqui
     // é 0 e o aviso sai no chat).
     const efeito = this.type === "jutsu" ? efeitoComumPorId(sys.efeitoId ?? "") : null;
+    let poderDonoId = ""; // v2.94.0 — dono p/ dano/dureza do livro
     // v2.53.0 — diálogo de uso comum: pendente/não escolhido não
     // rola (motivo); nível usado é escolha transitória do diálogo
     // (ou opts.nivelUsado), ≤ comprado, e NÃO grava no item — vai
@@ -10617,7 +10624,7 @@ export class ShinobiItem extends Item {
       const naturezaEfeito = naturezaItemPoder(this);
       const grupoDono = typeof actor.gruposPoderes === "function"
         ? actor.gruposPoderes().find((g) => g.efeitos?.some((e) => e.id === this.id)) : null;
-      const poderDonoId = donoDeclarado
+      poderDonoId = donoDeclarado
         && efeitosEscolhiveisPoderComum(donoDeclarado).some((e) => e.id === efeito.id)
         ? donoDeclarado
         : grupoDono?.poderId
@@ -10630,7 +10637,7 @@ export class ShinobiItem extends Item {
       const estado = estadoEscolhaPoderComum(poderDonoId, {
         nivel: comprado || grupo?.nivel || 1,
         escolhidos: grupo?.efeitosEscolhidos ?? [],
-        efeitosItems: grupo?.efeitos ?? [this] });
+        efeitosItems: grupo?.efeitos ?? [this], escolhas: grupo?.escolhasPoder ?? null });
       const conhecido = estado.modelo === "tecnicas-ganhas"
         ? estado.porNivel.includes(efeito.id) : estado.escolhidos.includes(efeito.id);
       if (!conhecido) {
@@ -10648,7 +10655,7 @@ export class ShinobiItem extends Item {
           comprado: comprado || 10, padrao: comprado || nivel || efeito.nivel,
           preview: (n) => {
             const pv = previewUsoPoderComum(efeito, { nivelUsado: n, comprado: comprado || 10,
-              espirito: actor.atributo("esp"), inteligencia: actor.atributo("int") });
+              espirito: actor.atributo("esp"), inteligencia: actor.atributo("int"), poderDonoId });
             const ex = pv.execucao;
             return [`Nível usado ${pv.nivelUsado} (comprado ${pv.comprado})`,
               pv.chakraVariavel ? "Chakra: variável — pague o que o texto descreve" : `Chakra: ${pv.chakra}`,
@@ -10828,7 +10835,7 @@ export class ShinobiItem extends Item {
         // bônus de dano do elemento (Fuuton/Katon +2, Raiton +1),
         // exceto Meteoros, Colisão de Ondas e Rasengan Elemental.
         if (efeito.dano === "comum") {
-          danoBase = actor.danoBaseNinpou(nivel, !efeito.exclusivo);
+          danoBase = actor.danoBaseNinpou(nivel, !efeito.exclusivo) + (efeito.exclusivo ? 0 : (poderComumPorId(poderDonoId)?.danoAdicional ?? 0));
         } else {
           danoBase = danoBaseEfeitoComum(efeito.id, nivel, actor.atributo("esp"));
           danoFixo = danoFixoEfeitoComum(efeito.id, nivel);
@@ -10924,8 +10931,8 @@ export class ShinobiItem extends Item {
           conteudoExtra += `<p>Custo de chakra variável — pague o que o texto do efeito descreve (${efeito.fonte}); o sistema não debitou chakra por este uso.</p>`;
         }
         if (!notaConfronto && ["barreira", "prisaoDeAgua", "nevoa", "nuvem"].includes(efeito.id)) {
-          const dureza = durezaPoderComum(efeito.poderId, nivel, actor.atributo("esp"));
-          const extra = poderComumPorId(efeito.poderId)?.durezaAdicional ? " + 2 (Doton)" : "";
+          const dureza = durezaPoderComum(poderDonoId, nivel, actor.atributo("esp"));
+          const extra = poderComumPorId(poderDonoId)?.durezaAdicional ? " + 2 (Doton)" : "";
           conteudoExtra += `<p>Dureza do poder: <strong>${dureza}</strong> (nível + Espírito ÷ 2${extra}, ${efeito.fonte}).</p>`;
         }
       }

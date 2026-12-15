@@ -135,7 +135,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, estadoCombatePadrao } from "./estado-combate.mjs";
-import { CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, duracaoCondicaoRestante, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { escolhasPoderItem, efeitosAprendidosPoder, CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, duracaoCondicaoRestante, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -545,6 +545,19 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * por custo não os esconde nem os marca — filtrar é lembrar a
    * economia de ação, não travar o HUD (Argon).
    */
+  /** v2.94.0 — Divisões das abas Padrão/Movimento (pedido Ricardo,
+   * mesma lógica das subabas de Modos): Manobras (ataques, manobras,
+   * ações e aptidões) × Poder (efeitos de poder/jutsu usáveis).
+   * Classifica por ação/seção, nunca pelo nome; busca varre as duas. */
+  static divisaoBotaoHud({ acao = "", dataset = {}, secao = "" } = {}) {
+    if (["usarJutsu", "usarEfeitoClaHijutsu", "usarEfeitoPk",
+      "usarEfeitoTamanho", "validarCombo", "bonusSenjutsu",
+      "nevoaRegiao", "recolherAsas"].includes(acao)) return "poder";
+    if (dataset?.efeitoId || dataset?.poderId) return "poder";
+    if (secao === "hud-jutsus" && !["impedirSelos", "seguirPasso"].includes(acao)) return "poder";
+    return "manobras";
+  }
+
   static ACOES_SEM_FILTRO_HUD = new Set([
     "toggleCondicao", "ajustarSangrando", "sofrerSangramento", "defenderEsquiva",
     "rollAtributo", "rollPericia", "rollHabilidade", "rollSocial",
@@ -1446,6 +1459,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this._abaHud = this._abaHud === abaId ? null : abaId;
     // v2.93.0 — abrir Modos mostra Manobra primeiro (pedido Ricardo).
     if (this._abaHud === "modos") this._subAbaModos = "manobra";
+    // v2.94.0 — abrir Padrão/Movimento volta p/ Manobras.
+    if (["padrao", "movimento"].includes(this._abaHud)) {
+      this._divisaoHud ??= {};
+      this._divisaoHud[this._abaHud] = "manobras";
+    }
     this._atributoHud = null;
     this._condicoesGavetaHud = false;
     if (this._abaHud) {
@@ -1831,6 +1849,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         const chave = CombatHud.chaveFavoritoHud(favorito);
         const grupo = document.createElement("span");
         grupo.className = "hud-favorito-grupo";
+      grupo.dataset.divisao = CombatHud.divisaoBotaoHud({ acao: favorito.acao, dataset: favorito.dataset });
         const botao = document.createElement("button");
         botao.type = "button";
         botao.className = "hud-favorito";
@@ -2159,6 +2178,30 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       }
       barra.appendChild(abas);
       recursos?.after(barra);
+    }
+    // v2.94.0 — barra Manobras|Poder (só Padrão/Movimento; a
+    // visibilidade é de _aplicarDivisaoAcaoHud).
+    if (!barra.querySelector(":scope > .hud-divisoes-acao")) {
+      const divisoes = document.createElement("div");
+      divisoes.className = "hud-divisoes-acao";
+      divisoes.setAttribute("role", "tablist");
+      divisoes.setAttribute("aria-label", "Manobras ou Poder");
+      for (const [id, nome] of [["manobras", "Manobras"], ["poder", "Poder"]]) {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.setAttribute("role", "tab");
+        b.dataset.divisaoAcao = id;
+        b.textContent = nome;
+        b.title = nome;
+        b.addEventListener("click", () => {
+          if (!["padrao", "movimento"].includes(this._abaHud)) return;
+          this._divisaoHud ??= {};
+          this._divisaoHud[this._abaHud] = id;
+          this.aplicarBuscaHud();
+        });
+        divisoes.appendChild(b);
+      }
+      barra.appendChild(divisoes);
     }
     // v2.65.1 — Render parcial substitui a part dona e recria o nó
     // movido: deduplica antes de mover (busca/condições/fintas).
@@ -2584,6 +2627,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // "Nenhuma acao encontrada."; o paragrafo duplicado saiu.
     this._aplicarLayoutCompactoHud(busca);
     this._aplicarSubAbaModos(busca);
+    this._aplicarDivisaoAcaoHud(busca);
     this._ajustarAlturaHud();
     return visiveis;
   }
@@ -2601,6 +2645,54 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const ativa = b.dataset.subabaModos === sub;
       b.classList.toggle("on", ativa);
       b.setAttribute("aria-selected", ativa ? "true" : "false");
+    }
+  }
+
+  /** v2.94.0 — Divisão ativa de Padrão/Movimento: só a divisão
+   * escolhida aparece (menos scroll); busca varre as duas e a
+   * barra some. Favoritos do topo seguem a divisão deles. */
+  _aplicarDivisaoAcaoHud(busca = "") {
+    const el = this.element;
+    if (!el) return;
+    const barra = el.querySelector(".hud-divisoes-acao");
+    const ativa = !busca && ["padrao", "movimento"].includes(this._abaHud);
+    if (barra) barra.hidden = !ativa;
+    if (!ativa) return;
+    const divisao = this._divisaoHud?.[this._abaHud] ?? "manobras";
+    for (const b of el.querySelectorAll("[data-divisao-acao]")) {
+      const on = b.dataset.divisaoAcao === divisao;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+    }
+    for (const secao of el.querySelectorAll("section")) {
+      if (secao.classList.contains("window-content")
+        || secao.classList.contains("hud-recursos")) continue;
+      const classe = String(secao.className ?? "").split(/\s+/)
+        .find((c) => c.startsWith("hud-")) ?? "";
+      for (const b of secao.querySelectorAll("button[data-action]")) {
+        if (b.hidden || b.dataset.action === "subAbaModos") continue;
+        if (CombatHud.divisaoBotaoHud({ acao: b.dataset.action,
+          dataset: b.dataset, secao: classe }) !== divisao) {
+          b.hidden = true;
+          const estrela = b.nextElementSibling;
+          if (estrela?.classList?.contains("hud-favorito-estrela")) estrela.hidden = true;
+        }
+      }
+      for (const linha of secao.querySelectorAll("li.item, .item, li.hud-estado")) {
+        const dentro = [...linha.querySelectorAll("button[data-action]")]
+          .filter((b) => !b.dataset.hudDestaque);
+        if (dentro.length && dentro.every((b) => b.hidden)) linha.hidden = true;
+      }
+      const visiveis = [...secao.querySelectorAll("button[data-action]")]
+        .some((b) => !b.hidden);
+      if (!visiveis) secao.hidden = true;
+    }
+    for (const grupo of el.querySelectorAll(".hud-favorito-grupo")) {
+      if (grupo.dataset.divisao && grupo.dataset.divisao !== divisao) grupo.hidden = true;
+    }
+    const topo = el.querySelector(".hud-favoritos-topo");
+    if (topo && ![...topo.querySelectorAll(".hud-favorito-grupo")].some((g) => !g.hidden)) {
+      topo.hidden = true;
     }
   }
 
@@ -2746,19 +2838,27 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         : [];
       const semChakra = (this.queimarCalorias && temCorpulencia) ? (vitalidadeAtual < 2 * custo) : (chakraAtual < custo);
       const efeitoComum = efeitoComumPorId(i.system?.efeitoId ?? "");
+      const donoItem = (actor?.items ?? []).find((x) => x.type === "jutsu"
+        && (x.system?.poderId ?? "") === (i.system?.poderId ?? "") && !(x.system?.efeitoId ?? ""));
+      const tierAprendido = donoItem
+        ? (efeitosAprendidosPoder(i.system?.poderId ?? "", escolhasPoderItem(donoItem))
+          .find((a) => a.efeitoId === (i.system?.efeitoId ?? ""))?.tier ?? 0) : 0;
       return { id: i.id, name: i.name,
         nomeBusca: [i.name, efeitoComum?.nome ?? "",
           poderComumPorId(efeitoComum?.poderId ?? i.system?.poderId ?? "")?.nome ?? ""].join(" "),
         acao: i.system?.acao || efeitoComum?.acao || "",
         custoChakra: custo, custoVitalidade: i.system.custoVitalidade ?? 0,
         saldoChakra: chakraAtual, saldoVitalidade: vitalidadeAtual,
-        semChakra, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (i.system.selos ?? true), nivel: nivelItem, efeitoId: i.system?.efeitoId ?? "", meteoros: (i.system?.efeitoId ?? "") === "meteoros", efeitos };
+        semChakra, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (i.system.selos ?? true), nivel: nivelItem, tier: tierAprendido, efeitoId: i.system?.efeitoId ?? "", meteoros: (i.system?.efeitoId ?? "") === "meteoros", efeitos };
     };
     // v2.26.2 — itens de PODER (poderId) não são roláveis: só os
     // efeitos agrupados sob eles rolam. Sem isso o poder apareceria
     // como "Katon — 1 Chakra".
+    // v2.94.0 — efeito aprendido tem poderId do dono e ENTRA no HUD;
+    // só o item de poder (poderId sem efeitoId) fica fora.
     context.jutsus = [
-      ...(actor?.items.filter((i) => i.type === "jutsu" && !(i.system?.poderId ?? "")
+      ...(actor?.items.filter((i) => i.type === "jutsu"
+        && !((i.system?.poderId ?? "") && !(i.system?.efeitoId ?? ""))
         && !(i.system?.efeitoRestritoId ?? "")) ?? []).map((i) => listarPoder(i, false)),
       ...(actor?.items.filter((i) => i.type === "hijutsu") ?? []).map((i) => listarPoder(i, true))
     ];
