@@ -1,5 +1,62 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.84.3 — revisão do compêndio (local, sem publicar)
+
+Teste primeiro (`test-v2843.mjs`: 14 falhas antes). Causas
+confirmadas por 3 auditorias (dados, manifesto, schema): texto
+da v1.4.0 prefixado sem atualizar (391×641); `relationships`
+congelado em 1.0.0/1.1.0; geradores sem `basicoId`/`sort`;
+`biografia` fora do schema desde a v2.40.3; snapshot
+`efeitosCatalogo` de hijutsu/clã sem leitor; READMEs por
+acréscimo sem revisar contagens.
+
+- Módulo 1.5.1: descrição corrigida, download por tag nova,
+  sistema exige módulo ≥ 1.5.0 (formato compacto).
+- `basicoId` nos 7 jutsus básicos (renomear não quebra o grátis);
+  `sort` único nos 19 containers de clã; ícone do Magen.
+- Espécie/marionete: `system.descricao` no schema + aba
+  Kuchiyose/Kugutsu; `htmlFields` só onde o campo existe.
+- `efeitosDoItemHijutsu` lê o `efeitosCatalogo` embutido
+  (gate e emblema Tensai preservados); sem snapshot, código.
+- READMEs com contagens reais (391/28). Estrutura íntegra:
+  28 packs = LevelDB = `.db`, sem órfãos/duplicados de `_id`.
+- Não corrigido (decisão/próxima rodada): 145 ícones genéricos
+  `aura.svg`, 78 assets órfãos (74 de efeitos removidos),
+  container Sarutobi vazio, nome Rinnegan ×2 (hijutsu+talento),
+  drift de campos legados nos packs, 9 packs de 1 item.
+
+- Teste em 5 passos: 1) Módulos — descrição diz só 391.
+  2) Arrastar Kai, renomear — continua grátis. 3) Arrastar
+  espécie — descrição aparece na aba Kuchiyose. 4) Container
+  de clã — efeitos escolhem pelo catálogo embutido.
+  5) Magen no compêndio com ícone próprio.
+
+## v2.84.2 — caça-bugs (local, sem publicar)
+
+Teste primeiro (`test-v2842.mjs`: 9 falhas antes, 11/11 depois).
+Causas confirmadas por auditoria estática em 3 frentes (HUD,
+mecânica, ficha/compêndio): navegação da busca incluía a info
+esquerda; `abaDoBotaoHud` orfanava Névoa/Reação; guarda
+"já ativo" bloqueava Juuinka Ni; `_condicaoAtiva` ignorava
+`disabled`; reset de cena não limpava flags 1×/cena; dropdown
+de restrita resolvia container por nome; categoria desconhecida
+era descartada; cache de ficha de efeito preservava ator antigo;
+`superAcelerado` fora do catálogo de condições.
+
+- Busca: Enter/setas só no painel de ações (nunca Descansar).
+- Névoa do mestre e custo só-Reação caem na aba Padrão.
+- Juuinka Ni ativa a partir do Ichi; condição desativada não
+  conta; Diligente/De Pé/Retirada Rápida resetam na cena.
+- Adquirir restrita resolve container de clã/renomeado pelo
+  item; aptidão manual aparece em "Outras"; ficha de efeito
+  sem ator não debita ator anterior; Super Acelerado catalogado.
+- Módulo 1.5.0. Restante da caça (não corrigido): ver relatório.
+
+- Teste em 5 passos: 1) Busca + Enter sem termo — nada dispara.
+  2) GM: Névoa visível na Padrão. 3) Juuinka Ichi → Ni ativa.
+  4) Desativar Desprevenido — defesa volta ao normal.
+  5) Container Clã Uchiha — adquirir Sharingan pelo dropdown.
+
 ## v2.84.1 — alinhamento do HUD
 
 Teste primeiro (`test-v2841.mjs`: 16 falhas antes, 20/20 depois;

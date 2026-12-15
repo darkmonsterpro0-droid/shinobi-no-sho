@@ -513,8 +513,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static abaDoBotaoHud({ acao = "", dataset = {}, secao = "", custos = [] } = {}) {
     if (["toggleCondicao",
       "ajustarSangrando", "sofrerSangramento", "rollAtributo", "rollPericia",
-      "rollHabilidade", "rollSocial", "ajustarRecurso", "descansar",
-      "nevoaRegiao"].includes(acao)) return null;
+      "rollHabilidade", "rollSocial", "ajustarRecurso", "descansar"].includes(acao)) return null;
+    if (acao === "nevoaRegiao") return "padrao";
     if (secao === "hud-modos" || ["modo", "lutarDefensiva", "defesaTotal",
       "modoInvestida", "cancelarInvestida",
       "abrirJinchuuriki", "ataquePesado"].includes(acao)) return "modos";
@@ -530,7 +530,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (GRUPOS_ACAO.some((g) => g.id === dataset.acao)) {
       return dataset.acao === "livre" ? "padrao" : dataset.acao;
     }
-    if (custos.length) return custos[0] === "livre" ? "padrao" : custos[0];
+    if (custos.length) return ["livre", "reacao"].includes(custos[0]) ? "padrao" : custos[0];
     return "padrao";
   }
 
@@ -2015,6 +2015,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const suspenso = this.element?.classList?.contains("hud-apresentacao-suspensa");
     return [...(this.element?.querySelectorAll("button[data-action]") ?? [])]
       .filter((b) => !b.disabled && !b.hidden && !b.closest?.("[hidden]")
+        && !b.closest?.(".hud-recursos") && !b.closest?.(".hud-info")
         && !b.closest?.("details:not([open])")
         && !b.closest?.("[data-hud-favoritos]")
         && (suspenso || !b.closest?.(".hud-recolhido-conteudo")));

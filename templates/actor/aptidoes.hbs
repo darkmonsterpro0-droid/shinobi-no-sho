@@ -85,7 +85,7 @@
         <label><span class="sr-only">{{localize "SHINOBI.RestritasAdquirir"}}</span>
           <select data-restrita-adquirir>
             <option value="">— {{localize "SHINOBI.Escolher"}} —</option>
-            {{#each restritasAdquiriveis as |r|}}<option value="{{r.tipo}}|{{r.origem}}|{{r.id}}">{{r.nome}} ({{r.origem}})</option>{{/each}}
+            {{#each restritasAdquiriveis as |r|}}<option value="{{r.tipo}}|{{r.origemId}}|{{r.id}}">{{r.nome}} ({{r.origem}})</option>{{/each}}
           </select>
         </label>
         <button type="button" data-action="adquirirRestrita">{{localize "SHINOBI.Adquirir"}}</button>

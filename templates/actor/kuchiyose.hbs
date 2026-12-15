@@ -13,6 +13,7 @@
       <span class="lista-busca-contagem" aria-live="polite"></span>
     </div>
     {{#if eInvocacao}}
+    {{#if system.descricao}}<div class="descricao-especie">{{{system.descricao}}}</div>{{/if}}
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kuchiyose.Especie"}}
         <select name="system.kuchiyose.especie" {{#if @root.modoJogar}}disabled{{/if}}>

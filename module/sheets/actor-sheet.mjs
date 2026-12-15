@@ -912,7 +912,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         efeitosVistos.add(e.id);
         if (!efeitoClaHijutsuVisivel(e, posse)) {
           if ((e.acao ?? "") === "Aptidão") {
-            adquiriveis.push({ id: e.id, nome: e.nome, origem, tipo, fonte: e.fonte ?? "" });
+            adquiriveis.push({ id: e.id, nome: e.nome, origem, origemId: tipo === "cla" ? claIdDoAtor(this.actor) : origem, tipo, fonte: e.fonte ?? "" });
           }
           continue;
         }
@@ -1296,7 +1296,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // comum de Manobra (LB p. 70) E efeito do hijutsu Samurai — como
     // item aparece em Manobra; como efeito, em Clã/Hijutsu.
     const ESPECIAIS_TENSAI = new Set(["presaDePrata", "vontadeDoFogo", "maximizar"]);
-    const ORDEM_GRUPOS_APTIDOES = ["Combate", "Manobra", "Técnicas", "Shinobi", "Gerais", "Especiais"];
+    const ORDEM_GRUPOS_APTIDOES = ["Combate", "Manobra", "Técnicas", "Shinobi", "Gerais", "Especiais", "Outras"];
     const gruposAptidoes = ORDEM_GRUPOS_APTIDOES.map((categoria) => ({ categoria, aptidoes: [] }));
     const grupoPorCategoria = new Map(gruposAptidoes.map((g) => [g.categoria, g]));
     for (const a of context.aptidoes) {
@@ -1306,7 +1306,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // restrita possuída não é listada (posse/benefício/HUD intactos,
       // gerenciável pelo item/HUD); nada é apagado.
       if (categoria === "Clã/Hijutsu" || a.item.system?.restrita) continue;
-      grupoPorCategoria.get(categoria)?.aptidoes.push(a);
+      (grupoPorCategoria.get(categoria) ?? grupoPorCategoria.get("Outras"))?.aptidoes.push(a);
     }
     for (const grupo of context.aptidoesClaHijutsu ?? []) {
       for (const e of grupo.efeitos) {
@@ -1623,7 +1623,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const valor = seletor?.value ?? "";
     if (!valor) { ui.notifications.warn("Escolha a aptidão restrita para adquirir."); return; }
     const [origemTipo, origem, efeitoId] = valor.split("|");
-    const efeitos = origemTipo === "cla" ? efeitosDeCla(origem) : efeitosDoItemHijutsu(origem);
+    const itemOrigem = origemTipo === "cla" ? null : [...(this.actor.items ?? [])].find((i) => i.name === origem || i.system?.hijutsuId === origem || i.system?.claId === origem);
+    const efeitos = origemTipo === "cla" ? efeitosDeCla(origem) : efeitosDoItemHijutsu(itemOrigem ?? origem);
     const efeito = efeitos.find((e) => e.id === efeitoId);
     if (!efeito) { ui.notifications.warn("Aptidão restrita não encontrada no catálogo."); return; }
     await this.actor.createEmbeddedDocuments("Item", [{

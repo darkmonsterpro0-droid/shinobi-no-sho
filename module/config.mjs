@@ -1494,6 +1494,7 @@ export const CONDICOES = [
   { id: "ofuscado", nome: "Ofuscado", efeito: "Debilitado nos ataques e em testes de perícia/atributo, salvo ações sem visão." },
   { id: "sangrando", nome: "Sangrando", efeito: "Perde 2 de Vit no início de cada turno por acúmulo." },
   { id: "sufocamento", nome: "Sufocamento", efeito: "Teste de Vigor por turno para prender a respiração; cada falha causa o dano fixo de sufocamento." },
+  { id: "superAcelerado", nome: "Super Acelerado", efeito: "Acelerado maior (Hachimon Nv 7–8): +10 m de deslocamento em vez de dobrar a Agilidade." },
   { id: "surdo", nome: "Surdo", efeito: "Iniciativa debilitada (−3); sem testes de Procurar/Prontidão (auditivos)." },
   { id: "tonto", nome: "Tonto", efeito: "Perde a ação de movimento (mantém as demais)." }
 ];
@@ -1510,7 +1511,7 @@ export function condicaoPorId(id) {
 }
 export function iconeCondicao(id) {
   const c = condicaoPorId(id);
-  return c ? `systems/shinobi-no-sho/assets/icones/condicoes/${c.id}.svg` : "icons/svg/aura.svg";
+  return c ? `systems/shinobi-no-sho/assets/icones/condicoes/${c.id === "superAcelerado" ? "acelerado" : c.id}.svg` : "icons/svg/aura.svg";
 }
 export function dadosCondicao(id, extra = {}) {
   const c = condicaoPorId(id);
@@ -3735,6 +3736,17 @@ export function efeitosDeHijutsu(hijutsuId) {
  * item criado à mão na ficha não mostraria nenhum efeito no HUD.
  */
 export function efeitosDoItemHijutsu(itemOuNome) {
+  // v2.84.3 — catálogo embutido no item (compêndio v1.5.0, um item
+  // por poder/container) manda, como no poder comum; sem ele, código.
+  // Antes o snapshot de hijutsu/clã era dado morto (287 KB sem leitor).
+  const embutidos = itemOuNome?.system?.efeitosCatalogo;
+  if (Array.isArray(embutidos) && embutidos.length) {
+    const efeitos = embutidos.map(efeitoRestritoComGate);
+    if ((itemOuNome.system?.hijutsuId ?? "").trim() === "tensai") {
+      return efeitos.map((e) => emblemaEfeitoCla(e, CLA_APTIDAO_TENSAI[e.id] ?? ""));
+    }
+    return efeitos;
+  }
   // v2.51.0 — identidade manda: item com hijutsuId resolve por id
   // (renomear não quebra; id desconhecido = sem efeitos + aviso na
   // validação). Nome só legado sem id / migração.

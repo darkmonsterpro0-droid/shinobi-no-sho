@@ -3208,6 +3208,9 @@ export class ShinobiActor extends Actor {
       }
     }
     this._usosKuchiyoseCena = 0;
+    for (const nome of ["diligenteUsado", "dePeUsado", "retiradaRapidaUsado"]) {
+      try { await this._setFlagAptidao(nome, null); } catch { /* flag opcional */ }
+    }
     return true;
   }
 
@@ -3755,6 +3758,7 @@ export class ShinobiActor extends Actor {
   condicoesDirecionadas() {
     const lista = [];
     for (const e of this.effects?.values() ?? []) {
+      if (e.disabled) continue;
       const flag = e.flags?.["shinobi-no-sho"]?.condicao;
       if (!flag) continue;
       const entrada = condicaoDirecionada(flag.id);
@@ -3837,7 +3841,7 @@ export class ShinobiActor extends Actor {
   _condicaoAtiva(id) {
     try {
       const canonico = condicaoPorId(id)?.id ?? id;
-      return [...(this.effects?.values() ?? [])].some((e) => e.statuses?.has(`sns-${canonico}`));
+      return [...(this.effects?.values() ?? [])].some((e) => !e.disabled && e.statuses?.has(`sns-${canonico}`));
     } catch { return false; }
   }
 
@@ -3870,7 +3874,7 @@ export class ShinobiActor extends Actor {
     const modo = modoPorId(id);
     if (!modo) return { ok: false, motivo: `Modo "${id}" não existe no catálogo.` };
     const modos = { ...lerModos(this) };
-    if (modos[id]) return { ok: false, motivo: `${modo.nome} já está ativo.` };
+    if (modos[id] && !(id === "juuinka" && Number(opts.estagio) === 2 && modos.juuinka?.estagio === 1)) return { ok: false, motivo: `${modo.nome} já está ativo.` };
     const msg = async (texto) => {
       if (opts.silencioso) return;
       await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), flavor: `${modo.nome} — ${modo.ativacao}`, content: `<p>${texto}</p>`, flags: { "shinobi-no-sho": { tipo: "modo", modo: id } }, messageMode: "public" });

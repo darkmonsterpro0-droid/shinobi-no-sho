@@ -805,6 +805,9 @@ export class NpcData extends ShinobiData {}
 export class InvocacaoData extends ShinobiData {
   static defineSchema() {
     const schema = super.defineSchema();
+    // v2.84.3 — descrição da espécie (compêndio): antes `biografia`,
+    // fora do schema desde a v2.40.3 e descartada ao arrastar.
+    schema.descricao = new fields.HTMLField({ required: true, blank: true, initial: "" });
     schema.kuchiyose = new fields.SchemaField({
       /** Id no catálogo ESPECIES_KUCHIYOSE ("" = espécie não escolhida). */
       especie: new fields.StringField({ required: true, blank: true, initial: "" }),
@@ -917,6 +920,8 @@ export class InvocacaoData extends ShinobiData {
 export class MarioneteData extends ShinobiData {
   static defineSchema() {
     const schema = super.defineSchema();
+    // v2.84.3 — descrição da marionete (compêndio), idem invocação.
+    schema.descricao = new fields.HTMLField({ required: true, blank: true, initial: "" });
     schema.marionete = new fields.SchemaField({
       /** Vínculo marionetista–marionete. */
       marionetistaId: new fields.StringField({ required: true, blank: true, initial: "" }),

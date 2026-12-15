@@ -27,6 +27,7 @@
       <span class="lista-busca-contagem" aria-live="polite"></span>
     </div>
     {{#if eMarionete}}
+    {{#if system.descricao}}<div class="descricao-especie">{{{system.descricao}}}</div>{{/if}}
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kugutsu.Marionetista"}}
         <input name="system.marionete.marionetistaNome" {{#if @root.modoJogar}}readonly{{/if}} type="text" value="{{system.marionete.marionetistaNome}}" />

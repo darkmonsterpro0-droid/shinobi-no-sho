@@ -1296,7 +1296,7 @@ export function abrirFichaEfeitoClaHijutsu({ actor = null, origemTipo = "", orig
     ficha = new ShinobiEfeitoSheet({ actor, ...resolvido });
     fichasEfeitoAbertas.set(chave, ficha);
   } else {
-    ficha._actor = actor ?? ficha._actor;
+    ficha._actor = actor ?? null;
   }
   ficha.render({ force: true });
   return ficha;
