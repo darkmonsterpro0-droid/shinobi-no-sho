@@ -1154,7 +1154,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const dados = {};
     for (const [k, v] of Object.entries(dataset ?? {})) {
       if (k === "action" || k.startsWith("sns") || k.startsWith("saldo")
-        || k === "favoritoAcao" || v === undefined || v === null) continue;
+        || k === "favoritoAcao" || k === "hudAba" || k === "hudAbaBotao" || v === undefined || v === null) continue;
       dados[k] = String(v);
     }
     return dados;

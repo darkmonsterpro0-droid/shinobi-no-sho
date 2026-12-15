@@ -973,10 +973,11 @@ export class ShinobiActor extends Actor {
     const dano = this._calcularDanoAtaque(preparo, res, { difAlvo, ajusteGrau, motivoAjusteGrau, poder, danoFixo });
     let danoFinal = dano.danoFinal;
     let notaCamuflagem = "";
+    let camuflagemFalhou = false;
     if (camuflagem?.falhaMax) {
       const cam = await this._rolarCamuflagem(camuflagem, dano.acertou, dano.criticoEfetivo);
       notaCamuflagem = cam.nota;
-      if (cam.falhou) danoFinal = 0;
+      if (cam.falhou) { danoFinal = 0; camuflagemFalhou = true; }
     }
     const defesa = dano.criticoEfetivo ? (letal ? "O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258)." : "O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250); dano não-letal não causa Sangrando (LB p. 258).") : "";
     const vitima = (vitimaUuid || vitimaId) ? ShinobiActor._atorPorReferencia(vitimaUuid, vitimaId) : (defensor ?? null);
@@ -989,7 +990,7 @@ export class ShinobiActor extends Actor {
     // custo (ação de movimento) é manual — o sistema não controla
     // ações restantes; o botão só pode ser usado uma vez por acerto.
     const poderNome = typeof poder === "string" ? poder : (poder?.nome ?? poder?.id ?? "");
-    const podeReRolarGrau = dano.acertou && poderNome !== "" && this.temTecnicaEficiente();
+    const podeReRolarGrau = dano.acertou && !camuflagemFalhou && poderNome !== "" && this.temTecnicaEficiente();
     const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${this.id}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
@@ -1929,7 +1930,24 @@ export class ShinobiActor extends Actor {
    * o mesmo formato em cada alvo).
    */
   _ataqueFlagsFluxo(opts = {}) {
-    return { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", area: !!opts.area, camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta, investida: !!opts.investida, manobraEspecialId: opts.manobraEspecialId ?? null, bonusDefesaTamanho: Math.max(0, Number(opts.bonusDefesaTamanho) || 0), manobraDanoArma: Number(opts.manobraDanoArma) || 0, agarrarAgressivo: !!opts.agarrarAgressivo, desarmeAgressivo: !!opts.desarmeAgressivo, meteorosMirado: !!opts.meteorosMirado, danoFixo: Number(opts.danoFixo) || 0, letal: opts.letal !== false };
+    return { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", area: !!opts.area, camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta, investida: !!opts.investida, manobraEspecialId: opts.manobraEspecialId ?? null, bonusDefesaTamanho: Math.max(0, Number(opts.bonusDefesaTamanho) || 0), manobraDanoArma: Number(opts.manobraDanoArma) || 0, agarrarAgressivo: !!opts.agarrarAgressivo, desarmeAgressivo: !!opts.desarmeAgressivo, meteorosMirado: !!opts.meteorosMirado, danoFixo: Number(opts.danoFixo) || 0, letal: opts.letal !== false, preparo: opts.preparo ?? null };
+  }
+
+  /** v2.87.0 — Preparo fotografado no anúncio: resolução reutiliza,
+   * nunca recalcula depois de consumir modos (multi-alvo/aliado). */
+  _preparoDoFluxo(habilidadeId, ataque = {}) {
+    return ataque.preparo ?? this._prepararAtaque(habilidadeId, { ...ataque, poder: ataque.poder ?? null, danoFixo: ataque.danoFixo ?? 0 });
+  }
+
+  /** v2.87.0 — Categoria/arma/tipo da arma equipada (ou item dado)
+   * p/ ataques diretos: Especialista, Dano Extra e crítico entram. */
+  _dadosArmaAtaque(habilidadeId, item = null) {
+    const arma = item ?? (habilidadeId === "cd"
+      ? (this.armaDistanciaEquipada?.() ?? this.armaEquipada?.())
+      : this.armaCorpoACorpoEquipada?.());
+    if (!arma) return { categoria: "desarmado", armaNome: "", tipoDano: "", desarmado: habilidadeId === "cc" };
+    const tab = armaTabelaPorNome(arma.name);
+    return { categoria: arma.system?.categoria ?? tab?.categoria ?? "", armaNome: arma.name, tipoDano: tab?.tipoDano ?? arma.system?.tipoDano ?? "", desarmado: false };
   }
 
   /**
@@ -1981,7 +1999,7 @@ export class ShinobiActor extends Actor {
         : "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).";
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, motivoSemDefesa);
     }
-    const msg = await this._postarPromptDefesaFluxo(defensor, habilidadeId, opts);
+    const msg = await this._postarPromptDefesaFluxo(defensor, habilidadeId, { ...opts, preparo });
     return { fluxo: true, mensagemId: msg?.id ?? null };
   }
 
@@ -2005,6 +2023,7 @@ export class ShinobiActor extends Actor {
     if (preparo.vetado) {
       return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: preparo.motivo };
     }
+    opts = { ...opts, preparo };
     const semDefesa = [];
     const comPrompt = [];
     for (const defensor of defensores) {
@@ -2085,7 +2104,7 @@ export class ShinobiActor extends Actor {
     if (!atacante) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante não encontrado."); return []; }
     const habilidadeId = fluxoBase.habilidadeId;
     const ataque = fluxoBase.ataque ?? {};
-    const preparo = atacante._prepararAtaque(habilidadeId, { ...ataque, poder: ataque.poder ?? null, danoFixo: ataque.danoFixo ?? 0 });
+    const preparo = atacante._preparoDoFluxo(habilidadeId, ataque);
     if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return [{ vetado: true, motivo: preparo.motivo }]; }
     await atacante._consumirModosAtaque(preparo);
     const resAtaque = await atacante.rollTeste(preparo.precisao, `${ataque.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
@@ -2141,7 +2160,7 @@ export class ShinobiActor extends Actor {
     if (!atacante) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante não encontrado."); return null; }
     const ataque = fluxo.ataque ?? {};
     const habilidadeId = fluxo.habilidadeId;
-    const preparo = atacante._prepararAtaque(habilidadeId, { ...ataque, poder: ataque.poder ?? null, danoFixo: ataque.danoFixo ?? 0 });
+    const preparo = atacante._preparoDoFluxo(habilidadeId, ataque);
     if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return { vetado: true, motivo: preparo.motivo }; }
     const ataqueRolado = fluxo.ataqueRolado ?? null;
     if (!ataqueRolado) await atacante._consumirModosAtaque(preparo);
@@ -2220,7 +2239,7 @@ export class ShinobiActor extends Actor {
       }
       notas.push(`Repelir: teste de Concentração bem-sucedido (Dif ${difCombateProximo(validacao.ccInimigo)}) com inimigo adjacente (LB p. 40).`);
     }
-    const preparo = atacante._prepararAtaque(habilidadeId, { ...ataque, poder: ataque.poder ?? null, danoFixo: ataque.danoFixo ?? 0 });
+    const preparo = atacante._preparoDoFluxo(habilidadeId, ataque);
     if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return { vetado: true, motivo: preparo.motivo }; }
     const labelAtaque = ataque.label || preparo.nomeHab;
     // v2.34.0 — no grupo multi-alvo, o ataque já foi rolado uma vez
@@ -2307,7 +2326,7 @@ export class ShinobiActor extends Actor {
     const ataque = fluxo.ataque ?? {};
     const { linhas, validas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { ...ataque, flanqueando: !!fluxo.flanqueando });
     if (!validas.length) {
-      const preparo = this._prepararAtaque(habilidadeId, { ...ataque, poder: ataque.poder ?? null, danoFixo: ataque.danoFixo ?? 0 });
+      const preparo = this._preparoDoFluxo(habilidadeId, ataque);
       const ar = fluxo.ataqueRolado ?? {};
       const atk = { res: { dados: ar.dados ?? 0, grau: ar.grau ?? 1, critico: !!ar.critico, erroCritico: !!ar.erroCritico }, total: ar.total ?? 0 };
       return this._postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def: null, escolha: "esquiva", fluxo, vencedor: "ataque", motivo: `${motivoFalha} ${defensor.name} não tem nenhuma defesa válida — sucesso automático do atacante (LB p. 250).`, notas: [], validacao: null, nivel: 0 });
@@ -2458,7 +2477,7 @@ export class ShinobiActor extends Actor {
     const defesaNota = (dano.criticoEfetivo && !manobraId) ? (ataque.letal === false ? `<p>O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250); dano não-letal não causa Sangrando (LB p. 258).</p>` : `<p>O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258).</p>`) : "";
     const criticoEsp = (dano.criticoEfetivo && !manobraId) ? this._notaCriticoEspecializado(ataque.tipoDano ?? "", ataque.danoBase ?? 0) : "";
     const poderNome = typeof ataque.poder === "string" ? ataque.poder : "";
-    const podeReRolarGrau = !manobraId && dano.danoFinal > 0 && poderNome !== "" && this.temTecnicaEficiente();
+    const podeReRolarGrau = !manobraId && !camuflagemFalhou && dano.danoFinal > 0 && poderNome !== "" && this.temTecnicaEficiente();
     const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${this.id}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
     const linhasNotas = notas.map((n) => `<p>${n}</p>`).join("");
     await ChatMessage.create({
@@ -2679,7 +2698,7 @@ export class ShinobiActor extends Actor {
     const defesaNota = (dano.criticoEfetivo && !manobraId) ? (ataque.letal === false ? `<p>O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250); dano não-letal não causa Sangrando (LB p. 258).</p>` : `<p>O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258).</p>`) : "";
     const criticoEsp = (dano.criticoEfetivo && !manobraId) ? this._notaCriticoEspecializado(ataque.tipoDano ?? "", ataque.danoBase ?? 0) : "";
     const poderNome = typeof ataque.poder === "string" ? ataque.poder : "";
-    const podeReRolarGrau = !manobraId && acertou && poderNome !== "" && this.temTecnicaEficiente();
+    const podeReRolarGrau = !manobraId && !camuflagemFalhou && acertou && poderNome !== "" && this.temTecnicaEficiente();
     const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${this.id}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
     const linhasNotas = notas.map((n) => `<p>${n}</p>`).join("");
     await ChatMessage.create({
@@ -2818,7 +2837,16 @@ export class ShinobiActor extends Actor {
   /** Aplica a proposta do cartão: Absorção→Vitalidade (sofrerDano),
    * Sangrando +1 no crítico letal (LB p. 258), snapshot p/ desfazer.
    * Gate dono da vítima/mestre; idempotente pelo estado nas flags. */
-  static async aplicarDanoChat(msg, { ajuste = null } = {}) {
+  static _travasChat = new Set();
+  /** v2.87.0 — Trava anti clique-duplo por mensagem+ação. */
+  static async _comTravaChat(msg, acao, fn) {
+    const chave = `${msg?.id ?? msg?.uuid ?? ""}:${acao}`;
+    if (ShinobiActor._travasChat.has(chave)) return null;
+    ShinobiActor._travasChat.add(chave);
+    try { return await fn(); } finally { ShinobiActor._travasChat.delete(chave); }
+  }
+  static async aplicarDanoChat(msg, opts = {}) { return ShinobiActor._comTravaChat(msg, "aplicarDano", () => ShinobiActor._aplicarDanoChat(msg, opts)); }
+  static async _aplicarDanoChat(msg, { ajuste = null } = {}) {
     const f = msg?.flags?.["shinobi-no-sho"] ?? null;
     const p = f?.propostaDano ?? null;
     if (!p) return null;
@@ -2894,7 +2922,8 @@ export class ShinobiActor extends Actor {
    * v2.38.0 — gate de permissão: só o dono do defensor (ou o mestre)
    * anuncia a defesa dele, no alvo único, no grupo e no segundo prompt.
    */
-  static async resolverDefesaChat(msg, escolha, dados = {}) {
+  static async resolverDefesaChat(msg, ...args) { return ShinobiActor._comTravaChat(msg, "defesa", () => ShinobiActor._resolverDefesaChat(msg, ...args)); }
+  static async _resolverDefesaChat(msg, escolha, dados = {}) {
     const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
     if (!fluxo || msg.flags["shinobi-no-sho"].tipo !== "fluxo-defesa") return null;
     if (fluxo.resolvido) { ui.notifications?.warn("Esta defesa já foi resolvida."); return null; }
@@ -2946,7 +2975,8 @@ export class ShinobiActor extends Actor {
    * v2.38.0 — gate de permissão: só o dono do ALIADO (ou o mestre)
    * anuncia a defesa de aliado dele — não o dono do alvo nem terceiros.
    */
-  static async resolverDefesaAliadoChat(msg, escolha, dados = {}) {
+  static async resolverDefesaAliadoChat(msg, ...args) { return ShinobiActor._comTravaChat(msg, "defesaAliado", () => ShinobiActor._resolverDefesaAliadoChat(msg, ...args)); }
+  static async _resolverDefesaAliadoChat(msg, escolha, dados = {}) {
     const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
     if (!fluxo || msg.flags["shinobi-no-sho"].tipo !== "fluxo-defesa") return null;
     if (fluxo.resolvido) { ui.notifications?.warn("Esta defesa já foi resolvida."); return null; }
@@ -2997,7 +3027,8 @@ export class ShinobiActor extends Actor {
    * v2.38.0 — gate de permissão: só o dono do atacante (ou o mestre)
    * re-rola o grau dele.
    */
-  static async rerolarGrauChat(msg) {
+  static async rerolarGrauChat(msg, ...args) { return ShinobiActor._comTravaChat(msg, "rerolarGrau", () => ShinobiActor._rerolarGrauChat(msg, ...args)); }
+  static async _rerolarGrauChat(msg) {
     const f = msg?.flags?.["shinobi-no-sho"] ?? null;
     if (!f || f.tipo !== "ataque" || f.tecnicaEficienteUsada) return null;
     if (f.propostaDano?.estado === "aplicado") { ui.notifications?.warn("Técnica Eficiente: desfaça o dano aplicado antes de re-rolar o grau."); return null; }
@@ -3013,7 +3044,9 @@ export class ShinobiActor extends Actor {
     const grauMinimo = Number(f.grauMinimo) || 0;
     if (grauMinimo && grauEfetivo < grauMinimo) grauEfetivo = grauMinimo;
     const danoFinal = Math.ceil((Number(f.danoBaseEfetivo) || 0) * grauEfetivo) + (Number(f.danoFixoEfetivo) || 0);
-    try { await msg.update({ "flags.shinobi-no-sho.tecnicaEficienteUsada": true }); } catch { /* stub de teste */ }
+    const propostaOriginal = f.propostaDano ? { ...f.propostaDano, estado: "substituido" } : null;
+    try { await msg.update({ "flags.shinobi-no-sho.tecnicaEficienteUsada": true, ...(propostaOriginal ? { "flags.shinobi-no-sho.propostaDano": propostaOriginal } : {}) }); } catch { /* stub de teste */ }
+    if (msg.flags?.["shinobi-no-sho"]) { msg.flags["shinobi-no-sho"].tecnicaEficienteUsada = true; if (propostaOriginal) msg.flags["shinobi-no-sho"].propostaDano = propostaOriginal; }
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: atacante }),
       flavor: "Técnica Eficiente — re-rolagem do grau",
@@ -9457,6 +9490,7 @@ export class ShinobiActor extends Actor {
     return this.rollAtaque("cc", {
       difAlvo,
       danoBase: this.danoBaseCorporal(danoArma),
+      ...this._dadosArmaAtaque("cc"),
       label: "Ataque Oportuno",
       nota: `Ataque oportuno (LB p. 261): ${this.bonusAptidoes().ataquesOportunos} por rodada${this.temAptidao("oportunista") ? " (Oportunista: extras contra inimigos diferentes; vale mesmo desprevenido — LB p. 58–60)" : ""}, ação livre. Defesa do alvo: só Esquiva, Antecipar ou Bloqueio; aliados não podem intervir.`
     });
@@ -9483,6 +9517,7 @@ export class ShinobiActor extends Actor {
     return this.rollAtaque(hab, {
       difAlvo,
       danoBase,
+      ...this._dadosArmaAtaque(hab),
       label: "Ataque Furtivo",
       nota: "Ataque Furtivo (LB p. 261): alvo desprevenido (defesa debilitada −3, sem bônus de Esquiva). No fim do turno, o inimigo testa Prontidão contra a Furtividade do atacante (reação) para tentar encontrar sua posição."
     });
@@ -9555,6 +9590,7 @@ export class ShinobiActor extends Actor {
     return this.rollAtaque("cd", {
       difAlvo,
       danoBase: this._danoBaseArmaDistancia(item),
+      ...this._dadosArmaAtaque("cd", item),
       label: "Disparar",
       bonusPrecisao: penalidade + bonusMira,
       nota: `Disparar (LB p. 262${incrementosAlcance > 0 ? "; GAS p. 86" : ""}): ${inimigoProximo ? "−3 por inimigo em combate próximo. " : ""}${incrementosAlcance > 0 ? `−${2 * incrementosAlcance} por ${incrementosAlcance} incremento(s) de 50% do alcance. ` : ""}Recarregar a arma é uma ação parcial.`
@@ -9670,9 +9706,12 @@ export class ShinobiActor extends Actor {
       return null;
     }
     const danoBase = hab === "cd" ? this.danoBaseDistancia(danoArma) : this.danoBaseCorporal(danoArma);
+    const dadosArma = this._dadosArmaAtaque(hab);
+    const preparoMisericordia = this._prepararAtaque(hab, { difAlvo: null, danoBase, label: "Golpe de Misericórdia", ...dadosArma });
+    const danoBaseEfetivo = preparoMisericordia.vetado ? danoBase : preparoMisericordia.base;
     // v2.64.1 — sem cartão genérico: o cartão do Golpe abaixo é o
     // resultado (antes saía um "Fracasso — Grau" espúrio antes).
-    const res = await this.rollTeste(this.habilidadeEfetiva(hab), `Golpe de Misericórdia (${hab === "cd" ? "Combate à Distância" : "Combate Corporal"})`, null, { semMensagem: true });
+    const res = await this.rollTeste(preparoMisericordia.vetado ? this.habilidadeEfetiva(hab) : preparoMisericordia.precisao, `Golpe de Misericórdia (${hab === "cd" ? "Combate à Distância" : "Combate Corporal"})`, null, { semMensagem: true });
     if (res.erroCritico) {
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor: this }),
@@ -9682,19 +9721,17 @@ export class ShinobiActor extends Actor {
       });
       return { ...res, danoFinal: 0 };
     }
-    const danoFinal = danoBase * 4;
+    const danoFinal = danoBaseEfetivo * 4;
     // v2.64.0 — proposta de dano como nos outros ataques: crítico
     // letal com dano 0 ainda aplica Sangrando ao clicar (LB p. 258).
     const propostaDano = ShinobiActor._propostaDano(alvo, danoFinal, { critico: true, letal: true, encerrarIndefeso: true });
-    // O efeito que deixava a vítima indefesa acaba após o golpe.
-    let encerrou = 0;
-    if (typeof alvo.removerCondicao === "function") {
-      try { encerrou = await alvo.removerCondicao("indefeso"); } catch { encerrou = 0; }
-    }
+    // v2.87.0 — Indefeso só encerra ao aplicar a proposta
+    // (encerrarIndefeso), não antes: erro/cancelamento não apaga.
+    const encerrou = 0;
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Golpe de Misericórdia — acerto crítico automático",
-      content: `<p>Acerto crítico automático: dano base ${danoBase} × grau 4 = <strong>${danoFinal}</strong> de dano.</p><p>A vítima testa Vigor Dif 10: se falhar, morre ou é nocauteada, à escolha do atacante. Capangas não têm direito ao teste. ${encerrou ? "A condição Indefeso/Paralisado foi encerrada." : "O efeito que deixava a vítima indefesa (ou paralisada) acaba imediatamente após o golpe — remova a condição no alvo (sem permissão p/ remover daqui)."} (LB p. 263)</p>${ShinobiActor._htmlPropostaDano(alvo, danoFinal, { critico: true, letal: true })}`,
+      content: `<p>Acerto crítico automático: dano base ${danoBaseEfetivo} × grau 4 = <strong>${danoFinal}</strong> de dano.</p><p>A vítima testa Vigor Dif 10: se falhar, morre ou é nocauteada, à escolha do atacante. Capangas não têm direito ao teste. ${encerrou ? "A condição Indefeso/Paralisado foi encerrada." : "O efeito que deixava a vítima indefesa (ou paralisada) acaba imediatamente após o golpe — remova a condição no alvo (sem permissão p/ remover daqui)."} (LB p. 263)</p>${ShinobiActor._htmlPropostaDano(alvo, danoFinal, { critico: true, letal: true })}`,
       flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: hab, danoFinal, grau: 4, critico: true, propostaDano } },
       messageMode: "public"
     });

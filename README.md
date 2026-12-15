@@ -1,5 +1,36 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.87.0 — essencial do combate fechado (local, sem publicar)
+
+Teste primeiro (`test-v2870.mjs`: 14 falhas antes). Causas:
+preparo recalculado na resolução depois de consumir modos;
+proposta original da Técnica Eficiente seguia pendente;
+handlers async do chat sem trava; identidade do favorito
+incluía a aba (`hudAba`); ataques diretos chamavam
+`rollAtaque` sem categoria/arma.
+
+- Preparo fotografado no anúncio do fluxo e reutilizado na
+  resolução (alvo único, multi-alvo e defesa de aliado) —
+  precisão/dano não mudam no meio; modos consomem uma vez.
+- Técnica Eficiente: proposta original vira `substituido`
+  (não aplica duas vezes) e camuflagem que negou o ataque
+  não oferece re-rolagem do grau.
+- Trava anti clique-duplo por mensagem+ação em aplicar
+  dano, defesa, defesa de aliado e re-rolagem do grau.
+- Favorito: `hudAba`/`hudAbaBotao` fora da identidade —
+  favoritar em outra aba não duplica.
+- Oportuno/Furtivo/Disparar/Misericórdia com categoria/arma
+  da equipada (Especialista, Dano Extra e crítico entram);
+  Misericórdia só encerra Indefeso ao aplicar a proposta.
+
+- Teste em 5 passos: 1) Ataque Poderoso + fluxo multi-alvo —
+  bônus vale em todos, modo some uma vez. 2) Técnica
+  Eficiente re-rola — cartão original não aplica mais.
+  3) Clique duplo em Aplicar dano/defesa — uma vez só.
+  4) Favoritar mesma ação em duas abas — um favorito só.
+  5) Oportuno com katana equipada — Especialista/crítico da
+  arma entram; Misericórdia sem aplicar mantém Indefeso.
+
 ## v2.86.0 — responsividade das abas (local, sem publicar)
 
 Estudo em `pesquisa-responsividade-abas.md` (fora do repo):
