@@ -1,5 +1,30 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.94.2 — chip de oportunos simplificado
+
+Teste primeiro (`test-v2942.mjs`: 8 falhas antes, 12/12
+depois; regressão v2.94.1 só falha na versão antiga).
+Pesquisa/causa: o chip "Oportunos N/rodada" (v2.88.0) caía
+sozinho para uma 2ª linha na grade de 2 colunas da esquerda
+(Deslocamento + Condições ocupam a linha 1), gastando
+32px + gap de altura por uma informação simples (print do
+Ricardo).
+
+- Chip vira só **ícone (espadas cruzadas) + número**
+  (~40px), na mesma linha: Deslocamento | oportunos |
+  Condições — sem linha extra. Significado no `title`/`aria`
+  ("Ataques de oportunidade por rodada: N"), mesmo padrão
+  das condições só-ícone (v2.91.0).
+- Cálculo intacto (1 normal; Oportunista 1 + metade da
+  Agilidade); nenhuma mecânica muda.
+
+- Teste em 5 passos: 1) Atualizar p/ v2.94.2 e abrir o HUD.
+  2) Linha do Deslocamento: chip pequeno de espadas + número
+  entre Deslocamento e Condições, sem linha extra abaixo.
+  3) Passar o mouse: "Ataques de oportunidade por rodada: N".
+  4) Personagem com Oportunista e Agi 5: número 3.
+  5) Condições continua abrindo a gaveta normalmente.
+
 ## v2.94.1 — correção: URL de download do compêndio
 
 Teste primeiro (`test-v2941.mjs`: 4 falhas antes, 10/10
