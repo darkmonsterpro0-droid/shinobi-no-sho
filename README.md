@@ -1,5 +1,29 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.94.1 — correção: URL de download do compêndio
+
+Teste primeiro (`test-v2941.mjs`: 4 falhas antes, 10/10
+depois). Pesquisa/causa: a instalação do módulo dava 404
+porque `compendium/module.json > download` apontava p/
+`releases/download/compendium-v1.7.0/...`, tag sem release;
+o zip do compêndio v1.7.0 foi anexado à release **v2.94.0**,
+e URL de asset do GitHub é
+`releases/download/<tag da release>/<arquivo>`.
+
+- `download` do módulo corrigido p/
+  `releases/download/v2.94.0/shinobi-no-sho-compendium-v1.7.0.zip`
+  (asset que já existe; módulo continua v1.7.0).
+- Sistema v2.94.1 só p/ republicar os dois manifestos como
+  Latest com a URL certa; nenhuma mecânica muda.
+- Regra daqui p/ frente: `download` de cada pacote aponta
+  p/ a tag da release onde o zip dele foi anexado.
+
+- Teste em 5 passos: 1) Atualizar o sistema p/ v2.94.1 pelo
+  manifesto. 2) Instalar/atualizar o módulo quando o Foundry
+  pedir — sem erro 404. 3) Abrir o mundo: 28 compêndios na
+  barra. 4) Arrastar um poder do compêndio p/ a ficha.
+  5) Console (F12): nenhum erro de download.
+
 ## v2.94.0 — poderes no modelo antigo adaptado + divisões do HUD (local, sem publicar)
 
 Teste primeiro (`test-v2940.mjs`: 16 falhas + 4 do adendo
