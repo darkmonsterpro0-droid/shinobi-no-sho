@@ -6070,3 +6070,23 @@
 .shinobi-no-sho.combat-hud .hud-abas{gap:4px}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas .hud-aba{
   min-height:32px;height:32px;border-radius:3px 8px 3px 8px;font-size:12px}
+
+/* v2.84.1 — alinhamento do HUD (print Ricardo): vao ao lado do
+   Desarmado, Condicoes cortado e Modos em coluna unica.
+   Causas: estrela de favorito irma do botao virava celula da
+   grade achatada; .item dos modos em display:contents separava
+   nome e Ativar em celulas; .hud-status-info flex sem
+   min-width:0 com destino das condicoes inline espremia o
+   botao na esquerda estreita (240-280px da v2.84.0). */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-acao-grupo{display:flex;min-width:0;align-items:stretch;gap:4px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-acao-grupo>button[data-action]{flex:1 1 auto;min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-acao-grupo>.hud-favorito-estrela{flex:none;width:28px;min-width:28px;justify-content:center;padding:3px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-acao-grupo:has(>button[hidden]){display:none}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha{display:flex;align-items:center;gap:6px;min-width:0;min-height:36px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>.item-nome{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>button{flex:none;min-height:36px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info .hud-chip-info{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info [data-hud-condicoes-info]{grid-column:1/-1;min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicoes-gaveta-btn{grid-column:2;grid-row:1;min-width:0;width:100%}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info .sangrando-controle{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 0;min-width:0}

@@ -1,5 +1,35 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.84.1 — alinhamento do HUD
+
+Teste primeiro (`test-v2841.mjs`: 16 falhas antes, 20/20 depois;
+regressão v2.84.0 só falha na versão antiga esperada).
+Causa confirmada: a estrela de favorito, injetada como irmã do
+botão, virava célula própria da grade achatada do painel (vão
+ao lado do Desarmado no print); o `.item` dos modos também em
+`display:contents` separava nome e Ativar em células (Modos em
+coluna única); e `.hud-status-info` em flex sem `min-width:0`,
+com o destino das condições ativas inline, espremia/cortava o
+botão Condições na esquerda estreita (240–280px da v2.84.0).
+
+- Botão + estrela num grupo flex (`hud-acao-grupo`): uma célula
+  só, estrela estreita de 28px colada; grupo some quando o
+  botão está oculto (aba/busca/favorito no topo).
+- Aba Modos lado a lado: cada linha nome + Ativar/Desativar é
+  uma célula flex, nome com ellipsis, botão sem esticar.
+- Esquerda: status em grade de 2 colunas (Deslocamento |
+  Condições na mesma linha, sem corte); condições ativas e
+  Sangrando em largura inteira abaixo, quebrando linha.
+- Mecânicas, design e tamanho 880×240 intactos. Módulo 1.5.0.
+
+- Teste em 5 passos: 1) Aba Padrão — Desarmado com a estrela
+  colada, sem vão na grade. 2) Favoritar o Desarmado — sobe ao
+  topo sem duplicar nem deixar buraco. 3) Aba Modos — modos
+  lado a lado, nome + Ativar na mesma célula. 4) Esquerda com
+  condição ativa — Condições inteiro ao lado do Deslocamento,
+  ativa e Sangrando abaixo sem corte. 5) Buscar uma ação —
+  resultados alinhados, sem células vazias.
+
 ## v2.84.0 — HUD menor e compacto
 
 Teste primeiro (`test-v2840.mjs`: 11 falhas antes, 17/17 depois;

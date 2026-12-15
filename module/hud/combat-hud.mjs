@@ -1869,7 +1869,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         estrela = document.createElement("button");
         estrela.type = "button";
         estrela.className = "hud-favorito-estrela";
-        botao.after(estrela);
+      }
+      // v2.84.1 — estrela solta virava celula propria da grade
+      // achatada (vao ao lado do Desarmado no print): botao e
+      // estrela moram num grupo flex, uma celula so.
+      if (!botao.parentElement?.classList?.contains("hud-acao-grupo")) {
+        const grupo = document.createElement("span");
+        grupo.className = "hud-acao-grupo";
+        botao.before(grupo);
+        grupo.append(botao, estrela);
+      } else if (estrela.parentElement !== botao.parentElement) {
+        botao.parentElement.appendChild(estrela);
       }
       const ativo = chaves.has(chave);
       estrela.textContent = ativo ? "★" : "☆";
