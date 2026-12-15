@@ -23,13 +23,14 @@
       <span class="hud-chip-info" title="Ataques de oportunidade por rodada">Oportunos {{ataquesOportunosHud}}/rodada</span>
       <button type="button" class="hud-condicoes-gaveta-btn" data-hud-condicoes-gaveta aria-expanded="false">{{localize "SHINOBI.Hud.Condicoes"}}{{#if condicoesAtivasLista.length}} · {{condicoesAtivasLista.length}}{{/if}}</button>
     </div>
-    {{!-- v2.85.0 — condições do jogador: faixa própria na info,
-    mini-tiles no padrão do HUD (ícone 24 + nome + ×), sem mover
-    nós do DOM da gaveta. Clique remove; gaveta adiciona. --}}
+    {{!-- v2.91.0 — condições do jogador SÓ ícone (pedido Ricardo):
+    ícone expressivo individual pequeno, sem nome escrito p/ poupar
+    espaço; nome/efeito no title+aria, contador ×N em selo, clique
+    remove. Gaveta mantém nome p/ escolher. --}}
     {{#if condicoesAtivasLista.length}}
     <div class="hud-condicoes-jogador" role="group" aria-label="{{localize "SHINOBI.Hud.Condicoes"}}">
       {{#each condicoesAtivasLista as |c|}}
-      <button type="button" class="hud-condicao-mini" data-action="toggleCondicao" data-condicao="{{c.id}}" title="{{c.nome}} — {{c.efeito}}" aria-label="{{localize "SHINOBI.Hud.CondicaoRemover"}}: {{c.nome}}"><img class="hud-condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true"><span class="hud-condicao-nome">{{c.nome}}{{#if c.acumulos}} ×{{c.acumulos}}{{/if}}</span><span class="hud-condicao-x" aria-hidden="true">×</span></button>
+      <button type="button" class="hud-condicao-mini" data-action="toggleCondicao" data-condicao="{{c.id}}" title="{{c.nome}} — {{c.efeito}}" aria-label="{{localize "SHINOBI.Hud.CondicaoRemover"}}: {{c.nome}}"><img class="hud-condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true">{{#if c.acumulos}}<span class="hud-condicao-acumulos" aria-hidden="true">×{{c.acumulos}}</span>{{/if}}<span class="hud-condicao-x" aria-hidden="true">×</span></button>
       {{/each}}
       {{#if acumulosSangrando}}
       <span class="sangrando-controle">

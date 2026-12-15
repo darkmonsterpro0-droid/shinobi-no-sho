@@ -1,5 +1,40 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.91.0 — ícones de condição expressivos (local, sem publicar)
+
+Teste primeiro (`test-v2910.mjs`: 6 falhas antes, 11/11
+depois). Pesquisa: `pesquisa-icones-condicoes-v2910.md`
+(referências de status de desenho/jogo 16-32px + ícone
+pequeno: uma metáfora, silhueta, traço único).
+Causa: faixa do jogador gastava largura com nome escrito
+e ícones abstratos (raios/triângulo/círculos parecidos)
+não se sustentavam sem o nome.
+
+- Faixa do jogador no HUD: só ícone, tile quadrado
+  32px, ícone 26px, sem nome escrito; nome/efeito no
+  title + aria-label; contador ×N em selo no canto;
+  × sobreposto; clique remove (como antes).
+- 29 ícones individuais redesenhados, metáfora de
+  desenho por condição: atordoado = estrelinhas em
+  círculo, inconsciente = Zzz, fatigado = lua+Z,
+  lento = tartaruga, sangrando = gota vermelha,
+  morrendo = coração rachado, aterrorizado = caveira,
+  amedrontado = rosto fugindo, assustado = olho
+  arregalado, fascinado = coração-hipnose, confuso =
+  ? em órbita, tonto = espiral, cego/surdo = olho/
+  orelha cortados, ofuscado = sol+olho, sufocamento =
+  bolhas, impedido = armadilha, agarrado = garra,
+  flanqueado = cercado, caído = deitado, exausto =
+  bateria vazia, acelerado = vento, super = >>>.
+- Gaveta de condições mantém nome (escolher precisa);
+  token usa os mesmos ícones novos. Mecânica intacta.
+- Gerador: `gerar-icones-condicoes-v2910.mjs`.
+
+- Teste em 5 passos: 1) Marcar Atordoado: faixa mostra
+  só estrelinhas. 2) Hover: nome+efeito no title.
+  3) Sangrando ×3: gota com selo ×3. 4) Clicar no
+  ícone remove. 5) Gaveta lista nomes p/ adicionar.
+
 ## v2.90.0 — card de ataque + Ataque Múltiplo rápido (local, sem publicar)
 
 Teste primeiro (`test-v2900.mjs`: 8 falhas antes, 11/11

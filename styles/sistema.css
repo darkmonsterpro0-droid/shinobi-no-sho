@@ -6207,3 +6207,24 @@
   .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{grid-template-columns:minmax(0,1fr)}
   .shinobi-no-sho.combat-hud .hud-atributos{grid-template-columns:repeat(4,minmax(0,1fr))}
 }
+
+/* v2.91.0 — condicoes do jogador so icone (pedido Ricardo):
+   tile quadrado pequeno 32px, icone expressivo 26px, sem nome
+   escrito (nome no title/aria); contador em selo no canto,
+   x sobreposto. Causa: mini-tile icone+nome gastava largura e
+   icones abstratos nao se sustentavam sem o nome. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicao-mini{
+  position:relative;width:32px;height:32px;min-height:32px;flex:none;
+  padding:2px;justify-content:center}
+.shinobi-no-sho.combat-hud .hud-condicao-mini .hud-condicao-icone{
+  width:26px;height:26px}
+.shinobi-no-sho.combat-hud .hud-condicao-acumulos{
+  position:absolute;right:-3px;bottom:-3px;min-width:16px;height:16px;
+  padding:0 3px;border-radius:8px;background:#b33a26;color:#ffe9b8;
+  font-size:10px;font-weight:900;line-height:16px;text-align:center;
+  border:1px solid #241610}
+.shinobi-no-sho.combat-hud .hud-condicao-mini .hud-condicao-x{
+  position:absolute;top:-4px;right:-2px;font-size:11px;line-height:1;
+  text-shadow:0 1px 2px #000}
+.shinobi-no-sho.combat-hud .hud-condicao-mini:hover .hud-condicao-x,
+.shinobi-no-sho.combat-hud .hud-condicao-mini:focus-visible .hud-condicao-x{color:#fff}
