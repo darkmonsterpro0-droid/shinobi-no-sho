@@ -1,5 +1,17 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.85.1 — Desarmado duplicado fora do HUD (local, sem publicar)
+
+Teste primeiro (`test-v2851.mjs`: 3 falhas antes). Causa: item
+"Ataque Desarmado" no inventário entrava nos ataques por arma e
+somava ao botão fixo Desarmado (CC). Item desarmado fora de
+`ataquesArmas`; botão fixo e mecânica intactos.
+
+- Teste em 5 passos: 1) Ator com item Ataque Desarmado — HUD
+  Padrão mostra um Desarmado só. 2) Clicar — ataque CC normal.
+  3) Arma no inventário continua aparecendo. 4) Equipamentos sem
+  duplicar. 5) Favoritar Desarmado — estrela sem duplicar tile.
+
 ## v2.85.0 — HUD padronizado, ícones e condições do jogador (local, sem publicar)
 
 Teste primeiro (`test-v2850.mjs`: 11 falhas antes). Causa

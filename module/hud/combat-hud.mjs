@@ -2984,8 +2984,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       .map((i) => ({ id: i.id, name: i.name, equipada: !!i.system?.equipada })); // v2.68.0 equipada primeiro = padrao do select
     // v2.71.0 — ataques por arma do inventario + aba Equipamentos
     // (so armas: o que o sistema precisa saber p/ dano etc.).
+    // v2.85.1 — item "Ataque Desarmado" no inventario duplicava o
+    // botao fixo Desarmado (CC) do template: fora dos ataques por arma.
+    const ehItemDesarmadoHud = (i) => ["desarmado", "ataque desarmado"]
+      .includes(String(i?.name ?? "").trim().toLowerCase());
     context.ataquesArmas = [...(actor?.items ?? [])]
-      .filter((i) => i.type === "equipamento" && (actor.ehArmaCorpoACorpo?.(i) || actor.ehArmaDistancia?.(i)))
+      .filter((i) => i.type === "equipamento" && !ehItemDesarmadoHud(i) && (actor.ehArmaCorpoACorpo?.(i) || actor.ehArmaDistancia?.(i)))
       .sort((a, b) => Number(!!b.system?.equipada) - Number(!!a.system?.equipada))
       .map((i) => ({ id: i.id, name: i.name, equipada: !!i.system?.equipada,
         cc: !!actor.ehArmaCorpoACorpo?.(i), cd: !!actor.ehArmaDistancia?.(i),
