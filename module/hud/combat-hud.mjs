@@ -135,7 +135,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, estadoCombatePadrao } from "./estado-combate.mjs";
-import { CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -3179,7 +3179,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // lado; declaração p/ o próximo ataque (Combate Defensivo,
     // Ataque Poderoso, Golpe Atemi) do outro, junto de postura e
     // Mira Apurada no template. Mesmo toggle/estado de sempre.
-    const IDS_MODO_COMBATE = new Set(["combateDefensivo", "ataquePoderoso", "golpeAtemi"]);
+    const IDS_MODO_COMBATE = new Set(["combateDefensivo", ...MODOS_MANOBRA_DETALHES.map(m=>m.id)]); // modosManobra v2.89.0
     context.modosPoder = context.modos.filter((m) => !IDS_MODO_COMBATE.has(m.id));
     context.modosCombate = context.modos.filter((m) => IDS_MODO_COMBATE.has(m.id));
     context.temModosHud = !!actor;
@@ -3409,8 +3409,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // v2.21.0 — Modos de aptidão: só para quem tem a aptidão.
     const temApt = (id) => typeof actor.temAptidao === "function" ? actor.temAptidao(id) : false;
     if (temApt("combateDefensivo")) push("combateDefensivo");
-    if (temApt("ataquePoderoso")) push("ataquePoderoso");
-    if (temApt("golpeAtemi")) push("golpeAtemi");
+    for (const m of MODOS_MANOBRA_DETALHES) if (temApt(m.id)) push(m.id);
     // v2.22.0 — Modos de tamanho: só para quem tem o poder/aptidão.
     // Baika: o seletor de tamanho mostra os tamanhos que o nível
     // permite (Nv 4 Grande, Nv 5 Enorme, Nv 6 Imenso — LB p. 151–152).

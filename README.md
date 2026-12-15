@@ -1,5 +1,32 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.89.0 — 28 aptidões de manobra como modos (local, sem publicar)
+
+Teste primeiro (`test-v2890.mjs`: 31 falhas antes). Causa:
+só 6 aptidões de manobra no catálogo/compêndio e trio de
+modos hardcoded. Pesquisa: `pesquisa-manobras-v2890.md`
+(LB p.59,67-72; GAS p.31-35 — regra é uma por ação
+ofensiva/defensiva, salvo exceções; Ricardo: 1 ataque +
+1 defesa).
+
+- Catálogo completo das 28 + compêndio v1.6.0 (+22,
+  413 entradas, aptidoes-combate 79).
+- Registro `MODOS_MANOBRA_DETALHES` ataque/defesa com
+  `coexisteCom` (Ataque Múltiplo, Ataque Poderoso,
+  Derrubar Agressivo+Arremessar/Rasteira, Roubar, etc.);
+  ativar desliga mesma classe sem exceção.
+- HUD aba Modos lista modos de manobra possuídos;
+  preparo consome modo de ataque (CD só Desarme à
+  Distância/Flechada), números simples aplicados
+  (Rasteira/Soco em Gancho +1 precisão, Chute
+  Giratório/Voadora +2 dano) e resto notado no fluxo.
+
+- Teste em 5 passos: 1) Arrastar Rasteira/Voadora do
+  compêndio. 2) Ativar Rasteira+Derrubar Agressivo
+  coexistem; outro ataque desliga. 3) Defesa
+  Bloquear Arma + ataque coexistem. 4) Atacar CC
+  consome e soma. 5) CD com Flechada consome.
+
 ## v2.88.0 — combate restante (local, sem publicar)
 
 Teste primeiro (`test-v2880.mjs`: 16 falhas antes). Causas:

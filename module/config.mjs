@@ -3292,6 +3292,32 @@ export const MODOS = [
   { id: "combateDefensivo", nome: "Combate Defensivo", fonte: "LB p. 58–60", tipo: "aptidao", ativacao: "Declarar antes do ataque (ação livre)", custo: "—", duracao: "Até o próximo ataque; +3 Esquiva até o início do próximo turno", beneficios: ["−2 de precisão no ataque corpo-a-corpo ou técnica de alcance toque", "+3 de Esquiva até o início do próximo turno", "Não combina com manobras/aptidões de manobra que dão bônus de precisão (Rasteira, Investida)"] },
   { id: "ataquePoderoso", nome: "Ataque Poderoso", fonte: "LB p. 68–69", tipo: "aptidao", ativacao: "Declarar antes do ataque (ação livre)", custo: "—", duracao: "Até o próximo ataque", beneficios: ["−1 de precisão no ataque corpo-a-corpo", "+1 de bônus de dano", "Pode ser usado com Ataque Múltiplo (no primeiro ataque)"] },
   { id: "golpeAtemi", nome: "Golpe Atemi", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes do ataque desarmado (ação livre)", custo: "—", duracao: "Até o próximo ataque", beneficios: ["−1 de precisão no ataque", "+2 de bônus de dano no ataque desarmado", "Sem bônus contra armadura completa (o mestre confirma)", "+2 de dano também no acerto crítico sem aptidão de manobra"] },
+  { id: "apanharObjetos", nome: "Apanhar Objetos", fonte: "GAS p. 31", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de defesa", beneficios: ["Ao bloquear projétil apanha arma ou técnica e devolve como ação livre com precisão do Bloqueio e dano base original; Rebater Projétil como reação. Não responde a outro Apanhar Objeto."] },
+  { id: "arremessar", nome: "Arremessar", fonte: "GAS p. 31-32", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["No Derrubar arremessa até 1m/Força (máx. 10m); colisão dano fixo = Força (máx. 10). Via Lutador só desarmado, via Guerreiro só armas."] },
+  { id: "ataqueAtordoante", nome: "Ataque Atordoante", fonte: "LB p. 68", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ação padrão, ataque corporal sem dano; Vigor Dif 7+Força ou atordoado até fim do próximo turno."] },
+  { id: "ataqueGiratorio", nome: "Ataque Giratório", fonte: "LB p. 68", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Acerta todos no alcance corpo-a-corpo com 1 teste; cada alvo defende; pode usar armas pesadas."] },
+  { id: "ataqueMultiplo", nome: "Ataque Múltiplo", fonte: "LB p. 68-69", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["2-3 ataques na mesma ação padrão dividindo dano base; defesa por ataque. Admite +1 outra manobra em um ataque dividido."] },
+  { id: "ataqueProgressivo", nome: "Ataque Progressivo", fonte: "LB p. 69", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Se último golpe acertar, +2 rolagens contra última defesa, cada acerto +1 dano no último. Exclusivo com Ataque Múltiplo."] },
+  { id: "bloquearArma", nome: "Bloquear Arma", fonte: "LB p. 69", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de defesa", beneficios: ["+1 precisão no Bloqueio vs armado corporal; margem 4+ Desarmar como livre; crítico desarma automático."] },
+  { id: "chuteDuplo", nome: "Chute Duplo", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ataque Múltiplo com Chute Giratório + chute comum; 1º acertando, 2º +1 precisão."] },
+  { id: "chuteGiratorio", nome: "Chute Giratório", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Desarmado giratório com +2 dano."] },
+  { id: "chuteInverso", nome: "Chute Inverso", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ação padrão: Fintar + ataque desarmado sem defesa por Bloqueio."] },
+  { id: "contragolpe", nome: "Contragolpe", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de defesa", beneficios: ["Bloquear Golpear com margem 4+ gera ataque oportuno; crítico/falha crítica inimiga, oportuno automático."] },
+  { id: "derrubarAgressivo", nome: "Derrubar Agressivo", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Derrubar causando dano; Vigor Dif 2+CC para ficar de pé. Combina com Arremessar e Rasteira; base da Voadora."] },
+  { id: "desarmeDistancia", nome: "Desarme à Distância", fonte: "GAS p. 32", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Desarmar à distância sem penalidade/dano; Nv2 dano normal -1 grau. Nenhuma outra manobra que afete Desarmar."] },
+  { id: "estiloZuiQuan", nome: "Estilo Zui Quan", fonte: "GAS p. 32-33", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de defesa", beneficios: ["Postura Punhos Bêbados por 5 turnos; Golpear desarmado finta grátis; atacantes 25% falha. Nv2 livre/contínuo."] },
+  { id: "flechadaJoelho", nome: "Flechada no Joelho", fonte: "GAS p. 33-34", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Derrubar à distância sem penalidade/dano; Nv2 dano -1 grau, crítico lento. Nenhuma outra manobra que afete Derrubar."] },
+  { id: "golpeCarate", nome: "Golpe Caratê", fonte: "LB p. 71", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ignora até 2 dureza de corpo, até 10 contra objeto."] },
+  { id: "instanciaFalange", nome: "Instância de Falange", fonte: "GAS p. 34-35", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de defesa", beneficios: ["Postura com arma longa; inimigo entrando a 1m gera ataque oportuno só com arma longa, sem impedir aproximação."] },
+  { id: "rasteira", nome: "Rasteira", fonte: "LB p. 71", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Derrubar +1 precisão. Combina com Derrubar Agressivo; não com Ataque Poderoso/Combate Defensivo."] },
+  { id: "seguirSombra", nome: "Seguir Sombra", fonte: "LB p. 71", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Após Arremessar, parcial para alcançar + padrão extra; extra sem manobras exceto Múltiplo/Progressivo. Exige acelerado."] },
+  { id: "socoAgarrado", nome: "Soco Agarrado", fonte: "LB p. 72", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ataque desarmado sem defesa por Bloqueio, só vs alvo desarmado/arma leve."] },
+  { id: "socoGancho", nome: "Soco em Gancho", fonte: "LB p. 72", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Último golpe do Múltiplo +1 precisão e +1 dano; sem Progressivo/Poderoso."] },
+  { id: "voadora", nome: "Voadora", fonte: "LB p. 72", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Investida com Derrubar Agressivo desarmado: -1 precisão, +2 dano, +3 Dif para não cair; sem Múltiplo nem acumular Poderoso."] },
+  { id: "agarrarAgressivo", nome: "Agarrar Agressivo", fonte: "LB/GAS", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Modo de manobra v2.89.0"] },
+  { id: "desarmeAgressivo", nome: "Desarme Agressivo", fonte: "LB/GAS", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Modo de manobra v2.89.0"] },
+  { id: "imobilizacao", nome: "Imobilização", fonte: "LB/GAS", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Modo de manobra v2.89.0"] },
+  { id: "roubar", nome: "Roubar", fonte: "LB/GAS", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Modo de manobra v2.89.0"] },
   // v2.22.0 — Modos de tamanho (mesmo mecanismo dos demais modos; só
   // aparecem no HUD para quem tem o poder/aptidão). Ao ativar, o
   // tamanho efetivo do ator muda e os valores derivados (alcance CC,
@@ -3310,10 +3336,45 @@ export const MODOS = [
  * da mesma classe (documents.ativarModo); estado legado com os
  * dois ofensivos aplica só um no ataque (efeitosModosAptidaoAtaque).
  */
+
+/** v2.89.0 — 28 Aptidões de Manobra como modos (LB p.67: uma por ação ofensiva/defensiva, salvo exceções; Ricardo: 1 ataque+1 defesa). */
+export const MODOS_MANOBRA_DETALHES = [
+  { id: "agarrarAgressivo", classe: "ataque", coexisteCom: [] },
+  { id: "apanharObjetos", classe: "defesa", coexisteCom: [] },
+  { id: "arremessar", classe: "ataque", coexisteCom: ["derrubarAgressivo", "seguirSombra"] },
+  { id: "ataqueAtordoante", classe: "ataque", coexisteCom: [] },
+  { id: "ataqueGiratorio", classe: "ataque", coexisteCom: ["chuteGiratorio", "chuteDuplo"] },
+  { id: "ataqueMultiplo", classe: "ataque", coexisteCom: ["ataquePoderoso", "ataqueProgressivo", "chuteDuplo", "socoGancho", "seguirSombra"] },
+  { id: "ataquePoderoso", classe: "ataque", coexisteCom: ["ataqueMultiplo"] },
+  { id: "ataqueProgressivo", classe: "ataque", coexisteCom: ["ataqueMultiplo", "seguirSombra"] },
+  { id: "bloquearArma", classe: "defesa", coexisteCom: ["roubar", "contragolpe"] },
+  { id: "chuteDuplo", classe: "ataque", coexisteCom: ["ataqueMultiplo", "ataqueGiratorio", "chuteGiratorio"] },
+  { id: "chuteGiratorio", classe: "ataque", coexisteCom: ["ataqueGiratorio", "chuteDuplo"] },
+  { id: "chuteInverso", classe: "ataque", coexisteCom: [] },
+  { id: "contragolpe", classe: "defesa", coexisteCom: ["bloquearArma"] },
+  { id: "derrubarAgressivo", classe: "ataque", coexisteCom: ["arremessar", "rasteira", "voadora"] },
+  { id: "desarmeAgressivo", classe: "ataque", coexisteCom: ["roubar"] },
+  { id: "desarmeDistancia", classe: "ataque", coexisteCom: [] },
+  { id: "estiloZuiQuan", classe: "defesa", coexisteCom: [] },
+  { id: "flechadaJoelho", classe: "ataque", coexisteCom: [] },
+  { id: "golpeAtemi", classe: "ataque", coexisteCom: [] },
+  { id: "golpeCarate", classe: "ataque", coexisteCom: [] },
+  { id: "imobilizacao", classe: "ataque", coexisteCom: [] },
+  { id: "instanciaFalange", classe: "defesa", coexisteCom: [] },
+  { id: "rasteira", classe: "ataque", coexisteCom: ["derrubarAgressivo"] },
+  { id: "roubar", classe: "ataque", coexisteCom: ["desarmeAgressivo", "bloquearArma"] },
+  { id: "seguirSombra", classe: "ataque", coexisteCom: ["arremessar", "ataqueMultiplo", "ataqueProgressivo"] },
+  { id: "socoAgarrado", classe: "ataque", coexisteCom: [] },
+  { id: "socoGancho", classe: "ataque", coexisteCom: ["ataqueMultiplo"] },
+  { id: "voadora", classe: "ataque", coexisteCom: ["derrubarAgressivo"] },
+];
+export function modoManobraPorId(id){ return MODOS_MANOBRA_DETALHES.find(m=>m.id===id) ?? null; }
+
 export const MODOS_MANOBRA = {
-  defensivo: ["combateDefensivo"],
-  ofensivo: ["ataquePoderoso", "golpeAtemi"]
+  defensivo: ["combateDefensivo", ...MODOS_MANOBRA_DETALHES.filter(m=>m.classe==="defesa").map(m=>m.id)],
+  ofensivo: MODOS_MANOBRA_DETALHES.filter(m=>m.classe==="ataque").map(m=>m.id)
 };
+
 
 /** Modo do catálogo MODOS por id (ou null). */
 export function modoPorId(id) { return MODOS.find((m) => m.id === id) ?? null; }
@@ -3352,8 +3413,9 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
   const notas = [];
   let penalidade = 0;
   let bonusDano = 0;
+  let bonusPrecisao = 0;
   let esquiva = false;
-  if (habilidadeId !== "cc") return { penalidade, bonusDano, consumidos, notas, esquiva };
+  if (habilidadeId !== "cc" && !(habilidadeId==="cd" && (tem("desarmeDistancia")||tem("flechadaJoelho")))) return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva };
   // v2.24.0 — Hachimon Tonkou (LB p. 204, "Restrição de Bônus"):
   // com os portões abertos, todos os outros bônus de dano ou de
   // Força são anulados (valem só os bônus de Força por tamanho, o
@@ -3390,10 +3452,22 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
       ? "Golpe Atemi (LB p. 70): −1 de precisão; o +2 de bônus de dano é anulado com os portões do Hachimon abertos (LB p. 204)."
       : "Golpe Atemi (LB p. 70): −1 de precisão; +2 de bônus de dano no ataque desarmado (sem bônus contra armadura completa — o mestre confirma).");
   }
+
+  // v2.89.0 — demais modos de ataque: consome e aplica números simples; resto vira nota p/ fluxo/mestre.
+  for (const m of MODOS_MANOBRA_DETALHES.filter(x=>x.classe==="ataque")) {
+    if (!tem(m.id) || consumidos.includes(m.id)) continue;
+    if (m.id==="golpeAtemi" && !desarmado) continue;
+    consumidos.push(m.id);
+    if (m.id==="rasteira"||m.id==="socoGancho") bonusPrecisao+=1;
+    if (m.id==="chuteGiratorio"||m.id==="voadora") bonusDano+=2;
+    if (m.id==="socoGancho") bonusDano+=1;
+    if (m.id==="voadora") penalidade+=-1;
+    notas.push(`Modo de manobra ${m.id} declarado (v2.89.0) — efeito do livro aplicado/notado no fluxo.`);
+  }
   // LB p. 251: penalidades de fontes diferentes somam até −3.
   const penalidadeCap = Math.max(-3, penalidade);
   if (penalidadeCap !== penalidade) notas.push(`Penalidades limitadas a −3 no mesmo teste (LB p. 251): ${penalidade} → ${penalidadeCap}.`);
-  return { penalidade: penalidadeCap, bonusDano, consumidos, notas, esquiva };
+  return { penalidade: penalidadeCap, bonusDano, bonusPrecisao, consumidos, notas, esquiva };
 }
 
 /**
@@ -5180,7 +5254,95 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 8 }, { tipo: "atributo", id: "int", valor: 8 }] }],
     efeito: "Aptidão Comum (não segue as regras do poder Kuchiyose). Ação de movimento; alcance 5 m + 1 m por nível de Esp ou Int; ergue uma parede de largura/altura ½ m por nível de Esp ou Int, com dureza igual a Esp ou Int; duração contínua; custo ½ Esp ou Int. A defesa é feita com teste de LM +2 (custo pago antes). Nv 2 (Esp/Int 12): +2 de dureza e até 3 portões. Nv 3 (Esp/Int 18): +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza.",
     bonus: [], nivel2: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 12 }, { tipo: "atributo", id: "int", valor: 12 }] }], efeito: "Nível 2: +2 de dureza e até 3 portões." },
-    nivel3: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 18 }, { tipo: "atributo", id: "int", valor: 18 }] }], efeito: "Nível 3: +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza." }, todo: "A parede do Rashoumon (dureza, portões, defesa com LM +2) é texto — não há rolagem própria no sistema (o mestre aplica; v2.24.0)." }
+    nivel3: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 18 }, { tipo: "atributo", id: "int", valor: 18 }] }], efeito: "Nível 3: +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza." }, todo: "A parede do Rashoumon (dureza, portões, defesa com LM +2) é texto — não há rolagem própria no sistema (o mestre aplica; v2.24.0)." },
+  { id: "apanharObjetos", categoria: "Manobra", nome: "Apanhar Objetos", fonte: "GAS p. 31", gratuita: true, revisao: false,
+    preRequisitos: [],
+    efeito: "Ao bloquear projétil apanha arma ou técnica e devolve como ação livre com precisão do Bloqueio e dano base original; Rebater Projétil como reação. Não responde a outro Apanhar Objeto. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "arremessar", categoria: "Manobra", nome: "Arremessar", fonte: "GAS p. 31-32", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "atributo", id: "for", valor: 5 }],
+    efeito: "No Derrubar arremessa até 1m/Força (máx. 10m); colisão dano fixo = Força (máx. 10). Via Lutador só desarmado, via Guerreiro só armas. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "ataqueAtordoante", categoria: "Manobra", nome: "Ataque Atordoante", fonte: "LB p. 68", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "atributo", id: "for", valor: 12 }],
+    efeito: "Ação padrão, ataque corporal sem dano; Vigor Dif 7+Força ou atordoado até fim do próximo turno. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "ataqueGiratorio", categoria: "Manobra", nome: "Ataque Giratório", fonte: "LB p. 68", gratuita: true, revisao: false,
+    preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 8 }],
+    efeito: "Acerta todos no alcance corpo-a-corpo com 1 teste; cada alvo defende; pode usar armas pesadas. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "ataqueMultiplo", categoria: "Manobra", nome: "Ataque Múltiplo", fonte: "LB p. 68-69", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "manual", texto: "Ver pré-requisito no livro" }],
+    efeito: "2-3 ataques na mesma ação padrão dividindo dano base; defesa por ataque. Admite +1 outra manobra em um ataque dividido. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "ataqueProgressivo", categoria: "Manobra", nome: "Ataque Progressivo", fonte: "LB p. 69", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "aptidao", id: "ataqueMultiplo" }],
+    efeito: "Se último golpe acertar, +2 rolagens contra última defesa, cada acerto +1 dano no último. Exclusivo com Ataque Múltiplo. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "bloquearArma", categoria: "Manobra", nome: "Bloquear Arma", fonte: "LB p. 69", gratuita: true, revisao: false,
+    preRequisitos: [],
+    efeito: "+1 precisão no Bloqueio vs armado corporal; margem 4+ Desarmar como livre; crítico desarma automático. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "chuteDuplo", categoria: "Manobra", nome: "Chute Duplo", fonte: "LB p. 70", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "aptidao", id: "chuteGiratorio" }, { tipo: "aptidao", id: "ataqueMultiplo" }],
+    efeito: "Ataque Múltiplo com Chute Giratório + chute comum; 1º acertando, 2º +1 precisão. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "chuteGiratorio", categoria: "Manobra", nome: "Chute Giratório", fonte: "LB p. 70", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 10 }, { tipo: "aptidao", id: "ataqueGiratorio" }],
+    efeito: "Desarmado giratório com +2 dano. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "chuteInverso", categoria: "Manobra", nome: "Chute Inverso", fonte: "LB p. 70", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 14 }, { tipo: "aptidao", id: "pontoCego" }],
+    efeito: "Ação padrão: Fintar + ataque desarmado sem defesa por Bloqueio. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "contragolpe", categoria: "Manobra", nome: "Contragolpe", fonte: "LB p. 70", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 12 }],
+    efeito: "Bloquear Golpear com margem 4+ gera ataque oportuno; crítico/falha crítica inimiga, oportuno automático. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "derrubarAgressivo", categoria: "Manobra", nome: "Derrubar Agressivo", fonte: "LB p. 70", gratuita: true, revisao: false,
+    preRequisitos: [{ tipo: "manual", texto: "Ver pré-requisito no livro" }],
+    efeito: "Derrubar causando dano; Vigor Dif 2+CC para ficar de pé. Combina com Arremessar e Rasteira; base da Voadora. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "desarmeDistancia", categoria: "Manobra", nome: "Desarme à Distância", fonte: "GAS p. 32", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "habilidade", id: "cd", valor: 11 }, { tipo: "atributo", id: "int", valor: 3 }],
+    efeito: "Desarmar à distância sem penalidade/dano; Nv2 dano normal -1 grau. Nenhuma outra manobra que afete Desarmar. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "estiloZuiQuan", categoria: "Manobra", nome: "Estilo Zui Quan", fonte: "GAS p. 32-33", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "aptidao", id: "pontoCego" }, { tipo: "aptidao", id: "punhoDeFerro" }, { tipo: "atributo", id: "vig", valor: 8 }],
+    efeito: "Postura Punhos Bêbados por 5 turnos; Golpear desarmado finta grátis; atacantes 25% falha. Nv2 livre/contínuo. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "flechadaJoelho", categoria: "Manobra", nome: "Flechada no Joelho", fonte: "GAS p. 33-34", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "habilidade", id: "cd", valor: 11 }, { tipo: "atributo", id: "int", valor: 3 }],
+    efeito: "Derrubar à distância sem penalidade/dano; Nv2 dano -1 grau, crítico lento. Nenhuma outra manobra que afete Derrubar. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "golpeCarate", categoria: "Manobra", nome: "Golpe Caratê", fonte: "LB p. 71", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 15 }],
+    efeito: "Ignora até 2 dureza de corpo, até 10 contra objeto. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "instanciaFalange", categoria: "Manobra", nome: "Instância de Falange", fonte: "GAS p. 34-35", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 14 }],
+    efeito: "Postura com arma longa; inimigo entrando a 1m gera ataque oportuno só com arma longa, sem impedir aproximação. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "rasteira", categoria: "Manobra", nome: "Rasteira", fonte: "LB p. 71", gratuita: true, revisao: false,
+    preRequisitos: [{ tipo: "manual", texto: "Ver pré-requisito no livro" }],
+    efeito: "Derrubar +1 precisão. Combina com Derrubar Agressivo; não com Ataque Poderoso/Combate Defensivo. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "seguirSombra", categoria: "Manobra", nome: "Seguir Sombra", fonte: "LB p. 71", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "aptidao", id: "arremessar" }, { tipo: "aptidao", id: "ataqueEmMovimento" }],
+    efeito: "Após Arremessar, parcial para alcançar + padrão extra; extra sem manobras exceto Múltiplo/Progressivo. Exige acelerado. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "socoAgarrado", categoria: "Manobra", nome: "Soco Agarrado", fonte: "LB p. 72", gratuita: true, revisao: false,
+    preRequisitos: [{ tipo: "aptidao", id: "lutador" }],
+    efeito: "Ataque desarmado sem defesa por Bloqueio, só vs alvo desarmado/arma leve. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "socoGancho", categoria: "Manobra", nome: "Soco em Gancho", fonte: "LB p. 72", gratuita: false, revisao: false,
+    preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 11 }, { tipo: "aptidao", id: "ataqueMultiplo" }],
+    efeito: "Último golpe do Múltiplo +1 precisão e +1 dano; sem Progressivo/Poderoso. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" },
+  { id: "voadora", categoria: "Manobra", nome: "Voadora", fonte: "LB p. 72", gratuita: true, revisao: false,
+    preRequisitos: [{ tipo: "aptidao", id: "derrubarAgressivo" }, { tipo: "aptidao", id: "ataquePoderoso" }],
+    efeito: "Investida com Derrubar Agressivo desarmado: -1 precisão, +2 dano, +3 Dif para não cair; sem Múltiplo nem acumular Poderoso. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
+    bonus: [], nivel2: null, todo: "" }
 ];
 
 /* v2.48.0 — Incremento 3 da pesquisa de aptidões: resumo curado do
