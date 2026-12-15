@@ -4497,7 +4497,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           estagio: Number(target.dataset.estagio || target.closest(".hud-modos")?.querySelector("[data-modo-estagio]")?.value || 1),
           // v2.22.0 — Baika no Jutsu: o tamanho escolhido no seletor
           // (Grande/Enorme/Imenso — LB p. 151–152).
-          tamanho: target.closest(".hud-modos")?.querySelector("[data-modo-tamanho]")?.value ?? ""
+          tamanho: target.closest(".hud-modos")?.querySelector("[data-modo-tamanho]")?.value ?? "",
+          golpes: Number(target.closest(".item")?.querySelector("[data-modo-golpes]")?.value || 2)
         });
     if (!res.ok) {
       ui.notifications.warn(`${id}: ${res.motivo}`);

@@ -1,5 +1,36 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.90.0 — card de ataque + Ataque Múltiplo rápido (local, sem publicar)
+
+Teste primeiro (`test-v2900.mjs`: 8 falhas antes, 11/11
+depois; regressão v2.89.0 só falha na versão antiga).
+Causa: cartão/defesas já existiam (v2.83.0), mas o modo
+Ataque Múltiplo só declarava — sem escolha 2/3, sem
+divisão executada; Técnica Eficiente só via talento.
+
+- Card do chat: Atacante, Arma, Alvo(s), Dano base ×
+  Grau de dano = Dano total (+fixo fora do grau).
+- Prompt do defensor com as defesas possíveis dele
+  (Esquiva/Antecipar/Bloqueio/Técnica/aliado) antes
+  de rolar (LB p.256).
+- Mecânica do atacante no card: Técnica Eficiente
+  (talento ou aptidão, comprada ou gratuita) re-rola
+  o grau em técnica que acertou (LB p.74), 1×/acerto.
+- Ataque Múltiplo (LB p.68-69): escolha rápida 2/3
+  golpes na linha do modo no HUD (sem aba nova),
+  guardada no modo; dano base total dividido
+  igualmente, resto nos primeiros (10=5+5 ou 4+3+3);
+  teste, defesa e cartão por golpe (fluxo e direto);
+  modos consumidos uma vez (outra manobra vale no
+  conjunto); fora de área/Investida/manobra especial.
+
+- Teste em 5 passos: 1) Ativar Ataque Múltiplo 3
+  golpes no HUD. 2) Atacar alvo marcado: 3 prompts
+  de defesa, bases divididas. 3) Defensor escolhe
+  defesa em cada. 4) Cards mostram base×grau=total
+  por golpe. 5) Técnica com Técnica Eficiente:
+  botão re-rolar grau no card.
+
 ## v2.89.0 — 28 aptidões de manobra como modos (local, sem publicar)
 
 Teste primeiro (`test-v2890.mjs`: 31 falhas antes). Causa:

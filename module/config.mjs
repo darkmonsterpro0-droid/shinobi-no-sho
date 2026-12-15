@@ -3369,6 +3369,8 @@ export const MODOS_MANOBRA_DETALHES = [
   { id: "voadora", classe: "ataque", coexisteCom: ["derrubarAgressivo"] },
 ];
 export function modoManobraPorId(id){ return MODOS_MANOBRA_DETALHES.find(m=>m.id===id) ?? null; }
+/** v2.90.0 — Ataque Múltiplo (LB p.68-69): dano base total dividido igualmente, resto nos primeiros (10=5+5 ou 4+3+3). */
+export function dividirDanoBaseAtaqueMultiplo(base, golpes){ const n=golpes===3?3:2, b=Math.max(0,Math.floor(Number(base)||0)), q=Math.floor(b/n), r=b-q*n; return Array.from({length:n},(_,i)=>q+(i<r?1:0)); }
 
 export const MODOS_MANOBRA = {
   defensivo: ["combateDefensivo", ...MODOS_MANOBRA_DETALHES.filter(m=>m.classe==="defesa").map(m=>m.id)],

@@ -111,6 +111,7 @@
   {{#each modosCombate as |m|}}
   <div class="item hud-modo-linha">
     <span class="item-nome" title="{{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}">{{m.nome}}{{#if m.ativo}} ✓{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}</span>
+    {{#if (eq m.id "ataqueMultiplo")}}<select data-modo-golpes aria-label="Golpes"><option value="2">2 golpes</option><option value="3"{{#if (eq m.estado.golpes 3)}} selected{{/if}}>3 golpes</option></select>{{/if}}
     <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="{{#if m.ativo}}desativar{{else}}ativar{{/if}}" aria-pressed="{{m.ativo}}">{{#if m.ativo}}{{localize "SHINOBI.Hud.DesativarModo"}}{{else}}{{localize "SHINOBI.Hud.AtivarModo"}}{{/if}}</button>
   </div>
   {{/each}}
