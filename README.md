@@ -1,5 +1,43 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.95.0 — Agarrar só teste + condição + vínculo; subaba Ataque
+
+Teste primeiro (`test-v2950.mjs`: 12 falhas antes, 16/16
+depois; regressão v2.94.3 só falha na versão antiga).
+Pesquisa/causa: acertar Agarrar só imprimia "Marque a
+condição Impedido" (fluxo e direto) — não aplicava a
+condição Agarrado nem guardava quem agarra quem; ataques
+viviam dentro da divisão Manobras. Ricardo (prints do
+livro, dividir espaço/50% no agarrador): "o agarre também
+não será automatizado, mas estará no HUD somente rolando
+o teste e colocando a condição de agarrado caso acerte, e
+ficará guardado quem está agarrando e quem está sendo
+agarrado dentro do sistema para mecânicas futuras".
+
+- Acertar Agarrar (fluxo ataque-vs-defesa ou direto com
+  alvo marcado) aplica a condição **Agarrado** no alvo e
+  guarda o vínculo nos dois lados: origem=agarrador na
+  condição direcionada + flag `agarrando` no agarrador
+  (`registrarAgarrar`, leitura `agarrando()`/`agarradoPor()`).
+- Remover a condição Agarrado limpa o vínculo do agarrador.
+- Sem automação além disso: manter, escapar, 50% de acertar
+  o agarrador e área nos dois seguem a cargo da mesa
+  (botões Escapar/Imobilizar continuam como estavam).
+- Adendo: Padrão/Movimento ganham subaba **Ataque** além de
+  Manobras/Poder (ataques de arma/desarmado/disparo),
+  abrindo em Ataque; busca varre as três.
+- Adendo pesquisa: ficha de arma D&D como inspiração p/
+  ficha de arma do livro em
+  `pesquisa-ficha-arma-dnd-v2950.md` (proposta de selos de
+  propriedade; nada implementado sem aprovação).
+
+- Teste em 5 passos: 1) Atualizar p/ v2.95.0, marcar alvo
+  com T e usar Agarrar acertando. 2) Alvo ganha condição
+  Agarrado (ícone no HUD/token). 3) Card diz quem está
+  agarrando quem, sem pedir marcar nada. 4) Remover a
+  condição do alvo: vínculo some. 5) Aba Padrão abre em
+  Ataque; Manobras e Poder ao lado, busca acha os três.
+
 ## v2.94.3 — Avaliar/Auxiliar Aliado fora do HUD
 
 Teste primeiro (`test-v2943.mjs`: 8 falhas antes, 14/14

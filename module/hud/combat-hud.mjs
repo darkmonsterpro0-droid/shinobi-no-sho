@@ -546,6 +546,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * ações e aptidões) × Poder (efeitos de poder/jutsu usáveis).
    * Classifica por ação/seção, nunca pelo nome; busca varre as duas. */
   static divisaoBotaoHud({ acao = "", dataset = {}, secao = "" } = {}) {
+    if (["atacarArma", "atacarCC", "atacarMarionete", "dispararArmaFogo",
+      "ataquePesado", "corteRapido", "corteChakra", "iaigiri", "hadan",
+      "yojinbo", "laminaChakra"].includes(acao)) return "ataque";
+    if (secao === "hud-ataques") return "ataque";
     if (["usarJutsu", "usarEfeitoClaHijutsu", "usarEfeitoPk",
       "usarEfeitoTamanho", "validarCombo", "bonusSenjutsu",
       "nevoaRegiao", "recolherAsas"].includes(acao)) return "poder";
@@ -1453,10 +1457,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this._abaHud = this._abaHud === abaId ? null : abaId;
     // v2.93.0 — abrir Modos mostra Manobra primeiro (pedido Ricardo).
     if (this._abaHud === "modos") this._subAbaModos = "manobra";
-    // v2.94.0 — abrir Padrão/Movimento volta p/ Manobras.
+    // v2.95.0 — abrir Padrão/Movimento volta p/ Ataque.
     if (["padrao", "movimento"].includes(this._abaHud)) {
       this._divisaoHud ??= {};
-      this._divisaoHud[this._abaHud] = "manobras";
+      this._divisaoHud[this._abaHud] = "ataque";
     }
     this._atributoHud = null;
     this._condicoesGavetaHud = false;
@@ -2179,8 +2183,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const divisoes = document.createElement("div");
       divisoes.className = "hud-divisoes-acao";
       divisoes.setAttribute("role", "tablist");
-      divisoes.setAttribute("aria-label", "Manobras ou Poder");
-      for (const [id, nome] of [["manobras", "Manobras"], ["poder", "Poder"]]) {
+      divisoes.setAttribute("aria-label", "Ataque, Manobras ou Poder");
+      for (const [id, nome] of [["ataque", "Ataque"], ["manobras", "Manobras"], ["poder", "Poder"]]) {
         const b = document.createElement("button");
         b.type = "button";
         b.setAttribute("role", "tab");
@@ -2652,7 +2656,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const ativa = !busca && ["padrao", "movimento"].includes(this._abaHud);
     if (barra) barra.hidden = !ativa;
     if (!ativa) return;
-    const divisao = this._divisaoHud?.[this._abaHud] ?? "manobras";
+    const divisao = this._divisaoHud?.[this._abaHud] ?? "ataque";
     for (const b of el.querySelectorAll("[data-divisao-acao]")) {
       const on = b.dataset.divisaoAcao === divisao;
       b.classList.toggle("on", on);

@@ -2432,7 +2432,7 @@ export class ShinobiActor extends Actor {
         const agressivo = agarrarAgressivo
           ? `<p><strong>Agarrar Agressivo</strong> (GAS p. 31): ${this.name} pode optar por causar dano igual ao ataque desarmado ou à arma usada — <strong>${danoAgressivo} de dano</strong> (dano base corporal × Grau ${grauEfetivo}). Optando pelo dano, ${quem} testa Vigor (Dif ${2 + this.habilidade("cc")}) para não ficar agarrado (o dano é causado normalmente).</p>`
           : "";
-        return { html: `<p><strong>Agarrar</strong> — ${quem} fica <strong>Impedido</strong>: não pode se deslocar, ataque e defesa debilitados, sem Antecipar contra ataques de área, Esquiva com valor fixo 9 (LB p. 86–87). Marque a condição Impedido em ${quem} (LB p. 267–268).${interposto}</p><p>Escapar: ação padrão, teste resistido de CC ou de Força, ou Escapar (Dif ${difs.porCC} por CC ou ${difs.porForca} por Força, à escolha do atacante). Manter: ação padrão por turno, mãos ocupadas, lento, arrasta a vítima; soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação (LB p. 267–268).</p>${agressivo}`, aplicado: true, distancia: null, danoAgressivo };
+        return { html: `<p><strong>Agarrar</strong> — ${quem} fica <strong>Agarrado</strong> (condição aplicada; ${this.name} agarrando ${quem}, vínculo guardado no sistema).${interposto}</p>${agressivo}`, aplicado: true, distancia: null, danoAgressivo };
       }
       if (manobraId === "desarmar") {
         const distancia = distanciaDesarme(Math.max(0, Number(diferenca) || 0));
@@ -2516,6 +2516,7 @@ export class ShinobiActor extends Actor {
     // direto (rollManobraEspecial compara com a Dif do alvo).
     const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: !!fluxo.flanqueando, area: !!ataque.area, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });
     const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca, camuflagemFalhou, interposicao, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
+    if (manobraId === "agarrar" && efeito.aplicado) await this.registrarAgarrar(vitima);
     const cartao = cartaoAtaqueHtml({ atacante: this.name, arma: this._armaDoAtaque(preparo, ataque.label ?? "", typeof ataque.poder === "string" ? ataque.poder : ""), alvos: ShinobiActor._alvosDoFluxo(fluxo, defensor), danoBase: dano.danoBaseEfetivo, grau: dano.grauEfetivo || atk.res.grau, grauTexto: dano.grauTexto, danoFixo: dano.danoFixoEfetivo ?? 0, danoTotal: dano.danoFinal, semDano: !!manobraId });
     const linhaDano = manobraId ? `${cartao}${efeito.html}` : dano.danoFinal > 0 ? cartao : `${cartao}<p>A defesa de aliado se sustenta — nenhum dano.</p>`;
     const propostaDano = manobraId ? ShinobiActor._propostaDano(vitima, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(vitima, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
@@ -2732,6 +2733,7 @@ export class ShinobiActor extends Actor {
     const linhaDefesa = semDefesa ? `<p>Sem defesa — ${motivo}</p>` : def ? `<p>Defesa (${rotuloDefesa}): ${def.dif != null ? `Dif ${def.dif}` : `2d8 + ${def.precisao} = <strong>${def.total}</strong> (dados ${def.res.dados})${def.res.critico ? " — acerto crítico" : ""}${def.res.erroCritico ? " — erro crítico" : ""}`}.</p>` : `<p>Defesa (${rotuloDefesa}): sem teste — ${motivo}</p>`;
     const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: !!fluxo.flanqueando, area: !!ataque.area, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });
     const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima: defensor, escolha, vencedor, diferenca, camuflagemFalhou, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
+    if (manobraId === "agarrar" && efeito.aplicado) await this.registrarAgarrar(defensor);
     const cartao = cartaoAtaqueHtml({ atacante: this.name, arma: this._armaDoAtaque(preparo, ataque.label ?? "", typeof ataque.poder === "string" ? ataque.poder : ""), alvos: ShinobiActor._alvosDoFluxo(fluxo, defensor), danoBase: dano.danoBaseEfetivo, grau: dano.grauEfetivo || atk.res.grau, grauTexto: dano.grauTexto, danoFixo: dano.danoFixoEfetivo ?? 0, danoTotal: dano.danoFinal, semDano: !!manobraId });
     const linhaDano = manobraId ? `${cartao}${efeito.html}` : acertou ? cartao : `${cartao}<p>A defesa se sustenta — nenhum dano.</p>`;
     const propostaDano = manobraId ? ShinobiActor._propostaDano(defensor, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(defensor, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
@@ -3841,8 +3843,17 @@ export class ShinobiActor extends Actor {
     const alvos = origemId
       ? efeitos.filter((e) => (e.flags?.["shinobi-no-sho"]?.condicao?.origem?.actorId ?? null) === origemId)
       : efeitos;
+    const origensAgarrar = id === "agarrado"
+      ? alvos.map((e) => e.flags?.["shinobi-no-sho"]?.condicao?.origem?.actorId).filter(Boolean) : [];
     for (const e of alvos) {
       try { await e.delete(); } catch { /* sem permissão */ }
+    }
+    // v2.95.0 — condição Agarrado removida: vínculo sai do agarrador.
+    for (const origemId2 of origensAgarrar) {
+      const agarrador = globalThis.game?.actors?.get?.(origemId2);
+      if (agarrador && agarrador !== this) {
+        try { await agarrador.limparVinculoAgarrar?.(this.id ?? null); } catch { /* best effort */ }
+      }
     }
     return alvos.length;
   }
@@ -3858,6 +3869,42 @@ export class ShinobiActor extends Actor {
       if (!entrada) continue;
       lista.push({ id: flag.id, nome: entrada.nome, fonte: entrada.fonte, origem: flag.origem ?? null, origens: flag.origens ?? [], beneficiario: flag.beneficiario ?? null, alvo: flag.alvo ?? null, nota: flag.nota ?? "", effectId: e.id ?? null, duracao: entrada.duracao });
     }
+    return lista;
+  }
+
+  /** v2.95.0 — Agarrar sem automação (pedido Ricardo): só o teste,
+   * a condição Agarrado no alvo e o vínculo guardado nos dois
+   * lados p/ mecânicas futuras (50% no agarrador, área nos dois,
+   * impedido do agarrador — mesa resolve por enquanto). No alvo, a
+   * condição direcionada guarda origem=agarrador/alvo=agarrado; no
+   * agarrador, flag "agarrando" lista quem ele está agarrando. */
+  async registrarAgarrar(alvo) {
+    if (!alvo || alvo === this) return null;
+    const efeito = typeof alvo.aplicarCondicao === "function"
+      ? await alvo.aplicarCondicao("agarrado", { origem: { actorId: this.id ?? null, nome: this.name ?? "" } })
+      : null;
+    const lista = this.agarrando().filter((a) => a.actorId !== (alvo.id ?? null));
+    lista.push({ actorId: alvo.id ?? null, nome: alvo.name ?? "" });
+    try { await this.setFlag?.("shinobi-no-sho", "agarrando", lista); } catch { /* sem permissão */ }
+    return efeito;
+  }
+
+  /** Quem este ator está agarrando (vínculo guardado, v2.95.0). */
+  agarrando() {
+    const lista = this.getFlag?.("shinobi-no-sho", "agarrando")
+      ?? this.flags?.["shinobi-no-sho"]?.agarrando ?? [];
+    return Array.isArray(lista) ? lista : [];
+  }
+
+  /** Quem está agarrando este ator (origem da condição Agarrado). */
+  agarradoPor() {
+    return this.condicoesDirecionadas().find((c) => c.id === "agarrado")?.origem ?? null;
+  }
+
+  /** Tira um alvo do vínculo "agarrando" (condição removida). */
+  async limparVinculoAgarrar(alvoId = null) {
+    const lista = this.agarrando().filter((a) => alvoId === null ? false : a.actorId !== alvoId);
+    try { await this.setFlag?.("shinobi-no-sho", "agarrando", lista); } catch { /* sem permissão */ }
     return lista;
   }
 
@@ -10191,7 +10238,9 @@ export class ShinobiActor extends Actor {
       const agarrarAgressivo = this.temAptidao("agarrarAgressivo")
         ? `<p><strong>Agarrar Agressivo</strong> (GAS p. 31): você pode optar por causar dano igual ao ataque desarmado ou à arma usada — <strong>${danoAgarrar} de dano base × Grau ${resultado.grau}</strong>. Optando pelo dano, a vítima testa Vigor (Dif ${2 + this.habilidade("cc")}) para não ficar agarrada (o dano é causado normalmente).</p>`
         : "";
-      efeito = `<p><strong>Agarrar</strong> — a vítima fica <strong>Impedida</strong>: não pode se deslocar, ataque e defesa debilitados, sem Antecipar contra ataques de área, Esquiva com valor fixo 9 (LB p. 86–87). Marque a condição Impedido na vítima.</p><p>Escapar: ação padrão, teste resistido de CC ou de Força, ou Escapar (Dif ${difs.porCC} por CC ou ${difs.porForca} por Força, à escolha do atacante). Manter: ação padrão por turno, mãos ocupadas, lento, arrasta a vítima; soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação (LB p. 267–268).</p>${agarrarAgressivo}`;
+      const alvoAgarrar = this._defensorFluxoMirado();
+      if (alvoAgarrar) await this.registrarAgarrar(alvoAgarrar);
+      efeito = `<p><strong>Agarrar</strong> — ${alvoAgarrar ? `${alvoAgarrar.name} fica <strong>Agarrado</strong> (condição aplicada; ${this.name} agarrando ${alvoAgarrar.name}, vínculo guardado no sistema)` : "a vítima fica <strong>Agarrado</strong> (sem alvo marcado: marque a condição Agarrado na vítima)"}.</p>${agarrarAgressivo}`;
     } else if (id === "atropelar") {
       efeito = "<p><strong>Atropelar</strong> — o alvo cai (Caído) e você avança. Marque a condição Caído no alvo (LB p. 268).</p>";
     } else if (id === "derrubar") {
