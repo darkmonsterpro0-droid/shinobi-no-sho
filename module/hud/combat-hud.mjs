@@ -155,7 +155,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "shinobi-combat-hud",
     classes: ["shinobi-no-sho", "combat-hud"],
-    position: { width: 1100, height: 240, top: 100, left: 100 },
+    position: { width: 880, height: 240, top: 100, left: 100 },
     window: { title: "SHINOBI.Hud.Titulo", resizable: true, minimizable: true },
     actions: {
       atacarCC: CombatHud.#onAtacarCC,
@@ -2182,7 +2182,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** v2.70.0 — Expande para cima (referencia Argon: barra embaixo,
       bandeja abre p/ cima): base inferior fixa, topo sobe ao abrir
-      aba e volta ao fechar. Base 1100x240 minimizada (v2.72.2: largura do print).
+      aba e volta ao fechar. Base 880x240 minimizada (v2.84.0: menor/compacto, pedido Ricardo;
+      antes 1100x240 da v2.72.2).
       v2.70.1 — causa do "nao expande" ao vivo: _onRender roda com
       rendered=false e antes de o nucleo posicionar a janela
       (pesquisa-janela-v14.md), entao o guard !rendered descartava a
@@ -2200,7 +2201,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!rect.height) return;
       const base = rect.top + rect.height;
       const altura = aberto
-        ? Math.min(440, Math.max(240, (globalThis.innerHeight ?? 720) - 32))
+        ? Math.min(340, Math.max(240, (globalThis.innerHeight ?? 720) - 32))
         : 240;
       if (Math.abs(altura - rect.height) < 2) return;
       this.setPosition({ top: base - altura, height: altura });

@@ -1,5 +1,32 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.84.0 — HUD menor e compacto
+
+Teste primeiro (`test-v2840.mjs`: 11 falhas antes, 17/17 depois;
+regressão v2.83.0 só falha na versão antiga esperada).
+Causa confirmada: base 1100×240 expandindo até 440
+(v2.72.2/v2.70.0), coluna esquerda `clamp(300px,40%,340px)` e
+tiles `min-height:52px` fonte 14px ícone 38px (v2.73.0), mais
+busca 38px, abas 40px e paddings de 10px — o print aprovado no
+design, grande demais na tela.
+
+- Base **880×240** (antes 1100×240), expandido até **340** de
+  altura (antes 440), expandindo para cima como antes.
+- Esquerda estreita (240–280px): retrato 40px, nome 15px,
+  VIT/CHAKRA, atributos/sociais e Condições em 32px, sem barras
+  e sem rolar, lados alinhados.
+- Tiles de ação **36px**, fonte 12px, ícone 26px, lado a lado;
+  busca 30px, abas 32px, gaps/paddings menores.
+- Design pergaminho + botão Tinta e lacre, sem separações,
+  Equipamentos em grupos e mecânicas intactos. Módulo 1.5.0.
+
+- Teste em 5 passos: 1) Abrir o HUD — janela visivelmente menor
+  (880 de largura). 2) Aba Padrão — expande para cima até ~340,
+  tiles pequenos lado a lado. 3) Esquerda completa sem rolar
+  (retrato, VIT/CHAKRA, atributos, sociais, Condições).
+  4) Trocar de aba e buscar — busca/abas compactas embaixo.
+  5) Fechar a aba — volta a 240 de altura, base inferior fixa.
+
 ## v2.83.0 — mensagens de ataque refeitas
 
 Teste primeiro (`test-v2830.mjs`: 15 falhas antes, 17/17 depois;

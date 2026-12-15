@@ -6025,3 +6025,48 @@
   padding-top: 4px;
   border-top: 1px solid rgba(128, 128, 128, 0.35);
 }
+
+/* v2.84.0 — HUD menor e compacto (pedido Ricardo com print:
+   design aprovado, grande demais). Causa: base 1100x240
+   expandindo ate 440 (v2.72.2/v2.70.0), esquerda
+   clamp(300px,40%,340px) e tiles min-height:52px fonte 14px
+   icone 38px (v2.73.0) + busca 38/abas 40/paddings 10.
+   Agora 880x240, expandido ate 340 (JS), esquerda 240-280,
+   tiles 36px; design, lado a lado, alinhamento e mecanicas
+   intactos. Bloco no fim vence as regras grandes anteriores. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto{width:880px;max-width:96vw;border-radius:10px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-header{padding:4px 10px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-header .window-title{font-size:13px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{
+  grid-template-columns:clamp(240px,32%,280px) minmax(0,1fr);gap:0 6px;padding:6px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos{padding:6px;border-radius:10px}
+.shinobi-no-sho.combat-hud .hud-retrato{width:40px;height:40px;border-radius:6px}
+.shinobi-no-sho.combat-hud .hud-nome{font-size:15px}
+.shinobi-no-sho.combat-hud .hud-subtitulo{font-size:11px}
+.shinobi-no-sho.combat-hud .hud-recursos-numeros{gap:6px;margin-top:6px}
+.shinobi-no-sho.combat-hud .hud-recurso-numero{gap:5px;padding:4px 6px;border-radius:8px;font-size:11px}
+.shinobi-no-sho.combat-hud .hud-recurso-numero strong{font-size:16px}
+.shinobi-no-sho.combat-hud .hud-recurso-numero::before{width:24px;height:24px;font-size:12px}
+.shinobi-no-sho.combat-hud .hud-atributos{gap:4px;margin-top:6px}
+.shinobi-no-sho.combat-hud .hud-sociais{gap:6px;margin-top:6px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-atributo-chip{
+  min-height:32px;height:32px;border-radius:6px;font-size:11px}
+.shinobi-no-sho.combat-hud .hud-status-info{gap:6px;margin-top:6px}
+.shinobi-no-sho.combat-hud .hud-chip-info{padding:4px 8px;border-radius:8px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicoes-gaveta-btn{
+  min-height:32px;border-radius:8px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{
+  gap:6px;padding:6px;border-radius:10px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button{
+  gap:7px;min-height:36px;border-radius:3px 12px 3px 12px;
+  padding:3px 8px 3px 3px;font-size:12px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button::before{
+  width:26px;height:26px;border-radius:3px 8px 3px 8px;font-size:13px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-favorito-estrela{padding:3px}
+.shinobi-no-sho.combat-hud .hud-custo{padding:1px 7px;font-size:10px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-barra-abas{padding:5px 2px 0}
+.shinobi-no-sho.combat-hud .hud-busca input[type="search"]{
+  min-height:30px;border-radius:8px;padding:3px 9px}
+.shinobi-no-sho.combat-hud .hud-abas{gap:4px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas .hud-aba{
+  min-height:32px;height:32px;border-radius:3px 8px 3px 8px;font-size:12px}
