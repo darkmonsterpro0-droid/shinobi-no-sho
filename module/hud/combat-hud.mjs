@@ -135,7 +135,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, estadoCombatePadrao } from "./estado-combate.mjs";
-import { escolhasPoderItem, efeitosAprendidosPoder, CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, acaoAvaliar, acaoAuxiliarAliado, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, duracaoCondicaoRestante, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { escolhasPoderItem, efeitosAprendidosPoder, CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, duracaoCondicaoRestante, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -192,10 +192,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       falhaPolvora: CombatHud.#onFalhaPolvora,
       bloqueioGunFu: CombatHud.#onBloqueioGunFu,
       usarFerramenta: CombatHud.#onUsarFerramenta,
-      avaliar: CombatHud.#onAvaliar,
-      concentracaoAvaliar: CombatHud.#onConcentracaoAvaliar,
-      encerrarAvaliacao: CombatHud.#onEncerrarAvaliacao,
-      auxiliarAliado: CombatHud.#onAuxiliarAliado,
       prestarAjuda: CombatHud.#onPrestarAjuda,
       desarmeDistancia: CombatHud.#onDesarmeDistancia,
       flechadaJoelho: CombatHud.#onFlechadaJoelho,
@@ -912,8 +908,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   set recargasRapidas(v) { this._est.recargasRapidas = v; this._agendarSalvarEstado(); }
   get utilitaristaUsado() { return this._est.utilitaristaUsado; }
   set utilitaristaUsado(v) { this._est.utilitaristaUsado = v; this._agendarSalvarEstado(); }
-  get avaliacaoAtiva() { return this._est.avaliacaoAtiva; }
-  set avaliacaoAtiva(v) { this._est.avaliacaoAtiva = v; this._agendarSalvarEstado(); }
   get ataqueOportunoUsado() { return this._est.ataqueOportunoUsado; }
   set ataqueOportunoUsado(v) { this._est.ataqueOportunoUsado = v; this._agendarSalvarEstado(); }
   get fintarUsada() { return this._est.fintarUsada; }
@@ -3069,26 +3063,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (querParte("manobras", "modos", "acoes", "ataques", "equipamentos")) {
     context.temSaqueRapido = typeof actor?.temAptidao === "function" ? actor.temAptidao("saqueRapido") : false;
     context.temImobilizacao = typeof actor?.temAptidao === "function" ? actor.temAptidao("imobilizacao") : false;
-    // v1.4.0 — Manobras Avaliar/Auxiliar + Criar Arma/Kousen (GAS p. 86;
-    // GAS p. 23–30, 32–33, 57–58; LB p. 37, 95–96, 132, 267–268): só as
-    // manobras do personagem, com a ação efetiva (Avaliador do Perigo /
-    // Auxiliador Especialista mudam Padrão para Movimento). O catálogo
-    // vive na ficha — o HUD não o duplica.
-    const bonusManobras = typeof actor?.bonusManobras === "function" ? actor.bonusManobras() : {};
-    context.temAvaliadorPerigo = !!bonusManobras.avaliadorPerigo;
-    context.temAuxiliadorEspecialista = !!bonusManobras.auxiliadorEspecialista;
-    context.avaliacaoAtiva = this.avaliacaoAtiva;
-    const manobrasDetalhes = MANOBRAS_DETALHES.map((m) => ({
-      ...m,
-      acao: m.id === "avaliar" ? acaoAvaliar(context.temAvaliadorPerigo)
-        : m.id === "auxiliarAliado" ? acaoAuxiliarAliado(context.temAuxiliadorEspecialista)
-        : m.acaoBase
-    }));
-    // v2.14.0 — ação de Avaliar/Auxiliar Aliado direto no contexto: os
-    // cabeçalhos de manobras.hbs antes varriam o catálogo com {{#each}}
-    // só para achar a ação dessas duas entradas (S3).
-    context.acaoAvaliar = manobrasDetalhes.find((m) => m.id === "avaliar")?.acao ?? "";
-    context.acaoAuxiliarAliado = manobrasDetalhes.find((m) => m.id === "auxiliarAliado")?.acao ?? "";
+    // v2.94.3 — Avaliar/Auxiliar Aliado fora do HUD (mesa resolve).
     context.temManobraDistancia = typeof actor?.temManobra === "function"
       ? (actor.temManobra("desarmeDistancia") || actor.temManobra("flechadaJoelho")) : false;
     // v2.6.0 — Manobras de combate restantes (LB p. 261–268): postura
@@ -4338,43 +4313,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // v2.74.0 — utilitario tambem vive na aba Equipamentos:
     // re-renderiza as duas partes p/ quantidade nao ficar velha.
     this.render({ parts: ["ferramentas", "equipamentos"] });
-  }
-
-  /* --- v1.4.0 — Manobras Avaliar/Auxiliar + Criar Arma/Kousen --- */
-
-  /** Avaliar (GAS p. 86): teste de Percepção ou Inteligência Dif 18. */
-  static async #onAvaliar(event, target) {
-    const actor = this.actor;
-    if (!actor) return;
-    // v2.18.0 — com o modo Investida armado, Avaliar é vetado (ação padrão — ou de movimento com Avaliador do Perigo; ambas gastas, LB p. 254–255).
-    if (this.#vetado({ tipo: "manobra", id: "avaliar" }, this._flagsAptidoes())) return;
-    const res = await actor.rollAvaliar(target.dataset.atributo ?? "per", { comoPadrao: target.dataset.comoPadrao === "true" });
-    if (res) {
-      if (res.sucesso) this.avaliacaoAtiva = { atributo: target.dataset.atributo ?? "per", imediato: !!res.imediato };
-    }
-    this.render({ parts: ["manobras", "acoes"] });
-  }
-
-  /** Teste de Concentração para não perder a avaliação (GAS p. 86). */
-  static async #onConcentracaoAvaliar() {
-    if (!this.actor) return;
-    await this.actor.rollConcentracaoAvaliar();
-  }
-
-  /** Encerrar a avaliação ativa (o alvo já agiu / a rodada acabou). */
-  static #onEncerrarAvaliacao() {
-    this.avaliacaoAtiva = null;
-    this.render({ parts: ["manobras"] });
-  }
-
-  /** Auxiliar Aliado / Ajudar Aliado (GAS p. 86–87; LB p. 267): teste de LM ou Esquiva. */
-  static async #onAuxiliarAliado(event, target) {
-    const actor = this.actor;
-    if (!actor) return;
-    // v2.18.0 — com o modo Investida armado, Auxiliar Aliado é vetado (ação padrão — ou de movimento com Auxiliador Especialista; ambas gastas, LB p. 254–255).
-    if (this.#vetado({ tipo: "manobra", id: "auxiliarAliado" }, this._flagsAptidoes())) return;
-    await actor.rollAuxiliarAliado(target.dataset.teste ?? "lm");
-    this.render({ parts: ["manobras", "acoes"] });
   }
 
   /** Prestar Ajuda (LB p. 37): mesmo teste do líder, Dif −2 (−5 com Auxiliador Especialista). */

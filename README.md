@@ -1,5 +1,30 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.94.3 — Avaliar/Auxiliar Aliado fora do HUD
+
+Teste primeiro (`test-v2943.mjs`: 8 falhas antes, 14/14
+depois; regressão v2.94.2 só falha na versão antiga).
+Pesquisa/causa: os botões entraram na v2.88.0 porque os
+handlers existiam mortos, mas o ditado de 2026-12-14 já
+deixava Avaliar/Auxiliar fora do HUD — Ricardo confirmou
+(print): "nós não vamos automatizar o avaliar e nem o
+auxiliar aliado, isso ficará a cargo da mesa".
+
+- Botões Avaliar e Auxiliar Aliado removidos da aba
+  Padrão/Manobras; ações, handlers (incl. Concentração/
+  encerrar avaliação), contexto e estado `avaliacaoAtiva`
+  removidos do HUD.
+- Escapar do Agarrar e Imobilizar (mesma linha) ficam.
+- Catálogo das manobras e aptidões (Avaliador do Perigo/
+  Auxiliador Especialista) continuam como fato do livro;
+  a mesa resolve a rolagem.
+
+- Teste em 5 passos: 1) Atualizar p/ v2.94.3 e abrir o
+  HUD. 2) Aba Padrão > Manobras: sem Avaliar nem Auxiliar
+  Aliado. 3) Escapar do Agarrar continua na linha.
+  4) Personagem com Imobilização: Imobilizar continua.
+  5) Console (F12): nenhum erro ao abrir/trocar de aba.
+
 ## v2.94.2 — chip de oportunos simplificado
 
 Teste primeiro (`test-v2942.mjs`: 8 falhas antes, 12/12

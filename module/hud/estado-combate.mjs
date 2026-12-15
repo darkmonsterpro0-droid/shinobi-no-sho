@@ -11,7 +11,7 @@ export function estadoCombatePadrao() {
     combatId: null, round: null, ultimoTurnoProcessado: null,
     kawarimiUsado: false,
     hachimonUsosNaCena: 0, hachimonFechadoEm: null,
-    recargasRapidas: 0, utilitaristaUsado: false, avaliacaoAtiva: null,
+    recargasRapidas: 0, utilitaristaUsado: false,
     ataqueOportunoUsado: false, fintarUsada: false,
     modoInvestida: null, penalidadeInvestida: false,
     alvosLocalizados: [], concentracaoEremita: false
@@ -48,7 +48,7 @@ export async function gravarEstadoCombate(actor, estado) {
 /** Nova rodada: ações/limites da rodada voltam; cena (Kawarimi etc.) fica. */
 export function resetarRodadaEstado(e, round, combatId = e.combatId) {
   e.combatId = combatId; e.round = round;
-  e.recargasRapidas = 0; e.utilitaristaUsado = false; e.avaliacaoAtiva = null;
+  e.recargasRapidas = 0; e.utilitaristaUsado = false;
   e.ataqueOportunoUsado = false; e.fintarUsada = false;
   e.modoInvestida = null; e.alvosLocalizados = [];
   return e;
