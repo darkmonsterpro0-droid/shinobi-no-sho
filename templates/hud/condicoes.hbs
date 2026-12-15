@@ -6,27 +6,12 @@
   <label class="sr-only" for="shinobi-hud-condicoes-busca">{{localize "SHINOBI.Hud.BuscaRotulo"}}</label>
   <input id="shinobi-hud-condicoes-busca" class="hud-condicoes-busca" type="search" data-hud-condicoes-busca placeholder="{{localize "SHINOBI.Hud.BuscaPlaceholder"}}" autocomplete="off">
   <label class="hud-condicao-origem">{{localize "SHINOBI.Hud.CondicaoOrigem"}} <select data-condicao-origem><option value="">—</option>{{#each atoresCena as |a|}}<option value="{{a.nome}}">{{a.nome}}</option>{{/each}}</select></label>
-  {{#if condicoesAtivasLista.length}}
-  <ul class="condicoes-ativas">
-    {{#each condicoesAtivasLista as |c|}}
-    <li class="condicao-ativa-item">
-      <span class="condicao-ativa-chip" title="{{c.efeito}}"><img class="condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true">{{c.nome}}{{#if c.acumulos}} ×{{c.acumulos}}{{/if}} ✓</span>
-      <button type="button" class="condicao-ativa-remover" data-action="toggleCondicao" data-condicao="{{c.id}}" data-hud-destaque="1" aria-label="{{localize "SHINOBI.Hud.CondicaoRemover"}}: {{c.nome}}" title="{{localize "SHINOBI.Hud.CondicaoRemover"}}: {{c.nome}}">×</button>
-      {{#if c.dirigida}}
-      {{#each c.dirigidas as |d|}}
-      <span class="condicao-dirigida">{{d.nome}} — {{localize "SHINOBI.Hud.CondicaoPor"}} {{#each d.origens as |o|}}{{o.nome}}{{#unless @last}} + {{/unless}}{{/each}}{{#unless d.origens.length}}{{localize "SHINOBI.Hud.CondicaoOrigemDesconhecida"}}{{/unless}}{{#if d.beneficiario.nome}} · {{localize "SHINOBI.Hud.CondicaoPara"}} {{d.beneficiario.nome}}{{/if}} <button type="button" data-action="toggleCondicao" data-condicao="{{d.id}}" data-effect-id="{{d.effectId}}" data-hud-destaque="1" aria-label="{{localize "SHINOBI.Hud.CondicaoRemover"}}: {{d.nome}}" title="{{localize "SHINOBI.Hud.CondicaoRemover"}}">✕</button></span>
-      {{/each}}
-      {{/if}}
-    </li>
-    {{/each}}
-  </ul>
-  {{/if}}
   <details class="condicoes-completa">
     <summary>{{localize "SHINOBI.Hud.CondicoesTodas"}} ({{totalCondicoes}})</summary>
     <ul class="condicao-list">
       {{#each condicoes as |c|}}
       <li>
-        <button type="button" class="condicao-chip{{#if c.ativa}} ativa{{/if}}" data-action="toggleCondicao" data-condicao="{{c.id}}" aria-pressed="{{c.ativa}}" title="{{c.efeito}}"><img class="condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true">{{c.nome}}{{#if c.acumulos}} ×{{c.acumulos}}{{/if}}{{#if c.ativa}} ✓{{/if}}</button>
+        <button type="button" class="condicao-chip hud-condicao-tile{{#if c.ativa}} ativa{{/if}}" data-action="toggleCondicao" data-condicao="{{c.id}}" aria-pressed="{{c.ativa}}" title="{{c.efeito}}"><img class="condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true">{{c.nome}}{{#if c.acumulos}} ×{{c.acumulos}}{{/if}}{{#if c.ativa}} ✓{{/if}}</button>
         {{#if c.dirigida}}
         {{#each c.dirigidas as |d|}}
         <span class="condicao-dirigida">{{d.nome}} — {{localize "SHINOBI.Hud.CondicaoPor"}} {{#each d.origens as |o|}}{{o.nome}}{{#unless @last}} + {{/unless}}{{/each}}{{#unless d.origens.length}}{{localize "SHINOBI.Hud.CondicaoOrigemDesconhecida"}}{{/unless}}{{#if d.beneficiario.nome}} · {{localize "SHINOBI.Hud.CondicaoPara"}} {{d.beneficiario.nome}}{{/if}} <button type="button" data-action="toggleCondicao" data-condicao="{{d.id}}" data-effect-id="{{d.effectId}}" title="{{localize "SHINOBI.Hud.CondicaoRemover"}}">✕</button></span>
@@ -36,10 +21,4 @@
       {{/each}}
     </ul>
   </details>
-  <p class="sangrando-controle">
-    <button type="button" data-action="ajustarSangrando" data-delta="-1" title="{{localize "SHINOBI.Hud.SangrandoMenos"}}" aria-label="{{localize "SHINOBI.Hud.SangrandoMenos"}}">−</button>
-    <span>{{localize "SHINOBI.Hud.SangrandoAcumulos"}}: {{acumulosSangrando}}</span>
-    <button type="button" data-action="ajustarSangrando" data-delta="1" title="{{localize "SHINOBI.Hud.SangrandoMais"}}" aria-label="{{localize "SHINOBI.Hud.SangrandoMais"}}">+</button>
-    <button type="button" data-action="sofrerSangramento" {{#unless acumulosSangrando}}disabled{{/unless}}>{{localize "SHINOBI.Hud.SangrandoTick"}}</button>
-  </p>
 </section>

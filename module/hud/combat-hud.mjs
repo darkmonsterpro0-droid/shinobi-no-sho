@@ -1560,6 +1560,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this._ligarPadroesSelectHud();
     this._ligarSelosCustoHud();
     this._ligarGavetaCondicoesHud();
+    this._padronizarIconesHud();
     // v2.65.1 — Apresentação nunca deixa o HUD em branco: se a
     // camada compacta lançar (DOM parcial, nó movido, favorito
     // estranho), degrada p/ o layout anterior visível e loga.
@@ -1647,6 +1648,32 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (chavesFavoritos.has(chave)) return false;
     }
     return true;
+  }
+
+  /** v2.85.0 — Ícone pequeno expressivo por categoria de ação
+   * (antes ✦ genérico em tudo): uma metáfora por classe, grade
+   * 24/traço 2 no CSS. Classifica por data-action e, na falta,
+   * pelo texto; estrela/condição têm ícone próprio e ficam fora. */
+  _padronizarIconesHud() {
+    const el = this.element;
+    if (!el) return;
+    const regras = [
+      [/atacar|disparar|golpe|investida|oportuno|furtivo|misericordia|lamina/i, "hud-ic-ataque"],
+      [/manobra|agarrar|atropelar|derrubar|desarmar|empurrar|fintar|escape|evadir/i, "hud-ic-manobra"],
+      [/jutsu|poder|efeito|kawarimi|invocar|nevoa|selos/i, "hud-ic-poder"],
+      [/ferramenta|equip|recarreg|reparar|usarItem|consum/i, "hud-ic-equipamento"],
+      [/modo|defensiva|postura|mirar|yojinbo|seguirPasso/i, "hud-ic-modo"],
+      [/roll|pericia|atributo|social|habilidade|iniciativa|localizar|avaliar/i, "hud-ic-rolagem"],
+      [/recurso|sangr|descansar|recuper/i, "hud-ic-recurso"],
+      [/aptidao|dominio|combo/i, "hud-ic-aptidao"]
+    ];
+    for (const b of el.querySelectorAll(".hud-painel-rolavel button[data-action]")) {
+      if (b.classList.contains("hud-favorito-estrela") || b.classList.contains("hud-condicao-tile")) continue;
+      const chave = `${b.dataset.action ?? ""} ${b.textContent ?? ""}`;
+      const classe = regras.find(([re]) => re.test(chave))?.[1] ?? "hud-ic-padrao";
+      b.classList.remove(...[...b.classList].filter((c) => c.startsWith("hud-ic-")));
+      b.classList.add(classe);
+    }
   }
 
   /** v2.68.0 — Gaveta de condições: botão na esquerda abre a lista
@@ -2165,15 +2192,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         } else this.aplicarBuscaHud();
       });
     }
-    // Condições ativas + Sangrando viram informação na info.
-    const destino = el.querySelector("[data-hud-condicoes-info]");
-    for (const seletor of [".condicoes-ativas", ".sangrando-controle"]) {
-      const nos = [...el.querySelectorAll(seletor)];
-      const manter = nos.find((n) => destino?.contains(n))
-        ?? nos.find((n) => n.closest(".hud-condicoes")) ?? nos[0] ?? null;
-      for (const extra of nos) if (extra !== manter) extra.remove();
-      if (destino && manter && manter.parentElement !== destino) destino.appendChild(manter);
-    }
+    // v2.85.0 — condições do jogador nascem na info (recursos.hbs,
+    // faixa .hud-condicoes-jogador); nada é movido da gaveta.
     // v2.72.0 — sem separacoes: Fintar fica junto das demais
     // manobras, sem secao Fintas propria.
 
@@ -3996,7 +4016,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const delta = Number(target.dataset.delta || 0);
     if (delta > 0) await actor.aplicarSangrando(delta);
     else if (delta < 0) await actor.reduzirSangrando(-delta);
-    this.render({ parts: ["condicoes"] });
+    this.render({ parts: ["condicoes", "recursos"] });
   }
 
   /** Marca/desmarca uma condição (ActiveEffect com o status do sistema). */
@@ -4019,7 +4039,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (target.dataset.effectId) {
       const efeito = actor.effects?.get(target.dataset.effectId);
       if (efeito) await efeito.delete();
-      this.render({ parts: ["condicoes"] });
+      this.render({ parts: ["condicoes", "recursos"] });
       return;
     }
     const id = target.dataset.condicao;
@@ -4036,7 +4056,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       } else {
         await actor.aplicarCondicao(id, { origem });
       }
-      this.render({ parts: ["condicoes"] });
+      this.render({ parts: ["condicoes", "recursos"] });
       return;
     }
     const existente = [...(actor.effects?.values() ?? [])].find((e) => e.statuses?.has(statusId));
@@ -4045,7 +4065,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     } else {
       await actor.createEmbeddedDocuments("ActiveEffect", [dadosCondicao(target.dataset.condicao)]);
     }
-    this.render({ parts: ["condicoes"] });
+    this.render({ parts: ["condicoes", "recursos"] });
   }
 
   /* --- v1.2.0 — Armas de Fogo (GAS p. 56–58) --- */

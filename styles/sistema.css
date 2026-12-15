@@ -6090,3 +6090,78 @@
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info [data-hud-condicoes-info]{grid-column:1/-1;min-width:0}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicoes-gaveta-btn{grid-column:2;grid-row:1;min-width:0;width:100%}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info .sangrando-controle{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 0;min-width:0}
+
+/* v2.85.0 — HUD padronizado (pedido Ricardo: coisas desconexas,
+   icones pequenos expressivos, condicoes do jogador refeitas).
+   Causa: camadas v2.65 (esquerda clara) + v2.73 (pergaminho) +
+   v2.77 (tile tinta/lacre) + chips antigos de condicao, icone
+   generico em toda acao e condicoes movidas no DOM p/ a esquerda.
+   Padrao unico: tokens abaixo; UM componente (tile 36px, raio
+   assimetrico, icone 24 grade 24 traco 2 metafora unica, gap 6)
+   p/ acao/aba/atributo/busca/condicao; info clara e acao escura
+   sao os dois tons do mesmo material. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto{
+  --hud-tile-altura:36px;--hud-icone:24px;--hud-gap:6px;
+  --hud-raio:3px 12px 3px 12px;--hud-raio-icone:3px 8px 3px 8px;
+  --hud-tinta:linear-gradient(150deg,#3a2a1a,#1d130b 72%);
+  --hud-tinta-texto:#f6ead2;--hud-lacre:#b33a26;--hud-ouro:#e8d3a8;
+  --hud-info-bg:rgba(255,250,238,.85);--hud-info-linha:#a37c52}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{gap:var(--hud-gap)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas .hud-aba{
+  min-height:var(--hud-tile-altura);height:var(--hud-tile-altura);
+  border-radius:var(--hud-raio);font-size:12px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-atributo-chip,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-chip-info,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicoes-gaveta-btn,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recurso-numero{
+  min-height:32px;border:1.5px solid var(--hud-info-linha);
+  border-radius:var(--hud-raio);background:var(--hud-info-bg);color:#2b1a0e}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicoes-gaveta-btn{
+  background:var(--hud-tinta);color:var(--hud-tinta-texto);
+  border:1px solid #57402a;box-shadow:inset 0 3px 0 var(--hud-lacre);font-weight:800}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-busca input[type="search"]{
+  min-height:32px;border-radius:var(--hud-raio);
+  border:1.5px solid var(--hud-info-linha);background:var(--hud-info-bg)}
+.shinobi-no-sho.combat-hud .hud-recurso-numero::before{
+  width:var(--hud-icone);height:var(--hud-icone);
+  border-radius:var(--hud-raio-icone);background:#241610;color:var(--hud-ouro)}
+/* icone por categoria: caixa 24, glifo SVG grade 24 traco 2 */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button::before{
+  content:"";width:var(--hud-icone);height:var(--hud-icone);flex:none;
+  border-radius:var(--hud-raio-icone);background-color:rgba(232,211,168,.14);
+  background-repeat:no-repeat;background-position:center;background-size:18px 18px}
+.shinobi-no-sho.combat-hud .hud-ic-ataque::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8d3a8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 19L17 7M17 7h-5M17 7v5M19 19L7 7M7 7h5M7 7v5'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud .hud-ic-manobra::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8d3a8' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='12' cy='12' r='7'/%3E%3Cpath d='M12 8v4l3 3'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud .hud-ic-poder::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8d3a8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M12 12m-2 0a2 2 0 1 1 2 2 5 5 0 1 1-5-5 9 9 0 1 1 9 9'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud .hud-ic-equipamento::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8d3a8' stroke-width='2' stroke-linecap='round'%3E%3Cpath d='M5 8h14l-1 12H6zM9 8a3 3 0 0 1 6 0'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud .hud-ic-modo::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8d3a8' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M12 3l7 3v6c0 4-3 7-7 9-4-2-7-5-7-9V6z'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud .hud-ic-rolagem::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8d3a8' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3l8 9-8 9-8-9zM4 12h16M12 3v18'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud .hud-ic-recurso::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8d3a8' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 3s6 7 6 11a6 6 0 0 1-12 0c0-4 6-11 6-11z'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud .hud-ic-aptidao::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8d3a8' stroke-width='2' stroke-linejoin='round'%3E%3Ccircle cx='12' cy='12' r='8'/%3E%3Cpath d='M12 7l1.5 3.5L17 12l-3.5 1.5L12 17l-1.5-3.5L7 12l3.5-1.5z'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud .hud-ic-padrao::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8d3a8' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 4l6 8-6 8-6-8z'/%3E%3C/svg%3E")}
+/* condicoes do jogador: faixa de mini-tiles na info */
+.shinobi-no-sho.combat-hud .hud-condicoes-jogador{
+  display:flex;flex-wrap:wrap;gap:var(--hud-gap);margin-top:var(--hud-gap)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicao-mini{
+  display:flex;align-items:center;gap:5px;min-height:32px;min-width:0;
+  padding:3px 7px 3px 3px;border:1px solid #57402a;border-radius:var(--hud-raio);
+  background:var(--hud-tinta);color:var(--hud-tinta-texto);
+  box-shadow:inset 0 3px 0 var(--hud-lacre);font-size:11px;font-weight:800}
+.shinobi-no-sho.combat-hud .hud-condicao-icone{
+  width:var(--hud-icone);height:var(--hud-icone);flex:none;
+  border-radius:var(--hud-raio-icone)}
+.shinobi-no-sho.combat-hud .hud-condicao-nome{
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shinobi-no-sho.combat-hud .hud-condicao-x{color:var(--hud-ouro);font-weight:800}
+.shinobi-no-sho.combat-hud .hud-condicoes-jogador .sangrando-controle{
+  display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;font-weight:700}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicoes-jogador .sangrando-controle button{
+  min-height:32px;border:1px solid #57402a;border-radius:var(--hud-raio);
+  background:var(--hud-tinta);color:var(--hud-tinta-texto);padding:3px 8px;font-weight:800}
+/* gaveta: condicao = mesmo tile de acao, icone proprio no lugar do glifo */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-condicao-tile::before{content:none}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-condicao-tile .condicao-icone{
+  width:var(--hud-icone);height:var(--hud-icone);flex:none;border-radius:var(--hud-raio-icone)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-condicao-tile[aria-pressed="true"]{
+  background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}

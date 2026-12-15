@@ -20,9 +20,26 @@
     </div>
     <div class="hud-status-info">
       <span class="hud-chip-info">{{localize "SHINOBI.Deslocamento"}} {{deslocamento}}m</span>
-      <span data-hud-condicoes-info></span>
-      <button type="button" class="hud-condicoes-gaveta-btn" data-hud-condicoes-gaveta aria-expanded="false">{{localize "SHINOBI.Hud.Condicoes"}}</button>
+      <button type="button" class="hud-condicoes-gaveta-btn" data-hud-condicoes-gaveta aria-expanded="false">{{localize "SHINOBI.Hud.Condicoes"}}{{#if condicoesAtivasLista.length}} · {{condicoesAtivasLista.length}}{{/if}}</button>
     </div>
+    {{!-- v2.85.0 — condições do jogador: faixa própria na info,
+    mini-tiles no padrão do HUD (ícone 24 + nome + ×), sem mover
+    nós do DOM da gaveta. Clique remove; gaveta adiciona. --}}
+    {{#if condicoesAtivasLista.length}}
+    <div class="hud-condicoes-jogador" role="group" aria-label="{{localize "SHINOBI.Hud.Condicoes"}}">
+      {{#each condicoesAtivasLista as |c|}}
+      <button type="button" class="hud-condicao-mini" data-action="toggleCondicao" data-condicao="{{c.id}}" title="{{c.nome}} — {{c.efeito}}" aria-label="{{localize "SHINOBI.Hud.CondicaoRemover"}}: {{c.nome}}"><img class="hud-condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true"><span class="hud-condicao-nome">{{c.nome}}{{#if c.acumulos}} ×{{c.acumulos}}{{/if}}</span><span class="hud-condicao-x" aria-hidden="true">×</span></button>
+      {{/each}}
+      {{#if acumulosSangrando}}
+      <span class="sangrando-controle">
+        <button type="button" data-action="ajustarSangrando" data-delta="-1" aria-label="{{localize "SHINOBI.Hud.SangrandoMenos"}}">−</button>
+        <span>{{localize "SHINOBI.Hud.SangrandoAcumulos"}}: {{acumulosSangrando}}</span>
+        <button type="button" data-action="ajustarSangrando" data-delta="1" aria-label="{{localize "SHINOBI.Hud.SangrandoMais"}}">+</button>
+        <button type="button" data-action="sofrerSangramento">{{localize "SHINOBI.Hud.SangrandoTick"}}</button>
+      </span>
+      {{/if}}
+    </div>
+    {{/if}}
     {{#if exaustoChakraZero}}<p class="aviso" role="alert">{{localize "SHINOBI.ExaustoChakraZero"}}</p>{{/if}}
     {{#if recursosExtras.length}}
     <div class="hud-recursos-extras">

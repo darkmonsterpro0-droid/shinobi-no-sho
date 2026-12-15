@@ -1,5 +1,37 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.85.0 — HUD padronizado, ícones e condições do jogador (local, sem publicar)
+
+Teste primeiro (`test-v2850.mjs`: 11 falhas antes). Causa
+confirmada: camadas visuais de versões diferentes convivendo
+(esquerda clara v2.65, pergaminho v2.73, tile tinta/lacre v2.77,
+chips antigos de condição), ícone genérico ✦ em toda ação,
+ícones de condição provisórios com glifo de texto e condições
+ativas movidas no DOM da gaveta para a esquerda.
+
+- Padrão único: tokens `--hud-tile-altura:36px`, `--hud-icone:24px`,
+  `--hud-gap:6px`, raio assimétrico; um componente para ação, aba,
+  atributo, busca e condição (info clara × ação escura = dois tons
+  do mesmo material tinta/lacre/pergaminho).
+- Ícones pequenos expressivos: grade 24, área viva 20, traço único
+  2, pontas redondas, uma metáfora por ícone, legível a 16–24px.
+  Ações ganham ícone por categoria (ataque/manobra/poder/
+  equipamento/modo/rolagem/recurso/aptidão); as 29 condições foram
+  redesenhadas no mesmo sistema (Super Acelerado com ícone próprio,
+  gerador `gerar-icones-condicoes-v2850.mjs` fora do repo).
+- Condições do jogador refeitas: faixa de mini-tiles na info
+  (ícone + nome + ×, clique remove, contador no botão Condições,
+  controle de Sangrando junto quando há acúmulos); a gaveta só
+  adiciona, no mesmo tile, sem duplicar ativas nem mover nós.
+- Mecânicas intactas: sem separações, modos toggle, sem contar
+  ações, sem lembretes, Ataque Furtivo fora, base 880×240.
+
+- Teste em 5 passos: 1) HUD — ações com ícones diferentes por
+  categoria, mesmo tamanho/raio. 2) Marcar Caído na gaveta —
+  mini-tile aparece na esquerda com ícone novo. 3) Clicar no
+  mini-tile — condição sai. 4) Sangrando ×2 — controle +/−/tick
+  na faixa. 5) Token — ícone da condição no padrão novo.
+
 ## v2.84.3 — revisão do compêndio (local, sem publicar)
 
 Teste primeiro (`test-v2843.mjs`: 14 falhas antes). Causas

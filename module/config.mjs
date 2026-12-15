@@ -1511,7 +1511,7 @@ export function condicaoPorId(id) {
 }
 export function iconeCondicao(id) {
   const c = condicaoPorId(id);
-  return c ? `systems/shinobi-no-sho/assets/icones/condicoes/${c.id === "superAcelerado" ? "acelerado" : c.id}.svg` : "icons/svg/aura.svg";
+  return c ? `systems/shinobi-no-sho/assets/icones/condicoes/${c.id}.svg` : "icons/svg/aura.svg";
 }
 export function dadosCondicao(id, extra = {}) {
   const c = condicaoPorId(id);
