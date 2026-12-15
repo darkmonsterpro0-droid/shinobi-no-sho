@@ -2139,6 +2139,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         b.dataset.hudAbaBotao = aba.id;
         b.setAttribute("role", "tab");
         b.textContent = aba.nome;
+        b.title = aba.nome; // v2.86.0: nome inteiro quando a aba trunca
         b.addEventListener("keydown", (ev) => {
           const abasEls = [...barra.querySelectorAll("[data-hud-aba-botao]")];
           const i = abasEls.indexOf(b);

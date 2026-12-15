@@ -6165,3 +6165,45 @@
   width:var(--hud-icone);height:var(--hud-icone);flex:none;border-radius:var(--hud-raio-icone)}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-condicao-tile[aria-pressed="true"]{
   background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}
+
+/* v2.86.0 — responsividade das abas (estudo em
+   pesquisa-responsividade-abas.md, pedido Ricardo).
+   Causas: aba da ficha nowrap fonte 1.12rem sem reticencias
+   vazava em janela ~700px e breakpoints 560/479 brigavam;
+   grades minmax(340px,1fr) sem min(...,100%) cortavam em aba
+   estreita (overflow-x hidden); painel HUD 1fr 1fr estourava
+   pelo minimo do conteudo; aba HUD fonte fixa truncava cedo e
+   esquerda clamp(240px,...) nao cedia. Principios: container
+   query (janela, nao viewport), layout intrinseco, clamp+cqi,
+   aba em linha unica sem quebrar palavra (reticencias+title),
+   todas visiveis (decisao antiga), alvo >=32px. */
+/* ficha: aba fluida, trunca com title, nunca vaza */
+.shinobi-no-sho.sheet .sheet-tabs button{min-width:0;min-height:32px;height:auto;padding:4px 6px;gap:5px;font-size:clamp(0.72rem,1.6cqi,1.12rem);letter-spacing:0.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shinobi-no-sho.sheet .sheet-tabs button .aba-icone{width:clamp(14px,2.2cqi,22px);height:clamp(14px,2.2cqi,22px);flex:none}
+.shinobi-no-sho.sheet .sheet-tabs button:focus-visible{outline:3px solid #d96c00;outline-offset:-3px}
+@container (max-width:720px){
+  .shinobi-no-sho.sheet .sheet-tabs button{flex:1 1 calc(33.333% - 4px)}
+}
+@container (max-width:420px){
+  .shinobi-no-sho.sheet .sheet-tabs button{flex:1 1 calc(50% - 4px);font-size:clamp(0.72rem,3.4cqi,0.9rem)}
+  .shinobi-no-sho.sheet .sheet-tabs button .aba-icone{display:none}
+}
+/* conteudo das abas: grade intrinseca nunca maior que a aba */
+.shinobi-no-sho.sheet .habilidade-list,
+.shinobi-no-sho.sheet .pericia-list{grid-template-columns:repeat(auto-fit,minmax(min(340px,100%),1fr))}
+.shinobi-no-sho.sheet .social-list{grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr))}
+.shinobi-no-sho.sheet .recursos{grid-template-columns:repeat(auto-fit,minmax(min(280px,100%),1fr))}
+.shinobi-no-sho.combat-hud .condicao-list{grid-template-columns:repeat(auto-fit,minmax(min(150px,100%),1fr))}
+/* HUD: painel sem estouro, abas 6 numa linha com fonte fluida */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.shinobi-no-sho.combat-hud .hud-abas{grid-template-columns:repeat(6,minmax(0,1fr))}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas .hud-aba{font-size:clamp(10px,1.7cqi,12px);padding:0 2px;min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas .hud-aba:focus-visible{outline:3px solid #f0b84b;outline-offset:-3px}
+@container (max-width:700px){
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{grid-template-columns:clamp(200px,36%,240px) minmax(0,1fr)}
+}
+@container (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{grid-template-columns:clamp(176px,44%,210px) minmax(0,1fr)}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{grid-template-columns:minmax(0,1fr)}
+  .shinobi-no-sho.combat-hud .hud-atributos{grid-template-columns:repeat(4,minmax(0,1fr))}
+}

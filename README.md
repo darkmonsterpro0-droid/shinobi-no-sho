@@ -1,5 +1,34 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.86.0 — responsividade das abas (local, sem publicar)
+
+Estudo em `pesquisa-responsividade-abas.md` (fora do repo):
+container query (janela, não viewport), layout intrínseco,
+`clamp()`+`cqi`, aba em linha única sem quebrar palavra.
+Teste primeiro (`test-v2860.mjs`: 11 falhas antes). Causas:
+aba da ficha `nowrap` 1.12rem sem reticências vazava em janela
+~700px (breakpoints 560/479 brigando); grades
+`minmax(340px,1fr)` sem `min(...,100%)` cortavam em aba
+estreita; painel do HUD `1fr 1fr` estourava pelo mínimo do
+conteúdo; aba do HUD com fonte fixa truncava cedo e a esquerda
+`clamp(240px,...)` não cedia.
+
+- Ficha: fonte/ícone da aba fluidos, reticências + `title` com
+  nome inteiro; ≤720px linhas iguais 3/linha, ≤420px 2/linha
+  sem ícone; altura mínima 32px e foco visível.
+- Conteúdo: perícias/habilidades/sociais/recursos/condições em
+  `minmax(min(Xpx,100%),1fr)` — nunca maior que a aba.
+- HUD: painel `minmax(0,1fr)` ×2; 6 abas numa linha, fonte
+  fluida + `title`; esquerda cede ≤700/560px, painel 1 coluna
+  no bem estreito. Mecânicas/ordem/cliques intactos.
+
+- Teste em 5 passos: 1) Ficha larga — abas como antes.
+  2) Estreitar p/ ~700px — rótulos truncam com reticências,
+  hover mostra nome inteiro. 3) ~500px — abas em linhas iguais,
+  Principal sem corte lateral. 4) HUD estreito — 6 abas numa
+  linha, "Equipamentos" legível ou com title. 5) HUD bem
+  estreito — painel 1 coluna, esquerda sem espremer as abas.
+
 ## v2.85.1 — Desarmado duplicado fora do HUD (local, sem publicar)
 
 Teste primeiro (`test-v2851.mjs`: 3 falhas antes). Causa: item
