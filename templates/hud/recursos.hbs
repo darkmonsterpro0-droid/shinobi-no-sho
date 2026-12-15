@@ -20,6 +20,7 @@
     </div>
     <div class="hud-status-info">
       <span class="hud-chip-info">{{localize "SHINOBI.Deslocamento"}} {{deslocamento}}m</span>
+      <span class="hud-chip-info" title="Ataques de oportunidade por rodada">Oportunos {{ataquesOportunosHud}}/rodada</span>
       <button type="button" class="hud-condicoes-gaveta-btn" data-hud-condicoes-gaveta aria-expanded="false">{{localize "SHINOBI.Hud.Condicoes"}}{{#if condicoesAtivasLista.length}} · {{condicoesAtivasLista.length}}{{/if}}</button>
     </div>
     {{!-- v2.85.0 — condições do jogador: faixa própria na info,

@@ -1,5 +1,37 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.88.0 — combate restante (local, sem publicar)
+
+Teste primeiro (`test-v2880.mjs`: 16 falhas antes). Causas:
+CD atual do HUD calculava dano direto (sem Atirador/Mira);
+handlers Avaliar/Auxiliar/Escapar/Imobilizar sem botão no
+template; Trespassar/Diligente Nv2 só texto; equipar arma
+desequipava a outra leve; Roubar/Rashoumon sem uso.
+
+- Atirador (+2 arco/+3 arremesso) e Mira Apurada (+1 CD,
+  consumida) no ataque CD do HUD, fluxo e direto.
+- Botões Avaliar, Auxiliar Aliado, Escapar do Agarrar
+  (método/base) e Imobilizar (com a aptidão) nas Manobras.
+- Diligente Nv2: na 1ª rodada, defensor que ainda não teve
+  turno conta como fintado (−2) contra o atacante, sem
+  duplicar com Fintado.
+- Trespassar executa o ataque corporal extra no alvo
+  mirado (fluxo); Nv 2 sem limite por rodada.
+- Ambidestria: equipa segunda arma Leve sem desequipar a
+  primeira; CC soma o dano das duas.
+- Roubar move a arma equipada do alvo mirado para a ficha
+  (sem permissão, avisa p/ o mestre mover).
+- Rashoumon: custo metade do maior Esp/Int, alcance,
+  parede, dureza e portões por nível; defesa LM +2.
+- Oportunista: chip "Oportunos X/rodada" na info do HUD.
+- Fora por pedido: Ataque em Movimento e Retirada Rápida.
+
+- Teste em 5 passos: 1) Arco + Atirador + Mira — CD soma
+  dano e +1. 2) Avaliar/Auxiliar/Escapar/Imobilizar clicam.
+  3) Rodada 1 Diligente Nv2 — defensor sem turno −2.
+  4) Trespassar ataca; duas kunais equipadas somam dano.
+  5) Roubar/Rashoumon usam; chip Oportunos confere.
+
 ## v2.87.0 — essencial do combate fechado (local, sem publicar)
 
 Teste primeiro (`test-v2870.mjs`: 14 falhas antes). Causas:

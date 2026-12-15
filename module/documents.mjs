@@ -1459,6 +1459,18 @@ export class ShinobiActor extends Actor {
    * −1, LB p. 255–256) para entrarem no mesmo teto.
    * @returns {{bonusPrecisao:number, notaCondicao:string, notaArea?:string}}
    */
+  /** v2.88.0 — Diligente Nv2: defensor ainda sem turno na rodada 1. */
+  _diligenteNv2Fintado(atacante) {
+    if (!atacante?.bonusAptidoes?.().diligenteNv2) return false;
+    const combate = globalThis.game?.combat;
+    if (!combate || combate.round !== 1) return false;
+    const lista = [...(combate.combatants ?? [])];
+    const turno = combate.turn ?? 0;
+    const idxDef = lista.findIndex((c) => c.actorId === this.id || c.actor?.id === this.id);
+    const idxAtk = lista.findIndex((c) => c.actorId === atacante.id || c.actor?.id === atacante.id);
+    return idxDef > turno && idxAtk >= 0 && idxAtk <= turno;
+  }
+
   _modificadorDefesaCondicoes(atacante, tipo, opts = {}) {
     const habilidadeId = opts.habilidadeId ?? null;
     const penalidades = [];
@@ -1521,6 +1533,11 @@ export class ShinobiActor extends Actor {
     }
     if (atacante && !opts.desaparecer && habilidadeId && this.fintadoPara(atacante, habilidadeId)) {
       penalizar(-2, "alvo fintado: defesa debilitada (−2) contra este atacante (LB p. 263, 277)");
+    } else if (atacante && habilidadeId && this._diligenteNv2Fintado(atacante)) {
+      // v2.88.0 — Diligente Nível 2 (GAS p. 23-30): na 1a rodada
+      // (nao a de surpresa), quem ainda nao teve turno conta como
+      // fintado em relacao ao atacante. Sem duplicar com Fintado.
+      penalizar(-2, "Diligente Nível 2: ainda não teve turno na 1ª rodada, conta como fintado (−2) (GAS p. 23–30)");
     }
     if (opts.flanqueando && habilidadeId === "cc") {
       penalizar(-1, "alvo flanqueado: −1 de precisão na defesa contra ataque corporal (LB p. 263)");
@@ -3385,11 +3402,12 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn(`${regra.nome}: já usado nesta cena (1×/cena).`); return null;
     }
     const rodada = globalThis.game?.combat?.round ?? null;
-    if (regra.umaVezRodada && rodada !== null && this._flagAptidao(regra.umaVezRodada) === rodada) {
+    const trespassarIlimitado = id === "trespassar" && this.nivelAptidao("trespassar") >= 2;
+    if (regra.umaVezRodada && !trespassarIlimitado && rodada !== null && this._flagAptidao(regra.umaVezRodada) === rodada) {
       ui.notifications.warn(`${regra.nome}: já usado nesta rodada (1×/rodada).`); return null;
     }
     if (regra.umaVezCena) await this._setFlagAptidao(regra.umaVezCena, true);
-    if (regra.umaVezRodada && rodada !== null) await this._setFlagAptidao(regra.umaVezRodada, rodada);
+    if (regra.umaVezRodada && !trespassarIlimitado && rodada !== null) await this._setFlagAptidao(regra.umaVezRodada, rodada);
     let extra = "";
     if (regra.removeCaido && this._condicaoAtiva("caido")) {
       await this._desmarcarCondicao("caido");
@@ -3400,6 +3418,20 @@ export class ShinobiActor extends Actor {
       content: `<p><strong>${regra.nome}</strong>: ${regra.texto}${extra}</p>`,
       messageMode: "public"
     });
+    // v2.88.0 — Trespassar executa o ataque corporal extra (alvo
+    // mirado com T); Nv 2 sem limite por rodada.
+    if (id === "trespassar") {
+      const par = this.armasAmbidestria();
+      const arma = par[0] ?? this.armaCorpoACorpoEquipada();
+      const danoArma = par.length ? par.reduce((s, a) => s + (a.system?.danoArma ?? 0), 0) : (arma?.system?.danoArma ?? this.danoArmaDesarmado());
+      const defensor = this._defensorFluxoMirado();
+      const dados = { difAlvo: this._difAlvoMirado("cc"), danoBase: this.danoBaseCorporal(danoArma),
+        label: `Trespassar (${par.length ? par.map((a) => a.name).join(" + ") : (arma?.name ?? "desarmado")})`,
+        categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", armaNome: arma?.name ?? "",
+        nota: `Trespassar (LB p. 58–60): ataque corporal extra ao abater${trespassarIlimitado ? " (Nv 2: sem limite por rodada)" : ", 1×/rodada"}.` };
+      if (defensor) return this.iniciarFluxoAtaqueDefesa("cc", { ...dados, defensor, flanqueando: false });
+      return this.rollAtaque("cc", dados);
+    }
     return { sucesso: true, id };
   }
 
@@ -5875,6 +5907,14 @@ export class ShinobiActor extends Actor {
   }
 
   /** v2.15.0 — Arma corporal equipada (ou null). Arremesso vale nos dois grupos. */
+  /** v2.88.0 — Par Ambidestria: 2 armas leves equipadas (ou []). */
+  armasAmbidestria() {
+    if (!this.temAptidao("ambidestria")) return [];
+    const leves = this.items.filter((i) => i.type === "equipamento" && i.system?.equipada
+      && this.categoriaEfetivaArma(i) === "Leve" && this.ehArmaCorpoACorpo(i));
+    return leves.length >= 2 ? leves.slice(0, 2) : [];
+  }
+
   armaCorpoACorpoEquipada() {
     return this.items.find((i) => i.type === "equipamento" && i.system?.equipada && this.ehArmaCorpoACorpo(i)) ?? null;
   }
@@ -5981,7 +6021,14 @@ export class ShinobiActor extends Actor {
     const distancia = this.ehArmaDistancia(item);
     if (!corpoACorpo && !distancia) return;
     const desmarcar = [];
+    // v2.88.0 — Ambidestria: segunda arma Leve nao desequipa a
+    // primeira Leve (par em cada mao, LB p. 58-60).
+    const parAmbidestria = this.temAptidao("ambidestria")
+      && this.categoriaEfetivaArma(item) === "Leve"
+      && this.items.filter((i) => i.type === "equipamento" && i.system?.equipada && i.id !== item.id
+        && this.categoriaEfetivaArma(i) === "Leve").length < 1;
     for (const outro of this.items.filter((i) => i.type === "equipamento" && i.system?.equipada && i.id !== item.id)) {
+      if (parAmbidestria && this.categoriaEfetivaArma(outro) === "Leve") continue;
       if ((corpoACorpo && this.ehArmaCorpoACorpo(outro)) || (distancia && this.ehArmaDistancia(outro))) {
         desmarcar.push({ _id: outro.id, "system.equipada": false });
       }
@@ -10207,6 +10254,48 @@ export class ShinobiActor extends Actor {
       messageMode: "public"
     });
     return { dif, danoFixo, penalidade };
+  }
+
+  /** v2.88.0 — Roubar (GAS p. 35-36): apos desarmar, fica com a
+   * arma equipada do alvo mirado (move o item; sem permissao,
+   * avisa p/ mestre mover). */
+  async rollRoubar() {
+    if (!this.temAptidao("roubar")) { ui.notifications.warn("Roubar exige a aptidão Roubar (GAS p. 35–36)."); return null; }
+    const alvo = this._alvoMirado();
+    const arma = alvo?.armaEquipada?.() ?? null;
+    if (!alvo || !arma) { ui.notifications.warn("Roubar: mire no oponente desarmado com a arma ainda na ficha dele (GAS p. 35–36)."); return null; }
+    try {
+      const dados = arma.toObject ? arma.toObject() : { name: arma.name, type: arma.type, system: { ...(arma.system ?? {}) } };
+      delete dados._id;
+      dados.system = { ...(dados.system ?? {}), equipada: true };
+      await this.createEmbeddedDocuments("Item", [dados]);
+      await alvo.deleteEmbeddedDocuments("Item", [arma.id]);
+    } catch {
+      ui.notifications.warn(`Roubar: sem permissão para mover ${arma.name} de ${alvo.name} — o mestre move o item (GAS p. 35–36).`);
+      return null;
+    }
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Roubar",
+      content: `<p><strong>Roubar</strong> (GAS p. 35–36): fica com <strong>${arma.name}</strong> de ${alvo.name}.</p>`, messageMode: "public" });
+    return { sucesso: true, arma: arma.name };
+  }
+
+  /** v2.88.0 — Rashoumon (H2 p. 140-141): parede/portoes, custo
+   * metade do maior Esp/Int, defesa LM +2 (botao proprio). */
+  async rollRashoumon() {
+    if (!this.temAptidao("rashoumon")) { ui.notifications.warn("Rashoumon exige a aptidão Rashoumon (H2 p. 140–141)."); return null; }
+    const nivel = Math.max(1, this.nivelAptidao("rashoumon"));
+    const attr = Math.max(this.atributo("esp"), this.atributo("int"));
+    const custo = Math.ceil(attr / 2);
+    if (!(await this.gastarChakra(custo))) { ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra")); return null; }
+    const dureza = attr + (nivel >= 3 ? 3 : nivel >= 2 ? 2 : 0);
+    const portoes = nivel >= 3 ? 5 : nivel >= 2 ? 3 : 1;
+    await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Rashoumon",
+      content: `<p><strong>Rashoumon</strong> Nv ${nivel} (H2 p. 140–141): ação de movimento, alcance ${5 + attr} m, parede ${attr / 2} m × ${attr / 2} m, dureza <strong>${dureza}</strong>, até ${portoes} portão(ões), duração contínua, custo ${custo} de chakra. Defesa com LM +2 (custo pago antes)${nivel >= 3 ? "; portões não recebem dano na dureza" : ""}.</p>`, messageMode: "public" });
+    return { nivel, custo, dureza, portoes };
+  }
+
+  async rollRashoumonDefesa() {
+    return this.rollTeste(this.habilidadeEfetiva("lm") + 2, "Rashoumon — defesa (LM +2)", null);
   }
 
   /**

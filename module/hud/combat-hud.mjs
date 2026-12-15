@@ -176,6 +176,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       rollSocial: CombatHud.#onRollSocialHud,
       // v2.43.0 — Aptidões de Combate base: usos declarados.
       usarAptidaoCombate: CombatHud.#onUsarAptidaoCombate,
+      roubar: CombatHud.#onRoubar,
+      rashoumon: CombatHud.#onRashoumon,
+      rashoumonDefesa: CombatHud.#onRashoumonDefesa,
       mirarApurada: CombatHud.#onMirarApurada,
       refazerIniciativa: CombatHud.#onRefazerIniciativa,
       cambalhota: CombatHud.#onCambalhota,
@@ -2873,6 +2876,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     ].filter(([id]) => temApt(id) || (id === "diligenteNv2" && (actor?.nivelAptidao?.("diligente") ?? 0) >= 2))
       .map(([id, nome]) => ({ id, nome }));
     context.temMiraApurada = temApt("miraApurada");
+    context.temRoubar = temApt("roubar");
+    context.temRashoumon = temApt("rashoumon");
+    // v2.88.0 — Oportunista: calculo visivel no HUD (pedido Ricardo)
+    context.ataquesOportunosHud = bonus.ataquesOportunos ?? 1;
     context.temDiligente = temApt("diligente");
     context.temMobilidade = temApt("mobilidade");
     }
@@ -2929,6 +2936,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     if (querParte("manobras", "modos", "acoes", "ataques", "equipamentos")) {
     context.temSaqueRapido = typeof actor?.temAptidao === "function" ? actor.temAptidao("saqueRapido") : false;
+    context.temImobilizacao = typeof actor?.temAptidao === "function" ? actor.temAptidao("imobilizacao") : false;
     // v1.4.0 — Manobras Avaliar/Auxiliar + Criar Arma/Kousen (GAS p. 86;
     // GAS p. 23–30, 32–33, 57–58; LB p. 37, 95–96, 132, 267–268): só as
     // manobras do personagem, com a ação efetiva (Avaliador do Perigo /
@@ -3508,8 +3516,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // Juuken, Potência da Besta ou Nekozume) define o dano, o rótulo
     // e o tipo de dano — ver ataqueDesarmado(). Com arma, como antes.
     const forma = !arma && typeof actor.ataqueDesarmado === "function" ? actor.ataqueDesarmado() : null;
-    const danoArma = arma ? (arma.system?.danoArma ?? 0) : (forma?.danoArma ?? 0);
-    const label = arma ? `Golpear (${arma.name})` : `Golpear (${forma?.nome ?? "desarmado"})`;
+    // v2.88.0 — Ambidestria: soma o dano das duas leves equipadas.
+    const parAmbidestria = typeof actor.armasAmbidestria === "function" ? actor.armasAmbidestria() : [];
+    const danoArma = parAmbidestria.length
+      ? parAmbidestria.reduce((s, a) => s + (a.system?.danoArma ?? 0), 0)
+      : arma ? (arma.system?.danoArma ?? 0) : (forma?.danoArma ?? 0);
+    const label = parAmbidestria.length ? `Golpear (${parAmbidestria.map((a) => a.name).join(" + ")})`
+      : arma ? `Golpear (${arma.name})` : `Golpear (${forma?.nome ?? "desarmado"})`;
     // v2.18.0 — Camuflagem em névoa (LB p. 273): na total sem
     // localizar, não pode atacar; na parcial/total localizada, o
     // dado de erro entra no rollAtaque.
@@ -3562,8 +3575,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // também à distância (LB p. 263); sem ele, o −2 não entra.
     const difAlvo = typeof actor._difAlvoMirado === "function" ? actor._difAlvoMirado("cd") : null;
     const arma = typeof actor.armaDistanciaEquipada === "function" ? actor.armaDistanciaEquipada() : null;
-    const danoArma = arma ? (arma.system?.danoArma ?? 0) : 0;
     const label = arma ? `Ataque à Distância (${arma.name})` : "Ataque à Distância (desarmado)";
+    // v2.88.0 — Atirador + Mira Apurada tambem no CD atual do HUD
+    // (antes so Disparar/Lancar legados somavam).
+    const danoBaseCD = arma && typeof actor._danoBaseArmaDistancia === "function"
+      ? actor._danoBaseArmaDistancia(arma) : actor.danoBaseDistancia(0);
+    const bonusMira = typeof actor._consumirMiraApurada === "function" ? await actor._consumirMiraApurada() : 0;
     const cam = this._camuflagemParaAtaque();
     if (cam.bloqueado) { ui.notifications.warn(cam.motivo); return; }
     // v2.26.0 — passa o nome da arma (Usar Arma −3, crítico da arma,
@@ -3573,10 +3590,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // ataque-vs-defesa (LB p. 256); sem alvo, o fluxo atual continua.
     const alvoCD = this._alvoMarcado();
     if (alvoCD) {
-      await actor.iniciarFluxoAtaqueDefesa("cd", { difAlvo, danoBase: actor.danoBaseDistancia(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, defensor: alvoCD, flanqueando: false });
+      await actor.iniciarFluxoAtaqueDefesa("cd", { difAlvo, danoBase: danoBaseCD, label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, defensor: alvoCD, flanqueando: false, bonusPrecisao: bonusMira, nota: bonusMira ? "Mira Apurada: +1 de precisão em CD (LB p. 58–60)." : "" });
       return;
     }
-    await actor.rollAtaque("cd", { difAlvo, danoBase: actor.danoBaseDistancia(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM });
+    await actor.rollAtaque("cd", { difAlvo, danoBase: danoBaseCD, label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", distancia: cam.distanciaM, bonusPrecisao: bonusMira, nota: bonusMira ? "Mira Apurada: +1 de precisão em CD (LB p. 58–60)." : "" });
   }
 
   /** Bloqueio: teste resistido de CC (LB p. 255). Compare com o ataque. */
@@ -3719,6 +3736,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render({ parts: ["aptidoes", "condicoes"] });
   }
   static async #onMirarApurada() { await this.actor?.mirarApurada(); this.render({ parts: ["modos", "aptidoes"] }); }
+  static async #onRoubar() { await this.actor?.rollRoubar(); this.render({ parts: ["aptidoes", "equipamentos", "ataques"] }); }
+  static async #onRashoumon() { await this.actor?.rollRashoumon(); this.render({ parts: ["aptidoes", "recursos"] }); }
+  static async #onRashoumonDefesa() { await this.actor?.rollRashoumonDefesa(); }
+
   static async #onRefazerIniciativa() { await this.actor?.refazerIniciativaDiligente(); this.render({ parts: ["aptidoes"] }); }
   static async #onCambalhota() { await this.actor?.rollCambalhota(); }
 

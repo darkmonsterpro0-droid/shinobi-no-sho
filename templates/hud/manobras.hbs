@@ -33,6 +33,15 @@
     <button type="button" data-action="flechadaJoelho" {{#if (lookup vetoManobra "flechadaJoelho")}}disabled title="{{lookup vetoManobra "flechadaJoelho"}}"{{/if}}>{{localize "SHINOBI.Manobras.FlechadaJoelho"}}</button>
   </div>
   {{/if}}
+  {{!-- v2.88.0 — botoes que existiam sem template: Avaliar/Auxiliar/Escapar/Imobilizar --}}
+  <div class="item">
+    <button type="button" data-action="avaliar" data-atributo="per">Avaliar</button>
+    <button type="button" data-action="auxiliarAliado" data-teste="lm">Auxiliar Aliado</button>
+    <select data-escapar-metodo aria-label="Escapar: método"><option value="cc">Escapar CC</option><option value="forca">Escapar Força</option><option value="escapar">Escapar perícia</option></select>
+    <select data-escapar-base aria-label="Escapar: base"><option value="cc">Dif por CC</option><option value="forca">Dif por Força</option></select>
+    <button type="button" data-action="escaparAgarrar">Escapar do Agarrar</button>
+    {{#if temImobilizacao}}<button type="button" data-action="imobilizar">Imobilizar</button>{{/if}}
+  </div>
   {{#if temSaqueRapido}}
   <h3>{{localize "SHINOBI.Hud.GrupoParcial"}}</h3>
   <div class="item">
