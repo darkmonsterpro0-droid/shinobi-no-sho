@@ -28,6 +28,7 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
   const nomePoder = poder.nome.replace(/\s*\(.*\)$/, "");
   const grupo = (typeof actor.gruposPoderes === "function" ? actor.gruposPoderes() : []).find((g) => g.poderId === poderId);
   const nivelAtual = grupo?.nivel ?? 1;
+  const itemPoder = actor?.items?.find?.((i) => i.type === "jutsu" && (i.system?.poderId ?? "") === poderId && !(i.system?.efeitoId ?? "")) ?? null;
   const modelo = poder.modelo ?? "efeitos-escolhidos";
   let corpo = "";
   if (modelo === "tecnicas-ganhas") {
@@ -56,9 +57,9 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
       vagas.innerHTML = Array.from({ length: nivel }, (_, i) => {
         const atual = valores[i] ?? "";
         const outros = valores.filter((v, j) => j !== i && v);
-        const opcoes = opcoesEfeitoPoderComum(poderId, { nivel, ctx, jaPegos: outros });
+        const opcoes = opcoesEfeitoPoderComum(poderId, { nivel, ctx, jaPegos: outros, item: itemPoder });
         if (atual && !opcoes.some((e) => e.id === atual)) {
-          const proprio = efeitosEscolhiveisPoderComum(poderId).find((e) => e.id === atual);
+          const proprio = efeitosEscolhiveisPoderComum(poderId, itemPoder).find((e) => e.id === atual);
           if (proprio && (proprio.nivel ?? 1) <= nivel) opcoes.unshift(proprio);
         }
         const opts = [`<option value="">— escolher efeito —</option>`,
@@ -113,7 +114,7 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
   if (!resultado) return null;
   const nivel = Math.max(1, Math.min(10, Number(resultado?.nivel ?? nivelAtual) || nivelAtual));
   const escolhidosFinais = new Set(Array.from({ length: nivel }, (_, i) => resultado?.[`escolha-${i}`]).filter(Boolean));
-  const efeitos = modelo === "tecnicas-ganhas" ? [] : efeitosEscolhiveisPoderComum(poderId).map((e) => ({ efeitoId: e.id, escolhido: escolhidosFinais.has(e.id) }));
+  const efeitos = modelo === "tecnicas-ganhas" ? [] : efeitosEscolhiveisPoderComum(poderId, itemPoder).map((e) => ({ efeitoId: e.id, escolhido: escolhidosFinais.has(e.id) }));
   const res = await actor.atualizarPoder(poderId, { nivel, efeitos });
   if (res?.ok) ui.notifications.info(`${nomePoder} Nv ${res.nivel}: ${res.criados.length} efeito(s) adicionado(s), ${res.removidos.length} removido(s).`);
   else if (res?.motivo) ui.notifications.warn(res.motivo);

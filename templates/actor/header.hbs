@@ -31,7 +31,12 @@
         <h1 class="charname"><input name="name" {{#if modoJogar}}readonly{{/if}} type="text" value="{{nomeAtor}}" title="{{nomeAtor}}" aria-label="Nome" /></h1>
         {{!-- v2.42.0 — Pergaminho de Missão: subtítulo de relatório (clã · patente · vila, só leitura; os campos editáveis continuam abaixo) + carimbo circular de NC. --}}
         <p class="header-subtitulo">{{#unless semClaSelecionado}}{{claAtual}} · {{/unless}}{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}{{patentePlaceholder}}{{/if}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}</p>
-        <div class="carimbo-nc" aria-hidden="true"><span>NC</span><strong>{{system.nivel}}</strong></div>
+        {{!-- v2.81.0 — Carimbo em camadas de imagem: círculo, rótulo NC e cada dígito são SVG separados. --}}
+        <div class="carimbo-nc" role="img" aria-label="NC {{system.nivel}}">
+          <img class="carimbo-nc-circulo" src="systems/shinobi-no-sho/assets/design/carimbo-nc-circulo.svg" alt="" aria-hidden="true" />
+          <img class="carimbo-nc-rotulo" src="systems/shinobi-no-sho/assets/design/carimbo-nc-rotulo.svg" alt="" aria-hidden="true" />
+          <span class="carimbo-nc-numero" aria-hidden="true">{{#each ncDigitos}}<img class="carimbo-nc-digito" src="systems/shinobi-no-sho/assets/design/carimbo-nc-digito-{{this}}.svg" alt="" />{{/each}}</span>
+        </div>
       </div>
       <div class="identidade">
         <label>{{localize "SHINOBI.Vila"}}

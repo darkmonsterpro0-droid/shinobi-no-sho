@@ -86,6 +86,11 @@ export class JutsuData extends BaseItemData {
     schema.efeitosEscolhidos = new fields.ArrayField(
       new fields.StringField({ required: true, blank: true, initial: "" }),
       { required: true, initial: [] });
+    /** v2.76.0 — Um item por poder: o item guarda os efeitos que
+     * podem ser pegos e o funcionamento deles (snapshot do catálogo
+     * do livro); edição escolhe daqui, sem item por efeito no
+     * compêndio. Vazio = legado, cai p/ catálogo em código. */
+    schema.efeitosCatalogo = new fields.ArrayField(new fields.ObjectField(), { required: true, initial: [] });
     /** v2.55.0 — Técnica restrita arrastável: identidade é
      * (origemTipo, origemId, efeitoRestritoId); gate e traits
      * estruturados p/ índice do compêndio. O item é referência
@@ -358,6 +363,8 @@ export class HijutsuData extends BaseItemData {
       new fields.StringField({ required: true, blank: true, initial: "" }),
       { required: true, initial: [] });
     schema.escolhaDefinida = new fields.BooleanField({ required: true, initial: false });
+    /** v2.76.0 — Container guarda efeitos/funcionamento (ver JutsuData). */
+    schema.efeitosCatalogo = new fields.ArrayField(new fields.ObjectField(), { required: true, initial: [] });
     schema.requerAptidaoId = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.traits = new fields.ArrayField(
       new fields.StringField({ required: true, blank: true, initial: "" }),

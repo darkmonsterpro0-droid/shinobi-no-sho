@@ -424,6 +424,7 @@
     "Sensor": "Sensor",
     "Sheet": {
       "Jutsu": "Ficha de Jutsu",
+      "EstudanteAcademia": "Ficha de Estudante da Academia",
       "Shinobi": "Ficha de Shinobi"
     },
     "Sociais": "Atributos Sociais",

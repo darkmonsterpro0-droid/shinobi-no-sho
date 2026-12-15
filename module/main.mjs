@@ -10,11 +10,11 @@
  */
 
 import * as CONFIG_SNS from "./config.mjs";
-import { INITIATIVE_FORMULA, CONDICOES, dadosCondicao, condicaoPorId, idAptidaoItem, idAptidaoParaMigracao, escolhaParaMigracao, basicoIdPorNome, hijutsuIdPorNome, naturezaItemPoder, nivelCompradoValido } from "./config.mjs";
+import { INITIATIVE_FORMULA, CONDICOES, dadosCondicao, removerCondicoesForaDoSistema, condicaoPorId, idAptidaoItem, idAptidaoParaMigracao, escolhaParaMigracao, basicoIdPorNome, hijutsuIdPorNome, naturezaItemPoder, nivelCompradoValido } from "./config.mjs";
 import { ShinobiActor, ShinobiItem } from "./documents.mjs";
 import { ShinobiData, NpcData, InvocacaoData, MarioneteData } from "./data/actor.mjs";
 import { JutsuData, EquipamentoData, TalentoData, HijutsuData } from "./data/item.mjs";
-import { ShinobiSheet } from "./sheets/actor-sheet.mjs";
+import { ShinobiSheet, EstudanteAcademiaSheet } from "./sheets/actor-sheet.mjs";
 import { ShinobiItemSheet, ShinobiEfeitoSheet, abrirFichaEfeitoClaHijutsu } from "./sheets/item-sheet.mjs";
 import { resolverSubtipoItem, iconeReservaSubtipo } from "./item-subtipo.mjs";
 import { CombatHud } from "./hud/combat-hud.mjs";
@@ -57,6 +57,14 @@ Hooks.once("init", () => {
     types: ["shinobi", "npc", "invocacao", "marionete"],
     makeDefault: true,
     label: "SHINOBI.Sheet.Shinobi"
+  });
+  // v2.80.0 — Estudante da Academia como tipo de ficha diferente
+  // (Sheet Configuration): mesma ficha, regra ligada pela escolha
+  // do tipo (derivado lê flags.core.sheetClass). Não é o padrão.
+  foundry.documents.collections.Actors.registerSheet("shinobi-no-sho", EstudanteAcademiaSheet, {
+    types: ["shinobi"],
+    makeDefault: false,
+    label: "SHINOBI.Sheet.EstudanteAcademia"
   });
   foundry.documents.collections.Items.registerSheet("shinobi-no-sho", ShinobiItemSheet, {
     types: ["jutsu", "equipamento", "talento", "hijutsu"],
@@ -198,10 +206,13 @@ Hooks.once("init", () => {
   });
 
   // Condições do sistema (LB p. 275–278) — v14: statusEffects é
-  // Proxy indexado por id; registra por id (nunca substitui a lista,
-  // paleta do núcleo fica). v2.60.0: ícone distinto por condição
-  // (simples provisório, TODO arte) + showIcon ALWAYS, p/ alternar
-  // pelo Token HUD já nascer visível no token.
+  // Proxy indexado por id; registra por id (nunca substitui a
+  // lista). v2.75.1 (pedido Ricardo): paleta do Token HUD só com
+  // condições do sistema — remove as do núcleo (delete por id)
+  // antes de registrar as sns-*. v2.60.0: ícone distinto por
+  // condição (simples provisório, TODO arte) + showIcon ALWAYS,
+  // p/ alternar pelo Token HUD já nascer visível no token.
+  removerCondicoesForaDoSistema(CONFIG.statusEffects, CONFIG.specialStatusEffects);
   for (const condicao of CONDICOES) {
     CONFIG.statusEffects[`sns-${condicao.id}`] = {
       id: `sns-${condicao.id}`,
@@ -229,6 +240,9 @@ Hooks.once("setup", () => {
 });
 
 Hooks.once("ready", () => {
+  // v2.75.1 — módulo que registrou condição própria no init
+  // (depois do sistema) também sai: paleta só sns-*.
+  removerCondicoesForaDoSistema(CONFIG.statusEffects, CONFIG.specialStatusEffects);
   // v2.57.0 — arrastar ação do HUD/item possuído p/ hotbar gera macro.
   CombatHud.registrarHotbarDrop();
   // v2.27.0 — O compêndio vive no módulo próprio "Shinobi no Sho —

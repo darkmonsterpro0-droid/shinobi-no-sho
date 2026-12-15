@@ -1,5 +1,368 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v2.83.0 — mensagens de ataque refeitas
+
+Teste primeiro (`test-v2830.mjs`: 15 falhas antes, 17/17 depois;
+regressão v2.82.0 só falha na versão antiga esperada).
+Causa confirmada: o cartão direto era só "rótulo — Dano" + conta;
+`armaNome` vivia no preparo/flags sem ser impresso e os alvos não
+entravam na mensagem (vítima opcional só aparecia no botão
+Aplicar); no fluxo, o defensor só aparecia no título.
+
+- Cartão de ataque no chat sempre rotulado: **Atacante**, **Arma**,
+  **Alvo(s)**, **Dano base** × **Grau de dano** = **Dano total**
+  (fixo fora do grau quando houver; ajuste/piso do grau preservados
+  no texto, ex.: "2 +1 = 3 (Iaigiri)").
+- Vale no ataque direto, no resultado do fluxo ataque-vs-defesa,
+  na defesa de aliado e no prompt de defesa (atacante/arma/alvos
+  antes de rolar); empate sem desempate idem.
+- Multi-alvo lista todos os alvos do grupo em cada resultado;
+  ataque direto lê os alvos marcados com T (sem alvo marcado, o
+  cartão diz isso).
+- Desarmado mostra a forma (Juuken, Potência da Besta…); técnica/
+  poder sem arma mostra o poder. Manobra especial mostra
+  atacante/arma/alvos sem conta de dano (o desfecho é o efeito).
+- Mecânica intacta: conta LB p. 257–258, proposta Aplicar dano,
+  Técnica Eficiente e gates como estavam. Módulo 1.5.0.
+  **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Golpear com Kunai sem alvo — cartão com
+  atacante, Kunai, "sem alvo marcado", base/grau/total. 2) Marcar
+  alvo com T e atacar — prompt com arma/alvo; resultado com o
+  cartão completo. 3) Desarmado (Juuken) — Arma: Juuken. 4) Área
+  contra 2 alvos — cada resultado lista os dois alvos. 5) Defesa
+  vence — cartão com total 0 e "a defesa se sustenta".
+
+## v2.82.0 — pré-requisito fora do cartão de dano
+
+Teste primeiro (`test-v2820.mjs`: 3 falhas antes, 6/6 depois;
+regressão v2.81.0 só falha na versão antiga esperada).
+Causa confirmada: Ataque Desarmado está na Tabela de Armas como
+categoria Leve, então `preRequisitosArma` devolvia For/Des 8 e o
+aviso fluía `notaArma` → `notaFinal` → cartão de dano (print do
+Golpear desarmado).
+
+- Ataque Desarmado sem pré-requisito (não é arma leve).
+- Aviso de pré-requisito de arma não entra mais na nota do
+  cartão de dano, para arma nenhuma.
+- Mecânica intacta: Tantō sem o pré-req continua dano base −1;
+  notas mecânicas da arma (Florete, Machado Grande, Fuuma
+  Gigante) continuam no cartão. Módulo 1.5.0.
+  **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Golpear desarmado com For/Des abaixo
+  de 8 — cartão sem pré-requisito. 2) Atacar com Espada Curta
+  sem For/Des 8 — cartão sem pré-requisito. 3) Tantō sem
+  For/Des 8 — dano base −1 aplicado, sem aviso. 4) Florete
+  sem Acuidade — nota de −1 continua. 5) Fluxo com alvo
+  mirado — cartão de resultado também sem pré-requisito.
+
+## v2.81.0 — carimbo de NC em imagens separadas
+
+Teste primeiro (`test-v2810.mjs`: 10 falhas antes, 10/10 depois;
+regressão v2.80.0 só falha na versão antiga esperada).
+Causa confirmada: o círculo era só `border: 3px double` no CSS
+e o NC/número eram texto HTML dentro dele.
+
+- Círculo novo como imagem SVG própria
+  (`assets/design/carimbo-nc-circulo.svg`): fundo pergaminho,
+  anel externo forte, anel pontilhado, anel interno, marcas
+  radiais e losangos nos pontos cardeais.
+- **NC separado como imagem** (`carimbo-nc-rotulo.svg`) e
+  **cada dígito 0–9 como imagem separada**
+  (`carimbo-nc-digito-0.svg` … `carimbo-nc-digito-9.svg`),
+  empilhados sobre o círculo; o contexto separa os dígitos
+  do NC (`ncDigitos`), então NC de dois dígitos compõe as
+  imagens lado a lado.
+- Acessibilidade mantida (`role="img"`, `aria-label="NC N"`).
+  Módulo 1.5.0. **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Abrir ficha — carimbo com círculo
+  ornamentado, NC e número em imagens. 2) NC 6 — um dígito
+  centrado. 3) Mestre muda p/ NC 13 — dois dígitos lado a
+  lado dentro do círculo. 4) Trocar aba/voltar — carimbo
+  intacto, sem sobrepor nome/subtítulo. 5) Ficha de
+  Estudante — mesmo carimbo.
+
+## v2.80.0 — Estudante da Academia como tipo de ficha diferente
+
+Teste primeiro (`test-v2800.mjs`: 8 falhas antes, 10/10 depois;
+regressão v2.79.0 só falha na versão antiga esperada).
+Causa confirmada: só existia um `registerSheet` de ator
+("Ficha de Shinobi") — o dropdown do Sheet Configuration do
+print não tinha outro tipo p/ escolher.
+
+- Segunda ficha registrada p/ o tipo `shinobi`: **Ficha de
+  Estudante da Academia** (`EstudanteAcademiaSheet`, mesma ficha,
+  `makeDefault: false`; Ficha de Shinobi continua padrão).
+- Escolher esse tipo no Sheet Configuration liga a regra do
+  Estudante (LB p. 28: pontuação de Genin, sem pontos de poder):
+  o derivado lê `flags.core.sheetClass` gravado pelo núcleo, sem
+  checkbox (faixa fora na v2.79.0). Voltar p/ Ficha de Shinobi
+  desliga, salvo marcação legada antiga.
+- Marcação legada `criacao.estudanteAcademia` e a regra de mundo
+  (gate) intactas; `resumoCriacao` reflete o derivado.
+  Módulo 1.5.0. **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Abrir Sheet Configuration de um shinobi
+  — dropdown tem Ficha de Shinobi e Ficha de Estudante da
+  Academia. 2) Escolher Estudante e salvar — PP totais zeram.
+  3) Voltar p/ Ficha de Shinobi — PP voltam (sem legado).
+  4) Ator com marcação antiga — continua Estudante.
+  5) Desligar a regra de mundo — efeito some nas duas fichas.
+
+## v2.79.0 — faixa Estudante/Recuperação fora da ficha
+
+Teste primeiro (`test-v2790.mjs`: 6 falhas antes, 9/9 depois;
+regressão v2.78.0 só falha na versão antiga esperada).
+Causa confirmada: a faixa do print era o rodapé deliberado da
+Principal desde a v2.40.4 (`.principal-criacao`/`.rodape-faixa`
+em `principal.hbs`, alimentado por `_prepararCriacao`).
+
+- Rodapé removido inteiro: checkbox **Estudante da Academia**,
+  texto de **recuperação natural** e botões de **Recuperação
+  Acelerada** (quando a regra opcional estava ligada).
+- Contexto, ação/handler e CSS mortos da faixa fora.
+- Regra/dado do Estudante, `descansar()` e o método de
+  recuperação do ator intactos — só a faixa sai da ficha.
+  Módulo 1.5.0. **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Abrir ficha, aba Principal — sem faixa
+  no rodapé. 2) Ligar Recuperação Acelerada nas regras — faixa
+  não volta. 3) Ator marcado Estudante — derivados iguais.
+  4) Descansar pelo HUD — recupera como antes. 5) Trocar de
+  aba e voltar — Principal sem buraco/erro.
+
+## v2.78.0 — Velocista/Dano Extra/Mobilidade aplicados + modos de manobra 1+1
+
+Teste primeiro (`test-v2780.mjs`: 9 falhas antes, 10/10 depois).
+Causa confirmada (auditoria de passivas): Velocista, Dano Extra e
+Mobilidade +3 eram calculados em `bonusAptidoes()`/
+`habilidadeEfetiva({oportuno})` sem nenhum consumidor — o número
+exibido/aplicado não mudava; e os modos de manobra podiam ficar
+todos ativos ao mesmo tempo.
+
+- **Velocista** (LB p. 58–60) no deslocamento derivado: sem
+  armadura ou armadura leve dobra a Agilidade (Agi 3 → 13 m);
+  acelerado/super acelerado, +10 m em vez de dobrar; armadura
+  pesada vestida anula. Tamanho/Resiliência somam como antes.
+- **Dano Extra** (LB p. 58–60) soma na base do ataque na
+  categoria escolhida (ou desarmado): +1, +1 a cada 2 de CC/CD
+  acima de 18; só ataques com dano de arma (sem poder, sem
+  manobra especial); cumulativo com Hachimon. Dano Extra
+  Automático vale p/ qualquer categoria.
+- **Mobilidade** (LB p. 58–60): +3 de Esquiva contra ataque
+  oportuno entra na Dif de defesa do alvo do oportuno.
+- **Modos de manobra** (pedido Ricardo): só **um defensivo**
+  (Combate Defensivo) e **um ofensivo** (Ataque Poderoso ou
+  Golpe Atemi) por vez — ativar um desliga o outro da classe;
+  estado legado com os dois ofensivos aplica um só e consome
+  os dois. Módulo 1.5.0. **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Ator com Velocista Agi 3 sem armadura —
+  deslocamento 13 m; vestir pesada — volta a 12 m. 2) Marcar
+  Acelerado — 22 m. 3) Dano Extra categoria leves, CC 20, atacar
+  com arma leve — base +2 e nota no chat; arma pesada — sem
+  bônus. 4) Alvo com Mobilidade sofrendo oportuno — Dif +3.
+  5) Ativar Ataque Poderoso e depois Golpe Atemi — só o Atemi
+  fica ativo; Combate Defensivo pode coexistir com ele.
+
+## v2.77.0 — botão variante B · Tinta e lacre
+
+Teste primeiro (`test-v2770.mjs`: 0/10 antes, 10/10 depois).
+Causa: bloco v2.73.0 mantinha tile claro pergaminho de canto
+uniforme; a prévia B aprovada (`previa-botao-padrao.html`)
+nunca tinha entrado no sistema.
+
+- Tiles de ação do HUD escuros (tinta), canto assimétrico
+  `3px 16px`, filete de lacre vermelho no topo, hover sobe
+  com lacre claro, ativo vermelho cheio com filete dourado,
+  estrela/custo no mesmo material, abas idem.
+- Foco visível dourado, desabilitado cinza, reduced-motion e
+  forced-colors da prévia. Só visual — grade, custo, modos
+  toggle e mecânicas intactos. Módulo 1.5.0.
+  **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Abrir HUD — tiles escuros lado a
+  lado. 2) Hover — sobe, filete clareia. 3) Ativar modo —
+  vermelho cheio; apertar de novo desativa. 4) Tab pelo
+  teclado — foco dourado visível. 5) Trocar de aba — aba
+  ativa vermelha, resto tinta.
+
+## v2.76.0 — compêndio compacto: um item por poder (módulo v1.5.0)
+
+Teste primeiro (`test-v2760.mjs`: 28 falhas antes, 38/38 depois).
+Causa pesquisada: os geradores emitiam um documento por efeito
+(74 efeitos comuns + 176 técnicas restritas) além do item do
+poder/container, embora a escolha já vivesse no item
+(`efeitosEscolhidos`, dropdown v2.64.2).
+
+- **Um item por poder/container** no compêndio: packs
+  `poderes-*` com 1 item cada (Doton só Doton), Magen 1 item,
+  containers de clã/hijutsu sem técnicas soltas. Total
+  **641 → 391 entradas** em 28 packs.
+- O item guarda **`system.efeitosCatalogo`**: efeitos que podem
+  ser pegos e o funcionamento deles (nível, ação, alcance,
+  duração, custo, descrição, evoluções, pré-requisito,
+  resistência, fonte). Elementais guardam também os efeitos de
+  Ninpou disponíveis (LB p. 91–92).
+- Edição escolhe do catálogo embutido pelas regras do livro:
+  1 efeito por nível (LB p. 92), dropdown exclui já pego e
+  pré-requisito não atendido; técnicas ganhas por nível
+  (Rasengan) derivadas. Item legado sem catálogo cai p/ o
+  catálogo em código; efeitos já no ator intactos.
+- Regenerar: ordem do compêndio + `compactar-poderes-v150.mjs`
+  depois de achatar, antes de compilar LevelDB (idempotente).
+  **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Abrir pack Doton — só o item Doton.
+  2) Arrastar Doton p/ o ator e editar — dropdown de efeitos
+  por nível, sem repetir nem acima do nível. 3) Subir nível —
+  nova vaga de efeito. 4) Abrir pack de hijutsus — containers
+  e aptidões, sem técnica solta; editar container escolhe
+  efeitos. 5) HUD — efeitos escolhidos rolam como antes.
+
+## v2.75.1 — paleta de condições só do sistema
+
+Teste primeiro (`test-v2751.mjs`: 5 falhas antes, depois OK).
+Causa pesquisada: o sistema só **adicionava** as condições
+`sns-*` em `CONFIG.statusEffects` e mantinha a paleta do
+núcleo ("paleta do núcleo fica") — por isso o Token HUD do
+print vinha cheio de ícones que não são do sistema. Foundry
+v14: `statusEffects` é Proxy indexado por id e remover é
+`delete` por id (atribuir array inteiro é deprecado);
+`specialStatusEffects` apontaria para id removido.
+
+- Paleta do Token HUD só com as **28 condições do sistema**
+  (`sns-*`, LB p. 275–278): remove núcleo e módulo que
+  registrou condição própria (limpeza no `init`, antes de
+  registrar as `sns-*`, e de novo no `ready`).
+- `DEFEATED` (botão de derrotado do combat tracker, "dead"
+  do núcleo) reaponta para **Morrendo** (`sns-morrendo`), a
+  condição do sistema mais próxima; `INVISIBLE` e qualquer
+  outro especial sem equivalente no sistema saem (esconder
+  token é visibilidade do núcleo, separada da paleta).
+- Condição já aplicada em ator não é apagada — só some da
+  paleta para aplicar de novo. HUD/ficha de condições,
+  Sangrando e mecânicas intactos. Módulo 1.4.0.
+  **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Recarregar o mundo (F5) e abrir o
+  Token HUD > condições — só ícones do sistema, sem os do
+  núcleo do print. 2) Alternar Caído/Sangrando pelo Token
+  HUD — aplica/remove e ícone aparece no token. 3) HUD de
+  combate > Condições — lista e toggle como antes.
+  4) Combat tracker — marcar derrotado aplica Morrendo.
+  5) Token escondido (olho do Token HUD) — segue escondendo.
+
+## v2.75.0 — aba Livre fora do HUD
+
+Teste primeiro (`test-v2750.mjs`: 7 falhas antes, 13/13 depois).
+Causa pesquisada: a aba nascia de `ABAS_HUD` e a grade CSS
+`.hud-abas` era `repeat(7)`. Só tirar do `ABAS_HUD` orfanaria
+botões de custo só livre (Diligente refazer iniciativa,
+Recarga Rápida, desconectar fios): a classificação devolvia
+"livre", nenhuma aba casava e eles sumiam do painel.
+
+- Aba **Livre** fora: 6 abas (Padrão / Movimento / Parcial /
+  Completa / Equipamentos / Modos), grade de abas em 6
+  colunas. Técnicas livres eram Kinobori/Tadayou (já fora do
+  HUD) e aptidões de uso livre vivem em Modos.
+- Botão de custo só livre cai na aba **Padrão**, sem sumir;
+  custo/selo "Livre" e mecânica intactos.
+- Mantidos: base 1100x240 expande p/ cima, esquerda sem
+  barras/sem rolar, lados alinhados, modos toggle, sem
+  contar ações, sem lembretes, Ataque Furtivo fora.
+  Módulo 1.4.0. **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Abrir HUD — 6 abas, sem Livre.
+  2) Padrão — Diligente/Recarga Rápida (se tiver) aparecem.
+  3) Busca "recarga" — acha normalmente. 4) Modos —
+  Combate Defensivo/Ataque Poderoso/Golpe Atemi seguem lá.
+  5) Trocar de aba — grade alinhada, sem buraco da Livre.
+
+## v2.74.0 — aba Equipamentos separada: Armas / Utilitários / Consumíveis
+
+Teste primeiro (`test-v2740.mjs`: 12 falhas antes, 15/15 depois).
+Causa pesquisada: o contexto da aba só tinha `armasEquipaveis`
+(= ataques por arma) e o template era uma lista única;
+utilitários (`ferramentaId`) só viviam na parte ferramentas
+(aba de ação) e consumíveis (seção "itens" da ficha) não
+entravam no HUD. Título de grupo novo ainda nasceria
+invisível pela regra v2.72.0 (sem separações, h2/h3 ocultos).
+
+- Aba **Equipamentos** em 3 grupos rotulados, mesma
+  classificação da ficha: **Armas** (equipa/desequipa,
+  toggle), **Utilitários** (ferramentas shinobi, usa pelo
+  fluxo existente com quantidade/ação; quantidade 0
+  desabilita) e **Consumíveis** (itens genéricos, clique
+  abre a ficha do item — sem automação inventada).
+- Grupo vazio some; título visível só nesta aba, itens
+  lado a lado na grade do painel. Armaduras/munições fora
+  (só os 3 grupos pedidos).
+- Mantidos: base 1100x240 expande p/ cima, esquerda sem
+  barras/sem rolar, lados alinhados, modos toggle, sem
+  contar ações, sem lembretes, Ataque Furtivo fora.
+  Módulo 1.4.0. **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Abrir HUD > Equipamentos — grupos
+  Armas/Utilitários/Consumíveis rotulados. 2) Arma —
+  clicar equipa (✓), clicar de novo desequipa. 3) Utilitário
+  (ex.: Bomba de Fumaça) — usar consome quantidade e a aba
+  atualiza. 4) Consumível — clique abre a ficha do item.
+  5) Personagem sem um grupo — grupo some, sem título órfão.
+
+## v2.73.0 — design do HUD como na imagem de referência
+
+Teste primeiro (`test-v2730.mjs`: 15 falhas antes, 17/17 depois).
+Referência: `HUD_de_Combate_Shinobi_no_Sho.png` (Ricardo).
+Causa pesquisada: visual vigente era o bloco v2.65.0 (botões
+brancos retos, bege chapado) e o painel era grade de seções
+(ataques largura inteira, manobras em meia largura) — ações de
+seções diferentes nunca ficavam lado a lado.
+
+- Pergaminho quente, cabeçalho marrom escuro, esquerda em
+  cartões (retrato/nome/NC, VIT/CHAKRA com ícone, atributos e
+  sociais em cartões, deslocamento, Condições vermelhas).
+- Ações **lado a lado** em tiles com ícone na grade única
+  achatada (`display:contents`; Desarmado/Agarrar/Atropelar…),
+  custo em selo vermelho, busca + abas embaixo, aba ativa
+  vermelha. Sem Flanqueando no HUD.
+- Mantidos: base 1100x240 expande p/ cima, esquerda sem
+  barras/sem rolar, lados alinhados, sem separações, modos
+  toggle, sem contar ações, sem lembretes, Ataque Furtivo
+  fora. Módulo 1.4.0. **Local, sem publicar** (pedido Ricardo).
+
+- Teste em 5 passos: 1) Abrir HUD — pergaminho/cabeçalho
+  marrom como na imagem. 2) Padrão — Desarmado, Fintar,
+  Agarrar, Atropelar lado a lado em tiles. 3) Esquerda —
+  cartões VIT/CHAKRA/atributos/sociais. 4) Busca/aba —
+  filtrar e trocar de aba sem quebrar a grade. 5) Favoritar
+  e modo toggle — estrela colada, 2ª vez desliga.
+
+## v2.72.2 — largura do HUD como no print
+
+Teste primeiro (`test-v2722.mjs`: 6+2 falhas antes, 10/10 depois).
+Print medido: 1107x296 px, esquerda ~33% / direita ~67%.
+Causa pesquisada: largura base fixa em 840 em dois lugares —
+`DEFAULT_OPTIONS.position.width` (estilo inline do Foundry) e
+CSS `.hud-layout-compacto{width:840px}` — fechar/abrir voltava
+a 840, mais estreito que o print.
+
+- **Flanqueando fora do HUD** (caixa manual removida;
+  detecção automática pela posição dos tokens fica).
+- Base agora **1100x240** nos dois lugares (concordando);
+  teto `96vw` mantido p/ tela menor não estourar.
+- Mantidos: expande p/ cima, esquerda sem barras/sem rolar,
+  lados alinhados, sem separações, modos toggle, sem contar
+  ações, sem lembretes, Ataque Furtivo fora. Módulo 1.4.0.
+
+- Teste em 5 passos: 1) Abrir HUD — largura ~1100 como no
+  print. 2) Fechar e reabrir — volta em 1100, não 840.
+  3) Abrir aba — expande p/ cima mantendo a largura.
+  4) Manobras especiais — lado a lado. 5) Estreitar a tela/
+  janela — não estoura (96vw).
+
 ## v2.72.1 — manobras especiais lado a lado
 
 Teste primeiro (`test-v2721.mjs`: 4 falhas antes, 6/6 depois).

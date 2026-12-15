@@ -155,12 +155,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "shinobi-combat-hud",
     classes: ["shinobi-no-sho", "combat-hud"],
-    position: { width: 840, height: 240, top: 100, left: 100 },
+    position: { width: 1100, height: 240, top: 100, left: 100 },
     window: { title: "SHINOBI.Hud.Titulo", resizable: true, minimizable: true },
     actions: {
       atacarCC: CombatHud.#onAtacarCC,
       atacarArma: CombatHud.#onAtacarArma,
       equiparArmaHud: CombatHud.#onEquiparArmaHud,
+      abrirItemHud: CombatHud.#onAbrirItemHud,
       atacarCD: CombatHud.#onAtacarCD,
       defenderEsquiva: CombatHud.#onDefenderEsquiva,
       abrirJinchuuriki: CombatHud.#onAbrirJinchuuriki,
@@ -494,11 +495,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * ação numa linha + Modos. Sem Favoritos/Rolagens/Condições/
    * Aptidões como aba: favorito sobe p/ o topo da aba dele,
    * rolagens vivem nos atributos clicáveis da info, condições
-   * ativas são informação e aptidão entra pelo custo dela. */
+   * ativas são informação e aptidão entra pelo custo dela.
+   * v2.75.0 — aba Livre fora (pedido Ricardo: técnicas livres
+   * eram Kinobori/Tadayou, já fora do HUD; aptidões de uso
+   * livre vivem em Modos). Botão de custo só livre cai na
+   * Padrão (abaDoBotaoHud), sem sumir do painel. */
   static ABAS_HUD = [
     { id: "padrao", nome: "Padrão" }, { id: "movimento", nome: "Movimento" },
     { id: "parcial", nome: "Parcial" }, { id: "completa", nome: "Completa" },
-    { id: "equipamentos", nome: "Equipamentos" }, { id: "livre", nome: "Livre" },
+    { id: "equipamentos", nome: "Equipamentos" },
     { id: "modos", nome: "Modos" }
   ];
 
@@ -513,14 +518,19 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (secao === "hud-modos" || ["modo", "lutarDefensiva", "defesaTotal",
       "modoInvestida", "cancelarInvestida",
       "abrirJinchuuriki", "ataquePesado"].includes(acao)) return "modos";
-    if (acao === "refazerIniciativa") return "livre";
+    // v2.75.0 — sem aba Livre: custo só livre (Diligente,
+    // Recarga Rápida, desconectar fios) cai na Padrão p/ não
+    // orfanar o botão; custo/selo Livre intactos.
+    if (acao === "refazerIniciativa") return "padrao";
     // v2.71.0 — defesas de reacao fora do HUD: vivem no cartao de
     // chat do fluxo ataque-vs-defesa (Evadir/Antecipar incluidos).
     if (["defenderEsquiva", "defenderBloqueio", "defenderAntecipar",
       "defenderEsquivaRisco", "usarKawarimi", "evadir"].includes(acao)) return null;
     if (secao === "hud-equipamentos" || acao === "equiparArmaHud") return "equipamentos";
-    if (GRUPOS_ACAO.some((g) => g.id === dataset.acao)) return dataset.acao;
-    if (custos.length) return custos[0];
+    if (GRUPOS_ACAO.some((g) => g.id === dataset.acao)) {
+      return dataset.acao === "livre" ? "padrao" : dataset.acao;
+    }
+    if (custos.length) return custos[0] === "livre" ? "padrao" : custos[0];
     return "padrao";
   }
 
@@ -2172,7 +2182,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** v2.70.0 — Expande para cima (referencia Argon: barra embaixo,
       bandeja abre p/ cima): base inferior fixa, topo sobe ao abrir
-      aba e volta ao fechar. Base 840x240 minimizada.
+      aba e volta ao fechar. Base 1100x240 minimizada (v2.72.2: largura do print).
       v2.70.1 — causa do "nao expande" ao vivo: _onRender roda com
       rendered=false e antes de o nucleo posicionar a janela
       (pesquisa-janela-v14.md), entao o guard !rendered descartava a
@@ -2949,6 +2959,24 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         cc: !!actor.ehArmaCorpoACorpo?.(i), cd: !!actor.ehArmaDistancia?.(i),
         danoArma: i.system?.danoArma ?? 0 }));
     context.armasEquipaveis = context.ataquesArmas;
+    // v2.74.0 — Aba Equipamentos separada em Armas / Utilitarios /
+    // Consumiveis (pedido Ricardo), mesma classificacao da ficha:
+    // utilitario = ferramentaId (Ferramentas Shinobi Utilitarias,
+    // GAS p. 59-60); consumivel = secao "itens" do
+    // secaoEquipamento (grupo Consumiveis da ficha, v2.29.0).
+    // Armaduras/municoes ficam fora (so os 3 grupos pedidos).
+    context.utilitariosHud = typeof actor?.ferramentas === "function"
+      ? actor.ferramentas().map((item) => ({
+        id: item.id, name: item.name,
+        quantidade: item.system?.quantidade ?? 0,
+        acao: typeof actor.acaoEfetivaFerramenta === "function"
+          ? actor.acaoEfetivaFerramenta(item) : ""
+      })) : [];
+    context.consumiveisHud = [...(actor?.items ?? [])]
+      .filter((i) => i.type === "equipamento"
+        && typeof actor.secaoEquipamento === "function"
+        && actor.secaoEquipamento(i) === "itens")
+      .map((i) => ({ id: i.id, name: i.name, quantidade: i.system?.quantidade ?? 0 }));
     }
     if (querParte("kuchiyose")) {
     // v1.6.0 — Kuchiyose (LB p. 224–232): só o uso em combate — espécie,
@@ -3093,10 +3121,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const grupo = grupoAcaoDeTexto(f.acao);
       f.vetado = this.modoInvestida ? vetoInvestida({ tipo: "manobra", id: "ferramenta", grupos: [grupo] }, flagsAptidoes) : null;
     }
-    // Flanqueado: detecção automática pela posição dos tokens
-    // (LB p. 263; GAS p. 98) — a caixa manual continua como override.
     if (querParte("ataques")) {
-    context.flanqueado = this._detectarFlanqueamento();
     // Camuflagem em névoa (LB p. 273): detecção da região + teste de
     // localização (LB p. 41) + dado de erro no ataque.
     context.camuflagemAlvo = this._detectarCamuflagem();
@@ -3420,6 +3445,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this.render({ parts: ["equipamentos", "ataques", "manobras"] });
   }
 
+  /** v2.74.0 — Consumivel da aba Equipamentos: sem automacao de
+   * uso (o livro nao define efeito generico) — clique abre a
+   * ficha do item, onde quantidade/descricao vivem. */
+  static async #onAbrirItemHud(event, target) {
+    const item = this.actor?.items.get(target.dataset.itemId ?? "");
+    item?.sheet?.render({ force: true });
+  }
+
   static async #onAtacarCC() {
     const actor = this.actor;
     if (!actor) return;
@@ -3431,7 +3464,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // posição dos tokens; a caixa manual (parte "ataques") continua
     // como override — marcar a caixa quando o mestre confirmar.
     const detec = this._detectarFlanqueamento();
-    const flanqueando = detec.flanqueado || !!this.element?.querySelector("[data-flanqueando]")?.checked;
+    const flanqueando = detec.flanqueado; // v2.72.2 sem caixa no HUD: so deteccao automatica
     const difAlvo = difBase === null ? null : difBase - (flanqueando ? 1 : 0);
     const arma = typeof actor.armaCorpoACorpoEquipada === "function" ? actor.armaCorpoACorpoEquipada() : null;
     // v2.20.0 — Desarmado: a forma em uso (básica com Punho de Ferro,
@@ -4107,7 +4140,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const comoMovimento = target.dataset.comoMovimento === "true";
     const res = await actor.rollUsarFerramenta(item, { comoMovimento });
     if (res && res.acao === "Movimento" && comoMovimento) this.utilitaristaUsado = true;
-    this.render({ parts: ["ferramentas"] });
+    // v2.74.0 — utilitario tambem vive na aba Equipamentos:
+    // re-renderiza as duas partes p/ quantidade nao ficar velha.
+    this.render({ parts: ["ferramentas", "equipamentos"] });
   }
 
   /* --- v1.4.0 — Manobras Avaliar/Auxiliar + Criar Arma/Kousen --- */
@@ -4210,7 +4245,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       : (tamanhoIdPorNome(this.actor?.system?.tamanho ?? "") ?? "medio");
     return {
       armaId: this.actor?.armaCorpoACorpoEquipada?.()?.id ?? "", // v2.71.0 arma equipada, sem select
-      flanqueando: !!el?.querySelector("[data-flanqueando]")?.checked,
+      flanqueando: this._detectarFlanqueamento().flanqueado, // v2.72.2 sem caixa no HUD
       tamanhoAlvo: alvoTamanhoId
         ? Math.max(0, indiceTamanho(alvoTamanhoId) - indiceTamanho(meuTamanhoId)) : 0,
       defesaAlvo: "esquiva" // v2.71.0 defesa escolhida no cartao de chat

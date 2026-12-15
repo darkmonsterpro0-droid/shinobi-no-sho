@@ -155,33 +155,4 @@
       </div>
     </div>
 
-    {{!-- v2.40.4 — Rodapé mínimo da Principal (pedidos do usuário):
-      a validação da criação e o texto de evolução saíram da ficha
-      (a lógica de validarCriacao() continua no ator e os avisos de
-      arrastar/pré-requisito continuam nos seus momentos); Tamanho e
-      Dureza (manual) foram para o cabeçalho sempre visível; o
-      checkbox Sensor saiu (sensor deriva da aptidão Sensor — visões
-      extras são incremento futuro). Fica só o funcional compacto:
-      Estudante da Academia e recuperação.
-      v2.40.5 — Estudante é regra de mundo selecionada pelo mestre
-      (ligada por padrão): desligada, o checkbox some. O EXP saiu
-      daqui para o chip do cabeçalho sempre visível (só o mestre
-      modifica). --}}
-    <div class="principal-criacao">
-      <div class="campo-linha rodape-faixa">
-        {{#if estudanteAtiva}}
-        <label title="{{localize "SHINOBI.Criacao.EstudanteAcademia"}}">
-          <input name="system.criacao.estudanteAcademia" {{#if @root.modoJogar}}disabled{{/if}} type="checkbox" {{checked system.criacao.estudanteAcademia}} />
-          {{localize "SHINOBI.Criacao.EstudanteAcademiaCurto"}}
-        </label>
-        {{/if}}
-        <span class="recuperacao-natural">{{localize "SHINOBI.RecuperacaoNatural"}}: <strong>+{{recuperacaoNatural.vitalidade}} {{localize "SHINOBI.Vitalidade"}}</strong> · <strong>+{{recuperacaoNatural.chakra}} {{localize "SHINOBI.Chakra"}}</strong></span>
-        {{#if recuperacaoAtiva}}
-        <span class="recuperacao-acelerada"><strong>{{localize "SHINOBI.Config.RecuperacaoAcelerada"}}</strong>
-        {{#each opcoesRecuperacao as |o|}}
-        <button type="button" data-action="recuperacaoAcelerada" data-opcao="{{o.opcao}}" title="{{o.descricao}} — +{{o.vitalidade}} {{localize "SHINOBI.Vitalidade"}}, +{{o.chakra}} {{localize "SHINOBI.Chakra"}}">{{localize "SHINOBI.Config.RecuperacaoOpcao"}} {{o.opcao}} (+{{o.vitalidade}}/{{o.chakra}})</button>
-        {{/each}}</span>
-        {{/if}}
-      </div>
-    </div>
   </section>

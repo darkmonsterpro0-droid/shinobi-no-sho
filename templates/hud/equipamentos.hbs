@@ -1,9 +1,29 @@
 {{!-- v2.71.0 — aba Equipamentos (no lugar de Reacao): equipar so o que o sistema precisa saber — armas (dano etc.). Sacar vira equipar aqui. --}}
+{{!-- v2.74.0 — separada em Armas / Utilitarios / Consumiveis (pedido Ricardo), mesma classificacao da ficha: arma equipa (toggle), utilitario usa pelo fluxo de ferramenta, consumivel abre a ficha do item. Grupo vazio some. --}}
 <section class="hud-equipamentos" aria-label="Equipamentos">
   <h2>Equipamentos</h2>
+  {{#if armasEquipaveis.length}}
+  <h3 class="hud-equip-grupo">Armas</h3>
   <div class="hud-basicas">
     {{#each armasEquipaveis as |a|}}
     <button type="button" data-action="equiparArmaHud" data-arma-id="{{a.id}}" aria-pressed="{{#if a.equipada}}true{{else}}false{{/if}}">{{a.name}}{{#if a.cc}} (CC){{/if}}{{#if a.cd}} (CD){{/if}} · Dano +{{a.danoArma}}{{#if a.equipada}} ✓{{/if}}</button>
     {{/each}}
   </div>
+  {{/if}}
+  {{#if utilitariosHud.length}}
+  <h3 class="hud-equip-grupo">Utilitários</h3>
+  <div class="hud-basicas">
+    {{#each utilitariosHud as |u|}}
+    <button type="button" data-action="usarFerramenta" data-item-id="{{u.id}}" data-custo-acao="{{u.acao}}" data-saldo="{{u.quantidade}}" {{#unless u.quantidade}}disabled{{/unless}}>{{u.name}} × {{u.quantidade}}{{#if u.acao}} · {{u.acao}}{{/if}}</button>
+    {{/each}}
+  </div>
+  {{/if}}
+  {{#if consumiveisHud.length}}
+  <h3 class="hud-equip-grupo">Consumíveis</h3>
+  <div class="hud-basicas">
+    {{#each consumiveisHud as |c|}}
+    <button type="button" data-action="abrirItemHud" data-item-id="{{c.id}}">{{c.name}} × {{c.quantidade}}</button>
+    {{/each}}
+  </div>
+  {{/if}}
 </section>

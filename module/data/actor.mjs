@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, hijutsuIdPorNome, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, hijutsuIdPorNome, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, deslocamentoComVelocista, armaduraLbPorNome } from "../config.mjs";
 
 const fields = foundry.data.fields;
 
@@ -420,7 +420,16 @@ export class ShinobiData extends BaseActorData {
     // guardada no ator não é apagada, só deixa de ter efeito aqui e
     // o checkbox some da ficha. Sem game.settings (testes), o
     // fallback é ligado — mesmo padrão do registro.
-    const estudante = (this.criacao?.estudanteAcademia ?? false)
+    // v2.80.0 — o Estudante virou TIPO DE FICHA (Sheet
+    // Configuration > Ficha de Estudante da Academia): o núcleo
+    // grava a escolha em flags.core.sheetClass
+    // ("shinobi-no-sho.EstudanteAcademiaSheet") e o derivado lê
+    // daqui, sem checkbox (faixa fora na v2.79.0). A marcação
+    // legada criacao.estudanteAcademia continua valendo p/ atores
+    // antigos; a regra de mundo continua sendo o gate.
+    const fichaEstudante = (this.parent?.flags?.core?.sheetClass ?? "")
+      .endsWith("EstudanteAcademiaSheet");
+    const estudante = (fichaEstudante || (this.criacao?.estudanteAcademia ?? false))
       && opcaoMundo("estudanteAcademia", cfg.estudanteAcademia ?? true) !== false;
     // v1.9.0 — Configurações: PP por NC (2 padrão, LB p. 31; 3, GAS
     // p. 88–89; 4, planilha, aba CONFIGURAÇÕES) e +4 PP com as
@@ -682,7 +691,23 @@ export class ShinobiData extends BaseActorData {
     // o modificador não pode reduzir a movimentação a menos de 1 m) e
     // sem a penalidade da Resiliência quando o Modo Chou está ativo
     // (LB p. 154: "deixa de sofrer as penalidades da Resiliência").
-    const deslocamento = Math.max(1, 10 + Math.ceil(agiDeslocamento / 2) + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0));
+    // v2.78.0 — Velocista (LB p. 58–60) entra no deslocamento
+    // derivado (antes bonusAptidoes calculava e ninguém lia — o
+    // número exibido não mudava): sem armadura/armadura leve
+    // dobra a Agilidade; acelerado/super acelerado +10 m em vez
+    // disso; armadura pesada vestida anula.
+    const armaduraVestida = itensAtor.find((i) => i.type === "equipamento" && i.system?.vestida
+      && ((i.system?.tipo ?? "").toLowerCase() === "armadura" || (i.system?.categoria ?? "").toLowerCase().startsWith("armadura"))) ?? null;
+    const armaduraPesada = !!armaduraVestida && (armaduraLbPorNome(armaduraVestida.name)?.tipo === "Pesada"
+      || (armaduraVestida.system?.categoria ?? "").toLowerCase().includes("pesada")
+      || armaduraVestida.name === "Armadura de Batalha Samurai");
+    const deslocamentoBase = deslocamentoComVelocista({
+      agi: agiDeslocamento,
+      velocista: temAptidaoId(itensAtor, "velocista"),
+      acelerado: !!portaoAberto || statusesCondicao.has("sns-acelerado") || statusesCondicao.has("sns-superAcelerado"),
+      armaduraPesada
+    });
+    const deslocamento = Math.max(1, deslocamentoBase + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0));
     this.derivados = {
       deslocamento,
       // v2.59.0 — Diligente (+3) entra no bônus derivado: tracker,

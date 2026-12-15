@@ -70,8 +70,7 @@ import {
   RECURSOS_ESPECIAIS, limitePoderPericia,
   EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome,
   ACOES_SOCIAIS_YIN_YANG,
-  OPCOES_RECUPERACAO_ACELERADA, recuperacaoAceleradaValores,
-  compendioDisponivel, patentePorNC, normalizarBusca, correspondeBusca, opcaoMundo,
+  compendioDisponivel, patentePorNC, normalizarBusca, correspondeBusca,
   escolhaAptidaoGenerica, resolverEscolhaAptidao, efeitoClaHijutsuVisivel, posseClaHijutsu, idAptidaoItem,
   claIdPorNome, claIdDoAtor, avisoOrigemRestrita, claNomeDoAtor, idHijutsuItem, poderIdConhecido, efeitoIdConhecido, basicoIdConhecido, hijutsuIdConhecido, idBasicoItem,
 } from "../config.mjs";
@@ -168,8 +167,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       evoluirPorExp: ShinobiSheet.#onEvoluirPorExp,
       // v2.26.2 — o botão "Subir NC" saiu (só o mestre edita o NC,
       // digitando o número); editarPoder abre o diálogo do poder.
-      editarPoder: ShinobiSheet.#onEditarPoder,
-      recuperacaoAcelerada: ShinobiSheet.#onRecuperacaoAcelerada
+      editarPoder: ShinobiSheet.#onEditarPoder
     },
     form: { handler: ShinobiSheet.#onSubmit, submitOnChange: true }
   };
@@ -1079,6 +1077,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.expAtiva = typeof this.actor.opcaoAtiva === "function"
       ? this.actor.opcaoAtiva("experienciaOpcional") : !!cfgHeader.experienciaOpcional;
     context.ppPorNC = typeof this.actor.ppPorNC === "function" ? this.actor.ppPorNC() : 2;
+    // v2.81.0 — Dígitos do carimbo de NC como imagens separadas.
+    context.ncDigitos = String(sys.nivel ?? 4).replace(/\D/g, "").split("");
     context.patentePlaceholder = patentePorNC(sys.nivel ?? 4);
     // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
     context.mostrarToken = this._mostrarToken;
@@ -1128,47 +1128,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.deslocamento = sys.derivados?.marionete?.deslocamento ?? sys.derivados?.deslocamento ?? null;
     // v2.26.2 — pctRecursoExtra saiu com o recurso extra genérico.
     // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
-  }
-
-  /** v2.40.3/v2.40.4 — Rodapé mínimo da Principal: Estudante da
-   * Academia (só com a regra de mundo ligada — v2.40.5) e
-   * recuperação. O EXP saiu daqui para o cabeçalho sempre visível
-   * (v2.40.5, ver _prepararHeader). A validação da criação e o
-   * texto de evolução saíram da ficha a pedido do usuário ("as
-   * condições para a ficha estar certa não precisam estar 100% na
-   * ficha") — a lógica de validarCriacao() continua no ator e os
-   * avisos de arrastar do compêndio/pré-requisitos continuam nos
-   * seus momentos; a linha de pontos restantes da Principal
-   * continua. */
-  _prepararCriacao(context) {
-    const sys = this.actor.system;
-    const cfg = sys.configuracoes ?? {};
-    // v2.40.5 — Estudante da Academia é regra selecionada pelo
-    // mestre em configurações de mundo (ligada por padrão, como era
-    // sem opção até a v2.40.4): desligada, o checkbox some do
-    // rodapé e a marcação guardada deixa de ter efeito nos
-    // derivados (data/actor.mjs). Ligada, a marcação por ator
-    // continua editável aqui, compacta, como antes.
-    context.estudanteAtiva = opcaoMundo("estudanteAcademia", cfg.estudanteAcademia ?? true) !== false;
-    context.expAtiva = typeof this.actor.opcaoAtiva === "function"
-      ? this.actor.opcaoAtiva("experienciaOpcional") : !!cfg.experienciaOpcional;
-    context.opcoesRecuperacao = OPCOES_RECUPERACAO_ACELERADA.map((o) => {
-      const v = recuperacaoAceleradaValores(sys.nivel ?? 4, sys.atributos?.vig?.valor ?? 0, sys.atributos?.esp?.valor ?? 0, o.opcao);
-      return { ...o, vitalidade: v?.vitalidade ?? 0, chakra: v?.chakra ?? 0 };
-    });
-    context.recuperacaoAtiva = typeof this.actor.opcaoAtiva === "function"
-      ? this.actor.opcaoAtiva("recuperacaoAcelerada") : !!cfg.recuperacaoAcelerada;
-    // v2.40.4 — Recuperação natural sempre visível na faixa do
-    // rodapé (o reteste não achou "recupera" na Principal: a
-    // Recuperação Acelerada é regra opcional, GAS p. 98, e só
-    // aparece com a opção ligada — igual antes da v2.40.3, na aba
-    // Identidade). A natural é regra de todos: noite ≥ 8 h
-    // recupera Vitalidade 10 + 2× Vigor e Chakra 5 + 2× Espírito
-    // (LB p. 259–260, mesma conta de descansar() em documents.mjs).
-    context.recuperacaoNatural = {
-      vitalidade: 10 + 2 * (sys.atributos?.vig?.valor ?? 0),
-      chakra: 5 + 2 * (sys.atributos?.esp?.valor ?? 0)
-    };
   }
 
   /** Aba Principal: Atributos, Habilidades, Perícias e Sociais
@@ -1260,7 +1219,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // aparece para quem distribui, e uma nota curta explica o
     // desenho em vez de mostrar 0/0 como se fosse erro.
     context.mostrarPontosCriacao = !context.eInvocacao && !context.eMarionete && !!context.resumoCriacao;
-    this._prepararCriacao(context);
   }
 
   /** Aba Poderes: grupos por poder, clã/hijutsu, validações e PP. */
@@ -1898,16 +1856,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await abrirDialogoEditarPoder(this.actor, target.dataset.poderId ?? "");
   }
 
-  /** v1.9.0 — Recuperação Acelerada (GAS p. 98): aplica a opção
-   * escolhida (1, 2 ou 3) — o narrador declara a opção a cada troca
-   * de cena. O método do Actor avisa se o toggle estiver desligado. */
-  static async #onRecuperacaoAcelerada(event, target) {
-    const opcao = parseInt(target.dataset.opcao, 10) || 0;
-    if (typeof this.actor.aplicarRecuperacaoAcelerada === "function") {
-      await this.actor.aplicarRecuperacaoAcelerada(opcao);
-    }
-  }
-
   static async #onSubmit(event, form, formData) {
     const dados = { ...formData.object };
     // v1.6.0 — a escolha da aba Kuchiyose é transitória (não é dado da
@@ -2166,3 +2114,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return resultado;
   }
 }
+
+/**
+ * v2.80.0 — Ficha de Estudante da Academia como TIPO DE FICHA
+ * diferente (pedido Ricardo com print do Sheet Configuration: só
+ * existia "Ficha de Shinobi" no dropdown). Mesma ficha, sem
+ * checkbox (a faixa saiu na v2.79.0): escolher este tipo na
+ * configuração da ficha liga a regra do Estudante (LB p. 28 —
+ * pontuação de Genin, sem pontos de poder). Quem lê a escolha é o
+ * derivado (`flags.core.sheetClass`, gravado pelo núcleo ao salvar
+ * o Sheet Configuration); voltar p/ Ficha de Shinobi desliga,
+ * salvo marcação legada `criacao.estudanteAcademia` antiga.
+ */
+export class EstudanteAcademiaSheet extends ShinobiSheet {}

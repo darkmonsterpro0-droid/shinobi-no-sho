@@ -14,7 +14,6 @@
       {{#if a.cd}}<button type="button" class="hud-ataque-principal" data-action="atacarArma" data-arma-id="{{a.id}}" data-modo="cd" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{a.name}} (CD) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>{{/if}}
     {{/each}}
     <button type="button" class="hud-ataque-principal" data-action="atacarCC" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CC) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
-    <label class="hud-chip-info"><input type="checkbox" data-flanqueando {{#if flanqueado.flanqueado}}checked{{/if}}> {{localize "SHINOBI.Manobras.Flanqueando"}}{{#if flanqueado.parceiro}} ({{flanqueado.parceiro}}){{/if}}</label>
     {{#if machadoGrande}}<label class="hud-chip-info"><input type="checkbox" data-machado-acao-completa> {{localize "SHINOBI.Hud.MachadoAcaoCompleta"}}</label>{{/if}}
   </div>
 </section>

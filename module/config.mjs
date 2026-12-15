@@ -685,6 +685,10 @@ export function preRequisitosArma(armaOuNome) {
   const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
   if (!a) return null;
   switch (a.id) {
+    case "ataqueDesarmado":
+      // v2.82.0 — desarmado não é arma leve: sem pré-requisito
+      // (o aviso de For/Des 8 saía no cartão de dano do Golpear).
+      return null;
     case "tanto":
       return { for: 8, des: 8, aptidaoId: null, aptidaoNome: null, semPreReqDano: 1, nota: "Tantō: pode usar sem o pré-requisito (For/Des 8), mas o dano base cai −1 (LB p. 134)." };
     case "aianNakkuru":
@@ -802,6 +806,40 @@ export function danoComDureza(danoBase, dureza, { danoFixo = 0, ignorarDureza = 
     fixo: Math.max(0, (Number(danoFixo) || 0) - durezaEfetiva * 2),
     durezaEfetiva
   };
+}
+
+/** Escapa texto p/ HTML do chat (nomes de ator/arma são do usuário). */
+export function escaparHtmlChat(texto) {
+  return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+}
+
+/**
+ * v2.83.0 — Cartão de ataque no chat (pedido Ricardo: refazer as
+ * mensagens das ações; a de ataque especificada): ator que atacou,
+ * arma usada, alvos do ataque, dano base, grau de dano e dano total,
+ * sempre rotulados. Função pura — quem chama passa os valores já
+ * calculados (base/grau/total vêm de _calcularDanoAtaque; a conta
+ * continua LB p. 257–258: Final = Base × Grau + fixo fora do grau).
+ * `grauTexto` preserva ajustes/piso ("Grau 2 +1 = 3 (Iaigiri)") quando
+ * houver; sem ele, mostra o grau efetivo. Sem alvo marcado, diz isso
+ * em vez de omitir a linha.
+ */
+export function cartaoAtaqueHtml({ atacante = "", arma = "", alvos = [], danoBase = 0, grau = 0, grauTexto = "", danoFixo = 0, danoTotal = 0, semDano = false } = {}) {
+  const nomes = (Array.isArray(alvos) ? alvos : [alvos]).map((a) => String(a ?? "").trim()).filter(Boolean);
+  const grauExibido = grauTexto ? escaparHtmlChat(grauTexto.replace(/^Grau\s+/i, "")) : escaparHtmlChat(grau);
+  const fixo = Number(danoFixo) || 0;
+  return `<div class="sns-cartao-ataque">`
+    + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">Atacante</span> <strong>${escaparHtmlChat(atacante)}</strong></p>`
+    + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">Arma</span> <strong>${escaparHtmlChat(arma || "—")}</strong></p>`
+    + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">${nomes.length === 1 ? "Alvo" : "Alvos"}</span> <strong>${nomes.length ? nomes.map(escaparHtmlChat).join(", ") : "sem alvo marcado"}</strong></p>`
+    + (semDano ? "" : `<div class="sns-cartao-conta">`
+    + `<span><span class="sns-cartao-rotulo">Dano base</span> <strong>${escaparHtmlChat(danoBase)}</strong></span>`
+    + `<span aria-hidden="true">×</span>`
+    + `<span><span class="sns-cartao-rotulo">Grau de dano</span> <strong>${grauExibido}</strong></span>`
+    + (fixo ? `<span><span class="sns-cartao-rotulo">Fixo</span> <strong>+${escaparHtmlChat(fixo)}</strong></span>` : "")
+    + `<span aria-hidden="true">=</span>`
+    + `<span><span class="sns-cartao-rotulo">Dano total</span> <strong>${escaparHtmlChat(danoTotal)}</strong></span>`
+    + `</div>`) + `</div>`;
 }
 
 /**
@@ -1527,6 +1565,33 @@ export const CONDICOES_DIRECIONADAS = [
   { id: "fascinado", nome: "Fascinado", fonte: "LB p. 276", origem: "o efeito fascinante", beneficiario: null, duracao: "enquanto o efeito durar", multiplasOrigens: false }
 ];
 
+/**
+ * v2.75.1 — Paleta do Token HUD só com condições do sistema
+ * (pedido Ricardo, print da paleta cheia de ícones do núcleo).
+ * Foundry v14: CONFIG.statusEffects é Proxy indexado por id;
+ * remover é `delete` por id (atribuir array inteiro é deprecado
+ * e apaga o que outros pacotes registraram). Remove toda
+ * entrada que não seja `sns-*` (núcleo e módulos) e conserta
+ * CONFIG.specialStatusEffects: DEFEATED ("dead" do núcleo,
+ * botão de derrotado do combat tracker) reaponta para
+ * Morrendo, a condição do sistema mais próxima; qualquer outro
+ * especial apontando para id removido sai (sem equivalente no
+ * sistema — ex.: INVISIBLE; esconder token é visibilidade do
+ * núcleo, separada da paleta).
+ */
+export function removerCondicoesForaDoSistema(statusEffects, specialStatusEffects) {
+  for (const entrada of Object.values(statusEffects ?? {})) {
+    const id = entrada?.id;
+    if (id && !String(id).startsWith("sns-")) delete statusEffects[id];
+  }
+  if (specialStatusEffects) {
+    specialStatusEffects.DEFEATED = "sns-morrendo";
+    for (const [chave, id] of Object.entries(specialStatusEffects)) {
+      if (!String(id).startsWith("sns-")) delete specialStatusEffects[chave];
+    }
+  }
+}
+
 /** Entrada da condição direcionada pelo id, ou null (condição geral). */
 export function condicaoDirecionada(id) {
   return CONDICOES_DIRECIONADAS.find((c) => c.id === id) ?? null;
@@ -2083,7 +2148,9 @@ export function efeitosEscolhidosItem(item) {
  * `disponivel`. Sem isso Katon Nv 1 pedia 1 escolha sem nenhum
  * efeito elegível (próprios só Nv 5/9) — pendência impossível.
  * Ninpou não escolhe efeito restrito a elemento (disponivel). */
-export function efeitosEscolhiveisPoderComum(poderId) {
+export function efeitosEscolhiveisPoderComum(poderId, item = null) {
+  const embutidos = item?.system?.efeitosCatalogo;
+  if (Array.isArray(embutidos) && embutidos.length) return [...embutidos];
   const poder = poderComumPorId(poderId);
   if (!poder) return [];
   if (poder.modelo === "tecnicas-ganhas") return [...poder.efeitos];
@@ -2146,9 +2213,9 @@ export function preRequisitoEfeitoAtendido(efeito, { nivel = 1, ctx = {} } = {})
   };
   return texto.split(";").every(clausula);
 }
-export function opcoesEfeitoPoderComum(poderId, { nivel = 1, ctx = {}, jaPegos = [] } = {}) {
+export function opcoesEfeitoPoderComum(poderId, { nivel = 1, ctx = {}, jaPegos = [], item = null } = {}) {
   const pegos = new Set(jaPegos);
-  return efeitosEscolhiveisPoderComum(poderId)
+  return efeitosEscolhiveisPoderComum(poderId, item)
     .filter((e) => !pegos.has(e.id) && preRequisitoEfeitoAtendido(e, { nivel, ctx }));
 }
 export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], efeitosItems = [] } = {}) {
@@ -3235,6 +3302,18 @@ export const MODOS = [
   { id: "modoChou", nome: "Modo Chou (Controle de Caloria)", fonte: "LB p. 154", tipo: "poder", ativacao: "Ação parcial (Controle de Caloria Nv 3)", custo: "Verde: 3 Vit; Amarelo: 5 Vit; Vermelho: 7 Vit (1×/cena cada nível)", duracao: "1 cena (por pílulas: contínua por 3 turnos)", beneficios: ["Deixa de sofrer as penalidades da Resiliência", "Pode substituir Agilidade pelo dobro do nível do Baika Ninpou no deslocamento e em testes de Finta (sem aumento do Baika)", "Pré-requisito: Controle de Caloria (o custo em Vitalidade e os bônus de Força/chakra de cada nível são aplicados à mão — o modo só marca o estado)"] }
 ];
 
+/**
+ * v2.78.0 — Modos de manobra (pedido Ricardo): as aptidões de
+ * manobra declaradas antes do ataque vivem como modos, mas só
+ * UM defensivo e UM ofensivo por vez. Ativar um desliga o outro
+ * da mesma classe (documents.ativarModo); estado legado com os
+ * dois ofensivos aplica só um no ataque (efeitosModosAptidaoAtaque).
+ */
+export const MODOS_MANOBRA = {
+  defensivo: ["combateDefensivo"],
+  ofensivo: ["ataquePoderoso", "golpeAtemi"]
+};
+
 /** Modo do catálogo MODOS por id (ou null). */
 export function modoPorId(id) { return MODOS.find((m) => m.id === id) ?? null; }
 
@@ -3287,7 +3366,14 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
     esquiva = true;
     notas.push("Combate Defensivo (LB p. 58–60): −2 de precisão; +3 de Esquiva até o início do próximo turno.");
   }
-  if (tem("ataquePoderoso")) {
+  // v2.78.0 — só um modo ofensivo por vez: legado com Ataque
+  // Poderoso + Golpe Atemi ativos aplica um só (Atemi desarmado,
+  // Poderoso armado) e consome os dois p/ limpar o estado.
+  const ofensivo = tem("golpeAtemi") && desarmado ? "golpeAtemi"
+    : tem("ataquePoderoso") ? "ataquePoderoso"
+    : tem("golpeAtemi") && desarmado ? "golpeAtemi" : null;
+  if (tem("ataquePoderoso") && tem("golpeAtemi")) consumidos.push(ofensivo === "golpeAtemi" ? "ataquePoderoso" : "golpeAtemi");
+  if (ofensivo === "ataquePoderoso") {
     consumidos.push("ataquePoderoso");
     penalidade += -1;
     if (!ehManobraEspecial && !hachimonAtivo) bonusDano += 1;
@@ -3295,7 +3381,7 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
       ? "Ataque Poderoso (LB p. 68–69): −1 de precisão; o +1 de bônus de dano é anulado com os portões do Hachimon abertos (LB p. 204)."
       : "Ataque Poderoso (LB p. 68–69): −1 de precisão; +1 de bônus de dano.");
   }
-  if (tem("golpeAtemi") && desarmado) {
+  if (ofensivo === "golpeAtemi") {
     consumidos.push("golpeAtemi");
     penalidade += -1;
     if (!ehManobraEspecial && !hachimonAtivo) bonusDano += 2;
@@ -5265,6 +5351,48 @@ export function punhoDeFerroDanoArma(forca) {
 export function danoExtraBonus(combate) {
   if (combate < 18) return 0;
   return 1 + Math.floor((combate - 18) / 2);
+}
+
+/**
+ * v2.78.0 — Deslocamento base com Velocista (LB p. 58–60): sem
+ * armadura ou com armadura leve, dobra a Agilidade p/ o
+ * deslocamento (10 + Agi; Agi 3 → 13 m); acelerado/super
+ * acelerado, +10 m em vez de dobrar. Armadura pesada anula.
+ * `agi` é a Agilidade já efetiva p/ deslocamento (Hachimon já
+ * dobrou — aí `acelerado` só soma os +10, sem dobrar de novo).
+ * Tamanho/Resiliência somam depois, no derivado.
+ */
+export function deslocamentoComVelocista({ agi = 0, velocista = false, acelerado = false, armaduraPesada = false } = {}) {
+  const a = Math.max(0, Number(agi) || 0);
+  const base = 10 + Math.ceil(a / 2);
+  if (!velocista || armaduraPesada) return base;
+  return acelerado ? base + 10 : 10 + a;
+}
+
+/**
+ * v2.78.0 — Dano Extra aplicado ao ataque (LB p. 58–60): só na
+ * categoria escolhida (ou desarmado) e só ataques com dano de
+ * arma — quem chama garante isso (sem poder/manobra especial).
+ * `automatico` (Dano Extra Automático, GAS p. 88–89) vale p/
+ * qualquer categoria. Combate é o CC ou CD do ataque.
+ */
+export function danoExtraParaAtaque({ escolhas = [], categoria = null, armaNome = null, combate = 0, automatico = false } = {}) {
+  const bonus = danoExtraBonus(Number(combate) || 0);
+  if (!bonus) return 0;
+  if (automatico) return bonus;
+  const norm = (t) => (t ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const escolhidas = new Set((escolhas ?? []).map(norm));
+  if (!escolhidas.size) return 0;
+  const cat = norm(categoria);
+  const catArma = norm(armaNome ? (armaTabelaPorNome(armaNome)?.categoria ?? categoria) : categoria);
+  const mapa = { leve: "leves", mediana: "medianas", longa: "longas", pesada: "pesadas",
+    disparo: "disparo", arremesso: "arremesso", explosivo: "especiais" };
+  if (cat === "desarmado" && escolhidas.has("desarmado")) return bonus;
+  if (mapa[catArma] && escolhidas.has(mapa[catArma])) return bonus;
+  if (cat.includes("fogo") && escolhidas.has("armasfogo")) return bonus;
+  if (cat.includes("natural") && escolhidas.has("naturais")) return bonus;
+  if (cat.includes("especial") && escolhidas.has("especiais")) return bonus;
+  return 0;
 }
 
 /** LB p. 56–83. Ataques oportunos por rodada: 1 normal; com Oportunista, + metade da Agilidade (p/ baixo). Ex.: Agi 5 → 3. */
