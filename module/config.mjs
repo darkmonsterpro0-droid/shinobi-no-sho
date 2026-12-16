@@ -52,6 +52,8 @@
 // oferece os helpers de leitura; a regra vive no arquivo de dados.
 import { EFEITOS_HIJUTSU, EFEITOS_CLA } from "./efeitos-hijutsu.mjs";
 export { EFEITOS_HIJUTSU, EFEITOS_CLA };
+import { APTIDOES_COMPLETAS } from "./catalogo-aptidoes-completo.mjs";
+export { APTIDOES_COMPLETAS };
 
 /**
  * LB p. 253. v2.59.0 — uma via só: tracker e HUD usam o bônus
@@ -840,6 +842,28 @@ export function cartaoAtaqueHtml({ atacante = "", arma = "", alvos = [], danoBas
     + `<span aria-hidden="true">=</span>`
     + `<span><span class="sns-cartao-rotulo">Dano total</span> <strong>${escaparHtmlChat(danoTotal)}</strong></span>`
     + `</div>`) + `</div>`;
+}
+
+/**
+ * v3.1.0 — Cartão genérico de ação no chat (pedido Ricardo: todas
+ * as ações no padrão do cartão de ataque v2.83.0): ator, ação,
+ * alvo(s) quando houver e linhas rotuladas (teste/custo/resultado).
+ * Função pura; o hook renderChatMessage (main.mjs) envolve toda
+ * mensagem do sistema neste cartão preservando conteúdo/botões.
+ */
+export function cartaoAcaoHtml(opcoes = {}) {
+  const { ator = "", acao = "", alvos = [], linhas = [] } = opcoes ?? {};
+  ator ??= ""; acao ??= "";
+  const nomes = (Array.isArray(alvos) ? alvos : [alvos]).map((a) => String(a ?? "").trim()).filter(Boolean);
+  const rows = (Array.isArray(linhas) ? linhas : []).filter((l) => l && String(l.rotulo ?? "").trim() && String(l.valor ?? "").trim());
+  if (!String(ator).trim() && !String(acao).trim() && !nomes.length && !rows.length) return "";
+  const linha = (rotulo, valor) => `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">${escaparHtmlChat(rotulo)}</span> <strong>${escaparHtmlChat(valor)}</strong></p>`;
+  return `<div class="sns-cartao-acao">`
+    + (String(ator).trim() ? linha("Ator", ator) : "")
+    + (String(acao).trim() ? linha("Ação", acao) : "")
+    + (nomes.length ? linha(nomes.length === 1 ? "Alvo" : "Alvos", nomes.join(", ")) : "")
+    + rows.map((l) => linha(l.rotulo, l.valor)).join("")
+    + `</div>`;
 }
 
 /**
@@ -2615,6 +2639,39 @@ export function previewUsoEfeitoRestrito(efeito, { nivelUsado = null, comprado =
     execucao: { acao: efeito.acao ?? "", selos: null } };
 }
 
+/**
+ * v3.0.0 — Prévia rica da ação no HUD (pedido Ricardo, comparando
+ * com Argon/Token Action HUD): cartão flutuante ao lado do botão
+ * no hover/foco, sem abrir janela. Puro/testável: recebe os dados
+ * já resolvidos (catálogo/item/ator) e devolve título, subtítulo,
+ * linhas rotuladas e resumo curto — ou null quando não há nada
+ * além do nome (prévia vazia não aparece). Não inventa dado:
+ * campo ausente simplesmente não vira linha.
+ */
+export function previaAcaoHud(dados = {}) {
+  const { nome = "", subtitulo = "", acao = "", custo = "",
+    alcance = "", alvo = "", area = false, danoBase = null, danoFixo = null,
+    duracao = "", selos = null, resumo = "" } = dados ?? {};
+  const titulo = String(nome ?? "").trim();
+  if (!titulo) return null;
+  const texto = (v) => String(v ?? "").replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").trim();
+  const linhas = [];
+  const linha = (rotulo, valor) => { const v = texto(valor); if (v && v !== "—") linhas.push({ rotulo, valor: v }); };
+  linha("Ação", acao);
+  linha("Custo", custo);
+  linha("Alcance", alcance);
+  linha(area ? "Área" : "Alvo", alvo);
+  if (typeof danoBase === "number" && danoBase !== 0) linha("Dano base", danoBase);
+  if (typeof danoFixo === "number" && danoFixo !== 0) linha("Dano fixo", danoFixo);
+  linha("Duração", duracao);
+  if (selos === true) linha("Selos", "Exige selos");
+  else if (selos === false) linha("Selos", "Sem selos");
+  let resumoCurto = texto(resumo);
+  if (resumoCurto.length > 220) resumoCurto = `${resumoCurto.slice(0, 219).trimEnd()}…`;
+  if (!linhas.length && !resumoCurto) return null;
+  return { titulo, subtitulo: texto(subtitulo), linhas, resumo: resumoCurto };
+}
+
 export function difResistenciaEfeito(efeito, nivel, espirito = 0) {
   const base = 9 + nivel + Math.ceil(espirito / 2);
   const dif = efeito?.resistencia?.dif ?? "padrao";
@@ -3384,6 +3441,10 @@ export function portaoHachimon(nivel, nivelPoder = 0) {
 export const MODOS = [
   { id: "sharingan", nome: "Sharingan", fonte: "LB p. 181–183", tipo: "aptidao", ativacao: "Ação parcial", custo: "1 de chakra", duracao: "1 cena (contínua)", beneficios: ["Visão de Chakra", "Medir Poder", "Distinguir Chakra", "Esquiva Perceptiva (LM no lugar de ESQ)", "Fascinar pelo Olhar Hipnótico (+1 Dif no Fascinar)"], estagios: "Nidan: +2 vs genjutsu ocular, Mímica Sharingan. Sandan: Visão Acelerada (Intuição + +2 Prontidão vs Fintar), Foco Aprimorado (não pode ser flanqueado), Olhar Hipnótico sem selos (9 m), Visão Acelerada Maior (imune à finta acelerada)." },
   { id: "byakugan", nome: "Byakugan", fonte: "LB p. 156–157", tipo: "aptidao", ativacao: "Ação parcial", custo: "1 de chakra", duracao: "1 cena (contínua)", beneficios: ["Visão de Raio-X 360° (atravessa matéria e cobertura)", "Imune a camuflagem parcial/total do ambiente", "Visão de Chakra e Através do Chakra", "Não sofre ataque surpresa nem pode ser flanqueado", "1×/cena: simular 2 dados em Percepção/Procurar/Prontidão/Rastrear (ação livre)", "Alcance de visão 10 m + 2 m/Rastrear"] },
+  // v2.97.0 — Shunjutsu como modo Shinobi (pedido Ricardo): ativar
+  // gasta 1 chakra; no inicio de cada turno seguinte o sistema
+  // pergunta se mantem e, se sim, gasta 1 de novo.
+  { id: "shunjutsu", nome: "Shunjutsu", fonte: "LB p. 83-85", tipo: "shinobi", ativacao: "Ação livre (durante o deslocamento ou a defesa)", custo: "1 de chakra por turno", duracao: "Enquanto mantiver (pergunta no início do turno)", manutencaoChakraPorTurno: 1, beneficios: ["Deslocamento usando o Espírito no lugar dos atributos/perícias do cálculo e dos testes de manobra de deslocamento", "Kawarimi no Jutsu uma vez adicional por cena", "Nv 2: fintar com Destreza ou Inteligência no lugar da Agilidade", "Nv 3: considerado acelerado ao se mover; na defesa, anula a finta acelerada do oponente"] },
   { id: "hachimon", nome: "Hachimon Tonkou", fonte: "LB p. 202–207", tipo: "poder", ativacao: "Liberar o portão (ver texto)", custo: "0 de chakra; dano em Vitalidade por turno", duracao: "Nv 1: 2 turnos; Nv 2+: 5 turnos", beneficios: ["Bônus de Força (dobrado no dano)", "Bônus de Agilidade (testes e deslocamento)", "Acelerado (Nv 1–6) / Super Acelerado (Nv 7–8)", "Resistência a Genjutsus (Dif reduzida)", "Ataque Pesado a partir do 2º Portão"] },
   { id: "modoEremita", nome: "Modo Eremita (Senjutsu)", fonte: "LB p. 239; GAS p. 16–20", tipo: "poder", ativacao: "Ação padrão (concentração até o início do próximo turno)", custo: "Nenhum (Chakra Senjutsu = ½ do maior entre Vig e Esp)", duracao: "Enquanto tiver ≥ 1 Chakra Senjutsu; máx. 10 min/dia", beneficios: ["Sensor de Chakra (5 m + 1 m/Esp; Nv 2: 10 m + 2 m/Esp)", "Bônus de Senjutsu (1 Chakra Senjutsu, ação livre): For +4, Dano Base +2, Precisão de Ataque +1, Precisão de Defesa +1, Acelerado, Dificuldades de Técnicas +1, Dureza de Corpo +1"] },
   { id: "juuinka", nome: "Juuinka (Selo Amaldiçoado)", fonte: "H1 p. 54–56", tipo: "aptidao", ativacao: "Ação parcial", custo: "Ichi: 8 Vit; Ni: 4 Vit (exige Ichi)", duracao: "Contínua (ao desativar: fatigado 30 min)", beneficios: ["Ichi: 2 bônus à escolha (For +4, Dano Base +2, Precisão de Ataque +1, Precisão de Defesa +1, Dificuldades de Técnicas +1, Dureza de Corpo +1)", "Ni: todos os de Ichi + Acelerado e Chakra +20 (1×/cena) — ou trocar cada um por um bônus da lista de Ichi"] },
@@ -3489,8 +3550,96 @@ export const MODOS_MANOBRA = {
  * Sharingan, Byakugan...). Manobra vence o tipo "aptidao" do
  * catálogo; o resto segue o tipo declarado em MODOS. */
 export function grupoDoModo(id) {
+  if (id === "shunjutsu") return "aptidao";
   if (id === "combateDefensivo" || MODOS_MANOBRA_DETALHES.some((m) => m.id === id)) return "manobra";
   return modoPorId(id)?.tipo === "poder" ? "poder" : "aptidao";
+}
+
+/** v2.98.0 — Ficha de aptidão comum (prévia aprovada): uma ficha só,
+ * a categoria muda subtítulo/selos/uso. Geral/Shinobi/Técnica/
+ * Manobra/Combate; nível só em multinível; modo (Shunjutsu,
+ * manobra, Combate Defensivo) vira selo vermelho + botão na ficha;
+ * uso direto não é passiva. Sem página/custo. */
+export const USOS_DIRETOS_APTIDAO = ["ataqueEmMovimento","dePe","rolamento","retiradaRapida","trespassar","oportunistaNv2","diligenteNv2","diligente"];
+export function fichaAptidaoComum(det, nivel = 1) {
+  if (!det) return { subtitulo: "Aptidão", selos: [], modoId: null };
+  const cat = { Gerais: "Geral", "Técnicas": "Técnica" }[det.categoria] ?? det.categoria ?? "";
+  const maximo = det.nivel3 ? 3 : det.nivel2 ? 2 : 1;
+  const selos = [];
+  if (maximo > 1) selos.push({ rotulo: `Nível ${Math.min(Math.max(1, nivel || 1), maximo)} de ${maximo}` });
+  if (cat) selos.push({ rotulo: cat });
+  let modoId = null;
+  if (det.id === "shunjutsu") {
+    modoId = "shunjutsu";
+    selos.push({ rotulo: "Modo Shinobi", modo: true }, { rotulo: "1 chakra/turno" }, { rotulo: "Pergunta no início do turno" });
+  } else if (det.id === "combateDefensivo" || modoManobraPorId(det.id)) {
+    modoId = det.id;
+    const classe = det.id === "combateDefensivo" ? "defesa" : modoManobraPorId(det.id).classe;
+    selos.push({ rotulo: `Modo de ${classe}`, modo: true }, { rotulo: "1 de ataque + 1 de defesa" });
+  } else if (USOS_DIRETOS_APTIDAO.includes(det.id)) {
+    selos.push({ rotulo: "Uso direto" });
+  } else {
+    selos.push({ rotulo: "Passiva" });
+  }
+  if (APTIDOES_GENERICAS_ESCOLHA.some((g) => g.id === det.id))
+    selos.push({ rotulo: "Genérica: pode repetir p/ outra escolha" });
+  const subtitulo = det.id === "shunjutsu" ? "Aptidão Shinobi · Modo Shinobi"
+    : cat === "Técnica" ? "Aptidão de Técnica"
+    : cat === "Manobra" ? "Aptidão de Manobra"
+    : cat ? `Aptidão ${cat}` : "Aptidão";
+  return { subtitulo, selos, modoId };
+}
+
+/** v2.99.0 — Ficha de poder comum (prévia aprovada): dois modelos,
+ * mesmo desenho da arma/aptidão. Efeito escolhido (1 escolha por
+ * nível, vaga Aprender/Evoluir, pendente destacada) × técnica ganha
+ * por nível (entra sozinha, acima esmaecida). Modelo em selo
+ * vermelho; sem PP/página. */
+export function fichaPoderComum(poder, { nivel = 1, escolhas = [], naturezaNome = "" } = {}) {
+  const nv = Math.max(1, Math.min(10, nivel || 1));
+  if (!poder) return { subtitulo: "Poder comum", selos: [], slots: [], slotsRotulo: "", podeEscolher: false };
+  const ganha = poder.modelo === "tecnicas-ganhas";
+  const selos = [];
+  if (naturezaNome) selos.push({ rotulo: naturezaNome });
+  if (poder.tipo && poder.tipo !== naturezaNome) selos.push({ rotulo: poder.tipo });
+  selos.push({ rotulo: ganha ? "Técnicas ganhas por nível" : "Efeitos escolhidos (1 por nível)", modelo: true });
+  selos.push({ rotulo: `Nível ${nv}` });
+  let slots;
+  if (ganha) {
+    const vigentes = new Set(estadoEscolhaPoderComum(poder.id, { nivel: nv }).porNivel);
+    slots = [...poder.efeitos].sort((a,b)=>(a.nivel??1)-(b.nivel??1)).map((e) => {
+      const acima = (e.nivel ?? 1) > nv;
+      return { nivel: e.nivel ?? 1, nome: e.nome, acima, pendente: false,
+        estado: acima ? "acima do nível" : vigentes.has(e.id) ? "ganha por nível" : "substituída por nível maior" };
+    });
+  } else {
+    const porSlot = new Map((escolhas ?? []).map((c) => [c.nivel, c]));
+    const nomes = new Map(efeitosEscolhiveisPoderComum(poder.id).map((e) => [e.id, e.nome]));
+    slots = Array.from({ length: nv }, (_, i) => i + 1).map((n) => {
+      const c = porSlot.get(n);
+      if (!c) return { nivel: n, nome: "escolha pendente", estado: "pendente", pendente: true, acima: false };
+      return { nivel: n, nome: nomes.get(c.efeitoId) ?? c.efeitoId, pendente: false, acima: false,
+        estado: (c.tier ?? 0) > 0 ? `evolução ${c.tier}` : "aprendido" };
+    });
+  }
+  return { subtitulo: poder.tipo ? `Poder comum · ${poder.tipo}` : "Poder comum",
+    selos, slots, slotsRotulo: ganha ? "Técnicas ganhas" : "Escolha de cada nível",
+    podeEscolher: !ganha };
+}
+
+/** v2.99.0 — Poder restrito no mesmo desenho (adendo Ricardo):
+ * container hijutsu/clã com selos de Propriedades, modelo em
+ * vermelho (efeitos escolhidos × técnicas ganhas por nível). */
+export function fichaPoderRestrito({ tipoRotulo = "", claNome = "", nivel = 1, poderRestrito = false } = {}) {
+  const nv = Math.max(0, Math.min(10, nivel ?? 1));
+  const selos = [];
+  if (tipoRotulo) selos.push({ rotulo: tipoRotulo });
+  if (claNome) selos.push({ rotulo: `Clã ${claNome}` });
+  selos.push({ rotulo: poderRestrito ? "Efeitos escolhidos" : "Técnicas ganhas por nível", modelo: true });
+  selos.push({ rotulo: `Nível ${nv}` });
+  return { subtitulo: claNome ? `${tipoRotulo || "Poder restrito"} · Clã ${claNome}` : (tipoRotulo || "Hijutsu"),
+    selos, podeEscolher: !!poderRestrito,
+    slotsRotulo: poderRestrito ? "Efeitos do poder" : "Técnicas ganhas" };
 }
 
 /** Modo do catálogo MODOS por id (ou null). */
@@ -4336,6 +4485,7 @@ export function avisoOrigemRestrita(actor, item) {
     const nome = claPorId(origem.origemId)?.nome ?? origem.origemId;
     return `${item.name}: restrita do clã ${nome}, mas o personagem não é desse clã — entrou mesmo assim, confirme com o mestre.`;
   }
+  if (origem.origemId === "senjutsu") return null; // GAS: linha complementar, sem container
   const tem = (actor?.items ?? []).some((i) => i.type === "hijutsu"
     && idHijutsuItem(i) === origem.origemId);
   if (tem) return null;
@@ -5861,7 +6011,7 @@ export function preRequisitoGuerreiro(categoria) {
 
 /** Aptidão do catálogo por id (ou null) — combate, restrita Saika Ikki (v1.2.0), restrita Kugutsu (v1.7.0), restrita Samurai/selos (v2.5.0) ou Tensai/Genialidade (v2.49.0, arrastável no compêndio). */
 export function aptidaoPorId(id) {
-  return APTIDOES_COMBATE.find((a) => a.id === id) ?? APTIDOES_SAIKA_IKKI.find((a) => a.id === id) ?? APTIDOES_KUGUTSU.find((a) => a.id === id) ?? APTIDOES_SAMURAI.find((a) => a.id === id) ?? APTIDOES_SELOS_SAMURAI.find((a) => a.id === id) ?? GENIALIDADE_APTIDOES.find((a) => a.id === id) ?? null;
+  return APTIDOES_COMBATE.find((a) => a.id === id) ?? APTIDOES_SAIKA_IKKI.find((a) => a.id === id) ?? APTIDOES_KUGUTSU.find((a) => a.id === id) ?? APTIDOES_SAMURAI.find((a) => a.id === id) ?? APTIDOES_SELOS_SAMURAI.find((a) => a.id === id) ?? GENIALIDADE_APTIDOES.find((a) => a.id === id) ?? APTIDOES_COMPLETAS.find((a) => a.id === id) ?? null;
 }
 
 /** Aptidão do catálogo por nome (insensível a maiúsculas — p/ itens criados à mão). */
@@ -5873,7 +6023,8 @@ export function aptidaoPorNome(nome) {
     ?? APTIDOES_KUGUTSU.find((a) => a.nome.toLowerCase() === n)
     ?? APTIDOES_SAMURAI.find((a) => a.nome.toLowerCase() === n)
     ?? APTIDOES_SELOS_SAMURAI.find((a) => a.nome.toLowerCase() === n)
-    ?? GENIALIDADE_APTIDOES.find((a) => a.nome.toLowerCase() === n) ?? null;
+    ?? GENIALIDADE_APTIDOES.find((a) => a.nome.toLowerCase() === n)
+    ?? APTIDOES_COMPLETAS.find((a) => a.nome.toLowerCase() === n) ?? null;
 }
 
 /**
@@ -7683,10 +7834,10 @@ export function recursosEspeciaisAutomaticos(itens = [], cla = "") {
   return {
     ps: temNome("Suika"),
     pk: temRecurso("pk") || temNome("Kamijutsu", "Shikigami no Mai"),
-    senjutsu: temRecurso("senjutsu") || temNome("Senjutsu"),
+    senjutsu: temRecurso("senjutsu") || temNome("Senjutsu") || (itens ?? []).some((i) => /^senjutsuNivel[123]$/.test(i.system?.aptidaoId ?? "")),
     kujaku: norm(cla) === "hoshigakure" || temNome("Kujaku Myoho"),
     jiongu: !!jionguItem,
     jionguNivel: jionguItem?.system?.nivel ?? 0,
-    sensor: temNome("Sensor")
+    sensor: temNome("Sensor") || (itens ?? []).some((i) => i.system?.aptidaoId === "sensor")
   };
 }

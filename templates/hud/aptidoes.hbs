@@ -7,15 +7,14 @@
 <section class="hud-aptidoes" aria-label="{{localize "SHINOBI.Hud.Aptidoes"}}">
   <h2>{{localize "SHINOBI.Hud.Aptidoes"}}</h2>
     <div class="hud-chips">
-      {{#each aptidoes as |apt|}}<span class="hud-chip-info" title="{{apt.efeito}}{{#if apt.todo}} — {{localize "SHINOBI.NaoConsta"}}: {{apt.todo}}{{/if}}">{{apt.name}}{{#unless (eq apt.nivel 1)}} Nv {{apt.nivel}}{{/unless}}</span>{{/each}}
+      {{#each aptidoes as |apt|}}<span class="hud-chip-info" data-hud-tipo="passiva" title="{{apt.efeito}}{{#if apt.todo}} — {{localize "SHINOBI.NaoConsta"}}: {{apt.todo}}{{/if}}">{{apt.name}}{{#unless (eq apt.nivel 1)}} Nv {{apt.nivel}}{{/unless}}<span class="sr-only">: {{apt.efeito}}</span></span>{{/each}}
     </div>
     {{!-- v2.43.0 — usos declarados das Aptidões de Combate base --}}
     {{#if usosAptidoesCombate.length}}
     <p>
-      {{#each usosAptidoesCombate as |u|}}<button type="button" data-action="usarAptidaoCombate" data-aptidao="{{u.id}}">{{u.nome}}</button> {{/each}}
+      {{#each usosAptidoesCombate as |u|}}<button type="button" data-hud-tipo="acao" data-action="usarAptidaoCombate" data-aptidao="{{u.id}}" data-sns-id="{{u.snsId}}" data-custo-acao="{{u.custoAcao}}">{{u.nome}}</button> {{/each}}
     </p>
     {{/if}}
-    {{#if temMiraApurada}}<p><button type="button" data-action="mirarApurada" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}">{{localize "SHINOBI.Hud.MiraApurada"}} <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}</span></button></p>{{/if}}
     {{#if temDiligente}}<p><button type="button" data-action="refazerIniciativa">{{localize "SHINOBI.Hud.RefazerIniciativa"}}</button></p>{{/if}}
     {{#if temRoubar}}<p><button type="button" data-action="roubar">Roubar</button></p>{{/if}}
     {{#if temRashoumon}}<p><button type="button" data-action="rashoumon">Rashoumon</button> <button type="button" data-action="rashoumonDefesa">Rashoumon defesa (LM +2)</button></p>{{/if}}

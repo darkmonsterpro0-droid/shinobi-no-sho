@@ -1,14 +1,18 @@
-{{!-- templates/item/aptidao.hbs — aptidão (v2.48.0, incremento 3):
-  resumo curado em destaque → categoria/nível → escolha → pré-requisitos
-  ✓/✗ → Usar/estado. Jogar = leitura limpa; Editar = só o necessário
-  (escolha, evoluir, campos de aptidão livre). Sem página, sem custo. --}}
+{{!-- templates/item/aptidao.hbs — aptidão comum (v2.98.0, previa
+  aprovada; base v2.48.0): resumo em destaque → selos de propriedades
+  por categoria (Geral/Shinobi/Tecnica/Manobra/Combate; nivel so em
+  multinivel; modo = selo vermelho) → escolha → pre-requisitos ✓/✗ →
+  Usar ou Ativar/Desativar modo. Descricao completa por ultimo (part
+  descricao), Editar recolhido. Sem pagina, sem custo. --}}
 <section class="item-corpo aptidao-corpo" data-subtipo="aptidao">
   {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem automação até o mestre corrigir.</p>{{/if}}
   {{#if ficha.resumo}}<p class="aptidao-resumo">{{ficha.resumo}}</p>{{/if}}
-  <div class="aptidao-chips">
-    <span class="aptidao-chip">{{#if ficha.categoriaLivro}}{{ficha.categoriaLivro}}{{else}}Aptidão{{/if}}</span>
-    {{#if ficha.evolutiva}}<span class="aptidao-chip">{{localize "SHINOBI.Nivel"}} {{system.nivel}}</span>{{/if}}
+  {{#if ficha.selos.length}}
+  <h3 class="aptidao-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h3>
+  <div class="aptidao-selos">
+    {{#each ficha.selos as |selo|}}<span class="aptidao-selo{{#if selo.modo}} aptidao-selo-modo{{/if}}">{{selo.rotulo}}</span>{{/each}}
   </div>
+  {{/if}}
 
   {{#if ficha.escolha}}
   <div class="item-grade aptidao-escolha">
@@ -40,8 +44,15 @@
 
   {{#if ficha.uso}}
   <div class="item-acoes aptidao-uso">
-    <button type="button" data-action="usarAptidao" data-aptidao="{{ficha.uso.id}}"{{#unless ficha.uso.disponivel}} disabled{{/unless}}>{{ficha.uso.rotulo}}</button>
+    <button type="button" data-action="usarAptidao" data-aptidao="{{ficha.uso.id}}" data-sns-id="{{ficha.uso.snsId}}"{{#unless ficha.uso.disponivel}} disabled{{/unless}}>{{ficha.uso.rotulo}}</button>
     {{#if ficha.uso.estadoTexto}}<span class="ficha-estado">{{ficha.uso.estadoTexto}}</span>{{/if}}
+  </div>
+  {{/if}}
+
+  {{#if ficha.modo}}
+  <div class="item-acoes aptidao-modo">
+    <button type="button" class="aptidao-modo-botao{{#if ficha.modo.ativo}} ligada{{/if}}" data-action="alternarModoAptidao" data-modo="{{ficha.modo.id}}" aria-pressed="{{#if ficha.modo.ativo}}true{{else}}false{{/if}}">{{ficha.modo.rotulo}}</button>
+    <span class="ficha-estado">{{ficha.modo.estadoTexto}}</span>
   </div>
   {{/if}}
 
@@ -52,6 +63,7 @@
   </div>
   {{/if}}
   {{#unless ficha.catalogo}}
+  <details class="aptidao-editar-detalhes"><summary>{{localize "SHINOBI.Editar"}}</summary>
   <div class="item-grade aptidao-editar">
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Item.CategoriaEscolhida"}}</span>
@@ -66,6 +78,7 @@
       <input name="system.nivel" type="number" min="1" max="3" step="1" value="{{system.nivel}}" />
     </label>
   </div>
+  </details>
   {{/unless}}
   {{/if}}
 </section>

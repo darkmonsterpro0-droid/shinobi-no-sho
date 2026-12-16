@@ -1,59 +1,98 @@
-{{!-- templates/item/arma.hbs — arma simples/marcial/especial (Tabela de Armas, LB p. 137–139). Crítico/tipo de dano do catálogo; fora do catálogo, editáveis no item (critico/tipoDano, schema v2.41.0). --}}
-<section class="item-corpo" data-subtipo="arma">
-  <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
-  <div class="item-grade">
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Item.Classe"}}</span>
-      <select name="system.classe">{{#each ficha.classeOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
-    </label>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Categoria"}}</span>
-      <select name="system.categoria">{{#each ficha.categoriaOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
-    </label>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.DanoArma"}}{{#if ficha.danoTexto}} ({{ficha.danoTexto}}){{/if}}</span>
-      <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" />
-    </label>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Item.TipoDano"}}</span>
-      <select name="system.tipoDano">{{#each ficha.tipoDanoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
-    </label>
-    {{#if ficha.criticoSomenteLeitura}}
-    <div class="item-campo item-campo-leitura" tabindex="0">
-      <span class="item-rotulo">{{localize "SHINOBI.Critico"}}</span>
-      <span class="item-valor">{{ficha.criticoValor}}</span>
+{{!-- templates/item/arma.hbs — arma simples/marcial/especial (Tabela de Armas, LB p. 137–139).
+  v2.96.0 — desenho da previa aprovada (inspiracao D&D, regras do
+  livro): dano em destaque + formula so do dano base, propriedades
+  como selos (manobra sem penalidade = selo vermelho), linha de
+  numeros, descricao por ultimo (part descricao) e campos de
+  edicao recolhidos sem perder nenhum. Quantidade rapida fica na
+  aba Equipamentos da ficha do personagem, nao aqui. --}}
+<section class="item-corpo arma-ficha" data-subtipo="arma">
+  <div class="arma-destaque">
+    <div class="arma-dano">
+      <span class="arma-rotulo">{{localize "SHINOBI.DanoArma"}}</span>
+      <span class="arma-dano-valor">{{ficha.danoDestaque}}</span>
+      {{#if ficha.tipoDanoValor}}<span class="arma-dano-tipo">{{ficha.tipoDanoValor}}</span>{{/if}}
     </div>
-    {{else}}
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Critico"}}</span>
-      <input name="system.critico" type="text" value="{{system.critico}}" placeholder="15-16" />
-    </label>
+    <div class="arma-formula">
+      {{#each ficha.formulaDanoBase as |linha|}}<span>{{linha}}</span>{{/each}}
+    </div>
+    {{#if editavel}}
+    <button type="button" class="arma-equipada{{#if system.equipada}} ligada{{/if}}"
+      data-action="alternarEquipada" aria-pressed="{{#if system.equipada}}true{{else}}false{{/if}}">
+      {{#if system.equipada}}{{localize "SHINOBI.Equipada"}}{{else}}{{localize "SHINOBI.Item.Equipar"}}{{/if}}
+    </button>
     {{/if}}
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Alcance"}}</span>
-      <input name="system.alcance" type="text" value="{{system.alcance}}" />
-    </label>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Preco"}} (Ryos)</span>
-      <input name="system.preco" type="number" min="0" step="1" value="{{system.preco}}" />
-    </label>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Compartimentos"}}</span>
-      <input name="system.compartimentos" type="number" min="0" step="1" value="{{system.compartimentos}}" />
-    </label>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Quantidade"}}</span>
-      <input name="system.quantidade" type="number" min="0" step="1" value="{{system.quantidade}}" />
-    </label>
-    <label class="item-campo">
-      <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
-      <input name="system.bonus" type="text" value="{{system.bonus}}" />
-    </label>
-    <label class="item-campo item-campo-check">
-      <input name="system.equipada" type="checkbox" {{checked system.equipada}} />
-      <span>{{localize "SHINOBI.Equipada"}}</span>
-    </label>
   </div>
-  {{#if ficha.manobrasSemPenalidade}}<p class="ficha-estado">{{localize "SHINOBI.Item.ManobrasSemPenalidade"}}: {{ficha.manobrasSemPenalidade}}</p>{{/if}}
-  {{#if ficha.itensPorComp}}<p class="ficha-estado">{{ficha.itensPorComp}} {{localize "SHINOBI.Item.ItensPorCompartimento"}}{{#if ficha.minProjeteis}} · {{localize "SHINOBI.Item.MinProjeteis"}}: {{ficha.minProjeteis}}{{/if}} (LB p. 137–139).</p>{{/if}}
+
+  {{#if ficha.selos.length}}
+  <h3 class="arma-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h3>
+  <div class="arma-selos">
+    {{#each ficha.selos as |selo|}}<span class="arma-selo{{#if selo.manobra}} arma-selo-manobra{{/if}}">{{selo.rotulo}}</span>{{/each}}
+  </div>
+  {{/if}}
+
+  <div class="arma-numeros">
+    <div class="arma-num"><span class="arma-rotulo">{{localize "SHINOBI.Critico"}}</span><span class="arma-num-valor">{{#if ficha.criticoValor}}{{ficha.criticoValor}}{{else}}—{{/if}}</span></div>
+    <div class="arma-num"><span class="arma-rotulo">{{localize "SHINOBI.Alcance"}}</span><span class="arma-num-valor">{{ficha.alcanceValor}}</span></div>
+    <div class="arma-num"><span class="arma-rotulo">{{localize "SHINOBI.Preco"}}</span><span class="arma-num-valor">{{system.preco}} Ryos</span></div>
+    <div class="arma-num"><span class="arma-rotulo">{{localize "SHINOBI.Compartimentos"}}</span><span class="arma-num-valor">{{system.compartimentos}}</span></div>
+    <div class="arma-num"><span class="arma-rotulo">{{localize "SHINOBI.Quantidade"}}</span><span class="arma-num-valor">{{system.quantidade}}</span></div>
+    <div class="arma-num"><span class="arma-rotulo">{{localize "SHINOBI.Bonus"}}</span><span class="arma-num-valor">{{#if system.bonus}}{{system.bonus}}{{else}}—{{/if}}</span></div>
+  </div>
+
+  <details class="arma-editar">
+    <summary>{{localize "SHINOBI.Editar"}}</summary>
+    <div class="item-grade">
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.Item.Classe"}}</span>
+        <select name="system.classe">{{#each ficha.classeOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      </label>
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.Categoria"}}</span>
+        <select name="system.categoria">{{#each ficha.categoriaOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      </label>
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.DanoArma"}}{{#if ficha.danoTexto}} ({{ficha.danoTexto}}){{/if}}</span>
+        <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" />
+      </label>
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.Item.TipoDano"}}</span>
+        <select name="system.tipoDano">{{#each ficha.tipoDanoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      </label>
+      {{#if ficha.criticoSomenteLeitura}}
+      <div class="item-campo item-campo-leitura" tabindex="0">
+        <span class="item-rotulo">{{localize "SHINOBI.Critico"}}</span>
+        <span class="item-valor">{{ficha.criticoValor}}</span>
+      </div>
+      {{else}}
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.Critico"}}</span>
+        <input name="system.critico" type="text" value="{{system.critico}}" placeholder="15-16" />
+      </label>
+      {{/if}}
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.Alcance"}}</span>
+        <input name="system.alcance" type="text" value="{{system.alcance}}" />
+      </label>
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.Preco"}} (Ryos)</span>
+        <input name="system.preco" type="number" min="0" step="1" value="{{system.preco}}" />
+      </label>
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.Compartimentos"}}</span>
+        <input name="system.compartimentos" type="number" min="0" step="1" value="{{system.compartimentos}}" />
+      </label>
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.Quantidade"}}</span>
+        <input name="system.quantidade" type="number" min="0" step="1" value="{{system.quantidade}}" />
+      </label>
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
+        <input name="system.bonus" type="text" value="{{system.bonus}}" />
+      </label>
+      <label class="item-campo item-campo-check">
+        <input name="system.equipada" type="checkbox" {{checked system.equipada}} />
+        <span>{{localize "SHINOBI.Equipada"}}</span>
+      </label>
+    </div>
+  </details>
 </section>

@@ -1,13 +1,37 @@
 # Shinobi no Sho — Compêndio (módulo Foundry VTT v14)
 
 Compêndio do sistema **Shinobi no Sho** como pacote Foundry próprio
-(v1.4.0). Um repositório, dois pacotes: o sistema vive na raiz do
+(v1.8.0). Um repositório, dois pacotes: o sistema vive na raiz do
 repositório e o módulo vive em `compendium/` (a raiz do git é
 `sistema/`, então uma pasta irmã ficaria fora do repositório).
 
+
+## v1.8.0 — 55 aptidões transcritas (requer sistema v3.4.0+)
+
+45 aptidões comuns + 10 restritas (incl. Senjutsu por
+nível) transcritas dos livros, arrastáveis, com snsId
+estável e traits de origem. **468 entradas, 28 packs**
+LevelDB recompilados e verificados chave a chave.
+Gerador idempotente fora do repo:
+`gerar-aptidoes-completas-v3400.mjs` (fonte única: catálogo
+do sistema), depois `compilar-packs-leveldb.mjs`.
+Download na tag `v3.4.0`, junto do sistema.
+
+## v1.7.0 — sem snapshot de efeitos (requer sistema v2.94.0+)
+
+Itens de poder sem `efeitosCatalogo` embutido e com
+`escolhasPoder: []`: o catálogo de efeitos é central no
+sistema e a escolha por nível/tier nasce ao editar o poder
+arrastado na ficha. 413 entradas, 28 packs LevelDB.
+Regeneração: `compactar-poderes-v150.mjs`, depois
+`poderes-modelo-antigo-v170.mjs`, depois compilar packs.
+Download: zip anexado à release `v2.94.0` (a URL de
+`download` aponta p/ a tag da release onde o zip está;
+tag `compendium-vX.Y.Z` sem release dá 404 — v2.94.1).
+
 ## O que tem aqui
 
-28 compêndios (641 entradas, sem pastas internas), declarados em
+28 compêndios (468 entradas, sem pastas internas), declarados em
 `module.json > packs` e organizados na hierarquia **LIVROS** por
 `module.json > packFolders` (v1.1.0): uma pasta por livro e, dentro de
 cada livro, as categorias que o livro tem — sem pastas vazias, sem
@@ -18,20 +42,20 @@ Desde a v1.2.0 não há pastas dentro dos packs: os itens aparecem direto ao abr
 ```text
 LIVROS
 ├── Livro Básico
-│   ├── Hijutsus          hijutsus-livro-basico (9 + Magen poder/16 efeitos + 31 aptidões restritas)
-│   ├── Poderes Comuns    jutsus (7) + 9 packs poderes-* (58 efeitos + 9 poderes)
-│   ├── Aptidões          aptidoes-combate (57)
+│   ├── Hijutsus          hijutsus-livro-basico (52)
+│   ├── Poderes Comuns    jutsus (7) + 9 packs poderes-* (1 item por poder)
+│   ├── Aptidões          aptidoes-combate (124)
 │   ├── Equipamentos      armas (42) + equipamentos (6)
 │   └── Invocações        kuchiyose-livro-basico (6 espécies)
 ├── Guia Avançado
 │   ├── Hijutsus          hijutsus-guia-avancado (5) + saika-ikki (7, restrita)
 │   └── Equipamentos      armas-fogo (6) + ferramentas-utilitarias (10)
 ├── Livro de Hijutsus 4.1.b
-│   ├── Hijutsus          hijutsus-hijutsus-4-1b (6 + 37 aptidões restritas)
+│   ├── Hijutsus          hijutsus-hijutsus-4-1b (49)
 │   ├── Equipamentos      equipamentos-hijutsus-4-1b (3)
 │   └── Invocações        kuchiyose (9 espécies)
 └── Hijutsus Vol. 2
-    ├── Hijutsus          hijutsus-hijutsus-vol-2 (25 + 59 aptidões restritas)
+    ├── Hijutsus          hijutsus-hijutsus-vol-2 (86)
     ├── Kugutsu           aptidoes-kugutsu (6) + dispositivos-kugutsu (20) + kugutsu (3)
     ├── Equipamentos      equipamentos-hijutsus-vol-2 (1)
     └── Invocações        kuchiyose-hijutsus-vol-2 (8 espécies)
@@ -89,8 +113,10 @@ obrigatório para não criar dependência circular.
   Se uma release do módulo virasse Latest sem o `system.json`
   anexado, o manifesto do sistema daria 404. Os `download` são por
   tag e imutáveis: módulo
-  `releases/download/compendium-v1.4.0/shinobi-no-sho-compendium-v1.4.0.zip`.
-  Tags do módulo: `compendium-vX.Y.Z` (as do sistema são `vX.Y.Z`).
+  `releases/download/v2.94.0/shinobi-no-sho-compendium-v1.7.0.zip`
+  (tag da release onde o zip foi anexado; corrigido na
+  v2.94.1 — apontar p/ `compendium-v1.7.0`, tag sem release,
+  dava 404 na instalação).
 
 ## Regenerar os packs
 
@@ -100,12 +126,33 @@ Os packs são gerados pelos scripts `gerar-*.mjs` (fora do pacote, em
 `gerar-hijutsus.mjs` → `gerar-aptidoes-restritas.mjs` (127 restritas
 arrastáveis, v1.3.0) → `gerar-poderes-restritos.mjs` (19 containers
 de clã + 176 técnicas restritas, v1.4.0) → `achatar-packs-v120.mjs` (tira pastas
-internas) → `compilar-packs-leveldb.mjs`. Os ícones são otimizados por
+internas) → `compactar-poderes-v150.mjs` (um item por poder,
+v1.5.0) → `revisar-compendio-v151.mjs` (v1.6.0) →
+`compilar-packs-leveldb.mjs`. Os ícones são otimizados por
 `integrar-icones.py` (originais 1600×1600 em `icones/`, otimizados
 256×256 em `sistema/compendium/assets/icones/`). Teste:
 `node ~/workspace/shinobi-no-sho/test-v2270.mjs` (220 asserções).
 
 ## Changelog
+
+### v1.6.0 — 22 aptidões de manobra (413 entradas, sistema v2.89.0)
+
+### v1.5.1 — revisão do compêndio (local, sistema v2.84.3)
+
+- Descrição sem contradição 391×641; `basicoId` nos 7 jutsus
+  básicos; `sort` único nos 19 containers de clã; ícone próprio
+  do Magen; descrição de espécie/marionete em `system.descricao`
+  (antes `biografia`, fora do schema e perdida ao arrastar);
+  `efeitosCatalogo` de hijutsu/clã lido pelo sistema; contagens
+  dos READMEs conferidas (413 entradas, 28 packs). Sistema exige
+  módulo ≥ 1.5.0. Sem publicar.
+
+### v1.5.0 — um item por poder (local, sistema v2.76.0)
+
+- Removidos 74 itens de efeito comum e 176 técnicas restritas;
+  poder/container guarda `efeitosCatalogo` (efeitos pegáveis +
+  funcionamento) e a edição escolhe dele. Total: **413 entradas
+  em 28 packs**. Aptidões restritas seguem arrastáveis.
 
 ### v1.4.0 — poderes restritos arrastáveis (local)
 

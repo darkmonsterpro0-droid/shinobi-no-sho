@@ -18,6 +18,8 @@ import { ShinobiSheet, EstudanteAcademiaSheet } from "./sheets/actor-sheet.mjs";
 import { ShinobiItemSheet, ShinobiEfeitoSheet, abrirFichaEfeitoClaHijutsu } from "./sheets/item-sheet.mjs";
 import { resolverSubtipoItem, iconeReservaSubtipo } from "./item-subtipo.mjs";
 import { CombatHud } from "./hud/combat-hud.mjs";
+import { ACOES_CANONICAS, acaoCanonicaPorId, acaoCanonicaPorHandler, validarRegistroAcoes, snsIdDeItem, validarItensCompendio, MIGRACOES, VERSAO_SCHEMA, migracoesPendentes, ligarUmaVez, escaparHtml, executarMigracoes, coletarAtoresMigracao, reivindicarTransacao, desfazerDanoPorDelta, validarTiposHijutsu, relatorioLegadoHijutsu, EXCECOES_HIJUTSU } from "./registro.mjs";
+import * as AUTOMACAO_SNS from "./automacao.mjs";
 
 // v2.40.2 — Liga/desliga do HUD de combate na barra de controles da
 // esquerda (pedido do usuário, estilo Argon), no lugar do botão que
@@ -96,6 +98,12 @@ Hooks.once("init", () => {
       default: r.padrao ?? false
     });
   }
+  // v3.2.0 — versão de schema p/ migrações numeradas (estudo 10
+  // sistemas): mundo antigo nasce 0 e roda as pendentes uma vez.
+  game.settings.register("shinobi-no-sho", "versaoSchema", {
+    name: "Versão de schema (migrações)", scope: "world", config: false,
+    type: Number, default: 0
+  });
   game.settings.register("shinobi-no-sho", "pontosPoderPorNC", {
     name: "Pontos de Poder por Nível de Campanha",
     hint: "2 = padrão (LB p. 31); 3 = regra opcional (GAS p. 88–89); 4 = planilha Ficha SnS 2.1e.",
@@ -236,7 +244,28 @@ Hooks.once("init", () => {
 
 Hooks.once("setup", () => {
   // API pública do sistema (para macros e outros módulos).
-  game.system.shinobi = { CombatHud, ShinobiItemSheet, ShinobiEfeitoSheet, abrirFichaEfeitoClaHijutsu, config: CONFIG_SNS, compendioDisponivel: CONFIG_SNS.compendioDisponivel };
+  // v3.2.0 — API pública mínima documentada (game.shinobi, padrão
+  // game.dnd5e/game.swade do estudo); game.system.shinobi segue
+  // como compatibilidade. Registro canônico + validadores puros.
+  const api = { CombatHud, ShinobiItemSheet, ShinobiEfeitoSheet, abrirFichaEfeitoClaHijutsu,
+    config: CONFIG_SNS, compendioDisponivel: CONFIG_SNS.compendioDisponivel,
+    acoes: ACOES_CANONICAS, acaoPorId: acaoCanonicaPorId,
+    acaoPorHandler: acaoCanonicaPorHandler, validarRegistroAcoes,
+    snsIdDeItem, validarItensCompendio, migracoes: MIGRACOES,
+    versaoSchema: VERSAO_SCHEMA,
+    // v3.3.0 frente C — validadores/puros existentes expostos
+    // (sem depender de automacao.mjs, que pode nao existir).
+    escaparHtml, executarMigracoes, coletarAtoresMigracao,
+    reivindicarTransacao, desfazerDanoPorDelta,
+    validarTiposHijutsu, relatorioLegadoHijutsu,
+    excecoesHijutsu: EXCECOES_HIJUTSU,
+    // v3.3.0 — motor genérico de automação e matriz de cobertura
+    // (642 descritores) para macros, testes e HUD/ficha futuros.
+    automacao: AUTOMACAO_SNS,
+    matrizCobertura: AUTOMACAO_SNS.matrizCobertura,
+    classificarHudAutomacao: AUTOMACAO_SNS.classificarHud };
+  game.shinobi = api;
+  game.system.shinobi = api;
 });
 
 Hooks.once("ready", () => {
@@ -254,27 +283,40 @@ Hooks.once("ready", () => {
     ui.notifications.warn("Shinobi no Sho | Módulo do compêndio ausente: instale o módulo \"Shinobi no Sho — Compêndio\" (mesmo repositório do sistema) para ter os compêndios de poderes, aptidões, armas e hijutsus. Sem ele, o sistema funciona, mas não dá para arrastar do compêndio.", { permanent: true });
   }
 
-  // v2.26.2 — Migração dos poderes (escopo 7): atores antigos com
-  // efeitos arrastados ganham o item de poder correspondente (nível =
-  // maior nível conhecido do grupo) e as técnicas ganhas são sincronizadas
-  // com o nível. Só o mestre migra, uma vez por mundo.
+  // Migração em massa com PORTÃO REAL (v3.3.0 frente C; antes
+  // carimbava antes de migrar e rodava as históricas toda abertura
+  // fora do portão): só quando há pendente, aguarda cada ator,
+  // carimba só após sucesso total; erro avisa o mestre, NÃO
+  // carimba e a próxima abertura tenta de novo (idempotente).
+  // Inclui ator sintético de token não vinculado (ActorDelta —
+  // grava no delta, sem tocar o ator base); vinculado não duplica.
   if (game.user?.isGM) {
-    for (const ator of game.actors ?? []) {
-      if (typeof ator.migrarPoderes === "function") ator.migrarPoderes().catch((erro) => console.warn("Shinobi no Sho | migrarPoderes falhou para", ator.name, erro));
-      // v2.46.0 — identidade das aptidões: preenche aptidaoId pelo nome
-      // uma vez em item antigo (posse/escolha intactas; idempotente).
-      if (typeof ator.migrarIdentidadeAptidoes === "function") ator.migrarIdentidadeAptidoes().catch((erro) => console.warn("Shinobi no Sho | migrarIdentidadeAptidoes falhou para", ator.name, erro));
-      // v2.51.0 — identidade dos poderes/container/clã pelo nome uma vez.
-      if (typeof ator.migrarIdentidadePoderes === "function") ator.migrarIdentidadePoderes().catch((erro) => console.warn("Shinobi no Sho | migrarIdentidadePoderes falhou para", ator.name, erro));
-    }
-  }
-
-  // v2.60.0 — condições antigas (ícone genérico, sem showIcon)
-  // ganham ícone distinto e visibilidade no token; idempotente, só
-  // mestre grava. Sangrando antigo vira 1 acúmulo na flag.
-  if (game.user?.isGM) {
-    for (const ator of game.actors ?? []) {
-      void ator.migrarCondicoesToken?.().catch((erro) => console.warn("Shinobi no Sho | migrarCondicoesToken falhou para", ator.name, erro));
+    const versaoAtual = game.settings.get("shinobi-no-sho", "versaoSchema");
+    if (migracoesPendentes(versaoAtual).length) {
+      void (async () => {
+        const resultado = await executarMigracoes({
+          versaoAtual,
+          aplicar: async (migracao) => {
+            console.info(`Shinobi no Sho | Migração ${migracao.versao}:${migracao.nome}…`);
+            const atores = coletarAtoresMigracao({ atores: game.actors ?? [], cenas: game.scenes ?? [] });
+            const falhas = [];
+            for (const ator of atores) {
+              // Sequencial por ator: ordem estável e erro atribuível.
+              for (const metodo of ["migrarPoderes", "migrarIdentidadeAptidoes",
+                "migrarIdentidadePoderes", "migrarCondicoesToken"]) {
+                if (typeof ator[metodo] !== "function") continue;
+                try { await ator[metodo](); }
+                catch (erro) { falhas.push(`${ator.name ?? ator.id}:${metodo}`); console.warn(`Shinobi no Sho | ${metodo} falhou para`, ator.name, erro); }
+              }
+            }
+            if (falhas.length) throw new Error(`migração incompleta em ${falhas.join(", ")}`);
+          },
+          gravarVersao: (versao) => game.settings.set("shinobi-no-sho", "versaoSchema", versao)
+        });
+        if (!resultado.ok) {
+          ui.notifications?.warn(`Shinobi no Sho | Migração não concluída (${resultado.erro?.message ?? resultado.erro}) — a versão de schema não foi carimbada e será tentada de novo na próxima abertura do mundo.`, { permanent: true });
+        }
+      })();
     }
   }
   // v2.60.0 — condição mudou (HUD, Token HUD, ficha, outro cliente):
@@ -352,6 +394,7 @@ Hooks.once("ready", () => {
     } else {
       for (const c of combat.combatants ?? []) void c.actor?.sincronizarEstadoRodada?.(combat);
       void combat.combatant?.actor?.processarInicioTurnoCombate?.(combat, combat.combatant);
+      void combat.combatant?.actor?.perguntarManutencaoShunjutsu?.(combat, combat.combatant);
       CombatHud.instance?.sincronizarRodada(combat.round, combat.id);
       void CombatHud.instance?.sincronizarTurno(combat);
     }
@@ -416,10 +459,38 @@ Hooks.once("ready", () => {
   // (ShinobiActor._gateBotaoChat), então clique forçado/console de
   // terceiro também é recusado sem gastar nada. O mestre clica por
   // qualquer um (saída quando um jogador some no meio do anúncio).
-  Hooks.on("renderChatMessage", (msg, html) => {
-    const el = html?.[0] ?? html;
+  // v3.3.0 — renderChatMessageHTML (v14; o renderChatMessage
+  // jQuery sai no v15): html ja e HTMLElement nativo; o corpo so
+  // usa querySelectorAll/dataset/classList, compativel sem jQuery.
+  Hooks.on("renderChatMessageHTML", (msg, html) => {
+    const el = html;
     if (!el || typeof el.querySelectorAll !== "function") return;
     const flags = msg?.flags?.["shinobi-no-sho"] ?? {};
+    // v3.1.0 — Cartões de todas as ações (pedido Ricardo): toda
+    // mensagem do sistema (speaker de ator ou flags shinobi-no-sho)
+    // ganha o cartão no padrão do ataque — cabeçalho Ator/Ação
+    // rotulado + conteúdo original preservado (botões/rolagens
+    // intactos; listeners abaixo ligam depois de envolver). Chat
+    // comum do jogador não muda. Ataque já tem cartão próprio:
+    // só recebe o cabeçalho, sem duplicar a conta.
+    const ehSistema = !!(msg?.speaker?.actor || msg?.flags?.["shinobi-no-sho"]);
+    const conteudo = el.querySelector?.(".message-content");
+    if (ehSistema && conteudo && !conteudo.dataset.snsCartao) {
+      conteudo.dataset.snsCartao = "1";
+      el.classList?.add("sns-mensagem-cartao");
+      const cartao = document.createElement("div");
+      cartao.className = "sns-cartao-acao";
+      const cabecalho = document.createElement("div");
+      cabecalho.className = "sns-cartao-cabecalho";
+      const atorNome = msg?.speaker?.alias || game.actors?.get(msg?.speaker?.actor)?.name || "";
+      const acaoNome = String(msg?.flavor ?? "").trim();
+      cabecalho.innerHTML = CONFIG_SNS.cartaoAcaoHtml({ ator: atorNome, acao: acaoNome })
+        .replace(/^<div class="sns-cartao-acao">|<\/div>$/g, "");
+      if (cabecalho.innerHTML) cartao.append(cabecalho);
+      while (conteudo.firstChild) cartao.append(conteudo.firstChild);
+      conteudo.append(cartao);
+      if (cartao.querySelector(".sns-cartao-ataque")) cartao.classList.add("sns-cartao-com-ataque");
+    }
     const travarBotao = (botao, ator) => {
       botao.disabled = true;
       if (ator) botao.title = `Só o dono de ${ator.name} ou o mestre pode clicar aqui.`;
@@ -435,7 +506,7 @@ Hooks.once("ready", () => {
       }
       for (const botao of el.querySelectorAll("[data-sns-defesa]")) {
         if (!podeDefesa) { travarBotao(botao, defensor); continue; }
-        botao.addEventListener("click", async (ev) => {
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
           ev.preventDefault();
           const escolha = botao.dataset.snsDefesa;
           const desaparecer = !!el.querySelector("[data-desaparecer]")?.checked;
@@ -452,7 +523,7 @@ Hooks.once("ready", () => {
           if (li) for (const campo of li.querySelectorAll("input, select")) campo.disabled = true;
           continue;
         }
-        botao.addEventListener("click", async (ev) => {
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
           ev.preventDefault();
           const escolha = botao.dataset.snsDefesaAliado;
           const aliadoId = botao.dataset.aliadoId ?? "";
@@ -463,13 +534,14 @@ Hooks.once("ready", () => {
         });
       }
     }
-    if (flags.tecnicaEficienteUsada) {
+    const claimGrau = game.actors?.get(flags.atacanteId)?.flags?.["shinobi-no-sho"]?.claimsChat?.[`${msg.id}_rerolarGrau`];
+    if (flags.tecnicaEficienteUsada || claimGrau?.estado === "usado") {
       for (const botao of el.querySelectorAll("[data-sns-rerolar-grau]")) botao.disabled = true;
     } else {
       const atacante = game.actors?.get(flags.atacanteId) ?? null;
       for (const botao of el.querySelectorAll("[data-sns-rerolar-grau]")) {
         if (atacante && !ShinobiActor.usuarioPodeControlarAtor(atacante)) { travarBotao(botao, atacante); continue; }
-        botao.addEventListener("click", async (ev) => {
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
           ev.preventDefault();
           await ShinobiActor.rerolarGrauChat(msg);
         });
@@ -484,7 +556,7 @@ Hooks.once("ready", () => {
       const origem = game.actors?.get(flags.atorId) ?? null;
       for (const botao of el.querySelectorAll("[data-sns-aplicar-efeito-poder]")) {
         if (origem && !ShinobiActor.usuarioPodeControlarAtor(origem)) { travarBotao(botao, origem); continue; }
-        botao.addEventListener("click", async (ev) => {
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
           ev.preventDefault();
           await ShinobiActor.aplicarEfeitoPoderChat(msg);
         });
@@ -494,21 +566,34 @@ Hooks.once("ready", () => {
     // dono da vítima/mestre; estado nas flags desativa o botão.
     if (flags.propostaDano) {
       const vitima = ShinobiActor._vitimaProposta(flags.propostaDano);
+      const expiradoAplicar = flags.propostaDano.estado === "processando" && flags.propostaDano.estadoAnterior === "pendente" && Date.now() - (flags.propostaDano.claimEm ?? 0) > 120000;
       for (const botao of el.querySelectorAll("[data-sns-aplicar-dano]")) {
-        if (flags.propostaDano.estado !== "pendente") { botao.disabled = true; continue; }
+        if (flags.propostaDano.estado !== "pendente" && !expiradoAplicar) { botao.disabled = true; continue; }
         if (vitima && !ShinobiActor.usuarioPodeControlarAtor(vitima)) { travarBotao(botao, vitima); continue; }
-        botao.addEventListener("click", async (ev) => {
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
           ev.preventDefault();
           const ajuste = el.querySelector("[data-sns-ajuste-dano]")?.value;
           await ShinobiActor.aplicarDanoChat(msg, { ajuste: ajuste === undefined ? null : Number(ajuste) });
         });
       }
+      const expiradoDesfazer = flags.propostaDano.estado === "processando" && flags.propostaDano.estadoAnterior === "aplicado" && Date.now() - (flags.propostaDano.claimEm ?? 0) > 120000;
       for (const botao of el.querySelectorAll("[data-sns-desfazer-dano]")) {
-        if (flags.propostaDano.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (flags.propostaDano.estado !== "aplicado" && !expiradoDesfazer) { botao.disabled = true; continue; }
         if (vitima && !ShinobiActor.usuarioPodeControlarAtor(vitima)) { travarBotao(botao, vitima); continue; }
-        botao.addEventListener("click", async (ev) => {
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
           ev.preventDefault();
           await ShinobiActor.desfazerDanoChat(msg);
+        });
+      }
+    }
+    if (flags.tipo === "uso-assistido") {
+      const ator = game.actors?.get(flags.atorId) ?? null;
+      for (const botao of el.querySelectorAll("[data-sns-desfazer-uso]")) {
+        if (flags.transacao?.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.desfazerUsoAssistidoChat(msg);
         });
       }
     }
@@ -517,7 +602,7 @@ Hooks.once("ready", () => {
       for (const botao of el.querySelectorAll("[data-sns-rerolar-resistencia]")) {
         if (flags.usada) { botao.disabled = true; continue; }
         if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
-        botao.addEventListener("click", async (ev) => {
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
           ev.preventDefault();
           await ShinobiActor.rerolarResistenciaChat(msg);
         });

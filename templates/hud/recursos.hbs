@@ -19,11 +19,11 @@
       {{#each rolagensSociaisAtributos as |a|}}<button type="button" class="hud-atributo-chip hud-social-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" title="{{a.nome}} — resistência e testes sociais">{{a.nome}} {{a.valor}}</button>{{/each}}
     </div>
     <div class="hud-status-info">
-      <span class="hud-chip-info">{{localize "SHINOBI.Deslocamento"}} {{deslocamento}}m</span>
+      <span class="hud-chip-info" data-hud-tipo="passiva">{{localize "SHINOBI.Deslocamento"}} {{deslocamento}}m</span>
       {{!-- v2.94.2 — oportunos so icone+numero (pedido Ricardo:
       texto "Oportunos N/rodada" ocupava linha inteira por um
       numero); significado no title/aria, como as condicoes. --}}
-      <span class="hud-chip-info hud-oportunos-mini" title="Ataques de oportunidade por rodada: {{ataquesOportunosHud}}" aria-label="Ataques de oportunidade por rodada: {{ataquesOportunosHud}}"><strong aria-hidden="true">{{ataquesOportunosHud}}</strong></span>
+      <span class="hud-chip-info hud-oportunos-mini" data-hud-tipo="passiva" title="Ataques de oportunidade por rodada: {{ataquesOportunosHud}}" aria-label="Ataques de oportunidade por rodada: {{ataquesOportunosHud}}"><strong aria-hidden="true">{{ataquesOportunosHud}}</strong></span>
       <button type="button" class="hud-condicoes-gaveta-btn" data-hud-condicoes-gaveta aria-expanded="false">{{localize "SHINOBI.Hud.Condicoes"}}{{#if condicoesAtivasLista.length}} · {{condicoesAtivasLista.length}}{{/if}}</button>
     </div>
     {{!-- v2.91.0 — condições do jogador SÓ ícone (pedido Ricardo):

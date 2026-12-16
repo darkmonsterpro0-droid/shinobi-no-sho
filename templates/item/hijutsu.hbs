@@ -8,11 +8,20 @@
 <section class="item-corpo poder-corpo" data-subtipo="hijutsu">
   {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem efeitos do catálogo até o mestre corrigir.</p>{{/if}}
   {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
-  {{#if ficha.chips.length}}
-  <div class="poder-chips">
-    {{#each ficha.chips as |chip|}}<span class="poder-chip">{{chip}}</span>{{/each}}
+  {{#if ficha.selos.length}}
+  <h3 class="poder-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h3>
+  <div class="poder-selos">
+    {{#each ficha.selos as |selo|}}<span class="poder-selo{{#if selo.modelo}} poder-selo-modelo{{/if}}">{{selo.rotulo}}</span>{{/each}}
   </div>
   {{/if}}
+  <div class="poder-nivel-bloco">
+    <span class="item-rotulo">Nível do poder</span>
+    <div class="poder-nivel">
+      <button type="button" data-action="diminuirNivelHijutsu" aria-label="Diminuir nível">−</button>
+      <span class="poder-nivel-valor">Nível {{ficha.nivelItem}} de 10</span>
+      <button type="button" data-action="aumentarNivelHijutsu" aria-label="Aumentar nível">+</button>
+    </div>
+  </div>
   {{#if ficha.execucaoTexto}}<p class="poder-execucao">{{ficha.execucaoTexto}}</p>{{/if}}
   {{#if ficha.preRequisitos.length}}
   <div class="poder-pre-bloco">
@@ -32,19 +41,17 @@
   {{#if ficha.escolha.pendente}}<p class="aviso" role="alert">{{ficha.escolhaTexto}}</p>{{else}}{{#if ficha.escolhaTexto}}<p class="ficha-estado">{{ficha.escolhaTexto}}</p>{{/if}}{{/if}}
   {{#if ficha.escolha.poderRestrito}}<div class="item-acoes poder-acoes"><button type="button" data-action="escolherEfeitosHijutsu">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button></div>{{/if}}
 
-  {{#if ficha.gruposEfeitos.length}}
-  {{#each ficha.gruposEfeitos as |grupo|}}
-  <h4 class="poder-grupo-titulo">{{grupo.titulo}} ({{grupo.efeitos.length}})</h4>
-  <ul class="item-lista-efeitos">
-    {{#each grupo.efeitos as |e|}}
-    <li class="item-linha-efeito{{#if grupo.esmaecido}} esmaecido{{/if}}">
+  {{#if ficha.slots.length}}
+  <h4 class="poder-grupo-titulo">{{ficha.slotsRotulo}} ({{ficha.slots.length}})</h4>
+  <ul class="item-lista-efeitos poder-slots">
+    {{#each ficha.slots as |e|}}
+    <li class="item-linha-efeito poder-slot{{#if e.pendente}} poder-slot-pendente{{/if}}{{#if e.acima}} esmaecido{{/if}}">
       <span class="item-linha-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span>
       <span class="item-linha-detalhe">{{e.detalhe}}</span>
       <button type="button" data-action="abrirEfeito" data-efeito-id="{{e.id}}" data-origem="{{../../nomeItem}}" data-origem-tipo="hijutsu">{{localize "SHINOBI.Item.Abrir"}}</button>
     </li>
     {{/each}}
   </ul>
-  {{/each}}
   {{else}}
   <p class="ficha-estado">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
   {{/if}}

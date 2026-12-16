@@ -1,5 +1,426 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.4.0 — fechamento: 55 aptidões arrastáveis, executor e claim (local)
+
+Publicação agendada para hoje, 2026-12-16, fim da manhã,
+só com o pacote validado; nada publicado nesta etapa.
+Release futura leva juntos `system.json`, `module.json`,
+zip do sistema v3.4.0 e zip do compêndio v1.8.0 (downloads
+na tag `v3.4.0`; manifestos de atualização em
+`releases/latest/download/`).
+
+- **55 aptidões transcritas dos livros** (45 comuns +
+  10 restritas; Guia Avançado prevalece) com texto,
+  pré-requisitos, custo 2 PP, categoria, nível, traits/
+  origem e ícone coerente: arrastáveis do compêndio
+  v1.8.0 — **468 entradas em 28 packs** LevelDB
+  recompilados (aptidoes-combate 124, hijutsus-livro-
+  basico 52, hijutsus-guia-avancado 8, hijutsus-vol-2 92).
+  Catálogo único em `module/catalogo-aptidoes-completo.mjs`,
+  ligado ao `config` (ficha/HUD/migração reconhecem as 55).
+- **Senjutsu** (GAS p. 16–19): três itens restritos de
+  compra por nível (2 PP cada), sem poder novo e sem
+  segundo modo; o uso segue o Modo Eremita único, liberado
+  pelo item. Não consome a vaga de um hijutsu.
+- **Executor assistido ligado**: ficha do item e HUD
+  ganham Usar para ação/reação/controle pelo descritor
+  (`usarDescritor`); custo numérico conhecido debita uma
+  vez, custo em fórmula/texto não é chutado, card com
+  payload v1 e desfazer por delta devolvendo só o pago.
+  Passiva sem botão, modo só em Modos, defesa no card.
+- **Claim persistido no ator dono** antes do efeito em
+  defesa própria, defesa de aliado, grupo multi-alvo,
+  re-rolar grau e Resistência Maior; dano aplicar/desfazer
+  com claim no ator + mensagem e Sangrando por delta real.
+  Falha ao gravar o claim não gasta nem rola.
+- **Cura**: Medicina/Perito/Inata do curandeiro; paciente
+  sem permissão não debita chakra. Escape HTML no diálogo
+  de remover item; validador nome+tipo (Rinnegan homônimo
+  legítimo) e alias de hijutsu na fonte única.
+- Cobertura: 642 descritores (aptidão 161, poder 15,
+  efeito 74, básico 7, hijutsu 44, efeito-restrito 314,
+  clã 19, modo 8); executor fechado 240, assistido 402
+  (cena/mesa/não consta explícito, sem inventar).
+- Exceções registradas: Técnica de Cura Arriscada sem
+  categoria de ação no trecho (não consta); Oiroke/Haremu
+  com duração Contínua e Sustentada no GAS (confirmar);
+  migração de poder Senjutsu antigo sem equivalência nos
+  livros (compatibilidade legada limitada, sem conversão
+  inventada).
+- Testes: repro v3.4.0 4/4, `test-v3400.mjs` 15/15,
+  v3.3.0 core 9/9, motor 15/15, HUD ok, build 9/9,
+  v3.0.0–v3.2.0 ok (assert de versão aposentado),
+  validador 468/28 sem erros, build seco com os dois
+  zips. Teste ao vivo no PC e medição DOM seguem pendentes.
+- Teste em 5 passos: 1) Atualizar sistema+compêndio juntos
+  e abrir o mundo. 2) Arrastar Clone e Senjutsu Nível 1 do
+  compêndio para uma ficha de teste. 3) HUD: Clone em
+  Padrão/Aptidões, Modo Eremita em Modos. 4) Usar Clone,
+  conferir card e desfazer devolvendo o custo pago.
+  5) Atacar/defender de aliado/re-rolar grau com duplo
+  clique: efeito uma vez só.
+
+## v3.3.0 — 50 refinos, automação genérica e HUD compacto (local)
+
+Lote grande autorizado por Ricardo em 2026-12-16, local e
+sem publicar; GitHub fica para o dia seguinte. Plano e
+matriz: `../PLANO-50-REFINOS-AUTOMACAO.md`; inventários em
+`../auditoria-50/`. Um hijutsu por personagem; regra
+opcional de dois hijutsus ignorada.
+
+- **Motor genérico** (`module/automacao.mjs`): 642
+  descritores de aptidões, poderes comuns/restritos,
+  hijutsus, clãs, efeitos, básicos e modos, com
+  `snsId`/`actionId`, superfície modo/ação/passiva/
+  defesa/reação/controle, custo, nível/tier, predicados,
+  modificadores estruturados e executor fechado ou
+  assistido. Parte de cena/mesa/não consta fica explícita,
+  sem inventar mecânica. `game.shinobi.automacao` e
+  `game.shinobi.matrizCobertura()` expõem a cobertura.
+- **Catálogo completo de aptidões**
+  (`module/catalogo-aptidoes-completo.mjs`): 45 não
+  restritas e 10 restritas ausentes dos packs entram no
+  motor com livro+página. Gerador idempotente com
+  `--dry-run` padrão fica fora do repo; packs só regeneram
+  após transcrição do texto fino e decisão Senjutsu;
+  nesta versão as 55 estão catalogadas no motor, ainda
+  não arrastáveis do compêndio.
+- **HUD reformulado**: uma janela, vista aberta só,
+  busca por índice com teto, favoritos no topo até 4,
+  Poder por origem recolhida e contexto recolhido,
+  Equipamentos Armas|Utilitários|Consumíveis, Modos sem
+  bloco duplicado, passiva sem botão, defesa no card,
+  gate dono/mestre, trava de duplo clique, foco/teclado
+  e orçamento de 8–10 visíveis sem rolar.
+- **Motor/segurança**: migração com portão real e
+  ActorDelta, hook `renderChatMessageHTML`, escape HTML,
+  claim/idempotência de chat, desfazer por delta,
+  validador de um hijutsu com exceções e legado sem
+  apagar, `snsId` de efeito e duplicado no pack.
+- **Build/validação**: ferramentas fora do repo geram
+  relatório e zips secos por lista branca, sem `.md`,
+  `.db` fonte ou `.gitattributes`; descrição do manifesto
+  encurtada. Módulo de compêndio segue 1.7.0 nesta etapa.
+- Testes: `test-v3300-core.mjs` 9/9,
+  `test-v3300-hud.mjs` 124 verificações,
+  `test-v3300-motor.mjs` 15/15, `test-v3300-build.mjs`
+  9/9. `test-v3200.mjs` histórico só falha no assert
+  de versão 3.2.0, superado pela 3.3.0. Teste ao vivo no PC segue
+  pendente antes de publicar.
+- Teste em 5 passos: 1) Abrir mundo como mestre e
+  conferir migração sem erro. 2) Console:
+  `game.shinobi.matrizCobertura()` mostra 642
+  descritores. 3) HUD carregado: Padrão/Ataque sem rolar
+  muito, Poder recolhido por origem, Modos sem duplicar.
+  4) Buscar “kunai” e um modo; resultado curto, Esc volta.
+  5) Atacar/defender/aplicar/desfazer e duplo clique:
+  aplica uma vez e desfaz sem apagar cura intermediária.
+
+## v3.2.0 — Fundações do estudo dos 10 sistemas (local)
+
+Teste primeiro (`test-v3200.mjs`: 8 falhas antes, 8/8
+depois). Pesquisa/causa: estudo dos 10 sistemas
+(`estudo-10-sistemas-foundry.md` §4) — handler sem
+identidade canônica, identidade por nome em legado
+(classe do bug Shikigami), listener acumulando em
+re-render, migração sem versão e API só interna.
+Ricardo aprovou implementar o necessário.
+
+- **Registro canônico de ações** (`module/registro.mjs`,
+  puro/testável): 28 ações com `actionId` estável
+  (`sns.ataque.arma`…), custo, divisão e handler;
+  `acaoCanonicaPorId/PorHandler` e
+  `validarRegistroAcoes` (duplicado/incompleta falha).
+  Nova ação = dado novo + handler, não botão novo.
+- **`snsIdDeItem`**: identidade estável derivada dos
+  ids já guardados (poderId/aptidaoId/hijutsuId…),
+  nunca do nome exibido — renomear/traduzir não
+  desliga mecânica. `validarItensCompendio` aponta
+  duplicado, ícone genérico/ausente e sem snsId.
+- **Migrações numeradas**: setting de mundo
+  `versaoSchema`; históricas viram a nº 1
+  (idempotentes), pendentes rodam no ready só pelo
+  mestre e carimbam a versão.
+- **API pública `game.shinobi`** (padrão
+  game.dnd5e/game.swade): ações, validadores,
+  snsId, migrações; `game.system.shinobi` mantido.
+- **Listeners idempotentes** (`ligarUmaVez`): botões
+  do chat e selects do HUD não acumulam handler em
+  re-render parcial. Mecânicas intactas; módulo 1.7.0.
+- Fora deste incremento (próximos do estudo):
+  Rule Elements lite, picker filtrado, pipeline
+  nomeada com breakdown e release determinística.
+
+- Teste em 5 passos: 1) Abrir mundo como mestre:
+  console mostra migração nº 1 e `versaoSchema`
+  grava 1. 2) Console: `game.shinobi.acoes.length`
+  = 28 e `validarRegistroAcoes()` = []. 3) Atacar/
+  defender pelo card: clique único resolve, sem
+  disparo duplo. 4) Re-renderizar HUD/trocar aba:
+  select desarmado/calorias responde uma vez.
+  5) Reabrir mundo: nenhuma migração pendente.
+
+## v3.1.0 — Cartões de chat de todas as ações (local)
+
+Teste primeiro (`test-v3100.mjs`: 8 falhas antes, 9/9
+depois). Pesquisa/causa: só o ataque tinha cartão
+rotulado (v2.83.0, `cartaoAtaqueHtml`); as outras
+~120 mensagens do sistema (rolagens, poderes, modos,
+manobras, cura, descanso, ferramentas, iniciativa…)
+eram texto solto com flavor. Ricardo aprovou fazer
+todas agora no mesmo padrão.
+
+- Toda mensagem do sistema (speaker de ator ou flags
+  `shinobi-no-sho`) ganha cartão no chat: cabeçalho
+  **Ator**/**Ação** rotulado (ação = flavor) + conteúdo
+  original preservado dentro do cartão — botões de
+  defesa/dano/re-rolagem, rolagens e propostas intactos
+  (hook `renderChatMessage` envolve antes de ligar os
+  listeners; re-render não duplica).
+- Ataque mantém a conta **Dano base × Grau de dano =
+  Dano total** e Atacante/Arma/Alvo(s) sem duplicar;
+  prompt de defesa e empate também entram no cartão.
+- Helper puro `cartaoAcaoHtml({ator, acao, alvos,
+  linhas})` em `config.mjs` p/ linhas rotuladas
+  (teste/custo/resultado) quando a ação passar valores.
+- Chat comum do jogador (sem ator/flags do sistema)
+  não muda. Mecânicas intactas; módulo segue 1.7.0.
+
+- Teste em 5 passos: 1) Rolar atributo/perícia:
+  cartão Ator/Ação + rolagem. 2) Usar poder/modo:
+  cartão com custo/efeito e botões funcionando.
+  3) Atacar: cabeçalho + conta base × grau = total,
+  sem duplicar. 4) Prompt de defesa: cartão e botões
+  clicáveis só p/ dono/mestre. 5) Mensagem comum no
+  chat: sem cartão.
+
+## v3.0.0 — Prévia rica da ação no HUD (local)
+
+Teste primeiro (`test-v3000.mjs`: 9 falhas antes, 9/9
+depois). Pesquisa/causa: comparando com Argon/Token
+Action HUD, o que faltava era a prévia da ação — o HUD
+só tinha o `title` nativo com a dica de acesso rápido, e
+alcance/área/dano base viviam no catálogo central sem
+chegar ao botão. Ricardo aprovou só a prévia rica (sem
+conjuntos de armas nem personalização).
+
+- Passar o mouse (ou focar pelo teclado) num botão de
+  ação mostra um cartão flutuante ao lado dele, sem
+  abrir janela: título, subtítulo (poder/modo/tipo),
+  linhas Ação/Custo/Alcance/Alvo ou Área/Dano base ou
+  fixo/Duração/Selos e resumo curto do efeito.
+- Dados resolvidos na hora do item/catálogo/ator:
+  poder comum pelo `previewUsoPoderComum` (dano base
+  já com bônus do poder dono), restrito pelo preview
+  restrito, arma pela tabela + atributo÷2, desarmado,
+  arma de fogo, ferramenta, modo (benefícios), manobra
+  especial, condição e genérico (custo do dataset +
+  title de veto/fórmula). Sem dado no livro, sem linha
+  — nada inventado; prévia vazia não aparece.
+- Cartão vira de lado perto da borda e fica preso à
+  tela (`posicaoPreviaHud`); `pointer-events: none`
+  (não bloqueia clique), some ao sair/clicar/fechar/
+  re-renderizar, e o `title` nativo é guardado e
+  restaurado p/ não duplicar tooltip. Mecânicas
+  intactas; módulo segue 1.7.0.
+
+- Teste em 5 passos: 1) Abrir o HUD, aba Padrão >
+  Poder, passar o mouse num efeito (ex. Canhão):
+  cartão ao lado com alcance, alvo, dano base, custo,
+  selos e resumo. 2) Subaba Ataque: Katana (CC) e
+  Kunai (CD) mostram dano base e alcance certos.
+  3) Aba Modos: Ativar de um modo mostra custo,
+  duração e benefícios. 4) Botão perto da borda
+  direita: cartão abre p/ a esquerda, sem sair da
+  tela; tirar o mouse/clicar some. 5) Tab até um
+  botão: prévia aparece no foco e some ao sair.
+
+## v2.99.0 — Fichas de poder (prévia aprovada, local)
+
+Teste primeiro (`test-v2990.mjs`: 9 falhas antes, 9/9
+depois; adendo restritos 4 falhas antes, 4/4 depois;
+regressão v2.98.0 só falha na versão antiga). Pesquisa/
+causa: a ficha de poder comum tinha chips genéricos,
+subtítulo "Poder comum" e lista agrupada de efeitos —
+sem selos com modelo, vagas por nível nem −/+ de nível
+da prévia `previa-fichas-poderes.html` aprovada por
+Ricardo (efeito escolhido × técnica ganha por nível).
+
+- Dois modelos, mesmo desenho da arma/aptidão: selos de
+  Propriedades (natureza, tipo, modelo em vermelho,
+  Nível), subtítulo "Poder comum · tipo", resumo em
+  destaque, pré-requisitos ✓/✗, descrição completa e
+  Editar recolhidos como antes. Sem PP, sem página.
+- Efeito escolhido: vaga por nível (aprendido/evolução
+  N/pendente destacada em vermelho); botão Escolher
+  efeitos só neste modelo.
+- Técnica ganha por nível: técnicas com ganha por
+  nível/substituída/acima do nível (esmaecida); sem
+  botão de escolher.
+- Nível −/+ na ficha pelo `atualizarPoder` do ator
+  (escolhas/técnicas sincronizam; avisos sem bloquear).
+- Restritos também (adendo): container hijutsu/clã com
+  selos/modelo vermelho, nível −/+ (mesmo campo do
+  Editar), slots com pendente destacada e Abrir;
+  efeito restrito com selos de Propriedades.
+
+- Teste em 5 passos: 1) Abrir Doton: selos Doton/
+  Ninjutsu/Efeitos escolhidos (vermelho)/Nível, vagas
+  por nível. 2) Vaga vazia destacada; Escolher efeitos
+  preenche e vira aprendido/evolução. 3) −/+ muda o
+  nível e as vagas acompanham. 4) Abrir Iryou: selo
+  Técnicas ganhas, técnicas ganha/acima, sem Escolher.
+  5) Abrir hijutsu/clã restrito: selos/modelo, −/+,
+  slots com Abrir; efeito restrito com selos.
+
+## v2.98.0 — Fichas de aptidão comum (prévia aprovada, local)
+
+Teste primeiro (`test-v2980.mjs`: 11 falhas antes, 11/11
+depois; regressão v2.97.1 só falha na versão antiga e no
+chip de nível, que virou selo "Nível X de Y"). Pesquisa/
+causa: a ficha de aptidão só tinha chips de categoria/
+nível e subtítulo genérico "Aptidão" — sem selos por
+categoria e sem botão de modo fora do HUD. Ricardo pediu
+estilo separado por tipo (Gerais, Shinobi, Técnica,
+Manobra, Combate) e aprovou a prévia
+`previa-fichas-aptidoes.html`: uma ficha só, a categoria
+muda o selo e o uso.
+
+- Subtítulo por categoria: Aptidão Geral / Shinobi ·
+  Modo Shinobi / de Técnica / de Manobra / de Combate.
+- Selos de Propriedades (mesmo material da ficha de
+  arma): categoria, Passiva ou Uso direto, Genérica
+  (pode repetir p/ outra escolha); modo em selo
+  vermelho — Shunjutsu (Modo Shinobi, 1 chakra/turno,
+  pergunta no início do turno) e manobras/Combate
+  Defensivo (Modo de ataque/defesa, 1 de ataque + 1 de
+  defesa).
+- Nível só em multinível, como selo "Nível X de Y"
+  (regra da v2.97.1 mantida).
+- Botão Ativar/Desativar modo na ficha, pelo mesmo
+  `ativarModo`/`desativarModo` do HUD, com estado
+  ligado/desligado; passiva sem botão, uso direto com
+  Usar como antes. Escolha, pré-requisitos ✓/✗,
+  evoluir e descrição completa intactos; Editar da
+  aptidão livre recolhido. Sem página, sem custo.
+  Aptidão restrita não muda.
+
+- Teste em 5 passos: 1) Abrir Perito: "Aptidão Geral",
+  selos Geral/Passiva/Genérica, sem nível nem botão de
+  modo. 2) Abrir Shunjutsu: selos Nível 1 de 3/Shinobi/
+  Modo Shinobi/1 chakra/turno/pergunta; Ativar modo
+  gasta 1 chakra e vira Desativar/ligado. 3) Abrir
+  Técnica Acelerada e Acuidade: selos Técnica|Combate +
+  Passiva, sem botão. 4) Abrir Ataque Poderoso: selo
+  Modo de ataque vermelho; ativar na ficha reflete no
+  HUD (e vice-versa). 5) Diligente: selo Uso direto e
+  botão Usar; descrição completa por último.
+
+## v2.97.1 — Nível só em aptidão multinível (local, sem publicar)
+
+Teste primeiro (`test-v2971.mjs`: 6 falhas antes, 7/7
+depois). Pesquisa/causa: a prévia das fichas de aptidão
+mostrava o campo Nível para todas e a lista de Aptidões
+da ficha mostrava "(Nv X)" sempre que o valor era ≠ 1,
+sem checar o catálogo. No catálogo, Shunjutsu tem nível
+2 e 3; Perito, Técnica Acelerada, Ataque Poderoso e
+Acuidade são nível único (`nivel2: null`). Ricardo:
+"Níveis são somente para Aptidões que tem mais de um
+nivel".
+
+- Prévia: selo "Nível 1 de 3" e campo Nível no Editar
+  só no Shunjutsu; nas demais, nenhum dos dois.
+- Lista de Aptidões da ficha: "(Nv X)" só quando a
+  aptidão é multinível no catálogo (`nivel2`/`nivel3`),
+  inclusive no Nv 1; nível único nunca mostra, mesmo
+  com valor legado ≠ 1.
+- Ficha da aptidão já estava certa: chip de nível só
+  em aptidão evolutiva — mantido e coberto pelo teste.
+
+- Teste em 5 passos: 1) Prévia > Geral/Técnica/Manobra/
+  Combate: sem selo de nível e Editar sem campo Nível.
+  2) Prévia > Shinobi: selo "Nível 1 de 3" e Editar com
+  Nível (máx. 3). 3) Ficha com Acuidade/Perito: linha
+  sem "(Nv …)". 4) Ficha com Shunjutsu: linha com
+  "(Nv 1)", e "(Nv 2)" após evoluir. 5) Abrir a ficha
+  do Shunjutsu: chip Nível presente; abrir a da
+  Acuidade: sem chip.
+
+## v2.97.0 — Shunjutsu como modo Shinobi (local, sem publicar)
+
+Teste primeiro (`test-v2970.mjs`: 10 falhas antes, 10/10
+depois). Pesquisa/causa: o Shunjutsu só existia como
+aptidão/texto (e finta com Des/Int no Nv 2) — não estava em
+`MODOS`, no HUD de modos nem no início de turno. Ricardo:
+"Shunjutsu será um modo shinobi que consome um de chakra
+por turno e que pergunta ao iniciar o turno do jogador se
+ele quer manter o uso dele e depois ele gasta o chakra
+novamente."
+
+- Modos > Aptidão: **Shunjutsu** (só para quem tem a
+  aptidão), toggle liga/desliga como os demais modos.
+  Ativar gasta **1 chakra**.
+- No **início do turno** do jogador, diálogo "Manter o
+  Shunjutsu neste turno por 1 de chakra?" — **Manter**
+  gasta 1 chakra de novo; **Desativar** (ou fechar) desliga
+  o modo. Sem chakra para manter, desativa com aviso.
+- Quem responde é o dono do ator (o mestre só responde se
+  nenhum dono estiver ativo); uma pergunta por turno.
+- Fim do combate/cena desliga o modo, como Sharingan/
+  Byakugan/Juuinka.
+- Prévia das fichas de aptidão atualizada: Shinobi mostra
+  o Shunjutsu como modo (selos Modo Shinobi, 1 chakra/turno,
+  pergunta no início do turno).
+
+- Teste em 5 passos: 1) Ator com Shunjutsu e chakra:
+  Modos > Aptidão > ativar Shunjutsu: −1 chakra, modo ✓.
+  2) Passar o turno até voltar ao ator: diálogo de
+  manutenção aparece para o jogador. 3) Manter: −1 chakra
+  e o modo continua. 4) No turno seguinte, Desativar: modo
+  some, sem gasto. 5) Com 0 chakra e modo ativo, Manter
+  desativa com aviso; encerrar o combate também desliga.
+
+## v2.96.0 — Ficha de arma (prévia aprovada), consumo silencioso, +/− nos Equipamentos
+
+Teste primeiro (`test-v2960.mjs`: 18 falhas antes, 21/21
+depois). Pesquisa/causa: a ficha de arma era grade de campos
+sem destaque/selos; `minProjeteis` existia no catálogo
+(LB p. 137–139) mas nenhum ataque consumia estoque; a aba
+Equipamentos só mostrava "× N". Ricardo aprovou a prévia
+(inspiração D&D, regras do livro), sem dano total na ficha
+da arma, quantidade rápida na aba Equipamentos (não na
+ficha da arma) e consumo sem informar a mecânica ao
+jogador: "só faz o sistema fazer isso".
+
+- Ficha de arma: dano em destaque + fórmula só do dano
+  base (CC Força÷2, CD Destreza÷2), propriedades como
+  selos (categoria, CC/CD, alcance, por compartimento;
+  manobra sem penalidade = selo vermelho), linha de
+  números (crítico/alcance/preço/compartimentos/
+  quantidade/bônus), botão Equipada/Equipar, descrição
+  por último e campos de edição recolhidos sem perder
+  nenhum.
+- Arremesso em CD com kunai/shuriken/senbon baixa o
+  mínimo do livro do estoque em silêncio (3 por ataque;
+  1 com Arremessador Eficiente, GAS p. 23–30), no ponto
+  em que o ataque realmente rola (direto, fluxo, grupo,
+  sem defesa; Ataque Múltiplo gasta por golpe e exige
+  estoque para todos). Sem estoque, o ataque não acontece,
+  sem aviso. CC não gasta. Nenhum texto da mecânica no
+  chat, no HUD ou na ficha.
+- Aba Equipamentos: −/+ de quantidade em cada linha
+  (armas, armaduras, consumíveis, utilitários, munições),
+  piso 0.
+
+- Teste em 5 passos: 1) Abrir a ficha de uma Katana, Kunai
+  e Chicote: dano grande, selos (Chicote com Desarmar/
+  Derrubar em vermelho), números e Editar recolhido.
+  2) Equipar/desequipar pelo botão da ficha. 3) Nos
+  Equipamentos, −/+ muda a quantidade na hora. 4) Com 10
+  kunais, arremessar em CD: quantidade cai para 7 sem
+  nenhum aviso. 5) Com 2 kunais, o ataque em CD não rola;
+  em CC rola normal e não gasta.
+
 ## v2.95.0 — Agarrar só teste + condição + vínculo; subaba Ataque
 
 Teste primeiro (`test-v2950.mjs`: 12 falhas antes, 16/16

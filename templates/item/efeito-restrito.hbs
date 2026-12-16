@@ -5,9 +5,10 @@
   Sem PP, sem página. --}}
 <section class="item-corpo poder-corpo" data-subtipo="efeito-restrito">
   {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
-  {{#if ficha.chips.length}}
-  <div class="poder-chips">
-    {{#each ficha.chips as |chip|}}<span class="poder-chip">{{chip}}</span>{{/each}}
+  {{#if ficha.selos.length}}
+  <h3 class="poder-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h3>
+  <div class="poder-selos">
+    {{#each ficha.selos as |selo|}}<span class="poder-selo">{{selo.rotulo}}</span>{{/each}}
   </div>
   {{/if}}
   {{#if ficha.execucaoTexto}}<p class="poder-execucao">{{ficha.execucaoTexto}}</p>{{/if}}

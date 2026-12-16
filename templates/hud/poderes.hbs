@@ -5,6 +5,17 @@
        elemento da técnica oposta (defesa/anulação) quando há confronto;
        sem escolha, o confronto não se aplica. O sistema não sabe sozinho
        qual técnica o oponente está usando. --}}
+  {{!-- v2.18.0 — com o modo Investida armado, as técnicas são vetadas (LB p. 263–264), salvo a Lâmina de Raios Nv 5+ (LB p. 109). --}}
+  {{#if vetoMotivoPoder}}<p class="aviso" role="alert">{{vetoMotivoPoder}}</p>{{/if}}
+  {{!-- v2.3.0 — Impedir Selos e Seguir Passo (H1 p. 77–78): ações
+       parciais do Samurai; só aparecem para quem tem a aptidão. --}}
+  {{#if temImpedirSelos}}<p><button type="button" data-action="impedirSelos">{{localize "SHINOBI.ImpedirSelos"}}</button></p>{{/if}}
+  {{#if temSeguirPasso}}<p><button type="button" data-action="seguirPasso">{{localize "SHINOBI.SeguirPasso"}}</button></p>{{/if}}
+  {{!-- v3.3.0 — contexto que o jogador informa (confronto, combate
+       próximo, calorias, combo, bônus Senjutsu) recolhido numa linha
+       só: não espalha controles entre os poderes nem rouba rolagem.
+       Busca abre se o casamento estiver dentro. --}}
+  <details class="hud-contexto-poder"><summary>Contexto</summary>
   {{#if jutsus.length}}<div class="item hud-controles"><label>{{localize "SHINOBI.ConfrontoOponente"}}
     <select data-confronto-elemento>
       <option value="">{{localize "SHINOBI.ConfrontoSem"}}</option>
@@ -19,12 +30,6 @@
        onde os inimigos estão). --}}
   <div class="item hud-controles"><label><input type="checkbox" data-combate-proximo /> {{localize "SHINOBI.CombateProximo"}}</label>
     <label><input type="checkbox" data-combate-menos3 /> {{localize "SHINOBI.CombateMenos3"}}</label></div>{{/if}}
-  {{!-- v2.18.0 — com o modo Investida armado, as técnicas são vetadas (LB p. 263–264), salvo a Lâmina de Raios Nv 5+ (LB p. 109). --}}
-  {{#if vetoMotivoPoder}}<p class="aviso" role="alert">{{vetoMotivoPoder}}</p>{{/if}}
-  {{!-- v2.3.0 — Impedir Selos e Seguir Passo (H1 p. 77–78): ações
-       parciais do Samurai; só aparecem para quem tem a aptidão. --}}
-  {{#if temImpedirSelos}}<p><button type="button" data-action="impedirSelos">{{localize "SHINOBI.ImpedirSelos"}}</button></p>{{/if}}
-  {{#if temSeguirPasso}}<p><button type="button" data-action="seguirPasso">{{localize "SHINOBI.SeguirPasso"}}</button></p>{{/if}}
   {{!-- v2.20.0 — Corpulência (Akimichi, LB p. 150–151): queimar as
        calorias acumuladas — pagar o custo de chakra da técnica em
        Vitalidade, 2 Vit por 1 chakra, durante a execução. --}}
@@ -59,9 +64,14 @@
     {{/each}}
   </div>
   {{/if}}
-  {{#if jutsus.length}}
+  </details>
+  {{!-- v3.3.0 — Poder por origem/poder recolhido: origem em details
+       fechado (aberta só se for a única), efeitos do poder em details
+       fechado dentro. Vista Poder = origens + contexto, ~1 tela. --}}
+  {{#each gruposPoderesHud as |grupo|}}
+  <details class="hud-poder-origem"{{#if grupo.aberta}} open{{/if}}><summary>{{grupo.origem}} ({{grupo.poderes.length}})</summary>
     <ul class="item-list">
-      {{#each jutsus as |jutsu|}}
+      {{#each grupo.poderes as |jutsu|}}
       <li class="item">
         <span class="item-nome">{{jutsu.name}}{{#if jutsu.tier}} · evolução {{jutsu.tier}}{{/if}}{{#if jutsu.hijutsu}} ({{localize "SHINOBI.Hijutsu"}}){{/if}}</span>
         <span class="item-custo">{{#if jutsu.acao}}{{jutsu.acao}} · {{/if}}{{jutsu.custoChakra}} {{localize "SHINOBI.Chakra"}} ({{localize "SHINOBI.Hud.Saldo"}} {{jutsu.saldoChakra}}){{#if jutsu.custoVitalidade}} + {{jutsu.custoVitalidade}} Vit ({{localize "SHINOBI.Hud.Saldo"}} {{jutsu.saldoVitalidade}}){{/if}}{{#if jutsu.exigeSelos}} · {{localize "SHINOBI.SelosExige"}}{{else}} · {{localize "SHINOBI.SelosNaoExige"}}{{/if}}</span>
@@ -73,7 +83,7 @@
              O botão Rolar some para entradas hijutsu; a lista de
              efeitos (details) continua. --}}
         {{#unless jutsu.hijutsu}}
-        <button type="button" data-action="usarJutsu" data-item-id="{{jutsu.id}}" data-busca-nome="{{jutsu.nomeBusca}}" data-custo-acao="{{jutsu.acao}}" data-custo-chakra="{{jutsu.custoChakra}}" data-saldo-chakra="{{jutsu.saldoChakra}}" {{#if jutsu.semChakra}}disabled{{/if}}{{#if ../vetoMotivoPoder}}{{#unless jutsu.permitidoInvestida}}disabled title="{{../vetoMotivoPoder}}"{{/unless}}{{/if}}>{{localize "SHINOBI.Rolar"}} <span class="hud-custo">{{#if jutsu.acao}}{{jutsu.acao}} · {{/if}}{{jutsu.custoChakra}}/{{jutsu.saldoChakra}} {{localize "SHINOBI.Chakra"}}</span>{{#if jutsu.semChakra}} ({{localize "SHINOBI.SemChakra"}}){{/if}}</button>
+        <button type="button" data-action="usarJutsu" data-item-id="{{jutsu.id}}" data-sns-id="{{jutsu.snsId}}" data-busca-nome="{{jutsu.nomeBusca}}" data-custo-acao="{{jutsu.acao}}" data-custo-chakra="{{jutsu.custoChakra}}" data-saldo-chakra="{{jutsu.saldoChakra}}" {{#if jutsu.semChakra}}disabled{{/if}}{{#if ../../vetoMotivoPoder}}{{#unless jutsu.permitidoInvestida}}disabled title="{{../../vetoMotivoPoder}}"{{/unless}}{{/if}}>{{localize "SHINOBI.Rolar"}} <span class="hud-custo">{{#if jutsu.acao}}{{jutsu.acao}} · {{/if}}{{jutsu.custoChakra}}/{{jutsu.saldoChakra}} {{localize "SHINOBI.Chakra"}}</span>{{#if jutsu.semChakra}} ({{localize "SHINOBI.SemChakra"}}){{/if}}</button>
         {{!-- v2.36.0 — Meteoros mirado (LB p. 108): mirar nas criaturas marcadas com T custa −3 de precisão e nega Esquiva/Antecipar ao alvo. Sem marcar, área comum. --}}
         {{#if jutsu.meteoros}}<label><input type="checkbox" data-meteoros-mirado /> {{localize "SHINOBI.MeteorosMirado"}}</label>{{/if}}
         {{/unless}}
@@ -83,15 +93,16 @@
       <ul class="item-list">{{#each jutsu.efeitos as |e|}}<li class="item">{{#if e.img}}<img class="efeito-emblema" src="{{e.img}}" alt="">{{/if}}<span class="item-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span></li>
       {{!-- v2.20.0 — Sub-efeitos Kami Ninpou com custo em Pontos Kami
            (H1 p. 59–61): cada um vira um botão "Usar (N PK)". --}}
-      {{#each e.custosPk as |s|}}<li class="item"><span class="item-nome">{{s.nome}}</span><span class="item-custo">{{s.acao}} · {{s.custoPk}} PK</span><button type="button" data-action="usarEfeitoPk" data-efeito-id="{{e.id}}" data-sub-id="{{s.id}}" data-custo-acao="{{s.acao}}">{{localize "SHINOBI.Usar"}} <span class="hud-custo">{{s.acao}} · {{s.custoPk}} PK</span></button></li>{{/each}}
+      {{#each e.custosPk as |s|}}<li class="item"><span class="item-nome">{{s.nome}}</span><span class="item-custo">{{s.acao}} · {{s.custoPk}} PK</span><button type="button" data-action="usarEfeitoPk" data-efeito-id="{{e.id}}" data-sns-id="{{e.snsId}}" data-sub-id="{{s.id}}" data-custo-acao="{{s.acao}}">{{localize "SHINOBI.Usar"}} <span class="hud-custo">{{s.acao}} · {{s.custoPk}} PK</span></button></li>{{/each}}
       {{!-- v2.22.0 — Efeitos de tamanho com uso no HUD (Baika, Jiton II, Jinton, Kibaku Nendo): um botão "Usar" por efeito. --}}
-      {{#if e.botaoTamanho}}<li class="item"><span class="item-nome">{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span><button type="button" data-action="usarEfeitoTamanho" data-efeito-id="{{e.id}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{e.saldoChakra}}">{{localize "SHINOBI.Usar"}} <span class="hud-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}}/{{e.saldoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}</span></button></li>{{else}}{{#if e.rolavel}}<li class="item"><span class="item-nome">{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span><button type="button" data-action="usarEfeitoClaHijutsu" data-efeito-id="{{e.id}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{e.saldoChakra}}">{{localize "SHINOBI.Rolar"}} <span class="hud-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}}/{{e.saldoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}{{#if e.custoVitalidade}} · {{e.custoVitalidade}} Vit{{/if}}</span></button></li>{{/if}}{{/if}}
+      {{#if e.botaoTamanho}}<li class="item"><span class="item-nome">{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span><button type="button" data-action="usarEfeitoTamanho" data-efeito-id="{{e.id}}" data-sns-id="{{e.snsId}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{e.saldoChakra}}">{{localize "SHINOBI.Usar"}} <span class="hud-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}}/{{e.saldoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}</span></button></li>{{else}}{{#if e.rolavel}}<li class="item"><span class="item-nome">{{e.nome}}</span><span class="item-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span><button type="button" data-action="usarEfeitoClaHijutsu" data-efeito-id="{{e.id}}" data-sns-id="{{e.snsId}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{e.saldoChakra}}">{{localize "SHINOBI.Rolar"}} <span class="hud-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}}/{{e.saldoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}{{#if e.custoVitalidade}} · {{e.custoVitalidade}} Vit{{/if}}</span></button></li>{{/if}}{{/if}}
       {{/each}}</ul>
       </details></li>
       {{/if}}
       {{/each}}
     </ul>
-  {{/if}}
+  </details>
+  {{/each}}
   {{!-- v2.20.0 — Asas do Anjo de Papel criadas (H1 p. 59): perícia Voo
        com nível igual ao Espírito; o botão recolhe as asas (encerra o
        efeito sustentado, sem custo). --}}

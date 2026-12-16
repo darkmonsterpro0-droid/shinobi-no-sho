@@ -40,7 +40,9 @@ export async function gravarEstadoCombate(actor, estado) {
   const limpo = normalizarEstadoCombate(estado);
   try { await actor.setFlag("shinobi-no-sho", FLAG_ESTADO_COMBATE, limpo); return true; }
   catch {
-    actor.flags = { ...(actor.flags ?? {}), "shinobi-no-sho": { ...(actor.flags?.["shinobi-no-sho"] ?? {}), [FLAG_ESTADO_COMBATE]: limpo } };
+    // v3.3.0 — sem permissão, NÃO muta actor.flags local: o cliente
+    // divergia dos outros lendo um estado que nunca sincronizou.
+    // Quem chamou mantém o estado em memória e sabe que não gravou.
     return false;
   }
 }
@@ -68,14 +70,17 @@ export function chaveTurno(combat, combatente) {
 }
 
 /**
- * Quem executa efeitos de turno neste cliente: o mestre ativo, se
- * houver; senão o dono do ator. Evita cobrança dupla com vários
- * clientes com o mesmo ator aberto.
+ * Quem executa efeitos de turno neste cliente: UM dono único —
+ * o primeiro mestre ativo (menor id, determinístico entre
+ * clientes); sem mestre ativo, o dono do ator. v3.3.0: com 2+
+ * mestres ativos todos executavam (cobrança dupla, auditoria §6).
  */
 export function clienteExecutaTurno(actor, gameRef = globalThis.game) {
   const user = gameRef?.user;
   if (!user) return false;
-  const gmAtivo = [...(gameRef.users ?? [])].some((u) => u.active && u.isGM);
-  if (gmAtivo) return !!user.isGM;
+  const mestres = [...(gameRef.users ?? [])]
+    .filter((u) => u.active && u.isGM)
+    .sort((a, b) => String(a.id).localeCompare(String(b.id)));
+  if (mestres.length) return user.id === mestres[0].id;
   return !!actor?.isOwner;
 }

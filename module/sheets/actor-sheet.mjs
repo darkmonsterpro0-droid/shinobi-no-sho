@@ -77,6 +77,7 @@ import {
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
 import { updatePositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
+import { escaparHtmlChat } from "../config.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -147,6 +148,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       adquirirRestrita: ShinobiSheet.#onAdquirirRestrita,
       editarItem: ShinobiSheet.#onEditarItem,
       removerItem: ShinobiSheet.#onRemoverItem,
+      ajustarQuantidade: ShinobiSheet.#onAjustarQuantidade,
       editarRetrato: ShinobiSheet.#onEditarRetrato,
       editarToken: ShinobiSheet.#onEditarToken,
       alternarImagem: ShinobiSheet.#onAlternarImagem,
@@ -1273,10 +1275,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         { parMangekyou: this.actor.system?.claHijutsu?.parMangekyou ?? "" });
       return {
         item, detalhe,
+        // v2.97.1 — nivel so em aptidao com mais de um nivel
+        // (catalogo nivel2/nivel3); nivel unico nao mostra Nv.
+        multinivel: !!(detalhe?.nivel2 || detalhe?.nivel3),
         escolhaTexto: escolha
           ? (escolha.pendente ? "— escolha pendente" : `— ${escolha.nome}`)
           : "",
-        preRequisitosTexto: detalhe ? textoPreRequisitos(detalhe.preRequisitos) : (item.system?.preRequisitos ?? ""),
+        preRequisitosTexto: detalhe ? (textoPreRequisitos(detalhe.preRequisitos) || detalhe.preRequisitosTexto || "") : (item.system?.preRequisitos ?? ""),
         nivel2Texto: detalhe?.nivel2 ? textoPreRequisitos(detalhe.nivel2.preRequisitos) : "",
         // v2.26.2 — descrição breve para o tooltip da aptidão
         // (escopo 17): primeira frase do texto do livro, ~200 car.
@@ -1642,12 +1647,23 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (item) item.sheet.render({ force: true });
   }
 
+  /** v2.96.0 — Quantidade rapida (-/+) na aba Equipamentos
+   * (pedido Ricardo: fica aqui, nao na ficha da arma). Piso 0. */
+  static async #onAjustarQuantidade(event, target) {
+    const item = this.actor.items.get(target.dataset.itemId);
+    if (!item) return;
+    const delta = Number(target.dataset.delta) || 0;
+    const atual = Math.max(0, Number(item.system?.quantidade) || 0);
+    const nova = Math.max(0, atual + delta);
+    if (nova !== atual) await item.update({ "system.quantidade": nova });
+  }
+
   static async #onRemoverItem(event, target) {
     const item = this.actor.items.get(target.dataset.itemId);
     if (!item) return;
     const confirmar = await foundry.applications.api.DialogV2.confirm({
       window: { title: item.name },
-      content: `<p>${game.i18n.localize("SHINOBI.Remover")} <strong>${item.name}</strong>?</p>`
+      content: `<p>${game.i18n.localize("SHINOBI.Remover")} <strong>${escaparHtmlChat(item.name)}</strong>?</p>`
     });
     if (confirmar) await item.delete();
   }

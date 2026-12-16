@@ -5,6 +5,7 @@
 <section class="item-corpo aptidao-corpo" data-subtipo="aptidao-restrita">
   {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem automação até o mestre corrigir.</p>{{/if}}
   {{#if ficha.resumo}}<p class="aptidao-resumo">{{ficha.resumo}}</p>{{/if}}
+  {{#if ficha.uso}}<div class="item-acoes"><button type="button" data-action="usarAptidao" data-aptidao="{{ficha.uso.id}}" data-sns-id="{{ficha.uso.snsId}}">{{ficha.uso.rotulo}}</button>{{#if ficha.uso.estadoTexto}}<span class="ficha-estado">{{ficha.uso.estadoTexto}}</span>{{/if}}</div>{{/if}}
   {{#if ficha.origemNome}}
   <div class="aptidao-chips">
     <span class="aptidao-chip">{{ficha.origemRotulo}}</span>

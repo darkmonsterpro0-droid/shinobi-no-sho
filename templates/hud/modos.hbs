@@ -1,42 +1,43 @@
 {{!-- templates/hud/modos.hbs — parte "modos" do HUD: modos ativáveis --}}
-{{!-- v2.93.0 — aba Modos dividida em subabas (pedido Ricardo): Manobra primeiro (aptidões de manobra + Combate Defensivo + postura/Mira/Investida), Poder (Jinchuuriki, Eremita/Sennin, Hachimon, Baika) e Aptidão (Juuinka, Sharingan, Byakugan). Abrir Modos volta p/ Manobra; busca varre os três grupos. Classificação: grupoDoModo (config.mjs). --}}
+{{!-- v3.3.0 — Poder/Aptidão são UM bloco (gruposModosHud), sem cópia literal. v2.93.0 — aba Modos dividida em subabas (pedido Ricardo): Manobra primeiro (aptidões de manobra + Combate Defensivo + postura/Mira/Investida), Poder (Jinchuuriki, Eremita/Sennin, Hachimon, Baika) e Aptidão (Juuinka, Sharingan, Byakugan). Abrir Modos volta p/ Manobra; busca varre os três grupos. Classificação: grupoDoModo (config.mjs). --}}
 {{!-- Só aparecem os modos que o ator tem; toggle 2a vez desliga. --}}
 <div class="hud-parte">
 {{#if temModosHud}}
 <section class="hud-modos" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
   <h2>{{localize "SHINOBI.Hud.Modos"}}</h2>
   <div class="hud-subabas-modos" role="tablist" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
-    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="manobra" aria-selected="true">{{localize "SHINOBI.Hud.ModosManobra"}}</button>
-    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="poder" aria-selected="false">{{localize "SHINOBI.Hud.ModosPoder"}}</button>
-    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="aptidao" aria-selected="false">{{localize "SHINOBI.Hud.ModosAptidao"}}</button>
+    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="manobra" aria-selected="{{#if (eq subAbaModos "manobra")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosManobra"}}</button>
+    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="poder" aria-selected="{{#if (eq subAbaModos "poder")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosPoder"}}</button>
+    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="aptidao" aria-selected="{{#if (eq subAbaModos "aptidao")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosAptidao"}}</button>
   </div>
-  <div data-grupo-modos="manobra">
+  <div data-grupo-modos="manobra"{{#unless (eq subAbaModos "manobra")}} hidden{{/unless}}>
   <div class="hud-basicas hud-modos-combate">
-    <button type="button" data-action="lutarDefensiva" aria-pressed="{{#if (eq postura "defensiva")}}true{{else}}false{{/if}}" {{#if vetoPosturaDefensiva}}disabled title="{{vetoPosturaDefensiva}}"{{/if}}>{{localize "SHINOBI.Manobras.LutarDefensiva"}}{{#if (eq postura "defensiva")}} ✓{{/if}}</button>
-    <button type="button" data-action="defesaTotal" aria-pressed="{{#if (eq postura "defesaTotal")}}true{{else}}false{{/if}}" {{#if vetoPosturaDefesaTotal}}disabled title="{{vetoPosturaDefesaTotal}}"{{/if}}>{{localize "SHINOBI.Manobras.DefesaTotal"}}{{#if (eq postura "defesaTotal")}} ✓{{/if}}</button>
-    {{#if temMiraApurada}}<button type="button" data-action="mirarApurada" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}">{{localize "SHINOBI.Hud.MiraApurada"}} <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}</span></button>{{/if}}
-    {{#if modoInvestida}}<button type="button" data-action="cancelarInvestida" aria-pressed="true">{{localize "SHINOBI.Hud.InvestidaDesarmar"}} ✓</button>{{else}}<button type="button" data-action="modoInvestida" aria-pressed="false">{{localize "SHINOBI.Hud.ModoInvestidaArmar"}}</button>{{/if}}
+    <button type="button" data-hud-tipo="modo" data-action="lutarDefensiva" aria-pressed="{{#if (eq postura "defensiva")}}true{{else}}false{{/if}}" {{#if vetoPosturaDefensiva}}disabled title="{{vetoPosturaDefensiva}}"{{/if}}>{{localize "SHINOBI.Manobras.LutarDefensiva"}}{{#if (eq postura "defensiva")}} ✓{{/if}}</button>
+    <button type="button" data-hud-tipo="modo" data-action="defesaTotal" aria-pressed="{{#if (eq postura "defesaTotal")}}true{{else}}false{{/if}}" {{#if vetoPosturaDefesaTotal}}disabled title="{{vetoPosturaDefesaTotal}}"{{/if}}>{{localize "SHINOBI.Manobras.DefesaTotal"}}{{#if (eq postura "defesaTotal")}} ✓{{/if}}</button>
+    {{#if temMiraApurada}}<button type="button" data-hud-tipo="modo" data-action="mirarApurada" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}">{{localize "SHINOBI.Hud.MiraApurada"}} <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}</span></button>{{/if}}
+    {{#if modoInvestida}}<button type="button" data-hud-tipo="modo" data-action="cancelarInvestida" aria-pressed="true">{{localize "SHINOBI.Hud.InvestidaDesarmar"}} ✓</button>{{else}}<button type="button" data-hud-tipo="modo" data-action="modoInvestida" aria-pressed="false">{{localize "SHINOBI.Hud.ModoInvestidaArmar"}}</button>{{/if}}
   </div>
   {{#each modosManobra as |m|}}
   <div class="item hud-modo-linha">
     <span class="item-nome" title="{{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}">{{m.nome}}{{#if m.ativo}} ✓{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}</span>
     {{#if (eq m.id "ataqueMultiplo")}}<select data-modo-golpes aria-label="Golpes"><option value="2">2 golpes</option><option value="3"{{#if (eq m.estado.golpes 3)}} selected{{/if}}>3 golpes</option></select>{{/if}}
-    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="{{#if m.ativo}}desativar{{else}}ativar{{/if}}" aria-pressed="{{m.ativo}}">{{#if m.ativo}}{{localize "SHINOBI.Hud.DesativarModo"}}{{else}}{{localize "SHINOBI.Hud.AtivarModo"}}{{/if}}</button>
+    <button type="button" data-hud-tipo="modo" data-action="modo" data-modo="{{m.id}}" data-acao="{{#if m.ativo}}desativar{{else}}ativar{{/if}}" aria-pressed="{{m.ativo}}">{{#if m.ativo}}{{localize "SHINOBI.Hud.DesativarModo"}}{{else}}{{localize "SHINOBI.Hud.AtivarModo"}}{{/if}}</button>
   </div>
   {{/each}}
   </div>
-  <div data-grupo-modos="poder" hidden>
-  {{#unless modosPoder.length}}<p class="hud-estado">{{localize "SHINOBI.Hud.ModosNenhum"}}</p>{{/unless}}
-  {{#each modosPoder as |m|}}
+  {{#each gruposModosHud as |grupo|}}
+  <div data-grupo-modos="{{grupo.id}}"{{#unless (eq grupo.id ../subAbaModos)}} hidden{{/unless}}>
+  {{#unless grupo.modos.length}}<p class="hud-estado">{{localize "SHINOBI.Hud.ModosNenhum"}}</p>{{/unless}}
+  {{#each grupo.modos as |m|}}
   <div class="item hud-modo-linha">
     <span class="item-nome" title="{{m.fonte}} · {{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}} · {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}">{{m.nome}}{{#if m.ativo}} ✓{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}</span>
     {{!-- v2.28.0 — o botão Ativar/Desativar ficava no fim do bloco, depois dos benefícios; agora fica na linha do nome, como o Rolar dos poderes. O Jinchuuriki não tem botão (o modo é ativado na parte dele). --}}
-    {{#if (eq m.id "jinchuuriki")}}<button type="button" data-action="abrirJinchuuriki">{{localize "SHINOBI.Hud.JinchuurikiTecnicas"}}</button>{{/if}}
+    {{#if (eq m.id "jinchuuriki")}}<button type="button" data-hud-tipo="modo" data-action="abrirJinchuuriki">{{localize "SHINOBI.Hud.JinchuurikiTecnicas"}}</button>{{/if}}
     {{#unless (eq m.id "jinchuuriki")}}
     {{#if m.ativo}}
-    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="desativar" aria-pressed="true">{{localize "SHINOBI.Hud.DesativarModo"}}</button>
+    <button type="button" data-hud-tipo="modo" data-action="modo" data-modo="{{m.id}}" data-acao="desativar" aria-pressed="true">{{localize "SHINOBI.Hud.DesativarModo"}}</button>
     {{else}}
-    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="ativar" aria-pressed="false">{{localize "SHINOBI.Hud.AtivarModo"}}</button>
+    <button type="button" data-hud-tipo="modo" data-action="modo" data-modo="{{m.id}}" data-acao="ativar" aria-pressed="false">{{localize "SHINOBI.Hud.AtivarModo"}}</button>
     {{/if}}
     {{/unless}}
   </div>
@@ -46,7 +47,7 @@
   {{!-- v2.24.0 — Ataque Pesado (LB p. 204–205): só a partir do 2º portão. --}}
   {{#if m.podeAtaquePesado}}
   <div class="item">
-    <button type="button" data-action="ataquePesado">{{localize "SHINOBI.Hud.AtaquePesado"}}</button>
+    <button type="button" data-hud-tipo="modo" data-action="ataquePesado">{{localize "SHINOBI.Hud.AtaquePesado"}}</button>
   </div>
   {{/if}}
   {{else}}
@@ -74,7 +75,7 @@
   {{#if m.concentracao}}
   <p class="hud-estado">{{localize "SHINOBI.Hud.ConcentracaoEremita"}}</p>
   <div class="item">
-    <button type="button" data-action="modo" data-modo="modoEremita" data-acao="cancelarConcentracao">{{localize "SHINOBI.Hud.CancelarConcentracao"}}</button>
+    <button type="button" data-hud-tipo="modo" data-action="modo" data-modo="modoEremita" data-acao="cancelarConcentracao">{{localize "SHINOBI.Hud.CancelarConcentracao"}}</button>
   </div>
   {{/if}}
   {{/if}}
@@ -122,103 +123,7 @@
 
   {{/each}}
   </div>
-  <div data-grupo-modos="aptidao" hidden>
-  {{#unless modosAptidao.length}}<p class="hud-estado">{{localize "SHINOBI.Hud.ModosNenhum"}}</p>{{/unless}}
-  {{#each modosAptidao as |m|}}
-  <div class="item hud-modo-linha">
-    <span class="item-nome" title="{{m.fonte}} · {{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}} · {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}">{{m.nome}}{{#if m.ativo}} ✓{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}</span>
-    {{!-- v2.28.0 — o botão Ativar/Desativar ficava no fim do bloco, depois dos benefícios; agora fica na linha do nome, como o Rolar dos poderes. O Jinchuuriki não tem botão (o modo é ativado na parte dele). --}}
-    {{#if (eq m.id "jinchuuriki")}}<button type="button" data-action="abrirJinchuuriki">{{localize "SHINOBI.Hud.JinchuurikiTecnicas"}}</button>{{/if}}
-    {{#unless (eq m.id "jinchuuriki")}}
-    {{#if m.ativo}}
-    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="desativar" aria-pressed="true">{{localize "SHINOBI.Hud.DesativarModo"}}</button>
-    {{else}}
-    <button type="button" data-action="modo" data-modo="{{m.id}}" data-acao="ativar" aria-pressed="false">{{localize "SHINOBI.Hud.AtivarModo"}}</button>
-    {{/if}}
-    {{/unless}}
-  </div>
-  {{#if (eq m.id "hachimon")}}
-  {{#if m.ativo}}
-  <p class="hud-estado">{{localize "SHINOBI.Hud.PortaoAtual"}}: {{m.portaoAtual}} · {{localize "SHINOBI.Hud.TurnosRestantes"}}: {{m.turnosRestantes}}</p>
-  {{!-- v2.24.0 — Ataque Pesado (LB p. 204–205): só a partir do 2º portão. --}}
-  {{#if m.podeAtaquePesado}}
-  <div class="item">
-    <button type="button" data-action="ataquePesado">{{localize "SHINOBI.Hud.AtaquePesado"}}</button>
-  </div>
-  {{/if}}
-  {{else}}
-  <div class="item">
-    <label>{{localize "SHINOBI.Hud.Portao"}}
-      <select data-modo-nivel>
-        <option value="1">1 — Kaimon</option>
-        <option value="2">2 — Kyūmon</option>
-        <option value="3">3 — Seimon</option>
-        <option value="4">4 — Shōmon</option>
-        <option value="5">5 — Tomon</option>
-        <option value="6">6 — Keimon</option>
-        <option value="7">7 — Kyōmon</option>
-        <option value="8">8 — Shimon</option>
-      </select>
-    </label>
-    <span class="hud-estado">{{localize "SHINOBI.Hud.HachimonNivel"}}: {{m.nivelPoder}}</span>
-  </div>
-  {{/if}}
-  {{/if}}
-  {{#if (eq m.id "modoEremita")}}
-  {{#if m.ativo}}
-  <p class="hud-estado">{{localize "SHINOBI.Hud.ChakraSenjutsu"}}: {{m.senjutsuAtual}}/{{m.senjutsuMax}}</p>
-  {{else}}
-  {{#if m.concentracao}}
-  <p class="hud-estado">{{localize "SHINOBI.Hud.ConcentracaoEremita"}}</p>
-  <div class="item">
-    <button type="button" data-action="modo" data-modo="modoEremita" data-acao="cancelarConcentracao">{{localize "SHINOBI.Hud.CancelarConcentracao"}}</button>
-  </div>
-  {{/if}}
-  {{/if}}
-  {{/if}}
-  {{#if (eq m.id "juuinka")}}
-  {{#if m.ativo}}
-  <p class="hud-estado">{{localize "SHINOBI.Hud.JuuinkaEstagio"}}: {{m.estagio}}</p>
-  {{else}}
-  <div class="item">
-    <label>{{localize "SHINOBI.Hud.JuuinkaEstagio"}}
-      <select data-modo-estagio>
-        <option value="1">Ichi</option>
-        {{#if m.temNi}}<option value="2">Ni</option>{{/if}}
-      </select>
-    </label>
-  </div>
-  {{/if}}
-  {{/if}}
-  {{#if (eq m.id "shikigamiNoMai")}}
-  <p class="hud-estado">{{localize "SHINOBI.Hud.PontosKami"}}: {{m.pkAtual}}/{{m.pkMax}}</p>
-  {{/if}}
-  {{!-- v2.22.0 — Baika no Jutsu (LB p. 151–152): o jogador escolhe o
-       tamanho antes de ativar; quando ativo, mostra o tamanho em uso. --}}
-  {{#if (eq m.id "baika")}}
-  {{#if m.ativo}}
-  <p class="hud-estado">{{localize "SHINOBI.Hud.TamanhoAtual"}}: {{m.tamanhoAtualNome}}</p>
-  {{else}}
-  {{#if m.tamanhosDisponiveis.length}}
-  <div class="item">
-    <label>{{localize "SHINOBI.Hud.TamanhoBaika"}}
-      <select data-modo-tamanho>
-        {{#each m.tamanhosDisponiveis as |t|}}<option value="{{t.tamanhoId}}">{{t.nome}} ({{t.custoChakra}} {{localize "SHINOBI.Chakra"}})</option>{{/each}}
-      </select>
-    </label>
-    <span class="hud-estado">{{localize "SHINOBI.Hud.BaikaNivel"}}: {{m.nivelBaika}}</span>
-  </div>
-  {{else}}
-  <p class="hud-estado">{{localize "SHINOBI.Hud.BaikaSemTamanho"}}</p>
-  {{/if}}
-  {{/if}}
-  {{/if}}
-  {{#if (eq m.id "yamataNoJutsu")}}
-  <p class="hud-estado">{{localize "SHINOBI.Hud.YamataNivel"}}: {{m.nivel}}</p>
-  {{/if}}
-
   {{/each}}
-  </div>
 </section>
 {{/if}}
 </div>

@@ -1,18 +1,45 @@
-{{!-- templates/item/poder.hbs — poder comum refinado (v2.54.0, padrão
-  aptidão v2.48.0): resumo curado em destaque → chips natureza/tipo/
-  nível/modelo → execução → gate ✓/✗/? → efeitos agrupados por estado
-  (escolhidos/disponíveis, pendente, próximo desbloqueio esmaecido).
-  Jogar = leitura limpa; Editar = só o livre (alcance/natureza do poder
-  sem catálogo). Sem PP, sem página. Escolher/evoluir como antes. --}}
+{{!-- templates/item/poder.hbs — poder comum (v2.99.0, prévia
+  aprovada; base v2.54.0): resumo em destaque → selos de
+  Propriedades (modelo em vermelho) → nível −/+ → vagas por nível
+  (escolha: aprendido/evolução/pendente destacada; ganha: técnica
+  por nível, acima esmaecida) → pré-requisitos ✓/✗. Escolher
+  efeitos só no modelo de escolha. Sem PP, sem página. --}}
 <section class="item-corpo poder-corpo" data-subtipo="poder">
   {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem automação até o mestre corrigir.</p>{{/if}}
   {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
-  {{#if ficha.chips.length}}
-  <div class="poder-chips">
-    {{#each ficha.chips as |chip|}}<span class="poder-chip">{{chip}}</span>{{/each}}
+  {{#if ficha.selos.length}}
+  <h3 class="poder-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h3>
+  <div class="poder-selos">
+    {{#each ficha.selos as |selo|}}<span class="poder-selo{{#if selo.modelo}} poder-selo-modelo{{/if}}">{{selo.rotulo}}</span>{{/each}}
   </div>
   {{/if}}
   {{#if ficha.execucaoTexto}}<p class="poder-execucao">{{ficha.execucaoTexto}}</p>{{/if}}
+
+  {{#if ficha.temActor}}
+  <div class="poder-nivel-bloco">
+    <span class="item-rotulo">Nível do poder</span>
+    <div class="poder-nivel">
+      <button type="button" data-action="diminuirNivelPoder" aria-label="Diminuir nível">−</button>
+      <span class="poder-nivel-valor">Nível {{ficha.nivelComprado}} de 10</span>
+      <button type="button" data-action="aumentarNivelPoder" aria-label="Aumentar nível">+</button>
+    </div>
+  </div>
+  {{/if}}
+
+  {{#if ficha.slots.length}}
+  <h4 class="poder-grupo-titulo">{{ficha.slotsRotulo}}</h4>
+  <ul class="item-lista-efeitos poder-slots">
+    {{#each ficha.slots as |s|}}
+    <li class="item-linha-efeito poder-slot{{#if s.pendente}} poder-slot-pendente{{/if}}{{#if s.acima}} esmaecido{{/if}}">
+      <span class="item-linha-nome">Nv {{s.nivel}} — {{s.nome}}</span>
+      <span class="item-linha-detalhe">{{s.estado}}</span>
+    </li>
+    {{/each}}
+  </ul>
+  {{else}}
+  <p class="ficha-estado">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
+  {{/if}}
+
   {{#if ficha.preRequisitos.length}}
   <div class="poder-pre-bloco">
     <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
@@ -22,30 +49,12 @@
   </div>
   {{/if}}
 
-  {{#if ficha.escolha.pendente}}<p class="aviso" role="alert">Escolha pendente: {{ficha.escolhaTexto}}. Sem escolha, nenhum efeito novo entra.</p>{{/if}}
-
-  {{#if ficha.gruposEfeitos.length}}
-  {{#each ficha.gruposEfeitos as |grupo|}}
-  <h4 class="poder-grupo-titulo">{{grupo.titulo}} ({{grupo.efeitos.length}})</h4>
-  <ul class="item-lista-efeitos">
-    {{#each grupo.efeitos as |e|}}
-    <li class="item-linha-efeito{{#if grupo.esmaecido}} esmaecido{{/if}}">
-      <span class="item-linha-nome">Nv {{e.nivel}} — {{e.nome}}</span>
-      <span class="item-linha-detalhe">{{e.estado}}{{#if e.detalhe}} · {{e.detalhe}}{{/if}}</span>
-    </li>
-    {{/each}}
-  </ul>
-  {{/each}}
-  {{else}}
-  <p class="ficha-estado">{{localize "SHINOBI.Item.SemEfeitosCatalogo"}}</p>
-  {{/if}}
-
   {{#if ficha.temActor}}
+  {{#if ficha.podeEscolher}}
   <div class="item-acoes poder-acoes">
     <button type="button" data-action="escolherEfeitos">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button>
-    {{#if ficha.evolucaoPoder.podeEvoluir}}<button type="button" data-action="evoluirPoder">{{localize "SHINOBI.Item.EvoluirParaNivel"}} {{ficha.evolucaoPoder.proximoNivel}}</button>{{/if}}
   </div>
-  {{else}}
+  {{/if}}
   {{/if}}
 
   {{#if modoEditar}}

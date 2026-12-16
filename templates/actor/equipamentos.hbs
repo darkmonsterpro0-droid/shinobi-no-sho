@@ -43,7 +43,7 @@
         <li class="item lista-linha" data-item-id="{{e.item.id}}">
           {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/katana.png" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{e.item.name}}{{#if e.item.system.danificada}} — {{localize "SHINOBI.Danificada"}}{{/if}}{{#if e.item.system.modificada}} — {{localize "SHINOBI.Modificada"}}{{/if}}</span>
-          <span class="item-custo">{{localize "SHINOBI.DanoArma"}} {{e.danoArma}} · {{localize "SHINOBI.Alcance"}} {{e.alcanceEfetivo}} m · {{localize "SHINOBI.Manuseio"}} {{e.detalhe.manuseio}} · CD {{e.cdEfetiva}} · {{e.detalhe.fonte}}</span>
+          <span class="item-custo"><span class="quantidade-rapida"><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="-1" aria-label="− {{e.item.name}}">−</button><span class="quantidade-valor">{{e.item.system.quantidade}}</span><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="1" aria-label="+ {{e.item.name}}">+</button></span> {{localize "SHINOBI.DanoArma"}} {{e.danoArma}} · {{localize "SHINOBI.Alcance"}} {{e.alcanceEfetivo}} m · {{localize "SHINOBI.Manuseio"}} {{e.detalhe.manuseio}} · CD {{e.cdEfetiva}} · {{e.detalhe.fonte}}</span>
           <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
           <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
         </li>
@@ -52,7 +52,7 @@
         <li class="item lista-linha" data-item-id="{{e.item.id}}">
           {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/katana.png" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{e.item.name}}</span>
-          <span class="item-custo">× {{e.item.system.quantidade}} · {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.tipoDano}} · {{localize "SHINOBI.Tipo"}} {{e.resumo.tipoDano}}{{/if}}{{#if e.resumo.critico}} · {{localize "SHINOBI.Critico"}} {{e.resumo.critico}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          <span class="item-custo"><span class="quantidade-rapida"><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="-1" aria-label="− {{e.item.name}}">−</button><span class="quantidade-valor">{{e.item.system.quantidade}}</span><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="1" aria-label="+ {{e.item.name}}">+</button></span> {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.tipoDano}} · {{localize "SHINOBI.Tipo"}} {{e.resumo.tipoDano}}{{/if}}{{#if e.resumo.critico}} · {{localize "SHINOBI.Critico"}} {{e.resumo.critico}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           {{#if e.ehArma}}
           <label class="equipar">
             <input type="checkbox" data-action="equiparArma" data-item-id="{{e.item.id}}" {{checked e.item.system.equipada}} aria-label="{{localize "SHINOBI.Equipada"}}: {{e.item.name}}" />
@@ -81,7 +81,7 @@
         <li class="item lista-linha" data-item-id="{{e.item.id}}">
           {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/katana.png" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{e.item.name}}</span>
-          <span class="item-custo">× {{e.item.system.quantidade}} · {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{#if e.resumo.penalidade}} · {{localize "SHINOBI.Penalidade"}} {{e.resumo.penalidade}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          <span class="item-custo"><span class="quantidade-rapida"><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="-1" aria-label="− {{e.item.name}}">−</button><span class="quantidade-valor">{{e.item.system.quantidade}}</span><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="1" aria-label="+ {{e.item.name}}">+</button></span> {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{#if e.resumo.penalidade}} · {{localize "SHINOBI.Penalidade"}} {{e.resumo.penalidade}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           {{!-- v2.26.0 — Vestir armadura (LB p. 135–136): uma só por vez; liga a absorção ao recurso e aplica a penalidade. --}}
           <label class="equipar">
             <input type="checkbox" data-action="vestirArmadura" data-item-id="{{e.item.id}}" {{checked e.item.system.vestida}} aria-label="{{localize "SHINOBI.Vestida"}}: {{e.item.name}}" />
@@ -108,7 +108,7 @@
         <li class="item lista-linha" data-item-id="{{e.item.id}}">
           {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/katana.png" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{e.item.name}}</span>
-          <span class="item-custo">× {{e.item.system.quantidade}}{{#if e.resumo.danoArma}} · {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{/if}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.absorcao}} · {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{/if}}{{#if e.resumo.preco}} · {{localize "SHINOBI.Preco"}} {{e.resumo.preco}} Ryos{{/if}}{{#if e.resumo.bonus}} · {{e.resumo.bonus}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          <span class="item-custo"><span class="quantidade-rapida"><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="-1" aria-label="− {{e.item.name}}">−</button><span class="quantidade-valor">{{e.item.system.quantidade}}</span><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="1" aria-label="+ {{e.item.name}}">+</button></span>{{#if e.resumo.danoArma}} · {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{/if}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.absorcao}} · {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{/if}}{{#if e.resumo.preco}} · {{localize "SHINOBI.Preco"}} {{e.resumo.preco}} Ryos{{/if}}{{#if e.resumo.bonus}} · {{e.resumo.bonus}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
           <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
         </li>
@@ -130,7 +130,7 @@
         <li class="item lista-linha" data-item-id="{{f.item.id}}">
           {{#if f.item.img}}<img class="item-icone" src="{{f.item.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/katana.png" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{f.item.name}}</span>
-          <span class="item-custo">× {{f.item.system.quantidade}}{{#if f.detalhe.danoArma}} · {{localize "SHINOBI.DanoArma"}} {{f.detalhe.danoArma}}{{/if}}{{#if f.alcanceEfetivo}} · {{localize "SHINOBI.Alcance"}} {{f.alcanceEfetivo}} m{{/if}}{{#if f.acaoEfetiva}} · {{f.acaoEfetiva}}{{/if}} · {{f.detalhe.fonte}}</span>
+          <span class="item-custo"><span class="quantidade-rapida"><button type="button" data-action="ajustarQuantidade" data-item-id="{{f.item.id}}" data-delta="-1" aria-label="− {{f.item.name}}">−</button><span class="quantidade-valor">{{f.item.system.quantidade}}</span><button type="button" data-action="ajustarQuantidade" data-item-id="{{f.item.id}}" data-delta="1" aria-label="+ {{f.item.name}}">+</button></span>{{#if f.detalhe.danoArma}} · {{localize "SHINOBI.DanoArma"}} {{f.detalhe.danoArma}}{{/if}}{{#if f.alcanceEfetivo}} · {{localize "SHINOBI.Alcance"}} {{f.alcanceEfetivo}} m{{/if}}{{#if f.acaoEfetiva}} · {{f.acaoEfetiva}}{{/if}} · {{f.detalhe.fonte}}</span>
           <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{f.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{f.item.name}}">{{localize "SHINOBI.Editar"}}</button>
           <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{f.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{f.item.name}}">{{localize "SHINOBI.Remover"}}</button>
         </li>
@@ -153,7 +153,7 @@
         <li class="item lista-linha" data-item-id="{{e.item.id}}">
           {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/katana.png" alt="" aria-hidden="true" />{{/if}}
           <span class="item-nome">{{e.item.name}}</span>
-          <span class="item-custo">× {{e.item.system.quantidade}}{{#if e.resumo.preco}} · {{localize "SHINOBI.Preco"}} {{e.resumo.preco}} Ryos{{/if}} · {{e.item.system.compartimentos}} comp.</span>
+          <span class="item-custo"><span class="quantidade-rapida"><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="-1" aria-label="− {{e.item.name}}">−</button><span class="quantidade-valor">{{e.item.system.quantidade}}</span><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="1" aria-label="+ {{e.item.name}}">+</button></span>{{#if e.resumo.preco}} · {{localize "SHINOBI.Preco"}} {{e.resumo.preco}} Ryos{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>
           <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{e.item.name}}">{{localize "SHINOBI.Remover"}}</button>
         </li>

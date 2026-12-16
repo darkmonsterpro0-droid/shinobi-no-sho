@@ -22,7 +22,7 @@
           <li class="item lista-linha" data-item-id="{{a.item.id}}">
             {{#if a.item.img}}<img class="item-icone" src="{{a.item.img}}" alt="" aria-hidden="true" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" />{{/if}}
             {{!-- v2.26.2 — tooltip da aptidão (escopo 17): descrição breve do livro (data-tooltip do Foundry; aparece no hover e no foco do teclado). Sem texto catalogado, sem tooltip. --}}
-            <span class="item-nome"{{#if a.descricaoBreve}} data-tooltip="{{a.descricaoBreve}}" tabindex="0"{{/if}}>{{a.item.name}}{{#if a.escolhaTexto}} {{a.escolhaTexto}}{{/if}}{{#unless (eq a.item.system.nivel 1)}} (Nv {{a.item.system.nivel}}){{/unless}}</span>
+            <span class="item-nome"{{#if a.descricaoBreve}} data-tooltip="{{a.descricaoBreve}}" tabindex="0"{{/if}}>{{a.item.name}}{{#if a.escolhaTexto}} {{a.escolhaTexto}}{{/if}}{{#if a.multinivel}} (Nv {{a.item.system.nivel}}){{/if}}</span>
             <span class="item-custo">{{#if a.preRequisitosTexto}}{{localize "SHINOBI.PreRequisitos"}}: {{a.preRequisitosTexto}}{{/if}}</span>
             <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{a.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{a.item.name}}">{{localize "SHINOBI.Editar"}}</button>
             <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{a.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{a.item.name}}">{{localize "SHINOBI.Remover"}}</button>

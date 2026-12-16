@@ -768,7 +768,6 @@
       "InvocacoesExclusivas": "Invocações exclusivas",
       "ItensPorCompartimento": "itens por compartimento",
       "ManobrasSemPenalidade": "Manobras sem penalidade",
-      "MinProjeteis": "projéteis mínimos por ataque",
       "Modelo": "Modelo",
       "ModificadaNota": "Armamento Pesado (GAS p. 13–15): após 8 h de trabalho, +1 de Dano de Arma; só o usuário tem proficiência.",
       "ModoAtualNota": "Estado controlado pelo HUD de combate (H1 p. 22–52) — somente leitura aqui.",
@@ -787,7 +786,9 @@
       "TrocarIcone": "Trocar ícone",
       "Usos": "Usos",
       "VestirRemover": "Vestir/remover",
-      "EvoluirParaNivel": "Evolve to Level"
+      "EvoluirParaNivel": "Evolve to Level",
+      "Propriedades": "Propriedades",
+      "Equipar": "Equipar"
     },
     "MangekyouPar": "Mangekyou Sharingan — technique pair",
     "MangekyouParNota": "Choose a pair of techniques for the eyes (one for the right, one for the left); Susanoo is the third, fixed technique (LB p. 183). Only the pair's techniques appear in Powers and the HUD.",

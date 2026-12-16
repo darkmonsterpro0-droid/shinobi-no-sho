@@ -135,14 +135,20 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, estadoCombatePadrao } from "./estado-combate.mjs";
-import { escolhasPoderItem, efeitosAprendidosPoder, CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, duracaoCondicaoRestante, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho } from "../config.mjs";
+import { ligarUmaVez, snsIdDeItem, escaparHtml } from "../registro.mjs";
+import { escolhasPoderItem, efeitosAprendidosPoder, CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitoClaHijutsuVisivel, posseClaHijutsu, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, condicaoEhDirecionada, iconeCondicao, dadosCondicao, duracaoCondicaoRestante, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, tamanhoPorId, tamanhoIdPorNome, indiceTamanho, previaAcaoHud, previewUsoPoderComum, previewUsoEfeitoRestrito, armaTabelaPorNome, modoPorId, basicoPorId } from "../config.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
 // não importa o HUD.
 import { ShinobiActor } from "../documents.mjs";
 import { garantirJanelaNaTela, updatePositionNaTela, renderizarJanelaNaTela, clampPosicaoJanela } from "../janela.mjs";
-import { valorSelectLembrado, sanitizarPadroesHud } from "./fluxo-uso.mjs";
+import { valorSelectLembrado, sanitizarPadroesHud, ORCAMENTO_HUD,
+  podeControlarHud, classificarItemHud, partesParaVistaHud,
+  partesParaBuscaHud, limitarFavoritosTopoHud, chaveTravaAcaoHud,
+  criarTravaDuploCliqueHud, agruparPoderesPorOrigemHud,
+  indiceBuscaHud, custosDescritorHud, parteHudDaSecao, descritorHud,
+  secaoObsoletaHud, aberturaDetailsHud } from "./fluxo-uso.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -285,6 +291,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // Juuinka, Shikigami no Mai) e névoa (regiões, só o mestre).
       modo: CombatHud.#onModo,
       subAbaModos: CombatHud.#onSubAbaModos,
+      subAbaEquipamentos: CombatHud.#onSubAbaEquipamentos,
       // v2.24.0 — Ataque Pesado do Hachimon Tonkou (LB p. 204–205).
       ataquePesado: CombatHud.#onAtaquePesado,
       localizar: CombatHud.#onLocalizar,
@@ -340,20 +347,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static TODAS_PARTES_HUD = CombatHud.PARTES_HUD.map(([id]) => id);
 
-  /** v2.68.0 — Só a aba aberta é montada: partes que podem conter
-   * ações da aba (+ esquerda/condições, sempre). Busca monta tudo
-   * (índice é o DOM) e atributo monta rolagens. Névoa só p/ mestre. */
-  static partesDaAbaHud(aba, { busca = "", atributo = null, ehMestre = false } = {}) {
-    if (busca) return [...CombatHud.TODAS_PARTES_HUD];
-    const base = ["recursos", "condicoes"];
-    if (atributo) return [...base, "rolagens"];
-    if (!aba) return base;
-    if (aba === "modos") return [...base, "modos", "aptidoes", "manobras"];
-    if (aba === "equipamentos") return [...base, "equipamentos", "ataques"];
-    const acao = ["acoes", "ataques", "poderes", "aptidoes", "manobras",
-      "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "bijuu",
-      "jinchuuriki", "samurai"];
-    return [...base, ...acao, ...(ehMestre ? ["nevoa"] : [])];
+  /** v3.3.0 — Só a vista aberta é montada (aba+divisão, fluxo-uso);
+   * a parte "acoes" (defesas) nunca monta — defesa vive no card de
+   * chat. Busca monta só as partes cujo índice casa o termo
+   * (partesParaBuscaHud), nunca todas; limpar a busca não desmonta
+   * nada (só refiltra e o registro de montadas volta p/ a vista). */
+  static partesDaAbaHud(aba, { busca = "", atributo = null, ehMestre = false,
+    divisao = "ataque", indiceBusca = null } = {}) {
+    if (busca) return partesParaBuscaHud(busca, indiceBusca ?? {});
+    return partesParaVistaHud(aba, { atributo, ehMestre, divisao });
   }
 
   /* --- v2.68.0 — Padrões lembrados dos selects por ator ---
@@ -507,31 +509,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     { id: "modos", nome: "Modos" }
   ];
 
-  /** v2.65.0 — Aba de um botão (identidade/custo, nunca o nome):
-   * null = fora do HUD (movimento comum, iniciativa, turno/alvo,
-   * condições, rolagens soltas); "todas" = economia/desfazer. */
+  /** v3.3.0 — Aba/divisão de um botão pela classificação do
+   * descritor (automacao.mjs, via snsId) quando o item tem
+   * identidade; senão dataset data-hud-* + listas conhecidas
+   * (fluxo-uso classificarItemHud).
+   * null = fora da lista comum (defesa/passiva/controle/fora-do-HUD). */
   static abaDoBotaoHud({ acao = "", dataset = {}, secao = "", custos = [] } = {}) {
-    if (["toggleCondicao",
-      "ajustarSangrando", "sofrerSangramento", "rollAtributo", "rollPericia",
-      "rollHabilidade", "rollSocial", "ajustarRecurso", "descansar"].includes(acao)) return null;
-    if (acao === "nevoaRegiao") return "padrao";
-    if (secao === "hud-modos" || ["modo", "lutarDefensiva", "defesaTotal",
-      "modoInvestida", "cancelarInvestida",
-      "abrirJinchuuriki", "ataquePesado"].includes(acao)) return "modos";
-    // v2.75.0 — sem aba Livre: custo só livre (Diligente,
-    // Recarga Rápida, desconectar fios) cai na Padrão p/ não
-    // orfanar o botão; custo/selo Livre intactos.
-    if (acao === "refazerIniciativa") return "padrao";
-    // v2.71.0 — defesas de reacao fora do HUD: vivem no cartao de
-    // chat do fluxo ataque-vs-defesa (Evadir/Antecipar incluidos).
-    if (["defenderEsquiva", "defenderBloqueio", "defenderAntecipar",
-      "defenderEsquivaRisco", "usarKawarimi", "evadir"].includes(acao)) return null;
-    if (secao === "hud-equipamentos" || acao === "equiparArmaHud") return "equipamentos";
-    if (GRUPOS_ACAO.some((g) => g.id === dataset.acao)) {
-      return dataset.acao === "livre" ? "padrao" : dataset.acao;
-    }
-    if (custos.length) return ["livre", "reacao"].includes(custos[0]) ? "padrao" : custos[0];
-    return "padrao";
+    return classificarItemHud({ acao, dataset, secao, custos }).aba;
   }
 
 
@@ -546,16 +530,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * ações e aptidões) × Poder (efeitos de poder/jutsu usáveis).
    * Classifica por ação/seção, nunca pelo nome; busca varre as duas. */
   static divisaoBotaoHud({ acao = "", dataset = {}, secao = "" } = {}) {
-    if (["atacarArma", "atacarCC", "atacarMarionete", "dispararArmaFogo",
-      "ataquePesado", "corteRapido", "corteChakra", "iaigiri", "hadan",
-      "yojinbo", "laminaChakra"].includes(acao)) return "ataque";
-    if (secao === "hud-ataques") return "ataque";
-    if (["usarJutsu", "usarEfeitoClaHijutsu", "usarEfeitoPk",
-      "usarEfeitoTamanho", "validarCombo", "bonusSenjutsu",
-      "nevoaRegiao", "recolherAsas"].includes(acao)) return "poder";
-    if (dataset?.efeitoId || dataset?.poderId) return "poder";
-    if (secao === "hud-jutsus" && !["impedirSelos", "seguirPasso"].includes(acao)) return "poder";
-    return "manobras";
+    return classificarItemHud({ acao, dataset, secao }).divisao;
   }
 
   static ACOES_SEM_FILTRO_HUD = new Set([
@@ -607,6 +582,18 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    */
   static custosAcaoBotaoHud({ acao = "", dataset = {}, textoBotao = "",
     textoCusto = "", textoLinhaCusto = "", grupo = "" } = {}) {
+    // Item catalogado (snsId): custo do descritor de automacao.mjs,
+    // sem regex sobre selo/rótulo/grupo (P1-7). Custos alternativos
+    // estruturados do dataset (manobra) somam; texto só p/ legado.
+    const doDescritor = custosDescritorHud(dataset?.snsId);
+    if (doDescritor !== null) {
+      const custos = new Set(doDescritor);
+      for (const c of String(dataset?.custosAcao ?? "").split(/[\s,]+/)) {
+        if (GRUPOS_ACAO.some((g) => g.id === c)) custos.add(c);
+      }
+      if (GRUPOS_ACAO.some((g) => g.id === dataset?.acao)) custos.add(dataset.acao);
+      return [...custos];
+    }
     const custos = new Set(CombatHud.CUSTOS_ACAO_CONHECIDOS_HUD[acao] ?? []);
     for (const c of CombatHud.custosAcaoDoTexto(dataset?.custoAcao)) custos.add(c);
     // v2.68.0 — manobra única com custo alternativo (data-custos-acao
@@ -930,8 +917,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this._salvarEstadoTimer = setTimeout(() => { void this._salvarEstado(); }, 200);
   }
   async _salvarEstado() {
-    this._estadoPendente = false;
-    if (this.actor) await gravarEstadoCombate(this.actor, this._estado);
+    // v3.3.0 — pendente só limpa DEPOIS de gravar: sincronização da
+    // flag durante a gravação não atropela o estado novo.
+    if (!this.actor) { this._estadoPendente = false; return; }
+    const gravou = await gravarEstadoCombate(this.actor, this._estado);
+    if (gravou) this._estadoPendente = false;
   }
   _carregarEstado() {
     this._estado = lerEstadoCombate(this.actor);
@@ -1134,6 +1124,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         return false;
       }
     }
+    // v3.3.0 — macro/hotbar também respeita o gate dono/mestre.
+    if (!podeControlarHud(actor, globalThis.game?.user)) {
+      ui.notifications?.warn("Você não controla este personagem: a macro não executou.");
+      return false;
+    }
     const token = (globalThis.canvas?.tokens?.controlled ?? [])
       .find((t) => t?.actor?.id === actor.id) ?? null;
     const hud = await CombatHud.show(actor, { token });
@@ -1168,8 +1163,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static _datasetFavorito(dataset = {}) {
     const dados = {};
     for (const [k, v] of Object.entries(dataset ?? {})) {
-      if (k === "action" || k.startsWith("sns") || k.startsWith("saldo")
-        || k === "favoritoAcao" || k === "hudAba" || k === "hudAbaBotao" || v === undefined || v === null) continue;
+      // snsId fica: é a identidade p/ classificar pelo descritor;
+      // os demais sns* são flags de ligação voláteis.
+      if (k === "action" || (k.startsWith("sns") && k !== "snsId") || k.startsWith("saldo")
+        || k === "favoritoAcao" || k === "hudAba" || k === "hudAbaAtual"
+        || k === "hudAbaBotao" || v === undefined || v === null) continue;
       dados[k] = String(v);
     }
     return dados;
@@ -1423,12 +1421,100 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (chaveAtor(actor) !== chaveAtor(this.actor)) this._buscaHud = "";
     const trocouAtor = chaveAtor(actor) !== chaveAtor(this.actor);
     this.actor = actor ?? null;
-    if (trocouAtor) this._carregarEstado();
+    if (trocouAtor) {
+      this._carregarEstado();
+      // P1-2: DOM montado é do ator anterior — desregistra as partes
+      // (a próxima vista/busca re-renderiza em vez de reusar botão
+      // obsoleto) e esconde já as seções carimbadas com outro ator.
+      this._partesMontadasHud = new Set();
+      this._esconderSecoesObsoletasHud();
+    }
     // v2.43.2 — token dono do HUD, para fechar quando ator/token é
     // apagado (HUD órfão do teste ao vivo 2026-12-13).
     if (token) this._tokenId = token.id ?? token.document?.id ?? null;
     else if (actor?.token?.id) this._tokenId = actor.token.id;
-    if (this.rendered) this.render({ parts: CombatHud.TODAS_PARTES_HUD });
+    // v3.3.0 — trocar de ator re-renderiza só a vista aberta; as
+    // demais partes ficam escondidas como obsoletas até remontar.
+    if (this.rendered) this.render();
+  }
+
+  /** Chave do ator p/ carimbar seção montada (uuid; id de reserva). */
+  _chaveAtorDomHud() {
+    return this.actor?.uuid ?? this.actor?.id ?? null;
+  }
+
+  /** Seção do DOM está obsoleta? (outro ator ou fora da busca) */
+  _secaoObsoletaDomHud(secao, partesValidas = null) {
+    if (!secao || secao.classList?.contains("window-content")) return false;
+    return secaoObsoletaHud({
+      parte: secao.dataset?.snsParteHud ?? parteHudDaSecao(secao.className ?? ""),
+      atorSecao: secao.dataset?.snsAtorHud ?? null,
+      atorAtual: this._chaveAtorDomHud(),
+      partesValidas
+    });
+  }
+
+  /** Esconde seções obsoletas (botão de outro ator/fora do índice
+   * nunca aparece nem conta no teto da busca). */
+  _esconderSecoesObsoletasHud(partesValidas = null) {
+    const el = this.element;
+    if (!el) return;
+    for (const secao of el.querySelectorAll("section")) {
+      if (this._secaoObsoletaDomHud(secao, partesValidas)) secao.hidden = true;
+    }
+  }
+
+  /** Carimba as seções das partes recém-renderizadas com
+   * parte+ator; seção não re-renderizada mantém o carimbo antigo
+   * e é reconhecida como obsoleta após troca de ator. */
+  _carimbarSecoesHud(partesRenderizadas) {
+    const el = this.element;
+    if (!el) return;
+    const chave = this._chaveAtorDomHud();
+    for (const secao of el.querySelectorAll("section")) {
+      if (secao.classList?.contains("window-content")) continue;
+      const parte = parteHudDaSecao(secao.className ?? "");
+      if (!parte || !partesRenderizadas.has(parte)) continue;
+      secao.dataset.snsParteHud = parte;
+      if (chave) secao.dataset.snsAtorHud = chave;
+      else delete secao.dataset.snsAtorHud;
+    }
+  }
+
+  /** snsId de um botão: data-sns-id ou item dono (itemId/armaId). */
+  _snsIdDoBotao(botao) {
+    if (botao?.dataset?.snsId) return botao.dataset.snsId;
+    const itemId = botao?.dataset?.itemId ?? botao?.dataset?.armaId;
+    const item = itemId ? CombatHud._itemPorIdHud(this.actor, itemId) : null;
+    return item ? snsIdDeItem(item) : null;
+  }
+
+  /** P2-3: registra abertura/fechamento MANUAL de cada details
+   * (toggle do jogador); abertura programática é marcada antes
+   * p/ o listener não confundir com toque manual. */
+  _ligarDetailsManualHud() {
+    const el = this.element;
+    if (!el) return;
+    for (const detalhes of el.querySelectorAll("details")) {
+      if (detalhes.dataset.snsToggleLigado) continue;
+      detalhes.dataset.snsToggleLigado = "1";
+      detalhes.addEventListener("toggle", () => {
+        const esperado = detalhes.dataset.snsOpenProgramatico;
+        if (esperado !== undefined
+          && esperado === (detalhes.open ? "1" : "0")) {
+          delete detalhes.dataset.snsOpenProgramatico;
+          return;
+        }
+        detalhes.dataset.snsAbertoManual = detalhes.open ? "1" : "0";
+      });
+    }
+  }
+
+  /** Abre/fecha details por código sem virar "manual". */
+  _definirDetailsAbertoHud(detalhes, aberto) {
+    if (detalhes.open === !!aberto) return;
+    detalhes.dataset.snsOpenProgramatico = aberto ? "1" : "0";
+    detalhes.open = !!aberto;
   }
 
   /** v2.44.2 — Clamp no _updatePosition oficial + abertura
@@ -1438,6 +1524,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async render(options, _options) {
+    this._capturarFocoHud?.();
     // v2.68.0 — render completo monta só a aba aberta (+ esquerda);
     // busca monta tudo. Render parcial pedido é respeitado.
     let opcoes = options;
@@ -1446,6 +1533,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (completo && this.actor) {
       const partes = CombatHud.partesDaAbaHud(this._abaHud, {
         busca: this._buscaHud, atributo: this._atributoHud,
+        divisao: this._divisaoHud?.[this._abaHud] ?? "ataque",
+        indiceBusca: this._buscaHud ? this._indiceBuscaHud() : null,
         ehMestre: !!globalThis.game?.user?.isGM });
       opcoes = { ...(typeof options === "object" ? options : {}), parts: partes };
     }
@@ -1466,6 +1555,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this._condicoesGavetaHud = false;
     if (this._abaHud) {
       const partes = CombatHud.partesDaAbaHud(this._abaHud, {
+        divisao: this._divisaoHud?.[this._abaHud] ?? "ataque",
         ehMestre: !!globalThis.game?.user?.isGM });
       const faltam = partes.filter((id) => !this._partesMontadasHud.has(id));
       if (faltam.length) { await this.render({ parts: faltam }); return; }
@@ -1502,6 +1592,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     event?.stopPropagation?.();
     const actor = this.actor;
     if (!actor) return false;
+    if (!podeControlarHud(actor, globalThis.game?.user)) {
+      ui.notifications?.warn("Você não controla este personagem: item não adicionado.");
+      return false;
+    }
     let dados = null;
     try {
       dados = JSON.parse(event?.dataTransfer?.getData("text/plain") || "null");
@@ -1527,7 +1621,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       delete copia.folder;
       const criados = await actor.createEmbeddedDocuments("Item", [copia]);
       ui.notifications?.info(`${origem.name} adicionado a ${actor.name}.`);
-      this.render({ parts: ["recursos", "poderes", "aptidoes", "ataques", "acoes", "armasFogo", "ferramentas", "condicoes"] });
+      this.render({ parts: CombatHud.partesDaAbaHud(this._abaHud, {
+        divisao: this._divisaoHud?.[this._abaHud] ?? "ataque",
+        ehMestre: !!globalThis.game?.user?.isGM }) });
       return criados?.[0] ?? true;
     } catch (erro) {
       console.error("Shinobi no Sho | Falha ao soltar item no HUD", erro);
@@ -1547,11 +1643,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     super._onRender?.(context, options);
     const el = this.element;
     if (!el) return;
-    // v2.68.0 — partes montadas (só a aba aberta; busca monta tudo).
+    // v2.68.0 — partes montadas (só a aba aberta; busca monta só o
+    // índice). P1-2: carimba parte+ator nas seções renderizadas —
+    // seção de render anterior mantém o carimbo e some se obsoleta.
     this._partesMontadasHud ??= new Set();
-    for (const id of (Array.isArray(options?.parts) ? options.parts : CombatHud.TODAS_PARTES_HUD)) {
-      this._partesMontadasHud.add(id);
-    }
+    const partesRenderizadas = new Set(
+      Array.isArray(options?.parts) ? options.parts : []);
+    for (const id of partesRenderizadas) this._partesMontadasHud.add(id);
+    this._carimbarSecoesHud(partesRenderizadas);
+    this._ligarDetailsManualHud();
     // v2.43.2 — HUD dentro da área útil + soltar item adiciona ao
     // ator (delegação na raiz, uma vez por elemento).
     if (!el.dataset.snsDropLigado) {
@@ -1562,11 +1662,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       });
       el.addEventListener("drop", (ev) => { void this._receberDrop(ev); });
     }
-    el.querySelector("[data-ataque-desarmado]")?.addEventListener("change", async (ev) => {
+    // v3.2.0 — change idempotente (re-render parcial não acumula).
+    const selDesarmado = el.querySelector("[data-ataque-desarmado]");
+    if (selDesarmado) ligarUmaVez(selDesarmado, "snsChangeLigadoDesarmado", "change", async (ev) => {
       const ok = await this.actor?.selecionarAtaqueDesarmado(ev.target.value);
       this.render({ parts: ok ? ["ataques", "recursos"] : ["ataques"] });
     });
-    el.querySelector("[data-queimar-calorias]")?.addEventListener("change", (ev) => {
+    const cxCalorias = el.querySelector("[data-queimar-calorias]");
+    if (cxCalorias) ligarUmaVez(cxCalorias, "snsChangeLigadoCalorias", "change", (ev) => {
       this.queimarCalorias = !!ev.target.checked;
       this.render({ parts: ["poderes"] });
     });
@@ -1579,21 +1682,132 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // reaplicado a cada render parcial (termo vive na instância).
     this._ligarBuscaFavoritos();
     this._ligarAcessoRapido();
+    this._ligarPreviaAcaoHud();
     this._ligarPadroesSelectHud();
     this._ligarSelosCustoHud();
     this._ligarGavetaCondicoesHud();
-    this._padronizarIconesHud();
+    this._ligarGateTravaHud();
     // v2.65.1 — Apresentação nunca deixa o HUD em branco: se a
     // camada compacta lançar (DOM parcial, nó movido, favorito
     // estranho), degrada p/ o layout anterior visível e loga.
     try {
       this._ligarLayoutCompactoHud();
       this.aplicarBuscaHud();
+      // v3.3.0 — ícones DEPOIS do layout criar o painel: na 1ª
+      // abertura eles não existiam (auditoria §7.2).
+      this._padronizarIconesHud();
+      this._aplicarGateVisualHud();
+      this._restaurarFocoHud();
     } catch (erro) {
       console.error("Shinobi no Sho | Layout compacto do HUD falhou; voltando ao layout visível", erro);
       el.classList.remove("hud-layout-compacto", "hud-painel-aberto");
       for (const no of el.querySelectorAll("section, button[data-action]")) no.hidden = false;
+      // Mesmo degradado, botão de outro ator não volta (P1-2).
+      this._esconderSecoesObsoletasHud();
     }
+  }
+
+
+  /** v3.3.0 — Gate de permissão + trava de duplo clique nos
+   * handlers do HUD, em captura na raiz (antes da delegação de
+   * ações do ApplicationV2): observador (sem isOwner e sem GM)
+   * vê mas não executa; 2º clique rápido na mesma ação é barrado.
+   * Navegação (abas/divisões/subabas) nunca é barrada. */
+  _ligarGateTravaHud() {
+    const el = this.element;
+    if (!el || el.dataset.snsGateTrava) return;
+    el.dataset.snsGateTrava = "1";
+    this._travaCliqueHud ??= criarTravaDuploCliqueHud();
+    el.addEventListener("click", (event) => {
+      const botao = event.target?.closest?.("button[data-action]");
+      if (!botao || ["subAbaModos", "subAbaEquipamentos"].includes(botao.dataset.action)) return;
+      if (!podeControlarHud(this.actor, globalThis.game?.user)) {
+        event.preventDefault();
+        event.stopPropagation();
+        const agora = Date.now();
+        if (agora - (this._avisoGateHud ?? 0) > 3000) {
+          this._avisoGateHud = agora;
+          ui.notifications?.warn("Você não controla este personagem: o HUD é só leitura.");
+        }
+        return;
+      }
+      const chave = chaveTravaAcaoHud(botao.dataset.action, botao.dataset);
+      if (!this._travaCliqueHud.tentar(chave)) {
+        event.preventDefault();
+        event.stopPropagation();
+      }
+    }, true);
+    // Favoritar pelo teclado (estrela fora da ordem de Tab): F no
+    // botão focado alterna o favorito dele.
+    el.addEventListener("keydown", (event) => {
+      if (event.key?.toLowerCase() !== "f" || event.ctrlKey || event.metaKey || event.altKey) return;
+      const botao = event.target?.closest?.("button[data-action]");
+      if (!botao || !CombatHud.ACOES_HOTBAR.has(botao.dataset.action)) return;
+      event.preventDefault();
+      const payload = this._payloadDoBotao(botao);
+      if (payload) void this._alternarFavorito(payload);
+    });
+  }
+
+  /** v3.3.0 — Gate visual: sem controle, ações ganham marca de
+   * leitura (classe + aria-disabled + motivo no title, não só cor)
+   * e selects/inputs de contexto desabilitam; busca/abas seguem. */
+  _aplicarGateVisualHud() {
+    const el = this.element;
+    if (!el) return;
+    const pode = podeControlarHud(this.actor, globalThis.game?.user);
+    el.classList.toggle("hud-sem-controle", !pode);
+    for (const botao of el.querySelectorAll("button[data-action]")) {
+      if (["subAbaModos", "subAbaEquipamentos"].includes(botao.dataset.action)) continue;
+      if (pode) {
+        if (botao.dataset.snsGateTitle !== undefined) {
+          botao.title = botao.dataset.snsGateTitle;
+          delete botao.dataset.snsGateTitle;
+        }
+        botao.removeAttribute?.("aria-disabled");
+      } else {
+        if (botao.dataset.snsGateTitle === undefined) botao.dataset.snsGateTitle = botao.title ?? "";
+        botao.setAttribute?.("aria-disabled", "true");
+        botao.title = "Sem controle deste personagem (só leitura)";
+      }
+    }
+    for (const campo of el.querySelectorAll("select, input")) {
+      if (campo.hasAttribute?.("data-hud-busca") || campo.hasAttribute?.("data-hud-condicoes-busca")) continue;
+      campo.disabled = !pode;
+    }
+  }
+
+  /** v3.3.0 — Foco restaurado após render parcial: guarda a
+   * identidade do botão focado antes do render e refoca o
+   * equivalente visível se o foco caiu p/ o body. */
+  _capturarFocoHud() {
+    const ativo = globalThis.document?.activeElement;
+    if (!ativo || !this.element?.contains?.(ativo)) return;
+    const botao = ativo.closest?.("button[data-action], [data-hud-aba-botao], [data-divisao-acao]");
+    if (botao) {
+      this._focoAntesRenderHud = {
+        acao: botao.dataset.action ?? null,
+        chave: botao.dataset.action
+          ? chaveTravaAcaoHud(botao.dataset.action, botao.dataset) : null,
+        aba: botao.dataset.hudAbaBotao ?? null,
+        divisao: botao.dataset.divisaoAcao ?? null
+      };
+    }
+  }
+
+  _restaurarFocoHud() {
+    const foco = this._focoAntesRenderHud;
+    if (!foco || this._buscaFocada) return;
+    const ativo = globalThis.document?.activeElement;
+    if (ativo && ativo !== globalThis.document?.body && this.element?.contains?.(ativo)) return;
+    const candidatos = [...(this.element?.querySelectorAll(
+      "button[data-action], [data-hud-aba-botao], [data-divisao-acao]") ?? [])];
+    const alvo = candidatos.find((b) => !b.hidden && !b.disabled && (
+      (foco.chave && b.dataset.action
+        && chaveTravaAcaoHud(b.dataset.action, b.dataset) === foco.chave)
+      || (foco.aba && b.dataset.hudAbaBotao === foco.aba)
+      || (foco.divisao && b.dataset.divisaoAcao === foco.divisao)));
+    alvo?.focus?.();
   }
 
   /** v2.68.0 — Selects lembram a última escolha por ator; sem
@@ -1684,14 +1898,18 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       [/manobra|agarrar|atropelar|derrubar|desarmar|empurrar|fintar|escape|evadir/i, "hud-ic-manobra"],
       [/jutsu|poder|efeito|kawarimi|invocar|nevoa|selos/i, "hud-ic-poder"],
       [/ferramenta|equip|recarreg|reparar|usarItem|consum/i, "hud-ic-equipamento"],
-      [/modo|defensiva|postura|mirar|yojinbo|seguirPasso/i, "hud-ic-modo"],
+      [/^modo |lutarDefensiva|defesaTotal|modoInvestida|mirarApurada/i, "hud-ic-modo"],
+      [/^defesa /, "hud-ic-modo"],
       [/roll|pericia|atributo|social|habilidade|iniciativa|localizar|avaliar/i, "hud-ic-rolagem"],
       [/recurso|sangr|descansar|recuper/i, "hud-ic-recurso"],
       [/aptidao|dominio|combo/i, "hud-ic-aptidao"]
     ];
-    for (const b of el.querySelectorAll(".hud-painel-rolavel button[data-action]")) {
+    for (const b of el.querySelectorAll("button[data-action]")) {
       if (b.classList.contains("hud-favorito-estrela") || b.classList.contains("hud-condicao-tile")) continue;
-      const chave = `${b.dataset.action ?? ""} ${b.textContent ?? ""}`;
+      if (b.closest?.(".hud-recursos")) continue;
+      // v3.3.0 — ícone pelo dataset estruturado/ação, nunca pelo texto.
+      const tipo = b.dataset.hudTipo ?? "";
+      const chave = `${tipo} ${b.dataset.hudDivisao ?? ""} ${b.dataset.action ?? ""}`;
       const classe = regras.find(([re]) => re.test(chave))?.[1] ?? "hud-ic-padrao";
       b.classList.remove(...[...b.classList].filter((c) => c.startsWith("hud-ic-")));
       b.classList.add(classe);
@@ -1765,6 +1983,254 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
   }
 
+
+  /** v3.0.0 — Prévia rica da ação (pedido Ricardo): passar o mouse
+   * (ou focar) num botão mostra cartão flutuante ao lado dele —
+   * alcance, área/alvo, dano base, custo e resumo do efeito —
+   * sem abrir janela. Dados resolvidos na hora do item/catálogo
+   * (previewUsoPoderComum já calcula dano/custo do diálogo de uso);
+   * nada é duplicado no template. Delegação única na raiz. */
+  static posicaoPreviaHud({ botao, previa, viewport, margem = 8 }) {
+    let left = botao.right + margem;
+    if (left + previa.width > viewport.width - margem) {
+      left = botao.left - previa.width - margem;
+    }
+    left = Math.max(margem, Math.min(left, viewport.width - previa.width - margem));
+    const top = Math.max(margem,
+      Math.min(botao.top, viewport.height - previa.height - margem));
+    return { left, top };
+  }
+
+  _ligarPreviaAcaoHud() {
+    const el = this.element;
+    if (!el) return;
+    this._esconderPreviaAcaoHud();
+    if (el.dataset.snsPrevia) return;
+    el.dataset.snsPrevia = "1";
+    const botaoDe = (alvo) => alvo?.closest?.(
+      "button[data-action]:not(.hud-favorito-estrela), button[data-favorito-acao]") ?? null;
+    el.addEventListener("mouseover", (ev) => {
+      const botao = botaoDe(ev.target);
+      if (!botao || botao === this._previaBotaoHud) return;
+      clearTimeout(this._previaTimerHud);
+      this._previaTimerHud = setTimeout(() => this._mostrarPreviaAcaoHud(botao), 300);
+    });
+    el.addEventListener("mouseout", (ev) => {
+      const botao = botaoDe(ev.target);
+      if (botao && !botao.contains?.(ev.relatedTarget)) {
+        clearTimeout(this._previaTimerHud);
+        if (botao === this._previaBotaoHud) this._esconderPreviaAcaoHud();
+      }
+    });
+    el.addEventListener("focusin", (ev) => {
+      const botao = botaoDe(ev.target);
+      if (botao) this._mostrarPreviaAcaoHud(botao);
+    });
+    el.addEventListener("focusout", (ev) => {
+      const botao = botaoDe(ev.target);
+      if (botao && botao === this._previaBotaoHud) this._esconderPreviaAcaoHud();
+    });
+    el.addEventListener("click", () => this._esconderPreviaAcaoHud(), true);
+  }
+
+  _esconderPreviaAcaoHud() {
+    clearTimeout(this._previaTimerHud);
+    this._previaElHud?.remove();
+    this._previaElHud = null;
+    const botao = this._previaBotaoHud;
+    if (botao?.dataset?.snsTituloPrevia) {
+      botao.title = botao.dataset.snsTituloPrevia;
+      delete botao.dataset.snsTituloPrevia;
+    }
+    botao?.removeAttribute?.("aria-describedby");
+    this._previaBotaoHud = null;
+  }
+
+  _mostrarPreviaAcaoHud(botao) {
+    const previa = this._previaDoBotaoHud(botao);
+    if (!previa || !this.element) return;
+    this._esconderPreviaAcaoHud();
+    const cartao = document.createElement("div");
+    cartao.className = "hud-previa-acao";
+    cartao.id = "shinobi-hud-previa-acao";
+    cartao.setAttribute("role", "tooltip");
+    const titulo = document.createElement("strong");
+    titulo.className = "hud-previa-titulo";
+    titulo.textContent = previa.titulo;
+    cartao.appendChild(titulo);
+    if (previa.subtitulo) {
+      const sub = document.createElement("span");
+      sub.className = "hud-previa-subtitulo";
+      sub.textContent = previa.subtitulo;
+      cartao.appendChild(sub);
+    }
+    if (previa.linhas.length) {
+      const dl = document.createElement("dl");
+      dl.className = "hud-previa-linhas";
+      for (const linha of previa.linhas) {
+        const dt = document.createElement("dt"); dt.textContent = linha.rotulo;
+        const dd = document.createElement("dd"); dd.textContent = linha.valor;
+        dl.append(dt, dd);
+      }
+      cartao.appendChild(dl);
+    }
+    if (previa.resumo) {
+      const resumo = document.createElement("p");
+      resumo.className = "hud-previa-resumo";
+      resumo.textContent = previa.resumo;
+      cartao.appendChild(resumo);
+    }
+    // title nativo duplicaria o cartão: guarda e restaura ao sair.
+    if (botao.title) {
+      botao.dataset.snsTituloPrevia = botao.title;
+      botao.removeAttribute("title");
+    }
+    botao.setAttribute?.("aria-describedby", cartao.id);
+    this.element.appendChild(cartao);
+    const rect = botao.getBoundingClientRect();
+    const pos = CombatHud.posicaoPreviaHud({
+      botao: rect,
+      previa: { width: cartao.offsetWidth || 260, height: cartao.offsetHeight || 160 },
+      viewport: { width: globalThis.innerWidth ?? 1024, height: globalThis.innerHeight ?? 720 }
+    });
+    cartao.style.left = `${pos.left}px`;
+    cartao.style.top = `${pos.top}px`;
+    this._previaElHud = cartao;
+    this._previaBotaoHud = botao;
+  }
+
+  /** Dados da prévia por tipo de botão; genérico cai p/ custo do
+   * dataset + title (veto/fórmula), sem inventar mecânica. */
+  _previaDoBotaoHud(botao) {
+    const actor = this.actor;
+    const d = botao.dataset ?? {};
+    const acao = d.action ?? d.favoritoAcao ?? "";
+    const item = this._itemDoBotao(botao);
+    const nomeLinha = botao.closest?.(".item")?.querySelector?.(".item-nome")
+      ?.childNodes?.[0]?.textContent?.trim();
+    const clone = botao.cloneNode?.(true);
+    clone?.querySelector?.(".hud-custo")?.remove();
+    const nomeBotao = (clone?.textContent ?? botao.textContent ?? "")
+      .replace(/\s+/g, " ").replace(/\s*✓\s*$/, "").trim();
+    const custoDataset = [
+      d.custoChakra !== undefined && d.custoChakra !== ""
+        ? `${d.custoChakra}${d.saldoChakra ? `/${d.saldoChakra}` : ""} Chakra` : "",
+      d.saldo !== undefined && d.saldo !== "" ? `× ${d.saldo}` : ""
+    ].filter(Boolean).join(" · ");
+    const base = { nome: item?.name || nomeLinha || nomeBotao,
+      acao: d.custoAcao ?? "", custo: custoDataset };
+
+    if (acao === "usarJutsu" && item) {
+      const efeito = efeitoComumPorId(item.system?.efeitoId ?? "");
+      if (efeito) {
+        const dono = poderComumPorId(item.system?.poderId || efeito.poderId);
+        const p = previewUsoPoderComum(efeito, {
+          comprado: item.system?.nivelComprado || efeito.nivel,
+          espirito: actor?.atributo?.("esp") ?? 0,
+          inteligencia: actor?.atributo?.("int") ?? 0,
+          poderDonoId: item.system?.poderId ?? "" });
+        return previaAcaoHud({ ...base, nome: efeito.nome,
+          subtitulo: dono?.nome ?? "", acao: p.execucao.acao,
+          custo: p.chakraVariavel ? "Chakra variável" : `${p.chakra} Chakra`,
+          alcance: p.execucao.alcance, alvo: p.execucao.alvo,
+          area: p.execucao.area, danoBase: p.danoBase, danoFixo: p.danoFixo,
+          duracao: p.execucao.duracao, selos: p.execucao.selos,
+          resumo: efeito.descricao });
+      }
+      const basico = basicoPorId(item.system?.basicoId ?? "");
+      if (basico) return previaAcaoHud({ ...base, nome: basico.nome,
+        subtitulo: `Jutsu básico · Rank ${basico.rank ?? ""}`.trim(),
+        acao: basico.acao, custo: basico.custoChakra ? `${basico.custoChakra} Chakra` : "",
+        alcance: basico.alcance, duracao: basico.duracao,
+        selos: basico.selos === "Opcional" ? null : undefined,
+        resumo: basico.nota });
+    }
+    if (["usarEfeitoClaHijutsu", "usarEfeitoPk", "usarEfeitoTamanho"].includes(acao) && d.efeitoId) {
+      const efeitos = [
+        ...(actor?.items ?? []).filter((i) => i.type === "hijutsu")
+          .flatMap((i) => efeitosDoItemHijutsu(i)),
+        ...(claIdDoAtor(actor) ? efeitosDeCla(claIdDoAtor(actor)) : [])
+      ];
+      const efeito = efeitos.find((e) => e.id === d.efeitoId);
+      if (efeito) {
+        const p = previewUsoEfeitoRestrito(efeito, { comprado: efeito.nivel });
+        return previaAcaoHud({ ...base, nome: efeito.nome,
+          subtitulo: efeito.fonte && !/p\.\s*\d/.test(efeito.fonte) ? efeito.fonte : "Poder restrito",
+          acao: efeito.acao,
+          custo: [p.chakra !== null ? `${p.chakra} Chakra` : "",
+            p.vitalidade ? `${p.vitalidade} Vitalidade` : ""].filter(Boolean).join(" + "),
+          alcance: efeito.alcance ?? "", alvo: efeito.alvo ?? "",
+          duracao: efeito.duracao ?? "", resumo: efeito.descricao ?? "" });
+      }
+    }
+    if (acao === "atacarArma" && d.armaId) {
+      const arma = CombatHud._itemPorIdHud(actor, d.armaId);
+      if (arma) {
+        const tabela = armaTabelaPorNome(arma.name);
+        const cd = d.modo === "cd";
+        const atributo = cd ? actor?.atributo?.("des") ?? 0 : actor?.atributo?.("for") ?? 0;
+        const danoArma = arma.system?.danoArma ?? tabela?.danoArma ?? 0;
+        return previaAcaoHud({ ...base, nome: `${arma.name} (${cd ? "CD" : "CC"})`,
+          subtitulo: [tabela?.classe, tabela?.categoria].filter(Boolean).join(" · "),
+          acao: "Padrão", custo: "",
+          alcance: cd ? (tabela?.alcanceTexto ?? "") : "Corpo a corpo",
+          danoBase: Math.ceil(atributo / 2) + danoArma,
+          resumo: [tabela?.tipo, tabela?.critico && tabela.critico !== "—"
+            ? `Crítico ${tabela.critico}` : "", tabela?.notas]
+            .filter(Boolean).join(" · ") });
+      }
+    }
+    if (acao === "atacarCC") {
+      const forma = actor?.ataqueDesarmado?.();
+      return previaAcaoHud({ ...base,
+        nome: `${forma?.nome ?? "Desarmado"} (CC)`, acao: "Padrão",
+        alcance: "Corpo a corpo",
+        danoBase: Math.ceil((actor?.atributo?.("for") ?? 0) / 2) + (forma?.danoArma ?? 0),
+        resumo: forma?.descricao ?? forma?.nota ?? "" });
+    }
+    if (acao === "dispararArmaFogo" && item) {
+      const alcance = actor?.alcanceEfetivoArmaFogo?.(item);
+      return previaAcaoHud({ ...base, nome: item.name, acao: "Padrão",
+        alcance: alcance ? `${alcance} m` : "",
+        danoBase: actor?.danoBaseDistanciaArmaFogo?.(item) ?? null,
+        resumo: item.system?.descricao ?? "" });
+    }
+    if (acao === "usarFerramenta" && item) {
+      const detalhe = actor?.detalheFerramenta?.(item);
+      const alcance = actor?.alcanceEfetivoFerramenta?.(item) ?? detalhe?.alcance;
+      return previaAcaoHud({ ...base, nome: item.name,
+        acao: actor?.acaoEfetivaFerramenta?.(item) ?? detalhe?.acao ?? base.acao,
+        alcance: alcance ? `${alcance} m` : "",
+        alvo: detalhe?.area ?? "", area: !!detalhe?.area,
+        danoBase: detalhe?.danoArma ? Math.ceil((actor?.atributo?.("des") ?? 0) / 2) + detalhe.danoArma : null,
+        resumo: detalhe?.efeito ?? item.system?.descricao ?? "" });
+    }
+    if (acao === "modo" && d.modo) {
+      const modo = modoPorId(d.modo);
+      if (modo) return previaAcaoHud({ ...base, nome: modo.nome,
+        subtitulo: grupoDoModo(modo.id) === "manobra" ? "Modo de manobra"
+          : grupoDoModo(modo.id) === "poder" ? "Modo de poder" : "Modo de aptidão",
+        acao: modo.ativacao ?? "", custo: modo.custo ?? "",
+        duracao: modo.duracao ?? "",
+        resumo: [...(modo.beneficios ?? []), modo.estagios ?? ""]
+          .filter(Boolean).join("; ") });
+    }
+    if (acao === "manobraEspecial" && d.manobra) {
+      const manobra = MANOBRAS_DETALHES.find((m) => m.id === d.manobra);
+      if (manobra) return previaAcaoHud({ ...base, nome: manobra.nome,
+        subtitulo: "Manobra especial", acao: manobra.acaoBase ?? "Padrão",
+        resumo: manobra.efeito ?? "" });
+    }
+    if (acao === "toggleCondicao" && d.condicao) {
+      const condicao = CONDICOES.find((c) => c.id === d.condicao);
+      if (condicao) return previaAcaoHud({ ...base, nome: condicao.nome,
+        subtitulo: "Condição", resumo: condicao.efeito ?? "" });
+    }
+    const dica = game.i18n?.localize?.("SHINOBI.Hud.AcessoRapidoDica") ?? "";
+    const titulo = botao.title && botao.title !== dica ? botao.title : "";
+    return previaAcaoHud({ ...base, resumo: titulo });
+  }
+
   /** v2.58.0 — Item dono de um botão (itemId ou técnica restrita). */
   _itemDoBotao(botao) {
     if (botao?.dataset?.itemId) return CombatHud._itemPorIdHud(this.actor, botao.dataset.itemId);
@@ -1808,6 +2274,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async _alternarFavorito(payload, opcoes = {}) {
+    if (!podeControlarHud(this.actor, globalThis.game?.user)) {
+      ui.notifications?.warn("Você não controla este personagem: favorito não alterado.");
+      return { ok: false, motivo: "sem-controle" };
+    }
     const resultado = await CombatHud.alternarFavoritoHud(this.actor, payload, opcoes);
     this._avisarFavorito(resultado, payload?.label ?? "");
     if (resultado.ok) this.render({ parts: ["recursos"] });
@@ -1821,6 +2291,32 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * busca. Rebuild da faixa preserva foco (busca/favorito) no
    * re-render parcial.
    */
+
+  /** v3.3.0 — Índice de busca sem montar o DOM (fluxo-uso
+   * indiceBuscaHud, P1-2): tipos reais de item + campos system de
+   * identidade + efeitos aprendidos via descritor, catálogos
+   * estáticos (manobras/modos/condições) e favoritos.
+   * partesParaBuscaHud decide o que montar; favorito já sobe no
+   * topo sem montar a parte dele. */
+  _indiceBuscaHud() {
+    const actor = this.actor;
+    const indice = indiceBuscaHud([...(actor?.items ?? [])], {
+      ehArma: (item) => !!(actor?.ehArmaCorpoACorpo?.(item)
+        || actor?.ehArmaDistancia?.(item)),
+      extras: {
+        manobras: (MANOBRAS_DETALHES ?? []).map((m) => m.nome ?? m.id ?? ""),
+        modos: (MODOS ?? []).map((m) => m.nome ?? m.id ?? ""),
+        condicoes: (CONDICOES ?? []).map((c) => c.nome ?? c.id ?? "")
+      }
+    });
+    for (const f of CombatHud.favoritosValidosHud(actor).validos) {
+      const aba = CombatHud.abaDoBotaoHud({ acao: f.acao, dataset: f.dataset });
+      const parte = aba === "modos" ? "modos" : aba === "equipamentos" ? "equipamentos" : "manobras";
+      indice[parte]?.push(f.label);
+    }
+    return indice;
+  }
+
   _ligarBuscaFavoritos() {
     const el = this.element;
     if (!el || !this.actor) return;
@@ -1843,7 +2339,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           "☆ numa ação ou arraste p/ cá (máx. 8)");
         faixa.appendChild(vazio);
       }
-      for (const favorito of validos) {
+      for (const favorito of limitarFavoritosTopoHud(validos)) {
         const chave = CombatHud.chaveFavoritoHud(favorito);
         const grupo = document.createElement("span");
         grupo.className = "hud-favorito-grupo";
@@ -1907,9 +2403,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       }
     }
 
-    // Estrela ao lado de cada ação favorável.
+    // Estrela ao lado de cada ação favorável (nunca em seção
+    // obsoleta de outro ator — P1-2).
     for (const botao of el.querySelectorAll("button[data-action]")) {
       if (!CombatHud.ACOES_HOTBAR.has(botao.dataset.action)) continue;
+      if (this._secaoObsoletaDomHud(botao.closest?.("section"))) continue;
       const payload = this._payloadDoBotao(botao);
       if (!payload) continue;
       const chave = CombatHud.chaveFavoritoHud(payload);
@@ -1937,7 +2435,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       estrela.setAttribute("aria-label", loc(
         ativo ? "SHINOBI.Hud.Desfavoritar" : "SHINOBI.Hud.Favoritar",
         ativo ? "Desfavoritar {nome}" : "Favoritar {nome}").replace("{nome}", payload.label));
-      estrela.title = estrela.getAttribute("aria-label");
+      estrela.title = `${estrela.getAttribute("aria-label")} (tecla F no botão focado)`;
+      // v3.3.0 — estrela fora da ordem de Tab (dezenas de paradas a
+      // menos); teclado favorita com F no botão focado, clique segue.
+      estrela.tabIndex = -1;
       if (!estrela.dataset.snsEstrela) {
         estrela.dataset.snsEstrela = "1";
         estrela.addEventListener("click", (event) => {
@@ -1958,9 +2459,21 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           if (campo.value && !this._buscaHud) this._abaAntesBuscaHud = this._abaHud;
           this._buscaHud = campo.value;
           if (!campo.value) this._abaHud = this._abaAntesBuscaHud ?? "padrao";
-          // v2.68.0 — busca varre tudo: monta as partes que faltam.
+          // v3.3.0 — busca monta só as partes cujo índice casa o
+          // termo (P1-2: parte montada mas obsoleta — outro ator —
+          // remonta; fora do índice fica escondida em aplicarBuscaHud);
+          // limpar não desmonta (só refiltra, foco/scroll ficam).
           const faltam = campo.value
-            ? CombatHud.TODAS_PARTES_HUD.filter((id) => !this._partesMontadasHud?.has(id)) : [];
+            ? partesParaBuscaHud(campo.value, this._indiceBuscaHud())
+              .filter((id) => !this._partesMontadasHud?.has(id)
+                || [...el.querySelectorAll("section")].some((secao) =>
+                  (secao.dataset?.snsParteHud ?? parteHudDaSecao(secao.className ?? "")) === id
+                  && this._secaoObsoletaDomHud(secao))) : [];
+          if (!campo.value) {
+            this._partesMontadasHud = new Set(CombatHud.partesDaAbaHud(this._abaHud, {
+              divisao: this._divisaoHud?.[this._abaHud] ?? "ataque",
+              ehMestre: !!globalThis.game?.user?.isGM }));
+          }
           if (faltam.length) void this.render({ parts: faltam });
           else this.aplicarBuscaHud();
         });
@@ -2021,6 +2534,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * o dataset guardado. Órfão/desabilitado avisa, não quebra.
    */
   async _usarFavorito(favorito, event = {}) {
+    if (!podeControlarHud(this.actor, globalThis.game?.user)) {
+      ui.notifications?.warn("Você não controla este personagem: o HUD é só leitura.");
+      return false;
+    }
+    this._travaCliqueHud ??= criarTravaDuploCliqueHud();
+    if (!this._travaCliqueHud.tentar(
+      chaveTravaAcaoHud(favorito.acao, favorito.dataset))) return false;
     const loc = (k, padrao) => { const v = game.i18n?.localize?.(k); return v && v !== k ? v : padrao; };
     if (CombatHud.favoritoOrfaoHud(this.actor, favorito)) {
       this._avisarFavorito({ ok: false, motivo: "orfao" }, favorito.label);
@@ -2161,6 +2681,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         b.className = "hud-aba";
         b.dataset.hudAbaBotao = aba.id;
         b.setAttribute("role", "tab");
+        b.setAttribute("aria-controls", "shinobi-hud-painel");
         b.textContent = aba.nome;
         b.title = aba.nome; // v2.86.0: nome inteiro quando a aba trunca
         b.addEventListener("keydown", (ev) => {
@@ -2188,14 +2709,28 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         const b = document.createElement("button");
         b.type = "button";
         b.setAttribute("role", "tab");
+        b.setAttribute("aria-controls", "shinobi-hud-painel");
         b.dataset.divisaoAcao = id;
         b.textContent = nome;
         b.title = nome;
+        b.addEventListener("keydown", (ev) => {
+          const botoes = [...divisoes.querySelectorAll("[data-divisao-acao]")];
+          const i = botoes.indexOf(b);
+          const alvo = ev.key === "ArrowRight" ? botoes[(i + 1) % botoes.length]
+            : ev.key === "ArrowLeft" ? botoes[(i - 1 + botoes.length) % botoes.length]
+            : ev.key === "Home" ? botoes[0] : ev.key === "End" ? botoes.at(-1) : null;
+          if (alvo) { ev.preventDefault(); alvo.focus(); alvo.click(); }
+        });
         b.addEventListener("click", () => {
           if (!["padrao", "movimento"].includes(this._abaHud)) return;
           this._divisaoHud ??= {};
           this._divisaoHud[this._abaHud] = id;
-          this.aplicarBuscaHud();
+          // v3.3.0 — divisão monta só as partes dela.
+          const partes = CombatHud.partesDaAbaHud(this._abaHud, {
+            divisao: id, ehMestre: !!globalThis.game?.user?.isGM });
+          const faltam = partes.filter((pid) => !this._partesMontadasHud?.has(pid));
+          if (faltam.length) void this.render({ parts: faltam });
+          else this.aplicarBuscaHud();
         });
         divisoes.appendChild(b);
       }
@@ -2222,6 +2757,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       painel.className = "hud-painel-rolavel";
       barra.after(painel);
     }
+    painel.id = "shinobi-hud-painel";
+    painel.setAttribute("role", "tabpanel");
+    painel.setAttribute("aria-label", "Ações do personagem");
     for (const filho of [...conteudo.children]) {
       if (filho === recursos || filho === barra || filho === painel) continue;
       painel.appendChild(filho);
@@ -2302,6 +2840,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       b.classList.toggle("on", ativa);
       b.setAttribute("aria-selected", ativa ? "true" : "false");
       b.setAttribute("aria-expanded", ativa ? "true" : "false");
+      // roving tabindex: setas/Home/End navegam, Tab entra uma vez
+      b.tabIndex = ativa || (!this._abaHud && b.dataset.hudAbaBotao === "padrao") ? 0 : -1;
     }
     for (const chip of el.querySelectorAll("[data-hud-atributo]")) {
       const ativo = chip.dataset.hudAtributo === this._atributoHud && !busca;
@@ -2317,7 +2857,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const condicoes = el.querySelector(".hud-condicoes");
     if (condicoes) {
-      condicoes.hidden = !(this._condicoesGavetaHud && !busca);
+      condicoes.hidden = this._secaoObsoletaDomHud(condicoes)
+        || !(this._condicoesGavetaHud && !busca);
       if (!condicoes.hidden) {
         const det = condicoes.querySelector(".condicoes-completa");
         if (det) det.open = true;
@@ -2327,7 +2868,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // ligadas (sociais: resistência + testes sociais ligados).
     const rolagens = el.querySelector(".hud-rolagens");
     if (rolagens) {
-      const mostrar = !!this._atributoHud && !busca;
+      const mostrar = !!this._atributoHud && !busca
+        && !this._secaoObsoletaDomHud(rolagens);
       rolagens.hidden = !mostrar;
       if (mostrar) {
         for (const det of rolagens.querySelectorAll("details")) det.open = true;
@@ -2383,20 +2925,25 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (busca) return CombatHud.correspondeBuscaHud(f.label, busca);
       return !!this._abaHud && (aba === this._abaHud || aba === "todas" || custos.includes(this._abaHud));
     });
+    // v3.3.0 — teto visual de 4 no topo (orçamento); os demais
+    // seguem favoritados na lista/busca, sem subir nem sumir.
+    const noTopo = limitarFavoritosTopoHud(visiveis);
     topo.replaceChildren();
-    topo.hidden = !visiveis.length;
-    if (!visiveis.length) return;
+    topo.hidden = !noTopo.length;
+    if (!noTopo.length) return;
     // v2.72.0 — favoritos sobem sem rotulo de separacao.
     const grade = document.createElement("div");
     grade.className = "hud-favoritos-grade";
     topo.appendChild(grade);
-    const chaves = new Set(visiveis.map((f) => CombatHud.chaveFavoritoHud(f)));
-    for (const favorito of visiveis) {
+    const chaves = new Set(noTopo.map((f) => CombatHud.chaveFavoritoHud(f)));
+    for (const favorito of noTopo) {
       const grupo = document.createElement("span");
       grupo.className = "hud-favorito-grupo";
+      grupo.dataset.divisao = CombatHud.divisaoBotaoHud({ acao: favorito.acao, dataset: favorito.dataset });
       const botao = document.createElement("button");
       botao.type = "button";
       botao.className = "hud-favorito";
+      botao.setAttribute("aria-label", favorito.label);
       botao.textContent = favorito.label;
       // v2.68.0 — custo/saldo também no favorito do topo.
       const custoFav = [favorito.dataset.custoAcao,
@@ -2424,6 +2971,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const b of el.querySelectorAll("button[data-action]")) {
       if (b.closest?.(".hud-favoritos-topo, [data-hud-favoritos]")) continue;
       if (!CombatHud.ACOES_HOTBAR.has(b.dataset.action)) continue;
+      if (this._secaoObsoletaDomHud(b.closest?.("section"))) continue;
       const chave = CombatHud.chaveFavoritoHud(this._payloadDoBotao(b) ?? {});
       if (chaves.has(chave)) {
         b.hidden = true;
@@ -2452,11 +3000,21 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const loc = (k, padrao) => { const v = game.i18n?.localize?.(k); return v && v !== k ? v : padrao; };
     const textoSemCusto = loc("SHINOBI.Hud.SemCustoDeclarado", "sem custo declarado");
     let visiveis = 0;
+    let ocultosBusca = 0;
     this._vistosBuscaHud = new Set();
+    // P1-2: na busca, só as partes do índice podem exibir botão;
+    // seção de outro ator ou fora do índice fica escondida e fora
+    // da contagem/teto (botão obsoleto nunca aparece).
+    const partesValidasBusca = busca
+      ? partesParaBuscaHud(termo, this._indiceBuscaHud()) : null;
     for (const secao of el.querySelectorAll("section")) {
       // v2.65.2 — .window-content é <section> no v14: não é seção
       // do HUD (processar escondia/duplicava tudo; ver layout).
       if (secao.classList.contains("window-content")) continue;
+      if (this._secaoObsoletaDomHud(secao, partesValidasBusca)) {
+        secao.hidden = true;
+        continue;
+      }
       const tituloSecao = secao.querySelector(":scope > h2")?.textContent ?? "";
       let tituloGrupo = "";
       const botoes = [];
@@ -2471,6 +3029,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         // Modos sem busca (busca varre os três grupos).
         if (no.dataset.action === "subAbaModos") {
           no.hidden = !(filtrando && filtro === "modos");
+          continue;
+        }
+        if (no.dataset.action === "subAbaEquipamentos") {
+          no.hidden = !(filtrando && filtro === "equipamentos");
           continue;
         }
         const linha = no.closest?.("li, .item");
@@ -2488,17 +3050,20 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         const isento = CombatHud.ACOES_SEM_FILTRO_HUD.has(no.dataset.action);
         const classeSecao = String(secao.className ?? "").split(/\s+/)
           .find((c) => c.startsWith("hud-")) ?? "";
+        // Identidade p/ o descritor: data-sns-id ou item dono.
+        const datasetBotao = { ...no.dataset, snsId: this._snsIdDoBotao(no) ?? undefined };
         const custos = CombatHud.custosAcaoBotaoHud({
-          acao: no.dataset.action, dataset: no.dataset,
+          acao: no.dataset.action, dataset: datasetBotao,
           textoBotao: no.textContent ?? "",
           textoCusto: no.querySelector?.(".hud-custo")?.textContent ?? "",
           textoLinhaCusto: linha?.querySelector?.(".item-custo")?.textContent ?? "",
           grupo: secao.classList?.contains("hud-manobras") ? tituloGrupo : ""
         });
         const abaBotao = CombatHud.abaDoBotaoHud({
-          acao: no.dataset.action, dataset: no.dataset, secao: classeSecao, custos
+          acao: no.dataset.action, dataset: datasetBotao, secao: classeSecao, custos
         });
-        no.dataset.hudAba = abaBotao ?? "";
+        // Saída p/ depuração/estilo — nunca entrada da classificação.
+        no.dataset.hudAbaAtual = abaBotao ?? "";
         // v2.65.1 — Esconder tudo só com o layout compacto aplicado
         // e nunca os controles da info (descansar/recursos extras):
         // sem a classe, vale o comportamento v2.64.2 (visível).
@@ -2522,6 +3087,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           this._vistosBuscaHud ??= new Set();
           if (this._vistosBuscaHud.has(chaveDup)) passa = false;
           else this._vistosBuscaHud.add(chaveDup);
+        }
+        // v3.3.0 — teto do orçamento na busca: exibe no máx. o teto
+        // por vista; o resto conta no status (refinar o termo acha).
+        if (passa && busca && visiveis >= ORCAMENTO_HUD.tetoPorVista) {
+          passa = false;
+          ocultosBusca++;
         }
         no.hidden = !passa;
         if (passa && ativo && (busca || !isento)) visiveis++;
@@ -2557,21 +3128,40 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           : !!busca && !CombatHud.correspondeBuscaHud(linha.querySelector?.(".item-nome")?.textContent ?? linha.textContent ?? "", busca);
       }
       for (const detalhes of secao.querySelectorAll("details")) {
+        // P2-3: abertura manual do jogador (snsAbertoManual, via
+        // toggle) sempre vence — details aberto não fecha sozinho
+        // no próximo filtro/render/busca. Sem toque manual: busca
+        // abre só o ramo que casa; limpar restaura o de antes dela
+        // (snsAntesBusca); filtro mantém o recolhido de origem.
+        const manual = detalhes.dataset.snsAbertoManual === undefined ? null
+          : detalhes.dataset.snsAbertoManual === "1";
         if (!ativo) {
-          if (detalhes.dataset.snsBuscaAbriu) {
-            detalhes.open = detalhes.dataset.snsBuscaAbriu === "1";
-            delete detalhes.dataset.snsBuscaAbriu;
-          }
+          detalhes.hidden = false;
+          const antesBusca = detalhes.dataset.snsAntesBusca === undefined ? null
+            : detalhes.dataset.snsAntesBusca === "1";
+          this._definirDetailsAbertoHud(detalhes, aberturaDetailsHud({
+            busca: "", manual, atual: detalhes.open, antesBusca }));
+          delete detalhes.dataset.snsAntesBusca;
           continue;
         }
-        if (detalhes.dataset.snsBuscaAbriu === undefined) {
-          detalhes.dataset.snsBuscaAbriu = detalhes.open ? "1" : "0";
+        if (busca && manual === null
+          && detalhes.dataset.snsAntesBusca === undefined) {
+          detalhes.dataset.snsAntesBusca = detalhes.open ? "1" : "0";
         }
-        // Abre se há resultado dentro; botão isento do filtro
-        // (ex.: condição) não força abrir só pelo filtro.
-        detalhes.open = [...detalhes.querySelectorAll("button[data-action]")]
-          .some((b) => !b.hidden && !b.dataset.hudDestaque
-            && (!!busca || !CombatHud.ACOES_SEM_FILTRO_HUD.has(b.dataset.action)));
+        const temVisivel = [...detalhes.querySelectorAll("button[data-action]")]
+          .some((b) => !b.hidden && !b.dataset.hudDestaque);
+        const antesBusca = !busca && detalhes.dataset.snsAntesBusca !== undefined
+          ? detalhes.dataset.snsAntesBusca === "1" : null;
+        this._definirDetailsAbertoHud(detalhes, aberturaDetailsHud({
+          busca, temVisivel, manual, atual: detalhes.open, antesBusca }));
+        if (!busca) delete detalhes.dataset.snsAntesBusca;
+        if (detalhes.classList?.contains("hud-poder-origem")
+          || detalhes.classList?.contains("hud-contexto-poder")) {
+          const divisaoAtual = this._divisaoHud?.[this._abaHud] ?? "ataque";
+          detalhes.hidden = busca ? !temVisivel
+            : !(filtrando && ["padrao", "movimento"].includes(filtro)
+              && divisaoAtual === "poder");
+        }
       }
       // v2.63.2 — títulos h4 das manobras somem sem resultado até o
       // próximo h4/h3 (busca "bunshin" deixava todos os títulos).
@@ -2620,11 +3210,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
             : loc("SHINOBI.Hud.FiltroResultados", "{n} ação(ões) no filtro {filtro}"))
             .replace("{n}", String(visiveis)).replace("{filtro}", nomeFiltro)
           : loc("SHINOBI.Hud.BuscaSemResultado", "Nenhuma ação encontrada.");
+      if (busca && ocultosBusca) {
+        statusEl.textContent += ` (+${ocultosBusca} ocultas: refine a busca)`;
+      }
     }
     // v2.70.1 — vazio unico: o status aria-live acima ja diz
     // "Nenhuma acao encontrada."; o paragrafo duplicado saiu.
     this._aplicarLayoutCompactoHud(busca);
     this._aplicarSubAbaModos(busca);
+    this._aplicarDivisaoEquipamentosHud(busca);
     this._aplicarDivisaoAcaoHud(busca);
     this._ajustarAlturaHud();
     return visiveis;
@@ -2643,6 +3237,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const ativa = b.dataset.subabaModos === sub;
       b.classList.toggle("on", ativa);
       b.setAttribute("aria-selected", ativa ? "true" : "false");
+      b.setAttribute("aria-controls", "shinobi-hud-painel");
+      b.tabIndex = ativa ? 0 : -1;
     }
   }
 
@@ -2661,6 +3257,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const on = b.dataset.divisaoAcao === divisao;
       b.classList.toggle("on", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
+      b.tabIndex = on ? 0 : -1;
     }
     for (const secao of el.querySelectorAll("section")) {
       if (secao.classList.contains("window-content")
@@ -2681,6 +3278,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           .filter((b) => !b.dataset.hudDestaque);
         if (dentro.length && dentro.every((b) => b.hidden)) linha.hidden = true;
       }
+      for (const detalhes of secao.querySelectorAll(
+        "details.hud-poder-origem, details.hud-contexto-poder")) {
+        detalhes.hidden = divisao !== "poder";
+      }
       const visiveis = [...secao.querySelectorAll("button[data-action]")]
         .some((b) => !b.hidden);
       if (!visiveis) secao.hidden = true;
@@ -2697,6 +3298,35 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static #onSubAbaModos(event, target) {
     this._subAbaModos = target.dataset.subabaModos ?? "manobra";
     this.aplicarBuscaHud();
+  }
+
+  /** v3.3.0 — Divisão de Equipamentos: Armas|Utilitários|Consumíveis,
+   * uma por vez; busca varre as três. */
+  static #onSubAbaEquipamentos(event, target) {
+    this._grupoEquipamentoHud = target.dataset.divisaoEquipamento ?? "armas";
+    this.aplicarBuscaHud();
+  }
+
+  _aplicarDivisaoEquipamentosHud(busca = "") {
+    const el = this.element;
+    if (!el) return;
+    const grupos = [...el.querySelectorAll("[data-grupo-equipamento]")];
+    if (!grupos.length) return;
+    let ativo = this._grupoEquipamentoHud;
+    if (!grupos.some((g) => g.dataset.grupoEquipamento === ativo)) {
+      ativo = grupos[0].dataset.grupoEquipamento;
+      this._grupoEquipamentoHud = ativo;
+    }
+    for (const grupo of grupos) {
+      grupo.hidden = !busca && grupo.dataset.grupoEquipamento !== ativo;
+    }
+    for (const b of el.querySelectorAll("[data-divisao-equipamento]")) {
+      const on = b.dataset.divisaoEquipamento === ativo;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-selected", on ? "true" : "false");
+      b.setAttribute("aria-controls", "shinobi-hud-painel");
+      b.tabIndex = on ? 0 : -1;
+    }
   }
 
   /** Nova rodada: limites por rodada voltam (estado persistente). */
@@ -2716,7 +3346,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   async sincronizarTurno(combat) {
     if (combat?.combatant?.actor?.id === this.actor?.id) {
       this._sincronizarEstadoDaFlag();
-      this.render({ parts: ["acoes", "ataques", "modos", "recursos", "condicoes"] });
+      this.render({ parts: ["ataques", "modos", "recursos", "condicoes"] });
     }
   }
 
@@ -2726,7 +3356,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this._alvosSet = null;
     this._agendarSalvarEstado();
     if (this.actor) {
-      for (const id of ["sharingan", "byakugan", "hachimon", "juuinka"]) {
+      for (const id of ["sharingan", "byakugan", "hachimon", "juuinka", "shunjutsu"]) {
         if (typeof this.actor.modoAtivo === "function" && this.actor.modoAtivo(id)) {
           this.actor.desativarModo(id, { silencioso: true });
         }
@@ -2746,6 +3376,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async close(options = {}) {
+    this._esconderPreviaAcaoHud?.();
+    // v3.3.0 — flush do debounce: fechar logo após mudar estado persiste.
+    if (this._estadoPendente) {
+      clearTimeout(this._salvarEstadoTimer);
+      await this._salvarEstado();
+    }
     if (CombatHud.instance === this) {
       CombatHud.instance = null;
       // v2.26.2 — fechar manualmente com o token selecionado dispensa
@@ -2770,7 +3406,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const partesPedidas = Array.isArray(options?.parts) && options.parts.length
       ? new Set(options.parts) : null;
     const querParte = (...ids) => !partesPedidas || ids.some((id) => partesPedidas.has(id));
-    context.jutsus = []; context.ferramentas = []; context.bijuu = [];
+    context.jutsus = []; context.gruposPoderesHud = [];
+    context.ferramentas = []; context.bijuu = [];
     context.jinchuuriki = { tem: false };
     // Poderes enriquecidos: custo efetivo (custo explícito, senão nível
     // usado — LB p. 84–86) e se há chakra para usar (o botão desabilita;
@@ -2815,11 +3452,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // v2.20.0 — `custosPk`: sub-efeitos Kami Ninpou com custo em
       // Pontos Kami (H1 p. 59–61) — cada um vira um botão "Usar (N PK)".
       const nivelItem = hijutsu ? (i.system.nivel ?? 1) : (i.system.nivelComprado ?? 1);
+      // Identidade do efeito p/ classificar pelo descritor (P1-7).
+      const origemTipoEfeito = (i.system?.claId ?? "").trim() ? "cla" : "hijutsu";
+      const origemIdEfeito = (i.system?.claId ?? "").trim()
+        || (i.system?.hijutsuId ?? "").trim();
       const efeitos = hijutsu
         ? efeitosDoItemHijutsu(i)
           .filter((e) => (e.acao ?? "") !== "Item" && efeitoClaHijutsuVisivel(e, { ...posseClaHijutsu(actor), container: i }))
           .map((e) => ({
             id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
+            snsId: origemIdEfeito
+              ? `sns.efeito-restrito.${origemTipoEfeito}-${origemIdEfeito}.${e.id}` : "",
             custoChakra: e.custoChakra, custoVitalidade: e.custoVitalidade ?? null,
             saldoChakra: chakraAtual, fonte: e.fonte,
             // v2.26.0 — emblema do clã nas aptidões de clã (Uchiha/Uzumaki).
@@ -2841,7 +3484,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const tierAprendido = donoItem
         ? (efeitosAprendidosPoder(i.system?.poderId ?? "", escolhasPoderItem(donoItem))
           .find((a) => a.efeitoId === (i.system?.efeitoId ?? ""))?.tier ?? 0) : 0;
-      return { id: i.id, name: i.name,
+      return { id: i.id, name: i.name, snsId: snsIdDeItem(i) ?? "",
+        // v3.3.0 — origem p/ agrupar a vista Poder (poder dono, ou o
+        // próprio hijutsu/clã; técnica avulsa cai em "Técnicas").
+        origemHud: hijutsu ? i.name
+          : (poderComumPorId(efeitoComum?.poderId ?? i.system?.poderId ?? "")?.nome ?? "Técnicas"),
         nomeBusca: [i.name, efeitoComum?.nome ?? "",
           poderComumPorId(efeitoComum?.poderId ?? i.system?.poderId ?? "")?.nome ?? ""].join(" "),
         acao: i.system?.acao || efeitoComum?.acao || "",
@@ -2873,18 +3520,20 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           && efeitoClaHijutsuVisivel(e, posseHud))
         .map((e) => ({
           id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
+          snsId: `sns.efeito-restrito.cla-${claIdDoAtor(actor)}.${e.id}`,
           custoChakra: e.custoChakra, custoVitalidade: e.custoVitalidade ?? null,
           saldoChakra: chakraAtual, fonte: e.fonte, img: e.img ?? null,
           acima: false, custosPk: [], botaoTamanho: false, rolavel: true
         }));
       if (efeitosClaHud.length) {
         context.jutsus.push({
-          id: "cla", name: claNomeHud, custoChakra: 0, custoVitalidade: 0,
+          id: "cla", name: claNomeHud, origemHud: claNomeHud, custoChakra: 0, custoVitalidade: 0,
           semChakra: false, hijutsu: true, exigeSelos: true, nivel: null,
           efeitoId: "", meteoros: false, efeitos: efeitosClaHud
         });
       }
     }
+    context.gruposPoderesHud = agruparPoderesPorOrigemHud(context.jutsus);
     // v2.2.0 — Confronto de Elementos (LB p. 90): só os 5 elementos
     // básicos entram no ciclo (Ninpou fica fora — neutro).
     context.elementosConfronto = ELEMENTOS.filter((e) => ELEMENTOS_BASICOS.includes(e.id));
@@ -3005,6 +3654,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       ["oportunistaNv2", "Oportunista Nível 2"], ["diligenteNv2", "Diligente Nível 2"]
     ].filter(([id]) => temApt(id) || (id === "diligenteNv2" && (actor?.nivelAptidao?.("diligente") ?? 0) >= 2))
       .map(([id, nome]) => ({ id, nome }));
+    // v3.4.0 — só AÇÃO com aba vira botão na lista comum do HUD
+    // (passiva=chip, modo=Modos, defesa/reação=card, controle=ficha).
+    const rotuloAcao = { padrao: "Padrão", movimento: "Movimento", parcial: "Parcial", completa: "Completa" };
+    for (const { detalhe } of aptidoes) {
+      const desc = descritorHud(`sns.aptidao.${detalhe.id}`);
+      if (!desc || desc.foraDoHud) continue;
+      if (desc.tipoSuperficie !== "acao") continue;
+      if (!["padrao", "movimento", "parcial", "completa"].includes(desc.categoriaAcao)) continue;
+      if (context.usosAptidoesCombate.some((u) => u.id === detalhe.id)) continue;
+      context.usosAptidoesCombate.push({ id: detalhe.id, nome: detalhe.nome, snsId: desc.snsId, custoAcao: rotuloAcao[desc.categoriaAcao] });
+    }
     context.temMiraApurada = temApt("miraApurada");
     context.temRoubar = temApt("roubar");
     context.temRashoumon = temApt("rashoumon");
@@ -3297,6 +3957,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.modosPoder = context.modos.filter((m) => grupoDoModo(m.id) === "poder");
     context.modosAptidao = context.modos.filter((m) => grupoDoModo(m.id) === "aptidao");
     context.modosCombate = context.modosManobra; // alias legado
+    // v3.3.0 — bloco único Poder/Aptidão no template (sem cópia).
+    context.gruposModosHud = [
+      { id: "poder", modos: context.modosPoder },
+      { id: "aptidao", modos: context.modosAptidao }
+    ];
     context.subAbaModos = this._subAbaModos ?? "manobra";
     context.temModosHud = !!actor;
     // v2.64.0 — Rolagens rápidas (mesmos fluxos da ficha Principal):
@@ -3507,7 +4172,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // abertos a partir do 2º.
       push("hachimon", h ? { portaoAtual: h.nivel, turnosRestantes: h.turnosRestantes, nivelPoder: h.nivelPoder ?? actor.nivelHachimon(), podeAtaquePesado: (h.nivel ?? 0) >= 2 } : { nivelPoder: actor.nivelHachimon() });
     }
-    if (temHijutsu("senjutsu")) {
+    if ((actor.nivelSenjutsu?.() ?? 0) > 0) {
       push("modoEremita", {
         concentracao: this.concentracaoEremita,
         senjutsuAtual: actor.system?.recursosEspeciais?.senjutsu?.value ?? 0,
@@ -3525,6 +4190,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // v2.21.0 — Modos de aptidão: só para quem tem a aptidão.
     const temApt = (id) => typeof actor.temAptidao === "function" ? actor.temAptidao(id) : false;
     if (temApt("combateDefensivo")) push("combateDefensivo");
+    if (temApt("shunjutsu")) push("shunjutsu"); // v2.97.0 modo Shinobi
     for (const m of MODOS_MANOBRA_DETALHES) if (temApt(m.id)) push(m.id);
     // v2.22.0 — Modos de tamanho: só para quem tem o poder/aptidão.
     // Baika: o seletor de tamanho mostra os tamanhos que o nível
@@ -3730,7 +4396,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this.actor }),
       flavor: "Esquiva",
-      content: `<p><strong>${this.actor.name}</strong> defende com <strong>Esquiva</strong>: o atacante testa contra <strong>Dif ${dif}</strong> (9 + ESQ, LB p. 255–256).</p>`,
+      content: `<p><strong>${escaparHtml(this.actor.name)}</strong> defende com <strong>Esquiva</strong>: o atacante testa contra <strong>Dif ${dif}</strong> (9 + ESQ, LB p. 255–256).</p>`,
       messageMode: "public"
     });
   }
@@ -3847,7 +4513,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   /** v2.43.0 — Uso declarado de Aptidão de Combate base (documents.usarAptidaoCombate). */
   static async #onUsarAptidaoCombate(event, target) {
-    await this.actor?.usarAptidaoCombate(target.dataset.aptidao);
+    if (target.dataset.snsId) await this.actor?.usarDescritor(target.dataset.snsId);
+    else await this.actor?.usarAptidaoCombate(target.dataset.aptidao);
     this.render({ parts: ["aptidoes", "condicoes"] });
   }
   static async #onMirarApurada() { await this.actor?.mirarApurada(); this.render({ parts: ["modos", "aptidoes"] }); }
