@@ -24,16 +24,15 @@
       texto "Oportunos N/rodada" ocupava linha inteira por um
       numero); significado no title/aria, como as condicoes. --}}
       <span class="hud-chip-info hud-oportunos-mini" data-hud-tipo="passiva" title="Ataques de oportunidade por rodada: {{ataquesOportunosHud}}" aria-label="Ataques de oportunidade por rodada: {{ataquesOportunosHud}}"><strong aria-hidden="true">{{ataquesOportunosHud}}</strong></span>
-      <button type="button" class="hud-condicoes-gaveta-btn" data-hud-condicoes-gaveta aria-expanded="false">{{localize "SHINOBI.Hud.Condicoes"}}{{#if condicoesAtivasLista.length}} · {{condicoesAtivasLista.length}}{{/if}}</button>
     </div>
-    {{!-- v2.91.0 — condições do jogador SÓ ícone (pedido Ricardo):
-    ícone expressivo individual pequeno, sem nome escrito p/ poupar
-    espaço; nome/efeito no title+aria, contador ×N em selo, clique
-    remove. Gaveta mantém nome p/ escolher. --}}
+    {{!-- v3.5.0 — condições do jogador SÓ ícone informativo (Ricardo,
+    2026-12-17): ativar/desativar manualmente só pelo Token HUD /
+    Status Effects. Sem clique no HUD; nome/efeito no title+aria,
+    contador ×N e turnos restantes em selo. --}}
     {{#if condicoesAtivasLista.length}}
     <div class="hud-condicoes-jogador" role="group" aria-label="{{localize "SHINOBI.Hud.Condicoes"}}">
       {{#each condicoesAtivasLista as |c|}}
-      <button type="button" class="hud-condicao-mini" data-action="toggleCondicao" data-condicao="{{c.id}}" title="{{c.nome}}{{#if c.turnosRestantes}} · {{c.turnosRestantes}} turno(s) restante(s){{/if}} — {{c.efeito}}" aria-label="{{localize "SHINOBI.Hud.CondicaoRemover"}}: {{c.nome}}"><img class="hud-condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true">{{#if c.acumulos}}<span class="hud-condicao-acumulos" aria-hidden="true">×{{c.acumulos}}</span>{{/if}}{{#if c.turnosRestantes}}<span class="hud-condicao-turnos" aria-hidden="true">{{c.turnosRestantes}}t</span>{{/if}}<span class="hud-condicao-x" aria-hidden="true">×</span></button>
+      <span class="hud-condicao-mini" role="img" title="{{c.nome}}{{#if c.turnosRestantes}} · {{c.turnosRestantes}} turno(s) restante(s){{/if}} — {{c.efeito}}" aria-label="{{c.nome}}{{#if c.acumulos}} ×{{c.acumulos}}{{/if}}{{#if c.turnosRestantes}}, {{c.turnosRestantes}} turno(s) restante(s){{/if}} — {{c.efeito}}"><img class="hud-condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true">{{#if c.acumulos}}<span class="hud-condicao-acumulos" aria-hidden="true">×{{c.acumulos}}</span>{{/if}}{{#if c.turnosRestantes}}<span class="hud-condicao-turnos" aria-hidden="true">{{c.turnosRestantes}}t</span>{{/if}}</span>
       {{/each}}
       {{#if acumulosSangrando}}
       <span class="sangrando-controle">

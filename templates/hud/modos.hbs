@@ -5,10 +5,10 @@
 {{#if temModosHud}}
 <section class="hud-modos" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
   <h2>{{localize "SHINOBI.Hud.Modos"}}</h2>
-  <div class="hud-subabas-modos" role="tablist" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
-    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="manobra" aria-selected="{{#if (eq subAbaModos "manobra")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosManobra"}}</button>
-    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="poder" aria-selected="{{#if (eq subAbaModos "poder")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosPoder"}}</button>
-    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="aptidao" aria-selected="{{#if (eq subAbaModos "aptidao")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosAptidao"}}</button>
+  <div class="hud-subabas hud-subabas-modos" role="tablist" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
+    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="manobra" title="{{localize "SHINOBI.Hud.ModosManobra"}}" aria-selected="{{#if (eq subAbaModos "manobra")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosManobra"}}</button>
+    {{#if modosPoder.length}}<button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="poder" title="{{localize "SHINOBI.Hud.ModosPoder"}}" aria-selected="{{#if (eq subAbaModos "poder")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosPoder"}}</button>{{/if}}
+    {{#if modosAptidao.length}}<button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="aptidao" title="{{localize "SHINOBI.Hud.ModosAptidao"}}" aria-selected="{{#if (eq subAbaModos "aptidao")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosAptidao"}}</button>{{/if}}
   </div>
   <div data-grupo-modos="manobra"{{#unless (eq subAbaModos "manobra")}} hidden{{/unless}}>
   <div class="hud-basicas hud-modos-combate">
@@ -27,7 +27,6 @@
   </div>
   {{#each gruposModosHud as |grupo|}}
   <div data-grupo-modos="{{grupo.id}}"{{#unless (eq grupo.id ../subAbaModos)}} hidden{{/unless}}>
-  {{#unless grupo.modos.length}}<p class="hud-estado">{{localize "SHINOBI.Hud.ModosNenhum"}}</p>{{/unless}}
   {{#each grupo.modos as |m|}}
   <div class="item hud-modo-linha">
     <span class="item-nome" title="{{m.fonte}} · {{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}} · {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}">{{m.nome}}{{#if m.ativo}} ✓{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}</span>

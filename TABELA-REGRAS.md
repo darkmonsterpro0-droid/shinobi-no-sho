@@ -206,6 +206,14 @@ Incremento de interface/permissão, sem regra de jogo nova (a única regra citad
 | Esquiva contra área | Agarrado/impedido: sem Antecipar, Esquiva com valor fixo 9; caído: −3 em Esquiva e Antecipar — **implementado na v2.35.0** (ver seção v2.35.0) | LB p. 86–87 | `documents.mjs` (`validarDefesa` com `opts.area`) |
 | Meteoros mirado | Mirar em criaturas específicas custa −3 de precisão e o alvo não pode usar Esquiva ou Antecipar — **implementado na v2.36.0** (ver seção v2.36.0) | LB p. 108 | `documents.mjs` (`usar()`, `validarDefesa` com `opts.meteorosMirado`) |
 
+## v3.5.0 local — decisão de automação (não muda a regra do livro)
+
+| Campo | Fórmula / regra | Livro + página | Onde está no código |
+|---|---|---|---|
+| Condições manuais | Ativar/desativar manualmente somente pelo Token HUD / Status Effects `sns-*`; HUD mostra condição ativa só como ícone informativo, sem clique. Aplicação automática por mecânica, duração, contador e expiração continuam | Decisão Ricardo 2026-12-17 | `templates/hud/recursos.hbs`; `module/hud/combat-hud.mjs`; `module/documents.mjs` (`aplicarCondicao`, `removerCondicao`) |
+| Agarrar/Escapar/Imobilizar | A regra continua na mesa (Agarrar CC −2, escapar, manter e efeitos conforme o livro), mas sem automação: nenhum botão/select/fluxo em HUD, busca, favoritos, ficha, chat ou macro. Condição Agarrado continua aplicável pelo token/mecânica genérica | LB p. 267–268; GAS p. 31, 34; decisão Ricardo 2026-12-17 | `module/config.mjs` (`MANOBRAS_FORA_DO_HUD`); `module/hud/fluxo-uso.mjs` (`ACOES_FORA_HUD`); `module/documents.mjs` (guarda em `rollManobraEspecial`) |
+| Manobras especiais restantes | Atropelar, Derrubar, Desarmar e Empurrar continuam automatizadas como antes | LB p. 267–268 | `module/documents.mjs` (`rollManobraEspecial`) |
+
 ## v2.33.0 — Manobras especiais sem Investida no fluxo ataque-vs-defesa
 
 | Campo | Fórmula / regra | Livro + página | Onde está no código |

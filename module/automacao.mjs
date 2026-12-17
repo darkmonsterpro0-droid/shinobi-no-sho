@@ -74,7 +74,9 @@ export const FORA_DO_HUD = Object.freeze({
   kinobori: "fora do HUD por decisão vigente (LB p. 123–125)",
   shunshin: "fora do HUD por decisão vigente (LB p. 123–125)",
   tadayou: "fora do HUD por decisão vigente (LB p. 123–125)",
-  iaigiri: "só como Ataque de Misericórdia, fora do HUD até segunda ordem (H1 p. 78)"
+  iaigiri: "só como Ataque de Misericórdia, fora do HUD até segunda ordem (H1 p. 78)",
+  agarrarAgressivo: "Agarrar fora da automação por decisão de Ricardo (2026-12-17); aptidão continua no catálogo/compêndio",
+  imobilizacao: "Imobilização depende de Agarrar, fora da automação por decisão de Ricardo (2026-12-17); aptidão continua no catálogo/compêndio"
 });
 
 /** Remissões/duplicidades conhecidas: um descritor só, exceção nomeada. */

@@ -34,7 +34,7 @@ está em TODO no README.
 | # | O quê | Por que NÃO automatizar agora | Como se faz |
 |---|---|---|---|
 | M1 | Escolha da defesa (Esquiva / Bloqueio / Antecipar / Defender com Técnica) | Decisão tática do jogador a cada ataque; automatizar escolheria por ele | Botões no HUD; Esquiva é só a Dif 9+ESQ, sem teste |
-| M2 | Efeitos das condições (penalidades −1/−2/−3, etc.) | Cada condição tem efeito próprio e interage com a situação; o livro não dá uma tabela única aplicável por código | HUD lista e marca/desmarca; o jogador aplica a penalidade no "Outro" da rolagem |
+| M2 | Efeitos das condições (penalidades −1/−2/−3, etc.) | Cada condição tem efeito próprio e interage com a situação; o livro não dá uma tabela única aplicável por código | HUD mostra só ícone informativo; ativação manual somente pelo Token HUD/Status Effects; o jogador aplica a penalidade no "Outro" da rolagem |
 | M3 | Dureza de corpo (reduz o dano BASE) | Atua no dano base, antes do grau — o dano que chega ao sistema já vem com grau aplicado; descontar depois seria errado | O jogador/mestre desconta a dureza ao lançar o dano |
 | M4 | Penalidade de armadura (Esquiva, Agi, Acrobacia, Atletismo, Escapar, Furtividade) | Depende da armadura vestida, que não é ligada automaticamente à ficha | Aplique via "Outro" (negativo) nas perícias/habilidade; o valor da penalidade está no item da armadura |
 | M5 | Ligar absorção da armadura vestida ao campo Absorção da ficha | Não há "armadura vestida" no modelo — copiar automaticamente adivinharia qual item está vestido | Copie o valor da armadura para o campo Absorção na ficha (TODO) |
@@ -61,6 +61,28 @@ está em TODO no README.
   Dif de Esquiva, faixa) — foi removida na v2.23.0 por direção do usuário (o HUD cobre
   combate); os botões de combate já viviam no HUD, não duplicados, e os 3 itens que só
   existiam na aba migraram para ele (ver M9–M10).
+
+## v3.5.0 local — HUD, condições pelo token e Agarrar fora
+
+Decisões de Ricardo em 2026-12-17, aplicadas localmente e ainda não
+publicadas:
+
+- **Condições manuais somente pelo token.** O HUD não tem botão/gaveta
+  nem clique para ativar/desativar/remover condição; condição ativa é
+  só ícone informativo com `title`/`aria-label`, contador e turnos.
+  Ativação manual fica no Token HUD / Status Effects `sns-*`. Aplicação
+  automática por mecânica, duração, contador, expiração e remoção
+  automática continuam no sistema.
+- **Agarrar fora da automação.** Agarrar, manter, escapar, acerto no
+  agarrador e Imobilizar automatizado ficam com a mesa: sem botão,
+  select, fluxo ou automação alcançável em HUD, busca, favoritos,
+  ficha, chat ou macro. A regra do livro continua valendo na mesa; a
+  condição Agarrado continua no catálogo/token e Agarrar Agressivo /
+  Imobilização continuam no catálogo/compêndio, fora do HUD. Chamada
+  legada é recusada antes de rolar/gastar/aplicar condição.
+- **Formatação do HUD.** Subabas equivalentes usam um componente só;
+  Modos/Equipamentos em largura inteira; escala fechada, números
+  tabulares, foco em dois tons, hover sem deslocar e container nomeado.
 
 ## v0.4.0 — Hijutsu
 

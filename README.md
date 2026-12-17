@@ -1,13 +1,71 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-## v3.4.0 — fechamento: 55 aptidões arrastáveis, executor e claim (local)
+## v3.5.0 — organização/formatação do HUD (local, não publicado)
 
-Publicação agendada para hoje, 2026-12-16, fim da manhã,
-só com o pacote validado; nada publicado nesta etapa.
-Release futura leva juntos `system.json`, `module.json`,
-zip do sistema v3.4.0 e zip do compêndio v1.8.0 (downloads
-na tag `v3.4.0`; manifestos de atualização em
-`releases/latest/download/`).
+Incremento local pedido por Ricardo em 2026-12-17. **Não publicado**:
+sem push/release nesta etapa; publicação aguarda liberação dele.
+Compêndio continua **v1.8.0** (468 entradas, 28 packs), sem mudança.
+Estudo: `../estudos/estudo-organizacao-layouts-hud.md`; auditoria:
+`../estudos/auditoria-layout-hud-v340.md`; prévia:
+`../previa-hud-layout-v350.html`.
+
+- **Layout/formatação**: tokens fechados de fonte/gap/altura/foco sobre
+  o material Pergaminho de Missão / tinta e lacre; números tabulares;
+  tile 36px, navegação 32px; hover sem deslocar; foco em dois tons;
+  container nomeado `hud` em 700/560px; esquerda sem corte silencioso.
+- **Subabas unificadas**: Ataque/Manobras/Poder,
+  Manobra/Poder/Aptidão e Armas/Utilitários/Consumíveis usam o mesmo
+  componente claro, ativa em lacre com ✓. Modos/Equipamentos ocupam
+  largura inteira com grade interna de 2 colunas; subaba vazia some e
+  Modos lembra a última subaba na sessão.
+- **Condições só pelo token**: botão/gaveta e clique manual de
+  condição removidos do HUD. Condição ativa é só ícone informativo com
+  `title`/`aria-label`, contador e turnos; ativar/desativar manualmente
+  somente pelo Token HUD / Status Effects `sns-*`. Aplicação
+  automática, duração, contador e expiração continuam.
+- **Agarrar fora da automação**: Agarrar, manter, escapar, acerto no
+  agarrador e Imobilizar automatizado ficam com a mesa, sem botão,
+  select ou fluxo em HUD/busca/favoritos/ficha/chat/macro. Condição
+  Agarrado e textos de livro/catálogo permanecem; Agarrar Agressivo e
+  Imobilização continuam no compêndio, fora do HUD. Atropelar,
+  Derrubar, Desarmar e Empurrar seguem automatizados.
+- **Busca/favoritos/Poder**: caminho `aba › divisão/grupo`, teto
+  explicado “mostrando N de M”, status sem salto, favorito do topo sem
+  duplicar no resultado, chip passivo achável como informação,
+  `atacarArma`/`fintar`/`manobraEspecial`/`modo` favoráveis, Poder em
+  uma linha por efeito e Contexto só com controle real.
+- **Antes/depois estimado** em 880×340: orçamento honesto de 8 tiles
+  visíveis com divisões (não 10); Modos/Equipamentos de meia largura
+  para largura inteira; gaveta de condições removida economiza cerca
+  de 97 nós DOM por vista. Medição real de DOM/performance e teste ao
+  vivo no PC seguem pendentes.
+- **Validação final local (2026-12-17, autorizada por Ricardo)**:
+  `test-v3500-hud.mjs` 71/71; `test-v3300-hud.mjs` ok;
+  `test-v3400.mjs` 15/15; `test-v3300-core.mjs` 9/9;
+  `test-v3300-motor.mjs` 15/15; `test-v3300-build.mjs` 9/9;
+  sintaxe de todos os módulos ok. Pacote local em `../release-v3500/`:
+  `system.json` 3.5.0 + `module.json` 1.8.0 + os dois zips
+  (sistema 136 arquivos; compêndio 482, 468 entradas/28 packs),
+  downloads apontando p/ a tag futura `v3.5.0`. Nada publicado.
+  Matriz atual: 642 descritores; executor fechado 238, assistido 404;
+  superfície passiva 192, ação 291, modo 41, reação 8, defesa 8,
+  controle 102 (dois modos de Agarrar saíram do HUD).
+- **Teste em 5 passos**: 1) Abrir HUD com personagem carregado e
+  conferir esquerda sem botão Condições. 2) Alternar
+  Ataque/Manobras/Poder, Modos e Equipamentos: subabas iguais, ativa
+  lacre com ✓, grupos em largura inteira. 3) Buscar “kunai” e um chip
+  passivo: caminho visível, sem duplicar favorito. 4) Em Manobras,
+  confirmar ausência de Agarrar/Escapar/Imobilizar e presença de
+  Derrubar/Desarmar/Empurrar. 5) No token, ativar/desativar uma
+  condição `sns-*` e conferir só o ícone informativo no HUD.
+
+## v3.4.0 — fechamento: 55 aptidões arrastáveis, executor e claim
+
+Publicado e verificado como Latest em 2026-12-17:
+`https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/tag/v3.4.0`
+com `system.json`, `module.json`, zip do sistema v3.4.0 e zip do
+compêndio v1.8.0; manifestos de atualização em
+`releases/latest/download/`.
 
 - **55 aptidões transcritas dos livros** (45 comuns +
   10 restritas; Guia Avançado prevalece) com texto,

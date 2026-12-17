@@ -143,7 +143,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, chaveTurno, clienteExecutaTurno } from "./hud/estado-combate.mjs";
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, detalheAptidaoItem, idAptidaoItem, idAptidaoParaMigracao, aptidaoIdConhecido, efeitoRestritoPorNome, nivelEfetivoAptidao, temAptidaoId, custoAptidoesPPDeItens, resolverEscolhaAptidao, escolhaParaMigracao, valoresEscolhaAptidao, avisosEscolhasAptidoes, bonusCatalogoAptidao, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, danoExtraParaAtaque, dividirDanoBaseAtaqueMultiplo, MODOS_MANOBRA, MODOS_MANOBRA_DETALHES, modoManobraPorId, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, difEscaparAgarrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, danoFixoEfeitoComum, custoChakraEfeito, previewUsoPoderComum, previewUsoEfeitoRestrito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitoRestritoPorOrigem, traitsRestrito, tipoContainerCla, dadosEfeitoAplicadoPoder, hijutsuPorId, claPorId, efeitoClaHijutsuVisivel, posseClaHijutsu, basicoIdPorNome, basicoPorId, idBasicoItem, ehJutsuBasicoItem, naturezaPoderComum, naturezaItemPoder, nivelCompradoItem, nivelCompradoValido, nivelUsadoValido, avisosPoderesIdentidadeNivel, efeitosEscolhidosItem, escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, avisoOrigemRestrita, estadoEscolhaHijutsu, avisosEscolhasPoderes, custoPPHijutsu, hijutsuIdPorNome, idHijutsuItem, claIdPorNome, claIdDoAtor, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, cartaoAtaqueHtml, escaparHtmlChat, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ehEspadaLeveMediana, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, CONDICOES_DIRECIONADAS, condicaoDirecionada, condicaoPorId, dadosCondicao, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, detalheAptidaoItem, idAptidaoItem, idAptidaoParaMigracao, aptidaoIdConhecido, efeitoRestritoPorNome, nivelEfetivoAptidao, temAptidaoId, custoAptidoesPPDeItens, resolverEscolhaAptidao, escolhaParaMigracao, valoresEscolhaAptidao, avisosEscolhasAptidoes, bonusCatalogoAptidao, aptidaoSaikaPorId, armaFogoPorId, armaFogoPorNome, ferramentaPorId, ferramentaPorNome, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, danoExtraParaAtaque, dividirDanoBaseAtaqueMultiplo, MODOS_MANOBRA, MODOS_MANOBRA_DETALHES, modoManobraPorId, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, danoFixoEfeitoComum, custoChakraEfeito, previewUsoPoderComum, previewUsoEfeitoRestrito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitoRestritoPorOrigem, traitsRestrito, tipoContainerCla, dadosEfeitoAplicadoPoder, hijutsuPorId, claPorId, efeitoClaHijutsuVisivel, posseClaHijutsu, basicoIdPorNome, basicoPorId, idBasicoItem, ehJutsuBasicoItem, naturezaPoderComum, naturezaItemPoder, nivelCompradoItem, nivelCompradoValido, nivelUsadoValido, avisosPoderesIdentidadeNivel, efeitosEscolhidosItem, escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, avisoOrigemRestrita, estadoEscolhaHijutsu, avisosEscolhasPoderes, custoPPHijutsu, hijutsuIdPorNome, idHijutsuItem, claIdPorNome, claIdDoAtor, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, cartaoAtaqueHtml, escaparHtmlChat, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ehEspadaLeveMediana, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, CONDICOES_DIRECIONADAS, condicaoDirecionada, condicaoPorId, dadosCondicao, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
 
 /** v2.55.0 — Botão do cartão p/ aplicar o AE do poder (alvos T ou
  * o próprio usuário); resolver em aplicarEfeitoPoderChat. */
@@ -2473,12 +2473,10 @@ export class ShinobiActor extends Actor {
       const interposto = interposicao ? ` ${escaparHtmlChat(quem)} se interpôs pelo Ajudar Aliado e sofre o efeito no lugar de ${escaparHtmlChat(defensor.name)} (LB p. 267; GAS p. 87).` : "";
       const grauEfetivo = Math.max(1, Number(grau) || 1);
       if (manobraId === "agarrar") {
-        const difs = difEscaparAgarrar(this.habilidade("cc"), this.atributo("for"));
-        const danoAgressivo = agarrarAgressivo ? this.danoBaseCorporal(Number(danoArma) || 0) * grauEfetivo : 0;
-        const agressivo = agarrarAgressivo
-          ? `<p><strong>Agarrar Agressivo</strong> (GAS p. 31): ${escaparHtmlChat(this.name)} pode optar por causar dano igual ao ataque desarmado ou à arma usada — <strong>${danoAgressivo} de dano</strong> (dano base corporal × Grau ${grauEfetivo}). Optando pelo dano, ${escaparHtmlChat(quem)} testa Vigor (Dif ${2 + this.habilidade("cc")}) para não ficar agarrado (o dano é causado normalmente).</p>`
-          : "";
-        return { html: `<p><strong>Agarrar</strong> — ${escaparHtmlChat(quem)} fica <strong>Agarrado</strong> (condição aplicada; ${escaparHtmlChat(this.name)} agarrando ${escaparHtmlChat(quem)}, vínculo guardado no sistema).${interposto}</p>${agressivo}`, aplicado: true, distancia: null, danoAgressivo };
+        // Ricardo, 2026-12-17: Agarrar fora da automação. Fluxo
+        // legado não aplica condição nem guarda vínculo; mesa resolve
+        // e marca Agarrado pelo token se for o caso.
+        return { html: `<p><strong>Agarrar</strong> — fora da automação: a mesa resolve Agarrar, manter e escapar. Se ficar agarrado, marque a condição <strong>Agarrado</strong> pelo token.</p>`, aplicado: false, distancia: null, danoAgressivo: 0 };
       }
       if (manobraId === "desarmar") {
         const distancia = distanciaDesarme(Math.max(0, Number(diferenca) || 0));
@@ -2562,7 +2560,6 @@ export class ShinobiActor extends Actor {
     // direto (rollManobraEspecial compara com a Dif do alvo).
     const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: !!fluxo.flanqueando, area: !!ataque.area, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });
     const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca, camuflagemFalhou, interposicao, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
-    if (manobraId === "agarrar" && efeito.aplicado) await this.registrarAgarrar(vitima);
     const cartao = cartaoAtaqueHtml({ atacante: this.name, arma: this._armaDoAtaque(preparo, ataque.label ?? "", typeof ataque.poder === "string" ? ataque.poder : ""), alvos: ShinobiActor._alvosDoFluxo(fluxo, defensor), danoBase: dano.danoBaseEfetivo, grau: dano.grauEfetivo || atk.res.grau, grauTexto: dano.grauTexto, danoFixo: dano.danoFixoEfetivo ?? 0, danoTotal: dano.danoFinal, semDano: !!manobraId });
     const linhaDano = manobraId ? `${cartao}${efeito.html}` : dano.danoFinal > 0 ? cartao : `${cartao}<p>A defesa de aliado se sustenta — nenhum dano.</p>`;
     const propostaDano = manobraId ? ShinobiActor._propostaDano(vitima, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(vitima, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
@@ -2779,7 +2776,6 @@ export class ShinobiActor extends Actor {
     const linhaDefesa = semDefesa ? `<p>Sem defesa — ${escaparHtmlChat(motivo)}</p>` : def ? `<p>Defesa (${rotuloDefesa}): ${def.dif != null ? `Dif ${def.dif}` : `2d8 + ${def.precisao} = <strong>${def.total}</strong> (dados ${def.res.dados})${def.res.critico ? " — acerto crítico" : ""}${def.res.erroCritico ? " — erro crítico" : ""}`}.</p>` : `<p>Defesa (${rotuloDefesa}): sem teste — ${escaparHtmlChat(motivo)}</p>`;
     const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: !!fluxo.flanqueando, area: !!ataque.area, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });
     const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima: defensor, escolha, vencedor, diferenca, camuflagemFalhou, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
-    if (manobraId === "agarrar" && efeito.aplicado) await this.registrarAgarrar(defensor);
     const cartao = cartaoAtaqueHtml({ atacante: this.name, arma: this._armaDoAtaque(preparo, ataque.label ?? "", typeof ataque.poder === "string" ? ataque.poder : ""), alvos: ShinobiActor._alvosDoFluxo(fluxo, defensor), danoBase: dano.danoBaseEfetivo, grau: dano.grauEfetivo || atk.res.grau, grauTexto: dano.grauTexto, danoFixo: dano.danoFixoEfetivo ?? 0, danoTotal: dano.danoFinal, semDano: !!manobraId });
     const linhaDano = manobraId ? `${cartao}${efeito.html}` : acertou ? cartao : `${cartao}<p>A defesa se sustenta — nenhum dano.</p>`;
     const propostaDano = manobraId ? ShinobiActor._propostaDano(defensor, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(defensor, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
@@ -4231,17 +4227,8 @@ export class ShinobiActor extends Actor {
     const alvos = origemId
       ? efeitos.filter((e) => (e.flags?.["shinobi-no-sho"]?.condicao?.origem?.actorId ?? null) === origemId)
       : efeitos;
-    const origensAgarrar = id === "agarrado"
-      ? alvos.map((e) => e.flags?.["shinobi-no-sho"]?.condicao?.origem?.actorId).filter(Boolean) : [];
     for (const e of alvos) {
       try { await e.delete(); } catch { /* sem permissão */ }
-    }
-    // v2.95.0 — condição Agarrado removida: vínculo sai do agarrador.
-    for (const origemId2 of origensAgarrar) {
-      const agarrador = globalThis.game?.actors?.get?.(origemId2);
-      if (agarrador && agarrador !== this) {
-        try { await agarrador.limparVinculoAgarrar?.(this.id ?? null); } catch { /* best effort */ }
-      }
     }
     return alvos.length;
   }
@@ -4257,42 +4244,6 @@ export class ShinobiActor extends Actor {
       if (!entrada) continue;
       lista.push({ id: flag.id, nome: entrada.nome, fonte: entrada.fonte, origem: flag.origem ?? null, origens: flag.origens ?? [], beneficiario: flag.beneficiario ?? null, alvo: flag.alvo ?? null, nota: flag.nota ?? "", effectId: e.id ?? null, duracao: entrada.duracao });
     }
-    return lista;
-  }
-
-  /** v2.95.0 — Agarrar sem automação (pedido Ricardo): só o teste,
-   * a condição Agarrado no alvo e o vínculo guardado nos dois
-   * lados p/ mecânicas futuras (50% no agarrador, área nos dois,
-   * impedido do agarrador — mesa resolve por enquanto). No alvo, a
-   * condição direcionada guarda origem=agarrador/alvo=agarrado; no
-   * agarrador, flag "agarrando" lista quem ele está agarrando. */
-  async registrarAgarrar(alvo) {
-    if (!alvo || alvo === this) return null;
-    const efeito = typeof alvo.aplicarCondicao === "function"
-      ? await alvo.aplicarCondicao("agarrado", { origem: { actorId: this.id ?? null, nome: this.name ?? "" } })
-      : null;
-    const lista = this.agarrando().filter((a) => a.actorId !== (alvo.id ?? null));
-    lista.push({ actorId: alvo.id ?? null, nome: alvo.name ?? "" });
-    try { await this.setFlag?.("shinobi-no-sho", "agarrando", lista); } catch { /* sem permissão */ }
-    return efeito;
-  }
-
-  /** Quem este ator está agarrando (vínculo guardado, v2.95.0). */
-  agarrando() {
-    const lista = this.getFlag?.("shinobi-no-sho", "agarrando")
-      ?? this.flags?.["shinobi-no-sho"]?.agarrando ?? [];
-    return Array.isArray(lista) ? lista : [];
-  }
-
-  /** Quem está agarrando este ator (origem da condição Agarrado). */
-  agarradoPor() {
-    return this.condicoesDirecionadas().find((c) => c.id === "agarrado")?.origem ?? null;
-  }
-
-  /** Tira um alvo do vínculo "agarrando" (condição removida). */
-  async limparVinculoAgarrar(alvoId = null) {
-    const lista = this.agarrando().filter((a) => alvoId === null ? false : a.actorId !== alvoId);
-    try { await this.setFlag?.("shinobi-no-sho", "agarrando", lista); } catch { /* sem permissão */ }
     return lista;
   }
 
@@ -4399,6 +4350,9 @@ export class ShinobiActor extends Actor {
    * opts: { nivel (portão Hachimon), estagio (Juuinka 1|2), silencioso }.
    */
   async ativarModo(id, opts = {}) {
+    if (["agarrarAgressivo", "imobilizacao"].includes(id)) {
+      return { ok: false, motivo: "Agarrar está fora da automação por decisão de Ricardo (2026-12-17); a mesa resolve." };
+    }
     const modo = modoPorId(id);
     if (!modo) return { ok: false, motivo: `Modo "${id}" não existe no catálogo.` };
     const modos = { ...lerModos(this) };
@@ -10551,25 +10505,32 @@ export class ShinobiActor extends Actor {
   }
 
   /**
-   * Manobras especiais (LB p. 267–268): Agarrar, Atropelar, Derrubar,
+   * Manobras especiais automatizadas (LB p. 267–268): Atropelar, Derrubar,
    * Desarmar e Empurrar. Teste de CC −2 contra a defesa do alvo
    * (9 + ESQ do alvo); alvo maior: +1 na defesa por categoria acima
    * da sua; flanqueando: −1 na defesa do alvo. O −2 é removido por
    * Lutador (desarmado), Guerreiro (categoria da arma), Espadachim
    * (espada leve/mediana, exceto Agarrar) ou arma que permita a
    * manobra (ajusteManobraEspecial). Atropelar só existe com Investida.
+   * v3.5.0 — Agarrar fora da automação por decisão de Ricardo
+   * (2026-12-17): chamada legada é recusada antes de rolar, gastar,
+   * aplicar condição, guardar vínculo ou postar card; mesa resolve.
    * v2.32.0 — com Investida E alvo mirado, Atropelar/Derrubar/Empurrar
    * passam pelo fluxo ataque-vs-defesa (prompt antes de rolar, LB p.
    * 256; efeito resolvido em _efeitoManobraEspecialFluxo).
-   * v2.33.0 — sem Investida, Agarrar/Desarmar/Derrubar/Empurrar como
+   * v2.33.0 — sem Investida, Desarmar/Derrubar/Empurrar como
    * ação padrão também passam pelo fluxo quando há alvo mirado
    * (defesas do alvo + defesa de aliado; Defender com Técnica segue
    * inválido, pois manobra especial não é poder, LB p. 266–267).
    * Sem alvo — ou alvo de outro sistema — a rolagem direta continua.
    */
   async rollManobraEspecial(id, { armaId = "", investida = false, bonusInvestida = 1, flanqueando = false, tamanhoAlvo = 0, defesaAlvo = "esquiva", notaExtra = "", camuflagem = null } = {}) {
+    if (id === "agarrar") {
+      ui.notifications.warn("Agarrar está fora da automação por decisão de Ricardo (2026-12-17); a mesa resolve Agarrar, manter e escapar.");
+      return null;
+    }
     const detalhes = manobraPorId(id);
-    if (!detalhes || !["agarrar", "atropelar", "derrubar", "desarmar", "empurrar"].includes(id)) {
+    if (!detalhes || !["atropelar", "derrubar", "desarmar", "empurrar"].includes(id)) {
       ui.notifications.warn(`Manobra especial desconhecida: ${id}.`);
       return null;
     }
@@ -10598,14 +10559,14 @@ export class ShinobiActor extends Actor {
     const difBase = this._difContraAlvo();
     const difAlvo = difBase === null ? null : difBase + Math.max(0, tamanhoAlvo) - (flanqueando ? 1 : 0);
     // v2.22.0 — Bunbun Baika (LB p. 152–153): +1 de precisão em
-    // atropelar, empurrar, agarrar e derrubar; o efeito se encerra
+    // atropelar, empurrar e derrubar; o efeito se encerra
     // após o uso (o consumo vive em rollAtaque, que é chamado abaixo).
-    const bunbun = this.modoAtivo("bunbunBaika") && ["atropelar", "empurrar", "agarrar", "derrubar"].includes(id);
+    const bunbun = this.modoAtivo("bunbunBaika") && ["atropelar", "empurrar", "derrubar"].includes(id);
     const bonusPrecisao = ajuste.ajuste + (investida ? bonusInvestida : 0) + (bunbun ? 1 : 0);
     const notaManobra = `${ajuste.nota}${investida ? " Investida: +1 de precisão (LB p. 263–264)." : ""}${flanqueando ? " Flanqueando: −1 na defesa do alvo (LB p. 263)." : ""}${tamanhoAlvo > 0 ? ` Alvo maior: +${tamanhoAlvo} na defesa (LB p. 267–268).` : ""}${bunbun ? " Bunbun Baika (LB p. 152–153): +1 de precisão; o efeito se encerra após este uso." : ""}${notaExtra ? ` ${notaExtra}` : ""}`;
     // v2.32.0/v2.33.0 — manobra especial com alvo mirado: fluxo
     // ataque-vs-defesa, com Investida (Atropelar/Derrubar/Empurrar)
-    // ou como ação padrão (Agarrar/Desarmar/Derrubar/Empurrar). O
+    // ou como ação padrão (Desarmar/Derrubar/Empurrar). O
     // bônus de tamanho do alvo entra na defesa dele (Dif/teste), não
     // no teste do aliado que defende por ele (é a defesa do alvo
     // maior, LB p. 267–268 — como o −1 de Flanquear, v2.30.0). As
@@ -10632,7 +10593,7 @@ export class ShinobiActor extends Actor {
         manobraEspecialId: id,
         bonusDefesaTamanho: Math.max(0, tamanhoAlvo),
         manobraDanoArma: arma?.system?.danoArma ?? 0,
-        agarrarAgressivo: this.temAptidao("agarrarAgressivo"),
+        agarrarAgressivo: false,
         desarmeAgressivo: this.temAptidao("desarmeAgressivo")
       });
     }
@@ -10673,20 +10634,7 @@ export class ShinobiActor extends Actor {
     }
     const diferenca = difAlvo === null ? null : resultado.roll.total - difAlvo;
     let efeito = "";
-    if (id === "agarrar") {
-      const difs = difEscaparAgarrar(this.habilidade("cc"), this.atributo("for"));
-      // v2.9.0 — Agarrar Agressivo (GAS p. 31): ao realizar o agarrão,
-      // pode optar por causar dano igual ao ataque desarmado ou à arma
-      // usada; optando, a vítima testa Vigor (Dif 2 + CC do atacante)
-      // para não ficar agarrada (o dano é causado normalmente).
-      const danoAgarrar = this.danoBaseCorporal(arma?.system?.danoArma ?? 0) * resultado.grau;
-      const agarrarAgressivo = this.temAptidao("agarrarAgressivo")
-        ? `<p><strong>Agarrar Agressivo</strong> (GAS p. 31): você pode optar por causar dano igual ao ataque desarmado ou à arma usada — <strong>${danoAgarrar} de dano base × Grau ${resultado.grau}</strong>. Optando pelo dano, a vítima testa Vigor (Dif ${2 + this.habilidade("cc")}) para não ficar agarrada (o dano é causado normalmente).</p>`
-        : "";
-      const alvoAgarrar = this._defensorFluxoMirado();
-      if (alvoAgarrar) await this.registrarAgarrar(alvoAgarrar);
-      efeito = `<p><strong>Agarrar</strong> — ${alvoAgarrar ? `${escaparHtmlChat(alvoAgarrar.name)} fica <strong>Agarrado</strong> (condição aplicada; ${escaparHtmlChat(this.name)} agarrando ${escaparHtmlChat(alvoAgarrar.name)}, vínculo guardado no sistema)` : "a vítima fica <strong>Agarrado</strong> (sem alvo marcado: marque a condição Agarrado na vítima)"}.</p>${agarrarAgressivo}`;
-    } else if (id === "atropelar") {
+    if (id === "atropelar") {
       efeito = "<p><strong>Atropelar</strong> — o alvo cai (Caído) e você avança. Marque a condição Caído no alvo (LB p. 268).</p>";
     } else if (id === "derrubar") {
       efeito = "<p><strong>Derrubar</strong> — o alvo cai (Caído). Marque a condição Caído no alvo. A queda normalmente não causa dano (LB p. 268).</p>";
@@ -10712,78 +10660,6 @@ export class ShinobiActor extends Actor {
     return resultado;
   }
 
-  /**
-   * Escapar do Agarrar (LB p. 267–268): ação padrão; teste resistido
-   * de CC ou de Força, ou Escapar (Dif 4 + CC ou 7 + Força do
-   * agarrador, à escolha do atacante). `metodo`: "cc" | "forca" |
-   * "escapar"; `base`: "cc" | "forca" (só para Escapar).
-   */
-  async rollEscaparAgarrar({ metodo = "cc", base = "cc", ccAtacante = null, forcaAtacante = null } = {}) {
-    if (metodo === "escapar") {
-      const valor = base === "forca" ? forcaAtacante : ccAtacante;
-      if (typeof valor !== "number") {
-        ui.notifications.warn("Escapar do Agarrar: informe o CC ou a Força do agarrador (a Dif é 4 + CC ou 7 + Força, LB p. 267–268).");
-        return null;
-      }
-      const dif = difEscaparAgarrar(ccAtacante ?? 0, forcaAtacante ?? 0)[base === "forca" ? "porForca" : "porCC"];
-      // v2.43.0 — Corpo Esguio (GAS p. 23–30): +2 e ação parcial no
-      // próprio turno para sair de agarrado (idem algemas/cordas).
-      const bonusEsguio = bonusCorpoEsguio(this.temAptidao("corpoEsguio"));
-      return this.rollTeste(this.periciaEfetiva("escapar") + bonusEsguio, `Escapar do Agarrar (Escapar${bonusEsguio ? " +2 Corpo Esguio, ação parcial" : ""} — Dif ${dif})`, dif);
-    }
-    const bonusEsguio = bonusCorpoEsguio(this.temAptidao("corpoEsguio"));
-    if (metodo === "forca") {
-      return this.rollTeste(this.precisaoAtributo("for") + bonusEsguio, `Escapar do Agarrar (Força resistida${bonusEsguio ? " +2 Corpo Esguio, ação parcial" : ""})`, null);
-    }
-    return this.rollTeste(this.habilidadeEfetiva("cc") + bonusEsguio, `Escapar do Agarrar (CC resistido${bonusEsguio ? " +2 Corpo Esguio, ação parcial" : ""})`, null);
-  }
-
-  /**
-   * Manter o Agarrar (LB p. 267–268): ação padrão por turno, mãos
-   * ocupadas, lento, arrasta a vítima; soltar é ação livre. Só texto
-   * no chat — o jogador marca a manutenção.
-   */
-  async rollManterAgarrar() {
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }),
-      flavor: "Manter o Agarrar",
-      content: "<p><strong>Manter o Agarrar</strong> (LB p. 267–268): ação padrão por turno, mãos ocupadas, lento, arrasta a vítima. Soltar é ação livre. Dano sofrido enquanto mantém o agarrão dá à vítima um teste para escapar como reação.</p>",
-      messageMode: "public"
-    });
-    return { sucesso: true };
-  }
-
-  /**
-   * v2.9.0 — Imobilização (GAS p. 34): após 1 rodada de agarramento,
-   * com uma ação padrão para manter o agarrão e uma ação de movimento,
-   * melhora o agarrão para imobilização. A vítima testa contra
-   * sufocamento (Dif 7 + Força do agarrador) a cada manutenção —
-   * repetindo a cada vez que o agarrador mantiver, com −1 na Precisão
-   * de Vigor a cada teste seguinte — ou sofre Dano Fixo igual à
-   * Precisão de Força do agarrador, sem bônus de Força. `usarDes`:
-   * com Amarrar (Kousen) sem o benefício do Utilitarista Rápido, pode
-   * substituir Força por Destreza. `manutencoes`: nº de manutenções já
-   * feitas (a penalidade de −1 acumula). Não pode ser feita com armas
-   * especiais (Braços de Chakra, fios do Jiongu). Exige a aptidão
-   * Imobilização (aviso, não bloqueio).
-   */
-  async rollImobilizar({ usarDes = false, manutencoes = 0 } = {}) {
-    if (!this.temAptidao("imobilizacao")) {
-      ui.notifications.warn("Imobilização exige a aptidão Imobilização (GAS p. 34) — o mestre confirma; a manobra foi registrada mesmo assim.");
-    }
-    const atributo = usarDes ? "des" : "for";
-    const precisao = this.precisaoAtributo(atributo);
-    const dif = 7 + precisao;
-    const penalidade = manutencoes;
-    const danoFixo = precisao;
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }),
-      flavor: "Imobilização (GAS p. 34)",
-      content: `<p><strong>Imobilização</strong> (após 1 rodada de agarramento; ação padrão para manter + ação de movimento): a vítima testa contra sufocamento, <strong>Dif ${dif}</strong> (7 + ${atributo === "des" ? "Destreza" : "Força"} ${precisao}${usarDes ? " — com Amarrar (Kousen) sem Utilitarista Rápido" : ""}), ou sofre <strong>Dano Fixo ${danoFixo}</strong> (Precisão de ${atributo === "des" ? "Destreza" : "Força"}, sem bônus de Força). A cada manutenção seguinte, a vítima repete o teste com −1 na Precisão de Vigor por teste anterior${penalidade > 0 ? ` (esta é a manutenção nº ${manutencoes + 1}: −${penalidade} na Precisão de Vigor)` : ""}. Não pode ser feita com armas especiais (Braços de Chakra, fios do Jiongu).</p>`,
-      messageMode: "public"
-    });
-    return { dif, danoFixo, penalidade };
-  }
 
   /** v2.88.0 — Roubar (GAS p. 35-36): apos desarmar, fica com a
    * arma equipada do alvo mirado (move o item; sem permissao,
@@ -10825,26 +10701,6 @@ export class ShinobiActor extends Actor {
 
   async rollRashoumonDefesa() {
     return this.rollTeste(this.habilidadeEfetiva("lm") + 2, "Rashoumon — defesa (LM +2)", null);
-  }
-
-  /**
-   * Acerto no agarrador (LB p. 267–268): ataques corpo a corpo,
-   * projéteis ou técnicas de alvo único que errarem o agarrado têm
-   * 50% de chance de acertar o agarrador — role 1d8: 4 ou menos acerta
-   * (o atacante mantém o mesmo teste de acerto e o agarrador tem
-   * direito a uma ação defensiva).
-   */
-  async rollAcertoAgarrador() {
-    const roll = new Roll("1d8", this.getRollData());
-    await roll.evaluate();
-    const total = roll.dice[0]?.total ?? 0;
-    const acerta = total <= 4;
-    await roll.toMessage({
-      speaker: ChatMessage.getSpeaker({ actor: this }),
-      flavor: `Acerto no agarrador (1d8: ${total}) — ${acerta ? "acerta o agarrador" : "não acerta o agarrador"}`,
-      messageMode: "public"
-    });
-    return { total, acerta };
   }
 
   /**

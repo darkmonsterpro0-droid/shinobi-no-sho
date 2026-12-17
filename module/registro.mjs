@@ -22,8 +22,6 @@ export const ACOES_CANONICAS = Object.freeze([
   A("sns.ataque.disparo", "dispararArmaFogo", "padrao", "ataque", "Disparar"),
   A("sns.ataque.manobra-especial", "manobraEspecial", "padrao", "manobra", "Manobra especial"),
   A("sns.manobra.fintar", "fintar", "padrao", "manobra", "Fintar"),
-  A("sns.manobra.escapar-agarrar", "escaparAgarrar", "padrao", "manobra", "Escapar do Agarrar"),
-  A("sns.manobra.imobilizar", "imobilizar", "padrao", "manobra", "Imobilizar"),
   A("sns.manobra.roubar", "roubar", "padrao", "manobra", "Roubar"),
   A("sns.defesa.esquiva", "defenderEsquiva", "reacao", "defesa", "Esquiva"),
   A("sns.defesa.bloqueio", "defenderBloqueio", "reacao", "defesa", "Bloqueio"),
@@ -41,7 +39,6 @@ export const ACOES_CANONICAS = Object.freeze([
   A("sns.rolagem.social", "rollSocial", "livre", "rolagem", "Rolar social"),
   A("sns.equipamento.equipar", "equiparArmaHud", "livre", "equipamento", "Equipar"),
   A("sns.equipamento.quantidade", "ajustarQuantidade", "livre", "equipamento", "Ajustar quantidade"),
-  A("sns.condicao.alternar", "toggleCondicao", "livre", "condicao", "Alternar condição"),
   A("sns.recurso.ajustar", "ajustarRecurso", "livre", "recurso", "Ajustar recurso"),
   A("sns.recurso.descansar", "descansar", "livre", "recurso", "Descansar"),
   A("sns.iniciativa.refazer", "refazerIniciativa", "livre", "rolagem", "Refazer iniciativa")

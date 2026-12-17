@@ -3270,6 +3270,7 @@ export function categoriasAcaoManobra(manobraId, flags = {}) {
  * ação ou de um preparo específico.
  */
 export const MANOBRAS_FORA_DO_HUD = [
+  { id: "agarrar", motivo: "Ricardo, 2026-12-17: Agarrar não será automatizado; Agarrar, manter, escapar e efeitos ficam com a mesa. A condição Agarrado continua aplicável pelo token." },
   { id: "amarrar", motivo: "Exige o Kousen (ferramenta específica) e as linhas preparadas — manobra muito específica; continua no catálogo da ficha (LB p. 132)." },
   { id: "puxarProjetil", motivo: "Segundo ataque na mesma ação do arremesso com Kousen — só existe junto ao Amarrar; continua no catálogo da ficha (LB p. 132)." },
   { id: "criarArma", motivo: "É o efeito Criar Arma do Ninpou (LB p. 95–96) — usa-se pelo poder na seção Poderes, não como manobra solta." },
@@ -3480,9 +3481,7 @@ export const MODOS = [
   { id: "socoAgarrado", nome: "Soco Agarrado", fonte: "LB p. 72", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ataque desarmado sem defesa por Bloqueio, só vs alvo desarmado/arma leve."] },
   { id: "socoGancho", nome: "Soco em Gancho", fonte: "LB p. 72", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Último golpe do Múltiplo +1 precisão e +1 dano; sem Progressivo/Poderoso."] },
   { id: "voadora", nome: "Voadora", fonte: "LB p. 72", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Investida com Derrubar Agressivo desarmado: -1 precisão, +2 dano, +3 Dif para não cair; sem Múltiplo nem acumular Poderoso."] },
-  { id: "agarrarAgressivo", nome: "Agarrar Agressivo", fonte: "LB/GAS", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Modo de manobra v2.89.0"] },
   { id: "desarmeAgressivo", nome: "Desarme Agressivo", fonte: "LB/GAS", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Modo de manobra v2.89.0"] },
-  { id: "imobilizacao", nome: "Imobilização", fonte: "LB/GAS", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Modo de manobra v2.89.0"] },
   { id: "roubar", nome: "Roubar", fonte: "LB/GAS", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Modo de manobra v2.89.0"] },
   // v2.22.0 — Modos de tamanho (mesmo mecanismo dos demais modos; só
   // aparecem no HUD para quem tem o poder/aptidão). Ao ativar, o
@@ -3505,7 +3504,6 @@ export const MODOS = [
 
 /** v2.89.0 — 28 Aptidões de Manobra como modos (LB p.67: uma por ação ofensiva/defensiva, salvo exceções; Ricardo: 1 ataque+1 defesa). */
 export const MODOS_MANOBRA_DETALHES = [
-  { id: "agarrarAgressivo", classe: "ataque", coexisteCom: [] },
   { id: "apanharObjetos", classe: "defesa", coexisteCom: [] },
   { id: "arremessar", classe: "ataque", coexisteCom: ["derrubarAgressivo", "seguirSombra"] },
   { id: "ataqueAtordoante", classe: "ataque", coexisteCom: [] },
@@ -3525,7 +3523,6 @@ export const MODOS_MANOBRA_DETALHES = [
   { id: "flechadaJoelho", classe: "ataque", coexisteCom: [] },
   { id: "golpeAtemi", classe: "ataque", coexisteCom: [] },
   { id: "golpeCarate", classe: "ataque", coexisteCom: [] },
-  { id: "imobilizacao", classe: "ataque", coexisteCom: [] },
   { id: "instanciaFalange", classe: "defesa", coexisteCom: [] },
   { id: "rasteira", classe: "ataque", coexisteCom: ["derrubarAgressivo"] },
   { id: "roubar", classe: "ataque", coexisteCom: ["desarmeAgressivo", "bloquearArma"] },

@@ -6535,3 +6535,224 @@
 .shinobi-no-sho.combat-hud.hud-sem-controle .hud-painel-rolavel button[data-action][aria-disabled="true"]{opacity:.55;cursor:not-allowed}
 .shinobi-no-sho.combat-hud .hud-chip-info[data-hud-tipo="passiva"]{cursor:default}
 .shinobi-no-sho.combat-hud .hud-favoritos-grade{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
+
+/* v3.5.0 — organização/formatação do HUD (estudo de layouts +
+   decisões Ricardo 2026-12-17): um componente de subaba para
+   Ataque/Manobras/Poder, Manobra/Poder/Aptidão e
+   Armas/Utilitários/Consumíveis; Modos/Equipamentos em largura
+   inteira; condições só ícone informativo (ativação pelo token);
+   escala fechada e ritmo de 4px sobre os tokens existentes.
+   Camada final: vence cascatas históricas sem reescrever mecânica
+   e sem declarar position na raiz ApplicationV2. */
+.shinobi-no-sho.combat-hud{container-name:hud}
+.shinobi-no-sho.combat-hud.hud-layout-compacto{
+  --hud-fonte-meta:10px;--hud-fonte-tile:12px;--hud-fonte-nome:15px;
+  --hud-fonte-numero:16px;--hud-fonte-selo:10px;
+  --hud-gap-painel:6px;--hud-gap-nav:4px;
+  --hud-altura-tile:36px;--hud-altura-nav:32px;
+  --hud-foco-claro:#241610;--hud-foco-escuro:#ffd166;
+  --hud-tile-altura:var(--hud-altura-tile);--hud-gap:var(--hud-gap-painel);
+  font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{
+  gap:var(--hud-gap-painel);align-content:start}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button{
+  min-height:var(--hud-altura-tile);height:var(--hud-altura-tile);
+  font-size:var(--hud-fonte-tile);line-height:1.15;font-weight:800;
+  font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover{
+  transform:none}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:focus-visible,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas .hud-aba:focus-visible,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-busca input[type="search"]:focus-visible{
+  outline:3px solid var(--hud-foco-escuro);outline-offset:-3px;
+  box-shadow:inset 0 0 0 2px var(--hud-foco-claro)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:disabled,
+.shinobi-no-sho.combat-hud.hud-layout-compacto.hud-sem-controle .hud-painel-rolavel button[data-action][aria-disabled="true"]{
+  cursor:not-allowed;opacity:.48;filter:grayscale(.8);transform:none;
+  border-style:dashed}
+.shinobi-no-sho.combat-hud .hud-custo,
+.shinobi-no-sho.combat-hud .hud-recurso-numero,
+.shinobi-no-sho.combat-hud .hud-atributo-chip,
+.shinobi-no-sho.combat-hud .recurso-extra-chip,
+.shinobi-no-sho.combat-hud .hud-condicao-acumulos,
+.shinobi-no-sho.combat-hud .hud-condicao-turnos{
+  font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud .hud-custo{
+  flex:none;white-space:nowrap;font-size:var(--hud-fonte-selo);line-height:1.35}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .item-nome,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-chip-info{
+  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-chip-info{
+  display:flex;align-items:center;gap:6px;min-height:var(--hud-altura-tile);
+  padding:4px 8px;font-size:var(--hud-fonte-tile);line-height:1.15;font-weight:800}
+
+/* Subabas: mesmo componente em Padrão/Movimento, Modos e
+   Equipamentos. Inativa clara de pergaminho; ativa lacre + ✓
+   reservado, para o rótulo não pular ao selecionar. */
+.shinobi-no-sho.combat-hud .hud-subabas{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  gap:var(--hud-gap-nav);margin:0;min-width:0}
+.shinobi-no-sho.combat-hud .hud-subabas>button{
+  display:flex;align-items:center;justify-content:center;gap:2px;
+  min-width:0;min-height:var(--hud-altura-nav);height:var(--hud-altura-nav);
+  padding:2px 6px;border:1px solid #8a6a48;border-radius:3px 10px 3px 10px;
+  background:linear-gradient(180deg,#fbf3dd,#ead9b8);color:#2b1a0e;
+  box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
+  font-size:var(--hud-fonte-tile);line-height:1.1;font-weight:800;
+  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shinobi-no-sho.combat-hud .hud-subabas>button::before{content:none}
+.shinobi-no-sho.combat-hud .hud-subabas>button::after{
+  content:"";flex:none;width:.95em;text-align:center;font-weight:900}
+.shinobi-no-sho.combat-hud .hud-subabas>button:hover{
+  border-color:#5a2d1a;background:linear-gradient(180deg,#fff8e6,#f1dfba);
+  transform:none}
+.shinobi-no-sho.combat-hud .hud-subabas>button.on,
+.shinobi-no-sho.combat-hud .hud-subabas>button[aria-selected="true"]{
+  background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8;
+  border-color:#701f12;box-shadow:inset 0 3px 0 #ffd166}
+.shinobi-no-sho.combat-hud .hud-subabas>button.on::after,
+.shinobi-no-sho.combat-hud .hud-subabas>button[aria-selected="true"]::after{
+  content:"✓"}
+.shinobi-no-sho.combat-hud .hud-subabas>button:focus-visible{
+  outline:3px solid var(--hud-foco-escuro);outline-offset:-3px;
+  box-shadow:inset 0 0 0 2px var(--hud-foco-claro)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-divisoes-acao{
+  flex:1 1 100%;margin:2px 0 0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-divisoes-acao>button{
+  min-height:32px;height:32px}
+
+/* Modos/Equipamentos: subaba e grupo aberto ocupam a largura
+   inteira; dentro do grupo, grade própria de duas colunas. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas-modos{
+  grid-column:1 / -1}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-modos]{
+  grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--hud-gap-painel);align-content:start;min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas-equipamentos{
+  grid-column:1 / -1}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-equipamento]{
+  grid-column:1 / -1;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--hud-gap-painel);align-content:start;min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-modos][hidden],
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-equipamento][hidden]{
+  display:none}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-equipamento] h3.hud-equip-grupo{
+  display:block;grid-column:1 / -1;margin:0;padding:0 2px 2px;
+  font-size:var(--hud-fonte-meta);line-height:1.2;font-weight:900;
+  letter-spacing:.08em;text-transform:uppercase;color:#8a2a1d;
+  border-bottom:1.5px solid var(--hud-info-linha)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-modos] label,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-modos] p,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-modos] .hud-estado{
+  grid-column:1 / -1;min-width:0;margin:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha{
+  display:flex;align-items:center;gap:6px;min-width:0;
+  min-height:var(--hud-altura-tile);padding:0 0 0 8px;
+  border:1px solid var(--hud-info-linha);border-radius:var(--hud-raio);
+  background:var(--hud-info-bg);color:#2b1a0e}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>.item-nome{
+  flex:1 1 auto;font-size:var(--hud-fonte-tile);line-height:1.15;font-weight:800}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>button{
+  flex:none;min-height:var(--hud-altura-tile);height:var(--hud-altura-tile)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>select{
+  flex:none;min-height:var(--hud-altura-nav);max-width:42%}
+
+/* Esquerda informativa: mesma escala, sem corte silencioso. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos{
+  min-height:0;overflow-y:auto;overscroll-behavior:contain;
+  scrollbar-gutter:stable}
+.shinobi-no-sho.combat-hud .hud-identidade{min-width:0}
+.shinobi-no-sho.combat-hud .hud-nome{
+  font-size:var(--hud-fonte-nome);line-height:1.15;font-weight:900;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shinobi-no-sho.combat-hud .hud-subtitulo{
+  display:block;font-size:11px;line-height:1.2;font-weight:700;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shinobi-no-sho.combat-hud .hud-recurso-numero{
+  min-width:0;font-size:11px;line-height:1.15}
+.shinobi-no-sho.combat-hud .hud-recurso-numero strong{
+  font-size:var(--hud-fonte-numero);line-height:1}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-sociais{
+  display:grid;grid-template-columns:1fr 1fr;gap:var(--hud-gap-painel)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info{
+  display:grid;grid-template-columns:minmax(0,1fr) auto;
+  gap:var(--hud-gap-painel);align-items:stretch}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info .hud-chip-info{
+  min-height:var(--hud-altura-nav);font-size:var(--hud-fonte-tile);line-height:1.15}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info .hud-oportunos-mini{
+  min-width:44px;justify-content:center;padding:4px 6px;font-weight:900}
+.shinobi-no-sho.combat-hud .hud-condicoes-jogador{gap:var(--hud-gap-painel)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicao-mini{
+  cursor:default}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicao-mini:hover{
+  transform:none}
+
+/* Busca como palette da casa: caminho visível no resultado e
+   status com altura reservada, sem salto de layout ao digitar. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-busca{
+  margin:0 0 2px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-busca input[type="search"]{
+  min-height:var(--hud-altura-nav);height:var(--hud-altura-nav);
+  font-size:var(--hud-fonte-tile);line-height:1.15}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-busca-status{
+  display:block;min-height:14px;margin-top:2px;
+  font-size:var(--hud-fonte-meta);line-height:14px;font-weight:700;
+  color:#5b4632;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shinobi-no-sho.combat-hud.hud-layout-compacto.hud-buscando .hud-painel-rolavel [data-hud-busca-caminho]::after{
+  content:attr(data-hud-busca-caminho);flex:none;max-width:36%;
+  margin-left:2px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
+  font-size:var(--hud-fonte-meta);line-height:1.1;font-weight:700;
+  color:#e8d3a8;opacity:.85}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-favoritos-topo{
+  grid-column:1 / -1;min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-favoritos-grade{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));
+  gap:var(--hud-gap-painel)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-poder-origem>summary,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-contexto-poder>summary{
+  min-height:var(--hud-altura-nav);font-size:var(--hud-fonte-tile);line-height:1.15}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas{
+  gap:var(--hud-gap-nav)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas .hud-aba{
+  min-height:var(--hud-altura-nav);height:var(--hud-altura-nav);
+  font-size:var(--hud-fonte-tile);line-height:1.1;font-weight:800}
+
+@container hud (max-width:700px){
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{
+    grid-template-columns:clamp(200px,36%,240px) minmax(0,1fr)}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas .hud-aba{
+    font-size:11px;padding:0 2px}
+  .shinobi-no-sho.combat-hud .hud-subabas>button{font-size:11px;padding:2px 3px}
+}
+@container hud (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{
+    grid-template-columns:clamp(176px,44%,210px) minmax(0,1fr)}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{
+    grid-template-columns:minmax(0,1fr)}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-modos],
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-equipamento],
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-favoritos-grade{
+    grid-template-columns:minmax(0,1fr)}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas{
+    grid-template-columns:repeat(3,minmax(0,1fr))}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-abas .hud-aba{
+    font-size:11px}
+  .shinobi-no-sho.combat-hud .hud-atributos{
+    grid-template-columns:repeat(4,minmax(0,1fr))}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto.hud-buscando .hud-painel-rolavel [data-hud-busca-caminho]::after{
+    max-width:28%}
+}
+@media (prefers-reduced-motion:reduce){
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button,
+  .shinobi-no-sho.combat-hud .hud-subabas>button{transition:none}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover,
+  .shinobi-no-sho.combat-hud .hud-subabas>button:hover{transform:none}
+}
+@media (forced-colors:active){
+  .shinobi-no-sho.combat-hud .hud-subabas>button,
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button{
+    border:1px solid ButtonText}
+  .shinobi-no-sho.combat-hud .hud-subabas>button[aria-selected="true"],
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button[aria-pressed="true"]{
+    outline:3px solid Highlight;outline-offset:-3px}
+}

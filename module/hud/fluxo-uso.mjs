@@ -61,11 +61,12 @@ export function sanitizarPadroesHud(bruto) {
  * {tipo, aba, divisao, grupoEquipamento, grupoModo}.
  * ------------------------------------------------------------------ */
 
-/** Orçamento do HUD compacto (auditoria-50/hud-arquitetura.md §8.4):
- * painel útil ~180px, tile 36px em 2 colunas. Vista que estourar
- * usa separação já existente/busca/favorito — nunca aba nova. */
+/** Orçamento do HUD compacto (auditoria v3.4.0 §2.1): na vista com
+ * divisões o painel útil comporta 4 linhas de tile 36px + gap 6px
+ * em 2 colunas = 8 visíveis sem rolar. Vista que estourar usa
+ * separação já existente/busca/favorito — nunca aba nova. */
 export const ORCAMENTO_HUD = Object.freeze({
-  visiveisSemRolar: 10,      // 2 col × 5 linhas de 36px
+  visiveisSemRolar: 8,       // 2 col × 4 linhas (vista com divisões)
   alvoPorVista: 20,          // clicáveis por aba+divisão (≤2 telas)
   tetoPorVista: 24,          // teto duro; busca exibe no máx. isto
   maxBotoesDomVista: 80,     // botões montados na vista aberta
@@ -94,11 +95,15 @@ export const ACOES_MODO_HUD = new Set([
  * p/ macro/console; botão não volta sem pedido explícito). */
 export const ACOES_FORA_HUD = new Set([
   "ataqueOportuno", "golpeMisericordia", "preparar", "recuar",
-  "sacarArma", "atrasarIniciativa", "prestarAjuda"
+  "sacarArma", "atrasarIniciativa", "prestarAjuda",
+  // Ricardo, 2026-12-17: condição manual só pelo token; Agarrar,
+  // manter, escapar, acerto no agarrador e Imobilizar ficam com a mesa.
+  "toggleCondicao", "escaparAgarrar", "manterAgarrar",
+  "acertoAgarrador", "imobilizar"
 ]);
 /** Controles/informação da info fixa: não são ação de turno. */
 export const ACOES_CONTROLE_HUD = new Set([
-  "toggleCondicao", "ajustarSangrando", "sofrerSangramento",
+  "ajustarSangrando", "sofrerSangramento",
   "rollAtributo", "rollPericia", "rollHabilidade", "rollSocial",
   "ajustarRecurso", "descansar", "subAbaModos", "subAbaEquipamentos"
 ]);
@@ -155,7 +160,9 @@ export function classificarItemHud({ acao = "", dataset = {}, secao = "", custos
     ? d.hudGrupo : null;
   let grupoModo = ["manobra", "poder", "aptidao"].includes(d.hudGrupo) ? d.hudGrupo : null;
   let tipo = null;
-  if (desc?.foraDoHud) tipo = "fora";
+  if (ACOES_FORA_HUD.has(acao)
+    || (acao === "manobraEspecial" && d.manobra === "agarrar")) tipo = "fora";
+  else if (desc?.foraDoHud) tipo = "fora";
   else if (desc) tipo = TIPO_DESCRITOR_HUD[desc.tipoSuperficie] ?? "acao";
   else if (d.hudTipo) tipo = d.hudTipo;
   else if (ACOES_DEFESA_HUD.has(acao)) tipo = "defesa";
@@ -195,7 +202,7 @@ export function classificarItemHud({ acao = "", dataset = {}, secao = "", custos
  * "acoes" (defesas) nunca monta: defesa vive no card de chat.
  * Busca NÃO entra aqui — ver partesParaBuscaHud. */
 export function partesParaVistaHud(aba, { atributo = null, ehMestre = false, divisao = "ataque" } = {}) {
-  const base = ["recursos", "condicoes"];
+  const base = ["recursos"];
   if (atributo) return [...base, "rolagens"];
   if (!aba) return base;
   if (aba === "modos") return [...base, "modos"];
@@ -223,7 +230,7 @@ const normalizarTextoHud = (texto) => String(texto ?? "").normalize("NFD")
  * status de busca continuam respondendo).
  */
 export function partesParaBuscaHud(termo, indice = {}) {
-  const base = ["recursos", "condicoes"];
+  const base = ["recursos"];
   const busca = normalizarTextoHud(termo);
   if (!busca) return base;
   const termos = busca.split(" ");
@@ -237,7 +244,7 @@ export function partesParaBuscaHud(termo, indice = {}) {
 
 const PARTES_INDICE_BUSCA_HUD = ["ataques", "equipamentos", "modos", "rolagens",
   "poderes", "aptidoes", "manobras", "armasFogo", "ferramentas", "kuchiyose",
-  "kugutsu", "bijuu", "jinchuuriki", "samurai", "nevoa", "condicoes"];
+  "kugutsu", "bijuu", "jinchuuriki", "samurai", "nevoa"];
 const CATEGORIAS_ARMA_HUD = ["Leve", "Mediana", "Longa", "Pesada", "Arremesso", "Disparo"];
 
 /**
@@ -259,7 +266,7 @@ const CATEGORIAS_ARMA_HUD = ["Leve", "Mediana", "Longa", "Pesada", "Arremesso", 
  *   container/efeito-modo → modos; bijuu → jinchuuriki.
  * `ehArma(item)` injetável (o HUD passa ehArmaCorpoACorpo/Distancia
  * do ator); sem ele, categoria do item ou da Tabela de Armas.
- * `extras` = nomes estáticos por parte (manobras/modos/condições).
+ * `extras` = nomes estáticos por parte (manobras/modos).
  */
 export function indiceBuscaHud(items = [], { ehArma = null, extras = {} } = {}) {
   const indice = Object.fromEntries(PARTES_INDICE_BUSCA_HUD.map((p) => [p, []]));
@@ -368,7 +375,7 @@ export function indiceBuscaHud(items = [], { ehArma = null, extras = {} } = {}) 
 const SECAO_PARA_PARTE_HUD = {
   "hud-recursos": "recursos", "hud-acoes": "acoes", "hud-ataques": "ataques",
   "hud-equipamentos": "equipamentos", "hud-modos": "modos",
-  "hud-condicoes": "condicoes", "hud-rolagens": "rolagens",
+  "hud-rolagens": "rolagens",
   "hud-jutsus": "poderes", "hud-aptidoes": "aptidoes",
   "hud-manobras": "manobras", "hud-armas-fogo": "armasFogo",
   "hud-ferramentas": "ferramentas", "hud-kuchiyose": "kuchiyose",

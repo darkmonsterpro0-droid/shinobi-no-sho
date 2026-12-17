@@ -1,4 +1,4 @@
-{{!-- v2.71.0 — manobras resumidas (ditado Ricardo): Fintar propria, Anular Tecnica, manobras especiais em botoes (sequencia do sistema, arma equipada), Desarme a Distancia/Flechada e Rebater Projetil. Fora do HUD: Avaliar, Auxiliar, finta p/ aliado, Preparar, Prestar Ajuda, Evadir/Antecipar (cartao de chat), Sacar (aba Equipamentos), Misericordia, Recuar, Ataque Oportuno, Atrasar Iniciativa e Escape automatizado. --}}
+{{!-- v2.71.0 — manobras resumidas (ditado Ricardo): Fintar propria, Anular Tecnica, manobras especiais em botoes (sequencia do sistema, arma equipada), Desarme a Distancia/Flechada e Rebater Projetil. Fora do HUD: Avaliar, Auxiliar, finta p/ aliado, Preparar, Prestar Ajuda, Evadir/Antecipar (cartao de chat), Sacar (aba Equipamentos), Misericordia, Recuar, Ataque Oportuno, Atrasar Iniciativa e Agarrar/Escapar/Imobilizar (mesa resolve). --}}
 <section class="hud-manobras" aria-label="{{localize "SHINOBI.Hud.Manobras"}}">
   <h2>{{localize "SHINOBI.Hud.Manobras"}}</h2>
   <h3>{{localize "SHINOBI.Hud.GrupoPadrao"}}</h3>
@@ -21,7 +21,6 @@
   {{/if}}
   <h4>{{localize "SHINOBI.Manobras.Especiais"}}</h4>
   <div class="item hud-manobras-especiais">
-    <button type="button" data-action="manobraEspecial" data-manobra="agarrar" {{#if (lookup vetoManobra "agarrar")}}disabled title="{{lookup vetoManobra "agarrar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Agarrar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="atropelar" {{#if (lookup vetoManobra "atropelar")}}disabled title="{{lookup vetoManobra "atropelar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Atropelar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="derrubar" {{#if (lookup vetoManobra "derrubar")}}disabled title="{{lookup vetoManobra "derrubar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Derrubar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="desarmar" {{#if (lookup vetoManobra "desarmar")}}disabled title="{{lookup vetoManobra "desarmar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Desarmar"}}</button>
@@ -33,13 +32,7 @@
     <button type="button" data-action="flechadaJoelho" {{#if (lookup vetoManobra "flechadaJoelho")}}disabled title="{{lookup vetoManobra "flechadaJoelho"}}"{{/if}}>{{localize "SHINOBI.Manobras.FlechadaJoelho"}}</button>
   </div>
   {{/if}}
-  {{!-- v2.88.0 Escapar/Imobilizar; v2.94.3 Avaliar/Auxiliar Aliado fora do HUD (mesa resolve) --}}
-  <div class="item">
-    <select data-escapar-metodo aria-label="Escapar: método"><option value="cc">Escapar CC</option><option value="forca">Escapar Força</option><option value="escapar">Escapar perícia</option></select>
-    <select data-escapar-base aria-label="Escapar: base"><option value="cc">Dif por CC</option><option value="forca">Dif por Força</option></select>
-    <button type="button" data-action="escaparAgarrar">Escapar do Agarrar</button>
-    {{#if temImobilizacao}}<button type="button" data-action="imobilizar">Imobilizar</button>{{/if}}
-  </div>
+  {{!-- v3.5.0 — Agarrar/Escapar/Imobilizar fora da automação (Ricardo, 2026-12-17): mesa resolve; condição Agarrado só pelo token. --}}
   {{#if temSaqueRapido}}
   <h3>{{localize "SHINOBI.Hud.GrupoParcial"}}</h3>
   <div class="item">
