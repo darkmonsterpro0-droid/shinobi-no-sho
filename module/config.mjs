@@ -1488,11 +1488,11 @@ export const EQUIPAMENTOS_ESPECIAIS = [
  * Regras gerais: penalidades de precisão de condições diferentes se
  * somam até o limite de −3 num mesmo teste; livrar-se exige um teste
  * por condição (da mais grave p/ a menos grave).
- * "acelerado": a descrição completa NÃO CONSTA na seção p. 275–278 —
- * aparece só como exemplo de modificador de iniciativa (LB p. 253).
+ * Acelerado/Super Acelerado: definição no bloco do Hachimon
+ * Tonkou (LB p. 205), fora da seção de condições prejudiciais.
  */
 export const CONDICOES = [
-  { id: "acelerado", nome: "Acelerado", efeito: "+2 na Iniciativa. Descrição completa NÃO CONSTA em LB p. 275–278." },
+  { id: "acelerado", nome: "Acelerado", efeito: "+2 na Iniciativa; Agilidade dobrada para o deslocamento; pode realizar finta acelerada." },
   { id: "agarrado", nome: "Agarrado", efeito: "Preso pela manobra Agarrar; fica impedido." },
   { id: "amedrontado", nome: "Amedrontado", efeito: "Foge o mais rápido possível ou se encolhe; debilitado e não pode atacar." },
   { id: "amputado", nome: "Amputado", efeito: "Sem um braço/mão; não usa armas de duas mãos nem faz selos, salvo com Mestre dos Selos + Prestidigitação 14." },
@@ -1510,7 +1510,7 @@ export const CONDICOES = [
   { id: "fatigado", nome: "Fatigado", efeito: "Ataque e defesa debilitados." },
   { id: "fintado", nome: "Fintado", efeito: "Defesa debilitada (−2)." },
   { id: "flanqueado", nome: "Flanqueado", efeito: "Defesa debilitada contra os dois inimigos que flanqueiam." },
-  { id: "impedido", nome: "Impedido", efeito: "Não se desloca; ataque e defesa debilitados; contra área: sem Antecipar, Esquiva com valor fixo 9 (LB p. 86–87, 278)." },
+  { id: "impedido", nome: "Impedido", efeito: "Não se desloca; ataque e defesa debilitados; contra área: sem Antecipar, Esquiva com valor fixo 9." },
   { id: "inconsciente", nome: "Inconsciente", efeito: "Indefeso; nenhuma ação, nem mentais." },
   { id: "indefeso", nome: "Indefeso / Paralisado", efeito: "Totalmente incapaz de agir ou se defender; ataques contra ele são sucessos automáticos." },
   { id: "lento", nome: "Lento", efeito: "Metade do deslocamento; sem Corrida ou Investida." },
@@ -1518,7 +1518,7 @@ export const CONDICOES = [
   { id: "ofuscado", nome: "Ofuscado", efeito: "Debilitado nos ataques e em testes de perícia/atributo, salvo ações sem visão." },
   { id: "sangrando", nome: "Sangrando", efeito: "Perde 2 de Vit no início de cada turno por acúmulo." },
   { id: "sufocamento", nome: "Sufocamento", efeito: "Teste de Vigor por turno para prender a respiração; cada falha causa o dano fixo de sufocamento." },
-  { id: "superAcelerado", nome: "Super Acelerado", efeito: "Acelerado maior (Hachimon Nv 7–8): +10 m de deslocamento em vez de dobrar a Agilidade." },
+  { id: "superAcelerado", nome: "Super Acelerado", efeito: "+4 na Iniciativa; Agilidade dobrada para o deslocamento; pode realizar finta super acelerada." },
   { id: "surdo", nome: "Surdo", efeito: "Iniciativa debilitada (−3); sem testes de Procurar/Prontidão (auditivos)." },
   { id: "tonto", nome: "Tonto", efeito: "Perde a ação de movimento (mantém as demais)." }
 ];

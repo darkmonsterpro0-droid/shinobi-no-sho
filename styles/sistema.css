@@ -6756,3 +6756,54 @@
   .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button[aria-pressed="true"]{
     outline:3px solid Highlight;outline-offset:-3px}
 }
+
+/* v3.5.1 — correções do teste ao vivo v3.5.0: esquerda sem
+   vazamento, subabas sempre em terços, busca/favoritos alinhados
+   e nenhum quadrado de ícone vazio. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos{
+  align-content:start;min-width:0;overflow-x:hidden}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos-numeros{
+  display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);
+  gap:6px;min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recurso-numero{
+  display:flex;align-items:center;gap:4px;min-width:0;overflow:hidden;
+  white-space:nowrap;text-overflow:ellipsis;padding:4px 6px}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-atributos{
+  display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-atributo-chip{
+  min-width:0;width:100%;overflow:hidden;white-space:nowrap;
+  text-overflow:ellipsis;text-align:center}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-sociais{
+  grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
+.shinobi-no-sho.combat-hud .hud-subabas{
+  grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
+.shinobi-no-sho.combat-hud .hud-subabas>button:disabled{
+  opacity:.45;filter:grayscale(.7);cursor:not-allowed;border-style:dashed}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas>button::before,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-favorito-estrela::before,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-favorito-remover::before{
+  content:none;display:none}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-busca-status{
+  text-align:left;justify-self:start;width:100%}
+.shinobi-no-sho.combat-hud.hud-layout-compacto.hud-buscando .hud-painel-rolavel [data-hud-busca-caminho]::after{
+  max-width:46%;flex:0 1 auto}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-favorito-grupo{
+  display:flex;align-items:stretch;gap:4px;min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-favorito{
+  flex:1 1 auto;min-width:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-favorito-remover{
+  flex:none;width:28px;min-width:28px;align-self:stretch;
+  display:flex;align-items:center;justify-content:center;padding:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto.hud-buscando .hud-painel-rolavel .hud-chip-info[data-hud-busca-caminho]{
+  background:linear-gradient(150deg,#3a2a1a,#1d130b 72%);
+  color:#f6ead2;border:1px solid #57402a;box-shadow:inset 0 3px 0 #b33a26}
+.shinobi-no-sho.combat-hud.hud-layout-compacto.hud-buscando .hud-painel-rolavel .hud-chip-info[data-hud-busca-caminho]::after{
+  color:#e8d3a8}
+@media (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-atributos{
+    grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+@container hud (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-layout-compacto.hud-buscando .hud-painel-rolavel [data-hud-busca-caminho]::after{max-width:28%}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recurso-numero{padding:4px 3px;gap:2px}
+}

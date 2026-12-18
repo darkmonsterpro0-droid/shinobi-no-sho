@@ -62,7 +62,20 @@ está em TODO no README.
   combate); os botões de combate já viviam no HUD, não duplicados, e os 3 itens que só
   existiam na aba migraram para ele (ver M9–M10).
 
-## v3.5.0 local — HUD, condições pelo token e Agarrar fora
+## v3.5.1 local — correções do teste ao vivo v3.5.0
+
+- Parte removida nunca é pedida em render parcial; filtro defensivo
+  descarta parte legada antes do Foundry.
+- Subaba vazia de Modos/Equipamentos permanece visível desabilitada
+  para preservar a barra segmentada de 3 partes iguais de Ricardo.
+- Contador da vista é derivado do DOM final visível, não da lista
+  antes de divisão/subaba esconderem botões.
+- Favorito não guarda caminho da busca na identidade; caminho é só
+  apresentação do resultado.
+- Acelerado/Super Acelerado seguem LB p. 205; tooltip do jogador
+  descreve efeito, sem nota interna de catalogação.
+
+## v3.5.0 — HUD, condições pelo token e Agarrar fora
 
 Decisões de Ricardo em 2026-12-17, aplicadas localmente e ainda não
 publicadas:

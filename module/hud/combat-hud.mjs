@@ -527,6 +527,16 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     return classificarItemHud({ acao, dataset, secao }).divisao;
   }
 
+  static caminhoBuscaHud({ acao = "", dataset = {}, secao = "", grupo = "" } = {}) {
+    const classe = classificarItemHud({ acao, dataset, secao });
+    const nomeAba = CombatHud.ABAS_HUD.find((a) => a.id === classe.aba)?.nome ?? "";
+    const nomeDivisao = { ataque: "Ataque", manobras: "Manobras", poder: "Poder" }[classe.divisao] ?? "";
+    const nomeGrupo = { manobra: "Manobra", poder: "Poder", aptidao: "Aptidão",
+      armas: "Armas", utilitarios: "Utilitários", consumiveis: "Consumíveis" }[grupo || dataset.hudGrupo || classe.grupoEquipamento || classe.grupoModo] ?? "";
+    return [nomeAba, nomeGrupo || nomeDivisao]
+      .filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" › ");
+  }
+
   static ACOES_SEM_FILTRO_HUD = new Set([
     "ajustarSangrando", "sofrerSangramento", "defenderEsquiva",
     "rollAtributo", "rollPericia", "rollHabilidade", "rollSocial",
@@ -849,6 +859,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   _abaHud = "padrao"; // v2.66.1 abre na Padrao (painel nao vazio)
   _atributoHud = null;
   _abaAntesBuscaHud = null;
+  _antesBuscaHud = null;
   /** v2.68.0 — gaveta de condições aberta + partes já montadas. */
   _partesMontadasHud = new Set();
 
@@ -1085,7 +1096,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     "defenderEsquiva", "defenderBloqueio", "defenderAntecipar", "defenderEsquivaRisco",
     "usarKawarimi", "rollAtributo", "rollPericia",
     "rollHabilidade", "rollSocial",
-    "lutarDefensiva", "defesaTotal"
+    "lutarDefensiva", "defesaTotal", "equiparArmaHud", "abrirItemHud"
   ]);
 
   static payloadAcaoHotbar({ actor, item = null, acao, dataset = {}, label = "", img = "" } = {}) {
@@ -1161,7 +1172,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // os demais sns* são flags de ligação voláteis.
       if (k === "action" || k === "acao" || (k.startsWith("sns") && k !== "snsId") || k.startsWith("saldo")
         || k === "favoritoAcao" || k === "hudAba" || k === "hudAbaAtual"
-        || k === "hudAbaBotao" || v === undefined || v === null) continue;
+        || k === "hudAbaBotao" || k === "hudBuscaCaminho" || v === undefined || v === null) continue;
       dados[k] = String(v);
     }
     return dados;
@@ -1171,7 +1182,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * (custo muda com nível/saldo e não pode duplicar o favorito). */
   static chaveFavoritoHud(favorito = {}) {
     const dados = CombatHud._datasetFavorito(favorito.dataset);
-    const partes = Object.keys(dados).filter((k) => !k.startsWith("custo")).sort()
+    const partes = Object.keys(dados)
+      .filter((k) => !k.startsWith("custo") && k !== "hudGrupo").sort()
       .map((k) => `${k}=${dados[k]}`);
     return [favorito.acao ?? "", ...partes].join("|");
   }
@@ -1518,6 +1530,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     return updatePositionNaTela(this, posicao, super._updatePosition);
   }
 
+  static partesRenderizaveisHud(partes = []) {
+    const validas = new Set(CombatHud.TODAS_PARTES_HUD);
+    return [...new Set((partes ?? [])
+      .map((id) => id === "condicoes" ? "recursos" : id)
+      .filter((id) => validas.has(id)))];
+  }
+
   async render(options, _options) {
     this._capturarFocoHud?.();
     // v2.68.0 — render completo monta só a aba aberta (+ esquerda);
@@ -1532,6 +1551,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         indiceBusca: this._buscaHud ? this._indiceBuscaHud() : null,
         ehMestre: !!globalThis.game?.user?.isGM });
       opcoes = { ...(typeof options === "object" ? options : {}), parts: partes };
+    } else if (options && typeof options === "object" && Array.isArray(options.parts)) {
+      // v3.5.1 — parte removida/legada nunca chega ao Foundry
+      // (banner Part "condicoes" do teste ao vivo v3.5.0).
+      opcoes = { ...options, parts: CombatHud.partesRenderizaveisHud(options.parts) };
     }
     return renderizarJanelaNaTela(this, super.render, opcoes, _options);
   }
@@ -1883,6 +1906,21 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * (antes ✦ genérico em tudo): uma metáfora por classe, grade
    * 24/traço 2 no CSS. Classifica por data-action e, na falta,
    * pelo texto; estrela/condição têm ícone próprio e ficam fora. */
+  static _classeIconeHud(acao = "", dataset = {}) {
+    const regras = [
+      [/atacar|disparar|golpe|investida|oportuno|furtivo|misericordia|lamina/i, "hud-ic-ataque"],
+      [/manobra|fintar|escape|evadir/i, "hud-ic-manobra"],
+      [/jutsu|poder|efeito|kawarimi|invocar|nevoa|selos/i, "hud-ic-poder"],
+      [/ferramenta|equip|recarreg|reparar|usarItem|consum|abrirItem/i, "hud-ic-equipamento"],
+      [/^modo|lutarDefensiva|defesaTotal|modoInvestida|mirarApurada/i, "hud-ic-modo"],
+      [/roll|pericia|atributo|social|habilidade|iniciativa|localizar|avaliar/i, "hud-ic-rolagem"],
+      [/recurso|sangr|descansar|recuper/i, "hud-ic-recurso"],
+      [/aptidao|dominio|combo/i, "hud-ic-aptidao"]
+    ];
+    const chave = `${dataset.hudTipo ?? ""} ${dataset.hudDivisao ?? ""} ${acao ?? ""}`;
+    return regras.find(([re]) => re.test(chave))?.[1] ?? "hud-ic-padrao";
+  }
+
   _padronizarIconesHud() {
     const el = this.element;
     if (!el) return;
@@ -2422,24 +2460,24 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!campo.dataset.snsBusca) {
         campo.dataset.snsBusca = "1";
         campo.addEventListener("input", () => {
-          if (campo.value && !this._buscaHud) this._abaAntesBuscaHud = this._abaHud;
+          if (campo.value && !this._buscaHud) this._guardarAntesBuscaHud();
           this._buscaHud = campo.value;
-          if (!campo.value) this._abaHud = this._abaAntesBuscaHud ?? "padrao";
+          if (!campo.value) this._restaurarAntesBuscaHud();
           // v3.3.0 — busca monta só as partes cujo índice casa o
           // termo (P1-2: parte montada mas obsoleta — outro ator —
           // remonta; fora do índice fica escondida em aplicarBuscaHud);
           // limpar não desmonta (só refiltra, foco/scroll ficam).
-          const faltam = campo.value
-            ? partesParaBuscaHud(campo.value, this._indiceBuscaHud())
+          const faltam = !campo.value
+            ? CombatHud.partesDaAbaHud(this._abaHud, {
+                atributo: this._atributoHud,
+                divisao: this._divisaoHud?.[this._abaHud] ?? "ataque",
+                ehMestre: !!globalThis.game?.user?.isGM })
+              .filter((id) => !this._partesMontadasHud?.has(id))
+            : partesParaBuscaHud(campo.value, this._indiceBuscaHud())
               .filter((id) => !this._partesMontadasHud?.has(id)
                 || [...el.querySelectorAll("section")].some((secao) =>
                   (secao.dataset?.snsParteHud ?? parteHudDaSecao(secao.className ?? "")) === id
-                  && this._secaoObsoletaDomHud(secao))) : [];
-          if (!campo.value) {
-            this._partesMontadasHud = new Set(CombatHud.partesDaAbaHud(this._abaHud, {
-              divisao: this._divisaoHud?.[this._abaHud] ?? "ataque",
-              ehMestre: !!globalThis.game?.user?.isGM }));
-          }
+                  && this._secaoObsoletaDomHud(secao)));
           if (faltam.length) void this.render({ parts: faltam });
           else this.aplicarBuscaHud();
         });
@@ -2571,12 +2609,45 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     return proximo;
   }
 
+  _guardarAntesBuscaHud() {
+    this._abaAntesBuscaHud = this._abaHud;
+    this._antesBuscaHud = {
+      aba: this._abaHud,
+      divisao: this._divisaoHud?.[this._abaHud] ?? "ataque",
+      subAbaModos: this._subAbaModos ?? "manobra",
+      grupoEquipamento: this._grupoEquipamentoHud ?? "armas",
+      atributo: this._atributoHud
+    };
+  }
+
+  _restaurarAntesBuscaHud() {
+    const antes = this._antesBuscaHud;
+    this._abaHud = antes ? antes.aba : (this._abaAntesBuscaHud ?? null);
+    if (antes && ["padrao", "movimento"].includes(this._abaHud)) {
+      this._divisaoHud ??= {};
+      this._divisaoHud[this._abaHud] = antes.divisao ?? "ataque";
+    }
+    if (antes) {
+      this._subAbaModos = antes.subAbaModos ?? "manobra";
+      this._grupoEquipamentoHud = antes.grupoEquipamento ?? "armas";
+      this._atributoHud = antes.atributo ?? null;
+    }
+    // Não reivindicar parte não renderizada: quem limpa renderiza
+    // as que faltam da vista restaurada antes de contar.
+  }
+
   _limparBusca() {
     this._buscaHud = "";
-    this._abaHud = this._abaAntesBuscaHud ?? "padrao";
+    this._restaurarAntesBuscaHud();
     const campo = this.element?.querySelector("[data-hud-busca]");
     if (campo) { campo.value = ""; campo.focus?.(); }
-    this.aplicarBuscaHud();
+    const faltam = CombatHud.partesDaAbaHud(this._abaHud, {
+      atributo: this._atributoHud,
+      divisao: this._divisaoHud?.[this._abaHud] ?? "ataque",
+      ehMestre: !!globalThis.game?.user?.isGM })
+      .filter((id) => !this._partesMontadasHud?.has(id));
+    if (faltam.length) void this.render({ parts: faltam });
+    else this.aplicarBuscaHud();
   }
 
   _teclaBusca(event, campo) {
@@ -2912,6 +2983,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         botao.appendChild(selo);
       }
       botao.title = `${favorito.label} — clique usa · Shift+clique: opções`;
+      if (busca) botao.setAttribute("data-hud-busca-caminho",
+        CombatHud.caminhoBuscaHud({ acao: favorito.acao, dataset: favorito.dataset }));
+      botao.classList.add(CombatHud._classeIconeHud(favorito.acao, favorito.dataset));
       if (favorito.acao === "modo" && favorito.dataset.modo) {
         botao.setAttribute("aria-pressed",
           this.actor?.modoAtivo?.(favorito.dataset.modo) ? "true" : "false");
@@ -2942,6 +3016,39 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           .some((x) => !x.hidden)) linha.hidden = true;
       }
     }
+  }
+
+  _atualizarStatusBuscaHud({ busca = "", filtro = "todas", ativo = false, ocultosBusca = 0 } = {}) {
+    const el = this.element;
+    const statusEl = el?.querySelector("[data-hud-busca-status]");
+    if (!el || !statusEl) return 0;
+    const visivel = (no) => !!no && !no.hidden && !no.closest?.("[hidden]")
+      && !no.closest?.("details:not([open])")
+      && !no.closest?.(".hud-recursos, [data-hud-favoritos], .hud-filtro-detalhes");
+    const botoes = [...el.querySelectorAll(".hud-painel-rolavel button[data-action]")]
+      .filter((b) => visivel(b)
+        && !["subAbaModos", "subAbaEquipamentos"].includes(b.dataset.action)
+        && !b.classList.contains("hud-favorito-estrela"));
+    const favoritos = [...el.querySelectorAll(".hud-favoritos-topo .hud-favorito")]
+      .filter(visivel);
+    const passivos = [...el.querySelectorAll(".hud-painel-rolavel [data-hud-busca-nome]")]
+      .filter((c) => c.tagName !== "BUTTON" && visivel(c));
+    const totalVisivel = botoes.length + favoritos.length + passivos.length;
+    const loc = (k, padrao) => { const v = game.i18n?.localize?.(k); return v && v !== k ? v : padrao; };
+    if (!ativo) statusEl.textContent = "";
+    else if (!totalVisivel) {
+      statusEl.textContent = loc("SHINOBI.Hud.BuscaSemResultado", "Nenhuma ação encontrada.");
+    } else if (busca) {
+      statusEl.textContent = ocultosBusca
+        ? `mostrando ${totalVisivel} de ${totalVisivel + ocultosBusca} — refine a busca`
+        : loc("SHINOBI.Hud.BuscaResultados", "{n} ação(ões) encontrada(s)")
+          .replace("{n}", String(totalVisivel));
+    } else {
+      const nomeFiltro = CombatHud.FILTROS_ACAO_HUD.find((f) => f.id === filtro)?.nome ?? filtro;
+      statusEl.textContent = loc("SHINOBI.Hud.FiltroResultados", "{n} ação(ões) no filtro {filtro}")
+        .replace("{n}", String(totalVisivel)).replace("{filtro}", nomeFiltro);
+    }
+    return totalVisivel;
   }
 
   aplicarBuscaHud(termo = this._buscaHud) {
@@ -3062,12 +3169,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
             ?? no.closest?.("[data-grupo-equipamento]")?.dataset?.grupoEquipamento ?? "";
           const nomeGrupo = { manobra: "Manobra", poder: "Poder", aptidao: "Aptidão",
             armas: "Armas", utilitarios: "Utilitários", consumiveis: "Consumíveis" }[grupo] ?? "";
-          no.setAttribute("data-hud-busca-caminho", [nomeAba, nomeGrupo || nomeDivisao]
-            .filter(Boolean).filter((v, i, a) => a.indexOf(v) === i).join(" › "));
+          no.setAttribute("data-hud-busca-caminho",
+            CombatHud.caminhoBuscaHud({ acao: no.dataset.action, dataset: datasetBotao, secao: classeSecao, grupo })
+            || [nomeAba, nomeGrupo || nomeDivisao].filter(Boolean).join(" › "));
         } else no.removeAttribute("data-hud-busca-caminho");
         // v3.3.0 — teto do orçamento na busca: exibe no máx. o teto
         // por vista; o resto conta no status (refinar o termo acha).
-        if (passa && busca && visiveis >= ORCAMENTO_HUD.tetoPorVista) {
+        if (passa && busca && visiveis + favoritosTopoBusca.length >= ORCAMENTO_HUD.tetoPorVista) {
           passa = false;
           ocultosBusca++;
         }
@@ -3102,7 +3210,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           passaChip = false; ocultosBusca++;
         }
         chip.hidden = !passaChip;
-        if (passaChip) visiveis++;
+        if (passaChip) {
+          chip.setAttribute("data-hud-busca-caminho",
+            secao.classList?.contains("hud-jutsus") ? "Padrão › Poder" : "Padrão › Aptidão");
+          visiveis++;
+        } else chip.removeAttribute("data-hud-busca-caminho");
       }
       if (!ativo) visiveis += botoes.length;
       // Linhas: somem se todos os botões somem; linha só de
@@ -3196,29 +3308,16 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         && (secaoVazia || (botoes.length > 0 && botoes.every((b) => b.hidden)));
     }
     if (!ativo) this._ligarColapsoManobras();
-    const statusEl = el.querySelector("[data-hud-busca-status]");
-    if (statusEl) {
-      const nomeFiltro = CombatHud.FILTROS_ACAO_HUD.find((f) => f.id === filtro)?.nome ?? filtro;
-      const totalBusca = visiveis + favoritosTopoBusca.length + ocultosBusca;
-      statusEl.textContent = !ativo ? ""
-        : visiveis || favoritosTopoBusca.length
-          ? (busca
-            ? (ocultosBusca
-              ? `mostrando ${visiveis + favoritosTopoBusca.length} de ${totalBusca} — refine a busca`
-              : loc("SHINOBI.Hud.BuscaResultados", "{n} ação(ões) encontrada(s)")
-                .replace("{n}", String(visiveis + favoritosTopoBusca.length)))
-            : loc("SHINOBI.Hud.FiltroResultados", "{n} ação(ões) no filtro {filtro}")
-              .replace("{n}", String(visiveis)).replace("{filtro}", nomeFiltro))
-          : loc("SHINOBI.Hud.BuscaSemResultado", "Nenhuma ação encontrada.");
-    }
-    // v2.70.1 — vazio unico: o status aria-live acima ja diz
-    // "Nenhuma acao encontrada."; o paragrafo duplicado saiu.
     this._aplicarLayoutCompactoHud(busca);
     this._aplicarSubAbaModos(busca);
     this._aplicarDivisaoEquipamentosHud(busca);
     this._aplicarDivisaoAcaoHud(busca);
+    // v3.5.1 — contador só depois de aba/divisão/subaba esconderem
+    // o que não está na vista (Manobras contava o Desarmado oculto).
+    const visiveisFinais = this._atualizarStatusBuscaHud({
+      busca, filtro, ativo, ocultosBusca });
     this._ajustarAlturaHud();
-    return visiveis;
+    return visiveisFinais;
   }
 
   /** v2.93.0 — Subaba ativa de Modos: só o grupo dela aparece;
@@ -3226,7 +3325,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   _aplicarSubAbaModos(busca = "") {
     const el = this.element;
     if (!el) return;
-    const sub = this._subAbaModos ?? "manobra";
+    let sub = this._subAbaModos ?? "manobra";
+    const botaoSub = el.querySelector(`[data-subaba-modos="${sub}"]`);
+    if (botaoSub?.disabled) { sub = "manobra"; this._subAbaModos = sub; }
     for (const grupo of el.querySelectorAll("[data-grupo-modos]")) {
       grupo.hidden = !busca && grupo.dataset.grupoModos !== sub;
     }
@@ -3293,6 +3394,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   static #onSubAbaModos(event, target) {
+    if (target.disabled) return;
     this._subAbaModos = target.dataset.subabaModos ?? "manobra";
     this.aplicarBuscaHud();
   }
@@ -3300,6 +3402,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   /** v3.3.0 — Divisão de Equipamentos: Armas|Utilitários|Consumíveis,
    * uma por vez; busca varre as três. */
   static #onSubAbaEquipamentos(event, target) {
+    if (target.disabled) return;
     this._grupoEquipamentoHud = target.dataset.divisaoEquipamento ?? "armas";
     this.aplicarBuscaHud();
   }
@@ -3308,7 +3411,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const el = this.element;
     if (!el) return;
     const grupos = [...el.querySelectorAll("[data-grupo-equipamento]")];
-    if (!grupos.length) return;
+    if (!grupos.length) {
+      for (const b of el.querySelectorAll("[data-divisao-equipamento]")) {
+        b.classList.remove("on"); b.setAttribute("aria-selected", "false"); b.tabIndex = -1;
+      }
+      return;
+    }
     let ativo = this._grupoEquipamentoHud;
     if (!grupos.some((g) => g.dataset.grupoEquipamento === ativo)) {
       ativo = grupos[0].dataset.grupoEquipamento;
@@ -3575,6 +3683,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const ativos = new Set();
     if (actor) {
       for (const e of actor.effects?.values() ?? []) {
+        if (e.disabled) continue;
         for (const s of e.statuses ?? []) ativos.add(s);
       }
     }

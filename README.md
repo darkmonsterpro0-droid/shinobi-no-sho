@@ -1,9 +1,38 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-## v3.5.0 — organização/formatação do HUD (local, não publicado)
+## v3.5.1 — correções do teste ao vivo v3.5.0 (publicado)
 
-Incremento local pedido por Ricardo em 2026-12-17. **Não publicado**:
-sem push/release nesta etapa; publicação aguarda liberação dele.
+Correção a partir do teste ao vivo no Foundry v14.370, publicada
+com liberação de Ricardo em 2026-12-18.
+Compêndio continua **v1.8.0**. Cada bug seguiu teste reproduzindo
+(`test-v3510-hud.mjs`, 8/36 antes) → causa confirmada → correção.
+
+- Banner `Part "condicoes"`: hooks ainda pediam a parte removida;
+  removido dos renders e render parcial agora filtra parte legada.
+- Esquerda: VIT/CHAKRA em `minmax(0,1fr)`, atributos em grade
+  regular de 4 colunas, sem vazamento na borda.
+- Subabas Modos/Equipamentos sempre em 3 terços iguais; vazia fica
+  visível desabilitada, sem abrir painel vazio; rótulos em português.
+- Busca/favoritos: equipamento favorável; caminho no favorito e no
+  chip passivo; identidade do favorito ignora caminho transitório
+  (persistência/estrela); × alinhado; teto só quando estoura.
+- Contador recalculado depois de aba/divisão/subaba; limpar busca
+  restaura aba+divisão anteriores. Desarmado visível conta, oculto não.
+- Acelerado/Super Acelerado conforme LB p. 205 (+2/+4 iniciativa,
+  Agilidade dobrada no deslocamento, finta acelerada/super); tooltip
+  sem texto interno/página; condição sozinha dobra o deslocamento.
+- Sem quadrado de ícone vazio em subaba/estrela/×; contador alinhado.
+  Abas principais na base, abaixo da busca, são o desenho vigente.
+- Teste em 5 passos: 1) abrir HUD 2× sem banner; 2) conferir
+  CHAKRA/atributos e subabas em terços; 3) buscar kunai/acuidade,
+  favoritar e reabrir; 4) Manobras contador = botões visíveis;
+  5) limpar busca volta à vista anterior e Acelerado pelo token
+  mostra tooltip limpo.
+
+## v3.5.0 — organização/formatação do HUD (publicado)
+
+Incremento pedido por Ricardo em 2026-12-17 e publicado como Latest
+na mesma data.
 Compêndio continua **v1.8.0** (468 entradas, 28 packs), sem mudança.
 Estudo: `../estudos/estudo-organizacao-layouts-hud.md`; auditoria:
 `../estudos/auditoria-layout-hud-v340.md`; prévia:

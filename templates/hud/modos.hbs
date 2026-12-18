@@ -6,9 +6,9 @@
 <section class="hud-modos" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
   <h2>{{localize "SHINOBI.Hud.Modos"}}</h2>
   <div class="hud-subabas hud-subabas-modos" role="tablist" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
-    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="manobra" title="{{localize "SHINOBI.Hud.ModosManobra"}}" aria-selected="{{#if (eq subAbaModos "manobra")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosManobra"}}</button>
-    {{#if modosPoder.length}}<button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="poder" title="{{localize "SHINOBI.Hud.ModosPoder"}}" aria-selected="{{#if (eq subAbaModos "poder")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosPoder"}}</button>{{/if}}
-    {{#if modosAptidao.length}}<button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="aptidao" title="{{localize "SHINOBI.Hud.ModosAptidao"}}" aria-selected="{{#if (eq subAbaModos "aptidao")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Hud.ModosAptidao"}}</button>{{/if}}
+    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="manobra" title="Manobra" aria-selected="{{#if (eq subAbaModos "manobra")}}true{{else}}false{{/if}}">Manobra</button>
+    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="poder" title="Poder" aria-selected="{{#if (eq subAbaModos "poder")}}true{{else}}false{{/if}}" {{#unless modosPoder.length}}disabled aria-disabled="true"{{/unless}}>Poder</button>
+    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="aptidao" title="Aptidão" aria-selected="{{#if (eq subAbaModos "aptidao")}}true{{else}}false{{/if}}" {{#unless modosAptidao.length}}disabled aria-disabled="true"{{/unless}}>Aptidão</button>
   </div>
   <div data-grupo-modos="manobra"{{#unless (eq subAbaModos "manobra")}} hidden{{/unless}}>
   <div class="hud-basicas hud-modos-combate">
@@ -21,7 +21,7 @@
   <div class="item hud-modo-linha">
     <span class="item-nome" title="{{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}">{{m.nome}}{{#if m.ativo}} ✓{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}</span>
     {{#if (eq m.id "ataqueMultiplo")}}<select data-modo-golpes aria-label="Golpes"><option value="2">2 golpes</option><option value="3"{{#if (eq m.estado.golpes 3)}} selected{{/if}}>3 golpes</option></select>{{/if}}
-    <button type="button" data-hud-tipo="modo" data-action="modo" data-modo="{{m.id}}" data-acao="{{#if m.ativo}}desativar{{else}}ativar{{/if}}" aria-pressed="{{m.ativo}}">{{#if m.ativo}}{{localize "SHINOBI.Hud.DesativarModo"}}{{else}}{{localize "SHINOBI.Hud.AtivarModo"}}{{/if}}</button>
+    <button type="button" data-hud-tipo="modo" data-action="modo" data-hud-grupo="manobra" data-modo="{{m.id}}" data-acao="{{#if m.ativo}}desativar{{else}}ativar{{/if}}" aria-pressed="{{m.ativo}}">{{#if m.ativo}}{{localize "SHINOBI.Hud.DesativarModo"}}{{else}}{{localize "SHINOBI.Hud.AtivarModo"}}{{/if}}</button>
   </div>
   {{/each}}
   </div>
@@ -34,9 +34,9 @@
     {{#if (eq m.id "jinchuuriki")}}<button type="button" data-hud-tipo="modo" data-action="abrirJinchuuriki">{{localize "SHINOBI.Hud.JinchuurikiTecnicas"}}</button>{{/if}}
     {{#unless (eq m.id "jinchuuriki")}}
     {{#if m.ativo}}
-    <button type="button" data-hud-tipo="modo" data-action="modo" data-modo="{{m.id}}" data-acao="desativar" aria-pressed="true">{{localize "SHINOBI.Hud.DesativarModo"}}</button>
+    <button type="button" data-hud-tipo="modo" data-action="modo" data-hud-grupo="{{grupo.id}}" data-modo="{{m.id}}" data-acao="desativar" aria-pressed="true">{{localize "SHINOBI.Hud.DesativarModo"}}</button>
     {{else}}
-    <button type="button" data-hud-tipo="modo" data-action="modo" data-modo="{{m.id}}" data-acao="ativar" aria-pressed="false">{{localize "SHINOBI.Hud.AtivarModo"}}</button>
+    <button type="button" data-hud-tipo="modo" data-action="modo" data-hud-grupo="{{grupo.id}}" data-modo="{{m.id}}" data-acao="ativar" aria-pressed="false">{{localize "SHINOBI.Hud.AtivarModo"}}</button>
     {{/if}}
     {{/unless}}
   </div>

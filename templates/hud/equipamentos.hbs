@@ -3,9 +3,9 @@
 <section class="hud-equipamentos" aria-label="Equipamentos">
   <h2>Equipamentos</h2>
   <div class="hud-subabas hud-subabas-equipamentos" role="tablist" aria-label="Armas, Utilitários ou Consumíveis">
-    {{#if armasEquipaveis.length}}<button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="armas" title="Armas" aria-selected="true">Armas</button>{{/if}}
-    {{#if utilitariosHud.length}}<button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="utilitarios" title="Utilitários" aria-selected="false">Utilitários</button>{{/if}}
-    {{#if consumiveisHud.length}}<button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="consumiveis" title="Consumíveis" aria-selected="false">Consumíveis</button>{{/if}}
+    <button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="armas" title="Armas" aria-selected="true" {{#unless armasEquipaveis.length}}disabled aria-disabled="true"{{/unless}}>Armas</button>
+    <button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="utilitarios" title="Utilitários" aria-selected="false" {{#unless utilitariosHud.length}}disabled aria-disabled="true"{{/unless}}>Utilitários</button>
+    <button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="consumiveis" title="Consumíveis" aria-selected="false" {{#unless consumiveisHud.length}}disabled aria-disabled="true"{{/unless}}>Consumíveis</button>
   </div>
   {{#if armasEquipaveis.length}}
   <div data-grupo-equipamento="armas">

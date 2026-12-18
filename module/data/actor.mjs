@@ -673,10 +673,16 @@ export class ShinobiData extends BaseActorData {
     const itemBaikaNinpou = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu") && normNome(i.name) === "baika ninpou");
     const nivelBaikaNinpou = itemBaikaNinpou?.system?.nivel ?? itemBaikaNinpou?.system?.nivelComprado ?? 0;
     const agiBase = (modoChouAtivo && !baikaAtivo) ? 2 * nivelBaikaNinpou : at("agi");
-    const agiDeslocamento = portaoAberto ? (agiBase + portaoAberto.agi) * 2 : agiBase;
+    const statusesAcelerado = new Set([...(this.parent?.effects ?? [])]
+      .filter((e) => !e.disabled).flatMap((e) => [...(e.statuses ?? [])]));
+    const condicaoAcelerado = statusesAcelerado.has("sns-acelerado")
+      || statusesAcelerado.has("sns-superAcelerado");
+    // LB p. 205: condição sozinha também dobra a Agi do deslocamento.
+    const agiDeslocamento = (portaoAberto || condicaoAcelerado)
+      ? (agiBase + (portaoAberto?.agi ?? 0)) * 2 : agiBase;
     const bonusIniciativaHachimon = portaoAberto ? (portaoAberto.condicao === "superAcelerado" ? 4 : 2) : 0;
     // v2.63.2 — Acelerado/Super Acelerado da CONDIÇÃO (toggle do HUD,
-    // Token HUD) também entra na iniciativa (+2/+4, LB p. 275–278);
+    // Token HUD) também entra na iniciativa (+2/+4, LB p. 205);
     // antes só o modo Hachimon somava e o toggle manual não fazia
     // nada no número. max() com o Hachimon: ele já marca a condição,
     // somar dobraria. Surdo −3 idem (condição promete, número cumpre).
@@ -702,7 +708,8 @@ export class ShinobiData extends BaseActorData {
       || (armaduraVestida.system?.categoria ?? "").toLowerCase().includes("pesada")
       || armaduraVestida.name === "Armadura de Batalha Samurai");
     const deslocamentoBase = deslocamentoComVelocista({
-      agi: agiDeslocamento,
+      agi: temAptidaoId(itensAtor, "velocista") && condicaoAcelerado && !portaoAberto
+        ? agiBase : agiDeslocamento,
       velocista: temAptidaoId(itensAtor, "velocista"),
       acelerado: !!portaoAberto || statusesCondicao.has("sns-acelerado") || statusesCondicao.has("sns-superAcelerado"),
       armaduraPesada

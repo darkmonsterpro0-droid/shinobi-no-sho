@@ -330,7 +330,7 @@ Hooks.once("ready", () => {
     // recalcula derivados.
     ator.prepareData?.();
     if (CombatHud.instance?.sincronizarAtorAtualizado(ator)) {
-      CombatHud.instance.render({ parts: ["condicoes", "recursos", "rolagens"] });
+      CombatHud.instance.render({ parts: ["recursos", "rolagens"] });
     }
     if (ator.sheet?.rendered && typeof ator.sheet.atualizarAposDocumento === "function") {
       ator.sheet.atualizarAposDocumento();
@@ -348,7 +348,7 @@ Hooks.once("ready", () => {
   // marca o ator (_snsAtualizandoPelaFicha) para não duplicar aqui.
   Hooks.on("updateActor", (actor) => {
     if (CombatHud.instance?.sincronizarAtorAtualizado(actor)) {
-      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "condicoes", "ataques", "acoes", "rolagens"] });
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "ataques", "acoes", "rolagens"] });
     }
     if (!actor._snsAtualizandoPelaFicha && actor.sheet?.rendered
       && typeof actor.sheet.atualizarAposDocumento === "function") {
@@ -372,7 +372,7 @@ Hooks.once("ready", () => {
     // e só o chat mostrava "Golpear (Kunai)", porque updateItem não
     // re-renderizava o HUD e updateActor não incluía "ataques").
     if (ator && CombatHud.instance?.sincronizarAtorAtualizado(ator)) {
-      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "ataques", "acoes", "armasFogo", "ferramentas", "condicoes", "rolagens"] });
+      CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "ataques", "acoes", "armasFogo", "ferramentas", "rolagens"] });
     }
   };
   Hooks.on("createItem", atualizarFichaDoItem);
