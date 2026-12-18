@@ -128,6 +128,20 @@ export const SUBABAS_CARTA_HUD = Object.freeze({
   modos: Object.freeze(["manobra", "poder", "aptidao"])
 });
 
+/** v3.8.2 — Posição fixa do fichário igual ao protótipo: embaixo,
+ * centrada na área útil (viewport sem sidebar, janela.mjs),
+ * 780×340 justo (carta 292 + abas). Pura/testável; quem aplica é
+ * setPosition do ApplicationV2 positioned — nunca CSS na raiz. */
+export function posicaoFicharioHud(area = {}) {
+  const width = Math.max(1, Math.min(780, Number(area.width) || 780));
+  const height = Math.max(1, Math.min(340, Number(area.height) || 340));
+  const left = (Number(area.left) || 0)
+    + Math.max(0, Math.round(((Number(area.width) || width) - width) / 2));
+  const top = Math.max(Number(area.top) || 0,
+    (Number(area.bottom) || height) - height);
+  return { left, top, width, height };
+}
+
 /** Cartas minimizadas lembradas por ator (flag hudApresentacao):
  * só ids de carta conhecidos, sem duplicar; resto é descartado. */
 export function sanitizarCartasMinimizadasHud(bruto) {

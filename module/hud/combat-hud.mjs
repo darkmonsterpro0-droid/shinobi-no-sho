@@ -136,14 +136,14 @@ import { escolhasPoderItem, efeitosAprendidosPoder, CONDICOES, resolverEscolhaAp
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
 // não importa o HUD.
 import { ShinobiActor } from "../documents.mjs";
-import { garantirJanelaNaTela, updatePositionNaTela, renderizarJanelaNaTela, clampPosicaoJanela } from "../janela.mjs";
+import { garantirJanelaNaTela, updatePositionNaTela, renderizarJanelaNaTela, areaUtilJanela, ambienteJanela } from "../janela.mjs";
 import { valorSelectLembrado, sanitizarPadroesHud,
   podeControlarHud, classificarItemHud, partesParaVistaHud,
   chaveTravaAcaoHud, criarTravaDuploCliqueHud, agruparPoderesPorOrigemHud,
   custosDescritorHud, parteHudDaSecao, descritorHud,
   secaoObsoletaHud, resolverNivelUsadoHud,
   CARTAS_HUD, SUBABAS_CARTA_HUD, sanitizarCartasMinimizadasHud,
-  transicaoCartaHud, reconciliarCartaHud } from "./fluxo-uso.mjs";
+  transicaoCartaHud, reconciliarCartaHud, posicaoFicharioHud } from "./fluxo-uso.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -157,7 +157,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     id: "shinobi-combat-hud",
     classes: ["shinobi-no-sho", "combat-hud"],
     position: { width: 780, height: 340, top: 100, left: 100 },
-    window: { frame: false, title: "SHINOBI.Hud.Titulo", resizable: false, minimizable: false },
+    window: { frame: false, positioned: true, title: "SHINOBI.Hud.Titulo", resizable: false, minimizable: false },
     actions: {
       atacarCC: CombatHud.#onAtacarCC,
       atacarArma: CombatHud.#onAtacarArma,
@@ -909,7 +909,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static async show(actor, { token } = {}) {
     // Abertura manual sempre vale (limpa o "dispensado").
     CombatHud.dispensadoPara = null;
-    const posicao = CombatHud._posicaoPertoDoToken(token);
+    const posicao = CombatHud._posicaoFicharioHud();
     // v2.40.2 — Instância existente mas NÃO renderizada é
     // descartada e uma nova é criada. No reteste ao vivo da
     // v2.40.1 o botão da ficha foi clicado 3 vezes sem HUD e sem
@@ -1181,22 +1181,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     garantirJanelaNaTela(hud);
   }
 
-  /**
-   * v2.26.2 — Posição do HUD perto do token selecionado (como o Token
-   * HUD do D&D): à direita do token, dentro da viewport (HUD 380×600).
-   * Sem token ou sem canvas, null (posição padrão, 100,100).
-   */
-  static _posicaoPertoDoToken(token) {
-    try {
-      const centro = token?.center;
-      const aplicar = globalThis.canvas?.stage?.worldTransform?.apply;
-      if (!centro || typeof aplicar !== "function") return null;
-      const tela = aplicar.call(globalThis.canvas.stage.worldTransform, { x: centro.x, y: centro.y });
-      const pos = clampPosicaoJanela({ left: tela.x + 24, top: tela.y - 300, width: 380, height: 600 });
-      return { left: pos.left, top: pos.top };
-    } catch {
-      return null;
-    }
+  /** v3.8.2 — Posição fixa do fichário (protótipo): embaixo,
+   * centrada na área útil sem sidebar. Sem ambiente (teste),
+   * null e vale o DEFAULT_OPTIONS. */
+  static _posicaoFicharioHud() {
+    const ambiente = ambienteJanela();
+    return ambiente ? posicaoFicharioHud(areaUtilJanela(ambiente)) : null;
   }
 
   /**
@@ -2205,7 +2195,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       ?? recursosNos[0] ?? null;
     for (const extra of recursosNos) if (extra !== recursos) extra.remove();
     if (recursos) corpo.appendChild(recursos);
-    corpo.append(divisoes, nivel, painel);
+    // Estado vazio fora do painel: painel hidden (Personagem sem
+    // atributo, carta vazia) não pode esconder o aviso (v3.8.2).
+    let vazio = el.querySelector(".hud-vazio");
+    if (!vazio) {
+      vazio = document.createElement("p");
+      vazio.className = "hud-vazio";
+      vazio.hidden = true;
+    }
+    corpo.append(divisoes, nivel, vazio, painel);
     // Todo o resto que o Foundry montou em conteudo é parte do painel.
     for (const filho of [...conteudo.children]) {
       if (filho === fichario || filho === painel) continue;
@@ -2282,13 +2280,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         b.hidden = !subabas.includes(b.dataset.divisaoAcao);
       }
     }
-    // Nível usado só onde há uso de poder que consome a caixa:
-    // Padrão/Movimento › Poder e Parcial/Completa com poder visível.
+    // Nível usado nas vistas de poder (Padrão/Movimento › Poder e
+    // Parcial/Completa), mesmo sem poder comprado: caixa some
+    // parecia HUD quebrado no teste v3.8.1.
     const divisao = this._divisaoHud?.[this._abaHud] ?? "ataque";
     const subabaPoder = (["padrao", "movimento"].includes(aberta?.id) && divisao === "poder")
-      || (["parcial", "completa"].includes(aberta?.id)
-        && [...el.querySelectorAll("details.hud-poder-origem:not([hidden])")]
-          .some((d) => d.querySelector?.("button[data-action]:not([hidden])")));
+      || ["parcial", "completa"].includes(aberta?.id);
     const nivel = el.querySelector(".hud-nivel-usado");
     if (nivel) {
       nivel.hidden = !subabaPoder;
@@ -2461,15 +2458,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * (Movimento abre na divisão sem custo Movimento). */
   _aplicarEstadoVazioHud(filtro) {
     const painel = this.element?.querySelector(".hud-painel-rolavel");
-    if (!painel) return;
-    let vazio = painel.querySelector(":scope > .hud-vazio");
-    if (!vazio) {
-      vazio = document.createElement("p");
-      vazio.className = "hud-vazio";
-      painel.appendChild(vazio);
-    }
+    const vazio = this.element?.querySelector(".hud-vazio");
+    if (!painel || !vazio) return;
     const algum = [...painel.querySelectorAll("button[data-action]:not([hidden]), .hud-chip-info:not([hidden])")]
-      .some((b) => !b.closest("[hidden]"));
+      .some((b) => !b.closest("[hidden], .hud-recolhido-conteudo")
+        && !["subAbaModos", "subAbaEquipamentos"].includes(b.dataset?.action));
     const nomes = { padrao: "Padrão", movimento: "Movimento", parcial: "Parcial",
       completa: "Completa", equipamentos: "Equipamentos", modos: "Modos" };
     vazio.textContent = `Nenhuma ação de ${nomes[filtro] ?? ""} nesta vista.`;
@@ -2627,16 +2620,16 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   async close(options = {}) {
     this._esconderPreviaAcaoHud?.();
-    // v3.3.0 — flush do debounce: fechar logo após mudar estado persiste.
-    if (this._estadoPendente) {
-      clearTimeout(this._salvarEstadoTimer);
-      await this._salvarEstado();
-    }
     if (CombatHud.instance === this) {
       CombatHud.instance = null;
       // v2.26.2 — fechar manualmente com o token selecionado dispensa
       // o HUD para esse ator até a próxima mudança de seleção.
       if (!options?.pelaSelecao && this.actor?.id) CombatHud.dispensadoPara = this.actor.id;
+    }
+    // v3.3.0 — flush do debounce: fechar logo após mudar estado persiste.
+    if (this._estadoPendente) {
+      clearTimeout(this._salvarEstadoTimer);
+      await this._salvarEstado();
     }
     const fechado = await super.close(options);
     CombatHud._sincronizarControleCena(false);

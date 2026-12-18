@@ -1,5 +1,24 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.8.2 — correções do teste ao vivo v3.8.1 (publicado)
+
+- Janela do Fichário fora do fluxo da página: `frame:false` com
+  `positioned:true` (ApplicationV2 v14), posição fixa embaixo e
+  centrada na área útil sem a sidebar, 780×340 igual ao
+  protótipo; não empurra mais a sidebar nem cobre as abas.
+- Janela transparente não bloqueia a cena (`pointer-events:none`
+  na raiz/conteúdo; só carta e abas clicáveis), sem fundo.
+- Carta/abas 760px centradas, sem esticar à direita; rolagem
+  interna no corpo/painel (Manobras não cortam mais).
+- Personagem mostra recursos/atributos; carta vazia mostra
+  estado vazio visível e a caixa Nível usado aparece nas vistas
+  de poder mesmo sem poder comprado.
+- Recolher seção volta a recolher (regra que desfazia o
+  `display:none` deletada); tooltip/prévia com texto escuro
+  legível no pergaminho.
+- Movimento mantém Ataque/Manobras/Poder (decisão v2.94, subabas
+  por custo de ação — não é resíduo da Padrão).
+
 ## v3.8.1 — correções do teste ao vivo do Fichário (publicado)
 
 - Sem fundo/moldura: só carta + abas sobre a cena, igual ao
