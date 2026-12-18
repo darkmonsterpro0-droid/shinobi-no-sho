@@ -1,4 +1,4 @@
-{{!-- v2.65.0 — info à esquerda (prévia aprovada): retrato/nome, Vit/Chakra, atributos/sociais clicáveis, deslocamento e condições ativas como informação. Busca/abas ficam à direita (movidas pelo layout). --}}
+{{!-- v3.8.0 — carta Personagem do fichário: retrato/nome, Vida/Chakra/Absorção/PK e extras só números (sem barras), condição só ícone, atributos/sociais clicáveis, deslocamento e oportunos. --}}
 <section class="hud-recursos" aria-label="{{localize "SHINOBI.Recursos"}}">
   {{#if actor}}
     <div class="hud-topo">
@@ -56,18 +56,6 @@
       {{/each}}
     </div>
     {{/if}}
-    <div class="hud-busca">
-      <label class="sr-only" for="shinobi-hud-busca">{{localize "SHINOBI.Hud.BuscaRotulo"}}</label>
-      <input id="shinobi-hud-busca" type="search" data-hud-busca placeholder="{{localize "SHINOBI.Hud.BuscaPlaceholder"}}" title="{{localize "SHINOBI.Hud.BuscaDica"}}" aria-describedby="shinobi-hud-busca-dica" autocomplete="off">
-      <span id="shinobi-hud-busca-dica" class="sr-only">{{localize "SHINOBI.Hud.BuscaDica"}}</span>
-      <button type="button" class="hud-compacto-alternar" data-hud-compacto aria-pressed="false">{{localize "SHINOBI.Hud.Compacto"}}</button>
-      <span class="hud-busca-status" data-hud-busca-status role="status" aria-live="polite"></span>
-    </div>
-    <div class="hud-favoritos" data-hud-favoritos role="group" aria-label="{{localize "SHINOBI.Hud.Favoritos"}}"></div>
-    <details class="hud-filtro-detalhes">
-      <summary>{{localize "SHINOBI.Hud.FiltroAcao"}}</summary>
-      <div class="hud-filtro-acao" data-hud-filtro-acao role="group" aria-label="{{localize "SHINOBI.Hud.FiltroAcao"}}"></div>
-    </details>
   {{else}}
     <p>Selecione um token com um shinobi para exibir o HUD.</p>
   {{/if}}

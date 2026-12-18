@@ -150,7 +150,7 @@ import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, perito
 const botaoAplicarEfeitoPoder = () =>
   `<p><button type="button" data-sns-aplicar-efeito-poder>Aplicar efeito (AE) — alvos marcados ou você</button></p>`;
 import { abrirDialogoUsoPoder, abrirDialogoUsoSimples } from "./dialogo-uso-poder.mjs";
-import { decidirDialogoUso, decidirDialogoSimples } from "./hud/fluxo-uso.mjs";
+import { decidirDialogoUso, decidirDialogoSimples, resolverNivelUsadoHud } from "./hud/fluxo-uso.mjs";
 import { PRESETS_CRIACAO_ITEM, presetCriacaoItem } from "./item-subtipo.mjs";
 // v3.3.0 frente C — puros de motor/segurança (claim, delta, hijutsu).
 import { reivindicarTransacao, desfazerDanoPorDelta, validarTiposHijutsu } from "./registro.mjs";
@@ -4742,13 +4742,20 @@ export class ShinobiActor extends Actor {
     let nivelUsado = opts?.nivelUsado ?? null;
     // v2.68.0 — fluxo único: clique usa no nível comprado; diálogo
     // só com escolha real de nível ou Shift (opções).
+    if (nivelUsado === null && opts?.nivelUsadoHud !== undefined && !opts?.abrirOpcoesUso) {
+      // v3.6.0 — caixa do HUD já informou o nível (vazio = máximo):
+      // resolve o clamp aqui, sem diálogo e sem popup de ajuste.
+      nivelUsado = resolverNivelUsadoHud({ informado: opts.nivelUsadoHud,
+        minimo: typeof efeito.nivel === "number" ? efeito.nivel : 1,
+        comprado: compradoRestrito }).nivel;
+    }
     if (nivelUsado === null && decidirDialogoUso({
       minimo: typeof efeito.nivel === "number" ? efeito.nivel : 1,
-      comprado: compradoRestrito,
+      comprado: compradoRestrito, nivelInformado: opts?.nivelUsadoHud,
       abrirOpcoes: !!opts?.abrirOpcoesUso, semDialogoUso: !!opts?.semDialogoUso }).abrir) {
       nivelUsado = await abrirDialogoUsoPoder({
         titulo: efeito.nome, minimo: typeof efeito.nivel === "number" ? efeito.nivel : 1,
-        comprado: compradoRestrito, padrao: compradoRestrito,
+        comprado: compradoRestrito, padrao: resolverNivelUsadoHud({ informado: opts?.nivelUsadoHud, minimo: typeof efeito.nivel === "number" ? efeito.nivel : 1, comprado: compradoRestrito }).nivel,
         preview: (n) => {
           const pv = previewUsoEfeitoRestrito(efeito, { nivelUsado: n, comprado: compradoRestrito });
           return [`Nível usado ${pv.nivelUsado} (comprado ${pv.comprado})`,
@@ -10997,12 +11004,19 @@ export class ShinobiItem extends Item {
         return false;
       }
       if (opts?.nivelUsado != null) nivel = opts.nivelUsado;
+      else if (opts?.nivelUsadoHud !== undefined && !opts?.abrirOpcoesUso) {
+        // v3.6.0 — caixa do HUD: clique usa direto no nível
+        // informado (vazio = máximo comprado), clamp silencioso.
+        nivel = resolverNivelUsadoHud({ informado: opts.nivelUsadoHud,
+          minimo: efeito.nivel ?? 1, comprado: comprado || 10 }).nivel;
+      }
       else if (decidirDialogoUso({ minimo: efeito.nivel ?? 1,
-        comprado: comprado || 10, abrirOpcoes: !!opts?.abrirOpcoesUso,
+        comprado: comprado || 10, nivelInformado: opts?.nivelUsadoHud,
+        abrirOpcoes: !!opts?.abrirOpcoesUso,
         semDialogoUso: !!opts?.semDialogoUso }).abrir) {
         const escolhido = await abrirDialogoUsoPoder({
           titulo: this.name, minimo: efeito.nivel ?? 1,
-          comprado: comprado || 10, padrao: comprado || nivel || efeito.nivel,
+          comprado: comprado || 10, padrao: resolverNivelUsadoHud({ informado: opts?.nivelUsadoHud, minimo: efeito.nivel ?? 1, comprado: comprado || 10 }).nivel,
           preview: (n) => {
             const pv = previewUsoPoderComum(efeito, { nivelUsado: n, comprado: comprado || 10,
               espirito: actor.atributo("esp"), inteligencia: actor.atributo("int"), poderDonoId });

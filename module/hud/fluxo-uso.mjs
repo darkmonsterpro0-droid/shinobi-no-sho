@@ -5,16 +5,19 @@
  * há escolha real (nível usado entre mínimo e comprado). Shift+clique
  * abre as opções. `semDialogoUso` é compatibilidade (macro antiga
  * "rápida"): nunca abre diálogo.
- * Funções puras, testáveis fora do Foundry. A classificação e o
- * índice de busca consomem o descritor de module/automacao.mjs
- * (identidade snsId, nunca nome/texto) quando o item é catalogado.
+ * Funções puras, testáveis fora do Foundry. A classificação consome
+ * o descritor de module/automacao.mjs (identidade snsId, nunca
+ * nome/texto) quando o item é catalogado.
  */
-import { descritorPorSnsId, DESCRITORES } from "../automacao.mjs";
-import { armaTabelaPorNome } from "../config.mjs";
+import { descritorPorSnsId } from "../automacao.mjs";
 
-export function decidirDialogoUso({ minimo = 1, comprado = 1, abrirOpcoes = false, semDialogoUso = false } = {}) {
+export function decidirDialogoUso({ minimo = 1, comprado = 1, abrirOpcoes = false, semDialogoUso = false, nivelInformado = undefined } = {}) {
   if (semDialogoUso) return { abrir: false, motivo: "sem-dialogo" };
   if (abrirOpcoes) return { abrir: true, motivo: "opcoes" };
+  // v3.6.0 — caixa "Nível usado" do HUD: a informação já foi dada
+  // uma vez (número, ou vazio = máximo do poder); clicar usa direto.
+  // Shift+clique continua sendo o caminho de opções acima.
+  if (nivelInformado !== undefined) return { abrir: false, motivo: "nivel-hud" };
   const min = Number(minimo) || 1;
   const max = Math.max(min, Number(comprado) || min);
   return max > min
@@ -48,7 +51,31 @@ export function sanitizarPadroesHud(bruto) {
       }
     }
   }
-  return { selects };
+  // v3.6.0 — caixa "Nível usado" lembrada por ator: inteiro 1-10 ou
+  // null (vazio = máximo do poder clicado, padrão rápido anterior).
+  const nivelBruto = Number(bruto?.nivelUsadoPoder);
+  const nivelUsadoPoder = Number.isFinite(nivelBruto) && nivelBruto >= 1
+    ? Math.min(10, Math.floor(nivelBruto)) : null;
+  return { selects, nivelUsadoPoder };
+}
+
+/**
+ * v3.6.0 — Nível usado efetivo a partir da caixa do HUD.
+ * informado: número digitado, ou null/vazio/inválido = máximo do
+ * poder (comportamento rápido que o diálogo já tinha como padrão).
+ * O resultado é preso a [mínimo do efeito, comprado] (teto 10, LB
+ * p. 84–86/91–92); `ajustado` sinaliza clamp p/ tile/card mostrarem
+ * o nível real sem popup. Nunca devolve nível fora do permitido,
+ * então custo/dano derivados daqui já nascem válidos.
+ */
+export function resolverNivelUsadoHud({ informado = null, minimo = 1, comprado = 1 } = {}) {
+  const min = Math.max(1, Math.min(10, Math.floor(Number(minimo) || 1)));
+  const teto = Math.max(min, Math.min(10, Math.floor(Number(comprado) || min)));
+  const bruto = Number(informado);
+  const pedido = Number.isFinite(bruto) && bruto >= 1 ? Math.floor(bruto) : null;
+  const nivel = pedido === null ? teto : Math.max(min, Math.min(teto, pedido));
+  return { nivel, minimo: min, comprado: teto, pedido,
+    ajustado: pedido !== null && nivel !== pedido };
 }
 
 /* ------------------------------------------------------------------
@@ -64,14 +91,75 @@ export function sanitizarPadroesHud(bruto) {
 /** Orçamento do HUD compacto (auditoria v3.4.0 §2.1): na vista com
  * divisões o painel útil comporta 4 linhas de tile 36px + gap 6px
  * em 2 colunas = 8 visíveis sem rolar. Vista que estourar usa
- * separação já existente/busca/favorito — nunca aba nova. */
+ * separação já existente — nunca aba nova. */
 export const ORCAMENTO_HUD = Object.freeze({
   visiveisSemRolar: 8,       // 2 col × 4 linhas (vista com divisões)
   alvoPorVista: 20,          // clicáveis por aba+divisão (≤2 telas)
-  tetoPorVista: 24,          // teto duro; busca exibe no máx. isto
-  maxBotoesDomVista: 80,     // botões montados na vista aberta
-  maxFavoritosTopo: 4        // sobem p/ o topo; resto fica na lista
+  maxBotoesDomVista: 80      // botões montados na vista aberta
 });
+
+/** v3.8.0 — Fichário (escolha de Ricardo 2026-12-18, protótipo
+ * prototipo-hud-fichario.html): cartas com abas escalonadas embaixo,
+ * só a mais recente aberta acima; fechadas mostram só a aba.
+ * Cartas = Personagem + separações reais que já existiam (abas por
+ * custo de ação, LB p. 254–255, Equipamentos e Modos). Fonte única:
+ * ABAS_HUD do HUD deriva daqui (sem "personagem", que não é aba de
+ * ação). Ícone é glifo de texto da casa, nunca só cor. */
+export const CARTAS_HUD = Object.freeze([
+  { id: "personagem", nome: "Personagem", icone: "♥" },
+  { id: "padrao", nome: "Padrão", icone: "⚔" },
+  { id: "movimento", nome: "Movimento", icone: "➜" },
+  { id: "parcial", nome: "Parcial", icone: "◑" },
+  { id: "completa", nome: "Completa", icone: "✦" },
+  { id: "equipamentos", nome: "Equipamentos", icone: "⬢" },
+  { id: "modos", nome: "Modos", icone: "◐" }
+]);
+
+/** Subabas de cada carta (protótipo aprovado): Parcial/Completa só
+ * "Ações" — a vista continua montando as mesmas partes de sempre,
+ * nenhuma ação existente some. */
+export const SUBABAS_CARTA_HUD = Object.freeze({
+  personagem: Object.freeze([]),
+  padrao: Object.freeze(["ataque", "manobras", "poder"]),
+  movimento: Object.freeze(["ataque", "manobras", "poder"]),
+  parcial: Object.freeze(["acoes"]),
+  completa: Object.freeze(["acoes"]),
+  equipamentos: Object.freeze(["armas", "utilitarios", "consumiveis"]),
+  modos: Object.freeze(["manobra", "poder", "aptidao"])
+});
+
+/** Cartas minimizadas lembradas por ator (flag hudApresentacao):
+ * só ids de carta conhecidos, sem duplicar; resto é descartado. */
+export function sanitizarCartasMinimizadasHud(bruto) {
+  if (!Array.isArray(bruto)) return [];
+  const validos = new Set(CARTAS_HUD.map((c) => c.id));
+  return [...new Set(bruto.filter((id) => validos.has(id)))];
+}
+
+/** Clique na aba de uma carta (v3.8.0): aberta minimiza (nenhuma
+ * aberta); minimizada restaura e abre; fechada abre fechando a
+ * anterior sem minimizá-la. Várias minimizadas coexistem. Estado
+ * legado aberta+minimizada restaura (não inverte). */
+export function transicaoCartaHud(estado = {}, id) {
+  const minimizadas = sanitizarCartasMinimizadasHud(estado?.minimizadas);
+  const aberta = CARTAS_HUD.some((c) => c.id === estado?.aberta)
+    ? estado.aberta : null;
+  if (!CARTAS_HUD.some((c) => c.id === id)) return { aberta, minimizadas };
+  if (aberta === id && !minimizadas.includes(id)) {
+    return { aberta: null, minimizadas: [...minimizadas, id] };
+  }
+  return { aberta: id, minimizadas: minimizadas.filter((c) => c !== id) };
+}
+
+/** Troca de ator: a carta aberta da sessão só continua aberta se
+ * não estiver minimizada para o novo ator; minimizada não reabre
+ * sozinha e nenhuma aberta continua nenhuma. */
+export function reconciliarCartaHud(estado = {}) {
+  const minimizadas = sanitizarCartasMinimizadasHud(estado?.minimizadas);
+  const aberta = CARTAS_HUD.some((c) => c.id === estado?.aberta)
+    && !minimizadas.includes(estado.aberta) ? estado.aberta : null;
+  return { aberta, minimizadas };
+}
 
 /** Quem pode executar ação do HUD neste cliente: dono ou mestre.
  * Observador vê (descoberta/motivo), mas não executa. */
@@ -141,8 +229,8 @@ const TIPO_DESCRITOR_HUD = { modo: "modo", passiva: "passiva", defesa: "defesa",
  * Entrada: {acao, dataset, secao, custos[], snsId?, descritor?} —
  * descritor (automacao.mjs) vence dataset/listas quando o item tem
  * identidade; dataset estruturado (hudTipo/hudDivisao/hudGrupo)
- * preenche o resto. `dataset.hudAba` NÃO é entrada: era a saída de
- * aplicarBuscaHud virando entrada (P2-4 da revisão v3.3.0); a saída
+ * preenche o resto. `dataset.hudAba` NÃO é entrada: era saída do filtro virando
+ * entrada (P2-4 da revisão v3.3.0); a saída
  * agora é `data-hud-aba-atual`, que ninguém lê p/ classificar.
  * Saída: {tipo: acao|modo|passiva|defesa|controle|fora,
  *         aba: padrao|movimento|parcial|completa|equipamentos|modos|null,
@@ -198,13 +286,14 @@ export function classificarItemHud({ acao = "", dataset = {}, secao = "", custos
   return { tipo, aba, divisao, grupoEquipamento, grupoModo };
 }
 
-/** Partes montadas por vista aberta (aba+divisão). A parte
+/** Partes montadas por vista aberta (carta+divisão). A parte
  * "acoes" (defesas) nunca monta: defesa vive no card de chat.
- * Busca NÃO entra aqui — ver partesParaBuscaHud. */
+ * Personagem monta recursos (+ rolagens do atributo aberto);
+ * Parcial/Completa ("Ações") montam as mesmas partes de sempre. */
 export function partesParaVistaHud(aba, { atributo = null, ehMestre = false, divisao = "ataque" } = {}) {
   const base = ["recursos"];
   if (atributo) return [...base, "rolagens"];
-  if (!aba) return base;
+  if (!aba || aba === "personagem") return base;
   if (aba === "modos") return [...base, "modos"];
   if (aba === "equipamentos") return [...base, "equipamentos"];
   if (aba === "padrao" || aba === "movimento") {
@@ -218,157 +307,6 @@ export function partesParaVistaHud(aba, { atributo = null, ehMestre = false, div
   // Parcial/Completa: vista esparsa por custo; sem ataques/defesas.
   return [...base, "manobras", "poderes", "aptidoes", "ferramentas",
     "kuchiyose", "kugutsu", "bijuu", "jinchuuriki", "samurai", "armasFogo"];
-}
-
-const normalizarTextoHud = (texto) => String(texto ?? "").normalize("NFD")
-  .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s+/g, " ").trim();
-
-/**
- * Partes que a busca precisa montar: só as cujo índice (nomes de
- * itens/catálogo por parte, montado sem renderizar) casa o termo.
- * Nunca "todas"; sem casamento, só a base (favoritos do topo e o
- * status de busca continuam respondendo).
- */
-export function partesParaBuscaHud(termo, indice = {}) {
-  const base = ["recursos"];
-  const busca = normalizarTextoHud(termo);
-  if (!busca) return base;
-  const termos = busca.split(" ");
-  const ordem = ["ataques", "equipamentos", "modos", "rolagens", "poderes",
-    "aptidoes", "manobras", "armasFogo", "ferramentas", "kuchiyose",
-    "kugutsu", "bijuu", "jinchuuriki", "samurai", "nevoa"];
-  const casam = ordem.filter((parte) => (indice?.[parte] ?? [])
-    .some((texto) => termos.every((t) => normalizarTextoHud(texto).includes(t))));
-  return [...base, ...casam];
-}
-
-const PARTES_INDICE_BUSCA_HUD = ["ataques", "equipamentos", "modos", "rolagens",
-  "poderes", "aptidoes", "manobras", "armasFogo", "ferramentas", "kuchiyose",
-  "kugutsu", "bijuu", "jinchuuriki", "samurai", "nevoa"];
-const CATEGORIAS_ARMA_HUD = ["Leve", "Mediana", "Longa", "Pesada", "Arremesso", "Disparo"];
-
-/**
- * Índice de busca sem montar o DOM (P1-2 da revisão v3.3.0): nomes
- * por parte a partir dos TIPOS REAIS de item
- * (equipamento/talento/jutsu/hijutsu — system.json documentTypes) e
- * dos campos system de identidade (aptidaoId/poderId/hijutsuId/
- * claId/efeitoId/basicoId/efeitoRestritoId/armaFogoId/ferramentaId/
- * dispositivoId/categoria), com os nomes dos efeitos aprendidos
- * resolvidos no catálogo via descritor (automacao.mjs):
- * - equipamento arma (categoria/tabela) → ataques+equipamentos;
- *   armaFogoId → armasFogo; ferramentaId → ferramentas+equipamentos;
- *   dispositivoId → kugutsu+equipamentos; resto → equipamentos.
- * - talento → aptidoes (+modos/manobras conforme a superfície do
- *   descritor; sem descritor, as três p/ não sumir legado).
- * - jutsu/hijutsu → poderes + nome de cada efeito aprendido
- *   (escolhasPoder/efeitosEscolhidos, técnicas ganhas por nível e
- *   efeitos da origem até o nível do container); toggle do
- *   container/efeito-modo → modos; bijuu → jinchuuriki.
- * `ehArma(item)` injetável (o HUD passa ehArmaCorpoACorpo/Distancia
- * do ator); sem ele, categoria do item ou da Tabela de Armas.
- * `extras` = nomes estáticos por parte (manobras/modos).
- */
-export function indiceBuscaHud(items = [], { ehArma = null, extras = {} } = {}) {
-  const indice = Object.fromEntries(PARTES_INDICE_BUSCA_HUD.map((p) => [p, []]));
-  const add = (parte, ...nomes) => {
-    for (const nome of nomes) if (nome) indice[parte]?.push(String(nome));
-  };
-  const addDescritor = (parte, snsId) => {
-    const d = descritorHud(snsId);
-    if (d) add(parte, d.nome, d.origem?.nome);
-    return d;
-  };
-  for (const item of items ?? []) {
-    const nome = item?.name ?? "";
-    if (!nome) continue;
-    const sys = item.system ?? {};
-    const limpo = (v) => String(v ?? "").trim();
-    if (item.type === "equipamento") {
-      if (limpo(sys.armaFogoId)) { add("armasFogo", nome); continue; }
-      if (limpo(sys.ferramentaId)) { add("ferramentas", nome); add("equipamentos", nome); continue; }
-      if (limpo(sys.dispositivoId)) { add("kugutsu", nome); add("equipamentos", nome); continue; }
-      const categoria = limpo(sys.categoria) || armaTabelaPorNome(nome)?.categoria || "";
-      const arma = typeof ehArma === "function" ? !!ehArma(item)
-        : CATEGORIAS_ARMA_HUD.includes(categoria);
-      if (arma) add("ataques", nome);
-      add("equipamentos", nome);
-    } else if (item.type === "talento") {
-      const d = limpo(sys.aptidaoId) ? addDescritor("aptidoes", `sns.aptidao.${limpo(sys.aptidaoId)}`) : null;
-      add("aptidoes", nome);
-      if (!d || d.tipoSuperficie === "modo") { add("modos", nome, d?.nome); add("manobras", nome, d?.nome); }
-      else if (d.tipoSuperficie === "acao") add("manobras", nome, d.nome);
-    } else if (item.type === "jutsu") {
-      add("poderes", nome);
-      if (limpo(sys.efeitoRestritoId)) {
-        addDescritor("poderes",
-          `sns.efeito-restrito.${limpo(sys.origemTipo)}-${limpo(sys.origemId)}.${limpo(sys.efeitoRestritoId)}`);
-      }
-      if (limpo(sys.basicoId)) addDescritor("poderes", `sns.basico.${limpo(sys.basicoId)}`);
-      if (limpo(sys.efeitoId)) {
-        const d = limpo(sys.poderId)
-          ? addDescritor("poderes", `sns.efeito.${limpo(sys.poderId)}.${limpo(sys.efeitoId)}`)
-          : null;
-        if (!d) {
-          for (const cand of DESCRITORES) {
-            if (cand.classe === "efeito" && cand.snsId.endsWith(`.${limpo(sys.efeitoId)}`)) {
-              add("poderes", cand.nome, cand.origem?.nome);
-            }
-          }
-        }
-      }
-      if (limpo(sys.poderId) && !limpo(sys.efeitoId)) {
-        const poderId = limpo(sys.poderId);
-        addDescritor("poderes", `sns.poder.${poderId}`);
-        const aprendidos = new Set([
-          ...(Array.isArray(sys.escolhasPoder) ? sys.escolhasPoder.map((c) => limpo(c?.efeitoId)) : []),
-          ...(Array.isArray(sys.efeitosEscolhidos) ? sys.efeitosEscolhidos.map(limpo) : [])
-        ].filter(Boolean));
-        for (const efeitoId of aprendidos) {
-          addDescritor("poderes", `sns.efeito.${poderId}.${efeitoId}`);
-        }
-        // Técnicas ganhas por nível: aprendidas sem escolha gravada.
-        const nivelComprado = Number(sys.nivelComprado) || 0;
-        for (const d of DESCRITORES) {
-          if (d.classe !== "efeito" || d.origem?.id !== poderId) continue;
-          const tecnicasGanhas = (d.predicados ?? []).some(
-            (p) => p.tipo === "modeloPoder" && p.modelo === "tecnicas-ganhas");
-          if (tecnicasGanhas && typeof d.nivel === "number" && d.nivel <= nivelComprado) {
-            add("poderes", d.nome);
-          }
-        }
-      }
-    } else if (item.type === "hijutsu") {
-      add("poderes", nome);
-      const claId = limpo(sys.claId), hijutsuId = limpo(sys.hijutsuId);
-      const origemTipo = claId ? "cla" : "hijutsu";
-      const origemId = claId || hijutsuId;
-      if (origemId) {
-        addDescritor("poderes", `sns.${origemTipo}.${origemId}`);
-        const escolhidos = new Set((Array.isArray(sys.efeitosEscolhidos)
-          ? sys.efeitosEscolhidos : []).map(limpo).filter(Boolean));
-        const nivel = Number(sys.nivel) || 0;
-        for (const d of DESCRITORES) {
-          if (d.classe !== "efeito-restrito" || d.origem?.tipo !== origemTipo
-            || d.origem?.id !== origemId) continue;
-          const efeitoId = d.snsId.split(".").pop();
-          const aprendido = sys.escolhaDefinida === true
-            ? escolhidos.has(efeitoId)
-            : escolhidos.has(efeitoId) || d.nivel == null || d.nivel <= nivel;
-          if (!aprendido) continue;
-          add("poderes", d.nome);
-          if (d.tipoSuperficie === "modo") add("modos", d.nome);
-        }
-        const modo = descritorHud(`sns.modo.${origemId}`);
-        if (modo) add("modos", nome, modo.nome);
-      }
-      if (limpo(sys.bijuu)) add("jinchuuriki", nome);
-    }
-    // Tipo desconhecido/legado: fora do índice (nunca inventar parte).
-  }
-  for (const [parte, nomes] of Object.entries(extras ?? {})) {
-    for (const nome of nomes ?? []) add(parte, nome);
-  }
-  return indice;
 }
 
 /** Classe da <section> de cada parte (templates/hud/*.hbs). */
@@ -392,38 +330,13 @@ export function parteHudDaSecao(classeSecao = "") {
 
 /**
  * Seção montada está obsoleta (não pode exibir botão): é de outro
- * ator (troca de ator sem re-render da parte) ou está fora das
- * partes válidas da busca (fora do índice). Sem marca de ator
+ * ator (troca de ator sem re-render da parte). Sem marca de ator
  * (parte ainda não carimbada) ou sem parte conhecida, não é
  * obsoleta por este critério — o filtro comum decide.
  */
-export function secaoObsoletaHud({ parte = null, atorSecao = null, atorAtual = null,
-  partesValidas = null } = {}) {
+export function secaoObsoletaHud({ parte = null, atorSecao = null, atorAtual = null } = {}) {
   if (!parte) return false;
-  if (atorSecao && atorAtual && atorSecao !== atorAtual) return true;
-  if (Array.isArray(partesValidas) && !partesValidas.includes(parte)) return true;
-  return false;
-}
-
-/**
- * Abertura de um <details> do HUD (P2-3): toque manual do jogador
- * (manual true/false) sempre vence — abrir não fecha sozinho no
- * próximo filtro/render e fechar não reabre na busca. Sem toque:
- * busca abre o ramo com botão visível; limpar a busca restaura o
- * estado de antes dela (antesBusca); filtro mantém o atual.
- */
-export function aberturaDetailsHud({ busca = "", temVisivel = false, manual = null,
-  atual = false, antesBusca = null } = {}) {
-  if (manual === true || manual === false) return manual;
-  if (busca) return !!temVisivel;
-  if (antesBusca === true || antesBusca === false) return antesBusca;
-  return !!atual;
-}
-
-/** Favoritos que sobem p/ o topo (teto visual); os demais
- * continuam favoritados e aparecem na lista/busca sem subir. */
-export function limitarFavoritosTopoHud(favoritos = [], max = ORCAMENTO_HUD.maxFavoritosTopo) {
-  return [...(favoritos ?? [])].slice(0, Math.max(0, max));
+  return !!(atorSecao && atorAtual && atorSecao !== atorAtual);
 }
 
 /** Identidade estável da trava: ação + dataset sem voláteis. */

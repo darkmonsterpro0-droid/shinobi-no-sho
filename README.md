@@ -1,9 +1,152 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
-## v3.5.1 — correções do teste ao vivo v3.5.0 (publicado)
+## v3.8.0 — HUD Fichário (publicado)
 
-Correção a partir do teste ao vivo no Foundry v14.370, publicada
-com liberação de Ricardo em 2026-12-18.
+Escolha de Ricardo em 2026-12-18 (protótipo
+`prototipo-hud-fichario.html`), com Ponytail full. Compêndio
+continua **v1.8.0**. Latest segue v3.5.0; v3.5.1 push sem
+release; v3.6.0/v3.7.0 locais absorvidos. Sem publicar/push.
+
+- **Fichário**: cartas Personagem/Padrão/Movimento/Parcial/
+  Completa/Equipamentos/Modos com abas escalonadas embaixo e só a
+  mais recente aberta acima; fechadas mostram só a aba, sem corpo
+  vazio nem container/fundo fantasma. Abrir fecha a anterior;
+  clicar na aba aberta minimiza; clicar na minimizada (＋, borda
+  tracejada) restaura e abre; várias minimizadas coexistem,
+  lembradas por ator (`hudApresentacao.cartasMinimizadas`). Sem
+  minimizar o HUD total. Setas/Home/End só movem o foco.
+- **Sem faixa superior, sem busca e sem favoritos no HUD**:
+  handlers/estado/templates/CSS/chaves de idioma mortos deletados
+  (combat-hud 6050→~5000 linhas, fluxo-uso 538→~380). A flag
+  legada de favoritos do ator não é lida nem apagada; arrastar
+  ação p/ hotbar continua.
+- **Personagem**: Vida/Chakra/Absorção/PK e extras só números
+  (sem barras), condição só ícone informativo (ativação pelo
+  token), atributos/sociais clicáveis, deslocamento e oportunos.
+- **Subabas**: Padrão/Movimento Ataque/Manobras/Poder;
+  Parcial/Completa só **Ações** (mesmas partes de sempre, nenhuma
+  ação existente some — poder por origem volta a aparecer nelas);
+  Modos Manobra/Poder/Aptidão e Equipamentos
+  Armas/Utilitários/Consumíveis como antes.
+- **Nível usado** só nas vistas de poder existentes (subaba Poder
+  e Parcial/Completa com poder visível), caixa única,
+  estado único por ator, clique direto e Shift+clique = opções.
+- **Revisão v3.8.0 corrigida**: carta minimizada do novo ator não
+  reabre ao trocar de token; estado secundário da sessão não
+  atravessa atores; origem de poder vazia some; decisões sem
+  busca/favoritos/indicador de ações superados.
+- **Achados v3.7.0 corrigidos** (teste reproduzindo → causa →
+  correção, `test-v3800-hud.mjs` 14/51 antes): nível herdando o
+  ator anterior (caixa sem carimbo + chave por nome/id; agora
+  carimbo por uuid e chave uuid primeiro); setas restaurando
+  minimizada (seta clicava; agora só foco); minimizar durante
+  busca/atributo invertendo o estado (mínimo suspenso; busca saiu
+  e atributo é sub-estado da carta aberta); docs contraditórios
+  (v3.5.1 não é publicado; ID A12 duplicado virou A12c).
+- **Visual**: fotos reais `assets/design/faixa-cabecalho.webp`
+  (cabeçalho da carta) e `faixa-secao.webp` (abas); CSS só
+  estrutura/legibilidade. Janela 800×360, teto 96vw.
+- **Regras**: separações por custo de ação LB p. 254–255; nível
+  usado/custo de chakra LB p. 84–86; condição só pelo token e
+  Agarrar com a mesa (decisão 2026-12-17). Sem alvo/ações
+  contadas/iniciativa no HUD.
+- **Teste em 5 passos**: 1) abrir o HUD e conferir carta Padrão
+  aberta + 7 abas embaixo, sem faixa/busca/favoritos; 2) abrir
+  Modos (Padrão fecha), minimizar Modos pela aba, minimizar
+  outra carta e restaurar uma; 3) Padrão › Poder: digitar nível
+  3, clicar Canhão sem diálogo, Shift+clique abre opções;
+  4) Personagem: números/condição/atributos, clicar atributo e
+  rolar; Parcial › Ações com as ações de sempre; 5) trocar de
+  token e conferir nível/minimizadas do outro ator, sem herdar.
+- **TODO/próximo**: reteste ao vivo no PC (personagem carregado,
+  nomes longos, janela estreita, minimizar/restaurar, troca de
+  ator) e só então publicar com liberação de Ricardo.
+
+## v3.7.0 — HUD Deck de Cartas + minimizar cada carta (local, superado pela v3.8.0)
+
+Escolha de Ricardo em 2026-12-18: organização **3 Deck de Cartas**
+da prévia de 5 organizações, com opção de minimizar/restaurar cada
+carta. Compêndio continua **v1.8.0**. Publicação e reteste ao vivo
+aguardam liberação dele. Implementação com a skill **Ponytail
+(full)** — regra permanente de Ricardo a partir de 2026-12-18:
+usar Ponytail sempre que mexer no sistema.
+
+- **Mão de cartas na base**: Personagem + Padrão, Movimento,
+  Parcial, Completa, Equipamentos e Modos (separações reais de
+  sempre, LB p. 254–255). Carta aberta expande com divisões
+  Ataque/Manobras/Poder ou subabas de Modos/Equipamentos e o
+  painel; as outras viram lombadas com ícone + título vertical.
+  Sem organização paralela nem opção/config de layout: barra de
+  abas e favoritos do topo do painel foram removidos.
+- **Minimizar cada carta**: botão −/+ próprio por carta
+  (`aria-expanded`, foco volta ao controle), lembrado por ator na
+  flag `hudApresentacao.cartasMinimizadas` existente. Minimizada
+  vira lombada estreita (36px) com ícone/título e restaurar;
+  clicar na lombada de carta-aba minimizada restaura e abre.
+  Busca/atributo expandem a carta host sem apagar o estado
+  lembrado.
+- **Faixa fixa fora das cartas**: busca, caixa única **Nível
+  usado** (v3.6.0, vazio = máximo, Shift+clique = opções) e
+  favoritos (teto 4) sempre visíveis — minimizar nenhuma carta
+  os esconde. Favorito a 1 clique de qualquer carta; o original
+  no painel some p/ não duplicar.
+- **Cliques** (arma na carta Padrão/Ataque aberta / Canhão
+  favorito ou Poder / modo / equipar): **1/1/1/2** — equipar é
+  carta Equipamentos → botão; modo é carta Modos → toggle
+  (2º clique desliga). Clique direto e diálogo só p/ escolha
+  real, como antes; handlers/mecânicas intactos.
+- **Medidas**: janela 980×320 (prévia 940×~260 + faixa fixa e
+  cabeçalhos reais), teto 96vw — não ocupa a base inteira em
+  tela larga; personagem 300px, carta aberta flexível, lombada
+  46px, minimizada 36px. Sem rotação das cartas da prévia
+  (transform cortava foco/ellipsis no Foundry); forma de carta
+  por raio/sombra/lacre Pergaminho de Missão. Janela estreita:
+  ≤760px painel 1 coluna e favoritos em linha própria; ≤560px
+  mão rola na horizontal. VIT/CHAKRA só números, condição só
+  ícone informativo (ativação pelo token), sem
+  Agarrar/Escapar/alvo/contagem de ações/iniciativa/barras.
+- **Teste em 5 passos**: 1) abrir o HUD com personagem carregado
+  e conferir a mão (Personagem + Padrão aberta + 5 lombadas) e
+  a faixa busca/nível/favoritos; 2) clicar numa arma e num
+  favorito Canhão (1 clique cada, sem diálogo de nível);
+  3) minimizar Personagem e Padrão, conferir lombadas e que
+  busca/nível/favoritos seguem visíveis, restaurar pelos +;
+  4) abrir Modos (toggle liga/desliga) e Equipamentos → equipar;
+  5) fechar/reabrir o HUD e conferir cartas minimizadas
+  lembradas; buscar um poder e limpar (volta à carta anterior).
+- **Validação local**: `test-v3700-hud.mjs` 50/50 (antes 15/33);
+  v3.5.0 71/71, v3.5.1 36/36, v3.6.0 33/33, v3.4.0 15/15,
+  v3.3.0 HUD/core/motor/build ok; sintaxe de todos os módulos
+  ok. Pacote local em `../release-v3700/`. Sem teste ao vivo.
+- **TODO/próximo**: reteste ao vivo no PC (personagem carregado,
+  nomes longos, janela estreita, minimizar/restaurar cada carta)
+  e só então publicar v3.7.0 com liberação de Ricardo; medir
+  DOM/performance reais do Deck nesse reteste.
+
+## v3.6.0 — caixa de nível usado no HUD (local, não publicado)
+
+Pedido de Ricardo em 2026-12-18. Compêndio continua **v1.8.0**.
+Publicação e reteste ao vivo aguardam liberação dele.
+
+- Caixa única **Nível usado** na linha da busca do HUD: digite uma
+  vez e clique no poder — sem diálogo de nível a cada uso. Vazio =
+  máximo comprado de cada poder. Vale p/ Poder, busca, favoritos e
+  efeitos restritos; lembrado por ator (`hudPadroes`).
+- Nível preso a [mínimo do efeito, comprado] sem popup; tile,
+  favorito e prévia já mostram Nv/custo (e dano base no comum).
+  Shift+clique continua abrindo opções, já no nível da caixa.
+- Sequência Canhão/poder: antes clicar → diálogo → confirmar →
+  defesa/card; agora (nível já na caixa) clicar → defesa/card.
+- Teste em 5 passos: 1) digitar 3 na caixa; 2) clicar Canhão e
+  conferir custo/dano Nv 3 sem diálogo; 3) limpar a caixa e clicar
+  de novo (máximo); 4) favoritar/buscar o poder e usar pelo topo;
+  5) Shift+clique abre opções no nível da caixa.
+
+## v3.5.1 — correções do teste ao vivo v3.5.0 (push sem release)
+
+Correção a partir do teste ao vivo no Foundry v14.370. O código
+entrou em main, mas **não há release**: Latest segue v3.5.0 e o
+Foundry não vê a v3.5.1 (Ricardo segurou em 2026-12-18).
 Compêndio continua **v1.8.0**. Cada bug seguiu teste reproduzindo
 (`test-v3510-hud.mjs`, 8/36 antes) → causa confirmada → correção.
 

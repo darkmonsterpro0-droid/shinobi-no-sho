@@ -20,14 +20,29 @@ está em TODO no README.
 | A9 | Dano base corporal (For÷2 + arma), à distância (Des÷2 + arma), Ninpou (Esp÷2 + nível) | Fórmulas fechadas, dependem do ator | `documents.mjs` (`danoBaseCorporal`, `danoBaseDistancia`, `danoBaseNinpou`) |
 | A10 | Dif do alvo = 9 + precisão do alvo; Dif de Esquiva = 9 + ESQ (sem teste do defensor) | Regra fixa; com token mirado o sistema pega a ESQ dele | `documents.mjs`, `ShinobiItem.usar()`, HUD |
 | A11 | Custo de chakra = nível usado; débito e bloqueio sem chakra | Sem isso o jogador esquece de pagar; o bloqueio é a validação visível | `documents.mjs` (`gastarChakra`, `ShinobiItem.usar()`), HUD (botão desabilitado) |
-| A12 | Absorção: dano reduz primeiro a absorção, depois a Vitalidade | Regra simples e mecânica (LB p. 135–136); esquecer a ordem muda o resultado | `documents.mjs` (`sofrerDano`) |
+| A12b | Fichário no HUD (Ricardo, 2026-12-18; substitui o Deck v3.7.0) | Cartas com abas embaixo e só a mais recente aberta devolvem o mapa sem faixa superior; busca/favoritos saíram do HUD por completo | Cartas = Personagem + separações reais (LB p. 254–255); minimizar/restaurar pela aba, várias minimizadas por ator em `hudApresentacao.cartasMinimizadas`; nível usado só nas vistas de poder; flag legada de favoritos intacta. `fluxo-uso.mjs` (`CARTAS_HUD`, `SUBABAS_CARTA_HUD`, `transicaoCartaHud`), `combat-hud.mjs`, CSS v3.8.0. Ponytail full é regra permanente ao mexer no sistema |
+| A12 | Caixa única de nível usado no HUD (Ricardo, 2026-12-18) | Informar uma vez e clicar direto agiliza ataque de poder; diálogo repetido era a etapa lenta | Caixa só nas vistas de poder do Fichário (subaba Poder e Parcial/Completa com poder visível), vazio = máximo comprado, lembrado por ator, clamp [mínimo, comprado] sem popup; tile/prévia derivam custo; Shift+clique = opções. `fluxo-uso.mjs` (`resolverNivelUsadoHud`), `combat-hud.mjs`, `documents.mjs` |
+| A12c | Absorção: dano reduz primeiro a absorção, depois a Vitalidade | Regra simples e mecânica (LB p. 135–136); esquecer a ordem muda o resultado | `documents.mjs` (`sofrerDano`) |
 | A13 | Faixas de Vitalidade (0 fora de combate; −1 a −10 inconsciente; −11 a −20 morrendo; ≤ −21 morto) | Só exibição do estado — o sistema não decide nada, só mostra | `actor.mjs` (`derivados.faixaVitalidade`), ficha e HUD |
 | A14 | Sangrando: botão debita 2 Vit por acúmulo no início do turno | O cálculo é trivial, a contagem de acúmulos é do jogador | `documents.mjs` (`sofrerSangramento`), HUD |
-| A15 | Indicador de ações do turno (Padrão/Movimento/Parcial/Completa) e reset por rodada; Kawarimi 1×/cena | Marcar o que foi gasto evita esquecimento; a decisão do que gastar continua do jogador | `module/hud/combat-hud.mjs` |
+| A15 | Kawarimi 1×/cena; sem contagem/indicador de ações no HUD | Limite fechado da técnica; economia de ações fica com a mesa, sem contador no HUD | `module/hud/combat-hud.mjs`, `estado-combate.mjs` |
 | A16 | Pontos totais/gastos/restantes (atributos, perícias, sociais, poderes) e limite poder/perícia = ⌊NC/2⌋ | Criação exige gastar todos os pontos; sem o contador o jogador erra a conta | `actor.mjs` (`derivados.pontosRestantes`), `actor-sheet.mjs` |
 | A17 | Compartimentos: total e excedente (acima de 3: −3 m deslocamento, −1 precisão por comp.) | A penalidade é aritmética; o valor é só exibido — aplicar é do jogador | `actor-sheet.mjs` (contexto), ficha |
 | A18 | Ryos e Ryos Guardados como campos numéricos | Só registro; sem conversão automática | `actor.mjs`, ficha (aba Equipamentos) |
 | A19 | Manobras Avaliar/Auxiliar + Criar Arma/Kousen (v1.4.0) | Testes, Difs e bônus são números fechados no livro (Avaliar Dif 18, Prestar Ajuda Dif −2/−5 e +1/+1 por 4, Desarmar 3 m + 1 m/4, Criar Arma custo 1) — rolar na mão a cada uso é lento e propenso a erro; a decisão (qual manobra, qual alvo) continua do jogador | `documents.mjs` (`rollAvaliar`, `rollAuxiliarAliado`, `rollPrestarAjuda`, `rollDesarmeDistancia`, `rollFlechadaJoelho`, `rollAmarrar`, `rollPuxarProjetil`, `rollCriarArma`); `config.mjs` (funções puras); HUD (parte `manobras`) |
+
+## v3.8.0 local — Fichário, sem busca/favoritos
+
+- Fichário aprovado: só a carta mais recente aberta, minimizar/
+  restaurar pela aba, várias minimizadas, sem minimizar HUD total,
+  sem faixa superior/busca/favoritos (flag legada preservada).
+- Parcial/Completa só subaba Ações, sem perder ação existente;
+  nível usado nas vistas de poder (subaba Poder e Parcial/Completa
+  com poder visível), estado único por ator; origem vazia some.
+- Trocar de ator reconcilia carta minimizada e limpa estado
+  secundário da sessão; nada do ator anterior atravessa.
+- Achados v3.7.0: nível não herda ator anterior (carimbo uuid),
+  setas só foco, minimizar não inverte estado, docs/IDs únicos.
 
 ## O que fica manual (e por quê)
 
@@ -51,10 +66,11 @@ está em TODO no README.
 
 ## O que o HUD mostra e o que a ficha mostra (sem duplicar)
 
-- **HUD (só estado de combate):** nome, Vitalidade/Chakra/Absorção/Recurso Extra atuais,
-  faixa de Vitalidade, iniciativa (com botão de rolar), ações do turno, ataques CC/CD, defesas,
-  poderes com custo, manobras (lista), movimento, condições ativas, Kawarimi, tamanho efetivo
-  + alcance CC + ajustes (linha compacta junto dos recursos).
+- **HUD Fichário (só jogar):** carta Personagem com recursos em
+  números, atributos/deslocamento/oportunos e condição só ícone;
+  cartas por custo de ação com ataques, manobras e poderes;
+  Equipamentos e Modos. Sem faixa/busca/favoritos, sem alvo,
+  contagem de ações ou iniciativa; defesa vive no card de chat.
 - **Ficha (tudo o resto):** criação e pontos, atributos, perícias, sociais,
   poderes e aptidões, clã/hijutsu, equipamentos e Ryos, biografia.
 - A aba Combate da ficha existiu até a v2.22.0 como **resumo** (iniciativa, deslocamento,
@@ -88,8 +104,7 @@ publicadas:
   automática continuam no sistema.
 - **Agarrar fora da automação.** Agarrar, manter, escapar, acerto no
   agarrador e Imobilizar automatizado ficam com a mesa: sem botão,
-  select, fluxo ou automação alcançável em HUD, busca, favoritos,
-  ficha, chat ou macro. A regra do livro continua valendo na mesa; a
+  select, fluxo ou automação alcançável em HUD, ficha, chat ou macro. A regra do livro continua valendo na mesa; a
   condição Agarrado continua no catálogo/token e Agarrar Agressivo /
   Imobilização continuam no catálogo/compêndio, fora do HUD. Chamada
   legada é recusada antes de rolar/gastar/aplicar condição.
