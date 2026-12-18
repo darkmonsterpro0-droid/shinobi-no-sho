@@ -3,9 +3,9 @@
 <section class="hud-equipamentos" aria-label="Equipamentos">
   <h2>Equipamentos</h2>
   <div class="hud-subabas hud-subabas-equipamentos" role="tablist" aria-label="Armas, Utilitários ou Consumíveis">
-    <button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="armas" title="Armas" aria-selected="true" {{#unless armasEquipaveis.length}}disabled aria-disabled="true"{{/unless}}>Armas</button>
-    <button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="utilitarios" title="Utilitários" aria-selected="false" {{#unless utilitariosHud.length}}disabled aria-disabled="true"{{/unless}}>Utilitários</button>
-    <button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="consumiveis" title="Consumíveis" aria-selected="false" {{#unless consumiveisHud.length}}disabled aria-disabled="true"{{/unless}}>Consumíveis</button>
+    <button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="armas" title="{{#if armasEquipaveis.length}}Armas{{else}}Sem armas equipáveis{{/if}}" aria-label="{{#if armasEquipaveis.length}}Armas{{else}}Armas — sem armas equipáveis{{/if}}" aria-selected="true" {{#unless armasEquipaveis.length}}disabled aria-disabled="true"{{/unless}}>Armas</button>
+    <button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="utilitarios" title="{{#if utilitariosHud.length}}Utilitários{{else}}Sem utilitários{{/if}}" aria-label="{{#if utilitariosHud.length}}Utilitários{{else}}Utilitários — sem utilitários{{/if}}" aria-selected="false" {{#unless utilitariosHud.length}}disabled aria-disabled="true"{{/unless}}>Utilitários</button>
+    <button type="button" role="tab" data-action="subAbaEquipamentos" data-divisao-equipamento="consumiveis" title="{{#if consumiveisHud.length}}Consumíveis{{else}}Sem consumíveis{{/if}}" aria-label="{{#if consumiveisHud.length}}Consumíveis{{else}}Consumíveis — sem consumíveis{{/if}}" aria-selected="false" {{#unless consumiveisHud.length}}disabled aria-disabled="true"{{/unless}}>Consumíveis</button>
   </div>
   {{#if armasEquipaveis.length}}
   <div data-grupo-equipamento="armas">

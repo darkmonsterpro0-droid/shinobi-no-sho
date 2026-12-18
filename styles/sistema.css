@@ -6676,3 +6676,16 @@
    fora do fluxo; visual segue sem fundo/faixa igual protótipo. */
 .shinobi-no-sho.combat-hud.hud-fichario .window-header{display:none!important}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content{height:100%}
+
+/* v3.8.4 — correções do teste ao vivo v3.8.3. Minimizado:
+   backdrop-filter do núcleo borrava a cena atrás da janela
+   transparente (fantasma/mancha) e a aba minimizada larga
+   mostrava a foto clara sem nome; subabas herdavam o quadrado
+   de ícone do painel (especificidade) vazio; selos da condição
+   fora do tile cortavam no overflow da carta. */
+.shinobi-no-sho.combat-hud.hud-fichario.application,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content{backdrop-filter:none!important}
+.shinobi-no-sho.combat-hud .hud-fichario-aba.min{flex:0 0 44px;min-width:0}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button::before{content:none!important}
+.shinobi-no-sho.combat-hud .hud-condicao-mini .hud-condicao-acumulos{right:0;bottom:0}
+.shinobi-no-sho.combat-hud .hud-condicao-mini .hud-condicao-turnos{left:0;bottom:0}

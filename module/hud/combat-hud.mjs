@@ -907,15 +907,40 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   kuchiyoseEspecie = "";
   kuchiyoseQuantidade = 1;
 
-  /** v3.8.3 — Token órfão: vinculado a ator apagado (actorLink e
-   * id fora de game.actors) não abre HUD; sintético não-vinculado
-   * válido não está em game.actors e continua abrindo. */
+  /** v3.8.4 — Token órfão não abre HUD: ator base apagado
+   * (document.actorId fora de game.actors), vinculado ou não —
+   * o ActorDelta do não-vinculado mantém token.actor completo
+   * mesmo sem o base (teste v3.8.3). Sintético válido tem o
+   * base em game.actors; sem actorId (compendium) não barra. */
   static atorDoTokenValido(token) {
     const ator = token?.actor ?? null;
     if (!(ator instanceof ShinobiActor)) return null;
-    const vinculado = token?.document?.actorLink ?? token?.actorLink;
-    if (vinculado && globalThis.game?.actors && !globalThis.game.actors.has(ator.id)) return null;
+    const actorId = token?.document?.actorId ?? token?.actorId ?? null;
+    if (actorId && globalThis.game?.actors && !globalThis.game.actors.has(actorId)) return null;
     return ator;
+  }
+
+  /** v3.8.4 — Abrir o HUD abre carta, não só a faixa de abas:
+   * carta minimizada lembrada não deixa a primeira abertura
+   * colapsada (2 cliques p/ fechar a faixa, teste v3.8.3). */
+  async _garantirCartaAbertaHud() {
+    if (this._abaHud) return false;
+    this._abaHud = "padrao";
+    const base = this._apresentacaoAtual();
+    if (base.cartasMinimizadas.includes("padrao")) {
+      await CombatHud.salvarApresentacaoHud(this.actor, { ...base,
+        cartasMinimizadas: base.cartasMinimizadas.filter((c) => c !== "padrao") });
+    }
+    return true;
+  }
+
+  /** v3.8.4 — Sidebar recolheu/expandiu: recentraliza na área
+   * útil nova (hook collapseSidebar, main.mjs). */
+  static recentralizarHud() {
+    const hud = CombatHud.instance;
+    if (!hud?.rendered || hud.minimized) return;
+    const posicao = CombatHud._posicaoFicharioHud();
+    if (posicao) hud.setPosition(posicao);
   }
 
   static async show(actor, { token } = {}) {
@@ -934,6 +959,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     if (CombatHud.instance) {
       CombatHud.instance.setActor(actor, token);
+      const abriuCarta = await CombatHud.instance._garantirCartaAbertaHud();
+      if (abriuCarta && CombatHud.instance.rendered) await CombatHud.instance.render();
       // Minimizado não volta só com bringToFront: restaura antes
       // de posicionar (clamp pula janela minimizada).
       try { await CombatHud.instance.maximize?.(); } catch { /* já maximizado */ }
@@ -945,6 +972,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     const hud = new CombatHud();
     hud.setActor(actor, token);
+    await hud._garantirCartaAbertaHud();
     CombatHud.instance = hud;
     try {
       // v2.40.3 — Renderizar ANTES de posicionar: setPosition numa
@@ -1828,6 +1856,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   _esconderPreviaAcaoHud() {
+    // Tooltip nativo do núcleo (title da condição/Close) preso
+    // quando o elemento some sob o mouse: desativa se é do HUD.
+    if (globalThis.game?.tooltip?.element?.closest?.(".combat-hud")) {
+      globalThis.game.tooltip?.deactivate?.();
+    }
     clearTimeout(this._previaTimerHud);
     this._previaElHud?.remove();
     this._previaElHud = null;

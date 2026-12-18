@@ -7,8 +7,8 @@
   <h2>{{localize "SHINOBI.Hud.Modos"}}</h2>
   <div class="hud-subabas hud-subabas-modos" role="tablist" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
     <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="manobra" title="Manobra" aria-selected="{{#if (eq subAbaModos "manobra")}}true{{else}}false{{/if}}">Manobra</button>
-    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="poder" title="Poder" aria-selected="{{#if (eq subAbaModos "poder")}}true{{else}}false{{/if}}" {{#unless modosPoder.length}}disabled aria-disabled="true"{{/unless}}>Poder</button>
-    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="aptidao" title="Aptidão" aria-selected="{{#if (eq subAbaModos "aptidao")}}true{{else}}false{{/if}}" {{#unless modosAptidao.length}}disabled aria-disabled="true"{{/unless}}>Aptidão</button>
+    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="poder" title="{{#if modosPoder.length}}Poder{{else}}Sem modos de Poder neste personagem{{/if}}" aria-label="{{#if modosPoder.length}}Poder{{else}}Poder — sem modos de Poder neste personagem{{/if}}" aria-selected="{{#if (eq subAbaModos "poder")}}true{{else}}false{{/if}}" {{#unless modosPoder.length}}disabled aria-disabled="true"{{/unless}}>Poder</button>
+    <button type="button" role="tab" data-action="subAbaModos" data-subaba-modos="aptidao" title="{{#if modosAptidao.length}}Aptidão{{else}}Sem modos de Aptidão neste personagem{{/if}}" aria-label="{{#if modosAptidao.length}}Aptidão{{else}}Aptidão — sem modos de Aptidão neste personagem{{/if}}" aria-selected="{{#if (eq subAbaModos "aptidao")}}true{{else}}false{{/if}}" {{#unless modosAptidao.length}}disabled aria-disabled="true"{{/unless}}>Aptidão</button>
   </div>
   <div data-grupo-modos="manobra"{{#unless (eq subAbaModos "manobra")}} hidden{{/unless}}>
   <div class="hud-basicas hud-modos-combate">

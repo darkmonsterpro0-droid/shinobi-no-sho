@@ -412,6 +412,12 @@ Hooks.once("ready", () => {
     CombatHud.sincronizarSelecao(token, controlled);
   });
 
+  // v3.8.4 — Sidebar recolheu/expandiu: fichário recentraliza
+  // na área útil nova (rAF: largura final da sidebar já aplicada).
+  Hooks.on("collapseSidebar", () => {
+    requestAnimationFrame(() => CombatHud.recentralizarHud());
+  });
+
   // v2.43.2 — HUD órfão (teste ao vivo 2026-12-13): apagar o ator ou
   // o token dele fecha o HUD. deleteToken recebe o documento do
   // token (actorId/token id); deleteActor, o ator.

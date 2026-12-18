@@ -1,5 +1,22 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.8.4 — correções do teste ao vivo v3.8.3 (publicado)
+
+- Token órfão não-vinculado não abre mais o HUD: o ActorDelta
+  mantinha `token.actor` completo com o ator base apagado; a
+  guarda agora confere `document.actorId` em `game.actors`,
+  vinculado ou não (sintético válido continua abrindo).
+- Minimizado sem fantasma borrado (`backdrop-filter` do núcleo
+  desligado na janela transparente) e aba minimizada estreita,
+  só ícone.
+- Tooltip nativo preso (condição/Close) desativa ao trocar de
+  carta/fechar; recolher/expandir a sidebar recentraliza o
+  fichário; abrir o HUD abre carta, não só a faixa de abas.
+- Subaba vazia de Modos/Equipamentos continua visível
+  desabilitada (decisão v3.5.1), agora com o motivo no
+  title/aria-label; subabas sem quadrado de ícone vazio e
+  selos da condição dentro do tile, sem corte.
+
 ## v3.8.3 — correções do teste ao vivo v3.8.2 (publicado)
 
 - Causa do HUD no fluxo empurrando a sidebar: `frame:false`
