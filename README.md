@@ -1,5 +1,18 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.8.1 — correções do teste ao vivo do Fichário (publicado)
+
+- Sem fundo/moldura: só carta + abas sobre a cena, igual ao
+  protótipo; janela justa 780×340, conteúdo transparente.
+- Grade antiga 366px não prende mais o fichário na coluna direita:
+  carta/abas ocupam a janela, sem metade vazia nem truncamento.
+- Minimizar carta mantém as abas embaixo; minimizada só ícone.
+- Movimento não abre forçado em Ataque vazio; vista sem ação
+  mostra estado vazio. Subabas por custo mantidas (decisão v2.94).
+- Recolher seção pequeno, sem pílula preta; reabrir HUD em 1 clique
+  (toggle pelo estado real, não pelo ativo velho do controle).
+
+
 ## v3.8.0 — HUD Fichário (publicado)
 
 Escolha de Ricardo em 2026-12-18 (protótipo

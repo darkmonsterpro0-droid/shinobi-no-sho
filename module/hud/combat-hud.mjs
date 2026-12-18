@@ -156,8 +156,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "shinobi-combat-hud",
     classes: ["shinobi-no-sho", "combat-hud"],
-    position: { width: 800, height: 360, top: 100, left: 100 },
-    window: { title: "SHINOBI.Hud.Titulo", resizable: true, minimizable: true },
+    position: { width: 780, height: 340, top: 100, left: 100 },
+    window: { frame: false, title: "SHINOBI.Hud.Titulo", resizable: false, minimizable: false },
     actions: {
       atacarCC: CombatHud.#onAtacarCC,
       atacarArma: CombatHud.#onAtacarArma,
@@ -651,10 +651,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       { aberta: this._abaHud, minimizadas: base.cartasMinimizadas }, cartaId);
     this._abaHud = proximo.aberta;
     this._atributoHud = null;
-    if (["padrao", "movimento"].includes(this._abaHud)) {
-      this._divisaoHud ??= {};
-      this._divisaoHud[this._abaHud] = "ataque";
-    }
     await CombatHud.salvarApresentacaoHud(this.actor,
       { ...base, cartasMinimizadas: proximo.minimizadas });
     if (this._abaHud) {
@@ -1000,7 +996,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * vira aviso visível e o toggle volta a desligado.
    */
   static async alternarPeloControleCena(ativo) {
-    const querAbrir = typeof ativo === "boolean" ? ativo : !CombatHud.instance?.rendered;
+    const querAbrir = !CombatHud.instance?.rendered;
     if (!querAbrir) {
       if (CombatHud.instance) await CombatHud.instance.close();
       else CombatHud._sincronizarControleCena(false);
@@ -2455,9 +2451,29 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this._aplicarSubAbaModos();
     this._aplicarDivisaoEquipamentosHud();
     this._aplicarDivisaoAcaoHud();
+    this._aplicarEstadoVazioHud(filtro);
     this._aplicarFicharioHud();
     this._ajustarAlturaHud();
     return visiveis;
+  }
+
+  /** Carta/subaba sem ação visível: estado vazio, não branco
+   * (Movimento abre na divisão sem custo Movimento). */
+  _aplicarEstadoVazioHud(filtro) {
+    const painel = this.element?.querySelector(".hud-painel-rolavel");
+    if (!painel) return;
+    let vazio = painel.querySelector(":scope > .hud-vazio");
+    if (!vazio) {
+      vazio = document.createElement("p");
+      vazio.className = "hud-vazio";
+      painel.appendChild(vazio);
+    }
+    const algum = [...painel.querySelectorAll("button[data-action]:not([hidden]), .hud-chip-info:not([hidden])")]
+      .some((b) => !b.closest("[hidden]"));
+    const nomes = { padrao: "Padrão", movimento: "Movimento", parcial: "Parcial",
+      completa: "Completa", equipamentos: "Equipamentos", modos: "Modos" };
+    vazio.textContent = `Nenhuma ação de ${nomes[filtro] ?? ""} nesta vista.`;
+    vazio.hidden = !filtro || algum;
   }
 
   /** Subaba ativa de Modos: só o grupo dela aparece. */
