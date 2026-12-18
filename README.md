@@ -1,5 +1,22 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.8.5 — correções do teste ao vivo v3.8.4 (publicado)
+
+- Recolher/expandir a sidebar recentraliza de verdade: o rAF
+  imediato media a sidebar ainda na animação de largura;
+  agora espera a transição terminar (400 ms).
+- Estado vazio diz o motivo: nenhum poder comprado, grupo de
+  Equipamentos vazio (visível, não só tooltip) e personagem
+  sem itens comprados. Ação em seção recolhida (Manobras)
+  não conta mais como vista vazia.
+- Ícones dos tiles voltam: o shorthand `background` do tile
+  apagava o `background-image` do glifo (quadrado escuro vazio
+  em Modos); virou `background-color`.
+- Conferido sem mudança: desselecionar fecha o HUD (decisão
+  v2.26.2); sidebar Chat sem fundo e ícone de condição no
+  token são do núcleo (nenhum seletor nosso; SVG da condição
+  já é quadro cheio).
+
 ## v3.8.4 — correções do teste ao vivo v3.8.3 (publicado)
 
 - Token órfão não-vinculado não abre mais o HUD: o ActorDelta

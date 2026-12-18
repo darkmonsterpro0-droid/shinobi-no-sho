@@ -412,10 +412,12 @@ Hooks.once("ready", () => {
     CombatHud.sincronizarSelecao(token, controlled);
   });
 
-  // v3.8.4 — Sidebar recolheu/expandiu: fichário recentraliza
-  // na área útil nova (rAF: largura final da sidebar já aplicada).
+  // v3.8.5 — Sidebar recolheu/expandiu: fichário recentraliza
+  // na área útil nova. rAF imediato media a sidebar ainda na
+  // animação de largura (centro 792/1920 no teste v3.8.4);
+  // espera a transição terminar p/ medir a largura final.
   Hooks.on("collapseSidebar", () => {
-    requestAnimationFrame(() => CombatHud.recentralizarHud());
+    setTimeout(() => CombatHud.recentralizarHud(), 400);
   });
 
   // v2.43.2 — HUD órfão (teste ao vivo 2026-12-13): apagar o ator ou

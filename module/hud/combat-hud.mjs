@@ -779,6 +779,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       for (let irmao = titulo.nextElementSibling;
         irmao && irmao.tagName !== "H3"; irmao = irmao.nextElementSibling) {
         irmao.hidden = recolhido;
+        irmao.classList.toggle("hud-recolhido-conteudo", recolhido);
       }
       botao.textContent = recolhido ? "▸" : "▾";
       botao.setAttribute("aria-expanded", recolhido ? "false" : "true");
@@ -2505,12 +2506,27 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const painel = this.element?.querySelector(".hud-painel-rolavel");
     const vazio = this.element?.querySelector(".hud-vazio");
     if (!painel || !vazio) return;
+    // Ação em seção recolhida existe (cabeçalho visível p/ expandir):
+    // não é vista vazia (Manobras, teste v3.8.4).
     const algum = [...painel.querySelectorAll("button[data-action]:not([hidden]), .hud-chip-info:not([hidden])")]
-      .some((b) => !b.closest("[hidden], .hud-recolhido-conteudo")
-        && !["subAbaModos", "subAbaEquipamentos"].includes(b.dataset?.action));
+      .some((b) => {
+        const oculto = b.closest("[hidden]");
+        return (!oculto || oculto.classList.contains("hud-recolhido-conteudo"))
+          && !["subAbaModos", "subAbaEquipamentos"].includes(b.dataset?.action);
+      });
     const nomes = { padrao: "Padrão", movimento: "Movimento", parcial: "Parcial",
       completa: "Completa", equipamentos: "Equipamentos", modos: "Modos" };
-    vazio.textContent = `Nenhuma ação de ${nomes[filtro] ?? ""} nesta vista.`;
+    // Motivo visível, não só tooltip (teste v3.8.4): poder sem
+    // origem comprada, grupo de equipamento vazio, ator sem itens.
+    const divisao = this._divisaoHud?.[filtro] ?? "ataque";
+    const grupoEquip = this._grupoEquipamentoHud ?? "armas";
+    const motivoEquip = filtro === "equipamentos"
+      ? painel.querySelector(`[data-divisao-equipamento="${grupoEquip}"]`)?.title : "";
+    vazio.textContent = motivoEquip?.startsWith("Sem ")
+      ? `${motivoEquip} neste personagem.`
+      : divisao === "poder" && !painel.querySelector(".hud-poder-origem")
+        ? "Nenhum poder comprado neste personagem."
+        : `Nenhuma ação de ${nomes[filtro] ?? ""} nesta vista${this.actor?.items?.size ? "" : " — personagem sem itens comprados"}.`;
     vazio.hidden = !filtro || algum;
   }
 

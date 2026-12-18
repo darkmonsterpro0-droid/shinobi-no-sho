@@ -5952,7 +5952,7 @@
   overflow:hidden;text-overflow:ellipsis}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button::before{
   content:"✦";display:grid;place-items:center;width:38px;height:38px;flex:none;
-  border-radius:9px;background:#6b3520;color:#f8ecd2;font-size:17px}
+  border-radius:9px;background-color:#6b3520;color:#f8ecd2;font-size:17px}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover{
   border-color:#5a2d1a;background:linear-gradient(180deg,#fff8e6,#f7ecd2)}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button[aria-pressed="true"]{
@@ -5985,7 +5985,7 @@
   box-shadow:inset 0 3px 0 #b33a26,inset 0 1px 0 rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.45);
   transition:transform .16s ease,background .16s ease,box-shadow .16s ease,border-color .16s ease}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button::before{
-  border-radius:3px 10px 3px 10px;background:rgba(232,211,168,.14);color:#e8d3a8}
+  border-radius:3px 10px 3px 10px;background-color:rgba(232,211,168,.14);color:#e8d3a8}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover{
   background:linear-gradient(150deg,#4d3720,#261a0f 72%);border-color:#8a6a3b;
   box-shadow:inset 0 3px 0 #e05235,inset 0 1px 0 rgba(255,255,255,.13),0 8px 18px rgba(0,0,0,.55);
