@@ -6667,3 +6667,12 @@
 .shinobi-no-sho.combat-hud.hud-fichario .hud-secao-alternar,
 .shinobi-no-sho.combat-hud.hud-fichario .hud-grupo-alternar{display:inline-flex}
 .shinobi-no-sho.combat-hud .hud-previa-acao *{color:inherit}
+
+/* v3.8.3 — frame de volta, header escondido: frame:false
+   (v3.8.1/2) removia a estrutura de janela do núcleo
+   (.application absoluta + .window-content) e a raiz caía no
+   fluxo flex da interface, empurrando a sidebar (x840/1920),
+   carta esticada e abas cobertas. Com frame, o núcleo posiciona
+   fora do fluxo; visual segue sem fundo/faixa igual protótipo. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-header{display:none!important}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content{height:100%}

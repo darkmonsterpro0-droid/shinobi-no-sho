@@ -1,5 +1,18 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.8.3 — correções do teste ao vivo v3.8.2 (publicado)
+
+- Causa do HUD no fluxo empurrando a sidebar: `frame:false`
+  (v3.8.1) removia a estrutura de janela do núcleo
+  (`.application` absoluta + `.window-content`); a raiz caía no
+  flex da interface. Frame de volta (núcleo posiciona fora do
+  fluxo, 780×340 embaixo centrado na área útil), header
+  escondido por CSS e raiz/conteúdo transparentes — visual sem
+  fundo/faixa igual ao protótipo, clique só em carta/abas.
+- Classes do Fichário desde o `DEFAULT_OPTIONS` (primeiro paint).
+- Prévia/tooltip some ao trocar/minimizar carta e ao fechar.
+- Token órfão (vinculado a ator apagado) não abre o HUD.
+
 ## v3.8.2 — correções do teste ao vivo v3.8.1 (publicado)
 
 - Janela do Fichário fora do fluxo da página: `frame:false` com

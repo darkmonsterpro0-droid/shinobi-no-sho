@@ -155,9 +155,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
 
   static DEFAULT_OPTIONS = {
     id: "shinobi-combat-hud",
-    classes: ["shinobi-no-sho", "combat-hud"],
+    classes: ["shinobi-no-sho", "combat-hud", "hud-layout-compacto", "hud-fichario"],
     position: { width: 780, height: 340, top: 100, left: 100 },
-    window: { frame: false, positioned: true, title: "SHINOBI.Hud.Titulo", resizable: false, minimizable: false },
+    window: { positioned: true, title: "SHINOBI.Hud.Titulo", resizable: false, minimizable: false },
     actions: {
       atacarCC: CombatHud.#onAtacarCC,
       atacarArma: CombatHud.#onAtacarArma,
@@ -646,6 +646,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
 
   async _alternarCartaHud(cartaId) {
+    this._esconderPreviaAcaoHud?.();
     const base = this._apresentacaoAtual();
     const proximo = transicaoCartaHud(
       { aberta: this._abaHud, minimizadas: base.cartasMinimizadas }, cartaId);
@@ -906,6 +907,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   kuchiyoseEspecie = "";
   kuchiyoseQuantidade = 1;
 
+  /** v3.8.3 — Token órfão: vinculado a ator apagado (actorLink e
+   * id fora de game.actors) não abre HUD; sintético não-vinculado
+   * válido não está em game.actors e continua abrindo. */
+  static atorDoTokenValido(token) {
+    const ator = token?.actor ?? null;
+    if (!(ator instanceof ShinobiActor)) return null;
+    const vinculado = token?.document?.actorLink ?? token?.actorLink;
+    if (vinculado && globalThis.game?.actors && !globalThis.game.actors.has(ator.id)) return null;
+    return ator;
+  }
+
   static async show(actor, { token } = {}) {
     // Abertura manual sempre vale (limpa o "dispensado").
     CombatHud.dispensadoPara = null;
@@ -1003,7 +1015,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       return false;
     }
     const token = (globalThis.canvas?.tokens?.controlled ?? [])
-      .find((t) => t?.actor instanceof ShinobiActor) ?? null;
+      .find((t) => CombatHud.atorDoTokenValido(t)) ?? null;
     if (!token) {
       ui.notifications?.warn(game.i18n?.localize?.("SHINOBI.Hud.ControleCenaSemToken")
         ?? "Selecione um token para abrir o HUD de Combate.");
@@ -1197,8 +1209,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * aquele ator até a próxima mudança de seleção (ver close()).
    */
   static async sincronizarSelecao(token, controlled) {
-    const ator = token?.actor ?? null;
-    if (controlled && ator instanceof ShinobiActor) {
+    const ator = CombatHud.atorDoTokenValido(token) ?? token?.actor ?? null;
+    if (controlled && CombatHud.atorDoTokenValido(token)) {
       if (CombatHud.dispensadoPara === ator.id) return;
       if (CombatHud.instance?.actor?.uuid && CombatHud.instance.actor.uuid === ator.uuid) return;
       await CombatHud.show(ator, { token });
@@ -1213,7 +1225,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!CombatHud.instance) return;
       const atual = CombatHud.instance.actor;
       if (!atual || atual.id !== ator?.id) return;
-      const outro = (globalThis.canvas?.tokens?.controlled ?? []).find((t) => t?.actor instanceof ShinobiActor && t.actor.id !== ator.id);
+      const outro = (globalThis.canvas?.tokens?.controlled ?? []).find((t) => CombatHud.atorDoTokenValido(t) && t.actor.id !== ator.id);
       if (outro) {
         await CombatHud.show(outro.actor, { token: outro });
         return;
