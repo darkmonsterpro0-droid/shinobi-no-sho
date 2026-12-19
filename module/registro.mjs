@@ -65,9 +65,9 @@ export function validarRegistroAcoes(acoes = ACOES_CANONICAS) {
   return problemas;
 }
 
-/** Escape de texto do usuário p/ HTML (chat/card/diálogo). Nome de
- * ator/item é entrada do usuário: `<b>x</b>` nunca vira marcação.
- * Mesmo mapa de escaparHtmlChat (config.mjs); aqui p/ módulo puro. */
+/** Escape de texto do usuário p/ HTML (chat/card/diálogo) — o único
+ * do sistema; config/dialogo/automacao reusam daqui. Nome de
+ * ator/item é entrada do usuário: `<b>x</b>` nunca vira marcação. */
 export function escaparHtml(texto) {
   return String(texto ?? "").replace(/[&<>"']/g,
     (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));

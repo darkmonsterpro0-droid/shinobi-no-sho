@@ -85,12 +85,6 @@ export function ambienteJanela() {
   return { larguraViewport: vw, alturaViewport: vh, larguraBarraLateral: larguraBarraLateral() };
 }
 
-/** Clampa uma posição (parcial ou completa) à área útil atual. */
-export function clampPosicaoJanela(posicao = {}, ambiente = ambienteJanela()) {
-  if (!ambiente) return posicao;
-  return posicaoNaArea(posicao, areaUtilJanela(ambiente));
-}
-
 /** Janela minimizada/destacada não é clampada (vive em outra
  * janela do navegador ou só como barra; innerWidth não vale). */
 function janelaForaDoClamp(app) {

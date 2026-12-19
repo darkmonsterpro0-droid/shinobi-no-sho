@@ -53,6 +53,7 @@
 import { EFEITOS_HIJUTSU, EFEITOS_CLA } from "./efeitos-hijutsu.mjs";
 export { EFEITOS_HIJUTSU, EFEITOS_CLA };
 import { APTIDOES_COMPLETAS } from "./catalogo-aptidoes-completo.mjs";
+import { escaparHtml } from "./registro.mjs";
 export { APTIDOES_COMPLETAS };
 
 /**
@@ -810,10 +811,8 @@ export function danoComDureza(danoBase, dureza, { danoFixo = 0, ignorarDureza = 
   };
 }
 
-/** Escapa texto p/ HTML do chat (nomes de ator/arma são do usuário). */
-export function escaparHtmlChat(texto) {
-  return String(texto ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-}
+/** Escape HTML do chat = o único do sistema (registro.mjs). */
+export const escaparHtmlChat = escaparHtml;
 
 /**
  * v2.83.0 — Cartão de ataque no chat (pedido Ricardo: refazer as
@@ -7269,16 +7268,7 @@ export function deslocamentoMarionete(prestidigitacao) {
   return 10 + Math.ceil(Math.max(0, prestidigitacao ?? 0) / 2);
 }
 
-/**
- * Nível de Kurohigi do marionetista (H2 p. 96–97): 0 = sem a aptidão
- * (só Pequenas, 1 marionete); 1–4 = níveis da aptidão. Shirohigi
- * (H2 p. 97–98) e Akahigi (H2 p. 97–98) são aptidões à parte.
- * @returns {{nivel:number, shirohigi:boolean, akahigi:boolean}}
- */
-export function nivelKurohigiEfetivo(nivelKurohigi = 0, shirohigi = false, akahigi = false) {
-  return { nivel: Math.max(0, Math.min(4, nivelKurohigi ?? 0)), shirohigi: !!shirohigi, akahigi: !!akahigi };
-}
-
+// Kurohigi (H2 p. 96–97) nível 0–4; Shirohigi/Akahigi (H2 p. 97–98) à parte.
 /**
  * Quantas marionetes podem ser controladas ao mesmo tempo (H2 p. 86,
  * 96–98): sem Kurohigi, 1; Kurohigi Nv 2: 2; Nv 3: 3; Nv 4: 4;
@@ -7481,11 +7471,6 @@ export const REGRAS_OPCIONAIS = [
   { id: "pontosKamiArte", nome: "Pontos Kami = 3 × Arte (variante)", fonte: "H1 p. 57–61", descricao: "Variante opcional do Kamijutsu: Pontos Kami = 3 × Arte em vez de 3 × Espírito. O padrão do sistema é 3 × Espírito." },
   { id: "poderesBijuu", nome: "Poderes das Bijuus para não-Jinchuurikis", fonte: "GAS p. 99–108", descricao: "Regra opcional: personagens não Jinchuurikis podem comprar os 5 poderes das Bijuus (Aoi Katon, Sanbi Suiton, Yonbi Youton, Gobi Futton, Rokubi Suiton), com acesso às aptidões do Tensai (Genialidade). Desligado por padrão." }
 ];
-
-/** Busca uma regra opcional pelo id (ou null). */
-export function regraOpcionalPorId(id) {
-  return REGRAS_OPCIONAIS.find((r) => r.id === id) ?? null;
-}
 
 /** Opções válidas de pontos de poder por NC (2 = padrão, LB p. 31). */
 export const PONTOS_PODER_POR_NC_OPCOES = [2, 3, 4];

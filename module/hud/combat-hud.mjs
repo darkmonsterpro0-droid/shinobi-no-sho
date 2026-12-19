@@ -677,7 +677,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const apres = this._apresentacaoAtual();
     const recolhidas = new Set(apres.recolhidas);
     const abertas = new Set(apres.abertas);
-    el.classList.remove("hud-compacto");
     const loc = (k, padrao) => { const v = game.i18n?.localize?.(k); return v && v !== k ? v : padrao; };
     for (const secao of el.querySelectorAll("section")) {
       if (secao.classList.contains("window-content")) continue;

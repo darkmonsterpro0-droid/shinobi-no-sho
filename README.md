@@ -1,5 +1,33 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.9.3 — refino de código (publicado)
+
+- Ponytail full, sem mudar comportamento/regra/UI: auditoria de
+  duplicação, código morto e CSS legado.
+- CSS: 62 blocos mortos fora (227 linhas) — gaveta de condições,
+  chips/listas de condição antigos, barras/seletor do HUD antigo,
+  modo hud-compacto, recursos texto/linha/ajuste, acoes-turno e
+  poder-efeito-* do diálogo antigo; nenhum seletor vivo removido
+  (conferido classe a classe contra o backup). Classes dinâmicas
+  (pre-ok/pre-falta, carimbo-nc-digito-*, icones/condicoes/<id>.svg)
+  e do núcleo do Foundry mantidas.
+- JS: 3 funções órfãs fora (clampPosicaoJanela,
+  nivelKurohigiEfetivo, regraOpcionalPorId — sem chamador no
+  sistema, testes ou docs); escape HTML unificado em
+  registro.mjs (config.escaparHtmlChat e o diálogo de uso de
+  poder reusam; o diálogo ganha o escape de apóstrofo, render
+  igual); classList.remove("hud-compacto") morto fora do HUD.
+- Mantidos de propósito: exports documentados/testados sem uso
+  interno (RECURSOS, ACTOR_TYPES, ITEM_TYPES, SUBTIPOS_ITEM,
+  ORCAMENTO_HUD etc. — superfície pública/macro) e assets
+  nuvem-ornamento/rodape/hachimon-tonkou (histórico/compêndio).
+- Testes antes/depois: core 9/9, motor 15/15, build 9/9,
+  test-v3920-hud 29/29, sintaxe de todos os módulos ok;
+  test-v3930-refino 4/4 (falhava antes). Screenshot novo da
+  prévia conferido, visual igual.
+- TODO: reteste ao vivo no Foundry. Próximo sugerido: teste
+  ao vivo das 7 cartas.
+
 ## v3.9.2 — correções do print v3.9.1 (publicado)
 
 - Carta Padrão: 2º item cortado na horizontal — causa eram as

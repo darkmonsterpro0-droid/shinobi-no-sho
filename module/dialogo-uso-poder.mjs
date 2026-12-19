@@ -11,10 +11,7 @@
  * ---------------------------------------------------------------------------
  */
 
-function escaparHtml(texto) {
-  return String(texto ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;")
-    .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
-}
+import { escaparHtml } from "./registro.mjs";
 
 /**
  * Abre o diálogo e retorna o nível usado escolhido (preso a
