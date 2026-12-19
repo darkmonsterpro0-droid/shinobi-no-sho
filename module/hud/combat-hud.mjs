@@ -925,12 +925,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * carta minimizada lembrada não deixa a primeira abertura
    * colapsada (2 cliques p/ fechar a faixa, teste v3.8.3). */
   async _garantirCartaAbertaHud() {
-    if (this._abaHud) return false;
-    this._abaHud = "padrao";
     const base = this._apresentacaoAtual();
-    if (base.cartasMinimizadas.includes("padrao")) {
+    if (this._abaHud && !base.cartasMinimizadas.includes(this._abaHud)) return false;
+    this._abaHud = this._abaHud ?? "padrao";
+    if (base.cartasMinimizadas.includes(this._abaHud)) {
       await CombatHud.salvarApresentacaoHud(this.actor, { ...base,
-        cartasMinimizadas: base.cartasMinimizadas.filter((c) => c !== "padrao") });
+        cartasMinimizadas: base.cartasMinimizadas.filter((c) => c !== this._abaHud) });
     }
     return true;
   }
@@ -1037,7 +1037,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * vira aviso visível e o toggle volta a desligado.
    */
   static async alternarPeloControleCena(ativo) {
-    const querAbrir = !CombatHud.instance?.rendered;
+    const querAbrir = !CombatHud.instance?.rendered || !CombatHud.instance?._abaHud;
     if (!querAbrir) {
       if (CombatHud.instance) await CombatHud.instance.close();
       else CombatHud._sincronizarControleCena(false);
@@ -1046,6 +1046,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const token = (globalThis.canvas?.tokens?.controlled ?? [])
       .find((t) => CombatHud.atorDoTokenValido(t)) ?? null;
     if (!token) {
+      if (CombatHud.instance?.rendered) { await CombatHud.instance.close(); return false; }
       ui.notifications?.warn(game.i18n?.localize?.("SHINOBI.Hud.ControleCenaSemToken")
         ?? "Selecione um token para abrir o HUD de Combate.");
       CombatHud._sincronizarControleCena(false);
@@ -1762,6 +1763,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       [/aptidao|dominio|combo/i, "hud-ic-aptidao"]
     ];
     for (const b of el.querySelectorAll("button[data-action]")) {
+      if (["subAbaModos", "subAbaEquipamentos"].includes(b.dataset.action)) continue;
       if (b.classList.contains("hud-condicao-tile")) continue;
       if (b.closest?.(".hud-recursos")) continue;
       // v3.3.0 — ícone pelo dataset estruturado/ação, nunca pelo texto.
@@ -2527,7 +2529,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       : divisao === "poder" && !painel.querySelector(".hud-poder-origem")
         ? "Nenhum poder comprado neste personagem."
         : `Nenhuma ação de ${nomes[filtro] ?? ""} nesta vista${this.actor?.items?.size ? "" : " — personagem sem itens comprados"}.`;
-    vazio.hidden = !filtro || algum;
+    vazio.hidden = !filtro || algum
+      || (filtro === "modos" && !!painel.querySelector(".hud-modos"));
   }
 
   /** Subaba ativa de Modos: só o grupo dela aparece. */

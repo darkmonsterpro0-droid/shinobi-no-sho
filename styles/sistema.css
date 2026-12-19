@@ -6689,3 +6689,24 @@
 .shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button::before{content:none!important}
 .shinobi-no-sho.combat-hud .hud-condicao-mini .hud-condicao-acumulos{right:0;bottom:0}
 .shinobi-no-sho.combat-hud .hud-condicao-mini .hud-condicao-turnos{left:0;bottom:0}
+
+/* v3.8.6 — correções do teste ao vivo v3.8.5 + print Ricardo.
+   Sem fundo atrás (só carta+abas igual protótipo): fundos bege
+   herdados do layout compacto (raiz/janela/painel) desligados no
+   fichário; a carta é o bege translúcido do protótipo, justa ao
+   conteúdo (sem painel vazio) e o conteúdo começa no topo.
+   Minimizada mostra nome + ＋ (print: "Padrão ＋"), aberta nome
+   −, largura suficiente sem truncar em todas as cartas. */
+.shinobi-no-sho.combat-hud.hud-fichario.application{background:transparent!important;border:0!important;box-shadow:none!important}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content{background:transparent!important;border:0!important;box-shadow:none!important}
+.shinobi-no-sho.combat-hud .hud-fichario{background:transparent}
+.shinobi-no-sho.combat-hud .hud-fichario .hud-painel-rolavel{background:transparent;border:0;box-shadow:none;padding:0}
+.shinobi-no-sho.combat-hud .hud-carta{flex:0 1 auto;height:auto;max-height:292px;background:linear-gradient(180deg,rgba(247,234,208,.95),rgba(232,210,160,.95))}
+.shinobi-no-sho.combat-hud .hud-carta-corpo{justify-content:flex-start}
+.shinobi-no-sho.combat-hud .hud-fichario-abas{overflow-x:auto}
+.shinobi-no-sho.combat-hud .hud-fichario-aba.min{flex:1 1 auto;min-width:max-content;border-style:dashed}
+.shinobi-no-sho.combat-hud .hud-fichario-aba.min .hud-carta-nome{display:inline;overflow:visible;text-overflow:clip}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button{color:#2b1a0e;background:linear-gradient(180deg,#fbf3dd,#ead9b8)}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button.on,
+.shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button[aria-selected="true"]{color:#ffe9b8;background:linear-gradient(150deg,#b33a26,#701f12 75%)}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-basicas>button{display:flex;white-space:normal;height:auto;min-height:38px;max-height:none}

@@ -1,5 +1,23 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.8.6 — correções do teste ao vivo v3.8.5 (publicado)
+
+- Sem fundo atrás do fichário (só carta + abas, igual ao
+  protótipo): fundos bege herdados do layout compacto
+  desligados; carta translúcida e justa ao conteúdo, conteúdo
+  no topo, sem área vazia acima das seções.
+- Primeira ativação com HUD renderizado sem carta aberta abre
+  o painel (não alterna para fechar); abrir garante carta
+  aberta mesmo com minimizada lembrada.
+- Posição reserva a hotbar do núcleo (não sobrepõe).
+- Aba minimizada mostra nome + ＋ sem truncar em todas as
+  cartas (print Ricardo); aberta segue nome −.
+- Modos: texto de vazio não contradiz os botões básicos
+  visíveis; subabas sem ícone engolindo o rótulo.
+- Paleta de condições do Token HUD (ícones pequenos, sem
+  rótulo) é do núcleo: registramos nome/ícone por condição,
+  sem seletor nosso sobre a paleta.
+
 ## v3.8.5 — correções do teste ao vivo v3.8.4 (publicado)
 
 - Recolher/expandir a sidebar recentraliza de verdade: o rAF

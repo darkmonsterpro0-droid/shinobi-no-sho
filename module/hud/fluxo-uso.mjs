@@ -134,11 +134,12 @@ export const SUBABAS_CARTA_HUD = Object.freeze({
  * setPosition do ApplicationV2 positioned — nunca CSS na raiz. */
 export function posicaoFicharioHud(area = {}) {
   const width = Math.max(1, Math.min(780, Number(area.width) || 780));
-  const height = Math.max(1, Math.min(340, Number(area.height) || 340));
+  const height = Math.max(1, Math.min(340, (Number(area.height) || 340) - 76));
   const left = (Number(area.left) || 0)
     + Math.max(0, Math.round(((Number(area.width) || width) - width) / 2));
+  // Reserva 76px p/ a hotbar do núcleo embaixo (não sobrepõe).
   const top = Math.max(Number(area.top) || 0,
-    (Number(area.bottom) || height) - height);
+    (Number(area.bottom) || height) - height - 76);
   return { left, top, width, height };
 }
 
