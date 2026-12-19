@@ -2314,7 +2314,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       aba.setAttribute("aria-label", rotulo);
       aba.title = rotulo;
       const sinal = aba.querySelector(".hud-fichario-sinal");
-      if (sinal) sinal.textContent = min ? "＋" : on ? "−" : "";
+      if (sinal) sinal.textContent = on ? "−" : "＋";
       aba.tabIndex = on || (!aberta && c.id === "padrao") ? 0 : -1;
     }
     const recursos = el.querySelector(".hud-recursos");

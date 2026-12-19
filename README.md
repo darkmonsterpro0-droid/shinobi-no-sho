@@ -1,5 +1,21 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.9.0 — novo design do HUD (publicado)
+
+- Barra de abas pergaminho igual à imagem de Ricardo: rolo
+  com corda vermelha à esquerda (foto derivada), faixa
+  verde-oliva com losangos e ponta, botões-placa bege
+  Personagem/Padrão/Movimento/Parcial/Completa/
+  Equipamentos/Modos; minimizada nome ＋, aberta nome −.
+- Carta pergaminho bege de bordas vermelhas com nuvens
+  vermelhas nos cantos (fotos derivadas das imagens, sem
+  texto baked) em todas as cartas; sem fundo atrás, carta
+  justa ao conteúdo, hotbar livre.
+- Personagem igual à imagem: NC, VIT verde, Chakra azul,
+  FOR/DES/AGI/PER/INT/VIG/ESP, Carisma/Manipulação,
+  Deslocamento e olho/AdO, sem perder recursos extras,
+  condições, defesas e perícias existentes.
+
 ## v3.8.6 — correções do teste ao vivo v3.8.5 (publicado)
 
 - Sem fundo atrás do fichário (só carta + abas, igual ao

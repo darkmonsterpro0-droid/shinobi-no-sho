@@ -6710,3 +6710,86 @@
 .shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button.on,
 .shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button[aria-selected="true"]{color:#ffe9b8;background:linear-gradient(150deg,#b33a26,#701f12 75%)}
 .shinobi-no-sho.combat-hud.hud-fichario .hud-basicas>button{display:flex;white-space:normal;height:auto;min-height:38px;max-height:none}
+
+/* v3.9.0 — novo design Ricardo (imagens 2026-12-18): barra
+   pergaminho (rolo foto à esquerda, faixa verde-oliva com
+   losangos, botões-placa bege) + carta pergaminho bege de
+   bordas vermelhas com nuvens vermelhas nos cantos (fotos
+   derivadas das imagens, sem texto baked). Botões/carta HTML
+   acessível; minimizada nome ＋, aberta nome −; sem fundo
+   atrás, carta justa, hotbar livre. Todas as cartas iguais. */
+.shinobi-no-sho.combat-hud .hud-carta{
+  position:relative;max-height:348px;border:3px solid #8f1d12;border-radius:16px;
+  background:
+    url("../assets/design/hud-nuvem-tl.webp") left -6px top -8px/140px auto no-repeat,
+    url("../assets/design/hud-nuvem-tr.webp") right -6px top -8px/140px auto no-repeat,
+    url("../assets/design/hud-nuvem-bl.webp") left -6px bottom -6px/120px auto no-repeat,
+    url("../assets/design/hud-nuvem-br.webp") right -6px bottom -6px/100px auto no-repeat,
+    linear-gradient(180deg,#f8ecd2,#eed9ae);
+  box-shadow:inset 0 0 0 2px #d94f30,0 10px 24px rgba(0,0,0,.45)}
+.shinobi-no-sho.combat-hud .hud-carta-cabecalho{
+  background:transparent;border-bottom:2px solid #b33a26;color:#3a2410;
+  text-shadow:none;padding:8px 16px 4px}
+.shinobi-no-sho.combat-hud .hud-carta-titulo::before{
+  background:#1c1c22;color:#f3e5c8;border:2px solid #b33a26}
+.shinobi-no-sho.combat-hud .hud-carta-corpo{padding:6px 14px 12px}
+/* Barra pergaminho das abas */
+.shinobi-no-sho.combat-hud .hud-fichario-abas{
+  position:relative;height:58px;align-items:center;gap:6px;
+  padding:0 26px 0 64px;margin-top:4px;
+  background:
+    radial-gradient(circle at 50% 7px,#e8dcc0 3px,transparent 4px) 0 0/72px 14px repeat-x,
+    radial-gradient(circle at 50% calc(100% - 7px),#e8dcc0 3px,transparent 4px) 0 100%/72px 14px repeat-x,
+    linear-gradient(180deg,#4c4a22 0 13px,#f1e3c2 13px calc(100% - 13px),#4c4a22 calc(100% - 13px));
+  border:2px solid #2e2c14;overflow:visible}
+.shinobi-no-sho.combat-hud .hud-fichario-abas::before{
+  content:"";position:absolute;left:2px;top:50%;width:52px;height:118px;z-index:2;
+  transform:translateY(-50%);pointer-events:none;
+  background:url("../assets/design/hud-rolo.webp") center/contain no-repeat}
+.shinobi-no-sho.combat-hud .hud-fichario-aba{
+  height:34px;margin-top:0;color:#2b1a0e;text-shadow:none;
+  font-family:"Caveat Brush",cursive;font-size:15px;letter-spacing:.02em;
+  background:linear-gradient(180deg,#fbf0d4,#ecd9ae);
+  border:2px solid #7a4a1e;border-radius:4px;
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
+.shinobi-no-sho.combat-hud .hud-fichario-aba::before{content:"◆";font-size:7px;color:#7a4a1e}
+/* Ricardo 2026-12-18: nenhuma diferença visual entre abas;
+   só o sinal muda (fechada nome ＋, aberta nome −). */
+.shinobi-no-sho.combat-hud .hud-fichario-aba.on,
+.shinobi-no-sho.combat-hud .hud-fichario-aba.min{
+  height:34px;margin-top:0;opacity:1;border-style:solid;
+  background:linear-gradient(180deg,#fbf0d4,#ecd9ae);box-shadow:none}
+/* Personagem igual à imagem: NC, VIT verde/Chakra azul,
+   atributos, sociais, deslocamento + olho/AdO. */
+.shinobi-no-sho.combat-hud.hud-fichario .hud-topo{
+  background:linear-gradient(180deg,#fbf0d4,#f0dcb2);
+  border:2px solid #3a2410;border-radius:12px;padding:4px 12px 4px 4px}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-retrato{
+  border-radius:50%;border:3px solid #b33a26;background:#1c1c22}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-recurso-numero{
+  border:2px solid #3a2410;border-radius:12px;
+  background:linear-gradient(180deg,#fbf0d4,#f0dcb2);font-size:14px;padding:6px 10px}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-recurso-numero strong{font-size:22px}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-recurso-numero.vit strong{color:#1d8a1d}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-recurso-numero.chakra strong{color:#1663c7}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-recurso-numero::before{
+  background:#1c1c22;color:#fbf0d4;border-radius:8px;width:30px;height:30px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-atributo-chip{
+  border:2px solid #3a2410;border-radius:10px;font-weight:800;
+  background:linear-gradient(180deg,#fbf0d4,#f0dcb2);color:#2b1a0e;padding:6px 2px}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-status-info{
+  border:2px solid #3a2410;border-radius:12px;
+  background:linear-gradient(180deg,#fbf0d4,#f0dcb2);
+  padding:4px 8px 4px 14px;align-items:center;justify-content:space-between}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-status-info .hud-chip-info{
+  border:0;background:none;font-weight:800;font-size:14px}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-oportunos-mini{
+  display:flex;align-items:center;gap:8px;font-size:22px}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-oportunos-mini::before{
+  content:"";width:40px;height:40px;border-radius:50%;flex:none;
+  border:2px solid #b33a26;
+  background:url("../assets/design/hud-olho.webp") center/cover no-repeat #1c1c22}
+/* Tiles/subabas das demais cartas no mesmo pergaminho */
+.shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button{
+  border:2px solid #7a4a1e;border-radius:4px;
+  clip-path:polygon(8px 0,calc(100% - 8px) 0,100% 8px,100% calc(100% - 8px),calc(100% - 8px) 100%,8px 100%,0 calc(100% - 8px),0 8px)}
