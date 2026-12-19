@@ -6523,7 +6523,7 @@
    prototipo-hud-handlebars/REFINO.md ciclos 9-12) implementado
    substituindo as camadas legadas v3.8.x/v3.9.0 — não empilhar.
    Método: placa border-image 9-slice recorte real; ornamento que
-   não escala em foto com alfa (rolo/seta/nuvens/ícones); caixa
+   não escala em foto com alfa (rolo/seta/ícones); caixa
    interna simples em CSS puro (9-slice ali gerava artefato).
    Sem fundo atrás: só carta + barra sobre a cena, hotbar livre.
    Nenhuma position/width na raiz ApplicationV2 (regra v2.44.3):
@@ -6544,46 +6544,35 @@
   position:relative;display:flex;flex-direction:column;align-items:stretch;
   justify-content:flex-end;width:880px;flex:none;margin:0 auto;
   zoom:min(1,calc(100cqw/880px))}
-/* Rolo com corda/borlas: foto fora da barra, sobre a carta */
+/* Rolo com corda/borlas: foto sobre a barra (v3.9.2, print
+   Ricardo: solto à esquerda). A faixa estende o clip até 46px,
+   por baixo do rolo (20..84px), ligando os dois sem cobrir a
+   placa Personagem (padding-left 90px). */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario::before{
-  content:"";position:absolute;left:-4px;bottom:-40px;width:82px;height:169px;
+  content:"";position:absolute;left:20px;bottom:-24px;width:64px;height:124px;
   z-index:5;pointer-events:none;
   background:url("../assets/design/hud-rolo.webp") center/contain no-repeat}
-/* Carta pergaminho: borda vermelha, nuvens foto para fora */
+/* Carta pergaminho sem nuvens (Ricardo 2026-12-19 13:26):
+   moldura vermelha contínua em CSS puro, uma peça só com a
+   carta — sem foto de canto nem camada sobre camada. */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta{
   position:relative;z-index:1;align-self:center;width:min(700px,100%);
-  min-height:300px;max-height:346px;padding:22px 28px 20px;
+  min-height:300px;max-height:346px;padding:18px 22px 20px;
   display:flex;flex-direction:column;pointer-events:auto;box-sizing:border-box;
-  border:3px solid #1d1208;border-radius:24px;
-  background:linear-gradient(180deg,#f8e8c6,#f3dcab 55%,#eed09a);
-  box-shadow:inset 0 0 0 5px #c1271b,inset 0 0 0 8px #f0d49c,
-    inset 0 0 0 11px #8c1d12,0 14px 30px rgba(0,0,0,.5)}
+  border:3px solid #241708;border-radius:18px;
+  background:linear-gradient(180deg,#f7e7c3,#eed9ae);
+  box-shadow:inset 0 0 0 4px #a31f14,0 14px 18px rgba(0,0,0,.45)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[hidden]{display:none}
-/* Nuvem inteira majoritariamente fora, detalhe da borda: pseudo
-   maior que a carta, só a cauda cruza a moldura, atrás do
-   conteúdo. Carta 700 nos 880 = respiro lateral p/ não clipar. */
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta::before,
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta::after{
-  content:"";position:absolute;inset:-58px -95px -30px;z-index:1;
-  pointer-events:none;background-repeat:no-repeat}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta::before{
-  background-image:url("../assets/design/hud-nuvem-tl.webp"),
-    url("../assets/design/hud-nuvem-br.webp");
-  background-position:left top,right bottom;background-size:240px auto,180px auto}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta::after{
-  background-image:url("../assets/design/hud-nuvem-tr.webp"),
-    url("../assets/design/hud-nuvem-bl.webp");
-  background-position:right top,left bottom;background-size:240px auto,180px auto}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-cabecalho{
-  position:relative;z-index:2;text-align:center;padding:2px 150px 8px;flex:none}
+  position:relative;z-index:2;text-align:center;padding:2px 16px 8px;flex:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-carta-cabecalho{
   display:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-titulo{
   font-family:"Caveat Brush",cursive;font-size:24px;color:#3a2410}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo{
   position:relative;z-index:2;display:flex;flex-direction:column;gap:7px;
-  flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;
-  scrollbar-width:none}
+  flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
+  overscroll-behavior:contain;scrollbar-width:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo::-webkit-scrollbar{display:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo>*{flex:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-vazio{
@@ -6693,7 +6682,20 @@
   position:static;background:none;color:#3a2410}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-painel-rolavel button{
   color:#2b1a0e;background:linear-gradient(180deg,#fbf0d4,#eed9ae);
-  border:2px solid #7a4a1e;border-radius:8px;box-shadow:inset 0 0 0 1px #d9b45c}
+  border:2px solid #7a4a1e;border-radius:8px;box-shadow:inset 0 0 0 1px #d9b45c;
+  min-width:0;max-width:100%}
+/* v3.9.2 (print Ricardo): grades legadas tinham coluna de 32px da
+   estrela de favorito removida — 2º item caía nela e cortava.
+   No fichário toda grade de itens é coluna igual minmax(0,1fr):
+   cabe ou quebra linha, nunca corta na horizontal. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-basicas,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-ataques-grade{
+  display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;width:100%}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade{
+  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-basicas>button,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade>button{
+  min-width:0;max-width:100%;white-space:normal;overflow-wrap:anywhere}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-painel-rolavel button[aria-pressed="true"]{
   color:#ffe9b8;background:linear-gradient(150deg,#b33a26,#701f12 75%)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-painel-rolavel .hud-secao-alternar,
@@ -6703,31 +6705,43 @@
   color:inherit;font-size:12px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-secao-alternar::before,
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-grupo-alternar::before{content:none}
-/* Barra pergaminho: faixa losangos + seta, placas 9-slice iguais */
+/* Barra pergaminho vetorial (Ricardo 13:39: botões raster em
+   9-slice estavam pixelados/manchados). Placa = clip-path
+   chanfrado + camadas CSS; faixa/seta = SVG. Escala limpa em
+   qualquer zoom, sem asset raster. Rolo segue foto (qualidade ok). */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas{
   position:relative;height:78px;margin-top:14px;display:flex;align-items:center;
-  gap:6px;padding:0 42px 0 90px;pointer-events:auto;box-sizing:border-box;
-  background:url("../assets/design/hud-barra-faixa.webp") 89px center/108.6px 78px repeat-x;
-  clip-path:polygon(78px 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,78px 100%)}
+  gap:6px;padding:0 52px 0 90px;pointer-events:auto;box-sizing:border-box;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='106.286' height='78' viewBox='0 0 106.286 78'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2360662f'/%3E%3Cstop offset='.5' stop-color='%23474b22'/%3E%3Cstop offset='1' stop-color='%233a3e1c'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2e3ba'/%3E%3Cstop offset='1' stop-color='%23e2cb96'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='106.286' height='78' fill='url(%23o)'/%3E%3Crect y='15' width='106.286' height='48' fill='url(%23b)'/%3E%3Crect y='13.5' width='106.286' height='1.6' fill='%23c39a45'/%3E%3Crect y='63' width='106.286' height='1.6' fill='%23c39a45'/%3E%3Cg fill='%23f4e7c0' stroke='%232c2a12' stroke-width='.7'%3E%3Cpath d='M53.143 2.5 58 7.5 53.143 12.5 48.286 7.5Z'/%3E%3Cpath d='M53.143 65.5 58 70.5 53.143 75.5 48.286 70.5Z'/%3E%3C/g%3E%3C/svg%3E") 87px center/106.286px 78px repeat-x;
+  clip-path:polygon(46px 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,46px 100%)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas::after{
-  content:"";position:absolute;right:0;top:50%;width:40px;height:78px;
-  transform:translateY(-50%);pointer-events:none;
-  background:url("../assets/design/hud-barra-seta.webp") center/100% 100% no-repeat}
+  content:"";position:absolute;right:0;top:0;width:40px;height:78px;
+  pointer-events:none;
+  background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='78' viewBox='0 0 40 78'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2360662f'/%3E%3Cstop offset='1' stop-color='%233a3e1c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0h13l27 39-27 39H0Z' fill='url(%23o)'/%3E%3Cpath d='M0 15h13l16 24-16 24H0Z' fill='%23ecd9a9'/%3E%3Cpath d='M13 0l27 39-27 39' fill='none' stroke='%23c39a45' stroke-width='2.4'/%3E%3Cpath d='M13 15l16 24-16 24' fill='none' stroke='%23a97f33' stroke-width='1.4'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba{
-  flex:1 1 0;min-width:0;height:46px;margin:0;padding:0 2px;cursor:pointer;
-  user-select:none;display:flex;align-items:center;justify-content:center;gap:3px;
-  border:12px solid transparent;background:transparent;box-shadow:none;
-  border-image:url("../assets/design/hud-placa-9slice.webp") 30 38 fill / 12px stretch;
-  font-family:"Caveat Brush",cursive;font-size:15.2px;font-weight:400;letter-spacing:-.03em;
-  color:#241708;white-space:nowrap}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba::before{content:none}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover{filter:brightness(1.05)}
+  position:relative;isolation:isolate;flex:1 1 0;min-width:0;height:46px;
+  margin:0;padding:0 4px;cursor:pointer;user-select:none;
+  display:flex;align-items:center;justify-content:center;gap:4px;
+  border:0;box-shadow:none;
+  /* Camada externa = borda marrom; ::before = miolo pergaminho
+     com fio dourado, recortado no chanfro interno. */
+  background:linear-gradient(180deg,#6b421c,#40260e);
+  clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
+  font-family:"Caveat Brush",cursive;font-size:15px;font-weight:400;
+  letter-spacing:0;color:#241708;white-space:nowrap}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba::before{
+  content:"";position:absolute;inset:1.5px;z-index:-1;
+  background:linear-gradient(180deg,#f8ecc9,#efdcab 55%,#e7cf98);
+  box-shadow:inset 0 0 0 1px #c39a45,inset 0 1px 0 #fffdf4;
+  clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover{filter:brightness(1.04)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible{
-  outline:3px solid #e3c878;outline-offset:1px}
+  outline:none;filter:drop-shadow(0 0 3px #e3c878) drop-shadow(0 0 1px #e3c878)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-nome{
   min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-sinal{
-  font-family:"Titillium Web",sans-serif;font-weight:900;font-size:15px;flex:none}
+  font-family:inherit;font-weight:400;font-size:17px;line-height:1;flex:none;
+  transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){
   .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta,
   .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba{transition:none;animation:none}

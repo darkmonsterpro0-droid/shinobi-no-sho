@@ -1,5 +1,50 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.9.2 — correções do print v3.9.1 (publicado)
+
+- Carta Padrão: 2º item cortado na horizontal — causa eram as
+  grades legadas com coluna de 32px da estrela de favorito
+  removida, sem reset no fichário. Ataques/básicas em 2 colunas
+  e rolagens em 3, todas minmax(0,1fr); corpo da carta com
+  overflow-x hidden: conteúdo cabe ou rola na vertical.
+- Nuvens retiradas (Ricardo 13:26): carta pergaminho com
+  moldura vermelha contínua em CSS puro, sem foto de nuvem/
+  canto nem camada sobre camada; asset da moldura deletado.
+  Barra e rolo mantidos.
+- Rolo ligado à barra: faixa estende o clip até 46px por
+  baixo do rolo, sem cobrir a placa Personagem.
+- Um check só na subaba ativa: a prévia trazia "Ataque ✓" no
+  texto somado ao ✓ do CSS ::after; rótulo volta a "Ataque".
+- Aba "Equipamentos" inteira e sem pontinho depois do +/-:
+  o nome media 69px num espaço de 63px e o "s" cortava
+  (placa border 10px + fonte 14px); o pontinho era resto do
+  texto original da placa fora da área apagada do asset
+  9-slice (centro apagado até 20px, asset regenerado).
+- Barra (print ampliado 13:32): sinal +/- fino na fonte da
+  placa (grosso lia losango); placa com alfa fora do chanfro
+  (RGB quadrada costurava os vãos); faixa limpa de 1 losango
+  por placa, centrado (recorte trazia 2 desalinhados + resto
+  de texto); fragmentos da placa vizinha apagados do rolo
+  (pontinhos à esquerda de Personagem) e da seta; padding
+  direito 52px, seta livre da placa Modos.
+- Brechas dos cantos das placas (prints 13:34/13:37): o
+  fundo pergaminho em gradiente vazava quadrado além do
+  chanfro e a faixa bege atrás das placas costurava os vãos.
+  Asset da placa refeito opaco só dentro do chanfro (miolo
+  pergaminho + moldura, alfa geométrico fora), CSS sem fundo
+  e faixa toda oliva: vão entre placas mostra o oliva, canto
+  sem triângulo bege/verde nem quadrado bege.
+- Botões das abas reformulados (Ricardo 13:39, qualidade
+  feia): placa raster 9-slice deletada; placa vetorial em
+  CSS (clip-path chanfrado, borda marrom fina + fio dourado,
+  miolo pergaminho), faixa oliva/bege com losangos e seta em
+  SVG. Sem pixelado/manchas em qualquer zoom; assets
+  hud-placa-9slice/hud-barra-faixa/hud-barra-seta deletados.
+- Testes: test-v3920-hud (print replicado em
+  previa-hud-v3920.html/png, zoom dos cantos conferido).
+- TODO: reteste ao vivo.
+- Próximo sugerido: teste ao vivo das 7 cartas carregadas.
+
 ## v3.9.1 — protótipo HUD aprovado implementado (publicado)
 
 - Protótipo Handlebars aprovado por Ricardo (2026-12-19,
