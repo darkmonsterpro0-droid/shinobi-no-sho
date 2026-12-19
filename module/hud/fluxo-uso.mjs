@@ -128,13 +128,15 @@ export const SUBABAS_CARTA_HUD = Object.freeze({
   modos: Object.freeze(["manobra", "poder", "aptidao"])
 });
 
-/** v3.8.2 — Posição fixa do fichário igual ao protótipo: embaixo,
- * centrada na área útil (viewport sem sidebar, janela.mjs),
- * 780×340 justo (carta 292 + abas). Pura/testável; quem aplica é
- * setPosition do ApplicationV2 positioned — nunca CSS na raiz. */
+/** v3.9.1 — Posição fixa do fichário igual ao protótipo aprovado:
+ * embaixo, centrada na área útil (viewport sem sidebar,
+ * janela.mjs), 880×438 (carta 300 + barra 78 + respiros); área
+ * menor encolhe a janela e o CSS escala o fichário inteiro pela
+ * largura (100cqw). Pura/testável; quem aplica é setPosition do
+ * ApplicationV2 positioned — nunca CSS na raiz. */
 export function posicaoFicharioHud(area = {}) {
-  const width = Math.max(1, Math.min(780, Number(area.width) || 780));
-  const height = Math.max(1, Math.min(420, (Number(area.height) || 420) - 76));
+  const width = Math.max(1, Math.min(880, Number(area.width) || 880));
+  const height = Math.max(1, Math.min(438, (Number(area.height) || 438) - 76));
   const left = (Number(area.left) || 0)
     + Math.max(0, Math.round(((Number(area.width) || width) - width) / 2));
   // Reserva 76px p/ a hotbar do núcleo embaixo (não sobrepõe).

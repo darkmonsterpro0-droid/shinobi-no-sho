@@ -2,14 +2,14 @@
 <section class="hud-recursos" aria-label="{{localize "SHINOBI.Recursos"}}">
   {{#if actor}}
     <div class="hud-topo">
-      {{#if actor.img}}<img class="hud-retrato" src="{{actor.img}}" alt="">{{/if}}
+      {{#if actor.img}}<img class="hud-retrato" src="{{actor.img}}" alt="">{{else}}<img class="hud-icone-nc" src="systems/shinobi-no-sho/assets/design/hud-icone-nc.webp" alt="">{{/if}}
       <div class="hud-identidade"><h2 class="hud-nome">{{actor.name}}</h2>
       <small class="hud-subtitulo">{{#if system.identidade.patente}}{{system.identidade.patente}} · {{/if}}NC {{system.nivel}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}</small></div>
       <button type="button" class="hud-descansar" data-action="descansar" title="{{localize "SHINOBI.Descansar"}}" aria-label="{{localize "SHINOBI.Descansar"}}">☾</button>
     </div>
     <div class="hud-recursos-numeros" aria-label="Vitalidade e Chakra">
-      <span class="hud-recurso-numero vit" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">VIT <strong>{{system.recursos.vitalidade.value}}</strong>/{{system.recursos.vitalidade.max}}</span>
-      <span class="hud-recurso-numero chakra" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}">CHAKRA <strong>{{system.recursos.chakra.value}}</strong>/{{system.recursos.chakra.max}}</span>
+      <span class="hud-recurso-numero vit" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}"><img class="hud-icone-caixa" src="systems/shinobi-no-sho/assets/design/hud-icone-vit.webp" alt="">VIT <strong>{{system.recursos.vitalidade.value}}</strong>/{{system.recursos.vitalidade.max}}</span>
+      <span class="hud-recurso-numero chakra" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}"><img class="hud-icone-caixa" src="systems/shinobi-no-sho/assets/design/hud-icone-chakra.webp" alt="">CHAKRA <strong>{{system.recursos.chakra.value}}</strong>/{{system.recursos.chakra.max}}</span>
       {{#if system.recursos.absorcao.max}}<span class="hud-recurso-numero abs">ABS <strong>{{system.recursos.absorcao.value}}</strong>/{{system.recursos.absorcao.max}}</span>{{/if}}
     </div>
     <div class="hud-atributos" role="group" aria-label="{{localize "SHINOBI.Atributos"}}">
@@ -23,7 +23,7 @@
       {{!-- v2.94.2 — oportunos so icone+numero (pedido Ricardo:
       texto "Oportunos N/rodada" ocupava linha inteira por um
       numero); significado no title/aria, como as condicoes. --}}
-      <span class="hud-chip-info hud-oportunos-mini" data-hud-tipo="passiva" title="Ataques de oportunidade por rodada: {{ataquesOportunosHud}}" aria-label="Ataques de oportunidade por rodada: {{ataquesOportunosHud}}"><strong aria-hidden="true">{{ataquesOportunosHud}}</strong></span>
+      <span class="hud-chip-info hud-oportunos" data-hud-tipo="passiva" title="Ataques de oportunidade por rodada: {{ataquesOportunosHud}}" aria-label="Ataques de oportunidade por rodada: {{ataquesOportunosHud}}"><img src="systems/shinobi-no-sho/assets/design/hud-olho.webp" alt="" aria-hidden="true"><span class="hud-ado-numero" aria-hidden="true">{{ataquesOportunosHud}}</span></span>
     </div>
     {{!-- v3.5.0 — condições do jogador SÓ ícone informativo (Ricardo,
     2026-12-17): ativar/desativar manualmente só pelo Token HUD /

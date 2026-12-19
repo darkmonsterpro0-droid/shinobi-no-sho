@@ -156,7 +156,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static DEFAULT_OPTIONS = {
     id: "shinobi-combat-hud",
     classes: ["shinobi-no-sho", "combat-hud", "hud-layout-compacto", "hud-fichario"],
-    position: { width: 780, height: 340, top: 100, left: 100 },
+    position: { width: 880, height: 438, top: 100, left: 100 },
     window: { positioned: true, title: "SHINOBI.Hud.Titulo", resizable: false, minimizable: false },
     actions: {
       atacarCC: CombatHud.#onAtacarCC,
@@ -2314,7 +2314,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       aba.setAttribute("aria-label", rotulo);
       aba.title = rotulo;
       const sinal = aba.querySelector(".hud-fichario-sinal");
-      if (sinal) sinal.textContent = on ? "−" : "＋";
+      if (sinal) sinal.textContent = on ? "−" : "+";
       aba.tabIndex = on || (!aberta && c.id === "padrao") ? 0 : -1;
     }
     const recursos = el.querySelector(".hud-recursos");

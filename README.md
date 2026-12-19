@@ -1,5 +1,32 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.9.1 — protótipo HUD aprovado implementado (publicado)
+
+- Protótipo Handlebars aprovado por Ricardo (2026-12-19,
+  prototipo-hud-handlebars/REFINO.md ciclos 9-12) portado para o
+  sistema substituindo as camadas legadas v3.8.x/v3.9.0 do CSS
+  (507 linhas fora, bloco único), sem empilhar.
+- Barra pergaminho 880: rolo foto com corda/borlas fora do clip,
+  faixa real com losangos pintados, seta foto, 7 placas iguais
+  9-slice recorte real, fechada Nome +, aberta Nome −, sem
+  símbolo antes/sem encolher, Equipamentos inteiro.
+- Carta 700 bege quente, borda vermelha, nuvens foto inteiras
+  majoritariamente para fora dos 4 cantos (só a cauda cruza a
+  moldura), atrás do conteúdo.
+- Personagem real preservada: nome/NC, VIT verde/Chakra azul com
+  ícones foto, 7 atributos + Carisma/Manipulação clicáveis
+  (perícias/defesas nas vistas existentes), Deslocamento +
+  olho/AdO, recursos extras, condições só ícone, descanso.
+- Janela 880×438 centrada na área útil sem sidebar, escala
+  inteira pela largura (100cqw) em área menor, sem fundo atrás,
+  clique passa fora de carta/barra, hotbar livre (reserva 76px).
+- Testes: test-v3910-hud 52/52 (reprodução 25/52 antes), core
+  9/9, motor 15/15, build 9/9; prévia previa-hud-v3910.html/png.
+- TODO: reteste ao vivo no Foundry (janela real, sidebar,
+  personagem carregado nas 7 cartas).
+- Próximo sugerido: teste ao vivo das 7 cartas e corrigir o
+  que aparecer.
+
 ## v3.9.0 — novo design do HUD (publicado)
 
 - Barra de abas pergaminho igual à imagem de Ricardo: rolo
