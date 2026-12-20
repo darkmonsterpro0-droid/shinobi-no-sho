@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Shinobi no Sho para Foundry VTT v14: ficha de shinobi, HUD de combate compacto, automacao generica de aptidoes, poderes, hijutsus e clas dos quatro livros. Requer o modulo Shinobi no Sho - Compendio. Idioma: pt-BR; en e fallback com texto em portugues (sem traducao). Changelog no README do repositorio.",
+  "description": "Shinobi no Sho para Foundry VTT v14: ficha de shinobi, HUD de combate compacto, automação de aptidões, poderes, hijutsus e clãs dos quatro livros. Requer o módulo Shinobi no Sho — Compêndio (obrigatório). Idioma: pt-BR; en parcial (rótulos localizados; textos de regra e chat em pt-BR).",
   "documentTypes": {
     "Actor": {
       "invocacao": {
@@ -47,7 +47,7 @@
       }
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.76.0/shinobi-no-sho-v3.76.0.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.73/shinobi-no-sho-v3.77.73.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -98,11 +98,11 @@
     "units": "m"
   },
   "id": "shinobi-no-sho",
-  "initiative": "1d8 + @atributos.agi.valor + @pericias.prontidao.valor",
+  "initiative": "1d8 + @derivados.iniciativaBonus",
   "languages": [
     {
       "lang": "en",
-      "name": "English (fallback — texto em português, sem tradução)",
+      "name": "English",
       "path": "lang/en.json"
     },
     {
@@ -118,7 +118,7 @@
       {
         "compatibility": {
           "minimum": "1.8.0",
-          "verified": "1.8.5"
+          "verified": "1.8.10"
         },
         "id": "shinobi-no-sho-compendium",
         "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
@@ -133,5 +133,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "3.76.0"
+  "version": "3.77.73"
 }

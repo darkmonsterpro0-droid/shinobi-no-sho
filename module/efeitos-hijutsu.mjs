@@ -1883,7 +1883,7 @@ export const EFEITOS_HIJUTSU = {
       "nome": "Kajousatsu (Assassinato de Vapor Extremo)",
       "nivel": 3,
       "acao": "Completa",
-      "custoChakra": 1,
+      "custoChakra": null,
       "custoVitalidade": null,
       "custosPk": null,
       "descricao": "Efeito de Shakuton. Cria uma esfera de 0,5m de diâmetro de puro calor (1 quadrado no grid) em local visível no alcance, com Dureza Imaginária comum do poder; custa 1 de chakra por nível usado do poder. A esfera permanece enquanto o usuário mantiver concentração (máximo 4 turnos); para atacar, cria-a na posição de um inimigo ou move-a após a criação — o alvo testa CD contra a defesa e, se bem-sucedido, pode dar um Passo como ação livre para sair do local; se não, recebe dano comum do poder. Só é possível mover a esfera a partir do segundo turno, gastando a ação padrão para manter a concentração. Se no início do turno do usuário houver alguém no local da esfera, ele recebe dano imediatamente, sem defesa (2d8 para o grau de dano se algo se mover para o local). A esfera só pode ser bloqueada por arma especial capaz de bloquear técnicas (como a Samehada) ou arma energizada por Suiton. Uso defensivo: ao ser alvo (ou um aliado no alcance) de um ataque, pode usar ação de movimento para 'Defender com Técnica' com precisão de CD no lugar de LM, reduzindo o dano pela Dureza Imaginária da esfera. Nv 6: cria e move esferas em quantidade igual à metade do nível do poder usado e a concentração máxima sobe para 5 turnos (danos não somados em criatura Grande ou maior, mas +1 de dano base por esfera). Nv 9: concentração máxima de 6 turnos e duração Sustentada, mas qualquer dano que o usuário cause por outro efeito é reduzido a zero; move a(s) esfera(s) uma única vez por turno, no momento que escolher.",
@@ -3504,3 +3504,20 @@ export const EFEITOS_CLA = {
     }
   ]
 };
+
+// Onda 163 — catálogo é fonte única compartilhada: sem protótipo
+// (constructor/__proto__/toString = ausência, não função/objeto) e
+// profundamente congelado (referência devolvida ao chamador não
+// altera custo/nível nem cunha efeito/container). Ao regenerar com
+// gerar-efeitos-hijutsu.mjs, este bloco precisa ser emitido de novo.
+const _congelarProfundo = (v) => {
+  if (v && typeof v === "object" && !Object.isFrozen(v)) {
+    for (const x of Object.values(v)) _congelarProfundo(x);
+    Object.freeze(v);
+  }
+  return v;
+};
+Object.setPrototypeOf(EFEITOS_HIJUTSU, null);
+Object.setPrototypeOf(EFEITOS_CLA, null);
+_congelarProfundo(EFEITOS_HIJUTSU);
+_congelarProfundo(EFEITOS_CLA);
