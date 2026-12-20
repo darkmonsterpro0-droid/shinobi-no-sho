@@ -88,6 +88,11 @@ export function escaparHtml(texto) {
 export function snsIdDeItem(item = {}) {
   const s = item.system ?? {};
   const limpo = (v) => String(v ?? "").trim();
+  // v3.18.0 — snsId explícito no schema (armas/equipamentos/marionetes
+  // do compêndio, sem campo de catálogo próprio) vence a derivação;
+  // formato inválido NÃO vira identidade (cai na derivação/legado).
+  if (/^sns\.[a-z0-9.-]+$/.test(limpo(s.snsId))) return limpo(s.snsId);
+  if (limpo(s.kuchiyose?.especie)) return `sns.invocacao.${limpo(s.kuchiyose.especie)}`;
   if (limpo(s.efeitoId)) {
     return limpo(s.poderId)
       ? `sns.efeito.${limpo(s.poderId)}.${limpo(s.efeitoId)}`
@@ -109,6 +114,18 @@ export function snsIdDeItem(item = {}) {
   }
   if (limpo(s.bijuu)) return `sns.bijuu.${limpo(s.bijuu).toLowerCase()}`;
   if (limpo(s.especieId)) return `sns.especie.${limpo(s.especieId)}`;
+  if (limpo(s.marioneteId)) return `sns.marionete.${limpo(s.marioneteId)}`;
+  return null;
+}
+
+/** v3.18.0 — Identidade de catálogo do ATOR (invocação pela espécie,
+ * marionete de exemplo pelo snsId explícito). Shinobi/NPC do jogador
+ * não têm identidade de catálogo: null honesto, nunca pelo nome. */
+export function snsIdDeAtor(ator = {}) {
+  const s = ator.system ?? {};
+  const limpo = (v) => String(v ?? "").trim();
+  if (/^sns\.[a-z0-9.-]+$/.test(limpo(s.snsId))) return limpo(s.snsId);
+  if (limpo(s.kuchiyose?.especie)) return `sns.invocacao.${limpo(s.kuchiyose.especie)}`;
   if (limpo(s.marioneteId)) return `sns.marionete.${limpo(s.marioneteId)}`;
   return null;
 }
@@ -165,7 +182,12 @@ export const MIGRACOES = Object.freeze([
   // token não vinculado/ActorDelta — mundo já carimbado em 1 roda
   // o mesmo conjunto idempotente uma vez, agora com portão real.
   Object.freeze({ versao: 2, nome: "portao-real-e-actor-delta",
-    descricao: "mesmo conjunto historico idempotente, aguardado, carimbo so apos sucesso, incluindo atores sinteticos de token nao vinculado" })
+    descricao: "mesmo conjunto historico idempotente, aguardado, carimbo so apos sucesso, incluindo atores sinteticos de token nao vinculado" }),
+  // v3.18.0 Onda 9: carimba system.snsId onde a identidade já é
+  // derivável (item embutido e ator), com aviso prévio e relatório
+  // por ator sussurrado ao mestre. Idempotente: quem já tem, fica.
+  Object.freeze({ versao: 3, nome: "identidade-snsid-explicita",
+    descricao: "system.snsId explicito onde derivavel (item/ator), aviso previo + relatorio por ator ao mestre" })
 ]);
 export const VERSAO_SCHEMA = MIGRACOES[MIGRACOES.length - 1].versao;
 export const migracoesPendentes = (versaoAtual = 0) =>
@@ -183,6 +205,45 @@ export function ligarUmaVez(elemento, chave, evento, handler) {
   elemento.dataset[marca] = "1";
   elemento.addEventListener(evento, handler);
   return true;
+}
+
+/**
+ * v3.19.0 (Onda 10) — Escopo de listeners com AbortController:
+ * idempotente por elemento+evento+chave (re-render do mesmo nó não
+ * acumula), abortar() remove TODOS de uma vez ao fechar a janela.
+ * Elemento novo (part recriada) liga de novo; mesmo elemento com
+ * chave diferente é handler distinto de propósito (ex.: gate e
+ * prévia no clique da raiz do HUD).
+ */
+export function criarEscopoListeners() {
+  const controlador = typeof AbortController === "function"
+    ? new AbortController() : null;
+  const ligados = new WeakMap();
+  let tamanho = 0, abortado = false;
+  return {
+    get signal() { return controlador?.signal ?? null; },
+    get tamanho() { return tamanho; },
+    get abortado() { return abortado; },
+    ligar(elemento, evento, handler, opcoes = {}) {
+      if (abortado || !elemento?.addEventListener || typeof handler !== "function")
+        return false;
+      const { chave = "", capture = false, passive, once } =
+        typeof opcoes === "boolean" ? { capture: opcoes } : (opcoes ?? {});
+      const marca = `${evento}|${capture ? "c" : ""}|${chave}`;
+      let marcas = ligados.get(elemento);
+      if (!marcas) { marcas = new Set(); ligados.set(elemento, marcas); }
+      if (marcas.has(marca)) return false;
+      marcas.add(marca); tamanho++;
+      elemento.addEventListener(evento, handler,
+        { capture: !!capture, passive, once, signal: controlador?.signal });
+      return true;
+    },
+    abortar() {
+      if (abortado) return;
+      abortado = true;
+      try { controlador?.abort(); } catch { /* já abortado */ }
+    }
+  };
 }
 
 /**
@@ -358,4 +419,50 @@ export function relatorioLegadoHijutsu(atores = []) {
     }
   }
   return relatorio;
+}
+
+/**
+ * v3.18.0 — Payload de chat v1 (dano/fluxo): flags tipadas com
+ * histórico de eventos, SEM HTML anexado (content/html/descricao
+ * nunca entram — o cartão se redesenha dos dados; HTML guardado
+ * envelhece e é vetor de card forjado). Legado sem v/historico
+ * continua legível: registrarEventoChat cria o histórico na hora.
+ */
+const CHAVES_HTML_CHAT = new Set(["content", "html", "descricao", "flavor"]);
+const semHtmlChat = (dados = {}) => Object.fromEntries(
+  Object.entries(dados ?? {}).filter(([k]) => !CHAVES_HTML_CHAT.has(k)));
+export function novoPayloadChat(tipo, dados = {}, agora = Date.now()) {
+  return { ...semHtmlChat(dados), v: 1, tipo: String(tipo ?? ""),
+    historico: [{ evento: "criado", em: agora }] };
+}
+export function registrarEventoChat(payload = {}, evento, dados = {}, agora = Date.now()) {
+  const base = payload && typeof payload === "object" ? payload : {};
+  const historico = Array.isArray(base.historico) ? base.historico : [];
+  return { ...semHtmlChat(base), v: 1,
+    historico: [...historico, { evento: String(evento ?? ""), em: agora, ...semHtmlChat(dados) }] };
+}
+
+/**
+ * v3.18.0 — Anti-card-forjado: o AUTOR da mensagem tem que controlar
+ * o ATACANTE declarado nas flags (dono) ou ser o mestre. Exceções
+ * documentadas: (1) mestre — inclusive macro executada pelo mestre,
+ * que no Foundry autora como mestre; (2) macro de jogador só vale
+ * para atacante que ele controla (autora como ele); (3) legado sem
+ * atacante resolvível/autor: não barra aqui, o gate de clique antigo
+ * (dono da vítima/defensor) continua decidindo.
+ */
+export function conferirAutorCard({ autor = null, atacante = null, defensor = null } = {}) {
+  if (!autor || (!atacante && !defensor)) return { ok: true, motivo: "legado-sem-referencia" };
+  if (autor.isGM) return { ok: true, motivo: "mestre-ou-macro-do-mestre" };
+  const controla = (ator) => {
+    if (!ator) return false;
+    if (typeof ator.testUserPermission === "function") {
+      try { if (ator.testUserPermission(autor, "OWNER")) return true; } catch { /* ownership */ }
+    }
+    const own = ator.ownership ?? {};
+    return (Number(own[autor.id] ?? own.default ?? 0) || 0) >= 3;
+  };
+  if (controla(atacante)) return { ok: true, motivo: "dono-do-atacante" };
+  if (controla(defensor)) return { ok: true, motivo: "dono-do-defensor" };
+  return { ok: false, motivo: "autor-nao-controla-atacante-nem-defensor" };
 }

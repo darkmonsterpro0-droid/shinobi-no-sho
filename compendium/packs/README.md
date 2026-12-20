@@ -4,7 +4,7 @@
 
 Desde a v2.27.0 os compêndios vivem no módulo próprio **"Shinobi no
 Sho — Compêndio"** (`compendium/`, mesmo repositório do sistema):
-`module.json` declara os 25 packs e as pastas; o sistema (v2.27.0+)
+`module.json` declara os 28 packs e as pastas; o sistema (v2.27.0+)
 declara o módulo como obrigatório (`system.json >
 relationships.requires`). Atualizações do compêndio saem por release
 do módulo (`compendium-vX.Y.Z`), sem reinstalar o sistema — e o
@@ -140,7 +140,7 @@ pastas da barra lateral).
   página) e o campo `todo` com o que NÃO CONSTA nos livros para aquela
   aptidão. Gerado pelo mesmo script acima.
 - `aptidoes-combate.db` — v1.1.0. Compêndio de Itens do tipo `talento`
-  (declarado em `module.json > packs`): as 45 aptidões de combate do
+  (declarado em `module.json > packs`): as 79 aptidões do
   catálogo (`module/config.mjs > APTIDOES_COMBATE`), uma por linha
   (formato JSONL do Foundry). Cada entrada traz nome, tipo Combate,
   custo ("Gratuita (1 das 3)" ou "2 pontos de poder"), `aptidaoId`,
@@ -181,13 +181,9 @@ pastas da barra lateral).
   123–125), gerado por `gerar-jutsus-basicos.mjs` (fora do sistema).
   Antes o arquivo `packs/jutsus.db` não existia e o compêndio
   aparecia quebrado no Foundry.
-- `poderes-comuns.db` — declarado em `module.json > packs`; desde a
-  v2.7.0 traz os 74 efeitos comuns do Livro Básico (Ninpou e os 5
-  elementos, Fuuinjutsu, Iryou Ninjutsu, Rasengan e Magen — LB p.
-  91–123, com revisões e efeitos novos do GAS p. 48–55), gerado
-  por `gerar-poderes-comuns.mjs` (fora do sistema). Cada entrada é
-  um item jutsu com `efeitoId` — o custo, a Dif e o dano base vêm
-  do efeito (ver `documents.mjs`, `usar()`).
+- Poderes comuns: 9 packs `poderes-*`, 1 item por poder com
+  `efeitosCatalogo` embutido (v1.5.0); o antigo pack único de
+  efeitos não existe mais.
 
 Formato: pastas com documentos JSON/YAML são mais simples de versionar
 em git do que o LevelDB `.db` compilado. O Foundry compila os packs na
