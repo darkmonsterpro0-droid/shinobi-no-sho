@@ -21,22 +21,22 @@
   <div class="item"><label><input type="checkbox" data-lamina-ativa /> {{localize "SHINOBI.LaminaAtiva"}}</label></div>
   {{#if samurai.temSabreSamurai}}
   {{!-- v2.18.0 — com o modo Investida armado, as técnicas de sabre são vetadas (LB p. 263–264); o Yojinbo é uma Investida própria (H1 p. 77); o Iaigiri só é usado como Golpe de Misericórdia (H1 p. 78); o Hadan é uma ação completa (H1 p. 77). --}}
-  <div class="item"><button type="button" data-hud-divisao="ataque" data-action="laminaChakra" {{#if (lookup vetoSamurai "laminaChakra")}}disabled title="{{lookup vetoSamurai "laminaChakra"}}"{{/if}}>{{localize "SHINOBI.LaminaChakra"}}</button>
-    <button type="button" data-hud-divisao="ataque" data-action="corteChakra" {{#if (lookup vetoSamurai "corteChakra")}}disabled title="{{lookup vetoSamurai "corteChakra"}}"{{/if}}>{{localize "SHINOBI.CorteChakra"}}</button>
+  <div class="item"><button type="button" data-hud-divisao="ataque" data-action="laminaChakra" {{#if (lookup vetoSamurai "laminaChakra")}}disabled title="{{lookup vetoSamurai "laminaChakra"}}"{{/if}} aria-label="{{localize "SHINOBI.LaminaChakra"}}{{#if (lookup vetoSamurai "laminaChakra")}} — {{lookup vetoSamurai "laminaChakra"}}{{/if}}">{{localize "SHINOBI.LaminaChakra"}}</button>
+    <button type="button" data-hud-divisao="ataque" data-action="corteChakra" {{#if (lookup vetoSamurai "corteChakra")}}disabled title="{{lookup vetoSamurai "corteChakra"}}"{{/if}} aria-label="{{localize "SHINOBI.CorteChakra"}}{{#if (lookup vetoSamurai "corteChakra")}} — {{lookup vetoSamurai "corteChakra"}}{{/if}}">{{localize "SHINOBI.CorteChakra"}}</button>
     <label><input type="checkbox" data-duas-espadas /> {{localize "SHINOBI.DuasEspadas"}}</label></div>
   {{/if}}
   {{#if samurai.temIaido}}
-  <div class="item"><button type="button" data-hud-divisao="ataque" data-action="corteRapido" {{#if (lookup vetoSamurai "corteRapido")}}disabled title="{{lookup vetoSamurai "corteRapido"}}"{{/if}}>{{localize "SHINOBI.CorteRapido"}}</button>
+  <div class="item"><button type="button" data-hud-divisao="ataque" data-action="corteRapido" {{#if (lookup vetoSamurai "corteRapido")}}disabled title="{{lookup vetoSamurai "corteRapido"}}"{{/if}} aria-label="{{localize "SHINOBI.CorteRapido"}}{{#if (lookup vetoSamurai "corteRapido")}} — {{lookup vetoSamurai "corteRapido"}}{{/if}}">{{localize "SHINOBI.CorteRapido"}}</button>
 </div>
   {{/if}}
   {{#if samurai.temYojinbo}}
-  <div class="item"><button type="button" data-hud-divisao="ataque" data-action="yojinbo" {{#if (lookup vetoSamurai "yojinbo")}}disabled title="{{lookup vetoSamurai "yojinbo"}}"{{/if}}>{{localize "SHINOBI.Yojinbo"}}</button></div>
+  <div class="item"><button type="button" data-hud-divisao="ataque" data-action="yojinbo" {{#if (lookup vetoSamurai "yojinbo")}}disabled title="{{lookup vetoSamurai "yojinbo"}}"{{/if}} aria-label="{{localize "SHINOBI.Yojinbo"}}{{#if (lookup vetoSamurai "yojinbo")}} — {{lookup vetoSamurai "yojinbo"}}{{/if}}">{{localize "SHINOBI.Yojinbo"}}</button></div>
   {{/if}}
   {{#if samurai.temIssen}}
-  <div class="item"><button type="button" data-hud-divisao="ataque" data-action="hadan" {{#if (lookup vetoSamurai "hadan")}}disabled title="{{lookup vetoSamurai "hadan"}}"{{/if}}>{{localize "SHINOBI.Hadan"}}</button></div>
+  <div class="item"><button type="button" data-hud-divisao="ataque" data-action="hadan" {{#if (lookup vetoSamurai "hadan")}}disabled title="{{lookup vetoSamurai "hadan"}}"{{/if}} aria-label="{{localize "SHINOBI.Hadan"}}{{#if (lookup vetoSamurai "hadan")}} — {{lookup vetoSamurai "hadan"}}{{/if}}">{{localize "SHINOBI.Hadan"}}</button></div>
   {{/if}}
   {{#if samurai.temIaigiri}}
-  <div class="item"><button type="button" data-hud-divisao="ataque" data-action="iaigiri" {{#if (lookup vetoSamurai "iaigiri")}}disabled title="{{lookup vetoSamurai "iaigiri"}}"{{/if}}>{{localize "SHINOBI.Iaigiri"}}</button></div>
+  <div class="item"><button type="button" data-hud-divisao="ataque" data-action="iaigiri" {{#if (lookup vetoSamurai "iaigiri")}}disabled title="{{lookup vetoSamurai "iaigiri"}}"{{/if}} aria-label="{{localize "SHINOBI.Iaigiri"}}{{#if (lookup vetoSamurai "iaigiri")}} — {{lookup vetoSamurai "iaigiri"}}{{/if}}">{{localize "SHINOBI.Iaigiri"}}</button></div>
   {{/if}}
   {{#if samurai.temEspadachim}}
   <div class="item"><button type="button" data-hud-tipo="defesa" data-action="apararLamina">{{localize "SHINOBI.ApararLamina"}}</button></div>

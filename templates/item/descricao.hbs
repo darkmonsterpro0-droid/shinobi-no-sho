@@ -15,7 +15,7 @@
       {{#if descricaoCompleta}}
       <details class="aptidao-descricao-completa poder-descricao-completa">
         <summary>{{localize "SHINOBI.DescricaoCompleta"}}</summary>
-        <div class="item-descricao-texto">{{{descricaoCompleta}}}</div>
+        <div class="item-descricao-texto">{{descricaoCompleta}}</div>
       </details>
       {{/if}}
     {{else}}
@@ -23,7 +23,7 @@
         {{#if descricaoCompleta}}
         <details class="aptidao-descricao-completa poder-descricao-completa">
           <summary>{{localize "SHINOBI.DescricaoCompleta"}}</summary>
-          <div class="item-descricao-texto">{{{descricaoCompleta}}}</div>
+          <div class="item-descricao-texto">{{descricaoCompleta}}</div>
         </details>
         {{/if}}
       {{/unless}}
@@ -33,7 +33,7 @@
   {{#if modoEditar}}
   <textarea name="system.descricao" aria-label="{{localize "SHINOBI.Descricao"}}">{{descricao}}</textarea>
   {{else}}
-  <div class="item-descricao-texto">{{{descricaoExibicao}}}</div>
+  <div class="item-descricao-texto">{{descricaoExibicao}}</div>
   {{/if}}
   {{/if}}
 </section>

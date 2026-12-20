@@ -17,7 +17,7 @@
   <h3>{{localize "SHINOBI.TecnicasGerais"}}</h3>
   {{#each jinchuuriki.tecnicas as |t|}}
   <div class="item">
-    <button type="button" data-hud-tipo="acao" data-hud-divisao="poder" data-action="{{t.id}}" data-custo-chakra="{{t.custo}}" data-saldo-chakra="{{../saldoChakra}}" {{#unless t.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito t.id)}}disabled title="{{lookup ../vetoEfeito t.id}}"{{/if}}>{{t.nome}} — {{t.fonte}}{{#unless t.disponivel}} (Nv {{t.nivelMin}}){{/unless}}</button>
+    <button type="button" data-hud-tipo="acao" data-hud-divisao="poder" data-action="{{t.id}}" aria-label="{{t.nome}}{{#if (lookup ../vetoEfeito t.id)}} — {{lookup ../vetoEfeito t.id}}{{/if}}" data-custo-chakra="{{t.custo}}" data-saldo-chakra="{{../saldoChakra}}" {{#unless t.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito t.id)}}disabled title="{{lookup ../vetoEfeito t.id}}"{{/if}}>{{t.nome}} — {{t.fonte}}{{#unless t.disponivel}} (Nv {{t.nivelMin}}){{/unless}}</button>
     {{#if (eq t.id "bracoChakra")}}
     <label>{{localize "SHINOBI.Hud.Bracos"}} <input type="number" data-bracos min="1" max="10" step="1" value="1"></label>
     <label><input type="checkbox" data-tamanho> {{localize "SHINOBI.Hud.AumentoTamanho"}}</label>
@@ -33,7 +33,7 @@
   <h3>{{localize "SHINOBI.EfeitosExclusivos"}}</h3>
   {{#each jinchuuriki.efeitos as |e|}}
   <div class="item">
-    <button type="button" data-hud-tipo="acao" data-hud-divisao="poder" data-action="{{e.id}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{../saldoChakra}}" {{#unless e.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito e.id)}}disabled title="{{lookup ../vetoEfeito e.id}}"{{/if}}>{{e.nome}}{{#unless e.disponivel}} (Nv {{e.nivelMin}}){{/unless}}</button>
+    <button type="button" data-hud-tipo="acao" data-hud-divisao="poder" data-action="{{e.id}}" aria-label="{{e.nome}}{{#if (lookup ../vetoEfeito e.id)}} — {{lookup ../vetoEfeito e.id}}{{/if}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{../saldoChakra}}" {{#unless e.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito e.id)}}disabled title="{{lookup ../vetoEfeito e.id}}"{{/if}}>{{e.nome}}{{#unless e.disponivel}} (Nv {{e.nivelMin}}){{/unless}}</button>
   </div>
   {{/each}}
   <div class="item">

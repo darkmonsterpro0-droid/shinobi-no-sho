@@ -8,7 +8,7 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Shinobi no Sho para Foundry VTT v14: ficha de shinobi, HUD de combate compacto, automacao generica de aptidoes, poderes, hijutsus e clas dos quatro livros. Requer o modulo Shinobi no Sho - Compendio. Changelog no README do repositorio.",
+  "description": "Shinobi no Sho para Foundry VTT v14: ficha de shinobi, HUD de combate compacto, automacao generica de aptidoes, poderes, hijutsus e clas dos quatro livros. Requer o modulo Shinobi no Sho - Compendio. Idioma: pt-BR; en e fallback com texto em portugues (sem traducao). Changelog no README do repositorio.",
   "documentTypes": {
     "Actor": {
       "invocacao": {
@@ -25,13 +25,29 @@
       "shinobi": {}
     },
     "Item": {
-      "equipamento": {},
-      "hijutsu": {},
-      "jutsu": {},
-      "talento": {}
+      "equipamento": {
+        "htmlFields": [
+          "descricao"
+        ]
+      },
+      "hijutsu": {
+        "htmlFields": [
+          "descricao"
+        ]
+      },
+      "jutsu": {
+        "htmlFields": [
+          "descricao"
+        ]
+      },
+      "talento": {
+        "htmlFields": [
+          "descricao"
+        ]
+      }
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.9.3/shinobi-no-sho-v3.9.3.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.76.0/shinobi-no-sho-v3.76.0.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -86,7 +102,7 @@
   "languages": [
     {
       "lang": "en",
-      "name": "English",
+      "name": "English (fallback — texto em português, sem tradução)",
       "path": "lang/en.json"
     },
     {
@@ -102,7 +118,7 @@
       {
         "compatibility": {
           "minimum": "1.8.0",
-          "verified": "1.8.0"
+          "verified": "1.8.5"
         },
         "id": "shinobi-no-sho-compendium",
         "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
@@ -117,5 +133,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "3.9.3"
+  "version": "3.76.0"
 }

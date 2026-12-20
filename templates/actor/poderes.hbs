@@ -84,13 +84,14 @@
     {{#if containersRestritos.length}}
     <div class="lista-secao" data-secao="containers-restritos"><div class="lista-secao-corpo">
       <ul class="item-list">
-        {{#each containersRestritos as |item|}}
-        <li class="item lista-linha" data-item-id="{{item.id}}">
-          {{#if item.img}}<img class="item-icone" src="{{item.img}}" alt="" aria-hidden="true" />{{/if}}
-          <span class="item-nome">{{item.name}}</span>
-          <span class="item-custo">Nv {{item.system.nivel}}</span>
-          <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{item.name}}">{{localize "SHINOBI.Editar"}}</button>
-          <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{item.name}}">{{localize "SHINOBI.Remover"}}</button>
+        {{#each containersRestritos as |c|}}
+        <li class="item lista-linha" data-item-id="{{c.item.id}}">
+          {{#if c.item.img}}<img class="item-icone" src="{{c.item.img}}" alt="" aria-hidden="true" />{{/if}}
+          <span class="item-nome">{{c.item.name}}</span>
+          <span class="item-custo">Nv {{c.item.system.nivel}}</span>
+          <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{c.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{c.item.name}}">{{localize "SHINOBI.Editar"}}</button>
+          <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{c.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{c.item.name}}">{{localize "SHINOBI.Remover"}}</button>
+          {{#if c.avisosEscolhasRestrito.length}}<p class="aviso" role="alert">Escolhas do container (somente leitura): {{#each c.avisosEscolhasRestrito as |aviso|}}{{aviso}} {{/each}}</p>{{/if}}
         </li>
         {{/each}}
       </ul>

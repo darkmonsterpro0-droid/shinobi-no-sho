@@ -30,13 +30,23 @@
       <div class="header-nome">
         <h1 class="charname"><input name="name" {{#if modoJogar}}readonly{{/if}} type="text" value="{{nomeAtor}}" title="{{nomeAtor}}" aria-label="Nome" /></h1>
         {{!-- v2.42.0 — Pergaminho de Missão: subtítulo de relatório (clã · patente · vila, só leitura; os campos editáveis continuam abaixo) + carimbo circular de NC. --}}
-        <p class="header-subtitulo">{{#unless semClaSelecionado}}{{claAtual}} · {{/unless}}{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}{{patentePlaceholder}}{{/if}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}</p>
+        {{!-- v3.17.0 — selo do Estudante (sem PP, LB p. 27–28) e modo PdM por ator (LB p. 280–281). --}}
+        {{#if estudanteAcademia}}<p class="selo-estudante"><strong>Estudante da Academia — sem PP</strong></p>{{/if}}
+        {{#if eNpc}}<label class="so-editar">PdM
+          <select name="system.pdm.modo" {{#if modoJogar}}disabled{{/if}} aria-label="Modo do PdM">
+            <option value="completo" {{#if (eq pdmModo "completo")}}selected{{/if}}>Completo</option>
+            <option value="simplificado" {{#if (eq pdmModo "simplificado")}}selected{{/if}}>Simplificado</option>
+            <option value="capanga" {{#if (eq pdmModo "capanga")}}selected{{/if}}>Capanga</option>
+          </select></label>
+        <label class="so-editar">Estilo <input name="system.pdm.estilo" {{#if modoJogar}}readonly{{/if}} type="text" value="{{system.pdm.estilo}}" /></label>{{/if}}
+        <p class="header-subtitulo">{{#unless semClaSelecionado}}{{claAtual}} · {{/unless}}{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}Sem patente{{/if}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}</p>
         {{!-- v2.81.0 — Carimbo em camadas de imagem: círculo, rótulo NC e cada dígito são SVG separados. --}}
-        <div class="carimbo-nc" role="img" aria-label="NC {{system.nivel}}">
+        <div class="carimbo-nc" tabindex="0" data-estado-selo="{{estadoSelo.id}}" role="img" aria-label="NC {{system.nivel}} — {{estadoSelo.rotulo}}">
           <img class="carimbo-nc-circulo" src="systems/shinobi-no-sho/assets/design/carimbo-nc-circulo.svg" alt="" aria-hidden="true" />
           <img class="carimbo-nc-rotulo" src="systems/shinobi-no-sho/assets/design/carimbo-nc-rotulo.svg" alt="" aria-hidden="true" />
           <span class="carimbo-nc-numero" aria-hidden="true">{{#each ncDigitos}}<img class="carimbo-nc-digito" src="systems/shinobi-no-sho/assets/design/carimbo-nc-digito-{{this}}.svg" alt="" />{{/each}}</span>
         </div>
+        <p class="selo-estado" data-estado-selo="{{estadoSelo.id}}">{{estadoSelo.rotulo}}</p>
       </div>
       <div class="identidade">
         <label>{{localize "SHINOBI.Vila"}}
@@ -59,9 +69,13 @@
           <span class="campo-valor">{{hijutsuCabecalho}}</span>
         </span>{{/if}}
         {{!-- v2.29.0 — Patente ninja no cabeçalho (antes na aba Identidade). Se vazia, o placeholder mostra a patente da tabela por NC. --}}
-        <label>{{localize "SHINOBI.Patente"}}
-          <input name="system.identidade.patente" {{#if modoJogar}}disabled{{/if}} type="text" value="{{system.identidade.patente}}" list="lista-patentes" placeholder="{{patentePlaceholder}}" title="{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}{{patentePlaceholder}}{{/if}}" />
+        {{!-- v3.16.0 — Patente militar é campo do mestre, separada do nível shinobi do NC (LB p. 28); sem promoção automática. --}}
+        <label>{{localize "SHINOBI.Patente"}} (mestre)
+          <input name="system.identidade.patente" {{#unless isGM}}disabled{{/unless}} type="text" value="{{system.identidade.patente}}" list="lista-patentes" placeholder="Sem patente" title="Patente militar — só o mestre altera (LB p. 28–29)" />
         </label>
+        <span class="campo-leitura">Nível shinobi (NC)
+          <span class="campo-valor">{{nivelShinobi}}</span>
+        </span>
         {{!-- v2.40.4 — Tamanho no sempre visível (pedido do usuário; saiu do rodapé da Principal). Select compacto com os tamanhos do livro (LB p. 271–272); o valor continua em system.tamanho. --}}
         <label>{{localize "SHINOBI.Tamanho"}}
           <select name="system.tamanho" {{#if modoJogar}}disabled{{/if}} aria-label="{{localize "SHINOBI.Tamanho"}}">
@@ -158,12 +172,12 @@
     {{!-- v2.40.0 — Resumo de combate sempre visível (só leitura): CC/CD/ESQ/LM + iniciativa/deslocamento derivados. Rolar continua na Principal/HUD — aqui é o número à vista em qualquer aba. --}}
     <div class="combate-resumo" aria-label="{{localize "SHINOBI.HabilidadesCombate"}}">
       {{#each habilidadesResumo as |hab|}}
-      <span class="combate-chip" title="{{hab.nome}}"><span class="combate-chip-nome">{{hab.abrev}}</span><strong>{{hab.valor}}</strong></span>
+      <span class="combate-chip" tabindex="0" title="{{hab.nome}}" aria-label="{{hab.nome}} {{hab.valor}}"><span class="combate-chip-nome">{{hab.abrev}}</span><strong>{{hab.valor}}</strong></span>
       {{/each}}
       {{!-- v2.40.3/v2.40.4 — Dureza sempre visível (pedido do usuário). Valor efetivo (maior entre derivada e manual); a dureza manual virou campo pequeno editável no próprio chip (saiu do rodapé da Principal). Marionete: só o valor derivado dela, sem campo manual. --}}
-      <span class="combate-chip combate-chip-dureza" title="{{localize "SHINOBI.Dureza"}}{{#if durezaChip.derivada}} (derivada {{durezaChip.derivada}} · manual {{durezaChip.manual}}){{/if}}"><span class="combate-chip-nome">{{localize "SHINOBI.Dureza"}}</span><strong>{{durezaChip.valor}}</strong>{{#if (ne durezaChip.manual null)}}<label class="dureza-manual"><span class="sr-only">{{localize "SHINOBI.DurezaManual"}}</span><input name="system.recursos.dureza" {{#if modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.recursos.dureza}}" aria-label="{{localize "SHINOBI.DurezaManual"}}" title="{{localize "SHINOBI.DurezaManual"}}" /></label>{{/if}}</span>
-      {{#if (ne iniciativaBonus null)}}<span class="combate-chip" title="{{localize "SHINOBI.Iniciativa"}} (1d8 + {{iniciativaBonus}} = {{iniciativaComposicao}})"><span class="combate-chip-nome">{{localize "SHINOBI.Iniciativa"}}</span><strong>{{#if (gte iniciativaBonus 0)}}+{{/if}}{{iniciativaBonus}}</strong></span>{{/if}}
-      {{#if (ne deslocamento null)}}<span class="combate-chip" title="{{localize "SHINOBI.Deslocamento"}}"><span class="combate-chip-nome">{{localize "SHINOBI.Deslocamento"}}</span><strong>{{deslocamento}} m</strong></span>{{/if}}
+      <span class="combate-chip combate-chip-dureza" tabindex="0" aria-label="{{localize "SHINOBI.Dureza"}} {{durezaChip.valor}}" title="{{localize "SHINOBI.Dureza"}}{{#if durezaChip.derivada}} (derivada {{durezaChip.derivada}} · manual {{durezaChip.manual}}){{/if}}"><span class="combate-chip-nome">{{localize "SHINOBI.Dureza"}}</span><strong>{{durezaChip.valor}}</strong>{{#if (ne durezaChip.manual null)}}<label class="dureza-manual"><span class="sr-only">{{localize "SHINOBI.DurezaManual"}}</span><input name="system.recursos.dureza" {{#if modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.recursos.dureza}}" aria-label="{{localize "SHINOBI.DurezaManual"}}" title="{{localize "SHINOBI.DurezaManual"}}" /></label>{{/if}}</span>
+      {{#if (ne iniciativaBonus null)}}<span class="combate-chip" tabindex="0" aria-label="{{localize "SHINOBI.Iniciativa"}} {{iniciativaBonus}}" title="{{localize "SHINOBI.Iniciativa"}} (1d8 + {{iniciativaBonus}} = {{iniciativaComposicao}})"><span class="combate-chip-nome">{{localize "SHINOBI.Iniciativa"}}</span><strong>{{#if (gte iniciativaBonus 0)}}+{{/if}}{{iniciativaBonus}}</strong></span>{{/if}}
+      {{#if (ne deslocamento null)}}<span class="combate-chip" tabindex="0" title="{{localize "SHINOBI.Deslocamento"}}" aria-label="{{localize "SHINOBI.Deslocamento"}} {{deslocamento}} m"><span class="combate-chip-nome">{{localize "SHINOBI.Deslocamento"}}</span><strong>{{deslocamento}} m</strong></span>{{/if}}
       {{!-- v2.40.5 — EXP no sempre visível (pedido do usuário): só com a regra opcional de mundo ligada; jogador só lê, só o mestre modifica (input desabilitado + bloqueio em _preUpdate). O botão Evoluir por EXP mora no mesmo chip e continua só do mestre. --}}
       {{#if expAtiva}}<span class="combate-chip combate-chip-exp" title="{{localize "SHINOBI.Criacao.Exp"}}"><span class="combate-chip-nome">{{localize "SHINOBI.Criacao.ExpCurto"}}</span><label class="exp-campo"><span class="sr-only">{{localize "SHINOBI.Criacao.Exp"}}</span><input name="system.criacao.exp" type="number" min="0" max="100" step="0.1" value="{{system.criacao.exp}}" {{#unless isGM}}disabled{{/unless}} aria-label="{{localize "SHINOBI.Criacao.Exp"}}" /></label>{{#if (gte system.criacao.exp 100)}}{{#if isGM}}<button type="button" class="exp-evoluir" data-action="evoluirPorExp">{{localize "SHINOBI.Criacao.EvoluirPorExp"}}</button>{{/if}}{{/if}}</span>{{/if}}
     </div>

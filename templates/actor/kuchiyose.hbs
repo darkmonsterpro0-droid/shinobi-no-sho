@@ -70,7 +70,7 @@
       <div class="lista-secao-corpo">
       <ul class="item-list">
         {{#each invocacoes as |inv|}}
-        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kuchiyose.png" alt="" aria-hidden="true" /><span class="item-nome">{{inv.name}}</span><span class="item-custo">NC {{inv.nc}} ({{inv.especieNome}})</span> <button type="button" data-action="abrirInvocacao" data-invocacao-id="{{inv.id}}">{{localize "SHINOBI.Kuchiyose.AbrirFicha"}}</button></li>
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kuchiyose.png" alt="" aria-hidden="true" /><span class="item-nome">{{inv.name}}</span><span class="item-custo">NC {{inv.nc}} ({{inv.especieNome}})</span> <button type="button" data-action="abrirInvocacao" data-invocacao-id="{{inv.id}}">{{localize "SHINOBI.Kuchiyose.AbrirFicha"}}</button> <button type="button" data-action="dispensarInvocacao" data-ator-id="{{inv.id}}">Dispensar</button></li>
         {{/each}}
       </ul>
       </div>

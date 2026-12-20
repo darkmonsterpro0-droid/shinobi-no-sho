@@ -16,17 +16,17 @@
         <span class="item-nome">{{arma.name}}{{#if arma.danificada}} — {{localize "SHINOBI.Danificada"}}{{/if}}{{#if arma.modificada}} — {{localize "SHINOBI.Modificada"}}{{/if}}</span>
         <span class="item-custo">{{localize "SHINOBI.DanoArma"}} {{arma.danoArma}} · {{localize "SHINOBI.Alcance"}} {{arma.alcance}} m · {{localize "SHINOBI.Manuseio"}} {{arma.manuseio}} · CD {{arma.cdEfetiva}} · {{arma.fonte}}</span>
         {{!-- v2.18.0 — com o modo Investida armado, o Tiro é vetado (o ataque da Investida é corpo a corpo, LB p. 263–264). --}}
-        <button type="button" data-action="dispararArmaFogo" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}" data-item-id="{{arma.id}}" {{#unless arma.carregada}}disabled{{/unless}}{{#if ../vetoMotivoDistancia}}disabled title="{{../vetoMotivoDistancia}}"{{/if}}>{{localize "SHINOBI.Disparar"}} (CD {{arma.cdEfetiva}})</button>
+        <button type="button" data-action="dispararArmaFogo" aria-label="{{localize "SHINOBI.Disparar"}} {{arma.name}}{{#if ../vetoMotivoDistancia}} — {{../vetoMotivoDistancia}}{{/if}}" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}" data-item-id="{{arma.id}}" {{#unless arma.carregada}}disabled{{/unless}}{{#if ../vetoMotivoDistancia}}disabled title="{{../vetoMotivoDistancia}}"{{/if}}>{{localize "SHINOBI.Disparar"}} (CD {{arma.cdEfetiva}})</button>
         {{#if ../temMiraVital}}
-        <button type="button" data-action="dispararArmaFogo" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}" data-item-id="{{arma.id}}" data-mira-vital="true" {{#unless arma.carregada}}disabled{{/unless}}{{#if ../vetoMotivoDistancia}}disabled title="{{../vetoMotivoDistancia}}"{{/if}}>{{localize "SHINOBI.DispararMiraVital"}}</button>
+        <button type="button" data-action="dispararArmaFogo" aria-label="{{localize "SHINOBI.DispararMiraVital"}} {{arma.name}}{{#if ../vetoMotivoDistancia}} — {{../vetoMotivoDistancia}}{{/if}}" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}" data-item-id="{{arma.id}}" data-mira-vital="true" {{#unless arma.carregada}}disabled{{/unless}}{{#if ../vetoMotivoDistancia}}disabled title="{{../vetoMotivoDistancia}}"{{/if}}>{{localize "SHINOBI.DispararMiraVital"}}</button>
         {{/if}}
-        <button type="button" data-action="recarregarArmaFogo" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}" data-item-id="{{arma.id}}" {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.Recarregar"}}</button>
-        <button type="button" data-action="recargaRapida" data-item-id="{{arma.id}}" {{#unless ../temSaqueRapido}}disabled{{/unless}} {{#unless ../temUsarPolvora}}disabled{{/unless}} {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.RecargaRapida"}}</button>
+        <button type="button" data-action="recarregarArmaFogo" aria-label="{{localize "SHINOBI.Recarregar"}} {{arma.name}}" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}" data-item-id="{{arma.id}}" {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.Recarregar"}}</button>
+        <button type="button" data-action="recargaRapida" aria-label="{{localize "SHINOBI.RecargaRapida"}} {{arma.name}}" data-item-id="{{arma.id}}" {{#unless ../temSaqueRapido}}disabled{{/unless}} {{#unless ../temUsarPolvora}}disabled{{/unless}} {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.RecargaRapida"}}</button>
         {{#if ../temRecargaPrecisa}}
-        <button type="button" data-action="recargaRapida" data-item-id="{{arma.id}}" data-simular="true" {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.RecargaRapidaSimular"}}</button>
+        <button type="button" data-action="recargaRapida" aria-label="{{localize "SHINOBI.RecargaRapidaSimular"}} {{arma.name}}" data-item-id="{{arma.id}}" data-simular="true" {{#if arma.carregada}}disabled{{/if}}>{{localize "SHINOBI.RecargaRapidaSimular"}}</button>
         {{/if}}
-        <button type="button" data-action="repararArmaFogo" data-item-id="{{arma.id}}" {{#unless arma.danificada}}disabled{{/unless}}>{{localize "SHINOBI.Reparar"}}</button>
-        <button type="button" data-action="falhaPolvora" data-item-id="{{arma.id}}">{{localize "SHINOBI.FalhaPolvora"}}</button>
+        <button type="button" data-action="repararArmaFogo" aria-label="{{localize "SHINOBI.Reparar"}} {{arma.name}}" data-item-id="{{arma.id}}" {{#unless arma.danificada}}disabled{{/unless}}>{{localize "SHINOBI.Reparar"}}</button>
+        <button type="button" data-action="falhaPolvora" aria-label="{{localize "SHINOBI.FalhaPolvora"}} {{arma.name}}" data-item-id="{{arma.id}}">{{localize "SHINOBI.FalhaPolvora"}}</button>
       </li>
       <li class="hud-estado">
         {{#if arma.carregada}}{{localize "SHINOBI.Carregada"}}{{else}}{{localize "SHINOBI.Descarregada"}}{{/if}}

@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, hijutsuIdPorNome, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, deslocamentoComVelocista, armaduraLbPorNome } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor } from "../config.mjs";
 
 const fields = foundry.data.fields;
 
@@ -64,6 +64,10 @@ function campoRecurso(maxInicial) {
 export class BaseActorData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
+      /** v3.18.0 — Identidade de catálogo do ator (sns.*): invocação/
+       * marionete de exemplo. "" = sem identidade de catálogo (PC/NPC)
+       * ou deriva da espécie (registro.snsIdDeAtor). */
+      snsId: new fields.StringField({ required: true, blank: true, initial: "" }),
       identidade: new fields.SchemaField({
         vila: new fields.StringField({ required: true, blank: true, initial: "" }),
         cla: new fields.StringField({ required: true, blank: true, initial: "" }),
@@ -366,13 +370,19 @@ export class ShinobiData extends BaseActorData {
     // declarar antes do primeiro uso, senão TDZ derruba o método).
     const itensAtor = this.parent?.items ?? [];
     const claNome = (this.identidade?.cla ?? "").trim();
+    // v3.49.0 (Onda 40): claId manda (nome é exibição/legado) —
+    // Akimichi/Uzumaki/Kaguya/Hoshigaki não dependem mais do texto.
+    const claId = claIdDoAtor({ system: this, items: itensAtor });
     const normNome = (s) => (s ?? "").trim().toLowerCase();
-    const temTalento = (nome) => itensAtor.some((i) => i.type === "talento" && normNome(i.name) === normNome(nome));
-    const temHijutsu = (nome) => itensAtor.some((i) => i.type === "hijutsu" && normNome(i.name) === normNome(nome));
+    const temTalentoId = (ids, nomeLegado = null) => temTalentoIdCatalogo(itensAtor, ids, nomeLegado);
+    // v3.48.0 (Onda 39): id manda; nome só legado/manual sem id.
+    const temHijutsuId = (id, nomeLegado) => itensAtor.some((i) => i.type === "hijutsu"
+      && (idHijutsuItem(i) === id
+        || (!idHijutsuItem(i) && normNome(i.name) === normNome(nomeLegado))));
     const modos = lerModos(this.parent ?? this);
     const baikaAtivo = modos.baika ?? null;
     const formaBijuuNivel = (() => {
-      const j = itensAtor.find((i) => i.type === "hijutsu" && hijutsuIdPorNome(i.name) === "jinchuuriki");
+      const j = itensAtor.find((i) => i.type === "hijutsu" && idHijutsuItem(i) === "jinchuuriki");
       return (j?.system?.modoJinchuuriki ?? "") === "forma" ? (j?.system?.nivel ?? 0) : 0;
     })();
     const monstroAtivo = !!modos.monstroDeAgua;
@@ -381,10 +391,17 @@ export class ShinobiData extends BaseActorData {
       // O Yamata pode estar como talento ou como item jutsu/hijutsu
       // criado à mão (não há compêndio de efeitos de clã) — aceita os
       // dois, no mesmo padrão do nivelYamata() do ator.
-      const t = itensAtor.find((i) => i.type === "talento" && normNome(i.name) === "yamata no jutsu");
+      // v3.48.0 (Onda 39): id manda (como nivelYamata do ator);
+      // nome só legado/manual sem id.
+      const t = itensAtor.find((i) => i.type === "talento"
+        && (idAptidaoItem(i) === "yamataNoJutsu"
+          || (!idAptidaoItem(i) && normNome(i.name) === "yamata no jutsu")));
       const nivelTalento = t?.system?.nivel ?? t?.system?.nivelComprado ?? 0;
       if (nivelTalento) return nivelTalento;
-      const p = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu") && normNome(i.name) === "yamata no jutsu");
+      const p = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu")
+        && ((i.system?.efeitoRestritoId ?? "") === "yamataNoJutsu"
+          || (!(i.system?.efeitoRestritoId ?? "")
+            && normNome(i.name) === "yamata no jutsu")));
       return p?.system?.nivel ?? p?.system?.nivelComprado ?? 1;
     })();
     const modoChouAtivo = !!modos.modoChou;
@@ -481,7 +498,7 @@ export class ShinobiData extends BaseActorData {
     // porque o bloco de recursos vem depois do loop (não usar a
     // variável `resiliencia` de lá: TDZ, ver v2.12.0). Some sob o Modo
     // Chou (LB p. 154), como o −5 m no deslocamento.
-    const resilienciaPericias = normNome(claNome) === "akimichi" || temTalento("Resiliência");
+    const resilienciaPericias = claId === "akimichi" || temTalentoId("resiliencia");
     const penalidadeResilienciaPericia = (resilienciaPericias && !modoChouAtivo) ? -3 : 0;
     const bonusPerito = peritoBonusPorPericia(itensAtor);
     for (const p of PERICIAS) {
@@ -560,11 +577,10 @@ export class ShinobiData extends BaseActorData {
     // ficha/HUD mostravam os valores do schema, sem alcance CC,
     // sem bônus de postura, sem pontos restantes, etc.). v2.22.0:
     // subiram para o início do método (bloco de tamanho), junto com
-    // `temTalento`/`temHijutsu`/`normNome` — aqui só restam os usos.
-    const claLower = normNome(claNome);
-    const corpulencia = claLower === "akimichi" || temTalento("Corpulência");
-    const chakraExpandido = claLower === "uzumaki" || temTalento("Chakra Expandido");
-    const rinnegan = temHijutsu("Rinnegan");
+    // `temTalento`/`temHijutsuId`/`normNome` — aqui só restam os usos.
+    const corpulencia = claId === "akimichi" || temTalentoId("corpulencia");
+    const chakraExpandido = claId === "uzumaki" || temTalentoId("chakraExpandido");
+    const rinnegan = temHijutsuId("rinnegan", "Rinnegan");
     // v2.22.0 — Vitalidade com o Vigor efetivo PERMANENTE (LB p. 272:
     // o bônus de Vigor do tamanho vale para a Vitalidade só quando o
     // aumento é permanente — ex.: Kuchiyose; Baika/Forma Bijuu não
@@ -585,7 +601,7 @@ export class ShinobiData extends BaseActorData {
     // do nível do Item hijutsu (antes era só manual — TODO fechado).
     // (`itensAtor` e `claNome` já foram declarados acima, no bloco de
     // modificadores de máximo — v2.12.0.)
-    const recAuto = recursosEspeciaisAutomaticos(itensAtor, claNome);
+    const recAuto = recursosEspeciaisAutomaticos(itensAtor, claId);
     const ps = this.recursosEspeciais?.ps;
     if (ps) ps.max = (ps.ativo || recAuto.ps) ? 3 * vig : 0;
     const pk = this.recursosEspeciais?.pk;
@@ -619,8 +635,8 @@ export class ShinobiData extends BaseActorData {
     const hij = (this.identidade?.hijutsu ?? "").trim();
     const hijutsuRegra = {
       cla, hijutsu: hij,
-      estado: cla && hij ? "conflito" : "ok",
-      aviso: cla && hij
+      estado: (claId || cla) && hij ? "conflito" : "ok",
+      aviso: (claId || cla) && hij
         ? "Clã e Hijutsu preenchidos: personagem de clã não pode comprar Hijutsus (LB p. 29) — confirme com o mestre (regra opcional permite)."
         : ""
     };
@@ -637,10 +653,10 @@ export class ShinobiData extends BaseActorData {
     // (ex.: armaduras); a dureza efetiva é o MAIOR entre a derivada e
     // a manual — o jogador soma na hora de lançar o dano.
     const fontesDureza = [];
-    if (claLower === "kaguya") fontesDureza.push({ nome: "Armadura Óssea", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
-    if (claLower === "hoshigaki") fontesDureza.push({ nome: "Predador Aquático", valor: vig >= 12 ? 3 : vig >= 8 ? 2 : 1 });
-    if (temTalento("Resistência Insaciável")) fontesDureza.push({ nome: "Resistência Insaciável", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
-    const resiliencia = claLower === "akimichi" || temTalento("Resiliência");
+    if (claId === "kaguya") fontesDureza.push({ nome: "Armadura Óssea", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
+    if (claId === "hoshigaki") fontesDureza.push({ nome: "Predador Aquático", valor: vig >= 12 ? 3 : vig >= 8 ? 2 : 1 });
+    if (temTalentoId("resistenciaInsaciavel")) fontesDureza.push({ nome: "Resistência Insaciável", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
+    const resiliencia = claId === "akimichi" || temTalentoId("resiliencia");
     if (resiliencia) fontesDureza.push({ nome: "Resiliência", valor: Math.floor(vig / 4) });
     // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): +1 de Dureza de Corpo
     // (Nv 2: +2) — mais uma fonte para o "maior vence" (LB p. 274–275).
@@ -670,11 +686,14 @@ export class ShinobiData extends BaseActorData {
     // dobra a Agilidade efetiva para o deslocamento).
     // O nível do Baika Ninpou vive no item jutsu/hijutsu "Baika Ninpou"
     // criado à mão (poder de clã, sem compêndio — padrão Juuken).
-    const itemBaikaNinpou = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu") && normNome(i.name) === "baika ninpou");
+    // v3.49.0 (Onda 40): efeitoRestritoId manda; nome legado sem id.
+    const itemBaikaNinpou = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu")
+      && ((i.system?.efeitoRestritoId ?? "") === "baikaNinpou"
+        || (!(i.system?.efeitoRestritoId ?? "") && normNome(i.name) === "baika ninpou")));
     const nivelBaikaNinpou = itemBaikaNinpou?.system?.nivel ?? itemBaikaNinpou?.system?.nivelComprado ?? 0;
     const agiBase = (modoChouAtivo && !baikaAtivo) ? 2 * nivelBaikaNinpou : at("agi");
     const statusesAcelerado = new Set([...(this.parent?.effects ?? [])]
-      .filter((e) => !e.disabled).flatMap((e) => [...(e.statuses ?? [])]));
+      .filter((e) => condicaoVigente(e)).flatMap((e) => [...(e.statuses ?? [])]));
     const condicaoAcelerado = statusesAcelerado.has("sns-acelerado")
       || statusesAcelerado.has("sns-superAcelerado");
     // LB p. 205: condição sozinha também dobra a Agi do deslocamento.
@@ -687,7 +706,7 @@ export class ShinobiData extends BaseActorData {
     // nada no número. max() com o Hachimon: ele já marca a condição,
     // somar dobraria. Surdo −3 idem (condição promete, número cumpre).
     const statusesCondicao = new Set([...(this.parent?.effects ?? [])]
-      .filter((e) => !e.disabled).flatMap((e) => [...(e.statuses ?? [])]));
+      .filter((e) => condicaoVigente(e)).flatMap((e) => [...(e.statuses ?? [])]));
     const bonusIniciativaCondicao = statusesCondicao.has("sns-superAcelerado") ? 4
       : statusesCondicao.has("sns-acelerado") ? 2 : 0;
     const bonusIniciativaAcelerado = Math.max(bonusIniciativaHachimon, bonusIniciativaCondicao);
@@ -704,9 +723,9 @@ export class ShinobiData extends BaseActorData {
     // disso; armadura pesada vestida anula.
     const armaduraVestida = itensAtor.find((i) => i.type === "equipamento" && i.system?.vestida
       && ((i.system?.tipo ?? "").toLowerCase() === "armadura" || (i.system?.categoria ?? "").toLowerCase().startsWith("armadura"))) ?? null;
-    const armaduraPesada = !!armaduraVestida && (armaduraLbPorNome(armaduraVestida.name)?.tipo === "Pesada"
-      || (armaduraVestida.system?.categoria ?? "").toLowerCase().includes("pesada")
-      || armaduraVestida.name === "Armadura de Batalha Samurai");
+    // v3.59.0 (Onda 50): id manda via ehArmaduraPesada — categoria-
+    // texto "pesada" não vence id de armadura leve (LB p. 135–136).
+    const armaduraPesada = !!armaduraVestida && ehArmaduraPesada(armaduraVestida);
     const deslocamentoBase = deslocamentoComVelocista({
       agi: temAptidaoId(itensAtor, "velocista") && condicaoAcelerado && !portaoAberto
         ? agiBase : agiDeslocamento,
@@ -714,9 +733,14 @@ export class ShinobiData extends BaseActorData {
       acelerado: !!portaoAberto || statusesCondicao.has("sns-acelerado") || statusesCondicao.has("sns-superAcelerado"),
       armaduraPesada
     });
-    const deslocamento = Math.max(1, deslocamentoBase + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0));
+    const deslocamentoSemCondicao = Math.max(1, deslocamentoBase + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0));
+    // v3.14.0 — Lento metade / Impedido não se desloca (LB p. 278):
+    // informação derivada (o token continua manual); 0 é 0, sem piso 1.
+    const deslocamentoCondicao = deslocamentoComCondicoes(deslocamentoSemCondicao, [...statusesCondicao]);
+    const deslocamento = deslocamentoCondicao.valor;
     this.derivados = {
       deslocamento,
+      deslocamentoNota: deslocamentoCondicao.nota,
       // v2.59.0 — Diligente (+3) entra no bônus derivado: tracker,
       // HUD e ficha leem o mesmo número (identidade por aptidaoId).
       iniciativaBonus: at("agi") + prontidaoIniciativa + bonusIniciativaAcelerado
@@ -789,8 +813,23 @@ export class ShinobiData extends BaseActorData {
   }
 }
 
-/** NPC — mesmo schema do shinobi (PdMs importantes têm ficha completa, LB p. 279). */
-export class NpcData extends ShinobiData {}
+/**
+ * NPC/PdM — mesmo schema do shinobi + modo de apresentação por ator
+ * (v3.17.0, LB p. 280–281): completo (ficha de PJ), simplificado
+ * (sem distribuir perícias; teste usa o atributo) ou capanga (marca
+ * + ajustes exibidos; o motor não impõe). Ator antigo nasce completo.
+ */
+export class NpcData extends ShinobiData {
+  static defineSchema() {
+    const schema = super.defineSchema();
+    schema.pdm = new fields.SchemaField({
+      modo: new fields.StringField({ required: true, initial: "completo",
+        choices: ["completo", "simplificado", "capanga"] }),
+      estilo: new fields.StringField({ required: true, blank: true, initial: "" })
+    });
+    return schema;
+  }
+}
 
 /**
  * v1.6.0 — INVOCAÇÃO (Kuchiyose, LB p. 224–232; planilha, aba KUCHIYOSE).
@@ -860,6 +899,15 @@ export class InvocacaoData extends ShinobiData {
     this.derivados.pontosSociaisTotais = 0;
     this.derivados.pontosRestantes.pericias = 0;
     this.derivados.pontosRestantes.sociais = 0;
+    // v3.17.0 — NC<4: sem pontos nem aptidões (LB p. 225–226); a
+    // tabela do NC 4 não vaza para a criatura que não distribui.
+    this.derivados.invocacaoSemPontos = nc < 4;
+    if (nc < 4) {
+      this.derivados.pontosTotais = { ...this.derivados.pontosTotais,
+        atributos: 0, pericias: 0, poderes: 0, atributoMinimo: 0 };
+      this.derivados.pontosRestantes = { atributos: 0, pericias: 0, sociais: 0 };
+      this.derivados.atributoMinimo = 0;
+    }
     // Perícias da espécie valem o nível do atributo (e Outro manual);
     // as demais são 0 (LB p. 226). Judô (só planilha)
     // vale o nível de Agilidade, como as demais da espécie.

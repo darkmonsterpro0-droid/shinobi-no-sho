@@ -8,6 +8,7 @@
 <section class="item-corpo poder-corpo" data-subtipo="hijutsu">
   {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem efeitos do catálogo até o mestre corrigir.</p>{{/if}}
   {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
+  {{#if ficha.descricaoNaoConsta}}<p class="poder-resumo descricao-nao-consta">Descrição do container não consta no catálogo — os efeitos do clã/hijutsu estão na lista abaixo.</p>{{/if}}
   {{#if ficha.selos.length}}
   <h3 class="poder-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h3>
   <div class="poder-selos">

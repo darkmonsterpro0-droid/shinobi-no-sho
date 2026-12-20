@@ -18,16 +18,17 @@ import { escaparHtml } from "./registro.mjs";
  * [minimo, comprado]) ou null se cancelado — cancelar não gasta nada.
  * `preview(nivel)` retorna linhas de texto do preview naquele nível.
  */
-export async function abrirDialogoUsoPoder({ titulo, minimo = 1, comprado = 10, padrao = null, preview = null } = {}) {
+export async function abrirDialogoUsoPoder({ titulo, minimo = 1, comprado = 10, padrao = null, preview = null, opcaoSemCusto = false } = {}) {
   const teto = Math.max(minimo, Math.min(10, comprado || 10));
   const inicial = Math.max(minimo, Math.min(teto, padrao ?? teto));
-  const linhas = (nivel) => (typeof preview === "function" ? preview(nivel) ?? [] : [])
+  const linhas = (nivel, semCusto = false) => (typeof preview === "function" ? preview(nivel, semCusto) ?? [] : [])
     .map((l) => `<li>${escaparHtml(l)}</li>`).join("");
   const resultado = await foundry.applications.api.DialogV2.input({
     window: { title: `${titulo} — usar` },
     content: `<div>
       <p><label>Nível usado (máx. comprado ${teto})
         <input type="number" name="nivelUsado" min="${minimo}" max="${teto}" step="1" value="${inicial}" /></label></p>
+      ${opcaoSemCusto ? `<p><label><input type="checkbox" name="canhaoSemCusto" /> Sem custo de chakra (Canhão, poder Nv 2+: dano pela metade, sem acumular benefícios — LB p. 95)</label></p>` : ""}
       <ul data-preview-uso aria-live="polite">${linhas(inicial)}</ul>
     </div>`,
     modal: true,
@@ -37,17 +38,21 @@ export async function abrirDialogoUsoPoder({ titulo, minimo = 1, comprado = 10, 
       const raiz = dialog?.element ?? event?.target ?? null;
       if (!raiz?.querySelector) return;
       const campo = raiz.querySelector('input[name="nivelUsado"]');
+      const caixaSemCusto = raiz.querySelector('input[name="canhaoSemCusto"]');
       const caixa = raiz.querySelector("[data-preview-uso]");
       const atualizar = () => {
         const nivel = Math.max(minimo, Math.min(teto, Number(campo?.value) || inicial));
-        if (caixa) caixa.innerHTML = linhas(nivel);
+        if (caixa) caixa.innerHTML = linhas(nivel, !!caixaSemCusto?.checked);
       };
       campo?.addEventListener("input", atualizar);
+      caixaSemCusto?.addEventListener("change", atualizar);
       atualizar();
     }
   }).catch(() => null);
   if (!resultado) return null;
-  return Math.max(minimo, Math.min(teto, Number(resultado.nivelUsado) || inicial));
+  const nivelUsado = Math.max(minimo, Math.min(teto, Number(resultado.nivelUsado) || inicial));
+  // Com a opção sem custo, devolve objeto; sem ela, o número de sempre.
+  return opcaoSemCusto ? { nivelUsado, semCusto: !!resultado.canhaoSemCusto } : nivelUsado;
 }
 
 /** v2.63.2 — Diálogo de uso simples (jutsu básico/manual, ex.:

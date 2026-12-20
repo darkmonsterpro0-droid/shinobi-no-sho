@@ -1,0 +1,291 @@
+/**
+ * sensores.mjs — Onda 11 (v3.20.0): fonte única de sentidos.
+ *
+ * Um catálogo por snsId com {tem, ligado, alcance} derivados
+ * (sentidosDoAtor, função pura) — aposenta a divergência antiga
+ * temSensor() por nome × HUD temAptidao("sensor") × schema morto
+ * system.recursos.sensor. Quem tem o sentido é o ator; quem detecta
+ * é o token (ponte em main.mjs, atrás do setting sensoresCanvas,
+ * que nasce desligado).
+ *
+ * Decisões vigentes (Ricardo, 2026-12-13; estudos sensores-um-a-um.md
+ * e estudo-sensores-opcoes.md):
+ * - Sensor normal atravessa parede, localização exata, NÃO distingue
+ *   identidade e NÃO sabe quantidade de chakra.
+ * - Limitado solo: só quem toca o solo (alado não é detectado).
+ * - Limitado olfato: teste de Rastrear ao usar, resultado ao mestre.
+ * - Byakugan: medir poder e analisar emoções NÃO automatizados.
+ * Por isso TODO modo de detecção da base é walls:false, sem
+ * identidade (marcador genérico) e sem quantidade — assinatura
+ * (Kagura/Kurama/Senjutsu) distingue posição, nunca vira nome.
+ * Alcance só onde livro/catálogo consta; sem alcance = TODO
+ * assistido, sem canvas e sem número inventado. Token hidden nunca
+ * é revelado por padrão (filtro em podeDetectarSentido).
+ */
+
+const S = (snsId, nome, fonte, extra = {}) => Object.freeze({
+  snsId, nome, fonte,
+  categoria: "chakra", canvas: false, modoId: null, filtro: "chakra",
+  custoChakra: null, acao: "", duracao: "", uso: "assistido",
+  ignoraCamuflagem: false, todo: "",
+  revelaIdentidade: false, medeQuantidade: false,
+  ...extra
+});
+
+export const SENTIDOS_SNS = Object.freeze([
+  S("sns.aptidao.sensor", "Sensor (chakra)", "LB p. 83, 273", {
+    canvas: true, modoId: "snsSensorChakra", custoChakra: 5,
+    acao: "Movimento (uso curto) ou padrão + concentração para manter",
+    duracao: "Até o início do próximo turno; maior com concentração",
+    uso: "toggle", ignoraCamuflagem: true,
+    todo: "Expiração do uso curto/concentração é da mesa (sem âncora de turno confiável); desligar é manual."
+  }),
+  S("sns.aptidao.sensor.solo", "Sensor Limitado (solo)", "LB p. 83", {
+    canvas: true, modoId: "snsSensorSolo", filtro: "solo", custoChakra: 3,
+    acao: "Movimento (mão no solo) ou padrão + concentração para manter",
+    duracao: "Como o Sensor", uso: "toggle", ignoraCamuflagem: true,
+    todo: "Só criatura em contato com o solo: elevação > 0 não detecta; flag tocandoSolo do mestre corrige árvore/telhado/voo baixo (não consta no livro)."
+  }),
+  S("sns.aptidao.sensor.olfato", "Sensor Limitado (olfato)", "LB p. 83", {
+    categoria: "olfato", filtro: "criatura", custoChakra: 3,
+    acao: "Movimento", duracao: "Instantânea (foto do momento)",
+    uso: "acao",
+    todo: "Sem canvas: Rastrear Dif 20 (30 com vento/chuva/cheiros fortes) e resultado sussurrado só ao mestre; entrou alguém novo = usar de novo. Olfato natural contínuo: conversão de −3 níveis não consta (mestre ajusta)."
+  }),
+  S("sns.efeito-restrito.cla-inuzuka.hakkenNoJutsu", "Hakken no Jutsu (olfato)", "LB p. 164–165", {
+    categoria: "olfato", filtro: "criatura", canvas: true, modoId: "snsHakken",
+    custoChakra: 2, acao: "Livre", duracao: "Contínua", uso: "toggle",
+    todo: "Sem teste salvo vento/chuva/cheiros fortes (Percepção, Dif do mestre — fora do canvas)."
+  }),
+  S("sns.efeito-restrito.cla-uzumaki.kaguraShingan", "Kagura Shingan", "LB p. 222–224, 273", {
+    canvas: true, modoId: "snsKagura", uso: "passivo-ativo",
+    acao: "Passivo contínuo; ativo (custo/ação não constam)",
+    duracao: "Contínua (passivo)", ignoraCamuflagem: true,
+    todo: "Custo/ação/duração do ativo não constam — alternar o ativo não cobra nada até Ricardo definir. Medir poder/emoção fora da automação; genjutsu no alvo é informação do mestre (sem marcador por usuário nesta base)."
+  }),
+  S("sns.efeito-restrito.cla-hyuuga.byakugan", "Byakugan (detecção)", "LB p. 157–159", {
+    categoria: "visao", filtro: "criatura", canvas: true, modoId: "snsByakugan",
+    custoChakra: 1, acao: "Parcial (modo)", duracao: "Contínua por uma cena",
+    uso: "modo", ignoraCamuflagem: true,
+    todo: "Base sem identidade: presença genérica 360° através de parede dentro do alcance. Medir poder e analisar emoções não automatizados (decisão vigente); cenário/ponto cego/Henge automático fora (não constam/decisão futura)."
+  }),
+  S("sns.aptidao.senjutsuNivel1", "Sensor de Chakra (Senjutsu Nv 1)", "GAS p. 16–19", {
+    canvas: true, modoId: "snsSenjutsu", uso: "modo",
+    acao: "Contínuo no Modo Eremita", duracao: "Enquanto o modo durar",
+    ignoraCamuflagem: true
+  }),
+  S("sns.aptidao.senjutsuNivel2", "Sensor de Chakra (Senjutsu Nv 2)", "GAS p. 16–19", {
+    canvas: true, modoId: "snsSenjutsu", uso: "modo",
+    acao: "Contínuo no Modo Eremita", duracao: "Enquanto o modo durar",
+    ignoraCamuflagem: true,
+    todo: "Maximizado (ação completa + 2 Chakra Senjutsu = 50 m/Espírito) é TODO assistido nesta base."
+  }),
+  S("sns.modo.jinchuuriki.kurama", "Sensor de Emoções Negativas (Kurama)", "LB p. 221–222; H1 p. 52", {
+    canvas: true, modoId: "snsKurama", uso: "modo",
+    acao: "Contínuo no Modo Kurama", duracao: "Enquanto o modo durar",
+    ignoraCamuflagem: true,
+    todo: "Alcance = o do Sensor (texto não altera). Emoção/intenção é informação do mestre, sem leitura automática."
+  }),
+  S("sns.efeito-restrito.cla-yamanaka.shindenshin", "Sensor de Mentes", "LB p. 199", {
+    categoria: "mente", filtro: "consciencia", canvas: true, modoId: "snsMentes",
+    custoChakra: 2, acao: "Parcial", duracao: "Sustentada", uso: "toggle",
+    todo: "Detecta ser com consciência (decisão 2026-12-13): flag consciencia=false do mestre desmarca (golem etc.); marionete não tem mente. Sem nome/pensamento."
+  }),
+  S("sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva", "Sensor Limitado (audição)", "H2 p. 48–49", {
+    categoria: "audicao", filtro: "criatura", uso: "toggle",
+    acao: "Rastrear 8: limitado; Rastrear 12: contínuo sem custo",
+    duracao: "Contínua (Rastrear 12)",
+    todo: "Alcance não consta — sem canvas e sem número inventado (TODO assistido: mestre informa). Parado/quieto e ambiente barulhento não são detectados (livro); custo antes de Rastrear 12 não consta."
+  }),
+  S("sns.efeito-restrito.hijutsu-jingokuon.osekkai", "Osekkai (audição)", "H2 p. 52", {
+    categoria: "audicao", filtro: "criatura", uso: "toggle",
+    acao: "Completa + concentração", duracao: "Concentração",
+    todo: "Alcance 10 m consta, mas custo não consta e o filtro (movimento/barulho) não é verificável no canvas — TODO assistido, sem detecção automática."
+  }),
+  S("sns.efeito-restrito.cla-uchiha.sharinganNv1", "Visão de Chakra (Sharingan)", "LB p. 181–184", {
+    categoria: "visao", uso: "modo", acao: "Parcial (modo)",
+    duracao: "Contínua por uma cena",
+    todo: "Alcance da visão de chakra não consta e o livro veda enxergar através de névoa/cobertura/camuflagem — sem canvas (só na conta), TODO assistido."
+  }),
+  S("sns.efeito-restrito.hijutsu-rinnegan.rinneganAptidao", "Visão de Chakra (Rinnegan)", "H1 p. 65–66", {
+    categoria: "visao", uso: "permanente", acao: "Permanente",
+    duracao: "Permanente",
+    todo: "Alcance/parede/névoa não constam — sem canvas (só na conta), TODO assistido. Transmissão Visual é desenho próprio, fora da base."
+  }),
+  S("sns.efeito-restrito.hijutsu-kamijutsu.shikigamiNoMaiNivel2", "Papéis Sensores", "H1 p. 61", {
+    categoria: "papel", filtro: "criatura", uso: "modo",
+    acao: "Não consta", duracao: "Não consta",
+    todo: "Custo/ação/alcance/duração não constam (remete ao Sensor Limitado sem dizer qual) — manual/mestre, sem canvas, TODO assistido."
+  }),
+  S("sns.item.samehada", "Samehada — Cheiro do Chakra", "H1 p. 90–92", {
+    uso: "assistido", acao: "Não consta", duracao: "Não consta",
+    todo: "Alcance/custo/assinatura não constam — TODO assistido, sem canvas. Posse por equipamentoId/snsId (sns.item.samehada) ou nome legado."
+  })
+]);
+
+export const sentidoPorSnsId = (snsId) =>
+  SENTIDOS_SNS.find((s) => s.snsId === snsId) ?? null;
+
+/** Modos de detecção da base (Foundry v14): walls:false, sem identidade. */
+export const MODOS_DETECCAO_SNS = Object.freeze(
+  [...new Map(SENTIDOS_SNS.filter((s) => s.canvas && s.modoId)
+    .map((s) => [s.modoId, s])).values()]
+    .map((s) => Object.freeze({
+      id: s.modoId, label: `Shinobi: ${s.nome}`, type: "OTHER",
+      walls: false, angle: 360, revelaIdentidade: false,
+      snsIds: SENTIDOS_SNS.filter((x) => x.modoId === s.modoId).map((x) => x.snsId)
+    })));
+
+/** Dif do teste de Rastrear do Sensor Limitado (olfato), LB p. 83. */
+export function difOlfato({ ambienteForte = false } = {}) {
+  return ambienteForte ? 30 : 20;
+}
+
+const num = (v) => Math.max(0, Math.floor(Number(v) || 0));
+
+/**
+ * Fonte única: {tem, ligado, alcance} por snsId, derivado do ctx.
+ * ctx.posse é calculado pelo adaptador do ator (documents.sentidos)
+ * com os helpers de posse existentes; aqui só regra de sentido.
+ */
+export function sentidosDoAtor(ctx = {}) {
+  const rastrear = num(ctx.rastrear);
+  const espirito = num(ctx.espirito);
+  const posse = ctx.posse ?? {};
+  const modos = ctx.modos ?? {};
+  const estado = ctx.estado ?? {};
+  const statuses = new Set((ctx.statuses ?? [])
+    .map((s) => String(s).replace(/^sns-/, "")));
+  const anulados = new Set((ctx.sentidosAnulados ?? []).map(String));
+  // null/undefined = sem aptidão Sensor; "" = item legado sem escolha
+  // estruturada (era Sensor normal antes da escolha existir).
+  const variante = ["solo", "olfato", "normal"].includes(posse.sensorVariante)
+    ? posse.sensorVariante
+    : (posse.sensorVariante === "" ? "normal" : null);
+  const alcanceSensor = 10 + 2 * rastrear;
+
+  const temDe = (s) => {
+    switch (s.snsId) {
+      case "sns.aptidao.sensor": return variante === "normal";
+      case "sns.aptidao.sensor.solo": return variante === "solo";
+      case "sns.aptidao.sensor.olfato": return variante === "olfato";
+      case "sns.efeito-restrito.cla-inuzuka.hakkenNoJutsu": return !!posse.hakken;
+      case "sns.efeito-restrito.cla-uzumaki.kaguraShingan": return !!posse.kagura;
+      case "sns.efeito-restrito.cla-hyuuga.byakugan": return !!posse.byakugan;
+      case "sns.aptidao.senjutsuNivel1": return num(posse.senjutsuNivel) >= 1;
+      case "sns.aptidao.senjutsuNivel2": return num(posse.senjutsuNivel) >= 2;
+      case "sns.modo.jinchuuriki.kurama": return !!posse.kurama;
+      case "sns.efeito-restrito.cla-yamanaka.shindenshin": return num(posse.mentesNivel) >= 3;
+      case "sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva":
+        return !!posse.audicao && rastrear >= 8;
+      case "sns.efeito-restrito.hijutsu-jingokuon.osekkai": return !!posse.osekkai;
+      case "sns.efeito-restrito.cla-uchiha.sharinganNv1": return !!posse.sharingan;
+      case "sns.efeito-restrito.hijutsu-rinnegan.rinneganAptidao": return !!posse.rinnegan;
+      case "sns.efeito-restrito.hijutsu-kamijutsu.shikigamiNoMaiNivel2":
+        return num(posse.papeisNivel) >= 2;
+      case "sns.item.samehada": return !!posse.samehada;
+      default: return false;
+    }
+  };
+
+  const alcanceDe = (s, ativo) => {
+    switch (s.snsId) {
+      case "sns.aptidao.sensor":
+      case "sns.aptidao.sensor.solo":
+      case "sns.aptidao.sensor.olfato":
+      case "sns.efeito-restrito.cla-inuzuka.hakkenNoJutsu":
+      case "sns.efeito-restrito.cla-hyuuga.byakugan":
+      case "sns.efeito-restrito.cla-yamanaka.shindenshin":
+      case "sns.modo.jinchuuriki.kurama":
+        return alcanceSensor;
+      case "sns.efeito-restrito.cla-uzumaki.kaguraShingan":
+        return ativo ? 20 + 4 * rastrear : (20 + 4 * rastrear) / 2;
+      case "sns.aptidao.senjutsuNivel1": return 5 + espirito;
+      case "sns.aptidao.senjutsuNivel2": return 10 + 2 * espirito;
+      case "sns.efeito-restrito.hijutsu-jingokuon.osekkai": return 10;
+      default: return null; // não consta — nunca inventar
+    }
+  };
+
+  return SENTIDOS_SNS.map((s) => {
+    const tem = temDe(s);
+    const ativo = !!estado[s.snsId]?.ligado; // toggle manual / Kagura ativo
+    let ligado = false;
+    if (tem) {
+      if (s.uso === "toggle") ligado = ativo;
+      else if (s.uso === "passivo-ativo") ligado = true; // passivo Kagura
+      else if (s.uso === "permanente") ligado = true;
+      else if (s.snsId === "sns.efeito-restrito.cla-hyuuga.byakugan") ligado = !!modos.byakugan;
+      else if (s.snsId === "sns.efeito-restrito.cla-uchiha.sharinganNv1") ligado = !!modos.sharingan;
+      else if (s.snsId.startsWith("sns.aptidao.senjutsu")) ligado = !!modos.modoEremita;
+      else if (s.snsId === "sns.modo.jinchuuriki.kurama") ligado = ctx.modoJinchuuriki === "kurama";
+      else if (s.snsId === "sns.efeito-restrito.hijutsu-kamijutsu.shikigamiNoMaiNivel2")
+        ligado = !!modos.shikigamiNoMai;
+      // uso "acao" (olfato) e "assistido" nunca ficam ligados.
+    }
+    if (s.snsId === "sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva"
+      && tem && rastrear >= 12) ligado = true; // contínuo sem custo (H2 p. 48)
+
+    // Desligamento por condição (mapa por sentido, LB p. 236, 277–278).
+    let desligadoPor = null;
+    if (ligado) {
+      if (statuses.has("inconsciente")) desligadoPor = "Inconsciente";
+      else if (statuses.has("cego") && s.categoria === "visao") desligadoPor = "Cego";
+      else if (statuses.has("surdo") && s.categoria === "audicao") desligadoPor = "Surdo";
+      else if (anulados.has(s.snsId) || anulados.has(s.categoria)
+        || (anulados.has("sensor") && s.categoria === "chakra")
+        || (anulados.has("especial") && s.canvas)) desligadoPor = "Anular Sentido";
+      if (desligadoPor) ligado = false;
+    }
+
+    return {
+      ...s, tem, ligado, ativo: s.uso === "passivo-ativo" ? ativo : ligado,
+      alcance: tem ? alcanceDe(s, ativo) : alcanceDe(s, false),
+      desligadoPor,
+      alternavel: tem && (s.uso === "toggle" || s.uso === "passivo-ativo")
+        && !(s.snsId === "sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva"
+          && rastrear >= 12),
+      usavel: tem && s.uso === "acao"
+    };
+  });
+}
+
+/**
+ * Filtro do alvo detectado (puro; main.mjs alimenta do token/ator).
+ * Hidden nunca; chakra>0 nos sentidos de chakra; solo só tocando o
+ * solo; mente só com consciência. Supressão de Chakra (flag do
+ * mestre) bloqueia sentido de chakra, exceto solo/visão/olfato/mente
+ * (LB p. 223; H2 p. 71–72).
+ */
+export function podeDetectarSentido(snsId, alvo = {}) {
+  const s = sentidoPorSnsId(snsId);
+  if (!s || !s.canvas) return false;
+  if (alvo.hidden) return false;
+  if (alvo.suprimidoChakra && s.filtro === "chakra") return false;
+  switch (s.filtro) {
+    case "chakra": return num(alvo.chakra) > 0;
+    case "solo":
+      if (num(alvo.chakra) <= 0) return false;
+      if (alvo.tocandoSolo === true) return true;
+      if (alvo.tocandoSolo === false) return false;
+      return num(alvo.elevacao) <= 0;
+    case "consciencia":
+      if (alvo.tipoAtor === "marionete") return false;
+      return alvo.consciencia !== false;
+    case "criatura": return true;
+    default: return false;
+  }
+}
+
+/**
+ * Névoa/camuflagem (LB p. 273): ignora o erro só com sentido de
+ * chakra ligado E alvo dentro do alcance (solo exige alvo tocando
+ * o solo). Sem distância conhecida, não prova alcance.
+ */
+export function ignoraCamuflagemSentido(sentidos = [], distanciaM = null,
+  { alvoTocandoSolo = null } = {}) {
+  if (distanciaM === null || distanciaM === undefined) return false;
+  return (sentidos ?? []).some((s) => s.tem && s.ligado
+    && s.ignoraCamuflagem && s.alcance !== null && distanciaM <= s.alcance
+    && (s.filtro !== "solo" || alvoTocandoSolo === true));
+}

@@ -14,17 +14,17 @@
   {{#each kugutsu.marionetes as |m|}}
   <div class="item">
     <strong>{{m.name}}</strong> — {{m.tamanho}} · {{localize "SHINOBI.Kugutsu.Absorcao"}} {{m.absorcaoAtual}}/{{m.absorcaoMax}}{{#if m.conectada}} · {{localize "SHINOBI.Kugutsu.Conectada"}}{{/if}}{{#if m.conjuntoAkahigi}} · {{localize "SHINOBI.Kugutsu.ConjuntoAkahigi"}}{{/if}}{{#if m.inutilizavel}} · <strong>{{localize "SHINOBI.Kugutsu.Inutilizavel"}}</strong>{{/if}}
-    {{#unless m.conectada}}<button type="button" data-action="conectarMarionete" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.Conectar"}}</button>{{else}}<button type="button" data-action="desconectarMarionete" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.Desconectar"}}</button>{{/unless}}
-    <button type="button" data-action="repararMarionete" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.Reparar"}}</button>
+    {{#unless m.conectada}}<button type="button" data-action="conectarMarionete" data-marionete-id="{{m.id}}" aria-label="{{localize "SHINOBI.Kugutsu.Conectar"}} {{m.name}}">{{localize "SHINOBI.Kugutsu.Conectar"}}</button>{{else}}<button type="button" data-action="desconectarMarionete" data-marionete-id="{{m.id}}" aria-label="{{localize "SHINOBI.Kugutsu.Desconectar"}} {{m.name}}">{{localize "SHINOBI.Kugutsu.Desconectar"}}</button>{{/unless}}
+    <button type="button" data-action="repararMarionete" data-marionete-id="{{m.id}}" aria-label="{{localize "SHINOBI.Kugutsu.Reparar"}} {{m.name}}">{{localize "SHINOBI.Kugutsu.Reparar"}}</button>
     {{#if ../kugutsu.receptaculo.ativa}}
-    <button type="button" data-action="ejetarReceptaculo" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.Ejetar"}}</button>
+    <button type="button" data-action="ejetarReceptaculo" data-marionete-id="{{m.id}}" aria-label="{{localize "SHINOBI.Kugutsu.Ejetar"}} {{m.name}}">{{localize "SHINOBI.Kugutsu.Ejetar"}}</button>
     {{/if}}
     {{!-- v2.28.0 — a lista aninhada de dispositivos usa a classe .item-list (sem marcador nem recuo padrão), com largura total dentro da caixa. --}}
     <ul class="item-list">
       {{#each m.dispositivos as |d|}}
       <li>{{d.nome}} ({{d.slot}}) — {{localize "SHINOBI.Kugutsu.DanoArma"}} {{d.danoArma}}{{#if d.usos}} · {{d.cargas}}/{{d.usos}} {{localize "SHINOBI.Kugutsu.Usos"}}{{/if}}{{#if d.robusto}} · {{localize "SHINOBI.Kugutsu.Robusto"}}{{/if}}
         {{!-- v2.18.0 — com o modo Investida armado, o ataque da marionete é vetado (a marionete não pode usar a Investida, H2 p. 101–102). --}}
-        <button type="button" data-action="atacarMarionete" data-marionete-id="{{m.id}}" data-dispositivo-id="{{d.id}}" {{#unless m.conectada}}disabled{{/unless}} {{#if m.inutilizavel}}disabled{{/if}}{{#if ../../vetoMotivoMarionete}}disabled title="{{../../vetoMotivoMarionete}}"{{/if}}>{{localize "SHINOBI.Kugutsu.Atacar"}}</button>
+        <button type="button" data-action="atacarMarionete" data-marionete-id="{{m.id}}" data-dispositivo-id="{{d.id}}" aria-label="{{localize "SHINOBI.Kugutsu.Atacar"}} {{m.name}} — {{d.nome}}{{#if ../../vetoMotivoMarionete}} — {{../../vetoMotivoMarionete}}{{/if}}" {{#unless m.conectada}}disabled{{/unless}} {{#if m.inutilizavel}}disabled{{/if}}{{#if ../../vetoMotivoMarionete}}disabled title="{{../../vetoMotivoMarionete}}"{{/if}}>{{localize "SHINOBI.Kugutsu.Atacar"}}</button>
       </li>
       {{/each}}
     </ul>

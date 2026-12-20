@@ -10,6 +10,20 @@
       <label><span class="sr-only">{{localize "SHINOBI.BuscarNaLista"}}</span><input type="search" class="lista-busca-input" placeholder="{{localize "SHINOBI.BuscarNaLista"}}" autocomplete="off" /></label>
       <span class="lista-busca-contagem" aria-live="polite"></span>
     </div>
+    {{!-- v3.15.0 — meta de controle possuída (LB p. 72): ativa p/ a próxima técnica; clicar de novo cancela. --}}
+    {{#if metaControle.length}}
+    <div class="lista-secao" data-secao="meta-controle"><div class="lista-secao-corpo">
+      <h3>Meta de controle</h3>
+      {{#each metaControle as |m|}}<p>{{#if m.posAcerto}}<span>{{m.nome}} (pós-acerto, no card de dano)</span>{{else}}{{#each m.opcoes as |o|}}<button type="button" data-action="alternarMetaControle" data-meta-id="{{m.id}}" data-opcao="{{o.id}}" aria-pressed="{{o.ativa}}">{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}{{#if o.ativa}} (ativa){{/if}}</button> {{/each}}{{/if}}</p>{{/each}}
+    </div></div>
+    {{/if}}
+    {{!-- v3.20.0 — sentidos possuídos (fonte única): ligar/desligar ou usar (olfato; Shift = ambiente forte). Sem identidade/quantidade; alcance só do livro. --}}
+    {{#if sentidos.length}}
+    <div class="lista-secao" data-secao="sentidos"><div class="lista-secao-corpo">
+      <h3>Sentidos</h3>
+      {{#each sentidos as |s|}}<p>{{#if s.alternavel}}<button type="button" data-action="alternarSentido" data-sns-id="{{s.snsId}}" aria-pressed="{{s.ativo}}" title="{{s.nome}} ({{s.fonte}}) — {{s.acao}}" aria-label="{{s.nome}} ({{s.fonte}}) — {{s.acao}}">{{s.rotulo}} · {{s.alcanceTexto}}{{#if s.custoChakra}} · {{s.custoChakra}} chakra{{/if}}</button>{{else if s.usavel}}<button type="button" data-action="alternarSentido" data-sns-id="{{s.snsId}}" aria-pressed="false" title="{{s.nome}} ({{s.fonte}}) — resultado ao mestre; Shift = vento/chuva/cheiros fortes (Dif 30)" aria-label="{{s.nome}} ({{s.fonte}}) — resultado ao mestre; Shift = vento/chuva/cheiros fortes (Dif 30)">{{s.rotulo}} · {{s.alcanceTexto}} · {{s.custoChakra}} chakra</button>{{else}}<span class="sentido-passivo" tabindex="0" title="{{s.nome}} ({{s.fonte}})" aria-label="{{s.nome}} ({{s.fonte}}): {{s.rotulo}} · {{s.alcanceTexto}}">{{s.rotulo}} · {{s.alcanceTexto}}</span>{{/if}}{{#if s.desligadoPor}} <span>desligado: {{s.desligadoPor}}</span>{{/if}}{{#if s.todo}}<br /><em>TODO assistido: {{s.todo}}</em>{{/if}}</p>{{/each}}
+    </div></div>
+    {{/if}}
     {{!-- v2.26.2 — Aptidões agrupadas por categoria do livro (escopo 13): Combate, Manobra, Técnicas, Shinobi, Gerais (inclui restritas possuídas), Especiais. Só grupos não vazios. As derivadas de clã/hijutsu (efeito, sem item) não têm Editar/Remover — vivem no hijutsu/clã que as concede. --}}
     {{#if gruposAptidoes.length}}
       {{#each gruposAptidoes as |g|}}

@@ -15,6 +15,7 @@
  * ---------------------------------------------------------------------------
  */
 
+import { escaparHtml } from "./registro.mjs";
 import { poderComumPorId, efeitosEscolhiveisPoderComum, opcoesEscolhaNivelPoder, escolhasPoderItem, efeitosDoItemHijutsu, efeitosEscolhidosItem, estadoEscolhaHijutsu, efeitoClaHijutsuVisivel, posseClaHijutsu } from "./config.mjs";
 
 /**
@@ -34,7 +35,7 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
   if (modelo === "tecnicas-ganhas") {
     const linhas = poder.efeitos.map((e) => {
       const desbloqueada = (e.nivel ?? 1) <= nivelAtual;
-      return `<li data-tecnica-nivel="${e.nivel ?? 1}"><span data-tecnica-marca>${desbloqueada ? "✓" : "·"}</span> <strong>${e.nome}</strong> — Nv ${e.nivel}<span data-tecnica-bloqueada>${desbloqueada ? "" : ` (${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")})`}</span></li>`;
+      return `<li data-tecnica-nivel="${e.nivel ?? 1}"><span data-tecnica-marca>${desbloqueada ? "✓" : "·"}</span> <strong>${escaparHtml(e.nome)}</strong> — Nv ${e.nivel}<span data-tecnica-bloqueada>${desbloqueada ? "" : ` (${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")})`}</span></li>`;
     }).join("");
     corpo = `<div data-grupo-agora>${linhas}</div>`;
   } else {
@@ -59,9 +60,9 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
         const anteriores = valores.slice(0, i).map((v, j) => { const c = parse(v); return c ? { nivel: j + 1, ...c } : null; }).filter(Boolean);
         const opcoes = opcoesEscolhaNivelPoder(poderId, { slot, escolhasAnteriores: anteriores, ctx });
         const opts = [`<option value="">— escolher —</option>`,
-          ...opcoes.map((o) => `<option value="${o.efeitoId}@${o.tier}" ${`${o.efeitoId}@${o.tier}` === atual ? "selected" : ""}>${o.tipo === "evoluir" ? "Evoluir" : "Aprender"}: ${o.nome}${o.tier ? ` (evolução ${o.tier})` : ""} — Nv ${o.nivelMinimo}</option>`)].join("");
+          ...opcoes.map((o) => `<option value="${escaparHtml(o.efeitoId)}@${o.tier}" ${`${o.efeitoId}@${o.tier}` === atual ? "selected" : ""}>${o.tipo === "evoluir" ? "Evoluir" : "Aprender"}: ${escaparHtml(o.nome)}${o.tier ? ` (evolução ${o.tier})` : ""} — Nv ${o.nivelMinimo}</option>`)].join("");
         const atualFora = atual && !opcoes.some((o) => `${o.efeitoId}@${o.tier}` === atual)
-          ? `<option value="${atual}" selected>${atual.replace("@", " · evolução ")} (atual)</option>` : "";
+          ? `<option value="${escaparHtml(atual)}" selected>${escaparHtml(atual.replace("@", " · evolução "))} (atual)</option>` : "";
         return `<label class="poder-efeito-vaga" data-slot-nivel="${slot}">Nível ${slot} <select name="escolha-${i}">${opts}${atualFora}</select></label>`;
       }).join("");
       const marcados = valores.slice(0, nivel).filter(Boolean).length;
@@ -76,7 +77,7 @@ export async function abrirDialogoEditarPoder(actor, poderId) {
   const resultado = await foundry.applications.api.DialogV2.input({
     window: { title: `${nomePoder} — ${game.i18n.localize("SHINOBI.PoderEditar")}` },
     content: `<div class="shinobi-editar-poder">
-        <header class="poder-editar-cabecalho"><strong>${nomePoder}</strong>
+        <header class="poder-editar-cabecalho"><strong>${escaparHtml(nomePoder)}</strong>
           <label>${game.i18n.localize("SHINOBI.NivelPoder")} <input type="number" name="nivel" min="1" max="10" step="1" value="${nivelAtual}" /></label>
           <button type="button" data-evoluir>Evoluir +1</button>
         </header>${corpo}</div>`,
@@ -143,7 +144,7 @@ export async function abrirDialogoEscolherEfeitosHijutsu(actor, itemId) {
   const elegiveis = rolaveis.filter((e) => !(typeof e.nivel === "number" && e.nivel > estado.nivel)
     && efeitoClaHijutsuVisivel(e, { ...posse, legado: true }));
   const linhas = `<label class="poder-efeito-vaga">Efeitos conhecidos <select name="efeitos" multiple size="${Math.min(8, Math.max(2, elegiveis.length))}">`
-    + elegiveis.map((e) => `<option value="${e.id}" ${escolhidos.has(e.id) ? "selected" : ""}>${e.nome}${typeof e.nivel === "number" ? ` — Nv ${e.nivel}` : ""}</option>`).join("")
+    + elegiveis.map((e) => `<option value="${escaparHtml(e.id)}" ${escolhidos.has(e.id) ? "selected" : ""}>${escaparHtml(e.nome)}${typeof e.nivel === "number" ? ` — Nv ${e.nivel}` : ""}</option>`).join("")
     + `</select></label>`;
   const resultado = await foundry.applications.api.DialogV2.input({
     window: { title: `${item.name} — escolher efeitos` },

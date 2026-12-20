@@ -11,9 +11,9 @@
     <li class="item">
       <span class="item-nome">{{r.nome}}</span>
       <span class="item-custo">{{#if (eq r.nivel 2)}}{{localize "SHINOBI.Hud.NevoaNv2"}}{{else if (eq r.nivel 5)}}{{localize "SHINOBI.Hud.NevoaNv5"}}{{else}}{{localize "SHINOBI.Hud.NevoaNenhuma"}}{{/if}}</span>
-      <button type="button" data-action="nevoaRegiao" data-regiao-id="{{r.id}}" data-nivel="2">{{localize "SHINOBI.Hud.NevoaNv2"}}</button>
-      <button type="button" data-action="nevoaRegiao" data-regiao-id="{{r.id}}" data-nivel="5">{{localize "SHINOBI.Hud.NevoaNv5"}}</button>
-      <button type="button" data-action="nevoaRegiao" data-regiao-id="{{r.id}}" data-nivel="0">{{localize "SHINOBI.Hud.NevoaRemover"}}</button>
+      <button type="button" data-action="nevoaRegiao" data-regiao-id="{{r.id}}" data-nivel="2" aria-label="{{localize "SHINOBI.Hud.NevoaNv2"}} {{r.nome}}">{{localize "SHINOBI.Hud.NevoaNv2"}}</button>
+      <button type="button" data-action="nevoaRegiao" data-regiao-id="{{r.id}}" data-nivel="5" aria-label="{{localize "SHINOBI.Hud.NevoaNv5"}} {{r.nome}}">{{localize "SHINOBI.Hud.NevoaNv5"}}</button>
+      <button type="button" data-action="nevoaRegiao" data-regiao-id="{{r.id}}" data-nivel="0" aria-label="{{localize "SHINOBI.Hud.NevoaRemover"}} {{r.nome}}">{{localize "SHINOBI.Hud.NevoaRemover"}}</button>
     </li>
     {{/each}}
   </ul>
