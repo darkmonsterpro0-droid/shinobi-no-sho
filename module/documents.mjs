@@ -142,8 +142,8 @@
  * ---------------------------------------------------------------------------
  */
 
-import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, resetarCenaEstado, chaveTurno, clienteExecutaTurno } from "./hud/estado-combate.mjs";
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, JUTSUS_BASICOS, APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, detalheAptidaoItem, idAptidaoItem, idAptidaoParaMigracao, aptidaoIdConhecido, efeitoRestritoPorNome, nivelEfetivoAptidao, temAptidaoId, temTalentoId as temTalentoIdItens, custoAptidoesPPDeItens, resolverEscolhaAptidao, escolhaParaMigracao, valoresEscolhaAptidao, avisosEscolhasAptidoes, bonusCatalogoAptidao, aptidaoSaikaPorId, armaFogoPorId, armaFogoDoItem, ferramentaPorId, ferramentaDoItem, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, danoExtraParaAtaque, dividirDanoBaseAtaqueMultiplo, MODOS_MANOBRA, MODOS_MANOBRA_DETALHES, modoManobraPorId, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, ehArmaDupla, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, TABELAS_BIJUU, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, MARIONETES_EXEMPLO, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, ACOES_SOCIAIS_YIN_YANG, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, OPCOES_RECUPERACAO_ACELERADA, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuPorNome, poderBijuuDoItem, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, danoFixoEfeitoComum, custoChakraEfeito, previewUsoPoderComum, previewUsoEfeitoRestrito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitoRestritoPorOrigem, traitsRestrito, tipoContainerCla, dadosEfeitoAplicadoPoder, hijutsuPorId, claPorId, efeitoClaHijutsuVisivel, posseClaHijutsu, basicoIdPorNome, basicoPorId, idBasicoItem, ehJutsuBasicoItem, naturezaPoderComum, naturezaItemPoder, nivelCompradoItem, nivelCompradoValido, nivelUsadoValido, avisosPoderesIdentidadeNivel, efeitosEscolhidosItem, escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, avisoOrigemRestrita, estadoEscolhaHijutsu, avisosEscolhasPoderes, custoPPHijutsu, hijutsuIdPorNome, idHijutsuItem, claIdPorNome, claIdDoAtor, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, armaTabelaDoItem, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, cartaoAtaqueHtml, escaparHtmlChat, seloResolucaoHtml, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ehEspadaLeveMediana, categoriaEfetivaArma as categoriaEfetivaArmaConfig, ESPADAS_SAMURAI, ARMADURAS_LB, armaduraLbPorNome, armaduraLbDoItem, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajustesTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoFormaBijuu, tamanhoYamata, tamanhoEfetivoDe, tamanhoIdPorNome, custoAtrairBansho, CONDICOES_DIRECIONADAS, condicaoDirecionada, condicaoPorId, dadosCondicao, condicaoVigente, penalidadesCondicaoAtaqueTeste, condicoesDerivadas, expiracaoFintado, expiracaoAncoradaPassou, GRUPOS_ACAO, grupoAcaoDeTexto, categoriasAcaoManobra, MUDANCAS_CATEGORIA_ACAO, MANOBRAS_FORA_DO_HUD, manobraNoHud, tipoUsoItem, distanciaPontoSegmento, flanqueadores, camuflagemDoAlvo, HACHIMON_PORTOES, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, ATAQUES_INVESTIDA, EXCECOES_INVESTIDA, vetoInvestida } from "./config.mjs";
+import { lerEstadoCombate, gravarEstadoCombate, gravarEstadoCombateComCampos, resetarRodadaEstado, resetarCenaEstado, chaveTurno, chaveTurnoLegada, normalizarChaveTurno, registrarTurnoProcessado, clienteExecutaTurno } from "./hud/estado-combate.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, detalheAptidaoItem, idAptidaoItem, idAptidaoParaMigracao, aptidaoIdConhecido, efeitoRestritoPorNome, nivelEfetivoAptidao, temAptidaoId, temTalentoId as temTalentoIdItens, custoAptidoesPPDeItens, resolverEscolhaAptidao, escolhaParaMigracao, valoresEscolhaAptidao, avisosEscolhasAptidoes, bonusCatalogoAptidao, armaFogoPorId, armaFogoDoItem, ferramentaPorId, ferramentaDoItem, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, danoExtraParaAtaque, dividirDanoBaseAtaqueMultiplo, modoManobraPorId, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, ehArmaDupla, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuDoItem, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, danoFixoEfeitoComum, custoChakraEfeito, previewUsoPoderComum, previewUsoEfeitoRestrito, difResistenciaEfeito, difResistenciaMagen, durezaPoderComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitoRestritoPorOrigem, traitsRestrito, tipoContainerCla, dadosEfeitoAplicadoPoder, hijutsuPorId, claPorId, efeitoClaHijutsuVisivel, posseClaHijutsu, basicoIdPorNome, basicoPorId, idBasicoItem, ehJutsuBasicoItem, naturezaPoderComum, naturezaItemPoder, nivelCompradoItem, nivelConhecidoItem, nivelCompradoValido, nivelUsadoValido, avisosPoderesIdentidadeNivel, efeitosEscolhidosItem, escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, avisoOrigemRestrita, estadoEscolhaHijutsu, avisosEscolhasPoderes, custoPPHijutsu, hijutsuIdPorNome, idHijutsuItem, claIdPorNome, claIdDoAtor, validarComboElementos, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, armaTabelaDoItem, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, cartaoAtaqueHtml, escaparHtmlChat, seloResolucaoHtml, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ehEspadaLeveMediana, categoriaEfetivaArma as categoriaEfetivaArmaConfig, armaduraLbDoItem, idEquipamentoDoItem, penalidadeArmaduraEfetiva, TAMANHOS, tamanhoPorId, indiceTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, condicaoPorId, dadosCondicao, condicaoVigente, penalidadesCondicaoAtaqueTeste, condicoesDerivadas, expiracaoFintado, expiracaoAncoraVitima, expiracaoAncoradaPassou, portaoHachimon, MODOS, modoPorId, lerModos, efeitosModosAptidaoAtaque, esquivaCombateDefensivoValida, MODOS_MANOBRA_DETALHES } from "./config.mjs";
 
 /** v2.55.0 — Botão do cartão p/ aplicar o AE do poder (alvos T ou
  * o próprio usuário); resolver em aplicarEfeitoPoderChat. */
@@ -156,9 +156,10 @@ const botaoAplicarEfeitoPoder = () =>
 import { abrirDialogoUsoPoder, abrirDialogoUsoSimples } from "./dialogo-uso-poder.mjs";
 import { decidirDialogoUso, decidirDialogoSimples, resolverNivelUsadoHud } from "./hud/fluxo-uso.mjs";
 import { PRESETS_CRIACAO_ITEM, presetCriacaoItem } from "./item-subtipo.mjs";
+import { legadoUnicoItem, legadoUnicoAtor, registrarLegadoPendente, legadoPendenteDe, limparLegadoPendente } from "./data/enums.mjs";
 // v3.3.0 frente C — puros de motor/segurança (claim, delta, hijutsu).
 import { reivindicarTransacao, desfazerDanoPorDelta, validarTiposHijutsu, novoPayloadChat, registrarEventoChat, conferirAutorCard } from "./registro.mjs";
-import { descritorPorSnsId, descritorPorActionId, acoesDisponiveis as acoesDisponiveisPura, propostaUso, transicaoChat, payloadChatV1, META_CONTROLE, metaControlePorId, resolverMetaTecnica, gateNinjaMedico, validarEnvenenarArma, podeRerolarPericiaInata, gatilhoDuroDeMatar, gatilhoReplica, CANHAO_RESTRITO, canhaoRestritoPorId, resolverCanhaoRestrito, vinculoGenjutsu, difNotarGenjutsu, modoMensagemInformativa, apresentacaoPdM, planoKaiGenjutsu, quebraGenjutsuPorDano, ryosTotal, planoCompra, valorVenda, recompensaMissao, planoEstabilizar, estadoMorrendo, planoSufocamento, resultadoConfuso, valorVendaTotal, recuperacaoDescanso, planoClone, estadoKyoudo, planoTecnicaAptidao, descritorAreaEfeito, shapeRegiaoArea } from "./automacao.mjs";
+import { descritorPorSnsId, descritorPorActionId, acoesDisponiveis as acoesDisponiveisPura, propostaUso, transicaoChat, payloadChatV1, META_CONTROLE, metaControlePorId, resolverMetaTecnica, gateNinjaMedico, validarEnvenenarArma, podeRerolarPericiaInata, gatilhoDuroDeMatar, gatilhoReplica, CANHAO_RESTRITO, canhaoRestritoPorId, resolverCanhaoRestrito, vinculoGenjutsu, difNotarGenjutsu, modoMensagemInformativa, apresentacaoPdM, planoKaiGenjutsu, planoKawarimi, quebraGenjutsuPorDano, ryosTotal, planoCompra, recompensaMissao, planoEstabilizar, estadoMorrendo, planoSufocamento, resultadoConfuso, valorVendaTotal, recuperacaoDescanso, planoClone, estadoKyoudo, planoTecnicaAptidao, descritorAreaEfeito, shapeRegiaoArea, linhasPlanoEfeito, planoIzanagi, planoIzanami } from "./automacao.mjs";
 // v3.20.0 — Onda 11: fonte única de sentidos (puro, sensores.mjs).
 import { sentidosDoAtor, sentidoPorSnsId, difOlfato, MODOS_DETECCAO_SNS } from "./sensores.mjs";
 
@@ -171,26 +172,158 @@ export { danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, b
 /** Re-exporta o ciclo de vantagens elementais (LB p. 90). */
 export { ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental };
 
+/** Onda 107 — inteiro de entrada de combate: só number finito
+ * (bool/string forjados não cunham dano, grau nem acúmulo). */
+const inteiroCombate = (v) => typeof v === "number" && Number.isFinite(v)
+  ? Math.floor(v) : null;
+/** Onda 179 — modo com `ativo` presente e ≠ true está desligado
+ * (0/"0"/null/[] forjados ligavam Ataque Múltiplo/Pesado/Combate
+ * Defensivo/Bunbun); registro legado sem `ativo` (ataquePesado,
+ * esquiva do Combate Defensivo) continua valendo. */
+const lerModosLigados = (ator) => Object.fromEntries(
+  Object.entries(lerModos(ator)).filter(([, m]) =>
+    !(m && typeof m === "object" && "ativo" in m && m.ativo !== true)));
+/** Onda 194 — ataque só é CC ou CD: habilidade forjada no card
+ * (lm/esq/array) não cunha a precisão de outra habilidade. */
+const habilidadeAtaqueSegura = (v) => v === "cd" ? "cd" : "cc";
+/** Onda 194 — grupo multi-alvo só com id string: grupoArea {}
+ * prendia o anúncio pago sem nunca resolver. */
+const grupoAreaSeguro = (g) => g && typeof g === "object"
+  && typeof g.id === "string" && g.id ? g : null;
+/** Onda 194 — rolamento fotografado só com forma de rolamento
+ * (dados inteiro 2–16 gravado pelo sistema); string/objeto sem
+ * dados não pula consumo nem cunha crítico — rola de verdade. */
+const ataqueRoladoSeguro = (ar) => ar && typeof ar === "object"
+  && Number.isInteger(ar.dados) && ar.dados >= 2 && ar.dados <= 16
+  ? ar : null;
+/** Onda 194 — texto de entrada de ataque/defesa: só string. */
+const textoAtaque = (v, max = 500) => typeof v === "string"
+  ? v.slice(0, max) : "";
+/** Número de flag/entrada/campo gravado: só number finito ou
+ * string decimal (DOM/import/migração legítimos); bool/objeto/
+ * array não viram número (onda 142: Number([9])=9 evoluía NC/EXP
+ * e cunhava PP) e hex/científico/binário dentro da faixa não
+ * cunha (onda 161 no chat; onda 166 fecha o residual nos demais
+ * trechos de documents — economia/olfato/criação/NC etc.). */
+const numeroDecimal = (v) => typeof v === "number"
+  ? (Number.isFinite(v) ? v : null)
+  : typeof v === "string" && /^[+-]?(\d+\.?\d*|\.\d+)$/.test(v.trim())
+    ? Number(v.trim()) : null;
+/** Campo gravado (Vit/absorção) pode vir string de import/migração:
+ * converte e trunca. Decimal gigante (Infinity) segue recusado,
+ * como antes da onda 166. */
+const numeroGravado = (v) => { const n = numeroDecimal(v);
+  return n !== null && Number.isFinite(n) ? n : null; };
+const inteiroGravado = (v) => { const n = numeroGravado(v);
+  return n === null ? null : Math.trunc(n); };
+const numeroDecimalChat = numeroDecimal;
+/** Onda 209 — usos da cena gravados (Réplica): só inteiro ≥0
+ * (number/string decimal de import); tipo forjado ([0]/false/
+ * "false"/negativo) não reseta o limite — bloqueia a oferta.
+ * Onda 227: ausente (null/undefined, estado inicial e pós-reset
+ * de cena) é 0 usos — sem isto a Réplica nunca ofertava. */
+const usosCenaSeguro = (v) => { if (v == null) return 0;
+  const n = numeroGravado(v);
+  return n !== null && Number.isInteger(n) && n >= 0 ? n : 999; };
+/** Onda 167 — nível de item gravado: inteiro decimal 0–10; lixo
+ * ("abc"/bool/array) não vira NaN que fura gate de nível (PK/
+ * Baika/Yamata/Suiton) nem nível acima do teto do poder. */
+const nivelGravado = (...valores) => {
+  for (const v of valores) { const n = inteiroGravado(v);
+    if (n !== null) return Math.min(10, Math.max(0, n)); }
+  return 0;
+};
+/** Onda 167 — card que pousa mas a promessa rejeita não é falha
+ * (padrão ondas 137/150): rollback + retry cobrava/consome 2×. */
+const cardPousado = (transacaoId) =>
+  [...(globalThis.game?.messages?.values?.()
+    ?? globalThis.game?.messages ?? [])]
+    .some((m) => m.flags?.["shinobi-no-sho"]?.transacaoId === transacaoId);
+const novaTransacao = (prefixo) =>
+  `${prefixo}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+const textoId = (v) => typeof v === "string" ? v.trim() : "";
+/** Onda 233 — escrita que resolve sem aplicar não é sucesso:
+ * relida da flag tem de ser o valor gravado (null = ausente). */
+const mesmoValorGravado = (a, b) =>
+  JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+/** Derivado é calculado pelo prepare (number); string/array é
+ * forjado/velho e não cunha total, limite nem gasto (onda 142). */
+const inteiroDerivado = (v) => typeof v === "number" && Number.isFinite(v)
+  ? Math.trunc(v) : null;
+/** Onda 142 — efeito materializado conhecido (comum ou restrito c/
+ * origem) custa 0 PP (quem paga é poder/container, LB p. 84);
+ * id desconhecido/não-string é técnica fora do catálogo e paga o
+ * nível — antes qualquer efeitoId truthy zerava o PP. */
+const efeitoConhecidoItem = (item) => {
+  const sys = item?.system ?? {};
+  return !!efeitoComumPorId(textoId(sys.efeitoId))
+    || !!efeitoRestritoPorOrigem(textoId(sys.origemTipo),
+      textoId(sys.origemId), textoId(sys.efeitoRestritoId));
+};
+/** AE importado/forjado pode trazer statuses como array (o núcleo
+ * usa Set): leitura de condição não lança por isso. */
+const temStatus = (e, id) => e?.statuses instanceof Set
+  ? e.statuses.has(id) : Array.isArray(e?.statuses) && e.statuses.includes(id);
+
 /** Grau de dano pelo resultado do 2d8 (LB p. 257–258). 0 = falha crítica. */
 export function grauDeDano(dados2d8) {
-  if (dados2d8 <= 3) return 0;
-  if (dados2d8 <= 8) return 1;
-  if (dados2d8 <= 11) return 2;
-  if (dados2d8 <= 14) return 3;
+  // Onda 86/107: dado inválido (NaN/Infinity/string/bool) não vira grau.
+  const dados = inteiroCombate(dados2d8);
+  if (dados === null || dados <= 3) return 0;
+  if (dados <= 8) return 1;
+  if (dados <= 11) return 2;
+  if (dados <= 14) return 3;
   return 4;
 }
 
 /** Faixa de Vitalidade (LB p. 258–259). */
 export function faixaDeVitalidade(vitalidade) {
-  if (vitalidade > 0) return "normal";
-  if (vitalidade === 0) return "foraDeCombate";
-  if (vitalidade >= -10) return "inconsciente";
-  if (vitalidade >= -20) return "morrendo";
+  // Onda 86/107: Vitalidade inválida não vira "morto" por eliminação;
+  // fracionária trunca p/ zero (mesma leitura do estadoMorrendo).
+  const vit = typeof vitalidade === "number" && Number.isFinite(vitalidade)
+    ? Math.trunc(vitalidade) : null;
+  if (vit === null || vit === 0) return "foraDeCombate";
+  if (vit > 0) return "normal";
+  if (vit >= -10) return "inconsciente";
+  if (vit >= -20) return "morrendo";
   return "morto";
 }
 
 /** Actor do Shinobi no Sho (shinobi e NPC). */
 export class ShinobiActor extends Actor {
+  constructor(data = {}, context = {}) {
+    // Onda 77 (P0): capturar ANTES do super — o super roda o
+    // migrateData e apaga o campo fora do schema; depois dele (e
+    // no data do preCreate, toObject já limpo) o legado sumiu.
+    const legado = legadoUnicoAtor(data?.system);
+    super(data, context);
+    this._legadoMigracaoPendente = legado;
+    registrarLegadoPendente(this, legado);
+  }
+
+  /** Onda 68 — idem ShinobiItem.preservarLegadoMigracao, p/ ator. */
+  async preservarLegadoMigracao() {
+    const legado = legadoPendenteDe(this) ?? this._legadoMigracaoPendente;
+    if (!legado || this.pack || typeof this.setFlag !== "function") return [];
+    // Onda 111 — flag atual forjada não-objeto ("x"/123) lançava no
+    // `in`; trata como vazia e o legado preserva por cima.
+    const brutoAtual = this.getFlag?.("shinobi-no-sho", "legadoMigracao")
+      ?? this.flags?.["shinobi-no-sho"]?.legadoMigracao ?? {};
+    const atual = (brutoAtual && typeof brutoAtual === "object"
+      && !Array.isArray(brutoAtual)) ? brutoAtual : {};
+    // Onda 136 — chave própria: "constructor" do legado não some
+    // atrás da herança de Object no `in`.
+    const novas = Object.fromEntries(Object.entries(legado)
+      .filter(([k]) => !Object.hasOwn(atual, k)));
+    if (!Object.keys(novas).length) {
+      limparLegadoPendente(this); this._legadoMigracaoPendente = null;
+      return [];
+    }
+    await this.setFlag("shinobi-no-sho", "legadoMigracao", { ...atual, ...novas });
+    limparLegadoPendente(this); this._legadoMigracaoPendente = null;
+    return Object.keys(novas);
+  }
+
   /**
    * v2.62.0 — Modificador decisivo de uma lista [{valor, nota}]:
    * o de maior impacto absoluto na conta (empate: o primeiro).
@@ -291,6 +424,19 @@ export class ShinobiActor extends Actor {
     try { return modoMensagemInformativa(game.settings.get("core", "messageMode")); }
     catch { return "public"; }
   }
+  /** Onda 64 — card com Desfazer: modo público/ic mantém o card
+   * transacional público (decisão v3.17); modo privado do núcleo
+   * (gm/blind/self) não é desfeito por card público com delta —
+   * sussurra p/ quem pode desfazer (donos dos atores + mestres +
+   * autor), que continua enxergando o botão. */
+  _modoMensagemDesfazer(atores = [this]) {
+    const modo = this._modoMensagemInformativa();
+    if (modo === "public" || modo === "ic") return { messageMode: modo };
+    const whisper = [...new Set([
+      ...ShinobiActor._whisperPara(atores.filter(Boolean)),
+      ...(globalThis.game?.user?.id ? [globalThis.game.user.id] : [])])];
+    return whisper.length ? { whisper } : { messageMode: "gm" };
+  }
   periciaEfetiva(id) {
     if (this.modoPdM() === "simplificado") {
       const atributo = PERICIAS.find((p) => p.id === id)?.atributo;
@@ -356,7 +502,7 @@ export class ShinobiActor extends Actor {
    */
   nivelBaikaNinpou() {
     const item = this.itemPoderCla("Baika Ninpou", "baikaNinpou");
-    return item?.system?.nivel ?? item?.system?.nivelComprado ?? 0;
+    return nivelGravado(item?.system?.nivel, item?.system?.nivelComprado);
   }
 
   /**
@@ -389,10 +535,10 @@ export class ShinobiActor extends Actor {
     const t = this.aptidoes().find((i) => idAptidaoItem(i) === "yamataNoJutsu"
       || (!idAptidaoItem(i)
         && (i.name ?? "").trim().toLowerCase() === "yamata no jutsu"));
-    const nivelTalento = t?.system?.nivel ?? t?.system?.nivelComprado ?? 0;
+    const nivelTalento = nivelGravado(t?.system?.nivel, t?.system?.nivelComprado);
     if (nivelTalento) return nivelTalento;
     const item = this.itemPoderCla("Yamata no Jutsu", "yamataNoJutsu");
-    return item?.system?.nivel ?? item?.system?.nivelComprado ?? 0;
+    return nivelGravado(item?.system?.nivel, item?.system?.nivelComprado);
   }
 
   /** v2.22.0 — Tem o Yamata no Jutsu (talento ou item de poder de clã)? */
@@ -413,7 +559,7 @@ export class ShinobiActor extends Actor {
     let max = 0;
     for (const i of this.jutsus()) {
       const e = efeitoComumPorId(i.system?.efeitoId ?? "");
-      if (e?.poderId === poderId) max = Math.max(max, i.system?.nivelComprado ?? 0);
+      if (e?.poderId === poderId) max = Math.max(max, nivelGravado(i.system?.nivelComprado));
     }
     return max;
   }
@@ -558,7 +704,7 @@ export class ShinobiActor extends Actor {
         descricao: detalhe?.mecanica ?? "", hijutsuId: origemTipo === "hijutsu" ? origemId : "",
         claId: origemTipo === "cla" ? origemId : "", tipo,
         claAssociado: origemTipo === "cla" ? (detalhe?.nome ?? "") : (detalhe?.claAssociado ?? ""),
-        nivel: Math.max(1, Math.min(10, nivel || 1)),
+        nivel: Math.max(1, Math.min(10, Math.floor(Number(nivel)) || 1)),
         custoChakra: 0, custoVitalidade: 0,
         preRequisitos: detalhe?.preRequisitos ?? "", recursoEspecial: detalhe?.recursoEspecial ?? "",
         modoJinchuuriki: "", bijuu: "", acao: "Padrão",
@@ -570,8 +716,9 @@ export class ShinobiActor extends Actor {
   }
   /** Container que concede esta origem (hijutsu por hijutsuId, clã por claId). */
   containerRestrito(origemTipo, origemId) {
+    const txt = (v) => typeof v === "string" ? v.trim() : "";
     return (this.items ?? []).find((i) => i.type === "hijutsu" && (origemTipo === "cla"
-      ? (i.system?.claId ?? "").trim() === origemId
+      ? txt(i.system?.claId) === origemId
       : idHijutsuItem(i) === origemId)) ?? null;
   }
   /**
@@ -583,9 +730,10 @@ export class ShinobiActor extends Actor {
    */
   async garantirAcessoEfeitoRestrito(item) {
     const sys = item?.system ?? {};
-    const origemTipo = (sys.origemTipo ?? "").trim();
-    const origemId = (sys.origemId ?? "").trim();
-    const efeitoId = (sys.efeitoRestritoId ?? "").trim();
+    const txt = (v) => typeof v === "string" ? v.trim() : "";
+    const origemTipo = txt(sys.origemTipo);
+    const origemId = txt(sys.origemId);
+    const efeitoId = txt(sys.efeitoRestritoId);
     const efeito = efeitoRestritoPorOrigem(origemTipo, origemId, efeitoId);
     if (!efeito) return { container: null, criado: false, acima: false };
     let container = this.containerRestrito(origemTipo, origemId);
@@ -606,7 +754,7 @@ export class ShinobiActor extends Actor {
       }
     }
     const acima = typeof efeito.nivel === "number"
-      && efeito.nivel > (container?.system?.nivel ?? 1);
+      && efeito.nivel > (Math.floor(Number(container?.system?.nivel)) || 0);
     return { container, criado, acima, efeito };
   }
 
@@ -627,7 +775,7 @@ export class ShinobiActor extends Actor {
   async atualizarPoder(poderId, { nivel, efeitos = [], escolhas = null } = {}) {
     const poder = poderComumPorId(poderId);
     if (!poder) return { ok: false, motivo: `Poder "${poderId}" fora do catálogo.` };
-    const nivelEfetivo = Math.max(1, Math.min(10, nivel ?? 1));
+    const nivelEfetivo = Math.max(1, Math.min(10, Math.floor(Number(nivel)) || 1)); // onda 121
     // v2.51.0 — nível comprado é teto/PP: avisa limite metade do NC
     // e PP que falta, sem bloquear o mestre.
     const limite = limitePoderPericia(this.system?.nivel ?? 4);
@@ -666,7 +814,7 @@ export class ShinobiActor extends Actor {
     const acima = marcados.filter((id) => (escolhiveis.find((e) => e.id === id)?.nivel ?? 1) > nivelEfetivo);
     if (acima.length > 0) {
       const nomes = acima.map((id) => escolhiveis.find((e) => e.id === id)?.nome ?? id);
-      ui.notifications.warn(`Efeito(s) acima do nível do poder (${nomes.join(", ")} exigem nível maior que ${nivelEfetivo}) não entraram — suba o nível do poder para escolhê-los (LB p. 92).`);
+      ui.notifications.warn(`${nomes.length === 1 ? "Efeito" : "Efeitos"} acima do nível do poder (${nomes.join(", ")} ${nomes.length === 1 ? "exige" : "exigem"} nível maior que ${nivelEfetivo}) ${nomes.length === 1 ? "não entrou" : "não entraram"} — suba o nível do poder para ${nomes.length === 1 ? "escolhê-lo" : "escolhê-los"} (LB p. 92).`);
     }
     const validos = marcados.filter((id) => !acima.includes(id));
     // v2.94.0 — item guarda escolhas por nível/tier (+ ids p/ compat).
@@ -709,7 +857,7 @@ export class ShinobiActor extends Actor {
   async sincronizarTecnicas(poderId, nivel) {
     const poder = poderComumPorId(poderId);
     if (!poder) return { criados: [], removidos: [] };
-    const nivelEfetivo = Math.max(1, Math.min(10, nivel ?? 1));
+    const nivelEfetivo = Math.max(1, Math.min(10, Math.floor(Number(nivel)) || 1)); // onda 121
     const desbloqueadas = poder.efeitos.filter((e) => (e.nivel ?? 1) <= nivelEfetivo);
     const vigentes = poderId === "rasengan" && desbloqueadas.length > 0
       ? [desbloqueadas.reduce((a, b) => ((b.nivel ?? 0) > (a.nivel ?? 0) ? b : a))]
@@ -724,7 +872,7 @@ export class ShinobiActor extends Actor {
       }
     }
     for (const j of [...this.jutsus()]) {
-      const e = efeitoComumPorId(j.system?.efeitoId ?? "");
+      const e = efeitoComumPorId(textoId(j.system?.efeitoId));
       if (!e || e.poderId !== poderId) continue;
       if (!vigentes.some((v) => v.id === e.id)) {
         removidos.push(j.name);
@@ -749,8 +897,14 @@ export class ShinobiActor extends Actor {
       const poder = poderComumPorId(g.poderId);
       if (!poder) continue;
       const dados = this.dadosItemPoder(poder, g.nivel || 1);
-      dados.system.efeitosEscolhidos = (g.efeitos ?? []).map((e) => e.system?.efeitoId ?? "").filter(Boolean);
-      dados.system.escolhasPoder = dados.system.efeitosEscolhidos.map((efeitoId, i) => ({ nivel: i + 1, efeitoId, tier: 0 }));
+      // Onda 111 — efeito duplicado não duplica escolha e slot de
+      // escolha não passa do nível 10 do schema (id fica em
+      // efeitosEscolhidos mesmo fora dos 10 slots).
+      dados.system.efeitosEscolhidos = [...new Set((g.efeitos ?? [])
+        .map((e) => typeof e.system?.efeitoId === "string"
+          ? e.system.efeitoId.trim() : "").filter(Boolean))];
+      dados.system.escolhasPoder = dados.system.efeitosEscolhidos
+        .slice(0, 10).map((efeitoId, i) => ({ nivel: i + 1, efeitoId, tier: 0 }));
       const docs = await this.createEmbeddedDocuments("Item", [dados]);
       if (docs?.[0]) criados.push(poder.id);
     }
@@ -789,35 +943,37 @@ export class ShinobiActor extends Actor {
    * Posse/nível/escolha intactos; nome desconhecido fica sem id.
    */
   async migrarIdentidadePoderes() {
+    // Onda 111 — id forjado não-string não lança no trim.
+    const txt = (v) => typeof v === "string" ? v.trim() : "";
     const updates = [];
     for (const item of this.items ?? []) {
       if (!item.id) continue;
       const sys = item.system ?? {};
       const update = { _id: item.id };
       if (item.type === "jutsu") {
-        if (!(sys.basicoId ?? "").trim() && !(sys.poderId ?? "").trim() && !(sys.efeitoId ?? "").trim()) {
+        if (!txt(sys.basicoId) && !txt(sys.poderId) && !txt(sys.efeitoId)) {
           const id = basicoIdPorNome(item.name);
           if (id) update["system.basicoId"] = id;
         }
         const natureza = naturezaItemPoder(item);
-        if (natureza && (sys.naturezaId ?? "").trim() !== natureza) {
+        if (natureza && txt(sys.naturezaId) !== natureza) {
           update["system.naturezaId"] = natureza;
         }
-        if ((sys.poderId ?? "").trim() && !(sys.efeitoId ?? "").trim() && !sys.nivelComprado) {
+        if (txt(sys.poderId) && !txt(sys.efeitoId) && !sys.nivelComprado) {
           update["system.nivelComprado"] = nivelCompradoValido(item);
         }
         // v2.52.0 — escolha legada: efeitos materializados viram ids
         // gravados no poder (só quando ainda não há escolha gravada).
-        if ((sys.poderId ?? "").trim() && !(sys.efeitoId ?? "").trim()
+        if (txt(sys.poderId) && !txt(sys.efeitoId)
           && !efeitosEscolhidosItem(item).length) {
           const ids = (this.items ?? [])
-            .filter((i) => i.type === "jutsu" && (i.system?.efeitoId ?? "").trim()
-              && efeitoComumPorId(i.system.efeitoId)?.poderId === sys.poderId.trim())
-            .map((i) => i.system.efeitoId.trim());
+            .filter((i) => i.type === "jutsu" && txt(i.system?.efeitoId)
+              && efeitoComumPorId(txt(i.system?.efeitoId))?.poderId === txt(sys.poderId))
+            .map((i) => txt(i.system?.efeitoId));
           if (ids.length) update["system.efeitosEscolhidos"] = [...new Set(ids)];
         }
       }
-      if (item.type === "hijutsu" && !(sys.hijutsuId ?? "").trim()) {
+      if (item.type === "hijutsu" && !txt(sys.hijutsuId)) {
         const id = hijutsuIdPorNome(item.name);
         if (id) update["system.hijutsuId"] = id;
       }
@@ -842,8 +998,8 @@ export class ShinobiActor extends Actor {
     if (updates.length && typeof this.updateEmbeddedDocuments === "function") {
       await this.updateEmbeddedDocuments("Item", updates);
     }
-    const claIdAtual = (this.system?.identidade?.claId ?? "").trim();
-    const claIdNovo = claIdAtual || claIdPorNome(this.system?.identidade?.cla ?? "");
+    const claIdAtual = txt(this.system?.identidade?.claId);
+    const claIdNovo = claIdAtual || claIdPorNome(txt(this.system?.identidade?.cla));
     if (!claIdAtual && claIdNovo && typeof this.update === "function") {
       await this.update({ "system.identidade.claId": claIdNovo });
     }
@@ -869,25 +1025,35 @@ export class ShinobiActor extends Actor {
 
   /** Dano base corporal: (For÷2) + Dano de Arma, arred. p/ cima, mín. 0 (LB p. 257). Invocação: Força − 3 (mínimo 3); +1 com arma marcial (LB p. 227) — sem Força÷2 nem dano de arma. O +1 de arma marcial é somado à mão pelo jogador (não há campo "marcial" no equipamento — TODO). v2.18.0 — Hachimon Tonkou ativo (LB p. 203–204): o bônus de Força é DOBRADO no cálculo de dano, ou seja, a Força efetiva para o dano é For + 2×bônus. v2.22.0 — Regra de tamanho (LB p. 272): o bônus de Força do tamanho vale para o dano (o livro exclui explicitamente só o CC, LB p. 251); Bunbun Baika (LB p. 152–153): +1 em Força enquanto o efeito dura; Monstro de Água (H1 p. 13): os ataques corporais usam Espírito no lugar da Força (Braço de Água, H1 p. 12–13), com +3 de bônus em Espírito. */
   danoBaseCorporal(danoArma = 0) {
-    if (this.type === "invocacao") return danoCorpoACorpoInvocacao(this.atributo("for") + (this.system.derivados?.tamanho?.forcaVigorPermanente ?? 0), false);
+    // Onda 194: danoArma/atributo só decimal finito e derivado só
+    // number ([99]/"0x9"/Infinity concatenavam/cunhavam dano).
+    const arma = Math.min(999, Math.max(-99, numeroGravado(danoArma) ?? 0));
+    if (this.type === "invocacao") return danoCorpoACorpoInvocacao(
+      (numeroGravado(this.atributo("for")) ?? 0)
+      + (inteiroDerivado(this.system.derivados?.tamanho?.forcaVigorPermanente) ?? 0), false);
     const hach = this.bonusHachimon();
     let forcaDano;
     if (this.modoAtivo("monstroDeAgua")) {
       // Monstro de Água: Espírito (+3) no lugar da Força (H1 p. 13).
       // O bônus de Força do Hachimon não entra aqui — o ataque não usa
       // mais a Força (interpretação documentada, decisão L5).
-      forcaDano = this.atributo("esp") + 3;
+      forcaDano = (numeroGravado(this.atributo("esp")) ?? 0) + 3;
     } else {
-      forcaDano = this.atributo("for") + (hach ? 2 * hach.forca : 0)
-        + (this.system.derivados?.tamanho?.forcaVigorDano ?? 0)
+      forcaDano = (numeroGravado(this.atributo("for")) ?? 0)
+        + (hach ? 2 * (inteiroDerivado(hach.forca) ?? 0) : 0)
+        + (inteiroDerivado(this.system.derivados?.tamanho?.forcaVigorDano) ?? 0)
         + (this.modoAtivo("bunbunBaika") ? 1 : 0);
     }
-    return Math.max(0, Math.ceil(forcaDano / 2) + danoArma);
+    return Math.min(999, Math.max(0, Math.ceil(forcaDano / 2) + arma));
   }
 
   /** Dano base à distância: (Des÷2) + Dano de Arma (LB p. 257). v2.22.0 — Yamata no Jutsu (H2 p. 40–41): o bônus em Destreza da forma entra no cálculo. */
   danoBaseDistancia(danoArma = 0) {
-    return Math.max(0, Math.ceil((this.atributo("des") + (this.system.derivados?.tamanho?.bonusDestrezaYamata ?? 0)) / 2) + danoArma);
+    // Onda 194: idem danoBaseCorporal.
+    const arma = Math.min(999, Math.max(-99, numeroGravado(danoArma) ?? 0));
+    return Math.min(999, Math.max(0, Math.ceil(
+      ((numeroGravado(this.atributo("des")) ?? 0)
+        + (inteiroDerivado(this.system.derivados?.tamanho?.bonusDestrezaYamata) ?? 0)) / 2) + arma));
   }
 
   /** Dano base Ninpou/elementos: (Esp÷2) + Nível usado (LB p. 91).
@@ -895,7 +1061,12 @@ export class ShinobiActor extends Actor {
    *  Ninpou e elementos — exceto efeitos exclusivos de elementos, que
    *  passam `capacidade = false`. */
   danoBaseNinpou(nivelUsado = 1, capacidade = true) {
-    return Math.max(0, Math.ceil(this.atributo("esp") / 2) + nivelUsado + (capacidade && this.temTalentoId("capacidade") ? 1 : 0));
+    // Onda 194: nível só inteiro 0–10 gravado pelo sistema e
+    // Capacidade só boolean true ("false"/[9] cunhavam dano).
+    const nivel = Math.min(10, Math.max(0, inteiroCombate(nivelUsado) ?? 0));
+    return Math.min(999, Math.max(0,
+      Math.ceil((numeroGravado(this.atributo("esp")) ?? 0) / 2) + nivel
+      + (capacidade === true && this.temTalentoId("capacidade") ? 1 : 0)));
   }
 
   /**
@@ -927,6 +1098,11 @@ export class ShinobiActor extends Actor {
    * @returns {{roll, dados, critico, erroCritico, sucesso, grau}}
    */
   async rollTeste(precisao, label, dif = null, opts = {}) {
+    // Onda 92: precisão/Dif/margem inválidas não viram fórmula NaN
+    // nem crítico cunhado (margem real 13–17, LB p. 129/250).
+    precisao = ShinobiActor._numeroFaixaChat(precisao, -50, 100);
+    dif = numeroDecimalChat(dif) === null
+      ? null : ShinobiActor._numeroFaixaChat(dif, -50, 200);
     const roll = new Roll(`2d8 + ${precisao}`, this.getRollData());
     await roll.evaluate();
     // Soma dos dois d8 (sem a precisão): define crítico e grau.
@@ -934,7 +1110,7 @@ export class ShinobiActor extends Actor {
     // v2.26.0 — Margem de crítico da arma (LB p. 129): o padrão é 15–16,
     // mas algumas armas têm margem maior (ex.: Cimitarra 14–16). O
     // chamador passa `criticoMin`; "—" (sem margem) vira 17 (nunca).
-    const criticoMin = Number(opts.criticoMin ?? 15) || 15;
+    const criticoMin = ShinobiActor._criticoMinSeguro(opts.criticoMin);
     const critico = dados >= criticoMin;
     const erroCritico = dados <= 3;
     const sucesso = critico || (!erroCritico && dif !== null && roll.total >= dif);
@@ -982,9 +1158,9 @@ export class ShinobiActor extends Actor {
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor: this }),
         flavor: `Resistência Maior (${nome})`,
-        content: `<p><button type="button" data-sns-rerolar-resistencia data-ator-id="${this.id}">Resistência Maior: refazer o teste de resistência de ${escaparHtmlChat(nome)}</button> — se o teste recém-realizado foi de resistência, você pode refazê-lo e deve aceitar a segunda rolagem, mesmo que seja pior (LB p. 76).</p>`,
-        flags: { "shinobi-no-sho": { tipo: "resistencia-maior", atorId: this.id, atributo: id, precisao, dif, label: rotulo, totalOriginal: res.roll?.total ?? null, dadosOriginal: res.dados, usada: false } },
-        messageMode: "public"
+        content: `<p><button type="button" data-sns-rerolar-resistencia data-ator-id="${escaparHtmlChat(this.id)}">Resistência Maior: refazer o teste de resistência de ${escaparHtmlChat(nome)}</button> — se o teste recém-realizado foi de resistência, você pode refazê-lo e deve aceitar a segunda rolagem, mesmo que seja pior (LB p. 76).</p>`,
+        flags: { "shinobi-no-sho": { tipo: "resistencia-maior", atorId: this.id, atorUuid: this.uuid ?? "", atributo: id, precisao, dif, label: rotulo, totalOriginal: res.roll?.total ?? null, dadosOriginal: res.dados, usada: false } },
+        messageMode: this._modoMensagemInformativa()
       });
     }
     return res;
@@ -1027,12 +1203,12 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `Perícia Inata (${nome})`,
-      content: `<p><button type="button" data-sns-rerolar-pericia-inata data-ator-id="${this.id}">Perícia Inata: refazer o teste de ${escaparHtmlChat(nome)}</button> — refazer uma vez, aceitando a segunda rolagem mesmo que pior (LB p. 76).</p>`,
-      flags: { "shinobi-no-sho": { tipo: "pericia-inata", atorId: this.id,
+      content: `<p><button type="button" data-sns-rerolar-pericia-inata data-ator-id="${escaparHtmlChat(this.id)}">Perícia Inata: refazer o teste de ${escaparHtmlChat(nome)}</button> — refazer uma vez, aceitando a segunda rolagem mesmo que pior (LB p. 76).</p>`,
+      flags: { "shinobi-no-sho": { tipo: "pericia-inata", atorId: this.id, atorUuid: this.uuid ?? "",
         periciaId, precisao, dif, label: rotulo,
         totalOriginal: res?.roll?.total ?? null, dadosOriginal: res?.dados ?? null,
         concedida: !!concedida, usada: false } },
-      messageMode: "public"
+      messageMode: this._modoMensagemInformativa()
     });
     return true;
   }
@@ -1045,15 +1221,21 @@ export class ShinobiActor extends Actor {
   static async _rerolarPericiaInataChat(msg) {
     const f = msg?.flags?.["shinobi-no-sho"] ?? null;
     if (!f || f.tipo !== "pericia-inata") return null;
-    if (f.usada) { ui.notifications?.warn("Perícia Inata: este teste já foi refeito — vale a segunda rolagem (LB p. 76)."); return null; }
+    if (f.usada === true) { ui.notifications?.warn("Perícia Inata: este teste já foi refeito — vale a segunda rolagem (LB p. 76)."); return null; } // onda 227: "false" não bloqueia (claim usado barra o real)
     const ator = ShinobiActor._atorPorReferencia(f.atorUuid, f.atorId);
     if (!ator) { ui.notifications?.warn("Perícia Inata: ator não encontrado."); return null; }
     if (!ShinobiActor._gateBotaoChat(ator, "refazer o teste de perícia dele")) return null;
+    if (!ShinobiActor._conferirAutorCard(msg, ator, null)) return null;
     if (!f.concedida && !ator.temPericiaInata(f.periciaId)) {
-      ui.notifications?.warn(`Perícia Inata: ${ator.name} não tem a aptidão para esta perícia (LB p. 76).`);
+      ui.notifications?.warn(`Perícia Inata: ${escaparHtmlChat(ator.name)} não tem a aptidão para esta perícia (LB p. 76).`);
       return null;
     }
-    if (f.dadosOriginal !== null && f.dadosOriginal !== undefined && Number(f.dadosOriginal) <= 3) {
+    // Onda 227: dadosOriginal presente só inteiro decimal 4–16
+    // prova ausência de falha crítica ([10]/hex/fracionário não).
+    const dadosOriginalPericia = numeroDecimalChat(f.dadosOriginal);
+    if (f.dadosOriginal !== null && f.dadosOriginal !== undefined
+      && !(Number.isInteger(dadosOriginalPericia)
+        && dadosOriginalPericia >= 4 && dadosOriginalPericia <= 16)) {
       ui.notifications?.warn("Perícia Inata: não pode ser usada se o primeiro teste foi falha crítica (LB p. 76).");
       return null;
     }
@@ -1062,12 +1244,13 @@ export class ShinobiActor extends Actor {
     try { await msg.update({ "flags.shinobi-no-sho.usada": true }); }
     catch { await ShinobiActor._liberarClaimChatAtor(ator, msg, "rerolarPericiaInata", "aberto", claim); return null; }
     if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].usada = true;
-    const precisao = Number(f.precisao) || 0;
+    try {
+    const precisao = ShinobiActor._numeroFaixaChat(f.precisao, -20, 40);
     const roll = new Roll(`2d8 + ${precisao}`, ator.getRollData?.() ?? {});
     await roll.evaluate();
     const dados = roll.dice?.[0]?.total ?? 0;
     const critico = dados >= 15, erroCritico = dados <= 3;
-    const dif = (f.dif === null || f.dif === undefined) ? null : Number(f.dif);
+    const dif = numeroDecimalChat(f.dif) === null ? null : ShinobiActor._numeroFaixaChat(f.dif, 0, 60);
     const sucesso = critico || (!erroCritico && dif !== null && roll.total >= dif);
     const resultado = critico ? "Acerto Crítico" : erroCritico ? "Erro Crítico"
       : dif === null ? "compare com a Dif" : sucesso ? "Sucesso" : "Fracasso";
@@ -1076,12 +1259,20 @@ export class ShinobiActor extends Actor {
       messageMode: ator._modoMensagemInformativa() });
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: ator }),
       flavor: "Perícia Inata — segunda rolagem vale",
-      content: `<p>Perícia Inata (LB p. 76): original <strong>${f.totalOriginal ?? "?"}</strong>, refeito <strong>${roll.total}</strong>. Vale a segunda rolagem, mesmo que pior${dif !== null ? ` — ${sucesso ? "sucesso" : "fracasso"} contra a Dif ${dif}` : " (a mesa compara com a Dif)"}.</p>`,
+      content: `<p>Perícia Inata (LB p. 76): original <strong>${numeroDecimalChat(f.totalOriginal) ?? "?"}</strong>, refeito <strong>${roll.total}</strong>. Vale a segunda rolagem, mesmo que pior${dif !== null ? ` — ${sucesso ? "sucesso" : "fracasso"} contra a Dif ${dif}` : " (a mesa compara com a Dif)"}.</p>`,
       flags: { "shinobi-no-sho": { tipo: "pericia-inata-resultado", atorId: ator.id,
         periciaId: f.periciaId, total: roll.total, dados, sucesso: dif === null ? null : sucesso, dif } },
       messageMode: "public" });
     await ShinobiActor._concluirClaimChatAtor(ator, msg, "rerolarPericiaInata", "usado", claim);
     return { total: roll.total, dados, sucesso: dif === null ? null : sucesso };
+    } catch (erro) {
+      // Falha após usada=true não consome a re-rolagem (mesmo
+      // rollback da Resistência Maior).
+      try { await msg.update({ "flags.shinobi-no-sho.usada": false }); } catch { /* sem permissão: claim liberado abaixo */ }
+      if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].usada = false;
+      await ShinobiActor._liberarClaimChatAtor(ator, msg, "rerolarPericiaInata", "aberto", claim);
+      throw erro;
+    }
   }
 
   /**
@@ -1104,12 +1295,18 @@ export class ShinobiActor extends Actor {
    */
   /** v2.90.0 — Golpes do Ataque Múltiplo ativo (null sem modo/manobra especial/área/investida). */
   _golpesMultiplo(habilidadeId, opts = {}) {
-    if (opts._golpeMultiplo || opts.ehManobraEspecial || opts.area || opts.investida) return null;
-    const modo = lerModos(this).ataqueMultiplo;
+    opts = opts && typeof opts === "object" ? opts : {};
+    // Onda 179: "false" forjado não bloqueia o múltiplo.
+    if ((opts._golpeMultiplo && typeof opts._golpeMultiplo === "object")
+      || opts.ehManobraEspecial === true || opts.area === true
+      || opts.investida === true) return null;
+    const modo = lerModosLigados(this).ataqueMultiplo;
     if (!modo || (habilidadeId !== "cc" && habilidadeId !== "cd")) return null;
-    return Number(modo.golpes) === 3 ? 3 : 2;
+    // Onda 159: golpes só number 3 ([3]/"3" não cunham o 3º golpe).
+    return modo.golpes === 3 ? 3 : 2;
   }
   async _executarMultiplo(habilidadeId, opts, fn) {
+    opts = opts && typeof opts === "object" ? opts : {};
     const golpes = this._golpesMultiplo(habilidadeId, opts);
     if (!golpes) return null;
     const preparo = this._prepararAtaque(habilidadeId, opts);
@@ -1119,32 +1316,87 @@ export class ShinobiActor extends Actor {
       && preparo.consumoProjeteis.estoque < preparo.consumoProjeteis.quantidade * golpes) {
       return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: "" };
     }
-    const bases = dividirDanoBaseAtaqueMultiplo(preparo.base, golpes);
+    // Onda 122: bônus de modo com golpe certo não entra na divisão
+    // nem em todos os golpes — Ataque Poderoso +1 só no primeiro
+    // (LB p. 68–69), Soco Gancho +1 precisão/+1 dano só no último
+    // (LB p. 72); com Hachimon o bônus de dano já foi anulado no
+    // preparo (LB p. 204), só a precisão do Soco Gancho distribui.
+    const consumidosMultiplo = preparo.modosConsumidos ?? [];
+    const hachimonMultiplo = !!lerModosLigados(this).hachimon;
+    const bonusPrimeiro = consumidosMultiplo.includes("ataquePoderoso") && !hachimonMultiplo ? 1 : 0;
+    const socoGanchoMultiplo = consumidosMultiplo.includes("socoGancho");
+    const bonusUltimo = socoGanchoMultiplo && !hachimonMultiplo ? 1 : 0;
+    const bases = dividirDanoBaseAtaqueMultiplo(
+      Math.max(0, preparo.base - bonusPrimeiro - bonusUltimo), golpes);
+    bases[0] += bonusPrimeiro;
+    bases[golpes - 1] += bonusUltimo;
     const resultados = [];
+    // Onda 239: modos da ação valem p/ todos os golpes (Atemi
+    // não cunha no 2º; consumo repetido é delete idempotente).
     for (let i = 0; i < golpes; i++) {
-      const clone = { ...preparo, base: bases[i], modosConsumidos: i === 0 ? preparo.modosConsumidos : [], consumoProjeteis: preparo.consumoProjeteis ? { ...preparo.consumoProjeteis, consumido: false } : null, notaFinal: [preparo.notaFinal, `Ataque Múltiplo (LB p. 68–69): golpe ${i + 1}/${golpes}, dano base ${preparo.base} dividido ${bases.join("+")}.`].filter(Boolean).join(" ") };
-      resultados.push(await fn({ ...opts, danoBase: bases[i], preparo: clone, preparoFixo: clone, _golpeMultiplo: { golpe: i + 1, golpes }, label: `${opts.label || preparo.nomeHab} — golpe ${i + 1}/${golpes}` }));
+      const clone = { ...preparo, base: bases[i],
+        precisao: preparo.precisao - (socoGanchoMultiplo && i < golpes - 1 ? 1 : 0), esquivaModo: i === 0 && preparo.esquivaModo, bunbunBaika: i === 0 && preparo.bunbunBaika, modosConsumidos: [...new Set([...(preparo.modosConsumidos ?? []), "ataqueMultiplo"])], consumoProjeteis: preparo.consumoProjeteis ? { ...preparo.consumoProjeteis, consumido: false } : null, notaFinal: [preparo.notaFinal, `Ataque Múltiplo (LB p. 68–69): golpe ${i + 1}/${golpes}, dano base ${preparo.base} dividido ${bases.join("+")}.`].filter(Boolean).join(" ") };
+      resultados.push(await fn({ ...opts, danoBase: bases[i], preparo: clone, preparoFixo: clone, _golpeMultiplo: { golpe: i + 1, golpes }, label: `${textoAtaque(opts.label).trim() || preparo.nomeHab} — golpe ${i + 1}/${golpes}` }));
     }
-    return { multiplo: true, golpes, bases, resultados, danoFinal: resultados.reduce((t, r) => t + (Number(r?.danoFinal) || 0), 0) };
+    return { multiplo: true, golpes, bases, resultados, danoFinal: resultados.reduce((t, r) => t + Math.min(9999, Math.max(0, inteiroCombate(r?.danoFinal) ?? 0)), 0) };
   }
-  async rollAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null, armaId = null, distancia = null, acaoCompleta = false, danoFixo = 0, letal = true, vitimaId = null, vitimaUuid = null, defensor = null, alvos = null, preparoFixo = null, _golpeMultiplo = null }) {
-    if (!_golpeMultiplo) { const m = await this._executarMultiplo(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao, tipoDano, notaConfronto, ajusteGrau, motivoAjusteGrau, nota, camuflagem, desarmado, ehManobraEspecial, tamanhoAtacanteId, armaNome, armaId, distancia, acaoCompleta, danoFixo, letal, vitimaId, vitimaUuid, defensor, alvos }, (o) => this.rollAtaque(habilidadeId, o)); if (m) return m; }
+  async rollAtaque(habilidadeId, opts = {}) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    let { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null, armaId = null, distancia = null, acaoCompleta = false, danoFixo = 0, letal = true, vitimaId = null, vitimaUuid = null, defensor = null, alvos = null, preparoFixo = null, _golpeMultiplo = null } = opts;
+    habilidadeId = habilidadeAtaqueSegura(habilidadeId);
+    // Onda 194: letal só true/ausente (texto do crítico concordava
+    // com a proposta), ajuste só number (flag "3" cunhava grau na
+    // re-rolagem) e textos só string.
+    letal = letal === true || letal === undefined;
+    // Onda 209: difAlvo lixo = sem Dif (dano potencial), nunca
+    // erro automático nem Dif 0; decimal legítimo segue em faixa.
+    difAlvo = numeroDecimal(difAlvo) === null ? null
+      : ShinobiActor._numeroFaixaChat(difAlvo, -50, 200);
+    label = textoAtaque(label).trim();
+    notaConfronto = textoAtaque(notaConfronto);
+    // Onda 239: ajuste de grau só em múltiplos de 0,5 (Yojinbo/
+    // Mira Vital/Técnica Poderosa); 2,9 não cunha quase +3.
+    ajusteGrau = typeof ajusteGrau === "number" && Number.isFinite(ajusteGrau)
+      ? Math.trunc(Math.min(3, Math.max(-3, ajusteGrau)) * 2) / 2 : 0;
+    motivoAjusteGrau = textoAtaque(motivoAjusteGrau, 200).trim();
+    // Onda 239: só o objeto do golpe interno bloqueia o Múltiplo
+    // ("false" forjado bloqueava); defensor sem forma de ator não
+    // vira vítima (fluxo já caía aqui com o objeto inválido).
+    const defensorSeguro = defensor && typeof defensor === "object"
+      && typeof defensor._condicaoAtiva === "function" ? defensor : null;
+    if (!(_golpeMultiplo && typeof _golpeMultiplo === "object")) { const m = await this._executarMultiplo(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao, tipoDano, notaConfronto, ajusteGrau, motivoAjusteGrau, nota, camuflagem, desarmado, ehManobraEspecial, tamanhoAtacanteId, armaNome, armaId, distancia, acaoCompleta, danoFixo, letal, vitimaId, vitimaUuid, defensor: defensorSeguro, alvos }, (o) => this.rollAtaque(habilidadeId, o)); if (m) return m; }
     // v2.29.0 — O ataque é preparado (sem gravar), os modos são
     // consumidos, o teste é rolado e o dano é calculado — os mesmos
     // passos que o fluxo ataque-vs-defesa usa (ver
     // iniciarFluxoAtaqueDefesa). Sem alvo mirado, o fluxo não entra:
     // o acerto é comparado com a defesa do alvo pelo mestre/jogador
     // (teste contra teste, LB p. 249).
-    const preparo = preparoFixo ?? this._prepararAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao, tipoDano, notaConfronto, ajusteGrau, motivoAjusteGrau, nota, camuflagem, desarmado, ehManobraEspecial, tamanhoAtacanteId, armaNome, armaId, distancia, acaoCompleta });
+    // Onda 194: preparoFixo passa pela whitelist do fluxo (base
+    // forjada 9999 não cunha dano); veto fotografado segue veto.
+    const preparo = preparoFixo?.vetado === true ? preparoFixo
+      : preparoFixo && typeof preparoFixo === "object"
+        ? ShinobiActor._sanearPreparoFluxo(preparoFixo)
+        : this._prepararAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao, tipoDano, notaConfronto, ajusteGrau, motivoAjusteGrau, nota, camuflagem, desarmado, ehManobraEspecial, tamanhoAtacanteId, armaNome, armaId, distancia, acaoCompleta });
     if (preparo.vetado) {
-      return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: preparo.motivo };
+      return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: textoAtaque(preparo.motivo, 500) }; // onda 239
     }
-    await this._consumirModosAtaque(preparo);
+    habilidadeId = habilidadeAtaqueSegura(preparo.habilidadeId ?? habilidadeId); // onda 239: preparo manda
+    if ((await this._consumirModosAtaque(preparo)) === false) {
+      return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: "" };
+    }
     const res = await this.rollTeste(preparo.precisao, `${label || preparo.nomeHab}`, difAlvo ?? null, { criticoMin: preparo.criticoMin });
     // v3.14.0 — próximo ataque do beneficiário contra a vítima consome
     // o Fintado (LB p. 263), acertando ou não.
-    const vitimaFinta = (vitimaUuid || vitimaId) ? ShinobiActor._atorPorReferencia(vitimaUuid, vitimaId) : (defensor ?? null);
-    if (vitimaFinta) await vitimaFinta.consumirFintadoContra?.(this, habilidadeId);
+    // Onda 239: referência que não resolve não esconde o defensor
+    // real; finta sem permissão/não-função não derruba o ataque
+    // já rolado e com modos consumidos.
+    const vitima = ((vitimaUuid || vitimaId)
+      ? ShinobiActor._atorPorReferencia(vitimaUuid, vitimaId) : null)
+      ?? defensorSeguro;
+    if (vitima && typeof vitima.consumirFintadoContra === "function") {
+      try { await vitima.consumirFintadoContra(this, habilidadeId); }
+      catch { /* finta fica p/ a mesa; ataque segue */ }
+    }
     const dano = this._calcularDanoAtaque(preparo, res, { difAlvo, ajusteGrau, motivoAjusteGrau, poder, danoFixo });
     let danoFinal = dano.danoFinal;
     let notaCamuflagem = "";
@@ -1155,8 +1407,11 @@ export class ShinobiActor extends Actor {
       if (cam.falhou) { danoFinal = 0; camuflagemFalhou = true; }
     }
     const defesa = dano.criticoEfetivo ? (letal ? "O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258)." : "O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250); dano não-letal não causa Sangrando (LB p. 258).") : "";
-    const vitima = (vitimaUuid || vitimaId) ? ShinobiActor._atorPorReferencia(vitimaUuid, vitimaId) : (defensor ?? null);
-    const alvosAtaque = Array.isArray(alvos) && alvos.length ? alvos : (vitima?.name ? [vitima.name] : this._nomesAlvosMarcados());
+    const alvosSaneados = Array.isArray(alvos)
+      ? alvos.map((n) => textoAtaque(n, 80).trim()).filter(Boolean)
+          .slice(0, 20) : []; // onda 239: teto por nome também
+    const alvosAtaque = alvosSaneados.length ? alvosSaneados
+      : (typeof vitima?.name === "string" && vitima.name ? [vitima.name] : this._nomesAlvosMarcados());
     const propostaDano = ShinobiActor._propostaDano(vitima, danoFinal, { critico: dano.criticoEfetivo, letal });
     const criticoEsp = dano.criticoEfetivo ? this._notaCriticoEspecializado(tipoDano, danoBase) : "";
     // v2.29.0 — Técnica Eficiente (LB p. 74): o botão de re-rolagem
@@ -1164,9 +1419,11 @@ export class ShinobiActor extends Actor {
     // técnica, acertou e o atacante tem a aptidão (Esp/Int 10). O
     // custo (ação de movimento) é manual — o sistema não controla
     // ações restantes; o botão só pode ser usado uma vez por acerto.
-    const poderNome = typeof poder === "string" ? poder : (poder?.nome ?? poder?.id ?? "");
+    const poderNome = (typeof poder === "string" ? poder
+      : (typeof poder?.nome === "string" ? poder.nome
+        : typeof poder?.id === "string" ? poder.id : "")).trim().slice(0, 200);
     const podeReRolarGrau = dano.acertou && !camuflagemFalhou && poderNome !== "" && this.temTecnicaEficiente();
-    const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${this.id}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
+    const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${escaparHtmlChat(this.id)}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${this.name} ataca${alvosAtaque.length ? ` ${alvosAtaque.join(", ")}` : ""} — ${label || preparo.nomeHab}`,
@@ -1174,7 +1431,9 @@ export class ShinobiActor extends Actor {
       flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau, motivoAjusteGrau, grauMinimo: dano.grauMinimo, atacanteId: this.id, atacanteUuid: this.uuid ?? "", tecnicaEficienteUsada: false, danoFixoEfetivo: dano.danoFixoEfetivo ?? 0, propostaDano } },
       messageMode: "public"
     });
-    return { ...res, sucesso: dano.acertou, critico: dano.criticoEfetivo, danoFinal, grauEfetivo: dano.grauEfetivo };
+    // Onda 80: camuflagem que falhou = ataque errou (manobra direta
+    // não aplica efeito sobre sucesso pré-camuflagem, LB p. 273).
+    return { ...res, sucesso: dano.acertou && !camuflagemFalhou, camuflagemFalhou, critico: dano.criticoEfetivo, danoFinal, grauEfetivo: dano.grauEfetivo };
   }
 
   /**
@@ -1189,7 +1448,35 @@ export class ShinobiActor extends Actor {
    * positivo) ficam fora do teto. O fluxo ataque-vs-defesa e o
    * rollAtaque usam o mesmo preparo.
    */
-  _prepararAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null, armaId = null, distancia = null, acaoCompleta = false }) {
+  _prepararAtaque(habilidadeId, opts = {}) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    let { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null, armaId = null, distancia = null, acaoCompleta = false } = opts;
+    // Onda 179: booleanos só true de verdade ("false" ligava
+    // desarmado/manobra/ação completa); distância só decimal.
+    // Onda 194: habilidade só cc/cd e categoria/poder/arma/nota
+    // só string (array/objeto vetava Yamata e virava "[object]").
+    habilidadeId = habilidadeAtaqueSegura(habilidadeId);
+    ehManobraEspecial = ehManobraEspecial === true;
+    acaoCompleta = acaoCompleta === true;
+    desarmado = desarmado === true ? true : desarmado === false ? false : null;
+    // Onda 239: espaços/caixa não escondem categoria/poder/arma;
+    // distância presa à faixa das flags (nota sem número gigante).
+    distancia = numeroDecimal(distancia) === null ? null
+      : Math.min(9999, Math.max(0, numeroDecimal(distancia)));
+    categoria = typeof categoria === "string" && categoria.trim()
+      ? categoria.trim().slice(0, 40) : null;
+    poder = typeof poder === "string" && poder.trim() ? poder.trim().slice(0, 80)
+      : typeof poder?.nome === "string" && poder.nome.trim() ? poder.nome.trim().slice(0, 80)
+        : typeof poder?.id === "string" && poder.id.trim() ? poder.id.trim().slice(0, 80) : null;
+    armaNome = textoAtaque(armaNome, 80).trim() || null;
+    armaId = textoAtaque(armaId, 40).trim() || null;
+    tamanhoAtacanteId = textoAtaque(tamanhoAtacanteId, 40).trim() || null;
+    nota = textoAtaque(nota);
+    const categoriaNorm = categoria?.toLowerCase() ?? "";
+    // Onda 239: id válido manda; id inválido não esconde o nome
+    // (Usar Arma/crítico/alcance/projetéis voltam pela arma nomeada).
+    const entradaArma = (armaId ? armaTabelaPorId(armaId) : null)
+      ?? (armaNome ? armaTabelaPorNome(armaNome) : null);
     // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): na forma de serpente,
     // incapaz de usar qualquer arma ou técnica além das do poder Hebi
     // Ninpou (executadas sem selos e sem penalidade por combate
@@ -1197,9 +1484,15 @@ export class ShinobiActor extends Actor {
     // O veto devolve um resultado "vetado" (0 de dano) para os
     // chamadores não quebrarem — o aviso explica o motivo.
     if (this.modoAtivo("yamataNoJutsu")) {
-      const usaArma = categoria != null && categoria !== "" && categoria !== "desarmado";
-      const poderNome = typeof poder === "string" ? poder : (poder?.nome ?? poder?.id ?? "");
-      const usaTecnica = poderNome !== "" && !/hebi/i.test(poderNome);
+      // Onda 239: arma nomeada sem categoria também veta;
+      // "Desarmado" maiúsculo é desarmado; Hebi só no início do
+      // nome do poder ("Anti-Hebi" não passa).
+      const usaArma = (categoriaNorm !== "" && categoriaNorm !== "desarmado")
+        || ((armaId || armaNome) && categoriaNorm !== "desarmado"
+          && desarmado !== true && entradaArma?.id !== "ataqueDesarmado");
+      const poderNome = poder ?? "";
+      const usaTecnica = poderNome !== ""
+        && !/^hebi(?:nomichi\b|\s+ninpou\b|\s*$)/i.test(poderNome);
       if (usaArma || usaTecnica) {
         const motivo = usaArma
           ? "Na forma Yamata no Jutsu, o personagem não pode usar armas (H2 p. 40–41)."
@@ -1224,11 +1517,18 @@ export class ShinobiActor extends Actor {
     // confirma; o sistema só verifica o alvo mirado).
     let bonusTamanho = 0;
     let notaTamanho = "";
-    const alvoTamanhoId = this._alvoMiradoTamanhoId();
+    const alvoBruto = this._alvoMiradoTamanhoId();
+    const alvoTamanhoId = tamanhoPorId(alvoBruto)?.id
+      ?? tamanhoIdPorNome(alvoBruto) ?? null; // onda 239
     // v2.22.0 — `tamanhoAtacanteId`: o tamanho de quem ataca (por
     // padrão, o do ator; os Membros de Ferro atacam com o tamanho do
     // membro, H2 p. 67–69).
-    const tamanhoAtacante = tamanhoAtacanteId ?? this.tamanhoEfetivoId();
+    // Onda 239: tamanho por nome/caixa (" Enorme ") vale; id
+    // inválido cai p/ o tamanho real do ator, não p/ Médio.
+    const tamanhoAtacante = tamanhoPorId(tamanhoAtacanteId)?.id
+      ?? tamanhoIdPorNome(tamanhoAtacanteId)
+      ?? tamanhoPorId(this.tamanhoEfetivoId())?.id
+      ?? tamanhoIdPorNome(this.tamanhoEfetivoId()) ?? "medio";
     if (alvoTamanhoId) {
       bonusTamanho = ajusteAtaquePorTamanho(tamanhoAtacante, alvoTamanhoId);
       if (bonusTamanho > 0) notaTamanho = `Tamanho (LB p. 272): alvo maior — +${bonusTamanho} de precisão no ataque.`;
@@ -1241,7 +1541,8 @@ export class ShinobiActor extends Actor {
     // estiver ativa — inclusive manobras especiais (o −2 da manobra
     // soma com a penalidade da postura).
     let penalidadePostura = 0;
-    if (habilidadeId === "cc" && this.postura() === "defensiva") {
+    if (habilidadeId === "cc" && typeof this.postura() === "string"
+      && this.postura().trim().toLowerCase() === "defensiva") { // onda 239
       penalidadePostura = penalidadePosturaDefensiva(this.temAptidao("combateDefensivo"));
     }
     // v2.21.0 — Modos de aptidão (LB p. 58–60, 68–69, 70):
@@ -1252,29 +1553,34 @@ export class ShinobiActor extends Actor {
     // distância não consome os modos. O bônus de dano soma na
     // base (decisão SM4); o +3 de Esquiva do Combate Defensivo
     // passa a valer até o início do próximo turno.
-    let base = danoBase;
+    let base = Math.trunc(ShinobiActor._numeroFaixaChat(danoBase, 0, 999)); // onda 239
     let ehDesarmado = false;
     let penalidadeModos = 0;
+    let bonusModos = 0;
     let notaModos = "";
     let notaBunbun = "";
     let modosConsumidos = [];
     let esquivaModo = false;
     let bunbunBaika = false;
     if (habilidadeId === "cc" || habilidadeId === "cd") {
-      ehDesarmado = desarmado ?? (!poder && (categoria === "desarmado" || (categoria == null && typeof this.armaCorpoACorpoEquipada === "function" && !this.armaCorpoACorpoEquipada())));
-      const efeitos = efeitosModosAptidaoAtaque(lerModos(this), { habilidadeId, desarmado: ehDesarmado, ehManobraEspecial });
-      penalidadeModos = efeitos.penalidade; bonusPrecisao += efeitos.bonusPrecisao ?? 0;
-      base = Math.max(0, (Number(danoBase) || 0) + efeitos.bonusDano);
-      notaModos = efeitos.notas.join(" ");
-      modosConsumidos = efeitos.consumidos;
-      esquivaModo = !!efeitos.esquiva;
+      ehDesarmado = desarmado ?? (!poder && (categoriaNorm === "desarmado" || (categoria == null && typeof this.armaCorpoACorpoEquipada === "function" && !this.armaCorpoACorpoEquipada())));
+      const efeitos = efeitosModosAptidaoAtaque(lerModosLigados(this), { habilidadeId, desarmado: ehDesarmado, ehManobraEspecial });
+      penalidadeModos = inteiroCombate(efeitos.penalidade) ?? 0;
+      bonusModos = inteiroCombate(efeitos.bonusPrecisao) ?? 0;
+      base = Math.max(0, base + (inteiroCombate(efeitos.bonusDano) ?? 0));
+      notaModos = (Array.isArray(efeitos.notas) ? efeitos.notas : [])
+        .filter((n) => typeof n === "string").join(" ");
+      modosConsumidos = Array.isArray(efeitos.consumidos) ? efeitos.consumidos : [];
+      esquivaModo = efeitos.esquiva === true;
       // v2.22.0 — Bunbun Baika (LB p. 152–153): o efeito dura até o
       // próximo ataque corpo-a-corpo ou manobra especial; o +1 em
       // Força já entrou no dano base (danoBaseCorporal) e o +1 de
       // precisão das manobras entra em rollManobraEspecial. Consome
       // aqui; na manobra, a nota de precisão vive em
       // rollManobraEspecial, não aqui.
-      bunbunBaika = this.modoAtivo("bunbunBaika");
+      // Onda 70: Bunbun é braço/perna expandido p/ CC/manobra
+      // (LB p. 152–153) — ataque CD não consome o efeito.
+      bunbunBaika = habilidadeId === "cc" && this.modoAtivo("bunbunBaika");
       if (bunbunBaika && !ehManobraEspecial) notaBunbun = "Bunbun Baika (LB p. 152–153): braço/perna expandido para Grande — +1 em Força no dano, alcance CC 2 m. O efeito se encerra após este ataque.";
     }
     // v2.24.0 — Usar Arma (LB p. 263): −3 de precisão no ataque
@@ -1287,13 +1593,11 @@ export class ShinobiActor extends Actor {
     // a penalidade ao corpo a corpo (LB p. 263).
     // v3.56.0 (Onda 47): armaId manda (renomeada mantém Usar Arma/
     // crítico/pré-req/alcance, LB p. 128–139, 263); nome só legado.
-    const entradaArma = armaId ? armaTabelaPorId(armaId)
-      : (armaNome ? armaTabelaPorNome(armaNome) : null);
     let penalidadeUsarArma = 0;
     let notaUsarArma = "";
     if (entradaArma) {
       penalidadeUsarArma = this._penalidadeUsarArma(entradaArma);
-      if (penalidadeUsarArma) notaUsarArma = `Usar Arma (LB p. 263): ${armaNome} é uma arma marcial e o ator não tem a aptidão Usar Arma correspondente — −3 de precisão.`;
+      if (penalidadeUsarArma) notaUsarArma = `Usar Arma (LB p. 263): ${armaNome ?? entradaArma.nome ?? "A arma"} é uma arma marcial e o ator não tem a aptidão Usar Arma correspondente — −3 de precisão.`;
     }
     // v2.26.0 — Margem de crítico da arma (LB p. 129) + Crítico
     // Aprimorado (LB p. 58–60; GAS p. 23–30, revisão: com Especialista
@@ -1306,10 +1610,12 @@ export class ShinobiActor extends Actor {
     const idArma = entradaArma?.id ?? "";
     if (entradaArma) {
       const margemArma = criticoMinArma(entradaArma);
-      if (margemArma != null) criticoMin = margemArma;
+      // Onda 80: "—" = sem margem de crítico (LB p. 129): 17 (nunca
+      // em 2d8) e Crítico Aprimorado não cria margem (17→16 vedado).
+      criticoMin = margemArma ?? 17;
     }
     const ehKageFusha = idArma === "fuumaKageFusha";
-    if (!ehKageFusha && this.temAptidao("criticoAprimorado") && this._bonusEspecialista(categoria, armaNome) > 0) {
+    if (!ehKageFusha && criticoMin < 17 && this.temAptidao("criticoAprimorado") && this._bonusEspecialista(categoria, entradaArma?.nome ?? armaNome) > 0) {
       criticoMin = criticoAprimoradoMargem(criticoMin);
       notaCritico = `Crítico Aprimorado (GAS p. 23–30): margem de crítico ${criticoMin}–16 (arma com Especialista).`;
     }
@@ -1334,7 +1640,7 @@ export class ShinobiActor extends Actor {
         notaArma += `${notaArma ? " " : ""}Machado Grande com ação completa: +1 dano de arma; sem aptidões de manobra dessa forma (LB p. 133).`;
       }
       if (idArma === "fuumaGigante") {
-        notaArma += `${notaArma ? " " : ""}Fuuma Shuriken Gigante: o alvo atingido testa Vigor (Dif ${7 + (this.atributo("des") ?? 0)}) ou fica Caído (LB p. 131).`;
+        notaArma += `${notaArma ? " " : ""}Fuuma Shuriken Gigante: o alvo atingido testa Vigor (Dif ${7 + (numeroGravado(this.atributo("des")) ?? 0)}) ou fica Caído (LB p. 131).`;
       }
     }
     if (ajusteDanoArma !== 0) base = Math.max(0, base + ajusteDanoArma);
@@ -1344,8 +1650,12 @@ export class ShinobiActor extends Actor {
     // categoria escolhida for desarmado.
     let notaDanoExtra = "";
     if (!poder && !ehManobraEspecial) {
-      const categoriaDanoExtra = categoria ?? (ehDesarmado ? "desarmado" : null);
-      const bonusDanoExtra = this._bonusDanoExtra(habilidadeId, categoriaDanoExtra, armaNome);
+      // Onda 239: arma da tabela manda na categoria (renomeada
+      // mantém Dano Extra; desarmado+katana não ganha o desarmado).
+      const categoriaDanoExtra = entradaArma
+        && entradaArma.id !== "ataqueDesarmado" ? entradaArma.categoria
+        : categoria ?? (ehDesarmado ? "desarmado" : null);
+      const bonusDanoExtra = this._bonusDanoExtra(habilidadeId, categoriaDanoExtra, entradaArma?.nome ?? armaNome);
       if (bonusDanoExtra) {
         base = Math.max(0, base + bonusDanoExtra);
         notaDanoExtra = `Dano Extra (LB p. 58–60): +${bonusDanoExtra} de dano base.`;
@@ -1376,7 +1686,7 @@ export class ShinobiActor extends Actor {
     // quando ele vem daí (o bônus em si vive em _bonusEspecialista).
     let notaDaisho = "";
     if (idArma === "wakizashi") {
-      const temEspKatana = this._categoriasAptidao("especialista").some((c) => (c ?? "").toLowerCase().includes("katana"));
+      const temEspKatana = this._categoriasAptidao("especialista").some((c) => typeof c === "string" && c.toLowerCase().includes("katana"));
       if (temEspKatana) notaDaisho = "Daisho (LB p. 132): benefícios da Katana (Especialista) valem para a Wakizashi.";
     }
     // v2.29.0 — Teto global de penalidades (LB p. 252): as
@@ -1387,21 +1697,33 @@ export class ShinobiActor extends Actor {
     // v3.14.0 — penalidades de condição no ataque (LB p. 276–278) no
     // MESMO teto das demais fontes, igual à defesa; nota no cartão.
     const condicaoAtaque = this._modificadorAtaqueTesteCondicoes(habilidadeId === "cc" ? "ataque-cc" : "ataque-cd");
-    const penalidades = limitarPenalidade([penalidadePostura, penalidadeModos, penalidadeUsarArma, penalidadeAlcanceValor, Math.min(0, bonusPrecisao), ...condicaoAtaque.valores], tetoPenalidade);
-    const precisao = this.habilidadeEfetiva(habilidadeId, { categoria, poder, armaNome }) + bonusTamanho + Math.max(0, bonusPrecisao) + penalidades;
+    // Onda 80: bônus fora do teto, penalidade dentro — separados
+    // por fonte antes de somar (bônus do modo não anula penalidade
+    // do chamador antes do teto, LB p. 252).
+    const bonusPrecisaoSaneado = Math.trunc(ShinobiActor._numeroFaixaChat(bonusPrecisao, -20, 20)); // onda 239: precisão é inteira
+    const penalidades = limitarPenalidade([penalidadePostura, penalidadeModos, penalidadeUsarArma, penalidadeAlcanceValor, Math.min(0, bonusPrecisaoSaneado), Math.min(0, bonusModos), ...condicaoAtaque.valores], tetoPenalidade);
+    // Onda 239: habilidade gravada string ("10") concatenava
+    // ("10"+0="100") e cunhava precisão no teto.
+    const precisaoBase = numeroGravado(this.habilidadeEfetiva(
+      habilidadeId, { categoria, poder,
+        armaNome: entradaArma?.nome ?? armaNome }));
+    const precisao = ShinobiActor._numeroFaixaChat(
+      (precisaoBase === null ? 0 : Math.trunc(precisaoBase))
+      + bonusTamanho + Math.max(0, bonusPrecisaoSaneado)
+      + Math.max(0, bonusModos) + penalidades, -50, 100);
     const notaPostura = penalidadePostura ? `Lutar na Defensiva: ${penalidadePostura} de precisão no ataque corporal (LB p. 265).` : "";
     const notaFinal = [nota, notaPostura, notaModos, notaTamanho, notaBunbun, notaUsarArma, notaCritico, notaArma, notaDanoExtra, notaAlcance, notaDaisho, condicaoAtaque.nota].filter(Boolean).join(" ");
     const nomeHab = habilidadeId === "cc" ? "Combate Corporal" : "Combate à Distância";
     // v2.96.0 — Sem estoque p/ o arremesso, o ataque nao acontece
     // (veto silencioso, sem aviso da mecanica ao jogador).
-    const consumoProjeteis = this._consumoProjeteisAtaque(habilidadeId, armaNome);
+    const consumoProjeteis = this._consumoProjeteisAtaque(habilidadeId, armaNome, idArma);
     if (consumoProjeteis && consumoProjeteis.estoque < consumoProjeteis.quantidade) {
       return { vetado: true, motivo: "", consumoProjeteis };
     }
     return {
-      habilidadeId, precisao, criticoMin, base, ehDesarmado, modosConsumidos, esquivaModo, bunbunBaika,
-      notaFinal, nomeHab, armaNome: armaNome ?? "", categoria: categoria ?? "", poder: poder ?? null,
-      ehManobraEspecial: !!ehManobraEspecial, consumoProjeteis
+      habilidadeId, precisao, criticoMin, base: ShinobiActor._numeroFaixaChat(base, 0, 999), ehDesarmado, modosConsumidos, esquivaModo, bunbunBaika,
+      notaFinal, nomeHab, armaNome: armaNome ?? "", categoria: categoria ?? "", poder,
+      ehManobraEspecial, consumoProjeteis
     };
   }
 
@@ -1413,21 +1735,56 @@ export class ShinobiActor extends Actor {
    * consuma quando a defesa for escolhida e o ataque for rolado.
    */
   async _consumirModosAtaque(preparo) {
-    if (!preparo) return;
+    if (!preparo || typeof preparo !== "object") return true;
     // v2.96.0 — Baixa silenciosa dos projeteis no mesmo ponto em
     // que o ataque realmente rola (direto, fluxo, grupo, sem defesa).
-    await this._consumirProjeteis(preparo);
-    if (preparo.modosConsumidos?.length) {
-      const modos = { ...lerModos(this) };
-      for (const id of preparo.modosConsumidos) delete modos[id];
-      if (preparo.esquivaModo) modos.esquivaCombateDefensivo = this._registroCombateAtual();
-      await this._gravarModos(modos);
+    // Onda 92: estoque que sumiu na corrida aborta ANTES dos modos.
+    if (!(await this._consumirProjeteis(preparo))) return false;
+    // Onda 159: raiz do consumo com a mesma whitelist do preparo
+    // saneado (id forjado não apaga Hachimon/Sharingan); esquiva só
+    // com Combate Defensivo consumido; bunbun só boolean true.
+    // Onda 239: preparo forjado não apaga modos de DEFESA
+    // (Bloquear Arma/Contragolpe…) no consumo do ataque.
+    const consumiveis = new Set(["combateDefensivo", "ataqueMultiplo",
+      ...MODOS_MANOBRA_DETALHES.filter((m) => m.classe === "ataque")
+        .map((m) => m.id)]);
+    const modosConsumidos = [...new Set((Array.isArray(preparo.modosConsumidos)
+      ? preparo.modosConsumidos : []).filter((id) => consumiveis.has(id)))];
+    if (modosConsumidos.length) {
+      await this._gravarModos((atual) => {
+        for (const id of modosConsumidos) delete atual[id];
+        if (preparo.esquivaModo === true && modosConsumidos.includes("combateDefensivo"))
+          atual.esquivaCombateDefensivo = this._registroCombateAtual();
+        return atual;
+      });
     }
-    if (preparo.bunbunBaika) {
-      const modos = { ...lerModos(this) };
-      delete modos.bunbunBaika;
-      await this._gravarModos(modos);
+    if (preparo.bunbunBaika === true) {
+      await this._gravarModos((atual) => {
+        if (!atual.bunbunBaika) return null;
+        delete atual.bunbunBaika;
+        return atual;
+      });
     }
+    return true;
+  }
+
+  /** Onda 80 — Modos de defesa declarados (duram até a próxima
+   * ação de defesa) são consumidos quando a defesa acontece.
+   * Nota honesta: os efeitos restantes dos modos de defesa
+   * (margem 4+ do Bloquear Arma/Contragolpe, Apanhar Objetos,
+   * Estilo Zui Quan, Instância de Falange) NÃO são automatizados
+   * — ficam com a mesa; o sistema aplica o +1 do Bloquear Arma
+   * (validarDefesa) e consome os modos. Combate Defensivo é modo
+   * de ataque, não entra aqui. */
+  async _consumirModosDefesa() {
+    const ids = MODOS_MANOBRA_DETALHES.filter((m) => m.classe === "defesa")
+      .map((m) => m.id).filter((id) => this.modoAtivo?.(id));
+    if (!ids.length) return [];
+    await this._gravarModos((atual) => {
+      for (const id of ids) delete atual[id];
+      return atual;
+    });
+    return ids;
   }
 
 
@@ -1451,26 +1808,64 @@ export class ShinobiActor extends Actor {
    * @returns {{acertou, grauEfetivo, grauBase, criticoEfetivo, danoFinal, danoBaseEfetivo, base, grauTexto, notaCriticoAtemi, pisoAplicado, grauMinimo}}
    */
   _calcularDanoAtaque(preparo, res, opts = {}) {
-    const { habilidadeId, ehDesarmado, modosConsumidos, ehManobraEspecial } = preparo;
-    let base = preparo.base;
-    const { ajusteGrau = 0, motivoAjusteGrau = "", poder = null } = opts;
-    const pesado = lerModos(this).ataquePesado ?? null;
-    const acertoAutomatico = opts.acertoAutomatico ?? !!pesado?.acertoAutomatico;
-    const grauMinimo = opts.grauMinimo ?? pesado?.grauMinimo ?? 0;
-    const acertou = opts.acertou !== undefined ? !!opts.acertou : (opts.difAlvo == null ? !res.erroCritico : (acertoAutomatico && !res.erroCritico ? true : res.sucesso));
+    preparo = preparo && typeof preparo === "object" ? preparo : {};
+    res = res && typeof res === "object" ? res : {};
+    opts = opts && typeof opts === "object" ? opts : {};
+    const habilidadeId = habilidadeAtaqueSegura(preparo.habilidadeId);
+    // Onda 194: "false" forjado não é desarmado/manobra (Golpe
+    // Atemi/Juuken liam truthy) e motivo/poder só string.
+    const ehDesarmado = preparo.ehDesarmado === true;
+    const ehManobraEspecial = preparo.ehManobraEspecial === true;
+    const modosConsumidos = Array.isArray(preparo.modosConsumidos)
+      ? preparo.modosConsumidos.filter((m) => typeof m === "string") : [];
+    // Onda 107: base string/bool/Infinity não cunha dano; crítico e
+    // erro só booleanos de verdade ("false" forjado era grau 4).
+    let base = Math.min(9999, Math.max(0, inteiroCombate(preparo.base) ?? 0));
+    const motivoAjusteGrau = textoAtaque(opts.motivoAjusteGrau, 200);
+    // Onda 239: poder do preparo/objeto também bloqueia o Atemi.
+    const poderBruto = opts.poder ?? preparo.poder;
+    const poder = (typeof poderBruto === "string" ? poderBruto
+      : typeof poderBruto?.nome === "string" ? poderBruto.nome
+        : typeof poderBruto?.id === "string" ? poderBruto.id : "")
+      .trim() || null;
+    const ajusteGrau = typeof opts.ajusteGrau === "number"
+      && Number.isFinite(opts.ajusteGrau)
+      ? Math.trunc(Math.min(3, Math.max(-3, opts.ajusteGrau)) * 2) / 2 : 0;
+    // Onda 159: crítico com erro crítico não é crítico (LB p. 250).
+    const criticoRes = res.critico === true && res.erroCritico !== true;
+    const erroCriticoRes = res.erroCritico === true;
+    const pesado = lerModosLigados(this).ataquePesado ?? null;
+    // Onda 131: só boolean true ("false" forjado cunhava crítico).
+    const acertoAutomatico = opts.acertoAutomatico === true
+      || (opts.acertoAutomatico === undefined
+        && pesado?.acertoAutomatico === true);
+    const grauMinimo = Math.min(5, Math.max(0,
+      inteiroCombate(opts.grauMinimo ?? pesado?.grauMinimo) ?? 0));
+    const difAlvoSaneado = numeroDecimal(opts.difAlvo) === null ? null
+      : ShinobiActor._numeroFaixaChat(opts.difAlvo, -50, 200); // onda 209
+    // Onda 239: erro crítico falha sempre (LB p. 250), mesmo com
+    // acertou forçado/piso do Ataque Pesado.
+    const acertou = !erroCriticoRes && (opts.acertou !== undefined ? opts.acertou === true : (difAlvoSaneado == null ? true : (acertoAutomatico ? true : res.sucesso === true)));
     // v2.5.0 — ajuste de grau (Yojinbo +0,5; Iaigiri +1): o grau
     // efetivo entra no dano final; com decimal, arredonda para cima
     // (regra do Yojinbo, H1 p. 77 — vale para o ajuste inteiro também,
     // já que base × grau inteiro não tem decimal).
-    const grauEfetivoBruto = res.grau + (Number(ajusteGrau) || 0);
+    const grauBaseSaneado = Math.min(4, Math.max(0, inteiroCombate(res.grau) ?? 0));
+    const grauEfetivoBruto = grauBaseSaneado + (Number(ajusteGrau) || 0);
     // v2.61.0 — crítico (inclusive margem expandida, ex. 14) = grau 4
     // (LB p. 258); antes 14 crítico ficava grau 3.
-    const grauCritico = res.critico ? 4 : 0;
-    const grauEfetivo = acertou ? Math.max(grauEfetivoBruto, grauMinimo || 0, grauCritico) : grauEfetivoBruto;
+    const grauCritico = criticoRes ? 4 : 0;
+    // Onda 92: grau real 0–5 (4 + ajuste/piso); erro nunca negativo.
+    const grauEfetivo = Math.min(5, Math.max(0,
+      acertou ? Math.max(grauEfetivoBruto, grauMinimo || 0, grauCritico)
+        : grauEfetivoBruto));
     const pisoAplicado = acertou && grauMinimo && grauEfetivo > grauEfetivoBruto;
     // 8º Portão (LB p. 207): com grau 4 garantido, o ataque pesado é
     // um acerto crítico automático (sem defesa do alvo).
-    const criticoEfetivo = res.critico || (acertoAutomatico && !res.erroCritico && grauEfetivo >= 4);
+    // Onda 131: crítico sem acerto (ou com erro crítico) não é
+    // crítico efetivo — dano 0 letal sangrava pelo card.
+    const criticoEfetivo = acertou && (criticoRes
+      || (acertoAutomatico && !erroCriticoRes && grauEfetivo >= 4));
     // v2.21.0 — Golpe Atemi (LB p. 70): +2 de bônus de dano no
     // acerto crítico ao atacar sem qualquer aptidão de manobra.
     // Só desarmado, sem poder, sem manobra especial e sem modo
@@ -1478,7 +1873,7 @@ export class ShinobiActor extends Actor {
     // v2.24.0 — com os portões do Hachimon abertos, o bônus é anulado
     // (LB p. 204, "Restrição de Bônus").
     let notaCriticoAtemi = "";
-    if (acertou && res.critico && habilidadeId === "cc" && ehDesarmado && !poder && !ehManobraEspecial && !modosConsumidos.length && this.temAptidao("golpeAtemi")) {
+    if (acertou && criticoRes && habilidadeId === "cc" && ehDesarmado && !poder && !ehManobraEspecial && !modosConsumidos.length && this.temAptidao("golpeAtemi")) {
       if (this.modoAtivo("hachimon")) {
         notaCriticoAtemi = "Golpe Atemi (LB p. 70): o +2 de bônus de dano no acerto crítico é anulado com os portões do Hachimon abertos (LB p. 204).";
       } else {
@@ -1492,12 +1887,17 @@ export class ShinobiActor extends Actor {
     // danoBaseEfetivo (a re-rolagem da Técnica Eficiente o reutiliza).
     // v2.61.0 — dano fixo fora do grau, dureza em dobro contra ele
     // (LB p. 258, 274–275): Meteoros/Dano Contínuo/técnica fixa.
-    const durezaRes = danoComDureza(base, Number(opts.dureza) || 0, { danoFixo: Number(opts.danoFixo) || 0, ignorarDureza: Number(opts.ignorarDureza) || 0 });
+    const durezaRes = danoComDureza(base,
+      // Onda 239: dureza gravada string decimal reduz (hex não);
+      // só reduz dano, aceitar não cunha.
+      Math.max(0, Math.trunc(numeroGravado(opts.dureza) ?? 0)),
+      { danoFixo: Math.min(200, Math.max(0, inteiroCombate(opts.danoFixo) ?? 0)),
+        ignorarDureza: Math.max(0, inteiroCombate(opts.ignorarDureza) ?? 0) });
     const danoBaseEfetivo = acertou ? durezaRes.base : 0;
     const danoFixoEfetivo = acertou ? durezaRes.fixo : 0;
     let danoFinal = acertou ? Math.ceil(danoBaseEfetivo * grauEfetivo) + danoFixoEfetivo : 0;
-    const grauTexto = (ajusteGrau || pisoAplicado) ? `Grau ${res.grau}${ajusteGrau ? ` ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau}` : ""} = ${grauEfetivo}${motivoAjusteGrau ? ` (${motivoAjusteGrau})` : ""}${pisoAplicado ? ` (Ataque Pesado: grau mínimo ${grauMinimo}, LB p. 204–205)` : ""}` : `Grau ${res.grau}`;
-    return { acertou, grauEfetivo, grauBase: res.grau, criticoEfetivo, danoFinal, danoBaseEfetivo, danoFixoEfetivo, base, grauTexto, notaCriticoAtemi, pisoAplicado, grauMinimo };
+    const grauTexto = (ajusteGrau || pisoAplicado) ? `Grau ${grauBaseSaneado}${ajusteGrau ? ` ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau}` : ""} = ${grauEfetivo}${motivoAjusteGrau ? ` (${motivoAjusteGrau})` : ""}${pisoAplicado ? ` (Ataque Pesado: grau mínimo ${grauMinimo}, LB p. 204–205)` : ""}` : `Grau ${grauBaseSaneado}`;
+    return { acertou, grauEfetivo, grauBase: grauBaseSaneado, criticoEfetivo, danoFinal, danoBaseEfetivo, danoFixoEfetivo, base, grauTexto, notaCriticoAtemi, pisoAplicado, grauMinimo };
   }
 
   /**
@@ -1511,24 +1911,33 @@ export class ShinobiActor extends Actor {
   async _rolarCamuflagem(camuflagem, acertou, criticoEfetivo) {
     let notaCamuflagem = "";
     let falhou = false;
-    if (acertou && !criticoEfetivo && camuflagem?.falhaMax) {
+    // Onda 92: só parcial ≤2 / total ≤4 (LB p. 273); falhaMax
+    // forjado (99) não falha sempre nem cunha tipo no card.
+    // Onda 143: falhaMax só 2|4 numérico ([4] não cunha) e
+    // rerolarErro só boolean true ("false" não rerola).
+    const falhaMax = [2, 4].includes(camuflagem?.falhaMax)
+      ? camuflagem.falhaMax : 0;
+    const tipoCamuflagem = falhaMax === 4 ? "total" : "parcial";
+    if (acertou === true && criticoEfetivo !== true && falhaMax) { // onda 159: "false" não acerta nem dispensa
       const rolarErro = async () => {
         const r = new Roll("1d8", this.getRollData());
         await r.evaluate();
         return r.dice?.[0]?.total ?? r.total ?? 0;
       };
       let erro = await rolarErro();
-      if (erro <= camuflagem.falhaMax && camuflagem.rerolarErro) {
+      if (erro <= falhaMax && camuflagem.rerolarErro === true) {
         const segundo = await rolarErro();
-        notaCamuflagem = `Camuflagem ${camuflagem.tipo} (LB p. 273): 1d8 = ${erro} — falha; Lutar às Cegas: rola de novo: 1d8 = ${segundo}.`;
+        notaCamuflagem = `Camuflagem ${tipoCamuflagem} (LB p. 273): 1d8 = ${erro} — falha; Lutar às Cegas: rola de novo: 1d8 = ${segundo}.`;
         erro = segundo;
       } else {
-        notaCamuflagem = `Camuflagem ${camuflagem.tipo} (LB p. 273): 1d8 = ${erro} (falha com ≤ ${camuflagem.falhaMax}).`;
+        notaCamuflagem = `Camuflagem ${tipoCamuflagem} (LB p. 273): 1d8 = ${erro} (falha com ≤ ${falhaMax}).`;
       }
-      if (erro <= camuflagem.falhaMax) {
+      if (erro <= falhaMax) {
         falhou = true;
+      } else if (!notaCamuflagem.includes("rola de novo")) {
+        notaCamuflagem = `Camuflagem ${tipoCamuflagem} (LB p. 273): 1d8 = ${erro} — o ataque passa pela névoa.`;
       } else {
-        notaCamuflagem = `Camuflagem ${camuflagem.tipo} (LB p. 273): 1d8 = ${erro} — o ataque passa pela névoa.`;
+        notaCamuflagem += " O ataque passa pela névoa.";
       }
     }
     return { nota: notaCamuflagem, falhou };
@@ -1542,12 +1951,41 @@ export class ShinobiActor extends Actor {
    * condições são aplicadas pelo jogador/mestre. v2.29.0 — extraído
    * de rollAtaque para o fluxo reutilizar.
    */
+  /** Onda 79 — tipoDano é texto do item/card: whitelist fechada
+   * (ficha de arma) antes de qualquer HTML/fluxo; fora dela, "". */
+  static _tipoDanoSeguro(tipoDano) {
+    const tipo = (typeof tipoDano === "string" ? tipoDano : "")
+      .trim().toLowerCase().split("/")[0].trim(); // onda 239: null-proto lançava
+    // Onda 133: chave de protótipo ("constructor") furava a
+    // whitelist — lookup só em chave própria.
+    const TIPOS = { corte: "Corte", esmagamento: "Esmagamento",
+      "perfuração": "Perfuração", perfuracao: "Perfuração", fogo: "Fogo" };
+    return Object.hasOwn(TIPOS, tipo) ? TIPOS[tipo] : "";
+  }
+
+  /** Onda 79 — descricao (HTMLField/catálogo) no chat: preserva
+   * formatação legítima simples, remove tag/atributo fora da
+   * whitelist e escapa o texto. Sem DOM (roda igual no teste). */
+  static _sanearDescricaoChat(html) {
+    const permitidas = new Set(["p", "br", "strong", "b", "em", "i", "u", "s",
+      "ul", "ol", "li", "span", "div", "h3", "h4", "blockquote"]);
+    return String(html ?? "").replace(/<\/?[a-zA-Z][^>]*>|[^<]+|</g, (trecho) => {
+      if (!trecho.startsWith("<") || trecho === "<") return escaparHtmlChat(trecho);
+      const m = trecho.match(/^<\s*(\/?)\s*([a-zA-Z][a-zA-Z0-9]*)/);
+      if (!m || !permitidas.has(m[2].toLowerCase())) return "";
+      const tag = m[2].toLowerCase();
+      return tag === "br" ? "<br>" : `<${m[1]}${tag}>`;
+    });
+  }
+
   _notaCriticoEspecializado(tipoDano, danoBase) {
     let criticoEsp = "";
     if (this.opcaoAtiva("especializacaoCritico")) {
-      const ef = efeitoCriticoEspecializado(tipoDano, danoBase);
+      const tipo = ShinobiActor._tipoDanoSeguro(tipoDano);
+      const ef = tipo ? efeitoCriticoEspecializado(tipo,
+        Math.min(999, Math.max(0, inteiroCombate(danoBase) ?? 0))) : null;
       if (ef) {
-        criticoEsp = `<p>Especialização de Crítico (${tipoDano} — GAS p. 96): ${ef.sangrando > 0 ? `Sangrando ${ef.sangrando} nível${ef.sangrando === 1 ? "" : "s"}. ` : ""}${ef.efeito} ${ef.sangrando > 0 ? ef.estabilizar : ""}</p>`;
+        criticoEsp = `<p>Especialização de Crítico (${escaparHtmlChat(tipo)} — GAS p. 96): ${ef.sangrando > 0 ? `Sangrando ${ef.sangrando} nível${ef.sangrando === 1 ? "" : "s"}. ` : ""}${ef.efeito} ${ef.sangrando > 0 ? ef.estabilizar : ""}</p>`;
       }
     }
     return criticoEsp;
@@ -1559,6 +1997,11 @@ export class ShinobiActor extends Actor {
    * LB p. 249). Sem Dif fixa aqui.
    */
   async rollDefesa(habilidadeId, label, opts = {}) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    // Onda 194: defesa resistida só cc/lm/esq; label só string.
+    habilidadeId = ["cc", "lm", "esq"].includes(habilidadeId)
+      ? habilidadeId : "lm";
+    label = textoAtaque(label, 200);
     // v2.6.0 — Defesa Total (LB p. 265): +3 de Antecipar (LM) até o
     // início do próximo turno. Vale para a defesa de LM (Antecipar e
     // Defender com Técnica); Bloqueio (CC) não recebe o bônus.
@@ -1567,8 +2010,11 @@ export class ShinobiActor extends Actor {
     // pesada contra bloqueio leve/mediano −1, LB p. 255–256) e
     // `confronto` (teste oposto, LB p. 249). A precisão é devolvida
     // junto (o desempate do teste oposto compara as precisões).
-    const precisao = this.habilidadeEfetiva(habilidadeId, opts) + bonusPostura + (Number(opts.bonusPrecisao) || 0);
-    const res = await this.rollTeste(precisao, bonusPostura ? `${label || "Defesa"} (+3 Defesa Total)` : (label || "Defesa"), null, { confronto: !!opts.confronto });
+    // Onda 159: bônus só number em faixa ([99]/Infinity não cunham).
+    const bonus = Math.min(20, Math.max(-20, inteiroCombate(opts.bonusPrecisao) ?? 0));
+    const precisao = ShinobiActor._numeroFaixaChat(
+      this.habilidadeEfetiva(habilidadeId, opts) + bonusPostura + bonus, -50, 100);
+    const res = await this.rollTeste(precisao, bonusPostura ? `${label || "Defesa"} (+3 Defesa Total)` : (label || "Defesa"), null, { confronto: opts.confronto === true });
     return { ...res, precisao };
   }
 
@@ -1580,9 +2026,15 @@ export class ShinobiActor extends Actor {
 
   /** Dureza de corpo efetiva: maior entre a derivada (maior fonte vence, LB p. 274–275) e a manual. */
   durezaCorpoEfetiva() {
-    const derivada = Number(this.system?.derivados?.durezaCorpo?.valor) || 0;
-    const manual = Number(this.system?.recursos?.dureza) || 0;
-    return Math.max(derivada, manual);
+    // Onda 159: derivado só number; manual number/string decimal
+    // ([99]/true/hex não cunham dureza, LB p. 274–275).
+    const faixa = (n) => n === null ? 0 : Math.min(99, Math.max(0, Math.floor(n)));
+    const manual = this.system?.recursos?.dureza;
+    const manualNum = typeof manual === "number" && Number.isFinite(manual) ? manual
+      : typeof manual === "string" && /^-?\d+(\.\d+)?$/.test(manual.trim())
+        ? Number(manual) : null;
+    return Math.max(faixa(inteiroDerivado(this.system?.derivados?.durezaCorpo?.valor)),
+      faixa(manualNum));
   }
 
   /** Nível do talento Instinto de Batalha (0 sem ele); Nv 2 reduz o teto de penalidade para −2 (LB p. 244). */
@@ -1602,7 +2054,7 @@ export class ShinobiActor extends Actor {
 
   /** Ataque Pesado do Hachimon com acerto automático (8º Portão, LB p. 207): pula o prompt de defesa. */
   temAtaquePesadoAutomatico() {
-    return !!lerModos(this).ataquePesado?.acertoAutomatico;
+    return lerModosLigados(this).ataquePesado?.acertoAutomatico === true; // onda 159/179
   }
 
   /**
@@ -1613,7 +2065,7 @@ export class ShinobiActor extends Actor {
    * com o Juuken.
    */
   _ignorarDureza(alvo, preparo) {
-    if (!alvo || !preparo?.ehDesarmado || !this.juuken()) return 0;
+    if (!alvo || preparo?.ehDesarmado !== true || !this.juuken()) return 0;
     return Math.min(2, Math.floor(alvo.durezaCorpoEfetiva() / 2));
   }
 
@@ -1657,16 +2109,31 @@ export class ShinobiActor extends Actor {
   _diligenteNv2Fintado(atacante) {
     if (!atacante?.bonusAptidoes?.().diligenteNv2) return false;
     const combate = globalThis.game?.combat;
-    if (!combate || combate.round !== 1) return false;
-    const lista = [...(combate.combatants ?? [])];
-    const turno = combate.turn ?? 0;
-    const idxDef = lista.findIndex((c) => c.actorId === this.id || c.actor?.id === this.id);
-    const idxAtk = lista.findIndex((c) => c.actorId === atacante.id || c.actor?.id === atacante.id);
-    return idxDef > turno && idxAtk >= 0 && idxAtk <= turno;
+    if (!combate || combate.round !== 1
+      || !Number.isInteger(combate.turn)) return false;
+    // Onda 236: combat.turn é índice em turns (ordem de iniciativa),
+    // não em combatants (ordem de criação); identidade pelo uuid
+    // (irmão sintético tem o mesmo actorId — idem _combatenteDoAtor).
+    const lista = [...(combate.turns ?? combate.combatants ?? [])];
+    const idxDef = lista.indexOf(
+      ShinobiActor._combatenteDoAtor({ combatants: lista }, this));
+    const idxAtk = lista.indexOf(
+      ShinobiActor._combatenteDoAtor({ combatants: lista }, atacante));
+    return idxDef > combate.turn && idxAtk >= 0 && idxAtk <= combate.turn;
   }
 
   _modificadorDefesaCondicoes(atacante, tipo, opts = {}) {
-    const habilidadeId = opts.habilidadeId ?? null;
+    opts = opts && typeof opts === "object" ? opts : {};
+    // Onda 131: booleanos de defesa só boolean true ("false" truthy
+    // penalizava/fixava defesa); poder é nome (string), não boolean.
+    opts = { ...opts, area: opts.area === true,
+      flanqueando: opts.flanqueando === true,
+      desprevenidoPorVisao: opts.desprevenidoPorVisao === true,
+      desaparecer: opts.desaparecer === true };
+    // Onda 194: habilidade presente fora de cc/cd acompanha o cc
+    // do preparo; ausente segue sem contexto (como antes).
+    const habilidadeId = opts.habilidadeId == null ? null
+      : habilidadeAtaqueSegura(opts.habilidadeId);
     const penalidades = [];
     // v2.62.0 — cada nota carrega seu valor (null = só informação)
     // p/ o chat destacar o modificador de maior impacto; a conta
@@ -1741,8 +2208,23 @@ export class ShinobiActor extends Actor {
     if (opts.flanqueando && habilidadeId === "cc") {
       penalizar(-1, "alvo flanqueado: −1 de precisão na defesa contra ataque corporal (LB p. 263)");
     }
-    for (const extra of (opts.componentesExtras ?? [])) {
-      if (extra?.valor) penalizar(extra.valor, extra.nota);
+    // Onda 92: guarda aberta da Investida (−1 na defesa até o
+    // próximo turno, LB p. 263–264; DECISOES C7) valia só no HUD —
+    // o fluxo defendia com a Dif cheia.
+    try {
+      if (lerEstadoCombate(this).penalidadeInvestida)
+        penalizar(-1, "guarda aberta da Investida: −1 de precisão na defesa (LB p. 263–264)");
+    } catch { /* stub sem flag */ }
+    for (const extra of (Array.isArray(opts.componentesExtras)
+      ? opts.componentesExtras : [])) {
+      // Onda 80: bônus positivo fica fora do teto de penalidades.
+      // Onda 131: valor forjado (Infinity/string) não cunha bônus.
+      const valorExtra = Math.min(9, Math.max(-9,
+        inteiroCombate(extra?.valor) ?? 0));
+      if (!valorExtra) continue;
+      const notaExtra = typeof extra.nota === "string" ? extra.nota : "";
+      if (valorExtra > 0) { bonusPositivo += valorExtra; itens.push({ valor: valorExtra, nota: notaExtra }); }
+      else penalizar(valorExtra, notaExtra);
     }
     const teto = this.nivelInstintoBatalha() >= 2 ? -2 : -3;
     const somaPenalidades = penalidades.reduce((t, v) => t + Math.min(0, v), 0);
@@ -1802,13 +2284,30 @@ export class ShinobiActor extends Actor {
    * modificadores de condição da v2.35.0.
    */
   validarDefesa(atacante, tipo, opts = {}) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    // Onda 131: idem _modificadorDefesaCondicoes.
+    opts = { ...opts, area: opts.area === true,
+      meteorosMirado: opts.meteorosMirado === true,
+      flanqueando: opts.flanqueando === true,
+      habilidadeId: opts.habilidadeId == null ? null
+        : habilidadeAtaqueSegura(opts.habilidadeId),
+      poder: typeof opts.poder === "string" && opts.poder.trim()
+        ? opts.poder : null };
+    // Onda 107: morto não anuncia defesa (idem turno, onda 89);
+    // imortal decapitado segue vivo (H2 p. 44–45). Faixa
+    // inconsciente/morrendo continua só exibição (decisão A13) —
+    // quem barra é a condição Indefeso marcada.
+    const vitDef = inteiroGravado(this.system?.recursos?.vitalidade?.value);
+    if (vitDef !== null && vitDef <= -21
+      && !this.temTalentoId("imortalidade") && !this.temAptidao("imortalidade"))
+      return { valida: false, motivo: "Morto: o personagem não pode se defender (LB p. 259)." };
     if (this._condicaoAtiva("indefeso")) {
       return { valida: false, motivo: "Indefeso: o personagem não pode se defender — os ataques contra ele são sucessos automáticos (LB p. 250)." };
     }
     // v2.35.0 — modificadores de defesa contra área pelas condições
     // do alvo (LB p. 86–87, 276–278). Agarrado fica impedido (LB p.
     // 276); os dois ids contam, pois o jogador pode marcar só um.
-    const semDeslocar = !!opts.area && (this._condicaoAtiva("agarrado") || this._condicaoAtiva("impedido"));
+    const semDeslocar = opts.area && (this._condicaoAtiva("agarrado") || this._condicaoAtiva("impedido"));
     if (tipo === "esquiva") {
       // v2.36.0 — LB p. 108: mirado em criaturas específicas, o alvo
       // não tem direito a se defender com Esquiva (nem a Dif fixa 9
@@ -1843,15 +2342,16 @@ export class ShinobiActor extends Actor {
           return { valida: false, motivo: "Bloqueio impossível contra técnica/poder sem arma capaz (Bastão Adamantino) ou arma sob Energizar (LB p. 255–256)." };
         }
       }
-      const catAtacante = (opts.categoria ?? "").trim();
-      const catDef = (armaDef.system?.categoria ?? "").trim();
+      const catAtacante = typeof opts.categoria === "string" ? opts.categoria.trim() : "";
+      const catDef = typeof armaDef.system?.categoria === "string"
+        ? armaDef.system.categoria.trim() : "";
       const componentesExtras = (catAtacante === "Pesada" && (catDef === "Leve" || catDef === "Mediana"))
         ? [{ valor: -1, nota: "arma pesada contra arma leve/mediana: −1 no teste de Bloqueio (LB p. 255–256)" }]
         : [];
       const resBloqueio = this._modificadorDefesaCondicoes(atacante, tipo, { ...opts, componentesExtras });
       // v2.43.0 — Bloqueio Ambidestro (LB p. 58–60): +1 com duas armas
       // equipadas ou uma arma dupla (danoTexto "+X/+Y" da tabela).
-      const equipadas = (this.items ?? []).filter((i) => i.type === "equipamento" && i.system?.equipada && (this.ehArmaCorpoACorpo(i) || this.ehArmaDistancia(i)));
+      const equipadas = (this.items ?? []).filter((i) => i.type === "equipamento" && i.system?.equipada === true && (this.ehArmaCorpoACorpo(i) || this.ehArmaDistancia(i)));
       const bonusAmb = bonusBloqueioAmbidestro(this.temAptidao("bloqueioAmbidestro"), {
         armasEquipadas: equipadas.length,
         armaDupla: ehArmaDupla(armaDef) // v3.58.0: id manda, "(d)" só legado sem id
@@ -1859,6 +2359,15 @@ export class ShinobiActor extends Actor {
       if (bonusAmb) {
         resBloqueio.bonusPrecisao = (resBloqueio.bonusPrecisao ?? 0) + bonusAmb;
         resBloqueio.notaCondicao = [resBloqueio.notaCondicao, "Bloqueio Ambidestro: +1 no teste de Bloqueio (LB p. 58–60)"].filter(Boolean).join("; ");
+      }
+      // Onda 80 — Bloquear Arma (LB p. 69): modo declarado dá +1 no
+      // Bloqueio contra ataque armado corporal (não desarmado/CD).
+      const catAtkBloquear = typeof opts.categoria === "string"
+        ? opts.categoria.trim().toLowerCase() : "";
+      if (this.modoAtivo?.("bloquearArma") && opts.habilidadeId === "cc"
+        && catAtkBloquear && catAtkBloquear !== "desarmado") {
+        resBloqueio.bonusPrecisao = (resBloqueio.bonusPrecisao ?? 0) + 1;
+        resBloqueio.notaCondicao = [resBloqueio.notaCondicao, "Bloquear Arma: +1 no Bloqueio vs armado corporal (LB p. 69)"].filter(Boolean).join("; ");
       }
       return { valida: true, ...resBloqueio };
     }
@@ -1905,10 +2414,13 @@ export class ShinobiActor extends Actor {
    * contagem). Contra área com agarrado/impedido, é a fixa 9.
    */
   _difEsquivaFluxo(atacante, habilidadeId, opts = {}) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    habilidadeId = habilidadeAtaqueSegura(habilidadeId); // onda 194
     const v = this.validarDefesa(atacante, "esquiva", { ...opts, habilidadeId });
     if (v.difFixa != null) return v.difFixa;
-    const bonusTamanho = Math.max(0, Number(opts.bonusDefesaTamanho) || 0);
-    return this.difDefesaContra(atacante, habilidadeId, { ignorarFinta: true }) + bonusTamanho + (Number(v.bonusPrecisao) || 0);
+    const bonusTamanho = ShinobiActor._numeroFaixaChat(opts.bonusDefesaTamanho, 0, 10); // onda 159
+    return this.difDefesaContra(atacante, habilidadeId, { ignorarFinta: true }) + bonusTamanho
+      + Math.min(20, Math.max(-20, inteiroCombate(v.bonusPrecisao) ?? 0));
   }
 
   // ------------------------------------------------------------------
@@ -1944,16 +2456,34 @@ export class ShinobiActor extends Actor {
     try {
       const meu = this._tokenNaCena();
       if (!meu) return [];
-      const size = globalThis.canvas?.grid?.size || 50;
-      const centro = (t) => ({ x: (t.x ?? 0) + ((t.document?.width ?? 1) * size) / 2, y: (t.y ?? 0) + ((t.document?.height ?? 1) * size) / 2 });
+      // Onda 143: geometria/disposição forjada não prova adjacência
+      // (width Infinity era adjacente a tudo; disposição ausente dos
+      // dois lados casava como aliado/inimigo por eliminação).
+      const num = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
+      const disp = num(meu.document?.disposition);
+      if (disp === null || num(meu.x) === null || num(meu.y) === null) return [];
+      const size = num(globalThis.canvas?.grid?.size) > 0
+        ? globalThis.canvas.grid.size : 50;
+      const dim = (v) => num(v) > 0 ? v : 1;
+      const centro = (t) => ({ x: t.x + (dim(t.document?.width) * size) / 2,
+        y: t.y + (dim(t.document?.height) * size) / 2 });
       const c = centro(meu);
-      const disp = meu.document?.disposition;
       const inimigos = [];
       for (const t of (globalThis.canvas?.tokens?.placeables ?? [])) {
-        if (!t?.actor || t === meu || t.document?.disposition === disp) continue;
+        // Onda 122: token hidden nunca conta (não vaza presença/CC).
+        if (!t?.actor || t === meu || t.actor.id === this.id
+          || t.document?.hidden || num(t.x) === null || num(t.y) === null
+          || num(t.document?.disposition) === null
+          || t.document.disposition === disp) continue;
+        if (inimigos.some((a) => a.id === t.actor.id)) continue;
         const o = centro(t);
-        const gap = Math.hypot(o.x - c.x, o.y - c.y) / size - ((meu.document?.width ?? 1) + (t.document?.width ?? 1)) / 2;
-        if (gap <= 0) inimigos.push(t.actor);
+        // Onda 92: retângulos (token 1×2 vizinho vertical é
+        // adjacente); diagonal continua fora, como antes.
+        const dx = Math.abs(o.x - c.x) / size, dy = Math.abs(o.y - c.y) / size;
+        const somaW = (dim(meu.document?.width) + dim(t.document?.width)) / 2;
+        const somaH = (dim(meu.document?.height) + dim(t.document?.height)) / 2;
+        if ((dx <= somaW && dy < somaH) || (dy <= somaH && dx < somaW))
+          inimigos.push(t.actor);
       }
       return inimigos;
     } catch { return []; }
@@ -1970,10 +2500,15 @@ export class ShinobiActor extends Actor {
       const meu = this._tokenNaCena();
       if (!meu) return [];
       const disp = meu.document?.disposition;
-      const fora = new Set(excluirIds);
+      // Onda 143: sem disposição numérica própria não há "mesmo lado".
+      if (typeof disp !== "number" || !Number.isFinite(disp)) return [];
+      const fora = new Set(Array.isArray(excluirIds) ? excluirIds : []); // onda 159: string não exclui por caractere
       const aliados = [];
       for (const t of (globalThis.canvas?.tokens?.placeables ?? [])) {
-        if (!t?.actor || t === meu || t.document?.disposition !== disp) continue;
+        // Onda 122: aliado hidden não é listado no prompt público.
+        if (!t?.actor || t === meu || t.actor.id === this.id
+          || t.document?.hidden
+          || t.document?.disposition !== disp) continue;
         if (fora.has(t.actor.id)) continue;
         if (aliados.some((a) => a.id === t.actor.id)) continue;
         aliados.push(t.actor);
@@ -2008,9 +2543,15 @@ export class ShinobiActor extends Actor {
    * ex.: "Barreira (Ninpou)").
    */
   validarDefesaAliada(atacante, tipo, opts = {}) {
+    opts = opts && typeof opts === "object" ? opts : {};
     const zeros = { bonusPrecisao: 0, custoChakra: 0, nivelEfeito: 0, dureza: 0, precisaConcentracao: false, ccInimigo: 0 };
+    const vitAliado = inteiroGravado(this.system?.recursos?.vitalidade?.value);
+    if (vitAliado !== null && vitAliado <= -21
+      && !this.temTalentoId("imortalidade") && !this.temAptidao("imortalidade"))
+      return { valida: false, motivo: `${this.name} está morto e não pode defender ninguém (LB p. 259).`, ...zeros };
     if (this._condicaoAtiva("indefeso")) return { valida: false, motivo: `${this.name} está indefeso e não pode defender ninguém (LB p. 250).`, ...zeros };
     if (this._condicaoAtiva("desprevenido")) return { valida: false, motivo: `${this.name} está desprevenido — as Manobras de Previsão não podem ser usadas (LB p. 266).`, ...zeros };
+    if (!["ajudarAliado", "barreira", "repelir"].includes(tipo)) return { valida: false, motivo: `Defesa de aliado desconhecida${typeof tipo === "string" ? `: ${tipo.slice(0, 40)}` : ""}.`, ...zeros };
     if (tipo === "ajudarAliado") return { valida: true, motivo: "", ...zeros };
     const efeitoId = tipo === "barreira" ? "barreira" : "repelir";
     const item = this.jutsus().find((j) => (j.system?.efeitoId ?? "") === efeitoId);
@@ -2019,12 +2560,20 @@ export class ShinobiActor extends Actor {
       const fonte = tipo === "barreira" ? "LB p. 97–98" : "GAS p. 50–51";
       return { valida: false, motivo: `${this.name} não tem o efeito ${nome} (Ninpou Nv 3, ${fonte}).`, ...zeros };
     }
-    const nivelMax = Math.max(1, Number(item.system?.nivelComprado) || 1);
-    const nivel = Math.max(1, Math.min(Number(opts.nivel) || nivelMax, nivelMax));
+    // Onda 143: nível/Esp/CC forjados ([9]/[99]) não cunham
+    // nível, dureza nem Dif de Concentração.
+    const nivelMax = Math.min(10, Math.max(1,
+      inteiroGravado(item.system?.nivelComprado) ?? 1));
+    const nivelPedido = Math.max(0, inteiroCombate(opts.nivel) ?? 0);
+    const nivel = Math.max(1, Math.min(nivelPedido || nivelMax, nivelMax));
     const bonusPrecisao = tipo === "barreira" ? 2 : 1;
     const efeito = efeitoComumPorId(efeitoId);
-    let dureza = durezaPoderComum(efeito?.poderId ?? "ninpou", nivel, Number(this.system?.atributos?.esp?.valor) || 0);
+    let dureza = durezaPoderComum(efeito?.poderId ?? "ninpou", nivel, this.system?.atributos?.esp?.valor);
     if (tipo === "barreira" && nivel >= 9) dureza += 2;
+    // Onda 209: Esp gigante/forjado não cunha dureza absurda
+    // (mesmo teto da dureza de corpo, LB p. 274–275).
+    dureza = Math.min(99, Math.max(0,
+      Math.floor(numeroGravado(dureza) ?? 0)));
     if (tipo === "barreira") {
       const adjacentes = this._inimigosAdjacentes();
       if (adjacentes.some((a) => a.id === atacante?.id)) {
@@ -2035,7 +2584,8 @@ export class ShinobiActor extends Actor {
     // Repelir: com inimigo adjacente ao aliado, teste de Concentração antes (GAS p. 50–51; LB p. 40).
     const adjacentes = this._inimigosAdjacentes();
     let ccInimigo = 0;
-    for (const a of adjacentes) ccInimigo = Math.max(ccInimigo, (typeof a.habilidade === "function" ? Number(a.habilidade("cc")) : 0) || 0);
+    for (const a of adjacentes) ccInimigo = Math.max(ccInimigo,
+      Math.min(99, Math.max(0, numeroGravado(typeof a.habilidade === "function" ? a.habilidade("cc") : null) ?? 0)));
     return { valida: true, motivo: "", bonusPrecisao, custoChakra: nivel, nivelEfeito: nivel, dureza, precisaConcentracao: adjacentes.length > 0, ccInimigo };
   }
 
@@ -2047,6 +2597,8 @@ export class ShinobiActor extends Actor {
    * aparecer. O HTML é o mesmo do prompt original.
    */
   _opcoesDefesaPrompt(defensor, habilidadeId, ataque) {
+    ataque = ataque && typeof ataque === "object" ? ataque : {};
+    habilidadeId = habilidadeAtaqueSegura(habilidadeId); // onda 194
     // v2.32.0 — manobra especial da Investida: alvo maior ganha +1 de
     // precisão na defesa por categoria acima do atacante (LB p.
     // 267–268) — entra na Dif da Esquiva e no teste resistido.
@@ -2054,10 +2606,10 @@ export class ShinobiActor extends Actor {
     // penalidades de condição já vêm no `bonusPrecisao` da
     // validação (com o teto) — o prompt mostra a Dif que a
     // resolução vai usar, sem somar nada de novo.
-    const bonusTamanho = Math.max(0, Number(ataque.bonusDefesaTamanho) || 0);
+    const bonusTamanho = ShinobiActor._numeroFaixaChat(ataque.bonusDefesaTamanho, 0, 10); // onda 159
     const opcoes = [];
     for (const tipo of ["esquiva", "bloqueio", "antecipar", "evadir", "tecnica"]) {
-      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!ataque.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area, meteorosMirado: !!ataque.meteorosMirado });
+      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: ataque.flanqueando === true, categoria: ataque.categoria ?? "", area: ataque.area === true, meteorosMirado: ataque.meteorosMirado === true });
       opcoes.push({ tipo, ...v });
     }
     const validas = opcoes.filter((o) => o.valida);
@@ -2073,7 +2625,7 @@ export class ShinobiActor extends Actor {
       const nota = escaparHtmlChat(o.notaCondicao || o.notaArea || "");
       const detalheEsquiva = o.difFixa != null
         ? `Dif ${o.difFixa} fixa (${nota})`
-        : `Dif ${defensor.difDefesaContra(this, habilidadeId, { ignorarFinta: true }) + bonusTamanho + (Number(o.bonusPrecisao) || 0)}${bonusTamanho ? ` (inclui +${bonusTamanho} de alvo maior, LB p. 267–268)` : ""}${nota ? ` (${nota})` : ""}`;
+        : `Dif ${defensor.difDefesaContra(this, habilidadeId, { ignorarFinta: true }) + bonusTamanho + Math.min(20, Math.max(-20, inteiroCombate(o.bonusPrecisao) ?? 0))}${bonusTamanho ? ` (inclui +${bonusTamanho} de alvo maior, LB p. 267–268)` : ""}${nota ? ` (${nota})` : ""}`;
       const detalhe = o.tipo === "esquiva" ? detalheEsquiva : o.tipo === "bloqueio" ? "teste resistido de CC" : o.tipo === "antecipar" ? "teste resistido de LM" : o.tipo === "evadir" ? "teste resistido de LM, deslocando" : "teste resistido de LM + chakra";
       const detalheTamanho = (bonusTamanho && o.tipo !== "esquiva") ? ` (+${bonusTamanho} de alvo maior, LB p. 267–268)` : "";
       const detalheNota = (nota && o.tipo !== "esquiva") ? ` (${nota})` : "";
@@ -2110,14 +2662,14 @@ export class ShinobiActor extends Actor {
       for (const tipo of ["barreira", "repelir", "ajudarAliado"]) {
         const v = aliado.validarDefesaAliada(this, tipo, { alvo: defensor });
         if (tipo === "ajudarAliado") {
-          if (v.valida) itens.push(`<button type="button" data-sns-defesa-aliado="ajudarAliado" data-aliado-id="${aliado.id}">Ajudar Aliado</button> <select data-ajudar-teste aria-label="Teste do Ajudar Aliado: LM ou Esquiva"><option value="lm">LM</option><option value="esq">Esquiva</option></select> — teste resistido de LM ou Esquiva (2d8 + Esquiva), ação padrão (LB p. 267; GAS p. 87)`);
+          if (v.valida) itens.push(`<button type="button" data-sns-defesa-aliado="ajudarAliado" data-aliado-id="${escaparHtmlChat(aliado.id)}" data-aliado-uuid="${escaparHtmlChat(aliado.uuid ?? "")}">Ajudar Aliado</button> <select data-ajudar-teste aria-label="Teste do Ajudar Aliado: LM ou Esquiva"><option value="lm">LM</option><option value="esq">Esquiva</option></select> — teste resistido de LM ou Esquiva (2d8 + Esquiva), ação padrão (LB p. 267; GAS p. 87)`);
           else itens.push(`<button type="button" disabled>Ajudar Aliado</button> — inválida: ${escaparHtmlChat(v.motivo)}`);
           continue;
         }
         const rotulo = tipo === "barreira" ? "Barreira" : "Repelir";
         const fonte = tipo === "barreira" ? "LB p. 97–98" : "GAS p. 50–51";
         if (v.valida) {
-          itens.push(`<button type="button" data-sns-defesa-aliado="${tipo}" data-aliado-id="${aliado.id}">${rotulo}</button> <input type="number" data-nivel-${tipo} aria-label="Nível usado da defesa de aliado (${rotulo})" value="${v.nivelEfeito}" min="1" max="10" style="width: 3.5em"> nível — teste resistido de LM +${v.bonusPrecisao}, ${v.custoChakra} de chakra (dureza ${v.dureza})${v.precisaConcentracao ? `; com inimigo adjacente, exige teste de Concentração (Dif ${difCombateProximo(v.ccInimigo)})` : ""} (${fonte})`);
+          itens.push(`<button type="button" data-sns-defesa-aliado="${tipo}" data-aliado-id="${escaparHtmlChat(aliado.id)}" data-aliado-uuid="${escaparHtmlChat(aliado.uuid ?? "")}">${rotulo}</button> <input type="number" inputmode="numeric" data-nivel-${tipo} aria-label="Nível usado da defesa de aliado (${rotulo})" value="${v.nivelEfeito}" min="1" max="10" style="width: 3.5em"> nível — teste resistido de LM +${v.bonusPrecisao}, ${v.custoChakra} de chakra (dureza ${v.dureza})${v.precisaConcentracao ? `; com inimigo adjacente, exige teste de Concentração (Dif ${difCombateProximo(v.ccInimigo)})` : ""} (${fonte})`);
         } else {
           itens.push(`<button type="button" disabled>${rotulo}</button> — inválida: ${escaparHtmlChat(v.motivo)}`);
         }
@@ -2145,13 +2697,105 @@ export class ShinobiActor extends Actor {
    * o mesmo formato em cada alvo).
    */
   _ataqueFlagsFluxo(opts = {}) {
-    return { difAlvo: opts.difAlvo ?? null, danoBase: opts.danoBase ?? 0, label: opts.label ?? "", categoria: opts.categoria ?? "", poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null), bonusPrecisao: opts.bonusPrecisao ?? 0, tipoDano: opts.tipoDano ?? "", ajusteGrau: opts.ajusteGrau ?? 0, motivoAjusteGrau: opts.motivoAjusteGrau ?? "", nota: opts.nota ?? "", area: !!opts.area, camuflagem: opts.camuflagem ? { tipo: opts.camuflagem.tipo ?? "", falhaMax: opts.camuflagem.falhaMax ?? 0, rerolarErro: !!opts.camuflagem.rerolarErro } : null, desarmado: opts.desarmado ?? null, ehManobraEspecial: !!opts.ehManobraEspecial, tamanhoAtacanteId: opts.tamanhoAtacanteId ?? null, armaNome: opts.armaNome ?? "", armaId: opts.armaId ?? "", distancia: opts.distancia ?? null, acaoCompleta: !!opts.acaoCompleta, investida: !!opts.investida, manobraEspecialId: opts.manobraEspecialId ?? null, bonusDefesaTamanho: Math.max(0, Number(opts.bonusDefesaTamanho) || 0), manobraDanoArma: Number(opts.manobraDanoArma) || 0, agarrarAgressivo: !!opts.agarrarAgressivo, desarmeAgressivo: !!opts.desarmeAgressivo, meteorosMirado: !!opts.meteorosMirado, danoFixo: Number(opts.danoFixo) || 0, letal: opts.letal !== false, preparo: opts.preparo ?? null };
+    opts = opts && typeof opts === "object" ? opts : {};
+    // Onda 179: letal só true/ausente ("false"/0/null era letal);
+    // manobra só da whitelist; texto só string.
+    const texto = (v) => typeof v === "string" ? v.slice(0, 500) : "";
+    return { difAlvo: numeroDecimalChat(opts.difAlvo) === null ? null : ShinobiActor._numeroFaixaChat(opts.difAlvo, -50, 200), danoBase: ShinobiActor._numeroFaixaChat(opts.danoBase, 0, 999), label: texto(opts.label), categoria: texto(opts.categoria), poder: typeof opts.poder === "string" ? opts.poder : (typeof opts.poder?.nome === "string" ? opts.poder.nome : typeof opts.poder?.id === "string" ? opts.poder.id : null), bonusPrecisao: ShinobiActor._numeroFaixaChat(opts.bonusPrecisao, -20, 20), tipoDano: ShinobiActor._tipoDanoSeguro(opts.tipoDano), ajusteGrau: ShinobiActor._numeroFaixaChat(opts.ajusteGrau, -3, 3), motivoAjusteGrau: texto(opts.motivoAjusteGrau), nota: texto(opts.nota), area: opts.area === true, camuflagem: [2, 4].includes(opts.camuflagem?.falhaMax) ? { tipo: opts.camuflagem.falhaMax === 4 ? "total" : "parcial", falhaMax: opts.camuflagem.falhaMax, rerolarErro: opts.camuflagem.rerolarErro === true } : null, desarmado: opts.desarmado === true ? true : opts.desarmado === false ? false : null, ehManobraEspecial: opts.ehManobraEspecial === true, tamanhoAtacanteId: typeof opts.tamanhoAtacanteId === "string" ? opts.tamanhoAtacanteId : null, armaNome: texto(opts.armaNome), armaId: texto(opts.armaId), distancia: numeroDecimalChat(opts.distancia) === null ? null : ShinobiActor._numeroFaixaChat(opts.distancia, 0, 9999), acaoCompleta: opts.acaoCompleta === true, investida: opts.investida === true, manobraEspecialId: ["agarrar", "atropelar", "derrubar", "desarmar", "empurrar"].includes(opts.manobraEspecialId) ? opts.manobraEspecialId : null, bonusDefesaTamanho: ShinobiActor._numeroFaixaChat(opts.bonusDefesaTamanho, 0, 10), manobraDanoArma: ShinobiActor._numeroFaixaChat(opts.manobraDanoArma, 0, 20), agarrarAgressivo: opts.agarrarAgressivo === true, desarmeAgressivo: opts.desarmeAgressivo === true, meteorosMirado: opts.meteorosMirado === true, danoFixo: ShinobiActor._numeroFaixaChat(opts.danoFixo, 0, 200), letal: opts.letal === true || opts.letal === undefined, preparo: opts.preparo && typeof opts.preparo === "object" ? ShinobiActor._sanearPreparoFluxo(opts.preparo) : null }; // onda 194: preparo gravado já saneado
   }
 
   /** v2.87.0 — Preparo fotografado no anúncio: resolução reutiliza,
    * nunca recalcula depois de consumir modos (multi-alvo/aliado). */
   _preparoDoFluxo(habilidadeId, ataque = {}) {
-    return ataque.preparo ?? this._prepararAtaque(habilidadeId, { ...ataque, poder: ataque.poder ?? null, danoFixo: ataque.danoFixo ?? 0 });
+    // Onda 179: ataque relido do card passa pela mesma whitelist
+    // da gravação (preparo fotografado segue saneado à parte).
+    const saneado = this._ataqueFlagsFluxo(ataque ?? {});
+    return saneado.preparo ? ShinobiActor._sanearPreparoFluxo(saneado.preparo)
+      : this._prepararAtaque(habilidadeId, { ...saneado, poder: saneado.poder ?? null, danoFixo: saneado.danoFixo ?? 0 });
+  }
+  /** Preparo vem das flags do card: whitelist de campos (card
+   * forjado não injeta vetado/efeito nem cunha precisão/dano; autor
+   * já conferido antes). Onda 64: consumoProjeteis é OBJETO
+   * {armaId, quantidade, estoque} — virar número zerava a baixa de
+   * projéteis no fluxo; preserva saneado, arma só do catálogo com
+   * mínimo de projéteis e quantidade até esse mínimo. */
+  static _sanearPreparoFluxo(p) {
+    const f = ShinobiActor._numeroFaixaChat;
+    const texto = (v, max) => (typeof v === "string" ? v.slice(0, max) : "");
+    const consumo = p?.consumoProjeteis;
+    const tabela = consumo && typeof consumo === "object"
+      ? armaTabelaPorId(texto(consumo.armaId, 40)) : null;
+    // Onda 92: só modos de manobra/Combate Defensivo consomem no
+    // ataque — card forjado não apaga Hachimon/Sharingan do atacante.
+    // Onda 239: só modos de ataque; teto cobre o legado com
+    // muitos modos declarados (10 deixava modos sem consumir).
+    const modosPermitidos = new Set(["combateDefensivo",
+      ...MODOS_MANOBRA_DETALHES.filter((m) => m.classe === "ataque")
+        .map((m) => m.id)]);
+    const modosSaneados = Array.isArray(p?.modosConsumidos)
+      ? [...new Set(p.modosConsumidos.filter((m) => modosPermitidos.has(m)))]
+          .slice(0, 24) : [];
+    return {
+      habilidadeId: p?.habilidadeId === "cd" ? "cd" : "cc",
+      precisao: Math.trunc(f(p?.precisao, -20, 60)), // onda 239
+      base: Math.trunc(f(p?.base, 0, 999)),
+      // Onda 80: margem real é 13–17 (aprimorado em 14→13; sem
+      // margem 17) — card forjado não cunha crítico em 2.
+      // Onda 239: margem fracionária sobe (14,9 exigia 15).
+      criticoMin: Math.ceil(ShinobiActor._criticoMinSeguro(p?.criticoMin)),
+      ehDesarmado: p?.ehDesarmado === true,
+      modosConsumidos: modosSaneados,
+      // Esquiva do Combate Defensivo só se o modo foi consumido.
+      esquivaModo: p?.esquivaModo === true && modosSaneados.includes("combateDefensivo"),
+      bunbunBaika: p?.bunbunBaika === true,
+      notaFinal: texto(p?.notaFinal, 2000), // onda 239: idem _preparoSeguroFluxo
+      nomeHab: texto(p?.nomeHab, 80).trim()
+        || (p?.habilidadeId === "cd" ? "Combate à Distância" : "Combate Corporal"),
+      armaNome: texto(p?.armaNome, 80).trim(),
+      categoria: texto(p?.categoria, 40).trim(),
+      poder: texto(p?.poder, 80).trim() || null,
+      ehManobraEspecial: p?.ehManobraEspecial === true,
+      consumoProjeteis: tabela?.minProjeteis ? {
+        armaId: tabela.id,
+        armaNome: texto(consumo.armaNome, 80) || tabela.nome,
+        quantidade: Math.max(1, Math.min(tabela.minProjeteis,
+          Math.floor(f(consumo.quantidade, 0, 99)))),
+        estoque: Math.max(0, Math.floor(f(consumo.estoque, 0, 9999))),
+        consumido: consumo.consumido === true
+      } : null };
+  }
+
+  /** Onda 224: preparo relido no confronto/resultado passa pela
+   * whitelist do fluxo sem decidir o teto aberto da precisão
+   * fotografada (faixa do preparo real, −50–100) nem truncar a
+   * nota legítima; forjado não vira [object Object]/NaN. */
+  static _preparoSeguroFluxo(p) {
+    const saneado = ShinobiActor._sanearPreparoFluxo(p);
+    return { ...saneado,
+      precisao: ShinobiActor._numeroFaixaChat(p?.precisao, -50, 100),
+      notaFinal: textoAtaque(p?.notaFinal, 2000),
+      nomeHab: textoAtaque(p?.nomeHab, 200) || saneado.nomeHab,
+      modosConsumidos: Array.isArray(p?.modosConsumidos)
+        ? p.modosConsumidos.filter((m) => typeof m === "string").slice(0, 24)
+        : [] };
+  }
+  /** Onda 224: lado atk/def do resultado só na forma gravada. */
+  static _ladoResultadoSeguro(lado, precisaoBase = 0) {
+    if (!lado || typeof lado !== "object") return null;
+    const faixa = (v, min, max) => Math.min(max, Math.max(min,
+      inteiroCombate(v) ?? 0));
+    const res = lado.res && typeof lado.res === "object" ? lado.res : {};
+    const dados = faixa(res.dados, 0, 16);
+    const precisao = faixa(lado.precisao, -50, 100);
+    return { ...lado,
+      res: { ...res, dados, grau: faixa(res.grau, 0, 4),
+        critico: res.critico === true, erroCritico: res.erroCritico === true },
+      precisao,
+      dif: lado.dif == null ? null : faixa(lado.dif, -50, 200),
+      total: inteiroCombate(lado.total) === null
+        ? Math.min(200, Math.max(-50,
+            (inteiroCombate(precisaoBase) ?? precisao) + dados))
+        : faixa(lado.total, -50, 200) };
   }
 
   /** v2.87.0 — Categoria/arma/tipo da arma equipada (ou item dado)
@@ -2162,7 +2806,8 @@ export class ShinobiActor extends Actor {
       : this.armaCorpoACorpoEquipada?.());
     if (!arma) return { categoria: "desarmado", armaNome: "", armaId: "", tipoDano: "", desarmado: habilidadeId === "cc" };
     const tab = armaTabelaDoItem(arma);
-    return { categoria: arma.system?.categoria ?? tab?.categoria ?? "", armaNome: arma.name, armaId: tab?.id ?? "", tipoDano: tab?.tipoDano ?? arma.system?.tipoDano ?? "", desarmado: false };
+    // Onda 224: categoria/nome/tipo do item só string.
+    return { categoria: textoAtaque(arma.system?.categoria, 40) || tab?.categoria || "", armaNome: textoAtaque(arma.name, 80), armaId: tab?.id ?? "", tipoDano: textoAtaque(arma.system?.tipoDano, 40) || (tab?.tipo && tab.tipo !== "—" ? tab.tipo : ""), desarmado: false };
   }
 
   /**
@@ -2174,43 +2819,60 @@ export class ShinobiActor extends Actor {
    * anunciarem, com um único teste de acerto (LB p. 89).
    */
   async _postarPromptDefesaFluxo(defensor, habilidadeId, opts, grupoArea = null) {
-    const { linhas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "", area: !!opts.area, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: !!opts.meteorosMirado });
+    opts = opts && typeof opts === "object" ? opts : {};
+    habilidadeId = habilidadeAtaqueSegura(habilidadeId);
+    grupoArea = grupoAreaSeguro(grupoArea); // onda 194
+    const { linhas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: opts.flanqueando === true, categoria: opts.categoria ?? "", area: opts.area === true, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: opts.meteorosMirado === true });
     const secaoAliados = this._secaoDefesaAliado(defensor);
     // v2.33.0 — a anotação da manobra especial vale com ou sem
     // Investida (LB p. 267–268); sem Investida, ela é a ação padrão.
-    const anotacaoInvestidaManobra = opts.investida
-      ? `; Investida (LB p. 263–264)${opts.manobraEspecialId ? " — manobra especial (CC −2, LB p. 267–268)" : ""}`
-      : opts.manobraEspecialId ? "; manobra especial (CC −2, LB p. 267–268), ação padrão" : "";
-    const anotacaoMeteoros = opts.meteorosMirado
+    const manobraAnotada = ["agarrar", "atropelar", "derrubar", "desarmar", "empurrar"].includes(opts.manobraEspecialId);
+    const anotacaoInvestidaManobra = opts.investida === true
+      ? `; Investida (LB p. 263–264)${manobraAnotada ? " — manobra especial (CC −2, LB p. 267–268)" : ""}`
+      : manobraAnotada ? "; manobra especial (CC −2, LB p. 267–268), ação padrão" : "";
+    const anotacaoMeteoros = opts.meteorosMirado === true
       ? `; Meteoros mirado em criaturas específicas: −3 de precisão no teste de acerto e o alvo não pode usar Esquiva ou Antecipar (LB p. 108)`
       : "";
+    // Onda 209: total/nomes do grupo só na forma gravada (string/
+    // objeto forjado quebrava o prompt e virava [object Object]).
+    const nomesGrupo = Array.isArray(grupoArea?.defensorNomes)
+      ? grupoArea.defensorNomes.filter((n) => typeof n === "string" && n)
+        .slice(0, 50) : [];
+    const totalGrupo = Math.min(999, Math.max(nomesGrupo.length, 1,
+      inteiroCombate(grupoArea?.total) ?? 0));
     const anotacaoGrupo = grupoArea
-      ? `<p><strong>Ataque em área contra ${grupoArea.total} alvos</strong> — cada alvo anuncia sua defesa antes de qualquer dado ser rolado (LB p. 256); o atacante faz um único teste de acerto e cada alvo se defende individualmente contra ele (LB p. 89). Ao clicar, a defesa de ${escaparHtmlChat(defensor.name)} fica anunciada; a resolução acontece quando todos os alvos anunciarem. Defesas que alteram o cenário (Barreira/Repelir de aliado) são resolvidas antes das demais (LB p. 256).</p>`
+      ? `<p><strong>Ataque em área contra ${totalGrupo} alvos</strong> — cada alvo anuncia sua defesa antes de qualquer dado ser rolado (LB p. 256); o atacante faz um único teste de acerto e cada alvo se defende individualmente contra ele (LB p. 89). Ao clicar, a defesa de ${escaparHtmlChat(defensor.name)} fica anunciada; a resolução acontece quando todos os alvos anunciarem. Defesas que alteram o cenário (Barreira/Repelir de aliado) são resolvidas antes das demais (LB p. 256).</p>`
       : "";
     return ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: defensor }),
       flavor: `${this.name} ataca ${defensor.name} — escolha a defesa`,
-      content: `<p>Atacante: <strong>${escaparHtmlChat(this.name)}</strong> · Arma: <strong>${escaparHtmlChat(this._armaDoAtaque({ armaNome: opts.armaNome ?? "", ehDesarmado: !!opts.desarmado || opts.categoria === "desarmado" }, opts.label ?? "", typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? "")))}</strong> · ${grupoArea?.defensorNomes?.length > 1 ? `Alvos: <strong>${grupoArea.defensorNomes.map(escaparHtmlChat).join(", ")}</strong>` : `Alvo: <strong>${escaparHtmlChat(defensor.name)}</strong>`}</p><p><strong>${escaparHtmlChat(this.name)}</strong> ataca <strong>${escaparHtmlChat(defensor.name)}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}${opts.area ? "; ataque em área — Bloqueio impossível (LB p. 86)" : ""}${anotacaoMeteoros}${anotacaoInvestidaManobra}). O defensor (ou o mestre por ele) escolhe a defesa — só o dono do personagem ou o mestre clica nos botões — e o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p>${anotacaoGrupo}<ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer aria-label="Desaparecer (Hiraishin): 2 de chakra"> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome aria-label="Nome da técnica de defesa" placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo aria-label="Custo de chakra da técnica de defesa" placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
-      flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: novoPayloadChat("fluxo-defesa", { atacanteId: this.id, atacanteUuid: this.uuid ?? "", defensorId: defensor.id, defensorUuid: defensor.uuid ?? "", habilidadeId, ataque: this._ataqueFlagsFluxo(opts), flanqueando: !!opts.flanqueando, resolvido: false, ...(grupoArea ? { grupoArea, anuncio: null } : {}) }) } },
+      content: `<p>Atacante: <strong>${escaparHtmlChat(this.name)}</strong> · Arma: <strong>${escaparHtmlChat(this._armaDoAtaque({ armaNome: opts.armaNome ?? "", ehDesarmado: opts.desarmado === true || opts.categoria === "desarmado" }, opts.label ?? "", typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? "")))}</strong> · ${nomesGrupo.length > 1 ? `Alvos: <strong>${nomesGrupo.map(escaparHtmlChat).join(", ")}</strong>` : `Alvo: <strong>${escaparHtmlChat(defensor.name)}</strong>`}</p><p><strong>${escaparHtmlChat(this.name)}</strong> ataca <strong>${escaparHtmlChat(defensor.name)}</strong> (${habilidadeId === "cc" ? "corpo a corpo" : "à distância"}${opts.flanqueando === true && habilidadeId === "cc" ? "; flanqueando: −1 na defesa" : ""}${opts.area === true ? "; ataque em área — Bloqueio impossível (LB p. 86)" : ""}${anotacaoMeteoros}${anotacaoInvestidaManobra}). O defensor (ou o mestre por ele) escolhe a defesa — só o dono do personagem ou o mestre clica nos botões — e o ataque só é rolado depois (LB p. 256: atacante anuncia o ataque e o alvo anuncia a defesa; só depois ambos decidirem é que os dados são rolados).</p>${anotacaoGrupo}<ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer aria-label="Desaparecer (Hiraishin): 2 de chakra"> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome aria-label="Nome da técnica de defesa" placeholder="Nome da técnica" style="width: 12em"> <input type="number" inputmode="numeric" data-tecnica-custo aria-label="Custo de chakra da técnica de defesa" placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}${secaoAliados}`,
+      flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: novoPayloadChat("fluxo-defesa", { atacanteId: this.id, atacanteUuid: this.uuid ?? "", defensorId: defensor.id, defensorUuid: defensor.uuid ?? "", habilidadeId, ataque: this._ataqueFlagsFluxo(opts), flanqueando: opts.flanqueando === true, resolvido: false, ...(grupoArea ? { grupoArea, anuncio: null } : {}) }) } },
       messageMode: "public"
     });
   }
 
   async iniciarFluxoAtaqueDefesa(habilidadeId, opts = {}) {
-    const defensor = opts.defensor ?? null;
+    opts = opts && typeof opts === "object" ? opts : {};
+    habilidadeId = habilidadeAtaqueSegura(habilidadeId); // onda 194
+    const defensor = typeof opts.defensor?._condicaoAtiva === "function"
+      ? opts.defensor : null; // onda 209: sem forma de ator, direto
     if (!defensor) return this.rollAtaque(habilidadeId, opts);
     if (this.temAtaquePesadoAutomatico()) return this.rollAtaque(habilidadeId, opts);
     if (!opts._golpeMultiplo) { const m = await this._executarMultiplo(habilidadeId, opts, (o) => this.iniciarFluxoAtaqueDefesa(habilidadeId, o)); if (m) return m; }
-    const preparo = opts.preparoFixo ?? this._prepararAtaque(habilidadeId, opts);
+    const preparo = opts.preparoFixo?.vetado === true ? opts.preparoFixo
+      : opts.preparoFixo && typeof opts.preparoFixo === "object"
+        ? ShinobiActor._sanearPreparoFluxo(opts.preparoFixo)
+        : this._prepararAtaque(habilidadeId, opts);
     if (preparo.vetado) {
       return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: preparo.motivo };
     }
     if (defensor._condicaoAtiva("indefeso")) {
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Indefeso: o alvo não pode se defender (LB p. 250).");
     }
-    const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "", area: !!opts.area, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: !!opts.meteorosMirado });
+    const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: opts.flanqueando === true, categoria: opts.categoria ?? "", area: opts.area === true, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: opts.meteorosMirado === true });
     if (!validas.length && !this._temDefesaAliadoValida(defensor)) {
-      const motivoSemDefesa = opts.meteorosMirado
+      const motivoSemDefesa = opts.meteorosMirado === true
         ? "Meteoros mirado: sem Esquiva/Antecipar (LB p. 108), sem Defender com Técnica e sem defesa de aliado válida — sucesso automático do atacante (LB p. 250)."
         : "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).";
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, motivoSemDefesa);
@@ -2232,7 +2894,18 @@ export class ShinobiActor extends Actor {
    * @param {object} opts as de iniciarFluxoAtaqueDefesa + { defensores: ShinobiActor[] }
    */
   async iniciarFluxoAreaMultiAlvo(habilidadeId, opts = {}) {
-    const defensores = (opts.defensores ?? []).filter(Boolean);
+    opts = opts && typeof opts === "object" ? opts : {};
+    habilidadeId = habilidadeAtaqueSegura(habilidadeId); // onda 194
+    // Onda 80: dedupe na entrada por uuid (id de reserva) — mesmo
+    // alvo duas vezes não vira dois prompts/dano dobrado.
+    const vistosGrupo = new Set();
+    const defensores = (Array.isArray(opts.defensores) ? opts.defensores : []).filter((d) => {
+      if (!d || typeof d._condicaoAtiva !== "function") return false; // onda 209
+      const chave = d.uuid || d.id;
+      if (!chave || vistosGrupo.has(chave)) return false;
+      vistosGrupo.add(chave);
+      return true;
+    });
     if (defensores.length < 2) return this.iniciarFluxoAtaqueDefesa(habilidadeId, { ...opts, defensor: defensores[0] ?? null });
     if (this.temAtaquePesadoAutomatico()) return this.rollAtaque(habilidadeId, { ...opts, alvos: defensores.map((d) => d.name) });
     const preparo = this._prepararAtaque(habilidadeId, opts);
@@ -2247,9 +2920,9 @@ export class ShinobiActor extends Actor {
         semDefesa.push({ defensorId: defensor.id, defensorUuid: defensor.uuid ?? "", motivo: "Indefeso: o alvo não pode se defender (LB p. 250)." });
         continue;
       }
-      const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: !!opts.flanqueando, categoria: opts.categoria ?? "", area: !!opts.area, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: !!opts.meteorosMirado });
+      const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: opts.flanqueando === true, categoria: opts.categoria ?? "", area: opts.area === true, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: opts.meteorosMirado === true });
       if (!validas.length && !this._temDefesaAliadoValida(defensor)) {
-        const motivoSemDefesa = opts.meteorosMirado
+        const motivoSemDefesa = opts.meteorosMirado === true
           ? "Meteoros mirado: sem Esquiva/Antecipar (LB p. 108), sem Defender com Técnica e sem defesa de aliado válida — sucesso automático do atacante (LB p. 250)."
           : "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).";
         semDefesa.push({ defensorId: defensor.id, defensorUuid: defensor.uuid ?? "", motivo: motivoSemDefesa });
@@ -2271,21 +2944,245 @@ export class ShinobiActor extends Actor {
     }
     if (!comPrompt.length) {
       // Ninguém pode se defender: resolve já, com um único rolamento.
-      const fluxo = { atacanteId: this.id, atacanteUuid: this.uuid ?? "", habilidadeId, ataque: this._ataqueFlagsFluxo(opts), flanqueando: !!opts.flanqueando, grupoArea };
+      const fluxo = { atacanteId: this.id, atacanteUuid: this.uuid ?? "", habilidadeId, ataque: this._ataqueFlagsFluxo(opts), flanqueando: opts.flanqueando === true, grupoArea };
       const resultados = await ShinobiActor._resolverGrupoArea(fluxo, []);
       return { fluxo: true, multiAlvo: true, grupoId: grupoArea.id, mensagemIds, defensores: grupoArea.defensorIds, resultados };
     }
     return { fluxo: true, multiAlvo: true, grupoId: grupoArea.id, mensagemIds, defensores: grupoArea.defensorIds };
   }
 
-  /** v2.34.0 — Mensagens de prompt de um grupo multi-alvo (flags nas mensagens do chat). */
-  static _mensagensDoGrupo(grupoId) {
+  /** Rolamento fotografado nas flags: crítico/erro/grau derivam
+   * dos dados (flag forjada não cunha crítico sem os dados). */
+  static _resAtaqueRolado(ataqueRolado, preparo) {
+    // Onda 194: dados fotografado só inteiro gravado ("16" string
+    // cunhava crítico pela faixa decimal).
+    const dadosBrutos = inteiroCombate(ataqueRolado?.dados);
+    const dados = dadosBrutos === null ? 2
+      : Math.min(16, Math.max(2, dadosBrutos));
+    const erroCritico = dados <= 3;
+    const criticoMin = ShinobiActor._criticoMinSeguro(preparo?.criticoMin);
+    return { dados, grau: erroCritico ? 0 : grauDeDano(dados),
+      critico: !erroCritico && dados >= criticoMin, erroCritico };
+  }
+
+  /** v2.34.0 — Mensagens de prompt de um grupo multi-alvo (flags nas mensagens do chat).
+   * Só prompts do MESMO autor do card disparador: grupoId forjado
+   * por outro autor não completa nem entra na resolução. */
+  static _mensagensDoGrupo(grupoId, msgRef = null) {
+    // Onda 159: sem grupoId/autor de referência, prompt sem grupo
+    // (ou sem autor) não casa por eliminação.
+    if (typeof grupoId !== "string" || !grupoId) return [];
     const msgs = globalThis.game?.messages;
     const lista = msgs?.values ? [...msgs.values()] : [...(msgs ?? [])];
+    const autorId = (m) => m?.author?.id ?? m?.user ?? null;
+    const autorRef = autorId(msgRef);
+    if (autorRef == null) return [];
     return lista.filter((m) => {
       const f = m?.flags?.["shinobi-no-sho"];
-      return f?.tipo === "fluxo-defesa" && f?.fluxo?.grupoArea?.id === grupoId;
+      return f?.tipo === "fluxo-defesa" && f?.fluxo?.grupoArea?.id === grupoId
+        && autorId(m) === autorRef;
     });
+  }
+
+  /** Onda 74 (P0) — Prova do anúncio: o anúncio gravado na
+   * mensagem só vale se o claim defesaPrompt do defensor estiver
+   * "anunciado" com o MESMO anúncio (escolha/defensor/aliado/
+   * pagamento) gravado nele ao anunciar — mensagem forjada ou
+   * editada não cunha defesa nem custoPago. Revalida a defesa
+   * agora (validarDefesa/validarDefesaAliada + relação na cena);
+   * sem prova, o alvo ganha prompt novo e paga lá, se for o caso. */
+  static _validarAnuncioGrupo(msg) {
+    const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
+    const anuncio = fluxo?.anuncio ?? null;
+    const nao = (motivo) => ({ ok: false, motivo, anuncio: null });
+    if (!fluxo || !anuncio || typeof anuncio !== "object") return nao("sem anúncio");
+    const defensor = ShinobiActor._atorPorReferencia(fluxo.defensorUuid, fluxo.defensorId);
+    const atacante = ShinobiActor._atorPorReferencia(fluxo.atacanteUuid, fluxo.atacanteId);
+    if (!defensor || defensor.id !== fluxo.defensorId || !atacante
+      || atacante.id !== fluxo.atacanteId) return nao("atacante/defensor não confere");
+    const claim = ShinobiActor._claimChatAtor(defensor, msg, "defesaPrompt");
+    const provado = claim?.estado === "anunciado" ? claim.anuncio : null;
+    if (!provado || typeof provado !== "object")
+      return nao("sem claim anunciado com prova");
+    const igual = (a, b) => (a ?? null) === (b ?? null);
+    if (!igual(provado.tipo, anuncio.tipo) || !igual(provado.escolha, anuncio.escolha))
+      return nao("anúncio diverge do claim");
+    // Onda 159: gasto só number/string numérica ([5]/true não provam).
+    const gasto = numeroDecimalChat(provado.gasto);
+    if (gasto === null || gasto < 0 || gasto > 999)
+      return nao("pagamento do claim inválido");
+    const ataque = atacante._ataqueFlagsFluxo(fluxo.ataque ?? {}); // onda 179
+    if (provado.tipo === "propria") {
+      if (!igual(provado.desaparecer === true, anuncio.desaparecer === true)
+        || !igual(textoAtaque(provado.tecnica, 80), textoAtaque(anuncio.tecnica, 80))
+        || (numeroDecimalChat(provado.custoChakra ?? 0) ?? NaN)
+          !== (numeroDecimalChat(anuncio.custoChakra ?? 0) ?? NaN))
+        return nao("anúncio diverge do claim");
+      const esperado = (provado.escolha === "tecnica"
+        ? numeroDecimalChat(provado.custoChakra) ?? 0 : 0)
+        + (provado.desaparecer === true ? 2 : 0);
+      if (gasto !== esperado) return nao("pagamento não confere com a escolha");
+      if (typeof defensor.validarDefesa !== "function"
+        || !defensor.validarDefesa(atacante, provado.escolha, {
+          habilidadeId: fluxo.habilidadeId, poder: ataque.poder ?? null,
+          flanqueando: fluxo.flanqueando === true, categoria: ataque.categoria ?? "",
+          area: ataque.area === true, meteorosMirado: ataque.meteorosMirado === true,
+          desaparecer: provado.desaparecer === true }).valida)
+        return nao("defesa não é mais válida");
+      if (provado.desaparecer === true && !(typeof defensor.temHiraishin === "function"
+        && defensor.temHiraishin())) return nao("Desaparecer sem Hiraishin");
+      return { ok: true, motivo: "", anuncio: provado, defensor, atacante };
+    }
+    if (provado.tipo === "aliado") {
+      if (!igual(provado.aliadoId, anuncio.aliadoId)
+        || !igual(provado.aliadoUuid ?? "", anuncio.aliadoUuid ?? "")
+        || (numeroDecimalChat(provado.nivel ?? 0) ?? NaN)
+          !== (numeroDecimalChat(anuncio.nivel ?? 0) ?? NaN)
+        || !igual(provado.ajudarTeste ?? "lm", anuncio.ajudarTeste ?? "lm"))
+        return nao("anúncio diverge do claim");
+      const aliado = ShinobiActor._atorPorReferencia(provado.aliadoUuid, provado.aliadoId);
+      if (!aliado || aliado.id !== provado.aliadoId
+        || aliado.id === defensor.id || aliado.id === atacante.id)
+        return nao("aliado não confere");
+      if (!(defensor.aliadosNaCena?.([defensor.id, atacante.id]) ?? [])
+        .some((a) => a?.id === aliado.id && a?.uuid === aliado.uuid))
+        return nao("aliado fora da cena/relação");
+      const v = typeof aliado.validarDefesaAliada === "function"
+        ? aliado.validarDefesaAliada(atacante, provado.escolha,
+          { alvo: defensor, nivel: Math.trunc(numeroDecimalChat(provado.nivel) ?? 0) }) : null;
+      if (!v?.valida) return nao("defesa de aliado não é mais válida");
+      if (gasto !== (Number(v.custoChakra) || 0)
+        || (numeroDecimalChat(provado.nivel ?? 0) ?? NaN) !== Number(v.nivelEfeito ?? 0))
+        return nao("pagamento/nível não confere");
+      return { ok: true, motivo: "", anuncio: provado, defensor, atacante, aliado };
+    }
+    return nao("tipo de anúncio desconhecido");
+  }
+  /** Onda 182 — Anúncio gravado na mensagem com claim ainda
+   * "processando" recente: outro cliente está fechando o claim
+   * "anunciado" (janela entre msg.update e concluir, maior via
+   * Query do aliado). Não é prova inválida — retomar o grupo nesse
+   * instante desfazia/repostava e o defensor pagava de novo.
+   * Expirado/futuro absurdo não espera: cai na prova inválida. */
+  static _anuncioGrupoEmAndamento(prompts) {
+    const agora = Date.now();
+    return (Array.isArray(prompts) ? prompts : []).some((m) => { // onda 224
+      const fluxo = m?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
+      if (!fluxo?.anuncio) return false;
+      const defensor = ShinobiActor._atorPorReferencia(
+        fluxo.defensorUuid, fluxo.defensorId);
+      if (!defensor) return false;
+      const claim = ShinobiActor._claimChatAtor(defensor, m, "defesaPrompt");
+      return claim?.estado === "processando"
+        && claim.estadoAnterior === "aberto"
+        && Number.isFinite(claim.claimEm)
+        && claim.claimEm <= agora + 120000
+        && agora - claim.claimEm <= 120000;
+    });
+  }
+  /** Onda 80 — Prova do anúncio falhou (ou defesa anunciada não
+   * se realizou): desfaz o anúncio e devolve o gasto pago nele
+   * (claim fecha "desfeito" ANTES do reembolso — retry não devolve
+   * 2×; reembolso por delta com teto/fila). Sem claim/gasto, nada. */
+  static async _desfazerAnuncioGrupo(msg) {
+    const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
+    const defensor = ShinobiActor._atorPorReferencia(fluxo?.defensorUuid, fluxo?.defensorId);
+    if (!defensor) return false;
+    const claim = ShinobiActor._claimChatAtor(defensor, msg, "defesaPrompt");
+    const anuncio = claim?.estado === "anunciado" ? claim.anuncio : null;
+    if (!anuncio || typeof anuncio !== "object") return false;
+    // Onda 179: reembolso preso ao gasto esperado da escolha
+    // (esquiva/ajudar = 0; técnica = custo + Desaparecer; aliado
+    // barreira/repelir = nível) — gasto 999 forjado não cunha chakra.
+    const esperado = anuncio.tipo === "propria"
+      ? (anuncio.escolha === "tecnica"
+          ? Math.floor(ShinobiActor._numeroFaixaChat(anuncio.custoChakra, 0, 999)) : 0)
+        + (anuncio.desaparecer === true ? 2 : 0)
+      : anuncio.tipo === "aliado" && anuncio.escolha !== "ajudarAliado"
+        ? Math.min(10, Math.max(0, inteiroGravado(anuncio.nivel) ?? 0)) : 0;
+    const gasto = Math.min(esperado,
+      Math.max(0, Math.trunc(numeroDecimalChat(anuncio.gasto) ?? 0)));
+    const fechou = await ShinobiActor._concluirClaimChatAtor(
+      defensor, msg, "defesaPrompt", "desfeito", claim);
+    if (!fechou) return false;
+    if (gasto > 0) {
+      const pagador = anuncio.tipo === "aliado"
+        ? ShinobiActor._atorPorReferencia(anuncio.aliadoUuid, anuncio.aliadoId)
+        : defensor;
+      await pagador?._devolverRecursoDelta?.({ chakra: gasto }).catch(() => {});
+    }
+    return true;
+  }
+  /** Onda 141 — Identidade do defensor no grupo: uuid saneado
+   * (tokens sintéticos irmãos têm o mesmo id do ator base e uuid
+   * distinto — por id, completude acusava duplicado, progresso
+   * marcava os dois e o status contava um anúncio pelos dois);
+   * sem uuid (legado), o id. Saneado p/ caber no progresso do
+   * claim e na whitelist da Query. */
+  static _chaveDefensorGrupo(uuid, id) {
+    return (typeof uuid === "string" && uuid
+      ? uuid.replace(/[^A-Za-z0-9_-]/g, "_") : String(id ?? ""));
+  }
+  /** Onda 74 (P1) — Completude do grupo: cada defensor aparece
+   * exatamente uma vez (prompt anunciado ou semDefesa); faltante,
+   * duplicado ou estranho não fecha o grupo em silêncio. Onda 141:
+   * conta pela chave (uuid) quando o grupo guarda defensorUuids. */
+  static _completudeGrupo(grupo, prompts) {
+    const ids = Array.isArray(grupo?.defensorIds) ? grupo.defensorIds : [];
+    const uuids = Array.isArray(grupo?.defensorUuids) ? grupo.defensorUuids : [];
+    const esperadas = ids.map((id, i) =>
+      ShinobiActor._chaveDefensorGrupo(uuids[i], id));
+    const nome = (chave) => { const i = esperadas.indexOf(chave);
+      const n = i >= 0 && Array.isArray(grupo.defensorNomes)
+        ? grupo.defensorNomes[i] : null;
+      return typeof n === "string" && n ? n : (i >= 0 ? String(ids[i] ?? chave) : chave); };
+    const contagem = new Map();
+    // Onda 197: chave pela forma gravada p/ AQUELE defensor —
+    // defensorUuids parcial/vazio (legado) prendia o grupo: a
+    // esperada era o id e o prompt contava pela chave do uuid.
+    const chaveDe = (defensorUuid, defensorId) => {
+      // Onda 227: uuid gravado casa primeiro — irmãos sintéticos
+      // (mesmo id) com 1º uuid vazio caíam os dois na chave do id
+      // (indexOf achava o 1º) e o grupo prendia incompleto.
+      if (typeof defensorUuid === "string" && defensorUuid
+        && uuids.includes(defensorUuid))
+        return ShinobiActor._chaveDefensorGrupo(defensorUuid, defensorId);
+      const i = ids.indexOf(defensorId);
+      if (i >= 0) return ShinobiActor._chaveDefensorGrupo(
+        uuids[i] ? defensorUuid : null, defensorId);
+      return ShinobiActor._chaveDefensorGrupo(
+        uuids.length ? defensorUuid : null, defensorId);
+    };
+    for (const m of (Array.isArray(prompts) ? prompts : [])) { // onda 224
+      const fluxo = m?.flags?.["shinobi-no-sho"]?.fluxo;
+      const chave = chaveDe(fluxo?.defensorUuid, fluxo?.defensorId);
+      if (chave) contagem.set(chave, (contagem.get(chave) ?? 0) + 1);
+    }
+    for (const s of (Array.isArray(grupo?.semDefesa) ? grupo.semDefesa : [])) { // onda 159
+      const chave = chaveDe(s?.defensorUuid, s?.defensorId);
+      if (chave) contagem.set(chave, (contagem.get(chave) ?? 0) + 1);
+    }
+    const faltantes = [...new Set(esperadas)].filter((c) => !contagem.has(c));
+    const duplicados = [...contagem.entries()]
+      .filter(([c, n]) => n > 1 || !esperadas.includes(c)).map(([c]) => c);
+    if (new Set(esperadas).size !== esperadas.length)
+      for (const c of esperadas)
+        if (esperadas.indexOf(c) !== esperadas.lastIndexOf(c)
+          && !duplicados.includes(c)) duplicados.push(c);
+    return { ok: !!ids.length && !faltantes.length && !duplicados.length,
+      faltantes: faltantes.map((id) => ({ id, nome: nome(id) })),
+      duplicados: duplicados.map((id) => ({ id, nome: nome(id) })) };
+  }
+  static _avisarGrupoIncompleto(comp) {
+    comp = comp && typeof comp === "object" ? comp : {}; // onda 224
+    const nomes = (lista) => (Array.isArray(lista) ? lista : [])
+      .map((f) => textoAtaque(f?.nome, 200) || "?").join(", ");
+    const partes = [];
+    if (Array.isArray(comp.faltantes) && comp.faltantes.length) partes.push(
+      `faltam ${nomes(comp.faltantes)}`);
+    if (Array.isArray(comp.duplicados) && comp.duplicados.length) partes.push(
+      `duplicado/estranho: ${nomes(comp.duplicados)}`);
+    ui.notifications?.warn(`Ataque em área: grupo incompleto (${escaparHtmlChat(partes.join("; "))}) — nada resolvido nem fechado; confira os prompts do grupo com o mestre.`);
   }
 
   /**
@@ -2295,12 +3192,23 @@ export class ShinobiActor extends Actor {
    */
   static async _resolverGrupoAreaSeCompleto(msg) {
     const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
-    const grupoId = fluxo?.grupoArea?.id;
+    const grupoId = grupoAreaSeguro(fluxo?.grupoArea)?.id ?? null;
     if (!grupoId) return { anunciado: true, grupoCompleto: false };
-    const prompts = ShinobiActor._mensagensDoGrupo(grupoId);
+    const prompts = ShinobiActor._mensagensDoGrupo(grupoId, msg);
     if (!prompts.length || prompts.some((m) => !m.flags["shinobi-no-sho"].fluxo.anuncio)) {
       return { anunciado: true, grupoCompleto: false };
     }
+    // Onda 74: completude antes de reivindicar/resolver — prompt
+    // apagado/duplicado/forjado não fecha o grupo em silêncio.
+    const comp = ShinobiActor._completudeGrupo(fluxo.grupoArea, prompts);
+    if (!comp.ok) {
+      ShinobiActor._avisarGrupoIncompleto(comp);
+      return { anunciado: true, grupoCompleto: false, incompleto: comp };
+    }
+    // Onda 182: anúncio ainda fechando o claim em outro cliente —
+    // quem anuncia chama de novo ao concluir; retomar espera.
+    if (ShinobiActor._anuncioGrupoEmAndamento(prompts))
+      return { anunciado: true, grupoCompleto: false, aguardandoAnuncio: true };
     const resultados = await ShinobiActor._resolverGrupoArea(fluxo, prompts, msg);
     return { anunciado: true, grupoCompleto: true, resultados };
   }
@@ -2316,62 +3224,306 @@ export class ShinobiActor extends Actor {
    * DECISOES-AUTOMACAO.md). Um resultado no chat por alvo.
    */
   static async _resolverGrupoArea(fluxoBase, prompts, msgDisparo = null) {
+    fluxoBase = fluxoBase && typeof fluxoBase === "object" ? fluxoBase : {}; // onda 224
+    prompts = Array.isArray(prompts) ? prompts : [];
     const atacante = ShinobiActor._atorPorReferencia(fluxoBase.atacanteUuid, fluxoBase.atacanteId);
     if (!atacante) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante não encontrado."); return []; }
     const msgGrupo = { id: fluxoBase.grupoArea?.id ?? prompts?.[0]?.id ?? "grupo" };
     return ShinobiActor._comTravaChat(msgGrupo, "grupoArea", async () => {
-      // Claim no ator de quem dispara (controlável neste cliente):
-      // atacante NPC/de outro jogador travaria a resolução por permissão.
-      const fluxoDisparo = msgDisparo?.flags?.["shinobi-no-sho"]?.fluxo ?? fluxoBase;
-      const candidatos = [atacante,
-        ShinobiActor._atorPorReferencia(fluxoDisparo.defensorUuid, fluxoDisparo.defensorId),
-        ShinobiActor._atorPorReferencia(fluxoDisparo.anuncio?.aliadoUuid, fluxoDisparo.anuncio?.aliadoId)];
-      const atorClaimGrupo = candidatos.find((a) => a && ShinobiActor.usuarioPodeControlarAtor(a)) ?? atacante;
-      const claimGrupo = await ShinobiActor._reivindicarChatAtor(atorClaimGrupo, msgGrupo, "grupoArea");
-      if (!claimGrupo) return [];
+      // Claim canônico no atacante (Query ao mestre se preciso).
+      const claimGrupo = await ShinobiActor._reivindicarCanonicoChat(atacante, msgGrupo, "grupoArea",
+        { tipo: "grupo", msgDisparoId: msgDisparo?.id ?? prompts?.[0]?.id ?? null });
+      if (!claimGrupo) {
+        // Onda 70: sem claim os prompts ficavam mortos (resolvido:
+        // true, botões off). Avisa e o botão Retomar (main) tenta
+        // de novo; resolvido/processando recente é outro cliente.
+        const estado = ShinobiActor._claimChatAtor(atacante, msgGrupo, "grupoArea")?.estado;
+        if (estado !== "resolvido" && estado !== "processando")
+          ui.notifications?.warn("Ataque em área: a resolução do grupo não travou (sem mestre ativo ou trava ocupada) — nada gasto de novo; use “Retomar resolução do grupo” num prompt do grupo.");
+        return [];
+      }
       try {
-        const resultados = await ShinobiActor._resolverGrupoAreaInterno(fluxoBase, prompts, atacante);
-        await ShinobiActor._concluirClaimChatAtor(atorClaimGrupo, msgGrupo, "grupoArea", "resolvido", claimGrupo);
+        const resultados = await ShinobiActor._resolverGrupoAreaInterno(
+          fluxoBase, prompts, atacante, { msgGrupo, claimGrupo });
+        await ShinobiActor._fecharCanonicoChat(atacante, msgGrupo, "grupoArea", "resolvido", claimGrupo);
         return resultados;
       } catch (erro) {
-        await ShinobiActor._liberarClaimChatAtor(atorClaimGrupo, msgGrupo, "grupoArea", "aberto", claimGrupo);
-        throw erro;
+        // Progresso já gravado no claim: retomar continua de onde
+        // parou, sem repagar anúncio, reconsumir modos ou re-rolar.
+        await ShinobiActor._fecharCanonicoChat(atacante, msgGrupo, "grupoArea", "aberto", claimGrupo);
+        console.warn("Shinobi no Sho | resolução do grupo falhou", erro);
+        ui.notifications?.warn("Ataque em área: a resolução do grupo falhou no meio — os anúncios pagos valem; use “Retomar resolução do grupo” num prompt do grupo para continuar sem pagar de novo.");
+        return [];
       }
     }) ?? [];
   }
-  static async _resolverGrupoAreaInterno(fluxoBase, prompts, atacante) {
-    const habilidadeId = fluxoBase.habilidadeId;
-    const ataque = fluxoBase.ataque ?? {};
+  /** Onda 70 — Retomar a resolução do grupo a partir de qualquer
+   * prompt dele (claim falhou/resolução quebrou): quem controla o
+   * atacante, o defensor do prompt ou o aliado anunciado clica. */
+  static async retomarGrupoAreaChat(msg) {
+    const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
+    if (!grupoAreaSeguro(fluxo?.grupoArea)
+      || !fluxo.anuncio || typeof fluxo.anuncio !== "object") return null;
+    const atacante = ShinobiActor._atorPorReferencia(fluxo.atacanteUuid, fluxo.atacanteId);
+    const defensor = ShinobiActor._atorPorReferencia(fluxo.defensorUuid, fluxo.defensorId);
+    const aliado = fluxo.anuncio.tipo === "aliado"
+      ? ShinobiActor._atorPorReferencia(fluxo.anuncio.aliadoUuid, fluxo.anuncio.aliadoId) : null;
+    if (![atacante, defensor, aliado].some((a) =>
+      a && ShinobiActor.usuarioPodeControlarAtor(a))) {
+      ui.notifications?.warn("Retomar o grupo: só o dono do atacante, do defensor ou do aliado anunciado (ou o mestre) pode clicar.");
+      return null;
+    }
+    if (atacante && defensor
+      && !ShinobiActor._conferirAutorCard(msg, atacante, defensor)) return null;
+    const r = await ShinobiActor._resolverGrupoAreaSeCompleto(msg);
+    if (r?.aguardandoAnuncio)
+      ui.notifications?.warn("Ataque em área: um anúncio de defesa ainda está fechando em outro cliente — aguarde um instante e retome se o grupo não resolver sozinho.");
+    else if (r && !r.grupoCompleto && !r.incompleto)
+      ui.notifications?.warn("Ataque em área: ainda faltam anúncios de defesa — a resolução acontece quando todos anunciarem (LB p. 256).");
+    return r;
+  }
+  /** Onda 70 — Progresso da resolução do grupo no claim do
+   * atacante (consumido/ataqueRolado/resolvidos): retry idempotente
+   * mesmo vindo de outro cliente (Query progresso ao mestre). */
+  static async _gravarProgressoGrupo(atacante, msgGrupo, claim, progresso) {
+    if (!claim) return false;
+    claim.progresso = progresso;
+    if (claim.canonicoLocal) {
+      const { canonicoLocal, canonicoRelacao, ...gravavel } = claim;
+      return ShinobiActor._gravarClaimChatAtor(atacante, msgGrupo, "grupoArea",
+        gravavel, { tokenEsperado: claim.token ?? null });
+    }
+    const r = await ShinobiActor._queryClaimCanonico({ operacao: "progresso",
+      atorUuid: atacante.uuid, atorId: atacante.id, msgId: msgGrupo.id,
+      acao: "grupoArea", relacao: claim.canonicoRelacao ?? null,
+      claim: { estado: claim.estado, estadoAnterior: claim.estadoAnterior,
+        claimEm: claim.claimEm, token: claim.token }, progresso });
+    return !!r?.ok;
+  }
+  static async _resolverGrupoAreaInterno(fluxoBase, prompts, atacante, ctx = {}) {
+    fluxoBase = fluxoBase && typeof fluxoBase === "object" ? fluxoBase : {}; // onda 224
+    prompts = Array.isArray(prompts) ? prompts : [];
+    ctx = ctx && typeof ctx === "object" ? ctx : {};
+    // Onda 74: completude antes de consumir/rolar (caminho direto
+    // sem prompts: todos em semDefesa também passa). Incompleto
+    // lança — o claim volta a aberto, nunca fecha resolvido.
+    if (fluxoBase.grupoArea) {
+      const comp = ShinobiActor._completudeGrupo(fluxoBase.grupoArea, prompts);
+      if (!comp.ok) {
+        ShinobiActor._avisarGrupoIncompleto(comp);
+        throw new Error("grupo incompleto");
+      }
+      // Onda 182: idem SeCompleto no caminho direto — antes de
+      // consumir/rolar, anúncio fechando não vira prova inválida.
+      if (ShinobiActor._anuncioGrupoEmAndamento(prompts))
+        throw new Error("anúncio do grupo ainda fechando");
+    }
+    const habilidadeId = habilidadeAtaqueSegura(fluxoBase.habilidadeId);
+    const ataque = atacante._ataqueFlagsFluxo(fluxoBase.ataque ?? {}); // onda 179
     const preparo = atacante._preparoDoFluxo(habilidadeId, ataque);
     if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return [{ vetado: true, motivo: preparo.motivo }]; }
-    await atacante._consumirModosAtaque(preparo);
-    const resAtaque = await atacante.rollTeste(preparo.precisao, `${ataque.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
-    const ataqueRolado = { dados: Number(resAtaque.dados) || 0, total: preparo.precisao + (Number(resAtaque.dados) || 0), critico: !!resAtaque.critico, erroCritico: !!resAtaque.erroCritico, grau: resAtaque.grau };
-    const anuncios = prompts.map((m) => ({ msg: m, fluxo: m.flags["shinobi-no-sho"].fluxo, anuncio: m.flags["shinobi-no-sho"].fluxo.anuncio }));
-    const resultados = [];
-    // Defesas de aliado primeiro: podem alterar todo o cenário (LB p. 256).
-    for (const { fluxo, anuncio } of anuncios.filter((a) => a.anuncio?.tipo === "aliado")) {
-      const aliado = ShinobiActor._atorPorReferencia(anuncio.aliadoUuid, anuncio.aliadoId);
-      if (!aliado) continue;
-      const fluxoAlvo = { ...fluxo, ataqueRolado, resolvido: true };
-      resultados.push(await aliado._executarFluxoDefesaAliado(fluxoAlvo, anuncio.escolha, { aliadoId: anuncio.aliadoId, nivel: anuncio.nivel, ajudarTeste: anuncio.ajudarTeste, custoPago: true }));
+    const progresso = { consumido: false, ataqueRolado: null, resolvidos: [],
+      ...(ctx.claimGrupo?.progresso ?? {}) };
+    progresso.consumido = progresso.consumido === true; // onda 159: "false" não pula consumo
+    progresso.resolvidos = [...(Array.isArray(progresso.resolvidos)
+      ? progresso.resolvidos.filter((c) => typeof c === "string") : [])];
+    // Onda 194: rolamento do progresso sem forma rola de verdade.
+    progresso.ataqueRolado = ataqueRoladoSeguro(progresso.ataqueRolado);
+    // Cartão de resultado já postado também marca o alvo (falha
+    // depois do cartão não duplica no retry).
+    const grupoId = grupoAreaSeguro(fluxoBase.grupoArea)?.id ?? null;
+    if (grupoId) {
+      // Onda 197: cartão de resultado só marca resolvido se o autor
+      // participa do grupo (mestre ou dono do atacante/defensor/
+      // aliado anunciado — quem resolve/retoma); cartão forjado de
+      // terceiro com grupoAreaId/chave pulava o alvo em silêncio.
+      // Sem autor (legado/importado) mantém o comportamento antigo.
+      const atoresGrupo = [atacante,
+        ...(Array.isArray(fluxoBase.grupoArea?.defensorIds)
+          ? fluxoBase.grupoArea.defensorIds.map((id, i) =>
+            ShinobiActor._atorPorReferencia(
+              fluxoBase.grupoArea.defensorUuids?.[i], id)) : []),
+        ...(prompts ?? []).map((m) => {
+          const a = m?.flags?.["shinobi-no-sho"]?.fluxo?.anuncio;
+          return a?.tipo === "aliado"
+            ? ShinobiActor._atorPorReferencia(a.aliadoUuid, a.aliadoId) : null;
+        })].filter(Boolean);
+      const autorCartaoOk = (m) => {
+        let autor = m?.author ?? null;
+        const autorId = typeof autor === "string" ? autor : m?.user;
+        if (!autor || typeof autor === "string") {
+          const usuarios = globalThis.game?.users;
+          autor = (typeof autorId === "string"
+            ? usuarios?.get?.(autorId)
+              ?? [...(usuarios?.values?.() ?? usuarios ?? [])]
+                .find((u) => u?.id === autorId)
+            : null) ?? null;
+          if (!autor) return !autorId;
+        }
+        return atoresGrupo.some((a) =>
+          conferirAutorCard({ autor, atacante: a, defensor: null }).ok);
+      };
+      const msgs = globalThis.game?.messages;
+      for (const m of (msgs?.values ? [...msgs.values()] : [...(msgs ?? [])])) {
+        const f = m?.flags?.["shinobi-no-sho"];
+        // Onda 141: chave do cartão novo; id do cartão antigo
+        // (compat — irmão já resolvido pelo id não re-resolve).
+        const chaveCartao = typeof f?.grupoDefensorChave === "string"
+          ? f.grupoDefensorChave
+          : typeof f?.grupoDefensorId === "string" ? f.grupoDefensorId : null;
+        if (f?.grupoAreaId === grupoId && chaveCartao && autorCartaoOk(m)
+          && !progresso.resolvidos.includes(chaveCartao))
+          progresso.resolvidos.push(chaveCartao);
+      }
     }
-    for (const { fluxo, anuncio } of anuncios.filter((a) => a.anuncio?.tipo === "propria")) {
-      const defensor = ShinobiActor._atorPorReferencia(fluxo.defensorUuid, fluxo.defensorId);
-      if (!defensor) continue;
+    // Onda 74: progresso que não grava (token trocado/sem mestre)
+    // aborta — seguir sem marca duplicaria consumo/rolamento no retry.
+    const gravar = async () => {
+      if (!(await ShinobiActor._gravarProgressoGrupo(
+        atacante, ctx.msgGrupo, ctx.claimGrupo, progresso)))
+        throw new Error("progresso do grupo não gravado");
+    };
+    if (!progresso.consumido) {
+      // Onda 80: estoque de projéteis conferido no ato — insuficiente
+      // aborta sem consumir (anúncios pagos valem p/ retomar).
+      if (preparo.consumoProjeteis && !preparo.consumoProjeteis.consumido
+        && atacante._estoqueProjeteis(preparo.consumoProjeteis.armaId)
+          < preparo.consumoProjeteis.quantidade) {
+        ui.notifications?.warn("Ataque em área: projéteis insuficientes — nada consumido nem rolado; reponha o estoque e retome o grupo.");
+        throw new Error("projéteis insuficientes");
+      }
+      if ((await atacante._consumirModosAtaque(preparo)) === false) {
+        ui.notifications?.warn("Ataque em área: projéteis insuficientes — nada consumido nem rolado; reponha o estoque e retome o grupo.");
+        throw new Error("projéteis insuficientes");
+      }
+      progresso.consumido = true;
+      await gravar();
+    }
+    let resAtaque;
+    if (progresso.ataqueRolado) {
+      resAtaque = ShinobiActor._resAtaqueRolado(progresso.ataqueRolado, preparo);
+    } else {
+      resAtaque = await atacante.rollTeste(preparo.precisao, `${ataque.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
+      progresso.ataqueRolado = { dados: Number(resAtaque.dados) || 0,
+        total: preparo.precisao + (Number(resAtaque.dados) || 0),
+        critico: !!resAtaque.critico, erroCritico: !!resAtaque.erroCritico,
+        grau: resAtaque.grau };
+      await gravar();
+    }
+    const ataqueRolado = { ...progresso.ataqueRolado,
+      dados: resAtaque.dados,
+      total: preparo.precisao + resAtaque.dados };
+    // Onda 74 (P0): só anúncio com prova no claim executa (e só
+    // ele tem custoPago); sem prova o alvo ganha prompt novo.
+    const anuncios = prompts.map((m) => {
+      const prova = ShinobiActor._validarAnuncioGrupo(m);
+      return { msg: m, fluxo: m.flags["shinobi-no-sho"].fluxo,
+        anuncio: prova.anuncio, prova };
+    });
+    const resultados = [];
+    // Onda 141: resolvido pela chave (uuid); id antigo no
+    // progresso também conta (compat, sem re-resolver irmão).
+    const jaResolvido = (uuid, id) => progresso.resolvidos.includes(
+      ShinobiActor._chaveDefensorGrupo(uuid, id))
+      || progresso.resolvidos.includes(id);
+    const marcar = async (uuid, defensorId, resultado) => {
+      resultados.push(resultado);
+      const chave = ShinobiActor._chaveDefensorGrupo(uuid, defensorId);
+      if (chave && !progresso.resolvidos.includes(chave)) {
+        progresso.resolvidos.push(chave);
+        await gravar();
+      }
+    };
+    const avisoAlvoSumiu = async (defensorId, nome, defensorUuid = null) => {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: atacante }),
+        flavor: `${ataque.label || preparo.nomeHab} — alvo não encontrado`,
+        content: `<p><strong>${escaparHtmlChat(textoAtaque(nome, 200) || textoAtaque(defensorId, 200) || "Alvo")}</strong> não encontrado na resolução do ataque em área — esse alvo não foi resolvido (ator apagado ou fora do mundo); o mestre decide o desfecho dele. Os demais alvos seguem normalmente.</p>`,
+        flags: { "shinobi-no-sho": { tipo: "ataque-grupo-aviso",
+          ...(grupoId ? { grupoAreaId: grupoId, grupoDefensorId: defensorId,
+            grupoDefensorChave: ShinobiActor._chaveDefensorGrupo(defensorUuid, defensorId) } : {}) } },
+        messageMode: "public" });
+      return { vencedor: "indeciso", defensorId, motivo: "alvo não encontrado" };
+    };
+    const nomeDefensor = (fluxo) => {
+      const idsGrupo = Array.isArray(fluxoBase.grupoArea?.defensorIds)
+        ? fluxoBase.grupoArea.defensorIds : [];
+      const i = idsGrupo.indexOf(fluxo?.defensorId);
+      const n = i >= 0 && Array.isArray(fluxoBase.grupoArea?.defensorNomes)
+        ? fluxoBase.grupoArea.defensorNomes[i] : null;
+      return typeof n === "string" && n ? n : fluxo?.defensorId;
+    };
+    // Defesas de aliado primeiro: podem alterar todo o cenário (LB p. 256).
+    for (const { fluxo, anuncio, prova } of anuncios
+      .filter((a) => a.fluxo.anuncio?.tipo === "aliado")) {
+      if (jaResolvido(fluxo.defensorUuid, fluxo.defensorId)) continue;
       const fluxoAlvo = { ...fluxo, ataqueRolado, resolvido: true };
-      resultados.push(await defensor._executarFluxoDefesa(fluxoAlvo, anuncio.escolha, { desaparecer: anuncio.desaparecer, tecnica: anuncio.tecnica, custoChakra: anuncio.custoChakra, custoPago: true }));
+      // Onda 74: sem prova o aliado anunciado não executa — prompt
+      // novo p/ o defensor (nunca custoPago presumido).
+      let res = prova.ok ? await prova.aliado._executarFluxoDefesaAliado(fluxoAlvo, anuncio.escolha, { aliadoId: anuncio.aliadoId, nivel: anuncio.nivel, ajudarTeste: anuncio.ajudarTeste, custoPago: true }) : null;
+      if (res === null) {
+        await ShinobiActor._desfazerAnuncioGrupo(prompts.find((m) => m.flags["shinobi-no-sho"].fluxo === fluxo) ?? { flags: { "shinobi-no-sho": { fluxo } } });
+        res = await atacante._postarPromptDefesaAposAliado(fluxoAlvo,
+          prova.aliado ?? { name: "O aliado anunciado" },
+          prova.ok ? "a defesa de aliado anunciada não pôde ser realizada na resolução"
+            : `o anúncio de defesa de aliado não tem prova válida (${prova.motivo}) — anuncie a defesa neste prompt`);
+      }
+      await marcar(fluxo.defensorUuid, fluxo.defensorId, res);
+    }
+    for (const { fluxo, anuncio, prova } of anuncios
+      .filter((a) => a.fluxo.anuncio?.tipo !== "aliado")) {
+      if (jaResolvido(fluxo.defensorUuid, fluxo.defensorId)) continue;
+      const defensor = ShinobiActor._atorPorReferencia(fluxo.defensorUuid, fluxo.defensorId);
+      if (!defensor) { await marcar(fluxo.defensorUuid, fluxo.defensorId,
+        await avisoAlvoSumiu(fluxo.defensorId, nomeDefensor(fluxo), fluxo.defensorUuid)); continue; }
+      const fluxoAlvo = { ...fluxo, ataqueRolado, resolvido: true };
+      let res = prova.ok ? await defensor._executarFluxoDefesa(fluxoAlvo, anuncio.escolha, { desaparecer: anuncio.desaparecer, tecnica: anuncio.tecnica, custoChakra: anuncio.custoChakra, custoPago: true }) : null;
+      if (res === null) {
+        await ShinobiActor._desfazerAnuncioGrupo(prompts.find((m) => m.flags["shinobi-no-sho"].fluxo === fluxo) ?? { flags: { "shinobi-no-sho": { fluxo } } });
+        res = await atacante._postarPromptDefesaAposAliado(fluxoAlvo,
+          { name: defensor.name },
+          prova.ok ? "a defesa anunciada não pôde ser realizada na resolução"
+            : `o anúncio de defesa não tem prova válida (${prova.motivo}) — anuncie a defesa neste prompt`,
+          { rotuloFalha: `A defesa anunciada de <strong>${escaparHtmlChat(defensor.name)}</strong> não pôde ser realizada na resolução` });
+      }
+      await marcar(fluxo.defensorUuid, fluxo.defensorId, res);
     }
     const atk = { res: resAtaque, total: ataqueRolado.total };
-    for (const { defensorId, defensorUuid, motivo } of (fluxoBase.grupoArea?.semDefesa ?? [])) {
+    // Onda 194: semDefesa não-array não gera alvo fantasma.
+    for (const entradaSemDefesa of (Array.isArray(fluxoBase.grupoArea?.semDefesa)
+      ? fluxoBase.grupoArea.semDefesa : [])) {
+      if (!entradaSemDefesa || typeof entradaSemDefesa !== "object") continue;
+      const { defensorId, defensorUuid } = entradaSemDefesa;
+      const motivo = textoAtaque(entradaSemDefesa.motivo)
+        || "Sem defesa válida — sucesso automático do atacante (LB p. 250).";
+      if (jaResolvido(defensorUuid, defensorId)) continue;
       const defensor = ShinobiActor._atorPorReferencia(defensorUuid, defensorId);
-      if (!defensor) continue;
-      const fluxoAlvo = { ...fluxoBase, defensorId, defensorUuid, ataqueRolado };
-      if (resAtaque.erroCritico) {
-        resultados.push(await atacante._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha: "esquiva", fluxo: fluxoAlvo, vencedor: "defesa", motivo: `${motivo} Mas o ataque foi um erro crítico (2–3) — falha sempre (LB p. 250).`, notas: [], desaparecer: false, semDefesa: true }));
-      } else {
-        resultados.push(await atacante._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha: "esquiva", fluxo: fluxoAlvo, vencedor: "ataque", motivo, notas: [], desaparecer: false, semDefesa: true }));
+      if (!defensor) {
+        await marcar(defensorUuid, defensorId, await avisoAlvoSumiu(defensorId,
+          nomeDefensor({ defensorId }), defensorUuid));
+        continue;
       }
+      const fluxoAlvo = { ...fluxoBase, defensorId, defensorUuid, ataqueRolado };
+      // Onda 74: semDefesa é revalidado agora — quem voltou a poder
+      // se defender (ou ganhou aliado válido) ganha prompt novo em
+      // vez de sucesso automático presumido da foto do anúncio.
+      const aindaSemDefesa = defensor._condicaoAtiva("indefeso")
+        || (!atacante._opcoesDefesaPrompt(defensor, habilidadeId,
+            { poder: ataque.poder ?? null, flanqueando: fluxoBase.flanqueando === true,
+              categoria: ataque.categoria ?? "", area: ataque.area === true,
+              meteorosMirado: ataque.meteorosMirado === true }).validas.length
+          && !atacante._temDefesaAliadoValida(defensor));
+      if (!aindaSemDefesa) {
+        await marcar(defensorUuid, defensorId, await atacante._postarPromptDefesaAposAliado(
+          fluxoAlvo, { name: defensor.name },
+          "o alvo voltou a poder se defender desde o anúncio do grupo",
+          { rotuloFalha: `<strong>${escaparHtmlChat(defensor.name)}</strong> estava sem defesa no anúncio do grupo, mas agora pode se defender` }));
+        continue;
+      }
+      const res = resAtaque.erroCritico === true // onda 209
+        ? await atacante._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha: "esquiva", fluxo: fluxoAlvo, vencedor: "defesa", motivo: `${motivo} Mas o ataque foi um erro crítico (2–3) — falha sempre (LB p. 250).`, notas: [], desaparecer: false, semDefesa: true })
+        : await atacante._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha: "esquiva", fluxo: fluxoAlvo, vencedor: "ataque", motivo, notas: [], desaparecer: false, semDefesa: true });
+      await marcar(defensorUuid, defensorId, res);
     }
     return resultados;
   }
@@ -2382,7 +3534,7 @@ export class ShinobiActor extends Actor {
    * de chakra (LB p. 246); Defender com Técnica paga o chakra ANTES
    * do teste de LM (LB p. 266–267) — e rola o ataque primeiro e a
    * defesa depois (LB p. 256). Devolve null quando a defesa não pôde
-   * ser realizada (chakra insuficiente: o prompt continua aberto).
+   * ser realizada (Chakra insuficiente: o prompt continua aberto).
    * v2.30.0 — segundo prompt (após a defesa de aliado falhar):
    * `fluxo.ataqueRolado` traz o rolamento do ataque já feito — ele
    * é reutilizado em vez de rolar de novo (o ataque só é rolado uma
@@ -2393,42 +3545,79 @@ export class ShinobiActor extends Actor {
    * @param {object} extras { desaparecer: bool, tecnica: string, custoChakra: number }
    */
   async _executarFluxoDefesa(fluxo, escolha, extras = {}) {
+    fluxo = fluxo && typeof fluxo === "object" ? fluxo : {};
+    extras = extras && typeof extras === "object" ? extras : {};
+    // Onda 209: escolha fora da whitelist não é defesa invalidada
+    // na resolução (isso dava o dano ao atacante) — prompt aberto.
+    if (!["esquiva", "bloqueio", "antecipar", "evadir", "tecnica"]
+      .includes(escolha)) {
+      ui.notifications?.warn("Defesa inválida: escolha desconhecida.");
+      return null;
+    }
     const atacante = ShinobiActor._atorPorReferencia(fluxo.atacanteUuid, fluxo.atacanteId);
     const defensor = this;
     if (!atacante) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante não encontrado."); return null; }
-    const ataque = fluxo.ataque ?? {};
-    const habilidadeId = fluxo.habilidadeId;
+    const ataque = this._ataqueFlagsFluxo(fluxo.ataque ?? {}); // onda 179
+    const habilidadeId = habilidadeAtaqueSegura(fluxo.habilidadeId);
     const preparo = atacante._preparoDoFluxo(habilidadeId, ataque);
     if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return { vetado: true, motivo: preparo.motivo }; }
-    const ataqueRolado = fluxo.ataqueRolado ?? null;
-    if (!ataqueRolado) await atacante._consumirModosAtaque(preparo);
+    // Onda 194: ataqueRolado sem forma não pula consumo/rolagem.
+    const ataqueRolado = ataqueRoladoSeguro(fluxo.ataqueRolado);
+    // Onda 70: validar/pagar a defesa ANTES de consumir modos/
+    // projéteis do atacante — Defender Técnica sem chakra devolvia
+    // null com o ataque já consumido. Consumo só após o pagamento.
     // v2.34.0 — no grupo multi-alvo, os custos já foram pagos no
     // anúncio da defesa (extras.custoPago) — não cobrar de novo.
-    let desaparecer = !!extras.desaparecer && defensor.temHiraishin() && (escolha === "esquiva" || escolha === "antecipar");
-    if (escolha === "tecnica" && !extras.custoPago) {
-      const custoTecnicaTotal = (Number(extras.custoChakra) || 0) + (desaparecer ? 2 : 0);
-      if (custoTecnicaTotal > (defensor.system?.recursos?.chakra?.value ?? 0)) {
-        ui.notifications?.warn(`Defender com Técnica: chakra insuficiente — técnica${desaparecer ? " + Desaparecer" : ""} custa ${custoTecnicaTotal} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi realizada e nada foi gasto.`);
+    // Onda 80: projétil sem estoque aborta antes de pagar a defesa.
+    if (!ataqueRolado && preparo.consumoProjeteis && !preparo.consumoProjeteis.consumido
+      && atacante._estoqueProjeteis(preparo.consumoProjeteis.armaId)
+        < preparo.consumoProjeteis.quantidade) {
+      ui.notifications?.warn("Projéteis insuficientes — o ataque não acontece e nada foi gasto.");
+      return null;
+    }
+    // Onda 159: custoPago/desaparecer só boolean true ("false" não
+    // pula cobrança nem cobra Desaparecer); custo em faixa sã.
+    const custoPago = extras.custoPago === true;
+    const custoTecnica = Math.floor(ShinobiActor._numeroFaixaChat(extras.custoChakra, 0, 999));
+    let desaparecer = extras.desaparecer === true && defensor.temHiraishin()
+      && (escolha === "esquiva" || escolha === "antecipar");
+    if (escolha === "tecnica" && !custoPago) {
+      const custoTecnicaTotal = custoTecnica + (desaparecer ? 2 : 0);
+      if (custoTecnicaTotal > (numeroGravado(defensor.system?.recursos?.chakra?.value) ?? 0)) {
+        ui.notifications?.warn(`Defender com Técnica: Chakra insuficiente — técnica${desaparecer ? " + Desaparecer" : ""} custa ${custoTecnicaTotal} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi realizada e nada foi gasto.`);
         return null;
       }
     }
-    if (desaparecer && !extras.custoPago) {
+    let desapareceuPago = false;
+    if (desaparecer && !custoPago) {
       if (!(await defensor.gastarChakra(2))) {
-        ui.notifications?.warn("Desaparecer (Hiraishin, LB p. 246): chakra insuficiente para os 2 de chakra — a defesa segue sem Desaparecer.");
+        ui.notifications?.warn("Desaparecer (Hiraishin, LB p. 246): Chakra insuficiente para os 2 de chakra — a defesa segue sem Desaparecer.");
         desaparecer = false;
-      }
+      } else desapareceuPago = true;
     }
-    if (escolha === "tecnica" && !extras.custoPago) {
-      const custo = Number(extras.custoChakra) || 0;
+    if (escolha === "tecnica" && !custoPago) {
+      const custo = custoTecnica;
       if (custo > 0 && !(await defensor.gastarChakra(custo))) {
-        ui.notifications?.warn(`Defender com Técnica: chakra insuficiente — a técnica defensiva custa ${custo} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi realizada.`);
+        if (desapareceuPago) await defensor._devolverRecursoDelta?.({ chakra: 2 }).catch(() => {});
+        ui.notifications?.warn(`Defender com Técnica: Chakra insuficiente — a técnica defensiva custa ${custo} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi realizada.`);
         return null;
       }
+    }
+    if (!ataqueRolado && (await atacante._consumirModosAtaque(preparo)) === false) {
+      // Onda 92: estoque sumiu na corrida — devolve o que esta
+      // chamada pagou e o prompt continua aberto.
+      if (!custoPago) {
+        const devolver = (desapareceuPago ? 2 : 0)
+          + (escolha === "tecnica" ? custoTecnica : 0);
+        if (devolver > 0) await defensor._devolverRecursoDelta?.({ chakra: devolver }).catch(() => {});
+      }
+      ui.notifications?.warn("Projéteis insuficientes — o ataque não acontece e o chakra da defesa foi devolvido.");
+      return null;
     }
     const resAtaque = ataqueRolado
-      ? { dados: ataqueRolado.dados ?? 0, grau: ataqueRolado.grau ?? 1, critico: !!ataqueRolado.critico, erroCritico: !!ataqueRolado.erroCritico }
+      ? ShinobiActor._resAtaqueRolado(ataqueRolado, preparo)
       : await atacante.rollTeste(preparo.precisao, `${ataque.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
-    return atacante._resolverConfronto(defensor, preparo, resAtaque, escolha, { fluxo, desaparecer, tecnica: extras.tecnica ?? "", multiAlvo: !!fluxo.grupoArea });
+    return atacante._resolverConfronto(defensor, preparo, resAtaque, escolha, { fluxo, desaparecer, tecnica: textoAtaque(extras.tecnica, 80), multiAlvo: !!grupoAreaSeguro(fluxo.grupoArea) });
   }
 
   /**
@@ -2449,18 +3638,30 @@ export class ShinobiActor extends Actor {
    * @param {object} fluxo as flags do prompt.
    * @param {"barreira"|"repelir"|"ajudarAliado"} escolha
    * @param {object} dados { aliadoId, nivel, ajudarTeste }
-   * @returns {object|null} null = defesa não realizada (chakra insuficiente ou defesa inválida na resolução — o prompt continua aberto).
+   * @returns {object|null} null = defesa não realizada (Chakra insuficiente ou defesa inválida na resolução — o prompt continua aberto).
    */
   async _executarFluxoDefesaAliado(fluxo, escolha, dados = {}) {
+    fluxo = fluxo && typeof fluxo === "object" ? fluxo : {};
+    dados = dados && typeof dados === "object" ? dados : {};
     const atacante = ShinobiActor._atorPorReferencia(fluxo.atacanteUuid, fluxo.atacanteId);
     const defensor = ShinobiActor._atorPorReferencia(fluxo.defensorUuid, fluxo.defensorId);
     if (!atacante || !defensor) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante ou alvo não encontrado."); return null; }
     const aliado = this;
-    const ataque = fluxo.ataque ?? {};
-    const habilidadeId = fluxo.habilidadeId;
-    const validacao = aliado.validarDefesaAliada(atacante, escolha, { alvo: defensor, nivel: Number(dados.nivel) || 0 });
+    const ataque = this._ataqueFlagsFluxo(fluxo.ataque ?? {}); // onda 179
+    const habilidadeId = habilidadeAtaqueSegura(fluxo.habilidadeId);
+    const validacao = aliado.validarDefesaAliada(atacante, escolha, { alvo: defensor, nivel: inteiroGravado(dados.nivel) ?? 0 }); // onda 159
     if (!validacao.valida) {
-      ui.notifications?.warn(`Defesa de aliado inválida: ${validacao.motivo}`);
+      ui.notifications?.warn(`Defesa de aliado inválida: ${escaparHtmlChat(validacao.motivo)}`);
+      return null;
+    }
+    // Onda 80: veto do ataque (preparo) e estoque de projéteis
+    // ANTES de pagar o chakra do aliado/concentração.
+    const preparo = atacante._preparoDoFluxo(habilidadeId, ataque);
+    if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return { vetado: true, motivo: preparo.motivo }; }
+    if (!ataqueRoladoSeguro(fluxo.ataqueRolado) && preparo.consumoProjeteis && !preparo.consumoProjeteis.consumido
+      && atacante._estoqueProjeteis(preparo.consumoProjeteis.armaId)
+        < preparo.consumoProjeteis.quantidade) {
+      ui.notifications?.warn("Projéteis insuficientes — o ataque não acontece e nada foi gasto.");
       return null;
     }
     const nivel = validacao.nivelEfeito;
@@ -2468,8 +3669,8 @@ export class ShinobiActor extends Actor {
     const notas = [];
     if (validacao.custoChakra > 0) {
       // v2.34.0 — no grupo multi-alvo, o chakra já foi pago no anúncio.
-      if (!dados.custoPago && !(await aliado.gastarChakra(validacao.custoChakra))) {
-        ui.notifications?.warn(`${nomeAcao}: chakra insuficiente — a defesa custa ${validacao.custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi realizada.`);
+      if (dados.custoPago !== true && !(await aliado.gastarChakra(validacao.custoChakra))) { // onda 159
+        ui.notifications?.warn(`${nomeAcao}: Chakra insuficiente — a defesa custa ${validacao.custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi realizada.`);
         return null;
       }
       notas.push(`${nomeAcao} Nv ${nivel}: ${validacao.custoChakra} de chakra pago antes do teste (LB p. 266).`);
@@ -2479,33 +3680,40 @@ export class ShinobiActor extends Actor {
     if (escolha === "repelir" && validacao.precisaConcentracao) {
       const cp = await aliado.rollTesteCombateProximo(validacao.ccInimigo);
       if (!cp.passou) {
-        await atacante._postarPromptDefesaAposAliado(fluxo, aliado, `o teste de Concentração falhou (Dif ${difCombateProximo(validacao.ccInimigo)}) — a técnica falha e os ${validacao.custoChakra} de chakra pagos são perdidos (LB p. 40)`, { ataqueJaRolado: !!fluxo.ataqueRolado });
+        await atacante._postarPromptDefesaAposAliado(fluxo, aliado, `o teste de Concentração falhou (Dif ${difCombateProximo(validacao.ccInimigo)}) — a técnica falha e os ${validacao.custoChakra} de chakra pagos são perdidos (LB p. 40)`, { ataqueJaRolado: !!ataqueRoladoSeguro(fluxo.ataqueRolado) });
         return { vencedor: "ataque", concentracaoFalhou: true, motivo: "Repelir: teste de Concentração falhou — o alvo se defende com um novo prompt.", danoFinal: 0, grauEfetivo: 0 };
       }
       notas.push(`Repelir: teste de Concentração bem-sucedido (Dif ${difCombateProximo(validacao.ccInimigo)}) com inimigo adjacente (LB p. 40).`);
     }
-    const preparo = atacante._preparoDoFluxo(habilidadeId, ataque);
-    if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return { vetado: true, motivo: preparo.motivo }; }
     const labelAtaque = ataque.label || preparo.nomeHab;
     // v2.34.0 — no grupo multi-alvo, o ataque já foi rolado uma vez
     // para todos os alvos (LB p. 89): reutiliza o rolamento e não
     // consome os modos de novo.
-    const ataqueRoladoPrevio = fluxo.ataqueRolado ?? null;
+    const ataqueRoladoPrevio = ataqueRoladoSeguro(fluxo.ataqueRolado);
     let resAtaque;
     if (ataqueRoladoPrevio) {
-      resAtaque = { dados: ataqueRoladoPrevio.dados ?? 0, grau: ataqueRoladoPrevio.grau ?? 1, critico: !!ataqueRoladoPrevio.critico, erroCritico: !!ataqueRoladoPrevio.erroCritico };
+      resAtaque = ShinobiActor._resAtaqueRolado(ataqueRoladoPrevio, preparo);
     } else {
-      await atacante._consumirModosAtaque(preparo);
+      if ((await atacante._consumirModosAtaque(preparo)) === false) {
+        if (dados.custoPago !== true && validacao.custoChakra > 0)
+          await aliado._devolverRecursoDelta?.({ chakra: validacao.custoChakra }).catch(() => {});
+        ui.notifications?.warn("Projéteis insuficientes — o ataque não acontece e o chakra do aliado foi devolvido.");
+        return null;
+      }
       resAtaque = await atacante.rollTeste(preparo.precisao, labelAtaque, null, { criticoMin: preparo.criticoMin, confronto: true });
     }
     const atk = { res: resAtaque, total: preparo.precisao + (Number(resAtaque.dados) || 0) };
     fluxo.ataqueRolado = { dados: Number(resAtaque.dados) || 0, total: atk.total, critico: !!resAtaque.critico, erroCritico: !!resAtaque.erroCritico, grau: resAtaque.grau };
-    if (resAtaque.erroCritico) {
+    if (resAtaque.erroCritico === true) { // onda 209
       return atacante._postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "defesa", motivo: "Erro crítico do ataque (2–3) — a defesa é bem-sucedida automaticamente, sem testes (LB p. 250).", notas, validacao, nivel });
     }
-    if (resAtaque.critico) {
+    if (resAtaque.critico === true) { // onda 209
       return atacante._postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "ataque", motivo: `Acerto crítico (15–16) — o alvo não tem direito a teste de defesa (LB p. 250). A defesa de ${aliado.name} não foi realizada (o chakra pago antes do teste já foi gasto).`, notas, validacao, nivel });
     }
+    // Onda 92: ação de defesa do aliado consome os modos de defesa
+    // dele, como a defesa própria (onda 80); resto é da mesa.
+    const modosAliado = await aliado._consumirModosDefesa();
+    if (modosAliado.length) notas.push(`Modos de defesa do aliado consumidos (${modosAliado.join(", ")}): efeitos restantes são da mesa (LB p. 69–70).`);
     const rotuloDef = escolha === "barreira" ? `Barreira (LM +2, Nv ${nivel})` : escolha === "repelir" ? `Repelir (LM +1, Nv ${nivel})` : `Ajudar Aliado (${dados.ajudarTeste === "esq" ? "Esquiva" : "LM"})`;
     const rolarDefesaAliado = async () => {
       if (escolha === "ajudarAliado" && dados.ajudarTeste === "esq") {
@@ -2517,13 +3725,13 @@ export class ShinobiActor extends Actor {
       return { res: r, total: r.precisao + (Number(r.dados) || 0), precisao: r.precisao, rotulo: rotuloDef };
     };
     let def = await rolarDefesaAliado();
-    const ladoDefesa = (d) => ({ total: d.total, precisao: d.precisao, critico: !!d.res?.critico, erroCritico: !!d.res?.erroCritico });
-    const ladoAtaque = () => ({ total: atk.total, precisao: preparo.precisao, critico: !!atk.res.critico, erroCritico: !!atk.res.erroCritico });
+    const ladoDefesa = (d) => ({ total: d.total, precisao: d.precisao, critico: d.res?.critico === true, erroCritico: d.res?.erroCritico === true }); // onda 209
+    const ladoAtaque = () => ({ total: atk.total, precisao: preparo.precisao, critico: atk.res.critico === true, erroCritico: atk.res.erroCritico === true });
     const contador = { n: 0 };
     let resultado = resolverTesteOposto(ladoAtaque(), ladoDefesa(def));
     while (resultado.vencedor === "refazer" && contador.n < 5) {
       contador.n += 1;
-      if (fluxo.grupoArea) {
+      if (grupoAreaSeguro(fluxo.grupoArea)) {
         // v2.34.0 — multi-alvo: o teste de acerto é único (LB p. 89),
         // então o empate re-rola só a defesa deste alvo.
         notas.push(`Empate (${resultado.motivo}) — a defesa é refeita (${contador.n}/5); o rolamento do ataque é o mesmo para todos os alvos (LB p. 89).`);
@@ -2564,28 +3772,57 @@ export class ShinobiActor extends Actor {
    * ataque — ver DECISOES-AUTOMACAO.md). Sem defesa própria válida,
    * resolve direto como acerto automático com o rolamento guardado.
    */
-  async _postarPromptDefesaAposAliado(fluxo, aliado, motivoFalha, { ataqueJaRolado = true } = {}) {
+  async _postarPromptDefesaAposAliado(fluxo, aliado, motivoFalha, { ataqueJaRolado = true, rotuloFalha = null } = {}) {
+    fluxo = fluxo && typeof fluxo === "object" ? fluxo : {};
+    motivoFalha = textoAtaque(motivoFalha);
+    rotuloFalha = typeof rotuloFalha === "string" ? rotuloFalha : null;
     const defensor = ShinobiActor._atorPorReferencia(fluxo.defensorUuid, fluxo.defensorId);
     if (!defensor) return null;
-    const habilidadeId = fluxo.habilidadeId;
-    const ataque = fluxo.ataque ?? {};
-    const { linhas, validas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { ...ataque, flanqueando: !!fluxo.flanqueando });
+    const habilidadeId = habilidadeAtaqueSegura(fluxo.habilidadeId);
+    const ataque = this._ataqueFlagsFluxo(fluxo.ataque ?? {}); // onda 179
+    const { linhas, validas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { ...ataque, flanqueando: fluxo.flanqueando === true });
     if (!validas.length) {
       const preparo = this._preparoDoFluxo(habilidadeId, ataque);
-      const ar = fluxo.ataqueRolado ?? {};
-      const atk = { res: { dados: ar.dados ?? 0, grau: ar.grau ?? 1, critico: !!ar.critico, erroCritico: !!ar.erroCritico }, total: ar.total ?? 0 };
-      return this._postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def: null, escolha: "esquiva", fluxo, vencedor: "ataque", motivo: `${motivoFalha} ${defensor.name} não tem nenhuma defesa válida — sucesso automático do atacante (LB p. 250).`, notas: [], validacao: null, nivel: 0 });
+      if (preparo.vetado) { ui.notifications?.warn(preparo.motivo); return { vetado: true, motivo: preparo.motivo }; }
+      // Onda 80: ataque ainda não rolado e alvo sem defesa (ex.:
+      // Repelir falhou na Concentração antes de rolar) — rola o
+      // ataque de verdade (grau/erro crítico), não sucesso com
+      // dados 0 fotografados.
+      let atk;
+      if (ataqueRoladoSeguro(fluxo.ataqueRolado)) {
+        const ar = fluxo.ataqueRolado;
+        const resAr = ShinobiActor._resAtaqueRolado(ar, preparo);
+        atk = { res: resAr, total: preparo.precisao + resAr.dados };
+      } else {
+        if ((await this._consumirModosAtaque(preparo)) === false) {
+          ui.notifications?.warn("Projéteis insuficientes — o ataque não acontece.");
+          return { vetado: true, motivo: "" };
+        }
+        const res = await this.rollTeste(preparo.precisao, `${ataque.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
+        atk = { res, total: preparo.precisao + (Number(res.dados) || 0) };
+        fluxo.ataqueRolado = { dados: Number(res.dados) || 0, total: atk.total, critico: !!res.critico, erroCritico: !!res.erroCritico, grau: res.grau };
+      }
+      const vencedorSemDefesa = atk.res.erroCritico === true ? "defesa" : "ataque"; // onda 209
+      return this._postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def: null, escolha: "esquiva", fluxo, vencedor: vencedorSemDefesa, motivo: `${motivoFalha} ${defensor.name} não tem nenhuma defesa válida — sucesso automático do atacante (LB p. 250)${atk.res.erroCritico === true ? ", mas o ataque foi erro crítico (2–3) e falha sempre (LB p. 250)" : ""}.`, notas: [], validacao: null, nivel: 0 });
     }
-    const novoFluxo = { ...fluxo, ataqueRolado: fluxo.ataqueRolado ?? null, resolvido: false };
+    const novoFluxo = { ...fluxo, ataqueRolado: ataqueRoladoSeguro(fluxo.ataqueRolado), resolvido: false };
     // v2.34.0 — o segundo prompt é individual (não é anúncio do grupo).
+    // Onda 197: nascido no grupo, carrega grupoAreaId/chave nas
+    // flags (fora do fluxo) p/ o retry marcar o alvo resolvido em
+    // vez de repostar o prompt novo se o progresso não gravou.
+    const grupoPromptNovo = grupoAreaSeguro(fluxo.grupoArea);
     delete novoFluxo.grupoArea;
     delete novoFluxo.anuncio;
-    const avisoRolagem = ataqueJaRolado ? "O ataque já foi rolado — o total só será revelado no resultado." : "O ataque ainda não foi rolado — ele será rolado depois da escolha (LB p. 256).";
+    const avisoRolagem = ataqueJaRolado === true ? "O ataque já foi rolado — o total só será revelado no resultado." : "O ataque ainda não foi rolado — ele será rolado depois da escolha (LB p. 256).";
     const msg = await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: defensor }),
       flavor: `${this.name} ataca ${defensor.name} — escolha a defesa`,
-      content: `<p><strong>${escaparHtmlChat(aliado.name)}</strong> tentou defender <strong>${escaparHtmlChat(defensor.name)}</strong> e falhou (${escaparHtmlChat(motivoFalha)}). ${avisoRolagem} ${escaparHtmlChat(defensor.name)} ainda pode se defender (LB p. 266–267: a defesa do aliado não foi realizada a tempo).</p><ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer aria-label="Desaparecer (Hiraishin): 2 de chakra"> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome aria-label="Nome da técnica de defesa" placeholder="Nome da técnica" style="width: 12em"> <input type="number" data-tecnica-custo aria-label="Custo de chakra da técnica de defesa" placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}`,
-      flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: novoFluxo } },
+      content: `<p>${rotuloFalha ?? `<strong>${escaparHtmlChat(aliado.name)}</strong> tentou defender <strong>${escaparHtmlChat(defensor.name)}</strong> e falhou`} (${escaparHtmlChat(motivoFalha)}). ${avisoRolagem} ${escaparHtmlChat(defensor.name)} ainda pode se defender (LB p. 266–267: a defesa do aliado não foi realizada a tempo).</p><ul>${linhas}</ul>${podeDesaparecer ? `<p><label><input type="checkbox" data-desaparecer aria-label="Desaparecer (Hiraishin): 2 de chakra"> Desaparecer (Hiraishin, LB p. 246): 2 de chakra — se o ataque acertar (não-crítico), o atacante re-rola e fica com o pior resultado; se a defesa for bem-sucedida, o defensor pode se deslocar para um selo jutsu-shiki.</label></p>` : ""}${temTecnica ? `<p>Defender com Técnica: <input type="text" data-tecnica-nome aria-label="Nome da técnica de defesa" placeholder="Nome da técnica" style="width: 12em"> <input type="number" inputmode="numeric" data-tecnica-custo aria-label="Custo de chakra da técnica de defesa" placeholder="Chakra" min="0" value="0" style="width: 5em"></p>` : ""}`,
+      flags: { "shinobi-no-sho": { tipo: "fluxo-defesa", fluxo: novoFluxo,
+        ...(grupoPromptNovo ? { grupoAreaId: grupoPromptNovo.id,
+          grupoDefensorId: defensor.id,
+          grupoDefensorChave: ShinobiActor._chaveDefensorGrupo(
+            defensor.uuid, defensor.id) } : {}) } },
       messageMode: "public"
     });
     return { fluxo: true, mensagemId: msg?.id ?? null };
@@ -2617,15 +3854,27 @@ export class ShinobiActor extends Actor {
    * @returns {{html: string, aplicado: boolean, distancia: number|null, danoAgressivo: number}}
    */
   _efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca = 0, camuflagemFalhou = false, interposicao = false, grau = 1, danoArma = 0, agarrarAgressivo = false, desarmeAgressivo = false }) {
-    if (!manobraId) return { html: "", aplicado: false, distancia: null, danoAgressivo: 0 };
-    const nome = { agarrar: "Agarrar", atropelar: "Atropelar", derrubar: "Derrubar", desarmar: "Desarmar", empurrar: "Empurrar" }[manobraId] ?? "Manobra especial";
+    // Onda 179: faixa/booleanos na raiz ([999]/"false" cunhavam
+    // dano agressivo e distância); grau real 1–4, danoArma ≤ 20.
+    camuflagemFalhou = camuflagemFalhou === true;
+    interposicao = interposicao === true;
+    agarrarAgressivo = agarrarAgressivo === true;
+    desarmeAgressivo = desarmeAgressivo === true;
+    diferenca = Math.min(200, Math.max(0, inteiroCombate(diferenca) ?? 0));
+    danoArma = Math.min(20, Math.max(0, inteiroCombate(danoArma) ?? 0));
+    // Onda 224: manobra fora da whitelist não cai no Empurrar.
+    if (!["agarrar", "atropelar", "derrubar", "desarmar", "empurrar"]
+      .includes(manobraId))
+      return { html: "", aplicado: false, distancia: null, danoAgressivo: 0 };
+    const NOMES_MANOBRA = { agarrar: "Agarrar", atropelar: "Atropelar", derrubar: "Derrubar", desarmar: "Desarmar", empurrar: "Empurrar" };
+    const nome = Object.hasOwn(NOMES_MANOBRA, manobraId) ? NOMES_MANOBRA[manobraId] : "Manobra especial"; // onda 133
     if (camuflagemFalhou) {
       return { html: `<p><strong>${escaparHtmlChat(nome)}</strong> — a camuflagem fez o ataque errar na névoa: nenhum efeito (LB p. 273).</p>`, aplicado: false, distancia: null, danoAgressivo: 0 };
     }
     if (vencedor === "ataque" || interposicao) {
       const quem = vitima?.name ?? defensor?.name ?? "o alvo";
       const interposto = interposicao ? ` ${escaparHtmlChat(quem)} se interpôs pelo Ajudar Aliado e sofre o efeito no lugar de ${escaparHtmlChat(defensor.name)} (LB p. 267; GAS p. 87).` : "";
-      const grauEfetivo = Math.max(1, Number(grau) || 1);
+      const grauEfetivo = Math.min(4, Math.max(1, inteiroCombate(grau) ?? 1)); // onda 179
       if (manobraId === "agarrar") {
         // Ricardo, 2026-12-17: Agarrar fora da automação. Fluxo
         // legado não aplica condição nem guarda vínculo; mesa resolve
@@ -2633,8 +3882,8 @@ export class ShinobiActor extends Actor {
         return { html: `<p><strong>Agarrar</strong> — fora da automação: a mesa resolve Agarrar, manter e escapar. Se ficar agarrado, marque a condição <strong>Agarrado</strong> pelo token.</p>`, aplicado: false, distancia: null, danoAgressivo: 0 };
       }
       if (manobraId === "desarmar") {
-        const distancia = distanciaDesarme(Math.max(0, Number(diferenca) || 0));
-        const danoAgressivo = desarmeAgressivo ? this.danoBaseCorporal(Number(danoArma) || 0) * grauEfetivo : 0;
+        const distancia = distanciaDesarme(diferenca); // onda 179
+        const danoAgressivo = desarmeAgressivo ? this.danoBaseCorporal(danoArma) * grauEfetivo : 0; // onda 179
         const agressivo = desarmeAgressivo
           ? `<p><strong>Desarme Agressivo</strong> (LB p. 70): além de desarmar, causa <strong>${danoAgressivo} de dano</strong> em ${escaparHtmlChat(quem)} (dano base corporal × Grau ${grauEfetivo}).</p>`
           : "";
@@ -2646,7 +3895,7 @@ export class ShinobiActor extends Actor {
       if (manobraId === "derrubar") {
         return { html: `<p><strong>Derrubar</strong> — ${escaparHtmlChat(quem)} cai (Caído). Marque a condição Caído em ${escaparHtmlChat(quem)}. A queda normalmente não causa dano (LB p. 268).${interposto}</p>`, aplicado: true, distancia: null, danoAgressivo: 0 };
       }
-      const distancia = distanciaEmpurrar(Math.max(0, Number(diferenca) || 0));
+      const distancia = distanciaEmpurrar(diferenca); // onda 179
       return { html: `<p><strong>Empurrar</strong> — ${escaparHtmlChat(quem)} é empurrado <strong>${distancia} m</strong> (1 m + 1 m por 4 de diferença). ${escaparHtmlChat(this.name)} deve avançar junto, até o limite do deslocamento (LB p. 268).${interposto}</p>`, aplicado: true, distancia, danoAgressivo: 0 };
     }
     if (manobraId === "atropelar") {
@@ -2659,6 +3908,29 @@ export class ShinobiActor extends Actor {
       return { html: `<p><strong>Atropelar</strong> — a defesa venceu; outras defesas aplicam os efeitos descritos nelas (LB p. 268) — confirme com o mestre.</p>`, aplicado: false, distancia: null, danoAgressivo: 0 };
     }
     return { html: `<p><strong>${escaparHtmlChat(nome)}</strong> — a defesa se sustenta: nenhum efeito (LB p. 267–268).</p>`, aplicado: false, distancia: null, danoAgressivo: 0 };
+  }
+
+  /** Onda 70 (P0) — Oferta da Réplica Enganadora (LB p. 82) num
+   * método só: botão + flag do cartão. Só cabe quando o ALVO falhou
+   * uma defesa simples (gatilhoReplica); no resultado de aliado o
+   * alvo não defendeu — se o aliado falhar, ele defende no prompt
+   * seguinte e a oferta sai no resultado normal. */
+  _ofertaReplica({ defensor, acertou, manobraId, diferenca, habilidadeId, poderNome, escolha }) {
+    // Onda 224: acertou só boolean true e diferenca só inteiro
+    // gravado ("false"/objeto ofertavam e gravavam a flag forjada).
+    diferenca = inteiroCombate(diferenca);
+    const g = (!manobraId && acertou === true && diferenca !== null)
+      ? gatilhoReplica({
+      tem: defensor.temAptidao("replicaEnganadora") || defensor.temTalentoId("replicaEnganadora"),
+      diferenca, habilidadeId, poder: poderNome, escolha,
+      usosCena: usosCenaSeguro(defensor._flagAptidao("replicaUsosCena")), // onda 209
+      nivel: defensor.nivelAptidao("replicaEnganadora") || 1 }) : { oferecer: false };
+    return {
+      botao: g.oferecer
+        ? `<p><button type="button" data-sns-replica>Réplica Enganadora: clone recebe o ataque (4 de chakra, LB p. 82)</button></p>` : "",
+      flag: g.oferecer ? { defensorId: defensor.id,
+        defensorUuid: defensor.uuid ?? "", diferenca, habilidadeId,
+        poder: poderNome, escolha, usada: false } : null };
   }
 
   /**
@@ -2674,9 +3946,23 @@ export class ShinobiActor extends Actor {
    * o rerolarGrauChat reutilizar.
    */
   async _postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def, escolha, fluxo, vencedor, motivo, notas = [], validacao = null, nivel = 0 }) {
-    const ataque = fluxo.ataque ?? {};
-    const habilidadeId = fluxo.habilidadeId;
-    const acertou = vencedor === "ataque" && !atk.res.erroCritico;
+    preparo = ShinobiActor._preparoSeguroFluxo(preparo); // onda 224
+    atk = ShinobiActor._ladoResultadoSeguro(atk, preparo.precisao)
+      ?? { res: { dados: 0, grau: 0, critico: false, erroCritico: false },
+        total: preparo.precisao, precisao: preparo.precisao };
+    def = ShinobiActor._ladoResultadoSeguro(def);
+    fluxo = fluxo && typeof fluxo === "object" ? fluxo : {};
+    notas = Array.isArray(notas) ? notas.filter((n) => typeof n === "string") : [];
+    motivo = textoAtaque(motivo);
+    const ataque = this._ataqueFlagsFluxo(fluxo.ataque ?? {}); // onda 179
+    const habilidadeId = habilidadeAtaqueSegura(fluxo.habilidadeId);
+    // Onda 209: nivel/dureza/total/dados só na forma gravada e
+    // critico/erro só boolean true ("false"/objeto não cunham).
+    nivel = Math.min(10, Math.max(0, inteiroCombate(nivel) ?? 0));
+    const durezaAliado = Math.min(99, Math.max(0,
+      inteiroCombate(validacao?.dureza) ?? 0));
+    const erroAtk = atk.res.erroCritico === true;
+    const acertou = vencedor === "ataque" && !erroAtk;
     const rotuloDef = escolha === "barreira" ? `Barreira (Nv ${nivel})` : escolha === "repelir" ? `Repelir (Nv ${nivel})` : "Ajudar Aliado";
     let dano = { danoFinal: 0, grauEfetivo: 0, grauBase: atk.res.grau, criticoEfetivo: false, danoBaseEfetivo: 0, base: preparo.base, grauTexto: `Grau ${atk.res.grau}`, notaCriticoAtemi: "", pisoAplicado: false, grauMinimo: 0 };
     let notaCamuflagem = "";
@@ -2685,35 +3971,39 @@ export class ShinobiActor extends Actor {
     // v2.32.0/v2.33.0 — manobra especial (Investida ou ação padrão): sem dano para absorver
     // ou interpor — o desfecho é o efeito (ver _efeitoManobraEspecialFluxo).
     const manobraId = ataque.manobraEspecialId ?? null;
-    if (!manobraId && vencedor === "defesa" && !atk.res.erroCritico && (escolha === "barreira" || escolha === "repelir")) {
-      const r1 = danoComDureza(preparo.base, validacao?.dureza ?? 0);
-      if (r1.base === 0) {
-        linhaAbsorcao = `<p>${rotuloDef} de ${escaparHtmlChat(aliado.name)} (dureza ${validacao.dureza}) absorveu todo o dano base ${preparo.base} — nenhum dano passa.${escolha === "repelir" ? " Os adjacentes à técnica são repelidos 1 m para trás (mova os tokens manualmente, GAS p. 50–51)." : ""}</p>`;
+    if (!manobraId && vencedor === "defesa" && !erroAtk && (escolha === "barreira" || escolha === "repelir")) {
+      // Onda 80: dano fixo também passa pela dureza da barreira/
+      // repelir (dobro, LB p. 274–275) — base absorvida não apaga
+      // fixo que sobra; o resto ainda sofre a dureza de corpo.
+      const r1 = danoComDureza(preparo.base, durezaAliado, { danoFixo: ataque.danoFixo ?? 0 });
+      if (r1.base === 0 && r1.fixo === 0) {
+        linhaAbsorcao = `<p>${rotuloDef} de ${escaparHtmlChat(aliado.name)} (dureza ${durezaAliado}) absorveu todo o dano base ${preparo.base} — nenhum dano passa.${escolha === "repelir" ? " Os adjacentes à técnica são repelidos 1 m para trás (mova os tokens manualmente, GAS p. 50–51)." : ""}</p>`;
       } else {
-        dano = this._calcularDanoAtaque({ ...preparo, base: r1.base }, atk.res, { dureza: defensor.durezaCorpoEfetiva(), ignorarDureza: this._ignorarDureza(defensor, preparo), acertou: true, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", poder: ataque.poder ?? null, danoFixo: ataque.danoFixo ?? 0 });
-        linhaAbsorcao = `<p>${rotuloDef} de ${escaparHtmlChat(aliado.name)} (dureza ${validacao.dureza}) absorveu ${preparo.base - r1.base} do dano base ${preparo.base} — restam ${r1.base} antes da dureza de corpo de ${escaparHtmlChat(defensor.name)} (${defensor.durezaCorpoEfetiva()}).</p>`;
+        dano = this._calcularDanoAtaque({ ...preparo, base: r1.base }, atk.res, { dureza: defensor.durezaCorpoEfetiva(), ignorarDureza: this._ignorarDureza(defensor, preparo), acertou: true, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", poder: ataque.poder ?? null, danoFixo: r1.fixo });
+        linhaAbsorcao = `<p>${rotuloDef} de ${escaparHtmlChat(aliado.name)} (dureza ${durezaAliado}) absorveu ${preparo.base - r1.base} do dano base ${preparo.base} — restam ${r1.base} antes da dureza de corpo de ${escaparHtmlChat(defensor.name)} (${defensor.durezaCorpoEfetiva()}).</p>`;
       }
-    } else if (!manobraId && vencedor === "defesa" && !atk.res.erroCritico && escolha === "ajudarAliado") {
+    } else if (!manobraId && vencedor === "defesa" && !erroAtk && escolha === "ajudarAliado") {
       dano = this._calcularDanoAtaque(preparo, atk.res, { dureza: aliado.durezaCorpoEfetiva(), ignorarDureza: this._ignorarDureza(aliado, preparo), acertou: true, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", poder: ataque.poder ?? null, danoFixo: ataque.danoFixo ?? 0 });
       linhaInterpor = `<p>Ajudar Aliado: ${escaparHtmlChat(aliado.name)} se interpôs e sofre o ataque no lugar de ${escaparHtmlChat(defensor.name)} (LB p. 267; GAS p. 87).</p>`;
     } else if (acertou) {
       dano = this._calcularDanoAtaque(preparo, atk.res, { dureza: defensor.durezaCorpoEfetiva(), ignorarDureza: this._ignorarDureza(defensor, preparo), acertou: true, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", poder: ataque.poder ?? null, danoFixo: ataque.danoFixo ?? 0 });
     }
     let camuflagemFalhou = false;
-    const interposicao = vencedor === "defesa" && escolha === "ajudarAliado" && !atk.res.erroCritico;
+    const interposicao = vencedor === "defesa" && escolha === "ajudarAliado" && !erroAtk;
     if ((dano.danoFinal > 0 || (manobraId && (acertou || interposicao))) && ataque.camuflagem?.falhaMax) {
-      const cam = await this._rolarCamuflagem(ataque.camuflagem, true, dano.criticoEfetivo || !!atk.res.critico);
+      const cam = await this._rolarCamuflagem(ataque.camuflagem, true, dano.criticoEfetivo || atk.res.critico === true);
       notaCamuflagem = cam.nota;
       if (cam.falhou) { dano.danoFinal = 0; camuflagemFalhou = true; }
     }
-    const linhaAtaque = `<p>Ataque: 2d8 + ${preparo.precisao} = <strong>${atk.total}</strong> (dados ${atk.res.dados})${atk.res.critico ? " — acerto crítico" : ""}${atk.res.erroCritico ? " — erro crítico" : ""}.</p>`;
-    const linhaDefesa = def ? `<p>Defesa de aliado (${rotuloDef}, ${escaparHtmlChat(aliado.name)}): 2d8 + ${def.precisao} = <strong>${def.total}</strong> (dados ${def.res.dados})${def.res.critico ? " — acerto crítico" : ""}${def.res.erroCritico ? " — erro crítico" : ""}.</p>` : `<p>Defesa de aliado (${rotuloDef}, ${escaparHtmlChat(aliado.name)}): sem teste — ${escaparHtmlChat(motivo)}</p>`;
+    const faixaLinha = (v, min, max) => Math.min(max, Math.max(min, inteiroCombate(v) ?? 0));
+    const linhaAtaque = `<p>Ataque: 2d8 + ${faixaLinha(preparo.precisao, -50, 100)} = <strong>${faixaLinha(atk.total, -50, 200)}</strong> (dados ${faixaLinha(atk.res.dados, 0, 16)})${atk.res.critico === true ? " — acerto crítico" : ""}${erroAtk ? " — erro crítico" : ""}.</p>`;
+    const linhaDefesa = def ? `<p>Defesa de aliado (${rotuloDef}, ${escaparHtmlChat(aliado.name)}): 2d8 + ${faixaLinha(def.precisao, -50, 100)} = <strong>${faixaLinha(def.total, -50, 200)}</strong> (dados ${faixaLinha(def.res.dados, 0, 16)})${def.res.critico === true ? " — acerto crítico" : ""}${def.res.erroCritico === true ? " — erro crítico" : ""}.</p>` : `<p>Defesa de aliado (${rotuloDef}, ${escaparHtmlChat(aliado.name)}): sem teste — ${escaparHtmlChat(motivo)}</p>`;
     const vitima = interposicao ? aliado : defensor;
     // Sem teste de defesa (crítico/sem defesa válida), a diferença do
     // Empurrar usa a Dif de Esquiva do alvo — mesma conta do caminho
     // direto (rollManobraEspecial compara com a Dif do alvo).
-    const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: !!fluxo.flanqueando, area: !!ataque.area, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });
-    const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca, camuflagemFalhou, interposicao, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
+    const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: fluxo.flanqueando === true, area: ataque.area === true, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });
+    const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca, camuflagemFalhou, interposicao, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: ataque.agarrarAgressivo === true, desarmeAgressivo: ataque.desarmeAgressivo === true });
     const cartao = cartaoAtaqueHtml({ atacante: this.name, arma: this._armaDoAtaque(preparo, ataque.label ?? "", typeof ataque.poder === "string" ? ataque.poder : ""), alvos: ShinobiActor._alvosDoFluxo(fluxo, defensor), danoBase: dano.danoBaseEfetivo, grau: dano.grauEfetivo || atk.res.grau, grauTexto: dano.grauTexto, danoFixo: dano.danoFixoEfetivo ?? 0, danoTotal: dano.danoFinal, semDano: !!manobraId });
     const linhaDano = manobraId ? `${cartao}${efeito.html}` : dano.danoFinal > 0 ? cartao : `${cartao}<p>A defesa de aliado se sustenta — nenhum dano.</p>`;
     const propostaDano = manobraId ? ShinobiActor._propostaDano(vitima, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(vitima, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
@@ -2721,21 +4011,15 @@ export class ShinobiActor extends Actor {
     const criticoEsp = (dano.criticoEfetivo && !manobraId) ? this._notaCriticoEspecializado(ataque.tipoDano ?? "", ataque.danoBase ?? 0) : "";
     const poderNome = typeof ataque.poder === "string" ? ataque.poder : "";
     const podeReRolarGrau = !manobraId && !camuflagemFalhou && dano.danoFinal > 0 && poderNome !== "" && this.temTecnicaEficiente();
-    const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${this.id}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
-    // v3.15.0 — Réplica ofertada só no gatilho detectável (LB p. 82).
-    const gReplica = (!manobraId && acertou) ? gatilhoReplica({
-      tem: defensor.temAptidao("replicaEnganadora") || defensor.temTalentoId("replicaEnganadora"),
-      diferenca, habilidadeId, poder: poderNome, escolha,
-      usosCena: Number(defensor._flagAptidao("replicaUsosCena")) || 0,
-      nivel: defensor.nivelAptidao("replicaEnganadora") || 1 }) : { oferecer: false };
-    const botaoReplica = gReplica.oferecer
-      ? `<p><button type="button" data-sns-replica>Réplica Enganadora: clone recebe o ataque (4 de chakra, LB p. 82)</button></p>` : "";
+    const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${escaparHtmlChat(this.id)}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
     const linhasNotas = notas.map((n) => `<p>${escaparHtmlChat(n)}</p>`).join("");
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${ataque.label || preparo.nomeHab} — ${this.name} × ${defensor.name} (defesa de ${aliado.name})`,
       content: `${seloResolucaoHtml({ vencedor })}${linhaAtaque}${linhaDefesa}<p>${escaparHtmlChat(motivo)}</p>${linhasNotas}${linhaAbsorcao}${linhaInterpor}${linhaDano}${preparo.notaFinal ? `<p>${escaparHtmlChat(preparo.notaFinal)}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${escaparHtmlChat(dano.notaCriticoAtemi)}</p>` : ""}${notaCamuflagem ? `<p>${escaparHtmlChat(notaCamuflagem)}</p>` : ""}${defesaNota}${criticoEsp}${botaoReRolarGrau}${ShinobiActor._htmlPropostaDano(vitima, propostaDano?.danoFinal ?? 0, { critico: propostaDano?.critico, letal: propostaDano?.letal })}`,
-      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal: dano.danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", grauMinimo: dano.grauMinimo, atacanteId: this.id, atacanteUuid: this.uuid ?? "", tecnicaEficienteUsada: false, fluxo: true, investida: !!ataque.investida, manobraEspecialId: manobraId, danoFixoEfetivo: dano.danoFixoEfetivo ?? 0, propostaDano } },
+      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal: dano.danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", grauMinimo: dano.grauMinimo, atacanteId: this.id, atacanteUuid: this.uuid ?? "", tecnicaEficienteUsada: false, fluxo: true, investida: ataque.investida === true, manobraEspecialId: manobraId, danoFixoEfetivo: dano.danoFixoEfetivo ?? 0, propostaDano,
+        ...(grupoAreaSeguro(fluxo.grupoArea) ? { grupoAreaId: fluxo.grupoArea.id, grupoDefensorId: defensor.id,
+          grupoDefensorChave: ShinobiActor._chaveDefensorGrupo(defensor.uuid, defensor.id) } : {}) } },
       messageMode: "public"
     });
     return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo, manobraEspecialId: manobraId, efeitoManobraAplicado: efeito.aplicado, danoManobraAgressiva: efeito.danoAgressivo ?? 0, diferenca };
@@ -2753,11 +4037,16 @@ export class ShinobiActor extends Actor {
    * falha crítica, o Desaparecer é anulado.
    */
   async _resolverConfronto(defensor, preparo, resAtaque, escolha, ctx) {
+    preparo = ShinobiActor._preparoSeguroFluxo(preparo); // onda 224
     const atacante = this;
-    const { fluxo } = ctx;
-    const ataque = fluxo.ataque ?? {};
-    const habilidadeId = fluxo.habilidadeId;
-    let desaparecer = !!ctx.desaparecer;
+    ctx = ctx && typeof ctx === "object" ? ctx : {};
+    const fluxo = ctx.fluxo && typeof ctx.fluxo === "object" ? ctx.fluxo : {};
+    const tecnica = textoAtaque(ctx.tecnica, 80);
+    const multiAlvo = ctx.multiAlvo === true;
+    const ataque = this._ataqueFlagsFluxo(fluxo.ataque ?? {}); // onda 179
+    const habilidadeId = habilidadeAtaqueSegura(fluxo.habilidadeId);
+    // Onda 194: Desaparecer só boolean true ("false" re-rolava).
+    let desaparecer = ctx.desaparecer === true;
     const notas = [];
     const contador = { n: 0 };
     const labelAtaque = ataque.label || preparo.nomeHab;
@@ -2766,9 +4055,18 @@ export class ShinobiActor extends Actor {
       return { res: r, total: preparo.precisao + (Number(r.dados) || 0) };
     };
     let notaCondicaoAnotada = false;
+    let modosDefesaConsumidos = false;
     const rolarDefesa = async () => {
-      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: !!fluxo.flanqueando, categoria: ataque.categoria ?? "", area: !!ataque.area, meteorosMirado: !!ataque.meteorosMirado, desaparecer });
+      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: fluxo.flanqueando === true, categoria: ataque.categoria ?? "", area: ataque.area === true, meteorosMirado: ataque.meteorosMirado === true, desaparecer });
       if (!validacao.valida) return { invalidada: true, motivo: validacao.motivo };
+      // Onda 80: ação de defesa consome os modos de defesa uma vez
+      // (empate re-rolado não consome de novo); resto é da mesa.
+      if (!modosDefesaConsumidos) {
+        modosDefesaConsumidos = true;
+        const consumidos = await defensor._consumirModosDefesa();
+        if (consumidos.length) notas.push(`Modos de defesa consumidos (${consumidos.join(", ")}): efeitos restantes dos modos de defesa são da mesa — o sistema só aplicou o +1 do Bloquear Arma quando coube (LB p. 69–70).`);
+        if (escolha === "tecnica") notas.push(`Defender com Técnica: técnica declarada pelo jogador${tecnica ? ` (${tecnica})` : ""} — a mesa confere se é técnica defensiva disponível e o custo dela (LB p. 266–267); o sistema só cobra o chakra declarado e rola o LM.`);
+      }
       // v2.35.0/v2.37.0 — modificador de condições do alvo (LB p.
       // 86–87, 263, 273, 276–278) anotado uma vez no resultado.
       const notaCondicao = validacao.notaCondicao || validacao.notaArea || "";
@@ -2778,7 +4076,7 @@ export class ShinobiActor extends Actor {
       }
       // v2.32.0/v2.33.0 — alvo maior contra manobra especial: +1 na defesa
       // por categoria acima (LB p. 267–268), na Dif e no resistido.
-      const bonusTamanho = Math.max(0, Number(ataque.bonusDefesaTamanho) || 0);
+      const bonusTamanho = ShinobiActor._numeroFaixaChat(ataque.bonusDefesaTamanho, 0, 10); // onda 159
       if (escolha === "esquiva") {
         // v2.35.0 — agarrado/impedido contra área: Dif fixa 9, sem
         // somar tamanho/flanqueio (valor fixo, LB p. 86–87, 278) e
@@ -2791,18 +4089,20 @@ export class ShinobiActor extends Actor {
           const dif = validacao.difFixa;
           return { res: null, total: dif, precisao: 0, dif, rotulo: `Esquiva (Dif ${dif} fixa)` };
         }
-        const bonusCondicoes = Number(validacao.bonusPrecisao) || 0;
+        const bonusCondicoes = Math.min(20, Math.max(-20, inteiroCombate(validacao.bonusPrecisao) ?? 0));
         const dif = defensor.difDefesaContra(atacante, habilidadeId, { ignorarFinta: true }) + bonusTamanho + bonusCondicoes;
-        return { res: null, total: dif, precisao: defensor.precisaoEsquivaContra() + bonusCondicoes, dif, rotulo: `Esquiva (Dif ${dif})` };
+        // Onda 80: precisão de desempate = Dif − 9 (inclui tamanho/
+        // condições que já estão na Dif — sem divergir dela).
+        return { res: null, total: dif, precisao: dif - 9, dif, rotulo: `Esquiva (Dif ${dif})` };
       }
       const hab = escolha === "bloqueio" ? "cc" : "lm";
-      const rotulo = escolha === "bloqueio" ? "Bloqueio (CC)" : escolha === "antecipar" ? "Antecipar (LM)" : escolha === "evadir" ? "Evadir (LM)" : `Defender com Técnica (LM${ctx.tecnica ? ` — ${ctx.tecnica}` : ""})`;
-      const bonusPrecisao = (Number(validacao.bonusPrecisao) || 0) + bonusTamanho;
+      const rotulo = escolha === "bloqueio" ? "Bloqueio (CC)" : escolha === "antecipar" ? "Antecipar (LM)" : escolha === "evadir" ? "Evadir (LM)" : `Defender com Técnica (LM${tecnica ? ` — ${tecnica}` : ""})`;
+      const bonusPrecisao = Math.min(20, Math.max(-20, inteiroCombate(validacao.bonusPrecisao) ?? 0)) + bonusTamanho;
       const r = await defensor.rollDefesa(hab, rotulo, { bonusPrecisao, confronto: true });
       return { res: r, total: r.precisao + (Number(r.dados) || 0), precisao: r.precisao, rotulo };
     };
-    const ladoAtaque = (a) => ({ total: a.total, precisao: preparo.precisao, critico: !!a.res.critico, erroCritico: !!a.res.erroCritico });
-    const ladoDefesa = (d) => ({ total: d.total, precisao: d.precisao, critico: !!d.res?.critico, erroCritico: !!d.res?.erroCritico });
+    const ladoAtaque = (a) => ({ total: a.total, precisao: preparo.precisao, critico: a.res.critico === true, erroCritico: a.res.erroCritico === true }); // onda 209
+    const ladoDefesa = (d) => ({ total: d.total, precisao: d.precisao, critico: d.res?.critico === true, erroCritico: d.res?.erroCritico === true });
     const confrontar = async (atkAtual, defAtual) => {
       let r = resolverTesteOposto(ladoAtaque(atkAtual), ladoDefesa(defAtual));
       while (r.vencedor === "refazer" && contador.n < 5) {
@@ -2810,9 +4110,9 @@ export class ShinobiActor extends Actor {
         // Empate contra Esquiva (Dif fixa, sem rolamento de defesa)
         // não tem o que re-rolar deste lado — fica indeciso para o
         // mestre. Contra defesa resistida, re-rola só a defesa.
-        if (ctx.multiAlvo && escolha === "esquiva") break;
+        if (multiAlvo && escolha === "esquiva") break;
         contador.n += 1;
-        if (ctx.multiAlvo) {
+        if (multiAlvo) {
           notas.push(`Empate (${r.motivo}) — a defesa é refeita (${contador.n}/5); o rolamento do ataque é o mesmo para todos os alvos (LB p. 89).`);
           defAtual = await rolarDefesa();
           if (defAtual.invalidada) return { invalidada: true, motivo: defAtual.motivo, atk: atkAtual, def: defAtual };
@@ -2829,11 +4129,22 @@ export class ShinobiActor extends Actor {
       }
       return { resultado: r, atk: atkAtual, def: defAtual };
     };
-    let atk = { res: resAtaque, total: preparo.precisao + (Number(resAtaque.dados) || 0) };
-    if (atk.res.erroCritico) {
+    // Onda 224: rolamento sem forma (null/dados string/crítico
+    // forjado) não cunha crítico fotografado — rola de verdade,
+    // como o ataqueRolado sem forma da onda 194.
+    const dadosRes = inteiroCombate(resAtaque?.dados);
+    let atk = (resAtaque && typeof resAtaque === "object"
+      && dadosRes !== null && dadosRes >= 2 && dadosRes <= 16
+      && typeof resAtaque.critico === "boolean"
+      && typeof resAtaque.erroCritico === "boolean")
+      ? { res: { ...resAtaque, dados: dadosRes,
+            grau: resAtaque.erroCritico ? 0 : grauDeDano(dadosRes) },
+          total: preparo.precisao + dadosRes }
+      : await rolarAtaque();
+    if (atk.res.erroCritico === true) { // onda 209
       return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "defesa", motivo: "Erro crítico do ataque (2–3) — a defesa é bem-sucedida automaticamente, sem testes (LB p. 250).", notas, desaparecer: false });
     }
-    if (atk.res.critico) {
+    if (atk.res.critico === true) { // onda 209
       return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "ataque", motivo: "Acerto crítico (15–16) — o alvo não tem direito a teste de defesa (LB p. 250).", notas, desaparecer: false });
     }
     let def = await rolarDefesa();
@@ -2855,8 +4166,8 @@ export class ShinobiActor extends Actor {
       });
       return { vencedor: "indeciso", motivo: "Empate após 5 re-rolagens — o mestre decide.", danoFinal: 0, grauEfetivo: 0, efeitoManobraAplicado: false };
     }
-    if (resultado.vencedor === "ataque" && desaparecer && !atk.res.critico) {
-      if (escolha === "antecipar" && def.res?.erroCritico) {
+    if (resultado.vencedor === "ataque" && desaparecer && atk.res.critico !== true) {
+      if (escolha === "antecipar" && def.res?.erroCritico === true) {
         notas.push("Desaparecer anulado: o teste de Antecipar foi uma falha crítica (LB p. 246) — vale o rolamento original do ataque.");
         desaparecer = false;
       } else {
@@ -2865,7 +4176,7 @@ export class ShinobiActor extends Actor {
           // v2.34.0 — multi-alvo: o pior resultado vale só contra
           // este defensor; os demais seguem contra o rolamento
           // compartilhado (LB p. 89, 246).
-          notas.push(`Desaparecer (Hiraishin, LB p. 246): o ataque é re-rolado e vale o pior resultado (total ${atk.total} → ${novo.total})${ctx.multiAlvo ? " — só contra este alvo; o rolamento compartilhado não muda para os demais (LB p. 89)" : ""}.`);
+          notas.push(`Desaparecer (Hiraishin, LB p. 246): o ataque é re-rolado e vale o pior resultado (total ${atk.total} → ${novo.total})${multiAlvo ? " — só contra este alvo; o rolamento compartilhado não muda para os demais (LB p. 89)" : ""}.`);
           atk = novo;
           conf = await confrontar(atk, def);
           if (conf.invalidada) {
@@ -2897,11 +4208,16 @@ export class ShinobiActor extends Actor {
    * (2–3) continua falhando sempre (LB p. 250).
    */
   async _resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, motivo) {
-    await this._consumirModosAtaque(preparo);
-    const res = await this.rollTeste(preparo.precisao, `${opts.label || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
+    preparo = ShinobiActor._preparoSeguroFluxo(preparo); // onda 224
+    opts = opts && typeof opts === "object" ? opts : {};
+    motivo = textoAtaque(motivo);
+    habilidadeId = habilidadeAtaqueSegura(habilidadeId);
+    if ((await this._consumirModosAtaque(preparo)) === false)
+      return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: "" };
+    const res = await this.rollTeste(preparo.precisao, `${textoAtaque(opts.label) || preparo.nomeHab}`, null, { criticoMin: preparo.criticoMin, confronto: true });
     const atk = { res, total: preparo.precisao + (Number(res.dados) || 0) };
-    const fluxo = { habilidadeId, ataque: { ...opts, poder: typeof opts.poder === "string" ? opts.poder : (opts.poder?.nome ?? opts.poder?.id ?? null) }, flanqueando: !!opts.flanqueando };
-    if (res.erroCritico) {
+    const fluxo = { habilidadeId, ataque: { ...opts, poder: typeof opts.poder === "string" ? opts.poder : (typeof opts.poder?.nome === "string" ? opts.poder.nome : typeof opts.poder?.id === "string" ? opts.poder.id : null) }, flanqueando: opts.flanqueando === true };
+    if (res.erroCritico === true) { // onda 209
       return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha: "esquiva", fluxo, vencedor: "defesa", motivo: `${motivo} Mas o ataque foi um erro crítico (2–3) — falha sempre (LB p. 250).`, notas: [], desaparecer: false, semDefesa: true });
     }
     return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha: "esquiva", fluxo, vencedor: "ataque", motivo, notas: [], desaparecer: false, semDefesa: true });
@@ -2916,9 +4232,20 @@ export class ShinobiActor extends Actor {
    * dano do rollAtaque, para o rerolarGrauChat reutilizar.
    */
   async _postarResultadoFluxo({ defensor, preparo, atk, def, escolha, fluxo, vencedor, motivo, notas = [], desaparecer = false, semDefesa = false, invalidada = false }) {
-    const ataque = fluxo.ataque ?? {};
-    const habilidadeId = fluxo.habilidadeId;
-    const acertou = vencedor === "ataque" && !atk.res.erroCritico;
+    preparo = ShinobiActor._preparoSeguroFluxo(preparo); // onda 224
+    atk = ShinobiActor._ladoResultadoSeguro(atk, preparo.precisao)
+      ?? { res: { dados: 0, grau: 0, critico: false, erroCritico: false },
+        total: preparo.precisao, precisao: preparo.precisao };
+    def = ShinobiActor._ladoResultadoSeguro(def);
+    fluxo = fluxo && typeof fluxo === "object" ? fluxo : {};
+    notas = Array.isArray(notas) ? notas.filter((n) => typeof n === "string") : [];
+    motivo = textoAtaque(motivo);
+    desaparecer = desaparecer === true;
+    semDefesa = semDefesa === true;
+    const ataque = this._ataqueFlagsFluxo(fluxo.ataque ?? {}); // onda 179
+    const habilidadeId = habilidadeAtaqueSegura(fluxo.habilidadeId);
+    const erroAtk = atk.res.erroCritico === true; // onda 209
+    const acertou = vencedor === "ataque" && !erroAtk;
     let dano = { danoFinal: 0, grauEfetivo: 0, grauBase: atk.res.grau, criticoEfetivo: false, danoBaseEfetivo: 0, base: preparo.base, grauTexto: `Grau ${atk.res.grau}`, notaCriticoAtemi: "", pisoAplicado: false, grauMinimo: 0 };
     let notaCamuflagem = "";
     let camuflagemFalhou = false;
@@ -2933,11 +4260,13 @@ export class ShinobiActor extends Actor {
         if (cam.falhou) { dano.danoFinal = 0; camuflagemFalhou = true; }
       }
     }
-    const rotuloDefesa = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", evadir: "Evadir", tecnica: "Defender com Técnica" }[escolha] ?? "Defesa";
-    const linhaAtaque = `<p>Ataque: 2d8 + ${preparo.precisao} = <strong>${atk.total}</strong> (dados ${atk.res.dados})${atk.res.critico ? " — acerto crítico" : ""}${atk.res.erroCritico ? " — erro crítico" : ""}.</p>`;
-    const linhaDefesa = semDefesa ? `<p>Sem defesa — ${escaparHtmlChat(motivo)}</p>` : def ? `<p>Defesa (${rotuloDefesa}): ${def.dif != null ? `Dif ${def.dif}` : `2d8 + ${def.precisao} = <strong>${def.total}</strong> (dados ${def.res.dados})${def.res.critico ? " — acerto crítico" : ""}${def.res.erroCritico ? " — erro crítico" : ""}`}.</p>` : `<p>Defesa (${rotuloDefesa}): sem teste — ${escaparHtmlChat(motivo)}</p>`;
-    const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: !!fluxo.flanqueando, area: !!ataque.area, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });
-    const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima: defensor, escolha, vencedor, diferenca, camuflagemFalhou, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: !!ataque.agarrarAgressivo, desarmeAgressivo: !!ataque.desarmeAgressivo });
+    const ROTULOS_DEFESA = { esquiva: "Esquiva", bloqueio: "Bloqueio", antecipar: "Antecipar", evadir: "Evadir", tecnica: "Defender com Técnica" };
+    const rotuloDefesa = Object.hasOwn(ROTULOS_DEFESA, escolha) ? ROTULOS_DEFESA[escolha] : "Defesa"; // onda 133
+    const faixaLinha = (v, min, max) => Math.min(max, Math.max(min, inteiroCombate(v) ?? 0)); // onda 209
+    const linhaAtaque = `<p>Ataque: 2d8 + ${faixaLinha(preparo.precisao, -50, 100)} = <strong>${faixaLinha(atk.total, -50, 200)}</strong> (dados ${faixaLinha(atk.res.dados, 0, 16)})${atk.res.critico === true ? " — acerto crítico" : ""}${erroAtk ? " — erro crítico" : ""}.</p>`;
+    const linhaDefesa = semDefesa ? `<p>Sem defesa — ${escaparHtmlChat(motivo)}</p>` : def ? `<p>Defesa (${rotuloDefesa}): ${def.dif != null ? `Dif ${faixaLinha(def.dif, -50, 200)}` : `2d8 + ${faixaLinha(def.precisao, -50, 100)} = <strong>${faixaLinha(def.total, -50, 200)}</strong> (dados ${faixaLinha(def.res.dados, 0, 16)})${def.res.critico === true ? " — acerto crítico" : ""}${def.res.erroCritico === true ? " — erro crítico" : ""}`}.</p>` : `<p>Defesa (${rotuloDefesa}): sem teste — ${escaparHtmlChat(motivo)}</p>`;
+    const diferenca = def ? atk.total - def.total : atk.total - defensor._difEsquivaFluxo(this, habilidadeId, { flanqueando: fluxo.flanqueando === true, area: ataque.area === true, poder: ataque.poder ?? null, categoria: ataque.categoria ?? "", bonusDefesaTamanho: ataque.bonusDefesaTamanho ?? 0 });
+    const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima: defensor, escolha, vencedor, diferenca, camuflagemFalhou, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: ataque.agarrarAgressivo === true, desarmeAgressivo: ataque.desarmeAgressivo === true });
     const cartao = cartaoAtaqueHtml({ atacante: this.name, arma: this._armaDoAtaque(preparo, ataque.label ?? "", typeof ataque.poder === "string" ? ataque.poder : ""), alvos: ShinobiActor._alvosDoFluxo(fluxo, defensor), danoBase: dano.danoBaseEfetivo, grau: dano.grauEfetivo || atk.res.grau, grauTexto: dano.grauTexto, danoFixo: dano.danoFixoEfetivo ?? 0, danoTotal: dano.danoFinal, semDano: !!manobraId });
     const linhaDano = manobraId ? `${cartao}${efeito.html}` : acertou ? cartao : `${cartao}<p>A defesa se sustenta — nenhum dano.</p>`;
     const propostaDano = manobraId ? ShinobiActor._propostaDano(defensor, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(defensor, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
@@ -2950,14 +4279,19 @@ export class ShinobiActor extends Actor {
     const criticoEsp = (dano.criticoEfetivo && !manobraId) ? this._notaCriticoEspecializado(ataque.tipoDano ?? "", ataque.danoBase ?? 0) : "";
     const poderNome = typeof ataque.poder === "string" ? ataque.poder : "";
     const podeReRolarGrau = !manobraId && !camuflagemFalhou && acertou && poderNome !== "" && this.temTecnicaEficiente();
-    const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${this.id}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
+    const botaoReRolarGrau = podeReRolarGrau ? `<p><button type="button" data-sns-rerolar-grau data-atacante-id="${escaparHtmlChat(this.id)}">Técnica Eficiente: re-rolar o grau (ação de movimento, LB p. 74)</button></p>` : "";
+    const replica = this._ofertaReplica({ defensor,
+      acertou: acertou && !camuflagemFalhou && dano.danoFinal > 0, manobraId,
+      diferenca, habilidadeId, poderNome, escolha });
     const linhasNotas = notas.map((n) => `<p>${escaparHtmlChat(n)}</p>`).join("");
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${ataque.label || preparo.nomeHab} — ${this.name} × ${defensor.name}`,
-      content: `${linhaAtaque}${linhaDefesa}<p>${escaparHtmlChat(motivo)}</p>${linhasNotas}${linhaDano}${preparo.notaFinal ? `<p>${escaparHtmlChat(preparo.notaFinal)}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${escaparHtmlChat(dano.notaCriticoAtemi)}</p>` : ""}${notaCamuflagem ? `<p>${escaparHtmlChat(notaCamuflagem)}</p>` : ""}${defesaNota}${criticoEsp}${linhaDesaparecer}${linhaFinta}${botaoReRolarGrau}${botaoReplica}${ShinobiActor._htmlPropostaDano(defensor, propostaDano?.danoFinal ?? 0, { critico: propostaDano?.critico, letal: propostaDano?.letal })}`,
-      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal: dano.danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", grauMinimo: dano.grauMinimo, atacanteId: this.id, atacanteUuid: this.uuid ?? "", tecnicaEficienteUsada: false, fluxo: true, investida: !!ataque.investida, manobraEspecialId: manobraId, danoFixoEfetivo: dano.danoFixoEfetivo ?? 0, propostaDano,
-        ...(gReplica.oferecer ? { replica: { defensorId: defensor.id, defensorUuid: defensor.uuid ?? "", diferenca, habilidadeId, poder: poderNome, escolha, usada: false } } : {}) } },
+      content: `${linhaAtaque}${linhaDefesa}<p>${escaparHtmlChat(motivo)}</p>${linhasNotas}${linhaDano}${preparo.notaFinal ? `<p>${escaparHtmlChat(preparo.notaFinal)}</p>` : ""}${dano.notaCriticoAtemi ? `<p>${escaparHtmlChat(dano.notaCriticoAtemi)}</p>` : ""}${notaCamuflagem ? `<p>${escaparHtmlChat(notaCamuflagem)}</p>` : ""}${defesaNota}${criticoEsp}${linhaDesaparecer}${linhaFinta}${botaoReRolarGrau}${replica.botao}${ShinobiActor._htmlPropostaDano(defensor, propostaDano?.danoFinal ?? 0, { critico: propostaDano?.critico, letal: propostaDano?.letal })}`,
+      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeId, danoFinal: dano.danoFinal, grau: dano.grauEfetivo, grauBase: dano.grauBase, critico: dano.criticoEfetivo, danoBaseEfetivo: dano.danoBaseEfetivo, ajusteGrau: ataque.ajusteGrau ?? 0, motivoAjusteGrau: ataque.motivoAjusteGrau ?? "", grauMinimo: dano.grauMinimo, atacanteId: this.id, atacanteUuid: this.uuid ?? "", tecnicaEficienteUsada: false, fluxo: true, investida: ataque.investida === true, manobraEspecialId: manobraId, danoFixoEfetivo: dano.danoFixoEfetivo ?? 0, propostaDano,
+        ...(grupoAreaSeguro(fluxo.grupoArea) ? { grupoAreaId: fluxo.grupoArea.id, grupoDefensorId: defensor.id,
+          grupoDefensorChave: ShinobiActor._chaveDefensorGrupo(defensor.uuid, defensor.id) } : {}),
+        ...(replica.flag ? { replica: replica.flag } : {}) } },
       messageMode: "public"
     });
     // v3.14.0 — o ataque do beneficiário rolou contra a vítima: o
@@ -3004,22 +4338,31 @@ export class ShinobiActor extends Actor {
    * nasceu "—"). Ao criar o combatente, se ele ainda não tem
    * iniciativa e o ator tem a última rolagem lembrada (flag
    * ultimaIniciativa, gravada por rollIniciativa), aplica. Só o
-   * cliente do mestre grava (hook roda em todos); iniciativa já
+   * cliente executor único grava (hook roda em todos); iniciativa já
    * definida nunca é sobrescrita.
    */
   static async aplicarUltimaIniciativaAoCombatente(combatente, combate = combatente?.parent ?? null) {
     try {
-      if (!combatente || combatente.initiative !== null && combatente.initiative !== undefined) return false;
-      if (!globalThis.game?.user?.isGM) return false;
+      // Onda 139: iniciativa NaN/string/boolean (legado/forjado)
+      // não é iniciativa definida — a lembrada vale.
+      if (!combatente || (typeof combatente.initiative === "number"
+        && Number.isFinite(combatente.initiative))) return false;
       const ator = combatente.actor
         ?? globalThis.game?.actors?.get?.(combatente.actorId) ?? null;
+      // Onda 116: quem grava é o cliente executor único (primeiro
+      // mestre ativo; sem mestre, o dono único) — mestre offline, o
+      // combatente nascia sem iniciativa e ninguém reaplicava.
+      if (!ator || !clienteExecutaTurno(ator)) return false;
       const lembrada = ator?.getFlag?.("shinobi-no-sho", "ultimaIniciativa")
         ?? ator?.flags?.["shinobi-no-sho"]?.ultimaIniciativa ?? null;
-      if (lembrada === null || lembrada === undefined || !Number.isFinite(Number(lembrada))) return false;
+      // Onda 116: só número de verdade (boolean/string forjados não
+      // viram iniciativa), preso a faixa; negativa legítima vale.
+      if (typeof lembrada !== "number" || !Number.isFinite(lembrada)) return false;
+      const iniciativa = Math.min(999, Math.max(-999, lembrada));
       if (combate && typeof combate.setInitiative === "function") {
-        await combate.setInitiative(combatente.id, Number(lembrada));
+        await combate.setInitiative(combatente.id, iniciativa);
       } else if (typeof combatente.update === "function") {
-        await combatente.update({ initiative: Number(lembrada) });
+        await combatente.update({ initiative: iniciativa });
       } else return false;
       return true;
     } catch {
@@ -3038,50 +4381,98 @@ export class ShinobiActor extends Actor {
   /** v2.61.0 — Cartão-proposta de dano (HUD incremento 5): rolar ≠
    * aplicar. Botão + ajuste do mestre; flags guardam vítima/estado. */
   static _htmlPropostaDano(vitima, danoFinal, { critico = false, letal = true } = {}) {
+    // Onda 107: card mostra o inteiro que o Aplicar debita (antes
+    // 7.9/Infinity no botão e floor na aplicação); crítico/letal
+    // só booleanos ("false" forjado não sangra).
+    danoFinal = Math.min(9999, Math.max(0, inteiroCombate(danoFinal) ?? 0));
+    critico = critico === true; letal = letal === true || letal === undefined;
     // v2.63.2 — crítico letal com dano 0 ainda aplica (Sangrando);
     // dano 0 sem crítico letal não gera cartão (nada a aplicar).
-    if (!vitima || (!(danoFinal > 0) && !(critico && letal !== false))) return "";
+    if (!vitima || (!(danoFinal > 0) && !(critico && letal))) return "";
     // v3.15.0 — Duro de Matar ofertado só no gatilho detectável
     // (LB p. 75); clicar marca a proposta, Aplicar respeita o teto.
     let botaoDuro = "";
     try {
-      const g = gatilhoDuroDeMatar({
+      // Onda 209: recurso/atributo forjado não cunha oferta e
+      // usadoHoje só boolean true ("false" bloqueava a oferta).
+      const absorcaoDuro = numeroGravado(vitima.system?.recursos?.absorcao?.value);
+      const vitalidadeDuro = numeroGravado(vitima.system?.recursos?.vitalidade?.value);
+      const vigorDuro = numeroGravado(typeof vitima.atributo === "function"
+        ? vitima.atributo("vig") : null);
+      const g = (absorcaoDuro === null || vitalidadeDuro === null
+        || vigorDuro === null) ? { oferecer: false }
+        : gatilhoDuroDeMatar({
         tem: typeof vitima.temAptidao === "function"
           && (vitima.temAptidao("duroDeMatar") || vitima.temTalentoId?.("duroDeMatar")),
         critico, dano: danoFinal,
-        absorcao: vitima.system?.recursos?.absorcao?.value ?? 0,
-        vitalidade: vitima.system?.recursos?.vitalidade?.value ?? 0,
-        vigor: typeof vitima.atributo === "function" ? vitima.atributo("vig") : 0,
-        usadoHoje: !!vitima._flagAptidao?.("duroDeMatarUsado") });
+        absorcao: Math.min(9999, Math.max(0, absorcaoDuro)),
+        vitalidade: Math.min(9999, Math.max(-9999, vitalidadeDuro)),
+        vigor: Math.min(99, Math.max(0, vigorDuro)),
+        usadoHoje: vitima._flagAptidao?.("duroDeMatarUsado") === true });
       if (g.oferecer)
         botaoDuro = ` <button type="button" data-sns-duro-de-matar>Duro de Matar: ficar com ${g.vitalidadeRestante} de Vitalidade (1×/dia, LB p. 75)</button>`;
     } catch { /* oferta é opcional; proposta segue */ }
-    return `<p><button type="button" data-sns-aplicar-dano>Aplicar ${danoFinal} de dano em ${escaparHtmlChat(vitima.name)}</button>${botaoDuro} <label>Ajuste (mestre): <input type="number" data-sns-ajuste-dano aria-label="Ajuste de dano (mestre)" min="0" value="${danoFinal}" style="width:5em"></label></p>`;
+    return `<p><button type="button" data-sns-aplicar-dano>Aplicar ${danoFinal} de dano em ${escaparHtmlChat(vitima.name)}</button>${botaoDuro} <label>Ajuste (mestre): <input type="number" inputmode="numeric" data-sns-ajuste-dano aria-label="Ajuste de dano (mestre)" min="0" value="${danoFinal}" style="width:5em"></label></p>`;
   }
   static _propostaDano(vitima, danoFinal, { critico = false, letal = true, encerrarIndefeso = false } = {}) {
-    if (!vitima || (!(danoFinal > 0) && !(critico && letal !== false))) return null;
+    danoFinal = Math.min(9999, Math.max(0, inteiroCombate(danoFinal) ?? 0));
+    critico = critico === true; letal = letal === true || letal === undefined;
+    if (!vitima || (!(danoFinal > 0) && !(critico && letal))) return null;
     // vitimaUuid: token não-vinculado é ator sintético — aplicar no
     // ator base não atualizava o HUD do token (bug 11).
     // v3.18.0 — payload v1 + histórico tipado, sem HTML anexado.
-    return novoPayloadChat("dano", { vitimaId: vitima.id, vitimaUuid: vitima.uuid ?? "", vitimaNome: vitima.name, danoFinal, critico: !!critico, letal: letal !== false, encerrarIndefeso: !!encerrarIndefeso, estado: "pendente", snapshot: null, resultado: null });
+    return novoPayloadChat("dano", { vitimaId: vitima.id, vitimaUuid: vitima.uuid ?? "", vitimaNome: vitima.name, danoFinal, critico, letal, encerrarIndefeso: encerrarIndefeso === true, estado: "pendente", snapshot: null, resultado: null });
   }
   /** v2.64.0 — Resolve ator pela referência preservada: uuid do
    * token sintético primeiro (dano/condição caem no token, não no
    * template base — causa-raiz do HUD sem atualizar), id de reserva. */
   static _atorPorReferencia(uuid, id) {
-    const porUuid = uuid && typeof globalThis.fromUuidSync === "function"
-      ? globalThis.fromUuidSync(uuid) : null;
-    return porUuid?.actor ?? porUuid ?? game.actors?.get(id) ?? null;
+    // Onda 113 — uuid×id divergentes ou documento que não é ator
+    // (item/token sem ator) não resolve: flag forjada redirecionava
+    // dano/efeito p/ ator diferente do declarado no card. Token
+    // sintético resolve p/ o ator do token (id = ator base).
+    const TIPOS_ATOR = ["shinobi", "npc", "invocacao", "marionete"];
+    const valido = (ator) => {
+      if (!ator || typeof ator !== "object") return null;
+      if (ator.documentName && ator.documentName !== "Actor") return null;
+      if (ator.type && !TIPOS_ATOR.includes(ator.type)) return null;
+      if (id && ator.id !== id) return null;
+      return ator;
+    };
+    if (uuid && typeof uuid !== "string") return null;
+    if (uuid && typeof globalThis.fromUuidSync === "function") {
+      const porUuid = globalThis.fromUuidSync(uuid);
+      const resolvido = valido(porUuid?.actor ?? porUuid);
+      if (resolvido) return resolvido;
+      if (porUuid) return null;
+      // Uuid não resolve (apagado): só cai p/ o id se o próprio
+      // uuid declara esse ator (token apagado → ator base); uuid
+      // de outro ator/item nunca redireciona p/ o id da flag.
+      const segmento = /(?:^|\.)Actor\.([A-Za-z0-9_-]+)(?:\.|$)/.exec(uuid)?.[1];
+      if (!id || segmento !== id) return null;
+    }
+    return valido(game.actors?.get(id) ?? null);
   }
   static _vitimaProposta(p) {
     return ShinobiActor._atorPorReferencia(p?.vitimaUuid, p?.vitimaId);
   }
   /** v2.83.0 — Nomes dos alvos marcados com T (sem repetir ator). */
   _nomesAlvosMarcados() {
+    // Onda 239: dedupe por ator (homônimos distintos contam),
+    // targets não-iterável não lança, teto de nome/quantidade.
     const vistos = new Set(); const nomes = [];
-    for (const t of [...(globalThis.game?.user?.targets ?? [])]) {
-      const ator = t?.actor ?? t; const nome = ator?.name ?? t?.name ?? "";
-      if (nome && !vistos.has(nome)) { vistos.add(nome); nomes.push(nome); }
+    const alvos = globalThis.game?.user?.targets;
+    const lista = alvos && typeof alvos[Symbol.iterator] === "function"
+      ? [...alvos] : [];
+    for (const t of lista) {
+      const ator = t?.actor ?? t;
+      const nome = (typeof ator?.name === "string" ? ator.name
+        : typeof t?.name === "string" ? t.name : "").trim().slice(0, 80);
+      const chave = ator?.uuid ?? ator?.id ?? ator;
+      if (nome && !vistos.has(chave)) {
+        vistos.add(chave); nomes.push(nome);
+        if (nomes.length >= 20) break;
+      }
     }
     return nomes;
   }
@@ -3089,30 +4480,147 @@ export class ShinobiActor extends Actor {
    * forma do rótulo ("Golpear (Juuken…)" → Juuken); técnica/poder sem
    * arma mostra o poder/rótulo — nunca vazio. */
   _armaDoAtaque(preparo, label = "", poderNome = "") {
-    if (preparo?.armaNome) return preparo.armaNome;
-    if (preparo?.ehDesarmado) {
-      const forma = /\(([^)]+)\)/.exec(label ?? "")?.[1]?.trim();
+    // Onda 194: nome de arma/rótulo/poder só string.
+    if (typeof preparo?.armaNome === "string" && preparo.armaNome.trim())
+      return preparo.armaNome.trim().slice(0, 200); // onda 239
+    if (preparo?.ehDesarmado === true) {
+      const forma = /\(([^)]+)\)/.exec(textoAtaque(label))?.[1]?.trim();
       return forma && !/^desarmado$/i.test(forma) ? forma : "Ataque Desarmado";
     }
-    return poderNome || label || preparo?.nomeHab || "—";
+    return textoAtaque(poderNome, 200).trim()
+      || textoAtaque(label, 200).trim()
+      || textoAtaque(preparo?.nomeHab, 200).trim() || "—"; // onda 239
   }
   /** v2.83.0 — Alvos do fluxo: grupo multi-alvo lista todos. */
   static _alvosDoFluxo(fluxo, defensor) {
-    const nomes = fluxo?.grupoArea?.defensorNomes;
-    return Array.isArray(nomes) && nomes.length ? nomes : (defensor?.name ? [defensor.name] : []);
+    const nomes = Array.isArray(fluxo?.grupoArea?.defensorNomes)
+      ? fluxo.grupoArea.defensorNomes.filter((n) => typeof n === "string" && n)
+      : [];
+    return nomes.length ? nomes
+      : (typeof defensor?.name === "string" && defensor.name ? [defensor.name] : []);
   }
   static _linhaContaDano(dano) {
-    const fixo = dano.danoFixoEfetivo ? ` + ${dano.danoFixoEfetivo} fixo` : "";
-    return `Dano base ${dano.danoBaseEfetivo} × ${dano.grauTexto}${fixo} = <strong>${dano.danoFinal}</strong> de dano`;
+    // Onda 194: conta montada das flags não injeta HTML no card.
+    dano = dano && typeof dano === "object" ? dano : {};
+    const faixa = (v) => Math.min(9999, Math.max(0, inteiroCombate(v) ?? 0));
+    const fixoValor = faixa(dano.danoFixoEfetivo);
+    const fixo = fixoValor ? ` + ${fixoValor} fixo` : "";
+    return `Dano base ${faixa(dano.danoBaseEfetivo)} × ${escaparHtmlChat(textoAtaque(dano.grauTexto, 200))}${fixo} = <strong>${faixa(dano.danoFinal)}</strong> de dano`;
   }
 
   /** Aplica a proposta do cartão: Absorção→Vitalidade (sofrerDano),
    * Sangrando +1 no crítico letal (LB p. 258), snapshot p/ desfazer.
    * Gate dono da vítima/mestre; idempotente pelo estado nas flags. */
   static _travasChat = new Set();
+  /** Onda 39 — trava concorrente por ator+grupo: modo/sentido/
+   * Kawarimi leem snapshot da flag inteira e cobram antes de gravar;
+   * clique duplo cobrava 2× e grupos iguais se sobrescreviam.
+   * Onda 58 — a trava guarda a promessa de liberação: quem grava
+   * modos por fora (_gravarModos mutador) espera o dono da trava
+   * "modos" terminar e relê, em vez de atropelar o snapshot dele.
+   * O dono grava objeto direto, sem fila; mutador NUNCA é chamado
+   * de dentro da trava (deadlock) — ativar/desativar interno usa
+   * objeto, todo o resto usa mutador fora da trava. */
+  static _travasAtor = new Map();
+  static _filasGravarModos = new Map();
+  static _filasTurno = new Map();
+  static _filasCondicao = new Map();
+  async _comTravaAtor(grupo, fn) {
+    const chave = `${this.uuid ?? this.id}:${grupo}`;
+    if (ShinobiActor._travasAtor.has(chave))
+      return { ok: false, motivo: "Aguarde a ação anterior terminar." };
+    // Onda 58 — ativar/desativar modo espera a fila de gravação de
+    // modos drenar antes do snapshot (gravação em voo do turno/HUD
+    // não pode pousar depois e apagar o modo recém-ativado).
+    if (grupo === "modos")
+      await (ShinobiActor._filasGravarModos.get(chave) ?? Promise.resolve()).catch(() => {});
+    if (ShinobiActor._travasAtor.has(chave))
+      return { ok: false, motivo: "Aguarde a ação anterior terminar." };
+    let liberar;
+    const liberacao = new Promise((r) => { liberar = r; });
+    ShinobiActor._travasAtor.set(chave, { liberacao });
+    try { return await fn(); }
+    finally {
+      ShinobiActor._travasAtor.delete(chave);
+      liberar();
+    }
+  }
+  /** Onda 67 — trava "economia" de TODOS os atores envolvidos
+   * (recompensa/desfazer mexem no ryos de vários): ordem estável
+   * por uuid/id, recusa se algum estiver ocupado, libera tudo no
+   * fim. Sem isto, comprar/vender de um participante no meio da
+   * recompensa/desfazer perdia update (snapshot velho). */
+  static async _comTravasEconomia(atores, fn) {
+    const unicos = [...new Map((atores ?? []).filter(Boolean)
+      .map((a) => [a.uuid ?? a.id, a])).values()]
+      .sort((a, b) => String(a.uuid ?? a.id).localeCompare(String(b.uuid ?? b.id)));
+    const chaves = unicos.map((a) => `${a.uuid ?? a.id}:economia`);
+    if (chaves.some((c) => ShinobiActor._travasAtor.has(c)))
+      return { ok: false, motivo: "Aguarde a ação anterior terminar." };
+    const liberadores = chaves.map((chave) => {
+      let liberar;
+      const liberacao = new Promise((r) => { liberar = r; });
+      ShinobiActor._travasAtor.set(chave, { liberacao });
+      return () => { ShinobiActor._travasAtor.delete(chave); liberar(); };
+    });
+    try { return await fn(); }
+    finally { for (const liberar of liberadores) liberar(); }
+  }
+  /** Onda 58 — serializa o início de turno por ator (fila, não
+   * recusa): rodada, efeitos de turno, manutenção do Shunjutsu e
+   * reset de cena do mesmo ator nunca se intercalam, venham do
+   * hook do main ou de chamada direta. */
+  _serializarTurno(fn) {
+    const chave = `${this.uuid ?? this.id}:turno`;
+    const anterior = ShinobiActor._filasTurno.get(chave) ?? Promise.resolve();
+    const tarefa = anterior.then(fn);
+    const guardada = tarefa.catch(() => {});
+    ShinobiActor._filasTurno.set(chave, guardada);
+    // Onda 132 — entrada assentada sai do Map (idem claim/recurso):
+    // sem isto a promessa+closure retinha o ator p/ sempre.
+    guardada.then(() => {
+      if (ShinobiActor._filasTurno.get(chave) === guardada)
+        ShinobiActor._filasTurno.delete(chave);
+    });
+    return tarefa;
+  }
+  /** Onda 155 — serializa aplicar/remover/marcar/expirar/ancorar
+   * condição por ator: concorrente lia "sem AE" dos dois lados e
+   * duplicava a condição (create resolve depois no Foundry).
+   * Recursão interna usa as versões *Interno (sem reentrar). */
+  _serializarCondicao(fn) {
+    const chave = `${this.uuid ?? this.id}:condicao`;
+    const anterior = ShinobiActor._filasCondicao.get(chave) ?? Promise.resolve();
+    const tarefa = anterior.then(fn);
+    const guardada = tarefa.catch(() => {});
+    ShinobiActor._filasCondicao.set(chave, guardada);
+    guardada.then(() => {
+      if (ShinobiActor._filasCondicao.get(chave) === guardada)
+        ShinobiActor._filasCondicao.delete(chave);
+    });
+    return tarefa;
+  }
   /** v2.87.0 — Trava anti clique-duplo por mensagem+ação. */
+  // Onda 101: mensagem sem id (stub/macro) ganha identidade por
+  // objeto — chave ""/"sem-msg" colidia cartões distintos na trava
+  // e no claim (um bloqueava/desfazia pelo outro).
+  static _idsMsgSemId = new WeakMap();
+  static _contadorMsgSemId = 0;
+  static _identidadeMsg(msg) {
+    // Onda 161: id/uuid só string não-vazia — objeto/número
+    // forjado colidia na chave com o id real ("mx"/123 × "123").
+    if (typeof msg?.id === "string" && msg.id) return msg.id;
+    if (typeof msg?.uuid === "string" && msg.uuid) return msg.uuid;
+    if (msg && (typeof msg === "object" || typeof msg === "function")) {
+      if (!ShinobiActor._idsMsgSemId.has(msg))
+        ShinobiActor._idsMsgSemId.set(msg,
+          `sem-msg-${++ShinobiActor._contadorMsgSemId}`);
+      return ShinobiActor._idsMsgSemId.get(msg);
+    }
+    return "sem-msg";
+  }
   static async _comTravaChat(msg, acao, fn) {
-    const chave = `${msg?.id ?? msg?.uuid ?? ""}:${acao}`;
+    const chave = `${ShinobiActor._identidadeMsg(msg)}:${acao}`;
     if (ShinobiActor._travasChat.has(chave)) return null;
     ShinobiActor._travasChat.add(chave);
     try { return await fn(); } finally { ShinobiActor._travasChat.delete(chave); }
@@ -3122,26 +4630,71 @@ export class ShinobiActor extends Actor {
    * claim na mensagem falharia por permissão). Antes de gasto/rolagem;
    * update que lança = não executa. Expira em 2 min (reivindicarTransacao). */
   static _chaveClaimChat(msg, acao) {
-    return `${msg?.id ?? msg?.uuid ?? "sem-msg"}:${acao}`.replace(/[^A-Za-z0-9_-]/g, "_");
+    return `${ShinobiActor._identidadeMsg(msg)}:${acao}`.replace(/[^A-Za-z0-9_-]/g, "_");
   }
   static _claimChatAtor(ator, msg, acao) {
     return ator?.flags?.["shinobi-no-sho"]?.claimsChat?.[ShinobiActor._chaveClaimChat(msg, acao)] ?? null;
   }
-  static async _gravarClaimChatAtor(ator, msg, acao, claim) {
+  /** Onda 64 — mutex por chave de claim neste cliente: ler estado
+   * → gravar claim é seção crítica; sem serializar, dois cliques/
+   * queries concorrentes liam "aberto" e os dois reivindicavam.
+   * Fila (não recusa): o segundo relê o estado já gravado e barra. */
+  static _filasClaimChat = new Map();
+  static _serializarClaimChat(chaveFila, fn) {
+    const anterior = ShinobiActor._filasClaimChat.get(chaveFila) ?? Promise.resolve();
+    const tarefa = anterior.then(fn);
+    const guardada = tarefa.catch(() => {});
+    ShinobiActor._filasClaimChat.set(chaveFila, guardada);
+    guardada.then(() => {
+      if (ShinobiActor._filasClaimChat.get(chaveFila) === guardada)
+        ShinobiActor._filasClaimChat.delete(chaveFila);
+    });
+    return tarefa;
+  }
+  static _chaveFilaClaimAtor(ator, msg, acao) {
+    return `${ator?.uuid ?? ator?.id ?? "?"}:${ShinobiActor._chaveClaimChat(msg, acao)}`;
+  }
+  /** Onda 74: progresso só grava com o token esperado ainda vigente
+   * (conferido dentro da fila serializada) — claim expirado/trocado
+   * não recebe progresso de quem perdeu a trava. */
+  static async _gravarClaimChatAtor(ator, msg, acao, claim, { tokenEsperado } = {}) {
+    return ShinobiActor._serializarClaimChat(
+      ShinobiActor._chaveFilaClaimAtor(ator, msg, acao), () => {
+        if (tokenEsperado !== undefined
+          && (ShinobiActor._claimChatAtor(ator, msg, acao)?.token ?? null)
+            !== tokenEsperado) return false;
+        return ShinobiActor._gravarClaimChatAtorInterno(ator, msg, acao, claim);
+      });
+  }
+  static async _gravarClaimChatAtorInterno(ator, msg, acao, claim) {
     const chave = ShinobiActor._chaveClaimChat(msg, acao);
     // v3.10.0 — poda: claim com mais de 30 dias sai ao gravar outro
     // (o cartão correspondente já não é clicável na prática; sem
     // claimEm conhecido, mantém — não apaga o que não sabe datar).
     const limitePoda = Date.now() - 30 * 24 * 60 * 60 * 1000;
     const podadas = Object.entries(ator.flags?.["shinobi-no-sho"]?.claimsChat ?? {})
-      .filter(([k, c]) => k !== chave && Number.isFinite(c?.claimEm) && c.claimEm < limitePoda)
+      // Onda 212: só chave no padrão gerado (_chaveClaimChat) poda
+      // via path — chave forjada com ponto viraria deleção
+      // aninhada de campo de outro claim no update do Foundry.
+      .filter(([k, c]) => k !== chave && /^[A-Za-z0-9_-]+$/.test(k)
+        && !["__proto__", "constructor", "prototype"].includes(k)
+        && Number.isFinite(c?.claimEm) && c.claimEm < limitePoda)
       .map(([k]) => k);
     if (typeof ator?.update === "function") {
       const update = { [`flags.shinobi-no-sho.claimsChat.${chave}`]: claim };
       for (const k of podadas) update[`flags.shinobi-no-sho.claimsChat.-=${k}`] = null;
       await ator.update(update);
-      const tokenRelido = ator.flags?.["shinobi-no-sho"]?.claimsChat?.[chave]?.token ?? null;
-      if (claim?.token && tokenRelido && tokenRelido !== claim.token) return false;
+      // Onda 64 — relida honesta: o documento relido decide. Update
+      // que resolve sem aplicar (outro cliente ganhou/permissão) NÃO
+      // fabrica claim local por cima do estado real.
+      const relido = ator.flags?.["shinobi-no-sho"]?.claimsChat?.[chave] ?? null;
+      // Onda 101: relida de TODOS os campos gravados — progresso/
+      // anúncio perdido com mesmo estado/token fingia gravado e o
+      // retry revertia/repagava o que já tinha sido feito.
+      if (!relido || Object.entries(claim ?? {}).some(([k, v]) =>
+        JSON.stringify(relido[k] ?? null) !== JSON.stringify(v ?? null)))
+        return false;
+      return true;
     }
     const claims = { ...(ator.flags?.["shinobi-no-sho"]?.claimsChat ?? {}), [chave]: claim };
     for (const k of podadas) delete claims[k];
@@ -3149,30 +4702,307 @@ export class ShinobiActor extends Actor {
       claimsChat: claims } };
     return true;
   }
-  static async _reivindicarChatAtor(ator, msg, acao, estadoEsperado = "aberto") {
+  static async _reivindicarChatAtor(ator, msg, acao, estadoEsperado = "aberto", { usuarioId = null } = {}) {
     if (!ator) return null;
-    const atual = ShinobiActor._claimChatAtor(ator, msg, acao) ?? { estado: estadoEsperado };
-    const token = `${globalThis.game?.user?.id ?? "local"}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
-    const claim = reivindicarTransacao(atual, estadoEsperado, "processando", token);
-    if (!claim.ok) return null;
-    try {
-      const gravou = await ShinobiActor._gravarClaimChatAtor(ator, msg, acao, claim.transacao);
-      if (gravou === false) return null;
-    } catch {
-      ui.notifications?.warn("Não foi possível gravar a trava desta ação — nada foi gasto nem rolado. Peça ao mestre para clicar.");
-      return null;
-    }
-    return claim.transacao;
+    return ShinobiActor._serializarClaimChat(
+      ShinobiActor._chaveFilaClaimAtor(ator, msg, acao), async () => {
+        // Onda 141: sem pré-reset de claimEm futuro — ele ignorava
+        // o estadoAnterior e aplicar roubava o claim do desfazer
+        // (e vice-versa); reivindicarTransacao já expira futuro
+        // além da tolerância só p/ o mesmo estadoAnterior.
+        const atual = ShinobiActor._claimChatAtor(ator, msg, acao) ?? { estado: estadoEsperado };
+        const dono = String(usuarioId ?? globalThis.game?.user?.id ?? "local")
+          .replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 64) || "local";
+        const token = `${dono}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+        const claim = reivindicarTransacao(atual, estadoEsperado, "processando", token);
+        if (!claim.ok) return null;
+        try {
+          const gravou = await ShinobiActor._gravarClaimChatAtorInterno(ator, msg, acao, claim.transacao);
+          if (gravou === false) return null;
+        } catch {
+          ui.notifications?.warn("Não foi possível gravar a trava desta ação — nada foi gasto nem rolado. Peça ao mestre para clicar.");
+          return null;
+        }
+        return claim.transacao;
+      });
   }
   static async _concluirClaimChatAtor(ator, msg, acao, estadoFinal, claim = null) {
-    const final = { ...(claim ?? ShinobiActor._claimChatAtor(ator, msg, acao) ?? {}), estado: estadoFinal, token: null };
-    try { await ShinobiActor._gravarClaimChatAtor(ator, msg, acao, final); return true; }
-    catch { ui.notifications?.warn("Ação resolvida, mas a trava não pôde ser fechada; confira antes de clicar de novo."); return false; }
+    return ShinobiActor._serializarClaimChat(
+      ShinobiActor._chaveFilaClaimAtor(ator, msg, acao), async () => {
+        const atual = ShinobiActor._claimChatAtor(ator, msg, acao);
+        // Token velho/ausente (claim expirou e outro reivindicou)
+        // não fecha o novo; sem claim, nada fecha (onda 101).
+        // Onda 120: estado também confere — claim anunciado token
+        // null fechado 2× (desfazer anúncio concorrente) reembolsava
+        // 2×, pois token null casava com o já desfeito.
+        if (!claim || claim.estado !== atual?.estado
+          || (claim.token ?? null) !== (atual?.token ?? null)) return false;
+        const final = { ...(claim ?? atual ?? {}),
+          ...(atual?.progresso && !claim?.progresso ? { progresso: atual.progresso } : {}),
+          estado: estadoFinal, token: null };
+        delete final.canonicoLocal; delete final.canonicoRelacao;
+        try {
+          const gravou = await ShinobiActor._gravarClaimChatAtorInterno(ator, msg, acao, final);
+          if (gravou === false) throw new Error("claim não relido");
+          return true;
+        } catch { ui.notifications?.warn("Ação resolvida, mas a trava não pôde ser fechada; confira antes de clicar de novo."); return false; }
+      });
   }
   static async _liberarClaimChatAtor(ator, msg, acao, estadoEsperado = "aberto", claim = null) {
-    const liberado = { ...(claim ?? {}), estado: estadoEsperado, token: null };
-    try { await ShinobiActor._gravarClaimChatAtor(ator, msg, acao, liberado); }
-    catch { ui.notifications?.warn("Não foi possível liberar a trava; ela expira em 2 minutos ou o mestre resolve."); }
+    return ShinobiActor._serializarClaimChat(
+      ShinobiActor._chaveFilaClaimAtor(ator, msg, acao), async () => {
+        const atual = ShinobiActor._claimChatAtor(ator, msg, acao);
+        if (!claim || claim.estado !== atual?.estado
+          || (claim.token ?? null) !== (atual?.token ?? null)) return false;
+        const liberado = { ...(claim ?? atual ?? {}),
+          ...(atual?.progresso && !claim?.progresso ? { progresso: atual.progresso } : {}),
+          estado: estadoEsperado, token: null };
+        delete liberado.canonicoLocal; delete liberado.canonicoRelacao;
+        try {
+          const gravou = await ShinobiActor._gravarClaimChatAtorInterno(ator, msg, acao, liberado);
+          if (gravou === false) throw new Error("claim não relido");
+          return true;
+        } catch { ui.notifications?.warn("Não foi possível liberar a trava; ela expira em 2 minutos ou o mestre resolve."); return false; }
+      });
+  }
+  /** Onda54 P1: claim canônico (defensor/atacante) serializado pelo
+   * mestre via Query quando quem clica não controla o ator canônico;
+   * ator variável duplicava defesa/grupo entre clientes. */
+  static async _queryClaimCanonico(dados) {
+    const gm = [...(globalThis.game?.users?.values?.()
+      ?? globalThis.game?.users ?? [])].find((u) => u?.active && u.isGM && u.id !== globalThis.game?.user?.id);
+    if (!gm?.query) { ui.notifications?.warn("Sem mestre ativo para travar esta defesa — nada gasto. Peça ao mestre para clicar."); return null; }
+    try { return await gm.query("shinobi-claim-canonico", dados); }
+    catch { ui.notifications?.warn("Não foi possível travar esta defesa com o mestre — nada gasto."); return null; }
+  }
+  static async _reivindicarCanonicoChat(ator, msg, acao, relacao = null) {
+    if (!ator) return null;
+    if (ShinobiActor.usuarioPodeControlarAtor(ator)) {
+      const c = await ShinobiActor._reivindicarChatAtor(ator, msg, acao);
+      return c ? { ...c, canonicoLocal: true, canonicoRelacao: relacao } : null;
+    }
+    const r = await ShinobiActor._queryClaimCanonico({ operacao: "reivindicar",
+      atorUuid: ator.uuid, atorId: ator.id, msgId: msg?.id ?? msg?.uuid, acao, relacao });
+    return r?.claim ? { ...r.claim, canonicoLocal: false, canonicoRelacao: relacao } : null;
+  }
+  static async _fecharCanonicoChat(ator, msg, acao, estado, claim) {
+    if (!claim) return false;
+    if (claim.canonicoLocal) return estado === "aberto"
+      ? ShinobiActor._liberarClaimChatAtor(ator, msg, acao, "aberto", claim)
+      : ShinobiActor._concluirClaimChatAtor(ator, msg, acao, estado, claim);
+    const r = await ShinobiActor._queryClaimCanonico({ operacao: "fechar",
+      atorUuid: ator.uuid, atorId: ator.id, msgId: msg?.id ?? msg?.uuid, acao, estado,
+      relacao: claim.canonicoRelacao ?? null,
+      claim: { estado: claim.estado, estadoAnterior: claim.estadoAnterior,
+        claimEm: claim.claimEm, token: claim.token,
+        // Onda 74: prova do anúncio viaja p/ o claim do defensor
+        // (mestre saneia por whitelist ao fechar "anunciado").
+        ...(claim.anuncio ? { anuncio: claim.anuncio } : {}) } });
+    return !!r?.ok;
+  }
+  /** Onda 64 — ator canônico de Query: uuid E id conferem com o
+   * documento resolvido e o tipo é de ator do sistema (uuid de um
+   * com id de outro, ou documento qualquer, não reivindica). */
+  static _atorCanonicoValido(uuid, id) {
+    if (typeof uuid !== "string" || typeof id !== "string"
+      || !uuid || uuid.length > 200 || !/^[A-Za-z0-9_-]{1,64}$/.test(id)) return null;
+    const ator = ShinobiActor._atorPorReferencia(uuid, id);
+    if (!ator || ator.id !== id || ator.uuid !== uuid) return null;
+    if (!["shinobi", "npc", "invocacao", "marionete"].includes(ator.type)) return null;
+    return ator;
+  }
+  /** Onda 64 — validação completa da Query no cliente do mestre:
+   * usuário requisitante real, mensagem/fluxo reais, ator canônico
+   * na relação certa (defensor do prompt p/ defesa de aliado;
+   * atacante do grupo completo p/ grupo) e requisitante dono do
+   * aliado/defensor que dispara. Sem isso, qualquer usuário
+   * travava/fechava claim alheio pelo mestre. */
+  static _validarQueryClaimCanonico(dados, user) {
+    const nao = { ok: false };
+    if (!globalThis.game?.user?.isGM) return nao;
+    if (!dados || typeof dados !== "object" || Array.isArray(dados)) return nao;
+    if (!user || typeof user.id !== "string" || user.active === false) return nao;
+    const usuarios = globalThis.game?.users;
+    const registrado = usuarios?.get?.(user.id)
+      ?? [...(usuarios?.values?.() ?? usuarios ?? [])].find((u) => u?.id === user.id);
+    if (!registrado || registrado.active === false) return nao;
+    if (!["reivindicar", "fechar", "progresso"].includes(dados.operacao)) return nao;
+    // Onda 70: progresso só do grupo (retry idempotente).
+    if (dados.operacao === "progresso" && dados.acao !== "grupoArea") return nao;
+    if (!["defesaPrompt", "grupoArea"].includes(dados.acao)) return nao;
+    if (typeof dados.msgId !== "string"
+      || !/^[A-Za-z0-9_-]{1,64}$/.test(dados.msgId)) return nao;
+    const estados = dados.acao === "grupoArea"
+      ? ["aberto", "resolvido"] : ["aberto", "anunciado", "resolvido"];
+    if (dados.operacao === "fechar" && !estados.includes(dados.estado)) return nao;
+    const ator = ShinobiActor._atorCanonicoValido(dados.atorUuid, dados.atorId);
+    if (!ator) return nao;
+    const mensagens = globalThis.game?.messages;
+    const msgPorId = (id) => mensagens?.get?.(id)
+      ?? [...(mensagens?.values?.() ?? mensagens ?? [])].find((m) => m?.id === id) ?? null;
+    const fluxoDe = (m) => {
+      const f = m?.flags?.["shinobi-no-sho"];
+      return f?.tipo === "fluxo-defesa" && f.fluxo && typeof f.fluxo === "object"
+        ? f.fluxo : null;
+    };
+    const autorOk = (m, atacante, defensor) => {
+      const autor = m?.author
+        ?? (m?.user ? globalThis.game?.users?.get?.(m.user) : null);
+      return !!autor && conferirAutorCard({ autor, atacante, defensor }).ok;
+    };
+    const rel = dados.relacao;
+    if (!rel || typeof rel !== "object" || Array.isArray(rel)) return nao;
+    if (dados.acao === "defesaPrompt") {
+      if (rel.tipo !== "aliado") return nao;
+      const msg = msgPorId(dados.msgId);
+      const fluxo = fluxoDe(msg);
+      if (!msg || !fluxo) return nao;
+      if (dados.operacao === "reivindicar" && (fluxo.resolvido || fluxo.anuncio)) return nao;
+      const defensor = ShinobiActor._atorCanonicoValido(fluxo.defensorUuid, fluxo.defensorId);
+      const atacante = ShinobiActor._atorCanonicoValido(fluxo.atacanteUuid, fluxo.atacanteId);
+      if (!defensor || !atacante || defensor.id !== ator.id
+        || defensor.uuid !== ator.uuid) return nao;
+      if (!autorOk(msg, atacante, defensor)) return nao;
+      const aliado = ShinobiActor._atorCanonicoValido(rel.aliadoUuid, rel.aliadoId);
+      if (!aliado || aliado.id === defensor.id || aliado.id === atacante.id) return nao;
+      if (!ShinobiActor.usuarioPodeControlarAtor(aliado, registrado)) return nao;
+      if (!["barreira", "repelir", "ajudarAliado"].includes(rel.escolha)) return nao;
+      // Cena/validação só p/ reivindicar: fechar é preso pelo
+      // token do requisitante; aliado que ficou indefeso ou saiu
+      // da cena no meio não pode prender o claim processando.
+      if (dados.operacao === "reivindicar") {
+        const aliados = typeof defensor.aliadosNaCena === "function"
+          ? defensor.aliadosNaCena([defensor.id, atacante.id]) : [];
+        if (!aliados.some((a) => a?.id === aliado.id && a?.uuid === aliado.uuid)) return nao;
+        if (typeof aliado.validarDefesaAliada !== "function"
+          || !aliado.validarDefesaAliada(atacante, rel.escolha, { alvo: defensor }).valida)
+          return nao;
+      }
+      return { ok: true, ator, msg: { id: dados.msgId } };
+    }
+    // grupoArea: msgId é o id do grupo; o disparo é um prompt dele.
+    if (rel.tipo !== "grupo" || typeof rel.msgDisparoId !== "string"
+      || !/^[A-Za-z0-9_-]{1,64}$/.test(rel.msgDisparoId)) return nao;
+    const disparo = msgPorId(rel.msgDisparoId);
+    const fluxoDisparo = fluxoDe(disparo);
+    const grupo = fluxoDisparo?.grupoArea;
+    if (!disparo || !fluxoDisparo || !grupo || grupo.id !== dados.msgId) return nao;
+    const atacante = ShinobiActor._atorCanonicoValido(
+      fluxoDisparo.atacanteUuid, fluxoDisparo.atacanteId);
+    if (!atacante || atacante.id !== ator.id || atacante.uuid !== ator.uuid) return nao;
+    const defensorDisparo = ShinobiActor._atorCanonicoValido(
+      fluxoDisparo.defensorUuid, fluxoDisparo.defensorId);
+    if (!defensorDisparo || !autorOk(disparo, atacante, defensorDisparo)) return nao;
+    if (!Array.isArray(grupo.defensorIds)
+      || !grupo.defensorIds.includes(defensorDisparo.id)) return nao;
+    const prompts = ShinobiActor._mensagensDoGrupo(dados.msgId, disparo);
+    if (!prompts.length || !prompts.some((m) => m.id === disparo.id)) return nao;
+    for (const m of prompts) {
+      const fluxo = fluxoDe(m);
+      if (!fluxo || fluxo.grupoArea?.id !== dados.msgId || !fluxo.anuncio) return nao;
+      const atk = ShinobiActor._atorCanonicoValido(fluxo.atacanteUuid, fluxo.atacanteId);
+      const def = ShinobiActor._atorCanonicoValido(fluxo.defensorUuid, fluxo.defensorId);
+      if (!atk || atk.id !== atacante.id || !def
+        || !grupo.defensorIds.includes(def.id)) return nao;
+    }
+    // Onda 74: reivindicar o grupo exige completude + prova de cada
+    // anúncio (idem caminho local); fechar/progresso seguem presos
+    // ao token cunhado aqui — defesa que mudou no meio não prende.
+    if (dados.operacao === "reivindicar") {
+      if (!ShinobiActor._completudeGrupo(grupo, prompts).ok) return nao;
+      if (prompts.some((m) => !ShinobiActor._validarAnuncioGrupo(m).ok)) return nao;
+    }
+    const anuncio = fluxoDisparo.anuncio;
+    let relacaoOk = ShinobiActor.usuarioPodeControlarAtor(atacante, registrado);
+    if (!relacaoOk && anuncio?.tipo === "propria")
+      relacaoOk = ShinobiActor.usuarioPodeControlarAtor(defensorDisparo, registrado);
+    if (!relacaoOk && anuncio?.tipo === "aliado") {
+      const aliado = ShinobiActor._atorCanonicoValido(anuncio.aliadoUuid, anuncio.aliadoId);
+      relacaoOk = !!aliado && aliado.id !== atacante.id
+        && aliado.id !== defensorDisparo.id
+        && ShinobiActor.usuarioPodeControlarAtor(aliado, registrado);
+    }
+    if (!relacaoOk) return nao;
+    return { ok: true, ator, msg: { id: dados.msgId } };
+  }
+  static async _executarQueryClaimCanonico(dados, { user } = {}) {
+    const v = ShinobiActor._validarQueryClaimCanonico(dados, user);
+    if (!v.ok) return { ok: false };
+    if (dados.operacao === "reivindicar") {
+      const claim = await ShinobiActor._reivindicarChatAtor(
+        v.ator, v.msg, dados.acao, "aberto", { usuarioId: user.id });
+      return claim ? { ok: true, claim } : { ok: false };
+    }
+    // Fechar: só quem reivindicou (token cunhado p/ ele), com o
+    // token exato ainda processando; campos extras não entram.
+    const c = dados.claim;
+    if (!c || typeof c !== "object" || Array.isArray(c)
+      || c.estado !== "processando" || typeof c.token !== "string"
+      || !c.token.startsWith(`${String(user.id).replace(/[^A-Za-z0-9_-]/g, "_").slice(0, 64)}:`)
+      || !Number.isFinite(c.claimEm)) return { ok: false };
+    const claim = { estado: "processando",
+      estadoAnterior: typeof c.estadoAnterior === "string"
+        ? c.estadoAnterior.slice(0, 32) : "aberto",
+      claimEm: c.claimEm, token: c.token.slice(0, 128) };
+    // Onda 70: progresso do grupo (whitelist) preso ao mesmo token;
+    // fechar preserva o progresso gravado (retry após falha).
+    const atual = ShinobiActor._claimChatAtor(v.ator, v.msg, dados.acao);
+    // Onda 197: fechar grava claimEm/estadoAnterior do claim real,
+    // não os do requisitante — claimEm forjado antigo fazia a poda
+    // de 30 dias apagar a prova do anúncio no próximo gravar.
+    if (atual?.token === claim.token) {
+      claim.claimEm = atual.claimEm;
+      claim.estadoAnterior = atual.estadoAnterior;
+    }
+    if (dados.operacao === "progresso") {
+      if (atual?.estado !== "processando" || atual?.token !== claim.token)
+        return { ok: false };
+      const p = dados.progresso ?? {};
+      const ar = p.ataqueRolado;
+      const progresso = { consumido: p.consumido === true, // onda 159
+        // Onda 197 (residual 194): dados só inteiro gravado —
+        // "16"/15.5/true via Query não fotografam rolamento.
+        ataqueRolado: ataqueRoladoSeguro(ar) ? {
+          dados: ar.dados,
+          total: ShinobiActor._numeroFaixaChat(ar.total, -20, 80),
+          critico: ar.critico === true, erroCritico: ar.erroCritico === true,
+          grau: ShinobiActor._numeroFaixaChat(ar.grau, 0, 5) } : null,
+        resolvidos: Array.isArray(p.resolvidos)
+          ? p.resolvidos.filter((i) => typeof i === "string"
+              && /^[A-Za-z0-9_-]{1,160}$/.test(i)).slice(0, 50) : [] };
+      const gravou = await ShinobiActor._gravarClaimChatAtor(
+        v.ator, v.msg, dados.acao, { ...atual, progresso },
+        { tokenEsperado: claim.token });
+      return { ok: gravou !== false };
+    }
+    if (atual?.progresso) claim.progresso = atual.progresso;
+    // Onda 74: prova do anúncio (whitelist) só ao fechar "anunciado"
+    // da defesa de aliado — é ela que a resolução do grupo confere.
+    // Onda 212: anúncio tem de ser o da relação reivindicada
+    // (escolha/aliado validados no reivindicar) — divergente não
+    // fecha com prova de defesa alheia sem pagamento; claim segue
+    // processando p/ fechar aberto/expirar, nunca "anunciado" vazio.
+    if (dados.estado === "anunciado") {
+      const a = c.anuncio;
+      const faixa = (x, min, max) => ShinobiActor._numeroFaixaChat(x, min, max);
+      const rel = dados.relacao ?? {};
+      if (!a || typeof a !== "object" || Array.isArray(a)
+        || a.tipo !== "aliado" || a.escolha !== rel.escolha
+        || a.aliadoId !== rel.aliadoId
+        || (typeof a.aliadoUuid === "string" ? a.aliadoUuid : "")
+          !== (typeof rel.aliadoUuid === "string" ? rel.aliadoUuid : ""))
+        return { ok: false };
+      claim.anuncio = { tipo: "aliado", escolha: a.escolha,
+        aliadoId: a.aliadoId,
+        aliadoUuid: typeof a.aliadoUuid === "string" ? a.aliadoUuid.slice(0, 200) : "",
+        nivel: faixa(a.nivel, 0, 10),
+        ajudarTeste: a.ajudarTeste === "esq" ? "esq" : "lm",
+        gasto: faixa(a.gasto, 0, 999) };
+    }
+    const ok = dados.estado === "aberto"
+      ? await ShinobiActor._liberarClaimChatAtor(v.ator, v.msg, dados.acao, "aberto", claim)
+      : await ShinobiActor._concluirClaimChatAtor(v.ator, v.msg, dados.acao, dados.estado, claim);
+    return { ok: !!ok };
   }
   /**
    * v3.3.0 — Reivindica a proposta ANTES do efeito (claim persistido
@@ -3183,30 +5013,63 @@ export class ShinobiActor extends Actor {
    * instante) — token relido após gravar reduz, não elimina.
    */
   static async _reivindicarPropostaDano(msg, estadoEsperado) {
-    const atual = msg?.flags?.["shinobi-no-sho"]?.propostaDano ?? null;
-    const token = `${globalThis.game?.user?.id ?? "local"}:${Date.now()}:${Math.random().toString(36).slice(2, 8)}`;
-    const claim = reivindicarTransacao(atual, estadoEsperado, "processando", token);
-    if (!claim.ok) return null;
-    try { await msg.update({ "flags.shinobi-no-sho.propostaDano": claim.transacao }); }
-    catch {
-      ui.notifications?.warn("Não foi possível gravar a trava deste cartão — nada foi aplicado. Peça ao mestre ou ao autor do cartão para clicar.");
-      return null;
-    }
-    if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].propostaDano = claim.transacao;
-    const relida = msg.flags?.["shinobi-no-sho"]?.propostaDano;
-    if (relida?.token && relida.token !== token) return null;
-    return claim.transacao;
+    // Onda 64 — mutex por mensagem (ações diferentes do mesmo
+    // cartão têm travas locais diferentes) + relida honesta: sem
+    // fabricar a proposta local, o token relido é o do documento.
+    return ShinobiActor._serializarClaimChat(`proposta:${ShinobiActor._identidadeMsg(msg)}`, async () => {
+      // Onda 141: idem claim do ator — futuro expira em
+      // reivindicarTransacao só p/ o mesmo estadoAnterior.
+      const atual = msg?.flags?.["shinobi-no-sho"]?.propostaDano ?? null;
+      const token = `${globalThis.game?.user?.id ?? "local"}:${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+      const claim = reivindicarTransacao(atual, estadoEsperado, "processando", token);
+      if (!claim.ok) return null;
+      try { await msg.update({ "flags.shinobi-no-sho.propostaDano": claim.transacao }); }
+      catch {
+        ui.notifications?.warn("Não foi possível gravar a trava deste cartão — nada foi aplicado. Peça ao mestre ou ao autor do cartão para clicar.");
+        return null;
+      }
+      const relida = msg.flags?.["shinobi-no-sho"]?.propostaDano;
+      if (relida?.token !== token) return null;
+      return claim.transacao;
+    });
   }
   /** Devolve a proposta ao estado anterior se o efeito falhar. */
   static async _liberarPropostaDano(msg, proposta, estado) {
-    const liberada = { ...proposta, estado, token: null };
-    try { await msg.update({ "flags.shinobi-no-sho.propostaDano": liberada }); }
-    catch { ui.notifications?.warn("Não foi possível liberar a trava deste cartão; ela expira em 2 minutos ou o mestre pode resolver."); }
-    if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].propostaDano = liberada;
+    return ShinobiActor._serializarClaimChat(`proposta:${ShinobiActor._identidadeMsg(msg)}`, async () => {
+      // Só libera a própria reivindicação; proposta de outro
+      // cliente (token diverso) não é sobrescrita localmente.
+      const atual = msg?.flags?.["shinobi-no-sho"]?.propostaDano ?? null;
+      // Onda 101: só libera a própria reivindicação ainda vigente —
+      // proposta já concluída por outro cliente (token null) era
+      // reaberta p/ aplicar/desfazer de novo.
+      if (!proposta?.token || atual?.token !== proposta.token) return false;
+      const liberada = { ...proposta, estado, token: null };
+      try { await msg.update({ "flags.shinobi-no-sho.propostaDano": liberada }); }
+      catch { ui.notifications?.warn("Não foi possível liberar a trava deste cartão; ela expira em 2 minutos ou o mestre pode resolver."); return false; }
+      const relida = msg.flags?.["shinobi-no-sho"]?.propostaDano;
+      return relida?.estado === estado && (relida?.token ?? null) === null;
+    });
   }
   /** v3.18.0 — Anti-card-forjado: autor da mensagem × atacante/
    * defensor declarados (registro.conferirAutorCard; exceção
    * mestre/macro do mestre documentada lá e no README). */
+  /** Valor de flag de chat em faixa sã (card forjado não cunha recurso). */
+  static _numeroFaixaChat(v, min, max) {
+    // Onda 143: bool/array/objeto/"" não viram número (Number([15])
+    // cunhava crítico fotografado; idem finitoOu da onda 124).
+    const n = numeroDecimalChat(v) ?? NaN;
+    // Onda 86/92: inválido cai em 0 preso à faixa (dados 2–16 → 2;
+    // ajuste/precisão inválidos → 0, nunca o mínimo −3/−50).
+    return Number.isFinite(n) ? Math.min(max, Math.max(min, n))
+      : Math.min(max, Math.max(min, 0));
+  }
+  /** Onda 143 — margem de crítico saneada: só número/string
+   * numérica em 13–17; false/[13]/""/true caem no padrão 15, nunca
+   * no 13 que o clamp de _numeroFaixaChat produziria (LB p. 129). */
+  static _criticoMinSeguro(v) {
+    const n = numeroDecimalChat(v);
+    return n === null ? 15 : Math.min(17, Math.max(13, n));
+  }
   static _conferirAutorCard(msg, atacante, defensor) {
     const autor = msg?.author ?? (msg?.user ? game.users?.get?.(msg.user) : null) ?? null;
     const r = conferirAutorCard({ autor, atacante, defensor });
@@ -3219,17 +5082,66 @@ export class ShinobiActor extends Actor {
     const p = f?.propostaDano ?? null;
     if (!p) return null;
     const expirado = p.estado === "processando" && p.estadoAnterior === "pendente"
-      && Number.isFinite(p.claimEm) && Date.now() - p.claimEm > 120000;
+      && (!Number.isFinite(p.claimEm) || p.claimEm > Date.now() + 120000
+        || Date.now() - p.claimEm > 120000);
     if (p.estado !== "pendente" && !expirado) { ui.notifications?.warn("Este dano já foi aplicado (ou desfeito) — nada debitado de novo."); return null; }
     const vitima = ShinobiActor._vitimaProposta(p);
     if (!vitima) { ui.notifications?.warn("Aplicar dano: vítima não encontrada."); return null; }
     if (!ShinobiActor._gateBotaoChat(vitima, `aplicar o dano em ${vitima.name}`)) return null;
     if (!ShinobiActor._conferirAutorCard(msg, ShinobiActor._atorPorReferencia(f.atacanteUuid, f.atacanteId), vitima)) return null;
-    let valor = Number(p.danoFinal) || 0;
-    if (ajuste !== null && ajuste !== undefined && Number(ajuste) !== valor) {
+    let valor = Math.floor(ShinobiActor._numeroFaixaChat(p.danoFinal, 0, 9999));
+    // Onda 80: campo vazio/null/não-numérico = sem ajuste (valor do
+    // cartão), nunca 0; ajuste do mestre na mesma faixa do dano.
+    // Onda 120: só número/string numérica (DOM) é ajuste — boolean/
+    // array/objeto de macro forjada não cunha valor (Number(true)=1).
+    const ajusteVazio = numeroDecimalChat(ajuste) === null; // onda 161
+    // Onda 113 — flag × conteúdo: autor edita a flag da própria
+    // mensagem depois do card (botão exibe 7, flag debita 9999).
+    // Divergência recusa; mestre só aplica pelo ajuste explícito
+    // dele, nunca pelo valor adulterado da flag.
+    const botaoExibido = /data-sns-aplicar-dano>Aplicar (\d+) de dano em ([\s\S]*?)<\/button>/.exec(String(msg.content ?? "")); // onda 161: nome antes do botão não confunde
+    const exibido = botaoExibido?.[1];
+    if (exibido !== undefined && Number(exibido) !== valor) {
+      if (game.user?.isGM && !ajusteVazio) {
+        valor = Math.floor(ShinobiActor._numeroFaixaChat(ajuste, 0, 9999));
+      } else {
+        ui.notifications?.warn("Cartão recusado: o dano exibido não confere com o registrado (possível adulteração) — nada debitado; o mestre resolve.");
+        return null;
+      }
+    } else if (!ajusteVazio && Number(ajuste) !== valor) {
       if (!game.user?.isGM) { ui.notifications?.warn("Ajuste do valor do dano é só do mestre — aplicado o valor do cartão."); }
-      else valor = Math.max(0, Math.floor(Number(ajuste) || 0));
+      else valor = Math.floor(ShinobiActor._numeroFaixaChat(ajuste, 0, 9999));
     }
+    // Onda 182: flag × cartão além do valor — vítima trocada na
+    // flag (botão mostra outra; snapshot do nome preserva renomear
+    // depois do cartão), crítico divergente das flags do ataque
+    // (manobra agressiva nunca sangra), letal divergente do texto
+    // exibido e encerrarIndefeso fora do cartão do Golpe de
+    // Misericórdia (LB p. 263) não cunham efeito escondido.
+    const conteudoCartao = String(msg.content ?? "");
+    const nomeEsperado = typeof p.vitimaNome === "string" ? p.vitimaNome : vitima.name;
+    const criticoDivergente = (typeof f.critico === "boolean"
+        && !f.manobraEspecialId && (p.critico === true) !== f.critico)
+      || (!!f.manobraEspecialId && p.critico === true);
+    const letalDivergente = (conteudoCartao.includes(
+        "<p>O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250); dano não-letal não causa Sangrando")
+        && p.letal === true)
+      || (conteudoCartao.includes(
+        "<p>O alvo não tem direito a teste de defesa e sempre fica sangrando")
+        && p.letal !== true);
+    const indefesoDivergente = p.encerrarIndefeso === true
+      && !conteudoCartao.includes("A condição Indefeso/Paralisado foi encerrada")
+      && !conteudoCartao.includes("O efeito que deixava a vítima indefesa");
+    if ((botaoExibido && botaoExibido[2] !== escaparHtmlChat(nomeEsperado))
+      || criticoDivergente || letalDivergente || indefesoDivergente) {
+      ui.notifications?.warn("Cartão recusado: a proposta registrada não confere com o cartão exibido (vítima/crítico/letal/Indefeso — possível adulteração) — nada debitado; o mestre resolve.");
+      return null;
+    }
+    if (ShinobiActor._claimChatAtor(vitima, msg, "replicaEnganadora")?.estado === "usado"
+      || ShinobiActor._claimChatAtor(vitima, msg, "rerolarGrau")?.estado === "usado") {
+      ui.notifications?.warn("Este dano foi substituído (Réplica/Técnica Eficiente) — nada debitado."); return null;
+    }
+    const duroRestanteClaim = ShinobiActor._claimChatAtor(vitima, msg, "duroDeMatar")?.duroRestante;
     if (ShinobiActor._claimChatAtor(vitima, msg, "aplicarDano")?.estado === "aplicado") {
       ui.notifications?.warn("Este dano já foi aplicado — nada debitado de novo."); return null;
     }
@@ -3238,16 +5150,26 @@ export class ShinobiActor extends Actor {
     if (!reivindicada) { ui.notifications?.warn("Este dano já está sendo aplicado (ou já foi) — nada debitado de novo."); return null; }
     const claimAtor = await ShinobiActor._reivindicarChatAtor(vitima, msg, "aplicarDano", "pendente");
     if (!claimAtor) { await ShinobiActor._liberarPropostaDano(msg, reivindicada, "pendente"); return null; }
-    if (p.duroDeMatar) {
-      // Teto do Duro de Matar: Absorção cheia + Vitalidade até o restante.
-      const teto = (vitima.system.recursos.absorcao?.value ?? 0)
-        + Math.max(0, (vitima.system.recursos.vitalidade.value ?? 0)
-          - (Number(p.duroRestante) || 1));
-      valor = Math.min(valor, teto);
+    // Onda 92: teto do Duro só com claim na vítima (flag do card
+    // sozinha é forjável pelo autor e reduzia o dano sem consumir).
+    if (Number.isFinite(duroRestanteClaim)) {
+      const restante = Math.min(99, Math.max(1, Math.floor(duroRestanteClaim)));
+      // Onda 212 (residual 209): teto só com recurso decimal
+      // saneado (idem sofrerDano) — hex/array/bool cunhava teto
+      // maior e o dano matava apesar do Duro consumido.
+      const teto = Math.max(0,
+          inteiroGravado(vitima.system.recursos.absorcao?.value) ?? 0)
+        + Math.max(0, (inteiroGravado(
+            vitima.system.recursos.vitalidade.value) ?? 0) - restante);
+      valor = Math.min(valor, Math.max(0, Math.floor(teto)));
     }
+    // Onda 212: snapshot inteiro saneado (idem sofrerDano) — bruto
+    // fracionário/forjado quebrava a nota exibida e a conferência
+    // flag×nota do desfazer (regex da nota é inteira).
     const snapshot = {
-      absorcao: vitima.system.recursos.absorcao?.value ?? 0,
-      vitalidade: vitima.system.recursos.vitalidade.value ?? 0,
+      absorcao: Math.max(0,
+        inteiroGravado(vitima.system.recursos.absorcao?.value) ?? 0),
+      vitalidade: inteiroGravado(vitima.system.recursos.vitalidade.value) ?? 0,
       acumulosSangrando: vitima.acumulosSangrando?.() ?? 0,
       indefeso: vitima._condicaoAtiva?.("indefeso") ?? false
     };
@@ -3260,13 +5182,15 @@ export class ShinobiActor extends Actor {
       throw erro;
     }
     let sangrando = 0;
-    if (p.critico && p.letal && typeof vitima.aplicarSangrando === "function") {
+    // Onda 107: flag do card forjada ("false" truthy) não sangra
+    // nem encerra Indefeso — só booleanos cunhados pela proposta.
+    if (p.critico === true && p.letal === true && typeof vitima.aplicarSangrando === "function") {
       const antes = vitima.acumulosSangrando?.() ?? 0;
       try { await vitima.aplicarSangrando(1); } catch { /* delta real abaixo */ }
       sangrando = Math.max(0, (vitima.acumulosSangrando?.() ?? antes) - antes);
     }
     let indefesoEncerrado = 0;
-    if (p.encerrarIndefeso && typeof vitima.removerCondicao === "function") {
+    if (p.encerrarIndefeso === true && typeof vitima.removerCondicao === "function") {
       try { indefesoEncerrado = await vitima.removerCondicao("indefeso"); } catch { indefesoEncerrado = 0; }
     }
     const resultado = { valor, absorvido: res.absorvido, vitalidade: res.valor, faixa: res.faixa, sangrando, indefesoEncerrado };
@@ -3277,7 +5201,7 @@ export class ShinobiActor extends Actor {
       .map((v) => quebraGenjutsuPorDano(v.vinculo, valor)).filter(Boolean).join(" ");
     const ofertaRetorno = vitima.type === "invocacao" && res.valor <= 0
       && !vitima._flagAptidao?.("retornadaCena")
-      ? ` <button type="button" data-sns-dispensar-invocacao data-ator-id="${vitima.id}" data-motivo="vit0">Retornar invocação (Vit 0)</button>` : "";
+      ? ` <button type="button" data-sns-dispensar-invocacao data-ator-id="${escaparHtmlChat(vitima.id)}" data-motivo="vit0">Retornar invocação (Vit 0)</button>` : "";
     const nota = `<p data-sns-resultado-dano>Aplicado em ${escaparHtmlChat(vitima.name)}: ${valor} de dano (${res.absorvido} na Absorção, ${valor - res.absorvido} na Vitalidade ${snapshot.vitalidade} → ${res.valor}, ${res.faixa})${sangrando ? "; Sangrando +1 (crítico letal, LB p. 258)" : ""}${indefesoEncerrado ? "; Indefeso/Paralisado encerrado (LB p. 263)" : ""}.${infoGenjutsu ? ` ${escaparHtmlChat(infoGenjutsu)}` : ""}${ofertaRetorno} <button type="button" data-sns-desfazer-dano>Desfazer</button></p>`;
     await ShinobiActor._concluirClaimChatAtor(vitima, msg, "aplicarDano", "aplicado", claimAtor);
     try { await msg.update({ "flags.shinobi-no-sho.propostaDano": proposta, content: `${msg.content ?? ""}${nota}` }); } catch { ui.notifications?.warn("Efeito aplicado, mas o cartão não pôde ser atualizado; confira antes de clicar de novo."); }
@@ -3293,26 +5217,139 @@ export class ShinobiActor extends Actor {
   static async _desfazerDanoChat(msg) {
     const p = msg?.flags?.["shinobi-no-sho"]?.propostaDano ?? null;
     const expiradoDesfazer = p?.estado === "processando" && p.estadoAnterior === "aplicado"
-      && Number.isFinite(p.claimEm) && Date.now() - p.claimEm > 120000;
+      && (!Number.isFinite(p.claimEm) || p.claimEm > Date.now() + 120000
+        || Date.now() - p.claimEm > 120000);
     if (!p || (p.estado !== "aplicado" && !expiradoDesfazer) || (!p.snapshot && !p.resultado)) { ui.notifications?.warn("Nada para desfazer neste cartão."); return null; }
     const vitima = ShinobiActor._vitimaProposta(p);
     if (!vitima) { ui.notifications?.warn("Desfazer dano: vítima não encontrada."); return null; }
     if (!ShinobiActor._gateBotaoChat(vitima, `desfazer o dano em ${vitima.name}`)) return null;
+    const fDesfazer = msg?.flags?.["shinobi-no-sho"] ?? null;
+    if (!ShinobiActor._conferirAutorCard(msg, ShinobiActor._atorPorReferencia(fDesfazer?.atacanteUuid, fDesfazer?.atacanteId), vitima)) return null;
+    // Onda 120: resultado editado × nota aplicada exibida (idem
+    // onda 113 no aplicar) — autor inflava resultado.valor depois
+    // do aplicado e o desfazer curava valor inventado. Legado sem
+    // nota mantém o caminho antigo.
+    const notaAplicada = /data-sns-resultado-dano>Aplicado em ([\s\S]*): (\d+) de dano \((\d+) na Absorção, (\d+) na Vitalidade (-?\d+) → (-?\d+),/.exec(String(msg.content ?? "")); // onda 161/197: nome com ": N de dano" ou quebra de linha não confunde nem pula a conferência
+    const aplicadoExibido = notaAplicada?.[2];
+    if (aplicadoExibido !== undefined && p.resultado
+      && numeroDecimalChat(p.resultado.valor) !== null // onda 161: inválido cai no snapshot abaixo
+      && Number(aplicadoExibido) !== Math.floor(ShinobiActor._numeroFaixaChat(p.resultado.valor, 0, 9999))) {
+      ui.notifications?.warn("Cartão recusado: o dano aplicado exibido não confere com o registrado p/ desfazer (possível adulteração) — nada restaurado; o mestre resolve.");
+      return null;
+    }
+    // Onda 161: resultado sem valor decimal válido não é delta
+    // zero — cai no snapshot; snapshot sem absorção/Vitalidade
+    // numéricas não zera a vítima. Sem nenhum válido, recusa
+    // ANTES do claim (não deixa a proposta processando).
+    const resultadoValido = p.resultado && typeof p.resultado === "object"
+      && numeroDecimalChat(p.resultado.valor) !== null;
+    const snapshotValido = p.snapshot && typeof p.snapshot === "object"
+      && numeroDecimalChat(p.snapshot.absorcao) !== null
+      && numeroDecimalChat(p.snapshot.vitalidade) !== null;
+    if (!resultadoValido && !snapshotValido) {
+      ui.notifications?.warn("Desfazer dano: cartão sem resultado/snapshot válido — nada restaurado; o mestre resolve.");
+      return null;
+    }
+    // Onda 182: nota × delta além do valor — vítima trocada,
+    // absorvido/porção da Vitalidade, Sangrando e Indefeso
+    // divergentes da nota aplicada (ou snapshot com Vitalidade
+    // divergente dela) não restauram recurso/condição inventado.
+    if (notaAplicada) {
+      const conteudoNota = String(msg.content ?? "");
+      const fimNota = conteudoNota.indexOf("</p>", notaAplicada.index);
+      const restoNota = conteudoNota.slice(
+        notaAplicada.index + notaAplicada[0].length,
+        fimNota === -1 ? undefined : fimNota);
+      const f182 = ShinobiActor._numeroFaixaChat;
+      const valorSaneado = resultadoValido
+        ? Math.floor(f182(p.resultado.valor, 0, 9999)) : 0;
+      const absorvidoSaneado = resultadoValido
+        ? Math.min(valorSaneado,
+            Math.floor(f182(p.resultado.absorvido, 0, 9999))) : 0;
+      const deltaDivergente = resultadoValido && (
+        absorvidoSaneado !== Number(notaAplicada[3])
+        || valorSaneado - absorvidoSaneado !== Number(notaAplicada[4])
+        || Math.floor(f182(p.resultado.sangrando, 0, 1))
+          !== (restoNota.includes("); Sangrando +1 (crítico letal, LB p. 258)") ? 1 : 0)
+        || (Math.floor(f182(p.resultado.indefesoEncerrado, 0, 99)) > 0)
+          !== restoNota.includes("Indefeso/Paralisado encerrado (LB p. 263)"));
+      // Onda 197: Absorção do snapshot menor que o absorvido da
+      // nota é impossível (antes >= absorvido) e não restaura;
+      // maior segue confiado como legado (onda 161).
+      const absorcaoSnapshot = snapshotValido
+        ? Math.floor(f182(p.snapshot.absorcao, 0, 9999)) : 0;
+      const snapshotDivergente = !resultadoValido && snapshotValido
+        && (Math.floor(f182(p.snapshot.vitalidade, -9999, 9999))
+            !== Number(notaAplicada[5])
+          || absorcaoSnapshot < Number(notaAplicada[3]));
+      const nomeEsperado = typeof p.vitimaNome === "string"
+        ? p.vitimaNome : vitima.name;
+      if (notaAplicada[1] !== escaparHtmlChat(nomeEsperado)
+        || deltaDivergente || snapshotDivergente) {
+        ui.notifications?.warn("Cartão recusado: o desfazer registrado não confere com a nota aplicada exibida (vítima/delta — possível adulteração) — nada restaurado; o mestre resolve.");
+        return null;
+      }
+    }
+    // Onda 212: atual/max presentes só decimal saneado — forjado
+    // (hex/array/bool) virava 0/sem teto no delta e zerava ou
+    // overhealava a vítima. Ausente (legado) segue 0/sem teto;
+    // string decimal de import segue. Recusa antes do claim.
+    const recursoSaneado = (bruto) => bruto === undefined || bruto === null
+      ? null : inteiroGravado(bruto);
+    const atualAbsorcao = recursoSaneado(vitima.system.recursos.absorcao?.value);
+    const atualVitalidade = recursoSaneado(vitima.system.recursos.vitalidade.value);
+    const maxAbsorcao = recursoSaneado(vitima.system.recursos.absorcao?.max);
+    const maxVitalidade = recursoSaneado(vitima.system.recursos.vitalidade.max);
+    const presenteInvalido = (bruto, saneado) =>
+      bruto !== undefined && bruto !== null && saneado === null;
+    if (presenteInvalido(vitima.system.recursos.absorcao?.value, atualAbsorcao)
+      || presenteInvalido(vitima.system.recursos.vitalidade.value, atualVitalidade)
+      || presenteInvalido(vitima.system.recursos.absorcao?.max, maxAbsorcao)
+      || presenteInvalido(vitima.system.recursos.vitalidade.max, maxVitalidade)
+      || (maxAbsorcao !== null && maxAbsorcao < 0)
+      || (maxVitalidade !== null && maxVitalidade <= 0)) {
+      ui.notifications?.warn("Desfazer dano: recurso atual/máximo da vítima inválido — nada restaurado; o mestre resolve.");
+      return null;
+    }
     const reivindicada = await ShinobiActor._reivindicarPropostaDano(msg, "aplicado");
     if (!reivindicada) { ui.notifications?.warn("Este desfazer já está em andamento (ou já foi feito) — nada restaurado de novo."); return null; }
     const claimAtor = await ShinobiActor._reivindicarChatAtor(vitima, msg, "desfazerDano", "aplicado");
     if (!claimAtor) { await ShinobiActor._liberarPropostaDano(msg, reivindicada, "aplicado"); return null; }
+    // Onda 92: resultado/snapshot do card presos a faixas sãs —
+    // forjado não cura 99999 nem restaura absorção inventada.
+    const f92 = ShinobiActor._numeroFaixaChat;
+    const resultadoSaneado = resultadoValido ? {
+      valor: Math.floor(f92(p.resultado.valor, 0, 9999)),
+      absorvido: Math.min(Math.floor(f92(p.resultado.valor, 0, 9999)),
+        Math.floor(f92(p.resultado.absorvido, 0, 9999))),
+      sangrando: Math.floor(f92(p.resultado.sangrando, 0, 1)), // onda 120: aplicação soma +1
+      indefesoEncerrado: Math.floor(f92(p.resultado.indefesoEncerrado, 0, 99))
+    } : null;
+    const snapshotSaneado = snapshotValido ? {
+      absorcao: Math.floor(f92(p.snapshot.absorcao, 0, 9999)),
+      vitalidade: Math.floor(f92(p.snapshot.vitalidade, -9999, 9999)),
+      acumulosSangrando: Math.floor(f92(p.snapshot.acumulosSangrando, 0, 99)),
+      indefeso: p.snapshot.indefeso === true // onda 159
+    } : null;
     const reversao = desfazerDanoPorDelta({
       atual: {
-        absorcao: vitima.system.recursos.absorcao?.value ?? 0,
-        vitalidade: vitima.system.recursos.vitalidade.value ?? 0,
+        absorcao: atualAbsorcao ?? 0,
+        vitalidade: atualVitalidade ?? 0,
         acumulosSangrando: vitima.acumulosSangrando?.() ?? 0
       },
-      resultado: p.resultado ?? null,
-      snapshot: p.snapshot ?? null,
-      maxVitalidade: vitima.system.recursos.vitalidade.max ?? null,
-      maxAbsorcao: vitima.system.recursos.absorcao?.max ?? null
+      resultado: resultadoSaneado,
+      snapshot: snapshotSaneado,
+      maxVitalidade,
+      maxAbsorcao
     });
+    // Onda 212: teto do registro ignora max 0 e cortaria atual
+    // acima do max — prende a reversão ao max sem apagar o atual.
+    if (maxAbsorcao !== null)
+      reversao.absorcao = Math.min(reversao.absorcao,
+        Math.max(maxAbsorcao, atualAbsorcao ?? 0));
+    if (maxVitalidade !== null)
+      reversao.vitalidade = Math.min(reversao.vitalidade,
+        Math.max(maxVitalidade, atualVitalidade ?? 0));
     try {
       await vitima.update({
         "system.recursos.absorcao.value": reversao.absorcao,
@@ -3324,7 +5361,11 @@ export class ShinobiActor extends Actor {
       throw erro;
     }
     if (typeof vitima._definirAcumulosSangrando === "function") {
-      await vitima._definirAcumulosSangrando(reversao.acumulosSangrando ?? 0);
+      // Onda 74: Sangrando que falha não derruba o desfazer já
+      // aplicado — lançar aqui deixava o claim expirar e o retry
+      // curava a Vitalidade de novo (dupla cura).
+      try { await vitima._definirAcumulosSangrando(reversao.acumulosSangrando ?? 0); }
+      catch { ui.notifications?.warn("Desfazer dano: Absorção/Vitalidade restauradas, mas o Sangrando não pôde ser ajustado — confira a condição na mesa."); }
     }
     if (reversao.restaurarIndefeso && !(vitima._condicaoAtiva?.("indefeso")) && typeof vitima.aplicarCondicao === "function") {
       try { await vitima.aplicarCondicao("indefeso"); } catch { /* desfazer não trava */ }
@@ -3345,26 +5386,63 @@ export class ShinobiActor extends Actor {
   }
   static async _duroDeMatarChat(msg) {
     const p = msg?.flags?.["shinobi-no-sho"]?.propostaDano ?? null;
-    if (!p || p.estado !== "pendente") return null;
+    // Onda 74: claim expirado retoma (idem aplicar dano); outro
+    // estado avisa em vez de silêncio.
+    const expiradoDuro = p?.estado === "processando"
+      && p.estadoAnterior === "pendente"
+      && (!Number.isFinite(p.claimEm) || p.claimEm > Date.now() + 120000
+        || Date.now() - p.claimEm > 120000);
+    if (!p || (p.estado !== "pendente" && !expiradoDuro)) {
+      if (p) ui.notifications?.warn("Duro de Matar: este dano já foi resolvido (ou está sendo) — nada consumido.");
+      return null;
+    }
     const vitima = ShinobiActor._vitimaProposta(p);
     if (!vitima || !ShinobiActor._gateBotaoChat(vitima, "usar Duro de Matar")) return null;
-    const g = gatilhoDuroDeMatar({
+    const fDuro = msg?.flags?.["shinobi-no-sho"] ?? null;
+    if (!ShinobiActor._conferirAutorCard(msg, ShinobiActor._atorPorReferencia(fDuro?.atacanteUuid, fDuro?.atacanteId), vitima)) return null;
+    // Onda 209: idem oferta — flag/recurso forjado não cunha
+    // Duro e usadoHoje só boolean true.
+    const absorcaoDuro = numeroGravado(vitima.system?.recursos?.absorcao?.value);
+    const vitalidadeDuro = numeroGravado(vitima.system?.recursos?.vitalidade?.value);
+    const vigorDuro = numeroGravado(vitima.atributo?.("vig"));
+    const g = (absorcaoDuro === null || vitalidadeDuro === null
+      || vigorDuro === null) ? { oferecer: false }
+      : gatilhoDuroDeMatar({
       tem: vitima.temAptidao("duroDeMatar") || vitima.temTalentoId("duroDeMatar"),
-      critico: p.critico, dano: p.danoFinal,
-      absorcao: vitima.system.recursos.absorcao?.value ?? 0,
-      vitalidade: vitima.system.recursos.vitalidade.value ?? 0,
-      vigor: vitima.atributo("vig"),
-      usadoHoje: !!vitima._flagAptidao("duroDeMatarUsado") });
+      critico: p.critico === true,
+      dano: Math.floor(ShinobiActor._numeroFaixaChat(p.danoFinal, 0, 9999)),
+      absorcao: Math.min(9999, Math.max(0, absorcaoDuro)),
+      vitalidade: Math.min(9999, Math.max(-9999, vitalidadeDuro)),
+      vigor: Math.min(99, Math.max(0, vigorDuro)),
+      usadoHoje: vitima._flagAptidao("duroDeMatarUsado") === true });
     if (!g.oferecer) { ui.notifications?.warn("Duro de Matar: gatilho não vale mais (crítico, já usado hoje ou dano não zeraria a Vitalidade — LB p. 75)."); return null; }
+    const reivindicada = await ShinobiActor._reivindicarPropostaDano(msg, "pendente");
+    if (!reivindicada) { ui.notifications?.warn("Duro de Matar: este dano já está sendo resolvido — nada consumido."); return null; }
     const claim = await ShinobiActor._reivindicarChatAtor(vitima, msg, "duroDeMatar");
-    if (!claim) return null;
-    await vitima._setFlagAptidao("duroDeMatarUsado", true);
-    const proposta = { ...p, duroDeMatar: true, duroRestante: g.vitalidadeRestante };
+    if (!claim) { await ShinobiActor._liberarPropostaDano(msg, reivindicada, "pendente"); return null; }
+    const proposta = { ...reivindicada, estado: "pendente", token: null, duroDeMatar: true, duroRestante: g.vitalidadeRestante };
+    // Onda 74: consome o 1×/dia conferindo ANTES do cartão —
+    // cartão marcado sem consumo era Duro grátis/repetível.
+    try { await vitima._setFlagAptidao("duroDeMatarUsado", true); }
+    catch { ui.notifications?.warn("Duro de Matar: não foi possível consumir o 1×/dia — nada marcado no cartão."); await ShinobiActor._liberarClaimChatAtor(vitima, msg, "duroDeMatar", "aberto", claim); await ShinobiActor._liberarPropostaDano(msg, reivindicada, "pendente"); return null; }
+    if (vitima._flagAptidao("duroDeMatarUsado") !== true) {
+      ui.notifications?.warn("Duro de Matar: consumo do 1×/dia não confirmou — nada marcado no cartão.");
+      await ShinobiActor._liberarClaimChatAtor(vitima, msg, "duroDeMatar", "aberto", claim);
+      await ShinobiActor._liberarPropostaDano(msg, reivindicada, "pendente");
+      return null;
+    }
     try { await msg.update({ "flags.shinobi-no-sho.propostaDano": proposta,
       content: `${msg.content ?? ""}<p>Duro de Matar (LB p. 75): ${escaparHtmlChat(vitima.name)} ignora parte do dano e fica com ${g.vitalidadeRestante} de Vitalidade ao aplicar (1×/dia consumido).</p>` }); }
-    catch { ui.notifications?.warn("Duro de Matar marcado, mas o cartão não atualizou; confira antes de aplicar."); }
+    catch {
+      ui.notifications?.warn("Duro de Matar: cartão não atualizou — 1×/dia devolvido.");
+      try { await vitima._setFlagAptidao("duroDeMatarUsado", null); } catch { /* mesa confere */ }
+      await ShinobiActor._liberarClaimChatAtor(vitima, msg, "duroDeMatar", "aberto", claim);
+      await ShinobiActor._liberarPropostaDano(msg, reivindicada, "pendente");
+      return null;
+    }
     if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].propostaDano = proposta;
-    await ShinobiActor._concluirClaimChatAtor(vitima, msg, "duroDeMatar", "usado", claim);
+    if (!(await ShinobiActor._concluirClaimChatAtor(vitima, msg, "duroDeMatar", "usado", { ...claim, duroRestante: g.vitalidadeRestante })))
+      ui.notifications?.warn("Duro de Matar aplicado, mas a trava não fechou; confira antes de clicar de novo.");
     return { vitalidadeRestante: g.vitalidadeRestante };
   }
 
@@ -3378,44 +5456,84 @@ export class ShinobiActor extends Actor {
   static async _replicaEnganadoraChat(msg) {
     const f = msg?.flags?.["shinobi-no-sho"] ?? null;
     const rep = f?.replica ?? null;
-    if (!rep || rep.usada) return null;
+    if (!rep || rep.usada === true) return null; // onda 227: "false" não bloqueia (claim usado barra o real)
+    if (["aplicado", "substituido"].includes(f.propostaDano?.estado)) { ui.notifications?.warn("Réplica Enganadora: o dano já foi aplicado ou substituído — nada gasto."); return null; }
     const defensor = ShinobiActor._atorPorReferencia(rep.defensorUuid, rep.defensorId);
     if (!defensor || !ShinobiActor._gateBotaoChat(defensor, "usar Réplica Enganadora")) return null;
+    if (!ShinobiActor._conferirAutorCard(msg, ShinobiActor._atorPorReferencia(rep.atacanteUuid ?? f?.atacanteUuid, rep.atacanteId ?? f?.atacanteId), defensor)) return null;
     const g = gatilhoReplica({
       tem: defensor.temAptidao("replicaEnganadora") || defensor.temTalentoId("replicaEnganadora"),
       diferenca: rep.diferenca, habilidadeId: rep.habilidadeId,
       poder: rep.poder ?? "", escolha: rep.escolha,
-      usosCena: Number(defensor._flagAptidao("replicaUsosCena")) || 0,
+      usosCena: usosCenaSeguro(defensor._flagAptidao("replicaUsosCena")), // onda 209
       nivel: defensor.nivelAptidao("replicaEnganadora") || 1 });
     if (!g.oferecer) { ui.notifications?.warn("Réplica Enganadora: limite da cena ou gatilho não vale mais (LB p. 82)."); return null; }
     if (!defensor.podeGastarChakra(g.custoChakra)) {
       ui.notifications?.warn(`Réplica Enganadora custa ${g.custoChakra} de chakra (LB p. 82) — sem saldo, nada gasto.`);
       return null;
     }
+    const reivindicada = f.propostaDano
+      ? await ShinobiActor._reivindicarPropostaDano(msg, "pendente") : null;
+    if (f.propostaDano && !reivindicada) { ui.notifications?.warn("Réplica Enganadora: este dano já está sendo resolvido — nada gasto."); return null; }
     const claim = await ShinobiActor._reivindicarChatAtor(defensor, msg, "replicaEnganadora");
-    if (!claim) return null;
-    await defensor.gastarChakra(g.custoChakra);
-    await defensor._setFlagAptidao("replicaUsosCena",
-      (Number(defensor._flagAptidao("replicaUsosCena")) || 0) + 1);
-    const proposta = f.propostaDano
-      ? { ...f.propostaDano, estado: "substituido" } : f.propostaDano;
+    if (!claim) { if (reivindicada) await ShinobiActor._liberarPropostaDano(msg, reivindicada, "pendente"); return null; }
+    const proposta = reivindicada
+      ? { ...reivindicada, estado: "substituido", token: null } : f.propostaDano;
+    // Onda 74: debita e consome o uso conferindo ANTES do cartão —
+    // cartão substituído sem débito era Réplica grátis.
+    const liberarTudo = async () => {
+      await ShinobiActor._liberarClaimChatAtor(defensor, msg, "replicaEnganadora", "aberto", claim);
+      if (reivindicada) await ShinobiActor._liberarPropostaDano(msg, reivindicada, "pendente");
+    };
+    if (!(await defensor.gastarChakra(g.custoChakra))) {
+      ui.notifications?.warn(`Réplica Enganadora custa ${g.custoChakra} de chakra (LB p. 82) — débito não confirmou, nada marcado.`);
+      await liberarTudo(); return null;
+    }
+    const usosAntes = usosCenaSeguro(defensor._flagAptidao("replicaUsosCena")); // onda 209
+    try { await defensor._setFlagAptidao("replicaUsosCena", usosAntes + 1); }
+    catch {
+      await defensor._devolverRecursoDelta?.({ chakra: g.custoChakra }).catch(() => {});
+      ui.notifications?.warn("Réplica: não foi possível consumir o uso da cena — chakra devolvido, nada marcado.");
+      await liberarTudo(); return null;
+    }
+    if (usosCenaSeguro(defensor._flagAptidao("replicaUsosCena")) !== usosAntes + 1) { // onda 209
+      await defensor._devolverRecursoDelta?.({ chakra: g.custoChakra }).catch(() => {});
+      ui.notifications?.warn("Réplica: uso da cena não confirmou — chakra devolvido, nada marcado.");
+      await liberarTudo(); return null;
+    }
     try { await msg.update({
       "flags.shinobi-no-sho.replica": { ...rep, usada: true },
       ...(proposta ? { "flags.shinobi-no-sho.propostaDano": proposta } : {}),
       content: `${msg.content ?? ""}<p>Réplica Enganadora (LB p. 82): ${escaparHtmlChat(defensor.name)} paga ${g.custoChakra} de chakra, o clone recebe o ataque e ele se afasta com a ação de movimento sem ataque oportuno nesse movimento (mova o token; posição é da mesa).</p>` }); }
-    catch { ui.notifications?.warn("Réplica paga, mas o cartão não atualizou; não aplique o dano no defensor."); }
+    catch {
+      ui.notifications?.warn("Réplica: cartão não atualizou — chakra e uso devolvidos.");
+      await defensor._devolverRecursoDelta?.({ chakra: g.custoChakra }).catch(() => {});
+      try { await defensor._setFlagAptidao("replicaUsosCena", usosAntes || null); } catch { /* mesa confere */ }
+      await liberarTudo(); return null;
+    }
     if (msg.flags?.["shinobi-no-sho"]) {
       msg.flags["shinobi-no-sho"].replica = { ...rep, usada: true };
       if (proposta) msg.flags["shinobi-no-sho"].propostaDano = proposta;
     }
-    await ShinobiActor._concluirClaimChatAtor(defensor, msg, "replicaEnganadora", "usado", claim);
+    if (!(await ShinobiActor._concluirClaimChatAtor(defensor, msg, "replicaEnganadora", "usado", claim)))
+      ui.notifications?.warn("Réplica aplicada, mas a trava não fechou; confira antes de clicar de novo.");
     return { custoChakra: g.custoChakra };
   }
 
   static _gateBotaoChat(ator, acao) {
+    if (!ator) return false; // onda 86: recusa sem lançar em ator.name
     if (ShinobiActor.usuarioPodeControlarAtor(ator)) return true;
-    ui.notifications?.warn(`Só o dono de ${ator.name} (ou o mestre) pode ${acao} — o clique foi recusado, nada foi gasto e o prompt continua aberto.`);
+    // Onda 79: notificação renderiza HTML — nome/ação escapados.
+    ui.notifications?.warn(`Só o dono de ${escaparHtmlChat(ator.name)} (ou o mestre) pode ${escaparHtmlChat(acao)} — o clique foi recusado, nada foi gasto e o prompt continua aberto.`);
     return false;
+  }
+
+  /** Onda 79 — gate dono/mestre dos métodos de uso (usar/
+   * usarEfeitoClaHijutsu/família): macro/cliente estranho não
+   * gasta recurso de ator alheio. null = pode; senão o motivo. */
+  static _motivoGateUso(ator) {
+    if (ShinobiActor.usuarioPodeControlarAtor(ator)) return null;
+    return `Só o dono de ${escaparHtmlChat(ator?.name ?? "personagem")} (ou o mestre) pode usar ações dele — nada foi gasto.`;
   }
 
   /**
@@ -3423,20 +5541,48 @@ export class ShinobiActor extends Actor {
    * (hook renderChatMessageHTML em main.mjs). `dados` traz o que foi lido
    * do DOM da mensagem (checkbox Desaparecer, nome/custo da técnica).
    * Marca o prompt como resolvido, salvo quando a defesa não pôde ser
-   * realizada (chakra insuficiente — o prompt continua aberto).
+   * realizada (Chakra insuficiente — o prompt continua aberto).
    * v2.38.0 — gate de permissão: só o dono do defensor (ou o mestre)
    * anuncia a defesa dele, no alvo único, no grupo e no segundo prompt.
    */
-  static async resolverDefesaChat(msg, ...args) { return ShinobiActor._comTravaChat(msg, "defesa", () => ShinobiActor._resolverDefesaChat(msg, ...args)); }
+  static async resolverDefesaChat(msg, ...args) { return ShinobiActor._comTravaChat(msg, "defesaPrompt", () => ShinobiActor._resolverDefesaChat(msg, ...args)); }
   static async _resolverDefesaChat(msg, escolha, dados = {}) {
+    dados = dados && typeof dados === "object" ? dados : {};
     const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
-    if (!fluxo || msg.flags["shinobi-no-sho"].tipo !== "fluxo-defesa") return null;
-    if (fluxo.resolvido) { ui.notifications?.warn("Esta defesa já foi resolvida."); return null; }
+    if (!fluxo || typeof fluxo !== "object" || msg.flags["shinobi-no-sho"].tipo !== "fluxo-defesa") return null;
+    if (fluxo.resolvido === true) { ui.notifications?.warn("Esta defesa já foi resolvida."); return null; }
+    // Onda 194: anúncio de grupo válido já gravado não anuncia de
+    // novo; grupo sem id não é grupo (resolve a defesa própria).
+    if (grupoAreaSeguro(fluxo.grupoArea)
+      && fluxo.anuncio && typeof fluxo.anuncio === "object") {
+      ui.notifications?.warn("Esta defesa já foi anunciada no grupo."); return null;
+    }
     const defensor = ShinobiActor._atorPorReferencia(fluxo.defensorUuid, fluxo.defensorId);
     if (!defensor) { ui.notifications?.warn("Fluxo ataque-vs-defesa: defensor não encontrado."); return null; }
     if (!ShinobiActor._gateBotaoChat(defensor, "anunciar a defesa dele")) return null;
-    if (!ShinobiActor._conferirAutorCard(msg, ShinobiActor._atorPorReferencia(fluxo.atacanteUuid, fluxo.atacanteId), defensor)) return null;
-    const claim = await ShinobiActor._reivindicarChatAtor(defensor, msg, "defesa");
+    const atacante = ShinobiActor._atorPorReferencia(fluxo.atacanteUuid, fluxo.atacanteId);
+    if (!atacante) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante não encontrado."); return null; }
+    if (!ShinobiActor._conferirAutorCard(msg, atacante, defensor)) return null;
+    const opcoesDefesa = atacante._opcoesDefesaPrompt(defensor, fluxo.habilidadeId,
+      { ...(fluxo.ataque ?? {}), flanqueando: fluxo.flanqueando === true });
+    if (!opcoesDefesa.validas.some((o) => o.tipo === escolha)) {
+      const invalida = opcoesDefesa.opcoes.find((o) => o.tipo === escolha);
+      ui.notifications?.warn(invalida ? `Defesa inválida: ${invalida.motivo}` : "Defesa inválida: escolha desconhecida.");
+      return null;
+    }
+    dados = { ...dados, tecnica: textoAtaque(dados.tecnica, 80).trim() };
+    if (escolha === "tecnica") {
+      if (!dados.tecnica) { ui.notifications?.warn("Defender com Técnica: informe o nome da técnica antes de anunciar."); return null; }
+      // Onda 194: custo só decimal ([5]/true/hex não cunham custo).
+      const custoBruto = dados.custoChakra === "" ? 0
+        : numeroDecimalChat(dados.custoChakra);
+      if (custoBruto === null || custoBruto < 0 || custoBruto > 999) {
+        ui.notifications?.warn("Defender com Técnica: custo de chakra inválido (0–999).");
+        return null;
+      }
+      dados.custoChakra = Math.floor(ShinobiActor._numeroFaixaChat(dados.custoChakra, 0, 999));
+    }
+    const claim = await ShinobiActor._reivindicarChatAtor(defensor, msg, "defesaPrompt");
     if (!claim) { ui.notifications?.warn("Esta defesa já está sendo resolvida — nada gasto de novo."); return null; }
     // v2.34.0 — prompt de grupo multi-alvo: o clique só ANUNCIA a
     // defesa (LB p. 256 — todos dizem suas defesas antes de se
@@ -3444,25 +5590,26 @@ export class ShinobiActor extends Actor {
     // fluxo de alvo único (Desaparecer 2 de chakra, LB p. 246;
     // Defender com Técnica paga antes do teste, LB p. 266–267);
     // a resolução acontece quando todos anunciarem.
-    if (fluxo.grupoArea && !fluxo.anuncio) {
-      const custoChakra = Number(dados.custoChakra) || 0;
-      let desaparecer = !!dados.desaparecer && defensor.temHiraishin() && (escolha === "esquiva" || escolha === "antecipar");
-      const saldo = defensor.system?.recursos?.chakra?.value ?? 0;
+    if (grupoAreaSeguro(fluxo.grupoArea) && !fluxo.anuncio) {
+      const custoChakra = escolha === "tecnica"
+        ? Math.floor(ShinobiActor._numeroFaixaChat(dados.custoChakra, 0, 999)) : 0; // onda 159
+      let desaparecer = dados.desaparecer === true && defensor.temHiraishin() && (escolha === "esquiva" || escolha === "antecipar");
+      const saldo = numeroGravado(defensor.system?.recursos?.chakra?.value) ?? 0;
       if (escolha === "tecnica" && custoChakra > saldo) {
-        ui.notifications?.warn(`Defender com Técnica: chakra insuficiente — a técnica defensiva custa ${custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi anunciada.`);
-        await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesa", "aberto", claim);
+        ui.notifications?.warn(`Defender com Técnica: Chakra insuficiente — a técnica defensiva custa ${custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi anunciada.`);
+        await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesaPrompt", "aberto", claim);
         return null;
       }
       let gasto = 0;
       if (desaparecer) {
         if (await defensor.gastarChakra(2)) gasto += 2;
-        else { ui.notifications?.warn("Desaparecer (Hiraishin, LB p. 246): chakra insuficiente para os 2 de chakra — a defesa segue sem Desaparecer."); desaparecer = false; }
+        else { ui.notifications?.warn("Desaparecer (Hiraishin, LB p. 246): Chakra insuficiente para os 2 de chakra — a defesa segue sem Desaparecer."); desaparecer = false; }
       }
       if (escolha === "tecnica" && custoChakra > 0) {
         if (!(await defensor.gastarChakra(custoChakra))) {
-          if (gasto) await defensor.update({ "system.recursos.chakra.value": (defensor.system.recursos.chakra.value ?? 0) + gasto });
-          await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesa", "aberto", claim);
-          ui.notifications?.warn(`Defender com Técnica: chakra insuficiente para técnica + Desaparecer — anúncio não feito e chakra devolvido.`);
+          if (gasto) await defensor._devolverRecursoDelta({ chakra: gasto });
+          await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesaPrompt", "aberto", claim);
+          ui.notifications?.warn(`Defender com Técnica: Chakra insuficiente para técnica + Desaparecer — anúncio não feito e chakra devolvido.`);
           return null;
         }
         gasto += custoChakra;
@@ -3470,24 +5617,29 @@ export class ShinobiActor extends Actor {
       const anuncio = { tipo: "propria", escolha, desaparecer, tecnica: dados.tecnica ?? "", custoChakra };
       try {
         await msg.update({ "flags.shinobi-no-sho.fluxo.anuncio": anuncio, "flags.shinobi-no-sho.fluxo.resolvido": true });
+        // Onda 120: relida honesta — update que resolve sem aplicar
+        // (permissão/corrida) não fabrica anúncio local; o grupo
+        // completava neste cliente e nunca nos outros.
+        const relido = msg.flags?.["shinobi-no-sho"]?.fluxo?.anuncio;
+        if (relido?.tipo !== anuncio.tipo || relido?.escolha !== anuncio.escolha)
+          throw new Error("anúncio não relido");
       } catch {
-        if (gasto) await defensor.update({ "system.recursos.chakra.value": (defensor.system.recursos.chakra.value ?? 0) + gasto });
-        await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesa", "aberto", claim);
+        if (gasto) await defensor._devolverRecursoDelta({ chakra: gasto });
+        await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesaPrompt", "aberto", claim);
         ui.notifications?.warn("Não foi possível gravar o anúncio da defesa — chakra devolvido, nada anunciado. Peça ao mestre/autor do prompt.");
         return null;
       }
-      if (msg.flags?.["shinobi-no-sho"]?.fluxo && !msg.flags["shinobi-no-sho"].fluxo.anuncio) {
-        msg.flags["shinobi-no-sho"].fluxo.anuncio = anuncio;
-        msg.flags["shinobi-no-sho"].fluxo.resolvido = true;
-      }
-      await ShinobiActor._concluirClaimChatAtor(defensor, msg, "defesa", "anunciado", claim);
+      // Onda 74: prova do anúncio no claim (escolha+pagamento) —
+      // a resolução do grupo confere a mensagem contra isto.
+      await ShinobiActor._concluirClaimChatAtor(defensor, msg, "defesaPrompt", "anunciado",
+        { ...claim, anuncio: { ...anuncio, gasto } });
       return ShinobiActor._resolverGrupoAreaSeCompleto(msg);
     }
     let res;
     try { res = await defensor._executarFluxoDefesa(fluxo, escolha, dados); }
-    catch (erro) { await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesa", "aberto", claim); throw erro; }
-    if (res === null) { await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesa", "aberto", claim); return null; }
-    await ShinobiActor._concluirClaimChatAtor(defensor, msg, "defesa", "resolvido", claim);
+    catch (erro) { await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesaPrompt", "aberto", claim); throw erro; }
+    if (res === null) { await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesaPrompt", "aberto", claim); return null; }
+    await ShinobiActor._concluirClaimChatAtor(defensor, msg, "defesaPrompt", "resolvido", claim);
     try { await msg.update({ "flags.shinobi-no-sho.fluxo.resolvido": true }); } catch { ui.notifications?.warn("Defesa resolvida, mas o cartão não pôde ser atualizado; confira antes de clicar de novo."); }
     return res;
   }
@@ -3497,62 +5649,92 @@ export class ShinobiActor extends Actor {
    * prompt do fluxo (hook renderChatMessageHTML em main.mjs). `dados`
    * traz o que foi lido do DOM da mensagem (aliado, nível usado,
    * teste do Ajudar Aliado). Marca o prompt como resolvido, salvo
-   * quando a defesa não pôde ser realizada (chakra insuficiente ou
+   * quando a defesa não pôde ser realizada (Chakra insuficiente ou
    * defesa inválida na resolução — o prompt continua aberto).
    * v2.38.0 — gate de permissão: só o dono do ALIADO (ou o mestre)
    * anuncia a defesa de aliado dele — não o dono do alvo nem terceiros.
    */
-  static async resolverDefesaAliadoChat(msg, ...args) { return ShinobiActor._comTravaChat(msg, "defesaAliado", () => ShinobiActor._resolverDefesaAliadoChat(msg, ...args)); }
+  static async resolverDefesaAliadoChat(msg, ...args) { return ShinobiActor._comTravaChat(msg, "defesaPrompt", () => ShinobiActor._resolverDefesaAliadoChat(msg, ...args)); }
   static async _resolverDefesaAliadoChat(msg, escolha, dados = {}) {
+    dados = dados && typeof dados === "object" ? dados : {};
     const fluxo = msg?.flags?.["shinobi-no-sho"]?.fluxo ?? null;
-    if (!fluxo || msg.flags["shinobi-no-sho"].tipo !== "fluxo-defesa") return null;
-    if (fluxo.resolvido) { ui.notifications?.warn("Esta defesa já foi resolvida."); return null; }
+    if (!fluxo || typeof fluxo !== "object" || msg.flags["shinobi-no-sho"].tipo !== "fluxo-defesa") return null;
+    if (fluxo.resolvido === true) { ui.notifications?.warn("Esta defesa já foi resolvida."); return null; }
+    if (grupoAreaSeguro(fluxo.grupoArea)
+      && fluxo.anuncio && typeof fluxo.anuncio === "object") {
+      ui.notifications?.warn("Esta defesa já foi anunciada no grupo."); return null;
+    }
     const aliado = ShinobiActor._atorPorReferencia(dados.aliadoUuid, dados.aliadoId);
     if (!aliado) { ui.notifications?.warn("Fluxo ataque-vs-defesa: aliado não encontrado."); return null; }
     if (!ShinobiActor._gateBotaoChat(aliado, "anunciar a defesa de aliado dele")) return null;
-    const claim = await ShinobiActor._reivindicarChatAtor(aliado, msg, "defesaAliado");
+    const defensor = ShinobiActor._atorPorReferencia(fluxo.defensorUuid, fluxo.defensorId);
+    const atacante = ShinobiActor._atorPorReferencia(fluxo.atacanteUuid, fluxo.atacanteId);
+    if (!ShinobiActor._conferirAutorCard(msg, atacante, defensor)) return null;
+    if (!defensor || !atacante) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante ou alvo não encontrado."); return null; }
+    // Onda 70: caminho local com a MESMA checagem da Query (onda
+    // 64) — relação aliado↔alvo na cena, diferente de atacante e
+    // defensor, defesa válida. Antes, quem controlava o defensor
+    // (claim local) defendia com qualquer ator, de qualquer cena.
+    if (aliado.id === defensor.id || aliado.id === atacante.id
+      || !["barreira", "repelir", "ajudarAliado"].includes(escolha)
+      || !(defensor.aliadosNaCena?.([defensor.id, atacante.id]) ?? [])
+        .some((a) => a?.id === aliado.id
+          && (!dados.aliadoUuid || a?.uuid === aliado.uuid))) {
+      ui.notifications?.warn("Defesa de aliado recusada: o aliado precisa estar na cena do alvo, do mesmo lado dele, e ser diferente do atacante e do alvo (LB p. 266–267) — nada gasto.");
+      return null;
+    }
+    const validacaoAliado = aliado.validarDefesaAliada(atacante, escolha,
+      { alvo: defensor, nivel: inteiroGravado(dados.nivel) ?? 0 });
+    if (!validacaoAliado.valida) {
+      ui.notifications?.warn(`Defesa de aliado inválida: ${escaparHtmlChat(validacaoAliado.motivo)}`);
+      return null;
+    }
+    const claim = await ShinobiActor._reivindicarCanonicoChat(defensor, msg, "defesaPrompt",
+      { tipo: "aliado", aliadoId: aliado.id, aliadoUuid: aliado.uuid ?? "", escolha });
     if (!claim) { ui.notifications?.warn("Esta defesa de aliado já está sendo resolvida — nada gasto de novo."); return null; }
     // v2.34.0 — prompt de grupo multi-alvo: o clique só ANUNCIA a
     // defesa de aliado (LB p. 256). Valida e paga o chakra no
     // anúncio (LB p. 266); o teste de Concentração do Repelir fica
     // para a resolução do grupo, junto com os demais dados.
-    if (fluxo.grupoArea && !fluxo.anuncio) {
+    if (grupoAreaSeguro(fluxo.grupoArea) && !fluxo.anuncio) {
       const atacante = ShinobiActor._atorPorReferencia(fluxo.atacanteUuid, fluxo.atacanteId);
-      const defensor = ShinobiActor._atorPorReferencia(fluxo.defensorUuid, fluxo.defensorId);
-      if (!atacante || !defensor) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante ou alvo não encontrado."); await ShinobiActor._liberarClaimChatAtor(aliado, msg, "defesaAliado", "aberto", claim); return null; }
-      const validacao = aliado.validarDefesaAliada(atacante, escolha, { alvo: defensor, nivel: Number(dados.nivel) || 0 });
+      if (!atacante || !defensor) { ui.notifications?.warn("Fluxo ataque-vs-defesa: atacante ou alvo não encontrado."); await ShinobiActor._fecharCanonicoChat(defensor, msg, "defesaPrompt", "aberto", claim); return null; }
+      const validacao = aliado.validarDefesaAliada(atacante, escolha, { alvo: defensor, nivel: inteiroGravado(dados.nivel) ?? 0 }); // onda 159
       if (!validacao.valida) {
-        ui.notifications?.warn(`Defesa de aliado inválida: ${validacao.motivo}`);
-        await ShinobiActor._liberarClaimChatAtor(aliado, msg, "defesaAliado", "aberto", claim);
+        ui.notifications?.warn(`Defesa de aliado inválida: ${escaparHtmlChat(validacao.motivo)}`);
+        await ShinobiActor._fecharCanonicoChat(defensor, msg, "defesaPrompt", "aberto", claim);
         return null;
       }
       const nomeAcao = escolha === "barreira" ? "Barreira" : escolha === "repelir" ? "Repelir" : "Ajudar Aliado";
       if (validacao.custoChakra > 0 && !(await aliado.gastarChakra(validacao.custoChakra))) {
-        ui.notifications?.warn(`${nomeAcao}: chakra insuficiente — a defesa custa ${validacao.custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi anunciada.`);
-        await ShinobiActor._liberarClaimChatAtor(aliado, msg, "defesaAliado", "aberto", claim);
+        ui.notifications?.warn(`${nomeAcao}: Chakra insuficiente — a defesa custa ${validacao.custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi anunciada.`);
+        await ShinobiActor._fecharCanonicoChat(defensor, msg, "defesaPrompt", "aberto", claim);
         return null;
       }
-      const anuncio = { tipo: "aliado", escolha, aliadoId: aliado.id, aliadoUuid: aliado.uuid ?? "", nivel: validacao.nivelEfeito, ajudarTeste: dados.ajudarTeste ?? "lm" };
+      const anuncio = { tipo: "aliado", escolha, aliadoId: aliado.id, aliadoUuid: aliado.uuid ?? "", nivel: validacao.nivelEfeito, ajudarTeste: dados.ajudarTeste === "esq" ? "esq" : "lm" }; // onda 159
       try {
         await msg.update({ "flags.shinobi-no-sho.fluxo.anuncio": anuncio, "flags.shinobi-no-sho.fluxo.resolvido": true });
+        const relido = msg.flags?.["shinobi-no-sho"]?.fluxo?.anuncio;
+        if (relido?.tipo !== anuncio.tipo || relido?.escolha !== anuncio.escolha
+          || relido?.aliadoId !== anuncio.aliadoId)
+          throw new Error("anúncio de aliado não relido");
       } catch {
-        if (validacao.custoChakra > 0) await aliado.update({ "system.recursos.chakra.value": (aliado.system.recursos.chakra.value ?? 0) + validacao.custoChakra });
-        await ShinobiActor._liberarClaimChatAtor(aliado, msg, "defesaAliado", "aberto", claim);
+        if (validacao.custoChakra > 0) await aliado._devolverRecursoDelta({ chakra: validacao.custoChakra });
+        await ShinobiActor._fecharCanonicoChat(defensor, msg, "defesaPrompt", "aberto", claim);
         ui.notifications?.warn("Não foi possível gravar o anúncio da defesa de aliado — chakra devolvido. Peça ao mestre/autor do prompt.");
         return null;
       }
-      if (msg.flags?.["shinobi-no-sho"]?.fluxo && !msg.flags["shinobi-no-sho"].fluxo.anuncio) {
-        msg.flags["shinobi-no-sho"].fluxo.anuncio = anuncio;
-        msg.flags["shinobi-no-sho"].fluxo.resolvido = true;
-      }
-      await ShinobiActor._concluirClaimChatAtor(aliado, msg, "defesaAliado", "anunciado", claim);
+      // Onda 74: prova do anúncio no claim do defensor (via Query
+      // se preciso) — resolução do grupo confere contra isto.
+      await ShinobiActor._fecharCanonicoChat(defensor, msg, "defesaPrompt", "anunciado",
+        { ...claim, anuncio: { ...anuncio, gasto: validacao.custoChakra } });
       return ShinobiActor._resolverGrupoAreaSeCompleto(msg);
     }
     let res;
     try { res = await aliado._executarFluxoDefesaAliado(fluxo, escolha, dados); }
-    catch (erro) { await ShinobiActor._liberarClaimChatAtor(aliado, msg, "defesaAliado", "aberto", claim); throw erro; }
-    if (res === null) { await ShinobiActor._liberarClaimChatAtor(aliado, msg, "defesaAliado", "aberto", claim); return null; }
-    await ShinobiActor._concluirClaimChatAtor(aliado, msg, "defesaAliado", "resolvido", claim);
+    catch (erro) { await ShinobiActor._fecharCanonicoChat(defensor, msg, "defesaPrompt", "aberto", claim); throw erro; }
+    if (res === null) { await ShinobiActor._fecharCanonicoChat(defensor, msg, "defesaPrompt", "aberto", claim); return null; }
+    await ShinobiActor._fecharCanonicoChat(defensor, msg, "defesaPrompt", "resolvido", claim);
     try { await msg.update({ "flags.shinobi-no-sho.fluxo.resolvido": true }); } catch { ui.notifications?.warn("Defesa resolvida, mas o cartão não pôde ser atualizado; confira antes de clicar de novo."); }
     return res;
   }
@@ -3570,33 +5752,51 @@ export class ShinobiActor extends Actor {
   static async rerolarGrauChat(msg, ...args) { return ShinobiActor._comTravaChat(msg, "rerolarGrau", () => ShinobiActor._rerolarGrauChat(msg, ...args)); }
   static async _rerolarGrauChat(msg) {
     const f = msg?.flags?.["shinobi-no-sho"] ?? null;
-    if (!f || f.tipo !== "ataque" || f.tecnicaEficienteUsada) return null;
-    if (f.propostaDano?.estado === "aplicado") { ui.notifications?.warn("Técnica Eficiente: desfaça o dano aplicado antes de re-rolar o grau."); return null; }
+    if (!f || f.tipo !== "ataque" || f.tecnicaEficienteUsada === true) return null; // onda 159
+    if (["aplicado", "substituido"].includes(f.propostaDano?.estado)) { ui.notifications?.warn("Técnica Eficiente: proposta já resolvida — desfaça o dano aplicado antes de re-rolar o grau."); return null; }
     const atacante = ShinobiActor._atorPorReferencia(f.atacanteUuid, f.atacanteId);
     if (atacante && !ShinobiActor._gateBotaoChat(atacante, "re-rolar o grau da Técnica Eficiente dele")) return null;
+    if (atacante && !ShinobiActor._conferirAutorCard(msg, atacante, null)) return null;
     if (!atacante || !atacante.temTecnicaEficiente()) { ui.notifications?.warn("Técnica Eficiente: só quem tem a aptidão (Esp/Int 10, LB p. 74) pode re-rolar o grau."); return null; }
+    const reivindicada = f.propostaDano
+      ? await ShinobiActor._reivindicarPropostaDano(msg, "pendente") : null;
+    if (f.propostaDano && !reivindicada) { ui.notifications?.warn("Técnica Eficiente: este dano já está sendo resolvido — nada rolado de novo."); return null; }
     const claim = await ShinobiActor._reivindicarChatAtor(atacante, msg, "rerolarGrau");
-    if (!claim) { ui.notifications?.warn("Técnica Eficiente já usada neste acerto — nada rolado de novo."); return null; }
+    if (!claim) { if (reivindicada) await ShinobiActor._liberarPropostaDano(msg, reivindicada, "pendente"); ui.notifications?.warn("Técnica Eficiente já usada neste acerto — nada rolado de novo."); return null; }
     const roll = new Roll("2d8", atacante.getRollData?.() ?? {});
     try { await roll.evaluate(); }
-    catch (erro) { await ShinobiActor._liberarClaimChatAtor(atacante, msg, "rerolarGrau", "aberto", claim); throw erro; }
+    catch (erro) { await ShinobiActor._liberarClaimChatAtor(atacante, msg, "rerolarGrau", "aberto", claim); if (reivindicada) await ShinobiActor._liberarPropostaDano(msg, reivindicada, "pendente"); throw erro; }
     const novoGrau = grauDeDano(roll.dice?.[0]?.total ?? roll.total ?? 0);
-    const melhor = Math.max(Number(f.grauBase) || 0, novoGrau);
-    const ajusteGrau = Number(f.ajusteGrau) || 0;
-    let grauEfetivo = melhor + ajusteGrau;
-    const grauMinimo = Number(f.grauMinimo) || 0;
-    if (grauMinimo && grauEfetivo < grauMinimo) grauEfetivo = grauMinimo;
-    const danoFinal = Math.ceil((Number(f.danoBaseEfetivo) || 0) * grauEfetivo) + (Number(f.danoFixoEfetivo) || 0);
-    const propostaOriginal = f.propostaDano ? { ...f.propostaDano, estado: "substituido" } : null;
+    // Onda 227: grau/ajuste/base/fixo são inteiros gravados —
+    // fracionário forjado cunhava grau 4.8 e dano fracionário.
+    const inteiroFaixa = (v, min, max) =>
+      Math.trunc(ShinobiActor._numeroFaixaChat(v, min, max));
+    const melhor = Math.max(inteiroFaixa(f.grauBase, 0, 4), novoGrau);
+    // Onda 239: ajuste em múltiplos de 0,5 (Yojinbo/Mira Vital)
+    // não trunca p/ inteiro na re-rolagem.
+    const ajusteGrau = Math.trunc(
+      ShinobiActor._numeroFaixaChat(f.ajusteGrau, -3, 3) * 2) / 2;
+    // Onda 80: crítico tem piso grau 4 (LB p. 258) também na
+    // re-rolagem — margem 14 tem grauBase 3 e não pode cair dele.
+    const grauMinimo = Math.max(inteiroFaixa(f.grauMinimo, 0, 5),
+      f.critico === true ? 4 : 0); // onda 159
+    let grauEfetivo = Math.min(5, Math.max(0, melhor + ajusteGrau, grauMinimo));
+    // Onda 194: dano base efetivo legítimo vai até o teto do
+    // preparo (999), não 200 — re-rolar não capava o dano.
+    const danoBaseEfetivo = inteiroFaixa(f.danoBaseEfetivo, 0, 999);
+    const danoFixoEfetivo = inteiroFaixa(f.danoFixoEfetivo, 0, 200);
+    const danoFinal = Math.ceil(danoBaseEfetivo * grauEfetivo) + danoFixoEfetivo;
+    const propostaOriginal = reivindicada ? { ...reivindicada, estado: "substituido", token: null } : null;
+    try { await msg.update({ "flags.shinobi-no-sho.tecnicaEficienteUsada": true, ...(propostaOriginal ? { "flags.shinobi-no-sho.propostaDano": propostaOriginal } : {}) }); }
+    catch { ui.notifications?.warn("Técnica Eficiente: cartão não atualizou — nada rolado de novo."); await ShinobiActor._liberarClaimChatAtor(atacante, msg, "rerolarGrau", "aberto", claim); if (reivindicada) await ShinobiActor._liberarPropostaDano(msg, reivindicada, "pendente"); return null; }
+    if (msg.flags?.["shinobi-no-sho"]) { msg.flags["shinobi-no-sho"].tecnicaEficienteUsada = true; if (propostaOriginal) msg.flags["shinobi-no-sho"].propostaDano = propostaOriginal; }
     try { await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: atacante }),
       flavor: "Técnica Eficiente — re-rolagem do grau",
-      content: `<p>Técnica Eficiente (LB p. 74): o grau é rolado de novo (ação de movimento) e vale o melhor — original Grau ${f.grauBase}, novo 2d8 = Grau ${novoGrau}; melhor Grau ${melhor}${ajusteGrau ? ` ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau} = Grau ${grauEfetivo}` : ""}. ${ShinobiActor._linhaContaDano({ danoBaseEfetivo: f.danoBaseEfetivo, danoFixoEfetivo: f.danoFixoEfetivo ?? 0, grauTexto: `Grau ${grauEfetivo}`, danoFinal })}.</p>${f.propostaDano ? ShinobiActor._htmlPropostaDano(ShinobiActor._vitimaProposta(f.propostaDano) ?? { name: f.propostaDano.vitimaNome }, danoFinal, { critico: f.propostaDano.critico, letal: f.propostaDano.letal }) : ""}`,
-      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: f.habilidade, danoFinal, grau: grauEfetivo, grauBase: melhor, critico: !!f.critico, danoBaseEfetivo: f.danoBaseEfetivo, ajusteGrau, motivoAjusteGrau: f.motivoAjusteGrau ?? "", grauMinimo, atacanteId: f.atacanteId, atacanteUuid: f.atacanteUuid ?? "", tecnicaEficienteUsada: true, danoFixoEfetivo: f.danoFixoEfetivo ?? 0, propostaDano: f.propostaDano ? { ...f.propostaDano, danoFinal, estado: "pendente", snapshot: null, resultado: null } : null } },
+      content: `<p>Técnica Eficiente (LB p. 74): o grau é rolado de novo (ação de movimento) e vale o melhor — original Grau ${inteiroFaixa(f.grauBase, 0, 4)}, novo 2d8 = Grau ${novoGrau}; melhor Grau ${melhor}${ajusteGrau ? ` ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau} = Grau ${grauEfetivo}` : ""}. ${ShinobiActor._linhaContaDano({ danoBaseEfetivo, danoFixoEfetivo, grauTexto: `Grau ${grauEfetivo}`, danoFinal })}.</p>${f.propostaDano ? ShinobiActor._htmlPropostaDano(ShinobiActor._vitimaProposta(f.propostaDano) ?? { name: f.propostaDano.vitimaNome }, danoFinal, { critico: f.propostaDano.critico, letal: f.propostaDano.letal }) : ""}`,
+      flags: { "shinobi-no-sho": { tipo: "ataque", habilidade: habilidadeAtaqueSegura(f.habilidade), danoFinal, grau: grauEfetivo, grauBase: melhor, critico: f.critico === true, danoBaseEfetivo, ajusteGrau, motivoAjusteGrau: textoAtaque(f.motivoAjusteGrau, 200), grauMinimo, atacanteId: f.atacanteId, atacanteUuid: f.atacanteUuid ?? "", tecnicaEficienteUsada: true, danoFixoEfetivo, propostaDano: reivindicada ? { ...reivindicada, danoFinal, estado: "pendente", token: null, snapshot: null, resultado: null } : null } },
       messageMode: "public"
-    }); } catch (erro) { await ShinobiActor._liberarClaimChatAtor(atacante, msg, "rerolarGrau", "aberto", claim); throw erro; }
-    try { await msg.update({ "flags.shinobi-no-sho.tecnicaEficienteUsada": true, ...(propostaOriginal ? { "flags.shinobi-no-sho.propostaDano": propostaOriginal } : {}) }); } catch { ui.notifications?.warn("Re-rolagem feita, mas o cartão não pôde ser atualizado; confira antes de clicar de novo."); }
-    if (msg.flags?.["shinobi-no-sho"]) { msg.flags["shinobi-no-sho"].tecnicaEficienteUsada = true; if (propostaOriginal) msg.flags["shinobi-no-sho"].propostaDano = propostaOriginal; }
+    }); } catch (erro) { try { await msg.update({ "flags.shinobi-no-sho.tecnicaEficienteUsada": false, ...(reivindicada ? { "flags.shinobi-no-sho.propostaDano": { ...reivindicada, estado: "pendente", token: null } } : {}) }); } catch { /* claim usado abaixo barra reaplicar */ } await ShinobiActor._liberarClaimChatAtor(atacante, msg, "rerolarGrau", "aberto", claim); throw erro; }
     await ShinobiActor._concluirClaimChatAtor(atacante, msg, "rerolarGrau", "usado", claim);
     return { grauEfetivo, danoFinal, novoGrau, melhor };
   }
@@ -3618,16 +5818,20 @@ export class ShinobiActor extends Actor {
   static async _rerolarResistenciaChat(msg) {
     const f = msg?.flags?.["shinobi-no-sho"] ?? null;
     if (!f || f.tipo !== "resistencia-maior") return null;
-    if (f.usada) { ui.notifications?.warn("Resistência Maior: este teste já foi refeito — vale a segunda rolagem (LB p. 76)."); return null; }
-    const ator = game.actors?.get(f.atorId) ?? null;
+    if (f.usada === true) { ui.notifications?.warn("Resistência Maior: este teste já foi refeito — vale a segunda rolagem (LB p. 76)."); return null; } // onda 227: idem Perícia Inata
+    const ator = ShinobiActor._atorPorReferencia(f.atorUuid, f.atorId);
     if (!ator) { ui.notifications?.warn("Resistência Maior: ator não encontrado."); return null; }
     if (!ShinobiActor._gateBotaoChat(ator, "refazer o teste de resistência dele")) return null;
+    if (!ShinobiActor._conferirAutorCard(msg, ator, null)) return null;
     const nome = ATRIBUTOS.find((a) => a.id === f.atributo)?.nome ?? f.atributo;
     if (!ator.temResistenciaMaior(f.atributo)) {
-      ui.notifications?.warn(`Resistência Maior: ${ator.name} não tem a aptidão para ${nome} (LB p. 76) — a re-rolagem não foi feita.`);
+      ui.notifications?.warn(`Resistência Maior: ${escaparHtmlChat(ator.name)} não tem a aptidão para ${nome} (LB p. 76) — a re-rolagem não foi feita.`);
       return null;
     }
-    if ((Number(f.dadosOriginal) || 0) <= 3 && f.dadosOriginal !== null && f.dadosOriginal !== undefined) {
+    const dadosOriginalResistencia = numeroDecimalChat(f.dadosOriginal); // onda 227: idem Perícia Inata
+    if (f.dadosOriginal !== null && f.dadosOriginal !== undefined
+      && !(Number.isInteger(dadosOriginalResistencia)
+        && dadosOriginalResistencia >= 4 && dadosOriginalResistencia <= 16)) {
       ui.notifications?.warn("Resistência Maior: não pode ser usada se o primeiro teste foi uma falha crítica (LB p. 76).");
       return null;
     }
@@ -3637,7 +5841,7 @@ export class ShinobiActor extends Actor {
     try { await msg.update({ "flags.shinobi-no-sho.usada": true }); }
     catch { await ShinobiActor._liberarClaimChatAtor(ator, msg, "rerolarResistencia", "aberto", claim); ui.notifications?.warn("Não foi possível gravar a trava da Resistência Maior — nada foi rolado."); return null; }
     if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].usada = true;
-    const precisao = Number(f.precisao) || 0;
+    const precisao = ShinobiActor._numeroFaixaChat(f.precisao, -20, 40);
     const roll = new Roll(`2d8 + ${precisao}`, ator.getRollData?.() ?? {});
     try { await roll.evaluate(); }
     catch (erro) {
@@ -3649,7 +5853,7 @@ export class ShinobiActor extends Actor {
     const dados = roll.dice?.[0]?.total ?? 0;
     const critico = dados >= 15;
     const erroCritico = dados <= 3;
-    const dif = (f.dif === null || f.dif === undefined) ? null : Number(f.dif);
+    const dif = numeroDecimalChat(f.dif) === null ? null : ShinobiActor._numeroFaixaChat(f.dif, 0, 60);
     const sucesso = critico || (!erroCritico && dif !== null && roll.total >= dif);
     const resultado = critico ? "Acerto Crítico" : erroCritico ? "Erro Crítico" : dif === null ? "compare com a Dif" : sucesso ? "Sucesso" : "Fracasso";
     try { await msg.update({ "flags.shinobi-no-sho.usada": true }); } catch { /* stub de teste */ }
@@ -3667,9 +5871,9 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: ator }),
       flavor: `Resistência Maior (${nome}) — segunda rolagem vale`,
-      content: `<p>Resistência Maior (LB p. 76): o teste de resistência de ${escaparHtmlChat(nome)} foi refeito — original <strong>${f.totalOriginal ?? "?"}</strong>, refeito <strong>${roll.total}</strong>. Vale a segunda rolagem, mesmo que seja pior${dif !== null ? ` — ${sucesso ? "sucesso" : "fracasso"} contra a Dif ${dif}` : " (o mestre compara com a Dif)"}.</p>`,
+      content: `<p>Resistência Maior (LB p. 76): o teste de resistência de ${escaparHtmlChat(nome)} foi refeito — original <strong>${numeroDecimalChat(f.totalOriginal) ?? "?"}</strong>, refeito <strong>${roll.total}</strong>. Vale a segunda rolagem, mesmo que seja pior${dif !== null ? ` — ${sucesso ? "sucesso" : "fracasso"} contra a Dif ${dif}` : " (o mestre compara com a Dif)"}.</p>`,
       flags: { "shinobi-no-sho": { tipo: "resistencia-maior-resultado", atorId: ator.id, atributo: f.atributo, totalOriginal: f.totalOriginal ?? null, total: roll.total, dados, critico, erroCritico, sucesso: dif === null ? null : sucesso, dif } },
-      messageMode: "public"
+      messageMode: ator._modoMensagemInformativa()
     });
     await ShinobiActor._concluirClaimChatAtor(ator, msg, "rerolarResistencia", "usado", claim);
     return { total: roll.total, dados, critico, erroCritico, sucesso: dif === null ? null : sucesso };
@@ -3690,12 +5894,32 @@ export class ShinobiActor extends Actor {
   static async _aplicarEfeitoPoderChat(msg) {
     const f = msg?.flags?.["shinobi-no-sho"] ?? null;
     if (!f || f.tipo !== "efeito-poder-aplicavel") return null;
-    const origem = game.actors?.get(f.atorId) ?? null;
+    const origem = ShinobiActor._atorPorReferencia(f.atorUuid, f.atorId);
     if (!origem) { ui.notifications?.warn("Aplicar efeito: ator de origem não encontrado."); return null; }
     if (!ShinobiActor._gateBotaoChat(origem, "aplicar o efeito do poder dele")) return null;
-    if (f.consumido || ShinobiActor._claimChatAtor(origem, msg, "aplicarEfeitoPoder")?.estado === "consumido") {
+    if (!ShinobiActor._conferirAutorCard(msg, origem, null)) return null;
+    if (f.consumido === true || ShinobiActor._claimChatAtor(origem, msg, "aplicarEfeitoPoder")?.estado === "consumido") { // onda 227: idem Réplica
       ui.notifications?.warn("Este efeito já foi aplicado a partir deste cartão — use o efeito de novo para aplicar em outros alvos.");
       return null;
+    }
+    // Onda 74: posse — o efeito/poder/origem do cartão precisa
+    // existir na ficha da origem (cartão forjado não aplica AE de
+    // efeito que o ator não tem). Sem coleção de itens legível
+    // (stub/macro), não inventa recusa.
+    const itensOrigem = origem.items?.values
+      ? [...origem.items.values()] : origem.items;
+    if (Array.isArray(itensOrigem) && (f.efeitoId || f.poderId || f.origemId)) {
+      const possui = itensOrigem.some((i) =>
+        (f.efeitoId && (i.system?.efeitoId === f.efeitoId
+          || i.system?.efeitoRestritoId === f.efeitoId))
+        || (f.poderId && i.system?.poderId === f.poderId)
+        || (f.origemId && (i.system?.claId === f.origemId
+          || i.system?.hijutsuId === f.origemId
+          || i.system?.origemId === f.origemId)));
+      if (!possui) {
+        ui.notifications?.warn("Aplicar efeito recusado: o efeito do cartão não consta na ficha do ator de origem.");
+        return null;
+      }
     }
     const claim = await ShinobiActor._reivindicarChatAtor(origem, msg, "aplicarEfeitoPoder");
     if (!claim) { ui.notifications?.warn("Este efeito já está sendo aplicado (ou já foi) — nada aplicado de novo."); return null; }
@@ -3709,7 +5933,7 @@ export class ShinobiActor extends Actor {
       poderId: f.poderId ?? "", origemTipo: f.origemTipo ?? "",
       origemId: f.origemId ?? "", nivelUsado: f.nivelUsado ?? null
     });
-    const aplicados = [];
+    const aplicados = []; const falhos = [];
     for (const alvo of alvos) {
       try {
         const existente = [...(alvo.effects?.values() ?? [])].find((e) => {
@@ -3721,19 +5945,22 @@ export class ShinobiActor extends Actor {
         else await alvo.createEmbeddedDocuments("ActiveEffect", [dados]);
         aplicados.push(alvo.name);
       } catch {
-        ui.notifications?.warn(`Aplicar efeito: sem permissão no ator ${alvo.name} — pulado.`);
+        falhos.push(alvo.name);
+        ui.notifications?.warn(`Aplicar efeito: sem permissão no ator ${escaparHtmlChat(alvo.name)} — pulado.`);
       }
     }
-    if (!aplicados.length) {
-      // Ninguém recebeu (permissão): libera p/ o mestre tentar de novo.
+    if (falhos.length) {
+      // Onda 74: parcial não consome o cartão — libera p/ retry
+      // (quem já recebeu só atualiza o AE, sem duplicar).
       await ShinobiActor._liberarClaimChatAtor(origem, msg, "aplicarEfeitoPoder", "aberto", claim);
-      return { aplicados };
+      ui.notifications?.warn(`Aplicar efeito parcial: ${aplicados.length ? `aplicado em ${aplicados.map(escaparHtmlChat).join(", ")}; ` : ""}faltou ${falhos.map(escaparHtmlChat).join(", ")} — o cartão continua clicável p/ tentar de novo.`);
+      return { aplicados, falhos };
     }
     await ShinobiActor._concluirClaimChatAtor(origem, msg, "aplicarEfeitoPoder", "consumido", claim);
     try { await msg.update({ "flags.shinobi-no-sho.consumido": true }); }
     catch { ui.notifications?.warn("Efeito aplicado, mas o cartão não pôde ser marcado como consumido; confira antes de clicar de novo."); }
     if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].consumido = true;
-    ui.notifications?.info(`${f.nome}: efeito aplicado (AE) em ${aplicados.join(", ")} — duração/resolução pelo texto do efeito.`);
+    ui.notifications?.info(`${escaparHtmlChat(f.nome)}: efeito aplicado (AE) em ${aplicados.map(escaparHtmlChat).join(", ")} — duração/resolução pelo texto do efeito.`);
     return { aplicados };
   }
 
@@ -3761,85 +5988,427 @@ export class ShinobiActor extends Actor {
     return res;
   }
 
+  /** Onda 70 — Combate active mas não iniciado (rodada 0, tracker
+   * montado sem começar) não é turno de ninguém: início de turno,
+   * manutenção e sincronização de rodada esperam a rodada 1. */
+  static _combateIniciado(combat) {
+    if (!combat?.active) return false;
+    if (Number(combat.round) >= 1) return true;
+    return combat.round == null && combat.started === true;
+  }
+
+  /** Onda 116 — o combatente é DESTE ator (uuid quando há: sintético
+   * irmão tem o mesmo id do base e tickava/cobrava o ator errado). */
+  _ehCombatenteDesteAtor(combatente) {
+    const ator = combatente?.actor;
+    if (!ator || ator.id !== this.id) return false;
+    return !ator.uuid || !this.uuid || ator.uuid === this.uuid;
+  }
+
+  /** Onda 116 — combatente deste ator no combate (uuid primeiro;
+   * sintético não casa com o combatente do irmão pelo actorId). */
+  static _combatenteDoAtor(combate, ator) {
+    const lista = [...(combate?.combatants ?? combate?.turns ?? [])];
+    return lista.find((c) => ator?.uuid && c.actor?.uuid === ator.uuid)
+      ?? (String(ator?.uuid ?? "").includes(".Token.") ? null
+        : lista.find((c) => (c.actorId ?? c.actor?.id) === ator?.id
+            && !String(c.actor?.uuid ?? "").includes(".Token.")) ?? null);
+  }
+
+  /** Onda 173 — snapshot de combate/combatente apagado entre o hook
+   * e a fila não ancora duração em combate morto, não sincroniza
+   * rodada, não ticka nem cobra manutenção de quem saiu do tracker
+   * (o main só conferia vivo p/ turno/Shunjutsu do combatente
+   * atual; ancorar/sincronizar rodavam do snapshot). Só barra com
+   * prova: coleção de combates sem o combate, ou lista viva/do
+   * snapshot sem este ator. Sem coleção/lista, vale o snapshot
+   * (padrão ondas 139/158). */
+  _aindaNoCombate(combat) {
+    if (!combat?.id) return true;
+    const combates = globalThis.game?.combats;
+    let lista = null;
+    if (typeof combates?.get === "function") {
+      let vivo;
+      try { vivo = combates.get(combat.id); } catch { return true; }
+      if (!vivo) return false;
+      lista = vivo.combatants ?? vivo.turns ?? null;
+    } else lista = combat.combatants ?? combat.turns ?? null;
+    if (lista == null) return true;
+    try {
+      return !!ShinobiActor._combatenteDoAtor({ combatants: lista }, this);
+    } catch { return true; }
+  }
+
   async processarInicioTurnoCombate(combat, combatente) {
-    if (!combat?.active || combatente?.actor?.id !== this.id) return false;
+    return this._serializarTurno(() => this._processarInicioTurnoInterno(combat, combatente));
+  }
+  async _processarInicioTurnoInterno(combat, combatente) {
+    if (!ShinobiActor._combateIniciado(combat) || !this._ehCombatenteDesteAtor(combatente)
+      || !this._aindaNoCombate(combat)) return false;
     if (!clienteExecutaTurno(this)) return false;
     const estado = lerEstadoCombate(this);
     const chave = chaveTurno(combat, combatente);
-    if (!chave || estado.ultimoTurnoProcessado === chave) return false;
-    estado.ultimoTurnoProcessado = chave;
-    if (estado.round !== combat.round || estado.combatId !== combat.id) {
-      resetarRodadaEstado(estado, combat.round, combat.id);
-      estado.ultimoTurnoProcessado = chave;
+    const chaveLegada = chaveTurnoLegada(combat, combatente);
+    // Onda 78 — conjunto de chaves do combate: voltar/avançar turno
+    // não recobra (ultimoTurnoProcessado sozinho esquecia os demais).
+    // Onda 116: chave legada (por combatente) também conta.
+    if (!chave || estado.turnosProcessados.includes(chave)
+      || (chaveLegada && estado.turnosProcessados.includes(chaveLegada))) return false;
+    // Onda 58 — progresso por etapa: etapa que falha NÃO marca o
+    // turno inteiro; a próxima entrada refaz só as que faltam e
+    // ultimoTurnoProcessado só grava com todas feitas. A
+    // concentração pendente mora no progresso (a flag já limpa).
+    // Onda 62 — progresso por SUBetapa (`sub`): falha no meio de uma
+    // etapa (ex.: decremento do Hachimon gravado, gasto de
+    // Vitalidade falhou) fazia o retry repetir a parte já aplicada.
+    // Cada subetapa aplicada fica marcada; efeito que é campo do
+    // ator grava junto com a marca num update só (atômico), e
+    // intenção/plano grava ANTES do passo que não dá para desfazer
+    // (fechar portão, ativar Eremita, rolar Sufocamento).
+    const progresso = estado.etapasInicioTurno?.chave === chave
+      || (chaveLegada && estado.etapasInicioTurno?.chave === chaveLegada)
+      ? estado.etapasInicioTurno : null;
+    const feitas = new Set(progresso?.feitas ?? []);
+    const sub = (progresso?.sub && typeof progresso.sub === "object")
+      ? { ...progresso.sub } : {};
+    // Onda 78 — concentração só completa em chave POSTERIOR à do
+    // carimbo (começou neste turno = completa no próximo); legado
+    // sem carimbo completa já. Progresso de retry já decidiu.
+    const rodadaCarimbo = Number(String(estado.concentracaoEremitaApos ?? "").split(":")[1]);
+    const concentracaoDevida = estado.concentracaoEremita
+      && (!estado.concentracaoEremitaApos
+        || !estado.concentracaoEremitaApos.startsWith(`${combat.id}:`)
+        || !(rodadaCarimbo >= (combat.round ?? 0)));
+    const concentracao = progresso ? !!progresso.concentracao : concentracaoDevida;
+    const progressoAtual = () => ({ chave, feitas: [...feitas], concentracao, sub });
+    const gravarProgresso = (extra = {}) => gravarEstadoCombate(this,
+      { etapasInicioTurno: progressoAtual(), ...extra }, { mesclar: true });
+    // Parcial inicial mesclado (não atropela campo que o HUD gravou
+    // no meio) e ABORTA se não gravar: sem marca, nenhum efeito —
+    // senão o próximo updateCombat reprocessava e cobrava 2×.
+    // Onda 78 — concentração NÃO limpa aqui: falha no meio preserva
+    // p/ retry/próximo turno; limpa só no fechamento (ou na falha
+    // definitiva, que recarimba p/ o turno seguinte).
+    const parcialInicial = {
+      penalidadeInvestida: false,
+      etapasInicioTurno: progressoAtual()
+    };
+    // Onda 139: rodada menor/igual no mesmo combate (mestre
+    // voltou o tracker) não refila limites da rodada.
+    if (estado.combatId !== combat.id || estado.round === null
+      || (typeof combat.round === "number" && combat.round > estado.round)) {
+      const rodada = resetarRodadaEstado({ ...estado }, combat.round, combat.id);
+      for (const k of ["combatId", "round", "recargasRapidas", "utilitaristaUsado",
+        "ataqueOportunoUsado", "fintarUsada", "modoInvestida", "alvosLocalizados"])
+        parcialInicial[k] = rodada[k];
     }
-    estado.penalidadeInvestida = false;
+    if (!await gravarEstadoCombate(this, parcialInicial, { mesclar: true })) return false;
     // v2.60.0 — tick de Sangrando no início do turno (LB p. 277):
     // 2 Vit por acúmulo, uma vez por turno (chave acima), sem HUD.
-    const acumulosSangrando = typeof this.acumulosSangrando === "function" ? this.acumulosSangrando() : 0;
-    const concentracao = estado.concentracaoEremita;
-    estado.concentracaoEremita = false;
-    await gravarEstadoCombate(this, estado);
-    const modos = { ...lerModos(this) };
-    let modosMudaram = false;
-    for (const k of ["ataquePesado", "esquivaCombateDefensivo"]) {
-      if (modos[k]) { delete modos[k]; modosMudaram = true; }
+    // Onda 155: acúmulos lidos na etapa (removido durante a limpeza
+    // de modos abaixo ainda tickava com o snapshot velho).
+    let acumulosSangrando = typeof this.acumulosSangrando === "function"
+      ? this.acumulosSangrando() : 0;
+    try {
+      await this._gravarModos((atual) => {
+        if (!atual.ataquePesado && !atual.esquivaCombateDefensivo) return null;
+        delete atual.ataquePesado;
+        delete atual.esquivaCombateDefensivo;
+        return atual;
+      });
+    } catch (erro) {
+      console.warn("Shinobi no Sho | Início de turno: limpar modos falhou", erro);
+      ui.notifications?.warn("Início de turno: modos temporários não puderam ser limpos (confira com o mestre).");
+      return false;
     }
-    if (modosMudaram) await this._gravarModos(modos);
-    if (acumulosSangrando > 0) {
-      const res = await this.sofrerSangramento(acumulosSangrando);
-      ui.notifications?.info(`Sangrando ×${acumulosSangrando}: −${2 * acumulosSangrando} Vit no início do turno (LB p. 277). Vitalidade: ${res.valor} (${res.faixa}).`);
+    let falhas = 0;
+    const etapaTurno = async (nome, fn) => {
+      if (feitas.has(nome)) return;
+      // Onda 206: removido do tracker/combate apagado durante as
+      // etapas anteriores não ticka as seguintes (173/191 só
+      // conferiam antes da fila/diálogo); falha sem aviso = retry
+      // ao reentrar, sem marcar o turno.
+      if (!this._aindaNoCombate(combat)) { falhas++; return; }
+      try { await fn(); } catch (erro) {
+        falhas++;
+        // Onda 221: fora do combate/morto no meio da etapa é retry
+        // silencioso (idem removido entre etapas, onda 206).
+        if (!erro?.semAviso) {
+          console.warn(`Shinobi no Sho | Início de turno: etapa ${nome} falhou`, erro);
+          ui.notifications?.warn(`Início de turno: ${nome} não pôde ser aplicado (confira com o mestre).`);
+        }
+        return;
+      }
+      feitas.add(nome);
+      // Se esta gravação falhar, o retry entra na etapa de novo, mas
+      // as subetapas marcadas abaixo pulam o que já foi aplicado.
+      if (!await gravarProgresso()) {
+        falhas++;
+        ui.notifications?.warn(`Início de turno: progresso de ${nome} não pôde ser gravado (confira com o mestre).`);
+      }
+    };
+    // Subetapa já marcada = não repete (devolve o dado guardado).
+    // `novo` diz se aplicou agora (notificação só na aplicação).
+    const subetapa = async (nome, fn) => {
+      if (nome in sub) return { valor: sub[nome], novo: false };
+      const valor = (await fn()) ?? true;
+      sub[nome] = valor;
+      if (!await gravarProgresso()) {
+        delete sub[nome];
+        throw new Error(`progresso da subetapa ${nome} não gravou`);
+      }
+      return { valor, novo: true };
+    };
+    // Subetapa cujo efeito é campo do ator: efeito + marca (e um
+    // parcial de estado opcional) num update só — ou pousa tudo ou
+    // nada, sem janela p/ o retry cobrar de novo.
+    const subetapaCampos = async (nome, montar) => {
+      if (nome in sub) return { valor: sub[nome], novo: false };
+      const { campos = {}, resultado = true, parcial = {} } = montar();
+      sub[nome] = resultado;
+      const gravou = await gravarEstadoCombateComCampos(this,
+        { etapasInicioTurno: progressoAtual(), ...parcial }, campos);
+      if (!gravou) {
+        delete sub[nome];
+        throw new Error(`subetapa ${nome} não gravou`);
+      }
+      return { valor: resultado, novo: true };
+    };
+    // Onda 78 — morto não ticka (imortal decapitado segue vivo e
+    // sangra, H2 p. 44–45); tick é perda direta de Vitalidade:
+    // absorção da armadura é contra dano recebido, não segura
+    // sangramento/morrendo/sufocamento.
+    await this._limparEstavelSeRecuperado();
+    // Onda 89: morto é relido a cada etapa — Sangrando/Morrendo que
+    // mata neste início de turno não deixa Sufocamento rolar, Eremita
+    // ativar nem Hachimon cobrar de um morto no mesmo turno.
+    const estaMorto = () => estadoMorrendo(
+      this.system?.recursos?.vitalidade?.value ?? 0,
+      { imortal: this.temTalentoId("imortalidade") || this.temAptidao("imortalidade") })?.id === "morto";
+    const morto = estaMorto();
+    // Onda 221: removido/morto DENTRO da etapa (rolagem, intenção,
+    // plano gravados) não aplica o efeito seguinte — falha sem
+    // marcar a etapa; retry ao reentrar retoma da subetapa guardada
+    // (206 só conferia entre etapas).
+    const conferirAinda = () => {
+      if (estaMorto() || !this._aindaNoCombate(combat)) {
+        const erro = new Error("ator fora do combate/morto no meio da etapa");
+        erro.semAviso = true;
+        throw erro;
+      }
+    };
+    await etapaTurno("Sangrando", async () => {
+    acumulosSangrando = typeof this.acumulosSangrando === "function"
+      ? this.acumulosSangrando() : 0;
+    if (!morto && acumulosSangrando > 0) {
+      const { valor: res, novo } = await subetapaCampos("sangrando-dano",
+        () => this._camposGastarVitalidade(2 * acumulosSangrando));
+      if (novo) ui.notifications?.info(`Sangrando ×${acumulosSangrando}: −${2 * acumulosSangrando} Vit no início do turno (LB p. 277). Vitalidade: ${res.valor} (${res.faixa}).`);
     }
+    });
     // v3.22.0 — Morrendo sem Sangrando marcado: −2 Vit/turno até
     // estabilizar (LB p. 259, 277–278); com Sangrando, o tick acima já
     // é essa perda (livro não separa — sem somar). Estável não perde.
-    const vitAtual = this.system.recursos.vitalidade.value ?? 0;
+    const vitAtual = this.system?.recursos?.vitalidade?.value ?? 0;
     const morrendo = estadoMorrendo(vitAtual, { estavel: this._condicaoAtiva("estavel"),
       imortal: this.temTalentoId("imortalidade") || this.temAptidao("imortalidade") });
-    if (morrendo?.perdaPorTurno && !acumulosSangrando) {
-      const res = await this.sofrerDano(morrendo.perdaPorTurno);
-      ui.notifications?.info(`Morrendo: −${morrendo.perdaPorTurno} Vit no início do turno (LB p. 259). Vitalidade: ${res.valor} (${res.faixa}).`);
+    await etapaTurno("Morrendo", async () => {
+    // Onda 155: tick de Sangrando já cobrado (subetapa) não soma o
+    // de Morrendo no retry mesmo se a condição saiu no meio.
+    if (!estaMorto() && morrendo?.perdaPorTurno && !acumulosSangrando
+      && !("sangrando-dano" in sub)) {
+      const { valor: res, novo } = await subetapaCampos("morrendo-dano",
+        () => this._camposGastarVitalidade(morrendo.perdaPorTurno));
+      if (novo) ui.notifications?.info(`Morrendo: −${morrendo.perdaPorTurno} Vit no início do turno (LB p. 259). Vitalidade: ${res.valor} (${res.faixa}).`);
     }
+    });
     // v3.22.0 — Sufocamento (LB p. 278): Vigor/turno só com Dif+dano
     // guardados na condição (Dif é do efeito); falha = dano fixo.
-    const suf = [...(this.effects?.values() ?? [])]
-      .find((e) => condicaoVigente(e) && e.statuses?.has("sns-sufocamento"));
-    if (suf) {
-      const plano = planoSufocamento({
-        ...(suf.flags?.["shinobi-no-sho"]?.condicao?.sufocamento ?? {}),
+    // Onda 62 — resultado do teste é subetapa: dano que falha no
+    // retry NÃO rerola (a rolagem já foi postada e vale).
+    await etapaTurno("Sufocamento", async () => {
+    if (estaMorto()) return;
+    const { valor: teste, novo: testeNovo } = await subetapa("sufocamento-teste", async () => {
+      const suf = [...(this.effects?.values() ?? [])]
+        .find((e) => condicaoVigente(e) && temStatus(e, "sns-sufocamento"));
+      if (!suf) return { dano: 0, dif: null, semCondicao: true };
+      // Onda 131: Dif/dano forjados na flag ("" /bool) não viram
+      // Dif 0/dano 1 — só número gravado vale (idem onda 125).
+      const sufBruto = suf.flags?.["shinobi-no-sho"]?.condicao?.sufocamento ?? {};
+      const numSuf = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
+      const planoBruto = planoSufocamento({
+        dif: numSuf(sufBruto.dif), danoFixo: numSuf(sufBruto.danoFixo),
         nc: this.system.nivel ?? 0 });
-      if (plano.dif !== null) {
-        const teste = await this.rollAtributo("vig",
-          { dif: plano.dif, label: "Sufocamento — prender a respiração (LB p. 278)" });
-        if (!teste.sucesso && plano.danoFixo > 0) {
-          const res = await this.sofrerDano(plano.danoFixo);
-          ui.notifications?.info(`Sufocamento: falha no Vigor (Dif ${plano.dif}) — ${plano.danoFixo} de dano fixo (LB p. 278). Vitalidade: ${res.valor} (${res.faixa}).`);
+      // Onda 236: leitura na mesma faixa da escrita (onda 107) —
+      // AE importado/forjado com Dif/dano 99999 tickava impossível/
+      // morte instantânea sem passar por aplicarCondicao.
+      const plano = { ...planoBruto,
+        dif: planoBruto.dif === null ? null
+          : Math.min(99, Math.max(0, planoBruto.dif)),
+        danoFixo: Math.min(9999, Math.max(0, planoBruto.danoFixo)) };
+      // Onda 78 — sem Dif guardada não inventa teste nem cobra em
+      // silêncio: avisa p/ o mestre informar Dif/dano na condição.
+      if (plano.dif === null) return { dano: 0, dif: null, semDif: true };
+      const res = await this.rollAtributo("vig",
+        { dif: plano.dif, label: "Sufocamento — prender a respiração (LB p. 278)" });
+      return { dano: !res.sucesso ? plano.danoFixo : 0, dif: plano.dif };
+    });
+    if (testeNovo && teste?.semDif)
+      ui.notifications?.warn("Sufocamento sem Dif guardada na condição: sem teste neste turno — o mestre informa Dif/dano (LB p. 278).");
+    if (teste?.dano > 0) {
+      if (!("sufocamento-dano" in sub)) conferirAinda();
+      const { valor: res, novo } = await subetapaCampos("sufocamento-dano",
+        () => this._camposGastarVitalidade(teste.dano));
+      if (novo) ui.notifications?.info(`Sufocamento: falha no Vigor (Dif ${teste.dif}) — ${teste.dano} de dano fixo (LB p. 278). Vitalidade: ${res.valor} (${res.faixa}).`);
+    }
+    });
+    await etapaTurno("Modo Eremita", async () => {
+    if (concentracao && estaMorto()) {
+      // Onda 139: limpar que falha não marca a etapa como feita.
+      if (!await gravarEstadoCombate(this,
+        { concentracaoEremita: false, concentracaoEremitaApos: null }, { mesclar: true }))
+        throw new Error("limpar concentração do morto não gravou");
+    } else if (concentracao) {
+      // Intenção antes de ativar: se a ativação gravar o modo e
+      // falhar depois (encher Senjutsu/chat), o retry retoma
+      // enchendo — antes caía em "já está ativo" e o Senjutsu
+      // nunca enchia. Intenção de tentativa anterior distingue
+      // retomada de modo que já estava ativo antes do turno.
+      const intencaoPrevia = "eremita-intencao" in sub;
+      await subetapa("eremita-intencao", async () => true);
+      if (!("eremita-ativado" in sub)) conferirAinda();
+      const { valor: res, novo } = await subetapa("eremita-ativado", async () => {
+        if (intencaoPrevia && lerModos(this).modoEremita) {
+          const max = this.system.recursosEspeciais?.senjutsu?.max ?? 0;
+          if (max) await this.update({ "system.recursosEspeciais.senjutsu.value": max });
+          return { ok: true, retomado: true };
         }
+        const ativacao = await this.ativarModo("modoEremita");
+        // Trava de modos ocupada é transitório: falha p/ retry, não
+        // marca a etapa como feita sem ativar.
+        if (!ativacao.ok && /^Aguarde/.test(ativacao.motivo ?? ""))
+          throw new Error(ativacao.motivo);
+        return ativacao;
+      });
+      if (!res.ok) {
+        if (novo) ui.notifications?.warn(`Modo Eremita: ${res.motivo}`);
+        // Onda 78 — falha definitiva não apaga a concentração:
+        // recarimba p/ tentar de novo no próximo turno. Onda 139:
+        // recarimbo que falha é falha da etapa (retry recarimba,
+        // inclusive com o resultado já em subetapa) — antes o
+        // fechamento apagava a concentração como se consumida.
+        if (!await gravarEstadoCombate(this, { concentracaoEremita: true,
+          concentracaoEremitaApos: chave }, { mesclar: true }))
+          throw new Error("recarimbo da concentração não gravou");
       }
     }
-    if (concentracao) {
-      const res = await this.ativarModo("modoEremita");
-      if (!res.ok) ui.notifications?.warn(`Modo Eremita: ${res.motivo}`);
-    }
-    const h = lerModos(this).hachimon;
-    if (h && typeof this.bonusHachimon === "function") {
+    });
+    await etapaTurno("Hachimon", async () => {
+    if (estaMorto()) return;
+    if (!lerModos(this).hachimon && !("hachimon-plano" in sub)) return;
+    // Plano gravado antes de qualquer efeito: restantes/dano do
+    // turno não são recalculados no retry (o decremento já aplicado
+    // mudaria a conta e fecharia o portão um turno antes).
+    const { valor: plano } = await subetapa("hachimon-plano", async () => {
+      const h = lerModos(this).hachimon;
+      if (!h || typeof this.bonusHachimon !== "function") return null;
       const portao = this.bonusHachimon();
-      const restantes = (h.turnosRestantes ?? portao.duracao) - 1;
-      if (restantes <= 0) {
-        const turnosFadiga = Math.max(1, 4 - ((h.nivelPoder ?? 0) - (h.nivel ?? 0)));
-        await this.fecharPortaoHachimon();
-        const e2 = lerEstadoCombate(this);
-        e2.hachimonFechadoEm = { round: combat.round, turn: combat.turn };
-        await gravarEstadoCombate(this, e2);
-        ui.notifications?.info((h.nivel ?? 0) >= 8
-          ? `Hachimon Tonkou: o ${portao.nome} se fechou ao fim da duração (LB p. 202–207). 8º portão: exausto e paralisado por 3 turnos — depois o personagem morre (LB p. 207).`
-          : `Hachimon Tonkou: o ${portao.nome} se fechou ao fim da duração (LB p. 202–207). Fatigado por ${turnosFadiga} turno${turnosFadiga === 1 ? "" : "s"} (a contagem dos turnos é do jogador/mestre).`);
-      } else {
-        await this._gravarModos({ ...lerModos(this), hachimon: { ...h, turnosRestantes: restantes } });
-        await this.gastarVitalidade(portao.danoPorTurno);
-        ui.notifications?.info(`Hachimon Tonkou (${portao.nome}): −${portao.danoPorTurno} de Vitalidade no início do turno (LB p. 203–204). ${restantes} turno${restantes === 1 ? "" : "s"} restantes.`);
+      // Onda 206: modo presente sem bônus (nivelPoder 0/poder
+      // removido) — portao null lançava em portao.duracao e a etapa
+      // falhava todo turno sem nunca marcar o turno.
+      if (!portao) return null;
+      // Onda 155: turnosRestantes/nivel/cansaço forjados na flag não
+      // cunham duração eterna, 8º portão indevido nem condição
+      // inventada ao fechar — vale o portão clampado (bonusHachimon).
+      const nivelPoder = Math.min(10, Math.max(0,
+        Math.floor(Number(h.nivelPoder)) || 0));
+      return {
+        restantes: Math.min(portao.duracao,
+          Number.isFinite(Number(h.turnosRestantes))
+            ? Math.max(0, Math.floor(Number(h.turnosRestantes)))
+            : portao.duracao) - 1,
+        danoPorTurno: portao.danoPorTurno, nome: portao.nome,
+        nivel: portao.nivel ?? 0, nivelPoder,
+        cansacoSuprimido: [...new Set((Array.isArray(h.cansacoSuprimido)
+          ? h.cansacoSuprimido : [])
+          .filter((c) => ["fatigado", "exausto"].includes(c)))],
+        turnosFadiga: Math.max(1, Math.min(4,
+          4 - (nivelPoder - (portao.nivel ?? 0))))
+      };
+    });
+    // Onda 206: subetapa converte null em true — plano não-objeto
+    // não fecha o portão.
+    if (!plano || typeof plano !== "object") return;
+    if (plano.restantes > 0) {
+      // Fechado à mão entre tentativas, antes do decremento: sem
+      // cobrança do turno (mesmo desfecho do retry antigo, h nulo).
+      if ("hachimon-decremento" in sub || lerModos(this).hachimon) {
+        if (!("hachimon-gasto" in sub)) conferirAinda();
+        let decremento = { novo: false };
+        if (!("hachimon-decremento" in sub)) {
+          // Dentro da trava de modos: mutador enfileirado espera e
+          // relê depois, sem atropelar o decremento (onda 58).
+          const resTrava = await this._comTravaAtor("modos", () =>
+            subetapaCampos("hachimon-decremento", () => {
+              const modos = lerModos(this);
+              return { campos: modos.hachimon
+                ? { "flags.shinobi-no-sho.modos": { ...modos,
+                    hachimon: { ...modos.hachimon, turnosRestantes: plano.restantes } } }
+                : {} };
+            }));
+          if (resTrava?.ok === false) throw new Error(resTrava.motivo);
+          decremento = resTrava;
+        }
+        const gasto = await subetapaCampos("hachimon-gasto",
+          () => this._camposGastarVitalidade(plano.danoPorTurno));
+        if (decremento.novo || gasto.novo)
+          ui.notifications?.info(`Hachimon Tonkou (${plano.nome}): −${plano.danoPorTurno} de Vitalidade no início do turno (LB p. 203–204). ${plano.restantes} turno${plano.restantes === 1 ? "" : "s"} restantes.`);
       }
+    } else {
+      if (!("hachimon-fechar" in sub)) conferirAinda();
+      const fechar = await subetapa("hachimon-fechar", async () => {
+        if (lerModos(this).hachimon) {
+          const res = await this.fecharPortaoHachimon();
+          // ok:false (trava ocupada/sem modo) NÃO é fechamento:
+          // falha p/ retry em vez de gravar fechadoEm com portão aberto.
+          if (!res?.ok) throw new Error(res?.motivo ?? "fechar o Hachimon falhou");
+        } else {
+          // Retomada: tentativa anterior tirou o modo e falhou no
+          // meio (condições/marca). _marcar/_desmarcar são
+          // idempotentes (condição existente não duplica).
+          await this._desmarcarCondicao("acelerado");
+          await this._desmarcarCondicao("superAcelerado");
+          for (const cond of Array.isArray(plano.cansacoSuprimido)
+            ? plano.cansacoSuprimido : [])
+            await this._marcarCondicao(cond);
+          if (plano.nivel >= 8) {
+            await this._marcarCondicao("exausto");
+            await this._marcarCondicao("paralisado");
+          } else await this._marcarCondicao("fatigado");
+        }
+        return true;
+      });
+      const fechadoEm = await subetapaCampos("hachimon-fechado-em", () => ({
+        parcial: { hachimonFechadoEm: { combatId: combat.id, round: combat.round, turn: combat.turn } } }));
+      if (fechar.novo || fechadoEm.novo)
+        ui.notifications?.info(plano.nivel >= 8
+          ? `Hachimon Tonkou: o ${plano.nome} se fechou ao fim da duração (LB p. 202–207). 8º portão: exausto e paralisado por 3 turnos — depois o personagem morre (LB p. 207).`
+          : `Hachimon Tonkou: o ${plano.nome} se fechou ao fim da duração (LB p. 202–207). Fatigado por ${plano.turnosFadiga} turno${plano.turnosFadiga === 1 ? "" : "s"} (a contagem dos turnos é do jogador/mestre).`);
     }
-    return true;
+    });
+    // Onda 58 — com falha, o turno NÃO marca como processado: a
+    // próxima entrada refaz só as etapas que faltam (feitas acima).
+    if (falhas) return false;
+    const estadoFinal = lerEstadoCombate(this);
+    const consumiuConcentracao = concentracao && !estaMorto()
+      && estadoFinal.concentracaoEremitaApos !== chave;
+    return !!(await gravarEstadoCombate(this,
+      { ultimoTurnoProcessado: chave,
+        turnosProcessados: registrarTurnoProcessado(estadoFinal, chave),
+        etapasInicioTurno: null,
+        ...(consumiuConcentracao
+          ? { concentracaoEremita: false, concentracaoEremitaApos: null } : {}) },
+      { mesclar: true }));
   }
 
   /**
@@ -3852,37 +6421,159 @@ export class ShinobiActor extends Actor {
    * Uma pergunta por turno (ultimoTurnoManutencao no estado do modo).
    */
   async perguntarManutencaoShunjutsu(combat, combatente) {
-    if (!combat?.active || combatente?.actor?.id !== this.id) return false;
+    return this._serializarTurno(() => this._perguntarManutencaoShunjutsuInterno(combat, combatente));
+  }
+  async _perguntarManutencaoShunjutsuInterno(combat, combatente) {
+    if (!ShinobiActor._combateIniciado(combat) || !this._ehCombatenteDesteAtor(combatente)
+      || !this._aindaNoCombate(combat)) return false;
     const estadoModo = lerModos(this).shunjutsu;
     if (!estadoModo) return false;
-    const chave = chaveTurno(combat, combatente);
-    if (!chave || estadoModo.ultimoTurnoManutencao === chave) return false;
     const usuario = globalThis.game?.user;
     if (!usuario) return false;
-    const donoAtivo = [...(globalThis.game?.users ?? [])].some((u) =>
-      u.active && !u.isGM && this.testUserPermission?.(u, "OWNER"));
-    const clientePerguntaManutencao = usuario.isGM
-      ? !donoAtivo
-      : !!this.testUserPermission?.(usuario, "OWNER");
+    let ativos = [];
+    try {
+      ativos = [...(globalThis.game?.users?.values?.()
+        ?? globalThis.game?.users ?? [])].filter((u) => u?.active);
+    } catch { ativos = []; }
+    // Onda 139: menor id por código (localeCompare varia com o
+    // idioma do cliente) e permissão que lança p/ um usuário não
+    // derruba a pergunta p/ todos (idem clienteExecutaTurno).
+    const porId = (a, b) => String(a.id) < String(b.id) ? -1
+      : String(a.id) > String(b.id) ? 1 : 0;
+    const donosAtivos = ativos.filter((u) => {
+      if (u.isGM || typeof this.testUserPermission !== "function") return false;
+      try { return !!this.testUserPermission(u, "OWNER"); } catch { return false; }
+    }).sort(porId);
+    const primeiroMestreAtivo = ativos.filter((u) => u.isGM).sort(porId)[0];
+    // Onda 78 — quem pergunta é UM: menor dono ativo; dono ausente,
+    // o primeiro mestre pergunta (senão ninguém cobrava/desativava).
+    const clientePerguntaManutencao = donosAtivos.length
+      ? usuario.id === donosAtivos[0].id
+      : primeiroMestreAtivo?.id === usuario.id;
     if (!clientePerguntaManutencao) return false;
-    await this._gravarModos({ ...lerModos(this), shunjutsu: { ...estadoModo, ultimoTurnoManutencao: chave } });
+    // Onda 89: morto não paga manutenção nem responde diálogo — o
+    // modo cai (manutenção não paga, como sem chakra). Onda 116:
+    // só o cliente acima desativa (antes todo cliente tentava).
+    // Onda 155: relido após o diálogo (morreu esperando a resposta
+    // ainda pagava) e identidade da ativação conferida (desativado
+    // e reativado durante o diálogo: a resposta velha não cobra nem
+    // desativa o modo novo, que já pagou o turno na ativação).
+    const estaMorto = () => estadoMorrendo(
+      this.system?.recursos?.vitalidade?.value ?? 0,
+      { imortal: this.temTalentoId("imortalidade") || this.temAptidao("imortalidade") })?.id === "morto";
+    if (estaMorto()) {
+      const res = await this.desativarModo("shunjutsu",
+        { silencioso: true, ativacaoId: estadoModo.ativacaoId ?? null });
+      return !!res?.ok;
+    }
+    const chave = chaveTurno(combat, combatente);
+    const chaveLegada = chaveTurnoLegada(combat, combatente);
+    // Onda 78 — conjunto limitado de manutenções do combate: voltar
+    // turno não repergunta/recobra (ativação já carimba o turno).
+    // Onda 116: chave legada (por combatente) também conta.
+    // Onda 221: manutencoes não-array na flag lançava aqui e no
+    // .filter da marcação — só a lista gravada vale.
+    const manutencoes = [...(Array.isArray(estadoModo.manutencoes)
+        ? estadoModo.manutencoes : []),
+      estadoModo.ultimoTurnoManutencao].map(normalizarChaveTurno).filter(Boolean);
+    if (!chave || manutencoes.includes(chave)
+      || (chaveLegada && manutencoes.includes(chaveLegada))) return false;
+    // Onda 58 — marca relendo dentro da fila de modos; se o modo
+    // caiu no meio do caminho, aborta sem perguntar. Se a gravação
+    // falhar, a exceção sobe e nada é cobrado (sem marca, sem gasto).
+    // Onda 206: ativação trocada entre a leitura e a marcação (fila
+    // de modos) não é marcada/perguntada — a nova já carimbou o
+    // turno na ativação (155 só conferia a troca durante o diálogo).
+    const ativacaoInicial = estadoModo.ativacaoId ?? null;
+    const marcados = await this._gravarModos((atual) => atual.shunjutsu
+      && (atual.shunjutsu.ativacaoId ?? null) === ativacaoInicial
+      ? { ...atual, shunjutsu: { ...atual.shunjutsu, ultimoTurnoManutencao: chave,
+          manutencoes: [...new Set([...(Array.isArray(atual.shunjutsu.manutencoes)
+            ? atual.shunjutsu.manutencoes : [])
+            .filter((k) => String(k).startsWith(`${combat.id}:`)), chave])].slice(-128) } } : null);
+    if (!marcados.shunjutsu
+      || (marcados.shunjutsu.ativacaoId ?? null) !== ativacaoInicial)
+      return false;
+    const ativacaoId = marcados.shunjutsu.ativacaoId ?? null;
+    const mesmaAtivacao = () =>
+      (lerModos(this).shunjutsu?.ativacaoId ?? null) === ativacaoId
+      && !!lerModos(this).shunjutsu;
     let manter = false;
     try {
       manter = await foundry.applications.api.DialogV2.confirm({
         window: { title: "Shunjutsu" },
-        content: `<p>Manter o Shunjutsu neste turno por <strong>1 de chakra</strong>?</p>`,
+        content: `<div class="shinobi-no-sho shinobi-dialogo"><p>Manter o Shunjutsu neste turno por <strong>1 de chakra</strong>?</p></div>`,
         yes: { label: "Manter" },
-        no: { label: "Desativar" }
+        no: { label: "Desativar" },
+        rejectClose: false // Onda 82: Esc/X = null, não "Desativar"
       });
-    } catch { manter = false; }
+    } catch { manter = null; }
+    const desmarcarManutencao = () => this._gravarModos((atual) =>
+      atual.shunjutsu && (atual.shunjutsu.ativacaoId ?? null) === ativacaoId
+      ? { ...atual, shunjutsu: { ...atual.shunjutsu,
+          manutencoes: (Array.isArray(atual.shunjutsu.manutencoes)
+            ? atual.shunjutsu.manutencoes : []).filter((k) => k !== chave),
+          ...(atual.shunjutsu.ultimoTurnoManutencao === chave
+            ? { ultimoTurnoManutencao: null } : {}) } } : null);
+    // Onda 155: modo trocou/caiu durante o diálogo — a resposta
+    // velha não vale p/ a ativação nova (nem desmarca o carimbo dela).
+    if (!mesmaAtivacao()) return false;
+    // Onda 191: removido do tracker durante o diálogo (173 só
+    // conferia antes da fila) não paga nem desativa pela resposta
+    // velha; desmarca p/ reperguntar se reentrar na mesma rodada.
+    if (!this._aindaNoCombate(combat)) {
+      await desmarcarManutencao();
+      return false;
+    }
+    if (estaMorto()) {
+      const res = await this.desativarModo("shunjutsu",
+        { silencioso: true, ativacaoId });
+      return !!res?.ok;
+    }
+    if (manter === null) {
+      // Onda 82 — Esc mantém o modo sem cobrar e desmarca a
+      // manutenção: repergunta na próxima sincronização do turno.
+      await desmarcarManutencao();
+      return false;
+    }
     if (!manter) {
-      await this.desativarModo("shunjutsu");
+      const res = await this.desativarModo("shunjutsu", { ativacaoId });
+      // Desativar falhou (trava): desmarca p/ retry, sem anunciar feito.
+      if (!res?.ok) { await desmarcarManutencao(); return false; }
       return true;
     }
-    if (!(await this.gastarChakra(1))) {
+    let pagouManutencao;
+    try { pagouManutencao = await this.gastarChakra(1); }
+    catch (erro) {
+      // Onda 119: cobrança que lança desmarca — marca sem pagar
+      // deixava o turno grátis e o retry nunca reperguntava.
+      await desmarcarManutencao().catch(() => {});
+      throw erro;
+    }
+    if (!pagouManutencao) {
+      const res = await this.desativarModo("shunjutsu", { ativacaoId });
+      if (!res?.ok) { await desmarcarManutencao(); return false; }
       ui.notifications?.warn("Sem chakra para manter o Shunjutsu: modo desativado.");
-      await this.desativarModo("shunjutsu");
       return true;
+    }
+    // Modo caiu/trocou entre a conferência e a cobrança: devolve.
+    if (!mesmaAtivacao()) {
+      await this._devolverRecursoDelta({ chakra: 1 }).catch(() => {});
+      return false;
+    }
+    // Onda 206: morreu/saiu do tracker durante a cobrança (191 só
+    // conferia antes dela) — devolve; morto desativa, removido
+    // mantém o modo e desmarca p/ reperguntar ao reentrar.
+    if (estaMorto()) {
+      await this._devolverRecursoDelta({ chakra: 1 }).catch(() => {});
+      const res = await this.desativarModo("shunjutsu",
+        { silencioso: true, ativacaoId });
+      return !!res?.ok;
+    }
+    if (!this._aindaNoCombate(combat)) {
+      await this._devolverRecursoDelta({ chakra: 1 }).catch(() => {});
+      await desmarcarManutencao();
+      return false;
     }
     ui.notifications?.info("Shunjutsu mantido: −1 chakra.");
     return true;
@@ -3890,30 +6581,197 @@ export class ShinobiActor extends Actor {
 
   /** v2.59.0 — Rodada nova no estado persistente, sem HUD aberto. */
   async sincronizarEstadoRodada(combat) {
-    if (!combat?.active || !clienteExecutaTurno(this)) return false;
+    return this._serializarTurno(() => this._sincronizarEstadoRodadaInterno(combat));
+  }
+  async _sincronizarEstadoRodadaInterno(combat) {
+    if (!ShinobiActor._combateIniciado(combat) || !clienteExecutaTurno(this)
+      || !this._aindaNoCombate(combat)) return false;
     const estado = lerEstadoCombate(this);
     if (estado.combatId === combat.id && estado.round === combat.round) return false;
-    resetarRodadaEstado(estado, combat.round, combat.id);
-    await gravarEstadoCombate(this, estado);
-    return true;
+    // Onda 139: rodada menor no mesmo combate já está sincronizada
+    // (round guarda o teto); limites não refilam ao voltar/avançar.
+    if (estado.combatId === combat.id && typeof combat.round === "number"
+      && typeof estado.round === "number" && combat.round < estado.round)
+      return false;
+    const rodada = resetarRodadaEstado({ ...estado }, combat.round, combat.id);
+    const parcial = {};
+    for (const k of ["combatId", "round", "recargasRapidas", "utilitaristaUsado",
+      "ataqueOportunoUsado", "fintarUsada", "modoInvestida", "alvosLocalizados"])
+      parcial[k] = rodada[k];
+    // Onda 58 — mescla parcial; retorno falso = não sincronizou.
+    return !!(await gravarEstadoCombate(this, parcial, { mesclar: true }));
   }
 
-  /** v2.59.0 — Combate encerrado: estado de cena volta, sem HUD. */
-  async resetarEstadoCena() {
-    if (!clienteExecutaTurno(this)) return false;
+  /** Onda 116 — Combate reiniciado (reset do tracker: rodada volta
+   * a 0, mesmo id): as chaves daquele combate são limpas, senão a
+   * rodada 1 nova reutiliza as chaves e nunca ticka/cobra
+   * manutenção. NÃO é reset de cena (1×/cena fica — onda 78) nem
+   * vale p/ desativar em rodada ≥1 (trocar de tracker). */
+  async limparChavesCombateReiniciado(combat) {
+    return this._serializarTurno(async () => {
+      if (!combat?.id || combat.started === true
+        || !(combat.round === 0 || combat.round == null)) return false;
+      if (!clienteExecutaTurno(this)) return false;
+      const estado = lerEstadoCombate(this);
+      if (estado.combatId !== combat.id) return false;
+      const prefixo = `${combat.id}:`;
+      const parcial = {
+        // Onda 139: teto de rodada volta a null — a rodada 1 do
+        // combate reiniciado reseta os limites da rodada.
+        round: null,
+        turnosProcessados: estado.turnosProcessados
+          .filter((k) => !k.startsWith(prefixo)),
+        ultimoTurnoProcessado: estado.ultimoTurnoProcessado?.startsWith(prefixo)
+          ? null : estado.ultimoTurnoProcessado,
+        etapasInicioTurno: estado.etapasInicioTurno?.chave?.startsWith(prefixo)
+          ? null : estado.etapasInicioTurno,
+        concentracaoEremitaApos: estado.concentracaoEremitaApos?.startsWith(prefixo)
+          ? null : estado.concentracaoEremitaApos,
+        hachimonFechadoEm: estado.hachimonFechadoEm?.combatId === combat.id
+          ? null : estado.hachimonFechadoEm
+      };
+      if (!await gravarEstadoCombate(this, parcial, { mesclar: true })) return false;
+      let ok = true;
+      const tentar = async (fn) => { try { if (await fn() === false) ok = false; }
+        catch { ok = false; } };
+      if (this._flagAptidao("miraApurada")?.combatId === combat.id)
+        await tentar(() => this._setFlagAptidao("miraApurada", null));
+      if (this._flagAptidao("trespassarRodada")?.combatId === combat.id)
+        await tentar(() => this._setFlagAptidao("trespassarRodada", null));
+      await tentar(() => this._gravarModos((atual) => {
+        const s = atual.shunjutsu;
+        if (!s) return null;
+        // Onda 221: não-array presente limpa p/ [] (lançava no
+        // filter e a chave do combate reiniciado nunca saía);
+        // ausente fica ausente (ancorar ainda carimba).
+        const manutencoes = (Array.isArray(s.manutencoes) ? s.manutencoes : [])
+          .filter((k) => !String(k).startsWith(prefixo));
+        const ultimo = String(s.ultimoTurnoManutencao ?? "").startsWith(prefixo)
+          ? null : s.ultimoTurnoManutencao;
+        if ((s.manutencoes === undefined
+            || (Array.isArray(s.manutencoes)
+              && manutencoes.length === s.manutencoes.length))
+          && ultimo === s.ultimoTurnoManutencao) return null;
+        return { ...atual, shunjutsu: { ...s, manutencoes,
+          ultimoTurnoManutencao: ultimo } };
+      }));
+      return ok;
+    });
+  }
+
+  /** v2.59.0 — Combate encerrado (delete) ou nova cena explícita do
+   * mestre: estado de cena volta, sem HUD. Desativar o combate no
+   * tracker NÃO reseta (onda 78 — só delete/encerramento explícito). */
+  async resetarEstadoCena(opts = {}) {
+    return this._serializarTurno(() => this._resetarEstadoCenaInterno(opts));
+  }
+  async _resetarEstadoCenaInterno(opts = {}) {
+    const explicitoMestre = opts.explicito === true
+      && globalThis.game?.user?.isGM === true;
+    if (!explicitoMestre && !clienteExecutaTurno(this)) return false;
     const estado = lerEstadoCombate(this);
+    // Onda 155: combate apagado conferido DENTRO da fila — estado
+    // relido aqui já reflete sincronização da cena nova enfileirada
+    // antes (conferir fora apagava estado/modos do combate novo).
+    if (opts.seCombateApagado) {
+      if (!estado.combatId) return false;
+      let existe;
+      try { existe = opts.seCombateApagado.get(estado.combatId); }
+      catch { return false; }
+      if (existe) return false;
+    }
     resetarCenaEstado(estado);
-    await gravarEstadoCombate(this, estado);
-    for (const id of ["sharingan", "byakugan", "hachimon", "juuinka", "shunjutsu"]) {
+    // Onda 58 — se o estado não gravar, aborta: não desativa modos
+    // nem limpa flags de cena com a flag velha ainda valendo.
+    if (!await gravarEstadoCombate(this, estado)) return false;
+    // Onda 78 — LISTA ÚNICA dos modos temporários que caem no fim do
+    // combate/cena (HUD não desativa mais por conta própria):
+    // 1 cena (Sharingan/Byakugan/Chou), turnos (Hachimon), manutenção
+    // por turno (Shunjutsu), enquanto houver Senjutsu (Eremita),
+    // até o próximo ataque/turno (manobras, Ataque Pesado, Bunbun,
+    // esquiva do Combate Defensivo). DECISÃO registrada: modos de
+    // duração CONTÍNUA/permanente/sustentada (Juuinka, Baika, Yamata,
+    // Shikigami, Monstro de Água) NÃO desligam sem fonte no livro
+    // dizendo que caem — quem desliga é o jogador/mestre.
+    const temporarios = ["sharingan", "byakugan", "hachimon", "shunjutsu",
+      "modoChou", "modoEremita", "combateDefensivo"];
+    for (const id of Object.keys(lerModos(this)))
+      if (modoManobraPorId(id) && !temporarios.includes(id)) temporarios.push(id);
+    // Onda 89: falha num modo/flag não aborta o resto do reset
+    // (antes o throw deixava modos e flags de cena vivos e o passo
+    // do main só logava); retorno false diz que ficou pendência.
+    let resetOk = true;
+    for (const id of temporarios) {
       if (typeof this.modoAtivo === "function" && this.modoAtivo(id)) {
-        await this.desativarModo(id, { silencioso: true });
+        try {
+          const res = await this._desativarModoComTrava(id, { silencioso: true, resetCena: true });
+          if (res && res.ok === false) resetOk = false;
+        } catch { resetOk = false; }
       }
     }
+    // Flags cruas temporárias (sem modo no catálogo p/ desativar).
+    try {
+      await this._gravarModos((atual) => {
+        if (!atual.ataquePesado && !atual.bunbunBaika
+          && !atual.esquivaCombateDefensivo) return null;
+        delete atual.ataquePesado;
+        delete atual.bunbunBaika;
+        delete atual.esquivaCombateDefensivo;
+        return atual;
+      });
+    } catch { resetOk = false; }
     this._usosKuchiyoseCena = 0;
-    for (const nome of ["diligenteUsado", "dePeUsado", "retiradaRapidaUsado", "usosKuchiyoseCena", "metaAtivas", "dominioSimplesUsadoCena", "replicaUsosCena", "retornadaCena"]) {
-      try { await this._setFlagAptidao(nome, null); } catch { /* flag opcional */ }
+    // Onda 75: cena nova zera usos Izanagi/gravação Izanami/Chou e
+    // libera recarga Senjutsu; selamento pendente NÃO apaga.
+    // Onda 78: flags de rodada (mira/trespassar) também voltam.
+    for (const nome of ["diligenteUsado", "dePeUsado", "retiradaRapidaUsado", "usosKuchiyoseCena", "metaAtivas", "dominioSimplesUsadoCena", "replicaUsosCena", "retornadaCena", "fascinarAlvosCena", "izanagiUsosCena", "izanamiGravacao", "modoChouUsadosCena", "senjutsuCarregadoCena", "kuchiyosePreparo", "miraApurada", "trespassarRodada"]) {
+      try { await this._setFlagAptidao(nome, null); } catch { resetOk = false; }
     }
-    return true;
+    // Onda 116: reset parcial não falha em silêncio (o passo do main
+    // só logava; modo/flag de cena vivos precisam de conferência).
+    if (!resetOk)
+      ui.notifications?.warn("Reset de cena incompleto: algum modo/flag de cena não pôde ser limpo (confira com o mestre).");
+    return resetOk;
+  }
+
+  /** Onda 139 — Combate do estado apagado com mestre+dono
+   * offline: o deleteCombat não teve cliente executor p/ resetar
+   * a cena e nenhum gatilho posterior resetava (1×/cena e modos
+   * temporários ficavam p/ sempre). No próximo login (canvasReady
+   * do main), estado apontando p/ combate que não existe mais em
+   * game.combats reseta a cena; combate existente em outra cena
+   * não reseta e sem coleção não inventa reset. */
+  async resetarEstadoCenaSeCombateApagado(combates) {
+    if (!combates || typeof combates.get !== "function") return false;
+    return this._serializarTurno(
+      () => this._resetarEstadoCenaInterno({ seCombateApagado: combates }));
+  }
+
+  /** Onda 78 — Combatente removido do tracker (deleteCombatant):
+   * limpa só as flags DA RODADA daquele combate (mira/trespassar/
+   * esquiva/fechamento Hachimon). Estado de cena e chaves já
+   * processadas ficam: reentrar no mesmo combate não recobra. */
+  async limparSaidaCombate(combat) {
+    return this._serializarTurno(async () => {
+      if (!combat?.id || !clienteExecutaTurno(this)) return false;
+      // Onda 89: falha numa flag não impede limpar as demais.
+      let ok = true;
+      const tentar = async (fn) => { try { if (await fn() === false) ok = false; }
+        catch { ok = false; } };
+      if (this._flagAptidao("miraApurada")?.combatId === combat.id)
+        await tentar(() => this._setFlagAptidao("miraApurada", null));
+      if (this._flagAptidao("trespassarRodada")?.combatId === combat.id)
+        await tentar(() => this._setFlagAptidao("trespassarRodada", null));
+      await tentar(() => this._gravarModos((atual) => {
+        if (atual.esquivaCombateDefensivo?.combatId !== combat.id) return null;
+        delete atual.esquivaCombateDefensivo;
+        return atual;
+      }));
+      if (lerEstadoCombate(this).hachimonFechadoEm?.combatId === combat.id)
+        await tentar(() => gravarEstadoCombate(this,
+          { hachimonFechadoEm: null }, { mesclar: true }));
+      return ok;
+    });
   }
 
   /** Iniciativa: 1d8 + bônus derivado (LB p. 253; Diligente +3). */
@@ -3945,10 +6803,32 @@ export class ShinobiActor extends Actor {
     const combate = globalThis.game?.combat ?? null;
     if (combate) {
       try {
-        const token = this.getActiveTokens?.()?.[0] ?? null;
-        let combatente = [...(combate.combatants ?? [])].find((c) =>
-          (token && c.tokenId === token.id) || c.actorId === this.id || c.actor?.id === this.id) ?? null;
-        if (!combatente && token && typeof combate.createEmbeddedDocuments === "function") {
+        // Onda 236: token ativo de irmão sintético/outro ator não é
+        // deste ator (getActiveTokens casa pelo actorId) — a
+        // iniciativa não vai p/ o combatente dele.
+        const tokenBruto = this.getActiveTokens?.()?.[0] ?? null;
+        const token = tokenBruto
+          && (!tokenBruto.actor?.uuid || !this.uuid
+            || tokenBruto.actor.uuid === this.uuid) ? tokenBruto : null;
+        // Onda 116: token ativo manda — combatente de token irmão do
+        // mesmo ator não recebe a iniciativa (cria o do token ativo);
+        // combatente sem token do ator continua valendo. Onda 139:
+        // sintético (uuid de token) só casa pelo token/uuid próprio —
+        // sem token ativo, o combatente do ator base (mesmo actorId)
+        // recebia a iniciativa dele, e o sem-token do base idem.
+        const lista = [...(combate.combatants ?? [])];
+        const sintetico = String(this.uuid ?? "").includes(".Token.");
+        let combatente = (token
+          ? lista.find((c) => c.tokenId === token.id)
+            ?? (sintetico ? null : lista.find((c) => !c.tokenId
+              && (c.actorId === this.id || c.actor?.id === this.id)
+              && !String(c.actor?.uuid ?? "").includes(".Token.")))
+          : ShinobiActor._combatenteDoAtor(combate, this)) ?? null;
+        // Onda 236: token de outra cena não cria combatente neste
+        // combate (combatente fantasma de cena alheia).
+        if (!combatente && token && typeof combate.createEmbeddedDocuments === "function"
+          && (!token.scene?.id || !combate.scene?.id
+            || token.scene.id === combate.scene.id)) {
           const criados = await combate.createEmbeddedDocuments("Combatant", [{
             tokenId: token.id,
             actorId: this.id,
@@ -3979,21 +6859,36 @@ export class ShinobiActor extends Actor {
   /** Flag do ator (namespace do sistema), com fallback para stub de teste. */
   _flagAptidao(nome) { return this.flags?.["shinobi-no-sho"]?.[nome] ?? null; }
   async _setFlagAptidao(nome, valor) {
-    try { await this.setFlag("shinobi-no-sho", nome, valor); }
-    catch { this.flags = { ...(this.flags ?? {}), "shinobi-no-sho": { ...(this.flags?.["shinobi-no-sho"] ?? {}), [nome]: valor } }; }
+    if (typeof this.setFlag !== "function") {
+      this.flags = { ...(this.flags ?? {}), "shinobi-no-sho": { ...(this.flags?.["shinobi-no-sho"] ?? {}), [nome]: valor } };
+      return;
+    }
+    await this.setFlag("shinobi-no-sho", nome, valor);
+    // Onda 233: setFlag que resolve sem aplicar (meta armada/
+    // consumida, 1×/cena) lançava sucesso sem gravar.
+    if (!mesmoValorGravado(this._flagAptidao(nome), valor))
+      throw new Error(`Flag ${nome} não foi gravada.`);
   }
 
   /** Mira Apurada (LB p. 58–60): ação de movimento mirando o alvo marcado; +1 CD contra ele na mesma rodada. */
   async mirarApurada() {
+    // Onda 167: gate dono/mestre (estranho armava flag/card alheio).
+    if (ShinobiActor._motivoGateUso(this)) return null;
     if (!this.temAptidao("miraApurada")) { ui.notifications.warn("Mira Apurada exige a aptidão Mira Apurada (LB p. 58–60)."); return null; }
     const alvo = this._alvoMirado();
     const rodada = globalThis.game?.combat?.round ?? null;
-    await this._setFlagAptidao("miraApurada", { alvoId: alvo?.id ?? null, alvoNome: alvo?.name ?? "", rodada });
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Mira Apurada",
-      content: `<p><strong>Mira Apurada</strong> (LB p. 58–60): ação de movimento mirando${alvo ? ` <strong>${escaparHtmlChat(alvo.name)}</strong>` : " o alvo"} — +1 de precisão em CD contra ele na mesma rodada (aplicado no próximo Disparar/Lançar Projétil).</p>`,
-      messageMode: "public"
-    });
+    // Onda 78 — combatId junto: rodada igual em outro combate não vale.
+    await this._setFlagAptidao("miraApurada", { alvoId: alvo?.id ?? null, alvoNome: alvo?.name ?? "", rodada,
+      combatId: globalThis.game?.combat?.id ?? null });
+    const transacaoId = novaTransacao("mira");
+    try {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Mira Apurada",
+        content: `<p><strong>Mira Apurada</strong> (LB p. 58–60): ação de movimento mirando${alvo ? ` <strong>${escaparHtmlChat(alvo.name)}</strong>` : " o alvo"} — +1 de precisão em CD contra ele na mesma rodada (aplicado no próximo Disparar/Lançar Projétil).</p>`,
+        flags: { "shinobi-no-sho": { tipo: "mira-apurada", transacaoId } },
+        messageMode: "public"
+      });
+    } catch (erro) { if (!cardPousado(transacaoId)) throw erro; }
     return { alvoId: alvo?.id ?? null, rodada };
   }
 
@@ -4002,6 +6897,10 @@ export class ShinobiActor extends Actor {
     const f = this._flagAptidao("miraApurada");
     if (!f || !this.temAptidao("miraApurada")) return 0;
     const rodada = globalThis.game?.combat?.round ?? null;
+    if (f.combatId && f.combatId !== (globalThis.game?.combat?.id ?? null)) {
+      await this._setFlagAptidao("miraApurada", null);
+      return 0;
+    }
     if (f.rodada !== null && rodada !== null && f.rodada !== rodada) return 0;
     const alvo = this._alvoMirado();
     if (f.alvoId && alvo && alvo.id !== f.alvoId) return 0;
@@ -4011,16 +6910,30 @@ export class ShinobiActor extends Actor {
 
   /** Diligente (LB p. 58–60): 1×/cena refaz a Iniciativa e aceita o segundo resultado. */
   async refazerIniciativaDiligente() {
+    // Onda 167: gate dono/mestre (estranho consumia o 1×/cena).
+    if (ShinobiActor._motivoGateUso(this)) return null;
     if (!this.temAptidao("diligente")) { ui.notifications.warn("Refazer Iniciativa exige a aptidão Diligente (LB p. 58–60)."); return null; }
-    if (this._flagAptidao("diligenteUsado")) { ui.notifications.warn("Diligente: a re-rolagem de Iniciativa já foi usada nesta cena (1×/cena — LB p. 58–60)."); return null; }
-    await this._setFlagAptidao("diligenteUsado", true);
-    const roll = await this.rollIniciativa();
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Diligente — Iniciativa refeita",
-      content: `<p><strong>Diligente</strong> (LB p. 58–60): Iniciativa refeita (1×/cena) — vale o segundo resultado (<strong>${roll.total}</strong>), mesmo que pior.${this.bonusAptidoes().diligenteNv2 ? " Diligente Nível 2 (GAS p. 23–30): na 1ª rodada (não a de surpresa), quem ainda não teve turno conta como fintado em relação a você; na rodada de surpresa, você tem todas as ações." : ""}</p>`,
-      messageMode: "public"
+    // Onda 116 — trava: duplo clique lia a flag antes de gravar e
+    // refazia 2×; rolagem que falha devolve o uso (não consumiu).
+    const r = await this._comTravaAtor("diligente-iniciativa", async () => {
+      if (this._flagAptidao("diligenteUsado")) { ui.notifications.warn("Diligente: a re-rolagem de Iniciativa já foi usada nesta cena (1×/cena — LB p. 58–60)."); return null; }
+      await this._setFlagAptidao("diligenteUsado", true);
+      let roll;
+      try { roll = await this.rollIniciativa(); } catch {
+        await this._setFlagAptidao("diligenteUsado", null).catch(() => {});
+        ui.notifications.warn("Diligente: a re-rolagem falhou e o uso não foi consumido.");
+        return null;
+      }
+      try {
+        await ChatMessage.create({
+          speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Diligente — Iniciativa refeita",
+          content: `<p><strong>Diligente</strong> (LB p. 58–60): Iniciativa refeita (1×/cena) — vale o segundo resultado (<strong>${roll.total}</strong>), mesmo que pior.${this.bonusAptidoes().diligenteNv2 ? " Diligente Nível 2 (GAS p. 23–30): na 1ª rodada (não a de surpresa), quem ainda não teve turno conta como fintado em relação a você; na rodada de surpresa, você tem todas as ações." : ""}</p>`,
+          messageMode: "public"
+        });
+      } catch { /* rolagem vale mesmo sem o cartão */ }
+      return roll;
     });
-    return roll;
+    return r?.ok === false && r.motivo?.startsWith("Aguarde") ? null : r;
   }
 
   /** Mobilidade (GAS revisão): Cambalhota com Perito: Acrobacia (+2), sem reduzir o deslocamento pela metade. */
@@ -4037,6 +6950,14 @@ export class ShinobiActor extends Actor {
    * 1×/rodada por flag. Movimento/posição continua do jogador.
    */
   async usarAptidaoCombate(id) {
+    // Onda 95: gate + trava (1x/cena-rodada lia flag antes da
+    // gravação pousar; duplo clique/macro usava 2x).
+    if (ShinobiActor._motivoGateUso(this)) return null;
+    const r = await this._comTravaAtor("aptidao-combate",
+      () => this._usarAptidaoCombateInterno(id));
+    return r?.ok === false && r.motivo?.startsWith("Aguarde") ? null : r;
+  }
+  async _usarAptidaoCombateInterno(id) {
     const REGRAS = {
       ataqueEmMovimento: { nome: "Ataque em Movimento", texto: "divide o deslocamento em duas partes, antes e depois do ataque, sem passar do máximo; sem ataque oportuno do inimigo atacado ao passar por ele. Não vale com Investida; corpo-a-corpo exige alvo a mais de 1 m. Com Ataque Múltiplo, move-se entre os ataques, no máximo 2 vezes na rodada (LB p. 58–60)." },
       dePe: { nome: "De Pé", texto: "levanta-se com ação livre no próprio turno (em vez de ação de movimento); 1×/cena, como reação logo após ser derrubado (LB p. 58–60).", removeCaido: true, umaVezCena: "dePeUsado" },
@@ -4046,7 +6967,7 @@ export class ShinobiActor extends Actor {
       oportunistaNv2: { nome: "Oportunista Nível 2", texto: "oponente se move a até 10 m: Ataque Oportuno com arma de disparo/arremesso empunhada (com Saque Rápido, saca durante o oportuno). Não impede a movimentação, sem manobras especiais; não vale contra Passo Seguro, Recuar ou Acelerado. Cambalhota na área exige Acrobacia Dif 2 + CD (GAS p. 23–30)." },
       diligenteNv2: { nome: "Diligente Nível 2", texto: "na 1ª rodada (não a de surpresa), quem ainda não teve turno conta como fintado em relação a você; na rodada de surpresa, todas as ações em vez de só padrão ou movimento (GAS p. 23–30)." }
     };
-    const regra = REGRAS[id];
+    const regra = Object.hasOwn(REGRAS, id) ? REGRAS[id] : null; // onda 133
     if (!regra) return null;
     const tem = this.temAptidao(id) || (id === "diligenteNv2" && this.nivelAptidao("diligente") >= 2);
     if (!tem) { ui.notifications.warn(`${regra.nome} exige a aptidão ${regra.nome}.`); return null; }
@@ -4055,21 +6976,43 @@ export class ShinobiActor extends Actor {
     }
     const rodada = globalThis.game?.combat?.round ?? null;
     const trespassarIlimitado = id === "trespassar" && this.nivelAptidao("trespassar") >= 2;
-    if (regra.umaVezRodada && !trespassarIlimitado && rodada !== null && this._flagAptidao(regra.umaVezRodada) === rodada) {
+    // Onda 78 — flag de rodada com combatId (legado era só o número:
+    // rodada igual em outro combate bloqueava à toa).
+    const flagRodada = this._flagAptidao(regra.umaVezRodada);
+    const jaUsouRodada = typeof flagRodada === "number"
+      ? flagRodada === rodada
+      : flagRodada?.rodada === rodada
+        && flagRodada?.combatId === (globalThis.game?.combat?.id ?? null);
+    if (regra.umaVezRodada && !trespassarIlimitado && rodada !== null && jaUsouRodada) {
       ui.notifications.warn(`${regra.nome}: já usado nesta rodada (1×/rodada).`); return null;
     }
-    if (regra.umaVezCena) await this._setFlagAptidao(regra.umaVezCena, true);
-    if (regra.umaVezRodada && !trespassarIlimitado && rodada !== null) await this._setFlagAptidao(regra.umaVezRodada, rodada);
-    let extra = "";
-    if (regra.removeCaido && this._condicaoAtiva("caido")) {
-      await this._desmarcarCondicao("caido");
-      extra = " Condição <strong>Caído</strong> removida.";
+    // Onda 95: flag 1x + Caído + card pousam ou desfazem juntos.
+    const flagCenaAntes = regra.umaVezCena ? this._flagAptidao(regra.umaVezCena) : null;
+    const flagRodadaAntes = regra.umaVezRodada ? this._flagAptidao(regra.umaVezRodada) : null;
+    const caidoAntes = !!(regra.removeCaido && this._condicaoAtiva("caido"));
+    const transacaoId = novaTransacao("aptidao-combate");
+    try {
+      if (regra.umaVezCena) await this._setFlagAptidao(regra.umaVezCena, true);
+      if (regra.umaVezRodada && !trespassarIlimitado && rodada !== null)
+        await this._setFlagAptidao(regra.umaVezRodada,
+          { combatId: globalThis.game?.combat?.id ?? null, rodada });
+      if (caidoAntes) await this._desmarcarCondicao("caido");
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }), flavor: regra.nome,
+        content: `<p><strong>${regra.nome}</strong>: ${regra.texto}${caidoAntes ? " Condição <strong>Caído</strong> removida." : ""}</p>`,
+        flags: { "shinobi-no-sho": { tipo: "aptidao-combate", transacaoId } },
+        messageMode: "public"
+      });
+    } catch (erro) {
+      // Onda 167: card pousado vale — desfazer + retry usava 2×.
+      if (cardPousado(transacaoId)) { /* segue p/ o efeito */ }
+      else {
+      if (regra.umaVezCena) try { await this._setFlagAptidao(regra.umaVezCena, flagCenaAntes); } catch { /* mesa confere */ }
+      if (regra.umaVezRodada) try { await this._setFlagAptidao(regra.umaVezRodada, flagRodadaAntes); } catch { /* idem */ }
+      if (caidoAntes && !this._condicaoAtiva("caido")) await this._marcarCondicao("caido");
+      throw erro;
+      }
     }
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }), flavor: regra.nome,
-      content: `<p><strong>${regra.nome}</strong>: ${regra.texto}${extra}</p>`,
-      messageMode: "public"
-    });
     // v2.88.0 — Trespassar executa o ataque corporal extra (alvo
     // mirado com T); Nv 2 sem limite por rodada.
     if (id === "trespassar") {
@@ -4101,16 +7044,23 @@ export class ShinobiActor extends Actor {
   /**
    * v3.12.0 — Executa ação por actionId/snsId delegando o fluxo
    * existente (modo → ativar/desativarModo; efeito/básico →
-   * item.usar; aptidão/restrito → usarDescritor). Gate e custo são
-   * os do fluxo delegado, sem mudança. Hooks shinobi.preUsarAcao /
-   * shinobi.posUsarAcao são só notificação (retorno ignorado, sem
-   * veto): macro/módulo observa, não barra nem altera custo.
+   * item.usar; aptidão/restrito → usarDescritor). Hooks
+   * shinobi.preUsarAcao / shinobi.posUsarAcao são só notificação
+   * (retorno ignorado, sem veto): macro/módulo observa, não barra
+   * nem altera custo. Onda 64 — gate dono/mestre NA ENTRADA (nem
+   * todo fluxo delegado tinha gate: macro executava/gastava por
+   * ator alheio) e hook recebe cópia congelada, não o descritor/
+   * opts crus mutáveis.
    */
   async executarAcao(id, opts = {}) {
+    if (!opts || typeof opts !== "object" || Array.isArray(opts)) opts = {};
+    if (!ShinobiActor._gateBotaoChat(this, "executar ação por ele"))
+      return { ok: false, motivo: "Sem permissão sobre o ator." };
     const d = descritorPorSnsId(id) ?? descritorPorActionId(id);
     if (!d) return { ok: false, motivo: "Ação não catalogada." };
     const notificar = (nome, extra = {}) => {
-      try { globalThis.Hooks?.callAll?.(nome, { ator: this, descritor: d, opts, ...extra }); }
+      try { globalThis.Hooks?.callAll?.(nome, Object.freeze({ ator: this,
+        descritor: Object.freeze({ ...d }), opts: Object.freeze({ ...opts }), ...extra })); }
       catch { /* notificação não quebra a ação */ }
     };
     notificar("shinobi.preUsarAcao");
@@ -4119,11 +7069,19 @@ export class ShinobiActor extends Actor {
       const ultimo = d.snsId.split(".").pop();
       // v3.20.0 — sentido da fonte única executa no fluxo próprio
       // (custo/alcance/desligamento), não no descritor genérico.
-      if (sentidoPorSnsId(d.snsId) && this.sentido(d.snsId)?.tem)
+      // Onda 75: Shindenshin tem uso principal (transmissão, custo
+      // = nível via plano) além do Sensor de Mentes — efeito não é
+      // sequestrado p/ o sentido; chip Sentidos é dono do toggle.
+      if (sentidoPorSnsId(d.snsId) && !d.snsId.endsWith(".shindenshin")
+        && this.sentido(d.snsId)?.tem)
         resultado = await this.alternarSentido(d.snsId, opts);
       else if (d.tipoSuperficie === "modo")
-        resultado = opts.desativar ? await this.desativarModo(ultimo, opts)
+        resultado = opts.desativar === true ? await this.desativarModo(ultimo, opts)
           : await this.ativarModo(ultimo, opts);
+      // Onda 67: Jinchuuriki não é modo genérico (ativarModo era
+      // rota morta) — modos/técnicas vivem na seção própria.
+      else if (d.snsId === "sns.modo.jinchuuriki" || d.snsId === "sns.hijutsu.jinchuuriki")
+        resultado = { ok: false, motivo: "Modos Bijuu: use a seção Jinchuuriki do HUD (ou a ficha do hijutsu) — não é modo genérico (H1 p. 22–52)." };
       else if (d.tipoSuperficie === "controle" && metaControlePorId(ultimo))
         resultado = await this.alternarMetaControle(ultimo, opts.opcao ?? null);
       else if (["passiva", "controle", "defesa"].includes(d.tipoSuperficie))
@@ -4158,20 +7116,56 @@ export class ShinobiActor extends Actor {
       descritor: { actionId: "sns.recurso.delta", snsId: "sns.recurso.delta", nome: flavor },
       atorUuid: this.uuid ?? this.id, proposta: { deltaRecursos }
     }), "aplicar").payload;
-    return ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }), flavor,
-      content: `${content}<p><button type="button" data-sns-desfazer-uso>Desfazer</button></p>`,
-      flags: { "shinobi-no-sho": { tipo: "uso-assistido", atorId: this.id,
-        atorUuid: this.uuid ?? "", transacao: payload, deltaRecursos,
-        usoKuchiyoseDelta, ...flagsExtra } },
-      messageMode: "public"
-    });
+    // Onda 137: cartão que pousa mas a promessa rejeita não é
+    // falha — rollback do chamador + Desfazer do cartão cunhava.
+    const transacaoId = `uso-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    try {
+      return await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }), flavor,
+        content: `${content}<p><button type="button" data-sns-desfazer-uso>Desfazer</button></p>`,
+        flags: { "shinobi-no-sho": { tipo: "uso-assistido", atorId: this.id,
+          atorUuid: this.uuid ?? "", transacao: payload, deltaRecursos,
+          usoKuchiyoseDelta, ...flagsExtra, transacaoId } },
+        ...this._modoMensagemDesfazer([this])
+      });
+    } catch (erro) {
+      const pousado = [...(globalThis.game?.messages?.values?.()
+        ?? globalThis.game?.messages ?? [])]
+        .find((m) => m.flags?.["shinobi-no-sho"]?.transacaoId === transacaoId);
+      if (pousado) return pousado;
+      throw erro;
+    }
   }
 
 
+  /** Onda 203 — metaAtivas saneada: só catálogo, 1 entrada por id
+   * e Domínio Simples × Mecânico nunca juntos (GAS p. 35–36; flag
+   * forjada com os dois aplicava dano de um + dureza do outro).
+   * Vale a 1ª entrada de cada id/domínio (a armada primeiro). */
+  _metaAtivasValidas() {
+    const brutas = Array.isArray(this._flagAptidao("metaAtivas"))
+      ? this._flagAptidao("metaAtivas") : [];
+    const vistas = new Set(); let dominio = false;
+    return brutas.filter((a) => {
+      const meta = a && typeof a.id === "string"
+        ? metaControlePorId(a.id) : null;
+      // Onda 218: pós-acerto (sem estado prévio) e opção fora do
+      // catálogo na flag não ficam armados p/ sempre — o consumo
+      // limpa; opção única com opcao null segue (resolver aceita).
+      if (!meta || meta.tipo === "pos-acerto" || vistas.has(a.id)
+        || !(meta.opcoes.some((o) => o.id === a.opcao)
+          || (meta.opcoes.length === 1 && a.opcao == null))) return false;
+      if (a.id === "dominioSimples" || a.id === "dominioMecanico") {
+        if (dominio) return false;
+        dominio = true;
+      }
+      vistas.add(a.id); return true;
+    });
+  }
+
   /** v3.15.0 — Meta-aptidões de controle possuídas + estado (HUD/ficha). */
   metaControle() {
-    const ativas = this._flagAptidao("metaAtivas") ?? [];
+    const ativas = this._metaAtivasValidas();
     return META_CONTROLE
       .filter((m) => this.temAptidao(m.id) || this.temTalentoId(m.id))
       .map((m) => ({ ...m,
@@ -4188,6 +7182,17 @@ export class ShinobiActor extends Actor {
    * gatilho é o card pós-acerto existente (LB p. 74).
    */
   async alternarMetaControle(id, opcaoId = null) {
+    // Onda 95: gate + trava (arma/cancela lia metaAtivas velha;
+    // duplo clique armava e cancelava, Domínio gastava 1x/cena).
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
+    // Onda 140: armar/cancelar entra na fila da meta — cancelar no
+    // meio do pagamento de uma técnica não apaga o desconto já lido.
+    return this._comTravaAtor("meta-controle",
+      () => this._serializarMetaTecnica(
+        () => this._alternarMetaControleInterno(id, opcaoId)));
+  }
+  async _alternarMetaControleInterno(id, opcaoId = null) {
     const meta = metaControlePorId(id);
     if (!meta) return { ok: false, motivo: "Meta-aptidão não catalogada." };
     if (!this.temAptidao(id) && !this.temTalentoId(id)) {
@@ -4198,12 +7203,23 @@ export class ShinobiActor extends Actor {
       ui.notifications?.info(`${meta.nome}: ${meta.nota} (${meta.fonte}).`);
       return { ok: true, posAcerto: true };
     }
-    const opcao = meta.opcoes.find((o) => o.id === opcaoId) ?? meta.opcoes[0];
-    let ativas = [...(this._flagAptidao("metaAtivas") ?? [])];
+    // Onda 140: opção fora do catálogo não arma a padrão (idem
+    // resolver, onda 119); sem opção informada, vale a 1ª.
+    const opcao = opcaoId == null ? meta.opcoes[0]
+      : meta.opcoes.find((o) => o.id === opcaoId);
+    if (!opcao) return { ok: false, motivo: `Opção de ${meta.nome} não catalogada.` };
+    const _metaAtivasValidas = () => this._metaAtivasValidas();
+    let ativas = [..._metaAtivasValidas()];
     const jaAtiva = ativas.some((a) => a.id === id && a.opcao === opcao.id);
     if (jaAtiva) {
       ativas = ativas.filter((a) => a.id !== id);
-      await this._setFlagAptidao("metaAtivas", ativas);
+      try { await this._setFlagAptidao("metaAtivas", ativas); }
+      catch (erro) {
+        // Onda 167: cancelamento que pousa e lança vale — retry
+        // do clique rearmava a meta que o jogador cancelou.
+        const atuais = _metaAtivasValidas();
+        if (atuais.some((a) => a.id === id)) throw erro;
+      }
       ui.notifications?.info(`${meta.nome} cancelada — não vale para a próxima técnica.`);
       return { ok: true, ativa: false, id, opcao: opcao.id };
     }
@@ -4215,36 +7231,93 @@ export class ShinobiActor extends Actor {
       ui.notifications?.warn("Domínio Mecânico é incompatível com Domínio Simples (GAS p. 35–36) — cancele o Simples antes.");
       return { ok: false, motivo: "Incompatível com Domínio Simples." };
     }
-    if (id === "dominioSimples" && this._flagAptidao("dominioSimplesUsadoCena")
+    // Onda 188: 1x/cena só com true ("false" string bloqueava).
+    if (id === "dominioSimples" && this._flagAptidao("dominioSimplesUsadoCena") === true
       && !ativas.some((a) => a.id === "dominioSimples")) {
       ui.notifications?.warn("Domínio Simples já foi escolhido nesta cena (1×/cena até o fim da cena — GAS p. 35).");
       return { ok: false, motivo: "Domínio Simples já usado nesta cena." };
     }
+    const ativasAntes = [...ativas];
+    const dominioAntes = this._flagAptidao("dominioSimplesUsadoCena");
+    const transacaoId = novaTransacao("meta");
     ativas = [...ativas.filter((a) => a.id !== id), { id, opcao: opcao.id }];
+    try {
     await this._setFlagAptidao("metaAtivas", ativas);
     if (id === "dominioSimples") await this._setFlagAptidao("dominioSimplesUsadoCena", true);
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }), flavor: meta.nome,
       content: `<p><strong>${escaparHtmlChat(meta.nome)}</strong>${meta.opcoes.length > 1 ? ` — ${escaparHtmlChat(opcao.rotulo)}` : ""} ativa${meta.tipo === "cena" ? " até o fim da cena (1×/cena)" : " para a próxima técnica (expira ao usar; clique de novo cancela)"} (${meta.fonte})${meta.meta ? ". Ação de movimento da meta (LB p. 72) — o sistema não conta ações restantes" : ""}.</p>`,
-      flags: { "shinobi-no-sho": { tipo: "meta-controle", atorId: this.id, metaId: id, opcao: opcao.id } },
+      flags: { "shinobi-no-sho": { tipo: "meta-controle", atorId: this.id, metaId: id, opcao: opcao.id, transacaoId } },
       messageMode: "public" });
+    } catch (erro) {
+      // Onda 167: card pousado = meta armada vale (sem desfazer).
+      if (cardPousado(transacaoId))
+        return { ok: true, ativa: true, id, opcao: opcao.id };
+      // Onda 95: armação sem card/flag completa desfaz (não fica
+      // meta silenciosa nem 1x/cena consumido sem uso).
+      try { await this._setFlagAptidao("metaAtivas", ativasAntes); } catch { /* mesa confere */ }
+      if (id === "dominioSimples")
+        try { await this._setFlagAptidao("dominioSimplesUsadoCena", dominioAntes); } catch { /* idem */ }
+      throw erro;
+    }
     return { ok: true, ativa: true, id, opcao: opcao.id };
+  }
+
+  /** Onda 140 — fila da meta por ator: prévia (desconto) →
+   * pagamento → consumo é seção crítica; duas técnicas
+   * concorrentes liam a mesma prévia e o desconto valia 2× com
+   * um consumo só. Armar/cancelar espera a mesma fila. */
+  static _filasMetaTecnica = new Map();
+  _serializarMetaTecnica(fn) {
+    const chave = this.uuid ?? this.id ?? "?";
+    const anterior = ShinobiActor._filasMetaTecnica.get(chave) ?? Promise.resolve();
+    const tarefa = anterior.then(fn);
+    const guardada = tarefa.catch(() => {});
+    ShinobiActor._filasMetaTecnica.set(chave, guardada);
+    guardada.then(() => {
+      if (ShinobiActor._filasMetaTecnica.get(chave) === guardada)
+        ShinobiActor._filasMetaTecnica.delete(chave);
+    });
+    return tarefa;
   }
 
   /** v3.15.0 — Resolve meta contra a técnica e consome as expiradas.
    * Chamar só depois do pagamento: técnica que nem começa não expira. */
   async _consumirMetaTecnica(contexto) {
-    const ativas = this._flagAptidao("metaAtivas") ?? [];
-    if (!ativas.length) return resolverMetaTecnica([], contexto);
+    const _metaAtivasValidas = () => this._metaAtivasValidas();
+    const ativas = _metaAtivasValidas();
+    const brutas = this._flagAptidao("metaAtivas");
+    if (!ativas.length) {
+      // Onda 203: flag só com lixo/domínio incompatível limpa igual.
+      if (Array.isArray(brutas) && brutas.length)
+        await this._setFlagAptidao("metaAtivas", []);
+      return resolverMetaTecnica([], contexto);
+    }
     const r = resolverMetaTecnica(ativas, contexto);
-    if (r.consumir.length)
-      await this._setFlagAptidao("metaAtivas",
-        ativas.filter((a) => !r.consumir.includes(a.id)));
+    const restantes = ativas.filter((a) => !r.consumir.includes(a.id));
+    if (r.consumir.length
+      || (Array.isArray(brutas) && brutas.length !== restantes.length))
+      await this._setFlagAptidao("metaAtivas", restantes);
     return r;
+  }
+  /** Onda 128 — Rollback de meta consumida por delta: volta só as
+   * consumidas ausentes, sem apagar meta armada no meio do fluxo
+   * (mesmo padrão do item usar, onda 119; flag inteira apagava). */
+  async _restaurarMetaConsumida(metaAntes, consumidas) {
+    if (!consumidas?.length) return;
+    const atuais = Array.isArray(this._flagAptidao("metaAtivas"))
+      ? this._flagAptidao("metaAtivas") : [];
+    const voltar = (Array.isArray(metaAntes) ? metaAntes : [])
+      .filter((a) => consumidas.includes(a?.id)
+        && !atuais.some((x) => x?.id === a.id));
+    if (voltar.length)
+      try { await this._setFlagAptidao("metaAtivas", [...atuais, ...voltar]); }
+      catch { /* mesa confere */ }
   }
   /** Prévia sem consumir (custo da Controle entra antes do pagamento). */
   _previaMetaTecnica(contexto) {
-    return resolverMetaTecnica(this._flagAptidao("metaAtivas") ?? [], contexto);
+    const _metaAtivasValidas = () => this._metaAtivasValidas();
+    return resolverMetaTecnica(_metaAtivasValidas(), contexto);
   }
 
   /** v3.15.0 — Envenenar Arma (GAS p. 40): ação padrão, limite
@@ -4256,7 +7329,7 @@ export class ShinobiActor extends Actor {
     if (!v.ok) { ui.notifications?.warn(v.aviso); return { ok: false, motivo: v.aviso }; }
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Envenenar Arma",
-      content: `<p><strong>Envenenar Arma</strong> (GAS p. 40): ação padrão prepara ${projeteis > 0 ? `${projeteis} projéteis` : `${armas} arma(s)`} com 1 dose (até 3 armas ou 30 projéteis por dose). ${escaparHtmlChat(v.nota)}</p>`,
+      content: `<p><strong>Envenenar Arma</strong> (GAS p. 40): ação padrão prepara ${projeteis > 0 ? `${projeteis} projéteis` : `${armas} ${armas === 1 ? "arma" : "armas"}`} com 1 dose (até 3 armas ou 30 projéteis por dose). ${escaparHtmlChat(v.nota)}</p>`,
       flags: { "shinobi-no-sho": { tipo: "envenenar-arma", atorId: this.id, armas, projeteis } },
       messageMode: "public" });
     return { ok: true, armas, projeteis };
@@ -4264,6 +7337,8 @@ export class ShinobiActor extends Actor {
 
   static _travasUsoDescritor = new Set();
   async usarDescritor(snsId, { nivelUsado = null } = {}) {
+    // Onda 64 — mesmo gate da API: uso assistido gasta recurso.
+    if (!ShinobiActor._gateBotaoChat(this, "usar ação por ele")) return null;
     const chaveTrava = `${this.uuid ?? this.id}:${snsId}`;
     if (ShinobiActor._travasUsoDescritor.has(chaveTrava)) return null;
     ShinobiActor._travasUsoDescritor.add(chaveTrava);
@@ -4288,32 +7363,52 @@ export class ShinobiActor extends Actor {
     if (["clone", "cloneVerdadeiro", "clonePerfeito"].includes(aptidaoId))
       return this.criarClones({ quantidade: 1 }); // até 2/6: quantidade é escolha (macro/HUD opts)
     if (aptidaoId === "kyoudoKyouka") return this.acumularKyoudo();
-    if (["fascinar", "oirokeNoJutsu", "encantar", "miragem", "trabalhoDuro"].includes(aptidaoId))
+    // Onda 75: sensor genérico era card grátis duplicando o sentido
+    // pago — fonte única sensores.mjs (variante que o ator tem).
+    if (aptidaoId === "sensor") {
+      const v = this.sentidos().find((x) => x.tem
+        && ["sns.aptidao.sensor", "sns.aptidao.sensor.solo",
+          "sns.aptidao.sensor.olfato"].includes(x.snsId));
+      if (!v) { ui.notifications?.warn("Sensor: sentido não disponível."); return null; }
+      return this.alternarSentido(v.snsId);
+    }
+    if (aptidaoId === "izanagi" || aptidaoId === "izanami")
+      return this._usarIzanagiIzanami(aptidaoId, d);
+    if (["fascinar", "oirokeNoJutsu", "encantar", "miragem", "trabalhoDuro",
+      "haremuNoJutsu", "raigouSenjusatsu", "raitonKageBunshin",
+      "shurikenKageBunshin", "regeneracaoDeVigor"].includes(aptidaoId))
       return this.usarTecnicaAptidao(aptidaoId); // Trabalho Duro: opção é escolha do jogador
     if (!this.temAptidao(aptidaoId)) { ui.notifications?.warn(`${d.nome} exige a aptidão ${d.nome}.`); return null; }
     const detalhe = aptidaoPorId(aptidaoId);
     const { proposta, chat } = propostaUso(d, {
       nivelUsado: nivelUsado ?? d.nivel ?? 1, atorUuid: this.uuid ?? this.id });
     const custo = proposta.custoResolvido;
-    const update = {};
-    const saldoAntes = {
-      chakra: this.system.recursos?.chakra?.value ?? 0,
-      vitalidade: this.system.recursos?.vitalidade?.value ?? 0,
-      pk: this.system.recursosEspeciais?.pk?.value ?? 0
-    };
-    if (custo.chakra) {
-      if (saldoAntes.chakra < custo.chakra) { ui.notifications?.warn(`${d.nome}: chakra insuficiente (${custo.chakra}).`); return null; }
-      update["system.recursos.chakra.value"] = saldoAntes.chakra - custo.chakra;
-    }
-    if (custo.vitalidade) {
-      if (saldoAntes.vitalidade < custo.vitalidade) { ui.notifications?.warn(`${d.nome}: Vitalidade insuficiente (${custo.vitalidade}).`); return null; }
-      update["system.recursos.vitalidade.value"] = saldoAntes.vitalidade - custo.vitalidade;
-    }
-    if (custo.pk) {
-      if (saldoAntes.pk < custo.pk) { ui.notifications?.warn(`${d.nome}: PK insuficiente (${custo.pk}).`); return null; }
-      update["system.recursosEspeciais.pk.value"] = saldoAntes.pk - custo.pk;
-    }
-    if (Object.keys(update).length) await this.update(update);
+    // Onda 64 — débito na fila de recurso do ator (saldo relido
+    // dentro da fila; gasto concorrente não cobra 1× por 2).
+    const debito = await this._serializarRecurso(async () => {
+      const update = {};
+      const saldoAntes = {
+        chakra: this.system.recursos?.chakra?.value ?? 0,
+        vitalidade: this.system.recursos?.vitalidade?.value ?? 0,
+        pk: this.system.recursosEspeciais?.pk?.value ?? 0
+      };
+      if (custo.chakra) {
+        if (saldoAntes.chakra < custo.chakra) return { erro: `${d.nome}: Chakra insuficiente (${custo.chakra}) — recupere Chakra ou escolha uma ação de custo menor.` };
+        update["system.recursos.chakra.value"] = saldoAntes.chakra - custo.chakra;
+      }
+      if (custo.vitalidade) {
+        if (saldoAntes.vitalidade < custo.vitalidade) return { erro: `${d.nome}: Vitalidade insuficiente (${custo.vitalidade}).` };
+        update["system.recursos.vitalidade.value"] = saldoAntes.vitalidade - custo.vitalidade;
+      }
+      if (custo.pk) {
+        if (saldoAntes.pk < custo.pk) return { erro: `${d.nome}: PK insuficiente (${custo.pk}).` };
+        update["system.recursosEspeciais.pk.value"] = saldoAntes.pk - custo.pk;
+      }
+      if (Object.keys(update).length) await this.update(update);
+      return { update, saldoAntes };
+    });
+    if (debito.erro) { ui.notifications?.warn(debito.erro); return null; }
+    const { update } = debito;
     const payload = transicaoChat(chat, "aplicar").payload;
     const linhas = [
       `<p><strong>${escaparHtmlChat(this.name)}</strong> usa <strong>${escaparHtmlChat(d.nome)}</strong>${d.categoriaAcao ? ` (${escaparHtmlChat(d.categoriaAcao)})` : ""}.</p>`,
@@ -4330,16 +7425,22 @@ export class ShinobiActor extends Actor {
         content: linhas,
         flags: { "shinobi-no-sho": { tipo: "uso-assistido", atorId: this.id, atorUuid: this.uuid ?? "",
           transacao: payload, custoPago: { chakra: custo.chakra ?? 0, vitalidade: custo.vitalidade ?? 0, pk: custo.pk ?? 0 } } },
-        messageMode: "public"
+        ...this._modoMensagemDesfazer([this])
       });
       return { sucesso: true, snsId: d.snsId, mensagemId: msg?.id ?? null, custo };
     } catch (erro) {
       if (Object.keys(update).length) {
-        const devolve = {};
-        if (custo.chakra) devolve["system.recursos.chakra.value"] = saldoAntes.chakra;
-        if (custo.vitalidade) devolve["system.recursos.vitalidade.value"] = saldoAntes.vitalidade;
-        if (custo.pk) devolve["system.recursosEspeciais.pk.value"] = saldoAntes.pk;
-        await this.update(devolve);
+        // Devolve por delta na fila (gasto intermediário sobrevive).
+        await this._serializarRecurso(async () => {
+          const devolve = {};
+          if (custo.chakra) devolve["system.recursos.chakra.value"] =
+            (this.system.recursos?.chakra?.value ?? 0) + custo.chakra;
+          if (custo.vitalidade) devolve["system.recursos.vitalidade.value"] =
+            (this.system.recursos?.vitalidade?.value ?? 0) + custo.vitalidade;
+          if (custo.pk) devolve["system.recursosEspeciais.pk.value"] =
+            (this.system.recursosEspeciais?.pk?.value ?? 0) + custo.pk;
+          await this.update(devolve);
+        });
       }
       throw erro;
     }
@@ -4352,36 +7453,96 @@ export class ShinobiActor extends Actor {
       if (!f || f.tipo !== "uso-assistido" || f.transacao?.estado !== "aplicado") return null;
       const ator = ShinobiActor._atorPorReferencia(f.atorUuid, f.atorId);
       if (!ator || !ShinobiActor._gateBotaoChat(ator, "desfazer este uso")) return null;
-      const claim = await ShinobiActor._reivindicarChatAtor(ator, msg, "desfazerUso", "aplicado");
-      if (!claim) return null;
+      if (!ShinobiActor._conferirAutorCard(msg, ator, null)) return null;
+      // Onda 118: ficha da invocação já criada do preparo pago —
+      // desfazer devolvia chakra/uso e a criatura ficava (grátis).
+      if (f.kuchiyose && f.invocacaoCriada) {
+        ui.notifications?.warn("Desfazer invocação: a ficha já foi criada — dispense a invocação ou resolva na mesa; nada devolvido.");
+        return null;
+      }
+      // Onda55: claim desfeito barra mesmo se o cartão ainda lê aplicado.
+      if (ShinobiActor._claimChatAtor(ator, msg, "desfazerUso")?.estado === "desfeito") return null;
+      // Onda 227 (residual 212): atual/max presente só decimal
+      // saneado — [20]+5 concatenava "205" e overhealava, max hex
+      // cunhava teto e max "false" gravava NaN. Ausente (legado)
+      // segue 0/sem teto; string decimal de import segue. Delta/
+      // custo inteiro (fracionário não grava fração) e teto sem
+      // apagar atual acima do max. Recusa antes do claim.
       const custo = f.custoPago ?? {};
       const delta = f.deltaRecursos ?? null;
-      const update = {};
-      if (delta) {
-        // v3.12.0 — desfaz subtraindo o delta real aplicado.
-        if (delta.chakra) update["system.recursos.chakra.value"] = Math.max(0, Math.min(
-          ator.system.recursos.chakra.max ?? Infinity, (ator.system.recursos.chakra.value ?? 0) - delta.chakra));
-        if (delta.vitalidade) update["system.recursos.vitalidade.value"] = Math.min(
-          ator.system.recursos.vitalidade.max ?? Infinity, (ator.system.recursos.vitalidade.value ?? 0) - delta.vitalidade);
-        if (delta.pk) update["system.recursosEspeciais.pk.value"] = Math.max(0, Math.min(
-          ator.system.recursosEspeciais?.pk?.max ?? Infinity, (ator.system.recursosEspeciais?.pk?.value ?? 0) - delta.pk));
-      } else {
-        if (custo.chakra) update["system.recursos.chakra.value"] = Math.min(
-          ator.system.recursos.chakra.max ?? Infinity, (ator.system.recursos.chakra.value ?? 0) + custo.chakra);
-        if (custo.vitalidade) update["system.recursos.vitalidade.value"] = Math.min(
-          ator.system.recursos.vitalidade.max ?? Infinity, (ator.system.recursos.vitalidade.value ?? 0) + custo.vitalidade);
-        if (custo.pk) update["system.recursosEspeciais.pk.value"] = Math.min(
-          ator.system.recursosEspeciais?.pk?.max ?? Infinity, (ator.system.recursosEspeciais?.pk?.value ?? 0) + custo.pk);
+      const faixaInteira = (v, min, max) =>
+        Math.trunc(ShinobiActor._numeroFaixaChat(v, min, max));
+      const camposUso = [
+        ["chakra", "system.recursos.chakra.value",
+          ator.system.recursos?.chakra, 0],
+        // Onda 101: Vitalidade negativa é estado legítimo
+        // (morrendo) — piso 0 perdoava parte da cura desfeita.
+        ["vitalidade", "system.recursos.vitalidade.value",
+          ator.system.recursos?.vitalidade, -9999],
+        ["pk", "system.recursosEspeciais.pk.value",
+          ator.system.recursosEspeciais?.pk, 0]];
+      const reversoesUso = [];
+      for (const [campo, caminho, recurso, piso] of camposUso) {
+        const valor = delta ? faixaInteira(delta[campo], -999, 999)
+          : faixaInteira(custo[campo], 0, 999);
+        if (!valor) continue;
+        const atualBruto = recurso?.value, maxBruto = recurso?.max;
+        const atual = atualBruto == null ? 0 : inteiroGravado(atualBruto);
+        const maximo = maxBruto == null ? null : inteiroGravado(maxBruto);
+        if (atual === null || (maxBruto != null && maximo === null)
+          || (maximo !== null && (campo === "vitalidade"
+            ? maximo <= 0 : maximo < 0))) {
+          ui.notifications?.warn("Desfazer uso: recurso atual/máximo do ator inválido — nada devolvido; o mestre resolve.");
+          return null;
+        }
+        const teto = maximo === null ? Infinity : Math.max(maximo, atual);
+        const novoValor = delta
+          ? Math.max(piso, Math.min(teto, atual - valor))
+          : Math.min(teto, atual + valor);
+        reversoesUso.push([caminho, novoValor]);
       }
-      try {
-        if (Object.keys(update).length) await ator.update(update);
-        if (f.usoKuchiyoseDelta && typeof ator._gravarUsosKuchiyoseCena === "function")
-          await ator._gravarUsosKuchiyoseCena(Math.max(0,
-            ator.usosKuchiyoseCena() - f.usoKuchiyoseDelta));
+      const claim = await ShinobiActor._reivindicarChatAtor(ator, msg, "desfazerUso", "aplicado");
+      if (!claim) return null;
+      const update = Object.fromEntries(reversoesUso);
+      // Onda55: recursos + uso Kuchiyose + claim desfeito num update
+      // só — falha não aplica nada (retry seguro) e sucesso não deixa
+      // claim processando expirar p/ reembolsar de novo no retry.
+      let usosKuchiyose = null;
+      if (f.usoKuchiyoseDelta && typeof ator.usosKuchiyoseCena === "function") {
+        usosKuchiyose = Math.max(0,
+          ator.usosKuchiyoseCena() - ShinobiActor._numeroFaixaChat(f.usoKuchiyoseDelta, 0, 1)); // onda 98: só 1 uso legítimo
+        update["flags.shinobi-no-sho.usosKuchiyoseCena"] = usosKuchiyose;
       }
+      // Onda 118: desfazer a invocação consome o preparo pago dela
+      // (senão criarInvocacao depois criava a ficha de graça).
+      if (f.kuchiyose) {
+        const preparo = ator._flagAptidao?.("kuchiyosePreparo");
+        if (preparo && preparo.especie === f.kuchiyose.especie
+          && (!preparo.cartaoId || preparo.cartaoId === msg.id))
+          update["flags.shinobi-no-sho.kuchiyosePreparo"] = null;
+      }
+      const claimDesfeito = { ...claim, estado: "desfeito", token: null };
+      update[`flags.shinobi-no-sho.claimsChat.${ShinobiActor._chaveClaimChat(msg, "desfazerUso")}`] = claimDesfeito;
+      try { await ator.update(update); }
       catch (erro) { await ShinobiActor._liberarClaimChatAtor(ator, msg, "desfazerUso", "aplicado", claim); throw erro; }
+      // Onda 101: relida honesta (padrão onda 64) — update que
+      // resolve sem aplicar não fabrica claim desfeito local nem
+      // marca o cartão; claim volta a aplicado p/ retry.
+      const aplicadoUso = Object.entries(update).every(([k, v]) => {
+        let o = ator; for (const x of k.split(".")) o = o?.[x];
+        return JSON.stringify(o ?? null) === JSON.stringify(v ?? null);
+      });
+      if (!aplicadoUso) {
+        // O claim desfeito pode ter pousado sem o recurso (update
+        // parcial): restaura aplicado preso ao token null relido.
+        await ShinobiActor._gravarClaimChatAtor(ator, msg, "desfazerUso",
+          { ...claim, estado: "aplicado", token: null },
+          { tokenEsperado: ShinobiActor._claimChatAtor(ator, msg, "desfazerUso")?.token ?? null });
+        ui.notifications?.warn("Desfazer uso: a reversão não confirmou — nada marcado, clique de novo ou peça ao mestre.");
+        return null;
+      }
+      if (usosKuchiyose !== null) ator._usosKuchiyoseCena = usosKuchiyose;
       const payload = transicaoChat(f.transacao, "desfazer").payload;
-      await ShinobiActor._concluirClaimChatAtor(ator, msg, "desfazerUso", "desfeito", claim);
       try { await msg.update({ "flags.shinobi-no-sho.transacao": payload,
         content: `${msg.content ?? ""}<p>Uso desfeito — ${f.deltaRecursos ? "delta revertido" : "custo devolvido"}.</p>` }); } catch { ui.notifications?.warn("Uso desfeito, mas o cartão não pôde ser atualizado; confira antes de clicar de novo."); }
       if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].transacao = payload;
@@ -4392,8 +7553,103 @@ export class ShinobiActor extends Actor {
   /** Dif de Esquiva do personagem: 9 + precisão da defesa por Esquiva (v2.24.0 — mesma fonte de difDefesaContra; com Sharingan, LM, LB p. 181–183). */
   difEsquiva() { return 9 + this.precisaoDefesaEsquiva(); }
 
+  static _recuperarAteMaximo(atual, maximo, recuperacao) {
+    const a = Number(atual) || 0;
+    const m = Number.isFinite(Number(maximo)) ? Number(maximo) : a;
+    const r = Math.max(0, Number(recuperacao) || 0);
+    return Math.max(a, Math.min(m, a + r));
+  }
+  static _custoValido(custo) {
+    // Onda 233: true/[2]/"0x2"/"" não coagem via Number()
+    // (residual da onda 218); "2" de dataset/import vale.
+    const n = numeroDecimal(custo);
+    return n !== null && n >= 0 ? n : null;
+  }
+  // Onda 95 — opts de uso forjado (null/array/escalar de macro) não
+  // lança no fluxo: só objeto plano vale, resto é {}.
+  static _optsUso(opts) {
+    return opts && typeof opts === "object" && !Array.isArray(opts) ? opts : {};
+  }
+  // Onda 95 — custo de Vitalidade que exige SOBRAR (Hachimon/
+  // Juuinka/Ataque Pesado): conferir e debitar dentro da fila de
+  // recurso; conferir fora e debitar depois abria o modo com a
+  // Vitalidade já gasta por outra ação concorrente (vit negativa).
+  async _debitarVitalidadeSobrar(valor) {
+    return this._serializarRecurso(
+      () => this._debitarVitalidadeSobrarInterno(valor));
+  }
+  async _debitarVitalidadeSobrarInterno(valor) {
+    const n = ShinobiActor._custoValido(valor);
+    if (n === null) return false;
+    const atual = inteiroGravado(this.system.recursos?.vitalidade?.value) ?? 0;
+    if (atual <= n) return false;
+    await this.update({ "system.recursos.vitalidade.value": atual - n });
+    // Onda 233: débito sem aplicar abria o modo grátis.
+    return numeroGravado(this.system.recursos?.vitalidade?.value) === atual - n;
+  }
+  // Onda 95 — snapshot/rollback de ativar/desativar modo: pagou e a
+  // gravação falhou = devolve o delta e restaura modos/flags/estado/
+  // condições (card que falha NÃO desfaz: msg avisa e o modo vale).
+  _snapshotModoUso() {
+    const clone = (v) => v == null ? v : structuredClone(v);
+    return { modos: clone(lerModos(this)),
+      chakra: this.system.recursos?.chakra?.value ?? 0,
+      vitalidade: this.system.recursos?.vitalidade?.value ?? 0,
+      pk: this.system.recursosEspeciais?.pk?.value ?? 0,
+      senjutsu: this.system.recursosEspeciais?.senjutsu?.value ?? 0,
+      senjutsuCarregadoCena: clone(this._flagAptidao("senjutsuCarregadoCena")),
+      modoChouUsadosCena: clone(this._flagAptidao("modoChouUsadosCena")),
+      hachimonUsosNaCena: lerEstadoCombate(this).hachimonUsosNaCena,
+      hachimonFechadoEm: clone(lerEstadoCombate(this).hachimonFechadoEm),
+      condicoes: ["fatigado", "exausto", "acelerado", "superAcelerado", "paralisado"]
+        .filter((c) => this._condicaoAtiva(c)) };
+  }
+  // Onda 167 — escopo do rollback: só condição/flag/estado que o
+  // fluxo do modo toca. O absoluto apagava Fatigado aplicado por
+  // fora durante o ativar e ressuscitava flag limpa no meio.
+  _escopoRollbackModo(id, ativar) {
+    if (id === "hachimon") return ativar
+      ? { remover: ["acelerado", "superAcelerado", "exausto"],
+          restaurar: ["fatigado", "exausto"], flags: [], estado: true }
+      : { remover: ["fatigado", "exausto", "paralisado"],
+          restaurar: ["acelerado", "superAcelerado"], flags: [], estado: true };
+    if (id === "juuinka" && !ativar)
+      return { remover: ["fatigado"], restaurar: [], flags: [], estado: false };
+    if (id === "modoEremita" && ativar)
+      return { remover: [], restaurar: [],
+        flags: ["senjutsuCarregadoCena"], estado: false, senjutsu: true };
+    if (id === "modoChou" && ativar)
+      return { remover: [], restaurar: [],
+        flags: ["modoChouUsadosCena"], estado: false };
+    return { remover: [], restaurar: [], flags: [], estado: false };
+  }
+  async _rollbackModoUso(snap, escopo = {}) {
+    try { await this._gravarModos(snap.modos); } catch { /* mesa confere */ }
+    await this._devolverRecursoDeltaInterno({
+      chakra: snap.chakra - (this.system.recursos?.chakra?.value ?? 0),
+      vitalidade: snap.vitalidade - (this.system.recursos?.vitalidade?.value ?? 0),
+      pk: snap.pk - (this.system.recursosEspeciais?.pk?.value ?? 0) }).catch(() => {});
+    if (escopo.senjutsu
+      && (this.system.recursosEspeciais?.senjutsu?.value ?? 0) !== snap.senjutsu)
+      try { await this.update({ "system.recursosEspeciais.senjutsu.value": snap.senjutsu }); } catch { /* idem */ }
+    for (const nome of escopo.flags ?? [])
+      try { await this._setFlagAptidao(nome, snap[nome]); } catch { /* idem */ }
+    if (escopo.estado)
+      await gravarEstadoCombate(this, { hachimonUsosNaCena: snap.hachimonUsosNaCena,
+        hachimonFechadoEm: snap.hachimonFechadoEm }, { mesclar: true }).catch(() => {});
+    for (const c of escopo.remover ?? [])
+      if (!snap.condicoes.includes(c) && this._condicaoAtiva(c))
+        await this._desmarcarCondicao(c);
+    for (const c of escopo.restaurar ?? [])
+      if (snap.condicoes.includes(c) && !this._condicaoAtiva(c))
+        await this._marcarCondicao(c);
+  }
   podeGastarChakra(custo) {
-    return this.system.recursos.chakra.value >= custo;
+    const n = ShinobiActor._custoValido(custo);
+    // Onda 233: saldo [30]/true/"abc" não coage (idem PK, onda
+    // 218); "30" de import converte.
+    const saldo = inteiroGravado(this.system.recursos?.chakra?.value);
+    return n !== null && saldo !== null && saldo >= n;
   }
 
   /**
@@ -4401,10 +7657,63 @@ export class ShinobiActor extends Actor {
    * suficiente. O custo de cada jutsu vive no Item (regra geral:
    * custo = nível usado, LB p. 84–86).
    */
-  async gastarChakra(custo) {
-    if (!this.podeGastarChakra(custo)) return false;
-    await this.update({ "system.recursos.chakra.value": this.system.recursos.chakra.value - custo });
-    return true;
+  /** Onda 64 — fila de gasto de recurso por ator: ler saldo →
+   * gravar débito é seção crítica; dois gastos concorrentes liam
+   * o mesmo saldo e cobravam 1× por 2 (lost update). Serializa
+   * chakra/Vitalidade/especial/dano do MESMO ator; atores
+   * diferentes não se bloqueiam. Métodos internos nunca chamam
+   * outro método da fila (sem deadlock). */
+  static _filasRecurso = new Map();
+  _serializarRecurso(fn) {
+    const chave = this.uuid ?? this.id ?? "?";
+    const anterior = ShinobiActor._filasRecurso.get(chave) ?? Promise.resolve();
+    const tarefa = anterior.then(fn);
+    const guardada = tarefa.catch(() => {});
+    ShinobiActor._filasRecurso.set(chave, guardada);
+    guardada.then(() => {
+      if (ShinobiActor._filasRecurso.get(chave) === guardada)
+        ShinobiActor._filasRecurso.delete(chave);
+    });
+    return tarefa;
+  }
+  async gastarChakra(custo) { return this._serializarRecurso(() => this._gastarChakraInterno(custo)); }
+  async _gastarChakraInterno(custo) {
+    const n = ShinobiActor._custoValido(custo);
+    if (n === null || !this.podeGastarChakra(n)) return false;
+    const saldo = inteiroGravado(this.system.recursos.chakra.value);
+    await this.update({ "system.recursos.chakra.value": saldo - n });
+    // Onda 233: débito sem aplicar usava o poder grátis.
+    return numeroGravado(this.system.recursos?.chakra?.value) === saldo - n;
+  }
+  /** Onda 67 — devolve gasto por delta na fila de recurso (rollback
+   * de card/rolagem que falhou depois de pagar): relê o saldo,
+   * soma só o que foi pago, teto no máximo. Gasto intermediário
+   * sobrevive; nunca cunha acima do máximo. */
+  async _devolverRecursoDelta(delta = {}) {
+    return this._serializarRecurso(
+      () => this._devolverRecursoDeltaInterno(delta));
+  }
+  async _devolverRecursoDeltaInterno({ chakra = 0, vitalidade = 0, pk = 0 } = {}) {
+    const valores = { chakra, vitalidade, pk };
+    if (!Object.values(valores).some((v) => Number(v) > 0)) return;
+    await (async () => {
+      const update = {};
+      const somar = (caminho, atual, maximo, delta) => {
+        const d = ShinobiActor._custoValido(delta);
+        if (!d) return;
+        // Onda 233: atual/max forjados ([5]/true) não coagem no
+        // rollback (teto true cortava a devolução p/ 1).
+        const teto = inteiroGravado(maximo) ?? Infinity;
+        update[caminho] = Math.min(teto, (inteiroGravado(atual) ?? 0) + d);
+      };
+      somar("system.recursos.chakra.value",
+        this.system.recursos?.chakra?.value, this.system.recursos?.chakra?.max, chakra);
+      somar("system.recursos.vitalidade.value",
+        this.system.recursos?.vitalidade?.value, this.system.recursos?.vitalidade?.max, vitalidade);
+      somar("system.recursosEspeciais.pk.value",
+        this.system.recursosEspeciais?.pk?.value, this.system.recursosEspeciais?.pk?.max, pk);
+      if (Object.keys(update).length) await this.update(update);
+    })();
   }
 
   /**
@@ -4414,11 +7723,16 @@ export class ShinobiActor extends Actor {
    * (LB p. 150–151: 2 Vit por 1 chakra). Retorna false sem alterar
    * nada se a Vitalidade não bastar (mesmo padrão de gastarChakra).
    */
-  async pagarVitalidade(valor) {
-    const atual = this.system.recursos.vitalidade.value ?? 0;
-    if (atual < valor) return false;
-    await this.update({ "system.recursos.vitalidade.value": atual - valor });
-    return true;
+  async pagarVitalidade(valor) { return this._serializarRecurso(() => this._pagarVitalidadeInterno(valor)); }
+  async _pagarVitalidadeInterno(valor) {
+    // Onda 131: bool/string não paga (Number(true)=1 debitava).
+    const n = typeof valor === "number" && Number.isFinite(valor)
+      && valor >= 0 ? valor : null;
+    const atual = inteiroGravado(this.system.recursos.vitalidade.value) ?? 0;
+    if (n === null || atual < n) return false;
+    await this.update({ "system.recursos.vitalidade.value": atual - n });
+    // Onda 233: pagamento sem aplicar (Modo Chou) era grátis.
+    return numeroGravado(this.system.recursos?.vitalidade?.value) === atual - n;
   }
 
   /**
@@ -4429,11 +7743,18 @@ export class ShinobiActor extends Actor {
    * os botões −/+ dos recursos extras. v2.26.2 — o Recurso Extra
    * genérico ("recursoExtra") foi removido; só restam os previstos.
    */
-  async gastarRecursoEspecial(id, quantidade) {
-    const atual = (this.system.recursosEspeciais?.[id]?.value ?? 0);
-    if (atual < quantidade) return false;
-    await this.update({ [`system.recursosEspeciais.${id}.value`]: atual - quantidade });
-    return true;
+  async gastarRecursoEspecial(id, quantidade) { return this._serializarRecurso(() => this._gastarRecursoEspecialInterno(id, quantidade)); }
+  async _gastarRecursoEspecialInterno(id, quantidade) {
+    if (!Object.hasOwn(this.system.recursosEspeciais ?? {}, id)) return false;
+    // Onda 218: saldo "abc"/[30] e quantidade true/[2]/"0x2" não
+    // coagem via Number() (voar grátis gravando NaN); "30" importa.
+    const n = inteiroGravado(quantidade);
+    const atual = Math.max(0,
+      inteiroGravado(this.system.recursosEspeciais?.[id]?.value) ?? 0);
+    if (n === null || n < 0 || atual < n) return false;
+    await this.update({ [`system.recursosEspeciais.${id}.value`]: atual - n });
+    // Onda 233: débito PK sem aplicar criava asas grátis.
+    return inteiroGravado(this.system.recursosEspeciais?.[id]?.value) === atual - n;
   }
 
   /**
@@ -4441,12 +7762,23 @@ export class ShinobiActor extends Actor {
    * HUD), travado entre 0 e o máximo. Não devolve nada além do novo
    * valor. v2.26.2 — só recursos previstos (o genérico foi removido).
    */
-  async ajustarRecursoEspecial(id, delta) {
+  async ajustarRecursoEspecial(id, delta) { return this._serializarRecurso(() => this._ajustarRecursoEspecialInterno(id, delta)); }
+  async _ajustarRecursoEspecialInterno(id, delta) {
+    if (!Object.hasOwn(this.system.recursosEspeciais ?? {}, id)) return null;
     const rec = this.system.recursosEspeciais?.[id];
     if (!rec) return null;
-    const novo = Math.max(0, Math.min(rec.max ?? 0, (rec.value ?? 0) + delta));
+    // Onda 218: delta/max/value sem coerção Number() (true virava
+    // +1 e max true apagava o saldo); max inválido não baixa o
+    // saldo atual, value inválido saneia p/ 0 (onda 86).
+    const atual = Math.max(0, inteiroGravado(rec.value) ?? 0);
+    const d = inteiroGravado(delta);
+    if (d === null) return atual;
+    const teto = Math.max(atual, inteiroGravado(rec.max) ?? atual);
+    const novo = Math.max(0, Math.min(teto, atual + d));
     await this.update({ [`system.recursosEspeciais.${id}.value`]: novo });
-    return novo;
+    // Onda 233: ajuste sem aplicar devolve o saldo real.
+    return inteiroGravado(this.system.recursosEspeciais?.[id]?.value) === novo
+      ? novo : atual;
   }
 
   /**
@@ -4469,8 +7801,8 @@ export class ShinobiActor extends Actor {
    * perícias (actor.mjs) — e some sob o Modo Chou (LB p. 154).
    */
   temResiliencia() {
-    const cla = (this.system?.identidade?.cla ?? "").trim().toLowerCase();
-    return cla === "akimichi" || this.temTalentoId("resiliencia");
+    // Onda 81: mesma fonte do derivado (claIdDoAtor).
+    return claIdDoAtor(this) === "akimichi" || this.temTalentoId("resiliencia");
   }
 
   /**
@@ -4485,16 +7817,30 @@ export class ShinobiActor extends Actor {
    * crítico (LB p. 258) é marcado pelo mestre/jogador como condição.
    * @returns {{valor:number, faixa:string, absorvido:number}}
    */
-  async sofrerDano(valor) {
-    const absorcaoAtual = this.system.recursos.absorcao?.value ?? 0;
+  /** Onda 62 — campos do dano sem gravar: o início de turno grava
+   * dano + marca de subetapa num update só (atômico). */
+  _camposSofrerDano(valor) {
+    // Onda 107: dano bool/string não debita; Vit/absorção gravadas
+    // fracionárias/string saneiam na escrita (inteiro sempre).
+    valor = Math.min(99999, Math.max(0, inteiroCombate(valor) ?? 0));
+    const absorcaoAtual = Math.max(0,
+      inteiroGravado(this.system.recursos.absorcao?.value) ?? 0);
     const absorvido = Math.max(0, Math.min(absorcaoAtual, valor));
     const restante = valor - absorvido;
-    const updates = {};
-    if (absorvido > 0) updates["system.recursos.absorcao.value"] = absorcaoAtual - absorvido;
-    const novo = (this.system.recursos.vitalidade.value ?? 0) - restante;
-    updates["system.recursos.vitalidade.value"] = novo;
-    await this.update(updates);
-    return { valor: novo, faixa: faixaDeVitalidade(novo), absorvido };
+    const campos = {};
+    // Onda 131: absorção gravada negativa/bool/string saneia na
+    // escrita mesmo sem absorver (antes ficava p/ sempre).
+    campos["system.recursos.absorcao.value"] = absorcaoAtual - absorvido;
+    const vitAtual = inteiroGravado(this.system.recursos.vitalidade.value) ?? 0;
+    const novo = vitAtual - restante;
+    campos["system.recursos.vitalidade.value"] = novo;
+    return { campos, resultado: { valor: novo, faixa: faixaDeVitalidade(novo), absorvido } };
+  }
+  async sofrerDano(valor) { return this._serializarRecurso(() => this._sofrerDanoInterno(valor)); }
+  async _sofrerDanoInterno(valor) {
+    const { campos, resultado } = this._camposSofrerDano(valor);
+    await this.update(campos);
+    return resultado;
   }
 
   /** Teste social da planilha: 2d8 + Atuação ou Mudar Atitude (LB p. 53–55). */
@@ -4512,22 +7858,32 @@ export class ShinobiActor extends Actor {
   acumulosSangrando() {
     let total = 0;
     for (const e of this.effects?.values() ?? []) {
-      if (!e.statuses?.has("sns-sangrando") || !condicaoVigente(e)) continue;
-      total += Math.max(1, Number(e.flags?.["shinobi-no-sho"]?.condicao?.acumulos) || 1);
+      if (!temStatus(e, "sns-sangrando") || !condicaoVigente(e)) continue;
+      // Onda 86/107: acúmulos forjados presos a 1–99 e o TOTAL
+      // também (AE duplicado 99+99 tickava 396 Vit).
+      const acBruto = e.flags?.["shinobi-no-sho"]?.condicao?.acumulos;
+      const ac = inteiroGravado(acBruto);
+      total += ac !== null ? Math.min(99, Math.max(1, ac)) : 1;
     }
-    return total;
+    return Math.min(99, total);
   }
 
   /** Soma acúmulos de Sangrando (crítico, especialização, HUD). */
   async aplicarSangrando(quantidade = 1) {
-    const novo = Math.max(0, this.acumulosSangrando() + Math.max(0, Number(quantidade) || 0));
-    return this._definirAcumulosSangrando(novo);
+    // Onda 86/107: NaN/bool/string não soma acúmulo.
+    // Onda 131: serializado — concorrente lia o mesmo total e
+    // empilhava AE/perdia soma (create resolve depois no Foundry).
+    const q = Math.min(99, Math.max(0, inteiroCombate(quantidade) ?? 0));
+    return this._serializarRecurso(() => this._definirAcumulosSangrando(
+      Math.min(99, Math.max(0, this.acumulosSangrando() + q)),
+      { naFilaRecurso: true }));
   }
 
   /** Reduz acúmulos (estabilizar/cura); 0 remove a condição. */
   async reduzirSangrando(quantidade = 1) {
-    const novo = Math.max(0, this.acumulosSangrando() - Math.max(0, Number(quantidade) || 0));
-    return this._definirAcumulosSangrando(novo);
+    const q = Math.min(99, Math.max(0, inteiroCombate(quantidade) ?? 0));
+    return this._serializarRecurso(() => this._definirAcumulosSangrando(
+      Math.max(0, this.acumulosSangrando() - q), { naFilaRecurso: true }));
   }
 
   /** v3.22.0 — Estabilizar (LB p. 259, 277–278): Vigor Dif 18
@@ -4537,46 +7893,120 @@ export class ShinobiActor extends Actor {
   async estabilizar(via = "vigor", alvo = null) {
     const paciente = alvo ?? this;
     const plano = planoEstabilizar(via);
+    // Onda 107: morto não estabiliza (nem rola, nem perde Sangrando
+    // do cadáver); alvo que não é ator não quebra após a rolagem.
+    if (!paciente || typeof paciente.reduzirSangrando !== "function") {
+      ui.notifications?.warn("Estabilizar: alvo inválido — nada rolado.");
+      return { ok: false, sucesso: false, dif: plano.dif };
+    }
+    // Onda 131: quem estabiliza morto não rola p/ aliado vivo.
+    const vitMedico = inteiroGravado(this.system?.recursos?.vitalidade?.value);
+    if (paciente !== this && vitMedico !== null && vitMedico <= -21
+      && !this.temTalentoId?.("imortalidade")
+      && !this.temAptidao?.("imortalidade")) {
+      ui.notifications?.warn("Estabilizar: o personagem está morto (LB p. 259) — nada rolado.");
+      return { ok: false, sucesso: false, dif: plano.dif };
+    }
+    const vitPaciente = inteiroGravado(paciente.system?.recursos?.vitalidade?.value);
+    if (vitPaciente !== null && vitPaciente <= -21
+      && !paciente.temTalentoId?.("imortalidade")
+      && !paciente.temAptidao?.("imortalidade")) {
+      ui.notifications?.warn("Estabilizar: o personagem está morto (LB p. 259) — nada rolado.");
+      return { ok: false, sucesso: false, dif: plano.dif };
+    }
     const res = via === "medicina"
       ? await this.rollPericia("medicina", { dif: plano.dif,
           label: "Estabilizar (Medicina, ação padrão — LB p. 277–278)" })
       : await this.rollAtributo("vig", { dif: plano.dif,
           label: "Estabilizar (Vigor, reação — LB p. 277–278)" });
-    if (!res.sucesso) return { ok: true, sucesso: false, dif: plano.dif };
+    // Onda 131: sucesso só boolean true ("false" estabilizava).
+    if (res?.sucesso !== true) return { ok: true, sucesso: false, dif: plano.dif };
     const restantes = await paciente.reduzirSangrando(plano.niveis);
     const vit = paciente.system.recursos.vitalidade.value ?? 0;
     let estavel = false;
     // v3.28.0 — imortal (Jashin, H2 p. 44–45) é imune a Morrendo:
     // sem Morrendo não vira Estável (o {} marcava Estável à toa).
-    if (!restantes && estadoMorrendo(vit, { imortal: paciente.temTalentoId("imortalidade") || paciente.temAptidao("imortalidade") })?.id === "morrendo") {
-      await paciente.aplicarCondicao("estavel");
-      await paciente._desmarcarCondicao("morrendo");
-      estavel = paciente._condicaoAtiva("estavel");
+    if (!restantes && estadoMorrendo(vit, { imortal: paciente.temTalentoId?.("imortalidade") || paciente.temAptidao?.("imortalidade") })?.id === "morrendo") {
+      await paciente.aplicarCondicao?.("estavel");
+      await paciente._desmarcarCondicao?.("morrendo");
+      estavel = !!paciente._condicaoAtiva?.("estavel");
     }
     ui.notifications?.info(`Estabilizar: sucesso — Sangrando restante ×${restantes}${estavel ? "; Morrendo → Estável (LB p. 277–278)" : ""}.`);
     return { ok: true, sucesso: true, dif: plano.dif, restantes, estavel };
   }
 
-  async _definirAcumulosSangrando(total) {
-    const efeitos = [...(this.effects?.values() ?? [])].filter((e) => e.statuses?.has("sns-sangrando"));
+  /** Onda 78 — Estável só vale na faixa Morrendo (Vit −11..−20, LB
+   * p. 259/277–278): recuperou p/ Vit > −11, a condição sai — senão
+   * ficava p/ sempre e suprimia o Morrendo da próxima queda. */
+  async _limparEstavelSeRecuperado() {
+    const vit = Number(this.system?.recursos?.vitalidade?.value);
+    // Onda 89: Vit NaN não é recuperação (limpava o Estável).
+    if (!Number.isFinite(vit) || vit <= -11) return false;
+    if (!this._condicaoAtiva("estavel")) return false;
+    await this._desmarcarCondicao("estavel");
+    return !this._condicaoAtiva("estavel");
+  }
+
+  async _definirAcumulosSangrando(total, { naFilaRecurso = false } = {}) {
+    // naFilaRecurso: chamador já segura a fila (aplicar/reduzir
+    // calculam o total dentro dela) — enfileirar de novo deadlocka.
+    if (naFilaRecurso) return this._definirAcumulosSangrandoInterno(total);
+    return this._serializarRecurso(
+      () => this._definirAcumulosSangrandoInterno(total));
+  }
+
+  async _definirAcumulosSangrandoInterno(totalBruto) {
+    // Onda 131: total NaN/string não grava acúmulo forjado.
+    const totalSaneado = inteiroCombate(totalBruto);
+    if (totalSaneado === null) return this.acumulosSangrando();
+    const total = Math.min(99, Math.max(0, totalSaneado));
+    const efeitos = [...(this.effects?.values() ?? [])].filter((e) => temStatus(e, "sns-sangrando"));
     if (total <= 0) {
       for (const e of efeitos) { try { await e.delete(); } catch { /* sem permissão */ } }
-      return 0;
+      return this.acumulosSangrando();
     }
-    const flag = { ...(efeitos[0]?.flags?.["shinobi-no-sho"]?.condicao ?? {}), id: "sangrando", acumulos: total };
-    const dados = dadosCondicao("sangrando", {
-      name: total > 1 ? `Sangrando ×${total}` : "Sangrando",
-      flags: { "shinobi-no-sho": { condicao: flag } }
-    });
-    try {
-      if (efeitos.length) {
-        await efeitos[0].update(dados);
-        for (const extra of efeitos.slice(1)) await extra.delete();
-      } else {
-        await this.createEmbeddedDocuments("ActiveEffect", [dados]);
+    // Onda 70: principal é o vigente (ou o 1º, reativado abaixo).
+    const principal = efeitos.find((e) => condicaoVigente(e)) ?? efeitos[0];
+    // Onda 131: duplicado que não apaga (sem permissão) conta no
+    // total — principal recebe só o restante (antes total dobrava).
+    let restanteExtras = 0;
+    for (const extra of efeitos.filter((e) => e !== principal)) {
+      try { await extra.delete(); } catch {
+        const ac = inteiroGravado(
+          extra.flags?.["shinobi-no-sho"]?.condicao?.acumulos);
+        if (condicaoVigente(extra))
+          restanteExtras += ac !== null ? Math.min(99, Math.max(1, ac)) : 1;
       }
+    }
+    const alvoPrincipal = total - restanteExtras;
+    if (alvoPrincipal <= 0) {
+      if (principal) { try { await principal.delete(); } catch { /* sem permissão */ } }
+      return this.acumulosSangrando();
+    }
+    const flag = { ...(principal?.flags?.["shinobi-no-sho"]?.condicao ?? {}), id: "sangrando", acumulos: alvoPrincipal };
+    // Onda 173: reativado (não-vigente) não herda pendência velha —
+    // ancorar depois expirava o sangramento novo; vigente preserva.
+    // Onda 191: vigente também preserva a expiração ancorada —
+    // reduzir/aplicar acúmulo apagava expiraNoFimDoTurno (e a
+    // duration nativa abaixo) e o Sangrando virava eterno.
+    if (principal && !condicaoVigente(principal)) {
+      delete flag.expiraNoFimDoTurno;
+      delete flag.duracaoPendenteTurnos;
+      delete flag.expiracaoPendenteFintado;
+      delete flag.turnosVitima;
+    }
+    const dados = ShinobiActor._dadosReativarCondicao(dadosCondicao("sangrando", {
+      name: alvoPrincipal > 1 ? `Sangrando ×${alvoPrincipal}` : "Sangrando",
+      flags: { "shinobi-no-sho": { condicao: flag } }
+    }));
+    if (principal && condicaoVigente(principal)) {
+      delete dados.duration; delete dados.start;
+    }
+    try {
+      if (efeitos.length) await principal.update(dados);
+      else await this.createEmbeddedDocuments("ActiveEffect", [dados]);
     } catch { /* sem permissão: mantém o que havia */ }
-    return total;
+    return this.acumulosSangrando();
   }
 
   /**
@@ -4585,9 +8015,18 @@ export class ShinobiActor extends Actor {
    * início do turno chama daqui (processarInicioTurnoCombate).
    */
   async sofrerSangramento(acumulos = null) {
-    const n = acumulos === null ? this.acumulosSangrando() : Math.max(0, Number(acumulos) || 0);
+    // Onda 131: morto não ticka nem pela chamada direta (HUD);
+    // imortal decapitado segue sangrando (H2 p. 44–45).
+    const vitSang = inteiroGravado(this.system?.recursos?.vitalidade?.value);
+    if (vitSang !== null && vitSang <= -21
+      && !this.temTalentoId("imortalidade") && !this.temAptidao("imortalidade"))
+      return { valor: vitSang, faixa: faixaDeVitalidade(vitSang), absorvido: 0, acumulos: 0 };
+    const n = acumulos === null ? Math.min(99, this.acumulosSangrando())
+      : Math.min(99, Math.max(0, inteiroCombate(acumulos) ?? 0));
     if (!n) return { valor: this.system.recursos.vitalidade.value ?? 0, faixa: faixaDeVitalidade(this.system.recursos.vitalidade.value ?? 0), absorvido: 0, acumulos: 0 };
-    const res = await this.sofrerDano(2 * n);
+    // Onda 78 — sangramento é perda direta de Vitalidade (absorção
+    // da armadura não segura, LB p. 135–136 × 277).
+    const res = await this.gastarVitalidade(2 * n);
     return { ...res, acumulos: n };
   }
 
@@ -4595,24 +8034,46 @@ export class ShinobiActor extends Actor {
   async migrarCondicoesToken() {
     let mudados = 0;
     for (const e of [...(this.effects?.values() ?? [])]) {
-      const status = [...(e.statuses ?? [])].find((s) => String(s).startsWith("sns-"));
+      // Onda 136 — statuses forjado não-iterável (123/{}) ou entrada
+      // nula derrubava a migração inteira das condições.
+      const statuses = e?.statuses;
+      const lista = (Array.isArray(statuses) || statuses instanceof Set)
+        ? [...statuses] : [];
+      const status = lista.find((s) => String(s).startsWith("sns-"));
       const condicao = status ? condicaoPorId(String(status).slice(4)) : null;
       if (!condicao) continue;
       const dados = dadosCondicao(condicao.id);
       const update = {};
       if (e.img !== dados.img) update.img = dados.img;
       if (e.showIcon !== dados.showIcon) update.showIcon = dados.showIcon;
-      if (condicao.id === "sangrando" && !e.flags?.["shinobi-no-sho"]?.condicao?.acumulos) {
-        update["flags.shinobi-no-sho.condicao"] = { ...(e.flags?.["shinobi-no-sho"]?.condicao ?? {}), id: "sangrando", acumulos: 1 };
+      const condAtual = e.flags?.["shinobi-no-sho"]?.condicao;
+      if (condicao.id === "sangrando" && !condAtual?.acumulos) {
+        update["flags.shinobi-no-sho.condicao"] = {
+          ...((condAtual && typeof condAtual === "object"
+            && !Array.isArray(condAtual)) ? condAtual : {}),
+          id: "sangrando", acumulos: 1 };
       }
       if (Object.keys(update).length) { await e.update(update); mudados++; }
     }
     return mudados;
   }
 
-  /** Dano direto na Vitalidade (ex.: modos Jinchuuriki, Hachimon). */
-  async gastarVitalidade(valor) {
-    return this.sofrerDano(valor);
+  /** Custo direto de Vitalidade (Hachimon/Juuinka/clone): absorção
+   * da armadura (LB p. 135–136) é contra dano recebido, não paga
+   * custo do próprio corpo. Mesmo retorno de sofrerDano. */
+  /** Onda 62 — campos do gasto sem gravar (idem _camposSofrerDano). */
+  _camposGastarVitalidade(valor) {
+    valor = Math.min(99999, Math.max(0, inteiroCombate(valor) ?? 0));
+    const vitAtual = inteiroGravado(this.system.recursos.vitalidade.value) ?? 0;
+    const novo = vitAtual - valor;
+    return { campos: { "system.recursos.vitalidade.value": novo },
+      resultado: { valor: novo, faixa: faixaDeVitalidade(novo), absorvido: 0 } };
+  }
+  async gastarVitalidade(valor) { return this._serializarRecurso(() => this._gastarVitalidadeInterno(valor)); }
+  async _gastarVitalidadeInterno(valor) {
+    const { campos, resultado } = this._camposGastarVitalidade(valor);
+    await this.update(campos);
+    return resultado;
   }
 
   /* --- v1.1.0 — Aptidões de Combate (LB p. 56–83; GAS p. 23–30) --- */
@@ -4666,42 +8127,114 @@ export class ShinobiActor extends Actor {
   /* --- v2.18.0 — Modos (aptidões/poderes ativáveis com benefícios temporários) --- */
 
   /** Modos ativos do ator (flags "shinobi-no-sho".modos). */
-  modosAtivos() { return lerModos(this); }
-  modoAtivo(id) { return !!lerModos(this)[id]; }
+  modosAtivos() { return lerModosLigados(this); } // onda 179
+  modoAtivo(id) { return !!lerModosLigados(this)[id]; } // onda 179
 
   /** v2.21.0 — Posição atual no combate (para a duração do +3 de Esquiva do Combate Defensivo, LB p. 58–60). */
   _registroCombateAtual() {
     try {
       const c = globalThis.game?.combat;
-      if (!c) return { rodada: null, turno: null };
-      return { rodada: c.round ?? null, turno: c.turn ?? null };
+      if (!c) return { combatId: null, rodada: null, turno: null };
+      // Onda 78 — combatId junto da rodada (outro combate, mesma
+      // rodada/turno, não revalida a esquiva).
+      return { combatId: c.id ?? null, rodada: c.round ?? null, turno: c.turn ?? null };
     } catch { return { rodada: null, turno: null }; }
   }
 
   /** v2.21.0 — O +3 de Esquiva do Combate Defensivo ainda vale? (LB p. 58–60: até o início do próximo turno.) */
   _esquivaCombateDefensivoAtiva() {
     try {
-      const registro = lerModos(this).esquivaCombateDefensivo ?? null;
+      const registro = lerModosLigados(this).esquivaCombateDefensivo ?? null; // onda 179
       if (!registro) return false;
+      // Onda 236: rodada/turno do registro só inteiro gravado —
+      // "999"/true forjados cunhavam +3 eterno na comparação.
+      const pontoOk = (v) => v == null
+        || (Number.isInteger(v) && v >= 0);
+      if (!pontoOk(registro.rodada) || !pontoOk(registro.turno))
+        return false;
       const c = globalThis.game?.combat;
-      const combate = c ? { rodada: c.round ?? 0, turno: c.turn ?? 0, indiceAtor: (c.turns ?? []).findIndex((t) => t?.actor?.id === this.id) } : null;
+      if (registro.combatId && registro.combatId !== (c?.id ?? null)) return false;
+      // Onda 236: índice pelo combatente deste ator (uuid) — irmão
+      // sintético no tracker não empresta o turno dele ao base.
+      const lista = c ? [...(c.turns ?? c.combatants ?? [])] : [];
+      const combate = c ? { rodada: inteiroCombate(c.round) ?? 0,
+        turno: inteiroCombate(c.turn) ?? 0,
+        indiceAtor: lista.indexOf(
+          ShinobiActor._combatenteDoAtor({ combatants: lista }, this)) } : null;
       return esquivaCombateDefensivoValida(registro, combate);
     } catch { return false; }
   }
 
-  /** Grava as flags de modos (com fallback para o stub de teste). */
-  async _gravarModos(modos) {
-    try {
-      if (typeof this.setFlag === "function") await this.setFlag("shinobi-no-sho", "modos", modos);
-      else this.flags = { ...(this.flags ?? {}), "shinobi-no-sho": { ...(this.flags?.["shinobi-no-sho"] ?? {}), modos } };
-    } catch { /* o stub de teste não tem setFlag — o fallback acima já gravou */ }
-    return modos;
+  /**
+   * Grava as flags de modos (com fallback para o stub de teste).
+   * Onda 58 — duas formas:
+   * - mutador `(atual) => novo|null`: enfileira por ator, espera a
+   *   trava "modos" alheia liberar e RELÊ os modos dentro da fila
+   *   antes de aplicar — snapshot velho de turno/HUD/ataque não
+   *   apaga modo ativado no meio do caminho. Retornar null/undefined
+   *   = nada a gravar (devolve o atual).
+   * - objeto: snapshot completo de quem já segura a trava "modos"
+   *   (ativar/desativar interno) — grava direto, sem fila, para não
+   *   deadlockar atrás de mutador esperando a própria trava.
+   */
+  async _gravarModos(entrada) {
+    const gravar = async (entradaModos) => {
+      // Onda 79: saneia na gravação — modo não-objeto cai e o
+      // Hachimon fica em nivel/nivelPoder/turnos 0–10.
+      // Onda 218: [8]/true/"0x8" não coagem p/ nível do Hachimon.
+      const clamp10 = (v) => Math.min(10, Math.max(0, inteiroGravado(v) ?? 0));
+      const modos = {};
+      for (const [id, m] of Object.entries(entradaModos ?? {})) {
+        // Onda 133: __proto__/constructor envenenavam o objeto
+        // devolvido (hachimon herdado sem constar na flag).
+        if (["__proto__", "constructor", "prototype"].includes(id)) continue;
+        if (!m || typeof m !== "object" || Array.isArray(m)) continue;
+        modos[id] = id === "hachimon" ? { ...m, nivel: clamp10(m.nivel),
+          nivelPoder: clamp10(m.nivelPoder), turnosRestantes: clamp10(m.turnosRestantes),
+          ...(Array.isArray(m.cansacoSuprimido) ? { cansacoSuprimido:
+            m.cansacoSuprimido.filter((c) => ["fatigado", "exausto"].includes(c)) } : {}) }
+          : m;
+      }
+      if (typeof this.setFlag !== "function") {
+        this.flags = { ...(this.flags ?? {}), "shinobi-no-sho": { ...(this.flags?.["shinobi-no-sho"] ?? {}), modos } };
+      } else {
+        await this.setFlag("shinobi-no-sho", "modos", modos);
+        // Onda 233: modos sem gravar cobrava sem ativar (e
+        // desativar fatigava com o modo ainda ativo).
+        if (!mesmoValorGravado(
+          this.flags?.["shinobi-no-sho"]?.modos, modos))
+          throw new Error("Modos não foram gravados.");
+      }
+      return modos;
+    };
+    if (typeof entrada === "function") return this._gravarModosMutador(entrada, gravar);
+    return gravar(entrada);
+  }
+  async _gravarModosMutador(entrada, gravar) {
+    const chave = `${this.uuid ?? this.id}:modos`;
+    const anterior = ShinobiActor._filasGravarModos.get(chave) ?? Promise.resolve();
+    const tarefa = anterior.then(async () => {
+      const dono = ShinobiActor._travasAtor.get(chave);
+      if (dono) await dono.liberacao;
+      const atual = lerModos(this);
+      const novo = entrada({ ...atual });
+      if (novo === null || novo === undefined) return atual;
+      return gravar(novo);
+    });
+    const guardada = tarefa.catch(() => {});
+    ShinobiActor._filasGravarModos.set(chave, guardada);
+    // Onda 132 — idem _serializarTurno: assentada, sai do Map.
+    guardada.then(() => {
+      if (ShinobiActor._filasGravarModos.get(chave) === guardada)
+        ShinobiActor._filasGravarModos.delete(chave);
+    });
+    return tarefa;
   }
 
   /** Nível do hijutsu pelo id (0 sem o hijutsu). */
   nivelHijutsu(id) {
     const item = this.hijutsus().find((i) => idHijutsuItem(i) === id); // v3.46.0: id manda
-    return item?.system?.nivel ?? 0;
+    return nivelGravado(item?.system?.nivel, item?.system?.nivelComprado);
   }
   /** Nível do poder Hachimon Tonkou (0 sem o hijutsu). */
   nivelHachimon() { return this.nivelHijutsu("hachimon"); }
@@ -4714,9 +8247,18 @@ export class ShinobiActor extends Actor {
 
   /** Bônus do portão Hachimon aberto (null sem modo ativo). */
   bonusHachimon() {
-    const h = lerModos(this).hachimon;
-    if (!h) return null;
-    return portaoHachimon(h.nivel, h.nivelPoder ?? this.nivelHachimon());
+    // Onda 218: ativo presente ≠ true está desligado (onda 179) —
+    // lerModos só barrava false/"false" e o bônus seguia valendo.
+    const h = lerModosLigados(this).hachimon;
+    if (!h || typeof h !== "object") return null;
+    // Onda 79: flag forjada não cunha bônus (nivel/nivelPoder 0–10).
+    // Onda 140: portão acima do poder gravado não vale (ativar já
+    // exige nivel ≤ nivelPoder) e sem poder não há bônus.
+    // Onda 218: nivel/nivelPoder [8]/true/"0x8" não coagem.
+    const clamp10 = (v) => Math.min(10, Math.max(0, inteiroGravado(v) ?? 0));
+    const nivelPoder = clamp10(h.nivelPoder ?? this.nivelHachimon());
+    if (!nivelPoder) return null;
+    return portaoHachimon(Math.min(clamp10(h.nivel), nivelPoder), nivelPoder);
   }
 
   /**
@@ -4752,25 +8294,65 @@ export class ShinobiActor extends Actor {
    * @param {{origem?:{actorId?:string,nome?:string}, origens?:Array, beneficiario?:{actorId?:string,nome?:string}, nota?:string}} opts
    * @returns {Promise<object|null>} o efeito criado/atualizado, ou null (sem permissão para criar no ator).
    */
-  async aplicarCondicao(id, opts = {}) {
+  /** Onda 70 — Dados p/ (re)ativar condição sobre AE existente:
+   * ligado de novo e, sem duração nova, duração/início velhos
+   * limpos (AE expirado reaplicado continuava morto). */
+  static _dadosReativarCondicao(dados) {
+    return { ...dados, disabled: false,
+      ...(dados.duration ? {} : {
+        duration: { value: null, units: null, expiry: null },
+        start: { combat: null, combatant: null, round: null, turn: null, time: null } }) };
+  }
+
+  async aplicarCondicao(idBruto, opts = {}) {
+    return this._serializarCondicao(async () => {
+      const efeito = await this._aplicarCondicaoInterno(idBruto, opts);
+      // Onda 131: Exausto direto também substitui Fatigado (mais
+      // grave, LB p. 276) — antes só o Fatigado repetido removia.
+      if (efeito && condicaoPorId(idBruto)?.id === "exausto"
+        && this._condicaoAtiva("fatigado"))
+        await this._removerCondicaoInterno("fatigado");
+      return efeito;
+    });
+  }
+
+  async _aplicarCondicaoInterno(idBruto, opts = {}) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    // Onda 89: alias canônico (paralisado=indefeso) antes de procurar
+    // o AE — antes cada aplicação criava um AE novo; id fora do
+    // catálogo não cria status inventado.
+    const id = condicaoPorId(idBruto)?.id ?? null;
+    if (!id) return null;
     // v3.14.0 — Fatigado repetido evolui p/ Exausto (LB p. 276–278,
     // cadeia de gravidade no estudo de condições): aplicar Fatigado
     // em quem já está Fatigado (vigente) marca Exausto no lugar.
     // Renovação de duração é opts.renovar (não evolui). Além disso,
     // nada inventado: Exausto+Fatigado⇒Inconsciente fica TODO.
-    if (id === "fatigado" && !opts.renovar && this._condicaoAtiva("fatigado")
-      && !this._condicaoAtiva("exausto")) {
-      return this.aplicarCondicao("exausto", { ...opts, nota: [opts.nota, "Fatigado repetido evolui para Exausto (LB p. 276–278)."].filter(Boolean).join(" ") });
+    // Onda 107: mais grave substitui a menos grave (LB p. 276) —
+    // evoluir removia nada e Fatigado+Exausto ficavam os dois;
+    // renovar Fatigado sob Exausto recriava o Fatigado.
+    if (id === "fatigado" && this._condicaoAtiva("exausto"))
+      return [...(this.effects?.values() ?? [])]
+        .find((e) => temStatus(e, "sns-exausto") && condicaoVigente(e)) ?? null;
+    if (id === "fatigado" && !opts.renovar && this._condicaoAtiva("fatigado")) {
+      const exausto = await this._aplicarCondicaoInterno("exausto", { ...opts, nota: [typeof opts.nota === "string" ? opts.nota : "", "Fatigado repetido evolui para Exausto (LB p. 276–278)."].filter(Boolean).join(" ") });
+      if (exausto) await this._removerCondicaoInterno("fatigado");
+      return exausto;
     }
     const condicao = condicaoDirecionada(id);
     const dirigida = !!condicao;
     const statusId = `sns-${id}`;
-    const efeitos = [...(this.effects?.values() ?? [])].filter((e) => e.statuses?.has(statusId));
+    const efeitos = [...(this.effects?.values() ?? [])].filter((e) => temStatus(e, statusId));
     // v3.14.0 — origem/beneficiário/alvo com UUID (condições novas);
     // legado só com actorId continua lido (fintadoPara casa os dois).
-    const ref = (r) => r ? { actorId: r.actorId ?? r.id ?? null, uuid: r.uuid ?? null, nome: r.nome ?? r.name ?? "" } : null;
+    const ref = (r) => r && typeof r === "object" ? {
+      actorId: typeof (r.actorId ?? r.id) === "string" ? (r.actorId ?? r.id) : null,
+      uuid: typeof r.uuid === "string" ? r.uuid : null,
+      nome: typeof (r.nome ?? r.name) === "string" ? (r.nome ?? r.name) : "" } : null;
     const origem = ref(opts.origem);
-    const origens = (opts.origens ?? (origem ? [origem] : [])).map(ref);
+    // Onda 131: origens não-array lançava no .map (fora do try).
+    const origens = (Array.isArray(opts.origens) ? opts.origens
+      : origem ? [origem] : []).map(ref).filter(Boolean);
     const beneficiario = ref(opts.beneficiario);
     const flag = {
       id,
@@ -4778,39 +8360,174 @@ export class ShinobiActor extends Actor {
       origens,
       beneficiario,
       alvo: { actorId: this.id ?? null, uuid: this.uuid ?? null, nome: this.name ?? "" },
-      ...(opts.nivel > 0 ? { nivel: Math.min(3, Math.floor(opts.nivel)) } : {}),
+      ...((inteiroCombate(opts.nivel) ?? 0) > 0
+        ? { nivel: Math.min(3, inteiroCombate(opts.nivel)) } : {}),
       ...(opts.genjutsu ? { genjutsu: vinculoGenjutsu(opts.genjutsu) } : {}),
-      ...(opts.sufocamento ? { sufocamento: { dif: opts.sufocamento.dif ?? null,
-        danoFixo: opts.sufocamento.danoFixo ?? null } } : {}),
-      nota: opts.nota ?? ""
+      // Sufocamento novo manda; sem dado novo, o guardado fica.
+      ...(() => {
+        // Onda 107: Dif/dano do sufocamento presos a faixa sã —
+        // dif −50 era sucesso automático e danoFixo 99999 tickava
+        // morte instantânea no início do turno.
+        // Onda 191: fonte é o vigente (ou o 1º, p/ reativar) — AE
+        // expirado duplicado ressuscitava dif/dano sobre o vigente
+        // sem sufocamento ao reaplicar sem dado novo.
+        const fonteSuf = efeitos.find((e) => condicaoVigente(e)) ?? efeitos[0];
+        const bruto = opts.sufocamento && typeof opts.sufocamento === "object"
+          ? opts.sufocamento
+          : fonteSuf?.flags?.["shinobi-no-sho"]?.condicao?.sufocamento;
+        if (!bruto || typeof bruto !== "object") return {};
+        const dif = inteiroGravado(bruto.dif);
+        const danoFixo = inteiroGravado(bruto.danoFixo);
+        return { sufocamento: {
+          dif: dif !== null ? Math.min(99, Math.max(0, dif)) : null,
+          danoFixo: danoFixo !== null ? Math.min(9999, Math.max(0, danoFixo)) : null } };
+      })(),
+      nota: typeof opts.nota === "string" ? opts.nota.slice(0, 500) : ""
     };
     // v3.14.0 — duração ancorada na vítima (LB p. 253) quando turnos
     // são informados; Fintado expira no fim do próximo turno de quem
     // fintou (LB p. 263), com ou sem turnos informados.
-    const combate = globalThis.game?.combat ?? null;
+    const combateBruto = globalThis.game?.combat ?? null;
+    const combate = ShinobiActor._combateIniciado(combateBruto) ? combateBruto : null;
     const expiracao = id === "fintado" && origem?.actorId
-      ? expiracaoFintado({ combate, origemActorId: origem.actorId }) : null;
+      ? expiracaoFintado({ combate, origemActorId: origem.actorId,
+          origemActorUuid: origem.uuid }) : null;
+    // Onda 78 — duração fora de combate (ou vítima fora do tracker,
+    // ou combate ainda na rodada 0) NÃO grava duration órfã, que
+    // nunca expirava: fica pendente na flag e ancora na entrada no
+    // combate (ancorarCondicoesPendentes). Fintado idem.
+    // Onda 89: turnos presos a 0–999 (Infinity gravava duração/flag
+    // infinita que nunca expirava nem ancorava).
+    const turnosPedidos = opts.turnos === Infinity ? 999
+      : Math.min(999, Math.max(0, inteiroCombate(opts.turnos) ?? 0));
+    const ancoraVitima = turnosPedidos > 0 && combate
+      ? expiracaoAncoraVitima({ combate, ancoraActorId: this.id,
+          ancoraActorUuid: this.uuid, turnos: turnosPedidos })
+      : null;
+    if (turnosPedidos > 0 && !ancoraVitima && !expiracao)
+      flag.duracaoPendenteTurnos = turnosPedidos;
+    if (id === "fintado" && origem?.actorId && !expiracao)
+      flag.expiracaoPendenteFintado = origem.actorId;
     const dados = (extra = {}) => dadosCondicao(id, {
-      turnos: opts.turnos, ancoraActorId: this.id ?? null, expiracao,
+      turnos: ancoraVitima || expiracao ? turnosPedidos : 0,
+      ancoraActorId: this.id ?? null, ancoraActorUuid: this.uuid ?? null,
+      expiracao,
       ...(origem?.uuid ? { origin: origem.uuid } : {}),
       flags: { "shinobi-no-sho": { condicao: flag } }, ...extra
     });
-    const mesmo = dirigida && (origem?.uuid || origem?.actorId)
+    const mesmo = dirigida && !(origem?.uuid || origem?.actorId)
+      // Onda 131: dirigida sem origem reaplicada empilhava AE novo
+      // a cada vez; renova o sem-origem existente.
       ? efeitos.find((e) => {
           const o = e.flags?.["shinobi-no-sho"]?.condicao?.origem;
-          return (origem.uuid && o?.uuid === origem.uuid)
-            || (origem.actorId && (o?.actorId ?? null) === origem.actorId);
+          return !o?.uuid && !o?.actorId;
+        }) ?? null
+      : dirigida && (origem?.uuid || origem?.actorId)
+      ? efeitos.find((e) => {
+          const o = e.flags?.["shinobi-no-sho"]?.condicao?.origem;
+          // Onda 125: uuid dos dois lados manda — sintético irmão
+          // (mesmo actorId, uuid diverso) é outra origem; actorId
+          // só casa legado sem uuid.
+          if (origem.uuid && o?.uuid) return o.uuid === origem.uuid;
+          return !!origem.actorId && (o?.actorId ?? null) === origem.actorId;
         })
       : null;
+    // Onda 89: reaplicar vigente SEM duração nova preserva a
+    // expiração ancorada/duração que já valia — antes a flag perdia
+    // expiraNoFimDoTurno (direcionada) ou a duração era apagada
+    // (geral com nível novo), e a condição virava eterna/órfã.
+    // Onda 191: reaplicar vigente sem dado novo não apaga o que já
+    // valia — beneficiário/origens/nível/genjutsu/nota guardados
+    // ficavam null/[]/ausentes na flag fresca (Fintado p/ aliado
+    // perdia o −2, Debilitado renovado caía p/ nível 1). Dado novo
+    // explícito substitui; reativar expirado não herda.
+    const preservarFlag = (efeito, destino) => {
+      if (!condicaoVigente(efeito)) return destino;
+      const antiga = efeito.flags?.["shinobi-no-sho"]?.condicao ?? {};
+      if (!destino.beneficiario && antiga.beneficiario)
+        destino.beneficiario = antiga.beneficiario;
+      if (!destino.origem && antiga.origem) destino.origem = antiga.origem;
+      if (!destino.origens?.length && antiga.origens?.length)
+        destino.origens = antiga.origens;
+      if (destino.nivel === undefined && antiga.nivel !== undefined)
+        destino.nivel = antiga.nivel;
+      if (!destino.genjutsu && antiga.genjutsu)
+        destino.genjutsu = antiga.genjutsu;
+      if (!destino.nota && antiga.nota) destino.nota = antiga.nota;
+      if (destino.turnosVitima === undefined
+        && antiga.turnosVitima !== undefined
+        && (destino.expiraNoFimDoTurno || antiga.expiraNoFimDoTurno))
+        destino.turnosVitima = antiga.turnosVitima;
+      return destino;
+    };
+    const dadosPreservando = (efeito) => {
+      const d = ShinobiActor._dadosReativarCondicao(dados());
+      preservarFlag(efeito, d.flags["shinobi-no-sho"].condicao);
+      if (condicaoVigente(efeito) && !ancoraVitima && !expiracao
+        && turnosPedidos === 0) {
+        delete d.duration; delete d.start;
+        const flagAntiga = efeito.flags?.["shinobi-no-sho"]?.condicao ?? {};
+        const expiraAntiga = flagAntiga.expiraNoFimDoTurno;
+        if (expiraAntiga) {
+          delete d.flags["shinobi-no-sho"].condicao.expiracaoPendenteFintado;
+          d.flags["shinobi-no-sho"].condicao.expiraNoFimDoTurno = expiraAntiga;
+        }
+        // Onda 155: pendência antiga também fica — reaplicar sem
+        // duração nova apagava duracaoPendenteTurnos/
+        // expiracaoPendenteFintado e a condição virava eterna.
+        for (const k of ["duracaoPendenteTurnos", "expiracaoPendenteFintado"])
+          if (d.flags["shinobi-no-sho"].condicao[k] === undefined
+            && flagAntiga[k] !== undefined && flagAntiga[k] !== null)
+            d.flags["shinobi-no-sho"].condicao[k] = flagAntiga[k];
+      }
+      return d;
+    };
     try {
       if (mesmo) {
-        await mesmo.update({ "flags.shinobi-no-sho.condicao": flag, ...(opts.turnos > 0 || expiracao ? dados() : {}) });
+        // Onda 70: mesmo AE expirado/desligado reativa; vigente só
+        // renova flag/duração como antes.
+        if (!condicaoVigente(mesmo) || turnosPedidos > 0 || expiracao
+          || (inteiroCombate(opts.nivel) ?? 0) > 0 || opts.sufocamento || opts.genjutsu)
+          await mesmo.update(dadosPreservando(mesmo));
+        else {
+          const flagAntiga = condicaoVigente(mesmo)
+            ? mesmo.flags?.["shinobi-no-sho"]?.condicao ?? {} : {};
+          const flagFinal = preservarFlag(mesmo, { ...flag });
+          if (flagAntiga.expiraNoFimDoTurno) {
+            delete flagFinal.expiracaoPendenteFintado;
+            flagFinal.expiraNoFimDoTurno = flagAntiga.expiraNoFimDoTurno;
+          }
+          // Onda 155: idem dadosPreservando — pendência antiga fica.
+          for (const k of ["duracaoPendenteTurnos", "expiracaoPendenteFintado"])
+            if (flagFinal[k] === undefined
+              && flagAntiga[k] !== undefined && flagAntiga[k] !== null)
+              flagFinal[k] = flagAntiga[k];
+          await mesmo.update({ "flags.shinobi-no-sho.condicao": flagFinal });
+        }
         return mesmo;
       }
-      if (!dirigida && id === "sangrando") { await this.aplicarSangrando(opts.acumulos ?? 1); return efeitos[0] ?? null; }
+      if (!dirigida && id === "sangrando") {
+        // Onda 131: acumulos forjado (string/bool) = 1 padrão,
+        // não 0 (condição sumia sem aplicar nada).
+        await this.aplicarSangrando(
+          (inteiroCombate(opts.acumulos) ?? 0) > 0 ? opts.acumulos : 1);
+        // Onda 107: relê — `efeitos` é de antes da criação (null).
+        const atuais = [...(this.effects?.values() ?? [])]
+          .filter((e) => temStatus(e, statusId));
+        return atuais.find((e) => condicaoVigente(e)) ?? atuais[0] ?? null;
+      }
       if (!dirigida && efeitos.length) {
-        if (opts.turnos > 0 || opts.nivel > 0) await efeitos[0].update(dados());
-        return efeitos[0];
+        const alvo = efeitos.find((e) => condicaoVigente(e)) ?? efeitos[0];
+        // Reativar expirada/desligada e gravar dado novo da
+        // aplicação (Sufocamento dif/danoFixo, nível, genjutsu,
+        // duração) — antes reaplicar não gravava nada.
+        // Onda 221: nota nova explícita também grava (geral vigente
+        // sem dado novo devolvia o AE com a nota velha).
+        if (!condicaoVigente(alvo) || turnosPedidos > 0 || opts.nivel > 0
+          || opts.sufocamento || opts.genjutsu
+          || (typeof opts.nota === "string" && opts.nota))
+          await alvo.update(dadosPreservando(alvo));
+        return alvo;
       }
       const criados = await this.createEmbeddedDocuments("ActiveEffect", [dados()]);
       return criados?.[0] ?? null;
@@ -4826,6 +8543,10 @@ export class ShinobiActor extends Actor {
    * valendo na leitura. Devolve quantos efeitos consumiu.
    */
   async consumirFintadoContra(atacante, tipo = "cc") {
+    return this._serializarCondicao(
+      () => this._consumirFintadoContraInterno(atacante, tipo));
+  }
+  async _consumirFintadoContraInterno(atacante, tipo = "cc") {
     const alvo = this.fintadoPara(atacante, tipo);
     if (!alvo?.effectId) return 0;
     const efeito = [...(this.effects?.values() ?? [])].find((e) => e.id === alvo.effectId);
@@ -4840,6 +8561,11 @@ export class ShinobiActor extends Actor {
    * (condicaoVigente) já ignora o expirado mesmo sem apagar.
    */
   async expirarCondicoesAncoradas(combate = globalThis.game?.combat ?? null) {
+    return this._serializarCondicao(
+      () => this._expirarCondicoesAncoradasInterno(combate));
+  }
+  async _expirarCondicoesAncoradasInterno(combate = globalThis.game?.combat ?? null) {
+    if (!clienteExecutaTurno(this)) return 0;
     let removidas = 0;
     for (const e of [...(this.effects?.values() ?? [])]) {
       const expira = e.flags?.["shinobi-no-sho"]?.condicao?.expiraNoFimDoTurno;
@@ -4849,16 +8575,112 @@ export class ShinobiActor extends Actor {
     return removidas;
   }
 
+  /** Onda 78 — Entrada no combate iniciado: ancora durações que
+   * estavam pendentes (aplicadas fora de combate) e órfãs legadas
+   * (duration sem combate de início, que nunca expiravam). Também
+   * carimba a manutenção do Shunjutsu ativado fora de combate, p/
+   * não cobrar 2× no primeiro turno. Só cliente executor único. */
+  async ancorarCondicoesPendentes(combate = globalThis.game?.combat ?? null) {
+    const ancoradas = await this._serializarCondicao(
+      () => this._ancorarCondicoesPendentesInterno(combate));
+    if (ancoradas === null) return 0;
+    // Onda 155: carimbo do Shunjutsu FORA da fila de condição —
+    // _gravarModos mutador espera a trava "modos", cujo dono pode
+    // estar esperando esta fila p/ marcar condição (deadlock).
+    const shunjutsu = lerModos(this).shunjutsu;
+    // Onda 139: só carimba ativação fora de combate (sem lista de
+    // manutenções). Lista presente com ultimo null é desmarcação
+    // p/ reperguntar (Esc, onda 82) ou histórico de rodadas —
+    // recarimbar aqui apagava o histórico e o turno saía grátis.
+    // Onda 221: só lista AUSENTE é ativação fora de combate —
+    // presente não-array carimbava turno grátis; e removido no
+    // laço de ancoragem não carimba pelo snapshot.
+    if (shunjutsu && !shunjutsu.ultimoTurnoManutencao
+      && shunjutsu.manutencoes === undefined
+      && this._aindaNoCombate(combate)) {
+      const meu = ShinobiActor._combatenteDoAtor(combate, this);
+      const chave = chaveTurno(combate, meu);
+      if (chave) {
+        try {
+          await this._gravarModos((atual) => atual.shunjutsu
+            && !atual.shunjutsu.ultimoTurnoManutencao
+            && atual.shunjutsu.manutencoes === undefined
+            && this._aindaNoCombate(combate)
+            ? { ...atual, shunjutsu: { ...atual.shunjutsu,
+                ultimoTurnoManutencao: chave, manutencoes: [chave] } } : null);
+        } catch { /* carimbo falhou: manutenção pergunta no turno */ }
+      }
+    }
+    return ancoradas;
+  }
+  async _ancorarCondicoesPendentesInterno(combate = globalThis.game?.combat ?? null) {
+    if (!ShinobiActor._combateIniciado(combate) || !clienteExecutaTurno(this)
+      || !this._aindaNoCombate(combate)) return null;
+    let ancoradas = 0;
+    for (const e of [...(this.effects?.values() ?? [])]) {
+      // Onda 221: removido/combate apagado no meio do laço não
+      // ancora as seguintes pelo snapshot (âncora de quem saiu do
+      // tracker expira na leitura — pendência fica p/ reentrar).
+      if (!this._aindaNoCombate(combate)) break;
+      // Onda 155: expirada/desligada com pendência não ressuscita.
+      if (!condicaoVigente(e)) continue;
+      const flag = e.flags?.["shinobi-no-sho"]?.condicao ?? {};
+      if (flag.expiraNoFimDoTurno) continue;
+      // Onda 131: órfã string/bool não ancora (comentário onda 125).
+      const orfa = typeof e.duration?.value === "number"
+        && Number.isFinite(e.duration.value) && e.duration.value > 0
+        && !e.start?.combat ? Math.floor(e.duration.value) : 0;
+      // Onda 89: pendente/órfã presa a 999 (Infinity ancorava p/ nunca).
+      // Onda 125: pendente forjada true/"5" não ancora (só o
+      // número gravado por aplicarCondicao); órfã legada idem.
+      const pendente = typeof flag.duracaoPendenteTurnos === "number"
+        && Number.isFinite(flag.duracaoPendenteTurnos)
+        ? Math.floor(flag.duracaoPendenteTurnos) : 0;
+      const turnos = Math.min(999, Math.max(0, pendente || orfa));
+      // Onda 236: origem do Fintado fora do tracker não bloqueia a
+      // duração da vítima — sem âncora do Fintado, ancora a duração
+      // (antes a condição ficava pendente/eterna a cada sincronização).
+      const exp = (flag.expiracaoPendenteFintado
+        ? expiracaoFintado({ combate, origemActorId: flag.expiracaoPendenteFintado,
+            origemActorUuid: flag.origem?.uuid ?? null })
+        : null)
+        ?? (turnos > 0
+          ? expiracaoAncoraVitima({ combate, ancoraActorId: this.id,
+              ancoraActorUuid: this.uuid, turnos })
+          : null);
+      if (!exp) continue;
+      try {
+        await e.update({
+          duration: { value: exp.valorDuracao, units: "turns", expiry: "turnEnd" },
+          start: { combat: combate.id, combatant: exp.combatantId ?? null,
+            round: combate.round ?? null, turn: combate.turn ?? null,
+            time: globalThis.game?.time?.worldTime ?? null },
+          "flags.shinobi-no-sho.condicao": { ...flag,
+            duracaoPendenteTurnos: null, expiracaoPendenteFintado: null,
+            ...(turnos > 0 ? { turnosVitima: turnos } : {}),
+            expiraNoFimDoTurno: { combatId: exp.combatId, rodada: exp.rodada,
+              turno: exp.turno, combatantId: exp.combatantId ?? null,
+              ancoraActorId: exp.ancoraActorId,
+              ancoraActorUuid: exp.ancoraActorUuid ?? null } }
+        });
+        ancoradas++;
+      } catch { /* sem permissão: pendente continua */ }
+    }
+    return ancoradas;
+  }
+
   /** v3.14.0 — Statuses de condição vigentes + nível do Debilitado. */
   _statusesCondicoesVigentes() {
     const statuses = [];
     let nivelDebilitado = 1;
     for (const e of this.effects?.values() ?? []) {
       if (!condicaoVigente(e)) continue;
-      for (const st of e.statuses ?? []) statuses.push(st);
-      if (e.statuses?.has("sns-debilitado")) {
-        const nivel = Number(e.flags?.["shinobi-no-sho"]?.condicao?.nivel);
-        if (nivel > nivelDebilitado) nivelDebilitado = nivel;
+      if (e.statuses instanceof Set || Array.isArray(e.statuses))
+        for (const st of e.statuses) if (typeof st === "string") statuses.push(st);
+      if (temStatus(e, "sns-debilitado")) {
+        const nivel = inteiroGravado(e.flags?.["shinobi-no-sho"]?.condicao?.nivel);
+        if (nivel !== null && nivel > nivelDebilitado)
+          nivelDebilitado = Math.min(3, nivel);
       }
     }
     return { statuses, nivelDebilitado };
@@ -4887,16 +8709,31 @@ export class ShinobiActor extends Actor {
    * efeitos daquela condição; com origemId, remove só os efeitos
    * daquela origem (ex.: o Fintado de um jogador específico).
    */
-  async removerCondicao(id, { origemId = null } = {}) {
+  async removerCondicao(idBruto, opts = {}) {
+    return this._serializarCondicao(
+      () => this._removerCondicaoInterno(idBruto, opts));
+  }
+  async _removerCondicaoInterno(idBruto, opts = {}) {
+    const { origemId = null, origemUuid = null } =
+      opts && typeof opts === "object" ? opts : {};
+    // Onda 89: alias canônico (paralisado remove indefeso).
+    const id = condicaoPorId(idBruto)?.id ?? null;
+    if (!id) return 0;
     const statusId = `sns-${id}`;
-    const efeitos = [...(this.effects?.values() ?? [])].filter((e) => e.statuses?.has(statusId));
-    const alvos = origemId
-      ? efeitos.filter((e) => (e.flags?.["shinobi-no-sho"]?.condicao?.origem?.actorId ?? null) === origemId)
-      : efeitos;
+    const efeitos = [...(this.effects?.values() ?? [])].filter((e) => temStatus(e, statusId));
+    // Onda 125: origemUuid manda (irmão sintético não apaga junto).
+    const alvos = origemUuid
+      ? efeitos.filter((e) => e.flags?.["shinobi-no-sho"]?.condicao?.origem?.uuid === origemUuid)
+      : origemId
+        ? efeitos.filter((e) => (e.flags?.["shinobi-no-sho"]?.condicao?.origem?.actorId ?? null) === origemId)
+        : efeitos;
+    // Onda 107: conta só o que apagou — sem permissão, o card de
+    // dano dizia "Indefeso encerrado" com o Indefeso ainda ativo.
+    let removidos = 0;
     for (const e of alvos) {
-      try { await e.delete(); } catch { /* sem permissão */ }
+      try { await e.delete(); removidos++; } catch { /* sem permissão */ }
     }
-    return alvos.length;
+    return removidos;
   }
 
   /** Condições direcionadas do ator, com origem/beneficiário (para HUD e ficha). */
@@ -4907,7 +8744,8 @@ export class ShinobiActor extends Actor {
       const flag = e.flags?.["shinobi-no-sho"]?.condicao;
       if (!flag) continue;
       const entrada = condicaoDirecionada(flag.id);
-      if (!entrada) continue;
+      // Onda 125: flag.id forjado em efeito de outro status não lista.
+      if (!entrada || !temStatus(e, `sns-${flag.id}`)) continue;
       lista.push({ id: flag.id, nome: entrada.nome, fonte: entrada.fonte, origem: flag.origem ?? null, origens: flag.origens ?? [], beneficiario: flag.beneficiario ?? null, alvo: flag.alvo ?? null, nota: flag.nota ?? "", effectId: e.id ?? null, duracao: entrada.duracao });
     }
     return lista;
@@ -4920,7 +8758,7 @@ export class ShinobiActor extends Actor {
   static _whisperPara(atores = []) {
     const users = [...(globalThis.game?.users?.values?.() ?? globalThis.game?.users ?? [])];
     return users.filter((u) => u.isGM || atores.some((a) =>
-      a && typeof a.testUserPermission === "function" && a.testUserPermission(u, "OWNER")))
+      a && ShinobiActor.usuarioPodeControlarAtor(a, u)))
       .map((u) => u.id);
   }
 
@@ -4930,8 +8768,39 @@ export class ShinobiActor extends Actor {
     for (const e of this.effects?.values() ?? []) {
       if (!condicaoVigente(e)) continue;
       const flag = e.flags?.["shinobi-no-sho"]?.condicao;
-      if (flag?.genjutsu) lista.push({ effectId: e.id ?? null, condicaoId: flag.id,
-        vinculo: flag.genjutsu, efeito: e });
+      const g = flag?.genjutsu;
+      // Onda 125: vínculo forjado não vira estado — só objeto com
+      // status casando flag.id; notou/ilusão só boolean true (o
+      // "false" string liberava Kai em si), custo/Dif/tentativas
+      // finitos e presos (Infinity virava custo/Dif infinitos).
+      if (!g || typeof g !== "object" || Array.isArray(g)) continue;
+      if (!flag.id || !temStatus(e, `sns-${flag.id}`)) continue;
+      // Onda 232: gravado string decimal (import/migração) lê —
+      // só number lia custo "4" como 0 (Kai grátis) e Dif "15"
+      // como null; hex/bool/array seguem fora (numeroDecimal).
+      const inteiro = (v, teto) => { const n = numeroDecimal(v);
+        return n === null ? 0
+          : Math.min(teto, Math.max(0, Math.floor(n))); };
+      // Onda 232: fonte/tipo caixa/espaço/acento normalizam —
+      // " Fascinar "/"Compulsão" não casavam libertar/quebrar.
+      const chaveTexto = (v) => typeof v === "string"
+        ? v.trim().toLowerCase().normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "") : "";
+      const origem = g.origem && typeof g.origem === "object" ? {
+        actorId: typeof g.origem.actorId === "string" ? g.origem.actorId : null,
+        uuid: typeof g.origem.uuid === "string" ? g.origem.uuid : null,
+        nome: typeof g.origem.nome === "string" ? g.origem.nome : "" } : null;
+      lista.push({ effectId: e.id ?? null, condicaoId: flag.id, efeito: e,
+        vinculo: { origem,
+          fonte: chaveTexto(g.fonte) || "magen",
+          tipo: chaveTexto(g.tipo),
+          custo: inteiro(g.custo, 9999),
+          dif: numeroDecimal(g.dif) === null ? null
+            : Math.min(999, Math.max(0, Math.floor(numeroDecimal(g.dif)))),
+          tentativasNotar: inteiro(g.tentativasNotar, 999),
+          notou: g.notou === true, ilusaoProfunda: g.ilusaoProfunda === true,
+          ...(typeof g.sentidoAnulado === "string"
+            ? { sentidoAnulado: g.sentidoAnulado } : {}) } });
     }
     return lista;
   }
@@ -4945,27 +8814,79 @@ export class ShinobiActor extends Actor {
   async aplicarGenjutsu(condicaoId, { conjurador = null, fonte = "magen",
     tipo = "", custo = 0, dif = null, ilusaoProfunda = false,
     turnos = null, nota = "" } = {}) {
-    const vinculo = vinculoGenjutsu({ origem: conjurador, fonte, tipo, custo, dif, ilusaoProfunda });
+    // Onda 125: dif ""/true/[] virava 0/1 e passava; custo
+    // Infinity e ilusão "false" idem (vinculoGenjutsu usa !!).
+    // Onda 232: Number() residual (onda 166 não fechou aqui) —
+    // dif/custo hex/científico cunhavam, custo "10,5"/[]/{}
+    // virava 0 (Kai grátis) e Symbol lançava; só decimal, e
+    // custo inválido presente recusa (ausente/null segue 0).
+    const difNum = numeroDecimal(dif);
+    if (difNum === null)
+      return { ok: false, motivo: "Genjutsu sem Dif de resistência guardada — Notar/Kai ficariam impossíveis; informe a Dif." };
+    const custoNum = custo == null ? 0 : numeroDecimal(custo);
+    if (custoNum === null)
+      return { ok: false, motivo: "Genjutsu com custo inválido — informe o custo em chakra (o Kai cobra o custo do genjutsu, LB p. 124)." };
+    const vinculo = vinculoGenjutsu({ origem: conjurador,
+      fonte: typeof fonte === "string" ? fonte : "magen",
+      tipo: typeof tipo === "string" ? tipo : "",
+      custo: custoNum,
+      dif: difNum, ilusaoProfunda: ilusaoProfunda === true });
     const efeito = await this.aplicarCondicao(condicaoId,
       { origem: conjurador, turnos, nota, genjutsu: vinculo });
     if (!efeito) return { ok: false, motivo: "Sem permissão para aplicar a condição na vítima." };
+    // Onda 232: condição já aplicada — card que lança só avisa
+    // (lançar fazia o chamador refundir o Fascinar com a vítima
+    // fascinada; padrão do card do Kai).
+    try {
     const whisper = ShinobiActor._whisperPara([conjurador]);
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: conjurador ?? this }),
       flavor: "Genjutsu (sussurrado)",
-      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> sob genjutsu (${escaparHtmlChat(fonte)}${tipo ? `/${escaparHtmlChat(tipo)}` : ""}, custo ${vinculo.custo}, Dif ${vinculo.dif ?? "—"}). Notar do 2º turno, 1× antes de agir (LB p. 235; Fascinar p. 80) — o sistema não conta turnos/ações.</p><p><button type="button" data-sns-notar-genjutsu data-vitima-id="${this.id}" data-effect-id="${efeito.id ?? ""}">Notar Genjutsu (Dif ${difNotarGenjutsu(vinculo) ?? "—"})</button> <button type="button" data-sns-kai-genjutsu data-vitima-id="${this.id}" data-effect-id="${efeito.id ?? ""}">Kai em outro (custo ${vinculo.custo})</button></p>`,
+      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> sob genjutsu (${escaparHtmlChat(fonte)}${tipo ? `/${escaparHtmlChat(tipo)}` : ""}, custo ${vinculo.custo}, Dif ${vinculo.dif ?? "—"}). Notar do 2º turno, 1× antes de agir (LB p. 235; Fascinar p. 80) — o sistema não conta turnos/ações.</p><p><button type="button" data-sns-notar-genjutsu data-vitima-id="${escaparHtmlChat(this.id)}" data-effect-id="${escaparHtmlChat(efeito.id ?? "")}">Notar Genjutsu (Dif ${difNotarGenjutsu(vinculo) ?? "—"})</button> <button type="button" data-sns-kai-genjutsu data-vitima-id="${escaparHtmlChat(this.id)}" data-effect-id="${escaparHtmlChat(efeito.id ?? "")}">Kai em outro (custo ${vinculo.custo})</button></p>`,
       flags: { "shinobi-no-sho": { tipo: "genjutsu", vitimaId: this.id,
-        effectId: efeito.id ?? null, vinculo } },
+        vitimaUuid: this.uuid ?? "", effectId: efeito.id ?? null, vinculo } },
       ...(whisper.length ? { whisper } : { messageMode: "gm" })
     });
+    // Onda 74: Kai em outro alcançável — aliados da vítima na cena
+    // recebem cartão sussurrado só com o botão e o custo (sem
+    // fonte/tipo/Dif/origem nem vínculo nas flags); a vítima não
+    // recebe (ainda não notou) e o conjurador já tem o cartão dele.
+    // Onda 125: exclusão por uuid — irmão sintético aliado recebe
+    // o Kai; só a própria vítima/conjurador saem.
+    const mesmoAtor = (a, b) => !!a && !!b && (a === b
+      || (a.uuid && b.uuid ? a.uuid === b.uuid : a.id === b.id));
+    const aliados = (this.aliadosNaCena?.([this.id, conjurador?.id].filter(Boolean)) ?? [])
+      .filter((a) => a && !mesmoAtor(a, this) && !mesmoAtor(a, conjurador));
+    const whisperAliados = ShinobiActor._whisperPara(aliados)
+      .filter((id) => !whisper.includes(id));
+    if (aliados.length && whisperAliados.length) {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Kai em outro (sussurrado)",
+        content: `<p><strong>${escaparHtmlChat(this.name)}</strong> pode precisar de ajuda para se libertar. Quem usa Kai em outro paga o custo e testa (LB p. 124).</p><p><button type="button" data-sns-kai-genjutsu data-vitima-id="${escaparHtmlChat(this.id)}" data-effect-id="${escaparHtmlChat(efeito.id ?? "")}">Kai em outro (custo ${vinculo.custo})</button></p>`,
+        flags: { "shinobi-no-sho": { tipo: "genjutsu", vitimaId: this.id,
+          vitimaUuid: this.uuid ?? "", effectId: efeito.id ?? null,
+          origemId: conjurador?.id ?? "", origemUuid: conjurador?.uuid ?? "",
+          kaiAliado: true } },
+        whisper: whisperAliados
+      });
+    }
+    } catch { ui.notifications?.warn("Genjutsu aplicado, mas o cartão não pôde ser postado; confira a condição da vítima."); }
     return { ok: true, efeito, vinculo };
   }
 
   /** Atualiza o vínculo guardado no efeito (tentativas/notou). */
   async _atualizarVinculoGenjutsu(efeito, vinculo) {
     const flag = { ...(efeito.flags?.["shinobi-no-sho"]?.condicao ?? {}), genjutsu: vinculo };
-    try { await efeito.update({ "flags.shinobi-no-sho.condicao": flag }); } catch { /* sem permissão */ }
-    if (efeito.flags?.["shinobi-no-sho"]) efeito.flags["shinobi-no-sho"].condicao = flag;
+    // Onda 232: update que falha não muta a flag local (tentativa/
+    // notou fantasma só neste cliente); flags congeladas não lançam.
+    let gravou = true;
+    try { await efeito.update({ "flags.shinobi-no-sho.condicao": flag }); }
+    catch { gravou = false; /* sem permissão */ }
+    if (gravou) try {
+      if (efeito.flags?.["shinobi-no-sho"])
+        efeito.flags["shinobi-no-sho"].condicao = flag;
+    } catch { /* o sync do update manda */ }
   }
 
   /**
@@ -4976,8 +8897,7 @@ export class ShinobiActor extends Actor {
    * (mestre+conjurador, +vítima só no sucesso) p/ não revelar.
    */
   async notarGenjutsu(effectId = null) {
-    const alvo = this.vinculosGenjutsu().find((v) => !effectId || v.effectId === effectId)
-      ?? this.vinculosGenjutsu()[0];
+    const alvo = this.vinculosGenjutsu().find((v) => !effectId || v.effectId === effectId);
     if (!alvo) { ui.notifications?.warn("Sem vínculo de genjutsu guardado neste ator."); return null; }
     const { vinculo, efeito } = alvo;
     const dif = difNotarGenjutsu(vinculo);
@@ -4990,19 +8910,31 @@ export class ShinobiActor extends Actor {
     await this._atualizarVinculoGenjutsu(efeito, novo);
     const conjurador = vinculo.origem
       ? ShinobiActor._atorPorReferencia(vinculo.origem.uuid, vinculo.origem.actorId) : null;
-    const libertou = res.sucesso && vinculo.fonte === "fascinar";
-    if (libertou) { try { await efeito.delete(); } catch { /* mesa remove */ } }
+    // Onda 232: Fascinar só "libertou" se o delete pousou — antes
+    // o card afirmava "condição removida" com a condição viva
+    // (padrão sucesso && !removida do card do Kai).
+    const fascinarLiberta = res.sucesso && vinculo.fonte === "fascinar";
+    let removida = false;
+    if (fascinarLiberta) {
+      try { await efeito.delete(); removida = true; }
+      catch { /* mesa remove */ }
+    }
+    const libertou = fascinarLiberta && removida;
     const whisper = ShinobiActor._whisperPara(
       res.sucesso ? [conjurador, this] : [conjurador]);
+    // Onda 232: tentativa/notou já gravados — card que lança só
+    // avisa (lançar liberava o claim e o retry contava outra).
+    try {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Notar Genjutsu (sussurrado)",
-      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> Notar Genjutsu: ${res.roll.total} contra Dif ${dif ?? "—"} — <strong>${res.sucesso ? "sucesso" : "fracasso"}</strong> (tentativa ${novo.tentativasNotar}; próxima Dif ${difNotarGenjutsu(novo) ?? "—"}).</p>${libertou ? "<p>Fascinar: sucesso liberta (LB p. 80) — condição removida.</p>" : res.sucesso ? `<p>Você sabe que está sob genjutsu e pode tentar libertar-se (LB p. 235).</p><p><button type="button" data-sns-kai-genjutsu data-em-si="1" data-vitima-id="${this.id}" data-effect-id="${efeito.id ?? ""}">Kai em si (sem teste nem custo)</button></p>` : ""}`,
+      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> Notar Genjutsu: ${res.roll.total} contra Dif ${dif ?? "—"} — <strong>${res.sucesso ? "sucesso" : "fracasso"}</strong> (tentativa ${novo.tentativasNotar}; próxima Dif ${difNotarGenjutsu(novo) ?? "—"}).</p>${fascinarLiberta ? (removida ? "<p>Fascinar: sucesso liberta (LB p. 80) — condição removida.</p>" : `<p>Fascinar: sucesso liberta (LB p. 80) — sem permissão para remover a condição; a mesa remove.</p><p><button type="button" data-sns-kai-genjutsu data-em-si="1" data-vitima-id="${escaparHtmlChat(this.id)}" data-effect-id="${escaparHtmlChat(efeito.id ?? "")}">Kai em si (sem teste nem custo)</button></p>`) : res.sucesso ? `<p>Você sabe que está sob genjutsu e pode tentar libertar-se (LB p. 235).</p><p><button type="button" data-sns-kai-genjutsu data-em-si="1" data-vitima-id="${escaparHtmlChat(this.id)}" data-effect-id="${escaparHtmlChat(efeito.id ?? "")}">Kai em si (sem teste nem custo)</button></p>` : ""}`,
       flags: { "shinobi-no-sho": { tipo: "genjutsu-notar", vitimaId: this.id,
-        effectId: efeito.id ?? null, sucesso: res.sucesso, dif, total: res.roll.total } },
+        vitimaUuid: this.uuid ?? "", effectId: efeito.id ?? null, sucesso: res.sucesso, dif, total: res.roll.total } },
       ...(whisper.length ? { whisper } : { messageMode: "gm" })
     });
-    return { sucesso: res.sucesso, dif, total: res.roll.total, vinculo: novo, libertou };
+    } catch { ui.notifications?.warn("Notar Genjutsu resolvido, mas o cartão não pôde ser postado; confira o vínculo da vítima."); }
+    return { sucesso: res.sucesso, dif, total: res.roll.total, vinculo: novo, libertou, removida };
   }
 
   /**
@@ -5015,22 +8947,36 @@ export class ShinobiActor extends Actor {
    */
   async rollKai(vitima = null, { atributo = null, effectId = null } = {}) {
     const alvoAtor = vitima ?? this;
-    const emSi = alvoAtor === this || alvoAtor.id === this.id;
-    const alvo = alvoAtor.vinculosGenjutsu().find((v) => !effectId || v.effectId === effectId)
-      ?? alvoAtor.vinculosGenjutsu()[0];
+    // Onda 125: uuid manda — irmão sintético não é "em si".
+    const emSi = alvoAtor === this
+      || (alvoAtor.uuid && this.uuid ? alvoAtor.uuid === this.uuid
+        : alvoAtor.id === this.id);
+    const alvo = alvoAtor.vinculosGenjutsu().find((v) => !effectId || v.effectId === effectId);
     if (!alvo) { ui.notifications?.warn("Kai: sem vínculo de genjutsu guardado no alvo."); return null; }
     const plano = planoKaiGenjutsu(alvo.vinculo, { emSi });
     if (!plano.ok) { ui.notifications?.warn(`Kai: ${plano.motivo}`); return { ok: false, motivo: plano.motivo }; }
-    let sucesso = true, total = null;
+    let sucesso = true, total = null, removida = false;
     if (plano.custo > 0) {
       if (!this.podeGastarChakra(plano.custo)) {
-        ui.notifications?.warn(`Kai: chakra insuficiente (${plano.custo}, custo do genjutsu — LB p. 124).`);
-        return { ok: false, motivo: "Chakra insuficiente." };
+        ui.notifications?.warn(`Kai: Chakra insuficiente (${plano.custo}, custo do genjutsu — LB p. 124) — recupere Chakra ou escolha uma ação de custo menor.`);
+        return { ok: false, motivo: "Chakra insuficiente — recupere Chakra ou escolha uma ação de custo menor." };
       }
-      await this.gastarChakra(plano.custo);
+      // Onda 67: retorno manda (gasto concorrente entre o check e
+      // o débito não vira Kai grátis).
+      if (!(await this.gastarChakra(plano.custo))) {
+        ui.notifications?.warn(`Kai: Chakra insuficiente (${plano.custo}, custo do genjutsu — LB p. 124) — recupere Chakra ou escolha uma ação de custo menor.`);
+        return { ok: false, motivo: "Chakra insuficiente — recupere Chakra ou escolha uma ação de custo menor." };
+      }
     }
+    try {
     if (plano.teste) {
-      const atr = atributo ?? (this.precisaoAtributo("esp") >= this.precisaoAtributo("int") ? "esp" : "int");
+      // Onda 232: Kai só Espírito/Inteligência (LB p. 124) —
+      // atributo forjado ("for") rolava outro atributo rotulado
+      // Inteligência; caixa/espaço normalizam, resto = o maior.
+      const pedido = typeof atributo === "string"
+        ? atributo.trim().toLowerCase() : null;
+      const atr = pedido === "esp" || pedido === "int" ? pedido
+        : (this.precisaoAtributo("esp") >= this.precisaoAtributo("int") ? "esp" : "int");
       const precisao = this.precisaoAtributo(atr)
         + this._modificadorAtaqueTesteCondicoes("teste").valor
         + (this.temAptidao("kaiPerfeito") && atr === "esp" ? 2 : 0);
@@ -5039,13 +8985,13 @@ export class ShinobiActor extends Actor {
         plano.dif, { semMensagem: true });
       sucesso = res.sucesso; total = res.roll.total;
     }
-    let removida = false;
     if (sucesso) {
       try { await alvo.efeito.delete(); removida = true; } catch { removida = false; }
     }
     const conjurador = alvo.vinculo.origem
       ? ShinobiActor._atorPorReferencia(alvo.vinculo.origem.uuid, alvo.vinculo.origem.actorId) : null;
     const whisper = ShinobiActor._whisperPara([conjurador, alvoAtor, this]);
+    try {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Kai (sussurrado)",
@@ -5054,7 +9000,144 @@ export class ShinobiActor extends Actor {
         atorId: this.id, sucesso, custo: plano.custo, dif: plano.dif, total } },
       ...(whisper.length ? { whisper } : { messageMode: "gm" })
     });
+    } catch { ui.notifications?.warn("Kai aplicado, mas o cartão não pôde ser postado; confira a condição da vítima."); }
+    } catch (erro) {
+      // Onda 67: rolagem falhou depois de pagar — devolve o custo.
+      if (plano.custo > 0)
+        await this._devolverRecursoDelta({ chakra: plano.custo }).catch(() => {});
+      throw erro;
+    }
     return { ok: true, sucesso, custo: plano.custo, dif: plano.dif, total, removida };
+  }
+
+
+  /** Botões de genjutsu/dispensa no padrão resolver: alvo/efeito vêm
+   * das flags (não do dataset), autor conferido, trava local e claim
+   * persistido contra clique duplo/dois clientes. Notar/Kai podem
+   * repetir em outro turno/tentativa: claim só segura o processamento
+   * e volta a "aberto"; dispensar conclui (card velho não re-dispensa). */
+  static async notarGenjutsuChat(msg) {
+    return ShinobiActor._comTravaChat(msg, "notarGenjutsu", async () => {
+      const f = msg?.flags?.["shinobi-no-sho"] ?? null;
+      if (!f || f.tipo !== "genjutsu") return null;
+      const vitima = ShinobiActor._atorPorReferencia(f.vitimaUuid, f.vitimaId);
+      if (!vitima || !ShinobiActor._gateBotaoChat(vitima, "tentar Notar Genjutsu")) return null;
+      const conjurador = f.vinculo?.origem
+        ? ShinobiActor._atorPorReferencia(f.vinculo.origem.uuid, f.vinculo.origem.actorId) : null;
+      if (!ShinobiActor._conferirAutorCard(msg, conjurador, vitima)) return null;
+      const claim = await ShinobiActor._reivindicarChatAtor(vitima, msg, "notarGenjutsu");
+      if (!claim) return null;
+      try { return await vitima.notarGenjutsu(f.effectId || null); }
+      finally { await ShinobiActor._liberarClaimChatAtor(vitima, msg, "notarGenjutsu", "aberto", claim); }
+    });
+  }
+  static async kaiGenjutsuChat(msg) {
+    return ShinobiActor._comTravaChat(msg, "kaiGenjutsu", async () => {
+      const f = msg?.flags?.["shinobi-no-sho"] ?? null;
+      // Onda 232: sucesso só boolean true (cunhado no Notar) —
+      // "false" string truthy virava Kai em si.
+      const emSi = f?.tipo === "genjutsu-notar" && f.sucesso === true;
+      if (!f || (!emSi && f.tipo !== "genjutsu")) return null;
+      const vitima = ShinobiActor._atorPorReferencia(f.vitimaUuid, f.vitimaId);
+      if (!vitima) return null;
+      const conjurador = f.vinculo?.origem
+        ? ShinobiActor._atorPorReferencia(f.vinculo.origem.uuid, f.vinculo.origem.actorId)
+        : ShinobiActor._atorPorReferencia(f.origemUuid, f.origemId);
+      if (!ShinobiActor._conferirAutorCard(msg, conjurador, vitima)) return null;
+      // Onda 74: gate em quem paga/testa (≠ vítima no Kai em
+      // outro) — antes o dono do aliado era barrado por não
+      // controlar a vítima e o botão era inalcançável.
+      const quem = emSi ? vitima : (globalThis.game?.user?.character ?? null);
+      if (emSi && !ShinobiActor._gateBotaoChat(vitima, "usar Kai")) return null;
+      if (!quem || (!emSi && (quem.uuid && vitima.uuid
+        ? quem.uuid === vitima.uuid : quem.id === vitima.id))) {
+        ui.notifications?.warn("Kai em outro: quem usa precisa de personagem atribuído (ou use ator.rollKai(vitima) via macro) — custo/teste são de quem usa (LB p. 124).");
+        return null;
+      }
+      if (!ShinobiActor.usuarioPodeControlarAtor(quem)) {
+        ui.notifications?.warn("Kai: você não controla o personagem que pagaria o custo.");
+        return null;
+      }
+      const claim = await ShinobiActor._reivindicarChatAtor(quem, msg, "kaiGenjutsu");
+      if (!claim) return null;
+      try { return await quem.rollKai(emSi ? null : vitima, { effectId: f.effectId || null }); }
+      finally { await ShinobiActor._liberarClaimChatAtor(quem, msg, "kaiGenjutsu", "aberto", claim); }
+    });
+  }
+  static async dispensarInvocacaoChat(msg) {
+    return ShinobiActor._comTravaChat(msg, "dispensarInvocacao", async () => {
+      const f = msg?.flags?.["shinobi-no-sho"] ?? null;
+      // Onda 101: só a oferta legítima — dano APLICADO que zerou a
+      // Vitalidade; card forjado pendente dispensava invocação sã.
+      // Onda 227: vitalidade do resultado só decimal saneado —
+      // []/false/""/hex viravam 0 no Number() e dispensavam sã.
+      const vitResultado = numeroDecimalChat(
+        f?.propostaDano?.resultado?.vitalidade);
+      if (f?.propostaDano?.estado !== "aplicado"
+        || vitResultado === null || vitResultado > 0) return null;
+      const vitima = ShinobiActor._vitimaProposta(f.propostaDano);
+      if (!vitima || vitima.type !== "invocacao"
+        || !ShinobiActor._gateBotaoChat(vitima, "retornar a invocação")) return null;
+      const atacante = ShinobiActor._atorPorReferencia(f.atacanteUuid, f.atacanteId);
+      if (!ShinobiActor._conferirAutorCard(msg, atacante, vitima)) return null;
+      const claim = await ShinobiActor._reivindicarChatAtor(vitima, msg, "dispensarInvocacao");
+      if (!claim) return null;
+      try {
+        const res = await vitima.dispensarInvocacao({ motivo: "vit0" });
+        await ShinobiActor._concluirClaimChatAtor(vitima, msg, "dispensarInvocacao", "aplicado", claim);
+        return res;
+      } catch (erro) {
+        await ShinobiActor._liberarClaimChatAtor(vitima, msg, "dispensarInvocacao", "aberto", claim);
+        throw erro;
+      }
+    });
+  }
+
+  /**
+   * Kawarimi no Jutsu (LB p. 123–125): 1×/cena, 1 de chakra, evita
+   * completamente sem teste. Fonte única p/ HUD, item e executarAcao:
+   * estado 1×/cena vive na flag de estado de combate do ator.
+   */
+  async usarKawarimi({ area = false } = {}) {
+    return this._comTravaAtor("kawarimi", () => this._usarKawarimiInterno({ area }));
+  }
+  async _usarKawarimiInterno({ area = false } = {}) {
+    const estado = lerEstadoCombate(this);
+    if (estado.kawarimiUsado) {
+      ui.notifications?.warn("Kawarimi já foi usado nesta cena (1 vez por cena, LB p. 123–125).");
+      return { ok: false, motivo: "Já usado nesta cena." };
+    }
+    const perfeito = this.temTalentoId("kawarimiPerfeito") || this.temAptidao("kawarimiPerfeito");
+    const plano = planoKawarimi({ area, perfeito,
+      condicoes: ["desprevenido", "fintado", "agarrado", "impedido"]
+        .filter((id) => this._condicaoAtiva?.(id)) });
+    if (!plano.permitido) {
+      ui.notifications?.warn(plano.motivo === "area"
+        ? "Kawarimi não evita ataque em área (LB p. 124–125)."
+        : `Kawarimi não pode ser usado com a condição ${plano.motivo.replace("condicao:", "")} (LB p. 123–125).`);
+      return { ok: false, motivo: plano.motivo };
+    }
+    if (!this.podeGastarChakra(plano.custoChakra)) {
+      ui.notifications?.warn(globalThis.game?.i18n?.localize?.("SHINOBI.SemChakra") ?? "Sem Chakra suficiente — recupere Chakra ou escolha uma ação de custo menor.");
+      return { ok: false, motivo: "Sem chakra." };
+    }
+    // Onda 58 — marca o 1×/cena (mescla parcial) ANTES de gastar e
+    // aborta se não gravar; sem marca, o Kawarimi reusava na cena.
+    if (!await gravarEstadoCombate(this, { kawarimiUsado: true }, { mesclar: true })) {
+      ui.notifications?.warn("Kawarimi: não foi possível gravar o uso na cena — nada foi gasto.");
+      return { ok: false, motivo: "Não foi possível gravar o uso do Kawarimi." };
+    }
+    if (!(await this.gastarChakra(plano.custoChakra))) {
+      await gravarEstadoCombate(this, { kawarimiUsado: false }, { mesclar: true });
+      return { ok: false, motivo: "Sem chakra." };
+    }
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: perfeito ? "Kawarimi Perfeito (GAS p. 38 — vale contra área)" : "Kawarimi no Jutsu",
+      content: "<p>Substituição de corpo — o ataque é evitado completamente, sem teste. O usuário se move até o máximo do deslocamento, sem gerar ataque oportuno.</p>",
+      messageMode: "public"
+    });
+    return { ok: true };
   }
 
   /** Ryos total derivado (mãos + guardados). */
@@ -5064,13 +9147,35 @@ export class ShinobiActor extends Actor {
 
   /** Card de economia com desfazer por delta (flags guardam o delta). */
   async _cardEconomia({ flavor, content, delta }) {
-    return ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }), flavor,
-      content: `${content}<p><button type="button" data-sns-desfazer-economia>Desfazer</button></p>`,
-      flags: { "shinobi-no-sho": { tipo: "economia", atorId: this.id,
-        atorUuid: this.uuid ?? "", estado: "aplicado", delta } },
-      messageMode: "public"
-    });
+    // Onda 98: delta é {atores,item} — participantes da recompensa
+    // entram no sussurro do modo privado (antes delta-array nunca
+    // existia e só a fonte via o cartão).
+    const participantes = [this, ...(Array.isArray(delta?.atores) ? delta.atores : [])
+      .map((d) => ShinobiActor._atorPorReferencia(d?.atorUuid, d?.atorId))
+      .filter(Boolean)];
+    // Onda 137: idem _cardDeltaRecursos — cartão pousado que
+    // lança não dispara rollback (Desfazer dele cunhava ryos).
+    const transacaoId = `eco-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    try {
+      const cartao = await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }), flavor,
+        content: `${content}<p><button type="button" data-sns-desfazer-economia>Desfazer</button></p>`,
+        flags: { "shinobi-no-sho": { tipo: "economia", atorId: this.id,
+          atorUuid: this.uuid ?? "", estado: "aplicado", delta, transacaoId } },
+        ...this._modoMensagemDesfazer(participantes)
+      });
+      // Onda 230: create que resolve sem criar não é transação
+      // registrada — lançar p/ o rollback de quem chamou.
+      if (!cartao?.id && !cardPousado(transacaoId))
+        throw new Error("Economia: cartão não foi criado.");
+      return cartao;
+    } catch (erro) {
+      const pousado = [...(globalThis.game?.messages?.values?.()
+        ?? globalThis.game?.messages ?? [])]
+        .find((m) => m.flags?.["shinobi-no-sho"]?.transacaoId === transacaoId);
+      if (pousado) return pousado;
+      throw erro;
+    }
   }
 
   /**
@@ -5079,40 +9184,123 @@ export class ShinobiActor extends Actor {
    * derivado (mãos→guardados), marca origem "comprado", card +
    * desfazer por delta. Sem saldo: não debita nem entra quantidade.
    */
-  async comprarItem(itemOuDados, { quantidade = 1 } = {}) {
-    const qtd = Math.max(1, Math.floor(Number(quantidade) || 1));
-    const item = itemOuDados?.id && typeof itemOuDados?.update === "function"
-      ? itemOuDados : null;
-    const servico = !item && !!itemOuDados?.servico;
-    const precoUnit = Math.max(0, Math.floor(Number(
-      item?.system?.preco ?? itemOuDados?.system?.preco ?? itemOuDados?.preco) || 0));
+  async comprarItem(itemOuDados, opts = {}) {
+    const { quantidade = 1 } = opts ?? {};
+    return this._comTravaAtor("economia", () => this._comprarItemInterno(itemOuDados, { quantidade }));
+  }
+  async _comprarItemInterno(itemOuDados, { quantidade = 1 } = {}) {
+    if (!ShinobiActor._gateBotaoChat(this, "comprar por ele")) return { ok: false, motivo: "Sem permissão sobre o ator." };
+    // Onda 75: teto de quantidade (faixa do card) — sem ilimitado.
+    // Onda 150: bool/array não viram quantidade/preço ([5]=5,
+    // [10]=10 cunhava); só number/string numérica (numeroGravado).
+    const qtd = Math.min(999, Math.max(1, inteiroGravado(quantidade) ?? 1));
+    // Onda 98/118: item existente só o da própria ficha — solto/
+    // compêndio ou objeto velho de item apagado não debitava.
+    // Onda 150: conferir o id não basta — objeto forjado com id
+    // real e preço/quantidade próprios mexia no forjado e o item
+    // real ficava intacto (cunhagem); usa o item REAL da coleção.
+    // Onda 176: id real SEM update também resolve p/ o real —
+    // forjado {id real, servico:true, preco:0} era serviço grátis.
+    const item = typeof itemOuDados?.id === "string" && itemOuDados.id
+      ? [...(this.items?.values?.() ?? this.items ?? [])]
+        .find((i) => i.id === itemOuDados.id) ?? null : null;
+    if (!item && itemOuDados?.id
+      && typeof itemOuDados?.update === "function")
+      return { ok: false, motivo: "Item pertence a outro ator." };
+    const servico = !item && itemOuDados?.servico === true;
+    const precoUnit = Math.max(0, Math.floor(numeroGravado(
+      item?.system?.preco ?? itemOuDados?.system?.preco
+      ?? itemOuDados?.preco) ?? 0));
+    // Onda 75: preço 0 = sem preço definido (não é grátis em massa);
+    // serviço legítimo de 0 Ryos segue permitido.
+    if (precoUnit <= 0 && !servico) {
+      ui.notifications?.warn("Compra: item sem preço (0 Ryos) — mesa define o preço antes de comprar.");
+      return { ok: false, motivo: "Item sem preço definido (0 Ryos)." };
+    }
     const plano = planoCompra(
       { ryos: this.system.ryos, ryosGuardados: this.system.ryosGuardados }, precoUnit * qtd);
     if (!plano.ok) { ui.notifications?.warn(plano.motivo); return { ok: false, motivo: plano.motivo }; }
     const nome = item?.name ?? itemOuDados?.name ?? "item";
-    await this.update({ "system.ryos": (this.system.ryos ?? 0) - plano.debitoRyos,
-      "system.ryosGuardados": (this.system.ryosGuardados ?? 0) - plano.debitoGuardados });
-    let itemId = item?.id ?? null, qtdAntes = item?.system?.quantidade ?? null;
+    // Onda 176: ryos array/bool saneia (inteiroGravado) — [100]
+    // pago dos guardados virava 100 em mãos (cunhagem) e string
+    // decimal legítima concatenava na venda/recompensa.
+    const ryosAntesCompra = inteiroGravado(this.system.ryos) ?? 0;
+    const guardadosAntesCompra = inteiroGravado(this.system.ryosGuardados) ?? 0;
     try {
-      if (item) await item.update({ "system.quantidade": (item.system.quantidade ?? 0) + qtd,
-        "system.origemAquisicao": "comprado" });
+      await this.update({ "system.ryos": ryosAntesCompra - plano.debitoRyos,
+        "system.ryosGuardados": guardadosAntesCompra - plano.debitoGuardados });
+      // Onda 118: relida — débito que resolve sem aplicar não
+      // entrega item grátis; parcial desfaz por delta.
+      if (this.system.ryos !== ryosAntesCompra - plano.debitoRyos
+        || this.system.ryosGuardados !== guardadosAntesCompra - plano.debitoGuardados)
+        throw new Error("Compra: débito de ryos não confirmou.");
+    } catch (erro) {
+      // Onda 215: débito pousado que lança vale — restaurar e
+      // lançar fazia o retry debitar de novo se a restauração
+      // também falhasse (padrão onda 137).
+      if (this.system.ryos !== ryosAntesCompra - plano.debitoRyos
+        || this.system.ryosGuardados !== guardadosAntesCompra - plano.debitoGuardados) {
+        await this.update({ "system.ryos": ryosAntesCompra,
+          "system.ryosGuardados": guardadosAntesCompra }).catch(() => {});
+        throw erro;
+      }
+    }
+    let itemId = item?.id ?? null, qtdAntes = item ? Math.max(0, inteiroGravado(item.system?.quantidade) ?? 0) : null; // onda 185: estoque negativo não come a compra
+    const origemAntes = item?.system?.origemAquisicao ?? null;
+    try {
+      if (item) { const qtdEsperada = qtdAntes + qtd; // onda 176: [3]+1 não vira "31"
+        // Onda 137: update que pousa e lança vale — reler antes
+        // de devolver os ryos (senão item grátis).
+        try { await item.update({ "system.quantidade": qtdEsperada,
+          "system.origemAquisicao": "comprado" }); }
+        catch (erro) { if (item.system.quantidade !== qtdEsperada) throw erro; }
+        if (item.system.quantidade !== qtdEsperada)
+          throw new Error("Compra: quantidade do item não confirmou."); }
       else if (servico) { itemId = null; qtdAntes = 0; }
       else {
-        const criados = await this.createEmbeddedDocuments("Item",
-          [{ ...itemOuDados, system: { ...(itemOuDados.system ?? {}),
-            quantidade: qtd, origemAquisicao: "comprado" } }]);
-        itemId = criados?.[0]?.id ?? null; qtdAntes = 0;
+        // Onda 98: _id/id forjados não entram (colisão/duplicidade).
+        const { _id: _ignorado, id: _ignorado2, ...dadosItem } = itemOuDados;
+        const idsAntes = new Set([...(this.items?.values?.() ?? this.items ?? [])]
+          .map((i) => i.id));
+        let criados;
+        try { criados = await this.createEmbeddedDocuments("Item",
+          [{ ...dadosItem, system: { ...(itemOuDados.system ?? {}),
+            quantidade: qtd, origemAquisicao: "comprado" } }]); }
+        catch (erro) {
+          // Onda 137: item criado que lança é o item comprado —
+          // devolver ryos deixava ele grátis na ficha.
+          const novo = [...(this.items?.values?.() ?? this.items ?? [])]
+            .find((i) => !idsAntes.has(i.id));
+          if (!novo) throw erro;
+          criados = [novo];
+        }
+        // Onda 215: create que resolve sem id mas criou o item
+        // adota o novo — refund por cima deixava ele grátis.
+        itemId = criados?.[0]?.id ?? [...(this.items?.values?.() ?? this.items ?? [])]
+          .find((i) => !idsAntes.has(i.id))?.id ?? null; qtdAntes = 0;
+        if (!itemId) throw new Error("Compra: nenhum item foi criado.");
       }
     } catch (erro) {
-      await this.update({ "system.ryos": (this.system.ryos ?? 0) + plano.debitoRyos,
-        "system.ryosGuardados": (this.system.ryosGuardados ?? 0) + plano.debitoGuardados });
+      await this.update({ "system.ryos": (inteiroGravado(this.system.ryos) ?? 0) + plano.debitoRyos,
+        "system.ryosGuardados": (inteiroGravado(this.system.ryosGuardados) ?? 0) + plano.debitoGuardados });
       throw erro;
     }
     const delta = { atores: [{ atorId: this.id, atorUuid: this.uuid ?? "",
       ryos: -plano.debitoRyos, ryosGuardados: -plano.debitoGuardados }],
       item: { atorId: this.id, itemId, quantidade: qtd } };
-    await this._cardEconomia({ flavor: "Compra", delta,
-      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> ${servico ? "paga" : "compra"} ${qtd}× <strong>${escaparHtmlChat(nome)}</strong> por ${plano.preco} Ryos (${servico ? "LB p. 140" : "LB p. 126"}). Total restante: ${this.ryosTotalDerivado()} Ryos.</p>` });
+    try {
+      await this._cardEconomia({ flavor: "Compra", delta,
+        content: `<p><strong>${escaparHtmlChat(this.name)}</strong> ${servico ? "paga" : "compra"} ${qtd}× <strong>${escaparHtmlChat(nome)}</strong> por ${plano.preco} Ryos (${servico ? "LB p. 140" : "LB p. 126"}). Total restante: ${this.ryosTotalDerivado()} Ryos.</p>` });
+    } catch (erro) {
+      // Onda 74: cartão falhou = compra sem registro/desfazer;
+      // rollback de ryos e quantidade (item criado é apagado).
+      await this.update({ "system.ryos": (inteiroGravado(this.system.ryos) ?? 0) + plano.debitoRyos,
+        "system.ryosGuardados": (inteiroGravado(this.system.ryosGuardados) ?? 0) + plano.debitoGuardados }).catch(() => {});
+      if (item) await item.update({ "system.quantidade": qtdAntes ?? 0,
+        "system.origemAquisicao": origemAntes }).catch(() => {});
+      else if (itemId) await this.deleteEmbeddedDocuments?.("Item", [itemId]).catch(() => {});
+      throw erro;
+    }
     return { ok: true, preco: plano.preco, itemId, quantidade: qtd };
   }
 
@@ -5121,21 +9309,73 @@ export class ShinobiActor extends Actor {
    * credita em mãos, sai a quantidade. Item fornecido pela vila
    * (origemAquisicao "vila", LB p. 126): AVISA, não bloqueia.
    */
-  async venderItem(item, { quantidade = 1 } = {}) {
-    if (!item?.system) return { ok: false, motivo: "Item não encontrado." };
-    const qtd = Math.min(Math.max(1, Math.floor(Number(quantidade) || 1)),
-      Math.max(0, item.system.quantidade ?? 0));
-    if (qtd <= 0) { ui.notifications?.warn(`Sem quantidade de ${item.name} para vender.`); return { ok: false, motivo: "Sem quantidade." }; }
-    const valor = valorVendaTotal(item.system.preco ?? 0, qtd);
+  async venderItem(item, opts = {}) {
+    const { quantidade = 1 } = opts ?? {};
+    return this._comTravaAtor("economia", () => this._venderItemInterno(item, { quantidade }));
+  }
+  async _venderItemInterno(itemPassado, { quantidade = 1 } = {}) {
+    if (!ShinobiActor._gateBotaoChat(this, "vender por ele")) return { ok: false, motivo: "Sem permissão sobre o ator." };
+    if (!itemPassado?.system) return { ok: false, motivo: "Item não encontrado." };
+    // Onda 98/118/150: idem compra — vende o item REAL da coleção
+    // (forjado com id real e preço inflado cunhava ryos sem sair
+    // quantidade do real); solto/apagado barra.
+    const item = [...(this.items?.values?.() ?? this.items ?? [])]
+      .find((i) => i.id === itemPassado.id) ?? null;
+    if (!item)
+      return { ok: false, motivo: "Item pertence a outro ator." };
+    // Onda 185: teto 999 idem compra — delta item do desfazer é
+    // ±999; vender 5000 desfazia parcial (999) declarando sucesso.
+    const qtd = Math.min(999, Math.max(1, inteiroGravado(quantidade) ?? 1),
+      Math.max(0, inteiroGravado(item.system.quantidade) ?? 0));
+    if (qtd <= 0) { ui.notifications?.warn(`Sem quantidade de ${escaparHtmlChat(item.name)} para vender.`); return { ok: false, motivo: "Sem quantidade." }; }
+    // Onda 98: preço 0 = sem preço (idem compra) — vender perdia a
+    // quantidade por 0 Ryos sem aviso.
+    const precoVenda = numeroGravado(item.system.preco) ?? 0;
+    if (!(Math.floor(precoVenda) > 0)) {
+      ui.notifications?.warn("Venda: item sem preço (0 Ryos) — mesa define o preço antes de vender.");
+      return { ok: false, motivo: "Item sem preço definido (0 Ryos)." };
+    }
+    const valor = valorVendaTotal(precoVenda, qtd);
     const daVila = (item.system.origemAquisicao ?? "") === "vila";
-    await item.update({ "system.quantidade": (item.system.quantidade ?? 0) - qtd });
-    await this.update({ "system.ryos": (this.system.ryos ?? 0) + valor });
+    const qtdAntesVenda = inteiroGravado(item.system.quantidade) ?? 0;
+    const qtdEsperadaVenda = Math.max(0, qtdAntesVenda - qtd);
+    // Onda 137: update que pousa e lança vale (relida decide) —
+    // sem isso a quantidade saía sem crédito.
+    try { await item.update({ "system.quantidade": qtdEsperadaVenda }); }
+    catch (erro) { if (item.system.quantidade !== qtdEsperadaVenda) throw erro; }
+    if (item.system.quantidade !== qtdEsperadaVenda)
+      throw new Error("Venda: quantidade do item não confirmou.");
+    const ryosEsperadosVenda = (inteiroGravado(this.system.ryos) ?? 0) + valor; // onda 176
+    try {
+      await this.update({ "system.ryos": ryosEsperadosVenda });
+      if (this.system.ryos !== ryosEsperadosVenda)
+        throw new Error("Venda: crédito de ryos não confirmou.");
+    } catch (erro) {
+      // Onda 137: crédito pousado que lança vale — restaurar a
+      // quantidade por cima cunhava ryos a cada retry.
+      if (this.system.ryos !== ryosEsperadosVenda) {
+        // Onda 98: crédito falhou depois da quantidade — rollback.
+        await item.update({ "system.quantidade": qtdAntesVenda }).catch(() => {});
+        throw erro;
+      }
+    }
     const delta = { atores: [{ atorId: this.id, atorUuid: this.uuid ?? "",
       ryos: valor, ryosGuardados: 0 }],
       item: { atorId: this.id, itemId: item.id, quantidade: -qtd } };
-    await this._cardEconomia({ flavor: "Venda", delta,
-      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> vende ${qtd}× <strong>${escaparHtmlChat(item.name)}</strong> por ${valor} Ryos (metade do preço — LB p. 126).${daVila ? " <strong>Aviso:</strong> item fornecido pela vila para a missão (LB p. 126) — venda registrada, a mesa decide a consequência." : ""} Total: ${this.ryosTotalDerivado()} Ryos.</p>` });
-    if (daVila) ui.notifications?.warn(`${item.name} é item da vila (LB p. 126) — venda feita, sem bloqueio.`);
+    try {
+      await this._cardEconomia({ flavor: "Venda", delta,
+        content: `<p><strong>${escaparHtmlChat(this.name)}</strong> vende ${qtd}× <strong>${escaparHtmlChat(item.name)}</strong> por ${valor} Ryos (metade do preço — LB p. 126).${daVila ? " <strong>Aviso:</strong> item fornecido pela vila para a missão (LB p. 126) — venda registrada, a mesa decide a consequência." : ""} Total: ${this.ryosTotalDerivado()} Ryos.</p>` });
+    } catch (erro) {
+      // Onda 74: cartão falhou = venda sem registro/desfazer;
+      // rollback de quantidade e ryos.
+      await item.update({ "system.quantidade":
+        (inteiroGravado(item.system.quantidade) ?? 0) + qtd }).catch(() => {});
+      // Onda 230: sem clamp — saldo negativo voltava a 0 e cunhava.
+      await this.update({ "system.ryos":
+        (inteiroGravado(this.system.ryos) ?? 0) - valor }).catch(() => {});
+      throw erro;
+    }
+    if (daVila) ui.notifications?.warn(`${escaparHtmlChat(item.name)} é item da vila (LB p. 126) — venda feita, sem bloqueio.`);
     return { ok: true, valor, quantidade: qtd, daVila };
   }
 
@@ -5145,18 +9385,62 @@ export class ShinobiActor extends Actor {
    * menos que 4), card + desfazer por delta em todos. Sem loja/Bingo.
    */
   async creditarRecompensaMissao(rank, participantes = []) {
-    const lista = (participantes ?? []).filter(Boolean);
-    const calc = recompensaMissao(rank, Math.max(1, lista.length));
-    if (!calc) return { ok: false, motivo: `Rank de missão inválido: ${rank}.` };
+    // Onda 98: dedupe por id primeiro — token sintético (uuid diverso,
+    // mesmo id) creditava o mesmo ator 2× e o desfazer revertia 1×.
+    // Onda 150: participante forjado com id/uuid reais creditava o
+    // objeto forjado e o desfazer debitava o real (nunca creditado);
+    // resolve p/ o documento real (apagado mantém o passado e o
+    // interno barra) e dedupe de novo pelo id resolvido.
+    const lista = [...new Map((Array.isArray(participantes) ? participantes : []).filter(Boolean)
+      .map((a) => ShinobiActor._atorPorReferencia(a.uuid, a.id) ?? a)
+      .map((a) => [a.id ?? a.uuid ?? a, a])).values()];
+    // Onda 67: trava economia de todos (não só de quem credita).
+    return ShinobiActor._comTravasEconomia([this, ...lista],
+      () => this._creditarRecompensaMissaoInterno(rank, lista));
+  }
+  async _creditarRecompensaMissaoInterno(rank, lista = []) {
+    // Onda 98: fonte também tem gate (cartão/desfazer são dela).
+    if (!ShinobiActor._gateBotaoChat(this, "creditar recompensa por ele"))
+      return { ok: false, motivo: "Sem permissão sobre o ator." };
+    if (lista.length > 100)
+      return { ok: false, motivo: "Recompensa: no máximo 100 participantes por crédito." };
+    // Onda 176: rank não-string (Symbol) recusa sem lançar na
+    // interpolação do motivo.
+    const calc = typeof rank === "string"
+      ? recompensaMissao(rank, Math.max(1, lista.length)) : null;
+    if (!calc) return { ok: false, motivo: "Rank de missão inválido." };
     if (!lista.length) return { ok: false, motivo: "Escolha ao menos um participante." };
+    // Onda 118: participante apagado (objeto velho) era creditado
+    // no vazio e o desfazer travava; recusa antes de creditar.
+    if (lista.some((a) => !ShinobiActor._atorPorReferencia(a.uuid, a.id)))
+      return { ok: false, motivo: "Um participante não existe mais — nada creditado." };
+    const semGate = lista.find((a) => !ShinobiActor.usuarioPodeControlarAtor(a));
+    if (semGate) { ShinobiActor._gateBotaoChat(semGate, "creditar recompensa nele"); return { ok: false, motivo: "Sem permissão sobre um participante." }; }
     const delta = { atores: [] };
+    const creditados = [];
+    try {
     for (const ator of lista) {
-      await ator.update({ "system.ryos": (ator.system.ryos ?? 0) + calc.porShinobi });
+      const ryosEsperados = (inteiroGravado(ator.system.ryos) ?? 0) + calc.porShinobi; // onda 176
+      // Onda 137: crédito que pousa e lança vale — fora dos
+      // creditados, o rollback não alcançava e o retry repagava.
+      try { await ator.update({ "system.ryos": ryosEsperados }); }
+      catch (erro) { if (ator.system.ryos !== ryosEsperados) throw erro; }
+      if (ator.system.ryos !== ryosEsperados)
+        throw new Error("Recompensa: crédito não confirmou num participante.");
+      creditados.push(ator);
       delta.atores.push({ atorId: ator.id, atorUuid: ator.uuid ?? "",
         ryos: calc.porShinobi, ryosGuardados: 0 });
     }
     await this._cardEconomia({ flavor: `Recompensa de missão ${calc.rank}`, delta,
       content: `<p>Missão rank <strong>${calc.rank}</strong> (${calc.fonte}): ${calc.valor} Ryos por shinobi${calc.membrosAMenos ? ` + ${calc.bonusPorMembro}×${calc.membrosAMenos} por membro a menos que 4` : ""} = <strong>${calc.porShinobi} Ryos</strong> para ${lista.map((a) => escaparHtmlChat(a.name)).join(", ")}.</p>` });
+    } catch (erro) {
+      // Onda 67: falha no meio (update de participante/card) não
+      // deixa metade creditada — rollback por delta dos creditados.
+      for (const ator of creditados)
+        await ator.update({ "system.ryos": // onda 230: sem clamp (idem venda)
+          (inteiroGravado(ator.system.ryos) ?? 0) - calc.porShinobi }).catch(() => {});
+      throw erro;
+    }
     return { ok: true, ...calc };
   }
 
@@ -5167,33 +9451,147 @@ export class ShinobiActor extends Actor {
       if (!f || f.tipo !== "economia" || f.estado !== "aplicado") return null;
       const dono = ShinobiActor._atorPorReferencia(f.atorUuid, f.atorId);
       if (!dono || !ShinobiActor._gateBotaoChat(dono, "desfazer esta transação")) return null;
+      if (!ShinobiActor._conferirAutorCard(msg, dono, null)) return null;
+      // Onda 215: claim já desfeito (update do cartão falhou
+      // depois de concluir) só marca o cartão — reivindicar
+      // barrava e o retry nunca fechava, sem reverter de novo.
+      if (ShinobiActor._claimChatAtor(dono, msg, "desfazerEconomia")?.estado === "desfeito") {
+        try { await msg.update({ "flags.shinobi-no-sho.estado": "desfeito",
+          content: `${msg.content ?? ""}<p>Transação desfeita — delta revertido.</p>` }); } catch { /* cartão */ }
+        if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].estado = "desfeito";
+        return { sucesso: true };
+      }
+      // Onda 150: delta com >100 entradas (legítimo tem no máximo
+      // 100 participantes) barra — truncar em 100 revertia parcial
+      // e declarava sucesso, com o resto do ganho no ator.
+      if (Array.isArray(f.delta?.atores) && f.delta.atores.length > 100) {
+        ui.notifications?.warn("Desfazer transação: delta com participantes demais — nada revertido; o mestre resolve na mesa.");
+        return null;
+      }
+      const entradasEconomia = (Array.isArray(f.delta?.atores) ? f.delta.atores : [])
+        .map((d) => ({ d: d ?? {}, ator: ShinobiActor._atorPorReferencia(d?.atorUuid, d?.atorId) }));
+      // Onda 101: participante apagado com delta barra — antes era
+      // pulado em silêncio e o desfazer "sucesso" revertia só parte.
+      const apagado = entradasEconomia.find(({ d, ator }) => !ator
+        && (ShinobiActor._numeroFaixaChat(d.ryos, -10000, 10000) !== 0
+          || ShinobiActor._numeroFaixaChat(d.ryosGuardados, -10000, 10000) !== 0));
+      if (apagado) { ui.notifications?.warn("Desfazer transação: um participante não existe mais — nada revertido; o mestre resolve na mesa."); return null; }
+      const semGate = entradasEconomia.find(({ ator }) => ator && !ShinobiActor.usuarioPodeControlarAtor(ator));
+      if (semGate) { ShinobiActor._gateBotaoChat(semGate.ator, "desfazer a transação dele"); return null; }
+      // Onda 67: trava economia de dono+participantes (compra/venda
+      // concorrente no meio do desfazer perdia update).
+      const resultadoDesfazer = await ShinobiActor._comTravasEconomia(
+        [dono, ...entradasEconomia.map(({ ator }) => ator)], async () => {
       const claim = await ShinobiActor._reivindicarChatAtor(dono, msg, "desfazerEconomia", "aplicado");
       if (!claim) return null;
+      const revertidosEconomia = new Set(Array.isArray(claim.revertidosEconomia) ? claim.revertidosEconomia : []);
+      let itemRevertidoEconomia = !!claim.itemRevertidoEconomia;
+      // Onda 74: progresso com token esperado; não gravou = aborta
+      // (retry relê o progresso, não reverte o mesmo ator 2×).
+      const gravarProgressoEconomia = async () => {
+        if (!(await ShinobiActor._gravarClaimChatAtor(dono, msg, "desfazerEconomia",
+          { ...claim, revertidosEconomia: [...revertidosEconomia], itemRevertidoEconomia },
+          { tokenEsperado: claim.token ?? null })))
+          throw new Error("progresso do desfazer economia não gravado");
+      };
+      // Onda 67: sem clamp perdoando delta — se o ryos/item já foi
+      // gasto, desfazer barra (claim volta a aplicado p/ retry)
+      // em vez de zerar e deixar o resto do ganho com o ator.
+      const faixa = (v, min, max) => Math.trunc(ShinobiActor._numeroFaixaChat(v, min, max)); // onda 185: delta float não grava fração
+      // Onda 118: entradas duplicadas do mesmo ator somam — antes
+      // cada uma passava no saldo e só a 1ª revertia (parcial).
+      // Onda 141: soma/revertido por uuid — sintéticos irmãos
+      // (mesmo id) somavam juntos e só um revertia, o outro
+      // ficava com o ganho. Progresso antigo por id também conta.
+      const chaveEconomia = (ator) => ator.uuid ?? ator.id;
+      const jaRevertidoEconomia = (ator) =>
+        revertidosEconomia.has(chaveEconomia(ator))
+        || revertidosEconomia.has(ator.id);
+      const somasEconomia = new Map();
+      for (const { d, ator } of entradasEconomia) {
+        if (!ator) continue;
+        const soma = somasEconomia.get(chaveEconomia(ator))
+          ?? { ator, ryos: 0, ryosGuardados: 0 };
+        soma.ryos += faixa(d.ryos, -10000, 10000);
+        soma.ryosGuardados += faixa(d.ryosGuardados, -10000, 10000);
+        somasEconomia.set(chaveEconomia(ator), soma);
+      }
+      const semSaldo = [...somasEconomia.values()].some(({ ator, ryos, ryosGuardados }) =>
+        !jaRevertidoEconomia(ator)
+        && (ryos > (inteiroGravado(ator.system.ryos) ?? 0)
+          || ryosGuardados > (inteiroGravado(ator.system.ryosGuardados) ?? 0))); // onda 176
+      const diPre = f.delta?.item;
+      const itemPre = diPre?.itemId && !itemRevertidoEconomia
+        ? [...(dono.items?.values?.() ?? dono.items ?? [])].find((i) => i.id === diPre.itemId)
+        : null;
+      // Onda 98: item do delta apagado barra igual a gasto — antes
+      // refundava a compra consumida/apagada (e a venda sumia sem
+      // restaurar). Claim volta a aplicado p/ mesa repor/resolver.
+      const semItem = (!!diPre?.itemId && !itemRevertidoEconomia && !itemPre)
+        || (!!itemPre
+          && faixa(diPre.quantidade, -999, 999) > (inteiroGravado(itemPre.system.quantidade) ?? 0));
+      if (semSaldo || semItem) {
+        await ShinobiActor._liberarClaimChatAtor(dono, msg, "desfazerEconomia", "aplicado",
+          { ...claim, revertidosEconomia: [...revertidosEconomia], itemRevertidoEconomia });
+        const motivo = "Saldo insuficiente para desfazer: o ryos/item desta transação já foi gasto — reponha e clique de novo.";
+        ui.notifications?.warn(motivo);
+        return { ok: false, motivo };
+      }
       try {
-        for (const d of f.delta?.atores ?? []) {
-          const ator = ShinobiActor._atorPorReferencia(d.atorUuid, d.atorId);
-          if (!ator) continue;
-          await ator.update({
-            "system.ryos": Math.max(0, (ator.system.ryos ?? 0) - (d.ryos ?? 0)),
-            "system.ryosGuardados": Math.max(0, (ator.system.ryosGuardados ?? 0) - (d.ryosGuardados ?? 0)) });
+        for (const { ator, ryos, ryosGuardados } of somasEconomia.values()) {
+          if (jaRevertidoEconomia(ator)) continue;
+          const ryosEsperados = (inteiroGravado(ator.system.ryos) ?? 0) - ryos;
+          const guardadosEsperados = (inteiroGravado(ator.system.ryosGuardados) ?? 0) - ryosGuardados;
+          // Onda 137: reversão que pousa e lança conta como
+          // revertida — liberar p/ retry debitava de novo.
+          try { await ator.update({ "system.ryos": ryosEsperados,
+            "system.ryosGuardados": guardadosEsperados }); }
+          catch (erro) { if (ator.system.ryos !== ryosEsperados
+            || ator.system.ryosGuardados !== guardadosEsperados) throw erro; }
+          // Onda 118: relida — sem aplicar, não marca revertido.
+          if (ator.system.ryos !== ryosEsperados
+            || ator.system.ryosGuardados !== guardadosEsperados)
+            throw new Error("Desfazer transação: reversão não confirmou.");
+          revertidosEconomia.add(chaveEconomia(ator));
+          await gravarProgressoEconomia();
         }
         const di = f.delta?.item;
-        if (di?.itemId) {
-          const ator = ShinobiActor._atorPorReferencia(null, di.atorId) ?? dono;
+        if (di?.itemId && !itemRevertidoEconomia) {
+          const ator = dono;
           const item = [...(ator.items?.values?.() ?? ator.items ?? [])]
             .find((i) => i.id === di.itemId);
-          if (item) await item.update({ "system.quantidade":
-            Math.max(0, (item.system.quantidade ?? 0) - (di.quantidade ?? 0)) });
+          // Onda 101: item que some entre a conferência e o loop
+          // aborta (claim volta a aplicado), não marca revertido.
+          if (!item) throw new Error("item da transação não encontrado no desfazer");
+          const qtdEsperadaItem = (inteiroGravado(item.system.quantidade) ?? 0)
+            - faixa(di.quantidade, -999, 999); // onda 185
+          try { await item.update({ "system.quantidade": qtdEsperadaItem }); }
+          catch (erro) { if (item.system.quantidade !== qtdEsperadaItem) throw erro; }
+          if (item.system.quantidade !== qtdEsperadaItem)
+            throw new Error("Desfazer transação: item não confirmou.");
+          itemRevertidoEconomia = true;
+          await gravarProgressoEconomia();
         }
       } catch (erro) {
-        await ShinobiActor._liberarClaimChatAtor(dono, msg, "desfazerEconomia", "aplicado", claim);
+        await ShinobiActor._liberarClaimChatAtor(dono, msg, "desfazerEconomia", "aplicado",
+          { ...claim, revertidosEconomia: [...revertidosEconomia], itemRevertidoEconomia });
         throw erro;
       }
-      await ShinobiActor._concluirClaimChatAtor(dono, msg, "desfazerEconomia", "desfeito", claim);
-      try { await msg.update({ "flags.shinobi-no-sho.estado": "desfeito",
-        content: `${msg.content ?? ""}<p>Transação desfeita — delta revertido.</p>` }); } catch { /* cartão */ }
-      if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].estado = "desfeito";
+      // Onda 200: claim que não fechou não marca o cartão
+      // desfeito — cartão fechado barrava o retry que fecharia
+      // o claim (efeito já feito, progresso no claim).
+      const fechouEconomia = await ShinobiActor._concluirClaimChatAtor(dono, msg, "desfazerEconomia", "desfeito", claim);
+      if (fechouEconomia) {
+        try { await msg.update({ "flags.shinobi-no-sho.estado": "desfeito",
+          content: `${msg.content ?? ""}<p>Transação desfeita — delta revertido.</p>` }); } catch { /* cartão */ }
+        if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].estado = "desfeito";
+      }
       return { sucesso: true };
+      });
+      if (resultadoDesfazer?.ok === false && resultadoDesfazer.motivo
+        && !resultadoDesfazer.motivo.startsWith("Saldo insuficiente"))
+        ui.notifications?.warn(resultadoDesfazer.motivo);
+      return resultadoDesfazer;
     });
   }
 
@@ -5204,16 +9602,51 @@ export class ShinobiActor extends Actor {
    * (LB p. 225: cancelada por qualquer motivo, não invoca outra no
    * lugar na mesma cena) — nada é devolvido.
    */
-  async dispensarInvocacao({ motivo = "dispensada" } = {}) {
+  async dispensarInvocacao(opts = {}) {
+    // Onda 98: trava — clique duplo marcava 2 instâncias/2 cartões.
+    return this._comTravaAtor("dispensa-invocacao",
+      () => this._dispensarInvocacaoInterno(opts ?? {}));
+  }
+  async _dispensarInvocacaoInterno({ motivo = "dispensada" } = {}) {
+    motivo = motivo === "vit0" ? "vit0" : "dispensada"; // onda 200: Symbol/objeto não entra na flag do cartão
     if (this.type !== "invocacao") return { ok: false, motivo: "Só ator invocação pode ser dispensado assim." };
-    await this._setFlagAptidao("retornadaCena", true);
-    await ChatMessage.create({
+    if (!ShinobiActor._gateBotaoChat(this, "dispensar a invocação"))
+      return { ok: false, motivo: "Sem permissão sobre a invocação." };
+    if (this._flagAptidao("retornadaCena")) return { ok: false, motivo: "Invocação já retornou nesta cena." };
+    const instanciaDispensa = `${Date.now()}:${Math.random().toString(36).slice(2, 10)}`;
+    // Onda 150: marca que pousa e lança vale — sem reler, ficava
+    // retornada sem cartão/desfazer e o retry dizia "já retornou".
+    try { await this._setFlagAptidao("retornadaCena", instanciaDispensa); }
+    catch (erro) {
+      if (this._flagAptidao("retornadaCena") !== instanciaDispensa) throw erro;
+    }
+    // Onda 230: marca que resolve sem gravar não dispensa (cartão
+    // órfão e outra invocação no lugar na mesma cena).
+    if (this._flagAptidao("retornadaCena") !== instanciaDispensa)
+      throw new Error("Dispensa: marca de retorno não gravou.");
+    // Onda 185: transacaoId idem _cardEconomia — cartão pousado
+    // que lança vale; apagar a marca duplicava cartão no retry.
+    const transacaoId = novaTransacao("disp");
+    try {
+    const cartaoDispensa = await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Invocação retorna",
-      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> ${motivo === "vit0" ? "retorna com Vitalidade 0 (instinto de sobrevivência — LB p. 225)" : "é dispensada e retorna (LB p. 225)"}. Sem reposição na mesma cena; uso/chakra não são devolvidos (não consta devolução).</p><p><button type="button" data-sns-desfazer-dispensa data-ator-id="${this.id}">Desfazer dispensa</button></p>`,
+      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> ${motivo === "vit0" ? "retorna com Vitalidade 0 (instinto de sobrevivência — LB p. 225)" : "é dispensada e retorna (LB p. 225)"}. Sem reposição na mesma cena; uso/chakra não são devolvidos (não consta devolução).</p><p><button type="button" data-sns-desfazer-dispensa data-ator-id="${escaparHtmlChat(this.id)}">Desfazer dispensa</button></p>`,
       flags: { "shinobi-no-sho": { tipo: "dispensa-invocacao", atorId: this.id,
-        atorUuid: this.uuid ?? "", motivo, estado: "aplicado" } },
-      messageMode: "public"
+        atorUuid: this.uuid ?? "", motivo, instancia: instanciaDispensa, estado: "aplicado", transacaoId } },
+      ...this._modoMensagemDesfazer([this])
     });
+    // Onda 230: idem _cardEconomia — sem cartão, rollback da marca.
+    if (!cartaoDispensa?.id && !cardPousado(transacaoId))
+      throw new Error("Dispensa: cartão não foi criado.");
+    } catch (erro) {
+      if (!cardPousado(transacaoId)) {
+        // Onda 98: cartão falhou = marca sem desfazer; rollback da
+        // marca (só se ainda é esta instância) e retry dispensa.
+        if (this._flagAptidao("retornadaCena") === instanciaDispensa)
+          await this._setFlagAptidao("retornadaCena", null).catch(() => {});
+        throw erro;
+      }
+    }
     return { ok: true, retornadaCena: true };
   }
 
@@ -5224,10 +9657,47 @@ export class ShinobiActor extends Actor {
       if (!f || f.tipo !== "dispensa-invocacao" || f.estado !== "aplicado") return null;
       const ator = ShinobiActor._atorPorReferencia(f.atorUuid, f.atorId);
       if (!ator || !ShinobiActor._gateBotaoChat(ator, "desfazer a dispensa")) return null;
-      await ator._setFlagAptidao("retornadaCena", null);
-      try { await msg.update({ "flags.shinobi-no-sho.estado": "desfeito",
-        content: `${msg.content ?? ""}<p>Dispensa desfeita.</p>` }); } catch { /* cartão */ }
-      if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].estado = "desfeito";
+      if (!ShinobiActor._conferirAutorCard(msg, ator, null)) return null;
+      const marcaAtual = ator._flagAptidao("retornadaCena");
+      const claimDispensa = ShinobiActor._claimChatAtor(ator, msg, "desfazerDispensa");
+      // Onda 215: idem desfazer economia — claim desfeito só
+      // marca o cartão; marca já limpa com claim desta msg
+      // (concluir falhou) deixa o retry pós-expiração fechar.
+      if (claimDispensa?.estado === "desfeito") {
+        try { await msg.update({ "flags.shinobi-no-sho.estado": "desfeito",
+          content: `${msg.content ?? ""}<p>Dispensa desfeita.</p>` }); } catch { /* cartão */ }
+        if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].estado = "desfeito";
+        return { sucesso: true };
+      }
+      if ((f.instancia ? marcaAtual !== f.instancia : marcaAtual !== true)
+        && (marcaAtual || !claimDispensa)) {
+        ui.notifications?.warn("Esta dispensa já foi desfeita ou substituída por outra — nada alterado.");
+        return null;
+      }
+      const claim = await ShinobiActor._reivindicarChatAtor(ator, msg, "desfazerDispensa", "aplicado");
+      if (!claim) return null;
+      try { await ator._setFlagAptidao("retornadaCena", null); }
+      catch (erro) {
+        // Onda 150: limpar que pousa e lança vale — liberar o claim
+        // deixava cartão aplicado impossível de fechar no retry
+        // (marca já limpa barrava como "já desfeita").
+        if (ator._flagAptidao("retornadaCena")) {
+          await ShinobiActor._liberarClaimChatAtor(ator, msg, "desfazerDispensa", "aplicado", claim);
+          throw erro;
+        }
+      }
+      // Onda 230: limpar que resolve sem aplicar não conclui o
+      // claim nem fecha o cartão — retry ainda alcança a marca.
+      if (ator._flagAptidao("retornadaCena")) {
+        await ShinobiActor._liberarClaimChatAtor(ator, msg, "desfazerDispensa", "aplicado", claim);
+        throw new Error("Desfazer dispensa: marca não limpou.");
+      }
+      const fechouDispensa = await ShinobiActor._concluirClaimChatAtor(ator, msg, "desfazerDispensa", "desfeito", claim); // onda 200: idem desfazer economia
+      if (fechouDispensa) {
+        try { await msg.update({ "flags.shinobi-no-sho.estado": "desfeito",
+          content: `${msg.content ?? ""}<p>Dispensa desfeita.</p>` }); } catch { /* cartão */ }
+        if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].estado = "desfeito";
+      }
       return { sucesso: true };
     });
   }
@@ -5244,7 +9714,11 @@ export class ShinobiActor extends Actor {
     if (!atacante) return null;
     const id = atacante.id ?? null;
     const uuid = atacante.uuid ?? null;
-    const casa = (r) => !!r && ((uuid && r.uuid === uuid) || (id && (r.actorId ?? null) === id));
+    // Onda 191: uuid dos dois lados manda (irmão sintético tem o
+    // mesmo actorId do base e casava beneficiário/origem — padrão
+    // onda 125); actorId só casa legado sem uuid de um dos lados.
+    const casa = (r) => !!r && (uuid && r.uuid ? r.uuid === uuid
+      : !!id && (r.actorId ?? null) === id);
     for (const c of this.condicoesDirecionadas()) {
       if (c.id !== "fintado") continue;
       if (!casa(c.beneficiario)) continue;
@@ -5265,7 +9739,9 @@ export class ShinobiActor extends Actor {
    */
   _precisaoEsquivaSemBonusReacao() {
     let valor = this.precisaoDefesaEsquiva() - this.bonusAptidoes().esquiva - this._complementoEsquivaPostura();
-    if (!this.modoAtivo("sharingan")) valor -= bonusPosturaEsquiva(this.postura() ?? "nenhuma");
+    // Onda 80: postura entra também no Sharingan (precisaoDefesa-
+    // Esquiva), então sai aqui nos dois casos.
+    valor -= bonusPosturaEsquiva(this.postura() ?? "nenhuma");
     return valor;
   }
 
@@ -5316,20 +9792,44 @@ export class ShinobiActor extends Actor {
 
   /** Marca uma condição (ActiveEffect com o status do sistema). */
   async _marcarCondicao(id) {
+    return this._serializarCondicao(() => this._marcarCondicaoInterno(id));
+  }
+  async _marcarCondicaoInterno(id) {
     try {
-      const statusId = `sns-${condicaoPorId(id)?.id ?? id}`;
-      const existente = [...(this.effects?.values() ?? [])].find((e) => e.statuses?.has(statusId));
-      if (existente) return;
-      await this.createEmbeddedDocuments("ActiveEffect", [dadosCondicao(id)]);
+      // Onda 89: id fora do catálogo (cansaço suprimido forjado) não
+      // cria status inventado.
+      const canonico = condicaoPorId(id)?.id ?? null;
+      if (!canonico) return;
+      const statusId = `sns-${canonico}`;
+      const existentes = [...(this.effects?.values() ?? [])]
+        .filter((e) => temStatus(e, statusId));
+      if (existentes.some((e) => condicaoVigente(e))) return;
+      // Onda 70: só AE expirado/desligado — reativa em vez de
+      // considerar marcado para sempre sem efeito. Onda 173: a flag
+      // antiga vai junto sem expiração/pendência velhas — sem isto
+      // o AE reativado seguia não-vigente pela expiraNoFimDoTurno
+      // passada (fatigado do fechamento/caído restaurado/paralisado
+      // marcados mas mortos) ou ancorava a pendência antiga.
+      if (existentes.length) {
+        const alvo = existentes[0];
+        // Onda 206: flag fresca — a antiga ressuscitava genjutsu/
+        // nível/sufocamento/origem do AE expirado (173 só limpava
+        // expiração/pendência; padrão 191).
+        const flag = { id: canonico };
+        await alvo.update({
+          ...ShinobiActor._dadosReativarCondicao(dadosCondicao(canonico)),
+          flags: { "shinobi-no-sho": { condicao: flag } } });
+        return;
+      }
+      await this.createEmbeddedDocuments("ActiveEffect", [dadosCondicao(canonico)]);
     } catch { /* o stub de teste não tem effects — o modo segue ativo nas flags */ }
   }
 
   /** Desmarca uma condição (ActiveEffect com o status do sistema). */
   async _desmarcarCondicao(id) {
     try {
-      const statusId = `sns-${condicaoPorId(id)?.id ?? id}`;
-      const existente = [...(this.effects?.values() ?? [])].find((e) => e.statuses?.has(statusId));
-      if (existente) await existente.delete();
+      // Onda 70: duplicados todos (removerCondicao), não só o 1º.
+      await this.removerCondicao(condicaoPorId(id)?.id ?? id);
     } catch { /* stub de teste */ }
   }
 
@@ -5340,20 +9840,45 @@ export class ShinobiActor extends Actor {
    * opts: { nivel (portão Hachimon), estagio (Juuinka 1|2), silencioso }.
    */
   async ativarModo(id, opts = {}) {
+    opts = ShinobiActor._optsUso(opts);
+    // Onda 167: booleanos só === true ("false" silenciava o card).
+    opts = { ...opts, silencioso: opts.silencioso === true };
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
+    return this._comTravaAtor("modos", () =>
+      // Onda 167: fila de recurso abraça débito→gravação→rollback:
+      // gasto concorrente no meio era refundado pelo rollback por
+      // diferença (cunhava chakra/Vitalidade/PK). Débitos internos
+      // usam as versões *Interno (sem reentrar na fila).
+      this._serializarRecurso(async () => {
+        const snap = this._snapshotModoUso();
+        try { return await this._ativarModoInterno(id, opts); }
+        catch (erro) {
+          await this._rollbackModoUso(snap, this._escopoRollbackModo(id, true));
+          throw erro;
+        }
+      }));
+  }
+  async _ativarModoInterno(id, opts = {}) {
     if (["agarrarAgressivo", "imobilizacao"].includes(id)) {
       return { ok: false, motivo: "Agarrar está fora da automação por decisão de Ricardo (2026-12-17); a mesa resolve." };
     }
     const modo = modoPorId(id);
     if (!modo) return { ok: false, motivo: `Modo "${id}" não existe no catálogo.` };
-    const modos = { ...lerModos(this) };
+    // Onda 218: flag com ativo ≠ true está desligada (onda 179) —
+    // não bloqueia reativar nem sobrevive à gravação do snapshot.
+    const modos = { ...lerModosLigados(this) };
     if (modos[id] && !(id === "juuinka" && Number(opts.estagio) === 2 && modos.juuinka?.estagio === 1)) return { ok: false, motivo: `${modo.nome} já está ativo.` };
     const msg = async (texto) => {
       if (opts.silencioso) return;
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), flavor: `${modo.nome} — ${modo.ativacao}`, content: `<p>${texto}</p>`, flags: { "shinobi-no-sho": { tipo: "modo", modo: id } }, messageMode: "public" });
+      // Onda 95: card é registro, não o efeito — falha avisa e o
+      // modo pago continua valendo (não desfaz nem lança).
+      try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), flavor: `${modo.nome} — ${modo.ativacao}`, content: `<p>${texto}</p>`, flags: { "shinobi-no-sho": { tipo: "modo", modo: id } }, messageMode: "public" }); }
+      catch { ui.notifications?.warn(`${modo.nome} ativado, mas o cartão não pôde ser criado.`); }
     };
     if (id === "sharingan") {
-      if (!XXX) return { ok: false, motivo: "O ator não tem a aptidão Sharingan." };
-      if (!(await this.gastarChakra(1))) return { ok: false, motivo: "Sem chakra (1) para ativar o Sharingan." };
+      if (!this.temTalentoId("sharingan", "Sharingan")) return { ok: false, motivo: "O ator não tem a aptidão Sharingan." };
+      if (!(await this._gastarChakraInterno(1))) return { ok: false, motivo: "Sem chakra (1) para ativar o Sharingan." };
       modos.sharingan = { ativo: true };
       await this._gravarModos(modos);
       await msg(`Sharingan ativo (LB p. 181–183): −1 chakra. Visão de Chakra, Medir Poder, Distinguir Chakra, Esquiva Perceptiva (LM no lugar de ESQ) e Fascinar pelo Olhar Hipnótico (+1 Dif no Fascinar — o +1 é na dificuldade do Fascinar, não na defesa; a aptidão Fascinar não tem rolagem no sistema, o mestre aplica). Duração: 1 cena.`);
@@ -5361,7 +9886,7 @@ export class ShinobiActor extends Actor {
     }
     if (id === "byakugan") {
       if (!this.temTalentoId("byakugan", "Byakugan")) return { ok: false, motivo: "O ator não tem a aptidão Byakugan." };
-      if (!(await this.gastarChakra(1))) return { ok: false, motivo: "Sem chakra (1) para ativar o Byakugan." };
+      if (!(await this._gastarChakraInterno(1))) return { ok: false, motivo: "Sem chakra (1) para ativar o Byakugan." };
       modos.byakugan = { ativo: true };
       await this._gravarModos(modos);
       await msg(`Byakugan ativo (LB p. 156–157): −1 chakra. Visão de Raio-X 360°, imune a camuflagem parcial/total do ambiente, não sofre ataque surpresa nem pode ser flanqueado. Duração: 1 cena.`);
@@ -5369,22 +9894,48 @@ export class ShinobiActor extends Actor {
     }
     if (id === "shunjutsu") {
       if (!this.temAptidao("shunjutsu")) return { ok: false, motivo: "O ator não tem a aptidão Shunjutsu." };
-      if (!(await this.gastarChakra(1))) return { ok: false, motivo: "Sem chakra (1) para ativar o Shunjutsu." };
-      modos.shunjutsu = { ativo: true, custoPorTurno: 1 };
+      if (!(await this._gastarChakraInterno(1))) return { ok: false, motivo: "Sem chakra (1) para ativar o Shunjutsu." };
+      // Onda 78 — ativação já pagou este turno: carimba a manutenção
+      // da rodada atual p/ não perguntar/cobrar 2× no mesmo turno.
+      const combateAtual = globalThis.game?.combat ?? null;
+      const meuCombatente = ShinobiActor._combatenteDoAtor(combateAtual, this);
+      const chaveAtual = ShinobiActor._combateIniciado(combateAtual)
+        ? chaveTurno(combateAtual, meuCombatente) : null;
+      modos.shunjutsu = { ativo: true, custoPorTurno: 1,
+        // Onda 155: identidade da ativação p/ a manutenção não
+        // cobrar/desativar ativação nova (diálogo velho).
+        ativacaoId: globalThis.foundry?.utils?.randomID?.()
+          ?? `${Date.now()}-${Math.random().toString(36).slice(2, 10)}`,
+        ...(chaveAtual ? { ultimoTurnoManutencao: chaveAtual,
+          manutencoes: [chaveAtual] } : {}) };
       await this._gravarModos(modos);
       await msg(`Shunjutsu ativo: −1 chakra.`);
       return { ok: true };
     }
     if (id === "hachimon") {
-      const nivel = Number(opts.nivel) || 1;
-      const nivelPoder = this.nivelHachimon();
+      // Onda 203: portão presente inválido (0/9/"abc"/true/[2]/2.5)
+      // recusa sem cobrar — clamp abria 1º/8º portão pago por engano
+      // (idem Baika onda 188); omitido = 1º, "2" do dataset vale.
+      const nivel = opts.nivel == null ? 1 : inteiroGravado(opts.nivel);
+      if (nivel === null || (opts.nivel != null && numeroDecimal(opts.nivel) !== nivel)
+        || nivel < 1 || nivel > 8)
+        return { ok: false, motivo: "Portão do Hachimon inválido (1–8, LB p. 202–207)." };
+      const nivelPoder = Math.min(10, Math.max(0, Math.floor(Number(this.nivelHachimon())) || 0));
       if (!nivelPoder) return { ok: false, motivo: "O ator não tem o poder Hachimon Tonkou." };
       if (nivel > nivelPoder) return { ok: false, motivo: `O ator só domina o Hachimon até o nível ${nivelPoder}.` };
+      // Onda 140: espera de ≥1 turno após fechar (LB p. 203) vale
+      // no documento — ficha/macro furavam a checagem só do HUD.
+      const fechadoEm = lerEstadoCombate(this).hachimonFechadoEm;
+      const combateHachimon = globalThis.game?.combat ?? null;
+      if (fechadoEm && combateHachimon?.active
+        && (!fechadoEm.combatId || fechadoEm.combatId === combateHachimon.id)
+        && combateHachimon.round === fechadoEm.round
+        && combateHachimon.turn === fechadoEm.turn)
+        return { ok: false, motivo: "Hachimon Tonkou: após fechar os portões, é preciso esperar pelo menos um turno antes de abri-los novamente (LB p. 203)." };
       const portao = portaoHachimon(nivel, nivelPoder);
       const dano = portao.danoPorTurno;
-      const vitAtual = this.system.recursos.vitalidade.value ?? 0;
-      if (vitAtual <= dano) return { ok: false, motivo: `Abrir o ${portao.nome} custa ${dano} de Vitalidade e o ator só tem ${vitAtual}.` };
-      await this.gastarVitalidade(dano);
+      if (!(await this._debitarVitalidadeSobrarInterno(dano)))
+        return { ok: false, motivo: `Abrir o ${portao.nome} custa ${dano} de Vitalidade e precisa sobrar Vitalidade.` };
       // v2.24.0 — Kyūmon (2º portão, LB p. 205–206): "anula as
       // condições fatigado e exausto enquanto estiver ativo" — e o
       // benefício é cumulativo com os portões maiores (LB p. 204).
@@ -5402,26 +9953,57 @@ export class ShinobiActor extends Actor {
       modos.hachimon = { ativo: true, nivel, nivelPoder, turnosRestantes: portao.duracao, ...(cansacoSuprimido.length ? { cansacoSuprimido } : {}) };
       await this._gravarModos(modos);
       await this._marcarCondicao(portao.condicao);
+      // Onda 78 — contador de usos na cena mora no ATOR (ativar por
+      // ficha/macro/HUD conta igual; antes só o HUD contava). 3º uso
+      // consecutivo na cena = exausto por um dia (LB p. 203).
+      const usosHachimon = (lerEstadoCombate(this).hachimonUsosNaCena ?? 0) + 1;
+      // Onda 233: uso/cena sem gravar furava o 3º uso (exausto).
+      if (!await gravarEstadoCombate(this,
+        { hachimonUsosNaCena: usosHachimon, hachimonFechadoEm: null }, { mesclar: true }))
+        throw new Error("Uso do Hachimon na cena não foi gravado.");
+      if (usosHachimon >= 3) {
+        await this._marcarCondicao("exausto");
+        ui.notifications?.warn("Hachimon Tonkou: 3º uso consecutivo nesta cena — o personagem fica exausto por um dia (LB p. 203).");
+      }
       await msg(`Hachimon Tonkou — ${portao.nome} aberto (LB p. 203–204): −${dano} de Vitalidade (dano imediato). For +${portao.forca}${portao.agi ? `, Agi +${portao.agi}` : ""}, ${portao.condicao === "superAcelerado" ? "Super Acelerado" : "Acelerado"}. Dano de ${portao.danoPorTurno} de Vitalidade no início de cada turno; duração: ${portao.duracao} turnos.${cansacoSuprimido.length ? ` Recuperação do 2º portão (LB p. 205–206): ${cansacoSuprimido.join(" e ")} suprimido${cansacoSuprimido.length > 1 ? "s" : ""} enquanto os portões estiverem abertos.` : ""}`);
       return { ok: true };
     }
     if (id === "modoEremita") {
       if (!this.nivelSenjutsu()) return { ok: false, motivo: "O ator não tem Senjutsu Nível 1+ (GAS p. 16–20)." };
-      const max = this.system.recursosEspeciais?.senjutsu?.max ?? 0;
-      if (!max) return { ok: false, motivo: "O Chakra Senjutsu máximo é 0 (½ do maior entre Vigor e Espírito)." };
+      // Onda 188: max/saldo saneados (bool/string/float/negativo
+      // viravam saldo gravado; "5" de import converte).
+      const max = inteiroGravado(this.system.recursosEspeciais?.senjutsu?.max) ?? 0;
+      if (max <= 0) return { ok: false, motivo: "O Chakra Senjutsu máximo é 0 (½ do maior entre Vigor e Espírito)." };
+      // Onda 75: reativar na mesma cena preserva o saldo — refill
+      // só na 1ª carga da cena (reset de cena libera recarga por
+      // concentração). Gate de concentração: pergunta aberta p/
+      // Ricardo (onda 67), não decidido aqui.
+      const saldoSenjutsu = Math.max(0,
+        inteiroGravado(this.system.recursosEspeciais?.senjutsu?.value) ?? 0);
+      const jaCarregou = this._flagAptidao("senjutsuCarregadoCena") === true;
+      const valorSenjutsu = jaCarregou ? Math.min(saldoSenjutsu, max) : max;
       modos.modoEremita = { ativo: true };
       await this._gravarModos(modos);
-      await this.update({ "system.recursosEspeciais.senjutsu.value": max });
-      await msg(`Modo Eremita ativo (LB p. 239; GAS p. 16–20): Chakra Senjutsu ${max}/${max}. Bônus de Senjutsu (1 ponto, ação livre): For +4, Dano Base +2, Precisão de Ataque +1, Precisão de Defesa +1, Acelerado, Dificuldades de Técnicas +1, Dureza de Corpo +1. Sensor de Chakra gratuito. Duração: enquanto houver Chakra Senjutsu (máx. 10 min/dia).`);
+      await this._setFlagAptidao("senjutsuCarregadoCena", true);
+      await this.update({ "system.recursosEspeciais.senjutsu.value": valorSenjutsu });
+      // Onda 233: carga sem aplicar ativava sem Chakra Senjutsu.
+      if (inteiroGravado(this.system.recursosEspeciais?.senjutsu?.value)
+        !== valorSenjutsu)
+        throw new Error("Chakra Senjutsu não foi gravado.");
+      await msg(`Modo Eremita ativo (LB p. 239; GAS p. 16–20): Chakra Senjutsu ${valorSenjutsu}/${max}${jaCarregou ? " (saldo preservado na cena; sem refill ao reativar)" : ""}. Bônus de Senjutsu (1 ponto, ação livre): For +4, Dano Base +2, Precisão de Ataque +1, Precisão de Defesa +1, Acelerado, Dificuldades de Técnicas +1, Dureza de Corpo +1. Sensor de Chakra gratuito. Duração: enquanto houver Chakra Senjutsu (máx. 10 min/dia).`);
       return { ok: true };
     }
     if (id === "juuinka") {
-      const estagio = Number(opts.estagio) || 1;
+      // Onda 203: estágio presente inválido (0/"abc"/true/1.5) recusa
+      // sem cobrar os 8 do Ichi; omitido = Ichi, "2" do HUD vale.
+      const estagio = opts.estagio == null ? 1 : inteiroGravado(opts.estagio);
+      if (estagio === null || (opts.estagio != null && numeroDecimal(opts.estagio) !== estagio)
+        || (estagio !== 1 && estagio !== 2))
+        return { ok: false, motivo: "Estágio do Juuinka inválido (Ichi ou Ni, H1 p. 54–56)." };
       if (estagio === 1) {
         if (!this.temTalentoId("juuinkaIchi")) return { ok: false, motivo: "O ator não tem o Juuinka - Ichi." };
-        const vitAtual = this.system.recursos.vitalidade.value ?? 0;
-        if (vitAtual <= 8) return { ok: false, motivo: `Liberar o Juuinka Ichi custa 8 de Vitalidade e o ator só tem ${vitAtual}.` };
-        await this.gastarVitalidade(8);
+        if (!(await this._debitarVitalidadeSobrarInterno(8)))
+          return { ok: false, motivo: "Liberar o Juuinka Ichi custa 8 de Vitalidade e precisa sobrar Vitalidade." };
         modos.juuinka = { ativo: true, estagio: 1 };
         await this._gravarModos(modos);
         await msg(`Juuinka - Ichi liberado (H1 p. 54–56): −8 de Vitalidade. Dois bônus à escolha do jogador (For +4, Dano Base +2, Precisão de Ataque +1, Precisão de Defesa +1, Dificuldades de Técnicas +1 ou Dureza de Corpo +1 — a escolha é feita na criação e não pode ser alterada; o sistema não aplica os bônus sozinho porque a escolha não está nos dados do ator — TODO). Duração: contínua.`);
@@ -5429,9 +10011,8 @@ export class ShinobiActor extends Actor {
       }
       if (!modos.juuinka) return { ok: false, motivo: "O Juuinka - Ni exige o Ichi liberado antes (H1 p. 54–56)." };
       if (!this.temTalentoId("juuinkaNi")) return { ok: false, motivo: "O ator não tem o Juuinka - Ni." };
-      const vitAtual = this.system.recursos.vitalidade.value ?? 0;
-      if (vitAtual <= 4) return { ok: false, motivo: `Liberar o Juuinka Ni custa 4 de Vitalidade e o ator só tem ${vitAtual}.` };
-      await this.gastarVitalidade(4);
+      if (!(await this._debitarVitalidadeSobrarInterno(4)))
+        return { ok: false, motivo: "Liberar o Juuinka Ni custa 4 de Vitalidade e precisa sobrar Vitalidade." };
       modos.juuinka = { ativo: true, estagio: 2 };
       await this._gravarModos(modos);
       await msg(`Juuinka - Ni liberado (H1 p. 54–56): −4 de Vitalidade. Todos os benefícios do Ichi + 2: Acelerado, Chakra +20 (1×/cena) — cada um pode ser trocado por um bônus da lista do Ichi. Duração: contínua.`);
@@ -5453,6 +10034,13 @@ export class ShinobiActor extends Actor {
     // (Combate Defensivo não combina — LB p. 58–60) é bloqueado
     // no HUD, que é o único lugar onde a Investida é armada.
     if (id === "combateDefensivo" || modoManobraPorId(id)) {
+      // Onda 218: golpes presente inválido ([3] cunhava o 3º golpe,
+      // 4/"abc" caíam p/ 2) recusa; omitido = 2, "3" do HUD vale.
+      const golpes = opts.golpes == null ? 2 : inteiroGravado(opts.golpes);
+      if (id === "ataqueMultiplo" && (golpes === null
+        || numeroDecimal(opts.golpes ?? 2) !== golpes
+        || (golpes !== 2 && golpes !== 3)))
+        return { ok: false, motivo: "Ataque Múltiplo inválido (2 ou 3 golpes — LB p. 68–69)." };
       if (!this.temAptidao(id)) return { ok: false, motivo: `O ator não tem a aptidão ${modo.nome}.` };
       // v2.78.0 — modos de manobra: só um defensivo e um
       // ofensivo por vez (pedido Ricardo); ativar um desliga o
@@ -5466,7 +10054,7 @@ export class ShinobiActor extends Actor {
         if (mesmaClasse && !excecao) delete modos[outroId];
       }
       if (id !== "combateDefensivo" && detalhe?.classe==="defesa") delete modos.combateDefensivo;
-      modos[id] = id === "ataqueMultiplo" ? { ativo: true, golpes: Number(opts.golpes) === 3 ? 3 : 2 } : { ativo: true };
+      modos[id] = id === "ataqueMultiplo" ? { ativo: true, golpes } : { ativo: true };
       await this._gravarModos(modos);
       const texto = id === "ataqueMultiplo" ? `Ataque Múltiplo declarado (LB p. 68–69): ${modos[id].golpes} ataques na mesma ação padrão, dano base dividido igualmente (resto nos primeiros), teste e defesa por ataque.` : id === "combateDefensivo"
         ? "Combate Defensivo declarado (LB p. 58–60): o próximo ataque corpo-a-corpo ou técnica de alcance toque sofre −2 de precisão; +3 de Esquiva até o início do próximo turno. Não combina com Investida/Rasteira."
@@ -5487,11 +10075,18 @@ export class ShinobiActor extends Actor {
       const nivel = this.nivelBaikaNinpou();
       if (!nivel) return { ok: false, motivo: "O ator não tem o poder Baika Ninpou." };
       const disponiveis = baikaTamanhosDisponiveis(nivel);
-      const pedido = (opts.tamanho ?? "").toString().toLowerCase();
-      const escolha = disponiveis.find((d) => d.tamanhoId === pedido) ?? disponiveis[disponiveis.length - 1] ?? null;
+      // Onda 188: caixa/espaço vale (" grande "); tamanho pedido
+      // fora do disponível recusa sem cobrar o maior.
+      const pedido = typeof opts.tamanho === "string"
+        ? textoId(opts.tamanho).toLowerCase()
+        : opts.tamanho == null ? "" : null;
+      const escolha = pedido === "" ? disponiveis[disponiveis.length - 1] ?? null
+        : disponiveis.find((d) => d.tamanhoId === pedido) ?? null;
+      if (pedido === null || (pedido && !escolha))
+        return { ok: false, motivo: "Tamanho do Baika não disponível para o nível do poder (LB p. 151–152)." };
       const custo = escolha?.custoChakra ?? baikaTamanhoPorNivel(nivel).custoChakra;
       const tamanhoId = escolha?.tamanhoId ?? null;
-      if (!(await this.gastarChakra(custo))) return { ok: false, motivo: `Sem chakra (${custo}) para usar o Baika no Jutsu.` };
+      if (!(await this._gastarChakraInterno(custo))) return { ok: false, motivo: `Sem chakra (${custo}) para usar o Baika no Jutsu.` };
       modos.baika = { ativo: true, tamanhoId, nivel, custoChakra: custo };
       await this._gravarModos(modos);
       const tamNome = tamanhoId ? (tamanhoPorId(tamanhoId)?.nome ?? tamanhoId) : "roliço";
@@ -5515,7 +10110,7 @@ export class ShinobiActor extends Actor {
       const nivel = this.nivelYamata();
       if (!nivel) return { ok: false, motivo: "O ator não tem o Yamata no Jutsu (H2 p. 40–41)." };
       const custo = nivel >= 2 ? 7 : 5;
-      if (!(await this.gastarChakra(custo))) return { ok: false, motivo: `Sem chakra (${custo}) para usar o Yamata no Jutsu.` };
+      if (!(await this._gastarChakraInterno(custo))) return { ok: false, motivo: `Sem chakra (${custo}) para usar o Yamata no Jutsu.` };
       modos.yamataNoJutsu = { ativo: true, nivel };
       await this._gravarModos(modos);
       await msg(`Yamata no Jutsu ativo (H2 p. 40–41): −${custo} de chakra. Forma de serpente ${nivel >= 2 ? "Imensa" : "Enorme"} — bônus em Destreza igual ao de Força e Vigor da forma, +${nivel >= 2 ? 2 : 1} de Dureza de Corpo. Incapaz de usar qualquer arma ou técnica além das do Hebi Ninpou (sem selos, sem penalidade por combate próximo). Duração: contínua.`);
@@ -5526,20 +10121,76 @@ export class ShinobiActor extends Actor {
       // não há hijutsu "akimichi" no catálogo). O jogador tem o poder se
       // for do clã Akimichi ou tiver o item "Controle de Caloria".
       if (!this.temControleDeCaloria()) return { ok: false, motivo: "O Modo Chou exige o Controle de Caloria (clã Akimichi, LB p. 154)." };
-      modos.modoChou = { ativo: true };
+      // Onda 75: custo fechado por nível (LB p. 154), 1×/cena cada;
+      // bônus de Força/chakra sem número no repo = mesa (nota).
+      // Onda 188: caixa/espaço vale ("Amarelo" caía p/ verde e
+      // cobrava menos); usados só objeto com true por nível
+      // conhecido ("false"/string espalhavam lixo na flag).
+      const pedidoChou = textoId(opts.nivelChou).toLowerCase();
+      // Onda 203: nível presente inválido recusa sem cobrar/consumir
+      // o verde (idem Baika onda 188); omitido/vazio = verde.
+      if (opts.nivelChou != null && (typeof opts.nivelChou !== "string"
+        || (pedidoChou
+          && !["verde", "amarelo", "vermelho"].includes(pedidoChou))))
+        return { ok: false, motivo: "Nível do Modo Chou inválido (verde, amarelo ou vermelho — LB p. 154)." };
+      const nivelChou = ["verde", "amarelo", "vermelho"].includes(pedidoChou)
+        ? pedidoChou : "verde";
+      const custoChou = { verde: 3, amarelo: 5, vermelho: 7 }[nivelChou];
+      const usadosBrutos = this._flagAptidao("modoChouUsadosCena");
+      const usadosChou = {};
+      if (usadosBrutos && typeof usadosBrutos === "object"
+        && !Array.isArray(usadosBrutos))
+        for (const nivel of ["verde", "amarelo", "vermelho"])
+          if (usadosBrutos[nivel] === true) usadosChou[nivel] = true;
+      if (usadosChou[nivelChou])
+        return { ok: false, motivo: `Modo Chou ${nivelChou} já usado nesta cena (1×/cena cada nível — LB p. 154).` };
+      if (!(await this._pagarVitalidadeInterno(custoChou)))
+        return { ok: false, motivo: `Vitalidade insuficiente (${custoChou}) para o Modo Chou ${nivelChou}.` };
+      await this._setFlagAptidao("modoChouUsadosCena",
+        { ...usadosChou, [nivelChou]: true });
+      modos.modoChou = { ativo: true, nivelChou };
       await this._gravarModos(modos);
-      await msg(`Modo Chou ativo (LB p. 154): o personagem deixa de sofrer as penalidades da Resiliência e pode substituir a Agilidade pelo dobro do nível do Baika Ninpou no deslocamento e em testes de Finta (sem o aumento de tamanho do Baika). O custo em Vitalidade e os bônus de Força/chakra de cada nível (Verde/Amarelo/Vermelho) são aplicados à mão — o modo só marca o estado. Duração: 1 cena.`);
-      return { ok: true };
+      await msg(`Modo Chou ativo (${nivelChou}, LB p. 154): −${custoChou} de Vitalidade (1×/cena este nível). Deixa de sofrer as penalidades da Resiliência e pode substituir a Agilidade pelo dobro do nível do Baika Ninpou no deslocamento e em testes de Finta (sem o aumento de tamanho do Baika). Bônus de Força/chakra do nível: sem número no repo — mesa aplica. Duração: 1 cena (pílulas: 3 turnos).`);
+      return { ok: true, nivelChou, custoVitalidade: custoChou };
     }
     return { ok: false, motivo: `O modo ${modo.nome} não tem ativação implementada (só referência).` };
   }
 
   /** Desativa um modo. Juuinka: ao desativar, fica fatigado por 30 min (H1 p. 54–56). Shikigami no Mai: ao desativar, perde todos os Pontos Kami (H1 p. 57–61). Hachimon (v2.24.0, LB p. 203–207): ao fechar, o cansaço suprimido pelo 2º portão volta e o personagem fica fatigado (4 turnos, −1 por nível do poder acima do requerimento do portão, mín. 1 — a duração é contada pelo jogador/mestre); com `pesado` (Ataque Pesado), o cansaço vira exausto; no 8º portão, fica exausto e paralisado por 3 turnos e depois morre (o mestre aplica a morte). */
   async desativarModo(id, opts = {}) {
+    opts = ShinobiActor._optsUso(opts);
+    // Onda 167: resetCena/pesado são do fluxo interno (reset de
+    // cena/Ataque Pesado) — opts público forjado apagava o carimbo
+    // de espera do Hachimon e "false" virava exausto.
+    const { resetCena: _r, pesado: _p, ...resto } = opts;
+    return this._desativarModoComTrava(id,
+      { ...resto, silencioso: opts.silencioso === true });
+  }
+  async _desativarModoComTrava(id, opts = {}) {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
+    return this._comTravaAtor("modos", () =>
+      this._serializarRecurso(async () => {
+        const snap = this._snapshotModoUso();
+        try { return await this._desativarModoInterno(id, opts); }
+        catch (erro) {
+          await this._rollbackModoUso(snap, this._escopoRollbackModo(id, false));
+          throw erro;
+        }
+      }));
+  }
+  async _desativarModoInterno(id, opts = {}) {
     const modo = modoPorId(id);
     if (!modo) return { ok: false, motivo: `Modo "${id}" não existe no catálogo.` };
-    const modos = { ...lerModos(this) };
+    // Onda 218: desativar modo desligado na flag (ativo ≠ true)
+    // não fatiga/exausta — idem bônus/Pesado/fechar.
+    const modos = { ...lerModosLigados(this) };
     if (!modos[id]) return { ok: false, motivo: `${modo.nome} não está ativo.` };
+    // Onda 155: desativar dirigido a uma ativação (manutenção do
+    // Shunjutsu) não apaga ativação nova que entrou no meio.
+    if (id === "shunjutsu" && "ativacaoId" in opts
+      && (modos.shunjutsu.ativacaoId ?? null) !== opts.ativacaoId)
+      return { ok: false, motivo: "Shunjutsu já foi substituído por uma ativação nova." };
     // v2.24.0 — dados do Hachimon antes de apagar o modo (fadiga,
     // cansaço suprimido e morte do 8º portão dependem deles).
     const hachimonFechando = id === "hachimon" ? { ...(modos.hachimon ?? {}) } : null;
@@ -5549,41 +10200,83 @@ export class ShinobiActor extends Actor {
     if (id === "hachimon") await this._desmarcarCondicao("superAcelerado");
     let extraHachimon = "";
     if (id === "hachimon" && hachimonFechando) {
-      const nivel = hachimonFechando.nivel ?? 1;
-      const nivelPoder = hachimonFechando.nivelPoder ?? this.nivelHachimon();
+      const nivelPoder = Math.min(10, Math.max(0,
+        inteiroGravado(hachimonFechando.nivelPoder ?? this.nivelHachimon()) ?? 0));
+      // Onda 140: nível forjado acima do poder não vira 8º portão.
+      // Onda 218: nivel [8]/true/"0x8" não coage p/ 8º portão.
+      const nivelBruto = Math.min(10, Math.max(0, inteiroGravado(hachimonFechando.nivel ?? 1) ?? 0));
+      const nivel = nivelPoder ? Math.min(nivelBruto, nivelPoder) : nivelBruto;
       // O cansaço suprimido pelo 2º portão volta ao fechar (LB p. 205–206).
-      for (const cond of hachimonFechando.cansacoSuprimido ?? []) await this._marcarCondicao(cond);
-      const suprimido = (hachimonFechando.cansacoSuprimido ?? []).join(" e ");
+      // Onda 155: só fatigado/exausto (forjado marcava indefeso etc.).
+      const cansacoSuprimido = [...new Set(
+        (Array.isArray(hachimonFechando.cansacoSuprimido)
+          ? hachimonFechando.cansacoSuprimido : [])
+          .filter((c) => ["fatigado", "exausto"].includes(c)))];
+      for (const cond of cansacoSuprimido) await this._marcarCondicao(cond);
+      const suprimido = cansacoSuprimido.join(" e ");
       if (nivel >= 8) {
         // Shimon (LB p. 207): exausto e paralisado por 3 turnos; depois morre.
         await this._marcarCondicao("exausto");
         await this._marcarCondicao("paralisado");
-        extraHachimon = `${suprimido ? `${suprimido} volta(m). ` : ""}8º portão (LB p. 207): exausto e paralisado por 3 turnos — depois o personagem morre (o mestre aplica).`;
-      } else if (opts.pesado) {
+        extraHachimon = `${suprimido ? `${escaparHtmlChat(suprimido)} ${cansacoSuprimido.length === 1 ? "volta" : "voltam"}. ` : ""}8º portão (LB p. 207): exausto e paralisado por 3 turnos — depois o personagem morre (o mestre aplica).`;
+      } else if (opts.pesado === true) {
         // Ataque Pesado (LB p. 204–205): o cansaço após fechar aumenta para exausto.
         await this._marcarCondicao("exausto");
-        extraHachimon = `${suprimido ? `${suprimido} volta(m). ` : ""}Ataque Pesado (LB p. 204–205): o cansaço após fechar aumenta para exausto.`;
+        extraHachimon = `${suprimido ? `${escaparHtmlChat(suprimido)} ${cansacoSuprimido.length === 1 ? "volta" : "voltam"}. ` : ""}Ataque Pesado (LB p. 204–205): o cansaço após fechar aumenta para exausto.`;
       } else {
         // Cansaço (LB p. 203–204): fatigado por 4 turnos, −1 por nível
         // do poder acima do requerimento do portão, mínimo de 1 turno.
         const turnosFadiga = Math.max(1, 4 - (nivelPoder - nivel));
         await this._marcarCondicao("fatigado");
-        extraHachimon = `${suprimido ? `${suprimido} volta(m). ` : ""}Fatigado por ${turnosFadiga} turno${turnosFadiga === 1 ? "" : "s"} (LB p. 203–204; a duração é contada pelo jogador/mestre).`;
+        extraHachimon = `${suprimido ? `${escaparHtmlChat(suprimido)} ${cansacoSuprimido.length === 1 ? "volta" : "voltam"}. ` : ""}Fatigado por ${turnosFadiga} turno${turnosFadiga === 1 ? "" : "s"} (LB p. 203–204; a duração é contada pelo jogador/mestre).`;
       }
     }
+    if (id === "hachimon" && opts.resetCena !== true) {
+      // Onda 78 — fechamento carimbado no ator (com combatId), venha
+      // do HUD, da ficha, do Ataque Pesado ou do fim da duração:
+      // esperar ≥1 turno p/ reabrir (LB p. 203) vale p/ todos.
+      const combateAtual = globalThis.game?.combat ?? null;
+      // Onda 233: carimbo sem gravar reabria sem esperar 1 turno.
+      if (!await gravarEstadoCombate(this, { hachimonFechadoEm: combateAtual?.active
+        ? { combatId: combateAtual.id, round: combateAtual.round, turn: combateAtual.turn }
+        : null }, { mesclar: true }))
+        throw new Error("Fechamento do Hachimon não foi gravado.");
+    }
     if (id === "juuinka") await this._marcarCondicao("fatigado");
-    if (id === "shikigamiNoMai") await this.update({ "system.recursosEspeciais.pk.value": 0 });
-    if (id === "modoEremita") await this.update({ "system.recursosEspeciais.senjutsu.value": 0 });
-    if (!opts.silencioso) {
+    // Onda 140: PK zera na fila de recurso (Revitalização em voo
+    // não recria PK depois) e asas/Voo Rápido encerram junto —
+    // senão reativar herdava o efeito pago da ativação anterior.
+    if (id === "shikigamiNoMai") {
+      await this.update({ "system.recursosEspeciais.pk.value": 0,
+        "flags.shinobi-no-sho.anjoDePapelVoar": false,
+        "flags.shinobi-no-sho.vooRapido": false });
+      // Onda 233: limpeza sem aplicar herdava PK/asas ao reativar.
+      if (inteiroGravado(this.system.recursosEspeciais?.pk?.value) !== 0
+        || this._flagKami("anjoDePapelVoar") !== false
+        || this._flagKami("vooRapido") !== false)
+        throw new Error("Limpeza do Shikigami no Mai não foi gravada.");
+    }
+    // Onda 75: saldo de Senjutsu preservado ao desligar.
+    // Onda 188: saldo saneado (true cunhava 1 ponto ao desligar).
+    if (id === "modoEremita") {
+      const saldoEremita = Math.max(0,
+        inteiroGravado(this.system.recursosEspeciais?.senjutsu?.value) ?? 0);
+      await this.update({ "system.recursosEspeciais.senjutsu.value": saldoEremita });
+      if (inteiroGravado(this.system.recursosEspeciais?.senjutsu?.value)
+        !== saldoEremita)
+        throw new Error("Saldo de Senjutsu não foi gravado.");
+    }
+    if (opts.silencioso !== true) {
       const extra = id === "juuinka" ? " Fatigado por 30 min (H1 p. 54–56)." : (id === "shikigamiNoMai" ? " Todos os Pontos Kami foram perdidos (H1 p. 57–61)." : (id === "hachimon" && extraHachimon ? ` ${extraHachimon}` : ""));
-      await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), flavor: `${modo.nome} — desativado`, content: `<p>${modo.nome} desativado.${extra}</p>`, flags: { "shinobi-no-sho": { tipo: "modo", modo: id } }, messageMode: "public" });
+      try { await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), flavor: `${modo.nome} — desativado`, content: `<p>${escaparHtmlChat(modo.nome)} desativado.${extra}</p>`, flags: { "shinobi-no-sho": { tipo: "modo", modo: id } }, messageMode: "public" }); }
+      catch { ui.notifications?.warn(`${modo.nome} desativado, mas o cartão não pôde ser criado.`); }
     }
     return { ok: true };
   }
 
   /** Fecha o portão Hachimon ao fim da duração (LB p. 202–207): o modo desativa e a fadiga passa a valer — desativarModo marca Fatigado (4 turnos, −1 por nível acima do requerimento, mín. 1; a duração é contada pelo jogador/mestre) e devolve o cansaço suprimido pelo 2º portão; no 8º, marca Exausto + Paralisado. */
   async fecharPortaoHachimon() {
-    const h = lerModos(this).hachimon;
+    const h = lerModosLigados(this).hachimon; // onda 218
     if (!h) return { ok: false };
     return this.desativarModo("hachimon", { silencioso: true });
   }
@@ -5607,23 +10300,47 @@ export class ShinobiActor extends Actor {
    * @returns {{ok, motivo?, grauMinimo?, acertoAutomatico?, danoFuturo?, turnosRestantes?}}
    */
   async ativarAtaquePesado() {
-    const h = lerModos(this).hachimon;
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
+    // Onda 119: trava "modos" + snapshot — concorrente cobrava o
+    // dano futuro 2× (desativar interno, sem reentrar na trava) e
+    // card que falhava deixava Vitalidade gasta e portão fechado.
+    return this._comTravaAtor("modos", () =>
+      this._serializarRecurso(async () => {
+        const snap = this._snapshotModoUso();
+        try { return await this._ativarAtaquePesadoInterno(); }
+        catch (erro) {
+          await this._rollbackModoUso(snap,
+            this._escopoRollbackModo("hachimon", false));
+          throw erro;
+        }
+      }));
+  }
+  async _ativarAtaquePesadoInterno() {
+    const h = lerModosLigados(this).hachimon; // onda 218
     if (!h) return { ok: false, motivo: "O Ataque Pesado exige o Hachimon Tonkou ativo." };
-    const nivel = h.nivel ?? 1;
-    if (nivel < 2) return { ok: false, motivo: "O Ataque Pesado só existe a partir do 2º Portão (LB p. 204–205)." };
     const portao = this.bonusHachimon();
     if (!portao) return { ok: false, motivo: "O Ataque Pesado exige o Hachimon Tonkou ativo." };
-    const turnosRestantes = h.turnosRestantes ?? portao.duracao;
-    const nivelPoder = h.nivelPoder ?? this.nivelHachimon();
+    // Onda 140: nível efetivo é o do portão clampado ao poder.
+    const nivel = portao.nivel ?? 1;
+    if (nivel < 2) return { ok: false, motivo: "O Ataque Pesado só existe a partir do 2º Portão (LB p. 204–205)." };
+    // Onda 155: restantes forjado não multiplica o dano futuro.
+    // Onda 218: ""/true/[1]/"0x1" não coagem p/ 0–1 turno (Pesado
+    // quase grátis) — inválido cobra a duração cheia do portão.
+    const restantes = inteiroGravado(h.turnosRestantes);
+    const turnosRestantes = restantes === null ? portao.duracao
+      : Math.min(portao.duracao, Math.max(0, restantes));
+    const nivelPoder = Math.min(10, Math.max(0,
+      inteiroGravado(h.nivelPoder ?? this.nivelHachimon()) ?? 0));
     const grauMinimo = Math.min(4, Math.max(1, turnosRestantes));
     const acertoAutomatico = nivel >= 8;
     const danoFuturo = portao.danoPorTurno * Math.max(0, turnosRestantes);
-    const vitAtual = this.system.recursos.vitalidade.value ?? 0;
-    if (vitAtual <= danoFuturo) return { ok: false, motivo: `O Ataque Pesado cobra ${danoFuturo} de Vitalidade de uma vez (dano dos ${turnosRestantes} turnos futuros) e o ator só tem ${vitAtual}.` };
-    await this.gastarVitalidade(danoFuturo);
-    await this.desativarModo("hachimon", { silencioso: true, pesado: true });
-    const modos = { ...lerModos(this), ataquePesado: { grauMinimo, acertoAutomatico, nivelPoder } };
-    await this._gravarModos(modos);
+    if (!(await this._debitarVitalidadeSobrarInterno(danoFuturo)))
+      return { ok: false, motivo: `O Ataque Pesado cobra ${danoFuturo} de Vitalidade de uma vez (dano dos ${turnosRestantes} turnos futuros) e precisa sobrar Vitalidade.` };
+    await this._desativarModoInterno("hachimon", { silencioso: true, pesado: true });
+    // Dentro da trava: objeto direto, nunca mutador (deadlock).
+    await this._gravarModos({ ...lerModos(this),
+      ataquePesado: { grauMinimo, acertoAutomatico, nivelPoder } });
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `Ataque Pesado — ${portao.nome} (LB p. 204–205)`,
@@ -5636,13 +10353,45 @@ export class ShinobiActor extends Actor {
 
   /** Revitalização dos Papéis (H1 p. 57–61): ação padrão, 1 chakra → 3 Pontos Kami. Retorna {ok, motivo}. */
   async revitalizarPapeis() {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     if (!this.modoAtivo("shikigamiNoMai")) return { ok: false, motivo: "O Shikigami no Mai não está ativo." };
-    if (!(await this.gastarChakra(1))) return { ok: false, motivo: "Sem chakra (1) para a Revitalização dos Papéis." };
-    const pk = this.system.recursosEspeciais?.pk ?? {};
-    const max = pk.max ?? 0;
-    const novo = Math.min(max, (pk.value ?? 0) + 3);
-    await this.update({ "system.recursosEspeciais.pk.value": novo });
-    return { ok: true, novo };
+    // Onda 119: chakra+PK num update só dentro da fila de recurso —
+    // concorrente lia o mesmo PK e perdia +3 (lost update) e a
+    // gravação que falhava cobrava chakra sem entregar PK.
+    return this._serializarRecurso(async () => {
+      // Onda 140: modo pode ter caído enquanto esperava a fila.
+      if (!this.modoAtivo("shikigamiNoMai"))
+        return { ok: false, motivo: "O Shikigami no Mai não está ativo." };
+      const pk = this.system.recursosEspeciais?.pk ?? {};
+      // Onda 188: bool não vira PK/chakra ("7" de import converte).
+      const max = Math.max(0, inteiroGravado(pk.max) ?? 0);
+      const atual = Math.max(0, inteiroGravado(pk.value) ?? 0);
+      if (atual >= max) return { ok: false, motivo: "Pontos Kami já estão cheios." };
+      const chakra = inteiroGravado(this.system.recursos?.chakra?.value) ?? 0;
+      if (chakra < 1) return { ok: false, motivo: "Sem chakra (1) para a Revitalização dos Papéis." };
+      const novo = Math.min(max, atual + 3);
+      try {
+        await this.update({ "system.recursos.chakra.value": chakra - 1,
+          "system.recursosEspeciais.pk.value": novo });
+        // Onda 233: update sem aplicar/parcial não entrega PK.
+        if ((inteiroGravado(this.system.recursos?.chakra?.value) ?? 0) !== chakra - 1
+          || (inteiroGravado(this.system.recursosEspeciais?.pk?.value) ?? 0) !== novo)
+          throw new Error("Revitalização dos Papéis não foi gravada.");
+      } catch (erro) {
+        // Update parcial: restaura o lado que pousou sozinho.
+        if ((inteiroGravado(this.system.recursos?.chakra?.value) ?? 0) === chakra - 1
+          && (inteiroGravado(this.system.recursosEspeciais?.pk?.value) ?? 0) === atual)
+          try { await this.update({ "system.recursos.chakra.value": chakra }); }
+          catch { /* mesa confere */ }
+        if ((inteiroGravado(this.system.recursos?.chakra?.value) ?? 0) === chakra
+          && (inteiroGravado(this.system.recursosEspeciais?.pk?.value) ?? 0) === novo)
+          try { await this.update({ "system.recursosEspeciais.pk.value": atual }); }
+          catch { /* idem */ }
+        throw erro;
+      }
+      return { ok: true, novo };
+    });
   }
 
   /**
@@ -5656,6 +10405,9 @@ export class ShinobiActor extends Actor {
   }
   async _gravarFlagKami(chave, valor) {
     await this.update({ [`flags.shinobi-no-sho.${chave}`]: valor });
+    // Onda 233: flag sem gravar cobrava PK sem criar asas/estágio.
+    if (!mesmoValorGravado(this._flagKami(chave), valor))
+      throw new Error(`Flag ${chave} não foi gravada.`);
     return valor;
   }
 
@@ -5700,6 +10452,9 @@ export class ShinobiActor extends Actor {
    * CANHAO_RESTRITO (automacao.mjs); ausente = TODO assistido na nota.
    */
   async usarCanhaoRestrito(origemId, opts = {}) {
+    opts = ShinobiActor._optsUso(opts);
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     const origem = canhaoRestritoPorId(origemId);
     if (!origem) return { ok: false, motivo: `Origem de Canhão restrito não catalogada: ${origemId}.` };
     const hijutsus = (this.items ?? []).filter((i) => i.type === "hijutsu");
@@ -5713,7 +10468,10 @@ export class ShinobiActor extends Actor {
       return { ok: false, motivo: `${origem.nome}: poder restrito não está na ficha.` };
     const escolhidos = container ? efeitosEscolhidosItem(container) : [];
     const escolhido = escolhidos.includes("canhao") || escolhidos.includes(origemId);
-    const comprado = container?.system?.nivel ?? 1;
+    // Onda 95: nível do container forjado (999) cunhava custo/dano;
+    // teto do schema é 10 (data/item.mjs).
+    const comprado = Math.max(1, Math.min(10,
+      Math.floor(Number(container?.system?.nivel)) || 1));
     const nivelPedido = opts.nivelUsado
       ?? (opts.nivelUsadoHud !== undefined
         ? resolverNivelUsadoHud({ informado: opts.nivelUsadoHud, minimo: 1, comprado }).nivel
@@ -5732,14 +10490,42 @@ export class ShinobiActor extends Actor {
       duracao: "Instantânea", modificaDanoCorporal: false,
       mecanismo: !!opts.mecanismo, semBeneficios: r.semCusto,
       difComum: 9 + r.nivelUsado + Math.ceil(this.atributo("esp") / 2) };
-    const previaMeta = this._previaMetaTecnica(contextoMeta);
+    // Onda 140: prévia→pagamento→consumo na fila da meta.
+    let previaMeta = null;
     let custo = r.custo;
-    if (previaMeta.custoDelta && custo > 0) custo = Math.max(1, custo + previaMeta.custoDelta);
-    if (custo > 0 && !(await this.gastarChakra(custo)))
+    let metaAntes = null;
+    let metaRes = null;
+    let pagouSegmentoMeta = false;
+    let pagamentoMeta;
+    try {
+      pagamentoMeta = await this._serializarMetaTecnica(async () => {
+        previaMeta = this._previaMetaTecnica(contextoMeta);
+        if (previaMeta.custoDelta && custo > 0)
+          custo = Math.max(1, custo + previaMeta.custoDelta);
+        if (custo > 0 && !(await this.gastarChakra(custo)))
+          return { erroChakra: true };
+        pagouSegmentoMeta = true;
+        metaAntes = this._flagAptidao("metaAtivas");
+        metaRes = await this._consumirMetaTecnica(contextoMeta);
+        return {};
+      });
+    } catch (erro) {
+      if (pagouSegmentoMeta) {
+        await this._devolverRecursoDelta({ chakra: custo }).catch(() => {});
+        await this._restaurarMetaConsumida(metaAntes, previaMeta?.consumir);
+      }
+      throw erro;
+    }
+    if (pagamentoMeta.erroChakra)
       return { ok: false, motivo: game.i18n.localize("SHINOBI.SemChakra") };
-    const metaRes = await this._consumirMetaTecnica(contextoMeta);
+    // Onda 95: rolagem que lança devolve chakra e a meta consumida.
+    // Onda 128: consumidas da prévia (o consumo pode lançar no meio)
+    // e rollback por delta, sem apagar meta armada durante o fluxo.
+    const metaConsumidas = previaMeta.consumir;
+    try {
     const danoBase = Math.max(0, r.danoBase + metaRes.danoBaseDelta);
-    const nota = [r.nota, `Alcance ${r.alcance}.`, r.todo, ...metaRes.notas]
+    const nota = [r.nota, `Alcance ${r.alcance}.`,
+      "Capacidade não somada (Canhão restrito: não consta).", r.todo, ...metaRes.notas]
       .filter(Boolean).join(" ");
     const defensor = this._alvoMirado();
     const dados = { difAlvo: this._difAlvoMirado("cd"), danoBase,
@@ -5752,9 +10538,25 @@ export class ShinobiActor extends Actor {
       : await this.rollAtaque("cd", { ...dados,
           vitimaId: defensor?.id ?? null, vitimaUuid: defensor?.uuid ?? null });
     return { ok: true, custo, nivelUsado: r.nivelUsado, danoBase, resultado };
+    } catch (erro) {
+      await this._devolverRecursoDelta({ chakra: custo }).catch(() => {});
+      await this._restaurarMetaConsumida(metaAntes, metaConsumidas);
+      throw erro;
+    }
   }
 
   async usarEfeitoClaHijutsu(efeitoId, opts = {}) {
+    opts = ShinobiActor._optsUso(opts);
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
+    // Onda 75: um dono de débito — Baika/portões são o modo;
+    // Poder/Ver Texto são controle/texto, nunca card genérico.
+    if (efeitoId === "baikaNoJutsu") return this.ativarModo("baika", opts);
+    // Onda 133: "constructor"/"__proto__" ativavam o Hachimon.
+    const PORTAS75 = { kaimon: 1, kyuumon: 2, seimon: 3, shoumon: 4,
+      tomon: 5, keimon: 6, kyoumon: 7, shimon: 8 };
+    const portao75 = Object.hasOwn(PORTAS75, efeitoId) ? PORTAS75[efeitoId] : null;
+    if (portao75) return this.ativarModo("hachimon", { ...opts, nivel: portao75 });
     // v3.15.0 — Canhão restrito: efeito comum escolhido no container.
     if (efeitoId === "canhao" && opts.origemCanhao)
       return this.usarCanhaoRestrito(opts.origemCanhao, opts);
@@ -5773,6 +10575,10 @@ export class ShinobiActor extends Actor {
     // v2.26.2 — efeitos com acao "Item" (auditoria do escopo 14) são
     // equipamento, não poder — não são rolados aqui.
     if ((efeito.acao ?? "") === "Item") return { ok: false, motivo: `${efeito.nome} é um item/equipamento, não um poder — não é rolado aqui.` };
+    if (["Poder", "Ver Texto"].includes(efeito.acao ?? ""))
+      return { ok: false, motivo: efeito.acao === "Poder"
+        ? `${efeito.nome} é o poder/container — use os efeitos ou o modo dele.`
+        : `${efeito.nome}: ver texto do livro (sem uso genérico).` };
     // v2.45.0 — Técnica ligada a aptidão só rola com a aptidão possuída
     // e, no Mangekyou, dentro do par escolhido (LB p. 183); legado sem
     // par mantém o acesso (migração). Mesma regra da ficha/HUD.
@@ -5795,7 +10601,8 @@ export class ShinobiActor extends Actor {
     // preview chakra/Vitalidade/execução; selos e pré-requisito não
     // são campo do catálogo restrito — aviso "ver texto", sem
     // inventar bloqueio. Cancelar não gasta nada.
-    const compradoRestrito = container ? (container.system?.nivel ?? efeito.nivel ?? 1) : (efeito.nivel ?? 1);
+    const compradoRestrito = Math.max(1, Math.min(10, Math.floor(Number(
+      container ? (container.system?.nivel ?? efeito.nivel ?? 1) : (efeito.nivel ?? 1))) || 1));
     let nivelUsado = opts?.nivelUsado ?? null;
     // v2.68.0 — fluxo único: clique usa no nível comprado; diálogo
     // só com escolha real de nível ou Shift (opções).
@@ -5824,41 +10631,139 @@ export class ShinobiActor extends Actor {
     }
     const pvRestrito = previewUsoEfeitoRestrito(efeito, { nivelUsado: nivelUsado ?? compradoRestrito, comprado: compradoRestrito });
     nivelUsado = pvRestrito.nivelUsado;
-    const custo = pvRestrito.chakra ?? 0;
+    // Onda 75: plano* órfão fecha custo/Dif quando o efeito não traz.
+    const planoEfeito = linhasPlanoEfeito(efeitoId, {
+      nivelUsado, inteligencia: this.atributo("int"),
+      rastrear: this.pericia("rastrear"), forca: this.atributo("for"),
+      espirito: this.atributo("esp") });
+    let custo = pvRestrito.chakra ?? planoEfeito.custoChakra ?? 0;
     const custoVit = pvRestrito.vitalidade;
-    // Valida os dois custos antes de debitar qualquer um.
-    if (custo > 0 && !this.podeGastarChakra(custo)) return { ok: false, motivo: game.i18n.localize("SHINOBI.SemChakra") };
-    if (custoVit > 0 && (this.system.recursos.vitalidade.value ?? 0) < custoVit) {
-      return { ok: false, motivo: `Vitalidade insuficiente: ${efeito.nome} custa ${custoVit} de Vitalidade.` };
+    // Onda 128 — meta armada atravessava o restrito sem aplicar nem
+    // consumir (resolvedor provado na onda 127; faltava a fiação).
+    // Contexto só de parâmetro estruturado do descritor (seletores);
+    // sem duração/alcance-CD estruturados, Impacto/alcance recusam e
+    // a meta continua armada, com nota no card — nada inventado.
+    const origemTipoMeta = container?.system?.claId ? "cla" : container ? "hijutsu" : "cla";
+    const origemIdMeta = container?.system?.claId
+      || (container ? idHijutsuItem(container) : claIdDoAtor(this));
+    const descritorMeta = descritorPorSnsId(
+      `sns.efeito-restrito.${origemTipoMeta}-${origemIdMeta}.${efeitoId}`)
+      ?? descritorPorSnsId(
+        `sns.efeito-restrito.${origemTipoMeta === "cla" ? "hijutsu" : "cla"}-${origemIdMeta}.${efeitoId}`);
+    const seletoresMeta = new Set(
+      (descritorMeta?.modificadores ?? []).map((m) => m.seletor));
+    const contextoMeta = { custo, poderId: origemIdMeta ?? "", efeitoId,
+      dano: seletoresMeta.has("danoBase") || seletoresMeta.has("danoFixo"),
+      dureza: seletoresMeta.has("dureza"),
+      resistencia: seletoresMeta.has("difResistencia"),
+      temArea: seletoresMeta.has("areaEfeito"),
+      temAlcanceDistancia: false, duracao: "",
+      modificaDanoCorporal: seletoresMeta.has("forca"),
+      mecanismo: !!opts.mecanismo, semBeneficios: false,
+      difComum: 9 + nivelUsado + Math.ceil(this.atributo("esp") / 2) };
+    // Onda 140: prévia→pagamentos→consumo na fila da meta;
+    // rollback devolve só o que foi debitado de fato.
+    let previaMeta = null;
+    let metaAntes = null;
+    let metaRes = null;
+    let pagouChakraMeta = false;
+    let pagouVitMeta = false;
+    let pagamentoMeta;
+    try {
+      pagamentoMeta = await this._serializarMetaTecnica(async () => {
+        previaMeta = this._previaMetaTecnica(contextoMeta);
+        if (previaMeta.custoDelta && custo > 0)
+          custo = Math.max(1, custo + previaMeta.custoDelta);
+        // Valida os dois custos antes de debitar qualquer um.
+        if (custo > 0 && !this.podeGastarChakra(custo))
+          return { erroChakra: true };
+        if (custoVit > 0 && (this.system.recursos.vitalidade.value ?? 0) < custoVit)
+          return { erroVitalidade: true };
+        if (custo > 0 && !(await this.gastarChakra(custo)))
+          return { erroChakra: true };
+        pagouChakraMeta = custo > 0;
+        if (custoVit > 0 && !(await this.pagarVitalidade(custoVit))) {
+          await this._devolverRecursoDelta({ chakra: custo });
+          pagouChakraMeta = false;
+          return { erroVitalidade: true };
+        }
+        pagouVitMeta = custoVit > 0;
+        // Consumo só depois dos dois pagamentos (técnica que nem
+        // começa não expira a meta).
+        metaAntes = this._flagAptidao("metaAtivas");
+        metaRes = await this._consumirMetaTecnica(contextoMeta);
+        return {};
+      });
+    } catch (erro) {
+      await this._devolverRecursoDelta({
+        chakra: pagouChakraMeta ? custo : 0,
+        vitalidade: pagouVitMeta ? custoVit : 0 }).catch(() => {});
+      if (metaAntes) await this._restaurarMetaConsumida(metaAntes, previaMeta?.consumir);
+      throw erro;
     }
-    if (custo > 0) await this.gastarChakra(custo);
-    if (custoVit > 0) await this.pagarVitalidade(custoVit);
-    const notaCusto = efeito.custoChakra == null ? `<p>Custo de chakra variável — pague o que o texto do efeito descreve (${efeito.fonte}); o sistema não debitou chakra por este uso.</p>` : "";
+    if (pagamentoMeta.erroChakra)
+      return { ok: false, motivo: game.i18n.localize("SHINOBI.SemChakra") };
+    if (pagamentoMeta.erroVitalidade)
+      return { ok: false, motivo: `Vitalidade insuficiente: ${efeito.nome} custa ${custoVit} de Vitalidade.` };
+    try {
+    const notaPlano = planoEfeito.linhas.map((l) => `<p>${escaparHtmlChat(l)}</p>`).join("");
+    const notaCusto = (efeito.custoChakra == null && planoEfeito.custoChakra == null)
+      ? `<p>Custo de chakra variável — pague o que o texto do efeito descreve (${efeito.fonte}); o sistema não debitou chakra por este uso.</p>` : "";
     const notaVit = custoVit > 0 ? `<p>Custo: ${custoVit} de Vitalidade.</p>` : "";
+    const notaMeta = metaRes.notas.length
+      ? `<p>${escaparHtmlChat(metaRes.notas.join(" "))}</p>` : "";
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${efeito.nome} — Nv usado ${nivelUsado} · ${custo} de Chakra${custoVit > 0 ? ` · ${custoVit} de Vitalidade` : ""}`,
-      content: (efeito.descricao || "") + notaCusto + notaVit + botaoAplicarEfeitoPoder(),
+      content: ShinobiActor._sanearDescricaoChat(efeito.descricao || "") + notaPlano + notaCusto + notaVit + notaMeta + botaoAplicarEfeitoPoder(),
       flags: { "shinobi-no-sho": { tipo: "efeito-poder-aplicavel", atorId: this.id,
-        nome: efeito.nome, img: efeito.img ?? "", descricao: efeito.descricao ?? "",
+        atorUuid: this.uuid ?? "", nome: efeito.nome, img: efeito.img ?? "", descricao: ShinobiActor._sanearDescricaoChat(efeito.descricao ?? ""),
         efeitoId, poderId: "", origemTipo: container?.system?.claId ? "cla" : container ? "hijutsu" : "cla",
         origemId: container?.system?.claId || (container ? idHijutsuItem(container) : claIdDoAtor(this)),
         custoChakra: custo, custoVitalidade: custoVit, nivelUsado } },
       messageMode: "public"
     });
-    return { ok: true, custo, custoVitalidade: custoVit, nivelUsado };
+    } catch (erro) {
+      await this._devolverRecursoDelta({
+        chakra: pagouChakraMeta ? custo : 0,
+        vitalidade: pagouVitMeta ? custoVit : 0 }).catch(() => {});
+      await this._restaurarMetaConsumida(metaAntes, previaMeta.consumir);
+      throw erro;
+    }
+    return { ok: true, custo, custoVitalidade: custoVit, nivelUsado, meta: metaRes };
   }
 
   async usarEfeitoPk(efeitoId, subId) {
+    // Onda 95: trava (voar/estágio concorrente cobrava 2x e
+    // avançava estágio sem o anterior pousar). Onda 140: mesma
+    // trava dos modos — desativar Shikigami não intercala com o
+    // gasto/flag do sub-efeito.
+    return this._comTravaAtor("modos",
+      () => this._usarEfeitoPkInterno(efeitoId, subId));
+  }
+  async _usarEfeitoPkInterno(efeitoId, subId) {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     const efeito = efeitosDeHijutsu("kamijutsu").find((e) => e.id === efeitoId);
     const sub = efeito?.custosPk?.find((s) => s.id === subId);
     if (!efeito || !sub) return { ok: false, motivo: "Efeito Kami Ninpou não encontrado." };
-    const kami = this.hijutsus().find((i) => idHijutsuItem(i) === "kamijutsu");
-    const nivelKami = kami?.system?.nivel ?? 0;
+    const nivelKami = this.nivelHijutsu("kamijutsu"); // onda 167: "abc" furava o gate
     if (typeof efeito.nivel === "number" && nivelKami < efeito.nivel) {
       return { ok: false, motivo: `${efeito.nome} exige Kamijutsu Nv ${efeito.nivel} (H1 p. 59–61).` };
     }
-    if (subId === "vooRapido" && !this._flagKami("anjoDePapelVoar")) {
+    // Onda 140: sub-efeito já ativo/armado não cobra de novo e a
+    // sequência do Emissário não reinicia nem regride.
+    // Onda 188: asas/Voo só com true ("false" string contava).
+    if (subId === "voar" && this._flagKami("anjoDePapelVoar") === true) {
+      return { ok: false, motivo: "As asas do Anjo de Papel já estão criadas (H1 p. 59)." };
+    }
+    if (subId === "vooRapido" && this._flagKami("vooRapido") === true) {
+      return { ok: false, motivo: "O Voo Rápido já está armado para a próxima Corrida (H1 p. 59)." };
+    }
+    if (subId === "primeiroEstagio" && this._flagKami("emissarioDivinoEstagio", 0) !== 0) {
+      return { ok: false, motivo: "O Emissário Divino já está em sequência — o Primeiro Estágio não reinicia (H1 p. 59–60)." };
+    }
+    if (subId === "vooRapido" && this._flagKami("anjoDePapelVoar") !== true) {
       return { ok: false, motivo: "Voo Rápido exige as asas do Anjo de Papel criadas (use Voar antes — H1 p. 59)." };
     }
     if (subId === "segundoEstagio" && this._flagKami("emissarioDivinoEstagio", 0) !== 1) {
@@ -5870,6 +10775,12 @@ export class ShinobiActor extends Actor {
     if (sub.custoPk > 0 && !(await this.gastarRecursoEspecial("pk", sub.custoPk))) {
       return { ok: false, motivo: `Pontos Kami insuficientes: ${sub.nome} custa ${sub.custoPk} PK (H1 p. 59–61).` };
     }
+    // Onda 95: flag/card que falha devolve PK e restaura o estado.
+    const transacaoId = novaTransacao("pk");
+    const kamiAntes = { anjoDePapelVoar: this._flagKami("anjoDePapelVoar"),
+      vooRapido: this._flagKami("vooRapido"),
+      emissarioDivinoEstagio: this._flagKami("emissarioDivinoEstagio") };
+    try {
     if (subId === "voar") await this._gravarFlagKami("anjoDePapelVoar", true);
     if (subId === "vooRapido") await this._gravarFlagKami("vooRapido", true);
     if (subId === "primeiroEstagio") await this._gravarFlagKami("emissarioDivinoEstagio", 1);
@@ -5879,10 +10790,18 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${sub.nome} — ${efeito.nome} (Kami Ninpou)`,
-      content: `<p>${sub.descricao}</p><p>Custo: <strong>${sub.custoPk} Pontos Kami</strong> · Ação: ${sub.acao ?? "ver texto"} · Fonte: ${efeito.fonte}.</p>${subId === "voar" ? `<p>Asas criadas — perícia Voo nível ${vooNivel} (Espírito; o livro permite Arte como perícia-chave do Kami Ninpou — o mestre aplica Arte no lugar, se for o caso).</p>` : ""}${subId === "vooRapido" ? `<p>A próxima manobra Corrida usa Espírito (${vooNivel}) no lugar de Atletismo.</p>` : ""}`,
-      flags: { "shinobi-no-sho": { tipo: "efeitoPk", efeitoId, subId, custoPk: sub.custoPk } },
+      content: `<p>${ShinobiActor._sanearDescricaoChat(sub.descricao)}</p><p>Custo: <strong>${sub.custoPk} Pontos Kami</strong> · Ação: ${sub.acao ?? "ver texto"} · Fonte: ${efeito.fonte}.</p>${subId === "voar" ? `<p>Asas criadas — perícia Voo nível ${vooNivel} (Espírito; o livro permite Arte como perícia-chave do Kami Ninpou — o mestre aplica Arte no lugar, se for o caso).</p>` : ""}${subId === "vooRapido" ? `<p>A próxima manobra Corrida usa Espírito (${vooNivel}) no lugar de Atletismo.</p>` : ""}`,
+      flags: { "shinobi-no-sho": { tipo: "efeitoPk", efeitoId, subId, custoPk: sub.custoPk, transacaoId } },
       messageMode: "public"
     });
+    } catch (erro) {
+      // Onda 167: card pousado vale — refund + retry cobrava 2×.
+      if (cardPousado(transacaoId)) return { ok: true, sub };
+      await this._devolverRecursoDelta({ pk: sub.custoPk }).catch(() => {});
+      for (const [chave, valor] of Object.entries(kamiAntes))
+        try { await this._gravarFlagKami(chave, valor); } catch { /* mesa confere */ }
+      throw erro;
+    }
     return { ok: true, sub };
   }
 
@@ -5892,16 +10811,27 @@ export class ShinobiActor extends Actor {
    * encerrar um efeito sustentado).
    */
   async recolherAsas() {
-    if (!this._flagKami("anjoDePapelVoar")) return { ok: false, motivo: "As asas do Anjo de Papel não estão criadas." };
-    await this._gravarFlagKami("anjoDePapelVoar", false);
-    return { ok: true };
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
+    // Onda 140: trava dos modos (idem usarEfeitoPk) e o Voo
+    // Rápido armado cai junto — sem asas, sem benefício na Corrida.
+    return this._comTravaAtor("modos", async () => {
+      if (this._flagKami("anjoDePapelVoar") !== true) return { ok: false, motivo: "As asas do Anjo de Papel não estão criadas." };
+      await this.update({ "flags.shinobi-no-sho.anjoDePapelVoar": false,
+        "flags.shinobi-no-sho.vooRapido": false });
+      // Onda 233: recolher sem aplicar fingia asas recolhidas.
+      if (this._flagKami("anjoDePapelVoar") !== false
+        || this._flagKami("vooRapido") !== false)
+        return { ok: false, motivo: "As asas não puderam ser recolhidas — confira com o mestre." };
+      return { ok: true };
+    });
   }
 
   /** v2.20.0 — Estado dos efeitos Kamijutsu com duração/sequência, para o HUD. */
   estadoKami() {
     return {
-      voar: !!this._flagKami("anjoDePapelVoar"),
-      vooRapido: !!this._flagKami("vooRapido"),
+      voar: this._flagKami("anjoDePapelVoar") === true,
+      vooRapido: this._flagKami("vooRapido") === true,
       emissarioEstagio: this._flagKami("emissarioDivinoEstagio", 0) ?? 0,
       vooNivel: this.atributo("esp")
     };
@@ -5923,7 +10853,13 @@ export class ShinobiActor extends Actor {
    * ========================================================================= */
 
   /** Clones ativos guardados (flag): [{actorId, tokenId, sceneId, tipo}]. */
-  clonesAtivos() { return [...(this._flagAptidao("clonesAtivos") ?? [])]; }
+  clonesAtivos() {
+    // Onda 98: flag forjada/corrompida não lança nem vira caracteres.
+    const flag = this._flagAptidao("clonesAtivos");
+    return Array.isArray(flag)
+      ? flag.filter((c) => c && typeof c.actorId === "string" && c.actorId)
+      : [];
+  }
 
   /**
    * Cria clones como ator vinculado (token actorLink) se a cena
@@ -5932,123 +10868,527 @@ export class ShinobiActor extends Actor {
    * do clone). Custo/teto do planoClone (LB p. 76–80); card com
    * dispensar/desfazer. Sem Actor.create/cena: só o plano, sem custo.
    */
-  async criarClones({ quantidade = 1, tipo = "generico" } = {}) {
-    const verdadeiro = this.temTalentoId("cloneVerdadeiro") || this.temAptidao("cloneVerdadeiro");
-    const perfeito = this.temTalentoId("clonePerfeito") || this.temAptidao("clonePerfeito");
-    if (!perfeito && !verdadeiro && !this.temAptidao("clone") && !this.temTalentoId("clone")) {
-      ui.notifications?.warn("Clone exige a aptidão Clone (LB p. 76–79).");
-      return { ok: false, motivo: "Sem a aptidão Clone." };
+  /** Update + sincroniza flags locais (retry lê o progresso novo). */
+  async _atualizarComFlags(update) {
+    const lerCaminho = (caminho) => {
+      let o = this; for (const x of caminho.split(".")) o = o?.[x];
+      return o ?? null; };
+    const antes = Object.fromEntries(Object.entries(update)
+      .map(([caminho]) => [caminho,
+        JSON.parse(JSON.stringify(lerCaminho(caminho)))]));
+    await this.update(update);
+    // Onda 230: update que resolve sem aplicar (ou parcial: flag
+    // pago sem o débito) não sincroniza a flag local nem segue —
+    // relida de todos os campos e restaura o anterior no parcial.
+    for (const [caminho, valor] of Object.entries(update)) {
+      if (JSON.stringify(lerCaminho(caminho)) !== JSON.stringify(valor ?? null)) {
+        await this.update(antes).catch(() => {});
+        throw new Error(`Clones: gravação não confirmou (${caminho}).`);
+      }
     }
-    const plano = planoClone({ nivel: this.nivelAptidao("clone") || 1, tipo,
-      quantidade, ativos: this.clonesAtivos().length,
-      chakra: this.system.recursos?.chakra?.value ?? 0,
-      vitalidade: this.system.recursos?.vitalidade?.value ?? 0,
-      vitalidadeMax: this.system.recursos?.vitalidade?.max ?? 0,
-      verdadeiro, perfeito, baika: this.modoAtivo("baika") });
-    if (!plano.ok) { ui.notifications?.warn(plano.motivo); return plano; }
-    const criar = globalThis.Actor?.create;
-    if (typeof criar !== "function")
-      return { ok: false, motivo: "Actor.create não está disponível; nenhum custo pago.", plano };
-    // Pagamento único (Kage: Vitalidade + divisão do chakra).
-    const update = {};
-    if (plano.custoVitalidade)
-      update["system.recursos.vitalidade.value"] =
-        (this.system.recursos.vitalidade.value ?? 0) - plano.custoVitalidade;
-    if (tipo === "kage")
-      update["system.recursos.chakra.value"] = plano.chakraUsuarioDepois;
-    else if (plano.custoChakra)
-      update["system.recursos.chakra.value"] =
-        (this.system.recursos.chakra.value ?? 0) - plano.custoChakra;
-    if (Object.keys(update).length) await this.update(update);
+    for (const [caminho, valor] of Object.entries(update)) {
+      const m = caminho.match(/^flags\.shinobi-no-sho\.(.+)$/);
+      if (m) this.flags = { ...(this.flags ?? {}),
+        "shinobi-no-sho": { ...(this.flags?.["shinobi-no-sho"] ?? {}),
+          [m[1]]: valor } };
+    }
+  }
+  async criarClones(opts = {}) {
+    const { quantidade = 1, tipo = "generico" } = opts ?? {};
+    return this._comTravaAtor("clones", () => this._criarClonesInterno({ quantidade, tipo }));
+  }
+  // Onda 61 (residual) — progresso persistido da criação: a flag
+  // clonesCriacao guarda plano/pago/criados ANTES de pagar e é
+  // atualizada a cada clone registrado; falha em pagamento, ator,
+  // registro ou cartão deixa o progresso e o retry retoma daí —
+  // sem repagar, sem duplicar clone/token/cartão e sem órfão fora
+  // do registro. Clone criado mas não registrado é desfeito
+  // (token+ator); se nem o rollback apaga, vira órfão registrado
+  // na flag e o retry tenta apagar antes de criar o restante.
+  async _criarClonesInterno({ quantidade = 1, tipo = "generico" } = {}) {
+    // Onda 98: gate dono/mestre + tipo do catálogo (planoClone).
+    // Sem game.user (stub/macro fora do cliente) a permissão do
+    // documento guarda; no Foundry real sempre há usuário.
+    if (globalThis.game?.user
+      && !ShinobiActor._gateBotaoChat(this, "criar clones por ele"))
+      return { ok: false, motivo: "Sem permissão sobre o ator." };
+    if (!["generico", "kage", "mizu", "iwa"].includes(tipo)) {
+      ui.notifications?.warn("Clone: tipo desconhecido (generico, kage, mizu ou iwa — LB p. 76–80).");
+      return { ok: false, motivo: "Tipo de clone desconhecido." };
+    }
+    const gravar = (update) => this._atualizarComFlags(update);
+    const tokenExiste = (cena, tokenId) => {
+      if (!cena || !tokenId) return false;
+      const tokens = cena.tokens;
+      if (typeof tokens?.get === "function") return !!tokens.get(tokenId);
+      return [...(tokens ?? [])].some((t) => t.id === tokenId);
+    };
+    const apagarCloneSolto = async ({ actorId, tokenId, sceneId }) => {
+      const cena = sceneId ? globalThis.game?.scenes?.get(sceneId) : null;
+      const clone = globalThis.game?.actors?.get(actorId) ?? null;
+      // Onda 200: órfão forjado/corrompido não apaga ator/token
+      // alheios — só clone DESTE original (cloneDe, idem dispensa
+      // onda 118) e token desse clone; resto fica p/ mesa/retry.
+      if (clone && clone.flags?.["shinobi-no-sho"]?.cloneDe?.actorId !== this.id)
+        throw new Error("Clone órfão não é deste original; nada apagado.");
+      const token = cena && tokenId
+        ? (typeof cena.tokens?.get === "function" ? cena.tokens.get(tokenId)
+          : [...(cena.tokens ?? [])].find((t) => t.id === tokenId)) : null;
+      if (token && token.actorId !== actorId)
+        throw new Error("Token do clone órfão é de outro ator; nada apagado.");
+      if (token) await cena.deleteEmbeddedDocuments("Token", [tokenId]);
+      if (tokenExiste(cena, tokenId))
+        throw new Error("Token do clone órfão não apagou.");
+      if (clone) await clone.delete();
+      if (clone && globalThis.game?.actors?.get(actorId))
+        throw new Error("Clone órfão não apagou.");
+    };
+    let pend = this._flagAptidao("clonesCriacao");
+    // Onda 98: progresso retomado é validado inteiro — quantidade/
+    // custo/clone forjados criavam clones além do teto ou cunhavam
+    // chakra no pagamento. Inválido recusa sem sobrescrever (mesa
+    // limpa a flag clonesCriacao se for lixo).
+    const faixaPend = (v, max) => Number.isFinite(Number(v))
+      && Number(v) >= 0 && Number(v) <= max;
+    // Onda 200: id/pago têm forma fechada (gerados pelo sistema) —
+    // pago "false" pulava pagamento/aptidão, sem id casava com
+    // qualquer cartão sem criacaoId e criados duplicados
+    // inflavam a fração do desfazer.
+    const pendValido = !pend || (typeof pend.id === "string" && !!pend.id
+      && typeof pend.pago === "boolean"
+      && Number.isInteger(pend.quantidade)
+      && pend.quantidade >= 1 && pend.quantidade <= 6
+      && ["generico", "kage", "mizu", "iwa"].includes(pend.tipo)
+      && faixaPend(pend.custoChakra, 999) && faixaPend(pend.custoVitalidade, 999)
+      && (pend.chakraUsuarioDepois == null || faixaPend(pend.chakraUsuarioDepois, 9999))
+      && pend.clone && typeof pend.clone === "object"
+      && faixaPend(pend.clone.vitalidade, 9999) && faixaPend(pend.clone.chakra, 9999)
+      && Number.isFinite(Number(pend.clone.penalidadeTestes))
+      && Array.isArray(pend.criados) && pend.criados.length <= pend.quantidade
+      && pend.criados.every((c) => c && typeof c.actorId === "string")
+      && new Set(pend.criados.map((c) => c.actorId)).size === pend.criados.length
+      && (pend.orfaos == null || (Array.isArray(pend.orfaos)
+        && pend.orfaos.every((c) => c && typeof c.actorId === "string"))));
+    if (!pendValido) {
+      ui.notifications?.warn("Clone: progresso de criação inválido guardado no ator — nada pago nem criado; a mesa confere a flag clonesCriacao.");
+      return { ok: false, motivo: "Progresso de criação de clones inválido." };
+    }
+    const retomando = !!(pend && Number.isInteger(pend.quantidade)
+      && pend.quantidade >= 1 && Array.isArray(pend.criados));
+    if (!retomando) {
+      const verdadeiro = this.temTalentoId("cloneVerdadeiro") || this.temAptidao("cloneVerdadeiro");
+      const perfeito = this.temTalentoId("clonePerfeito") || this.temAptidao("clonePerfeito");
+      if (!perfeito && !verdadeiro && !this.temAptidao("clone") && !this.temTalentoId("clone")) {
+        ui.notifications?.warn("Clone exige a aptidão Clone (LB p. 76–79).");
+        return { ok: false, motivo: "Sem a aptidão Clone." };
+      }
+      const planoNovo = planoClone({ nivel: this.nivelAptidao("clone") || 1, tipo,
+        quantidade, ativos: this.clonesAtivos().length,
+        chakra: this.system.recursos?.chakra?.value ?? 0,
+        vitalidade: this.system.recursos?.vitalidade?.value ?? 0,
+        vitalidadeMax: this.system.recursos?.vitalidade?.max ?? 0,
+        verdadeiro, perfeito, baika: this.modoAtivo("baika") });
+      if (!planoNovo.ok) { ui.notifications?.warn(planoNovo.motivo); return planoNovo; }
+      if (typeof globalThis.Actor?.create !== "function")
+        return { ok: false, motivo: "Actor.create não está disponível; nenhum custo pago.", plano: planoNovo };
+      pend = { id: `criacao-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`,
+        tipo, quantidade: planoNovo.quantidade, verdadeiro, perfeito,
+        custoChakra: planoNovo.custoChakra,
+        custoVitalidade: planoNovo.custoVitalidade,
+        chakraUsuarioDepois: planoNovo.chakraUsuarioDepois,
+        clone: planoNovo.clone, pago: false, criados: [], orfaos: [] };
+      // Progresso antes do pagamento: se esta gravação falha, nada
+      // foi pago nem criado e o retry começa limpo.
+      await gravar({ "flags.shinobi-no-sho.clonesCriacao": pend });
+    } else {
+      ui.notifications?.info("Retomando a criação de clones interrompida — sem pagar de novo.");
+      // Onda 118: progresso NÃO pago recalcula o plano com os
+      // recursos de agora — chakra velho do Kage cunhava, custo
+      // sem saldo ia negativo e custo/clone forjados na faixa
+      // passavam. Pago segue como está (retry não repaga).
+      if (!pend.pago) {
+        const verdadeiro = this.temTalentoId("cloneVerdadeiro") || this.temAptidao("cloneVerdadeiro");
+        const perfeito = this.temTalentoId("clonePerfeito") || this.temAptidao("clonePerfeito");
+        if (!perfeito && !verdadeiro && !this.temAptidao("clone") && !this.temTalentoId("clone")) {
+          ui.notifications?.warn("Clone exige a aptidão Clone (LB p. 76–79).");
+          return { ok: false, motivo: "Sem a aptidão Clone." };
+        }
+        const outrosAtivos = this.clonesAtivos()
+          .filter((c) => !pend.criados.some((r) => r.actorId === c.actorId)).length;
+        const planoNovo = planoClone({ nivel: this.nivelAptidao("clone") || 1,
+          tipo: pend.tipo, quantidade: pend.quantidade, ativos: outrosAtivos,
+          chakra: this.system.recursos?.chakra?.value ?? 0,
+          vitalidade: this.system.recursos?.vitalidade?.value ?? 0,
+          vitalidadeMax: this.system.recursos?.vitalidade?.max ?? 0,
+          verdadeiro, perfeito, baika: this.modoAtivo("baika") });
+        if (!planoNovo.ok) { ui.notifications?.warn(planoNovo.motivo); return planoNovo; }
+        pend = { ...pend, verdadeiro, perfeito,
+          custoChakra: planoNovo.custoChakra,
+          custoVitalidade: planoNovo.custoVitalidade,
+          chakraUsuarioDepois: planoNovo.chakraUsuarioDepois,
+          clone: planoNovo.clone };
+        await gravar({ "flags.shinobi-no-sho.clonesCriacao": pend });
+      }
+    }
+    // Onda 150: pend PAGO retomado não recalcula (retry não
+    // repaga), mas clone vit/chakra forjados na faixa 9999 criavam
+    // clone acima do máximo do original; prende ao máximo (plano
+    // legítimo nunca passa dele).
+    // Onda 176: custo/vit/chakra/penalidade são determinísticos
+    // do tipo+quantidade (planoClone, LB p. 76-80) — pend pago
+    // forjado com custo 999 cunhava no reembolso do desfazer e
+    // clone genérico nascia com vit/chakra no máximo. Só o chakra
+    // Kage (divisão do pagamento) e a vit Iwa (máx/5) dependem do
+    // estado, presos ao teto do plano.
+    if (retomando && pend.pago)
+      pend = { ...pend,
+        verdadeiro: pend.verdadeiro === true,
+        perfeito: pend.perfeito === true,
+        custoChakra: pend.tipo === "kage" ? 0 : pend.quantidade,
+        custoVitalidade: pend.tipo === "kage" ? 3 * pend.quantidade : 0,
+        clone: { ...pend.clone,
+          vitalidade: pend.tipo === "iwa"
+            ? Math.min(numeroGravado(pend.clone.vitalidade) ?? 0,
+              (inteiroGravado(this.system.recursos?.vitalidade?.max) ?? 9999) / 5)
+            : 1,
+          chakra: pend.tipo === "kage"
+            ? Math.min(inteiroGravado(pend.clone.chakra) ?? 0,
+              inteiroGravado(this.system.recursos?.chakra?.max) ?? 9999)
+            : 0,
+          penalidadeTestes: pend.perfeito === true ? 0 : -3,
+          falhaHabilidadeCombate: pend.clone.falhaHabilidadeCombate === true } };
+    const plano = { ok: true, tipo: pend.tipo, quantidade: pend.quantidade,
+      custoChakra: pend.custoChakra, custoVitalidade: pend.custoVitalidade,
+      chakraUsuarioDepois: pend.chakraUsuarioDepois, clone: pend.clone };
+    // Órfãos de rollback anterior: apagar antes de criar o resto,
+    // senão o teto e o registro divergem dos atores vivos.
+    if (pend.orfaos?.length) {
+      const restantes = [];
+      for (const orfao of pend.orfaos) {
+        try { await apagarCloneSolto(orfao); } catch { restantes.push(orfao); }
+      }
+      pend = { ...pend, orfaos: restantes };
+      await gravar({ "flags.shinobi-no-sho.clonesCriacao": pend });
+      if (restantes.length)
+        throw new Error("Clone órfão de tentativa anterior não pôde ser apagado; a mesa apaga o ator e tenta de novo.");
+    }
+    if (!pend.pago) {
+      // Pagamento + marca pago no mesmo update: um sem o outro não
+      // grava, então retry nem perde nem repete o pagamento.
+      const update = { "flags.shinobi-no-sho.clonesCriacao":
+        { ...pend, pago: true } };
+      if (pend.custoVitalidade)
+        update["system.recursos.vitalidade.value"] =
+          (this.system.recursos.vitalidade.value ?? 0) - pend.custoVitalidade;
+      if (pend.tipo === "kage")
+        update["system.recursos.chakra.value"] = pend.chakraUsuarioDepois;
+      else if (pend.custoChakra)
+        update["system.recursos.chakra.value"] =
+          (this.system.recursos.chakra.value ?? 0) - pend.custoChakra;
+      await gravar(update);
+      pend = { ...pend, pago: true };
+    }
     const base = typeof this.toObject === "function" ? this.toObject()
       : { name: this.name, type: this.type, system: this.system ?? {} };
     const cena = globalThis.canvas?.scene ?? null;
     const meuToken = [...(globalThis.canvas?.tokens?.controlled ?? [])]
       .find((tk) => tk.actor?.id === this.id)
       ?? [...(cena?.tokens ?? [])].find((tk) => tk.actorId === this.id) ?? null;
-    const criados = [];
-    try {
-      for (let i = 0; i < plano.quantidade; i++) {
-        const dados = JSON.parse(JSON.stringify(base));
-        delete dados._id; delete dados.folder; delete dados.effects;
-        delete dados.ownership; // sem ownership automática
-        dados.name = `${this.name} — Clone${plano.quantidade > 1 ? ` ${i + 1}` : ""}`;
-        dados.system = dados.system ?? {};
-        dados.system.recursos = dados.system.recursos ?? {};
-        dados.system.recursos.vitalidade = { value: plano.clone.vitalidade };
-        dados.system.recursos.chakra = { value: plano.clone.chakra };
-        dados.prototypeToken = { ...(dados.prototypeToken ?? {}),
-          name: dados.name, actorLink: true };
-        dados.flags = { "shinobi-no-sho": { cloneDe: {
-          actorId: this.id ?? null, uuid: this.uuid ?? null, tipo,
-          penalidadeTestes: plano.clone.penalidadeTestes,
-          falhaHabilidadeCombate: plano.clone.falhaHabilidadeCombate,
-          verdadeiro, perfeito } } };
-        const clone = await criar(dados);
-        let tokenId = null;
-        if (cena && meuToken && typeof cena.createEmbeddedDocuments === "function") {
-          try {
-            const grade = cena.grid?.size ?? 50;
-            const [token] = await cena.createEmbeddedDocuments("Token", [{
-              actorId: clone.id, actorLink: true, name: dados.name,
-              x: (meuToken.x ?? 0) + grade * (i + 1), y: meuToken.y ?? 0,
-              texture: { src: clone.prototypeToken?.texture?.src ?? clone.img ?? "" }
-            }]);
-            tokenId = token?.id ?? null;
-          } catch { /* cena não permite: ator fica, token é da mesa */ }
+    const tentarToken = async (clone, nome, indice) => {
+      if (!cena || !meuToken || typeof cena.createEmbeddedDocuments !== "function")
+        return null;
+      // Onda 215: token pousado que lança (ou resolve sem id) é
+      // adotado por diff — devolver null fazia o retry criar um
+      // 2º token do mesmo clone.
+      const listarTokens = () => { try {
+        return [...(cena.tokens?.values?.() ?? cena.tokens ?? [])];
+      } catch { return []; } };
+      const idsAntesToken = new Set(listarTokens().map((t) => t.id));
+      const adotarToken = () => listarTokens()
+        .find((t) => t.actorId === clone.id && !idsAntesToken.has(t.id))?.id ?? null;
+      try {
+        const grade = cena.grid?.size ?? 50;
+        const [token] = await cena.createEmbeddedDocuments("Token", [{
+          actorId: clone.id, actorLink: true, name: nome,
+          x: (meuToken.x ?? 0) + grade * (indice + 1), y: meuToken.y ?? 0,
+          texture: { src: clone.prototypeToken?.texture?.src ?? clone.img ?? "" }
+        }]);
+        return token?.id ?? adotarToken();
+      } catch { return adotarToken(); } // cena não permite: ator fica, token é da mesa
+    };
+    // Retry também tenta de novo o token de clone já registrado
+    // sem token (falha transitória da cena); sem travar a criação.
+    if (retomando) {
+      for (let i = 0; i < pend.criados.length; i++) {
+        const registro = pend.criados[i];
+        if (registro.tokenId) continue;
+        const clone = globalThis.game?.actors?.get(registro.actorId);
+        // Onda 215: criados forjado não cria token de vítima —
+        // só clone DESTE original (cloneDe, idem dispensa).
+        if (!clone || clone.flags?.["shinobi-no-sho"]?.cloneDe?.actorId !== this.id)
+          continue;
+        const tokenId = await tentarToken(clone, clone.name, i);
+        if (!tokenId) continue;
+        const atualizado = { ...registro, tokenId, sceneId: cena?.id ?? null };
+        const pendNovoToken = { ...pend, criados: pend.criados.map((c, j) =>
+          j === i ? atualizado : c) };
+        try {
+          await gravar({
+            "flags.shinobi-no-sho.clonesAtivos": this.clonesAtivos()
+              .map((c) => c.actorId === registro.actorId ? atualizado : c),
+            "flags.shinobi-no-sho.clonesCriacao": pendNovoToken });
+        } catch (erro) {
+          // Onda 176: registro do token falhou — apaga o token
+          // criado, senão o retry criava um 2º token do clone.
+          // Se o registro pousou e lançou, o token é o registrado.
+          const pousado = this._flagAptidao("clonesCriacao");
+          if (!pousado?.criados?.some((c) => c.tokenId === tokenId)) {
+            await cena?.deleteEmbeddedDocuments?.("Token", [tokenId])
+              .catch(() => {});
+            throw erro;
+          }
         }
-        criados.push({ actorId: clone.id, tokenId,
-          sceneId: tokenId ? (cena?.id ?? null) : null, tipo });
+        pend = pendNovoToken;
       }
-    } catch (erro) {
-      // Falha no meio: desfaz o que criou e devolve o pagamento.
-      for (const c of criados) {
-        try { await globalThis.game?.actors?.get(c.actorId)?.delete(); } catch { /* mesa */ }
-      }
-      const devolve = {};
-      if (plano.custoVitalidade) devolve["system.recursos.vitalidade.value"] =
-        this.system.recursos.vitalidade.value ?? 0;
-      devolve["system.recursos.chakra.value"] =
-        (this.system.recursos.chakra.value ?? 0)
-        + (tipo === "kage" ? plano.clone.chakra * plano.quantidade : plano.custoChakra);
-      try { await this.update(devolve); } catch { /* mesa confere */ }
-      throw erro;
     }
-    await this._setFlagAptidao("clonesAtivos", [...this.clonesAtivos(), ...criados]);
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Clone",
-      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> cria ${plano.quantidade} clone(s) (${escaparHtmlChat(tipo)}, LB p. 76–80): Vitalidade ${plano.clone.vitalidade}, chakra ${plano.clone.chakra}, ${plano.clone.penalidadeTestes} em todos os testes${plano.clone.falhaHabilidadeCombate ? "; Nível 2 falha em Habilidade de Combate" : ""}. Ator vinculado criado sem ownership automática${criados.some((c) => c.tokenId) ? " e token ao lado" : " (sem token na cena — arraste o ator)"}; posição/ações são da mesa.</p><p><button type="button" data-sns-dispensar-clones data-ator-id="${this.id}">Desfazer clones</button></p>`,
-      flags: { "shinobi-no-sho": { tipo: "clones", atorId: this.id,
-        atorUuid: this.uuid ?? "", criados, plano: { tipo,
-          custoChakra: plano.custoChakra, custoVitalidade: plano.custoVitalidade,
-          chakraClone: plano.clone.chakra }, estado: "aplicado" } },
-      messageMode: "public" });
-    return { ok: true, plano, criados };
+    while (pend.criados.length < pend.quantidade) {
+      const criar = globalThis.Actor?.create;
+      if (typeof criar !== "function")
+        return { ok: false, pendente: true,
+          motivo: "Actor.create não está disponível; progresso guardado para tentar de novo.", plano };
+      const i = pend.criados.length;
+      const dados = JSON.parse(JSON.stringify(base));
+      delete dados._id; delete dados.folder; delete dados.effects;
+      delete dados.ownership; // sem ownership automática
+      dados.name = `${this.name} — Clone${pend.quantidade > 1 ? ` ${i + 1}` : ""}`;
+      dados.system = dados.system ?? {};
+      dados.system.recursos = dados.system.recursos ?? {};
+      // Onda 98: dinheiro não duplica com o clone.
+      dados.system.ryos = 0; dados.system.ryosGuardados = 0;
+      dados.system.recursos.vitalidade = { value: pend.clone.vitalidade };
+      dados.system.recursos.chakra = { value: pend.clone.chakra };
+      dados.prototypeToken = { ...(dados.prototypeToken ?? {}),
+        name: dados.name, actorLink: true };
+      dados.flags = { "shinobi-no-sho": { cloneDe: {
+        actorId: this.id ?? null, uuid: this.uuid ?? null, tipo: pend.tipo,
+        penalidadeTestes: pend.clone.penalidadeTestes,
+        falhaHabilidadeCombate: pend.clone.falhaHabilidadeCombate,
+        verdadeiro: pend.verdadeiro, perfeito: pend.perfeito } } };
+      // Falha aqui: progresso (pago + já criados) fica na flag e o
+      // retry cria só o restante, sem reembolso parcial confuso.
+      const clone = await criar(dados);
+      // Onda 118: create que resolve sem criar não vira exceção
+      // em loop — progresso pago fica p/ retry criar o restante.
+      if (!clone?.id) return { ok: false, pendente: true,
+        motivo: "Actor.create não criou o clone; progresso guardado para tentar de novo.", plano };
+      const tokenId = await tentarToken(clone, dados.name, i);
+      const registro = { actorId: clone.id, tokenId,
+        sceneId: tokenId ? (cena?.id ?? null) : null, tipo: pend.tipo };
+      const pendNovo = { ...pend, criados: [...pend.criados, registro] };
+      try {
+        // Registro no mesmo update do progresso: clone nunca fica
+        // vivo fora de clonesAtivos nem contado duas vezes.
+        await gravar({
+          "flags.shinobi-no-sho.clonesAtivos":
+            [...this.clonesAtivos().filter((c) => c.actorId !== clone.id), registro],
+          "flags.shinobi-no-sho.clonesCriacao": pendNovo });
+      } catch (erro) {
+        // Onda 137: registro que pousa e lança vale — apagar o
+        // clone deixava registro pago apontando p/ ator morto.
+        const pousado = this._flagAptidao("clonesCriacao");
+        if (!pousado?.criados?.some((c) => c.actorId === clone.id)) {
+          try { await apagarCloneSolto(registro); }
+          catch {
+            try { await gravar({ "flags.shinobi-no-sho.clonesCriacao":
+              { ...pend, orfaos: [...(pend.orfaos ?? []), registro] } }); }
+            catch { /* dupla falha: mesa apaga o clone solto */ }
+          }
+          throw erro;
+        }
+      }
+      pend = pendNovo;
+    }
+    // Onda 215: clone retomado vivo fora de clonesAtivos (flag
+    // perdida/corrompida) volta ao registro antes do cartão —
+    // sem isso dispensa/desfazer nunca o alcançavam. Só clone
+    // DESTE original entra; forjado/morto fica fora.
+    const ativosAtuais = this.clonesAtivos();
+    const faltandoAtivos = pend.criados.filter((r) =>
+      !ativosAtuais.some((c) => c.actorId === r.actorId)
+      && globalThis.game?.actors?.get(r.actorId)
+        ?.flags?.["shinobi-no-sho"]?.cloneDe?.actorId === this.id);
+    if (faltandoAtivos.length) {
+      try { await gravar({ "flags.shinobi-no-sho.clonesAtivos":
+        [...ativosAtuais, ...faltandoAtivos] }); }
+      catch (erro) {
+        if (!faltandoAtivos.every((r) =>
+          this.clonesAtivos().some((c) => c.actorId === r.actorId)))
+          throw erro;
+      }
+    }
+    // Cartão por id da criação: se limpar o progresso falhar depois
+    // do cartão, o retry acha o cartão e não duplica.
+    const cartaoExiste = [...(globalThis.game?.messages ?? [])]
+      .some((m) => m.flags?.["shinobi-no-sho"]?.criacaoId === pend.id);
+    if (!cartaoExiste) {
+      const cartaoClones = await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Clone",
+        content: `<p><strong>${escaparHtmlChat(this.name)}</strong> cria ${pend.quantidade} ${pend.quantidade === 1 ? "clone" : "clones"} (${escaparHtmlChat(pend.tipo)}, LB p. 76–80): Vitalidade ${pend.clone.vitalidade}, chakra ${pend.clone.chakra}, ${pend.clone.penalidadeTestes} em todos os testes${pend.clone.falhaHabilidadeCombate ? "; Nível 2 falha em Habilidade de Combate" : ""}. Ator vinculado criado sem ownership automática${pend.criados.some((c) => c.tokenId) ? " e token ao lado" : " (sem token na cena — arraste o ator)"}; posição/ações são da mesa.</p><p><button type="button" data-sns-dispensar-clones data-ator-id="${escaparHtmlChat(this.id)}">Desfazer clones</button></p>`,
+        flags: { "shinobi-no-sho": { tipo: "clones", atorId: this.id,
+          atorUuid: this.uuid ?? "", criacaoId: pend.id, criados: pend.criados,
+          plano: { tipo: pend.tipo, custoChakra: pend.custoChakra,
+            custoVitalidade: pend.custoVitalidade,
+            chakraClone: pend.clone.chakra }, estado: "aplicado" } },
+        ...this._modoMensagemDesfazer([this]) });
+      // Onda 230: cartão que resolve sem criar retém o progresso
+      // (limpar o pend deixava clones sem desfazer pelo cartão).
+      if (!cartaoClones?.id
+        && ![...(globalThis.game?.messages ?? [])]
+          .some((m) => m.flags?.["shinobi-no-sho"]?.criacaoId === pend.id))
+        throw new Error("Clone: cartão não foi criado.");
+    }
+    await gravar({ "flags.shinobi-no-sho.clonesCriacao": null });
+    return { ok: true, plano, criados: pend.criados };
   }
 
   /** Dispensa clones (ação livre, LB p. 76): apaga token+ator; Kage
-   * devolve o chakra restante do clone. Sem reembolso do custo. */
-  async dispensarClones({ actorIds = null } = {}) {
+   * devolve o chakra restante do clone. Sem reembolso do custo.
+   * Onda 61 (residual): progresso na flag clonesDispensa com o
+   * chakra Kage fotografado ANTES de apagar; remoção do registro,
+   * crédito e limpeza do progresso vão num update só — falha em
+   * qualquer ponto e o retry credita uma vez, sem perder o chakra
+   * de clone já apagado nem deixar token órfão fora do registro. */
+  async dispensarClones(opts = {}) {
+    const { actorIds = null } = opts ?? {};
+    return this._comTravaAtor("clones",
+      () => this._dispensarClonesInterno({ actorIds }));
+  }
+  async _dispensarClonesInterno({ actorIds = null } = {}) {
+    // Onda 98: gate dono/mestre (desfazer pelo cartão já confere;
+    // sem game.user, idem criarClones).
+    if (globalThis.game?.user
+      && !ShinobiActor._gateBotaoChat(this, "dispensar os clones"))
+      return { ok: false, motivo: "Sem permissão sobre o ator.", dispensados: 0,
+        chakraDevolvido: 0, pendentes: 0 };
     const ativos = this.clonesAtivos();
-    const alvos = actorIds ? ativos.filter((c) => actorIds.includes(c.actorId)) : ativos;
-    let chakraDevolvido = 0;
+    // Onda 215: alvos não-array (flag corrompida) lançava no
+    // spread e travava toda dispensa/desfazer; vira vazio e a
+    // flag inválida é limpa no retorno sem alvos.
+    const pendBruto = this._flagAptidao("clonesDispensa");
+    const pendAnterior = Array.isArray(pendBruto?.alvos) ? pendBruto.alvos : [];
+    const pendInvalido = !!pendBruto && !Array.isArray(pendBruto.alvos);
+    const vistos = new Set();
+    // Onda 98: actorIds só array de ids — string virava substring.
+    const idsPedidos = actorIds == null ? null
+      : new Set((Array.isArray(actorIds) ? actorIds : [])
+        .filter((id) => typeof id === "string"));
+    const pedidos = (idsPedidos
+      ? ativos.filter((c) => idsPedidos.has(c.actorId)) : ativos)
+      // Onda 118: registro apontando p/ o próprio original nunca
+      // o apaga (limpeza do registro abaixo).
+      .filter((c) => c.actorId && c.actorId !== this.id);
+    const alvos = [...pendAnterior, ...pedidos]
+      // Onda 215: pend apontando p/ o próprio original nunca o
+      // dispensa nem fica pendente eterno (idem pedidos, onda 118).
+      .filter((c) => c?.actorId && c.actorId !== this.id
+        && !vistos.has(c.actorId) && vistos.add(c.actorId))
+      .map((c) => {
+        const clone = globalThis.game?.actors?.get(c.actorId) ?? null;
+        // Clone vivo: foto atual. Clone já apagado em tentativa
+        // anterior: mantém a foto guardada (é o crédito devido).
+        // Onda 150: foto forjada/corrompida ("lixo"/array) virava
+        // NaN e comia o crédito legítimo dos demais clones no
+        // reduce; só inteiro em [0, máximo do original].
+        // Onda 185: tipo do clone vivo é o cloneDe gravado na
+        // criação — pend/registro forjado "kage" em clone genérico
+        // devolvia chakra nunca dividido. Legado sem tipo: registro.
+        const tipoClone = ["generico", "kage", "mizu", "iwa"]
+          .includes(clone?.flags?.["shinobi-no-sho"]?.cloneDe?.tipo)
+          ? clone.flags["shinobi-no-sho"].cloneDe.tipo : c.tipo;
+        const chakraKage = tipoClone === "kage"
+          ? Math.min(inteiroGravado(this.system.recursos?.chakra?.max) ?? 9999,
+            Math.max(0, inteiroGravado(clone
+              ? clone.system?.recursos?.chakra?.value
+              : c.chakraKage) ?? 0))
+          : 0;
+        const registro = ativos.find((a) => a.actorId === c.actorId) ?? c;
+        return { actorId: c.actorId, tokenId: registro.tokenId ?? null,
+          sceneId: registro.sceneId ?? null, tipo: tipoClone, chakraKage };
+      });
+    if (!alvos.length) {
+      if (ativos.some((c) => c.actorId === this.id) || pendAnterior.length || pendInvalido)
+        await this._atualizarComFlags({
+          "flags.shinobi-no-sho.clonesAtivos":
+            ativos.filter((c) => c.actorId !== this.id),
+          ...(pendAnterior.length || pendInvalido
+            ? { "flags.shinobi-no-sho.clonesDispensa": null } : {}) });
+      return { ok: true, dispensados: 0, chakraDevolvido: 0, pendentes: 0 };
+    }
+    const gravar = (update) => this._atualizarComFlags(update);
+    // Progresso antes de apagar: se gravar falha, nada foi apagado.
+    await gravar({ "flags.shinobi-no-sho.clonesDispensa": { alvos } });
+    const apagados = [], restantes = [];
     for (const c of alvos) {
       const clone = globalThis.game?.actors?.get(c.actorId) ?? null;
-      if (c.tipo === "kage" && clone)
-        chakraDevolvido += Math.max(0, clone.system?.recursos?.chakra?.value ?? 0);
-      if (c.tokenId && c.sceneId) {
-        try { await globalThis.game?.scenes?.get(c.sceneId)
-          ?.deleteEmbeddedDocuments("Token", [c.tokenId]); } catch { /* sem permissão */ }
+      // Onda 118: só apaga clone DESTE original (cloneDe) — flag
+      // forjada apontando p/ outro personagem o apagava. Sem
+      // cloneDe fica pendente; mesa apaga à mão e o retry limpa.
+      if (clone && clone.flags?.["shinobi-no-sho"]?.cloneDe?.actorId !== this.id) {
+        restantes.push(c); continue;
       }
-      try { await clone?.delete(); } catch { /* sem permissão: mesa apaga */ }
+      const cena = c.sceneId ? globalThis.game?.scenes?.get(c.sceneId) : null;
+      const tokenExiste = () => !!cena && (typeof cena.tokens?.get === "function"
+        ? !!cena.tokens.get(c.tokenId)
+        : [...(cena.tokens ?? [])].some((t) => t.id === c.tokenId));
+      // Onda 200: token registrado que é de outro ator não apaga
+      // nem credita — fica pendente p/ mesa (clone morto com
+      // tokenId forjado apagava token alheio e creditava kage).
+      const tokenAlvo = cena && c.tokenId
+        ? (typeof cena.tokens?.get === "function" ? cena.tokens.get(c.tokenId)
+          : [...(cena.tokens ?? [])].find((t) => t.id === c.tokenId)) : null;
+      if (tokenAlvo && tokenAlvo.actorId !== c.actorId) {
+        restantes.push(c); continue;
+      }
+      if (tokenExiste()) {
+        try { await cena.deleteEmbeddedDocuments("Token", [c.tokenId]); }
+        catch { restantes.push(c); continue; } // token vivo: clone fica p/ retry
+        if (tokenExiste()) { restantes.push(c); continue; }
+      }
+      if (clone) {
+        try { await clone.delete(); }
+        catch { restantes.push(c); continue; } // sem permissão: mesa apaga, retry limpa
+        // Onda 118: delete que resolve sem apagar não credita
+        // chakra Kage nem limpa o registro (clone vivo órfão).
+        if (globalThis.game?.actors?.get(c.actorId)) {
+          restantes.push(c); continue;
+        }
+      }
+      apagados.push(c);
     }
-    await this._setFlagAptidao("clonesAtivos",
-      ativos.filter((c) => !alvos.includes(c)));
-    if (chakraDevolvido > 0)
-      await this.update({ "system.recursos.chakra.value":
-        Math.min(this.system.recursos.chakra.max ?? Infinity,
-          (this.system.recursos.chakra.value ?? 0) + chakraDevolvido) });
-    return { ok: true, dispensados: alvos.length, chakraDevolvido };
+    const chakraDevolvido = apagados.reduce((s, c) => s + c.chakraKage, 0);
+    const apagadosIds = new Set(apagados.map((c) => c.actorId));
+    const update = {
+      "flags.shinobi-no-sho.clonesAtivos":
+        ativos.filter((c) => !apagadosIds.has(c.actorId) && c.actorId !== this.id),
+      "flags.shinobi-no-sho.clonesDispensa":
+        restantes.length ? { alvos: restantes } : null };
+    if (chakraDevolvido > 0) // onda 185: string/array não concatena ("10"+5)
+      update["system.recursos.chakra.value"] =
+        Math.min(inteiroGravado(this.system.recursos?.chakra?.max) ?? Infinity,
+          (inteiroGravado(this.system.recursos?.chakra?.value) ?? 0) + chakraDevolvido);
+    // Onda 200: update final pousado que lança vale (relida de
+    // todos os campos) — lançar fazia o chamador tratar como
+    // falha com crédito já feito (desfazer clones liberava o
+    // claim e o retry recalculava sobre estado já dispensado).
+    try { await gravar(update); } catch (erro) {
+      const aplicado = Object.entries(update).every(([k, v]) => {
+        let o = this; for (const x of k.split(".")) o = o?.[x];
+        return JSON.stringify(o ?? null) === JSON.stringify(v ?? null);
+      });
+      if (!aplicado) throw erro;
+    }
+    return { ok: true, dispensados: apagados.length,
+      chakraDevolvido, pendentes: restantes.length };
   }
 
   /** Desfazer criação pelo card: dispensa + devolve custo pago (delta). */
@@ -6058,18 +11398,91 @@ export class ShinobiActor extends Actor {
       if (!f || f.tipo !== "clones" || f.estado !== "aplicado") return null;
       const ator = ShinobiActor._atorPorReferencia(f.atorUuid, f.atorId);
       if (!ator || !ShinobiActor._gateBotaoChat(ator, "desfazer os clones")) return null;
-      await ator.dispensarClones({ actorIds: (f.criados ?? []).map((c) => c.actorId) });
-      const update = {};
-      if (f.plano?.custoChakra) update["system.recursos.chakra.value"] = Math.min(
-        ator.system.recursos.chakra.max ?? Infinity,
-        (ator.system.recursos.chakra.value ?? 0) + f.plano.custoChakra);
-      if (f.plano?.custoVitalidade) update["system.recursos.vitalidade.value"] = Math.min(
-        ator.system.recursos.vitalidade.max ?? Infinity,
-        (ator.system.recursos.vitalidade.value ?? 0) + f.plano.custoVitalidade);
-      if (Object.keys(update).length) await ator.update(update);
-      try { await msg.update({ "flags.shinobi-no-sho.estado": "desfeito",
-        content: `${msg.content ?? ""}<p>Clones desfeitos — custo devolvido.</p>` }); } catch { /* cartão */ }
-      if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].estado = "desfeito";
+      if (!ShinobiActor._conferirAutorCard(msg, ator, null)) return null;
+      // Onda55: claim desfeito barra mesmo se o cartão ainda lê aplicado.
+      // Onda 215: mas marca o cartão (update dele falhou depois
+      // de concluir) — sem reembolsar nem dispensar de novo.
+      if (ShinobiActor._claimChatAtor(ator, msg, "desfazerClones")?.estado === "desfeito") {
+        try { await msg.update({ "flags.shinobi-no-sho.estado": "desfeito",
+          content: `${msg.content ?? ""}<p>Clones desfeitos — custo dos clones ainda ativos devolvido.</p>` }); } catch { /* cartão */ }
+        if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].estado = "desfeito";
+        return { sucesso: true };
+      }
+      const claim = await ShinobiActor._reivindicarChatAtor(ator, msg, "desfazerClones", "aplicado");
+      if (!claim) return null;
+      // Onda55: progresso no claim (padrão economia) — fração original
+      // e reembolso feito sobrevivem a falha/retry sem recalcular
+      // menor (clones já dispensados) nem reembolsar de novo.
+      let fracaoClones = Number.isFinite(claim.fracaoClones)
+        ? Math.min(1, Math.max(0, claim.fracaoClones)) : null;
+      let reembolsoClonesFeito = !!claim.reembolsoClonesFeito;
+      try {
+        const idsCriados = [...new Set((Array.isArray(f.criados) ? f.criados : []).map((c) => c?.actorId)
+          .filter((id) => typeof id === "string" && /^[A-Za-z0-9_-]{1,64}$/.test(id)))].slice(0, 20);
+        const ativosIds = new Set(ator.clonesAtivos().map((c) => c.actorId));
+        const clonesPresentes = idsCriados.filter((id) => ativosIds.has(id));
+        if (fracaoClones === null) {
+          fracaoClones = idsCriados.length ? clonesPresentes.length / idsCriados.length : 0;
+          // Onda 74: sem progresso gravado (token trocado) aborta
+          // antes de dispensar — fração recalculada menor no retry
+          // comeria o reembolso.
+          if (!(await ShinobiActor._gravarClaimChatAtor(ator, msg, "desfazerClones",
+            { ...claim, fracaoClones, reembolsoClonesFeito },
+            { tokenEsperado: claim.token ?? null })))
+            throw new Error("progresso do desfazer clones não gravado");
+        }
+        if (clonesPresentes.length) {
+          const dispensa = await ator.dispensarClones({ actorIds: clonesPresentes });
+          // Clone que não apagou (permissão/token): claim volta a
+          // aplicado com o progresso e o retry do cartão completa,
+          // sem reembolsar antes de dispensar de fato.
+          // Onda 215: dispensa recusada (trava "clones" ocupada
+          // devolve ok:false sem pendentes) também aborta —
+          // antes reembolsava e concluía com os clones vivos.
+          if (dispensa?.ok !== true || dispensa?.pendentes > 0)
+            throw new Error("Clone ainda não dispensado; tente desfazer de novo.");
+        }
+        if (!reembolsoClonesFeito) {
+          const update = {};
+          // Onda 185: idem dispensa — valor string/array não concatena.
+          if (f.plano?.custoChakra && fracaoClones) update["system.recursos.chakra.value"] = Math.min(
+            inteiroGravado(ator.system.recursos?.chakra?.max) ?? Infinity,
+            (inteiroGravado(ator.system.recursos?.chakra?.value) ?? 0) + Math.floor(ShinobiActor._numeroFaixaChat(f.plano.custoChakra, 0, 999) * fracaoClones));
+          if (f.plano?.custoVitalidade && fracaoClones) update["system.recursos.vitalidade.value"] = Math.min(
+            inteiroGravado(ator.system.recursos?.vitalidade?.max) ?? Infinity,
+            (inteiroGravado(ator.system.recursos?.vitalidade?.value) ?? 0) + Math.floor(ShinobiActor._numeroFaixaChat(f.plano.custoVitalidade, 0, 999) * fracaoClones));
+          // Reembolso + marca no claim no mesmo update: um sem o outro
+          // não grava, então retry nem perde nem duplica o reembolso.
+          const progresso = { ...claim, fracaoClones, reembolsoClonesFeito: true };
+          update[`flags.shinobi-no-sho.claimsChat.${ShinobiActor._chaveClaimChat(msg, "desfazerClones")}`] = progresso;
+          const aplicadoClones = () => Object.entries(update).every(([k, v]) => {
+            let o = ator; for (const x of k.split(".")) o = o?.[x];
+            return JSON.stringify(o ?? null) === JSON.stringify(v ?? null);
+          });
+          // Onda 137: reembolso que pousa e lança conta como
+          // feito — liberar o claim reembolsava de novo no retry.
+          try { await ator.update(update); }
+          catch (erro) { if (!aplicadoClones()) throw erro; }
+          // Onda 101: relida honesta — sem aplicar, não fabrica
+          // progresso local; o catch devolve o claim a aplicado.
+          if (!aplicadoClones()) throw new Error("reembolso dos clones não confirmou");
+          reembolsoClonesFeito = true;
+        }
+      } catch (erro) {
+        await ShinobiActor._liberarClaimChatAtor(ator, msg, "desfazerClones", "aplicado",
+          { ...claim, ...(fracaoClones !== null ? { fracaoClones } : {}), reembolsoClonesFeito });
+        throw erro;
+      }
+      // Onda 200: concluir antes de marcar o cartão (idem
+      // economia/dispensa) — cartão desfeito com claim aberto
+      // barrava o retry que fecharia o claim.
+      const fechouClones = await ShinobiActor._concluirClaimChatAtor(ator, msg, "desfazerClones", "desfeito",
+        { ...claim, fracaoClones, reembolsoClonesFeito });
+      if (fechouClones) {
+        try { await msg.update({ "flags.shinobi-no-sho.estado": "desfeito",
+          content: `${msg.content ?? ""}<p>${fracaoClones ? "Clones desfeitos — custo dos clones ainda ativos devolvido." : "Clones já dispensados — nenhum custo devolvido de novo."}</p>` }); } catch { /* cartão */ }
+        if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].estado = "desfeito";
+      }
       return { sucesso: true };
     });
   }
@@ -6091,8 +11504,8 @@ export class ShinobiActor extends Actor {
     const estado = estadoKyoudo({ nivel: this.nivelAptidao("kyoudoKyouka") || 1,
       espirito: this.atributo("esp"), iryou: this.nivelPoderComum("iryou") });
     if (!(await this.gastarChakra(estado.custoChakra))) {
-      ui.notifications?.warn(`Kyoudo: chakra insuficiente (${estado.custoChakra}).`);
-      return { ok: false, motivo: "Chakra insuficiente." };
+      ui.notifications?.warn(`Kyoudo: Chakra insuficiente (${estado.custoChakra}) — recupere Chakra ou escolha uma ação de custo menor.`);
+      return { ok: false, motivo: "Chakra insuficiente — recupere Chakra ou escolha uma ação de custo menor." };
     }
     await this._setFlagAptidao("kyoudoAcumulado", estado);
     await ChatMessage.create({
@@ -6116,44 +11529,184 @@ export class ShinobiActor extends Actor {
    * (Fascinar/Oiroke aplicam Fascinado via vínculo de genjutsu) e
    * posta o card. Sem alvo: card assistido com a Dif calculada.
    */
-  async usarTecnicaAptidao(id, opts = {}) {
+  /**
+   * Onda 75 — Izanagi/Izanami (H2 p. 12–13): estado mínimo real.
+   * Izanagi: usos/cena = piso(maior(esp,int)/2), 10 só no 1º uso,
+   * trava ao esgotar; Izanami: 1ª ação padrão paga 10 e grava, 2ª
+   * fecha sem recobrar (Dif 11+Int no card). Selamento do olho =
+   * flag pendente + aviso; ofuscado permanente é da mesa (exceção:
+   * olho transplantado, Medicina Dif 30).
+   */
+  async _usarIzanagiIzanami(id, d) {
+    const nome = d?.nome ?? id;
     if (!this.temAptidao(id) && !this.temTalentoId(id)) {
-      ui.notifications?.warn(`Técnica exige a aptidão correspondente (${id}).`);
+      ui.notifications?.warn(`${nome} exige a aptidão ${nome}.`);
+      return null;
+    }
+    if (id === "izanagi") {
+      const plano = planoIzanagi(this.atributo("esp"), this.atributo("int"));
+      const usos = Math.max(0, Math.floor(Number(this._flagAptidao("izanagiUsosCena")) || 0));
+      if (usos >= plano.usosPorCena) {
+        ui.notifications?.warn(`${nome}: usos da cena esgotados (${plano.usosPorCena}).`);
+        return { ok: false, motivo: "usos-cena" };
+      }
+      const custo = usos === 0 ? plano.custoChakraPrimeiroUso : plano.custoChakraDemaisUsos;
+      if (custo > 0 && !(await this.gastarChakra(custo))) {
+        ui.notifications?.warn(`Chakra insuficiente (${custo}) — recupere Chakra ou escolha uma ação de custo menor.`);
+        return { ok: false, motivo: "chakra" };
+      }
+      await this._setFlagAptidao("izanagiUsosCena", usos + 1);
+      const restantes = plano.usosPorCena - usos - 1;
+      if (restantes === 0) await this._setFlagAptidao("izanagiSelamentoPendente", true);
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }), flavor: nome,
+        content: `<p><strong>${escaparHtmlChat(this.name)}</strong> usa <strong>${escaparHtmlChat(nome)}</strong> — uso ${usos + 1}/${plano.usosPorCena} na cena. Custo: ${custo} de chakra${usos === 0 ? " (só o 1º uso paga)" : " (usos seguintes sem custo)"}. Usos restantes: ${restantes}.${restantes === 0 ? " Usos esgotados: selamento do olho pendente — mesa aplica ofuscado −1 permanente (exceção: olho transplantado, Medicina Dif 30)." : " Ao encerrar os usos/cena, o olho sela (mesa aplica; exceção transplante Dif 30)."}</p>`,
+        flags: { "shinobi-no-sho": { tipo: "izanagi", atorId: this.id,
+          custoChakra: custo, uso: usos + 1 } },
+        messageMode: "public" });
+      return { ok: true, sucesso: true, custoChakra: custo, usosRestantes: restantes };
+    }
+    const plano = planoIzanami(this.atributo("int"));
+    const gravando = !!this._flagAptidao("izanamiGravacao");
+    if (!gravando && !(await this.gastarChakra(plano.custoChakra))) {
+      ui.notifications?.warn(`Chakra insuficiente (${plano.custoChakra}) — recupere Chakra ou escolha uma ação de custo menor.`);
+      return { ok: false, motivo: "chakra" };
+    }
+    await this._setFlagAptidao("izanamiGravacao", gravando ? null : true);
+    if (gravando) await this._setFlagAptidao("izanamiSelamentoPendente", true);
+    await ChatMessage.create({
+      speaker: ChatMessage.getSpeaker({ actor: this }), flavor: nome,
+      content: gravando
+        ? `<p><strong>${escaparHtmlChat(this.name)}</strong> fecha a gravação do <strong>${escaparHtmlChat(nome)}</strong> (2ª ação padrão). Custo: 0 (10 já pagos na 1ª ação; 2º pagamento não consta). Selamento do olho pendente — mesa aplica ofuscado −1 permanente (exceção: olho transplantado).</p>`
+        : `<p><strong>${escaparHtmlChat(this.name)}</strong> abre a gravação do <strong>${escaparHtmlChat(nome)}</strong> (1ª ação padrão). Custo: ${plano.custoChakra} de chakra. Alvo testa Inteligência Dif ${plano.difInteligencia}; turno seguinte, outra ação padrão fecha a gravação.</p>`,
+      flags: { "shinobi-no-sho": { tipo: "izanami", atorId: this.id,
+        custoChakra: gravando ? 0 : plano.custoChakra, etapa: gravando ? 2 : 1 } },
+      messageMode: "public" });
+    return { ok: true, sucesso: true,
+      custoChakra: gravando ? 0 : plano.custoChakra, etapa: gravando ? 2 : 1 };
+  }
+
+  async usarTecnicaAptidao(id, opts = {}) {
+    // Onda 95: gate + trava + opts saneado (estranho gastava chakra
+    // alheio; Fascinar concorrente furava 1x/alvo/cena).
+    opts = ShinobiActor._optsUso(opts);
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
+    return this._comTravaAtor("tecnica-aptidao",
+      () => this._usarTecnicaAptidaoInterno(id, opts));
+  }
+  async _usarTecnicaAptidaoInterno(id, opts = {}) {
+    if (!this.temAptidao(id) && !this.temTalentoId(id)) {
+      ui.notifications?.warn(`Técnica exige a aptidão correspondente (${escaparHtmlChat(id)}).`);
       return { ok: false, motivo: "Sem a aptidão." };
     }
     const alvo = opts.alvo ?? this._alvoMirado();
     const plano = planoTecnicaAptidao(id, {
       inteligencia: this.atributo("int"), ncAlvo: alvo?.system?.nivel ?? 0,
       disfarce: this.pericia("disfarce"), emCombate: !!globalThis.game?.combat,
-      categoriaTamanho: opts.categoriaTamanho ?? 1, opcao: opts.opcao ?? "" });
+      categoriaTamanho: opts.categoriaTamanho ?? 1, opcao: opts.opcao ?? "",
+      espirito: this.atributo("esp"), concentracao: this.pericia("concentracao"),
+      // Onda 167: nível usado forjado preso a [1, comprado]
+      // (sem poder, 1); -99 cobrava 1 a menos, 99 sem teto.
+      nivelRaiton: (() => { const comprado = Math.max(1,
+          nivelGravado(this.nivelPoderComum?.("raiton")));
+        const usado = inteiroGravado(opts.nivelRaiton);
+        return usado === null ? comprado
+          : Math.min(comprado, Math.max(1, usado)); })(),
+      quantidade: opts.quantidade ?? 1 });
     if (!plano.ok) { ui.notifications?.warn(plano.motivo); return plano; }
-    if (plano.custoChakra > 0 && !(await this.gastarChakra(plano.custoChakra))) {
-      ui.notifications?.warn(`Chakra insuficiente (${plano.custoChakra}).`);
-      return { ok: false, motivo: "Chakra insuficiente." };
+    if (id === "fascinar" && alvo) {
+      const jaFascinados = Array.isArray(this._flagAptidao("fascinarAlvosCena"))
+        ? this._flagAptidao("fascinarAlvosCena") : [];
+      if (jaFascinados.includes(alvo.id)) {
+        ui.notifications?.warn("Fascinar: mesmo alvo no máximo 1×/cena (LB p. 80).");
+        return { ok: false, motivo: "Fascinar já usado neste alvo nesta cena." };
+      }
     }
+    // Onda 128 — meta armada atravessava a técnica de aptidão sem
+    // aplicar nem consumir. Contexto do plano estruturado (custo/Dif
+    // de resistência); sem dano/duração no plano, Potencializar
+    // dano/Impacto recusam e continuam armados (nota no card).
+    const contextoMeta = { custo: plano.custoChakra, poderId: id,
+      efeitoId: id, dano: false, dureza: false,
+      resistencia: plano.dif != null, temArea: false,
+      temAlcanceDistancia: false, duracao: "",
+      modificaDanoCorporal: false, mecanismo: !!opts.mecanismo,
+      semBeneficios: false, difComum: plano.dif ?? null };
+    // Onda 140: prévia→pagamento→consumo na fila da meta.
+    let previaMeta = null;
+    let custoChakra = plano.custoChakra;
+    let metaAntes = null;
+    let metaRes = null;
+    let pagouSegmentoMeta = false;
+    let pagamentoMeta;
+    try {
+      pagamentoMeta = await this._serializarMetaTecnica(async () => {
+        previaMeta = this._previaMetaTecnica(contextoMeta);
+        if (previaMeta.custoDelta && custoChakra > 0)
+          custoChakra = Math.max(1, custoChakra + previaMeta.custoDelta);
+        if (custoChakra > 0 && !(await this.gastarChakra(custoChakra)))
+          return { erroChakra: true };
+        pagouSegmentoMeta = true;
+        metaAntes = this._flagAptidao("metaAtivas");
+        metaRes = await this._consumirMetaTecnica(contextoMeta);
+        return {};
+      });
+    } catch (erro) {
+      if (pagouSegmentoMeta) {
+        await this._devolverRecursoDelta({ chakra: custoChakra }).catch(() => {});
+        await this._restaurarMetaConsumida(metaAntes, previaMeta?.consumir);
+      }
+      throw erro;
+    }
+    if (pagamentoMeta.erroChakra) {
+      ui.notifications?.warn(`Chakra insuficiente (${custoChakra}) — recupere Chakra ou escolha uma ação de custo menor.`);
+      return { ok: false, motivo: "Chakra insuficiente — recupere Chakra ou escolha uma ação de custo menor." };
+    }
+    // Onda 95: falha depois de pagar (flag/rolagem) devolve chakra
+    // e restaura flags; card que falha só avisa (efeito já valeu).
+    // Onda 128: meta consumida volta por delta na mesma falha.
+    const trabalhoAntes = this._flagAptidao("trabalhoDuroAtivo");
+    const fascinarAntes = this._flagAptidao("fascinarAlvosCena");
+    let resultado = null;
+    try {
     if (id === "trabalhoDuro")
       await this._setFlagAptidao("trabalhoDuroAtivo", plano.modificador);
-    let resultado = null;
-    if (alvo && plano.dif != null && typeof alvo.rollTeste === "function") {
+    if (id === "fascinar" && alvo) {
+      const jaFascinados = Array.isArray(this._flagAptidao("fascinarAlvosCena"))
+        ? this._flagAptidao("fascinarAlvosCena") : [];
+      await this._setFlagAptidao("fascinarAlvosCena", [...jaFascinados, alvo.id]);
+    }
+    const difEfetiva = plano.dif != null
+      ? plano.dif + metaRes.difResistenciaDelta : null;
+    if (alvo && difEfetiva != null && typeof alvo.rollTeste === "function") {
       const res = await alvo.rollTeste(alvo.precisaoAtributo("int"),
-        `Resistência (${id}) — Inteligência`, plano.dif);
+        `Resistência (${id}) — Inteligência`, difEfetiva);
       resultado = { sucesso: res.sucesso, total: res.roll.total };
       if (!res.sucesso && (id === "fascinar" || id === "oirokeNoJutsu")) {
         await alvo.aplicarGenjutsu("fascinado", { conjurador: this,
           fonte: id === "fascinar" ? "fascinar" : "oiroke",
-          custo: plano.custoChakra, dif: plano.dif });
+          custo: custoChakra, dif: difEfetiva });
         if (id === "oirokeNoJutsu")
           try { await alvo.aplicarCondicao("fintado", { origem: this, beneficiario: this }); }
           catch { /* sem permissão: mesa aplica */ }
       }
     }
-    await ChatMessage.create({
+    } catch (erro) {
+      await this._devolverRecursoDelta({ chakra: custoChakra }).catch(() => {});
+      await this._restaurarMetaConsumida(metaAntes, previaMeta.consumir);
+      try { await this._setFlagAptidao("trabalhoDuroAtivo", trabalhoAntes); } catch { /* mesa confere */ }
+      try { await this._setFlagAptidao("fascinarAlvosCena", fascinarAntes); } catch { /* idem */ }
+      throw erro;
+    }
+    try { await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }), flavor: id,
-      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> usa <strong>${escaparHtmlChat(id)}</strong> (${plano.fonte})${plano.custoChakra ? ` — ${plano.custoChakra} de chakra` : ""}${plano.dif != null ? `; alvo testa Inteligência Dif ${plano.dif}` : ""}${resultado ? ` — ${resultado.sucesso ? "resistiu" : "não resistiu"} (${resultado.total})` : ""}. ${escaparHtmlChat(plano.nota ?? "")}</p>`,
+      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> usa <strong>${escaparHtmlChat(id)}</strong> (${plano.fonte})${custoChakra ? ` — ${custoChakra} de chakra` : ""}${plano.dif != null ? `; alvo testa Inteligência Dif ${plano.dif + metaRes.difResistenciaDelta}` : ""}${resultado ? ` — ${resultado.sucesso ? "resistiu" : "não resistiu"} (${resultado.total})` : ""}. ${escaparHtmlChat(plano.nota ?? "")}${metaRes.notas.length ? ` ${escaparHtmlChat(metaRes.notas.join(" "))}` : ""}</p>`,
       flags: { "shinobi-no-sho": { tipo: "tecnica-aptidao", tecnicaId: id,
         atorId: this.id, plano, resultado } },
-      messageMode: "public" });
-    return { ok: true, plano, resultado };
+      messageMode: "public" }); }
+    catch { ui.notifications?.warn(`${escaparHtmlChat(id)} usado, mas o cartão não pôde ser criado.`); }
+    return { ok: true, plano, resultado, custoChakra, meta: metaRes };
   }
 
   /**
@@ -6174,7 +11727,8 @@ export class ShinobiActor extends Actor {
     if (!cena || typeof cena.createEmbeddedDocuments !== "function")
       return { ok: false, motivo: "Sem cena ativa que permita região." };
     const meuToken = [...(cena.tokens ?? [])].find((tk) => tk.actorId === this.id) ?? null;
-    const ppm = (cena.grid?.size ?? 50) / (cena.grid?.distance ?? 1);
+    const distanciaGrid = Number(cena.grid?.distance);
+    const ppm = (Number(cena.grid?.size) || 50) / (distanciaGrid > 0 ? distanciaGrid : 1);
     const shape = shapeRegiaoArea(descritor, {
       x: x ?? meuToken?.x ?? 0, y: y ?? meuToken?.y ?? 0, pixelsPorMetro: ppm });
     const { _notaAngulo, ...shapeLimpo } = shape;
@@ -6208,25 +11762,27 @@ export class ShinobiActor extends Actor {
 
   /** v2.22.0 — Bunbun Baika no Jutsu (LB p. 152–153): ação livre, sem custo de chakra (o livro não declara custo). Expande braço/perna para Grande: alcance CC 2 m e +1 em Força no dano; +1 de precisão em atropelar, empurrar, agarrar e derrubar; não cumulativo com o bônus de outras manobras. O efeito dura até o próximo ataque/manobra (consumido em rollAtaque/rollManobraEspecial). */
   async ativarBunbunBaika() {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     const nivel = this.nivelBaikaNinpou();
     if (nivel < 3) return { ok: false, motivo: "O Bunbun Baika no Jutsu exige Baika Ninpou Nv 3 (LB p. 152–153)." };
     if (!this.temAptidao("lutador")) return { ok: false, motivo: "O Bunbun Baika no Jutsu exige a aptidão Lutador (LB p. 152–153)." };
     if (this.modoAtivo("bunbunBaika")) return { ok: false, motivo: "O Bunbun Baika já está ativo." };
-    const modos = { ...lerModos(this) };
-    modos.bunbunBaika = { ativo: true };
-    await this._gravarModos(modos);
-    await ChatMessage.create({
+    await this._gravarModos((atual) => ({ ...atual, bunbunBaika: { ativo: true } }));
+    try { await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Bunbun Baika no Jutsu — ativado",
       content: `<p>Bunbun Baika no Jutsu (LB p. 152–153): braço/perna expandido para Grande — alcance CC 2 m e +1 em Força no dano; +1 de precisão em atropelar, empurrar, agarrar e derrubar. Use antes do ataque/manobra; o efeito se encerra após o uso.</p>`,
       flags: { "shinobi-no-sho": { tipo: "modo", modo: "bunbunBaika" } },
       messageMode: "public"
-    });
+    }); } catch { ui.notifications?.warn("Bunbun Baika ativo, mas o cartão não pôde ser criado."); }
     return { ok: true };
   }
 
   /** v2.22.0 — Nikudan Sensha (LB p. 152): Nv 2 do Baika Ninpou, pré-requisito Lutador; ação completa, instantâneo. Funciona como atropelar com investida, dano de um ataque corporal comum; o alvo tem direito a teste de Vigor para não ser derrubado (Dif 2 + CC). Custo: 1 (Sensha) + custo do Baika (1, se o Baika não estiver ativo — "custo do Sensha 1 + Baika"). */
   async rollNikudanSensha() {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     const nivel = this.nivelBaikaNinpou();
     if (nivel < 2) return { ok: false, motivo: "O Nikudan Sensha exige Baika Ninpou Nv 2 (LB p. 152)." };
     if (!this.temAptidao("lutador")) return { ok: false, motivo: "O Nikudan Sensha exige a aptidão Lutador (LB p. 152)." };
@@ -6234,9 +11790,8 @@ export class ShinobiActor extends Actor {
     const custo = baikaAtivo ? 1 : 2;
     if (!(await this.gastarChakra(custo))) return { ok: false, motivo: `Sem chakra (${custo}) para o Nikudan Sensha.` };
     if (!baikaAtivo) {
-      const modos = { ...lerModos(this) };
-      modos.baika = { ativo: true, tamanhoId: null, nivel, custoChakra: 1 };
-      await this._gravarModos(modos);
+      await this._gravarModos((atual) => atual.baika ? null
+        : { ...atual, baika: { ativo: true, tamanhoId: null, nivel, custoChakra: 1 } });
     }
     // Atropelar com investida: CC com +1 (investida, LB p. 263–264);
     // o −2 da manobra especial é removido pelo Lutador (LB p. 267–
@@ -6247,16 +11802,26 @@ export class ShinobiActor extends Actor {
     const difDefesa = alvoTamanhoId ? Math.max(0, indiceTamanho(alvoTamanhoId) - indiceTamanho(this.tamanhoEfetivoId())) : 0;
     const difBase = this._difAlvoMirado();
     const difAlvo = difBase === null ? null : difBase + difDefesa;
-    const res = await this.rollAtaque("cc", {
+    let res;
+    try { res = await this.rollAtaque("cc", {
       difAlvo, danoBase: this.danoBaseCorporal(0), label: "Nikudan Sensha",
       bonusPrecisao: 1,
       nota: `Nikudan Sensha (LB p. 152): atropelar com investida — dano de um ataque corporal comum; custo ${custo} de chakra (1 Sensha + ${baikaAtivo ? 0 : 1} Baika${baikaAtivo ? "" : " — o Baika fica ativo até o jogador desativar"}).${difDefesa > 0 ? ` Alvo maior: +${difDefesa} na defesa (LB p. 267–268).` : ""} O alvo tem direito a um teste de Vigor para não ser derrubado (Dif 2 + CC).`
-    });
+    }); } catch (erro) {
+      await this._devolverRecursoDelta({ chakra: custo }).catch(() => {});
+      if (!baikaAtivo) await this._gravarModos((atual) => {
+        if (!atual.baika) return null;
+        const { baika: _b, ...resto } = atual; return resto;
+      }).catch(() => {});
+      throw erro;
+    }
     return { ...res, ok: true };
   }
 
   /** v2.22.0 — Choudan Bakugeki (LB p. 152–153): Nv 4 do Baika Ninpou, pré-requisitos Corpulência + Resiliência; ação padrão, alcance toque, instantâneo, custo 3 de chakra. Exige estar no Modo Chou (Controle de Caloria, LB p. 154). Dano comum de ataque corpo a corpo +3 de dano base. Não pode ser usada com o aumento de tamanho do Baika no Jutsu (Nv 7: pode usar com o aumento; Nv 8+: +1 de bônus de dano adicional por nível de poder com o aumento — +4 no Nv 8, +5 no Nv 9...). */
   async rollChoudanBakugeki() {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     const nivel = this.nivelBaikaNinpou();
     if (nivel < 4) return { ok: false, motivo: "O Choudan Bakugeki exige Baika Ninpou Nv 4 (LB p. 152–153)." };
     if (!this.temCorpulencia()) return { ok: false, motivo: "O Choudan Bakugeki exige Corpulência (LB p. 152–153)." };
@@ -6266,16 +11831,22 @@ export class ShinobiActor extends Actor {
     if (baikaAtivo && nivel < 7) return { ok: false, motivo: "O Choudan Bakugeki não pode ser usado com o aumento de tamanho do Baika no Jutsu antes do Nv 7 (LB p. 152–153) — desative o Baika ou suba para o Nv 7." };
     if (!(await this.gastarChakra(3))) return { ok: false, motivo: "Sem chakra (3) para o Choudan Bakugeki." };
     const bonusDano = 3 + (baikaAtivo ? Math.max(0, nivel - 7) : 0);
-    const res = await this.rollAtaque("cc", {
+    let res;
+    try { res = await this.rollAtaque("cc", {
       difAlvo: this._difAlvoMirado(), danoBase: this.danoBaseCorporal(0) + bonusDano,
       label: "Choudan Bakugeki",
       nota: `Choudan Bakugeki (LB p. 152–153): dano comum de ataque corpo a corpo +${bonusDano} de dano base; custo 3 de chakra; alcance Toque; exige Modo Chou.${baikaAtivo ? " Com o aumento de tamanho do Baika (Nv 7+)." : ""}`
-    });
+    }); } catch (erro) {
+      await this._devolverRecursoDelta({ chakra: 3 }).catch(() => {});
+      throw erro;
+    }
     return { ...res, ok: true };
   }
 
   /** v2.22.0 — Membros de Ferro (H2 p. 67–69): Nv 4 do Jiton II, pré-requisito Manto de Areia de Ferro. Membros de Areia de Ferro com tamanho Grande; seguem a regra de Tamanho das Criaturas (LB p. 272) para os parâmetros aplicáveis, inclusive alcance corpo a corpo. Atacar com um membro é teste de CD contra a defesa do alvo, com 3 de dano de arma, energizados; no cálculo de dano, soma o bônus de Força por tamanho ao nível de Espírito (decisão L4: dano = (Espírito + bônus de Força por tamanho) ÷ 2 + dano de arma). Não podem ser usados em manobras especiais. Custo 1 de chakra por membro; duração sustentada. Nv 6: viram Asas (Voo = Espírito; armas naturais medianas de corte, dano −1). Nv 8: tamanho Enorme e dano de arma 4. Nv 10: dano de arma 6. */
   async rollMembrosDeFerro() {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     const nivel = this.nivelHijutsu("jiton2");
     if (nivel < 4) return { ok: false, motivo: "Os Membros de Ferro exigem Jiton II Nv 4 (H2 p. 67–69)." };
     // O Manto de Areia de Ferro é pré-requisito do livro; a ativação
@@ -6287,16 +11858,22 @@ export class ShinobiActor extends Actor {
     const danoArma = nivel >= 10 ? 6 : nivel >= 8 ? 4 : 3;
     const danoBase = Math.max(0, Math.ceil((this.atributo("esp") + bonusForca) / 2) + danoArma);
     const alcance = tamanhoPorId(tamanhoMembro)?.alcanceCC ?? 2;
-    const res = await this.rollAtaque("cd", {
+    let res;
+    try { res = await this.rollAtaque("cd", {
       difAlvo: this._difAlvoMirado("cd"), danoBase, label: "Membros de Ferro (Jiton II)",
       tamanhoAtacanteId: tamanhoMembro,
       nota: `Membros de Ferro (H2 p. 67–69): membro de Areia de Ferro tamanho ${tamanhoMembro === "enorme" ? "Enorme" : "Grande"} (alcance CC ${alcance} m); teste de CD contra a defesa do alvo; dano = (Espírito + bônus de Força por tamanho) ÷ 2 + dano de arma ${danoArma}; custo 1 de chakra por membro; duração sustentada. Não podem ser usados em manobras especiais.${nivel >= 6 ? " Nv 6+: os membros podem virar Asas (Voo = Espírito; armas naturais medianas de corte, dano −1) — o jogador aplica." : ""}`
-    });
+    }); } catch (erro) {
+      await this._devolverRecursoDelta({ chakra: 1 }).catch(() => {});
+      throw erro;
+    }
     return { ...res, ok: true };
   }
 
   /** v2.22.0 — Golem de Pedra (H2 p. 73–74): efeito Nv 7 do Jinton; ação Movimento, alcance Pessoal, duração Contínua, sem selos; o livro não declara custo de chakra. Golem de tamanho Grande, com o dobro da dureza comum do poder; segue Comandar Parceiro mas é controlado diretamente (sem mente — imune a Genjutsus e técnicas mentais); pode usar qualquer técnica de Doton com suas ações. Precisões dos testes iguais às do personagem, com −3 de precisão, com aplicação dos modificadores de tamanho; ataque corporal causa dano comum do poder −2. Restaurar: uma ação livre renova totalmente a dureza perdida, uma única vez por golem. Nv 10: tamanho Enorme, comandado por ações livres, duração contínua. */
   async criarGolemDePedra() {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     const nivel = this.nivelHijutsu("jinton");
     if (nivel < 7) return { ok: false, motivo: "O Golem de Pedra exige Jinton Nv 7 (H2 p. 73–74)." };
     const esp = this.atributo("esp");
@@ -6321,30 +11898,33 @@ export class ShinobiActor extends Actor {
         identidade: { nome: `Golem de Pedra — ${this.name}` }
       }
     });
-    await ChatMessage.create({
+    try { await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Golem de Pedra — criado (Jinton)",
       content: `<p>Golem de Pedra criado (H2 p. 73–74): tamanho ${tamanhoNome}, dureza ${dureza} (dobro da dureza comum do poder). Precisões iguais às do personagem, com −3 de precisão e os modificadores de tamanho; ataque corporal causa o dano comum do poder −2. Sem mente — imune a Genjutsus e técnicas mentais; pode usar qualquer técnica de Doton com suas ações. Restaurar (1×/golem, ação livre): renova totalmente a dureza perdida.${nivel >= 10 ? " Nv 10: tamanho Enorme, comandado por ações livres, duração contínua." : ""}</p>`,
       flags: { "shinobi-no-sho": { tipo: "golemPedra", nivel } },
       messageMode: "public"
-    });
+    }); } catch { ui.notifications?.warn("Golem criado, mas o cartão não pôde ser criado."); }
     return { ok: true, golem, tamanhoId, dureza };
   }
 
   /** v2.22.0 — Montaria de Argila (H2 p. 76–80): efeito Nv 2 do Kibaku Nendo, pré-requisitos Lidar com Animais 4, ou Ciências Naturais 6, ou Mecanismo 6; ação Padrão, custo 5 de chakra. Montaria Especial de tamanho Grande, até 2 pessoas; dureza zero e absorção 8 por nível de Arte; deslocamento 10 + metade do nível em Arte + Modificador de Tamanho. Nv 5: tamanho Enorme (até 5 pessoas) e perícia Voo igual ao nível de Arte. */
   async criarMontariaArgila() {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     const nivel = this.nivelHijutsu("kibakuNendo");
     if (nivel < 2) return { ok: false, motivo: "A Montaria exige Kibaku Nendo Nv 2 (H2 p. 76–80)." };
     const arte = this.pericia("arte");
     const okReq = this.pericia("lidarAnimais") >= 4 || this.pericia("ciencias") >= 6 || this.pericia("mecanismos") >= 6;
     if (!okReq) return { ok: false, motivo: "A Montaria exige Lidar com Animais 4, ou Ciências Naturais 6, ou Mecanismo 6 (H2 p. 76–80)." };
+    const criar = globalThis.Actor?.create;
+    if (typeof criar !== "function") return { ok: false, motivo: "Actor.create não está disponível." };
     if (!(await this.gastarChakra(5))) return { ok: false, motivo: "Sem chakra (5) para criar a Montaria." };
     const tamanhoId = nivel >= 5 ? "enorme" : "grande";
     const tamanhoNome = tamanhoPorId(tamanhoId)?.nome ?? "Grande";
     const absorcaoMax = 8 * arte;
-    const criar = globalThis.Actor?.create;
-    if (typeof criar !== "function") return { ok: false, motivo: "Actor.create não está disponível." };
-    const montaria = await criar({
+    let montaria;
+    try { montaria = await criar({
       name: `Montaria de Argila — ${this.name}`,
       type: "npc",
       img: "systems/shinobi-no-sho/assets/retrato-padrao.svg",
@@ -6354,14 +11934,17 @@ export class ShinobiActor extends Actor {
         recursos: { absorcao: { value: absorcaoMax, max: absorcaoMax }, dureza: 0 },
         identidade: { nome: `Montaria de Argila — ${this.name}` }
       }
-    });
-    await ChatMessage.create({
+    }); } catch (erro) {
+      await this._devolverRecursoDelta({ chakra: 5 }).catch(() => {});
+      throw erro;
+    }
+    try { await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Montaria de Argila — criada (Kibaku Nendo)",
       content: `<p>Montaria de Argila criada (H2 p. 76–80): tamanho ${tamanhoNome}, até ${nivel >= 5 ? 5 : 2} pessoas; dureza zero, absorção ${absorcaoMax} (8 × Arte ${arte}); deslocamento 10 + ${Math.floor(arte / 2)} (½ Arte) + modificador de tamanho.${nivel >= 5 ? " Nv 5: perícia Voo igual ao nível de Arte." : ""}</p>`,
       flags: { "shinobi-no-sho": { tipo: "montariaArgila", nivel } },
       messageMode: "public"
-    });
+    }); } catch { ui.notifications?.warn("Montaria criada, mas o cartão não pôde ser criado."); }
     return { ok: true, montaria, tamanhoId, absorcaoMax };
   }
 
@@ -6412,6 +11995,8 @@ export class ShinobiActor extends Actor {
 
   /** v2.22.0 — Despachante dos botões "Usar" dos efeitos de tamanho no HUD (poderes.hbs): Nikudan Sensha, Bunbun Baika, Choudan Bakugeki, Membros de Ferro, Golem de Pedra e Montaria. */
   async usarEfeitoTamanho(efeitoId) {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     switch (efeitoId) {
       case "nikudanSensha": return this.rollNikudanSensha();
       case "bunbunBaika": return this.ativarBunbunBaika();
@@ -6432,7 +12017,7 @@ export class ShinobiActor extends Actor {
    */
   async rollCorrida({ usarEspirito = false } = {}) {
     const deslocamento = this.system.derivados?.deslocamento ?? 10;
-    const vooRapido = usarEspirito || !!this._flagKami("vooRapido");
+    const vooRapido = usarEspirito || this._flagKami("vooRapido") === true;
     if (vooRapido) await this._gravarFlagKami("vooRapido", false);
     const nivelTeste = vooRapido ? this.atributo("esp") : this.periciaEfetiva("atletismo");
     const rotulo = vooRapido ? "Corrida (Espírito — Voo Rápido, H1 p. 59)" : "Corrida (Atletismo)";
@@ -6474,7 +12059,8 @@ export class ShinobiActor extends Actor {
   ppPorNC() { return ppPorNCValido(opcaoMundo("pontosPoderPorNC", this.configuracoes().ppPorNC)); }
 
   /** Regra opcional ativa? v2.17.0 — lê a configuração de MUNDO (game.settings, só o mestre altera); o toggle da ficha é só o fallback legado. */
-  opcaoAtiva(id) { return !!opcaoMundo(id, this.configuracoes()[id]); }
+  opcaoAtiva(id) { const v = opcaoMundo(id, this.configuracoes()[id]);
+    return v === true || v === "true"; } // onda 121: "false" não liga
 
   /** Contexto de posse para as ativações automáticas (nomes normalizados). */
   _contextoAtivacoes() {
@@ -6547,10 +12133,13 @@ export class ShinobiActor extends Actor {
     const noContainer = (id) => itens.some((i) =>
       efeitosEscolhidosItem(i).includes(id));
     const tem = (id) => this.temTalentoId(id) || noContainer(id);
+    // Onda 125: duplicado forjado (nivelComprado lixo) envenenava
+    // o Math.max com NaN e apagava o sentido legítimo.
     const nivelEfeito = (id, padrao) => Math.max(0, ...itens
       .filter((i) => efeitosEscolhidosItem(i).includes(id)
         || idAptidaoItem(i) === id)
-      .map((i) => i.system?.nivelComprado ?? i.system?.nivel ?? padrao));
+      .map((i) => inteiroGravado(i.system?.nivelComprado ?? i.system?.nivel)
+        ?? padrao));
     const itemSensor = itens.find((i) => i.type === "talento"
       && (idAptidaoItem(i) === "sensor"
         || (!idAptidaoItem(i)
@@ -6588,7 +12177,11 @@ export class ShinobiActor extends Actor {
       modos: lerModos(this),
       modoJinchuuriki: jin.item?.system?.modoJinchuuriki ?? "",
       estado: this.flags?.["shinobi-no-sho"]?.sentidos ?? {},
-      statuses: this._statusesCondicoesVigentes().statuses,
+      // Onda 89: morto derivado da Vitalidade desliga os sentidos.
+      statuses: [...this._statusesCondicoesVigentes().statuses,
+        ...(estadoMorrendo(this.system?.recursos?.vitalidade?.value ?? 0,
+          { imortal: this.temTalentoId("imortalidade") || this.temAptidao("imortalidade") })?.id === "morto"
+          ? ["morto"] : [])],
       sentidosAnulados
     });
   }
@@ -6606,7 +12199,15 @@ export class ShinobiActor extends Actor {
    * Card público só diz ligado/desligado + alcance: nunca quem foi
    * detectado (identidade/quantidade fora, decisão vigente).
    */
-  async alternarSentido(snsId, { silencioso = false, ambienteForte = false } = {}) {
+  async alternarSentido(snsId, opts = {}) {
+    opts = ShinobiActor._optsUso(opts);
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
+    return this._comTravaAtor("sentidos", () => this._alternarSentidoInterno(snsId,
+      { silencioso: opts.silencioso === true,
+        ambienteForte: opts.ambienteForte === true }));
+  }
+  async _alternarSentidoInterno(snsId, { silencioso = false, ambienteForte = false } = {}) {
     const s = this.sentido(snsId);
     if (!s?.tem) return { ok: false, motivo: "Sentido não possuído." };
     if (s.usavel) return this.usarOlfato({ ambienteForte });
@@ -6619,8 +12220,12 @@ export class ShinobiActor extends Actor {
       ui.notifications?.warn(`Sem chakra (${s.custoChakra}) para ligar ${s.nome}.`);
       return { ok: false, motivo: "Sem chakra." };
     }
-    const estado = { ...(this.flags?.["shinobi-no-sho"]?.sentidos ?? {}) };
-    estado[snsId] = { ligado: ligar };
+    // Onda 95: flag/sync/card que falha devolve o custo e restaura
+    // o estado anterior (sentido pago sem ligar não fica cobrado).
+    const transacaoId = novaTransacao("sentido");
+    const estadoAntes = { ...(this.flags?.["shinobi-no-sho"]?.sentidos ?? {}) };
+    const estado = { ...estadoAntes, [snsId]: { ligado: ligar } };
+    try {
     try { await this.setFlag("shinobi-no-sho", "sentidos", estado); }
     catch { await this.update({ "flags.shinobi-no-sho.sentidos": estado }); }
     await this.sincronizarSentidosToken();
@@ -6634,9 +12239,19 @@ export class ShinobiActor extends Actor {
           + `${ligar && s.custoChakra > 0 ? ` (${s.custoChakra} de chakra)` : ""} (${s.fonte}).`
           + ` Localização exata sem identidade nem quantidade de chakra.</p>`
           + (s.todo ? `<p><em>TODO assistido: ${escaparHtmlChat(s.todo)}</em></p>` : ""),
-        flags: { "shinobi-no-sho": { tipo: "sentido", snsId, ligado: ligar } },
+        flags: { "shinobi-no-sho": { tipo: "sentido", snsId, ligado: ligar, transacaoId } },
         messageMode: "public"
       });
+    }
+    } catch (erro) {
+      // Onda 167: card pousado vale — desfazer + retry cobrava 2×.
+      if (cardPousado(transacaoId)) return { ok: true, ligado: ligar };
+      if (ligar && s.custoChakra > 0)
+        await this._devolverRecursoDelta({ chakra: s.custoChakra }).catch(() => {});
+      try { await this.setFlag("shinobi-no-sho", "sentidos", estadoAntes); }
+      catch { try { await this.update({ "flags.shinobi-no-sho.sentidos": estadoAntes }); } catch { /* mesa confere */ } }
+      try { await this.sincronizarSentidosToken(); } catch { /* idem */ }
+      throw erro;
     }
     return { ok: true, ligado: ligar };
   }
@@ -6648,7 +12263,11 @@ export class ShinobiActor extends Actor {
    * identidade/quantidade); card público não revela o resultado.
    * Entrou alguém novo no alcance = usar de novo (foto do momento).
    */
-  async usarOlfato({ ambienteForte = false } = {}) {
+  async usarOlfato(opts = {}) {
+    // Onda 230: só boolean true é ambiente forte ("false" subia a Dif).
+    const ambienteForte = ShinobiActor._optsUso(opts).ambienteForte === true;
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) return { ok: false, motivo: gateUso };
     const s = this.sentido("sns.aptidao.sensor.olfato");
     if (!s?.tem) return { ok: false, motivo: "Sem Sensor Limitado (olfato)." };
     if (s.desligadoPor)
@@ -6658,20 +12277,47 @@ export class ShinobiActor extends Actor {
       return { ok: false, motivo: "Sem chakra." };
     }
     const dif = difOlfato({ ambienteForte });
-    const res = await this.rollPericia("rastrear",
+    // Onda 150 (pendência 146): rolagem/sussurro que lança depois
+    // de pagar devolve o chakra (idem alternarSentido onda 95);
+    // sussurro que pousa e lança vale (reembolso = uso grátis com
+    // resultado já entregue) e card público que falha só avisa.
+    const transacaoId = `olfato-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
+    let res;
+    try {
+    res = await this.rollPericia("rastrear",
       { dif, label: "Sensor Limitado (olfato) — Rastrear", semMensagem: true });
     // Presença no alcance (binário, sem identidade/quantidade;
     // hidden nunca conta — sem revelar hidden por padrão).
     let presenca = null;
     try {
+      // Onda 125: token próprio por uuid (irmão sintético tem o
+      // mesmo id e media a presença da posição errada / contava
+      // ele mesmo como presença).
       const meu = (globalThis.canvas?.tokens?.placeables ?? [])
-        .find((t) => t.actor?.id === this.id);
-      if (meu && s.alcance !== null) {
-        const grid = globalThis.canvas?.grid?.size ?? 50;
-        presenca = (globalThis.canvas.tokens.placeables ?? []).some((t) =>
-          t !== meu && !t.document?.hidden
-          && Math.hypot(t.center.x - meu.center.x, t.center.y - meu.center.y)
-            / grid <= s.alcance);
+        .find((t) => this.uuid && t?.actor?.uuid
+          ? t.actor.uuid === this.uuid : t?.actor?.id === this.id);
+      const alcance = numeroGravado(s.alcance);
+      const grid = numeroGravado(globalThis.canvas?.grid?.size);
+      const distancia = numeroGravado(globalThis.canvas?.grid?.distance ?? 1);
+      // Onda 150: token sem ator não é presença; hidden só boolean
+      // true esconde ("false" string escondia); grid/distance
+      // inválidos ou token com ator sem center = inconclusivo
+      // (mestre confirma), nunca presença cunhada nem medição
+      // derrubada por um token malformado.
+      if (meu && alcance !== null && grid > 0 && distancia > 0
+        && Number.isFinite(meu.center?.x) && Number.isFinite(meu.center?.y)) {
+        let inconclusivo = false;
+        presenca = (globalThis.canvas.tokens.placeables ?? []).some((t) => {
+          if (!t?.actor || t === meu
+            || (this.uuid && t.actor.uuid === this.uuid)) return false;
+          if (t.document?.hidden === true) return false;
+          if (!Number.isFinite(t.center?.x) || !Number.isFinite(t.center?.y)) {
+            inconclusivo = true; return false;
+          }
+          return Math.hypot(t.center.x - meu.center.x, t.center.y - meu.center.y)
+            / grid * distancia <= alcance;
+        });
+        if (!presenca && inconclusivo) presenca = null;
       }
     } catch { presenca = null; }
     const resultado = !res.sucesso
@@ -6679,20 +12325,43 @@ export class ShinobiActor extends Actor {
       : presenca === null
         ? "teste passou — presença no alcance é do mestre confirmar (sem token/cena p/ medir)"
         : presenca ? "sente presença no alcance" : "não sente ninguém no alcance";
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }),
-      flavor: "Sensor Limitado (olfato) — resultado ao mestre",
-      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> farejou (Rastrear ${res.roll?.total ?? "?"} × Dif ${dif}): ${resultado}. Sem identidade/quantidade (LB p. 83; decisão vigente).</p>`,
-      whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),
-      flags: { "shinobi-no-sho": { tipo: "olfato", snsId: s.snsId } }
-    });
-    await ChatMessage.create({
-      speaker: ChatMessage.getSpeaker({ actor: this }),
-      flavor: "Sensor Limitado (olfato)",
-      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> usou o olfato (${s.custoChakra} de chakra, alcance ${s.alcance} m) — resultado ao mestre.</p>`,
-      flags: { "shinobi-no-sho": { tipo: "sentido", snsId: s.snsId } },
-      messageMode: "public"
-    });
+    try {
+      // Onda 230: sem mestre online, whisper vazio vazava o
+      // resultado p/ todos — messageMode gm guarda o sussurro.
+      const sussurroOlfato = ChatMessage.getWhisperRecipients("GM").map((u) => u.id);
+      const cartaoOlfato = await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Sensor Limitado (olfato) — resultado ao mestre",
+        content: `<p><strong>${escaparHtmlChat(this.name)}</strong> farejou (Rastrear ${res.roll?.total ?? "?"} × Dif ${dif}): ${resultado}. Sem identidade/quantidade (LB p. 83; decisão vigente).</p>`,
+        ...(sussurroOlfato.length ? { whisper: sussurroOlfato }
+          : { messageMode: "gm" }),
+        flags: { "shinobi-no-sho": { tipo: "olfato", snsId: s.snsId, transacaoId } }
+      });
+      // Onda 230: sussurro que resolve sem criar não entregou o
+      // resultado — lançar p/ devolver o chakra.
+      if (!cartaoOlfato?.id && !cardPousado(transacaoId))
+        throw new Error("Olfato: sussurro ao mestre não foi criado.");
+    } catch (erro) {
+      const pousado = [...(globalThis.game?.messages?.values?.()
+        ?? globalThis.game?.messages ?? [])]
+        .find((m) => m.flags?.["shinobi-no-sho"]?.transacaoId === transacaoId);
+      if (!pousado) throw erro;
+    }
+    } catch (erro) {
+      await this._devolverRecursoDelta({ chakra: s.custoChakra }).catch(() => {});
+      throw erro;
+    }
+    try {
+      await ChatMessage.create({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Sensor Limitado (olfato)",
+        content: `<p><strong>${escaparHtmlChat(this.name)}</strong> usou o olfato (${s.custoChakra} de chakra, alcance ${s.alcance} m) — resultado ao mestre.</p>`,
+        flags: { "shinobi-no-sho": { tipo: "sentido", snsId: s.snsId } },
+        messageMode: "public"
+      });
+    } catch {
+      ui.notifications?.warn("Olfato usado e resultado enviado ao mestre, mas o cartão público não pôde ser criado.");
+    }
     return { ok: true, sucesso: res.sucesso, dif };
   }
 
@@ -6712,16 +12381,30 @@ export class ShinobiActor extends Actor {
       ligadoMundo = !!globalThis.game?.settings?.get("shinobi-no-sho", "sensoresCanvas");
     } catch { ligadoMundo = false; }
     const desejado = {};
+    const listaSentidos = this.sentidos();
     for (const modo of MODOS_DETECCAO_SNS) {
-      const s = this.sentidos().find((x) => x.modoId === modo.id
-        && x.tem && x.ligado && x.alcance !== null);
+      // Onda 67: mesmo modoId pode vir de 2 sentidos (Senjutsu
+      // Nv 1 e Nv 2) — vale o MAIOR alcance ligado, não o 1º.
+      const alcances = listaSentidos
+        .filter((x) => x.modoId === modo.id && x.tem && x.ligado && x.alcance !== null)
+        .map((x) => x.alcance);
       desejado[modo.id] = {
-        enabled: !!(ligadoMundo && s),
-        range: s?.alcance ?? 0
+        enabled: !!(ligadoMundo && alcances.length),
+        range: alcances.length ? Math.max(...alcances) : 0
       };
     }
-    const tokens = (globalThis.canvas?.scene?.tokens ?? [])
-      .filter((t) => t.actorId === this.id || t.actor?.id === this.id);
+    // Onda 125: só token DESTE ator — uuid manda (sintético irmão
+    // tem o mesmo actorId e recebia os modos do outro; base não
+    // escreve nos sintéticos, que têm estado próprio). Sem uuid
+    // resolvido, actorLink decide: base só vinculados.
+    const tokens = [...(globalThis.game?.scenes ?? [])]
+      .flatMap((cena) => [...(cena?.tokens ?? [])])
+      .filter((t) => {
+        if (t.actor?.uuid && this.uuid) return t.actor.uuid === this.uuid;
+        if (String(this.uuid ?? "").includes(".Token."))
+          return t.id === this.token?.id;
+        return t.actorId === this.id && t.actorLink !== false;
+      });
     let mudados = 0;
     for (const token of tokens) {
       const atuais = token.detectionModes ?? {};
@@ -6823,8 +12506,7 @@ export class ShinobiActor extends Actor {
     // v3.37.0 (Onda 28): id estável manda (equipamentoId/snsId do
     // catálogo H1 p. 42–43); nome só legado/manual.
     return this.items.some((i) => ["equipamento", "arma"].includes(i.type)
-      && (i.system?.equipamentoId === "armaduraAVapor"
-        || i.system?.snsId === "sns.equipamento.armaduraAVapor"
+      && (idEquipamentoDoItem(i) === "armaduraAVapor"
         || (semIdEquipamento(i) && (i.name ?? "").trim().toLowerCase() === "armadura a vapor")));
   }
 
@@ -6833,8 +12515,7 @@ export class ShinobiActor extends Actor {
     // v3.37.0 (Onda 28): id estável manda (equipamentoId/snsId do
     // catálogo H1 p. 46); nome só legado/manual.
     return this.items.some((i) => ["equipamento", "arma"].includes(i.type)
-      && (i.system?.equipamentoId === "sopradorDeBolhas"
-        || i.system?.snsId === "sns.equipamento.sopradorDeBolhas"
+      && (idEquipamentoDoItem(i) === "sopradorDeBolhas"
         || (semIdEquipamento(i) && (i.name ?? "").trim().toLowerCase() === "soprador de bolhas")));
   }
 
@@ -7428,8 +13109,8 @@ export class ShinobiActor extends Actor {
     }
     const vit = this.system.recursos.vitalidade;
     const cha = this.system.recursos.chakra;
-    const novaVit = Math.min(vit.max, (vit.value ?? 0) + valores.vitalidade);
-    const novoCha = Math.min(cha.max, (cha.value ?? 0) + valores.chakra);
+    const novaVit = ShinobiActor._recuperarAteMaximo(vit.value, vit.max, valores.vitalidade);
+    const novoCha = ShinobiActor._recuperarAteMaximo(cha.value, cha.max, valores.chakra);
     await this.update({ "system.recursos.vitalidade.value": novaVit, "system.recursos.chakra.value": novoCha });
     await this._cardDeltaRecursos({
       flavor: "Recuperação Acelerada",
@@ -7457,8 +13138,9 @@ export class ShinobiActor extends Actor {
     // v2.18.0 — o paciente é o token marcado com T (game.user.targets) ou o próprio usuário.
     const alvo = this._alvoMirado() ?? this;
     const paciente = alvo ?? this;
-    const self = paciente === this;
-    const emSi = emSiMesmo ?? self;
+    const self = paciente === this || paciente.id === this.id;
+    const emSi = self;
+    const nivelCura = Math.min(10, Math.max(1, Math.floor(Number(nivel)) || 1));
     // NÍVEL de Medicina (sem o +2 de precisão do Perito): a fórmula
     // já soma o +1 próprio do Perito: Medicina (LB p. 120) — contar
     // o +2 dentro da metade duplicaria o benefício.
@@ -7472,18 +13154,18 @@ export class ShinobiActor extends Actor {
     const perito = temBonus("perito");
     const inata = temBonus("periciaInata");
     if (!ShinobiActor.usuarioPodeControlarAtor(paciente)) {
-      ui.notifications?.warn(`Cura: ${paciente.name} é de outro jogador — peça ao dono ou ao mestre para aplicar; nada foi curado.`);
+      ui.notifications?.warn(`Cura: ${escaparHtmlChat(paciente.name)} é de outro jogador — peça ao dono ou ao mestre para aplicar; nada foi curado.`);
       return null;
     }
-    const valor = curaIryou(nivel, medicina, { perito, periciaInata: inata, emSiMesmo: emSi });
+    const valor = Math.max(0, curaIryou(nivelCura, medicina, { perito, periciaInata: inata, emSiMesmo: emSi }) || 0);
     const vit = paciente.system.recursos.vitalidade;
-    const novaVit = Math.min(vit.max, (vit.value ?? 0) + valor);
+    const novaVit = ShinobiActor._recuperarAteMaximo(vit.value, vit.max, valor);
     await paciente.update({ "system.recursos.vitalidade.value": novaVit });
-    await paciente._cardDeltaRecursos({
+    try { await paciente._cardDeltaRecursos({
       flavor: "Iryou Ninjutsu — Cura",
       deltaRecursos: { vitalidade: novaVit - (vit.value ?? 0) },
-      content: `<p><strong>${escaparHtmlChat(paciente.name)}</strong> recupera <strong>${valor} de Vitalidade</strong> (nível ${nivel} + ½ Medicina ${medicina}${perito ? " +1 Perito" : ""}${inata ? " +1 Perícia Inata" : ""}${emSi ? ", em si mesmo: metade" : ""}). Vitalidade ${vit.value ?? 0} → ${novaVit}. (LB p. 120)</p>`
-    });
+      content: `<p><strong>${escaparHtmlChat(paciente.name)}</strong> recupera <strong>${valor} de Vitalidade</strong> (nível ${nivelCura} + ½ Medicina ${medicina}${perito ? " +1 Perito" : ""}${inata ? " +1 Perícia Inata" : ""}${emSi ? ", em si mesmo: metade" : ""}). Vitalidade ${vit.value ?? 0} → ${novaVit}. (LB p. 120)</p>`
+    }); } catch { ui.notifications?.warn("Cura aplicada, mas o cartão não pôde ser criado."); }
     return { valor, paciente: paciente.name };
   }
 
@@ -7505,24 +13187,41 @@ export class ShinobiActor extends Actor {
    * lembra o limite a cada uso.
    */
   async rollInyuShoumetsu(danoRecebido = null) {
+    // Onda 119: trava anti-duplo-clique (mesmo dano curado 2×).
+    const trava = await this._comTravaAtor("inyu-shoumetsu",
+      () => this._rollInyuShoumetsuInterno(danoRecebido));
+    return trava?.ok === false && trava?.motivo?.startsWith("Aguarde") ? null : trava;
+  }
+  async _rollInyuShoumetsuInterno(danoRecebido = null) {
+    const gateUso = ShinobiActor._motivoGateUso(this);
+    if (gateUso) { ui.notifications?.warn(gateUso); return null; }
     const dano = (danoRecebido ?? 0) > 0 ? danoRecebido : (this.system.recursos?.ultimoDanoRecebido ?? 0);
-    const vit = this.system.recursos.vitalidade;
-    const falta = (vit.max ?? 0) - (vit.value ?? 0);
-    const curar = Math.max(0, Math.min(falta, dano));
-    if (curar <= 0) {
+    // Onda 119: saldo relido dentro da fila de recurso.
+    const feito = await this._serializarRecurso(async () => {
+      const vit = this.system.recursos.vitalidade;
+      const falta = (vit.max ?? 0) - (vit.value ?? 0);
+      const curar = Math.max(0, Math.min(falta, dano));
+      if (!(curar > 0)) return { curar: 0 };
+      const custo = custoInyuShoumetsu(curar);
+      const chakra = Number(this.system.recursos.chakra.value) || 0;
+      if (chakra < custo) return { curar, custo, semChakra: true };
+      const novaVit = Math.min(vit.max, (vit.value ?? 0) + curar);
+      await this.update({ "system.recursos.chakra.value": chakra - custo,
+        "system.recursos.vitalidade.value": novaVit });
+      return { curar, custo, novaVit, vitAntes: vit.value ?? 0 };
+    });
+    if (!(feito.curar > 0)) {
       ui.notifications.warn("In'yu Shoumetsu: informe o dano recebido do ataque (perguntado na hora do uso no HUD) — não vale contra críticos nem área; nada a curar.");
       return null;
     }
-    const custo = custoInyuShoumetsu(curar);
-    if (!this.podeGastarChakra(custo)) return null;
-    const novaVit = Math.min(vit.max, (vit.value ?? 0) + curar);
-    await this.update({ "system.recursos.chakra.value": (this.system.recursos.chakra.value ?? 0) - custo,
-      "system.recursos.vitalidade.value": novaVit });
-    await this._cardDeltaRecursos({
+    if (feito.semChakra) return null;
+    const { curar, custo, novaVit } = feito;
+    const vit = { value: feito.vitAntes };
+    try { await this._cardDeltaRecursos({
       flavor: "In'yu Shoumetsu",
       deltaRecursos: { vitalidade: novaVit - (vit.value ?? 0), chakra: -custo },
       content: `<p>Cura instantânea de <strong>${curar} de Vitalidade</strong> (limite do dano do ataque: ${dano}) por <strong>${custo} de chakra</strong>. Vitalidade ${vit.value ?? 0} → ${novaVit}. 1× por dia (LB p. 121) — controle manual.</p>`
-    });
+    }); } catch { ui.notifications?.warn("In'yu Shoumetsu aplicado, mas o cartão não pôde ser criado."); }
     return { valor: curar, custo };
   }
 
@@ -7535,6 +13234,13 @@ export class ShinobiActor extends Actor {
    * @returns {{vit:number, chakra:number, interrompido:boolean}}
    */
   async descansar({ interrompido = false } = {}) {
+    // Onda 89: morto não descansa nem revive pela recuperação
+    // (imortal decapitado está vivo, H2 p. 44–45 — descansa).
+    if (estadoMorrendo(this.system?.recursos?.vitalidade?.value ?? 0,
+      { imortal: this.temTalentoId("imortalidade") || this.temAptidao("imortalidade") })?.id === "morto") {
+      ui.notifications?.warn("Descanso: personagem morto não recupera Vitalidade/Chakra (LB p. 259).");
+      return { vit: 0, chakra: 0, interrompido: false, bloqueado: true };
+    }
     if (interrompido) {
       await ChatMessage.create({
         speaker: ChatMessage.getSpeaker({ actor: this }),
@@ -7544,19 +13250,37 @@ export class ShinobiActor extends Actor {
       });
       return { vit: 0, chakra: 0, interrompido: true };
     }
+    // Onda 78 — anti-empilhar: descanso completo é ≥8 h de
+    // worldTime desde o último (clique duplo/dois clientes não
+    // recuperam 2×). Relógio do mundo zerado/nunca usado não
+    // distingue noites — sem carimbo válido, não bloqueia.
+    const agora = Number(globalThis.game?.time?.worldTime);
+    const ultimoDescanso = Number(this._flagAptidao("ultimoDescansoWorldTime"));
+    if (Number.isFinite(agora) && agora > 0 && ultimoDescanso > 0
+      && agora - ultimoDescanso < 8 * 3600) {
+      ui.notifications?.warn("Descanso completo exige 8 h desde o último descanso (relógio do mundo) — recuperação não empilha (LB p. 259–260).");
+      return { vit: 0, chakra: 0, interrompido: false, bloqueado: true };
+    }
     const vig = this.atributo("vig");
     const esp = this.atributo("esp");
-    await this._setFlagAptidao("duroDeMatarUsado", null); // 1×/dia (LB p. 75)
     const { vit: vitRec, chakra: chakraRec, metabolismo } =
       recuperacaoDescanso(vig, esp, this.temAptidao("metabolismoRapido"));
     const vit = this.system.recursos.vitalidade;
     const cha = this.system.recursos.chakra;
-    const novaVit = Math.min(vit.max ?? 0, (vit.value ?? 0) + vitRec);
-    const novoCha = Math.min(cha.max ?? 0, (cha.value ?? 0) + chakraRec);
+    const novaVit = ShinobiActor._recuperarAteMaximo(vit.value, vit.max, vitRec);
+    const novoCha = ShinobiActor._recuperarAteMaximo(cha.value, cha.max, chakraRec);
     await this.update({
       "system.recursos.vitalidade.value": novaVit,
       "system.recursos.chakra.value": novoCha
     });
+    await this._setFlagAptidao("duroDeMatarUsado", null); // 1×/dia (LB p. 75)
+    if (Number.isFinite(agora) && agora > 0)
+      await this._setFlagAptidao("ultimoDescansoWorldTime", agora);
+    // Onda 78 — noite completa limpa o cansaço (fatigado/exausto) e
+    // o Estável se a Vitalidade recuperou da faixa Morrendo.
+    await this._desmarcarCondicao("fatigado");
+    await this._desmarcarCondicao("exausto");
+    await this._limparEstavelSeRecuperado();
     await this._cardDeltaRecursos({
       flavor: "Descanso (LB p. 259–260)",
       deltaRecursos: { vitalidade: novaVit - (vit.value ?? 0), chakra: novoCha - (cha.value ?? 0) },
@@ -7594,19 +13318,31 @@ export class ShinobiActor extends Actor {
   _bonusEspecialista(categoria, armaNome = null) {
     if (!categoria && !armaNome) return 0;
     if (this.opcaoAtiva("aptidoesBanidas")) return 0;
-    const escolhidas = new Set(this._categoriasAptidao("especialista"));
+    // Onda 239: só string (null-proto lançava), escolhas em
+    // qualquer caixa, categoria inteira ("não fogo" não ganha,
+    // idem Dano Extra onda 56) e arma da tabela manda sobre
+    // categoria desarmado forjada.
+    const norm = (t) => (typeof t === "string" ? t : "")
+      .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+      .toLowerCase().trim();
+    const escolhidas = new Set(
+      (Array.isArray(this._categoriasAptidao("especialista"))
+        ? this._categoriasAptidao("especialista") : []).map(norm));
     if (!escolhidas.size) return 0;
-    const norm = (t) => (t ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
     const cat = norm(categoria);
     const tabela = armaNome ? armaTabelaPorNome(armaNome) : null;
     const catArma = norm(tabela?.categoria ?? categoria);
     const mapa = { leve: "leves", mediana: "medianas", longa: "longas", pesada: "pesadas",
       disparo: "disparo", arremesso: "arremesso", explosivo: "especiais" };
-    if (cat === "desarmado" && escolhidas.has("desarmado")) return 1;
-    if (mapa[catArma] && escolhidas.has(mapa[catArma])) return 1;
-    if (cat.includes("fogo") && escolhidas.has("armasFogo")) return 1;
-    if (cat.includes("natural") && escolhidas.has("naturais")) return 1;
-    if (cat.includes("especial") && escolhidas.has("especiais")) return 1;
+    if (cat === "desarmado" && escolhidas.has("desarmado")
+      && (!tabela || tabela.id === "ataqueDesarmado")) return 1;
+    if (Object.hasOwn(mapa, catArma) && escolhidas.has(mapa[catArma])) return 1;
+    if (["fogo", "arma de fogo", "armas de fogo"].includes(cat)
+      && (escolhidas.has("armasfogo") || escolhidas.has("armas de fogo"))) return 1;
+    if (["natural", "naturais", "arma natural", "armas naturais"].includes(cat)
+      && escolhidas.has("naturais")) return 1;
+    if (["especial", "especiais", "arma especial", "armas especiais"].includes(cat)
+      && escolhidas.has("especiais")) return 1;
     // Daisho/Espadas vivem em Usar Arma; Especialista é por categoria.
     return 0;
   }
@@ -7773,7 +13509,11 @@ export class ShinobiActor extends Actor {
    */
   precisaoDefesaEsquiva() {
     if (this.modoAtivo("sharingan")) {
-      let valor = this.habilidade("lm") + this.bonusAptidoes().esquiva + this._complementoEsquivaPostura();
+      // Onda 80: LM bruto não traz postura (derivada da ESQ) nem
+      // penalidade de armadura — somam aqui, como na ESQ efetiva.
+      let valor = this.habilidade("lm") + this.bonusAptidoes().esquiva
+        + bonusPosturaEsquiva(this.postura() ?? "nenhuma")
+        + this._complementoEsquivaPostura() + this.penalidadeArmadura();
       if (this.temResiliencia() && !this.modoAtivo("modoChou")) valor -= 3;
       valor -= this._penalidadeCapangaHabilidades();
       return valor;
@@ -8097,8 +13837,7 @@ export class ShinobiActor extends Actor {
     if (lb) return penalidadeArmaduraEfetiva(lb, this.temAptidao("usarArmadurasPesadas"));
     // v3.38.0 (Onda 29): id estável manda (equipamentoId/snsId do
     // catálogo H1 p. 78); nome só legado/manual, sem caixa/espaço.
-    if (a.system?.equipamentoId === "armaduraBatalhaSamurai"
-      || a.system?.snsId === "sns.equipamento.armaduraBatalhaSamurai"
+    if (idEquipamentoDoItem(a) === "armaduraBatalhaSamurai"
       || (semIdEquipamento(a) && (a.name ?? "").trim().toLowerCase() === "armadura de batalha samurai"))
       return this.temAptidao("armaduraSamurai") ? 0 : -5;
     return a.system?.penalidade ?? 0;
@@ -8168,14 +13907,53 @@ export class ShinobiActor extends Actor {
     return custoAptidoesPPDeItens(this.aptidoes());
   }
 
-  /** Contexto para checar pré-requisitos (config.mjs: checarPreRequisito). */
+  /**
+   * Contexto para checar pré-requisitos (config.mjs:
+   * checarPreRequisito) — Onda 81: só o PERMANENTE. Postura
+   * (ESQ derivado), condição (iniciativa), modo/transformação
+   * (Yamata Des/CD/perícias, Baika Furtividade) não cumprem
+   * pré-requisito; o bônus de For/Vig do tamanho BASE conta
+   * (LB p. 272, forcaVigorPermanente), fora do CC (LB p. 251).
+   * `outro` de habilidade/perícia segue na conta (já vivia no
+   * valor); `outro` de atributo não — dúvida registrada.
+   */
   _contextoPreRequisitos() {
+    // Onda 121: inteiro finito — string concatenava ("8"+"0",
+    // pontos "9" + outro "9" = "099") e cumpria pré-requisito.
+    // Onda 142: array/bool não soma (pontos [9] + outro true = 10
+    // cumpria pré-requisito); fv preso à tabela de tamanhos.
+    const num = (v, padrao = 0) => inteiroGravado(v) ?? padrao;
+    const tam = this.system.derivados?.tamanho ?? {};
+    const fvPermanente = Math.max(-7, Math.min(9, num(tam.forcaVigorPermanente)));
     const atributos = {};
-    for (const id of ["for", "des", "agi", "per", "int", "vig", "esp"]) atributos[id] = this.atributo(id);
+    for (const id of ["for", "des", "agi", "per", "int", "vig", "esp"])
+      atributos[id] = num(this.atributo(id)) + ((id === "for" || id === "vig") ? fvPermanente : 0);
+    const simplificado = this.modoPdM() === "simplificado";
     const pericias = {};
-    for (const [id, p] of Object.entries(this.system.pericias ?? {})) pericias[id] = p?.valor ?? 0;
+    for (const p of PERICIAS) {
+      const campo = this.system.pericias?.[p.id];
+      if (simplificado) { pericias[p.id] = num(this.atributo(p.atributo)); continue; }
+      if (this.type === "invocacao" || this.type === "marionete") {
+        // Espécie/marionete têm regra própria de perícia; só a
+        // Furtividade volta do tamanho efetivo p/ o base.
+        pericias[p.id] = num(campo?.valor) + (p.id === "furtividade"
+          ? num(tamanhoPorId(tam.baseId)?.furtividade) - num(tam.ajustes?.furtividade) : 0);
+        continue;
+      }
+      const resiliencia = (p.id === "acrobacia" || p.id === "furtividade")
+        && typeof this.temResiliencia === "function" && this.temResiliencia() ? -3 : 0;
+      pericias[p.id] = Math.ceil(num(this.atributo(p.atributo)) / 2)
+        + num(campo?.pontos) + num(campo?.outro)
+        + (p.id === "furtividade" ? num(tamanhoPorId(tam.baseId)?.furtividade) : 0)
+        + resiliencia;
+    }
     const habilidades = {};
-    for (const id of ["cc", "cd", "esq", "lm"]) habilidades[id] = this.habilidade(id);
+    for (const [id, atributo] of [["cc", "for"], ["cd", "des"], ["esq", "agi"], ["lm", "per"]]) {
+      const campo = this.system.habilidades?.[id];
+      habilidades[id] = campo && ("base" in campo || "outro" in campo)
+        ? num(this.atributo(atributo)) + num(campo.base, 3) + num(campo.outro)
+        : num(this.habilidade(id));
+    }
     const aptidoes = this.aptidoes().map((i) => {
       const escolha = resolverEscolhaAptidao(i);
       return {
@@ -8185,9 +13963,13 @@ export class ShinobiActor extends Actor {
         escolhaNome: escolha?.nome ?? ""
       };
     });
+    const comp = this.system.derivados?.iniciativaComposicao;
     return {
       atributos, pericias, habilidades,
-      iniciativa: this.system.derivados?.iniciativaBonus ?? (this.atributo("agi") + (this.system.pericias?.prontidao?.valor ?? 0)),
+      // Sem condição (acelerado/surdo): Agi + Prontidão permanente
+      // + Diligente, pela composição derivada quando ela existe.
+      iniciativa: num(this.atributo("agi")) + num(pericias.prontidao)
+        + (comp ? Math.max(0, Math.min(3, num(comp.diligente))) : 0),
       aptidoes
     };
   }
@@ -8248,12 +14030,14 @@ export class ShinobiActor extends Actor {
           avisos.push(`${item.name}: pré-requisito a confirmar manualmente — ${textoPreRequisito(req)} (${detalhe.fonte}).`);
         }
       }
-      if ((item.system?.nivel ?? 1) >= 2 && detalhe.nivel2) {
-        for (const req of detalhe.nivel2.preRequisitos ?? []) {
+      // Onda 81: nível 3 também confere (antes só o 2).
+      for (const nivel of [2, 3]) {
+        if ((inteiroGravado(item.system?.nivel) ?? 1) < nivel || !detalhe[`nivel${nivel}`]) continue;
+        for (const req of detalhe[`nivel${nivel}`].preRequisitos ?? []) {
           if (reqBanido(req)) continue;
           const res = checarPreRequisito(req, ctx);
           if (!res.ok) {
-            avisos.push(`${item.name} (Nível 2): pré-requisito não cumprido — ${textoPreRequisito(req)} (${detalhe.fonte}).`);
+            avisos.push(`${item.name} (Nível ${nivel}): pré-requisito não cumprido — ${textoPreRequisito(req)} (${detalhe.fonte}).`);
           }
         }
       }
@@ -8392,7 +14176,7 @@ export class ShinobiActor extends Actor {
   async recarregarArmaFogo(item) {
     if (!item || !this.detalheArmaFogo(item)) return false;
     if (item.system?.carregada) {
-      ui.notifications.info(`${item.name} já está carregada.`);
+      ui.notifications.info(`${escaparHtmlChat(item.name)} já está carregada.`);
       return true;
     }
     const municao = await this._consumirMunicao();
@@ -8427,7 +14211,7 @@ export class ShinobiActor extends Actor {
       return null;
     }
     if (item.system?.carregada) {
-      ui.notifications.info(`${item.name} já está carregada.`);
+      ui.notifications.info(`${escaparHtmlChat(item.name)} já está carregada.`);
       return true;
     }
     const municao = await this._consumirMunicao();
@@ -8474,7 +14258,7 @@ export class ShinobiActor extends Actor {
             messageMode: "public"
           });
         } else {
-          ui.notifications.warn(`Sem munição para recarregar ${segunda.name} — cada recarga consome 1 Munição p/ Armas de Fogo (GAS p. 58).`);
+          ui.notifications.warn(`Sem munição para recarregar ${escaparHtmlChat(segunda.name)} — cada recarga consome 1 Munição p/ Armas de Fogo (GAS p. 58).`);
         }
       }
     }
@@ -8493,7 +14277,7 @@ export class ShinobiActor extends Actor {
     const detalhe = this.detalheArmaFogo(item);
     if (!detalhe) return null;
     if (!item.system?.carregada) {
-      ui.notifications.warn(`${item.name} está descarregada — recarregue antes de disparar (GAS p. 56).`);
+      ui.notifications.warn(`${escaparHtmlChat(item.name)} está descarregada — recarregue antes de disparar (GAS p. 56).`);
       return null;
     }
     // v2.14.0 — Dif do alvo mirado numa só fonte (_difAlvoMirado); antes a mesma conta vivia inline aqui.
@@ -8509,7 +14293,7 @@ export class ShinobiActor extends Actor {
     // seria inferência por analogia (o livro não as classifica como
     // "marcial ou especial").
     if (!this.temUsarPolvora()) {
-      ui.notifications.warn(`${item.name}: sem a aptidão Usar Pólvora. A seção de armas de fogo (GAS p. 56–58) não dá valor próprio de penalidade; o −3 geral por atacar com arma que não sabe usar (LB p. 128) é a referência — o jogador/mestre decide se aplica.`);
+      ui.notifications.warn(`${escaparHtmlChat(item.name)}: sem a aptidão Usar Pólvora. A seção de armas de fogo (GAS p. 56–58) não dá valor próprio de penalidade; o −3 geral por atacar com arma que não sabe usar (LB p. 128) é a referência — o jogador/mestre decide se aplica.`);
     }
     const res = await this.rollTeste(precisao, `Disparo — ${item.name} (CD)`, difAlvo);
     const acertou = difAlvo == null ? !res.erroCritico : res.sucesso;
@@ -8582,7 +14366,7 @@ export class ShinobiActor extends Actor {
     const detalhe = this.detalheArmaFogo(item);
     if (!detalhe) return null;
     if (!item.system?.danificada) {
-      ui.notifications.info(`${item.name} não está Danificada.`);
+      ui.notifications.info(`${escaparHtmlChat(item.name)} não está Danificada.`);
       return true;
     }
     if (!this.temUsarPolvora()) {
@@ -8681,43 +14465,98 @@ export class ShinobiActor extends Actor {
    * ataque (3; 1 com Arremessador Eficiente). Silencioso: sem
    * aviso, sem nota no chat — o sistema so faz. CC nao gasta.
    */
-  _consumoProjeteisAtaque(habilidadeId, armaNome) {
-    if (habilidadeId !== "cd" || !armaNome) return null;
-    const tabela = armaTabelaPorNome(armaNome);
+  _consumoProjeteisAtaque(habilidadeId, armaNome, armaId = "") {
+    armaNome = textoAtaque(armaNome, 80).trim() || null; // onda 239
+    armaId = textoAtaque(armaId, 40).trim() || null;
+    if (habilidadeId !== "cd" || (!armaNome && !armaId)) return null;
+    // Onda 80: armaId manda (renomeada não foge do estoque/aborto).
+    // Onda 239: id inválido não esconde a arma nomeada.
+    const tabela = (armaId ? armaTabelaPorId(armaId) : null)
+      ?? (armaNome ? armaTabelaPorNome(armaNome) : null);
     if (!tabela?.minProjeteis) return null;
     const quantidade = minimoProjeteis(tabela.minProjeteis,
       this.bonusFerramentas().arremessadorEficiente);
     const estoque = this._estoqueProjeteis(tabela.id);
-    return { armaId: tabela.id, armaNome, quantidade, estoque };
+    return { armaId: tabela.id, armaNome: armaNome ?? tabela.nome,
+      quantidade, estoque };
   }
 
   _itensProjeteis(armaId) {
     return [...(this.items ?? [])]
       .filter((i) => armaTabelaDoItem(i)?.id === armaId)
-      .sort((a, b) => Number(!!b.system?.equipada) - Number(!!a.system?.equipada));
+      .sort((a, b) => Number(b.system?.equipada === true) - Number(a.system?.equipada === true)); // onda 159
   }
 
   _estoqueProjeteis(armaId) {
+    // Onda 143: quantidade Infinity/bool/array não é estoque
+    // (Infinity baixava sem diminuir); string numérica gravada vale.
     return this._itensProjeteis(armaId)
-      .reduce((s, i) => s + Math.max(0, Number(i.system?.quantidade) || 0), 0);
+      .reduce((s, i) => s + Math.min(9999,
+        Math.max(0, inteiroGravado(i.system?.quantidade) ?? 0)), 0);
   }
 
   /** Baixa silenciosa, uma vez por preparo (golpe do multiplo
    * recebe copia propria; prompt refeito nao baixa de novo). */
   async _consumirProjeteis(preparo) {
     const consumo = preparo?.consumoProjeteis;
-    if (!consumo || consumo.consumido) return;
-    consumo.consumido = true;
-    let restante = Math.max(0, Number(consumo.quantidade) || 0);
-    for (const item of this._itensProjeteis(consumo.armaId)) {
-      if (restante <= 0) break;
-      const atual = Math.max(0, Number(item.system?.quantidade) || 0);
-      const baixa = Math.min(atual, restante);
-      if (baixa > 0) {
-        await item.update({ "system.quantidade": atual - baixa });
-        restante -= baixa;
+    if (!consumo || consumo.consumido === true) return true; // onda 159
+    // Onda 179: whitelist na raiz do consumo — arma sem mínimo de
+    // projéteis (katana forjada) não baixa; quantidade presa ao
+    // mínimo da arma (999 não drena o estoque).
+    const tabelaProjeteis = typeof consumo.armaId === "string"
+      ? armaTabelaPorId(consumo.armaId) : null;
+    if (!tabelaProjeteis?.minProjeteis) return true;
+    // Onda 92: serializado na fila de recurso e estoque relido
+    // dentro da trava — 2 ataques simultâneos com estoque p/ 1 não
+    // baixam o mesmo projétil 2×; update que falha não marca
+    // consumido (retry baixa de verdade).
+    return this._serializarRecurso(async () => {
+      if (consumo.consumido === true) return true;
+      // Onda 239: quantidade legítima só é 1 (Arremessador
+      // Eficiente) ou o mínimo da arma — desconto inteiro sem a
+      // aptidão cobra o mínimo; com ela, cobra só 1. Tipo
+      // forjado ([3]) segue sem baixar (onda 179).
+      const quantidadeGravada = inteiroGravado(consumo.quantidade);
+      if (quantidadeGravada === null || quantidadeGravada < 1) return true;
+      const quantidade = this.bonusFerramentas()
+        ?.arremessadorEficiente === true
+        ? 1 : tabelaProjeteis.minProjeteis;
+      // Baixa parcial de tentativa que falhou no meio não recobra.
+      let restante = Math.max(0, quantidade
+        - Math.max(0, inteiroGravado(consumo.baixado) ?? 0));
+      if (this._estoqueProjeteis(consumo.armaId) < restante) return false;
+      for (const item of this._itensProjeteis(consumo.armaId)) {
+        if (restante <= 0) break;
+        const atual = Math.min(9999,
+          Math.max(0, inteiroGravado(item.system?.quantidade) ?? 0));
+        const baixa = Math.min(atual, restante);
+        if (baixa > 0) {
+          // Onda 239: update que lança após aplicar conta a
+          // baixa (relida abaixo); sem aplicar, relança (onda 92).
+          let erroUpdate = null;
+          try {
+            await item.update({ "system.quantidade": atual - baixa });
+          } catch (e) { erroUpdate = e; }
+          // Onda 122: relida honesta — update que resolve sem
+          // aplicar não marca baixado/consumido (ataque não rola
+          // grátis e o retry baixa de verdade).
+          const relido = Math.max(0,
+            inteiroGravado(item.system?.quantidade) ?? 0);
+          if (relido > atual - baixa) {
+            // Onda 159: baixa parcial que aplicou conta no baixado
+            // — retry baixa só o restante, sem recobrar o parcial.
+            consumo.baixado = Math.max(0, inteiroGravado(consumo.baixado) ?? 0)
+              + Math.max(0, Math.min(baixa, atual - relido));
+            if (erroUpdate) throw erroUpdate;
+            return false;
+          }
+          consumo.baixado = Math.max(0, inteiroGravado(consumo.baixado) ?? 0) + baixa;
+          restante -= baixa;
+        }
       }
-    }
+      consumo.consumido = true;
+      return true;
+    });
   }
 
   /**
@@ -8744,7 +14583,7 @@ export class ShinobiActor extends Actor {
   async _consumirFerramenta(item, quantidade = 1) {
     const atual = item.system?.quantidade ?? 0;
     if (atual < quantidade) {
-      ui.notifications.warn(`${item.name}: só restam ${atual} unidade(s) — o uso precisa de ${quantidade}.`);
+      ui.notifications.warn(`${escaparHtmlChat(item.name)}: só ${atual === 1 ? "resta" : "restam"} ${atual} ${atual === 1 ? "unidade" : "unidades"} — o uso precisa de ${quantidade}; reduza a quantidade ou reponha o item.`);
       return false;
     }
     await item.update({ "system.quantidade": atual - quantidade });
@@ -8794,14 +14633,14 @@ export class ShinobiActor extends Actor {
       if (!b.utilitaristaRapido) {
         ui.notifications.warn("Usar ferramenta com ação de movimento exige Utilitarista Rápido (GAS p. 23–30) — usando com a ação normal.");
       } else if (detalhe.acao !== "Padrão") {
-        ui.notifications.warn(`${item.name} não custa ação padrão — o benefício do Utilitarista Rápido não se aplica aqui.`);
+        ui.notifications.warn(`${escaparHtmlChat(item.name)} não custa ação padrão — o benefício do Utilitarista Rápido não se aplica aqui.`);
       } else {
         acaoUsada = "Movimento";
       }
     }
     // Bomba de Marcação e Bomba Luminosa: no máximo 2 bombas por uso.
     if ((detalhe.id === "bombaMarcacao" || detalhe.id === "bombaLuminosa") && quantidade > 2) {
-      ui.notifications.warn(`${item.name}: no máximo 2 bombas por uso (GAS p. 59–60) — usando 2.`);
+      ui.notifications.warn(`${escaparHtmlChat(item.name)}: no máximo 2 bombas por uso (GAS p. 59–60) — usando 2.`);
       quantidade = 2;
     }
     if (detalhe.id === "tampoesOuvido") {
@@ -8839,7 +14678,7 @@ export class ShinobiActor extends Actor {
     let conteudo = `<p>${detalhe.efeito}</p>`;
     if (detalhe.id === "bombaMarcacao" || detalhe.id === "bombaLuminosa") {
       const dif = 9 + this.atributo("int");
-      conteudo += `<p>Todos na área testam Agilidade ou Prontidão — <strong>Dif ${dif}</strong> (9 + Inteligência ${this.atributo("int")})${detalhe.id === "bombaMarcacao" ? " ou ficam Marcados (+3 de precisão para encontrar o marcado; sensor por olfato acerta automaticamente)" : " ou ficam Ofuscados por 3 turnos"} (GAS p. 59–60). Usadas ${quantidade} bomba(s).</p>`;
+      conteudo += `<p>Todos na área testam Agilidade ou Prontidão — <strong>Dif ${dif}</strong> (9 + Inteligência ${this.atributo("int")})${detalhe.id === "bombaMarcacao" ? " ou ficam Marcados (+3 de precisão para encontrar o marcado; sensor por olfato acerta automaticamente)" : " ou ficam Ofuscados por 3 turnos"} (GAS p. 59–60). ${quantidade === 1 ? "Usada" : "Usadas"} ${quantidade} ${quantidade === 1 ? "bomba" : "bombas"}.</p>`;
     } else if (detalhe.id === "bombaSomTrovao") {
       conteudo += `<p>Todos numa esfera de 100 m de diâmetro testam Vigor — <strong>Dif 18</strong> — ou ficam Surdos por 10 turnos. Tampões de ouvido ou cobertura grossa protegem (GAS p. 59–60).</p>`;
     } else if (detalhe.id === "bombaFumaca") {
@@ -8850,7 +14689,7 @@ export class ShinobiActor extends Actor {
       const dano = danoTarjaExplosiva(quantidade);
       const diametro = diametroTarjaExplosiva(quantidade);
       const dif = difEscapeTarjaExplosiva(this.atributo("int"), quantidade);
-      conteudo += `<p>Explosão com <strong>${quantidade} tarja(s)</strong>: dano base <strong>${dano}</strong>, diâmetro <strong>${diametro} m</strong>. Quem estiver no raio tem direito a reação: teste de Agilidade para escapar ou Prontidão para notar e fugir — <strong>Dif ${dif}</strong> (7 + Inteligência ${this.atributo("int")} + ${bonusDifTarjaExplosiva(quantidade)} por tarja adicional; sem teste se impedido ou sem poder se deslocar — LB p. 134–135).</p>`;
+      conteudo += `<p>Explosão com <strong>${quantidade} ${quantidade === 1 ? "tarja" : "tarjas"}</strong>: dano base <strong>${dano}</strong>, diâmetro <strong>${diametro} m</strong>. Quem estiver no raio tem direito a reação: teste de Agilidade para escapar ou Prontidão para notar e fugir — <strong>Dif ${dif}</strong> (7 + Inteligência ${this.atributo("int")} + ${bonusDifTarjaExplosiva(quantidade)} por tarja adicional; sem teste se impedido ou sem poder se deslocar — LB p. 134–135).</p>`;
     }
     if (acaoUsada === "Movimento" && b.utilitaristaRapido) {
       conteudo += `<p>Usada com ação de movimento (Utilitarista Rápido) — <strong>não pode usar o Dragão de Fogo (LB p. 102) neste turno</strong>.</p>`;
@@ -8898,12 +14737,32 @@ export class ShinobiActor extends Actor {
     // (Hachimon/Senjutsu +1, Hibon+Tensai; terceiro volta a avisar)
     // e container de clã conta como clã mesmo sem texto na
     // identidade. Legado >1 só avisa: nada apagado/bloqueado.
-    const containerCla = this.hijutsus().find((i) => (i.system?.claId ?? "").trim());
-    const cla = (this.system.identidade?.cla ?? "").trim() || containerCla?.name || "";
+    // Onda 81: fonte única do clã (claIdDoAtor: claId gravado,
+    // nome legado do catálogo ou container) — texto livre fora do
+    // catálogo não decide mais validador nenhum.
+    const cla = claIdDoAtor(this);
+    const txt = (v) => typeof v === "string" ? v.trim() : "";
+    // Onda 121 — vaga: item híbrido (claId + hijutsuId) conta nos
+    // dois lados; 2+ clãs distintos (identidade/containers) avisa.
+    // Só aviso: qual clã vale no cabeçalho é pergunta aberta.
     const tipos = this.hijutsus()
-      .filter((i) => !(i.system?.claId ?? "").trim())
-      .map((i) => ({ id: idHijutsuItem(i) ?? "", nome: i.name }));
+      .filter((i) => !txt(i.system?.claId) || idHijutsuItem(i))
+      .map((i) => ({ id: idHijutsuItem(i) ?? "", nome: i.name }))
+      .filter((t) => t.id || t.nome);
     const avisos = validarTiposHijutsu({ tipos, cla }).avisos;
+    const clas = [...new Set([cla,
+      ...this.hijutsus().map((i) => txt(i.system?.claId))].filter(Boolean))];
+    if (clas.length > 1)
+      avisos.push(`Mais de um clã no personagem (${clas.join(", ")}): um personagem tem um clã (LB p. 29) — confirme com o mestre.`);
+    // Onda 142 — vaga duplicada do MESMO container: PP conta de
+    // novo e o checklist aprovava; avisa aqui (só aviso).
+    const contar = (chaves) => { const m = new Map();
+      for (const k of chaves) if (k) m.set(k, (m.get(k) ?? 0) + 1);
+      return [...m].filter(([, n]) => n > 1).map(([k]) => k); };
+    for (const dup of contar(this.hijutsus().map((i) => txt(i.system?.claId))))
+      avisos.push(`Container de clã duplicado (${dup}): um personagem tem um clã (LB p. 29) e o PP conta de novo — confirme com o mestre.`);
+    for (const dup of contar(this.hijutsus().map((i) => idHijutsuItem(i))))
+      avisos.push(`Container de hijutsu duplicado (${dup}): sem clã, no máximo 1 tipo de hijutsu (LB p. 29) e o PP conta de novo — confirme com o mestre.`);
     // v2.26.1 — O aviso de nível dos efeitos foi REMOVIDO a pedido do
     // usuário (poluía a ficha: um Hachimon Tonkou Nv 1 gerava 7 avisos
     // repetidos). O nível do efeito vs. o nível do item continua visível
@@ -8961,26 +14820,50 @@ export class ShinobiActor extends Actor {
       items: [...(this.items ?? [])],
       nc: this.system?.nivel ?? 4,
       espirito: typeof this.atributo === "function" ? this.atributo("esp") : 0,
-      claId: this.system?.identidade?.claId ?? "",
+      // Onda 81: fonte única do clã nos validadores.
+      claId: claIdDoAtor(this),
       claNome: this.system?.identidade?.cla ?? ""
     });
     avisos.push(...avisosEscolhasPoderes({ items: [...(this.items ?? [])] }));
-    const jutsus = (this.items ?? []).filter((i) => i.type === "jutsu" && (i.system?.efeitoId ?? ""));
+    // Onda 81: o nível é do item PODER dono (poderId sem efeito);
+    // o nivelComprado do item efeito é legado/stale e não manda.
+    // Sem dono (efeito solto legado), vale o do efeito.
+    const donos = new Map();
+    for (const i of this.items ?? []) {
+      if (i.type !== "jutsu") continue;
+      // Onda 142: id não-string não lança no trim.
+      const poderId = textoId(i.system?.poderId);
+      if (poderId && !textoId(i.system?.efeitoId))
+        donos.set(poderId, Math.max(donos.get(poderId) ?? 0, nivelCompradoValido(i)));
+    }
+    // Onda 142: nível legado lixo/Infinity não cumpre pré-req de
+    // nível — inteiro preso em 0–10, padrão é o nível do efeito.
+    const nivelDoPoder = (poderId, legado = 0) => donos.get(poderId)
+      ?? Math.max(0, Math.min(10, inteiroGravado(legado) ?? 0));
+    const jutsus = (this.items ?? []).filter((i) => i.type === "jutsu" && textoId(i.system?.efeitoId));
+    // Pré-requisitos do PODER: uma vez por poder presente (item
+    // dono ou efeito), não repetidos por efeito.
+    const poderesPresentes = new Set([...donos.keys(),
+      ...jutsus.map((j) => efeitoComumPorId(j.system.efeitoId)?.poderId).filter(Boolean)]);
+    for (const poderId of poderesPresentes) {
+      const nome = `"${poderComumPorId(poderId)?.nome ?? poderId}"`;
+      if (poderId === "fuuinjutsu" && this.atributo("int") < 6)
+        avisos.push(`${nome}: Fuuinjutsu exige Inteligência 6 (LB p. 114).`);
+      if (poderId === "iryou" && (!this.temTalentoId("ninjaMedico") || this.atributo("esp") < 6))
+        avisos.push(`${nome}: Iryou Ninjutsu exige a aptidão Ninja Médico e Espírito 6 (LB p. 120).`);
+      if (poderId === "rasengan" && this.atributo("esp") < 8)
+        avisos.push(`${nome}: Rasengan exige Espírito 8 (LB p. 121).`);
+      if (poderId === "magen" && (this.atributo("int") < 6 || !["fascinar", "miragem", "ilusaoProfunda"].every((a) => this.temTalentoId(a))))
+        avisos.push(`${nome}: Magen exige Inteligência 6 e as aptidões Fascinar, Miragem e Ilusão Profunda (LB p. 233).`);
+    }
     for (const j of jutsus) {
-      const efeito = efeitoComumPorId(j.system.efeitoId);
+      const efeito = efeitoComumPorId(textoId(j.system.efeitoId));
       if (!efeito) { avisos.push(`"${j.name}": efeito comum desconhecido (${j.system.efeitoId}).`); continue; }
       const poder = poderComumPorId(efeito.poderId);
-      const nivel = j.system?.nivelComprado ?? efeito.nivel;
+      // Sem nível gravado não certifica o pré-req (só avisa).
+      const nivel = nivelDoPoder(efeito.poderId,
+        inteiroGravado(j.system?.nivelComprado) ?? 0);
       const nome = `"${j.name}" (${efeito.nome})`;
-      // Pré-requisitos do PODER.
-      if (efeito.poderId === "fuuinjutsu" && this.atributo("int") < 6)
-        avisos.push(`${nome}: Fuuinjutsu exige Inteligência 6 (LB p. 114).`);
-      if (efeito.poderId === "iryou" && (!this.temTalentoId("ninjaMedico") || this.atributo("esp") < 6))
-        avisos.push(`${nome}: Iryou Ninjutsu exige a aptidão Ninja Médico e Espírito 6 (LB p. 120).`);
-      if (efeito.poderId === "rasengan" && this.atributo("esp") < 8)
-        avisos.push(`${nome}: Rasengan exige Espírito 8 (LB p. 121).`);
-      if (efeito.poderId === "magen" && (this.atributo("int") < 6 || !["fascinar", "miragem", "ilusaoProfunda"].every((a) => this.temTalentoId(a))))
-        avisos.push(`${nome}: Magen exige Inteligência 6 e as aptidões Fascinar, Miragem e Ilusão Profunda (LB p. 233).`);
       // Pré-requisitos do EFEITO (só os verificáveis na ficha).
       if (efeito.id === "laminaDeRaios" && this.atributo("esp") < 8)
         avisos.push(`${nome}: Lâmina de Raios exige Espírito 8 (LB p. 109).`);
@@ -9010,14 +14893,17 @@ export class ShinobiActor extends Actor {
       if (efeito.id === "rasenganElemental" && nivel < 9)
         avisos.push(`${nome}: Rasengan Elemental exige Poder Rasengan 9 (LB p. 123).`);
       if (efeito.id === "rasenganElemental") {
-        // v2.9.0 — pré-requisito "elemento nível 2" (LB p. 122): Katon,
-        // Raiton ou Fuuton ≥ 2. O nível é o maior `nivelComprado` entre os
-        // jutsus da ficha cujo efeito pertence a um dos 3 elementos.
-        const nivelElemento = jutsus.reduce((m, x) => {
-          const e = efeitoComumPorId(x.system.efeitoId);
-          if (!e || !["katon", "raiton", "fuuton"].includes(e.poderId)) return m;
-          return Math.max(m, x.system?.nivelComprado ?? e.nivel ?? 0);
-        }, 0);
+        // Pré-requisito "elemento nível 2" (LB p. 122): Katon,
+        // Raiton ou Fuuton ≥ 2 — nível do item poder dono (Onda 81);
+        // efeito solto legado entra pelo nivelComprado dele.
+        const nivelElemento = Math.max(
+          ...["katon", "raiton", "fuuton"].map((id) => nivelDoPoder(id, 0)),
+          ...jutsus.map((x) => {
+            const e = efeitoComumPorId(textoId(x.system.efeitoId));
+            return e && ["katon", "raiton", "fuuton"].includes(e.poderId)
+              && !donos.has(e.poderId)
+              ? Math.max(0, Math.min(10, inteiroGravado(x.system?.nivelComprado) ?? e.nivel ?? 0)) : 0;
+          }));
         if (nivelElemento < 2)
           avisos.push(`${nome}: Rasengan Elemental exige Katon, Raiton ou Fuuton nível 2 (LB p. 122) — o maior nível entre os jutsus da ficha nesses elementos é ${nivelElemento}.`);
       }
@@ -9083,12 +14969,12 @@ export class ShinobiActor extends Actor {
     });
     const p = v.principal, s = v.secundario;
     const lista = v.avisos.length > 0
-      ? `<ul>${v.avisos.map((a) => `<li>${a}</li>`).join("")}</ul>`
+      ? `<ul>${v.avisos.map((a) => `<li>${escaparHtmlChat(a)}</li>`).join("")}</ul>`
       : "<p>Todos os pré-requisitos verificáveis foram cumpridos — a compatibilidade final é do mestre.</p>";
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `Combo de Elementos — ${p ? p.nome : principalId} + ${s ? s.nome : secundarioId}`,
-      content: `<p><strong>Combo de Elementos</strong> (LB p. 90–91): ${p ? p.nome : principalId} (principal) + ${s ? s.nome : secundarioId} (secundário). Ação: <strong>${v.acao ?? "—"}</strong>; custo total de chakra: <strong>${v.custoTotal ?? "—"}</strong> (paga-se os dois custos). Um só teste de acerto (precisão do principal); testes de resistência por efeito.</p>${lista}`,
+      content: `<p><strong>Combo de Elementos</strong> (LB p. 90–91): ${p ? escaparHtmlChat(p.nome) : escaparHtmlChat(principalId)} (principal) + ${s ? escaparHtmlChat(s.nome) : escaparHtmlChat(secundarioId)} (secundário). Ação: <strong>${escaparHtmlChat(v.acao ?? "—")}</strong>; custo total de chakra: <strong>${Number(v.custoTotal) || "—"}</strong> (paga-se os dois custos). Um só teste de acerto (precisão do principal); testes de resistência por efeito.</p>${lista}`,
       messageMode: "public"
     });
     return v;
@@ -9107,30 +14993,63 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn(`Bônus de Senjutsu desconhecido: ${bonusId}.`);
       return null;
     }
-    const sen = this.system.recursosEspeciais?.senjutsu;
-    if (!sen || (sen.value ?? 0) < 1) {
+    if (ShinobiActor._motivoGateUso(this)) return null;
+    // Onda 119: bônus é do Modo Eremita (GAS p. 18) — saldo
+    // preservado ao desligar não se gasta sem o modo ativo.
+    if (!this.modoAtivo("modoEremita")) {
+      ui.notifications.warn("Bônus de Senjutsu exige o Modo Eremita ativo (GAS p. 18).");
+      return null;
+    }
+    // Onda 95: conferir+debitar na fila de recurso (duplo clique
+    // lia o mesmo saldo e ganhava 2 bônus por 1 ponto; restante
+    // relido do objeto mutado virava -1).
+    const restante = await this._serializarRecurso(async () => {
+      // Onda 140: modo pode ter caído enquanto esperava a fila —
+      // saldo preservado não se gasta sem o Modo Eremita.
+      if (!this.modoAtivo("modoEremita")) return null;
+      // Onda 203: saldo acima do max (forjado/max caiu) gasta do
+      // teto — 99/5 cunhava bônus além do Chakra Senjutsu máximo;
+      // max bool/inválido = 0 (idem ativar, onda 188).
+      const maxSenjutsu = Math.max(0, inteiroGravado(
+        this.system.recursosEspeciais?.senjutsu?.max) ?? 0);
+      const atual = Math.min(maxSenjutsu, Math.max(0, inteiroGravado(
+        this.system.recursosEspeciais?.senjutsu?.value) ?? 0));
+      if (atual < 1) return null;
+      await this.update({ "system.recursosEspeciais.senjutsu.value": atual - 1 });
+      // Onda 233: débito sem aplicar dava bônus repetível.
+      if (inteiroGravado(this.system.recursosEspeciais?.senjutsu?.value)
+        !== atual - 1)
+        throw new Error("Chakra Senjutsu não foi debitado.");
+      return atual - 1;
+    });
+    if (restante === null) {
       ui.notifications.warn("Sem Chakra Senjutsu para gastar (GAS p. 18).");
       return null;
     }
-    await this.update({ "system.recursosEspeciais.senjutsu.value": (sen.value ?? 0) - 1 });
     // v2.18.0 — o Modo Eremita dura enquanto houver ao menos 1 ponto
     // de Chakra Senjutsu (GAS p. 18): ao zerar, o modo se desfez.
-    if ((sen.value ?? 0) - 1 <= 0 && this.modoAtivo("modoEremita")) {
-      await this.desativarModo("modoEremita", { silencioso: true });
-      await ChatMessage.create({
+    // Onda 95: card que falha avisa; ponto gasto e fim do modo valem.
+    const card = async (dados) => { try { await ChatMessage.create(dados); }
+      catch { ui.notifications?.warn("Bônus de Senjutsu aplicado, mas o cartão não pôde ser criado."); } };
+    if (restante <= 0 && this.modoAtivo("modoEremita")) {
+      // Onda 167: ponto já gasto e bônus vale — desativar que
+      // falha avisa, não lança por cima do bônus pago.
+      try { await this.desativarModo("modoEremita", { silencioso: true }); }
+      catch { ui.notifications?.warn("Chakra Senjutsu zerou, mas o Modo Eremita não pôde ser desativado — confira com o mestre."); }
+      await card({
         speaker: ChatMessage.getSpeaker({ actor: this }),
         flavor: "Modo Eremita — fim",
         content: `<p>O Chakra Senjutsu zerou: o Modo Eremita se desfez (GAS p. 18).</p>`,
         messageMode: "public"
       });
     }
-    await ChatMessage.create({
+    await card({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `Chakra Senjutsu — ${bonus.nome}`,
       content: `<p>Gastou <strong>1 ponto de Chakra Senjutsu</strong> (ação livre) para <strong>${bonus.nome}</strong>: ${bonus.descricao} Até o início do próximo turno (GAS p. 18). Não se pode gastar mais de 1 ponto no mesmo bônus.</p>`,
       messageMode: "public"
     });
-    return { bonus: bonus.id, restante: (sen.value ?? 0) - 1 };
+    return { bonus: bonus.id, restante };
   }
 
   /**
@@ -9274,7 +15193,7 @@ export class ShinobiActor extends Actor {
       .filter((a) => this.temTalentoId(a.id, a.nome) && !item)
       .map((a) => a.nome);
     if (semHijutsu.length > 0) {
-      avisos.push(`Aptidão(ões) restrita(s) do Samurai sem o hijutsu Samurai na ficha (${semHijutsu.join(", ")}) — confirme com o mestre.`);
+      avisos.push(`${semHijutsu.length === 1 ? "Aptidão restrita" : "Aptidões restritas"} do Samurai sem o hijutsu Samurai na ficha (${semHijutsu.join(", ")}) — confirme com o mestre.`);
     }
     return { ok: avisos.length === 0, avisos };
   }
@@ -9313,7 +15232,7 @@ export class ShinobiActor extends Actor {
       return false;
     }
     if (!(await this.gastarChakra(3))) {
-      ui.notifications.warn("Lâmina de Chakra: chakra insuficiente (custo 3).");
+      ui.notifications.warn("Lâmina de Chakra: Chakra insuficiente (custo 3) — recupere Chakra ou escolha uma ação de custo menor.");
       return false;
     }
     await ChatMessage.create({
@@ -9350,7 +15269,7 @@ export class ShinobiActor extends Actor {
     const esp = this.atributo("esp");
     const custo = custoCorteChakra(esp);
     if (!(await this.gastarChakra(custo))) {
-      ui.notifications.warn(`Corte de Chakra: chakra insuficiente (custo ${custo}).`);
+      ui.notifications.warn(`Corte de Chakra: Chakra insuficiente (custo ${custo}) — recupere Chakra ou escolha uma ação de custo menor.`);
       return null;
     }
     const danoBase = danoBaseCorteChakra(this.atributo("for"), danoArma, duasEspadas && temIssen);
@@ -9428,7 +15347,7 @@ export class ShinobiActor extends Actor {
     const esp = this.atributo("esp");
     const custo = custoCorteChakra(esp);
     if (!(await this.gastarChakra(custo))) {
-      ui.notifications.warn(`Hadan: chakra insuficiente (custo ${custo}, como o Corte de Chakra).`);
+      ui.notifications.warn(`Hadan: Chakra insuficiente (custo ${custo}, como o Corte de Chakra) — recupere Chakra ou escolha uma ação de custo menor.`);
       return null;
     }
     const danoBase = danoBaseCorteChakra(this.atributo("for"), danoArma, duasEspadas);
@@ -9520,12 +15439,15 @@ export class ShinobiActor extends Actor {
    */
   temKuchiyose() {
     // v3.50.0: id manda (hijutsuId/poderId; nome legado sem id).
+    // Onda 176: nível array/bool/hex não cunha poder (inteiroGravado).
+    const nivelItem = (v) => Math.min(10, Math.max(0, inteiroGravado(v) ?? 0));
     const hij = this.hijutsus().find((i) => idHijutsuItem(i) === "kuchiyose");
-    if (hij) return { item: hij, nivel: hij.system?.nivel ?? 0, comoHijutsu: true, custo: custoChakraKuchiyose(hij.system?.nivel ?? 0) };
-    const jut = this.jutsus().find((i) => (i.system?.poderId ?? "").trim() === "kuchiyose"
-      || (!(i.system?.poderId ?? "").trim() && !(i.system?.efeitoId ?? "").trim()
-        && (i.name ?? "").trim().toLowerCase() === "kuchiyose"));
-    if (jut) return { item: jut, nivel: jut.system?.nivelComprado ?? 0, comoHijutsu: false, custo: custoChakraKuchiyose(jut.system?.nivelComprado ?? 0) };
+    if (hij) return { item: hij, nivel: nivelItem(hij.system?.nivel), comoHijutsu: true, custo: custoChakraKuchiyose(nivelItem(hij.system?.nivel)) };
+    // Onda 230: poderId/efeitoId/nome não-string não lança no trim.
+    const jut = this.jutsus().find((i) => textoId(i.system?.poderId) === "kuchiyose"
+      || (!textoId(i.system?.poderId) && !textoId(i.system?.efeitoId)
+        && textoId(i.name).toLowerCase() === "kuchiyose"));
+    if (jut) return { item: jut, nivel: nivelItem(jut.system?.nivelComprado), comoHijutsu: false, custo: custoChakraKuchiyose(nivelItem(jut.system?.nivelComprado)) };
     return null;
   }
 
@@ -9541,7 +15463,7 @@ export class ShinobiActor extends Actor {
       especieId, nivelPoder: k?.nivel ?? 0, quantidade, nc: ncInv,
       tamanho: tamanho ?? "Médio",
       espirito: this.atributo("esp"), inteligencia: this.atributo("int"),
-      temCla: (this.system.identidade?.cla ?? "").trim() !== "",
+      temCla: claIdDoAtor(this) !== "",
       temOutroHijutsu: this.tiposHijutsu().filter((t) => (t ?? "").toLowerCase() !== "kuchiyose").length > 0,
       comoHijutsu: !!k?.comoHijutsu
     });
@@ -9550,13 +15472,18 @@ export class ShinobiActor extends Actor {
   /** v3.12.0 — Usos de Kuchiyose nesta cena, persistidos na flag
    * do ator (sobrevive a recarregar; legado em memória é fallback). */
   usosKuchiyoseCena() {
-    const flag = this._flagAptidao("usosKuchiyoseCena");
-    return flag != null && Number.isFinite(Number(flag))
-      ? Math.max(0, Number(flag)) : Math.max(0, this._usosKuchiyoseCena ?? 0);
+    const flag = inteiroGravado(this._flagAptidao("usosKuchiyoseCena"));
+    return flag != null // onda 176: flag [1]/true/hex não conta uso
+      ? Math.max(0, flag) : Math.max(0, inteiroGravado(this._usosKuchiyoseCena) ?? 0);
   }
   async _gravarUsosKuchiyoseCena(n) {
-    this._usosKuchiyoseCena = Math.max(0, n);
+    this._usosKuchiyoseCena = Math.max(0, inteiroGravado(n) ?? 0);
     await this._setFlagAptidao("usosKuchiyoseCena", this._usosKuchiyoseCena);
+    // Onda 230: uso que resolve sem gravar some ao recarregar
+    // (invocação extra na cena) — relida lança p/ o rollback.
+    if (inteiroGravado(this._flagAptidao("usosKuchiyoseCena"))
+      !== this._usosKuchiyoseCena)
+      throw new Error("Kuchiyose: uso da cena não gravou.");
   }
 
   /** Usos do poder Kuchiyose restantes nesta cena (1 comum; 2 como Hijutsu — LB p. 224; H1 p. 22). */
@@ -9572,9 +15499,18 @@ export class ShinobiActor extends Actor {
    * Comandar Parceiro). A ficha da criatura é criada pela ação
    * `criarInvocacao()` — aqui só o uso do poder.
    */
-  async rollInvocar({ especieId, quantidade = 1, nivelUsado = null, nc = null } = {}) {
+  async rollInvocar(opts = {}) {
+    // Onda 67: trava — clique duplo lia usosRestantes antes de
+    // gravar e invocava/cobrava 2× com 1 uso só.
+    return this._comTravaAtor("kuchiyose", () => this._rollInvocarInterno(opts ?? {}));
+  }
+  async _rollInvocarInterno({ especieId, quantidade = 1, nivelUsado = null, nc = null } = {}) {
+    // Onda 150: gate dono/mestre idem criarInvocacao (onda 98) —
+    // estranho gastava chakra/uso da cena de ator alheio.
+    if (!ShinobiActor._gateBotaoChat(this, "invocar por ele")) return null;
     const k = this.temKuchiyose();
-    if (!k) {
+    // Onda 67: poder no Nv 0 não invoca de graça (custo 0).
+    if (!k || k.nivel < 1) {
       ui.notifications.warn(game.i18n.localize("SHINOBI.Kuchiyose.SemPoder"));
       return null;
     }
@@ -9583,8 +15519,18 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn(game.i18n.localize("SHINOBI.Kuchiyose.EscolhaEspecie"));
       return null;
     }
-    const nivel = nivelUsado ?? k.nivel;
-    const ncInvocacao = nc ?? ncMaximoKuchiyose(nivel, quantidade, especie);
+    // Onda 118: invocação cancelada/retornada nesta cena não é
+    // substituída por outra na mesma cena (LB p. 225).
+    if (this.invocacoes().some((a) => a._flagAptidao?.("retornadaCena"))) {
+      ui.notifications.warn("Kuchiyose: a invocação retornou nesta cena — não invoca outra no lugar (LB p. 225).");
+      return null;
+    }
+    // Onda 176: Symbol lançava e [2]/true cunhavam qtd/NC/nivel.
+    const nivel = Math.min(k.nivel, Math.max(1, inteiroGravado(nivelUsado) || k.nivel));
+    quantidade = Math.min(quantidadeMaximaKuchiyose(especie),
+      Math.max(1, inteiroGravado(quantidade) || 1));
+    const ncMax = ncMaximoKuchiyose(nivel, quantidade, especie);
+    const ncInvocacao = Math.min(ncMax, Math.max(1, inteiroGravado(nc) || ncMax));
     const custo = custoChakraKuchiyose(nivel);
     if (this.usosKuchiyoseRestantes() <= 0) {
       ui.notifications.warn(game.i18n.localize("SHINOBI.Kuchiyose.SemUsos"));
@@ -9595,17 +15541,51 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
       return null;
     }
+    // _gravarUsos marca local antes de gravar: rollback sempre.
+    const usoMarcado = true;
+    let cartaoInvocacao = null;
+    try {
     await this._gravarUsosKuchiyoseCena(this.usosKuchiyoseCena() + 1);
+    // Onda 98: preparo grava ANTES do cartão e dentro do try — se
+    // falhar, rollback chakra/uso sem cartão órfão desazível 2×.
+    await this._setFlagAptidao("kuchiyosePreparo",
+      { especie: especie.id, quantidade, nc: ncInvocacao, nivelUsado: nivel });
+    // Onda 230: preparo sem gravar = pago sem ficha alcançável.
+    if (this._flagAptidao("kuchiyosePreparo")?.especie !== especie.id)
+      throw new Error("Kuchiyose: preparo não gravou.");
     const avisos = this.validarKuchiyoseUso({ especieId, quantidade, nc: ncInvocacao }).avisos;
-    const capanga = !k.comoHijutsu && ((this.system.identidade?.cla ?? "").trim() !== "" || this.tiposHijutsu().filter((t) => (t ?? "").toLowerCase() !== "kuchiyose").length > 0);
+    const capanga = !k.comoHijutsu && (claIdDoAtor(this) !== "" || this.tiposHijutsu().filter((t) => (t ?? "").toLowerCase() !== "kuchiyose").length > 0);
     // v3.12.0 — card direto com delta (chakra + uso da cena) e
     // Desfazer; sem token/ownership (fora do escopo aprovado).
-    await this._cardDeltaRecursos({
+    cartaoInvocacao = await this._cardDeltaRecursos({
       flavor: `Kuchiyose — ${especie.nome} (LB p. 224)`,
       deltaRecursos: { chakra: -custo }, usoKuchiyoseDelta: 1,
       flagsExtra: { kuchiyose: { especie: especie.id, quantidade, nc: ncInvocacao, custo } },
-      content: `<p><strong>${especie.nome}</strong> — ${quantidade} criatura(s), NC ${ncInvocacao} (máx. ${ncMaximoKuchiyose(nivel, quantidade, especie)}), custo ${custo} de chakra.</p><p>Comandar Parceiro (LB p. 269): a invocação não tem iniciativa — age no seu turno; se você e ela usarem a ação padrão na mesma rodada, o dano de cada um é dividido por 2 (por 3 com 2 parceiros).</p>${capanga ? `<p>Capanga: Kuchiyose comum com clã ou outro hijutsu — −3 de precisão em habilidades de combate e dificuldades de efeitos/técnicas (LB p. 224).</p>` : ""}${avisos.length > 0 ? `<p><em>Avisos: ${avisos.join(" ")}</em></p>` : ""}`
+      content: `<p><strong>${especie.nome}</strong> — ${quantidade} ${quantidade === 1 ? "criatura" : "criaturas"}, NC ${ncInvocacao} (máx. ${ncMaximoKuchiyose(nivel, quantidade, especie)}), custo ${custo} de chakra.</p><p>Comandar Parceiro (LB p. 269): a invocação não tem iniciativa — age no seu turno; se você e ela usarem a ação padrão na mesma rodada, o dano de cada um é dividido por 2 (por 3 com 2 parceiros).</p>${capanga ? `<p>Capanga: Kuchiyose comum com clã ou outro hijutsu — −3 de precisão em habilidades de combate e dificuldades de efeitos/técnicas (LB p. 224).</p>` : ""}${avisos.length > 0 ? `<p><em>Avisos: ${avisos.join(" ")}</em></p>` : ""}`
     });
+    } catch (erro) {
+      // Onda 67: card/gravação falhou depois de pagar — devolve
+      // chakra e uso da cena (retry não cobra de novo).
+      await this._setFlagAptidao("kuchiyosePreparo", null).catch(() => {});
+      if (usoMarcado) await this._gravarUsosKuchiyoseCena(
+        Math.max(0, this.usosKuchiyoseCena() - 1)).catch(() => {});
+      await this._devolverRecursoDelta({ chakra: custo }).catch(() => {});
+      throw erro;
+    }
+    // Onda 118: liga o preparo ao cartão — criar a ficha marca o
+    // cartão e o desfazer dele barra; falha aqui não desfaz o uso
+    // já postado (preparo sem cartão ainda é limpo no desfazer).
+    if (cartaoInvocacao?.id) {
+      await this._setFlagAptidao("kuchiyosePreparo",
+        { especie: especie.id, quantidade, nc: ncInvocacao,
+          nivelUsado: nivel, cartaoId: cartaoInvocacao.id }).catch(() => {});
+      // Onda 230: vínculo preparo↔cartão sem gravar = desfazer do
+      // cartão reembolsaria com a ficha viva; avisa como no criar.
+      if (this._flagAptidao("kuchiyosePreparo")?.cartaoId !== cartaoInvocacao.id)
+        ui.notifications?.warn("Invocação paga, mas o preparo não ligou ao cartão — não use o Desfazer dele depois de criar a ficha.");
+    }
+    // Onda 75/98: preparo consumível já gravado acima (antes do
+    // cartão) p/ criarInvocacao sem criar grátis fora do uso pago.
     return { especie, quantidade, nc: ncInvocacao, custo, usosRestantes: this.usosKuchiyoseRestantes() };
   }
 
@@ -9615,16 +15595,61 @@ export class ShinobiActor extends Actor {
    * capanga é calculado do invocador (clã ou outro hijutsu + Kuchiyose
    * comum) e pode ser corrigido à mão na ficha da invocação.
    */
-  async criarInvocacao({ especieId, nc, quantidade = 1 } = {}) {
+  async criarInvocacao(opts = {}) {
+    // Onda 98: mesma trava do Invocar — clique duplo consumia o
+    // mesmo preparo e criava 2 fichas. Recusa da trava = null
+    // (convenção do método; ficha não criada).
+    const r = await this._comTravaAtor("kuchiyose",
+      () => this._criarInvocacaoInterno(opts ?? {}));
+    return r && r.ok === false && !r.system ? null : r;
+  }
+  async _criarInvocacaoInterno({ especieId, nc, quantidade = 1, preparo = false } = {}) {
+    if (!ShinobiActor._gateBotaoChat(this, "criar invocação por ele")) return null;
     const especie = especiePorId(especieId ?? "");
     if (!especie) {
       ui.notifications.warn(game.i18n.localize("SHINOBI.Kuchiyose.EscolhaEspecie"));
       return null;
     }
     const k = this.temKuchiyose();
-    const nivel = k?.nivel ?? 0;
-    const ncInvocacao = nc ?? ncMaximoKuchiyose(nivel, quantidade, especie);
-    const capanga = !k?.comoHijutsu && ((this.system.identidade?.cla ?? "").trim() !== "" || this.tiposHijutsu().filter((t) => (t ?? "").toLowerCase() !== "kuchiyose").length > 0);
+    if (!k) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kuchiyose.SemPoder"));
+      return null;
+    }
+    // Onda 75: sem preparo do rollInvocar, só cria declarado como
+    // preparo de ficha (botão so-editar passa preparo:true) — nunca
+    // invocação grátis silenciosa.
+    const preparoPago = this._flagAptidao("kuchiyosePreparo");
+    const consomePreparo = !!preparoPago && preparoPago.especie === especie.id;
+    if (!consomePreparo && preparo !== true) { // onda 150: "false" string não declara preparo
+      ui.notifications.warn("Criar invocação: use Invocar antes (preparo pago) ou crie como preparo de ficha no modo editar.");
+      return null;
+    }
+    // Onda 137: limpar o preparo que pousa e lança vale — sem
+    // reler, o uso pago sumia sem ficha nem retry possível.
+    if (consomePreparo) {
+      try { await this._setFlagAptidao("kuchiyosePreparo", null); }
+      catch (erro) { if (this._flagAptidao("kuchiyosePreparo")) throw erro; }
+      // Onda 230: limpar que resolve sem aplicar criava a ficha e
+      // o retry criava outra do mesmo preparo pago.
+      if (this._flagAptidao("kuchiyosePreparo"))
+        throw new Error("Criar invocação: preparo não consumiu.");
+    }
+    // Onda 98: preparo pago prende nível/quantidade/NC ao que foi
+    // invocado — invocar barato e criar ficha no teto era cunhagem.
+    // Onda 176: idem rollInvocar — preparo/opts forjados saneados.
+    const nivel = consomePreparo
+      ? Math.min(k.nivel, Math.max(1,
+          inteiroGravado(preparoPago.nivelUsado) || k.nivel))
+      : k.nivel;
+    quantidade = Math.min(quantidadeMaximaKuchiyose(especie),
+      Math.max(1, inteiroGravado(quantidade) || 1),
+      consomePreparo ? Math.max(1, inteiroGravado(preparoPago.quantidade) || 1)
+        : Infinity);
+    const ncMax = ncMaximoKuchiyose(nivel, quantidade, especie);
+    const ncInvocacao = Math.min(ncMax, Math.max(1, inteiroGravado(nc) || ncMax),
+      consomePreparo && inteiroGravado(preparoPago.nc) != null
+        ? Math.max(1, inteiroGravado(preparoPago.nc)) : Infinity);
+    const capanga = !k?.comoHijutsu && (claIdDoAtor(this) !== "" || this.tiposHijutsu().filter((t) => (t ?? "").toLowerCase() !== "kuchiyose").length > 0);
     const dados = {
       name: `${especie.nome} — invocação de ${this.name}`,
       type: "invocacao",
@@ -9645,11 +15670,41 @@ export class ShinobiActor extends Actor {
           nivelPoder: nivel,
           quantidade,
           comoHijutsu: !!k?.comoHijutsu,
-          capanga
+          capanga,
+          preparo: !consomePreparo
         }
       }
     };
-    return Actor.create(dados);
+    const invocacoesAntes = new Set(this.invocacoes().map((a) => a.id));
+    let criado;
+    try {
+      criado = await Actor.create(dados);
+      // Onda 118: create que resolve sem criar não consome preparo.
+      if (!criado?.system) throw new Error("Criar invocação: nenhum ator foi criado.");
+    } catch (erro) {
+      // Onda 137: ficha que pousa e lança é a ficha criada —
+      // restaurar o preparo criava uma 2ª no retry.
+      criado = this.invocacoes().find((a) => !invocacoesAntes.has(a.id)
+        && a.system?.kuchiyose?.especie === especie.id) ?? null;
+      if (!criado?.system) {
+        // Onda 98: criação falhou = preparo volta (retry sem repagar).
+        if (consomePreparo)
+          await this._setFlagAptidao("kuchiyosePreparo", preparoPago).catch(() => {});
+        throw erro;
+      }
+    }
+    if (consomePreparo && preparoPago.cartaoId) {
+      const cartao = [...(globalThis.game?.messages?.values?.()
+        ?? globalThis.game?.messages ?? [])]
+        .find((m) => m.id === preparoPago.cartaoId);
+      await cartao?.update({ "flags.shinobi-no-sho.invocacaoCriada":
+        criado.id ?? true }).catch(() =>
+        ui.notifications?.warn("Invocação criada, mas o cartão não pôde ser marcado — não use o Desfazer dele."));
+      // Onda 230: marca que resolve sem aplicar idem falha acima.
+      if (cartao && !cartao.flags?.["shinobi-no-sho"]?.invocacaoCriada)
+        ui.notifications?.warn("Invocação criada, mas o cartão não pôde ser marcado — não use o Desfazer dele.");
+    }
+    return criado;
   }
 
   /** Invocações vinculadas a este invocador (pelo pacto — LB p. 224). */
@@ -9675,11 +15730,17 @@ export class ShinobiActor extends Actor {
     avisos.push(...(this.system.derivados?.validacaoTamanho?.avisos ?? validarTamanhoInvocacao(nc, this.system.tamanho ?? "Médio", especie).avisos));
     if (especie && (k.nivelPoder ?? 0) > 0) {
       const ncMax = ncMaximoKuchiyose(k.nivelPoder, k.quantidade ?? 1, especie);
-      if (nc > ncMax) avisos.push(`NC ${nc} acima do máximo ${ncMax} para Kuchiyose ${k.nivelPoder} com ${k.quantidade ?? 1} criatura(s) (LB p. 224).`);
+      if (nc > ncMax) avisos.push(`NC ${nc} acima do máximo ${ncMax} para Kuchiyose ${k.nivelPoder} com ${k.quantidade ?? 1} ${(k.quantidade ?? 1) === 1 ? "criatura" : "criaturas"} (LB p. 224).`);
       if ((k.quantidade ?? 1) > quantidadeMaximaKuchiyose(especie)) avisos.push(`Quantidade máxima por uso: ${quantidadeMaximaKuchiyose(especie)} (${especie.nome} — ${especie.fonte}).`);
     }
-    const poderes = this.jutsus().filter((j) => !ehJutsuBasicoItem(j));
-    if (poderes.length > 1) avisos.push(`A invocação só pode ter 1 poder (dentre as opções da espécie): há ${poderes.length} na ficha (LB p. 226).`);
+    // Onda 81: 1 poder DISTINTO — item dono + itens de efeito do
+    // mesmo poder são um poder só; manual sem id conta pelo nome.
+    const poderes = new Set(this.jutsus().filter((j) => !ehJutsuBasicoItem(j)).map((j) =>
+      textoId(j.system?.poderId) // onda 230: não-string não lança
+      || efeitoComumPorId(textoId(j.system?.efeitoId))?.poderId
+      || textoId(j.system?.efeitoRestritoId)
+      || textoId(j.name).toLowerCase()).filter(Boolean));
+    if (poderes.size > 1) avisos.push(`A invocação só pode ter 1 poder (dentre as opções da espécie): há ${poderes.size} poderes distintos na ficha (LB p. 226).`);
     return { ok: avisos.length === 0, avisos };
   }
 
@@ -9948,7 +16009,21 @@ export class ShinobiActor extends Actor {
    * indefensável.
    */
   async conectarMarionete(marionete) {
+    return this._comTravaAtor("kugutsu", () => this._conectarMarioneteInterno(marionete));
+  }
+  async _conectarMarioneteInterno(marionete) {
     if (!marionete || marionete.type !== "marionete") return null;
+    // Onda 75: já conectada não recobra; marionete de outro dono barra.
+    if (marionete.system?.marionete?.conectada) {
+      ui.notifications.warn(`${escaparHtmlChat(marionete.name)} já está conectada — desconecte os fios antes de conectar de novo.`);
+      return null;
+    }
+    const dono = marionete.system?.marionete?.marionetistaId ?? "";
+    if (dono && dono !== this.id) {
+      ui.notifications.warn(`${escaparHtmlChat(marionete.name)} pertence a outro marionetista — vincule a marionete pelo campo Marionetista da ficha dela ou use uma marionete sua.`);
+      return null;
+    }
+    if (!ShinobiActor._gateBotaoChat(this, "conectar marionete por ele")) return null;
     if (!this.temKugutsu()) {
       ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.SemKugutsu"));
       return null;
@@ -9957,7 +16032,7 @@ export class ShinobiActor extends Actor {
     const max = maxMarionetesControladas(nivel, shirohigi, akahigi);
     const conectadas = this.marionetes().filter((m) => m.system?.marionete?.conectada).length;
     if (conectadas >= max) {
-      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.MaxControladas").replace("{max}", max));
+      ui.notifications.warn(game.i18n.format("SHINOBI.Kugutsu.MaxControladas", { max }));
       return null;
     }
     if (!await this.gastarChakra(1)) {
@@ -9978,6 +16053,9 @@ export class ShinobiActor extends Actor {
   /** Desconectar os fios de chakra (ação livre — H2 p. 85). */
   async desconectarMarionete(marionete) {
     if (!marionete || marionete.type !== "marionete") return null;
+    const dono = marionete.system?.marionete?.marionetistaId ?? "";
+    if (dono && dono !== this.id) return null;
+    if (!ShinobiActor._gateBotaoChat(this, "desconectar marionete por ele")) return null;
     await marionete.update({ "system.marionete.conectada": false });
     return marionete;
   }
@@ -10096,7 +16174,8 @@ export class ShinobiActor extends Actor {
     // v3.35.0 (Onda 26): kit do catálogo LB140 tem snsId estável —
     // renomeado continua reconhecido; nome só legado/manual.
     const temKit = [...(this.items ?? [])].some((i) =>
-      i.system?.snsId === "sns.equipamento.kitFerramentas"
+      idEquipamentoDoItem(i) === "kitFerramentas"
+      || i.system?.ferramentaId === "kitFerramentas"
       || (semIdEquipamento(i) && (i.name ?? "").trim().toLowerCase().includes("kit de ferramentas"))); // v3.51.0: id manda, nome só legado sem id
     await marionete.update({ "system.marionete.absorcaoAtual": max });
     await ChatMessage.create({
@@ -10201,10 +16280,12 @@ export class ShinobiActor extends Actor {
     // os efeitos são escolhidos dentro do poder e custam 0 PP.
     let gastosJutsus = 0;
     const poderesComItem = new Set();
+    const ehDonoPoder = (j) => textoId(j.system?.poderId)
+      && !textoId(j.system?.efeitoId) && !textoId(j.system?.efeitoRestritoId);
     for (const j of jutsus) {
-      if ((j.system?.poderId ?? "") && !(j.system?.efeitoId ?? "")) {
+      if (ehDonoPoder(j)) {
         gastosJutsus += nivelCompradoValido(j);
-        poderesComItem.add(j.system.poderId);
+        poderesComItem.add(textoId(j.system.poderId));
       }
     }
     // Legado (atores sem item de poder): o nível do poder derivado
@@ -10213,14 +16294,17 @@ export class ShinobiActor extends Actor {
     for (const j of jutsus) {
       const e = efeitoComumPorId(j.system?.efeitoId ?? "");
       if (!e || poderesComItem.has(e.poderId)) continue;
-      gruposLegado.set(e.poderId, Math.max(gruposLegado.get(e.poderId) ?? 0, j.system?.nivelComprado ?? 0));
+      // Onda 121: nível PP inteiro preso em 0–10 — cru fracionava/
+      // concatenava string/NaN/Infinity no total de PP.
+      gruposLegado.set(e.poderId, Math.max(gruposLegado.get(e.poderId) ?? 0,
+        Math.min(10, nivelConhecidoItem(j))));
     }
     for (const nv of gruposLegado.values()) gastosJutsus += nv;
-    // Técnica fora do catálogo (efeitoId e poderId vazios, não básica):
-    // paga o nível usado, como antes.
+    // Técnica fora do catálogo (sem dono de poder e sem efeito
+    // conhecido, onda 142): paga o nível usado, como antes.
     for (const j of jutsus) {
-      if (!(j.system?.efeitoId ?? "") && !(j.system?.poderId ?? "")
-        && !(j.system?.efeitoRestritoId ?? "")) gastosJutsus += j.system?.nivelComprado ?? 0;
+      if (!ehDonoPoder(j) && !efeitoConhecidoItem(j))
+        gastosJutsus += Math.min(10, nivelConhecidoItem(j));
     }
     const gastosAptidoes = this.custoAptidoesPP().custo;
     // v2.52.0 — poder restrito conta PP (1 nível = 1 PP, LB p. 84);
@@ -10241,12 +16325,23 @@ export class ShinobiActor extends Actor {
    * usam este método (antes o cálculo vivia duplicado na ficha).
    */
   pontosPoderes() {
-    const nc = this.system?.nivel ?? 4;
-    const totais = this.system?.derivados?.pontosTotais?.poderes ?? pontosPorNC(nc).poderes;
+    const nc = Math.max(1, inteiroGravado(this.system?.nivel) ?? 4);
+    // Onda 121: sem derivados, o fallback segue as mesmas regras
+    // (PP/NC, banidas +4, Estudante sem PP) — não cunha PP.
+    const estudante = this.system?.criacao?.estudanteAcademia === true
+      && ![false, "false"].includes(opcaoMundo("estudanteAcademia", true));
+    // Onda 142: derivado lixo ("99"/negativo/limite 99) não cunha —
+    // cai no mesmo fallback da tabela.
+    const derivadoPoderes = inteiroDerivado(this.system?.derivados?.pontosTotais?.poderes);
+    const totais = derivadoPoderes !== null && derivadoPoderes >= 0
+      ? derivadoPoderes
+      : (estudante ? 0 : pontosPorNC(nc, this.ppPorNC()).poderes
+        + (this.opcaoAtiva("aptidoesBanidas") ? 4 : 0));
     const gastos = this.poderesGastosPP();
     return {
       totais, gastos: gastos.jutsus, gastosAptidoes: gastos.aptidoes, gastosRestritos: gastos.restritos ?? 0,
-      restantes: totais - gastos.total, limite: this.system?.derivados?.limitePoderPericia ?? limitePoderPericia(nc)
+      restantes: totais - gastos.total,
+      limite: limitePoderPericia(nc) // fórmula LB p. 27, não derivado
     };
   }
 
@@ -10262,12 +16357,19 @@ export class ShinobiActor extends Actor {
    */
   custoAoAdicionar(item) {
     if (!item) return 0;
-    if (item.type === "talento") return this.aptidoes().length < 3 ? 0 : 2;
+    if (item.type === "talento") {
+      // Onda 71: 3 gratuitas são unidades (níveis), não itens —
+      // custo é o delta real de custoAptidoesPP.
+      const antes = this.custoAptidoesPP().custo;
+      const depois = custoAptidoesPPDeItens([...this.aptidoes(), item]).custo;
+      return Math.max(0, depois - antes);
+    }
     if (item.type === "jutsu") {
       if (ehJutsuBasicoItem(item)) return 0;
-      if ((item.system?.poderId ?? "") && !(item.system?.efeitoId ?? "")) return nivelCompradoValido(item);
-      if ((item.system?.efeitoId ?? "") || (item.system?.efeitoRestritoId ?? "")) return 0;
-      return item.system?.nivelComprado ?? 0;
+      if (textoId(item.system?.poderId) && !textoId(item.system?.efeitoId)
+        && !textoId(item.system?.efeitoRestritoId)) return nivelCompradoValido(item);
+      if (efeitoConhecidoItem(item)) return 0; // onda 142
+      return Math.min(10, nivelConhecidoItem(item)); // onda 121: nunca negativo/fracionário
     }
     if (item.type === "hijutsu") return custoPPHijutsu(item);
     return 0;
@@ -10279,11 +16381,56 @@ export class ShinobiActor extends Actor {
    * derivados e da Tabela de Evolução (LB p. 31).
    */
   resumoCriacao() {
-    const nc = this.system.nivel ?? 4;
-    const pontos = this.system.derivados?.pontosTotais ?? pontosPorNC(nc);
-    const gastos = this.system.derivados?.pontosGastos ?? { atributos: 0, pericias: 0, sociais: 0 };
-    const restantes = this.system.derivados?.pontosRestantes ?? { atributos: 0, pericias: 0, sociais: 0 };
+    const nc = Math.max(1, inteiroGravado(this.system.nivel) ?? 4);
+    // Onda 142 — sem derivados (prepare falhou/ator novo) ou com
+    // derivado lixo, o fallback é a conta real: tabela (PP/NC,
+    // banidas, Estudante) e gastos somados da ficha. Antes era
+    // 0/0 e o checklist aprovava pontos não gastos; "99"/Infinity
+    // cunhava total. Restantes sempre total − gastos.
+    const tabela = pontosPorNC(nc, this.ppPorNC());
+    const estudanteDerivado = this.system.derivados?.estudanteAcademia;
+    const estudante = (estudanteDerivado === true || estudanteDerivado === "true"
+      || (estudanteDerivado === undefined
+        && (this.system.criacao?.estudanteAcademia === true
+          || this.system.criacao?.estudanteAcademia === "true")))
+      && ![false, "false"].includes(opcaoMundo("estudanteAcademia", true));
+    const semPontos = this.type === "invocacao" || this.type === "marionete";
+    const totalDe = (campo, fallback) => {
+      const v = inteiroDerivado(this.system.derivados?.pontosTotais?.[campo]);
+      return v !== null && v >= 0 ? v : fallback;
+    };
+    const pontos = {
+      nc,
+      atributos: totalDe("atributos", semPontos ? 0 : tabela.atributos),
+      pericias: totalDe("pericias", semPontos ? 0 : tabela.pericias),
+      poderes: totalDe("poderes", semPontos ? 0
+        : estudante ? 0 : tabela.poderes
+          + (this.opcaoAtiva("aptidoesBanidas") ? 4 : 0)),
+      // Mínimo é da tabela por NC (LB p. 31), não do derivado.
+      atributoMinimo: semPontos
+        ? Math.max(0, inteiroDerivado(this.system.derivados?.pontosTotais?.atributoMinimo) ?? 0)
+        : tabela.atributoMinimo
+    };
+    const somaClamp = (valores) => valores.reduce((soma, v) =>
+      soma + Math.max(0, inteiroGravado(v) ?? 0), 0);
+    const gastosFicha = {
+      atributos: this.type === "marionete" ? 0
+        : somaClamp(ATRIBUTOS.map((a) => this.system.atributos?.[a.id]?.valor)),
+      pericias: semPontos ? 0
+        : somaClamp(PERICIAS.map((x) => this.system.pericias?.[x.id]?.pontos)),
+      sociais: semPontos ? 0 : somaClamp((this.opcaoAtiva("yinYang")
+        ? ["yin", "yang"] : ATRIBUTOS_SOCIAIS.map((x) => x.id))
+        .map((id) => this.system.sociais?.[id]?.valor))
+    };
+    const gastoDe = (campo) => {
+      const v = inteiroDerivado(this.system.derivados?.pontosGastos?.[campo]);
+      return v !== null && v >= 0 ? v : gastosFicha[campo];
+    };
+    const gastos = { atributos: gastoDe("atributos"),
+      pericias: gastoDe("pericias"), sociais: gastoDe("sociais") };
     const poderes = this.poderesGastosPP();
+    const pontosSociaisTotais = semPontos ? 0
+      : (this.opcaoAtiva("yinYang") ? pontosSociaisYinYang(nc) : pontosSociaisPorNC(nc));
     const bases = {};
     for (const id of ["cc", "cd", "esq", "lm"]) bases[id] = this.system.habilidades?.[id]?.base ?? 3;
     return {
@@ -10291,22 +16438,27 @@ export class ShinobiActor extends Actor {
       patente: patentePorNC(nc),
       pontosTotais: pontos,
       pontosGastos: { ...gastos, poderes: poderes.total },
-      pontosRestantes: { ...restantes, poderes: (pontos.poderes ?? 0) - poderes.total },
+      pontosRestantes: {
+        atributos: pontos.atributos - gastos.atributos,
+        pericias: pontos.pericias - gastos.pericias,
+        sociais: pontosSociaisTotais - gastos.sociais,
+        poderes: pontos.poderes - poderes.total
+      },
       poderesGastos: poderes,
       bases,
       somaBases: validarBasesCombate(bases).soma,
-      atributoMinimo: pontos.atributoMinimo ?? 0,
+      atributoMinimo: pontos.atributoMinimo,
       limite: limitePoderPericia(nc),
-      pontosSociaisTotais: this.type === "invocacao" ? 0 : (this.opcaoAtiva("yinYang") ? pontosSociaisYinYang(nc) : pontosSociaisPorNC(nc)),
+      pontosSociaisTotais,
       ryosIniciais: ryosIniciaisPorNC(nc),
-      ryosAtuais: (this.system.ryos ?? 0) + (this.system.ryosGuardados ?? 0),
+      ryosAtuais: (inteiroGravado(this.system.ryos) ?? 0)
+        + (inteiroGravado(this.system.ryosGuardados) ?? 0),
       // v3.17.0 — 3 aptidões gratuitas por contagem (LB p. 20, 56):
       // as 3 primeiras não custam PP; além, 2 PP cada.
-      aptidoesGratuitas: { usadas: Math.min(3, this.aptidoes().length),
-        total: this.aptidoes().length,
-        pagas: Math.max(0, this.aptidoes().length - 3) },
-      estudanteAcademia: this.system.derivados?.estudanteAcademia ?? (this.system.criacao?.estudanteAcademia ?? false),
-      exp: this.system.criacao?.exp ?? 0
+      aptidoesGratuitas: (() => { const c = this.custoAptidoesPP();
+        return { usadas: c.gratuitas, total: c.unidades, pagas: c.pagas }; })(),
+      estudanteAcademia: estudante,
+      exp: Math.max(0, inteiroGravado(this.system.criacao?.exp) ?? 0)
     };
   }
 
@@ -10329,56 +16481,112 @@ export class ShinobiActor extends Actor {
    * EXP em `evoluirPorExp()` é ação do mestre (botão só para ele).
    */
   async _preUpdate(changes, options, user) {
-    const chaves = changes ?? {};
+    const chaves = changes && typeof changes === "object" ? changes : {};
+    // Onda 79: _shinobiGanhosNC só nasce aqui (mestre subindo NC);
+    // options forjado pelo cliente não vira card no _onUpdate.
+    if (options && typeof options === "object") delete options._shinobiGanhosNC;
+    // Onda 86/113 — campo protegido em TODAS as formas do update:
+    // chave plana, aninhada, intermediária ("system.criacao":{exp})
+    // e deleção da folha ou de ancestral ("-=system", "-=criacao")
+    // apagava/alterava EXP/patente/NC sem passar pelo gate. Coleta
+    // todas as ocorrências (forma legítima + forjada no mesmo
+    // update não esconde a forjada); pai não-objeto não lança.
+    const ocorrencias = (caminho) => {
+      const achadas = [];
+      const buscar = (obj, restantes) => {
+        if (!obj || typeof obj !== "object" || Array.isArray(obj)) return;
+        for (const chave of Object.keys(obj)) {
+          const partes = chave.split(".");
+          const delecao = partes.at(-1).startsWith("-=");
+          if (delecao) partes[partes.length - 1] = partes.at(-1).slice(2);
+          const igual = partes.length === restantes.length
+            && partes.every((p, i) => p === restantes[i]);
+          const prefixo = partes.length < restantes.length
+            && partes.every((p, i) => p === restantes[i]);
+          const abaixo = restantes.length < partes.length
+            && restantes.every((p, i) => p === partes[i]);
+          if (igual || abaixo) {
+            achadas.push({ ...(delecao || abaixo ? { delecao: true }
+              : { valor: obj[chave] }), apagar: () => delete obj[chave] });
+          } else if (prefixo) {
+            if (delecao || !obj[chave] || typeof obj[chave] !== "object"
+              || Array.isArray(obj[chave])) {
+              // Ancestral apagado/substituído por não-objeto: o
+              // campo protegido some junto.
+              achadas.push({ delecao: true, apagar: () => delete obj[chave] });
+            } else buscar(obj[chave], restantes.slice(partes.length));
+          }
+        }
+      };
+      buscar(chaves, caminho.split("."));
+      return achadas;
+    };
+    const ehMestre = user?.isGM ?? false;
+    const barrar = (caminho, atual, aviso) => {
+      if (ehMestre) return;
+      const ofensivas = ocorrencias(caminho)
+        .filter((o) => o.delecao || o.valor !== atual);
+      for (const o of ofensivas) o.apagar();
+      if (ofensivas.length) ui.notifications.warn(aviso);
+    };
     // EXP (system.criacao.exp): só o mestre modifica.
-    const expChave = ("system.criacao.exp" in chaves) ? "system.criacao.exp"
-      : (chaves.system?.criacao && "exp" in chaves.system.criacao ? "system.criacao" : null);
-    if (expChave && !(user?.isGM ?? false)) {
-      const expNova = expChave === "system.criacao.exp" ? chaves["system.criacao.exp"] : chaves.system.criacao.exp;
-      if (expNova !== (this.system.criacao?.exp ?? 0)) {
-        if (expChave === "system.criacao.exp") delete chaves["system.criacao.exp"];
-        else delete chaves.system.criacao.exp;
-        ui.notifications.warn("Somente o mestre pode alterar o EXP de um personagem.");
-      }
-    }
+    barrar("system.criacao.exp", this.system.criacao?.exp ?? 0,
+      "Somente o mestre pode alterar o EXP de um personagem.");
     // v3.16.0 — Patente militar: só o mestre (LB p. 28–29), sem
     // promoção automática por NC.
-    const patenteChave = ("system.identidade.patente" in chaves) ? "system.identidade.patente"
-      : (chaves.system?.identidade && "patente" in chaves.system.identidade ? "system.identidade" : null);
-    if (patenteChave && !(user?.isGM ?? false)) {
-      const patenteNova = patenteChave === "system.identidade.patente"
-        ? chaves["system.identidade.patente"] : chaves.system.identidade.patente;
-      if (patenteNova !== (this.system.identidade?.patente ?? "")) {
-        if (patenteChave === "system.identidade.patente") delete chaves["system.identidade.patente"];
-        else delete chaves.system.identidade.patente;
-        ui.notifications.warn("Somente o mestre pode alterar a patente militar (LB p. 28–29).");
-      }
+    barrar("system.identidade.patente", this.system.identidade?.patente ?? "",
+      "Somente o mestre pode alterar a patente militar (LB p. 28–29).");
+    const niveis = ocorrencias("system.nivel");
+    if (!niveis.length) return;
+    // Onda 79: shinobiEvolucao é só o fluxo interno do mestre
+    // (evoluirNC já exige isGM) — flag sem isGM não contorna o NC.
+    if (options?.shinobiEvolucao && ehMestre
+      && !niveis.some((o) => o.delecao)) return;
+    // Onda 142: NC [9]/true não vira número nem concede ganhos.
+    const valores = niveis.map((o) => o.delecao ? NaN : (numeroGravado(o.valor) ?? NaN));
+    const ncAtual = inteiroGravado(this.system.nivel) ?? 4;
+    if (valores.some((v) => !Number.isInteger(v) || v < 1)) { // onda 121: NC 4,5 não grava
+      for (const o of niveis) o.apagar();
+      ui.notifications.warn("NC inválido — alteração recusada.");
+      return;
     }
-    const nivelChave = ("system.nivel" in chaves) ? "system.nivel"
-      : (chaves.system && "nivel" in chaves.system ? "system" : null);
-    if (!nivelChave) return;
-    if (options?.shinobiEvolucao) return;
-    const ncNovo = nivelChave === "system.nivel" ? chaves["system.nivel"] : chaves.system.nivel;
-    const ncAtual = this.system.nivel ?? 4;
-    if (ncNovo === ncAtual) return;
-    if (!(user?.isGM ?? false)) {
-      if (nivelChave === "system.nivel") delete chaves["system.nivel"];
-      else delete chaves.system.nivel;
+    if (valores.every((v) => v === ncAtual)) return;
+    if (!ehMestre) {
+      niveis.forEach((o, i) => { if (valores[i] !== ncAtual) o.apagar(); });
       ui.notifications.warn("Somente o mestre pode alterar o NC de um personagem.");
       return;
     }
-    if (ncNovo > ncAtual) {
+    const ncNovo = valores.at(-1);
+    if (ncNovo > ncAtual && options && typeof options === "object") {
       options._shinobiGanhosNC = { antigo: ncAtual, novo: ncNovo, ganhos: this.evolucaoPara(ncNovo) };
     }
   }
 
   async _onUpdate(changed, options, userId) {
+    // Onda 78 — cura p/ Vit > −11 tira o Estável na hora (só no
+    // cliente executor único; os demais recebem o efeito apagado).
+    const vitMudou = changed && ("system.recursos.vitalidade.value" in changed
+      || changed.system?.recursos?.vitalidade?.value !== undefined);
+    if (vitMudou && clienteExecutaTurno(this))
+      void this._limparEstavelSeRecuperado();
     const g = options?._shinobiGanhosNC;
     if (!g) return;
+    // Onda 79: _onUpdate roda em todos os clientes — só o
+    // originador posta (sem duplicar) e os ganhos são
+    // recalculados de antigo→novo numéricos (options forjado
+    // não injeta número nem HTML no card).
+    if (userId !== globalThis.game?.user?.id) return;
+    const antigo = inteiroGravado(g.antigo), novo = inteiroGravado(g.novo);
+    if (antigo === null || novo === null
+      || novo <= antigo || novo !== (inteiroGravado(this.system.nivel) ?? 0)) return;
+    const ganhos = pontosEvolucao(antigo, novo, this.ppPorNC());
+    if (this.opcaoAtiva("yinYang"))
+      ganhos.sociais = pontosSociaisYinYang(novo) - pontosSociaisYinYang(antigo);
+    const num = (v) => Math.max(0, inteiroGravado(v) ?? 0);
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Evolução (LB p. 31–32)",
-      content: `<p>NC ${g.antigo} → ${g.novo}. Pontos da tabela de evolução concedidos (Atributos +${g.ganhos.atributos} · Perícias +${g.ganhos.pericias} · Poderes +${g.ganhos.poderes} · Sociais +${g.ganhos.sociais}) (LB p. 31–32).${this._avisoAtributoMinimoEvolucao(g.novo)}</p>`,
+      content: `<p>NC ${num(antigo)} → ${num(novo)}. Pontos da tabela de evolução concedidos (Atributos +${num(ganhos.atributos)} · Perícias +${num(ganhos.pericias)} · Poderes +${num(ganhos.poderes)} · Sociais +${num(ganhos.sociais)}) (LB p. 31–32).${escaparHtmlChat(this._avisoAtributoMinimoEvolucao(novo))}</p>`,
       messageMode: "public"
     });
   }
@@ -10398,7 +16606,8 @@ export class ShinobiActor extends Actor {
 
   /** Pontos ganhos ao evoluir do NC atual para `ncNovo` (LB p. 31–32). */
   evolucaoPara(ncNovo) {
-    const ncAtual = this.system.nivel ?? 4;
+    const ncAtual = Math.max(1, inteiroGravado(this.system.nivel) ?? 4);
+    ncNovo = inteiroGravado(ncNovo) ?? ncAtual; // onda 142: [9] sem ganho
     const ganhos = pontosEvolucao(ncAtual, ncNovo, this.ppPorNC());
     // v1.9.0 — com Yin/Yang ligado, os pontos sociais da evolução
     // seguem a regra do Guia (GAS p. 90–96).
@@ -10416,8 +16625,18 @@ export class ShinobiActor extends Actor {
    * null se o NC não subir. A ficha confirma antes de chamar.
    */
   async evoluirNC(ncNovo) {
+    // Onda 71: flag shinobiEvolucao não é autorização — só mestre.
+    if (!(globalThis.game?.user?.isGM ?? false)) {
+      ui.notifications.warn("Somente o mestre pode alterar o NC de um personagem.");
+      return null;
+    }
+    // Onda 121: NC inteiro finito — 4,5/Infinity não grava nem
+    // concede; string numérica grava o inteiro.
+    const ncAtual = inteiroGravado(this.system.nivel);
+    const ncAlvo = numeroGravado(ncNovo); // onda 142: [9]/true recusado
+    if (ncAtual === null || !Number.isInteger(ncAlvo) || ncAlvo <= ncAtual) return null;
+    ncNovo = ncAlvo;
     const ganhos = this.evolucaoPara(ncNovo);
-    if (!ncNovo || ncNovo <= (this.system.nivel ?? 4)) return null;
     // v2.26.2 — fluxo interno de evolução: o `_preUpdate` não trata
     // (a mensagem com os ganhos é de quem chamou — ver evoluirPorExp).
     await this.update({ "system.nivel": ncNovo }, { shinobiEvolucao: true });
@@ -10434,16 +16653,22 @@ export class ShinobiActor extends Actor {
    * @returns {object|null} pontos ganhos, ou null se a EXP < 100.
    */
   async evoluirPorExp() {
-    const exp = this.system.criacao?.exp ?? 0;
-    if (exp < 100) return null;
-    const ncNovo = (this.system.nivel ?? 4) + 1;
+    if (!(globalThis.game?.user?.isGM ?? false)) {
+      ui.notifications.warn("Somente o mestre pode evoluir um personagem por EXP.");
+      return null;
+    }
+    const exp = numeroGravado(this.system.criacao?.exp); // onda 142: [100] não evolui
+    if (exp === null || exp < 100) return null;
+    const ncAnterior = inteiroGravado(this.system.nivel);
+    if (ncAnterior === null) return null;
+    const ncNovo = ncAnterior + 1; // onda 121: "4"+1 não vira 41
     const ganhos = await this.evoluirNC(ncNovo);
     if (!ganhos) return null;
     await this.update({ "system.criacao.exp": 0 });
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Evolução por EXP (LB p. 32)",
-      content: `<p>EXP chegou a 100: NC ${(this.system.nivel ?? 4)} → ${ncNovo}. Pontos da tabela de evolução concedidos (Atributos +${ganhos.atributos} · Perícias +${ganhos.pericias} · Poderes +${ganhos.poderes} · Sociais +${ganhos.sociais}) e a EXP foi zerada (LB p. 32).${this._avisoAtributoMinimoEvolucao(ncNovo)}</p>`,
+      content: `<p>EXP chegou a 100: NC ${ncAnterior} → ${ncNovo}. Pontos da tabela de evolução concedidos (Atributos +${ganhos.atributos} · Perícias +${ganhos.pericias} · Poderes +${ganhos.poderes} · Sociais +${ganhos.sociais}) e a EXP foi zerada (LB p. 32).${escaparHtmlChat(this._avisoAtributoMinimoEvolucao(ncNovo))}</p>`,
       messageMode: "public"
     });
     return ganhos;
@@ -10458,11 +16683,23 @@ export class ShinobiActor extends Actor {
    */
   validarCriacao() {
     const sys = this.system;
-    const nc = sys.nivel ?? 4;
-    const resumo = this.resumoCriacao();
+    const nc = Math.max(1, inteiroGravado(sys.nivel) ?? 4);
+    const num = (v) => inteiroGravado(v) ?? 0; // onda 142: array/bool = 0
     const avisos = [];
     const checklist = [];
     const item = (id, texto, ok, nota = "") => { checklist.push({ id, texto, ok, nota }); return ok; };
+    // Onda 81: gate tipo/modo — conferência de PJ não se aplica a
+    // invocação/marionete (regras próprias) nem a PdM simplificado/
+    // capanga (LB p. 280–281): só item informativo, sem aviso PJ.
+    if (this.type === "invocacao" || this.type === "marionete"
+      || (this.type === "npc" && this.modoPdM() !== "completo")) {
+      const rotulo = this.type === "npc" ? `PdM ${this.modoPdM()} (LB p. 280–281)`
+        : this.type === "invocacao" ? "Invocação (LB p. 224–227)" : "Marionete (H2 p. 85–91)";
+      item("tipoModo", `${rotulo} — conferência de criação de PJ não se aplica`, true,
+        this.type === "npc" ? this.apresentacaoPdM().ajustes.join(" ") : "");
+      return { ok: true, avisos, checklist };
+    }
+    const resumo = this.resumoCriacao();
 
     // Pontos: na criação, todos devem ser gastos (LB p. 18, passo 11).
     // Na evolução, guardar é permitido (LB p. 31–32) — por isso o
@@ -10478,7 +16715,11 @@ export class ShinobiActor extends Actor {
     // validarConfiguracoes(), que saiu com a aba Configurações.
     if (this.opcaoAtiva("yinYang")) {
       const totalYY = pontosSociaisYinYang(nc);
-      const gastosYY = (sys.sociais?.yin?.valor ?? 0) + (sys.sociais?.yang?.valor ?? 0);
+      // Onda 121: gasto pelo derivado (clamp ≥0) — Yin −5 não
+      // compensava Yang 7 no total GAS p. 90–96.
+      const derivadoYY = inteiroDerivado(sys.derivados?.pontosGastos?.sociais);
+      const gastosYY = derivadoYY !== null && derivadoYY >= 0 ? derivadoYY
+        : (Math.max(0, num(sys.sociais?.yin?.valor)) + Math.max(0, num(sys.sociais?.yang?.valor)));
       item("yinYang", `Yin/Yang: ${gastosYY}/${totalYY} pontos`, gastosYY <= totalYY, gastosYY > totalYY ? `Yin/Yang: ${gastosYY} pontos distribuídos, total ${totalYY} (GAS p. 90–96).` : "");
       if (gastosYY > totalYY) avisos.push(`Yin/Yang: ${gastosYY} pontos distribuídos, total ${totalYY} (GAS p. 90–96).`);
     }
@@ -10488,7 +16729,7 @@ export class ShinobiActor extends Actor {
     // primeiro, com os pontos de atributo concedidos, sem custo
     // de PP (não custa PP; PP é só poder/aptidão).
     const valoresAtributos = {};
-    for (const a of ATRIBUTOS) valoresAtributos[a.id] = sys.atributos?.[a.id]?.valor ?? 0;
+    for (const a of ATRIBUTOS) valoresAtributos[a.id] = num(sys.atributos?.[a.id]?.valor);
     // v1.6.0 — Baixo Intelecto (H1 p. 8; H2 p. 27, 35, 106): a espécie tem
     // Inteligência sempre zero e não precisa preencher o mínimo do NC.
     if (this.type === "invocacao" && this.especieKuchiyose()?.inteligenciaZero) valoresAtributos.int = resumo.atributoMinimo;
@@ -10497,26 +16738,28 @@ export class ShinobiActor extends Actor {
     if (!minimo.ok) avisos.push(minimo.aviso);
 
     // Limite de atributo = NC (LB p. 27).
-    const acimaNC = ATRIBUTOS.filter((a) => (sys.atributos?.[a.id]?.valor ?? 0) > nc).map((a) => a.nome);
+    const acimaNC = ATRIBUTOS.filter((a) => num(sys.atributos?.[a.id]?.valor) > nc).map((a) => a.nome);
     item("maxAtributo", `Nenhum atributo acima do NC (${nc})`, acimaNC.length === 0, acimaNC.length > 0 ? `${acimaNC.join(", ")} acima do NC (LB p. 27).` : "");
-    if (acimaNC.length > 0) avisos.push(`Atributo(s) acima do NC (${nc}): ${acimaNC.join(", ")} (LB p. 27).`);
+    if (acimaNC.length > 0) avisos.push(`${acimaNC.length === 1 ? "Atributo" : "Atributos"} acima do NC (${nc}): ${acimaNC.join(", ")} (LB p. 27).`);
 
     // Limite por perícia = metade do NC (LB p. 27, 35).
-    const periciasAcima = PERICIAS.filter((p) => (sys.pericias?.[p.id]?.pontos ?? 0) > resumo.limite).map((p) => p.nome);
+    const periciasAcima = PERICIAS.filter((p) => num(sys.pericias?.[p.id]?.pontos) > resumo.limite).map((p) => p.nome);
     item("limitePericias", `Nenhuma perícia acima do limite ${resumo.limite} (metade do NC)`, periciasAcima.length === 0, periciasAcima.length > 0 ? `${periciasAcima.join(", ")} acima do limite (LB p. 27).` : "");
-    if (periciasAcima.length > 0) avisos.push(`Perícia(s) acima do limite ${resumo.limite}: ${periciasAcima.join(", ")} (LB p. 27).`);
+    if (periciasAcima.length > 0) avisos.push(`${periciasAcima.length === 1 ? "Perícia" : "Perícias"} acima do limite ${resumo.limite}: ${periciasAcima.join(", ")} (LB p. 27).`);
 
     // Perícias treinadas [x] exigem ao menos 1 ponto (LB p. 35);
     // Venefício [x][x] exige a aptidão Químico (LB p. 36; aptidão
     // Químico, LB p. 76 — pré-requisito Inteligência 8; autoriza
     // comprar/evoluir Venefício). Verificação por nome do talento.
-    const treinadasSemPonto = PERICIAS.filter((p) => p.treinada && (sys.pericias?.[p.id]?.pontos ?? 0) < 1).map((p) => p.nome);
-    const veneficioPontos = sys.pericias?.veneficio?.pontos ?? 0;
+    const treinadasSemPonto = PERICIAS.filter((p) => p.treinada && num(sys.pericias?.[p.id]?.pontos) < 1).map((p) => p.nome);
+    const veneficioPontos = num(sys.pericias?.veneficio?.pontos);
     const temQuimico = this.temAptidao("quimico"); // v3.26.0: identidade, renomear não desliga
     if (veneficioPontos > 0 && !temQuimico) {
-      avisos.push(`Venefício com ${veneficioPontos} ponto(s) sem a aptidão Químico (requer Inteligência 8): Venefício é [x][x] e não pode ser comprada sem Químico (LB p. 36; LB p. 76).`);
+      avisos.push(`Venefício com ${veneficioPontos} ${veneficioPontos === 1 ? "ponto" : "pontos"} sem a aptidão Químico (requer Inteligência 8): Venefício é [x][x] e não pode ser comprada sem Químico (LB p. 36; LB p. 76).`);
     }
-    item("treinadas", "Perícias treinadas [x] com ao menos 1 ponto gasto", treinadasSemPonto.length === 0, treinadasSemPonto.length > 0 ? `Sem ponto gasto (só podem ser usadas com ao menos 1 ponto — LB p. 35): ${treinadasSemPonto.join(", ")}.` : "");
+    // Onda 81: informativo — treinada sem ponto não é erro de
+    // criação, só não pode ser usada (LB p. 35).
+    item("treinadas", "Perícias treinadas [x] com ao menos 1 ponto gasto", true, treinadasSemPonto.length > 0 ? `Sem ponto gasto (só podem ser usadas com ao menos 1 ponto — LB p. 35): ${treinadasSemPonto.join(", ")}.` : "");
 
     // Limite por poder = metade do NC (LB p. 27, 84). v2.26.2 — o
     // nível efetivo é o nível do poder (item de poder) ou o nível
@@ -10525,14 +16768,19 @@ export class ShinobiActor extends Actor {
       .filter((j) => this.nivelJutsu(j) > resumo.limite)
       .map((j) => j.name);
     item("limitePoderes", `Nenhum poder acima do limite ${resumo.limite} (metade do NC)`, poderesAcima.length === 0, poderesAcima.length > 0 ? `${poderesAcima.join(", ")} acima do limite (LB p. 27).` : "");
-    if (poderesAcima.length > 0) avisos.push(`Poder(es) acima do limite ${resumo.limite}: ${poderesAcima.join(", ")} (LB p. 27).`);
+    if (poderesAcima.length > 0) avisos.push(`${poderesAcima.length === 1 ? "Poder" : "Poderes"} acima do limite ${resumo.limite}: ${poderesAcima.join(", ")} (LB p. 27).`);
 
-    // Sociais: cada um ≤ metade do NC (LB p. 27, 53–55).
-    const sociaisAcima = ATRIBUTOS_SOCIAIS
-      .filter((s) => (sys.sociais?.[s.id]?.valor ?? 0) > resumo.limite)
+    // Sociais: cada um ≤ metade do NC (LB p. 27, 53–55). Onda 81:
+    // limite é do par ATIVO — Yin/Yang ligado confere Yin/Yang,
+    // não o Carisma/Manipulação guardado (e vice-versa).
+    const parSocial = this.opcaoAtiva("yinYang")
+      ? [{ id: "yin", nome: "Yin" }, { id: "yang", nome: "Yang" }]
+      : ATRIBUTOS_SOCIAIS;
+    const sociaisAcima = parSocial
+      .filter((s) => num(sys.sociais?.[s.id]?.valor) > resumo.limite)
       .map((s) => s.nome);
     item("limiteSociais", `Nenhum atributo social acima do limite ${resumo.limite}`, sociaisAcima.length === 0, sociaisAcima.length > 0 ? `${sociaisAcima.join(", ")} acima do limite (LB p. 27).` : "");
-    if (sociaisAcima.length > 0) avisos.push(`Atributo(s) social(is) acima do limite ${resumo.limite}: ${sociaisAcima.join(", ")} (LB p. 27).`);
+    if (sociaisAcima.length > 0) avisos.push(`${sociaisAcima.length === 1 ? "Atributo social" : "Atributos sociais"} acima do limite ${resumo.limite}: ${sociaisAcima.join(", ")} (LB p. 27).`);
 
     // Bases de combate: soma 12, cada uma em [1, 5] (LB p. 35).
     const bases = validarBasesCombate(resumo.bases);
@@ -10550,7 +16798,7 @@ export class ShinobiActor extends Actor {
     const vAptidoes = this.validarAptidoes();
     const vSamurai = typeof this.validarSamurai === "function" ? this.validarSamurai() : { ok: true, avisos: [] };
     item("claHijutsu", "Clã OU hijutsu (LB p. 29)", vHijutsu.ok, vHijutsu.avisos.join(" "));
-    item("aptidoes", "Pré-requisitos das aptidões", vAptidoes.ok, vAptidoes.avisos.length > 0 ? `${vAptidoes.avisos.length} aviso(s) — ver aba Aptidões.` : "");
+    item("aptidoes", "Pré-requisitos das aptidões", vAptidoes.ok, vAptidoes.avisos.length > 0 ? `${vAptidoes.avisos.length} ${vAptidoes.avisos.length === 1 ? "aviso" : "avisos"} — ver aba Aptidões.` : "");
     item("samurai", "Restrições do Samurai (H1 p. 75)", vSamurai.ok, vSamurai.avisos.join(" "));
     avisos.push(...vHijutsu.avisos, ...vAptidoes.avisos, ...vSamurai.avisos);
 
@@ -10567,14 +16815,10 @@ export class ShinobiActor extends Actor {
         pago ? `Há ${resumo.pontosGastos.poderes} PP gastos em ficha sem PP — confirmar com o mestre.` : "");
       if (pago) avisos.push("Estudante da Academia com PP gasto: a ficha não tem PP (LB p. 28) — confirmar com o mestre.");
     }
-    if (this.type === "npc" && this.modoPdM() !== "completo")
-      item("pdm", `PdM ${this.modoPdM()} (LB p. 280–281) — conferência de PJ não se aplica igual`, true,
-        this.apresentacaoPdM().ajustes.join(" "));
-
     // v2.9.0 — Regra de Experiência Opcional (LB p. 32): ao completar
     // 100 EXP, o mestre aumenta o NC e concede os pontos da tabela de
     // evolução; depois, os pontos são zerados (ver `evoluirPorExp`).
-    const exp = sys.criacao?.exp ?? 0;
+    const exp = num(sys.criacao?.exp);
     item("exp100", `EXP ${exp}/100`, exp < 100, exp >= 100 ? "EXP chegou a 100 — o mestre aumenta o NC e concede os pontos da tabela de evolução; depois, a EXP é zerada (LB p. 32)." : "");
     if (exp >= 100) avisos.push("EXP chegou a 100 — o mestre aumenta o NC e concede os pontos da tabela de evolução; depois, a EXP é zerada (LB p. 32).");
 
@@ -11152,7 +17396,7 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Areia Especial — Ichibi",
-      content: `<p>Areia alimentada com chakra, mantida em recipiente próximo (criar requer um dia inteiro; se ficar longe por mais de 24 h, deixa de ser especial). Quantidade máxima: <strong>${t.nivel} compartimento(s)</strong> (1 por nível do poder); carregar mais de 3 compartimentos gera penalidades de mobilidade (LB p. 127). Ao usar Sabaku com a areia especial, não gasta ações para converter o solo e pode usar em alto mar (1 compartimento por nível usado); reutilizável. Uso em combate: <strong>Defesa Rápida</strong> (botão ao lado) e Barreira Rápida (H1 p. 31–32).</p>`,
+      content: `<p>Areia alimentada com chakra, mantida em recipiente próximo (criar requer um dia inteiro; se ficar longe por mais de 24 h, deixa de ser especial). Quantidade máxima: <strong>${t.nivel} ${t.nivel === 1 ? "compartimento" : "compartimentos"}</strong> (1 por nível do poder); carregar mais de 3 compartimentos gera penalidades de mobilidade (LB p. 127). Ao usar Sabaku com a areia especial, não gasta ações para converter o solo e pode usar em alto mar (1 compartimento por nível usado); reutilizável. Uso em combate: <strong>Defesa Rápida</strong> (botão ao lado) e Barreira Rápida (H1 p. 31–32).</p>`,
       flags: { "shinobi-no-sho": { tipo: "areiaEspecial", nivel: t.nivel } },
       messageMode: "public"
     });
@@ -11331,7 +17575,7 @@ export class ShinobiActor extends Actor {
     return [...(this.items ?? [])].some((i) => i.type === "equipamento"
       && (ids.includes(i.system?.armaId)
         || ids.some((id) => i.system?.snsId === `sns.arma.${id}`)
-        || (semIdEquipamento(i) && (i.name ?? "").toLowerCase().includes("fuuma shuriken"))); // v3.51.0: id manda, nome só legado sem id
+        || (semIdEquipamento(i) && (i.name ?? "").toLowerCase().includes("fuuma shuriken")))); // v3.51.0: id manda, nome só legado sem id
   }
 
   /**
@@ -11413,7 +17657,7 @@ export class ShinobiActor extends Actor {
     const resultado = await this.rollTeste(precisao, label, dificuldade);
     const aliado = this._alvoMirado();
     if (resultado?.sucesso && aliado) {
-      ui.notifications.info(`Auxiliar Aliado: ${aliado.name} recebe a ajuda (GAS p. 86–87).`);
+      ui.notifications.info(`Auxiliar Aliado: ${escaparHtmlChat(aliado.name)} recebe a ajuda (GAS p. 86–87).`);
     }
     return { ...resultado, acao };
   }
@@ -11741,7 +17985,7 @@ export class ShinobiActor extends Actor {
   async rollAtrasarIniciativa(novaIniciativa) {
     const iniciativa = this.system?.derivados?.iniciativaBonus ?? 0;
     const minimo = limiteAtrasarIniciativa(iniciativa);
-    if (typeof novaIniciativa !== "number" || Number.isNaN(novaIniciativa)) {
+    if (typeof novaIniciativa !== "number" || !Number.isFinite(novaIniciativa)) {
       ui.notifications.warn("Atrasar Iniciativa: informe o novo valor da iniciativa (LB p. 262).");
       return null;
     }
@@ -11767,7 +18011,8 @@ export class ShinobiActor extends Actor {
     const base = this.system?.derivados?.deslocamento ?? 10 + Math.ceil((this.atributo("agi") ?? 0) / 2);
     const fator = terreno === "nadar" || terreno === "escalar" ? 0.25 : terreno === "rastejar" ? 0.5 : 1;
     const distancia = Math.floor(base * fator);
-    const nomeTerreno = { normal: "terreno normal", nadar: "nadando", escalar: "escalando", rastejar: "rastejando" }[terreno] ?? "terreno normal";
+    const NOMES_TERRENO = { normal: "terreno normal", nadar: "nadando", escalar: "escalando", rastejar: "rastejando" };
+    const nomeTerreno = Object.hasOwn(NOMES_TERRENO, terreno) ? NOMES_TERRENO[terreno] : "terreno normal"; // onda 133
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Deslocamento",
@@ -11803,7 +18048,7 @@ export class ShinobiActor extends Actor {
       ...this._dadosArmaAtaque("cd", item),
       label: "Disparar",
       bonusPrecisao: penalidade + bonusMira,
-      nota: `Disparar (LB p. 262${incrementosAlcance > 0 ? "; GAS p. 86" : ""}): ${inimigoProximo ? "−3 por inimigo em combate próximo. " : ""}${incrementosAlcance > 0 ? `−${2 * incrementosAlcance} por ${incrementosAlcance} incremento(s) de 50% do alcance. ` : ""}Recarregar a arma é uma ação parcial.`
+      nota: `Disparar (LB p. 262${incrementosAlcance > 0 ? "; GAS p. 86" : ""}): ${inimigoProximo ? "−3 por inimigo em combate próximo. " : ""}${incrementosAlcance > 0 ? `−${2 * incrementosAlcance} por ${incrementosAlcance} ${incrementosAlcance === 1 ? "incremento" : "incrementos"} de 50% do alcance. ` : ""}Recarregar a arma é uma ação parcial.`
     });
   }
 
@@ -12119,7 +18364,7 @@ export class ShinobiActor extends Actor {
     }
     const custo = nivelProprio;
     if (!(await this.gastarChakra(custo))) {
-      ui.notifications.warn(`Anular Técnica: chakra insuficiente — a técnica de revide custa ${custo} de chakra (pago antes do teste de LM, LB p. 266–267).`);
+      ui.notifications.warn(`Anular Técnica: Chakra insuficiente — a técnica de revide custa ${custo} de chakra (pago antes do teste de LM, LB p. 266–267); recupere Chakra ou escolha outra reação.`);
       return null;
     }
     const res = await this.rollTeste(this.habilidadeEfetiva("lm"), `Anular Técnica (LM contra a técnica inimiga — revide: ${jutsuItem.name})`, null);
@@ -12172,7 +18417,7 @@ export class ShinobiActor extends Actor {
    */
   async rollDefenderComTecnica({ tecnica = "", custoChakra = 0 } = {}) {
     if (custoChakra > 0 && !(await this.gastarChakra(custoChakra))) {
-      ui.notifications.warn(`Defender com Técnica: chakra insuficiente — a técnica defensiva custa ${custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267).`);
+      ui.notifications.warn(`Defender com Técnica: Chakra insuficiente — a técnica defensiva custa ${custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267).`);
       return null;
     }
     const res = await this.rollTeste(this.habilidadeEfetiva("lm"), `Defender com Técnica (LM contra o uso do poder inimigo${tecnica ? ` — ${tecnica}` : ""})`, null);
@@ -12181,7 +18426,7 @@ export class ShinobiActor extends Actor {
     await ChatMessage.create({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Defender com Técnica — defesa",
-      content: `<p>Compare o total do LM com o teste do poder inimigo. Se o LM venceu, a técnica defensiva${tecnica ? ` <strong>${escaparHtmlChat(tecnica)}</strong>` : ""} bloqueia/defende o poder inimigo, conforme descrito no poder/efeito (LB p. 266–267).</p>`,
+      content: `<p>Compare o total do LM com o teste do poder inimigo. Se o LM venceu, a técnica defensiva${tecnica ? ` <strong>${escaparHtmlChat(tecnica)}</strong>` : ""} bloqueia/defende o poder inimigo, conforme descrito no poder/efeito (LB p. 266–267). Técnica declarada pelo jogador — a mesa confere se é defensiva disponível e o custo dela.</p>`,
       messageMode: "public"
     });
     return res;
@@ -12359,7 +18604,7 @@ export class ShinobiActor extends Actor {
       await this.createEmbeddedDocuments("Item", [dados]);
       await alvo.deleteEmbeddedDocuments("Item", [arma.id]);
     } catch {
-      ui.notifications.warn(`Roubar: sem permissão para mover ${arma.name} de ${alvo.name} — o mestre move o item (GAS p. 35–36).`);
+      ui.notifications.warn(`Roubar: sem permissão para mover ${escaparHtmlChat(arma.name)} de ${escaparHtmlChat(alvo.name)} — o mestre move o item (GAS p. 35–36).`);
       return null;
     }
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Roubar",
@@ -12378,7 +18623,7 @@ export class ShinobiActor extends Actor {
     const dureza = attr + (nivel >= 3 ? 3 : nivel >= 2 ? 2 : 0);
     const portoes = nivel >= 3 ? 5 : nivel >= 2 ? 3 : 1;
     await ChatMessage.create({ speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Rashoumon",
-      content: `<p><strong>Rashoumon</strong> Nv ${nivel} (H2 p. 140–141): ação de movimento, alcance ${5 + attr} m, parede ${attr / 2} m × ${attr / 2} m, dureza <strong>${dureza}</strong>, até ${portoes} portão(ões), duração contínua, custo ${custo} de chakra. Defesa com LM +2 (custo pago antes)${nivel >= 3 ? "; portões não recebem dano na dureza" : ""}.</p>`, messageMode: "public" });
+      content: `<p><strong>Rashoumon</strong> Nv ${nivel} (H2 p. 140–141): ação de movimento, alcance ${5 + attr} m, parede ${attr / 2} m × ${attr / 2} m, dureza <strong>${dureza}</strong>, até ${portoes} ${portoes === 1 ? "portão" : "portões"}, duração contínua, custo ${custo} de chakra. Defesa com LM +2 (custo pago antes)${nivel >= 3 ? "; portões não recebem dano na dureza" : ""}.</p>`, messageMode: "public" });
     return { nivel, custo, dureza, portoes };
   }
 
@@ -12545,6 +18790,43 @@ export class ShinobiActor extends Actor {
 
 /** Item do Shinobi no Sho (jutsu, equipamento, talento, hijutsu). */
 export class ShinobiItem extends Item {
+  constructor(data = {}, context = {}) {
+    // Onda 77 (P0): idem ShinobiActor — capturar do dado cru
+    // ANTES do super apagar o campo fora do schema no migrateData.
+    const legado = legadoUnicoItem(data?.type, data?.system);
+    super(data, context);
+    this._legadoMigracaoPendente = legado;
+    registrarLegadoPendente(this, legado);
+  }
+
+  /**
+   * Onda 59 — grava o legado único capturado em
+   * flags.shinobi-no-sho.legadoMigracao, sem sobrescrever chave já
+   * presente (flag editada pelo mestre vence). Pack nunca grava.
+   * Devolve as chaves gravadas ([] = nada a preservar).
+   */
+  async preservarLegadoMigracao() {
+    const legado = legadoPendenteDe(this) ?? this._legadoMigracaoPendente;
+    if (!legado || this.pack || typeof this.setFlag !== "function") return [];
+    // Onda 111 — flag atual forjada não-objeto ("x"/123) lançava no
+    // `in`; trata como vazia e o legado preserva por cima.
+    const brutoAtual = this.getFlag?.("shinobi-no-sho", "legadoMigracao")
+      ?? this.flags?.["shinobi-no-sho"]?.legadoMigracao ?? {};
+    const atual = (brutoAtual && typeof brutoAtual === "object"
+      && !Array.isArray(brutoAtual)) ? brutoAtual : {};
+    // Onda 136 — chave própria: "constructor" do legado não some
+    // atrás da herança de Object no `in`.
+    const novas = Object.fromEntries(Object.entries(legado)
+      .filter(([k]) => !Object.hasOwn(atual, k)));
+    if (!Object.keys(novas).length) {
+      limparLegadoPendente(this); this._legadoMigracaoPendente = null;
+      return [];
+    }
+    await this.setFlag("shinobi-no-sho", "legadoMigracao", { ...atual, ...novas });
+    limparLegadoPendente(this); this._legadoMigracaoPendente = null;
+    return Object.keys(novas);
+  }
+
   /**
    * v2.41.0 (bloco 1) — Criação de item à mão com escolha de subtipo
    * (desenho-fichas-item-v2410.md §3): o diálogo pergunta nome +
@@ -12564,10 +18846,10 @@ export class ShinobiItem extends Item {
       `<option value="${preset.id}">${preset.rotulo}</option>`).join("");
     const resultado = await foundry.applications.api.DialogV2.input({
       window: { title: game.i18n.localize("SHINOBI.Item.CriarItem") },
-      content: `<form>
+      content: `<div class="shinobi-no-sho shinobi-dialogo">
         <p><label>${game.i18n.localize("SHINOBI.Nome")} <input type="text" name="nome" value="${escaparHtmlChat(data.name ?? "")}" autofocus /></label></p>
         <p><label>${game.i18n.localize("SHINOBI.Item.Subtipo")} <select name="subtipo">${opcoesHtml}</select></label></p>
-      </form>`,
+      </div>`,
       modal: true,
       rejectClose: false,
       ok: { label: game.i18n.localize("SHINOBI.Item.Criar") }
@@ -12605,11 +18887,16 @@ export class ShinobiItem extends Item {
    *   escolha é a caixa no HUD/ficha, ao lado do item.
    */
   async usar(opts = {}) {
+    opts = ShinobiActor._optsUso(opts);
     const actor = this.actor;
     if (!actor) {
       ui.notifications.warn("Este item não pertence a um personagem.");
       return false;
     }
+    // Onda 79: gate dono/mestre na entrada (macro de estranho
+    // não gasta chakra/Vitalidade do ator alheio).
+    const gateUso = ShinobiActor._motivoGateUso(actor);
+    if (gateUso) { ui.notifications.warn(gateUso); return false; }
     // v1.2.0 — Arma de fogo: usar o equipamento dispara com ele
     // (teste de CD, dano, recarga e Falha de Pólvora em rollDisparo).
     if (this.type === "equipamento" && (this.system?.armaFogoId ?? "")) {
@@ -12624,9 +18911,17 @@ export class ShinobiItem extends Item {
       return true;
     }
     if (this.type !== "jutsu" && this.type !== "hijutsu") return true;
+    if (idBasicoItem(this) === "kai") {
+      const res = await actor.rollKai(opts?.vitima ?? null, opts);
+      return !!res?.ok;
+    }
+    if (idBasicoItem(this) === "kawarimi") {
+      const res = await actor.usarKawarimi(opts);
+      return !!res?.ok;
+    }
     // v2.55.0 — técnica restrita materializada: uso pelo fluxo do
     // container/clã (gate escolha/nível/aptidão/par), nunca solto.
-    if ((this.system?.efeitoRestritoId ?? "").trim()) {
+    if (typeof this.system?.efeitoRestritoId === "string" && this.system.efeitoRestritoId.trim()) {
       const res = await actor.usarEfeitoClaHijutsu(this.system.efeitoRestritoId.trim(), opts);
       if (res && !res.ok && res.motivo) ui.notifications.warn(res.motivo);
       return !!res?.ok;
@@ -12643,17 +18938,24 @@ export class ShinobiItem extends Item {
     if (this.type === "jutsu" && (sys.selos ?? true)) {
       const selos = actor.podeFazerSelos();
       if (!selos.pode) {
-        ui.notifications.warn(`Não é possível usar ${this.name}: ${selos.motivo}`);
+        ui.notifications.warn(`Não é possível usar ${escaparHtmlChat(this.name)}: ${escaparHtmlChat(selos.motivo)}`);
         return false;
       }
     }
     let nivel = this.type === "hijutsu" ? (sys.nivel ?? 0) : (sys.nivelComprado ?? 0);
+    // Onda 95: nível forjado fora do schema (1-10) não cunha custo/
+    // dano nem usa de graça (hijutsu nível 0 pagava 0).
+    nivel = Math.max(1, Math.min(10, Math.floor(Number(nivel)) || 1));
     // v2.7.0 — Poderes comuns (LB p. 91–123; GAS p. 48–55): o item jutsu
     // carrega o `efeitoId` do catálogo (PODERES_COMUNS); o custo vem do
     // efeito (nível usado, fixo, 2+nível, 3×nível ou "variavel" — nesse
     // caso o jogador paga o que o texto descreve; o custo debitado aqui
     // é 0 e o aviso sai no chat).
     const efeito = this.type === "jutsu" ? efeitoComumPorId(sys.efeitoId ?? "") : null;
+    // Jutsu manual/básico (sem efeito do catálogo p/ prender o nível):
+    // nível 0/negativo/não-finito não usa de graça — piso 1 (custo e
+    // dano derivam do nível). Com efeito, o clamp é o do efeito abaixo.
+    if (!efeito && this.type === "jutsu") nivel = Math.max(1, Number.isFinite(Number(nivel)) ? Number(nivel) : 1);
     let poderDonoId = ""; // v2.94.0 — dono p/ dano/dureza do livro
     // v3.10.0 — Canhão sem custo (LB p. 95): escolha nas opções
     // (Shift+clique) ou opts.canhaoSemCusto; vale só com poder Nv 2+.
@@ -12678,17 +18980,23 @@ export class ShinobiItem extends Item {
             ? naturezaEfeito : efeito.poderId);
       const comprado = typeof actor.nivelPoderComum === "function"
         ? actor.nivelPoderComum(poderDonoId) : 0;
+      // Onda 67: efeito solto (sem item de poder) usa o nível do
+      // grupo/item como teto — nunca comprado||10 de graça.
+      const compradoEfetivo = comprado
+        || (typeof actor.gruposPoderes === "function"
+          ? actor.gruposPoderes().find((g) => g.poderId === poderDonoId)?.nivel : 0)
+        || nivelCompradoValido(this);
       const grupo = typeof actor.gruposPoderes === "function"
         ? actor.gruposPoderes().find((g) => g.poderId === poderDonoId) : null;
       const estado = estadoEscolhaPoderComum(poderDonoId, {
-        nivel: comprado || grupo?.nivel || 1,
+        nivel: compradoEfetivo,
         escolhidos: grupo?.efeitosEscolhidos ?? [],
         efeitosItems: grupo?.efeitos ?? [this], escolhas: grupo?.escolhasPoder ?? null });
       const conhecido = estado.modelo === "tecnicas-ganhas"
         ? estado.porNivel.includes(efeito.id) : estado.escolhidos.includes(efeito.id);
       if (!conhecido) {
         ui.notifications.warn(estado.modelo === "tecnicas-ganhas"
-          ? `${this.name}: técnica ganha no Nv ${efeito.nivel} do poder — poder comprado no Nv ${comprado || grupo?.nivel || 1}; não rola ainda.`
+          ? `${this.name}: técnica ganha no Nv ${efeito.nivel} do poder — poder comprado no Nv ${compradoEfetivo}; não rola ainda.`
           : `${this.name}: escolha pendente/não escolhido no poder — escolha os efeitos na ficha do poder antes de rolar.`);
         return false;
       }
@@ -12697,18 +19005,18 @@ export class ShinobiItem extends Item {
         // v3.6.0 — caixa do HUD: clique usa direto no nível
         // informado (vazio = máximo comprado), clamp silencioso.
         nivel = resolverNivelUsadoHud({ informado: opts.nivelUsadoHud,
-          minimo: efeito.nivel ?? 1, comprado: comprado || 10 }).nivel;
+          minimo: efeito.nivel ?? 1, comprado: compradoEfetivo }).nivel;
       }
       else if (decidirDialogoUso({ minimo: efeito.nivel ?? 1,
-        comprado: comprado || 10, nivelInformado: opts?.nivelUsadoHud,
+        comprado: compradoEfetivo, nivelInformado: opts?.nivelUsadoHud,
         abrirOpcoes: !!opts?.abrirOpcoesUso,
         semDialogoUso: !!opts?.semDialogoUso }).abrir) {
         const escolhido = await abrirDialogoUsoPoder({
           titulo: this.name, minimo: efeito.nivel ?? 1,
-          comprado: comprado || 10, padrao: resolverNivelUsadoHud({ informado: opts?.nivelUsadoHud, minimo: efeito.nivel ?? 1, comprado: comprado || 10 }).nivel,
-          opcaoSemCusto: efeito.id === "canhao" && (comprado || 0) >= 2,
+          comprado: compradoEfetivo, padrao: resolverNivelUsadoHud({ informado: opts?.nivelUsadoHud, minimo: efeito.nivel ?? 1, comprado: compradoEfetivo }).nivel,
+          opcaoSemCusto: efeito.id === "canhao" && compradoEfetivo >= 2,
           preview: (n, semCusto) => {
-            const pv = previewUsoPoderComum(efeito, { nivelUsado: n, comprado: comprado || 10,
+            const pv = previewUsoPoderComum(efeito, { nivelUsado: n, comprado: compradoEfetivo,
               espirito: actor.atributo("esp"), inteligencia: actor.atributo("int"), poderDonoId,
               capacidade: actor.temTalentoId("capacidade"), canhaoSemCusto: semCusto });
             const ex = pv.execucao;
@@ -12724,14 +19032,14 @@ export class ShinobiItem extends Item {
         else nivel = escolhido;
       }
       // Sem custo só com o poder no Nv 2+ (LB p. 95); abaixo, paga normal.
-      if (canhaoSemCusto && (comprado || 0) < 2) {
-        ui.notifications.warn(`${this.name}: Canhão sem custo exige o poder no Nv 2+ (LB p. 95) — usando com custo normal.`);
+      if (canhaoSemCusto && compradoEfetivo < 2) {
+        ui.notifications.warn(`${escaparHtmlChat(this.name)}: Canhão sem custo exige o poder no Nv 2+ (LB p. 95) — usando com custo normal.`);
         canhaoSemCusto = false;
       }
       const preso = nivelUsadoValido(nivel,
-        { minimo: efeito.nivel ?? 1, comprado: comprado || 10 });
+        { minimo: efeito.nivel ?? 1, comprado: compradoEfetivo });
       if (preso !== nivel) {
-        ui.notifications.warn(`${this.name}: nível usado ${nivel} fora do permitido (${efeito.nivel}–${comprado || 10}) — usando Nv ${preso}.`);
+        ui.notifications.warn(`${escaparHtmlChat(this.name)}: nível usado ${nivel} fora do permitido (${efeito.nivel}–${compradoEfetivo}) — usando Nv ${preso}.`);
         nivel = preso;
       }
     }
@@ -12770,11 +19078,12 @@ export class ShinobiItem extends Item {
     if (efeito && (efeito.id === "iryouCura" || efeito.id === "shousen")) {
       const paciente = actor._alvoMirado?.() ?? actor;
       if (!ShinobiActor.usuarioPodeControlarAtor(paciente)) {
-        ui.notifications.warn(`Cura: ${paciente.name} é de outro jogador — nada foi gasto; peça ao dono ou ao mestre.`);
+        ui.notifications.warn(`Cura: ${escaparHtmlChat(paciente.name)} é de outro jogador — nada foi gasto; peça ao dono ou ao mestre.`);
         return false;
       }
     }
-    let custo = (sys.custoChakra ?? 0) > 0 ? sys.custoChakra : nivel;
+    let custo = Number(sys.custoChakra) > 0
+      ? Math.min(999, Math.floor(Number(sys.custoChakra))) : nivel;
     if (efeito) {
       const custoEfeito = custoChakraEfeito(efeito, nivel);
       custo = custoEfeito === null ? 0 : custoEfeito;
@@ -12790,14 +19099,15 @@ export class ShinobiItem extends Item {
       resistencia: !!efeito?.resistencia,
       temArea: efeito ? efeitoEmArea(efeito) : false,
       temAlcanceDistancia: (sys.habilidadeTeste ?? "") === "cd"
-        && !["pessoal", "toque", ""].includes((sys.alcance ?? "").trim().toLowerCase()),
+        && !["pessoal", "toque", ""].includes((typeof sys.alcance === "string" ? sys.alcance : "").trim().toLowerCase()),
       duracao: efeito?.duracao ?? sys.duracao ?? "",
       modificaDanoCorporal: ["energizar"].includes(efeito?.id ?? ""),
       mecanismo: !!opts?.mecanismo, semBeneficios: canhaoSemCusto,
       difComum: 9 + nivel + Math.ceil(actor.atributo("esp") / 2) };
-    const previaMeta = actor._previaMetaTecnica(contextoMeta);
-    if (previaMeta.custoDelta && custo > 0)
-      custo = Math.max(1, custo + previaMeta.custoDelta);
+    // Onda 140: prévia→pagamento→consumo na fila da meta (o
+    // desconto não vale 2× em técnicas concorrentes); o segmento
+    // abaixo fecha pagamento e consumo antes de liberar a fila.
+    let previaMeta = null;
     // v2.20.0 — Corpulência (Akimichi, LB p. 150–151): com a opção do
     // HUD (opts.pagarComVitalidade), o custo de chakra da técnica é
     // pago em Vitalidade, 2 Vit por 1 chakra, "durante a execução de
@@ -12807,22 +19117,53 @@ export class ShinobiItem extends Item {
     // Absorção: custo não é dano. Sem Vitalidade suficiente, avisa e
     // a técnica nem começa (mesmo padrão do SemChakra).
     let pagoComVitalidade = false;
-    if (opts?.pagarComVitalidade && actor.temCorpulencia() && custo > 0) {
-      const custoVit = 2 * custo;
-      if (!(await actor.pagarVitalidade(custoVit))) {
-        ui.notifications.warn(`Vitalidade insuficiente: queimar calorias custa ${custoVit} de Vitalidade para ${custo} de chakra (Corpulência, LB p. 150–151).`);
-        return false;
+    let metaAntesUso = null;
+    let metaRes = null;
+    let pagouSegmentoMeta = false;
+    let pagamentoMeta;
+    try {
+      pagamentoMeta = await actor._serializarMetaTecnica(async () => {
+        previaMeta = actor._previaMetaTecnica(contextoMeta);
+        if (previaMeta.custoDelta && custo > 0)
+          custo = Math.max(1, custo + previaMeta.custoDelta);
+        if (opts?.pagarComVitalidade && actor.temCorpulencia() && custo > 0) {
+          const custoVit = 2 * custo;
+          if (!(await actor.pagarVitalidade(custoVit)))
+            return { erroVitalidade: custoVit };
+          pagoComVitalidade = true;
+        }
+        if (!pagoComVitalidade && !(await actor.gastarChakra(custo)))
+          return { erroChakra: true };
+        pagouSegmentoMeta = true;
+        metaAntesUso = actor._flagAptidao("metaAtivas");
+        metaRes = await actor._consumirMetaTecnica(contextoMeta);
+        return {};
+      });
+    } catch (erro) {
+      // Consumo que lança depois de pagar/consumir: devolve o
+      // pagamento e a meta da prévia (idem onda 128 nos outros fluxos).
+      if (pagouSegmentoMeta) {
+        await actor._devolverRecursoDelta({
+          chakra: pagoComVitalidade ? 0 : custo,
+          vitalidade: pagoComVitalidade ? 2 * custo : 0 }).catch(() => {});
+        await actor._restaurarMetaConsumida(metaAntesUso, previaMeta?.consumir);
       }
-      pagoComVitalidade = true;
+      throw erro;
     }
-    if (!pagoComVitalidade) {
-      const ok = await actor.gastarChakra(custo);
-      if (!ok) {
-        ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
-        return false;
-      }
+    if (pagamentoMeta.erroVitalidade) {
+      ui.notifications.warn(`Vitalidade insuficiente: queimar calorias custa ${pagamentoMeta.erroVitalidade} de Vitalidade para ${custo} de chakra (Corpulência, LB p. 150–151).`);
+      return false;
     }
-    const metaRes = await actor._consumirMetaTecnica(contextoMeta);
+    if (pagamentoMeta.erroChakra) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return false;
+    }
+    // Onda 119: falha TÉCNICA depois de pagar (card/rolagem/fluxo
+    // que lança) devolve chakra/Vitalidade e a meta consumida —
+    // falha de regra (combate próximo, LB p. 40) retorna sem lançar
+    // e os custos seguem perdidos, como o livro manda.
+    let custoVitItem = 0;
+    try {
     const notaMeta = metaRes.notas.join(" ");
     // Custo em Vitalidade (só quando o livro prevê — ex.: Jinchuuriki).
     // Jinchuuriki (H1 p. 22–52): ao ativar Manto ou Modo Bijuu, dano na
@@ -12832,8 +19173,8 @@ export class ShinobiItem extends Item {
     // nenhum modo — o custoVitalidade não é debitado. Cura da Raposa
     // sem Controle Total (H1 p. 51): custos e danos na Vitalidade
     // pelo uso do poder são reduzidos à metade.
-    if ((sys.custoVitalidade ?? 0) > 0) {
-      let custoVit = sys.custoVitalidade;
+    if (Number(sys.custoVitalidade) > 0) {
+      let custoVit = Math.min(999, Math.floor(Number(sys.custoVitalidade)));
       if (this.type === "hijutsu" && idHijutsuItem(this) === "jinchuuriki") {
         if (actor.temControleTotal()) {
           custoVit = 0;
@@ -12841,7 +19182,10 @@ export class ShinobiItem extends Item {
           custoVit = Math.ceil(custoVit / 2);
         }
       }
-      if (custoVit > 0) await actor.gastarVitalidade(custoVit);
+      // Onda 140: só conta p/ rollback depois de debitar — gasto
+      // que lança sem debitar não cunha Vitalidade na devolução.
+      if (custoVit > 0) { await actor.gastarVitalidade(custoVit);
+        custoVitItem = custoVit; }
     }
 
     // v2.7.0 — rotas próprias dos poderes comuns: Iryou (cura por turno)
@@ -12903,7 +19247,7 @@ export class ShinobiItem extends Item {
     // alcance normal dele. O jogador marca "combate próximo" no HUD.
     let bonusPrecisaoCombateProximo = 0;
     if (opts?.combateProximo) {
-      const alcance = (sys.alcance ?? "").trim().toLowerCase();
+      const alcance = (typeof sys.alcance === "string" ? sys.alcance : "").trim().toLowerCase();
       const alcanceDistancia = alcance !== "" && alcance !== "pessoal" && alcance !== "toque";
       if (teste === "cd" || (teste === "nenhum" && alcanceDistancia)) {
         const cp = await actor.rollTesteCombateProximo(opts.ccInimigo ?? 0, { aceitarMenos3: !!opts.aceitarMenos3 });
@@ -13056,9 +19400,10 @@ export class ShinobiItem extends Item {
         flavor: pagoComVitalidade
           ? `${this.name} — ${2 * custo} de Vitalidade (queimar calorias, LB p. 150–151)`
           : `${this.name} — ${efeito ? `Nv usado ${nivel} · ` : ""}${custo} de Chakra`,
-        content: (sys.descricao || "") + conteudoExtra + (efeito ? botaoAplicarEfeitoPoder() : ""),
+        content: ShinobiActor._sanearDescricaoChat(sys.descricao || "") + conteudoExtra + (efeito ? botaoAplicarEfeitoPoder() : ""),
         flags: { "shinobi-no-sho": { itemId: this.id, custoChakra: custo,
-          ...(efeito ? { tipo: "efeito-poder-aplicavel", atorId: actor.id, nome: efeito.nome,
+          ...(efeito ? { tipo: "efeito-poder-aplicavel", atorId: actor.id,
+            atorUuid: actor.uuid ?? "", nome: efeito.nome,
             img: this.img ?? "", descricao: efeito.descricao ?? "",
             efeitoId: efeito.id, poderId: efeito.poderId, origemTipo: "", origemId: "",
             nivelUsado: nivel } : {}) } },
@@ -13066,5 +19411,25 @@ export class ShinobiItem extends Item {
       });
     }
     return true;
+    } catch (erro) {
+      await actor._devolverRecursoDelta({
+        chakra: pagoComVitalidade ? 0 : custo,
+        vitalidade: (pagoComVitalidade ? 2 * custo : 0) + custoVitItem
+      }).catch(() => {});
+      // Meta consumida volta sem apagar meta armada no meio do
+      // caminho (consumidas da prévia — onda 140, idem 128).
+      const consumidas = previaMeta?.consumir ?? [];
+      if (consumidas.length) {
+        const atuais = Array.isArray(actor._flagAptidao("metaAtivas"))
+          ? actor._flagAptidao("metaAtivas") : [];
+        const voltar = (Array.isArray(metaAntesUso) ? metaAntesUso : [])
+          .filter((a) => consumidas.includes(a?.id)
+            && !atuais.some((x) => x?.id === a.id));
+        if (voltar.length)
+          try { await actor._setFlagAptidao("metaAtivas", [...atuais, ...voltar]); }
+          catch { /* mesa confere */ }
+      }
+      throw erro;
+    }
   }
 }
