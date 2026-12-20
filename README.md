@@ -1,5 +1,1993 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## Ajuda rápida (atual)
+
+**Instalação.** Instale o sistema **e** o módulo
+**Shinobi no Sho — Compêndio** (obrigatório, declarado em
+`relationships.requires`): sem o módulo não há compêndios
+(28 packs) para arrastar poderes, aptidões, armas e hijutsus —
+o sistema avisa o mestre ao abrir o mundo. Atualize os dois
+juntos, pela mesma release.
+
+**Idioma.** pt-BR é o idioma do sistema. O en é **parcial**
+(decisão C3): os rótulos localizados (`lang/en.json`) estão
+traduzidos, mas textos de regra, chat e diálogos continuam em
+pt-BR — não é uma tradução completa.
+
+**Ficha (abas reais).** Principal, Poderes, Aptidões e
+Equipamentos; Kuchiyose e Kugutsu só aparecem para quem tem
+acesso. Modo Jogar/Editar alterna no cabeçalho.
+
+**HUD de combate (fichário, 7 cartas).** Personagem, Padrão,
+Movimento, Parcial, Completa, Equipamentos e Modos — só a
+carta mais recente aberta, minimizar/restaurar pela aba
+("Nome +"/"Nome −"). Abre pelo botão na barra lateral de
+controles da cena (token selecionado) ou por macro
+(`game.shinobi.CombatHud.show(actor)`). Condições só pelo
+token; Agarrar/Escapar ficam com a mesa.
+
+**Teste de 5 passos (atual).** (1) Mundo novo com sistema +
+compêndio ativos: sem aviso de compêndio ausente e os packs
+aparecem nas pastas. (2) Criar shinobi, arrastar um poder do
+compêndio e abrir o diálogo de editar poder (efeitos por
+nível). (3) Selecionar o token, abrir o HUD pela barra
+lateral e trocar entre as 7 cartas. (4) Usar um efeito pelo
+HUD: nível usado, custo de chakra e cartão de chat com
+desfazer. (5) Entrar em combate e passar o turno: ticks
+(Sangrando/morrendo/manutenção) e condições expiram sem
+cobrar duas vezes ao voltar o turno.
+
+**API para macros/módulos (`game.shinobi`, congelada).**
+`CombatHud` (abrir o HUD), `compendioDisponivel()`,
+`acoes`/`acaoPorId`/`acaoPorHandler`/`validarRegistroAcoes`
+(registro canônico), `acoesDisponiveis(ator)` e
+`executarAcao(ator, id, opts)` (hooks `shinobi.pre/posUsarAcao`),
+`validarCriacao(ator)`/`resumoCriacao(ator)` (só leitura),
+`breakdownPassivas`/`breakdownRestritos`, `planoClone`,
+`carregarPlanos()` (183 plano* só-macro, dynamic, onda 83),
+`estadoKyoudo`, `sentidos(ator)`, `escaparHtml`,
+`validarItensCompendio`, `migracoes`/`versaoSchema`,
+`descartesMigracao()` e `legadoMigracao(documento)` (só
+mestre). `game.system.shinobi` é o mesmo objeto
+(compatibilidade). Fonte: `module/main.mjs` (setup).
+
+## v3.77.19 — caça contínua a erros, ondas 80–82 (local, não publicado)
+
+- Ataque: margem "—" não critica, Técnica Eficiente não piora
+  crítico, camuflagem/modos CC/projétil/Sharingan corrigidos.
+- Ficha: capanga por claId, pré-requisito permanente, poder
+  dono manda no nível, PdM exibição igual rolagem.
+- Diálogos/docs: en parcial honesto, ajuda atual no topo,
+  picker sem perder trabalho, Esc Shunjutsu mantém modo.
+- Compêndio 1.8.8 inalterado. Pacote `release-v37719/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas indefeso aliado/clã/sociais/Eremita/Hakken.
+
+## v3.77.20 — caça contínua a erros, ondas 83–85 (local, não publicado)
+
+- Performance: plano* só-teste fora da carga (−43% automacao),
+  CSS sombra idêntica removida com cascata provada igual.
+- Catálogo: Bijuu/PK custo certo, fórmula fonte única,
+  fechado 354 (98/256/288), categoria alternativa guardada.
+- Ficha a11y: numérico vazio não derruba submit, picker nas
+  abas, drop só Editar, motivos focáveis, alvos 32px.
+- Compêndio 1.8.8 inalterado. Pacote `release-v37720/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas indefeso/clã/sociais/Eremita/Hakken/página ficha.
+
+## v3.77.21 — caça contínua a erros, ondas 86–88 (local, não publicado)
+
+- Motor/segurança: flags/dataset forjados saneados por tipo,
+  sensores sem TypeError/Infinity, deleção não apaga protegido.
+- UI/a11y: part Rolagens que não compilava removida, motivos
+  focáveis, foco estável, disabled com motivo no HUD.
+- Catálogo: compra LB140 ocupa compartimento (LB p. 140),
+  container hijutsu/clã sem ação própria; LevelDB 0 divergência.
+- Compêndio 1.8.9. Pacote `release-v37721/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas indefeso/clã/sociais/Eremita/Hakken/página ficha/
+  mochila-coldre capacidade/preço null armas.
+
+## v3.77.22 — caça contínua a erros, ondas 89–91 (local, não publicado)
+
+- Turno: morto não rola/cobra no mesmo turno, condição alias/
+  duração presa, escrita parcial anti lost-update, reset resiliente.
+- HUD/diálogos: subaba vazia alcançável, foco estável, diálogo
+  sem perder escolhas em silêncio, chat nome longo sem estouro.
+- Dados: migração não lança em legado forjado (trim/nível/circular/
+  profundidade), preset congelado, tamanhos femininos completos.
+- Compêndio 1.8.9 inalterado. Pacote `release-v37722/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas indefeso/clã/sociais/Eremita/Hakken/página ficha/
+  mochila-coldre/preço null/Hachimon de morto.
+
+## v3.77.23 — caça contínua a erros, ondas 92–94 (local, não publicado)
+
+- Ataque: forjados saneados, projétil serializado sem recobrar,
+  Ataque Múltiplo consome modo, Investida/adjacência/defesa aliada.
+- Ficha: submit stale não sobrescreve outro cliente, Jogar sem
+  construção vazando, drop duplicada antes do aviso, foco/details.
+- Config/API: ~130 trim guardados, delta sem poluir protótipo,
+  validadores acusam sem lançar, i18n 442/442.
+- Compêndio 1.8.9 inalterado. Pacote `release-v37723/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.24 — caça contínua a erros, ondas 95–97 (local, não publicado)
+
+- Poderes/modos: débito atômico na fila, gate+trava+rollback,
+  nível/custo forjados presos, bônus Senjutsu sem duplicar.
+- Performance: listener HUD não vaza, ficha sem varredura DOM,
+  parte não pedida não prepara, CSS −8,6% provado igual.
+- Compêndio: receita README idempotente (fonte/ícone não revertem),
+  validador snsId fonte única, sort determinístico.
+- Compêndio 1.8.10. Pacote `release-v37724/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.25 — caça contínua a erros, ondas 98–100 (local, não publicado)
+
+- Economia/clones: item solto não cunha, recompensa dedupe/gate,
+  invocação trava+preparo preso, clone sem ryos duplicado.
+- A11y: role=img focável fora, combobox clã seleção≠destaque,
+  aria-live repete, busca debounce, ✓ com sr-only.
+- Criação: NC/container crus não cunham PP nem furam gate,
+  atributo mínimo confere os 7, pré-requisito desconhecido manual.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37725/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.26 — caça contínua a erros, ondas 101–103 (local, não publicado)
+
+- Chat: claim sem id não colide, relida honesta, desfazer delta
+  atravessa zero, proposta concluída não reabre, inputmode.
+- Design: role=img residual fora, hover não acende disabled,
+  tabular/cantos concêntricos, retrato/olho sem corte.
+- Derivados: NC cru fechado, Yin/Yang exposto (era sempre 0),
+  Velocista/marionete/invocação saneados.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37726/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.27 — caça contínua a erros, ondas 104–106 (local, não publicado)
+
+- i18n: {max} literal fora, comentário visível fora, plural nos
+  diálogos, SemChakra com próximo passo, localize onde já havia chave.
+- Itens: migração/subtipo/ficha saneados, compêndio travado,
+  vínculo forjado não inventa preço/dano.
+- Hooks: registro idempotente, erro isolado por passo, trava
+  Nova cena em módulo, canvasReady por uuid.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37727/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.28 — caça contínua a erros, ondas 107–109 (local, não publicado)
+
+- Combate: dano/crítico forjado saneado, Sangrando teto 99,
+  Fatigado×Exausto substitui, morto não defende/estabiliza.
+- Ficha: submit stale só campo-alvo, picker pelo drop, guard
+  Editar, delete confirma, item sem nome rotulado.
+- Automação: nível preso à faixa do efeito, PP não é custo de
+  uso (desconhecido 394), 642/354 fechados mantidos.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37728/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.29 — caça contínua a erros, ondas 110–112 (local, não publicado)
+
+- HUD: disabled com motivo, tile nível efetivo, ator/nível
+  capturados no clique, caixa nível não rouba clique.
+- Dados: escolha.valor preservado, inválido volta ao inicial
+  (não mínimo), tipos saneados em todo schema.
+- Performance: índices 642 descritores, catálogo indexado,
+  memória por ator limpa no delete, timer cancelado.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37729/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.30 — caça contínua a erros, ondas 113–115 (local, não publicado)
+
+- Segurança: EXP/patente qualquer forma, uuid×id coerente,
+  proposta flag×conteúdo, XSS nomes/ids.
+- A11y: total perícia nomeado, label-in-name, headings,
+  picker destaque, placeholder contraste, aria-controls.
+- Compêndio: validador não reescreve pack, snsId flags,
+  zip sem ocultos/duplicado. 469/28, aura 38.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37730/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.31 — caça contínua a erros, ondas 116–118 (local, não publicado)
+
+- Turno: chave por ator, rodada reiniciada limpa, cena nova
+  sincroniza, iniciativa token ativo/executor único.
+- Design: @container Principal/identidade vivo, select teto,
+  :active guarda, tile cresce nome longo.
+- Economia: item apagado não cunha, retry relida, invocação
+  preparo/cartão, clone dispensa só cloneDe.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37731/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.32 — caça contínua a erros, ondas 119–121 (local, não publicado)
+
+- Poderes: meta dedupe, Hachimon/PK trava+rollback, Senjutsu
+  exige Modo Eremita, Item.usar rollback técnico.
+- Chat: claim expirado expira, botão stale dispatcher,
+  sintético uuid, desfazer confere nota.
+- Criação: clã tipo catálogo, nível 0 não libera, NC string
+  não concatena, PP inteiro, pré-requisito inteiro.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37732/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.33 — caça contínua a erros, ondas 122–124 (local, não publicado)
+
+- Ataque: múltiplo golpe certo, Hachimon restrição bônus,
+  token hidden fora, projétil relida, camuflagem saneada.
+- Item: submit allowlist/campo-alvo, guard construir,
+  picker dedupe/sem acento/Enter.
+- Derivados: outro inválido 0, boolean estrito, forjado não
+  derruba prepare, breakdown invocação/marionete.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37733/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.34 — caça contínua a erros, ondas 125–127 (local, não publicado)
+
+- Sensores: Kai não lança, sintético uuid, genjutsu saneado,
+  hidden estrito, alcance resincroniza.
+- HUD: toggle chave estável, carta corrida geração,
+  Desequipar nomeado, modo nome no erro.
+- Automação: Senjutsu nivelMax=nivel, pré-req texto no
+  descritor, custo fonte única, validador furos. 642/354.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37734/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.35 — caça contínua a erros, ondas 128–130 (local, não publicado)
+
+- Meta: restrito/aptidão consome, rollback delta, âncora uuid.
+- Ficha: faixa schema no submit, construção só Editar,
+  aba marionete, title nome longo.
+- i18n: plural sem (s), localize chave existente, erro
+  próximo passo, Chakra termo. 443/443.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37735/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.36 — caça contínua a erros, ondas 131–133 (local, não publicado)
+
+- Combate: crítico exige acerto, defesa boolean estrito,
+  Sangrando serializado, morto não estabiliza/ticka.
+- Performance: arma indexada, filas liberam ator, picker cache.
+- Segurança: hasOwn lookup (constructor não ativa Hachimon),
+  payload strip profundo, XSS notificação.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37736/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.37 — caça contínua a erros, ondas 134–136 (local, não publicado)
+
+- Hooks: renderChat fila pré-ready, ready isolado, canvas/delete.
+- A11y: halo foco, alvo 32, identidade empilha estreito,
+  prévia rolável, aria-controls/labelledby HUD.
+- Dados: constructor/__proto__ não derruba migrate, DAG linear,
+  id gigante limpa.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37737/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.38 — caça contínua a erros, ondas 137–139 (local, não publicado)
+
+- Economia: catch relê pousado, cartão transacaoId.
+- Compêndio: manifesto/pack/zip-slip, build gated LevelDB.
+  469/28 aura 38.
+- Turno: Shunjutsu repergunta, rodada teto, cena reset login,
+  combatente apagado não ticka.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37738/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.39 — caça contínua a erros, ondas 140–142 (local, não publicado)
+
+- Poderes: PK estado, Hachimon espera/nível clamp, meta fila.
+- Chat: claim futuro anterior, grupo sintético uuid.
+- Criação: efeito desconhecido paga PP, EXP/NC estrito,
+  pré-req manual, resumo fallback tabela.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37739/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.40 — caça contínua a erros, ondas 143–145 (local, não publicado)
+
+- Ataque/defesa 2: erro crítico dos dois refaz, teste oposto
+  estrito, margem de crítico forjada saneada (13–17), modo
+  desligado não bonifica nem consome, projétil/camuflagem/
+  adjacência/defesa aliada saneados contra forja.
+- Itens/equipamentos 2: subtipo e categoria efetiva por id
+  (LB p. 137–139), tipoUsoItem sem inventar uso, ficha de arma
+  canonizada, submit por subtipo, número forjado não coage,
+  crítico legado limpo no migrate (2d8 = 2–16, LB p. 129).
+- Derivados 2: container/campo forjado não derruba
+  prepareDerivedData, booleano cru não vira 1, tamanho
+  marionete/invocação canônico, NC piso 1, condições saneadas.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37740/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.73 — caça contínua a erros, ondas 243–244 finais (local, não publicado)
+
+- Ricardo mandou parar em 2026-12-20: item em curso fechado,
+  última checagem completa, nada novo iniciado.
+- Onda 242 chat: interrompida por alerta de segurança na
+  chamada, sem edição — registrada como não feita.
+- Hooks 8: token novo sem sentidos (sem createToken), grupo
+  de botões do chat matando os seguintes. 4/9 → 9/9.
+- Criação 7: fronteiras lendo campo cru/repetido lançando
+  ou cunhando benefício. 0/11 → 11/11.
+- Integração snapshot
+  snapshots-caca/sistema-v37772-antes-integracao243-244-final.tgz;
+  suíte pré-bump 250/250, asserts 3.77.73, parse 21/21,
+  descritores 642/354/288, lang 443/443, automacao 209.988,
+  compêndio 469/28 0 divergência, 1.8.10 só URL v3.77.73.
+  Suíte final 250/250. Pacote `release-v37773/`.
+  TODO ao vivo/dois clientes, anti-forja, aura 38, perguntas
+  abertas e onda 242 no REGISTRO-CACA-ERROS.md.
+
+## v3.77.72 — caça contínua a erros, ondas 239–241 (local, não publicado)
+
+- Ataque 8: múltiplo/preparo/dano/projéteis forjados,
+  Yamata/postura/tamanho por nome, ajuste grau 0,5.
+  1/38 → 39/39.
+- Automação 7: texto descritor forjado cru, validador cego,
+  fórmula custo bilionária. automacao 209.988 bytes.
+  3/8 → 8/8.
+- Diálogos 7: prévia×salvar cadeia evolução divergindo em
+  ciclo, DialogV2 lançando escapando. 5/12 → 12/12.
+- Integração snapshot
+  snapshots-caca/sistema-v37771-antes-integracao239-241.tgz;
+  pré-bump 246/248, asserts superados 227/64 (onda 239).
+  Asserts 3.77.72, parse 21/21, descritores 642/354/288,
+  lang 443/443, compêndio 469/28 0 divergência, 1.8.10 só
+  URL v3.77.72. Suíte 248/248. Pacote `release-v37772/`.
+  TODO ao vivo/dois clientes, anti-forja, aura 38, perguntas.
+
+## v3.77.71 — caça contínua a erros, ondas 236–238 (local, não publicado)
+
+- Turno/combate 8: Diligente/Esquiva casando irmão sintético,
+  sufocamento sem faixa, Fintado bloqueando ancoragem,
+  iniciativa em token de irmão/outra cena. 8/19 → 19/19.
+- Item 6: selects fechados restantes afirmando forjado,
+  custo cru, nível NaN/fracionário, abrir invocação alheia,
+  nivelComprado sem faixa, templates/CSS texto longo.
+  12/66 → 66/66, prévia onda237.
+- Config/registro 6: migração carimbando sem aplicar,
+  desfazer cunhando absorção, condições/payload/listeners/
+  getters hostis. 0/21 → 21/21.
+- Integração: snapshot
+  snapshots-caca/sistema-v37770-antes-integracao236-238.tgz;
+  suíte pré-bump 241/245 → asserts superados 237/238 +
+  CSS sombreado removido. Asserts 3.77.71, parse 21/21,
+  descritores 642/354/288, lang 443/443, compêndio 469/28
+  0 divergência, 1.8.10 só URL tag v3.77.71.
+  Suíte 245/245. Pacote `release-v37771/`.
+  TODO: ao vivo/dois clientes, anti-forja, aura 38, perguntas.
+
+## v3.77.70 — caça contínua a erros, ondas 233–235 (local, não publicado)
+
+- Poderes/modos 7: escrita que resolve sem aplicar cobrava
+  sem entregar/entregava sem cobrar/consumia 1×/cena sem
+  benefício; custo/saldo via `Number()` coagiam. Relida com
+  rollback nos pontos centrais. 7/37 → 37/37.
+- Ficha 7: equipamento órfão invisível, meter Infinity,
+  submit vazio gravando, EXP/NC/picker forjados, economia
+  sem teto/preço negativo, vínculo stale, combobox de clã
+  apagando clã no Enter, habilidade string concatenando.
+  Sem mudança visual. 3/26 → 27/27.
+- Dados/migração 7: containers não-planos restantes,
+  resumo/legado gigante sem teto, categoria legada só
+  espaços, natureza por trait com caixa/espaço, `todo` de
+  jutsu manual sumindo. 14/32 → 32/32.
+- Integração: snapshot
+  snapshots-caca/sistema-v37769-antes-integracao233-235.tgz;
+  isolados na suíte; mock da onda 81 atualizado p/ relida
+  da onda 230. Suíte pré-bump 242/242; asserts 3.77.70.
+  automacao.mjs 209.766 bytes; parse 21/21; descritores
+  642/354/288; lang 443/443; compêndio 469/28, 0
+  divergência, 1.8.10 inalterado (só URL tag v3.77.70).
+  Suíte 242/242. Pacote `release-v37770/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.69 — caça contínua a erros, ondas 230–232 (local, não publicado)
+
+- Economia/clones/invocação 6: gravação/cartão que resolve
+  sem aplicar era sucesso — olfato vazava/cobrava sem
+  entregar, invocação paga sem ficha ou duplicada, clone
+  grátis por pagamento parcial, compra/venda/recompensa sem
+  registro, rollback cunhando ryos sobre saldo negativo.
+  `documents.mjs`. 0/18 → 18/18.
+- HUD/fluxo 7: poderes agrupados por nome exibido fundiam
+  homônimos; flag de apresentação sem teto; padrões/dataset/
+  macro hostis; estado/DOM desconhecido e getters hostis
+  degradavam o fichário. Sem mudança visual/CSS.
+  6/53 → 53/53.
+- Sensores/genjutsu/Kai 5: variante legada/chakra fracionário/
+  anulados em string; genjutsu com `Number()` cunhando custo/
+  dif, Kai com atributo forjado, card afirmando remoção sem
+  remover, vínculo fantasma. 2/16 → 16/16.
+- Integração: snapshot
+  snapshots-caca/sistema-v37768-antes-integracao230-232.tgz;
+  isolados 18/18, 53/53, 16/16 na suíte; 1 assert superado
+  em test-onda216-hud (data-origem por id, onda 231).
+  Suíte pré-bump 239/239; pós-bump asserts de versão
+  3.77.69. automacao.mjs 209.766 bytes; parse 21/21;
+  descritores 642/354/288; lang 443/443; compêndio 469
+  entradas/28 packs, 0 divergência LevelDB × .db, 1.8.10
+  inalterado (só URL tag v3.77.69). Suíte 239/239. Pacote
+  `release-v37769/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.68 — caça contínua a erros, ondas 227–229 (local, não publicado)
+
+- Chat/transações 7: desfazer uso assistido com atual/max
+  forjado concatenava/overhealava/NaN; Réplica nunca ofertava
+  com usos de cena ausentes; dispensar invocação, re-rolagens
+  e grau fracionário saneados; completude do grupo com irmão
+  sintético. `documents.mjs`. 7/29 → 30/30.
+- Hooks/main 7: leituras fora do isolamento derrubavam evento
+  ou perdiam passo seguinte em init/setup/preCreate/legado/
+  migração/combate/chat. Só `main.mjs`. 4/19 → 19/19.
+- Criação/evolução 6: getter que lança nos puros de criação/
+  evolução/PP derrubava a conta e o item bom ao lado; leitura
+  segura uma vez na fronteira. Só trechos de `config.mjs`.
+  1/15 → 15/15.
+- Integração autorizada por Ricardo em 2026-12-20: snapshot
+  snapshots-caca/sistema-v37767-antes-integracao227-229.tgz;
+  isolados 30/30, 19/19, 15/15 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 235/236: 1 assert
+  superado em test-onda92-ataque (fonte do teto de grau,
+  onda 227) atualizado — nada mascarado. Pós-bump asserts de
+  versão atualizados para 3.77.68. automacao.mjs 209.766
+  bytes; parse 21/21; descritores 642/354/288; lang 443/443;
+  validador compêndio 469 entradas/28 packs, 0 divergência
+  LevelDB × .db. Compêndio 1.8.10 inalterado (só URL de
+  download tag v3.77.68). Suíte 236/236. Pacote
+  `release-v37768/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas registradas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.67 — caça contínua a erros, ondas 224–226 (local, não publicado)
+
+- Ataque/defesa 7: manobra especial desconhecida virava
+  Empurrar; preparo/atk/def forjados nos resultados do fluxo
+  quebravam ou viravam `[object Object]`/NaN; dados de
+  confronto em string cunhavam crítico; grupo com
+  prompts/comp/fluxoBase sem forma quebrava/consumia; defesa
+  de aliado desconhecida e Usar Arma via `armaId` sem nome
+  imprimiam lixo/`"null"`; Réplica com `acertou` `"false"`
+  ofertava. `documents.mjs`. 2/15 → 15/15. Adjacentes
+  179/194/209/212 verdes.
+- Automação/descritores 6: catálogos de `automacao.mjs` só
+  congelavam raso — 2832 nós mutáveis e Maps de índice
+  exportados envenenavam `descritorPor*` na sessão; id objeto
+  cunhava por coerção de chave ou lançava. Só
+  `automacao.mjs` (209.841 → 209.766 bytes). 3/12 → 12/12.
+  Adjacentes 175/195/210 verdes. Residual:
+  `Map.prototype.set.call` ainda contorna — registrado, não
+  decidido.
+- Diálogos de poder/uso 6: elegibilidade/opções mudando com o
+  diálogo aberto descartavam em silêncio ao salvar; agora
+  salvar aborta sem gravar e avisa para reabrir (padrão
+  157/181). `dialogo-poder.mjs`; `dialogo-uso-poder.mjs`
+  intocado. 6/10 → 10/10. Adjacentes 196/204/211 verdes.
+- Integração: snapshot
+  snapshots-caca/sistema-v37766-antes-integracao224-226.tgz
+  (árvore de trabalho + tools/testar-tudo.mjs, sem .git);
+  isolados 15/15, 12/12, 10/10 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 232/233: 1 assert
+  superado em test-onda181-dialogos (elegível recalculado
+  salvando o resto → aborta + avisa, onda 226) atualizado com
+  comentário "Superado onda 226" — nada mascarado, nenhum
+  achado real novo surgiu na integração. Pós-bump só asserts
+  superseded de versão (47 arquivos, comentário "superado
+  ondas 224-226") + esta seção do README. Timing onda 132:
+  99,8 ms/2000 (teto 150); automacao.mjs 209.766 bytes
+  (ratchet 210.000, margem 234). Parse 21/21, descritores
+  642/354/288, lang 443/443, validador compêndio 469
+  entradas/28 packs, aura 38, 0 divergência LevelDB × .db,
+  packs intactos. Compêndio 1.8.10 inalterado (só URL de
+  download tag v3.77.67). Suíte 233/233. Pacote
+  `release-v37767/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas registradas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.66 — caça contínua a erros, ondas 221–223 (local, não publicado)
+
+- Turno 7: Shunjutsu com `manutencoes` não-array lançava e
+  turno grátis; removido/morto dentro da etapa de efeito;
+  ancorar pendentes de removido; `aplicarCondicao` com nota
+  nova; `gravarEstado` fingia sucesso em campo inválido.
+  `documents.mjs` + estado. 3/15 → 15/15. Adjacentes
+  173/191/206 verdes.
+- Item 6: enum com caixa/acento deixava select vazio; arma
+  especial sem alcance; referência de catálogo ausente/
+  desconhecida; ferramenta sem fonte; catálogo calculado
+  nunca exibido (notas/destreza/alcance); `system` não-objeto
+  quebrava; CSS 320px cortava rótulos. `item-sheet`/
+  `arma.hbs`/CSS, screenshot
+  previa-onda222-item-estreito-20261220-131154.png.
+  6/31 → 31/31. Adjacentes 192/207 + 105/123/144/162 verdes.
+- Config/registro 5: penalidade de alcance via `Number`;
+  dificuldade de selos/samurai com flag `false` ligando;
+  cartões de chat com `String` cru; `item.name` Symbol via
+  `nomeSeguro`; `coletarAtoresMigracao` com getter via
+  `ler()`; getters puros no registro. `config.mjs` +
+  `registro.mjs`. 1/17 → 17/17. Adjacentes 193/199/208/214
+  verdes. Residual: `penalidadesCondicaoAtaqueTeste` com
+  opts null/Symbol — registrado, não decidido.
+- Integração: snapshot
+  snapshots-caca/sistema-v37765-antes-integracao221-223.tgz
+  (árvore de trabalho + tools/testar-tudo.mjs, sem .git);
+  isolados 15/15, 31/31, 17/17 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 230/230 — nenhum
+  assert superado e nenhum achado real novo surgiu na
+  integração. Pós-bump só asserts superseded de versão
+  (47 arquivos, comentário "superado ondas 221-223") +
+  esta seção do README. Timing onda 132: 90,7 ms/2000 (teto
+  150); automacao.mjs 209.841 bytes (ratchet 210.000, margem
+  159). Parse 21/21, descritores 642/354/288, lang 443/443,
+  validador compêndio 469 entradas/28 packs, aura 38,
+  0 divergência LevelDB × .db, packs intactos. Compêndio
+  1.8.10 inalterado (só URL de download tag v3.77.66).
+  Suíte 230/230. Pacote `release-v37766/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas registradas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.65 — caça contínua a erros, ondas 218–220 (local, não publicado)
+
+- Poderes/modos 6: Hachimon desligado por flag (`ativo` ≠ true)
+  ainda valia em bônus/Pesado/fechar/reabrir; `Number` cunhava
+  portão/turnos de bool/array/hex; meta lixo armada; Ataque
+  Múltiplo com golpes forjado; PK com saldo forjado voava grátis
+  (NaN); Senninka acima de 100%. `documents.mjs` + planos.
+  12/51 → 51/51. Adjacentes 188/203 + 119/140/167/179 verdes.
+  Residual: meta sem aptidão (flag) — registrado, não decidido.
+- Ficha 6: combobox de clã com id duplicado e filtro `hidden`;
+  barra NaN%; kuchiyose com quantidade acima do teto; string
+  concatenando ryos/comp; dado importado derrubando aba; busca
+  escondendo botão Jogar. `actor-sheet`/header/CSS, sem
+  screenshot (sem Chromium). 5/17 → 17/17. Adjacentes 189/204
+  verdes. Residuais: título das restritas, hijutsu com nome `|`.
+- Dados/migração 6: vírgula decimal apagava valor; sociais e
+  absorção não-planos; `escolhasPoder` aceitando classe/Date/Map;
+  array esparso gigante travava o resumo. `data/actor`, enums,
+  `data/item`. 11/21 → 21/21. Adjacentes 180/190/205 verdes.
+  Residual: getter que lança em `migrateData`.
+- Integração: snapshot
+  snapshots-caca/sistema-v37764-antes-integracao218-220.tgz;
+  isolados 51/51, 17/17, 21/21 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 226/227: 2 asserts
+  superados em test-caca-erros (dispositivos via
+  `dispositivosSeguros`, onda 219; turnos do Hachimon via
+  `inteiroGravado`, onda 218) — atualizados com comentário
+  "Superado onda 218/219", nada mascarado, nenhum achado real
+  novo surgiu na integração. Pós-bump só asserts superseded de
+  versão (47 arquivos, comentário "superado ondas 218-220") +
+  esta seção do README. Timing onda 132: 89,6 ms/2000 (teto
+  150); automacao.mjs 209.841 bytes (ratchet 210.000, margem
+  159). Parse 21/21, descritores 642/354/288, lang 443/443,
+  validador compêndio 469 entradas/28 packs, aura 38,
+  0 divergência LevelDB × .db, packs intactos. Compêndio
+  1.8.10 inalterado (só URL de download tag v3.77.65).
+  Suíte 227/227. Pacote `release-v37765/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas registradas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.64 — caça contínua a erros, ondas 215–217 (local, não publicado)
+
+- Economia/clones 5: desfazer clones com trava ocupada
+  reembolsava com clones vivos; alvos não-array lançava e
+  self pendente eterno; clone retomado fora do registro e
+  token retry p/ vítima; compra/item/token que pousou e
+  lançou duplicava ou saía grátis; claim desfeito não
+  fechava o cartão no retry. Só `documents.mjs`.
+  0/15 → 16/16. Adjacentes 176/185/200 verdes.
+- HUD 6: `details` identificados pelo texto com contagem
+  fechavam/transferiam ao mudar a contagem ou remover
+  poder anterior — agora `data-origem`/`data-poder-id`
+  emitidos e lidos; `hudPadroes` não re-renderizava
+  Manobras (select stale). `combat-hud.mjs`, `fluxo-uso.mjs`,
+  `poderes.hbs`. 4/10 → 10/10. Adjacentes 174/186/201/76
+  verdes; onda 73 superada (hudPadroes 3 → 4 partes).
+- Sensores 5: vírgula decimal pt-BR rejeitada; herança de
+  protótipo cunhava posse/modos/ctx/alvo/elemento/opts
+  (own-only); getter que lança agora fail-closed; sentidos
+  em `Set` aceitos na camuflagem. Só `sensores.mjs`.
+  1/12 → 12/12. Adjacentes 172/187/202 verdes.
+- Integração: snapshot
+  snapshots-caca/sistema-v37763-antes-integracao215-217.tgz;
+  isolados 16/16, 10/10, 12/12 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 222/224: 2 asserts
+  superados pela onda 215 (janela de texto do claim de
+  dispensa em test-caca-erros; mock de dispensa sem
+  `ok:true` em test-onda101-chat) + onda 73 (hudPadroes
+  3 → 4, onda 216) — atualizados com comentário
+  "Superado onda 215/216", nada mascarado, nenhum achado
+  real novo surgiu na integração. Pós-bump só asserts
+  superseded de versão (47 arquivos, comentário
+  "superado ondas 215-217") + esta seção do README.
+  Timing onda 132: 115,1 ms/2000 (teto 150);
+  automacao.mjs 209.841 bytes (ratchet 210.000, margem 159).
+  Parse 21/21, descritores 642/354/288, lang 443/443,
+  validador compêndio 469 entradas/28 packs, aura 38,
+  0 divergência LevelDB × .db, packs intactos. Compêndio
+  1.8.10 inalterado (só URL de download tag v3.77.64).
+  Suíte 224/224. Pacote `release-v37764/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas registradas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.63 — caça contínua a erros, ondas 212–214 (local, não publicado)
+
+- Chat/transações 6: query de fechar anunciado divergente da
+  relação não fecha; snapshot bruto float/string não quebra a
+  nota; Duro de Matar com teto de recurso forjado saneado;
+  desfazer com atual/max forjados não zera nem overheal; poda
+  de claim com chave com ponto sem deleção aninhada. Só
+  `documents.mjs`. 6/17 → 17/17. Adjacentes 161/182/197/209
+  verdes.
+- Hooks/main 6: `CONFIG` congelado no init, dataset que lança,
+  getters de setup/API e de preCreate, `CombatHud.instance`,
+  `combats` que lança e legado/migração sem rejeição solta não
+  derrubam o hook. `main.mjs`; lang inalterada (443/443).
+  3/24 → 24/24. Adjacentes 148/184/198 verdes. Residual:
+  `coletarAtoresMigracao` com `name` que lança — registrado,
+  não mexido sozinho.
+- Criação 5: evoluir com tier antes do limiar não vira tier 2
+  sem pendência de slot; `evolucoesInvalidas` avisa (LB p. 94).
+  Só `config.mjs`. 4/8 → 8/8. Adjacentes 183/199/208 verdes.
+- Integração: snapshot
+  snapshots-caca/sistema-v37762-antes-integracao212-214.tgz;
+  isolados 17/17, 24/24, 8/8 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 219/221: 2 asserts
+  superados pela onda 213 (delegação validar/resumoCriacao
+  ganhou try/catch em test-v3130-onda4; nome da duplicata via
+  `lerSeguro`/`escaparHtml(nomeItem)` em test-onda113) —
+  atualizados com comentário "Superado onda 213", nada
+  mascarado, nenhum achado real novo surgiu na integração.
+  Pós-bump só asserts superseded de versão (47 arquivos,
+  comentário "superado ondas 212-214") + esta seção do README.
+  Timing onda 132: 91,0 ms/2000 (teto 150);
+  automacao.mjs 209.841 bytes (ratchet 210.000, margem 159).
+  Parse 21/21, descritores 642/354/288, lang 443/443,
+  validador compêndio 469 entradas/28 packs, aura 38,
+  0 divergência LevelDB × .db, packs intactos. Compêndio
+  1.8.10 inalterado (só URL de download tag v3.77.63).
+  Suíte 221/221. Pacote `release-v37763/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas registradas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.62 — caça contínua a erros, ondas 209–211 (local, não publicado)
+
+- Ataque 5: dificuldade/distância lixo não vira Dif 0 nem erro
+  automático; prompt de grupo forjado não quebra; escolha de
+  defesa desconhecida não dá dano ao atacante; defensor sem
+  forma não quebra; Barreira Esp 9999/dureza 5003 com teto
+  99; usos da Réplica forjados não resetam o limite
+  (`usosCenaSeguro`); Duro de Matar com `usadoHoje` "false"/
+  absorção array saneado; `critico`/`erroCritico` "false" não
+  cunham. Só `documents.mjs`. 6/20 → 20/20. Adjacentes
+  160/179/194/197 verdes.
+- Automação 5: `desfazerDelta` com efeito real e
+  `_deltasEfeito` pré-existente/clamp; payload Symbol no
+  clonar com fallback; `matrizCobertura` proto/Symbol;
+  `classificarHud` Symbol. Só `automacao.mjs`
+  (209.852 → 209.841 bytes). 6/16 → 17/17. Adjacentes
+  163/175/195 verdes.
+- Diálogos 5: hijutsu Nv 0 não grava efeito; padrão inválido
+  cai no mínimo, não no máximo; falha síncrona de escrita sem
+  rejeição solta. `dialogo-poder`/`dialogo-uso-poder`.
+  10/20 → 20/20. Adjacentes 181/196/204 verdes. Concern:
+  regex decimal duplicada em 3 lugares — registrado, não
+  mexido sozinho.
+- Integração: snapshot
+  snapshots-caca/sistema-v37761-antes-integracao209-211.tgz;
+  isolados 20/20, 17/17, 20/20 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 216/218: 2 asserts
+  superados pela onda 209 (piso inline da Réplica →
+  `usosCenaSeguro`, em test-onda79-seguranca e
+  test-caca-erros) atualizados com comentário "Superado onda
+  209" — nada mascarado, nenhum achado real novo surgiu na
+  integração. Pós-bump só asserts superseded de versão
+  (47 arquivos, comentário "superado ondas 209-211").
+  Timing onda 132: 103,9 ms/2000 (teto 150);
+  automacao.mjs 209.841 bytes (ratchet 210.000, margem 159).
+  Parse 21/21, descritores 642/354/288, lang 443/443,
+  validador compêndio 469 entradas/28 packs, aura 38,
+  0 divergência LevelDB × .db, packs intactos. Compêndio
+  1.8.10 inalterado (só URL de download tag v3.77.62).
+  Suíte 218/218. Pacote `release-v37762/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas registradas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.61 — caça contínua a erros, ondas 206–208 (local, não publicado)
+
+- Turno/combate 6: subetapa forjada por tipo cunhava/travava;
+  Hachimon sem bônus lançava; `marcarCondicao` ressuscitava flag
+  expirada; Shunjutsu trocado cobrava de novo; combatente
+  removido do tracker durante as etapas ainda tickava;
+  removido/morto durante a cobrança ainda pagava. Só
+  `documents.mjs` + `estado-combate`. 0/10 → 10/10.
+  Adjacentes 155/173/191 verdes.
+- Item/equipamentos 5: arma manual especial/classe de catálogo;
+  dano fórmula/especial/negativo saneado; crítico invertido;
+  preço 0 não afirma grátis; armadura categoria/requisitos
+  nunca exibidos agora exibem; "1 itens" do compêndio sem
+  ruído; catálogo desconhecido duplicado; inputs com max e
+  aria; CSS overflow. `item-sheet`/templates/css, screenshot
+  previa-onda207-item-20261220-123042.png. 10/40 → 41/41.
+  Adjacentes 162/192 + 105/123/144 verdes. Residual: inputs
+  preço/comp/absorção sem fallback de catálogo — decisão de
+  desenho, não decidida sozinho.
+- Config/registro 4: dificuldade concatenava; flag false
+  ligava; Bijuu nível cru; flanqueadores lançava; registro
+  handler duplicado fantasma, `tetoAura` Symbol/ratchet,
+  `planoMigracoes` método Symbol, `reivindicarTransacao`
+  forjado, `ligarUmaVez` lançava pós-ligar,
+  `conferirAutorCard` primitivo dono, payload Symbol/BigInt.
+  Só `config.mjs` + `registro.mjs`. 0/19 → 19/19. Adjacentes
+  164/193/199 + 169/113/133 verdes. Residuais 198/199 não
+  mexidos.
+- Integração: snapshot
+  snapshots-caca/sistema-v37760-antes-integracao206-208.tgz;
+  isolados 10/10, 41/41, 19/19 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 213/215: achado real
+  novo — CSS da onda 207 duplicava `overflow-wrap:anywhere`
+  em `.item-subtitulo` (sombra idêntica, ondas 96/132);
+  declaração removida (regra agrupada já cobre) e assert da
+  207 atualizado com comentário "Superado integração 206-208"
+  — nada mascarado. Pós-bump só asserts superseded de versão
+  (47 arquivos, comentário "superado ondas 206-208").
+  Timing onda 132: ~90–103 ms/2000 (teto 150);
+  automacao.mjs 209.852 bytes (ratchet 210.000). Parse 21/21,
+  descritores 642/354/288, lang 443/443, validador compêndio
+  469 entradas/28 packs, aura 38, 0 divergência LevelDB × .db,
+  packs intactos. Compêndio 1.8.10 inalterado (só URL de
+  download tag v3.77.61). Suíte 215/215. Pacote
+  `release-v37761/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas registradas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.60 — caça contínua a erros, ondas 203–205 (local, não publicado)
+
+- Poderes/modos 5: pedido presente inválido não cai p/ padrão
+  pago — Chou inválido cobrava verde, Hachimon nível inválido
+  abria portão, Juuinka estágio inválido; bônus Senjutsu com
+  saldo acima do max saneado no gasto; meta Domínios
+  incompatíveis ambos na flag via `_metaAtivasValidas`. Só
+  `documents.mjs` (planos inalterado). 7/24 → 24/24.
+  Adjacentes 167/188 verdes.
+- Ficha 5: botões Yin/Yang mortos (regressão da guarda da onda
+  189); PdM legado mostra opção atual; transitórios stale
+  kuchiyose/kugutsu saneados; busca no Jogar não conta seção
+  escondida; meter aria max<min corrigido; setas nas abas com
+  roving tabindex. Só `actor-sheet.mjs` + `header.hbs`.
+  2/16 → 16/16. Adjacentes 177/189 verdes.
+- Dados/migração 5: derivado não aceita container
+  Map/Date/Set/classe (Vitalidade em Map lia "morto");
+  truncamento não parte par surrogate (`cortarTexto`); legado
+  não preserva `identidade.constructor.prototype`. Só
+  `data/actor.mjs` + `data/enums.mjs` (item intacto).
+  8/19 → 20/20. Adjacentes 170/180/190 verdes.
+- Integração: snapshot
+  snapshots-caca/sistema-v37759-antes-integracao203-205.tgz;
+  isolados 24/24, 16/16, 20/20 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 211/212: 1 assert
+  superado pela onda 203 (test-caca-erros Hachimon clamp →
+  recusa sem cobrar) atualizado com comentário "Superado onda
+  203" — nada mascarado. Pós-bump só asserts superseded de
+  versão (47 arquivos, comentário "superado ondas 203-205").
+  Timing onda 132: 99,6 ms/2000 (teto 150); automacao.mjs
+  209.852 bytes (ratchet 210.000). Parse 21/21, descritores
+  642/354/288, lang 443/443, validador compêndio 469
+  entradas/28 packs, aura 38, 0 divergência LevelDB × .db,
+  packs intactos. Compêndio 1.8.10 inalterado (só URL de
+  download tag v3.77.60). Suíte 212/212. Pacote
+  `release-v37760/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas registradas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.59 — caça contínua a erros, ondas 200–202 (local, não publicado)
+
+- Economia/clones 4: órfão de clone não apaga ator/token
+  alheios; dispensa com token forjado não apaga token alheio
+  nem credita kage; pendente pago "false" não clona grátis,
+  sem id/duplicados saneados; dispensa com update final
+  pousado que lança não quebra; desfazer não marca cartão
+  com claim não fechado; motivo Symbol saneado. Só
+  `documents.mjs`. 0/9 → 9/9. Adjacentes 150/176/185 verdes.
+  Residuais: pendente legado sem id recusado; token sem
+  actorId pendente.
+- HUD 5: seletor de transitórios `input[data-]` (atributo
+  exato) não capturava campos de contexto `data-*` — resetavam
+  a cada render; agora `input, select, textarea` (hidden e
+  nível usado fora). Macro Modo Chou captura `data-modo-chou`
+  (nível escolhido não cai no padrão). Só `combat-hud.mjs`.
+  8/10 → 10/10. Adjacentes 168/174/186 verdes.
+- Sensores 4: identidade caixa/espaço consistente
+  (sentido/estado); `desligadoPor` bloqueia e ignora
+  camuflagem; elevação/alcance string decimal provam;
+  statuses/sentidosAnulados string única desligam (sem
+  fail-open). Só `sensores.mjs`. 1/9 → 9/9. Adjacentes
+  146/172/187 verdes.
+- Integração: snapshot
+  snapshots-caca/sistema-v37758-antes-integracao200-202.tgz;
+  isolados 9/9, 10/10, 9/9 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 207/209: 2 asserts
+  superados pela onda 202 (onda86 sentidosAnulados string
+  desliga; onda125 elevação string prova) atualizados com
+  comentário "Superado onda 202" — nada mascarado.
+  Pós-bump só asserts superseded de versão (47 arquivos).
+  Timing onda 132: 93,0 ms/2000 (teto 150); automacao.mjs
+  209.852 bytes (ratchet 210.000). Parse 21/21, descritores
+  642/354/288, lang 443/443, validador compêndio 469
+  entradas/28 packs, aura 38, 0 divergência LevelDB × .db,
+  packs intactos. Compêndio 1.8.10 inalterado (só URL de
+  download tag v3.77.59). Suíte 209/209. Pacote
+  `release-v37759/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas registradas no REGISTRO-CACA-ERROS.md.
+
+## v3.77.58 — caça contínua a erros, ondas 197–199 (local, não publicado)
+
+- Chat 5: Query fechar não grava `claimEm`/`estadoAnterior`
+  forjados do requisitante; progresso do grupo via Query só
+  aceita dados inteiro (string "16" não cunha crítico);
+  cartão de resultado de autor terceiro não marca alvo
+  resolvido e prompt novo carrega `grupoAreaId`/chave p/
+  retry não repostar; completude com `defensorUuids`
+  parcial/vazio não prende o grupo; desfazer confere nota
+  com nome com quebra de linha e snapshot com Absorção
+  impossível p/ a nota recusa. 21/21.
+- Hooks/main 5: getter que lança em leitura escalar/fora do
+  passo não derruba o evento nem perde a limpeza
+  (`lerSeguro`: snapshotCombate, combats.get, actor/id/uuid,
+  changes de updateActor, coleções preCreate, `_canDetect`,
+  atalho/hotbarDrop, aviso Nova cena/migração). Só
+  `main.mjs` + paridade lang. 32/32. Residual:
+  `coletarAtoresMigracao`.
+- Criação 4: `avisosEscolhasPoderes` honra `escolhasPoder`
+  por nível/tier (evolução consome slot; sem falso
+  pendente, excedente/desconhecido avisa); nome/id/valor
+  Symbol não lança; pré-requisito "ou" autorreferente/
+  profundo não estoura a pilha; tabelas de evolução/PP
+  exportadas congeladas. Só `config.mjs`. 8/8. Residual:
+  `item.name` cru em avisos.
+- Integração: snapshot
+  snapshots-caca/sistema-v37757-antes-integracao197-199.tgz;
+  isolados 21/21, 32/32, 8/8 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 206/206; pós-bump
+  só asserts superseded de versão (47 arquivos). Timing
+  80,5 ms; automacao.mjs 209.852 bytes. Parse 21/21,
+  descritores 642/354/288, lang 443/443, validador
+  compêndio 469 entradas/28 packs, aura 38, 0 divergência
+  LevelDB × .db, packs intactos. Compêndio 1.8.10
+  inalterado (packs não tocados; só URL de download tag
+  v3.77.58). Suíte 206/206. Pacote `release-v37758/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas (coletarAtoresMigracao; item.name cru;
+  demais registradas no REGISTRO-CACA-ERROS.md).
+
+## v3.77.57 — caça contínua a erros, ondas 194–196 (local, não publicado)
+
+- Ataque 4: dano base forjado não concatena nem cunha (teto
+  999); habilidade lm/esq/array não cunha precisão; preparo
+  categoria/poder/arma/nota só string, opts null saneado;
+  letal "false", ajusteGrau "3" e preparoFixo fora da
+  whitelist não cunham; grupo sem id não prende o anúncio,
+  semDefesa fantasma e aliado por uuid saneados;
+  ataqueRolado sem forma não pula consumo nem cunha crítico;
+  card HTML/flags escapados, re-rolagem sem teto 200
+  indevido. `documents.mjs`. 40/40. Adjacentes
+  143/160/179/182 verdes. Residual: preparoFixo precisão
+  ≤60 na whitelist.
+- Automação 4: lookup por protótipo
+  (transicaoChat/descritorArea/trabalhoDuro) não cunha;
+  validarUmHijutsu função recusado; classificarHud não
+  polui Object.prototype; Symbol não lança em
+  validadores/payload/proposta; aplicarDelta não forja
+  _deltasAplicados. Só `automacao.mjs` (209.874 → 209.852
+  bytes). 3/18 → 18/18. Adjacentes 149/163/175 + 94/109
+  verdes. Residuais: desfazerDelta adicionar/remover
+  pré-existente, payload de proposta com Symbol no
+  structuredClone.
+- Diálogos 4: nível exibido = salvo (.5/1e1/2.9, leitura
+  única); res.nivel cru (undefined/HTML) não vaza; hijutsu
+  de 1 efeito com checkbox bool não limpa; prévia 2× não
+  diverge, aria-live. `dialogo-poder`/`dialogo-uso-poder`.
+  8/18 → 18/18. Adjacentes 157/181/189 verdes. Ressalva:
+  checkbox bool não verificado ao vivo. Abertos: meta/
+  autofoco vazios.
+- Integração: snapshot
+  snapshots-caca/sistema-v37756-antes-integracao194-196.tgz;
+  isolados 40/40, 18/18, 18/18 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 202/203: 1 assert de
+  texto superado pela onda 194 (ataqueRolado faixa 2–16 via
+  ataqueRoladoSeguro/inteiroCombate) atualizado com
+  comentário em test-caca-erros.mjs — nada mascarado,
+  nenhum achado real novo. Pós-bump só asserts superseded
+  de versão (47 arquivos, comentário "superado ondas
+  194-196"). Timing onda 132 isolado: 95,2 ms/2000 (teto
+  150 intacto; 195 ms sob carga da suíte não repetiu);
+  automacao.mjs 209.852/210.000 bytes (margem 148). Parse
+  de todos os módulos 21/21, descritores 642/354/288, lang
+  443/443 e validador compêndio 469 entradas/28 packs,
+  aura 38, 0 divergência LevelDB × .db, packs intactos.
+  Compêndio 1.8.10 inalterado (packs não tocados; só URL
+  de download tag v3.77.57). Suíte 203/203. Pacote
+  `release-v37757/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas (preparoFixo precisão ≤60; desfazerDelta
+  pré-existente e Symbol no structuredClone; meta/autofoco
+  vazios; demais registradas no REGISTRO-CACA-ERROS.md).
+
+## v3.77.56 — caça contínua a erros, ondas 191–193 (local, não publicado)
+
+- Turno/combate 4: `fintadoPara` irmão sintético não manda —
+  `actorId`/`uuid` mandam; Sangrando vigente ancorado eterno
+  preserva `expira`/`duration`; reaplicar vigente sem dado não
+  apaga beneficiário/origens/nível/genjutsu (`preservarFlag`);
+  sufocamento com AE expirado duplicado usa a fonte vigente;
+  Shunjutsu removido do tracker durante o diálogo não paga
+  (recheck). `documents.mjs`, `estado-combate` inalterado.
+  7/16 → 16/16. Adjacentes 139/155/158/173 verdes. Abertos:
+  Hachimon morto, fintado fora, sufocamento legado, restart.
+- Item 3: `equipada` "false" não é truthy; enum forjado de
+  categoria/tipoDano vira opção, categoria vazia não finge
+  Leve (opção vazia); arma de fogo: id de munição não herda,
+  catalogada usa crítico/tipo do catálogo, manual editável;
+  `itensPorComp` agora exibido; CSS sem overflow, flex-wrap.
+  `item-sheet.mjs` + `arma-fogo.hbs`/`ferramenta.hbs` + CSS.
+  Screenshot previa-onda192-item-20261220-115251.png.
+  5/22 → 22/22. Adjacentes 144/162/177 + 105/123 verdes.
+  Abertos: mochila, preço null, quantidade 0, container.
+- Config/registro 3: escolha array/objeto não cunha Perito/
+  Guerreiro/katana/proficiência/DanoExtra/espécie/origem/
+  ação; lançamentos com Symbol/123/opts null saneados; flag
+  "false" não liga falhaPolvora/automatico/Bloqueio/Corpo/
+  Mira/Fintar; combate [20]/0x14 via Number saneado.
+  `config.mjs` + `registro.mjs`. 0/16 → 16/16. Adjacentes
+  154/164/183 verdes. Abertos: pontosPoderPorNC, outro
+  Yin/Yang, ordem Expandido, clã 0 PP.
+- Integração: snapshot
+  snapshots-caca/sistema-v37755-antes-integracao191-193.tgz;
+  isolados 16/16, 22/22, 16/16 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 200/200; pós-bump só
+  asserts superseded de versão (46 arquivos, comentário
+  "superado ondas 191-193", nada mascarado, nenhum achado
+  real novo). Timing onda 132 isolado: 91,6 ms/2000
+  (teto 150 intacto); automacao.mjs 209.874/210.000 bytes
+  (margem 126, sem crescer). Parse de todos os módulos
+  21/21, descritores 642/354/288, lang 443/443 e validador
+  compêndio 469 entradas/28 packs, aura 38, 0 divergência
+  LevelDB × .db, packs intactos. Compêndio 1.8.10 inalterado
+  (packs não tocados; só URL de download tag v3.77.56).
+  Suíte 200/200. Pacote `release-v37756/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas (Hachimon/fintado/sufocamento/restart,
+  mochila/preço null/quantidade 0/container,
+  pontosPoderPorNC/Yin-Yang/Expandido/clã 0 PP).
+
+## v3.77.55 — caça contínua a erros, ondas 188–190 (local, não publicado)
+
+- Poderes/modos 4: Modo Chou com caixa/espaço diverso ou
+  `usadosCena` "false"/string não cobra menos nem cunha uso;
+  Modo Eremita com max bool/negativo/string, `carregado`
+  "false" e saldo bool/float saneados; Baika com tamanho com
+  espaço/indisponível não cobra o maior; meta Domínio, asas/
+  voo PK com "false" não ligam; Revitalização com PK/chakra
+  `true` não cunha recurso; bônus Senninka 99 limitado ao
+  `bonusMax`. `documents.mjs` + `automacao-planos.mjs`.
+  3/23 → 23/23. Adjacentes 140/167/179 + 75/95/119/128/35
+  verdes. Abertos: gate concentração Eremita, Hakken 2,
+  meta genérico, Emissário, expiração Senjutsu.
+- Ficha 5: Total de Ryos não fica branco ao trocar de aba;
+  busca não esconde meta/sentidos/seção sem linha, grupo nem
+  linha órfã; espécie de invocação legada ganha opção atual
+  (não apagável por submit); select forjado descarta só o
+  campo, não a edição inteira; dispatch stale de rolagem/
+  drop/marionete/meta e aba ativa sem painel com guardas.
+  `actor-sheet.mjs` + `aptidoes.hbs`/`kuchiyose.hbs`, CSS
+  intacto. 3/21 → 21/21. Adjacentes 151/162/177/181 verdes.
+  Abertos: densidade Principal, página, vazios, tri-state.
+- Dados/migração 4: campo array do schema em `Set` não some
+  no migrate (traits/efeitos/escolhas/dispositivos
+  convertidos); container Map/Date/classe não passa como
+  objeto plano (`ehObjetoPlano` por protótipo, descarte
+  registrado, `sistemaAtorVazio`/legado único); derivado
+  sobre array não some no JSON. Vitalidade inicial revertida
+  (onda 145 decide). `data/actor.mjs`/`enums.mjs`/`item.mjs`.
+  6/27 → 23/23. Adjacentes 136/145/170/180 + 68/77/91/111/
+  156/103/124 verdes. Abertos: id com espaço, congelado,
+  quantidade 0, container aninhado.
+- Integração: snapshot
+  snapshots-caca/sistema-v37754-antes-integracao188-190.tgz;
+  isolados 23/23, 21/21, 23/23 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 197/197, nenhum
+  superseded quebrado (nada mascarado, nenhum achado real
+  novo na integração). Timing onda 132 isolado: 108,4 ms/2000
+  (teto 150 intacto); automacao.mjs 209.874/210.000 bytes
+  (margem 126, sem crescer). Parse de todos os módulos
+  21/21, descritores 642/354/288, lang 443/443 e validador
+  compêndio 469 entradas/28 packs, aura 38, 0 divergência
+  LevelDB × .db, packs intactos. Compêndio 1.8.10 inalterado
+  (packs não tocados; só URL de download tag v3.77.55).
+  Suíte 197/197. Pacote `release-v37755/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas (Eremita/Hakken/meta/Emissário/Senjutsu,
+  densidade Principal/página/vazios/tri-state, id com
+  espaço/congelado/quantidade 0/container aninhado).
+
+## v3.77.54 — caça contínua a erros, ondas 185–187 (local, não publicado)
+
+- Economia/clones 3: venda acima do teto 999 desfaz só o
+  parcial creditado; compra com estoque negativo saneia p/ 0;
+  desfazer com delta float trunca. Dispensa de invocação cujo
+  cartão pousado lança não duplica (`transacaoId` +
+  `cardPousado`); dispensa/desfazer de clones com chakra/vit
+  string ("10"+5) não concatena mais (`inteiroGravado`);
+  pendência forjada tipo kage em clone genérico cai p/
+  `cloneDe.tipo`. `documents.mjs`. 0/9 → 9/9. Adjacentes
+  98/137/150/176 verdes.
+- HUD 5: título/aria da carta e aria/title da aba usam
+  `nomeCartaHud` localizado (antes nome cru em pt, divergindo
+  da placa em en); `aria-labelledby` do painel não fica stale
+  ao abrir Personagem › rolagens; prévia sem lixo de
+  subabas/+−/Descansar nem dica de hotbar no resumo; Recarga
+  Rápida (simular) espelha os guardas Saque Rápido/Usar
+  Pólvora do botão normal, com o mesmo motivo.
+  `combat-hud.mjs` + `armas-fogo.hbs`, CSS inalterado.
+  2/11 → 11/11. Adjacentes 152/168/173/174 verdes.
+- Sensores 3: camuflagem com `snsId` presente desconhecido/
+  não-string não cunha mais via duck (duck só sem `snsId`,
+  elemento objeto simples); `estado[id]` array/função não
+  liga sentido; Mente detecta marionete com caixa/espaço
+  diversa; variante/modo Kurama caixa/espaço não perdem o
+  sentido legítimo e `statuses`/`sentidosAnulados` em `Set`
+  desligam (Byakugan cego). Só `sensores.mjs`. 2/10 → 10/10.
+  Adjacentes 172/146/125 verdes.
+- Integração: snapshot
+  snapshots-caca/sistema-v37753-antes-integracao185-187.tgz;
+  isolados 9/9, 11/11, 10/10 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 194/194, nenhum
+  superseded quebrado (nada mascarado, nenhum achado real
+  novo na integração). Timing onda 132 isolado: 89,7 ms/2000
+  (teto 150 intacto); automacao.mjs 209.874/210.000 bytes
+  (margem 126, sem crescer). Parse de todos os módulos
+  21/21, descritores 642/354/288, lang 443/443 e validador
+  compêndio 469 entradas/28 packs, aura 38, 0 divergência
+  LevelDB × .db, packs intactos. Compêndio 1.8.10 inalterado
+  (packs não tocados; só URL de download tag v3.77.54).
+  Suíte 194/194. Pacote `release-v37754/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas (faixa ±10000, clone copia
+  itens/recursos, trava multi-cliente, itens ocultos vs
+  motivo, memória sem teto, anulado especial/sensor,
+  marionete em Byakugan/Hakken).
+
+## v3.77.53 — caça contínua a erros, ondas 182–184 (local, não publicado)
+
+- Chat/transações 4: grupo com claim `processando` recente de
+  outro cliente aguarda (`aguardandoAnuncio`) sem desfazer,
+  repostar nem pagar de novo; expirado/futuro absurdo não
+  espera, futuro dentro da tolerância aguarda. Proposta com
+  vítima trocada, crítico/letal divergente ou
+  `encerrarIndefeso` fora do Golpe de Misericórdia recusa
+  antes do claim (renomear a vítima mantém o snapshot).
+  Desfazer com vítima trocada ou delta divergente da nota
+  (absorvido→Absorção, Sangrando/Indefeso inventados, snapshot
+  de Vitalidade divergente) recusa; legítimo restaura.
+  9/22 → 22/22.
+- Criação 3: string decimal gigante virando Infinity fora de
+  `finitoOu` (NC, pré-requisito, bases, gate Espírito, nível
+  comprado); container de clã por caixa/nome legado 0 PP sem
+  pendência via `claPorId`/`chaveCla` (Sarutobi 0 PP
+  `naoConsta`, inventado desconhecido); slot fantasma fora de
+  1–10 não aprende efeito. 0/10 → 10/10.
+- Hooks/main 4: `deleteCombat` relê `outroCombateAtivo` dentro
+  da fila e não reseta ator já em outro combate existente
+  (residual 158); coleções forjadas não-iteráveis (42) não
+  derrubam o evento (`listaSegura`/`listaSeguraDe`/`atorDe`,
+  `.contents`); getter que lança isolado por ator/passo;
+  dedupe sem id/uuid usa o próprio ator como chave;
+  `versaoSchema` fracionário/Infinity/string gigante não pula
+  migração nem carimba 3 — só inteiro migra, resto preservado
+  com aviso. Lang inalterada (443/443). 7/25 → 26/26.
+- Integração: snapshot
+  snapshots-caca/sistema-v37752-antes-integracao182-184.tgz;
+  isolados 22/22, 10/10, 26/26 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 189/191: superseded
+  atualizados com comentário, sem mascarar ratchet —
+  test-onda106-hooks 27/28→28/28 (onda 184: dedupe via
+  `chaveAtorDedupe`, comportamento provado na 184);
+  test-onda89-turno 32/35→35/35 (onda 184:
+  `listaSeguraDe`/`atorDe`/`chaveAtorDedupe`) — e a integração
+  achou regressão real aí: `listaSegura` devolvia
+  array/`.contents` por referência e o snapshot perdia a
+  cópia de `turns` da onda 89; corrigido copiando nos dois
+  ramos (chamadores só leem), adjacentes 101/120/141/161/169
+  e 134/148/155/158 verdes. Timing onda 132 isolado:
+  93,2 ms/2000 (teto 150 intacto); automacao.mjs
+  209.874/210.000 bytes (margem 126, sem crescer). Parse de
+  todos os módulos 21/21, descritores 642/354/288, lang
+  443/443 e validador compêndio 469 entradas/28 packs, aura
+  38, 0 divergência LevelDB × .db, packs intactos. Compêndio
+  1.8.10 inalterado (packs não tocados; só URL de download
+  tag v3.77.53). Suíte 191/191. Pacote `release-v37753/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas (grupo apagado, Kai concorrente,
+  msg.update, dono do card, fila sem teto, en completa).
+
+## v3.77.52 — caça contínua a erros, ondas 179–181 (local, não publicado)
+
+- Ataque/defesa 4: fluxo relido re-saneado (letal/manobra
+  forjados fora), modo com ativo desligado (≠ true) não liga,
+  preparo "false" não liga, projétil fora da whitelist não
+  baixa e quantidade presa ao mínimo, efeito de manobra preso
+  à faixa, desfazer anúncio do grupo reembolsa só o gasto
+  esperado. 12/41 → 41/41.
+- Dados/migração 3: traits/efeitosEscolhidos não-array registra
+  o descarte, migrateData válido congelado não lança, objeto
+  DAG compartilhado saneado nos dois caminhos (bounds).
+  10/19 → 19/19.
+- Diálogos poder/uso 3: opção duplicada/fora/forjada não
+  entra, contador só conta válida, nível decimal estrito,
+  diálogo stale não sobrescreve, grava no item atual, Escape
+  não salva, nome/motivo escapados na notificação.
+  7/21 → 22/22.
+- Integração: snapshot
+  snapshots-caca/sistema-v37751-antes-integracao179-181.tgz;
+  isolados 41/41, 19/19, 22/22 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 184/188: superseded
+  atualizados com comentário, sem mascarar ratchet —
+  test-v3560-onda47 6/7→7/7 (onda 179: armaId via texto());
+  test-caca-erros 445/447→447/447 (onda 179: preparo de
+  saneado.preparo; onda 180: descarte registrado antes de
+  []); test-onda120-chat 38/39→39/39 (onda 179: fixture com
+  custoChakra, reembolso 1× mantido). Timing onda 132
+  reconferido isolado: 99,1 ms/2000 (teto 150 intacto;
+  falha na suíte foi carga, isolado verde);
+  automacao.mjs 209.874/210.000 bytes (margem 126, sem
+  crescer). Parse de todos os módulos 21/21 e validador
+  compêndio 469 entradas/28 packs, 0 divergência LevelDB ×
+  .db, packs intactos. Compêndio 1.8.10 inalterado (packs
+  não tocados; só URL de download tag v3.77.52). Suíte
+  188/188. Pacote `release-v37752/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas.
+
+## v3.77.51 — caça contínua a erros, ondas 176–178 (local, não publicado)
+
+- Economia: ryos/quantidade array não concatena, forjado sem
+  update, resolve real, rank Symbol, invocação clone pendente
+  determinístico, token retry com rollback. 0/18 → 18/18.
+- Ficha: submit stale sem name, nome sr-only, foco, clã
+  disabled com motivo, construção/Jogar, picker pack com
+  falha restrita stale, CSS do nome. 5/19 → 19/19. Prévia
+  previa-onda177-ficha-20261220-111624.png.
+- Tools: escrita-segura com preflight/symlink, geradores com
+  receita e cópia idempotente (469), aura 38, compilar
+  build-seco, validador completas, backup. 5/50 → 63/63.
+  Packs com hash idêntico.
+- Integração: snapshot
+  snapshots-caca/sistema-v37750-antes-integracao176-178.tgz;
+  isolados 18/18, 19/19, 63/63 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 185/185, sem
+  superseded a atualizar. Timing onda 132: 109,4 ms/2000
+  (teto 150 intacto); automacao.mjs 209.874/210.000 bytes
+  (margem 126). Parse de todos os módulos 21/21 e validador
+  compêndio 469 entradas/28 packs, 0 divergência LevelDB ×
+  .db, packs intactos. Compêndio 1.8.10 inalterado (packs
+  não tocados; só URL de download tag v3.77.51). Suíte
+  185/185. Pacote `release-v37751/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas.
+
+## v3.77.50 — caça contínua a erros, ondas 173–175 (local, não publicado)
+
+- Turno/combate 3: reaplicar condição limpa flag de expiração/
+  pendência velha do AE expirado (Sangrando idem, sem ancorar
+  p/ expirar); subetapa forjada booleana/incompleta fora;
+  combatente/combate apagado entre hook e fila não ancora,
+  sincroniza, ticka nem cobra (_aindaNoCombate). 5/13 → 13/13.
+- HUD 4: gate do observador compõe title com o motivo
+  específico; prévia hover×foco não some com o outro ativo nem
+  timer de outro botão a troca; nome longo truncado ganha
+  title inteiro. 3/10 → 10/10.
+- Automação puros 3: planoHaremu/Bijuu com decimal estrito
+  (hex/array/Infinity/BigInt/Symbol fora), propostaUso null/
+  Symbol não lança, reroll inata só id string, clone tipo
+  não-string fora, id Symbol não lança. 3/15 → 15/15.
+  Descritores 642/354/288 intactos. Residuais registrados
+  (NÃO corrigidos): payloadChat Symbol; validarDescritores
+  outros campos; validarUmHijutsu eco.
+- Integração: snapshot
+  snapshots-caca/sistema-v37749-antes-integracao173-175.tgz;
+  isolados 13/13, 10/10, 15/15 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 181/182: superseded com
+  comentário, sem mascarar — test-onda86-motor 37/38→38/38
+  (onda 173: subetapa legítima é objeto {valor}, não booleano).
+  Timing onda 132: 120,7 ms/2000 (teto 150 intacto);
+  automacao.mjs 209.874/210.000 bytes (margem 126). Parse de
+  todos os módulos 21/21 e validador compêndio 469 entradas/28
+  packs, 0 divergência LevelDB × .db. Compêndio 1.8.10
+  inalterado (packs não tocados; só URL de download tag
+  v3.77.50). Suíte 182/182. Pacote `release-v37750/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas.
+
+## v3.77.49 — caça contínua a erros, ondas 170–172 (local, não publicado)
+
+- Derivados: container frozen não lança, editável/subclasses,
+  dureza marionete/selo estudante, dispositivos Set/trim/robusto,
+  condições NaN, duração decimal, gate estudante 0. 7/27 → 27/27.
+- i18n: motivos kuchiyose/kugutsu/manobras via localize (chave
+  existente), próximo passo plural 1, lang erro próximo passo,
+  paridade 443. 6/17 → 17/17. Residuais registrados: module
+  hardcoded, estados vazios.
+- Sensores: Kagura alcance desligada, camuflagem snsId, catálogo
+  manda, opts array/objeto único. 2/10 → 10/10. Perguntas
+  registradas (NÃO decididas): anulado especial/sensor.
+- Integração: snapshot
+  snapshots-caca/sistema-v37748-antes-integracao170-172.tgz;
+  isolados 27/27, 17/17, 10/10 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 177/179: superseded com
+  comentário, sem mascarar — test-caca-erros 446/447→447/447
+  (onda 172: alcance com ativo && !desligadoPor);
+  test-onda87-ui 22/24→24/24 (onda 171: motivos via chaves
+  localize). Timing onda 132: 107,1 ms/2000 (teto 150 intacto);
+  automacao.mjs 209.986/210.000 bytes (margem 14, sem crescer).
+  Parse de todos os módulos 21/21 e validador compêndio 469
+  entradas/28 packs, 0 divergência LevelDB × .db. Compêndio
+  1.8.10 inalterado (packs não tocados; só URL de download
+  tag v3.77.49). Suíte 179/179. Pacote `release-v37749/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas.
+
+## v3.77.48 — caça contínua a erros, ondas 167–169 (local, não publicado)
+
+- Poderes/documents: fila de recurso com débito/rollback
+  escopado; gate Mira/Diligente; nível forjado recusado; opts
+  resetCena/pesado fora do caminho público; card pousa-lança;
+  bônus Senjutsu. 2/24 → 24/24. Residuais registrados (NÃO
+  corrigidos): bônus 1×/turno sem tracking; Trespassar lança
+  consome; _custoValido coage.
+- Performance: busca da ficha com cache WeakMap (188→~4 ms);
+  picker 474→6 listeners; contexto HUD com gate por parte;
+  classificação 1× por vista com cache; fechar limpa marcas/
+  timer. 11/27 → 27/27. Timing onda 132 com teto intacto;
+  automacao.mjs 209.986/210.000 bytes (margem 14, sem crescer).
+- Segurança: registro com strip recursivo de payload
+  (profundidade/ciclo/DAG), escaparHtml, ligarUmaVez, hex,
+  coletar atores conferindo autor; fluxo-uso com decimal,
+  podeControlar estrito, categoria whitelist, EXP parts, chave
+  com trava sem corte. 4/25 → 25/25. Residual registrado (NÃO
+  corrigido): histórico gigante sem cap.
+- Integração: snapshot
+  snapshots-caca/sistema-v37747-antes-integracao167-169.tgz;
+  isolados 24/24, 27/27, 25/25 adicionados a
+  tools/testar-tudo.mjs. Suíte pré-bump 172/176: superseded
+  com comentário, sem mascarar — test-v3310-onda22 6/7→7/7
+  (onda 167: nível Kamijutsu via nivelHijutsu por id);
+  test-onda82 33/34→34/34 (onda 168: botaoOkPicker);
+  test-onda89 34/35→35/35 e test-onda116 24/25→25/25
+  (onda 167: reset chama _desativarModoComTrava, stub no
+  caminho real, falha segue retornando false/avisando).
+  Parse de todos os módulos e validador compêndio 469
+  entradas/28 packs, 0 divergência LevelDB × .db. Compêndio
+  1.8.10 inalterado (packs não tocados; só URL de download
+  tag v3.77.48). Suíte 176/176. Pacote `release-v37748/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas.
+
+## v3.77.47 — caça contínua a erros, ondas 164–166 (local, não publicado)
+
+- Config: lookup por id não coage mais chave não-string
+  (array/objeto com toString resolviam catálogo em 14 sites;
+  guard textoOu); residual da onda 163 fechado. 1/13 → 13/13.
+- Tools: gerador de efeitos emite protótipo nulo/congelamento
+  (regeneração é cópia idempotente exata); pesquisa ausente/id
+  duplicado aborta sem gravar; geradores não degradam
+  fonte/ícone/snsId publicados (snsId = slug publicado);
+  symlink/traversal recusado; preflight evita escrita parcial;
+  validador relata sem quebrar. 3/19 → 28/28. Packs com hash
+  idêntico (469 entradas/28 packs).
+- Documents: numeroGravado decimal generalizado — hex fora da
+  faixa de economia/olfato/criação/NC/EXP (fecha o residual
+  global das ondas 159/161). 18/26 → 26/26.
+- Integração: snapshot
+  snapshots-caca/sistema-v37746-antes-integracao164-166.tgz;
+  isolados 13/13, 28/28, 26/26 adicionados a
+  tools/testar-tudo.mjs. Superseded com comentário, sem
+  mascarar: test-onda97 17/18→18/18 (onda 165: regenerar não
+  perde mais o bloco da onda 163, igualdade exata);
+  test-v3370-onda28/test-v3380-onda29 6/7→7/7 (onda 165:
+  snsId slug publicado, não ${id}). Timing onda 132
+  reconferido isolado (85,9 ms/2000, teto 150 intacto);
+  automacao.mjs sem crescer (209.986/210.000 bytes, margem
+  14). Parse de todos os módulos 21/21. Compêndio 1.8.10
+  inalterado (packs não tocados; só URL de download tag
+  v3.77.47), validador 469 entradas/28 packs, 0 divergência
+  LevelDB × .db. Suíte 173/173. Pacote `release-v37747/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas abertas.
+
+## v3.77.46 — caça contínua a erros, ondas 161–163 (local, não publicado)
+
+- Chat 3: numeroDecimalChat fecha o residual da onda 159 só no
+  chat (hex/científico/binário não cunha; string decimal legítima
+  fica); nome-armadilha com "Aplicar N de dano em"/": N de dano"
+  não confunde a conferência flag×conteúdo (regex ancorada no
+  botão/nota reais); desfazer com delta zero forjado cai no
+  snapshot e sem resultado/snapshot válido recusa antes do
+  claim; identidade de mensagem só id/uuid string não-vazia.
+  Residual registrado: numeroGravado segue com 13 menções fora
+  do chat em documents.mjs (helper global, onda própria).
+- Item 2: submit com allowlist por subtipo/catálogo (campo de
+  outro subtipo, de template catalogado e efeito-restrito só
+  leitura fora); no Jogar só estado vivo grava; picker sem
+  duplicado; Enter em campo não submete o form inteiro;
+  disabled com motivo legível e focável (readonly); nome longo
+  quebra sem estourar; texto forjado não-string não vira
+  "[object Object]" e texto livre com trim. Screenshot
+  previa-onda162-item-20261220-104223.png (prévia, não live).
+- Catálogos: EFEITOS_HIJUTSU/EFEITOS_CLA e catálogos de
+  hijutsu/clã/aptidões com protótipo nulo e congelamento
+  profundo (constructor/__proto__ é ausência; referência
+  compartilhada não altera custo/nível); item-subtipo por
+  palavra (substring "irrestrita" não vira restrita) e
+  "sns.arma." vazio é genérico. Descritores 642/354/288
+  intactos. Residuais registrados (não corrigidos): config
+  efeitosDeHijutsu — array coage como chave, falta guard de
+  string (onda config); gerar-efeitos-hijutsu.mjs precisa
+  emitir protótipo nulo/congelamento ao regenerar.
+- Integração: snapshot
+  snapshots-caca/sistema-v37745-antes-integracao161-163.tgz;
+  isolados 26/26, 37/37, 13/13 adicionados a
+  tools/testar-tudo.mjs. Superseded com comentário, sem
+  mascarar: test-onda123 16/19→19/19 (onda 162: poder/aptidão
+  catalogados não gravam campo de construção); test-onda113
+  fixture com markup real do botão (onda 161); test-onda97
+  prova que regenerar só perde o bloco da onda 163 (residual
+  acima), nenhum dado reverte; CSS da onda 162 sem sombra
+  idêntica da regra agrupada da onda 93. Timing onda 132
+  reconferido isolado (86,7–90,4 ms/2000, teto 150 intacto);
+  automacao.mjs sem crescer (209.986/210.000 bytes, margem
+  14). Parse de todos os módulos 21/21. Compêndio 1.8.10
+  inalterado (packs não tocados; só URL de download tag
+  v3.77.46), validador 469 entradas/28 packs, 0 divergência
+  LevelDB × .db. Pacote `release-v37746/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas; residuais das ondas 161/163 acima.
+
+## v3.77.45 — caça contínua a erros, ondas 158–160 (local, não publicado)
+
+- Hooks/main 3: fecha a pendência da onda 155 — combate
+  reiniciado com combatente ausente recebe a limpeza por
+  varredura do mundo + sintéticos, só com combatId igual e
+  forma de restart; outro combate fica intacto e volta manual
+  não refila; canvasReady com estado de combate apagado/ausente
+  reseta; sincronizarRodada isolado (falha não derruba o
+  resto); deleteCombatant confere reentrada dentro da fila.
+  Residuais registrados: legado restart já iniciado ausente
+  não ticka (época maior rejeitada); deleteCombat com outro
+  combate ativo — snapshot/reset pode apagar o modo do combate
+  novo (onda própria).
+- Ataque 3: booleanos "false"/Number forjado saneados em
+  preparo/modos/consumo (whitelist); crítico com erro anula;
+  bônus de defesa em faixa; dureza/camuflagem/defesa aliada
+  com custoPago estrito; grupo com gasto em array não
+  reembolsa; projétil com baixa parcial registra; desfazer
+  indefeso estrito. Residual registrado: numeroGravado aceita
+  hex dentro da faixa (helper global, 67 usos, fora de escopo).
+- Criação 2: nível comprado hex fora; gate de Espírito cru
+  saneado; pré-requisito desconhecido vira manual; exigido
+  fracionário faz ceil; id em array não cunha; slot fantasma
+  duplicado — o primeiro vence e desconhecido é pendência;
+  container com id lixo avisa sem PP inventado; ppPorNC
+  fracionário só exato 2/3/4 ("3" preservado); listas lixo com
+  guards. Decisões de Ricardo preservadas: mínimo na criação
+  e na evolução, Shuang Gou remove o −2, sem override.
+- Integração: asserts superseded atualizados com comentário
+  (test-v3690-onda60: categoria vazia é manual ok+manual,
+  onda 160; test-caca-erros: f.critico === true, onda 159).
+  Nenhum bug real novo na integração; timing onda 132
+  reconferido isolado (108,1 ms/2000, teto 150 intacto) e
+  automacao.mjs sem crescer (209.986/210.000 bytes, margem
+  14). Compêndio 1.8.10 inalterado (packs não tocados; só URL
+  de download tag v3.77.45). Pacote `release-v37745/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas; residuais das ondas 158/159 acima.
+
+## v3.77.44 — caça contínua a erros, ondas 155–157 (local, não publicado)
+
+- Turno/combate 2: Shunjutsu morto durante o diálogo não paga
+  manutenção (relê pós-diálogo); desativado/reativado durante o
+  diálogo não age com resposta velha na ativação nova
+  (ativacaoId); reaplicar condição sem duração nova não perde a
+  pendência (não vira eterna) nos 3 caminhos; reset de combate
+  apagado confere dentro da fila (não apaga cena nova); condição
+  concorrente não duplica Active Effect (fila
+  _serializarCondicao por ator, carimbo do Shunjutsu fora p/
+  evitar deadlock); Hachimon forjado (restantes 99999/nível
+  99/cansaço array) saneado pelo portão clampado; estado forjado
+  hex/científico, feitas só etapas conhecidas e subetapas em
+  faixas sãs; Sangrando removido durante a limpeza não ticka
+  (relê acúmulos); ancorar não ressuscita condição expirada.
+- Dados/migração 2: parâmetros de marionete inválidos voltam
+  aos iniciais 9/2/8; string hex/científica/binária não cunha
+  migração (numeroDecimalLegado único); dispositivo
+  pré-conversão não cunha carga nem apaga o descarte removida;
+  dedupe de escolhasPoder na forma saneada; registro de
+  descartes com NaN via Object.is; legado único divergente
+  preservado; recursos.recursoExtra (caminho real legado
+  v0.4–v2.26) preservado só em flags.
+- Diálogos poder/uso 2: nível forjado reusa nivelUsadoValido
+  (fracionário/>10/NaN/injeção de atributo fora); prévia
+  quebrada não derruba o uso; duplo abrir não empilha modais
+  cobrando 2× (trava umaVez por chave); escolha removida avisa
+  em poder e hijutsu (contador aria-live plural, ids sem
+  duplicar); item apagado com diálogo aberto não ressuscita
+  (revalida existência/isEditable); nível atual/tier forjados
+  normalizados. Sem layout novo/sem screenshot.
+- Integração: asserts superseded atualizados com comentário
+  (test-caca-erros: migração sem pré-conversão de cargas e
+  nivel só decimal, arrays string com filtro por tamanho,
+  dedupe na forma saneada, Hachimon restantes preso à duração
+  do portão — Kaimon 2 turnos, LB p. 205; test-onda86: feitas
+  com nome real "Sangrando"). Nenhum bug real novo na
+  integração; timing onda 132 reconferido isolado
+  (94,5 ms/2000, teto 150 intacto) e automacao.mjs sem crescer
+  (209.986/210.000 bytes). Compêndio 1.8.10 inalterado (packs
+  não tocados; só URL de download tag v3.77.44).
+  Pacote `release-v37744/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas; pendência: combate reiniciado com combatente
+  ausente não recebe limparChavesCombateReiniciado (main só
+  alcança combat.combatants) — reentrar na rodada 1 nova não
+  ticka; correção no main em onda própria hooks/main.
+
+## v3.77.43 — caça contínua a erros, ondas 152–154 (local, não publicado)
+
+- HUD 3: chip de sentido do HUD mostra desligadoPor espelhado
+  da ficha (rótulo/aria/title nos 3 ramos, sem span solto,
+  clique intacto — fecha pendência 146/151); utilitário ×0
+  com title=motivo; corrida show() não deixa instância órfã
+  (geração antes de instance/render); troca de ator no meio
+  do clique grava estado de combate na flag do dono do
+  clique (_marcarEstadoHud), não no ator novo; atacar arma
+  não relê this.actor pós-equipar (trocou, não ataca).
+  Varredura de atributo duplicado nos 16 templates do HUD
+  limpa.
+- Compêndio/tools 2: compilar-packs-leveldb.mjs faz preflight
+  de todos os packs antes de apagar/escrever (nome slug,
+  duplicado recusado, tipo conhecido, _id de 16 alfanuméricos
+  único pasta+conteúdo, folder órfão), diretório temporário
+  via mkdtempSync, --raiz p/ fixture (fecha pendência 138).
+  Packs reais não tocados; tool fora do pacote.
+- Config/API/registro 2: escolhaNome não-string não lança
+  (fecha pendência 146); finitoOu rejeita hex/científico
+  (string só decimal); lookup em mapa com id forjado
+  constructor/__proto__ via Object.hasOwn; exceção de
+  confronto por array, não substring; penalidadeUsarArma,
+  opções e nível de aptidão com guards; validadores saneiam
+  null/Symbol/"false"/hex sem lançar; registro:
+  desfazerDanoPorDelta não concatena string, conferirAutorCard
+  rejeita ownership "0x3" e exige isGM===true,
+  migracoesPendentes/ligarUmaVez saneiam forjado/Symbol.
+- Integração: timing da onda 132 (filtrarIndiceCompendio)
+  estourava o teto de 0,075 ms/tecla de forma intermitente
+  isolado (140–158 ms/2000, teto 150) — causa: renormalizava
+  trim/lower de cada campo mesmo p/ entrada pré-normalizada
+  do picker; fast-path por igualdade direta levou a
+  90–114 ms/2000 sem afrouxar o teto e sem crescer
+  automacao.mjs além do ratchet (209.986/210.000 bytes).
+  Compêndio 1.8.10 inalterado (packs não tocados; só URL de
+  download tag v3.77.43). Pacote `release-v37743/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.42 — caça contínua a erros, ondas 149–151 (local, não publicado)
+
+- Automação puros 2: pendência da onda 146 fechada
+  (vinculoGenjutsu/difNotarGenjutsu/planoKaiGenjutsu saneiam
+  Infinity/"false", tetos espelham documents, null não lança);
+  gates/gatilhos/canhão/meta/economia/morte/contas de
+  aptidão/clone/índice/hijutsu/kawarimi/shape/proposta com
+  forjado Infinity/hex/bool/"false" não cunham nem lançam;
+  planos: Number(x)||0 virou dec(x) (string só decimal),
+  flags "false" saneadas. Descritores 642/354/288 inalterado.
+- Economia/clones/invocação/olfato (documents): usarOlfato
+  fecha pendência da onda 146 (token sem ator, hidden "false",
+  sem center, grid negativo, rollback de chakra, sussurro
+  pousa-e-lança via transacaoId); objeto forjado com id real
+  não cunha ryos em compra/venda/recompensa (resolve o
+  item/documento real da coleção); bool/array saneados,
+  servico só ===true; desfazer economia com >100 entradas
+  barra em vez de truncar declarando sucesso; rollInvocar
+  gate dono/mestre, preparo só ===true, dispensa relê o
+  pousado; clones: chakraKage NaN e pend pago vit/chakra
+  forjados presos ao máximo.
+- Ficha ator 2: chip de sentido mostra desligadoPor
+  (rótulo/aria/title nos 3 ramos); ids de aba/painel únicos
+  por janela (sufixoIdFicha); editarPoder/Retrato/Token
+  guardam modo Editar no handler; submit com allowlist (só
+  campo do form); Jogar não constrói Kuchiyose/Kugutsu,
+  cargas no teto do schema (999); numéricos no max do schema
+  (ryos 999999999, marionete 99, cargas/ejeções 999);
+  campo não-string não derruba (.trim() → textoSeguro);
+  HTML de diálogo escapado; nome longo quebra no CSS.
+- Pendência registrada, NÃO corrigida neste lote: chip de
+  sentido do HUD com o mesmo defeito (rotulo sem
+  desligadoPor). Compêndio 1.8.10 inalterado.
+  Pacote `release-v37742/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## v3.77.41 — caça contínua a erros, ondas 146–148 (local, não publicado)
+
+- Sensores/genjutsu/Kai 2: difOlfato(null) não lança,
+  ambienteForte só boolean true (LB p. 83), distância/flag
+  forjadas saneadas, num() só decimal, statuses/sentidos
+  normalizados (caixa/acento), Kagura sem posse/desligado não
+  anuncia ativo, MODOS_DETECCAO_SNS congelado, pré-requisito
+  Névoa por id exato "sensor" (LB p. 111).
+- HUD/fluxo 2: disabled/title/data-motivo únicos em
+  poderes/ferramentas (veto vence, aria-label = aviso),
+  anúncio aria-live não vaza na troca de ator, Escape cancela
+  prévia agendada. Sem mudança visual.
+- Hooks/main/settings 2: Nova cena isola ator que rejeita,
+  versaoSchema forjado preservado sem migrar/carimbar
+  ("999" downgrade sem carimbo), sussurro de migração isolado,
+  combatente nulo não derruba combate, preCreate forjado não
+  derruba criação, fonteLeitura só número/string de dígitos.
+- Compêndio 1.8.10 inalterado. Pacote `release-v37741/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
+
+## Histórico de versões
+
+O que segue é o changelog (mais recente primeiro); trechos
+antigos descrevem o estado da época, não necessariamente o
+atual — para o uso de hoje vale a ajuda rápida acima.
+
+## v3.77.18 — caça contínua a erros, ondas 77–79 (local, não publicado)
+
+- Dados: legado capturado antes da limpeza e preservado pós-
+  ready, bounds por caminho, importação não apaga estado,
+  Sarutobi "não consta", Aprendizagem Rápida repetível.
+- Turno: tick interno na Vitalidade, voltar turno não recobra,
+  desativar combate não reseta cena, dono único sem mestre,
+  Shunjutsu sem cobrança dupla, botão Nova cena do mestre.
+- Segurança: tier de efeito não some, flag de evolução só com
+  mestre, card sem duplicar/forjar, tipoDano escapado, gates.
+- Compêndio 1.8.8 (Sarutobi). Pacote `release-v37718/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas clã/sociais/NC<4/Eremita/Hakken/indisponível.
+
+## v3.77.17 — caça contínua a erros, ondas 74–76 (local, não publicado)
+
+- Chat: anúncio de grupo forjado não resolve (prova no claim),
+  progresso só com token, Réplica/Duro debitam antes do cartão,
+  Kai em outro alcançável, grupo incompleto não fecha.
+- Motor: Sensor um dono, Canhão restrito com botão, Baika/
+  Hachimon um débito, Izanagi/Izanami com estado, Eremita sem
+  refill, métrica 98/241/303 honesta.
+- HUD: part fora da vista marca suja (sem stale), mapa de
+  render completo, motivo focável só explícito.
+- Compêndio 1.8.7 inalterado. Pacote `release-v37717/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas clã/sociais/NC<4/Eremita/Hakken/indisponível.
+
+## v3.77.16 — caça contínua a erros, ondas 70–73 (local, não publicado)
+
+- Combate: P0 Réplica (resultado próprio quebrava), grupo com
+  retry sem repagar, aliado validado, condição expirada reativa,
+  expiração ancorada vence, rodada 0 não processa turno.
+- Criação/evolução: evoluir só mestre, gate de nível em qualquer
+  container, 3 gratuitas por unidades, avisos limite/PP.
+- Performance: catálogo sem duplicar texto (−44,6 KB), imagens
+  com dimensões/lazy, dead code fora, HUD render por changes.
+- Compêndio 1.8.7 inalterado. Pacote `release-v37716/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas clã cabeçalho/sociais Yin-Yang/NC<4, Eremita/Hakken.
+
+## v3.77.15 — caça contínua a erros, ondas 67–69 (local, não publicado)
+
+- Automação: sensores alcance maior, invocação/economia/Kai/
+  restrito com trava e rollback, descritores sem duplicar.
+- Dados: legado preservado na criação/importação, bounds,
+  snsId com origem, nasce cheio, i18n en traduzido.
+- HUD/fichas: token/Mira/Jinchuuriki, identidade uuid/token,
+  foco, trava em execução, IDs únicos.
+- Compêndio 1.8.7 inalterado. Pacote `release-v37715/`.
+  TODO: ao vivo/dois clientes, anti-forja dono, aura 38,
+  perguntas Eremita/Hakken.
+
+## v3.77.14 — caça contínua a erros, ondas 64–66 (local, não publicado)
+
+- Segurança: Query claim validada no mestre, mutex de claim,
+  fila de gasto por ator, projéteis baixam no fluxo, API
+  congelada com gate, modo privado respeitado.
+- Motor: nível manual mínimo, grauMinimo em faixa, modos
+  ofensivos dedup no leitor, guardas de finito.
+- UI/a11y: habilidade sem corte, alvo 24px, foco das fichas,
+  motivo de disabled focável, microtexto legível.
+- Compêndio 1.8.7 inalterado. Pacote `release-v37714/`.
+  TODO: teste ao vivo/dois clientes, anti-forja dono, aura 38.
+
+## v3.77.13 — caça contínua a erros, ondas 61–63 (local, não publicado)
+
+- Clones: criação/dispensa com progresso e rollback, retry sem
+  duplicar nem repagar, token órfão retomável.
+- Turno: subetapas atômicas, retry não repete dano/decremento.
+- Compêndio 1.8.7: 2.223 chaves legadas fora do schema removidas
+  sem perder texto único, validador de schema na suíte, LevelDB
+  recompilado (469/28, ids iguais).
+- Pacote `release-v37713/`. TODO: teste ao vivo/dois clientes,
+  anti-forja dono, aura 38.
+
+## v3.77.12 — caça contínua a erros, ondas 54–60 (local, não publicado)
+
+- P1 dois clientes: claim canônico de defesa/grupo serializado
+  pelo mestre via Query; Duro/Réplica/Rerolar gravam cartão antes
+  de consumir e aplicar recusa proposta substituída.
+- Retry parcial: desfazer uso/clones sem reembolso duplo/perdido.
+- Turno serializado, save HUD mescla campos sujos, etapa falha
+  retoma sem repetir feitas.
+- Enums fechados com saneamento, descartes/legado no relatório
+  do mestre, READMEs de packs corrigidos.
+- HUD listeners no escopo, aria-labels, role status/note,
+  fonte de leitura escala fichário, placas ≤440 inteiras.
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.12).
+  Pacote `release-v37712/`. TODO: teste ao vivo/dois clientes,
+  transação registrada anti-forja, aura 38.
+
+## v3.77.11 — caça contínua a erros, ondas 49–53 (local, não publicado)
+
+- UI/a11y: setas nas sub-abas Modos/Equipamentos, scroll respeita
+  movimento reduzido, foco antigo removido, select com teto,
+  picker/descrição sem rolagem horizontal, disabled .72,
+  scroll-padding sob cabeçalho sticky.
+- Dados: slug do pack resolve equipamento especial (Armadura a
+  Vapor, Soprador, Samurai, Bastão de Yagura), kit de ferramentas
+  por id, arrays legados saneados, campo morto removido.
+- Concorrência/segurança: economia e clones sob trava por ator,
+  estado do HUD com geração, clique de chat async com aviso,
+  diálogos sem listener acumulado, Infinity rejeitado, rollback
+  da Perícia Inata, handlers mortos vetados removidos, migração
+  desconhecida não carimba e downgrade avisa.
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.11).
+  Pacote `release-v37711/`. TODO: claim de defesa em ator
+  variável e ressurreição de proposta (P1 dois clientes),
+  transação registrada anti-forja, teste ao vivo/dois clientes.
+
+## v3.77.10 — caça contínua a erros, ondas 46–48 (local, não publicado)
+
+- Segurança chat: economia com gate por ator; ajusteGrau/danoFixo
+  em faixa e crítico derivado dos dados; duro/réplica/rerolar
+  reivindicam a proposta; fechar claim confere token; grupo só
+  aceita prompts do mesmo autor.
+- Design/a11y: focos dourados fracos fora (foco duplo governa),
+  forced-colors em checkbox/selos, Principal 24px sem sobrepor
+  linhas, inputs Dureza/EXP 24px, rótulo checkbox HUD 32px,
+  grayscale residual fora, contraste padrão vence o SO.
+- Dados: pdm.modo inválido e arrays de string saneados no migrate.
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.10).
+  Pacote `release-v37710/`. TODO: transação registrada anti-forja,
+  limpeza fonte compêndio/aura 38, teste ao vivo/dois clientes.
+
+## v3.77.9 — caça contínua a erros, ondas 39–45 (local, não publicado)
+
+- Trava concorrente por ator: ativar/desativar modo, Kawarimi e
+  alternar sentido não cobram 2× no clique duplo nem se
+  sobrescrevem (snapshot da flag inteira).
+- Custo de Vitalidade é direto: absorção da armadura não paga
+  Hachimon/Juuinka/clone. `lerModos` devolve snapshot, não a
+  referência viva da flag.
+- Postura com enum fechado e saneamento na migração (legado não
+  trava a ficha); settings de leitura validados contra as choices.
+- Roving tabindex no fichário do HUD e nas abas da ficha (uma
+  parada de Tab; setas/Home/End movem, sem carta aberta a
+  primeira continua alcançável).
+- Dispositivos e escolhasPoder com schema de elemento fechado;
+  migração saneia cargas/nível/tier fora de faixa.
+- Microtexto em em (escala com a fonte de leitura); movimento
+  "completo" escolhido vence o reduced-motion do SO em todos os
+  blocos. Migração em massa roda uma vez por abertura, não uma
+  por versão pendente (carimbo snsId preservado).
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.9).
+  Pacote `release-v3779/`. TODO: transação registrada anti-forja,
+  teste ao vivo/dois clientes.
+
+## v3.77.8 — caça contínua a erros, ondas 37–38 (local, não publicado)
+
+- HUD: render parcial só monta partes da carta aberta;
+  contexto transitório (checkbox/select/número) sobrevive a
+  re-render do mesmo ator; foco captura campo/chip e limpa após
+  restaurar; details com chave estável; scroll por carta+divisão;
+  trava de duplo clique isenta ajuste incremental; observador
+  não arrasta macro nem abre item por clique-direito.
+- Todos os DialogV2 com classe `shinobi-dialogo` (foco/alvo/
+  fonte/forced-colors/lista com teto); macro de modo guarda
+  nível/estágio/tamanho/golpes escolhidos.
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.8).
+  Pacote `release-v3778/`. TODO: transação registrada anti-forja,
+  teste ao vivo/dois clientes.
+
+## v3.77.7 — caça contínua a erros, ondas 35–36 (local, não publicado)
+
+- Falha ao gravar flag não vira mais sucesso silencioso (fallback
+  local só sem setFlag); início de turno isola cada etapa
+  (Sangrando/Morrendo/Sufocamento/Eremita/Hachimon); Sangrando
+  retorna acúmulos reais; reset de cena desliga Modo Chou;
+  Revitalização não cobra com PK cheio; metaAtivas malformada filtrada.
+- Cura/descanso/recuperação nunca baixam quem está acima do
+  máximo; nível de cura saneado, em-si derivado do paciente;
+  genjutsu exige Dif finita e Fascinar é 1×/cena/alvo; economia
+  recusa item de outro ator e quantidade fracionária; olfato usa
+  grid.distance e sentidos sincronizam em todas as cenas.
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.7).
+  Pacote `release-v3777/`. TODO: transação registrada anti-forja,
+  teste ao vivo/dois clientes.
+
+## v3.77.6 — caça contínua a erros, ondas 31–34 (local, não publicado)
+
+Auditorias paralelas (documents/motor, dados/compêndio, HUD,
+CSS/a11y) incorporadas nos achados verificados:
+- Dados: snsId camelCase relido como identidade (241 entradas),
+  `fonte` no schema das bases (arrastar não perde proveniência),
+  índice sem `requerAptidaoId` morto, zip sem LOCK/LOG do LevelDB.
+- HUD: CC/CD/ESQ/LM visíveis; Aparar/Bloqueio Gun Fu/Rashoumon
+  defesa na carta Parcial (eram botões mortos); Lâmina de Chakra
+  Parcial, Hadan/Ejetar Completa.
+- Motor: recompensa sem duplicado 2×, rollback de clones devolve
+  Vitalidade, dispensar clones só credita quem apagou, Kuchiyose
+  com quantidade/nível/NC saneados e poder exigido, Hachimon
+  nível inteiro 1–8/turnos saneados, recurso especial só id do schema.
+- CSS/a11y: janela baixa rola em vez de cortar, faixa estreita,
+  combobox de clã APG, chat foco/alvo por escopo, selo herda tema,
+  esmaecido sem opacity, alvos 32px, forced-colors de barra/estados,
+  prévia do HUD com teto, descrição rolável focável.
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.6).
+  Pacote `release-v3776/`. TODO: transação registrada anti-forja,
+  teste ao vivo/dois clientes.
+
+## v3.77.5 — caça contínua a erros, onda 30 (local, não publicado)
+
+- Removidos handlers HUD mortos sem botão (Disparar/Lançar
+  Projétil/Evadir/Defender com Técnica genéricos, fora do HUD
+  por ditado; defesa segue no cartão de chat) e contexto morto
+  (tecnicasDefensivas/atoresCena/testesAjuda): −88 linhas.
+  Métodos do ator preservados para chat/API.
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.5).
+  Pacote `release-v3775/`. TODO: transação registrada
+  anti-forja, teste ao vivo/dois clientes.
+
+## v3.77.4 — caça contínua a erros, ondas 28–29 (local, não publicado)
+
+- Defesa própria × defesa de aliado disputam o mesmo claim
+  `defesaPrompt` (no defensor quando controlável).
+- Custo negativo/Infinity não cunha recurso: gastar chakra,
+  pagar Vitalidade e gastar recurso especial validam na raiz;
+  sofrerDano com Infinity não grava −Infinity.
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.4).
+  Pacote `release-v3774/`. TODO: transação registrada
+  anti-forja, teste ao vivo/dois clientes.
+
+## v3.77.3 — caça contínua a erros, ondas 25–27 (local, não publicado)
+
+- Notar/Kai genjutsu e retornar invocação pelo padrão resolver:
+  alvo/efeito das flags, autor conferido, trava + claim contra
+  clique duplo/dois clientes; card velho não re-dispensa.
+- Desfazer dispensa ligado à instância; desfazer clones
+  reembolsa só a fração ainda ativa; desfazer economia registra
+  progresso por entrada (retry não reverte duas vezes).
+- Anúncio de defesa própria validado antes de pagar/marcar:
+  escolha nas opções válidas do prompt, técnica com nome e
+  custo em faixa.
+- Renders de ficha/HUD coalescidos por ator no mesmo tick
+  (parts do HUD unidas).
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.3).
+  Pacote `release-v3773/`. TODO: claim em atores diferentes,
+  transação registrada anti-forja, teste ao vivo.
+
+## v3.77.2 — caça contínua a erros, ondas 22–24 (local, não publicado)
+
+- Docs de regras/decisões alinhadas ao estado atual (sensor sem
+  caixa manual, Shuang Gou na tabela GAS p. 67 removendo o −2,
+  gasto mínimo em criação e evolução, TODOs históricos fechados).
+- Chat: desfazer economia sem duplicar ator/item alheio,
+  Réplica/rerolar não ressuscitam proposta resolvida, defesa
+  aliada com whitelist, manutenção Shunjutsu cobrada uma vez.
+- Fichas: controle transitório (Meteoros mirado, adquirir
+  restrita, equipar/vestir, busca de clã, Kuchiyose/Kugutsu,
+  par Mangekyou) não submete o form inteiro; dispositivos da
+  marionete gravam o array inteiro preservando id/campos;
+  listeners reiniciam por render; ficha de efeito separa
+  ator/origem e sai do mapa ao fechar; handlers mortos fora;
+  select preserva valor atual fora da lista; picker desmarca
+  item escondido pelo filtro.
+- Diálogos: vagas do poder preservam escolhas acima do nível
+  e o foco; hijutsu sem efeitos elegíveis mantém a escolha e
+  usa checkboxes (sem Ctrl+clique).
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.2).
+  Pacote `release-v3772/`. TODO: caixa manual de recurso
+  especial não desliga automático (decisão de desenho),
+  transação registrada anti-forja, teste ao vivo.
+
+## v3.77.1 — caça contínua a erros, ondas 20–21 (local, não publicado)
+
+- resetarCena do HUD sequencial (modos não ressuscitam),
+  genjutsu com effectId inexistente não age em outro vínculo,
+  dispensar invocação já retornada não duplica card.
+- Preparo e rolamento fotografados nas flags do fluxo em
+  faixa sã (precisão/base/crítico/dados/grau).
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.1).
+  Pacote `release-v3771/`.
+
+## v3.77.0 — caça contínua a erros, ondas 16–19 (local, não publicado)
+
+- Segurança chat: danoFinal em faixa 0–9999, sofrerDano nunca
+  cura com negativo, snapshot de desfazer respeita tetos e
+  desfazer/Duro de Matar/Réplica/defesa de aliado conferem o
+  autor do cartão.
+- HUD: Anular Técnica ganha campo de nível da técnica inimiga
+  (antes nunca executava), seletor de forma desarmada e botão
+  Defesa Rápida (Areia Especial) renderizados.
+- Ficha: Absorção da marionete sem campo duplicado, ids do
+  cabeçalho prefixados por ator, role=img com nome acessível.
+- Dados: tipo de dano da tabela chega ao ataque
+  (Especialização de Crítico), fonte da Shuang Gou GAS p. 67,
+  docs do compêndio 469 entradas.
+- A11y: forced-colors sinaliza interruptor/chip/modo, raiz da
+  ficha não transborda janela baixa, nome longo com title.
+- Compêndio 1.8.6 inalterado (só download na tag v3.77.0).
+  Pacote `release-v3770/`. TODO: transação registrada
+  anti-forja, ícone Shuang Gou, handlers legados, alvos
+  pequenos da Principal (densidade), teste ao vivo.
+
+## v3.76.9 — caça contínua a erros, onda 15 (local, não publicado)
+
+- Fechar o HUD limpa o timer do anúncio aria-live (não
+  escreve em elemento já fechado).
+- Compêndio 1.8.6 inalterado (só download na tag v3.76.9).
+  Pacote `release-v3769/`. TODO: transação registrada
+  anti-forja, ícone Shuang Gou, handlers legados (confirmar
+  intenção), teste ao vivo.
+
+## v3.76.8 — caça contínua a erros, onda 14 (local, não publicado)
+
+- Linha do picker de compêndio com alvo de 32px (altura
+  mínima, padding e cursor), antes só o texto clicável.
+- Rótulo de checkbox da ficha com altura mínima de 32px
+  (o alvo é o rótulo inteiro, não só o quadrado de 20px).
+- Compêndio 1.8.6 inalterado (só download na tag v3.76.8).
+  Pacote `release-v3768/`. TODO: transação registrada
+  anti-forja, ícone Shuang Gou, handlers legados (confirmar
+  intenção), teste ao vivo.
+
+## v3.76.7 — caça contínua a erros, ondas 12–13 (local, não publicado)
+
+- Nome do personagem no HUD com `title` (nome longo cortado
+  por ellipsis continua legível no hover).
+- Botão desabilitado sem sumir: opacidade 0,72 e sem
+  grayscale (antes 0,48 + grayscale 0,8).
+- Recolher seção/grupo do fichário em 32px (a regra do
+  fichário, mais específica, vencia a regra geral de 32px
+  com 24px).
+- Compêndio 1.8.6 inalterado (só download na tag v3.76.7).
+  Pacote `release-v3767/`. TODO: transação registrada
+  anti-forja, ícone Shuang Gou, handlers legados (confirmar
+  intenção), teste ao vivo.
+
+## v3.76.6 — caça contínua a erros, ondas 10–11 (local, não publicado)
+
+- Descrição de Kuchiyose/Kugutsu escapada (sem `{{{ }}}`:
+  HTML de compêndio/importação não executa na ficha).
+- 7 imports mortos removidos (diálogo de poder, fichas,
+  HUD); parse de todos os `.mjs` conferido.
+- Região de área efêmera: `grid.distance` 0/ausente não
+  gera `Infinity` no tamanho da forma.
+- Auditoria: todo `data-action` de template tem handler;
+  `innerHTML` restantes escapam o conteúdo.
+- Compêndio 1.8.6 inalterado (só download na tag v3.76.6).
+  Pacote `release-v3766/`. TODO: transação registrada
+  anti-forja, ícone Shuang Gou, handlers legados (confirmar
+  intenção), teste ao vivo.
+
+## v3.76.5 — caça contínua a erros, ondas 6–9 (local, não publicado)
+
+- **Iniciativa fórmula única**: manifesto declara
+  `1d8 + @derivados.iniciativaBonus`, igual ao código
+  (antes divergia: Agi + Prontidão crus).
+- **Schema**: `armaId`/`equipamentoId` declarados no item
+  (config lia, Foundry descartava ao salvar).
+- **Docs sem contradição**: P6/flanqueio sem override manual
+  (decisão Ricardo 2026-12-19); tabela de armas 46 entradas/
+  pack 43.
+- **CSS morto removido**: `.hud-aba`, `.ataques/.defesas`,
+  `.condicao-icone`, `.hud-condicao-tile` (nenhum template
+  usa; aba real é `.hud-fichario-aba`).
+- **Performance**: `canvasReady` sincroniza sentidos só dos
+  atores com token na cena (deduplicado); `updateCombat` uma
+  varredura de combatentes.
+- Compêndio 1.8.6 inalterado (só download na tag v3.76.5).
+  Pacote `release-v3765/`. TODO: transação registrada
+  anti-forja, ícone Shuang Gou, handlers legados/inalcançáveis
+  (confirmar intenção), teste ao vivo.
+
+## v3.76.4 — caça contínua a erros, ondas 3–5 (local, não publicado)
+
+- **Acessibilidade**: pré-requisito anunciado ao leitor de tela
+  (cumprido/não cumprido/conferir na mesa); nenhum `tabindex`
+  sem papel (chips informativos `role="img"`, campo de leitura
+  e chip Dureza sem parada muda); diálogos de poder/picker
+  dentro do escopo `.shinobi-no-sho`; raiz do fichário sem
+  `width` herdado das camadas compactas.
+- **Kai/Kawarimi fluxo único**: `ator.usarKawarimi()` (1×/cena
+  na flag de estado, condições, chakra) usado por HUD, item e
+  `executarAcao`; item Kai delega `rollKai` (custo do genjutsu,
+  em si sem custo) em vez de cobrar nível 1.
+- **Card forjado**: autor conferido em todos os resolvers de
+  chat (economia, uso, dispensa, clones, efeito, re-rolagens)
+  e valores das flags em faixa sã (`_numeroFaixaChat`): Ryos
+  ±10000, quantidade ±999, custo/delta de recurso, precisão
+  −20..40, Dif finita 0..60, grau/dano limitados. Ressalva:
+  forjador dono do próprio ator passa no autor; a faixa limita
+  a cunhagem, transação registrada fica TODO.
+- **Shuang Gou no compêndio** (GAS p. 67, `sns.arma.shuang-gou`,
+  ícone provisório do Sai par): 469 entradas/28 packs,
+  compêndio 1.8.6. Pacote `release-v3764/`.
+- TODO: transação registrada anti-forja, ícone próprio da
+  Shuang Gou, docs de regras defasadas, classes CSS mortas,
+  handlers inalcançáveis, teste ao vivo no Foundry.
+
+## v3.76.3 — caça contínua a erros, ondas 1–2 (local, não publicado)
+
+- **ReferenceError**: placeholder `XXX` ao ativar Sharingan;
+  linha espúria de clones nos desfazer de economia/dispensa
+  (dispensa ganhou claim); `painthis` no scroll do HUD.
+- **Segurança**: XSS em `postarComboElementos` escapado;
+  botões Notar/Kai/Dispensar só no card do tipo certo.
+- **Regra/conta**: prévia do HUD usa `danoBaseCorporal/
+  Distancia` e `forma.danoBase` (mesma conta da execução);
+  evolução por EXP mostra NC anterior → novo.
+- **Performance**: `sentidos()` uma vez; expiração ancorada
+  só no cliente dono; `updateActor` só sincroniza sentidos
+  quando flags mudam.
+- **Design/a11y**: foco da placa em forced-colors vencendo a
+  cascata; typo `.recurso-valores`; compêndio sem vazar para
+  outros sistemas; 9 botões de chat com foco/alvo mínimo.
+- **Teste novo** `test-caca-erros.mjs` (29 asserts) e suíte
+  única incluindo v3761/v3762/caça (73 arquivos).
+- Compêndio 1.8.5 inalterado (só download na tag v3.76.3).
+  Pacote `release-v3763/`. TODO: card forjado (autor/faixa
+  nos resolvers), Kai/Kawarimi pelo item, Shuang Gou no
+  compêndio, teste ao vivo no Foundry.
+
+## v3.76.2 — revisão com as 8 skills (local, não publicado)
+
+- **Segurança**: `totalOriginal`/`grauBase` das flags do chat
+  coagidos a número (card forjado não injeta HTML); desfazer
+  clones com claim persistido (sem farm de custo); botões de
+  Notar/Kai genjutsu com gate dono/mestre no clique.
+- **Performance**: índice por nome (Map) em `aptidaoPorNome` e
+  `efeitoRestritoPorNome`, sem varrer catálogo a cada item.
+- **Limpeza**: imports mortos removidos de `documents.mjs`.
+- **Design/a11y**: alvo mínimo 28px na Principal, números
+  tabulares, foco do fichário em forced-colors, transição
+  respeitando `prefers-reduced-motion`.
+- **Teste novo** `test-v3762-revisao.mjs` (0/15 antes → 15/15).
+- Compêndio 1.8.5 inalterado (só download na tag v3.76.2).
+  Pacote `release-v3762/`. TODO: teste ao vivo no Foundry
+  (ficha abre, HUD, chat, dois clientes); próximo: S1
+  (revalidar valores das flags) e lista de venenos GAS.
+
+## v3.76.1 — ficha não abria (local, não publicado)
+
+- **Bug**: parêntese faltando em `temFuumaShuriken`
+  (`module/documents.mjs`) gerava SyntaxError e derrubava o
+  carregamento do sistema inteiro — nenhuma ficha registrava,
+  clicar no ator não abria nada. Corrigido.
+- **Teste novo** `test-v3761-ficha.mjs`: sintaxe de todos os
+  módulos, tipos de ficha ⊆ documentTypes e templates citados
+  existem (35/36 antes → 36/36). A suíte antiga lia os arquivos
+  como texto e não parseava `documents.mjs`.
+- Compêndio 1.8.5 inalterado (só download na tag v3.76.1).
+  Pacote `release-v3761/`.
+
 ## v3.76.0 — Ondas 1–67 (publicado)
 
 - **Assistidos lote 57**: contas fechadas novas no motor (leitura) —
