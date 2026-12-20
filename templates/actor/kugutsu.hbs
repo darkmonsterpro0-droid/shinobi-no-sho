@@ -1,39 +1,40 @@
 {{!-- templates/actor/kugutsu.hbs — parte "kugutsu" da ficha (v2.39.0: PARTS de verdade; conteúdo idêntico à antiga aba do actor-sheet.hbs)
   v2.41.0 (bloco 2) — listas usáveis onde aplicável: avisos no topo, busca/filtro e seções colapsáveis nas listas (dispositivos da marionete; marionetes vinculadas; aptidões restritas), ícone nas linhas de lista. Parâmetros/receptáculo (formulário) ficam fora do filtro. --}}
-  <section class="sheet-body tab kugutsu {{tab.cssClass}}" data-group="primary" data-tab="kugutsu" role="tabpanel">
+  <section class="sheet-body tab kugutsu {{tab.cssClass}}" data-group="primary" data-tab="kugutsu" role="tabpanel" id="sns-painel-kugutsu-{{sufixoIdFicha}}" aria-labelledby="sns-aba-kugutsu-{{sufixoIdFicha}}">
     <h2>{{localize "SHINOBI.Tabs.Kugutsu"}}</h2>
     {{#unless validacaoMarioneteFicha.ok}}
-    <p class="aviso" role="alert">{{localize "SHINOBI.Criacao.Avisos"}}:</p>
+    <div class="aviso"><p>{{localize "SHINOBI.Criacao.Avisos"}}:</p>
     <ul>
       {{#each validacaoMarioneteFicha.avisos as |a|}}<li>{{a}}</li>{{/each}}
-    </ul>
+    </ul></div>
     {{/unless}}
     {{#unless validacaoKugutsuFicha.ok}}
-    <p class="aviso" role="alert">{{localize "SHINOBI.Criacao.Avisos"}}:</p>
+    <div class="aviso"><p>{{localize "SHINOBI.Criacao.Avisos"}}:</p>
     <ul>
       {{#each validacaoKugutsuFicha.avisos as |a|}}<li>{{a}}</li>{{/each}}
-    </ul>
+    </ul></div>
     {{/unless}}
     {{#if derivadosMarionete.validacaoDispositivos}}
     {{#unless derivadosMarionete.validacaoDispositivos.ok}}
-    <p class="aviso" role="alert">{{localize "SHINOBI.Criacao.Avisos"}}:</p>
+    <div class="aviso"><p>{{localize "SHINOBI.Criacao.Avisos"}}:</p>
     <ul>
       {{#each derivadosMarionete.validacaoDispositivos.avisos as |a|}}<li>{{a}}</li>{{/each}}
-    </ul>
+    </ul></div>
     {{/unless}}
     {{/if}}
     <div class="lista-busca">
       <label><span class="sr-only">{{localize "SHINOBI.BuscarNaLista"}}</span><input type="search" class="lista-busca-input" placeholder="{{localize "SHINOBI.BuscarNaLista"}}" autocomplete="off" /></label>
-      <span class="lista-busca-contagem" aria-live="polite"></span>
+      <span class="lista-busca-contagem"></span>
     </div>
     {{#if eMarionete}}
-    {{#if system.descricao}}<div class="descricao-especie">{{{system.descricao}}}</div>{{/if}}
+    {{#if system.descricao}}<div class="descricao-especie">{{system.descricao}}</div>{{/if}}
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kugutsu.Marionetista"}}
         <input name="system.marionete.marionetistaNome" {{#if @root.modoJogar}}readonly{{/if}} type="text" value="{{system.marionete.marionetistaNome}}" />
       </label>
       <label>{{localize "SHINOBI.Kugutsu.Tamanho"}}
         <select name="system.marionete.tamanho" {{#if @root.modoJogar}}disabled{{/if}}>
+          {{#if @root.marioneteTamanhoForaLista}}<option value="{{system.marionete.tamanho}}" selected>{{#if system.marionete.tamanho}}{{system.marionete.tamanho}} (atual){{else}}— selecionar —{{/if}}</option>{{/if}}
           <option value="Pequena" {{#if (eq system.marionete.tamanho "Pequena")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Pequena"}}</option>
           <option value="Média" {{#if (eq system.marionete.tamanho "Média")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Media"}}</option>
           <option value="Grande" {{#if (eq system.marionete.tamanho "Grande")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Grande"}}</option>
@@ -42,19 +43,19 @@
     </div>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kugutsu.Mecanismos"}}
-        <input name="system.marionete.mecanismos" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.marionete.mecanismos}}" />
+        <input name="system.marionete.mecanismos" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{system.marionete.mecanismos}}" />
       </label>
       <label>{{localize "SHINOBI.Kugutsu.Prestidigitacao"}}
-        <input name="system.marionete.prestidigitacao" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.marionete.prestidigitacao}}" />
+        <input name="system.marionete.prestidigitacao" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{system.marionete.prestidigitacao}}" />
       </label>
       <label>{{localize "SHINOBI.Kugutsu.Espirito"}}
-        <input name="system.marionete.espirito" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.marionete.espirito}}" />
+        <input name="system.marionete.espirito" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{system.marionete.espirito}}" />
       </label>
     </div>
     <div class="campo-linha">
-      <label>{{localize "SHINOBI.Kugutsu.AbsorcaoAtual"}}
-        <input name="system.marionete.absorcaoAtual" type="number" min="0" step="1" value="{{system.marionete.absorcaoAtual}}" />
-      </label>
+      <span class="campo-leitura">{{localize "SHINOBI.Kugutsu.AbsorcaoAtual"}}
+        <span class="campo-valor">{{system.marionete.absorcaoAtual}}</span>
+      </span>
       <label>
         <input name="system.marionete.conectada" type="checkbox" {{checked system.marionete.conectada}} />
         {{localize "SHINOBI.Kugutsu.Conectada"}}
@@ -69,29 +70,31 @@
     {{#if derivadosMarionete.inutilizavel}}<p class="ficha-estado"><strong>{{localize "SHINOBI.Kugutsu.Inutilizavel"}}</strong></p>{{/if}}
     {{/if}}
     <div class="lista-secao" data-secao="dispositivos">
-      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kugutsu.Dispositivos"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kugutsu.Dispositivos"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kugutsu.Dispositivos"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kugutsu.Dispositivos"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{localize "SHINOBI.Kugutsu.Dispositivos"}}">▾</button></div>
       <div class="lista-secao-corpo">
+    {{#unless dispositivosMarionete.length}}<p class="lista-vazia">Sem dispositivos instalados.</p>{{/unless}}
     {{#each dispositivosMarionete as |disp|}}
     <div class="campo-linha lista-linha">
-      <label>{{localize "SHINOBI.Kugutsu.Dispositivo"}}
+      <span class="campo-leitura">{{localize "SHINOBI.Kugutsu.Dispositivo"}}
         <strong>{{#if disp.detalhe}}{{disp.detalhe.nome}} ({{disp.detalhe.slot}}){{#if disp.detalhe.danoArma}} — {{localize "SHINOBI.Kugutsu.DanoArma"}} {{disp.detalhe.danoArma}}{{/if}}{{#if disp.detalhe.usos}} — {{disp.detalhe.usos}} {{localize "SHINOBI.Kugutsu.Usos"}}{{/if}}{{else}}{{disp.id}}{{/if}}</strong>
-      </label>
+      </span>
       <label>{{localize "SHINOBI.Kugutsu.Slot"}}
-        <select name="system.marionete.dispositivos.{{@index}}.slot" {{#if @root.modoJogar}}disabled{{/if}}>
+        <select name="system.marionete.dispositivos.{{@index}}.slot" data-dispositivo-id="{{disp.id}}" {{#if @root.modoJogar}}disabled{{/if}}>
+          {{#if disp.slotForaLista}}<option value="{{disp.slot}}" selected>{{#if disp.slot}}{{disp.slot}} (atual){{else}}— selecionar —{{/if}}</option>{{/if}}
           <option value="Leve" {{#if (eq disp.slot "Leve")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Leve"}}</option>
           <option value="Padrão" {{#if (eq disp.slot "Padrão")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Padrao"}}</option>
           <option value="Pesado" {{#if (eq disp.slot "Pesado")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Pesado"}}</option>
         </select>
       </label>
       <label>{{localize "SHINOBI.Kugutsu.Cargas"}}
-        <input name="system.marionete.dispositivos.{{@index}}.cargas" type="number" min="0" step="1" value="{{disp.cargas}}" />
+        <input name="system.marionete.dispositivos.{{@index}}.cargas" data-dispositivo-id="{{disp.id}}" type="number" inputmode="numeric" min="0" max="999" step="1" value="{{disp.cargas}}" />
       </label>
       <label>
-        <input name="system.marionete.dispositivos.{{@index}}.robusto" {{#if @root.modoJogar}}disabled{{/if}} type="checkbox" {{checked disp.robusto}} />
+        <input name="system.marionete.dispositivos.{{@index}}.robusto" data-dispositivo-id="{{disp.id}}" {{#if @root.modoJogar}}disabled{{/if}} type="checkbox" {{checked disp.robusto}} />
         {{localize "SHINOBI.Kugutsu.Robusto"}}
       </label>
-      <button type="button" data-action="atacarDispositivo" data-dispositivo-id="{{disp.id}}">{{localize "SHINOBI.Kugutsu.Atacar"}}</button>
-      <button type="button" class="so-editar" data-action="removerDispositivo" data-index="{{@index}}">{{localize "SHINOBI.Kugutsu.Remover"}}</button>
+      <button type="button" data-action="atacarDispositivo" data-dispositivo-id="{{disp.id}}" aria-label="{{localize "SHINOBI.Kugutsu.Atacar"}} {{#if disp.detalhe}}{{disp.detalhe.nome}}{{else}}{{disp.id}}{{/if}}">{{localize "SHINOBI.Kugutsu.Atacar"}}</button>
+      <button type="button" class="so-editar" data-action="removerDispositivo" data-index="{{@index}}" data-dispositivo-id="{{disp.id}}" aria-label="{{localize "SHINOBI.Kugutsu.Remover"}} {{#if disp.detalhe}}{{disp.detalhe.nome}}{{else}}{{disp.id}}{{/if}}">{{localize "SHINOBI.Kugutsu.Remover"}}</button>
     </div>
     {{#if disp.detalhe.todo}}<p class="ajuda lista-linha-aux"><em>{{localize "SHINOBI.NaoConsta"}}: {{disp.detalhe.todo}}</em></p>{{/if}}
     {{/each}}
@@ -100,10 +103,10 @@
     <h3>{{localize "SHINOBI.Kugutsu.Parametros"}}</h3>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kugutsu.Compartimentos"}}
-        <input name="system.marionete.parametros.compartimentos" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.marionete.parametros.compartimentos}}" />
+        <input name="system.marionete.parametros.compartimentos" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{system.marionete.parametros.compartimentos}}" />
       </label>
       <label>{{localize "SHINOBI.Kugutsu.Armazem"}}
-        <input name="system.marionete.parametros.armazem" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.marionete.parametros.armazem}}" />
+        <input name="system.marionete.parametros.armazem" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{system.marionete.parametros.armazem}}" />
       </label>
       <label>
         <input name="system.marionete.parametros.armadura" {{#if @root.modoJogar}}disabled{{/if}} type="checkbox" {{checked system.marionete.parametros.armadura}} />
@@ -112,16 +115,16 @@
     </div>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kugutsu.DifFacasOcultas"}}
-        <input name="system.marionete.parametros.difFacasOcultas" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.marionete.parametros.difFacasOcultas}}" />
+        <input name="system.marionete.parametros.difFacasOcultas" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{system.marionete.parametros.difFacasOcultas}}" />
       </label>
       <label>{{localize "SHINOBI.Kugutsu.ConeLancaChamas"}}
-        <input name="system.marionete.parametros.coneLancaChamas" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.marionete.parametros.coneLancaChamas}}" />
+        <input name="system.marionete.parametros.coneLancaChamas" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{system.marionete.parametros.coneLancaChamas}}" />
       </label>
       <label>{{localize "SHINOBI.Kugutsu.DurezaParede"}}
-        <input name="system.marionete.parametros.durezaParede" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.marionete.parametros.durezaParede}}" />
+        <input name="system.marionete.parametros.durezaParede" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{system.marionete.parametros.durezaParede}}" />
       </label>
       <label>{{localize "SHINOBI.Kugutsu.DifEstrangular"}}
-        <input name="system.marionete.parametros.difEstrangular" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.marionete.parametros.difEstrangular}}" />
+        <input name="system.marionete.parametros.difEstrangular" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{system.marionete.parametros.difEstrangular}}" />
       </label>
     </div>
     <div class="campo-linha">
@@ -137,9 +140,9 @@
     </label>
     {{else}}
     {{#if resumoKugutsu}}
-    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.ResumoInfo"}}: {{localize "SHINOBI.Kugutsu.AlcanceControle"}} {{resumoKugutsu.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}} {{resumoKugutsu.alcanceAtaque}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}} {{resumoKugutsu.deslocamento}} m · {{localize "SHINOBI.Kugutsu.Kurohigi"}} {{localize "SHINOBI.Nivel"}} {{resumoKugutsu.nivelKurohigi}} · {{localize "SHINOBI.Kugutsu.MaxControladas"}} {{resumoKugutsu.maxControladas}} · {{localize "SHINOBI.Kugutsu.MaxAgir"}} {{resumoKugutsu.maxAgir}} · {{localize "SHINOBI.Kugutsu.TamanhoMaximo"}} {{resumoKugutsu.tamanhoMaximo}} (H2 p. 85–86, 96–97)</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.ResumoInfo"}}: {{localize "SHINOBI.Kugutsu.AlcanceControle"}} {{resumoKugutsu.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}} {{resumoKugutsu.alcanceAtaque}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}} {{resumoKugutsu.deslocamento}} m · {{localize "SHINOBI.Kugutsu.Kurohigi"}} {{localize "SHINOBI.Nivel"}} {{resumoKugutsu.nivelKurohigi}} · {{localize "SHINOBI.Kugutsu.MaxControladas" max=resumoKugutsu.maxControladas}} · {{localize "SHINOBI.Kugutsu.MaxAgir"}} {{resumoKugutsu.maxAgir}} · {{localize "SHINOBI.Kugutsu.TamanhoMaximo"}} {{resumoKugutsu.tamanhoMaximo}} (H2 p. 85–86, 96–97)</p>
     {{/if}}
-    <div class="campo-linha">
+    <div class="campo-linha so-editar">
       <label>{{localize "SHINOBI.Kugutsu.NomeMarionete"}}
         <input name="kugutsuNome" type="text" value="{{kugutsuNome}}" />
       </label>
@@ -163,16 +166,17 @@
     {{#if resumoKugutsu.akahigi}}
     <button type="button" class="so-editar" data-action="criarConjuntoAkahigi">{{localize "SHINOBI.Kugutsu.CriarConjuntoAkahigi"}}</button>
     {{/if}}
+    {{#unless marionetes.length}}<div class="lista-secao" data-secao="marionetes-vazio"><div class="lista-secao-corpo"><p class="lista-vazia">Sem marionetes vinculadas.</p></div></div>{{/unless}}
     {{#if marionetes.length}}
     <div class="lista-secao" data-secao="marionetes-vinculadas">
-      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kugutsu.MarionetesVinculadas"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kugutsu.MarionetesVinculadas"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kugutsu.MarionetesVinculadas"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kugutsu.MarionetesVinculadas"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{localize "SHINOBI.Kugutsu.MarionetesVinculadas"}}">▾</button></div>
       <div class="lista-secao-corpo">
       <ul class="item-list">
         {{#each marionetes as |m|}}
-        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png" alt="" aria-hidden="true" /><span class="item-nome">{{m.name}}</span><span class="item-custo">{{m.tamanho}} · {{localize "SHINOBI.Kugutsu.Absorcao"}} {{m.absorcaoAtual}}/{{m.absorcaoMax}}{{#if m.conectada}} · {{localize "SHINOBI.Kugutsu.Conectada"}}{{/if}}{{#if m.conjuntoAkahigi}} · {{localize "SHINOBI.Kugutsu.ConjuntoAkahigi"}}{{/if}}</span>
-        <button type="button" data-action="abrirMarionete" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.AbrirFicha"}}</button>
-        {{#unless m.conectada}}<button type="button" data-action="conectarMarionete" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.Conectar"}}</button>{{else}}<button type="button" data-action="desconectarMarionete" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.Desconectar"}}</button>{{/unless}}
-        <button type="button" data-action="repararMarionete" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.Reparar"}}</button>
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome">{{m.name}}</span><span class="item-custo">{{m.tamanho}} · {{localize "SHINOBI.Kugutsu.Absorcao"}} {{m.absorcaoAtual}}/{{m.absorcaoMax}}{{#if m.conectada}} · {{localize "SHINOBI.Kugutsu.Conectada"}}{{/if}}{{#if m.conjuntoAkahigi}} · {{localize "SHINOBI.Kugutsu.ConjuntoAkahigi"}}{{/if}}</span>
+        <button type="button" data-action="abrirMarionete" data-marionete-id="{{m.id}}" aria-label="{{localize "SHINOBI.Kugutsu.AbrirFicha"}} {{m.name}}">{{localize "SHINOBI.Kugutsu.AbrirFicha"}}</button>
+        {{#unless m.conectada}}<button type="button" data-action="conectarMarionete" data-marionete-id="{{m.id}}" aria-label="{{localize "SHINOBI.Kugutsu.Conectar"}} {{m.name}}">{{localize "SHINOBI.Kugutsu.Conectar"}}</button>{{else}}<button type="button" data-action="desconectarMarionete" data-marionete-id="{{m.id}}" aria-label="{{localize "SHINOBI.Kugutsu.Desconectar"}} {{m.name}}">{{localize "SHINOBI.Kugutsu.Desconectar"}}</button>{{/unless}}
+        <button type="button" data-action="repararMarionete" data-marionete-id="{{m.id}}" aria-label="{{localize "SHINOBI.Kugutsu.Reparar"}} {{m.name}}">{{localize "SHINOBI.Kugutsu.Reparar"}}</button>
         </li>
         {{/each}}
       </ul>
@@ -181,10 +185,10 @@
     {{/if}}
     {{#if aptidoesKugutsu.length}}
     <div class="lista-secao" data-secao="aptidoes-kugutsu">
-      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kugutsu.AptidoesRestritas"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kugutsu.AptidoesRestritas"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}">▾</button></div>
+      <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kugutsu.AptidoesRestritas"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kugutsu.AptidoesRestritas"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{localize "SHINOBI.Kugutsu.AptidoesRestritas"}}">▾</button></div>
       <div class="lista-secao-corpo">
       <ul class="item-list">
-        {{#each aptidoesKugutsu as |a|}}<li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png" alt="" aria-hidden="true" /><span class="item-nome">{{a.detalhe.nome}}</span><span class="item-custo">{{a.detalhe.fonte}}</span></li>{{/each}}
+        {{#each aptidoesKugutsu as |a|}}<li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome">{{a.detalhe.nome}}</span><span class="item-custo">{{a.detalhe.fonte}}</span></li>{{/each}}
       </ul>
       </div>
     </div>
@@ -204,7 +208,7 @@
         {{localize "SHINOBI.Kugutsu.ReceptaculoAcoplado"}}
       </label>
       <label>{{localize "SHINOBI.Kugutsu.EjeccoesCena"}}
-        <input name="system.kugutsu.receptaculo.ejeccoesCena" type="number" min="0" step="1" value="{{system.kugutsu.receptaculo.ejeccoesCena}}" />
+        <input name="system.kugutsu.receptaculo.ejeccoesCena" type="number" inputmode="numeric" min="0" max="999" step="1" value="{{system.kugutsu.receptaculo.ejeccoesCena}}" />
       </label>
     </div>
     {{#if resumoKugutsu.receptaculo.ativa}}

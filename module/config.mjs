@@ -54,7 +54,108 @@ import { EFEITOS_HIJUTSU, EFEITOS_CLA } from "./efeitos-hijutsu.mjs";
 export { EFEITOS_HIJUTSU, EFEITOS_CLA };
 import { APTIDOES_COMPLETAS } from "./catalogo-aptidoes-completo.mjs";
 import { escaparHtml } from "./registro.mjs";
+import { naturezaLegadaRecuperavel } from "./data/enums.mjs";
 export { APTIDOES_COMPLETAS };
+
+/** Guarda de finito das funções puras: NaN/Infinity/lixo viram o padrão, nunca propagam p/ custo/dano/Dif.
+ * Onda 124: booleano/null/array/objeto/"" também são lixo numérico
+ * (Number(true)=1, Number("")=0, Number(null)=0 ligavam NC/outro
+ * fantasma) — só número e string numérica convertem, como no
+ * sanearNumero da migração (onda 111). */
+const finitoOu = (v, padrao = 0) => {
+  if (typeof v === "number") return Number.isFinite(v) ? v : padrao;
+  // Onda 154: string só decimal — "0x9"/"1e2" cunhavam atributo/
+  // nível/custo (ondas 146/149 fecharam o mesmo nos outros módulos).
+  if (typeof v !== "string" || !/^[+-]?(\d+\.?\d*|\.\d+)$/.test(v.trim()))
+    return padrao;
+  // Onda 183: decimal gigante ("999…") passava no regex e o Number
+  // virava Infinity — NC/atributo forjado furava gate/mínimo.
+  const numero = Number(v.trim());
+  return Number.isFinite(numero) ? numero : padrao;
+};
+/** Onda 124: flag crua só liga com true/"true" — "false" (string de
+ * import/macro) é truthy e ligava conjunto/armadura/velocista. */
+const ligadoOu = (v) => v === true || v === "true";
+/** Onda 103 — inteiro preso em [min, max] p/ derivado: fracionário
+ * floor, string numérica converte, NaN/Infinity/lixo volta ao padrão. */
+const inteiroEntre = (v, min, max, padrao = min) =>
+  Math.min(max, Math.max(min, Math.floor(finitoOu(v, padrao))));
+
+/** Onda 100 — NC e nível são inteiros (schema/migrate saneiam no
+ * Foundry; macro/import/objeto forjado não): fracionário faz floor,
+ * string numérica converte, NaN/lixo volta ao padrão — PP fantasma
+ * (NC 4,5 = +1 PP), PP fracionário/NaN do container e gate de nível
+ * furado por NaN nasciam daqui. NC<4 inteiro segue como estava. */
+// Onda 145: piso 1 do schema (min: 1) também nos helpers — NC 0/
+// negativo dava maxAtributo negativo/limite negativo, divergindo
+// do derivado (que prende em 1). Sem teto: NC gigante segue como
+// decidido na onda 142.
+const ncInteiro = (nc) => Math.max(1, Math.floor(finitoOu(nc, 4)));
+const nivelContainerDe = (item) => {
+  const bruto = lerSeguro(lerSeguro(item, "system"), "nivel") ?? 1; // onda 229
+  return Math.max(0, Math.min(10, Math.floor(finitoOu(bruto, 1))));
+};
+
+/** Onda 94: campo legado/importado/macro não-string vira "" — textoTrim(x)
+ * lançava em número/objeto/array e derrubava ficha/HUD (residual onda 91). */
+const textoOu = (v) => (typeof v === "string" ? v : "");
+/** Onda 208: nível de poder/Bijuu inteiro 0–10 (idem custoChakraKuchiyose). */
+const nivelPoderOu = (v) => inteiroEntre(v, 0, 10);
+const textoTrim = (v) => textoOu(v).trim();
+// Onda 223: name Symbol/getter nos avisos lançava no template.
+const nomeSeguro = (item) => {
+  try { return textoTrim(item?.name); } catch { return ""; }
+};
+// Onda 223: cartão só imprime string/número finito (Symbol imprimia,
+// null-proto lançava no String() cru).
+const textoCartao = (v) => (typeof v === "string" ? v
+  : typeof v === "number" && Number.isFinite(v) ? String(v) : "");
+/** Iterável de verdade (array ou Collection do Foundry); resto = vazio. */
+const iteravelOu = (v) => (v && typeof v !== "string"
+  && typeof v[Symbol.iterator] === "function" ? v : []);
+// Onda 229: getter que lança (import/macro/proxy) nos puros de
+// criação/evolução/PP derrubava a conta inteira e o item bom ao
+// lado sumia junto. Campo ilegível = ausente (padrão vigente,
+// onda 223); lista que lança no meio preserva o já lido.
+const lerSeguro = (o, k) => { try { return o?.[k]; } catch { return undefined; } };
+const listaSegura = (v) => {
+  const out = [];
+  try { for (const x of iteravelOu(v)) out.push(x); } catch { /* preserva o lido */ }
+  return out;
+};
+// Snapshot raso dos campos de criação/PP do item: leitura segura
+// uma vez na fronteira, lógica interna segue igual sobre dado plano.
+const itemCriacaoSeguro = (item) => {
+  if (!item || typeof item !== "object") return item;
+  const bruto = lerSeguro(item, "system");
+  const sys = {};
+  if (bruto && typeof bruto === "object") {
+    for (const k of ["aptidaoId", "nivel", "poderId", "efeitoId",
+      "efeitoRestritoId", "origemTipo", "origemId", "basicoId",
+      "naturezaId", "hijutsuId", "claId", "nivelComprado",
+      "categoriaLegada", "categoria", "tipo", "escolhaDefinida",
+      "vestida", "absorcao", "restrita",
+      // Onda 238: ids dos DoItem (getter hostil derrubava ficha/HUD).
+      "armaId", "snsId", "equipamentoId", "armaFogoId", "ferramentaId",
+      "dispositivoId", "elemento", "natureza", "recursoEspecial"]) {
+      const v = lerSeguro(bruto, k);
+      if (v !== undefined) sys[k] = v;
+    }
+    const esc = lerSeguro(bruto, "escolha");
+    if (esc && typeof esc === "object")
+      sys.escolha = { tipo: lerSeguro(esc, "tipo"), valor: lerSeguro(esc, "valor") };
+    const escP = lerSeguro(bruto, "escolhasPoder");
+    if (Array.isArray(escP)) sys.escolhasPoder = listaSegura(escP).map((c) =>
+      c && typeof c === "object" ? { nivel: lerSeguro(c, "nivel"),
+        efeitoId: lerSeguro(c, "efeitoId"), tier: lerSeguro(c, "tier") } : c);
+    for (const k of ["efeitosEscolhidos", "traits"]) {
+      const v = lerSeguro(bruto, k);
+      if (Array.isArray(v)) sys[k] = listaSegura(v);
+    }
+  }
+  return { type: lerSeguro(item, "type"), name: lerSeguro(item, "name"), system: sys };
+};
+const itensCriacaoSeguros = (itens) => listaSegura(itens).map(itemCriacaoSeguro);
 
 /**
  * LB p. 253. v2.59.0 — uma via só: tracker e HUD usam o bônus
@@ -79,13 +180,10 @@ export function compendioDisponivel(jogo = globalThis.game) {
   return jogo?.modules?.get(COMPENDIUM_ID)?.active === true;
 }
 
-/** Recursos do personagem. LB p. 258–260: só Vitalidade e Chakra existem.
- *  Stamina NÃO CONSTA no livro (LB §7.5) e foi removido. */
-export const RECURSOS = ["vitalidade", "chakra"];
-
-/** Tipos de Actor e Item declarados em system.json > documentTypes. */
+/** Recursos do personagem: só Vitalidade e Chakra (LB p. 258–260;
+ *  Stamina NÃO CONSTA, LB §7.5). Onda 83: RECURSOS/ITEM_TYPES
+ *  mortos fora (só definição; tipos de Item em system.json). */
 export const ACTOR_TYPES = ["shinobi", "npc", "invocacao", "marionete"];
-export const ITEM_TYPES = ["jutsu", "equipamento", "talento", "hijutsu"];
 
 /** LB p. 19, 33–34. Todos começam no nível 0; 1 nível = 1 ponto. */
 export const ATRIBUTOS = [
@@ -203,7 +301,19 @@ export const PERITO_BONUS = 2;
  * ========================================================================= */
 
 /** Normaliza p/ comparar nomes de perícia/atributo: sem acento/caixa. */
-const _normEscolha = (v) => (v ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+const _normEscolha = (v) => textoOu(v).normalize("NFD") // onda 193: [valor]/obj não cunha escolha.replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
+
+/**
+ * Aptidões que podem ser compradas mais de uma vez (outra escolha
+ * ou nova compra): lista ÚNICA p/ ficha (drop) e preCreateItem —
+ * cópias locais divergiam e a Aprendizagem Rápida (LB p. 243:
+ * cada compra libera comprar Versatilidade de novo) ficava fora
+ * das duas e a segunda compra era bloqueada (Onda 77).
+ */
+export const APTIDOES_REPETIVEIS = Object.freeze([
+  "especialista", "danoExtra", "usarArma", "maestria",
+  "perito", "periciaInata", "resistenciaMaior", "aprendizagemRapida"
+]);
 
 /** As três genéricas da LB p. 76 e o tipo de escolha de cada uma. */
 export const APTIDOES_GENERICAS_ESCOLHA = [
@@ -219,10 +329,11 @@ export const APTIDOES_GENERICAS_ESCOLHA = [
  *   null = não é uma das três genéricas; escolhaId "" = genérica sem
  *   escolha resolvida (categoria vazia/"Gerais"/texto desconhecido).
  */
-export function escolhaAptidaoGenerica(item) {
+export function escolhaAptidaoGenerica(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 229
   if (!item || item.type !== "talento") return null;
-  const aptidaoId = (item.system?.aptidaoId ?? "").trim();
-  const nomeItem = (item.name ?? "").trim();
+  const aptidaoId = textoTrim(item.system?.aptidaoId);
+  const nomeItem = nomeSeguro(item);
   const nomeNorm = _normEscolha(nomeItem);
   // v2.46.0 — identidade só por aptidaoId; nome só legado sem id.
   const generica = APTIDOES_GENERICAS_ESCOLHA.find((g) => g.id === aptidaoId)
@@ -240,8 +351,14 @@ export function escolhaAptidaoGenerica(item) {
   };
   // v2.47.0 — 1) escolha estruturada; 2) texto legado em categoria;
   // 3) sufixo do nome ("Perito: X").
-  let resolvida = resolver(item.system?.escolha?.valor ?? "")
-    ?? resolver(item.system?.categoriaLegada ?? item.system?.categoria ?? "");
+  // Onda 244: tipo trocado não resolve (como resolverEscolhaAptidao)
+  // e categoriaLegada em branco (initial do schema) não bloqueia a
+  // categoria legada (onda 235 na migração).
+  const esc = item.system?.escolha;
+  let resolvida = (!esc?.tipo || esc.tipo === generica.escolha
+      ? resolver(esc?.valor ?? "") : null)
+    ?? resolver(textoTrim(item.system?.categoriaLegada)
+      ? item.system.categoriaLegada : (item.system?.categoria ?? ""));
   if (!resolvida) {
     const base = _normEscolha(generica.nome);
     // v3.72.0 (Onda 63): sufixo legado exige separador — nome
@@ -264,7 +381,7 @@ export function escolhaAptidaoGenerica(item) {
  */
 export function peritoBonusPorPericia(itens) {
   const bonus = {};
-  for (const item of itens ?? []) {
+  for (const item of itensCriacaoSeguros(itens)) { // onda 229
     const e = escolhaAptidaoGenerica(item);
     if (e?.aptidaoId === "perito" && e.escolhaId) bonus[e.escolhaId] = PERITO_BONUS;
   }
@@ -274,7 +391,7 @@ export function peritoBonusPorPericia(itens) {
 /** Atributos com Resistência Maior escolhida (sem repetir — LB p. 57). */
 export function resistenciaMaiorAtributos(itens) {
   const atributos = [];
-  for (const item of itens ?? []) {
+  for (const item of itensCriacaoSeguros(itens)) { // onda 229
     const e = escolhaAptidaoGenerica(item);
     if (e?.aptidaoId === "resistenciaMaior" && e.escolhaId && !atributos.includes(e.escolhaId)) {
       atributos.push(e.escolhaId);
@@ -291,24 +408,25 @@ export function resistenciaMaiorAtributos(itens) {
  * com um item Resistência Maior sem escolha, a marcação antiga conta
  * como a escolha, então o aviso de escolha faltando não aparece.
  */
-export function avisosAptidoesGenericas(itens, { atributosLegado = [] } = {}) {
+export function avisosAptidoesGenericas(itens, opcoes = {}) {
+  const atributosLegado = lerSeguro(opcoes, "atributosLegado") ?? []; // onda 229
   const avisos = [];
   const vistos = new Map();
   let rmSemEscolha = 0;
-  for (const item of itens ?? []) {
+  for (const item of itensCriacaoSeguros(itens)) { // onda 229
     const e = escolhaAptidaoGenerica(item);
     if (!e) continue;
     if (!e.escolhaId) {
       if (e.aptidaoId === "resistenciaMaior") rmSemEscolha++;
-      else avisos.push(`${item.name}: escolha a perícia na ficha da aptidão — sem escolha, o benefício não é aplicado (LB p. 76).`);
+      else avisos.push(`${nomeSeguro(item) || "?"}: escolha a perícia na ficha da aptidão — sem escolha, o benefício não é aplicado (LB p. 76).`);
       continue;
     }
     const chave = `${e.aptidaoId}:${e.escolhaId}`;
     if (vistos.has(chave)) {
-      avisos.push(`${item.name}: ${e.nome} já foi comprado para ${e.escolhaNome} — aptidão genérica só pode ser comprada de novo para categoria diferente, e o benefício não acumula (LB p. 57). Confirme com o mestre.`);
+      avisos.push(`${nomeSeguro(item) || "?"}: ${e.nome} já foi comprado para ${e.escolhaNome} — aptidão genérica só pode ser comprada de novo para categoria diferente, e o benefício não acumula (LB p. 57). Confirme com o mestre.`);
     } else vistos.set(chave, item);
   }
-  if (rmSemEscolha > 0 && !(atributosLegado ?? []).length) {
+  if (rmSemEscolha > 0 && !listaSegura(atributosLegado).length) { // onda 193: string não suprime
     avisos.push(`Resistência Maior: escolha o atributo na ficha da aptidão — sem escolha, a re-rolagem não é oferecida (LB p. 76).`);
   }
   return avisos;
@@ -404,8 +522,9 @@ export function tamanhoIdPorNome(nome) {
   // ator: os derivados (habilidades etc.) nunca eram calculados e
   // os chips CC/CD/ESQ/LM mostravam 0 (a Principal mascarava com
   // o fallback 3). Mesma classe do chaveCla corrigido no bloco 1.
-  const norm = (nome ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const mapa = { minusculo: "minusculo", diminuto: "diminuto", miudo: "miudo", pequeno: "pequeno", pequena: "pequeno", medio: "medio", media: "medio", grande: "grande", enorme: "enorme", imenso: "imenso", colossal: "colossal", incrivel: "incrivel" };
+  // Onda 91 — feminino completo; nome não-string não lança.
+  const norm = (typeof nome === "string" ? nome : "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const mapa = { minusculo: "minusculo", minuscula: "minusculo", diminuto: "diminuto", diminuta: "diminuto", miudo: "miudo", miuda: "miudo", pequeno: "pequeno", pequena: "pequeno", medio: "medio", media: "medio", grande: "grande", enorme: "enorme", imenso: "imenso", colossal: "colossal", incrivel: "incrivel" };
   return mapa[norm] ?? null;
 }
 
@@ -427,14 +546,15 @@ export function podeAtacarTodosImenso(tamanhoId) {
 // deslocamento não pode reduzir a movimentação a menos de 1 metro".
 export function deslocamentoComTamanho(base, tamanhoId) {
   const tam = tamanhoPorId(tamanhoId) ?? tamanhoPorId("medio");
-  return Math.max(1, base + tam.deslocamento);
+  return Math.max(1, finitoOu(base) + tam.deslocamento);
 }
 
 // v2.22.0 — Baika no Jutsu (LB p. 151–152): Nv 1 — roliço (sem aumento de
 // tamanho, só Nikudan Sensha); Nv 4 — Grande; Nv 5 — Enorme; Nv 6 —
 // Imenso. Nv 2 e 3 não aumentam o tamanho (só liberam Nikudan Sensha e
 // Bunbun Baika). Custo: Nv 1 = 1, Nv 4 = 3, Nv 5 = 4, Nv 6 = 5.
-export function baikaTamanhoPorNivel(nivel) {
+export function baikaTamanhoPorNivel(nivelBruto) {
+  const nivel = inteiroEntre(nivelBruto, 0, 10);
   if (nivel >= 6) return { tamanhoId: "imenso", custoChakra: 5 };
   if (nivel >= 5) return { tamanhoId: "enorme", custoChakra: 4 };
   if (nivel >= 4) return { tamanhoId: "grande", custoChakra: 3 };
@@ -443,7 +563,8 @@ export function baikaTamanhoPorNivel(nivel) {
 
 // v2.22.0 — Tamanhos que o Baika no Jutsu pode atingir num dado nível
 // (a escolha fica com o jogador; custo de cada um como acima).
-export function baikaTamanhosDisponiveis(nivel) {
+export function baikaTamanhosDisponiveis(nivelBruto) {
+  const nivel = inteiroEntre(nivelBruto, 0, 10);
   const lista = [];
   if (nivel >= 4) lista.push({ tamanhoId: "grande", custoChakra: 3 });
   if (nivel >= 5) lista.push({ tamanhoId: "enorme", custoChakra: 4 });
@@ -453,7 +574,8 @@ export function baikaTamanhosDisponiveis(nivel) {
 
 // v2.22.0 — Forma Bijuu (H1 p. 25): tamanho Enorme; Nv 8 — Imenso;
 // Nv 10 — Colossal.
-export function tamanhoFormaBijuu(nivel) {
+export function tamanhoFormaBijuu(nivelBruto) {
+  const nivel = inteiroEntre(nivelBruto, 0, 10);
   if (nivel >= 10) return "colossal";
   if (nivel >= 8) return "imenso";
   return "enorme";
@@ -461,8 +583,8 @@ export function tamanhoFormaBijuu(nivel) {
 
 // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): forma Enorme no Nv 1;
 // Imenso no Nv 2.
-export function tamanhoYamata(nivel) {
-  return nivel >= 2 ? "imenso" : "enorme";
+export function tamanhoYamata(nivelBruto) {
+  return inteiroEntre(nivelBruto, 0, 10) >= 2 ? "imenso" : "enorme";
 }
 
 // v2.22.0 — Resolve o tamanho efetivo do ator a partir do tamanho base
@@ -471,13 +593,24 @@ export function tamanhoYamata(nivel) {
 // Bijuu > Baika no Jutsu > Monstro de Água > Yamata no Jutsu; o mestre
 // decide em conflito. Devolve { baseId, efetivoId, temporario } onde
 // `temporario` é { origem, tamanhoId } ou null.
-export function tamanhoEfetivoDe({ tamanhoBase = "medio", baika = null, formaBijuuNivel = 0, monstroDeAgua = false, yamataNivel = 0 } = {}) {
+export function tamanhoEfetivoDe(arg = {}) {
+  // Onda 238: arg null/getter não lança; monstroDeAgua "false" não liga.
+  const tamanhoBase = lerSeguro(arg, "tamanhoBase") ?? "medio";
+  const baika = lerSeguro(arg, "baika") ?? null;
+  const formaBijuuNivel = lerSeguro(arg, "formaBijuuNivel") ?? 0;
+  const monstroDeAgua = lerSeguro(arg, "monstroDeAgua") ?? false;
+  const yamataNivel = lerSeguro(arg, "yamataNivel") ?? 0;
   const baseId = tamanhoIdPorNome(tamanhoBase) ?? "medio";
   let temporario = null;
-  if (formaBijuuNivel > 0) temporario = { origem: "formaBijuu", tamanhoId: tamanhoFormaBijuu(formaBijuuNivel) };
-  else if (baika) temporario = { origem: "baika", tamanhoId: baika.tamanhoId ?? baikaTamanhoPorNivel(baika.nivel ?? 0).tamanhoId };
-  else if (monstroDeAgua) temporario = { origem: "monstroDeAgua", tamanhoId: "enorme" };
-  else if (yamataNivel > 0) temporario = { origem: "yamata", tamanhoId: tamanhoYamata(yamataNivel) };
+  // Onda 103: transformação sem tamanho válido (Baika Nv<4, modo
+  // primitivo/forjado, tamanhoId lixo) não vira temporário fantasma.
+  const baikaTamanho = baika && typeof baika === "object"
+    ? (tamanhoPorId(lerSeguro(baika, "tamanhoId"))?.id
+      ?? baikaTamanhoPorNivel(lerSeguro(baika, "nivel") ?? 0).tamanhoId) : null;
+  if (inteiroEntre(formaBijuuNivel, 0, 10) > 0) temporario = { origem: "formaBijuu", tamanhoId: tamanhoFormaBijuu(formaBijuuNivel) };
+  else if (baikaTamanho) temporario = { origem: "baika", tamanhoId: baikaTamanho };
+  else if (ligadoOu(monstroDeAgua)) temporario = { origem: "monstroDeAgua", tamanhoId: "enorme" };
+  else if (inteiroEntre(yamataNivel, 0, 10) > 0) temporario = { origem: "yamata", tamanhoId: tamanhoYamata(yamataNivel) };
   const efetivoId = temporario?.tamanhoId ?? baseId;
   return { baseId, efetivoId, temporario };
 }
@@ -488,7 +621,8 @@ export function tamanhoEfetivoDe({ tamanhoBase = "medio", baika = null, formaBij
 // a tabela fica pronta aqui para quando entrar.)
 export const CUSTO_ATRAIR_BANSHO = { pequeno: 1, medio: 3, grande: 5, enorme: 7, imenso: 9 };
 export function custoAtrairBansho(tamanhoId) {
-  return CUSTO_ATRAIR_BANSHO[tamanhoId] ?? 3;
+  const id = textoOu(tamanhoId); // onda 164: [id]/obj não coage chave
+  return Object.hasOwn(CUSTO_ATRAIR_BANSHO, id) ? CUSTO_ATRAIR_BANSHO[id] : 3; // onda 154: "constructor" devolvia função
 }
 
 /* =========================================================================
@@ -544,7 +678,7 @@ export const TABELA_ARMAS = [
   { id: "florete", nome: "Florete", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
   { id: "katana", nome: "Katana", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "machado", nome: "Machado", classe: "Marcial", categoria: "Mediana", preco: 10, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
-  { id: "shuangGou", nome: "Shuang Gou", classe: "Marcial", categoria: "Mediana", preco: null, danoArma: 1, danoTexto: "+1/+1(3)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 2, compartimentos: 1, tipo: "Corte/Perfuração", minProjeteis: null, notas: "Par de espadas-gancho: dano 1 com uma, 3 em par; pode usar com uma mão e com Acuidade; ambidestria só com outra igual (GAS p. 67). Preço não consta.", manobrasSemPenalidade: ["desarmar", "agarrar", "derrubar"] },
+  { id: "shuangGou", nome: "Shuang Gou", fonte: "GAS p. 67", classe: "Marcial", categoria: "Mediana", preco: null, danoArma: 1, danoTexto: "+1/+1(3)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 2, compartimentos: 1, tipo: "Corte/Perfuração", minProjeteis: null, notas: "Par de espadas-gancho: dano 1 com uma, 3 em par; pode usar com uma mão e com Acuidade; ambidestria só com outra igual (GAS p. 67). Preço não consta.", manobrasSemPenalidade: ["desarmar", "agarrar", "derrubar"] },
   { id: "marteloGuerra", nome: "Martelo de Guerra", classe: "Marcial", categoria: "Mediana", preco: 12, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
   // --- v2.26.0 — Armas da p. 139 (continuação da seção ARMAS MARCIAIS) ---
   { id: "foice", nome: "Foice", classe: "Marcial", categoria: "Longa", preco: 18, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Bloquear desarmado contra ela: −1 de precisão no teste de CC (LB p. 131)." },
@@ -561,29 +695,55 @@ export const TABELA_ARMAS = [
   { id: "virotes", nome: "Virotes para bestas", classe: "Simples", categoria: "Munição", preco: 1, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 20, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade; dividem o compartimento com a besta (LB p. 128, 139)." }
 ];
 
+const _semSufixoArma = (x) =>
+  x.replace(/\s*\((?:par|d|[\d.,]+\s*m)\)\s*$/i, "").trim();
+const _slugArma = (s) => textoOu(s).replace(/([a-z])([A-Z])/g, "$1-$2")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/\s*\(.*?\)\s*/g, "").replace(/[^a-z0-9]+/g, "-")
+  .replace(/-de-/g, "-").replace(/^-|-$/g, ""); // snsId = slug do ícone
+
+// Onda 132 — índices preguiçosos da Tabela de Armas (1ª ocorrência
+// vence, como o find): antes armaTabelaDoItem por snsId recalculava
+// 3 slugs das 46 armas por chamada (101–178µs medidos; chamado por
+// arma em cada render/preparo) e PorNome varria nome+regex (6µs).
+let _indicesArmaTabela = null;
+function _indicesArma() {
+  if (_indicesArmaTabela) return _indicesArmaTabela;
+  const porId = new Map(), porNome = new Map(), porNomeBase = new Map();
+  const porSlug = new Map(); // slug -> [índice na tabela, arma]
+  TABELA_ARMAS.forEach((a, i) => {
+    if (!porId.has(a.id)) porId.set(a.id, a);
+    const nome = a.nome.toLowerCase();
+    if (!porNome.has(nome)) porNome.set(nome, a);
+    const base = _semSufixoArma(nome);
+    if (!porNomeBase.has(base)) porNomeBase.set(base, a);
+    // slug do ícone varia: omite o "de" (espada-duas-laminas),
+    // mantém em outros (martelo-de-guerra) e sufixa "(par)"/medida.
+    for (const s of [_slugArma(a.id), _slugArma(a.nome),
+      _slugArma(a.nome).replace(/-/g, "-de-")])
+      if (!porSlug.has(s)) porSlug.set(s, [i, a]);
+  });
+  return (_indicesArmaTabela = { porId, porNome, porNomeBase, porSlug });
+}
+
 /** Arma da Tabela de Armas por id (ou null) — v2.9.0. */
 export function armaTabelaPorId(id) {
-  return TABELA_ARMAS.find((a) => a.id === id) ?? null;
+  return _indicesArma().porId.get(id) ?? null;
 }
 
 /** Arma da Tabela de Armas por nome (insensível a maiúsculas; aceita o nome sem o "(par)" e sem o comprimento) — v2.9.0. */
 export function armaTabelaPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   if (!n) return null;
-  const exato = TABELA_ARMAS.find((a) => a.nome.toLowerCase() === n);
+  const { porNome, porNomeBase } = _indicesArma();
+  const exato = porNome.get(n);
   if (exato) return exato;
   // v3.74.0 (Onda 65): parêntese legado só como sufixo conhecido
   // ((par)/(D)/medida) — "Kunai (falsa)" não vira Kunai.
-  const semSufixo = (x) => x.replace(/\s*\((?:par|d|[\d.,]+\s*m)\)\s*$/i, "").trim();
-  const base = semSufixo(n);
+  const base = _semSufixoArma(n);
   if (base !== n && /[()]/.test(base)) return null;
-  return TABELA_ARMAS.find((a) => semSufixo(a.nome.toLowerCase()) === base) ?? null;
+  return porNomeBase.get(base) ?? null;
 }
-
-const _slugArma = (s) => (s ?? "").replace(/([a-z])([A-Z])/g, "$1-$2")
-  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
-  .replace(/\s*\(.*?\)\s*/g, "").replace(/[^a-z0-9]+/g, "-")
-  .replace(/-de-/g, "-").replace(/^-|-$/g, ""); // snsId = slug do ícone
 
 /**
  * v3.42.0 (Onda 33) — Arma da Tabela do item: armaId/snsId manda
@@ -591,22 +751,24 @@ const _slugArma = (s) => (s ?? "").replace(/([a-z])([A-Z])/g, "$1-$2")
  * outra origem não vira arma da tabela pelo nome); nome só
  * legado/manual sem id.
  */
-export function armaTabelaDoItem(item) {
-  const armaId = (item?.system?.armaId ?? "").trim();
+export function armaTabelaDoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  const armaId = textoTrim(item?.system?.armaId);
   if (armaId) return armaTabelaPorId(armaId);
-  const snsId = (item?.system?.snsId ?? "").trim();
+  const snsId = textoTrim(item?.system?.snsId);
   if (snsId) {
     const slug = snsId.replace(/^sns\.arma\./, "");
     if (slug === snsId) return null;
-    // slug do ícone varia: omite o "de" (espada-duas-laminas),
-    // mantém em outros (martelo-de-guerra) e sufixa "(par)"/medida.
-    const slugs = (a) => [_slugArma(a.id), _slugArma(a.nome),
-      _slugArma(a.nome).replace(/-/g, "-de-")];
     // v3.75.0 (Onda 66): sufixo legado só (par)/(d)/medida —
-    // "katana-falsa" não vira katana por prefixo.
+    // "katana-falsa" não vira katana por prefixo. Onda 132: entre
+    // slug exato e base vence a arma mais cedo da tabela, como o
+    // find antigo (não o slug exato a qualquer custo).
     const base = slug.replace(/-(?:par|d|\d+(?:-\d+)?-m)$/, "");
-    return TABELA_ARMAS.find((a) => slugs(a).includes(slug)
-      || (base !== slug && slugs(a).includes(base))) ?? null;
+    const { porSlug } = _indicesArma();
+    const exata = porSlug.get(slug);
+    const daBase = base !== slug ? porSlug.get(base) : undefined;
+    if (exata && daBase) return (exata[0] <= daBase[0] ? exata : daBase)[1];
+    return (exata ?? daBase)?.[1] ?? null;
   }
   return armaTabelaPorNome(item?.name);
 }
@@ -616,14 +778,15 @@ export function armaTabelaDoItem(item) {
  * kunai Arremesso p/ Pesada nem katana Mediana p/ Leve); manual sem
  * id conhecido segue a categoria digitada; sem categoria, tabela
  * pelo nome legado (v2.43.2). */
-export function categoriaEfetivaArma(item) {
-  const temId = !!((item?.system?.armaId ?? "").trim()
-    || (item?.system?.snsId ?? "").trim());
+export function categoriaEfetivaArma(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  const temId = !!(textoTrim(item?.system?.armaId)
+    || textoTrim(item?.system?.snsId));
   if (temId) {
     const tabela = armaTabelaDoItem(item);
     if (tabela) return tabela.categoria ?? "";
   }
-  const cat = (item?.system?.categoria ?? "").trim();
+  const cat = textoTrim(item?.system?.categoria);
   if (cat) return cat;
   return armaTabelaDoItem(item)?.categoria ?? "";
 }
@@ -643,24 +806,27 @@ export const ESPADAS_SAMURAI = [
 
 // v3.76.0 (Onda 67): parêntese legado só como sufixo conhecido
 // ((par)/(D)/medida) — "Katana (falsa)" não vira katana.
-const _normArmaHud = (t) => (t ?? "").toString().normalize("NFD")
+const _normArmaHud = (t) => textoOu(t).normalize("NFD") // onda 193: [nome] não vira katana
   .replace(/[\u0300-\u036f]/g, "").toLowerCase()
   .replace(/\s*\((?:par|d|[\d.,]+\s*m)\)\s*$/i, "").trim();
 
 /** Nome/categoria da arma: armaId/snsId manda (v3.47.0 Onda 38 —
  * renomeada mantém, nome trocado com outro id não vira); string ou
  * item manual sem id resolve pelo nome legado. */
-const _armaNomeCategoria = (armaOuNome) => {
+const _armaNomeCategoria = (armaOuNomeBruto) => {
+  const armaOuNome = typeof armaOuNomeBruto === "object" && armaOuNomeBruto !== null
+    ? { ...itemCriacaoSeguro(armaOuNomeBruto),
+        categoria: lerSeguro(armaOuNomeBruto, "categoria") } : armaOuNomeBruto; // onda 238
   if (typeof armaOuNome === "object" && armaOuNome !== null
-    && ((armaOuNome.system?.armaId ?? "").trim()
-      || (armaOuNome.system?.snsId ?? "").trim())) {
+    && (textoTrim(armaOuNome.system?.armaId)
+      || textoTrim(armaOuNome.system?.snsId))) {
     const tabela = armaTabelaDoItem(armaOuNome);
     return tabela ? { nome: tabela.nome, categoria: tabela.categoria } : null;
   }
-  const nome = typeof armaOuNome === "string" ? armaOuNome : (armaOuNome?.name ?? "");
+  const nome = typeof armaOuNome === "string" ? armaOuNome : textoOu(armaOuNome?.name);
   const categoria = (typeof armaOuNome === "object"
-    ? (armaOuNome.system?.categoria ?? armaOuNome.categoria) : null)
-    ?? armaTabelaPorNome(nome)?.categoria ?? "";
+    ? textoTrim(armaOuNome.system?.categoria ?? armaOuNome.categoria) : "")
+    || armaTabelaPorNome(nome)?.categoria || ""; // onda 193: categoria lixo cai na tabela
   return { nome, categoria };
 };
 
@@ -682,12 +848,13 @@ export function ehKatana(armaOuNome) {
 /** v3.48.0 (Onda 39) — Item "Ataque Desarmado" do inventário:
  * armaId/snsId manda (renomeado mantém, nome trocado com outro id
  * não some do HUD); nome só legado/manual sem id. */
-export function ehItemAtaqueDesarmado(item) {
+export function ehItemAtaqueDesarmado(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
   if (!item || typeof item !== "object") return false;
-  if ((item.system?.armaId ?? "").trim() || (item.system?.snsId ?? "").trim())
+  if (textoTrim(item.system?.armaId) || textoTrim(item.system?.snsId))
     return armaTabelaDoItem(item)?.id === "ataqueDesarmado";
   return ["desarmado", "ataque desarmado"]
-    .includes(String(item.name ?? "").trim().toLowerCase());
+    .includes(nomeSeguro(item).toLowerCase()); // onda 193
 }
 
 /**
@@ -709,19 +876,20 @@ const _entradaArma = (armaOuNome) => {
   if (!armaOuNome) return null;
   if (typeof armaOuNome === "string")
     return armaTabelaPorId(armaOuNome.trim()) ?? armaTabelaPorNome(armaOuNome);
-  if (armaOuNome.system || armaOuNome.name) return armaTabelaDoItem(armaOuNome);
+  if (lerSeguro(armaOuNome, "system") || lerSeguro(armaOuNome, "name"))
+    return armaTabelaDoItem(armaOuNome); // onda 238
   return armaOuNome;
 };
 
 export function penalidadeUsarArma(armaOuNome, categorias = [], temEspadachim = false) {
   const entrada = _entradaArma(armaOuNome);
-  if (!entrada || entrada.classe !== "Marcial") return 0;
+  if (!entrada || lerSeguro(entrada, "classe") !== "Marcial") return 0; // onda 238
   // v2.41.0 (bloco 2) — correção: a linha do helper `norm` tinha
   // virado `return (texto ?? ...)` (`texto` inexistente) —
   // ReferenceError ao atacar com arma marcial.
-  const norm = (t) => (t ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const nomeArma = norm(entrada.nome.replace(/\s*\(.*?\)\s*/g, "").trim());
-  const coberto = (categorias ?? []).some((c) => {
+  const norm = (t) => textoOu(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); // onda 193
+  const nomeArma = norm(textoOu(lerSeguro(entrada, "nome")).replace(/\s*\(.*?\)\s*/g, "").trim());
+  const coberto = [...iteravelOu(categorias)].some((c) => {
     // v2.47.0 — escolha estruturada grava o id da arma (ex.: "katana").
     const porId = TABELA_ARMAS.find((a) => a.id === c);
     const cc = norm(porId ? porId.nome.replace(/\s*\(.*?\)\s*/g, "") : c);
@@ -739,7 +907,7 @@ export function penalidadeUsarArma(armaOuNome, categorias = [], temEspadachim = 
     return false;
   });
   if (coberto) return 0;
-  if (temEspadachim && ESPADAS_SAMURAI.includes(nomeArma) && entrada.categoria !== "Pesada") return 0;
+  if (ligadoOu(temEspadachim) && ESPADAS_SAMURAI.includes(nomeArma) && lerSeguro(entrada, "categoria") !== "Pesada") return 0;
   return -3;
 }
 
@@ -763,9 +931,13 @@ export function danoArmaTabela(nome) {
  */
 export function criticoMinArma(armaOuNome) {
   const a = _entradaArma(armaOuNome);
-  if (!a || !a.critico || a.critico === "—") return null;
-  const nums = a.critico.split("-").map((n) => Number(n)).filter((n) => Number.isFinite(n));
-  return nums.length ? Math.min(...nums) : 15;
+  const critico = textoTrim(a?.critico);
+  if (!a || !critico || critico === "—") return null;
+  // Onda 105 — crítico forjado não lança nem inventa margem 15;
+  // margem válida é resultado de 2d8 (2–16, LB p. 129).
+  const nums = critico.split("-").map((n) => Number(n))
+    .filter((n) => Number.isInteger(n) && n >= 2 && n <= 16);
+  return nums.length ? Math.min(...nums) : null;
 }
 
 /**
@@ -832,10 +1004,14 @@ export function verificarPreRequisitosArma(armaOuNome, forca, destreza, temAptid
   const req = preRequisitosArma(armaOuNome);
   if (!req) return { ok: true, avisos: [], danoBasePenalidade: 0 };
   const avisos = [];
+  // Onda 105 — atributo cru (string/NaN/fracionário) vira inteiro
+  // na faixa do schema antes do gate; NaN não cumpre.
+  const forcaOk = inteiroEntre(forca, 0, 99, 0);
+  const destrezaOk = inteiroEntre(destreza, 0, 99, 0);
   // "For ou Des X": basta UM dos dois (quando os dois são informados).
   const okAtributo = (req.for != null && req.des != null)
-    ? ((forca ?? 0) >= req.for || (destreza ?? 0) >= req.des)
-    : (req.for != null ? (forca ?? 0) >= req.for : (req.des != null ? (destreza ?? 0) >= req.des : true));
+    ? (forcaOk >= req.for || destrezaOk >= req.des)
+    : (req.for != null ? forcaOk >= req.for : (req.des != null ? destrezaOk >= req.des : true));
   if (!okAtributo) {
     if (req.semPreReqDano > 0) {
       avisos.push(`${req.nota} Dano base −${req.semPreReqDano} aplicado.`);
@@ -843,7 +1019,7 @@ export function verificarPreRequisitosArma(armaOuNome, forca, destreza, temAptid
     }
     avisos.push(`Pré-requisito não cumprido: ${req.nota}`);
   }
-  if (req.aptidaoId && !temAptidao(req.aptidaoId)) avisos.push(`Pré-requisito não cumprido: requer a aptidão ${req.aptidaoNome} (LB p. 131–132).`);
+  if (req.aptidaoId && !(typeof temAptidao === "function" && temAptidao(req.aptidaoId))) avisos.push(`Pré-requisito não cumprido: requer a aptidão ${req.aptidaoNome} (LB p. 131–132).`);
   return { ok: avisos.length === 0, avisos, danoBasePenalidade: 0 };
 }
 
@@ -855,8 +1031,8 @@ export function verificarPreRequisitosArma(armaOuNome, forca, destreza, temAptid
 export function alcanceEfetivoArma(armaOuNome, destreza = 0) {
   const a = _entradaArma(armaOuNome);
   if (!a) return 0;
-  if (a.id === "arcoComposto") return 10 + 2 * (Number(destreza) || 0);
-  return a.alcance ?? 0;
+  if (a.id === "arcoComposto") return 10 + 2 * inteiroEntre(destreza, 0, 99, 0);
+  return inteiroEntre(a.alcance, 0, 9999, 0);
 }
 
 /**
@@ -867,7 +1043,18 @@ export function alcanceEfetivoArma(armaOuNome, destreza = 0) {
  * @returns {{penalidade:number, podeAtacar:boolean, nota:string}}
  */
 export function penalidadeAlcance(distanciaM, alcanceM) {
-  if (distanciaM == null || !alcanceM || alcanceM <= 0) return { penalidade: 0, podeAtacar: true, nota: "" };
+  // Onda 105 — distância NaN = sem alvo mirado (como null); negativa
+  // é 0; Infinity não entra no texto da nota.
+  // Onda 223: Number() cru cunhava [30]/"0x1e" e Symbol lançava.
+  const alcance = finitoOu(alcanceM, 0);
+  const distancia = finitoOu(distanciaM, NaN);
+  if (distanciaM == null || (Number.isNaN(distancia) && distanciaM !== Infinity)
+    || alcance <= 0)
+    return { penalidade: 0, podeAtacar: true, nota: "" };
+  if (distanciaM === Infinity)
+    return { penalidade: 0, podeAtacar: false, nota: `Alcance (LB p. 129): alvo além do quádruplo do alcance (${alcance} m) — não pode atacar.` };
+  distanciaM = Math.max(0, distancia);
+  alcanceM = alcance;
   if (distanciaM <= alcanceM) return { penalidade: 0, podeAtacar: true, nota: "" };
   if (distanciaM <= 2 * alcanceM) return { penalidade: -1, podeAtacar: true, nota: `Alcance (LB p. 129): alvo a ${distanciaM} m — até o dobro do alcance (${alcanceM} m) — −1 de precisão.` };
   if (distanciaM <= 4 * alcanceM) return { penalidade: -3, podeAtacar: true, nota: `Alcance (LB p. 129): alvo a ${distanciaM} m — até o quádruplo do alcance (${alcanceM} m) — −3 de precisão.` };
@@ -884,8 +1071,10 @@ export function penalidadeAlcance(distanciaM, alcanceM) {
  * Devolve o total limitado (sempre ≤ 0).
  */
 export function limitarPenalidade(penalidades, teto = -3) {
-  const limite = Math.min(0, Number(teto) || -3);
-  const soma = (penalidades ?? []).reduce((t, p) => t + Math.min(0, Number(p) || 0), 0);
+  // Onda 223: teto [−1] cunhava, lista não-array/Symbol lançava.
+  const limite = Math.min(0, finitoOu(teto, NaN) || -3);
+  const soma = [...iteravelOu(penalidades)]
+    .reduce((t, p) => t + Math.min(0, finitoOu(p, 0)), 0);
   return Math.max(soma, limite);
 }
 
@@ -900,10 +1089,10 @@ export function limitarPenalidade(penalidades, teto = -3) {
  * @returns {{base:number, fixo:number, durezaEfetiva:number}}
  */
 export function danoComDureza(danoBase, dureza, { danoFixo = 0, ignorarDureza = 0 } = {}) {
-  const durezaEfetiva = Math.max(0, (Number(dureza) || 0) - Math.max(0, Number(ignorarDureza) || 0));
+  const durezaEfetiva = Math.max(0, finitoOu(dureza) - Math.max(0, finitoOu(ignorarDureza)));
   return {
-    base: Math.max(0, (Number(danoBase) || 0) - durezaEfetiva),
-    fixo: Math.max(0, (Number(danoFixo) || 0) - durezaEfetiva * 2),
+    base: Math.max(0, finitoOu(danoBase) - durezaEfetiva),
+    fixo: Math.max(0, finitoOu(danoFixo) - durezaEfetiva * 2),
     durezaEfetiva
   };
 }
@@ -922,21 +1111,27 @@ export const escaparHtmlChat = escaparHtml;
  * houver; sem ele, mostra o grau efetivo. Sem alvo marcado, diz isso
  * em vez de omitir a linha.
  */
-export function cartaoAtaqueHtml({ atacante = "", arma = "", alvos = [], danoBase = 0, grau = 0, grauTexto = "", danoFixo = 0, danoTotal = 0, semDano = false } = {}) {
-  const nomes = (Array.isArray(alvos) ? alvos : [alvos]).map((a) => String(a ?? "").trim()).filter(Boolean);
-  const grauExibido = grauTexto ? escaparHtmlChat(grauTexto.replace(/^Grau\s+/i, "")) : escaparHtmlChat(grau);
-  const fixo = Number(danoFixo) || 0;
+export function cartaoAtaqueHtml(opcoes = {}) {
+  const { atacante = "", arma = "", alvos = [], danoBase = 0, grau = 0,
+    grauTexto = "", danoFixo = 0, danoTotal = 0, semDano = false } =
+    opcoes && typeof opcoes === "object" ? opcoes : {}; // onda 223: null lançava
+  const nomes = (Array.isArray(alvos) ? alvos : [alvos])
+    .map((a) => textoCartao(a).trim()).filter(Boolean);
+  const grauExibido = textoCartao(grauTexto)
+    ? escaparHtmlChat(textoCartao(grauTexto).replace(/^Grau\s+/i, ""))
+    : escaparHtmlChat(textoCartao(grau));
+  const fixo = finitoOu(danoFixo, 0); // onda 223: [5] cunhava fixo
   return `<div class="sns-cartao-ataque">`
-    + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">Atacante</span> <strong>${escaparHtmlChat(atacante)}</strong></p>`
-    + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">Arma</span> <strong>${escaparHtmlChat(arma || "—")}</strong></p>`
+    + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">Atacante</span> <strong>${escaparHtmlChat(textoCartao(atacante))}</strong></p>`
+    + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">Arma</span> <strong>${escaparHtmlChat(textoCartao(arma) || "—")}</strong></p>`
     + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">${nomes.length === 1 ? "Alvo" : "Alvos"}</span> <strong>${nomes.length ? nomes.map(escaparHtmlChat).join(", ") : "sem alvo marcado"}</strong></p>`
-    + (semDano ? "" : `<div class="sns-cartao-conta">`
-    + `<span><span class="sns-cartao-rotulo">Dano base</span> <strong>${escaparHtmlChat(danoBase)}</strong></span>`
+    + (ligadoOu(semDano) ? "" : `<div class="sns-cartao-conta">` // onda 223: "false" escondia dano
+    + `<span><span class="sns-cartao-rotulo">Dano base</span> <strong>${escaparHtmlChat(textoCartao(danoBase))}</strong></span>`
     + `<span aria-hidden="true">×</span>`
     + `<span><span class="sns-cartao-rotulo">Grau de dano</span> <strong>${grauExibido}</strong></span>`
     + (fixo ? `<span><span class="sns-cartao-rotulo">Fixo</span> <strong>+${escaparHtmlChat(fixo)}</strong></span>` : "")
     + `<span aria-hidden="true">=</span>`
-    + `<span><span class="sns-cartao-rotulo">Dano total</span> <strong>${escaparHtmlChat(danoTotal)}</strong></span>`
+    + `<span><span class="sns-cartao-rotulo">Dano total</span> <strong>${escaparHtmlChat(textoCartao(danoTotal))}</strong></span>`
     + `</div>`) + `</div>`;
 }
 
@@ -948,15 +1143,20 @@ export function cartaoAtaqueHtml({ atacante = "", arma = "", alvos = [], danoBas
  * mensagem do sistema neste cartão preservando conteúdo/botões.
  */
 export function cartaoAcaoHtml(opcoes = {}) {
-  const { ator = "", acao = "", alvos = [], linhas = [] } = opcoes ?? {};
-  ator ??= ""; acao ??= "";
-  const nomes = (Array.isArray(alvos) ? alvos : [alvos]).map((a) => String(a ?? "").trim()).filter(Boolean);
-  const rows = (Array.isArray(linhas) ? linhas : []).filter((l) => l && String(l.rotulo ?? "").trim() && String(l.valor ?? "").trim());
-  if (!String(ator).trim() && !String(acao).trim() && !nomes.length && !rows.length) return "";
-  const linha = (rotulo, valor) => `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">${escaparHtmlChat(rotulo)}</span> <strong>${escaparHtmlChat(valor)}</strong></p>`;
+  // Onda 223: ator null lançava (atribuição a const) e String()
+  // cru lançava/imprimia lixo; textoCartao fecha os dois.
+  const bruto = opcoes && typeof opcoes === "object" ? opcoes : {};
+  const ator = textoCartao(bruto.ator), acao = textoCartao(bruto.acao);
+  const alvos = bruto.alvos ?? [], linhas = bruto.linhas ?? [];
+  const nomes = (Array.isArray(alvos) ? alvos : [alvos])
+    .map((a) => textoCartao(a).trim()).filter(Boolean);
+  const rows = (Array.isArray(linhas) ? linhas : [])
+    .filter((l) => l && textoCartao(l.rotulo).trim() && textoCartao(l.valor).trim());
+  if (!ator.trim() && !acao.trim() && !nomes.length && !rows.length) return "";
+  const linha = (rotulo, valor) => `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">${escaparHtmlChat(textoCartao(rotulo))}</span> <strong>${escaparHtmlChat(textoCartao(valor))}</strong></p>`;
   return `<div class="sns-cartao-acao">`
-    + (String(ator).trim() ? linha("Ator", ator) : "")
-    + (String(acao).trim() ? linha("Ação", acao) : "")
+    + (ator.trim() ? linha("Ator", ator) : "")
+    + (acao.trim() ? linha("Ação", acao) : "")
     + (nomes.length ? linha(nomes.length === 1 ? "Alvo" : "Alvos", nomes.join(", ")) : "")
     + rows.map((l) => linha(l.rotulo, l.valor)).join("")
     + `</div>`;
@@ -971,8 +1171,16 @@ export function cartaoAcaoHtml(opcoes = {}) {
  * quem tiver a maior precisão; precisões iguais → refazer.
  * @returns {{vencedor:"ataque"|"defesa"|"refazer", motivo:string}}
  */
-export function resolverTesteOposto(ataque, defesa) {
+export function resolverTesteOposto(ataqueBruto, defesaBruta) {
+  // Onda 143: crítico/erro só booleanos de verdade ("false" string
+  // não vence) e total/precisão numéricos (string não compara
+  // lexicográfico); ambos erro crítico refazem, simétrico a ambos
+  // críticos — erro sempre perde, dos dois lados (LB p. 249–250).
+  const lado = (l) => ({ total: finitoOu(l?.total), precisao: finitoOu(l?.precisao),
+    critico: l?.critico === true, erroCritico: l?.erroCritico === true });
+  const ataque = lado(ataqueBruto), defesa = lado(defesaBruta);
   if (ataque.critico && defesa.critico) return { vencedor: "refazer", motivo: "Ambos com acerto crítico — empate, os testes são refeitos (LB p. 250)." };
+  if (ataque.erroCritico && defesa.erroCritico) return { vencedor: "refazer", motivo: "Ambos com erro crítico — empate, os testes são refeitos (LB p. 250)." };
   if (ataque.critico) return { vencedor: "ataque", motivo: "Acerto crítico do ataque sempre vence (LB p. 250)." };
   if (ataque.erroCritico) return { vencedor: "defesa", motivo: "Erro crítico do ataque — a defesa é bem-sucedida automaticamente (LB p. 250)." };
   if (defesa.critico) return { vencedor: "defesa", motivo: "Acerto crítico da defesa sempre vence (LB p. 250)." };
@@ -1047,7 +1255,8 @@ export const RANKS_JUTSU = [
  * LB p. 30). Rank é tabela de REFERÊNCIA, não pré-requisito.
  */
 export function rankPorNivel(nivel) {
-  const r = RANKS_JUTSU.find((x) => nivel >= x.poderMin && nivel <= x.poderMax);
+  const n = Math.floor(finitoOu(nivel, 0)); // onda 238: hex/Symbol/Infinity
+  const r = RANKS_JUTSU.find((x) => n >= x.poderMin && n <= x.poderMax);
   return r?.rank ?? "E";
 }
 
@@ -1095,7 +1304,7 @@ export function normalizarElemento(valor) {
   // v2.41.0 (bloco 2) — correção: lia `texto` (inexistente) em vez
   // do parâmetro `valor` — ReferenceError em todo confronto
   // elemental (HUD/documentos).
-  const v = (valor ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const v = textoOu(valor).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); // onda 164: [elemento] não resolve
   if (!v) return null;
   const mapa = {
     doton: "doton", terra: "doton",
@@ -1110,8 +1319,9 @@ export function normalizarElemento(valor) {
 
 /** Nome de exibição de um elemento (id → "Katon"). */
 export function nomeElemento(id) {
+  const extra = { youton: "Youton", futton: "Futton" };
   return ELEMENTOS.find((e) => e.id === id)?.nome
-    ?? ({ youton: "Youton", futton: "Futton" }[id] ?? id);
+    ?? (Object.hasOwn(extra, textoOu(id)) ? extra[textoOu(id)] : textoOu(id)); // onda 164
 }
 
 /**
@@ -1150,7 +1360,8 @@ export const EXCECOES_CONFRONTO_ELEMENTAL = {
 
 /** Exceção de confronto por chave (id do poder/efeito) — null se não há. */
 export function excecaoConfrontoElemental(chave) {
-  return EXCECOES_CONFRONTO_ELEMENTAL[chave] ?? null;
+  const id = textoOu(chave); // onda 164
+  return Object.hasOwn(EXCECOES_CONFRONTO_ELEMENTAL, id) ? EXCECOES_CONFRONTO_ELEMENTAL[id] : null;
 }
 
 /**
@@ -1161,7 +1372,7 @@ export function excecaoConfrontoElemental(chave) {
 export function excecaoConfrontoPorNome(nome) {
   // v2.41.0 (bloco 2) — correção: lia `texto` (inexistente) em vez
   // do parâmetro `nome` — ReferenceError nas exceções de confronto.
-  const n = (nome ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const n = textoOu(nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); // onda 164: [nome] não resolve
   if (!n) return null;
   // Nome inicial (legado sem id): "Não Aoi Katon"/"Não Névoa" não
   // ganham exceção por substring; variantes "Jiton II (...)",
@@ -1183,7 +1394,9 @@ export function excecaoConfrontoPorNome(nome) {
  * exceção (desvantagem contra Suiton, GAS p. 102–103).
  */
 export function elementoDoPoderBijuu(poderId) {
-  return { aoiKaton: "katon", sanbiSuiton: "suiton", yonbiYouton: "youton", gobiFutton: "futton", rokubiSuiton: "suiton" }[poderId] ?? null;
+  const mapa = { aoiKaton: "katon", sanbiSuiton: "suiton", yonbiYouton: "youton", gobiFutton: "futton", rokubiSuiton: "suiton" };
+  const id = textoOu(poderId); // onda 164
+  return Object.hasOwn(mapa, id) ? mapa[id] : null;
 }
 
 /**
@@ -1195,10 +1408,12 @@ export function confrontoElementalComExcecao(atacante, defensor, excecao = null)
   const d = normalizarElemento(defensor);
   // A exceção vale mesmo quando o elemento do poder não é um dos 5
   // básicos (ex.: Youton, Jiton) — ela é verificada antes do ciclo.
-  if (excecao && d) {
-    if ((excecao.desvantagemContra ?? []).includes(d)) return "desvantagem";
-    if ((excecao.vantagemSobre ?? []).includes(d)) return "vantagem";
-    if ((excecao.semDesvantagemContra ?? []).includes(d)) return "neutro";
+  if (excecao && typeof excecao === "object" && d) {
+    // Onda 154: lista forjada string casava por substring.
+    const lista = (v) => (Array.isArray(v) ? v : []);
+    if (lista(excecao.desvantagemContra).includes(d)) return "desvantagem";
+    if (lista(excecao.vantagemSobre).includes(d)) return "vantagem";
+    if (lista(excecao.semDesvantagemContra).includes(d)) return "neutro";
   }
   if (!a || !d || a === d) return "neutro";
   return confrontoElemental(a, d);
@@ -1212,8 +1427,9 @@ export function confrontoElementalComExcecao(atacante, defensor, excecao = null)
  */
 export function valorComConfrontoElemental(valor, elemento, elementoOponente, excecao = null) {
   const confronto = confrontoElementalComExcecao(elemento, elementoOponente, excecao);
-  if (confronto !== "desvantagem") return { valor, confronto };
-  return { valor: Math.max(0, Math.ceil(valor / 2)), confronto };
+  const v = Math.max(0, finitoOu(valor)); // onda 238: bruto não vaza
+  if (confronto !== "desvantagem") return { valor: v, confronto };
+  return { valor: Math.ceil(v / 2), confronto };
 }
 
 /**
@@ -1271,7 +1487,7 @@ export const SELOS_MAO_REGRA_GERAL = "Todo poder ou técnica necessita de selos 
  * inimigo de maior precisão.
  */
 export function difCombateProximo(ccInimigo) {
-  return 3 + (Number(ccInimigo) || 0);
+  return 3 + finitoOu(ccInimigo, 0); // onda 223
 }
 
 /**
@@ -1279,7 +1495,7 @@ export function difCombateProximo(ccInimigo) {
  * Prestidigitação, Dif 9 + 2× nível do poder.
  */
 export function difSelosRapidos(nivel) {
-  return 9 + 2 * (Number(nivel) || 0);
+  return 9 + 2 * finitoOu(nivel, 0); // onda 223
 }
 
 /**
@@ -1293,13 +1509,15 @@ export function difSelosRapidos(nivel) {
  *     sistema não sabe sozinho o que o personagem segura).
  * @returns {{pode:boolean, motivo:string}}
  */
-export function podeFazerSelos(ctx = {}) {
-  const modo = (ctx.modoJinchuuriki ?? "").toLowerCase();
+export function podeFazerSelos(ctxBruto = {}) {
+  // Onda 223: ctx null lançava; flag "false" ligava amputado/mestre.
+  const ctx = ctxBruto && typeof ctxBruto === "object" ? ctxBruto : {};
+  const modo = textoOu(ctx.modoJinchuuriki).toLowerCase();
   if (modo === "modo" || modo === "forma") {
     return { pode: false, motivo: "Modo/forma Bijuu: não pode fazer selos de mão (H1 p. 22)." };
   }
-  if (ctx.amputado) {
-    if (ctx.temMestreDosSelos && (Number(ctx.prestidigitacao) || 0) >= 14) {
+  if (ligadoOu(ctx.amputado)) {
+    if (ligadoOu(ctx.temMestreDosSelos) && finitoOu(ctx.prestidigitacao, 0) >= 14) {
       return { pode: true, motivo: "" };
     }
     return { pode: false, motivo: "Amputado: não faz selos de mão, salvo com Mestre dos Selos + Prestidigitação 14 (LB p. 275–278)." };
@@ -1432,7 +1650,7 @@ export function aptidaoSamuraiPorId(id) {
 
 /** Aptidão restrita do Samurai por nome (insensível a maiúsculas — p/ itens criados à mão). */
 export function aptidaoSamuraiPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   if (!n) return null;
   return APTIDOES_SAMURAI.find((a) => a.nome.toLowerCase() === n) ?? null;
 }
@@ -1441,7 +1659,7 @@ export function aptidaoSamuraiPorNome(nome) {
  * Alcance curto do Corte de Chakra (H1 p. 76): 5 m + 1 m por Espírito.
  */
 export function alcanceCorteChakra(esp) {
-  return 5 + (Number(esp) || 0);
+  return 5 + finitoOu(esp, 0); // onda 223
 }
 
 /**
@@ -1449,7 +1667,7 @@ export function alcanceCorteChakra(esp) {
  * Arredonda para cima (regra geral de arredondamento, LB).
  */
 export function custoCorteChakra(esp) {
-  return Math.max(0, Math.ceil((Number(esp) || 0) / 2));
+  return Math.max(0, Math.ceil(finitoOu(esp, 0) / 2)); // onda 223
 }
 
 /**
@@ -1459,8 +1677,11 @@ export function custoCorteChakra(esp) {
  * diz só "+1 de bônus de dano"; somar na base é o lugar onde o dano
  * de arma entra, e o +1 passa pelo grau como o resto do dano base).
  */
-export function danoBaseCorteRapido(des, danoArma = 0, { katana = false, ambidestria = false } = {}) {
-  return Math.max(0, Math.ceil((Number(des) || 0) / 2) + (Number(danoArma) || 0) + (katana && !ambidestria ? 1 : 0));
+export function danoBaseCorteRapido(des, danoArma = 0, opcoes = {}) {
+  // Onda 223: opts null lançava; "false" ligava katana/ambidestria.
+  const { katana = false, ambidestria = false } = opcoes ?? {};
+  return Math.max(0, Math.ceil(finitoOu(des, 0) / 2) + finitoOu(danoArma, 0)
+    + (ligadoOu(katana) && !ligadoOu(ambidestria) ? 1 : 0));
 }
 
 /**
@@ -1469,7 +1690,7 @@ export function danoBaseCorteRapido(des, danoArma = 0, { katana = false, ambides
  * Com Issen e duas espadas, o Dano de Arma é dobrado (H1 p. 77).
  */
 export function danoBaseCorteChakra(forca, danoArma = 0, duasEspadas = false) {
-  return Math.max(0, Math.ceil((Number(forca) || 0) / 2) + (Number(danoArma) || 0) * (duasEspadas ? 2 : 1));
+  return Math.max(0, Math.ceil(finitoOu(forca, 0) / 2) + finitoOu(danoArma, 0) * (ligadoOu(duasEspadas) ? 2 : 1)); // onda 223
 }
 
 /**
@@ -1477,7 +1698,7 @@ export function danoBaseCorteChakra(forca, danoArma = 0, duasEspadas = false) {
  * (grau + 0,5), arredondado para cima se o total tiver decimal.
  */
 export function danoFinalMeioGrau(danoBase, grau) {
-  return Math.max(0, Math.ceil((Number(danoBase) || 0) * ((Number(grau) || 0) + 0.5)));
+  return Math.max(0, Math.ceil(finitoOu(danoBase, 0) * (finitoOu(grau, 0) + 0.5))); // onda 223
 }
 
 /**
@@ -1543,7 +1764,7 @@ export const ARMADURAS_LB = [
     fonte: "LB p. 136, 139", todo: "" }
 ];
 
-const slugArmaduraLb = (s) => (s ?? "")
+const slugArmaduraLb = (s) => textoOu(s)
   .replace(/([a-z])([A-Z])/g, "$1-$2").normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "").toLowerCase()
   .replace(/[^a-z0-9]+/g, "-").replace(/-de-/g, "-").replace(/^-|-$/g, ""); // snsId omite o "de"
@@ -1554,16 +1775,18 @@ const slugArmaduraLb = (s) => (s ?? "")
  * p. 135–136/139; id de outra origem não vira LB pelo nome);
  * nome só legado/manual sem id.
  */
-export function armaduraLbDoItem(item) {
-  const id = slugArmaduraLb((item?.system?.snsId ?? "")
-    .replace(/^sns\.equipamento\./, "") || (item?.system?.equipamentoId ?? ""));
+export function armaduraLbDoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  // Onda 105 — id forjado não-string não lança (textoTrim).
+  const id = slugArmaduraLb(textoTrim(item?.system?.snsId)
+    .replace(/^sns\.equipamento\./, "") || textoTrim(item?.system?.equipamentoId));
   if (id) return ARMADURAS_LB.find((a) => slugArmaduraLb(a.nome) === id) ?? null;
   return armaduraLbPorNome(item?.name);
 }
 
 /** Armadura do Livro Básico por nome (ou null) — v2.26.0. */
 export function armaduraLbPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   if (!n) return null;
   return ARMADURAS_LB.find((a) => a.nome.toLowerCase() === n) ?? null;
 }
@@ -1572,18 +1795,30 @@ export function armaduraLbPorNome(nome) {
  * H1 p. 78; a Vapor H1 p. 42–43): o id manda — colete leve com
  * categoria-texto "pesada" não vira pesada (Velocista, LB
  * p. 58–60); categoria/nome só legado/manual sem id conhecido. */
-export function ehArmaduraPesada(item) {
+
+/** Id de equipamento do item, normalizado: o pack grava slug
+ * (armadura-a-vapor) e o catálogo usa camelCase (armaduraAVapor);
+ * sem normalizar, item arrastado nunca resolvia. */
+export function idEquipamentoDoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  const bruto = textoTrim(item?.system?.equipamentoId)
+    || textoOu(item?.system?.snsId).replace(/^sns\.equipamento\./, "").trim();
+  const camel = bruto.replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
+  return camel === "armaduraDeBatalhaSamurai" ? "armaduraBatalhaSamurai" : camel;
+}
+
+export function ehArmaduraPesada(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
   const lb = armaduraLbDoItem(item);
   if (lb) return lb.tipo === "Pesada";
-  const id = (item?.system?.equipamentoId ?? "").trim()
-    || (item?.system?.snsId ?? "").replace(/^sns\.equipamento\./, "").trim();
+  const id = idEquipamentoDoItem(item);
   if (id === "armaduraBatalhaSamurai" || id === "armaduraAVapor") return true;
   // v3.62.0 (Onda 53): categoria manual é nome inteiro — substring
   // fazia "Não pesada" virar pesada e anular o Velocista.
-  const categoria = (item?.system?.categoria ?? "").trim().toLowerCase()
+  const categoria = textoTrim(item?.system?.categoria).toLowerCase()
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
   if (categoria === "pesada" || categoria === "armadura pesada") return true;
-  return !id && (item?.name ?? "").trim().toLowerCase()
+  return !id && textoTrim(item?.name).toLowerCase()
     === "armadura de batalha samurai";
 }
 
@@ -1595,8 +1830,11 @@ export function ehArmaduraPesada(item) {
 export function penalidadeArmaduraEfetiva(armaduraOuNome, temUsarArmadurasPesadas) {
   const a = typeof armaduraOuNome === "string" ? armaduraLbPorNome(armaduraOuNome) : armaduraOuNome;
   if (!a) return 0;
-  if (a.tipo === "Pesada" && !temUsarArmadurasPesadas && a.penalidadeSemAptidao != null) return a.penalidadeSemAptidao;
-  return a.penalidade ?? 0;
+  // Onda 238: getter não lança; "false" não é ter a aptidão.
+  const valor = (lerSeguro(a, "tipo") === "Pesada" && !ligadoOu(temUsarArmadurasPesadas)
+    && lerSeguro(a, "penalidadeSemAptidao") != null)
+    ? lerSeguro(a, "penalidadeSemAptidao") : lerSeguro(a, "penalidade");
+  return inteiroEntre(valor, -9, 0, 0);
 }
 
 /**
@@ -1631,11 +1869,11 @@ export const EQUIPAMENTOS_ESPECIAIS = [
  * snsId manda (renomear não perde a regra; id de outra origem não
  * vira especial pelo nome); nome só legado/manual sem id.
  */
-export function equipamentoEspecialDoItem(item) {
-  const id = (item?.system?.equipamentoId ?? "").toString().trim()
-    || (item?.system?.snsId ?? "").replace(/^sns\.equipamento\./, "");
+export function equipamentoEspecialDoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  const id = idEquipamentoDoItem(item);
   if (id) return EQUIPAMENTOS_ESPECIAIS.find((e) => e.id === id) ?? null;
-  const n = (item?.name ?? "").trim().toLowerCase();
+  const n = textoTrim(item?.name).toLowerCase();
   return EQUIPAMENTOS_ESPECIAIS.find((e) => e.nome.toLowerCase() === n) ?? null;
 }
 
@@ -1687,7 +1925,8 @@ export const CONDICOES = [
  * token mesmo sem duração. "paralisado" é apelido de Indefeso.
  */
 export function condicaoPorId(id) {
-  const canonico = id === "paralisado" ? "indefeso" : id;
+  const limpo = textoTrim(id); // onda 238
+  const canonico = limpo === "paralisado" ? "indefeso" : limpo;
   return CONDICOES.find((c) => c.id === canonico) ?? null;
 }
 export function iconeCondicao(id) {
@@ -1697,8 +1936,34 @@ export function iconeCondicao(id) {
 /** v3.14.0 — Combatentes como lista [{id, actorId}] (Foundry: turns/
  * combatants; stub de teste: array). */
 function combatentesLista(combate) {
-  const bruto = combate?.turns ?? combate?.combatants ?? [];
-  return [...bruto].map((c) => ({ id: c?.id ?? null, actorId: c?.actorId ?? c?.actor?.id ?? null }));
+  const bruto = lerSeguro(combate, "turns") ?? lerSeguro(combate, "combatants") ?? [];
+  // Onda 170: turns/combatants forjado não-iterável lançava aqui e
+  // derrubava condicaoVigente do derivado. Onda 238: getter de
+  // combatente/actor/token idem — ilegível vira âncora nula.
+  return listaSegura(bruto).map((c) => ({ id: lerSeguro(c, "id") ?? null,
+    actorId: lerSeguro(c, "actorId") ?? lerSeguro(lerSeguro(c, "actor"), "id") ?? null,
+    actorUuid: typeof lerSeguro(lerSeguro(c, "actor"), "uuid") === "string"
+      ? lerSeguro(lerSeguro(c, "actor"), "uuid") : null,
+    tokenId: lerSeguro(c, "tokenId") ?? lerSeguro(lerSeguro(c, "token"), "id") ?? null }));
+}
+/** Onda 128 — índice do combatente âncora: uuid manda (sintético
+ * irmão tem o mesmo actorId do base e ancorava no turno errado;
+ * mesmo padrão de _combatenteDoAtor, onda 116). Sintético resolve
+ * pelo uuid do ator ou pelo tokenId embutido nele (combatente sem
+ * actor carregado); base só casa combatente não-sintético; sem
+ * uuid, legado casa actorId. Sem match próprio: -1 (não inventa
+ * âncora no irmão — fica pendente p/ a entrada no combate). */
+function indiceAncora(lista, actorId, actorUuid) {
+  if (typeof actorUuid === "string" && actorUuid) {
+    const exato = lista.findIndex((c) => c.actorUuid === actorUuid);
+    if (exato >= 0) return exato;
+    const tokenId = actorUuid.match(/\.Token\.([^.]+)\./)?.[1] ?? null;
+    if (tokenId) return lista.findIndex((c) => c.tokenId === tokenId
+      && (!actorId || c.actorId === actorId));
+    return lista.findIndex((c) => c.actorId === actorId
+      && !String(c.actorUuid ?? "").includes(".Token."));
+  }
+  return lista.findIndex((c) => c.actorId === actorId);
 }
 function turnoAbsoluto(combate, rodada, turno) {
   const porRodada = Math.max(1, combatentesLista(combate).length);
@@ -1715,18 +1980,24 @@ function turnoAbsoluto(combate, rodada, turno) {
  * nativo (turnos da mesa até esse fim de turno, expiry turnEnd) —
  * ou null sem combate/vítima no tracker (não inventa âncora).
  */
-export function expiracaoAncoraVitima({ combate = null, ancoraActorId = null, turnos = 0 } = {}) {
-  const n = Math.floor(Number(turnos) || 0);
+export function expiracaoAncoraVitima(arg = {}) {
+  // Onda 238: arg null/getter e Number cru (bool/hex/Symbol cunhava
+  // turnos ou lançava) — finitoOu inteiro, como duracaoCondicao.
+  const combate = lerSeguro(arg, "combate") ?? null;
+  const ancoraActorId = lerSeguro(arg, "ancoraActorId") ?? null;
+  const ancoraActorUuid = lerSeguro(arg, "ancoraActorUuid") ?? null;
+  const n = Math.floor(finitoOu(lerSeguro(arg, "turnos"), 0));
   if (!combate || !ancoraActorId || n <= 0) return null;
   const lista = combatentesLista(combate);
-  const idx = lista.findIndex((c) => c.actorId === ancoraActorId);
+  const idx = indiceAncora(lista, ancoraActorId, ancoraActorUuid);
   if (idx < 0) return null;
-  const rodada = Number(combate.round) || 0;
-  const turno = Number(combate.turn) || 0;
+  const rodada = Math.floor(finitoOu(lerSeguro(combate, "round"), 0));
+  const turno = Math.floor(finitoOu(lerSeguro(combate, "turn"), 0));
   const primeiraRodada = idx >= turno ? rodada : rodada + 1;
   const rodadaFim = primeiraRodada + n - 1;
-  return { combatId: combate.id ?? null, rodada: rodadaFim, turno: idx,
+  return { combatId: lerSeguro(combate, "id") ?? null, rodada: rodadaFim, turno: idx,
     combatantId: lista[idx].id, ancoraActorId,
+    ancoraActorUuid: typeof ancoraActorUuid === "string" ? ancoraActorUuid : null,
     valorDuracao: turnoAbsoluto(combate, rodadaFim, idx) - turnoAbsoluto(combate, rodada, turno) + 1 };
 }
 
@@ -1736,59 +2007,115 @@ export function expiracaoAncoraVitima({ combate = null, ancoraActorId = null, tu
  * o próximo turno dela é o da rodada seguinte; fora dele, é a
  * próxima ocorrência do turno da origem.
  */
-export function expiracaoFintado({ combate = null, origemActorId = null } = {}) {
+export function expiracaoFintado(arg = {}) {
+  const combate = lerSeguro(arg, "combate") ?? null; // onda 238
+  const origemActorId = lerSeguro(arg, "origemActorId") ?? null;
+  const origemActorUuid = lerSeguro(arg, "origemActorUuid") ?? null;
   if (!combate || !origemActorId) return null;
   const lista = combatentesLista(combate);
-  const idx = lista.findIndex((c) => c.actorId === origemActorId);
+  const idx = indiceAncora(lista, origemActorId, origemActorUuid);
   if (idx < 0) return null;
-  const rodada = Number(combate.round) || 0;
-  const turno = Number(combate.turn) || 0;
+  const rodada = Math.floor(finitoOu(lerSeguro(combate, "round"), 0));
+  const turno = Math.floor(finitoOu(lerSeguro(combate, "turn"), 0));
   const rodadaFim = idx > turno ? rodada : rodada + 1;
-  return { combatId: combate.id ?? null, rodada: rodadaFim, turno: idx,
+  return { combatId: lerSeguro(combate, "id") ?? null, rodada: rodadaFim, turno: idx,
     combatantId: lista[idx].id, ancoraActorId: origemActorId,
+    ancoraActorUuid: typeof origemActorUuid === "string" ? origemActorUuid : null,
     valorDuracao: turnoAbsoluto(combate, rodadaFim, idx) - turnoAbsoluto(combate, rodada, turno) + 1 };
 }
 
-/** v3.14.0 — O ponto de expiração ancorado já passou neste combate? */
+/** v3.14.0 — O ponto de expiração ancorado já passou neste combate?
+ * Onda 70: âncora é de UM combate — combate diferente ou ausente
+ * (encerrado/apagado) expira, senão a condição nunca vencia fora do
+ * combate de origem. O índice do turno é recalculado pelo
+ * combatantId (fallback ancoraActorId): combatente que entra/sai
+ * deslocava o índice gravado e expirava cedo/tarde; âncora fora do
+ * tracker do mesmo combate também expira (o turno dela não volta). */
+function turnoAncoraAtual(expira, combate) {
+  const lista = combatentesLista(combate);
+  if (!lista.length || (!lerSeguro(expira, "combatantId") && !lerSeguro(expira, "ancoraActorId")))
+    return finitoOu(lerSeguro(expira, "turno"), 0); // onda 170/238
+  if (lerSeguro(expira, "combatantId")) {
+    const idx = lista.findIndex((c) => c.id === lerSeguro(expira, "combatantId"));
+    return idx >= 0 ? idx : null;
+  }
+  // Onda 128: fallback sem combatantId lê pelo uuid da âncora —
+  // actorId sozinho lia o turno do irmão sintético.
+  const idx = indiceAncora(lista, lerSeguro(expira, "ancoraActorId"),
+    lerSeguro(expira, "ancoraActorUuid"));
+  return idx >= 0 ? idx : null;
+}
 export function expiracaoAncoradaPassou(expira, combate = globalThis.game?.combat ?? null) {
-  if (!expira || !combate || (expira.combatId && combate.id && expira.combatId !== combate.id)) return false;
-  return turnoAbsoluto(combate, Number(combate.round) || 0, Number(combate.turn) || 0)
-    > turnoAbsoluto(combate, Number(expira.rodada) || 0, Number(expira.turno) || 0);
+  if (!expira) return false;
+  const combatId = lerSeguro(expira, "combatId"); // onda 238
+  if (combatId && (!combate || lerSeguro(combate, "id") !== combatId)) return true;
+  if (!combate) return false;
+  const turno = turnoAncoraAtual(expira, combate);
+  if (turno === null) return true;
+  return turnoAbsoluto(combate, finitoOu(lerSeguro(combate, "round"), 0),
+      finitoOu(lerSeguro(combate, "turn"), 0))
+    > turnoAbsoluto(combate, finitoOu(lerSeguro(expira, "rodada"), 0), turno);
 }
 
 export function dadosCondicao(id, extra = {}) {
   const c = condicaoPorId(id);
-  const canonico = c?.id ?? id;
-  const { turnos, ancoraActorId, expiracao, ...resto } = extra ?? {};
-  const n = Math.floor(Number(turnos) || 0);
+  const canonico = c?.id ?? textoTrim(id);
+  // Onda 238: extra com getter não lança e não sobrescreve a
+  // identidade da condição (statuses/img/showIcon/duration/start);
+  // name/flags/origin do chamador (Sangrando ×N) seguem valendo.
+  const turnos = lerSeguro(extra, "turnos");
+  const ancoraActorId = lerSeguro(extra, "ancoraActorId");
+  const ancoraActorUuid = lerSeguro(extra, "ancoraActorUuid");
+  const expiracao = lerSeguro(extra, "expiracao");
+  const resto = {};
+  let chaves = [];
+  try { chaves = extra && typeof extra === "object" ? Object.keys(extra) : []; }
+  catch { chaves = []; }
+  for (const k of chaves) {
+    if (["turnos", "ancoraActorId", "ancoraActorUuid", "expiracao",
+      "statuses", "img", "showIcon", "duration", "start"].includes(k)) continue;
+    const v = lerSeguro(extra, k);
+    if (v !== undefined) resto[k] = v;
+  }
+  const n = Math.floor(finitoOu(turnos, 0));
   const combate = globalThis.game?.combat ?? null;
   // v3.14.0 — com âncora (vítima, LB p. 253) ou expiração pronta
   // (Fintado, LB p. 263), a duração nativa vai até o fim daquele
   // turno; sem âncora, comportamento anterior (turnos da mesa).
   const exp = expiracao ?? (n > 0 && ancoraActorId
-    ? expiracaoAncoraVitima({ combate, ancoraActorId, turnos: n }) : null);
-  const valor = exp?.valorDuracao ?? n;
+    ? expiracaoAncoraVitima({ combate, ancoraActorId, ancoraActorUuid, turnos: n }) : null);
+  const valor = Math.floor(finitoOu(lerSeguro(exp, "valorDuracao") ?? n, 0));
   const duracao = valor > 0 ? {
     duration: { value: valor, units: "turns", expiry: "turnEnd" },
-    start: { combat: combate?.id ?? null, combatant: exp?.combatantId ?? null,
-      round: combate?.round ?? null, turn: combate?.turn ?? null,
+    start: { combat: lerSeguro(combate, "id") ?? null,
+      combatant: lerSeguro(exp, "combatantId") ?? null,
+      round: lerSeguro(combate, "round") ?? null,
+      turn: lerSeguro(combate, "turn") ?? null,
       time: globalThis.game?.time?.worldTime ?? null }
   } : {};
   const dados = {
-    name: c?.nome ?? id,
-    img: iconeCondicao(id),
+    name: c?.nome ?? canonico,
+    img: iconeCondicao(canonico),
     statuses: [`sns-${canonico}`],
     showIcon: globalThis.CONST?.ACTIVE_EFFECT_SHOW_ICON?.ALWAYS ?? 2,
     ...duracao,
     ...resto
   };
   if (exp) {
-    dados.flags = { ...(dados.flags ?? {}), "shinobi-no-sho": {
-      ...(dados.flags?.["shinobi-no-sho"] ?? {}),
-      condicao: { ...(dados.flags?.["shinobi-no-sho"]?.condicao ?? {}),
+    const flagsBrutas = lerSeguro(dados, "flags");
+    const flagsSns = flagsBrutas && typeof flagsBrutas === "object"
+      ? lerSeguro(flagsBrutas, "shinobi-no-sho") : null;
+    dados.flags = { ...(flagsBrutas && typeof flagsBrutas === "object" ? flagsBrutas : {}),
+      "shinobi-no-sho": {
+      ...(flagsSns && typeof flagsSns === "object" ? flagsSns : {}),
+      condicao: { ...((flagsSns && typeof flagsSns === "object"
+        && lerSeguro(flagsSns, "condicao")) || {}),
         id: canonico, ...(n > 0 ? { turnosVitima: n } : {}),
-        expiraNoFimDoTurno: { combatId: exp.combatId, rodada: exp.rodada,
-          turno: exp.turno, ancoraActorId: exp.ancoraActorId } }
+        expiraNoFimDoTurno: { combatId: lerSeguro(exp, "combatId"),
+          rodada: lerSeguro(exp, "rodada"), turno: lerSeguro(exp, "turno"),
+          combatantId: lerSeguro(exp, "combatantId") ?? null,
+          ancoraActorId: lerSeguro(exp, "ancoraActorId"),
+          ancoraActorUuid: lerSeguro(exp, "ancoraActorUuid") ?? null } }
     } };
   }
   return dados;
@@ -1799,26 +2126,44 @@ export function dadosCondicao(id, extra = {}) {
  * v3.14.0 — com âncora na vítima (LB p. 253), conta turnos DELA
  * até o fim do turno de expiração, não turnos da mesa. */
 export function duracaoCondicaoRestante(efeito, combate = globalThis.game?.combat ?? null) {
-  const expira = efeito?.flags?.["shinobi-no-sho"]?.condicao?.expiraNoFimDoTurno;
-  if (expira && combate && (!expira.combatId || !combate.id || expira.combatId === combate.id)) {
+  const expira = lerSeguro(lerSeguro(lerSeguro(lerSeguro(efeito, "flags"),
+    "shinobi-no-sho"), "condicao"), "expiraNoFimDoTurno"); // onda 238
+  if (expira && lerSeguro(expira, "combatId")
+    && (!combate || lerSeguro(combate, "id") !== lerSeguro(expira, "combatId"))) return 0;
+  if (expira && combate && (!lerSeguro(expira, "combatId")
+    || lerSeguro(combate, "id") === lerSeguro(expira, "combatId"))) {
     const porRodada = Math.max(1, combatentesLista(combate).length);
-    const diff = turnoAbsoluto(combate, Number(expira.rodada) || 0, Number(expira.turno) || 0)
-      - turnoAbsoluto(combate, Number(combate.round) || 0, Number(combate.turn) || 0);
+    const turnoAncora = turnoAncoraAtual(expira, combate);
+    if (turnoAncora === null) return 0;
+    const diff = turnoAbsoluto(combate, finitoOu(lerSeguro(expira, "rodada"), 0), turnoAncora)
+      - turnoAbsoluto(combate, finitoOu(lerSeguro(combate, "round"), 0),
+        finitoOu(lerSeguro(combate, "turn"), 0));
     if (diff < 0) return 0;
     return Math.floor(diff / porRodada) + 1;
   }
-  const d = efeito?.duration ?? {};
-  const valor = Number(d.value ?? d.turns ?? d.rounds);
+  const dBruto = lerSeguro(efeito, "duration");
+  const d = dBruto && typeof dBruto === "object" ? dBruto : {};
+  // Onda 170: duração bool/hex/array cunhava turnos (Number(true)=1,
+  // Number("0x2")=2) — só decimal conta, idem demais números crus.
+  const valor = finitoOu(lerSeguro(d, "value") ?? lerSeguro(d, "turns")
+    ?? lerSeguro(d, "rounds"), NaN);
   if (!Number.isFinite(valor) || valor <= 0) return null;
-  const unidades = d.units ?? (d.turns != null ? "turns" : "rounds");
+  const unidades = lerSeguro(d, "units")
+    ?? (lerSeguro(d, "turns") != null ? "turns" : "rounds");
   if (!combate) return valor;
-  const inicioRodada = Number(efeito?.start?.round ?? d.startRound);
-  const inicioTurno = Number(efeito?.start?.turn ?? d.startTurn);
+  const inicioRodada = finitoOu(lerSeguro(lerSeguro(efeito, "start"), "round")
+    ?? lerSeguro(d, "startRound"), NaN);
+  const inicioTurno = finitoOu(lerSeguro(lerSeguro(efeito, "start"), "turn")
+    ?? lerSeguro(d, "startTurn"), NaN);
   if (!Number.isFinite(inicioRodada)) return valor;
-  const porRodada = Math.max(1, combate.turns?.length ?? combate.combatants?.size ?? 1);
+  const porRodada = Math.max(1, lerSeguro(lerSeguro(combate, "turns"), "length")
+    ?? lerSeguro(lerSeguro(combate, "combatants"), "size") ?? 1);
+  const rodadaAtual = finitoOu(lerSeguro(combate, "round"), inicioRodada);
   const decorridos = unidades === "rounds"
-    ? Math.max(0, (combate.round ?? inicioRodada) - inicioRodada)
-    : Math.max(0, ((combate.round ?? inicioRodada) - inicioRodada) * porRodada + ((combate.turn ?? inicioTurno) - (Number.isFinite(inicioTurno) ? inicioTurno : 0)));
+    ? Math.max(0, rodadaAtual - inicioRodada)
+      : Math.max(0, (rodadaAtual - inicioRodada) * porRodada
+        + (finitoOu(lerSeguro(combate, "turn"), inicioTurno)
+          - (Number.isFinite(inicioTurno) ? inicioTurno : 0)));
   return Math.max(0, valor - decorridos);
 }
 
@@ -1829,10 +2174,18 @@ export function duracaoCondicaoRestante(efeito, combate = globalThis.game?.comba
  * v3.14.0 — expiração ancorada (vítima/Fintado) passada também não
  * vige, mesmo sem o núcleo ter expirado o AE. */
 export function condicaoVigente(efeito) {
-  if (!efeito || efeito.disabled || efeito.isSuppressed || efeito.isExpired) return false;
-  if (expiracaoAncoradaPassou(efeito.flags?.["shinobi-no-sho"]?.condicao?.expiraNoFimDoTurno)) return false;
-  const d = efeito.duration ?? {};
-  const valor = Number(d.value ?? d.turns ?? d.rounds);
+  // Onda 145: disabled/isSuppressed/isExpired "false" (string de
+  // import/macro) é truthy e apagava a condição do derivado.
+  if (!efeito || typeof efeito !== "object" || ligadoOu(lerSeguro(efeito, "disabled"))
+    || ligadoOu(lerSeguro(efeito, "isSuppressed"))
+    || ligadoOu(lerSeguro(efeito, "isExpired"))) return false; // onda 238
+  if (expiracaoAncoradaPassou(lerSeguro(lerSeguro(lerSeguro(
+    lerSeguro(efeito, "flags"), "shinobi-no-sho"), "condicao"),
+    "expiraNoFimDoTurno"))) return false;
+  const dBruto = lerSeguro(efeito, "duration");
+  const d = dBruto && typeof dBruto === "object" ? dBruto : {};
+  const valor = finitoOu(lerSeguro(d, "value") ?? lerSeguro(d, "turns")
+    ?? lerSeguro(d, "rounds"), NaN); // onda 170/238
   if (Number.isFinite(valor) && valor > 0)
     return (duracaoCondicaoRestante(efeito) ?? valor) > 0;
   return true;
@@ -1853,7 +2206,10 @@ export function condicaoVigente(efeito) {
  * @returns {Array<{valor:number|null, nota:string}>}
  */
 export function penalidadesCondicaoAtaqueTeste(statuses, escopo, opts = {}) {
-  const tem = (id) => (statuses ?? []).includes(`sns-${id}`) || (statuses ?? []).includes(id);
+  // Onda 145: statuses Set lançava (sem includes) e string casava
+  // por substring — só array/Set de verdade, idem deslocamento.
+  const lista = Array.isArray(statuses) || statuses instanceof Set ? [...statuses] : [];
+  const tem = (id) => lista.includes(`sns-${id}`) || lista.includes(id);
   const ataque = escopo === "ataque-cc" || escopo === "ataque-cd";
   const itens = [];
   const penalizar = (valor, nota) => itens.push({ valor, nota });
@@ -1869,7 +2225,7 @@ export function penalidadesCondicaoAtaqueTeste(statuses, escopo, opts = {}) {
     penalizar(-1, ataque ? "ofuscado: debilitado nos ataques (−1) (LB p. 278)"
       : "ofuscado: debilitado em testes de perícia/atributo (−1) (LB p. 278)");
   if (tem("debilitado")) {
-    const nivel = Math.min(3, Math.max(1, Math.floor(Number(opts.nivelDebilitado) || 1)));
+    const nivel = inteiroEntre(lerSeguro(opts, "nivelDebilitado"), 1, 3, 1); // onda 238
     penalizar(-nivel, `debilitado: −${nivel} de precisão em todos os testes (LB p. 276)`);
   }
   if (tem("amedrontado") && !tem("aterrorizado"))
@@ -1886,7 +2242,8 @@ export function penalidadesCondicaoAtaqueTeste(statuses, escopo, opts = {}) {
  * quem lê condição enxerga a derivada; tirar a origem tira a derivada.
  */
 export function condicoesDerivadas(statuses) {
-  const tem = (id) => (statuses ?? []).includes(`sns-${id}`) || (statuses ?? []).includes(id);
+  const lista = Array.isArray(statuses) || statuses instanceof Set ? [...statuses] : [];
+  const tem = (id) => lista.includes(`sns-${id}`) || lista.includes(id);
   const derivadas = [];
   if (tem("inconsciente") && !tem("indefeso")) derivadas.push({ id: "indefeso", de: "inconsciente" });
   if (tem("aterrorizado") && !tem("atordoado")) derivadas.push({ id: "atordoado", de: "aterrorizado" });
@@ -1901,8 +2258,10 @@ export function condicoesDerivadas(statuses) {
  * o livro não diz como arredondar, TODO confirmar).
  */
 export function deslocamentoComCondicoes(base, statuses) {
-  const tem = (id) => (statuses ?? []).includes(`sns-${id}`) || (statuses ?? []).includes(id);
-  const valor = Number(base) || 0;
+  const lista = Array.isArray(statuses) || statuses instanceof Set
+    ? [...statuses] : [];
+  const tem = (id) => lista.includes(`sns-${id}`) || lista.includes(id);
+  const valor = Math.max(0, finitoOu(base));
   if (tem("impedido") || tem("agarrado"))
     return { valor: 0, nota: "impedido: não se desloca (LB p. 278)" };
   if (tem("lento"))
@@ -1966,14 +2325,26 @@ export const CONDICOES_DIRECIONADAS = [
  * núcleo, separada da paleta).
  */
 export function removerCondicoesForaDoSistema(statusEffects, specialStatusEffects) {
-  for (const entrada of Object.values(statusEffects ?? {})) {
-    const id = entrada?.id;
-    if (id && !String(id).startsWith("sns-")) delete statusEffects[id];
+  // Onda 238: primitivo/getter não lança na inicialização e chave
+  // divergente do id não deixa entrada fora do sistema na paleta.
+  if (statusEffects && typeof statusEffects === "object") {
+    let entradas = [];
+    try { entradas = Object.entries(statusEffects); } catch { entradas = []; }
+    for (const [chave, entrada] of entradas) {
+      const id = textoOu(lerSeguro(entrada, "id"));
+      if (!chave.startsWith("sns-") || (id && !id.startsWith("sns-"))) {
+        try { delete statusEffects[chave]; } catch { /* proxy travado */ }
+      }
+    }
   }
-  if (specialStatusEffects) {
-    specialStatusEffects.DEFEATED = "sns-morrendo";
-    for (const [chave, id] of Object.entries(specialStatusEffects)) {
-      if (!String(id).startsWith("sns-")) delete specialStatusEffects[chave];
+  if (specialStatusEffects && typeof specialStatusEffects === "object") {
+    try { specialStatusEffects.DEFEATED = "sns-morrendo"; } catch { return; }
+    let entradas = [];
+    try { entradas = Object.entries(specialStatusEffects); } catch { entradas = []; }
+    for (const [chave, id] of entradas) {
+      if (!textoOu(id).startsWith("sns-")) {
+        try { delete specialStatusEffects[chave]; } catch { /* idem */ }
+      }
     }
   }
 }
@@ -2294,8 +2665,8 @@ export const RESUMOS_EFEITOS_COMUNS = {
   adoecer: "Compulsão. Vítima tonta pela duração da ilusão.",
   atordoar: "Aflição. Vítima atordoada até o fim do próximo turno. Pode ser repetido na mesma cena no mesmo alvo.",
 };
-export const resumoPoderComum=(id)=>RESUMOS_PODERES_COMUNS[id]??"";
-export const resumoEfeitoComum=(id)=>RESUMOS_EFEITOS_COMUNS[id]??"";
+export const resumoPoderComum=(id)=>Object.hasOwn(RESUMOS_PODERES_COMUNS,textoOu(id))?RESUMOS_PODERES_COMUNS[textoOu(id)]:""; // onda 164
+export const resumoEfeitoComum=(id)=>Object.hasOwn(RESUMOS_EFEITOS_COMUNS,textoOu(id))?RESUMOS_EFEITOS_COMUNS[textoOu(id)]:""; // onda 164
 
 /**
  * v3.13.0 — Ícone de cada efeito comum (arte já existente no módulo
@@ -2395,12 +2766,21 @@ export function poderComumPorId(id) {
  * Busca um efeito comum por id (qualquer poder). Retorna o efeito com
  * `poderId` anexado, ou null.
  */
+let _indiceEfeitoComumPorId = null;
 export function efeitoComumPorId(id) {
-  for (const p of PODERES_COMUNS) {
-    const e = p.efeitos.find((x) => x.id === id);
-    if (e) return { ...e, poderId: p.id };
+  // Onda 112 — índice preguiçoso (mesmo padrão de aptidaoPorNome):
+  // antes varria 10 poderes/74 efeitos a cada leitura (HUD/ficha/
+  // derivados por item). Cópia por chamada mantida: chamador pode
+  // mutar o retorno sem envenenar o catálogo.
+  if (!_indiceEfeitoComumPorId) {
+    _indiceEfeitoComumPorId = new Map();
+    for (const p of PODERES_COMUNS)
+      for (const e of p.efeitos)
+        if (!_indiceEfeitoComumPorId.has(e.id))
+          _indiceEfeitoComumPorId.set(e.id, { e, poderId: p.id });
   }
-  return null;
+  const achado = _indiceEfeitoComumPorId.get(id);
+  return achado ? { ...achado.e, poderId: achado.poderId } : null;
 }
 
 /**
@@ -2411,25 +2791,26 @@ export function efeitoComumPorId(id) {
  * avisa sem casar pelo nome. Nível comprado é o teto conhecido
  * (PP = nível, LB p. 84); nível usado ≤ comprado é escolha de uso.
  */
-const normIdentidadePoder = (s) => (s ?? "").toString().normalize("NFD")
+const normIdentidadePoder = (s) => textoOu(s).normalize("NFD") // onda 160: nome [x] não resolve
   .replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
 export function basicoPorId(id) {
-  return JUTSUS_BASICOS.find((j) => j.id === (id ?? "").trim()) ?? null;
+  return JUTSUS_BASICOS.find((j) => j.id === textoTrim(id)) ?? null;
 }
 export function basicoIdPorNome(nome) {
   const alvo = normIdentidadePoder(nome);
   return JUTSUS_BASICOS.find((j) => normIdentidadePoder(j.nome) === alvo)?.id ?? null;
 }
-export const poderIdConhecido = (id) => !!poderComumPorId((id ?? "").trim());
-export const efeitoIdConhecido = (id) => !!efeitoComumPorId((id ?? "").trim());
+export const poderIdConhecido = (id) => !!poderComumPorId(textoTrim(id));
+export const efeitoIdConhecido = (id) => !!efeitoComumPorId(textoTrim(id));
 export const basicoIdConhecido = (id) => !!basicoPorId(id);
 /** Id do jutsu básico do item: basicoId manda; sem id e sem vínculo
  * de poder/efeito, nome exato é legado ainda não migrado. */
-export function idBasicoItem(item) {
+export function idBasicoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
   const sys = item?.system ?? {};
-  const id = (sys.basicoId ?? "").trim();
+  const id = textoTrim(sys.basicoId);
   if (id) return id;
-  if ((sys.poderId ?? "").trim() || (sys.efeitoId ?? "").trim()) return "";
+  if (textoTrim(sys.poderId) || textoTrim(sys.efeitoId)) return "";
   return basicoIdPorNome(item?.name ?? "") ?? "";
 }
 export const ehJutsuBasicoItem = (item) => basicoIdConhecido(idBasicoItem(item));
@@ -2445,39 +2826,57 @@ export function naturezaEfeitoComum(efeito) {
   return efeito ? naturezaPoderComum(efeito.poderId) : "";
 }
 export const NATUREZAS_PODER = [...ELEMENTOS_BASICOS, "ninpou"];
-/** Natureza que a automação lê: naturezaId estruturada vence;
- * depois catálogo (poder/efeito). Texto `elemento` aposentado
- * na v2.56.0 (migração converte p/ naturezaId). */
-export function naturezaItemPoder(item) {
+/** Natureza que a automação lê: naturezaId estruturada válida
+ * vence (escolha do efeito, ex.: Canhão via Suiton); depois
+ * catálogo (poder/efeito); por fim o elemento legado recuperável
+ * (elemento/natureza texto, trait natureza:) — item importado/
+ * ainda não migrado não perde o elemento (Onda 68). */
+export function naturezaItemPoder(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
   const sys = item?.system ?? {};
-  const estruturada = (sys.naturezaId ?? "").trim();
+  // Onda 91 — id forjado não-string não lança no trim.
+  const txt = (v) => typeof v === "string" ? v.trim() : "";
+  const estruturada = txt(sys.naturezaId);
   if (NATUREZAS_PODER.includes(estruturada)) return estruturada;
-  const doPoder = naturezaPoderComum((sys.poderId ?? "").trim());
+  const doPoder = naturezaPoderComum(txt(sys.poderId));
   if (doPoder) return doPoder;
-  const doEfeito = naturezaEfeitoComum(efeitoComumPorId((sys.efeitoId ?? "").trim()));
+  const doEfeito = naturezaEfeitoComum(efeitoComumPorId(txt(sys.efeitoId)));
   if (doEfeito) return doEfeito;
-  return "";
+  return naturezaLegadaRecuperavel(sys);
 }
 /** Nível comprado/conhecido bruto do jutsu (só nivelComprado —
  * nivel/nivelUsado aposentados na v2.56.0, migração converte). */
 export function nivelCompradoItem(item) {
-  const bruto = item?.system?.nivelComprado ?? 1;
-  return typeof bruto === "number" && bruto > 0 ? bruto : 1;
+  const bruto = lerSeguro(lerSeguro(item, "system"), "nivelComprado") ?? 1; // onda 229
+  // Onda 91 — nível é inteiro: fracionário floor, string numérica
+  // converte (sem teto aqui: o aviso fora de 1–10 lê o bruto).
+  // Onda 160: parser próprio aceitava hex/científico ("0x9"/"1e1"
+  // cunhavam nível/PP) — finitoOu (onda 154) é o dono da conversão.
+  const numero = finitoOu(bruto, 1);
+  return numero > 0 ? Math.floor(numero) : 1;
 }
 /** Nível conhecido de qualquer item de poder: jutsu lê
  * nivelComprado; hijutsu/talento leem nivel (container/aptidão). */
-export function nivelConhecidoItem(item) {
+export function nivelConhecidoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 229
   const sys = item?.system ?? {};
-  return item?.type === "jutsu" ? (sys.nivelComprado ?? 0) : (sys.nivel ?? 0);
+  const bruto = item?.type === "jutsu" ? (sys.nivelComprado ?? 0) : (sys.nivel ?? 0);
+  // Onda 100: inteiro finito (0 = não comprado, preservado).
+  return Math.max(0, Math.floor(finitoOu(bruto, 0)));
 }
 /** Nível comprado utilizável: 1–10 (fora disso, aviso — não inventa). */
 export function nivelCompradoValido(item) {
   return Math.max(1, Math.min(10, nivelCompradoItem(item) || 1));
 }
 /** Nível usado preso ao teto: [mínimo do efeito, comprado]. */
-export function nivelUsadoValido(nivelUsado, { minimo = 1, comprado = 10 } = {}) {
-  const teto = Math.max(minimo, Math.min(10, comprado || 10));
-  return Math.max(minimo, Math.min(teto, nivelUsado || minimo));
+export function nivelUsadoValido(nivelUsado, opcoes = {}) {
+  const minimo = lerSeguro(opcoes, "minimo") ?? 1; // onda 229
+  const comprado = lerSeguro(opcoes, "comprado") ?? 10;
+  // Onda 82 — nível é inteiro: decimal digitado/importado faz floor
+  // na raiz (custo/dano/CD nunca recebem 2,9).
+  const min = Math.max(1, Math.min(10, Math.floor(finitoOu(minimo, 1) || 1)));
+  const teto = Math.max(min, Math.min(10, Math.floor(finitoOu(comprado, 10) || 10)));
+  return Math.max(min, Math.min(teto, Math.floor(finitoOu(nivelUsado, min) || min)));
 }
 
 /**
@@ -2488,7 +2887,15 @@ export function nivelUsadoValido(nivelUsado, { minimo = 1, comprado = 10 } = {})
  * 2º poder elemental sem Espírito 10 (LB p. 89–90) e texto de
  * elemento divergindo da natureza estruturada/catálogo.
  */
-export function avisosPoderesIdentidadeNivel({ items = [], nc = 4, espirito = 0, claId = "", claNome = "" } = {}) {
+export function avisosPoderesIdentidadeNivel(arg = {}) {
+  // Onda 229: getter no arg/item fecha sem derrubar os avisos bons.
+  const itemsBrutos = lerSeguro(arg, "items") ?? [];
+  const ncBruto = lerSeguro(arg, "nc") ?? 4;
+  const espiritoBruto = lerSeguro(arg, "espirito") ?? 0;
+  const claId = lerSeguro(arg, "claId") ?? "";
+  const claNome = lerSeguro(arg, "claNome") ?? "";
+  const items = itensCriacaoSeguros(itemsBrutos);
+  const nc = ncInteiro(ncBruto);
   const avisos = [];
   const limite = limitePoderPericia(nc);
   const vistos = { poder: new Map(), efeito: new Map(), basico: new Map(), hijutsu: new Map(), claContainer: new Map(), efeitoRestrito: new Map() };
@@ -2503,8 +2910,8 @@ export function avisosPoderesIdentidadeNivel({ items = [], nc = 4, espirito = 0,
   // Teto comprado primeiro: aviso do efeito não depende da ordem.
   for (const item of items) {
     const sys = item?.system ?? {};
-    if (item?.type === "jutsu" && (sys.poderId ?? "").trim() && !(sys.efeitoId ?? "").trim()) {
-      const poderId = sys.poderId.trim();
+    if (item?.type === "jutsu" && textoTrim(sys.poderId) && !textoTrim(sys.efeitoId)) {
+      const poderId = textoTrim(sys.poderId);
       comprados.set(poderId, Math.max(comprados.get(poderId) ?? 0, nivelCompradoValido(item)));
     }
   }
@@ -2512,53 +2919,65 @@ export function avisosPoderesIdentidadeNivel({ items = [], nc = 4, espirito = 0,
     const sys = item?.system ?? {};
     if (item?.type === "hijutsu") {
       const id = idHijutsuItem(item);
-      const claContainerId = (sys.claId ?? "").trim();
-      if ((sys.hijutsuId ?? "").trim() && !hijutsuIdConhecido(sys.hijutsuId)) {
-        avisos.push(`"${item.name}": hijutsu desconhecido (${sys.hijutsuId.trim()}) — sem efeitos do catálogo até o mestre corrigir.`);
+      const claContainerId = textoTrim(sys.claId);
+      // Onda 160: id presente mas lixo (array/número) também avisa —
+      // textoTrim vazio passava calado, sem efeito e sem PP.
+      const idPresente = (v) => v != null && v !== ""
+        && !(typeof v === "string" && !v.trim());
+      if (idPresente(sys.hijutsuId) && !hijutsuIdConhecido(sys.hijutsuId)) {
+        avisos.push(`"${nomeSeguro(item) || "?"}": hijutsu desconhecido (${textoTrim(sys.hijutsuId) || "?"}) — sem efeitos do catálogo até o mestre corrigir.`);
       }
-      if (claContainerId && !claIdConhecido(claContainerId)) {
-        avisos.push(`"${item.name}": clã desconhecido (${claContainerId}) — sem efeitos do catálogo até o mestre corrigir.`);
+      if (idPresente(sys.claId) && !claIdConhecido(claContainerId)) {
+        avisos.push(`"${nomeSeguro(item) || "?"}": clã desconhecido (${claContainerId || "?"}) — sem efeitos do catálogo até o mestre corrigir.`);
       }
-      if (claContainerId) duplicado("claContainer", claContainerId, item.name, "container de clã");
-      else duplicado("hijutsu", id || normIdentidadePoder(item.name), item.name, "hijutsu");
+      // Onda 183: duplicado pela chave canônica ("akimichi" × "Akimichi").
+      if (claContainerId) duplicado("claContainer",
+        claPorId(claContainerId)?.id ?? claContainerId, nomeSeguro(item) || "?", "container de clã");
+      else duplicado("hijutsu", id || normIdentidadePoder(item.name), nomeSeguro(item) || "?", "hijutsu");
+      // Onda 71: container acima do limite NC/2 avisa (como poder comum).
+      const nivelContainer = nivelContainerDe(item);
+      if (nivelContainer > limite) {
+        avisos.push(`"${nomeSeguro(item) || "?"}": nível do container (${nivelContainer}) acima do Limite de Poder/Perícia (${limite} = metade do NC, LB p. 27). Confirme com o mestre.`);
+      }
       if (id === "magen") {
-        avisos.push(`"${item.name}": Magen é um poder só — o container legado não cobra PP; a compra/efeitos são do item de poder Magen. Pode remover o container.`);
+        avisos.push(`"${nomeSeguro(item) || "?"}": Magen é um poder só — o container legado não cobra PP; a compra/efeitos são do item de poder Magen. Pode remover o container.`);
       }
       continue;
     }
     if (item?.type !== "jutsu") continue;
-    const poderId = (sys.poderId ?? "").trim();
-    const efeitoId = (sys.efeitoId ?? "").trim();
-    const efeitoRestritoId = (sys.efeitoRestritoId ?? "").trim();
+    const poderId = textoTrim(sys.poderId);
+    const efeitoId = textoTrim(sys.efeitoId);
+    const efeitoRestritoId = textoTrim(sys.efeitoRestritoId);
     if (efeitoRestritoId) {
-      const origemTipo = (sys.origemTipo ?? "").trim();
-      const origemId = (sys.origemId ?? "").trim();
+      const origemTipo = textoTrim(sys.origemTipo);
+      const origemId = textoTrim(sys.origemId);
       const efeito = efeitoRestritoPorOrigem(origemTipo, origemId, efeitoRestritoId);
       if (!efeito) {
-        avisos.push(`"${item.name}": efeito restrito desconhecido (${origemTipo}:${origemId}:${efeitoRestritoId}) — sem automação do catálogo até o mestre corrigir.`);
+        avisos.push(`"${nomeSeguro(item) || "?"}": efeito restrito desconhecido (${origemTipo}:${origemId}:${efeitoRestritoId}) — sem automação do catálogo até o mestre corrigir.`);
       } else {
-        duplicado("efeitoRestrito", `${origemTipo}:${origemId}:${efeitoRestritoId}`, item.name, "efeito restrito");
-        if (typeof efeito.nivel === "number" && (sys.nivelComprado ?? efeito.nivel) < efeito.nivel) {
-          avisos.push(`"${item.name}": nível conhecido ${sys.nivelComprado} abaixo do mínimo do efeito (${efeito.nome} é Nv ${efeito.nivel}).`);
+        duplicado("efeitoRestrito", `${origemTipo}:${origemId}:${efeitoRestritoId}`, nomeSeguro(item) || "?", "efeito restrito");
+        const conhecidoRestrito = Math.floor(finitoOu(sys.nivelComprado ?? efeito.nivel, efeito.nivel));
+        if (typeof efeito.nivel === "number" && conhecidoRestrito < efeito.nivel) {
+          avisos.push(`"${nomeSeguro(item) || "?"}": nível conhecido ${conhecidoRestrito} abaixo do mínimo do efeito (${efeito.nome} é Nv ${efeito.nivel}).`);
         }
       }
     }
-    const basicoId = (sys.basicoId ?? "").trim();
-    const naturezaId = (sys.naturezaId ?? "").trim();
+    const basicoId = textoTrim(sys.basicoId);
+    const naturezaId = textoTrim(sys.naturezaId);
     if (naturezaId && !NATUREZAS_PODER.includes(naturezaId)) {
-      avisos.push(`"${item.name}": natureza desconhecida (${naturezaId}) — a automação usa a do catálogo/legado.`);
+      avisos.push(`"${nomeSeguro(item) || "?"}": natureza desconhecida (${naturezaId}) — a automação usa a do catálogo/legado.`);
     }
     if (poderId && !efeitoId) {
       if (!poderIdConhecido(poderId)) {
-        avisos.push(`"${item.name}": poder desconhecido (${poderId}) — sem automação do catálogo até o mestre corrigir.`);
+        avisos.push(`"${nomeSeguro(item) || "?"}": poder desconhecido (${poderId}) — sem automação do catálogo até o mestre corrigir.`);
       }
-      duplicado("poder", poderId, item.name, "poder");
+      duplicado("poder", poderId, nomeSeguro(item) || "?", "poder");
       const comprado = nivelCompradoItem(item);
       comprados.set(poderId, Math.max(comprados.get(poderId) ?? 0, nivelCompradoValido(item)));
       if (comprado < 1 || comprado > 10) {
-        avisos.push(`"${item.name}": nível comprado ${comprado} fora de 1–10 (LB p. 84).`);
+        avisos.push(`"${nomeSeguro(item) || "?"}": nível comprado ${comprado} fora de 1–10 (LB p. 84).`);
       } else if (comprado > limite) {
-        avisos.push(`"${item.name}": nível comprado ${comprado} acima do Limite de Poder/Perícia (${limite} = metade do NC ${nc}, LB p. 27) — confirme com o mestre.`);
+        avisos.push(`"${nomeSeguro(item) || "?"}": nível comprado ${comprado} acima do Limite de Poder/Perícia (${limite} = metade do NC ${nc}, LB p. 27) — confirme com o mestre.`);
       }
       const natureza = naturezaPoderComum(poderId);
       if (ELEMENTOS_BASICOS.includes(natureza)) elementais.add(natureza);
@@ -2566,33 +2985,34 @@ export function avisosPoderesIdentidadeNivel({ items = [], nc = 4, espirito = 0,
     if (efeitoId) {
       const efeito = efeitoComumPorId(efeitoId);
       if (!efeito) {
-        avisos.push(`"${item.name}": efeito desconhecido (${efeitoId}) — sem automação do catálogo até o mestre corrigir.`);
+        avisos.push(`"${nomeSeguro(item) || "?"}": efeito desconhecido (${efeitoId}) — sem automação do catálogo até o mestre corrigir.`);
       } else {
-        duplicado("efeito", efeitoId, item.name, "efeito");
-        const conhecido = sys.nivelComprado ?? efeito.nivel;
+        duplicado("efeito", efeitoId, nomeSeguro(item) || "?", "efeito");
+        const conhecido = Math.floor(finitoOu(sys.nivelComprado ?? efeito.nivel, efeito.nivel));
         if (conhecido < efeito.nivel) {
-          avisos.push(`"${item.name}": nível conhecido ${conhecido} abaixo do mínimo do efeito (${efeito.nome} é Nv ${efeito.nivel}).`);
+          avisos.push(`"${nomeSeguro(item) || "?"}": nível conhecido ${conhecido} abaixo do mínimo do efeito (${efeito.nome} é Nv ${efeito.nivel}).`);
         }
         const comprado = comprados.get(efeito.poderId);
         if (comprado !== undefined && conhecido > comprado) {
-          avisos.push(`"${item.name}": nível conhecido ${conhecido} acima do nível comprado do poder (${comprado}) — o uso é preso ao teto.`);
+          avisos.push(`"${nomeSeguro(item) || "?"}": nível conhecido ${conhecido} acima do nível comprado do poder (${comprado}) — o uso é preso ao teto.`);
         }
       }
     }
     if (basicoId) {
       if (!basicoIdConhecido(basicoId)) {
-        avisos.push(`"${item.name}": jutsu básico desconhecido (${basicoId}) — não é grátis até o mestre corrigir.`);
-      } else duplicado("basico", basicoId, item.name, "jutsu básico");
+        avisos.push(`"${nomeSeguro(item) || "?"}": jutsu básico desconhecido (${basicoId}) — não é grátis até o mestre corrigir.`);
+      } else duplicado("basico", basicoId, nomeSeguro(item) || "?", "jutsu básico");
     }
   }
-  if (elementais.size > 1 && espirito < 10) {
+  // Onda 160: Espírito cru ("0x10"/[10]) furava o gate do 2º elemental.
+  if (elementais.size > 1 && Math.floor(finitoOu(espiritoBruto, 0)) < 10) {
     avisos.push(`Mais de um poder elemental (${[...elementais].map(nomeElemento).join(", ")}): só 1 poder elemental; o 2º exige Espírito 10 (LB p. 89–90) — confirme com o mestre.`);
   }
-  const cla = (claId ?? "").trim();
+  const cla = textoTrim(claId);
   if (cla && !claIdConhecido(cla)) {
     avisos.push(`Clã desconhecido (${cla}) — sem efeitos do catálogo até o mestre corrigir.`);
-  } else if (!cla && (claNome ?? "").trim() && !claIdPorNome(claNome)) {
-    avisos.push(`Clã "${claNome.trim()}" fora do catálogo — sem efeitos de clã (nome legado não migrado).`);
+  } else if (!cla && textoTrim(claNome) && !claIdPorNome(claNome)) {
+    avisos.push(`Clã "${textoTrim(claNome)}" fora do catálogo — sem efeitos de clã (nome legado não migrado).`);
   }
   return avisos;
 }
@@ -2611,9 +3031,10 @@ export function avisosPoderesIdentidadeNivel({ items = [], nc = 4, espirito = 0,
  * que já estava desbloqueado/visível — nada possuído some).
  */
 export function efeitosEscolhidosItem(item) {
-  const brutos = item?.system?.efeitosEscolhidos;
+  const brutos = itemCriacaoSeguro(item)?.system?.efeitosEscolhidos; // onda 229
   if (!Array.isArray(brutos)) return [];
-  return [...new Set(brutos.map((id) => (id ?? "").toString().trim()).filter(Boolean))];
+  // Onda 160: id em array (["baika"]) cunhava escolha — só string.
+  return [...new Set(brutos.map((id) => textoTrim(id)).filter(Boolean))];
 }
 
 /** v2.94.0 — Tiers de evolução do efeito (LB p. 94: evolução custa
@@ -2621,24 +3042,28 @@ export function efeitosEscolhidosItem(item) {
  * tiers seguintes = limiares "Nv X" do texto de evolução. */
 export function tiersEfeitoComum(efeito) {
   if (!efeito) return [];
-  const limiares = [...new Set([...(efeito.evolucao ?? "").matchAll(/Nv (\d+)/g)]
-    .map((m) => Number(m[1])).filter((n) => n > (efeito.nivel ?? 1) && n <= 10))].sort((a,b)=>a-b);
-  return [{ tier: 0, nivel: efeito.nivel ?? 1 },
+  // Onda 244: getter/nível Symbol/lixo não lança nem vira tier cru.
+  const nivelBase = inteiroEntre(lerSeguro(efeito, "nivel"), 1, 10, 1);
+  const limiares = [...new Set([...textoOu(lerSeguro(efeito, "evolucao")).matchAll(/Nv (\d+)/g)]
+    .map((m) => Number(m[1])).filter((n) => n > nivelBase && n <= 10))].sort((a,b)=>a-b);
+  return [{ tier: 0, nivel: nivelBase },
     ...limiares.map((nivel, i) => ({ tier: i + 1, nivel }))];
 }
 /** v2.94.0 — Escolhas por nível do item de poder:
  * [{nivel, efeitoId, tier}] (slot = nível do poder em que escolheu).
  * Legado efeitosEscolhidos vira slots sequenciais tier 0. */
 export function escolhasPoderItem(item) {
-  const brutas = item?.system?.escolhasPoder;
+  const brutas = itemCriacaoSeguro(item)?.system?.escolhasPoder; // onda 229
   if (Array.isArray(brutas) && brutas.length) {
     const vistos = new Set(); const out = [];
     for (const c of brutas) {
-      const nivel = Math.max(1, Math.min(10, Number(c?.nivel) || 0));
-      const efeitoId = (c?.efeitoId ?? "").toString().trim();
-      if (!nivel || !efeitoId || vistos.has(nivel)) continue;
+      // Onda 100: slot fora de 1–10 é descartado (clamp p/ 1 criava
+      // escolha fantasma no slot 1); fracionário faz floor.
+      const nivel = Math.floor(finitoOu(c?.nivel, 0));
+      const efeitoId = textoTrim(c?.efeitoId); // onda 160: [id] não cunha slot
+      if (nivel < 1 || nivel > 10 || !efeitoId || vistos.has(nivel)) continue;
       vistos.add(nivel);
-      out.push({ nivel, efeitoId, tier: Math.max(0, Number(c?.tier) || 0) });
+      out.push({ nivel, efeitoId, tier: Math.max(0, Math.floor(finitoOu(c?.tier, 0))) });
     }
     return out.sort((a,b)=>a.nivel-b.nivel);
   }
@@ -2649,14 +3074,28 @@ export function escolhasPoderItem(item) {
 export function efeitosAprendidosPoder(poderId, escolhas = []) {
   const escolhiveis = new Map(efeitosEscolhiveisPoderComum(poderId).map((e) => [e.id, e]));
   const mapa = new Map();
-  for (const c of [...(escolhas ?? [])].sort((a,b)=>(a.nivel??0)-(b.nivel??0))) {
-    const efeito = escolhiveis.get(c?.efeitoId);
+  const slotsVistos = new Set(); // onda 160: 1 escolha por nível (LB p. 92)
+  // Onda 183: slot fora de 1–10 não aprende (como escolhasPoderItem,
+  // onda 100) e id/tier normalizam igual — slot 0/11 era fantasma.
+  const normalizadas = listaSegura(escolhas).map((c) => ({ // onda 229
+    nivel: Math.floor(finitoOu(lerSeguro(c, "nivel"), 0)),
+    efeitoId: textoTrim(lerSeguro(c, "efeitoId")),
+    tier: Math.max(0, Math.floor(finitoOu(lerSeguro(c, "tier"), 0))) }))
+    .filter((c) => c.nivel >= 1 && c.nivel <= 10 && c.efeitoId)
+    .sort((a, b) => a.nivel - b.nivel);
+  for (const c of normalizadas) {
+    if (slotsVistos.has(c.nivel)) continue;
+    slotsVistos.add(c.nivel);
+    const efeito = escolhiveis.get(c.efeitoId);
     if (!efeito) continue;
     const atual = mapa.get(c.efeitoId);
-    if (!atual && (c.tier ?? 0) === 0) {
+    if (!atual && c.tier === 0) {
       mapa.set(c.efeitoId, { efeitoId: c.efeitoId, tier: 0, nivelAprendido: c.nivel });
-    } else if (atual && (c.tier ?? 0) === atual.tier + 1
-      && tiersEfeitoComum(efeito).some((t) => t.tier === c.tier)) {
+    } else if (atual && c.tier === atual.tier + 1
+      // Onda 214: evoluir só no limiar do tier (LB p. 94, como em
+      // opcoesEscolhaNivelPoder) — slot cedo subia tier de Nv 8 com
+      // poder Nv 3 no HUD/estado, sem pendência nem aviso.
+      && tiersEfeitoComum(efeito).some((t) => t.tier === c.tier && t.nivel <= c.nivel)) {
       atual.tier = c.tier;
     }
   }
@@ -2665,11 +3104,21 @@ export function efeitosAprendidosPoder(poderId, escolhas = []) {
 /** v2.94.0 — Opções da escolha do nível (slot): aprender efeito novo
  * (nível mínimo <= slot, pré-requisito atendido) ou evoluir efeito
  * aprendido em slot anterior (limiar do tier <= slot). */
-export function opcoesEscolhaNivelPoder(poderId, { slot = 1, escolhasAnteriores = [], ctx = {} } = {}) {
+export function opcoesEscolhaNivelPoder(poderId, opcoesBrutas = {}) {
+  // Onda 229: getter em opcoes/ctx fecha sem derrubar as opções.
+  const slotBruto = lerSeguro(opcoesBrutas, "slot") ?? 1;
+  const escolhasAnteriores = lerSeguro(opcoesBrutas, "escolhasAnteriores") ?? [];
+  const ctxBruto = lerSeguro(opcoesBrutas, "ctx") ?? {};
+  const slot = Math.max(1, Math.min(10, Math.floor(finitoOu(slotBruto, 1)) || 1));
   const aprendidos = efeitosAprendidosPoder(poderId, escolhasAnteriores);
   const porId = new Map(aprendidos.map((a) => [a.efeitoId, a]));
-  const ctxSlot = { ...ctx, poderes: { ...(ctx.poderes ?? {}), [poderId]: slot },
-    efeitosPegos: [...new Set([...(ctx.efeitosPegos ?? []), ...aprendidos.map((a)=>a.efeitoId)])] };
+  const ctx = ctxBruto && typeof ctxBruto === "object" ? ctxBruto : {};
+  const poderesCtx = {};
+  for (const p of PODERES_COMUNS) poderesCtx[p.id] = lerSeguro(lerSeguro(ctx, "poderes"), p.id);
+  const ctxSlot = { atributos: lerSeguro(ctx, "atributos"),
+    pericias: lerSeguro(ctx, "pericias"), aptidoes: lerSeguro(ctx, "aptidoes"),
+    poderes: { ...poderesCtx, [poderId]: slot },
+    efeitosPegos: [...new Set([...listaSegura(lerSeguro(ctx, "efeitosPegos")), ...aprendidos.map((a)=>a.efeitoId)])] };
   const opcoes = [];
   for (const e of efeitosEscolhiveisPoderComum(poderId)) {
     const atual = porId.get(e.id);
@@ -2714,37 +3163,53 @@ export function efeitosEscolhiveisPoderComum(poderId, item = null) {
  * acima do poder, requerAptidaoId sem posse, texto `prerequisito`).
  * ctx: {atributos, pericias, aptidoes:[{id,escolhaNome}], poderes:
  * {poderId:nivel}, efeitosPegos:[ids]}. */
-export function preRequisitoEfeitoAtendido(efeito, { nivel = 1, ctx = {} } = {}) {
-  if ((efeito?.nivel ?? 1) > nivel) return false;
-  const aptidoes = ctx.aptidoes ?? [];
+export function preRequisitoEfeitoAtendido(efeito, opcoes = {}) {
+  // Onda 229: getter em efeito/opcoes/ctx fecha (não atendido).
+  const nivelBruto = lerSeguro(opcoes, "nivel") ?? 1;
+  const ctxBruto = lerSeguro(opcoes, "ctx") ?? {};
+  const ctx = ctxBruto && typeof ctxBruto === "object" ? ctxBruto : {};
+  const nivel = Math.floor(finitoOu(nivelBruto, 1));
+  // Onda 244: nível do efeito lixo/Symbol é não atendido, nunca
+  // comparação crua que lança ou passa calada ("lixo" > nivel).
+  const nivelReqBruto = lerSeguro(efeito, "nivel");
+  const nivelReq = finitoOu(nivelReqBruto, NaN);
+  if (nivelReqBruto != null && !Number.isFinite(nivelReq)) return false;
+  if ((nivelReq || 1) > nivel) return false;
+  const aptidoesBrutas = lerSeguro(ctx, "aptidoes");
+  const aptidoes = (Array.isArray(aptidoesBrutas) ? listaSegura(aptidoesBrutas) : [])
+    .map((a) => ({ id: lerSeguro(a, "id"), escolhaNome: lerSeguro(a, "escolhaNome") }));
   const temApt = (id) => aptidoes.some((a) => a.id === id);
-  if (efeito?.requerAptidaoId && !temApt(efeito.requerAptidaoId)) return false;
-  const texto = (efeito?.prerequisito ?? "").trim();
+  const requer = lerSeguro(efeito, "requerAptidaoId");
+  if (requer && !temApt(requer)) return false;
+  const texto = textoTrim(lerSeguro(efeito, "prerequisito"));
   if (!texto) return true;
-  const norm = (t) => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const pegos = new Set(ctx.efeitosPegos ?? []);
+  const norm = (t) => textoOu(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); // onda 154: escolhaNome não-string lançava
+  const pegosBrutos = lerSeguro(ctx, "efeitosPegos");
+  const pegos = new Set(Array.isArray(pegosBrutos) ? listaSegura(pegosBrutos) : []); // onda 229
   const clausula = (c) => {
     c = c.trim(); const n = norm(c);
     let m;
     if ((m = n.match(/^(forca|destreza|agilidade|percepcao|inteligencia|vigor|espirito) (\d+)(?: \(ou (\d+) \+ chakra expandido\))?$/))) {
       const id = { forca: "for", destreza: "des", agilidade: "agi", percepcao: "per", inteligencia: "int", vigor: "vig", espirito: "esp" }[m[1]];
-      const v = ctx.atributos?.[id] ?? 0;
+      const v = Math.floor(finitoOu(lerSeguro(lerSeguro(ctx, "atributos"), id), 0)); // onda 121: inteiro
       return v >= +m[2] || (!!m[3] && v >= +m[3] && temApt("chakraExpandido"));
     }
     // v3.64.0 (Onda 55): perícia é nome inteiro — prefixo ("M 10")
     // casava a primeira perícia com aquela inicial.
     if ((m = n.match(/^([a-z ]+) (\d+)$/)) && PERICIAS.some((p) => norm(p.nome) === m[1])) {
       const per = PERICIAS.find((p) => norm(p.nome) === m[1]);
-      return (ctx.pericias?.[per.id] ?? 0) >= +m[2];
+      return Math.floor(finitoOu(lerSeguro(lerSeguro(ctx, "pericias"), per.id), 0)) >= +m[2];
     }
     if ((m = n.match(/^(?:poder )?([a-z ]+?)(?: nivel)? (\d+)$/))) {
       const poder = PODERES_COMUNS.find((p) => norm(p.nome.replace(/\s*\(.*\)$/, "")) === m[1] || norm(p.id) === m[1].replace(/ /g, ""));
-      if (poder) return (ctx.poderes?.[poder.id] ?? 0) >= +m[2];
+      if (poder) return Math.floor(finitoOu(lerSeguro(lerSeguro(ctx, "poderes"), poder.id), 0)) >= +m[2];
     }
     if ((m = n.match(/^elemento nivel (\d+) \(([^)]+)\)$/)))
-      return m[2].split(",").some((el) => (ctx.poderes?.[norm(el).trim()] ?? 0) >= +m[1]);
+      return m[2].split(",").some((el) => Math.floor(finitoOu(lerSeguro(lerSeguro(ctx, "poderes"), norm(el).trim()), 0)) >= +m[1]);
     if (n === "lutar as cegas ou habilidade de sensor")
-      return temApt("lutarAsCegas") || aptidoes.some((a) => /sensor/.test(norm(a.id ?? "")));
+      // Onda 146: id exato — substring ("naoSensor") cumpria e
+      // id não-string lançava no norm().
+      return temApt("lutarAsCegas") || temApt("sensor");
     // v3.70.0 (Onda 61): Maestria é nome inteiro (com sufixo do
     // catálogo "Maestria (Fuuton…)") — prefixo qualquer ("Maestria
     // Falsa") cumpria o pré-requisito.
@@ -2752,10 +3217,10 @@ export function preRequisitoEfeitoAtendido(efeito, { nivel = 1, ctx = {} } = {})
       || n.startsWith("maestria:")) return temApt("maestria");
     // Escolha é nome inteiro (catálogo grava exato): "Não Leque
     // Gigante"/"Não Medicina" não atende por substring.
-    if (n.startsWith("usar arma:")) return aptidoes.some((a) => a.id === "usarArma" && norm(a.escolhaNome ?? "") === norm(c.split(":")[1] ?? ""));
+    if (n.startsWith("usar arma:")) return aptidoes.some((a) => a?.id === "usarArma" && norm(a.escolhaNome) === norm(c.split(":")[1] ?? ""));
     if (n === "perito e pericia inata para medicina")
-      return aptidoes.some((a) => a.id === "perito" && norm(a.escolhaNome ?? "") === "medicina")
-        && aptidoes.some((a) => a.id === "periciaInata" && norm(a.escolhaNome ?? "") === "medicina");
+      return aptidoes.some((a) => a?.id === "perito" && norm(a.escolhaNome) === "medicina")
+        && aptidoes.some((a) => a?.id === "periciaInata" && norm(a.escolhaNome) === "medicina");
     // Nome de efeito já pego ou de aptidão possuída.
     const efeitoReq = PODERES_COMUNS.flatMap((p) => p.efeitos ?? []).find((e) => norm(e.nome) === n);
     if (efeitoReq) return pegos.has(efeitoReq.id);
@@ -2765,15 +3230,25 @@ export function preRequisitoEfeitoAtendido(efeito, { nivel = 1, ctx = {} } = {})
   };
   return texto.split(";").every(clausula);
 }
-export function opcoesEfeitoPoderComum(poderId, { nivel = 1, ctx = {}, jaPegos = [], item = null } = {}) {
-  const pegos = new Set(jaPegos);
+export function opcoesEfeitoPoderComum(poderId, opcoes = {}) {
+  const nivel = lerSeguro(opcoes, "nivel") ?? 1; // onda 229
+  const ctx = lerSeguro(opcoes, "ctx") ?? {};
+  const item = lerSeguro(opcoes, "item") ?? null;
+  const pegos = new Set(listaSegura(lerSeguro(opcoes, "jaPegos") ?? []));
   return efeitosEscolhiveisPoderComum(poderId, item)
     .filter((e) => !pegos.has(e.id) && preRequisitoEfeitoAtendido(e, { nivel, ctx }));
 }
-export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], efeitosItems = [], escolhas = null } = {}) {
+export function estadoEscolhaPoderComum(poderId, opcoes = {}) {
+  // Onda 229: getter em opcoes/escolha fecha sem derrubar o estado.
+  const nivel = lerSeguro(opcoes, "nivel") ?? 1;
+  const escolhidosBrutos = lerSeguro(opcoes, "escolhidos") ?? [];
+  const efeitosItems = lerSeguro(opcoes, "efeitosItems") ?? [];
+  const escolhas = lerSeguro(opcoes, "escolhas") ?? null;
+  const escolhidos = (Array.isArray(escolhidosBrutos) ? listaSegura(escolhidosBrutos) : [])
+    .map((id) => textoTrim(id)).filter(Boolean);
   const poder = poderComumPorId(poderId);
   const modelo = poder?.modelo ?? "";
-  const nivelEfetivo = Math.max(1, Math.min(10, nivel || 1));
+  const nivelEfetivo = Math.max(1, Math.min(10, Math.floor(finitoOu(nivel, 1)) || 1));
   if (!poder) return { poderId, modelo, nivel: nivelEfetivo, escolhidos: [], desconhecidos: [...escolhidos], acima: [], faltam: 0, excedentes: 0, pendente: false, porNivel: [] };
   if (modelo === "tecnicas-ganhas") {
     const desbloqueadas = poder.efeitos.filter((e) => (e.nivel ?? 1) <= nivelEfetivo);
@@ -2787,10 +3262,19 @@ export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], e
   const idsCatalogo = new Set(escolhiveis.map((e) => e.id));
   // v2.94.0 — escolhas por nível/tier mandam; legado (ids soltos ou
   // item materializado) vira slots sequenciais tier 0.
-  const dosItens = [...new Set((efeitosItems ?? []).map((i) => (i?.system?.efeitoId ?? i ?? "").toString().trim()).filter(Boolean))];
-  const slots = Array.isArray(escolhas) && escolhas.length
-    ? escolhas
-    : [...new Set([...(escolhidos ?? []), ...dosItens])].map((efeitoId, i) => ({ nivel: i + 1, efeitoId, tier: 0 }));
+  const dosItens = [...new Set(listaSegura(efeitosItems)
+    .map((i) => textoTrim(itemCriacaoSeguro(i)?.system?.efeitoId) || textoTrim(i)).filter(Boolean))];
+  const escolhasLista = Array.isArray(escolhas) ? listaSegura(escolhas) : [];
+  const slotsBrutos = escolhasLista.length
+    ? escolhasLista.map((c) => ({ nivel: Math.floor(finitoOu(lerSeguro(c, "nivel"), 0)),
+        efeitoId: textoTrim(lerSeguro(c, "efeitoId")),
+        tier: Math.max(0, Math.floor(finitoOu(lerSeguro(c, "tier"), 0))) }))
+    : [...new Set([...escolhidos, ...dosItens])].map((efeitoId, i) => ({ nivel: i + 1, efeitoId, tier: 0 }));
+  // Onda 160: slot duplicado (mesmo nível) — o primeiro vence, como
+  // em escolhasPoderItem; o segundo não aprende efeito de graça.
+  const niveisVistos = new Set();
+  const slots = slotsBrutos.filter((c) => !niveisVistos.has(c.nivel)
+    && niveisVistos.add(c.nivel));
   const aprendidos = efeitosAprendidosPoder(poderId, slots.filter((c) => (c.nivel ?? 0) <= nivelEfetivo));
   const desconhecidos = [...new Set(slots.map((c)=>c.efeitoId).filter((id)=>id && !idsCatalogo.has(id)))];
   const acima = aprendidos.filter((a) => (escolhiveis.find((e) => e.id === a.efeitoId)?.nivel ?? 1) > nivelEfetivo).map((a)=>a.efeitoId);
@@ -2798,47 +3282,70 @@ export function estadoEscolhaPoderComum(poderId, { nivel = 1, escolhidos = [], e
   const preenchidos = new Set(slots.filter((c)=>(c.nivel??0)>=1 && (c.nivel??0)<=nivelEfetivo).map((c)=>c.nivel)).size;
   const faltam = Math.max(0, nivelEfetivo - preenchidos);
   const excedentes = slots.filter((c)=>(c.nivel??0)>nivelEfetivo).length;
+  // Onda 214: slot de evolução que não aplicou (antes do limiar ou
+  // fora de sequência) é pendência visível, não slot gasto calado.
+  const evolucoesInvalidas = slots.filter((c) => c.tier > 0
+    && (c.nivel ?? 0) >= 1 && (c.nivel ?? 0) <= nivelEfetivo
+    && (aprendidos.find((a) => a.efeitoId === c.efeitoId)?.tier ?? -1) < c.tier)
+    .map((c) => c.efeitoId);
   return { poderId, modelo, nivel: nivelEfetivo, escolhidos: dentro, aprendidos, desconhecidos, acima,
-    faltam, excedentes, pendente: faltam > 0 || excedentes > 0 || acima.length > 0,
+    faltam, excedentes, evolucoesInvalidas, // onda 160: desconhecido também é pendência
+    pendente: faltam > 0 || excedentes > 0 || acima.length > 0 || desconhecidos.length > 0
+      || evolucoesInvalidas.length > 0,
     porNivel: [...slots].sort((a,b)=>(a.nivel??0)-(b.nivel??0)) };
 }
 /** PP do container restrito: poder restrito compra em níveis
  * (1 nível = 1 PP, LB p. 84); container só de aptidões é acesso
  * gratuito (LB p. 29 — aptidão paga 2 PP cada); tipo não consta = 0
  * (não inventa). Tipo do catálogo vence texto editado divergente. */
-export function custoPPHijutsu(item) {
+/** Onda 121 — tipo do container pelo catálogo, um dono só: clã
+ * conhecido resolve por tipoContainerCla (efeitosDeCla), hijutsu
+ * conhecido pelo detalhe; texto system.tipo só p/ item manual fora
+ * do catálogo. Antes o container de clã lia o texto editável:
+ * tipo "aptidoesRestritas" zerava o PP e liberava efeito sem
+ * escolha (container fantasma); Sarutobi editado cobrava PP. */
+const tipoContainerItem = (item) => {
+  const claId = textoTrim(item?.system?.claId);
+  if (claId && claIdConhecido(claId)) return tipoContainerCla(claId);
+  return hijutsuPorId(idHijutsuItem(item))?.tipo ?? textoTrim(item?.system?.tipo);
+};
+export function custoPPHijutsu(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 229
   // v2.55.0 — Magen é UM poder só (LB p. 233): o container legado
   // Magen é só acesso/gate; quem cobra PP é o item de poder comum
   // poderId "magen" (efeitos escolhidos). Sem dupla cobrança.
-  if (idHijutsuItem(item) === "magen") return 0;
-  const detalhe = hijutsuPorId(idHijutsuItem(item));
-  const tipo = detalhe?.tipo ?? (item?.system?.tipo ?? "");
-  if (!["poderRestrito", "poderEAptidoes"].includes(tipo)) return 0;
-  return Math.max(0, Math.min(10, item?.system?.nivel ?? 1));
+  if (idHijutsuItem(item) === "magen" && !textoTrim(item?.system?.claId)) return 0;
+  if (!["poderRestrito", "poderEAptidoes"].includes(tipoContainerItem(item))) return 0;
+  return nivelContainerDe(item);
 }
-export function estadoEscolhaHijutsu(item, { posse = null } = {}) {
+export function estadoEscolhaHijutsu(itemBruto, opcoes = {}) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 229
+  void lerSeguro(opcoes, "posse");
   const efeitos = efeitosDoItemHijutsu(item);
-  const nivel = Math.max(0, Math.min(10, item?.system?.nivel ?? 1));
+  const nivel = nivelContainerDe(item);
   const rolaveis = efeitos.filter((e) => !["Aptidão", "Item"].includes(e.acao ?? ""));
   const escolhidosBrutos = efeitosEscolhidosItem(item);
   const idsRolaveis = new Set(rolaveis.map((e) => e.id));
   const escolhidos = escolhidosBrutos.filter((id) => idsRolaveis.has(id));
   const desconhecidos = escolhidosBrutos.filter((id) => !idsRolaveis.has(id));
-  const porNivel = rolaveis.filter((e) => typeof e.nivel !== "number" || e.nivel <= nivel).map((e) => e.id);
-  const acima = rolaveis.filter((e) => typeof e.nivel === "number" && e.nivel > nivel).map((e) => e.id);
+  // Onda 121 — nível 0 = poder não comprado: nada desbloqueia,
+  // nem efeito sem nível numérico (Mímica/Hipnose) já escolhido.
+  const porNivel = nivel < 1 ? []
+    : rolaveis.filter((e) => typeof e.nivel !== "number" || e.nivel <= nivel).map((e) => e.id);
+  const acima = rolaveis.filter((e) => nivel < 1 || (typeof e.nivel === "number" && e.nivel > nivel)).map((e) => e.id);
   const definida = item?.system?.escolhaDefinida === true;
-  const poderRestrito = custoPPHijutsu(item) > 0
-    || ["poderRestrito", "poderEAptidoes"].includes(hijutsuPorId(idHijutsuItem(item))?.tipo ?? item?.system?.tipo ?? "");
+  const poderRestrito = ["poderRestrito", "poderEAptidoes"].includes(tipoContainerItem(item));
   return { nivel, definida, poderRestrito, escolhidos, desconhecidos, porNivel, acima,
     pendente: poderRestrito && rolaveis.length > 0 && !definida,
     disponiveis: definida ? escolhidos.filter((id) => porNivel.includes(id)) : [] };
 }
 /** Avisos de escolha pendente/excedente (comum + container restrito). */
-export function avisosEscolhasPoderes({ items = [] } = {}) {
+export function avisosEscolhasPoderes(arg = {}) {
+  const items = itensCriacaoSeguros(lerSeguro(arg, "items") ?? []); // onda 229
   const avisos = [];
   const efeitosPorPoder = new Map();
   for (const item of items) {
-    const efeito = item?.type === "jutsu" ? efeitoComumPorId((item.system?.efeitoId ?? "").trim()) : null;
+    const efeito = item?.type === "jutsu" ? efeitoComumPorId(textoTrim(item.system?.efeitoId)) : null;
     if (efeito) {
       if (!efeitosPorPoder.has(efeito.poderId)) efeitosPorPoder.set(efeito.poderId, []);
       efeitosPorPoder.get(efeito.poderId).push(item);
@@ -2846,24 +3353,29 @@ export function avisosEscolhasPoderes({ items = [] } = {}) {
   }
   for (const item of items) {
     const sys = item?.system ?? {};
-    if (item?.type === "jutsu" && (sys.poderId ?? "").trim() && !(sys.efeitoId ?? "").trim()) {
-      const poder = poderComumPorId(sys.poderId.trim());
+    if (item?.type === "jutsu" && textoTrim(sys.poderId) && !textoTrim(sys.efeitoId)) {
+      const poder = poderComumPorId(textoTrim(sys.poderId));
       if (!poder || poder.modelo === "tecnicas-ganhas") continue;
+      // Onda 199: escolhas por nível/tier mandam (v2.94, como na
+      // ficha) — sem elas, evolução de tier avisava faltam falso e
+      // slot excedente/desconhecido passava calado.
       const estado = estadoEscolhaPoderComum(poder.id, {
         nivel: nivelCompradoValido(item), escolhidos: efeitosEscolhidosItem(item),
-        efeitosItems: efeitosPorPoder.get(poder.id) ?? [] });
+        efeitosItems: efeitosPorPoder.get(poder.id) ?? [],
+        escolhas: escolhasPoderItem(item) });
       const nome = poder.nome.replace(/\s*\(.*\)$/, "");
       if (estado.faltam > 0) avisos.push(`${nome}: escolha pendente — faltam ${estado.faltam} efeito(s) (${estado.escolhidos.length} de ${estado.nivel}, 1 por nível, LB p. 92). Escolha na ficha do poder; sem escolha, nenhum efeito novo entra.`);
       if (estado.excedentes > 0) avisos.push(`${nome}: ${estado.escolhidos.length} efeitos escolhidos p/ Nv ${estado.nivel} — excedente de ${estado.excedentes} (1 por nível, LB p. 92). Confirme com o mestre.`);
       if (estado.acima.length) avisos.push(`${nome}: efeito(s) escolhido(s) acima do nível (${estado.acima.join(", ")}) não entram até subir o nível do poder.`);
       if (estado.desconhecidos.length) avisos.push(`${nome}: escolha com id desconhecido (${estado.desconhecidos.join(", ")}) — sem efeito até o mestre corrigir.`);
+      if (estado.evolucoesInvalidas?.length) avisos.push(`${nome}: evolução de efeito antes do limiar do tier (${estado.evolucoesInvalidas.join(", ")}) não aplicou — evoluir custa a escolha do nível do limiar (LB p. 94). Confirme com o mestre.`);
     }
     if (item?.type === "hijutsu") {
       const estado = estadoEscolhaHijutsu(item);
-      if (estado.pendente) avisos.push(`${item.name}: escolha pendente no container — escolha os efeitos na ficha do hijutsu; sem escolha definida, nenhum efeito restrito rola.`);
-      if (estado.desconhecidos.length) avisos.push(`${item.name}: escolha com id desconhecido (${estado.desconhecidos.join(", ")}) — sem efeito até o mestre corrigir.`);
+      if (estado.pendente) avisos.push(`${nomeSeguro(item) || "?"}: escolha pendente no container — escolha os efeitos na ficha do hijutsu; sem escolha definida, nenhum efeito restrito rola.`);
+      if (estado.desconhecidos.length) avisos.push(`${nomeSeguro(item) || "?"}: escolha com id desconhecido (${estado.desconhecidos.join(", ")}) — sem efeito até o mestre corrigir.`);
       const acimaEscolhidos = estado.escolhidos.filter((id) => estado.acima.includes(id));
-      if (acimaEscolhidos.length) avisos.push(`${item.name}: efeito(s) escolhido(s) acima do nível do container (${acimaEscolhidos.join(", ")}) só rolam ao subir o nível.`);
+      if (acimaEscolhidos.length) avisos.push(`${nomeSeguro(item) || "?"}: efeito(s) escolhido(s) acima do nível do container (${acimaEscolhidos.join(", ")}) só rolam ao subir o nível.`);
     }
   }
   return avisos;
@@ -2909,17 +3421,18 @@ export function efeitoEmArea(efeito) {
  * @param {object} opts { esp, int, temTecnicaAcelerada, comAliado, diferencaPrecisao, nivelPrincipal, nivelSecundario, custoPrincipal, custoSecundario }
  * @returns {{ok:boolean, avisos:string[], acao:string|null, custoTotal:number|null, principal:object|null, secundario:object|null}}
  */
-export function validarComboElementos(principalId, secundarioId, opts = {}) {
+export function validarComboElementos(principalId, secundarioId, optsBruto = {}) {
+  const opts = optsBruto && typeof optsBruto === "object" ? optsBruto : {};
   const avisos = [];
   const p = efeitoComumPorId(principalId);
   const s = efeitoComumPorId(secundarioId);
-  if (!p) avisos.push(`Combo de Elementos: efeito principal "${principalId}" não encontrado no catálogo de poderes comuns.`);
-  if (!s) avisos.push(`Combo de Elementos: efeito secundário "${secundarioId}" não encontrado no catálogo de poderes comuns.`);
+  if (!p) avisos.push(`Combo de Elementos: efeito principal "${textoTrim(principalId)}" não encontrado no catálogo de poderes comuns.`);
+  if (!s) avisos.push(`Combo de Elementos: efeito secundário "${textoTrim(secundarioId)}" não encontrado no catálogo de poderes comuns.`);
   if (!p || !s) return { ok: false, avisos, acao: null, custoTotal: null, principal: p, secundario: s };
   if (p.id === s.id) avisos.push("Combo de Elementos: os dois efeitos precisam ser diferentes (LB p. 90–91).");
-  const espInt = Math.max(opts.esp ?? 0, opts.int ?? 0);
+  const espInt = Math.max(finitoOu(opts.esp), finitoOu(opts.int));
   if (espInt < 12) avisos.push("Combo de Elementos exige Espírito ou Inteligência 12 (LB p. 90–91).");
-  if (!opts.comAliado && !opts.temTecnicaAcelerada) avisos.push("Combo de Elementos sozinho exige a aptidão Técnica Acelerada (LB p. 90–91); com um aliado de elemento diferente, a aptidão é dispensada.");
+  if (!ligadoOu(opts.comAliado) && !ligadoOu(opts.temTecnicaAcelerada)) avisos.push("Combo de Elementos sozinho exige a aptidão Técnica Acelerada (LB p. 90–91); com um aliado de elemento diferente, a aptidão é dispensada.");
   const elem = (e) => ELEMENTOS_BASICOS.includes(e.poderId) ? e.poderId : (e.poderId === "ninpou" ? "ninpou" : null);
   const ep = elem(p), es = elem(s);
   if (ep && es && ep === es) avisos.push(`Combo de Elementos: os efeitos precisam ser de elementos diferentes (ou elemento + Ninpou) — ambos são ${ep} (LB p. 90–91).`);
@@ -2928,16 +3441,16 @@ export function validarComboElementos(principalId, secundarioId, opts = {}) {
     if (e.duracao !== "Instantânea") avisos.push(`Combo de Elementos: o efeito ${rotulo} (${e.nome}) precisa ter duração instantânea (é ${e.duracao || "—"}) (LB p. 90–91).`);
     if (!e.dano || e.dano === "nenhum") avisos.push(`Combo de Elementos: o efeito ${rotulo} (${e.nome}) precisa causar dano (LB p. 90–91).`);
   }
-  const np = opts.nivelPrincipal ?? p.nivel ?? 0;
-  const ns = opts.nivelSecundario ?? s.nivel ?? 0;
+  const np = inteiroEntre(opts.nivelPrincipal ?? p.nivel ?? 0, 0, 10);
+  const ns = inteiroEntre(opts.nivelSecundario ?? s.nivel ?? 0, 0, 10);
   if (Math.abs(np - ns) > 1) avisos.push(`Combo de Elementos: a diferença de níveis entre os efeitos não pode passar de 1 (principal Nv ${np}, secundário Nv ${ns}) (LB p. 90–91).`);
-  if (opts.comAliado && opts.diferencaPrecisao != null && opts.diferencaPrecisao > 3) avisos.push(`Combo de Elementos com aliado: a diferença de precisão entre os dois não pode passar de 3 (é ${opts.diferencaPrecisao}) (LB p. 90–91).`);
-  const custo = (e, nivel, custoOpt) => (custoOpt ?? e.custo ?? nivel ?? 0);
+  if (ligadoOu(opts.comAliado) && opts.diferencaPrecisao != null && finitoOu(opts.diferencaPrecisao) > 3) avisos.push(`Combo de Elementos com aliado: a diferença de precisão entre os dois não pode passar de 3 (é ${finitoOu(opts.diferencaPrecisao)}) (LB p. 90–91).`);
+  const custo = (e, nivel, custoOpt) => Math.max(0, finitoOu(custoOpt ?? e.custo ?? nivel, nivel));
   const custoTotal = custo(p, np, opts.custoPrincipal) + custo(s, ns, opts.custoSecundario);
   return {
     ok: avisos.length === 0,
     avisos,
-    acao: opts.comAliado ? "Padrão (para ambos)" : "Completa",
+    acao: ligadoOu(opts.comAliado) ? "Padrão (para ambos)" : "Completa",
     custoTotal,
     principal: p,
     secundario: s
@@ -2976,11 +3489,12 @@ export function bonusDanoElemento(elemento) {
  * Contínuo = nível (GAS p. 48–49). 0 = efeito sem dano fixo. */
 export function danoFixoEfeitoComum(efeitoId, nivel) {
   const e = efeitoComumPorId(efeitoId);
-  if (e?.dano === "meteoros" || e?.dano === "danoContinuo") return Math.max(0, Number(nivel) || 0);
+  if (e?.dano === "meteoros" || e?.dano === "danoContinuo") return Math.max(0, finitoOu(nivel));
   return 0;
 }
 
-export function danoBaseEfeitoComum(efeitoId, nivel, espirito = 0) {
+export function danoBaseEfeitoComum(efeitoId, nivelBruto, espiritoBruto = 0) {
+  const nivel = finitoOu(nivelBruto), espirito = finitoOu(espiritoBruto);
   const esp2 = Math.ceil(espirito / 2);
   const e = efeitoComumPorId(efeitoId);
   const tipo = e?.dano ?? "comum";
@@ -3005,7 +3519,8 @@ export function danoBaseEfeitoComum(efeitoId, nivel, espirito = 0) {
  * salvo indicado). Retorna null quando o custo é "variavel" (o texto
  * descreve — ver descricao do efeito).
  */
-export function custoChakraEfeito(efeito, nivel) {
+export function custoChakraEfeito(efeito, nivelBruto) {
+  const nivel = finitoOu(nivelBruto);
   if (!efeito) return nivel;
   const c = efeito.custo;
   if (c === null || c === undefined) return nivel;
@@ -3110,7 +3625,7 @@ export function previaAcaoHud(dados = {}) {
 }
 
 export function difResistenciaEfeito(efeito, nivel, espirito = 0) {
-  const base = 9 + nivel + Math.ceil(espirito / 2);
+  const base = 9 + finitoOu(nivel) + Math.ceil(finitoOu(espirito) / 2);
   const dif = efeito?.resistencia?.dif ?? "padrao";
   if (dif === "padrao-2") return base - 2;
   if (dif === "padrao-3") return base - 3;
@@ -3122,7 +3637,7 @@ export function difResistenciaEfeito(efeito, nivel, espirito = 0) {
  * Inteligência ÷ 2 (capanga +3 — o mestre soma).
  */
 export function difResistenciaMagen(nivel, inteligencia = 0) {
-  return 9 + nivel + Math.ceil(inteligencia / 2);
+  return 9 + finitoOu(nivel) + Math.ceil(finitoOu(inteligencia) / 2);
 }
 
 /**
@@ -3131,7 +3646,7 @@ export function difResistenciaMagen(nivel, inteligencia = 0) {
  */
 export function durezaPoderComum(poderId, nivel, espirito = 0) {
   const p = poderComumPorId(poderId);
-  return nivel + Math.ceil(espirito / 2) + (p?.durezaAdicional ?? 0);
+  return finitoOu(nivel) + Math.ceil(finitoOu(espirito) / 2) + (p?.durezaAdicional ?? 0);
 }
 
 /**
@@ -3139,8 +3654,9 @@ export function durezaPoderComum(poderId, nivel, espirito = 0) {
  * da perícia Medicina (arred. p/ cima), +1 Perito: Medicina, +1
  * Perícia Inata: Medicina. Em si mesmo: metade (superado com nível 4+).
  */
-export function curaIryou(nivel, medicina = 0, { perito = false, periciaInata = false, emSiMesmo = false } = {}) {
-  let valor = nivel + Math.ceil(medicina / 2) + (perito ? 1 : 0) + (periciaInata ? 1 : 0);
+export function curaIryou(nivelBruto, medicina = 0, { perito = false, periciaInata = false, emSiMesmo = false } = {}) {
+  const nivel = finitoOu(nivelBruto);
+  let valor = nivel + Math.ceil(finitoOu(medicina) / 2) + (perito ? 1 : 0) + (periciaInata ? 1 : 0);
   if (emSiMesmo && nivel < 4) valor = Math.floor(valor / 2);
   return valor;
 }
@@ -3164,7 +3680,7 @@ export function custoInyuShoumetsu(vitalidadeCurada) {
  * Sannin/Kage no NC 19. Os PONTOS abaixo seguem a p. 31 (mais
  * detalhada); as patentes seguem a p. 31, com Sannin/Kage em 19–20.
  */
-export const NIVEL_CAMPANHA = [
+export const NIVEL_CAMPANHA = Object.freeze([ // onda 199: fonte única congelada
   { nc: 4, atributos: 12, pericias: 8, poderes: 4, atributoMinimo: 0 },
   { nc: 5, atributos: 18, pericias: 12, poderes: 6, atributoMinimo: 1 },
   { nc: 6, atributos: 24, pericias: 16, poderes: 8, atributoMinimo: 1 },
@@ -3182,25 +3698,25 @@ export const NIVEL_CAMPANHA = [
   { nc: 18, atributos: 96, pericias: 64, poderes: 32, atributoMinimo: 7 },
   { nc: 19, atributos: 102, pericias: 68, poderes: 34, atributoMinimo: 8 },
   { nc: 20, atributos: 108, pericias: 72, poderes: 40, atributoMinimo: 8 }
-];
+].map(Object.freeze));
 
 /** LB p. 27–28 (patentes) — ver divergência anotada em NIVEL_CAMPANHA. */
-export const PATENTES = [
+export const PATENTES = Object.freeze([
   { nc: 4, nome: "Estudante da Academia / Genin" },
   { nc: 8, nome: "Chuunin" },
   { nc: 10, nome: "Jounin Especial (Tokubetsu Jounin)" },
   { nc: 13, nome: "Jounin" },
   { nc: 16, nome: "Jounin Elite" },
   { nc: 19, nome: "Sannin / Kage" }
-];
+].map(Object.freeze));
 
 /** LB p. 27. Limite de Máximo Atributo = NC. */
-export function maxAtributo(nc) { return nc; }
+export function maxAtributo(nc) { return ncInteiro(nc); }
 
 /** LB p. 27. Limite de Poder/Perícia = metade do NC, arredondado p/ baixo.
  *  Aplica-se a Poderes, Perícias e Atributos Sociais. Única exceção à
  *  regra geral de arredondar para cima (LB p. 27). */
-export function limitePoderPericia(nc) { return Math.floor(nc / 2); }
+export function limitePoderPericia(nc) { return Math.floor(ncInteiro(nc) / 2); }
 
 /** Pontos totais da Tabela de Evolução (LB p. 31) para um NC. */
 /**
@@ -3213,8 +3729,9 @@ export function limitePoderPericia(nc) { return Math.floor(nc / 2); }
  * @param {number} ppPorNC 2 (padrão), 3 ou 4.
  * @returns {number} Pontos de poder totais.
  */
-export function poderesPorNC(nc, ppPorNC = 2) {
-  const pp = [2, 3, 4].includes(ppPorNC) ? ppPorNC : 2;
+export function poderesPorNC(ncBruto, ppPorNC = 2) {
+  const nc = ncInteiro(ncBruto);
+  const pp = ppPorNCValido(ppPorNC);
   if (nc < 4) return pp * 2;
   if (nc <= 19) return pp * (nc - 2);
   return pp * nc;
@@ -3225,7 +3742,8 @@ export function poderesPorNC(nc, ppPorNC = 2) {
  * documentou o bug que isso causava — decisão J15 — e o `ppPorNC`
  * novo torna a cópia obrigatória, porque os pontos de poder variam
  * com a regra opcional de 3/4 PP por NC). */
-export function pontosPorNC(nc, ppPorNC = 2) {
+export function pontosPorNC(ncBruto, ppPorNC = 2) {
+  const nc = ncInteiro(ncBruto);
   const linha = NIVEL_CAMPANHA.find((l) => l.nc === nc);
   if (linha) return { ...linha, poderes: poderesPorNC(nc, ppPorNC) };
   if (nc < 4) return { ...NIVEL_CAMPANHA[0], nc, poderes: poderesPorNC(nc, ppPorNC) };
@@ -3242,7 +3760,8 @@ export function pontosPorNC(nc, ppPorNC = 2) {
 export function atributoMinimoPorNC(nc) { return pontosPorNC(nc).atributoMinimo; }
 
 /** Patente (nome) correspondente ao NC — maior patente com nc <= NC dado. */
-export function patentePorNC(nc) {
+export function patentePorNC(ncBruto) {
+  const nc = ncInteiro(ncBruto);
   let nome = PATENTES[0].nome;
   for (const p of PATENTES) if (nc >= p.nc) nome = p.nome;
   return nome;
@@ -3259,17 +3778,18 @@ export function patentePorNC(nc) {
  * LB p. 126. Dinheiro inicial por patente (o NC da patente é o da
  * tabela PATENTES). Estudante da Academia usa o valor de Genin.
  */
-export const RYOS_INICIAIS = [
+export const RYOS_INICIAIS = Object.freeze([
   { nc: 4, patente: "Estudante da Academia / Genin", ryos: 100 },
   { nc: 8, patente: "Chuunin", ryos: 1000 },
   { nc: 10, patente: "Jounin Especial (Tokubetsu Jounin)", ryos: 5000 },
   { nc: 13, patente: "Jounin", ryos: 13000 },
   { nc: 16, patente: "Jounin Elite", ryos: 36000 },
   { nc: 19, patente: "Sannin / Kage", ryos: 88000 }
-];
+].map(Object.freeze));
 
 /** LB p. 126. Ryos iniciais do nível shinobi correspondente ao NC. */
-export function ryosIniciaisPorNC(nc) {
+export function ryosIniciaisPorNC(ncBruto) {
+  const nc = ncInteiro(ncBruto);
   let ryos = RYOS_INICIAIS[0].ryos;
   for (const r of RYOS_INICIAIS) if (nc >= r.nc) ryos = r.ryos;
   return ryos;
@@ -3279,10 +3799,11 @@ export function ryosIniciaisPorNC(nc) {
  * LB p. 31–32. Pontos sociais totais: 2 no NC 4; a partir do NC 7,
  * +2 a cada NC ímpar em que o atributo mínimo sobe.
  */
-export function pontosSociaisPorNC(nc) {
-  let total = 2;
-  for (let n = 7; n <= nc; n += 2) total += 2;
-  return total;
+export function pontosSociaisPorNC(ncBruto) {
+  const nc = ncInteiro(ncBruto);
+  // Onda 142: forma fechada do mesmo laço (+2 por NC ímpar ≥ 7) —
+  // NC gigante não trava; valor pós-20 inalterado (não decidido).
+  return nc < 7 ? 2 : 2 + 2 * (Math.floor((nc - 7) / 2) + 1);
 }
 
 /**
@@ -3294,11 +3815,17 @@ export function pontosSociaisPorNC(nc) {
 export function validarBasesCombate(bases) {
   const avisos = [];
   const ids = ["cc", "cd", "esq", "lm"];
-  for (const id of ids) {
-    const base = bases?.[id] ?? 3;
+  // Onda 100: base é inteira — fracionária faz floor (2,5+3,5 somava
+  // 12 calada), string numérica converte (soma concatenava), NaN = 0.
+  // Onda 244: cada campo lido uma vez — getter mutável gerava
+  // aviso de uma leitura e soma de outra.
+  const valores = ids.map((id) =>
+    Math.floor(finitoOu(lerSeguro(bases, id) ?? 3, 0))); // onda 229
+  ids.forEach((id, i) => {
+    const base = valores[i];
     if (base < 1 || base > 5) avisos.push(`Base de ${id.toUpperCase()} = ${base}: cada base fica entre 1 e 5 (LB p. 35).`);
-  }
-  const soma = ids.reduce((s, id) => s + (bases?.[id] ?? 3), 0);
+  });
+  const soma = valores.reduce((s, v) => s + v, 0);
   if (soma !== 12) avisos.push(`Soma das bases de combate = ${soma}: a soma das 4 bases é sempre 12 (LB p. 35).`);
   return { soma, ok: avisos.length === 0, avisos };
 }
@@ -3311,11 +3838,17 @@ export function validarBasesCombate(bases) {
  * @param {number} minimo Atributo mínimo do NC.
  * @returns {{ok:boolean, abaixo:string[], aviso:string}}
  */
-export function validarAtributoMinimo(valores, minimo) {
-  const abaixo = Object.entries(valores ?? {})
-    .filter(([, v]) => (v ?? 0) < minimo)
-    .map(([id]) => id);
-  const acima = Object.values(valores ?? {}).some((v) => (v ?? 0) > minimo);
+export function validarAtributoMinimo(valores, minimoBruto) {
+  // Onda 100: confere os 7 atributos — ausente/NaN conta 0 (parcial
+  // passava calado na criação/evolução); chave extra não conta.
+  const minimo = Math.max(0, Math.floor(finitoOu(minimoBruto, 0)));
+  // Onda 121: atributo é inteiro — 2,9 não cumpre mínimo 3.
+  // Onda 244: idem — uma leitura por atributo (abaixo/acima da
+  // mesma leitura).
+  const lidos = ATRIBUTOS.map((a) => ({ id: a.id,
+    valor: Math.floor(finitoOu(lerSeguro(valores, a.id), 0)) })); // onda 229
+  const abaixo = lidos.filter((a) => a.valor < minimo).map((a) => a.id);
+  const acima = lidos.some((a) => a.valor > minimo);
   return {
     ok: abaixo.length === 0,
     abaixo,
@@ -3332,7 +3865,9 @@ export function validarAtributoMinimo(valores, minimo) {
  * Sociais: +2 a cada NC ímpar ≥ 7 cruzado (LB p. 31–32).
  * @returns {{atributos:number, pericias:number, poderes:number, sociais:number, ncAntigo:number, ncNovo:number}}
  */
-export function pontosEvolucao(ncAntigo, ncNovo, ppPorNC = 2) {
+export function pontosEvolucao(ncAntigoBruto, ncNovoBruto, ppPorNC = 2) {
+  const ncAntigo = ncInteiro(ncAntigoBruto);
+  const ncNovo = ncInteiro(ncNovoBruto);
   const vazio = { atributos: 0, pericias: 0, poderes: 0, sociais: 0, ncAntigo, ncNovo };
   if (!ncNovo || ncNovo <= ncAntigo) return vazio;
   const de = pontosPorNC(ncAntigo, ppPorNC);
@@ -3347,21 +3882,10 @@ export function pontosEvolucao(ncAntigo, ncNovo, ppPorNC = 2) {
   };
 }
 
-/**
- * LB p. 254–255. Ações por turno — no máximo:
- * 1 Padrão + 1 Movimento + 1 Parcial + infinitas Livres e Reações, OU
- * 1 Completa (Padrão + Movimento) + 1 Parcial + infinitas Livres e Reações.
- * Hierarquia p/ troca: Padrão > Movimento > Parcial (maior por menor,
- * nunca o contrário).
- */
-export const ACOES_TURNO = [
-  { id: "padrao", nome: "Ação Padrão", descricao: "Atacar, usar poder/técnica contra o inimigo, manter concentração." },
-  { id: "movimento", nome: "Ação de Movimento", descricao: "Deslocar-se; usar técnica/poder de suporte sobre si mesmo." },
-  { id: "parcial", nome: "Ação Parcial", descricao: "Manter efeito sustentado, usar técnicas defensivas, sacar arma." },
-  { id: "completa", nome: "Ação Completa", descricao: "Consome Padrão + Movimento (ex.: Recuar, Investida, Golpe de Misericórdia)." },
-  { id: "livre", nome: "Ação Livre", descricao: "Diálogos e ações desprezíveis; infinitas ações livres diferentes por turno." },
-  { id: "reacao", nome: "Reação", descricao: "Defesa contra algo feito contra você; sem limite de quantidade, sem repetir a mesma contra o mesmo ataque." }
-];
+/** LB p. 254–255. Ações por turno: 1 Padrão + 1 Movimento +
+ * 1 Parcial + Livres/Reações, OU 1 Completa (Padrão+Movimento) +
+ * 1 Parcial. Fonte viva: GRUPOS_ACAO (HUD); ACOES_TURNO morto
+ * removido na onda 83 (ninguém lia; docs citavam como fonte). */
 
 /** LB p. 261–268. Manobras — catálogo (nomes e ações; as regras
  *  completas vivem em MANOBRAS_DETALHES, com fonte livro+página). */
@@ -3481,7 +4005,7 @@ export const MANOBRAS_DETALHES = [
   { id: "flanquear", nome: "Flanquear", fonte: "LB p. 263",
     acaoBase: "— (posição)", teste: "— (sem teste)", dif: null,
     efeito: "Não é uma ação — é uma posição. Dois atacantes em lados opostos do alvo: o alvo recebe −1 de precisão na defesa contra qualquer ataque corporal (CC). Não vale à distância. O alvo flanqueado sofre a condição defesa debilitada (LB p. 259).",
-    todo: "A posição de flanqueio é detectada pelo HUD a partir dos tokens no mapa (v2.18.0, LB p. 263) — a caixa manual continua como override quando o mapa não reflete a posição." },
+    todo: "A posição de flanqueio é detectada pelo HUD a partir dos tokens no mapa (v2.18.0, LB p. 263) — sem caixa manual (decisão Ricardo 2026-12-19: sem override)." },
   { id: "golpeMisericordia", nome: "Golpe de Misericórdia", fonte: "LB p. 263",
     acaoBase: "Completa", teste: "CC ou CD", dif: null,
     efeito: "1 ataque corporal ou à distância contra um alvo indefeso ou paralisado — acerto crítico automático (grau 4, dano máximo). A vítima testa Vigor Dif 10: se falhar, morre ou é nocauteada, à escolha do atacante. Capangas não têm direito ao teste. O efeito que deixava a vítima indefesa (ou paralisada) acaba imediatamente após o golpe.",
@@ -3573,18 +4097,18 @@ export function manobraPorId(id) { return MANOBRAS_DETALHES.find((m) => m.id ===
 
 /** Manobra do catálogo MANOBRAS_DETALHES por nome (insensível a maiúsculas/minúsculas). */
 export function manobraPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   return MANOBRAS_DETALHES.find((m) => m.nome.toLowerCase() === n) ?? null;
 }
 
 /** Ação da manobra Avaliar: Movimento com Avaliador do Perigo (GAS p. 23–30), senão Padrão (GAS p. 86). */
-export function acaoAvaliar(temAvaliador) { return temAvaliador ? "Movimento" : "Padrão"; }
+export function acaoAvaliar(temAvaliador) { return ligadoOu(temAvaliador) ? "Movimento" : "Padrão"; } // onda 208
 
 /** Ação da manobra Auxiliar Aliado: Movimento com Auxiliador Especialista (GAS p. 23–30), senão Padrão (GAS p. 86–87). */
-export function acaoAuxiliarAliado(temAuxiliador) { return temAuxiliador ? "Movimento" : "Padrão"; }
+export function acaoAuxiliarAliado(temAuxiliador) { return ligadoOu(temAuxiliador) ? "Movimento" : "Padrão"; } // onda 208
 
 /** Dif do teste de Prestar Ajuda: mesma Dif do líder −2, ou −5 com Auxiliador Especialista (LB p. 37; GAS p. 23–30). */
-export function difPrestarAjuda(dif, temAuxiliador) { return dif - (temAuxiliador ? 5 : 2); }
+export function difPrestarAjuda(dif, temAuxiliador) { return finitoOu(dif) - (ligadoOu(temAuxiliador) ? 5 : 2); } // onda 208
 
 /**
  * Bônus de Prestar Ajuda ao resultado do líder (LB p. 37): sucesso
@@ -3593,14 +4117,18 @@ export function difPrestarAjuda(dif, temAuxiliador) { return dif - (temAuxiliado
  * @returns {number} 0 se o teste de ajuda falhou.
  */
 export function bonusPrestarAjuda(total, dados, difAjudante) {
-  if (dados <= 3) return 0;
-  const sucesso = dados >= 15 || total >= difAjudante;
+  // Onda 208: total/dados/Dif crus ([20] cunhava sucesso, Symbol lançava).
+  const t = finitoOu(total, NaN), d = finitoOu(dados, NaN),
+    dif = finitoOu(difAjudante, NaN);
+  if (!Number.isFinite(t) || !Number.isFinite(d) || !Number.isFinite(dif)
+    || d <= 3) return 0;
+  const sucesso = d >= 15 || t >= dif;
   if (!sucesso) return 0;
-  return 1 + Math.floor(Math.max(0, total - difAjudante) / 4);
+  return 1 + Math.floor(Math.max(0, t - dif) / 4);
 }
 
 /** Distância que o item cai no Desarmar (LB p. 268): 3 m + 1 m por 4 pontos de diferença entre o acerto e a defesa. */
-export function distanciaDesarme(diferenca) { return 3 + Math.floor(Math.max(0, diferenca) / 4); }
+export function distanciaDesarme(diferenca) { return 3 + Math.floor(Math.max(0, finitoOu(diferenca)) / 4); } // onda 208
 
 /**
  * Dano das manobras Desarme à Distância / Flechada no Joelho
@@ -3609,9 +4137,13 @@ export function distanciaDesarme(diferenca) { return 3 + Math.floor(Math.max(0, 
  * da arma, com −1 no grau (mínimo 1).
  * @returns {number} Dano Final (0 = sem dano).
  */
-export function danoManobraDistancia(danoBase, grau, { nivel2 = false, disparosSujos = false } = {}) {
-  if (nivel2) return danoBase * Math.max(grau - 1, 1);
-  if (disparosSujos) return danoBase * 1;
+export function danoManobraDistancia(danoBase, grau, opts = {}) {
+  // Onda 208: opts null lançava; flag "false" e dano/grau crus cunhavam.
+  const { nivel2 = false, disparosSujos = false } =
+    opts && typeof opts === "object" ? opts : {};
+  const base = Math.max(0, finitoOu(danoBase));
+  if (ligadoOu(nivel2)) return base * Math.max(finitoOu(grau) - 1, 1);
+  if (ligadoOu(disparosSujos)) return base * 1;
   return 0;
 }
 
@@ -3640,7 +4172,7 @@ export const GRUPOS_ACAO = [
  * são ações — vão para os baldes "posicao", "postura" e "mesma".
  */
 export function grupoAcaoDeTexto(acaoBase) {
-  const t = (acaoBase ?? "").trim().toLowerCase();
+  const t = textoTrim(acaoBase).toLowerCase();
   // v3.71.0 (Onda 62): palavra inteira — "Padrãozinho"/"Livremente"
   // não são a ação; sufixo do catálogo (" (…)", " / …") preservado.
   const palavra = (base) => t === base || t.startsWith(`${base} `)
@@ -3737,14 +4269,21 @@ export function manobraNoHud(id) { return !MANOBRAS_FORA_DO_HUD.some((m) => m.id
  * nem `ferramentaId`) cai em "outro" — o livro não define o tipo de
  * uso dele; o mestre decide na ficha.
  */
-export function tipoUsoItem(item) {
+export function tipoUsoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
   if (!item) return "outro";
   if (item.type === "jutsu" || item.type === "hijutsu") return "poder";
   if (item.type === "talento") return "aptidao";
   if (item.type === "equipamento") {
-    if (item.system?.ferramentaId) return "utilitario";
-    if (item.system?.armaFogoId) return "armaFogo";
-    const cat = (item.system?.categoria ?? "").trim();
+    // Onda 144 — id conhecido manda: munição de fogo não é arma de
+    // fogo no HUD, id desconhecido/não-string não inventa uso, e a
+    // categoria é a efetiva (armaId/snsId, LB p. 137–139), não o
+    // texto digitado que a automação já ignorava.
+    if (ferramentaPorId(textoTrim(item.system?.ferramentaId)))
+      return "utilitario";
+    const fogo = armaFogoPorId(textoTrim(item.system?.armaFogoId));
+    if (fogo) return fogo.tipo === "arma" ? "armaFogo" : "outro";
+    const cat = categoriaEfetivaArma(item);
     if (cat === "Arremesso" || cat === "Disparo") return "distancia";
     if (cat === "Leve" || cat === "Mediana" || cat === "Longa" || cat === "Pesada") return "corpoACorpo";
     return "outro";
@@ -3754,6 +4293,11 @@ export function tipoUsoItem(item) {
 
 /** Distância de um ponto a um segmento, em unidades de grade. */
 export function distanciaPontoSegmento(px, py, x1, y1, x2, y2) {
+  // Onda 208: coordenada lixo = distância desconhecida (Infinity,
+  // nunca flanco); Symbol lançava e [x]/hex coagia.
+  [px, py, x1, y1, x2, y2] = [px, py, x1, y1, x2, y2]
+    .map((v) => finitoOu(v, NaN));
+  if (![px, py, x1, y1, x2, y2].every(Number.isFinite)) return Infinity;
   const dx = x2 - x1, dy = y2 - y1;
   const len2 = dx * dx + dy * dy;
   let t = len2 === 0 ? 0 : ((px - x1) * dx + (py - y1) * dy) / len2;
@@ -3773,13 +4317,17 @@ export function distanciaPontoSegmento(px, py, x1, y1, x2, y2) {
  * @returns {{a:number,b:number}|null} índices dos dois flanqueadores na lista, ou null.
  */
 export function flanqueadores(alvo, atacantes = []) {
-  if (!alvo) return null;
-  const raioAlvo = (alvo.tamanho ?? 1) / 2;
-  const lista = (atacantes ?? []).map((a, i) => ({ ...a, i }));
+  // Onda 208: lista não-iterável lançava; tamanho/alcance crus
+  // cunhavam flanco. Coordenada lixo cai no Infinity acima.
+  if (!alvo || typeof alvo !== "object") return null;
+  const raioAlvo = Math.max(0, finitoOu(alvo.tamanho, 1)) / 2;
+  const lista = [...iteravelOu(atacantes)]
+    .map((a, i) => ({ ...(a && typeof a === "object" ? a : {}), i }));
   const emAlcance = (a) => {
-    const centro = Math.hypot(a.x - alvo.x, a.y - alvo.y);
-    const bordas = centro - (a.tamanho ?? 1) / 2 - raioAlvo;
-    return bordas <= (a.alcanceCC ?? 1);
+    const centro = Math.hypot(finitoOu(a.x, NaN) - finitoOu(alvo.x, NaN),
+      finitoOu(a.y, NaN) - finitoOu(alvo.y, NaN));
+    const bordas = centro - Math.max(0, finitoOu(a.tamanho, 1)) / 2 - raioAlvo;
+    return bordas <= Math.max(0, finitoOu(a.alcanceCC, 1));
   };
   const proximos = lista.filter(emAlcance);
   for (let k = 0; k < proximos.length; k++) {
@@ -3807,21 +4355,32 @@ export function flanqueadores(alvo, atacantes = []) {
  */
 export function camuflagemDoAlvo(distanciaM, nivelNevoa, flags = {}) {
   const vazio = { tipo: "nenhuma", falhaMax: null, precisaLocalizar: false, ignora: false, rerolarErro: false, motivo: "" };
-  if (!nivelNevoa) return vazio;
+  // Onda 122: nível/distância/flag forjados não liberam o ataque —
+  // nível só 2|5 (string numérica converte), distância negativa ou
+  // bool é desconhecida, flag só vale boolean true.
+  // Onda 143: finitoOu — [5]/true/"" não cunham nível nem distância
+  // 0 ("" / [] viravam 0 m e liberavam o ataque).
+  const nivel = finitoOu(nivelNevoa, 0);
+  if (nivel !== 2 && nivel !== 5) return vazio;
+  flags = flags && typeof flags === "object" ? flags : {};
   let tipo = "nenhuma";
-  if (nivelNevoa === 2) tipo = distanciaM > 1 ? "parcial" : "nenhuma";
-  else if (nivelNevoa === 5) tipo = distanciaM <= 1 ? "parcial" : "total";
-  else return vazio;
+  // Onda 80: distância desconhecida = pior caso (sem token/sem
+  // medida não prova estar a ≤1 m; Byakugan/sensor idem — o
+  // alcance não é provado sem distância, ignoraCamuflagemSentido).
+  const distBruta = finitoOu(distanciaM, Infinity);
+  const dist = distBruta < 0 ? Infinity : distBruta;
+  if (nivel === 2) tipo = dist > 1 ? "parcial" : "nenhuma";
+  else tipo = dist <= 1 ? "parcial" : "total";
   if (tipo === "nenhuma") return vazio;
-  if (flags.sensor || flags.byakugan) return { ...vazio, tipo, ignora: true, motivo: "Sensor/Byakugan: localização exata, ignora o erro de camuflagem (LB p. 273)." };
-  if (flags.tiroPrecisoNv2) return { ...vazio, tipo, ignora: true, motivo: "Tiro Preciso Nv 2: ignora camuflagem total e dispensa localizar (GAS p. 23–30)." };
-  if (tipo === "parcial" && flags.tiroPreciso) return { ...vazio, tipo, ignora: true, motivo: "Tiro Preciso: ignora camuflagem parcial (LB p. 56–83)." };
+  if (flags.sensor === true || flags.byakugan === true) return { ...vazio, tipo, ignora: true, motivo: "Sensor/Byakugan: localização exata, ignora o erro de camuflagem (LB p. 273)." };
+  if (flags.tiroPrecisoNv2 === true) return { ...vazio, tipo, ignora: true, motivo: "Tiro Preciso Nv 2: ignora camuflagem total e dispensa localizar (GAS p. 23–30)." };
+  if (tipo === "parcial" && flags.tiroPreciso === true) return { ...vazio, tipo, ignora: true, motivo: "Tiro Preciso: ignora camuflagem parcial (LB p. 56–83)." };
   return {
     tipo,
     falhaMax: tipo === "parcial" ? 2 : 4,
-    precisaLocalizar: tipo === "total" && !flags.avisadoPorSensor,
+    precisaLocalizar: tipo === "total" && flags.avisadoPorSensor !== true,
     ignora: false,
-    rerolarErro: !!flags.lutarAsCegas,
+    rerolarErro: flags.lutarAsCegas === true,
     motivo: tipo === "parcial"
       ? "Camuflagem parcial: após o acerto, 1d8 ≤ 2 erra (LB p. 273)."
       : "Camuflagem total: após o acerto, 1d8 ≤ 4 erra; sem localizar o alvo, o ataque falha sozinho (LB p. 273)."
@@ -3848,10 +4407,11 @@ export const HACHIMON_PORTOES = [
 ];
 
 /** Benefícios de um portão do Hachimon, dado o nível do poder (para Nv 7–8). */
-export function portaoHachimon(nivel, nivelPoder = 0) {
+export function portaoHachimon(nivelBruto, nivelPoder = 0) {
+  const nivel = inteiroEntre(nivelBruto, 0, 8);
   const p = HACHIMON_PORTOES.find((g) => g.nivel === nivel);
   if (!p) return null;
-  const n = nivelPoder || nivel;
+  const n = inteiroEntre(nivelPoder, 0, 10) || nivel;
   return {
     ...p,
     forca: p.forca ?? (p.forcaPorNivel ?? 0) * n,
@@ -3975,7 +4535,7 @@ export const MODOS_MANOBRA_DETALHES = [
 ];
 export function modoManobraPorId(id){ return MODOS_MANOBRA_DETALHES.find(m=>m.id===id) ?? null; }
 /** v2.90.0 — Ataque Múltiplo (LB p.68-69): dano base total dividido igualmente, resto nos primeiros (10=5+5 ou 4+3+3). */
-export function dividirDanoBaseAtaqueMultiplo(base, golpes){ const n=golpes===3?3:2, b=Math.max(0,Math.floor(Number(base)||0)), q=Math.floor(b/n), r=b-q*n; return Array.from({length:n},(_,i)=>q+(i<r?1:0)); }
+export function dividirDanoBaseAtaqueMultiplo(base, golpes){ const n=golpes===3?3:2, b=Math.max(0,Math.floor(finitoOu(base))), q=Math.floor(b/n), r=b-q*n; return Array.from({length:n},(_,i)=>q+(i<r?1:0)); }
 
 export const MODOS_MANOBRA = {
   defensivo: ["combateDefensivo", ...MODOS_MANOBRA_DETALHES.filter(m=>m.classe==="defesa").map(m=>m.id)],
@@ -4084,10 +4644,37 @@ export function fichaPoderRestrito({ tipoRotulo = "", claNome = "", nivel = 1, p
 /** Modo do catálogo MODOS por id (ou null). */
 export function modoPorId(id) { return MODOS.find((m) => m.id === id) ?? null; }
 
-/** Lê os modos ativos de um ator (flags shinobi-no-sho.modos). */
+/** Lê os modos ativos de um ator (flags shinobi-no-sho.modos).
+ * Snapshot (quem lê não muta a flag viva) + dedupe de manobra no
+ * leitor: estado legado/forjado com vários ofensivos (ou defensivos)
+ * não empilha no ataque — fica o mais recente de cada classe e os
+ * coexistentes do livro (coexisteCom, LB p. 67); ativar um já
+ * desligava o outro, o leitor só fecha a porta do legado. */
+/** Onda 143 — modo explicitamente desligado na flag (false/"false"/
+ * {ativo:false}) não está ativo: quem grava usa {ativo:true} ou
+ * apaga a chave; registro sem `ativo` (ataquePesado, esquiva do
+ * Combate Defensivo) continua valendo como antes. */
+const modoLigado = (m) => m !== undefined && m !== null && m !== false
+  && m !== "false" && m !== 0
+  && !(m && typeof m === "object" && (m.ativo === false || m.ativo === "false"));
 export function lerModos(fonte) {
   if (!fonte) return {};
-  return fonte.flags?.["shinobi-no-sho"]?.modos ?? fonte._modos ?? {};
+  const brutosBruto = fonte.flags?.["shinobi-no-sho"]?.modos ?? fonte._modos ?? {};
+  const brutos = brutosBruto && typeof brutosBruto === "object"
+    && !Array.isArray(brutosBruto) ? brutosBruto : {};
+  const entradas = Object.entries(brutos)
+    .filter(([, m]) => modoLigado(m))
+    .map(([id, m]) => [id, m && typeof m === "object" ? { ...m } : m]);
+  const classeDe = (id) => id === "combateDefensivo" ? "defesa" : modoManobraPorId(id)?.classe ?? null;
+  const mantidos = [];
+  for (const [id] of [...entradas].reverse()) {
+    const classe = classeDe(id);
+    if (!classe) continue;
+    const conflito = mantidos.some((outroId) => classeDe(outroId) === classe
+      && !(modoManobraPorId(id)?.coexisteCom.includes(outroId) || modoManobraPorId(outroId)?.coexisteCom.includes(id)));
+    if (!conflito) mantidos.push(id);
+  }
+  return Object.fromEntries(entradas.filter(([id]) => !classeDe(id) || mantidos.includes(id)));
 }
 
 /**
@@ -4113,14 +4700,25 @@ export function lerModos(fonte) {
  * (o +3 de Esquiva passa a valer até o início do próximo turno).
  */
 export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = false, ehManobraEspecial = false } = {}) {
-  const tem = (id) => !!(modos ?? {})[id];
+  const tem = (id) => modoLigado((modos ?? {})[id]); // onda 143
   const consumidos = [];
   const notas = [];
   let penalidade = 0;
   let bonusDano = 0;
   let bonusPrecisao = 0;
   let esquiva = false;
-  if (habilidadeId !== "cc" && !(habilidadeId==="cd" && (tem("desarmeDistancia")||tem("flechadaJoelho")))) return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva };
+  // Onda 80: modo corporal não consome nem bonifica CD — em CD só
+  // Desarme à Distância/Flechada no Joelho (GAS p. 32-34); em CC
+  // esses dois não entram.
+  if (habilidadeId === "cd") {
+    for (const id of ["desarmeDistancia", "flechadaJoelho"]) {
+      if (!tem(id)) continue;
+      consumidos.push(id);
+      notas.push(`Modo de manobra ${id} declarado (v2.89.0) — efeito do livro aplicado/notado no fluxo.`);
+    }
+    return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva };
+  }
+  if (habilidadeId !== "cc") return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva };
   // v2.24.0 — Hachimon Tonkou (LB p. 204, "Restrição de Bônus"):
   // com os portões abertos, todos os outros bônus de dano ou de
   // Força são anulados (valem só os bônus de Força por tamanho, o
@@ -4162,10 +4760,13 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
   for (const m of MODOS_MANOBRA_DETALHES.filter(x=>x.classe==="ataque")) {
     if (!tem(m.id) || consumidos.includes(m.id)) continue;
     if (m.id==="golpeAtemi" && !desarmado) continue;
+    if (m.id==="desarmeDistancia" || m.id==="flechadaJoelho") continue;
     consumidos.push(m.id);
     if (m.id==="rasteira"||m.id==="socoGancho") bonusPrecisao+=1;
-    if (m.id==="chuteGiratorio"||m.id==="voadora") bonusDano+=2;
-    if (m.id==="socoGancho") bonusDano+=1;
+    // Onda 122: Hachimon anula bônus de dano de modo (LB p. 204),
+    // como já valia p/ Ataque Poderoso/Golpe Atemi acima.
+    if (!hachimonAtivo && (m.id==="chuteGiratorio"||m.id==="voadora")) bonusDano+=2;
+    if (!hachimonAtivo && m.id==="socoGancho") bonusDano+=1;
     if (m.id==="voadora") penalidade+=-1;
     notas.push(`Modo de manobra ${m.id} declarado (v2.89.0) — efeito do livro aplicado/notado no fluxo.`);
   }
@@ -4296,7 +4897,7 @@ export const GUERREIRO_MANOBRAS = {
 
 /** Normaliza uma categoria de arma/aptidão ("Leves" → "leve", "Mediana" → "mediana"). */
 export function normalizarCategoriaArma(categoria) {
-  return (categoria ?? "").trim().toLowerCase().replace(/s$/, "");
+  return textoTrim(categoria).toLowerCase().replace(/s$/, "");
 }
 
 /**
@@ -4334,17 +4935,17 @@ export function ajusteManobraEspecial(opts = {}) {
 }
 
 /** Dif do teste de Fintar: teste resistido — 9 + Prontidão do alvo (LB p. 263). */
-export function difFintar(prontidaoAlvo) { return 9 + prontidaoAlvo; }
+export function difFintar(prontidaoAlvo) { return 9 + finitoOu(prontidaoAlvo); } // onda 208: "5" concatenava ("95")
 
 /** Menor iniciativa a que se pode atrasar: −10 − nível da iniciativa (LB p. 262). */
-export function limiteAtrasarIniciativa(iniciativa) { return -10 - iniciativa; }
+export function limiteAtrasarIniciativa(iniciativa) { return -10 - finitoOu(iniciativa); } // onda 208
 
 /** Distância do Empurrar (LB p. 268): 1 m + 1 m por 4 pontos de diferença. */
-export function distanciaEmpurrar(diferenca) { return 1 + Math.floor(Math.max(0, diferenca) / 4); }
+export function distanciaEmpurrar(diferenca) { return 1 + Math.floor(Math.max(0, finitoOu(diferenca)) / 4); } // onda 208
 
 /** Dif do Escapar do Agarrar (LB p. 267–268): Dif 4 + CC ou 7 + Força do agarrador, à escolha do atacante. */
 export function difEscaparAgarrar(ccAtacante, forcaAtacante) {
-  return { porCC: 4 + ccAtacante, porForca: 7 + forcaAtacante };
+  return { porCC: 4 + finitoOu(ccAtacante), porForca: 7 + finitoOu(forcaAtacante) }; // onda 208
 }
 
 /**
@@ -4352,7 +4953,8 @@ export function difEscaparAgarrar(ccAtacante, forcaAtacante) {
  * com a mesma quantidade de projéteis na outra mão, o Dano de Arma dobra.
  */
 export function danoBaseLancarProjetil(des, danoArma, duasMaos = false) {
-  return Math.ceil(des / 2) + danoArma * (duasMaos ? 2 : 1);
+  return Math.ceil(finitoOu(des) / 2)
+    + finitoOu(danoArma) * (ligadoOu(duasMaos) ? 2 : 1); // onda 208
 }
 
 /** Bônus de Esquiva da postura: Lutar na Defensiva +2, Defesa Total +3 (LB p. 265). */
@@ -4362,7 +4964,7 @@ export function bonusPosturaEsquiva(postura) {
 
 /** Penalidade de precisão no ataque corporal em Lutar na Defensiva: −3, ou −2 com Combate Defensivo (LB p. 265; GAS p. 23–30). */
 export function penalidadePosturaDefensiva(temCombateDefensivo) {
-  return temCombateDefensivo ? -2 : -3;
+  return ligadoOu(temCombateDefensivo) ? -2 : -3; // onda 208
 }
 
 /** Bônus de Antecipar (LM) em Defesa Total: +3 (LB p. 265). */
@@ -4374,8 +4976,10 @@ export function bonusPosturaAntecipar(postura) { return postura === "defesaTotal
  * @returns {{ok:boolean, aviso:string}}
  */
 export function validarAnularTecnica(nivelProprio, nivelInimigo) {
-  const dif = Math.abs((nivelProprio ?? 0) - (nivelInimigo ?? 0));
-  if (dif > 1) return { ok: false, aviso: `Anular Técnica: a diferença de nível entre as técnicas não pode passar de 1 (sua: ${nivelProprio}, inimiga: ${nivelInimigo} — LB p. 266–267).` };
+  const nivelOu = (v) => (v == null ? 0 : finitoOu(v, NaN));
+  const a = nivelOu(nivelProprio), b = nivelOu(nivelInimigo);
+  const dif = Math.abs(a - b);
+  if (!Number.isFinite(dif) || dif > 1) return { ok: false, aviso: `Anular Técnica: a diferença de nível entre as técnicas não pode passar de 1 (sua: ${a}, inimiga: ${b} — LB p. 266–267).` };
   return { ok: true, aviso: "" };
 }
 
@@ -4386,7 +4990,7 @@ export function validarAnularTecnica(nivelProprio, nivelInimigo) {
  * @returns {{ok:boolean, danoBase:number, aviso:string}}
  */
 export function danoSuperarTecnica(danoBaseProprio, danoBaseInimigo) {
-  const dif = (danoBaseProprio ?? 0) - (danoBaseInimigo ?? 0);
+  const dif = finitoOu(danoBaseProprio) - finitoOu(danoBaseInimigo); // onda 208
   if (dif <= 0) return { ok: false, danoBase: 0, aviso: "Superar Técnica: o dano base da sua técnica precisa ser maior que o da técnica inimiga (LB p. 266–267)." };
   return { ok: true, danoBase: dif, aviso: "" };
 }
@@ -4403,33 +5007,34 @@ export const CRIAR_ARMA_EXCLUIDAS = ["Kage Fushä", "Lâmina Reta", "Leque Gigan
  * @param {{nivelPoder:number, categoria:string, pesada:boolean, tamanhoAcimaMedio:boolean, armaFogo:boolean, temUsarPolvora:boolean, nomeArma:string, temFuumaCriadas:boolean}} opts
  * @returns {{ok:boolean, avisos:string[]}}
  */
-export function criarArmaValidar(opts = {}) {
+export function criarArmaValidar(optsBruto = {}) {
+  const opts = optsBruto && typeof optsBruto === "object" ? optsBruto : {};
   const avisos = [];
-  const nivel = opts.nivelPoder ?? 0;
+  const nivel = inteiroEntre(opts.nivelPoder, 0, 10);
   if (nivel < 2) avisos.push("Criar Arma é um efeito de nível 2 (LB p. 95–96) — o poder precisa estar no nível 2 ou mais.");
-  const categoria = (opts.categoria ?? "").trim();
+  const categoria = textoTrim(opts.categoria);
   // v3.57.0 (Onda 48): armaId manda (excluída renomeada segue
   // excluída, kunai chamada "Lâmina Reta" não é); nome/categoria
   // texto só sem id (legado/digitado).
-  const armaId = (opts.armaId ?? "").trim();
+  const armaId = textoTrim(opts.armaId);
   const excluida = armaId
     ? ["fuumaKageFusha", "fuumaLaminaReta", "lequeGigante"].includes(armaId)
     : CRIAR_ARMA_EXCLUIDAS.some((x) => x.toLowerCase() === categoria.toLowerCase())
       // v3.67.0 (Onda 58): nome inteiro — substring ("Não Leque
       // Gigante") não bloqueia; id segue mandando quando há.
-      || CRIAR_ARMA_EXCLUIDAS.some((x) => x.toLowerCase() === (opts.nomeArma ?? "").trim().toLowerCase());
+      || CRIAR_ARMA_EXCLUIDAS.some((x) => x.toLowerCase() === textoTrim(opts.nomeArma).toLowerCase());
   if (excluida) {
     avisos.push("Criar Arma não pode criar Kage Fushä, Lâmina Reta ou Leque Gigante (LB p. 95–96).");
   }
-  if ((opts.pesada || opts.tamanhoAcimaMedio) && nivel < 6) {
+  if ((ligadoOu(opts.pesada) || ligadoOu(opts.tamanhoAcimaMedio)) && nivel < 6) {
     avisos.push("Armas pesadas e armas para personagens de tamanho acima de médio exigem Criar Arma Nv 6 (LB p. 95–96).");
   }
-  if (opts.armaFogo && nivel < 6) avisos.push("Armas de fogo só podem ser criadas com Criar Arma Nv 6 (GAS p. 57–58).");
-  if (opts.armaFogo && !opts.temUsarPolvora) avisos.push("Criar uma arma de fogo exige a aptidão Usar Pólvora (GAS p. 57–58).");
+  if (ligadoOu(opts.armaFogo) && nivel < 6) avisos.push("Armas de fogo só podem ser criadas com Criar Arma Nv 6 (GAS p. 57–58).");
+  if (ligadoOu(opts.armaFogo) && !ligadoOu(opts.temUsarPolvora)) avisos.push("Criar uma arma de fogo exige a aptidão Usar Pólvora (GAS p. 57–58).");
   const ehFuuma = armaId
     ? ["fuumaGigante", "fuumaLaminaReta", "fuumaKageFusha"].includes(armaId)
-    : (opts.nomeArma ?? "").trim().toLowerCase() === "fuuma shuriken";
-  if (ehFuuma && !opts.temFuumaCriadas) {
+    : textoTrim(opts.nomeArma).toLowerCase() === "fuuma shuriken";
+  if (ehFuuma && !ligadoOu(opts.temFuumaCriadas)) {
     avisos.push("Criar Fuuma Shuriken (arma especial) exige a aptidão Fuuma Shuriken Criadas (GAS p. 23–30).");
   }
   return { ok: avisos.length === 0, avisos };
@@ -4458,7 +5063,7 @@ export const LIVROS_FONTE = [
 
 /** Nome completo do livro-fonte pelo id ("LB" | "GAS" | "H1" | "H2"). */
 export function nomeLivro(livroId) {
-  return LIVROS_FONTE.find((l) => l.id === livroId)?.nome ?? livroId;
+  return LIVROS_FONTE.find((l) => l.id === livroId)?.nome ?? textoOu(livroId);
 }
 
 /** Hijutsus do catálogo detalhado originários de um livro. */
@@ -4487,8 +5092,12 @@ export function gruposClasPorLivro() {
 
 /** Texto resumido das atualizações de uma entrada ("" quando não há). */
 export function textoAtualizacoes(atualizacoes) {
-  return (atualizacoes ?? [])
-    .map((a) => `${a.tipo === "revisao" ? "Revisão" : a.tipo === "substituicao" ? "Substitui" : "Complemento"} (${a.fonte}): ${a.nota}`)
+  // Onda 238: não-array/null/getter não lança na ficha.
+  return listaSegura(atualizacoes)
+    .filter((a) => a && typeof a === "object")
+    .map((a) => `${lerSeguro(a, "tipo") === "revisao" ? "Revisão"
+      : lerSeguro(a, "tipo") === "substituicao" ? "Substitui" : "Complemento"}`
+      + ` (${textoOu(lerSeguro(a, "fonte"))}): ${textoOu(lerSeguro(a, "nota"))}`)
     .join(" ");
 }
 
@@ -4509,13 +5118,15 @@ export function textoAtualizacoes(atualizacoes) {
  * separado não pode quebrar o gate em silêncio). */
 export function efeitoRestritoComGate(efeito) {
   if (!efeito) return efeito;
-  const requerida = TECNICA_APTIDAO_REQUERIDA[efeito.id] ?? "";
+  const requerida = Object.hasOwn(TECNICA_APTIDAO_REQUERIDA, textoOu(efeito.id)) ? TECNICA_APTIDAO_REQUERIDA[textoOu(efeito.id)] : ""; // onda 164
   return requerida ? { ...efeito, requerAptidaoId: requerida } : efeito;
 }
 
 /** Efeitos catalogados de um hijutsu pelo id do catálogo ([]) quando não há). */
 export function efeitosDeHijutsu(hijutsuId) {
-  return (EFEITOS_HIJUTSU[hijutsuId] ?? []).map(efeitoRestritoComGate);
+  const id = textoOu(hijutsuId); // onda 164: [hijutsuId] não resolve (residual 163)
+  const lista = Object.hasOwn(EFEITOS_HIJUTSU, id) ? EFEITOS_HIJUTSU[id] : [];
+  return (Array.isArray(lista) ? lista : []).map(efeitoRestritoComGate);
 }
 
 /**
@@ -4536,9 +5147,9 @@ export function efeitosDoItemHijutsu(itemOuNome) {
   // validação). Nome só legado sem id / migração.
   const item = itemOuNome && typeof itemOuNome === "object" ? itemOuNome : null;
   const nome = item ? item.name : itemOuNome;
-  const claContainerId = (item?.system?.claId ?? "").trim();
+  const claContainerId = textoTrim(item?.system?.claId);
   if (claContainerId) return efeitosDeCla(claContainerId);
-  const idGravado = (item?.system?.hijutsuId ?? "").trim();
+  const idGravado = textoTrim(item?.system?.hijutsuId);
   if (idGravado === "baikaNinpou") {
     return efeitosDeCla("akimichi").filter((e) => ["baikaNoJutsu", "nikudanSensha", "bunbunBaika", "choudanBakugeki", "controleDeCaloria"].includes(e.id));
   }
@@ -4555,7 +5166,7 @@ export function efeitosDoItemHijutsu(itemOuNome) {
     return efeitos;
   }
   if (idGravado) return [];
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   if (n === "baika ninpou") {
     return efeitosDeCla("akimichi").filter((e) => ["baikaNoJutsu", "nikudanSensha", "bunbunBaika", "choudanBakugeki", "controleDeCaloria"].includes(e.id));
   }
@@ -4577,13 +5188,14 @@ export function hijutsuIdPorNome(nome) {
   return null;
 }
 export function hijutsuPorId(id) {
-  return HIJUTSU_DETALHES.find((h) => h.id === (id ?? "").trim()) ?? null;
+  return HIJUTSU_DETALHES.find((h) => h.id === textoTrim(id)) ?? null;
 }
 export const hijutsuIdConhecido = (id) => !!hijutsuPorId(id)
-  || ["baikaNinpou", "yamataNoJutsu"].includes((id ?? "").trim());
+  || ["baikaNinpou", "yamataNoJutsu"].includes(textoTrim(id));
 /** Id do container: hijutsuId gravado manda; sem ele, nome legado. */
-export function idHijutsuItem(item) {
-  const id = (item?.system?.hijutsuId ?? "").trim();
+export function idHijutsuItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  const id = textoTrim(item?.system?.hijutsuId);
   return id || (hijutsuIdPorNome(item?.name ?? "") ?? "");
 }
 
@@ -4594,14 +5206,16 @@ export function idHijutsuItem(item) {
  * de outra origem não rouba a origem pelo nome.
  */
 export function origemRestritaDoItem(itens, origem) {
-  const lista = [...(itens ?? [])];
+  const lista = [...iteravelOu(itens)];
   const porId = lista.find((i) => idHijutsuItem(i) === origem
     || (i.system?.claId ?? "") === origem
     || hijutsuPorId(idHijutsuItem(i))?.nome === origem
+    // Onda 183: claId caixa/nome casa com a origem pelo id canônico.
+    || (claPorId(i.system?.claId ?? "")?.id ?? "") === (claPorId(origem)?.id ?? "\0")
     || claPorId(i.system?.claId ?? "")?.nome === origem);
   if (porId) return porId;
-  return lista.find((i) => !(i.system?.hijutsuId ?? "").trim()
-    && !(i.system?.claId ?? "").trim() && i.name === origem) ?? null;
+  return lista.find((i) => !textoTrim(i.system?.hijutsuId)
+    && !textoTrim(i.system?.claId) && i.name === origem) ?? null;
 }
 
 /** Normaliza o nome do clã para a chave de EFEITOS_CLA (minúsculas, sem acento). */
@@ -4610,7 +5224,7 @@ export function chaveCla(nome) {
   // parâmetro `nome` — ReferenceError em todo efeitosDeCla(), que é
   // chamado no contexto das abas Poderes/Aptidões/Clã e no HUD
   // ("texto is not defined", abas fechando a ficha em silêncio).
-  return (nome ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  return textoOu(nome).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); // onda 160: [clã] não resolve
 }
 
 /**
@@ -4653,14 +5267,15 @@ export const CLA_APTIDAO_TENSAI = {
  */
 export function emblemaEfeitoCla(efeito, claChave) {
   if (!efeito || efeito.acao !== "Aptidão") return efeito;
-  const img = EMBLEMA_CLA[claChave ?? ""] ?? null;
+  const img = Object.hasOwn(EMBLEMA_CLA, textoOu(claChave)) ? EMBLEMA_CLA[textoOu(claChave)] : null; // onda 164
   return img ? { ...efeito, img } : efeito;
 }
 
 /** Efeitos catalogados de um clã pelo id (ou nome legado) ([]) quando não há). */
 export function efeitosDeCla(claIdOuNome) {
   const chave = chaveCla(claIdOuNome);
-  return (EFEITOS_CLA[chave] ?? []).map((e) => emblemaEfeitoCla(efeitoRestritoComGate(e), chave));
+  const lista = Object.hasOwn(EFEITOS_CLA, chave) ? EFEITOS_CLA[chave] : [];
+  return (Array.isArray(lista) ? lista : []).map((e) => emblemaEfeitoCla(efeitoRestritoComGate(e), chave));
 }
 
 /**
@@ -4673,17 +5288,18 @@ export function efeitosDeCla(claIdOuNome) {
 export function efeitoRestritoPorOrigem(origemTipo, origemId, efeitoId) {
   const lista = origemTipo === "cla" ? efeitosDeCla(origemId)
     : origemTipo === "hijutsu" ? efeitosDeHijutsu(origemId) : [];
-  return lista.find((e) => e.id === (efeitoId ?? "").trim()) ?? null;
+  return lista.find((e) => e.id === textoTrim(efeitoId)) ?? null;
 }
-const traitSlug = (v) => (v ?? "").toString().normalize("NFD")
+const traitSlug = (v) => textoOu(v).normalize("NFD") // onda 193
   .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-de-/g, "-").replace(/^-|-$/g, ""); // snsId omite o "de"
-export function traitsRestrito({ origemTipo = "", origemId = "", livro = "", efeito = null, naturezaId = "" } = {}) {
+export function traitsRestrito(entrada = {}) {
+  const { origemTipo = "", origemId = "", livro = "", efeito = null, naturezaId = "" } = entrada ?? {};
   const traits = ["restrito"];
-  if (origemTipo && origemId) traits.push(`origem:${origemTipo}:${origemId}`);
-  if (livro) traits.push(`livro:${livro.toLowerCase()}`);
-  if (naturezaId) traits.push(`natureza:${naturezaId}`);
-  if (efeito?.acao) traits.push(`acao:${traitSlug(efeito.acao)}`);
-  const requerida = efeito?.requerAptidaoId ?? (efeito ? TECNICA_APTIDAO_REQUERIDA[efeito.id] : "");
+  if (textoTrim(origemTipo) && textoTrim(origemId)) traits.push(`origem:${textoTrim(origemTipo)}:${textoTrim(origemId)}`);
+  if (textoTrim(livro)) traits.push(`livro:${textoTrim(livro).toLowerCase()}`);
+  if (textoTrim(naturezaId)) traits.push(`natureza:${textoTrim(naturezaId)}`);
+  if (textoTrim(efeito?.acao)) traits.push(`acao:${traitSlug(efeito.acao)}`);
+  const requerida = textoTrim(efeito?.requerAptidaoId) || (efeito && Object.hasOwn(TECNICA_APTIDAO_REQUERIDA, textoOu(efeito.id)) ? TECNICA_APTIDAO_REQUERIDA[textoOu(efeito.id)] : ""); // onda 164
   if (requerida) traits.push(`gate:aptidao:${requerida}`);
   if (efeito && TECNICAS_MANGEKYOU.includes(efeito.id)) traits.push("gate:par-mangekyou");
   return [...new Set(traits)];
@@ -4805,21 +5421,21 @@ export const TECNICA_APTIDAO_REQUERIDA = {
   osekkai: "sensibilidadeAuditiva",
   pontosVitais: "ritualDeConexao"
 };
-const normNomeRestrita = (s) => (s ?? "").toString().normalize("NFD")
+const normNomeRestrita = (s) => textoOu(s).normalize("NFD") // onda 160
   .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/^nv\s*\d+\s*[—-]\s*/, "").trim();
 /** O ator possui esta aptidão restrita? Item talento com aptidaoId do
  * efeito ou nome igual (sem o prefixo "Nv N —"), ou ator legado. */
 export function aptidaoRestritaPossuida(efeito, { talentos = [], legado = false } = {}) {
   if (!efeito) return false;
   if (legado) return true;
-  return talentos.some((t) => (t.system?.aptidaoId ?? "").trim()
-    ? (t.system.aptidaoId).trim() === efeito.id
+  return talentos.some((t) => textoTrim(t.system?.aptidaoId)
+    ? textoTrim(t.system?.aptidaoId) === efeito.id
     : normNomeRestrita(t.name) === normNomeRestrita(efeito.nome));
 }
 export function temAptidaoRestritaId(aptidaoId, { talentos = [], legado = false, nome = "" } = {}) {
   if (legado) return true;
-  return talentos.some((t) => (t.system?.aptidaoId ?? "").trim()
-    ? (t.system.aptidaoId).trim() === aptidaoId
+  return talentos.some((t) => textoTrim(t.system?.aptidaoId)
+    ? textoTrim(t.system?.aptidaoId) === aptidaoId
     : (nome && normNomeRestrita(t.name) === normNomeRestrita(nome)));
 }
 /**
@@ -4840,23 +5456,31 @@ export function efeitoClaHijutsuVisivel(efeito, { talentos = [], legado = false,
     if (!parMangekyou) return legado;
     return tecnicasDoParMangekyou(parMangekyou).includes(efeito.id);
   }
-  const requerida = efeito.requerAptidaoId ?? TECNICA_APTIDAO_REQUERIDA[efeito.id];
+  const requerida = textoTrim(efeito.requerAptidaoId) || (Object.hasOwn(TECNICA_APTIDAO_REQUERIDA, textoOu(efeito.id)) ? TECNICA_APTIDAO_REQUERIDA[textoOu(efeito.id)] : ""); // onda 164
   if (requerida && !temAptidaoRestritaId(requerida, { talentos, legado })) return false;
   // v2.52.0 — Container restrito: nível + escolha guardada. Legado
   // (ator pré-v2.45.0) mantém o acesso antigo até a migração definir
   // a escolha; clã sem container segue gate de aptidão/par acima.
   if (container && !legado) {
     const estado = estadoEscolhaHijutsu(container);
+    // Onda 71: gate de nível vale p/ qualquer tipo de container
+    // (naoConsta/aptidoesRestritas liberavam efeito acima do nível).
+    // Onda 121: nível 0 não libera nem efeito sem nível numérico.
+    if (estado.nivel < 1) return false;
+    if (typeof efeito.nivel === "number" && efeito.nivel > estado.nivel) return false;
     if (estado.poderRestrito) return estado.disponiveis.includes(efeito.id);
   }
   return true;
 }
 /** Estado de posse do ator p/ os filtros acima (system.claHijutsu). */
 export function posseClaHijutsu(actor) {
+  // Onda 238: getter items/system/type não derruba a posse inteira.
+  const claHijutsu = lerSeguro(lerSeguro(actor, "system"), "claHijutsu");
   return {
-    talentos: (actor?.items ?? []).filter((i) => i.type === "talento"),
-    legado: actor?.system?.claHijutsu?.legado !== false,
-    parMangekyou: actor?.system?.claHijutsu?.parMangekyou ?? ""
+    talentos: listaSegura(lerSeguro(actor, "items"))
+      .filter((i) => lerSeguro(i, "type") === "talento"),
+    legado: lerSeguro(claHijutsu, "legado") !== false,
+    parMangekyou: lerSeguro(claHijutsu, "parMangekyou") ?? ""
   };
 }
 
@@ -4867,23 +5491,29 @@ export function efeitoHijutsuPorId(hijutsuId, efeitoId) {
 
 /** Efeitos de um hijutsu cujo nível mínimo é maior que o nível do item (só aviso). */
 export function efeitosAcimaDoNivel(hijutsuId, nivelItem) {
-  return efeitosDeHijutsu(hijutsuId).filter((e) => typeof e.nivel === "number" && e.nivel > nivelItem);
+  const nivel = Math.floor(finitoOu(nivelItem, 0));
+  return efeitosDeHijutsu(hijutsuId).filter((e) => typeof e.nivel === "number" && e.nivel > nivel);
 }
 
 /** Texto de um efeito para o compêndio/ficha: "Nv X — Nome (Ação; custo) — descrição [fonte]". */
 export function textoEfeito(e) {
-  const nivel = typeof e.nivel === "number" ? `Nv ${e.nivel}` : "—";
+  // Onda 238: null/getter/custo Infinity não lança nem imprime lixo.
+  const num = (k) => { const v = lerSeguro(e, k);
+    return typeof v === "number" && Number.isFinite(v) ? v : null; };
+  const nivel = num("nivel") !== null ? `Nv ${num("nivel")}` : "—";
   const custo = [
-    typeof e.custoChakra === "number" ? `${e.custoChakra} chakra` : null,
-    typeof e.custoVitalidade === "number" ? `${e.custoVitalidade} Vit` : null
+    num("custoChakra") !== null ? `${num("custoChakra")} chakra` : null,
+    num("custoVitalidade") !== null ? `${num("custoVitalidade")} Vit` : null
   ].filter(Boolean).join(" + ");
-  const acao = e.acao ?? "ver texto";
-  return `${nivel} — ${e.nome} (${acao}${custo ? `; ${custo}` : ""}) — ${e.descricao} [${e.fonte}]`;
+  const acao = textoOu(lerSeguro(e, "acao")) || "ver texto";
+  return `${nivel} — ${textoOu(lerSeguro(e, "nome"))} (${acao}`
+    + `${custo ? `; ${custo}` : ""}) — ${textoOu(lerSeguro(e, "descricao"))}`
+    + ` [${textoOu(lerSeguro(e, "fonte"))}]`;
 }
 
 /** Texto de todos os efeitos (um por linha; "" quando não há). */
 export function textoEfeitos(efeitos) {
-  return (efeitos ?? []).map((e) => textoEfeito(e)).join("\n");
+  return listaSegura(efeitos).map((e) => textoEfeito(e)).join("\n"); // onda 238
 }
 
 /**
@@ -4904,9 +5534,11 @@ export const CLAS = [
   { id: "shimura", nome: "Shimura", livro: "H2", fonte: "H2 p. 7" }, { id: "hoshigakure", nome: "Hoshigakure", livro: "H2", fonte: "H2 p. 15" }
 ];
 
-/** v2.51.0 — Clã por identidade: claId manda, nome é exibição/legado. */
+/** v2.51.0 — Clã por identidade: claId manda, nome é exibição/legado.
+ * Onda 183: mesma chave dos efeitos (chaveCla) — "Akimichi" resolvia
+ * efeito mas não PP/gate de escolha (id exato), rolando de graça. */
 export function claPorId(id) {
-  return CLAS.find((c) => c.id === (id ?? "").trim()) ?? null;
+  return CLAS.find((c) => c.id === chaveCla(id)) ?? null;
 }
 export function claIdPorNome(nome) {
   const alvo = normIdentidadePoder(nome);
@@ -4916,54 +5548,61 @@ export const claIdConhecido = (id) => !!claPorId(id);
 /** Id do clã do ator: claId gravado (mesmo desconhecido, p/ avisar);
  * sem ele, nome legado que casa com o catálogo. */
 export function claIdDoAtor(actor) {
-  const id = (actor?.system?.identidade?.claId ?? "").trim();
+  const identidade = lerSeguro(lerSeguro(actor, "system"), "identidade"); // onda 238
+  const id = textoTrim(lerSeguro(identidade, "claId"));
   if (id) return id;
-  const porNome = claIdPorNome(actor?.system?.identidade?.cla ?? "") ?? "";
+  const porNome = claIdPorNome(lerSeguro(identidade, "cla") ?? "") ?? "";
   if (porNome) return porNome;
   // v2.63.2 — container de clã possuído (técnica restrita arrastada)
   // também diz o clã: cabeçalho não mostra mais "Sem clã × Hijutsu
   // Clã Akimichi".
-  const container = (actor?.items ?? []).find((i) => i.type === "hijutsu"
-    && (i.system?.claId ?? "").trim());
-  return (container?.system?.claId ?? "").trim();
+  const container = listaSegura(lerSeguro(actor, "items"))
+    .map(itemCriacaoSeguro)
+    .find((i) => i?.type === "hijutsu" && textoTrim(i.system?.claId));
+  return textoTrim(container?.system?.claId);
 }
 /** v2.63.2 — Origem de item restrito pelas traits do pack
  * (`origem:cla:hyuuga` / `origem:hijutsu:…`); null sem trait. */
-export function origemRestritaItem(item) {
-  for (const t of item?.system?.traits ?? []) {
-    const m = /^origem:(cla|hijutsu):(.+)$/.exec(String(t ?? "").trim());
+export function origemRestritaItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  for (const t of iteravelOu(item?.system?.traits)) {
+    const m = /^origem:(cla|hijutsu):(.+)$/.exec(textoTrim(t)); // onda 193: [[trait]] não resolve
     if (m) return { origemTipo: m[1], origemId: m[2] };
   }
-  const tipo = (item?.system?.origemTipo ?? "").trim();
-  const id = (item?.system?.origemId ?? "").trim();
+  const tipo = textoTrim(item?.system?.origemTipo);
+  const id = textoTrim(item?.system?.origemId);
   return tipo && id ? { origemTipo: tipo, origemId: id } : null;
 }
 /** v2.63.2 — Aviso (nunca bloqueio) quando aptidão/técnica restrita
  * entra em ator sem a origem: Byakugan em ator sem clã entrava
  * calada. Posse = identidade/container do clã ou container do
  * hijutsu. Retorna texto ou null. */
-export function avisoOrigemRestrita(actor, item) {
+export function avisoOrigemRestrita(actor, itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
   const origem = origemRestritaItem(item);
   const restrito = item?.system?.restrita === true || !!origem
-    || (item?.system?.traits ?? []).includes("restrito");
+    || (Array.isArray(item?.system?.traits) && item.system.traits.includes("restrito"));
   if (!restrito) return null;
-  if (!origem) return `${item?.name ?? "Item restrito"}: aptidão/técnica restrita sem origem registrada — confirme com o mestre se o personagem pode tê-la.`;
+  if (!origem) return `${nomeSeguro(item) || "Item restrito"}: aptidão/técnica restrita sem origem registrada — confirme com o mestre se o personagem pode tê-la.`;
   if (origem.origemTipo === "cla") {
-    if (claIdDoAtor(actor) === origem.origemId) return null;
+    // Onda 183: posse pela chave canônica ("Akimichi" é o clã akimichi).
+    if ((claPorId(claIdDoAtor(actor))?.id ?? claIdDoAtor(actor))
+      === (claPorId(origem.origemId)?.id ?? origem.origemId)) return null;
     const nome = claPorId(origem.origemId)?.nome ?? origem.origemId;
-    return `${item.name}: restrita do clã ${nome}, mas o personagem não é desse clã — entrou mesmo assim, confirme com o mestre.`;
+    return `${nomeSeguro(item) || "?"}: restrita do clã ${nome}, mas o personagem não é desse clã — entrou mesmo assim, confirme com o mestre.`;
   }
   if (origem.origemId === "senjutsu") return null; // GAS: linha complementar, sem container
-  const tem = (actor?.items ?? []).some((i) => i.type === "hijutsu"
-    && idHijutsuItem(i) === origem.origemId);
+  const tem = listaSegura(lerSeguro(actor, "items")).some((i) =>
+    lerSeguro(i, "type") === "hijutsu" && idHijutsuItem(i) === origem.origemId);
   if (tem) return null;
   const nome = hijutsuPorId(origem.origemId)?.nome ?? origem.origemId;
-  return `${item.name}: restrita do hijutsu ${nome}, mas o personagem não o possui — entrou mesmo assim, confirme com o mestre.`;
+  return `${nomeSeguro(item) || "?"}: restrita do hijutsu ${nome}, mas o personagem não o possui — entrou mesmo assim, confirme com o mestre.`;
 }
 /** Nome de exibição do clã do ator (catálogo pelo id; senão o texto). */
 export function claNomeDoAtor(actor) {
   return claPorId(claIdDoAtor(actor))?.nome
-    ?? (actor?.system?.identidade?.cla ?? "").trim();
+    ?? textoTrim(lerSeguro(lerSeguro(lerSeguro(actor, "system"),
+      "identidade"), "cla")); // onda 238
 }
 
 /**
@@ -5053,7 +5692,7 @@ export const SHEET_TABS = ["principal", "poderes", "aptidoes", "cla", "equipamen
  * ========================================================================= */
 
 /** H1 p. 22–52. Duração Segura do Jinchuuriki = 1 turno + 1 por nível. */
-export function duracaoSeguraJinchuuriki(nivel) { return 1 + nivel; }
+export function duracaoSeguraJinchuuriki(nivel) { return 1 + nivelPoderOu(nivel); } // onda 208
 
 /* ==========================================================================
  * v2.1.0 — Completar o Jinchuuriki: tabelas de benefícios por nível das
@@ -5295,7 +5934,7 @@ export function beneficiosBijuuAteNivel(bijuuId, nivel) {
   const out = [];
   for (const linha of b.tabela) {
     const fim = linha.ate ?? linha.nivel;
-    if (nivel >= linha.nivel) out.push({ nivel: linha.nivel, ate: fim, beneficios: linha.beneficios });
+    if (nivelPoderOu(nivel) >= linha.nivel) out.push({ nivel: linha.nivel, ate: fim, beneficios: linha.beneficios }); // onda 208
   }
   return out;
 }
@@ -5303,7 +5942,7 @@ export function beneficiosBijuuAteNivel(bijuuId, nivel) {
 /** Tem Controle Total? (nível do Jinchuuriki >= nível da tabela da Bijuu — H1 p. 23). */
 export function temControleTotal(bijuuId, nivel) {
   const b = bijuuPorId(bijuuId);
-  return !!b && nivel >= b.controleTotal;
+  return !!b && nivelPoderOu(nivel) >= b.controleTotal; // onda 208
 }
 
 /**
@@ -5335,37 +5974,37 @@ export function modoBijuuNivelMinimo(bijuuId, modo) {
 }
 
 /** Dano base da Onda de Chakra = 2× nível (H1 p. 26–27). */
-export function danoBaseOndaChakra(nivel) { return 2 * nivel; }
+export function danoBaseOndaChakra(nivel) { return 2 * nivelPoderOu(nivel); } // onda 208
 /** Dif do teste de Vigor para não ser empurrado pela Onda de Chakra = 7 + 2× nível (H1 p. 26–27). */
-export function difEmpurrarOndaChakra(nivel) { return 7 + 2 * nivel; }
+export function difEmpurrarOndaChakra(nivel) { return 7 + 2 * nivelPoderOu(nivel); } // onda 208
 /** Área da Onda de Chakra: meia-esfera de 2 m de diâmetro por nível (H1 p. 26–27). */
-export function areaOndaChakra(nivel) { return 2 * nivel; }
+export function areaOndaChakra(nivel) { return 2 * nivelPoderOu(nivel); } // onda 208
 /** Alcance do Braço de Chakra estendido = 10 m + 4 m por nível (H1 p. 27). */
-export function alcanceBracoChakra(nivel) { return 10 + 4 * nivel; }
+export function alcanceBracoChakra(nivel) { return 10 + 4 * nivelPoderOu(nivel); } // onda 208
 /** Dureza do Braço de Chakra = 3× nível (H1 p. 27). */
-export function durezaBracoChakra(nivel) { return 3 * nivel; }
+export function durezaBracoChakra(nivel) { return 3 * nivelPoderOu(nivel); } // onda 208
 /** Dano base do Disparo de Chakra = 2× nível (H1 p. 27–28). */
-export function danoBaseDisparoChakra(nivel) { return 2 * nivel; }
+export function danoBaseDisparoChakra(nivel) { return 2 * nivelPoderOu(nivel); } // onda 208
 /** Alcance do Disparo de Chakra e da Bijuudama: Longo, 15 m + 6 m por nível (H1 p. 27–29). */
-export function alcanceDisparoChakra(nivel) { return 15 + 6 * nivel; }
+export function alcanceDisparoChakra(nivel) { return 15 + 6 * nivelPoderOu(nivel); } // onda 208
 /** Dano base da Bijuudama = 3× nível (H1 p. 28–29). */
-export function danoBaseBijuudama(nivel) { return 3 * nivel; }
+export function danoBaseBijuudama(nivel) { return 3 * nivelPoderOu(nivel); } // onda 208
 /** Custo de chakra da Bijuudama = 1/2 do dano (H1 p. 28–29); arredonda para cima (regra geral de arredondamento, LB). */
-export function custoBijuudama(nivel) { return Math.ceil((3 * nivel) / 2); }
+export function custoBijuudama(nivel) { return Math.ceil((3 * nivelPoderOu(nivel)) / 2); } // onda 208
 /** Dif do teste de Agilidade após Esquiva/Antecipar contra a Bijuudama = 9 + 2× nível (H1 p. 28–29). */
-export function difAgiBijuudama(nivel) { return 9 + 2 * nivel; }
+export function difAgiBijuudama(nivel) { return 9 + 2 * nivelPoderOu(nivel); } // onda 208
 /** Dureza da Armadura de Areia = 1 por nível par do poder, máximo 3 (H1 p. 31–32). */
-export function durezaArmaduraAreia(nivel) { return Math.min(3, Math.floor(nivel / 2)); }
+export function durezaArmaduraAreia(nivel) { return Math.min(3, Math.floor(nivelPoderOu(nivel) / 2)); } // onda 208
 /** Dif do teste de Vigor do Pó de Prata = 8 + 2× nível (H1 p. 46–47). */
-export function difPoDePrata(nivel) { return 8 + 2 * nivel; }
+export function difPoDePrata(nivel) { return 8 + 2 * nivelPoderOu(nivel); } // onda 208
 /** Dureza da Rede de Fios = 2× nível (H1 p. 47). */
-export function durezaRedeDeFios(nivel) { return 2 * nivel; }
+export function durezaRedeDeFios(nivel) { return 2 * nivelPoderOu(nivel); } // onda 208
 /** Dureza do Casulo de Fios = 6 + 2× nível (H1 p. 47–48). */
-export function durezaCasuloFios(nivel) { return 6 + 2 * nivel; }
+export function durezaCasuloFios(nivel) { return 6 + 2 * nivelPoderOu(nivel); } // onda 208
 /** Dano base da Corrosão da Lesma = 2× nível; dano fixo por turno na névoa também 2× nível (H1 p. 45). */
-export function danoCorrosaoLesma(nivel) { return 2 * nivel; }
+export function danoCorrosaoLesma(nivel) { return 2 * nivelPoderOu(nivel); } // onda 208
 /** Dif do teste de Vigor do Tsunoori para não ser derrubado = 2 + CC do personagem (H1 p. 41–42). */
-export function difTsunoori(cc) { return 2 + cc; }
+export function difTsunoori(cc) { return 2 + inteiroEntre(cc, 0, 999); } // onda 208
 
 /**
  * Bônus de Força do Manto Bijuu por cauda (H1 p. 22): Nv 2 → 1ª
@@ -5376,7 +6015,7 @@ export function difTsunoori(cc) { return 2 + cc; }
  */
 export function bonusForcaMantoBijuu(nivel) {
   const t = [0, 0, 1, 3, 3, 3, 4, 5, 6, 7, 8];
-  return t[Math.max(0, Math.min(10, nivel))] ?? 0;
+  return t[nivelPoderOu(nivel)] ?? 0; // onda 208: fracionário/Symbol
 }
 
 /**
@@ -5385,9 +6024,10 @@ export function bonusForcaMantoBijuu(nivel) {
  * corporal com Potência da Besta = (Espírito ÷ 2) + Dano de Arma.
  */
 export function danoArmaPotenciaBesta(nivel) {
-  if (nivel >= 6) return 4;
-  if (nivel === 5) return 3;
-  if (nivel === 4) return 2;
+  const n = nivelPoderOu(nivel); // onda 208
+  if (n >= 6) return 4;
+  if (n === 5) return 3;
+  if (n === 4) return 2;
   return 1;
 }
 
@@ -5398,9 +6038,10 @@ export function danoArmaPotenciaBesta(nivel) {
  * Byakugan ativo (o poder exige Byakugan — ver ataqueDesarmado()).
  */
 export function danoArmaJuuken(nivel) {
-  if (nivel >= 6) return 4;
-  if (nivel === 5) return 3;
-  if (nivel === 4) return 2;
+  const n = nivelPoderOu(nivel); // onda 208
+  if (n >= 6) return 4;
+  if (n === 5) return 3;
+  if (n === 4) return 2;
   return 1;
 }
 
@@ -5411,7 +6052,7 @@ export function danoArmaJuuken(nivel) {
  * baixo) × nº de caudas — confirmar com o mestre.
  */
 export function bonusPotenciaBestaMaior(nivel, caudas) {
-  return Math.floor(bonusForcaMantoBijuu(nivel) / 2) * caudas;
+  return Math.floor(bonusForcaMantoBijuu(nivel) / 2) * inteiroEntre(caudas, 0, 99); // onda 208
 }
 
 /* ==========================================================================
@@ -5468,7 +6109,7 @@ export const PODERES_BIJUU = [
     mecanica: "Tratar como poder Ninpou. Alcance Longo (15 m + 3 m por nível de Espírito); tamanho até 2 m por nível de Espírito. Dano Adicional: todo efeito Yonbi Youton causa +2 de dano. Efeitos permitidos: Canhão, Orbe, Flechas, Coluna, Sopro Destrutivo, Raio, Energizar (somente punho), Míssil, Onda Explosiva, Ricochete, Tremor (Doton). Desvantagem contra Suiton. Recebe gratuitamente 1 nível em Doton e Katon; pode usar o efeito Canhão para Doton e Katon usando o nível de Yonbi Youton como parâmetro (mais níveis, evoluir separadamente). Não pode aprender outros elementos além de Youton, Doton e Katon.",
     efeitos: [
       { id: "mantoLava", nome: "Manto de Lava", nivelMin: 5, acao: "Movimento", custoChakra: 5, descricao: "Pré-requisito: Energizar. Alcance Pessoal; Duração Sustentada. Custo de ativação: 5 — regra geral (LB p. 91: custo do efeito = nível usado); o GAS não declara o custo de ativação explicitamente. Queimadura: contato direto sofre dano comum do poder com grau 1 (não aplicar se o inimigo já sofreu outro dano na mesma ação). Ataque com Lava: ataques corporais como Youton com Energizar ou dano comum do poder (à escolha); custa chakra igual ao nível usado. Bloquear com arma comum: falha automática e destruição da arma; com as mãos nuas: falha automática. Dano Indireto: alvo que se defendeu com Esquiva ou Antecipar, mesmo com sucesso, testa Vigor (Dif padrão −2); falhando, sofre a queimadura (com Ataque Múltiplo, só uma vez e só se errar todos os ataques). Endurecimento: atingido por técnica em área de Suiton, o manto é cancelado. Nv 8: Dano Indireto com grau 2." },
-      { id: "vulcao", nome: "Vulcão", nivelMin: 10, acao: "Completa", custoChakra: 0, descricao: "Alcance comum do poder; seis círculos de 10 m de diâmetro; Instantânea. Segue as regras do efeito Meteoros (Katon, LB p. 108), com até seis focos de erupção. Com Tremor Nv 4, pode usá-lo ao mesmo tempo como ação livre, pagando seu custo de chakra. Um único teste de acerto; o alvo tem direito a duas defesas separadas (uma contra o Vulcão, outra contra o Tremor)." }
+      { id: "vulcao", nome: "Vulcão", nivelMin: 10, acao: "Completa", custoChakra: null, descricao: "Alcance comum do poder; seis círculos de 10 m de diâmetro; Instantânea. Segue as regras do efeito Meteoros (Katon, LB p. 108), com até seis focos de erupção. Com Tremor Nv 4, pode usá-lo ao mesmo tempo como ação livre, pagando seu custo de chakra. Um único teste de acerto; o alvo tem direito a duas defesas separadas (uma contra o Vulcão, outra contra o Tremor)." }
     ],
     todo: ""
   },
@@ -5488,9 +6129,9 @@ export const PODERES_BIJUU = [
     elemento: "Suiton", limiteEspeciais: 1, restricaoElemento: null,
     mecanica: "Manipulação de água que funciona como o Suiton comum. Pode ser usado com aptidões de técnicas cabíveis ao Suiton comum, como Domínio da Água. Técnicas de Bolhas: usam o Soprador de Bolhas (sem selos; não pode ser alvo de Impedir Selos, mas pode ser desarmado); +1 de dano e +1 na dificuldade dos testes de resistência; não podem ser usadas com Domínio da Água. Criação Livre e efeitos comuns de Ninpou e Suiton podem ser usados como Técnicas de Bolhas.",
     efeitos: [
-      { id: "bolhaTinta", nome: "Bolha de Tinta", nivelMin: 2, acao: "Padrão", custoChakra: 0, descricao: "Alcance comum do poder; 1 alvo; dano comum do poder; Instantânea. Cego por 1 turno. O inimigo alvo pela 2ª vez na mesma cena tem sucesso automático para evitar. Nv 5: mais de um alvo, máx. 1 alvo para cada 2 níveis no poder; alvos a no máx. 4 m entre si." },
-      { id: "soproAcido", nome: "Sopro Ácido", nivelMin: 4, acao: "Padrão", custoChakra: 0, descricao: "Alcance comum do poder; cone; dano comum do poder; Instantânea. Mesmo funcionamento e regras do Sopro Destrutivo de Ninpou, com as mesmas evoluções." },
-      { id: "bolhaSufocante", nome: "Bolha Sufocante", nivelMin: 5, acao: "Padrão", custoChakra: 0, descricao: "Alcance Toque; círculo; Duração Contínua. Captura a cabeça do alvo: sufocamento, dano fixo igual ao dano comum do poder. Para se libertar, o alvo precisa causar qualquer dano à bolha, que tem dureza comum do poder." },
+      { id: "bolhaTinta", nome: "Bolha de Tinta", nivelMin: 2, acao: "Padrão", custoChakra: null, descricao: "Alcance comum do poder; 1 alvo; dano comum do poder; Instantânea. Cego por 1 turno. O inimigo alvo pela 2ª vez na mesma cena tem sucesso automático para evitar. Nv 5: mais de um alvo, máx. 1 alvo para cada 2 níveis no poder; alvos a no máx. 4 m entre si." },
+      { id: "soproAcido", nome: "Sopro Ácido", nivelMin: 4, acao: "Padrão", custoChakra: null, descricao: "Alcance comum do poder; cone; dano comum do poder; Instantânea. Mesmo funcionamento e regras do Sopro Destrutivo de Ninpou, com as mesmas evoluções." },
+      { id: "bolhaSufocante", nome: "Bolha Sufocante", nivelMin: 5, acao: "Padrão", custoChakra: null, descricao: "Alcance Toque; círculo; Duração Contínua. Captura a cabeça do alvo: sufocamento, dano fixo igual ao dano comum do poder. Para se libertar, o alvo precisa causar qualquer dano à bolha, que tem dureza comum do poder." },
       { id: "bolhaFlutuante", nome: "Bolha Flutuante", nivelMin: 7, acao: "Completa", custoChakra: 3, descricao: "Pré-requisito: Barreira Nv 6. Alcance Pessoal; Duração Concentração. Bolha de transporte para até 2 pessoas; quem está dentro recebe temporariamente a perícia Voo, com nível igual ao Espírito do usuário; deslocamento 10 m + 1 m por nível do poder; dobro da dureza padrão. Combate Aéreo (LB p. 270) dentro da bolha; atacar de dentro danifica a dureza por completo, destruindo-a. Não cai se ficar impedido; cai se a bolha for destruída." }
     ],
     todo: ""
@@ -5504,15 +6145,16 @@ export function poderBijuuPorId(id) {
 
 /** Busca um poder das Bijuus pelo nome (insensível a maiúsculas/acentos na comparação simples). */
 export function poderBijuuPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   if (!n) return null;
   return PODERES_BIJUU.find((p) => p.nome.toLowerCase() === n) ?? null;
 }
 
 /** Poder Bijuu do item: hijutsuId gravado manda (outra origem nao
  * vira Bijuu pelo nome); sem id, nome legado/manual resolve. */
-export function poderBijuuDoItem(item) {
-  const id = (item?.system?.hijutsuId ?? "").trim();
+export function poderBijuuDoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  const id = textoTrim(item?.system?.hijutsuId);
   return id ? poderBijuuPorId(id) : poderBijuuPorNome(item?.name ?? "");
 }
 
@@ -5524,66 +6166,68 @@ export function limiteAptidoesEspeciaisBijuu(poderId) {
 
 /** GAS p. 100. Dano de Arma da Garra Felina (Nekozume) por nível de Aoi Katon; null fora de 4–6 (não consta). */
 export function danoArmaNekozume(nivelPoder) {
-  return { 4: 2, 5: 3, 6: 4 }[nivelPoder] ?? null;
+  return { 4: 2, 5: 3, 6: 4 }[nivelPoderOu(nivelPoder)] ?? null; // onda 208: [4] indexava
 }
 
 /** GAS p. 104. Dano base da Ebulição: 2 por nível usado (+2 com Ebulição 2). */
 export function danoBaseEbulicao(nivelUsado, ebulicao2 = false) {
-  return 2 * nivelUsado + (ebulicao2 ? 2 : 0);
+  return 2 * nivelPoderOu(nivelUsado) + (ligadoOu(ebulicao2) ? 2 : 0); // onda 208
 }
 
 /** GAS p. 104. Dif do teste de Agilidade/Prontidão para evitar a Ebulição: 8 + 2× nível (+1 com Ebulição 2). */
 export function difEbulicao(nivelUsado, ebulicao2 = false) {
-  return 8 + 2 * nivelUsado + (ebulicao2 ? 1 : 0);
+  return 8 + 2 * nivelPoderOu(nivelUsado) + (ligadoOu(ebulicao2) ? 1 : 0); // onda 208
 }
 
 /** GAS p. 104. Nível mínimo usado na Ebulição: 2 (4 com Ebulição 2). */
-export function nivelMinimoEbulicao(ebulicao2 = false) { return ebulicao2 ? 4 : 2; }
+export function nivelMinimoEbulicao(ebulicao2 = false) { return ligadoOu(ebulicao2) ? 4 : 2; } // onda 208
 
 /** GAS p. 105. Bônus de Força da Força-Vapor por nível de Gobi Futton (0 = efeito indisponível). */
 export function bonusForcaVapor(nivelPoder) {
-  if (nivelPoder >= 10) return 8;
-  if (nivelPoder >= 9) return 6;
-  if (nivelPoder >= 7) return 5;
-  if (nivelPoder >= 5) return 4;
+  const n = nivelPoderOu(nivelPoder); // onda 208
+  if (n >= 10) return 8;
+  if (n >= 9) return 6;
+  if (n >= 7) return 5;
+  if (n >= 5) return 4;
   return 0;
 }
 
 /** GAS p. 105. Custo de chakra da Força-Vapor por nível de Gobi Futton (0 = efeito indisponível). */
 export function custoForcaVapor(nivelPoder) {
-  if (nivelPoder >= 10) return 7;
-  if (nivelPoder >= 9) return 6;
-  if (nivelPoder >= 7) return 5;
-  if (nivelPoder >= 5) return 4;
+  const n = nivelPoderOu(nivelPoder); // onda 208
+  if (n >= 10) return 7;
+  if (n >= 9) return 6;
+  if (n >= 7) return 5;
+  if (n >= 5) return 4;
   return 0;
 }
 
 /** GAS p. 105. Bônus de Agilidade da Aceleração-Vapor 2 (requer Gobi Futton Nv 8). */
-export function bonusAgiAceleracaoVapor(nivelPoder) { return nivelPoder >= 8 ? 3 : 0; }
+export function bonusAgiAceleracaoVapor(nivelPoder) { return nivelPoderOu(nivelPoder) >= 8 ? 3 : 0; } // onda 208
 
 /** GAS p. 101. Dif do teste de Força para escapar do Sangoshō: 9 + 2× nível do poder. */
-export function difEscapeSangoshou(nivelPoder) { return 9 + 2 * nivelPoder; }
+export function difEscapeSangoshou(nivelPoder) { return 9 + 2 * nivelPoderOu(nivelPoder); } // onda 208
 
 /** GAS p. 101. Dureza dos corais do Sangoshō: 2× nível do poder. Absorção dos corais: 1. */
-export function durezaCorais(nivelPoder) { return 2 * nivelPoder; }
+export function durezaCorais(nivelPoder) { return 2 * nivelPoderOu(nivelPoder); } // onda 208
 export function absorcaoCorais() { return 1; }
 
 /** GAS p. 102. Custo de chakra do Espelho d'Água: o mesmo da técnica anulada, mínimo 3. */
-export function custoEspelhoAgua(custoAnulada) { return Math.max(3, custoAnulada ?? 0); }
+export function custoEspelhoAgua(custoAnulada) { return Math.max(3, finitoOu(custoAnulada)); } // onda 208
 
 /** GAS p. 102. Alcance Longo do Yonbi Youton: 15 m + 3 m por nível de Espírito. Tamanho: 2 m por nível de Espírito. */
-export function alcanceYouton(espirito) { return 15 + 3 * espirito; }
-export function tamanhoYouton(espirito) { return 2 * espirito; }
+export function alcanceYouton(espirito) { return 15 + 3 * inteiroEntre(espirito, 0, 99); } // onda 208
+export function tamanhoYouton(espirito) { return 2 * inteiroEntre(espirito, 0, 99); } // onda 208
 
 /** GAS p. 107. Deslocamento da Bolha Flutuante: 10 m + 1 m por nível do poder. */
-export function deslocamentoBolhaFlutuante(nivelPoder) { return 10 + nivelPoder; }
+export function deslocamentoBolhaFlutuante(nivelPoder) { return 10 + nivelPoderOu(nivelPoder); } // onda 208
 
 /**
  * GAS p. 107. Dureza da Bolha Flutuante: o dobro da dureza padrão.
  * Dureza padrão do Ninpou = nível usado + Espírito ÷ 2 (LB p. 91–95).
  */
 export function durezaBolhaFlutuante(nivelPoder, espirito) {
-  return 2 * (nivelPoder + Math.ceil(espirito / 2));
+  return 2 * (nivelPoderOu(nivelPoder) + Math.ceil(inteiroEntre(espirito, 0, 99) / 2)); // onda 208
 }
 
 /**
@@ -5593,25 +6237,29 @@ export function durezaBolhaFlutuante(nivelPoder, espirito) {
  * para não-Jinchuurikis, GAS p. 99) e limite de Aptidões Especiais
  * do Genialidade (GAS p. 100–107).
  */
-export function validarPoderBijuu({ poderId, espirito, temJinchuuriki, toggleAtivo, especiaisCompradas } = {}) {
+export function validarPoderBijuu(entrada = {}) {
+  const { poderId, espirito, temJinchuuriki, toggleAtivo, especiaisCompradas } = entrada ?? {};
   const avisos = [];
   const poder = poderBijuuPorId(poderId);
   if (!poder) return { ok: true, avisos };
-  if (!toggleAtivo) avisos.push(`${poder.nome}: a regra opcional "Poderes das Bijuus para não-Jinchuurikis" está desligada nas Configurações (GAS p. 99–108).`);
-  if ((espirito ?? 0) < 4) avisos.push(`${poder.nome}: pré-requisito Espírito 4 — Espírito atual ${espirito ?? 0} (GAS p. 100–107).`);
-  if (temJinchuuriki) avisos.push(`${poder.nome}: poder para não-Jinchuurikis — o personagem também tem o hijutsu Jinchuuriki (GAS p. 99). Confirme com o mestre.`);
-  if ((especiaisCompradas ?? 0) > poder.limiteEspeciais) avisos.push(`${poder.nome}: ${especiaisCompradas} Aptidões Especiais do Genialidade compradas, limite ${poder.limiteEspeciais} (GAS p. 100–107).`);
+  if (!ligadoOu(toggleAtivo)) avisos.push(`${poder.nome}: a regra opcional "Poderes das Bijuus para não-Jinchuurikis" está desligada nas Configurações (GAS p. 99–108).`);
+  if (finitoOu(espirito) < 4) avisos.push(`${poder.nome}: pré-requisito Espírito 4 — Espírito atual ${finitoOu(espirito)} (GAS p. 100–107).`);
+  if (ligadoOu(temJinchuuriki)) avisos.push(`${poder.nome}: poder para não-Jinchuurikis — o personagem também tem o hijutsu Jinchuuriki (GAS p. 99). Confirme com o mestre.`);
+  if (finitoOu(especiaisCompradas) > poder.limiteEspeciais) avisos.push(`${poder.nome}: ${finitoOu(especiaisCompradas)} Aptidões Especiais do Genialidade compradas, limite ${poder.limiteEspeciais} (GAS p. 100–107).`);
   return { ok: avisos.length === 0, avisos };
 }
 
 /** H2 p. 53–57. Espaços de Coração do Jiongu: níveis 1, 2, 4, 6, 8; máx. 5. */
-export function espacosCoracaoJiongu(nivel) {
+export function espacosCoracaoJiongu(nivelBruto) {
+  const nivel = inteiroEntre(nivelBruto, 0, 10);
+  if (nivel < 1) return 0;
   return Math.min(5, 1 + [2, 4, 6, 8].filter((n) => nivel >= n).length);
 }
 
 /** GAS p. 16–18. Chakra Senjutsu máx. = ½ do maior entre Vigor e Espírito. */
 export function chakraSenjutsuMax(vigor, espirito) {
-  return Math.ceil(Math.max(vigor, espirito) / 2);
+  return Math.ceil(Math.max(inteiroEntre(vigor, 0, 99),
+    inteiroEntre(espirito, 0, 99)) / 2);
 }
 
 /**
@@ -6246,20 +6894,22 @@ export const APTIDOES_SAIKA_IKKI = [
 ];
 
 /** LB p. 56–83. Deslocamento com Velocista: dobra a Agilidade (sem armadura ou armadura leve). 10 + Agi. Ex.: Agi 3 → 13 m (Sasuke, LB p. 21–24). */
-export function deslocamentoVelocista(agi) { return 10 + Math.max(0, agi); }
+export function deslocamentoVelocista(agi) { return 10 + inteiroEntre(agi, 0, 99); }
 
 /** LB p. 56–83. Dano de arma do Punho de Ferro desarmado: 1; For 8 → 2; For 10 → 3; For 12 → 4 (máximo). */
 export function punhoDeFerroDanoArma(forca) {
-  if (forca >= 12) return 4;
-  if (forca >= 10) return 3;
-  if (forca >= 8) return 2;
+  const f = inteiroEntre(forca, 0, 999); // onda 208
+  if (f >= 12) return 4;
+  if (f >= 10) return 3;
+  if (f >= 8) return 2;
   return 1;
 }
 
 /** LB p. 56–83. Dano Extra: +1 de dano base; +1 a cada 2 níveis de CC ou CD acima de 18. */
 export function danoExtraBonus(combate) {
-  if (combate < 18) return 0;
-  return 1 + Math.floor((combate - 18) / 2);
+  const c = inteiroEntre(combate, 0, 999);
+  if (c < 18) return 0;
+  return 1 + Math.floor((c - 18) / 2);
 }
 
 /**
@@ -6271,11 +6921,15 @@ export function danoExtraBonus(combate) {
  * dobrou — aí `acelerado` só soma os +10, sem dobrar de novo).
  * Tamanho/Resiliência somam depois, no derivado.
  */
-export function deslocamentoComVelocista({ agi = 0, velocista = false, acelerado = false, armaduraPesada = false } = {}) {
-  const a = Math.max(0, Number(agi) || 0);
+export function deslocamentoComVelocista(arg = {}) {
+  const agi = lerSeguro(arg, "agi") ?? 0; // onda 238
+  const velocista = lerSeguro(arg, "velocista") ?? false;
+  const acelerado = lerSeguro(arg, "acelerado") ?? false;
+  const armaduraPesada = lerSeguro(arg, "armaduraPesada") ?? false;
+  const a = inteiroEntre(agi, 0, 999);
   const base = 10 + Math.ceil(a / 2);
-  if (!velocista || armaduraPesada) return base;
-  return acelerado ? base + 10 : 10 + a;
+  if (!ligadoOu(velocista) || ligadoOu(armaduraPesada)) return base;
+  return ligadoOu(acelerado) ? base + 10 : 10 + a;
 }
 
 /**
@@ -6285,12 +6939,17 @@ export function deslocamentoComVelocista({ agi = 0, velocista = false, acelerado
  * `automatico` (Dano Extra Automático, GAS p. 88–89) vale p/
  * qualquer categoria. Combate é o CC ou CD do ataque.
  */
-export function danoExtraParaAtaque({ escolhas = [], categoria = null, armaNome = null, combate = 0, automatico = false } = {}) {
-  const bonus = danoExtraBonus(Number(combate) || 0);
+export function danoExtraParaAtaque(arg = {}) {
+  const escolhas = lerSeguro(arg, "escolhas") ?? []; // onda 238
+  const categoria = lerSeguro(arg, "categoria") ?? null;
+  const armaNome = lerSeguro(arg, "armaNome") ?? null;
+  const combate = lerSeguro(arg, "combate") ?? 0;
+  const automatico = lerSeguro(arg, "automatico") ?? false;
+  const bonus = danoExtraBonus(combate); // onda 193: [20]/hex não cunha (finitoOu dentro)
   if (!bonus) return 0;
-  if (automatico) return bonus;
-  const norm = (t) => (t ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
-  const escolhidas = new Set((escolhas ?? []).map(norm));
+  if (ligadoOu(automatico)) return bonus; // onda 193: "false" não liga
+  const norm = (t) => textoOu(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); // onda 193
+  const escolhidas = new Set(listaSegura(escolhas).map(norm)); // onda 238
   if (!escolhidas.size) return 0;
   const cat = norm(categoria);
   const catArma = norm(armaNome ? (armaTabelaPorNome(armaNome)?.categoria ?? categoria) : categoria);
@@ -6311,7 +6970,7 @@ export function danoExtraParaAtaque({ escolhas = [], categoria = null, armaNome 
 
 /** LB p. 56–83. Ataques oportunos por rodada: 1 normal; com Oportunista, + metade da Agilidade (p/ baixo). Ex.: Agi 5 → 3. */
 export function ataquesOportunos(agi, temOportunista) {
-  return temOportunista ? 1 + Math.floor(Math.max(0, agi) / 2) : 1;
+  return ligadoOu(temOportunista) ? 1 + Math.floor(inteiroEntre(agi, 0, 99) / 2) : 1;
 }
 
 /** GAS p. 23–30 (revisão). Atirador: arcos +2 de dano; arremesso +3 de dano. */
@@ -6326,9 +6985,12 @@ export function atiradorBonus(tipo) {
  * Arco = nome contém "arco" (Arco Curto, Arco Composto/Longo);
  * arremesso simples = categoria Arremesso e classe Simples. Sem
  * escolha registrada, 0 — o livro manda escolher (aviso, não chute). */
-export function bonusAtirador(escolhas, { nome = "", categoria = "", classe = "" } = {}) {
-  const esc = (escolhas ?? []).map((c) => (c ?? "").toString().trim().toLowerCase());
-  const n = (nome ?? "").toLowerCase();
+export function bonusAtirador(escolhas, arg = {}) {
+  const nome = lerSeguro(arg, "nome") ?? ""; // onda 238
+  const categoria = lerSeguro(arg, "categoria") ?? "";
+  const classe = lerSeguro(arg, "classe") ?? "";
+  const esc = (Array.isArray(escolhas) ? escolhas : []).map((c) => textoTrim(c).toLowerCase());
+  const n = textoOu(nome).toLowerCase();
   // v3.66.0 (Onda 57): arco é palavra inicial — substring
   // ("Barco"/"Não arco") não ganha o bônus; tabela segue.
   if (esc.includes("arcos") && /^arcos?\b/.test(n.trim()))
@@ -6340,32 +7002,33 @@ export function bonusAtirador(escolhas, { nome = "", categoria = "", classe = ""
 /** v3.58.0 (Onda 49) — Arma dupla/par da Tabela (danoTexto "+X/+Y",
  * LB p. 128–139): o id manda via armaTabelaDoItem; "(d)" no nome só
  * legado/manual sem nenhum id (kunai chamada "Faca (d)" não é dupla). */
-export function ehArmaDupla(item) {
+export function ehArmaDupla(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
   if (/\+\d+\s*\/\s*\+\d+/.test(armaTabelaDoItem(item)?.danoTexto ?? "")) return true;
-  const semId = !(item?.system?.armaId ?? "").trim()
-    && !(item?.system?.snsId ?? "").trim()
-    && !(item?.system?.equipamentoId ?? "").trim();
+  const semId = !textoTrim(item?.system?.armaId)
+    && !textoTrim(item?.system?.snsId)
+    && !textoTrim(item?.system?.equipamentoId);
   // v3.73.0 (Onda 64): "(d)" legado só como sufixo — no meio do
   // nome ("Faca (d) de madeira") não marca arma dupla.
-  return semId && /\(d\)\s*$/i.test((item?.name ?? "").trim());
+  return semId && /\(d\)\s*$/i.test(textoTrim(item?.name));
 }
 
 /** v2.43.0 — Bloqueio Ambidestro (LB p. 58–60): +1 no Bloqueio com duas armas ou uma arma dupla. */
 export function bonusBloqueioAmbidestro(tem, { armasEquipadas = 0, armaDupla = false } = {}) {
-  return tem && (armasEquipadas >= 2 || armaDupla) ? 1 : 0;
+  return ligadoOu(tem) && (finitoOu(armasEquipadas) >= 2 || ligadoOu(armaDupla)) ? 1 : 0; // onda 193
 }
 
 /** v2.43.0 — Corpo Esguio (GAS p. 23–30): +2 para sair de agarrado/algemas/cordas. */
-export function bonusCorpoEsguio(tem) { return tem ? 2 : 0; }
+export function bonusCorpoEsguio(tem) { return ligadoOu(tem) ? 2 : 0; } // onda 193
 
 /** v2.43.0 — Mira Apurada (LB p. 58–60): +1 de CD contra o alvo mirado na mesma rodada. */
-export function bonusMiraApurada(tem, mirado) { return tem && mirado ? 1 : 0; }
+export function bonusMiraApurada(tem, mirado) { return ligadoOu(tem) && ligadoOu(mirado) ? 1 : 0; } // onda 193
 
 /** v2.43.0 — Ação do Fintar: Movimento com Ponto Cego (LB p. 58–60), senão Padrão (LB p. 263). */
-export function acaoFintar(temPontoCego) { return temPontoCego ? "Movimento" : "Padrão"; }
+export function acaoFintar(temPontoCego) { return ligadoOu(temPontoCego) ? "Movimento" : "Padrão"; } // onda 193
 
 /** GAS p. 23–30 (revisão). Crítico Aprimorado: crítico com 1 ponto a menos (ex.: margem 14 → 13). */
-export function criticoAprimoradoMargem(margem) { return margem - 1; }
+export function criticoAprimoradoMargem(margem) { return inteiroEntre(margem, 0, 99, 15) - 1; } // onda 208
 
 /* --- v1.2.0 — Armas de Fogo (GAS p. 56–58) e Saika Ikki (GAS p. 13–15) --- */
 
@@ -6374,15 +7037,16 @@ export function armaFogoPorId(id) { return ARMAS_DE_FOGO.find((a) => a.id === id
 
 /** Arma de fogo do catálogo por nome (insensível a maiúsculas). */
 export function armaFogoPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   if (!n) return null;
   return ARMAS_DE_FOGO.find((a) => a.nome.toLowerCase() === n) ?? null;
 }
 
 /** v3.44.0 (Onda 35) — arma de fogo do item: id manda (id de outra
  * origem não vira arma do catálogo pelo nome); nome só legado/manual. */
-export function armaFogoDoItem(item) {
-  const id = (item?.system?.armaFogoId ?? "").trim();
+export function armaFogoDoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  const id = textoTrim(item?.system?.armaFogoId);
   return id ? armaFogoPorId(id) : armaFogoPorNome(item?.name ?? "");
 }
 
@@ -6393,7 +7057,9 @@ export function armaFogoDoItem(item) {
  * (GAS p. 23–30: dobra a distância de acerto de qualquer arma de disparo).
  */
 export function alcanceArmaFogo(arma, des, opts = {}) {
-  const base = (arma?.alcanceBase ?? 0) + (arma?.alcancePorDes ?? 0) * Math.max(0, des ?? 0);
+  opts = opts && typeof opts === "object" ? opts : {};
+  const base = inteiroEntre(arma?.alcanceBase, 0, 9999, 0)
+    + inteiroEntre(arma?.alcancePorDes, 0, 99, 0) * inteiroEntre(des, 0, 99, 0);
   if (opts.alcanceEstendido) return base + 10;
   if (opts.tiroLongo) return base * 2;
   return base;
@@ -6407,61 +7073,79 @@ export function alcanceArmaFogo(arma, des, opts = {}) {
  * `distancia` null = distância desconhecida — sem o bônus de curto alcance.
  */
 export function danoArmaFogo(arma, des, distancia = null, opts = {}) {
-  let dano = arma?.danoArma ?? 0;
-  const bonusCurto = arma?.alcanceBonus > 0 && distancia !== null && distancia <= arma.alcanceBonus;
-  if (bonusCurto) dano += (des ?? 0) >= 12 ? (arma.danoCurtoDes12 ?? 0) : (arma.danoCurto ?? 0);
+  opts = opts && typeof opts === "object" ? opts : {};
+  if (!arma || typeof arma !== "object") return 0;
+  let dano = inteiroEntre(arma?.danoArma, 0, 999, 0);
+  const alcanceBonus = inteiroEntre(arma?.alcanceBonus, 0, 9999, 0);
+  const dist = distancia === null ? null : Number(distancia);
+  const bonusCurto = alcanceBonus > 0 && dist !== null
+    && Number.isFinite(dist) && dist >= 0 && dist <= alcanceBonus;
+  if (bonusCurto) dano += inteiroEntre(des, 0, 99, 0) >= 12
+    ? inteiroEntre(arma.danoCurtoDes12, 0, 999, 0)
+    : inteiroEntre(arma.danoCurto, 0, 999, 0);
   if (opts.modificada) dano += 1;
   return dano;
 }
 
 /** Mira Vital (GAS p. 13–15): +0,5 Grau de Dano — Dano Final = base × (grau + 0,5). */
-export function miraVitalDanoFinal(danoBase, grau) { return danoBase * (grau + 0.5); }
+export function miraVitalDanoFinal(danoBase, grau) { return finitoOu(danoBase) * (finitoOu(grau) + 0.5); }
 
 /**
  * Falha de Pólvora (GAS p. 56–57): a arma fica Danificada; se já
  * estava danificada e sofre outra Falha de Pólvora, é destruída
  * permanentemente. Retorna true quando a falha DESTRÓI a arma.
  */
-export function falhaPolvoraDestroi(danificada) { return !!danificada; }
+export function falhaPolvoraDestroi(danificada) { return ligadoOu(danificada); } // onda 193: "false" não destrói
 
 /**
  * Texto legível de um pré-requisito estruturado (ficha, item, compêndio).
  * Nomes de atributos/perícias/habilidades vêm das tabelas do config.
  */
-export function textoPreRequisito(req) {
-  if (!req) return "";
+export function textoPreRequisito(reqBruto, profundidade = 0) {
+  // Onda 229: getter no req fecha como ilegível, sem lançar.
+  const req = reqBruto && typeof reqBruto === "object" ? {
+    tipo: lerSeguro(reqBruto, "tipo"), id: lerSeguro(reqBruto, "id"),
+    valor: lerSeguro(reqBruto, "valor"), categoria: lerSeguro(reqBruto, "categoria"),
+    texto: lerSeguro(reqBruto, "texto"),
+    opcoes: (() => { const o = lerSeguro(reqBruto, "opcoes"); // onda 244: uma leitura
+      return Array.isArray(o) ? listaSegura(o) : o; })() } : reqBruto;
+  const prof = Math.floor(finitoOu(profundidade, 0)); // onda 244: Symbol lançava
+  if (!req || prof > 20) return ""; // onda 199: "ou" autorreferente
   switch (req.tipo) {
     case "atributo": {
       const a = ATRIBUTOS.find((x) => x.id === req.id);
-      return `${a?.nome ?? req.id} ${req.valor}`;
+      return `${a?.nome ?? (textoTrim(req.id) || "?")} ${finitoOu(req.valor, "?")}`;
     }
     case "pericia": {
       const p = PERICIAS.find((x) => x.id === req.id);
-      return `${p?.nome ?? req.id} ${req.valor}`;
+      return `${p?.nome ?? (textoTrim(req.id) || "?")} ${finitoOu(req.valor, "?")}`;
     }
     case "habilidade": {
       const h = HABILIDADES_COMBATE.find((x) => x.id === req.id);
-      return `${h?.nome ?? h?.abrev ?? req.id} ${req.valor}`;
+      return `${h?.nome ?? h?.abrev ?? (textoTrim(req.id) || "?")} ${finitoOu(req.valor, "?")}`;
     }
     case "aptidao": {
       const ap = aptidaoPorId(req.id);
-      return ap?.nome ?? req.id;
+      return ap?.nome ?? (textoTrim(req.id) || "?");
     }
     case "aptidaoCategoria": {
       const ap = aptidaoPorId(req.id);
-      return `${ap?.nome ?? req.id}: ${req.categoria}`;
+      return `${ap?.nome ?? (textoTrim(req.id) || "?")}: ${textoTrim(req.categoria)}`;
     }
-    case "iniciativa": return `Iniciativa ${req.valor}`;
-    case "ou": return req.opcoes.map((o) => textoPreRequisito(o)).join(" ou ");
-    case "manual": return req.texto;
-    default: return "";
+    case "iniciativa": return `Iniciativa ${finitoOu(req.valor, "?")}`;
+    case "ou": return (Array.isArray(req.opcoes) ? req.opcoes : [])
+      .map((o) => textoPreRequisito(o, prof + 1)).filter(Boolean).join(" ou ")
+      || "pré-requisito alternativo";
+    case "manual": return textoTrim(req.texto); // onda 160
+    // Onda 100: tipo desconhecido não some do aviso.
+    default: return textoTrim(req.texto) || `pré-requisito (${textoTrim(req.tipo) || "?"})`;
   }
 }
 
 /** Texto legível da lista de pré-requisitos (vazios = "—"). */
 export function textoPreRequisitos(lista) {
-  if (!lista || lista.length === 0) return "";
-  return lista.map((r) => textoPreRequisito(r)).join("; ");
+  if (!Array.isArray(lista)) return ""; // onda 160
+  return listaSegura(lista).map((r) => textoPreRequisito(r)).filter(Boolean).join("; "); // onda 229
 }
 
 /**
@@ -6471,32 +7155,77 @@ export function textoPreRequisitos(lista) {
  * Retorna {ok, manual} — manual=true quando não dá para validar sozinho
  * (o jogador/mestre confirma); nesses casos ok=true e a validação avisa.
  */
-export function checarPreRequisito(req, ctx) {
+export function checarPreRequisito(reqBruto, ctxBruto, profundidade = 0) {
+  // Onda 229: getter em req/ctx/entrada fecha (manual/não cumpre).
+  const req = reqBruto && typeof reqBruto === "object" ? {
+    tipo: lerSeguro(reqBruto, "tipo"), id: lerSeguro(reqBruto, "id"),
+    valor: lerSeguro(reqBruto, "valor"), categoria: lerSeguro(reqBruto, "categoria"),
+    opcoes: (() => { const o = lerSeguro(reqBruto, "opcoes"); // onda 244: uma leitura
+      return Array.isArray(o) ? listaSegura(o) : o; })() } : reqBruto;
   if (!req) return { ok: true, manual: false };
+  const prof = Math.floor(finitoOu(profundidade, 0)); // onda 244: Symbol lançava
+  if (prof > 20) return { ok: true, manual: true }; // onda 199: "ou" autorreferente/profundo
+  const ctx = ctxBruto && typeof ctxBruto === "object" ? ctxBruto : {};
+  const aptBrutas = lerSeguro(ctx, "aptidoes");
+  const aptidoesCtx = (Array.isArray(aptBrutas) ? listaSegura(aptBrutas) : [])
+    .map((a) => ({ id: lerSeguro(a, "id"), categoria: lerSeguro(a, "categoria"),
+      escolhaNome: lerSeguro(a, "escolhaNome") }));
+  // Onda 121: número inteiro dos dois lados — string não concatena
+  // nem compara como texto, fracionário faz floor, req sem valor
+  // numérico é manual (confirmar), nunca cumprido/recusado calado.
+  const num = (v) => Math.floor(finitoOu(v, 0));
+  // Onda 142: valor do req só número/string numérica positiva —
+  // [8]/true/0/negativo cumpriam calado (Number([8])=8).
+  const reqValor = finitoOu(req.valor, NaN);
+  // Onda 160: exigido fracionário não rebaixa (8,9 exige 9 — o
+  // valor do personagem é inteiro e faz floor, o exigido faz ceil).
+  const numerico = (atual) => Number.isFinite(reqValor) && reqValor > 0
+    ? { ok: num(atual) >= Math.ceil(reqValor), manual: false }
+    : { ok: true, manual: true };
+  // Onda 160: id fora do catálogo é pré-requisito desconhecido =
+  // manual; contexto forjado com o mesmo id não cumpre calado.
+  const conhecido = (lista) => lista.some((x) => x.id === req.id);
   switch (req.tipo) {
-    case "atributo": return { ok: (ctx.atributos?.[req.id] ?? 0) >= req.valor, manual: false };
-    case "pericia": return { ok: (ctx.pericias?.[req.id] ?? 0) >= req.valor, manual: false };
-    case "habilidade": return { ok: (ctx.habilidades?.[req.id] ?? 0) >= req.valor, manual: false };
-    case "aptidao": return { ok: (ctx.aptidoes ?? []).some((a) => a.id === req.id), manual: false };
+    case "atributo": return conhecido(ATRIBUTOS)
+      ? numerico(lerSeguro(lerSeguro(ctx, "atributos"), req.id)) : { ok: true, manual: true };
+    case "pericia": return conhecido(PERICIAS)
+      ? numerico(lerSeguro(lerSeguro(ctx, "pericias"), req.id)) : { ok: true, manual: true };
+    case "habilidade": return conhecido(HABILIDADES_COMBATE)
+      ? numerico(lerSeguro(lerSeguro(ctx, "habilidades"), req.id)) : { ok: true, manual: true };
+    case "aptidao": {
+      // Onda 142: sem id não há o que conferir — manual, nunca
+      // cumprido por item também sem id. Onda 160: idem id
+      // desconhecido do catálogo.
+      if (!aptidaoIdConhecido(req.id)) return { ok: true, manual: true };
+      return { ok: aptidoesCtx.some((a) => a?.id === req.id), manual: false };
+    }
     case "aptidaoCategoria": {
+      if (!aptidaoIdConhecido(req.id) || !textoTrim(req.categoria))
+        return { ok: true, manual: true }; // onda 160
       // v3.69.0 (Onda 60): valor inteiro manda — substring ("Não
       // Armas de Fogo") e alvo vazio não cumprem; prefixo digitado
       // ("Especialista: X") segue.
-      const alvo = (req.categoria ?? "").trim().toLowerCase();
+      const alvo = textoTrim(req.categoria).toLowerCase();
       const casa = (v) => {
-        const s = (v ?? "").trim().toLowerCase();
+        const s = textoTrim(v).toLowerCase();
         return !!alvo && (s === alvo || s.endsWith(`: ${alvo}`));
       };
-      return { ok: (ctx.aptidoes ?? []).some((a) => a.id === req.id
+      return { ok: aptidoesCtx.some((a) => a?.id === req.id
         && (casa(a.categoria) || casa(a.escolhaNome))), manual: false };
     }
-    case "iniciativa": return { ok: (ctx.iniciativa ?? 0) >= req.valor, manual: false };
+    case "iniciativa": return numerico(lerSeguro(ctx, "iniciativa"));
     case "ou": {
-      const res = req.opcoes.map((o) => checarPreRequisito(o, ctx));
-      return { ok: res.some((r) => r.ok), manual: res.every((r) => r.manual) };
+      const res = (Array.isArray(req.opcoes) ? req.opcoes : [])
+        .map((o) => checarPreRequisito(o, ctx, prof + 1));
+      // Onda 142: manual só some se alguma opção cumpre de verdade;
+      // cumprido só pela manual continua a confirmar.
+      return { ok: res.some((r) => r.ok),
+        manual: !res.some((r) => r.ok && !r.manual) };
     }
     case "manual": return { ok: true, manual: true };
-    default: return { ok: true, manual: false };
+    // Onda 100: tipo desconhecido = a confirmar (manual), nunca
+    // cumprido calado — catálogo só usa os tipos acima.
+    default: return { ok: true, manual: true };
   }
 }
 
@@ -6513,7 +7242,7 @@ export function checarPreRequisito(req, ctx) {
 export function preRequisitoGuerreiro(categoria) {
   // v3.63.0 (Onda 54): nome inteiro — substring ("Não leve",
   // "Leveza") não baixa o pré-requisito (GAS p. 27).
-  const c = (categoria ?? "").trim().toLowerCase();
+  const c = textoTrim(categoria).toLowerCase();
   if (["leve", "leves"].includes(c)) return 8;
   if (["mediana", "medianas", "longa", "longas", "pesada", "pesadas"]
     .includes(c)) return 10;
@@ -6521,21 +7250,34 @@ export function preRequisitoGuerreiro(categoria) {
 }
 
 /** Aptidão do catálogo por id (ou null) — combate, restrita Saika Ikki (v1.2.0), restrita Kugutsu (v1.7.0), restrita Samurai/selos (v2.5.0) ou Tensai/Genialidade (v2.49.0, arrastável no compêndio). */
+let _indiceAptidaoPorId = null;
 export function aptidaoPorId(id) {
-  return APTIDOES_COMBATE.find((a) => a.id === id) ?? APTIDOES_SAIKA_IKKI.find((a) => a.id === id) ?? APTIDOES_KUGUTSU.find((a) => a.id === id) ?? APTIDOES_SAMURAI.find((a) => a.id === id) ?? APTIDOES_SELOS_SAMURAI.find((a) => a.id === id) ?? GENIALIDADE_APTIDOES.find((a) => a.id === id) ?? APTIDOES_COMPLETAS.find((a) => a.id === id) ?? null;
+  // Onda 112 — índice preguiçoso na mesma ordem das listas (a
+  // primeira ocorrência vence, como o find encadeado): antes 7
+  // varreduras (161 entradas) por leitura.
+  if (!_indiceAptidaoPorId) {
+    _indiceAptidaoPorId = new Map();
+    for (const lista of [APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, APTIDOES_KUGUTSU,
+      APTIDOES_SAMURAI, APTIDOES_SELOS_SAMURAI, GENIALIDADE_APTIDOES, APTIDOES_COMPLETAS])
+      for (const a of lista)
+        if (!_indiceAptidaoPorId.has(a.id)) _indiceAptidaoPorId.set(a.id, a);
+  }
+  return _indiceAptidaoPorId.get(id) ?? null;
 }
 
 /** Aptidão do catálogo por nome (insensível a maiúsculas — p/ itens criados à mão). */
+let _indiceAptidaoPorNome = null;
 export function aptidaoPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   if (!n) return null;
-  return APTIDOES_COMBATE.find((a) => a.nome.toLowerCase() === n)
-    ?? APTIDOES_SAIKA_IKKI.find((a) => a.nome.toLowerCase() === n)
-    ?? APTIDOES_KUGUTSU.find((a) => a.nome.toLowerCase() === n)
-    ?? APTIDOES_SAMURAI.find((a) => a.nome.toLowerCase() === n)
-    ?? APTIDOES_SELOS_SAMURAI.find((a) => a.nome.toLowerCase() === n)
-    ?? GENIALIDADE_APTIDOES.find((a) => a.nome.toLowerCase() === n)
-    ?? APTIDOES_COMPLETAS.find((a) => a.nome.toLowerCase() === n) ?? null;
+  if (!_indiceAptidaoPorNome) {
+    _indiceAptidaoPorNome = new Map();
+    for (const lista of [APTIDOES_COMBATE, APTIDOES_SAIKA_IKKI, APTIDOES_KUGUTSU,
+      APTIDOES_SAMURAI, APTIDOES_SELOS_SAMURAI, GENIALIDADE_APTIDOES, APTIDOES_COMPLETAS])
+      for (const a of lista) if (!_indiceAptidaoPorNome.has(a.nome.toLowerCase()))
+        _indiceAptidaoPorNome.set(a.nome.toLowerCase(), a);
+  }
+  return _indiceAptidaoPorNome.get(n) ?? null;
 }
 
 /**
@@ -6558,54 +7300,62 @@ export function bonusCatalogoAptidao(id, tipo) {
  * vira aviso (validarAptidoes), nunca automação silenciosa errada. */
 
 /** Entradas separadas "X Nível 2" do catálogo = evolução da base. */
-export const APTIDOES_EVOLUCAO_SEPARADA = {
-  diligenteNv2: { base: "diligente", nivel: 2 },
-  oportunistaNv2: { base: "oportunista", nivel: 2 },
-  tiroPrecisoNv2: { base: "tiroPreciso", nivel: 2 }
-};
+export const APTIDOES_EVOLUCAO_SEPARADA = Object.freeze({ // onda 199
+  diligenteNv2: Object.freeze({ base: "diligente", nivel: 2 }),
+  oportunistaNv2: Object.freeze({ base: "oportunista", nivel: 2 }),
+  tiroPrecisoNv2: Object.freeze({ base: "tiroPreciso", nivel: 2 })
+});
 
 /** Id de identidade do item talento ("" = sem identidade gravada). */
 export function idAptidaoItem(item) {
-  return (item?.system?.aptidaoId ?? "").toString().trim();
+  return textoTrim(lerSeguro(lerSeguro(item, "system"), "aptidaoId")); // ondas 160/229
 }
 
 /** Detalhe do catálogo do item: id presente manda; nome só legado sem id. */
 export function detalheAptidaoItem(item) {
   const id = idAptidaoItem(item);
-  return id ? aptidaoPorId(id) : aptidaoPorNome(item?.name);
+  return id ? aptidaoPorId(id) : aptidaoPorNome(lerSeguro(item, "name")); // onda 229
 }
 
 // v3.12.0 (CON-20) — hífen/pontuação não são identidade: "Juuinka
 // Ichi" e "Juuinka - Ichi" são o mesmo legado (um id só).
-const _normNomeEfeito = (s) => (s ?? "").toString().normalize("NFD")
+const _normNomeEfeito = (s) => textoOu(s).normalize("NFD") // onda 160
   .replace(/[\u0300-\u036f]/g, "").toLowerCase()
   .replace(/^nv\s*\d+\s*[—-]\s*/, "")
   .replace(/[^a-z0-9]+/g, " ").trim();
 
 /** Efeito restrito de clã/hijutsu pelo nome (só migração/legado). */
+let _indiceEfeitoRestritoPorNome = null;
 export function efeitoRestritoPorNome(nome) {
   const n = _normNomeEfeito(nome);
   if (!n) return null;
-  for (const fonte of [EFEITOS_HIJUTSU, EFEITOS_CLA]) {
-    for (const lista of Object.values(fonte ?? {})) {
-      const e = (lista ?? []).find((x) => _normNomeEfeito(x.nome) === n);
-      if (e) return e;
-    }
+  if (!_indiceEfeitoRestritoPorNome) {
+    _indiceEfeitoRestritoPorNome = new Map();
+    for (const fonte of [EFEITOS_HIJUTSU, EFEITOS_CLA])
+      for (const lista of Object.values(fonte ?? {}))
+        for (const e of lista ?? []) {
+          const k = _normNomeEfeito(e.nome);
+          if (k && !_indiceEfeitoRestritoPorNome.has(k)) _indiceEfeitoRestritoPorNome.set(k, e);
+        }
   }
-  return null;
+  return _indiceEfeitoRestritoPorNome.get(n) ?? null;
 }
 
 /** Id conhecido? Catálogos base/restritos ou efeito de clã/hijutsu. */
+let _idsEfeitoRestrito = null;
 export function aptidaoIdConhecido(id) {
-  const v = (id ?? "").toString().trim();
+  const v = textoTrim(id); // onda 160: [id] não é conhecido
   if (!v) return false;
   if (aptidaoPorId(v)) return true;
-  for (const fonte of [EFEITOS_HIJUTSU, EFEITOS_CLA]) {
-    for (const lista of Object.values(fonte ?? {})) {
-      if ((lista ?? []).some((x) => x.id === v)) return true;
-    }
+  // Onda 112 — conjunto preguiçoso: antes varria todos os efeitos
+  // de hijutsu/clã a cada miss.
+  if (!_idsEfeitoRestrito) {
+    _idsEfeitoRestrito = new Set();
+    for (const fonte of [EFEITOS_HIJUTSU, EFEITOS_CLA])
+      for (const lista of Object.values(fonte ?? {}))
+        for (const x of lista ?? []) _idsEfeitoRestrito.add(x.id);
   }
-  return false;
+  return _idsEfeitoRestrito.has(v);
 }
 
 /**
@@ -6615,11 +7365,15 @@ export function aptidaoIdConhecido(id) {
  * do mestre — fica sem id, sem automação, sem apagar nada).
  */
 export function idAptidaoParaMigracao(item) {
-  if (!item || item.type !== "talento" || idAptidaoItem(item)) return null;
-  return aptidaoPorNome(item.name)?.id ?? efeitoRestritoPorNome(item.name)?.id ?? null;
+  if (!item || lerSeguro(item, "type") !== "talento" || idAptidaoItem(item)) return null; // onda 229
+  const nome = lerSeguro(item, "name");
+  return aptidaoPorNome(nome)?.id ?? efeitoRestritoPorNome(nome)?.id ?? null;
 }
 
-const _nivelItem = (item) => Math.min(3, Math.max(1, Math.trunc(item?.system?.nivel ?? 1) || 1));
+// Onda 142: nível array/bool é lixo (=1) — Math.trunc([3])=3
+// cobrava 3 unidades de PP por item forjado/importado.
+const _nivelItem = (item) => Math.min(3, Math.max(1,
+  Math.floor(finitoOu(lerSeguro(lerSeguro(item, "system"), "nivel"), 1)))); // onda 229
 
 /**
  * Nível efetivo da aptidão `id` nos itens talento (0 = não possui).
@@ -6629,12 +7383,14 @@ const _nivelItem = (item) => Math.min(3, Math.max(1, Math.trunc(item?.system?.ni
  */
 export function nivelEfetivoAptidao(itens, id) {
   let nivel = 0;
-  const evolucao = APTIDOES_EVOLUCAO_SEPARADA[id];
-  for (const item of itens ?? []) {
+  const evolucao = Object.hasOwn(APTIDOES_EVOLUCAO_SEPARADA, textoOu(id)) // onda 164: [id] não cunha evolução
+    ? APTIDOES_EVOLUCAO_SEPARADA[textoOu(id)] : null;
+  for (const item of itensCriacaoSeguros(itens)) { // onda 229
     if (item?.type !== "talento") continue;
     const itemId = idAptidaoItem(item) || aptidaoPorNome(item.name)?.id || efeitoRestritoPorNome(item.name)?.id || "";
     if (itemId === id) nivel = Math.max(nivel, _nivelItem(item));
-    else if (APTIDOES_EVOLUCAO_SEPARADA[itemId]?.base === id) {
+    else if (Object.hasOwn(APTIDOES_EVOLUCAO_SEPARADA, itemId)
+      && APTIDOES_EVOLUCAO_SEPARADA[itemId]?.base === id) {
       nivel = Math.max(nivel, APTIDOES_EVOLUCAO_SEPARADA[itemId].nivel);
     } else if (evolucao && itemId === evolucao.base && _nivelItem(item) >= evolucao.nivel) {
       nivel = Math.max(nivel, evolucao.nivel);
@@ -6657,10 +7413,10 @@ export function temAptidaoId(itens, id) {
  * liga nem desliga. Substitui a busca por nome onde há id.
  */
 export function temTalentoId(itens, ids, nomeLegado = null) {
-  const alvo = new Set([ids].flat().filter(Boolean));
+  const alvo = new Set(listaSegura(Array.isArray(ids) ? ids : [ids]).filter(Boolean)); // onda 229
   if (!alvo.size) return false;
   const legado = nomeLegado ? _normNomeEfeito(nomeLegado) : "";
-  return (itens ?? []).some((item) => {
+  return itensCriacaoSeguros(itens).some((item) => {
     if (item?.type !== "talento") return false;
     const id = idAptidaoItem(item);
     if (id) return alvo.has(id);
@@ -6683,7 +7439,7 @@ export function temTalentoId(itens, ids, nomeLegado = null) {
  *   gratuitas:number, pagas:number, custo:number}}
  */
 export function custoAptidoesPPDeItens(itens) {
-  const talentos = (itens ?? []).filter((i) => i?.type === "talento");
+  const talentos = itensCriacaoSeguros(itens).filter((i) => i?.type === "talento"); // onda 229
   const idDe = (item) => idAptidaoItem(item) || aptidaoPorNome(item.name)?.id || "";
   let unidades = 0;
   const contados = new Set();
@@ -6775,7 +7531,7 @@ export const ESCOLHAS_APTIDAO = {
     opcoes: PARES_MANGEKYOU.map((p) => _opcao(p.id, p.nome)) }
 };
 
-const _normEscolhaValor = (v) => (v ?? "").toString().normalize("NFD")
+const _normEscolhaValor = (v) => textoOu(v).normalize("NFD") // onda 193: [categoria] não resolve
   .replace(/[\u0300-\u036f]/g, "").trim().toLowerCase();
 const _CATEGORIAS_LIVRO = new Set(["combate", "manobra", "tecnicas", "shinobi", "gerais", "cla/hijutsu", "restrita"]);
 
@@ -6789,11 +7545,13 @@ const _CATEGORIAS_LIVRO = new Set(["combate", "manobra", "tecnicas", "shinobi", 
  *   origem:"estruturada"|"legado"|"", textoLegado:string}}
  *   null = aptidão sem escolha. pendente = escolhe mas não resolveu.
  */
-export function resolverEscolhaAptidao(item, { parMangekyou = "" } = {}) {
+export function resolverEscolhaAptidao(itemBruto, opcoes = {}) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 229
+  const parMangekyou = lerSeguro(opcoes, "parMangekyou") ?? "";
   if (!item || item.type !== "talento") return null;
   const aptidaoId = idAptidaoItem(item) || aptidaoPorNome(item.name)?.id
     || efeitoRestritoPorNome(item.name)?.id || "";
-  const def = ESCOLHAS_APTIDAO[aptidaoId];
+  const def = Object.hasOwn(ESCOLHAS_APTIDAO, aptidaoId) ? ESCOLHAS_APTIDAO[aptidaoId] : null;
   if (!def) return null;
   const base = { aptidaoId, tipo: def.tipo, rotulo: def.rotulo, opcoes: def.opcoes };
   const achar = (texto) => {
@@ -6813,14 +7571,16 @@ export function resolverEscolhaAptidao(item, { parMangekyou = "" } = {}) {
       pendente: false, origem: gravada.tipo ? "estruturada" : "legado", textoLegado: "" };
   }
   // 2) Legado: texto em categoria / sufixo do nome (genéricas).
-  const textos = [item.system?.categoriaLegada ?? item.system?.categoria ?? ""];
+  // Onda 244: legada em branco não bloqueia a categoria (idem genérica).
+  const textos = [textoTrim(item.system?.categoriaLegada)
+    ? item.system.categoriaLegada : (item.system?.categoria ?? "")];
   const nomeBase = aptidaoPorId(aptidaoId)?.nome ?? "";
   // v3.72.0 (Onda 63): idem — sufixo sem separador não resolve.
   const _nomeNorm = _normEscolhaValor(item.name);
   const _baseNorm = _normEscolhaValor(nomeBase);
   if (nomeBase && _nomeNorm.startsWith(_baseNorm)
     && /[\s:()\-–—]/.test(_nomeNorm[_baseNorm.length] ?? "")) {
-    textos.push((item.name ?? "").slice(nomeBase.length).replace(/^[\s:()\-–—]+|[\s)]+$/g, ""));
+    textos.push(textoOu(item.name).slice(nomeBase.length).replace(/^[\s:()\-–—]+|[\s)]+$/g, ""));
   }
   for (const texto of textos) {
     const opcao = achar(texto);
@@ -6828,7 +7588,7 @@ export function resolverEscolhaAptidao(item, { parMangekyou = "" } = {}) {
       pendente: false, origem: "legado", textoLegado: "" };
   }
   const textoLegado = [gravada.valor, item.system?.categoriaLegada ?? item.system?.categoria]
-    .map((t) => (t ?? "").toString().trim())
+    .map((t) => textoTrim(t)) // onda 193: Symbol sem texto legado
     .find((t) => t && !_CATEGORIAS_LIVRO.has(_normEscolhaValor(t))) ?? "";
   return { ...base, valor: "", nome: "", pendente: true, origem: "", textoLegado };
 }
@@ -6842,7 +7602,7 @@ export function escolhaParaMigracao(item) {
 
 /** Valores estruturados escolhidos da aptidão `id` (automação lê daqui). */
 export function valoresEscolhaAptidao(itens, id) {
-  return (itens ?? [])
+  return itensCriacaoSeguros(itens) // onda 229
     .filter((i) => i?.type === "talento"
       && (idAptidaoItem(i) || aptidaoPorNome(i.name)?.id || "") === id)
     .map((i) => resolverEscolhaAptidao(i))
@@ -6857,12 +7617,12 @@ export function valoresEscolhaAptidao(itens, id) {
  */
 export function avisosEscolhasAptidoes(itens) {
   const avisos = [];
-  for (const item of itens ?? []) {
+  for (const item of itensCriacaoSeguros(itens)) { // onda 229
     const r = resolverEscolhaAptidao(item);
     if (!r?.pendente) continue;
     if (["perito", "periciaInata", "resistenciaMaior", "guerreiro"].includes(r.aptidaoId)) continue;
     if (r.tipo === "parMangekyou") continue;
-    avisos.push(`${item.name}: escolha pendente (${r.rotulo.toLowerCase()}) — sem bônus até escolher na ficha da aptidão.${r.textoLegado ? ` Texto antigo preservado: "${r.textoLegado}".` : ""}`);
+    avisos.push(`${nomeSeguro(item) || "?"}: escolha pendente (${r.rotulo.toLowerCase()}) — sem bônus até escolher na ficha da aptidão.${r.textoLegado ? ` Texto antigo preservado: "${r.textoLegado}".` : ""}`);
   }
   return avisos;
 }
@@ -6959,14 +7719,15 @@ export function ferramentaPorId(id) { return FERRAMENTAS_UTILITARIAS.find((f) =>
 
 /** Ferramenta do catálogo por nome (insensível a maiúsculas). */
 export function ferramentaPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   if (!n) return null;
   return FERRAMENTAS_UTILITARIAS.find((f) => f.nome.toLowerCase() === n) ?? null;
 }
 
 /** v3.44.0 (Onda 35) — ferramenta do item: id manda; nome só legado. */
-export function ferramentaDoItem(item) {
-  const id = (item?.system?.ferramentaId ?? "").trim();
+export function ferramentaDoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  const id = textoTrim(item?.system?.ferramentaId);
   return id ? ferramentaPorId(id) : ferramentaPorNome(item?.name ?? "");
 }
 
@@ -6978,8 +7739,9 @@ export function ferramentaDoItem(item) {
  * do catálogo. `alcance` 0 = sem alcance de arremesso (ex.: Tarja).
  */
 export function alcanceFerramenta(ferramenta, des, opts = {}) {
-  const base = ferramenta?.alcance ?? 0;
-  if (opts.arremessador && base > 1) return 5 + Math.max(0, des ?? 0);
+  opts = opts && typeof opts === "object" ? opts : {};
+  const base = inteiroEntre(ferramenta?.alcance, 0, 9999, 0);
+  if (opts.arremessador && base > 1) return 5 + inteiroEntre(des, 0, 99, 0);
   return base;
 }
 
@@ -6990,7 +7752,8 @@ export function alcanceFerramenta(ferramenta, des, opts = {}) {
  * conforme o uso (ex.: Tarja Explosiva) — ver `efeito`.
  */
 export function acaoFerramenta(ferramenta, opts = {}) {
-  const base = ferramenta?.acao ?? "";
+  opts = opts && typeof opts === "object" ? opts : {};
+  const base = textoOu(ferramenta?.acao);
   if (opts.utilitaristaRapido && base === "Padrão") return "Movimento";
   return base;
 }
@@ -7002,7 +7765,7 @@ export function acaoFerramenta(ferramenta, opts = {}) {
  * aptidão, vale o mínimo normal da arma.
  */
 export function minimoProjeteis(minimoNormal, temArremessadorEficiente) {
-  return temArremessadorEficiente ? 1 : Math.max(1, minimoNormal ?? 1);
+  return ligadoOu(temArremessadorEficiente) ? 1 : inteiroEntre(minimoNormal, 1, 99, 1); // onda 208
 }
 
 /**
@@ -7013,20 +7776,20 @@ export function minimoProjeteis(minimoNormal, temArremessadorEficiente) {
  * 7 + Inteligência do usuário, +1 por tarja adicional.
  */
 export function danoTarjaExplosiva(quantidade) {
-  const q = Math.max(0, quantidade ?? 0);
+  const q = inteiroEntre(quantidade, 0, 9999, 0);
   if (q === 0) return 0;
   return q < 5 ? 4 : q;
 }
 export function diametroTarjaExplosiva(quantidade) {
-  const q = Math.max(0, quantidade ?? 0);
+  const q = inteiroEntre(quantidade, 0, 9999, 0);
   if (q === 0) return 0;
   return 5 + (q - 1);
 }
 export function bonusDifTarjaExplosiva(quantidade) {
-  return Math.max(0, (quantidade ?? 1) - 1);
+  return Math.max(0, inteiroEntre(quantidade, 0, 9999, 1) - 1);
 }
 export function difEscapeTarjaExplosiva(inteligencia, quantidade = 1) {
-  return 7 + Math.max(0, inteligencia ?? 0) + bonusDifTarjaExplosiva(quantidade);
+  return 7 + inteiroEntre(inteligencia, 0, 99, 0) + bonusDifTarjaExplosiva(quantidade);
 }
 
 /* ==========================================================================
@@ -7390,7 +8153,7 @@ export function especiePorId(id) {
 export function especiePorNome(nome) {
   // v2.41.0 (bloco 2) — correção: a linha do helper `norm` tinha
   // virado `return (texto ?? ...)` (`texto` inexistente).
-  const norm = (t) => (t ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const norm = (t) => textoOu(t).normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim(); // onda 193
   return ESPECIES_KUCHIYOSE.find((e) => norm(e.nome) === norm(nome)) ?? null;
 }
 
@@ -7401,30 +8164,30 @@ export function especiePorNome(nome) {
  * 1 nos Dokis — H2 p. 106). Mínimo 4 (LB p. 226).
  */
 export function ncMaximoKuchiyose(nivelPoder, quantidade = 1, especie = null) {
-  const nivel = Math.max(0, nivelPoder ?? 0);
-  const qtd = Math.max(1, quantidade ?? 1);
-  const penalidade = qtd > 1 ? (especie?.penalidadeNCQuantidade ?? 2) : 0;
+  const nivel = inteiroEntre(nivelPoder, 0, 10);
+  const qtd = inteiroEntre(quantidade, 1, 99, 1);
+  const penalidade = qtd > 1 ? inteiroEntre(lerSeguro(especie, "penalidadeNCQuantidade"), 0, 99, 2) : 0; // onda 244
   return Math.max(4, 2 * nivel - penalidade);
 }
 
 /** Custo de chakra do poder Kuchiyose (LB p. 224): 2 × nível usado, qualquer que seja a quantidade. */
 export function custoChakraKuchiyose(nivelPoder) {
-  return 2 * Math.max(0, nivelPoder ?? 0);
+  return 2 * inteiroEntre(nivelPoder, 0, 10);
 }
 
 /** Usos por cena do poder Kuchiyose (LB p. 224): 1; como Hijutsu, +1 (H1 p. 22). */
 export function usosPorCenaKuchiyose(comoHijutsu) {
-  return comoHijutsu ? 2 : 1;
+  return ligadoOu(comoHijutsu) ? 2 : 1;
 }
 
 /** Quantidade máx. de criaturas por uso (LB p. 224; numerosa/unitária por espécie). */
 export function quantidadeMaximaKuchiyose(especie) {
-  return especie?.quantidadeMaxima ?? 2;
+  return inteiroEntre(lerSeguro(especie, "quantidadeMaxima"), 1, 99, 2); // onda 244
 }
 
 /** Pontos de poder da invocação (LB p. 226): 1 a cada 2 NC completos. */
 export function pontosPoderInvocacao(nc) {
-  return Math.floor(Math.max(0, nc ?? 0) / 2);
+  return Math.floor(inteiroEntre(nc, 0, 99) / 2);
 }
 
 /**
@@ -7432,8 +8195,84 @@ export function pontosPoderInvocacao(nc) {
  * metade. Desenhos têm Vitalidade fixa 1 (H2 p. 27–28).
  */
 export function vitalidadeMaximaInvocacao(vigor, nc, especie = null) {
-  if (especie?.vitalidadeFixa != null) return especie.vitalidadeFixa;
-  return Math.floor((10 + 3 * Math.max(0, vigor ?? 0) + 5 * Math.max(0, nc ?? 0)) / 2);
+  // Onda 244: fixa crua (Symbol/string lixo/getter) não vira máximo.
+  const fixa = finitoOu(lerSeguro(especie, "vitalidadeFixa"), NaN);
+  if (Number.isFinite(fixa)) return Math.max(0, Math.floor(fixa));
+  return Math.floor((10 + 3 * inteiroEntre(vigor, 0, 999)
+    + 5 * inteiroEntre(nc, 0, 99)) / 2);
+}
+
+/**
+ * Máximos de recurso na CRIAÇÃO/importação (Onda 68, preCreateActor):
+ * mesma conta do prepareDerivedData (data/actor.mjs), a partir dos
+ * dados de criação — shinobi/NPC cheios, invocação pela metade
+ * (LB p. 226–227, desenhos sem chakra H2 p. 27–28), marionete sem
+ * Vitalidade/Chakra próprios e Absorção = 5×Mecanismos ± tamanho
+ * (H2 p. 89). Corpulência/Chakra Expandido/Rinnegan pelo clã/itens
+ * de criação. Retorna {vitalidade, chakra, absorcaoMarionete}.
+ */
+export function maximosRecursosCriacao(tipo, system = {}, items = []) {
+  // Onda 124: system/items crus (null, objeto, entrada null) não
+  // lançam nem divergem do derivado — NC null volta ao padrão 4.
+  // Onda 229: getter em system/item fecha como campo ausente.
+  const bruto = system && typeof system === "object" ? system : {};
+  const atr = lerSeguro(bruto, "atributos");
+  const mar = lerSeguro(bruto, "marionete");
+  const kuc = lerSeguro(bruto, "kuchiyose");
+  const ident = lerSeguro(bruto, "identidade");
+  system = { nivel: lerSeguro(bruto, "nivel"), tamanho: lerSeguro(bruto, "tamanho"),
+    atributos: { vig: { valor: lerSeguro(lerSeguro(atr, "vig"), "valor") },
+      esp: { valor: lerSeguro(lerSeguro(atr, "esp"), "valor") } },
+    marionete: mar && typeof mar === "object" ? {
+      mecanismos: lerSeguro(mar, "mecanismos"), tamanho: lerSeguro(mar, "tamanho"),
+      conjuntoAkahigi: lerSeguro(mar, "conjuntoAkahigi") } : mar,
+    kuchiyose: { especie: lerSeguro(kuc, "especie") },
+    identidade: { claId: lerSeguro(ident, "claId"), cla: lerSeguro(ident, "cla") } };
+  const listaItens = itensCriacaoSeguros(items)
+    .filter((i) => i && typeof i === "object");
+  // Onda 103: criação = mesma conta do derivado (NC/atributo inteiros
+  // nos tetos do schema), sem máximo fracionário divergente.
+  const nc = inteiroEntre(system.nivel, 1, 99, 4);
+  const vig = inteiroEntre(system.atributos?.vig?.valor, 0, 99);
+  const esp = inteiroEntre(system.atributos?.esp?.valor, 0, 99);
+  const fv = tamanhoPorId(tamanhoIdPorNome(system.tamanho ?? "Médio") ?? "medio")?.forcaVigor ?? 0;
+  // Onda 77: clã pelo id, pelo NOME legado ou pelo container
+  // possuído (claIdDoAtor, mesma fonte do derivado) — só claId
+  // prendia Uzumaki/Akimichi importado abaixo do máximo real.
+  const claId = claIdDoAtor({ system, items: listaItens });
+  let chakra = 10 + 3 * esp;
+  if (claId === "uzumaki" || temTalentoId(listaItens, "chakraExpandido"))
+    chakra = Math.floor(chakra * 1.5);
+  if (listaItens.some((i) => i?.type === "hijutsu"
+    && idHijutsuItem(i) === "rinnegan")) chakra = Math.floor(chakra * 0.9);
+  // Onda 77: teto da absorção é o da armadura VESTIDA (maior
+  // única, LB p. 135–136); sem vestida, null = não prender o
+  // campo manual legado.
+  const vestidas = listaItens.filter((i) => i?.type === "equipamento"
+    && ligadoOu(i.system?.vestida)
+    && (textoTrim(i.system?.tipo).toLowerCase() === "armadura" // onda 244: espaços
+      || textoTrim(i.system?.categoria).toLowerCase().startsWith("armadura")));
+  const absorcaoArmadura = vestidas.length
+    ? Math.min(999, Math.max(0, ...vestidas.map((i) =>
+      inteiroEntre(i.system?.absorcao, 0, 999)))) : null;
+  if (tipo === "marionete") {
+    const m = system.marionete ?? {};
+    return { vitalidade: 0, chakra: 0, absorcaoArmadura,
+      absorcaoMarionete: absorcaoMarionete(inteiroEntre(m.mecanismos, 0, 99),
+        m.tamanho ?? "Média", ligadoOu(m.conjuntoAkahigi)) };
+  }
+  if (tipo === "invocacao") {
+    const especie = especiePorId(system.kuchiyose?.especie ?? "");
+    return { vitalidade: vitalidadeMaximaInvocacao(vig + fv, nc, especie),
+      chakra: especie?.semChakra ? 0 : chakra, absorcaoMarionete: 0,
+      absorcaoArmadura };
+  }
+  const vigEfetivo = vig + fv;
+  const corpulencia = claId === "akimichi"
+    || temTalentoId(listaItens, "corpulencia");
+  return { vitalidade: 10 + 3 * vigEfetivo + 5 * nc
+      + (corpulencia ? 3 * vigEfetivo : 0),
+    chakra, absorcaoMarionete: 0, absorcaoArmadura };
 }
 
 /**
@@ -7441,7 +8280,7 @@ export function vitalidadeMaximaInvocacao(vigor, nc, especie = null) {
  * (mínimo 3); +1 com arma marcial. Não usa Força÷2 nem dano de arma.
  */
 export function danoCorpoACorpoInvocacao(forca, armaMarcial = false) {
-  return Math.max(3, Math.max(0, forca ?? 0) - 3) + (armaMarcial ? 1 : 0);
+  return Math.max(3, inteiroEntre(forca, 0, 999) - 3) + (ligadoOu(armaMarcial) ? 1 : 0);
 }
 
 /**
@@ -7450,8 +8289,8 @@ export function danoCorpoACorpoInvocacao(forca, armaMarcial = false) {
  * (H2 p. 106). 0 quando não é capanga.
  */
 export function penalidadeCapangaKuchiyose(especie, capanga) {
-  if (!capanga) return 0;
-  return especie?.penalidadeCapanga ?? 3;
+  if (!ligadoOu(capanga)) return 0;
+  return inteiroEntre(lerSeguro(especie, "penalidadeCapanga"), 0, 99, 3); // onda 244
 }
 
 /** Ordem dos tamanhos (LB p. 271–272) para comparar mínimo/máximo. */
@@ -7463,15 +8302,31 @@ const ORDEM_TAMANHO = ["Minúsculo", "Diminuto", "Miúdo", "Pequeno", "Médio", 
  * mín. NC 16. Também respeita tamanhoMax/tamanhoMinimo da espécie.
  * @returns {{ok:boolean, avisos:string[]}}
  */
-export function validarTamanhoInvocacao(nc, tamanho, especie = null) {
+export function validarTamanhoInvocacao(ncBruto, tamanho, especie = null) {
   const avisos = [];
-  const idx = ORDEM_TAMANHO.indexOf(tamanho ?? "Médio");
+  // Onda 103: NC inválido avisa — NaN calado furava o gate de tamanho.
+  const ncValido = ncBruto !== null && ncBruto !== ""
+    && Number.isFinite(finitoOu(ncBruto, NaN));
+  const nc = ncValido ? inteiroEntre(ncBruto, 0, 99) : 0;
+  if (!ncValido) avisos.push("NC da invocação inválido — confira o NC antes do tamanho (LB p. 227).");
+  // Onda 145: caixa/acento/espaço normalizam (idem tamanho do ator)
+  // — "grande" furava o gate de NC; tamanho lixo avisa, não passa.
+  const nome = tamanhoPorId(tamanhoIdPorNome(tamanho ?? "Médio"))?.nome ?? null;
+  if (!nome) avisos.push("Tamanho da invocação inválido — confira o tamanho (LB p. 227).");
+  const idx = nome ? ORDEM_TAMANHO.indexOf(nome) : -1;
   const limites = { "Miúdo": { min: 14 }, "Pequeno": { max: 8 }, "Grande": { min: 12 }, "Enorme": { min: 14 }, "Imenso": { min: 16 } };
-  const lim = limites[tamanho ?? ""] ?? null;
-  if (lim?.min != null && nc < lim.min) avisos.push(`Tamanho ${tamanho} exige NC ${lim.min} ou maior (LB p. 227).`);
-  if (lim?.max != null && nc > lim.max) avisos.push(`Tamanho ${tamanho} só até NC ${lim.max} (LB p. 227).`);
-  if (especie?.tamanhoMax && idx > ORDEM_TAMANHO.indexOf(especie.tamanhoMax)) avisos.push(`${especie.nome} é limitada a tamanho ${especie.tamanhoMax} (${especie.fonte}).`);
-  if (especie?.tamanhoMinimo && idx < ORDEM_TAMANHO.indexOf(especie.tamanhoMinimo)) avisos.push(`${especie.nome} tem tamanho mínimo ${especie.tamanhoMinimo} (${especie.fonte}).`);
+  const lim = (nome && limites[nome]) ?? null;
+  if (lim?.min != null && nc < lim.min) avisos.push(`Tamanho ${nome} exige NC ${lim.min} ou maior (LB p. 227).`);
+  if (lim?.max != null && nc > lim.max) avisos.push(`Tamanho ${nome} só até NC ${lim.max} (LB p. 227).`);
+  // Onda 244: espécie lida segura uma vez (getter/Symbol lançava).
+  const espNome = textoTrim(lerSeguro(especie, "nome")) || "Espécie";
+  const espMax = lerSeguro(especie, "tamanhoMax");
+  const espMin = lerSeguro(especie, "tamanhoMinimo");
+  const espFonte = textoTrim(lerSeguro(especie, "fonte"));
+  const maxNome = tamanhoPorId(tamanhoIdPorNome(espMax ?? ""))?.nome;
+  const minNome = tamanhoPorId(tamanhoIdPorNome(espMin ?? ""))?.nome;
+  if (maxNome && idx > ORDEM_TAMANHO.indexOf(maxNome)) avisos.push(`${espNome} é limitada a tamanho ${textoTrim(espMax)} (${espFonte}).`);
+  if (minNome && idx >= 0 && idx < ORDEM_TAMANHO.indexOf(minNome)) avisos.push(`${espNome} tem tamanho mínimo ${textoTrim(espMin)} (${espFonte}).`);
   return { ok: avisos.length === 0, avisos };
 }
 
@@ -7479,17 +8334,32 @@ export function validarTamanhoInvocacao(nc, tamanho, especie = null) {
  * Valida um uso do poder Kuchiyose — só AVISA, nunca bloqueia.
  * @returns {{ok:boolean, avisos:string[]}}
  */
-export function validarKuchiyose({ especieId, nivelPoder, quantidade = 1, nc, tamanho, espirito, inteligencia, temCla, temOutroHijutsu, comoHijutsu }) {
+export function validarKuchiyose(entrada = {}) {
+  // Onda 244: entrada lida segura (getter lançava na desestruturação).
+  let especieId = lerSeguro(entrada, "especieId"),
+    nivelPoder = lerSeguro(entrada, "nivelPoder"),
+    quantidade = lerSeguro(entrada, "quantidade") ?? 1,
+    nc = lerSeguro(entrada, "nc"), tamanho = lerSeguro(entrada, "tamanho");
+  const espirito = lerSeguro(entrada, "espirito"),
+    inteligencia = lerSeguro(entrada, "inteligencia"),
+    temCla = lerSeguro(entrada, "temCla"),
+    temOutroHijutsu = lerSeguro(entrada, "temOutroHijutsu"),
+    comoHijutsu = lerSeguro(entrada, "comoHijutsu");
   const avisos = [];
   const especie = especiePorId(especieId ?? "");
   if (!especie) avisos.push("Escolha a espécie da invocação (LB p. 224–232).");
-  if (Math.max(0, espirito ?? 0) < 6 && Math.max(0, inteligencia ?? 0) < 6) avisos.push("Pré-requisito do poder Kuchiyose: Espírito ou Inteligência 6 (LB p. 224).");
+  if (inteiroEntre(espirito, 0, 99) < 6 && inteiroEntre(inteligencia, 0, 99) < 6) avisos.push("Pré-requisito do poder Kuchiyose: Espírito ou Inteligência 6 (LB p. 224).");
+  quantidade = inteiroEntre(quantidade, 1, 99, 1);
+  nivelPoder = inteiroEntre(nivelPoder, 0, 10);
   const qtdMax = quantidadeMaximaKuchiyose(especie);
   if (quantidade > qtdMax) avisos.push(`Quantidade máxima por uso: ${qtdMax} (${especie?.nome ?? "Kuchiyose"} — ${especie?.fonte ?? "LB p. 224"}).`);
   const ncMax = ncMaximoKuchiyose(nivelPoder, quantidade, especie);
-  if ((nc ?? 0) > ncMax) avisos.push(`NC da invocação (${nc}) acima do máximo ${ncMax} para Kuchiyose ${nivelPoder ?? 0} com ${quantidade} criatura(s) (LB p. 224).`);
-  if (tamanho) avisos.push(...validarTamanhoInvocacao(nc ?? 4, tamanho, especie).avisos);
-  if (!comoHijutsu && (temCla || temOutroHijutsu)) avisos.push("Kuchiyose como poder comum com clã ou outro hijutsu: as invocações são capangas, −3 de precisão em habilidades de combate e dificuldades de efeitos/técnicas (LB p. 224).");
+  const ncValido = nc !== null && nc !== undefined && nc !== ""
+    && Number.isFinite(finitoOu(nc, NaN));
+  if (!ncValido) avisos.push("NC da invocação inválido — confira o NC (LB p. 224).");
+  else if (inteiroEntre(nc, 0, 99) > ncMax) avisos.push(`NC da invocação (${inteiroEntre(nc, 0, 99)}) acima do máximo ${ncMax} para Kuchiyose ${nivelPoder} com ${quantidade} criatura(s) (LB p. 224).`);
+  if (tamanho) avisos.push(...validarTamanhoInvocacao(nc, tamanho, especie).avisos);
+  if (!ligadoOu(comoHijutsu) && (ligadoOu(temCla) || ligadoOu(temOutroHijutsu))) avisos.push("Kuchiyose como poder comum com clã ou outro hijutsu: as invocações são capangas, −3 de precisão em habilidades de combate e dificuldades de efeitos/técnicas (LB p. 224).");
   return { ok: avisos.length === 0, avisos };
 }
 
@@ -7624,14 +8494,15 @@ export function dispositivoKugutsuPorId(id) {
 
 /** Dispositivo de Kugutsu por nome (insensível a maiúsculas — p/ itens criados à mão). */
 export function dispositivoKugutsuPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   if (!n) return null;
   return DISPOSITIVOS_KUGUTSU.find((d) => d.nome.toLowerCase() === n) ?? null;
 }
 
 /** v3.44.0 (Onda 35) — dispositivo do item: id manda; nome só legado. */
-export function dispositivoKugutsuDoItem(item) {
-  const id = (item?.system?.dispositivoId ?? "").trim();
+export function dispositivoKugutsuDoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto); // onda 238
+  const id = textoTrim(item?.system?.dispositivoId);
   return id ? dispositivoKugutsuPorId(id)
     : dispositivoKugutsuPorNome(item?.name ?? "");
 }
@@ -7700,7 +8571,7 @@ export function aptidaoKugutsuPorId(id) {
 
 /** Aptidão restrita de Kugutsu por nome (insensível a maiúsculas). */
 export function aptidaoKugutsuPorNome(nome) {
-  const n = (nome ?? "").trim().toLowerCase();
+  const n = textoTrim(nome).toLowerCase();
   if (!n) return null;
   return APTIDOES_KUGUTSU.find((a) => a.nome.toLowerCase() === n) ?? null;
 }
@@ -7763,8 +8634,17 @@ export function marioneteExemploPorId(id) {
  * por um menor. Não é possível instalar 2 dispositivos Pesados iguais.
  * @returns {{leve:number, padrao:number, pesado:number}}
  */
+// Onda 145: forma canônica do tamanho da marionete (só Pequena/
+// Média/Grande, H2 p. 89–91) — caixa/gênero/espaço normalizam como
+// no tamanho do ator e fora do schema volta a Média, senão o
+// breakdown divergia (base Pequeno com absorção/slots de Média).
+const tamanhoMarioneteCanonico = (tamanho) => {
+  const id = tamanhoIdPorNome(tamanho);
+  return id === "pequeno" ? "Pequena" : id === "grande" ? "Grande" : "Média";
+};
+
 export function slotsMarionete(tamanho) {
-  const t = (tamanho ?? "Média").trim();
+  const t = tamanhoMarioneteCanonico(tamanho);
   if (t === "Pequena") return { leve: 1, padrao: 1, pesado: 1 };
   if (t === "Grande") return { leve: 1, padrao: 3, pesado: 1 };
   return { leve: 1, padrao: 2, pesado: 1 };
@@ -7772,7 +8652,7 @@ export function slotsMarionete(tamanho) {
 
 /** Custo dos materiais da marionete (H2 p. 91): Pequena 300, Média 600, Grande 900 Ryos. */
 export function custoMarionete(tamanho) {
-  const t = (tamanho ?? "Média").trim();
+  const t = tamanhoMarioneteCanonico(tamanho);
   if (t === "Pequena") return 300;
   if (t === "Grande") return 900;
   return 600;
@@ -7780,9 +8660,12 @@ export function custoMarionete(tamanho) {
 
 /** Custo do slot de dispositivo (H2 p. 91): Leve 10, Padrão 20, Pesado 30 Ryos. */
 export function custoSlotDispositivo(slot) {
+  // Onda 105 — slot mínimo "Leve/Padrão"/"Especial"/desconhecido não
+  // tem preço único: null (a ficha explica), não o preço do Padrão.
   if (slot === "Leve") return 10;
+  if (slot === "Padrão") return 20;
   if (slot === "Pesado") return 30;
-  return 20;
+  return null;
 }
 
 /**
@@ -7791,9 +8674,10 @@ export function custoSlotDispositivo(slot) {
  * Conjunto Akahigi: 10 × Mecanismos (H2 p. 97–98).
  */
 export function absorcaoMarionete(mecanismos, tamanho, conjuntoAkahigi = false) {
-  const mec = Math.max(0, mecanismos ?? 0);
-  if (conjuntoAkahigi) return 10 * mec;
-  const ajuste = (tamanho ?? "Média") === "Pequena" ? -5 : (tamanho ?? "Média") === "Grande" ? 5 : 0;
+  const mec = inteiroEntre(mecanismos, 0, 99);
+  if (ligadoOu(conjuntoAkahigi)) return 10 * mec;
+  const t = tamanhoMarioneteCanonico(tamanho);
+  const ajuste = t === "Pequena" ? -5 : t === "Grande" ? 5 : 0;
   return Math.max(0, 5 * mec + ajuste);
 }
 
@@ -7802,8 +8686,8 @@ export function absorcaoMarionete(mecanismos, tamanho, conjuntoAkahigi = false) 
  * (total 2) — com Mecanismos 14, +2 (total 3).
  */
 export function durezaCorpoMarionete(temArmadura, mecanismos = 0) {
-  if (!temArmadura) return 1;
-  return 1 + ((mecanismos ?? 0) >= 14 ? 2 : 1);
+  if (!ligadoOu(temArmadura)) return 1;
+  return 1 + (inteiroEntre(mecanismos, 0, 99) >= 14 ? 2 : 1);
 }
 
 /**
@@ -7811,7 +8695,10 @@ export function durezaCorpoMarionete(temArmadura, mecanismos = 0) {
  * Dano de Arma, arredondado para cima.
  */
 export function danoBaseMarionete(mecanismos, danoArma = 0) {
-  return Math.max(0, Math.ceil(Math.max(0, mecanismos ?? 0) / 2) + (danoArma ?? 0));
+  // Onda 124: danoArma cru volta a 0 — o padrão era o mínimo (−999)
+  // e zerava o dano base inteiro.
+  return Math.max(0, Math.ceil(inteiroEntre(mecanismos, 0, 99) / 2)
+    + inteiroEntre(danoArma, -999, 999, 0));
 }
 
 /**
@@ -7820,18 +8707,18 @@ export function danoBaseMarionete(mecanismos, danoArma = 0) {
  * (5 m + 1 m por nível de Espírito — H2 p. 92).
  */
 export function alcanceControleKugutsu(espirito, temArmadura = false) {
-  const esp = Math.max(0, espirito ?? 0);
-  return temArmadura ? 5 + esp : 10 + 2 * esp;
+  const esp = inteiroEntre(espirito, 0, 99);
+  return ligadoOu(temArmadura) ? 5 + esp : 10 + 2 * esp;
 }
 
 /** Alcance dos ataques à distância da marionete (H2 p. 86): Curto, 5 m + 1 m por nível de Espírito. */
 export function alcanceAtaqueDistanciaKugutsu(espirito) {
-  return 5 + Math.max(0, espirito ?? 0);
+  return 5 + inteiroEntre(espirito, 0, 99);
 }
 
 /** Deslocamento máximo da marionete (H2 p. 86): 10 m + ½ Prestidigitação (arredondado para cima). */
 export function deslocamentoMarionete(prestidigitacao) {
-  return 10 + Math.ceil(Math.max(0, prestidigitacao ?? 0) / 2);
+  return 10 + Math.ceil(inteiroEntre(prestidigitacao, 0, 99) / 2);
 }
 
 // Kurohigi (H2 p. 96–97) nível 0–4; Shirohigi/Akahigi (H2 p. 97–98) à parte.
@@ -7841,9 +8728,9 @@ export function deslocamentoMarionete(prestidigitacao) {
  * Shirohigi: 10; Akahigi: 100 (um único conjunto).
  */
 export function maxMarionetesControladas(nivelKurohigi = 0, shirohigi = false, akahigi = false) {
-  if (akahigi) return 100;
-  if (shirohigi) return 10;
-  const n = Math.max(0, Math.min(4, nivelKurohigi ?? 0));
+  if (ligadoOu(akahigi)) return 100;
+  if (ligadoOu(shirohigi)) return 10;
+  const n = inteiroEntre(nivelKurohigi, 0, 4);
   return n <= 1 ? 1 : n;
 }
 
@@ -7855,8 +8742,8 @@ export function maxMarionetesControladas(nivelKurohigi = 0, shirohigi = false, a
  * (ação completa); Akahigi: o conjunto age como um só.
  */
 export function maxMarionetesAgirPorRodada(nivelKurohigi = 0, shirohigi = false, akahigi = false) {
-  if (akahigi || shirohigi) return 10;
-  const n = Math.max(0, Math.min(4, nivelKurohigi ?? 0));
+  if (ligadoOu(akahigi) || ligadoOu(shirohigi)) return 10;
+  const n = inteiroEntre(nivelKurohigi, 0, 4);
   if (n >= 4) return 3;
   if (n >= 3) return 2;
   return 1;
@@ -7867,7 +8754,7 @@ export function maxMarionetesAgirPorRodada(nivelKurohigi = 0, shirohigi = false,
  * (H2 p. 96–97): Nv 2: +1; Nv 3: +2; Nv 4: +3. Cumulativo.
  */
 export function bonusDanoDispositivoKurohigi(nivelKurohigi = 0) {
-  const n = Math.max(0, Math.min(4, nivelKurohigi ?? 0));
+  const n = inteiroEntre(nivelKurohigi, 0, 4);
   if (n >= 4) return 3;
   if (n >= 3) return 2;
   if (n >= 2) return 1;
@@ -7880,7 +8767,7 @@ export function bonusDanoDispositivoKurohigi(nivelKurohigi = 0) {
  * Nv 3, Grandes.
  */
 export function tamanhoMaximoMarionete(nivelKurohigi = 0) {
-  const n = Math.max(0, Math.min(4, nivelKurohigi ?? 0));
+  const n = inteiroEntre(nivelKurohigi, 0, 4);
   if (n >= 3) return "Grande";
   if (n >= 1) return "Média";
   return "Pequena";
@@ -7890,7 +8777,7 @@ export function tamanhoMaximoMarionete(nivelKurohigi = 0) {
 export function custoAkahigi() { return 40; }
 
 /** Dano base do ataque em área do conjunto Akahigi (H2 p. 97–98): nível de Mecanismos. */
-export function danoAkahigi(mecanismos) { return Math.max(0, mecanismos ?? 0); }
+export function danoAkahigi(mecanismos) { return inteiroEntre(mecanismos, 0, 99); }
 
 /**
  * Valida os dispositivos instalados numa marionete — só AVISA.
@@ -7902,18 +8789,30 @@ export function danoAkahigi(mecanismos) { return Math.max(0, mecanismos ?? 0); }
  * @returns {{ok:boolean, avisos:string[], slots:{leve:number, padrao:number, pesado:number}, usados:{leve:number, padrao:number, pesado:number}}}
  */
 export function validarDispositivosMarionete(tamanho, dispositivos = []) {
+  tamanho = tamanhoMarioneteCanonico(tamanho);
   const avisos = [];
   const slots = slotsMarionete(tamanho);
-  const lista = (dispositivos ?? []).map((d) => ({ ...d, detalhe: dispositivoKugutsuPorId(d.id ?? "") }));
+  // Onda 105 — lista/entrada forjada avisa, não lança.
+  // Onda 244: lista que lança no meio preserva o lido e entrada
+  // com getter fecha (spread/id cru lançava).
+  const lista = listaSegura(dispositivos)
+    .filter((d) => d && typeof d === "object")
+    .map((d) => { const id = textoTrim(lerSeguro(d, "id"));
+      return { id, slot: textoTrim(lerSeguro(d, "slot")),
+        robusto: lerSeguro(d, "robusto"),
+        detalhe: dispositivoKugutsuPorId(id) }; });
   // Marionete Armada dispensa todos os slots (H2 p. 94) — os demais
   // dispositivos não podem coexistir com ela (ela é a marionete).
   const armada = lista.find((d) => d.id === "marioneteArmada");
   if (armada && lista.length > 1) avisos.push("Marionete Armada dispensa todos os slots de dispositivos — não instale outros dispositivos nela (H2 p. 94).");
   // Dispositivo Robusto é um slot Padrão ADICIONAL sobre outro
-  // dispositivo (H2 p. 93) — não conta como dispositivo próprio.
+  // dispositivo (H2 p. 93) — Onda 81: o adicional CONTA no
+  // encaixe, venha como item próprio ou flag `robusto` no device.
   const robustos = lista.filter((d) => d.id === "dispositivoRobusto");
   const normais = lista.filter((d) => d.id !== "dispositivoRobusto" && d.id !== "marioneteArmada");
-  const usados = { leve: 0, padrao: 0, pesado: 0 };
+  // Onda 170: robusto "false"/1 (flag crua) não conta slot extra.
+  const robustosExtra = robustos.length + normais.filter((d) => ligadoOu(d.robusto)).length;
+  const usados = { leve: 0, padrao: robustosExtra, pesado: 0 };
   for (const d of normais) {
     const det = d.detalhe;
     if (!det) { avisos.push(`Dispositivo desconhecido: ${d.id}.`); continue; }
@@ -7922,7 +8821,7 @@ export function validarDispositivosMarionete(tamanho, dispositivos = []) {
     // slot maior vale um menor — ex.: um dispositivo Padrão pode
     // ocupar um slot Pesado livre). "Leve/Padrão" aceita Leve ou
     // Padrão (ou maior); "Pesado" só Pesado; "Especial" não ocupa slot.
-    const slot = (d.slot ?? "").trim();
+    const slot = textoTrim(d.slot);
     if (det.slot === "Especial") continue;
     const tamanhoSlot = { Leve: 1, "Padrão": 2, Pesado: 3 };
     const minimo = det.slot === "Leve/Padrão" ? 1 : (tamanhoSlot[det.slot] ?? 0);
@@ -7939,7 +8838,7 @@ export function validarDispositivosMarionete(tamanho, dispositivos = []) {
   // um slot maior vale um menor (um Pesado pode abrigar um Padrão ou
   // um Leve; um Padrão pode abrigar um Leve).
   const pesadosQtd = normais.filter((d) => (d.slot ?? "") === "Pesado").length;
-  const padroesQtd = normais.filter((d) => (d.slot ?? "") === "Padrão").length;
+  const padroesQtd = normais.filter((d) => (d.slot ?? "") === "Padrão").length + robustosExtra;
   const levesQtd = normais.filter((d) => (d.slot ?? "") === "Leve").length;
   let dispL = slots.leve, dispP = slots.padrao, dispH = slots.pesado;
   // Pesados: usam os slots Pesados; o excedente pode vir de 3 Padrão.
@@ -7980,20 +8879,30 @@ export function validarDispositivosMarionete(tamanho, dispositivos = []) {
  * Valida o Kugutsu do marionetista — só AVISA, nunca bloqueia.
  * @returns {{ok:boolean, avisos:string[]}}
  */
-export function validarKugutsu({ temKugutsu, mecanismos = 0, temEngenheiro = false, nivelKurohigi = 0, shirohigi = false, akahigi = false, marionetes = [] } = {}) {
+export function validarKugutsu(entrada = {}) {
+  // Onda 244: entrada/marionete lidas seguras (getter lançava).
+  const temKugutsu = lerSeguro(entrada, "temKugutsu"),
+    mecanismos = lerSeguro(entrada, "mecanismos") ?? 0,
+    temEngenheiro = lerSeguro(entrada, "temEngenheiro") ?? false,
+    nivelKurohigi = lerSeguro(entrada, "nivelKurohigi") ?? 0,
+    shirohigi = lerSeguro(entrada, "shirohigi") ?? false,
+    akahigi = lerSeguro(entrada, "akahigi") ?? false;
+  const marionetes = listaSegura(lerSeguro(entrada, "marionetes") ?? []);
   const avisos = [];
-  if (!temKugutsu) avisos.push("Adicione a aptidão restrita Kugutsu (Marionetes) — pré-requisitos: Mecanismos 4 e a aptidão Engenheiro (H2 p. 85–86).");
-  if ((mecanismos ?? 0) < 4) avisos.push(`Pré-requisito de Kugutsu: Mecanismos 4 (atual: ${mecanismos ?? 0} — H2 p. 85–86).`);
-  if (!temEngenheiro) avisos.push("Pré-requisito de Kugutsu: aptidão Engenheiro (H2 p. 85–86).");
+  if (!ligadoOu(temKugutsu)) avisos.push("Adicione a aptidão restrita Kugutsu (Marionetes) — pré-requisitos: Mecanismos 4 e a aptidão Engenheiro (H2 p. 85–86).");
+  if (inteiroEntre(mecanismos, 0, 99) < 4) avisos.push(`Pré-requisito de Kugutsu: Mecanismos 4 (atual: ${inteiroEntre(mecanismos, 0, 99)} — H2 p. 85–86).`);
+  if (!ligadoOu(temEngenheiro)) avisos.push("Pré-requisito de Kugutsu: aptidão Engenheiro (H2 p. 85–86).");
   const maxTam = tamanhoMaximoMarionete(nivelKurohigi);
   const ordem = ["Pequena", "Média", "Grande"];
   for (const m of marionetes) {
-    if (ordem.indexOf(m.tamanho ?? "Média") > ordem.indexOf(maxTam)) {
-      avisos.push(`Marionete ${m.nome ?? ""} (${m.tamanho}): o marionetista só pode confeccionar até ${maxTam} (Kurohigi Nv ${nivelKurohigi} — H2 p. 96–97).`);
+    // Onda 244: tamanho canônico — " grande " furava o gate.
+    const tam = tamanhoMarioneteCanonico(lerSeguro(m, "tamanho"));
+    if (ordem.indexOf(tam) > ordem.indexOf(maxTam)) {
+      avisos.push(`Marionete ${textoTrim(lerSeguro(m, "nome"))} (${tam}): o marionetista só pode confeccionar até ${maxTam} (Kurohigi Nv ${inteiroEntre(nivelKurohigi, 0, 10)} — H2 p. 96–97).`);
     }
   }
-  const maxControladas = maxMarionetesControladas(nivelKurohigi, shirohigi, akahigi);
-  if (marionetes.length > maxControladas) avisos.push(`Marionetes demais: ${marionetes.length} na ficha, máximo controlável ${maxControladas} (Kurohigi Nv ${nivelKurohigi}${shirohigi ? " + Shirohigi" : ""}${akahigi ? " + Akahigi" : ""} — H2 p. 96–98).`);
+  const maxControladas = maxMarionetesControladas(nivelKurohigi, ligadoOu(shirohigi), ligadoOu(akahigi));
+  if (marionetes.length > maxControladas) avisos.push(`Marionetes demais: ${marionetes.length} na ficha, máximo controlável ${maxControladas} (Kurohigi Nv ${inteiroEntre(nivelKurohigi, 0, 10)}${ligadoOu(shirohigi) ? " + Shirohigi" : ""}${ligadoOu(akahigi) ? " + Akahigi" : ""} — H2 p. 96–98).`);
   return { ok: avisos.length === 0, avisos };
 }
 
@@ -8039,11 +8948,15 @@ export const REGRAS_OPCIONAIS = [
 ];
 
 /** Opções válidas de pontos de poder por NC (2 = padrão, LB p. 31). */
-export const PONTOS_PODER_POR_NC_OPCOES = [2, 3, 4];
+export const PONTOS_PODER_POR_NC_OPCOES = Object.freeze([2, 3, 4]); // onda 199
 
 /** Valida o valor de PP por NC (qualquer outro valor volta ao padrão 2). */
 export function ppPorNCValido(v) {
-  return PONTOS_PODER_POR_NC_OPCOES.includes(v) ? v : 2;
+  // Onda 145: "3" (string de import/macro) converte como os demais
+  // números crus; booleano/lixo volta ao padrão 2.
+  // Onda 160: opção é exata (2/3/4) — 3,9 não cunha regra opcional.
+  const n = finitoOu(v, NaN);
+  return PONTOS_PODER_POR_NC_OPCOES.includes(n) ? n : 2;
 }
 
 /**
@@ -8084,7 +8997,7 @@ export function opcaoMundo(id, legado) {
  * listas das abas (listas usáveis, bloco 2).
  */
 export function normalizarBusca(texto) {
-  return (texto ?? "").toString()
+  return textoOu(texto) // onda 193: [termo]/Symbol não busca
     .normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase()
     .replace(/[^a-z0-9]+/g, " ")
@@ -8161,14 +9074,20 @@ export function acaoSocialYinYangPorId(id) {
  * @returns {number}
  */
 export function valorAcaoSocialYinYang(acao, valores = {}) {
-  const n = (v) => Math.max(0, Number(v) || 0);
+  // Onda 124: ação/valores crus não lançam nem ganham o melhor caso
+  // (social/atributo desconhecidos valiam o maior dos dois).
+  if (!acao || typeof acao !== "object") return 0;
+  valores = valores && typeof valores === "object" ? valores : {};
+  const n = (v) => inteiroEntre(v, 0, 99);
   const metade = (v) => Math.ceil(n(v) / 2);
   const social = acao.social === "yin" ? n(valores.yin)
     : acao.social === "yang" ? n(valores.yang)
-    : Math.max(n(valores.yin), n(valores.yang));
+    : acao.social === "yinOuYang" ? Math.max(n(valores.yin), n(valores.yang))
+    : 0;
   const atr = acao.atributo === "intOuEsp" ? Math.max(metade(valores.int), metade(valores.esp))
     : acao.atributo === "perOuInt" ? Math.max(metade(valores.per), metade(valores.int))
-    : metade(valores[acao.atributo] ?? 0);
+    : ["int", "esp", "per"].includes(acao.atributo)
+      ? metade(valores[acao.atributo] ?? 0) : 0;
   return social + atr;
 }
 
@@ -8183,7 +9102,7 @@ export function valorAcaoSocialYinYang(acao, valores = {}) {
  * @returns {{sangrando:number, efeito:string, estabilizar:string}|null}
  */
 export function efeitoCriticoEspecializado(tipoDano, danoBase = 0) {
-  const tipo = (tipoDano ?? "").trim().toLowerCase();
+  const tipo = textoTrim(tipoDano).toLowerCase().split("/")[0].trim();
   const estabilizar = "Estabilizar o sangramento: teste de Vigor (Dif 18, reação) ou Medicina (Dif 16, ação padrão); cada teste anula um nível por vez.";
   if (tipo === "corte") {
     return { sangrando: Math.floor(Math.max(0, Number(danoBase) || 0) / 4), efeito: "", estabilizar };
@@ -8205,7 +9124,10 @@ export function efeitoCriticoEspecializado(tipoDano, danoBase = 0) {
  * @returns {{soma:number, sucesso:boolean}}
  */
 export function resultadoFurtividadeGrupo(resultados = [], dif = 0) {
-  const soma = resultados.reduce((acc, r) => acc + ((Number(r) || 0) - (Number(dif) || 0)), 0);
+  // Onda 238: não-array/hex/bool/Symbol não cunha nem lança.
+  const d = finitoOu(dif, 0);
+  const soma = listaSegura(resultados)
+    .reduce((acc, r) => acc + (finitoOu(r, 0) - d), 0);
   return { soma, sucesso: soma >= 0 };
 }
 
@@ -8219,7 +9141,7 @@ export function resultadoFurtividadeGrupo(resultados = [], dif = 0) {
  * @returns {{vitalidade:number, chakra:number}|null} null se a opção for inválida.
  */
 export function recuperacaoAceleradaValores(nc, vig, esp, opcao) {
-  const n = (v) => Math.max(0, Number(v) || 0);
+  const n = (v) => inteiroEntre(v, 0, 99);
   if (opcao === 1) return { vitalidade: 2 * n(nc), chakra: 2 * n(nc) };
   if (opcao === 2) return { vitalidade: 2 * n(vig), chakra: 2 * n(esp) };
   if (opcao === 3) return { vitalidade: 10 + 2 * n(vig), chakra: 5 + 2 * n(esp) };
@@ -8327,12 +9249,24 @@ export const RECURSOS_EXTRAS_CONFIG = [
  * @returns {boolean}
  */
 export function ativacaoPresente(ativacao, ctx = {}) {
-  const norm = (s) => (s ?? "").trim().toLowerCase();
-  const sinal = norm(ativacao.sinal);
-  if (ativacao.em === "talento") return (ctx.talentos ?? []).some((t) => norm(t) === sinal);
-  if (ativacao.em === "hijutsu") return (ctx.hijutsus ?? []).some((h) => norm(h) === sinal);
-  if (ativacao.em === "cla") return norm(ctx.cla) === sinal;
-  if (ativacao.em === "campo") return !!(ctx.campos ?? {})[ativacao.sinal];
+  // Onda 244: leitura segura; campo só próprio e ligado de verdade
+  // ("constructor"/"__proto__" herdados e "false" cunhavam ativação).
+  const norm = (s) => textoTrim(s).toLowerCase();
+  const em = lerSeguro(ativacao, "em");
+  const sinalBruto = lerSeguro(ativacao, "sinal");
+  const sinal = norm(sinalBruto);
+  if (em === "talento") return listaSegura(lerSeguro(ctx, "talentos"))
+    .some((t) => norm(t) === sinal);
+  if (em === "hijutsu") return listaSegura(lerSeguro(ctx, "hijutsus"))
+    .some((h) => norm(h) === sinal);
+  if (em === "cla") return norm(lerSeguro(ctx, "cla")) === sinal;
+  if (em === "campo") {
+    const campos = lerSeguro(ctx, "campos");
+    return !!campos && typeof campos === "object"
+      && typeof sinalBruto === "string"
+      && Object.hasOwn(campos, sinalBruto)
+      && ligadoOu(lerSeguro(campos, sinalBruto));
+  }
   return false;
 }
 
@@ -8343,7 +9277,14 @@ export function ativacaoPresente(ativacao, ctx = {}) {
  * @returns {Array} As entradas da tabela com `ativo: boolean`.
  */
 export function ativacoesDaTabela(tabela, ctx = {}) {
-  return tabela.map((a) => ({ ...a, ativo: ativacaoPresente(a, ctx) }));
+  // Onda 244: tabela/entrada ilegível fecha sem derrubar as demais.
+  return listaSegura(tabela)
+    .filter((a) => a && typeof a === "object")
+    .map((a) => { const copia = {};
+      let chaves = [];
+      try { chaves = Object.keys(a); } catch { /* ilegível = vazia */ }
+      for (const k of chaves) copia[k] = lerSeguro(a, k);
+      return { ...copia, ativo: ativacaoPresente(a, ctx) }; });
 }
 
 /**
@@ -8377,27 +9318,28 @@ export function recursosEspeciaisAutomaticos(itens = [], cla = "") {
   // v3.49.0 (Onda 40): id manda; nome só legado/manual sem id
   // (renomeado mantém, nome trocado com outro id não liga). `cla`
   // aceita claId ou nome legado do catálogo.
-  const lista = itens ?? [];
+  const lista = itensCriacaoSeguros(itens) // onda 238
+    .filter((i) => i && typeof i === "object");
   const temRecurso = (id) => lista.some((i) => i.type === "hijutsu" && i.system?.recursoEspecial === id);
   const temHijutsu = (id) => lista.some((i) => i.type === "hijutsu" && idHijutsuItem(i) === id);
   const claId = claPorId(cla)?.id ?? claIdPorNome(cla) ?? "";
   const jionguItem = lista.find((i) => i.type === "hijutsu"
     && (i.system?.recursoEspecial === "jiongu" || idHijutsuItem(i) === "jiongu"));
   const kujakuItem = lista.some((i) => {
-    const efeito = (i.system?.efeitoRestritoId ?? "").trim();
+    const efeito = textoTrim(i.system?.efeitoRestritoId);
     if (efeito) return efeito.startsWith("kujakuMyoho");
-    return !(i.system?.aptidaoId ?? "").trim() && !idHijutsuItem(i)
-      && (i.name ?? "").trim().toLowerCase() === "kujaku myoho";
+    return !textoTrim(i.system?.aptidaoId) && !idHijutsuItem(i)
+      && textoTrim(i.name).toLowerCase() === "kujaku myoho";
   });
   return {
     ps: temTalentoId(lista, "suika", "Suika"),
     pk: temRecurso("pk") || temHijutsu("kamijutsu")
       || temTalentoId(lista, ["shikigamiNoMai", "shikigamiNoMaiNivel1", "shikigamiNoMaiNivel2"], "Shikigami no Mai"),
     senjutsu: temRecurso("senjutsu") || temHijutsu("senjutsu")
-      || lista.some((i) => /^senjutsuNivel[123]$/.test(i.system?.aptidaoId ?? "")),
+      || lista.some((i) => /^senjutsuNivel[123]$/.test(textoTrim(i.system?.aptidaoId))), // onda 244: Symbol lançava
     kujaku: claId === "hoshigakure" || kujakuItem,
     jiongu: !!jionguItem,
-    jionguNivel: jionguItem?.system?.nivel ?? 0,
+    jionguNivel: inteiroEntre(jionguItem?.system?.nivel, 0, 10),
     sensor: temTalentoId(lista, "sensor", "Sensor")
   };
 }
@@ -8406,7 +9348,7 @@ export function recursosEspeciaisAutomaticos(itens = [], cla = "") {
  * Vitalidade atual/máxima. Só apresentação: nenhum número de regra
  * muda; o rótulo em texto acompanha a cor (nunca só cor). */
 export function estadoSeloFicha(atual, maximo) {
-  const a = Number(atual) || 0, m = Number(maximo) || 0;
+  const a = finitoOu(atual, 0), m = finitoOu(maximo, 0); // onda 238
   if (m <= 0) return { id: "inteiro", rotulo: "Vitalidade cheia" };
   if (a <= 0) return { id: "caido", rotulo: "Vitalidade zerada" };
   const fracao = a / m;
@@ -8417,8 +9359,8 @@ export function estadoSeloFicha(atual, maximo) {
 
 /** v3.21.0 (Onda 12) — Selo de resolução do chat: resultado em texto
  * (símbolo é decorativo, aria-hidden), legível sem depender de cor. */
-export function seloResolucaoHtml({ vencedor } = {}) {
-  const acerto = vencedor === "ataque";
+export function seloResolucaoHtml(arg = {}) {
+  const acerto = lerSeguro(arg, "vencedor") === "ataque"; // onda 238
   return `<p class="sns-selo-resolucao" role="status" data-resultado="${acerto ? "acerto" : "defesa"}">`
     + `<span aria-hidden="true">${acerto ? "✓" : "✕"}</span> `
     + `<strong>${acerto ? "Acerto" : "Defesa se sustenta"}</strong></p>`;
@@ -8428,7 +9370,9 @@ export function seloResolucaoHtml({ vencedor } = {}) {
  * consta") × nota de automação/mesa (regra existe, fluxo é manual).
  * Só classifica o texto já catalogado; nada é inventado. */
 export function classificarTodo(texto) {
-  const t = String(texto ?? "").toLowerCase();
+  let bruto; // onda 238: null-proto/Symbol não lança
+  try { bruto = String(texto ?? ""); } catch { bruto = ""; }
+  const t = bruto.toLowerCase();
   if (!t.trim()) return "nota";
   return /não consta|nao consta|não traz|não descreve|não informa|não listad|não incluíd|não foi incluíd|sem linha de custo|apenas no|não neste volume|fora do escopo/.test(t)
     ? "lacuna" : "nota";

@@ -23,7 +23,14 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo } from "../config.mjs";
+
+import { TAMANHOS_ATOR, TAMANHOS_MARIONETE, SLOTS_DISPOSITIVO, sanearEnum,
+  numeroDecimalLegado,
+  sanearNumerosLegado, sanearSnsId, sanearTextosLegado,
+  sanearTiposLegado, snsIdValido, ehObjetoPlano,
+  registrarApagadoMigracao, registrarDescarteMigracao,
+  TETOS_NUMERICOS } from "./enums.mjs";
 
 const fields = foundry.data.fields;
 
@@ -43,17 +50,27 @@ const fields = foundry.data.fields;
  */
 function campoAtributo() {
   return new fields.SchemaField({
-    valor: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+    valor: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.atributo }),
     outro: new fields.NumberField({ required: true, integer: true, initial: 0, min: -9, max: 9 }),
     resistenciaMaior: new fields.BooleanField({ required: true, initial: false })
   });
 }
 
 /** Recurso com {value, max}. Vitalidade pode ficar negativa (até −21+). */
+/** Dispositivo de marionete/receptáculo (H2 p. 92–96): forma fechada. */
+function campoDispositivo() {
+  return new fields.SchemaField({
+    id: new fields.StringField({ required: true, blank: true, initial: "" }),
+    slot: new fields.StringField({ required: true, blank: true, initial: "", choices: SLOTS_DISPOSITIVO }),
+    cargas: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.cargas }),
+    robusto: new fields.BooleanField({ required: true, initial: false })
+  });
+}
+
 function campoRecurso(maxInicial) {
   return new fields.SchemaField({
-    value: new fields.NumberField({ required: true, integer: true, initial: maxInicial, min: -99 }),
-    max: new fields.NumberField({ required: true, integer: true, initial: maxInicial, min: 0 })
+    value: new fields.NumberField({ required: true, integer: true, initial: maxInicial, min: -99, max: TETOS_NUMERICOS.recurso }),
+    max: new fields.NumberField({ required: true, integer: true, initial: maxInicial, min: 0, max: TETOS_NUMERICOS.recurso })
   });
 }
 
@@ -67,7 +84,10 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
       /** v3.18.0 — Identidade de catálogo do ator (sns.*): invocação/
        * marionete de exemplo. "" = sem identidade de catálogo (PC/NPC)
        * ou deriva da espécie (registro.snsIdDeAtor). */
-      snsId: new fields.StringField({ required: true, blank: true, initial: "" }),
+      snsId: new fields.StringField({ required: true, blank: true, initial: "",
+        validate: (v) => !v || snsIdValido(v) }),
+      /** Proveniência (livro + página) do compêndio: arrastar não perde. */
+      fonte: new fields.StringField({ required: true, blank: true, initial: "" }),
       identidade: new fields.SchemaField({
         vila: new fields.StringField({ required: true, blank: true, initial: "" }),
         cla: new fields.StringField({ required: true, blank: true, initial: "" }),
@@ -82,7 +102,7 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
         // ao salvar.
       }),
       /** Nível de Campanha (NC). Genin iniciante = NC 4 (LB p. 18, 27). */
-      nivel: new fields.NumberField({ required: true, integer: true, initial: 4, min: 1 }),
+      nivel: new fields.NumberField({ required: true, integer: true, initial: 4, min: 1, max: TETOS_NUMERICOS.nivelCampanha }),
       /**
        * v2.45.0 — Posse de clã/hijutsu sem aba própria (decisão do
        * Ricardo): aptidão restrita possuída = item talento na ficha
@@ -107,7 +127,8 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
        * penalidade de ataque e o +3 de LM entram em rollAtaque e
        * rollDefesa (documents.mjs).
        */
-      postura: new fields.StringField({ required: true, blank: false, initial: "nenhuma" }),
+      postura: new fields.StringField({ required: true, blank: false, initial: "nenhuma",
+        choices: ["nenhuma", "defensiva", "defesaTotal"] }),
       /**
        * Ryos (planilha, aba INVENTÁRIO; LB p. 126–140). Genin começa
        * com 100 Ryos. "Ryos Guardados" é a parte guardada (na vila) —
@@ -115,8 +136,8 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
        * Ryos no total ao Genin; o desdobramento é manual (TODO:
        * confirmar com o mestre se guardados é parte dos 100).
        */
-      ryos: new fields.NumberField({ required: true, integer: true, initial: 100, min: 0 }),
-      ryosGuardados: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+      ryos: new fields.NumberField({ required: true, integer: true, initial: 100, min: 0, max: TETOS_NUMERICOS.ryos }),
+      ryosGuardados: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.ryos }),
       recursos: new fields.SchemaField({
         vitalidade: campoRecurso(10),
         chakra: campoRecurso(10),
@@ -137,7 +158,7 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
          * `derivados.durezaCorpo` (v2.9.0); este campo manual continua
          * para as demais fontes (ex.: armaduras).
          */
-        dureza: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+        dureza: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
         /**
          * v2.9.0 — Dano do último ataque recebido (In'yu Shoumetsu,
          * LB p. 121): o livro não define um campo/valor de "dano
@@ -146,7 +167,7 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
          * ficha; `rollInyuShoumetsu` usa-o como padrão quando o
          * jogador não informa o dano na hora.
          */
-        ultimoDanoRecebido: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+        ultimoDanoRecebido: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
         /**
          * Sensor (aptidão Sensor, LB p. 56–83): dá a localização exata
          * e ignora camuflagem (LB p. 273). v2.40.4 — checkbox removido
@@ -162,7 +183,7 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
        * Tamanho (LB p. 271–272). Padrão: Médio — alcance CC 1 m.
        * O alcance CC derivado vive em `derivados.alcanceCC`.
        */
-      tamanho: new fields.StringField({ required: true, blank: true, initial: "Médio" }),
+      tamanho: new fields.StringField({ required: true, blank: false, initial: "Médio", choices: TAMANHOS_ATOR }),
       /**
        * Recursos especiais condicionais — só têm valor quando `ativo`
        * (o jogador marca na ficha ao possuir Suika ou Shikigami no Mai).
@@ -171,13 +192,13 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
       recursosEspeciais: new fields.SchemaField({
         ps: new fields.SchemaField({
           ativo: new fields.BooleanField({ required: true, initial: false }),
-          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 })
+          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
+          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial })
         }),
         pk: new fields.SchemaField({
           ativo: new fields.BooleanField({ required: true, initial: false }),
-          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 })
+          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
+          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial })
         }),
         /**
          * v0.4.0 — Hijutsu. Chakra Senjutsu (GAS p. 16–18): máx. = ½ do
@@ -194,18 +215,18 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
          */
         senjutsu: new fields.SchemaField({
           ativo: new fields.BooleanField({ required: true, initial: false }),
-          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 })
+          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
+          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial })
         }),
         kujaku: new fields.SchemaField({
           ativo: new fields.BooleanField({ required: true, initial: false }),
-          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 })
+          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
+          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial })
         }),
         jiongu: new fields.SchemaField({
           ativo: new fields.BooleanField({ required: true, initial: false }),
-          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 })
+          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
+          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial })
         })
       }),
       // v2.40.3 — biografia e databook (curiosidades/Mapa de Poder)
@@ -221,21 +242,179 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
   static migrateData(source, options) {
     // Migração da base provisória 0.1.0: "vida" → "vitalidade",
     // "stamina" removido (NÃO CONSTA no livro).
-    if (source?.recursos) {
+    if (source?.recursos && typeof source.recursos === "object") {
+      // Onda 91 — vida/vitalidade circular não lança no stringify.
+      const jsonSeguro = (v) => { try { return JSON.stringify(v); }
+        catch { return null; } };
       if (source.recursos.vida && !source.recursos.vitalidade) {
         source.recursos.vitalidade = source.recursos.vida;
+      } else if (source.recursos.vida
+        && jsonSeguro(source.recursos.vida)
+          !== jsonSeguro(source.recursos.vitalidade)) {
+        // Onda 77: vida legada divergente apagada não some calada.
+        registrarApagadoMigracao(source.recursos, "vida");
       }
       delete source.recursos.vida;
+      // Stamina não consta no livro: legado preserva em flags
+      // (legadoUnicoAtor) e o apagado aqui também registra.
+      registrarApagadoMigracao(source.recursos, "stamina");
       delete source.recursos.stamina;
     }
     // Atributos no formato antigo (ObjectField de números) → {valor}.
-    if (source?.atributos && typeof source.atributos === "object") {
+    // Onda 91 — string numérica idem; inválido sai (initial do
+    // schema vale) com registro, em vez de travar a validação.
+    if (Array.isArray(source?.atributos)) {
+      registrarDescarteMigracao("atributos", "array", "removido na migração");
+      delete source.atributos;
+    } else if (source?.atributos && typeof source.atributos === "object") {
       for (const [id, v] of Object.entries(source.atributos)) {
-        if (typeof v === "number") source.atributos[id] = { valor: v };
+        // Onda 136 — atributo "__proto__" forjado: atribuir nele
+        // mutaria o protótipo em vez de gravar campo; sai registrado.
+        if (id === "__proto__") {
+          registrarDescarteMigracao("atributos.__proto__", v,
+            "removido na migração");
+          delete source.atributos[id];
+          continue;
+        }
+        // Onda 156 — só decimal converte ("0x10" não cunha atributo).
+        const numero = numeroDecimalLegado(v);
+        if (Number.isFinite(numero)) source.atributos[id] = { valor: numero };
+        else if (!v || typeof v !== "object") {
+          if (v !== null && v !== undefined && v !== "")
+            registrarDescarteMigracao(`atributos.${id}`, v, "removido na migração");
+          delete source.atributos[id];
+        }
       }
+    }
+    // Onda 41 — postura fora do enum (legado/editado à mão) volta a
+    // "nenhuma" antes da validação das choices, sem travar a ficha.
+    // Onda 56 — mesmo saneamento p/ tamanho/slot, e descarte
+    // não-vazio de qualquer um deles entra no registro global
+    // (DESCARTES_MIGRACAO) p/ relatório, em vez de sumir em silêncio.
+    sanearEnum(source, "postura", ["nenhuma", "defensiva", "defesaTotal"], "nenhuma");
+    sanearEnum(source?.pdm, "modo", ["completo", "simplificado", "capanga"], "completo");
+    // Feminino (marionete/legado) e caixa/acento normalizam.
+    // Onda 91 — feminino completo (Minúscula/Diminuta/Miúda faltavam).
+    sanearEnum(source, "tamanho", TAMANHOS_ATOR, "Médio",
+      { minuscula: "Minúsculo", diminuta: "Diminuto", miuda: "Miúdo",
+        pequena: "Pequeno", media: "Médio" });
+    sanearEnum(source?.marionete, "tamanho", TAMANHOS_MARIONETE, "Média",
+      { pequeno: "Pequena", medio: "Média" });
+    for (const pai of [source?.kugutsu?.receptaculo, source?.marionete])
+      if (pai && typeof pai === "object"
+        && (Array.isArray(pai.dispositivos)
+          || pai.dispositivos instanceof Set)) {
+        // Onda 190 — Set vira array aqui (o derivado aceitava,
+        // onda 170, mas o migrate roda antes e a varredura de
+        // tipos apagava sem registro; slot/id saneiam neste loop).
+        if (pai.dispositivos instanceof Set)
+          pai.dispositivos = [...pai.dispositivos];
+        // Onda 111 — array gigante corta antes de processar entrada
+        // a entrada (teto final 50 é do sanearTextosLegado).
+        if (pai.dispositivos.length > 1000) {
+          registrarDescarteMigracao("dispositivos",
+            `${pai.dispositivos.length} item(ns)`, "1000 mantido(s)");
+          pai.dispositivos = pai.dispositivos.slice(0, 1000);
+        }
+        // Onda 91 — entrada não-objeto sai; id/robusto na forma do
+        // schema; cargas com o teto do schema (999).
+        const antes = pai.dispositivos.length;
+        // Onda 190 — entrada Map/Date/classe não é dispositivo
+        // (ficava no array sem id/slot acessíveis).
+        const filtrados = pai.dispositivos.filter(ehObjetoPlano);
+        // Onda 180 — sem atribuição redundante (válido congelado).
+        if (filtrados.length !== antes) {
+          registrarDescarteMigracao("dispositivos",
+            `${antes - filtrados.length} entrada(s) inválida(s)`,
+            `${filtrados.length} mantida(s)`);
+          pai.dispositivos = filtrados;
+        }
+        for (const d of pai.dispositivos) {
+          // Onda 136 — id gigante limpa (não trunca p/ identidade
+          // falsa, idem ids de item); slot/cargas do dispositivo ficam.
+          let novoId = (typeof d.id === "string" && d.id.length <= 1000)
+            ? d.id.trim() : "";
+          if (novoId.length > 200) {
+            registrarDescarteMigracao("dispositivos.id",
+              `id de ${novoId.length} caracteres`, "");
+            novoId = "";
+          }
+          if (novoId !== d.id) d.id = novoId;
+          // Onda 156 — cargas/robusto NÃO pré-convertem aqui:
+          // Number(true/[5]/"0x10") cunhava carga e o descarte
+          // sumia sem registro. As varreduras abaixo (tipos/
+          // números) saneiam com registro e teto do schema.
+          sanearEnum(d, "slot", SLOTS_DISPOSITIVO, "");
+        }
+      }
+    // Onda 68 — snsId inválido limpa c/ relatório; números presos
+    // aos bounds técnicos (NC/atributos/recursos/ryos/...).
+    if (source && typeof source === "object") {
+      sanearSnsId(source);
+      // Onda 111 — tetos primeiro, depois tipos e números (idem item).
+      sanearTextosLegado(source);
+      sanearTiposLegado(source);
+      sanearNumerosLegado(source, "", { nivelMinimo: 1 });
     }
     return super.migrateData(source, options);
   }
+}
+
+/**
+ * Onda 145 — inteiro cru único do derivado (super e subclasses):
+ * só número/string numérica convertem; booleano/null/array/objeto/
+ * "" voltam ao padrão (Number(true) = 1 ligava atributo/parâmetro
+ * fantasma nas subclasses, que liam Number(v) direto).
+ */
+function inteiroCru(v, min, max, padrao = min) {
+  // Onda 156 — string só decimal (idem migração): "0x10" não cunha.
+  const n = numeroDecimalLegado(v);
+  return Math.min(max, Math.max(min,
+    Math.floor(Number.isFinite(n) ? n : padrao)));
+}
+// Onda 190/205 — container/entrada não-plano (array/Map/Date/Set/
+// classe) não é container do schema: o derivado gravado sobre ele
+// some/muda no JSON e os campos ficam inacessíveis (Vitalidade em
+// Map lia value undefined e a faixa virava "morto"); vira objeto
+// plano como o primitivo, idem migrate (onda 190).
+const objetoCru = (v) => (ehObjetoPlano(v) ? v : null);
+/**
+ * Onda 170 — container/entrada frozen/sealed ou com campo derivado
+ * non-writable (macro/import forjado) lançava ao gravar o derivado
+ * e derrubava a preparação inteira. Clona raso só quando precisa
+ * (valores preservados); objeto normal segue a mesma referência.
+ */
+function editavel(v, chaves = []) {
+  const o = objetoCru(v);
+  if (!o) return null;
+  const precisa = !Object.isExtensible(o) || chaves.some((k) => {
+    const d = Object.getOwnPropertyDescriptor(o, k);
+    return d && !d.writable && !d.set;
+  });
+  return precisa ? { ...o } : o;
+}
+
+/**
+ * Onda 124 — Invocação/marionete não têm sociais nem receptáculo
+ * (LB p. 224–232; H2 p. 85–103): o breakdown do super (testes
+ * sociais com a Arte do shinobi, receptáculo com Mecanismos do
+ * shinobi, PK por essa Arte) ficava stale sobre as perícias
+ * recalculadas/zeradas da subclasse. Zera sociais/receptáculo e
+ * refaz o PK pela Arte exibida.
+ */
+function zerarBreakdownSemSociais(d) {
+  for (const k of Object.keys(d.derivados.testesSociais ?? {}))
+    d.derivados.testesSociais[k] = 0;
+  for (const k of Object.keys(d.derivados.acoesSociais ?? {}))
+    d.derivados.acoesSociais[k] = 0;
+  d.derivados.receptaculo = { vitalidadeMax: 0, ativa: false };
+  // Onda 170: selo de Estudante do super vazava p/ marionete/
+  // invocação (ficha mostrava o selo; PP já era sobrescrito).
+  d.derivados.estudanteAcademia = false;
+  const pk = d.recursosEspeciais?.pk;
+  const kamiArte = opcaoMundo("pontosKamiArte", d.configuracoes?.pontosKamiArte);
+  if (pk && pk.max > 0 && (kamiArte === true || kamiArte === "true"))
+    pk.max = 3 * (d.pericias?.arte?.valor ?? 0);
 }
 
 /** Shinobi (personagem jogador) — e base para NPC. */
@@ -263,7 +442,7 @@ export class ShinobiData extends BaseActorData {
     for (const p of PERICIAS) {
       pericias[p.id] = new fields.SchemaField({
         // Pontos GASTOS na perícia (o nível inicial vem do atributo).
-        pontos: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+        pontos: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.pontos }),
         // `outro`: bônus/penalidade manual (planilha, coluna Outro).
         outro: new fields.NumberField({ required: true, integer: true, initial: 0, min: -9, max: 9 })
         // v2.29.0 — o campo `perito` saiu: o checkbox "Perito +2" não
@@ -278,7 +457,7 @@ export class ShinobiData extends BaseActorData {
     const sociais = {};
     for (const s of ATRIBUTOS_SOCIAIS) {
       sociais[s.id] = new fields.SchemaField({
-        valor: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 })
+        valor: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.atributo })
       });
     }
     /**
@@ -288,7 +467,7 @@ export class ShinobiData extends BaseActorData {
      */
     for (const s of [{ id: "yin" }, { id: "yang" }]) {
       sociais[s.id] = new fields.SchemaField({
-        valor: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 })
+        valor: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.atributo })
       });
     }
     schema.sociais = new fields.SchemaField(sociais);
@@ -349,8 +528,8 @@ export class ShinobiData extends BaseActorData {
         parcial: new fields.BooleanField({ required: true, initial: false }),
         completa: new fields.BooleanField({ required: true, initial: false }),
         acoplado: new fields.BooleanField({ required: true, initial: false }),
-        ejeccoesCena: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-        dispositivos: new fields.ArrayField(new fields.ObjectField())
+        ejeccoesCena: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
+        dispositivos: new fields.ArrayField(campoDispositivo(), { required: true, initial: [] })
       })
     });
 
@@ -359,8 +538,71 @@ export class ShinobiData extends BaseActorData {
 
   prepareDerivedData() {
     super.prepareDerivedData();
-    const nc = this.nivel ?? 4;
-    const at = (id) => this.atributos?.[id]?.valor ?? 0;
+    // Onda 103 — NC e valores crus (aberto onda 100): o schema saneia
+    // no Foundry, mas import/macro/objeto forjado chegava aqui cru —
+    // NC 4,5 dava Vitalidade fracionária, NaN propagava p/ todo
+    // derivado e atributo "8" concatenava na habilidade ("83").
+    // Inteiro preso nos tetos do schema, igual ao migrateData.
+    const inteiro = inteiroCru;
+    const nc = inteiro(maxAtributo(this.nivel ?? 4), 1, TETOS_NUMERICOS.nivelCampanha, 4);
+    const at = (id) => inteiro(this.atributos?.[id]?.valor, 0, TETOS_NUMERICOS.atributo);
+    // Onda 124: outro ausente/NaN/lixo é 0 — o padrão era o mínimo
+    // (−9) e derrubava precisão/habilidade/perícia inteiras.
+    const outroDe = (campo) => inteiro(campo?.outro, -9, 9, 0);
+    // Onda 145: container/campo primitivo forjado (recursos "x",
+    // vitalidade "x") lançava ao gravar o max derivado.
+    // Onda 170: frozen/sealed idem (editavel clona só se precisa);
+    // trocarEntrada faz o mesmo p/ habilidades/perícias/atributos/
+    // recursos especiais, incl. entrada primitiva falsy (0/""/null),
+    // que antes ficava sem derivado.
+    this.recursos = editavel(this.recursos,
+      ["vitalidade", "chakra", "absorcao"]) ?? {};
+    this.recursos.vitalidade = editavel(this.recursos.vitalidade, ["max"]) ?? { value: 0, max: 0 };
+    this.recursos.chakra = editavel(this.recursos.chakra, ["max"]) ?? { value: 0, max: 0 };
+    // Onda 220 — absorcao é entrada de recurso idem vitalidade/
+    // chakra: Map ficava no dado com value/max inacessíveis.
+    // Ausente não inventa (só normaliza o que veio).
+    if (this.recursos.absorcao !== undefined)
+      this.recursos.absorcao = editavel(this.recursos.absorcao)
+        ?? { value: 0, max: 0 };
+    // Onda 205 — container não-plano dos mapas de entrada idem
+    // recursos: sem isso o loop via entrada ausente (inacessível
+    // no Map/array) e o container forjado ficava no dado.
+    // Onda 220: sociais é mapa de entrada idem e faltava na lista
+    // (Carisma em Map lia 0 e o Map ficava no dado).
+    for (const nome of ["atributos", "habilidades", "pericias",
+      "sociais", "recursosEspeciais"])
+      this[nome] = editavel(this[nome]) ?? {};
+    const trocarEntrada = (nome, chave, entrada) => {
+      this[nome] = editavel(this[nome], [chave]) ?? {};
+      this[nome][chave] = entrada;
+      return entrada;
+    };
+    // Onda 220 — entrada sociais não-plana vira {} (o valor
+    // inacessível no Map/Date não se inventa; idem onda 205).
+    for (const s of [...ATRIBUTOS_SOCIAIS, { id: "yin" }, { id: "yang" }])
+      if (this.sociais[s.id] !== undefined && !objetoCru(this.sociais[s.id]))
+        trocarEntrada("sociais", s.id, {});
+    // Onda 235 — containers restantes do schema idem mapas de
+    // entrada (ondas 205/220): Map/Set/Date ficava no dado com os
+    // campos inacessíveis e some/muda no JSON. Plano normal segue
+    // a mesma referência (nada aqui escreve derivado neles);
+    // ausente não inventa. Subclasse normaliza o container dela.
+    for (const nome of ["identidade", "claHijutsu", "criacao",
+      "configuracoes"])
+      if (this[nome] !== undefined && !objetoCru(this[nome]))
+        this[nome] = {};
+    if (this.kugutsu !== undefined) {
+      this.kugutsu = editavel(this.kugutsu, ["receptaculo"]) ?? {};
+      const receptaculo = this.kugutsu.receptaculo;
+      if (receptaculo !== undefined)
+        this.kugutsu.receptaculo =
+          editavel(receptaculo, ["dispositivos"]) ?? {};
+      const dispositivos = this.kugutsu.receptaculo?.dispositivos;
+      if (dispositivos !== undefined && !Array.isArray(dispositivos))
+        this.kugutsu.receptaculo.dispositivos =
+          dispositivos instanceof Set ? [...dispositivos] : [];
+    }
 
     // v2.22.0 — Regra de tamanho (LB p. 271–272): o tamanho efetivo
     // (base da ficha + transformações ativas) é resolvido aqui, antes
@@ -368,12 +610,24 @@ export class ShinobiData extends BaseActorData {
     // deslocamento. `itensAtor`/`claNome` também sobem para cá (a
     // detecção de transformações precisa dos itens — ver v2.12.0:
     // declarar antes do primeiro uso, senão TDZ derruba o método).
-    const itensAtor = this.parent?.items ?? [];
-    const claNome = (this.identidade?.cla ?? "").trim();
+    // Onda 124: items/efeitos forjados (objeto, string, entrada
+    // null, statuses não-iterável) não derrubam a preparação —
+    // Collection do Foundry é iterável e passa igual.
+    const iteravelDe = (v) => (v && typeof v !== "string"
+      && typeof v[Symbol.iterator] === "function" ? [...v] : []);
+    const itensAtor = iteravelDe(this.parent?.items)
+      .filter((i) => i && typeof i === "object");
+    const statusesCondicao = new Set(iteravelDe(this.parent?.effects)
+      .filter((e) => condicaoVigente(e))
+      // Onda 170: status não-string (NaN/null/objeto forjado) fora
+      // do derivado — poluía condicoesDeslocamento sem casar nada.
+      .flatMap((e) => (Array.isArray(e.statuses) || e.statuses instanceof Set
+        ? [...e.statuses].filter((s) => typeof s === "string") : [])));
+    const claNome = typeof this.identidade?.cla === "string" ? this.identidade.cla.trim() : "";
     // v3.49.0 (Onda 40): claId manda (nome é exibição/legado) —
     // Akimichi/Uzumaki/Kaguya/Hoshigaki não dependem mais do texto.
     const claId = claIdDoAtor({ system: this, items: itensAtor });
-    const normNome = (s) => (s ?? "").trim().toLowerCase();
+    const normNome = (s) => (typeof s === "string" ? s.trim().toLowerCase() : "");
     const temTalentoId = (ids, nomeLegado = null) => temTalentoIdCatalogo(itensAtor, ids, nomeLegado);
     // v3.48.0 (Onda 39): id manda; nome só legado/manual sem id.
     const temHijutsuId = (id, nomeLegado) => itensAtor.some((i) => i.type === "hijutsu"
@@ -383,7 +637,8 @@ export class ShinobiData extends BaseActorData {
     const baikaAtivo = modos.baika ?? null;
     const formaBijuuNivel = (() => {
       const j = itensAtor.find((i) => i.type === "hijutsu" && idHijutsuItem(i) === "jinchuuriki");
-      return (j?.system?.modoJinchuuriki ?? "") === "forma" ? (j?.system?.nivel ?? 0) : 0;
+      return (j?.system?.modoJinchuuriki ?? "") === "forma"
+        ? inteiro(j?.system?.nivel, 0, 10) : 0;
     })();
     const monstroAtivo = !!modos.monstroDeAgua;
     const yamataNivel = (() => {
@@ -396,13 +651,13 @@ export class ShinobiData extends BaseActorData {
       const t = itensAtor.find((i) => i.type === "talento"
         && (idAptidaoItem(i) === "yamataNoJutsu"
           || (!idAptidaoItem(i) && normNome(i.name) === "yamata no jutsu")));
-      const nivelTalento = t?.system?.nivel ?? t?.system?.nivelComprado ?? 0;
+      const nivelTalento = inteiro(t?.system?.nivel ?? t?.system?.nivelComprado, 0, 10);
       if (nivelTalento) return nivelTalento;
       const p = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu")
         && ((i.system?.efeitoRestritoId ?? "") === "yamataNoJutsu"
           || (!(i.system?.efeitoRestritoId ?? "")
             && normNome(i.name) === "yamata no jutsu")));
-      return p?.system?.nivel ?? p?.system?.nivelComprado ?? 1;
+      return inteiro(p?.system?.nivel ?? p?.system?.nivelComprado, 0, 10, 1) || 1;
     })();
     const modoChouAtivo = !!modos.modoChou;
     const bunbunAtivo = !!modos.bunbunBaika;
@@ -444,10 +699,15 @@ export class ShinobiData extends BaseActorData {
     // daqui, sem checkbox (faixa fora na v2.79.0). A marcação
     // legada criacao.estudanteAcademia continua valendo p/ atores
     // antigos; a regra de mundo continua sendo o gate.
-    const fichaEstudante = (this.parent?.flags?.core?.sheetClass ?? "")
-      .endsWith("EstudanteAcademiaSheet");
-    const estudante = (fichaEstudante || (this.criacao?.estudanteAcademia ?? false))
-      && opcaoMundo("estudanteAcademia", cfg.estudanteAcademia ?? true) !== false;
+    const sheetClass = this.parent?.flags?.core?.sheetClass;
+    const fichaEstudante = typeof sheetClass === "string"
+      && sheetClass.endsWith("EstudanteAcademiaSheet");
+    // Onda 121: opção legada "false" (string) não liga regra de PP.
+    const ligado = (v) => v === true || v === "true";
+    // Onda 170: gate desligado também com 0/"0" (flag falsa crua);
+    // ausente continua ligado (padrão da regra, v2.40.5).
+    const estudante = (fichaEstudante || ligado(this.criacao?.estudanteAcademia))
+      && ![false, "false", 0, "0"].includes(opcaoMundo("estudanteAcademia", cfg.estudanteAcademia ?? true));
     // v1.9.0 — Configurações: PP por NC (2 padrão, LB p. 31; 3, GAS
     // p. 88–89; 4, planilha, aba CONFIGURAÇÕES) e +4 PP com as
     // aptidões de habilidade de combate banidas (GAS p. 88–89). O
@@ -458,16 +718,19 @@ export class ShinobiData extends BaseActorData {
     const ppPorNC = ppPorNCValido(opcaoMundo("pontosPoderPorNC", cfg.ppPorNC));
     const pontosTabela = pontosPorNC(nc, ppPorNC);
     const pontos = { ...pontosTabela };
-    if (opcaoMundo("aptidoesBanidas", cfg.aptidoesBanidas)) pontos.poderes += BONUS_PP_APTIDOES_BANIDAS;
+    if (ligado(opcaoMundo("aptidoesBanidas", cfg.aptidoesBanidas))) pontos.poderes += BONUS_PP_APTIDOES_BANIDAS;
     if (estudante) pontos.poderes = 0;
 
     // Habilidades de combate: Atributo + Valor Base + Outro (LB p. 35).
     // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): o bônus em Destreza da
     // forma entra em CD (as demais habilidades usam outros atributos).
     for (const h of HABILIDADES_COMBATE) {
-      const hab = this.habilidades?.[h.id];
-      if (!hab) continue;
-      hab.valor = atEfetivo(h.atributo) + (hab.base ?? 3) + (hab.outro ?? 0);
+      let hab = this.habilidades?.[h.id];
+      if (hab === undefined) continue;
+      hab = editavel(hab, ["valor"]) ?? {};
+      if (hab !== this.habilidades[h.id]) trocarEntrada("habilidades", h.id, hab);
+      hab.valor = atEfetivo(h.atributo)
+        + inteiro(hab.base, 1, 5, h.base ?? 3) + outroDe(hab);
     }
 
     // v2.6.0 — Postura de combate (LB p. 265): Lutar na Defensiva +2
@@ -502,9 +765,14 @@ export class ShinobiData extends BaseActorData {
     const penalidadeResilienciaPericia = (resilienciaPericias && !modoChouAtivo) ? -3 : 0;
     const bonusPerito = peritoBonusPorPericia(itensAtor);
     for (const p of PERICIAS) {
-      const per = this.pericias?.[p.id];
-      if (!per) continue;
-      per.valor = Math.ceil(atEfetivo(p.atributo) / 2) + (per.pontos ?? 0) + (per.outro ?? 0) + (p.id === "furtividade" ? (tamEfetivo.furtividade ?? 0) : 0) + ((p.id === "acrobacia" || p.id === "furtividade") ? penalidadeResilienciaPericia : 0);
+      let per = this.pericias?.[p.id];
+      if (per === undefined) continue;
+      per = editavel(per, ["valor", "peritoBonus", "precisao", "limite"]) ?? {};
+      if (per !== this.pericias[p.id]) trocarEntrada("pericias", p.id, per);
+      per.valor = Math.ceil(atEfetivo(p.atributo) / 2)
+        + inteiro(per.pontos, 0, TETOS_NUMERICOS.pontos) + outroDe(per)
+        + (p.id === "furtividade" ? (tamEfetivo.furtividade ?? 0) : 0)
+        + ((p.id === "acrobacia" || p.id === "furtividade") ? penalidadeResilienciaPericia : 0);
       per.peritoBonus = bonusPerito[p.id] ?? 0;
       per.precisao = per.valor + per.peritoBonus;
       per.limite = limite;
@@ -513,10 +781,12 @@ export class ShinobiData extends BaseActorData {
     // Atributos: limite = NC (LB p. 27); Precisão = valor + Outro
     // (LB p. 248–251: precisão = nível do atributo + bônus/penalidades).
     for (const a of ATRIBUTOS) {
-      const campo = this.atributos?.[a.id];
-      if (!campo) continue;
+      let campo = this.atributos?.[a.id];
+      if (campo === undefined) continue;
+      campo = editavel(campo, ["limite", "precisao"]) ?? {};
+      if (campo !== this.atributos[a.id]) trocarEntrada("atributos", a.id, campo);
       campo.limite = nc;
-      campo.precisao = (campo.valor ?? 0) + (campo.outro ?? 0);
+      campo.precisao = at(a.id) + outroDe(campo);
     }
 
     // Testes sociais da planilha (LB p. 53–55):
@@ -524,13 +794,14 @@ export class ShinobiData extends BaseActorData {
     // v1.9.0 — com Yin/Yang ligado (GAS p. 90–96), os testes passam a
     // ser as 11 ações sociais (social + ½ atributo); Carisma e
     // Manipulação deixam de contar.
-    const yinYang = !!opcaoMundo("yinYang", cfg.yinYang);
-    const carisma = this.sociais?.carisma?.valor ?? 0;
+    const yinYang = ligado(opcaoMundo("yinYang", cfg.yinYang));
+    const social = (id) => inteiro(this.sociais?.[id]?.valor, 0, TETOS_NUMERICOS.atributo);
+    const carisma = social("carisma");
     const testesSociais = {};
     const acoesSociais = {};
     if (yinYang) {
       const vals = {
-        yin: this.sociais?.yin?.valor ?? 0, yang: this.sociais?.yang?.valor ?? 0,
+        yin: social("yin"), yang: social("yang"),
         int: at("int"), esp: at("esp"), per: at("per")
       };
       for (const a of ACOES_SOCIAIS_YIN_YANG) acoesSociais[a.id] = valorAcaoSocialYinYang(a, vals);
@@ -554,11 +825,12 @@ export class ShinobiData extends BaseActorData {
     // v1.9.0 — com Yin/Yang ligado (GAS p. 90–96): 2 × nível mínimo
     // de atributo, com piso 2 (Genin NC 4 tem 2 pontos).
     const pontosSociaisTotais = yinYang ? pontosSociaisYinYang(nc) : pontosSociaisPorNC(nc);
-    const gastosAtributos = ATRIBUTOS.reduce((s, a) => s + (this.atributos?.[a.id]?.valor ?? 0), 0);
-    const gastosPericias = PERICIAS.reduce((s, p) => s + (this.pericias?.[p.id]?.pontos ?? 0), 0);
+    const gastosAtributos = ATRIBUTOS.reduce((s, a) => s + at(a.id), 0);
+    const gastosPericias = PERICIAS.reduce((s, p) => s
+      + inteiro(this.pericias?.[p.id]?.pontos, 0, TETOS_NUMERICOS.pontos), 0);
     const gastosSociais = yinYang
-      ? (this.sociais?.yin?.valor ?? 0) + (this.sociais?.yang?.valor ?? 0)
-      : ATRIBUTOS_SOCIAIS.reduce((s, so) => s + (this.sociais?.[so.id]?.valor ?? 0), 0);
+      ? social("yin") + social("yang")
+      : ATRIBUTOS_SOCIAIS.reduce((s, so) => s + social(so.id), 0);
 
     // Recursos (LB p. 258–260).
     const vig = at("vig");
@@ -602,21 +874,30 @@ export class ShinobiData extends BaseActorData {
     // (`itensAtor` e `claNome` já foram declarados acima, no bloco de
     // modificadores de máximo — v2.12.0.)
     const recAuto = recursosEspeciaisAutomaticos(itensAtor, claId);
+    if (objetoCru(this.recursosEspeciais))
+      for (const id of ["ps", "pk", "senjutsu", "kujaku", "jiongu"]) {
+        const r = this.recursosEspeciais[id];
+        if (r === undefined) continue;
+        const entrada = editavel(r, ["max"]) ?? {};
+        if (entrada !== r) trocarEntrada("recursosEspeciais", id, entrada);
+      }
+    // Onda 124: ativo/opção "false" (string) não liga recurso.
     const ps = this.recursosEspeciais?.ps;
-    if (ps) ps.max = (ps.ativo || recAuto.ps) ? 3 * vig : 0;
+    if (ps) ps.max = (ligado(ps.ativo) || recAuto.ps) ? 3 * vig : 0;
     const pk = this.recursosEspeciais?.pk;
     // PK = 3 × Arte com a variante opcional ligada (H1 p. 57–61);
     // Arte é a perícia Arte (já calculada acima).
     const arte = this.pericias?.arte?.valor ?? 0;
-    if (pk) pk.max = (pk.ativo || recAuto.pk) ? 3 * (opcaoMundo("pontosKamiArte", cfg.pontosKamiArte) ? arte : esp) : 0;
+    if (pk) pk.max = (ligado(pk.ativo) || recAuto.pk) ? 3 * (ligado(opcaoMundo("pontosKamiArte", cfg.pontosKamiArte)) ? arte : esp) : 0;
     const sen = this.recursosEspeciais?.senjutsu;
-    if (sen) sen.max = (sen.ativo || recAuto.senjutsu) ? chakraSenjutsuMax(vig, esp) : 0;
+    if (sen) sen.max = (ligado(sen.ativo) || recAuto.senjutsu) ? chakraSenjutsuMax(vig, esp) : 0;
     const kuj = this.recursosEspeciais?.kujaku;
-    if (kuj) kuj.max = (kuj.ativo || recAuto.kujaku) ? 10 : 0;
+    if (kuj) kuj.max = (ligado(kuj.ativo) || recAuto.kujaku) ? 10 : 0;
     const jio = this.recursosEspeciais?.jiongu;
     if (jio) {
       if (recAuto.jiongu) jio.max = espacosCoracaoJiongu(recAuto.jionguNivel);
-      else if (!jio.ativo) jio.max = 0;
+      else if (!ligado(jio.ativo)) jio.max = 0;
+      else jio.max = inteiro(jio.max, 0, TETOS_NUMERICOS.recursoEspecial);
       // ativo manual sem o item: mantém o máx. manual (planilha,
       // "Corações do Jiongu 0").
     }
@@ -632,7 +913,7 @@ export class ShinobiData extends BaseActorData {
     // no Actor (documents.mjs, validarHijutsu) — aqui só o conflito
     // entre os dois campos de identidade.
     const cla = claNome;
-    const hij = (this.identidade?.hijutsu ?? "").trim();
+    const hij = itensAtor.find((i) => i.type === "hijutsu")?.name ?? "";
     const hijutsuRegra = {
       cla, hijutsu: hij,
       estado: (claId || cla) && hij ? "conflito" : "ok",
@@ -663,13 +944,16 @@ export class ShinobiData extends BaseActorData {
     if (yamataNivel > 0) fontesDureza.push({ nome: "Yamata no Jutsu", valor: yamataNivel >= 2 ? 2 : 1 });
     const durezaCorpo = {
       valor: fontesDureza.reduce((m, f) => Math.max(m, f.valor), 0),
-      fontes: fontesDureza
+      // Onda 103: fonte 0 (Resiliência Vig<4) não polui o breakdown.
+      fontes: fontesDureza.filter((f) => f.valor > 0)
     };
-    // Chakra 0 = exausto até recuperar ≥ 1 (LB p. 259–260).
-    const exaustoChakraZero = (this.recursos.chakra.value ?? 0) <= 0;
+    // Chakra 0 = exausto até recuperar ≥ 1 (LB p. 259–260). Sem
+    // chakra próprio (max 0: marionete/desenho) não é exaustão.
+    const exaustoChakraZero = this.recursos.chakra.max > 0
+      && inteiro(this.recursos.chakra.value, -99, TETOS_NUMERICOS.recurso) <= 0;
 
     // Resumo derivado — lido pela ficha e pelo HUD, nunca editado no form.
-    const vit = this.recursos.vitalidade.value ?? 0;
+    const vit = inteiro(this.recursos.vitalidade.value, -99, TETOS_NUMERICOS.recurso);
     // v2.18.0 — Hachimon Tonkou ativo (LB p. 202–207): o bônus de Agi
     // vale para o deslocamento (Acelerado dobra a Agi para o
     // deslocamento; Super Acelerado também) e o Acelerado dá +2 na
@@ -690,12 +974,11 @@ export class ShinobiData extends BaseActorData {
     const itemBaikaNinpou = itensAtor.find((i) => (i.type === "jutsu" || i.type === "hijutsu")
       && ((i.system?.efeitoRestritoId ?? "") === "baikaNinpou"
         || (!(i.system?.efeitoRestritoId ?? "") && normNome(i.name) === "baika ninpou")));
-    const nivelBaikaNinpou = itemBaikaNinpou?.system?.nivel ?? itemBaikaNinpou?.system?.nivelComprado ?? 0;
+    const nivelBaikaNinpou = inteiro(itemBaikaNinpou?.system?.nivel
+      ?? itemBaikaNinpou?.system?.nivelComprado, 0, 10);
     const agiBase = (modoChouAtivo && !baikaAtivo) ? 2 * nivelBaikaNinpou : at("agi");
-    const statusesAcelerado = new Set([...(this.parent?.effects ?? [])]
-      .filter((e) => condicaoVigente(e)).flatMap((e) => [...(e.statuses ?? [])]));
-    const condicaoAcelerado = statusesAcelerado.has("sns-acelerado")
-      || statusesAcelerado.has("sns-superAcelerado");
+    const condicaoAcelerado = statusesCondicao.has("sns-acelerado")
+      || statusesCondicao.has("sns-superAcelerado");
     // LB p. 205: condição sozinha também dobra a Agi do deslocamento.
     const agiDeslocamento = (portaoAberto || condicaoAcelerado)
       ? (agiBase + (portaoAberto?.agi ?? 0)) * 2 : agiBase;
@@ -705,8 +988,6 @@ export class ShinobiData extends BaseActorData {
     // antes só o modo Hachimon somava e o toggle manual não fazia
     // nada no número. max() com o Hachimon: ele já marca a condição,
     // somar dobraria. Surdo −3 idem (condição promete, número cumpre).
-    const statusesCondicao = new Set([...(this.parent?.effects ?? [])]
-      .filter((e) => condicaoVigente(e)).flatMap((e) => [...(e.statuses ?? [])]));
     const bonusIniciativaCondicao = statusesCondicao.has("sns-superAcelerado") ? 4
       : statusesCondicao.has("sns-acelerado") ? 2 : 0;
     const bonusIniciativaAcelerado = Math.max(bonusIniciativaHachimon, bonusIniciativaCondicao);
@@ -721,11 +1002,14 @@ export class ShinobiData extends BaseActorData {
     // número exibido não mudava): sem armadura/armadura leve
     // dobra a Agilidade; acelerado/super acelerado +10 m em vez
     // disso; armadura pesada vestida anula.
-    const armaduraVestida = itensAtor.find((i) => i.type === "equipamento" && i.system?.vestida
-      && ((i.system?.tipo ?? "").toLowerCase() === "armadura" || (i.system?.categoria ?? "").toLowerCase().startsWith("armadura"))) ?? null;
+    const armadurasVestidas = itensAtor.filter((i) => i?.type === "equipamento" && ligado(i.system?.vestida)
+      && ((typeof i.system?.tipo === "string" && i.system.tipo.toLowerCase() === "armadura")
+        || (typeof i.system?.categoria === "string" && i.system.categoria.toLowerCase().startsWith("armadura"))));
     // v3.59.0 (Onda 50): id manda via ehArmaduraPesada — categoria-
     // texto "pesada" não vence id de armadura leve (LB p. 135–136).
-    const armaduraPesada = !!armaduraVestida && ehArmaduraPesada(armaduraVestida);
+    // Onda 103: QUALQUER pesada vestida anula o Velocista — a leve
+    // primeira na lista não escondia a pesada segunda.
+    const armaduraPesada = armadurasVestidas.some((i) => ehArmaduraPesada(i));
     const deslocamentoBase = deslocamentoComVelocista({
       agi: temAptidaoId(itensAtor, "velocista") && condicaoAcelerado && !portaoAberto
         ? agiBase : agiDeslocamento,
@@ -764,6 +1048,10 @@ export class ShinobiData extends BaseActorData {
       },
       pontosSociaisTotais,
       testesSociais,
+      // Onda 103: as 11 ações Yin/Yang eram calculadas e descartadas
+      // — ficha/HUD leem derivados.acoesSociais e mostravam 0.
+      acoesSociais,
+      condicoesDeslocamento: [...statusesCondicao],
       alcanceCC,
       // v2.22.0 — Regra de tamanho (LB p. 271–272): tamanho base da
       // ficha, tamanho efetivo (com transformações) e os ajustes da
@@ -807,8 +1095,8 @@ export class ShinobiData extends BaseActorData {
     // Vitalidade = 2 × Mecanismos; só pode ser atacado diretamente se
     // a marionete acoplada chegar a 0 de absorção ou estiver indefesa.
     this.derivados.receptaculo = {
-      vitalidadeMax: (this.kugutsu?.receptaculo?.completa ?? false) ? 2 * (this.pericias?.mecanismos?.valor ?? 0) : 0,
-      ativa: (this.kugutsu?.receptaculo?.parcial ?? false) || (this.kugutsu?.receptaculo?.completa ?? false)
+      vitalidadeMax: ligado(this.kugutsu?.receptaculo?.completa) ? 2 * (this.pericias?.mecanismos?.valor ?? 0) : 0,
+      ativa: ligado(this.kugutsu?.receptaculo?.parcial) || ligado(this.kugutsu?.receptaculo?.completa)
     };
   }
 }
@@ -828,6 +1116,13 @@ export class NpcData extends ShinobiData {
       estilo: new fields.StringField({ required: true, blank: true, initial: "" })
     });
     return schema;
+  }
+
+  prepareDerivedData() {
+    super.prepareDerivedData();
+    // Onda 235 — container da subclasse idem super (Map/Set/Date
+    // não fica no dado com os campos inacessíveis).
+    if (this.pdm !== undefined && !objetoCru(this.pdm)) this.pdm = {};
   }
 }
 
@@ -874,16 +1169,24 @@ export class InvocacaoData extends ShinobiData {
 
   prepareDerivedData() {
     super.prepareDerivedData();
-    const nc = this.nivel ?? 4;
+    // Onda 235 — container da subclasse idem super.
+    if (this.kuchiyose !== undefined && !objetoCru(this.kuchiyose))
+      this.kuchiyose = {};
+    // Onda 103: mesmo NC saneado do super (maxAtributo = ncInteiro).
+    const nc = Math.min(TETOS_NUMERICOS.nivelCampanha,
+      Math.max(1, maxAtributo(this.nivel ?? 4)));
     const especie = especiePorId(this.kuchiyose?.especie ?? "");
     // Vitalidade pela metade (LB p. 226–227); desenhos: fixa 1 (H2 p. 27–28).
     // v2.22.0 — Regra de tamanho (LB p. 272): o bônus de Vigor do
     // tamanho PERMANENTE da invocação vale para a Vitalidade (o livro
     // cita a Kuchiyose como o exemplo de aumento permanente).
-    const vigEfetivoInvocacao = (this.atributos?.vig?.valor ?? 0) + (this.derivados.tamanho?.forcaVigorPermanente ?? 0);
+    const vigEfetivoInvocacao = inteiroCru(this.atributos?.vig?.valor, 0, TETOS_NUMERICOS.atributo)
+      + (this.derivados.tamanho?.forcaVigorPermanente ?? 0);
     this.recursos.vitalidade.max = vitalidadeMaximaInvocacao(vigEfetivoInvocacao, nc, especie);
     // Sem chakra (desenhos — H2 p. 27–28): o máximo vira 0.
     if (especie?.semChakra) this.recursos.chakra.max = 0;
+    this.derivados.exaustoChakraZero = this.recursos.chakra.max > 0
+      && inteiroCru(this.recursos.chakra.value, -99, TETOS_NUMERICOS.recurso) <= 0;
     // Pontos de poder: 1 a cada 2 NC completos (LB p. 226). Perícias e
     // sociais não usam pontos na invocação (LB p. 226; planilha).
     // ATENÇÃO: pontosPorNC() devolve a linha COMPARTILHADA da tabela
@@ -899,6 +1202,9 @@ export class InvocacaoData extends ShinobiData {
     this.derivados.pontosSociaisTotais = 0;
     this.derivados.pontosRestantes.pericias = 0;
     this.derivados.pontosRestantes.sociais = 0;
+    // Onda 124: breakdown acompanha o total 0 (gastos do super vazavam).
+    this.derivados.pontosGastos.pericias = 0;
+    this.derivados.pontosGastos.sociais = 0;
     // v3.17.0 — NC<4: sem pontos nem aptidões (LB p. 225–226); a
     // tabela do NC 4 não vaza para a criatura que não distribui.
     this.derivados.invocacaoSemPontos = nc < 4;
@@ -906,6 +1212,7 @@ export class InvocacaoData extends ShinobiData {
       this.derivados.pontosTotais = { ...this.derivados.pontosTotais,
         atributos: 0, pericias: 0, poderes: 0, atributoMinimo: 0 };
       this.derivados.pontosRestantes = { atributos: 0, pericias: 0, sociais: 0 };
+      this.derivados.pontosGastos = { atributos: 0, pericias: 0, sociais: 0 };
       this.derivados.atributoMinimo = 0;
     }
     // Perícias da espécie valem o nível do atributo (e Outro manual);
@@ -915,10 +1222,12 @@ export class InvocacaoData extends ShinobiData {
     for (const p of PERICIAS) {
       const per = this.pericias?.[p.id];
       if (!per) continue;
-      const attrVal = this.atributos?.[p.atributo]?.valor ?? 0;
+      const attrVal = inteiroCru(this.atributos?.[p.atributo]?.valor, 0, TETOS_NUMERICOS.atributo);
       // v2.22.0 — O loop do `super` já somou o modificador de
       // Furtividade do tamanho; aqui ele seria zerado — reaplicar.
-      per.valor = listaEspecie.has(p.id) ? attrVal + (per.outro ?? 0) + (p.id === "furtividade" ? (this.derivados.tamanho?.ajustes?.furtividade ?? 0) : 0) : 0;
+      per.valor = listaEspecie.has(p.id) ? attrVal
+        + inteiroCru(per.outro, -9, 9, 0)
+        + (p.id === "furtividade" ? (this.derivados.tamanho?.ajustes?.furtividade ?? 0) : 0) : 0;
       // v2.41.0 bloco 3 — Perito da invocação (espécies listam
       // Perito entre as aptidões possíveis): o +2 vale na precisão
       // da perícia da espécie; fora da espécie a perícia é 0 e o
@@ -931,11 +1240,16 @@ export class InvocacaoData extends ShinobiData {
     this.derivados.iniciativaBonus += (this.pericias?.prontidao?.valor ?? 0)
       - (this.derivados.iniciativaProntidaoUsada ?? 0);
     this.derivados.iniciativaProntidaoUsada = this.pericias?.prontidao?.valor ?? 0;
+    // Onda 103: breakdown acompanha o total (composição stale).
+    if (this.derivados.iniciativaComposicao)
+      this.derivados.iniciativaComposicao.prontidao = this.pericias?.prontidao?.valor ?? 0;
+    zerarBreakdownSemSociais(this);
     // Dano corpo-a-corpo da invocação (LB p. 227) e validação de tamanho.
     // v2.22.0 — O dano usa a Força efetiva (com o bônus permanente de
     // tamanho); o bônus de Força do tamanho vale para o dano (o livro
     // exclui explicitamente só o CC, LB p. 251).
-    const forEfetivoInvocacao = (this.atributos?.for?.valor ?? 0) + (this.derivados.tamanho?.forcaVigorPermanente ?? 0);
+    const forEfetivoInvocacao = inteiroCru(this.atributos?.for?.valor, 0, TETOS_NUMERICOS.atributo)
+      + (this.derivados.tamanho?.forcaVigorPermanente ?? 0);
     this.derivados.danoCorpoACorpo = danoCorpoACorpoInvocacao(forEfetivoInvocacao, false);
     this.derivados.especie = especie;
     this.derivados.validacaoTamanho = validarTamanhoInvocacao(nc, this.tamanho ?? "Médio", especie);
@@ -944,7 +1258,7 @@ export class InvocacaoData extends ShinobiData {
     // de combate +10 m); levantar voo/mover no ar conta como
     // deslocamento; em combate, recebe a condição "alada". Só vale
     // para espécies com a perícia Voo na lista.
-    const agi = this.atributos?.agi?.valor ?? 0;
+    const agi = inteiroCru(this.atributos?.agi?.valor, 0, TETOS_NUMERICOS.atributo);
     this.derivados.voo = (especie?.periciasExtras ?? []).includes("Voo")
       ? { altura: agi, foraCombate: agi + 10 }
       : null;
@@ -982,29 +1296,29 @@ export class MarioneteData extends ShinobiData {
       marionetistaId: new fields.StringField({ required: true, blank: true, initial: "" }),
       marionetistaNome: new fields.StringField({ required: true, blank: true, initial: "" }),
       /** Tamanho (H2 p. 89–91): Pequena, Média ou Grande. */
-      tamanho: new fields.StringField({ required: true, initial: "Média" }),
+      tamanho: new fields.StringField({ required: true, blank: false, initial: "Média", choices: TAMANHOS_MARIONETE }),
       /** Valores do marionetista na criação (H2 p. 85–91). */
-      mecanismos: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-      prestidigitacao: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-      espirito: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+      mecanismos: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.atributo }),
+      prestidigitacao: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.atributo }),
+      espirito: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.atributo }),
       /** Absorção atual (máx. derivado = 5 × Mecanismos ± ajuste). */
-      absorcaoAtual: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+      absorcaoAtual: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recurso }),
       /** Fios de chakra conectados (ação parcial + 1 chakra — H2 p. 85). */
       conectada: new fields.BooleanField({ required: true, initial: false }),
       /** Conjunto das 100 marionetes do Akahigi (H2 p. 97–98). */
       conjuntoAkahigi: new fields.BooleanField({ required: true, initial: false }),
       /** Dispositivos instalados: [{id, slot, cargas, robusto}]. */
-      dispositivos: new fields.ArrayField(new fields.ObjectField()),
+      dispositivos: new fields.ArrayField(campoDispositivo(), { required: true, initial: [] }),
       /** Parâmetros da planilha, aba KUGUTSU. */
       parametros: new fields.SchemaField({
-        compartimentos: new fields.NumberField({ required: true, integer: true, initial: 3, min: 0 }),
-        armazem: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
+        compartimentos: new fields.NumberField({ required: true, integer: true, initial: 3, min: 0, max: TETOS_NUMERICOS.compartimentos }),
+        armazem: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.compartimentos }),
         armadura: new fields.BooleanField({ required: true, initial: false }),
-        durezaEscudoChakra: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-        difFacasOcultas: new fields.NumberField({ required: true, integer: true, initial: 9, min: 0 }),
-        coneLancaChamas: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 }),
-        durezaParede: new fields.NumberField({ required: true, integer: true, initial: 2, min: 0 }),
-        difEstrangular: new fields.NumberField({ required: true, integer: true, initial: 8, min: 0 }),
+        durezaEscudoChakra: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.atributo }),
+        difFacasOcultas: new fields.NumberField({ required: true, integer: true, initial: 9, min: 0, max: TETOS_NUMERICOS.atributo }),
+        coneLancaChamas: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.atributo }),
+        durezaParede: new fields.NumberField({ required: true, integer: true, initial: 2, min: 0, max: TETOS_NUMERICOS.atributo }),
+        difEstrangular: new fields.NumberField({ required: true, integer: true, initial: 8, min: 0, max: TETOS_NUMERICOS.atributo }),
         aptidoes: new fields.StringField({ required: true, blank: true, initial: "" }),
         aptArmada: new fields.StringField({ required: true, blank: true, initial: "" })
       }),
@@ -1016,21 +1330,49 @@ export class MarioneteData extends ShinobiData {
 
   prepareDerivedData() {
     super.prepareDerivedData();
+    // Onda 235 — container da subclasse idem super: marionete/
+    // parametros Map/Set/Date viram {} e dispositivos Map vira []
+    // (Set preserva as entradas como array, onda 170).
+    if (this.marionete !== undefined) {
+      this.marionete = editavel(this.marionete,
+        ["parametros", "dispositivos"]) ?? {};
+      if (this.marionete.parametros !== undefined
+        && !objetoCru(this.marionete.parametros))
+        this.marionete.parametros = {};
+      const dispositivos = this.marionete.dispositivos;
+      if (dispositivos !== undefined && !Array.isArray(dispositivos))
+        this.marionete.dispositivos =
+          dispositivos instanceof Set ? [...dispositivos] : [];
+    }
     const m = this.marionete ?? {};
-    const mec = m.mecanismos ?? 0;
-    const pres = m.prestidigitacao ?? 0;
-    const esp = m.espirito ?? 0;
-    const temArmadura = (m.dispositivos ?? []).some((d) => d.id === "armadura") || (m.parametros?.armadura ?? false);
-    const conjunto = m.conjuntoAkahigi ?? false;
+    const inteiroM = (v) => inteiroCru(v, 0, TETOS_NUMERICOS.atributo);
+    const mec = inteiroM(m.mecanismos);
+    const pres = inteiroM(m.prestidigitacao);
+    const esp = inteiroM(m.espirito);
+    // Onda 170: Set de dispositivos (macro/import) não some — a
+    // validação já aceitava iterável; id com espaço casa como lá
+    // (textoTrim), senão validava armadura sem ligar a dureza.
+    const dispositivos = Array.isArray(m.dispositivos)
+      || m.dispositivos instanceof Set ? [...m.dispositivos] : [];
+    const idDispositivo = (d) => (typeof d?.id === "string" ? d.id.trim() : "");
+    // Onda 124: "false" (string) não é armadura nem conjunto.
+    const temArmadura = dispositivos.some((d) => idDispositivo(d) === "armadura")
+      || m.parametros?.armadura === true || m.parametros?.armadura === "true";
+    const conjunto = m.conjuntoAkahigi === true || m.conjuntoAkahigi === "true";
     // A marionete não tem Vitalidade nem Chakra próprios (H2 p. 89).
     this.recursos.vitalidade.max = 0;
     this.recursos.chakra.max = 0;
+    this.derivados.exaustoChakraZero = false;
     // Pontos: a marionete não distribui pontos (H2 p. 90).
-    this.derivados.pontosTotais = { ...this.derivados.pontosTotais, atributos: 0, pericias: 0, poderes: 0, sociais: 0 };
+    this.derivados.pontosTotais = { ...this.derivados.pontosTotais, atributos: 0, pericias: 0, poderes: 0, sociais: 0, atributoMinimo: 0 };
     this.derivados.pontosSociaisTotais = 0;
     this.derivados.pontosRestantes.atributos = 0;
     this.derivados.pontosRestantes.pericias = 0;
     this.derivados.pontosRestantes.sociais = 0;
+    // Onda 103: breakdown zerado por inteiro (gastos/mínimo do super
+    // vazavam p/ uma ficha que não distribui pontos).
+    this.derivados.pontosGastos = { atributos: 0, pericias: 0, sociais: 0 };
+    this.derivados.atributoMinimo = 0;
     // Perícias da marionete: 0 — os testes usam a Prestidigitação
     // do marionetista (H2 p. 86). O Perito dela não cria precisão
     // própria (v2.41.0 bloco 3).
@@ -1041,15 +1383,24 @@ export class MarioneteData extends ShinobiData {
       per.peritoBonus = 0;
       per.precisao = 0;
     }
-    const absorcaoMax = absorcaoMarionete(mec, m.tamanho ?? "Média", conjunto);
-    const armazem = (m.dispositivos ?? []).some((d) => d.id === "armazem");
+    zerarBreakdownSemSociais(this);
+    // Onda 145: tamanho canônico único (Pequena/Média/Grande) p/
+    // absorção, armazém, validação e tabela — "pequena"/"Enorme"
+    // divergiam entre baseNome e os demais derivados.
+    const tamIdBruto = tamanhoIdPorNome(m.tamanho ?? "Média");
+    const tamIdMarionete = ["pequeno", "medio", "grande"].includes(tamIdBruto)
+      ? tamIdBruto : "medio";
+    const tamanhoMarionete = tamIdMarionete === "pequeno" ? "Pequena"
+      : tamIdMarionete === "grande" ? "Grande" : "Média";
+    const absorcaoMax = absorcaoMarionete(mec, tamanhoMarionete, conjunto);
+    const armazem = dispositivos.some((d) => idDispositivo(d) === "armazem");
     // v2.22.0 — O tamanho da marionete (Pequena/Média/Grande, H2
     // p. 89) afeta os mesmos valores da tabela (LB p. 272): alcance CC
     // e deslocamento (o resto — Força/Vigor, Furtividade, Intimidar —
     // vive em `derivados.tamanho.ajustes`). O `super` usou
     // system.tamanho (sempre "Médio" na marionete); o tamanho efetivo
     // aqui é o da marionete.
-    const tamMarionete = tamanhoPorId(tamanhoIdPorNome(m.tamanho ?? "Média") ?? "medio") ?? tamanhoPorId("medio");
+    const tamMarionete = tamanhoPorId(tamIdMarionete) ?? tamanhoPorId("medio");
     this.derivados.tamanho = {
       baseId: tamMarionete.id, baseNome: tamMarionete.nome,
       efetivoId: tamMarionete.id, efetivoNome: tamMarionete.nome,
@@ -1060,32 +1411,46 @@ export class MarioneteData extends ShinobiData {
     };
     this.derivados.alcanceCC = tamMarionete.alcanceCC ?? 1;
     const deslocamentoMarioneteTamanho = Math.max(1, deslocamentoMarionete(pres) + (tamMarionete.deslocamento ?? 0));
+    const absorcaoAtualCrua = inteiroCru(m.absorcaoAtual, 0, TETOS_NUMERICOS.recurso);
+    // Onda 170: dureza dela também no derivado geral — o dano lê
+    // derivados.durezaCorpo.valor (durezaCorpoEfetiva) e lia 0,
+    // ignorando a dureza 1/2/3 da marionete (H2 p. 89, 92).
+    const durezaMarionete = durezaCorpoMarionete(temArmadura, mec);
+    this.derivados.durezaCorpo = { valor: durezaMarionete,
+      fontes: [{ nome: "Marionete", valor: durezaMarionete }] };
     this.derivados.marionete = {
       absorcaoMax,
-      absorcaoAtual: Math.min(m.absorcaoAtual ?? 0, absorcaoMax),
-      inutilizavel: (m.absorcaoAtual ?? 0) <= 0,
-      durezaCorpo: durezaCorpoMarionete(temArmadura, mec),
+      absorcaoAtual: Math.min(absorcaoAtualCrua, absorcaoMax),
+      inutilizavel: absorcaoAtualCrua <= 0,
+      durezaCorpo: durezaMarionete,
       alcanceControle: alcanceControleKugutsu(esp, temArmadura),
       alcanceAtaque: alcanceAtaqueDistanciaKugutsu(esp),
       deslocamento: deslocamentoMarioneteTamanho,
       alcanceCC: tamMarionete.alcanceCC ?? 1,
       danoBase: danoBaseMarionete(mec, 0),
       temArmadura,
-      compartimentosArmazem: armazem ? ((m.tamanho ?? "Média") === "Pequena" ? 3 : (m.tamanho ?? "Média") === "Grande" ? 9 : 6) : 0,
+      compartimentosArmazem: armazem ? (tamanhoMarionete === "Pequena" ? 3 : tamanhoMarionete === "Grande" ? 9 : 6) : 0,
       durezaEscudoChakra: mec,
       durezaParede: 2 + mec,
       difFacasOcultas: 9 + mec,
       difEstrangular: 8 + mec,
       coneLancaChamas: mec,
-      validacaoDispositivos: validarDispositivosMarionete(m.tamanho ?? "Média", m.dispositivos ?? [])
+      validacaoDispositivos: validarDispositivosMarionete(tamanhoMarionete, dispositivos)
     };
     // v2.22.0 — O deslocamento da ficha (resumo de Combate) é o da
     // marionete, com o modificador de tamanho (LB p. 272).
-    this.derivados.deslocamento = deslocamentoMarioneteTamanho;
+    // Onda 103: Lento/Impedido valem p/ ela também (a nota do super
+    // ficava stale sobre o número sobrescrito).
+    const deslocCond = deslocamentoComCondicoes(deslocamentoMarioneteTamanho,
+      this.derivados.condicoesDeslocamento ?? []);
+    this.derivados.deslocamento = deslocCond.valor;
+    this.derivados.deslocamentoNota = deslocCond.nota;
     // v2.63.2 — perícias zeradas acima: iniciativa sem Prontidão
     // fantasma (marionete mostrava Prontidão 0 e iniciativa +3).
     this.derivados.iniciativaBonus += (this.pericias?.prontidao?.valor ?? 0)
       - (this.derivados.iniciativaProntidaoUsada ?? 0);
     this.derivados.iniciativaProntidaoUsada = this.pericias?.prontidao?.valor ?? 0;
+    if (this.derivados.iniciativaComposicao)
+      this.derivados.iniciativaComposicao.prontidao = this.pericias?.prontidao?.valor ?? 0;
   }
 }
