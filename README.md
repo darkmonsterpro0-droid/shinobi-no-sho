@@ -1,5 +1,2013 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.76.0 — Ondas 1–67 (publicado)
+
+- **Assistidos lote 57**: contas fechadas novas no motor (leitura) —
+  plano Venefício GAS p. 73–76: pré Químico, reconhecer padrão/
+  parcial −3/laboratório 2 dados, fabricar 10min/15 doses/Dif da
+  categoria/adverso +4, antídoto parcial/1 rodada/fatigado,
+  contágio ingestão 10min/inalação 4 turnos/toque 3 turnos/
+  corrente sanguínea Grau 3+, resistência Vigor Dif base+½Ven/
+  3 sucessos (não cat. 7), bomba só inalação, arma 1 dose/1min/
+  1 mês, tabela cat. 0–6+Especial e mistura sem efeito/maior
+  categoria vence. Dose/veneno específico segue item da mesa;
+  executor segue como está; fechado segue 342/642; restritos
+  sem modificador 3.
+- **Mecânica/bug**: `_normArmaHud` removia qualquer parêntese
+  ("Katana (falsa)" virava katana) — agora só sufixo legado
+  (par)/(D)/medida.
+- **Design/a11y/responsivo**: nome do chip de combate da ficha
+  com largura fixa cortava texto longo — agora quebra. Abas
+  intactas (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3760-onda67.mjs`. Pacote `release-v3760/`
+  (downloads na tag v3.76.0).
+
+## v3.75.0 — Onda 66 lote 56 (local, não publicado)
+
+- **Assistidos lote 56**: contas fechadas novas no motor (leitura) —
+  plano Poderes das Bijuus GAS p. 100–107: base não-Jinchuuriki
+  pré Esp 4/Genialidade/Especiais Aoi 2 demais 1, Aoi Katon sem
+  desvantagem Suiton/Domínio do Fogo Nv5 e Nekozume dano arma
+  4→2/5→3/6→4 +½Esp, Sanbi Sangoshō Dif 9+2Nv/corais Abs 1
+  dureza 2Nv/Nv6 impedido/Nv10 indefeso e Espelho custo mín. 3,
+  Yonbi alcance 15+3Esp/tamanho 2Esp/+2 dano/Manto queimadura/
+  indireto Dif−2/Vulcão 6×10m, Gobi Ebulição Dif 8+2nv/dano
+  2nv/Aceleração +3 Agi Nv8/Força-Vapor +4–+8, Rokubi bolhas
+  +1/+1/Tinta alvos 1/2 níveis/Sufocante/Flutuante 10+nivel.
+  Executor segue como está; fechado segue 342/642; restritos
+  sem modificador 3.
+- **Mecânica/bug**: `armaTabelaDoItem` aceitava prefixo de slug
+  ("sns.arma.katana-falsa" virava katana) — agora só sufixo
+  legado (par)/(d)/medida.
+- **Design/a11y/responsivo**: mini da lista de habilidades com
+  `nowrap` cortava texto longo — agora quebra. Abas intactas
+  (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3750-onda66.mjs`. Pacote `release-v3750/`
+  (downloads na futura tag v3.75.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.75.0.
+
+## v3.74.0 — Onda 65 lote 55 (local, não publicado)
+
+- **Assistidos lote 55**: contas fechadas novas no motor (leitura) —
+  plano Armas Especiais H2 Bastão de Yagura (Espelho D'água
+  movimento se já possui, Reposicionar 1m/Vigor Dif 2+CC, Suiton
+  sem selos +1/+1/+1) e Tesouros dos Seis Caminhos (proficiência
+  1 compra, consumo 10% não acumulável, sem pré chakra zerado),
+  Bashousen 5 elementos/sem selos/Potencializar, Koukinjou
+  Kotodama Defesa 9/Absorção 5+2Vig 1×cena, Shichiseiken 1d8
+  25%/Ocultismo Dif 23/dobra +2/−2 Defesa, Benihisago alcance
+  5+Esp/Dif 9+Esp/concentração e Kohaku plot do Narrador
+  (H2 p. 136–140) e plano Rashoumon Nv1–3 alcance 5+atr, parede
+  ½atr, dureza atr/+2/+3 não acumula, custo ½atr, LM +2, até
+  1/3/5 portões c/ dureza dividida (H2 p. 140–142). Executor
+  segue como está; fechado segue 342/642; restritos sem
+  modificador 3.
+- **Mecânica/bug**: `armaTabelaPorNome` removia qualquer
+  parêntese em qualquer posição ("Kunai (falsa)" virava Kunai)
+  — agora só sufixo legado (par)/(D)/medida.
+- **Design/a11y/responsivo**: mini da ficha principal com
+  `nowrap`/altura fixa cortava texto longo — agora quebra.
+  Abas intactas (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3740-onda65.mjs`. Pacote `release-v3740/`
+  (downloads na futura tag v3.74.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.74.0.
+
+## v3.73.0 — Onda 64 lote 54 (local, não publicado)
+
+- **Assistidos lote 54**: contas fechadas novas no motor (leitura) —
+  plano Tessenjutsu Mestre dos Leques (recebe Usar Arma Marcial/
+  Especialista/Maestria sem pré, Amortecer Queda livre/1, Refletor/
+  Voador Fuuton 4), Brisa de Navalha Lâmina de Vento 7 dano 3,
+  lâminas Esp/2 baixo custo Esp/2 cima e Capacidade dos Ventos
+  meta-aptidões parcial/Leque Afiado +4→+5/Maximizar sem
+  Potencializar parcial (H2 p. 130–132) e plano Zetsu Seitai
+  Anatomia Nv1–3 (imune sangramento, devorar teto 150%,
+  transmitir Esp/2, transplante só PdM), Clone/Reserva 3 Vit+5,
+  Elementos Irrestritos grátis 1 nos 5/Canhão nível Mokuton,
+  Efeméróptero Nv5 50m/Esp e Chuva de Esporos Nv7 drena metade
+  do nível/progressão 1-3-8-10/Nv10 (H2 p. 132–135). Executor
+  segue como está; fechado segue 342/642; restritos sem
+  modificador 3.
+- **Mecânica/bug**: `ehArmaDupla` aceitava "(d)" em qualquer
+  posição do nome legado — agora só como sufixo.
+- **Design/a11y/responsivo**: estado social da ficha e rótulo de
+  modificador do chat com `nowrap` cortavam texto longo — agora
+  quebram. Abas intactas (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3730-onda64.mjs`. Pacote `release-v3730/`
+  (downloads na futura tag v3.73.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.73.0.
+
+## v3.72.0 — Onda 63 lote 53 (local, não publicado)
+
+- **Assistidos lote 53**: contas fechadas novas no motor (leitura) —
+  plano Shouton alcance 10+2Esp/+2 dureza/+1 Dif/vantagem
+  Doton-Fuuton-Suiton + aptidões Barreira Regenerativa/
+  Cristalização/Cristal Guiado/Congelamento (remissão H1 Yuki
+  p. 18) e exclusivos Esfera Nv4/Prisão Nv6–9/Prisma Nv7/
+  Aprimorar Nv8/Labirinto Nv10/clone Vit 1/5, custos não consta
+  onde o livro silencia (H2 p. 123–127) e plano Souma no Jutsu
+  parasita −2/Combate Conjunto ½For+½For/Anatomia Gêmea, Nv2
+  Vida Partilhada grau+1 divide/Combo +2 Dif +3 dano, Nv3
+  Ataque Oculto/Destruição Dif 9+VigorParasita 1×/cena e
+  Regeneração Gêmea hibernação 2h (H2 p. 127–130). Executor
+  segue como está; fechado segue 342/642; restritos sem
+  modificador 3.
+- **Mecânica/bug**: sufixo legado de escolha aceitava nome colado
+  sem separador ("PeritoFurtividade" resolvia a perícia) — agora
+  exige separador nos dois resolvedores de escolha.
+- **Design/a11y/responsivo**: marca de aptidão e rótulo mini de
+  perícia da ficha com `nowrap` cortavam texto longo — agora
+  quebram. Abas intactas (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3720-onda63.mjs`. Pacote `release-v3720/`
+  (downloads na futura tag v3.72.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.72.0.
+
+## v3.71.0 — Onda 62 lote 52 (local, não publicado)
+
+- **Assistidos lote 52**: contas fechadas novas no motor (leitura) —
+  plano Rinbo: Hengoku pré Rinnegan/Gedou/Clone Verdadeiro/Esp 20/
+  Ocultismo 20, perde Reanimação, sombra máx 2m (Nv2 até 4 a 5m),
+  Desprevenidos/camuflagem total 50%, fuga reação auto/inerte
+  3 turnos, criar 1×/cena, custo não consta (H2 p. 119–120) e
+  plano Shakuton alcance 10+2Esp/+2 dano/fraqueza Suiton +
+  Mumificar Vigor Dif padrão−2/Sangramento e Kajousatsu
+  Nv3/6/9 esferas/concentração/defensiva (H2 p. 120–123).
+  Executor segue como está; fechado segue 342/642; restritos sem
+  modificador 3.
+- **Mecânica/bug**: `grupoAcaoDeTexto` aceitava prefixo qualquer
+  ("Padrãozinho" virava padrão) — agora palavra inteira com sufixo
+  do catálogo ("Padrão (…)", "Parcial / …" preservados).
+- **Design/a11y/responsivo**: summary de origem/contexto do poder
+  no HUD com `nowrap`+ellipsis cortava texto longo — agora
+  quebra. Abas intactas (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3710-onda62.mjs`. Pacote `release-v3710/`
+  (downloads na futura tag v3.71.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.71.0.
+
+## v3.70.0 — Onda 61 lote 51 (local, não publicado)
+
+- **Assistidos lote 51**: contas fechadas novas no motor (leitura) —
+  plano Nan no Kaizou compra até 2/Tensai sem clã, Extração
+  Esp/4 turno (evoluída Esp/3)/extra metade do total 24h/Juinjutsu
+  +20 e Manipulação contorcionista +1/−1, Vigor Dif 4+CC, chaves
+  For 12 (H2 p. 113–115) e plano Ranton alcance 15+3Esp/+1 dano/
+  gesto das duas mãos + exclusivos Feixe de Luz Nv5, Nuvem
+  Tempestuosa Nv6/8/10, Circo de Laser Nv7/9, Estroboscópico
+  (H2 p. 115–118). Executor segue como está; fechado segue
+  342/642; restritos sem modificador 3.
+- **Mecânica/bug**: `preRequisitoEfeitoAtendido` aceitava prefixo
+  "maestria" qualquer ("Maestria Falsa" cumpria) — agora nome
+  inteiro com sufixo do catálogo ("Maestria (Fuuton…)" preservado).
+- **Design/a11y/responsivo**: subtítulo e nome da carta do
+  fichário com `nowrap` de especificidade maior cortavam texto
+  longo — agora quebram. Abas intactas (Nome +/Nome −), sem
+  foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3700-onda61.mjs`. Pacote `release-v3700/`
+  (downloads na futura tag v3.70.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.70.0.
+
+## v3.69.0 — Onda 60 lote 50 (local, não publicado)
+
+- **Assistidos lote 50**: contas fechadas novas no motor (leitura) —
+  plano Youton alcance 15+3Esp/+1 dano/desvantagem Suiton +
+  exclusivos Carga de Lava Nv2/7, Onda Queimante Nv3/6,
+  Petrificação Nv6/9 (H2 p. 109–111) e plano Futton alcance
+  10+2Esp/+2 dano/+1 Dif + exclusivos Sopro Concentrado Nv2/7,
+  Neblina Ácida Nv6/8/10 (H2 p. 111–113). Executor segue como
+  está; fechado segue 342/642; restritos sem modificador 3.
+- **Mecânica/bug**: `checarPreRequisito` aptidaoCategoria aceitava
+  substring ("Não Armas de Fogo") e alvo vazio — agora valor
+  inteiro (prefixo "Especialista: X" preservado).
+- **Design/a11y/responsivo**: nome de item e chip de info do HUD
+  compacto com `nowrap` cortavam texto longo — agora quebram.
+  Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3690-onda60.mjs`. Pacote `release-v3690/`
+  (downloads na futura tag v3.69.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.69.0.
+
+## v3.68.0 — Onda 59 lote 49 (local, não publicado)
+
+- **Assistidos lote 49**: contas fechadas novas no motor (leitura) —
+  plano Ilusões Avançadas Dif 9+Arte/Fascinar multi-alvo −(1+alvos)/
+  novos usos 5 chakra (H2 p. 105–106), plano Doki Int 0/controle por
+  melodia/combate −1/tripla 2×nível (H2 p. 106–107) e plano Makyo
+  verme 6m dano Kuchiyose+Arte/2 + Mei escolha Futton/Youton/
+  corrosivo 2 fixo/Dupla Linhagem (H2 p. 107–109). Executor segue
+  como está; fechado segue 342/642; restritos sem modificador 3.
+- **Mecânica/bug**: `excecaoConfrontoPorNome` aceitava substring
+  ("Não Aoi Katon"/"Não Névoa") — agora nome inicial (variantes do
+  livro preservadas; id segue mandando onde existe).
+- **Design/a11y/responsivo**: subtítulo e número de recurso do HUD
+  com `nowrap` cortavam texto longo — agora quebram. Fichário
+  intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3680-onda59.mjs`. Pacote `release-v3680/`
+  (downloads na futura tag v3.68.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.68.0.
+
+## v3.67.0 — Onda 58 lote 48 (local, não publicado)
+
+- **Assistidos lote 48**: contas fechadas novas no motor (leitura) —
+  plano Marionete Morta mantém poderes/aptidões sem sentidos/
+  alterar corpo 1/cena (H2 p. 100), plano guia rápido sacar livre/
+  conectar parcial 1 chakra/controle 10+2Esp/dano Mec/2+arma +
+  exemplos médias (H2 p. 101–102) e plano lista 20 dispositivos
+  (H2 p. 103) + Kuroi Kaminari crítico −2/+2 chakra e Mateki
+  flauta dureza 20/ilusão 10+2Arte (H2 p. 104–105). Executor segue
+  como está; fechado segue 342/642; restritos sem modificador 3.
+- **Mecânica/bug**: `criarArmaValidar` aceitava substring
+  ("Não Leque Gigante"/"Não Fuuma Shuriken") — agora nome inteiro
+  (id segue mandando).
+- **Design/a11y/responsivo**: custo e chip de atributo do HUD com
+  `nowrap` cortavam texto longo — agora quebram. Fichário intacto
+  (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3670-onda58.mjs`. Pacote `release-v3670/`
+  (downloads na futura tag v3.67.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.67.0.
+
+## v3.66.0 — Onda 57 lote 47 (local, não publicado)
+
+- **Assistidos lote 47**: contas fechadas novas no motor (leitura) —
+  plano Estrangular Dif 8+Mec/dano fixo Mec + Kurohigi Nv1–4
+  controla 1-2-3-4/age 1-1-2-3/dispositivos +0/+1/+2/+3
+  (H2 p. 96–97), plano Shirohigi 10 médias/3 aptidões grátis/
+  2 grupos + Akahigi 100/40 chakra/raio 10+2×Esp/absorção 10×Mec
+  (H2 p. 97–98) e plano Hitokugutsu parcial 2 slots/completa
+  Cirurgia Dif 26/viva Vit 2×Mec/ejetar 2× cena (H2 p. 98–100).
+  Executor segue como está; fechado segue 342/642; restritos sem
+  modificador seguem 3.
+- **Mecânica/bug**: `bonusAtirador` aceitava substring "arco"
+  ("Barco"/"Não arco") — agora arco é palavra inicial (tabela segue).
+- **Design/a11y/responsivo**: nome do HUD e summary de contexto do
+  poder com `nowrap` cortavam texto longo — agora quebram.
+  Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3660-onda57.mjs`. Pacote `release-v3660/`
+  (downloads na futura tag v3.66.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.66.0.
+
+## v3.65.0 — Onda 56 lote 46 (local, não publicado)
+
+- **Assistidos lote 46**: contas fechadas novas no motor (leitura) —
+  plano dispositivos defesa/armazenamento Armadura/Armazém 3-6-9/
+  Baú Dif 9+Mec/Dama dano Mec/Divisão/Escudo dureza Mec/Parede
+  2+Mec chakra Mec/2 (H2 p. 92–95), plano dispositivos de ataque
+  Bombas/Cabo/Cápsula/Chakra Cortante/Facas Dif 9+Mec/Jato/Kousen/
+  Lança-chamas/Membro Elástico/Projéteis (H2 p. 93–95) e plano
+  especiais Robusto +3 teto Mec+3/Maquinário 2 chakra por bônus/
+  Armada dispensa slots (H2 p. 93–95). Executor segue como está;
+  fechado segue 342/642; restritos sem modificador seguem 3.
+- **Mecânica/bug**: `danoExtraParaAtaque` aceitava substring de
+  categoria ("Não fogo"/"Não natural"/"Não especial") — agora nome
+  inteiro (nomes do livro seguem).
+- **Design/a11y/responsivo**: dt da prévia do HUD e rótulo de
+  modificador do chat com `nowrap` cortavam texto longo — agora
+  quebram. Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3650-onda56.mjs`. Pacote `release-v3650/`
+  (downloads na futura tag v3.65.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.65.0.
+
+## v3.64.0 — Onda 55 lote 45 (local, não publicado)
+
+- **Assistidos lote 45**: contas fechadas novas no motor (leitura) —
+  plano Kugutsu controle sacar livre/selar Fuuinjutsu 3-5/conectar
+  parcial 1 sustentada/alcances 10+2/Esp e 5+1/Esp (H2 p. 85–86),
+  plano combate ações transferidas/perícias via Prestidigitação/
+  CD/oportuno 1/alado metade/manobras exceto 5 (H2 p. 86–88),
+  plano possessão capacidade adicional/objeto/corpo/aliado Dif.
+  Int ≤ 4/inimigo CD −2 (H2 p. 88–89), plano linhas de chakra
+  (H2 p. 89) e plano construção peso/absorção 5×Mec/reparo 4h/
+  dano ceil(Mec/2)+arma/slots/custos 300-600-900 (H2 p. 89–92).
+  Executor segue como está; fechado segue 342/642; restritos sem
+  modificador seguem 3.
+- **Mecânica/bug**: `preRequisitoEfeitoAtendido` aceitava prefixo
+  de perícia ("M 10") e substring de escolha ("Não Leque Gigante"/
+  "Não Medicina") — agora nome inteiro (catálogo grava exato).
+- **Design/a11y/responsivo**: rótulo Nível usado e número de
+  recurso do HUD compacto com `nowrap` cortavam texto longo —
+  agora quebram. Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3640-onda55.mjs`. Pacote `release-v3640/`
+  (downloads na futura tag v3.64.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.64.0.
+
+## v3.63.0 — Onda 54 lote 44 (local, não publicado)
+
+- **Assistidos lote 44**: contas fechadas novas no motor (leitura) —
+  plano Doninha até Médio/Fuuton/foices e plano Kirikiri Mai NC 12+
+  Médio/mesmo limite/3 bônus Potencializar + 0,5 grau/1× por cena
+  (H2 p. 80–82), plano Marisco unitário/Hozuki só comum e plano
+  Magen Kijou NC 10+/Névoa Nv 5/Miragem livre/Kai não desfaz
+  (H2 p. 82–83), plano Salamandra unitária até Enorme/veneno
+  1 comp. por categoria acima de Médio NC 12+/Cat. VII NC 20,
+  plano Dokugiri cone 1m/Inteligência/5 e plano Engolimento
+  Escapar Dif 9+Força/dano fixo Venefício (H2 p. 82–85), plano
+  Tartaruga casco dureza 1/2/3 NC 12/16 não acumulável c/ Pele de
+  Pedra (H2 p. 85). Executor segue como está; fechado segue
+  342/642; restritos sem modificador seguem 3.
+- **Mecânica/bug**: `preRequisitoGuerreiro` aceitava substring da
+  categoria digitada ("Não leve" baixava p/ 8, GAS p. 27) — agora
+  categoria é nome inteiro (singular/plural).
+- **Design/a11y/responsivo**: nome do recurso e subtítulo do
+  cabeçalho da ficha com `nowrap` cortavam texto longo — agora
+  quebram. Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3630-onda54.mjs`. Pacote `release-v3630/`
+  (downloads na futura tag v3.63.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.63.0.
+
+## v3.62.0 — Onda 53 lote 43 (local, não publicado)
+
+- **Assistidos lote 43**: contas fechadas novas no motor (leitura) —
+  plano Kibaku Nendo Arte 4/chave Arte/longo 15+3/Arte/tamanho
+  2m/Arte/+2 dano/fraqueza Raiton/Bombas nível usado 30 por comp./
+  efeitos permitidos/Doton grátis 1 e plano Montaria absorção
+  8/Arte/deslocamento 10+½Arte+tam./viagem metade permanente/Nv 5
+  Enorme Voo=Arte (H2 p. 76–78), plano Mina Explosiva argila nível
+  usado/ativação 2m/Nv 6 múltiplas 15m 1 remota por rodada e plano
+  Boca de Moldagem 2×Arte+4+4/1 comp. 10 usos (H2 p. 78–80), plano
+  Nendo Bunshin 1 chakra/clone/material exceto Algemar e plano
+  Volátil nível+3/Inflamável 8 contínuo/faísca CD/técnica metade
+  (H2 p. 80). Executor segue como está; fechado segue 342/642;
+  restritos sem modificador seguem 3.
+- **Mecânica/bug**: `ehArmaduraPesada` aceitava substring da
+  categoria digitada ("Não pesada" virava pesada e anulava o
+  Velocista, LB p. 58–60, 135–136) — agora categoria manual é nome
+  inteiro ("Pesada"/"Armadura Pesada"), id segue mandando.
+- **Design/a11y/responsivo**: contagem da busca e máximo do recurso
+  da ficha com `nowrap` cortavam texto longo — agora quebram.
+  Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3620-onda53.mjs`. Pacote `release-v3620/`
+  (downloads na futura tag v3.62.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.62.0.
+
+## v3.61.0 — Onda 52 lote 42 (local, não publicado)
+
+- **Assistidos lote 42**: contas fechadas novas no motor (leitura) —
+  plano Kakuran Taijutsu For/Des 12/Acrobacia 12/Ponto Cego/finta
+  livre/anula Visão Acelerada (Nv 2 Maior+Akurobatto) e plano
+  Espadas Super-Vibrantes +0..+6/10m/crít 15/7 itens 2 comp./20-100
+  Ryos/Raiton ignora 2 dureza e plano Akurobatto padrão/custo 0/
+  até 7/3+ sem bônus exceto Dano Extra (H2 p. 69–71), plano Jinton
+  Esp 12/opções Maximizar-Elemento Natural ou Fissão-Apagar/grátis
+  1 nos três e plano Elemento Natural Terra Doton 1/+1 dano e plano
+  Apagar Presença Dif 9+Esp/50m por Rastrear (H2 p. 71–72), plano
+  Fissão movimento/12 Vit/metade/−2 Vig-For-Atletismo (H2 p. 72–73),
+  plano Redução de Peso 5/alvo/Voo Espírito/+10m/Nv 8 objetos 8 e
+  plano Adição de Peso custo não consta null/dureza 2→3/Sobrepeso
+  −3m −1 (H2 p. 73–74), plano Golem Grande dobro dureza/−3/dano
+  comum−2/custo não consta null e plano Genkai Hakuri 5+1/Esp/
+  esfera 0,5/Esp/dano nível+Esp/custo nível usado/Nv 10 meta
+  (H2 p. 74–76). Executor segue como está; fechado segue 342/642;
+  restritos sem modificador seguem 3.
+- **Mecânica/bug**: `penalidadeUsarArma` aceitava substring qualquer
+  da categoria digitada ("Kat" cobria Katana, LB p. 263) — agora
+  id/nome inteiro manda, prefixo "Usar Arma: X" segue valendo,
+  Espadas/Daisho preservados.
+- **Design/a11y/responsivo**: chip de combate e estado social da
+  ficha com `nowrap` cortavam texto longo — agora quebram.
+  Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3610-onda52.mjs`. Pacote `release-v3610/`
+  (downloads na futura tag v3.61.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.61.0.
+
+## v3.60.0 — Onda 51 lote 41 (local, não publicado)
+
+- **Assistidos lote 41**: contas fechadas novas no motor (leitura) —
+  plano Jiton II substitui Jiton H1/escolha Sakin-Satetsu/
+  Genialidade 5 aptidões 1 Especial e plano Peso do Ouro Sakin 5/
+  +1 Dif/limiares 3-6-9/identificar 18-20/livrar padrão ou
+  movimento + Escapar 18 (H2 p. 63–64), plano Aplicar Pó 1/grau
+  (sem chakra 1/2)/Prisão 4/dedicado 3 comp.+custo 3/barreira 1-2/
+  armadura 4−grau e plano Marca de Ferro Satetsu 5/+1 dano/marca
+  grau 3+ (Espírito 16 grau 2+)/finta livre Prestidigitação
+  (H2 p. 63–64), plano Sakin alcance 10m + 2m/Espírito/dureza +2/
+  vantagem Katon-Sabaku e plano Areia Selada Int 6/selar 1 rodada
+  (1ª vez 1 hora)/liberar livre/custo não consta null (H2 p. 65–66),
+  plano Armadura de Pó padrão/custo 3/dureza 2→4 máx./−10m
+  deslocamento/Esquiva −3 e plano Ouro Reluzente completa/1 Bomba
+  Luminosa/ofuscado 3 turnos (Nv 10 cego 1º)/custo não consta null
+  (H2 p. 66–67), plano Satetsu dano +1/vantagem Katon e plano Manto
+  1 chakra/turno/dureza 1 sem quebrar/3 compartimentos
+  (H2 p. 67–68), plano Membros de Ferro 1 chakra + 1 comp./membro/
+  Grande dano 3 (Nv 8 Enorme 4, Nv 10 dano 6)/Nv 6 asas e plano
+  Areia Venenosa Venefício 12/2 doses + 2 min/compartimento/1 mês
+  (H2 p. 68–69). Executor segue como está; fechado segue 342/642;
+  restritos sem modificador seguem 3.
+- **Mecânica/bug**: categoria-texto digitada vencia armaId em
+  `categoriaEfetivaArma` (kunai "Pesada" perdia Arremesso, LB
+  p. 137–139) — agora o helper em config segue o id conhecido,
+  categoria/nome só legado/manual sem id.
+- **Design/a11y/responsivo**: caixa Equipada e interruptor de
+  imagem da ficha com `nowrap` cortavam texto longo — agora
+  quebram. Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3600-onda51.mjs`. Pacote `release-v3600/`
+  (downloads na futura tag v3.60.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.60.0.
+
+## v3.59.0 — Onda 50 lote 40 (local, não publicado)
+
+- **Assistidos lote 40**: contas fechadas novas no motor (leitura) —
+  plano Jiongu Ocultismo/Medicina 10 (alternativo 3 só com
+  permissão do mestre)/espaços 1-2-4-6-8 até 5 e plano Extração
+  janela 10 rodadas/Dif 9 + rodadas + falhas/crítico 15–16/
+  Medicina 10+ automático (H2 p. 53–56), plano Perda crítico 1/
+  Vit 0 = grau ou 2/volta a 1 Vit e planos Corpo de Fios e Chakra
+  Expandido Jiongu +10%/coração teto 40% (H2 p. 56–58), plano
+  Membros Esticáveis parcial/custo 2/10m + 1m/Ocultismo/metade e
+  plano Costura parcial+3/cena+10 (H2 p. 58–59), plano Tentáculo
+  custo ½ Ocultismo p/ cima/+3 esmagamento/dureza 2 + Ocultismo/
+  apertar dano fixo = Força e plano Hasukonsutoraku 1 chakra +
+  ≥1 coração/Vit ⅕/chakra ÷ (criaturas+1) (H2 p. 60–62).
+  Executor segue como está; fechado segue 342/642; restritos sem
+  modificador seguem 3.
+- **Mecânica/bug**: categoria-texto "pesada" vencia id de armadura
+  leve no Velocista (LB p. 58–60, 135–136) — agora
+  `ehArmaduraPesada` segue o id (Samurai H1 p. 78, a Vapor
+  H1 p. 42–43), categoria/nome só legado/manual sem id conhecido.
+- **Design/a11y/responsivo**: chip de info do painel e custo do
+  HUD com `nowrap` cortavam texto longo — agora quebram.
+  Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3590-onda50.mjs`. Pacote `release-v3590/`
+  (downloads na futura tag v3.59.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.59.0.
+
+## v3.58.0 — Onda 49 lote 39 (local, não publicado)
+
+- **Assistidos lote 39**: contas fechadas novas no motor (leitura) —
+  plano Sensibilidade Auditiva Percepção 4/Rastrear 8/12 e plano
+  Tubos de Ar alcance 10m + 2m/Espírito/+2 dano/duplo metade p/
+  cima/entupido grau 4, plano Kyoumei Supika +2/crít 15/dureza
+  25/margem ≤2 e plano Reverberação área diâm. máx. 6m (H2
+  p. 48–50), plano Ototon Curto 5m + 1m/Espírito/Dif +1/Tom
+  Dominante e plano Sons de Guizo 25%/50%/fintado→desprevenido/
+  6 projéteis Dif 13 (H2 p. 50–51), plano Explosão Sonora custo/
+  dano 4→nível/grau mín. 2/3× surdo permanente e planos Badalar
+  do Sino impedido→paralisado 2 turnos, Osekkai 10m/concentração
+  (custos não constam, null) e Onsei Sousa Dif 9 + Ototon + ½
+  Arte/pergaminho 18s (H2 p. 51–53). Executor segue como está;
+  fechado segue 342/642; restritos sem modificador seguem 3.
+- **Mecânica/bug**: Bloqueio Ambidestro (LB p. 58–60) tratava
+  qualquer arma renomeada "(d)" como dupla mesmo com armaId de
+  arma simples — agora `ehArmaDupla` segue o id/danoTexto da
+  tabela, "(d)" só legado/manual sem id.
+- **Design/a11y/responsivo**: chip de atributo e nome de item do
+  painel do HUD com `nowrap`+ellipsis cortavam texto longo —
+  agora quebram. Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3580-onda49.mjs`. Pacote `release-v3580/`
+  (downloads na futura tag v3.58.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.58.0.
+
+## v3.57.0 — Onda 48 lote 38 (local, não publicado)
+
+- **Assistidos lote 38**: contas fechadas novas no motor (leitura) —
+  plano Usar Armas de Jashin lança +1/dureza 20/Sucção grau 3 e
+  foice +2/6m/dureza 30/Puxar movimento (H2 p. 43–44), plano Ritual
+  de Conexão sangue 13/12/grau 3 e plano Imortalidade Vit −20/−21/
+  cura 1 dia Iryou 8, plano Combatente Sádico 1 de 2/2ª Ocultismo
+  16 (H2 p. 44–45), plano Conexão alcance 10m + 2m/Ocultismo/
+  círculo 1m/boneco absorção Mecanismos×3 (H2 p. 45–47), planos
+  Pontos Vitais grau mín. 2, Bastião Insano −2 e Avanço Ofensivo
+  +1/+0,5 (H2 p. 47–48). Jashinista Experiente segue sem mecânica
+  no livro (não inventada). Executor segue como está; fechado segue
+  342/642; restritos sem modificador seguem 3.
+- **Mecânica/bug**: Criar Arma (LB p. 95–96) resolvia excluídas,
+  Fuuma/kousen e dano só pelo nome digitado e o item criado nascia
+  sem id — agora o armaId manda e o item nasce com armaId/snsId,
+  nome só legado/digitado sem id.
+- **Design/a11y/responsivo**: nome do personagem e recurso do HUD
+  com `nowrap`+ellipsis cortavam texto longo — agora quebram.
+  Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3570-onda48.mjs`. Pacote `release-v3570/`
+  (downloads na futura tag v3.57.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.57.0.
+
+## v3.56.0 — Onda 47 lote 37 (local, não publicado)
+
+- **Assistidos lote 37**: contas fechadas novas no motor (leitura) —
+  plano Infligir Medo Dif −2/−3/−4 por alvos/Assustado→
+  Amedrontado/Aterrorizado e plano Braços de Serpente alcance 6m/
+  dano 3/sem selos (H2 p. 39–40), plano Possessão da Serpente
+  Branca +1 compartimento/sem penalidade 4/Kawarimi parcial e
+  plano Yamata Enorme/Imenso/Dureza 1/2/custo 5/7 (H2 p. 41–42),
+  plano Sōjasōsai custo 10/CC vs Defesa/2 rodadas (H2 p. 42).
+  Executor segue como está; fechado segue 342/642; restritos sem
+  modificador seguem 3.
+- **Mecânica/bug**: Usar Arma −3, crítico, pré-requisitos e alcance
+  da arma no fluxo de ataque (LB p. 128–139, 263) resolviam só
+  pelo nome exibido — katana renomeada perdia o −3 e kunai chamada
+  "Katana" ganhava; agora o armaId (HUD/documents) manda, nome só
+  legado/manual sem id.
+- **Design/a11y/responsivo**: abas da ficha com `nowrap`+ellipsis
+  cortavam nome longo — agora quebram. Fichário intacto
+  (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3560-onda47.mjs`. Pacote `release-v3560/`
+  (downloads na futura tag v3.56.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.56.0.
+
+## v3.55.0 — Onda 46 lote 36 (local, não publicado)
+
+- **Assistidos lote 36**: contas fechadas novas no motor (leitura) —
+  plano Seis Braços 4 extras/3 por lado/combate 2/Kinobori 0 e
+  plano Ouro Pegajoso Criar Arma Nv 2 grátis/+1 dano/+2 Dureza
+  (H2 p. 33–34), plano Olho de Aranha parcial 1 chakra/Perito
+  visual 1 por teste/Grau mínimo 2 (H2 p. 34), plano Kumo Soukei
+  círculo 30m + 3m/Espírito e plano Kumo Sausei custo 0/permanente
+  (H2 p. 37–38), plano Kyodaigumo Chuva 4 grupos de 10/1 Vit/
+  dano NC −3/flanqueado (H2 p. 36–37). Uso segue assistido/mesa;
+  fechado segue 342/642; restritos sem modificador seguem 3.
+- **Mecânica/bug**: manobras sem penalidade da arma (LB p. 131–133)
+  resolviam só pelo nome exibido — chicote renomeado perdia
+  Desarmar/Derrubar e katana chamada "Chicote" ganhava; agora o
+  armaId/snsId manda, nome só legado/manual sem id.
+- **Design/a11y/responsivo**: sub-abas genéricas e subtítulo do
+  HUD com `nowrap`+ellipsis cortavam texto longo — agora quebram.
+  Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3550-onda46.mjs`. Pacote `release-v3550/`
+  (downloads na futura tag v3.55.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.55.0.
+
+## v3.54.0 — Onda 45 lote 35 (local, não publicado)
+
+- **Assistidos lote 35**: contas fechadas novas no motor (leitura) —
+  plano Resistência Insaciável dureza 1/2/3 por Vigor e plano
+  Ingestão de Chakra drena 1/4 Espírito (cima)/teto 1/2/24h/
+  2 chakra = 1 Vit (H2 p. 30–31), plano Rakanken Punho de Ferro
+  grátis/custo 1/2 Força/+4 por 3 turnos/Grande 250kg–2t e plano
+  Terra Insaciável Barreira Nv 6 grátis/drena 1/4/Prisão
+  Indestrutível (H2 p. 31–32), plano Cortina de Poeira custo 1/2
+  Tremor/turnos = nível e plano Golem de Terra Insaciável drena
+  1/4 disperso/Nv 10 Enorme (H2 p. 32). Uso segue assistido/mesa;
+  fechado segue 342/642; restritos sem modificador seguem 3.
+- **Mecânica/bug**: macro da hotbar deduplicava por nome+comando —
+  renomear a macro duplicava; agora o comando (ids do payload)
+  manda, nome é só exibição.
+- **Design/a11y/responsivo**: subtítulo do cabeçalho
+  (clã·patente·vila) e nome do recurso da ficha com
+  `nowrap`+ellipsis cortavam texto longo — agora quebram.
+  Fichário intacto (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3540-onda45.mjs`. Pacote `release-v3540/`
+  (downloads na futura tag v3.54.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.54.0.
+
+## v3.53.0 — Onda 44 lote 34 (local, não publicado)
+
+- **Assistidos lote 34**: contas fechadas novas no motor (leitura) —
+  plano Arte de Combate Arte 2/gratuitas/dobro de Ryos (H2 p. 24),
+  plano Desenhos Rastreadores 1 até Arte/20m/5 turnos/custo 2
+  (Nv 7: 50m/custo 7) e plano Névoa de Tinta completa/custo 5/
+  Furtividade livre (H2 p. 25–26), plano Selamento de Tinta
+  Dif 21/custo 2× nível (Nv 10 movimento), plano Pergaminho da
+  Super Besta 1×/cena/1–2 desenhos Vit 1/custo 2× nível
+  (H2 p. 26–28) e plano Sumi Bushin 1 chakra/clone, 1 clone sem
+  penalidade (H2 p. 29). Uso segue assistido/mesa; fechado segue
+  342/642; restritos sem modificador seguem 3.
+- **Mecânica/bug**: cabeçalho do clã mostrava o texto salvo antes
+  do claId — texto velho divergente selecionava o clã errado
+  enquanto a mecânica usava o claId; agora o id manda também ali
+  (texto só legado sem id).
+- **Design/a11y/responsivo**: sub-abas de modos/equipamentos e
+  divisões de ação do HUD com `nowrap`+ellipsis+altura fixa
+  cortavam nome longo — agora quebram. Fichário intacto
+  (Nome +/Nome −), sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3530-onda44.mjs`. Pacote `release-v3530/`
+  (downloads na futura tag v3.53.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.53.0.
+
+## v3.52.0 — Onda 43 lote 33 (local, não publicado)
+
+- **Assistidos lote 33**: contas fechadas novas no motor (leitura) —
+  plano Demolição ignora 2 de dureza (Bakuton 7: 3; Nv 2 corpo)
+  e plano Jiraiken esfera/dano/custo/área/sem custo (H2 p. 19–20),
+  plano Bakushou uso custo/ações/redirecionar (H2 p. 20–21),
+  plano Arsenal Completo 1–2 compartimentos/1 chakra/Destreza 12
+  +1, plano Mestre de Manobras 2/compra até 3 e plano Acuidade
+  Perfeita Destreza no dano (H2 p. 22–23). Uso segue
+  assistido/mesa; fechado segue 342/642; restritos sem
+  modificador seguem 3.
+- **Mecânica/bug**: Armadura de Batalha Samurai identificada só
+  pelo snsId (renomeada) não contava pesada no deslocamento
+  (Velocista) — agora o snsId manda como nos demais leitores.
+- **Design/a11y/responsivo**: chip-info do HUD com
+  `nowrap`+ellipsis cortava texto longo — agora quebra.
+  Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3520-onda43.mjs`. Pacote `release-v3520/`
+  (downloads na futura tag v3.52.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.52.0.
+
+## v3.51.0 — Onda 42 lote 32 (local, não publicado)
+
+- **Assistidos lote 32**: contas fechadas novas no motor (leitura) —
+  plano Kujaku Myoho alcance 10+2/Espírito, tamanho 2m/Espírito,
+  +1 dano, 10 Pontos de Saúde/1 PS por efeito, zerar perde 1 Vigor
+  (H2 p. 15–16), plano Voo +10m/custo 4 (H2 p. 16), plano Cura
+  nível+1/2 Medicina (cima)/2 PS (H2 p. 16–17), plano Saimin Dif
+  8+nível+1/2 Inteligência (H2 p. 17), plano Sacrifício +1 dano
+  (+2 Nv 8)/+1 Dif por 1 PS (H2 p. 17) e plano Gen'ei volta após
+  2 turnos, −10 chakra/turno (H2 p. 17–18); Regeneração de Vigor
+  (H2 p. 13–14) já tinha conta desde a Onda 20. Uso segue
+  assistido/mesa; fechado segue 342/642; restritos sem
+  modificador seguem 3.
+- **Mecânica/bug**: Kit de Ferramentas e Fuuma Shuriken ainda
+  resolviam pelo nome mesmo com id de outra origem — nome trocado
+  aplicava o errado; agora id manda (`semIdEquipamento`), nome
+  legado/manual sem id.
+- **Design/a11y/responsivo**: botão de manobra especial no HUD
+  com `nowrap`+ellipsis cortava nome longo — agora quebra.
+  Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3510-onda42.mjs`. Pacote `release-v3510/`
+  (downloads na futura tag v3.51.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.51.0.
+
+## v3.50.0 — Onda 41 lote 31 (local, não publicado)
+
+- **Assistidos lote 31**: contas fechadas novas no motor (leitura) —
+  plano Selos Especiais 1 mão/sem −3 (H1 p. 18), plano Congelamento
+  Dif Padrão −2/impedido (H1 p. 19), plano Hyouton alcance
+  10+2/Espírito, dureza +2, Dif +1, derrete 1h/nível (H1
+  p. 19–20), plano Espelhos Demoníacos 21, absorção 8/nível,
+  dureza/custo Nv 8 (H1 p. 20–21), plano Zekka paralisia 1 min/
+  remoção Dif 30 (H2 p. 9), plano Jigō Jubaku Dif 9+2×nível
+  −1/turno (H2 p. 10) e plano Ura Shisō esfera 15+3/Espírito,
+  Dif 8+2×nível (H2 p. 10–11). Uso segue assistido/mesa; fechado
+  segue 342/642; restritos sem modificador seguem 3.
+- **Mecânica/bug**: Machado Grande, Bastão Adamantino, Samehada,
+  Armadura a Vapor, Soprador de Bolhas, Armadura Samurai, item
+  Samurai, jutsus básicos e Kuchiyose ainda resolviam pelo nome
+  mesmo com id de outra origem — renomeado perdia, nome trocado
+  aplicava o errado; agora id manda (`armaTabelaDoItem`,
+  `semIdEquipamento`, `idHijutsuItem`, `idBasicoItem`), nome
+  legado/manual sem id.
+- **Design/a11y/responsivo**: nome do modo no HUD com
+  `nowrap`+ellipsis cortava nome longo — agora quebra. Fichário
+  intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3500-onda41.mjs`. Pacote `release-v3500/`
+  (downloads na futura tag v3.50.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.50.0.
+
+## v3.49.0 — Onda 40 lote 30 (local, não publicado)
+
+- **Assistidos lote 30**: contas fechadas novas no motor (leitura) —
+  plano Predador Aquático dureza 1/2/3 e deslocamento na água
+  dobrado (H1 p. 8), plano Prisão do Tubarão absorção 6/nível,
+  área 2×, Dif Padrão/−2 (H1 p. 9), plano Cardume até 8 tubarões,
+  1 teste de CC maior precisão sem dano (H1 p. 9–10), plano Suika
+  PS 3× Vigor, Hidratar 5+2× Vigor, Katon metade/Raiton dobro,
+  1 PS = 1 chakra Suiton/+2 pago só com PS (H1 p. 10–12), plano
+  Braço/Monstro de Água Espírito no lugar da Força (+3/Enorme no
+  Monstro, H1 p. 12–13), plano Afogar absorção 1/dano fixo = dano
+  base comum (H1 p. 12–13) e plano Clone de Óleo Vit 3× Espírito,
+  explosão +2, machado +5 (H1 p. 13–14). Uso segue assistido/mesa;
+  fechado segue 342/642; restritos sem modificador seguem 3.
+- **Mecânica/bug**: clã no actor só pelo texto (claId ignorado em
+  Akimichi/Uzumaki/Kaguya/Hoshigaki), Baika Ninpou só pelo nome e
+  recursos especiais (PS/PK/Senjutsu/Kujaku/Jiongu/Sensor) só pelo
+  nome — renomeado perdia, nome trocado aplicava o errado; agora
+  id manda (`claIdDoAtor`, `efeitoRestritoId`, `temTalentoId`/
+  `idHijutsuItem`), nome legado/manual sem id.
+- **Design/a11y/responsivo**: summary de contexto/origem do poder
+  no HUD com `nowrap`+ellipsis cortava nome longo — agora quebra.
+  Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3490-onda40.mjs`. Pacote `release-v3490/`
+  (downloads na futura tag v3.49.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.49.0.
+
+## v3.48.0 — Onda 39 lote 29 (local, não publicado)
+
+- **Assistidos lote 29**: contas fechadas novas no motor (leitura) —
+  plano Hell Stab = Lâmina de Raios Nv 5/7/9 com Força (H1
+  p. 63–64; LB p. 109), plano Yanagi pré-req. Acrobacia 6/Ataque
+  Giratório/Destreza em arma de osso leve (H1 p. 16) e plano
+  Artesão de Ossos custo por categoria, dureza +2/dano +1, Teshi
+  Sendan 20m/Destreza (H1 p. 14–15). Elbow/Straight já tinham
+  plano (Onda 27) — reusado. Uso segue assistido/mesa; fechado
+  segue 342/642; restritos sem modificador seguem 3.
+- **Mecânica/bug**: Yamata/Rinnegan no actor e item Desarmado no
+  HUD só pelo nome (renomeado perdia, nome trocado aplicava o
+  errado); agora id manda (`idAptidaoItem`/`efeitoRestritoId`,
+  `idHijutsuItem`, `ehItemAtaqueDesarmado`), nome legado sem id.
+- **Design/a11y/responsivo**: `.hud-nome` seguia `nowrap` da regra
+  antiga, anulando a quebra da Onda 37 — corrigido. Fichário
+  intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3480-onda39.mjs`. Pacote `release-v3480/`
+  (downloads na futura tag v3.48.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.48.0.
+
+## v3.47.0 — Onda 38 lote 28 (local, não publicado)
+
+- **Assistidos lote 28**: contas fechadas novas no motor (leitura) —
+  plano Lariat dano comum +1, continuar ≥5m, evolução Nv 8 +1/5m
+  máx. +3 separado (H1 p. 63), plano Linger Bomb Força integral sem
+  bônus (H1 p. 64), plano Guillotine Drop/Reverse Chop dano comum,
+  atordoado/caído 1 turno, grau mínimo 3 no Reverse (H1 p. 64),
+  plano Karamatsu custo 1/4 Vigor, dureza/dano = Vigor (H1
+  p. 15–16), plano Tsubaki 3 ataques, defesa −1/−2 (H1 p. 16) e
+  plano Tessenka Tsuru +4/4m, Hana +6/2m (H1 p. 17). Uso segue
+  assistido/mesa; fechado segue 342/642; restritos sem modificador
+  seguem 3 (sem número fechado).
+- **Mecânica/bug**: `ehKatana`/`ehEspadaLeveMediana` só pelo nome
+  (renomeada perdia Iaido/Espadachim, nome trocado aplicava a
+  errada) e origem de restrita nas fichas casava pelo nome antes
+  do id; agora armaId/snsId e `origemRestritaDoItem` (id primeiro),
+  nome legado/manual mantido sem id.
+- **Design/a11y/responsivo**: chips de combate da ficha quebram
+  sem cortar no estreito. Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3470-onda38.mjs`. Pacote `release-v3470/`
+  (downloads na futura tag v3.47.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.47.0.
+
+## v3.46.0 — Onda 37 lote 27 (local, não publicado)
+
+- **Assistidos lote 27**: contas fechadas novas no motor (leitura) —
+  plano Armadura de Raios dureza = nível, desloc. +5m/nível, dano
+  +1/+2, custo Nv2 6/Nv3 8 (Nv1 não consta: null) (H1 p. 64–65),
+  plano Bakushou dureza = nível + 1/2 Espírito (H2 p. 20–21), plano
+  Enmaku círculo 30+3/Espírito, altura 1/Espírito, duração/custo =
+  nível (H2 p. 20), plano Sawarabi dureza 2/Vigor, dano 1/Vigor,
+  Dif 9+Vigor (H1 p. 17) e plano Armadura Óssea dureza 1 (Vigor
+  10: 2; 14: 3) (H1 p. 15). Uso segue assistido/mesa; fechado segue
+  342/642; restritos sem modificador seguem 3 (sem número fechado).
+- **Mecânica/bug**: resíduos da classe Ondas 32–36 ainda resolviam
+  só pelo nome — jinchuuriki e armadura pesada no actor, equipamento
+  especial na ficha de item (`equipamentoEspecialDoItem`),
+  `nivelHijutsu`/`temManobra`/exceção de confronto nos documents e
+  `_idTalentoItem` no motor; agora o id manda, nome legado/manual
+  mantido sem id.
+- **Design/a11y/responsivo**: nome do personagem no HUD quebra sem
+  cortar no estreito. Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3460-onda37.mjs`. Pacote `release-v3460/`
+  (downloads na futura tag v3.46.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.46.0.
+
+## v3.45.0 — Onda 36 lote 26 (local, não publicado)
+
+- **Assistidos lote 26**: contas fechadas novas no motor (leitura) —
+  plano Nintaijutsu dano/Dif = nível usado + 1/2 Força (cima; Dif
+  soma 7), avanço rápido mínimo 10m (H1 p. 61–62) e plano Ebulição
+  custo = nível usado (mín. 2; Ebulição 2 mín. 4), Dif 8+2x nível
+  (+1), dano base 2x nível (+2), reusando config (GAS p. 103–105).
+  Uso segue assistido/mesa; fechado segue 342/642.
+- **Restritos lote 26**: Maximizar (Tensai e Senju), Nintaijutsu,
+  Força Bruta, Usar Arma: Arsenal, Kumo Sausei, Futton Sufocante,
+  Mushi Kame, Mushidama, Transmissor, Aikagi, Daijurin, Mokujin,
+  Soushinki, Kagura Shingan, Lâmina da Lua, Vulcão, Ebulição,
+  Aceleração-Vapor, Força-Vapor, Sopro Ácido, Bolha Sufocante e
+  Bolha Flutuante — número fechado, breakdown leitura, nenhum total
+  muda, sem seletor novo. Restritos sem modificador (medido):
+  26 → 3 (só Desarme Agressivo = remissão, Instinto de Batalha =
+  não consta, Jashinista Experiente = sem mecânica no livro).
+- **Mecânica/bug**: poder Bijuu ainda resolvia só pelo nome em
+  `poderesBijuu()` e no elemento do roll (resíduo da classe das
+  Ondas 32–35); agora `poderBijuuDoItem` (hijutsuId manda, nome
+  legado/manual mantido sem id).
+- **Design/a11y/responsivo**: título da carta do fichário quebra
+  sem cortar no estreito. Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3450-onda36.mjs`. Pacote `release-v3450/`
+  (downloads na futura tag v3.45.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.45.0.
+
+## v3.44.0 — Onda 35 lote 25 (local, não publicado)
+
+- **Assistidos lote 25**: contas fechadas novas no motor (leitura) —
+  plano Senninka Nv 1 1 chakra/nível liberado + 1/bônus, 25%/nível,
+  bônus máx. 1/nível até 4, parcial até metade/movimento acima
+  (H1 p. 79–81) e plano Espelho d'Água custo = técnica anulada,
+  mín. 3 (GAS p. 101–102). Uso segue assistido/mesa; fechado
+  segue 342/642.
+- **Restritos lote 25**: Senninka Nv 1, Usar Armas de Jashin,
+  Combatente Sádico, Baika Ninpou, Shikakyu, Senpou Shin Susenju,
+  Mímica Sharingan, Jigō Jubaku, Sangoshō, Espelho d'Água, Manto
+  de Lava e Bolha de Tinta — número fechado, breakdown leitura,
+  nenhum total muda, sem seletor novo. Restritos sem modificador
+  (medido): 38 → 26. Descritores Bijuu agora ligam os
+  modificadores ao breakdown (antes nunca apareciam).
+- **Mecânica/bug**: arma de fogo/ferramenta/dispositivo Kugutsu
+  ainda caíam p/ o nome mesmo com id de outra origem (resíduo da
+  classe das Ondas 32–34); agora `armaFogoDoItem`/
+  `ferramentaDoItem`/`dispositivoKugutsuDoItem` (id manda, nome
+  legado/manual mantido sem id).
+- **Design/a11y/responsivo**: chip de recurso extra da carta
+  Personagem quebra sem cortar no estreito. Fichário intacto, sem
+  foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3440-onda35.mjs`. Pacote `release-v3440/`
+  (downloads na futura tag v3.44.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.44.0.
+
+## v3.43.0 — Onda 34 lote 24 (local, não publicado)
+
+- **Assistidos lote 24**: contas fechadas novas no motor (leitura) —
+  plano Chibaku Tensei 10 chakra, 75m/100m, Dif 11+CD, absorção
+  5x/10x Espírito, queda Dif 27/40 fixo (H1 p. 74–75) e plano
+  Tentáculo de Fios alcance 10+Ocultismo, custo ½Ocultismo p/ cima,
+  dureza 2+Ocultismo, dano arma +3 (H2 p. 59–61). Uso segue
+  assistido/mesa; fechado segue 342/642.
+- **Restritos lote 24**: Presa de Prata, Chikushōdō, Gedō Caminhos
+  Maiores, Kyodaigumo, Ritual de Conexão, Osekkai, Tentáculo de
+  Fios, Souma no Kou Nv 3, Mokujōheki, Eien no Mangekyou, Kuchiyose
+  Tubarão e Zekka Konzetsu — número fechado, breakdown leitura,
+  nenhum total muda, sem seletor novo. Restritos sem modificador:
+  39 → 27.
+- **Mecânica/bug**: HUD e ficha de item ainda resolviam arma da
+  Tabela/armadura LB só pelo nome (resíduo das Ondas 32–33) —
+  renomear perdia a regra e nome trocado aplicava a errada; agora
+  usam `armaTabelaDoItem`/`armaduraLbDoItem` (id manda, nome
+  legado/manual mantido sem id).
+- **Design/a11y/responsivo**: Oportunos da carta Personagem
+  focável com `aria-label`; quebra sem cortar no estreito.
+  Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3430-onda34.mjs`. Pacote `release-v3430/`
+  (downloads na futura tag v3.43.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.43.0.
+
+## v3.42.0 — Onda 33 lote 23 (local, não publicado)
+
+- **Assistidos lote 23**: contas fechadas novas no motor (leitura) —
+  plano Jiraiken Explosão Controlada área 1m/Espírito, dano
+  nível+½Espírito+2, Dif nível+½Espírito+9, custo nível (H2 p. 21)
+  e plano Gedō Naraka Maior 1 chakra → 3 Vit, máx. Espírito
+  (H1 p. 75). Uso segue assistido/mesa; fechado segue 342/642.
+- **Restritos lote 23**: Gedō Naraka Maior, Gedō Caminho da Vida,
+  Jiraiken Explosão Controlada, Mestre de Manobras, Terra
+  Insaciável, Costura de Membros, Boca de Moldagem, Nendo Bunshin,
+  Elementos Irrestritos, Monstro de Água, Ura Shisō Fuuinjutsu e
+  Kujaku Myoho Gen'ei — número fechado, breakdown leitura, nenhum
+  total muda, sem seletor novo. Restritos sem modificador: 51 → 39.
+- **Mecânica/bug**: arma da Tabela de Armas era resolvida só pelo
+  nome — renomear perdia dano/categoria/alcance e nome trocado
+  aplicava a arma errada (LB p. 137–139); agora `armaId`/`snsId`
+  manda (`armaTabelaDoItem`, 45/45 slugs do compêndio), nome
+  legado/manual mantido sem id.
+- **Design/a11y/responsivo**: Deslocamento da carta Personagem vira
+  focável com `aria-label`; quebra sem cortar no estreito.
+  Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3420-onda33.mjs`. Pacote `release-v3420/`
+  (downloads na futura tag v3.42.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.42.0.
+
+## v3.41.0 — Onda 32 lote 22 (local, não publicado)
+
+- **Assistidos lote 22**: contas fechadas novas no motor (leitura) —
+  plano Tenketsu Byakugan Vigor Dif 7+2x nível de Juuken, alvo
+  perde 2 de chakra selados (LB p. 158–159) e plano Mangekyou
+  10 Pontos de Visão, ofuscado 1/2/3 com 7/4/1 pontos (LB p. 183).
+  Uso segue assistido/mesa; fechado segue 342/642.
+- **Restritos lote 22**: Kikaichuu Nv 2, Sanshoku no Gan'yaku,
+  Tenketsu Byakugan, Companheiro Animal, Golem, Sandan Sharingan,
+  Mangekyou Sharingan, Kagutsuchi, Kamui, Ataque do Cardume,
+  Clone de Óleo e Tessenka no Mai — número fechado, breakdown
+  leitura, nenhum total muda, sem seletor novo. Restritos sem
+  modificador: 63 → 51.
+- **Mecânica/bug**: armadura do Livro Básico (penalidade,
+  compartimentos, vestir) era só pelo nome exato — renomear perdia
+  a regra e nome trocado aplicava a armadura errada (LB
+  p. 135–136/139); agora `snsId`/`equipamentoId` manda
+  (`armaduraLbDoItem`), nome legado/manual mantido sem id.
+- **Design/a11y/responsivo**: ABS da carta Personagem vira focável
+  com `aria-label` (VIT/CHAKRA na Onda 31, ABS tinha ficado);
+  quebra sem cortar no estreito. Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3410-onda32.mjs`. Pacote `release-v3410/`
+  (downloads na futura tag v3.41.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.41.0.
+
+## v3.40.0 — Onda 31 lote 21 (local, não publicado)
+
+- **Assistidos lote 21**: contas fechadas novas no motor (leitura) —
+  plano Shōkaichuu 1 grupo de 100/Lidar com Animais, raio 20m,
+  retorno no 5º turno, sem chakra (LB p. 144–145) e plano
+  Rinkaichuu 1 grupo/Lidar, dano fixo/turno = grupos que
+  infectaram, Vigor Dif 7+Lidar (LB p. 146–147). Uso segue
+  assistido/mesa; fechado segue 342/642.
+- **Restritos lote 21**: Shikigami no Mai Nv 2, Senninka Nv 5,
+  Shōkaichuu, Rinkaichuu, Kikai Ninpou, Juuken, Sharingan,
+  Nitten Suishu, Afogar, Selos Especiais, Nidan Sharingan e
+  Susanoo — número fechado, breakdown leitura, nenhum total muda,
+  sem seletor novo. Restritos sem modificador: 75 → 63.
+- **Mecânica/bug**: poder de clã (`itemPoderCla`: Juuken, Baika
+  Ninpou, Yamata, Controle de Caloria) era só pelo nome exato do
+  item — renomeado perdia o poder (LB p. 151/159); agora
+  `efeitoRestritoId` manda, nome legado/manual mantido sem id.
+- **Design/a11y/responsivo**: VIT/CHAKRA da carta Personagem viram
+  focáveis (`tabindex="0"`) p/ o `aria-label` ser anunciado no
+  teclado; quebram sem cortar no estreito. Fichário intacto, sem
+  foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3400-onda31.mjs`. Pacote `release-v3400-onda31/`
+  (downloads na futura tag v3.40.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.40.0.
+
+## v3.39.0 — Onda 30 lote 20 (local, não publicado)
+
+- **Assistidos lote 20**: contas fechadas novas no motor (leitura) —
+  plano Kage Mane alcance 5+2/nível, chakra 1/nível, concentração
+  (Nv 9 sustentada) (LB p. 169–170) e plano Kageyose alcance
+  5+2/nível, chakra 1/nível, máx. 2 filamentos/nível, Algemar
+  1 alvo/2 filamentos, dureza nível+1/2 Int (LB p. 171–172). Uso
+  segue assistido/mesa; fechado segue 342/642.
+- **Restritos lote 20**: Kage Mane, Kageyose, Kagezukami, Shinten
+  Bunshin, Shinten Kugutsu Juin, Selar Chakra, Shichūrō, Kikaichuu
+  Nv 1, Kidaichuu, Juujin Bunshin, Amaterasu e Tsukuyomi — número
+  fechado, breakdown leitura, nenhum total muda, sem seletor novo.
+- **Mecânica/bug**: posse da Samehada (sentido Cheiro do Chakra)
+  era só pelo nome exato do item — renomeada perdia o sentido
+  (H1 p. 90–92; TODO explícito em sensores); agora id estável
+  manda (equipamentoId "samehada"/snsId sns.item.samehada), nome
+  legado/manual mantido sem caixa/espaço.
+- **Design/a11y/responsivo**: nome de modo no HUD vira focável
+  (`tabindex="0"`, 2 linhas) p/ o `aria-label` de benefícios ser
+  anunciado no teclado; quebra sem cortar no estreito. Fichário
+  intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3390-onda30.mjs`. Pacote `release-v3390/`
+  (downloads na futura tag v3.39.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.39.0.
+
+## v3.38.0 — Onda 29 lote 19 (local, não publicado)
+
+- **Assistidos lote 19**: contas fechadas novas no motor (leitura) —
+  plano Kage Kubishibari alvos 1/6 Espírito, chakra 1/nível, dano
+  fixo de sufocamento = nível usado (LB p. 171) e plano Shinranshin
+  alcance 10+2/Int, chakra = nível, concentração (LB p. 200). Uso
+  segue assistido/mesa; fechado segue 342/642.
+- **Restritos lote 19**: Onsei Sousa, Regeneração Gêmea,
+  Interferência, Nikudan Sensha, Juuho Soushiken, Kage Kubishibari,
+  Shinranshin, Arte de Combate, Braço de Água, Kakuran Taijutsu,
+  Acuidade Perfeita e Yanagi no Mai — número fechado, breakdown
+  leitura, nenhum total muda, sem seletor novo.
+- **Mecânica/bug**: `penalidadeArmadura()` reconhecia a Armadura de
+  Batalha Samurai só pelo nome exato e o catálogo não tinha id —
+  item renomeado perdia o −5 sem a aptidão (H1 p. 78); agora id
+  estável no catálogo/gerador (armaduraBatalhaSamurai) +
+  equipamentoId/snsId no detector, nome legado/manual mantido
+  (pack atual inalterado).
+- **Design/a11y/responsivo**: carimbo NC da ficha vira focável
+  (`tabindex="0"`) p/ o `aria-label` ser anunciado no teclado;
+  cabeçalho quebra sem cortar no estreito. Fichário intacto, sem
+  foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3380-onda29.mjs`. Pacote `release-v3380/`
+  (downloads na futura tag v3.38.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.38.0.
+
+## v3.37.0 — Onda 28 lote 18 (local, não publicado)
+
+- **Assistidos lote 18**: contas fechadas novas no motor (leitura) —
+  plano Kage Mane Shuriken alcance 5+2/nível/chakra 1/nível/máx.
+  2 turnos/−2 Esquiva-Antecipar (LB p. 170–171) e plano Shindenshin
+  alcance 10+2/Int/alvos = nível/Sensor de Mentes 10+2/Rastrear
+  (LB p. 199). Uso segue assistido/mesa; fechado segue 342/642.
+- **Restritos lote 18**: Tendō Levitar/Acelerar, Gedō Receptor,
+  Névoa de Tinta, Cortina de Poeira, Sensibilidade Auditiva,
+  Apagar Presença, Fissão, Barreira Regenerativa, Aprimorar
+  Técnica, Mestre dos Leques, Kage Mane Shuriken e Shindenshin —
+  número fechado, breakdown leitura, nenhum total muda, sem
+  seletor novo.
+- **Mecânica/bug**: `temArmaduraVapor()`/`temSopradorBolhas()`
+  buscavam só por nome e `EQUIPAMENTOS_ESPECIAIS` não tinha id —
+  item renomeado perdia o reconhecimento; agora id estável no
+  catálogo/gerador (armaduraAVapor/sopradorDeBolhas/bastaoDeYagura)
+  + equipamentoId/snsId no detector e na ficha do item, nome
+  legado/manual mantido (pack atual inalterado).
+- **Design/a11y/responsivo**: sentido passivo da ficha vira
+  focável (`tabindex="0"`) p/ o `title`/`aria-label` ser
+  anunciado no teclado; linha quebra sem cortar no estreito.
+  Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3370-onda28.mjs`. Pacote `release-v3370/`
+  (downloads na futura tag v3.37.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.37.0.
+
+## v3.36.0 — Onda 27 lote 17 (local, não publicado)
+
+- **Assistidos lote 17**: contas fechadas novas no motor (leitura) —
+  plano Elbow Dif Vigor 9+nível+½Força↑/arremesso 5+Força/Nv 5
+  metade (H1 p. 61–63) e plano Straight avanço mín. 10m/arremesso
+  10+2×Força caído/Nv 6 +2 Agilidade finta (H1 p. 61–63). Uso segue
+  assistido/mesa; fechado segue 342/642.
+- **Restritos lote 17**: Sumi Bushin, Pontos Vitais, Efemeróptero,
+  Mushi Bunshin, Senro, Juuken Nv 1, Jūkenpō Ichigekishin, Sotorou,
+  Santorou, Moku Bunshin, Hipnose Sharingan e Voo — número fechado,
+  breakdown leitura, nenhum total muda, sem seletor novo.
+- **Mecânica/bug**: `temFuumaShuriken()` buscava só por nome — arma
+  do catálogo (LB p. 131–132) tem `armaId` estável e renomeada
+  perdia o reconhecimento; agora armaId/snsId + nome legado/manual.
+- **Design/a11y/responsivo**: total das habilidades de combate da
+  ficha inclui o `title` no `aria-label` focável (antes não
+  anunciado); linha quebra sem cortar nome no estreito. Fichário
+  intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3360-onda27.mjs`. Pacote `release-v3360/`
+  (downloads na futura tag v3.36.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.36.0.
+
+## v3.35.0 — Onda 26 lote 16 (local, não publicado)
+
+- **Assistidos lote 16**: contas fechadas novas no motor (leitura) —
+  plano Genkai Hakuri alcance 5+Esp/esfera 0,5×Esp/dano nível+Esp/
+  defesa −2 (H2 p. 75–76) e plano Shintenshin alcance 5+Int/
+  1 dia por nível/corpo até 100× alcance (LB p. 196–198). Uso segue
+  assistido/mesa; fechado segue 342/642.
+- **Restritos lote 16**: Transferência Celular, Sōjasōsai, Genkai
+  Hakuri, Rinbo Hengoku, Prisão Cristalina, Suishō Bunshin, Clone
+  Zetsu, Senpou Ryousei, Hakke Kuushou, Tsuuga, Kage Nui e
+  Shintenshin — número fechado, breakdown leitura, nenhum total
+  muda, sem seletor novo.
+- **Mecânica/bug**: reparo de marionete (H2 p. 89) buscava o Kit de
+  Ferramentas só por nome — kit comprado pelo catálogo LB140 tem
+  snsId estável e renomeado perdia o reconhecimento; agora snsId +
+  nome legado/manual.
+- **Design/a11y/responsivo**: chips de combate do cabeçalho (4)
+  incluem o `title` no `aria-label` focável (antes não anunciado);
+  resumo quebra de linha sem cortar no estreito. Fichário intacto,
+  sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3350-onda26.mjs`. Pacote `release-v3350/`
+  (downloads na futura tag v3.35.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.35.0.
+
+## v3.34.0 — Onda 25 lote 15 (local, não publicado)
+
+- **Assistidos lote 15**: contas fechadas novas no motor (leitura) —
+  plano Circo de Laser 1 laser/nível, dano base 2, refazer metade
+  (Nv 9 integral; H2 p. 117–118) e plano Nendo Bunshin Volátil
+  chakra nível+3/argila nível/Inflamável 8 (H2 p. 80). Uso segue
+  assistido/mesa; fechado segue 342/642.
+- **Restritos lote 15**: Nikudan Hari Sensha, Juuin Jutsu, Anjo de
+  Papel, Gedō Reanimação, Seis Braços, Akurobatto, Nendo Bunshin
+  Volátil, Circo de Laser, Kajousatsu, Cristalização, Prisma e
+  Dupla Linhagem — número fechado, breakdown leitura, nenhum total
+  muda, sem seletor novo.
+- **Mecânica/bug**: `temHiraishin()` buscava "Deus do Trovão" por
+  nome fora dos catálogos (LB p. 244) — item com id nunca casava;
+  agora id estável `deusDoTrovao` + nome legado.
+- **Design/a11y/responsivo**: chip pós-acerto do HUD e sentidos da
+  ficha incluem o `title` no `aria-label` (antes não anunciado);
+  nome quebra sem cortar no estreito. Fichário intacto, sem foto
+  nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3340-onda25.mjs`. Pacote `release-v3340/`
+  (downloads na futura tag v3.34.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.34.0.
+
+## v3.33.0 — Onda 24 lote 14 (local, não publicado)
+
+- **Assistidos lote 14**: contas fechadas novas no motor (leitura) —
+  plano Agarrar Agressivo Dif Vigor 2+CC/dano do ataque (GAS p. 31)
+  e plano Imobilização Dif 7+Força/−1 por manutenção/dano fixo
+  (GAS p. 34). Grappling segue mesa; fechado segue 342/642.
+- **Restritos lote 14**: Energizar Venenoso, Hachimon Tonkou,
+  Estilo da Lótus, Vontade do Fogo, Versatilidade, Areia Selada,
+  Hell Stab, Linger Bomb, Reverse Chop, Jigokudō, Ningendō e
+  Gyaku Kuchiyose — número fechado, breakdown leitura, nenhum
+  total muda (2 seletores novos com fonte).
+- **Mecânica/bug**: pré-requisito do Flutuar (GAS p. 51) buscava
+  Maestria pelo nome e "Usar Arma: Leque Gigante" nunca casava item
+  com id; agora id estável + categoria estruturada da escolha.
+- **Design/a11y/responsivo**: chips de aptidão, nomes de modo e de
+  poder incluem o `title` no `aria-label` (antes não anunciado);
+  nome quebra sem cortar no HUD estreito. Fichário intacto, sem
+  foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3330-onda24.mjs`. Pacote `release-v3330/`
+  (downloads na futura tag v3.33.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.33.0.
+
+## v3.32.0 — Onda 23 lote 13 (local, não publicado)
+
+- **Assistidos lote 13**: contas fechadas novas no motor (leitura) —
+  plano Estrangular Dif/dano de sufocamento (H2 p. 96; grappling
+  segue mesa), plano Talento Natural (LB p. 243), plano Técnica
+  Avançada (LB p. 243) e plano Aprendizagem Rápida (LB p. 243).
+  Escolha/compra/grappling seguem assistidos; fechado segue 342/642.
+- **Restritos lote 13**: Julgamento, Emissário Divino, Guillotine
+  Drop, Shuradō, Gakidō, efeitos Senninka, Selamento de Tinta,
+  Golem de Terra Insaciável, Yamata, Bastião Insano, Flautista e
+  Feixe de Luz — número fechado, breakdown leitura, nenhum total
+  muda, sem seletor novo.
+- **Mecânica/bug**: `temEfeito()` buscava por nome exato; efeito
+  renomeado ou escolhido dentro do poder (container) perdia
+  Energizar/Tremor/Barreira. Agora id estável (`efeitoId`/
+  `efeitosEscolhidosItem`, nome só legado sem id).
+- **Design/a11y/responsivo**: defesa Esquiva, Estabilizar, sentidos,
+  subaba Manobra e summaries de Poderes incluem o `title` no
+  `aria-label` (antes não anunciado); linhas quebram sem cortar
+  nome no HUD estreito. Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3320-onda23.mjs`. Pacote `release-v3320/`
+  (downloads na futura tag v3.32.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.32.0.
+
+## v3.31.0 — Onda 22 lote 12 (local, não publicado)
+
+- **Assistidos lote 12**: contas fechadas novas no motor (leitura) —
+  plano Izanagi usos/custo/Dif transplante (H2 p. 12–13), plano/Dif
+  Izanami (H2 p. 13) e plano Corpo de Fios tempo do Espaço de
+  Coração (H2 p. 57–58). Izanagi/Izanami são só PdM e Corpo de Fios
+  é gate: executor segue assistido (mesa/gate), sem fluxo inventado;
+  fechado segue 342/642. Grappling/escolha/cena seguem assistidos.
+- **Restritos lote 12**: Pergaminho da Super Besta, Kumo Soukei,
+  Conexão-Boneco, Hasukonsutoraku, Redução de Peso, Esfera de
+  Cristal, Labirinto, Chuva de Esporos, Nekozume, Tendō Repelir,
+  Jiraiken Explosão Aberta e Chakras Famintos (Mateki) — número
+  fechado, breakdown leitura, nenhum total muda, sem seletor novo.
+- **Mecânica/bug**: `nivelYamata()`, `jinchuuriki()`/
+  `temJinchuuriki()` e o gate Kamijutsu do PK buscavam por nome
+  exato; item renomeado perdia nível/gate. Agora id estável
+  (`idAptidaoItem`/`idHijutsuItem`, legado sem id pelo catálogo).
+- **Design/a11y/responsivo**: botões de poder, ferramenta,
+  marionete, arma de fogo e perícia bloqueada incluem o motivo do
+  veto no `aria-label` (antes só no `title`, não anunciado); linhas
+  quebram sem cortar nome no HUD estreito. Fichário intacto, sem
+  foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3310-onda22.mjs`. Pacote `release-v3310/`
+  (downloads na futura tag v3.31.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.31.0.
+
+## v3.30.0 — Onda 21 lote 11 (local, não publicado)
+
+- **Assistidos lote 11**: contas fechadas novas no motor — Dif/plano
+  Haremu (GAS p. 43–44), dano Raiton Kage Bunshin (GAS p. 45–46),
+  parâmetro Mestre da Criação sem metade (GAS p. 38), teto/bônus
+  Instinto de Batalha (LB p. 244) e plano Hitokugutsu
+  (H2 p. 98–100). Escolha/cena/mesa/gate (Talento Natural, Técnica
+  Avançada, Corpo de Fios, Aprendizagem Rápida, Izanagi/Izanami)
+  segue assistido.
+- **Restritos lote 11**: Enmaku, Braços de Serpente, Conexão-Corpo,
+  Membros Esticáveis, Membros/Areia de Ferro Venenosa, Corrente,
+  Gedō Mazō, Olho de Aranha, Desenhos Rastreadores, Ingestão de
+  Chakra e Reverberação — número fechado, breakdown leitura,
+  nenhum total muda, sem seletor novo.
+- **Mecânica/bug**: `nivelInstintoBatalha()` buscava por nome exato
+  em talento; item renomeado perdia o teto −2 do Nv 2 (LB p. 244).
+  Agora usa `nivelEfetivoAptidao` por id estável (legado sem id
+  resolve pelo catálogo).
+- **Design/a11y/responsivo**: botões de efeito bijuu, técnicas
+  samurai, posturas, Invocar e Fintar incluem o motivo do veto no
+  `aria-label` (antes só no `title`, não anunciado); linhas
+  bijuu/samurai/kuchiyose quebram sem cortar nome no HUD estreito.
+  Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3300-onda21.mjs`. Pacote `release-v3300-onda21/`
+  (downloads na futura tag v3.30.0; a pasta antiga `release-v3300/`
+  é da v3.3.0 e fica intacta). Publicar só com a palavra expressa
+  de Ricardo para a v3.30.0.
+
+## v3.29.0 — Onda 20 lote 10 (local, não publicado)
+
+- **Assistidos lote 10**: contas fechadas novas no motor — categoria
+  da finta Flechas do Domínio Ninpou (LB p. 74), plano Kawarimi/
+  Perfeito contra área (LB p. 124–125; GAS p. 38), parâmetro do
+  Controle Perfeito Int×Esp (LB p. 244), plano Regeneração de Vigor
+  dano/custo/cura (H2 p. 13–14) e percentual Chakra Expandido
+  Jiongu +10%/coração teto 40% (H2 p. 58). Escolha/cena/mesa/gate
+  (Talento Natural, Técnica Avançada, Corpo de Fios, Instinto de
+  Batalha, Izanagi/Izanami/Haremu, clone Raiton) segue assistido.
+- **Restritos lote 10**: Controle de Caloria, Kage Shibari,
+  Byakugan, Jiraiken, Kongou Fuusa, Extração Energética, Hakkeshou
+  Kaiten, Montaria, Baika no Jutsu, Tendō Atrair, Espadas
+  Super-Vibrantes e Kyoumei Supika — número fechado, breakdown
+  leitura, nenhum total muda.
+- **Mecânica/bug**: handler do Kawarimi ignorava o Kawarimi
+  Perfeito; agora usa `planoKawarimi` do motor e detecta o Perfeito
+  por id estável (`temTalentoId`/`temAptidao`), com flavor próprio
+  no card. Área segue confirmada pelo jogador/mesa.
+- **Design/a11y/responsivo**: botões de manobra especial/distância/
+  rebater/anular e de técnica/efeito jinchuuriki incluem o motivo
+  do veto no `aria-label` (antes só no `title`, não anunciado);
+  linhas quebram sem cortar nome no HUD estreito. Fichário
+  intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3290-onda20.mjs`. Pacote `release-v3290/`
+  (downloads na futura tag v3.29.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.29.0.
+
+## v3.28.0 — Onda 19 lote 9 (local, não publicado)
+
+- **Assistidos lote 9**: contas fechadas novas no motor — Domínio
+  da Água pontos/bônus (LB p. 72–73), Dif Domínio do Fogo 7+2×nível
+  (LB p. 73), dureza extra Domínio da Terra com teto (LB p. 73),
+  deslocamento Domínio do Vento pela metade (LB p. 73), raio/Dif
+  Ilusão Musical (GAS p. 36–37), socos/Dif/alcance Raigou
+  (GAS p. 44–45), multiplicador Técnica de Cura Arriscada
+  (GAS p. 39) e ignora dureza Elemento Natural: Fuuton +2
+  (H2 p. 8). Escolha/cena/mesa (Instinto de Batalha, Mestre da
+  Criação, Aprendizagem Rápida, Izanagi/Izanami/Haremu, clone
+  Raiton) segue assistido.
+- **Restritos lote 9**: Youton Corrosivo, Carga de Lava,
+  Capacidade dos Ventos, Tsubaki/Sawarabi no Mai, Kujaku Myoho
+  Cura/Saimin, Regeneração/Chakra Expandido Uzumaki, Espada de
+  Chakra Branco, Demônio do Vento e Reserva de Água — número
+  fechado, breakdown leitura (seletor novo `danoFixo`).
+- **Mecânica/bug**: `estabilizar()` marcava Estável em imortal
+  Jashin (imune a Morrendo, H2 p. 44–45) porque chamava
+  `estadoMorrendo(vit, {})`; agora passa `imortal` do paciente
+  por id estável, como o tick do turno.
+- **Design/a11y/responsivo**: botões repetidos de arma de fogo
+  (disparar/mira vital/recarregar/recarga rápida/simular/reparar/
+  falha de pólvora) e de região de névoa nomeiam arma/região no
+  `aria-label`; linhas quebram sem cortar nome no HUD estreito.
+  Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3280-onda19.mjs`. Pacote `release-v3280/`
+  (downloads na futura tag v3.28.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.28.0.
+
+## v3.27.0 — Onda 18 lote 8 (local, não publicado)
+
+- **Assistidos lote 8**: Senjutsu Níveis 1–3 marcados `fechado`
+  (Modo Eremita/recurso/bônus já existiam) e contas fechadas novas
+  no motor — Dif Henge Perfeito 9+Disfarce (GAS p. 36), Dif Kawarimi
+  Explosivo 9+Prestidigitação (GAS p. 37–38), penalidade
+  Furtividade Ágil 0/−1 (GAS p. 40), margem Domínio do Raio −1
+  (LB p. 73), dano Shuriken Kage Bunshin +1/+2 (GAS p. 46).
+  Domínios elementais/Ilusão Musical/Aprendizagem Rápida/Izanagi/
+  Izanami/Haremu seguem assistidos (cena/escolha/mesa).
+- **Restritos lote 8**: Demolição, Bakushou, Rakanken, Possessão
+  da Serpente Branca, Imortalidade, Manto de Areia de Ferro, Golem
+  de Pedra, Straight, Ouro Reluzente e Mina Explosiva — número
+  fechado, breakdown leitura (seletores novos no vocabulário).
+- **Mecânica/bug**: `estadoMorrendo` ignorava a Imortalidade do
+  Jashin (H2 p. 44–45) — imune a Morrendo, combate com Vit 0..−20,
+  −21 decapitado/indefeso/vivo; tick do turno passa `imortal` por
+  id estável. Sangramento segue gerando perda, como manda o livro.
+- **Design/a11y/responsivo**: botões repetidos ativar/desativar
+  modo e +/− de recurso nomeiam modo/recurso no `aria-label`;
+  linha de modo quebra sem cortar nome no HUD estreito. Fichário
+  intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchets
+  conferidos no medido (aura 38, todo 21, órfãos 0, descriptions
+  303/227) — nenhum defasado seguro p/ apertar nesta onda.
+- Teste `test-v3270-onda18.mjs`. Pacote `release-v3270/`
+  (downloads na futura tag v3.27.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.27.0.
+
+## v3.26.0 — Onda 17 lote 7 (local, não publicado)
+
+- **Assistidos lote 7**: Kugutsu, Kurohigi, Shirohigi, Akahigi,
+  Capacidade, Químico e Engenheiro marcados `fechado` (fluxo já
+  existia: conectar/limites de marionetes, conjunto Akahigi, +1 de
+  dano base Ninpou, gates de Venefício/Kugutsu). Estrangular/
+  Hitokugutsu/Talento Natural/Técnica Avançada/Controle Perfeito/
+  Instinto de Batalha/Domínios seguem assistidos (mesa/escolha).
+- **Restritos lote 7**: Juuinka Ichi/Ni, Rinnegan (−10% chakra
+  total), Ilusões Avançadas, Sopro Concentrado, Brisa de Navalha,
+  Choudan Bakugeki, Ooiga Gatenga, Elemento Natural: Katon, Mil
+  Clones, Prisão do Tubarão e Nuvem Tempestuosa — número fechado,
+  breakdown leitura.
+- **Mecânica/refino**: Químico/Engenheiro detectados por
+  `aptidaoId` (`temAptidao`), não pelo nome exibido — renomear o
+  item não desliga o gate nem nome parecido liga errado.
+- **Design/a11y/responsivo**: botões repetidos de marionete
+  (conectar/desconectar/reparar/ejetar/atacar) nomeiam marionete
+  (e dispositivo) no `aria-label`; linha de dispositivo quebra sem
+  cortar nome no HUD estreito. Fichário intacto, sem foto nova.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchet
+  `descriptionModulo` apertado ao medido (300→227); fonte 0,
+  aura 38, todo 21, órfãos 0 mantidos.
+- Teste `test-v3260-onda17.mjs`. Pacote `release-v3260/`
+  (downloads na futura tag v3.26.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.26.0.
+
+## v3.25.0 — Onda 16 lote 6 (local, não publicado)
+
+- **Assistidos lote 6**: Usar Arma, Arremessador de Utilitários/
+  Eficiente, Auxiliador Especialista, Avaliador do Perigo, Fuuma
+  Shuriken Criadas/Kousen, Tiro Preciso Nv2, Usar Pólvora,
+  Utilitarista Rápido, Resistência Maior, Disparos Sujos, Recarga
+  Precisa, Gun Fu, Mira Vital, Armamento Pesado, Alcance
+  Estendido, Atirador Ágil, Burro de Carga e Metabolismo Rápido
+  marcados `fechado` (fluxo já existia; Metabolismo ganhou fluxo).
+- **Restritos lote 6**: Sons de Guizo, Explosão Sonora, Badalar do
+  Sino, Neblina Ácida (Dif −2), Bunbun Baika, Hakke 128 Pontos,
+  Karamatsu no Mai e Espelhos Demoníacos — número fechado,
+  breakdown leitura (seletor `absorcao` no vocabulário).
+- **Descanso**: Metabolismo Rápido dobra Vitalidade e Chakra do
+  descanso completo (GAS p. 41; base LB p. 259–260) — antes era
+  ignorado; conta pura `recuperacaoDescanso`, card informa.
+- **Design/a11y**: botões repetidos do HUD (usar ferramenta,
+  equipar, abrir consumível, atacar) nomeiam o item no
+  `aria-label`; alvo de toque mínimo de 32px; HUD estreito
+  (≤420px) quebra rótulo sem cortar nome. Fichário intacto.
+- **Compêndio 1.8.5 (conteúdo inalterado)/refino**: ratchet
+  `descriptionSistema` apertado ao medido (37707→303); fonte 0,
+  aura 38, todo 21, órfãos 0 mantidos.
+- Teste `test-v3250-onda16.mjs`. Pacote `release-v3250/`
+  (downloads na futura tag v3.25.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.25.0.
+
+## v3.24.0 — Onda 15 lote 5 (local, não publicado)
+
+- **Assistidos lote 5**: Ambidestria/Guerreiro/Lutador/Lutar às
+  Cegas/Mestre dos Selos/Ponto Cego/Saque Rápido/Tiro Longo/Tiro
+  Preciso/Corpo Esguio/Usar Armaduras Pesadas/Armadura Samurai/
+  Diligente Nv2/Técnica Acelerada/Ninja Médico/Rashoumon marcados
+  `fechado` (fluxo já existia); sem fluxo comprovado segue assistido.
+- **Restritos lote 5**: Hibon Ninpou, Armadura de Raios Nv1, Lariat,
+  Elbow, Congelamento, Hyouton, Efeito Estroboscópio, Onda
+  Queimante, Garouga e Hakke 32/64 — número fechado, breakdown leitura.
+- **Condições/invocação/economia**: nível do Debilitado (1–3,
+  LB p. 276) vale também na defesa (antes fixo −1); Comandar
+  Parceiro com divisor de dano fechado assistido (LB p. 269:
+  ÷2 com 1 parceiro, ÷3 com 2; mesa declara a ação padrão);
+  `valorVenda` delega p/ `valorVendaTotal` (conta única).
+- **Design/a11y**: chips passivos do HUD focáveis por teclado (não
+  só `title`); ficha estreita (≤420px) quebra linha de item sem
+  cortar nome; chip nunca passa da carta. Fichário intacto.
+- **Compêndio 1.8.5/código**: 3 ícones órfãos duplicados removidos
+  (armas/bomba-de-fumaca, bomba-luminosa, tarja-explosiva — as
+  cópias usadas em ferramentas-utilitarias ficam; órfãos 3→0);
+  exports mortos `COMPENDIUM_MIN_VERSION`/`aptidaoCompletaPorId` fora.
+- Teste `test-v3240-onda15.mjs`. Pacote `release-v3240/`
+  (downloads na futura tag v3.24.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.24.0.
+
+## v3.23.0 — Onda 14 design/lote 4 (local, não publicado)
+
+- **Design dinâmico sem foto/repetir**: settings de leitura
+  existentes (fonte/densidade) alcançam HUD e chat; transição de
+  estado (aria-pressed/expanded, carta aberta) só sem movimento
+  reduzido; chat como container (≤340px botões empilham); foco
+  dentro da carta/seção acende a borda (`forced-colors` cobre).
+  Fichário intacto (placas Nome +/Nome −, sem nuvens).
+- **Assistidos lote 4**: Espadachim/Sabre Samurai/Iaido/Issen,
+  Kai Perfeito e Ilusão Profunda marcados `fechado` (fluxo já
+  existia); sem fluxo comprovado segue assistido.
+- **Restritos lote 4**: Armadura de Raios Nv2/3, Tubos de Ar,
+  Armadura de Pó de Ouro, Adição de Peso, Petrificação,
+  Mumificar e Infligir Medo — número fechado, breakdown leitura.
+- **Condições/economia**: Confuso assistido 1d8 (tabela LB
+  p. 275–278, card; mesa aplica); venda = metade do total
+  (LB p. 126; 2×1 Ryos = 1, antes 0).
+- **Compêndio 1.8.4**: todo defasado 23→21 (Perícia Inata e
+  Rashoumon já têm fluxo); fonte 0; aura 38 (sem arte exata do
+  clã/natureza no acervo — não forçar arte errada).
+- **Acessibilidade/performance**: aria-label com nome do
+  efeito/atributo nos botões Rolar/Usar e chips do HUD; selo de
+  resolução `role="status"`; ficha de item com render parcial
+  nos handlers (submit segue completo).
+- Teste `test-v3230-onda14.mjs`. Pacote `release-v3230/`
+  (downloads na futura tag v3.23.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.23.0.
+
+## v3.22.0 — Onda 13 fechamento seguro (local, não publicado)
+
+- **Descritores fecháveis restantes**: De Pé/Rolamento/Perícia
+  Inata/Duro de Matar/Réplica Enganadora/Envenenar/Oiroke/Trabalho
+  Duro/Impedir Selos/Seguir Passo/Yojinbo/Iaigiri + metas de
+  controle (Potencializar/Elevada/Poderosa/Controle de Chakra/
+  Impacto/Domínios) e Kai marcados `fechado` (fluxo já existia);
+  sem fluxo comprovado (Izanagi, Haremu, Domínio da Terra…) segue
+  assistido.
+- **Restritos lote 3**: Shikigami Nv1, Avanço Ofensivo, Cristal
+  Guiado, Souma Nv1, Artesão de Ossos, Hakken, Shikakyu e
+  Relâmpago Negro — número fechado do texto, breakdown somente
+  leitura, nenhum total muda.
+- **Condições**: Estabilizar com teste (Vigor Dif 18 reação /
+  Medicina Dif 16 padrão, 1 nível por teste — LB p. 259, 277–278;
+  botão no HUD, Shift = Medicina; Morrendo sem Sangrando vira
+  Estável); Morrendo derivado no HUD (Vit −11..−20) e tick −2/turno
+  sem somar com Sangrando; Sufocamento com tick Vigor/turno quando
+  Dif+dano fixo estão guardados na condição (sem valor = NC,
+  LB p. 278; Dif é do efeito).
+- **Economia**: catálogo comprável LB p. 140 (30 itens/serviços,
+  preço/compartimentos da tabela) no diálogo Comprar da ficha —
+  item entra na ficha, serviço só debita, card + desfazer;
+  `comprarItem` aceita dados sem id.
+- **Compêndio 1.8.3**: aura 46→38 ligando arte existente
+  (Suiton p/ Hoshigaki/Hozuki, Fuuma Shuriken p/ Fuuma); restam
+  clãs sem emblema/natureza exata no acervo.
+- **Acessibilidade/performance**: condições e oportunos do HUD
+  focáveis por teclado (não só `title`); lista de condições com
+  mapas únicos (sem `find` por condição).
+- Teste `test-v3220-onda13.mjs`. Pacote `release-v3220/`
+  (downloads na futura tag v3.22.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.22.0.
+
+## v3.21.0 — Onda 12 design/qualidade (local, não publicado)
+
+- **Ficha dinâmica sem foto**: selo de NC muda de estado com a
+  Vitalidade (anel + rótulo em texto — cheia/reduzida/crítica/
+  zerada, nunca só cor), microinterações curtas só sem
+  `prefers-reduced-motion` (pulso só no crítico), container query
+  do cabeçalho ≤640px e densidade (setting existente) alcançando
+  cabeçalho/chips. `forced-colors` cobre selo e chat.
+- **Chat**: selo de resolução acessível (✓ Acerto / ✕ Defesa se
+  sustenta, símbolo decorativo, texto manda) no resultado do fluxo.
+- **Restritos lote 2**: modificadores transcritos só de número
+  fechado no texto (Mokuton, Kami Ninpou, Peso do Ouro, Ouro
+  Pegajoso, Arsenal Completo, Manipulação Física, Anatomia Zetsu,
+  Souma Nv2) — breakdown somente leitura, nenhum total muda.
+- **Assistidos fecháveis**: clones/Kyoudo/Fascinar/Miragem/
+  Encantar/Sensor/Técnica Eficiente marcados `fechado` (fluxo já
+  existia das Ondas 10–11); sem fluxo comprovado, segue assistido.
+- **Compêndio**: `system.fonte` promovida nas 78 entradas que
+  faltavam — página já constava na descrição (armas LB p. 137–139,
+  invocações, marionetes) ou no catálogo (poderes comuns/Magen);
+  fonte ausente 78→0. `todo` separado em lacuna do livro (15) ×
+  nota de automação/mesa (8) no validador e no rótulo da ficha.
+  Container/clã sem descrição mostra "não consta" visível.
+- **i18n**: poda provada de 317 chaves sem referência em código/
+  templates/styles/packs/manifestos (765→448; restam só `TYPES.*`,
+  convenção do Foundry); validador agora prova também nos packs.
+- **Testes**: suíte única `tools/testar-tudo.mjs` (core/motor/
+  build/ondas, sem CI); asserts de versão das ondas antigas
+  atualizados (não prendem mais a versão da época).
+- Teste `test-v3210-onda12.mjs`. Pacote `release-v3210/`
+  (downloads na futura tag v3.21.0). Publicar só com a palavra
+  expressa de Ricardo para a v3.21.0.
+
+## v3.20.0 — Onda 11 sensores base (local, não publicado)
+
+- **Fonte única de sentidos** (`module/sensores.mjs`, puro):
+  catálogo por `snsId` com `{tem, ligado, alcance}` derivados —
+  Sensor/Solo/Olfato (variante é escolha estruturada na ficha da
+  aptidão; item legado sem escolha = Sensor normal), Hakken,
+  Kagura (passivo metade do alcance, ativo dobra), Byakugan,
+  Senjutsu Nv 1/2, Kurama, Sensor de Mentes, audição/Osekkai,
+  Sharingan/Rinnegan, Papéis Sensores e Samehada. Aposenta a
+  divergência posse×HUD×schema morto. **Sem identidade e sem
+  quantidade em nenhum sentido** (decisões de Ricardo,
+  2026-12-13); Byakugan/Kagura não medem poder nem analisam
+  emoções. Alcance só onde livro/catálogo consta — audição,
+  Sharingan, Rinnegan, Papéis e Samehada ficam **TODO assistido**
+  (sem canvas, sem número inventado); custo do Kagura ativo não
+  consta e não é cobrado.
+- **Ligar/usar com custo do livro** na ficha e no HUD
+  (`alternarSentido`): Sensor 5, Limitado 3, Hakken 2, Mentes 2
+  de chakra; sentido de modo liga pelo modo. **Olfato**: 3 de
+  chakra, Rastrear Dif 20 (Shift = ambiente forte, Dif 30),
+  resultado sussurrado **só ao mestre** (sente ou não presença,
+  sem identidade/quantidade); card público não revela resultado.
+- **Canvas atrás de setting de mundo** `sensoresCanvas`, que
+  **nasce desligado**: ligado, `DetectionMode` `walls:false`
+  (atravessa parede, localização exata, marcador genérico sem
+  identidade) p/ Sensor/Solo/Hakken/Kagura/Byakugan/Senjutsu/
+  Kurama/Mentes, ponte ator→token (`token.detectionModes` por
+  id) sincronizada em ligar/desligar, modo, condição e cena.
+  **Token hidden nunca é revelado por padrão**; solo só quem toca
+  o solo (elevação/flag `tocandoSolo` do mestre), mente só com
+  consciência (flag `consciencia=false` desmarca; marionete não
+  tem mente), chakra zerado some do sensor de chakra.
+- **Desligamento por condição**: Cego desliga visão
+  (Byakugan/Sharingan/Rinnegan), Surdo desliga audição,
+  Inconsciente desliga todos, Anular Sentido desliga o sentido/
+  categoria nomeado (flag `sentidoAnulado`); sensor de chakra
+  funciona cego. **Névoa** agora confere sentido ligado + alvo
+  dentro do alcance (antes posse ignorava a qualquer distância).
+  Alvo só detectado marcado com **T** entra no fluxo de ataque
+  como o visível (o núcleo decide se aceita o T — verificar ao
+  vivo como jogador).
+- Testes: test-v3200-onda11 0/12 antes → 12/12 (ver registro);
+  core/motor/build/ondas no registro. Pacote local
+  release-v3200/ (downloads na futura tag v3.20.0; compêndio
+  1.8.2 inalterado). Nada publicado; não verificado ao vivo no
+  Foundry. Publicar só com a palavra expressa de Ricardo para a
+  v3.20.0.
+
+## v3.19.0 — Onda 10 clones/Kyoudo/restritos/áreas/listeners (local, não publicado)
+
+- **Clones ator/token assistido** (LB p. 76–80): `criarClones()` cria
+  ator vinculado (token `actorLink` ao lado, se a cena permitir) com
+  teto/custo do livro (Nv1 até 2, Nv2 até 6 e falha em Habilidade de
+  Combate; 1 chakra/clone; Kage 0 chakra + 3 Vitalidade/cópia +
+  divisão do chakra; Iwa Vitalidade 1/5; Vit 1/chakra 0, −3 em todos
+  os testes; Verdadeiro 1 único; Perfeito PdM até 6 sem penalidade;
+  Baika veta). **Sem ownership automática**: ownership do original
+  não é copiada/concedida — quem controla o clone é decisão do
+  mestre. Card com **Desfazer clones** (dispensa token/ator e devolve
+  o custo por delta; Kage devolve o chakra restante ao dispensar).
+  Posição/ações do clone são da mesa; não reutilizar no turno do
+  desfazer é TODO assistido (sem âncora de turno confiável).
+- **Kyoudo Kyouka acumulado** (LB p. 80–81): `acumularKyoudo()` paga
+  metade do Espírito uma vez e guarda o estado (dano base Nv1
+  1/2 Espírito + Iryou, Nv2 Espírito + Iryou; Acrobacia Dif
+  9 + Espírito); `liberarKyoudo()` consome ao liberar no ataque
+  desarmado (acertando ou não). Segundo clique não cobra de novo.
+- **Restritos estruturados (lote)**: 19 efeitos cujo texto do
+  catálogo já traz número fechado ganharam `modificadores`
+  transcritos (8 portões Hachimon, Dokujutsu, Resistência
+  Insaciável, Marca de Ferro, Elemento Natural Terra/Suiton,
+  Corpulência, Resiliência, Predador Aquático, Suika, Armadura
+  Óssea, Kujaku Myoho Sacrifício) + `breakdownRestritos()` somente
+  leitura no tooltip da ficha. **Nenhum número muda**: onde já
+  somava (Hachimon etc.), continua somando uma vez só.
+- **Técnicas de aptidão fechadas**: Fascinar (LB p. 80, Dif
+  6 + Inteligência, Fascinado via vínculo de genjutsu), Oiroke
+  (GAS p. 43, Dif 7 + 1/2 NC alvo + 1/2 Disfarce, Fascinado +
+  Fintado), Encantar (GAS p. 41–43, Dif 6 + Int; em combate −6;
+  atitude é da mesa), Miragem (LB p. 82, 1 chakra/categoria com
+  teto por Inteligência) e Trabalho Duro (LB p. 83–84, bonificação
+  escolhida guardada em estado). Sem alvo mirado: card assistido
+  com a Dif calculada. Atração/atitude/conteúdo da ilusão: mesa.
+- **Áreas → Scene Region efêmera** (LB p. 86–88, 94): descritor
+  estruturado por efeito (Cone/Círculo/Cilindro/Linha/Onda; tamanho
+  padrão 1 m/Espírito; diâmetro no círculo) e
+  `criarRegiaoAreaEfemera()` atrás do setting de mundo
+  `regioesAreaEfemeras`, que **nasce desligado**. Sem forma no
+  livro/catálogo: nenhuma região. Ângulo do cone não consta no
+  livro (derivado da largura final, marcado na nota); região só
+  mostra a área, nunca aplica dano.
+- **AbortController/listeners idempotentes**: escopo por janela
+  (`criarEscopoListeners`) no HUD e nas fichas de ator/item —
+  idempotente por elemento+evento+chave, abortado ao fechar.
+  **DOM**: `tools/medir-dom-v3190.mjs` (harness estático, teto
+  600 nós/template; maior template 140) + `game.shinobi.medirDom()`
+  para o DOM vivo no Foundry.
+- Testes: test-v3190-onda10 0/10 antes → 10/10 (ver registro);
+  core/motor/build/ondas no registro. Pacote local release-v3190/
+  (downloads na futura tag v3.19.0; compêndio 1.8.2 inalterado).
+  Nada publicado; não verificado ao vivo no Foundry. Publicar só
+  com a palavra expressa de Ricardo para a v3.19.0.
+
+## v3.18.0 — Onda 9 identidade/qualidade (local, NÃO publicado)
+
+- **snsId explícito no schema** de item e ator (`system.snsId`,
+  formato `sns.*`): as 55 entradas do compêndio sem identidade
+  (armas 42, equipamentos 10, marionetes de exemplo 3) ganharam id
+  estável do slug do ícone/exemplo — nunca do nome exibido.
+  Geradores (armas/kugutsu) e a fonte (`tools/identidade-icones-v3180.mjs`,
+  idempotente) mantêm; compêndio **1.8.2** recompilado em LevelDB e
+  validado (468 entradas/28 packs, 0 sem snsId).
+- **Ícones aura 166 → 46**: ligados a arte já existente por origem
+  (arte do hijutsu/clã pai), categoria (aptidões Gerais/Manobra) e
+  poder (efeito da natureza). Sem arte nova inventada: os 46
+  restantes são clãs sem emblema no acervo (só Uchiha/Uzumaki têm).
+  Ratchet novo: aura 46, semSnsId 0.
+- **en.json é fallback honesto**: marcado no `system.json` (nome do
+  idioma + descrição) — o texto continua em português, sem tradução
+  fingida. `lang/en.json` não foi traduzido nesta onda.
+- **Migração nº 3** (`identidade-snsid-explicita`): aviso prévio ao
+  mestre antes de migrar + relatório por ator sussurrado só ao
+  mestre ao final; carimba `system.snsId` onde já derivável.
+  Sem reorganização de packs/ids nesta onda — `uuidRedirects`
+  desnecessário (nenhum pack renomeado/movido, nenhum `_id` mudou).
+- **Chat dano/fluxo payload v1**: flags tipadas com histórico de
+  eventos (`criado`/`aplicado`/`desfeito`), sem HTML anexado;
+  cartões legados sem `v`/`historico` continuam funcionando.
+- **Anti-card-forjado**: aplicar dano e resolver defesa conferem o
+  autor da mensagem × atacante/defensor declarados — autor precisa
+  controlar um dos dois ou ser o mestre. Exceção documentada:
+  macro executada pelo mestre autora como mestre (permitida);
+  macro de jogador só vale para atacante que ele controla.
+
+## v3.17.0 — Onda 8 atores/criação/privacidade (local, NÃO publicado)
+
+- **PdM por ator** (LB p. 280–281): modo completo/simplificado/
+  capanga + estilo no NPC. Simplificado sem distribuir perícias
+  (teste e exibição usam o atributo; Vitalidade/Chakra ajustáveis).
+  Capanga só marca e exibe os ajustes do livro (precisão 3+NC, dano
+  NC−3, 1 Vitalidade, sem crítico/oportuno contra não-capanga,
+  falha automática com exceção Parceiros) — motor não impõe.
+- **Invocação NC<4** sem pontos (LB p. 225–226) e nasce com
+  Vitalidade/Chakra cheios; **marionete abre na aba Kugutsu**.
+- **Conferência de criação somente leitura** no modo Editar
+  (checklist `validarCriacao()` + resumo): gasto mínimo criação e
+  evolução (LB p. 27, 31–32, sem PP), 3 aptidões gratuitas por
+  contagem, Ryos iniciais × atuais (LB p. 126), selo "Estudante da
+  Academia — sem PP" no cabeçalho com aviso se houver PP gasto.
+- **Privacidade**: rolagem informativa respeita o seletor do núcleo
+  (`core.messageMode` gm/blind/self); card transacional (proposta/
+  botão que outro clica) continua público.
+- **Leitura do jogador** (client): fonte 100/112/125%, densidade,
+  contraste e movimento com padrão do SO (`prefers-contrast`/
+  `prefers-reduced-motion`). Sem personalização de HUD tema/abas.
+- **Picker de compêndio filtrado** por livro/categoria/clã/NC,
+  reusando o índice dos packs; adicionar = mesmo caminho do arrastar.
+- Testes: test-v3170-onda8 8/8 (0/8 antes); core 9/9, motor 15/15,
+  build 9/9; Ondas 1–7/HUD só versão superada.
+- Pacote local release-v3170/ (build-seco; downloads na futura tag
+  v3.17.0). Prévia previa-ficha-v3170-pdm-conferencia-20261220-013713.html
+  (PNG não gerado: sem Chromium nesta sessão). Nada publicado; não
+  verificado ao vivo no Foundry. Publicar só com a palavra expressa
+  de Ricardo para a v3.17.0.
+
+## v3.16.0 — Onda 7 genjutsu/economia/invocação (local, NÃO publicado)
+
+- **Genjutsu**: vínculo "sob genjutsu" guardado na condição
+  direcionada da vítima (origem/conjurador, fonte/tipo, custo, Dif
+  de resistência, tentativas de Notar, já-notou). Card sussurrado só
+  para mestre + conjurador (menor revelação); vítima só entra no
+  sussurro após notar. **Notar** oferecido no card: Inteligência Dif
+  resistência −1, −1 acumulativo por tentativa (LB p. 235; Fascinar
+  p. 80 — sucesso liberta o Fascinar). **Kai** sobre o vínculo
+  (LB p. 124): em si sem teste/custo após notar; em outro, teste
+  Espírito/Inteligência contra a Dif guardada (sem reduções de
+  Notar; Ilusão Profunda +1 extra, LB p. 74) e custo = custo do
+  genjutsu. Quebra por dano só **informa** no card de resultado
+  (Compulsão Magen ≥ 2× custo, LB p. 235; Fascinar qualquer dano,
+  LB p. 80) — nunca liberta automático. Avaliar Genjutsu geral
+  continua fora. Sem contar turnos/ações (2º turno é da mesa).
+- **Economia assistida** (sem loja/Bingo): total de Ryos derivado
+  (mãos + guardados) na aba Equipamentos; comprar pelo preço do
+  item debitando do total e vender por metade (LB p. 126), card +
+  desfazer por delta (Ryos e quantidade); item da vila
+  (`origemAquisicao: "vila"`) avisa ao vender, sem bloquear.
+  **Recompensa de missão D–S** (LB p. 286–287): calculadora credita
+  participantes escolhidos (valor + bônus/membro a menos que 4),
+  card + desfazer em todos; divergência "≈20% do custo" registrada,
+  não resolvida. **Patente militar** é campo do mestre, separada do
+  nível shinobi derivado do NC só leitura (LB p. 28); sem promoção
+  automática.
+- **Invocação**: retorno a Vitalidade 0 oferecido no card de dano e
+  dispensa sem token (ficha fica, marca retornada na cena) com
+  desfazer da marca; uso/chakra não são devolvidos (não consta
+  devolução; cancelada não repõe na cena, LB p. 225).
+- Testes: test-v3160-onda7 10/10 (0/10 antes); core 9/9, motor
+  15/15, build 9/9; Ondas 1–6 só versão superada.
+- Pacote local release-v3160/ (build-seco; downloads na futura tag
+  v3.16.0). Nada publicado; não verificado ao vivo no Foundry.
+  Publicar só com a palavra expressa de Ricardo para a v3.16.0.
+
+## v3.15.0 — Onda 6 meta/gates (local, NÃO publicado)
+
+- **Meta de controle** (LB p. 72): Potencializar (LB p. 74:
+  área/alcance ×2 ou dano base +1), Técnica Elevada (+2 Dif de
+  Perícia, LB p. 75), Técnica Poderosa (grau +0,5, LB p. 75),
+  Técnica de Controle de Chakra (−3 custo mín. 1; −1 dano/dureza/
+  Dif, GAS p. 38–39), Técnica de Impacto (instantânea; Vigor Dif
+  comum −2 ou Caído, GAS p. 39) e Domínios Simples/Mecânico
+  (GAS p. 35–36). Botão no HUD e na ficha onde há posse, estado
+  ativa → próxima técnica, expira ao usar, clicar de novo cancela;
+  só parâmetro estruturado/conhecido. Meta × Domínio no mesmo
+  parâmetro: vale o maior, não soma (empilhamento não consta —
+  TODO). Domínio Simples dura a cena (1 escolha/cena); Mecânico só
+  com mecanismo confirmado no uso. Técnica Eficiente continua só
+  no card de dano pós-acerto (LB p. 74), sem estado duplicado.
+- **Gates**: Ninja Médico trava Iryou sem a aptidão antes do custo
+  (requisito fechado, LB p. 75/120); Envenenar Arma valida posse e
+  o limite 3 armas/30 projéteis por dose (GAS p. 40; dose = TODO
+  assistido); Perícia Inata oferece re-rolagem no card de
+  perícia/Concentração/Combate Próximo/Avaliar, sem impor e sem
+  falha crítica (LB p. 76; Avaliador concede em Concentração).
+- **Duro de Matar** (LB p. 75) ofertado no card de dano quando o
+  dano zeraria a Vitalidade (não em crítico, 1×/dia, teto ao
+  aplicar) e **Réplica Enganadora** (LB p. 82) ao falhar a defesa
+  simples por ≤2 em CC/projétil (4 de chakra, clone recebe o
+  ataque, limite/cena por nível; token é da mesa). Sem impor,
+  sem lembrete de regra.
+- **Canhão restrito pelo motor comum** (LB p. 95): 13 origens
+  transcritas dos textos locais/catálogo (Dokujutsu, Hibon/Kami/
+  Kikai Ninpou, Senninka, Mokuton, Hyouton, Yonbi Youton, Jiongu,
+  Kibaku Nendo, Tubos de Ar/Ototon, Elementos Irrestritos/Zetsu,
+  Suika) com dano adicional/alcance onde constam e TODO onde não
+  constam; só roteia efeito já escolhido/conhecido ou concedido
+  no Nv 1 (Senninka/Jiongu), com meta/Técnica Eficiente do motor.
+- Testes: test-v3150-onda6 19/19 (0/19 antes); core 9/9, motor
+  15/15, build 9/9; Ondas 1–5 só versão superada.
+- Pacote local release-v3150/ (build-seco; downloads na futura tag
+  v3.15.0). Nada publicado; não verificado ao vivo no Foundry.
+  Publicar só com a palavra expressa de Ricardo para a v3.15.0.
+
+## v3.14.0 — Onda 5 condições (local, NÃO publicado)
+
+- **Fintado expira e consome** (LB p. 263, 277): expira no fim do
+  próximo turno de quem fintou (expiração ancorada nas flags +
+  duração nativa até esse fim de turno; leitura ignora o expirado e
+  o hook de combate apaga, sem lembrete) e é consumido no próximo
+  ataque do beneficiário contra a vítima (fluxo e ataque direto,
+  acertando ou não, mesmo com Desaparecer anulando o −2).
+- **Duração âncora na vítima** (LB p. 253): turnos informados contam
+  pelos turnos de quem sofre — 1º turno é o da vítima em curso ou o
+  próximo dela; duração nativa/`start.combatant` até o fim daquele
+  turno e badge do HUD conta turnos da vítima.
+- **Penalidades de condição no ataque/teste** (catálogo LB
+  p. 276–278; defesa já tinha): Caído CC −3 (só corpo-a-corpo),
+  Fatigado −1/Exausto −3 (mais grave substitui), Impedido/Agarrado
+  −1 uma vez, Ofuscado −1 ataque+perícia/atributo, Debilitado
+  −nível (1–3 quando o dado existe na flag `nivel`), Amedrontado
+  −1 + nota "não pode atacar" (sem veto). Nota no cartão/rótulo e
+  mesmo teto −3/−2 da defesa, sem duplicar. Teste genérico via
+  `rollAtributo`/`rollPericia` (ficha/HUD).
+- **Deslocamento derivado**: Lento metade, Impedido/Agarrado 0
+  (informação derivada + nota; token continua manual).
+- **Derivados só leitura**: Inconsciente⇒Indefeso e
+  Aterrorizado⇒Atordoado (catálogo) — sem AE próprio; HUD mostra
+  como informação derivada.
+- **Fatigado 2×⇒Exausto** (cadeia LB p. 276–278 no estudo de
+  condições): aplicar Fatigado em quem já está Fatigado marca
+  Exausto (renovação de duração não evolui). Exausto+Fatigado⇒
+  Inconsciente: TODO, não implementado nesta onda.
+- **Origem UUID**: condições novas guardam uuid de origem/
+  beneficiário/alvo e `origin` nativo do AE; legado só com
+  `actorId` continua casando.
+- Testes: test-v3140-onda5 14/14 (1/14 antes); core 9/9, motor
+  15/15, build 9/9; Ondas 1–4/HUD só versão superada.
+- Pacote local release-v3140/ (build-seco; downloads na futura tag
+  v3.14.0). Nada publicado; não verificado ao vivo no Foundry.
+  Publicar só com a palavra expressa de Ricardo para a v3.14.0.
+
+## v3.13.0 — Onda 4 qualidade/compêndio (local, NÃO publicado)
+
+- Validador do compêndio: `compararLevelDb` compara VALORES do
+  LevelDB compilado × `.db` fonte documento a documento (CLI
+  `--leveldb`; só normaliza os defaults `effects: []`/`items: []`
+  que o compilePack materializa) — 468 entradas/28 packs, 0
+  divergências. Contagem de fonte estrita (só `system.fonte`) ao
+  lado da frouxa histórica (`Fonte:` na descrição conta): antes
+  131 estrita × 78 frouxa. Ratchets novos: órfãos de ícone,
+  retrato padrão, fonte estrita e description do módulo.
+- 53 `Fonte:` que só viviam na descrição promovidos mecanicamente
+  para `system.fonte` nos `.db` fonte (cópia do que a descrição já
+  dizia, nenhuma página inventada; descrição intacta) e LevelDB
+  recompilado: estrita 131→78, frouxa segue 78, 468/28. Dado do
+  compêndio mudou ⇒ compêndio v1.8.1.
+- Validador i18n novo (`tools/validar-i18n-v3130.mjs`, só
+  relatório + ratchet, nunca falha): paridade pt-BR 765 × en 765,
+  736 valores idênticos (96,2% — traduzir en fora do escopo), 440
+  referenciadas, 0 inexistentes, 325 sem referência, prefixos
+  dinâmicos detectados (`SHINOBI.X.${...}` cobre as chaves sob ele;
+  hoje nenhum no código).
+- API: `game.shinobi.validarCriacao(ator)` e
+  `game.shinobi.resumoCriacao(ator)` delegam aos métodos do ator
+  que a ficha já usa (só leitura).
+- Description do `module.json` do compêndio encurtada:
+  1246→227 caracteres (changelog fica no README; ratchet 300).
+- Settings de mundo (regras opcionais + Pontos de Poder por NC)
+  ganham `onChange` que re-prepara e re-renderiza só o que está
+  aberto (fichas de ator renderizadas + HUD); `versaoSchema` não.
+- Ícones: os 52 órfãos de `icones/poderes-comuns/` ligados como
+  ícone do efeito — mapa explícito `ICONES_EFEITOS_COMUNS`
+  (74 efeitos, arte existente, sem arte nova) anexado ao catálogo;
+  item de efeito criado pelo diálogo/HUD nasce com o ícone do
+  efeito em vez da aura genérica. Órfãos 55→3 (restam 3 duplicatas
+  em `icones/armas/`, TODO). Retrato padrão medido: 26.
+- Fora do escopo (não feito): snsId no schema, economia, traduzir
+  en, CI do repo, conteúdo dos clãs vazios.
+- Testes: test-v3130-onda4 10/10 (1/10 antes); core 9/9, motor
+  15/15, build 9/9; Ondas 1–3 e HUD v3.9.2 só falham asserts de
+  versão superada. Validador compêndio sem erros + `--leveldb`
+  0 divergências; validador i18n relatório acima.
+- Pacote local release-v3130/ (build-seco; sistema 3.13.0, 135
+  arquivos; compêndio 1.8.1, 482 arquivos/468 entradas/28 packs;
+  downloads na futura tag v3.13.0). Nada publicado.
+- TODO: teste ao vivo no Foundry (onChange das settings com ficha/
+  HUD abertos, ícone do efeito criado, API de criação em macro).
+  Publicar só com a palavra expressa de Ricardo para a v3.13.0.
+
+## v3.12.0 — Onda 3 automação (local, NÃO publicado)
+
+- Ações disponíveis/execução: `acoesDisponiveis(ator)` pura
+  (automacao.mjs — posse por identidade do item/escolha do
+  container, sem passiva/controle/fora-do-HUD, sem avaliar
+  gate/custo) e `ator.executarAcao(actionId|snsId, opts)`
+  delegando os fluxos existentes (modo → ativar/desativarModo,
+  efeito/básico → item.usar, aptidão/restrito → usarDescritor),
+  sem mudar gate nem custo. Hooks `shinobi.preUsarAcao` /
+  `shinobi.posUsarAcao` só notificam (retorno ignorado, sem
+  veto). Expostos em `game.shinobi` (API que já existia) junto
+  de `breakdownPassivas`/`validarModificadores`.
+- CON-20 identidade: `temTalentoId(ids, nomeLegado)` (config.mjs,
+  puro) substitui a busca por nome onde o catálogo tem id
+  (documents/HUD/ficha/derivados); item com id casa só pelo id,
+  nome só é fallback legado de item sem id. Juuinka unificado:
+  "Juuinka Ichi" e "Juuinka - Ichi" resolvem o mesmo id
+  (normalização de hífen). Restam por nome só Deus do Trovão e
+  Usar Arma: Leque Gigante, sem id no catálogo.
+- Modificador lite somente leitura: vocabulário fechado de
+  seletor (105)/predicado/empilhamento validado nos descritores
+  existentes (`validarModificadores`, integrado a
+  `validarDescritores`) — erro só estrutural, dado atual passa
+  inteiro, sem motor de meta-empilhamento. Breakdown visível
+  das passivas que já somam (Reflexos/Intuição/Mobilidade/
+  Bloqueio Ambidestro) no tooltip existente da ficha, só quando
+  o bônus atual é exatamente o valor do modificador; nenhum
+  número muda.
+- Escolhas restritas: aviso somente leitura na ficha do
+  container (Poderes) a partir de `resolverEscolhasRestrito`
+  (órfã/acima do nível aparece; nada grava, apaga ou bloqueia).
+- Invocação: usos/cena de Kuchiyose persistidos na flag do ator
+  `usosKuchiyoseCena` (sobrevive a recarregar; reset de cena
+  limpa), card direto com delta (chakra + uso) e Desfazer pelo
+  claim existente. Sem token/ownership.
+- Cura/descanso direto (R05A, sem proposta): Iryou, In'yu
+  Shoumetsu, Descanso e Recuperação Acelerada postam card com
+  delta real aplicado (limitado aos máximos) e Desfazer que
+  subtrai o delta — cura/dano intermediário sobrevive.
+- Sem genjutsu, meta-empilhamento, sensores nem economia.
+- Testes: test-v3120-onda3 11/11 (0/11 antes); core 9/9,
+  motor 15/15, build 9/9; Onda 1 15/16, Onda 2 18/19 e HUD
+  v3.9.2 16/18 (só asserts de versão superados). Screenshot
+  previa-ficha-v3120-onda3-20261220-012215.png conferido (breakdown +
+  aviso do container, sem corte).
+- Pacote local release-v3120/ (build-seco; manifestos apontando
+  a futura tag v3.12.0, compêndio v1.8.0). Nada publicado.
+- TODO: teste ao vivo no Foundry (hooks, Desfazer dos cards
+  novos, flag de usos após recarregar, tooltip com breakdown).
+  Publicar só com a palavra expressa de Ricardo para a v3.12.0.
+
+## v3.11.0 — Onda 2 design/acessibilidade (local, NÃO publicado)
+
+- Selo vivo vetorial no lugar da foto dos Hokages (proibida por
+  Ricardo em projetos futuros): espiral/anéis/losangos em SVG
+  inline repetido sobre gradiente marinho→vinho no título da
+  ficha (mesmos 48px/layout), nos h2 de seção e no cabeçalho de
+  item. Regras mortas do HUD apagadas e assets
+  faixa-cabecalho/faixa-secao/faixa-rodape/faixa-topo/
+  nuvem-ornamento/rodape removidos (−196 KB; zip do sistema
+  141→135 arquivos). HUD fichário aprovado intacto (sem nuvens,
+  placas vetoriais Nome +/Nome −).
+- Acessibilidade: foco duplo escuro+claro (tokens
+  --sns-foco-escuro/--sns-foco-claro) em ficha/HUD e em todos os
+  botões de chat do sistema; forced-colors na ficha/chat e
+  prefers-contrast; VIT/Chakra do fichário escurecidos para
+  ≥ 4,5:1 sobre o pior fundo do gradiente; alvos
+  recolher/+-/Jogar-Editar ≥ 32px sem crescer a faixa de 48px
+  (janela baixa da ficha não piora).
+- Teclado/ARIA: placas do fichário sem roving tabindex (todas
+  Tab, disclosure; setas continuam movendo o foco); abas da
+  ficha com ids únicos por ator + aria-controls/aria-labelledby
+  e setas/Home/End (ativação manual); nome do item vira botão
+  real; campos de defesa do chat com aria-label; Esc fecha a
+  prévia do HUD; chip de atributo só aria-expanded (sem
+  aria-pressed redundante); aria-live polite discreto p/ troca
+  de carta e mudança de VIT/Chakra, coalescido em 500ms.
+- Responsivo: container ≤ 760px sem zoom ilegível — fichário na
+  largura real, placas refluem 4+3 com nome inteiro; carta com
+  max-height min(346px, 100cqh − 92px); pista de rolagem com
+  fade e scrollbar no hover/focus-within.
+- Sem mecânica nova. Testes: test-v3110-onda2 19/19 (1/19
+  antes); core 9/9, motor 15/15, build 9/9; HUD v3.9.2 16/18 e
+  Onda 1 15/16 (só asserts de versão superados). Screenshots
+  novos de ficha/HUD estreito (700px)/chat conferidos.
+- Pacote local release-v3110/ (build-seco; manifestos apontando
+  a futura tag v3.11.0, compêndio v1.8.0). Nada publicado.
+- TODO: teste ao vivo no Foundry (container-type:size do
+  fichário, reflow 4+3 na janela real, foco/forced-colors no
+  cliente, aria-live com leitor de tela). Próximo sugerido:
+  Onda 3 do registro de melhorias contínuas.
+
+## v3.10.0 — Onda 1 de melhorias contínuas (local, NÃO publicado)
+
+- Segurança/XSS: `htmlFields: ["descricao"]` nos 4 tipos de Item
+  (equipamento, hijutsu, jutsu, talento); descrição do item sem
+  triple-stache (escape do Handlebars, quebras via pre-wrap);
+  diálogo de poder e motivo/nota do prompt de defesa escapados.
+- Condição vigente: helper único `condicaoVigente`
+  (!disabled && !isExpired && !isSuppressed, fallback duração
+  restante > 0) em _condicaoAtiva, direcionadas, Sangrando,
+  derivados, HUD e leituras diretas de status — condição expirada/
+  suprimida não conta mais como ativa.
+- Chat: gate sem dado de posse não libera mais (fallback false);
+  "Aplicar efeito (AE)" com claim persistido + estado consumido
+  (um cartão aplica uma vez; botão trava); catch de msg.update
+  avisa em vez de silenciar; poda de claimsChat com +30 dias ao
+  gravar claim novo.
+- Decisões de Ricardo (2026-12-19): sem override manual de
+  manobra (vale só a derivação pela arma/tabela; campo antigo do
+  item não libera); Shuang Gou remove o −2 em Desarmar/Agarrar/
+  Derrubar (GAS p. 67, entra na Tabela de Armas; preço não
+  consta); gasto mínimo de atributos vale na criação e na
+  evolução (LB p. 27, 31–32) — conferência na ficha e aviso no
+  chat de evolução, saindo dos pontos de atributo, sem custo
+  de PP.
+- Canhão comum (LB p. 95): versão sem custo nas opções
+  (Shift+clique) com o poder no Nv 2+ — custo 0, dano pela
+  metade, sem acumular benefícios (sem bônus elemental nem
+  Capacidade); Capacidade +1 (LB p. 244) agora entra no ramo
+  do Canhão e no preview (diálogo/HUD).
+- Testes: test-v3100-onda1 16/16 (0/16 antes); core 9/9,
+  motor 15/15, build 9/9, sintaxe de todos os módulos ok;
+  HUD v3.9.2 16/18 (só asserts de versão superados) e
+  test-v3300-hud já quebrava antes (export removido depois).
+  Screenshot novo do HUD conferido, sem checkbox.
+- Pacote local release-v3100/ (build-seco: sistema 141
+  arquivos, compêndio v1.8.0 482 arquivos/468 entradas/28
+  packs, manifestos apontando a futura tag v3.10.0). Nada
+  publicado; publicar só com a palavra de Ricardo.
+- TODO: teste ao vivo no Foundry (condição expirada no token,
+  cartão de efeito consumido, Canhão sem custo pelo Shift).
+  Próximo sugerido: Onda 2 do registro de melhorias contínuas.
+
 ## v3.9.3 — refino de código (publicado)
 
 - Ponytail full, sem mudar comportamento/regra/UI: auditoria de

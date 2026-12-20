@@ -23,7 +23,7 @@
   {{#each p.efeitos as |e|}}
   <div class="item">
     {{!-- v2.18.0 — com o modo Investida armado, os efeitos são vetados, salvo o Tsunoori (H1 p. 41–42). --}}
-    <button type="button" data-hud-tipo="acao" data-hud-divisao="poder" data-action="{{e.id}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{../../saldoChakra}}" {{#if (lookup ../../vetoEfeito e.id)}}disabled title="{{lookup ../../vetoEfeito e.id}}"{{/if}}>{{e.nome}}</button>
+    <button type="button" data-hud-tipo="acao" data-hud-divisao="poder" data-action="{{e.id}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{../../saldoChakra}}" {{#if (lookup ../../vetoEfeito e.id)}}disabled title="{{lookup ../../vetoEfeito e.id}}"{{/if}} aria-label="{{e.nome}}{{#if (lookup ../../vetoEfeito e.id)}} — {{lookup ../../vetoEfeito e.id}}{{/if}}">{{e.nome}}</button>
     {{#if (eq e.id "espelhoAgua")}}
     <label>{{localize "SHINOBI.Hud.CustoAnulada"}}
       <input type="number" data-custo-anulada min="0" max="30" step="1" value="0">

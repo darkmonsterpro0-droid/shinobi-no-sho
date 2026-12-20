@@ -8,7 +8,21 @@
       barra vazia). --}}
     <p class="linha-pontos pontos-criacao so-editar"><span>{{localize "SHINOBI.Atributos"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.atributos}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.atributos}}</span><span>{{localize "SHINOBI.Pericias"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.pericias}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.pericias}}</span><span>{{localize "SHINOBI.Sociais"}}: {{localize "SHINOBI.Criacao.Restam"}} {{resumoCriacao.pontosRestantes.sociais}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosSociaisTotais}}</span></p>
     {{/if}}
-    {{#if eInvocacao}}<p class="linha-pontos">{{localize "SHINOBI.InvocacaoSemPontosPericia"}}</p>{{/if}}
+    {{#if eInvocacao}}<p class="linha-pontos">{{localize "SHINOBI.InvocacaoSemPontosPericia"}}{{#if invocacaoSemPontos}} NC &lt; 4: sem pontos nem aptidões (LB p. 225–226).{{/if}}</p>{{/if}}
+    {{!-- v3.17.0 — PdM simplificado/capanga: ajustes que constam (LB p. 280–281), só exibição. --}}
+    {{#if apresentacaoPdM}}{{#if (ne apresentacaoPdM.modo "completo")}}
+    <div class="pdm-ajustes" role="note"><strong>PdM {{apresentacaoPdM.modo}}{{#if apresentacaoPdM.estilo}} — {{apresentacaoPdM.estilo}}{{/if}}</strong>
+      <ul>{{#each apresentacaoPdM.ajustes as |a|}}<li>{{a}}</li>{{/each}}</ul></div>
+    {{/if}}{{/if}}
+    {{!-- v3.17.0 — conferência de criação somente leitura (Editar) + picker filtrado. --}}
+    {{#if conferenciaCriacao}}
+    <details class="conferencia-criacao so-editar">
+      <summary>Conferência de criação (somente leitura)</summary>
+      <p>Aptidões gratuitas: {{resumoCriacao.aptidoesGratuitas.usadas}}/3 · Ryos {{resumoCriacao.ryosAtuais}} (iniciais {{resumoCriacao.ryosIniciais}}) · Atributo mínimo {{resumoCriacao.atributoMinimo}} (criação e evolução, sem custo de PP)</p>
+      <ul>{{#each conferenciaCriacao.checklist as |c|}}<li>{{#if c.ok}}✓{{else}}•{{/if}} {{c.texto}}{{#if c.nota}} — {{c.nota}}{{/if}}</li>{{/each}}</ul>
+      <button type="button" data-action="pickerCompendio">Compêndio filtrado (livro/categoria/clã/NC)</button>
+    </details>
+    {{/if}}
     {{#if eMarionete}}<p class="linha-pontos">{{localize "SHINOBI.MarioneteSemPontos"}}</p>{{/if}}
     <div class="principal-colunas">
       <div class="principal-coluna">
@@ -43,7 +57,7 @@
           {{#each habilidades as |hab|}}
           <li class="habilidade">
             <button type="button" class="botao-rolar" data-action="rollHabilidade" data-habilidade="{{hab.id}}" aria-label="Rolar {{hab.nome}}">{{hab.nome}} ({{hab.abrev}})</button>
-            <span class="pericia-total" title="Total"><strong>{{hab.valor}}</strong></span>
+            <span class="pericia-total" title="Total" tabindex="0" aria-label="Total de {{hab.nome}}: {{hab.valor}}"><strong>{{hab.valor}}</strong></span>
             <label class="mini"><span class="mini-rotulo">Base</span>
               <input name="system.habilidades.{{hab.id}}.base" {{#if @root.modoJogar}}disabled{{/if}} type="number" min="1" max="5" step="1" value="{{hab.base}}" aria-label="Base de {{hab.nome}}" />
             </label>
