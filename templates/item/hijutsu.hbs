@@ -6,21 +6,21 @@
   Editar = nível do container, bijuu e campos do container livre.
   Sem PP, sem página. Escolher efeitos como antes. --}}
 <section class="item-corpo poder-corpo" data-subtipo="hijutsu">
-  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem efeitos do catálogo até o mestre corrigir.</p>{{/if}}
+  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="note">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem efeitos do catálogo até o mestre corrigir.</p>{{/if}}
   {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
   {{#if ficha.descricaoNaoConsta}}<p class="poder-resumo descricao-nao-consta">Descrição do container não consta no catálogo — os efeitos do clã/hijutsu estão na lista abaixo.</p>{{/if}}
   {{#if ficha.selos.length}}
-  <h3 class="poder-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h3>
+  <h2 class="poder-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h2>
   <div class="poder-selos">
     {{#each ficha.selos as |selo|}}<span class="poder-selo{{#if selo.modelo}} poder-selo-modelo{{/if}}">{{selo.rotulo}}</span>{{/each}}
   </div>
   {{/if}}
   <div class="poder-nivel-bloco">
-    <span class="item-rotulo">Nível do poder</span>
+    <span class="item-rotulo">{{localize "SHINOBI.NivelPoder"}}</span>
     <div class="poder-nivel">
-      <button type="button" data-action="diminuirNivelHijutsu" aria-label="Diminuir nível">−</button>
+      {{#if modoEditar}}<button type="button" data-action="diminuirNivelHijutsu" aria-label="Diminuir nível de {{nomeItem}}">−</button>{{/if}}
       <span class="poder-nivel-valor">Nível {{ficha.nivelItem}} de 10</span>
-      <button type="button" data-action="aumentarNivelHijutsu" aria-label="Aumentar nível">+</button>
+      {{#if modoEditar}}<button type="button" data-action="aumentarNivelHijutsu" aria-label="Aumentar nível de {{nomeItem}}">+</button>{{/if}}
     </div>
   </div>
   {{#if ficha.execucaoTexto}}<p class="poder-execucao">{{ficha.execucaoTexto}}</p>{{/if}}
@@ -28,7 +28,7 @@
   <div class="poder-pre-bloco">
     <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
     <ul class="poder-pre-lista">
-      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}{{pre.texto}}</li>{{/each}}
+      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}<span class="sr-only">{{#if (eq pre.estado "ok")}}cumprido: {{else if (eq pre.estado "falta")}}não cumprido: {{else if (eq pre.estado "manual")}}conferir na mesa: {{/if}}</span>{{pre.texto}}</li>{{/each}}
     </ul>
   </div>
   {{/if}}
@@ -39,17 +39,17 @@
   <p class="poder-pre"><strong>{{localize "SHINOBI.BijuuJinchuuriki"}}:</strong> {{#if ficha.bijuuNome}}{{ficha.bijuuNome}}{{else}}— escolher —{{/if}} · {{localize "SHINOBI.ModoAtual"}}: {{ficha.modoAtualRotulo}}</p>
   {{/if}}
 
-  {{#if ficha.escolha.pendente}}<p class="aviso" role="alert">{{ficha.escolhaTexto}}</p>{{else}}{{#if ficha.escolhaTexto}}<p class="ficha-estado">{{ficha.escolhaTexto}}</p>{{/if}}{{/if}}
-  {{#if ficha.escolha.poderRestrito}}<div class="item-acoes poder-acoes"><button type="button" data-action="escolherEfeitosHijutsu">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button></div>{{/if}}
+  {{#if ficha.escolha.pendente}}<p class="aviso" role="note">{{ficha.escolhaTexto}}</p>{{else}}{{#if ficha.escolhaTexto}}<p class="ficha-estado">{{ficha.escolhaTexto}}</p>{{/if}}{{/if}}
+  {{#if ficha.escolha.poderRestrito}}{{#if modoEditar}}<div class="item-acoes poder-acoes"><button type="button" data-action="escolherEfeitosHijutsu" aria-label="{{localize "SHINOBI.Item.EscolherEfeitos"}}: {{nomeItem}}">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button></div>{{/if}}{{/if}}
 
   {{#if ficha.slots.length}}
-  <h4 class="poder-grupo-titulo">{{ficha.slotsRotulo}} ({{ficha.slots.length}})</h4>
+  <h3 class="poder-grupo-titulo">{{ficha.slotsRotulo}} ({{ficha.slots.length}})</h3>
   <ul class="item-lista-efeitos poder-slots">
     {{#each ficha.slots as |e|}}
     <li class="item-linha-efeito poder-slot{{#if e.pendente}} poder-slot-pendente{{/if}}{{#if e.acima}} esmaecido{{/if}}">
       <span class="item-linha-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span>
       <span class="item-linha-detalhe">{{e.detalhe}}</span>
-      <button type="button" data-action="abrirEfeito" data-efeito-id="{{e.id}}" data-origem="{{../../nomeItem}}" data-origem-tipo="hijutsu">{{localize "SHINOBI.Item.Abrir"}}</button>
+      <button type="button" data-action="abrirEfeito" data-efeito-id="{{e.id}}" data-origem="{{../../nomeItem}}" data-origem-tipo="hijutsu" aria-label="{{localize "SHINOBI.Item.Abrir"}} {{e.nome}}">{{localize "SHINOBI.Item.Abrir"}}</button>
     </li>
     {{/each}}
   </ul>
@@ -58,7 +58,7 @@
   {{/if}}
 
   {{#if ficha.invocacoes.length}}
-  <h4 class="poder-grupo-titulo">{{localize "SHINOBI.Item.InvocacoesExclusivas"}} ({{ficha.invocacoes.length}})</h4>
+  <h3 class="poder-grupo-titulo">{{localize "SHINOBI.Item.InvocacoesExclusivas"}} ({{ficha.invocacoes.length}})</h3>
   <ul class="item-lista-efeitos">
     {{#each ficha.invocacoes as |inv|}}
     <li class="item-linha-efeito">
@@ -69,7 +69,7 @@
     <li class="item-linha-efeito">
       <span class="item-linha-nome">{{inv.nome}}</span>
       <span class="item-linha-detalhe">{{localize "SHINOBI.Item.InvocacaoVinculada"}}</span>
-      <button type="button" data-action="abrirInvocacao" data-invocacao-id="{{inv.id}}">{{localize "SHINOBI.Item.Abrir"}}</button>
+      <button type="button" data-action="abrirInvocacao" data-invocacao-id="{{inv.id}}" aria-label="{{localize "SHINOBI.Item.Abrir"}} {{inv.nome}}">{{localize "SHINOBI.Item.Abrir"}}</button>
     </li>
     {{/each}}
   </ul>
@@ -79,7 +79,7 @@
   <div class="item-grade poder-editar">
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Nivel"}}</span>
-      <input name="system.nivel" type="number" min="0" max="10" step="1" value="{{system.nivel}}" />
+      <input name="system.nivel" type="number" inputmode="numeric" min="0" max="10" step="1" value="{{system.nivel}}" />
     </label>
     {{#if ficha.ehJinchuuriki}}
     <label class="item-campo">
@@ -102,11 +102,11 @@
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.CustoChakra"}}</span>
-      <input name="system.custoChakra" type="number" min="0" step="1" value="{{system.custoChakra}}" />
+      <input name="system.custoChakra" type="number" inputmode="numeric" min="0" step="1" value="{{system.custoChakra}}" max="999" />
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.CustoVitalidade"}}</span>
-      <input name="system.custoVitalidade" type="number" min="0" step="1" value="{{system.custoVitalidade}}" />
+      <input name="system.custoVitalidade" type="number" inputmode="numeric" min="0" step="1" value="{{system.custoVitalidade}}" max="999" />
     </label>
     <label class="item-campo item-campo-largo">
       <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>

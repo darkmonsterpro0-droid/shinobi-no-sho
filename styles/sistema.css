@@ -18,7 +18,10 @@
  *    `.shinobi-no-sho.sheet` e as do HUD sob `.shinobi-no-sho.combat-hud`,
  *    sem se misturar. Os tokens escuros --sns-* do :root só restam
  *    como base genérica (a regra .shinobi-no-sho) e não são mais
- *    usados por ficha ou HUD.
+ *    usados por ficha ou HUD (onda 85: os --sns-* sem nenhum uso
+ *    e --ficha-verde-claro/--ficha-azul-claro foram deletados;
+ *    restam --sns-bg/--sns-text/--sns-font da base e o par de
+ *    foco --sns-foco-*).
  * v2.23.0 — Refinamento completo do design/layout da ficha (só
  *  apresentação; nenhuma regra muda): atributos densos em tabela com
  *  colunas alinhadas (pedido do usuário); hierarquia elevada — h2 com
@@ -65,21 +68,12 @@
  * próprios tokens claros --ficha-* / --hud-* desde a v2.10.0/v2.11.0) --- */
 :root {
   --sns-bg: #14161a;
-  --sns-surface: #1e2126;
-  --sns-surface-2: #262a31;
-  --sns-border: #3a3f47;
   --sns-text: #f2f0ea;
-  --sns-text-muted: #c9c6bd;
-  --sns-accent: #e8b64c;
-  --sns-accent-text: #1a1405;
-  --sns-danger: #e06c5a;
-  --sns-focus: #ffd166;
   /* v3.11.0 — foco duplo: contorno escuro + halo claro, visível
    * sobre fundo claro e escuro (ficha/HUD/chat). */
   --sns-foco-escuro: #111111;
   --sns-foco-claro: #ffd166;
   --sns-font: "Signika", "Palatino Linotype", sans-serif;
-  --sns-radius: 6px;
 }
 
 .shinobi-no-sho {
@@ -105,9 +99,7 @@
   --ficha-mudo: #404040;
   --ficha-verde: #38761d;
   --ficha-verde-texto: #2e5a15;
-  --ficha-verde-claro: #6aa84f;
   --ficha-azul: #0b5394;
-  --ficha-azul-claro: #6fa8dc;
   --ficha-vermelho: #7a1212;
   --ficha-aviso-bg: #fff3c4;
   --ficha-aviso-texto: #5f1010;
@@ -119,7 +111,6 @@
    * em lugar nenhum. */
   --ficha-laranja: #e69138;
   --ficha-fonte: "Titillium Web", "Signika", "Palatino Linotype", sans-serif;
-  background: var(--ficha-bg);
   color: var(--ficha-texto);
   font-family: var(--ficha-fonte);
   font-size: 14px;
@@ -137,21 +128,14 @@
  * (configurar/minimizar/maximizar/fechar) vivem no mesmo elemento e
  * viravam quadrados brancos de 32px (escopo 11). */
 .shinobi-no-sho.sheet .window-content button {
-  min-height: 32px;
   min-width: 32px;
   padding: 6px 10px;
-  background: var(--ficha-branco);
-  color: var(--ficha-texto);
   border: 1px solid var(--ficha-preto);
-  border-radius: 0;
   cursor: pointer;
   font: inherit;
   font-weight: 700;
 }
 
-.shinobi-no-sho.sheet .window-content button:hover {
-  background: var(--ficha-linha-clara);
-}
 
 /* v2.26.2 — botões do cabeçalho da janela: padrão do Foundry
  * (fundo transparente, sem borda, ícone visível, ~24px). */
@@ -172,13 +156,13 @@
 /* v2.12.0 — Feedback de clique: o botão pressionado inverte para
  * preto com texto branco, para o jogador ver que o clique foi
  * registrado antes da re-renderização. */
-.shinobi-no-sho.sheet .window-content button:active {
+.shinobi-no-sho.sheet .window-content button:active:not(:disabled):not([aria-disabled="true"]) {
   background: var(--ficha-preto);
   color: var(--ficha-branco);
 }
 
 .shinobi-no-sho.sheet .window-content button:disabled {
-  opacity: 0.55;
+  opacity: 0.72;
   cursor: not-allowed;
 }
 
@@ -194,13 +178,13 @@
   color: var(--ficha-branco);
 }
 
-.shinobi-no-sho.sheet button[data-action="usarItem"]:hover,
-.shinobi-no-sho.sheet button[data-action="rollIniciativa"]:hover,
-.shinobi-no-sho.sheet button[data-action="invocar"]:hover,
-.shinobi-no-sho.sheet button[data-action="criarInvocacao"]:hover,
-.shinobi-no-sho.sheet button[data-action="criarMarionete"]:hover,
-.shinobi-no-sho.sheet button[data-action="criarConjuntoAkahigi"]:hover,
-.shinobi-no-sho.sheet button[data-action="evoluirPorExp"]:hover {
+.shinobi-no-sho.sheet button[data-action="usarItem"]:hover:not(:disabled):not([aria-disabled="true"]),
+.shinobi-no-sho.sheet button[data-action="rollIniciativa"]:hover:not(:disabled):not([aria-disabled="true"]),
+.shinobi-no-sho.sheet button[data-action="invocar"]:hover:not(:disabled):not([aria-disabled="true"]),
+.shinobi-no-sho.sheet button[data-action="criarInvocacao"]:hover:not(:disabled):not([aria-disabled="true"]),
+.shinobi-no-sho.sheet button[data-action="criarMarionete"]:hover:not(:disabled):not([aria-disabled="true"]),
+.shinobi-no-sho.sheet button[data-action="criarConjuntoAkahigi"]:hover:not(:disabled):not([aria-disabled="true"]),
+.shinobi-no-sho.sheet button[data-action="evoluirPorExp"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--ficha-mudo);
 }
 
@@ -223,10 +207,8 @@
 .shinobi-no-sho.sheet input,
 .shinobi-no-sho.sheet textarea,
 .shinobi-no-sho.sheet select {
-  background: var(--ficha-branco);
   color: var(--ficha-texto);
   border: 1px solid var(--ficha-preto);
-  border-radius: 0;
   padding: 4px 6px;
   font: inherit;
   min-height: 28px;
@@ -302,6 +284,7 @@
 
 /* Rótulo de checkbox: quadrado + texto na mesma linha. */
 .shinobi-no-sho.sheet label:has(> input[type="checkbox"]:first-child) {
+  min-height: 32px;
   flex-direction: row;
   align-items: center;
   gap: 6px;
@@ -349,9 +332,6 @@
  * A alternativa descartada na v2.12.0 (rolar só o .window-content)
  * continua descartada como comportamento principal, pelos mesmos
  * motivos; aqui ele é só o fallback. */
-.shinobi-no-sho.sheet .window-content {
-  overflow-y: auto;
-}
 
 /* v2.13.1 — A janela não pode encolher abaixo do usável: com menos
  * de ~540px o corpo some mesmo com o chrome compactado.
@@ -361,11 +341,10 @@
  * (header/tabs/aba ativa); o fundo bege que vivia no .shinobi-sheet
  * mudou para o form. Mesmo visual. */
 .shinobi-no-sho.sheet {
-  min-height: 540px;
+  min-height: min(540px, 100%);
   display: flex;
   flex-direction: column;
   height: 100%;
-  background: var(--ficha-bg);
 }
 
 /* v2.41.0 (bloco 1) — Ficha de item: parts direto no <form> raiz
@@ -395,23 +374,13 @@
 /* Corpo da aba: único rolável da ficha de ator. min-height: 0 é o
  * que deixa o flex encolher e a rolagem aparecer em janela baixa
  * (1024×768 e ~600px de altura). */
-.shinobi-no-sho.sheet .sheet-body {
-  flex: 1 1 auto;
-  min-height: 0;
-  overflow-y: auto;
-}
 
 .shinobi-no-sho.sheet .sheet-titulo {
-  background: var(--ficha-preto);
-  color: var(--ficha-branco);
   font-weight: 700;
   text-transform: uppercase;
   text-align: center;
   letter-spacing: 0.2em;
-  padding: 5px 8px;
-  font-size: 1rem;
   /* v2.23.0 — filete laranja do logo NARUTO sob a faixa de título. */
-  border-bottom: 3px solid var(--ficha-laranja);
 }
 
 /* --- Cabeçalho: retrato + nome + identidade ---
@@ -425,10 +394,6 @@
 
 .shinobi-no-sho.sheet .sheet-header {
   display: flex;
-  gap: 12px;
-  align-items: flex-start;
-  padding: 10px 12px;
-  border-bottom: 1px solid var(--ficha-preto);
 }
 
 /* v2.19.0 — Retrato e token no MESMO espaço (ref. D&D 5e: a ficha
@@ -445,8 +410,6 @@
   gap: 2px;
   align-items: center;
   flex: none;
-  width: 80px;
-  flex-basis: 80px;
 }
 
 .shinobi-no-sho.sheet .imagem-ator {
@@ -459,18 +422,14 @@
 }
 
 .shinobi-no-sho.sheet .imagem-ator img {
-  width: 80px;
-  height: 80px;
   object-fit: cover;
-  border: 1px solid var(--ficha-preto);
-  background: var(--ficha-linha);
 }
 
 .shinobi-no-sho.sheet .imagem-ator.token img {
   border-radius: 50%;
 }
 
-.shinobi-no-sho.sheet .imagem-ator:hover img,
+.shinobi-no-sho.sheet .imagem-ator:hover:not(:disabled):not([aria-disabled="true"]) img,
 .shinobi-no-sho.sheet .imagem-ator:focus-visible img {
   outline: 2px solid var(--ficha-preto);
   outline-offset: 1px;
@@ -482,9 +441,8 @@
   display: flex;
   padding: 0;
   border: 1px solid var(--ficha-preto);
-  background: var(--ficha-linha);
   cursor: pointer;
-  font-size: 0.6rem;
+  font-size:calc(0.6rem * var(--sns-escala-fonte,1));
   font-weight: 700;
   text-transform: uppercase;
   line-height: 1;
@@ -492,15 +450,10 @@
 
 .shinobi-no-sho.sheet .interruptor-imagem .interruptor-opcao {
   padding: 3px 5px;
-  color: var(--ficha-mudo);
 }
 
-.shinobi-no-sho.sheet .interruptor-imagem .interruptor-opcao.ativa {
-  background: var(--ficha-preto);
-  color: #fff;
-}
 
-.shinobi-no-sho.sheet .interruptor-imagem:hover,
+.shinobi-no-sho.sheet .interruptor-imagem:hover:not(:disabled):not([aria-disabled="true"]),
 .shinobi-no-sho.sheet .interruptor-imagem:focus-visible {
   outline: 2px solid var(--ficha-preto);
   outline-offset: 1px;
@@ -508,15 +461,8 @@
 
 .shinobi-no-sho.sheet .header-fields {
   flex: 1;
-  min-width: 0;
 }
 
-.shinobi-no-sho.sheet .charname input {
-  width: 100%;
-  font-size: 1.5rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
 
 /* Vila, Clã, NC: grade que colapsa antes de apertar os campos.
  * (Escopo restrito ao cabeçalho: a aba Identidade usa a mesma classe
@@ -527,63 +473,28 @@
  * caixa alta e min-height de 32px alinhado com os inputs. */
 .shinobi-no-sho.sheet .sheet-header .identidade {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
-  gap: 8px;
-  margin-top: 8px;
 }
 
-.shinobi-no-sho.sheet .sheet-header .campo-leitura {
-  display: flex;
-  flex-direction: column;
-  font-size: 0.8rem;
-  font-weight: 700;
-  text-transform: uppercase;
-}
 
 .shinobi-no-sho.sheet .sheet-header .campo-valor {
-  font-size: 1rem;
   font-weight: 400;
   text-transform: none;
-  min-height: 32px;
-  display: flex;
-  align-items: center;
 }
 
 /* --- Recursos: barras de largura total (planilha, seção ENERGIAS) --- */
-.shinobi-no-sho.sheet .recursos {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
-  gap: 12px;
-  padding: 12px;
-  border-bottom: 1px solid var(--ficha-preto);
-}
 
 .shinobi-no-sho.sheet .recurso {
   display: flex;
-  flex-direction: column;
-  gap: 4px;
-  min-width: 0;
 }
 
 .shinobi-no-sho.sheet .recurso-nome {
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.95rem;
 }
 
-.shinobi-no-sho.sheet .recurso-vitalidade .recurso-nome {
-  color: var(--ficha-verde-texto);
-}
 
-.shinobi-no-sho.sheet .recurso-chakra .recurso-nome {
-  color: var(--ficha-azul);
-}
 
 .shinobi-no-sho.sheet .recurso-barra {
-  background: var(--ficha-branco);
-  border: 1px solid var(--ficha-preto);
-  border-radius: 0;
-  min-height: 24px;
   display: flex;
   align-items: stretch;
   overflow: hidden;
@@ -593,7 +504,6 @@
  * ATUAL / MÁXIMO abaixo e no aria-label da barra). */
 .shinobi-no-sho.sheet .recurso-preenchimento {
   display: block;
-  min-height: 22px;
 }
 
 .shinobi-no-sho.sheet .recurso-vitalidade .recurso-preenchimento {
@@ -618,19 +528,9 @@
 
 .shinobi-no-sho.sheet .recurso-valores {
   display: flex;
-  gap: 12px;
-  align-items: flex-end;
-  flex-wrap: wrap;
 }
 
-.shinobi-no-sho.sheet .recurso-maximo {
-  font-size: 0.9rem;
-  padding-bottom: 4px;
-}
 
-.shinobi-no-sho.sheet .recurso-maximo strong {
-  font-size: 1.25rem;
-}
 
 .shinobi-no-sho.sheet .faixa-vitalidade {
   font-size: 0.9rem;
@@ -645,63 +545,29 @@
 .shinobi-no-sho.sheet .sheet-tabs {
   display: flex;
   flex-wrap: wrap;
-  gap: 0;
-  padding: 8px 8px 0;
-  background: var(--ficha-linha);
-  border-bottom: 2px solid var(--ficha-preto);
 }
 
 .shinobi-no-sho.sheet .sheet-tabs button {
-  flex: 1 1 auto;
-  min-width: 80px;
-  min-height: 32px;
-  padding: 5px 8px;
-  background: var(--ficha-linha);
-  color: var(--ficha-texto);
-  border: 1px solid var(--ficha-preto);
-  border-bottom: none;
-  border-radius: 0;
   font-size: 0.85rem;
-  text-transform: uppercase;
-  white-space: nowrap;
 }
 
-.shinobi-no-sho.sheet .sheet-tabs button:hover {
-  background: var(--ficha-linha-clara);
-}
 
 /* v2.12.0 — Feedback de clique: a aba pressionada fica preta com
  * texto branco (mesmo visual da aba ativa), para o jogador ver que
  * o clique foi registrado antes da re-renderização. */
-.shinobi-no-sho.sheet .sheet-tabs button:active {
+.shinobi-no-sho.sheet .sheet-tabs button:active:not(:disabled):not([aria-disabled="true"]) {
   background: var(--ficha-preto);
   color: var(--ficha-branco);
 }
 
-.shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"] {
-  background: var(--ficha-preto);
-  color: var(--ficha-branco);
-  /* v2.23.0 — sublinhado laranja na aba ativa (o estado já vem do
+/* v2.23.0 — sublinhado laranja na aba ativa (o estado já vem do
    * fundo preto + texto branco, então nunca é só cor). */
-  box-shadow: inset 0 -3px 0 var(--ficha-laranja);
-}
 
 /* v2.23.0 — Ícone de aba: quadradinho 18×18 com o traço preto do
  * compêndio sobre bege; decorativo (alt vazio + aria-hidden no
  * template), sem interferir no rótulo nem no alvo de 32px. */
-.shinobi-no-sho.sheet .sheet-tabs button .aba-icone {
-  width: 18px;
-  height: 18px;
-  vertical-align: -4px;
-  margin-right: 4px;
-  border: 1px solid var(--ficha-preto);
-  background: var(--ficha-bg);
-}
 
 /* --- Seções da ficha --- */
-.shinobi-no-sho.sheet .tab {
-  padding: 16px;
-}
 
 /* --- v2.40.0 — Navegação nova: cabeçalho compacto + Principal em
  * colunas (incremento 2 do plano de UX). O chrome fixo cai de
@@ -712,14 +578,11 @@
  * visíveis. Mesma identidade visual (bege, barras pretas, Titillium
  * Web, verde/azul, laranja só como acento). */
 .shinobi-no-sho.sheet .sheet-titulo {
-  padding: 3px 8px;
   font-size: 0.85rem;
 }
 
 .shinobi-no-sho.sheet .sheet-header {
   gap: 10px;
-  align-items: center;
-  padding: 8px 12px;
 }
 
 .shinobi-no-sho.sheet .imagens-ator {
@@ -733,53 +596,30 @@
 }
 
 .shinobi-no-sho.sheet .header-nome {
-  display: flex;
-  align-items: center;
   gap: 8px;
 }
 
 .shinobi-no-sho.sheet .header-nome .charname {
   flex: 1;
-  min-width: 0;
   margin: 0;
 }
 
 .shinobi-no-sho.sheet .charname input {
-  font-size: 1.25rem;
   min-height: 30px;
-  padding: 2px 6px;
 }
 
 /* Identidade numa linha só: Vila | Clã | Hijutsu | Patente | NC | PP/NC. */
 .shinobi-no-sho.sheet .sheet-header .identidade {
-  grid-template-columns: 1.1fr 1.1fr 1.2fr 1.2fr 0.55fr 0.55fr;
   gap: 6px;
-  margin-top: 6px;
 }
 
-.shinobi-no-sho.sheet .sheet-header .identidade label,
-.shinobi-no-sho.sheet .sheet-header .campo-leitura {
-  font-size: 0.68rem;
-}
 
-.shinobi-no-sho.sheet .sheet-header .identidade input {
-  width: 100%;
-  min-height: 26px;
-  padding: 2px 6px;
-}
 
-.shinobi-no-sho.sheet .sheet-header .campo-valor {
-  font-size: 0.95rem;
-  min-height: 26px;
-}
 
 /* Recursos em linha única + chips de combate. */
 .shinobi-no-sho.sheet .recursos {
   display: flex;
   flex-wrap: wrap;
-  align-items: center;
-  gap: 8px 16px;
-  padding: 8px 12px;
 }
 
 .shinobi-no-sho.sheet .recurso {
@@ -791,18 +631,12 @@
 
 .shinobi-no-sho.sheet .recurso-nome {
   font-size: 0.8rem;
-  white-space: nowrap;
 }
 
 .shinobi-no-sho.sheet .recurso-barra {
   flex: 1;
-  min-width: 60px;
-  min-height: 16px;
 }
 
-.shinobi-no-sho.sheet .recurso-preenchimento {
-  min-height: 14px;
-}
 
 .shinobi-no-sho.sheet .recurso-valores {
   flex: none;
@@ -815,21 +649,11 @@
   display: block;
 }
 
-.shinobi-no-sho.sheet .recurso-valores input[type="number"] {
-  width: 52px;
-  min-height: 24px;
-  padding: 2px 4px;
-}
 
 .shinobi-no-sho.sheet .recurso-maximo {
-  font-size: 0.85rem;
   padding-bottom: 0;
-  white-space: nowrap;
 }
 
-.shinobi-no-sho.sheet .recurso-maximo strong {
-  font-size: 1.05rem;
-}
 
 .shinobi-no-sho.sheet .faixa-vitalidade {
   flex-basis: 100%;
@@ -840,30 +664,19 @@
 .shinobi-no-sho.sheet .combate-resumo {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
   margin-left: auto;
 }
 
 .shinobi-no-sho.sheet .combate-chip {
   display: inline-flex;
-  align-items: baseline;
-  gap: 4px;
-  padding: 2px 6px;
-  border: 1px solid var(--ficha-preto);
-  background: var(--ficha-branco);
-  white-space: nowrap;
 }
 
 .shinobi-no-sho.sheet .combate-chip-nome {
-  font-size: 0.65rem;
+  font-size:calc(0.65rem * var(--sns-escala-fonte,1));
   font-weight: 700;
   text-transform: uppercase;
-  color: var(--ficha-mudo);
 }
 
-.shinobi-no-sho.sheet .combate-chip strong {
-  font-size: 1.05rem;
-}
 
 /* --- Principal em 3 colunas: Atributos+Habilidades | Perícias |
  * Perícias (cont.)+Sociais — tudo visível sem rolar em 920×700. */
@@ -873,123 +686,55 @@
 
 .shinobi-no-sho.sheet .principal .linha-pontos {
   margin: 0 0 8px;
-  padding: 4px 8px;
-  font-size: 0.85rem;
 }
 
 .shinobi-no-sho.sheet .principal-colunas {
   display: grid;
-  grid-template-columns: 1.15fr 1fr 1.05fr;
-  gap: 12px;
   align-items: start;
 }
 
-.shinobi-no-sho.sheet .principal-coluna {
-  min-width: 0;
-}
 
-.shinobi-no-sho.sheet .principal h2 {
-  font-size: 1rem;
-  padding: 4px 6px;
-  margin: 12px 0 6px;
-}
 
-.shinobi-no-sho.sheet .principal-coluna > h2:first-child {
-  margin-top: 0;
-}
 
 .shinobi-no-sho.sheet .principal h3 {
   font-size: 0.85rem;
-  margin: 8px 0 4px;
 }
 
 .shinobi-no-sho.sheet .principal .habilidade-list,
 .shinobi-no-sho.sheet .principal .pericia-list,
 .shinobi-no-sho.sheet .principal .social-list {
   grid-template-columns: 1fr;
-  gap: 3px;
 }
 
-.shinobi-no-sho.sheet .principal .habilidade,
-.shinobi-no-sho.sheet .principal .pericia,
-.shinobi-no-sho.sheet .principal .social {
-  padding: 2px 6px;
-}
 
-.shinobi-no-sho.sheet .principal .botao-rolar {
-  min-height: 24px;
-  padding: 2px 4px;
-  font-size: 0.85rem;
-}
 
 .shinobi-no-sho.sheet .principal .pericia-total {
   flex-basis: 26px;
-  min-width: 26px;
 }
 
-.shinobi-no-sho.sheet .principal .mini input[type="number"] {
-  width: 38px;
-  min-height: 22px;
-}
 
 .shinobi-no-sho.sheet .principal .atributos-tabela {
   margin: 0;
 }
 
-.shinobi-no-sho.sheet .principal .atributos-tabela thead th {
-  font-size: 0.68rem;
-  padding: 3px 4px;
-}
 
-.shinobi-no-sho.sheet .principal .atributos-tabela td,
-.shinobi-no-sho.sheet .principal .atributos-tabela tbody th {
-  padding: 2px 3px;
-}
 
-.shinobi-no-sho.sheet .principal .atributos-tabela input[type="number"] {
-  width: 40px;
-  min-height: 24px;
-  padding: 2px;
-}
 
 .shinobi-no-sho.sheet .principal .atributos-tabela .botao-rolar {
-  min-height: 24px;
   padding: 2px 4px;
-  font-size: 0.85rem;
 }
 
-.shinobi-no-sho.sheet .principal .social .valor {
-  font-size: 1.05rem;
-}
 
 /* Janela estreita (redimensionada): colunas quebram sem apertar. */
 @container (max-width: 820px) {
-  .shinobi-no-sho.sheet .principal-colunas {
-    grid-template-columns: 1fr 1fr;
+  
+  
   }
-
-  .shinobi-no-sho.sheet .principal-coluna:last-child {
-    grid-column: span 2;
-  }
-
-  .shinobi-no-sho.sheet .sheet-header .identidade {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
 
 @container (max-width: 560px) {
-  .shinobi-no-sho.sheet .principal-colunas {
-    grid-template-columns: 1fr;
+  
+  
   }
-
-  .shinobi-no-sho.sheet .principal-coluna:last-child {
-    grid-column: auto;
-  }
-
-  .shinobi-no-sho.sheet .sheet-header .identidade {
-    grid-template-columns: repeat(2, 1fr);
-  }
-}
 
 /* --- v2.40.1 — Correções da auditoria ao vivo da v2.40.0 ---
  * Causas atacadas aqui:
@@ -1030,7 +775,6 @@
 
 .shinobi-no-sho.sheet .sheet-body {
   flex: 1 1 auto;
-  min-height: 0;
   min-width: 0;
   overflow-y: auto;
   overflow-x: hidden;
@@ -1039,16 +783,10 @@
 
 /* Retrato/token contidos na coluna de 64px, sem corte nem invasão. */
 .shinobi-no-sho.sheet .window-content .imagens-ator {
-  width: 72px;
-  flex: 0 0 72px;
   box-sizing: border-box;
 }
 
 .shinobi-no-sho.sheet .window-content .imagens-ator .imagem-ator {
-  width: 64px;
-  height: 64px;
-  min-width: 64px;
-  min-height: 64px;
   padding: 0;
   border: 0;
   background: transparent;
@@ -1065,27 +803,14 @@
 
 .shinobi-no-sho.sheet .window-content .imagens-ator .interruptor-imagem {
   display: flex;
-  width: 100%;
   min-width: 0;
-  min-height: 22px;
   padding: 0;
   box-sizing: border-box;
-  overflow: hidden;
 }
 
-.shinobi-no-sho.sheet .window-content .imagens-ator .interruptor-opcao {
-  flex: 1 1 0;
-  min-width: 0;
-  padding: 3px 1px;
-  text-align: center;
-  overflow-wrap: anywhere;
-}
 
 /* Identidade: trilhas com mínimo 0 (Patente não trunca por estouro
  * da grade), campos contidos e Hijutsu/PP com caixa de leitura. */
-.shinobi-no-sho.sheet .sheet-header .identidade {
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr) minmax(0, 1.2fr) minmax(0, 1.45fr) minmax(0, 0.55fr) minmax(0, 0.55fr);
-}
 
 .shinobi-no-sho.sheet .sheet-header .identidade > *,
 .shinobi-no-sho.sheet .header-fields,
@@ -1097,16 +822,12 @@
 .shinobi-no-sho.sheet .sheet-header .identidade select {
   width: 100%;
   min-width: 0;
-  box-sizing: border-box;
 }
 
 .shinobi-no-sho.sheet .sheet-header .campo-valor {
   border: 1px solid var(--ficha-preto);
   background: var(--ficha-linha);
-  padding: 2px 6px;
-  box-sizing: border-box;
   overflow-wrap: anywhere;
-  line-height: 1.2;
 }
 
 /* Recursos/chips: encolhem sem empurrar a janela. */
@@ -1123,7 +844,6 @@
 /* Principal: colunas que não invadem; nomes longos quebram dentro
  * da própria caixa; tabela de atributos com layout fixo. */
 .shinobi-no-sho.sheet .principal-colunas {
-  grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr) minmax(0, 1.05fr);
   width: 100%;
   box-sizing: border-box;
 }
@@ -1140,11 +860,9 @@
 
 .shinobi-no-sho.sheet .principal .atributos-tabela thead th {
   overflow-wrap: anywhere;
-  line-height: 1.15;
 }
 
 .shinobi-no-sho.sheet .principal .atributos-tabela input[type="number"] {
-  width: 100%;
   max-width: 42px;
   min-width: 0;
   box-sizing: border-box;
@@ -1155,7 +873,6 @@
   min-width: 0;
   white-space: normal;
   overflow-wrap: anywhere;
-  line-height: 1.15;
   text-align: left;
 }
 
@@ -1163,18 +880,9 @@
 .shinobi-no-sho.sheet .principal .pericia,
 .shinobi-no-sho.sheet .principal .social {
   min-width: 0;
-  box-sizing: border-box;
 }
 
-.shinobi-no-sho.sheet .principal .social {
-  gap: 6px;
-}
 
-.shinobi-no-sho.sheet .principal .social .ficha-estado {
-  min-width: 0;
-  overflow-wrap: anywhere;
-  text-align: right;
-}
 
 .shinobi-no-sho.sheet .principal .mini {
   flex: none;
@@ -1186,40 +894,15 @@
 
 /* Densidade da Principal para caber em 920×700 sem espremer campos:
  * linhas um pouco mais baixas, mesmos alvos e mesmos textos. */
-.shinobi-no-sho.sheet .principal {
-  padding: 10px 12px;
-}
 
-.shinobi-no-sho.sheet .principal .linha-pontos {
-  margin-bottom: 6px;
-  padding: 3px 8px;
-}
 
-.shinobi-no-sho.sheet .principal h2 {
-  margin: 10px 0 5px;
-  padding: 3px 6px;
-}
 
 .shinobi-no-sho.sheet .principal h3 {
   margin: 6px 0 3px;
 }
 
-.shinobi-no-sho.sheet .principal .habilidade-list,
-.shinobi-no-sho.sheet .principal .pericia-list,
-.shinobi-no-sho.sheet .principal .social-list {
-  gap: 2px;
-}
 
-.shinobi-no-sho.sheet .principal .habilidade,
-.shinobi-no-sho.sheet .principal .pericia,
-.shinobi-no-sho.sheet .principal .social {
-  padding: 1px 5px;
-}
 
-.shinobi-no-sho.sheet .principal .botao-rolar {
-  min-height: 22px;
-  padding: 1px 4px;
-}
 
 /* Checkbox: estado desmarcado/marcado inconfundível. */
 .shinobi-no-sho.sheet .window-content input[type="checkbox"] {
@@ -1253,39 +936,12 @@
 
 /* Janela estreita: 3 → 2 → 1 colunas utilizáveis, cabeçalho sem
  * colapso e abas que quebram sem sobrepor. */
-@container (max-width: 820px) {
-  .shinobi-no-sho.sheet .principal-colunas {
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  }
-
-  .shinobi-no-sho.sheet .principal-coluna:last-child {
-    grid-column: span 2;
-  }
-
-  .shinobi-no-sho.sheet .sheet-header .identidade {
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-  }
-}
-
 @container (max-width: 560px) {
-  .shinobi-no-sho.sheet .principal-colunas {
-    grid-template-columns: minmax(0, 1fr);
-  }
-
-  .shinobi-no-sho.sheet .principal-coluna:last-child {
-    grid-column: auto;
-  }
-
-  .shinobi-no-sho.sheet .sheet-header .identidade {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-
   .shinobi-no-sho.sheet .header-nome {
     flex-wrap: wrap;
   }
 
   .shinobi-no-sho.sheet .sheet-tabs button {
-    flex: 1 1 30%;
     min-width: 0;
     white-space: normal;
     overflow-wrap: anywhere;
@@ -1299,16 +955,8 @@
 /* Título de seção: barra preta (planilha). v2.23.0 — filete laranja
  * à esquerda da barra + mais respiro acima do bloco. */
 .shinobi-no-sho.sheet h2 {
-  background: var(--ficha-preto);
-  color: var(--ficha-branco);
-  font-weight: 700;
-  text-transform: uppercase;
-  text-align: center;
-  font-size: 1.2rem;
-  letter-spacing: 0.08em;
   padding: 6px 8px;
   margin: 20px 0 10px;
-  border-left: 4px solid var(--ficha-laranja);
 }
 
 .shinobi-no-sho.sheet h2:first-child {
@@ -1320,7 +968,6 @@
   font-weight: 700;
   text-transform: uppercase;
   font-size: 1rem;
-  border-bottom: 2px solid var(--ficha-preto);
   padding-bottom: 2px;
   margin: 14px 0 6px;
 }
@@ -1343,7 +990,6 @@
   padding: 6px 8px;
   border: 1px solid var(--ficha-preto);
   margin-bottom: -1px;
-  background: var(--ficha-branco);
 }
 
 .shinobi-no-sho.sheet .item-list > li.ficha-estado {
@@ -1355,15 +1001,11 @@
  * (mínimo WCAG 24px, sem apertar o alvo). Botões fora das linhas
  * ("Abrir compêndio", ações principais) continuam com 32px. */
 .shinobi-no-sho.sheet .item-list .item button {
-  min-height: 28px;
-  padding: 4px 8px;
   font-size: 0.85rem;
 }
 
 .shinobi-no-sho.sheet .item-list .item {
   display: flex;
-  gap: 8px;
-  align-items: center;
   flex-wrap: wrap;
 }
 
@@ -1411,8 +1053,6 @@
 }
 
 .shinobi-no-sho.sheet th {
-  background: var(--ficha-preto);
-  color: var(--ficha-branco);
   text-transform: uppercase;
   font-size: 0.85rem;
   padding: 6px 8px;
@@ -1468,7 +1108,6 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
   gap: 8px;
 }
 
@@ -1478,7 +1117,6 @@
   margin: 0;
   padding: 0;
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(340px, 1fr));
   gap: 4px;
 }
 
@@ -1527,10 +1165,9 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.75rem;
+  font-size:calc(0.75rem * var(--sns-escala-fonte,1));
   font-weight: 700;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 .shinobi-no-sho.sheet .habilidade-list .mini input[type="number"],
@@ -1558,10 +1195,9 @@
   display: flex;
   align-items: center;
   gap: 3px;
-  font-size: 0.75rem;
+  font-size:calc(0.75rem * var(--sns-escala-fonte,1));
   font-weight: 700;
   text-transform: uppercase;
-  white-space: nowrap;
 }
 
 /* --- Tabela densa de atributos (v2.23.0) ---
@@ -1678,31 +1314,18 @@
   display: flex;
   gap: 12px;
   align-items: center;
-  padding: 12px 12px 10px;
-  background: var(--ficha-bg);
-  border-bottom: 3px solid var(--ficha-laranja);
   box-sizing: border-box;
 }
 
 .shinobi-no-sho.sheet.item .item-icone-botao {
   flex: none;
-  width: 64px;
-  height: 64px;
-  min-width: 64px;
-  min-height: 64px;
   padding: 0;
-  background: var(--ficha-linha);
-  border: 1px solid var(--ficha-preto);
   box-sizing: border-box;
 }
 
 .shinobi-no-sho.sheet.item .item-icone-grande {
-  width: 64px;
-  height: 64px;
   flex: none;
   object-fit: contain;
-  border: 1px solid var(--ficha-preto);
-  background: var(--ficha-linha);
   box-sizing: border-box;
 }
 
@@ -1714,13 +1337,13 @@
 
 .shinobi-no-sho.sheet.item .item-titulo {
   flex: 1 1 auto;
-  min-width: 0;
+  /* Onda 162 — nome longo: min-width:0/overflow-wrap já vêm da
+   * regra agrupada da onda 93; aqui só o .item-nome quebra. */
 }
 
 .shinobi-no-sho.sheet.item .item-nome {
   margin: 0;
-  font-size: 1.35rem;
-  line-height: 1.2;
+  overflow-wrap: anywhere;
 }
 
 .shinobi-no-sho.sheet.item .item-nome input {
@@ -1728,22 +1351,16 @@
   box-sizing: border-box;
   font: inherit;
   font-weight: 700;
-  background: var(--ficha-branco);
-  border: 1px solid var(--ficha-preto);
-  border-radius: 0;
   padding: 4px 8px;
 }
 
 .shinobi-no-sho.sheet.item .item-subtitulo {
   margin: 4px 0 0;
-  color: var(--ficha-mudo);
-  font-size: 0.9rem;
 }
 
 .shinobi-no-sho.sheet.item .item-corpo,
 .shinobi-no-sho.sheet.item .item-descricao,
 .shinobi-no-sho.sheet.item .item-referencia {
-  padding: 0 12px 12px;
   box-sizing: border-box;
 }
 
@@ -1765,15 +1382,9 @@
   gap: 8px;
   min-height: 32px;
   padding: 3px 8px;
-  background: var(--ficha-linha-clara);
-  border: 1px solid var(--ficha-preto);
   box-sizing: border-box;
 }
 
-.shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+3),
-.shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+4) {
-  background: var(--ficha-linha);
-}
 
 .shinobi-no-sho.sheet.item .item-campo-largo {
   grid-column: 1 / -1;
@@ -1782,7 +1393,7 @@
 .shinobi-no-sho.sheet.item .item-rotulo {
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.78rem;
+  font-size:calc(0.78rem * var(--sns-escala-fonte,1));
   letter-spacing: 0.03em;
 }
 
@@ -1813,6 +1424,10 @@
 .shinobi-no-sho.sheet.item .item-valor {
   font-weight: 700;
   text-align: right;
+  /* Onda 207 — valor de catálogo longo sem espaços não estoura
+   * a célula da grade. */
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 .shinobi-no-sho.sheet.item .item-campo-check {
@@ -1838,12 +1453,14 @@
  * propriedades como selos, linha de numeros, edicao recolhida. */
 .shinobi-no-sho.sheet.item .arma-destaque {
   display: flex;
+  flex-wrap: wrap;
   align-items: stretch;
   gap: 10px;
   margin-top: 4px;
 }
 .shinobi-no-sho.sheet.item .arma-dano {
   flex: 1.1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   align-items: center;
@@ -1855,7 +1472,11 @@
   border-radius: 3px 14px 3px 14px;
 }
 .shinobi-no-sho.sheet.item .arma-rotulo {
-  font-size: 0.72rem;
+  /* Onda 222 — "COMPARTIMENTOS" estourava a célula em janela
+   * estreita (320px) e sobrepunha o vizinho. */
+  overflow-wrap: anywhere;
+  text-align: center;
+  font-size:calc(0.72rem * var(--sns-escala-fonte,1));
   font-weight: 700;
   letter-spacing: 0.12em;
   text-transform: uppercase;
@@ -1863,13 +1484,18 @@
 }
 .shinobi-no-sho.sheet.item .arma-dano-valor {
   font-size: 2.4rem;
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1.05;
   color: var(--ficha-vermelho);
 }
-.shinobi-no-sho.sheet.item .arma-dano-tipo { font-weight: 700; }
+.shinobi-no-sho.sheet.item .arma-dano-tipo {
+  font-weight: 700;
+  overflow-wrap: anywhere;
+  text-align: center;
+}
 .shinobi-no-sho.sheet.item .arma-formula {
   flex: 1;
+  min-width: 0;
   display: flex;
   flex-direction: column;
   justify-content: center;
@@ -1893,7 +1519,7 @@
 }
 .shinobi-no-sho.sheet.item .arma-selos-titulo {
   margin: 14px 0 0;
-  font-size: 0.72rem;
+  font-size:calc(0.72rem * var(--sns-escala-fonte,1));
   letter-spacing: 0.14em;
   text-transform: uppercase;
   color: var(--ficha-mudo);
@@ -1905,6 +1531,9 @@
   margin-top: 7px;
 }
 .shinobi-no-sho.sheet.item .arma-selo {
+  /* Onda 207 — selo de alcance digitado longo quebra na carta. */
+  min-width: 0;
+  overflow-wrap: anywhere;
   padding: 5px 11px;
   font-size: 0.85rem;
   font-weight: 700;
@@ -1927,15 +1556,18 @@
   display: flex;
   flex-direction: column;
   align-items: center;
+  min-width: 0;
   padding: 8px 2px;
   background: var(--ficha-linha-clara);
   border: 1px solid var(--ficha-preto);
   border-radius: 3px 12px 3px 12px;
 }
 .shinobi-no-sho.sheet.item .arma-num-valor {
+  overflow-wrap: anywhere;
+  text-align: center;
   margin-top: 2px;
   font-size: 1.1rem;
-  font-weight: 800;
+  font-weight: 900;
 }
 .shinobi-no-sho.sheet.item .arma-editar {
   margin-top: 14px;
@@ -1957,12 +1589,10 @@
   flex: none;
 }
 .shinobi-no-sho.sheet .quantidade-rapida button {
-  width: 28px;
-  height: 28px;
   padding: 0;
   font: inherit;
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 900;
   line-height: 1;
   cursor: pointer;
   color: var(--ficha-branco);
@@ -1971,14 +1601,14 @@
   border-radius: 3px 10px 3px 10px;
 }
 .shinobi-no-sho.sheet .quantidade-rapida button:disabled {
-  opacity: 0.35;
+  opacity: 0.72;
   cursor: default;
 }
 .shinobi-no-sho.sheet .quantidade-rapida .quantidade-valor {
   min-width: 30px;
   text-align: center;
   font-size: 1.05rem;
-  font-weight: 800;
+  font-weight: 900;
 }
 
 .shinobi-no-sho.sheet.item .item-lista-efeitos {
@@ -2009,6 +1639,7 @@
 .shinobi-no-sho.sheet.item .item-linha-nome {
   flex: 1 1 auto;
   min-width: 0;
+  overflow-wrap: anywhere;
   font-weight: 700;
 }
 
@@ -2039,6 +1670,7 @@
   max-height: 260px;
   overflow-y: auto;
   white-space: pre-wrap;
+  overflow-wrap: anywhere;
   background: var(--ficha-branco);
   border: 1px solid var(--ficha-preto);
   padding: 8px;
@@ -2067,13 +1699,15 @@
   flex: 0 0 110px;
   font-weight: 700;
   text-transform: uppercase;
-  font-size: 0.75rem;
+  font-size:calc(0.75rem * var(--sns-escala-fonte,1));
   letter-spacing: 0.03em;
 }
 
 .shinobi-no-sho.sheet.item .item-referencia-linha dd {
   margin: 0;
   min-width: 0;
+  /* Onda 207 — id/todo longo sem espaços quebra. */
+  overflow-wrap: anywhere;
 }
 
 @container (max-width: 479px) {
@@ -2092,6 +1726,10 @@
   height: 1px;
   overflow: hidden;
   clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  border: 0;
+  margin: -1px;
+  padding: 0;
   white-space: nowrap;
 }
 
@@ -2114,7 +1752,7 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .shinobi-no-sho * {
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho * {
     animation: none !important;
     transition: none !important;
   }
@@ -2190,7 +1828,6 @@
 }
 
 .shinobi-no-sho.combat-hud .window-content {
-  background: var(--hud-bg);
   color: var(--hud-texto);
   flex: 1 1 auto;
   min-height: 0;
@@ -2200,49 +1837,37 @@
 /* --- Botões do HUD: alvo >= 28px, borda reta preta ---
  * v2.26.2 — escopados ao .window-content (mesmo motivo da ficha). */
 .shinobi-no-sho.combat-hud .window-content button {
-  min-height: 28px;
   min-width: 28px;
   padding: 4px 10px;
-  background: var(--hud-branco);
-  color: var(--hud-texto);
   border: 1px solid var(--hud-preto);
-  border-radius: 0;
   cursor: pointer;
   font: inherit;
   font-weight: 700;
 }
 
-.shinobi-no-sho.combat-hud .window-content button:hover {
-  background: var(--hud-linha-clara);
-}
 
 /* v2.12.0 — Feedback de clique: o botão pressionado fica preto com
  * texto branco (mesmo visual do selecionado), para o jogador ver
  * que o clique foi registrado antes da re-renderização. */
-.shinobi-no-sho.combat-hud .window-content button:active {
+.shinobi-no-sho.combat-hud .window-content button:active:not(:disabled):not([aria-disabled="true"]) {
   background: var(--hud-preto);
   color: var(--hud-branco);
 }
 
 .shinobi-no-sho.combat-hud .window-content button:disabled {
-  opacity: 0.55;
+  opacity: 0.72;
   cursor: not-allowed;
 }
 
 /* v2.57.0 — acesso rápido: selo de custo/saldo e arrastar p/ hotbar. */
 .shinobi-no-sho.combat-hud .hud-custo {
   display: inline-block;
-  margin-left: 4px;
-  padding: 0 5px;
-  border: 1px solid currentColor;
-  font-size: 0.78em;
   font-weight: 700;
-  white-space: nowrap;
 }
 .shinobi-no-sho.combat-hud .hud-acao-arrastavel { cursor: grab; }
 .shinobi-no-sho.combat-hud .hud-acao-arrastavel:active { cursor: grabbing; }
 @media (prefers-reduced-motion: reduce) {
-  .shinobi-no-sho.combat-hud .hud-acao-arrastavel { transition: none; }
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.combat-hud .hud-acao-arrastavel { transition: none; }
 }
 
 /* v2.58.0 — busca + favoritos no topo do HUD. [hidden] vence o
@@ -2278,10 +1903,8 @@
 .shinobi-no-sho.combat-hud input,
 .shinobi-no-sho.combat-hud textarea,
 .shinobi-no-sho.combat-hud select {
-  background: var(--hud-branco);
   color: var(--hud-texto);
   border: 1px solid var(--hud-preto);
-  border-radius: 0;
   padding: 4px 6px;
   font: inherit;
   min-height: 28px;
@@ -2299,16 +1922,8 @@
 /* Título de seção: barra preta (planilha). v2.28.0 — filete laranja
  * à esquerda da barra + mesmo tamanho e respiro da ficha. */
 .shinobi-no-sho.combat-hud h2 {
-  background: var(--hud-preto);
-  color: var(--hud-branco);
-  font-weight: 700;
-  text-transform: uppercase;
-  text-align: center;
-  font-size: 1.2rem;
-  letter-spacing: 0.08em;
   padding: 6px 8px;
   margin: 16px 0 8px;
-  border-left: 4px solid var(--hud-laranja);
 }
 
 .shinobi-no-sho.combat-hud h2:first-child {
@@ -2317,17 +1932,12 @@
 
 /* Nome do ator: mesma barra preta do título de seção. v2.28.0 —
  * filete laranja sob a faixa, como a faixa de título da ficha. */
-.shinobi-no-sho.combat-hud .hud-nome {
-  margin: 0 0 8px;
-  border-bottom: 3px solid var(--hud-laranja);
-}
 
 /* Subtítulo: negrito em caixa alta com filete preto. */
 .shinobi-no-sho.combat-hud h3 {
   font-weight: 700;
   text-transform: uppercase;
   font-size: 1rem;
-  border-bottom: 2px solid var(--hud-preto);
   padding-bottom: 2px;
   margin: 14px 0 6px;
 }
@@ -2369,7 +1979,6 @@
   padding: 6px 8px;
   border: 1px solid var(--hud-preto);
   margin-bottom: -1px;
-  background: var(--hud-branco);
 }
 
 .shinobi-no-sho.combat-hud .item-list > li.hud-estado {
@@ -2385,7 +1994,6 @@
 
 .shinobi-no-sho.combat-hud .item-nome {
   flex: 1;
-  min-width: 0;
   font-weight: 700;
 }
 
@@ -2439,9 +2047,6 @@
 }
 
 .shinobi-no-sho.combat-hud .recurso-barra {
-  background: var(--hud-branco);
-  border: 1px solid var(--hud-preto);
-  border-radius: 0;
   min-height: 16px;
   display: flex;
   align-items: stretch;
@@ -2487,11 +2092,6 @@
   font-size: 0.9rem;
   margin: 4px 0;
 }
-.shinobi-no-sho.combat-hud .condicao-icone {
-  width: 18px;
-  height: 18px;
-  flex: none;
-}
 .shinobi-no-sho.combat-hud .sangrando-controle {
   display: flex;
   align-items: center;
@@ -2501,12 +2101,6 @@
 
 /* --- Ações, ataques e defesas: botões em linha, quebra antes de
  * cortar --- */
-.shinobi-no-sho.combat-hud .ataques,
-.shinobi-no-sho.combat-hud .defesas {
-  display: flex;
-  gap: 0.5rem;
-  flex-wrap: wrap;
-}
 
 /* Efeitos do hijutsu (details): sumário em negrito, caixa alta. */
 .shinobi-no-sho.combat-hud details {
@@ -2518,7 +2112,7 @@
   text-transform: uppercase;
   font-size: 0.85rem;
   cursor: pointer;
-  min-height: 28px;
+  min-height: 32px; /* onda 135: alvo do projeto */
   display: flex;
   align-items: center;
 }
@@ -2542,7 +2136,6 @@
  * já resolvido / grau já re-rolado) fica cinza e sem cursor. */
 .chat-message [data-sns-defesa],
 .chat-message [data-sns-rerolar-grau] {
-  min-height: 28px;
   padding: 4px 10px;
   background: #111111;
   color: #ffffff;
@@ -2553,8 +2146,8 @@
   font-weight: 700;
 }
 
-.chat-message [data-sns-defesa]:hover,
-.chat-message [data-sns-rerolar-grau]:hover {
+.chat-message [data-sns-defesa]:hover:not(:disabled):not([aria-disabled="true"]),
+.chat-message [data-sns-rerolar-grau]:hover:not(:disabled):not([aria-disabled="true"]) {
   background: #404040;
 }
 
@@ -2566,11 +2159,6 @@
   cursor: default;
 }
 
-.chat-message [data-sns-defesa]:focus-visible,
-.chat-message [data-sns-rerolar-grau]:focus-visible {
-  outline: 3px solid #e69138;
-  outline-offset: 1px;
-}
 
 /* ==========================================================================
    v2.40.2 — Alinhamento da ficha (pedido do usuário; a organização
@@ -2595,23 +2183,17 @@
 
 .shinobi-no-sho.sheet .window-content .imagens-ator .interruptor-imagem {
   width: 96px;
-  min-height: 24px;
   overflow: visible;
 }
 
 .shinobi-no-sho.sheet .window-content .imagens-ator .interruptor-opcao {
   padding: 4px 2px;
-  font-size: 0.62rem;
+  font-size:calc(0.62rem * var(--sns-escala-fonte,1));
   letter-spacing: 0.02em;
-  white-space: nowrap;
-  overflow-wrap: normal;
 }
 
 /* Cabeçalho: nome em altura consistente (o botão do HUD saiu da
  * ficha na v2.40.2 — o liga/desliga mora na barra lateral). */
-.shinobi-no-sho.sheet .header-nome {
-  align-items: stretch;
-}
 
 .shinobi-no-sho.sheet .header-nome .charname input {
   min-height: 32px;
@@ -2631,14 +2213,11 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  line-height: 1.15;
 }
 
 .shinobi-no-sho.sheet .sheet-header .identidade input,
 .shinobi-no-sho.sheet .sheet-header .identidade select,
 .shinobi-no-sho.sheet .sheet-header .campo-valor {
-  min-height: 28px;
-  box-sizing: border-box;
   display: flex;
   align-items: center;
 }
@@ -2649,35 +2228,18 @@
   align-items: center;
 }
 
-.shinobi-no-sho.sheet .recurso-nome {
-  flex: 0 0 88px;
-  text-align: right;
-}
 
-.shinobi-no-sho.sheet .recurso-barra {
-  align-self: center;
-}
 
-.shinobi-no-sho.sheet .combate-resumo {
-  align-items: center;
-}
 
-.shinobi-no-sho.sheet .combate-chip {
-  align-items: center;
-  min-height: 28px;
-  box-sizing: border-box;
-}
 
 /* Abas: ícone e rótulo centrados na mesma linha. */
 .shinobi-no-sho.sheet .sheet-tabs button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 5px;
 }
 
 .shinobi-no-sho.sheet .sheet-tabs button .aba-icone {
-  flex: none;
   margin-right: 0;
   vertical-align: baseline;
 }
@@ -2690,9 +2252,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  min-height: 28px;
   box-sizing: border-box;
-  line-height: 1.15;
 }
 
 .shinobi-no-sho.sheet .principal h3 {
@@ -2715,11 +2275,6 @@
 .shinobi-no-sho.sheet .principal .pericia,
 .shinobi-no-sho.sheet .principal .social {
   display: flex;
-  align-items: center;
-  gap: 6px;
-  min-height: 30px;
-  padding: 0 5px;
-  box-sizing: border-box;
 }
 
 .shinobi-no-sho.sheet .principal .botao-rolar,
@@ -2727,9 +2282,6 @@
   flex: 1 1 auto;
   display: flex;
   align-items: center;
-  min-height: 22px;
-  padding: 0 4px;
-  line-height: 1.1;
 }
 
 /* Retângulo do nome um pouco mais estreito a pedido do usuário
@@ -2753,7 +2305,6 @@
   flex: 0 0 30px;
   min-width: 30px;
   text-align: center;
-  line-height: 1;
 }
 
 /* v2.41.0 bloco 3 — marca de aptidão genérica na Principal: "+2"
@@ -2761,39 +2312,25 @@
  * Resistência Maior (origem completa no tooltip). Pequena para não
  * mudar a altura da linha densa. */
 .shinobi-no-sho.sheet .principal .marca-aptidao {
-  font-size: 0.58rem;
+  font-size:calc(0.58rem * var(--sns-escala-fonte,1));
   font-weight: 700;
   vertical-align: super;
   margin-left: 1px;
-  white-space: nowrap;
 }
 
 .shinobi-no-sho.sheet .principal .mini {
   display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 0;
-  font-size: 0.58rem;
   font-weight: 700;
   text-transform: uppercase;
-  line-height: 1;
 }
 
 .shinobi-no-sho.sheet .principal .mini input[type="number"] {
-  width: 40px;
-  min-height: 20px;
-  padding: 0 2px;
   text-align: center;
   box-sizing: border-box;
 }
 
 /* Tabela de atributos sem a coluna Resistência Maior (v2.40.2):
  * 5 colunas redistribuídas, células centradas verticalmente. */
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(1) { width: 38%; }
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(2) { width: 16%; }
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(3) { width: 17%; }
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(4) { width: 15%; }
-.shinobi-no-sho.sheet .principal .atributos-tabela th:nth-child(5) { width: 14%; }
 
 .shinobi-no-sho.sheet .principal .atributos-tabela th,
 .shinobi-no-sho.sheet .principal .atributos-tabela td {
@@ -2829,35 +2366,9 @@
  * compactas") — perícias, habilidades e sociais no mesmo padrão:
  * 30px → 24px, botão/campos menores, sem perder legibilidade nem
  * usabilidade dos inputs. */
-.shinobi-no-sho.sheet .principal .habilidade,
-.shinobi-no-sho.sheet .principal .pericia,
-.shinobi-no-sho.sheet .principal .social {
-  min-height: 24px;
-  gap: 4px;
-  padding: 0 4px;
-}
 
-.shinobi-no-sho.sheet .principal .botao-rolar,
-.shinobi-no-sho.sheet .principal .social button {
-  min-height: 18px;
-  padding: 0 3px;
-  font-size: 0.8rem;
-  line-height: 1.05;
-}
 
-.shinobi-no-sho.sheet .principal .pericia-total strong {
-  font-size: 1rem;
-}
 
-.shinobi-no-sho.sheet .principal .mini {
-  font-size: 0.52rem;
-}
-
-.shinobi-no-sho.sheet .principal .mini input[type="number"] {
-  width: 36px;
-  min-height: 17px;
-  font-size: 0.8rem;
-}
 
 .shinobi-no-sho.sheet .principal .habilidade-list,
 .shinobi-no-sho.sheet .principal .pericia-list,
@@ -2869,30 +2380,10 @@
  * títulos e tabela de atributos um pouco mais baixos, rodapé
  * funcional enxuto. Estimativa: coluna mais alta ~350px +
  * linha de pontos ~28px + rodapé ~85px, dentro do corpo útil. */
-.shinobi-no-sho.sheet .principal h2 {
-  min-height: 24px;
-  margin: 8px 0 4px;
-  padding: 2px 6px;
-}
 
-.shinobi-no-sho.sheet .principal-coluna > h2:first-child {
-  margin-top: 0;
-}
 
-.shinobi-no-sho.sheet .principal .atributos-tabela td,
-.shinobi-no-sho.sheet .principal .atributos-tabela tbody th {
-  padding: 1px 3px;
-}
 
-.shinobi-no-sho.sheet .principal .atributos-tabela input[type="number"] {
-  min-height: 20px;
-  padding: 0 2px;
-}
 
-.shinobi-no-sho.sheet .principal .linha-pontos {
-  padding: 2px 8px;
-  margin-bottom: 4px;
-}
 
 /* ==========================================================================
    v2.40.4 — Correção do reteste ao vivo da v2.40.3:
@@ -2917,13 +2408,9 @@
 }
 
 /* Principal: respiro externo e linha de pontos mais finos. */
-.shinobi-no-sho.sheet .principal {
-  padding: 6px 10px;
-}
 
 .shinobi-no-sho.sheet .principal .linha-pontos {
   padding: 1px 8px;
-  margin-bottom: 3px;
   font-size: 0.8rem;
   line-height: 1.2;
 }
@@ -2947,7 +2434,6 @@
 .shinobi-no-sho.sheet .principal .habilidade,
 .shinobi-no-sho.sheet .principal .pericia,
 .shinobi-no-sho.sheet .principal .social {
-  min-height: 23px;
   gap: 4px;
   padding: 0 4px;
 }
@@ -2957,21 +2443,14 @@
   height: 19px;
   min-height: 19px;
   padding: 0 3px;
-  font-size: 0.78rem;
+  font-size:calc(0.78rem * var(--sns-escala-fonte,1));
   line-height: 1.05;
 }
 
-.shinobi-no-sho.sheet .principal .mini {
-  font-size: 0.5rem;
-  line-height: 1;
-}
 
 .shinobi-no-sho.sheet .principal .mini input[type="number"] {
-  width: 34px;
-  height: 15px;
-  min-height: 15px;
   padding: 0 2px;
-  font-size: 0.78rem;
+  font-size:calc(0.78rem * var(--sns-escala-fonte,1));
   line-height: 1;
 }
 
@@ -2997,35 +2476,19 @@
 
 /* Tabela de atributos mais baixa: células e campos explícitos. */
 .shinobi-no-sho.sheet .principal .atributos-tabela thead th {
-  padding: 1px 4px;
-  font-size: 0.65rem;
+  font-size:calc(0.65rem * var(--sns-escala-fonte,1));
   line-height: 1.15;
 }
 
-.shinobi-no-sho.sheet .principal .atributos-tabela td,
-.shinobi-no-sho.sheet .principal .atributos-tabela tbody th {
-  padding: 0 3px;
-}
 
 .shinobi-no-sho.sheet .principal .atributos-tabela .botao-rolar {
-  height: 18px;
-  min-height: 18px;
   font-size: 0.8rem;
 }
 
 .shinobi-no-sho.sheet .principal .atributos-tabela input[type="number"] {
-  height: 18px;
-  min-height: 18px;
   padding: 0 2px;
-  font-size: 0.85rem;
-  line-height: 1;
 }
 
-.shinobi-no-sho.sheet .principal .atributo-precisao strong,
-.shinobi-no-sho.sheet .principal .atributo-limite strong {
-  font-size: 0.95rem;
-  line-height: 1;
-}
 
 /* ==========================================================================
    v2.40.4 (continuação, pedidos do usuário sobre o rodapé):
@@ -3035,26 +2498,9 @@
    com a regra opcional ligada, recuperação). E alinhamento:
    blocos sociais na mesma grade e centralização vertical das
    linhas (respiro igual em cima/embaixo, sem aumentar a altura).
-   ========================================================================== */
-
-/* Cabeçalho: identidade ganha o Tamanho (7 colunas, mínimo 0 —
+   ========================================================================== */ /* Cabeçalho: identidade ganha o Tamanho (7 colunas, mínimo 0 —
  * não quebra em 1360; em janela estreita vira 4 colunas e o resto
  * desce para a linha seguinte, sem estourar). */
-.shinobi-no-sho.sheet .sheet-header .identidade {
-  grid-template-columns: minmax(0, 0.95fr) minmax(0, 1.05fr) minmax(0, 1.1fr) minmax(0, 1.35fr) minmax(0, 0.85fr) minmax(0, 0.5fr) minmax(0, 0.5fr);
-}
-
-@container (max-width: 820px) {
-  .shinobi-no-sho.sheet .sheet-header .identidade {
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-  }
-}
-
-@container (max-width: 520px) {
-  .shinobi-no-sho.sheet .sheet-header .identidade {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-}
 
 /* Chip DUREZA com campo manual pequeno editável junto do valor
  * efetivo (saiu do rodapé da Principal). */
@@ -3065,10 +2511,10 @@
 
 .shinobi-no-sho.sheet .combate-chip-dureza input[type="number"] {
   width: 34px;
-  height: 18px;
-  min-height: 18px;
+  height: 24px;
+  min-height: 24px;
   padding: 0 2px;
-  font-size: 0.78rem;
+  font-size:calc(0.78rem * var(--sns-escala-fonte,1));
   line-height: 1;
   text-align: center;
   box-sizing: border-box;
@@ -3110,7 +2556,6 @@
 .shinobi-no-sho.sheet .principal .mini {
   align-self: center;
   justify-content: center;
-  height: 23px;
 }
 
 /* Atributos Sociais × Testes Sociais alinhados (print do
@@ -3148,9 +2593,8 @@
   grid-column: 3;
   align-self: center;
   text-align: right;
-  font-size: 0.72rem;
+  font-size:calc(0.72rem * var(--sns-escala-fonte,1));
   line-height: 1.05;
-  white-space: nowrap;
 }
 
 /* Atributos Sociais: a caixa de valor ocupa a coluna da fórmula
@@ -3193,13 +2637,7 @@
 
 .shinobi-no-sho.sheet .sheet-tabs button {
   flex: 1 1 0;
-  min-width: 0;
-  height: 34px;
-  min-height: 34px;
-  padding: 4px 6px;
-  gap: 6px;
   font-size: 0.82rem;
-  letter-spacing: 0.02em;
   line-height: 1.1;
   box-sizing: border-box;
 }
@@ -3207,7 +2645,6 @@
 .shinobi-no-sho.sheet .sheet-tabs button .aba-icone {
   width: 18px;
   height: 18px;
-  flex: none;
   object-fit: contain;
   padding: 1px;
   box-sizing: border-box;
@@ -3277,7 +2714,7 @@
  * fonte menor/marrom. */
 .shinobi-no-sho.sheet .sheet-header .identidade label,
 .shinobi-no-sho.sheet .sheet-header .campo-leitura {
-  font-size: 0.68rem;
+  font-size:calc(0.68rem * var(--sns-escala-fonte,1));
   font-weight: 700;
   text-transform: uppercase;
   line-height: 1.15;
@@ -3337,10 +2774,16 @@
   box-shadow: 0 4px 10px rgb(0 0 0 / 25%);
 }
 
+/* Onda 219 — filtro do combobox: [hidden] vence o display:block
+   da opção (e a lista absoluta), senão filtrar não escondia. */
+.shinobi-no-sho.sheet .cla-lista[hidden],
+.shinobi-no-sho.sheet .window-content .cla-opcao[hidden] {
+  display: none;
+}
+
 .shinobi-no-sho.sheet .window-content .cla-opcao {
   display: block;
   width: 100%;
-  min-height: 26px;
   padding: 3px 8px;
   border: 0;
   background: transparent;
@@ -3358,7 +2801,7 @@
 }
 
 .shinobi-no-sho.sheet .window-content .cla-opcao.destacada,
-.shinobi-no-sho.sheet .window-content .cla-opcao:hover {
+.shinobi-no-sho.sheet .window-content .cla-opcao:hover:not(:disabled):not([aria-disabled="true"]) {
   background: var(--ficha-preto);
   color: var(--ficha-branco);
 }
@@ -3403,7 +2846,6 @@
 .shinobi-no-sho.sheet .recurso-maximo {
   display: inline-flex;
   align-items: center;
-  height: 24px;
   font-size: 0.9rem;
   line-height: 1;
 }
@@ -3419,7 +2861,6 @@
 }
 
 .shinobi-no-sho.sheet .combate-chip {
-  height: 28px;
   min-height: 28px;
   padding: 0 8px;
   gap: 5px;
@@ -3432,7 +2873,6 @@
 }
 
 .shinobi-no-sho.sheet .combate-chip strong {
-  font-size: 1rem;
   line-height: 1;
 }
 
@@ -3444,8 +2884,8 @@
 
 .shinobi-no-sho.sheet .combate-chip-exp input[type="number"] {
   width: 52px;
-  height: 20px;
-  min-height: 20px;
+  height: 24px;
+  min-height: 24px;
   padding: 0 2px;
   font-size: 0.9rem;
   font-weight: 700;
@@ -3455,10 +2895,8 @@
 }
 
 .shinobi-no-sho.sheet .window-content .combate-chip-exp .exp-evoluir {
-  height: 20px;
-  min-height: 20px;
   padding: 0 6px;
-  font-size: 0.68rem;
+  font-size:calc(0.68rem * var(--sns-escala-fonte,1));
   line-height: 1;
 }
 
@@ -3533,14 +2971,10 @@
 }
 
 /* Mini-colunas Pts/Outro sem encostar nas divisórias da linha. */
-.shinobi-no-sho.sheet .principal .mini {
-  height: 22px;
-  gap: 1px;
-}
 
 /* Sociais: nome no mesmo padrão dos botões (maiúsculas, negrito). */
 .shinobi-no-sho.sheet .principal .social > span:first-child {
-  font-size: 0.78rem;
+  font-size:calc(0.78rem * var(--sns-escala-fonte,1));
   font-weight: 700;
   text-transform: uppercase;
   line-height: 1.05;
@@ -3562,9 +2996,6 @@
   height: 24px;
   flex: none;
   object-fit: contain;
-  padding: 2px;
-  border: 1px solid var(--ficha-preto);
-  background: var(--ficha-bg);
   box-sizing: border-box;
 }
 
@@ -3624,7 +3055,7 @@
   display: flex;
   flex-direction: column;
   gap: 2px;
-  font-size: 0.68rem;
+  font-size:calc(0.68rem * var(--sns-escala-fonte,1));
   font-weight: 700;
   text-transform: uppercase;
   line-height: 1.15;
@@ -3664,8 +3095,7 @@
  * ícones "dançarem"). Só apresentação: contain + respiro igual +
  * fundo bege do sistema; a arte em si não é regenerada (TODO se
  * ainda assim dançar: normalizar os PNGs na fonte). --- */
-.compendium-directory .directory-item img,
-.compendium .directory-item img {
+[id*="shinobi"] .directory-item img {
   object-fit: contain;
   padding: 2px;
   background: #e8e1d1;
@@ -3713,7 +3143,6 @@
   color: var(--ficha-mudo);
   font-size: 0.85rem;
   line-height: 1.15;
-  white-space: nowrap;
 }
 
 .shinobi-no-sho.sheet .lista-busca-contagem:empty {
@@ -3747,9 +3176,6 @@
 
 .shinobi-no-sho.sheet .window-content .secao-alternar {
   flex: none;
-  width: 30px;
-  min-width: 30px;
-  min-height: 26px;
   padding: 0;
   font-size: 0.85rem;
   line-height: 1;
@@ -3781,10 +3207,8 @@
   flex-direction: row;
   align-items: center;
   gap: 3px;
-  height: 22px;
-  font-size: 0.62rem;
+  font-size:calc(0.62rem * var(--sns-escala-fonte,1));
   line-height: 1;
-  white-space: nowrap;
 }
 
 .shinobi-no-sho.sheet .principal .mini-rotulo {
@@ -3805,7 +3229,6 @@
    template; aqui só o visual de "não é campo de mesa agora". */
 .shinobi-no-sho.sheet .sheet-titulo {
   display: flex;
-  align-items: center;
   gap: 8px;
 }
 
@@ -3819,36 +3242,19 @@
 .shinobi-no-sho.sheet .modo-alternar {
   flex: 0 0 auto;
   display: inline-flex;
-  border: 1px solid var(--ficha-branco);
   border-radius: 3px;
-  overflow: hidden;
   letter-spacing: normal;
   text-transform: none;
 }
 
 .shinobi-no-sho.sheet .modo-alternar .modo-opcao {
-  min-width: 64px;
-  min-height: 20px;
-  padding: 1px 8px;
-  border: 0;
-  border-radius: 0;
   background: transparent;
-  color: var(--ficha-branco);
-  font-size: 0.72rem;
-  font-weight: 700;
+  font-size:calc(0.72rem * var(--sns-escala-fonte,1));
   line-height: 1.2;
   cursor: pointer;
 }
 
-.shinobi-no-sho.sheet .modo-alternar .modo-opcao.ativa {
-  background: var(--ficha-laranja);
-  color: var(--ficha-preto);
-}
 
-.shinobi-no-sho.sheet .modo-alternar .modo-opcao:focus-visible {
-  outline: 2px solid var(--ficha-branco);
-  outline-offset: -2px;
-}
 
 .shinobi-no-sho.sheet.actor.modo-jogar .so-editar {
   display: none !important;
@@ -3904,10 +3310,6 @@
   color: var(--ficha-texto);
 }
 
-.shinobi-no-sho.combat-hud h3,
-.shinobi-no-sho.combat-hud h4 {
-  color: var(--hud-texto);
-}
 
 /* ==========================================================================
    v2.42.0 — Visual Pergaminho de Missão (direção B, escolha do Ricardo;
@@ -4013,13 +3415,6 @@
     linear-gradient(90deg, rgba(90, 58, 30, 0.22), transparent 26px, transparent calc(100% - 26px), rgba(90, 58, 30, 0.22)),
     var(--ficha-bg, var(--hud-bg));
 }
-.shinobi-no-sho.combat-hud .window-content {
-  background:
-    radial-gradient(ellipse 90% 60% at 18% 8%, rgba(160, 110, 50, 0.10), transparent 60%),
-    radial-gradient(ellipse 80% 55% at 85% 92%, rgba(140, 90, 40, 0.12), transparent 60%),
-    linear-gradient(90deg, rgba(90, 58, 30, 0.22), transparent 20px, transparent calc(100% - 20px), rgba(90, 58, 30, 0.22)),
-    var(--hud-bg);
-}
 
 /* Rolo inferior do pergaminho: faixa cilíndrica sobre a borda de
  * baixo da janela (overlay, sem altura nova no layout).
@@ -4030,16 +3425,12 @@
  * (ficha nascia em 765+80=845). O ::after ancora na janela absoluta
  * do núcleo sem precisar de relative. Diagnóstico completo em
  * diagnostico-janela-v2443.md. */
-.shinobi-no-sho.sheet {
-  box-shadow: inset 0 -14px 10px -8px rgba(58, 31, 16, 0.55);
-}
 .shinobi-no-sho.sheet::after {
   content: "";
   position: absolute;
   left: 0;
   right: 0;
   bottom: 0;
-  height: 12px;
   pointer-events: none;
   background: linear-gradient(180deg, #8a6238 0%, #c49a5e 30%, #e8cf9e 48%, #a87c44 72%, #5a3a1e 100%);
   box-shadow: 0 -3px 6px rgba(58, 31, 16, 0.45);
@@ -4049,22 +3440,14 @@
 /* --- Faixa de título = rolo superior do pergaminho --- */
 .shinobi-no-sho.sheet .sheet-titulo {
   position: relative;
-  background: linear-gradient(180deg, #5a3a1e 0%, #a87c44 26%, #e8cf9e 46%, #c49a5e 66%, #6b4525 100%);
   color: var(--perg-marrom);
-  border-bottom: 2px solid var(--perg-marrom);
-  box-shadow: 0 3px 6px rgba(58, 31, 16, 0.45);
 }
 .shinobi-no-sho.sheet .sheet-titulo-nome {
   font-family: var(--ficha-fonte-display);
-  font-size: 1.3rem;
-  letter-spacing: 0.14em;
-  color: var(--perg-marrom);
-  text-shadow: 0 1px 0 rgba(248, 240, 220, 0.7);
 }
 /* Pontas do rolo (cilindro visto de frente). */
 .shinobi-no-sho.sheet .sheet-titulo::before,
 .shinobi-no-sho.sheet .sheet-titulo::after {
-  content: "";
   position: absolute;
   top: 50%;
   width: 14px;
@@ -4078,7 +3461,6 @@
 .shinobi-no-sho.sheet .sheet-titulo::before { left: 8px; }
 .shinobi-no-sho.sheet .sheet-titulo::after { right: 8px; }
 .shinobi-no-sho.sheet .modo-alternar {
-  background: rgba(58, 31, 16, 0.85);
   border-color: var(--perg-marrom);
 }
 .shinobi-no-sho.sheet .modo-alternar .modo-opcao {
@@ -4106,8 +3488,6 @@
 .shinobi-no-sho.sheet .imagens-ator::after {
   content: "❖";
   position: absolute;
-  right: -7px;
-  top: 62px;
   width: 26px;
   height: 26px;
   border-radius: 50% 46% 52% 48% / 48% 52% 46% 54%;
@@ -4126,20 +3506,11 @@
   border-radius: 3px;
   overflow: hidden;
 }
-.shinobi-no-sho.sheet .interruptor-imagem .interruptor-opcao.ativa {
-  background: var(--perg-marrom);
-  color: var(--perg-creme);
-}
 /* Nome protagonista em display pincelada, como caligrafia do relatório. */
 .shinobi-no-sho.sheet .header-fields {
   position: relative;
 }
 .shinobi-no-sho.sheet .charname input {
-  font-family: var(--ficha-fonte-display);
-  font-size: 2rem;
-  line-height: 1.05;
-  letter-spacing: 0.03em;
-  color: var(--perg-marrom);
   background: transparent;
   border: 0;
   border-bottom: 2px solid rgba(122, 30, 18, 0.55);
@@ -4153,24 +3524,17 @@
 }
 /* Subtítulo clã · patente · vila (informação do cabeçalho, só leitura). */
 .shinobi-no-sho.sheet .header-subtitulo {
-  margin: 2px 0 0;
   font-size: 0.8rem;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.12em;
   color: var(--perg-vermelho);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
 }
 /* v2.81.0 — Carimbo de NC em camadas de imagem separadas:
  * círculo ornamentado + rótulo NC + dígitos, girado no cabeçalho. */
 .shinobi-no-sho.sheet .carimbo-nc {
-  position: absolute;
   top: -4px;
   right: 2px;
-  width: 62px;
-  height: 62px;
   transform: rotate(-9deg);
   opacity: 0.94;
   mix-blend-mode: multiply;
@@ -4208,13 +3572,6 @@
 }
 /* Compensa a linha do subtítulo: respiros do cabeçalho enxugam o
  * mesmo tanto, para a altura do chrome (e o sem-rolar) não mudar. */
-.shinobi-no-sho.sheet .sheet-header {
-  padding-top: 7px;
-  padding-bottom: 7px;
-}
-.shinobi-no-sho.sheet .sheet-header .identidade {
-  margin-top: 4px;
-}
 
 /* --- Campos e botões em material pergaminho --- */
 .shinobi-no-sho.sheet input,
@@ -4237,8 +3594,8 @@
   box-shadow: 0 1px 2px rgba(58, 31, 16, 0.35);
   transition: background 120ms ease, box-shadow 120ms ease;
 }
-.shinobi-no-sho.sheet .window-content button:hover,
-.shinobi-no-sho.combat-hud .window-content button:hover {
+.shinobi-no-sho.sheet .window-content button:hover:not(:disabled):not([aria-disabled="true"]),
+.shinobi-no-sho.combat-hud .window-content button:hover:not(:disabled):not([aria-disabled="true"]) {
   background: linear-gradient(180deg, #f8efdb, #ecd7a8);
   box-shadow: 0 2px 4px rgba(58, 31, 16, 0.4);
 }
@@ -4249,9 +3606,9 @@
   color: var(--perg-creme);
   border-color: var(--perg-marrom);
 }
-.shinobi-no-sho.sheet button[data-action="usarItem"]:hover,
-.shinobi-no-sho.sheet .botao-rolar:hover,
-.shinobi-no-sho.combat-hud button[data-action="usarItem"]:hover {
+.shinobi-no-sho.sheet button[data-action="usarItem"]:hover:not(:disabled):not([aria-disabled="true"]),
+.shinobi-no-sho.sheet .botao-rolar:hover:not(:disabled):not([aria-disabled="true"]),
+.shinobi-no-sho.combat-hud button[data-action="usarItem"]:hover:not(:disabled):not([aria-disabled="true"]) {
   background: linear-gradient(180deg, #6b4525, #452812);
   color: var(--perg-creme);
 }
@@ -4298,9 +3655,6 @@
     repeating-linear-gradient(90deg, transparent 0 22px, rgba(26, 18, 11, 0.3) 22px 23px),
     linear-gradient(180deg, #c0392b, #7a1e12 60%, #5f1408);
 }
-.shinobi-no-sho.sheet .recurso-critico .recurso-nome {
-  color: var(--perg-vermelho);
-}
 @media (prefers-reduced-motion: no-preference) {
   .shinobi-no-sho.sheet .recurso-critico .recurso-barra {
     animation: sns-critico-pulso 1.6s ease-in-out infinite;
@@ -4342,16 +3696,10 @@
 }
 .shinobi-no-sho.sheet .sheet-tabs button {
   position: relative;
-  background: linear-gradient(180deg, #e8d5a8, #d3b67e);
-  border: 1px solid var(--perg-marrom-claro);
-  border-bottom: none;
-  border-radius: 7px 7px 0 0;
-  color: var(--perg-marrom);
   box-shadow: inset 0 1px 0 rgba(248, 240, 220, 0.8), 0 -1px 3px rgba(58, 31, 16, 0.3);
 }
 /* Furo da etiqueta com o cordão. */
 .shinobi-no-sho.sheet .sheet-tabs button::before {
-  content: "";
   position: absolute;
   top: 3px;
   left: 50%;
@@ -4363,38 +3711,24 @@
   box-shadow: inset 0 1px 2px rgba(26, 18, 11, 0.8);
   pointer-events: none;
 }
-.shinobi-no-sho.sheet .sheet-tabs button:hover {
-  background: linear-gradient(180deg, #f3e6c8, #e0c896);
-}
 .shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"] {
-  background: linear-gradient(180deg, #8c2b16, var(--perg-vermelho) 70%, #5f1408);
-  color: var(--perg-creme);
-  border-color: var(--perg-marrom);
   box-shadow: inset 0 1px 0 rgba(248, 240, 220, 0.4), inset 0 -3px 0 var(--perg-chama), 0 -2px 5px rgba(58, 31, 16, 0.5);
 }
 .shinobi-no-sho.sheet .sheet-tabs button .aba-icone {
   border: 0;
   background: transparent;
 }
-.shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"] .aba-icone {
-  filter: invert(90%) sepia(35%) saturate(350%) hue-rotate(-12deg) brightness(1.05);
-}
 
 /* --- Seções: faixa marrom de capítulo + vermelho entre réguas --- */
 .shinobi-no-sho.sheet h2,
 .shinobi-no-sho.combat-hud h2 {
-  background: linear-gradient(180deg, var(--perg-marrom-claro), var(--perg-marrom) 65%, #241305);
-  color: var(--perg-creme);
   font-family: var(--ficha-fonte-display, var(--hud-fonte-display));
   font-weight: 400;
   font-size: 1.45rem;
   letter-spacing: 0.1em;
   border-left: 0;
   border-top: 1px solid var(--perg-dourado);
-  border-bottom: 3px solid var(--perg-chama);
-  border-radius: 3px;
   box-shadow: 0 2px 4px rgba(58, 31, 16, 0.4);
-  text-shadow: 0 1px 2px rgba(0, 0, 0, 0.6);
 }
 .shinobi-no-sho.sheet h3,
 .shinobi-no-sho.combat-hud h3 {
@@ -4462,15 +3796,8 @@
 }
 
 /* --- Ficha de item: página do pergaminho de missão --- */
-.shinobi-no-sho.sheet.item .item-cabecalho {
-  background: linear-gradient(180deg, rgba(90, 58, 30, 0.16), transparent);
-  border-bottom: 3px double var(--perg-marrom-claro);
-}
 .shinobi-no-sho.sheet.item .item-icone-botao,
 .shinobi-no-sho.sheet.item .item-icone-grande {
-  border: 2px solid var(--perg-marrom);
-  border-radius: 4px;
-  background: rgba(248, 240, 220, 0.7);
   box-shadow: 0 0 0 2px var(--perg-creme), 0 0 0 3px var(--perg-marrom-claro), 2px 3px 5px rgba(58, 31, 16, 0.4);
 }
 .shinobi-no-sho.sheet.item .item-nome,
@@ -4478,29 +3805,13 @@
   font-family: var(--ficha-fonte-display);
   font-size: 1.9rem;
   line-height: 1.1;
-  color: var(--perg-marrom);
 }
 .shinobi-no-sho.sheet.item .item-nome input {
-  background: transparent;
-  border: 0;
   border-bottom: 2px solid rgba(122, 30, 18, 0.55);
   box-shadow: none;
 }
-.shinobi-no-sho.sheet.item .item-subtitulo {
-  color: var(--perg-vermelho);
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.08em;
-  font-size: 0.8rem;
-}
 .shinobi-no-sho.sheet.item .item-campo {
-  background: rgba(248, 240, 220, 0.5);
   border-color: rgba(90, 58, 30, 0.55);
-  border-radius: 3px;
-}
-.shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+3),
-.shinobi-no-sho.sheet.item .item-grade > .item-campo:nth-child(4n+4) {
-  background: rgba(205, 178, 135, 0.45);
 }
 .shinobi-no-sho.sheet.item .item-rotulo {
   color: var(--perg-marrom);
@@ -4509,15 +3820,13 @@
 /* --- HUD no mesmo material --- */
 .shinobi-no-sho.combat-hud .hud-nome {
   font-family: var(--hud-fonte-display);
-  font-size: 1.7rem;
   letter-spacing: 0.06em;
-  border-bottom: 3px solid var(--perg-chama);
 }
 @media (prefers-reduced-motion: reduce) {
-  .shinobi-no-sho.sheet .window-content button,
-  .shinobi-no-sho.combat-hud .window-content button,
-  .shinobi-no-sho.sheet .item-list > li,
-  .shinobi-no-sho.combat-hud .item-list > li {
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.sheet .window-content button,
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.combat-hud .window-content button,
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.sheet .item-list > li,
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.combat-hud .item-list > li {
     transition: none;
   }
 }
@@ -4549,7 +3858,6 @@
   grid-area: subtitulo;
   margin: 0;
   line-height: 1.15;
-  min-width: 0;
 }
 .shinobi-no-sho.sheet .carimbo-nc {
   grid-area: carimbo;
@@ -4612,9 +3920,7 @@
   text-overflow: ellipsis;
 }
 .shinobi-no-sho.sheet .header-subtitulo {
-  white-space: nowrap;
   overflow: hidden;
-  text-overflow: ellipsis;
 }
 .shinobi-no-sho.sheet .sheet-header .identidade {
   grid-template-columns: minmax(0, 0.9fr) minmax(0, 1fr) minmax(0, 0.95fr) minmax(0, 1.6fr) minmax(0, 0.8fr) minmax(0, 0.45fr) minmax(0, 0.45fr);
@@ -4689,7 +3995,7 @@
   content: "Ficha de Shinobi";
   display: block;
   font-family: var(--ficha-fonte);
-  font-size: 0.58rem;
+  font-size:calc(0.58rem * var(--sns-escala-fonte,1));
   font-weight: 700;
   letter-spacing: 0.52em;
   text-transform: uppercase;
@@ -4795,14 +4101,13 @@
   border-radius: 5px 5px 0 0;
   font-family: var(--ficha-fonte-display);
   font-size: 1.12rem;
-  letter-spacing: 0.08em;
   text-transform: uppercase;
   color: #2a1a0c;
 }
 .shinobi-no-sho.sheet .sheet-tabs button::before {
   content: none;
 }
-.shinobi-no-sho.sheet .sheet-tabs button:hover {
+.shinobi-no-sho.sheet .sheet-tabs button:hover:not(:disabled):not([aria-disabled="true"]) {
   background: linear-gradient(180deg, #f8ecd2, #e8cf9e);
 }
 .shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"] {
@@ -4845,7 +4150,7 @@
   left: 46px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 0.6rem;
+  font-size:calc(0.6rem * var(--sns-escala-fonte,1));
   color: #e8b64c;
 }
 .shinobi-no-sho.sheet h2::after,
@@ -4855,7 +4160,7 @@
   right: 46px;
   top: 50%;
   transform: translateY(-50%);
-  font-size: 0.6rem;
+  font-size:calc(0.6rem * var(--sns-escala-fonte,1));
   color: #e8b64c;
 }
 
@@ -4892,14 +4197,6 @@
 /* --- Ficha de item: selo vivo no topo do cabeçalho --- */
 .shinobi-no-sho.sheet.item .item-cabecalho {
   padding-top: 40px;
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cg fill='none' stroke='%23e8b64c' stroke-opacity='.5'%3E%3Ccircle cx='60' cy='24' r='17' stroke-width='1.4'/%3E%3Ccircle cx='60' cy='24' r='21' stroke-width='.8' stroke-dasharray='3 4'/%3E%3Cpath d='M60 24c0-2.4 3.6-2.4 3.6 0 0 3.6-4.8 4.8-7.2 2.4-3.6-3.6 0-9.6 6-9.6 7.2 0 10.8 7.2 7.2 13.2-3.6 7.2-14.4 8.4-20.4 2.4' stroke-width='2'/%3E%3Cpath d='M10 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M110 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M0 6h120M0 42h120' stroke-opacity='.28'/%3E%3C/g%3E%3C/svg%3E") center / 120px 48px repeat-x, linear-gradient(100deg, #101a33, #3d0f14 55%, #101a33);
-  border-bottom: 3px double var(--perg-marrom-claro);
-}
-.shinobi-no-sho.sheet.item .window-content {
-  background:
-    radial-gradient(ellipse 90% 60% at 18% 8%, rgba(160, 110, 50, 0.10), transparent 60%),
-    var(--ficha-bg);
-  padding-bottom: 18px;
 }
 
 
@@ -4907,22 +4204,8 @@
  * Cabeçalho legível sobre o selo (nome/subtítulo creme com sombra e
  * véu escuro), chips de categoria/custo/nível e descrição em
  * destaque. */
-.shinobi-no-sho.sheet.item .item-cabecalho {
-  background:
-    linear-gradient(90deg, rgba(10, 16, 34, 0.55), rgba(10, 16, 34, 0.2) 55%, transparent),
-    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cg fill='none' stroke='%23e8b64c' stroke-opacity='.5'%3E%3Ccircle cx='60' cy='24' r='17' stroke-width='1.4'/%3E%3Ccircle cx='60' cy='24' r='21' stroke-width='.8' stroke-dasharray='3 4'/%3E%3Cpath d='M60 24c0-2.4 3.6-2.4 3.6 0 0 3.6-4.8 4.8-7.2 2.4-3.6-3.6 0-9.6 6-9.6 7.2 0 10.8 7.2 7.2 13.2-3.6 7.2-14.4 8.4-20.4 2.4' stroke-width='2'/%3E%3Cpath d='M10 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M110 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M0 6h120M0 42h120' stroke-opacity='.28'/%3E%3C/g%3E%3C/svg%3E") center / 120px 48px repeat-x, linear-gradient(100deg, #101a33, #3d0f14 55%, #101a33);
-}
-.shinobi-no-sho.sheet.item .item-nome,
-.shinobi-no-sho.sheet.item .item-nome input {
-  color: #f8ecd2;
-  text-shadow: 0 2px 4px rgba(0, 0, 0, 0.85);
-}
 .shinobi-no-sho.sheet.item .item-nome input {
   border-bottom-color: rgba(248, 236, 210, 0.65);
-}
-.shinobi-no-sho.sheet.item .item-subtitulo {
-  color: #ffd98a;
-  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 .shinobi-no-sho.sheet.item .window-content {
   padding-bottom: 18px;
@@ -4930,14 +4213,6 @@
 .shinobi-no-sho.sheet.item .item-descricao-texto {
   font-size: 1.02rem;
   line-height: 1.55;
-}
-.shinobi-no-sho.sheet.item .aptidao-resumo {
-  margin: 2px 0 10px;
-  padding: 10px 12px;
-  border-left: 4px solid var(--perg-vermelho, #7a1212);
-  background: rgba(255, 251, 240, 0.55);
-  font-size: 1.05rem;
-  line-height: 1.5;
 }
 .shinobi-no-sho.sheet.item .aptidao-descricao-completa summary {
   cursor: pointer;
@@ -4952,18 +4227,14 @@
 }
 .shinobi-no-sho.sheet.item .aptidao-chip {
   padding: 2px 10px;
-  border: 1.5px solid var(--perg-marrom);
   border-radius: 999px;
-  background: linear-gradient(180deg, var(--perg-marrom-claro), var(--perg-marrom));
-  color: var(--perg-creme);
   font-weight: 700;
-  font-size: 0.85rem;
   letter-spacing: 0.04em;
 }
 /* v2.98.0 — selos da ficha de aptidao comum (previa aprovada,
    mesmo material dos selos da arma; modo em vermelho). */
 .shinobi-no-sho.sheet.item .aptidao-selos-titulo {
-  margin: 12px 0 0; font-size: 0.72rem; letter-spacing: 0.14em;
+  margin: 12px 0 0; font-size:calc(0.72rem * var(--sns-escala-fonte,1)); letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--ficha-mudo);
 }
 .shinobi-no-sho.sheet.item .aptidao-selos {
@@ -4983,7 +4254,7 @@
 /* v2.99.0 — selos/nivel/slots da ficha de poder comum (previa
    aprovada, mesmo material da aptidao; modelo em vermelho). */
 .shinobi-no-sho.sheet.item .poder-selos-titulo {
-  margin: 12px 0 0; font-size: 0.72rem; letter-spacing: 0.14em;
+  margin: 12px 0 0; font-size:calc(0.72rem * var(--sns-escala-fonte,1)); letter-spacing: 0.14em;
   text-transform: uppercase; color: var(--ficha-mudo);
 }
 .shinobi-no-sho.sheet.item .poder-selos {
@@ -5065,7 +4336,7 @@
   margin-top: 12px;
 }
 .shinobi-no-sho.sheet.item .aptidao-uso button:disabled {
-  opacity: 0.55;
+  opacity: 0.72;
   cursor: default;
 }
 
@@ -5073,14 +4344,6 @@
    resumo em destaque, chips, execução, gate ✓/✗/?, grupos por
    estado com próximo desbloqueio esmaecido. Sem position na raiz;
    rodapé em foto segue sem cobrir (padding-bottom já existente). --- */
-.shinobi-no-sho.sheet.item .poder-resumo {
-  margin: 2px 0 10px;
-  padding: 10px 12px;
-  border-left: 4px solid var(--perg-vermelho, #7a1212);
-  background: rgba(255, 251, 240, 0.55);
-  font-size: 1.05rem;
-  line-height: 1.5;
-}
 .shinobi-no-sho.sheet.item .poder-descricao-completa summary {
   cursor: pointer;
   font-weight: 700;
@@ -5140,9 +4403,6 @@
 .shinobi-no-sho.sheet.item .poder-grupo-titulo {
   margin: 12px 0 6px;
 }
-.shinobi-no-sho.sheet.item .item-linha-efeito.esmaecido {
-  opacity: 0.55;
-}
 .shinobi-no-sho.sheet.item .poder-acoes {
   display: flex;
   align-items: center;
@@ -5151,6 +4411,27 @@
 }
 .shinobi-no-sho.sheet.item .poder-editar {
   margin-top: 12px;
+}
+
+/* Onda 237 — texto longo sem espaços (subtítulo digitado, resumo/
+ * execução/pré-requisito, selo/chip de clã, nome/detalhe da linha
+ * de efeito) quebra na carta em janela estreita, como o selo da
+ * arma (onda 207) e o valor da grade. */
+.shinobi-no-sho.sheet.item .item-subtitulo,
+.shinobi-no-sho.sheet.item .aptidao-resumo,
+.shinobi-no-sho.sheet.item .poder-resumo,
+.shinobi-no-sho.sheet.item .poder-execucao,
+.shinobi-no-sho.sheet.item .aptidao-pre,
+.shinobi-no-sho.sheet.item .poder-pre,
+.shinobi-no-sho.sheet.item .aptidao-pre-item,
+.shinobi-no-sho.sheet.item .poder-pre-item,
+.shinobi-no-sho.sheet.item .aptidao-selo,
+.shinobi-no-sho.sheet.item .poder-selo,
+.shinobi-no-sho.sheet.item .aptidao-chip,
+.shinobi-no-sho.sheet.item .poder-chip,
+.shinobi-no-sho.sheet.item .item-linha-detalhe {
+  min-width: 0;
+  overflow-wrap: anywhere;
 }
 
 /* ==========================================================================
@@ -5190,8 +4471,6 @@
 .shinobi-no-sho.combat-hud .window-content .hud-secao-alternar,
 .shinobi-no-sho.combat-hud .window-content .hud-grupo-alternar {
   flex: none;
-  min-width: 28px;
-  min-height: 28px;
   padding: 2px 6px;
   margin-left: auto;
   line-height: 1;
@@ -5231,7 +4510,6 @@
   font-size: 0.82em;
   text-transform: uppercase;
   letter-spacing: 0.04em;
-  white-space: nowrap;
 }
 
 /* ==========================================================================
@@ -5281,7 +4559,7 @@
   font-weight: 700;
   letter-spacing: 0.08em;
   text-transform: uppercase;
-  font-size: 0.78rem;
+  font-size:calc(0.78rem * var(--sns-escala-fonte,1));
   text-shadow: none;
 }
 .shinobi-no-sho.sheet.item .item-corpo,
@@ -5351,7 +4629,7 @@
    sem lista escura enorme; acima do nível recolhível/esmaecido. */
 .shinobi-editar-poder { background: #f3ead6; color: #2e2118; padding: 10px 12px; border-radius: 6px; max-height: 70vh; overflow-y: auto; }
 .shinobi-editar-poder .poder-editar-cabecalho { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; padding-bottom: 8px; border-bottom: 2px solid #8a3324; margin-bottom: 8px; }
-.shinobi-editar-poder .poder-editar-cabecalho strong { font-size: 1.25em; flex: 1 1 auto; }
+.shinobi-editar-poder .poder-editar-cabecalho strong { font-size: 1.25em; flex: 1 1 auto; min-width: 0; overflow-wrap: anywhere; }
 .shinobi-editar-poder .poder-editar-cabecalho input[name="nivel"] { width: 4em; }
 .shinobi-editar-poder .poder-escolha-contador { font-weight: bold; margin: 4px 0 8px; }
 
@@ -5361,10 +4639,7 @@
  * catálogos secundários recolhidos por padrão (busca/favoritos
  * continuam achando tudo). Só conteúdo abaixo da raiz — nenhuma
  * declaração na raiz da janela (regra do bug v2.44.3). --- */
-.shinobi-no-sho.combat-hud .hud-topo {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-}
-.shinobi-no-sho.combat-hud .hud-nome { margin: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.shinobi-no-sho.combat-hud .hud-topo { justify-content: space-between; }
 .shinobi-no-sho.combat-hud .hud-descansar { flex: none; min-width: 32px; min-height: 28px; }
 .shinobi-no-sho.combat-hud .hud-recursos-extras,
 .shinobi-no-sho.combat-hud .hud-chips {
@@ -5373,37 +4648,32 @@
 .shinobi-no-sho.combat-hud .recurso-extra-chip,
 .shinobi-no-sho.combat-hud .hud-chip-info {
   display: inline-flex; align-items: center; gap: 0.3rem;
-  border: 1px solid var(--hud-linha); border-radius: 999px; padding: 0.1rem 0.5rem;
-  font-size: 0.85rem;
+    font-size: 0.85rem;
 }
-.shinobi-no-sho.combat-hud .recurso-extra-chip button { min-width: 24px; min-height: 24px; padding: 0; }
+.shinobi-no-sho.combat-hud .recurso-extra-chip button {   padding: 0; }
 
 .shinobi-no-sho.combat-hud .hud-basicas {
-  display: grid; grid-template-columns: repeat(2, 1fr); gap: 0.35rem; margin: 0.35rem 0;
+  display: grid;  gap: 0.35rem; margin: 0.35rem 0;
 }
 .shinobi-no-sho.combat-hud .hud-basicas > button,
 .shinobi-no-sho.combat-hud .hud-basicas > label,
 .shinobi-no-sho.combat-hud .hud-basicas > span {
-  min-height: 34px; display: inline-flex; align-items: center; justify-content: center;
-  gap: 0.35rem; text-align: center;
-}
+     gap: 0.35rem; }
 .shinobi-no-sho.combat-hud .hud-basicas > button[aria-pressed="true"] {
   background: var(--hud-preto); color: var(--hud-branco); font-weight: 700;
 }
 .shinobi-no-sho.combat-hud .hud-ataque-principal { font-weight: 700; min-height: 40px; }
-.shinobi-no-sho.combat-hud .hud-modo-linha {
-  display: flex; align-items: center; justify-content: space-between; gap: 0.5rem;
-}
+.shinobi-no-sho.combat-hud .hud-modo-linha { justify-content: space-between; }
 .shinobi-no-sho.combat-hud .hud-modo-linha button[aria-pressed="true"] {
   background: var(--hud-preto); color: var(--hud-branco); font-weight: 700;
 }
 .shinobi-no-sho.combat-hud .hud-rolagem-grupo { margin: 0.25rem 0; }
 .shinobi-no-sho.combat-hud .hud-rolagem-grade {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.3rem; padding: 0.3rem 0;
+  display: grid;  gap: 0.3rem; padding: 0.3rem 0;
 }
 .shinobi-no-sho.combat-hud .hud-rolagem-pericias { grid-template-columns: repeat(2, 1fr); }
 .shinobi-no-sho.combat-hud .hud-rolagem-grade button {
-  min-height: 32px; display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem;
+    gap: 0.35rem;
 }
 @container (max-width: 360px) {
   .shinobi-no-sho.combat-hud .hud-rolagem-grade { grid-template-columns: repeat(3, 1fr); }
@@ -5416,8 +4686,7 @@
 .shinobi-no-sho.combat-hud .hud-topo .hud-nome { flex: 1 1 auto; min-width: 0; }
 .shinobi-no-sho.combat-hud .hud-rolagem-sociais { grid-template-columns: repeat(2, 1fr); }
 .shinobi-no-sho.combat-hud .hud-rolagem-grade button {
-  min-width: 0; white-space: normal; overflow-wrap: anywhere; line-height: 1.2;
-}
+  min-width: 0; white-space: normal; overflow-wrap: anywhere; }
 .shinobi-editar-poder .poder-efeito-vaga { display: flex; align-items: center; gap: 8px; margin: 4px 0; font-weight: bold; }
 .shinobi-editar-poder .poder-efeito-vaga select { flex: 1 1 auto; min-width: 0; }
 
@@ -5426,59 +4695,30 @@
    info à esquerda com a mesma altura da direita minimizada,
    busca + abas por tipo de ação à direita, painel expande só ao
    clicar. Sem position na raiz da janela (regra v2.44.3). */
-.shinobi-no-sho.combat-hud.hud-layout-compacto { width: 840px; max-width: 96vw; }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content {
-  display: grid !important; grid-template-columns: 366px minmax(0, 1fr);
-  grid-template-rows: auto minmax(0, 1fr); align-content: start;
-  align-items: start; gap: 0; padding: 0; overflow-y: auto;
-  background: var(--hud-bg);
+  display: grid !important;     overflow-y: auto;
 }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos {
-  grid-column: 1; grid-row: 1 / -1; align-self: stretch;
-  border-right: 2px solid #3a1f10; padding: 6px 8px; margin: 0;
-  background: var(--hud-bg);
-}
+  grid-column: 1; grid-row: 1 / -1;
+  border-right: 2px solid #3a1f10; }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content > :not(.hud-recursos),
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content > .hud-parte > section {
   grid-column: 2; min-width: 0; margin: 0 8px;
-}.shinobi-no-sho.combat-hud .hud-aba {
-  min-height: 32px; padding: 4px 1px; font-size: 12px; white-space: nowrap;
-  background: var(--hud-branco); border: 1px solid var(--hud-preto);
-}
-.shinobi-no-sho.combat-hud .hud-aba.on {
-  background: #7a1212; color: #f8ecd2; border-bottom: 3px solid #d96c00;
-}
-.shinobi-no-sho.combat-hud .hud-topo { display: flex; gap: 7px; align-items: center; }
+}.shinobi-no-sho.combat-hud .hud-topo { display: flex; gap: 7px; align-items: center; }
 .shinobi-no-sho.combat-hud .hud-retrato {
-  width: 32px; height: 32px; object-fit: cover; flex: none;
-  border: 1.5px solid #3a1f10; border-radius: 4px;
-}
-.shinobi-no-sho.combat-hud .hud-identidade { flex: 1; min-width: 0; }
-.shinobi-no-sho.combat-hud .hud-subtitulo { color: var(--hud-mudo); font-size: 11px; }
-.shinobi-no-sho.combat-hud .hud-atributos {
-  display: grid; grid-template-columns: repeat(9, minmax(0, 1fr)); gap: 3px; margin-top: 5px;
-}
-.shinobi-no-sho.combat-hud .window-content .hud-atributo-chip {
-  min-height: 24px; min-width: 0; padding: 2px 0; font-size: 10px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-}
+  flex: none;
+ }
+.shinobi-no-sho.combat-hud .hud-identidade { flex: 1; }
 .shinobi-no-sho.combat-hud .window-content .hud-social-chip {
   background: #ddd5c3; border-color: #7a1212;
 }
 .shinobi-no-sho.combat-hud .window-content .hud-atributo-chip.on {
   background: #7a1212; color: #f8ecd2;
 }
-.shinobi-no-sho.combat-hud .hud-status-info {
-  display: flex; flex-wrap: wrap; gap: 3px; margin-top: 5px; align-items: center;
-}
-.shinobi-no-sho.combat-hud.hud-layout-compacto section h2 { font-size: 12px; margin: 8px 0 4px; }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-secao-alternar,
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-grupo-alternar { display: none; }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content button {
-  min-height: 30px; padding: 3px 7px; font-size: 12.5px; text-align: left;
-}
-.shinobi-no-sho.combat-hud.hud-layout-compacto :focus-visible {
-  outline: 3px solid var(--hud-foco); outline-offset: 1px;
+ padding: 3px 7px; font-size: 0.9em; text-align: left;
 }
 @container (max-width: 700px) {
   .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content {
@@ -5486,7 +4726,7 @@
   }  .shinobi-no-sho.combat-hud .hud-atributos { grid-template-columns: repeat(5, minmax(0, 1fr)); }
 }
 @media (prefers-reduced-motion: reduce) {
-  .shinobi-no-sho.combat-hud.hud-layout-compacto * { transition: none !important; animation: none !important; }
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.combat-hud.hud-layout-compacto * { transition: none !important; animation: none !important; }
 }
 
 /* v2.65.4 — nome da perícia legível no hover (print Prestidigitação).
@@ -5495,7 +4735,7 @@
    do .botao-rolar:hover (0-4-0) e pintava fundo claro, mas a cor creme
    do .botao-rolar:hover vencia a cor genérica — creme sobre claro.
    Seletor reforçado mantém o par fundo escuro + texto creme. */
-.shinobi-no-sho.sheet .window-content .botao-rolar:hover {
+.shinobi-no-sho.sheet .window-content .botao-rolar:hover:not(:disabled):not([aria-disabled="true"]) {
   background: linear-gradient(180deg, #6b4525, #452812);
   color: var(--perg-creme);
 }
@@ -5505,35 +4745,21 @@
    scroll da janela esvaziava info, nowrap cortava sociais,
    aba ativa sem contraste/sinal. HUD texto simples, compacto. */
 .shinobi-no-sho.combat-hud .hud-nome {
-  background: none; color: inherit; text-shadow: none;
+  background: none;  text-shadow: none;
   border: none; border-bottom: 2px solid #7a1212; padding: 2px 0;
 }
 .shinobi-no-sho.combat-hud .window-content {
   background: var(--hud-bg); padding-bottom: 0;
 }
-.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content {
-  overflow: hidden; max-height: calc(100vh - 24px);
-}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos {
-  background: var(--hud-bg); position: sticky; top: 0;
-  align-self: start; max-height: calc(100vh - 24px); overflow-y: auto;
-}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel {
-  grid-column: 2; grid-row: 2; min-width: 0; min-height: 0;
-  max-height: calc(100vh - 120px); overflow-y: auto; padding: 0 8px 8px;
-}
+  top: 0;
+ }
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel {  min-width: 0;
+ }
 .shinobi-no-sho.combat-hud.hud-layout-compacto section h2 {
   background: none; color: #5a1a0a; text-shadow: none;
-  font-size: 11.5px; text-transform: uppercase; letter-spacing: .04em;
+  font-size: 0.82em; text-transform: uppercase; letter-spacing: .04em;
   margin: 8px 0 4px; padding: 0 0 2px; border-bottom: 1px solid #b99b6b;
-}
-.shinobi-no-sho.combat-hud .hud-aba.on {
-  background: #5f0d0d; color: #fff6e0; font-weight: 700;
-  border-bottom: 4px solid #d96c00;
-}
-.shinobi-no-sho.combat-hud .window-content .hud-atributo-chip {
-  min-height: 32px; white-space: normal; overflow: visible;
-  text-overflow: clip; overflow-wrap: anywhere; line-height: 1.15;
 }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content button {
   min-height: 32px; white-space: normal; overflow-wrap: anywhere;
@@ -5541,12 +4767,11 @@
 .shinobi-no-sho.combat-hud .item-nome {
   white-space: normal; overflow-wrap: anywhere; min-width: 0;
 }
-.shinobi-no-sho.combat-hud .hud-custo { white-space: nowrap; flex: none; }
 .shinobi-no-sho.combat-hud [aria-pressed="true"] {
   outline: 2px solid #7a1212; outline-offset: -2px; font-weight: 700;
 }
 @media (prefers-reduced-motion: reduce) {
-  .shinobi-no-sho.combat-hud * { transition: none !important; animation: none !important; }
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.combat-hud * { transition: none !important; animation: none !important; }
 }
 
 /* v2.66.1 — alinhamento HUD + sem contagem de acoes.
@@ -5555,26 +4780,13 @@
    trocava abas p/ 4 colunas = 2 linhas; secoes no painel com
    margens duplas (painel padding + margin 0 8px antiga) deslocavam
    cabecalhos; tiles sem altura fixa variavam com o texto. */
-.shinobi-no-sho.combat-hud .hud-atributos {
-  display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 3px;
-}
-.shinobi-no-sho.combat-hud .hud-sociais {
-  display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 3px; margin-top: 3px;
-}
 .shinobi-no-sho.combat-hud .window-content .hud-atributo-chip {
-  height: 32px; min-height: 32px; padding: 0 2px; font-size: 11px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-  overflow-wrap: normal; line-height: 1; text-align: center;
+ min-height: 32px; padding: 0 2px; font-size: 0.79em;
+ overflow: hidden;  line-height: 1; text-align: center;
   display: inline-flex; align-items: center; justify-content: center;
-}.shinobi-no-sho.combat-hud .hud-aba {
-  height: 32px; min-height: 32px; padding: 0 1px; font-size: 11px;
-  white-space: nowrap; overflow: hidden; text-overflow: ellipsis; text-align: center;
-}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel > * { margin: 0; }
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section { padding: 0; margin: 0; }
+}.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel > * { margin: 0; }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section h2 {
-  display: flex; align-items: center; gap: 6px; min-height: 22px;
-  margin: 8px 0 4px; padding: 0 0 2px; line-height: 1.2;
+  display: flex; align-items: center; gap: 6px;  padding: 0 0 2px; line-height: 1.2;
 }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel > :first-child section h2,
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel > section:first-child h2 { margin-top: 2px; }
@@ -5586,36 +4798,28 @@
   display: inline-flex; align-items: center; justify-content: center;
   text-align: center; line-height: 1.15; padding: 2px 6px;
 }
-.shinobi-no-sho.combat-hud .hud-modo-linha { min-height: 38px; align-items: center; }
 
 /* v2.67.0 — 10 refinos HUD (pesquisa-10-refinos-hud.md).
    Causas: barras ocupavam altura esquerda; esquerda overflow-y
    auto rolava; colunas align start desalinhavam; tiles 38px e
-   cabecalhos nao-sticky geravam scroll/perda de contexto direita. */
-/* 1+2 esquerda sem barras, sem rolar, blocos compactos */
-.shinobi-no-sho.combat-hud .hud-recursos-numeros{display:flex;gap:6px;margin-top:5px}
-.shinobi-no-sho.combat-hud .hud-recurso-numero{flex:1;text-align:center;font-size:11px;padding:3px 2px;border:1px solid #b99b6b;border-radius:3px;background:rgba(255,250,235,.7);white-space:nowrap}
+   cabecalhos nao-sticky geravam scroll/perda de contexto direita. */ /* 1+2 esquerda sem barras, sem rolar, blocos compactos */
+.shinobi-no-sho.combat-hud .hud-recurso-numero{flex:1;text-align:center;white-space:nowrap}
 .shinobi-no-sho.combat-hud .hud-recurso-numero.vit strong{color:#1d6b1d}
 .shinobi-no-sho.combat-hud .hud-recurso-numero.chakra strong{color:#14549e}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos{overflow: visible;max-height:none;align-self:stretch;position:static}
 .shinobi-no-sho.combat-hud .hud-recursos-extras{display:grid;grid-template-columns:1fr 1fr;gap:3px;margin-top:5px}
-.shinobi-no-sho.combat-hud .hud-status-info{margin-top:5px}
 /* 3 alinhamento: grid unico, lados mesma altura */
-.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{align-items: stretch;grid-template-columns:clamp(300px,40%,340px) minmax(0,1fr);max-height:calc(100vh - 24px)}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{align-self:stretch;min-height:0;overscroll-behavior:contain;scrollbar-gutter:stable;scroll-padding-top:26px;max-height:calc(100vh - 110px)}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{overscroll-behavior:contain;scrollbar-gutter:stable;}
 .shinobi-no-sho.combat-hud .hud-modo-linha{min-height:32px}
 /* 5 cabecalhos sticky no painel */
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section h2{position: sticky;top:0;z-index:3;background:var(--hud-bg);min-height:20px;margin:6px 0 3px}
-.shinobi-no-sho.combat-hud .hud-aba{height:28px;min-height:28px}
 /* 7 texto longo: clamp 2 linhas, custo nunca corta */
 .shinobi-no-sho.combat-hud .item-nome,.shinobi-no-sho.combat-hud .hud-basicas button{display:-webkit-box;-webkit-line-clamp: 2;-webkit-box-orient:vertical;overflow:hidden}
-.shinobi-no-sho.combat-hud .hud-custo{flex:none;white-space:nowrap}
 /* 8 foco/teclado + toggle nao so cor */
 .shinobi-no-sho.combat-hud.hud-layout-compacto :focus-visible{outline:3px solid var(--hud-foco);outline-offset:-3px}
 .shinobi-no-sho.combat-hud [aria-pressed="true"]::before{content:"✓ "}
-@media (forced-colors:active){.shinobi-no-sho.combat-hud .hud-aba.on,.shinobi-no-sho.combat-hud [aria-pressed="true"]{outline:2px solid Highlight}}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud [aria-pressed="true"]{outline:2px solid Highlight}}
 /* 9 altura adaptativa: teto no conteudo, sem animar altura */
-.shinobi-no-sho.combat-hud.hud-layout-compacto{max-height:calc(100vh - 16px)}
 /* 10 performance: contencao so nos grupos da lista */
 .shinobi-no-sho.combat-hud .hud-painel-rolavel section{contain:content}
 .shinobi-no-sho.combat-hud .hud-controles { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
@@ -5624,8 +4828,8 @@
    mandar na altura. Base fixa 840x240; esquerda sem rolar, direita
    rola dentro, lados alinhados (stretch). */
 .shinobi-no-sho.combat-hud.hud-layout-compacto{max-height:none}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{height:100%;min-height:0;max-height:100%;overflow:hidden;align-items:stretch;grid-template-rows:auto minmax(0,1fr)}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{overflow-y:auto;max-height:100%;min-height:0;align-self:stretch}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{height:100%;min-height:0;max-height:100%;overflow:hidden;align-items:stretch;}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{max-height:100%;min-height:0;align-self:stretch}
 
 /* v2.70.0 — aba Padrao reorganizada + expande para cima.
    Referencia: Argon Combat HUD (barra embaixo, paineis abrem como
@@ -5633,31 +4837,30 @@
    barra na linha 1 e painel embaixo (expandia p/ baixo) + grade
    auto-fill orfanando estrela e Flanqueando. */
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{grid-template-rows:minmax(0,1fr) auto;align-content:end}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{grid-column:2;grid-row:1;display:grid;grid-template-columns:1fr 1fr;gap:0 10px;align-content:start;overflow-y:auto}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{grid-column:2;grid-row:1;overflow-y:auto}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel>*{min-width:0}
-.shinobi-no-sho.combat-hud .hud-ataques-grade{grid-template-columns:1fr 32px 1fr 32px;grid-auto-rows:32px}
+.shinobi-no-sho.combat-hud .hud-ataques-grade{grid-auto-rows:32px}
 .shinobi-no-sho.combat-hud .hud-ataques-grade .hud-chip-info{grid-column:1 / -1;display:flex;align-items:center;gap:6px}.shinobi-no-sho.combat-hud .hud-basicas{grid-template-columns:minmax(0,1fr) 32px}
 .shinobi-no-sho.combat-hud .hud-ataques-grade{grid-template-columns:1fr 32px 1fr 32px}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel>.hud-parte:has(>.hud-rolagens){grid-column:1 / -1}
 .shinobi-no-sho.combat-hud .hud-rolagem-grade{grid-template-columns:repeat(2,minmax(0,1fr) 32px)}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-rolagem-grupo>summary {display:none}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel section{border:none;background:none;box-shadow:none;margin:0;padding:0}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{gap:4px 10px;scroll-padding-top:0}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{scroll-padding-top:0}
 
 /* v2.72.1 — manobras especiais lado a lado (print Ricardo:
    Agarrar/Atropelar/Derrubar/Desarmar/Empurrar empilhados).
    Causa: .item generico sem flex/grid na meia largura do painel
    compacto (2 colunas) quebrava um botao por linha. Grade
    auto-fit: lado a lado, quebra so quando nao cabe. */
-.shinobi-no-sho.combat-hud .hud-manobras-especiais{display:grid;grid-template-columns:repeat(auto-fit,minmax(76px,1fr));gap:4px}
-.shinobi-no-sho.combat-hud .hud-manobras-especiais button{min-width:0;text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shinobi-no-sho.combat-hud .hud-manobras-especiais{grid-template-columns:repeat(auto-fit,minmax(76px,1fr));}
+.shinobi-no-sho.combat-hud .hud-manobras-especiais button{text-align:center;overflow:hidden;}
 
 /* v2.72.2 — largura do HUD como no print do Ricardo (1107px
    medidos; base arredondada p/ 1100). Causa: largura fixa em
    840 no DEFAULT_OPTIONS (inline do Foundry) e aqui no CSS,
    entao fechar/abrir voltava a 840. Os dois agora 1100;
    teto 96vw segue p/ tela menor nao estourar. */
-.shinobi-no-sho.combat-hud.hud-layout-compacto{width:1100px;max-width:96vw}
 
 /* v2.73.0 — design do HUD como na imagem de referencia do Ricardo
    (HUD_de_Combate_Shinobi_no_Sho.png): pergaminho quente, cabecalho
@@ -5673,66 +4876,52 @@
   --hud-bg:#f3e5c8;--hud-texto:#2b1a0e;--hud-mudo:#6b4a2f;
   --hud-linha:#a37c52;--hud-vermelho:#8a2a1d;--hud-marrom:#5a2d1a;
   background:radial-gradient(120% 140% at 50% 0%,#f7ecd2 0%,#eedcb6 55%,#e3c99b 100%);
-  border:2px solid #3a2113;border-radius:14px;overflow:hidden;
+  border:2px solid #3a2113;overflow:hidden;
   box-shadow:0 10px 28px rgba(43,26,14,.45)}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-header{
   background:#3a2113;color:#f8ecd2;
-  border-bottom:2px solid #20130a;padding:6px 12px}
+  border-bottom:2px solid #20130a;}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-header .window-title{
-  color:#f8ecd2;font-weight:800;letter-spacing:.02em}
+  color:#f8ecd2;font-weight:900;letter-spacing:.02em}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{
   background:radial-gradient(120% 140% at 50% 0%,#f7ecd2 0%,#eedcb6 55%,#e3c99b 100%);
-  gap:0 10px;padding:8px}
+}
 /* esquerda: cartao pergaminho */
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos{
-  border:1.5px solid #8a6a48;border-radius:12px;padding:10px;margin:0;
+  border:1.5px solid #8a6a48;margin:0;
   background:linear-gradient(180deg,rgba(255,250,238,.75),rgba(243,229,200,.55));
   box-shadow:inset 0 1px 0 rgba(255,255,255,.6)}
-.shinobi-no-sho.combat-hud .hud-retrato{width:52px;height:52px;border-radius:8px;
-  border:2px solid #5a2d1a;background:#5a2d1a;object-fit:cover}
-.shinobi-no-sho.combat-hud .hud-nome{font-size:17px;font-weight:800;color:#2b1a0e;margin:0}
-.shinobi-no-sho.combat-hud .hud-subtitulo{font-size:12px;color:#6b4a2f;font-weight:700}
-.shinobi-no-sho.combat-hud .hud-recursos-numeros{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
-.shinobi-no-sho.combat-hud .hud-recurso-numero{display:flex;align-items:center;gap:7px;
-  border:1.5px solid #a37c52;border-radius:10px;padding:7px 10px;
-  background:rgba(255,250,238,.8);font-size:12px;font-weight:800;letter-spacing:.04em}
-.shinobi-no-sho.combat-hud .hud-recurso-numero strong{font-size:19px;line-height:1}
+.shinobi-no-sho.combat-hud .hud-retrato{  border:2px solid #5a2d1a;background:#5a2d1a;object-fit:cover}
+.shinobi-no-sho.combat-hud .hud-nome{color:#2b1a0e;margin:0}
+.shinobi-no-sho.combat-hud .hud-subtitulo{color:#6b4a2f;}
+.shinobi-no-sho.combat-hud .hud-recursos-numeros{display:grid;grid-template-columns:1fr 1fr;}
+.shinobi-no-sho.combat-hud .hud-recurso-numero{display:flex;align-items:center;  border:1.5px solid #a37c52;  background:rgba(255,250,238,.8);font-weight:900;letter-spacing:.04em}
 .shinobi-no-sho.combat-hud .hud-recurso-numero::before{display:grid;place-items:center;
-  width:30px;height:30px;flex:none;border-radius:50%;background:#4a2a16;color:#f8ecd2;font-size:15px}
+flex:none;}
 .shinobi-no-sho.combat-hud .hud-recurso-numero.vit::before{content:"♥"}
 .shinobi-no-sho.combat-hud .hud-recurso-numero.chakra::before{content:"◎"}
 .shinobi-no-sho.combat-hud .hud-recurso-numero.abs::before{content:"⬢"}
-.shinobi-no-sho.combat-hud .hud-atributos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin-top:8px}
-.shinobi-no-sho.combat-hud .hud-sociais{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}
+.shinobi-no-sho.combat-hud .hud-atributos{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));}
+.shinobi-no-sho.combat-hud .hud-sociais{display:grid;grid-template-columns:1fr 1fr;}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-atributo-chip{
-  min-height:40px;border:1.5px solid #a37c52;border-radius:8px;padding:4px 2px;
-  background:rgba(255,250,238,.8);color:#2b1a0e;font-size:12px;font-weight:800;text-align:center}
+padding:4px 2px;
+font-weight:900;text-align:center}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-atributo-chip.on{
   background:#8a2a1d;color:#f8ecd2;border-color:#5f1a10}
-.shinobi-no-sho.combat-hud .hud-status-info{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px;align-items:stretch}
-.shinobi-no-sho.combat-hud .hud-chip-info{border:1.5px solid #a37c52;border-radius:10px;
-  padding:7px 10px;background:rgba(255,250,238,.8);font-weight:700}
+.shinobi-no-sho.combat-hud .hud-status-info{display:flex;flex-wrap:wrap;align-items:stretch}
+.shinobi-no-sho.combat-hud .hud-chip-info{border:1.5px solid #a37c52;background:rgba(255,250,238,.8);font-weight:700}
 /* direita: acoes lado a lado, grade unica achatada */
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{
-  display:grid;grid-template-columns:1fr 1fr;gap:8px;align-content:start;
-  border:1.5px solid #8a6a48;border-radius:12px;padding:10px;
-  background:linear-gradient(180deg,rgba(255,250,238,.6),rgba(243,229,200,.4));
+  display:grid;  border:1.5px solid #8a6a48;  background:linear-gradient(180deg,rgba(255,250,238,.6),rgba(243,229,200,.4));
   scrollbar-color:#8a2a1d transparent}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button{
-  display:flex;align-items:center;gap:10px;min-height:52px;min-width:0;
-  border:1.5px solid #a37c52;border-radius:12px;padding:6px 12px 6px 6px;
-  background:linear-gradient(180deg,#fbf3dd,#f3e5c8);color:#2b1a0e;
-  font-size:14px;font-weight:800;text-align:left;white-space:nowrap;
+  display:flex;align-items:center;min-width:0;
+text-align:left;white-space:nowrap;
   overflow:hidden;text-overflow:ellipsis}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button::before{
-  content:"✦";display:grid;place-items:center;width:38px;height:38px;flex:none;
-  border-radius:9px;background-color:#6b3520;color:#f8ecd2;font-size:17px}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover{
-  border-color:#5a2d1a;background:linear-gradient(180deg,#fff8e6,#f7ecd2)}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button[aria-pressed="true"]{
-  background:#8a2a1d;color:#f8ecd2;border-color:#5f1a10}
+display:grid;place-items:center;}
 .shinobi-no-sho.combat-hud .hud-custo{margin-left:auto;border:none;border-radius:999px;
-  padding:2px 9px;background:#8a2a1d;color:#f8ecd2;font-size:11px}
+}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel label,
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel select,
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel p.aviso{grid-column:1/-1;min-width:0}
@@ -5744,7 +4933,7 @@
    grade achatada, itens lado a lado como o resto do painel. */
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-equipamentos h3.hud-equip-grupo{
   display:block;grid-column:1/-1;margin:4px 0 0;padding:0 2px;
-  font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;
+  font-size:calc(12px * var(--sns-escala-fonte,1));font-weight:900;letter-spacing:.08em;text-transform:uppercase;
   color:#8a2a1d;border-bottom:1.5px solid #a37c52}
 
 /* v2.77.0 — botao variante B "Tinta e lacre" (previa aprovada
@@ -5754,29 +4943,25 @@
    bloco v2.73.0 (tile claro pergaminho, canto redondo uniforme).
    So visual: grade lado a lado, custo, estrela e mecanicas intactos. */
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button{
-  border:1px solid #57402a;border-radius:3px 16px 3px 16px;
-  background:linear-gradient(150deg,#3a2a1a,#1d130b 72%);color:#f6ead2;
+  border:1px solid #57402a;  background:linear-gradient(150deg,#3a2a1a,#1d130b 72%);color:#f6ead2;
   box-shadow:inset 0 3px 0 #b33a26,inset 0 1px 0 rgba(255,255,255,.08),0 4px 12px rgba(0,0,0,.45);
   transition:transform .16s ease,background .16s ease,box-shadow .16s ease,border-color .16s ease}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button::before{
-  border-radius:3px 10px 3px 10px;background-color:rgba(232,211,168,.14);color:#e8d3a8}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover{
+color:#e8d3a8}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]){
   background:linear-gradient(150deg,#4d3720,#261a0f 72%);border-color:#8a6a3b;
   box-shadow:inset 0 3px 0 #e05235,inset 0 1px 0 rgba(255,255,255,.13),0 8px 18px rgba(0,0,0,.55);
-  transform:translateY(-2px)}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover::before{color:#ffd166}
+}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"])::before{color:#ffd166}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button[aria-pressed="true"]{
   background:linear-gradient(150deg,#b33a26,#701f12 75%);border-color:#d97757;color:#ffe9b8;
   box-shadow:inset 0 3px 0 #ffd166,inset 0 1px 0 rgba(255,255,255,.2),0 4px 14px rgba(0,0,0,.5)}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:focus-visible{
-  outline:3px solid #f0b84b;outline-offset:3px}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:disabled{
-  cursor:not-allowed;opacity:.38;filter:grayscale(.75);transform:none;
   box-shadow:inset 0 3px 0 #6b5a44,0 2px 6px rgba(0,0,0,.4)}
 .shinobi-no-sho.combat-hud .hud-custo{background:#b33a26;color:#ffe9b8;
   letter-spacing:.08em;text-transform:uppercase}@media(prefers-reduced-motion:reduce){
   .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button{transition:none}
-  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover{transform:none}}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]){transform:none}}
 @media(forced-colors:active){
   .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button{border:1px solid ButtonText}
   .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button[aria-pressed="true"]{outline:3px solid Highlight}}
@@ -5842,29 +5027,23 @@
   grid-template-columns:clamp(240px,32%,280px) minmax(0,1fr);gap:0 6px;padding:6px}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos{padding:6px;border-radius:10px}
 .shinobi-no-sho.combat-hud .hud-retrato{width:40px;height:40px;border-radius:6px}
-.shinobi-no-sho.combat-hud .hud-nome{font-size:15px}
-.shinobi-no-sho.combat-hud .hud-subtitulo{font-size:11px}
 .shinobi-no-sho.combat-hud .hud-recursos-numeros{gap:6px;margin-top:6px}
-.shinobi-no-sho.combat-hud .hud-recurso-numero{gap:5px;padding:4px 6px;border-radius:8px;font-size:11px}
-.shinobi-no-sho.combat-hud .hud-recurso-numero strong{font-size:16px}
-.shinobi-no-sho.combat-hud .hud-recurso-numero::before{width:24px;height:24px;font-size:12px}
+.shinobi-no-sho.combat-hud .hud-recurso-numero{gap:5px;padding:4px 6px;border-radius:8px;}
+.shinobi-no-sho.combat-hud .hud-recurso-numero::before{font-size:calc(12px * var(--sns-escala-fonte,1))}
 .shinobi-no-sho.combat-hud .hud-atributos{gap:4px;margin-top:6px}
 .shinobi-no-sho.combat-hud .hud-sociais{gap:6px;margin-top:6px}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-atributo-chip{
-  min-height:32px;height:32px;border-radius:6px;font-size:11px}
+height:32px;font-size:calc(11px * var(--sns-escala-fonte,1))}
 .shinobi-no-sho.combat-hud .hud-status-info{gap:6px;margin-top:6px}
 .shinobi-no-sho.combat-hud .hud-chip-info{padding:4px 8px;border-radius:8px}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{
-  gap:6px;padding:6px;border-radius:10px}
+padding:6px;border-radius:10px}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button{
-  gap:7px;min-height:36px;border-radius:3px 12px 3px 12px;
-  padding:3px 8px 3px 3px;font-size:12px}
+  gap:7px;border-radius:3px 12px 3px 12px;
+  padding:3px 8px 3px 3px;}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button::before{
-  width:26px;height:26px;border-radius:3px 8px 3px 8px;font-size:13px}
-.shinobi-no-sho.combat-hud .hud-custo{padding:1px 7px;font-size:10px}.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha{display:flex;align-items:center;gap:6px;min-width:0;min-height:36px}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>.item-nome{flex:1 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-size:12px;font-weight:800}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>button{flex:none;min-height:36px}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px;align-items:stretch}
+font-size:13px}
+.shinobi-no-sho.combat-hud .hud-custo{padding:1px 7px;}.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>.item-nome{overflow:hidden;}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info .hud-chip-info{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;display:flex;align-items:center}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info [data-hud-condicoes-info]{grid-column:1/-1;min-width:0}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info .sangrando-controle{display:flex;flex-wrap:wrap;align-items:center;gap:4px;margin:4px 0 0;min-width:0}
@@ -5884,7 +5063,7 @@
   --hud-tinta:linear-gradient(150deg,#3a2a1a,#1d130b 72%);
   --hud-tinta-texto:#f6ead2;--hud-lacre:#b33a26;--hud-ouro:#e8d3a8;
   --hud-info-bg:rgba(255,250,238,.85);--hud-info-linha:#a37c52}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel{gap:var(--hud-gap)}.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-atributo-chip,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-atributo-chip,
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-chip-info,
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recurso-numero {
   min-height:32px;border:1.5px solid var(--hud-info-linha);
@@ -5908,26 +5087,21 @@
 .shinobi-no-sho.combat-hud .hud-ic-padrao::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23e8d3a8' stroke-width='2' stroke-linejoin='round'%3E%3Cpath d='M12 4l6 8-6 8-6-8z'/%3E%3C/svg%3E")}
 /* condicoes do jogador: faixa de mini-tiles na info */
 .shinobi-no-sho.combat-hud .hud-condicoes-jogador{
-  display:flex;flex-wrap:wrap;gap:var(--hud-gap);margin-top:var(--hud-gap)}
+  display:flex;flex-wrap:wrap;margin-top:var(--hud-gap)}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicao-mini{
-  display:flex;align-items:center;gap:5px;min-height:32px;min-width:0;
-  padding:3px 7px 3px 3px;border:1px solid #57402a;border-radius:var(--hud-raio);
+  display:flex;align-items:center;gap:5px;min-width:0;
+border:1px solid #57402a;border-radius:var(--hud-raio);
   background:var(--hud-tinta);color:var(--hud-tinta-texto);
-  box-shadow:inset 0 3px 0 var(--hud-lacre);font-size:11px;font-weight:800}
+  box-shadow:inset 0 3px 0 var(--hud-lacre);font-size:calc(11px * var(--sns-escala-fonte,1));font-weight:900}
 .shinobi-no-sho.combat-hud .hud-condicao-icone{
   width:var(--hud-icone);height:var(--hud-icone);flex:none;
   border-radius:var(--hud-raio-icone)}
 .shinobi-no-sho.combat-hud .hud-condicoes-jogador .sangrando-controle{
-  display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:11px;font-weight:700}
+  display:flex;align-items:center;gap:4px;flex-wrap:wrap;font-size:calc(11px * var(--sns-escala-fonte,1));font-weight:700}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content .hud-condicoes-jogador .sangrando-controle button{
   min-height:32px;border:1px solid #57402a;border-radius:var(--hud-raio);
-  background:var(--hud-tinta);color:var(--hud-tinta-texto);padding:3px 8px;font-weight:800}
+  background:var(--hud-tinta);color:var(--hud-tinta-texto);padding:3px 8px;font-weight:900}
 /* gaveta: condicao = mesmo tile de acao, icone proprio no lugar do glifo */
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-condicao-tile::before{content:none}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-condicao-tile .condicao-icone{
-  width:var(--hud-icone);height:var(--hud-icone);flex:none;border-radius:var(--hud-raio-icone)}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-condicao-tile[aria-pressed="true"]{
-  background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}
 
 /* v2.86.0 — responsividade das abas (estudo em
    pesquisa-responsividade-abas.md, pedido Ricardo).
@@ -5941,9 +5115,8 @@
    aba em linha unica sem quebrar palavra (reticencias+title),
    todas visiveis (decisao antiga), alvo >=32px. */
 /* ficha: aba fluida, trunca com title, nunca vaza */
-.shinobi-no-sho.sheet .sheet-tabs button{min-width:0;min-height:32px;height:auto;padding:4px 6px;gap:5px;font-size:clamp(0.72rem,1.6cqi,1.12rem);letter-spacing:0.04em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shinobi-no-sho.sheet .sheet-tabs button{min-height:32px;padding:4px 6px;gap:5px;font-size:clamp(0.72rem,1.6cqi,1.12rem);letter-spacing:0.04em;overflow:hidden;}
 .shinobi-no-sho.sheet .sheet-tabs button .aba-icone{width:clamp(14px,2.2cqi,22px);height:clamp(14px,2.2cqi,22px);flex:none}
-.shinobi-no-sho.sheet .sheet-tabs button:focus-visible{outline:3px solid #d96c00;outline-offset:-3px}
 @container (max-width:720px){
   .shinobi-no-sho.sheet .sheet-tabs button{flex:1 1 calc(33.333% - 4px)}
 }
@@ -5979,56 +5152,58 @@
 .shinobi-no-sho.combat-hud .hud-condicao-acumulos{
   position:absolute;right:-3px;bottom:-3px;min-width:16px;height:16px;
   padding:0 3px;border-radius:8px;background:#b33a26;color:#ffe9b8;
-  font-size:10px;font-weight:900;line-height:16px;text-align:center;
+  font-size:max(11px,calc(10px * var(--sns-escala-fonte,1)));font-weight:900;line-height:16px;text-align:center;
   border:1px solid #241610}
 
 /* v2.92.0 — selo de turnos restantes na condição (só ícone + Nt) */
-.shinobi-no-sho.combat-hud .hud-condicao-turnos{position:absolute;left:-4px;bottom:-5px;background:#7a1f16;color:#fff;border-radius:999px;padding:0 4px;font-size:9px;font-weight:800;line-height:14px}
+.shinobi-no-sho.combat-hud .hud-condicao-turnos{position:absolute;left:-4px;bottom:-5px;background:#7a1f16;color:#fff;border-radius:999px;padding:0 4px;font-size:max(11px,calc(9px * var(--sns-escala-fonte,1)));font-weight:900;line-height:14px}
 
 /* v2.93.0 — subabas da aba Modos: Manobra/Poder/Aptidao numa
    linha, mesmo tile das abas (padrao v2.85.0). */
 .shinobi-no-sho.combat-hud .hud-subabas-modos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 6px}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas-modos>button{min-height:32px;height:32px;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas-modos>button{min-height:32px;justify-content:center;overflow:hidden;font-weight:900}
 .shinobi-no-sho.combat-hud .hud-subabas-modos>button.on{background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}
 .shinobi-no-sho.combat-hud .hud-modos [data-grupo-modos][hidden]{display:none}
 /* v2.94.0 — divisões Manobras|Poder em Padrão/Movimento: linha compacta sob as abas, mesmo lacre das subabas de Modos. */
 .shinobi-no-sho.combat-hud .hud-divisoes-acao{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;flex:1 1 100%;margin:2px 0 0}
 .shinobi-no-sho.combat-hud .hud-divisoes-acao[hidden]{display:none}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-divisoes-acao>button{min-height:28px;height:28px;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-divisoes-acao>button{justify-content:center;overflow:hidden;font-weight:900}
 .shinobi-no-sho.combat-hud .hud-divisoes-acao>button.on{background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}
 /* v2.94.2 — chip de oportunos simplificado (print Ricardo):
    texto longo caia sozinho p/ 2a linha da grade 2 colunas
    (Deslocamento+Condicoes na linha 1), gastando 32px+gap de
    altura por um numero. Agora icone+numero (~40px) na mesma
    linha: Deslocamento | oportunos | Condicoes. */
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info{display:grid;grid-template-columns:auto auto minmax(0,1fr);gap:6px;align-items:stretch}
 
 /* v3.0.0 — prévia rica da ação: cartão flutuante ao lado do botão
    (hover/foco), pergaminho + filete de lacre, sem bloquear clique
    nem abrir janela. Posição fixed calculada em posicaoPreviaHud. */
-.shinobi-no-sho.combat-hud .hud-previa-acao{
-  position:fixed;z-index:1000;pointer-events:none;
+.hud-previa-acao{
+  position:fixed;z-index:1000;pointer-events:auto; /* onda 135: hoverable */
   width:260px;max-width:calc(100vw - 16px);box-sizing:border-box;
   padding:10px 12px;border:1px solid #241610;border-top:4px solid #b33a26;
   border-radius:3px 16px 3px 3px;
   background:linear-gradient(160deg,#f3ead2,#e8e1d1 70%);
   color:#241610;box-shadow:0 10px 28px rgba(20,12,6,.45);
-  font-size:12px;line-height:1.4}
-.shinobi-no-sho.combat-hud .hud-previa-titulo{
+  font-family:"Titillium Web",sans-serif;
+  font-size:calc(12px * var(--sns-escala-fonte,1));line-height:1.4}
+.hud-previa-acao *{color:inherit}
+.hud-previa-titulo{
   display:block;font-size:15px;font-weight:900;line-height:1.2}
-.shinobi-no-sho.combat-hud .hud-previa-subtitulo{
-  display:block;color:#7a1f16;font-weight:800;font-size:11px;
+.hud-previa-subtitulo{
+  display:block;color:#7a1f16;font-weight:900;font-size:calc(11px * var(--sns-escala-fonte,1));
   text-transform:uppercase;letter-spacing:.04em;margin-top:1px}
-.shinobi-no-sho.combat-hud .hud-previa-linhas{
+.hud-previa-linhas{
   display:grid;grid-template-columns:auto minmax(0,1fr);gap:2px 10px;
   margin:8px 0 0;padding-top:7px;border-top:1px solid #c9b98f}
-.shinobi-no-sho.combat-hud .hud-previa-linhas dt{
-  font-weight:800;color:#5b4632;white-space:nowrap}
-.shinobi-no-sho.combat-hud .hud-previa-linhas dd{
+.hud-previa-linhas dt{
+  font-weight:900;color:#5b4632;}
+.hud-previa-linhas dd{
   margin:0;font-weight:700;text-align:right;overflow-wrap:anywhere}
-.shinobi-no-sho.combat-hud .hud-previa-resumo{margin:8px 0 0}
+.hud-previa-resumo{margin:8px 0 0}
+html[data-sns-movimento="reduzido"] .hud-previa-acao{animation:none}
 @media (prefers-reduced-motion:no-preference){
-  .shinobi-no-sho.combat-hud .hud-previa-acao{animation:hud-previa-entra .12s ease-out}
+  html:not([data-sns-movimento="reduzido"]) .hud-previa-acao{animation:hud-previa-entra .12s ease-out}
   @keyframes hud-previa-entra{from{opacity:0;transform:translateY(3px)}to{opacity:1;transform:none}}
 }
 
@@ -6039,17 +5214,13 @@
    gate de leitura e foco visível nas divisões/subabas.
    Sem position na raiz da janela (regra v2.44.3). */
 .shinobi-no-sho.combat-hud .hud-subabas-equipamentos{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:4px;margin:0 0 6px}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas-equipamentos>button{min-height:32px;height:32px;justify-content:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:800}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas-equipamentos>button{min-height:32px;justify-content:center;overflow:hidden;font-weight:900}
 .shinobi-no-sho.combat-hud .hud-subabas-equipamentos>button.on{background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}
-.shinobi-no-sho.combat-hud .hud-equipamentos [data-grupo-equipamento][hidden]{display:none}.shinobi-no-sho.combat-hud .hud-divisoes-acao>button:focus-visible,
-.shinobi-no-sho.combat-hud .hud-subabas-modos>button:focus-visible,
-.shinobi-no-sho.combat-hud .hud-subabas-equipamentos>button:focus-visible{outline:3px solid #f0b84b;outline-offset:-3px}
+.shinobi-no-sho.combat-hud .hud-equipamentos [data-grupo-equipamento][hidden]{display:none}
 .shinobi-no-sho.combat-hud .hud-poder-origem,
 .shinobi-no-sho.combat-hud .hud-contexto-poder{grid-column:1/-1;min-width:0}
 .shinobi-no-sho.combat-hud .hud-poder-origem>summary,
-.shinobi-no-sho.combat-hud .hud-contexto-poder>summary{min-height:32px;display:flex;align-items:center;gap:6px;padding:2px 8px;font-weight:800;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.shinobi-no-sho.combat-hud .hud-poder-origem>summary:focus-visible,
-.shinobi-no-sho.combat-hud .hud-contexto-poder>summary:focus-visible{outline:3px solid #f0b84b;outline-offset:-3px}
+.shinobi-no-sho.combat-hud .hud-contexto-poder>summary{min-height:32px;display:flex;align-items:center;gap:6px;padding:2px 8px;font-weight:900;cursor:pointer;overflow:hidden;}
 .shinobi-no-sho.combat-hud.hud-sem-controle .hud-painel-rolavel button[data-action][aria-disabled="true"]{opacity:.55;cursor:not-allowed}
 .shinobi-no-sho.combat-hud .hud-chip-info[data-hud-tipo="passiva"]{cursor:default}
 
@@ -6063,8 +5234,8 @@
    e sem declarar position na raiz ApplicationV2. */
 .shinobi-no-sho.combat-hud{container-name:hud}
 .shinobi-no-sho.combat-hud.hud-layout-compacto{
-  --hud-fonte-meta:10px;--hud-fonte-tile:12px;--hud-fonte-nome:15px;
-  --hud-fonte-numero:16px;--hud-fonte-selo:10px;
+  --hud-fonte-meta:calc(10px*var(--sns-escala-fonte,1));--hud-fonte-tile:calc(12px*var(--sns-escala-fonte,1));--hud-fonte-nome:calc(15px*var(--sns-escala-fonte,1));
+  --hud-fonte-numero:calc(16px*var(--sns-escala-fonte,1));--hud-fonte-selo:calc(10px*var(--sns-escala-fonte,1));
   --hud-gap-painel:6px;--hud-gap-nav:4px;
   --hud-altura-tile:36px;--hud-altura-nav:32px;
   --hud-foco-claro:#241610;--hud-foco-escuro:#ffd166;
@@ -6074,13 +5245,13 @@
   gap:var(--hud-gap-painel);align-content:start}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button{
   min-height:var(--hud-altura-tile);height:var(--hud-altura-tile);
-  font-size:var(--hud-fonte-tile);line-height:1.15;font-weight:800;
+  font-size:var(--hud-fonte-tile);line-height:1.15;font-weight:900;
   font-variant-numeric:tabular-nums}
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover{
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]){
   transform:none}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:disabled,
 .shinobi-no-sho.combat-hud.hud-layout-compacto.hud-sem-controle .hud-painel-rolavel button[data-action][aria-disabled="true"]{
-  cursor:not-allowed;opacity:.48;filter:grayscale(.8);transform:none;
+  cursor:not-allowed;opacity:.72;transform:none;
   border-style:dashed}
 .shinobi-no-sho.combat-hud .hud-custo,
 .shinobi-no-sho.combat-hud .hud-recurso-numero,
@@ -6090,32 +5261,30 @@
 .shinobi-no-sho.combat-hud .hud-condicao-turnos{
   font-variant-numeric:tabular-nums}
 .shinobi-no-sho.combat-hud .hud-custo{
-  flex:none;white-space:nowrap;font-size:var(--hud-fonte-selo);line-height:1.35}
+  flex:none;line-height:1.35}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .item-nome,
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-chip-info{
-  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-chip-info{overflow:hidden;}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-chip-info{
   display:flex;align-items:center;gap:6px;min-height:var(--hud-altura-tile);
-  padding:4px 8px;font-size:var(--hud-fonte-tile);line-height:1.15;font-weight:800}
+  padding:4px 8px;font-size:var(--hud-fonte-tile);line-height:1.15;font-weight:900}
 
 /* Subabas: mesmo componente em Padrão/Movimento, Modos e
    Equipamentos. Inativa clara de pergaminho; ativa lacre + ✓
    reservado, para o rótulo não pular ao selecionar. */
 .shinobi-no-sho.combat-hud .hud-subabas{
-  display:grid;grid-template-columns:repeat(3,minmax(0,1fr));
+  display:grid;
   gap:var(--hud-gap-nav);margin:0;min-width:0}
 .shinobi-no-sho.combat-hud .hud-subabas>button{
   display:flex;align-items:center;justify-content:center;gap:2px;
-  min-width:0;min-height:var(--hud-altura-nav);height:var(--hud-altura-nav);
-  padding:2px 6px;border:1px solid #8a6a48;border-radius:3px 10px 3px 10px;
+min-height:var(--hud-altura-nav);  padding:2px 6px;border:1px solid #8a6a48;border-radius:3px 10px 3px 10px;
   background:linear-gradient(180deg,#fbf3dd,#ead9b8);color:#2b1a0e;
   box-shadow:inset 0 1px 0 rgba(255,255,255,.65);
-  font-size:var(--hud-fonte-tile);line-height:1.1;font-weight:800;
-  text-align:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  font-size:var(--hud-fonte-tile);line-height:1.1;font-weight:900;
+  text-align:center;overflow:hidden;}
 .shinobi-no-sho.combat-hud .hud-subabas>button::before{content:none}
 .shinobi-no-sho.combat-hud .hud-subabas>button::after{
   content:"";flex:none;width:.95em;text-align:center;font-weight:900}
-.shinobi-no-sho.combat-hud .hud-subabas>button:hover{
+.shinobi-no-sho.combat-hud .hud-subabas>button:hover:not(:disabled):not([aria-disabled="true"]){
   border-color:#5a2d1a;background:linear-gradient(180deg,#fff8e6,#f1dfba);
   transform:none}
 .shinobi-no-sho.combat-hud .hud-subabas>button.on,
@@ -6131,7 +5300,7 @@
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-divisoes-acao{
   flex:1 1 100%;margin:2px 0 0}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-divisoes-acao>button{
-  min-height:32px;height:32px}
+  min-height:32px;}
 
 /* Modos/Equipamentos: subaba e grupo aberto ocupam a largura
    inteira; dentro do grupo, grade própria de duas colunas. */
@@ -6163,7 +5332,7 @@
   border:1px solid var(--hud-info-linha);border-radius:var(--hud-raio);
   background:var(--hud-info-bg);color:#2b1a0e}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>.item-nome{
-  flex:1 1 auto;font-size:var(--hud-fonte-tile);line-height:1.15;font-weight:800}
+  flex:1 1 auto;font-size:var(--hud-fonte-tile);line-height:1.15;font-weight:900}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>button{
   flex:none;min-height:var(--hud-altura-tile);height:var(--hud-altura-tile)}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>select{
@@ -6176,16 +5345,16 @@
 .shinobi-no-sho.combat-hud .hud-identidade{min-width:0}
 .shinobi-no-sho.combat-hud .hud-nome{
   font-size:var(--hud-fonte-nome);line-height:1.15;font-weight:900;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  overflow:hidden;}
 .shinobi-no-sho.combat-hud .hud-subtitulo{
-  display:block;font-size:11px;line-height:1.2;font-weight:700;
-  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  display:block;font-size:calc(11px * var(--sns-escala-fonte,1));line-height:1.2;font-weight:700;
+  overflow:hidden;}
 .shinobi-no-sho.combat-hud .hud-recurso-numero{
-  min-width:0;font-size:11px;line-height:1.15}
+  min-width:0;font-size:calc(11px * var(--sns-escala-fonte,1));line-height:1.15}
 .shinobi-no-sho.combat-hud .hud-recurso-numero strong{
   font-size:var(--hud-fonte-numero);line-height:1}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-sociais{
-  display:grid;grid-template-columns:1fr 1fr;gap:var(--hud-gap-painel)}
+  display:grid;gap:var(--hud-gap-painel)}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-status-info{
   display:grid;grid-template-columns:minmax(0,1fr) auto;
   gap:var(--hud-gap-painel);align-items:stretch}
@@ -6201,7 +5370,7 @@
   min-height:var(--hud-altura-nav);font-size:var(--hud-fonte-tile);line-height:1.15}
 @container hud (max-width:700px){
   .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{
-    grid-template-columns:clamp(200px,36%,240px) minmax(0,1fr)}  .shinobi-no-sho.combat-hud .hud-subabas>button{font-size:11px;padding:2px 3px}
+    grid-template-columns:clamp(200px,36%,240px) minmax(0,1fr)}  .shinobi-no-sho.combat-hud .hud-subabas>button{font-size:calc(11px * var(--sns-escala-fonte,1));padding:2px 3px}
 }
 @container hud (max-width:560px){
   .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content{
@@ -6213,8 +5382,8 @@
 @media (prefers-reduced-motion:reduce){
   .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button,
   .shinobi-no-sho.combat-hud .hud-subabas>button{transition:none}
-  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover,
-  .shinobi-no-sho.combat-hud .hud-subabas>button:hover{transform:none}
+  .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]),
+  .shinobi-no-sho.combat-hud .hud-subabas>button:hover:not(:disabled):not([aria-disabled="true"]){transform:none}
 }
 @media (forced-colors:active){
   .shinobi-no-sho.combat-hud .hud-subabas>button,
@@ -6239,14 +5408,13 @@
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-atributos{
   display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;min-width:0}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-atributo-chip{
-  min-width:0;width:100%;overflow:hidden;white-space:nowrap;
-  text-overflow:ellipsis;text-align:center}
+width:100%;overflow:hidden;text-align:center}
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-sociais{
   grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .shinobi-no-sho.combat-hud .hud-subabas{
   grid-template-columns:repeat(3,minmax(0,1fr));width:100%}
 .shinobi-no-sho.combat-hud .hud-subabas>button:disabled{
-  opacity:.45;filter:grayscale(.7);cursor:not-allowed;border-style:dashed}
+  opacity:.72;cursor:not-allowed;border-style:dashed}
 @media (max-width:560px){
   .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-atributos{
     grid-template-columns:repeat(4,minmax(0,1fr))}
@@ -6260,7 +5428,7 @@
 .shinobi-no-sho.combat-hud .hud-nivel-usado{
   display:inline-flex;align-items:center;gap:4px;flex:none}
 .shinobi-no-sho.combat-hud .hud-nivel-usado label{
-  font-weight:700;font-size:.82em;white-space:nowrap}
+  font-weight:700;font-size:.82em;}
 .shinobi-no-sho.combat-hud .hud-nivel-usado input[type="number"]{
   width:52px;min-width:0;min-height:28px;padding:2px 4px;
   text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
@@ -6320,7 +5488,7 @@
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-carta-cabecalho{
   display:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-titulo{
-  font-family:"Caveat Brush",cursive;font-size:24px;color:#3a2410}
+  font-family:"Caveat Brush",cursive;font-size:calc(24px * var(--sns-escala-fonte,1));color:#3a2410}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo{
   position:relative;z-index:2;display:flex;flex-direction:column;gap:7px;
   flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
@@ -6357,38 +5525,37 @@
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-identidade{
   display:flex;align-items:baseline;gap:10px;min-width:0;flex:1}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario .hud-nome{
-  margin:0;font-size:19px;font-weight:900;color:#1d1208;letter-spacing:.02em;
-  min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;
-  text-align:left;text-transform:none;display:block}
+  margin:0;font-size:calc(19px * var(--sns-escala-fonte,1));font-weight:900;color:#1d1208;letter-spacing:.02em;
+overflow:hidden;  text-align:left;text-transform:none;display:block}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subtitulo{
-  font-size:19px;font-weight:900;color:#1d1208;white-space:nowrap}
+  font-size:calc(19px * var(--sns-escala-fonte,1));font-weight:900;color:#1d1208;}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-descansar{
-  flex:none;width:36px;height:36px;border:2.5px solid #241708;border-radius:12px;
+  flex:none;width:36px;height:36px;border:2.5px solid #241708;border-radius:10px;
   background:linear-gradient(180deg,#fdf3d8,#f4e0b0);color:#1d1208;cursor:pointer}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recursos-numeros{
   display:flex;flex-wrap:wrap;gap:10px;margin:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero{
   flex:1 1 200px;display:flex;align-items:center;gap:8px;min-height:48px;
-  padding:0 16px 0 6px;font-size:17px;font-weight:900;white-space:nowrap}
+  padding:0 16px 0 6px;font-size:calc(17px * var(--sns-escala-fonte,1));font-weight:900;}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero::before{content:none}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero strong{font-size:30px;line-height:1}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero strong{font-size:calc(30px * var(--sns-escala-fonte,1));line-height:1}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.vit strong{color:#146314}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.chakra strong{color:#0f4c9c}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-icone-caixa{
-  flex:none;width:40px;height:40px;border-radius:10px;object-fit:cover;background:#14141a}
+  flex:none;width:40px;height:40px;border-radius:8px;object-fit:cover;background:#14141a}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-atributos{
   display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-sociais{
   display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-atributo-chip{
   display:grid;place-items:center;min-height:40px;width:100%;padding:2px;
-  font-size:17px;font-weight:900;cursor:pointer}
+  font-size:calc(17px * var(--sns-escala-fonte,1));font-weight:900;cursor:pointer}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-sociais .hud-atributo-chip{min-height:44px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-atributo-chip.on{
   color:#ffe9b8;background:linear-gradient(150deg,#b33a26,#701f12 75%)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-status-info{
   display:flex;align-items:center;justify-content:space-between;gap:10px;
-  min-height:48px;padding:0 14px 0 18px;font-size:17px;font-weight:900;
+  min-height:48px;padding:0 14px 0 18px;font-size:calc(17px * var(--sns-escala-fonte,1));font-weight:900;
   position:relative;z-index:4;margin:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-status-info .hud-chip-info{
   border:0;background:none;box-shadow:none;padding:0;font:inherit;color:inherit}
@@ -6399,14 +5566,14 @@
   border:3px solid #a31f14;background:#14141a;margin:-8px 0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-ado-numero{
   border:2.5px solid #241708;border-radius:10px;padding:2px 14px;
-  background:linear-gradient(180deg,#fdf3d8,#f4e0b0);font-size:28px;line-height:1.15}
+  background:linear-gradient(180deg,#fdf3d8,#f4e0b0);font-size:calc(28px * var(--sns-escala-fonte,1));line-height:1.15}
 /* Extras/condições reais abaixo do desenho base, mesmo material */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recursos-extras{
   display:flex;flex-wrap:wrap;gap:7px;margin:0}
 .shinobi-no-sho.combat-hud .recurso-extra-chip{
-  display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-weight:800}
+  display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-weight:900}
 .shinobi-no-sho.combat-hud .recurso-extra-chip button{
-  min-width:26px;min-height:26px;border:2px solid #241708;border-radius:8px;
+border:2px solid #241708;border-radius:8px;
   background:linear-gradient(180deg,#fdf3d8,#f4e0b0);color:#1d1208;cursor:pointer}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-condicoes-jogador{
   display:flex;flex-wrap:wrap;gap:6px;align-items:center}
@@ -6414,14 +5581,14 @@
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-condicao-icone{width:30px;height:30px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-condicao-mini .hud-condicao-acumulos{right:0;bottom:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-condicao-mini .hud-condicao-turnos{left:0;bottom:0}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recursos .aviso{margin:0;font-weight:800;color:#8c1d12}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recursos .aviso{margin:0;font-weight:900;color:#8c1d12}
 /* Subabas + nível usado + painel das demais cartas */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas{
   display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;width:100%}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas>button{
-  min-height:38px;border:2.5px solid #241708;border-radius:12px;cursor:pointer;
+  min-height:38px;border:2.5px solid #241708;border-radius:10px;cursor:pointer;
   color:#1d1208;background:linear-gradient(180deg,#fdf3d8,#f4e0b0);
-  font-family:"Caveat Brush",cursive;font-size:17px}
+  font-family:"Caveat Brush",cursive;font-size:calc(17px * var(--sns-escala-fonte,1))}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas>button::before{content:none!important}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas>button.on,
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas>button[aria-selected="true"]{
@@ -6455,9 +5622,9 @@
   color:#ffe9b8;background:linear-gradient(150deg,#b33a26,#701f12 75%)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-painel-rolavel .hud-secao-alternar,
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-painel-rolavel .hud-grupo-alternar{
-  width:24px;min-width:24px;height:24px;min-height:24px;flex:none;padding:0;
+  width:32px;min-width:32px;height:32px;min-height:32px;flex:none;padding:0;
   justify-content:center;background:none;border:none;box-shadow:none;
-  color:inherit;font-size:12px}
+  color:inherit;font-size:calc(12px * var(--sns-escala-fonte,1))}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-secao-alternar::before,
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-grupo-alternar::before{content:none}
 /* Barra pergaminho vetorial (Ricardo 13:39: botões raster em
@@ -6482,20 +5649,18 @@
      com fio dourado, recortado no chanfro interno. */
   background:linear-gradient(180deg,#6b421c,#40260e);
   clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
-  font-family:"Caveat Brush",cursive;font-size:15px;font-weight:400;
+  font-family:"Caveat Brush",cursive;font-size:calc(15px * var(--sns-escala-fonte,1));font-weight:400;
   letter-spacing:0;color:#241708;white-space:nowrap}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba::before{
   content:"";position:absolute;inset:1.5px;z-index:-1;
   background:linear-gradient(180deg,#f8ecc9,#efdcab 55%,#e7cf98);
   box-shadow:inset 0 0 0 1px #c39a45,inset 0 1px 0 #fffdf4;
   clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover{filter:brightness(1.04)}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible{
-  outline:none;filter:drop-shadow(0 0 3px #e3c878) drop-shadow(0 0 1px #e3c878)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover:not(:disabled):not([aria-disabled="true"]){filter:brightness(1.04)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-nome{
-  min-width:0;overflow:hidden;text-overflow:clip;white-space:nowrap}
+overflow:hidden;}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-sinal{
-  font-family:inherit;font-weight:400;font-size:17px;line-height:1;flex:none;
+  font-family:inherit;font-weight:400;font-size:calc(17px * var(--sns-escala-fonte,1));line-height:1;flex:none;
   transform:translateY(-1px)}
 @media (prefers-reduced-motion:reduce){
   .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta,
@@ -6529,7 +5694,17 @@
 .chat-message [data-sns-aplicar-efeito-poder]:focus-visible,
 .chat-message [data-sns-aplicar-dano]:focus-visible,
 .chat-message [data-sns-desfazer-dano]:focus-visible,
-.chat-message [data-sns-desfazer-uso]:focus-visible {
+.chat-message [data-sns-desfazer-uso]:focus-visible,
+.chat-message [data-sns-desfazer-dispensa]:focus-visible,
+.chat-message [data-sns-desfazer-economia]:focus-visible,
+.chat-message [data-sns-dispensar-clones]:focus-visible,
+.chat-message [data-sns-dispensar-invocacao]:focus-visible,
+.chat-message [data-sns-duro-de-matar]:focus-visible,
+.chat-message [data-sns-kai-genjutsu]:focus-visible,
+.chat-message [data-sns-notar-genjutsu]:focus-visible,
+.chat-message [data-sns-replica]:focus-visible,
+.chat-message [data-sns-rerolar-pericia-inata]:focus-visible,
+.chat-message [data-sns-retomar-grupo]:focus-visible {
   outline: 3px solid var(--sns-foco-escuro);
   outline-offset: 2px;
   box-shadow: 0 0 0 5px var(--sns-foco-claro);
@@ -6548,7 +5723,17 @@
 .chat-message [data-sns-aplicar-efeito-poder],
 .chat-message [data-sns-aplicar-dano],
 .chat-message [data-sns-desfazer-dano],
-.chat-message [data-sns-desfazer-uso] { min-height: 32px; }
+.chat-message [data-sns-desfazer-uso],
+.chat-message [data-sns-desfazer-dispensa],
+.chat-message [data-sns-desfazer-economia],
+.chat-message [data-sns-dispensar-clones],
+.chat-message [data-sns-dispensar-invocacao],
+.chat-message [data-sns-duro-de-matar],
+.chat-message [data-sns-kai-genjutsu],
+.chat-message [data-sns-notar-genjutsu],
+.chat-message [data-sns-replica],
+.chat-message [data-sns-rerolar-pericia-inata],
+.chat-message [data-sns-retomar-grupo] { min-height: 32px; }
 
 /* Alvos recolher/+-/Jogar-Editar >= 32px (sem crescer a faixa de
    48px: Jogar/Editar 32 cabe; janela baixa da ficha não piora). */
@@ -6568,7 +5753,7 @@
 .shinobi-no-sho.sheet .modo-alternar .modo-opcao { min-height: 32px; }
 /* Nome do item = botão real (teclado), sem cara de botão de caixa. */
 .shinobi-no-sho.sheet .window-content button.item-nome {
-  min-width: 0; min-height: 0; height: auto; flex: 0 1 auto;
+  height: auto; flex: 0 1 auto;
   padding: 2px 0; background: transparent; background-color: transparent;
   border: 0; box-shadow: none; color: inherit; font: inherit;
   font-weight: inherit; text-align: left; cursor: pointer;
@@ -6576,18 +5761,10 @@
 
 /* Pista de rolagem da carta: scrollbar só no hover/focus-within
    (fade da base acima indica que há mais conteúdo). */
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:hover,
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:focus-within {
-  scrollbar-color: #a31f14 transparent;
-}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:hover::-webkit-scrollbar-thumb,
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:focus-within::-webkit-scrollbar-thumb {
-  background: #a31f14;
-}
 
 /* HUD estreito: sem zoom que encolhe a fonte — fichário ocupa a
    largura real e as 7 placas refluem 4+3, nome inteiro. */
-@container (max-width: 760px) {
+@container (max-width: 879px) {
   .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario {
     width: 100%; zoom: 1;
   }
@@ -6613,20 +5790,46 @@
   }
 }
 
-/* Contraste reforçado a pedido do sistema operacional. */
+@container (max-width: 520px) {
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba {
+    flex: 1 1 calc(33.333% - 5px);
+  }
+}
+
+/* Onda 57 — placas <=440: 3 por linha cortava "Equipamentos" e a
+   última esticava sozinha. Grade de 2 colunas iguais (7 placas =
+   2+2+2+1 na mesma largura), nome inteiro numa linha. */
+@container (max-width: 440px) {
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    padding: 8px 30px 8px 44px;
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba {
+    flex: none; width: auto; min-width: 0;
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba .hud-carta-nome {
+    white-space: nowrap; overflow: visible; overflow-wrap: normal;
+  }
+}
+
+/* Contraste reforçado a pedido do sistema operacional; a escolha
+   explícita "padrao" do jogador vence o SO (guard igual ao de
+   movimento "completo"). */
 @media (prefers-contrast: more) {
-  .shinobi-no-sho.sheet, .shinobi-no-sho.combat-hud {
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.sheet,
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.combat-hud {
     --ficha-mudo: #1a1a1a; --hud-mudo: #1a1a1a;
   }
-  .shinobi-no-sho.sheet .window-content :focus-visible,
-  .shinobi-no-sho.combat-hud .window-content :focus-visible,
-  .chat-message .sns-cartao-acao button:focus-visible {
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.sheet .window-content :focus-visible,
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.combat-hud .window-content :focus-visible,
+  html:not([data-sns-contraste="padrao"]) .chat-message .sns-cartao-acao button:focus-visible {
     outline-width: 4px;
   }
-  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.vit strong { color: #0d4d0d; }
-  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.chakra strong { color: #083a75; }
-  .shinobi-no-sho.sheet .sheet-titulo-nome,
-  .shinobi-no-sho.sheet h2 { text-shadow: none; }
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.vit strong { color: #0d4d0d; }
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.chakra strong { color: #083a75; }
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.sheet .sheet-titulo-nome,
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.sheet h2 { text-shadow: none; }
 }
 
 /* Cores forçadas (Windows HC): estrutura por borda/Highlight,
@@ -6644,10 +5847,16 @@
     background: Canvas; color: CanvasText; border: 1px solid ButtonText;
   }
   .shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"],
+  .shinobi-no-sho.sheet .interruptor-opcao.ativa,
+  .shinobi-no-sho.combat-hud .hud-atributo-chip.on,
+  .shinobi-no-sho.sheet.item .aptidao-modo-botao.ligada,
   .shinobi-no-sho.sheet .modo-alternar .modo-opcao.ativa,
   .shinobi-no-sho.combat-hud [aria-pressed="true"],
   .shinobi-no-sho.combat-hud [aria-expanded="true"].hud-fichario-aba {
     outline: 3px solid Highlight; outline-offset: -3px;
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible {
+    outline: 3px solid Highlight; outline-offset: -3px; filter: none;
   }
   .chat-message .sns-cartao-acao { border-left: 3px solid ButtonText; }
   .shinobi-no-sho.sheet .window-content :focus-visible,
@@ -6660,7 +5869,9 @@
 /* v3.17.0 — Leitura do jogador (client): fonte/densidade/contraste/
  * movimento. Padrão de contraste/movimento = SO (media queries);
  * escolha explícita sobrescreve. Sem tema/abas de HUD. */
+html[data-sns-fonte="112"] { --sns-escala-fonte: 1.12; }
 html[data-sns-fonte="112"] .shinobi-no-sho { font-size: 15.68px; }
+html[data-sns-fonte="125"] { --sns-escala-fonte: 1.25; }
 html[data-sns-fonte="125"] .shinobi-no-sho { font-size: 17.5px; }
 html[data-sns-densidade="compacta"] .shinobi-no-sho.sheet .tab { padding: 4px 8px; }
 html[data-sns-densidade="confortavel"] .shinobi-no-sho.sheet .tab { padding: 16px 20px; line-height: 1.6; }
@@ -6692,6 +5903,10 @@ html[data-sns-movimento="reduzido"] .shinobi-no-sho *::after {
 .shinobi-no-sho.sheet .selo-estudante { margin: 2px 0; }
 .picker-compendio .picker-lista { max-height: 50vh; overflow: auto; display: grid; gap: 2px; }
 .picker-compendio .picker-linha[hidden] { display: none; }
+.picker-compendio .picker-linha { min-height: 32px; display: flex; align-items: center; gap: 8px; padding: 4px 8px; cursor: pointer; min-width: 0; overflow-wrap: anywhere; }
+/* Onda 96 — picker tem 468 linhas no DOM: fora da tela não
+   renderiza (35px = 43px da linha − 8px de padding vertical). */
+.picker-compendio .picker-linha { content-visibility: auto; contain-intrinsic-size: auto 35px; }
 
 /* v3.21.0 (Onda 12) — Ficha dinâmica sem foto e sem repetir o
  * pergaminho: o selo de NC muda de estado com a Vitalidade (anel +
@@ -6722,7 +5937,7 @@ html[data-sns-movimento="reduzido"] .shinobi-no-sho *::after {
     transition: background-color 120ms ease, box-shadow 200ms ease,
       transform 120ms ease;
   }
-  .shinobi-no-sho.sheet .window-content button:active { transform: translateY(1px); }
+  .shinobi-no-sho.sheet .window-content button:active:not(:disabled):not([aria-disabled="true"]) { transform: translateY(1px); }
   .shinobi-no-sho.sheet [data-estado-selo="critico"].carimbo-nc {
     animation: sns-selo-pulso 1.6s ease-in-out infinite;
   }
@@ -6802,6 +6017,15 @@ html[data-sns-densidade="confortavel"] .chat-message .sns-cartao-acao button { p
   }
 }
 html[data-sns-movimento="reduzido"] .shinobi-no-sho.combat-hud .hud-carta { animation: none !important; }
+/* Onda 44 — escolha explícita "completo" vence o SO reduzido
+ * (as regras-base vivem em prefers-reduced-motion: no-preference). */
+html[data-sns-movimento="completo"] .shinobi-no-sho.combat-hud .hud-carta { animation: sns-carta-entra 160ms ease-out; }
+html[data-sns-movimento="completo"] .shinobi-no-sho.sheet .window-content button,
+html[data-sns-movimento="completo"] .shinobi-no-sho.sheet .sheet-tabs button,
+html[data-sns-movimento="completo"] .shinobi-no-sho.sheet .carimbo-nc {
+  transition: background-color 120ms ease, box-shadow 200ms ease, transform 120ms ease;
+}
+html[data-sns-movimento="completo"] .chat-message .sns-selo-resolucao { transition: background-color 140ms ease, color 140ms ease; }
 @media (forced-colors: active) {
   .shinobi-no-sho.combat-hud .hud-carta:focus-within,
   .shinobi-no-sho.sheet .window-content section:focus-within {
@@ -6943,7 +6167,6 @@ html[data-sns-movimento="reduzido"] .shinobi-no-sho.combat-hud .hud-carta { anim
 /* v3.32.0 (Onda 23) — acoes/recursos/aptidoes/modos/poderes no HUD
    estreito: linhas quebram sem cortar nome; title no aria-label.
    Fichário intacto, sem foto nova. */
-.shinobi-no-sho.combat-hud .hud-acoes .hud-basicas,
 .shinobi-no-sho.combat-hud .hud-recursos .item,
 .shinobi-no-sho.combat-hud .hud-aptidoes .item,
 .shinobi-no-sho.combat-hud .hud-modos .item {
@@ -6953,7 +6176,6 @@ html[data-sns-movimento="reduzido"] .shinobi-no-sho.combat-hud .hud-carta { anim
   gap: 0.25rem 0.5rem;
   min-width: 0;
 }
-.shinobi-no-sho.combat-hud .hud-acoes button,
 .shinobi-no-sho.combat-hud .hud-recursos button,
 .shinobi-no-sho.combat-hud .hud-aptidoes button,
 .shinobi-no-sho.combat-hud .hud-modos button {
@@ -7091,11 +6313,6 @@ html[data-sns-movimento="reduzido"] .shinobi-no-sho.combat-hud .hud-carta { anim
 
 /* v3.46.0 (Onda 37) — nome do personagem no HUD: nome longo quebra
    sem cortar no estreito. Fichario intacto, sem foto nova. */
-.shinobi-no-sho .hud-nome {
-  overflow-wrap: anywhere;
-  min-width: 0;
-  max-width: 100%;
-}
 
 /* v3.47.0 (Onda 38) — chips de combate da ficha: nome/valor longos
    quebram sem cortar no estreito. Fichario intacto, sem foto nova. */
@@ -7184,15 +6401,6 @@ html[data-sns-movimento="reduzido"] .shinobi-no-sho.combat-hud .hud-carta { anim
    nome do recurso da ficha: texto longo quebra sem cortar no
    estreito (nowrap+ellipsis cortava). Fichário intacto (abas
    Nome +/Nome − não são estas), sem foto nova. */
-.shinobi-no-sho.sheet .header-subtitulo,
-.shinobi-no-sho.sheet .recurso-nome {
-  white-space: normal;
-  text-overflow: clip;
-  overflow-wrap: anywhere;
-  min-width: 0;
-  max-width: 100%;
-  height: auto;
-}
 
 /* v3.55.0 (Onda 46) — sub-abas genéricas e subtítulo do HUD: texto
    longo quebra sem cortar no estreito (nowrap+ellipsis+altura fixa
@@ -7251,15 +6459,6 @@ html[data-sns-movimento="reduzido"] .shinobi-no-sho.combat-hud .hud-carta { anim
    texto longo quebra sem cortar no estreito (nowrap+ellipsis/
    flex:none cortava). Abas do fichário intactas (Nome +/Nome −
    não são estas), sem foto nova. */
-.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-chip-info,
-.shinobi-no-sho.combat-hud .hud-custo {
-  white-space: normal;
-  text-overflow: clip;
-  overflow-wrap: anywhere;
-  min-width: 0;
-  max-width: 100%;
-  height: auto;
-}
 
 /* v3.60.0 (Onda 51) — caixa Equipada da lista de equipamentos e
    interruptor de imagem da ficha: texto longo quebra sem cortar no
@@ -7334,7 +6533,7 @@ html[data-sns-movimento="reduzido"] .shinobi-no-sho.combat-hud .hud-carta { anim
    do chat: texto longo quebra sem cortar no estreito (nowrap
    cortava). Abas do fichário intactas (Nome +/Nome − não são
    estas), sem foto nova. */
-.shinobi-no-sho.combat-hud .hud-previa-linhas dt,
+.hud-previa-linhas dt,
 .chat-message .sns-modificador-rotulo {
   white-space: normal;
   text-overflow: clip;
@@ -7496,4 +6695,507 @@ html[data-sns-movimento="reduzido"] .shinobi-no-sho.combat-hud .hud-carta { anim
   max-width: 100%;
   height: auto;
   flex: 0 1 auto;
+}
+
+/* v3.76.2 — revisão com as 8 skills: alvo mínimo na Principal
+   (a cascata antiga anulava o mínimo), números estáveis e foco
+   do fichário visível em forced-colors. */
+.shinobi-no-sho.sheet .principal button,
+.shinobi-no-sho.sheet .principal input[type="number"] { min-height: 24px; }
+/* Onda 57 — total focável (tooltip) também é alvo: 19px -> 24px. */
+.shinobi-no-sho.sheet .principal .pericia-total { min-height: 24px; height: 24px; }
+.shinobi-no-sho input[type="number"],
+.shinobi-no-sho .recurso-valores,
+.shinobi-no-sho .pericia-total { font-variant-numeric: tabular-nums; }
+@media (forced-colors: active) {
+  .shinobi-no-sho .hud-fichario [role="tab"]:focus-visible {
+    outline: 3px solid Highlight; outline-offset: -3px; filter: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho [aria-pressed], html:not([data-sns-movimento="completo"]) .shinobi-no-sho [aria-expanded],
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho [aria-selected] { transition: none; }
+}
+
+/* Raiz do fichário: largura é do setPosition do núcleo. */
+.shinobi-no-sho.combat-hud.hud-fichario { width: auto; }
+
+/* Caça a erros onda 34 — auditoria CSS/a11y: janela estreita/baixa,
+   chat por escopo, forced-colors residual, contraste e alvos. */
+/* Janela baixa: corpo com piso; excedente rola em vez de cortar. */
+.shinobi-no-sho.sheet .window-content { overflow-y: auto; }
+.shinobi-no-sho.sheet .sheet-body { min-height: 120px; }
+/* Faixa de título estreita: sem compensação, nome menor, sem subtítulo. */
+@container (max-width: 560px) {
+  .shinobi-no-sho.sheet .sheet-titulo-nome { margin-left: 0; font-size: 1.1rem; letter-spacing: 0.06em; }
+  .shinobi-no-sho.sheet .sheet-titulo-nome::after { content: none; }
+  .shinobi-no-sho.sheet .modo-alternar .modo-opcao { min-width: 0; padding: 4px 8px; }
+}
+/* Chat: foco/alvo de todo controle do cartão, sem enumerar data-sns-*. */
+.chat-message .sns-cartao-acao :is(button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--sns-foco-escuro); outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--sns-foco-claro);
+}
+.chat-message .sns-cartao-acao :is(button, input, select) { min-height: 32px; }
+.chat-message .sns-cartao-acao label:has(> input[type="checkbox"]) {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+}
+.chat-message .sns-cartao-acao { overflow-wrap: anywhere; }
+/* Selo herda a cor do tema do chat (borda+texto já distinguem). */
+.chat-message .sns-selo-resolucao[data-resultado] { color: inherit; }
+/* Próximo desbloqueio é informação: cor muda, não opacity da linha. */
+.shinobi-no-sho.sheet.item .item-linha-efeito.esmaecido { opacity: 1; color: var(--ficha-mudo); }
+/* Alvos fora da Principal: piso 32px (chip EXP/Dureza 24px no controle). */
+.shinobi-no-sho.sheet .window-content .combate-chip-exp .exp-evoluir,
+.shinobi-no-sho.sheet .combate-chip-dureza .dureza-manual { min-height: 24px; height: 24px; }
+.shinobi-no-sho.sheet .window-content button.item-nome { min-height: 32px; }
+.shinobi-no-sho.sheet summary { padding: 6px 0; min-height: 32px; box-sizing: border-box; }
+.shinobi-no-sho.sheet .window-content .cla-opcao { min-height: 32px; }
+/* Movimento reduzido manual alcança o selo do chat. */
+html[data-sns-movimento="reduzido"] .chat-message .sns-selo-resolucao {
+  animation: none !important; transition: none !important;
+}
+/* Prévia do HUD não vaza da viewport nem mostra scroll fantasma:
+   pointer-events none torna a barra inutilizável (onda 57). */
+.hud-previa-acao {
+  max-height: calc(100vh - 16px); overflow-y: auto;
+  overscroll-behavior: contain;
+}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo {
+  scroll-padding-bottom: 20px;
+}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:hover,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:focus-within {
+  scrollbar-color: rgba(58, 31, 16, 0.55) transparent;
+}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:hover::-webkit-scrollbar-thumb,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:focus-within::-webkit-scrollbar-thumb {
+  background: rgba(58, 31, 16, 0.55);
+}
+@media (forced-colors: active) {
+  .shinobi-no-sho .recurso-barra { border: 1px solid ButtonText; }
+  .shinobi-no-sho .recurso-preenchimento { background: Highlight; }
+  .shinobi-no-sho.sheet [aria-pressed="true"],
+  .shinobi-no-sho.sheet.item .arma-equipada.ligada,
+  .shinobi-no-sho.sheet .window-content .cla-opcao.destacada,
+  .shinobi-no-sho.sheet .window-content .cla-opcao[aria-selected="true"] {
+    outline: 3px solid Highlight; outline-offset: -3px;
+  }
+  .chat-message .sns-cartao-acao :is(button, input, select, textarea) {
+    border: 1px solid ButtonText;
+  }
+}
+
+/* Caça a erros onda 38 — diálogos do sistema no mesmo escopo de
+   leitura/foco/alvo/forced-colors da ficha e do chat. */
+.shinobi-dialogo { max-height: 70vh; overflow: auto; }
+.shinobi-dialogo :is(button, input, select, textarea):focus-visible {
+  outline: 3px solid var(--sns-foco-escuro); outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--sns-foco-claro);
+}
+.shinobi-dialogo :is(button, input, select) { min-height: 32px; }
+.shinobi-dialogo label:has(> input[type="checkbox"]) {
+  display: flex; align-items: center; gap: 6px; min-height: 32px;
+}
+.shinobi-dialogo .poder-efeito-vaga {
+  display: flex; align-items: center; gap: 6px; min-height: 32px;
+}
+html[data-sns-fonte="112"] .shinobi-dialogo { font-size: 15.68px; }
+html[data-sns-fonte="125"] .shinobi-dialogo { font-size: 17.5px; }
+@media (forced-colors: active) {
+  .shinobi-dialogo :is(button, input, select, textarea) {
+    border: 1px solid ButtonText;
+  }
+  .shinobi-dialogo :focus-visible {
+    outline: 3px solid Highlight; box-shadow: none;
+  }
+}
+
+/* Caça a erros — CSS/a11y: rótulo de checkbox do HUD no alvo de
+   32px (ficha/chat/diálogo já tinham), foco sem encostar na borda
+   ao rolar item/diálogo e forced-colors do checkbox próprio e dos
+   selos/badges (fundo forçado apagava marca e contorno). */
+.shinobi-no-sho.combat-hud label:has(> input[type="checkbox"]) {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+}
+.shinobi-no-sho.sheet.item { scroll-padding-block: 12px; }
+.shinobi-no-sho.sheet.item .window-content { scroll-padding-block: 96px 12px; }
+.shinobi-dialogo { scroll-padding-block: 12px; }
+@media (forced-colors: active) {
+  .shinobi-no-sho.sheet .window-content input[type="checkbox"],
+  .shinobi-no-sho.sheet input[type="checkbox"],
+  .shinobi-no-sho.combat-hud input[type="checkbox"] {
+    background: Canvas; border: 1px solid ButtonText;
+  }
+  .shinobi-no-sho.sheet .window-content input[type="checkbox"]:checked::before,
+  .shinobi-no-sho.combat-hud input[type="checkbox"]:checked::before { background: Highlight; }
+  .shinobi-no-sho.sheet .window-content input[type="checkbox"]:disabled,
+  .shinobi-no-sho.combat-hud input[type="checkbox"]:disabled { border-color: GrayText; }
+  .shinobi-no-sho.sheet .window-content input[type="checkbox"]:disabled:checked::before,
+  .shinobi-no-sho.combat-hud input[type="checkbox"]:disabled:checked::before { background: GrayText; }
+  .shinobi-no-sho.sheet.item .arma-selo,
+  .shinobi-no-sho.sheet.item .aptidao-selo,
+  .shinobi-no-sho.sheet.item .poder-selo,
+  .shinobi-no-sho.sheet.item .aptidao-chip,
+  .shinobi-no-sho.sheet.item .poder-chip,
+  .shinobi-no-sho.sheet .combate-chip,
+  .shinobi-no-sho.combat-hud .hud-custo,
+  .shinobi-no-sho.combat-hud .hud-condicao-acumulos,
+  .shinobi-no-sho.combat-hud .hud-condicao-turnos {
+    border: 1px solid ButtonText;
+  }
+  /* Variante do selo (manobra/modo/modelo) não é só cor. */
+  .shinobi-no-sho.sheet.item .arma-selo-manobra,
+  .shinobi-no-sho.sheet.item .aptidao-selo-modo,
+  .shinobi-no-sho.sheet.item .poder-selo-modelo {
+    outline: 2px solid Highlight; outline-offset: -2px;
+  }
+}
+
+/* Onda 49: select longo não estoura carta/diálogo (seta visível). */
+.shinobi-no-sho.combat-hud select, .shinobi-dialogo select { max-width: 100%; min-width: 0; }
+
+/* Onda 60: fonte de leitura escala fichário/microtexto via
+   calc(base * var(--sns-escala-fonte,1)) nas declarações; a 112/125%
+   a barra recupera respiro (rolo/seta/gaps) p/ "Equipamentos +"
+   caber inteiro na placa — nome nunca quebra nem some. */
+html[data-sns-fonte="112"] .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas,
+html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas {
+  gap: 2px; padding: 0 44px 0 86px;
+}
+html[data-sns-fonte="112"] .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba,
+html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba {
+  padding: 0 1px; gap: 2px; letter-spacing: -0.01em; white-space: nowrap;
+}
+
+/* Caça a erros onda 66 — UI da Principal/HUD:
+   habilidade: nome longo quebra sem cortar (altura fixa 19px da
+   linha/botão cortava a 2ª linha no estreito);
+   piso alvo 24: a regra antiga (.principal button, 3 classes)
+   perdia p/ .principal .botao-rolar/.mini input (4 classes) e o
+   alvo real era 19/18px — especificidade com .window-content;
+   microtexto: mini/marca/cabeçalho da tabela com piso 0.75rem
+   escalando com a fonte de leitura (era 0.5–0.65rem, ~8–10px);
+   aria-disabled com motivo: mesmo visual do disabled. */
+.shinobi-no-sho.sheet .window-content .principal .habilidade,
+.shinobi-no-sho.sheet .window-content .principal .pericia,
+.shinobi-no-sho.sheet .window-content .principal .social {
+  height: auto; min-height: 24px; flex-wrap: wrap;
+}
+.shinobi-no-sho.sheet .window-content .principal .botao-rolar,
+.shinobi-no-sho.sheet .window-content .principal .social button {
+  height: auto; min-height: 24px;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.shinobi-no-sho.sheet .window-content .principal button,
+.shinobi-no-sho.sheet .window-content .principal input[type="number"],
+.shinobi-no-sho.sheet .window-content .principal .mini input[type="number"],
+.shinobi-no-sho.sheet .window-content .principal .social input[type="number"],
+.shinobi-no-sho.sheet .window-content .principal .atributos-tabela input[type="number"] {
+  min-height: 24px; height: auto;
+}
+.shinobi-no-sho.sheet .window-content .principal .mini,
+.shinobi-no-sho.sheet .window-content .principal .mini-rotulo {
+  height: auto; min-height: 24px;
+  font-size: max(0.75rem, calc(0.75rem * var(--sns-escala-fonte, 1)));
+  white-space: normal; overflow-wrap: anywhere;
+}
+.shinobi-no-sho.sheet .window-content .principal .marca-aptidao {
+  font-size: max(0.75rem, calc(0.75rem * var(--sns-escala-fonte, 1)));
+  white-space: normal; display: inline-block; margin-left: 2px;
+}
+.shinobi-no-sho.sheet .window-content .principal .atributos-tabela thead th {
+  font-size: max(0.75rem, calc(0.75rem * var(--sns-escala-fonte, 1)));
+}
+.shinobi-no-sho .window-content button[aria-disabled="true"] {
+  opacity: 0.72; cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  .shinobi-no-sho .window-content button[aria-disabled="true"] {
+    color: GrayText; border-color: GrayText; opacity: 1;
+  }
+}
+
+/* Onda 76 — selo de custo do HUD: piso de 12px (era 10px×escala,
+   ilegível no estreito); escala maior continua ampliando. */
+.shinobi-no-sho.combat-hud .hud-custo {
+  font-size: max(12px, calc(12px * var(--sns-escala-fonte, 1)));
+}
+
+/* Onda 85 — ficha a11y: alvos 32px (inputs/select da ficha,
+   interruptor retrato/token, modo Jogar/Editar, recolher seção),
+   forced-colors da ficha e tokens mortos documentados.
+   Tokens --hud-verde-claro/--hud-azul-claro/--hud-marrom/
+   --hud-tile-altura estão definidos sem uso no CSS do HUD —
+   documentados aqui, NÃO deletados nesta onda (escopo ficha;
+   --hud-tile-altura ainda é citado por teste antigo do HUD). */
+.shinobi-no-sho.sheet .window-content :is(input, select):not([type="checkbox"]):not([type="hidden"]) {
+  min-height: 32px; box-sizing: border-box;
+}
+.shinobi-no-sho.sheet .window-content label:has(> input[type="checkbox"]) {
+  display: inline-flex; align-items: center; gap: 6px; min-height: 32px;
+}
+.shinobi-no-sho.sheet .window-content .imagens-ator .interruptor-imagem {
+  min-height: 32px;
+}
+.shinobi-no-sho.sheet .modo-alternar .modo-opcao {
+  min-width: 32px; /* min-height 32px já valia; seção recolher idem */
+}
+@media (forced-colors: active) {
+  .shinobi-no-sho.sheet .window-content :is(input, select, textarea) {
+    border: 1px solid ButtonText;
+  }
+  .shinobi-no-sho.sheet .window-content :is(input, select, textarea):disabled,
+  .shinobi-no-sho.sheet .window-content button:disabled {
+    color: GrayText; border-color: GrayText;
+  }
+  .shinobi-no-sho.sheet .window-content [tabindex]:focus-visible {
+    outline: 3px solid Highlight; outline-offset: 2px; box-shadow: none;
+  }
+  .shinobi-no-sho.sheet .lista-secao-cabecalho,
+  .shinobi-no-sho.sheet .window-content .secao-alternar,
+  .shinobi-no-sho.sheet .aviso {
+    border: 1px solid ButtonText;
+  }
+}
+
+/* Onda 90 — chat/diálogo: nome longo quebra dentro do botão
+   (vítima/ação comprida estourava a largura do chat estreito),
+   ajuste de dano do mestre com alvo e largura estáveis, e
+   rótulo de efeito conhecido longo quebra sem empurrar o
+   checkbox p/ fora do diálogo estreito. */
+.chat-message .sns-cartao-acao button,
+.chat-message [data-sns-defesa], .chat-message [data-sns-defesa-aliado],
+.chat-message [data-sns-aplicar-dano],
+.chat-message [data-sns-retomar-grupo] {
+  max-width: 100%;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+.chat-message [data-sns-ajuste-dano] { min-height: 32px; width: 5em; max-width: 100%; box-sizing: border-box; }
+.shinobi-dialogo .poder-efeitos-conhecidos .poder-efeito-vaga {
+  overflow-wrap: anywhere;
+}
+.shinobi-dialogo .poder-efeitos-conhecidos .poder-efeito-vaga input[type="checkbox"] {
+  flex: 0 0 auto;
+}
+
+/* Onda 93 — ficha/item-sheet: nome longo quebra sem cortar nem
+   empurrar controles (botão de nome da lista, linha de efeito,
+   título/subtítulo do item, linha do picker); clã sem resultado
+   tem estado vazio legível; campo travado fora do Editar lê como
+   leitura, não como edição quebrada. */
+.shinobi-no-sho.sheet .window-content button.item-nome,
+.shinobi-no-sho.sheet .item-linha-nome,
+.shinobi-no-sho.sheet .item-linha-detalhe,
+.shinobi-no-sho.sheet.item .item-titulo,
+.shinobi-no-sho.sheet.item .item-subtitulo,
+.picker-compendio .picker-linha small {
+  min-width: 0; max-width: 100%;
+  white-space: normal; overflow-wrap: anywhere;
+}
+.shinobi-no-sho.sheet .window-content .cla-vazia {
+  display: block; padding: 6px 8px; font-style: italic;
+}
+.shinobi-no-sho.sheet .window-content .cla-vazia[hidden] { display: none; }
+.shinobi-no-sho.sheet.item .item-grade :is(input, select):disabled {
+  opacity: 0.72; cursor: not-allowed;
+}
+@media (forced-colors: active) {
+  .shinobi-no-sho.sheet.item .item-grade :is(input, select):disabled {
+    color: GrayText; border-color: GrayText; opacity: 1;
+  }
+}
+
+/* Onda 102 — design/microdetalhes: hover não acende disabled
+   (guardas nos seletores acima); aqui números tabulares onde
+   mudam, cantos concêntricos, nome longo em 1 linha, retrato/
+   olho sem corte e diálogo estreito. Identidade aprovada
+   intacta (placas Nome +/Nome −, carta, raios dos painéis). */
+.shinobi-no-sho.sheet .item-custo,
+.shinobi-no-sho.sheet .atributo-precisao,
+.shinobi-no-sho.sheet .atributo-limite,
+.chat-message .sns-cartao-acao { font-variant-numeric: tabular-nums; }
+/* Concêntrico: raio interno = externo (14) − respiro (6 / 4). */
+/* Nome/subtítulo longos: 1 linha com reticências (title guarda
+   o inteiro); quebrar empurrava recursos p/ a rolagem. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario .hud-nome {
+  flex: 0 1 auto; min-width: 0;
+  white-space: nowrap; text-overflow: ellipsis;
+}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subtitulo {
+  flex: 1 1 auto; min-width: 0;
+  white-space: nowrap; text-overflow: ellipsis; overflow: hidden;
+}
+/* Retrato sai 14px à esquerda e ~14px acima da caixa do topo;
+   o overflow do corpo cortava o círculo. Margem negativa +
+   padding igual expandem a caixa de corte sem mover conteúdo
+   (carta já tem padding 18/22 p/ acomodar). */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo {
+  margin: -18px 0 0 -14px; padding: 18px 0 16px 14px;
+}
+/* Olho (66px) maior que a caixa de status (48px): o
+   overflow:hidden legado do chip cortava topo/base. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-oportunos { overflow: visible; }
+/* Diálogo estreito: nome longo quebra dentro do botão/linha. */
+.shinobi-dialogo :is(button, li) {
+  max-width: 100%; white-space: normal; overflow-wrap: anywhere;
+}
+
+/* Onda 114 — a11y profunda: headings de item no nível certo sem
+   mudar o visual aprovado (Propriedades h2 com cara do antigo h3,
+   slots h3 com cara do antigo h4, Mangekyou idem); picker com
+   linha selecionada/focada visível; placeholder com contraste;
+   selos de condição com piso de leitura. Sem nuvens, placas
+   Nome +/Nome − intactas. */
+.shinobi-no-sho.sheet.item h2.arma-selos-titulo,
+.shinobi-no-sho.sheet.item h2.aptidao-selos-titulo,
+.shinobi-no-sho.sheet.item h2.poder-selos-titulo {
+  font-family: inherit; background: none; box-shadow: none;
+  border-bottom: 3px double var(--perg-marrom-claro);
+  padding: 0 0 2px; text-align: left;
+}
+.shinobi-no-sho.sheet.item h3.poder-grupo-titulo {
+  color: var(--perg-marrom); font-size: 0.9rem;
+  border-bottom: 0; padding-bottom: 0; letter-spacing: normal;
+}
+.shinobi-no-sho.sheet.item h2.mangekyou-titulo {
+  font-family: inherit; font-weight: 700; font-size: 1rem;
+  letter-spacing: 0.06em; color: var(--perg-vermelho);
+  background: none; box-shadow: none; text-shadow: none;
+  border-bottom: 3px double var(--perg-marrom-claro);
+  padding: 0 0 2px; margin: 14px 0 6px; text-align: left;
+}
+.picker-compendio .picker-linha:has(> input:checked) {
+  background: rgba(179, 58, 38, 0.14);
+  box-shadow: inset 3px 0 0 #b33a26;
+}
+.picker-compendio .picker-linha:focus-within {
+  outline: 3px solid var(--sns-foco-escuro); outline-offset: -3px;
+}
+.shinobi-no-sho.sheet .window-content input::placeholder,
+.shinobi-no-sho.sheet .window-content textarea::placeholder,
+.shinobi-no-sho.combat-hud input::placeholder,
+.shinobi-dialogo input::placeholder,
+.shinobi-dialogo textarea::placeholder { color: #5a3a1e; opacity: 1; }
+@media (forced-colors: active) {
+  .picker-compendio .picker-linha:has(> input:checked) {
+    outline: 3px solid Highlight; outline-offset: -3px; box-shadow: none;
+  }
+  .picker-compendio .picker-linha:focus-within {
+    outline: 3px solid Highlight; outline-offset: -3px;
+  }
+}
+
+/* Onda 117 — design/responsivo: colapso da Principal e da
+   identidade redeclarado DEPOIS das regras base (as @container
+   originais, linhas ~940/2497, perdiam a cascata para a base
+   de mesma especificidade e nunca colapsavam: 3 colunas de
+   ~90px e identidade em 7 colunas sobrepondo em 320px);
+   select longo contido na ficha (onda 49 só HUD/diálogo);
+   tile do fichário cresce com nome longo sem cortar custo;
+   recurso estreito quebra de linha; tabela Bijuu contida;
+   estado vazio legível. Sem redesenho: mesmos breakpoints,
+   valores e identidade pergaminho aprovada. */
+@container (max-width: 820px) {
+  .shinobi-no-sho.sheet .principal-colunas {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+  .shinobi-no-sho.sheet .principal-coluna:last-child { grid-column: span 2; }
+  .shinobi-no-sho.sheet .sheet-header .identidade {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+@container (max-width: 560px) {
+  .shinobi-no-sho.sheet .principal-colunas {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .shinobi-no-sho.sheet .principal-coluna:last-child { grid-column: auto; }
+}
+@container (max-width: 520px) {
+  .shinobi-no-sho.sheet .sheet-header .identidade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.shinobi-no-sho.sheet select { max-width: 100%; min-width: 0; }
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-basicas > button,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade button {
+  height: auto; min-height: 38px; max-height: none;
+  display: block; -webkit-line-clamp: none;
+}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-basicas,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade {
+  grid-auto-rows: auto;
+}
+/* Valor de leitura longo cresce em vez de vazar sobre a linha
+   seguinte (altura fixa de 28px com texto quebrando). */
+.shinobi-no-sho.sheet .sheet-header .identidade .campo-valor {
+  height: auto; min-height: 28px;
+}
+@container (max-width: 420px) {
+  .shinobi-no-sho.sheet .recurso { flex-wrap: wrap; }
+  .shinobi-no-sho.sheet .recurso-nome { flex: 0 1 auto; min-width: 0; }
+}
+.shinobi-no-sho.sheet .tabela-regras { max-width: 100%; }
+.shinobi-no-sho.sheet .tabela-regras :is(th, td) { overflow-wrap: anywhere; }
+.shinobi-no-sho.sheet .lista-vazia {
+  font-style: italic; color: var(--ficha-mudo);
+}
+
+/* Onda 135 — design/a11y 2: foco/alvo/nome longo/prévia.
+   Identidade intacta (placas Nome +/Nome −). */
+/* Halo de foco vence a sombra decorativa dos botões (a regra
+   de foco tinha especificidade menor que a do botão do
+   painel e o halo sumia); placa do fichário mantém o
+   drop-shadow duplo (clip-path cortaria o halo). */
+.shinobi-no-sho.sheet .window-content :focus-visible:not([data-carta-aba]),
+.shinobi-no-sho.combat-hud .window-content :focus-visible:not([data-carta-aba]),
+.shinobi-dialogo :focus-visible,
+.chat-message .sns-cartao-acao button:focus-visible {
+  box-shadow: 0 0 0 5px var(--sns-foco-claro) !important;
+}
+.shinobi-no-sho.sheet input[type="checkbox"]:focus-visible,
+.shinobi-no-sho.combat-hud input[type="checkbox"]:focus-visible {
+  outline-width: 3px;
+}
+@media (forced-colors: active) {
+  .shinobi-no-sho.sheet .window-content :focus-visible:not([data-carta-aba]),
+  .shinobi-no-sho.combat-hud .window-content :focus-visible:not([data-carta-aba]),
+  .shinobi-dialogo :focus-visible:not([data-carta-aba]),
+  .chat-message .sns-cartao-acao button:focus-visible:not([data-carta-aba]) {
+    box-shadow: none !important;
+  }
+}
+/* Identidade estreita: nome e subtítulo empilham e usam a
+   largura toda (lado a lado, cada um ficava com ~50px). */
+@container (max-width: 560px) {
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-identidade {
+    flex-direction: column; align-items: flex-start; gap: 0;
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario .hud-nome,
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subtitulo {
+    max-width: 100%;
+  }
+}
+
+/* Onda 151 — ficha: nome/texto longo sem palavra longa empurrando
+   controles nem estourando a janela estreita (custo da linha,
+   estado, aviso, opção de clã e subtítulo do cabeçalho quebram;
+   identidade/densidade aprovadas intactas). */
+.shinobi-no-sho.sheet .window-content .item-custo,
+.shinobi-no-sho.sheet .window-content .ficha-estado,
+.shinobi-no-sho.sheet .window-content .aviso,
+.shinobi-no-sho.sheet .window-content .cla-opcao,
+.shinobi-no-sho.sheet .window-content .header-subtitulo {
+  min-width: 0; max-width: 100%;
+  white-space: normal; overflow-wrap: anywhere;
+}
+
+/* Onda 177 — ficha: título de seção/grupo com nome longo (poder
+   renomeado, categoria, bijuu) quebra dentro do cabeçalho sem
+   empurrar o botão de recolher nem vazar da janela estreita. */
+.shinobi-no-sho.sheet .window-content .lista-secao-cabecalho > :is(h3, h4),
+.shinobi-no-sho.sheet .window-content .lista-grupo-titulo {
+  min-width: 0; max-width: 100%;
+  white-space: normal; overflow-wrap: anywhere;
 }

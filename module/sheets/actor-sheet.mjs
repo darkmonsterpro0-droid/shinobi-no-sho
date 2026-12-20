@@ -50,9 +50,10 @@
  * antes do bloco. Só apresentação: nenhuma mecânica, custo ou
  * permissão de documento muda — quem não é dono nem mestre nem vê
  * a alternância (fica em Jogar; a trava real de edição continua
- * sendo a do Foundry). Limite assumido da versão segura: arrastar
- * item do compêndio continua possível em Jogar (o drop é do
- * núcleo; bloquear exigiria interceptar o _onDrop — TODO).
+ * sendo a do Foundry). Onda 85: arrastar item em Jogar é
+ * bloqueado no _onDropItem (invariante Jogar = mesa, sem
+ * construção); picker de compêndio no topo de Poderes/Aptidões/
+ * Equipamentos, só-editar como o resto da construção.
  *
  * A ficha NÃO decide nada pelo jogador: os botões rolam testes e
  * debitam custos; escolher alvo, defesa e manobra é decisão de quem joga.
@@ -61,24 +62,24 @@
 
 import {
   ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS,
-  RANKS_JUTSU, ELEMENTOS, CLAS, HIJUTSUS, HIJUTSU_DETALHES,
+  RANKS_JUTSU, ELEMENTOS, CLAS, HIJUTSUS, HIJUTSU_DETALHES, TAMANHOS,
   CLA_DETALHES, LIVROS_FONTE,
   ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose,
   custoChakraKuchiyose, quantidadeMaximaKuchiyose, armaFogoPorId, ferramentaPorId, textoPreRequisitos,
   detalheAptidaoItem, checarPreRequisito, textoPreRequisito, poderComumPorId, efeitoComumPorId,
   MARIONETES_EXEMPLO, dispositivoKugutsuPorId, dispositivoKugutsuDoItem,
   RECURSOS_ESPECIAIS, limitePoderPericia,
-  EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome,
+  EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel,
   ACOES_SOCIAIS_YIN_YANG,
-  compendioDisponivel, patentePorNC, normalizarBusca, correspondeBusca,
+  compendioDisponivel, patentePorNC, normalizarBusca,
   escolhaAptidaoGenerica, resolverEscolhaAptidao, efeitoClaHijutsuVisivel, posseClaHijutsu, idAptidaoItem,
-  claIdPorNome, claIdDoAtor, avisoOrigemRestrita, claNomeDoAtor, idHijutsuItem, origemRestritaDoItem, poderIdConhecido, efeitoIdConhecido, basicoIdConhecido, hijutsuIdConhecido, idBasicoItem,
+  claIdPorNome, claIdDoAtor, avisoOrigemRestrita, claNomeDoAtor, idHijutsuItem, origemRestritaDoItem, poderIdConhecido, efeitoIdConhecido, basicoIdConhecido, hijutsuIdConhecido, idBasicoItem, APTIDOES_REPETIVEIS,
 } from "../config.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
-import { updatePositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
+import { updatePositionNaTela, renderizarJanelaNaTela, capturarFocoJanela, restaurarFocoJanela, tornarMotivoFocavel, ligarGuardaMotivo, envolverAcoesComTrava, descartarNumericosVazios } from "../janela.mjs";
 import { escaparHtmlChat, estadoSeloFicha } from "../config.mjs";
-import { resolverEscolhasRestrito, breakdownPassivas, breakdownRestritos, filtrarIndiceCompendio, CATALOGO_ITENS_SERVICOS_LB140, dadosCompraCatalogo } from "../automacao.mjs";
+import { resolverEscolhasRestrito, breakdownPassivas, breakdownRestritos, filtrarIndiceCompendio, CATALOGO_ITENS_SERVICOS_LB140, dadosCompraCatalogo, valorVendaTotal, recompensaMissao } from "../automacao.mjs"; // Onda 82: prévia economia/recompensa
 import { criarEscopoListeners } from "../registro.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
@@ -107,9 +108,48 @@ const ABAS_FICHA = Object.keys(ICONES_ABA);
  * "…". Sem texto, "" (sem tooltip). O texto vem do catálogo — nada é
  * inventado aqui.
  */
+/** Onda 151 — texto de campo forjado/importado não-string não
+ * derruba a ficha (.trim em número/objeto); só string conta. */
+const textoSeguro = (v) => typeof v === "string" ? v.trim() : "";
+
+/** Onda 219 — dispositivos importados/forjados não-array ou com
+ * entrada null/string derrubavam Kugutsu/submit/remover; a lista
+ * exibida (e o índice dela) é só de objetos. */
+const dispositivosSeguros = (ator) => {
+  const lista = ator?.system?.marionete?.dispositivos;
+  return Array.isArray(lista)
+    ? lista.filter((d) => d && typeof d === "object") : [];
+};
+
+/** Onda 168 — texto normalizado da linha de lista cacheado por nó
+ * (WeakMap: nó destacado não fica retido). A fonte é conferida a
+ * cada tecla: texto mutado no mesmo nó renormaliza, sem stale.
+ * Antes: 6 regex sobre o texto inteiro de cada linha por tecla
+ * (200 linhas ≈1,42 ms/tecla medido). */
+const _buscaLinhaCache = new WeakMap();
+function buscaLinhaNormalizada(linha) {
+  // Onda 219 — no Jogar o texto dos botões .so-editar (Editar/
+  // Remover escondidos por CSS) não casa na busca: "remover"
+  // achava a lista inteira sem botão visível. Clone sem eles,
+  // 1× por linha/modo (cache abaixo cobre as teclas seguintes).
+  const jogar = !!linha.closest?.(".modo-jogar");
+  const fonte = `${jogar ? "jogar" : "editar"}:${linha.dataset?.busca ?? linha.textContent ?? ""}`;
+  const cache = _buscaLinhaCache.get(linha);
+  if (cache?.fonte === fonte) return cache.norm;
+  let texto = linha.dataset?.busca ?? linha.textContent ?? "";
+  if (jogar && !linha.dataset?.busca && linha.cloneNode) {
+    const clone = linha.cloneNode(true);
+    for (const el of clone.querySelectorAll?.(".so-editar") ?? []) el.remove();
+    texto = clone.textContent ?? "";
+  }
+  const norm = normalizarBusca(texto);
+  _buscaLinhaCache.set(linha, { fonte, norm });
+  return norm;
+}
+
 function descricaoBreve(texto) {
   // v2.45.2 — tooltip sem citação de página (pedido do Ricardo).
-  const t = (texto ?? "").replace(/<[^>]*>/g, "")
+  const t = (typeof texto === "string" ? texto : "").replace(/<[^>]*>/g, "")
     .replace(/\s*\((?:LB|GAS|H1|H2) p\.[^)]*\)/g, "")
     .replace(/\b(?:LB|GAS|H1|H2) p\. [\d–\-, ]+/g, "")
     .replace(/\s+/g, " ").trim();
@@ -124,11 +164,43 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * idempotente por elemento+evento+chave; _onClose aborta tudo. */
   _ligar(elemento, evento, handler, opcoes) {
     this._escopoListeners ??= criarEscopoListeners();
-    return this._escopoListeners.ligar(elemento, evento, handler, opcoes);
+    // Onda 96 — lembra quem foi ligado p/ limpar a marca
+    // dataset.sns*Ligado no reinício sem varrer o DOM inteiro.
+    if (elemento?.dataset) (this._elementosMarcados ??= new Set()).add(elemento);
+    // Onda 87 — rejeição async avisa (padrão do HUD); antes o erro
+    // de listener da ficha sumia no console sem feedback.
+    return this._escopoListeners.ligar(elemento, evento, (ev) => {
+      try {
+        const r = handler(ev);
+        if (r?.catch) r.catch((erro) => {
+          console.error("Shinobi no Sho:", erro);
+          globalThis.ui?.notifications?.warn("Algo falhou ao executar a ação — confira o estado antes de clicar de novo.");
+        });
+      } catch (erro) {
+        console.error("Shinobi no Sho:", erro);
+        globalThis.ui?.notifications?.warn("Algo falhou ao executar a ação — confira o estado antes de clicar de novo.");
+      }
+    }, opcoes);
   }
   _fecharEscopoListeners() {
     this._escopoListeners?.abortar();
     this._escopoListeners = null;
+  }
+  /** Escopo por render: aborta handlers de nós substituídos (o
+   * AbortSignal reteria closures/DOM destacado até fechar) e limpa
+   * as marcas dos nós que sobreviveram para religar uma vez. */
+  _reiniciarEscopoListeners() {
+    this._fecharEscopoListeners();
+    // Onda 96 — só os elementos ligados (antes: querySelectorAll
+    // ("*") + Object.keys(dataset) em cada nó, a cada render,
+    // inclusive parcial de header). Marca nasce sempre junto do
+    // _ligar no mesmo elemento, então o conjunto cobre todas.
+    for (const el of [this.element, ...(this._elementosMarcados ?? [])]) {
+      if (!el?.dataset) continue;
+      for (const chave of Object.keys(el.dataset))
+        if (/^sns.*Ligad[ao]$/.test(chave)) delete el.dataset[chave];
+    }
+    this._elementosMarcados = null;
   }
 
   static DEFAULT_OPTIONS = {
@@ -154,7 +226,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       rollHabilidade: ShinobiSheet.#onRollHabilidade,
       rollSocial: ShinobiSheet.#onRollSocial,
       usarItem: ShinobiSheet.#onUsarItem,
-      usarEfeitoClaHijutsu: ShinobiSheet.#onUsarEfeitoClaHijutsu,
       alternarMetaControle: ShinobiSheet.#onAlternarMetaControle, // v3.15.0
       alternarSentido: ShinobiSheet.#onAlternarSentido, // v3.20.0
       // v2.41.0 (bloco 1) — abre a ficha do efeito escolhido de
@@ -261,6 +332,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * vez e a ficha lembra enquanto a sessão durar.
    */
   static _modoPorAtor = new Map();
+  static _seqJanelaFicha = 0;
 
   /** Só dono ou mestre alterna para Editar (apresentação; a trava
    * real de escrita é a permissão do documento no Foundry). */
@@ -268,9 +340,18 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     return !!(game.user?.isGM || this.actor?.isOwner !== false);
   }
 
+  /** Onda 108 — construção só no Editar também no handler (o
+   * .so-editar esconde no Jogar, mas dispatch/macro não passa pelo
+   * CSS; picker e drop já barravam, o resto não). */
+  _exigeEditar() {
+    if (this._modo() === "editar") return true;
+    ui.notifications?.warn("Modo Jogar: alterne para Editar para alterar a construção da ficha.");
+    return false;
+  }
+
   _modo() {
     if (!this._podeEditarModo()) return "jogar";
-    return ShinobiSheet._modoPorAtor.get(this.actor?.id ?? this.actor?.name ?? "?") ?? "jogar";
+    return ShinobiSheet._modoPorAtor.get(this.actor?.uuid ?? this.actor?.id ?? "?") ?? "jogar";
   }
 
   /** v2.44.2 — Clamp de posição no ponto oficial do ApplicationV2
@@ -286,6 +367,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * atrás ou minimizada vem para a frente depois do await;
    * assinatura completa repassada (ver janela.mjs). */
   async render(options, _options) {
+    capturarFocoJanela(this);
     return renderizarJanelaNaTela(this, super.render, options, _options);
   }
 
@@ -309,16 +391,31 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const modo = target?.dataset?.modo;
     if ((modo !== "jogar" && modo !== "editar") || !this._podeEditarModo()) return;
     if (this._modo() === modo) return;
-    ShinobiSheet._modoPorAtor.set(this.actor?.id ?? this.actor?.name ?? "?", modo);
+    ShinobiSheet._modoPorAtor.set(this.actor?.uuid ?? this.actor?.id ?? "?", modo);
     this.atualizarAposDocumento();
   }
 
   _estadoLista(aba) {
-    const chave = `${this.actor?.id ?? this.actor?.name ?? "?"}:${aba}`;
+    const chave = `${this.actor?.uuid ?? this.actor?.id ?? "?"}:${aba}`;
     if (!ShinobiSheet._estadoListas.has(chave)) {
       ShinobiSheet._estadoListas.set(chave, { termo: "", recolhidas: new Set() });
     }
     return ShinobiSheet._estadoListas.get(chave);
+  }
+
+  /** Onda 112 — memória da sessão (listas/modo) do ator apagado sai
+   * dos Maps estáticos e o timer de anúncio pendente cancela: sem
+   * isso cada ator já aberto ficava retido até recarregar. */
+  static esquecerMemoriaAtor(actor) {
+    for (const chaveAtor of [actor?.uuid, actor?.id]) {
+      if (!chaveAtor) continue;
+      ShinobiSheet._modoPorAtor.delete(chaveAtor);
+      for (const [chave, estado] of ShinobiSheet._estadoListas)
+        if (chave.startsWith(`${chaveAtor}:`)) {
+          clearTimeout(estado?._timerAnuncioBusca);
+          ShinobiSheet._estadoListas.delete(chave);
+        }
+    }
   }
 
   /** Aplica termo + recolhimento ao DOM de uma aba (sem render). */
@@ -326,14 +423,39 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const aba = abaEl?.dataset?.tab;
     if (!abaEl || !aba) return;
     const estado = this._estadoLista(aba);
-    const buscando = !!normalizarBusca(estado.termo);
+    // Onda 132 — termo normalizado 1× (correspondeBusca renormalizava
+    // o termo por linha a cada tecla; mesma comparação).
+    const termoNorm = normalizarBusca(estado.termo);
+    const buscando = !!termoNorm;
     let visiveis = 0;
     for (const secao of abaEl.querySelectorAll(".lista-secao")) {
+      // Onda 204 — seção só-editar (adquirir restrita) é escondida
+      // por CSS no Jogar: não conta como resultado da busca.
+      if (secao.classList?.contains("so-editar") && this._modo() !== "editar") {
+        secao.hidden = true;
+        continue;
+      }
       let visiveisSecao = 0;
       let ultimaVisivel = true;
-      for (const linha of secao.querySelectorAll(".lista-linha, .lista-linha-aux")) {
+      // Onda 189 — título da seção casa (nome do poder/categoria):
+      // o grupo inteiro é o resultado, não some por as linhas
+      // terem outro nome. Seção sem linha (restritas, aviso do
+      // Jinchuuriki) casa pelo próprio texto, salvo seção vazia.
+      const tituloSecao = secao.querySelector("h3, h4")?.textContent ?? "";
+      const tituloCasa = buscando
+        && normalizarBusca(tituloSecao).includes(termoNorm);
+      const linhasSecao = secao.querySelectorAll(".lista-linha, .lista-linha-aux");
+      const temLinha = [...linhasSecao]
+        .some((l) => l.classList.contains("lista-linha"));
+      if (buscando && !temLinha
+        && !secao.querySelector(".lista-vazia")
+        && normalizarBusca(secao.textContent ?? "").includes(termoNorm)) {
+        visiveisSecao = 1; visiveis++;
+      }
+      for (const linha of linhasSecao) {
         if (linha.classList.contains("lista-linha")) {
-          const visivel = correspondeBusca(estado.termo, linha.dataset?.busca ?? linha.textContent ?? "");
+          const visivel = !termoNorm || tituloCasa
+            || buscaLinhaNormalizada(linha).includes(termoNorm); // onda 168
           linha.hidden = !visivel;
           ultimaVisivel = visivel;
           if (visivel) { visiveisSecao++; visiveis++; }
@@ -357,6 +479,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }
       secao.hidden = buscando && visiveisSecao === 0;
     }
+    // Onda 189 — linha fora de seção (recurso/extra do clã na aba
+    // Aptidões) também filtra e conta; antes ficava sempre visível.
+    for (const linha of abaEl.querySelectorAll(".lista-linha")) {
+      if (linha.closest?.(".lista-secao")) continue;
+      const visivel = !termoNorm
+        || buscaLinhaNormalizada(linha).includes(termoNorm);
+      linha.hidden = !visivel;
+      if (buscando && visivel) visiveis++;
+    }
     // Título de grupo (ex.: "Poderes Comuns") some quando todas as
     // seções dele somem no filtro.
     for (const titulo of abaEl.querySelectorAll(".lista-grupo-titulo")) {
@@ -369,9 +500,30 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     const contagem = abaEl.querySelector(".lista-busca-contagem");
     if (contagem) {
-      contagem.textContent = !buscando ? ""
-        : visiveis > 0 ? `${visiveis} ${game.i18n?.localize?.("SHINOBI.ResultadosBusca") ?? ""}`.trim()
+      const texto = !buscando ? ""
+        : visiveis > 0 ? `${visiveis} ${game.i18n?.localize?.(visiveis === 1 ? "SHINOBI.ResultadoBuscaUm" : "SHINOBI.ResultadosBusca") ?? ""}`.trim()
         : (game.i18n?.localize?.("SHINOBI.NenhumResultadoBusca") ?? "");
+      contagem.textContent = texto; // visual imediato a cada tecla
+      // Onda 99 — anúncio debounced (600ms) em região sr-only
+      // separada: aria-live na contagem falava a cada tecla e a
+      // cada re-render que reaplicava o filtro. Mesmo texto não
+      // re-anuncia; limpar a busca não anuncia vazio.
+      let anuncio = abaEl.querySelector(".lista-busca-anuncio");
+      if (!anuncio && typeof document !== "undefined") {
+        anuncio = document.createElement("span");
+        anuncio.className = "lista-busca-anuncio sr-only";
+        anuncio.setAttribute("aria-live", "polite");
+        anuncio.setAttribute("aria-atomic", "true");
+        contagem.after?.(anuncio);
+      }
+      clearTimeout(estado._timerAnuncioBusca);
+      if (anuncio && texto && texto !== estado._anunciadoBusca) {
+        estado._timerAnuncioBusca = setTimeout(() => {
+          estado._anunciadoBusca = texto;
+          anuncio.textContent = "";
+          anuncio.textContent = texto;
+        }, 600);
+      } else if (!texto) estado._anunciadoBusca = "";
     }
   }
 
@@ -413,6 +565,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       this._aplicarLista(abaEl);
     }
     for (const botao of this.element?.querySelectorAll(".secao-alternar") ?? []) {
+      // Onda 114 — disclosure aponta p/ o corpo que recolhe
+      // (aria-controls); id único por janela (sufixo da ficha) e
+      // sanitizado (categoria pode ter espaço/acento).
+      const secaoControle = botao.closest?.(".lista-secao");
+      const corpoControle = secaoControle?.querySelector?.(".lista-secao-corpo");
+      if (corpoControle && secaoControle.dataset?.secao) {
+        corpoControle.id = `sns-secao-${String(secaoControle.dataset.secao)
+          .replace(/[^a-zA-Z0-9_-]/g, "-")}-${this._sufixoIdFicha ?? "ficha"}`;
+        botao.setAttribute("aria-controls", corpoControle.id);
+      }
       if (botao.dataset.snsSecaoLigada) continue;
       botao.dataset.snsSecaoLigada = "1";
       this._ligar(botao, "click", (event) => {
@@ -421,6 +583,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const secao = botao.closest(".lista-secao");
         if (!abaEl || !secao) return;
         const estado = this._estadoLista(abaEl.dataset.tab);
+        // Onda 108 — buscando, a seção é forçada expandida: o
+        // clique não pode recolher em silêncio p/ valer ao limpar.
+        if (normalizarBusca(estado.termo)) return;
         const id = secao.dataset.secao;
         if (estado.recolhidas.has(id)) estado.recolhidas.delete(id);
         else estado.recolhidas.add(id);
@@ -436,6 +601,30 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * restrita (H2 p. 85–86 — temKugutsu()) ou é uma marionete. Sem
    * acesso, a aba nem aparece (sem aviso "você não tem").
    */
+  /** Controles transitórios não são dado da ficha: o change deles
+   * não pode disparar o submitOnChange do form inteiro (perdia a
+   * escolha no re-render e gravava a tela por cima). Os nomeados
+   * guardam o estado na instância, como o submit já fazia. */
+  _ligarTransitoriosFicha() {
+    const seletor = '[data-meteoros-mirado], [data-restrita-adquirir], .cla-busca-input, '
+      + 'input[data-action="equiparArma"], input[data-action="vestirArmadura"], '
+      + '[name="kuchiyoseEspecie"], [name="kuchiyoseQuantidade"], '
+      + '[name="kugutsuNome"], [name="kugutsuTamanho"], [name="kugutsuExemplo"]';
+    const guardar = (campo) => {
+      if (campo.name === "kuchiyoseEspecie") this._kuchiyoseEspecie = campo.value;
+      else if (campo.name === "kuchiyoseQuantidade") this._kuchiyoseQuantidade = Math.min(8, Math.max(1, parseInt(campo.value, 10) || 1));
+      else if (campo.name === "kugutsuNome") this._kugutsuNome = campo.value;
+      else if (campo.name === "kugutsuTamanho") this._kugutsuTamanho = campo.value;
+      else if (campo.name === "kugutsuExemplo") this._kugutsuExemplo = campo.value;
+    };
+    for (const campo of this.element?.querySelectorAll(seletor) ?? []) {
+      if (campo.dataset.snsTransitorioLigado) continue;
+      campo.dataset.snsTransitorioLigado = "1";
+      this._ligar(campo, "change", (event) => { event.stopPropagation(); guardar(campo); });
+      if (campo.name) this._ligar(campo, "input", () => guardar(campo));
+    }
+  }
+
   _acessoAbas() {
     const eInvocacao = this.actor.type === "invocacao";
     const eMarionete = this.actor.type === "marionete";
@@ -489,7 +678,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     options.parts = partesExplicitas.filter((p) =>
       (p !== "kuchiyose" || acesso.mostrarKuchiyose)
-      && (p !== "kugutsu" || acesso.mostrarKugutsu));
+      && (p !== "kugutsu" || acesso.mostrarKugutsu)
+      // Onda 108 — part de aba que não é a ativa seria removida
+      // no _onRender, deixando painel em branco; nem renderiza.
+      && (!ABAS_FICHA.includes(p) || p === ativa));
   }
 
   /**
@@ -534,7 +726,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!ABAS_FICHA.includes(tab)
       || (tab === "kuchiyose" && !acesso.mostrarKuchiyose)
       || (tab === "kugutsu" && !acesso.mostrarKugutsu)) {
-      tab = "principal";
+      // Onda 129 — mesmo fallback do _abaAtiva: marionete volta
+      // p/ Kugutsu, não p/ a Principal zerada dela.
+      tab = acesso.eMarionete ? "kugutsu" : "principal";
     }
     const anterior = this.tabGroups?.primary;
     if (!this.tabGroups) this.tabGroups = {};
@@ -546,12 +740,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const ativa = botao.dataset.tab === tab;
       botao.classList.toggle("active", ativa);
       botao.setAttribute("aria-selected", ativa ? "true" : "false");
+      botao.tabIndex = ativa ? 0 : -1;
     }
     for (const secao of this.element?.querySelectorAll('.tab[data-group="primary"]') ?? []) {
       secao.classList.toggle("active", secao.dataset.tab === tab);
     }
     if (options._deferred || !this.rendered) return;
-    if (anterior === tab && !options.force) return;
+    // Onda 189 — mesma aba mas painel ausente (render anterior
+    // falhou/part removida): re-renderiza em vez de ficar em branco.
+    if (anterior === tab && !options.force
+      && this.element?.querySelector?.(`.tab[data-group="primary"][data-tab="${tab}"]`)) return;
     const corpo = this.element?.querySelector(".sheet-body");
     if (anterior && corpo) this._scrollAba[anterior] = corpo.scrollTop;
     this._restaurarScroll = tab;
@@ -590,9 +788,18 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * atualiza a ficha aberta normalmente.
    */
   async _atualizarAtor(dados) {
+    // Onda 234 — patch vazio (submit só de readonly/transitório,
+    // dispositivo não aplicado) não grava update nem re-renderiza.
+    if (!dados || !Object.keys(dados).length) return;
     this.actor._snsAtualizandoPelaFicha = true;
     try {
       await this.actor.update(dados);
+    } catch (erro) {
+      // Onda 85 — falha de validação não some no console: avisa
+      // nomeando o ator e não re-renderiza por cima do erro.
+      ui.notifications?.warn(
+        `Não foi possível salvar a ficha de ${this.actor.name}: ${erro?.message ?? erro}`);
+      return;
     } finally {
       delete this.actor._snsAtualizandoPelaFicha;
     }
@@ -602,7 +809,18 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** v2.39.0 — Fechar lembra a rolagem da aba ativa (reabrir volta
    * para a mesma aba, na mesma posição). */
   _onClose(options) {
-    this._fecharEscopoListeners();
+    // Onda 168 — reiniciar (não só fechar): limpa marcas e solta
+    // _elementosMarcados; a instância retida não guarda DOM
+    // destacado até reabrir, e nó sobrevivente religa ao reabrir.
+    this._reiniciarEscopoListeners();
+    // Onda 112 — anúncio de busca pendente não dispara em nó
+    // destacado depois de fechar (timer segurava a região 600ms);
+    // o estado da lista fica p/ reabrir com o mesmo filtro.
+    const chaveAtor = this.actor?.uuid ?? this.actor?.id;
+    if (chaveAtor)
+      for (const [chave, estado] of ShinobiSheet._estadoListas)
+        if (chave.startsWith(`${chaveAtor}:`))
+          clearTimeout(estado?._timerAnuncioBusca);
     const ativa = this.tabGroups?.primary;
     const corpo = this.element?.querySelector(".sheet-body");
     if (ativa && corpo) {
@@ -629,6 +847,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   _onRender(context, options) {
     super._onRender?.(context, options);
+    this._reiniciarEscopoListeners();
+    tornarMotivoFocavel(this.element);
+    ligarGuardaMotivo(this, (motivo) => ui.notifications?.warn(motivo));
     // v2.41.0 (bloco 4) — Classe do modo na raiz da ficha (é ela
     // que esconde .so-editar no Jogar) e listener direto nos
     // botões Jogar/Editar como caminho redundante idempotente ao
@@ -658,14 +879,22 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // re-renderiza, e o botão novo ganha o seu). Se o dispatch de
     // data-action também disparar no mesmo clique, o segundo
     // caminho encontra a aba já trocada e volta sem efeito.
-    const prefixoAba = `sns-${String(this.actor?.id ?? "ator").replace(/[^a-zA-Z0-9_-]/g, "")}`;
+    // Onda 151 — id de aba/painel pelo sufixo da JANELA (como o
+    // header desde a onda 69): mundo×token do mesmo ator abertos
+    // juntos duplicavam id/aria-controls (actor.id é o mesmo).
+    const sufixoAba = this._sufixoIdFicha
+      ?? String(this.actor?.id ?? "ator").replace(/[^a-zA-Z0-9_-]/g, "");
+    const prefixoAba = `sns-aba-`;
     for (const botao of this.element?.querySelectorAll('.sheet-tabs button[data-tab]') ?? []) {
-      botao.id = `${prefixoAba}-aba-${botao.dataset.tab}`;
-      botao.setAttribute("aria-controls", `${prefixoAba}-painel-${botao.dataset.tab}`);
+      botao.id = `${prefixoAba}${botao.dataset.tab}-${sufixoAba}`;
       const painel = this.element?.querySelector(
         `.tab[data-group="primary"][data-tab="${botao.dataset.tab}"]`);
+      // Onda 76 — aba inativa não tem painel no DOM (removido
+      // acima): aria-controls não aponta p/ id inexistente.
+      if (painel) botao.setAttribute("aria-controls", `sns-painel-${botao.dataset.tab}-${sufixoAba}`);
+      else botao.removeAttribute("aria-controls");
       if (painel) {
-        painel.id = `${prefixoAba}-painel-${botao.dataset.tab}`;
+        painel.id = `sns-painel-${botao.dataset.tab}-${sufixoAba}`;
         painel.setAttribute("aria-labelledby", botao.id);
       }
       if (botao.dataset.snsAbaLigada) continue;
@@ -683,7 +912,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           : event.key === "ArrowLeft" ? botoes[(i - 1 + botoes.length) % botoes.length]
           : event.key === "Home" ? botoes[0]
           : event.key === "End" ? botoes.at(-1) : null;
-        if (alvo) { event.preventDefault(); alvo.focus(); }
+        if (alvo) {
+          event.preventDefault();
+          // Onda 204 — roving tabindex acompanha o foco (manual):
+          // sem isto o Tab seguinte saía da tablist da aba focada.
+          for (const b of botoes) b.tabIndex = b === alvo ? 0 : -1;
+          alvo.focus();
+        }
       });
     }
     // v3.11.0 — Nome do item é botão real (teclado): o span clicável
@@ -694,11 +929,24 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const botao = document.createElement("button");
       botao.type = "button";
       botao.className = nome.className;
-      botao.textContent = nome.textContent;
+      // Onda 177 — a descrição sr-only dentro do span (aptidão)
+      // não vira texto visível nem aria-label gigante do botão:
+      // ela já vai em aria-description/tooltip abaixo.
+      const nomeLimpo = nome.cloneNode?.(true) ?? nome;
+      for (const oculto of nomeLimpo.querySelectorAll?.(".sr-only") ?? [])
+        oculto.remove();
+      // Onda 108 — item sem nome: botão/aria não nascem vazios.
+      botao.textContent = nomeLimpo.textContent.trim() || "(sem nome)";
       if (nome.dataset.tooltip) botao.dataset.tooltip = nome.dataset.tooltip;
+      if (nome.title) botao.title = nome.title;
       const abrir = game.i18n?.localize?.("SHINOBI.Item.Abrir");
       botao.setAttribute("aria-label",
-        `${abrir && abrir !== "SHINOBI.Item.Abrir" ? abrir : "Abrir"} ${nome.textContent.trim()}`);
+        `${abrir && abrir !== "SHINOBI.Item.Abrir" ? abrir : "Abrir"} ${botao.textContent}`);
+      // Onda 87 — a descrição breve do span (aria-label/tooltip)
+      // não some na conversão: vira descrição do botão.
+      const descricao = nome.dataset.tooltip
+        ?? nome.getAttribute?.("aria-label");
+      if (descricao) botao.setAttribute("aria-description", descricao);
       nome.replaceWith(botao);
     }
     // v2.43.2 — Duplo clique na linha do item e clique no nome/ícone
@@ -727,9 +975,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const inputNome = this.element?.querySelector('.charname input[name="name"]');
     if (inputNome && !inputNome.dataset.snsNomeLigado) {
       inputNome.dataset.snsNomeLigado = "1";
-      this._ligar(inputNome, "change", async () => {
+      this._ligar(inputNome, "change", async (event) => {
+        event.stopPropagation();
         const valor = inputNome.value?.trim() ?? "";
-        if (valor && valor !== this.actor.name) {
+        if (!valor) {
+          // Onda 93 — apagar o nome não some em silêncio: restaura
+          // o atual e avisa (o change não submete o form).
+          inputNome.value = this.actor.name;
+          ui.notifications?.warn("Nome não pode ficar vazio.");
+        } else if (valor !== this.actor.name) {
           await this._atualizarAtor({ name: valor });
         }
       });
@@ -753,6 +1007,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const lista = caixa?.querySelector(".cla-lista");
       const oculto = caixa?.querySelector('input[type="hidden"]');
       const opcoes = [...(lista?.querySelectorAll(".cla-opcao") ?? [])];
+      // Onda 168 — opção normalizada 1× no ligar (antes termo+opção
+      // renormalizavam por opção a cada tecla).
+      const opcoesNorm = opcoes.map((o) => normalizarBusca(o.textContent));
+      // Onda 177 — rótulo salvo fora do dataset: a assinatura de
+      // restauração de foco lê dataset, e data-rotulo mudando na
+      // escolha fazia o foco pular p/ o campo seguinte no render.
+      let rotuloClaAtual = buscaCla.value;
       let destacado = -1;
       const visiveis = () => opcoes.filter((o) => !o.hidden);
       const fechar = () => {
@@ -764,42 +1025,56 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       };
       const destacar = (indice) => {
         const vis = visiveis();
-        if (!vis.length) { destacado = -1; return; }
+        if (!vis.length) {
+          destacado = -1;
+          buscaCla.removeAttribute("aria-activedescendant");
+          return;
+        }
         destacado = ((indice % vis.length) + vis.length) % vis.length;
-        for (const o of opcoes) o.classList.toggle("destacada", o === vis[destacado]);
+        // Onda 99 — destacar ≠ selecionar: aria-selected é o clã
+        // SALVO (template/escolher); o destaque vive só na classe +
+        // aria-activedescendant. Antes seta reescrevia a seleção e
+        // fechar sem escolher deixava o leitor ouvindo clã errado.
+        for (const o of opcoes)
+          o.classList.toggle("destacada", o === vis[destacado]);
         buscaCla.setAttribute("aria-activedescendant", vis[destacado].id);
         vis[destacado].scrollIntoView?.({ block: "nearest" });
       };
       const filtrar = () => {
         const termo = normalizarBusca(buscaCla.value);
-        const rotuloAtual = normalizarBusca(buscaCla.dataset.rotulo ?? "");
+        const rotuloAtual = normalizarBusca(rotuloClaAtual);
         // Sem termo (ou ainda mostrando o clã atual): lista inteira.
         const mostrarTudo = !termo || termo === rotuloAtual;
-        for (const o of opcoes) {
-          // v2.41.0 (bloco 2) — correspondeBusca dobra vogal longa
-          // dos dois lados: "hyuga" acha "Hyuuga" (o reteste viu
-          // "hyuga" não achar e "hyu" achar).
-          o.hidden = !mostrarTudo && !correspondeBusca(buscaCla.value, o.textContent);
-        }
+        // v2.41.0 (bloco 2) — normalizarBusca dobra vogal longa dos
+        // dois lados: "hyuga" acha "Hyuuga". Onda 168: termo e
+        // opções já normalizados, por tecla só includes.
+        opcoes.forEach((o, i) => {
+          o.hidden = !mostrarTudo && !opcoesNorm[i].includes(termo);
+        });
       };
       const abrir = () => {
-        if (!lista) return;
+        // Onda 93 — no Jogar o campo é readonly focável (ler/copiar
+        // o clã); a lista não abre nem escolhe fora do Editar.
+        if (!lista || buscaCla.readOnly) return;
         filtrar();
+        const vazia = lista.querySelector(".cla-vazia");
+        if (vazia) vazia.hidden = visiveis().length > 0;
         lista.hidden = false;
         buscaCla.setAttribute("aria-expanded", "true");
       };
       const cancelar = () => {
-        buscaCla.value = buscaCla.dataset.rotulo ?? "";
+        buscaCla.value = rotuloClaAtual;
         fechar();
       };
       const escolher = async (opcao) => {
-        if (!opcao) return;
+        if (!opcao || buscaCla.readOnly) return;
         const valor = opcao.dataset.valor ?? "";
         buscaCla.value = opcao.dataset.rotulo ?? valor;
-        buscaCla.dataset.rotulo = buscaCla.value;
+        rotuloClaAtual = buscaCla.value;
+        for (const o of opcoes) o.setAttribute("aria-selected", o === opcao ? "true" : "false");
         if (oculto) oculto.value = valor;
         fechar();
-        if (valor !== (this.actor.system.identidade?.cla ?? "").trim()) {
+        if (valor !== textoSeguro(this.actor.system.identidade?.cla)) {
           await this._atualizarAtor({
             "system.identidade.cla": valor,
             "system.identidade.claId": claIdPorNome(valor) ?? ""
@@ -807,17 +1082,41 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         }
       };
       this._ligar(buscaCla, "focus", () => { abrir(); buscaCla.select?.(); });
-      this._ligar(buscaCla, "input", () => { abrir(); destacar(0); });
+      this._ligar(buscaCla, "input", () => {
+        abrir();
+        // Onda 234 — digitar o nome exato do clã atual mostra a
+        // lista inteira (mostrarTudo): destacar o 1º ("Sem clã")
+        // fazia o Enter remover o clã. O destaque é o atual.
+        const opcaoAtualCla = opcoes.find((o) =>
+          o.getAttribute?.("aria-selected") === "true"
+          && normalizarBusca(o.dataset.rotulo ?? "") === normalizarBusca(buscaCla.value));
+        destacar(opcaoAtualCla ? visiveis().indexOf(opcaoAtualCla) : 0);
+      });
       this._ligar(buscaCla, "keydown", (event) => {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
+          // Onda 129 — readonly (Jogar): lista não abre, então a
+          // seta também não destaca opção oculta nem põe
+          // aria-activedescendant apontando p/ ela.
+          if (buscaCla.readOnly) return;
           if (lista?.hidden) { abrir(); destacar(event.key === "ArrowDown" ? 0 : visiveis().length - 1); }
           else destacar(destacado + (event.key === "ArrowDown" ? 1 : -1));
+        } else if ((event.key === "Home" || event.key === "End") && !lista?.hidden) {
+          // Onda 99 — lista aberta: Home/End vão p/ 1ª/última
+          // opção (APG combobox); fechada, cursor do texto normal.
+          event.preventDefault();
+          destacar(event.key === "Home" ? 0 : visiveis().length - 1);
         } else if (event.key === "Enter") {
-          if (!lista?.hidden && destacado >= 0) {
-            event.preventDefault();
-            escolher(visiveis()[destacado]);
-          }
+          // Onda 69 — Enter nunca submete o formulário da ficha;
+          // sem destaque (abriu no foco), escolhe o 1º visível.
+          event.preventDefault();
+          // Onda 234 — Enter sem destaque (só focou) com o rótulo
+          // atual na tela só fecha: escolher o 1º visível era
+          // "Sem clã" e apagava o clã sem o jogador escolher nada.
+          if (!lista?.hidden && destacado < 0
+            && normalizarBusca(buscaCla.value) === normalizarBusca(rotuloClaAtual))
+            fechar();
+          else if (!lista?.hidden) escolher(visiveis()[Math.max(0, destacado)]);
         } else if (event.key === "Escape") {
           if (!lista?.hidden) { event.preventDefault(); cancelar(); }
         }
@@ -837,11 +1136,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.41.0 (bloco 2) — Listas usáveis: liga busca/colapso da
     // aba visível e reaplica o estado lembrado por ator/aba.
     this._ligarListasUsaveis();
+    this._ligarTransitoriosFicha();
     const corpo = this.element?.querySelector(".sheet-body");
     if (corpo && this._restaurarScroll === ativa) {
       corpo.scrollTop = this._scrollAba[ativa] ?? 0;
       this._restaurarScroll = null;
     }
+    restaurarFocoJanela(this);
   }
 
   /** v2.19.0 — Qual imagem o cabeçalho mostra: retrato (false) ou token
@@ -872,6 +1173,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // nascia vazio (e o submit mandava name vazio/undefined,
     // descartando qualquer edição). O ator e o nome vão explícitos.
     context.actor = this.actor;
+    // Onda 69 — ids do header únicos por janela: ficha do mundo e
+    // do token do mesmo ator abertas juntas não duplicam id
+    // (aria-controls/activedescendant/datalist apontavam p/ outra).
+    this._sufixoIdFicha ??= `${String(this.id ?? this.actor?.uuid ?? "ficha")
+      .replace(/[^a-zA-Z0-9_-]/g, "-")}-${++ShinobiSheet._seqJanelaFicha}`;
+    context.sufixoIdFicha = this._sufixoIdFicha;
     context.nomeAtor = this.actor.name ?? "";
     context.system = sys;
     // v2.26.2 — o NC só é editável pelo mestre (o input fica
@@ -1016,11 +1323,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? this.actor.ativacoesAutomaticas().recursosExtras : []).filter((e) => e.ativo);
     const extrasPorFonte = new Map();
     for (const e of extrasAtivos) {
-      const chave = `${e.em}:${(e.sinal ?? "").trim().toLowerCase()}`;
+      const chave = `${e.em}:${textoSeguro(e.sinal).toLowerCase()}`;
       if (!extrasPorFonte.has(chave)) extrasPorFonte.set(chave, []);
       extrasPorFonte.get(chave).push(e);
     }
-    const normFonte = (s) => (s ?? "").trim().toLowerCase();
+    const normFonte = (s) => textoSeguro(s).toLowerCase();
     // v3.49.0 (Onda 40): id manda; nome só legado/manual sem id.
     const especialDeFonte = (em, nome, item = null) => {
       const n = normFonte(nome);
@@ -1034,7 +1341,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const porRecurso = { pk: "pk", senjutsu: "senjutsu", jiongu: "jiongu" }[item?.system?.recursoEspecial];
         if (porRecurso) return especialPorId.get(porRecurso) ?? null;
         const id = item ? idHijutsuItem(item) : "";
-        const efeito = (item?.system?.efeitoRestritoId ?? "").trim();
+        const efeito = textoSeguro(item?.system?.efeitoRestritoId);
         if (id === "kamijutsu") return especialPorId.get("pk") ?? null;
         if (id === "senjutsu") return especialPorId.get("senjutsu") ?? null;
         if (id === "jiongu") return especialPorId.get("jiongu") ?? null;
@@ -1053,7 +1360,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       h.recursosExtras = extrasDeFonte("hijutsu", h.name);
     }
     // Recurso do clã (Kujaku ← Hoshigakure) + extras do clã.
-    const claNome = (sys.identidade?.cla ?? "").trim();
+    const claNome = textoSeguro(sys.identidade?.cla);
     context.claRecursoEspecial = claIdDoAtor(this.actor) === "hoshigakure"
       ? (especialPorId.get("kujaku") ?? null) : null;
     context.claRecursosExtras = extrasDeFonte("cla", claNome);
@@ -1084,8 +1391,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   _valorHabilidade(sys, h) {
     const hab = sys.habilidades?.[h.id];
-    if (hab?.valor !== undefined && hab?.valor !== null) return hab.valor;
-    return (sys.atributos?.[h.atributo]?.valor ?? 0) + (hab?.base ?? h.base ?? 3) + (hab?.outro ?? 0);
+    // Onda 234 — valor/campo string concatenava ("2"+"3"+"1"=231)
+    // e Infinity vazava p/ chip/Principal; número finito ou a
+    // conta dos campos com os padrões de sempre.
+    const num = (v, padrao) => Number.isFinite(Number(v)) && v !== null && v !== ""
+      ? Number(v) : padrao;
+    if (hab?.valor !== undefined && hab?.valor !== null
+      && Number.isFinite(Number(hab.valor))) return Number(hab.valor);
+    return num(sys.atributos?.[h.atributo]?.valor, 0)
+      + num(hab?.base, h.base ?? 3) + num(hab?.outro, 0);
   }
 
   /** Parte "header": retrato/token, Vila/Clã/Hijutsu/Patente/NC/PP e barras. */
@@ -1099,9 +1413,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // vazio, senão o retrato padrão; o token usa
     // prototypeToken.texture.src → actor.img → retrato padrão.
     const retratoPadrao = "systems/shinobi-no-sho/assets/retrato-padrao.svg";
-    const imgAtor = (this.actor.img ?? "").trim();
+    const imgAtor = textoSeguro(this.actor.img);
     context.retratoImg = imgAtor ? this.actor.img : retratoPadrao;
-    const tokenSrc = (this.actor.prototypeToken?.texture?.src ?? "").trim();
+    const tokenSrc = textoSeguro(this.actor.prototypeToken?.texture?.src);
     context.tokenImg = tokenSrc || context.retratoImg;
     // v2.29.0 — Cabeçalho: Hijutsu só leitura, derivado dos itens
     // hijutsu arrastados (tiposHijutsu); PP/NC é a taxa do mundo
@@ -1118,7 +1432,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.40.5 — O select virou combobox pesquisável (pedido do
     // usuário): mesma lista, mesmo valor salvo; claAtual é o valor
     // do input oculto e o rótulo inicial do campo de busca.
-    const claSalvo = (sys.identidade?.cla ?? "").trim();
+    const claSalvo = textoSeguro(sys.identidade?.cla);
     // v2.64.0 — exibição derivada: container de clã possuído (ex.:
     // Controle de Caloria → Clã Akimichi) nomeia o cabeçalho mesmo
     // sem identidade.cla gravada; o input oculto guarda só o salvo,
@@ -1134,6 +1448,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       context.clasCabecalho.unshift({ nome: claAtual, fonte: "", selecionado: true });
     }
     context.semClaSelecionado = !claAtual;
+    context.tamanhoForaLista = !TAMANHOS.some((t) => t.nome === sys.tamanho);
     // v2.40.5 — EXP no sempre visível (pedido do usuário): com a
     // regra opcional de mundo ligada, o chip EXP mora no cabeçalho
     // junto dos chips de combate; jogador só lê (input desabilitado
@@ -1155,31 +1470,73 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.estudanteAcademia = !!sys.derivados?.estudanteAcademia;
     context.eNpc = this.actor.type === "npc";
     context.pdmModo = sys.pdm?.modo ?? "completo";
-    context.ryosTotal = typeof this.actor.ryosTotalDerivado === "function"
-      ? this.actor.ryosTotalDerivado()
-      : (sys.ryos ?? 0) + (sys.ryosGuardados ?? 0);
+    // Onda 204 — modo PdM legado fora das opções ganha opção atual
+    // (como tamanho/espécie): sem ela o select mostrava "Completo"
+    // e um submit inteiro sobrescrevia o modo salvo.
+    context.pdmModoForaLista = !["completo", "simplificado", "capanga"].includes(context.pdmModo);
     // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
     context.mostrarToken = this._mostrarToken;
     // v2.10.0 — Percentual das barras de recurso (só apresentação: o
     // preenchimento da barra é visual; o valor está no texto ATUAL /
     // MÁXIMO e no aria-label. Vitalidade pode ser negativa — trava em 0).
-    const pctRecurso = (valor, max) => (max > 0 ? Math.max(0, Math.min(100, Math.round((valor / max) * 100))) : 0);
+    // Onda 219 — valor/máximo forjado não-numérico virava NaN
+    // (width: NaN% na barra); razão não-finita presa a 0..100.
+    const pctRecurso = (valor, max) => {
+      const v = Number(valor), m = Number(max);
+      if (!(m > 0) || Number.isNaN(v) || Number.isNaN(m)) return 0;
+      const pct = Math.round((v / m) * 100);
+      return Number.isNaN(pct) ? 0 : Math.max(0, Math.min(100, pct));
+    };
     context.pctVitalidade = pctRecurso(sys.recursos?.vitalidade?.value ?? 0, sys.recursos?.vitalidade?.max ?? 0);
     // v3.21.0 (Onda 12) — estado do selo do cabeçalho (só visual+texto).
     context.estadoSelo = estadoSeloFicha(sys.recursos?.vitalidade?.value ?? 0,
       sys.recursos?.vitalidade?.max ?? 0);
     context.pctChakra = pctRecurso(sys.recursos?.chakra?.value ?? 0, sys.recursos?.chakra?.max ?? 0);
     context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
+    // Onda 87 — aria-valuenow do meter preso a [min,max] (valor
+    // real pode passar do máximo/abaixo do mínimo; o texto
+    // aria-valuetext continua com o valor real).
+    // Onda 234 — máximo/valor Infinity vazava p/ aria-valuemax/
+    // valuenow (meter inválido); não-finito cai no mínimo/0.
+    const meter = (valor, min, max) => {
+      const maxF = Number.isFinite(Number(max)) ? Number(max) : min;
+      const v = Number.isFinite(Number(valor)) ? Number(valor) : 0;
+      return Math.max(min, Math.min(Math.max(min, maxF), v));
+    };
+    const maxMeter = (max, min) =>
+      Math.max(min, Number.isFinite(Number(max)) ? Number(max) : 0);
+    context.vitalidadeMeter = meter(sys.recursos?.vitalidade?.value, -99,
+      sys.recursos?.vitalidade?.max ?? 0);
+    context.chakraMeter = meter(sys.recursos?.chakra?.value, 0,
+      sys.recursos?.chakra?.max ?? 0);
+    context.absorcaoMeter = meter(sys.recursos?.absorcao?.value, 0,
+      sys.recursos?.absorcao?.max ?? 0);
+    // Onda 204 — aria-valuemax nunca abaixo do aria-valuemin
+    // (máximo forjado negativo invalidava o meter).
+    context.vitalidadeMaxMeter = maxMeter(sys.recursos?.vitalidade?.max, -99);
+    context.chakraMaxMeter = maxMeter(sys.recursos?.chakra?.max, 0);
+    context.absorcaoMaxMeter = maxMeter(sys.recursos?.absorcao?.max, 0);
     // v2.40.1 — Marionete não tem Vitalidade/Chakra próprios
     // (H2 p. 89): o cabeçalho mostra a Absorção derivada
     // (atual editável em system.marionete.absorcaoAtual, máximo
     // derivado de Mecanismos/tamanho/conjunto) em vez de barras
     // zeradas que pareciam bug de inicialização.
     const absorcaoMarionete = sys.derivados?.marionete;
+    // Onda 234 — marionete antes do 1º prepareDerivedData (sem
+    // derivados.marionete) mostrava absorção/meter em branco e o
+    // campo atual sem valor; o atual salvo continua editável e o
+    // máximo desconhecido é 0 (não inventa máximo).
     context.absorcaoMarionete = absorcaoMarionete ? {
       value: sys.marionete?.absorcaoAtual ?? absorcaoMarionete.absorcaoAtual ?? 0,
       max: absorcaoMarionete.absorcaoMax ?? 0,
-      pct: pctRecurso(sys.marionete?.absorcaoAtual ?? absorcaoMarionete.absorcaoAtual ?? 0, absorcaoMarionete.absorcaoMax ?? 0)
+      pct: pctRecurso(sys.marionete?.absorcaoAtual ?? absorcaoMarionete.absorcaoAtual ?? 0, absorcaoMarionete.absorcaoMax ?? 0),
+      meter: meter(sys.marionete?.absorcaoAtual ?? absorcaoMarionete.absorcaoAtual, 0,
+        absorcaoMarionete.absorcaoMax ?? 0),
+      maxMeter: maxMeter(absorcaoMarionete.absorcaoMax, 0)
+    } : this.actor.type === "marionete" ? {
+      value: Number.isFinite(Number(sys.marionete?.absorcaoAtual))
+        ? Number(sys.marionete.absorcaoAtual) : 0,
+      max: 0, pct: 0, meter: 0, maxMeter: 0
     } : null;
     // v2.40.0 — Resumo de combate do cabeçalho compacto: CC/CD/ESQ/LM
     // + iniciativa/deslocamento sempre visíveis (só leitura — rolar
@@ -1243,16 +1600,24 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // a origem do bônus vai no tooltip e na marca "+2" ao lado.
     const pdmSimplificado = this.actor.type === "npc" && (sys.pdm?.modo ?? "") === "simplificado";
     context.pericias = PERICIAS.filter((p) => this.actor.type === "invocacao" || !p.somenteInvocacao).map((p) => {
-      // PdM simplificado: exibição = atributo (LB p. 280–281), igual à rolagem.
-      const nivel = pdmSimplificado ? (sys.atributos?.[p.atributo]?.valor ?? 0)
+      // PdM simplificado (Onda 81): exibição = rolagem, fonte
+      // única periciaEfetiva (atributo, LB p. 280–281) — a precisão
+      // derivada normal não vaza p/ a tela nem o Perito soma.
+      const nivel = pdmSimplificado && typeof this.actor.periciaEfetiva === "function"
+        ? this.actor.periciaEfetiva(p.id)
+        : pdmSimplificado ? (sys.atributos?.[p.atributo]?.valor ?? 0)
         : (sys.pericias?.[p.id]?.valor ?? 0);
-      const peritoBonus = sys.pericias?.[p.id]?.peritoBonus
+      const peritoBonus = pdmSimplificado ? 0
+        : sys.pericias?.[p.id]?.peritoBonus
         ?? (typeof this.actor.bonusPerito === "function" ? this.actor.bonusPerito(p.id) : 0);
-      const precisao = sys.pericias?.[p.id]?.precisao ?? (nivel + peritoBonus);
+      const precisao = pdmSimplificado ? nivel
+        : sys.pericias?.[p.id]?.precisao ?? (nivel + peritoBonus);
       return {
         ...p, pontos: sys.pericias?.[p.id]?.pontos ?? 0, valor: precisao, nivel, peritoBonus,
         outro: sys.pericias?.[p.id]?.outro ?? 0,
-        totalTooltip: peritoBonus
+        totalTooltip: pdmSimplificado
+          ? `Total ${precisao} = atributo (PdM simplificado, LB p. 280–281) — mesmo número da rolagem.`
+          : peritoBonus
           ? `Total ${precisao} = nível ${nivel} + ${peritoBonus} de Perito: ${p.nome} (LB p. 76). O +2 é de precisão: não conta para pré-requisitos.`
           : "Total"
       };
@@ -1325,20 +1690,23 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Controle de Caloria) aparece em Poderes p/ usar/remover; o
     // catálogo do clã continua fora (decisão v2.45.1).
     context.tecnicasRestritas = this.actor.items.filter((i) => i.type === "jutsu"
-      && (i.system?.efeitoRestritoId ?? "").trim());
+      && textoSeguro(i.system?.efeitoRestritoId));
     // v3.12.0 — aviso somente leitura das escolhas do container
     // (resolverEscolhasRestrito): órfã/acima do nível aparece, nada
     // é gravado, apagado nem bloqueado por este aviso.
     context.containersRestritos = this.actor.items
       .filter((i) => i.type === "hijutsu")
       .map((item) => {
-        const origemTipo = (item.system?.claId ?? "").trim() ? "cla" : "hijutsu";
-        const origemId = (item.system?.claId ?? "").trim()
-          || (item.system?.hijutsuId ?? "").trim();
+        const origemTipo = textoSeguro(item.system?.claId) ? "cla" : "hijutsu";
+        const origemId = textoSeguro(item.system?.claId)
+          || textoSeguro(item.system?.hijutsuId);
         const avisosEscolhasRestrito = origemId
           ? resolverEscolhasRestrito(origemTipo, origemId, {
               nivel: item.system?.nivel ?? 1,
-              escolhas: (item.system?.efeitosEscolhidos ?? [])
+              // Onda 219 — efeitosEscolhidos importado não-array
+              // derrubava a aba Poderes inteira no .map.
+              escolhas: (Array.isArray(item.system?.efeitosEscolhidos)
+                ? item.system.efeitosEscolhidos : [])
                 .map((efeitoId) => ({ efeitoId }))
             }).avisos
           : [];
@@ -1457,7 +1825,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       context.sentidos = (typeof this.actor.sentidos === "function" ? this.actor.sentidos() : [])
         .filter((s) => s.tem)
         .map((s) => ({ ...s,
-          rotulo: s.usavel ? `${s.nome} — usar`
+          // Onda 151 (pendência 146): desligadoPor manda no
+          // rótulo — olfato inconsciente dizia "usar" e o motivo
+          // só aparecia depois do clique. Clique/regra intactos.
+          rotulo: s.desligadoPor ? `${s.nome} — desligado: ${s.desligadoPor}`
+            : s.usavel ? `${s.nome} — usar`
             : `${s.nome} — ${s.ativo ? "ligado" : "desligado"}`,
           alcanceTexto: s.alcance !== null ? `${s.alcance} m` : "alcance não consta" }));
     this._pontosPoderes(context);
@@ -1493,6 +1865,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** Aba Equipamentos: 5 grupos, armas/munições, fogo, ferramentas, compartimentos. */
   _prepararEquipamentos(context) {
+    // Onda 189 — Total de Ryos nasce aqui (quem exibe): antes só
+    // no header, e a troca de aba (render tabs+aba, sem header)
+    // mostrava "Total:  Ryos" em branco.
+    const sysEq = this.actor.system;
+    context.ryosTotal = typeof this.actor.ryosTotalDerivado === "function"
+      ? this.actor.ryosTotalDerivado()
+      // Onda 219 — Ryos string (importado) concatenava ("10023").
+      : (Number(sysEq.ryos) || 0) + (Number(sysEq.ryosGuardados) || 0);
     // v2.15.0 — Equipamentos enriquecidos com `ehArma` (a caixa
     // "Equipada" só aparece nas armas — ver Golpear).
     // v2.20.0 — Aba dividida como o livro (LB cap. 6; GAS p. 56–60):
@@ -1545,7 +1925,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     ];
     context.municoes = [
       ...context.equipamentosArmas.filter((e) => (e.item.system?.categoria ?? "") === "Munição").map((e) => ({ ...e, ehFogo: false, ehMunicao: true })),
-      ...context.equipamentos.filter((e) => e.resumo?.secao === "armasFogo" && (e.item.system?.tipo ?? "").trim().toLowerCase() === "munição").map((e) => ({ ...e, ehFogo: true, ehMunicao: true }))
+      // Onda 234 — munição de fogo pelo id do catálogo (o texto
+      // `tipo` é editável na ficha do item; editado, a munição
+      // sumia de todas as seções). Texto só como legado sem id.
+      ...context.equipamentos.filter((e) => e.resumo?.secao === "armasFogo"
+        && (armaFogoPorId(e.item.system?.armaFogoId ?? "")?.tipo === "municao"
+          || textoSeguro(e.item.system?.tipo).toLowerCase() === "munição")).map((e) => ({ ...e, ehFogo: true, ehMunicao: true }))
     ];
     // v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
     // LB p. 130, 134–135): ferramentas da ficha enriquecidas
@@ -1564,17 +1949,34 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.validacaoFerramentas = typeof this.actor.validarFerramentas === "function"
       ? this.actor.validarFerramentas()
       : { ok: true, avisos: [] };
+    // Onda 234 — equipamento cuja seção não tem lista (armaFogoId/
+    // ferramentaId fora do catálogo: armasFogo()/ferramentas() só
+    // listam o conhecido) sumia da aba sem caminho p/ editar/
+    // remover, mas contava compartimentos. Órfão cai em Itens.
+    {
+      const exibidos = new Set([...context.armas, ...context.equipamentosArmaduras,
+        ...context.equipamentosItens, ...context.ferramentas, ...context.municoes]
+        .map((e) => e.item.id));
+      context.equipamentosItens = [...context.equipamentosItens,
+        ...context.equipamentos.filter((e) => !exibidos.has(e.item.id))];
+    }
     // Compartimentos (LB p. 127): até 3 sem penalidade; acima disso,
     // −3 m no deslocamento e −1 de precisão por compartimento excedente.
     // v2.9.0 — Burro de Carga (GAS p. 41): limite 4 com Força 4, 5 com
     // Força 8, 6 com Força 12.
-    const compTotal = context.equipamentos.reduce((s, e) => s + (e.item.system?.compartimentos ?? 0), 0);
+    // Onda 219 — compartimentos string concatenava o total
+    // ("023") e o delta string idem no limite abaixo.
+    // Onda 234 — compartimentos Infinity virava total/penalidade
+    // Infinity na tela; não-finito conta 0, como o não-numérico.
+    const compTotal = context.equipamentos.reduce(
+      (s, e) => s + (Number.isFinite(Number(e.item.system?.compartimentos))
+        ? Number(e.item.system.compartimentos) : 0), 0);
     const forca = this.actor?.atributo?.("for") ?? 0;
     const temBurro = typeof this.actor?.temAptidao === "function" ? this.actor.temAptidao("burroDeCarga") : false;
     // v2.26.0 — Armadura vestida (LB p. 136, 139): o delta de
     // compartimentos da tabela soma ao limite (Colete Ninja +1; Colete
     // Resistente e Armadura de Batalha −1; Reforçada −2).
-    const deltaArmadura = typeof this.actor?.deltaCompartimentosArmadura === "function" ? this.actor.deltaCompartimentosArmadura() : 0;
+    const deltaArmadura = Number(typeof this.actor?.deltaCompartimentosArmadura === "function" ? this.actor.deltaCompartimentosArmadura() : 0) || 0;
     const limiteCompartimentos = (temBurro ? (forca >= 12 ? 6 : forca >= 8 ? 5 : forca >= 4 ? 4 : 3) : 3) + deltaArmadura;
     context.compartimentos = {
       total: compTotal,
@@ -1593,6 +1995,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // validação da ficha da invocação (só avisa, nunca bloqueia).
     context.eInvocacao = this.actor.type === "invocacao";
     context.especiesKuchiyose = ESPECIES_KUCHIYOSE;
+    // Onda 189 — espécie salva fora do catálogo (legado) ganha
+    // opção atual no select, como tamanho/slot: sem ela o select
+    // mostrava "escolha" e um submit inteiro apagava a espécie.
+    context.especieForaLista = !!textoSeguro(sys.kuchiyose?.especie)
+      && !ESPECIES_KUCHIYOSE.some((e) => e.id === sys.kuchiyose.especie);
     context.kuchiyose = typeof this.actor.temKuchiyose === "function" ? this.actor.temKuchiyose() : null;
     context.especieKuchiyose = typeof this.actor.especieKuchiyose === "function" ? this.actor.especieKuchiyose() : null;
     context.invocacoes = (typeof this.actor.invocacoes === "function" ? this.actor.invocacoes() : []).map((a) => ({
@@ -1606,15 +2013,28 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? this.actor.usosKuchiyoseRestantes()
       : 0;
     context.danoCorpoACorpo = this.actor.type === "invocacao" ? (sys.derivados?.danoCorpoACorpo ?? 0) : null;
+    // Onda 204 — transitório stale (outra janela/legado) normaliza
+    // p/ o que o select mostra: espécie sumida não fica invisível
+    // na instância e quantidade fora da faixa não diverge da tela.
+    if (!ESPECIES_KUCHIYOSE.some((e) => e.id === this._kuchiyoseEspecie))
+      this._kuchiyoseEspecie = "";
+    this._kuchiyoseQuantidade = Math.min(8, Math.max(1,
+      Math.trunc(Number(this._kuchiyoseQuantidade) || 1)));
     // NC máx. e custo da invocação escolhida na aba (só no invocador).
     if (context.kuchiyose) {
       const especieSel = especiePorId(this._kuchiyoseEspecie ?? "");
+      context.kuchiyoseQtdMaxima = especieSel ? quantidadeMaximaKuchiyose(especieSel) : 2;
+      // Onda 219 — trocar p/ espécie de teto menor deixava a
+      // quantidade acima do max do input (tela/NC/invocar com
+      // número que a espécie não permite); prende ao teto dela.
+      if (especieSel)
+        this._kuchiyoseQuantidade = Math.min(context.kuchiyoseQtdMaxima,
+          this._kuchiyoseQuantidade);
       context.kuchiyoseEspecieId = this._kuchiyoseEspecie ?? "";
       context.kuchiyoseQuantidade = this._kuchiyoseQuantidade ?? 1;
       context.kuchiyoseEspecieSel = especieSel;
       context.kuchiyoseNcMaximo = especieSel ? ncMaximoKuchiyose(context.kuchiyose.nivel, this._kuchiyoseQuantidade ?? 1, especieSel) : null;
       context.kuchiyoseCusto = custoChakraKuchiyose(context.kuchiyose.nivel);
-      context.kuchiyoseQtdMaxima = especieSel ? quantidadeMaximaKuchiyose(especieSel) : 2;
     }
     // Detalhe da espécie com nomes de perícias/atributos resolvidos.
     const especieDetalhe = (esp) => esp ? {
@@ -1649,9 +2069,17 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.validacaoMarioneteFicha = typeof this.actor.validarMarioneteFicha === "function"
       ? this.actor.validarMarioneteFicha()
       : { ok: true, avisos: [] };
-    context.kugutsuExemploId = this._kugutsuExemplo ?? "";
-    context.kugutsuNome = this._kugutsuNome ?? "";
-    context.kugutsuTamanho = this._kugutsuTamanho ?? "Média";
+    // Onda 204 — idem Kuchiyose: exemplo/tamanho stale e nome
+    // não-string normalizam p/ o que a tela mostra (antes o select
+    // dizia Pequena/sem exemplo e o criar usava Média/avisava).
+    if (!MARIONETES_EXEMPLO.some((m) => m.id === this._kugutsuExemplo))
+      this._kugutsuExemplo = "";
+    if (!["Pequena", "Média", "Grande"].includes(this._kugutsuTamanho))
+      this._kugutsuTamanho = "Média";
+    this._kugutsuNome = textoSeguro(this._kugutsuNome);
+    context.kugutsuExemploId = this._kugutsuExemplo;
+    context.kugutsuNome = this._kugutsuNome;
+    context.kugutsuTamanho = this._kugutsuTamanho;
     context.marionetes = (context.resumoKugutsu?.marionetes ?? []).map((a) => ({
       id: a.id, name: a.name,
       tamanho: a.system?.marionete?.tamanho ?? "Média",
@@ -1660,8 +2088,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       conectada: a.system?.marionete?.conectada ?? false,
       conjuntoAkahigi: a.system?.marionete?.conjuntoAkahigi ?? false
     }));
-    context.dispositivosMarionete = (sys.marionete?.dispositivos ?? []).map((d) => ({
-      ...d, detalhe: dispositivoKugutsuPorId(d.id ?? "")
+    context.marioneteTamanhoForaLista = !["Pequena", "Média", "Grande"].includes(sys.marionete?.tamanho);
+    context.dispositivosMarionete = dispositivosSeguros(this.actor).map((d) => ({
+      ...d, detalhe: dispositivoKugutsuPorId(d.id ?? ""),
+      slotForaLista: !["Leve", "Padrão", "Pesado"].includes(d.slot)
     }));
     context.derivadosMarionete = sys.derivados?.marionete ?? null;
   }
@@ -1670,7 +2100,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Teste de atributo: 2d8 + Precisão do atributo (LB p. 248). */
   static async #onRollAtributo(event, target) {
     const id = target.dataset.atributo;
-    const nome = ATRIBUTOS.find((a) => a.id === id)?.nome ?? id;
+    // Onda 189 — id desconhecido (dispatch stale/forjado) não rola.
+    const nome = ATRIBUTOS.find((a) => a.id === id)?.nome;
+    if (!nome) return;
     // v1.6.0 — Baixo Intelecto (H1 p. 8; H2 p. 27, 35, 106): a invocação
     // falha automaticamente em qualquer teste de Inteligência.
     if (id === "int" && this.actor.falhaAutomaticaInteligencia?.()) {
@@ -1686,8 +2118,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Teste social da planilha: 2d8 + Atuação / Mudar Atitude (LB p. 53–55). */
   static async #onRollSocial(event, target) {
     const id = target.dataset.social;
-    const teste = TESTES_SOCIAIS.find((t) => t.id === id);
-    await this.actor.rollTesteSocial(id, teste?.nome ?? id);
+    // Onda 204 — ações Yin/Yang (Principal) também rolam por aqui;
+    // a guarda da onda 189 só conhecia TESTES_SOCIAIS e as matou.
+    const teste = TESTES_SOCIAIS.find((t) => t.id === id)
+      ?? ACOES_SOCIAIS_YIN_YANG.find((t) => t.id === id);
+    if (!teste) return; // onda 189: id desconhecido não rola
+    await this.actor.rollTesteSocial(id, teste.nome);
   }
 
   /**
@@ -1698,6 +2134,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onRollPericia(event, target) {
     const id = target.dataset.pericia;
     const per = PERICIAS.find((p) => p.id === id);
+    if (!per) return; // onda 189: id desconhecido não rola
     // v1.6.0 — Baixo Intelecto: falha automática em perícias de
     // Inteligência (tubarão, aranha, doki, desenho).
     if (per?.atributo === "int" && this.actor.falhaAutomaticaInteligencia?.()) {
@@ -1719,13 +2156,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Teste de habilidade de combate: 2d8 + CC/CD/ESQ/LM (LB p. 248). */
   static async #onRollHabilidade(event, target) {
     const id = target.dataset.habilidade;
-    const nome = HABILIDADES_COMBATE.find((h) => h.id === id)?.nome ?? id;
+    const nome = HABILIDADES_COMBATE.find((h) => h.id === id)?.nome;
+    if (!nome) return; // onda 189: id desconhecido não rola
     await this.actor.rollTeste(this.actor.habilidade(id), nome);
   }
 
   static async #onAlternarMetaControle(event, target) {
     await this.actor?.alternarMetaControle(target.dataset.metaId, target.dataset.opcao || null);
-    this.render({ parts: ["aptidoes"] });
+    // Onda 189 — part de aba não ativa é filtrada no render;
+    // fora das Aptidões nada a re-renderizar aqui.
+    if (this._abaAtiva() === "aptidoes") this.render({ parts: ["aptidoes"] });
   }
   // v3.20.0 — sentidos (fonte única): ligar/desligar ou usar olfato
   // (Shift = ambiente forte, Dif 30); custo/alcance são do ator.
@@ -1740,12 +2180,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // linha do item na aba Poderes.
     const meteorosMirado = !!target.closest(".item")?.querySelector("[data-meteoros-mirado]")?.checked;
     if (item) await item.usar({ meteorosMirado, abrirOpcoesUso: !!event?.shiftKey });
-  }
-
-  /** v2.26.2 — Usa um efeito de clã/hijutsu (seção "Poderes de Clã/Hijutsu" da aba Poderes): debita o chakra e posta o uso no chat (ver usarEfeitoClaHijutsu). */
-  static async #onUsarEfeitoClaHijutsu(event, target) {
-    const res = await this.actor.usarEfeitoClaHijutsu(target.dataset.efeitoId ?? "", { abrirOpcoesUso: !!event?.shiftKey });
-    if (res && !res.ok && res.motivo) ui.notifications.warn(res.motivo);
   }
 
   /** v2.41.0 (bloco 1) — Abre a ficha do efeito escolhido de clã/hijutsu (mesma moldura da ficha de item; o efeito não é item arrastável). */
@@ -1763,6 +2197,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * LB p. 55–56; PP pela conta de sempre, custoAptidoesPP). O mestre
    * administra o acesso — pré-requisitos só avisam, como no resto. */
   static async #onAdquirirRestrita(event, target) {
+    if (!this._exigeEditar()) return;
     const seletor = this.element?.querySelector("[data-restrita-adquirir]");
     const valor = seletor?.value ?? "";
     if (!valor) { ui.notifications.warn("Escolha a aptidão restrita para adquirir."); return; }
@@ -1771,6 +2206,18 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const efeitos = origemTipo === "cla" ? efeitosDeCla(origem) : efeitosDoItemHijutsu(itemOrigem ?? origem);
     const efeito = efeitos.find((e) => e.id === efeitoId);
     if (!efeito) { ui.notifications.warn("Aptidão restrita não encontrada no catálogo."); return; }
+    // Onda 177 — seletor stale (outra janela mexeu no ator):
+    // origem/clã que não é mais do ator e restrita já possuída
+    // não adquirem de novo por esta janela velha.
+    if (origemTipo === "cla" ? claIdDoAtor(this.actor) !== origem : !itemOrigem) {
+      ui.notifications.warn("A origem desta aptidão restrita não está mais na ficha — confira antes de adquirir.");
+      return;
+    }
+    if ([...(this.actor.items ?? [])].some((i) => i.type === "talento"
+      && idAptidaoItem(i) === efeito.id)) {
+      ui.notifications.warn(`${efeito.nome}: o personagem já possui esta aptidão — duplicata bloqueada.`);
+      return;
+    }
     await this.actor.createEmbeddedDocuments("Item", [{
       name: efeito.nome, type: "talento", img: efeito.img ?? undefined,
       system: {
@@ -1791,9 +2238,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onAjustarQuantidade(event, target) {
     const item = this.actor.items.get(target.dataset.itemId);
     if (!item) return;
-    const delta = Number(target.dataset.delta) || 0;
-    const atual = Math.max(0, Number(item.system?.quantidade) || 0);
-    const nova = Math.max(0, atual + delta);
+    // Onda 108 — delta só ±1 e teto 9999 no handler (antes só o
+    // botão desabilitava; schema rejeitava acima e fracionário).
+    const delta = Math.sign(Number(target.dataset.delta) || 0);
+    const atual = Math.min(9999, Math.max(0,
+      Math.trunc(Number(item.system?.quantidade) || 0)));
+    const nova = Math.min(9999, Math.max(0, atual + delta));
     if (nova !== atual) await item.update({ "system.quantidade": nova });
   }
 
@@ -1807,23 +2257,48 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const itens = [...(this.actor.items?.values?.() ?? this.actor.items ?? [])]
       .filter((i) => i.type === "equipamento");
     if (modo === "vender" && !itens.length) { ui.notifications.warn("Sem equipamento na ficha para vender."); return; }
-    const opcoesFicha = itens.map((i) => `<option value="${i.id}">${escaparHtmlChat(i.name)} — ${i.system.preco ?? 0} Ryos (qtd ${i.system.quantidade ?? 0}${i.system.origemAquisicao === "vila" ? ", da vila" : ""})</option>`).join("");
+    // Onda 151 — id/preço/quantidade forjados escapados (HTML do
+    // diálogo); preço não-numérico não vira texto/NaN na conta.
+    // Onda 234 — preço negativo forjado virava total negativo;
+    // quantidade sem teto passava do schema do item (9999).
+    const precoItem = (i) => Number.isFinite(Number(i.system?.preco))
+      ? Math.max(0, Number(i.system.preco)) : 0;
+    const qtdSegura = (v) => Math.min(9999,
+      Math.max(1, Math.floor(Number(v) || 1)));
+    const opcoesFicha = itens.map((i) => `<option value="${escaparHtmlChat(String(i.id))}">${escaparHtmlChat(i.name)} — ${precoItem(i)} Ryos (qtd ${escaparHtmlChat(String(i.system?.quantidade ?? 0))}${i.system?.origemAquisicao === "vila" ? ", da vila" : ""})</option>`).join("");
     // v3.22.0 — Catálogo LB p.140 comprável (item entra na ficha;
     // serviço só debita). Vender continua só item da ficha.
     const opcoesCatalogo = modo === "comprar"
       ? `<optgroup label="Catálogo LB p. 140">${CATALOGO_ITENS_SERVICOS_LB140.map((i) =>
           `<option value="catalogo:${i.id}">${escaparHtmlChat(i.nome)} — ${i.preco} Ryos${i.servico ? " (serviço)" : ""}</option>`).join("")}</optgroup>` : "";
     const opcoes = (opcoesFicha ? `<optgroup label="Na ficha">${opcoesFicha}</optgroup>` : "") + opcoesCatalogo;
+    // Onda 82 — prévia do total antes de fechar (mesma conta do ator).
+    const precos = new Map([...itens.map((i) => [i.id, precoItem(i)]),
+      ...(modo === "comprar" ? CATALOGO_ITENS_SERVICOS_LB140.map((i) => [`catalogo:${i.id}`, i.preco]) : [])]);
     const r = await foundry.applications.api.DialogV2.input({
       window: { title: modo === "comprar" ? "Comprar (LB p. 126)" : "Vender por metade (LB p. 126)" },
-      content: `<div><p><label>Item <select name="itemId">${opcoes}</select></label></p>
-        <p><label>Quantidade <input type="number" name="quantidade" min="1" step="1" value="1" /></label></p>
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Item <select name="itemId">${opcoes}</select></label></p>
+        <p><label>${game.i18n.localize("SHINOBI.Quantidade")} <input type="number" inputmode="numeric" name="quantidade" min="1" max="9999" step="1" value="1" /></label></p>
+        <p data-economia-total aria-live="polite"></p>
         <p>Total de Ryos: ${this.actor.ryosTotalDerivado()} (mãos + guardados).</p></div>`,
       modal: true, rejectClose: false,
-      ok: { label: modo === "comprar" ? "Comprar" : "Vender" }
+      ok: { label: modo === "comprar" ? "Comprar" : "Vender" },
+      render: (ev, dialog) => {
+        const raiz = dialog?.element ?? ev?.target ?? null;
+        if (!raiz?.querySelector) return;
+        const atualizar = () => {
+          const preco = precos.get(raiz.querySelector('[name="itemId"]')?.value) ?? 0;
+          const qtd = qtdSegura(raiz.querySelector('[name="quantidade"]')?.value);
+          const total = modo === "comprar" ? preco * qtd : valorVendaTotal(preco, qtd);
+          const caixa = raiz.querySelector("[data-economia-total]");
+          if (caixa) caixa.textContent = `${modo === "comprar" ? "Custo" : "Recebe"}: ${total} Ryos (${qtd}×).`;
+        };
+        for (const campo of raiz.querySelectorAll("select,input")) campo.addEventListener("input", atualizar);
+        atualizar();
+      }
     }).catch(() => null);
     if (!r) return;
-    const qtd = Math.max(1, Math.floor(Number(r.quantidade) || 1));
+    const qtd = qtdSegura(r.quantidade);
     if (modo === "comprar" && String(r.itemId).startsWith("catalogo:")) {
       const dados = dadosCompraCatalogo(String(r.itemId).slice(9));
       if (dados) await this.actor.comprarItem(dados, { quantidade: qtd });
@@ -1840,11 +2315,30 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onRecompensaMissao() {
     const atores = [...(game.actors?.values?.() ?? [])]
       .filter((a) => a.type === "shinobi");
-    const caixas = atores.map((a) => `<p><label><input type="checkbox" name="participante" value="${a.id}" ${a.id === this.actor.id ? "checked" : ""} /> ${escaparHtmlChat(a.name)}</label></p>`).join("");
+    // Onda 69 — HTML equilibrado (sem </div> órfão por participante,
+// que fechava o diálogo no 1º nome) e id escapado no value.
+    const caixas = atores.map((a) => `<p><label><input type="checkbox" name="participante" value="${escaparHtmlChat(a.id)}" ${a.id === this.actor.id ? "checked" : ""} /> ${escaparHtmlChat(a.name)}</label></p>`).join("");
     const r = await foundry.applications.api.DialogV2.input({
       window: { title: "Recompensa de missão (LB p. 286–287)" },
-      content: `<div><p><label>Rank <select name="rank">${["D","C","B","A","S"].map((x) => `<option value="${x}">${x}</option>`).join("")}</select></label></p>${caixas}</div>`,
-      modal: true, rejectClose: false, ok: { label: "Creditar" }
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>${game.i18n.localize("SHINOBI.Rank")} <select name="rank">${["D","C","B","A","S"].map((x) => `<option value="${x}">${x}</option>`).join("")}</select></label></p><fieldset><legend>Participantes</legend>${caixas}</fieldset><p data-recompensa-aviso aria-live="polite"></p></div>`,
+      modal: true, rejectClose: false, ok: { label: "Creditar" },
+      // Onda 82 — valida antes de fechar: sem participante o OK
+      // desabilita com aviso (antes fechava e só então recusava).
+      render: (ev, dialog) => {
+        const raiz = dialog?.element ?? ev?.target ?? null;
+        if (!raiz?.querySelector) return;
+        const atualizar = () => {
+          const participantes = raiz.querySelectorAll('[name="participante"]:checked').length;
+          const calc = recompensaMissao(raiz.querySelector('[name="rank"]')?.value, Math.max(1, participantes));
+          const botaoOk = raiz.querySelector('[data-action="ok"]');
+          if (botaoOk) botaoOk.disabled = !participantes;
+          const aviso = raiz.querySelector("[data-recompensa-aviso]");
+          if (aviso) aviso.textContent = !participantes ? "Escolha ao menos um participante."
+            : calc ? `${calc.porShinobi} Ryos por shinobi (${participantes} ${participantes === 1 ? "participante" : "participantes"}).` : "";
+        };
+        for (const campo of raiz.querySelectorAll("select,input")) campo.addEventListener("input", atualizar);
+        atualizar();
+      }
     }).catch(() => null);
     if (!r) return;
     const ids = Array.isArray(r.participante) ? r.participante
@@ -1856,19 +2350,31 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** v3.16.0 — Dispensar invocação vinculada/sem token (LB p. 225). */
   static async #onDispensarInvocacao(event, target) {
-    const ator = target.dataset.atorId
-      ? game.actors?.get(target.dataset.atorId) : this.actor;
+    // Onda 234 — id stale/forjado dispensava invocação de outro
+    // invocador (a lista da aba só mostra as vinculadas a este).
+    // Sem id, a própria ficha da invocação dispensa a si mesma.
+    if (!target.dataset.atorId) { await this.actor.dispensarInvocacao(); return; }
+    const vinculada = typeof this.actor.invocacoes === "function"
+      && this.actor.invocacoes().some((a) => a.id === target.dataset.atorId);
+    if (!vinculada) {
+      ui.notifications?.warn("Esta invocação não está vinculada a este personagem — confira antes de dispensar.");
+      return;
+    }
+    const ator = game.actors?.get(target.dataset.atorId);
     if (ator) await ator.dispensarInvocacao();
   }
 
   static async #onRemoverItem(event, target) {
+    if (!this._exigeEditar()) return;
     const item = this.actor.items.get(target.dataset.itemId);
     if (!item) return;
     const confirmar = await foundry.applications.api.DialogV2.confirm({
-      window: { title: item.name },
-      content: `<p>${game.i18n.localize("SHINOBI.Remover")} <strong>${escaparHtmlChat(item.name)}</strong>?</p>`
+      window: { title: `${game.i18n.localize("SHINOBI.Remover")} ${item.name}` },
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Remover")} <strong>${escaparHtmlChat(item.name)}</strong>?</p></div>`
     });
-    if (confirmar) await item.delete();
+    // Onda 108 — item removido por outro cliente durante a
+    // confirmação não é apagado de novo (nem lança).
+    if (confirmar && this.actor.items.get(item.id) === item) await item.delete();
   }
 
   /**
@@ -1891,63 +2397,161 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #onPickerCompendio(event, target) {
     event?.preventDefault?.();
     if (this._modo() !== "editar") return;
-    const livroDe = (nome) => nome.includes("guia-avancado") ? "Guia Avançado"
-      : nome.includes("vol-2") ? "Hijutsus Vol. 2"
-      : nome.includes("hijutsus-4-1b") ? "Livro de Hijutsus 4.1.b" : "Livro Básico";
+    const livroDe = (nomeBruto) => {
+      const nome = typeof nomeBruto === "string" ? nomeBruto : "";
+      return nome.includes("guia-avancado") ? "Guia Avançado"
+        : nome.includes("vol-2") ? "Hijutsus Vol. 2"
+        : nome.includes("hijutsus-4-1b") ? "Livro de Hijutsus 4.1.b" : "Livro Básico";
+    };
     const entradas = [];
     for (const pack of game.packs ?? []) {
       if (pack.metadata?.packageName !== "shinobi-no-sho-compendium"
         || pack.metadata?.type !== "Item") continue;
-      const indice = await pack.getIndex();
+      // Onda 177 — pack que falha no índice não mata o picker
+      // inteiro sem feedback: avisa e os demais packs listam.
+      let indice;
+      try { indice = await pack.getIndex(); } catch {
+        ui.notifications?.warn("Compêndio filtrado: um pack não pôde ser lido e ficou fora da lista.");
+        continue;
+      }
       for (const e of indice) entradas.push({
         uuid: e.uuid, name: e.name, livro: livroDe(pack.metadata.name ?? ""),
         categoria: e.system?.categoria || e.system?.origemTipo || e.type || "",
         claId: e.system?.claId ?? "",
         nivel: e.system?.nivelComprado || e.system?.nivel || 0 });
     }
+    // Onda 123 — mesmo uuid em dois packs (cópia/legado) aparecia
+    // duplicado e o contador (Set de uuid) divergia das linhas.
+    const vistasPicker = new Set();
+    for (let i = entradas.length - 1; i >= 0; i--) {
+      if (!entradas[i].uuid || vistasPicker.has(entradas[i].uuid))
+        entradas.splice(i, 1);
+      else vistasPicker.add(entradas[i].uuid);
+    }
     if (!entradas.length) { ui.notifications?.warn("Compêndio filtrado: nenhum pack de itens do módulo encontrado."); return; }
-    const ncMax = Math.floor((this.actor.system?.nivel ?? 4) / 2);
+    // Onda 234 — NC Infinity/string virava limite Infinity/NaN e
+    // o filtro por NC parava de filtrar; fallback NC 4, teto 99.
+    const nivelPicker = Number.isFinite(Number(this.actor.system?.nivel))
+      ? Math.min(99, Math.max(1, Number(this.actor.system.nivel))) : 4;
+    const ncMax = Math.floor(nivelPicker / 2);
     const opcoes = (valores) => ["", ...new Set(valores.filter(Boolean))].sort()
       .map((v) => `<option value="${escaparHtmlChat(v)}">${escaparHtmlChat(v || "Todos")}</option>`).join("");
     const linhas = entradas.map((e) => `<label class="picker-linha" data-nome="${escaparHtmlChat(e.name)}"
       data-livro="${escaparHtmlChat(e.livro)}" data-categoria="${escaparHtmlChat(e.categoria)}"
-      data-cla="${escaparHtmlChat(e.claId)}" data-nivel="${e.nivel}">
+      data-cla="${escaparHtmlChat(e.claId)}" data-nivel="${escaparHtmlChat(String(e.nivel))}">
       <input type="radio" name="uuid" value="${escaparHtmlChat(e.uuid)}" />
-      ${escaparHtmlChat(e.name)} <small>${escaparHtmlChat(e.livro)} · ${escaparHtmlChat(e.categoria)}${e.claId ? ` · ${escaparHtmlChat(e.claId)}` : ""}${e.nivel ? ` · Nv ${e.nivel}` : ""}</small></label>`).join("");
+      ${escaparHtmlChat(e.name)} <small>${escaparHtmlChat(e.livro)} · ${escaparHtmlChat(e.categoria)}${e.claId ? ` · ${escaparHtmlChat(e.claId)}` : ""}${e.nivel ? ` · Nv ${escaparHtmlChat(String(e.nivel))}` : ""}</small></label>`).join("");
     const resultado = await foundry.applications.api.DialogV2.input({
       window: { title: "Compêndio filtrado — adicionar à ficha" },
-      content: `<div class="picker-compendio">
+      content: `<div class="shinobi-no-sho shinobi-dialogo picker-compendio">
         <p><label>Livro <select name="fLivro">${opcoes(entradas.map((e) => e.livro))}</select></label>
-        <label>Categoria <select name="fCategoria">${opcoes(entradas.map((e) => e.categoria))}</select></label>
-        <label>Clã <select name="fCla">${opcoes(entradas.map((e) => e.claId))}</select></label>
+        <label>${game.i18n.localize("SHINOBI.Categoria")} <select name="fCategoria">${opcoes(entradas.map((e) => e.categoria))}</select></label>
+        <label>${game.i18n.localize("SHINOBI.Cla")} <select name="fCla">${opcoes(entradas.map((e) => e.claId))}</select></label>
         <label><input type="checkbox" name="fNc" checked /> Só até o limite do NC (Nv ≤ ${ncMax})</label>
-        <label>Buscar <input type="search" name="fTexto" /></label></p>
-        <div class="picker-lista">${linhas}</div></div>`,
+                <label>Buscar <input type="search" name="fTexto" autocomplete="off" autofocus /></label></p>
+        <p data-picker-contador></p><p data-picker-anuncio aria-live="polite" class="sr-only"></p>
+        <fieldset><legend>Itens do compêndio</legend><div class="picker-lista">${linhas}</div></fieldset></div>`,
       modal: true, rejectClose: false, ok: { label: "Adicionar" },
       render: (ev, dialog) => {
         const raiz = dialog?.element ?? ev?.target ?? null;
         if (!raiz?.querySelector) return;
+        let timerAnuncioPicker = null, anunciadoPicker = "";
+        // Onda 123 — busca sem acento acha nome acentuado
+        // ("aptidao" → "Aptidão"): filtra sobre cópia normalizada,
+        // a linha exibida mantém o nome do compêndio.
+        const semAcento = (t) => String(t ?? "").normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "");
+        // Onda 132 — campos de filtro pré-normalizados 1× no render
+        // (trim+lower, como filtrarIndiceCompendio): por tecla só
+        // igualdade/includes, sem renormalizar 469 entradas.
+        const normPicker = (v) => String(v ?? "").trim().toLowerCase();
+        const entradasBusca = entradas.map((e) => ({ ...e,
+          name: normPicker(semAcento(e.name)), livro: normPicker(e.livro),
+          categoria: normPicker(e.categoria), claId: normPicker(e.claId) }));
+        // Onda 132 — linhas+radio cacheados no render (DOM do diálogo
+        // é estático; antes 469 querySelectorAll+querySelector/tecla).
+        const linhasPicker = [...raiz.querySelectorAll(".picker-linha")]
+          .map((linha) => ({ linha, radio: linha.querySelector("input") }));
+        // Onda 168 — campos/contador/OK/anúncio cacheados no render
+        // (antes 8 querySelector/tecla, [name="uuid"]:checked
+        // varrendo os 469 radios); selecionado sai do laço abaixo.
+        const campoPicker = (n) => raiz.querySelector(`[name="${n}"]`);
+        const fLivro = campoPicker("fLivro"), fCategoria = campoPicker("fCategoria");
+        const fCla = campoPicker("fCla"), fNc = campoPicker("fNc");
+        const fTexto = campoPicker("fTexto");
+        const contador = raiz.querySelector("[data-picker-contador]");
+        const anuncioPicker = raiz.querySelector("[data-picker-anuncio]");
+        const botaoOkPicker = raiz.querySelector('[data-action="ok"]');
         const filtrar = () => {
-          const v = (n) => raiz.querySelector(`[name="${n}"]`)?.value ?? "";
-          const visiveis = new Set(filtrarIndiceCompendio(entradas, {
-            livro: v("fLivro"), categoria: v("fCategoria"), claId: v("fCla"),
-            ncMax: raiz.querySelector('[name="fNc"]')?.checked ? ncMax : null,
-            texto: v("fTexto") }).map((e) => e.uuid));
-          for (const linha of raiz.querySelectorAll(".picker-linha"))
-            linha.hidden = !visiveis.has(linha.querySelector("input")?.value);
+          const visiveis = new Set(filtrarIndiceCompendio(entradasBusca, {
+            livro: fLivro?.value ?? "", categoria: fCategoria?.value ?? "",
+            claId: fCla?.value ?? "",
+            ncMax: fNc?.checked ? ncMax : null,
+            texto: semAcento(fTexto?.value ?? "") }).map((e) => e.uuid));
+          let selecionado = false;
+          for (const { linha, radio } of linhasPicker) {
+            linha.hidden = !visiveis.has(radio?.value);
+            if (linha.hidden && radio?.checked) radio.checked = false;
+            if (radio?.checked) selecionado = true;
+          }
+          // Onda 82 — contador + OK só com seleção visível.
+          // Onda 93 — motivo do OK desabilitado no contador
+          // aria-live (antes só "N visíveis", sem dizer o próximo passo).
+          const textoContador = !visiveis.size
+            ? "Nenhum item visível com esses filtros — afrouxe livro/categoria/clã/NC ou a busca."
+            : `${visiveis.size} de ${entradas.length} ${visiveis.size === 1 ? "item visível" : "itens visíveis"}.${selecionado ? "" : " Selecione um item para adicionar."}`;
+          if (contador) contador.textContent = textoContador; // visual imediato
+          // Onda 99 — anúncio debounced: aria-live no contador
+          // repetia a contagem + "selecione" a cada tecla/filtro.
+          clearTimeout(timerAnuncioPicker);
+          if (textoContador !== anunciadoPicker) {
+            timerAnuncioPicker = setTimeout(() => {
+              // Onda 168 — diálogo fechado no debounce: não escreve
+              // em nó destacado (nem retém a raiz pelo timer).
+              if (!anuncioPicker || anuncioPicker.isConnected === false) return;
+              anunciadoPicker = textoContador;
+              anuncioPicker.textContent = "";
+              anuncioPicker.textContent = textoContador;
+            }, 600);
+          }
+          if (botaoOkPicker) botaoOkPicker.disabled = !selecionado;
         };
-        for (const campo of raiz.querySelectorAll("select,input"))
-          campo.addEventListener("input", filtrar);
+        // Onda 168 — 5 campos de filtro diretos + radios delegados
+        // na raiz (input borbulha): 6 listeners, não 474.
+        for (const campo of [fLivro, fCategoria, fCla, fNc, fTexto])
+          campo?.addEventListener?.("input", filtrar);
+        raiz.addEventListener?.("input", (ev) => {
+          if (ev.target?.name === "uuid") filtrar();
+        });
+        // Onda 123 — Enter na busca confirmava o diálogo (form)
+        // sem seleção; agora leva o foco ao 1º item visível
+        // (setas do radio escolhem, Enter no radio/Adicionar confirma).
+        fTexto?.addEventListener?.("keydown", (ev) => {
+          if (ev.key !== "Enter") return;
+          ev.preventDefault();
+          for (const { linha, radio } of linhasPicker) {
+            if (!linha.hidden) { radio?.focus?.(); break; }
+          }
+        });
         filtrar();
       }
     }).catch(() => null);
-    if (!resultado?.uuid) return;
+    if (!resultado?.uuid) {
+      if (resultado) ui.notifications?.warn("Compêndio filtrado: selecione um item visível.");
+      return;
+    }
     const doc = await fromUuid(resultado.uuid).catch(() => null);
     if (!doc) { ui.notifications?.warn("Compêndio filtrado: entrada não encontrada."); return; }
-    await this.actor.createEmbeddedDocuments("Item", [doc.toObject()]);
+    // Onda 108 — mesmo caminho do arrastar: duplicada bloqueia,
+    // PP/pré-requisito avisam, dispositivo instala, efeito cria o
+    // poder. Criar embedded direto furava tudo isso.
+    await this._onDropItem(null, doc);
   }
 
   static #onEditarRetrato(event, target) {
+    // Onda 151 — botão disabled+motivo no Jogar é só DOM;
+    // dispatch/macro abria o FilePicker e gravava a imagem.
+    if (!this._exigeEditar()) return;
     // v2.40.2 (item 7) — Retrato e token são imagens DIFERENTES de
     // propósito: retrato grava só em actor.img; token grava só em
     // prototypeToken.texture.src (o que o Foundry usa ao arrastar o
@@ -1963,6 +2567,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
 
   static #onEditarToken(event, target) {
+    if (!this._exigeEditar()) return; // onda 151: idem retrato
     const atual = this.actor.prototypeToken?.texture?.src ?? this.actor.img;
     const picker = new foundry.applications.apps.FilePicker({
       type: "image",
@@ -2011,7 +2616,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    */
   static async #onInvocar(event, target) {
     const especieId = this._kuchiyoseEspecie ?? "";
-    const quantidade = this._kuchiyoseQuantidade ?? 1;
+    const quantidade = Math.min(8, Math.max(1,
+      Math.trunc(Number(this._kuchiyoseQuantidade) || 1)));
     await this.actor.rollInvocar({ especieId, quantidade });
   }
 
@@ -2021,9 +2627,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * atributos na ficha criada.
    */
   static async #onCriarInvocacao(event, target) {
+    if (!this._exigeEditar()) return;
     const especieId = this._kuchiyoseEspecie ?? "";
-    const quantidade = this._kuchiyoseQuantidade ?? 1;
-    const criado = await this.actor.criarInvocacao({ especieId, quantidade });
+    const quantidade = Math.min(8, Math.max(1,
+      Math.trunc(Number(this._kuchiyoseQuantidade) || 1)));
+    const criado = await this.actor.criarInvocacao({ especieId, quantidade, preparo: true }); // onda75: botão so-editar = preparo de ficha declarado
     if (criado) ui.notifications.info(`${criado.name} — ficha criada. Ajuste os atributos e o NC na ficha da invocação.`);
   }
 
@@ -2040,17 +2648,41 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * (H2 p. 102), usa os dispositivos e as aptidões do exemplo.
    */
   static async #onCriarMarionete(event, target) {
+    if (!this._exigeEditar()) return;
     const exemploId = this._kugutsuExemplo ?? "";
-    const nome = (this._kugutsuNome ?? "").trim();
-    const tamanho = this._kugutsuTamanho ?? "Média";
+    // Onda 189 — exemplo/tamanho stale (outra janela/legado): o
+    // exemplo sumido não vira marionete comum em silêncio e o
+    // tamanho fora da lista não é rejeitado pelo schema sem aviso.
+    if (exemploId && !MARIONETES_EXEMPLO.some((m) => m.id === exemploId)) {
+      ui.notifications.warn("Exemplo de marionete não encontrado — escolha outro exemplo ou nenhum.");
+      return;
+    }
+    const nome = textoSeguro(this._kugutsuNome);
+    const tamanho = ["Pequena", "Média", "Grande"].includes(this._kugutsuTamanho)
+      ? this._kugutsuTamanho : "Média";
     const criado = await this.actor.criarMarionete({ nome, exemploId, tamanho });
     if (criado) ui.notifications.info(`${criado.name} — ficha criada. Ajuste os dispositivos e os parâmetros na ficha da marionete.`);
   }
 
   /** v1.7.0 — Criar o conjunto Akahigi (H2 p. 97–98): 100 marionetes, 40 de chakra, 1× por cena. */
   static async #onCriarConjuntoAkahigi(event, target) {
+    if (!this._exigeEditar()) return;
     const criado = await this.actor.criarConjuntoAkahigi();
     if (criado) ui.notifications.info(`${criado.name} — conjunto criado.`);
+  }
+
+  /** Onda 234 — marionete da lista vinculada a este marionetista
+   * (id stale/forjado conectava/reparava/ejetava marionete de
+   * outro; reparar/ejetar nem conferem dono no ator). */
+  _marioneteVinculada(id) {
+    const vinculadas = typeof this.actor.resumoKugutsu === "function"
+      ? (this.actor.resumoKugutsu()?.marionetes ?? [])
+      : typeof this.actor.marionetes === "function" ? this.actor.marionetes() : [];
+    if (!vinculadas.some((m) => m.id === id)) {
+      ui.notifications?.warn("Esta marionete não está vinculada a este personagem — confira antes de agir.");
+      return null;
+    }
+    return (typeof game !== "undefined" && game.actors?.get) ? game.actors.get(id) : null;
   }
 
   /** v1.7.0 — Abre a ficha de uma marionete vinculada ao marionetista. */
@@ -2062,39 +2694,60 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** v1.7.0 — Conectar os fios de chakra (ação parcial + 1 chakra — H2 p. 85). */
   static async #onConectarMarionete(event, target) {
-    const id = target.dataset.marioneteId;
-    const marionete = (typeof game !== "undefined" && game.actors?.get) ? game.actors.get(id) : null;
+    const marionete = this._marioneteVinculada(target.dataset.marioneteId);
     if (marionete) await this.actor.conectarMarionete(marionete);
   }
 
   /** v1.7.0 — Desconectar os fios de chakra (ação livre — H2 p. 85). */
   static async #onDesconectarMarionete(event, target) {
-    const id = target.dataset.marioneteId;
-    const marionete = (typeof game !== "undefined" && game.actors?.get) ? game.actors.get(id) : null;
+    const marionete = this._marioneteVinculada(target.dataset.marioneteId);
     if (marionete) await this.actor.desconectarMarionete(marionete);
   }
 
   /** v1.7.0 — Reparar a marionete (restaura a absorção — H2 p. 89). */
   static async #onRepararMarionete(event, target) {
-    const id = target.dataset.marioneteId;
-    const marionete = (typeof game !== "undefined" && game.actors?.get) ? game.actors.get(id) : null;
+    const marionete = this._marioneteVinculada(target.dataset.marioneteId);
     if (marionete) await this.actor.repararMarionete(marionete);
   }
 
   /** v1.7.0 — Ejetar o Receptáculo para outra marionete (Hitokugutsu Completa — H2 p. 99–100). */
   static async #onEjetarReceptaculo(event, target) {
-    const id = target.dataset.marioneteId;
-    const marionete = (typeof game !== "undefined" && game.actors?.get) ? game.actors.get(id) : null;
+    const marionete = this._marioneteVinculada(target.dataset.marioneteId);
     if (marionete) await this.actor.ejetarReceptaculo(marionete);
   }
 
   /** v1.7.0 — Remover um dispositivo instalado na ficha da marionete. */
   static async #onRemoverDispositivo(event, target) {
+    if (!this._exigeEditar()) return;
     const idx = parseInt(target.dataset.index ?? "-1", 10);
-    if (idx < 0) return;
-    const lista = [...(this.actor.system.marionete?.dispositivos ?? [])];
-    lista.splice(idx, 1);
-    await this.actor.update({ "system.marionete.dispositivos": lista });
+    const lista = dispositivosSeguros(this.actor); // onda 219: índice = lista exibida
+    const disp = lista[idx];
+    if (!disp) return;
+    // Onda 108 — índice stale (lista mudou desde o render) não
+    // remove o dispositivo errado; e remover pede confirmação,
+    // como remover item já pedia.
+    if (target.dataset.dispositivoId && disp.id !== target.dataset.dispositivoId) {
+      ui.notifications?.warn("A lista de dispositivos mudou — confira antes de remover.");
+      return;
+    }
+    const nome = dispositivoKugutsuPorId(disp.id ?? "")?.nome ?? disp.id ?? "dispositivo";
+    const confirmar = await foundry.applications.api.DialogV2.confirm({
+      window: { title: `${game.i18n.localize("SHINOBI.Remover")} ${nome}` },
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Remover")} <strong>${escaparHtmlChat(nome)}</strong>?</p></div>`
+    });
+    if (!confirmar) return;
+    const atual = dispositivosSeguros(this.actor);
+    // Onda 234 — dois dispositivos com o mesmo id trocados durante
+    // a confirmação: id igual não basta, o slot/cargas/robusto do
+    // índice tem que ser o mesmo que a tela mostrou.
+    if (atual[idx]?.id !== disp.id || atual[idx]?.slot !== disp.slot
+      || atual[idx]?.cargas !== disp.cargas
+      || !!atual[idx]?.robusto !== !!disp.robusto) {
+      ui.notifications?.warn("A lista de dispositivos mudou — confira antes de remover.");
+      return;
+    }
+    atual.splice(idx, 1);
+    await this.actor.update({ "system.marionete.dispositivos": atual });
   }
 
   /**
@@ -2123,12 +2776,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ui.notifications.warn("Somente o mestre pode aumentar o NC de um personagem.");
       return;
     }
-    const exp = this.actor.system.criacao?.exp ?? 0;
-    if (exp < 100) return;
-    const ncAtual = this.actor.system.nivel ?? 4;
+    // Onda 234 — EXP não-numérico ("lixo" < 100 é falso) abria a
+    // confirmação e NC string concatenava ("NC 4 → NC 41").
+    const exp = Number(this.actor.system.criacao?.exp);
+    if (!Number.isFinite(exp) || exp < 100) return;
+    const ncAtual = Number.isFinite(Number(this.actor.system.nivel))
+      ? Math.trunc(Number(this.actor.system.nivel)) : 4;
     const confirmar = await foundry.applications.api.DialogV2.confirm({
       window: { title: game.i18n.localize("SHINOBI.Criacao.EvoluirPorExp") },
-      content: `<p>${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpConfirmar")} NC ${ncAtual} → NC ${ncAtual + 1}? ${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpNota")}</p>`
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpConfirmar")} NC ${ncAtual} → NC ${ncAtual + 1}? ${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpNota")}</p></div>`
     });
     if (confirmar) await this.actor.evoluirPorExp();
   }
@@ -2140,16 +2796,103 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * efeitos" da ficha do item de poder; comportamento idêntico.
    */
   static async #onEditarPoder(event, target) {
+    // Onda 151 — botão so-editar escondido no Jogar é só CSS;
+    // dispatch/macro abria o diálogo de construção do poder.
+    if (!this._exigeEditar()) return;
     await abrirDialogoEditarPoder(this.actor, target.dataset.poderId ?? "");
   }
 
   static async #onSubmit(event, form, formData) {
-    const dados = { ...formData.object };
+    let dados = { ...formData.object };
+    // Onda 108 — submitOnChange disparava o form INTEIRO: campo
+    // habilitado com valor velho (outro cliente editou) sobrescrevia
+    // a edição nova ao salvar qualquer outro campo. Com campo alvo
+    // do change, só ele vai; sem alvo (programático/fechar), tudo.
+    const alvoNome = event?.target?.name;
+    if (alvoNome && event.target !== form)
+      dados = alvoNome in dados ? { [alvoNome]: dados[alvoNome] } : {};
+    // Onda 177 — change de controle SEM name (readonly com name
+    // removido pelo motivo focável, transitório) não é edição de
+    // campo: sem isto caía no "sem alvo" e gravava o form inteiro
+    // stale por cima de edição nova de outro cliente.
+    else if (event?.target && event.target !== form) dados = {};
+    // Onda 151 — allowlist: só campo que existe no form grava.
+    // Dispatch forjado mandava flags.core.sheetClass (Estudante),
+    // ownership, img, derivados e claId por cima do ator. Form
+    // real sempre tem campos nomeados (header); sem nenhum
+    // (stub/programático sem DOM), mantém o comportamento antigo.
+    const nomesForm = new Set([...(form?.querySelectorAll?.("[name]") ?? [])]
+      .map((el) => el.name).filter(Boolean));
+    if (nomesForm.size)
+      for (const chave of Object.keys(dados))
+        if (!nomesForm.has(chave)) delete dados[chave];
+    // Onda 108 — numérico lixo/Infinity fora e fracionário em
+    // campo inteiro (step=1) truncado: o schema integer rejeitava
+    // a edição inteira por um "7.9" digitado.
+    for (const el of form?.querySelectorAll?.('input[type="number"][name]') ?? []) {
+      if (!(el.name in dados)) continue;
+      // Vazio é do descartarNumericosVazios (Number(null) é 0 e
+      // transformava campo apagado em zero gravado).
+      if (dados[el.name] == null || dados[el.name] === "") continue;
+      const v = Number(dados[el.name]);
+      if (!Number.isFinite(v)) { delete dados[el.name]; continue; }
+      // Onda 129 — min/max declarados no template (faixa do
+      // schema) prendem o valor: fora da faixa o schema rejeitava
+      // a edição inteira (atributo 999, base 9, vitalidade
+      // −500) e o campo ficava mostrando número não salvo.
+      let preso = String(el.step ?? "") === "1" ? Math.trunc(v) : v;
+      const min = el.min === "" || el.min == null ? NaN : Number(el.min);
+      const max = el.max === "" || el.max == null ? NaN : Number(el.max);
+      if (Number.isFinite(min)) preso = Math.max(min, preso);
+      if (Number.isFinite(max)) preso = Math.min(max, preso);
+      dados[el.name] = preso;
+    }
+    // Onda 189 — select forjado/stale fora das opções do form
+    // (tamanho, modo PdM, espécie, tamanho da marionete): o
+    // schema com choices rejeitava a edição inteira; descarta
+    // só esse campo, como o numérico fora da faixa.
+    for (const el of form?.querySelectorAll?.("select[name]") ?? []) {
+      if (!(el.name in dados)) continue;
+      const opcoes = [...(el.options ?? [])].map((o) => o.value);
+      if (opcoes.length && !opcoes.includes(dados[el.name]))
+        delete dados[el.name];
+    }
+    // Onda 85 — numérico apagado (null/"") fora do patch: a
+    // validação rejeitava a edição inteira por um campo vazio.
+    descartarNumericosVazios(dados, form);
+    // Onda 93 — readonly (nome/vila/estilo/invocador/marionetista/
+    // poderes no Jogar) e hidden (clã) submetem o valor da tela:
+    // um submit de vital/ryos sobrescrevia edição nova de outro
+    // cliente com o valor velho. Quem edita esses campos salva
+    // pelo próprio caminho (nome/clã) ou no Editar (não-readonly).
+    for (const el of form?.querySelectorAll?.(
+      '[readonly][name], input[type="hidden"][name]') ?? [])
+      delete dados[el.name];
+    // Onda 129 — construção da Principal/cabeçalho só no Editar
+    // também no submit (disabled é só DOM; dispatch/macro gravava
+    // atributo/perícia/NC no Jogar). Recurso atual (vitalidade/
+    // chakra/absorção) continua gravando no Jogar, como desenhado.
+    const modoJogarSubmit = (this._modo?.() ?? "editar") !== "editar";
+    if (modoJogarSubmit)
+      for (const chave of Object.keys(dados))
+        if (/^system\.(atributos|habilidades|pericias|sociais)\./.test(chave)
+          || ["system.recursos.absorcao.max", "system.recursos.dureza",
+            "system.nivel", "system.tamanho"].includes(chave)
+          || chave.startsWith("system.pdm.")
+          // Onda 151 — construção Kuchiyose/Kugutsu também só no
+          // Editar (disabled no template era só DOM): espécie/
+          // nível/comoHijutsu/capanga, marionete e parâmetros.
+          // Mesa continua: quantidade, cargas, conectada,
+          // absorção atual, receptáculo.
+          || /^system\.kuchiyose\.(especie|nivelPoder|comoHijutsu|capanga)$/.test(chave)
+          || /^system\.marionete\.(tamanho|mecanismos|prestidigitacao|espirito|conjuntoAkahigi|poderes)$/.test(chave)
+          || chave.startsWith("system.marionete.parametros."))
+          delete dados[chave];
     // v1.6.0 — a escolha da aba Kuchiyose é transitória (não é dado da
     // ficha): guarda na instância para a aba não perder a seleção no
     // re-render, e NÃO envia ao Actor.
     if (dados.kuchiyoseEspecie !== undefined) this._kuchiyoseEspecie = dados.kuchiyoseEspecie;
-    if (dados.kuchiyoseQuantidade !== undefined) this._kuchiyoseQuantidade = parseInt(dados.kuchiyoseQuantidade, 10) || 1;
+    if (dados.kuchiyoseQuantidade !== undefined) this._kuchiyoseQuantidade = Math.min(8, Math.max(1, parseInt(dados.kuchiyoseQuantidade, 10) || 1));
     delete dados.kuchiyoseEspecie;
     delete dados.kuchiyoseQuantidade;
     // v1.7.0 — a escolha da aba Kugutsu é transitória (não é dado da
@@ -2170,6 +2913,37 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     } else if ("name" in dados) {
       delete dados.name;
     }
+    // Array grava inteiro: chaves por índice do form remontam a
+    // lista atual preservando id e campos que a ficha não edita.
+    const prefixoDispositivos = "system.marionete.dispositivos.";
+    const chavesDispositivos = Object.keys(dados).filter((k) => k.startsWith(prefixoDispositivos));
+    if (chavesDispositivos.length) {
+      const dispositivos = dispositivosSeguros(this.actor).map((d) => ({ ...d }));
+      let dispositivoAplicado = false;
+      for (const chave of chavesDispositivos) {
+        const m = chave.slice(prefixoDispositivos.length).match(/^(\d+)\.(slot|cargas|robusto)$/);
+        const disp = m ? dispositivos[Number(m[1])] : null;
+        // Onda 108 — índice stale: o campo nasceu p/ outro
+        // dispositivo (lista mudou); não aplica no atual.
+        const idCampo = [...(form?.querySelectorAll?.("[name]") ?? [])]
+          .find((el) => el.name === chave)?.dataset?.dispositivoId;
+        if (disp && idCampo && disp.id !== idCampo) {
+          ui.notifications?.warn("A lista de dispositivos mudou — confira antes de editar.");
+          delete dados[chave];
+          continue;
+        }
+        // Onda 151 — slot/robusto é construção (só Editar);
+        // cargas é mesa, presa ao teto do schema (999, não 9999:
+        // acima o update inteiro era rejeitado).
+        if (disp && m[2] === "slot" && !modoJogarSubmit && ["Leve", "Padrão", "Pesado"].includes(dados[chave])) { disp.slot = dados[chave]; dispositivoAplicado = true; }
+        else if (disp && m[2] === "cargas") { disp.cargas = Math.min(999, Math.max(0, parseInt(dados[chave], 10) || 0)); dispositivoAplicado = true; }
+        else if (disp && m[2] === "robusto" && !modoJogarSubmit) { disp.robusto = !!dados[chave]; dispositivoAplicado = true; }
+        delete dados[chave];
+      }
+      // Onda 234 — nenhum campo aplicado (slot/robusto no Jogar,
+      // índice stale): não grava a array inteira por cima.
+      if (dispositivoAplicado) dados["system.marionete.dispositivos"] = dispositivos;
+    }
     await this._atualizarAtor(dados);
   }
 
@@ -2180,6 +2954,33 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * do poder passa do Limite de Poder (metade do NC, LB p. 27).
    */
   async _onDropItem(event, item) {
+    if (!item) return false; // onda 189: drop sem item não lança
+    // Onda 85 — invariante Jogar/Editar: em Jogar nada entra na
+    // ficha por arrastar (construção é no Editar, como picker e
+    // botões so-editar já faziam).
+    if (this._modo() !== "editar") {
+      ui.notifications?.warn(
+        "Modo Jogar: item não entra na ficha — alterne para Editar para adicionar.");
+      return false;
+    }
+    // Onda 93 — item do PRÓPRIO ator (arrastar p/ reordenar na
+    // ficha) não é aquisição: sem custo, sem duplicada contra si
+    // mesmo; o núcleo só ordena.
+    const proprio = item?.parent === this.actor
+      || [...(this.actor.items ?? [])].some((i) => i === item);
+    if (proprio) return super._onDropItem(event, item);
+    // Id forjado não-string não derruba o drop (.trim em número/objeto).
+    const textoId = (v) => typeof v === "string" ? v.trim() : "";
+    // Onda 93 — duplicada bloqueada ANTES do aviso de custo (antes
+    // anunciava "−2 PP, restam X" e só depois bloqueava).
+    if (item?.type === "talento") {
+      const idNovo = idAptidaoItem(item);
+      if (idNovo && !APTIDOES_REPETIVEIS.includes(idNovo)
+        && this.actor.items.some((i) => i.type === "talento" && idAptidaoItem(i) === idNovo)) {
+        ui.notifications.warn(`${item.name}: o personagem já possui esta aptidão — duplicata bloqueada (evoluir é na ficha da aptidão).`);
+        return false;
+      }
+    }
     // v2.16.0 — Dispositivo Kugutsu (H2 p. 92–96): o item do compêndio
     // é só o catálogo arrastável — ao soltar na ficha da marionete
     // ele vira uma entrada instalada (system.marionete.dispositivos)
@@ -2191,7 +2992,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const det = dispositivoKugutsuDoItem(item);
       if (this.actor.type !== "marionete") {
         ui.notifications.warn(`Dispositivos Kugutsu só podem ser instalados em marionetes — arraste para a ficha da marionete (${det?.fonte ?? "H2 p. 92–96"}).`);
-        return;
+        return false;
       }
       if (typeof this.actor.instalarDispositivo === "function") {
         const res = await this.actor.instalarDispositivo(det?.id ?? item.system.dispositivoId);
@@ -2217,7 +3018,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (restantes < 0) ui.notifications.warn(`${item.name}: −${custo} PP, mas só restam ${pp.restantes} PP — o item entrou mesmo assim (confirme com o mestre).`);
         else ui.notifications.info(`${item.name}: −${custo} PP. Restam ${restantes} PP.`);
       } else if (pp && item.type === "talento" && custo === 0) {
-        ui.notifications.info(`${item.name}: gratuita (${this.actor.aptidoes().length + 1}ª das 3 aptidões gratuitas).`);
+        ui.notifications.info(`${item.name}: gratuita (dentro das 3 unidades gratuitas de aptidão).`);
       }
     }
     if (item?.type === "jutsu") {
@@ -2231,9 +3032,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         ui.notifications.warn(`Nível usado (${nivelUsado}) acima do Limite de Poder/Perícia (${limite} = metade do NC, LB p. 27). O item entrou mesmo assim — confirme com o mestre.`);
       }
       // v2.51.0 — identidade: desconhecido/duplicado avisa sem bloquear.
-      const poderIdNovo = (item.system?.poderId ?? "").trim();
-      const efeitoIdNovo = (item.system?.efeitoId ?? "").trim();
-      const basicoIdNovo = (item.system?.basicoId ?? "").trim();
+      const poderIdNovo = textoId(item.system?.poderId);
+      const efeitoIdNovo = textoId(item.system?.efeitoId);
+      const basicoIdNovo = textoId(item.system?.basicoId);
       if (poderIdNovo && !efeitoIdNovo && !poderIdConhecido(poderIdNovo)) {
         ui.notifications.warn(`${item.name}: poder desconhecido (${poderIdNovo}) — sem automação do catálogo até o mestre corrigir.`);
       } else if (poderIdNovo && !efeitoIdNovo
@@ -2246,7 +3047,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         && this.actor.items.some((i) => i.type === "jutsu" && (i.system?.efeitoId ?? "") === efeitoIdNovo)) {
         ui.notifications.warn(`${item.name}: efeito já possuído — a duplicada entrou mesmo assim. Confirme com o mestre.`);
       }
-      const efeitoRestritoNovo = (item.system?.efeitoRestritoId ?? "").trim();
+      const efeitoRestritoNovo = textoId(item.system?.efeitoRestritoId);
       if (efeitoRestritoNovo
         && this.actor.items.some((i) => i.type === "jutsu"
           && (i.system?.efeitoRestritoId ?? "") === efeitoRestritoNovo
@@ -2264,15 +3065,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // Regra clã OU hijutsu (LB p. 29): só avisa, não bloqueia — o
       // mestre pode permitir 2+ hijutsus ou hijutsu + clã (opcional).
       const cla = claNomeDoAtor(this.actor);
-      const claContainerNovo = (item.system?.claId ?? "").trim();
+      const claContainerNovo = textoId(item.system?.claId);
       const tipos = [...new Set([...this.actor.tiposHijutsu(), item.name])];
       const idNovoHijutsu = idHijutsuItem(item);
       if (claContainerNovo && this.actor.items.some((i) => i.type === "hijutsu"
-        && (i.system?.claId ?? "").trim() === claContainerNovo)) {
+        && textoId(i.system?.claId) === claContainerNovo)) {
         ui.notifications.warn(`${item.name}: container de clã já possuído — a duplicada entrou mesmo assim e o PP conta de novo. Confirme com o mestre.`);
       }
-      if ((item.system?.hijutsuId ?? "").trim() && !hijutsuIdConhecido(item.system.hijutsuId)) {
-        ui.notifications.warn(`${item.name}: hijutsu desconhecido (${item.system.hijutsuId.trim()}) — sem efeitos do catálogo até o mestre corrigir.`);
+      if (textoId(item.system?.hijutsuId) && !hijutsuIdConhecido(textoId(item.system.hijutsuId))) {
+        ui.notifications.warn(`${item.name}: hijutsu desconhecido (${textoId(item.system.hijutsuId)}) — sem efeitos do catálogo até o mestre corrigir.`);
       } else if (idNovoHijutsu && this.actor.items.some((i) => i.type === "hijutsu" && idHijutsuItem(i) === idNovoHijutsu)) {
         ui.notifications.warn(`${item.name}: hijutsu já possuído — a duplicada entrou mesmo assim. Confirme com o mestre.`);
       }
@@ -2302,7 +3103,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (detalheFerramenta.id === "kousen") ui.notifications.warn("Kousen: as manobras Amarrar e Puxar Projétil (LB p. 132) estão na parte Manobras do HUD (v1.4.0).");
       }
     }
-    if (item?.type === "talento" || (item?.type === "jutsu" && (item.system?.efeitoRestritoId ?? "").trim())) {
+    if (item?.type === "talento" || (item?.type === "jutsu" && textoId(item.system?.efeitoRestritoId))) {
       const avisoOrigem = avisoOrigemRestrita(this.actor, item);
       if (avisoOrigem) ui.notifications.warn(avisoOrigem);
     }
@@ -2311,14 +3112,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // incluídas): avisa sem bloquear — evolução é ação na ficha da
       // aptidão (Editar > Evoluir, +2 PP); repetível p/ outra escolha
       // (Especialista, Dano Extra, Usar Arma, genéricas) não avisa.
-      const idNovo = idAptidaoItem(item);
-      const repetiveis = ["especialista", "danoExtra", "usarArma", "maestria",
-        "perito", "periciaInata", "resistenciaMaior"];
-      if (idNovo && !repetiveis.includes(idNovo)
-        && this.actor.items.some((i) => i.type === "talento" && idAptidaoItem(i) === idNovo)) {
-        ui.notifications.warn(`${item.name}: o personagem já possui esta aptidão — duplicata bloqueada (evoluir é na ficha da aptidão).`);
-        return false;
-      }
       // v1.1.0 — Aptidões de Combate: pré-requisitos só avisam, nunca
       // bloqueiam — a decisão final é do mestre (LB p. 56–83). O item
       // solto ainda não está no ator, por isso a checagem é direta
@@ -2358,8 +3151,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // (o fluxo documentado é arrastar o poder; o efeito sozinho custa
     // 0 PP — o poder é pago no nível dele). O item já está embutido
     // aqui (o super._onDropItem acima cria o embedded).
-    if (item?.type === "jutsu" && (item.system?.efeitoId ?? "")) {
-      const efeito = efeitoComumPorId(item.system.efeitoId);
+    if (item?.type === "jutsu" && textoId(item.system?.efeitoId)) {
+      const efeito = efeitoComumPorId(textoId(item.system.efeitoId));
       if (efeito) {
         const temPoder = this.actor.jutsus().some((j) => (j.system?.poderId ?? "") === efeito.poderId && !(j.system?.efeitoId ?? ""));
         if (!temPoder) {
@@ -2374,7 +3167,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     // v2.55.0 — arrastar técnica restrita garante container da
     // origem + técnica escolhida (compra explícita; PP no container).
-    if (item?.type === "jutsu" && (item.system?.efeitoRestritoId ?? "").trim()
+    if (item?.type === "jutsu" && textoId(item.system?.efeitoRestritoId)
       && typeof this.actor.garantirAcessoEfeitoRestrito === "function") {
       const acesso = await this.actor.garantirAcessoEfeitoRestrito(item);
       if (acesso?.criado) {
@@ -2387,8 +3180,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     // v2.52.0 — arrastar poder/container sem escolha: pendente na
     // hora, sem bloquear e sem efeito até escolher.
-    if (item?.type === "jutsu" && (item.system?.poderId ?? "").trim() && !(item.system?.efeitoId ?? "").trim()) {
-      const poderNovo = poderComumPorId(item.system.poderId.trim());
+    if (item?.type === "jutsu" && textoId(item.system?.poderId) && !textoId(item.system?.efeitoId)) {
+      const poderNovo = poderComumPorId(textoId(item.system.poderId));
       if (poderNovo && poderNovo.modelo !== "tecnicas-ganhas"
         && !(item.system?.efeitosEscolhidos?.length)) {
         ui.notifications.info(`${item.name}: escolha pendente — escolha os efeitos na ficha do poder (1 por nível); sem escolha, nenhum efeito entra.`);
@@ -2414,3 +3207,17 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
  * salvo marcação legada `criacao.estudanteAcademia` antiga.
  */
 export class EstudanteAcademiaSheet extends ShinobiSheet {}
+
+// Onda 69 — trava em execução nas ações da ficha (diálogo da
+// recompensa/picker, compra/venda, uso): 2º clique durante a
+// execução não reentra. Navegação/ajuste repetível fora.
+envolverAcoesComTrava(ShinobiSheet.DEFAULT_OPTIONS.actions, {
+  semTrava: new Set(["trocarAba", "alternarModo", "alternarImagem",
+    "ajustarQuantidade", "editarItem", "abrirEfeitoClaHijutsu",
+    "abrirInvocacao", "abrirMarionete", "abrirHud"]),
+  chaveDe(nome, dataset) {
+    const dados = Object.entries(dataset ?? {}).filter(([k]) => !k.startsWith("sns"))
+      .sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("&");
+    return `${this.actor?.uuid ?? this.actor?.id ?? "?"}|${nome}|${dados}`;
+  }
+});

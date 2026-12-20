@@ -24,18 +24,18 @@
  */
 
 import {
-  armaTabelaDoItem, armaduraLbDoItem, equipamentoEspecialDoItem,
+  armaTabelaDoItem, armaduraLbDoItem, equipamentoEspecialDoItem, categoriaEfetivaArma,
   armaFogoPorId, ferramentaPorId, dispositivoKugutsuPorId, custoSlotDispositivo,
   detalheAptidaoItem, aptidaoIdConhecido, textoPreRequisitos,
   checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro,
-  PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, resolverEscolhaAptidao, PERITO_BONUS,
+  escolhaAptidaoGenerica, resolverEscolhaAptidao, PERITO_BONUS,
   poderComumPorId, efeitoComumPorId, custoChakraEfeito,
   resumoPoderComum, resumoEfeitoComum,
   basicoPorId, idBasicoItem, naturezaItemPoder, nomeElemento,
   nivelCompradoValido, nivelUsadoValido, hijutsuPorId, idHijutsuItem, origemRestritaDoItem,
   claIdDoAtor, claNomeDoAtor, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, efeitosEscolhidosItem,
   estadoEscolhaHijutsu, custoPPHijutsu,
-  JUTSUS_BASICOS, HIJUTSU_DETALHES, ESPECIES_KUCHIYOSE,
+  ESPECIES_KUCHIYOSE,
   RECURSOS_ESPECIAIS, efeitosDoItemHijutsu, efeitosDeCla,
   chaveCla, EMBLEMA_CLA, PARES_MANGEKYOU, parMangekyouPorId,
   aptidaoPorId, temAptidaoRestritaId, TECNICAS_MANGEKYOU, tecnicasDoParMangekyou,
@@ -45,7 +45,7 @@ import {
 } from "../config.mjs";
 import { resolverSubtipoItem, iconeReservaSubtipo, CATEGORIAS_ARMA } from "../item-subtipo.mjs";
 import { abrirDialogoEditarPoder, abrirDialogoEscolherEfeitosHijutsu } from "../dialogo-poder.mjs";
-import { updatePositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
+import { updatePositionNaTela, renderizarJanelaNaTela, capturarFocoJanela, restaurarFocoJanela, tornarMotivoFocavel, ligarGuardaMotivo, envolverAcoesComTrava, descartarNumericosVazios } from "../janela.mjs";
 import { descritorPorSnsId } from "../automacao.mjs";
 import { criarEscopoListeners } from "../registro.mjs";
 
@@ -53,13 +53,21 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ItemSheetV2 } = foundry.applications.sheets;
 
 const TPL = "systems/shinobi-no-sho/templates/item";
+// Onda 130 — localize com fallback PT (mock/sem i18n devolve a chave).
+const locOu = (chave, padrao) => {
+  const v = globalThis.game?.i18n?.localize?.(chave);
+  return v && v !== chave ? v : padrao;
+};
 const PARTES_CORPO = [
   "arma", "arma-fogo", "armadura", "ferramenta", "municao", "dispositivo",
   "generico", "aptidao", "aptidao-restrita", "poder", "efeito",
   "efeito-restrito", "jutsu-basico", "hijutsu"
 ];
 
-const texto = (v) => (v ?? "").toString().trim();
+// Onda 162 — texto forjado não-string (objeto/array/bool) não vira
+// "[object Object]"/"true" na ficha; número finito segue legível.
+const texto = (v) => typeof v === "string" ? v.trim()
+  : typeof v === "number" && Number.isFinite(v) ? String(v) : "";
 const opcoes = (valores, atual) => {
   const lista = [...valores];
   if (atual && !lista.some((v) => (typeof v === "string" ? v : v.valor) === atual)) lista.push(atual);
@@ -70,6 +78,52 @@ const opcoes = (valores, atual) => {
   });
 };
 const juntar = (partes) => partes.filter((p) => texto(p)).join(" · ");
+/** Onda 222 — enum digitado à mão sem caixa/acento ("marcial",
+ * "perfuracao") canoniza p/ a forma do livro, como a categoria da
+ * arma (onda 144) e o subtipo (onda 93); sem isso o select caía no
+ * vazio e o submit do form inteiro apagava o valor legado. */
+const canonicoEnum = (valores, v) => {
+  const norm = (t) => texto(t).toLowerCase().normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "");
+  return valores.find((valor) => norm(valor) === norm(v)) ?? "";
+};
+/** Onda 105 — preço do subtítulo: só número finito positivo (string
+ * numérica converte); negativo/lixo/0 não vira "X Ryos" (preço null
+ * do livro segue pergunta aberta — não afirmar grátis). */
+const precoTexto = (v) => {
+  const n = typeof v === "number" ? v
+    : (typeof v === "string" && v.trim() ? Number(v) : NaN);
+  return Number.isFinite(n) && n > 0 ? `${Math.floor(n)} Ryos` : "";
+};
+/** Onda 105 — ícone exibível: caminho/URL/data:image; esquema
+ * executável ou não-string cai no reserva do subtipo. */
+/** Onda 123 — nível cru (string/NaN/99) preso à faixa na ficha. */
+/** Onda 207 — "1 por compartimento" é o padrão, não informação
+ * (o selo da arma já só mostra >1): contexto só traz >1. */
+const itensPorCompExibir = (v) =>
+  typeof v === "number" && v > 1 ? v : null;
+const nivelInteiro = (v, min, max, padrao) => {
+  const n = typeof v === "number" ? v
+    : (typeof v === "string" && v.trim() ? Number(v) : NaN);
+  return Number.isFinite(n) ? Math.min(max, Math.max(min, Math.floor(n))) : padrao;
+};
+/** Onda 144 — crítico válido é margem de 2d8 (2–16, LB p. 129). */
+const criticoValido = (v) => {
+  const t = texto(v);
+  if (!t || t === "—") return false;
+  // Onda 207 — margem é faixa crescente de 1–2 números (2d8):
+  // "16-15"/"2-10-16" não é margem, não exibe nem grava.
+  const partes = t.split(/[-\u2013]/).map((n) => n.trim());
+  return partes.length <= 2 && partes.every((n) =>
+    /^\d{1,2}$/.test(n) && Number(n) >= 2 && Number(n) <= 16)
+    && (partes.length === 1 || Number(partes[0]) <= Number(partes[1]));
+};
+const imgSegura = (v) => {
+  const img = typeof v === "string" ? v.trim() : "";
+  if (!img || img === "icons/svg/item-bag.svg") return "";
+  if (/^(javascript|vbscript|data:(?!image\/))/i.test(img)) return "";
+  return img;
+};
 
 /** v2.45.3 — Resumo do que a aptidão faz (pedido do Ricardo): 1–3
  * frases derivadas do efeito/descrição catalogados (texto do livro
@@ -120,6 +174,23 @@ export function descricaoAcrescenta(resumo, completa) {
  * ✓/✗/? sem bloquear, efeitos agrupados por estado. PP e página
  * fora da ficha (conta interna preservada, só não exibe). */
 const SUBTIPOS_PODER = ["poder", "efeito", "efeito-restrito", "hijutsu", "jutsu-basico"];
+
+/** Onda 237 — natureza da ficha: catálogo manda (poder), digitada
+ * sem caixa canoniza (técnica livre "Katon"); forjada fica vazia,
+ * sem virar opção do select. */
+const NATUREZAS_FICHA = ["doton", "fuuton", "katon", "raiton", "suiton", "ninpou"];
+function naturezaFicha(item, sys) {
+  const atual = canonicoEnum(NATUREZAS_FICHA, naturezaItemPoder(item))
+    || canonicoEnum(NATUREZAS_FICHA, sys.naturezaId);
+  return {
+    nome: nomeElemento(atual),
+    opcoes: opcoes([{ valor: "", rotulo: "—" },
+      { valor: "doton", rotulo: "Doton" }, { valor: "fuuton", rotulo: "Fuuton" },
+      { valor: "katon", rotulo: "Katon" }, { valor: "raiton", rotulo: "Raiton" },
+      { valor: "suiton", rotulo: "Suiton" }, { valor: "ninpou", rotulo: "Ninpou" }],
+      atual)
+  };
+}
 
 /** Linha de pré-requisito: ok true/false, null = manual (?), sem
  * ator = só texto (padrão da aptidão). Nunca bloqueia. */
@@ -214,7 +285,10 @@ function agruparEfeitos(linhas, { tituloDentro, tituloPendente = "Escolha penden
  * técnicas escolhido (LB p. 183), gravado no ator
  * (system.claHijutsu.parMangekyou). Sem ator, só leitura da regra. */
 function configMangekyou(actor) {
-  const atual = actor?.system?.claHijutsu?.parMangekyou ?? "";
+  // Onda 237 — par forjado não vira opção selecionada do select
+  // (opcoes() adiciona o atual desconhecido); sem par, pendente.
+  const bruto = actor?.system?.claHijutsu?.parMangekyou ?? "";
+  const atual = PARES_MANGEKYOU.some((p) => p.id === bruto) ? bruto : "";
   return {
     parAtual: atual,
     parNome: parMangekyouPorId(atual)?.nome ?? "",
@@ -227,12 +301,46 @@ function configMangekyou(actor) {
 // aberto pelo catálogo traz o id do efeito, sem item).
 const ehMangekyou = (id, nome) => id === "mangekyouSharingan"
   || id === "eienNoMangekyouSharingan" || (!id && /mangekyou/i.test(nome ?? ""));
+/** Escopo por render: aborta handlers de nós substituídos e limpa
+ * marcas dos sobreviventes para religar uma vez (idem ficha do ator). */
+function reiniciarEscopoListeners(sheet) {
+  sheet._fecharEscopoListeners();
+  // Onda 96 — só os elementos ligados (antes: varredura "*" do
+  // DOM inteiro a cada render; idem ficha do ator).
+  for (const el of [sheet.element, ...(sheet._elementosMarcados ?? [])]) {
+    if (!el?.dataset) continue;
+    for (const chave of Object.keys(el.dataset))
+      if (/^sns.*Ligad[ao]$/.test(chave)) delete el.dataset[chave];
+  }
+  sheet._elementosMarcados = null;
+}
+
+/** Onda 162 — campo disabled sem motivo (construção no Jogar,
+ * estado sem permissão) não era focável nem explicava o porquê:
+ * ganha data-motivo/title e o tornarMotivoFocavel o torna readonly
+ * focável sem name (padrão da ficha do ator, onda 93). Select e
+ * checkbox seguem disabled, com o motivo no title. */
+function aplicarMotivoDesabilitados(sheet) {
+  const motivo = (sheet.isEditable ?? true)
+    ? "Modo Jogar: troque para Editar para alterar."
+    : "Sem permissão de edição.";
+  for (const el of sheet.element?.querySelectorAll?.(
+    "input:disabled, select:disabled, textarea:disabled") ?? []) {
+    if (el.dataset && !el.dataset.motivo) el.dataset.motivo = motivo;
+    if (!el.title) el.title = motivo;
+  }
+}
+
 /** Listener do seletor do par (ficha de item e de efeito). */
-function ligarSeletorParMangekyou(sheet, actor) {
+function ligarSeletorParMangekyou(sheet, actor, podeEditar = false) {
+  // Onda 123 — select só existe no Editar; dispatch/forjado no
+  // Jogar ou sem permissão não grava o par no ator.
+  if (!podeEditar) return;
   for (const seletor of sheet.element?.querySelectorAll("[data-par-mangekyou]") ?? []) {
     if (seletor.dataset.snsParLigado) continue;
     seletor.dataset.snsParLigado = "1";
-    sheet._ligar(seletor, "change", async () => {
+    sheet._ligar(seletor, "change", async (event) => {
+      event.stopPropagation();
       if (actor) await actor.update({ "system.claHijutsu.parMangekyou": seletor.value });
       sheet.render();
     });
@@ -250,7 +358,12 @@ const CADEIA_SHARINGAN = ["sharinganNv1", "nidanSharingan", "sandanSharingan", "
  * mostra só o catálogo/item (compêndio ou item solto no mundo).
  */
 export function contextoFichaItem(item, { actor = null, editavel = true, modo = null } = {}) {
-  const sys = item?.system ?? {};
+  // Onda 222 — system não-objeto (string forjada) quebrava no
+  // operador `in` das faixas abaixo; cai em genérico vazio.
+  const sys = item?.system && typeof item.system === "object"
+    ? item.system : {};
+  // Onda 105 — descrição não-string não vira "[object Object]".
+  const descricaoItem = typeof sys.descricao === "string" ? sys.descricao : "";
   const subtipo = resolverSubtipoItem(item);
   // v2.55.0 — técnica restrita arrastável: mesma ficha somente
   // leitura do efeito do container (resumo/gate/Usar), identidade
@@ -265,14 +378,48 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     if (efeito) {
       const ctx = contextoEfeitoRestrito(efeito, { actor, origemTipo, origemNome });
       ctx.item = item;
-      ctx.nomeItem = item?.name ?? efeito.nome;
-      ctx.imgItem = texto(item?.img) || ctx.imgItem;
+      ctx.nomeItem = texto(item?.name) || efeito.nome;
+      // Onda 123 — mesmo imgSegura do resto (javascript: não entra).
+      ctx.imgItem = imgSegura(item?.img) || ctx.imgItem;
       ctx.system = sys;
       ctx.editavel = editavel;
       ctx.modoEditar = false;
       ctx.modoJogar = true;
       return ctx;
     }
+  }
+  // Onda 144 — template lê system.* direto: número/estado cru
+  // (objeto, "abc", equipada "false") não vai p/ a tela nem p/ o
+  // input; exibição saneada na faixa do schema, item intacto.
+  const sysExibicao = { ...sys };
+  if (item?.type === "equipamento") {
+    const faixasExibicao = { quantidade: [0, 9999, 1], preco: [0, 999999999, 0],
+      compartimentos: [0, 99, 0], danoArma: [0, 999, 0],
+      absorcao: [0, 999, 0], penalidade: [-9, 0, 0] };
+    for (const [campo, [min, max, padrao]] of Object.entries(faixasExibicao))
+      sysExibicao[campo] = nivelInteiro(sys[campo], min, max, padrao);
+    for (const campo of ["equipada", "vestida", "carregada", "danificada", "modificada"])
+      sysExibicao[campo] = sys[campo] === true;
+  }
+  // Onda 162 — idem fora do equipamento: template lê system.* direto
+  // (nível da aptidão/container, custo/ação/selos da técnica, clã do
+  // hijutsu, tipo/categoria/bônus do genérico); forjado não-string/
+  // não-número não vai p/ a tela nem p/ o input. Só campo presente.
+  {
+    const faixas = { nivelComprado: [0, 10, 0], custoChakra: [0, 999, 0],
+      custoVitalidade: [0, 999, 0], danoFixo: [0, 999, 0],
+      danoArma: [0, 999, 0],
+      ...(item?.type === "talento" ? { nivel: [1, 3, 1] } : {}),
+      ...(item?.type === "hijutsu" ? { nivel: [0, 10, 1] } : {}) };
+    for (const [campo, [min, max, padrao]] of Object.entries(faixas))
+      if (campo in sys) sysExibicao[campo] = nivelInteiro(sys[campo], min, max, padrao);
+    if ("selos" in sys) sysExibicao.selos = sys.selos === true;
+    for (const campo of ["tipo", "categoria", "classe", "tipoDano",
+      "critico", "alcance", "bonus", "categoriaLegada", "preRequisitos",
+      "acao", "duracao", "rank", "habilidadeTeste", "danoBaseTipo",
+      "naturezaId", "bijuu", "claAssociado"])
+      if (campo in sys)
+        sysExibicao[campo] = typeof sys[campo] === "string" ? sys[campo] : "";
   }
   const ficha = {};
   const referencia = [];
@@ -284,8 +431,18 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
   const refTodo = (valor) => ref(
     classificarTodo(valor) === "lacuna" ? "Não consta no livro" : "Nota de automação",
     valor);
-  const refCatalogo = (id, fonte) => {
-    if (texto(id)) referencia.push({
+  // Onda 105 — vínculo forjado/desconhecido avisa na Referência
+  // (antes a ficha fingia catálogo com fonte genérica).
+  const refCatalogoDesconhecido = (id, conhecido) => {
+    if (texto(id) && !conhecido) referencia.push({
+      rotulo: "Catálogo desconhecido", valor: texto(id),
+      tooltip: "Id sem entrada no catálogo em código — confira o vínculo (arrastar do compêndio) ou trate como item manual."
+    });
+  };
+  // Onda 207 — id desconhecido só ganha o aviso, sem a linha
+  // "Catálogo" duplicada ao lado dele.
+  const refCatalogo = (id, fonte, conhecido = true) => {
+    if (texto(id) && conhecido) referencia.push({
       rotulo: "Catálogo", valor: texto(id),
       tooltip: fonte ? `Vínculo com o catálogo em código (${fonte}). Trocar o vínculo é pelo diálogo de escolha/arrastar do compêndio, não digitando o id.` : "Vínculo com o catálogo em código."
     });
@@ -294,42 +451,91 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
   if (subtipo === "arma") {
     const tabela = armaTabelaDoItem(item);
     const especial = equipamentoEspecialDoItem(item); // v3.46.0: id manda, nome só legado sem id
-    const classe = texto(sys.classe) || tabela?.classe || "";
-    ficha.classeOpcoes = opcoes([{ valor: "", rotulo: "— não consta —" }, "Simples", "Marcial"], texto(sys.classe));
-    ficha.categoriaOpcoes = opcoes(CATEGORIAS_ARMA, texto(sys.categoria));
+    const classe = canonicoEnum(["Simples", "Marcial"], sys.classe)
+      || tabela?.classe || "";
+    // Onda 105 — classe é enum fechado do schema: forjada fora das
+    // opções (preservá-la travava todo submit na validação).
+    // Onda 207 — classe do catálogo selecionada no select (como
+    // categoria/tipo de dano); antes o subtítulo dizia Marcial e
+    // o select, "não consta".
+    ficha.classeOpcoes = opcoes([{ valor: "", rotulo: "— não consta —" }, "Simples", "Marcial"],
+      canonicoEnum(["Simples", "Marcial"], sys.classe)
+        || (["Simples", "Marcial"].includes(tabela?.classe) ? tabela.classe : ""));
+    // Onda 144 — categoria efetiva (id manda, LB p. 137–139):
+    // texto digitado divergente não muda fórmula/selo da ficha
+    // contra a automação; manual sem id segue o digitado
+    // (canonizado p/ a forma do livro).
+    const categoriaBruta = categoriaEfetivaArma(item);
+    // Onda 192 — categoria/tipoDano são enum fechado (padrão da
+    // classe, onda 105): forjado fora das opções não vira opção
+    // selecionada nem selo; "Arma Especial" do catálogo especial
+    // segue; vazio tem opção própria (select sem ela fingia Leve).
+    const categoria = CATEGORIAS_ARMA.find((c) =>
+      c.toLowerCase() === categoriaBruta.toLowerCase())
+      ?? (categoriaBruta === "Arma Especial" ? categoriaBruta : "");
+    ficha.categoriaOpcoes = opcoes(
+      [{ valor: "", rotulo: "—" }, ...CATEGORIAS_ARMA], categoria);
+    const TIPOS_DANO = ["Corte", "Perfuração", "Esmagamento", "Fogo",
+      "Corte/Perfuração"];
+    const tipoDanoItem = canonicoEnum(TIPOS_DANO, sys.tipoDano);
     ficha.tipoDanoOpcoes = opcoes(
-      [{ valor: "", rotulo: "—" }, "Corte", "Perfuração", "Esmagamento", "Fogo"],
-      texto(sys.tipoDano) || (tabela?.tipo !== "—" ? tabela?.tipo ?? "" : ""));
+      [{ valor: "", rotulo: "—" }, ...TIPOS_DANO],
+      tipoDanoItem || (tabela?.tipo !== "—" ? tabela?.tipo ?? "" : ""));
     ficha.criticoCatalogo = tabela?.critico && tabela.critico !== "—" ? tabela.critico
       : especial?.critico && especial.critico !== "—" ? especial.critico : "";
-    ficha.criticoSomenteLeitura = !!ficha.criticoCatalogo && !texto(sys.critico);
-    ficha.criticoValor = texto(sys.critico) || ficha.criticoCatalogo;
+    ficha.criticoSomenteLeitura = !!ficha.criticoCatalogo && !criticoValido(sys.critico);
+    ficha.criticoValor = criticoValido(sys.critico) ? texto(sys.critico) : ficha.criticoCatalogo;
     ficha.danoTexto = tabela?.danoTexto ?? "";
-    ficha.itensPorComp = tabela?.itensPorComp ?? null;
+    ficha.itensPorComp = itensPorCompExibir(tabela?.itensPorComp);
+    ficha.precoTexto = precoTexto(sys.preco);
     ficha.notasCatalogo = tabela?.notas ?? "";
     // v2.96.0 — Ficha de arma da previa aprovada (inspiracao D&D,
     // regras do livro): dano em destaque, formula so do dano base
     // (sem dano total, pedido Ricardo), propriedades como selos.
-    const danoNum = Number(sys.danoArma ?? tabela?.danoArma);
-    ficha.danoDestaque = ficha.danoTexto
-      || (Number.isFinite(danoNum) ? `${danoNum >= 0 ? "+" : ""}${danoNum}` : "—");
-    ficha.tipoDanoValor = texto(sys.tipoDano)
+    // Onda 105 — dano editado no item manda no destaque (a rolagem
+    // lê system.danoArma); catálogo intacto mantém o texto duplo
+    // ("+1/+1"); danoTexto "—" = arma sem dano (bomba/kousen).
+    // Onda 207 — dano negativo forjado não vira +0; especial sem
+    // tabela usa o dano do catálogo especial (Soprador +0); sem
+    // dano conhecido não há fórmula (antes "Força ÷ 2 —").
+    const danoItem = (typeof sys.danoArma === "number" && Number.isFinite(sys.danoArma)
+        && sys.danoArma >= 0)
+      || (typeof sys.danoArma === "string" && /^\d+(\.\d+)?$/.test(sys.danoArma.trim()))
+      ? Math.floor(Number(sys.danoArma)) : null;
+    const danoCatalogo = typeof tabela?.danoArma === "number" ? tabela.danoArma
+      : typeof especial?.danoArma === "number" ? especial.danoArma : null;
+    const semDano = danoCatalogo === null
+      && ((danoItem === null && !(ficha.danoTexto && ficha.danoTexto !== "—"))
+        || (danoItem === 0 && ficha.danoTexto === "—"));
+    ficha.danoDestaque = semDano ? "—"
+      : danoItem !== null && danoItem !== danoCatalogo ? `+${danoItem}`
+      : ficha.danoTexto && ficha.danoTexto !== "—" ? ficha.danoTexto
+      : danoItem !== null ? `+${danoItem}`
+      : danoCatalogo !== null ? `+${danoCatalogo}` : "—";
+    ficha.tipoDanoValor = tipoDanoItem
       || (tabela?.tipo && tabela.tipo !== "—" ? tabela.tipo : "");
-    const categoria = texto(sys.categoria) || tabela?.categoria || "";
     const notas = tabela?.notas ?? "";
     const ccOuCd = /CC ou CD/.test(notas);
     const soCd = categoria === "Arremesso" && !ccOuCd;
     const soCc = !ccOuCd && !soCd && categoria !== "Disparo";
-    ficha.formulaDanoBase = ccOuCd
+    // Onda 105 — sem dano não há fórmula; explosivo é dano fixo do
+    // catálogo, sem atributo nem CC (tarja, LB p. 134–135).
+    ficha.formulaDanoBase = semDano ? []
+      : categoria === "Explosivo" ? [`Dano base: ${ficha.danoDestaque}`]
+      : ccOuCd
       ? [`Dano base CC: Força ÷ 2 ${ficha.danoDestaque}`,
          `Dano base CD: Destreza ÷ 2 ${ficha.danoDestaque}`]
       : soCd || categoria === "Disparo"
         ? [`Dano base: Destreza ÷ 2 ${ficha.danoDestaque}`]
         : [`Dano base: Força ÷ 2 ${ficha.danoDestaque}`];
-    ficha.alcanceValor = texto(sys.alcance) || tabela?.alcanceTexto || "—";
+    // Onda 222 — alcance do catálogo especial (Bastão de Yagura
+    // 2 m) era ignorado; só tabela/digitado entravam.
+    ficha.alcanceValor = texto(sys.alcance) || tabela?.alcanceTexto
+      || texto(especial?.alcance) || "—";
     ficha.selos = [
       categoria,
-      ccOuCd ? "CC ou CD" : soCd || categoria === "Disparo" ? "À distância (CD)" : soCc ? "Corpo a corpo (CC)" : "",
+      semDano || categoria === "Explosivo" ? ""
+        : ccOuCd ? "CC ou CD" : soCd || categoria === "Disparo" ? "À distância (CD)" : soCc ? "Corpo a corpo (CC)" : "",
       ficha.alcanceValor !== "—" ? `Alcance ${ficha.alcanceValor}` : "",
       ficha.itensPorComp && ficha.itensPorComp > 1 ? `${ficha.itensPorComp} por compartimento` : ""
     ].filter(Boolean).map((rotulo) => ({ rotulo, manobra: false }));
@@ -343,64 +549,129 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     ficha.selos.push(...semPen.map((id) => ({
       rotulo: `${nomesManobra[id] ?? id} sem penalidade`, manobra: true
     })));
-    const fonte = especial?.fonte ?? "LB p. 137–139";
+    const fonte = especial?.fonte ?? tabela?.fonte ?? "LB p. 137–139";
     subtitulo = juntar([
-      classe ? `Arma ${classe}` : "Arma Especial",
-      texto(sys.categoria) && texto(sys.categoria) !== "Arma Especial" ? texto(sys.categoria) : "",
+      // Onda 207 — manual sem classe é só "Arma" (especial é do
+      // catálogo especial/categoria, não ausência de classe).
+      classe ? `Arma ${classe}`
+        : especial || categoria === "Arma Especial" ? "Arma Especial" : "Arma",
+      categoria && categoria !== "Arma Especial" ? categoria : "",
       fonte,
-      sys.preco ? `${sys.preco} Ryos` : ""
+      precoTexto(sys.preco)
     ]);
     ref("Fonte", fonte);
+    // Onda 222 — notas do catálogo eram calculadas (notasCatalogo)
+    // e nunca exibidas; id de catálogo vira linha, como nos demais
+    // subtipos, e equipamentoId desconhecido também avisa.
+    ref("Nota", ficha.notasCatalogo);
+    refCatalogo(sys.armaId, fonte, !!tabela);
+    refCatalogo(sys.equipamentoId, fonte, !!especial);
+    refCatalogoDesconhecido(sys.armaId, tabela);
+    refCatalogoDesconhecido(sys.equipamentoId, especial);
     refTodo(sys.todo);
   }
 
   if (subtipo === "arma-fogo") {
-    const det = armaFogoPorId(texto(sys.armaFogoId));
+    // Onda 192 — id de munição não herda catálogo (simétrico ao
+    // filtro da munição, onda 105); catalogada: crítico/tipo são
+    // do catálogo (somente leitura, forjado não vence); manual:
+    // campos do item editáveis, como na arma.
+    const brutoFogo = armaFogoPorId(texto(sys.armaFogoId));
+    const det = brutoFogo?.tipo === "arma" ? brutoFogo : null;
     ficha.catalogo = det;
-    ficha.criticoValor = texto(sys.critico) || det?.critico || "";
-    ficha.tipoDanoValor = texto(sys.tipoDano) || det?.tipoDano || "";
-    subtitulo = juntar(["Arma de Fogo", det?.fonte ?? "GAS p. 56–58", sys.preco ? `${sys.preco} Ryos` : ""]);
+    ficha.itensPorComp = itensPorCompExibir(det?.itensPorComp);
+    const TIPOS_DANO_FOGO = ["Corte", "Perfuração", "Esmagamento", "Fogo",
+      "Corte/Perfuração"];
+    const tipoDanoFogo = canonicoEnum(TIPOS_DANO_FOGO, sys.tipoDano);
+    ficha.tipoDanoOpcoes = opcoes(
+      [{ valor: "", rotulo: "—" }, ...TIPOS_DANO_FOGO], tipoDanoFogo);
+    ficha.criticoValor = det
+      ? (det.critico && det.critico !== "—" ? det.critico : "")
+      : criticoValido(sys.critico) ? texto(sys.critico) : "";
+    ficha.tipoDanoValor = det
+      ? (det.tipoDano && det.tipoDano !== "—" ? det.tipoDano : "")
+      : tipoDanoFogo;
+    subtitulo = juntar(["Arma de Fogo", det?.fonte ?? "GAS p. 56–58", precoTexto(sys.preco)]);
     ref("Fonte", det?.fonte ?? "GAS p. 56–58");
     ref("Classe", "não consta no Guia Avançado (GAS p. 56–58)");
-    refCatalogo(sys.armaFogoId, det?.fonte);
+    // Onda 222 — alcance/curta distância/ambidestria do catálogo
+    // nunca apareciam na ficha (só dano/crítico/manuseio).
+    if (det?.alcanceBase > 0) ref("Alcance",
+      `${det.alcanceBase} m${det.alcancePorDes ? ` + ${det.alcancePorDes}×Destreza` : ""}`);
+    if (det?.danoCurto > 0) ref("Curta distância",
+      `alvo a até ${det.alcanceBonus} m: +${det.danoCurto} de dano de arma${det.danoCurtoDes12 ? ` (+${det.danoCurtoDes12} com Destreza 12)` : ""}`);
+    if (det?.ambidestria) ref("Ambidestria", "pode ser usada com Ambidestria");
+    refCatalogo(sys.armaFogoId, det?.fonte, !!det);
+    refCatalogoDesconhecido(sys.armaFogoId, det && det.tipo === "arma" ? det : null);
     refTodo(sys.todo || det?.todo);
   }
 
   if (subtipo === "armadura") {
     const lb = armaduraLbDoItem(item); // v3.43.0: id manda, nome só legado sem id
     const especial = equipamentoEspecialDoItem(item); // v3.46.0: id manda, nome só legado sem id
-    ficha.categoriaOpcoes = opcoes(["Armadura Leve", "Armadura Pesada"], texto(sys.categoria));
+    // Onda 192 — idem arma: forjada fora, vazio com opção própria.
+    // Onda 207 — categoria do catálogo (LB tipo/especial) quando
+    // o item não traz a sua (select/subtítulo diziam só "Armadura").
+    const categoriaArmadura = canonicoEnum(
+        ["Armadura Leve", "Armadura Pesada"], sys.categoria)
+      || (canonicoEnum(["Leve", "Pesada"], sys.categoria)
+        ? `Armadura ${canonicoEnum(["Leve", "Pesada"], sys.categoria)}` : "")
+      || (["Leve", "Pesada"].includes(lb?.tipo) ? `Armadura ${lb.tipo}` : "")
+      || (["Armadura Leve", "Armadura Pesada"].includes(especial?.categoria)
+        ? especial.categoria : "");
+    ficha.categoriaOpcoes = opcoes(
+      [{ valor: "", rotulo: "—" }, "Armadura Leve", "Armadura Pesada"],
+      categoriaArmadura);
     ficha.catalogo = lb;
     ficha.requisitos = lb?.requisitos ?? "";
     ficha.vestir = lb?.vestir ?? "";
     ficha.penalidadeSemAptidao = lb?.penalidadeSemAptidao ?? null;
     const fonte = lb?.fonte ?? especial?.fonte ?? "LB p. 135–136, tabela p. 139";
-    const levePesada = texto(sys.categoria).replace(/^Armadura\s+/i, "");
-    subtitulo = juntar([`Armadura ${levePesada}`.trim(), fonte, sys.preco ? `${sys.preco} Ryos` : ""]);
+    const levePesada = categoriaArmadura.replace(/^Armadura\s+/i, "");
+    subtitulo = juntar([`Armadura ${levePesada}`.trim(), fonte, precoTexto(sys.preco)]);
     ref("Fonte", fonte);
+    // Onda 207 — requisitos/vestir do catálogo eram calculados e
+    // nunca exibidos.
+    ref("Requisitos", ficha.requisitos);
+    ref("Vestir", ficha.vestir);
+    refCatalogo(sys.equipamentoId, fonte, !!(lb ?? especial));
+    refCatalogoDesconhecido(sys.equipamentoId, lb ?? especial);
     refTodo(sys.todo);
   }
 
   if (subtipo === "ferramenta") {
     const det = ferramentaPorId(texto(sys.ferramentaId));
     ficha.catalogo = det;
-    ficha.itensPorComp = det?.itensPorComp ?? null;
+    ficha.itensPorComp = itensPorCompExibir(det?.itensPorComp);
     subtitulo = juntar(["Ferramenta Shinobi Utilitária", det?.fonte ?? "GAS p. 59–60, 70; LB p. 130, 134–135",
-      sys.preco ? `${sys.preco} Ryos` : ""]);
-    ref("Fonte", det?.fonte);
-    refCatalogo(sys.ferramentaId, det?.fonte);
+      precoTexto(sys.preco)]);
+    // Onda 222 — manual tinha fonte no subtítulo e Referência
+    // vazia; Des mínimo/tipo de dano do catálogo nunca apareciam.
+    ref("Fonte", det?.fonte ?? "GAS p. 59–60, 70; LB p. 130, 134–135");
+    if (det?.desMinimo > 0) ref("Destreza mínima", `${det.desMinimo}+`);
+    if (det?.tipoDano && det.tipoDano !== "—") ref("Tipo de dano", det.tipoDano);
+    refCatalogo(sys.ferramentaId, det?.fonte, !!det);
+    refCatalogoDesconhecido(sys.ferramentaId, det);
     refTodo(sys.todo || det?.todo);
   }
 
   if (subtipo === "municao") {
     const tabela = armaTabelaDoItem(item);
-    const fogo = armaFogoPorId(texto(sys.armaFogoId));
-    ficha.itensPorComp = tabela?.itensPorComp ?? fogo?.itensPorComp ?? null;
+    // Onda 105 — id de arma de fogo na munição não herda
+    // itens/compartimento nem "serve para" da arma.
+    const fogoBruto = armaFogoPorId(texto(sys.armaFogoId));
+    const fogo = fogoBruto?.tipo === "municao" ? fogoBruto : null;
+    ficha.itensPorComp = itensPorCompExibir(tabela?.itensPorComp ?? fogo?.itensPorComp);
     ficha.servePara = fogo ? "Armas de fogo (GAS p. 56–58)"
       : tabela?.notas ?? "";
-    subtitulo = juntar(["Munição", fogo?.fonte ?? "LB p. 137–139", sys.preco ? `${sys.preco} Ryos` : ""]);
+    subtitulo = juntar(["Munição", fogo?.fonte ?? "LB p. 137–139", precoTexto(sys.preco)]);
     ref("Fonte", fogo?.fonte ?? "LB p. 137–139");
-    refCatalogo(sys.armaFogoId, fogo?.fonte);
+    refCatalogo(sys.armaId, "LB p. 137–139", !!tabela);
+    refCatalogo(sys.armaFogoId, fogo?.fonte, !!fogo);
+    // Onda 222 — id desconhecido avisa por vínculo: a tabela não
+    // mascara armaFogoId forjado, e armaId desconhecido avisa.
+    refCatalogoDesconhecido(sys.armaId, tabela);
+    refCatalogoDesconhecido(sys.armaFogoId, fogo);
     refTodo(sys.todo);
   }
 
@@ -409,17 +680,27 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     ficha.catalogo = det;
     ficha.slot = det?.slot ?? "";
     ficha.custoSlot = det ? custoSlotDispositivo(det.slot) : null;
+    // Onda 105 — slot mínimo/Especial não tem preço único.
+    ficha.custoSlotTexto = ficha.custoSlot ? `${ficha.custoSlot} Ryos`
+      : det?.slot === "Leve/Padrão" ? "conforme o slot (Leve 10 / Padrão 20 Ryos)"
+      : det?.slot === "Especial" ? "sem slot (Especial)" : "";
     ficha.requerMecanismos = det?.requerMecanismos ?? null;
     ficha.usos = det?.usos ?? null;
     subtitulo = juntar(["Dispositivo de Kugutsu", det?.slot ? `slot ${det.slot}` : "", det?.fonte ?? "H2 p. 92–96"]);
     ref("Fonte", det?.fonte ?? "H2 p. 92–96, tabela p. 103");
-    refCatalogo(sys.dispositivoId, det?.fonte);
+    refCatalogo(sys.dispositivoId, det?.fonte, !!det);
+    refCatalogoDesconhecido(sys.dispositivoId, det);
     refTodo(sys.todo || det?.todo);
   }
 
   if (subtipo === "generico") {
     subtitulo = juntar([texto(sys.tipo) || "Item genérico", texto(sys.categoria),
-      sys.preco ? `${sys.preco} Ryos` : ""]);
+      precoTexto(sys.preco)]);
+    // Onda 207 — vínculo de catálogo do genérico também avisa/
+    // aparece na Referência, como nos demais subtipos.
+    const especialGenerico = equipamentoEspecialDoItem(item);
+    refCatalogo(sys.equipamentoId, especialGenerico?.fonte, !!especialGenerico);
+    refCatalogoDesconhecido(sys.equipamentoId, especialGenerico);
     refTodo(sys.todo);
   }
 
@@ -507,8 +788,8 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     // v2.48.0 — evolução como ação no Editar (não número livre):
     // nível atual/máximo do catálogo; evoluir cobra +2 na conta
     // interna (custo não aparece na ficha).
-    const nivelAtual = Math.max(1, sys.nivel ?? 1);
     const nivelMaximo = det?.nivel3 ? 3 : det?.nivel2 ? 2 : 1;
+    const nivelAtual = nivelInteiro(sys.nivel, 1, nivelMaximo, 1);
     ficha.evolucao = ficha.evolutiva
       ? { nivelAtual, nivelMaximo, podeEvoluir: nivelAtual < nivelMaximo, proximoNivel: nivelAtual + 1 }
       : null;
@@ -536,11 +817,11 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
           disponivel = rodada === null || flag(uso.flagRodada) !== rodada;
           estadoTexto = disponivel ? "1×/rodada — disponível" : "1×/rodada — já usada nesta rodada";
         }
-        ficha.uso = { id: det.id, rotulo: uso.rotulo ?? "Usar", estadoTexto, disponivel };
+        ficha.uso = { id: det.id, rotulo: uso.rotulo ?? locOu("SHINOBI.Usar", "Usar"), estadoTexto, disponivel };
       } else {
         const desc = descritorPorSnsId(`sns.aptidao.${det.id}`);
         if (desc && (desc.tipoSuperficie === "acao" || desc.tipoSuperficie === "reacao") && !desc.foraDoHud) {
-          ficha.uso = { id: det.id, snsId: desc.snsId, rotulo: "Usar",
+          ficha.uso = { id: det.id, snsId: desc.snsId, rotulo: locOu("SHINOBI.Usar", "Usar"),
             estadoTexto: desc.categoriaAcao ?? "", disponivel: true };
         }
       }
@@ -581,13 +862,9 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     ficha.custoPP = nivelCompradoValido(item);
     ficha.nivelComprado = ficha.custoPP;
     ficha.identidadeDesconhecida = texto(sys.poderId) && !poder ? texto(sys.poderId) : "";
-    ficha.naturezaNome = nomeElemento(naturezaItemPoder(item));
-    ficha.naturezaOpcoes = opcoes(
-      [{ valor: "", rotulo: "—" },
-       { valor: "doton", rotulo: "Doton" }, { valor: "fuuton", rotulo: "Fuuton" },
-       { valor: "katon", rotulo: "Katon" }, { valor: "raiton", rotulo: "Raiton" },
-       { valor: "suiton", rotulo: "Suiton" }, { valor: "ninpou", rotulo: "Ninpou" }],
-      naturezaItemPoder(item));
+    const natureza = naturezaFicha(item, sys);
+    ficha.naturezaNome = natureza.nome;
+    ficha.naturezaOpcoes = natureza.opcoes;
     ficha.resumo = resumoPoderComum(texto(sys.poderId))
       || resumoAptidao(poder?.descricao || sys.descricao);
     ficha.descricaoCatalogo = texto(poder?.descricao);
@@ -606,8 +883,8 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       nivel: ficha.nivelComprado, escolhidos: efeitosEscolhidosItem(item),
       efeitosItems: grupo?.efeitos ?? [] });
     ficha.escolhaTexto = ficha.modelo === "tecnicas-ganhas"
-      ? `${ficha.escolha.porNivel.length} técnica(s) ganha(s) por nível`
-      : `${ficha.escolha.escolhidos.length} de ${ficha.nivelComprado} escolha(s)${ficha.escolha.faltam ? ` — pendente: faltam ${ficha.escolha.faltam}` : ""}${ficha.escolha.excedentes ? ` — excedente de ${ficha.escolha.excedentes}` : ""}`;
+      ? `${ficha.escolha.porNivel.length} ${ficha.escolha.porNivel.length === 1 ? "técnica ganha" : "técnicas ganhas"} por nível`
+      : `${ficha.escolha.escolhidos.length} de ${ficha.nivelComprado} ${ficha.escolha.escolhidos.length === 1 ? "escolha" : "escolhas"}${ficha.escolha.faltam ? ` — pendente: faltam ${ficha.escolha.faltam}` : ""}${ficha.escolha.excedentes ? ` — excedente de ${ficha.escolha.excedentes}` : ""}`;
     const escolhidosIds = new Set(ficha.escolha.escolhidos);
     const porNivelIds = new Set(ficha.escolha.porNivel);
     ficha.efeitos = efeitosEscolhiveisPoderComum(texto(sys.poderId), item).map((e) => {
@@ -648,38 +925,43 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     ficha.identidadeDesconhecida = subtipo === "efeito" && texto(sys.efeitoId) && !efeito
       ? texto(sys.efeitoId)
       : texto(sys.basicoId) && !basico ? texto(sys.basicoId) : "";
-    ficha.naturezaNome = nomeElemento(naturezaItemPoder(item));
-    ficha.naturezaOpcoes = opcoes(
-      [{ valor: "", rotulo: "—" },
-       { valor: "doton", rotulo: "Doton" }, { valor: "fuuton", rotulo: "Fuuton" },
-       { valor: "katon", rotulo: "Katon" }, { valor: "raiton", rotulo: "Raiton" },
-       { valor: "suiton", rotulo: "Suiton" }, { valor: "ninpou", rotulo: "Ninpou" }],
-      naturezaItemPoder(item));
+    const natureza = naturezaFicha(item, sys);
+    ficha.naturezaNome = natureza.nome;
+    ficha.naturezaOpcoes = natureza.opcoes;
     ficha.poderNome = poder ? poder.nome.replace(/\s*\(.*\)$/, "") : "";
-    ficha.rankOpcoes = opcoes(["E", "D", "C", "B", "A", "S"], texto(sys.rank));
+    // Onda 237 — enum fechado restante (ondas 192/222): caixa
+    // canoniza, forjado cai no padrão do schema (rank E, teste
+    // nenhum, danoBase ninpou) em vez de virar opção selecionada.
+    const rankAtual = canonicoEnum(["E", "D", "C", "B", "A", "S"], sys.rank) || "E";
+    ficha.rankOpcoes = opcoes(["E", "D", "C", "B", "A", "S"], rankAtual);
     ficha.testeOpcoes = opcoes([
       { valor: "cc", rotulo: "CC — corpo-a-corpo / toque" },
       { valor: "cd", rotulo: "CD — à distância" },
       { valor: "nenhum", rotulo: "nenhum — pessoal / suporte" }
-    ], texto(sys.habilidadeTeste) || "nenhum");
+    ], canonicoEnum(["cc", "cd", "nenhum"], sys.habilidadeTeste) || "nenhum");
     ficha.danoBaseOpcoes = opcoes([
       { valor: "corporal", rotulo: "corporal — (For÷2) + arma" },
       { valor: "distancia", rotulo: "distância — (Des÷2) + arma" },
       { valor: "ninpou", rotulo: "ninpou — (Esp÷2) + nível" },
       { valor: "fixo", rotulo: "fixo" }
-    ], texto(sys.danoBaseTipo) || "ninpou");
-    const nivelUsado = sys.nivelComprado || efeito?.nivel || 1;
+    ], canonicoEnum(["corporal", "distancia", "ninpou", "fixo"],
+      sys.danoBaseTipo) || "ninpou");
+    const nivelUsado = nivelInteiro(sys.nivelComprado, 1, 10, 0)
+      || efeito?.nivel || 1;
     ficha.nivelUsado = nivelUsado;
+    // Onda 237 — custo do item já saneado p/ exibição (onda 162):
+    // cru, true/[5] virava "true chakra" e 2.7 fracionário.
+    const custoChakraItem = sysExibicao.custoChakra ?? 0;
     ficha.custoChakraEfetivo = efeito ? custoChakraEfeito(efeito, nivelUsado)
       : basico ? basico.custoChakra
-      : (sys.custoChakra > 0 ? sys.custoChakra : nivelUsado);
+      : (custoChakraItem > 0 ? custoChakraItem : nivelUsado);
     ficha.chakraTexto = ficha.custoChakraEfetivo === null
       ? "chakra variável (ver texto)" : `${ficha.custoChakraEfetivo} chakra`;
     ficha.custoChakraTooltip = efeito
       ? (efeito.custo == null
         ? `Regra geral: custo = nível usado (${nivelUsado}).`
         : "Custo próprio do efeito no catálogo; o campo Custo de Chakra do item só vale fora do catálogo.")
-      : (sys.custoChakra > 0
+      : (custoChakraItem > 0
         ? "Custo explícito do item (técnica com custo próprio)."
         : `Regra geral: custo = nível usado (${nivelUsado}). Preencha o custo explícito só se a técnica tiver custo próprio.`);
     ficha.alvo = efeito?.alvo ?? "";
@@ -726,7 +1008,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       ficha.resumo = resumoAptidao(sys.descricao);
       ficha.descricaoCatalogo = "";
       ficha.chips = ["Técnica", ficha.naturezaNome,
-        texto(sys.rank) ? `Rank ${texto(sys.rank)}` : ""].filter(Boolean);
+        `Rank ${rankAtual}`].filter(Boolean);
       ficha.execucaoTexto = execucaoTexto({
         acao: sys.acao, selos: !!sys.selos, alcance: sys.alcance,
         duracao: sys.duracao, chakra: ficha.chakraTexto
@@ -746,15 +1028,19 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       : texto(sys.hijutsuId) && !detalhe
         && !["baikaNinpou", "yamataNoJutsu"].includes(texto(sys.hijutsuId))
         ? texto(sys.hijutsuId) : "";
+    // Onda 237 — idem enum fechado: caixa canoniza, forjado cai
+    // em naoConsta sem afirmar o texto cru em chip/subtítulo.
+    const tipoAtual = canonicoEnum(["poderRestrito", "aptidoesRestritas",
+      "poderEAptidoes", "naoConsta"], sys.tipo) || "naoConsta";
     ficha.tipoOpcoes = opcoes([
       { valor: "poderRestrito", rotulo: "Poder Restrito" },
       { valor: "aptidoesRestritas", rotulo: "Aptidões Restritas" },
       { valor: "poderEAptidoes", rotulo: "Poder + Aptidões" },
-      { valor: "naoConsta", rotulo: "Não consta" }
-    ], texto(sys.tipo) || "naoConsta");
+      { valor: "naoConsta", rotulo: locOu("SHINOBI.NaoConsta", "Não consta") }
+    ], tipoAtual);
     const tipoContainer = detalhe?.tipo
-      ?? (claContainer ? tipoContainerCla(claContainer.id) : texto(sys.tipo));
-    const tipoRotulo = { poderRestrito: "Poder restrito", aptidoesRestritas: "Aptidões restritas", poderEAptidoes: "Poder + aptidões", naoConsta: "tipo não consta" }[tipoContainer] ?? tipoContainer;
+      ?? (claContainer ? tipoContainerCla(claContainer.id) : tipoAtual);
+    const tipoRotulo = { poderRestrito: "Poder restrito", aptidoesRestritas: "Aptidões restritas", poderEAptidoes: "Poder + aptidões", naoConsta: "tipo não consta" }[tipoContainer] ?? "tipo não consta";
     // PP é conta interna — fora da ficha; campo fica p/ compatibilidade.
     ficha.custoPP = custoPPHijutsu(item);
     ficha.custoPPTooltip = "";
@@ -763,9 +1049,9 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     ficha.resumo = resumoAptidao(detalhe?.mecanica || sys.descricao);
     // v3.21.0 (Onda 12): container/clã sem descrição catalogada mostra
     // "não consta" visível em vez de branco (efeitos seguem na lista).
-    ficha.descricaoNaoConsta = !ficha.resumo && !texto(sys.descricao);
-    ficha.descricaoCatalogo = texto(detalhe?.mecanica) || texto(sys.descricao);
-    ficha.chips = [tipoRotulo, `Nv ${sys.nivel ?? 1}`,
+    ficha.descricaoNaoConsta = !ficha.resumo && !descricaoItem;
+    ficha.descricaoCatalogo = texto(detalhe?.mecanica) || descricaoItem;
+    ficha.chips = [tipoRotulo, `Nv ${nivelInteiro(sys.nivel, 0, 10, 1)}`,
       texto(sys.claAssociado) ? `Clã ${texto(sys.claAssociado)}` : ""].filter(Boolean);
     ficha.execucaoTexto = "";
     const preTexto = texto(detalhe?.preRequisitos) || texto(sys.preRequisitos);
@@ -777,12 +1063,12 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     ficha.escolhaTexto = ficha.escolha.pendente
       ? "Escolha pendente — nenhum efeito rola até escolher."
       : ficha.escolha.definida
-        ? `${ficha.escolha.escolhidos.length} efeito(s) escolhido(s) de ${ficha.escolha.porNivel.length} desbloqueado(s) por nível.`
+        ? `${ficha.escolha.escolhidos.length} ${ficha.escolha.escolhidos.length === 1 ? "efeito escolhido" : "efeitos escolhidos"} de ${ficha.escolha.porNivel.length} ${ficha.escolha.porNivel.length === 1 ? "desbloqueado" : "desbloqueados"} por nível.`
         : "";
     const recurso = RECURSOS_ESPECIAIS.find((r) => r.id === texto(sys.recursoEspecial));
     ficha.recursoEspecialNome = recurso ? `${recurso.nome} — ${recurso.formula}` : "";
     const efeitos = efeitosDoItemHijutsu(item);
-    const nivelItem = sys.nivel ?? 1;
+    const nivelItem = nivelInteiro(sys.nivel, 0, 10, 1);
     const linha = (e) => {
       const acima = typeof e.nivel === "number" && e.nivel > nivelItem;
       const estado = (e.acao ?? "") === "Aptidão" ? "posse separada (talento)"
@@ -850,49 +1136,56 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       { valor: "nanabi", rotulo: "Nanabi — Chōmei" },
       { valor: "hachibi", rotulo: "Hachibi — Gyūki" },
       { valor: "kyuubi", rotulo: "Kyuubi — Kurama" }
-    ], texto(sys.bijuu));
+    ], canonicoEnum(["ichibi", "nibi", "sanbi", "yonbi", "gobi", "rokubi",
+      "nanabi", "hachibi", "kyuubi"], sys.bijuu));
     ficha.bijuuNome = ficha.bijuuOpcoes.find((o) => o.selecionado && o.valor)?.rotulo ?? "";
     const MODOS_BIJUU = { "": "— nenhum modo ativo —", presenca: "Presença Bijuu", manto: "Manto Bijuu", modo: "Modo Bijuu", forma: "Forma Bijuu", kurama: "Modo Kurama" };
-    ficha.modoAtualRotulo = MODOS_BIJUU[texto(sys.modoJinchuuriki)] ?? texto(sys.modoJinchuuriki);
+    ficha.modoAtualRotulo = MODOS_BIJUU[canonicoEnum(
+      Object.keys(MODOS_BIJUU).filter(Boolean), sys.modoJinchuuriki)];
     ficha.temActor = !!actor;
     subtitulo = claContainer ? "Clã (container)" : restrito.subtitulo;
   }
 
-  const img = texto(item?.img);
+  const img = imgSegura(item?.img);
+  // v2.54.0 — poder catalogado: descrição do catálogo manda (a do
+  // item do pack carrega fonte/página e campos mortos). Livre e
+  // demais itens: a do item; sem ela, a do catálogo.
+  const descricaoExibicao = (SUBTIPOS_PODER.includes(subtipo) && ficha.catalogo
+    ? ficha.descricaoCatalogo || descricaoItem
+    : descricaoItem || ficha.descricaoCatalogo) || "";
+  // Descrição completa recolhível só quando passa do resumo.
+  const descricaoCompleta = descricaoAcrescenta(ficha.resumo, descricaoExibicao)
+    ? descricaoExibicao : "";
+  const ehResumoFicha = subtipo.startsWith("aptidao")
+    || SUBTIPOS_PODER.includes(subtipo);
+  // Jogar = leitura limpa; Editar = campos. Sem ator (compêndio/
+  // mundo) vale a permissão do documento.
+  const modoEditar = editavel && (modo ? modo === "editar" : !actor);
   return {
     item,
-    nomeItem: item?.name ?? "",
+    nomeItem: texto(item?.name),
     // Ícone quebrado/vazio da ficha antiga: sem img (ou com o genérico
     // de item do núcleo), mostra o ícone de reserva do subtipo. Não
     // grava nada; clicar no ícone troca a imagem de verdade.
-    imgItem: img && img !== "icons/svg/item-bag.svg" ? img : iconeReservaSubtipo(subtipo),
+    imgItem: img || iconeReservaSubtipo(subtipo),
     subtipo,
     ehAptidaoFicha: subtipo.startsWith("aptidao"),
     ehPoderFicha: SUBTIPOS_PODER.includes(subtipo),
-    ehResumoFicha: subtipo.startsWith("aptidao") || SUBTIPOS_PODER.includes(subtipo),
+    ehResumoFicha,
     subtitulo,
-    system: sys,
+    system: sysExibicao,
     ficha,
     referencia,
-    descricao: sys.descricao ?? "",
-    // v2.54.0 — poder catalogado: descrição do catálogo manda (a do
-    // item do pack carrega fonte/página e campos mortos). Livre e
-    // demais itens: a do item; sem ela, a do catálogo.
-    descricaoExibicao: (SUBTIPOS_PODER.includes(subtipo) && ficha.catalogo
-      ? ficha.descricaoCatalogo || texto(sys.descricao)
-      : texto(sys.descricao) || ficha.descricaoCatalogo) || "",
-    // Descrição completa recolhível só quando passa do resumo.
-    descricaoCompleta: (() => {
-      const completa = (SUBTIPOS_PODER.includes(subtipo) && ficha.catalogo
-        ? ficha.descricaoCatalogo || texto(sys.descricao)
-        : texto(sys.descricao) || ficha.descricaoCatalogo) || "";
-      return descricaoAcrescenta(ficha.resumo, completa) ? completa : "";
-    })(),
+    descricao: descricaoItem,
+    descricaoExibicao,
+    descricaoCompleta,
+    // Onda 237 — ficha de resumo sem descrição completa nem
+    // textarea (Jogar/catalogado) não renderiza seção vazia.
+    mostrarDescricao: !ehResumoFicha || !!descricaoCompleta
+      || (modoEditar && !ficha.catalogo),
     editavel,
-    // Jogar = leitura limpa; Editar = campos. Sem ator (compêndio/
-    // mundo) vale a permissão do documento.
-    modoEditar: editavel && (modo ? modo === "editar" : !actor),
-    modoJogar: !(editavel && (modo ? modo === "editar" : !actor))
+    modoEditar,
+    modoJogar: !modoEditar
   };
 }
 
@@ -981,6 +1274,11 @@ export function contextoEfeitoRestrito(efeito, { actor = null, origemTipo = "hij
     : efeito?.custosPk ? "Pontos Kami (PK) — 3 × Espírito" : "";
   // v2.54.0 — sem referência/página na ficha de poder (como aptidão).
   const referencia = [];
+  const descricaoEfeito = [efeito?.descricao ?? "",
+    efeito?.evolucao ? `Evolução: ${efeito.evolucao}` : ""]
+    .filter(Boolean).join("\n\n");
+  const descricaoCompleta = descricaoAcrescenta(ficha.resumo, descricaoEfeito)
+    ? descricaoEfeito : "";
   return {
     item: { name: efeito?.nome ?? "", type: ehAptidao ? "talento" : "jutsu" },
     nomeItem: efeito?.nome ?? "",
@@ -994,12 +1292,11 @@ export function contextoEfeitoRestrito(efeito, { actor = null, origemTipo = "hij
     system: {},
     ficha,
     referencia,
-    descricao: [efeito?.descricao ?? "", efeito?.evolucao ? `Evolução: ${efeito.evolucao}` : ""].filter(Boolean).join("\n\n"),
-    descricaoExibicao: [efeito?.descricao ?? "", efeito?.evolucao ? `Evolução: ${efeito.evolucao}` : ""].filter(Boolean).join("\n\n"),
-    descricaoCompleta: (() => {
-      const completa = [efeito?.descricao ?? "", efeito?.evolucao ? `Evolução: ${efeito.evolucao}` : ""].filter(Boolean).join("\n\n");
-      return descricaoAcrescenta(ficha.resumo, completa) ? completa : "";
-    })(),
+    descricao: descricaoEfeito,
+    descricaoExibicao: descricaoEfeito,
+    descricaoCompleta,
+    // Onda 237 — idem: sem completa, sem seção vazia.
+    mostrarDescricao: !!descricaoCompleta,
     editavel: false,
     modoEditar: false,
     modoJogar: true
@@ -1075,14 +1372,31 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * idempotente por elemento+evento+chave; _onClose aborta tudo. */
   _ligar(elemento, evento, handler, opcoes) {
     this._escopoListeners ??= criarEscopoListeners();
-    return this._escopoListeners.ligar(elemento, evento, handler, opcoes);
+    if (elemento?.dataset) (this._elementosMarcados ??= new Set()).add(elemento); // onda 96
+    // Onda 87 — rejeição async avisa (padrão do HUD); antes o erro
+    // de listener da ficha sumia no console sem feedback.
+    return this._escopoListeners.ligar(elemento, evento, (ev) => {
+      try {
+        const r = handler(ev);
+        if (r?.catch) r.catch((erro) => {
+          console.error("Shinobi no Sho:", erro);
+          globalThis.ui?.notifications?.warn("Algo falhou ao executar a ação — confira o estado antes de clicar de novo.");
+        });
+      } catch (erro) {
+        console.error("Shinobi no Sho:", erro);
+        globalThis.ui?.notifications?.warn("Algo falhou ao executar a ação — confira o estado antes de clicar de novo.");
+      }
+    }, opcoes);
   }
   _fecharEscopoListeners() {
     this._escopoListeners?.abortar();
     this._escopoListeners = null;
   }
+  _reiniciarEscopoListeners() { reiniciarEscopoListeners(this); }
   _onClose(options) {
-    this._fecharEscopoListeners();
+    // Onda 168 — reiniciar limpa marcas e solta _elementosMarcados
+    // (instância retida não guarda DOM destacado até reabrir).
+    this._reiniciarEscopoListeners();
     super._onClose?.(options);
   }
 
@@ -1101,7 +1415,6 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       usarEfeito: ShinobiItemSheet.#onUsarEfeitoRestrito,
       usarAptidao: ShinobiItemSheet.#onUsarAptidao,
       evoluirAptidao: ShinobiItemSheet.#onEvoluirAptidao,
-      evoluirPoder: ShinobiItemSheet.#onEvoluirPoder,
       diminuirNivelPoder: ShinobiItemSheet.#onNivelPoder,
       aumentarNivelPoder: ShinobiItemSheet.#onNivelPoder,
       diminuirNivelHijutsu: ShinobiItemSheet.#onNivelHijutsu,
@@ -1121,10 +1434,11 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   }
 
   async render(options, _options) {
+    capturarFocoJanela(this);
     return renderizarJanelaNaTela(this, super.render, options, _options);
   }
 
-  _nomeJanela() { return this.item?.name ?? ""; }
+  _nomeJanela() { return texto(this.item?.name) || "Item sem nome"; }
   _subtipo() { return resolverSubtipoItem(this.item); }
 
   /** v3.23.0 — Render parcial da ficha de item: handler que só muda
@@ -1139,6 +1453,18 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     return this.render({ parts: partes });
   }
   _ator() { return this.item?.actor ?? this.item?.parent ?? null; }
+  /** Onda 123 — construção (nível/evoluir/escolhas/par) só no
+   * Editar editável, mesmo critério do modoEditar do contexto;
+   * botão escondido no Jogar não basta (dispatch/macro). */
+  _podeConstruir() {
+    const modo = this._ator()?.sheet?._modo?.() ?? null;
+    return (this.isEditable ?? true) && (modo ? modo === "editar" : !this._ator());
+  }
+  _exigeConstruir() {
+    if (this._podeConstruir()) return true;
+    ui.notifications?.warn("Modo Jogar ou sem permissão: alterne para Editar para alterar a construção do item.");
+    return false;
+  }
 
   _configureRenderOptions(options) {
     super._configureRenderOptions(options);
@@ -1161,33 +1487,76 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   _onRender(context, options) {
     super._onRender?.(context, options);
+    this._reiniciarEscopoListeners();
     limparCorpoAntigo(this, this._subtipo());
-    ligarSeletorParMangekyou(this, this._ator());
+    ligarSeletorParMangekyou(this, this._ator(), this._podeConstruir());
+    aplicarMotivoDesabilitados(this);
+    tornarMotivoFocavel(this.element);
+    ligarGuardaMotivo(this, (motivo) => ui.notifications?.warn(motivo));
+    // Onda 162 — Enter em campo de texto/número submetia o form
+    // INTEIRO (implícito), sobrescrevendo edição nova de outro
+    // cliente com campo velho (onda 123 só filtrava campo-alvo do
+    // submitOnChange). Enter confirma o campo (blur → change →
+    // submit só dele); summary/textarea/select seguem nativos.
+    if (this.element) this._ligar(this.element, "keydown", (event) => {
+      const alvo = event.target;
+      if (event.key !== "Enter" || alvo?.tagName !== "INPUT") return;
+      if (["checkbox", "radio", "button", "submit", "file", "hidden"]
+        .includes(alvo.type)) return;
+      event.preventDefault();
+      alvo.blur?.();
+    }, { chave: "enter-confirma-campo" });
+    restaurarFocoJanela(this);
     // Nome com salvamento próprio no change (defesa em profundidade,
     // padrão da ficha do ator): nome vazio nunca vai no patch.
     const inputNome = this.element?.querySelector('.item-nome input[name="name"]');
     if (inputNome && !inputNome.dataset.snsNomeLigado) {
       inputNome.dataset.snsNomeLigado = "1";
-      this._ligar(inputNome, "change", async () => {
+      this._ligar(inputNome, "change", async (event) => {
+        event.stopPropagation();
+        // Onda 162 — nome é construção: listener velho (modo trocou
+        // sem re-render do item) não renomeia no Jogar.
+        if (!this._podeConstruir()) { inputNome.value = this.item.name; return; }
         const valor = inputNome.value?.trim() ?? "";
-        if (valor && valor !== this.item.name) await this.item.update({ name: valor });
+        if (!valor) {
+          inputNome.value = this.item.name;
+          ui.notifications?.warn("Nome não pode ficar vazio.");
+        } else if (valor !== this.item.name) await this.item.update({ name: valor });
       });
     }
   }
 
   /** Ícone clicável: troca a imagem do item (FilePicker, padrão do retrato). */
   static #onEditarIcone(event, target) {
-    if (!(this.isEditable ?? true)) return;
+    // Onda 162 — ícone é construção (só aparece no Editar):
+    // dispatch no Jogar não abre picker nem grava imagem.
+    if (!this._exigeConstruir()) return;
+    // Onda 162 — duplo clique abria dois FilePickers (a trava de
+    // ação libera no retorno síncrono); o segundo só traz o
+    // aberto p/ frente. Fecha/escolhe libera p/ abrir de novo.
+    if (this._pickerIcone) { this._pickerIcone.bringToFront?.(); return; }
     const picker = new foundry.applications.apps.FilePicker({
       type: "image",
       current: this.item.img,
-      callback: (path) => this.item.update({ img: path })
+      // Onda 123/162 — permissão/modo pode cair com o picker aberto.
+      callback: (path) => {
+        if (this._pickerIcone === picker) this._pickerIcone = null;
+        if (this._podeConstruir() && typeof path === "string" && path.trim())
+          this.item.update({ img: path });
+      }
     });
-    picker.browse();
+    this._pickerIcone = picker;
+    picker.addEventListener?.("close", () => {
+      if (this._pickerIcone === picker) this._pickerIcone = null;
+    });
+    picker.browse()?.catch?.(() => {
+      if (this._pickerIcone === picker) this._pickerIcone = null;
+    });
   }
 
   /** Poder comum: abre o diálogo de escolher efeitos (o mesmo da aba Poderes). */
   static async #onEscolherEfeitos(event, target) {
+    if (!this._exigeConstruir()) return;
     const actor = this._ator();
     if (!actor) {
       ui.notifications.warn("Escolher efeitos é no poder do personagem — arraste o poder para a ficha do ator primeiro.");
@@ -1199,6 +1568,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   /** Container restrito: diálogo de escolha guardada dos efeitos. */
   static async #onEscolherEfeitosHijutsu(event, target) {
+    if (!this._exigeConstruir()) return;
     const actor = this._ator();
     if (!actor) {
       ui.notifications.warn("Escolher efeitos é no container do personagem — arraste o hijutsu para a ficha do ator primeiro.");
@@ -1220,8 +1590,12 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   /** Container: abre a ficha do ator invocação vinculado. */
   static #onAbrirInvocacao(event, target) {
+    // Onda 237 — dataset forjado abria qualquer ator; só a
+    // invocação vinculada ao dono (mesmo critério da lista).
     const invocacao = game.actors?.get(target.dataset.invocacaoId);
-    if (invocacao?.sheet) invocacao.sheet.render({ force: true });
+    if (invocacao?.type === "invocacao"
+      && invocacao.system?.kuchiyose?.invocadorId === this._ator()?.id)
+      invocacao.sheet?.render({ force: true });
   }
 
   /** Efeito/jutsu básico embutido: usa pelo fluxo de sempre (usar()). */
@@ -1250,10 +1624,20 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
 
   /** v2.48.0 — Evoluir no Editar: sobe o nível (conta interna +2). */
   static async #onEvoluirAptidao(event, target) {
+    if (!this._exigeConstruir()) return;
     const det = detalheAptidaoItem(this.item);
     const maximo = det?.nivel3 ? 3 : det?.nivel2 ? 2 : 1;
-    const atual = Math.max(1, this.item.system?.nivel ?? 1);
-    if (atual < maximo) await this.item.update({ "system.nivel": atual + 1 });
+    // Onda 237 — mesmo saneamento do contexto (nível 1.5 gravava 2.5).
+    const atual = nivelInteiro(this.item.system?.nivel, 1, maximo, 1);
+    if (atual < maximo) {
+      // Onda 71: evoluir avisa custo PP (delta unidades) sem bloquear.
+      const actor = this._ator();
+      const antes = actor?.custoAptidoesPP?.().custo ?? 0;
+      const restantes = actor?.pontosPoderes?.().restantes ?? null;
+      await this.item.update({ "system.nivel": atual + 1 });
+      const delta = (actor?.custoAptidoesPP?.().custo ?? antes) - antes;
+      if (delta > 0) ui.notifications.warn(`${this.item.name} Nv ${atual + 1}: −${delta} PP${restantes !== null ? `, restam ${restantes - delta} PP` : ""} — confirme com o mestre.`);
+    }
     this._renderParcialItem();
   }
 
@@ -1270,20 +1654,11 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     this._renderParcialItem();
   }
 
-  /** v2.51.0 — Evoluir o poder (+1 nível comprado/PP, avisos sem bloquear). */
-  static async #onEvoluirPoder(event, target) {
-    const actor = this._ator();
-    if (!actor || typeof actor.evoluirPoder !== "function") return;
-    const res = await actor.evoluirPoder(texto(this.item.system?.poderId));
-    if (res?.ok) ui.notifications.info(`${this.item.name} Nv ${res.nivel}.`);
-    else if (res?.motivo) ui.notifications.warn(res.motivo);
-    this._renderParcialItem();
-  }
-
   /** v2.99.0 — Nível −/+ da ficha de poder (prévia): passa pelo
    * atualizarPoder do ator (escolhas/técnicas sincronizam; avisos
    * de PP/limite sem bloquear, como evoluir). */
   static async #onNivelPoder(event, target) {
+    if (!this._exigeConstruir()) return;
     const actor = this._ator();
     if (!actor || typeof actor.atualizarPoder !== "function") return;
     const poderId = texto(this.item.system?.poderId);
@@ -1302,26 +1677,237 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   /** v2.99.0 — Nível −/+ do container restrito: mesmo campo do
    * Editar (system.nivel 0–10), sem automação nova. */
   static async #onNivelHijutsu(event, target) {
-    const atual = Math.max(0, Math.min(10, this.item.system?.nivel ?? 1));
+    if (!this._exigeConstruir()) return;
+    // Onda 237 — idem: nível "abc" gravava NaN, 2.7 gravava 3.7.
+    const atual = nivelInteiro(this.item.system?.nivel, 0, 10, 1);
     const delta = target.dataset.action === "aumentarNivelHijutsu" ? 1 : -1;
     const novo = Math.max(0, Math.min(10, atual + delta));
-    if (novo !== atual) await this.item.update({ "system.nivel": novo });
+    if (novo !== atual) {
+      // Onda 71: subir container avisa limite NC/2 e PP sem bloquear.
+      const actor = this._ator();
+      const ppAntes = custoPPHijutsu(this.item);
+      const restantes = actor?.pontosPoderes?.().restantes ?? null;
+      const limite = actor?.pontosPoderes?.().limite ?? null;
+      await this.item.update({ "system.nivel": novo });
+      const deltaPP = custoPPHijutsu(this.item) - ppAntes;
+      if (deltaPP > 0) ui.notifications.warn(`${this.item.name} Nv ${novo}: −${deltaPP} PP${restantes !== null ? `, restam ${restantes - deltaPP} PP` : ""} — confirme com o mestre.`);
+      if (limite !== null && novo > limite) ui.notifications.warn(`${this.item.name}: nível ${novo} acima do limite ${limite} (metade do NC, LB p. 27) — confirme com o mestre.`);
+    }
     this._renderParcialItem();
   }
 
   /** v2.96.0 — Botao Equipada/Equipar da ficha de arma (previa):
    * passa pela automacao do ator (uma arma por grupo). */
   static async #onAlternarEquipada(event, target) {
-    if (!(this.isEditable ?? true)) return;
+    // Onda 144 — dispatch fora da arma não grava estado morto.
+    if (!(this.isEditable ?? true) || resolverSubtipoItem(this.item) !== "arma") return;
     const actor = this._ator();
-    if (this.item.system?.equipada) await this.item.update({ "system.equipada": false });
+    // Onda 192 — display usa ===true (onda 144): "false" forjada
+    // exibia desligada mas o clique desligava de novo.
+    if (this.item.system?.equipada === true) await this.item.update({ "system.equipada": false });
     else if (actor && typeof actor.equiparArma === "function") await actor.equiparArma(this.item);
     else await this.item.update({ "system.equipada": true });
     this._renderParcialItem();
   }
 
   static async #onSubmit(event, form, formData) {
-    const dados = { ...formData.object };
+    // Onda 105 — compêndio/sem permissão não grava (estoque/estado
+    // vivos no Jogar do item próprio não vazam p/ o compêndio).
+    if (!(this.isEditable ?? true)) return;
+    let dados = { ...formData.object };
+    // Onda 123 — submitOnChange mandava o form INTEIRO (a ficha do
+    // ator já filtrava na onda 108): campo habilitado velho
+    // sobrescrevia edição nova de outro cliente. Com campo alvo,
+    // só ele vai (escolha.valor leva o par tipo junto); sem alvo
+    // (programático/fechar), o form inteiro saneado abaixo.
+    const alvoNome = event?.target?.name;
+    if (alvoNome && event.target !== form) {
+      const chaves = alvoNome === "system.escolha.valor"
+        ? [alvoNome, "system.escolha.tipo"] : [alvoNome];
+      dados = Object.fromEntries(chaves.filter((c) => c in dados)
+        .map((c) => [c, dados[c]]));
+    }
+    // Onda 123/144/162 — só campo que o template DESTE subtipo
+    // edita entra no patch (template × handler): identidade/vínculo
+    // de catálogo, escolhas de poder, restrita, traits, flags/
+    // effects e campo de outro subtipo/tipo têm fluxo próprio
+    // (arrastar/diálogo/botão) ou nem existem no schema — form
+    // forjado não grava nem derruba o patch na validação.
+    // Catalogado edita menos que livre (nível da aptidão é botão
+    // Evoluir, custo/ação do efeito vêm do catálogo, clã/tipo do
+    // container idem, crítico somente leitura idem); bijuu só
+    // jinchuuriki; efeito-restrito é somente leitura (nada grava).
+    const subtipo = resolverSubtipoItem(this.item);
+    const ctxSubmit = contextoFichaItem(this.item, { actor: this._ator() });
+    const catalogo = !!ctxSubmit.ficha?.catalogo;
+    const tecnicaLivre = ["nivelComprado", "custoChakra", "acao",
+      "alcance", "duracao", "rank", "naturezaId", "habilidadeTeste",
+      "danoBaseTipo", "danoArma", "danoFixo", "selos"];
+    const CAMPOS_SUBTIPO = {
+      arma: ["classe", "categoria", "danoArma", "tipoDano", "critico",
+        "alcance", "preco", "compartimentos", "quantidade", "bonus",
+        "equipada"],
+      "arma-fogo": ["danoArma", "critico", "tipoDano", "alcance", "preco",
+        "compartimentos", "quantidade", "bonus", "carregada",
+        "danificada", "modificada"],
+      armadura: ["categoria", "absorcao", "penalidade", "preco",
+        "compartimentos", "quantidade", "bonus", "vestida"],
+      ferramenta: ["quantidade", "preco", "compartimentos", "alcance",
+        "danoArma", "bonus"],
+      municao: ["quantidade", "preco", "compartimentos", "bonus"],
+      dispositivo: ["danoArma", "quantidade", "preco", "bonus"],
+      generico: ["tipo", "categoria", "quantidade", "preco",
+        "compartimentos", "bonus"],
+      aptidao: catalogo ? ["escolha.tipo", "escolha.valor"]
+        : ["categoriaLegada", "preRequisitos", "nivel",
+           "escolha.tipo", "escolha.valor"],
+      "aptidao-restrita": catalogo ? ["escolha.tipo", "escolha.valor"]
+        : ["categoriaLegada", "preRequisitos", "nivel",
+           "escolha.tipo", "escolha.valor"],
+      poder: catalogo ? [] : ["alcance", "naturezaId"],
+      efeito: catalogo ? ["nivelComprado", "naturezaId"] : tecnicaLivre,
+      "jutsu-basico": catalogo ? [] : tecnicaLivre,
+      hijutsu: catalogo ? ["nivel"]
+        : ["nivel", "tipo", "claAssociado", "acao", "custoChakra",
+           "custoVitalidade", "preRequisitos"],
+      "efeito-restrito": []
+    };
+    const campos = new Set((CAMPOS_SUBTIPO[subtipo] ?? [])
+      .map((c) => `system.${c}`));
+    if (subtipo === "hijutsu" && ctxSubmit.ficha?.ehJinchuuriki)
+      campos.add("system.bijuu");
+    if (subtipo === "arma" && ctxSubmit.ficha?.criticoSomenteLeitura)
+      campos.delete("system.critico");
+    // Onda 192 — arma de fogo catalogada: crítico/tipo somente
+    // leitura do catálogo; manual edita os do item.
+    if (subtipo === "arma-fogo" && catalogo) {
+      campos.delete("system.critico");
+      campos.delete("system.tipoDano");
+    }
+    if (subtipo !== "efeito-restrito") {
+      campos.add("name");
+      // Descrição: equipamento sempre; resumo (aptidão/poder/
+      // técnica/container) só livre — catalogado vem do catálogo.
+      if (this.item.type === "equipamento" || !catalogo)
+        campos.add("system.descricao");
+    }
+    // Onda 162 — construção só no Editar também no submit (disabled
+    // é só DOM; dispatch/macro gravava nome/preço/nível/escolha no
+    // Jogar, como na ficha do ator ondas 129/151). Estado vivo da
+    // mesa segue no Jogar: quantidade e equipada/vestida/estado.
+    const podeConstruir = typeof this._podeConstruir === "function"
+      ? this._podeConstruir()
+      : (this.isEditable ?? true) && !this._ator?.();
+    if (!podeConstruir)
+      for (const chave of [...campos])
+        if (!["system.quantidade", "system.equipada", "system.vestida",
+          "system.carregada", "system.danificada",
+          "system.modificada"].includes(chave))
+          campos.delete(chave);
+    for (const chave of Object.keys(dados))
+      if (!campos.has(chave)) delete dados[chave];
+    // Onda 162 — texto livre sem espaços nas pontas (tipo digitado
+    // " Ferramenta " trocava o subtipo mas ficava sujo no dado e na
+    // tela); descrição preserva o texto como escrito.
+    for (const chave of ["system.tipo", "system.categoria",
+      "system.alcance", "system.bonus", "system.acao", "system.duracao",
+      "system.claAssociado", "system.categoriaLegada",
+      "system.preRequisitos", "system.critico"])
+      if (typeof dados[chave] === "string")
+        dados[chave] = dados[chave].trim();
+    if ("system.critico" in dados && dados["system.critico"] !== ""
+      && !criticoValido(dados["system.critico"]))
+      delete dados["system.critico"];
+    // Hidden/readonly submetem o valor da tela (stale): fora, como
+    // na ficha do ator — o tipo da escolha é reposto do catálogo.
+    for (const el of form?.querySelectorAll?.(
+      '[readonly][name], input[type="hidden"][name]') ?? [])
+      delete dados[el.name];
+    // Onda 123 — enum fechado fora das opções não grava (schema
+    // choices rejeitava o patch inteiro; valor atual preservado).
+    const ENUMS = {
+      "system.classe": ["", "Simples", "Marcial"],
+      "system.tipoDano": ["", "Corte", "Perfuração", "Esmagamento",
+        "Fogo", "Corte/Perfuração"],
+      "system.rank": ["E", "D", "C", "B", "A", "S"],
+      "system.habilidadeTeste": ["cc", "cd", "nenhum"],
+      "system.danoBaseTipo": ["corporal", "distancia", "ninpou", "fixo"],
+      "system.naturezaId": ["", "doton", "fuuton", "katon", "raiton",
+        "suiton", "ninpou"],
+      "system.bijuu": ["", "ichibi", "nibi", "sanbi", "yonbi", "gobi",
+        "rokubi", "nanabi", "hachibi", "kyuubi"],
+      ...(subtipo === "arma"
+        ? { "system.categoria": ["", ...CATEGORIAS_ARMA] } : {}),
+      ...(subtipo === "armadura"
+        ? { "system.categoria": ["", "Armadura Leve", "Armadura Pesada"] } : {}),
+      ...(this.item.type === "hijutsu"
+        ? { "system.tipo": ["poderRestrito", "aptidoesRestritas",
+            "poderEAptidoes", "naoConsta"] } : {})
+    };
+    for (const [chave, opcoesEnum] of Object.entries(ENUMS))
+      if (chave in dados && !opcoesEnum.includes(dados[chave]))
+        delete dados[chave];
+    // Texto não-string e booleano "false" string não viram dado.
+    for (const chave of ["system.descricao", "system.categoriaLegada",
+      "system.preRequisitos", "system.categoria", "system.critico",
+      "system.alcance", "system.bonus", "system.tipo", "system.acao",
+      "system.duracao", "system.claAssociado"])
+      if (chave in dados && typeof dados[chave] !== "string")
+        delete dados[chave];
+    for (const chave of ["system.carregada", "system.danificada",
+      "system.modificada", "system.selos"])
+      if (chave in dados)
+        dados[chave] = dados[chave] === true || dados[chave] === "true";
+    // Nível só onde o template edita: aptidão/hijutsu (poder é
+    // botão −/+ com sincronização de escolhas; efeito, abaixo).
+    if ("system.nivel" in dados && !["talento", "hijutsu"].includes(this.item.type))
+      delete dados["system.nivel"];
+    if ("system.nivelComprado" in dados
+      && (this.item.type !== "jutsu" || subtipo === "poder"))
+      delete dados["system.nivelComprado"];
+    // Escolha estruturada: valor tem de ser opção da aptidão e o
+    // tipo vem do catálogo (hidden stale/forjado não manda).
+    if ("system.escolha.valor" in dados || "system.escolha.tipo" in dados) {
+      const escolha = resolverEscolhaAptidao(this.item);
+      const valor = dados["system.escolha.valor"];
+      if (!escolha || (valor !== "" && !escolha.opcoes
+          .some((o) => o.valor === valor))) {
+        delete dados["system.escolha.valor"];
+        delete dados["system.escolha.tipo"];
+      } else {
+        dados["system.escolha.tipo"] = escolha.tipo;
+        if (!("system.escolha.valor" in dados))
+          delete dados["system.escolha.tipo"];
+      }
+    }
+    // Onda 105/123 — número cru do form preso à faixa do schema
+    // (antes um -1/fracionário derrubava o patch na validação).
+    const faixas = { "system.quantidade": [0, 9999], "system.preco": [0, 999999999],
+      "system.compartimentos": [0, 99], "system.danoArma": [0, 999],
+      "system.danoFixo": [0, 999], "system.custoChakra": [0, 999],
+      "system.custoVitalidade": [0, 999],
+      "system.absorcao": [0, 999], "system.penalidade": [-9, 0],
+      // Onda 237 — nivelComprado fora das faixas gravava
+      // bool/array/objeto/fracionário (único numérico sem guarda).
+      "system.nivelComprado": [0, 10],
+      "system.nivel": this.item.type === "talento" ? [1, 3] : [0, 10] };
+    for (const [chave, [min, max]] of Object.entries(faixas)) {
+      if (dados[chave] === undefined || dados[chave] === null || dados[chave] === "") continue;
+      // Onda 144 — boolean/array/objeto/hex/científico não coage
+      // p/ quantidade/preço: fora do patch, valor atual fica.
+      const bruto = dados[chave];
+      if (typeof bruto !== "number"
+        && !(typeof bruto === "string" && /^-?\d+(\.\d+)?$/.test(bruto.trim()))) {
+        delete dados[chave];
+        continue;
+      }
+      const n = Number(bruto);
+      if (!Number.isFinite(n)) { delete dados[chave]; continue; }
+      dados[chave] = Math.min(max, Math.max(min, Math.floor(n)));
+    }
+    // Onda 85 — numérico apagado (null/"") fora do patch, igual
+    // à ficha do ator.
+    descartarNumericosVazios(dados, form);
     if (typeof dados.name === "string") {
       dados.name = dados.name.trim();
       if (!dados.name) delete dados.name;
@@ -1346,23 +1932,36 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
         dados["system.nivelComprado"] = Math.max(0, Math.min(10, Number(dados["system.nivelComprado"]) || 0));
       }
     }
-    const equipada = dados["system.equipada"];
-    const vestida = dados["system.vestida"];
+    // Onda 123 — "false" string não equipa/veste.
+    const equipada = "system.equipada" in dados
+      ? dados["system.equipada"] === true || dados["system.equipada"] === "true"
+      : undefined;
+    const vestida = "system.vestida" in dados
+      ? dados["system.vestida"] === true || dados["system.vestida"] === "true"
+      : undefined;
     delete dados["system.equipada"];
     delete dados["system.vestida"];
+    try {
     if (Object.keys(dados).length) await this.item.update(dados);
-    if (actor && equipada !== undefined && !!equipada !== !!this.item.system?.equipada) {
+    if (actor && equipada !== undefined && !!equipada !== (this.item.system?.equipada === true)) {
       if (equipada && typeof actor.equiparArma === "function") await actor.equiparArma(this.item);
       else await this.item.update({ "system.equipada": !!equipada });
-    } else if (!actor && equipada !== undefined) {
+    } else if (!actor && equipada !== undefined
+      && !!equipada !== (this.item.system?.equipada === true)) {
       await this.item.update({ "system.equipada": !!equipada });
     }
-    if (actor && vestida !== undefined && !!vestida !== !!this.item.system?.vestida) {
+    if (actor && vestida !== undefined && !!vestida !== (this.item.system?.vestida === true)) {
       if (vestida && typeof actor.vestirArmadura === "function") await actor.vestirArmadura(this.item);
       else if (!vestida && typeof actor.removerArmadura === "function") await actor.removerArmadura(this.item);
       else await this.item.update({ "system.vestida": !!vestida });
-    } else if (!actor && vestida !== undefined) {
+    } else if (!actor && vestida !== undefined
+      && !!vestida !== (this.item.system?.vestida === true)) {
       await this.item.update({ "system.vestida": !!vestida });
+    }
+    } catch (erro) {
+      // Onda 85 — falha de validação avisa nomeando o item.
+      ui.notifications?.warn(
+        `Não foi possível salvar ${this.item.name}: ${erro?.message ?? erro}`);
     }
     // Subtipo pode ter mudado (tipo/categoria editados): re-renderiza
     // para trocar a part do corpo.
@@ -1381,14 +1980,31 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
    * idempotente por elemento+evento+chave; _onClose aborta tudo. */
   _ligar(elemento, evento, handler, opcoes) {
     this._escopoListeners ??= criarEscopoListeners();
-    return this._escopoListeners.ligar(elemento, evento, handler, opcoes);
+    if (elemento?.dataset) (this._elementosMarcados ??= new Set()).add(elemento); // onda 96
+    // Onda 87 — rejeição async avisa (padrão do HUD); antes o erro
+    // de listener da ficha sumia no console sem feedback.
+    return this._escopoListeners.ligar(elemento, evento, (ev) => {
+      try {
+        const r = handler(ev);
+        if (r?.catch) r.catch((erro) => {
+          console.error("Shinobi no Sho:", erro);
+          globalThis.ui?.notifications?.warn("Algo falhou ao executar a ação — confira o estado antes de clicar de novo.");
+        });
+      } catch (erro) {
+        console.error("Shinobi no Sho:", erro);
+        globalThis.ui?.notifications?.warn("Algo falhou ao executar a ação — confira o estado antes de clicar de novo.");
+      }
+    }, opcoes);
   }
   _fecharEscopoListeners() {
     this._escopoListeners?.abortar();
     this._escopoListeners = null;
   }
+  _reiniciarEscopoListeners() { reiniciarEscopoListeners(this); }
   _onClose(options) {
-    this._fecharEscopoListeners();
+    this._reiniciarEscopoListeners(); // onda 168: idem ficha de item
+    if (this._chaveFichaEfeito && fichasEfeitoAbertas.get(this._chaveFichaEfeito) === this)
+      fichasEfeitoAbertas.delete(this._chaveFichaEfeito);
     super._onClose?.(options);
   }
 
@@ -1404,8 +2020,10 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
 
   static PARTS = PARTS_ITEM;
 
-  constructor({ actor = null, origemTipo = "hijutsu", origemNome = "", efeito } = {}) {
-    super({ id: `sns-efeito-${origemTipo}-${efeito?.id ?? "sem-id"}` });
+  constructor({ actor = null, origemTipo = "hijutsu", origemNome = "", efeito, chaveFichaEfeito = "" } = {}) {
+    const parteId = (v) => String(v ?? "").replace(/[^a-zA-Z0-9_-]/g, "-") || "sem";
+    super({ id: `sns-efeito-${parteId(actor?.id ?? "sem-ator")}-${parteId(origemTipo)}-${parteId(origemNome)}-${parteId(efeito?.id ?? "sem-id")}` });
+    this._chaveFichaEfeito = chaveFichaEfeito;
     this._actor = actor;
     this._origemTipo = origemTipo;
     this._origemNome = origemNome;
@@ -1419,6 +2037,7 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
   }
 
   async render(options, _options) {
+    capturarFocoJanela(this);
     return renderizarJanelaNaTela(this, super.render, options, _options);
   }
 
@@ -1440,8 +2059,13 @@ export class ShinobiEfeitoSheet extends HandlebarsApplicationMixin(ApplicationV2
 
   _onRender(context, options) {
     super._onRender?.(context, options);
+    this._reiniciarEscopoListeners();
     limparCorpoAntigo(this, this._subtipo());
     ligarSeletorParMangekyou(this, this._actor);
+    aplicarMotivoDesabilitados(this);
+    tornarMotivoFocavel(this.element);
+    ligarGuardaMotivo(this, (motivo) => ui.notifications?.warn(motivo));
+    restaurarFocoJanela(this);
   }
 
   static async #onUsarEfeito(event, target) {
@@ -1474,10 +2098,10 @@ export function abrirFichaEfeitoClaHijutsu({ actor = null, origemTipo = "", orig
     ui.notifications.warn("Efeito de clã/hijutsu não encontrado no catálogo.");
     return null;
   }
-  const chave = `${resolvido.origemTipo}:${resolvido.origemNome}:${resolvido.efeito.id}`;
+  const chave = `${actor?.uuid ?? actor?.id ?? "sem-ator"}:${resolvido.origemTipo}:${resolvido.origemNome}:${resolvido.efeito.id}`;
   let ficha = fichasEfeitoAbertas.get(chave);
   if (!ficha) {
-    ficha = new ShinobiEfeitoSheet({ actor, ...resolvido });
+    ficha = new ShinobiEfeitoSheet({ actor, ...resolvido, chaveFichaEfeito: chave });
     fichasEfeitoAbertas.set(chave, ficha);
   } else {
     ficha._actor = actor ?? null;
@@ -1485,3 +2109,19 @@ export function abrirFichaEfeitoClaHijutsu({ actor = null, origemTipo = "", orig
   ficha.render({ force: true });
   return ficha;
 }
+
+// Onda 69 — trava em execução nas fichas de item/efeito (uso,
+// evolução, escolha de efeitos): 2º clique não reentra.
+const _chaveTravaItem = function (nome, dataset) {
+  const dados = Object.entries(dataset ?? {}).filter(([k]) => !k.startsWith("sns"))
+    .sort(([a], [b]) => a.localeCompare(b)).map(([k, v]) => `${k}=${v}`).join("&");
+  return `${this.item?.uuid ?? this._actor?.uuid ?? "?"}|${nome}|${dados}`;
+};
+envolverAcoesComTrava(ShinobiItemSheet.DEFAULT_OPTIONS.actions, {
+  semTrava: new Set(["abrirEfeito", "abrirInvocacao"]),
+  chaveDe: _chaveTravaItem
+});
+envolverAcoesComTrava(ShinobiEfeitoSheet.DEFAULT_OPTIONS.actions, {
+  semTrava: new Set(["abrirEfeito"]),
+  chaveDe: _chaveTravaItem
+});
