@@ -66,18 +66,20 @@ import {
   ESPECIES_KUCHIYOSE, especiePorId, ncMaximoKuchiyose,
   custoChakraKuchiyose, quantidadeMaximaKuchiyose, armaFogoPorId, ferramentaPorId, textoPreRequisitos,
   detalheAptidaoItem, checarPreRequisito, textoPreRequisito, poderComumPorId, efeitoComumPorId,
-  MARIONETES_EXEMPLO, dispositivoKugutsuPorId, dispositivoKugutsuPorNome,
+  MARIONETES_EXEMPLO, dispositivoKugutsuPorId, dispositivoKugutsuDoItem,
   RECURSOS_ESPECIAIS, limitePoderPericia,
   EFEITOS_HIJUTSU, EFEITOS_CLA, efeitosDoItemHijutsu, efeitosDeCla, efeitosAcimaDoNivel, hijutsuIdPorNome,
   ACOES_SOCIAIS_YIN_YANG,
   compendioDisponivel, patentePorNC, normalizarBusca, correspondeBusca,
   escolhaAptidaoGenerica, resolverEscolhaAptidao, efeitoClaHijutsuVisivel, posseClaHijutsu, idAptidaoItem,
-  claIdPorNome, claIdDoAtor, avisoOrigemRestrita, claNomeDoAtor, idHijutsuItem, poderIdConhecido, efeitoIdConhecido, basicoIdConhecido, hijutsuIdConhecido, idBasicoItem,
+  claIdPorNome, claIdDoAtor, avisoOrigemRestrita, claNomeDoAtor, idHijutsuItem, origemRestritaDoItem, poderIdConhecido, efeitoIdConhecido, basicoIdConhecido, hijutsuIdConhecido, idBasicoItem,
 } from "../config.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
 import { updatePositionNaTela, renderizarJanelaNaTela } from "../janela.mjs";
-import { escaparHtmlChat } from "../config.mjs";
+import { escaparHtmlChat, estadoSeloFicha } from "../config.mjs";
+import { resolverEscolhasRestrito, breakdownPassivas, breakdownRestritos, filtrarIndiceCompendio, CATALOGO_ITENS_SERVICOS_LB140, dadosCompraCatalogo } from "../automacao.mjs";
+import { criarEscopoListeners } from "../registro.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -118,6 +120,17 @@ function descricaoBreve(texto) {
 }
 
 export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
+  /** v3.19.0 — Listener no escopo AbortController da janela:
+   * idempotente por elemento+evento+chave; _onClose aborta tudo. */
+  _ligar(elemento, evento, handler, opcoes) {
+    this._escopoListeners ??= criarEscopoListeners();
+    return this._escopoListeners.ligar(elemento, evento, handler, opcoes);
+  }
+  _fecharEscopoListeners() {
+    this._escopoListeners?.abortar();
+    this._escopoListeners = null;
+  }
+
   static DEFAULT_OPTIONS = {
     classes: ["shinobi-no-sho", "sheet", "actor"],
     // v2.40.2 — Tamanho padrão pedido pelo usuário (o print dele:
@@ -142,6 +155,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       rollSocial: ShinobiSheet.#onRollSocial,
       usarItem: ShinobiSheet.#onUsarItem,
       usarEfeitoClaHijutsu: ShinobiSheet.#onUsarEfeitoClaHijutsu,
+      alternarMetaControle: ShinobiSheet.#onAlternarMetaControle, // v3.15.0
+      alternarSentido: ShinobiSheet.#onAlternarSentido, // v3.20.0
       // v2.41.0 (bloco 1) — abre a ficha do efeito escolhido de
       // clã/hijutsu (aptidão/poder restrito, somente leitura).
       abrirEfeitoClaHijutsu: ShinobiSheet.#onAbrirEfeitoClaHijutsu,
@@ -149,6 +164,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       editarItem: ShinobiSheet.#onEditarItem,
       removerItem: ShinobiSheet.#onRemoverItem,
       ajustarQuantidade: ShinobiSheet.#onAjustarQuantidade,
+      comprarItem: ShinobiSheet.#onComprarItem, // v3.16.0
+      venderItem: ShinobiSheet.#onVenderItem, // v3.16.0
+      recompensaMissao: ShinobiSheet.#onRecompensaMissao, // v3.16.0
+      dispensarInvocacao: ShinobiSheet.#onDispensarInvocacao, // v3.16.0
       editarRetrato: ShinobiSheet.#onEditarRetrato,
       editarToken: ShinobiSheet.#onEditarToken,
       alternarImagem: ShinobiSheet.#onAlternarImagem,
@@ -169,7 +188,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       evoluirPorExp: ShinobiSheet.#onEvoluirPorExp,
       // v2.26.2 — o botão "Subir NC" saiu (só o mestre edita o NC,
       // digitando o número); editarPoder abre o diálogo do poder.
-      editarPoder: ShinobiSheet.#onEditarPoder
+      editarPoder: ShinobiSheet.#onEditarPoder,
+      pickerCompendio: ShinobiSheet.#onPickerCompendio // v3.17.0
     },
     form: { handler: ShinobiSheet.#onSubmit, submitOnChange: true }
   };
@@ -371,11 +391,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       if (entrada.value !== estado.termo) entrada.value = estado.termo;
       if (!entrada.dataset.snsListaLigada) {
         entrada.dataset.snsListaLigada = "1";
-        entrada.addEventListener("input", () => {
+        this._ligar(entrada, "input", () => {
           estado.termo = entrada.value;
           this._aplicarLista(abaEl);
         });
-        entrada.addEventListener("keydown", (event) => {
+        this._ligar(entrada, "keydown", (event) => {
           // Enter não submete o formulário da ficha; Esc limpa.
           if (event.key === "Enter") event.preventDefault();
           else if (event.key === "Escape" && entrada.value) {
@@ -388,14 +408,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         // Sem name, o campo não é submetido; o change também não
         // pode disparar o submitOnChange (re-render fecharia o
         // foco no meio da digitação).
-        entrada.addEventListener("change", (event) => event.stopPropagation());
+        this._ligar(entrada, "change", (event) => event.stopPropagation());
       }
       this._aplicarLista(abaEl);
     }
     for (const botao of this.element?.querySelectorAll(".secao-alternar") ?? []) {
       if (botao.dataset.snsSecaoLigada) continue;
       botao.dataset.snsSecaoLigada = "1";
-      botao.addEventListener("click", (event) => {
+      this._ligar(botao, "click", (event) => {
         event.preventDefault();
         const abaEl = botao.closest(".sheet-body.tab");
         const secao = botao.closest(".lista-secao");
@@ -440,7 +460,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!ABAS_FICHA.includes(aba)
       || (aba === "kuchiyose" && !acesso.mostrarKuchiyose)
       || (aba === "kugutsu" && !acesso.mostrarKugutsu)) {
-      aba = "principal";
+      // v3.17.0 — marionete abre na aba Kugutsu (é arma controlada,
+      // H2 p. 85–91; a Principal zerada não é a casa dela).
+      aba = acesso.eMarionete ? "kugutsu" : "principal";
       if (this.tabGroups) this.tabGroups.primary = aba;
     }
     return aba;
@@ -580,6 +602,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** v2.39.0 — Fechar lembra a rolagem da aba ativa (reabrir volta
    * para a mesma aba, na mesma posição). */
   _onClose(options) {
+    this._fecharEscopoListeners();
     const ativa = this.tabGroups?.primary;
     const corpo = this.element?.querySelector(".sheet-body");
     if (ativa && corpo) {
@@ -615,7 +638,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     for (const botao of this.element?.querySelectorAll(".modo-alternar button[data-modo]") ?? []) {
       if (botao.dataset.snsModoLigado) continue;
       botao.dataset.snsModoLigado = "1";
-      botao.addEventListener("click", (event) => {
+      this._ligar(botao, "click", (event) => {
         event.preventDefault();
         ShinobiSheet.#onAlternarModo.call(this, event, botao);
       });
@@ -635,13 +658,48 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // re-renderiza, e o botão novo ganha o seu). Se o dispatch de
     // data-action também disparar no mesmo clique, o segundo
     // caminho encontra a aba já trocada e volta sem efeito.
+    const prefixoAba = `sns-${String(this.actor?.id ?? "ator").replace(/[^a-zA-Z0-9_-]/g, "")}`;
     for (const botao of this.element?.querySelectorAll('.sheet-tabs button[data-tab]') ?? []) {
+      botao.id = `${prefixoAba}-aba-${botao.dataset.tab}`;
+      botao.setAttribute("aria-controls", `${prefixoAba}-painel-${botao.dataset.tab}`);
+      const painel = this.element?.querySelector(
+        `.tab[data-group="primary"][data-tab="${botao.dataset.tab}"]`);
+      if (painel) {
+        painel.id = `${prefixoAba}-painel-${botao.dataset.tab}`;
+        painel.setAttribute("aria-labelledby", botao.id);
+      }
       if (botao.dataset.snsAbaLigada) continue;
       botao.dataset.snsAbaLigada = "1";
-      botao.addEventListener("click", (event) => {
+      this._ligar(botao, "click", (event) => {
         event.preventDefault();
         this.changeTab(botao.dataset.tab, botao.dataset.group || "primary", { event });
       });
+      // v3.11.0 — Setas/Home/End só movem o foco (ativação manual,
+      // mesmo padrão do fichário); Enter/Espaço no botão troca.
+      this._ligar(botao, "keydown", (event) => {
+        const botoes = [...this.element.querySelectorAll('.sheet-tabs button[data-tab]')];
+        const i = botoes.indexOf(botao);
+        const alvo = event.key === "ArrowRight" ? botoes[(i + 1) % botoes.length]
+          : event.key === "ArrowLeft" ? botoes[(i - 1 + botoes.length) % botoes.length]
+          : event.key === "Home" ? botoes[0]
+          : event.key === "End" ? botoes.at(-1) : null;
+        if (alvo) { event.preventDefault(); alvo.focus(); }
+      });
+    }
+    // v3.11.0 — Nome do item é botão real (teclado): o span clicável
+    // vira <button> com o mesmo texto/tooltip; o clique delegado
+    // abaixo (.item-nome) continua abrindo a ficha do item.
+    for (const nome of this.element?.querySelectorAll(
+      "li.item[data-item-id] span.item-nome") ?? []) {
+      const botao = document.createElement("button");
+      botao.type = "button";
+      botao.className = nome.className;
+      botao.textContent = nome.textContent;
+      if (nome.dataset.tooltip) botao.dataset.tooltip = nome.dataset.tooltip;
+      const abrir = game.i18n?.localize?.("SHINOBI.Item.Abrir");
+      botao.setAttribute("aria-label",
+        `${abrir && abrir !== "SHINOBI.Item.Abrir" ? abrir : "Abrir"} ${nome.textContent.trim()}`);
+      nome.replaceWith(botao);
     }
     // v2.43.2 — Duplo clique na linha do item e clique no nome/ícone
     // abrem a ficha do item (delegação na raiz, uma vez por elemento;
@@ -650,12 +708,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       this.element.dataset.snsAbrirItemLigado = "1";
       const linhaDoEvento = (event) => event.target?.closest?.("li.item[data-item-id]") ?? null;
       const emControle = (event) => !!event.target?.closest?.("button, input, select, textarea, a, label");
-      this.element.addEventListener("dblclick", (event) => {
+      this._ligar(this.element, "dblclick", (event) => {
         if (emControle(event)) return;
         const linha = linhaDoEvento(event);
         if (linha && this._abrirItemDaLinha(linha.dataset.itemId)) event.preventDefault();
       });
-      this.element.addEventListener("click", (event) => {
+      this._ligar(this.element, "click", (event) => {
         if (!event.target?.closest?.(".item-nome, .item-icone")) return;
         const linha = linhaDoEvento(event);
         if (linha && this._abrirItemDaLinha(linha.dataset.itemId)) event.preventDefault();
@@ -669,7 +727,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const inputNome = this.element?.querySelector('.charname input[name="name"]');
     if (inputNome && !inputNome.dataset.snsNomeLigado) {
       inputNome.dataset.snsNomeLigado = "1";
-      inputNome.addEventListener("change", async () => {
+      this._ligar(inputNome, "change", async () => {
         const valor = inputNome.value?.trim() ?? "";
         if (valor && valor !== this.actor.name) {
           await this._atualizarAtor({ name: valor });
@@ -748,9 +806,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           });
         }
       };
-      buscaCla.addEventListener("focus", () => { abrir(); buscaCla.select?.(); });
-      buscaCla.addEventListener("input", () => { abrir(); destacar(0); });
-      buscaCla.addEventListener("keydown", (event) => {
+      this._ligar(buscaCla, "focus", () => { abrir(); buscaCla.select?.(); });
+      this._ligar(buscaCla, "input", () => { abrir(); destacar(0); });
+      this._ligar(buscaCla, "keydown", (event) => {
         if (event.key === "ArrowDown" || event.key === "ArrowUp") {
           event.preventDefault();
           if (lista?.hidden) { abrir(); destacar(event.key === "ArrowDown" ? 0 : visiveis().length - 1); }
@@ -764,13 +822,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           if (!lista?.hidden) { event.preventDefault(); cancelar(); }
         }
       });
-      caixa?.addEventListener("focusout", (event) => {
+      this._ligar(caixa, "focusout", (event) => {
         if (!caixa.contains(event.relatedTarget)) cancelar();
       });
       for (const opcao of opcoes) {
         // mousedown (não click): escolher antes de o campo perder o
         // foco, sem o focusout cancelar a escolha no meio.
-        opcao.addEventListener("mousedown", (event) => {
+        this._ligar(opcao, "mousedown", (event) => {
           event.preventDefault();
           escolher(opcao);
         });
@@ -963,20 +1021,24 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       extrasPorFonte.get(chave).push(e);
     }
     const normFonte = (s) => (s ?? "").trim().toLowerCase();
+    // v3.49.0 (Onda 40): id manda; nome só legado/manual sem id.
     const especialDeFonte = (em, nome, item = null) => {
       const n = normFonte(nome);
       if (em === "talento") {
-        if (n === "suika") return especialPorId.get("ps") ?? null;
-        if (n === "shikigami no mai") return especialPorId.get("pk") ?? null;
+        const id = item ? idAptidaoItem(item) : "";
+        if (id === "suika" || (!id && n === "suika")) return especialPorId.get("ps") ?? null;
+        if (id.startsWith("shikigamiNoMai") || (!id && n === "shikigami no mai")) return especialPorId.get("pk") ?? null;
         return null;
       }
       if (em === "hijutsu") {
         const porRecurso = { pk: "pk", senjutsu: "senjutsu", jiongu: "jiongu" }[item?.system?.recursoEspecial];
         if (porRecurso) return especialPorId.get(porRecurso) ?? null;
-        if (n === "kamijutsu") return especialPorId.get("pk") ?? null;
-        if (n === "senjutsu") return especialPorId.get("senjutsu") ?? null;
-        if (n === "jiongu") return especialPorId.get("jiongu") ?? null;
-        if (n === "kujaku myoho") return especialPorId.get("kujaku") ?? null;
+        const id = item ? idHijutsuItem(item) : "";
+        const efeito = (item?.system?.efeitoRestritoId ?? "").trim();
+        if (id === "kamijutsu") return especialPorId.get("pk") ?? null;
+        if (id === "senjutsu") return especialPorId.get("senjutsu") ?? null;
+        if (id === "jiongu") return especialPorId.get("jiongu") ?? null;
+        if (efeito.startsWith("kujakuMyoho") || (!efeito && !id && n === "kujaku myoho")) return especialPorId.get("kujaku") ?? null;
         return null;
       }
       return null;
@@ -992,7 +1054,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     // Recurso do clã (Kujaku ← Hoshigakure) + extras do clã.
     const claNome = (sys.identidade?.cla ?? "").trim();
-    context.claRecursoEspecial = normFonte(claNome) === "hoshigakure"
+    context.claRecursoEspecial = claIdDoAtor(this.actor) === "hoshigakure"
       ? (especialPorId.get("kujaku") ?? null) : null;
     context.claRecursosExtras = extrasDeFonte("cla", claNome);
   }
@@ -1061,7 +1123,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Controle de Caloria → Clã Akimichi) nomeia o cabeçalho mesmo
     // sem identidade.cla gravada; o input oculto guarda só o salvo,
     // p/ o clã não sobreviver à remoção do container.
-    const claAtual = claSalvo || (claNomeDoAtor(this.actor) ?? "");
+    // v3.53.0 (Onda 44) — claId manda também no cabeçalho: texto
+    // salvo velho/divergente não seleciona clã errado (claNomeDoAtor
+    // resolve pelo claId/container; texto só como legado sem id).
+    const claAtual = claNomeDoAtor(this.actor) ?? "";
     context.claAtual = claAtual;
     context.claSalvo = claSalvo;
     context.clasCabecalho = CLAS.map((c) => ({ nome: c.nome, fonte: c.fonte, selecionado: c.nome === claAtual }));
@@ -1082,6 +1147,17 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.81.0 — Dígitos do carimbo de NC como imagens separadas.
     context.ncDigitos = String(sys.nivel ?? 4).replace(/\D/g, "").split("");
     context.patentePlaceholder = patentePorNC(sys.nivel ?? 4);
+    // v3.16.0 — Patente militar (campo do mestre) separada do nível
+    // shinobi derivado do NC (LB p. 28: nível ≠ patente; promoção
+    // nunca automática). Ryos total derivado p/ economia assistida.
+    context.nivelShinobi = patentePorNC(sys.nivel ?? 4);
+    // v3.17.0 — selo do Estudante e modo PdM no cabeçalho.
+    context.estudanteAcademia = !!sys.derivados?.estudanteAcademia;
+    context.eNpc = this.actor.type === "npc";
+    context.pdmModo = sys.pdm?.modo ?? "completo";
+    context.ryosTotal = typeof this.actor.ryosTotalDerivado === "function"
+      ? this.actor.ryosTotalDerivado()
+      : (sys.ryos ?? 0) + (sys.ryosGuardados ?? 0);
     // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
     context.mostrarToken = this._mostrarToken;
     // v2.10.0 — Percentual das barras de recurso (só apresentação: o
@@ -1089,6 +1165,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // MÁXIMO e no aria-label. Vitalidade pode ser negativa — trava em 0).
     const pctRecurso = (valor, max) => (max > 0 ? Math.max(0, Math.min(100, Math.round((valor / max) * 100))) : 0);
     context.pctVitalidade = pctRecurso(sys.recursos?.vitalidade?.value ?? 0, sys.recursos?.vitalidade?.max ?? 0);
+    // v3.21.0 (Onda 12) — estado do selo do cabeçalho (só visual+texto).
+    context.estadoSelo = estadoSeloFicha(sys.recursos?.vitalidade?.value ?? 0,
+      sys.recursos?.vitalidade?.max ?? 0);
     context.pctChakra = pctRecurso(sys.recursos?.chakra?.value ?? 0, sys.recursos?.chakra?.max ?? 0);
     context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
     // v2.40.1 — Marionete não tem Vitalidade/Chakra próprios
@@ -1162,8 +1241,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.41.0 bloco 3 — o total da linha é a PRECISÃO de teste
     // (nível + Perito +2 quando comprado para a perícia, LB p. 76);
     // a origem do bônus vai no tooltip e na marca "+2" ao lado.
+    const pdmSimplificado = this.actor.type === "npc" && (sys.pdm?.modo ?? "") === "simplificado";
     context.pericias = PERICIAS.filter((p) => this.actor.type === "invocacao" || !p.somenteInvocacao).map((p) => {
-      const nivel = sys.pericias?.[p.id]?.valor ?? 0;
+      // PdM simplificado: exibição = atributo (LB p. 280–281), igual à rolagem.
+      const nivel = pdmSimplificado ? (sys.atributos?.[p.atributo]?.valor ?? 0)
+        : (sys.pericias?.[p.id]?.valor ?? 0);
       const peritoBonus = sys.pericias?.[p.id]?.peritoBonus
         ?? (typeof this.actor.bonusPerito === "function" ? this.actor.bonusPerito(p.id) : 0);
       const precisao = sys.pericias?.[p.id]?.precisao ?? (nivel + peritoBonus);
@@ -1220,7 +1302,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // shinobi (LB p. 226; H2 p. 90): a linha "restam X de Y" só
     // aparece para quem distribui, e uma nota curta explica o
     // desenho em vez de mostrar 0/0 como se fosse erro.
-    context.mostrarPontosCriacao = !context.eInvocacao && !context.eMarionete && !!context.resumoCriacao;
+    context.mostrarPontosCriacao = !context.eInvocacao && !context.eMarionete && !!context.resumoCriacao
+      && !(this.actor.type === "npc" && (sys.pdm?.modo ?? "completo") !== "completo");
+    // v3.17.0 — conferência de criação somente leitura (painel no
+    // Editar): checklist do validarCriacao() + resumo; nada escreve.
+    context.conferenciaCriacao = typeof this.actor.validarCriacao === "function"
+      ? this.actor.validarCriacao() : null;
+    context.apresentacaoPdM = typeof this.actor.apresentacaoPdM === "function"
+      ? this.actor.apresentacaoPdM() : null;
+    context.invocacaoSemPontos = !!sys.derivados?.invocacaoSemPontos;
   }
 
   /** Aba Poderes: grupos por poder, clã/hijutsu, validações e PP. */
@@ -1236,7 +1326,24 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // catálogo do clã continua fora (decisão v2.45.1).
     context.tecnicasRestritas = this.actor.items.filter((i) => i.type === "jutsu"
       && (i.system?.efeitoRestritoId ?? "").trim());
-    context.containersRestritos = this.actor.items.filter((i) => i.type === "hijutsu");
+    // v3.12.0 — aviso somente leitura das escolhas do container
+    // (resolverEscolhasRestrito): órfã/acima do nível aparece, nada
+    // é gravado, apagado nem bloqueado por este aviso.
+    context.containersRestritos = this.actor.items
+      .filter((i) => i.type === "hijutsu")
+      .map((item) => {
+        const origemTipo = (item.system?.claId ?? "").trim() ? "cla" : "hijutsu";
+        const origemId = (item.system?.claId ?? "").trim()
+          || (item.system?.hijutsuId ?? "").trim();
+        const avisosEscolhasRestrito = origemId
+          ? resolverEscolhasRestrito(origemTipo, origemId, {
+              nivel: item.system?.nivel ?? 1,
+              escolhas: (item.system?.efeitosEscolhidos ?? [])
+                .map((efeitoId) => ({ efeitoId }))
+            }).avisos
+          : [];
+        return { item, avisosEscolhasRestrito };
+      });
     this._efeitosClaHijutsu(context);
     // v2.3.0 — Selos de mão (LB p. 86): avisa quando há jutsus com
     // selos na ficha e o ator não pode fazê-los (Amputado, Modo/Forma
@@ -1267,6 +1374,17 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? this.actor.aptidoesCombate()
       : [];
     const detalhePorItem = new Map(aptidoesCombate.map(({ item, detalhe }) => [item.id, detalhe]));
+    // v3.12.0 — breakdown somente leitura no tooltip existente:
+    // passiva que já soma anuncia o valor atual, sem mudar número.
+    const breakdownPorSns = new Map(breakdownPassivas(this.actor,
+      typeof this.actor.bonusAptidoes === "function" ? this.actor.bonusAptidoes() : {})
+      .map((l) => [l.snsId, l.texto]));
+    // v3.19.0 — breakdown restrito somente leitura no mesmo tooltip.
+    for (const l of breakdownRestritos(this.actor)) {
+      breakdownPorSns.set(l.snsId, l.texto);
+      if (!breakdownPorSns.has(`sns.aptidao.${l.efeitoId}`))
+        breakdownPorSns.set(`sns.aptidao.${l.efeitoId}`, l.texto);
+    }
     context.aptidoes = context.talentos.map((item) => {
       const detalhe = detalhePorItem.get(item.id) ?? null;
       // v2.41.0 bloco 3 — genérica com escolha (LB p. 76): a linha
@@ -1285,7 +1403,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         nivel2Texto: detalhe?.nivel2 ? textoPreRequisitos(detalhe.nivel2.preRequisitos) : "",
         // v2.26.2 — descrição breve para o tooltip da aptidão
         // (escopo 17): primeira frase do texto do livro, ~200 car.
-        descricaoBreve: descricaoBreve(detalhe?.efeito ?? item.system?.descricao ?? "")
+        descricaoBreve: [descricaoBreve(detalhe?.efeito ?? item.system?.descricao ?? ""),
+          detalhe?.id ? breakdownPorSns.get(`sns.aptidao.${detalhe.id}`) : ""]
+          .filter(Boolean).join(" ")
       };
     });
     // v2.26.2 — Aptidões agrupadas por categoria do livro (escopo 13):
@@ -1332,6 +1452,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? this.actor.custoAptidoesPP()
       : { total: 0, gratuitas: 0, pagas: 0, custo: 0 };
     this._anexarRecursosFonte(context, { aptidoes: context.aptidoes });
+      context.metaControle = typeof this.actor.metaControle === "function" ? this.actor.metaControle() : [];
+      // v3.20.0 — sentidos possuídos (fonte única {tem,ligado,alcance}).
+      context.sentidos = (typeof this.actor.sentidos === "function" ? this.actor.sentidos() : [])
+        .filter((s) => s.tem)
+        .map((s) => ({ ...s,
+          rotulo: s.usavel ? `${s.nome} — usar`
+            : `${s.nome} — ${s.ativo ? "ligado" : "desligado"}`,
+          alcanceTexto: s.alcance !== null ? `${s.alcance} m` : "alcance não consta" }));
     this._pontosPoderes(context);
     this._prepararClaHijutsu(context);
   }
@@ -1585,7 +1713,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     // v2.26.0 — a perícia efetiva inclui a penalidade de armadura
     // (Acrobacia, Atletismo, Escapar e Furtividade — LB p. 135–136).
-    await this.actor.rollTeste(this.actor.periciaEfetiva(id), per?.nome ?? id);
+    await this.actor.rollPericia(id, { label: per?.nome ?? id });
   }
 
   /** Teste de habilidade de combate: 2d8 + CC/CD/ESQ/LM (LB p. 248). */
@@ -1595,6 +1723,17 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     await this.actor.rollTeste(this.actor.habilidade(id), nome);
   }
 
+  static async #onAlternarMetaControle(event, target) {
+    await this.actor?.alternarMetaControle(target.dataset.metaId, target.dataset.opcao || null);
+    this.render({ parts: ["aptidoes"] });
+  }
+  // v3.20.0 — sentidos (fonte única): ligar/desligar ou usar olfato
+  // (Shift = ambiente forte, Dif 30); custo/alcance são do ator.
+  static async #onAlternarSentido(event, target) {
+    await this.actor?.alternarSentido(target.dataset.snsId,
+      { ambienteForte: !!event?.shiftKey });
+    this.render({ parts: ["aptidoes", "header"] });
+  }
   static async #onUsarItem(event, target) {
     const item = this.actor.items.get(target.dataset.itemId);
     // v2.36.0 — Meteoros mirado (LB p. 108): mesma caixa do HUD, na
@@ -1628,7 +1767,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const valor = seletor?.value ?? "";
     if (!valor) { ui.notifications.warn("Escolha a aptidão restrita para adquirir."); return; }
     const [origemTipo, origem, efeitoId] = valor.split("|");
-    const itemOrigem = origemTipo === "cla" ? null : [...(this.actor.items ?? [])].find((i) => i.name === origem || i.system?.hijutsuId === origem || i.system?.claId === origem);
+    const itemOrigem = origemTipo === "cla" ? null : origemRestritaDoItem(this.actor.items, origem);
     const efeitos = origemTipo === "cla" ? efeitosDeCla(origem) : efeitosDoItemHijutsu(itemOrigem ?? origem);
     const efeito = efeitos.find((e) => e.id === efeitoId);
     if (!efeito) { ui.notifications.warn("Aptidão restrita não encontrada no catálogo."); return; }
@@ -1658,6 +1797,70 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (nova !== atual) await item.update({ "system.quantidade": nova });
   }
 
+
+  /** v3.16.0 — Comprar/vender assistido (LB p. 126): diálogo escolhe
+   * item da ficha com preço + quantidade; ator debita/credita e posta
+   * card com desfazer. Sem loja/estoque. */
+  static async #onComprarItem() { return ShinobiSheet.#economiaItem.call(this, "comprar"); }
+  static async #onVenderItem() { return ShinobiSheet.#economiaItem.call(this, "vender"); }
+  static async #economiaItem(modo) {
+    const itens = [...(this.actor.items?.values?.() ?? this.actor.items ?? [])]
+      .filter((i) => i.type === "equipamento");
+    if (modo === "vender" && !itens.length) { ui.notifications.warn("Sem equipamento na ficha para vender."); return; }
+    const opcoesFicha = itens.map((i) => `<option value="${i.id}">${escaparHtmlChat(i.name)} — ${i.system.preco ?? 0} Ryos (qtd ${i.system.quantidade ?? 0}${i.system.origemAquisicao === "vila" ? ", da vila" : ""})</option>`).join("");
+    // v3.22.0 — Catálogo LB p.140 comprável (item entra na ficha;
+    // serviço só debita). Vender continua só item da ficha.
+    const opcoesCatalogo = modo === "comprar"
+      ? `<optgroup label="Catálogo LB p. 140">${CATALOGO_ITENS_SERVICOS_LB140.map((i) =>
+          `<option value="catalogo:${i.id}">${escaparHtmlChat(i.nome)} — ${i.preco} Ryos${i.servico ? " (serviço)" : ""}</option>`).join("")}</optgroup>` : "";
+    const opcoes = (opcoesFicha ? `<optgroup label="Na ficha">${opcoesFicha}</optgroup>` : "") + opcoesCatalogo;
+    const r = await foundry.applications.api.DialogV2.input({
+      window: { title: modo === "comprar" ? "Comprar (LB p. 126)" : "Vender por metade (LB p. 126)" },
+      content: `<div><p><label>Item <select name="itemId">${opcoes}</select></label></p>
+        <p><label>Quantidade <input type="number" name="quantidade" min="1" step="1" value="1" /></label></p>
+        <p>Total de Ryos: ${this.actor.ryosTotalDerivado()} (mãos + guardados).</p></div>`,
+      modal: true, rejectClose: false,
+      ok: { label: modo === "comprar" ? "Comprar" : "Vender" }
+    }).catch(() => null);
+    if (!r) return;
+    const qtd = Math.max(1, Math.floor(Number(r.quantidade) || 1));
+    if (modo === "comprar" && String(r.itemId).startsWith("catalogo:")) {
+      const dados = dadosCompraCatalogo(String(r.itemId).slice(9));
+      if (dados) await this.actor.comprarItem(dados, { quantidade: qtd });
+      return;
+    }
+    const item = this.actor.items.get(r.itemId);
+    if (!item) return;
+    if (modo === "comprar") await this.actor.comprarItem(item, { quantidade: qtd });
+    else await this.actor.venderItem(item, { quantidade: qtd });
+  }
+
+  /** v3.16.0 — Recompensa de missão D–S (LB p. 286–287): rank +
+   * participantes escolhidos; credita com card + desfazer. */
+  static async #onRecompensaMissao() {
+    const atores = [...(game.actors?.values?.() ?? [])]
+      .filter((a) => a.type === "shinobi");
+    const caixas = atores.map((a) => `<p><label><input type="checkbox" name="participante" value="${a.id}" ${a.id === this.actor.id ? "checked" : ""} /> ${escaparHtmlChat(a.name)}</label></p>`).join("");
+    const r = await foundry.applications.api.DialogV2.input({
+      window: { title: "Recompensa de missão (LB p. 286–287)" },
+      content: `<div><p><label>Rank <select name="rank">${["D","C","B","A","S"].map((x) => `<option value="${x}">${x}</option>`).join("")}</select></label></p>${caixas}</div>`,
+      modal: true, rejectClose: false, ok: { label: "Creditar" }
+    }).catch(() => null);
+    if (!r) return;
+    const ids = Array.isArray(r.participante) ? r.participante
+      : r.participante ? [r.participante] : [];
+    const participantes = ids.map((id) => game.actors.get(id)).filter(Boolean);
+    const res = await this.actor.creditarRecompensaMissao(r.rank, participantes);
+    if (!res.ok) ui.notifications.warn(res.motivo);
+  }
+
+  /** v3.16.0 — Dispensar invocação vinculada/sem token (LB p. 225). */
+  static async #onDispensarInvocacao(event, target) {
+    const ator = target.dataset.atorId
+      ? game.actors?.get(target.dataset.atorId) : this.actor;
+    if (ator) await ator.dispensarInvocacao();
+  }
+
   static async #onRemoverItem(event, target) {
     const item = this.actor.items.get(target.dataset.itemId);
     if (!item) return;
@@ -1677,6 +1880,73 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * Atores sem token usam o retrato como textura (comportamento
    * padrão do Foundry).
    */
+
+  /**
+   * v3.17.0 — Picker de compêndio filtrado (livro/categoria/clã/NC),
+   * reusando o índice dos packs (compendiumIndexFields) sem carregar
+   * documento até escolher. Só no modo Editar; adicionar = mesmo
+   * caminho do arrastar (createEmbeddedDocuments), sem bloquear por
+   * pré-requisito (mestre administra; conferência avisa).
+   */
+  static async #onPickerCompendio(event, target) {
+    event?.preventDefault?.();
+    if (this._modo() !== "editar") return;
+    const livroDe = (nome) => nome.includes("guia-avancado") ? "Guia Avançado"
+      : nome.includes("vol-2") ? "Hijutsus Vol. 2"
+      : nome.includes("hijutsus-4-1b") ? "Livro de Hijutsus 4.1.b" : "Livro Básico";
+    const entradas = [];
+    for (const pack of game.packs ?? []) {
+      if (pack.metadata?.packageName !== "shinobi-no-sho-compendium"
+        || pack.metadata?.type !== "Item") continue;
+      const indice = await pack.getIndex();
+      for (const e of indice) entradas.push({
+        uuid: e.uuid, name: e.name, livro: livroDe(pack.metadata.name ?? ""),
+        categoria: e.system?.categoria || e.system?.origemTipo || e.type || "",
+        claId: e.system?.claId ?? "",
+        nivel: e.system?.nivelComprado || e.system?.nivel || 0 });
+    }
+    if (!entradas.length) { ui.notifications?.warn("Compêndio filtrado: nenhum pack de itens do módulo encontrado."); return; }
+    const ncMax = Math.floor((this.actor.system?.nivel ?? 4) / 2);
+    const opcoes = (valores) => ["", ...new Set(valores.filter(Boolean))].sort()
+      .map((v) => `<option value="${escaparHtmlChat(v)}">${escaparHtmlChat(v || "Todos")}</option>`).join("");
+    const linhas = entradas.map((e) => `<label class="picker-linha" data-nome="${escaparHtmlChat(e.name)}"
+      data-livro="${escaparHtmlChat(e.livro)}" data-categoria="${escaparHtmlChat(e.categoria)}"
+      data-cla="${escaparHtmlChat(e.claId)}" data-nivel="${e.nivel}">
+      <input type="radio" name="uuid" value="${escaparHtmlChat(e.uuid)}" />
+      ${escaparHtmlChat(e.name)} <small>${escaparHtmlChat(e.livro)} · ${escaparHtmlChat(e.categoria)}${e.claId ? ` · ${escaparHtmlChat(e.claId)}` : ""}${e.nivel ? ` · Nv ${e.nivel}` : ""}</small></label>`).join("");
+    const resultado = await foundry.applications.api.DialogV2.input({
+      window: { title: "Compêndio filtrado — adicionar à ficha" },
+      content: `<div class="picker-compendio">
+        <p><label>Livro <select name="fLivro">${opcoes(entradas.map((e) => e.livro))}</select></label>
+        <label>Categoria <select name="fCategoria">${opcoes(entradas.map((e) => e.categoria))}</select></label>
+        <label>Clã <select name="fCla">${opcoes(entradas.map((e) => e.claId))}</select></label>
+        <label><input type="checkbox" name="fNc" checked /> Só até o limite do NC (Nv ≤ ${ncMax})</label>
+        <label>Buscar <input type="search" name="fTexto" /></label></p>
+        <div class="picker-lista">${linhas}</div></div>`,
+      modal: true, rejectClose: false, ok: { label: "Adicionar" },
+      render: (ev, dialog) => {
+        const raiz = dialog?.element ?? ev?.target ?? null;
+        if (!raiz?.querySelector) return;
+        const filtrar = () => {
+          const v = (n) => raiz.querySelector(`[name="${n}"]`)?.value ?? "";
+          const visiveis = new Set(filtrarIndiceCompendio(entradas, {
+            livro: v("fLivro"), categoria: v("fCategoria"), claId: v("fCla"),
+            ncMax: raiz.querySelector('[name="fNc"]')?.checked ? ncMax : null,
+            texto: v("fTexto") }).map((e) => e.uuid));
+          for (const linha of raiz.querySelectorAll(".picker-linha"))
+            linha.hidden = !visiveis.has(linha.querySelector("input")?.value);
+        };
+        for (const campo of raiz.querySelectorAll("select,input"))
+          campo.addEventListener("input", filtrar);
+        filtrar();
+      }
+    }).catch(() => null);
+    if (!resultado?.uuid) return;
+    const doc = await fromUuid(resultado.uuid).catch(() => null);
+    if (!doc) { ui.notifications?.warn("Compêndio filtrado: entrada não encontrada."); return; }
+    await this.actor.createEmbeddedDocuments("Item", [doc.toObject()]);
+  }
+
   static #onEditarRetrato(event, target) {
     // v2.40.2 (item 7) — Retrato e token são imagens DIFERENTES de
     // propósito: retrato grava só em actor.img; token grava só em
@@ -1918,7 +2188,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Só o campo dispositivoId dispara o fluxo (um equipamento com o
     // mesmo nome de um dispositivo NÃO é instalado por engano).
     if (item?.type === "equipamento" && item.system?.dispositivoId) {
-      const det = dispositivoKugutsuPorId(item.system.dispositivoId) ?? dispositivoKugutsuPorNome(item.name ?? "");
+      const det = dispositivoKugutsuDoItem(item);
       if (this.actor.type !== "marionete") {
         ui.notifications.warn(`Dispositivos Kugutsu só podem ser instalados em marionetes — arraste para a ficha da marionete (${det?.fonte ?? "H2 p. 92–96"}).`);
         return;

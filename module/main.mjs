@@ -18,8 +18,10 @@ import { ShinobiSheet, EstudanteAcademiaSheet } from "./sheets/actor-sheet.mjs";
 import { ShinobiItemSheet, ShinobiEfeitoSheet, abrirFichaEfeitoClaHijutsu } from "./sheets/item-sheet.mjs";
 import { resolverSubtipoItem, iconeReservaSubtipo } from "./item-subtipo.mjs";
 import { CombatHud } from "./hud/combat-hud.mjs";
-import { ACOES_CANONICAS, acaoCanonicaPorId, acaoCanonicaPorHandler, validarRegistroAcoes, snsIdDeItem, validarItensCompendio, MIGRACOES, VERSAO_SCHEMA, migracoesPendentes, ligarUmaVez, escaparHtml, executarMigracoes, coletarAtoresMigracao, reivindicarTransacao, desfazerDanoPorDelta, validarTiposHijutsu, relatorioLegadoHijutsu, EXCECOES_HIJUTSU } from "./registro.mjs";
+import { ACOES_CANONICAS, acaoCanonicaPorId, acaoCanonicaPorHandler, validarRegistroAcoes, snsIdDeItem, validarItensCompendio, MIGRACOES, VERSAO_SCHEMA, migracoesPendentes, ligarUmaVez, escaparHtml, executarMigracoes, coletarAtoresMigracao, reivindicarTransacao, desfazerDanoPorDelta, validarTiposHijutsu, relatorioLegadoHijutsu, EXCECOES_HIJUTSU, snsIdDeAtor } from "./registro.mjs";
 import * as AUTOMACAO_SNS from "./automacao.mjs";
+// v3.20.0 — Onda 11: fonte única de sentidos + modos de detecção.
+import * as SENSORES_SNS from "./sensores.mjs";
 
 // v2.40.2 — Liga/desliga do HUD de combate na barra de controles da
 // esquerda (pedido do usuário, estilo Argon), no lugar do botão que
@@ -28,6 +30,27 @@ import * as AUTOMACAO_SNS from "./automacao.mjs";
 Hooks.on("getSceneControlButtons", (controls) => {
   CombatHud.registrarControleCena(controls);
 });
+
+/**
+ * v3.13.0 — Setting de mundo mudou (regra opcional/PP por NC):
+ * derivados dependem dela, então re-prepara e re-renderiza só o que
+ * está aberto (fichas de ator renderizadas + HUD). Nada grava;
+ * ator fechado re-prepara na próxima abertura, como sempre.
+ */
+function reRenderizarAbertos() {
+  for (const ator of game.actors ?? []) {
+    if (!ator.sheet?.rendered) continue;
+    ator.prepareData?.();
+    if (typeof ator.sheet.atualizarAposDocumento === "function")
+      void ator.sheet.atualizarAposDocumento();
+    else void ator.sheet.render();
+  }
+  const hud = CombatHud.instance;
+  if (hud?.rendered) {
+    hud.actor?.prepareData?.();
+    void hud.render();
+  }
+}
 
 Hooks.once("init", () => {
   // v2.57.0 — Alt+H registrável p/ abrir/fechar o HUD de combate.
@@ -41,7 +64,9 @@ Hooks.once("init", () => {
     "system.traits", "system.requerAptidaoId", "system.origemTipo",
     "system.origemId", "system.efeitoRestritoId", "system.poderId",
     "system.efeitoId", "system.hijutsuId", "system.claId",
-    "system.aptidaoId", "system.naturezaId"
+    "system.aptidaoId", "system.naturezaId",
+    // v3.17.0 — picker filtrado lê categoria/nível do índice.
+    "system.categoria", "system.nivel", "system.nivelComprado"
   ];
 
   // DataModels — o manifesto (system.json > documentTypes) declara os
@@ -95,7 +120,8 @@ Hooks.once("init", () => {
       // mas o Estudante da Academia (padrao: true) já funcionava sem
       // opção até a v2.40.4 — mundos existentes não mudam de
       // comportamento sem o mestre desligar em Configure Settings.
-      default: r.padrao ?? false
+      default: r.padrao ?? false,
+      onChange: reRenderizarAbertos
     });
   }
   // v3.2.0 — versão de schema p/ migrações numeradas (estudo 10
@@ -104,6 +130,29 @@ Hooks.once("init", () => {
     name: "Versão de schema (migrações)", scope: "world", config: false,
     type: Number, default: 0
   });
+  // v3.17.0 — Leitura do jogador (scope client: só este navegador;
+  // acessibilidade, NÃO personalização de HUD tema/abas, rejeitada).
+  // Contraste/movimento nascem em "sistema": o SO manda
+  // (prefers-contrast/prefers-reduced-motion no CSS) até o jogador
+  // escolher diferente aqui.
+  const aplicarLeitura = () => {
+    const raiz = document.documentElement;
+    raiz.dataset.snsFonte = String(game.settings.get("shinobi-no-sho", "fonteLeitura"));
+    raiz.dataset.snsDensidade = game.settings.get("shinobi-no-sho", "densidadeLeitura");
+    raiz.dataset.snsContraste = game.settings.get("shinobi-no-sho", "contrasteLeitura");
+    raiz.dataset.snsMovimento = game.settings.get("shinobi-no-sho", "movimentoLeitura");
+  };
+  for (const [id, nome, padrao, choices] of [
+    ["fonteLeitura", "Leitura: tamanho da fonte", 100, { 100: "100%", 112: "112%", 125: "125%" }],
+    ["densidadeLeitura", "Leitura: densidade", "padrao", { padrao: "Padrão", compacta: "Compacta", confortavel: "Confortável" }],
+    ["contrasteLeitura", "Leitura: contraste", "sistema", { sistema: "Do sistema (SO)", padrao: "Padrão", alto: "Alto" }],
+    ["movimentoLeitura", "Leitura: movimento", "sistema", { sistema: "Do sistema (SO)", reduzido: "Reduzido", completo: "Completo" }]
+  ]) game.settings.register("shinobi-no-sho", id, {
+    name: nome, scope: "client", config: true,
+    type: id === "fonteLeitura" ? Number : String, default: padrao, choices,
+    onChange: aplicarLeitura
+  });
+  Hooks.once("ready", aplicarLeitura);
   game.settings.register("shinobi-no-sho", "pontosPoderPorNC", {
     name: "Pontos de Poder por Nível de Campanha",
     hint: "2 = padrão (LB p. 31); 3 = regra opcional (GAS p. 88–89); 4 = planilha Ficha SnS 2.1e.",
@@ -111,8 +160,65 @@ Hooks.once("init", () => {
     config: true,
     type: Number,
     default: 2,
-    choices: { 2: "2 (padrão)", 3: "3", 4: "4" }
+    choices: { 2: "2 (padrão)", 3: "3", 4: "4" },
+    onChange: reRenderizarAbertos
   });
+  // v3.19.0 (Onda 10) — Scene Region efêmera de área de poder:
+  // nasce DESLIGADO (decisão de mesa; forma só do livro, sem forma
+  // nenhuma região). Ligar não aplica dano: região só mostra a área.
+  game.settings.register("shinobi-no-sho", "regioesAreaEfemeras", {
+    name: "Regiões efêmeras de área de poder",
+    hint: "Desenha Scene Region efêmera a partir do descritor estruturado de área (forma do livro). Nasce desligado; sem forma no livro, nenhuma região é criada.",
+    scope: "world", config: true, type: Boolean, default: false
+  });
+  // v3.20.0 (Onda 11) — Sensores no canvas: nasce DESLIGADO
+  // (revelar posição é irreversível na mesa; decisões 2026-12-13).
+  // Ligado, os DetectionModes sns* mostram marcador genérico
+  // (walls:false, sem identidade/quantidade, hidden nunca).
+  game.settings.register("shinobi-no-sho", "sensoresCanvas", {
+    name: "Sensores no canvas (detecção)",
+    hint: "Liga os modos de detecção dos sentidos (Sensor/Solo/Hakken/Kagura/Byakugan/Senjutsu/Kurama/Mentes) no mapa: marcador genérico através de parede, sem identidade nem quantidade, token hidden nunca revelado. Nasce desligado; desligado, nada muda no mapa.",
+    scope: "world", config: true, type: Boolean, default: false,
+    onChange: () => {
+      for (const ator of game.actors ?? [])
+        void ator.sincronizarSentidosToken?.();
+      reRenderizarAbertos();
+    }
+  });
+
+  // v3.20.0 — DetectionModes da base (v14: CONFIG.Canvas.
+  // detectionModes por id; token.detectionModes é objeto por id).
+  // _canDetect filtra pelo sentido (podeDetectarSentido puro):
+  // hidden nunca, chakra>0, solo só tocando, mente só consciência.
+  // Flags do mestre no ator alvo: tocandoSolo/consciencia/
+  // supressaoChakra (flags.shinobi-no-sho.*) corrigem caso a caso.
+  const DetectionModeBase = foundry.canvas?.perception?.DetectionMode;
+  if (DetectionModeBase && CONFIG.Canvas?.detectionModes) {
+    for (const modo of SENSORES_SNS.MODOS_DETECCAO_SNS) {
+      const snsIds = modo.snsIds;
+      CONFIG.Canvas.detectionModes[modo.id] = new (class extends DetectionModeBase {
+        _canDetect(visionSource, target) {
+          const doc = target?.document ?? target;
+          const atorAlvo = target?.actor ?? doc?.actor ?? null;
+          const flags = atorAlvo?.flags?.["shinobi-no-sho"] ?? {};
+          const alvo = {
+            hidden: !!(doc?.hidden ?? target?.hidden),
+            chakra: atorAlvo?.system?.recursos?.chakra?.value ?? 0,
+            elevacao: doc?.elevation ?? target?.elevation ?? 0,
+            tocandoSolo: flags.tocandoSolo,
+            consciencia: flags.consciencia,
+            tipoAtor: atorAlvo?.type ?? "",
+            suprimidoChakra: !!flags.supressaoChakra
+          };
+          return snsIds.some((id) =>
+            SENSORES_SNS.podeDetectarSentido(id, alvo));
+        }
+      })({
+        id: modo.id, label: modo.label, type: modo.type,
+        walls: modo.walls, angle: modo.angle
+      });
+    }
+  }
 
   // v2.13.1 — Retrato padrão do sistema: atores criados sem imagem
   // (ou com o retrato padrão do núcleo) recebem o retrato incluído
@@ -262,6 +368,29 @@ Hooks.once("setup", () => {
     // v3.3.0 — motor genérico de automação e matriz de cobertura
     // (642 descritores) para macros, testes e HUD/ficha futuros.
     automacao: AUTOMACAO_SNS,
+    // v3.12.0 — ações disponíveis (pura) + execução delegada aos
+    // fluxos existentes; hooks shinobi.pre/posUsarAcao notificam.
+    acoesDisponiveis: AUTOMACAO_SNS.acoesDisponiveis,
+    executarAcao: (ator, id, opts) => ator.executarAcao(id, opts),
+    // v3.13.0 — conferência de criação do ator p/ macros/módulos
+    // (mesmos métodos que a ficha usa; só leitura).
+    validarCriacao: (ator) => ator.validarCriacao(),
+    resumoCriacao: (ator) => ator.resumoCriacao(),
+    breakdownPassivas: AUTOMACAO_SNS.breakdownPassivas,
+    // v3.19.0 — Onda 10: clones/Kyoudo/técnicas/área/DOM p/ macros.
+    breakdownRestritos: AUTOMACAO_SNS.breakdownRestritos,
+    planoClone: AUTOMACAO_SNS.planoClone,
+    estadoKyoudo: AUTOMACAO_SNS.estadoKyoudo,
+    planoTecnicaAptidao: AUTOMACAO_SNS.planoTecnicaAptidao,
+    descritorAreaEfeito: AUTOMACAO_SNS.descritorAreaEfeito,
+    // v3.20.0 — Onda 11: fonte única de sentidos p/ macros.
+    sensores: SENSORES_SNS,
+    sentidosDoAtor: SENSORES_SNS.sentidosDoAtor,
+    sentidos: (ator) => ator.sentidos(),
+    avaliarOrcamentoDom: AUTOMACAO_SNS.avaliarOrcamentoDom,
+    medirDom: (raiz = document) => AUTOMACAO_SNS.avaliarOrcamentoDom({
+      total: raiz?.querySelectorAll?.("*")?.length ?? 0 }),
+    validarModificadores: AUTOMACAO_SNS.validarModificadores,
     matrizCobertura: AUTOMACAO_SNS.matrizCobertura,
     classificarHudAutomacao: AUTOMACAO_SNS.classificarHud };
   game.shinobi = api;
@@ -293,7 +422,14 @@ Hooks.once("ready", () => {
   if (game.user?.isGM) {
     const versaoAtual = game.settings.get("shinobi-no-sho", "versaoSchema");
     if (migracoesPendentes(versaoAtual).length) {
+      // v3.18.0 — aviso prévio ao mestre ANTES de migrar (o que vai
+      // rodar, em quantos atores) e relatório por ator ao final,
+      // sussurrado só ao mestre. Sem reorganização de packs nesta
+      // onda: nenhum _id/pack muda, uuidRedirects desnecessário.
+      const pendentes = migracoesPendentes(versaoAtual);
+      ui.notifications?.info(`Shinobi no Sho | Migração pendente (${pendentes.map((m) => `${m.versao}:${m.nome}`).join(", ")}): será aplicada agora nos atores do mundo e tokens não vinculados, antes de carimbar a versão de schema. Um relatório por ator será sussurrado ao mestre ao final.`, { permanent: true });
       void (async () => {
+        const relatorioMigracao = [];
         const resultado = await executarMigracoes({
           versaoAtual,
           aplicar: async (migracao) => {
@@ -308,11 +444,38 @@ Hooks.once("ready", () => {
                 try { await ator[metodo](); }
                 catch (erro) { falhas.push(`${ator.name ?? ator.id}:${metodo}`); console.warn(`Shinobi no Sho | ${metodo} falhou para`, ator.name, erro); }
               }
+              if (migracao.versao >= 3) {
+                // v3.18.0 — carimba system.snsId onde já derivável
+                // (ator + itens embutidos); quem já tem, fica.
+                const linhas = [];
+                try {
+                  const idAtor = snsIdDeAtor(ator);
+                  if (idAtor && !ator.system?.snsId) { await ator.update({ "system.snsId": idAtor }); linhas.push(`ator ${idAtor}`); }
+                  const updates = [];
+                  for (const item of ator.items ?? []) {
+                    const id = snsIdDeItem(item);
+                    if (id && !item.system?.snsId) updates.push({ _id: item.id, "system.snsId": id });
+                  }
+                  if (updates.length && typeof ator.updateEmbeddedDocuments === "function") {
+                    await ator.updateEmbeddedDocuments("Item", updates);
+                    linhas.push(`${updates.length} item(ns) com snsId`);
+                  }
+                } catch (erro) { falhas.push(`${ator.name ?? ator.id}:snsId`); console.warn("Shinobi no Sho | snsId falhou para", ator.name, erro); }
+                relatorioMigracao.push(`${ator.name ?? ator.id}: ${linhas.length ? linhas.join("; ") : "nada a carimbar"}`);
+              }
             }
             if (falhas.length) throw new Error(`migração incompleta em ${falhas.join(", ")}`);
           },
           gravarVersao: (versao) => game.settings.set("shinobi-no-sho", "versaoSchema", versao)
         });
+        if (relatorioMigracao.length) {
+          // Relatório por ator, só ao mestre (whisper GM).
+          await ChatMessage.create({
+            speaker: { alias: "Shinobi no Sho" },
+            whisper: ChatMessage.getWhisperRecipients("GM").map((u) => u.id),
+            content: `<p><strong>Relatório de migração (schema ${VERSAO_SCHEMA})</strong></p><ul>${relatorioMigracao.map((l) => `<li>${escaparHtml(l)}</li>`).join("")}</ul>`
+          }).catch(() => {});
+        }
         if (!resultado.ok) {
           ui.notifications?.warn(`Shinobi no Sho | Migração não concluída (${resultado.erro?.message ?? resultado.erro}) — a versão de schema não foi carimbada e será tentada de novo na próxima abertura do mundo.`, { permanent: true });
         }
@@ -329,8 +492,11 @@ Hooks.once("ready", () => {
     // com prepareData — reset() só volta os dados à fonte, não
     // recalcula derivados.
     ator.prepareData?.();
+    // v3.20.0 — condição desliga sentido (cego/surdo/inconsciente/
+    // Anular Sentido): ponte ator→token acompanha na hora.
+    void ator.sincronizarSentidosToken?.();
     if (CombatHud.instance?.sincronizarAtorAtualizado(ator)) {
-      CombatHud.instance.render({ parts: ["recursos", "rolagens"] });
+      CombatHud.instance.render({ parts: ["recursos", "rolagens", "aptidoes"] });
     }
     if (ator.sheet?.rendered && typeof ator.sheet.atualizarAposDocumento === "function") {
       ator.sheet.atualizarAposDocumento();
@@ -347,6 +513,9 @@ Hooks.once("ready", () => {
   // Quando a própria ficha salvou, ela já re-renderiza uma vez e
   // marca o ator (_snsAtualizandoPelaFicha) para não duplicar aqui.
   Hooks.on("updateActor", (actor) => {
+    // v3.20.0 — modo/flag de sentido mudou: token acompanha
+    // (comparação antes de gravar evita loop).
+    void actor.sincronizarSentidosToken?.();
     if (CombatHud.instance?.sincronizarAtorAtualizado(actor)) {
       CombatHud.instance.render({ parts: ["recursos", "poderes", "aptidoes", "modos", "armasFogo", "ferramentas", "kuchiyose", "kugutsu", "ataques", "acoes", "rolagens"] });
     }
@@ -393,11 +562,21 @@ Hooks.once("ready", () => {
       CombatHud.instance?.resetarCena();
     } else {
       for (const c of combat.combatants ?? []) void c.actor?.sincronizarEstadoRodada?.(combat);
+      // v3.14.0 — expiração ancorada (Fintado/vítima) sem lembrete.
+      for (const c of combat.combatants ?? []) void c.actor?.expirarCondicoesAncoradas?.(combat);
       void combat.combatant?.actor?.processarInicioTurnoCombate?.(combat, combat.combatant);
       void combat.combatant?.actor?.perguntarManutencaoShunjutsu?.(combat, combat.combatant);
       CombatHud.instance?.sincronizarRodada(combat.round, combat.id);
       void CombatHud.instance?.sincronizarTurno(combat);
     }
+  });
+  // v3.20.0 — cena pronta: sentidos ligados refletem nos tokens
+  // (só com o setting sensoresCanvas ligado; desligado não toca).
+  // Alvo só detectado marcado com T: o núcleo decide se aceita —
+  // o fluxo de ataque já lê game.user.targets (verificar ao vivo).
+  Hooks.on("canvasReady", () => {
+    for (const ator of game.actors ?? [])
+      void ator.sincronizarSentidosToken?.();
   });
   // Alvo T mudou: partes que leem o alvo (sem faixa de alvo, v2.68.0).
   Hooks.on("targetToken", () => {
@@ -562,7 +741,9 @@ Hooks.once("ready", () => {
     // v2.55.0 — AE aplicado/manutenção do poder (gate no resolver).
     if (flags.tipo === "efeito-poder-aplicavel") {
       const origem = game.actors?.get(flags.atorId) ?? null;
+      const claimEfeito = origem?.flags?.["shinobi-no-sho"]?.claimsChat?.[`${msg.id}_aplicarEfeitoPoder`];
       for (const botao of el.querySelectorAll("[data-sns-aplicar-efeito-poder]")) {
+        if (flags.consumido || claimEfeito?.estado === "consumido") { botao.disabled = true; continue; }
         if (origem && !ShinobiActor.usuarioPodeControlarAtor(origem)) { travarBotao(botao, origem); continue; }
         ligarUmaVez(botao, "chatClick", "click", async (ev) => {
           ev.preventDefault();
@@ -602,6 +783,105 @@ Hooks.once("ready", () => {
         ligarUmaVez(botao, "chatClick", "click", async (ev) => {
           ev.preventDefault();
           await ShinobiActor.desfazerUsoAssistidoChat(msg);
+        });
+      }
+    }
+    // v3.15.0 — Perícia Inata / Duro de Matar / Réplica: oferta no
+    // card, gate dono/mestre, resolver barra de verdade.
+    if (flags.tipo === "pericia-inata") {
+      const ator = game.actors?.get(flags.atorId) ?? null;
+      for (const botao of el.querySelectorAll("[data-sns-rerolar-pericia-inata]")) {
+        if (flags.usada) { botao.disabled = true; continue; }
+        if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.rerolarPericiaInataChat(msg);
+        });
+      }
+    }
+    if (flags.propostaDano) {
+      const vitima = ShinobiActor._vitimaProposta(flags.propostaDano);
+      for (const botao of el.querySelectorAll("[data-sns-duro-de-matar]")) {
+        if (flags.propostaDano.estado !== "pendente" || flags.propostaDano.duroDeMatar) { botao.disabled = true; continue; }
+        if (vitima && !ShinobiActor.usuarioPodeControlarAtor(vitima)) { travarBotao(botao, vitima); continue; }
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.duroDeMatarChat(msg);
+        });
+      }
+    }
+    if (flags.replica) {
+      const defensor = game.actors?.get(flags.replica.defensorId) ?? null;
+      for (const botao of el.querySelectorAll("[data-sns-replica]")) {
+        if (flags.replica.usada) { botao.disabled = true; continue; }
+        if (defensor && !ShinobiActor.usuarioPodeControlarAtor(defensor)) { travarBotao(botao, defensor); continue; }
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.replicaEnganadoraChat(msg);
+        });
+      }
+    }
+    // v3.16.0 — Genjutsu/economia/invocação: botões dos cards
+    // (sussurrados no genjutsu; gate dono/mestre no clique).
+    for (const botao of el.querySelectorAll("[data-sns-notar-genjutsu]")) {
+      ligarUmaVez(botao, "chatClick", "click", async (ev) => {
+        ev.preventDefault();
+        const vitima = game.actors?.get(botao.dataset.vitimaId) ?? null;
+        if (vitima) await vitima.notarGenjutsu(botao.dataset.effectId || null);
+      });
+    }
+    for (const botao of el.querySelectorAll("[data-sns-kai-genjutsu]")) {
+      ligarUmaVez(botao, "chatClick", "click", async (ev) => {
+        ev.preventDefault();
+        const vitima = game.actors?.get(botao.dataset.vitimaId) ?? null;
+        if (!vitima) return;
+        if (botao.dataset.emSi) { await vitima.rollKai(null, { effectId: botao.dataset.effectId || null }); return; }
+        const quem = game.user?.character ?? null;
+        if (!quem || quem.id === vitima.id) {
+          ui.notifications.warn("Kai em outro: quem usa precisa de personagem atribuído (ou use ator.rollKai(vitima) via macro) — custo/teste são de quem usa (LB p. 124).");
+          return;
+        }
+        await quem.rollKai(vitima, { effectId: botao.dataset.effectId || null });
+      });
+    }
+    if (flags.tipo === "economia") {
+      const ator = game.actors?.get(flags.atorId) ?? null;
+      for (const botao of el.querySelectorAll("[data-sns-desfazer-economia]")) {
+        if (flags.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.desfazerEconomiaChat(msg);
+        });
+      }
+    }
+    for (const botao of el.querySelectorAll("[data-sns-dispensar-invocacao]")) {
+      const ator = game.actors?.get(botao.dataset.atorId) ?? null;
+      if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
+      ligarUmaVez(botao, "chatClick", "click", async (ev) => {
+        ev.preventDefault();
+        if (ator) await ator.dispensarInvocacao({ motivo: botao.dataset.motivo || "dispensada" });
+      });
+    }
+    if (flags.tipo === "dispensa-invocacao") {
+      const ator = game.actors?.get(flags.atorId) ?? null;
+      for (const botao of el.querySelectorAll("[data-sns-desfazer-dispensa]")) {
+        if (flags.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.desfazerDispensaChat(msg);
+        });
+      }
+    }
+    if (flags.tipo === "clones") {
+      const ator = game.actors?.get(flags.atorId) ?? null;
+      for (const botao of el.querySelectorAll("[data-sns-dispensar-clones]")) {
+        if (flags.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
+        ligarUmaVez(botao, "chatClick", "click", async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.desfazerClonesChat(msg);
         });
       }
     }

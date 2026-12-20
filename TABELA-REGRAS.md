@@ -156,6 +156,7 @@ Incremento de interface/permissão, sem regra de jogo nova (a única regra citad
 |---|---|---|---|
 | Caído contra corpo-a-corpo | Reações de defesa debilitadas (−3) contra ataques corpo-a-corpo: Dif da Esquiva −3, Bloqueio/Antecipar/Defender com Técnica com −3 de precisão, precisão de desempate da Esquiva −3; nota no prompt e no resultado | LB p. 277 | `documents.mjs` (`_modificadorDefesaCondicoes`, `validarDefesa`, `_opcoesDefesaPrompt`, `_resolverConfronto`) |
 | Caído contra distância — cobertura parcial | Cobertura parcial contra ataques à distância de outros tipos: +3 de precisão nas defesas (Dif da Esquiva +3, testes resistidos +3, desempate +3). Só fora de área: contra área vale o −3 da v2.35.0, sem +3 e sem dupla contagem. Vale projétil, disparo e técnica de CD (leitura H2) | LB p. 277, 273 | `documents.mjs` (`_modificadorDefesaCondicoes` com `habilidadeId`/`area`) |
+| Condições no ataque/teste, duração e Fintado | Ataque: Caído CC −3, Fatigado −1/Exausto −3, Impedido/Agarrado −1, Ofuscado −1, Debilitado −nível, Amedrontado −1 (não pode atacar, nota); teste: Ofuscado/Debilitado/Amedrontado; teto −3/−2 igual defesa. Duração em turnos conta turnos da vítima; Fintado expira no fim do próximo turno de quem fintou e consome no próximo ataque do beneficiário; Lento metade do deslocamento, Impedido 0; Inconsciente⇒Indefeso, Aterrorizado⇒Atordoado (só leitura); Fatigado 2×⇒Exausto | LB p. 253, 263, 276–278 | `config.mjs` (`penalidadesCondicaoAtaqueTeste`, `expiracaoAncoraVitima`, `expiracaoFintado`, `condicoesDerivadas`, `deslocamentoComCondicoes`); `documents.mjs` (`aplicarCondicao`, `consumirFintadoContra`, `_modificadorAtaqueTesteCondicoes`) |
 | Defesa debilitada genérica | −1 de precisão em todos os testes de defesa e na Esquiva. Desprevenido: defesa debilitada (−3) e perde qualquer bônus de Esquiva. Exausto: defesa debilitada (−3). Fatigado/Impedido/Agarrado/Debilitado/Amedrontado: −1 (agarrado fica impedido; amedrontado fica debilitado). Condição mais grave substitui a menos grave (Fatigado+Exausto = só Exausto; Agarrado+Impedido = uma vez; Amedrontado+Aterrorizado = só Aterrorizado) | LB p. 276–278 | `documents.mjs` (`_modificadorDefesaCondicoes`, marcas `sns-*` via `_condicaoAtiva`; `precisaoEsquivaContra`) |
 | Fintado nos testes resistidos | Defesa debilitada (−2) só contra o beneficiário e no tipo certo (quem fintou: corporal/toque; aliado beneficiário: também à distância) — agora também em Bloqueio/Antecipar/Defender com Técnica e na precisão de desempate, não só na Dif da Esquiva; Desaparecer anula o −2 | LB p. 263, 277, 246 | `documents.mjs` (`fintadoPara`, `_modificadorDefesaCondicoes` com `opts.desaparecer`, `difDefesaContra` com `ignorarFinta`) |
 | Flanqueio e arma pesada na mesma conta | Flanqueado: −1 na defesa contra ataque corporal (pela flag do fluxo, sem ler a marca — sem dupla contagem). Arma pesada do atacante contra arma leve/mediana do defensor: −1 no Bloqueio. Os dois entram no teto de penalidades com as condições | LB p. 263, 255–256 | `documents.mjs` (`_modificadorDefesaCondicoes` com `opts.flanqueando`/`componentesExtras`) |
@@ -1021,7 +1022,8 @@ Incremento de interface/permissão, sem regra de jogo nova (a única regra citad
 | Camuflagem total | 50% de chance de falha (1 dado; 4 ou menos = falha); sem localizar o alvo por outro meio que não a visão, não pode atacar (falha automática) | LB p. 273 | `config.mjs` (`camuflagemDoAlvo`); `hud/combat-hud.mjs` (`_camuflagemParaAtaque`) |
 | Localizar o alvo | Teste de Furtividade contra Prontidão ou Procurar (LB p. 41); saber a localização aproximada não retira as penalidades | LB p. 41, 273 | `documents.mjs` (`rollLocalizar`); `hud/combat-hud.mjs` (`#onLocalizar`) |
 | Névoa (Suiton) | Nv 2: além de 1 m, camuflagem parcial; Nv 5: até 1 m parcial, além total; dureza imaginária = dureza comum; ataques em área reduzem a dureza; zero = dissipa; sem desvantagem contra Doton, com desvantagem contra Fuuton; pré-requisito: Lutar às Cegas ou habilidade de sensor | LB p. 111 | `config.mjs` (`camuflagemDoAlvo`); `hud/combat-hud.mjs` (`#onNevoaRegiao`, `_detectarCamuflagem`); `templates/hud/nevoa.hbs` |
-| Sensor | Localização exata, ignora o erro de camuflagem; se avisar um aliado, o aliado pode atacar mas sofre o erro | LB p. 273 | `config.mjs` (`camuflagemDoAlvo`); `documents.mjs` (`sensor`); `hud/combat-hud.mjs` (`_detectarCamuflagem`) |
+| Sensor | Localização exata, ignora o erro de camuflagem; se avisar um aliado, o aliado pode atacar mas sofre o erro | LB p. 273 | `sensores.mjs` (fonte única); `hud/combat-hud.mjs` (`_detectarCamuflagem`) |
+| Sensores base (Onda 11) | Sensor 5 chakra, 10 m + 2 m/Rastrear, atravessa parede, sem identidade/quantidade; Limitado solo/olfato 3 chakra (solo só tocando o solo; olfato Rastrear Dif 20/30, resultado ao mestre); Hakken 2 chakra contínuo 10+2/Rastrear; Kagura passivo metade de 20+4/Rastrear, ativo dobra (custo não consta); Byakugan 10+2/Rastrear sem medir poder/emoções; Senjutsu 5+1/Esp (Nv2 10+2/Esp); Mentes 2 chakra 10+2/Rastrear, só consciência; audição/Sharingan/Rinnegan/Papéis/Samehada sem alcance no livro = TODO assistido sem canvas. Canvas atrás de setting desligado por padrão; hidden nunca revelado | LB p. 83, 157–159, 164–165, 199, 222–224, 273; GAS p. 16–19; H1 p. 52, 61, 90–92; H2 p. 48–52 | `sensores.mjs`; `documents.mjs` (`sentidos`, `alternarSentido`, `usarOlfato`, `sincronizarSentidosToken`); `main.mjs` (setting `sensoresCanvas`, DetectionModes) |
 | Lutar às Cegas | Sob camuflagem ambiental, não fica desprevenido contra inimigos não vistos e rola de novo a chance de falha por camuflagem ao errar; Nv 2: teste anti-Ataque Furtivo e lutar sem contato visual | LB p. 56–83; GAS p. 23–30 | `config.mjs` (`camuflagemDoAlvo`); `documents.mjs` (`rollAtaque` — `rerolarErro`) |
 | Tiro Preciso | Ataques com arma de disparo ignoram cobertura parcial e camuflagem parcial; Nv 2: ignoram camuflagem total e não precisam de meio alternativo para localizar o alvo | LB p. 56–83; GAS p. 23–30 (Nv 2) | `config.mjs` (`camuflagemDoAlvo`); `documents.mjs` (`nivelAptidao`) |
 | Sharingan | Ativação ação parcial + 1 chakra, duração 1 cena, pode ativar durante a defesa; Visão de Chakra, Medir Poder, Distinguir Chakra, Esquiva Perceptiva (LM no lugar de ESQ), Fascinar pelo Olhar Hipnótico (+1 Dif); Nidan (Per 6): +2 vs genjutsu ocular, Mímica; Sandan (Per 9): Visão Acelerada (Intuição gratuita + +2 Prontidão contra Fintar), Foco Aprimorado (não pode ser flanqueado), Olhar Hipnótico, Genjutsu Sharingan, Visão Acelerada Maior | LB p. 181–183 | `config.mjs` (`MODOS.sharingan`); `documents.mjs` (`ativarModo`, `esquivaEfetiva`, `naoPodeSerFlanqueado`, `bonusAptidoes().lm`) |
@@ -1246,3 +1248,58 @@ Incremento de interface/permissão, sem regra de jogo nova (a única regra citad
 | Tiro Preciso | Ignora camuflagem/cobertura parcial (Nv2: total) | LB p. 58–60; GAS p. 23–30 | `documents.camuflagemDoAlvo/_modificadorDefesaCondicoes` |
 | Lutar às Cegas | Sem desprevenido por visão; re-rola erro de camuflagem | LB p. 58–60 | `documents._modificadorDefesaCondicoes` |
 | Usos declarados | Ataque em Movimento, De Pé, Rolamento, Retirada Rápida, Trespassar, Oportunista/Diligente Nv2 | LB p. 58–60; GAS p. 23–30 | `documents.usarAptidaoCombate`; HUD Aptidões |
+
+## Onda 6 — meta/gates v3.15.0 (local, não publicado)
+
+| Regra | Texto | Fonte | Código |
+|---|---|---|---|
+| Meta de controle | Botão HUD/ficha onde posse; ativa → próxima técnica, expira ao usar, toggle cancela; só parâmetro estruturado; custo ≥1 e não modifica dano corporal | LB p. 72 | `automacao.META_CONTROLE/resolverMetaTecnica`; `documents.alternarMetaControle/_consumirMetaTecnica` |
+| Potencializar | Área ou alcance ×2, ou dano base +1 (ação de movimento) | LB p. 74 | idem (opções) |
+| Técnica Eficiente | Só pós-acerto no card de dano, sem estado duplicado | LB p. 74 | `documents.rerolarGrauChat` (existente) |
+| Técnica Elevada / Poderosa | +2 Dif de Perícia p/ resistir-se livrar; grau +0,5 (decimal p/ cima) | LB p. 75 | `resolverMetaTecnica` → nota/`ajusteGrau` |
+| Controle de Chakra / Impacto | −3 custo (mín. 1), −1 dano/dureza/Dif; instantânea: Vigor Dif comum −2 ou Caído | GAS p. 38–39 | idem |
+| Domínio Simples / Mecânico | Simples: Ninpou simples até fim da cena, 1 escolha/cena; Mecânico: só com mecanismo confirmado; incompatíveis | GAS p. 35–36 | idem (`manter` na cena) |
+| Empilhamento meta×Domínio | Mesmo parâmetro: maior, não soma (não consta — TODO) | — | `resolverMetaTecnica` (nota TODO) |
+| Gate Ninja Médico | Iryou sem aptidão trava antes do custo | LB p. 75, 120 | `automacao.gateNinjaMedico`; item `usar`/`rollCuraIryou` |
+| Envenenar Arma | Limite 3 armas/30 projéteis por dose trava; dose TODO assistido | GAS p. 40 | `validarEnvenenarArma/prepararEnvenenarArma` |
+| Perícia Inata | Re-rolagem ofertada no card (perícia/Concentração), sem falha crítica, segunda vale | LB p. 76 | `rollPericia/_oferecerPericiaInata/rerolarPericiaInataChat` |
+| Duro de Matar | Oferta no card se dano zeraria Vitalidade; não crítico; 1×/dia; fica Vigor (ou 1) | LB p. 75 | `gatilhoDuroDeMatar/duroDeMatarChat` |
+| Réplica Enganadora | Falha defesa simples ≤2 em CC/projétil: 4 chakra, clone recebe, movimento sem oportuno; limite/cena | LB p. 82 | `gatilhoReplica/replicaEnganadoraChat` |
+| Canhão restrito | 13 origens transcritas; motor comum só efeito já escolhido/conhecido ou concedido Nv 1; ausente = TODO | LB p. 95 + origens | `automacao.CANHAO_RESTRITO/resolverCanhaoRestrito`; `documents.usarCanhaoRestrito` |
+
+## Onda 7 — genjutsu/economia/invocação v3.16.0 (local, não publicado)
+
+| Regra | Fonte | Estado |
+|---|---|---|
+| Vínculo sob genjutsu (origem/custo/Dif/tentativas) na condição direcionada; secrecy mestre+conjurador, vítima após notar | LB p. 124, 235 | guardado + card sussurrado |
+| Notar Genjutsu Dif resistência −1, −1/tentativa; Fascinar sucesso liberta | LB p. 235; p. 80 | teste oferecido no card |
+| Kai em si sem teste/custo após notar; em outro teste Esp/Int × Dif, custo = custo do genjutsu; Ilusão Profunda +2 no Kai | LB p. 124; p. 74 | sobre o vínculo |
+| Quebra por dano: Compulsão Magen ≥2× custo; Fascinar qualquer dano | LB p. 235; p. 80 | só informa no card, não liberta |
+| Avaliar Genjutsu geral | LB p. 235 | continua fora (decisão vigente) |
+| Comprar preço do item / vender metade; total Ryos derivado; item da vila avisa | LB p. 126 | assistido card+desfazer delta |
+| Recompensa missão D–S + bônus/membro a menos que 4 | LB p. 286–287 | calculadora credita escolhidos + desfazer |
+| Patente militar ≠ nível shinobi (NC); promoção não automática | LB p. 28–29 | campo do mestre + nível derivado leitura |
+| Invocação retorna Vit 0 / dispensa; sem reposição na cena; devolução uso/chakra não consta | LB p. 225 | oferecido/dispensa sem token + desfazer marca |
+
+## Onda 8 — atores/criação/privacidade v3.17.0 (local, não publicado)
+
+| Regra | Fonte | Estado |
+|---|---|---|
+| PdM completo/simplificado/capanga por ator; simplificado perícia = atributo, Vit/Chakra ajustáveis | LB p. 280–281 | modo+estilo no NPC; exibição e rolagem |
+| Capanga: precisão 3+NC, dano NC−3, 1 Vit, sem crítico/oportuno vs não-capanga, falha automática (exc. Parceiros), simular 1 dado | LB p. 281 | só marca/exibe; motor não impõe (TODO mesa) |
+| Invocação NC<4 sem pontos/aptidões; nasce Vit/Chakra cheios | LB p. 225–226 | derivado zerado + criação cheia |
+| Marionete abre em Kugutsu | H2 p. 85–91 | aba padrão da marionete |
+| Conferência criação somente leitura; mínimo criação+evolução sem PP; 3 gratuitas; Ryos iniciais; Estudante sem PP | LB p. 20, 27–28, 31–32, 56, 126 | painel Editar + selo |
+| Rolagem informativa respeita gm/blind/self do núcleo; transacional público | Foundry v14 messageMode | `modoMensagemInformativa` |
+| Leitura client fonte/densidade/contraste/movimento, padrão SO | acessibilidade | settings client + CSS; sem tema/abas HUD |
+| Picker compêndio livro/categoria/clã/NC pelo índice | compêndio | DialogV2 + `filtrarIndiceCompendio` |
+
+## v3.19.0 (Onda 10, local não publicado)
+| Regra | Fonte | Implementação |
+|---|---|---|
+| Clone teto/custo/Vit/chakra/−3, Kage/Iwa/Verdadeiro/Perfeito | LB p. 76–80 | planoClone + criarClones ator vinculado sem ownership automática, dispensa/desfazer |
+| Kyoudo acumular/liberar, dano, Dif Acrobacia | LB p. 80–81 | estadoKyoudo + acumularKyoudo/liberarKyoudo |
+| Restritos número fechado (19) | texto do catálogo de cada efeito | MODIFICADORES_RESTRITOS transcritos + breakdownRestritos somente leitura, sem mudar número |
+| Fascinar/Oiroke/Encantar/Miragem/Trabalho Duro | LB p. 80, 82, 83–84; GAS p. 41–43 | planoTecnicaAptidao + usarTecnicaAptidao |
+| Áreas Cone/Círculo/Cilindro/Linha/Onda, 1m/Esp | LB p. 86–88, 94 | descritorAreaEfeito + Scene Region efêmera, setting nasce desligado; sem forma = nenhuma |
+| Listeners/DOM | — (qualidade) | criarEscopoListeners AbortController idempotente; medir-dom teto 600 |

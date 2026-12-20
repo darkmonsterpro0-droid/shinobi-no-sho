@@ -5,7 +5,7 @@
   <div data-fintar-bloco>
     <h4>{{localize "SHINOBI.Manobras.Fintar"}}</h4>
     <div class="item">
-      <button type="button" data-action="fintar" data-acao="padrao" data-custos-acao="padrao{{#if temPontoCego}} movimento{{/if}}{{#if temIaido}} livre{{/if}}" {{#if fintarUsada}}disabled{{/if}}{{#if (lookup vetoManobra "fintar")}}disabled title="{{lookup vetoManobra "fintar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Fintar"}}{{#if fintarUsada}} — {{localize "SHINOBI.Hud.FintarUsada"}}{{/if}}</button>
+      <button type="button" data-action="fintar" data-acao="padrao" data-custos-acao="padrao{{#if temPontoCego}} movimento{{/if}}{{#if temIaido}} livre{{/if}}" {{#if fintarUsada}}disabled{{/if}}{{#if (lookup vetoManobra "fintar")}}disabled title="{{lookup vetoManobra "fintar"}}"{{/if}} aria-label="{{localize "SHINOBI.Manobras.Fintar"}}{{#if (lookup vetoManobra "fintar")}} — {{lookup vetoManobra "fintar"}}{{/if}}">{{localize "SHINOBI.Manobras.Fintar"}}{{#if fintarUsada}} — {{localize "SHINOBI.Hud.FintarUsada"}}{{/if}}</button>
     </div>
   </div>
   {{#if jutsusNinpou.length}}
@@ -16,27 +16,27 @@
         {{#each jutsusNinpou as |j|}}<option value="{{j.id}}">{{j.name}} (Nv {{j.nivelUsado}})</option>{{/each}}
       </select>
     </label>
-    <button type="button" data-action="anularTecnica" {{#if (lookup vetoManobra "anularTecnica")}}disabled title="{{lookup vetoManobra "anularTecnica"}}"{{/if}}>{{localize "SHINOBI.Manobras.AnularTecnica"}}</button>
+    <button type="button" data-action="anularTecnica" aria-label="{{localize "SHINOBI.Manobras.AnularTecnica"}}{{#if (lookup vetoManobra "anularTecnica")}} — {{lookup vetoManobra "anularTecnica"}}{{/if}}" {{#if (lookup vetoManobra "anularTecnica")}}disabled title="{{lookup vetoManobra "anularTecnica"}}"{{/if}}>{{localize "SHINOBI.Manobras.AnularTecnica"}}</button>
   </div>
   {{/if}}
   <h4>{{localize "SHINOBI.Manobras.Especiais"}}</h4>
   <div class="item hud-manobras-especiais">
-    <button type="button" data-action="manobraEspecial" data-manobra="atropelar" {{#if (lookup vetoManobra "atropelar")}}disabled title="{{lookup vetoManobra "atropelar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Atropelar"}}</button>
-    <button type="button" data-action="manobraEspecial" data-manobra="derrubar" {{#if (lookup vetoManobra "derrubar")}}disabled title="{{lookup vetoManobra "derrubar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Derrubar"}}</button>
-    <button type="button" data-action="manobraEspecial" data-manobra="desarmar" {{#if (lookup vetoManobra "desarmar")}}disabled title="{{lookup vetoManobra "desarmar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Desarmar"}}</button>
-    <button type="button" data-action="manobraEspecial" data-manobra="empurrar" {{#if (lookup vetoManobra "empurrar")}}disabled title="{{lookup vetoManobra "empurrar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Empurrar"}}</button>
+    <button type="button" data-action="manobraEspecial" data-manobra="atropelar" aria-label="{{localize "SHINOBI.Manobras.Atropelar"}}{{#if (lookup vetoManobra "atropelar")}} — {{lookup vetoManobra "atropelar"}}{{/if}}" {{#if (lookup vetoManobra "atropelar")}}disabled title="{{lookup vetoManobra "atropelar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Atropelar"}}</button>
+    <button type="button" data-action="manobraEspecial" data-manobra="derrubar" aria-label="{{localize "SHINOBI.Manobras.Derrubar"}}{{#if (lookup vetoManobra "derrubar")}} — {{lookup vetoManobra "derrubar"}}{{/if}}" {{#if (lookup vetoManobra "derrubar")}}disabled title="{{lookup vetoManobra "derrubar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Derrubar"}}</button>
+    <button type="button" data-action="manobraEspecial" data-manobra="desarmar" aria-label="{{localize "SHINOBI.Manobras.Desarmar"}}{{#if (lookup vetoManobra "desarmar")}} — {{lookup vetoManobra "desarmar"}}{{/if}}" {{#if (lookup vetoManobra "desarmar")}}disabled title="{{lookup vetoManobra "desarmar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Desarmar"}}</button>
+    <button type="button" data-action="manobraEspecial" data-manobra="empurrar" aria-label="{{localize "SHINOBI.Manobras.Empurrar"}}{{#if (lookup vetoManobra "empurrar")}} — {{lookup vetoManobra "empurrar"}}{{/if}}" {{#if (lookup vetoManobra "empurrar")}}disabled title="{{lookup vetoManobra "empurrar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Empurrar"}}</button>
   </div>
   {{#if temManobraDistancia}}
   <div class="item">
-    <button type="button" data-action="desarmeDistancia" {{#if (lookup vetoManobra "desarmeDistancia")}}disabled title="{{lookup vetoManobra "desarmeDistancia"}}"{{/if}}>{{localize "SHINOBI.Manobras.DesarmarDistancia"}}</button>
-    <button type="button" data-action="flechadaJoelho" {{#if (lookup vetoManobra "flechadaJoelho")}}disabled title="{{lookup vetoManobra "flechadaJoelho"}}"{{/if}}>{{localize "SHINOBI.Manobras.FlechadaJoelho"}}</button>
+    <button type="button" data-action="desarmeDistancia" aria-label="{{localize "SHINOBI.Manobras.DesarmarDistancia"}}{{#if (lookup vetoManobra "desarmeDistancia")}} — {{lookup vetoManobra "desarmeDistancia"}}{{/if}}" {{#if (lookup vetoManobra "desarmeDistancia")}}disabled title="{{lookup vetoManobra "desarmeDistancia"}}"{{/if}}>{{localize "SHINOBI.Manobras.DesarmarDistancia"}}</button>
+    <button type="button" data-action="flechadaJoelho" aria-label="{{localize "SHINOBI.Manobras.FlechadaJoelho"}}{{#if (lookup vetoManobra "flechadaJoelho")}} — {{lookup vetoManobra "flechadaJoelho"}}{{/if}}" {{#if (lookup vetoManobra "flechadaJoelho")}}disabled title="{{lookup vetoManobra "flechadaJoelho"}}"{{/if}}>{{localize "SHINOBI.Manobras.FlechadaJoelho"}}</button>
   </div>
   {{/if}}
   {{!-- v3.5.0 — Agarrar/Escapar/Imobilizar fora da automação (Ricardo, 2026-12-17): mesa resolve; condição Agarrado só pelo token. --}}
   {{#if temSaqueRapido}}
   <h3>{{localize "SHINOBI.Hud.GrupoParcial"}}</h3>
   <div class="item">
-    <button type="button" data-action="rebaterProjetil" {{#if (lookup vetoManobra "rebaterProjetil")}}disabled title="{{lookup vetoManobra "rebaterProjetil"}}"{{/if}}>{{localize "SHINOBI.Manobras.RebaterProjetil"}}</button>
+    <button type="button" data-action="rebaterProjetil" aria-label="{{localize "SHINOBI.Manobras.RebaterProjetil"}}{{#if (lookup vetoManobra "rebaterProjetil")}} — {{lookup vetoManobra "rebaterProjetil"}}{{/if}}" {{#if (lookup vetoManobra "rebaterProjetil")}}disabled title="{{lookup vetoManobra "rebaterProjetil"}}"{{/if}}>{{localize "SHINOBI.Manobras.RebaterProjetil"}}</button>
   </div>
   {{/if}}
 </section>
