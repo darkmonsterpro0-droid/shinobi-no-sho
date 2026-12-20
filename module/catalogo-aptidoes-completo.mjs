@@ -2797,5 +2797,3 @@ export const APTIDOES_NAO_RESTRITAS_AUSENTES = congelar(
 export const APTIDOES_RESTRITAS_AUSENTES = congelar(
   APTIDOES_COMPLETAS.filter((a) => a.restrita));
 export const APTIDOES_AUSENTES = APTIDOES_COMPLETAS;
-export const aptidaoCompletaPorId = (id) =>
-  APTIDOES_COMPLETAS.find((a) => a.id === id) ?? null;

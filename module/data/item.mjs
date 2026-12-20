@@ -21,7 +21,11 @@ const fields = foundry.data.fields;
 class BaseItemData extends foundry.abstract.TypeDataModel {
   static defineSchema() {
     return {
-      descricao: new fields.HTMLField({ required: true, blank: true, initial: "" })
+      descricao: new fields.HTMLField({ required: true, blank: true, initial: "" }),
+      /** v3.18.0 — Identidade estável explícita (sns.*) p/ item sem
+       * campo de catálogo próprio (arma/equipamento do compêndio).
+       * "" = deriva dos ids de catálogo (registro.snsIdDeItem). */
+      snsId: new fields.StringField({ required: true, blank: true, initial: "" })
     };
   }
 
@@ -173,6 +177,10 @@ export class EquipamentoData extends BaseItemData {
     /** "Corte" | "Perfuração" | "Esmagamento" | "Fogo" | "" (catálogo/não consta). */
     schema.tipoDano = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.preco = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
+    /** v3.16.0 — Origem de aquisição p/ economia assistida (LB p. 126):
+     * "" (não consta) | "comprado" | "vila" (fornecido p/ missão;
+     * vender avisa, não bloqueia) | "mestre". */
+    schema.origemAquisicao = new fields.StringField({ required: true, blank: true, initial: "" });
     /** Compartimentos ocupados (LB p. 127: até 3 sem penalidade). */
     schema.compartimentos = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
     /**

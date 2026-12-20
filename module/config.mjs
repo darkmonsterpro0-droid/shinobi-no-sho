@@ -71,7 +71,6 @@ export const INITIATIVE_FORMULA = "1d8 + @derivados.iniciativaBonus";
 // funciona — o sistema avisa e segue funcionando (ver main.mjs).
 export const COMPENDIUM_ID = "shinobi-no-sho-compendium";
 export const COMPENDIUM_MANIFEST_URL = "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json";
-export const COMPENDIUM_MIN_VERSION = "1.0.0";
 
 /** v2.27.0 — true quando o módulo do compêndio está ativo no mundo.
  * Recebe um objeto no formato de `game` (para testar sem o Foundry);
@@ -245,7 +244,10 @@ export function escolhaAptidaoGenerica(item) {
     ?? resolver(item.system?.categoriaLegada ?? item.system?.categoria ?? "");
   if (!resolvida) {
     const base = _normEscolha(generica.nome);
-    if (nomeNorm.startsWith(base)) {
+    // v3.72.0 (Onda 63): sufixo legado exige separador — nome
+    // colado ("PeritoFurtividade") não resolve a escolha.
+    if (nomeNorm.startsWith(base)
+      && /[\s:()\-–—]/.test(nomeNorm[base.length] ?? "")) {
       resolvida = resolver(nomeItem.slice(generica.nome.length).replace(/^[\s:()\-–—]+|[\s)]+$/g, ""));
     }
   }
@@ -542,6 +544,7 @@ export const TABELA_ARMAS = [
   { id: "florete", nome: "Florete", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
   { id: "katana", nome: "Katana", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "machado", nome: "Machado", classe: "Marcial", categoria: "Mediana", preco: 10, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
+  { id: "shuangGou", nome: "Shuang Gou", classe: "Marcial", categoria: "Mediana", preco: null, danoArma: 1, danoTexto: "+1/+1(3)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 2, compartimentos: 1, tipo: "Corte/Perfuração", minProjeteis: null, notas: "Par de espadas-gancho: dano 1 com uma, 3 em par; pode usar com uma mão e com Acuidade; ambidestria só com outra igual (GAS p. 67). Preço não consta.", manobrasSemPenalidade: ["desarmar", "agarrar", "derrubar"] },
   { id: "marteloGuerra", nome: "Martelo de Guerra", classe: "Marcial", categoria: "Mediana", preco: 12, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
   // --- v2.26.0 — Armas da p. 139 (continuação da seção ARMAS MARCIAIS) ---
   { id: "foice", nome: "Foice", classe: "Marcial", categoria: "Longa", preco: 18, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Bloquear desarmado contra ela: −1 de precisão no teste de CC (LB p. 131)." },
@@ -569,8 +572,60 @@ export function armaTabelaPorNome(nome) {
   if (!n) return null;
   const exato = TABELA_ARMAS.find((a) => a.nome.toLowerCase() === n);
   if (exato) return exato;
-  const base = n.replace(/\s*\(.*?\)\s*/g, "").trim();
-  return TABELA_ARMAS.find((a) => a.nome.toLowerCase().replace(/\s*\(.*?\)\s*/g, "").trim() === base) ?? null;
+  // v3.74.0 (Onda 65): parêntese legado só como sufixo conhecido
+  // ((par)/(D)/medida) — "Kunai (falsa)" não vira Kunai.
+  const semSufixo = (x) => x.replace(/\s*\((?:par|d|[\d.,]+\s*m)\)\s*$/i, "").trim();
+  const base = semSufixo(n);
+  if (base !== n && /[()]/.test(base)) return null;
+  return TABELA_ARMAS.find((a) => semSufixo(a.nome.toLowerCase()) === base) ?? null;
+}
+
+const _slugArma = (s) => (s ?? "").replace(/([a-z])([A-Z])/g, "$1-$2")
+  .normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/\s*\(.*?\)\s*/g, "").replace(/[^a-z0-9]+/g, "-")
+  .replace(/-de-/g, "-").replace(/^-|-$/g, ""); // snsId = slug do ícone
+
+/**
+ * v3.42.0 (Onda 33) — Arma da Tabela do item: armaId/snsId manda
+ * (renomear não perde dano/categoria/alcance, LB p. 137–139; id de
+ * outra origem não vira arma da tabela pelo nome); nome só
+ * legado/manual sem id.
+ */
+export function armaTabelaDoItem(item) {
+  const armaId = (item?.system?.armaId ?? "").trim();
+  if (armaId) return armaTabelaPorId(armaId);
+  const snsId = (item?.system?.snsId ?? "").trim();
+  if (snsId) {
+    const slug = snsId.replace(/^sns\.arma\./, "");
+    if (slug === snsId) return null;
+    // slug do ícone varia: omite o "de" (espada-duas-laminas),
+    // mantém em outros (martelo-de-guerra) e sufixa "(par)"/medida.
+    const slugs = (a) => [_slugArma(a.id), _slugArma(a.nome),
+      _slugArma(a.nome).replace(/-/g, "-de-")];
+    // v3.75.0 (Onda 66): sufixo legado só (par)/(d)/medida —
+    // "katana-falsa" não vira katana por prefixo.
+    const base = slug.replace(/-(?:par|d|\d+(?:-\d+)?-m)$/, "");
+    return TABELA_ARMAS.find((a) => slugs(a).includes(slug)
+      || (base !== slug && slugs(a).includes(base))) ?? null;
+  }
+  return armaTabelaPorNome(item?.name);
+}
+
+/** v3.60.0 (Onda 51) — Categoria efetiva da arma (LB p. 137–139):
+ * armaId/snsId conhecido manda (categoria-texto digitada não muda
+ * kunai Arremesso p/ Pesada nem katana Mediana p/ Leve); manual sem
+ * id conhecido segue a categoria digitada; sem categoria, tabela
+ * pelo nome legado (v2.43.2). */
+export function categoriaEfetivaArma(item) {
+  const temId = !!((item?.system?.armaId ?? "").trim()
+    || (item?.system?.snsId ?? "").trim());
+  if (temId) {
+    const tabela = armaTabelaDoItem(item);
+    if (tabela) return tabela.categoria ?? "";
+  }
+  const cat = (item?.system?.categoria ?? "").trim();
+  if (cat) return cat;
+  return armaTabelaDoItem(item)?.categoria ?? "";
 }
 
 /**
@@ -586,25 +641,53 @@ export const ESPADAS_SAMURAI = [
   "ninja-to", "wakizashi", "cimitarra", "florete"
 ];
 
+// v3.76.0 (Onda 67): parêntese legado só como sufixo conhecido
+// ((par)/(D)/medida) — "Katana (falsa)" não vira katana.
 const _normArmaHud = (t) => (t ?? "").toString().normalize("NFD")
-  .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/\s*\(.*?\)\s*/g, "").trim();
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/\s*\((?:par|d|[\d.,]+\s*m)\)\s*$/i, "").trim();
+
+/** Nome/categoria da arma: armaId/snsId manda (v3.47.0 Onda 38 —
+ * renomeada mantém, nome trocado com outro id não vira); string ou
+ * item manual sem id resolve pelo nome legado. */
+const _armaNomeCategoria = (armaOuNome) => {
+  if (typeof armaOuNome === "object" && armaOuNome !== null
+    && ((armaOuNome.system?.armaId ?? "").trim()
+      || (armaOuNome.system?.snsId ?? "").trim())) {
+    const tabela = armaTabelaDoItem(armaOuNome);
+    return tabela ? { nome: tabela.nome, categoria: tabela.categoria } : null;
+  }
+  const nome = typeof armaOuNome === "string" ? armaOuNome : (armaOuNome?.name ?? "");
+  const categoria = (typeof armaOuNome === "object"
+    ? (armaOuNome.system?.categoria ?? armaOuNome.categoria) : null)
+    ?? armaTabelaPorNome(nome)?.categoria ?? "";
+  return { nome, categoria };
+};
 
 /** v2.69.0 — Espada leve/mediana derivada da arma (nome na lista +
  * categoria do item/tabela); o HUD não pergunta mais (H1 p. 76). */
 export function ehEspadaLeveMediana(armaOuNome) {
   if (!armaOuNome) return false;
-  const nome = typeof armaOuNome === "string" ? armaOuNome : (armaOuNome.name ?? "");
-  if (!ESPADAS_SAMURAI.includes(_normArmaHud(nome))) return false;
-  const categoria = (typeof armaOuNome === "object"
-    ? (armaOuNome.system?.categoria ?? armaOuNome.categoria) : null)
-    ?? armaTabelaPorNome(nome)?.categoria ?? "";
-  return ["leve", "mediana"].includes(_normArmaHud(categoria));
+  const arma = _armaNomeCategoria(armaOuNome);
+  if (!arma || !ESPADAS_SAMURAI.includes(_normArmaHud(arma.nome))) return false;
+  return ["leve", "mediana"].includes(_normArmaHud(arma.categoria));
 }
 
 /** v2.69.0 — Katana derivada da arma equipada (Iaido, H1 p. 77). */
 export function ehKatana(armaOuNome) {
-  const nome = typeof armaOuNome === "string" ? armaOuNome : (armaOuNome?.name ?? "");
-  return _normArmaHud(nome) === "katana";
+  const arma = armaOuNome ? _armaNomeCategoria(armaOuNome) : null;
+  return !!arma && _normArmaHud(arma.nome) === "katana";
+}
+
+/** v3.48.0 (Onda 39) — Item "Ataque Desarmado" do inventário:
+ * armaId/snsId manda (renomeado mantém, nome trocado com outro id
+ * não some do HUD); nome só legado/manual sem id. */
+export function ehItemAtaqueDesarmado(item) {
+  if (!item || typeof item !== "object") return false;
+  if ((item.system?.armaId ?? "").trim() || (item.system?.snsId ?? "").trim())
+    return armaTabelaDoItem(item)?.id === "ataqueDesarmado";
+  return ["desarmado", "ataque desarmado"]
+    .includes(String(item.name ?? "").trim().toLowerCase());
 }
 
 /**
@@ -619,8 +702,19 @@ export function ehKatana(armaOuNome) {
  * continua manual (TODO, ver README v2.24.0).
  * @returns {-3|0}
  */
-export function penalidadeUsarArma(armaNome, categorias = [], temEspadachim = false) {
-  const entrada = armaTabelaPorNome(armaNome);
+/** v3.56.0 (Onda 47) — Entrada da Tabela de Armas de nome, id,
+ * item (armaId/snsId manda; nome só legado/manual sem id) ou da
+ * própria entrada. */
+const _entradaArma = (armaOuNome) => {
+  if (!armaOuNome) return null;
+  if (typeof armaOuNome === "string")
+    return armaTabelaPorId(armaOuNome.trim()) ?? armaTabelaPorNome(armaOuNome);
+  if (armaOuNome.system || armaOuNome.name) return armaTabelaDoItem(armaOuNome);
+  return armaOuNome;
+};
+
+export function penalidadeUsarArma(armaOuNome, categorias = [], temEspadachim = false) {
+  const entrada = _entradaArma(armaOuNome);
   if (!entrada || entrada.classe !== "Marcial") return 0;
   // v2.41.0 (bloco 2) — correção: a linha do helper `norm` tinha
   // virado `return (texto ?? ...)` (`texto` inexistente) —
@@ -632,7 +726,10 @@ export function penalidadeUsarArma(armaNome, categorias = [], temEspadachim = fa
     const porId = TABELA_ARMAS.find((a) => a.id === c);
     const cc = norm(porId ? porId.nome.replace(/\s*\(.*?\)\s*/g, "") : c);
     if (!cc) return false;
-    if (cc === nomeArma || cc.includes(nomeArma) || nomeArma.includes(cc)) return true;
+    // v3.61.0 (Onda 52): id/nome inteiro manda — substring qualquer
+    // ("Kat") não cobre a arma; prefixo digitado ("Usar Arma: X") sim.
+    if (cc === nomeArma || cc.endsWith(` ${nomeArma}`)
+      || cc.endsWith(`: ${nomeArma}`)) return true;
     // v2.24.0 — o grupo "Espadas" (ou "Espada") cobre qualquer espada
     // da tabela (ex.: Katana, Chokutō, Wakizashi), não só o nome exato.
     if ((cc === "espadas" || cc === "espada") && ESPADAS_SAMURAI.includes(nomeArma)) return true;
@@ -665,7 +762,7 @@ export function danoArmaTabela(nome) {
  * 14; "—" (ex.: explosivos, munições) → null (sem margem de crítico).
  */
 export function criticoMinArma(armaOuNome) {
-  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
+  const a = _entradaArma(armaOuNome);
   if (!a || !a.critico || a.critico === "—") return null;
   const nums = a.critico.split("-").map((n) => Number(n)).filter((n) => Number.isFinite(n));
   return nums.length ? Math.min(...nums) : 15;
@@ -685,7 +782,7 @@ export function criticoMinArma(armaOuNome) {
  * for/des: mínimo em UM dos dois ("For ou Des"); null nos dois = sem pré-req.
  */
 export function preRequisitosArma(armaOuNome) {
-  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
+  const a = _entradaArma(armaOuNome);
   if (!a) return null;
   switch (a.id) {
     case "ataqueDesarmado":
@@ -756,7 +853,7 @@ export function verificarPreRequisitosArma(armaOuNome, forca, destreza, temAptid
  * armas usam o alcance da tabela. `destreza` é o nível do atributo.
  */
 export function alcanceEfetivoArma(armaOuNome, destreza = 0) {
-  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
+  const a = _entradaArma(armaOuNome);
   if (!a) return 0;
   if (a.id === "arcoComposto") return 10 + 2 * (Number(destreza) || 0);
   return a.alcance ?? 0;
@@ -896,7 +993,7 @@ export function resolverTesteOposto(ataque, defesa) {
  * por tamanho, que vive em derivados.alcanceCC).
  */
 export function alcanceCCArma(armaOuNome, tamanhoId) {
-  const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome) : armaOuNome;
+  const a = _entradaArma(armaOuNome);
   if (!a) return null;
   if (a.id === "chicote" || a.id === "correnteCravos") return 4;
   if (a.categoria === "Longa") {
@@ -915,10 +1012,14 @@ export function alcanceCCArma(armaOuNome, tamanhoId) {
  * "agarrar" | "derrubar" | "desarmar" | "empurrar" | "atropelar".
  */
 export function manobrasSemPenalidadeArma(armaOuNome) {
-  const doItem = armaOuNome?.system?.manobrasSemPenalidade;
-  if (Array.isArray(doItem) && doItem.length) return [...doItem];
+  // v3.10.0 — decisão Ricardo: sem override manual de manobra; vale
+  // só a derivação pela arma (tabela/catálogo). O campo antigo
+  // system.manobrasSemPenalidade do item não libera mais nada.
+  // v3.55.0 (Onda 46): armaId/snsId manda (armaTabelaDoItem);
+  // nome só legado/manual sem id.
   const a = typeof armaOuNome === "string" ? armaTabelaPorNome(armaOuNome)
-    : (armaOuNome?.manobrasSemPenalidade ? armaOuNome : armaTabelaPorNome(armaOuNome?.name ?? ""));
+    : (armaOuNome?.manobrasSemPenalidade && !armaOuNome?.system ? armaOuNome
+      : armaTabelaDoItem(armaOuNome));
   return Array.isArray(a?.manobrasSemPenalidade) ? [...a.manobrasSemPenalidade] : [];
 }
 
@@ -1062,11 +1163,17 @@ export function excecaoConfrontoPorNome(nome) {
   // do parâmetro `nome` — ReferenceError nas exceções de confronto.
   const n = (nome ?? "").toString().normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
   if (!n) return null;
-  if (n.includes("aoi katon")) return EXCECOES_CONFRONTO_ELEMENTAL.aoiKaton;
-  if (n.includes("yonbi youton")) return EXCECOES_CONFRONTO_ELEMENTAL.yonbiYouton;
-  if (n.includes("jiton") || n === "sakin" || n === "satetsu") return EXCECOES_CONFRONTO_ELEMENTAL.jiton2;
-  if (n.includes("sabaku")) return EXCECOES_CONFRONTO_ELEMENTAL.sabaku;
-  if (n.includes("nevoa")) return EXCECOES_CONFRONTO_ELEMENTAL.nevoa;
+  // Nome inicial (legado sem id): "Não Aoi Katon"/"Não Névoa" não
+  // ganham exceção por substring; variantes "Jiton II (...)",
+  // "Sabaku Hijutsu" seguem.
+  const inicial = (base) => n === base || n.startsWith(`${base} `)
+    || n.startsWith(`${base}:`) || n.startsWith(`${base} (`)
+    || n.startsWith(`${base} -`);
+  if (inicial("aoi katon")) return EXCECOES_CONFRONTO_ELEMENTAL.aoiKaton;
+  if (inicial("yonbi youton")) return EXCECOES_CONFRONTO_ELEMENTAL.yonbiYouton;
+  if (inicial("jiton") || n === "sakin" || n === "satetsu") return EXCECOES_CONFRONTO_ELEMENTAL.jiton2;
+  if (inicial("sabaku")) return EXCECOES_CONFRONTO_ELEMENTAL.sabaku;
+  if (inicial("nevoa")) return EXCECOES_CONFRONTO_ELEMENTAL.nevoa;
   return null;
 }
 
@@ -1384,6 +1491,7 @@ export function danoFinalMeioGrau(danoBase, grau) {
  * recursos.absorcao, como as demais armaduras (LB p. 135–136).
  */
 export const ARMADURA_BATALHA_SAMURAI = {
+  id: "armaduraBatalhaSamurai",
   nome: "Armadura de Batalha Samurai",
   tipo: "Pesada",
   preco: 600,
@@ -1435,11 +1543,48 @@ export const ARMADURAS_LB = [
     fonte: "LB p. 136, 139", todo: "" }
 ];
 
+const slugArmaduraLb = (s) => (s ?? "")
+  .replace(/([a-z])([A-Z])/g, "$1-$2").normalize("NFD")
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase()
+  .replace(/[^a-z0-9]+/g, "-").replace(/-de-/g, "-").replace(/^-|-$/g, ""); // snsId omite o "de"
+
+/**
+ * v3.41.0 (Onda 32) — Armadura LB do item: snsId/equipamentoId
+ * manda (renomear não perde penalidade/compartimentos, LB
+ * p. 135–136/139; id de outra origem não vira LB pelo nome);
+ * nome só legado/manual sem id.
+ */
+export function armaduraLbDoItem(item) {
+  const id = slugArmaduraLb((item?.system?.snsId ?? "")
+    .replace(/^sns\.equipamento\./, "") || (item?.system?.equipamentoId ?? ""));
+  if (id) return ARMADURAS_LB.find((a) => slugArmaduraLb(a.nome) === id) ?? null;
+  return armaduraLbPorNome(item?.name);
+}
+
 /** Armadura do Livro Básico por nome (ou null) — v2.26.0. */
 export function armaduraLbPorNome(nome) {
   const n = (nome ?? "").trim().toLowerCase();
   if (!n) return null;
   return ARMADURAS_LB.find((a) => a.nome.toLowerCase() === n) ?? null;
+}
+
+/** v3.59.0 (Onda 50) — Armadura pesada (LB p. 135–136; Samurai
+ * H1 p. 78; a Vapor H1 p. 42–43): o id manda — colete leve com
+ * categoria-texto "pesada" não vira pesada (Velocista, LB
+ * p. 58–60); categoria/nome só legado/manual sem id conhecido. */
+export function ehArmaduraPesada(item) {
+  const lb = armaduraLbDoItem(item);
+  if (lb) return lb.tipo === "Pesada";
+  const id = (item?.system?.equipamentoId ?? "").trim()
+    || (item?.system?.snsId ?? "").replace(/^sns\.equipamento\./, "").trim();
+  if (id === "armaduraBatalhaSamurai" || id === "armaduraAVapor") return true;
+  // v3.62.0 (Onda 53): categoria manual é nome inteiro — substring
+  // fazia "Não pesada" virar pesada e anular o Velocista.
+  const categoria = (item?.system?.categoria ?? "").trim().toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  if (categoria === "pesada" || categoria === "armadura pesada") return true;
+  return !id && (item?.name ?? "").trim().toLowerCase()
+    === "armadura de batalha samurai";
 }
 
 /**
@@ -1465,22 +1610,35 @@ export function penalidadeArmaduraEfetiva(armaduraOuNome, temUsarArmadurasPesada
  * penalidade, critico, fonte, todo.
  */
 export const EQUIPAMENTOS_ESPECIAIS = [
-  { nome: "Armadura a Vapor", tipo: "Armadura", categoria: "Armadura Pesada",
+  { id: "armaduraAVapor", nome: "Armadura a Vapor", tipo: "Armadura", categoria: "Armadura Pesada",
     preco: 1200, danoArma: 0, alcance: "", compartimentos: 0, absorcao: 20,
     penalidade: -4, critico: "—", fonte: "H1 p. 42–43",
     descricao: "Armadura pesada que cobre todo o corpo de forma hermética, dos pés até o pescoço, com escapamento nas costas semelhante a uma fornalha. Absorção +20; Dureza de Corpo +2; penalidade de armadura −4; ocupa −2 compartimentos (a armadura LIBERA 2 compartimentos — o campo não aceita negativo, traz 0; ver a regra na descrição). Pré-requisito: Força 10 ou Vigor 15, e a aptidão Usar Armaduras Pesadas. Pré-requisito das técnicas Aceleração-Vapor e Força-Vapor (Gobi Futton). Por ser hermeticamente selada, permite usar o elemento Futton para ampliar as capacidades físicas através da pressão do vapor. Caso seja atingido por um ataque que ignore a dureza da armadura quando ela estiver com absorção zero, o selamento é rompido e não poderá mais usá-la dessa forma. A absorção vestida é copiada manualmente para recursos.absorcao na ficha; a dureza de corpo vai em recursos.dureza.",
     todo: "" },
-  { nome: "Soprador de Bolhas", tipo: "Arma Especial", categoria: "Arma Especial",
+  { id: "sopradorDeBolhas", nome: "Soprador de Bolhas", tipo: "Arma Especial", categoria: "Arma Especial",
     preco: 0, danoArma: 0, alcance: "—", compartimentos: 1, absorcao: 0,
     penalidade: 0, critico: "15–16", fonte: "H1 p. 46",
     descricao: "Canudo irregular de metal resistente usado para soprar bolhas de sabão e executar as Técnicas de Bolhas do Rokubi Suiton (sem selos; não pode ser alvo de Impedir Selos, mas pode ser desarmado). Dano +0; Alcance —; Crítico 15–16; 1 item/1 compartimento; tipo Esmagamento. Pode ser usado para bloquear armas leves e medianas comuns, como espadas e kunais. Embora seja uma arma especial, não é necessário comprar a aptidão Usar Arma para usá-lo sem penalidades. Sem custo de chakra e sem pré-requisito.",
     todo: "" },
-  { nome: "Bastão de Yagura", tipo: "Arma Especial", categoria: "Arma Especial",
+  { id: "bastaoDeYagura", nome: "Bastão de Yagura", tipo: "Arma Especial", categoria: "Arma Especial",
     preco: 0, danoArma: 3, alcance: "2 m", compartimentos: 2, absorcao: 0,
     penalidade: 0, critico: "15–16", fonte: "H2 p. 136",
     descricao: "Arma especial dos Tesouros Sagrados dos Seis Caminhos (H2 p. 136). Dano +3; Alcance 2 m; Crítico 15–16; 1 item/2 compartimentos; tipo Esmagamento. Pré-requisito: Força ou Destreza 10. Técnicas: Espelho D'água, Reposicionar e Bastão de Suiton. Proficiência: comprar a aptidão 'Usar Arma: Tesouros do Sábio dos Seis Caminhos' (uma única compra vale para as 5 ferramentas).",
     todo: "" }
 ];
+/**
+ * v3.46.0 (Onda 37) — Equipamento especial do item: equipamentoId/
+ * snsId manda (renomear não perde a regra; id de outra origem não
+ * vira especial pelo nome); nome só legado/manual sem id.
+ */
+export function equipamentoEspecialDoItem(item) {
+  const id = (item?.system?.equipamentoId ?? "").toString().trim()
+    || (item?.system?.snsId ?? "").replace(/^sns\.equipamento\./, "");
+  if (id) return EQUIPAMENTOS_ESPECIAIS.find((e) => e.id === id) ?? null;
+  const n = (item?.name ?? "").trim().toLowerCase();
+  return EQUIPAMENTOS_ESPECIAIS.find((e) => e.nome.toLowerCase() === n) ?? null;
+}
+
 
 /**
  * LB p. 275–278. Condições Prejudiciais (lista completa).
@@ -1536,17 +1694,87 @@ export function iconeCondicao(id) {
   const c = condicaoPorId(id);
   return c ? `systems/shinobi-no-sho/assets/icones/condicoes/${c.id}.svg` : "icons/svg/aura.svg";
 }
+/** v3.14.0 — Combatentes como lista [{id, actorId}] (Foundry: turns/
+ * combatants; stub de teste: array). */
+function combatentesLista(combate) {
+  const bruto = combate?.turns ?? combate?.combatants ?? [];
+  return [...bruto].map((c) => ({ id: c?.id ?? null, actorId: c?.actorId ?? c?.actor?.id ?? null }));
+}
+function turnoAbsoluto(combate, rodada, turno) {
+  const porRodada = Math.max(1, combatentesLista(combate).length);
+  return rodada * porRodada + turno;
+}
+
+/**
+ * v3.14.0 — Duração em turnos conta pelos turnos de quem sofre o
+ * efeito (LB p. 253): o 1º turno é aquele em que o efeito começa a
+ * valer para a vítima (o turno dela em curso, ou o próximo dela) e
+ * N turnos vão até o fim do turno da vítima N−1 rodadas depois.
+ * Devolve o ponto de expiração {combatId, rodada, turno, combatantId,
+ * ancoraActorId, valorDuracao} — valorDuracao é o duration.value
+ * nativo (turnos da mesa até esse fim de turno, expiry turnEnd) —
+ * ou null sem combate/vítima no tracker (não inventa âncora).
+ */
+export function expiracaoAncoraVitima({ combate = null, ancoraActorId = null, turnos = 0 } = {}) {
+  const n = Math.floor(Number(turnos) || 0);
+  if (!combate || !ancoraActorId || n <= 0) return null;
+  const lista = combatentesLista(combate);
+  const idx = lista.findIndex((c) => c.actorId === ancoraActorId);
+  if (idx < 0) return null;
+  const rodada = Number(combate.round) || 0;
+  const turno = Number(combate.turn) || 0;
+  const primeiraRodada = idx >= turno ? rodada : rodada + 1;
+  const rodadaFim = primeiraRodada + n - 1;
+  return { combatId: combate.id ?? null, rodada: rodadaFim, turno: idx,
+    combatantId: lista[idx].id, ancoraActorId,
+    valorDuracao: turnoAbsoluto(combate, rodadaFim, idx) - turnoAbsoluto(combate, rodada, turno) + 1 };
+}
+
+/**
+ * v3.14.0 — Fintado dura até o fim do próximo turno de quem fintou
+ * (LB p. 263, 277). Aplicado no turno da origem (o caso da manobra),
+ * o próximo turno dela é o da rodada seguinte; fora dele, é a
+ * próxima ocorrência do turno da origem.
+ */
+export function expiracaoFintado({ combate = null, origemActorId = null } = {}) {
+  if (!combate || !origemActorId) return null;
+  const lista = combatentesLista(combate);
+  const idx = lista.findIndex((c) => c.actorId === origemActorId);
+  if (idx < 0) return null;
+  const rodada = Number(combate.round) || 0;
+  const turno = Number(combate.turn) || 0;
+  const rodadaFim = idx > turno ? rodada : rodada + 1;
+  return { combatId: combate.id ?? null, rodada: rodadaFim, turno: idx,
+    combatantId: lista[idx].id, ancoraActorId: origemActorId,
+    valorDuracao: turnoAbsoluto(combate, rodadaFim, idx) - turnoAbsoluto(combate, rodada, turno) + 1 };
+}
+
+/** v3.14.0 — O ponto de expiração ancorado já passou neste combate? */
+export function expiracaoAncoradaPassou(expira, combate = globalThis.game?.combat ?? null) {
+  if (!expira || !combate || (expira.combatId && combate.id && expira.combatId !== combate.id)) return false;
+  return turnoAbsoluto(combate, Number(combate.round) || 0, Number(combate.turn) || 0)
+    > turnoAbsoluto(combate, Number(expira.rodada) || 0, Number(expira.turno) || 0);
+}
+
 export function dadosCondicao(id, extra = {}) {
   const c = condicaoPorId(id);
   const canonico = c?.id ?? id;
-  const { turnos, ...resto } = extra ?? {};
+  const { turnos, ancoraActorId, expiracao, ...resto } = extra ?? {};
   const n = Math.floor(Number(turnos) || 0);
   const combate = globalThis.game?.combat ?? null;
-  const duracao = n > 0 ? {
-    duration: { value: n, units: "turns", expiry: "turnEnd" },
-    start: { combat: combate?.id ?? null, round: combate?.round ?? null, turn: combate?.turn ?? null, time: globalThis.game?.time?.worldTime ?? null }
+  // v3.14.0 — com âncora (vítima, LB p. 253) ou expiração pronta
+  // (Fintado, LB p. 263), a duração nativa vai até o fim daquele
+  // turno; sem âncora, comportamento anterior (turnos da mesa).
+  const exp = expiracao ?? (n > 0 && ancoraActorId
+    ? expiracaoAncoraVitima({ combate, ancoraActorId, turnos: n }) : null);
+  const valor = exp?.valorDuracao ?? n;
+  const duracao = valor > 0 ? {
+    duration: { value: valor, units: "turns", expiry: "turnEnd" },
+    start: { combat: combate?.id ?? null, combatant: exp?.combatantId ?? null,
+      round: combate?.round ?? null, turn: combate?.turn ?? null,
+      time: globalThis.game?.time?.worldTime ?? null }
   } : {};
-  return {
+  const dados = {
     name: c?.nome ?? id,
     img: iconeCondicao(id),
     statuses: [`sns-${canonico}`],
@@ -1554,11 +1782,31 @@ export function dadosCondicao(id, extra = {}) {
     ...duracao,
     ...resto
   };
+  if (exp) {
+    dados.flags = { ...(dados.flags ?? {}), "shinobi-no-sho": {
+      ...(dados.flags?.["shinobi-no-sho"] ?? {}),
+      condicao: { ...(dados.flags?.["shinobi-no-sho"]?.condicao ?? {}),
+        id: canonico, ...(n > 0 ? { turnosVitima: n } : {}),
+        expiraNoFimDoTurno: { combatId: exp.combatId, rodada: exp.rodada,
+          turno: exp.turno, ancoraActorId: exp.ancoraActorId } }
+    } };
+  }
+  return dados;
 }
 /** v2.92.0 — Turnos restantes da condição (Foundry v14:
  * duration.value/units + start.round/turn; legado rounds/turns).
- * Sem duração ou fora de combate: null (não inventa contagem). */
+ * Sem duração ou fora de combate: null (não inventa contagem).
+ * v3.14.0 — com âncora na vítima (LB p. 253), conta turnos DELA
+ * até o fim do turno de expiração, não turnos da mesa. */
 export function duracaoCondicaoRestante(efeito, combate = globalThis.game?.combat ?? null) {
+  const expira = efeito?.flags?.["shinobi-no-sho"]?.condicao?.expiraNoFimDoTurno;
+  if (expira && combate && (!expira.combatId || !combate.id || expira.combatId === combate.id)) {
+    const porRodada = Math.max(1, combatentesLista(combate).length);
+    const diff = turnoAbsoluto(combate, Number(expira.rodada) || 0, Number(expira.turno) || 0)
+      - turnoAbsoluto(combate, Number(combate.round) || 0, Number(combate.turn) || 0);
+    if (diff < 0) return 0;
+    return Math.floor(diff / porRodada) + 1;
+  }
   const d = efeito?.duration ?? {};
   const valor = Number(d.value ?? d.turns ?? d.rounds);
   if (!Number.isFinite(valor) || valor <= 0) return null;
@@ -1572,6 +1820,94 @@ export function duracaoCondicaoRestante(efeito, combate = globalThis.game?.comba
     ? Math.max(0, (combate.round ?? inicioRodada) - inicioRodada)
     : Math.max(0, ((combate.round ?? inicioRodada) - inicioRodada) * porRodada + ((combate.turn ?? inicioTurno) - (Number.isFinite(inicioTurno) ? inicioTurno : 0)));
   return Math.max(0, valor - decorridos);
+}
+
+/** v3.10.0 — Condição vigente: AE desligado, expirado ou suprimido
+ * (isExpired/isSuppressed do núcleo v14) não conta como ativa em
+ * nenhuma leitura. Fallback p/ legado/stub sem isExpired: duração
+ * com restante 0 também não vige; sem duração, vige.
+ * v3.14.0 — expiração ancorada (vítima/Fintado) passada também não
+ * vige, mesmo sem o núcleo ter expirado o AE. */
+export function condicaoVigente(efeito) {
+  if (!efeito || efeito.disabled || efeito.isSuppressed || efeito.isExpired) return false;
+  if (expiracaoAncoradaPassou(efeito.flags?.["shinobi-no-sho"]?.condicao?.expiraNoFimDoTurno)) return false;
+  const d = efeito.duration ?? {};
+  const valor = Number(d.value ?? d.turns ?? d.rounds);
+  if (Number.isFinite(valor) && valor > 0)
+    return (duracaoCondicaoRestante(efeito) ?? valor) > 0;
+  return true;
+}
+
+/**
+ * v3.14.0 — Penalidades de condição no ATAQUE e no TESTE genérico
+ * (perícia/atributo), pelo catálogo CONDICOES (LB p. 275–278) — a
+ * defesa já tinha as dela (_modificadorDefesaCondicoes). Escopos:
+ * "ataque-cc" | "ataque-cd" | "teste". Só entra o que o catálogo
+ * declara para aquele escopo (Fatigado/Exausto/Impedido/Caído são
+ * ataque; Ofuscado é ataque+perícia/atributo; Debilitado é todos os
+ * testes, nível 1–3 quando o dado existe — flag nivel; Amedrontado
+ * fica debilitado e não pode atacar). Mais grave substitui a menos
+ * grave (Exausto > Fatigado; Agarrado fica impedido, uma vez;
+ * Aterrorizado sem penalidade declarada, igual à defesa). O teto
+ * −3/−2 é de quem chama (limitarPenalidade, igual à defesa).
+ * @returns {Array<{valor:number|null, nota:string}>}
+ */
+export function penalidadesCondicaoAtaqueTeste(statuses, escopo, opts = {}) {
+  const tem = (id) => (statuses ?? []).includes(`sns-${id}`) || (statuses ?? []).includes(id);
+  const ataque = escopo === "ataque-cc" || escopo === "ataque-cd";
+  const itens = [];
+  const penalizar = (valor, nota) => itens.push({ valor, nota });
+  if (ataque && escopo === "ataque-cc" && tem("caido"))
+    penalizar(-3, "caído: CC debilitado (−3) (LB p. 277)");
+  if (ataque && tem("exausto")) penalizar(-3, "exausto: ataque debilitado (−3) (LB p. 277)");
+  else if (ataque && tem("fatigado")) penalizar(-1, "fatigado: ataque debilitado (−1) (LB p. 277)");
+  if (ataque && (tem("impedido") || tem("agarrado")))
+    penalizar(-1, tem("agarrado") && !tem("impedido")
+      ? "agarrado (fica impedido): ataque debilitado (−1) (LB p. 276, 278)"
+      : "impedido: ataque debilitado (−1) (LB p. 278)");
+  if (tem("ofuscado"))
+    penalizar(-1, ataque ? "ofuscado: debilitado nos ataques (−1) (LB p. 278)"
+      : "ofuscado: debilitado em testes de perícia/atributo (−1) (LB p. 278)");
+  if (tem("debilitado")) {
+    const nivel = Math.min(3, Math.max(1, Math.floor(Number(opts.nivelDebilitado) || 1)));
+    penalizar(-nivel, `debilitado: −${nivel} de precisão em todos os testes (LB p. 276)`);
+  }
+  if (tem("amedrontado") && !tem("aterrorizado"))
+    penalizar(-1, ataque
+      ? "amedrontado: debilitado (−1) e não pode atacar (LB p. 276)"
+      : "amedrontado: debilitado, −1 de precisão (LB p. 276)");
+  return itens;
+}
+
+/**
+ * v3.14.0 — Condições derivadas, só leitura (catálogo LB p. 276–278:
+ * Inconsciente = "Indefeso; nenhuma ação"; Aterrorizado = "como
+ * Amedrontado, mas fica atordoado"). Não cria AE nem marca token:
+ * quem lê condição enxerga a derivada; tirar a origem tira a derivada.
+ */
+export function condicoesDerivadas(statuses) {
+  const tem = (id) => (statuses ?? []).includes(`sns-${id}`) || (statuses ?? []).includes(id);
+  const derivadas = [];
+  if (tem("inconsciente") && !tem("indefeso")) derivadas.push({ id: "indefeso", de: "inconsciente" });
+  if (tem("aterrorizado") && !tem("atordoado")) derivadas.push({ id: "atordoado", de: "aterrorizado" });
+  return derivadas;
+}
+
+/**
+ * v3.14.0 — Deslocamento derivado pelas condições (catálogo:
+ * Lento = metade do deslocamento, sem Corrida/Investida;
+ * Impedido/Agarrado = não se desloca). Informação derivada: o
+ * jogador continua movendo o token; metade exata (sem arredondar —
+ * o livro não diz como arredondar, TODO confirmar).
+ */
+export function deslocamentoComCondicoes(base, statuses) {
+  const tem = (id) => (statuses ?? []).includes(`sns-${id}`) || (statuses ?? []).includes(id);
+  const valor = Number(base) || 0;
+  if (tem("impedido") || tem("agarrado"))
+    return { valor: 0, nota: "impedido: não se desloca (LB p. 278)" };
+  if (tem("lento"))
+    return { valor: valor / 2, nota: "lento: metade do deslocamento, sem Corrida ou Investida (LB p. 278)" };
+  return { valor, nota: "" };
 }
 
 /**
@@ -1962,6 +2298,93 @@ export const resumoPoderComum=(id)=>RESUMOS_PODERES_COMUNS[id]??"";
 export const resumoEfeitoComum=(id)=>RESUMOS_EFEITOS_COMUNS[id]??"";
 
 /**
+ * v3.13.0 — Ícone de cada efeito comum (arte já existente no módulo
+ * do compêndio; 52 estavam órfãos, sem consumidor). Mapa explícito
+ * efeitoId → arquivo, conferido contra o disco pelo validador;
+ * anexado ao catálogo na carga p/ todo consumidor (diálogo, ficha,
+ * HUD, item criado) enxergar `efeito.icone` sem arte nova.
+ */
+export const ICONES_EFEITOS_COMUNS = {
+  canhao: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/canhao-ninpou.png",
+  criarArma: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/criar-arma-ninpou.png",
+  orbe: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/orbe-ninpou.png",
+  raio: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/raio-ninpou.png",
+  restringente: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/restringente-ninpou.png",
+  barreira: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/barreira-ninpou.png",
+  flechas: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/flechas-ninpou.png",
+  lanca: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/lanca-ninpou.png",
+  ricochete: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/ricochete-ninpou.png",
+  coluna: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/coluna-ninpou.png",
+  energizar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/energizar-ninpou.png",
+  nuvem: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/nuvem-ninpou.png",
+  soproDestrutivo: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/sopro-destrutivo-ninpou.png",
+  correnteza: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/correnteza-ninpou.png",
+  missil: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/missil-ninpou.png",
+  algemar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/algemar-ninpou.png",
+  ondaExplosiva: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/onda-explosiva-ninpou.png",
+  danoContinuo: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/dano-continuo-ninpou.png",
+  deslocamentoVacuo: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/deslocamento-a-vacuo-ninpou.png",
+  projetar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/projetar-ninpou.png",
+  purificar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/purificar-ninpou.png",
+  repelir: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/repelir-ninpou.png",
+  cegante: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/cegante-ninpou.png",
+  flutuar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/flutuar-ninpou.png",
+  desastre: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/desastre-ninpou.png",
+  imergir: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/imergir-doton.png",
+  tremor: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/tremor-doton.png",
+  peleDePedra: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/pele-de-pedra-doton.png",
+  venenoso: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/venenoso-fuuton.png",
+  afiar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/afiar-fuuton.png",
+  laminaDeVento: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/lamina-de-vento-fuuton.png",
+  inflamavel: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/inflamavel-katon.png",
+  meteoros: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/meteoros-katon.png",
+  laminaDeRaios: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/lamina-de-raios-raiton.png",
+  armaEletrica: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/arma-eletrica-raiton.png",
+  descarga: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/descarga-raiton.png",
+  nevoa: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/nevoa-suiton.png",
+  prisaoDeAgua: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/prisao-de-agua-suiton.png",
+  colisaoDeOndas: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/colisao-de-ondas-suiton.png",
+  seloArmazenamento: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/selo-de-armazenamento-fuuinjutsu.png",
+  seloArmazenamentoMaior: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/selo-de-armazenamento-maior-fuuinjutsu.png",
+  misshi: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/misshi-fuuinjutsu.png",
+  bakudan: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/bakudan-fuuinjutsu.png",
+  gensouNoIn: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/gensou-no-in-selo-da-ilusao-fuuinjutsu.png",
+  ninjutsuNoWana: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/ninjutsu-no-wana-armadilha-de-ninjutsu-fuuinjutsu.png",
+  chakraNoSouin: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/chakra-no-souin-dreno-de-chakra-fuuinjutsu.png",
+  kekkaiNoIn: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/kekkai-no-in-selo-da-barreira-fuuinjutsu.png",
+  shishouFuuin: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/shishou-fuuin-selo-dos-quatro-simbolos-fuuinjutsu.png",
+  keiyakuFuuin: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/keiyaku-fuuin-selo-do-contrato-fuuinjutsu.png",
+  shikiFuujin: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/shiki-fuujin-selo-consumidor-do-demonio-da-morte-fuuinjutsu.png",
+  iryouCura: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/cura-tecnica-base-iryou-ninjutsu.png",
+  chakraNoMesu: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/chakra-no-mesu-bisturi-de-chakra-iryou-ninjutsu.png",
+  inyuShoumetsu: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/inyu-shoumetsu-destruicao-da-cura-yin-iryou-ninjutsu.png",
+  shousen: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/shousen-iryou-ninjutsu.png",
+  rasenganBasico: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/rasengan-basico-rasengan.png",
+  rasenganCompleto: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/rasengan-completo-rasengan.png",
+  oodamaRasengan: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/oodama-rasengan-rasengan.png",
+  rasenganElemental: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/rasengan-elemental-rasengan.png",
+  extase: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/extase-magen.png",
+  amedrontar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/amedrontar-magen.png",
+  confundir: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/confundir-magen.png",
+  fadigar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/fadigar-magen.png",
+  segurar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/segurar-magen.png",
+  adormecer: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/adormecer-magen.png",
+  anularSentido: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/anular-sentido-magen.png",
+  desequilibrar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/desequilibrar-magen.png",
+  desorientar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/desorientar-magen.png",
+  falsaVelocidade: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/falsa-velocidade-magen.png",
+  aliviamento: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/aliviamento-magen.png",
+  falsaPosicao: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/falsa-posicao-magen.png",
+  petrificar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/petrificar-magen.png",
+  paralisar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/paralisar-magen.png",
+  adoecer: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/adoecer-magen.png",
+  atordoar: "modules/shinobi-no-sho-compendium/assets/icones/poderes-comuns/atordoar-magen.png"
+};
+for (const poder of PODERES_COMUNS)
+  for (const efeito of poder.efeitos)
+    efeito.icone = ICONES_EFEITOS_COMUNS[efeito.id] ?? null;
+
+/**
  * Busca um poder comum por id.
  */
 export function poderComumPorId(id) {
@@ -2308,8 +2731,10 @@ export function preRequisitoEfeitoAtendido(efeito, { nivel = 1, ctx = {} } = {})
       const v = ctx.atributos?.[id] ?? 0;
       return v >= +m[2] || (!!m[3] && v >= +m[3] && temApt("chakraExpandido"));
     }
-    if ((m = n.match(/^([a-z ]+) (\d+)$/)) && PERICIAS.some((p) => norm(p.nome) === m[1] || norm(p.nome).startsWith(m[1]))) {
-      const per = PERICIAS.find((p) => norm(p.nome) === m[1] || norm(p.nome).startsWith(m[1]));
+    // v3.64.0 (Onda 55): perícia é nome inteiro — prefixo ("M 10")
+    // casava a primeira perícia com aquela inicial.
+    if ((m = n.match(/^([a-z ]+) (\d+)$/)) && PERICIAS.some((p) => norm(p.nome) === m[1])) {
+      const per = PERICIAS.find((p) => norm(p.nome) === m[1]);
       return (ctx.pericias?.[per.id] ?? 0) >= +m[2];
     }
     if ((m = n.match(/^(?:poder )?([a-z ]+?)(?: nivel)? (\d+)$/))) {
@@ -2320,11 +2745,17 @@ export function preRequisitoEfeitoAtendido(efeito, { nivel = 1, ctx = {} } = {})
       return m[2].split(",").some((el) => (ctx.poderes?.[norm(el).trim()] ?? 0) >= +m[1]);
     if (n === "lutar as cegas ou habilidade de sensor")
       return temApt("lutarAsCegas") || aptidoes.some((a) => /sensor/.test(norm(a.id ?? "")));
-    if (n.startsWith("maestria")) return temApt("maestria");
-    if (n.startsWith("usar arma:")) return aptidoes.some((a) => a.id === "usarArma" && norm(a.escolhaNome ?? "").includes(norm(c.split(":")[1] ?? "")));
+    // v3.70.0 (Onda 61): Maestria é nome inteiro (com sufixo do
+    // catálogo "Maestria (Fuuton…)") — prefixo qualquer ("Maestria
+    // Falsa") cumpria o pré-requisito.
+    if (n === "maestria" || n.startsWith("maestria (")
+      || n.startsWith("maestria:")) return temApt("maestria");
+    // Escolha é nome inteiro (catálogo grava exato): "Não Leque
+    // Gigante"/"Não Medicina" não atende por substring.
+    if (n.startsWith("usar arma:")) return aptidoes.some((a) => a.id === "usarArma" && norm(a.escolhaNome ?? "") === norm(c.split(":")[1] ?? ""));
     if (n === "perito e pericia inata para medicina")
-      return aptidoes.some((a) => a.id === "perito" && norm(a.escolhaNome ?? "").includes("medicina"))
-        && aptidoes.some((a) => a.id === "periciaInata" && norm(a.escolhaNome ?? "").includes("medicina"));
+      return aptidoes.some((a) => a.id === "perito" && norm(a.escolhaNome ?? "") === "medicina")
+        && aptidoes.some((a) => a.id === "periciaInata" && norm(a.escolhaNome ?? "") === "medicina");
     // Nome de efeito já pego ou de aptidão possuída.
     const efeitoReq = PODERES_COMUNS.flatMap((p) => p.efeitos ?? []).find((e) => norm(e.nome) === n);
     if (efeitoReq) return pegos.has(efeitoReq.id);
@@ -2594,12 +3025,16 @@ export function custoChakraEfeito(efeito, nivel) {
  * catálogo, execução e selos. Puro/testável; bônus da ficha
  * (Capacidade, elemento, aptidões) entram na rolagem, não aqui.
  */
-export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10, espirito = 0, inteligencia = 0, poderDonoId = "" } = {}) {
+export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10, espirito = 0, inteligencia = 0, poderDonoId = "", capacidade = false, canhaoSemCusto = false } = {}) {
   if (!efeito) return null;
   const minimo = efeito.nivel ?? 1;
   const teto = Math.max(minimo, Math.min(10, comprado || 10));
   const nivel = nivelUsadoValido(nivelUsado ?? teto, { minimo, comprado: teto });
-  const chakra = custoChakraEfeito(efeito, nivel);
+  // v3.10.0 — Canhão sem custo (LB p. 95): só com o poder no Nv 2+;
+  // dano dividido pela metade e sem acumular benefícios de outros
+  // efeitos/aptidões/poderes (sem bônus elemental, sem Capacidade).
+  const semCusto = efeito.id === "canhao" && !!canhaoSemCusto && teto >= 2;
+  const chakra = semCusto ? 0 : custoChakraEfeito(efeito, nivel);
   let danoBase = null;
   if (efeito.dano && efeito.dano !== "nenhum") {
     danoBase = efeito.id === "chakraNoMesu" ? 2 * nivel
@@ -2609,12 +3044,15 @@ export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10,
     || PODERES_COMUNS.find((p) => p.efeitos.some((e) => e.id === efeito.id))?.id;
   // v2.94.0 — funcionamento pelo poder dono: Katon/Fuuton +2 dano,
   // Raiton +1, Doton +2 dureza (durezaPoderComum abaixo).
-  if (danoBase !== null && !efeito.exclusivo && !["meteoros","colisaoDeOndas"].includes(efeito.id)) {
+  if (semCusto && danoBase !== null) danoBase = Math.floor(danoBase / 2);
+  else if (danoBase !== null && !efeito.exclusivo && !["meteoros","colisaoDeOndas"].includes(efeito.id)) {
     danoBase += poderComumPorId(poderId)?.danoAdicional ?? 0;
+    // Capacidade (LB p. 244): +1 no dano base (não exclusivo).
+    if (capacidade && danoBase > 0) danoBase += 1;
   }
   const dif = poderId === "magen" ? difResistenciaMagen(nivel, inteligencia)
     : efeito.resistencia ? difResistenciaEfeito(efeito, nivel, espirito) : null;
-  return { nivelUsado: nivel, minimo, comprado: teto, chakra,
+  return { nivelUsado: nivel, minimo, comprado: teto, chakra, canhaoSemCusto: semCusto,
     danoFixo: danoFixoEfeitoComum(efeito.id, nivel),
     chakraVariavel: chakra === null, danoBase, difResistencia: dif,
     dureza: durezaPoderComum(poderId, nivel, espirito),
@@ -3203,12 +3641,17 @@ export const GRUPOS_ACAO = [
  */
 export function grupoAcaoDeTexto(acaoBase) {
   const t = (acaoBase ?? "").trim().toLowerCase();
-  if (t.startsWith("padrão")) return "padrao";
-  if (t.startsWith("movimento")) return "movimento";
-  if (t.startsWith("parcial")) return "parcial";
-  if (t.startsWith("completa")) return "completa";
-  if (t.startsWith("livre")) return "livre";
-  if (t.startsWith("reação")) return "reacao";
+  // v3.71.0 (Onda 62): palavra inteira — "Padrãozinho"/"Livremente"
+  // não são a ação; sufixo do catálogo (" (…)", " / …") preservado.
+  const palavra = (base) => t === base || t.startsWith(`${base} `)
+    || t.startsWith(`${base} (`) || t.startsWith(`${base}/`)
+    || t.startsWith(`${base}:`);
+  if (palavra("padrão")) return "padrao";
+  if (palavra("movimento")) return "movimento";
+  if (palavra("parcial")) return "parcial";
+  if (palavra("completa")) return "completa";
+  if (palavra("livre")) return "livre";
+  if (palavra("reação")) return "reacao";
   if (t.includes("posição")) return "posicao";
   if (t.includes("declara antes do ataque")) return "postura";
   if (t.includes("mesma ação")) return "mesma";
@@ -3965,8 +4408,17 @@ export function criarArmaValidar(opts = {}) {
   const nivel = opts.nivelPoder ?? 0;
   if (nivel < 2) avisos.push("Criar Arma é um efeito de nível 2 (LB p. 95–96) — o poder precisa estar no nível 2 ou mais.");
   const categoria = (opts.categoria ?? "").trim();
-  if (CRIAR_ARMA_EXCLUIDAS.some((x) => x.toLowerCase() === categoria.toLowerCase())
-    || CRIAR_ARMA_EXCLUIDAS.some((x) => (opts.nomeArma ?? "").trim().toLowerCase().includes(x.toLowerCase()))) {
+  // v3.57.0 (Onda 48): armaId manda (excluída renomeada segue
+  // excluída, kunai chamada "Lâmina Reta" não é); nome/categoria
+  // texto só sem id (legado/digitado).
+  const armaId = (opts.armaId ?? "").trim();
+  const excluida = armaId
+    ? ["fuumaKageFusha", "fuumaLaminaReta", "lequeGigante"].includes(armaId)
+    : CRIAR_ARMA_EXCLUIDAS.some((x) => x.toLowerCase() === categoria.toLowerCase())
+      // v3.67.0 (Onda 58): nome inteiro — substring ("Não Leque
+      // Gigante") não bloqueia; id segue mandando quando há.
+      || CRIAR_ARMA_EXCLUIDAS.some((x) => x.toLowerCase() === (opts.nomeArma ?? "").trim().toLowerCase());
+  if (excluida) {
     avisos.push("Criar Arma não pode criar Kage Fushä, Lâmina Reta ou Leque Gigante (LB p. 95–96).");
   }
   if ((opts.pesada || opts.tamanhoAcimaMedio) && nivel < 6) {
@@ -3974,7 +4426,10 @@ export function criarArmaValidar(opts = {}) {
   }
   if (opts.armaFogo && nivel < 6) avisos.push("Armas de fogo só podem ser criadas com Criar Arma Nv 6 (GAS p. 57–58).");
   if (opts.armaFogo && !opts.temUsarPolvora) avisos.push("Criar uma arma de fogo exige a aptidão Usar Pólvora (GAS p. 57–58).");
-  if ((opts.nomeArma ?? "").trim().toLowerCase().includes("fuuma shuriken") && !opts.temFuumaCriadas) {
+  const ehFuuma = armaId
+    ? ["fuumaGigante", "fuumaLaminaReta", "fuumaKageFusha"].includes(armaId)
+    : (opts.nomeArma ?? "").trim().toLowerCase() === "fuuma shuriken";
+  if (ehFuuma && !opts.temFuumaCriadas) {
     avisos.push("Criar Fuuma Shuriken (arma especial) exige a aptidão Fuuma Shuriken Criadas (GAS p. 23–30).");
   }
   return { ok: avisos.length === 0, avisos };
@@ -4132,6 +4587,23 @@ export function idHijutsuItem(item) {
   return id || (hijutsuIdPorNome(item?.name ?? "") ?? "");
 }
 
+/**
+ * v3.47.0 (Onda 38) — Item de origem (hijutsu/clã) de uma restrita:
+ * id gravado casa primeiro (origem pode ser id ou nome do catálogo);
+ * nome exibido só legado/manual sem hijutsuId/claId — item renomeado
+ * de outra origem não rouba a origem pelo nome.
+ */
+export function origemRestritaDoItem(itens, origem) {
+  const lista = [...(itens ?? [])];
+  const porId = lista.find((i) => idHijutsuItem(i) === origem
+    || (i.system?.claId ?? "") === origem
+    || hijutsuPorId(idHijutsuItem(i))?.nome === origem
+    || claPorId(i.system?.claId ?? "")?.nome === origem);
+  if (porId) return porId;
+  return lista.find((i) => !(i.system?.hijutsuId ?? "").trim()
+    && !(i.system?.claId ?? "").trim() && i.name === origem) ?? null;
+}
+
 /** Normaliza o nome do clã para a chave de EFEITOS_CLA (minúsculas, sem acento). */
 export function chaveCla(nome) {
   // v2.41.0 (bloco 1) — correção: lia `texto` (inexistente) em vez do
@@ -4204,7 +4676,7 @@ export function efeitoRestritoPorOrigem(origemTipo, origemId, efeitoId) {
   return lista.find((e) => e.id === (efeitoId ?? "").trim()) ?? null;
 }
 const traitSlug = (v) => (v ?? "").toString().normalize("NFD")
-  .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+  .replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/-de-/g, "-").replace(/^-|-$/g, ""); // snsId omite o "de"
 export function traitsRestrito({ origemTipo = "", origemId = "", livro = "", efeito = null, naturezaId = "" } = {}) {
   const traits = ["restrito"];
   if (origemTipo && origemId) traits.push(`origem:${origemTipo}:${origemId}`);
@@ -5037,6 +5509,13 @@ export function poderBijuuPorNome(nome) {
   return PODERES_BIJUU.find((p) => p.nome.toLowerCase() === n) ?? null;
 }
 
+/** Poder Bijuu do item: hijutsuId gravado manda (outra origem nao
+ * vira Bijuu pelo nome); sem id, nome legado/manual resolve. */
+export function poderBijuuDoItem(item) {
+  const id = (item?.system?.hijutsuId ?? "").trim();
+  return id ? poderBijuuPorId(id) : poderBijuuPorNome(item?.name ?? "");
+}
+
 /** Limite de Aptidões Especiais do Genialidade por poder (GAS p. 100–107): Aoi 2, demais 1. */
 export function limiteAptidoesEspeciaisBijuu(poderId) {
   const p = poderBijuuPorId(poderId);
@@ -5819,9 +6298,14 @@ export function danoExtraParaAtaque({ escolhas = [], categoria = null, armaNome 
     disparo: "disparo", arremesso: "arremesso", explosivo: "especiais" };
   if (cat === "desarmado" && escolhidas.has("desarmado")) return bonus;
   if (mapa[catArma] && escolhidas.has(mapa[catArma])) return bonus;
-  if (cat.includes("fogo") && escolhidas.has("armasfogo")) return bonus;
-  if (cat.includes("natural") && escolhidas.has("naturais")) return bonus;
-  if (cat.includes("especial") && escolhidas.has("especiais")) return bonus;
+  // v3.65.0 (Onda 56): categoria é nome inteiro — substring
+  // ("Não fogo") não ganha o bônus; nomes do livro seguem.
+  if (["fogo", "arma de fogo", "armas de fogo"].includes(cat)
+    && escolhidas.has("armasfogo")) return bonus;
+  if (["natural", "naturais", "arma natural", "armas naturais"].includes(cat)
+    && escolhidas.has("naturais")) return bonus;
+  if (["especial", "especiais", "arma especial", "armas especiais"].includes(cat)
+    && escolhidas.has("especiais")) return bonus;
   return 0;
 }
 
@@ -5845,9 +6329,25 @@ export function atiradorBonus(tipo) {
 export function bonusAtirador(escolhas, { nome = "", categoria = "", classe = "" } = {}) {
   const esc = (escolhas ?? []).map((c) => (c ?? "").toString().trim().toLowerCase());
   const n = (nome ?? "").toLowerCase();
-  if (esc.includes("arcos") && n.includes("arco")) return atiradorBonus("arcos");
+  // v3.66.0 (Onda 57): arco é palavra inicial — substring
+  // ("Barco"/"Não arco") não ganha o bônus; tabela segue.
+  if (esc.includes("arcos") && /^arcos?\b/.test(n.trim()))
+    return atiradorBonus("arcos");
   if (esc.includes("arremesso") && categoria === "Arremesso" && classe === "Simples") return atiradorBonus("arremesso");
   return 0;
+}
+
+/** v3.58.0 (Onda 49) — Arma dupla/par da Tabela (danoTexto "+X/+Y",
+ * LB p. 128–139): o id manda via armaTabelaDoItem; "(d)" no nome só
+ * legado/manual sem nenhum id (kunai chamada "Faca (d)" não é dupla). */
+export function ehArmaDupla(item) {
+  if (/\+\d+\s*\/\s*\+\d+/.test(armaTabelaDoItem(item)?.danoTexto ?? "")) return true;
+  const semId = !(item?.system?.armaId ?? "").trim()
+    && !(item?.system?.snsId ?? "").trim()
+    && !(item?.system?.equipamentoId ?? "").trim();
+  // v3.73.0 (Onda 64): "(d)" legado só como sufixo — no meio do
+  // nome ("Faca (d) de madeira") não marca arma dupla.
+  return semId && /\(d\)\s*$/i.test((item?.name ?? "").trim());
 }
 
 /** v2.43.0 — Bloqueio Ambidestro (LB p. 58–60): +1 no Bloqueio com duas armas ou uma arma dupla. */
@@ -5877,6 +6377,13 @@ export function armaFogoPorNome(nome) {
   const n = (nome ?? "").trim().toLowerCase();
   if (!n) return null;
   return ARMAS_DE_FOGO.find((a) => a.nome.toLowerCase() === n) ?? null;
+}
+
+/** v3.44.0 (Onda 35) — arma de fogo do item: id manda (id de outra
+ * origem não vira arma do catálogo pelo nome); nome só legado/manual. */
+export function armaFogoDoItem(item) {
+  const id = (item?.system?.armaFogoId ?? "").trim();
+  return id ? armaFogoPorId(id) : armaFogoPorNome(item?.name ?? "");
 }
 
 /**
@@ -5972,10 +6479,16 @@ export function checarPreRequisito(req, ctx) {
     case "habilidade": return { ok: (ctx.habilidades?.[req.id] ?? 0) >= req.valor, manual: false };
     case "aptidao": return { ok: (ctx.aptidoes ?? []).some((a) => a.id === req.id), manual: false };
     case "aptidaoCategoria": {
-      const alvo = (req.categoria ?? "").toLowerCase();
+      // v3.69.0 (Onda 60): valor inteiro manda — substring ("Não
+      // Armas de Fogo") e alvo vazio não cumprem; prefixo digitado
+      // ("Especialista: X") segue.
+      const alvo = (req.categoria ?? "").trim().toLowerCase();
+      const casa = (v) => {
+        const s = (v ?? "").trim().toLowerCase();
+        return !!alvo && (s === alvo || s.endsWith(`: ${alvo}`));
+      };
       return { ok: (ctx.aptidoes ?? []).some((a) => a.id === req.id
-        && ((a.categoria ?? "").toLowerCase().includes(alvo)
-          || (a.escolhaNome ?? "").toLowerCase().includes(alvo))), manual: false };
+        && (casa(a.categoria) || casa(a.escolhaNome))), manual: false };
     }
     case "iniciativa": return { ok: (ctx.iniciativa ?? 0) >= req.valor, manual: false };
     case "ou": {
@@ -5998,10 +6511,12 @@ export function checarPreRequisito(req, ctx) {
  * @returns {number|null} valor mínimo exigido de For ou Des.
  */
 export function preRequisitoGuerreiro(categoria) {
+  // v3.63.0 (Onda 54): nome inteiro — substring ("Não leve",
+  // "Leveza") não baixa o pré-requisito (GAS p. 27).
   const c = (categoria ?? "").trim().toLowerCase();
-  if (!c) return null;
-  if (c.includes("leve")) return 8;
-  if (c.includes("mediana") || c.includes("longa") || c.includes("pesada")) return 10;
+  if (["leve", "leves"].includes(c)) return 8;
+  if (["mediana", "medianas", "longa", "longas", "pesada", "pesadas"]
+    .includes(c)) return 10;
   return null;
 }
 
@@ -6060,9 +6575,12 @@ export function detalheAptidaoItem(item) {
   return id ? aptidaoPorId(id) : aptidaoPorNome(item?.name);
 }
 
+// v3.12.0 (CON-20) — hífen/pontuação não são identidade: "Juuinka
+// Ichi" e "Juuinka - Ichi" são o mesmo legado (um id só).
 const _normNomeEfeito = (s) => (s ?? "").toString().normalize("NFD")
   .replace(/[\u0300-\u036f]/g, "").toLowerCase()
-  .replace(/^nv\s*\d+\s*[—-]\s*/, "").trim();
+  .replace(/^nv\s*\d+\s*[—-]\s*/, "")
+  .replace(/[^a-z0-9]+/g, " ").trim();
 
 /** Efeito restrito de clã/hijutsu pelo nome (só migração/legado). */
 export function efeitoRestritoPorNome(nome) {
@@ -6114,7 +6632,7 @@ export function nivelEfetivoAptidao(itens, id) {
   const evolucao = APTIDOES_EVOLUCAO_SEPARADA[id];
   for (const item of itens ?? []) {
     if (item?.type !== "talento") continue;
-    const itemId = idAptidaoItem(item) || aptidaoPorNome(item.name)?.id || "";
+    const itemId = idAptidaoItem(item) || aptidaoPorNome(item.name)?.id || efeitoRestritoPorNome(item.name)?.id || "";
     if (itemId === id) nivel = Math.max(nivel, _nivelItem(item));
     else if (APTIDOES_EVOLUCAO_SEPARADA[itemId]?.base === id) {
       nivel = Math.max(nivel, APTIDOES_EVOLUCAO_SEPARADA[itemId].nivel);
@@ -6128,6 +6646,29 @@ export function nivelEfetivoAptidao(itens, id) {
 /** Possui a aptidão `id`? (identidade, com evolução separada valendo) */
 export function temAptidaoId(itens, id) {
   return nivelEfetivoAptidao(itens, id) > 0;
+}
+
+/**
+ * v3.12.0 (CON-20) — Possui talento/restrita por ID (um ou vários),
+ * com fallback legado só p/ item SEM id: nome resolve pelo catálogo
+ * (aptidão/efeito restrito) ou casa `nomeLegado` normalizado (ex.:
+ * "Shikigami no Mai" → shikigamiNoMaiNivel1/2, cujo nome de catálogo
+ * é mais longo). Item com id presente casa só pelo id — renomear não
+ * liga nem desliga. Substitui a busca por nome onde há id.
+ */
+export function temTalentoId(itens, ids, nomeLegado = null) {
+  const alvo = new Set([ids].flat().filter(Boolean));
+  if (!alvo.size) return false;
+  const legado = nomeLegado ? _normNomeEfeito(nomeLegado) : "";
+  return (itens ?? []).some((item) => {
+    if (item?.type !== "talento") return false;
+    const id = idAptidaoItem(item);
+    if (id) return alvo.has(id);
+    const resolvido = aptidaoPorNome(item.name)?.id
+      ?? efeitoRestritoPorNome(item.name)?.id ?? null;
+    return (resolvido && alvo.has(resolvido))
+      || (!!legado && _normNomeEfeito(item.name) === legado);
+  });
 }
 
 /**
@@ -6220,6 +6761,14 @@ export const ESCOLHAS_APTIDAO = {
     opcoes: PERICIAS.filter((p) => !p.somenteInvocacao).map((p) => _opcao(p.id, p.nome)) },
   resistenciaMaior: { tipo: "atributo", rotulo: "Atributo escolhido",
     opcoes: ATRIBUTOS.map((a) => _opcao(a.id, a.nome, [a.abrev ?? ""])) },
+  // v3.20.0 — Sensor Limitado é opção na compra (LB p. 83): a
+  // variante escolhida alimenta a fonte única de sentidos
+  // (sensores.mjs). Sem escolha (item legado) = Sensor normal.
+  sensor: { tipo: "sensorVariante", rotulo: "Variante do Sensor (LB p. 83)", opcoes: [
+    _opcao("normal", "Sensor (chakra)", ["sensor", "chakra", "normal"]),
+    _opcao("solo", "Sensor Limitado — Detecção pelo Solo", ["solo", "detecção pelo solo", "limitado solo"]),
+    _opcao("olfato", "Sensor Limitado — Olfato", ["olfato", "cheiro", "limitado olfato"])
+  ] },
   mangekyouSharingan: { tipo: "parMangekyou", rotulo: "Par de técnicas",
     opcoes: PARES_MANGEKYOU.map((p) => _opcao(p.id, p.nome)) },
   eienNoMangekyouSharingan: { tipo: "parMangekyou", rotulo: "Par de técnicas",
@@ -6266,7 +6815,11 @@ export function resolverEscolhaAptidao(item, { parMangekyou = "" } = {}) {
   // 2) Legado: texto em categoria / sufixo do nome (genéricas).
   const textos = [item.system?.categoriaLegada ?? item.system?.categoria ?? ""];
   const nomeBase = aptidaoPorId(aptidaoId)?.nome ?? "";
-  if (nomeBase && _normEscolhaValor(item.name).startsWith(_normEscolhaValor(nomeBase))) {
+  // v3.72.0 (Onda 63): idem — sufixo sem separador não resolve.
+  const _nomeNorm = _normEscolhaValor(item.name);
+  const _baseNorm = _normEscolhaValor(nomeBase);
+  if (nomeBase && _nomeNorm.startsWith(_baseNorm)
+    && /[\s:()\-–—]/.test(_nomeNorm[_baseNorm.length] ?? "")) {
     textos.push((item.name ?? "").slice(nomeBase.length).replace(/^[\s:()\-–—]+|[\s)]+$/g, ""));
   }
   for (const texto of textos) {
@@ -6409,6 +6962,12 @@ export function ferramentaPorNome(nome) {
   const n = (nome ?? "").trim().toLowerCase();
   if (!n) return null;
   return FERRAMENTAS_UTILITARIAS.find((f) => f.nome.toLowerCase() === n) ?? null;
+}
+
+/** v3.44.0 (Onda 35) — ferramenta do item: id manda; nome só legado. */
+export function ferramentaDoItem(item) {
+  const id = (item?.system?.ferramentaId ?? "").trim();
+  return id ? ferramentaPorId(id) : ferramentaPorNome(item?.name ?? "");
 }
 
 /**
@@ -7068,6 +7627,13 @@ export function dispositivoKugutsuPorNome(nome) {
   const n = (nome ?? "").trim().toLowerCase();
   if (!n) return null;
   return DISPOSITIVOS_KUGUTSU.find((d) => d.nome.toLowerCase() === n) ?? null;
+}
+
+/** v3.44.0 (Onda 35) — dispositivo do item: id manda; nome só legado. */
+export function dispositivoKugutsuDoItem(item) {
+  const id = (item?.system?.dispositivoId ?? "").trim();
+  return id ? dispositivoKugutsuPorId(id)
+    : dispositivoKugutsuPorNome(item?.name ?? "");
 }
 
 /**
@@ -7808,18 +8374,62 @@ export function ativacoesDaTabela(tabela, ctx = {}) {
  * @returns {{ps:boolean, pk:boolean, senjutsu:boolean, kujaku:boolean, jiongu:boolean, jionguNivel:number, sensor:boolean}}
  */
 export function recursosEspeciaisAutomaticos(itens = [], cla = "") {
-  const norm = (s) => (s ?? "").trim().toLowerCase();
-  const nomes = (itens ?? []).map((i) => norm(i.name));
-  const temNome = (...ns) => ns.some((n) => nomes.includes(norm(n)));
-  const temRecurso = (id) => (itens ?? []).some((i) => i.type === "hijutsu" && i.system?.recursoEspecial === id);
-  const jionguItem = (itens ?? []).find((i) => i.type === "hijutsu" && (i.system?.recursoEspecial === "jiongu" || norm(i.name) === "jiongu"));
+  // v3.49.0 (Onda 40): id manda; nome só legado/manual sem id
+  // (renomeado mantém, nome trocado com outro id não liga). `cla`
+  // aceita claId ou nome legado do catálogo.
+  const lista = itens ?? [];
+  const temRecurso = (id) => lista.some((i) => i.type === "hijutsu" && i.system?.recursoEspecial === id);
+  const temHijutsu = (id) => lista.some((i) => i.type === "hijutsu" && idHijutsuItem(i) === id);
+  const claId = claPorId(cla)?.id ?? claIdPorNome(cla) ?? "";
+  const jionguItem = lista.find((i) => i.type === "hijutsu"
+    && (i.system?.recursoEspecial === "jiongu" || idHijutsuItem(i) === "jiongu"));
+  const kujakuItem = lista.some((i) => {
+    const efeito = (i.system?.efeitoRestritoId ?? "").trim();
+    if (efeito) return efeito.startsWith("kujakuMyoho");
+    return !(i.system?.aptidaoId ?? "").trim() && !idHijutsuItem(i)
+      && (i.name ?? "").trim().toLowerCase() === "kujaku myoho";
+  });
   return {
-    ps: temNome("Suika"),
-    pk: temRecurso("pk") || temNome("Kamijutsu", "Shikigami no Mai"),
-    senjutsu: temRecurso("senjutsu") || temNome("Senjutsu") || (itens ?? []).some((i) => /^senjutsuNivel[123]$/.test(i.system?.aptidaoId ?? "")),
-    kujaku: norm(cla) === "hoshigakure" || temNome("Kujaku Myoho"),
+    ps: temTalentoId(lista, "suika", "Suika"),
+    pk: temRecurso("pk") || temHijutsu("kamijutsu")
+      || temTalentoId(lista, ["shikigamiNoMai", "shikigamiNoMaiNivel1", "shikigamiNoMaiNivel2"], "Shikigami no Mai"),
+    senjutsu: temRecurso("senjutsu") || temHijutsu("senjutsu")
+      || lista.some((i) => /^senjutsuNivel[123]$/.test(i.system?.aptidaoId ?? "")),
+    kujaku: claId === "hoshigakure" || kujakuItem,
     jiongu: !!jionguItem,
     jionguNivel: jionguItem?.system?.nivel ?? 0,
-    sensor: temNome("Sensor") || (itens ?? []).some((i) => i.system?.aptidaoId === "sensor")
+    sensor: temTalentoId(lista, "sensor", "Sensor")
   };
+}
+
+/** v3.21.0 (Onda 12) — Estado visual do selo da ficha, derivado da
+ * Vitalidade atual/máxima. Só apresentação: nenhum número de regra
+ * muda; o rótulo em texto acompanha a cor (nunca só cor). */
+export function estadoSeloFicha(atual, maximo) {
+  const a = Number(atual) || 0, m = Number(maximo) || 0;
+  if (m <= 0) return { id: "inteiro", rotulo: "Vitalidade cheia" };
+  if (a <= 0) return { id: "caido", rotulo: "Vitalidade zerada" };
+  const fracao = a / m;
+  if (fracao <= 0.25) return { id: "critico", rotulo: "Vitalidade crítica" };
+  if (fracao < 1) return { id: "ferido", rotulo: "Vitalidade reduzida" };
+  return { id: "inteiro", rotulo: "Vitalidade cheia" };
+}
+
+/** v3.21.0 (Onda 12) — Selo de resolução do chat: resultado em texto
+ * (símbolo é decorativo, aria-hidden), legível sem depender de cor. */
+export function seloResolucaoHtml({ vencedor } = {}) {
+  const acerto = vencedor === "ataque";
+  return `<p class="sns-selo-resolucao" role="status" data-resultado="${acerto ? "acerto" : "defesa"}">`
+    + `<span aria-hidden="true">${acerto ? "✓" : "✕"}</span> `
+    + `<strong>${acerto ? "Acerto" : "Defesa se sustenta"}</strong></p>`;
+}
+
+/** v3.21.0 (Onda 12) — todo do compêndio: lacuna do livro ("não
+ * consta") × nota de automação/mesa (regra existe, fluxo é manual).
+ * Só classifica o texto já catalogado; nada é inventado. */
+export function classificarTodo(texto) {
+  const t = String(texto ?? "").toLowerCase();
+  if (!t.trim()) return "nota";
+  return /não consta|nao consta|não traz|não descreve|não informa|não listad|não incluíd|não foi incluíd|sem linha de custo|apenas no|não neste volume|fora do escopo/.test(t)
+    ? "lacuna" : "nota";
 }
