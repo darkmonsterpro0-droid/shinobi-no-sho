@@ -74,6 +74,10 @@
   --sns-accent-text: #1a1405;
   --sns-danger: #e06c5a;
   --sns-focus: #ffd166;
+  /* v3.11.0 — foco duplo: contorno escuro + halo claro, visível
+   * sobre fundo claro e escuro (ficha/HUD/chat). */
+  --sns-foco-escuro: #111111;
+  --sns-foco-claro: #ffd166;
   --sns-font: "Signika", "Palatino Linotype", sans-serif;
   --sns-radius: 6px;
 }
@@ -4655,16 +4659,15 @@
     inset 0 -14px 10px -8px rgba(58, 31, 16, 0.55);
 }
 
-/* --- Faixa superior ilustrada (48px, compacta) ---
-   v2.45.0 — fundo em FOTO panorâmica gerada/aprovada pelo Ricardo
-   (sakura, nuvens douradas, emblema, montanha com rostos de pedra e
-   torre; centro azul-marinho livre p/ título), no lugar do desenho
-   SVG (faixa-topo.svg, rostos feios). Mesma altura (48px): Principal
-   sem rolar intacta. Sem position na raiz da janela (v2.44.3). */
+/* --- Selo vivo vetorial (v3.11.0, 48px): espiral/anéis/losangos
+   em SVG inline repetido sobre gradiente marinho→vinho — gerado,
+   sem foto (Ricardo proibiu a foto dos Hokages em projetos futuros
+   e repetir a abordagem). Mesma altura/layout: Principal sem
+   rolar intacta. Sem position na raiz da janela (v2.44.3). */
 .shinobi-no-sho.sheet .sheet-titulo {
   height: 48px;
   padding: 2px 10px;
-  background: url("../assets/design/faixa-cabecalho.webp") center / cover no-repeat #14203a;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cg fill='none' stroke='%23e8b64c' stroke-opacity='.5'%3E%3Ccircle cx='60' cy='24' r='17' stroke-width='1.4'/%3E%3Ccircle cx='60' cy='24' r='21' stroke-width='.8' stroke-dasharray='3 4'/%3E%3Cpath d='M60 24c0-2.4 3.6-2.4 3.6 0 0 3.6-4.8 4.8-7.2 2.4-3.6-3.6 0-9.6 6-9.6 7.2 0 10.8 7.2 7.2 13.2-3.6 7.2-14.4 8.4-20.4 2.4' stroke-width='2'/%3E%3Cpath d='M10 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M110 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M0 6h120M0 42h120' stroke-opacity='.28'/%3E%3C/g%3E%3C/svg%3E") center / 120px 48px repeat-x, linear-gradient(100deg, #101a33, #3d0f14 55%, #101a33);
   border-bottom: 2px solid #3a1f10;
   box-shadow: 0 3px 6px rgba(58, 31, 16, 0.5);
   align-items: center;
@@ -4817,11 +4820,11 @@
   filter: drop-shadow(0 1px 1px rgba(0, 0, 0, 0.6));
 }
 
-/* --- Seções: foto madeira vermelho-marrom, nuvens e losangos (v2.45.0) --- */
+/* --- Seções: mesmo selo vivo, escala menor sobre vinho (v3.11.0) --- */
 .shinobi-no-sho.sheet h2,
 .shinobi-no-sho.combat-hud h2 {
   position: relative;
-  background: url("../assets/design/faixa-secao.webp") center / cover no-repeat #4a1206;
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cg fill='none' stroke='%23e8b64c' stroke-opacity='.5'%3E%3Ccircle cx='60' cy='24' r='17' stroke-width='1.4'/%3E%3Ccircle cx='60' cy='24' r='21' stroke-width='.8' stroke-dasharray='3 4'/%3E%3Cpath d='M60 24c0-2.4 3.6-2.4 3.6 0 0 3.6-4.8 4.8-7.2 2.4-3.6-3.6 0-9.6 6-9.6 7.2 0 10.8 7.2 7.2 13.2-3.6 7.2-14.4 8.4-20.4 2.4' stroke-width='2'/%3E%3Cpath d='M10 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M110 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M0 6h120M0 42h120' stroke-opacity='.28'/%3E%3C/g%3E%3C/svg%3E") center / 96px 38px repeat-x, linear-gradient(100deg, #2a0d04, #5c1808 55%, #2a0d04);
   color: #f8ecd2;
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85), 0 0 6px rgba(0, 0, 0, 0.55);
   text-align: center;
@@ -4886,52 +4889,28 @@
   background: rgba(220, 192, 140, 0.5);
 }
 
-/* --- Ficha de item: faixa ilustrada no topo do cabeçalho --- */
+/* --- Ficha de item: selo vivo no topo do cabeçalho --- */
 .shinobi-no-sho.sheet.item .item-cabecalho {
   padding-top: 40px;
-  background:
-    url("../assets/design/faixa-cabecalho.webp") center / cover no-repeat,
-    linear-gradient(180deg, rgba(90, 58, 30, 0.16), transparent);
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cg fill='none' stroke='%23e8b64c' stroke-opacity='.5'%3E%3Ccircle cx='60' cy='24' r='17' stroke-width='1.4'/%3E%3Ccircle cx='60' cy='24' r='21' stroke-width='.8' stroke-dasharray='3 4'/%3E%3Cpath d='M60 24c0-2.4 3.6-2.4 3.6 0 0 3.6-4.8 4.8-7.2 2.4-3.6-3.6 0-9.6 6-9.6 7.2 0 10.8 7.2 7.2 13.2-3.6 7.2-14.4 8.4-20.4 2.4' stroke-width='2'/%3E%3Cpath d='M10 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M110 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M0 6h120M0 42h120' stroke-opacity='.28'/%3E%3C/g%3E%3C/svg%3E") center / 120px 48px repeat-x, linear-gradient(100deg, #101a33, #3d0f14 55%, #101a33);
   border-bottom: 3px double var(--perg-marrom-claro);
 }
 .shinobi-no-sho.sheet.item .window-content {
   background:
-    url("../assets/design/faixa-rodape.webp") center bottom / 100% 44px no-repeat,
     radial-gradient(ellipse 90% 60% at 18% 8%, rgba(160, 110, 50, 0.10), transparent 60%),
     var(--ficha-bg);
-  padding-bottom: 48px;
+  padding-bottom: 18px;
 }
 
-/* --- HUD no mesmo material: faixa no nome, rodapé ilustrado --- */
-.shinobi-no-sho.combat-hud .hud-nome {
-  margin: 0 0 6px;
-  padding: 12px 10px 10px;
-  background: url("../assets/design/faixa-cabecalho.webp") center / cover no-repeat #14203a;
-  color: #f8ecd2;
-  text-shadow: 0 2px 3px rgba(0, 0, 0, 0.8);
-  border: 1.5px solid #3a1f10;
-  border-bottom: 3px solid #d96c00;
-  border-radius: 4px;
-  text-transform: uppercase;
-}
-.shinobi-no-sho.combat-hud .window-content {
-  background:
-    url("../assets/design/faixa-rodape.webp") center bottom / 100% 40px no-repeat,
-    radial-gradient(ellipse 90% 60% at 18% 8%, rgba(160, 110, 50, 0.10), transparent 60%),
-    linear-gradient(90deg, rgba(140, 43, 22, 0.35), transparent 14px, transparent calc(100% - 14px), rgba(140, 43, 22, 0.35)),
-    var(--hud-bg);
-  padding-bottom: 44px;
-}
 
 /* --- v2.45.2 — ficha de aptidão enxuta (revisão do Ricardo) ---
- * Cabeçalho legível sobre a foto (nome/subtítulo creme com sombra e
- * véu escuro), chips de categoria/custo/nível, descrição em
- * destaque e rodapé em foto sem cobrir o texto. */
+ * Cabeçalho legível sobre o selo (nome/subtítulo creme com sombra e
+ * véu escuro), chips de categoria/custo/nível e descrição em
+ * destaque. */
 .shinobi-no-sho.sheet.item .item-cabecalho {
   background:
-    linear-gradient(90deg, rgba(10, 16, 34, 0.72), rgba(10, 16, 34, 0.38) 55%, rgba(10, 16, 34, 0.12)),
-    url("../assets/design/faixa-cabecalho.webp") center / cover no-repeat,
-    #14203a;
+    linear-gradient(90deg, rgba(10, 16, 34, 0.55), rgba(10, 16, 34, 0.2) 55%, transparent),
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='48' viewBox='0 0 120 48'%3E%3Cg fill='none' stroke='%23e8b64c' stroke-opacity='.5'%3E%3Ccircle cx='60' cy='24' r='17' stroke-width='1.4'/%3E%3Ccircle cx='60' cy='24' r='21' stroke-width='.8' stroke-dasharray='3 4'/%3E%3Cpath d='M60 24c0-2.4 3.6-2.4 3.6 0 0 3.6-4.8 4.8-7.2 2.4-3.6-3.6 0-9.6 6-9.6 7.2 0 10.8 7.2 7.2 13.2-3.6 7.2-14.4 8.4-20.4 2.4' stroke-width='2'/%3E%3Cpath d='M10 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M110 18l6 6-6 6-6-6Z'/%3E%3Cpath d='M0 6h120M0 42h120' stroke-opacity='.28'/%3E%3C/g%3E%3C/svg%3E") center / 120px 48px repeat-x, linear-gradient(100deg, #101a33, #3d0f14 55%, #101a33);
 }
 .shinobi-no-sho.sheet.item .item-nome,
 .shinobi-no-sho.sheet.item .item-nome input {
@@ -4946,7 +4925,7 @@
   text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
 .shinobi-no-sho.sheet.item .window-content {
-  padding-bottom: 64px;
+  padding-bottom: 18px;
 }
 .shinobi-no-sho.sheet.item .item-descricao-texto {
   font-size: 1.02rem;
@@ -5186,7 +5165,7 @@
    HUD): chip ativo #FFFFFF/#111111 18,88; chip inativo
    #111111/#FFFFFF 18,88; selo sem custo #404040/#FFFFFF 10,37 e
    #404040/#E8E1D1 7,96; condição ativa #FFFFFF/#111111 18,88;
-   título creme #F8ECD2 sobre foto faixa-secao com sombra (v2.45.0)
+   título creme #F8ECD2 sobre selo vivo vinho com sombra (v3.11.0)
    e ícone sobre disco creme #F8ECD2. Alvo >= 28px; 24px só no
    compacto (mínimo WCAG 2.5.8). Foco visível: regra geral do HUD.
    ========================================================================== */
@@ -5443,7 +5422,7 @@
 .shinobi-editar-poder .poder-efeito-vaga select { flex: 1 1 auto; min-width: 0; }
 
 /* v2.65.0 — HUD compacto da prévia aprovada, no design da ficha
-   (Pergaminho de Missão + faixa foto dos Hokages): bloco único,
+   (Pergaminho de Missão): bloco único,
    info à esquerda com a mesma altura da direita minimizada,
    busca + abas por tipo de ação à direita, painel expande só ao
    clicar. Sem position na raiz da janela (regra v2.44.3). */
@@ -5457,8 +5436,7 @@
 .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos {
   grid-column: 1; grid-row: 1 / -1; align-self: stretch;
   border-right: 2px solid #3a1f10; padding: 6px 8px; margin: 0;
-  background: linear-gradient(rgba(232,225,209,.94), rgba(232,225,209,.94)),
-    url("../assets/design/faixa-cabecalho.webp") center / cover no-repeat #14203a;
+  background: var(--hud-bg);
 }
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content > :not(.hud-recursos),
 .shinobi-no-sho.combat-hud.hud-layout-compacto .window-content > .hud-parte > section {
@@ -6310,6 +6288,7 @@
 .shinobi-no-sho.combat-hud.hud-fichario .window-content{
   display:flex!important;flex-direction:column;justify-content:flex-end;
   height:100%;min-height:0;padding:0!important;overflow:visible!important;
+  container-type:size;
   background:transparent!important;border:0!important;box-shadow:none!important;
   backdrop-filter:none!important;pointer-events:none;
   font-family:"Titillium Web",sans-serif}
@@ -6330,7 +6309,7 @@
    carta — sem foto de canto nem camada sobre camada. */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta{
   position:relative;z-index:1;align-self:center;width:min(700px,100%);
-  min-height:300px;max-height:346px;padding:18px 22px 20px;
+  min-height:min(300px,calc(100cqh - 92px));max-height:min(346px,calc(100cqh - 92px));padding:18px 22px 20px;
   display:flex;flex-direction:column;pointer-events:auto;box-sizing:border-box;
   border:3px solid #241708;border-radius:18px;
   background:linear-gradient(180deg,#f7e7c3,#eed9ae);
@@ -6345,8 +6324,11 @@
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo{
   position:relative;z-index:2;display:flex;flex-direction:column;gap:7px;
   flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
-  overscroll-behavior:contain;scrollbar-width:none}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo::-webkit-scrollbar{display:none}
+  overscroll-behavior:contain;scrollbar-width:thin;
+  scrollbar-color:transparent transparent;padding-bottom:16px;
+  mask-image:linear-gradient(180deg,#000 calc(100% - 16px),transparent)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo::-webkit-scrollbar{width:8px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo>*{flex:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-vazio{
   margin:26px 0 34px;text-align:center;font-weight:700;color:#3a2410}
@@ -6390,8 +6372,8 @@
   padding:0 16px 0 6px;font-size:17px;font-weight:900;white-space:nowrap}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero::before{content:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero strong{font-size:30px;line-height:1}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.vit strong{color:#1d8a1d}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.chakra strong{color:#1663c7}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.vit strong{color:#146314}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.chakra strong{color:#0f4c9c}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-icone-caixa{
   flex:none;width:40px;height:40px;border-radius:10px;object-fit:cover;background:#14141a}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-atributos{
@@ -6524,4 +6506,994 @@
   .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba{border:1px solid ButtonText}
   .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba.on{
     outline:3px solid Highlight;outline-offset:-3px}
+}
+
+/* ==========================================================================
+   v3.11.0 — Onda 2 design/a11y (local, sem publicar; sem mecânica nova).
+   Selo vivo no lugar da foto (regras acima, mesma altura); aqui só
+   acessibilidade/responsivo: foco duplo, forced-colors,
+   prefers-contrast, alvos >= 32px, HUD estreito sem zoom ilegível.
+   Identidade do fichário intacta (sem nuvens, placas Nome +/Nome −).
+   ========================================================================== */
+
+/* Foco duplo escuro+claro: contorno escuro vence no claro, halo
+   claro vence no escuro. Placa do fichário usa drop-shadow duplo
+   (clip-path cortaria outline/box-shadow). */
+.shinobi-no-sho.sheet .window-content :focus-visible,
+.shinobi-no-sho.combat-hud .window-content :focus-visible,
+.chat-message .sns-cartao-acao button:focus-visible,
+.chat-message [data-sns-defesa]:focus-visible,
+.chat-message [data-sns-defesa-aliado]:focus-visible,
+.chat-message [data-sns-rerolar-grau]:focus-visible,
+.chat-message [data-sns-rerolar-resistencia]:focus-visible,
+.chat-message [data-sns-aplicar-efeito-poder]:focus-visible,
+.chat-message [data-sns-aplicar-dano]:focus-visible,
+.chat-message [data-sns-desfazer-dano]:focus-visible,
+.chat-message [data-sns-desfazer-uso]:focus-visible {
+  outline: 3px solid var(--sns-foco-escuro);
+  outline-offset: 2px;
+  box-shadow: 0 0 0 5px var(--sns-foco-claro);
+}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible {
+  outline: none;
+  box-shadow: none;
+  filter: drop-shadow(0 0 2px var(--sns-foco-escuro))
+    drop-shadow(0 0 5px var(--sns-foco-claro));
+}
+/* Botões de chat do sistema: mesmo alvo mínimo dos demais. */
+.chat-message .sns-cartao-acao button,
+.chat-message [data-sns-defesa], .chat-message [data-sns-defesa-aliado],
+.chat-message [data-sns-rerolar-grau],
+.chat-message [data-sns-rerolar-resistencia],
+.chat-message [data-sns-aplicar-efeito-poder],
+.chat-message [data-sns-aplicar-dano],
+.chat-message [data-sns-desfazer-dano],
+.chat-message [data-sns-desfazer-uso] { min-height: 32px; }
+
+/* Alvos recolher/+-/Jogar-Editar >= 32px (sem crescer a faixa de
+   48px: Jogar/Editar 32 cabe; janela baixa da ficha não piora). */
+.shinobi-no-sho.sheet .window-content .secao-alternar,
+.shinobi-no-sho.combat-hud .window-content .hud-secao-alternar,
+.shinobi-no-sho.combat-hud .window-content .hud-grupo-alternar,
+.shinobi-no-sho.combat-hud .recurso-extra-chip button,
+.shinobi-no-sho.sheet .quantidade-rapida button,
+.shinobi-no-sho.combat-hud .sangrando-controle button {
+  min-width: 32px; min-height: 32px; width: 32px; height: 32px;
+}
+/* Especificidade: botão de linha de item era 64×26 (Editar/Rolar);
+   o +- da quantidade é alvo quadrado de 32px. */
+.shinobi-no-sho.sheet .item-list .item .quantidade-rapida button {
+  min-width: 32px; width: 32px; height: 32px; min-height: 32px; padding: 0;
+}
+.shinobi-no-sho.sheet .modo-alternar .modo-opcao { min-height: 32px; }
+/* Nome do item = botão real (teclado), sem cara de botão de caixa. */
+.shinobi-no-sho.sheet .window-content button.item-nome {
+  min-width: 0; min-height: 0; height: auto; flex: 0 1 auto;
+  padding: 2px 0; background: transparent; background-color: transparent;
+  border: 0; box-shadow: none; color: inherit; font: inherit;
+  font-weight: inherit; text-align: left; cursor: pointer;
+}
+
+/* Pista de rolagem da carta: scrollbar só no hover/focus-within
+   (fade da base acima indica que há mais conteúdo). */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:hover,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:focus-within {
+  scrollbar-color: #a31f14 transparent;
+}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:hover::-webkit-scrollbar-thumb,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:focus-within::-webkit-scrollbar-thumb {
+  background: #a31f14;
+}
+
+/* HUD estreito: sem zoom que encolhe a fonte — fichário ocupa a
+   largura real e as 7 placas refluem 4+3, nome inteiro. */
+@container (max-width: 760px) {
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario {
+    width: 100%; zoom: 1;
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta {
+    width: min(700px, 100%); padding: 14px 14px 16px;
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario::before {
+    left: 4px; width: 44px; height: 96px; bottom: -14px;
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas {
+    height: auto; flex-wrap: wrap; row-gap: 6px;
+    padding: 8px 36px 8px 52px;
+    background-size: 106.286px 100%;
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba {
+    flex: 1 1 calc(25% - 5px); height: 42px;
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-atributos {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Contraste reforçado a pedido do sistema operacional. */
+@media (prefers-contrast: more) {
+  .shinobi-no-sho.sheet, .shinobi-no-sho.combat-hud {
+    --ficha-mudo: #1a1a1a; --hud-mudo: #1a1a1a;
+  }
+  .shinobi-no-sho.sheet .window-content :focus-visible,
+  .shinobi-no-sho.combat-hud .window-content :focus-visible,
+  .chat-message .sns-cartao-acao button:focus-visible {
+    outline-width: 4px;
+  }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.vit strong { color: #0d4d0d; }
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.chakra strong { color: #083a75; }
+  .shinobi-no-sho.sheet .sheet-titulo-nome,
+  .shinobi-no-sho.sheet h2 { text-shadow: none; }
+}
+
+/* Cores forçadas (Windows HC): estrutura por borda/Highlight,
+   sem depender de fundo/foto/gradiente. */
+@media (forced-colors: active) {
+  .shinobi-no-sho.sheet .window-content button,
+  .shinobi-no-sho.sheet .sheet-tabs button,
+  .shinobi-no-sho.combat-hud .window-content button,
+  .chat-message .sns-cartao-acao button,
+  .chat-message [data-sns-defesa], .chat-message [data-sns-defesa-aliado] {
+    border: 1px solid ButtonText;
+  }
+  .shinobi-no-sho.sheet .sheet-titulo,
+  .shinobi-no-sho.sheet h2, .shinobi-no-sho.combat-hud h2 {
+    background: Canvas; color: CanvasText; border: 1px solid ButtonText;
+  }
+  .shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"],
+  .shinobi-no-sho.sheet .modo-alternar .modo-opcao.ativa,
+  .shinobi-no-sho.combat-hud [aria-pressed="true"],
+  .shinobi-no-sho.combat-hud [aria-expanded="true"].hud-fichario-aba {
+    outline: 3px solid Highlight; outline-offset: -3px;
+  }
+  .chat-message .sns-cartao-acao { border-left: 3px solid ButtonText; }
+  .shinobi-no-sho.sheet .window-content :focus-visible,
+  .shinobi-no-sho.combat-hud .window-content :focus-visible,
+  .chat-message .sns-cartao-acao button:focus-visible {
+    outline: 3px solid Highlight; box-shadow: none;
+  }
+}
+
+/* v3.17.0 — Leitura do jogador (client): fonte/densidade/contraste/
+ * movimento. Padrão de contraste/movimento = SO (media queries);
+ * escolha explícita sobrescreve. Sem tema/abas de HUD. */
+html[data-sns-fonte="112"] .shinobi-no-sho { font-size: 15.68px; }
+html[data-sns-fonte="125"] .shinobi-no-sho { font-size: 17.5px; }
+html[data-sns-densidade="compacta"] .shinobi-no-sho.sheet .tab { padding: 4px 8px; }
+html[data-sns-densidade="confortavel"] .shinobi-no-sho.sheet .tab { padding: 16px 20px; line-height: 1.6; }
+html[data-sns-contraste="alto"] .shinobi-no-sho.sheet {
+  --ficha-bg: #ffffff; --ficha-linha: #e8e8e8; --ficha-linha-clara: #f4f4f4;
+  --ficha-texto: #000000; --ficha-mudo: #1a1a1a; --ficha-foco: #003a75;
+}
+@media (prefers-contrast: more) {
+  html[data-sns-contraste="sistema"] .shinobi-no-sho.sheet {
+    --ficha-bg: #ffffff; --ficha-linha: #e8e8e8; --ficha-linha-clara: #f4f4f4;
+    --ficha-texto: #000000; --ficha-mudo: #1a1a1a; --ficha-foco: #003a75;
+  }
+}
+html[data-sns-movimento="reduzido"] .shinobi-no-sho *,
+html[data-sns-movimento="reduzido"] .shinobi-no-sho *::before,
+html[data-sns-movimento="reduzido"] .shinobi-no-sho *::after {
+  animation: none !important; transition: none !important;
+}
+@media (prefers-reduced-motion: reduce) {
+  html[data-sns-movimento="sistema"] .shinobi-no-sho *,
+  html[data-sns-movimento="sistema"] .shinobi-no-sho *::before,
+  html[data-sns-movimento="sistema"] .shinobi-no-sho *::after {
+    animation: none !important; transition: none !important;
+  }
+}
+/* v3.17.0 — conferência/PdM/picker (apresentação). */
+.shinobi-no-sho.sheet .conferencia-criacao,
+.shinobi-no-sho.sheet .pdm-ajustes { margin: 6px 0; padding: 6px 10px; }
+.shinobi-no-sho.sheet .selo-estudante { margin: 2px 0; }
+.picker-compendio .picker-lista { max-height: 50vh; overflow: auto; display: grid; gap: 2px; }
+.picker-compendio .picker-linha[hidden] { display: none; }
+
+/* v3.21.0 (Onda 12) — Ficha dinâmica sem foto e sem repetir o
+ * pergaminho: o selo de NC muda de estado com a Vitalidade (anel +
+ * rótulo em texto, nunca só cor), microinterações curtas só para
+ * quem não pediu movimento reduzido, container query do cabeçalho e
+ * densidade (setting existente) alcançando cabeçalho/chips. */
+.shinobi-no-sho.sheet .selo-estado {
+  margin: 2px 0; font-size: 0.82em; font-weight: 700;
+  letter-spacing: 0.04em; text-transform: uppercase;
+}
+.shinobi-no-sho.sheet .carimbo-nc { border-radius: 50%; }
+.shinobi-no-sho.sheet [data-estado-selo="inteiro"].carimbo-nc {
+  box-shadow: 0 0 0 2px #146314;
+}
+.shinobi-no-sho.sheet [data-estado-selo="ferido"].carimbo-nc {
+  box-shadow: 0 0 0 2px #8a5a00;
+}
+.shinobi-no-sho.sheet [data-estado-selo="critico"].carimbo-nc,
+.shinobi-no-sho.sheet [data-estado-selo="caido"].carimbo-nc {
+  box-shadow: 0 0 0 3px #7a1212;
+}
+.shinobi-no-sho.sheet .selo-estado[data-estado-selo="critico"],
+.shinobi-no-sho.sheet .selo-estado[data-estado-selo="caido"] { color: #7a1212; }
+@media (prefers-reduced-motion: no-preference) {
+  .shinobi-no-sho.sheet .window-content button,
+  .shinobi-no-sho.sheet .sheet-tabs button,
+  .shinobi-no-sho.sheet .carimbo-nc {
+    transition: background-color 120ms ease, box-shadow 200ms ease,
+      transform 120ms ease;
+  }
+  .shinobi-no-sho.sheet .window-content button:active { transform: translateY(1px); }
+  .shinobi-no-sho.sheet [data-estado-selo="critico"].carimbo-nc {
+    animation: sns-selo-pulso 1.6s ease-in-out infinite;
+  }
+  @keyframes sns-selo-pulso {
+    50% { box-shadow: 0 0 0 5px rgba(122, 18, 18, 0.35); }
+  }
+}
+@container (max-width: 640px) {
+  .shinobi-no-sho.sheet .sheet-header { flex-wrap: wrap; }
+  .shinobi-no-sho.sheet .header-nome { min-width: 0; flex: 1 1 100%; }
+  .shinobi-no-sho.sheet .carimbo-nc { transform: scale(0.85); transform-origin: top right; }
+  .shinobi-no-sho.sheet .identidade { grid-template-columns: 1fr 1fr; }
+}
+html[data-sns-densidade="compacta"] .shinobi-no-sho.sheet .sheet-header { padding: 4px 8px; gap: 6px; }
+html[data-sns-densidade="compacta"] .shinobi-no-sho.sheet .poder-selo { padding: 1px 6px; }
+html[data-sns-densidade="confortavel"] .shinobi-no-sho.sheet .sheet-header { padding: 14px 18px; gap: 14px; }
+html[data-sns-densidade="confortavel"] .shinobi-no-sho.sheet .poder-selo { padding: 5px 12px; }
+
+/* v3.21.0 (Onda 12) — Selo de resolução no chat: texto manda,
+ * símbolo decorativo; borda + rótulo distinguem sem cor. */
+.chat-message .sns-selo-resolucao {
+  display: inline-block; margin: 2px 0 4px; padding: 2px 10px;
+  border: 2px solid currentColor; border-radius: 999px;
+  font-size: 0.9em; letter-spacing: 0.03em;
+}
+.chat-message .sns-selo-resolucao[data-resultado="acerto"] { color: #146314; }
+.chat-message .sns-selo-resolucao[data-resultado="defesa"] { color: #7a1212; }
+.shinobi-no-sho.sheet .descricao-nao-consta { font-style: italic; }
+@media (forced-colors: active) {
+  .chat-message .sns-selo-resolucao { border: 2px solid ButtonText; color: CanvasText; }
+  .shinobi-no-sho.sheet [data-estado-selo].carimbo-nc {
+    box-shadow: none; outline: 2px solid ButtonText; outline-offset: 2px;
+  }
+  .shinobi-no-sho.sheet [data-estado-selo="critico"].carimbo-nc,
+  .shinobi-no-sho.sheet [data-estado-selo="caido"].carimbo-nc {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* v3.23.0 (Onda 14) — Design dinâmico sem foto e sem repetir o
+ * pergaminho/selo: os settings de leitura existentes (fonte/
+ * densidade, client) passam a alcançar HUD e chat; estado muda
+ * com transição curta (aria-pressed/expanded, carta aberta) só
+ * sem movimento reduzido; chat vira container (botões empilham
+ * estreito); foco dentro da carta/seção acende a borda, sem
+ * depender só de cor. Fichário intacto (placas Nome +/Nome −). */
+html[data-sns-fonte="112"] .chat-message .sns-cartao-acao,
+html[data-sns-fonte="112"] .chat-message .sns-selo-resolucao { font-size: 1.12em; }
+html[data-sns-fonte="125"] .chat-message .sns-cartao-acao,
+html[data-sns-fonte="125"] .chat-message .sns-selo-resolucao { font-size: 1.25em; }
+html[data-sns-densidade="compacta"] .shinobi-no-sho.combat-hud .hud-carta { padding: 8px 10px 10px; }
+html[data-sns-densidade="compacta"] .shinobi-no-sho.combat-hud .window-content button { padding: 2px 6px; }
+html[data-sns-densidade="compacta"] .chat-message .sns-cartao-acao button { padding: 2px 6px; }
+html[data-sns-densidade="confortavel"] .shinobi-no-sho.combat-hud .hud-carta { padding: 18px 20px 22px; line-height: 1.6; }
+html[data-sns-densidade="confortavel"] .chat-message .sns-cartao-acao { line-height: 1.6; }
+html[data-sns-densidade="confortavel"] .chat-message .sns-cartao-acao button { padding: 8px 14px; }
+.chat-message .sns-cartao-acao { container-type: inline-size; }
+@container (max-width: 340px) {
+  .chat-message .sns-cartao-acao button { display: block; width: 100%; margin: 4px 0; }
+  .chat-message .sns-selo-resolucao { display: block; text-align: center; }
+}
+.shinobi-no-sho.combat-hud .window-content [aria-pressed="true"],
+.shinobi-no-sho.combat-hud .window-content [aria-expanded="true"],
+.shinobi-no-sho.sheet .window-content [aria-selected="true"] {
+  transition: background-color 140ms ease, box-shadow 140ms ease, outline-color 140ms ease;
+}
+.shinobi-no-sho.combat-hud .hud-carta:focus-within,
+.shinobi-no-sho.sheet .window-content section:focus-within {
+  outline: 2px solid var(--sns-foco-escuro); outline-offset: -2px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .shinobi-no-sho.combat-hud .hud-carta { animation: sns-carta-entra 160ms ease-out; }
+  .chat-message .sns-selo-resolucao { transition: background-color 140ms ease, color 140ms ease; }
+  @keyframes sns-carta-entra {
+    from { opacity: 0.4; transform: translateY(4px); }
+    to { opacity: 1; transform: none; }
+  }
+}
+html[data-sns-movimento="reduzido"] .shinobi-no-sho.combat-hud .hud-carta { animation: none !important; }
+@media (forced-colors: active) {
+  .shinobi-no-sho.combat-hud .hud-carta:focus-within,
+  .shinobi-no-sho.sheet .window-content section:focus-within {
+    outline: 3px solid Highlight; outline-offset: -3px;
+  }
+}
+
+/* v3.24.0 (Onda 15) — Chips passivos do HUD focáveis por teclado
+ * (não só title, igual condições/oportunos da Onda 13) e ficha
+ * estreita sem corte: linha de item quebra em vez de espremer o
+ * nome; chip nunca passa da carta. Sem foto nova, fichário intacto. */
+.shinobi-no-sho.combat-hud .hud-chip-info[tabindex]:focus-visible {
+  outline: 3px solid var(--sns-foco-escuro); outline-offset: 2px;
+}
+.shinobi-no-sho.combat-hud .hud-chips { flex-wrap: wrap; }
+.shinobi-no-sho.combat-hud .hud-chip-info {
+  max-width: 100%; overflow-wrap: anywhere;
+}
+@container (max-width: 420px) {
+  .shinobi-no-sho.sheet .lista-linha { flex-wrap: wrap; }
+  .shinobi-no-sho.sheet .lista-linha .item-nome {
+    min-width: 0; overflow-wrap: anywhere;
+  }
+}
+@media (forced-colors: active) {
+  .shinobi-no-sho.combat-hud .hud-chip-info[tabindex]:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+
+/* v3.25.0 (Onda 16) — Alvo de toque mínimo nos botões do HUD/ficha
+ * (32px, sem mudar o fichário) e HUD estreito: botão quebra o
+ * rótulo em vez de cortar nome longo. Sem foto nova. */
+.shinobi-no-sho.combat-hud .window-content button,
+.shinobi-no-sho.sheet .window-content button { min-height: 32px; }
+@container (max-width: 420px) {
+  .shinobi-no-sho.combat-hud .window-content button {
+    white-space: normal; overflow-wrap: anywhere; text-align: left;
+  }
+}
+
+/* v3.26.0 (Onda 17) — Marionetes no HUD estreito: linha do
+ * dispositivo quebra sem cortar nome nem empurrar o botão p/ fora;
+ * nome longo quebra dentro da carta. Fichário intacto, sem foto. */
+.shinobi-no-sho.combat-hud .hud-kugutsu .item-list li {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  min-width: 0; overflow-wrap: anywhere;
+}
+.shinobi-no-sho.combat-hud .hud-kugutsu .item > strong {
+  overflow-wrap: anywhere;
+}
+
+/* v3.27.0 (Onda 18) — Linha de modo no HUD estreito: nome longo
+ * quebra e o botão ativar/desativar desce sem cortar nem sair da
+ * carta. Fichário intacto, sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-modo-linha {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 4px 8px;
+  min-width: 0; overflow-wrap: anywhere;
+}
+.shinobi-no-sho.combat-hud .hud-modo-linha .item-nome {
+  min-width: 0; overflow-wrap: anywhere;
+}
+
+/* v3.28.0 (Onda 19) — linha de arma de fogo/névoa quebra sem cortar
+   o nome no HUD estreito (botões repetidos já nomeiam arma/região
+   no aria-label). Fichário intacto, sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-armas-fogo .item,
+.shinobi-no-sho.combat-hud .hud-nevoa .item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+}
+.shinobi-no-sho.combat-hud .hud-armas-fogo .item-nome,
+.shinobi-no-sho.combat-hud .hud-nevoa .item-nome {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.29.0 (Onda 20) — manobras especiais/jinchuuriki no HUD estreito:
+   botões quebram de linha sem cortar nome; veto no aria-label.
+   Fichário intacto, sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-manobras-especiais,
+.shinobi-no-sho.combat-hud .hud-jinchuuriki .item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+}
+.shinobi-no-sho.combat-hud .hud-manobras-especiais button,
+.shinobi-no-sho.combat-hud .hud-jinchuuriki .item button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.30.0 (Onda 21) — bijuu/samurai/kuchiyose no HUD estreito:
+   linhas quebram sem cortar nome; veto no aria-label.
+   Fichário intacto, sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-bijuu .item,
+.shinobi-no-sho.combat-hud .hud-samurai .item,
+.shinobi-no-sho.combat-hud .hud-kuchiyose .item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+}
+.shinobi-no-sho.combat-hud .hud-bijuu .item button,
+.shinobi-no-sho.combat-hud .hud-samurai .item button,
+.shinobi-no-sho.combat-hud .hud-kuchiyose .item button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.31.0 (Onda 22) — poderes/ferramentas/kugutsu/armas-fogo/
+   rolagens no HUD estreito: linhas quebram sem cortar nome;
+   veto no aria-label. Fichário intacto, sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-jutsus .item,
+.shinobi-no-sho.combat-hud .hud-ferramentas .item,
+.shinobi-no-sho.combat-hud .hud-kugutsu .item,
+.shinobi-no-sho.combat-hud .hud-armas-fogo .item,
+.shinobi-no-sho.combat-hud .hud-rolagens .item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+}
+.shinobi-no-sho.combat-hud .hud-jutsus .item button,
+.shinobi-no-sho.combat-hud .hud-ferramentas .item button,
+.shinobi-no-sho.combat-hud .hud-kugutsu .item button,
+.shinobi-no-sho.combat-hud .hud-armas-fogo .item button,
+.shinobi-no-sho.combat-hud .hud-rolagens .item button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.32.0 (Onda 23) — acoes/recursos/aptidoes/modos/poderes no HUD
+   estreito: linhas quebram sem cortar nome; title no aria-label.
+   Fichário intacto, sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-acoes .hud-basicas,
+.shinobi-no-sho.combat-hud .hud-recursos .item,
+.shinobi-no-sho.combat-hud .hud-aptidoes .item,
+.shinobi-no-sho.combat-hud .hud-modos .item {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem 0.5rem;
+  min-width: 0;
+}
+.shinobi-no-sho.combat-hud .hud-acoes button,
+.shinobi-no-sho.combat-hud .hud-recursos button,
+.shinobi-no-sho.combat-hud .hud-aptidoes button,
+.shinobi-no-sho.combat-hud .hud-modos button {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.33.0 (Onda 24) — aptidoes/modos/poderes no HUD estreito:
+   nome quebra sem cortar; title no aria-label. Fichário intacto,
+   sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-aptidoes .hud-chip-info,
+.shinobi-no-sho.combat-hud .hud-modos .item-nome,
+.shinobi-no-sho.combat-hud .hud-jutsus .item-nome {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.34.0 (Onda 25) — chip pós-acerto do HUD e sentidos da ficha:
+   nome quebra sem cortar no estreito; title no aria-label.
+   Fichário intacto, sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-aptidoes .hud-meta .hud-chip-info,
+.shinobi-no-sho [data-secao="sentidos"] button,
+.shinobi-no-sho [data-secao="sentidos"] span {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.35.0 (Onda 26) — chips de combate do cabeçalho: quebram de
+   linha e o nome não corta no estreito; title no aria-label.
+   Fichário intacto, sem foto nova. */
+.shinobi-no-sho .combate-resumo {
+  flex-wrap: wrap;
+}
+.shinobi-no-sho .combate-resumo .combate-chip {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.36.0 (Onda 27) — habilidades de combate da ficha: linha
+   quebra e o nome não corta no estreito; title no aria-label.
+   Fichário intacto, sem foto nova. */
+.shinobi-no-sho .habilidade-list .habilidade {
+  flex-wrap: wrap;
+}
+.shinobi-no-sho .habilidade-list .habilidade .botao-rolar {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.37.0 (Onda 28) — sentido passivo da ficha: focável p/ o
+   title/aria-label ser anunciado; linha quebra sem cortar no
+   estreito. Fichário intacto, sem foto nova. */
+.shinobi-no-sho [data-secao="sentidos"] p {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.25rem;
+}
+.shinobi-no-sho [data-secao="sentidos"] .sentido-passivo {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.38.0 (Onda 29) — carimbo NC da ficha: focável p/ o
+   aria-label ser anunciado; cabeçalho quebra sem cortar no
+   estreito. Fichário intacto, sem foto nova. */
+.shinobi-no-sho .header-nome {
+  display: flex;
+  flex-wrap: wrap;
+}
+.shinobi-no-sho .carimbo-nc {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.39.0 (Onda 30) — nome de modo no HUD: focável p/ o
+   aria-label (benefícios) ser anunciado; quebra sem cortar no
+   estreito. Fichário intacto, sem foto nova. */
+.shinobi-no-sho .hud-modos .item-nome {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.40.0 (Onda 31) — VIT/CHAKRA da carta Personagem: focáveis p/
+   o aria-label ser anunciado; quebram sem cortar no estreito.
+   Fichário intacto, sem foto nova. */
+.shinobi-no-sho .hud-recursos-numeros {
+  display: flex;
+  flex-wrap: wrap;
+}
+.shinobi-no-sho .hud-recurso-numero {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.41.0 (Onda 32) — ABS da carta Personagem: focável p/ o
+   aria-label ser anunciado (VIT/CHAKRA na Onda 31); quebra sem
+   cortar no estreito. Fichário intacto, sem foto nova. */
+.shinobi-no-sho .hud-recurso-numero.abs {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.42.0 (Onda 33) — Deslocamento da carta Personagem: focável
+   p/ o aria-label ser anunciado; quebra sem cortar no estreito.
+   Fichário intacto, sem foto nova. */
+.shinobi-no-sho .hud-chip-info.hud-deslocamento {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.43.0 (Onda 34) — Oportunos da carta Personagem: focável p/
+   o aria-label ser anunciado; quebra sem cortar no estreito.
+   Fichário intacto, sem foto nova. */
+.shinobi-no-sho .hud-chip-info.hud-oportunos {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+
+/* v3.44.0 (Onda 35) — recurso extra da carta Personagem: nome
+   longo quebra sem cortar no estreito. Fichário intacto, sem
+   foto nova. */
+.shinobi-no-sho .recurso-extra-chip {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* v3.45.0 (Onda 36) — titulo da carta do fichario: nome longo
+   quebra sem cortar no estreito. Fichario intacto, sem foto nova. */
+.shinobi-no-sho .hud-carta-titulo {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* v3.46.0 (Onda 37) — nome do personagem no HUD: nome longo quebra
+   sem cortar no estreito. Fichario intacto, sem foto nova. */
+.shinobi-no-sho .hud-nome {
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* v3.47.0 (Onda 38) — chips de combate da ficha: nome/valor longos
+   quebram sem cortar no estreito. Fichario intacto, sem foto nova. */
+.shinobi-no-sho .combate-chip {
+  flex-wrap: wrap;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* v3.48.0 (Onda 39) — nome do personagem no HUD: a regra antiga
+   (nowrap + ellipsis) anulava a quebra da Onda 37; agora quebra
+   sem cortar no estreito. Fichário intacto, sem foto nova. */
+.shinobi-no-sho .hud-nome {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* v3.49.0 (Onda 40) — summary de contexto/origem do poder no HUD:
+   nome longo quebra sem cortar no estreito (nowrap+ellipsis da
+   regra antiga cortava). Fichário intacto, sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-poder-origem>summary,
+.shinobi-no-sho.combat-hud .hud-contexto-poder>summary {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.50.0 (Onda 41) — nome do modo no HUD: nome longo quebra sem
+   cortar no estreito (nowrap+ellipsis cortava). Fichário intacto,
+   sem foto nova. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-modo-linha>.item-nome {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+}
+
+/* v3.51.0 (Onda 42) — botão de manobra especial no HUD: nome longo
+   quebra sem cortar no estreito (nowrap+ellipsis cortava).
+   Fichário intacto, sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-manobras-especiais button {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.52.0 (Onda 43) — chip-info do HUD: texto longo quebra sem
+   cortar no estreito (nowrap+ellipsis cortava). Fichário intacto,
+   sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-status-info .hud-chip-info {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.53.0 (Onda 44) — sub-abas de modos/equipamentos e divisões de
+   ação do HUD: nome longo quebra sem cortar no estreito
+   (nowrap+ellipsis+altura fixa cortava). Fichário intacto (abas
+   Nome +/Nome − não são estas), sem foto nova. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas-modos>button,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-divisoes-acao>button,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-subabas-equipamentos>button {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.54.0 (Onda 45) — subtítulo do cabeçalho (clã·patente·vila) e
+   nome do recurso da ficha: texto longo quebra sem cortar no
+   estreito (nowrap+ellipsis cortava). Fichário intacto (abas
+   Nome +/Nome − não são estas), sem foto nova. */
+.shinobi-no-sho.sheet .header-subtitulo,
+.shinobi-no-sho.sheet .recurso-nome {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.55.0 (Onda 46) — sub-abas genéricas e subtítulo do HUD: texto
+   longo quebra sem cortar no estreito (nowrap+ellipsis+altura fixa
+   cortava). Fichário intacto (abas Nome +/Nome − não são estas;
+   especificidade do fichário mantém o subtítulo dele), sem foto. */
+.shinobi-no-sho.combat-hud .hud-subabas>button,
+.shinobi-no-sho.combat-hud .hud-subtitulo {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.56.0 (Onda 47) — abas da ficha: nome longo quebra sem cortar
+   no estreito (nowrap+ellipsis cortava). Fichário do HUD intacto
+   (abas Nome +/Nome − não são estas), sem foto nova. */
+.shinobi-no-sho.sheet .sheet-tabs button {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.57.0 (Onda 48) — nome do personagem e recurso do HUD: texto
+   longo quebra sem cortar no estreito (nowrap+ellipsis cortava).
+   Abas do fichário intactas (Nome +/Nome − não são estas), sem foto. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario .hud-nome,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.58.0 (Onda 49) — chip de atributo e nome de item do painel do
+   HUD: texto longo quebra sem cortar no estreito (nowrap+ellipsis
+   cortava). Abas do fichário intactas (Nome +/Nome − não são
+   estas), sem foto nova. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-atributo-chip,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .item-nome {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.59.0 (Onda 50) — chip de info do painel e custo do HUD:
+   texto longo quebra sem cortar no estreito (nowrap+ellipsis/
+   flex:none cortava). Abas do fichário intactas (Nome +/Nome −
+   não são estas), sem foto nova. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-chip-info,
+.shinobi-no-sho.combat-hud .hud-custo {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.60.0 (Onda 51) — caixa Equipada da lista de equipamentos e
+   interruptor de imagem da ficha: texto longo quebra sem cortar no
+   estreito (nowrap cortava). Abas do fichário intactas (Nome +/Nome
+   − não são estas), sem foto nova. */
+.shinobi-no-sho.sheet .item-list .equipar,
+.shinobi-no-sho.sheet .window-content .imagens-ator .interruptor-opcao {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.61.0 (Onda 52) — chip de combate e estado social da ficha:
+   texto longo quebra sem cortar no estreito (nowrap cortava).
+   Abas do fichário intactas (Nome +/Nome − não são estas), sem foto. */
+.shinobi-no-sho.sheet .combate-chip,
+.shinobi-no-sho.sheet .principal .social .ficha-estado {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.62.0 (Onda 53) — contagem da busca e máximo do recurso da
+   ficha: texto longo quebra sem cortar no estreito (nowrap/altura
+   fixa cortava). Abas do fichário intactas (Nome +/Nome − não são
+   estas), sem foto nova. */
+.shinobi-no-sho.sheet .lista-busca-contagem,
+.shinobi-no-sho.sheet .recurso-maximo {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.63.0 (Onda 54) — nome do recurso e subtítulo do cabeçalho da
+   ficha: texto longo quebra sem cortar no estreito (nowrap+
+   ellipsis cortava). Abas do fichário intactas (Nome +/Nome − não
+   são estas), sem foto nova. */
+.shinobi-no-sho.sheet .recurso-nome,
+.shinobi-no-sho.sheet .header-subtitulo {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.64.0 (Onda 55) — rótulo Nível usado e número de recurso do
+   HUD compacto: texto longo quebra sem cortar no estreito (nowrap+
+   ellipsis cortava). Abas do fichário intactas (Nome +/Nome − não
+   são estas), sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-nivel-usado label,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recursos-numeros .hud-recurso-numero {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.65.0 (Onda 56) — dt da prévia do HUD e rótulo de modificador
+   do chat: texto longo quebra sem cortar no estreito (nowrap
+   cortava). Abas do fichário intactas (Nome +/Nome − não são
+   estas), sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-previa-linhas dt,
+.chat-message .sns-modificador-rotulo {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.66.0 (Onda 57) — nome do HUD e summary de contexto do poder:
+   texto longo quebra sem cortar no estreito (nowrap+ellipsis
+   cortava). Abas do fichário intactas (Nome +/Nome − não são
+   estas), sem foto nova. */
+.shinobi-no-sho.combat-hud .hud-nome,
+.shinobi-no-sho.combat-hud .hud-contexto-poder>summary {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.67.0 (Onda 58) — custo e chip de atributo do HUD: texto
+   longo quebra sem cortar no estreito (nowrap+ellipsis cortava).
+   Abas do fichário intactas (Nome +/Nome − não são estas), sem
+   foto nova. */
+.shinobi-no-sho.combat-hud .hud-custo,
+.shinobi-no-sho.combat-hud .window-content .hud-atributo-chip {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.68.0 (Onda 59) — subtítulo e número de recurso do HUD: texto
+   longo quebra sem cortar no estreito (nowrap+ellipsis cortava).
+   Abas do fichário intactas (Nome +/Nome − não são estas), sem
+   foto nova. */
+.shinobi-no-sho.combat-hud .hud-subtitulo,
+.shinobi-no-sho.combat-hud .window-content .hud-recurso-numero {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.69.0 (Onda 60) — nome de item e chip de info do HUD
+   compacto: texto longo quebra sem cortar no estreito
+   (nowrap+ellipsis cortava). Abas do fichário intactas
+   (Nome +/Nome − não são estas), sem foto nova. */
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .item-nome,
+.shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-chip-info {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.70.0 (Onda 61) — subtítulo e nome da carta do fichário: as
+   regras do fichário venciam os overrides genéricos por
+   especificidade e cortavam texto longo no estreito
+   (nowrap+ellipsis). Abas do fichário intactas (Nome +/Nome −
+   não são estas), sem foto nova. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subtitulo,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-nome {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.71.0 (Onda 62) — summary de origem/contexto do poder no HUD:
+   texto longo quebra sem cortar no estreito (nowrap+ellipsis
+   cortava). Abas do fichário intactas (Nome +/Nome − não são
+   estas), sem foto nova. */
+.shinobi-no-sho.combat-hud .window-content .hud-poder-origem>summary,
+.shinobi-no-sho.combat-hud .window-content .hud-contexto-poder>summary {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.72.0 (Onda 63) — marca de aptidão e rótulo mini de perícia
+   da ficha: texto longo quebra sem cortar no estreito (nowrap
+   cortava). Abas do fichário intactas (Nome +/Nome − não são
+   estas), sem foto nova. */
+.shinobi-no-sho.sheet .principal .marca-aptidao,
+.shinobi-no-sho.sheet .pericia-list .mini {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.73.0 (Onda 64) — estado social da ficha e rótulo de
+   modificador do chat: texto longo quebra sem cortar no
+   estreito (nowrap cortava). Abas do fichário intactas
+   (Nome +/Nome − não são estas), sem foto nova. */
+.shinobi-no-sho.sheet .principal .social .ficha-estado,
+.chat-message .sns-modificador-rotulo {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.74.0 (Onda 65) — mini da ficha principal: texto longo
+   quebra sem cortar no estreito (nowrap/altura fixa cortava).
+   Abas do fichário intactas (Nome +/Nome − não são estas),
+   sem foto nova. */
+.shinobi-no-sho.sheet .principal .mini,
+.shinobi-no-sho.sheet .principal .mini-rotulo {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.75.0 (Onda 66) — mini da lista de habilidades da ficha:
+   texto longo quebra sem cortar no estreito (nowrap cortava).
+   Abas do fichário intactas (Nome +/Nome − não são estas),
+   sem foto nova. */
+.shinobi-no-sho.sheet .habilidade-list .mini {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+}
+
+/* v3.76.0 (Onda 67) — nome do chip de combate da ficha: texto
+   longo quebra sem cortar no estreito (largura fixa cortava).
+   Abas do fichário intactas (Nome +/Nome − não são estas),
+   sem foto nova. */
+.shinobi-no-sho.sheet .combate-chip-nome {
+  white-space: normal;
+  text-overflow: clip;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  height: auto;
+  flex: 0 1 auto;
 }

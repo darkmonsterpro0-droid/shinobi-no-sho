@@ -13,7 +13,14 @@
       <label>{{localize "SHINOBI.RyosGuardados"}}
         <input name="system.ryosGuardados" type="number" min="0" step="1" value="{{system.ryosGuardados}}" />
       </label>
+      <span class="ryos-total">Total: {{ryosTotal}} Ryos</span>
       <span class="compartimentos">{{localize "SHINOBI.Compartimentos"}}: {{compartimentos.total}} / {{compartimentos.limite}}{{#if compartimentos.excedente}} · {{localize "SHINOBI.Penalidade"}}: −{{compartimentos.penalidadeDeslocamento}} m {{localize "SHINOBI.Deslocamento"}} e −{{compartimentos.penalidadePrecisao}} {{localize "SHINOBI.Precisao"}}{{/if}}</span>
+    </div>
+    {{!-- v3.16.0 — Economia assistida (LB p. 126, 286–287): card + desfazer, sem loja. --}}
+    <div class="campo-linha economia-acoes">
+      <button type="button" data-action="comprarItem">Comprar</button>
+      <button type="button" data-action="venderItem">Vender (metade)</button>
+      <button type="button" data-action="recompensaMissao">Recompensa de missão</button>
     </div>
     {{#unless validacaoArmasFogo.ok}}
     <p class="aviso" role="alert">{{#each validacaoArmasFogo.avisos as |aviso|}}{{aviso}} {{/each}}</p>

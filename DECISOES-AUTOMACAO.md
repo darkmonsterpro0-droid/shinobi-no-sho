@@ -992,3 +992,27 @@ publicadas:
 - Usos declarados (Ataque em Movimento, De Pé, Rolamento, Retirada Rápida, Trespassar, Oportunista/Diligente Nv2): botão no HUD valida posse e limite (flag por cena/rodada), posta a regra e remove Caído quando a regra manda; posição/movimento/ações são da mesa — sistema não move token.
 - Lutar às Cegas só anula desprevenido com causa de visão declarada (`desprevenidoPorVisao`); desprevenido comum continua −3.
 - Diligente Nv2 "fintado na 1ª rodada" e Oportunista Nv2 gatilho de movimento: sem rastreio de turno/movimento no sistema — declarado no chat, mesa aplica.
+
+## v3.19.0 (Onda 10)
+- Clone nunca concede ownership automaticamente (nem copia a do
+  original): controle do clone é decisão do mestre; token só se a
+  cena permitir, posição/ações da mesa.
+- Região de área nasce desligada (setting do mestre); sem forma no
+  livro/catálogo nenhuma região; ângulo do cone não consta no livro
+  (derivado da largura final, nota declarada); região só mostra.
+- Breakdown restrito é transcrição somente leitura: não soma de
+  novo onde o derivado já somava.
+
+## v3.20.0 (Onda 11) — sensores base
+- Fonte única `sensores.mjs` por snsId {tem, ligado, alcance};
+  variante do Sensor Limitado é escolha estruturada (legado sem
+  escolha = normal). Nenhum sentido revela identidade/quantidade;
+  Byakugan/Kagura sem medir poder/emoções (decisões 2026-12-13).
+- Canvas só atrás do setting `sensoresCanvas` (nasce desligado),
+  DetectionMode walls:false + marcador genérico; hidden nunca por
+  padrão; alcance/custo só do livro — sem alcance = TODO assistido
+  sem canvas (audição/Sharingan/Rinnegan/Papéis/Samehada), custo
+  do Kagura ativo não consta e não cobra.
+- Olfato é foto com teste e sussurro só ao mestre; névoa confere
+  ativação+alcance. Flags do mestre (tocandoSolo/consciencia/
+  supressaoChakra/sentidoAnulado) corrigem caso a caso.
