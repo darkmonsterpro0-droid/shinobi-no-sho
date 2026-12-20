@@ -1,18 +1,18 @@
 {{!-- templates/item/cabecalho.hbs — moldura comum da ficha de item (v2.41.0 bloco 1): ícone clicável (troca de imagem, fallback do subtipo — corrige o ícone quebrado), nome largo editável (corrige nome estreito/vazio) e subtítulo somente leitura tipo/fonte/custo. --}}
 <header class="item-cabecalho">
-  {{#if editavel}}
+  {{#if modoEditar}}
   <button type="button" class="item-icone-botao" data-action="editarIcone" aria-label="{{localize "SHINOBI.Item.TrocarIcone"}}: {{nomeItem}}" title="{{localize "SHINOBI.Item.TrocarIcone"}}">
-    <img class="item-icone-grande" src="{{imgItem}}" alt="" aria-hidden="true" />
+    <img class="item-icone-grande" src="{{imgItem}}" alt="" aria-hidden="true" width="56" height="56" />
   </button>
   {{else}}
-  <img class="item-icone-grande" src="{{imgItem}}" alt="" aria-hidden="true" />
+  <img class="item-icone-grande" src="{{imgItem}}" alt="" aria-hidden="true" width="56" height="56" />
   {{/if}}
   <div class="item-titulo">
     <h1 class="item-nome">
-      {{#if editavel}}
-      <input name="name" type="text" value="{{nomeItem}}" placeholder="{{localize "SHINOBI.Nome"}}" aria-label="{{localize "SHINOBI.Nome"}}" />
+      {{#if modoEditar}}
+      <input name="name" type="text" value="{{nomeItem}}" title="{{nomeItem}}" placeholder="{{localize "SHINOBI.Nome"}}" aria-label="{{localize "SHINOBI.Nome"}}" autocomplete="off" />
       {{else}}
-      <span>{{nomeItem}}</span>
+      <span>{{#if nomeItem}}{{nomeItem}}{{else}}Sem nome{{/if}}</span>
       {{/if}}
     </h1>
     <p class="item-subtitulo">{{subtitulo}}</p>

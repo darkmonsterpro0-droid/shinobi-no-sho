@@ -12,14 +12,14 @@
   <p class="hud-tamanho"><strong>{{jinchuuriki.bijuu.nome}}</strong> — Nv {{jinchuuriki.nivel}} ({{jinchuuriki.bijuu.fonte}}) · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
   <p class="hud-estado">{{localize "SHINOBI.ModoAtual"}}: {{#if jinchuuriki.modoAtual}}{{jinchuuriki.modoAtual}}{{else}}—{{/if}}</p>
   {{#if jinchuuriki.avisos.length}}
-  <p class="aviso" role="alert">{{#each jinchuuriki.avisos as |aviso|}}{{aviso}} {{/each}}</p>
+  <p class="aviso">{{#each jinchuuriki.avisos as |aviso|}}{{aviso}} {{/each}}</p>
   {{/if}}
   <h3>{{localize "SHINOBI.TecnicasGerais"}}</h3>
   {{#each jinchuuriki.tecnicas as |t|}}
   <div class="item">
-    <button type="button" data-hud-tipo="acao" data-hud-divisao="poder" data-action="{{t.id}}" aria-label="{{t.nome}}{{#if (lookup ../vetoEfeito t.id)}} — {{lookup ../vetoEfeito t.id}}{{/if}}" data-custo-chakra="{{t.custo}}" data-saldo-chakra="{{../saldoChakra}}" {{#unless t.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito t.id)}}disabled title="{{lookup ../vetoEfeito t.id}}"{{/if}}>{{t.nome}} — {{t.fonte}}{{#unless t.disponivel}} (Nv {{t.nivelMin}}){{/unless}}</button>
+    <button type="button" data-hud-tipo="acao" data-hud-divisao="poder" data-action="{{t.id}}" aria-label="{{t.nome}}{{#if (lookup ../vetoEfeito t.id)}} — {{lookup ../vetoEfeito t.id}}{{/if}}" data-custo-chakra="{{t.custo}}" data-saldo-chakra="{{../saldoChakra}}" {{#if (lookup ../vetoEfeito t.id)}}disabled title="{{lookup ../vetoEfeito t.id}}" data-motivo="{{lookup ../vetoEfeito t.id}}"{{else}}{{#unless t.disponivel}}disabled title="Requer Nv {{t.nivelMin}}" data-motivo="Requer Nv {{t.nivelMin}}"{{/unless}}{{/if}}>{{t.nome}} — {{t.fonte}}{{#unless t.disponivel}} (Nv {{t.nivelMin}}){{/unless}}</button>
     {{#if (eq t.id "bracoChakra")}}
-    <label>{{localize "SHINOBI.Hud.Bracos"}} <input type="number" data-bracos min="1" max="10" step="1" value="1"></label>
+    <label>{{localize "SHINOBI.Hud.Bracos"}} <input type="number" inputmode="numeric" data-bracos min="1" max="10" step="1" value="1"></label>
     <label><input type="checkbox" data-tamanho> {{localize "SHINOBI.Hud.AumentoTamanho"}}</label>
     {{/if}}
     {{#if (eq t.id "disparoChakra")}}
@@ -33,14 +33,15 @@
   <h3>{{localize "SHINOBI.EfeitosExclusivos"}}</h3>
   {{#each jinchuuriki.efeitos as |e|}}
   <div class="item">
-    <button type="button" data-hud-tipo="acao" data-hud-divisao="poder" data-action="{{e.id}}" aria-label="{{e.nome}}{{#if (lookup ../vetoEfeito e.id)}} — {{lookup ../vetoEfeito e.id}}{{/if}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{../saldoChakra}}" {{#unless e.disponivel}}disabled{{/unless}}{{#if (lookup ../vetoEfeito e.id)}}disabled title="{{lookup ../vetoEfeito e.id}}"{{/if}}>{{e.nome}}{{#unless e.disponivel}} (Nv {{e.nivelMin}}){{/unless}}</button>
+    <button type="button" data-hud-tipo="acao" data-hud-divisao="poder" data-action="{{e.id}}" aria-label="{{e.nome}}{{#if (lookup ../vetoEfeito e.id)}} — {{lookup ../vetoEfeito e.id}}{{/if}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{../saldoChakra}}" {{#if (lookup ../vetoEfeito e.id)}}disabled title="{{lookup ../vetoEfeito e.id}}" data-motivo="{{lookup ../vetoEfeito e.id}}"{{else}}{{#unless e.disponivel}}disabled title="Requer Nv {{e.nivelMin}}" data-motivo="Requer Nv {{e.nivelMin}}"{{/unless}}{{/if}}>{{e.nome}}{{#unless e.disponivel}} (Nv {{e.nivelMin}}){{/unless}}</button>
+    {{#if (eq e.id "areiaEspecial")}}<button type="button" data-hud-tipo="acao" data-action="defesaRapida" aria-label="Defesa Rápida (Areia Especial, reação){{#unless e.disponivel}} — Requer Nv {{e.nivelMin}}{{/unless}}" {{#unless e.disponivel}}disabled title="Requer Nv {{e.nivelMin}}" data-motivo="Requer Nv {{e.nivelMin}}"{{/unless}}>Defesa Rápida (reação)</button>{{/if}}
   </div>
   {{/each}}
   <div class="item">
     <button type="button" data-action="testeDominio">{{localize "SHINOBI.TesteDominio"}}</button>
   </div>
   {{else}}
-  <p class="aviso" role="alert">{{localize "SHINOBI.JinchuurikiSemBijuu"}}</p>
+  <p class="aviso">{{localize "SHINOBI.JinchuurikiSemBijuu"}}</p>
   {{/if}}
 </section>
 {{/if}}

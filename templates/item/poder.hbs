@@ -5,10 +5,10 @@
   por nível, acima esmaecida) → pré-requisitos ✓/✗. Escolher
   efeitos só no modelo de escolha. Sem PP, sem página. --}}
 <section class="item-corpo poder-corpo" data-subtipo="poder">
-  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem automação até o mestre corrigir.</p>{{/if}}
+  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="note">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem automação até o mestre corrigir.</p>{{/if}}
   {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
   {{#if ficha.selos.length}}
-  <h3 class="poder-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h3>
+  <h2 class="poder-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h2>
   <div class="poder-selos">
     {{#each ficha.selos as |selo|}}<span class="poder-selo{{#if selo.modelo}} poder-selo-modelo{{/if}}">{{selo.rotulo}}</span>{{/each}}
   </div>
@@ -17,17 +17,17 @@
 
   {{#if ficha.temActor}}
   <div class="poder-nivel-bloco">
-    <span class="item-rotulo">Nível do poder</span>
+    <span class="item-rotulo">{{localize "SHINOBI.NivelPoder"}}</span>
     <div class="poder-nivel">
-      <button type="button" data-action="diminuirNivelPoder" aria-label="Diminuir nível">−</button>
+      {{#if modoEditar}}<button type="button" data-action="diminuirNivelPoder" aria-label="Diminuir nível de {{nomeItem}}">−</button>{{/if}}
       <span class="poder-nivel-valor">Nível {{ficha.nivelComprado}} de 10</span>
-      <button type="button" data-action="aumentarNivelPoder" aria-label="Aumentar nível">+</button>
+      {{#if modoEditar}}<button type="button" data-action="aumentarNivelPoder" aria-label="Aumentar nível de {{nomeItem}}">+</button>{{/if}}
     </div>
   </div>
   {{/if}}
 
   {{#if ficha.slots.length}}
-  <h4 class="poder-grupo-titulo">{{ficha.slotsRotulo}}</h4>
+  <h3 class="poder-grupo-titulo">{{ficha.slotsRotulo}}</h3>
   <ul class="item-lista-efeitos poder-slots">
     {{#each ficha.slots as |s|}}
     <li class="item-linha-efeito poder-slot{{#if s.pendente}} poder-slot-pendente{{/if}}{{#if s.acima}} esmaecido{{/if}}">
@@ -44,17 +44,17 @@
   <div class="poder-pre-bloco">
     <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
     <ul class="poder-pre-lista">
-      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}{{pre.texto}}</li>{{/each}}
+      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}<span class="sr-only">{{#if (eq pre.estado "ok")}}cumprido: {{else if (eq pre.estado "falta")}}não cumprido: {{else if (eq pre.estado "manual")}}conferir na mesa: {{/if}}</span>{{pre.texto}}</li>{{/each}}
     </ul>
   </div>
   {{/if}}
 
   {{#if ficha.temActor}}
-  {{#if ficha.podeEscolher}}
+  {{#if ficha.podeEscolher}}{{#if modoEditar}}
   <div class="item-acoes poder-acoes">
-    <button type="button" data-action="escolherEfeitos">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button>
+    <button type="button" data-action="escolherEfeitos" aria-label="{{localize "SHINOBI.Item.EscolherEfeitos"}}: {{nomeItem}}">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button>
   </div>
-  {{/if}}
+  {{/if}}{{/if}}
   {{/if}}
 
   {{#if modoEditar}}

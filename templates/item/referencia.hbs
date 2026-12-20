@@ -4,13 +4,13 @@
   {{#if referencia.length}}
   <dl class="item-referencia-lista">
     {{#each referencia as |r|}}
-    <div class="item-referencia-linha"{{#if r.tooltip}} data-tooltip="{{r.tooltip}}" tabindex="0"{{/if}}>
+    <div class="item-referencia-linha"{{#if r.tooltip}} data-tooltip="{{r.tooltip}}" tabindex="0" role="note" aria-label="{{r.rotulo}}: {{r.valor}}. {{r.tooltip}}"{{/if}}>
       <dt>{{r.rotulo}}</dt>
       <dd>{{r.valor}}</dd>
     </div>
     {{/each}}
   </dl>
   {{else}}
-  <p class="ficha-estado">—</p>
+  <p class="ficha-estado">Sem referência registrada.</p>
   {{/if}}
 </section>

@@ -2,7 +2,7 @@
 <section class="hud-ataques" aria-label="{{localize "SHINOBI.Hud.Ataques"}}">
   <h2>{{localize "SHINOBI.Hud.Ataques"}}</h2>
   {{#if camuflagemAlvo}}{{#unless (eq camuflagemAlvo.tipo "nenhuma")}}
-  <p class="aviso" role="alert">{{localize "SHINOBI.Hud.Camuflagem"}}: {{camuflagemAlvo.alvoNome}} — {{#if (eq camuflagemAlvo.tipo "parcial")}}{{localize "SHINOBI.Hud.CamuflagemParcial"}}{{else}}{{localize "SHINOBI.Hud.CamuflagemTotal"}}{{/if}}{{#if camuflagemAlvo.distanciaM}} ({{camuflagemAlvo.distanciaM}} m){{/if}}
+  <p class="aviso">{{localize "SHINOBI.Hud.Camuflagem"}}: {{camuflagemAlvo.alvoNome}} — {{#if (eq camuflagemAlvo.tipo "parcial")}}{{localize "SHINOBI.Hud.CamuflagemParcial"}}{{else}}{{localize "SHINOBI.Hud.CamuflagemTotal"}}{{/if}}{{#if camuflagemAlvo.distanciaM}} ({{camuflagemAlvo.distanciaM}} m){{/if}}
     {{#if camuflagemAlvo.precisaLocalizar}}{{#unless camuflagemAlvo.localizado}}
     <button type="button" data-action="localizar">{{localize "SHINOBI.Hud.Localizar"}} (Procurar)</button>
     <label><input type="checkbox" data-avisado-sensor> {{localize "SHINOBI.Hud.AvisadoSensor"}}</label>
@@ -14,6 +14,10 @@
       {{#if a.cd}}<button type="button" class="hud-ataque-principal" data-action="atacarArma" data-arma-id="{{a.id}}" data-modo="cd" title="{{a.name}} (CD)" aria-label="Atacar com {{a.name}} (CD)" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{a.name}} (CD) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>{{/if}}
     {{/each}}
     <button type="button" class="hud-ataque-principal" data-action="atacarCC" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}">{{#if ataqueDesarmado}}{{ataqueDesarmado.nome}}{{else}}{{localize "SHINOBI.Hud.Desarmado"}}{{/if}} (CC) <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoPadrao"}}</span></button>
+    {{#if temMaisDeUmDesarmado}}<label class="hud-chip-info">Forma desarmada
+      <select data-ataque-desarmado aria-label="Forma desarmada">
+        {{#each ataquesDesarmados as |f|}}<option value="{{f.id}}" {{#if (eq f.id ../ataqueDesarmado.id)}}selected{{/if}}>{{f.nome}}</option>{{/each}}
+      </select></label>{{/if}}
     {{#if machadoGrande}}<label class="hud-chip-info"><input type="checkbox" data-machado-acao-completa> {{localize "SHINOBI.Hud.MachadoAcaoCompleta"}}</label>{{/if}}
   </div>
 </section>

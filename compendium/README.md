@@ -1,9 +1,21 @@
 # Shinobi no Sho — Compêndio (módulo Foundry VTT v14)
 
 Compêndio do sistema **Shinobi no Sho** como pacote Foundry próprio
-(v1.8.0). Um repositório, dois pacotes: o sistema vive na raiz do
+(v1.8.10, **469 entradas em 28 packs**). Um repositório, dois pacotes: o sistema vive na raiz do
 repositório e o módulo vive em `compendium/` (a raiz do git é
 `sistema/`, então uma pasta irmã ficaria fora do repositório).
+
+**Estado atual:** identidade estável em toda entrada (`snsId`
+explícito ou derivável dos ids de catálogo — efeito restrito inclui
+a origem: `sns.efeito-restrito.<tipo>-<origem>.<efeito>`), nenhum
+dado cru fora do schema do DataModel e índice do compêndio com os
+campos de identidade (`indexFields` via
+`CONFIG.Item/Actor.compendiumIndexFields` no
+sistema: `system.snsId`, ids de catálogo, `naturezaId`, origem,
+espécie/tamanho — picker e validador leem identidade sem carregar
+o documento). Natureza de poder comum/restrito vive em
+`naturezaId`/catálogo; texto legado `elemento` é recuperado na
+migração. As seções de versão abaixo são histórico.
 
 
 ## v1.8.0 — 55 aptidões transcritas (requer sistema v3.4.0+)
@@ -31,7 +43,7 @@ tag `compendium-vX.Y.Z` sem release dá 404 — v2.94.1).
 
 ## O que tem aqui
 
-28 compêndios (468 entradas, sem pastas internas), declarados em
+28 compêndios (469 entradas, sem pastas internas), declarados em
 `module.json > packs` e organizados na hierarquia **LIVROS** por
 `module.json > packFolders` (v1.1.0): uma pasta por livro e, dentro de
 cada livro, as categorias que o livro tem — sem pastas vazias, sem
@@ -45,17 +57,17 @@ LIVROS
 │   ├── Hijutsus          hijutsus-livro-basico (52)
 │   ├── Poderes Comuns    jutsus (7) + 9 packs poderes-* (1 item por poder)
 │   ├── Aptidões          aptidoes-combate (124)
-│   ├── Equipamentos      armas (42) + equipamentos (6)
+│   ├── Equipamentos      armas (43) + equipamentos (6)
 │   └── Invocações        kuchiyose-livro-basico (6 espécies)
 ├── Guia Avançado
-│   ├── Hijutsus          hijutsus-guia-avancado (5) + saika-ikki (7, restrita)
+│   ├── Hijutsus          hijutsus-guia-avancado (8) + saika-ikki (7, restrita)
 │   └── Equipamentos      armas-fogo (6) + ferramentas-utilitarias (10)
 ├── Livro de Hijutsus 4.1.b
 │   ├── Hijutsus          hijutsus-hijutsus-4-1b (49)
 │   ├── Equipamentos      equipamentos-hijutsus-4-1b (3)
 │   └── Invocações        kuchiyose (9 espécies)
 └── Hijutsus Vol. 2
-    ├── Hijutsus          hijutsus-hijutsus-vol-2 (86)
+    ├── Hijutsus          hijutsus-hijutsus-vol-2 (92)
     ├── Kugutsu           aptidoes-kugutsu (6) + dispositivos-kugutsu (20) + kugutsu (3)
     ├── Equipamentos      equipamentos-hijutsus-vol-2 (1)
     └── Invocações        kuchiyose-hijutsus-vol-2 (8 espécies)
@@ -63,8 +75,9 @@ LIVROS
 
 Dentro de cada pack os itens ficam soltos (sem pasta interna,
 v1.2.0): abrir "Aptidões de Combate" mostra as aptidões direto.
-A categoria de cada aptidão continua no campo `system.categoria`
-do item e na aba Aptidões da ficha.
+A categoria de cada aptidão é derivada na ficha (aba Aptidões);
+o dado cru do pack não carrega chave fora do schema do DataModel
+(onda 63 caça-erros; validador na suíte reprova regressão).
 
 **Atenção:** o Foundry aplica `packFolders` **uma vez por mundo**. Em
 mundo novo a hierarquia LIVROS aparece sozinha; em mundo existente é
@@ -81,7 +94,7 @@ compilado por `compilar-packs-leveldb.mjs` (CLI oficial do Foundry) e
 verificado chave a chave contra o `.db`. Teste da estrutura:
 `node ~/workspace/shinobi-no-sho/test-v1100.mjs`.
 
-Os 285 ícones vivem em `assets/icones/` e os `img` das entradas
+Os 282 ícones vivem em `assets/icones/` e os `img` das entradas
 apontam para `modules/shinobi-no-sho-compendium/assets/icones/`. Os
 26 atores do compêndio apontam para
 `systems/shinobi-no-sho/assets/retrato-padrao.svg` (referência entre
@@ -90,7 +103,8 @@ por pack: `packs/README.md`.
 
 ## Requisito
 
-O módulo **requer o sistema Shinobi no Sho v2.27.0 ou superior** —
+O módulo **requer o sistema Shinobi no Sho** (o sistema declara o
+módulo ≥1.8.0 como obrigatório; verificado com o compêndio 1.8.10) —
 sozinho ele não joga, porque os tipos de documento dos compêndios
 (`jutsu`, `equipamento`, `talento`, `hijutsu`, `invocacao`,
 `marionete`) vivem no sistema. O sistema declara o módulo como
@@ -104,19 +118,19 @@ obrigatório para não criar dependência circular.
   `https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json`
   (o Foundry pede o módulo ao instalar o sistema v2.27.0+).
 - **Atualizar:** o manifesto `/latest/` serve sempre a versão atual;
-  atualizações do compêndio saem por release do módulo
-  (`compendium-vX.Y.Z`), sem reinstalar o sistema.
+  sistema e compêndio saem juntos na mesma release do repositório
+  (tag `vX.Y.Z` do sistema, com os dois manifestos e os dois zips),
+  sem reinstalar.
 - **Manifestos (ler antes de publicar qualquer release):** o
   `/latest/` é um só ponteiro por repositório, então **toda release —
   do sistema OU do módulo — precisa anexar os DOIS manifestos**
   (`system.json` e `module.json`, nas versões atuais) mais o seu zip.
   Se uma release do módulo virasse Latest sem o `system.json`
   anexado, o manifesto do sistema daria 404. Os `download` são por
-  tag e imutáveis: módulo
-  `releases/download/v2.94.0/shinobi-no-sho-compendium-v1.7.0.zip`
-  (tag da release onde o zip foi anexado; corrigido na
-  v2.94.1 — apontar p/ `compendium-v1.7.0`, tag sem release,
-  dava 404 na instalação).
+  tag e imutáveis: o `download` do `module.json` aponta p/ a tag
+  da release onde o zip do compêndio foi anexado (ex.:
+  `releases/download/v3.77.14/shinobi-no-sho-compendium-v1.8.8.zip`);
+  tag sem release anexada dá 404 na instalação.
 
 ## Regenerar os packs
 
@@ -125,10 +139,27 @@ Os packs são gerados pelos scripts `gerar-*.mjs` (fora do pacote, em
 `sistema/compendium/packs/`. Ordem p/ os packs de hijutsus:
 `gerar-hijutsus.mjs` → `gerar-aptidoes-restritas.mjs` (127 restritas
 arrastáveis, v1.3.0) → `gerar-poderes-restritos.mjs` (19 containers
-de clã + 176 técnicas restritas, v1.4.0) → `achatar-packs-v120.mjs` (tira pastas
-internas) → `compactar-poderes-v150.mjs` (um item por poder,
-v1.5.0) → `revisar-compendio-v151.mjs` (v1.6.0) →
-`compilar-packs-leveldb.mjs`. Os ícones são otimizados por
+de clã + 176 técnicas restritas, v1.4.0) → `compactar-poderes-v150.mjs`
+(um item por poder, v1.5.0) → `poderes-modelo-antigo-v170.mjs`
+(**remove o snapshot `efeitosCatalogo`** que o passo anterior grava;
+sem ele a receita reintroduz o snapshot aposentado na v1.7.0 — o
+catálogo de efeitos é central no sistema e o item guarda só
+`poderId`/`escolhasPoder`) → `gerar-aptidoes-completas-v3400.mjs`
+(aptidões transcritas, v1.8.0) → `revisar-compendio-v151.mjs`
+(v1.6.0) → `node tools/promover-fonte-v3210.mjs` (promove
+`system.fonte` da página já citada na descrição/catálogo — os
+geradores não escrevem `fonte`, sem este passo a regeneração
+perde a proveniência) → `node tools/identidade-icones-v3180.mjs`
+(`snsId` explícito de arma/equipamento/marionete + liga arte
+existente onde o gerador pôs `aura.svg` — idem, sem este passo
+a regeneração perde identidade/ícone) → `achatar-packs-v120.mjs`
+(tira pastas internas; rodar depois de qualquer gerador, que
+ainda escreve pastas) → `compilar-packs-leveldb.mjs` (LevelDB + verificação chave a chave
+contra o `.db`) e validar com
+`node tools/validar-compendio-v3300.mjs --leveldb` (contagens,
+`snsId` único/válido, nenhuma chave fora do schema, LevelDB ×
+`.db`). Conferir no fim: **469 entradas, 28 packs, nenhum
+`efeitosCatalogo` nos `.db`**. Os ícones são otimizados por
 `integrar-icones.py` (originais 1600×1600 em `icones/`, otimizados
 256×256 em `sistema/compendium/assets/icones/`). Teste:
 `node ~/workspace/shinobi-no-sho/test-v2270.mjs` (220 asserções).

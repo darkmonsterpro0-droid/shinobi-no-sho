@@ -4,19 +4,19 @@
   <div class="item-grade">
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Quantidade"}}</span>
-      <input name="system.quantidade" type="number" min="0" step="1" value="{{system.quantidade}}" />
+      <input name="system.quantidade" {{#unless editavel}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.quantidade}}" max="9999"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Preco"}} (Ryos)</span>
-      <input name="system.preco" type="number" min="0" step="1" value="{{system.preco}}" />
+      <input name="system.preco" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.preco}}" max="999999999"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Compartimentos"}}</span>
-      <input name="system.compartimentos" type="number" min="0" step="1" value="{{system.compartimentos}}" />
+      <input name="system.compartimentos" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.compartimentos}}" max="99"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
-      <input name="system.bonus" type="text" value="{{system.bonus}}" />
+      <input name="system.bonus" {{#unless modoEditar}}disabled{{/unless}} type="text" value="{{system.bonus}}" />
     </label>
   </div>
   {{#if ficha.servePara}}<p class="ficha-estado">{{ficha.servePara}}</p>{{/if}}

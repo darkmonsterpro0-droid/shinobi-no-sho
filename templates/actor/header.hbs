@@ -2,7 +2,7 @@
 <div class="sheet-header-wrap">
   <div class="sheet-titulo"><span class="sheet-titulo-nome">Shinobi no Sho</span>{{#if podeEditarModo}}<span class="modo-alternar" role="group" aria-label="{{localize "SHINOBI.ModoFicha"}}"><button type="button" data-action="alternarModo" data-modo="jogar" class="modo-opcao{{#if modoJogar}} ativa{{/if}}" aria-pressed="{{modoJogar}}">{{localize "SHINOBI.ModoJogar"}}</button><button type="button" data-action="alternarModo" data-modo="editar" class="modo-opcao{{#if modoEditar}} ativa{{/if}}" aria-pressed="{{modoEditar}}">{{localize "SHINOBI.ModoEditar"}}</button></span>{{/if}}</div>
   {{!-- v2.27.0 — Sem o módulo do compêndio, a ficha avisa (o resto funciona, só o arrastar do compêndio não). --}}
-  {{#if compendioAusente}}<p class="aviso" role="alert">{{localize "SHINOBI.CompendioAusente"}}</p>{{/if}}
+  {{#if compendioAusente}}<p class="aviso" role="note">{{localize "SHINOBI.CompendioAusente"}}</p>{{/if}}
   <header class="sheet-header">
     {{!-- v2.19.0 — Retrato e token no MESMO espaço (ref. D&D 5e: a ficha
       alterna entre retrato e token): um só botão de imagem (80×80;
@@ -13,72 +13,75 @@
       retrato (mesmo fallback do Foundry). --}}
     <div class="imagens-ator">
       {{#if mostrarToken}}
-      <button type="button" class="imagem-ator token" data-action="editarToken" {{#if modoJogar}}disabled{{/if}} title="{{localize "SHINOBI.EditarToken"}}" aria-label="{{localize "SHINOBI.EditarToken"}}">
-        <img src="{{tokenImg}}" alt="{{localize "SHINOBI.Token"}} de {{nomeAtor}}" />
+      <button type="button" class="imagem-ator token" data-action="editarToken" {{#if modoJogar}}disabled data-motivo="Modo Jogar: troque para Editar para trocar o token."{{/if}} title="{{localize "SHINOBI.EditarToken"}}" aria-label="{{localize "SHINOBI.EditarToken"}}">
+        <img src="{{tokenImg}}" alt="{{localize "SHINOBI.Token"}} de {{nomeAtor}}" width="64" height="64" />
       </button>
       {{else}}
-      <button type="button" class="imagem-ator retrato" data-action="editarRetrato" {{#if modoJogar}}disabled{{/if}} title="{{localize "SHINOBI.EditarRetrato"}}" aria-label="{{localize "SHINOBI.EditarRetrato"}}">
-        <img src="{{retratoImg}}" alt="{{localize "SHINOBI.Retrato"}} de {{nomeAtor}}" />
+      <button type="button" class="imagem-ator retrato" data-action="editarRetrato" {{#if modoJogar}}disabled data-motivo="Modo Jogar: troque para Editar para trocar o retrato."{{/if}} title="{{localize "SHINOBI.EditarRetrato"}}" aria-label="{{localize "SHINOBI.EditarRetrato"}}">
+        <img src="{{retratoImg}}" alt="{{localize "SHINOBI.Retrato"}} de {{nomeAtor}}" width="64" height="64" />
       </button>
       {{/if}}
-      <button type="button" class="interruptor-imagem" data-action="alternarImagem" title="{{localize "SHINOBI.AlternarImagem"}}" aria-label="{{localize "SHINOBI.AlternarImagem"}}" aria-pressed="{{mostrarToken}}">
+      <button type="button" class="interruptor-imagem" data-action="alternarImagem" title="{{localize "SHINOBI.AlternarImagem"}}" aria-label="{{localize "SHINOBI.AlternarImagem"}} (mostrando {{#if mostrarToken}}{{localize "SHINOBI.Token"}}{{else}}{{localize "SHINOBI.Retrato"}}{{/if}})" aria-pressed="{{mostrarToken}}">
         <span class="interruptor-opcao{{#unless mostrarToken}} ativa{{/unless}}">{{localize "SHINOBI.Retrato"}}</span>
         <span class="interruptor-opcao{{#if mostrarToken}} ativa{{/if}}">{{localize "SHINOBI.Token"}}</span>
       </button>
     </div>
     <div class="header-fields">
       <div class="header-nome">
-        <h1 class="charname"><input name="name" {{#if modoJogar}}readonly{{/if}} type="text" value="{{nomeAtor}}" title="{{nomeAtor}}" aria-label="Nome" /></h1>
+        <h1 class="charname"><input name="name" {{#if modoJogar}}readonly{{/if}} type="text" value="{{nomeAtor}}" title="{{nomeAtor}}" aria-label="{{localize "SHINOBI.Nome"}}" autocomplete="off" /></h1>
         {{!-- v2.42.0 — Pergaminho de Missão: subtítulo de relatório (clã · patente · vila, só leitura; os campos editáveis continuam abaixo) + carimbo circular de NC. --}}
         {{!-- v3.17.0 — selo do Estudante (sem PP, LB p. 27–28) e modo PdM por ator (LB p. 280–281). --}}
         {{#if estudanteAcademia}}<p class="selo-estudante"><strong>Estudante da Academia — sem PP</strong></p>{{/if}}
         {{#if eNpc}}<label class="so-editar">PdM
           <select name="system.pdm.modo" {{#if modoJogar}}disabled{{/if}} aria-label="Modo do PdM">
+            {{#if pdmModoForaLista}}<option value="{{pdmModo}}" selected>{{#if pdmModo}}{{pdmModo}} (atual){{else}}— selecionar —{{/if}}</option>{{/if}}
             <option value="completo" {{#if (eq pdmModo "completo")}}selected{{/if}}>Completo</option>
             <option value="simplificado" {{#if (eq pdmModo "simplificado")}}selected{{/if}}>Simplificado</option>
             <option value="capanga" {{#if (eq pdmModo "capanga")}}selected{{/if}}>Capanga</option>
           </select></label>
-        <label class="so-editar">Estilo <input name="system.pdm.estilo" {{#if modoJogar}}readonly{{/if}} type="text" value="{{system.pdm.estilo}}" /></label>{{/if}}
-        <p class="header-subtitulo">{{#unless semClaSelecionado}}{{claAtual}} · {{/unless}}{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}Sem patente{{/if}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}</p>
+        <label class="so-editar">Estilo <input name="system.pdm.estilo" {{#if modoJogar}}readonly{{/if}} type="text" value="{{system.pdm.estilo}}" title="{{system.pdm.estilo}}" /></label>{{/if}}
+        <p class="header-subtitulo" title="{{#unless semClaSelecionado}}{{claAtual}} · {{/unless}}{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}Sem patente{{/if}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}">{{#unless semClaSelecionado}}{{claAtual}} · {{/unless}}{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}Sem patente{{/if}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}</p>
         {{!-- v2.81.0 — Carimbo em camadas de imagem: círculo, rótulo NC e cada dígito são SVG separados. --}}
-        <div class="carimbo-nc" tabindex="0" data-estado-selo="{{estadoSelo.id}}" role="img" aria-label="NC {{system.nivel}} — {{estadoSelo.rotulo}}">
-          <img class="carimbo-nc-circulo" src="systems/shinobi-no-sho/assets/design/carimbo-nc-circulo.svg" alt="" aria-hidden="true" />
-          <img class="carimbo-nc-rotulo" src="systems/shinobi-no-sho/assets/design/carimbo-nc-rotulo.svg" alt="" aria-hidden="true" />
-          <span class="carimbo-nc-numero" aria-hidden="true">{{#each ncDigitos}}<img class="carimbo-nc-digito" src="systems/shinobi-no-sho/assets/design/carimbo-nc-digito-{{this}}.svg" alt="" />{{/each}}</span>
+        <div class="carimbo-nc" data-estado-selo="{{estadoSelo.id}}" role="img" aria-label="NC {{system.nivel}} — {{estadoSelo.rotulo}}">
+          <img class="carimbo-nc-circulo" src="systems/shinobi-no-sho/assets/design/carimbo-nc-circulo.svg" alt="" aria-hidden="true" width="120" height="120" />
+          <img class="carimbo-nc-rotulo" src="systems/shinobi-no-sho/assets/design/carimbo-nc-rotulo.svg" alt="" aria-hidden="true" width="64" height="28" />
+          <span class="carimbo-nc-numero" aria-hidden="true">{{#each ncDigitos}}<img class="carimbo-nc-digito" src="systems/shinobi-no-sho/assets/design/carimbo-nc-digito-{{this}}.svg" alt="" width="19" height="28" />{{/each}}</span>
         </div>
         <p class="selo-estado" data-estado-selo="{{estadoSelo.id}}">{{estadoSelo.rotulo}}</p>
       </div>
       <div class="identidade">
         <label>{{localize "SHINOBI.Vila"}}
-          <input name="system.identidade.vila" {{#if modoJogar}}readonly{{/if}} type="text" value="{{system.identidade.vila}}" />
+          <input name="system.identidade.vila" {{#if modoJogar}}readonly{{/if}} type="text" value="{{system.identidade.vila}}" title="{{system.identidade.vila}}" />
         </label>
         {{!-- v2.40.1 — Clã é escolha: select com seta e opção vazia explícita (antes input+datalist parecia caixa vazia).
           v2.40.5 — Clã pesquisável (pedido do usuário): combobox com filtro por digitação sobre a mesma lista (nomes + referência de página); o valor salvo continua em system.identidade.cla (input oculto), o campo de texto é só busca. Ligação em _onRender (actor-sheet.mjs). --}}
         <label>{{localize "SHINOBI.Cla"}}
           <span class="cla-busca">
-            <input class="cla-busca-input" {{#if modoJogar}}disabled{{/if}} type="text" value="{{#if semClaSelecionado}}{{localize "SHINOBI.SemCla"}}{{else}}{{claAtual}}{{/if}}" data-rotulo="{{#if semClaSelecionado}}{{localize "SHINOBI.SemCla"}}{{else}}{{claAtual}}{{/if}}" placeholder="{{localize "SHINOBI.BuscarCla"}}" role="combobox" aria-expanded="false" aria-controls="lista-clas" aria-autocomplete="list" autocomplete="off" aria-label="{{localize "SHINOBI.Cla"}}" />
+            <input class="cla-busca-input" {{#if modoJogar}}readonly title="Modo Jogar: troque para Editar para trocar o clã."{{/if}} type="text" value="{{#if semClaSelecionado}}{{localize "SHINOBI.SemCla"}}{{else}}{{claAtual}}{{/if}}" placeholder="{{localize "SHINOBI.BuscarCla"}}" role="combobox" aria-expanded="false" aria-controls="lista-clas-{{sufixoIdFicha}}" aria-autocomplete="list" autocomplete="off" aria-label="{{localize "SHINOBI.Cla"}}" />
             <input type="hidden" name="system.identidade.cla" value="{{claSalvo}}" />
-            <span class="cla-lista" id="lista-clas" role="listbox" aria-label="{{localize "SHINOBI.Cla"}}" hidden>
-              <button type="button" class="cla-opcao" id="cla-opcao-sem-cla" role="option" aria-selected="{{semClaSelecionado}}" data-valor="" data-rotulo="{{localize "SHINOBI.SemCla"}}">{{localize "SHINOBI.SemCla"}}</button>
-              {{#each clasCabecalho as |c|}}<button type="button" class="cla-opcao" id="cla-opcao-{{@index}}" role="option" aria-selected="{{c.selecionado}}" data-valor="{{c.nome}}" data-rotulo="{{c.nome}}">{{c.nome}}{{#if c.fonte}} ({{c.fonte}}){{/if}}</button>{{/each}}
+            <span class="cla-lista" id="lista-clas-{{sufixoIdFicha}}" role="listbox" aria-label="{{localize "SHINOBI.Cla"}}" hidden>
+              <button type="button" class="cla-opcao" tabindex="-1" id="cla-opcao-sem-cla-{{sufixoIdFicha}}" role="option" aria-selected="{{semClaSelecionado}}" data-valor="" data-rotulo="{{localize "SHINOBI.SemCla"}}">{{localize "SHINOBI.SemCla"}}</button>
+              {{#each clasCabecalho as |c|}}<button type="button" class="cla-opcao" tabindex="-1" id="cla-opcao-{{../sufixoIdFicha}}-{{@index}}" role="option" aria-selected="{{c.selecionado}}" data-valor="{{c.nome}}" data-rotulo="{{c.nome}}">{{c.nome}}{{#if c.fonte}} ({{c.fonte}}){{/if}}</button>{{/each}}
+              <span class="cla-vazia" role="status" hidden>Nenhum clã encontrado.</span>
             </span>
           </span>
         </label>
         {{!-- v2.29.0 — Hijutsu só leitura, derivado dos itens hijutsu arrastados (o campo digitado saiu da aba Clã/Hijutsu). --}}
         {{#if temHijutsuCabecalho}}<span class="campo-leitura">{{localize "SHINOBI.Hijutsu"}}
-          <span class="campo-valor">{{hijutsuCabecalho}}</span>
+          <span class="campo-valor" title="{{hijutsuCabecalho}}">{{hijutsuCabecalho}}</span>
         </span>{{/if}}
         {{!-- v2.29.0 — Patente ninja no cabeçalho (antes na aba Identidade). Se vazia, o placeholder mostra a patente da tabela por NC. --}}
         {{!-- v3.16.0 — Patente militar é campo do mestre, separada do nível shinobi do NC (LB p. 28); sem promoção automática. --}}
         <label>{{localize "SHINOBI.Patente"}} (mestre)
-          <input name="system.identidade.patente" {{#unless isGM}}disabled{{/unless}} type="text" value="{{system.identidade.patente}}" list="lista-patentes" placeholder="Sem patente" title="Patente militar — só o mestre altera (LB p. 28–29)" />
+          <input name="system.identidade.patente" {{#unless isGM}}disabled data-motivo="Patente militar — só o mestre altera (LB p. 28–29)."{{/unless}} type="text" value="{{system.identidade.patente}}" list="lista-patentes-{{sufixoIdFicha}}" placeholder="Sem patente" title="Patente: {{system.identidade.patente}} (só o mestre altera — LB p. 28–29)" />
         </label>
         <span class="campo-leitura">Nível shinobi (NC)
           <span class="campo-valor">{{nivelShinobi}}</span>
         </span>
         {{!-- v2.40.4 — Tamanho no sempre visível (pedido do usuário; saiu do rodapé da Principal). Select compacto com os tamanhos do livro (LB p. 271–272); o valor continua em system.tamanho. --}}
         <label>{{localize "SHINOBI.Tamanho"}}
-          <select name="system.tamanho" {{#if modoJogar}}disabled{{/if}} aria-label="{{localize "SHINOBI.Tamanho"}}">
+          <select name="system.tamanho" {{#if modoJogar}}disabled title="Modo Jogar: troque para Editar para trocar o tamanho."{{/if}} aria-label="{{localize "SHINOBI.Tamanho"}}">
+            {{#if tamanhoForaLista}}<option value="{{system.tamanho}}" selected>{{#if system.tamanho}}{{system.tamanho}} (atual){{else}}— selecionar —{{/if}}</option>{{/if}}
             <option value="Minúsculo" {{#if (eq system.tamanho "Minúsculo")}}selected{{/if}}>Minúsculo</option>
             <option value="Diminuto" {{#if (eq system.tamanho "Diminuto")}}selected{{/if}}>Diminuto</option>
             <option value="Miúdo" {{#if (eq system.tamanho "Miúdo")}}selected{{/if}}>Miúdo</option>
@@ -93,14 +96,14 @@
         </label>
         <label class="campo-nc">{{localize "SHINOBI.Nivel"}} (NC)
           {{!-- v2.26.2 — só o mestre edita o NC (input desabilitado para não-mestres; o bloqueio vive em _preUpdate). Subir o NC concede os pontos da tabela de evolução (LB p. 31–32). --}}
-          <input name="system.nivel" type="number" min="1" step="1" value="{{system.nivel}}" {{#if modoJogar}}disabled{{else}}{{#unless isGM}}disabled{{/unless}}{{/if}} />
+          <input name="system.nivel" type="number" inputmode="numeric" min="1" max="99" step="1" value="{{system.nivel}}" title="NC — só o mestre altera, no modo Editar (LB p. 31–32)" {{#if modoJogar}}disabled data-motivo="NC travado no modo Jogar — só o mestre altera, no modo Editar."{{else}}{{#unless isGM}}disabled data-motivo="NC — só o mestre altera (LB p. 31–32)."{{/unless}}{{/if}} />
         </label>
         {{!-- v2.29.0 — PP por NC só leitura: taxa do mundo (2 por padrão, LB p. 31; 3/4 opcional, GAS p. 88–89). --}}
         <span class="campo-leitura campo-pp">PP/NC
           <span class="campo-valor">{{ppPorNC}}</span>
         </span>
       </div>
-      <datalist id="lista-patentes">
+      <datalist id="lista-patentes-{{sufixoIdFicha}}">
         <option value="Estudante da Academia / Genin">NC 4</option>
         <option value="Chuunin">NC 8</option>
         <option value="Jounin Especial (Tokubetsu Jounin)">NC 10</option>
@@ -116,12 +119,12 @@
     {{#if eMarionete}}
     <div class="recurso recurso-absorcao">
       <span class="recurso-nome">{{localize "SHINOBI.Absorcao"}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{absorcaoMarionete.value}}" aria-valuemin="0" aria-valuemax="{{absorcaoMarionete.max}}" aria-label="Absorção {{absorcaoMarionete.value}} de {{absorcaoMarionete.max}}">
+      <div class="recurso-barra" role="meter" aria-valuenow="{{absorcaoMarionete.meter}}" aria-valuemin="0" aria-valuemax="{{absorcaoMarionete.maxMeter}}" aria-label="{{localize "SHINOBI.Absorcao"}}" aria-valuetext="{{absorcaoMarionete.value}} de {{absorcaoMarionete.max}}">
         <span class="recurso-preenchimento" style="width: {{absorcaoMarionete.pct}}%"></span>
       </div>
       <span class="recurso-valores">
         <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
-          <input name="system.marionete.absorcaoAtual" type="number" min="0" step="1" value="{{absorcaoMarionete.value}}" aria-label="{{localize "SHINOBI.Absorcao"}} {{localize "SHINOBI.Atual"}}" />
+          <input name="system.marionete.absorcaoAtual" type="number" inputmode="numeric" min="0" max="9999" step="1" value="{{absorcaoMarionete.value}}" aria-label="{{localize "SHINOBI.Absorcao"}} {{localize "SHINOBI.Atual"}}" />
         </label>
         <span class="recurso-maximo">/ <strong>{{absorcaoMarionete.max}}</strong></span>
       </span>
@@ -130,24 +133,24 @@
     {{else}}
     <div class="recurso recurso-vitalidade{{#unless (gte pctVitalidade 25)}} recurso-critico{{/unless}}">
       <span class="recurso-nome">{{localize "SHINOBI.Vitalidade"}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.vitalidade.value}}" aria-valuemin="-99" aria-valuemax="{{system.recursos.vitalidade.max}}" aria-label="Vitalidade {{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">
+      <div class="recurso-barra" role="meter" aria-valuenow="{{vitalidadeMeter}}" aria-valuemin="-99" aria-valuemax="{{vitalidadeMaxMeter}}" aria-label="{{localize "SHINOBI.Vitalidade"}}" aria-valuetext="{{system.recursos.vitalidade.value}} de {{system.recursos.vitalidade.max}}">
         <span class="recurso-preenchimento" style="width: {{pctVitalidade}}%"></span>
       </div>
       <span class="recurso-valores">
         <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
-          <input name="system.recursos.vitalidade.value" type="number" step="1" value="{{system.recursos.vitalidade.value}}" aria-label="{{localize "SHINOBI.Vitalidade"}} {{localize "SHINOBI.Atual"}}" />
+          <input name="system.recursos.vitalidade.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{system.recursos.vitalidade.value}}" aria-label="{{localize "SHINOBI.Vitalidade"}} {{localize "SHINOBI.Atual"}}" />
         </label>
         <span class="recurso-maximo">/ <strong>{{system.recursos.vitalidade.max}}</strong></span>
       </span>
     </div>
     <div class="recurso recurso-chakra{{#unless (gte pctChakra 25)}} recurso-critico{{/unless}}">
       <span class="recurso-nome">{{localize "SHINOBI.Chakra"}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.chakra.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.chakra.max}}" aria-label="Chakra {{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}">
+      <div class="recurso-barra" role="meter" aria-valuenow="{{chakraMeter}}" aria-valuemin="0" aria-valuemax="{{chakraMaxMeter}}" aria-label="{{localize "SHINOBI.Chakra"}}" aria-valuetext="{{system.recursos.chakra.value}} de {{system.recursos.chakra.max}}">
         <span class="recurso-preenchimento" style="width: {{pctChakra}}%"></span>
       </div>
       <span class="recurso-valores">
         <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
-          <input name="system.recursos.chakra.value" type="number" step="1" value="{{system.recursos.chakra.value}}" aria-label="{{localize "SHINOBI.Chakra"}} {{localize "SHINOBI.Atual"}}" />
+          <input name="system.recursos.chakra.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{system.recursos.chakra.value}}" aria-label="{{localize "SHINOBI.Chakra"}} {{localize "SHINOBI.Atual"}}" />
         </label>
         <span class="recurso-maximo">/ <strong>{{system.recursos.chakra.max}}</strong></span>
       </span>
@@ -155,31 +158,31 @@
     {{#if system.recursos.absorcao.max}}
     <div class="recurso recurso-absorcao">
       <span class="recurso-nome">{{localize "SHINOBI.Absorcao"}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{system.recursos.absorcao.value}}" aria-valuemin="0" aria-valuemax="{{system.recursos.absorcao.max}}" aria-label="Absorção {{system.recursos.absorcao.value}} de {{system.recursos.absorcao.max}}">
+      <div class="recurso-barra" role="meter" aria-valuenow="{{absorcaoMeter}}" aria-valuemin="0" aria-valuemax="{{absorcaoMaxMeter}}" aria-label="{{localize "SHINOBI.Absorcao"}}" aria-valuetext="{{system.recursos.absorcao.value}} de {{system.recursos.absorcao.max}}">
         <span class="recurso-preenchimento" style="width: {{pctAbsorcao}}%"></span>
       </div>
       <span class="recurso-valores">
         <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
-          <input name="system.recursos.absorcao.value" type="number" step="1" value="{{system.recursos.absorcao.value}}" aria-label="{{localize "SHINOBI.Absorcao"}} {{localize "SHINOBI.Atual"}}" />
+          <input name="system.recursos.absorcao.value" type="number" inputmode="numeric" min="0" max="9999" step="1" value="{{system.recursos.absorcao.value}}" aria-label="{{localize "SHINOBI.Absorcao"}} {{localize "SHINOBI.Atual"}}" />
         </label>
         <label><span class="sr-only">{{localize "SHINOBI.Maximo"}}</span>
-          <input name="system.recursos.absorcao.max" {{#if modoJogar}}disabled{{/if}} type="number" step="1" value="{{system.recursos.absorcao.max}}" aria-label="{{localize "SHINOBI.Absorcao"}} {{localize "SHINOBI.Maximo"}}" />
+          <input name="system.recursos.absorcao.max" {{#if modoJogar}}disabled data-motivo="Absorção máxima travada no modo Jogar — troque para Editar para alterar."{{/if}} type="number" inputmode="numeric" min="0" max="9999" step="1" value="{{system.recursos.absorcao.max}}" aria-label="{{localize "SHINOBI.Absorcao"}} {{localize "SHINOBI.Maximo"}}" />
         </label>
       </span>
     </div>
     {{/if}}
     {{/if}}
     {{!-- v2.40.0 — Resumo de combate sempre visível (só leitura): CC/CD/ESQ/LM + iniciativa/deslocamento derivados. Rolar continua na Principal/HUD — aqui é o número à vista em qualquer aba. --}}
-    <div class="combate-resumo" aria-label="{{localize "SHINOBI.HabilidadesCombate"}}">
+    <div class="combate-resumo" role="group" aria-label="{{localize "SHINOBI.HabilidadesCombate"}}">
       {{#each habilidadesResumo as |hab|}}
-      <span class="combate-chip" tabindex="0" title="{{hab.nome}}" aria-label="{{hab.nome}} {{hab.valor}}"><span class="combate-chip-nome">{{hab.abrev}}</span><strong>{{hab.valor}}</strong></span>
+      <span class="combate-chip" title="{{hab.nome}}"><span class="sr-only">{{hab.nome}} </span><span class="combate-chip-nome" aria-hidden="true">{{hab.abrev}}</span><strong>{{hab.valor}}</strong></span>
       {{/each}}
       {{!-- v2.40.3/v2.40.4 — Dureza sempre visível (pedido do usuário). Valor efetivo (maior entre derivada e manual); a dureza manual virou campo pequeno editável no próprio chip (saiu do rodapé da Principal). Marionete: só o valor derivado dela, sem campo manual. --}}
-      <span class="combate-chip combate-chip-dureza" tabindex="0" aria-label="{{localize "SHINOBI.Dureza"}} {{durezaChip.valor}}" title="{{localize "SHINOBI.Dureza"}}{{#if durezaChip.derivada}} (derivada {{durezaChip.derivada}} · manual {{durezaChip.manual}}){{/if}}"><span class="combate-chip-nome">{{localize "SHINOBI.Dureza"}}</span><strong>{{durezaChip.valor}}</strong>{{#if (ne durezaChip.manual null)}}<label class="dureza-manual"><span class="sr-only">{{localize "SHINOBI.DurezaManual"}}</span><input name="system.recursos.dureza" {{#if modoJogar}}disabled{{/if}} type="number" min="0" step="1" value="{{system.recursos.dureza}}" aria-label="{{localize "SHINOBI.DurezaManual"}}" title="{{localize "SHINOBI.DurezaManual"}}" /></label>{{/if}}</span>
-      {{#if (ne iniciativaBonus null)}}<span class="combate-chip" tabindex="0" aria-label="{{localize "SHINOBI.Iniciativa"}} {{iniciativaBonus}}" title="{{localize "SHINOBI.Iniciativa"}} (1d8 + {{iniciativaBonus}} = {{iniciativaComposicao}})"><span class="combate-chip-nome">{{localize "SHINOBI.Iniciativa"}}</span><strong>{{#if (gte iniciativaBonus 0)}}+{{/if}}{{iniciativaBonus}}</strong></span>{{/if}}
-      {{#if (ne deslocamento null)}}<span class="combate-chip" tabindex="0" title="{{localize "SHINOBI.Deslocamento"}}" aria-label="{{localize "SHINOBI.Deslocamento"}} {{deslocamento}} m"><span class="combate-chip-nome">{{localize "SHINOBI.Deslocamento"}}</span><strong>{{deslocamento}} m</strong></span>{{/if}}
+      <span class="combate-chip combate-chip-dureza"{{#if durezaChip.derivada}} title="{{localize "SHINOBI.Dureza"}} (derivada {{durezaChip.derivada}} · manual {{durezaChip.manual}})"{{/if}}><span class="combate-chip-nome">{{localize "SHINOBI.Dureza"}}</span><strong>{{durezaChip.valor}}</strong>{{#if (ne durezaChip.manual null)}}<label class="dureza-manual"><span class="sr-only">{{localize "SHINOBI.DurezaManual"}}</span><input name="system.recursos.dureza" {{#if modoJogar}}disabled data-motivo="Dureza manual travada no modo Jogar — troque para Editar para alterar."{{/if}} type="number" inputmode="numeric" min="0" max="999" step="1" value="{{system.recursos.dureza}}" aria-label="{{localize "SHINOBI.DurezaManual"}}" /></label>{{/if}}</span>
+      {{#if (ne iniciativaBonus null)}}<span class="combate-chip" title="{{localize "SHINOBI.Iniciativa"}} (1d8 + {{iniciativaBonus}} = {{iniciativaComposicao}})"><span class="combate-chip-nome">{{localize "SHINOBI.Iniciativa"}}</span><strong>{{#if (gte iniciativaBonus 0)}}+{{/if}}{{iniciativaBonus}}</strong></span>{{/if}}
+      {{#if (ne deslocamento null)}}<span class="combate-chip"><span class="combate-chip-nome">{{localize "SHINOBI.Deslocamento"}}</span><strong>{{deslocamento}} m</strong></span>{{/if}}
       {{!-- v2.40.5 — EXP no sempre visível (pedido do usuário): só com a regra opcional de mundo ligada; jogador só lê, só o mestre modifica (input desabilitado + bloqueio em _preUpdate). O botão Evoluir por EXP mora no mesmo chip e continua só do mestre. --}}
-      {{#if expAtiva}}<span class="combate-chip combate-chip-exp" title="{{localize "SHINOBI.Criacao.Exp"}}"><span class="combate-chip-nome">{{localize "SHINOBI.Criacao.ExpCurto"}}</span><label class="exp-campo"><span class="sr-only">{{localize "SHINOBI.Criacao.Exp"}}</span><input name="system.criacao.exp" type="number" min="0" max="100" step="0.1" value="{{system.criacao.exp}}" {{#unless isGM}}disabled{{/unless}} aria-label="{{localize "SHINOBI.Criacao.Exp"}}" /></label>{{#if (gte system.criacao.exp 100)}}{{#if isGM}}<button type="button" class="exp-evoluir" data-action="evoluirPorExp">{{localize "SHINOBI.Criacao.EvoluirPorExp"}}</button>{{/if}}{{/if}}</span>{{/if}}
+      {{#if expAtiva}}<span class="combate-chip combate-chip-exp" title="{{localize "SHINOBI.Criacao.Exp"}}"><span class="combate-chip-nome">{{localize "SHINOBI.Criacao.ExpCurto"}}</span><label class="exp-campo"><span class="sr-only">{{localize "SHINOBI.Criacao.Exp"}}</span><input name="system.criacao.exp" type="number" inputmode="decimal" min="0" max="100" step="0.1" value="{{system.criacao.exp}}" {{#unless isGM}}disabled data-motivo="EXP — só o mestre altera."{{/unless}} aria-label="{{localize "SHINOBI.Criacao.Exp"}}" /></label>{{#if (gte system.criacao.exp 100)}}{{#if isGM}}<button type="button" class="exp-evoluir" data-action="evoluirPorExp">{{localize "SHINOBI.Criacao.EvoluirPorExp"}}</button>{{/if}}{{/if}}</span>{{/if}}
     </div>
     {{#if system.derivados.exaustoChakraZero}}
     <p class="faixa-vitalidade">{{localize "SHINOBI.ExaustoChakraZero"}}</p>

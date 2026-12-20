@@ -1,14 +1,39 @@
 # compendium/packs/ — Compêndios do módulo
 
+Estado atual (módulo v1.8.10): **469 entradas em 28 packs**, sem
+`efeitosCatalogo` em nenhum item (catálogo de efeitos central no
+sistema desde a v1.7.0; poder guarda `poderId` + `escolhasPoder: []`).
+Contagem por pack: aptidoes-combate 124 · hijutsus-livro-basico 52 ·
+hijutsus-hijutsus-vol-2 92 · hijutsus-hijutsus-4-1b 49 ·
+hijutsus-guia-avancado 8 · saika-ikki 7 · armas 43 · equipamentos 6 ·
+equipamentos-hijutsus-4-1b 3 · equipamentos-hijutsus-vol-2 1 ·
+armas-fogo 6 · ferramentas-utilitarias 10 · dispositivos-kugutsu 20 ·
+aptidoes-kugutsu 6 · kugutsu 3 · jutsus 7 · 9× poderes-* 1 ·
+kuchiyose-livro-basico 6 · kuchiyose 9 · kuchiyose-hijutsus-vol-2 8.
+Nenhuma chave fora do schema do DataModel no dado cru do `.db`
+(onda 63 caça-erros: 2.223 chaves legadas removidas após diff
+efeitos/todo × catálogo — talento `tipo`/`origem`/`custo`/
+`categoria`/`todo`/`gratuita`, hijutsu `efeitos`/`livro`/
+`atualizacao`/`todo`, jutsu `elemento`/`nivel`/`nivelUsado`
+materializados em `naturezaId`/`nivelComprado`, ator
+`identidade.*` legada/`recursoExtra`/`habilidades.*.valor`
+derivado; `restrita` materializada nas 13 de Kugutsu/Saika).
+Identidade de cada entrada é o `snsId` explícito ou derivável dos
+ids de catálogo (efeito restrito inclui a origem); o índice do
+compêndio expõe esses campos (`compendiumIndexFields` no sistema).
+Efeitos/todo/custo vivem no catálogo em código, não no pack;
+`tools/validar-compendio-v3300.mjs` (na suíte) reprova chave
+fora do schema e divergência LevelDB × `.db`.
+
 ## v2.27.0 — os compêndios saíram do sistema
 
 Desde a v2.27.0 os compêndios vivem no módulo próprio **"Shinobi no
 Sho — Compêndio"** (`compendium/`, mesmo repositório do sistema):
 `module.json` declara os 28 packs e as pastas; o sistema (v2.27.0+)
 declara o módulo como obrigatório (`system.json >
-relationships.requires`). Atualizações do compêndio saem por release
-do módulo (`compendium-vX.Y.Z`), sem reinstalar o sistema — e o
-sistema continua atualizando pelo manifesto de sempre. Os geradores
+relationships.requires`). Atualizações de sistema e
+compêndio saem juntas na mesma release do repositório (dois
+manifestos + dois zips), sem reinstalar. Os geradores
 (`gerar-*.mjs`, fora do pacote) agora escrevem aqui, e os `img` das
 entradas apontam para `modules/shinobi-no-sho-compendium/assets/icones/`.
 Nenhuma entrada mudou de `_id`, nome, tipo ou conteúdo na mudança —
@@ -140,7 +165,7 @@ pastas da barra lateral).
   página) e o campo `todo` com o que NÃO CONSTA nos livros para aquela
   aptidão. Gerado pelo mesmo script acima.
 - `aptidoes-combate.db` — v1.1.0. Compêndio de Itens do tipo `talento`
-  (declarado em `module.json > packs`): as 79 aptidões do
+  (declarado em `module.json > packs`): as 124 aptidões do
   catálogo (`module/config.mjs > APTIDOES_COMBATE`), uma por linha
   (formato JSONL do Foundry). Cada entrada traz nome, tipo Combate,
   custo ("Gratuita (1 das 3)" ou "2 pontos de poder"), `aptidaoId`,
@@ -148,27 +173,21 @@ pastas da barra lateral).
   NÃO CONSTA nos livros para aquela aptidão. O compêndio é gerado a
   partir do catálogo — para regenerar: `node ~/workspace/shinobi-no-sho/gerar-aptidoes.mjs`
   (o script lê `APTIDOES_COMBATE`; guarde-o fora da pasta do sistema).
-- `hijutsus-livro-basico.db`, `hijutsus-guia-avancado.db`,
-  `hijutsus-hijutsus-4-1b.db`, `hijutsus-hijutsus-vol-2.db` — v2.4.0.
-  Compêndios de Itens do tipo `hijutsu` (declarados em
-  `module.json > packs`), UM POR LIVRO-FONTE: Livro Básico 4.1.b
-  (9 hijutsus), Guia Avançado — Edição 10 Anos (5), Livro de
-  Hijutsus 4.1.b (6) e Livro de Hijutsus Vol 2 (2026) (25) — total
-  45, do catálogo (`module/config.mjs > HIJUTSU_DETALHES`, cada
-  entrada com `livro` de origem e `atualizacoes`; quando um
-  hijutsu tem atualização num livro posterior, há UMA só entrada,
-  com a versão atualizada valendo). Cada entrada traz nome, tipo,
-  nível 1, pré-requisitos, recurso especial, fonte (livro +
-  página), `livro`, `atualizacao` (texto resumido), o campo
-  `todo` com o que NÃO CONSTA nos livros para aquele hijutsu e,
-  desde a v2.8.0, o campo `efeitos` com o texto dos efeitos por
-  nível catalogados (303 efeitos — `module/efeitos-hijutsu.mjs`). O
-  compêndio único `packs/hijutsus.db` (v0.4.0–v2.3.0) foi
-  substituído por estes 4 — os `_id` das entradas são os mesmos
-  (determinísticos pelo nome). Os compêndios são gerados a partir
-  do catálogo — para regenerar: `node
-  ~/workspace/shinobi-no-sho/gerar-hijutsus.mjs` (o script lê
-  `HIJUTSU_DETALHES` e `efeitos-hijutsu.mjs`; guarde-o fora da pasta do sistema).
+- `hijutsus-livro-basico.db` (52), `hijutsus-guia-avancado.db` (8),
+  `hijutsus-hijutsus-4-1b.db` (49), `hijutsus-hijutsus-vol-2.db` (92)
+  — UM PACK POR LIVRO-FONTE, com container + aptidões restritas
+  arrastáveis do livro: LB 19 containers `hijutsu` + 32 talentos +
+  1 `jutsu` (Magen, poder comum); Guia Avançado 5 + 3; H1 12 + 37;
+  H2 27 + 65. Container guarda identidade (`hijutsuId`/`claId`),
+  tipo, nível, custos e `efeitosEscolhidos`; efeitos/fonte/todo vivem
+  no catálogo em código (`HIJUTSU_DETALHES`/`efeitos-hijutsu.mjs`),
+  sem `efeitosCatalogo` no item e sem campos legados
+  `efeitos`/`livro`/`atualizacao`/`todo` no `.db` (onda 63).
+  Regenerar (fora do pacote, nesta ordem):
+  `gerar-hijutsus.mjs` → `gerar-aptidoes-restritas.mjs` →
+  `gerar-poderes-restritos.mjs` → `compactar-poderes-v150.mjs` →
+  `poderes-modelo-antigo-v170.mjs` (remove `efeitosCatalogo`) →
+  `achatar-packs-v120.mjs` → `compilar-packs-leveldb.mjs`.
 
 - `equipamentos.db`, `equipamentos-hijutsus-4-1b.db`,
   `equipamentos-hijutsus-vol-2.db` — declarados em
@@ -181,11 +200,16 @@ pastas da barra lateral).
   123–125), gerado por `gerar-jutsus-basicos.mjs` (fora do sistema).
   Antes o arquivo `packs/jutsus.db` não existia e o compêndio
   aparecia quebrado no Foundry.
-- Poderes comuns: 9 packs `poderes-*`, 1 item por poder com
-  `efeitosCatalogo` embutido (v1.5.0); o antigo pack único de
-  efeitos não existe mais.
+- Poderes comuns: 9 packs `poderes-*`, 1 item por poder, **sem
+  `efeitosCatalogo`** (v1.7.0): o item guarda `poderId`,
+  `nivelComprado` e `escolhasPoder: []`; efeitos e funcionamento vêm
+  do catálogo central do sistema. O antigo pack único de efeitos não
+  existe mais.
 
-Formato: pastas com documentos JSON/YAML são mais simples de versionar
-em git do que o LevelDB `.db` compilado. O Foundry compila os packs na
-instalação; ver a documentação oficial de compêndios antes de criar o
-primeiro pack.
+Formato: cada pack tem a fonte legível `<nome>.db` (JSONL, uma
+entrada por linha, escrita pelos geradores `gerar-*.mjs` fora do
+pacote) e a pasta LevelDB `<nome>/` que o Foundry lê, compilada por
+`compilar-packs-leveldb.mjs` (CLI oficial) e verificada chave a chave
+contra o `.db`. O Foundry não compila nada na instalação: regenerou
+o `.db`, recompila o LevelDB antes de publicar. Receita completa e
+ordem dos passos: `../README.md` › Regenerar os packs.

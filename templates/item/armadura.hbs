@@ -4,40 +4,40 @@
   <div class="item-grade">
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Categoria"}}</span>
-      <select name="system.categoria">{{#each ficha.categoriaOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      <select name="system.categoria" {{#unless modoEditar}}disabled{{/unless}}>{{#each ficha.categoriaOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Absorcao"}}</span>
-      <input name="system.absorcao" type="number" min="0" step="1" value="{{system.absorcao}}" />
+      <input name="system.absorcao" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.absorcao}}" max="999"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Penalidade"}}</span>
-      <input name="system.penalidade" type="number" min="-9" max="0" step="1" value="{{system.penalidade}}" />
+      <input name="system.penalidade" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="-9" max="0" step="1" value="{{system.penalidade}}" />
     </label>
     {{#if ficha.penalidadeSemAptidao}}
-    <div class="item-campo item-campo-leitura" tabindex="0">
+    <div class="item-campo item-campo-leitura">
       <span class="item-rotulo">{{localize "SHINOBI.Item.PenalidadeSemAptidao"}}</span>
       <span class="item-valor">{{ficha.penalidadeSemAptidao}}</span>
     </div>
     {{/if}}
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Preco"}} (Ryos)</span>
-      <input name="system.preco" type="number" min="0" step="1" value="{{system.preco}}" />
+      <input name="system.preco" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.preco}}" max="999999999"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Compartimentos"}}</span>
-      <input name="system.compartimentos" type="number" min="0" step="1" value="{{system.compartimentos}}" />
+      <input name="system.compartimentos" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.compartimentos}}" max="99"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Quantidade"}}</span>
-      <input name="system.quantidade" type="number" min="0" step="1" value="{{system.quantidade}}" />
+      <input name="system.quantidade" {{#unless editavel}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.quantidade}}" max="9999"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
-      <input name="system.bonus" type="text" value="{{system.bonus}}" />
+      <input name="system.bonus" {{#unless modoEditar}}disabled{{/unless}} type="text" value="{{system.bonus}}" />
     </label>
     <label class="item-campo item-campo-check">
-      <input name="system.vestida" type="checkbox" {{checked system.vestida}} />
+      <input name="system.vestida" {{#unless editavel}}disabled{{/unless}} type="checkbox" {{checked system.vestida}} />
       <span>{{localize "SHINOBI.Vestida"}}</span>
     </label>
   </div>

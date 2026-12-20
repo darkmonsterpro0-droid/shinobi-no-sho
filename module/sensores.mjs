@@ -123,8 +123,11 @@ export const SENTIDOS_SNS = Object.freeze([
   })
 ]);
 
-export const sentidoPorSnsId = (snsId) =>
-  SENTIDOS_SNS.find((s) => s.snsId === snsId) ?? null;
+// Onda 202: caixa/espaço do snsId canônico resolve (anulado onda
+// 146 e camuflagem onda 172 já normalizavam; aqui sumia o sentido).
+export const sentidoPorSnsId = (snsId) => typeof snsId === "string"
+  ? SENTIDOS_SNS.find((s) => s.snsId.toLowerCase() === snsId.trim().toLowerCase()) ?? null
+  : null;
 
 /** Modos de detecção da base (Foundry v14): walls:false, sem identidade. */
 export const MODOS_DETECCAO_SNS = Object.freeze(
@@ -133,35 +136,88 @@ export const MODOS_DETECCAO_SNS = Object.freeze(
     .map((s) => Object.freeze({
       id: s.modoId, label: `Shinobi: ${s.nome}`, type: "OTHER",
       walls: false, angle: 360, revelaIdentidade: false,
-      snsIds: SENTIDOS_SNS.filter((x) => x.modoId === s.modoId).map((x) => x.snsId)
+      // Onda 146: congelado — push forjado punha sentido alheio no modo.
+      snsIds: Object.freeze(SENTIDOS_SNS.filter((x) => x.modoId === s.modoId)
+        .map((x) => x.snsId))
     })));
 
+// Onda 172: opts/posse/modos/estado só objeto (array forjado com
+// propriedade cunhava difOlfato/solo; idem ctx/alvo nas ondas 95/125).
+// Onda 217: só propriedade própria (spread) — herança de protótipo
+// cunhava posse/modos; estado já era own-only (hasOwn/entries).
+const objeto = (v) => v && typeof v === "object" && !Array.isArray(v)
+  ? { ...v } : {};
+
 /** Dif do teste de Rastrear do Sensor Limitado (olfato), LB p. 83. */
-export function difOlfato({ ambienteForte = false } = {}) {
-  return ambienteForte ? 30 : 20;
+export function difOlfato(opts = {}) {
+  // Onda 146: null lançava; "false"/"0" truthy viravam Dif 30.
+  // Onda 217: getter que lança fecha em 20, sem vazar.
+  try { return objeto(opts).ambienteForte === true ? 30 : 20; }
+  catch { return 20; }
 }
 
-const num = (v) => Math.max(0, Math.floor(Number(v) || 0));
+// Onda 86: Infinity/NaN não viram alcance infinito nem prova de solo.
+// Onda 89: boolean também não (true virava rastrear/chakra 1).
+// Onda 134: só number|string (Symbol lançava no Number()).
+// Onda 146: string só decimal ("0x10"/"1e2" cunhavam Rastrear/chakra).
+// Onda 217: vírgula decimal pt-BR prova igual ao ponto ("9,5").
+const decimal = (v) => typeof v === "number" ? v
+  : typeof v === "string" && /^[+-]?\d+([.,]\d+)?$/.test(v.trim())
+    ? Number(v.trim().replace(",", ".")) : NaN;
+const num = (v) => Number.isFinite(decimal(v))
+  ? Math.min(999, Math.max(0, Math.floor(decimal(v)))) : 0;
 
 /**
  * Fonte única: {tem, ligado, alcance} por snsId, derivado do ctx.
  * ctx.posse é calculado pelo adaptador do ator (documents.sentidos)
  * com os helpers de posse existentes; aqui só regra de sentido.
  */
-export function sentidosDoAtor(ctx = {}) {
+export function sentidosDoAtor(ctxBruto) {
+  // Onda 217: getter que lança devolve o catálogo desligado
+  // (mesma forma), sem derrubar ficha/HUD; onda 198 era só o chamador.
+  try { return sentidosDoAtorInterno(ctxBruto); }
+  catch {
+    return SENTIDOS_SNS.map((s) => ({ ...s, tem: false, ligado: false,
+      ativo: false, alcance: null, desligadoPor: null,
+      alternavel: false, usavel: false }));
+  }
+}
+
+function sentidosDoAtorInterno(ctxBruto) {
+  const ctx = objeto(ctxBruto); // onda 217: ctx own-only (idem posse)
   const rastrear = num(ctx.rastrear);
   const espirito = num(ctx.espirito);
-  const posse = ctx.posse ?? {};
-  const modos = ctx.modos ?? {};
-  const estado = ctx.estado ?? {};
-  const statuses = new Set((ctx.statuses ?? [])
-    .map((s) => String(s).replace(/^sns-/, "")));
-  const anulados = new Set((ctx.sentidosAnulados ?? []).map(String));
+  // Onda 125: posse/modos/estado só objeto; "false" string não
+  // tem nem liga sentido (idem estado.ligado, onda 92).
+  const posse = objeto(ctx.posse);
+  const modos = objeto(ctx.modos);
+  const estado = objeto(ctx.estado);
+  // Onda 146: só string entra (Object.create(null) lançava no
+  // String()); caixa/acento/espaço normalizam — flag manual do
+  // Anular Sentido ("visão"/"audição") e status "SNS-CEGO" casam.
+  const norm = (v) => typeof v === "string"
+    ? v.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    : null;
+  const chave = (v) => norm(v)?.replace(/^sns-/, "") ?? null;
+  // Onda 187: statuses é Set nativo no Foundry (config/documents já
+  // aceitam Array|Set); só Array deixava cego/inconsciente ligado.
+  // Onda 202: string única também é forma de status/anulado —
+  // sem ela a condição não desligava (fail-open).
+  // Onda 232: string "cego, surdo" idem — lista manual com
+  // vírgula/ponto-e-vírgula não desligava nenhum (fail-open).
+  const lista = (v) => Array.isArray(v) || v instanceof Set ? [...v]
+    : typeof v === "string" && v.trim() ? v.split(/[,;]/) : [];
+  const statuses = new Set(lista(ctx.statuses).map(chave).filter(Boolean));
+  const anulados = new Set(lista(ctx.sentidosAnulados)
+    .map(chave).filter(Boolean));
   // null/undefined = sem aptidão Sensor; "" = item legado sem escolha
   // estruturada (era Sensor normal antes da escolha existir).
-  const variante = ["solo", "olfato", "normal"].includes(posse.sensorVariante)
-    ? posse.sensorVariante
-    : (posse.sensorVariante === "" ? "normal" : null);
+  // Onda 187: caixa/espaço do valor canônico não perde o sentido.
+  // Onda 232: legado só-espaços é o "" com espaço (idem caixa).
+  const varianteNorm = norm(posse.sensorVariante);
+  const variante = ["solo", "olfato", "normal"].includes(varianteNorm)
+    ? varianteNorm
+    : (varianteNorm === "" ? "normal" : null);
   const alcanceSensor = 10 + 2 * rastrear;
 
   const temDe = (s) => {
@@ -169,21 +225,21 @@ export function sentidosDoAtor(ctx = {}) {
       case "sns.aptidao.sensor": return variante === "normal";
       case "sns.aptidao.sensor.solo": return variante === "solo";
       case "sns.aptidao.sensor.olfato": return variante === "olfato";
-      case "sns.efeito-restrito.cla-inuzuka.hakkenNoJutsu": return !!posse.hakken;
-      case "sns.efeito-restrito.cla-uzumaki.kaguraShingan": return !!posse.kagura;
-      case "sns.efeito-restrito.cla-hyuuga.byakugan": return !!posse.byakugan;
-      case "sns.aptidao.senjutsuNivel1": return num(posse.senjutsuNivel) >= 1;
+      case "sns.efeito-restrito.cla-inuzuka.hakkenNoJutsu": return posse.hakken === true;
+      case "sns.efeito-restrito.cla-uzumaki.kaguraShingan": return posse.kagura === true;
+      case "sns.efeito-restrito.cla-hyuuga.byakugan": return posse.byakugan === true;
+      case "sns.aptidao.senjutsuNivel1": return num(posse.senjutsuNivel) === 1; // onda75: só o maior chip (Nv2 subsume Nv1)
       case "sns.aptidao.senjutsuNivel2": return num(posse.senjutsuNivel) >= 2;
-      case "sns.modo.jinchuuriki.kurama": return !!posse.kurama;
+      case "sns.modo.jinchuuriki.kurama": return posse.kurama === true;
       case "sns.efeito-restrito.cla-yamanaka.shindenshin": return num(posse.mentesNivel) >= 3;
       case "sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva":
-        return !!posse.audicao && rastrear >= 8;
-      case "sns.efeito-restrito.hijutsu-jingokuon.osekkai": return !!posse.osekkai;
-      case "sns.efeito-restrito.cla-uchiha.sharinganNv1": return !!posse.sharingan;
-      case "sns.efeito-restrito.hijutsu-rinnegan.rinneganAptidao": return !!posse.rinnegan;
+        return posse.audicao === true && rastrear >= 8;
+      case "sns.efeito-restrito.hijutsu-jingokuon.osekkai": return posse.osekkai === true;
+      case "sns.efeito-restrito.cla-uchiha.sharinganNv1": return posse.sharingan === true;
+      case "sns.efeito-restrito.hijutsu-rinnegan.rinneganAptidao": return posse.rinnegan === true;
       case "sns.efeito-restrito.hijutsu-kamijutsu.shikigamiNoMaiNivel2":
         return num(posse.papeisNivel) >= 2;
-      case "sns.item.samehada": return !!posse.samehada;
+      case "sns.item.samehada": return posse.samehada === true;
       default: return false;
     }
   };
@@ -207,40 +263,66 @@ export function sentidosDoAtor(ctx = {}) {
     }
   };
 
+  // Onda 202: chave de estado caixa/espaço liga (flag manual/macro);
+  // chave canônica presente manda sobre duplicada variante.
+  const estadoDe = (snsId) => {
+    if (Object.hasOwn(estado, snsId)) return estado[snsId];
+    const alvo = snsId.toLowerCase();
+    for (const [k, v] of Object.entries(estado))
+      if (k.trim().toLowerCase() === alvo) return v;
+    return undefined;
+  };
+
   return SENTIDOS_SNS.map((s) => {
     const tem = temDe(s);
-    const ativo = !!estado[s.snsId]?.ligado; // toggle manual / Kagura ativo
+    // Onda 92: só boolean true liga (flag "false" string ligava).
+    // Onda 187: estado aninhado array/função com ligado cunhava
+    // (a guarda da onda 172 era só no objeto do topo).
+    const ativo = objeto(estadoDe(s.snsId)).ligado === true;
     let ligado = false;
     if (tem) {
       if (s.uso === "toggle") ligado = ativo;
       else if (s.uso === "passivo-ativo") ligado = true; // passivo Kagura
       else if (s.uso === "permanente") ligado = true;
-      else if (s.snsId === "sns.efeito-restrito.cla-hyuuga.byakugan") ligado = !!modos.byakugan;
-      else if (s.snsId === "sns.efeito-restrito.cla-uchiha.sharinganNv1") ligado = !!modos.sharingan;
-      else if (s.snsId.startsWith("sns.aptidao.senjutsu")) ligado = !!modos.modoEremita;
-      else if (s.snsId === "sns.modo.jinchuuriki.kurama") ligado = ctx.modoJinchuuriki === "kurama";
+      else if (s.snsId === "sns.efeito-restrito.cla-hyuuga.byakugan") ligado = modos.byakugan === true;
+      else if (s.snsId === "sns.efeito-restrito.cla-uchiha.sharinganNv1") ligado = modos.sharingan === true;
+      else if (s.snsId.startsWith("sns.aptidao.senjutsu")) ligado = modos.modoEremita === true;
+      else if (s.snsId === "sns.modo.jinchuuriki.kurama") ligado = norm(ctx.modoJinchuuriki) === "kurama"; // onda 187: caixa/espaço
       else if (s.snsId === "sns.efeito-restrito.hijutsu-kamijutsu.shikigamiNoMaiNivel2")
-        ligado = !!modos.shikigamiNoMai;
+        ligado = modos.shikigamiNoMai === true;
       // uso "acao" (olfato) e "assistido" nunca ficam ligados.
     }
     if (s.snsId === "sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva"
       && tem && rastrear >= 12) ligado = true; // contínuo sem custo (H2 p. 48)
 
     // Desligamento por condição (mapa por sentido, LB p. 236, 277–278).
+    // Onda 67: vale também desligado — alternarSentido/usarOlfato
+    // consultam desligadoPor ANTES de ligar/usar; só com ligado ele
+    // nunca aparecia e dava p/ ligar/usar inconsciente/anulado.
     let desligadoPor = null;
-    if (ligado) {
-      if (statuses.has("inconsciente")) desligadoPor = "Inconsciente";
+    if (tem) {
+      // Onda 89: morto (derivado da Vitalidade, documents.sentidos
+      // injeta "morto") não sente — antes o sentido seguia ligado.
+      if (statuses.has("morto")) desligadoPor = "Morto";
+      else if (statuses.has("inconsciente")) desligadoPor = "Inconsciente";
       else if (statuses.has("cego") && s.categoria === "visao") desligadoPor = "Cego";
       else if (statuses.has("surdo") && s.categoria === "audicao") desligadoPor = "Surdo";
-      else if (anulados.has(s.snsId) || anulados.has(s.categoria)
+      else if (anulados.has(s.snsId.toLowerCase()) || anulados.has(s.categoria)
         || (anulados.has("sensor") && s.categoria === "chakra")
         || (anulados.has("especial") && s.canvas)) desligadoPor = "Anular Sentido";
       if (desligadoPor) ligado = false;
     }
 
     return {
-      ...s, tem, ligado, ativo: s.uso === "passivo-ativo" ? ativo : ligado,
-      alcance: tem ? alcanceDe(s, ativo) : alcanceDe(s, false),
+      ...s, tem, ligado,
+      // Onda 146: Kagura sem posse/desligado anunciava ativo/"ligado"
+      // no chip (flag residual); estado gravado não se perde.
+      ativo: tem && !desligadoPor
+        && (s.uso === "passivo-ativo" ? ativo : ligado),
+      // Onda 67: sem posse não há alcance (não anunciar número de
+      // sentido que o ator não tem). Onda 172: desligado, Kagura
+      // anuncia o passivo — flag ativo residual não dobra o chip.
+      alcance: tem ? alcanceDe(s, ativo && !desligadoPor) : null,
       desligadoPor,
       alternavel: tem && (s.uso === "toggle" || s.uso === "passivo-ativo")
         && !(s.snsId === "sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva"
@@ -258,19 +340,38 @@ export function sentidosDoAtor(ctx = {}) {
  * (LB p. 223; H2 p. 71–72).
  */
 export function podeDetectarSentido(snsId, alvo = {}) {
+  // Onda 217: getter que lança fecha o filtro, sem vazar p/ percepção.
+  try { return podeDetectarSentidoInterno(snsId, alvo); }
+  catch { return false; }
+}
+
+function podeDetectarSentidoInterno(snsId, alvo = {}) {
+  if (!alvo || typeof alvo !== "object" || Array.isArray(alvo)) return false; // onda 95/101: null/array não lança nem detecta
+  alvo = { ...alvo }; // onda 217: own-only (herdado não cunha/esconde)
   const s = sentidoPorSnsId(snsId);
   if (!s || !s.canvas) return false;
-  if (alvo.hidden) return false;
-  if (alvo.suprimidoChakra && s.filtro === "chakra") return false;
+  // Onda 125: só boolean true esconde/suprime ("false" string
+  // escondia o token e suprimia o chakra no filtro puro).
+  if (alvo.hidden === true) return false;
+  if (alvo.suprimidoChakra === true && s.filtro === "chakra") return false;
+  // Onda 232: chakra > 0 é > 0 — o floor do num() apagava
+  // fração positiva (<1); hex/bool/Infinity seguem fora (decimal).
+  const chakraPositivo = Number.isFinite(decimal(alvo.chakra))
+    && decimal(alvo.chakra) > 0;
   switch (s.filtro) {
-    case "chakra": return num(alvo.chakra) > 0;
+    case "chakra": return chakraPositivo;
     case "solo":
-      if (num(alvo.chakra) <= 0) return false;
+      if (!chakraPositivo) return false;
       if (alvo.tocandoSolo === true) return true;
       if (alvo.tocandoSolo === false) return false;
-      return num(alvo.elevacao) <= 0;
+      // Onda 89: elevação boolean (false=0) não prova contato com o solo.
+      // Onda 202: string decimal prova (idem chakra/distância, onda 146).
+      return Number.isFinite(decimal(alvo.elevacao))
+        && decimal(alvo.elevacao) <= 0;
     case "consciencia":
-      if (alvo.tipoAtor === "marionete") return false;
+      // Onda 187: caixa/espaço não furam "marionete não tem mente".
+      if (typeof alvo.tipoAtor === "string"
+        && alvo.tipoAtor.trim().toLowerCase() === "marionete") return false;
       return alvo.consciencia !== false;
     case "criatura": return true;
     default: return false;
@@ -283,9 +384,45 @@ export function podeDetectarSentido(snsId, alvo = {}) {
  * o solo). Sem distância conhecida, não prova alcance.
  */
 export function ignoraCamuflagemSentido(sentidos = [], distanciaM = null,
-  { alvoTocandoSolo = null } = {}) {
-  if (distanciaM === null || distanciaM === undefined) return false;
-  return (sentidos ?? []).some((s) => s.tem && s.ligado
-    && s.ignoraCamuflagem && s.alcance !== null && distanciaM <= s.alcance
-    && (s.filtro !== "solo" || alvoTocandoSolo === true));
+  opts = {}) {
+  // Onda 217: getter que lança (elemento/opts) fecha, sem vazar.
+  try { return ignoraCamuflagemSentidoInterno(sentidos, distanciaM, opts); }
+  catch { return false; }
+}
+
+function ignoraCamuflagemSentidoInterno(sentidos = [], distanciaM = null,
+  opts = {}) {
+  // Onda 146: " " virava 0 m, [5]/"0x5" convertiam, Symbol lançava,
+  // opts null lançava e ignoraCamuflagem "false" ignorava.
+  const distancia = decimal(distanciaM);
+  if (!Number.isFinite(distancia) || distancia < 0) return false;
+  const alvoTocandoSolo = objeto(opts).alvoTocandoSolo;
+  // Onda 217: Set também é forma de sentidos (idem statuses, onda 187).
+  return (Array.isArray(sentidos) || sentidos instanceof Set
+    ? [...sentidos] : []).some((s) => {
+    // Onda 187: elemento array/função com props cunhava (idem opts
+    // array da onda 172); só objeto simples entra.
+    // Onda 202: desligadoPor presente não ignora (elemento forjado/
+    // velho ligado:true); alcance string decimal prova (idem distância).
+    if (!s || typeof s !== "object" || Array.isArray(s)) return false;
+    s = { ...s }; // onda 217: own-only (herdado não cunha sentido)
+    if (s.tem !== true || s.ligado !== true || s.desligadoPor)
+      return false;
+    const alcance = decimal(s.alcance);
+    if (!Number.isFinite(alcance) || alcance < 0
+      || distancia > alcance) return false;
+    // Onda 172: snsId conhecido manda no catálogo — filtro/ignora
+    // forjados no objeto não furam solo nem cunham olfato/audição.
+    // Sem snsId (duck dos chamadores/testes), vale o campo, com
+    // caixa/espaço normalizados ("SOLO" não fura).
+    // Onda 187: snsId presente e desconhecido/não-string não cai no
+    // duck — identidade que não consta no catálogo não ignora.
+    const catalogo = sentidoPorSnsId(s.snsId); // onda 202: fonte única
+    if (s.snsId !== undefined && !catalogo) return false;
+    const ignora = catalogo ? catalogo.ignoraCamuflagem
+      : s.ignoraCamuflagem === true;
+    const filtro = catalogo ? catalogo.filtro
+      : (typeof s.filtro === "string" ? s.filtro.trim().toLowerCase() : "");
+    return ignora && (filtro !== "solo" || alvoTocandoSolo === true);
+  });
 }

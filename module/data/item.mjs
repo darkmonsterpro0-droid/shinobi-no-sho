@@ -15,7 +15,24 @@
  * ---------------------------------------------------------------------------
  */
 
+import { RANKS, HABILIDADES_TESTE, DANOS_BASE_TIPO, NATUREZAS_ID, ORIGENS_TIPO,
+  HIJUTSU_TIPOS, RECURSOS_ESPECIAIS_ID, MODOS_JINCHUURIKI, BIJUUS,
+  CLASSES_EQUIPAMENTO, ORIGENS_AQUISICAO, sanearEnum, sanearNumero, numeroDecimalLegado, sanearNumerosLegado,
+  sanearSnsId, sanearTextosLegado, sanearTiposLegado, snsIdValido, ehObjetoPlano, naturezaLegadaRecuperavel,
+  naturezaDeTextoLegado,
+  registrarDescarteMigracao, registrarApagadoMigracao,
+  TETOS_NUMERICOS } from "./enums.mjs";
+
 const fields = foundry.data.fields;
+
+/** Escolha de poder por nível/tier (v2.94.0): forma fechada. */
+function campoEscolhaPoder() {
+  return new fields.SchemaField({
+    nivel: new fields.NumberField({ required: true, integer: true, initial: 1, min: 1, max: 10 }),
+    efeitoId: new fields.StringField({ required: true, blank: true, initial: "" }),
+    tier: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.tier })
+  });
+}
 
 /** Base comum: descrição em HTML (texto rico). */
 class BaseItemData extends foundry.abstract.TypeDataModel {
@@ -25,7 +42,10 @@ class BaseItemData extends foundry.abstract.TypeDataModel {
       /** v3.18.0 — Identidade estável explícita (sns.*) p/ item sem
        * campo de catálogo próprio (arma/equipamento do compêndio).
        * "" = deriva dos ids de catálogo (registro.snsIdDeItem). */
-      snsId: new fields.StringField({ required: true, blank: true, initial: "" })
+      snsId: new fields.StringField({ required: true, blank: true, initial: "",
+        validate: (v) => !v || snsIdValido(v) }),
+      /** Proveniência (livro + página) do compêndio: arrastar não perde. */
+      fonte: new fields.StringField({ required: true, blank: true, initial: "" })
     };
   }
 
@@ -34,7 +54,114 @@ class BaseItemData extends foundry.abstract.TypeDataModel {
   }
 
   static migrateData(source, options) {
-    return super.migrateData(source, options);
+    const dados = super.migrateData(source, options);
+    if (dados && typeof dados === "object") {
+      for (const campo of ["efeitosEscolhidos", "traits"])
+        if (campo in dados) {
+          // Onda 190 — Set vira array antes do não-array apagar
+          // (macro/import; idem dispositivos no ator).
+          if (dados[campo] instanceof Set)
+            dados[campo] = [...dados[campo]];
+          // Onda 111 — array gigante corta antes do dedupe (teto
+          // final 200 é do sanearTextosLegado; bruto generoso).
+          if (Array.isArray(dados[campo]) && dados[campo].length > 10000) {
+            registrarDescarteMigracao(campo,
+              `${dados[campo].length} item(ns)`, "10000 mantido(s)");
+            dados[campo] = dados[campo].slice(0, 10000);
+          }
+          if (!Array.isArray(dados[campo])) {
+            // Onda 180 — não-array não-vazio sumia sem registro
+            // (escolhasPoder já registrava pela varredura de tipos).
+            registrarApagadoMigracao(dados, campo);
+            dados[campo] = [];
+            continue;
+          }
+          const antes = dados[campo].length;
+          // Onda 91 — trim antes do dedupe (" katon" ≠ "katon" duplicava).
+          // Onda 136 — elemento gigante sai antes do trim/dedupe:
+          // trait/efeito é id curto (pack máx. 28/43); truncado
+          // colidia com outro e virava identidade falsa.
+          const limpo = [...new Set(dados[campo]
+            .filter((v) => typeof v === "string" && v.length <= 1000)
+            .map((v) => v.trim())
+            .filter((v) => v && v.length <= 200))];
+          if (antes > limpo.length)
+            registrarDescarteMigracao(campo, `${antes - limpo.length} repetido(s)/inválido(s)`,
+              `${limpo.length} mantido(s)`);
+          // Onda 180 — conteúdo já limpo não regrava (congelado).
+          if (limpo.length !== antes
+            || limpo.some((v, i) => v !== dados[campo][i]))
+            dados[campo] = limpo;
+        }
+      // Onda 68/79 — escolhasPoder duplicada é efeitoId+tier:
+      // aprender (tier 0) e evoluir (tier 1+) do mesmo efeito são
+      // escolhas distintas (LB p. 94); dedupe só por efeitoId
+      // apagava o tier 0 e a evolução sumia. Duplicata exata:
+      // fica o menor nível (slot em que foi escolhida).
+      if (dados.escolhasPoder instanceof Set)
+        dados.escolhasPoder = [...dados.escolhasPoder]; // onda 190
+      if (Array.isArray(dados.escolhasPoder)) {
+        if (dados.escolhasPoder.length > 1000) {
+          registrarDescarteMigracao("escolhasPoder",
+            `${dados.escolhasPoder.length} item(ns)`, "1000 mantido(s)");
+          dados.escolhasPoder = dados.escolhasPoder.slice(0, 1000);
+        }
+        const porEfeito = new Map();
+        // Onda 156 — chave/comparação já na forma saneada (tier
+        // forjado true/"0x1" vira 0 na varredura abaixo; dedupe na
+        // forma crua deixava duplicata pós-saneamento). Não atribui
+        // aqui: a varredura saneia e registra o descarte.
+        const inteiroEscolha = (v, min, max, padrao) => {
+          const n = numeroDecimalLegado(v);
+          return Number.isFinite(n)
+            ? Math.min(max, Math.max(min, Math.floor(n))) : padrao;
+        };
+        for (const c of dados.escolhasPoder) {
+          // Onda 111 — efeitoId não-string (123) não é escolha válida.
+          // Onda 220 — entrada classe/Date/Map idem dispositivo
+          // (onda 190): ficava no dado e o Date virava string no
+          // JSON, sem nivel/efeitoId acessíveis na volta.
+          if (!ehObjetoPlano(c)
+            || typeof c.efeitoId !== "string" || c.efeitoId.length > 1000
+            || !c.efeitoId.trim() || c.efeitoId.trim().length > 200) continue;
+          const chave = `${c.efeitoId.trim()}:${inteiroEscolha(c.tier, 0, TETOS_NUMERICOS.tier, 0)}`;
+          const atual = porEfeito.get(chave);
+          if (!atual || inteiroEscolha(c.nivel, 1, 10, 1)
+            < inteiroEscolha(atual.nivel, 1, 10, 1))
+            porEfeito.set(chave, c);
+        }
+        if (porEfeito.size !== dados.escolhasPoder.length) {
+          registrarDescarteMigracao("escolhasPoder",
+            `${dados.escolhasPoder.length - porEfeito.size} repetida(s)/inválida(s)`,
+            `${porEfeito.size} mantida(s)`);
+          dados.escolhasPoder = [...porEfeito.values()];
+        }
+      }
+      registrarApagadoMigracao(dados, "manobrasSemPenalidade");
+      delete dados.manobrasSemPenalidade;
+      // Onda 68 — identidade inválida limpa c/ relatório; números
+      // presos aos bounds técnicos (schema declara os mesmos max).
+      // Onda 77 — tetos de texto/array do importado/forjado.
+      sanearSnsId(dados);
+      // Onda 111 — tetos de texto/array primeiro (array gigante não
+      // entra nas outras varreduras), depois tipos e números.
+      sanearTextosLegado(dados);
+      sanearTiposLegado(dados);
+      sanearNumerosLegado(dados);
+    }
+    return dados;
+  }
+}
+
+/**
+ * Onda 77 — apaga campo fora do schema registrando o não-vazio sem
+ * destino (catálogo não repõe edição manual do campo apagado);
+ * `migrados` = campos cujo valor já foi migrado/preservado.
+ */
+function apagarRegistrando(dados, campos, migrados = new Set()) {
+  for (const campo of campos) {
+    if (!migrados.has(campo)) registrarApagadoMigracao(dados, campo);
+    delete dados[campo];
   }
 }
 
@@ -48,16 +175,16 @@ export class JutsuData extends BaseItemData {
   static defineSchema() {
     const schema = super.defineSchema();
     /** Rank: só técnica manual/livre (catalogado deriva do catálogo). */
-    schema.rank = new fields.StringField({ required: true, blank: true, initial: "E" });
-    schema.acao = new fields.StringField({ required: true, blank: true, initial: "Padrão" });
+    schema.rank = new fields.StringField({ required: true, blank: false, initial: "E", choices: RANKS });
+    schema.acao = new fields.StringField({ required: true, blank: true, initial: "" }); // Onda 84: container não tem ação própria; técnica manual informa a sua
     schema.alcance = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.duracao = new fields.StringField({ required: true, blank: true, initial: "" });
-    schema.custoChakra = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
-    schema.habilidadeTeste = new fields.StringField({ required: true, blank: true, initial: "nenhum" });
-    schema.danoBaseTipo = new fields.StringField({ required: true, blank: true, initial: "ninpou" });
+    schema.custoChakra = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.custo });
+    schema.habilidadeTeste = new fields.StringField({ required: true, blank: false, initial: "nenhum", choices: HABILIDADES_TESTE });
+    schema.danoBaseTipo = new fields.StringField({ required: true, blank: false, initial: "ninpou", choices: DANOS_BASE_TIPO });
     /** Dano de arma (p/ corporal/distância) ou dano fixo (p/ "fixo"). */
-    schema.danoArma = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
-    schema.danoFixo = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
+    schema.danoArma = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.dano });
+    schema.danoFixo = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.dano });
     /** Id do efeito no catálogo PODERES_COMUNS (v2.7.0) — "" = técnica fora do catálogo (ex.: jutsus básicos). */
     schema.efeitoId = new fields.StringField({ required: true, blank: true, initial: "" });
     /**
@@ -82,7 +209,7 @@ export class JutsuData extends BaseItemData {
      *   item: é escolha transitória do diálogo de uso (v2.53.0).
      */
     schema.basicoId = new fields.StringField({ required: true, blank: true, initial: "" });
-    schema.naturezaId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.naturezaId = new fields.StringField({ required: true, blank: true, initial: "", choices: NATUREZAS_ID });
     schema.nivelComprado = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 10 });
     schema.selos = new fields.BooleanField({ required: true, initial: true });
     /** v2.52.0 — Escolha na compra do poder comum (ids de efeito,
@@ -94,12 +221,12 @@ export class JutsuData extends BaseItemData {
      * (poderId), nível comprado e escolhas por nível/tier
      * [{nivel, efeitoId, tier}]; funcionamento vem do catálogo
      * central em código. Sem snapshot no item/compêndio. */
-    schema.escolhasPoder = new fields.ArrayField(new fields.ObjectField(), { required: true, initial: [] });
+    schema.escolhasPoder = new fields.ArrayField(campoEscolhaPoder(), { required: true, initial: [] });
     /** v2.55.0 — Técnica restrita arrastável: identidade é
      * (origemTipo, origemId, efeitoRestritoId); gate e traits
      * estruturados p/ índice do compêndio. O item é referência
      * materializada — posse/escolha/PP moram no container. */
-    schema.origemTipo = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.origemTipo = new fields.StringField({ required: true, blank: true, initial: "", choices: ORIGENS_TIPO });
     schema.origemId = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.efeitoRestritoId = new fields.StringField({ required: true, blank: true, initial: "" });
     schema.requerAptidaoId = new fields.StringField({ required: true, blank: true, initial: "" });
@@ -121,28 +248,73 @@ export class JutsuData extends BaseItemData {
   static migrateData(source, options) {
     const dados = super.migrateData(source, options);
     if (dados && typeof dados === "object") {
-      if (!(dados.naturezaId ?? "").trim()) {
-        const mapa = {
-          doton: "doton", terra: "doton", fuuton: "fuuton", vento: "fuuton",
-          katon: "katon", fogo: "katon", raiton: "raiton", "trovão": "raiton",
-          trovao: "raiton", suiton: "suiton", "água": "suiton", agua: "suiton",
-          ninpou: "ninpou", "arte ninja": "ninpou"
-        };
-        for (const texto of [dados.elemento, dados.natureza]) {
-          const natureza = typeof texto === "string" ? mapa[texto.trim().toLowerCase()] : null;
-          if (natureza) { dados.naturezaId = natureza; break; }
+      if (Array.isArray(dados.escolhasPoder)) for (const c of dados.escolhasPoder)
+        if (c && typeof c === "object") {
+          // Onda 156 — só decimal (a varredura já saneou; DAG/
+          // profundidade que escapou dela não cunha aqui).
+          const nivelEsc = numeroDecimalLegado(c.nivel);
+          const tierEsc = numeroDecimalLegado(c.tier);
+          // Onda 180 — sem atribuição redundante (congelado válido).
+          const novoNivel = Number.isFinite(nivelEsc)
+            ? Math.min(10, Math.max(1, Math.floor(nivelEsc))) : 1;
+          if (novoNivel !== c.nivel) c.nivel = novoNivel;
+          const novoTier = Number.isFinite(tierEsc)
+            ? Math.min(TETOS_NUMERICOS.tier, Math.max(0, Math.floor(tierEsc))) : 0;
+          if (novoTier !== c.tier) c.tier = novoTier;
+          if (typeof c.efeitoId === "string"
+            && c.efeitoId.trim() !== c.efeitoId)
+            c.efeitoId = c.efeitoId.trim();
+        }
+      // Onda 68 — naturezaId vazia OU inválida recupera o elemento
+      // do legado (elemento/natureza texto, trait natureza:, poder
+      // elemental/ninpou) ANTES do saneamento do enum apagar; válida
+      // escolhida (ex.: Canhão via Suiton) continua mandando.
+      // Onda 91 — id forjado não-string não lança no trim; nível
+      // legado fracionário/string vira inteiro (schema é integer).
+      const txt = (v) => typeof v === "string" ? v.trim() : "";
+      const nivelLegado = (v) => {
+        const n = numeroDecimalLegado(v);
+        return Number.isFinite(n) && n > 0 ? Math.floor(n) : 0;
+      };
+      if (!NATUREZAS_ID.includes(txt(dados.naturezaId))
+        || !txt(dados.naturezaId)) {
+        const recuperada = naturezaLegadaRecuperavel(dados);
+        if (recuperada) {
+          if (txt(dados.naturezaId))
+            registrarDescarteMigracao("naturezaId", dados.naturezaId, recuperada);
+          dados.naturezaId = recuperada;
         }
       }
       if (!dados.nivelComprado) {
-        const conhecido = typeof dados.nivel === "number" && dados.nivel > 0
-          && ((dados.poderId ?? "").trim() || !(dados.efeitoId ?? "").trim())
-          ? dados.nivel
-          : (typeof dados.nivelUsado === "number" && dados.nivelUsado > 0 ? dados.nivelUsado : 0);
+        const conhecido = nivelLegado(dados.nivel) > 0
+          && (txt(dados.poderId) || !txt(dados.efeitoId))
+          ? nivelLegado(dados.nivel)
+          : nivelLegado(dados.nivelUsado);
         if (conhecido > 0) dados.nivelComprado = Math.max(0, Math.min(10, conhecido));
       }
-      for (const campo of ["elemento", "nivel", "nivelUsado", "natureza", "fonte", "livro", "custoVitalidade", "efeitosCatalogo"]) {
-        delete dados[campo];
-      }
+      const migradosJutsu = new Set();
+      // Só migra o texto que de fato virou a naturezaId — elemento
+      // irrecuperável com natureza vinda do poder é descarte.
+      for (const campo of ["elemento", "natureza"])
+        if (dados.naturezaId
+          && naturezaDeTextoLegado(dados[campo]) === dados.naturezaId)
+          migradosJutsu.add(campo);
+      for (const campo of ["nivel", "nivelUsado"])
+        if (Number(dados[campo]) > 0
+          && Number(dados[campo]) === Number(dados.nivelComprado))
+          migradosJutsu.add(campo);
+      apagarRegistrando(dados,
+        ["elemento", "nivel", "nivelUsado", "natureza", "livro",
+         // Onda 235 — todo fora do schema idem hijutsu/talento
+         // (legado único preserva o do jutsu manual).
+         "custoVitalidade", "efeitosCatalogo", "todo"], migradosJutsu);
+      // Onda 56 — enums fechados: fora da lista volta ao padrão
+      // (descarte não-vazio registrado em DESCARTES_MIGRACAO).
+      sanearEnum(dados, "rank", RANKS, "E");
+      sanearEnum(dados, "habilidadeTeste", HABILIDADES_TESTE, "nenhum");
+      sanearEnum(dados, "danoBaseTipo", DANOS_BASE_TIPO, "ninpou");
+      sanearEnum(dados, "naturezaId", NATUREZAS_ID, "");
+      sanearEnum(dados, "origemTipo", ORIGENS_TIPO, "");
     }
     return dados;
   }
@@ -156,13 +328,13 @@ export class EquipamentoData extends BaseItemData {
     schema.categoria = new fields.StringField({ required: true, blank: true, initial: "" });
     /**
      * v2.26.2 — Classe da arma na Tabela de Armas (LB p. 137–139):
-     * "Simples" | "Marciais" — "" = não consta (ex.: armas de fogo,
+     * "Simples" | "Marcial" — "" = não consta (ex.: armas de fogo,
      * cuja classe o Guia Avançado não atribui, GAS p. 56–58).
      */
-    schema.classe = new fields.StringField({ required: true, blank: true, initial: "" });
-    schema.quantidade = new fields.NumberField({ required: true, integer: true, initial: 1, min: 0 });
+    schema.classe = new fields.StringField({ required: true, blank: true, initial: "", choices: CLASSES_EQUIPAMENTO });
+    schema.quantidade = new fields.NumberField({ required: true, integer: true, initial: 1, min: 0, max: TETOS_NUMERICOS.quantidade });
     schema.bonus = new fields.StringField({ required: true, blank: true, initial: "" });
-    schema.danoArma = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
+    schema.danoArma = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.dano });
     schema.alcance = new fields.StringField({ required: true, blank: true, initial: "" });
     /**
      * v2.41.0 (bloco 1) — Crítico e tipo de dano da arma (Tabela de
@@ -176,13 +348,13 @@ export class EquipamentoData extends BaseItemData {
     schema.critico = new fields.StringField({ required: true, blank: true, initial: "" });
     /** "Corte" | "Perfuração" | "Esmagamento" | "Fogo" | "" (catálogo/não consta). */
     schema.tipoDano = new fields.StringField({ required: true, blank: true, initial: "" });
-    schema.preco = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
+    schema.preco = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.preco });
     /** v3.16.0 — Origem de aquisição p/ economia assistida (LB p. 126):
      * "" (não consta) | "comprado" | "vila" (fornecido p/ missão;
      * vender avisa, não bloqueia) | "mestre". */
-    schema.origemAquisicao = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.origemAquisicao = new fields.StringField({ required: true, blank: true, initial: "", choices: ORIGENS_AQUISICAO });
     /** Compartimentos ocupados (LB p. 127: até 3 sem penalidade). */
-    schema.compartimentos = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
+    schema.compartimentos = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.compartimentos });
     /**
      * Absorção e penalidade da armadura (LB p. 135–136, tabela p. 139):
      * absorção = pontos extras de Vitalidade; penalidade aplica-se em
@@ -193,7 +365,7 @@ export class EquipamentoData extends BaseItemData {
      * em habilidadeEfetiva ("esq"), precisaoAtributo ("agi") e
      * periciaEfetiva (perícias com `armadura: true`).
      */
-    schema.absorcao = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
+    schema.absorcao = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.absorcao });
     schema.penalidade = new fields.NumberField({ required: true, integer: true, initial: 0, min: -9, max: 0 });
     /**
      * v1.2.0 — Armas de Fogo (GAS p. 56–58). `armaFogoId` liga o item
@@ -217,12 +389,6 @@ export class EquipamentoData extends BaseItemData {
      * campo — o schema dá `false` como inicial, então nada quebra.
      */
     schema.equipada = new fields.BooleanField({ required: true, initial: false });
-    /** v2.68.0 — Manobras especiais sem penalidades comuns nesta
-     * arma (ids agarrar/derrubar/desarmar/empurrar/atropelar), so
-     * onde livros/catalogo indicam (LB p. 131-133). Vazio = nao
-     * consta no item; mecanica cai p/ catalogo pelo nome. */
-    schema.manobrasSemPenalidade = new fields.ArrayField(
-      new fields.StringField({ required: true, blank: false }), { initial: [] });
     /**
      * v2.26.0 — Armadura vestida (LB p. 135–136): uma só por vez. Quando
      * marcada, a absorção do item vai para `recursos.absorcao` e a
@@ -240,6 +406,10 @@ export class EquipamentoData extends BaseItemData {
      * `rollUsarFerramenta()`).
      */
     schema.ferramentaId = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Caça: ids lidos por config.mjs (armaTabelaDoItem/armaduraLbDoItem)
+     * precisam existir no schema, senão o Foundry descarta ao salvar. */
+    schema.armaId = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.equipamentoId = new fields.StringField({ required: true, blank: true, initial: "" });
     /**
      * v2.16.0 — Dispositivos Kugutsu (H2 p. 92–96; tabela p. 103).
      * `dispositivoId` liga o item ao catálogo DISPOSITIVOS_KUGUTSU
@@ -253,6 +423,41 @@ export class EquipamentoData extends BaseItemData {
     /** O que NÃO CONSTA nos livros para este equipamento (fonte do que falta) — v1.3.0. */
     schema.todo = new fields.StringField({ required: true, blank: true, initial: "" });
     return schema;
+  }
+
+  static migrateData(source, options) {
+    // Onda 105/111 — cru (null/""/objeto/boolean "false"/texto
+    // não-string) saneia na varredura compartilhada do BaseItemData
+    // (sanearTipos/NumerosLegado); aqui só enum e legado apagado.
+    const dados = super.migrateData(source, options);
+    if (dados && typeof dados === "object") {
+      // Onda 56 — "Marciais" (rótulo de grupo) normaliza p/ o
+      // "Marcial" do pack/ficha; resto fora do enum volta a "".
+      sanearEnum(dados, "classe", CLASSES_EQUIPAMENTO, "", { marciais: "Marcial" });
+      sanearEnum(dados, "origemAquisicao", ORIGENS_AQUISICAO, "");
+      // Onda 105 — tipo de dano é vocabulário fechado (LB p. 137–139;
+      // "Corte/Perfuração" é o Shuang Gou, GAS p. 67).
+      sanearEnum(dados, "tipoDano",
+        ["", "Corte", "Perfuração", "Esmagamento", "Fogo", "Corte/Perfuração"], "");
+      // Onda 105 — peso/container não têm modelo no sistema
+      // (capacidade é compartimento, LB p. 127; Mochila/Coldre segue
+      // pergunta aberta): legado apagado com registro, sem inventar.
+      apagarRegistrando(dados, ["peso", "containerId"]);
+      // Onda 144 — crítico é margem de 2d8 (2–16, LB p. 129):
+      // "99"/"abc"/"15-99" legado/forjado limpa c/ registro (a
+      // ficha cai no crítico do catálogo); forma do livro fica.
+      if (typeof dados.critico === "string" && dados.critico.trim()
+        && dados.critico.trim() !== "—") {
+        const partes = dados.critico.trim().split(/[-\u2013]/);
+        const valido = partes.every((n) => /^\d{1,2}$/.test(n.trim())
+          && Number(n) >= 2 && Number(n) <= 16);
+        if (!valido) {
+          registrarDescarteMigracao("critico", dados.critico, "");
+          dados.critico = "";
+        }
+      }
+    }
+    return dados;
   }
 }
 
@@ -312,14 +517,26 @@ export class TalentoData extends BaseItemData {
   static migrateData(source, options) {
     const dados = super.migrateData(source, options);
     if (dados && typeof dados === "object") {
+      sanearNumero(dados, "nivel", { min: 1, max: 3, padrao: 1 });
       if (typeof dados.tipo === "string"
         && dados.tipo.trim().toLowerCase().startsWith("restrita")) dados.restrita = true;
-      if (!dados.categoriaLegada && typeof dados.categoria === "string" && dados.categoria.trim()) {
+      // Onda 235 — categoriaLegada só com espaços é vazia: não
+      // bloqueia a migração (a categoria se perdia sem destino).
+      if ((typeof dados.categoriaLegada !== "string"
+          || !dados.categoriaLegada.trim())
+        && typeof dados.categoria === "string" && dados.categoria.trim()) {
         dados.categoriaLegada = dados.categoria;
       }
-      for (const campo of ["tipo", "origem", "custo", "fonte", "todo", "gratuita", "categoria"]) {
-        delete dados[campo];
-      }
+      const migradosTalento = new Set();
+      if (dados.restrita === true
+        && typeof dados.tipo === "string"
+        && dados.tipo.trim().toLowerCase().startsWith("restrita"))
+        migradosTalento.add("tipo");
+      if (dados.categoria && dados.categoriaLegada === dados.categoria)
+        migradosTalento.add("categoria");
+      apagarRegistrando(dados,
+        ["tipo", "origem", "custo", "todo", "gratuita", "categoria"],
+        migradosTalento);
     }
     return dados;
   }
@@ -344,24 +561,24 @@ export class HijutsuData extends BaseItemData {
      * quebra lista/HUD/recurso; nome só migra legado uma vez). */
     schema.hijutsuId = new fields.StringField({ required: true, blank: true, initial: "" });
     /** "poderRestrito" | "aptidoesRestritas" | "poderEAptidoes" | "naoConsta". */
-    schema.tipo = new fields.StringField({ required: true, blank: true, initial: "naoConsta" });
+    schema.tipo = new fields.StringField({ required: true, blank: false, initial: "naoConsta", choices: HIJUTSU_TIPOS });
     /** Clã associado (ex.: "Hozuki") — vazio para hijutsus sem clã. */
     schema.claAssociado = new fields.StringField({ required: true, blank: true, initial: "" });
     /** Nível do poder (1–10); 1 nível = 1 ponto de poder (LB p. 84). */
     schema.nivel = new fields.NumberField({ required: true, integer: true, initial: 1, min: 0, max: 10 });
     /** Custo de chakra explícito; 0 = regra geral (custo = nível usado). */
-    schema.custoChakra = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
+    schema.custoChakra = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.custo });
     /** Custo em Vitalidade (só quando o livro prevê — ex.: Jinchuuriki). */
-    schema.custoVitalidade = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0 });
+    schema.custoVitalidade = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.custo });
     schema.preRequisitos = new fields.StringField({ required: true, blank: true, initial: "" });
     /** Recurso especial associado: "ps" | "pk" | "senjutsu" | "kujaku" | "jiongu" | "". */
-    schema.recursoEspecial = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.recursoEspecial = new fields.StringField({ required: true, blank: true, initial: "", choices: RECURSOS_ESPECIAIS_ID });
     /** Modo do Jinchuuriki: "" | "presenca" | "manto" | "modo" | "forma" | "kurama" (H1 p. 22–52). */
-    schema.modoJinchuuriki = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.modoJinchuuriki = new fields.StringField({ required: true, blank: true, initial: "", choices: MODOS_JINCHUURIKI });
     /** Bijuu do Jinchuuriki: "" | "ichibi" | "nibi" | "sanbi" | "yonbi" | "gobi" | "rokubi" | "nanabi" | "hachibi" | "kyuubi" (H1 p. 29–52). */
-    schema.bijuu = new fields.StringField({ required: true, blank: true, initial: "" });
+    schema.bijuu = new fields.StringField({ required: true, blank: true, initial: "", choices: BIJUUS });
     /** Ação para usar (ex.: "Padrão", "Parcial", "Livre"). */
-    schema.acao = new fields.StringField({ required: true, blank: true, initial: "Padrão" });
+    schema.acao = new fields.StringField({ required: true, blank: true, initial: "" }); // Onda 84: container não tem ação própria; técnica manual informa a sua
     /** v2.55.0 — Container de clã arrastável: claId manda (hijutsuId
      * vazio); escolha guardada do container restrito (v2.52.0 — os
      * campos viviam por engano no schema de equipamento e o
@@ -385,11 +602,28 @@ export class HijutsuData extends BaseItemData {
    * preRequisitos/recursoEspecial/modoJinchuuriki/bijuu. Idempotente.
    */
   static migrateData(source, options) {
+    // Onda 111 — nivel inválido volta ao inicial 1 antes da
+    // varredura genérica virar 0 (0 válido do schema fica 0).
+    if (source && typeof source === "object" && "nivel" in source) {
+      const v = source.nivel;
+      // Onda 156 — hex/científico é inválido (volta ao inicial 1).
+      const valido = Number.isFinite(numeroDecimalLegado(v));
+      if (!valido) {
+        if (v !== null && v !== "" && !(typeof v === "string" && !v.trim()))
+          registrarDescarteMigracao("nivel", v, 1);
+        source.nivel = 1;
+      }
+    }
     const dados = super.migrateData(source, options);
     if (dados && typeof dados === "object") {
-      for (const campo of ["efeitos", "fonte", "livro", "atualizacao", "todo", "efeitosCatalogo"]) {
-        delete dados[campo];
-      }
+      sanearNumero(dados, "nivel", { min: 0, max: 10, padrao: 1 });
+      apagarRegistrando(dados,
+        ["efeitos", "livro", "atualizacao", "todo", "efeitosCatalogo"]);
+      // Onda 56 — enums fechados (descarte registrado, ver enums.mjs).
+      sanearEnum(dados, "tipo", HIJUTSU_TIPOS, "naoConsta");
+      sanearEnum(dados, "recursoEspecial", RECURSOS_ESPECIAIS_ID, "");
+      sanearEnum(dados, "modoJinchuuriki", MODOS_JINCHUURIKI, "");
+      sanearEnum(dados, "bijuu", BIJUUS, "");
     }
     return dados;
   }

@@ -18,17 +18,30 @@
  * ---------------------------------------------------------------------------
  */
 
-const norm = (v) => (v ?? "").toString().trim().toLowerCase();
+// Onda 91 — campo forjado não-string não lança nem vira id.
+// Onda 93 — sem acento: "Municao"/"Aptidão Restrita" digitados à
+// mão resolvem o mesmo subtipo que a forma do livro.
+const norm = (v) => typeof v === "string"
+  ? v.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "") : "";
+const temId = (v) => typeof v === "string" && !!v.trim();
+// Onda 144 — equipamentoId/snsId de catálogo sem tipo/categoria
+// (importado/legado) caía em genérico e perdia vestida/dano da
+// ficha própria. Conjuntos fechados dos catálogos em config.mjs
+// (ARMADURAS_LB + ARMADURA_BATALHA_SAMURAI + EQUIPAMENTOS_ESPECIAIS),
+// normalizados sem hífen/caixa (slug do pack × camelCase).
+const idEquipNorm = (v) => norm(v).replace(/[^a-z0-9]/g, "");
+const EQUIP_ARMADURA = new Set(["roupacomum", "manopla", "coleteninja",
+  "coleteninjaresistente", "armadurabatalha", "armaduradebatalha",
+  "armadurabatalhareforcada", "armaduradebatalhareforcada",
+  "armadurabatalhasamurai", "armaduradebatalhasamurai", "armaduraavapor"]);
+const EQUIP_ARMA = new Set(["sopradordebolhas", "bastaodeyagura"]);
+const MUNICAO_TABELA = new Set(["flechas", "virotes"]);
 
-/** Subtipos com part própria em templates/item/. */
-export const SUBTIPOS_ITEM = [
-  "arma", "arma-fogo", "armadura", "ferramenta", "municao",
-  "dispositivo", "generico", "aptidao", "aptidao-restrita",
-  "poder", "efeito", "efeito-restrito", "jutsu-basico", "hijutsu"
-];
+/** Onda 73 — SUBTIPOS_ITEM saiu: sem uso no sistema/testes
+ * (subtipo resolvido é string de resolverSubtipoItem). */
 
 /** Categorias da Tabela de Armas (LB p. 137–139). */
-export const CATEGORIAS_ARMA = ["Leve", "Mediana", "Longa", "Pesada", "Arremesso", "Disparo", "Explosivo"];
+export const CATEGORIAS_ARMA = Object.freeze(["Leve", "Mediana", "Longa", "Pesada", "Arremesso", "Disparo", "Explosivo"]);
 
 /**
  * Resolve o subtipo de um item (documento ou objeto {type, name, system}).
@@ -43,24 +56,46 @@ export function resolverSubtipoItem(item) {
 
   switch (item?.type) {
     case "equipamento": {
-      if (categoria === "munição" || tipo === "munição") return "municao";
-      if ((sys.dispositivoId ?? "").trim() || tipo.startsWith("dispositivo")) return "dispositivo";
-      if ((sys.armaFogoId ?? "").trim() || tipo === "arma de fogo" || categoria === "armas de fogo") return "arma-fogo";
-      if ((sys.ferramentaId ?? "").trim() || tipo.startsWith("ferramenta")) return "ferramenta";
-      if (tipo === "armadura" || tipo.startsWith("traje") || categoria.startsWith("armadura")) return "armadura";
+      // Onda 105 — prefixo, não igualdade: "Munição de fogo",
+      // "Armas de Fogo" e "Armadura Pesada" digitados à mão caíam
+      // em genérico/arma ("armadura" começa com "arma").
+      if (categoria.startsWith("municao") || tipo.startsWith("municao")) return "municao";
+      if (temId(sys.dispositivoId) || tipo.startsWith("dispositivo")) return "dispositivo";
+      if (temId(sys.armaFogoId) || ["arma de fogo", "armas de fogo"].includes(tipo) || ["arma de fogo", "armas de fogo"].includes(categoria)) return "arma-fogo";
+      if (temId(sys.ferramentaId) || tipo.startsWith("ferramenta")) return "ferramenta";
+      // Onda 144 — id manda sem tipo/categoria: armaId da tabela
+      // (flechas/virotes são munição, LB p. 139), sns.arma.* e
+      // equipamento especial/armadura conhecidos.
+      if (temId(sys.armaId))
+        return MUNICAO_TABELA.has(norm(sys.armaId)) ? "municao" : "arma";
+      const sns = norm(sys.snsId);
+      // Onda 163 — "sns.arma." sem id não cunha arma.
+      if (sns.startsWith("sns.arma.") && sns.length > 9)
+        return MUNICAO_TABELA.has(sns.slice(9)) ? "municao" : "arma";
+      const equipId = idEquipNorm(sys.equipamentoId)
+        || (sns.startsWith("sns.equipamento.")
+          ? idEquipNorm(sns.slice(16)) : "");
+      if (EQUIP_ARMADURA.has(equipId)) return "armadura";
+      if (EQUIP_ARMA.has(equipId)) return "arma";
+      if (tipo.startsWith("armadura") || tipo.startsWith("traje") || categoria.startsWith("armadura")) return "armadura";
       if (tipo.startsWith("arma") || CATEGORIAS_ARMA.some((c) => norm(c) === categoria)) return "arma";
       return "generico";
     }
     case "talento": {
       // v2.50.0 — restrita é o booleano `restrita`; tipo "Restrita …"
       // só como legado de objeto ainda não migrado (pack antigo).
-      if (sys.restrita === true || tipo.startsWith("restrita")) return "aptidao-restrita";
+      // Onda 163 — palavra, não substring: "irrestrita"/"não restrita"
+      // não são restrita; legado camelCase do container segue válido.
+      if (sys.restrita === true || tipo === "aptidoesrestritas"
+        || (/(^|[^a-z])restritas?([^a-z]|$)/.test(tipo)
+          && !/(^|[^a-z])nao\s+restritas?([^a-z]|$)/.test(tipo)))
+        return "aptidao-restrita";
       return "aptidao";
     }
     case "jutsu": {
-      if ((sys.efeitoRestritoId ?? "").trim()) return "efeito-restrito";
-      if ((sys.poderId ?? "").trim() && !(sys.efeitoId ?? "").trim()) return "poder";
-      if ((sys.efeitoId ?? "").trim()) return "efeito";
+      if (temId(sys.efeitoRestritoId)) return "efeito-restrito";
+      if (temId(sys.poderId) && !temId(sys.efeitoId)) return "poder";
+      if (temId(sys.efeitoId)) return "efeito";
       return "jutsu-basico";
     }
     case "hijutsu":
@@ -118,8 +153,17 @@ export const PRESETS_CRIACAO_ITEM = [
     system: { tipo: "naoConsta", nivel: 1 } }
 ];
 
+// Onda 91 — preset é constante compartilhada: congelado na fonte e
+// cópia na saída, mutação do chamador não corrompe a próxima criação.
+for (const preset of PRESETS_CRIACAO_ITEM) {
+  Object.freeze(preset.system);
+  Object.freeze(preset);
+}
+Object.freeze(PRESETS_CRIACAO_ITEM);
+
 export function presetCriacaoItem(id) {
-  return PRESETS_CRIACAO_ITEM.find((p) => p.id === id) ?? null;
+  const preset = PRESETS_CRIACAO_ITEM.find((p) => p.id === id);
+  return preset ? { ...preset, system: { ...preset.system } } : null;
 }
 
 /**

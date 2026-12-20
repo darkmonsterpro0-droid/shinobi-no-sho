@@ -2,13 +2,13 @@
 <section class="item-corpo" data-subtipo="dispositivo">
   <h2>{{localize "SHINOBI.Item.Campos"}}</h2>
   <div class="item-grade">
-    <div class="item-campo item-campo-leitura" tabindex="0">
+    <div class="item-campo item-campo-leitura">
       <span class="item-rotulo">{{localize "SHINOBI.Item.Slot"}}</span>
       <span class="item-valor">{{#if ficha.slot}}{{ficha.slot}}{{else}}{{localize "SHINOBI.NaoConsta"}}{{/if}}</span>
     </div>
-    <div class="item-campo item-campo-leitura" tabindex="0">
+    <div class="item-campo item-campo-leitura">
       <span class="item-rotulo">{{localize "SHINOBI.Item.CustoSlot"}}</span>
-      <span class="item-valor">{{#if ficha.custoSlot}}{{ficha.custoSlot}} Ryos{{else}}{{localize "SHINOBI.NaoConsta"}}{{/if}}</span>
+      <span class="item-valor">{{#if ficha.custoSlotTexto}}{{ficha.custoSlotTexto}}{{else}}{{localize "SHINOBI.NaoConsta"}}{{/if}}</span>
     </div>
     {{#if ficha.requerMecanismos}}
     <div class="item-campo item-campo-leitura">
@@ -24,19 +24,19 @@
     {{/if}}
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.DanoArma"}}</span>
-      <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" />
+      <input name="system.danoArma" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.danoArma}}" max="999"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Quantidade"}}</span>
-      <input name="system.quantidade" type="number" min="0" step="1" value="{{system.quantidade}}" />
+      <input name="system.quantidade" {{#unless editavel}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.quantidade}}" max="9999"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Preco"}} (Ryos)</span>
-      <input name="system.preco" type="number" min="0" step="1" value="{{system.preco}}" />
+      <input name="system.preco" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.preco}}" max="999999999"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
-      <input name="system.bonus" type="text" value="{{system.bonus}}" />
+      <input name="system.bonus" {{#unless modoEditar}}disabled{{/unless}} type="text" value="{{system.bonus}}" />
     </label>
   </div>
 </section>

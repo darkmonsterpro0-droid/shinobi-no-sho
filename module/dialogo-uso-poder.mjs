@@ -11,46 +11,118 @@
  * ---------------------------------------------------------------------------
  */
 
-import { escaparHtml } from "./registro.mjs";
+import { escaparHtml, ligarUmaVez } from "./registro.mjs";
+import { nivelUsadoValido } from "./config.mjs";
+
+// Onda 157 — duplo abrir (clique duplo) empilhava dois modais e
+// confirmar os dois cobrava 2×; o 2º vira cancelamento (sem gasto).
+// Modal já bloqueia a tela, então mesmo título aberto = duplicado.
+const abertos = new Set();
+async function umaVez(chave, duplicado, abrir) {
+  if (abertos.has(chave)) return duplicado;
+  abertos.add(chave);
+  try { return await abrir(); } finally { abertos.delete(chave); }
+}
+const tituloValido = (titulo) =>
+  typeof titulo === "string" && titulo.trim() ? titulo : "Uso";
+
+// Onda 241 — idem dialogo-poder: DialogV2 lançando síncrono
+// escapava do .catch como rejeição solta e rejeitando sumia em
+// silêncio; falha ao abrir = cancelar com aviso, sem gasto.
+async function dialogoSeguro(abrir, rotulo) {
+  try { return await abrir(); }
+  catch {
+    ui.notifications.warn(`${escaparHtml(rotulo)}: não foi possível abrir o diálogo — nada foi gasto.`);
+    return null;
+  }
+}
 
 /**
  * Abre o diálogo e retorna o nível usado escolhido (preso a
  * [minimo, comprado]) ou null se cancelado — cancelar não gasta nada.
  * `preview(nivel)` retorna linhas de texto do preview naquele nível.
  */
-export async function abrirDialogoUsoPoder({ titulo, minimo = 1, comprado = 10, padrao = null, preview = null, opcaoSemCusto = false } = {}) {
-  const teto = Math.max(minimo, Math.min(10, comprado || 10));
-  const inicial = Math.max(minimo, Math.min(teto, padrao ?? teto));
-  const linhas = (nivel, semCusto = false) => (typeof preview === "function" ? preview(nivel, semCusto) ?? [] : [])
-    .map((l) => `<li>${escaparHtml(l)}</li>`).join("");
-  const resultado = await foundry.applications.api.DialogV2.input({
-    window: { title: `${titulo} — usar` },
-    content: `<div>
+export function abrirDialogoUsoPoder(opcoes = {}) {
+  return umaVez(`uso:${tituloValido(opcoes?.titulo)}`, null,
+    () => abrirDialogoUsoPoderInterno(opcoes ?? {}));
+}
+async function abrirDialogoUsoPoderInterno({ titulo, minimo = 1, comprado = 10, padrao = null, preview = null, opcaoSemCusto = false } = {}) {
+  titulo = tituloValido(titulo);
+  // Onda 157 — normaliza igual à raiz (config): mínimo fracionário/
+  // forjado vazava p/ min=, teto passava de 10 e padrão NaN virava
+  // nível NaN (custo NaN). Padrão inválido = máximo (vazio=máximo).
+  minimo = nivelUsadoValido(minimo, { minimo: 1, comprado: 10 });
+  const teto = nivelUsadoValido(comprado, { minimo, comprado: 10 });
+  // Onda 211 — inválido de verdade = máximo: "1e1"/"0x5"/true/
+  // " "/[]/0 passavam no Number() finito e caíam no mínimo via
+  // nivelUsadoValido, contra o prometido acima. Só número ≥1
+  // ou string decimal ≥1 (mesma leitura do finitoOu) é padrão.
+  const padraoOk = (typeof padrao === "number"
+      && Number.isFinite(padrao) && padrao >= 1)
+    || (typeof padrao === "string"
+      && /^[+-]?(\d+\.?\d*|\.\d+)$/.test(padrao.trim())
+      && Number(padrao) >= 1);
+  const inicial = nivelUsadoValido(padraoOk ? padrao : teto,
+    { minimo, comprado: teto });
+  const textos = (nivel, semCusto = false) => {
+    // Prévia é só exibição: quebrada não derruba o uso.
+    try {
+      const t = typeof preview === "function" ? preview(nivel, semCusto) : [];
+      return (Array.isArray(t) ? t : []).filter(Boolean);
+    } catch { return []; }
+  };
+  // Onda 82 — prévia vazia é explícita; aria-live só no resumo de
+  // 1 linha (a lista inteira relida a cada tecla era ruído).
+  // Onda 196 — lista e resumo saem do MESMO cálculo (antes
+  // preview() rodava 2× por estado e o resumo sr-only podia
+  // divergir da lista visível).
+  const previa = (nivel, semCusto = false) => {
+    const t = textos(nivel, semCusto);
+    return {
+      lista: t.length ? t.map((l) => `<li>${escaparHtml(l)}</li>`).join("")
+        : `<li>Sem prévia para este nível.</li>`,
+      resumo: t[0] ?? "Sem prévia para este nível."
+    };
+  };
+  const previaInicial = previa(inicial);
+  const resultado = await dialogoSeguro(() => foundry.applications.api.DialogV2.input({
+    window: { title: `${titulo} — ${game.i18n.localize("SHINOBI.Usar")}` },
+    content: `<div class="shinobi-no-sho shinobi-dialogo">
       <p><label>Nível usado (máx. comprado ${teto})
-        <input type="number" name="nivelUsado" min="${minimo}" max="${teto}" step="1" value="${inicial}" /></label></p>
+        <input type="number" inputmode="numeric" name="nivelUsado" min="${minimo}" max="${teto}" step="1" value="${inicial}" /></label></p>
       ${opcaoSemCusto ? `<p><label><input type="checkbox" name="canhaoSemCusto" /> Sem custo de chakra (Canhão, poder Nv 2+: dano pela metade, sem acumular benefícios — LB p. 95)</label></p>` : ""}
-      <ul data-preview-uso aria-live="polite">${linhas(inicial)}</ul>
+      <p data-preview-resumo aria-live="polite" class="sr-only">${escaparHtml(previaInicial.resumo)}</p>
+      <ul data-preview-uso>${previaInicial.lista}</ul>
     </div>`,
     modal: true,
     rejectClose: false,
-    ok: { label: "Usar" },
+    ok: { label: game.i18n.localize("SHINOBI.Usar") },
     render: (event, dialog) => {
       const raiz = dialog?.element ?? event?.target ?? null;
       if (!raiz?.querySelector) return;
       const campo = raiz.querySelector('input[name="nivelUsado"]');
       const caixaSemCusto = raiz.querySelector('input[name="canhaoSemCusto"]');
       const caixa = raiz.querySelector("[data-preview-uso]");
-      const atualizar = () => {
-        const nivel = Math.max(minimo, Math.min(teto, Number(campo?.value) || inicial));
-        if (caixa) caixa.innerHTML = linhas(nivel, !!caixaSemCusto?.checked);
+      const caixaResumo = raiz.querySelector("[data-preview-resumo]");
+      const atualizar = (event) => {
+        const nivel = campo?.value === "" || campo?.value == null ? inicial
+          : nivelUsadoValido(campo.value, { minimo, comprado: teto });
+        // Onda 90 — no change, campo normaliza p/ o nível que
+        // será usado (digitado fora da faixa divergia do uso).
+        if (event?.type === "change" && campo) campo.value = nivel;
+        const p = previa(nivel, !!caixaSemCusto?.checked);
+        if (caixa) caixa.innerHTML = p.lista;
+        if (caixaResumo) caixaResumo.textContent = p.resumo;
       };
-      campo?.addEventListener("input", atualizar);
-      caixaSemCusto?.addEventListener("change", atualizar);
+      ligarUmaVez(campo, "nivelUso", "input", atualizar);
+      ligarUmaVez(campo, "nivelUsoChange", "change", atualizar);
+      ligarUmaVez(caixaSemCusto, "semCusto", "change", atualizar);
       atualizar();
     }
-  }).catch(() => null);
+  }), titulo);
   if (!resultado) return null;
-  const nivelUsado = Math.max(minimo, Math.min(teto, Number(resultado.nivelUsado) || inicial));
+  const nivelUsado = resultado.nivelUsado === "" || resultado.nivelUsado == null
+    ? inicial : nivelUsadoValido(resultado.nivelUsado, { minimo, comprado: teto });
   // Com a opção sem custo, devolve objeto; sem ela, o número de sempre.
   return opcaoSemCusto ? { nivelUsado, semCusto: !!resultado.canhaoSemCusto } : nivelUsado;
 }
@@ -58,15 +130,23 @@ export async function abrirDialogoUsoPoder({ titulo, minimo = 1, comprado = 10, 
 /** v2.63.2 — Diálogo de uso simples (jutsu básico/manual, ex.:
  * Bunshin): confirma custo/execução antes de gastar; cancelar não
  * gasta nada. Só abre com Shift+clique (opções, v2.68.0). */
-export async function abrirDialogoUsoSimples({ titulo, linhas = [] } = {}) {
-  const itens = linhas.filter(Boolean)
-    .map((l) => `<li>${escaparHtml(l)}</li>`).join("");
-  const resultado = await foundry.applications.api.DialogV2.prompt({
-    window: { title: `${titulo} — usar` },
-    content: `<div><ul data-preview-uso>${itens}</ul></div>`,
+export function abrirDialogoUsoSimples(opcoes = {}) {
+  return umaVez(`simples:${tituloValido(opcoes?.titulo)}`, false,
+    () => abrirDialogoUsoSimplesInterno(opcoes ?? {}));
+}
+async function abrirDialogoUsoSimplesInterno({ titulo, linhas = [] } = {}) {
+  titulo = tituloValido(titulo);
+  // Onda 90 — sem linhas, estado vazio explícito (diálogo só
+  // com "Usar" parecia quebrado e não dizia o que confirma).
+  const itens = (Array.isArray(linhas) ? linhas : []).filter(Boolean)
+    .map((l) => `<li>${escaparHtml(l)}</li>`).join("")
+    || "<li>Sem detalhes de uso para confirmar.</li>";
+  const resultado = await dialogoSeguro(() => foundry.applications.api.DialogV2.prompt({
+    window: { title: `${titulo} — ${game.i18n.localize("SHINOBI.Usar")}` },
+    content: `<div class="shinobi-no-sho shinobi-dialogo"><ul data-preview-uso>${itens}</ul></div>`,
     modal: true,
     rejectClose: false,
-    ok: { label: "Usar" }
-  }).catch(() => null);
+    ok: { label: game.i18n.localize("SHINOBI.Usar") }
+  }), titulo);
   return resultado !== null && resultado !== undefined;
 }

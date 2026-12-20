@@ -188,3 +188,255 @@ export async function renderizarJanelaNaTela(app, superRender, options, _options
   }
   return resultado;
 }
+
+/**
+ * Onda 66 — Foco restaurado após render nas fichas de ator/item,
+ * mesmo padrão do HUD: captura a identidade do controle focado
+ * antes do render e refoca o equivalente se o foco caiu p/ o body
+ * (render parcial troca o nó e o teclado perdia o lugar). Só
+ * restaura se ninguém mais pegou o foco; controle sumido/
+ * desabilitado/oculto não é focado. Seleção de texto acompanha.
+ */
+const SELETOR_FOCO_JANELA = "button, input, select, textarea, a[href], summary, [tabindex]";
+function assinaturaFocoJanela(el) {
+  const dados = Object.entries(el.dataset ?? {})
+    .filter(([k]) => !k.startsWith("sns") && k !== "motivo")
+    .sort(([a], [b]) => a.localeCompare(b))
+    .map(([k, v]) => `${k}=${v}`).join("&");
+  // Onda 87 — identidade estável: dataset/name mandam. Texto e
+  // aria-label mudam com o estado (Equipar→Desequipar, valor no
+  // rótulo) e faziam o foco pular p/ o próximo controle; só
+  // entram quando não há dataset nem name (summary, busca).
+  const rotulo = dados || el.name ? ""
+    : `${el.getAttribute?.("aria-label") ?? ""}|${(el.textContent ?? "")
+      .trim().replace(/\s+/g, " ").slice(0, 80)}`;
+  return [el.tagName, el.type ?? "", el.name ?? "", dados, rotulo].join("|");
+}
+const assinaturaDetalhe = (el) => `${el.className ?? ""}|${(el.querySelector?.("summary")?.textContent ?? "").trim().replace(/\s+/g, " ").slice(0, 80)}`;
+export function capturarFocoJanela(app) {
+  // Onda 93 — details aberto (Editar da arma, descrição completa,
+  // conferência) fechava a cada submitOnChange/re-render e o foco
+  // caía fora dele; o estado aberto acompanha o render.
+  if (app?.element?.querySelectorAll)
+    app._detalhesAbertos = [...app.element.querySelectorAll("details[open]")]
+      .map(assinaturaDetalhe);
+  const ativo = globalThis.document?.activeElement;
+  if (!app?.element || !ativo || ativo === globalThis.document?.body
+    || !app.element.contains?.(ativo) || !ativo.matches?.(SELETOR_FOCO_JANELA)) {
+    if (app) app._focoAntesRender = null;
+    return;
+  }
+  const assinatura = assinaturaFocoJanela(ativo);
+  const todos = [...app.element.querySelectorAll(SELETOR_FOCO_JANELA)];
+  const iguais = todos.filter((el) => assinaturaFocoJanela(el) === assinatura);
+  app._focoAntesRender = {
+    assinatura, indice: Math.max(0, iguais.indexOf(ativo)),
+    // Onda 85 — ordem dos controles p/ fallback ao remover: se o
+    // focado sumiu (Remover item), o foco cai p/ o próximo da
+    // lista (aria-label com nome preservado na assinatura), não
+    // p/ o body.
+    ordem: todos.map((el) => assinaturaFocoJanela(el)),
+    posicao: todos.indexOf(ativo),
+    inicio: ativo.selectionStart ?? null, fim: ativo.selectionEnd ?? null
+  };
+}
+export function restaurarFocoJanela(app) {
+  const foco = app?._focoAntesRender;
+  if (app) app._focoAntesRender = null;
+  const detalhesAbertos = app?._detalhesAbertos;
+  if (app) app._detalhesAbertos = null;
+  if (detalhesAbertos?.length && app?.element?.querySelectorAll) {
+    const restantes = new Map();
+    for (const el of app.element.querySelectorAll("details")) {
+      const a = assinaturaDetalhe(el);
+      if (!restantes.has(a)) restantes.set(a, []);
+      restantes.get(a).push(el);
+    }
+    for (const a of detalhesAbertos) {
+      const el = restantes.get(a)?.shift();
+      if (el) el.open = true;
+    }
+  }
+  if (!foco || !app?.element) return;
+  const ativo = globalThis.document?.activeElement;
+  // Onda 69 — foco stale: se o jogador já focou outra janela/campo
+  // durante o render assíncrono, restaurar roubaria o foco dele.
+  // Só restaura quando o foco caiu p/ o body (nó trocado).
+  if (ativo && ativo !== globalThis.document?.body) return;
+  // Onda 87 — dentro de details fechado não é visível (o summary
+  // dele é): focar lá dentro deixava o foco invisível.
+  const visivel = (el) => !el.hidden && !el.disabled && !el.closest?.("[hidden]")
+    && (el.tagName === "SUMMARY" || !el.closest?.("details:not([open])"));
+  const controles = [...app.element.querySelectorAll(SELETOR_FOCO_JANELA)].filter(visivel);
+  let alvo = controles
+    .filter((el) => assinaturaFocoJanela(el) === foco.assinatura)[foco.indice];
+  const exato = !!alvo;
+  if (!alvo && Array.isArray(foco.ordem)) {
+    // Onda 85 — controle removido: próximo controle que restou na
+    // ordem capturada; sem próximo, o anterior; sem nenhum, o
+    // título da janela/seção (tabindex=-1, só programático).
+    // Onda 87 — duplicata resolve pela ocorrência na ordem, não
+    // pela 1ª igual do documento (foco não salta p/ o topo).
+    const restantes = new Map();
+    for (const el of controles) {
+      const a = assinaturaFocoJanela(el);
+      if (!restantes.has(a)) restantes.set(a, []);
+      restantes.get(a).push(el);
+    }
+    const ocorrencia = (i) => {
+      const a = foco.ordem[i];
+      const n = foco.ordem.slice(0, i + 1).filter((x) => x === a).length - 1;
+      const lista = restantes.get(a) ?? [];
+      return lista[Math.min(n, lista.length - 1)] ?? null;
+    };
+    for (let i = (foco.posicao ?? -1) + 1; i < foco.ordem.length && !alvo; i++)
+      alvo = ocorrencia(i);
+    for (let i = (foco.posicao ?? 0) - 1; i >= 0 && !alvo; i--)
+      alvo = ocorrencia(i);
+    // Onda 87 — ordem sem correspondência (controle sumiu p/
+    // dentro de details fechado): primeiro visível, não o body.
+    if (!alvo) alvo = controles[0] ?? null;
+    if (!alvo) {
+      alvo = [...(app.element.querySelectorAll?.("h1, h2, h3") ?? [])]
+        .find((el) => !el.hidden && !el.closest?.("[hidden]")) ?? null;
+      alvo?.setAttribute?.("tabindex", "-1");
+    }
+  }
+  if (!alvo) return;
+  try { alvo.focus({ preventScroll: true }); } catch { alvo.focus?.(); }
+  if (exato && foco.inicio !== null && typeof alvo.setSelectionRange === "function") {
+    try { alvo.setSelectionRange(foco.inicio, foco.fim ?? foco.inicio); } catch { /* tipo sem seleção */ }
+  }
+}
+
+/**
+ * Onda 66 — Botão desabilitado COM motivo vira focável:
+ * `disabled` sai do Tab e o motivo nunca é anunciado; com
+ * aria-disabled o teclado alcança, lê nome+motivo e a guarda de
+ * clique de cada janela barra a ação avisando o motivo.
+ * Onda 76 — motivo só explícito (data-motivo): title costuma ser
+ * o NOME do item (equipamentos sem quantidade anunciava o nome
+ * como motivo). Sem data-motivo, disabled continua disabled.
+ */
+export function tornarMotivoFocavel(raiz) {
+  let total = 0;
+  for (const botao of raiz?.querySelectorAll?.("button:disabled[data-motivo]") ?? []) {
+    const motivo = botao.dataset?.motivo?.trim();
+    if (!motivo) continue;
+    botao.dataset.snsMotivo = motivo;
+    botao.disabled = false;
+    botao.setAttribute("aria-disabled", "true");
+    // Onda 90 — motivo no nome acessível (não só no clique):
+    // quem navega por teclado ouve o porquê ao focar, sem
+    // precisar tentar executar. Sem duplicar se já consta.
+    const rotulo = botao.getAttribute?.("aria-label")?.trim();
+    if (rotulo && !rotulo.includes(motivo))
+      botao.setAttribute("aria-label", `${rotulo} — ${motivo}`);
+    total++;
+  }
+  // Onda 87 — input/textarea disabled+motivo (Patente, NC): vira
+  // readonly focável, sem name (readonly submeteria o valor como
+  // se fosse edição; disabled não submetia) e com o motivo no
+  // nome acessível. Select não tem readonly: segue disabled.
+  for (const campo of raiz?.querySelectorAll?.(
+    "input:disabled[data-motivo], textarea:disabled[data-motivo]") ?? []) {
+    // Onda 93 — checkbox/radio não tem readonly: converter
+    // destravaria o toggle. Segue disabled.
+    if (campo.tagName === "BUTTON" || campo.dataset?.snsMotivo
+      || campo.type === "checkbox" || campo.type === "radio") continue;
+    const motivo = campo.dataset?.motivo?.trim();
+    if (!motivo) continue;
+    campo.dataset.snsMotivo = motivo;
+    campo.disabled = false;
+    campo.readOnly = true;
+    campo.removeAttribute?.("name");
+    campo.setAttribute("aria-disabled", "true");
+    const rotulo = campo.getAttribute?.("aria-label")
+      ?? campo.closest?.("label")?.textContent?.trim().replace(/\s+/g, " ");
+    campo.setAttribute("aria-label",
+      rotulo ? `${rotulo} — ${motivo}` : motivo);
+    total++;
+  }
+  return total;
+}
+
+/** Guarda (captura, antes da delegação de ações): aria-disabled
+ * com motivo não executa; avisa o motivo uma vez por clique. */
+export function ligarGuardaMotivo(app, avisar) {
+  if (!app?.element || typeof app._ligar !== "function") return;
+  app._ligar(app.element, "click", (event) => {
+    const botao = event.target?.closest?.('button[aria-disabled="true"][data-sns-motivo]');
+    if (!botao) return;
+    event.preventDefault();
+    event.stopPropagation();
+    avisar?.(botao.dataset.snsMotivo);
+  }, { capture: true, chave: "guarda-motivo" });
+}
+
+/**
+ * Onda 69 — Trava EM EXECUÇÃO (não janela de tempo): a mesma ação
+ * (chave) não reentra enquanto a anterior não conclui — diálogo
+ * aberto, update lento ou macro repetida não executam 2×. Release
+ * velho não libera execução nova (token por tentativa).
+ */
+export function criarTravaExecucao() {
+  const emExecucao = new Map();
+  return {
+    tentar(chave) {
+      if (!chave || emExecucao.has(chave)) return chave ? null : () => {};
+      const token = {};
+      emExecucao.set(chave, token);
+      return () => { if (emExecucao.get(chave) === token) emExecucao.delete(chave); };
+    },
+    executando(chave) { return emExecucao.has(chave); }
+  };
+}
+
+/**
+ * Onda 69 — Envolve os handlers de `actions` (ApplicationV2) com a
+ * trava em execução, no próprio DEFAULT_OPTIONS.actions: clique na
+ * janela e macro (que chama o mesmo handler) passam pela mesma
+ * trava. Navegação/repetível entra em `semTrava`. Segunda chamada
+ * em execução é no-op (retorna undefined, sem aviso — o primeiro
+ * clique já está visível em andamento). Erro propaga e libera.
+ */
+export function envolverAcoesComTrava(acoes, { semTrava = new Set(), chaveDe = null, trava = criarTravaExecucao() } = {}) {
+  for (const [nome, handler] of Object.entries(acoes ?? {})) {
+    if (typeof handler !== "function" || semTrava.has(nome) || handler._snsComTrava) continue;
+    const envolvido = async function (event, target) {
+      const chave = chaveDe ? chaveDe.call(this, nome, target?.dataset ?? {})
+        : `${nome}|${Object.entries(target?.dataset ?? {}).sort().map(([k, v]) => `${k}=${v}`).join("&")}`;
+      const liberar = trava.tentar(chave);
+      if (!liberar) return undefined;
+      try { return await handler.call(this, event, target); }
+      finally { liberar(); }
+    };
+    envolvido._snsComTrava = true;
+    acoes[nome] = envolvido;
+  }
+  return acoes;
+}
+
+/**
+ * Onda 85 — Numérico vazio no submit da ficha: apagar o campo
+ * fazia o FormData mandar null/"" e a validação do DataModel
+ * rejeitava o patch INTEIRO (a edição dos outros campos sumia
+ * junto). Campo numérico vazio é descartado (vale o valor
+ * gravado; re-render mostra de volta); texto vazio continua
+ * valendo (limpar patente/clã é edição real). null não é valor
+ * válido em nenhum campo destas fichas: sai sempre.
+ */
+export function descartarNumericosVazios(dados, form) {
+  const numericos = new Set(
+    [...(form?.querySelectorAll?.('input[type="number"][name]') ?? [])]
+      .map((el) => el.name).filter(Boolean));
+  let descartados = 0;
+  for (const chave of Object.keys(dados ?? {})) {
+    if (dados[chave] === null
+      || (dados[chave] === "" && numericos.has(chave))) {
+      delete dados[chave];
+      descartados++;
+    }
+  }
+  return descartados;
+}

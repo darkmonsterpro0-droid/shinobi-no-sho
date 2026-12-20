@@ -3,7 +3,7 @@
   descrição completa recolhível quando passa do resumo. Catalogado
   não edita a descrição (vem do catálogo); livre edita no Editar.
   Demais itens: descrição de sempre. --}}
-<section class="item-descricao">
+{{#if mostrarDescricao}}<section class="item-descricao">
   {{#if ehResumoFicha}}
     {{#if modoEditar}}
       {{#unless ficha.catalogo}}
@@ -15,7 +15,7 @@
       {{#if descricaoCompleta}}
       <details class="aptidao-descricao-completa poder-descricao-completa">
         <summary>{{localize "SHINOBI.DescricaoCompleta"}}</summary>
-        <div class="item-descricao-texto">{{descricaoCompleta}}</div>
+        <div class="item-descricao-texto" tabindex="0" role="region" aria-label="{{localize "SHINOBI.Descricao"}}{{#if nomeItem}}: {{nomeItem}}{{/if}}">{{descricaoCompleta}}</div>
       </details>
       {{/if}}
     {{else}}
@@ -23,7 +23,7 @@
         {{#if descricaoCompleta}}
         <details class="aptidao-descricao-completa poder-descricao-completa">
           <summary>{{localize "SHINOBI.DescricaoCompleta"}}</summary>
-          <div class="item-descricao-texto">{{descricaoCompleta}}</div>
+          <div class="item-descricao-texto" tabindex="0" role="region" aria-label="{{localize "SHINOBI.Descricao"}}{{#if nomeItem}}: {{nomeItem}}{{/if}}">{{descricaoCompleta}}</div>
         </details>
         {{/if}}
       {{/unless}}
@@ -32,8 +32,10 @@
   <h2>{{localize "SHINOBI.Descricao"}}</h2>
   {{#if modoEditar}}
   <textarea name="system.descricao" aria-label="{{localize "SHINOBI.Descricao"}}">{{descricao}}</textarea>
+  {{else if descricaoExibicao}}
+  <div class="item-descricao-texto" tabindex="0" role="region" aria-label="{{localize "SHINOBI.Descricao"}}{{#if nomeItem}}: {{nomeItem}}{{/if}}">{{descricaoExibicao}}</div>
   {{else}}
-  <div class="item-descricao-texto">{{descricaoExibicao}}</div>
+  <p class="ficha-estado">Sem descrição.</p>
   {{/if}}
   {{/if}}
-</section>
+</section>{{/if}}

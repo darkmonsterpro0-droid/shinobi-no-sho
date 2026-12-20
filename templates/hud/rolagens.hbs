@@ -6,21 +6,21 @@
   <details class="hud-rolagem-grupo" open>
     <summary>{{localize "SHINOBI.Atributos"}} + CC/CD/ESQ/LM</summary>
     <div class="hud-rolagem-grade">
-      {{#each rolagensAtributos as |a|}}<button type="button" data-action="rollAtributo" data-atributo="{{a.id}}" aria-label="Rolar {{a.nome}}">{{a.abrev}} <strong>{{a.valor}}</strong></button>{{/each}}
-      {{#each rolagensHabilidades as |h|}}<button type="button" data-action="rollHabilidade" data-habilidade="{{h.id}}" aria-label="Rolar {{h.nome}}">{{h.abrev}} <strong>{{h.valor}}</strong></button>{{/each}}
+      {{#each rolagensAtributos as |a|}}<button type="button" data-action="rollAtributo" data-atributo="{{a.id}}" aria-label="Rolar {{a.nome}} ({{a.valor}})">{{a.abrev}} <strong>{{a.valor}}</strong></button>{{/each}}
+      {{#each rolagensHabilidades as |h|}}<button type="button" data-action="rollHabilidade" data-habilidade="{{h.id}}" aria-label="Rolar {{h.nome}} ({{h.valor}})">{{h.abrev}} <strong>{{h.valor}}</strong></button>{{/each}}
     </div>
   </details>
   <details class="hud-rolagem-grupo">
     <summary>{{localize "SHINOBI.Pericias"}} ({{rolagensPericias.length}})</summary>
     <div class="hud-rolagem-grade hud-rolagem-pericias">
-      {{#each rolagensPericias as |per|}}<button type="button" data-action="rollPericia" data-pericia="{{per.id}}" data-atributo="{{per.atributo}}" aria-label="Rolar {{per.nome}}{{#if per.bloqueada}} — perícia treinada sem ponto (LB p. 35){{/if}}" {{#if per.bloqueada}}disabled title="{{per.nome}}: perícia treinada sem ponto (LB p. 35)"{{/if}}>{{per.nome}}{{#if per.treinada}} [x]{{/if}} <strong>{{per.valor}}</strong></button>{{/each}}
+      {{#each rolagensPericias as |per|}}<button type="button" data-action="rollPericia" data-pericia="{{per.id}}" data-atributo="{{per.atributo}}" aria-label="Rolar {{per.nome}} ({{per.valor}}){{#if per.treinada}} — perícia treinada{{/if}}{{#if per.bloqueada}} — perícia treinada sem ponto (LB p. 35){{/if}}" {{#if per.bloqueada}}disabled title="{{per.nome}}: perícia treinada sem ponto (LB p. 35)" data-motivo="{{per.nome}}: perícia treinada sem ponto (LB p. 35)"{{/if}}>{{per.nome}}{{#if per.treinada}} [x]{{/if}} <strong>{{per.valor}}</strong></button>{{/each}}
     </div>
   </details>
   <details class="hud-rolagem-grupo">
     <summary>{{localize "SHINOBI.Sociais"}} + {{localize "SHINOBI.TestesSociais"}}</summary>
     <div class="hud-rolagem-grade hud-rolagem-sociais">
-      {{#each rolagensSociaisAtributos as |a|}}<button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="Rolar {{a.nome}}">{{a.nome}} <strong>{{a.valor}}</strong></button>{{/each}}
-      {{#each rolagensSociaisTestes as |t|}}<button type="button" data-action="rollSocial" data-social="{{t.id}}" data-atributo-social="{{t.atributoSocial}}" aria-label="Rolar {{t.nome}}{{#if t.formula}} ({{t.formula}}){{/if}}" {{#if t.formula}}title="{{t.formula}}"{{/if}}>{{t.nome}} <strong>{{t.valor}}</strong></button>{{/each}}
+      {{#each rolagensSociaisAtributos as |a|}}<button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="Rolar {{a.nome}} ({{a.valor}})">{{a.nome}} <strong>{{a.valor}}</strong></button>{{/each}}
+      {{#each rolagensSociaisTestes as |t|}}<button type="button" data-action="rollSocial" data-social="{{t.id}}" data-atributo-social="{{t.atributoSocial}}" aria-label="Rolar {{t.nome}} ({{t.valor}}){{#if t.formula}} ({{t.formula}}){{/if}}" {{#if t.formula}}title="{{t.formula}}"{{/if}}>{{t.nome}} <strong>{{t.valor}}</strong></button>{{/each}}
     </div>
   </details>
 </section>

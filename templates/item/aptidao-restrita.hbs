@@ -3,9 +3,9 @@
   origem/nível, escolha, pré-requisitos ✓/✗, par do Mangekyou sem
   repetir o escolhido. Sem página, sem custo, sem chip "não consta". --}}
 <section class="item-corpo aptidao-corpo" data-subtipo="aptidao-restrita">
-  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="alert">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem automação até o mestre corrigir.</p>{{/if}}
+  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="note">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem automação até o mestre corrigir.</p>{{/if}}
   {{#if ficha.resumo}}<p class="aptidao-resumo">{{ficha.resumo}}</p>{{/if}}
-  {{#if ficha.uso}}<div class="item-acoes"><button type="button" data-action="usarAptidao" data-aptidao="{{ficha.uso.id}}" data-sns-id="{{ficha.uso.snsId}}">{{ficha.uso.rotulo}}</button>{{#if ficha.uso.estadoTexto}}<span class="ficha-estado">{{ficha.uso.estadoTexto}}</span>{{/if}}</div>{{/if}}
+  {{#if ficha.uso}}<div class="item-acoes"><button type="button" data-action="usarAptidao" data-aptidao="{{ficha.uso.id}}" data-sns-id="{{ficha.uso.snsId}}" aria-label="{{ficha.uso.rotulo}}: {{nomeItem}}{{#unless ficha.uso.disponivel}}{{#if ficha.uso.estadoTexto}} — {{ficha.uso.estadoTexto}}{{/if}}{{/unless}}"{{#unless ficha.uso.disponivel}} disabled{{#if ficha.uso.estadoTexto}} title="{{ficha.uso.estadoTexto}}" data-motivo="{{ficha.uso.estadoTexto}}"{{/if}}{{/unless}}>{{ficha.uso.rotulo}}</button>{{#if ficha.uso.estadoTexto}}<span class="ficha-estado">{{ficha.uso.estadoTexto}}</span>{{/if}}</div>{{/if}}
   {{#if ficha.origemNome}}
   <div class="aptidao-chips">
     <span class="aptidao-chip">{{ficha.origemRotulo}}</span>
@@ -34,7 +34,7 @@
   <div class="aptidao-pre-bloco">
     <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
     <ul class="aptidao-pre-lista">
-      {{#each ficha.preRequisitos as |pre|}}<li class="aptidao-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="aptidao-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}{{pre.texto}}</li>{{/each}}
+      {{#each ficha.preRequisitos as |pre|}}<li class="aptidao-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="aptidao-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}<span class="sr-only">{{#if (eq pre.estado "ok")}}cumprido: {{else if (eq pre.estado "falta")}}não cumprido: {{else if (eq pre.estado "manual")}}conferir na mesa: {{/if}}</span>{{pre.texto}}</li>{{/each}}
     </ul>
   </div>
   {{else if system.preRequisitos}}
@@ -43,7 +43,7 @@
   {{#if modoEditar}}
   {{#if ficha.evolucao.podeEvoluir}}
   <div class="item-acoes aptidao-evoluir">
-    <button type="button" data-action="evoluirAptidao">{{localize "SHINOBI.Item.EvoluirParaNivel"}} {{ficha.evolucao.proximoNivel}}</button>
+    <button type="button" data-action="evoluirAptidao" aria-label="{{localize "SHINOBI.Item.EvoluirParaNivel"}} {{ficha.evolucao.proximoNivel}}: {{nomeItem}}">{{localize "SHINOBI.Item.EvoluirParaNivel"}} {{ficha.evolucao.proximoNivel}}</button>
   </div>
   {{/if}}
   {{#unless ficha.catalogo}}
@@ -58,7 +58,7 @@
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Nivel"}}</span>
-      <input name="system.nivel" type="number" min="1" max="3" step="1" value="{{system.nivel}}" />
+      <input name="system.nivel" type="number" inputmode="numeric" min="1" max="3" step="1" value="{{system.nivel}}" />
     </label>
   </div>
   {{/unless}}
@@ -77,14 +77,15 @@
       {{/if}}
     </label>
   </div>
-  {{#if ficha.escolha.estado}}<p class="ajuda aptidao-escolha-estado"{{#if ficha.escolha.pendente}} role="alert"{{/if}}>{{ficha.escolha.estado}}</p>{{/if}}
+  {{#if ficha.escolha.estado}}<p class="ajuda aptidao-escolha-estado"{{#if ficha.escolha.pendente}} role="note"{{/if}}>{{ficha.escolha.estado}}</p>{{/if}}
   {{else if ficha.categoriaLegadaExibir}}
   {{#unless ficha.origemNome}}<p class="aptidao-pre"><strong>{{localize "SHINOBI.Item.CategoriaEscolhida"}}:</strong> {{ficha.categoriaLegadaExibir}}</p>{{/unless}}
   {{/if}}
 
   {{#if ficha.mangekyou}}
-  <h3>{{localize "SHINOBI.MangekyouPar"}}</h3>
+  <h2 class="mangekyou-titulo">{{localize "SHINOBI.MangekyouPar"}}</h2>
   {{#if ficha.mangekyou.temActor}}
+  {{#if modoEditar}}
   <div class="item-grade aptidao-escolha">
     <label class="item-campo item-campo-largo">
       <span class="item-rotulo">{{localize "SHINOBI.MangekyouParEscolha"}}</span>
@@ -93,7 +94,10 @@
       </select>
     </label>
   </div>
-  {{#unless ficha.mangekyou.parNome}}<p class="ficha-estado" role="alert">Escolha pendente — escolha o par de técnicas.</p>{{/unless}}
+  {{#unless ficha.mangekyou.parNome}}<p class="ficha-estado" role="note">Escolha pendente — escolha o par de técnicas no modo Editar.</p>{{/unless}}
+  {{else}}
+  <p class="ficha-estado">{{#if ficha.mangekyou.parNome}}{{ficha.mangekyou.parNome}}{{else}}Escolha pendente — escolha o par de técnicas no modo Editar.{{/if}}</p>
+  {{/if}}
   {{/if}}
   {{/if}}
 </section>

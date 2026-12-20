@@ -28,12 +28,12 @@
       </select>
     </label>
     <label>{{localize "SHINOBI.Kuchiyose.Quantidade"}}
-      <input data-kuchiyose-quantidade type="number" min="1" max="8" step="1" value="{{kuchiyose.quantidade}}" aria-label="{{localize "SHINOBI.Kuchiyose.Quantidade"}}" />
+      <input data-kuchiyose-quantidade type="number" inputmode="numeric" min="1" max="8" step="1" value="{{kuchiyose.quantidade}}" aria-label="{{localize "SHINOBI.Kuchiyose.Quantidade"}}" />
     </label>
   </div>
   <div class="item">
     {{!-- v2.18.0 — com o modo Investida armado, Invocar é vetado (a invocação é um poder, LB p. 224; a Investida não combina com técnicas, LB p. 263–264). --}}
-    <button type="button" data-action="invocar" data-custo-chakra="{{kuchiyose.custo}}" data-saldo-chakra="{{saldoChakra}}" data-saldo="{{kuchiyose.usosRestantes}}/{{kuchiyose.usosMax}}" {{#if kuchiyose.semChakra}}disabled{{/if}} {{#unless kuchiyose.usosRestantes}}disabled{{/unless}}{{#if vetoMotivoInvocar}}disabled title="{{vetoMotivoInvocar}}"{{/if}} aria-label="{{localize "SHINOBI.Kuchiyose.Invocar"}}{{#if vetoMotivoInvocar}} — {{vetoMotivoInvocar}}{{/if}}">{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>
+    <button type="button" data-action="invocar" data-custo-chakra="{{kuchiyose.custo}}" data-saldo-chakra="{{saldoChakra}}" data-saldo="{{kuchiyose.usosRestantes}}/{{kuchiyose.usosMax}}" {{#if vetoMotivoInvocar}}disabled title="{{vetoMotivoInvocar}}" data-motivo="{{vetoMotivoInvocar}}"{{else}}{{#if kuchiyose.semChakra}}disabled title="Sem Chakra para invocar (custo {{kuchiyose.custo}}, saldo {{saldoChakra}}) — recupere Chakra ou escolha uma ação de custo menor." data-motivo="Sem Chakra para invocar (custo {{kuchiyose.custo}}, saldo {{saldoChakra}}) — recupere Chakra ou escolha uma ação de custo menor."{{else}}{{#unless kuchiyose.usosRestantes}}disabled title="{{localize "SHINOBI.Kuchiyose.SemUsos"}}" data-motivo="{{localize "SHINOBI.Kuchiyose.SemUsos"}}"{{/unless}}{{/if}}{{/if}} aria-label="{{localize "SHINOBI.Kuchiyose.Invocar"}}{{#if vetoMotivoInvocar}} — {{vetoMotivoInvocar}}{{else}}{{#if kuchiyose.semChakra}} — sem Chakra{{else}}{{#unless kuchiyose.usosRestantes}} — sem usos restantes{{/unless}}{{/if}}{{/if}}">{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>
   </div>
 </section>
 {{/if}}

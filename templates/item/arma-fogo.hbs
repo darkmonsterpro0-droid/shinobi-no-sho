@@ -4,9 +4,11 @@
   <div class="item-grade">
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.DanoArma"}}</span>
-      <input name="system.danoArma" type="number" min="0" step="1" value="{{system.danoArma}}" />
+      <input name="system.danoArma" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.danoArma}}" max="999"/>
     </label>
-    <div class="item-campo item-campo-leitura" tabindex="0">
+    {{!-- Onda 192: catalogada lê crítico/tipo do catálogo; manual edita os do item (como a arma). --}}
+    {{#if ficha.catalogo}}
+    <div class="item-campo item-campo-leitura">
       <span class="item-rotulo">{{localize "SHINOBI.Critico"}}</span>
       <span class="item-valor">{{#if ficha.criticoValor}}{{ficha.criticoValor}}{{else}}—{{/if}}</span>
     </div>
@@ -14,45 +16,56 @@
       <span class="item-rotulo">{{localize "SHINOBI.Item.TipoDano"}}</span>
       <span class="item-valor">{{#if ficha.tipoDanoValor}}{{ficha.tipoDanoValor}}{{else}}—{{/if}}</span>
     </div>
+    {{else}}
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Critico"}}</span>
+      <input name="system.critico" {{#unless modoEditar}}disabled{{/unless}} type="text" value="{{system.critico}}" placeholder="15-16" />
+    </label>
+    <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.Item.TipoDano"}}</span>
+      <select name="system.tipoDano" {{#unless modoEditar}}disabled{{/unless}}>{{#each ficha.tipoDanoOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+    </label>
+    {{/if}}
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Alcance"}}</span>
-      <input name="system.alcance" type="text" value="{{system.alcance}}" />
+      <input name="system.alcance" {{#unless modoEditar}}disabled{{/unless}} type="text" value="{{system.alcance}}" />
     </label>
     {{#if ficha.catalogo}}
-    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.catalogo.fonte}}" tabindex="0">
+    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.catalogo.fonte}}">
       <span class="item-rotulo">{{localize "SHINOBI.Manuseio"}}</span>
       <span class="item-valor">{{ficha.catalogo.manuseio}}{{#if ficha.catalogo.desMinimo}} · Des {{ficha.catalogo.desMinimo}}+{{/if}}{{#if ficha.catalogo.duasMaos}} · {{localize "SHINOBI.Item.DuasMaos"}}{{/if}}</span>
     </div>
     {{/if}}
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Preco"}} (Ryos)</span>
-      <input name="system.preco" type="number" min="0" step="1" value="{{system.preco}}" />
+      <input name="system.preco" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.preco}}" max="999999999"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Compartimentos"}}</span>
-      <input name="system.compartimentos" type="number" min="0" step="1" value="{{system.compartimentos}}" />
+      <input name="system.compartimentos" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.compartimentos}}" max="99"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Quantidade"}}</span>
-      <input name="system.quantidade" type="number" min="0" step="1" value="{{system.quantidade}}" />
+      <input name="system.quantidade" {{#unless editavel}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.quantidade}}" max="9999"/>
     </label>
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
-      <input name="system.bonus" type="text" value="{{system.bonus}}" />
+      <input name="system.bonus" {{#unless modoEditar}}disabled{{/unless}} type="text" value="{{system.bonus}}" />
     </label>
   </div>
+  {{#if ficha.itensPorComp}}<p class="ficha-estado">{{ficha.itensPorComp}} {{localize "SHINOBI.Item.ItensPorCompartimento"}}.</p>{{/if}}
   <h3>{{localize "SHINOBI.Item.Estado"}}</h3>
   <div class="item-grade">
     <label class="item-campo item-campo-check">
-      <input name="system.carregada" type="checkbox" {{checked system.carregada}} />
+      <input name="system.carregada" {{#unless editavel}}disabled{{/unless}} type="checkbox" {{checked system.carregada}} />
       <span>{{localize "SHINOBI.Carregada"}}</span>
     </label>
     <label class="item-campo item-campo-check">
-      <input name="system.danificada" type="checkbox" {{checked system.danificada}} />
+      <input name="system.danificada" {{#unless editavel}}disabled{{/unless}} type="checkbox" {{checked system.danificada}} />
       <span>{{localize "SHINOBI.Danificada"}}</span>
     </label>
     <label class="item-campo item-campo-check">
-      <input name="system.modificada" type="checkbox" {{checked system.modificada}} />
+      <input name="system.modificada" {{#unless editavel}}disabled{{/unless}} type="checkbox" {{checked system.modificada}} />
       <span>{{localize "SHINOBI.Modificada"}}</span>
     </label>
   </div>
