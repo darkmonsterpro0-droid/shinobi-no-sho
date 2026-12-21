@@ -143,15 +143,15 @@ export const CARTAS_HUD = Object.freeze([
   { id: "modos", nome: "Modos", icone: "◐" }
 ]);
 
-/** Subabas de cada carta (protótipo aprovado): Parcial/Completa só
- * "Ações" — a vista continua montando as mesmas partes de sempre,
- * nenhuma ação existente some. */
+/** Subabas de cada carta: Parcial dividida em Ações|Aptidões|Poder
+ * (Ricardo 2026-12-21); Completa só "Ações". Nenhuma ação some:
+ * cada vista filtra as mesmas partes montadas. */
 export const SUBABAS_CARTA_HUD = Object.freeze({
   personagem: Object.freeze([]),
   padrao: Object.freeze(["ataque", "manobras", "poder"]),
   movimento: Object.freeze(["ataque", "manobras", "poder"]),
-  parcial: Object.freeze(["acoes"]),
-  completa: Object.freeze(["acoes"]),
+  parcial: Object.freeze(["acoes", "aptidoes", "poder"]),
+  completa: Object.freeze(["acoes", "aptidoes", "poder"]),
   equipamentos: Object.freeze(["armas", "utilitarios", "consumiveis"]),
   modos: Object.freeze(["manobra", "poder", "aptidao"])
 });

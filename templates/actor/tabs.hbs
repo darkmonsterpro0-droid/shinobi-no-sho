@@ -2,6 +2,6 @@
 <nav class="tabs sheet-tabs" data-group="primary" role="tablist" aria-label="{{localize "SHINOBI.Sheet.Shinobi"}}">
   {{!-- v2.17.0 — Kuchiyose e Kugutsu são abas condicionais: só entram no contexto para quem tem acesso (ver _prepareContext). --}}
   {{#each tabs}}
-  <button type="button" role="tab" id="sns-aba-{{id}}-{{../sufixoIdFicha}}" aria-controls="sns-painel-{{id}}-{{../sufixoIdFicha}}" class="{{cssClass}}" data-action="trocarAba" data-group="primary" data-tab="{{id}}" aria-selected="{{active}}" tabindex="{{#if active}}0{{else}}-1{{/if}}" title="{{localize label}}"><img class="aba-icone" src="{{icone}}" alt="" aria-hidden="true" width="22" height="22" />{{localize label}}</button>
+  <button type="button" role="tab" id="sns-aba-{{id}}-{{../sufixoIdFicha}}" aria-controls="sns-painel-{{id}}-{{../sufixoIdFicha}}" class="{{cssClass}}" data-action="trocarAba" data-group="primary" data-tab="{{id}}" aria-selected="{{active}}" tabindex="{{#if active}}0{{else}}-1{{/if}}" title="{{localize label}}"><img class="aba-icone" src="{{icone}}" alt="" aria-hidden="true" width="22" height="22" /><span class="aba-rotulo">{{localize label}}</span></button>
   {{/each}}
 </nav>

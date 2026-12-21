@@ -69,7 +69,7 @@
        fechado (aberta só se for a única), efeitos do poder em details
        fechado dentro. Vista Poder = origens + contexto, ~1 tela. --}}
   {{#each gruposPoderesHud as |grupo|}}
-  <details class="hud-poder-origem" data-origem="{{grupo.origemId}}"{{#if grupo.aberta}} open{{/if}}><summary>{{grupo.origem}} ({{grupo.acoesHud}}<span class="sr-only"> {{#if (eq grupo.acoesHud 1)}}ação{{else}}ações{{/if}}</span>)</summary>
+  <details class="hud-poder-origem" data-origem="{{grupo.origemId}}"{{#if grupo.aberta}} open{{/if}}><summary>{{grupo.origem}}</summary>
     <ul class="item-list">
       {{#each grupo.poderes as |jutsu|}}
       <li class="item">
@@ -89,8 +89,8 @@
         {{/unless}}
       </li>
       {{#if jutsu.efeitos.length}}
-      <li class="hud-estado"><details data-poder-id="{{jutsu.id}}"><summary>{{localize "SHINOBI.Efeitos"}} ({{jutsu.efeitos.length}})</summary>
-      <ul class="item-list">{{#each jutsu.efeitos as |e|}}
+      <li class="hud-estado"><details data-poder-id="{{jutsu.id}}"><summary>{{localize "SHINOBI.Efeitos"}}</summary>
+      <ul class="item-list hud-poder-efeitos-grade">{{#each jutsu.efeitos as |e|}}
       <li class="item hud-poder-efeito-linha">{{#if e.img}}<img class="efeito-emblema" src="{{e.img}}" alt="" width="24" height="24" loading="lazy">{{/if}}<span class="item-nome" title="{{e.nome}}">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span><span class="item-custo">{{e.acao}}{{#if e.nivelUsadoEfetivo}} · Nv {{e.nivelUsadoEfetivo}}{{/if}}{{#if e.custoChakra}} · {{e.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} · {{e.fonte}}</span>{{#if e.botaoTamanho}}<button type="button" data-action="usarEfeitoTamanho" data-efeito-id="{{e.id}}" data-sns-id="{{e.snsId}}" title="{{e.nome}}" aria-label="{{localize "SHINOBI.Usar"}} {{e.nome}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{e.saldoChakra}}">{{localize "SHINOBI.Usar"}} <span class="hud-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}}/{{e.saldoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}</span></button>{{else}}{{#if e.rolavel}}<button type="button" data-action="usarEfeitoClaHijutsu" data-efeito-id="{{e.id}}" data-sns-id="{{e.snsId}}"{{#if e.origemCanhao}} data-origem-canhao="{{e.origemCanhao}}"{{/if}} title="{{e.nome}}" aria-label="{{localize "SHINOBI.Rolar"}} {{e.nome}}" data-custo-acao="{{e.acao}}" data-custo-chakra="{{e.custoChakra}}" data-saldo-chakra="{{e.saldoChakra}}">{{localize "SHINOBI.Rolar"}} <span class="hud-custo">{{e.acao}}{{#if e.custoChakra}} · {{e.custoChakra}}/{{e.saldoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}}{{#if e.custoVitalidade}} · {{e.custoVitalidade}} Vit{{/if}}</span></button>{{else}}<span class="hud-chip-info" data-hud-tipo="passiva" title="{{e.nome}}">{{#if e.rotuloChip}}{{e.rotuloChip}}{{else}}Passiva{{/if}}</span>{{/if}}{{/if}}</li>
       {{#each e.custosPk as |s|}}<li class="item hud-poder-efeito-linha"><span class="item-nome" title="{{s.nome}}">{{s.nome}}</span><span class="item-custo">{{s.acao}} · {{s.custoPk}} PK</span><button type="button" data-action="usarEfeitoPk" data-efeito-id="{{e.id}}" data-sns-id="{{e.snsId}}" data-sub-id="{{s.id}}" title="{{s.nome}}" aria-label="{{localize "SHINOBI.Usar"}} {{s.nome}}" data-custo-acao="{{s.acao}}">{{localize "SHINOBI.Usar"}} <span class="hud-custo">{{s.acao}} · {{s.custoPk}} PK</span></button></li>{{/each}}
       {{/each}}</ul>
