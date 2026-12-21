@@ -2705,14 +2705,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const carta = document.createElement("section");
       carta.className = "hud-carta";
       carta.id = "shinobi-hud-carta";
-      const cabecalho = document.createElement("header");
-      cabecalho.className = "hud-carta-cabecalho";
-      const titulo = document.createElement("span");
-      titulo.className = "hud-carta-titulo";
-      cabecalho.appendChild(titulo);
+      // v3.77.74 (print Ricardo): sem título enorme da ação no
+      // topo da carta — a aba embaixo já diz qual é; conteúdo sobe.
       const corpo = document.createElement("div");
       corpo.className = "hud-carta-corpo";
-      carta.append(cabecalho, corpo);
+      carta.append(corpo);
       const abas = document.createElement("nav");
       abas.className = "hud-fichario-abas";
       abas.setAttribute("aria-label", "Cartas do fichário");
@@ -2769,7 +2766,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       divisoes.setAttribute("role", "tablist");
       divisoes.setAttribute("aria-label", "Subabas da carta");
       for (const [id, nome] of [["ataque", "Ataque"], ["manobras", "Manobras"],
-        ["poder", "Poder"], ["acoes", "Ações"]]) {
+        ["poder", "Poder"], ["acoes", "Ações"], ["aptidoes", "Aptidões"]]) {
         const b = document.createElement("button");
         b.type = "button";
         b.setAttribute("role", "tab");
@@ -2792,8 +2789,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       }, { chave: "divisao-acao" });
       this._ligar(b, "click", () => {
         const id = b.dataset.divisaoAcao;
-        if (!["ataque", "manobras", "poder"].includes(id)) return; // onda 231
-        if (!["padrao", "movimento"].includes(this._abaHud)) return;
+        const valida = (["padrao", "movimento"].includes(this._abaHud)
+          && ["ataque", "manobras", "poder"].includes(id))
+          || (["parcial", "completa"].includes(this._abaHud)
+            && ["acoes", "aptidoes", "poder"].includes(id));
+        if (!valida) return;
         this._divisaoHud ??= {};
         this._divisaoHud[this._abaHud] = id;
         const partes = CombatHud.partesDaAbaHud(this._abaHud, {
@@ -2803,15 +2803,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         else this._aplicarVistaHud();
       }, { chave: "divisao-acao" });
     }
-    // Caixa única de nível usado: nó único, visível só na subaba
-    // Poder (ver _aplicarFicharioHud), estado único por ator.
+    // Caixa única de nível usado: chip compacto "Nv [máx]" na
+    // linha das subabas (v3.77.79, Ricardo: ocupava muito espaço
+    // em linha própria), visível só na subaba Poder, estado
+    // único por ator; vaga reservada p/ clique não mudar.
     let nivel = el.querySelector(".hud-nivel-usado");
     if (!nivel) {
       nivel = document.createElement("span");
       nivel.className = "hud-nivel-usado";
       const rotulo = document.createElement("label");
       rotulo.htmlFor = "shinobi-hud-nivel-usado";
-      rotulo.textContent = "Nível usado";
+      rotulo.textContent = "Nv";
       const campo = document.createElement("input");
       campo.id = "shinobi-hud-nivel-usado";
       campo.type = "number";
@@ -2821,6 +2823,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       campo.placeholder = "máx";
       campo.autocomplete = "off";
       campo.title = "Nível usado dos poderes: digite uma vez e clique no poder. Vazio usa o máximo comprado de cada poder. Shift+clique abre opções.";
+      campo.setAttribute("aria-label", "Nível usado dos poderes");
       campo.setAttribute("aria-describedby", "shinobi-hud-nivel-usado-dica");
       const dica = document.createElement("span");
       dica.id = "shinobi-hud-nivel-usado-dica";
@@ -2828,6 +2831,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       dica.textContent = "Nível usado dos poderes. Vazio usa o máximo comprado de cada poder. Enter confirma sem usar poder.";
       nivel.append(rotulo, campo, dica);
     }
+    if (nivel.parentElement !== divisoes) divisoes.appendChild(nivel);
     this._ligarNivelUsadoHud(nivel.querySelector("[data-nivel-usado-poder]"));
     // Painel único rolável dentro da carta aberta.
     let painel = el.querySelector(".hud-painel-rolavel");
@@ -2853,7 +2857,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       vazio.className = "hud-vazio";
       vazio.hidden = true;
     }
-    corpo.append(divisoes, nivel, vazio, painel);
+    corpo.append(divisoes, vazio, painel);
     // Todo o resto que o Foundry montou em conteudo é parte do painel.
     for (const filho of [...conteudo.children]) {
       if (filho === fichario || filho === painel) continue;
@@ -2900,11 +2904,6 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       carta.hidden = !aberta;
       carta.dataset.carta = aberta?.id ?? "";
       carta.setAttribute("aria-label", aberta ? `Carta ${nomeCartaHud(aberta)}` : "Nenhuma carta aberta");
-      const titulo = carta.querySelector(".hud-carta-titulo");
-      if (titulo && aberta) {
-        titulo.dataset.icone = aberta.icone;
-        titulo.textContent = nomeCartaHud(aberta);
-      }
     }
     for (const aba of el.querySelectorAll("[data-carta-aba]")) {
       const c = CARTAS_HUD.find((x) => x.id === aba.dataset.cartaAba);
@@ -2927,7 +2926,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const subabas = Object.hasOwn(SUBABAS_CARTA_HUD, aberta?.id ?? "")
       ? SUBABAS_CARTA_HUD[aberta.id] : []; // onda 133
     if (divisoes) {
-      divisoes.hidden = !subabas.some((id) => ["ataque", "manobras", "poder", "acoes"].includes(id))
+      divisoes.dataset.carta = aberta?.id ?? "";
+      divisoes.hidden = !subabas.some((id) => ["ataque", "manobras", "poder", "acoes", "aptidoes"].includes(id))
         || ["equipamentos", "modos"].includes(aberta?.id);
       for (const b of divisoes.querySelectorAll("[data-divisao-acao]")) {
         b.hidden = !subabas.includes(b.dataset.divisaoAcao);
@@ -2936,13 +2936,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // Nível usado nas vistas de poder (Padrão/Movimento › Poder e
     // Parcial/Completa), mesmo sem poder comprado: caixa some
     // parecia HUD quebrado no teste v3.8.1.
-    const divisao = this._divisaoHud?.[this._abaHud] ?? "ataque";
+    const divisao = this._divisaoHud?.[this._abaHud]
+      ?? (["parcial", "completa"].includes(aberta?.id) ? "acoes" : "ataque");
     const subabaPoder = (["padrao", "movimento"].includes(aberta?.id) && divisao === "poder")
-      || ["parcial", "completa"].includes(aberta?.id);
+      || (["parcial", "completa"].includes(aberta?.id) && divisao === "poder");
     const nivel = el.querySelector(".hud-nivel-usado");
     if (nivel) {
       nivel.hidden = !subabaPoder;
       const campo = nivel.querySelector("[data-nivel-usado-poder]");
+      if (campo) campo.disabled = !subabaPoder; // vaga reservada, fora do Tab
       const ator = CombatHud._chaveAtorHud(this.actor);
       if (campo && campo.dataset.snsAtorNivel !== ator) {
         campo.dataset.snsAtorNivel = ator;
@@ -3077,12 +3079,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         if (manual !== null) this._definirDetailsAbertoHud(detalhes, manual);
         if (detalhes.classList?.contains("hud-poder-origem")
           || detalhes.classList?.contains("hud-contexto-poder")) {
-          const divisaoAtual = this._divisaoHud?.[this._abaHud] ?? "ataque";
-          // Poder por origem aparece na subaba Poder e em
-          // Parcial/Completa › Ações (ação existente não some).
-          detalhes.hidden = !((["padrao", "movimento"].includes(filtro)
-            && divisaoAtual === "poder")
-            || ["parcial", "completa"].includes(filtro));
+          const divisaoAtual = this._divisaoHud?.[this._abaHud] ?? (["parcial", "completa"].includes(this._abaHud) ? "acoes" : "ataque");
+          // Poder por origem só na subaba Poder (Parcial/Completa
+          // divididas, Ricardo 2026-12-21).
+          detalhes.hidden = !((["padrao", "movimento", "parcial", "completa"].includes(filtro)
+            && divisaoAtual === "poder"));
           // Só origem vazia some; contexto tem controles sem botão
           // e origem só com passivas continua sendo informação.
           if (detalhes.classList?.contains("hud-poder-origem")) {
@@ -3144,7 +3145,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       completa: "Completa", equipamentos: "Equipamentos", modos: "Modos" };
     // Motivo visível, não só tooltip (teste v3.8.4): poder sem
     // origem comprada, grupo de equipamento vazio, ator sem itens.
-    const divisao = this._divisaoHud?.[filtro] ?? "ataque";
+    const divisao = this._divisaoHud?.[filtro] ?? (["parcial", "completa"].includes(filtro) ? "acoes" : "ataque");
     const grupoEquip = ["armas", "utilitarios", "consumiveis"]
       .includes(this._grupoEquipamentoHud) ? this._grupoEquipamentoHud : "armas";
     const motivoEquip = filtro === "equipamentos"
@@ -3182,15 +3183,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       this._rotularPainelHud(el.querySelector(`[data-subaba-modos="${sub}"]`));
   }
 
-  /** Divisão ativa de Padrão/Movimento (Ataque|Manobras|Poder);
-   * Parcial/Completa têm só Ações, sem filtrar divisão. */
+  /** Divisão ativa: Padrão/Movimento (Ataque|Manobras|Poder),
+   * Parcial/Completa (Ações|Aptidões|Poder, Ricardo
+   * 2026-12-21). */
   _aplicarDivisaoAcaoHud() {
     const el = this.element;
     if (!el) return;
-    const divisaoBruta = ["parcial", "completa"].includes(this._abaHud) ? "acoes"
-      : (this._divisaoHud?.[this._abaHud] ?? "ataque");
-    const divisao = ["ataque", "manobras", "poder", "acoes"].includes(divisaoBruta)
-      ? divisaoBruta : "ataque"; // onda 231
+    const validas = ["parcial", "completa"].includes(this._abaHud)
+      ? ["acoes", "aptidoes", "poder"]
+      : ["ataque", "manobras", "poder"];
+    const divisaoBruta = this._divisaoHud?.[this._abaHud] ?? validas[0];
+    const divisao = validas.includes(divisaoBruta) ? divisaoBruta : validas[0];
     for (const b of el.querySelectorAll("[data-divisao-acao]")) {
       const on = b.dataset.divisaoAcao === divisao;
       b.classList.toggle("on", on);
@@ -3199,6 +3202,39 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     if (["padrao", "movimento", "parcial", "completa"].includes(this._abaHud))
       this._rotularPainelHud(el.querySelector(`[data-divisao-acao="${divisao}"]`));
+    if (["parcial", "completa"].includes(this._abaHud)) {
+      // Vista por seção: Aptidões = aptidões/sentidos; Poder =
+      // jutsus/efeitos/bijuu/jinchuuriki/kuchiyose; Ações = resto
+      // (manobras, ferramentas, kugutsu, samurai, armas de fogo).
+      // Impedir Selos/Seguir Passo vivem na seção de jutsus mas
+      // são ações: aparecem em Ações, somem em Poder.
+      const vistaCarta = (classe) => ["hud-aptidoes", "hud-sentidos"].includes(classe)
+        ? "aptidoes"
+        : ["hud-jutsus", "hud-bijuu", "hud-jinchuuriki", "hud-kuchiyose"].includes(classe)
+          ? "poder" : "acoes";
+      for (const secao of el.querySelectorAll("section")) {
+        if (secao.classList.contains("window-content")
+          || secao.classList.contains("hud-recursos")
+          || secao.classList.contains("hud-carta")) continue;
+        const classe = String(secao.className ?? "").split(/\s+/)
+          .find((c) => c.startsWith("hud-")) ?? "";
+        const vista = vistaCarta(classe);
+        if (classe === "hud-jutsus" && divisao !== "aptidoes") {
+          for (const b of secao.querySelectorAll("button[data-action]")) {
+            if (["impedirSelos", "seguirPasso"].includes(b.dataset.action))
+              b.hidden = divisao !== "acoes";
+            else if (divisao === "acoes") b.hidden = true;
+          }
+          for (const det of secao.querySelectorAll(
+            "details.hud-poder-origem, details.hud-contexto-poder"))
+            det.hidden = divisao !== "poder" || det.hidden;
+          const algum = [...secao.querySelectorAll("button[data-action]")]
+            .some((b) => !b.hidden);
+          secao.hidden = !algum;
+        } else if (vista !== divisao) secao.hidden = true;
+      }
+      return;
+    }
     if (!["padrao", "movimento"].includes(this._abaHud)) return;
     for (const secao of el.querySelectorAll("section")) {
       if (secao.classList.contains("window-content")
@@ -3557,16 +3593,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         });
       }
     }
-    context.gruposPoderesHud = agruparPoderesPorOrigemHud(context.jutsus)
-      .map((grupo) => ({ ...grupo,
-        // Contagem de ações, não de entradas: poder rolável + efeito
-        // rolável/tamanho + sub-efeito PK (passiva não conta).
-        acoesHud: grupo.poderes.reduce((total, poder) => total
-          + (poder.hijutsu ? 0 : 1)
-          + (poder.efeitos ?? []).reduce((n, e) => n
-            + ((e.rolavel || e.botaoTamanho) ? 1 : 0)
-            + (e.custosPk?.length ?? 0), 0), 0)
-      }));
+    context.gruposPoderesHud = agruparPoderesPorOrigemHud(context.jutsus);
     // v2.2.0 — Confronto de Elementos (LB p. 90): só os 5 elementos
     // básicos entram no ciclo (Ninpou fica fora — neutro).
     context.elementosConfronto = ELEMENTOS.filter((e) => ELEMENTOS_BASICOS.includes(e.id));

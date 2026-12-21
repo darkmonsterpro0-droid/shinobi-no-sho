@@ -2638,7 +2638,7 @@
 .shinobi-no-sho.sheet .sheet-tabs button {
   flex: 1 1 0;
   font-size: 0.82rem;
-  line-height: 1.1;
+  line-height: 1.05;
   box-sizing: border-box;
 }
 
@@ -5115,8 +5115,8 @@ border:1px solid #57402a;border-radius:var(--hud-raio);
    aba em linha unica sem quebrar palavra (reticencias+title),
    todas visiveis (decisao antiga), alvo >=32px. */
 /* ficha: aba fluida, trunca com title, nunca vaza */
-.shinobi-no-sho.sheet .sheet-tabs button{min-height:32px;padding:4px 6px;gap:5px;font-size:clamp(0.72rem,1.6cqi,1.12rem);letter-spacing:0.04em;overflow:hidden;}
-.shinobi-no-sho.sheet .sheet-tabs button .aba-icone{width:clamp(14px,2.2cqi,22px);height:clamp(14px,2.2cqi,22px);flex:none}
+.shinobi-no-sho.sheet .sheet-tabs button{min-height:32px;padding:4px 3px;gap:3px;font-size:clamp(0.72rem,1.28cqi,0.9rem);letter-spacing:0;overflow:hidden;}
+.shinobi-no-sho.sheet .sheet-tabs button .aba-icone{width:clamp(13px,1.6cqi,16px);height:clamp(13px,1.6cqi,16px);flex:none}
 @container (max-width:720px){
   .shinobi-no-sho.sheet .sheet-tabs button{flex:1 1 calc(33.333% - 4px)}
 }
@@ -5423,20 +5423,22 @@ width:100%;overflow:hidden;text-align:center}
   .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-recurso-numero{padding:4px 3px;gap:2px}
 }
 
-/* Caixa única "Nível usado" (só subaba Poder, v3.8.0): número
-   tabular, sem roubar largura dos tiles. */
+/* Chip "Nv [máx]" (v3.77.79): nível usado compacto na linha
+   das subabas, sem linha própria; número tabular. */
 .shinobi-no-sho.combat-hud .hud-nivel-usado{
   display:inline-flex;align-items:center;gap:4px;flex:none}
 .shinobi-no-sho.combat-hud .hud-nivel-usado label{
   font-weight:700;font-size:.82em;}
 .shinobi-no-sho.combat-hud .hud-nivel-usado input[type="number"]{
-  width:52px;min-width:0;min-height:28px;padding:2px 4px;
+  width:40px;flex:0 0 40px;min-width:0;min-height:32px;padding:2px 2px;box-sizing:border-box;
   text-align:center;font-variant-numeric:tabular-nums;font-weight:700}
+.shinobi-no-sho.combat-hud .hud-nivel-usado input[type="number"]{-moz-appearance:textfield;appearance:textfield}
+.shinobi-no-sho.combat-hud .hud-nivel-usado input[type="number"]::-webkit-inner-spin-button,
+.shinobi-no-sho.combat-hud .hud-nivel-usado input[type="number"]::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}
 .shinobi-no-sho.combat-hud .hud-nivel-usado input[type="number"]:focus-visible{
   outline:3px solid var(--hud-foco);outline-offset:1px}
 @container hud (max-width:560px){
   .shinobi-no-sho.combat-hud .hud-nivel-usado label{font-size:.76em}
-  .shinobi-no-sho.combat-hud .hud-nivel-usado input[type="number"]{width:46px}
 }
 /* v3.9.1 — protótipo Handlebars aprovado (Ricardo 2026-12-19,
    prototipo-hud-handlebars/REFINO.md ciclos 9-12) implementado
@@ -5477,7 +5479,7 @@ width:100%;overflow:hidden;text-align:center}
    carta — sem foto de canto nem camada sobre camada. */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta{
   position:relative;z-index:1;align-self:center;width:min(700px,100%);
-  min-height:min(300px,calc(100cqh - 92px));max-height:min(346px,calc(100cqh - 92px));padding:18px 22px 20px;
+  min-height:0;max-height:min(346px,calc(100cqh - 92px));padding:14px 18px 16px;
   display:flex;flex-direction:column;pointer-events:auto;box-sizing:border-box;
   border:3px solid #241708;border-radius:18px;
   background:linear-gradient(180deg,#f7e7c3,#eed9ae);
@@ -5490,19 +5492,19 @@ width:100%;overflow:hidden;text-align:center}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-titulo{
   font-family:"Caveat Brush",cursive;font-size:calc(24px * var(--sns-escala-fonte,1));color:#3a2410}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo{
-  position:relative;z-index:2;display:flex;flex-direction:column;gap:7px;
+  position:relative;z-index:2;display:flex;flex-direction:column;gap:6px;justify-content:flex-start;
   flex:1 1 auto;min-height:0;min-width:0;overflow-y:auto;overflow-x:hidden;
   overscroll-behavior:contain;scrollbar-width:thin;
-  scrollbar-color:transparent transparent;padding-bottom:16px;
+  scrollbar-color:transparent transparent;padding-bottom:6px;
   mask-image:linear-gradient(180deg,#000 calc(100% - 16px),transparent)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo::-webkit-scrollbar{width:8px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo::-webkit-scrollbar-thumb{background:transparent;border-radius:4px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo>*{flex:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-vazio{
-  margin:26px 0 34px;text-align:center;font-weight:700;color:#3a2410}
+  margin:6px 0;text-align:center;font-weight:700;color:#3a2410}
 /* Painéis internos Personagem (CSS puro, desenho da referência) */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recursos{
-  display:flex;flex-direction:column;gap:7px;position:relative;z-index:2;
+  display:flex;flex-direction:column;gap:5px;position:relative;z-index:2;
   border:none;background:none;box-shadow:none;padding:0;margin:0;overflow:visible}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recursos[hidden]{display:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-topo,
@@ -5515,47 +5517,46 @@ width:100%;overflow:hidden;text-align:center}
   box-shadow:inset 0 1px 0 #fff8e6,inset 0 -6px 10px rgba(160,110,40,.18);
   font-family:inherit}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-topo{
-  display:flex;align-items:center;gap:12px;min-height:44px;
-  padding:0 16px 0 64px;position:relative;z-index:4}
+  display:flex;align-items:center;gap:8px;min-height:36px;box-sizing:border-box;
+  padding:0 10px 0 48px;position:relative;z-index:4}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-icone-nc,
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario .hud-retrato{
-  position:absolute;left:-14px;top:50%;transform:translateY(-54%);
-  width:72px;height:72px;border-radius:50%;object-fit:cover;
-  border:3px solid #a31f14;background:#14141a}
+  position:absolute;left:-8px;top:50%;transform:translateY(-54%);
+  width:52px;height:52px;border-radius:50%;object-fit:cover;
+  border:2.5px solid #a31f14;background:#14141a}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-identidade{
-  display:flex;align-items:baseline;gap:10px;min-width:0;flex:1}
+  display:flex;align-items:baseline;gap:10px;min-width:0;flex:1;flex-wrap:nowrap}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario .hud-nome{
-  margin:0;font-size:calc(19px * var(--sns-escala-fonte,1));font-weight:900;color:#1d1208;letter-spacing:.02em;
+  margin:0;font-size:calc(16px * var(--sns-escala-fonte,1));font-weight:900;color:#1d1208;letter-spacing:.02em;
 overflow:hidden;  text-align:left;text-transform:none;display:block}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subtitulo{
-  font-size:calc(19px * var(--sns-escala-fonte,1));font-weight:900;color:#1d1208;}
+  font-size:calc(16px * var(--sns-escala-fonte,1));font-weight:900;color:#1d1208;}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-descansar{
-  flex:none;width:36px;height:36px;border:2.5px solid #241708;border-radius:10px;
+  flex:none;width:32px;height:32px;border:2.5px solid #241708;border-radius:10px;
   background:linear-gradient(180deg,#fdf3d8,#f4e0b0);color:#1d1208;cursor:pointer}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recursos-numeros{
-  display:flex;flex-wrap:wrap;gap:10px;margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recursos-numeros{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(190px,100%),1fr));gap:6px;margin:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero{
-  flex:1 1 200px;display:flex;align-items:center;gap:8px;min-height:48px;
-  padding:0 16px 0 6px;font-size:calc(17px * var(--sns-escala-fonte,1));font-weight:900;}
+  display:flex;align-items:center;justify-content:center;gap:6px;min-height:38px;box-sizing:border-box;font-variant-numeric:tabular-nums;
+  padding:0 12px 0 4px;font-size:calc(15px * var(--sns-escala-fonte,1));font-weight:900;}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero::before{content:none}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero strong{font-size:calc(30px * var(--sns-escala-fonte,1));line-height:1}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero strong{font-size:calc(24px * var(--sns-escala-fonte,1));line-height:1}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.vit strong{color:#146314}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recurso-numero.chakra strong{color:#0f4c9c}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-icone-caixa{
-  flex:none;width:40px;height:40px;border-radius:8px;object-fit:cover;background:#14141a}
+  flex:none;width:30px;height:30px;border-radius:8px;object-fit:cover;background:#14141a}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-atributos{
-  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:7px;margin:0}
+  display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:5px;margin:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-sociais{
-  display:grid;grid-template-columns:1fr 1fr;gap:10px}
+  display:grid;grid-template-columns:1fr 1fr;gap:6px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-atributo-chip{
-  display:grid;place-items:center;min-height:40px;width:100%;padding:2px;
-  font-size:calc(17px * var(--sns-escala-fonte,1));font-weight:900;cursor:pointer}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-sociais .hud-atributo-chip{min-height:44px}
+  display:grid;place-items:center;min-height:32px;width:100%;padding:2px;
+  font-size:calc(15px * var(--sns-escala-fonte,1));font-weight:900;cursor:pointer}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-sociais .hud-atributo-chip{min-height:32px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-atributo-chip.on{
   color:#ffe9b8;background:linear-gradient(150deg,#b33a26,#701f12 75%)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-status-info{
-  display:flex;align-items:center;justify-content:space-between;gap:10px;
-  min-height:48px;padding:0 14px 0 18px;font-size:calc(17px * var(--sns-escala-fonte,1));font-weight:900;
+  display:flex;align-items:center;justify-content:center;gap:10px;
+  height:32px;line-height:1.2;box-sizing:border-box;padding:0 14px;font-size:calc(15px * var(--sns-escala-fonte,1));font-weight:900;
   position:relative;z-index:4;margin:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-status-info .hud-chip-info{
   border:0;background:none;box-shadow:none;padding:0;font:inherit;color:inherit}
@@ -5571,13 +5572,13 @@ overflow:hidden;  text-align:left;text-transform:none;display:block}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recursos-extras{
   display:flex;flex-wrap:wrap;gap:7px;margin:0}
 .shinobi-no-sho.combat-hud .recurso-extra-chip{
-  display:inline-flex;align-items:center;gap:6px;padding:4px 8px;font-weight:900}
+  display:inline-flex;align-items:center;gap:6px;padding:0 4px 0 8px;min-height:36px;box-sizing:border-box;font-weight:900}
 .shinobi-no-sho.combat-hud .recurso-extra-chip button{
 border:2px solid #241708;border-radius:8px;
   background:linear-gradient(180deg,#fdf3d8,#f4e0b0);color:#1d1208;cursor:pointer}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-condicoes-jogador{
   display:flex;flex-wrap:wrap;gap:6px;align-items:center}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-condicao-mini{position:relative;display:inline-flex}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-condicao-mini{position:relative;display:inline-flex;box-sizing:border-box}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-condicao-icone{width:30px;height:30px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-condicao-mini .hud-condicao-acumulos{right:0;bottom:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-condicao-mini .hud-condicao-turnos{left:0;bottom:0}
@@ -5593,7 +5594,9 @@ border:2px solid #241708;border-radius:8px;
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas>button.on,
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas>button[aria-selected="true"]{
   color:#ffe9b8;background:linear-gradient(150deg,#b33a26,#701f12 75%)}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-nivel-usado{align-self:flex-end;color:#1d1208}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-divisoes-acao{grid-template-columns:repeat(3,minmax(0,1fr)) 84px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-divisoes-acao .hud-nivel-usado{justify-content:center;align-self:stretch;color:#1d1208;border:2px solid #7a4a1e;border-radius:10px;background:linear-gradient(180deg,#fdf3d8,#f4e0b0);box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-divisoes-acao .hud-nivel-usado[hidden]{display:inline-flex;visibility:hidden}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-painel-rolavel{
   display:block;border:none;background:none;box-shadow:none;padding:0;margin:0;
   overflow:visible;max-height:none;min-height:0}
@@ -5633,7 +5636,7 @@ border:2px solid #241708;border-radius:8px;
    qualquer zoom, sem asset raster. Rolo segue foto (qualidade ok). */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas{
   position:relative;height:78px;margin-top:14px;display:flex;align-items:center;
-  gap:6px;padding:0 52px 0 90px;pointer-events:auto;box-sizing:border-box;
+  gap:4px;padding:0 44px 0 86px;pointer-events:auto;box-sizing:border-box;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='106.286' height='78' viewBox='0 0 106.286 78'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2360662f'/%3E%3Cstop offset='.5' stop-color='%23474b22'/%3E%3Cstop offset='1' stop-color='%233a3e1c'/%3E%3C/linearGradient%3E%3ClinearGradient id='b' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%23f2e3ba'/%3E%3Cstop offset='1' stop-color='%23e2cb96'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='106.286' height='78' fill='url(%23o)'/%3E%3Crect y='15' width='106.286' height='48' fill='url(%23b)'/%3E%3Crect y='13.5' width='106.286' height='1.6' fill='%23c39a45'/%3E%3Crect y='63' width='106.286' height='1.6' fill='%23c39a45'/%3E%3Cg fill='%23f4e7c0' stroke='%232c2a12' stroke-width='.7'%3E%3Cpath d='M53.143 2.5 58 7.5 53.143 12.5 48.286 7.5Z'/%3E%3Cpath d='M53.143 65.5 58 70.5 53.143 75.5 48.286 70.5Z'/%3E%3C/g%3E%3C/svg%3E") 87px center/106.286px 78px repeat-x;
   clip-path:polygon(46px 0,calc(100% - 30px) 0,100% 50%,calc(100% - 30px) 100%,46px 100%)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas::after{
@@ -5642,21 +5645,21 @@ border:2px solid #241708;border-radius:8px;
   background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='40' height='78' viewBox='0 0 40 78'%3E%3Cdefs%3E%3ClinearGradient id='o' x1='0' y1='0' x2='0' y2='1'%3E%3Cstop offset='0' stop-color='%2360662f'/%3E%3Cstop offset='1' stop-color='%233a3e1c'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath d='M0 0h13l27 39-27 39H0Z' fill='url(%23o)'/%3E%3Cpath d='M0 15h13l16 24-16 24H0Z' fill='%23ecd9a9'/%3E%3Cpath d='M13 0l27 39-27 39' fill='none' stroke='%23c39a45' stroke-width='2.4'/%3E%3Cpath d='M13 15l16 24-16 24' fill='none' stroke='%23a97f33' stroke-width='1.4'/%3E%3C/svg%3E") center/100% 100% no-repeat}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba{
   position:relative;isolation:isolate;flex:1 1 0;min-width:0;height:46px;
-  margin:0;padding:0 4px;cursor:pointer;user-select:none;
-  display:flex;align-items:center;justify-content:center;gap:4px;
+  margin:0;padding:0 2px;cursor:pointer;user-select:none;
+  display:flex;align-items:center;justify-content:center;gap:3px;
   border:0;box-shadow:none;
   /* Camada externa = borda marrom; ::before = miolo pergaminho
      com fio dourado, recortado no chanfro interno. */
   background:linear-gradient(180deg,#6b421c,#40260e);
   clip-path:polygon(7px 0,calc(100% - 7px) 0,100% 7px,100% calc(100% - 7px),calc(100% - 7px) 100%,7px 100%,0 calc(100% - 7px),0 7px);
-  font-family:"Caveat Brush",cursive;font-size:calc(15px * var(--sns-escala-fonte,1));font-weight:400;
-  letter-spacing:0;color:#241708;white-space:nowrap}
+  font-family:"Caveat Brush",cursive;font-size:calc(14.5px * var(--sns-escala-fonte,1));font-weight:400;
+  letter-spacing:-0.01em;color:#241708;white-space:nowrap}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba::before{
   content:"";position:absolute;inset:1.5px;z-index:-1;
   background:linear-gradient(180deg,#f8ecc9,#efdcab 55%,#e7cf98);
   box-shadow:inset 0 0 0 1px #c39a45,inset 0 1px 0 #fffdf4;
   clip-path:polygon(6px 0,calc(100% - 6px) 0,100% 6px,100% calc(100% - 6px),calc(100% - 6px) 100%,6px 100%,0 calc(100% - 6px),0 6px)}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover:not(:disabled):not([aria-disabled="true"]){filter:brightness(1.04)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover:not(:disabled):not([aria-disabled="true"]){filter:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-nome{
 overflow:hidden;}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-sinal{
@@ -5769,7 +5772,7 @@ overflow:hidden;}
     width: 100%; zoom: 1;
   }
   .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta {
-    width: min(700px, 100%); padding: 14px 14px 16px;
+    width: min(700px, 100%); padding: 14px 18px 16px;
   }
   .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario::before {
     left: 4px; width: 44px; height: 96px; bottom: -14px;
@@ -7032,7 +7035,7 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
    padding igual expandem a caixa de corte sem mover conteúdo
    (carta já tem padding 18/22 p/ acomodar). */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo {
-  margin: -18px 0 0 -14px; padding: 18px 0 16px 14px;
+  margin: -18px 0 0 -14px; padding: 18px 0 6px 14px;
 }
 /* Olho (66px) maior que a caixa de status (48px): o
    overflow:hidden legado do chip cortava topo/base. */
@@ -7199,3 +7202,299 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
   min-width: 0; max-width: 100%;
   white-space: normal; overflow-wrap: anywhere;
 }
+
+/* v3.77.74 — prints Ricardo 2026-12-20: conteúdo das cartas para
+   cima (sem título enorme da ação, vazio sem respiro gigante),
+   Personagem menor, hover da placa sem borda branca do núcleo
+   (levanta + dourado + nome lacre), ficha Principal em grade
+   (Outros alinhado à direita, nunca sob o nome). */
+/* Hover da placa: nada de borda/halo branco — a placa levanta,
+   o miolo doura e o nome vira lacre. Foco de teclado intacto. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba{
+  transition:transform 120ms ease,color 120ms ease}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover:not(:disabled):not([aria-disabled="true"]){
+  box-shadow:none;outline:none;transform:translateY(-3px);color:#7a1a0e}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover:not(:disabled):not([aria-disabled="true"])::before{
+  background:linear-gradient(180deg,#f3d98b,#e8c268 55%,#dcb254);
+  box-shadow:inset 0 0 0 1px #a97f33}
+@media (prefers-reduced-motion:reduce){
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba{transition:none}
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover:not(:disabled):not([aria-disabled="true"]){transform:none}}
+/* Ficha Principal: grade fixa nome|total|Pts|Outros — o flex
+   quebrava e jogava Outros para baixo do nome (print). */
+.shinobi-no-sho.sheet .window-content .principal .habilidade,
+.shinobi-no-sho.sheet .window-content .principal .pericia{
+  display:grid;grid-template-columns:minmax(0,1fr) 34px auto auto;gap:4px}
+.shinobi-no-sho.sheet .window-content .principal .habilidade .botao-rolar,
+.shinobi-no-sho.sheet .window-content .principal .pericia .botao-rolar{
+  flex:none;margin-right:0;min-width:0;white-space:normal;overflow-wrap:anywhere}
+.shinobi-no-sho.sheet .window-content .principal .mini{white-space:nowrap}
+.shinobi-no-sho.sheet .window-content .principal .social{
+  grid-template-columns:minmax(0,1fr) auto auto;align-items:center;gap:6px}
+.shinobi-no-sho.sheet .window-content .principal .social .botao-rolar,
+.shinobi-no-sho.sheet .window-content .principal .social button{flex:none;margin-right:0;min-width:0}
+.shinobi-no-sho.sheet .window-content .principal .atributos-tabela{border-collapse:collapse}
+.shinobi-no-sho.sheet .window-content .principal .atributos-tabela th,
+.shinobi-no-sho.sheet .window-content .principal .atributos-tabela td{padding:2px 4px}
+
+/* v3.77.75 — Ricardo: alinhamento das abas e palavras nelas.
+   Medido c/ CSS real (Chrome headless): subaba palavra -9px do
+   centro (reserva do ✓ só à direita), "Consumíveis" quebrando
+   a 440px, ficha "Poderes & Jutsus"/"Equipamentos" em 2 linhas
+   até 1100px, select do diálogo fora da vertical entre vagas.
+   Placas do fichário já centradas: só baseline óptica igual. */
+/* Subaba: palavra no centro de verdade; ✓ absoluto à direita,
+   respiro simétrico dos dois lados (não pula ao selecionar). */
+.shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button{position:relative;padding-inline:22px;text-align:center;justify-content:center}
+.shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button::after{position:absolute;right:5px;top:50%;transform:translateY(-50%);width:auto;line-height:1}
+@container (max-width:520px){
+  .shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button{font-size:calc(15px * var(--sns-escala-fonte,1));padding-inline:18px}
+  .shinobi-no-sho.combat-hud.hud-fichario .hud-subabas>button::after{right:3px}}
+/* Placa: nome e +/− na mesma linha óptica, grupo centrado. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-nome{line-height:1;text-align:center}
+/* Ficha: fonte/ícone calibrados p/ palavra inteira em 1 linha
+   nas larguras reais; se quebrar (fonte leitura), equilibrada. */
+.shinobi-no-sho.sheet .sheet-tabs button{text-wrap:balance}
+.shinobi-no-sho.sheet .sheet-tabs .aba-rotulo{min-width:0;text-align:center}
+/* Diálogo: "Nível N" em coluna fixa, selects na mesma vertical
+   (vaga de checkbox segue flex, intacta). */
+.shinobi-dialogo .poder-efeito-vaga:has(>select){display:grid;grid-template-columns:4.5em minmax(0,1fr);align-items:center;gap:6px}
+/* Item: marcador e palavra do summary centrados na vertical. */
+.shinobi-no-sho.sheet.item summary{align-content:center;line-height:1.2}
+
+
+/* v3.77.76 — Etapa 1 HUD (Ricardo 2026-12-21): organização da
+   aba Personagem (valores nas regras base acima). Hover chip
+   dourado como a placa, sem borda branca do núcleo. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-atributo-chip:hover:not(.on),
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-descansar:hover{
+  outline:none;box-shadow:inset 0 1px 0 #fff8e6;
+  background:linear-gradient(180deg,#f3d98b,#e8c268)}
+
+/* v3.77.77 — Etapa 2 HUD (Ricardo 2026-12-21): organização da
+   aba Padrão, escopada na carta (Personagem aprovada intacta).
+   Medido antes: faixa ATAQUES redundante, ataque 52px texto à
+   esquerda, aviso empilhado, carregado rolando 512/328. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-painel-rolavel section>h2{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-ataques-grade>.hud-ataque-principal{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:4px 10px;text-align:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-ataque-principal .hud-custo{flex:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-ataques .aviso{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:0 0 7px;padding:4px 8px;line-height:1.25;text-align:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-ataques-grade>.hud-chip-info{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-manobras h3,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-manobras h4{margin:2px 0 4px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-manobras .item{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:7px;align-items:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-manobras-especiais{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-manobras .item>button{display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 8px;text-align:center}
+@container (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-manobras-especiais{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-poder-origem>summary{display:flex;align-items:center;min-height:40px;box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-jutsus .item{align-items:center;min-height:40px;box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-vazio{display:grid;place-items:center;min-height:44px;margin:0;padding:8px 12px;box-sizing:border-box;border:2px dashed #a97f33;border-radius:10px;background:rgba(255,248,230,.45)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-subabas>button:hover:not(.on):not(:disabled),
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]){
+  outline:none;box-shadow:inset 0 0 0 1px #a97f33;
+  background:linear-gradient(180deg,#f3d98b,#e8c268)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-ataques-grade>.hud-chip-info{grid-column:auto;width:auto;min-width:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-manobras>h3:first-of-type{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-ataques .aviso button{min-height:32px;padding:2px 10px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-carta-corpo{padding-bottom:0;mask-image:none}
+
+/* v3.77.78 — correção etapa 2 (Ricardo 2026-12-21): cliques da
+   Padrão não mudam de lugar ao trocar Ataque/Manobras/Poder.
+   Carta crescia p/ cima c/ o conteúdo e a subaba pulava de Y;
+   altura fixa 238 (igual Personagem aprovada), excedente rola
+   dentro do corpo, sem animação de entrada nos alvos. Barra
+   inferior do fichário já ancorada embaixo, intacta. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"]{height:min(238px,calc(100cqh - 92px))}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"]{animation:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-carta-corpo{flex:1 1 auto;min-height:0;overflow-y:auto}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-carta-corpo{scrollbar-gutter:stable}
+
+
+/* v3.77.80 — print Ricardo (Canhão): efeitos à esquerda e
+   menores, lado a lado em grade de 2 (antes: card largo um
+   abaixo do outro, nome à esquerda e custo/botão empurrados
+   para a direita pelo flex). Nome e custo alinhados à
+   esquerda; botão compacto à direita do próprio card. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeitos-grade{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;align-items:stretch}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeitos-grade>.hud-poder-efeito-linha{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:6px;row-gap:1px;align-items:center;justify-content:start;text-align:left;min-height:40px;margin:0;padding:4px 7px;box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha:has(>.efeito-emblema){grid-template-columns:20px minmax(0,1fr) auto}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha>.efeito-emblema{grid-row:1/span 2;width:20px;height:20px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha .item-nome,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha .item-custo{justify-self:start;min-width:0;text-align:left;overflow-wrap:anywhere}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha .item-nome{line-height:1.15}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha .item-custo{font-size:.82em;line-height:1.15;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha>button,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha>.hud-chip-info{grid-column:-2;grid-row:1/span 2;align-self:center;justify-self:end}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha>button{min-height:32px;padding:3px 8px;white-space:normal}
+@container (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeitos-grade{grid-template-columns:minmax(0,1fr)}}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta] .hud-poder-origem>summary{min-height:32px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-jutsus .hud-estado details>summary{display:flex;align-items:center;min-height:28px;box-sizing:border-box}
+
+/* v3.77.81 — print Ricardo: sem contagem de ações no HUD e
+   cards de efeito todos da mesma cor (a alternância par/ímpar
+   das listas pintava os pares mais escuros na grade). */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeitos-grade>.hud-poder-efeito-linha:nth-child(n){background:rgba(248,240,220,.55)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeitos-grade>.hud-poder-efeito-linha:hover{background:rgba(248,240,220,.92)}
+
+/* v3.77.82 — Etapa 3 HUD: organização aba Movimento, mesmo padrão aprovado na Padrão, escopado na carta. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-painel-rolavel section>h2{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-ataques-grade>.hud-ataque-principal{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:4px 10px;text-align:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-ataque-principal .hud-custo{flex:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-ataques .aviso{display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:6px;margin:0 0 7px;padding:4px 8px;line-height:1.25;text-align:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-ataques-grade>.hud-chip-info{display:flex;align-items:center;justify-content:center;gap:6px;min-height:40px;box-sizing:border-box;grid-column:auto;width:auto;min-width:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras h3,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras h4{margin:2px 0 4px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras .item{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(170px,100%),1fr));gap:7px;align-items:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras-especiais{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras .item>button{display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 8px;text-align:center}
+@container (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras-especiais{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-poder-origem>summary{display:flex;align-items:center;min-height:32px;box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-jutsus .item{align-items:center;min-height:40px;box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-vazio{display:grid;place-items:center;min-height:44px;margin:0;padding:8px 12px;box-sizing:border-box;border:2px dashed #a97f33;border-radius:10px;background:rgba(255,248,230,.45)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras>h3:first-of-type{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-ataques .aviso button{min-height:32px;padding:2px 10px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"]{height:min(238px,calc(100cqh - 92px));animation:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-carta-corpo{padding-bottom:0;mask-image:none;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-subabas>button:hover:not(.on):not(:disabled),
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]){
+  outline:none;box-shadow:inset 0 0 0 1px #a97f33;
+  background:linear-gradient(180deg,#f3d98b,#e8c268)}
+
+/* v3.77.83 — correção prévia Movimento: summary de origem
+   volta aos 32px da compactação v3.77.80 (o bloco v3.77.82
+   reimpôs 40px) e caixa/linhas de efeitos justas, p/ 4
+   efeitos caberem na carta fixa de 238px sem rolagem
+   desnecessária em 880 carregado (medido 244/220 antes). */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-jutsus .hud-estado{padding:4px 8px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-poder-efeitos-grade>.hud-poder-efeito-linha{padding-block:2px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-poder-efeito-linha>button{height:32px;min-height:32px;box-sizing:border-box}
+
+/* v3.77.84 — subaba Manobras da Movimento (Ricardo
+   2026-12-21): aptidões de custo Movimento eram botões inline
+   desiguais de 32px em <p> (medido 102/125/203/144px em 880,
+   carregado rolando 349/220), chips passivos duplicados e
+   ferramenta sem grade. Grade igual de 4, título do Fintar
+   e chips passivos fora da vista de ação, ferramenta nome|botão; escopado só na carta
+   Movimento (Personagem/Padrão aprovadas intactas), altura
+   fixa e cliques estáveis intactos. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes .hud-chips{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes .hud-chip-info{display:inline-flex;align-items:center;min-height:28px;box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes>p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 7px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes>p>button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:2px 8px;text-align:center;line-height:1.1}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-sentidos>p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 7px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-sentidos>p>button{display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 8px;text-align:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-ferramentas .item{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:7px;align-items:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-ferramentas .item-nome{justify-self:start;text-align:left;min-width:0;overflow-wrap:anywhere}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-ferramentas .item>button{min-height:40px;padding:4px 10px;white-space:normal}
+@container (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes>p,
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-sentidos>p{grid-template-columns:minmax(0,1fr)}}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes>p>button:only-child{grid-column:1/-1}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras [data-fintar-bloco]>h4{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes>p>button .hud-custo{flex:none;margin:0}
+
+/* v3.77.85/88 — Etapas Parcial/Completa HUD (Ricardo 2026-12-21): mesmo
+   padrão aprovado Personagem/Padrão/Movimento, escopado na
+   carta. Medido antes em 880: títulos h2 gigantes, botões
+   inline desiguais, carta 346px × vazio 124px (cliques
+   pulam), carregado rolando 843/328. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-painel-rolavel section>h2{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]){height:min(238px,calc(100cqh - 92px));animation:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-carta-corpo{padding-bottom:0;mask-image:none;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-manobras h3,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-manobras h4{margin:2px 0 4px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-manobras>h3:first-of-type{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-manobras .item{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-aptidoes .hud-chips{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-aptidoes>p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 7px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-manobras .item>button,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-aptidoes>p>button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:4px 8px;text-align:center;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-jutsus>p:has(>button:only-child){display:inline-block;width:calc(50% - 4px);margin:0 0 7px;vertical-align:top}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-jutsus>p:has(>button:only-child)>button{display:flex;align-items:center;justify-content:center;width:100%;min-height:40px;padding:4px 8px;text-align:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-poder-origem>summary{display:flex;align-items:center;min-height:32px;box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-jutsus .hud-estado{padding:4px 8px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-poder-efeitos-grade>.hud-poder-efeito-linha{padding-block:2px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-poder-efeito-linha>button{height:32px;min-height:32px;box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-ferramentas .item{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:7px;align-items:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-ferramentas .item-nome{justify-self:start;text-align:left;min-width:0;overflow-wrap:anywhere}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-ferramentas .item>button{min-height:40px;padding:4px 10px;white-space:normal}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-vazio{display:grid;place-items:center;min-height:44px;margin:0;padding:8px 12px;box-sizing:border-box;border:2px dashed #a97f33;border-radius:10px;background:rgba(255,248,230,.45)}
+/* v3.77.87 — textos de Ações/Aptidões centrados (Ricardo
+   2026-12-21); nome/custo dos efeitos de Poder seguem à
+   esquerda (regra da grade, fora desta). */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-painel-rolavel button{justify-content:center;text-align:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-subabas>button:hover:not(.on):not(:disabled),
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]){
+  outline:none;box-shadow:inset 0 0 0 1px #a97f33;
+  background:linear-gradient(180deg,#f3d98b,#e8c268)}
+@container (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-manobras .item,
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-aptidoes>p{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-jutsus>p:has(>button:only-child){width:100%}}
+
+/* v3.77.89 — Etapa Equipamentos HUD (Ricardo 2026-12-21):
+   mesmo padrão aprovado nas cartas anteriores, escopado na
+   carta. Medido antes em 880: título h2 + grupo h3
+   redundantes com a subaba, carta 271/271/258/141px entre
+   Armas/Utilitários/Consumíveis/vazio (cliques pulam) e item
+   espremido em 160px — o grupo era grade de 2 colunas e a
+   .hud-basicas interna caía numa coluna só. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-painel-rolavel section>h2{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-equip-grupo{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"]{height:min(238px,calc(100cqh - 92px));animation:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-carta-corpo{padding-bottom:0;mask-image:none;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-subabas>button{justify-content:center;text-align:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] [data-grupo-equipamento]{display:block}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] [data-grupo-equipamento][hidden]{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-basicas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:7px 0 0;width:100%}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-basicas>button{display:flex;align-items:center;justify-content:flex-start;gap:6px;min-height:40px;height:auto;max-height:none;padding:4px 10px;text-align:left;line-height:1.15;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-basicas>button:nth-child(n){background:rgba(248,240,220,.55)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-basicas>button[aria-pressed="true"]{background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-vazio{display:grid;place-items:center;min-height:44px;margin:7px 0 0;padding:8px 12px;box-sizing:border-box;border:2px dashed #a97f33;border-radius:10px;background:rgba(255,248,230,.45)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-subabas>button:hover:not(.on):not(:disabled),
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]){
+  outline:none;box-shadow:inset 0 0 0 1px #a97f33;
+  background:linear-gradient(180deg,#f3d98b,#e8c268)}
+
+/* v3.77.90/91 — Etapa Modos HUD (Ricardo 2026-12-21): mesmo
+   v3.77.91: compactado p/ 880 carregado caber sem rolagem
+   (linhas 48→38px, básicas 50→~39px, estado meia largura;
+   antes scroll 234/356/221 > 220 cortava a última linha).
+   padrão aprovado nas cartas anteriores, escopado na carta.
+   Medido antes em 880: título h2 redundante com a subaba,
+   carta 346/346/303/223px entre Manobra/Poder/Aptidão/vazio
+   (cliques pulam) e linhas de modo desiguais (120/76/62px)
+   espremidas na grade de 2 colunas do painel. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-painel-rolavel section>h2{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"]{height:min(238px,calc(100cqh - 92px));animation:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-carta-corpo{padding-bottom:0;mask-image:none;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-subabas>button{justify-content:center;text-align:center;min-height:34px;height:34px;padding:2px 8px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;margin:3px 0 0;width:100%;align-items:stretch}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos][hidden]{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-basicas{grid-column:1/-1;align-self:start;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:4px;margin:0;width:100%}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-basicas>button{display:flex;align-items:center;justify-content:center;gap:3px;min-height:36px;height:auto;max-height:none;padding:2px 6px;text-align:center;line-height:1.05;white-space:normal;overflow-wrap:normal;flex-wrap:wrap}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-basicas>button .hud-custo{margin:0;padding:0 6px;font-size:10px;line-height:1.3}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-basicas>button:nth-child(n){background:rgba(248,240,220,.55)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-basicas>button[aria-pressed="true"]{background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-modo-linha{display:flex;align-items:center;justify-content:space-between;gap:5px;min-height:38px;height:auto;max-height:none;margin:0;padding:1px 8px;box-sizing:border-box;border:2px solid #7a4a1e;border-radius:8px;box-shadow:inset 0 0 0 1px #d9b45c;text-align:left;line-height:1.08}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-modo-linha:nth-child(n){background:rgba(248,240,220,.55)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-modo-linha>.item-nome{flex:1 1 0;min-width:0;text-align:left;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-modo-linha>button{flex:none;height:32px;min-height:32px;padding:1px 9px;text-align:center;white-space:normal}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-modo-linha>select{flex:none;height:32px;min-height:32px;width:92px;max-width:45%;padding:1px 4px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]>.item{display:flex;align-items:center;gap:5px;min-height:38px;margin:0;padding:1px 8px;box-sizing:border-box;text-align:left}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]>.item label{display:flex;align-items:center;gap:5px;min-width:0;flex:1 1 auto;font-size:12.5px;line-height:1.15}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]>.item label select{height:32px;min-height:32px;max-width:148px;min-width:0;padding:1px 4px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]>.item>.hud-estado{flex:none;font-size:12px;line-height:1.15}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]>.hud-estado{display:flex;align-items:center;grid-column:auto;min-height:38px;margin:0;padding:1px 8px;box-sizing:border-box;text-align:left;font-size:12.5px;line-height:1.15;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-subabas>button:hover:not(.on):not(:disabled),
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]){
+  outline:none;box-shadow:inset 0 0 0 1px #a97f33;
+  background:linear-gradient(180deg,#f3d98b,#e8c268)}
+@container (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]{grid-template-columns:minmax(0,1fr)}
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-basicas{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-basicas>button::before,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-modo-linha>button::before{content:none}
