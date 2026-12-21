@@ -298,6 +298,43 @@ mestre). `game.system.shinobi` é o mesmo objeto
 - Compêndio 1.8.10 inalterado. Pacote `release-v37740/`.
   TODO: ao vivo/dois clientes, anti-forja dono, aura 38, perguntas.
 
+## v3.77.75 — alinhamento das abas e palavras (local, não publicado)
+
+- Medido com CSS real (Chrome headless): subaba do HUD com a
+  palavra -9px do centro (reserva do ✓ só à direita) — agora
+  centrada, ✓ absoluto à direita, respiro simétrico;
+  "Consumíveis" inteira a 440px (fonte/respiro menores).
+- Placa do fichário: "Equipamentos +" quebrava a 880px
+  (placa de 100px) — fonte/respiro calibrados, nome inteiro
+  em 1 linha, grupo Nome +/− centrado.
+- Abas da ficha: "Poderes & Jutsus"/"Equipamentos" em 2
+  linhas até 1100px — fonte/ícone calibrados, rótulo em span
+  centrado, 1 linha e mesma altura (500–1100px medido).
+- Diálogo de poder: vagas "Nível N" em coluna fixa, selects
+  na mesma vertical; summary do item centrado na vertical.
+- Valores v3.77.74/75 movidos p/ regras base (sem declaração
+  sombreada, onda96) e asserts de versão superados
+  atualizados com comentário (suíte estava 200/252 desde a
+  v3.77.74). Teste test-v37775-abas-alinhamento.mjs 0/7 → 7/7;
+  compêndio 1.8.10 inalterado. Pacote `release-v37775/`.
+  TODO: teste ao vivo no Foundry.
+
+## v3.77.74 — UI dos prints de Ricardo (local, não publicado)
+
+- Cartas do fichário: título enorme da ação removido do topo
+  (a aba embaixo já nomeia), conteúdo encosta no topo, aviso
+  de vazio sem respiro gigante.
+- Personagem menor: retrato 72→52, recursos/atributos/sociais/
+  deslocamento mais baixos; indicador de ataques de
+  oportunidade (olho + número) removido.
+- Hover das placas sem borda branca: placa levanta, miolo
+  doura, nome vira lacre; foco de teclado intacto.
+- Ficha Principal em grade nome|total|Pts|Outros (Outros não
+  cai mais sob o nome); tabela de atributos alinhada.
+- Teste test-v37774-ui-prints.mjs 0/7 → 7/7; compêndio
+  1.8.10 inalterado. Pacote `release-v37774/`.
+  TODO: teste ao vivo no Foundry.
+
 ## v3.77.73 — caça contínua a erros, ondas 243–244 finais (local, não publicado)
 
 - Ricardo mandou parar em 2026-12-20: item em curso fechado,
@@ -11217,3 +11254,228 @@ shinobi-no-sho/
     ├── equipamentos.db
     └── saika-ikki.db
 ```
+
+## v3.77.76 — Etapa 1 HUD: organização da aba Personagem (local, não publicado)
+
+- Medido com CSS real (Chrome headless, dados do print NC 20,
+  VIT 30/170, Chakra 10/70): alturas desencontradas
+  40/42/32/34/40, ABS órfão em linha inteira, personagem
+  carregado rolando (384/328), Deslocamento largo vazio.
+- Recursos em grade auto-fit: VIT/Chakra/ABS lado a lado,
+  conteúdo centrado, números tabulares; extras junto dos
+  recursos, antes das condições.
+- Alturas iguais: topo 36, recurso 38, atributos/sociais/
+  deslocamento/condições 32, extras 36; carta base 256→238,
+  carregado sem rolagem. Hover de chip/descansar dourado,
+  sem borda branca. Valores nas regras base (onda96 18/18).
+- Teste test-v37776-personagem.mjs 1/8 → 8/8; compêndio
+  1.8.10 inalterado. Pacote `release-v37776/`.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.77 — Etapa 2 HUD: organização da aba Padrão (local, não publicado)
+
+- Medido com CSS real (Chrome headless, print Arco Curto/
+  Desarmado): faixa ATAQUES redundante com a subaba, botões de
+  ataque 52px, aviso de camuflagem empilhado, carregado
+  rolando 512/328, Manobras com títulos empilhados.
+- Só carta Padrão (`data-carta="padrao"`): sem faixa de título,
+  ataque 40px nome/custo alinhados, aviso em linha, chips lado
+  a lado, Manobras em grade igual (4, estreito 2), vazio em
+  caixa tracejada centrada, hover dourado sem borda branca.
+- Carta base 177→133px; carregado sem rolagem (327/327);
+  Personagem aprovada intacta. Teste
+  test-v37777-padrao.mjs 0/8 → 8/8; compêndio 1.8.10
+  inalterado. Pacote `release-v37777/`.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.78 — Etapa 2 HUD: Padrão estável entre subabas (local, não publicado)
+
+- Ricardo aprovou a organização, mas os cliques não podem
+  mudar de lugar ao trocar Ataque/Manobras/Poder: a carta
+  crescia para cima com o conteúdo e a subaba pulava de Y
+  (medido 225/107/55 em janela 880×438; barra inferior já
+  estável).
+- Carta Padrão com altura fixa de 238px (igual à Personagem
+  aprovada), excedente rolando dentro do corpo e sem animação
+  de entrada deslocando os alvos. Só carta Padrão.
+- Teste test-v37778-padrao-estavel.mjs 0/6 → 6/6; compêndio
+  1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.79 — Nível usado compacto no HUD (local, não publicado)
+
+- Ricardo: o nível usado ocupava muito espaço (linha própria,
+  rótulo inteiro + caixa 52px). Vira chip "Nv [máx]" de 84px
+  na linha das subabas, caixa 40×32, sem linha própria.
+- Vaga reservada nas três subabas (oculto mantém o espaço,
+  fora do Tab): Ataque/Manobras/Poder não mudam de lugar.
+  Parcial/Completa: Ações + chip na mesma linha.
+- Comportamento intacto: vazio = máximo comprado de cada
+  poder, lembrado por ator, clique direto usa, Shift+clique
+  abre opções; nome acessível inteiro no campo.
+- Teste test-v37779-nivel-usado.mjs 1/11 → 11/11; compêndio
+  1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+
+## v3.77.80 — Efeitos de poder em grade no HUD (local, não publicado)
+
+- Ricardo (print Canhão): colocar para a esquerda e diminuir
+  para os efeitos ficarem um ao lado do outro, em vez de um
+  abaixo do outro. Lista de efeitos vira grade de 2 colunas;
+  nome e custo alinhados à esquerda, botão compacto no card.
+- Nível usado compacto e estabilidade dos cliques intactos;
+  janela estreita volta a 1 coluna sem cortar nome.
+- Teste test-v37780-efeitos-grade.mjs 2/10 → 10/10; compêndio
+  1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.81 — HUD sem contagem e efeitos da mesma cor (local, não publicado)
+
+- Ricardo (prints): retirar a contagem de ações do HUD
+  ("KATON (4 AÇÕES)" e "EFEITOS (4)") e padronizar a cor
+  dos cards de efeito, que alternava claro/escuro.
+- Causa da cor: alternância par/ímpar das listas pintava os
+  cards pares mais escuros; grade de efeitos agora tem cor
+  única, hover igual em todos.
+- Teste test-v37781-efeitos-cor.mjs 0/4 → 4/4; compêndio
+  1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.82 — Etapa 3 HUD: aba Movimento (local, não publicado)
+
+- Mesmo padrão aprovado na Padrão, escopado na carta
+  Movimento: sem faixa redundante, conteúdo para cima,
+  ataque/manobras 40px alinhados, manobras especiais em
+  grade de 4 (2 no estreito), vazio em caixa centrada,
+  hover dourado sem borda branca.
+- Altura fixa 238px: cliques não mudam de lugar ao trocar
+  Ataque/Manobras/Poder; excedente rola dentro da carta.
+  Nível usado compacto, efeitos em grade de cor única e
+  sem contagem intactos. Personagem/Padrão intactas.
+- Teste test-v37782-movimento.mjs 0/8 → 8/8; onda96 18/18;
+  caça-erros 447/447; compêndio 1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.83 — correção prévia Movimento (local, não publicado)
+
+- Prévia corrigida: barra com "Movimento −", chip "Nv máx"
+  visível na subaba Poder e 4 efeitos sem corte nem rolagem
+  desnecessária em 880 carregado.
+- Causa: bloco Movimento reimpôs summary de origem de 40px
+  depois da compactação de 32px; carta fixa rolava (244/220
+  medido). Summary/caixa/linhas compactados, só Movimento.
+- Teste test-v37783-movimento-previa.mjs 2/8 → 8/8;
+  compêndio 1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.84 — subaba Manobras da Movimento (local, não publicado)
+
+- Aptidões de custo Movimento em grade igual de 4 (antes
+  botões inline desiguais de 32px), Cambalhota em largura
+  inteira com selo junto do nome, sentidos em grade de 2,
+  ferramenta nome|botão, título redundante do Fintar e chips
+  passivos duplicados fora da vista de ação. Escopado só na
+  carta Movimento; Personagem/Padrão aprovadas intactas,
+  altura fixa e cliques estáveis intactos.
+- Medido em 880 (CSS real): carta 700×238, subabas e barra
+  nas mesmas posições em base/carregado/vazio; carregado
+  pesado rola dentro da carta (288/220), sem empurrar clique.
+- Teste test-v37784-manobras-movimento.mjs 0/8 → 9/9;
+  vizinhos v3.77.74–83 verdes, onda96 18/18, caça-erros
+  447/447; compêndio 1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.85 — etapa aba Parcial do HUD (local, não publicado)
+
+- Organização da Parcial no padrão aprovado
+  Personagem/Padrão/Movimento, escopada só na carta:
+  sem títulos gigantes de seção, manobras/aptidões em grade
+  igual de 4 com botões de 40px, chips passivos fora,
+  Impedir Selos/Seguir Passo lado a lado, ferramenta
+  nome|custo|botão, vazio em caixa tracejada, hover dourado
+  sem borda branca. Nível usado compacto "Nv máx", efeitos
+  em grade de 2, cor única e sem contagem intactos.
+- Medido em 880 (CSS real): antes carta 700×346
+  base/carregado × 700×124 vazio, carregado rolando 843/328;
+  depois carta 700×238 estável nos três estados, subabas
+  648×38 e barra inferior nas mesmas posições, base/vazio
+  sem rolagem (220/220), carregado pesado rola dentro
+  (499/220) sem empurrar clique.
+- Teste test-v37785-parcial.mjs 0/12 → 12/12; compêndio
+  1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.86 — Parcial dividida em subabas (local, não publicado)
+
+- Parcial dividida em Ações | Aptidões | Poder (Ricardo
+  2026-12-21): Ações = manobras, Impedir Selos/Seguir Passo,
+  ferramentas, kugutsu, samurai e armas de fogo; Aptidões =
+  aptidões e sentidos; Poder = jutsus/efeitos, bijuu,
+  jinchuuriki e kuchiyose. Nível usado "Nv máx" só em Poder
+  (vaga reservada, cliques não mudam), efeitos em grade de 2
+  à esquerda, cor única e sem contagem de ações intactos.
+- Teste test-v37786-parcial-subabas.mjs 1/8 → 8/8; vizinhos
+  v3.77.74–85 verdes; compêndio 1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.87 — Parcial: textos centrados (local, não publicado)
+
+- Textos de Ações e Aptidões centrados (Ricardo 2026-12-21):
+  rótulo da subaba no centro sem depender do ancestral
+  .window-content (antes -7,66px sem ele, reserva do ✓ em
+  fluxo) e botões do painel da Parcial centrados. Nome/custo
+  dos efeitos de Poder seguem à esquerda, como aprovado.
+- Teste test-v37787-parcial-centro.mjs 1/4 → 4/4; compêndio
+  1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.91 — Modos compactado (local, não publicado)
+
+- Correção da prévia de Modos: linhas cortadas embaixo em
+  Manobra/Poder/Aptidão no 880 carregado (scroll 234/356/221
+  > 220). Compactado: subabas 34px, linhas de modo 48→38px
+  (botão/select 32px exatos), básicas 50→37px, estado
+  Senjutsu em meia largura e label/select sem estourar a
+  linha. Agora as três vistas cabem sem rolagem
+  (conteúdo até 174/216/175 de 220px; Poder com 4px de
+  folga), cliques estáveis.
+- Teste test-v37791-modos-compacto.mjs 0/8 → 8/8; compêndio
+  1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry.
+
+## v3.77.90 — Etapa Modos HUD (local, não publicado)
+
+- Modos no padrão aprovado (Ricardo 2026-12-21): subabas
+  Manobra | Poder | Aptidão com textos centrados, modos em
+  grade de 2 à esquerda com cor única, sem contagem, sem
+  título redundante e altura fixa de 238px — cliques não
+  mudam de lugar entre as vistas. Linhas desiguais espremidas
+  na grade do painel corrigidas.
+- Teste test-v37790-modos.mjs 2/9 → 9/9; compêndio 1.8.10
+  inalterado.
+  TODO: teste ao vivo no Foundry.
+
+## v3.77.89 — Etapa Equipamentos HUD (local, não publicado)
+
+- Equipamentos no padrão aprovado (Ricardo 2026-12-21):
+  subabas Armas | Utilitários | Consumíveis com textos
+  centrados, itens à esquerda em grade de 2, cor única, sem
+  contagem, sem título redundante e altura fixa de 238px —
+  cliques não mudam de lugar. Item espremido em 160px
+  corrigido (grupo em grade espremia a lista interna).
+- Teste test-v37789-equipamentos.mjs 2/9 → 9/9; compêndio
+  1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry; próxima etapa Modos.
+
+## v3.77.88 — Etapa Completa HUD (local, não publicado)
+
+- Completa dividida em Ações | Aptidões | Poder, mesmo padrão
+  aprovado na Parcial (Ricardo 2026-12-21), compartilhando o
+  caminho de vista/CSS da Parcial: textos de ação centrados,
+  efeitos à esquerda em grade de 2, cor única, sem contagem
+  de ações, nível usado "Nv máx" só em Poder (vaga reservada)
+  e altura fixa de 238px — cliques não mudam de lugar.
+- Teste test-v37788-completa.mjs 0/9 → 9/9; compêndio 1.8.10
+  inalterado.
+  TODO: teste ao vivo no Foundry; próximas etapas do HUD.
