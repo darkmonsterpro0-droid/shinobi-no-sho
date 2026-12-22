@@ -7578,3 +7578,96 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip input:focus-visible{outline:3px solid #fff3d6;outline-offset:-3px;box-shadow:inset 0 0 0 2px #a83a22}
 @media (forced-colors:active){.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip{forced-color-adjust:none}}
 .shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-deslocamento .combate-chip-nome{font-size:calc(10.5px * var(--sns-escala-fonte,1))}
+
+/* v3.77.98 — Personagem Atlas: espaçamentos uniformes
+   (token --atlas-espaco:6px entre todos os blocos, base e
+   carregado; sem margem automática variável). Base do
+   v3.77.97 — Personagem Atlas de missão detalhado (ideia 5,
+   Ricardo gostou e pediu mais detalhe; skills impeccable
+   bolder/typeset/layout/polish, frontend_design_a11y,
+   make_interfaces_feel_better): dossiê editorial — papel
+   quadriculado fino, sombra dura vermelha, índices 01–07,
+   carimbo NC, réguas e marcas de registro. Só design:
+   funcionamento, altura 238 e cliques intactos; foto menor
+   no fluxo sem sobrepor; sem nuvens. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"]{height:min(238px,calc(100cqh - 92px));animation:none;border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;--atlas-espaco:6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-carta-corpo{margin:0;padding:0;mask-image:none;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos{gap:var(--atlas-espaco);counter-reset:atlas-atr;flex:1 1 auto;min-height:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos>*{margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-topo{display:flex;align-items:stretch;gap:var(--atlas-espaco);min-height:50px;height:50px;padding:0;border-bottom:3px double #241109;background:none;box-shadow:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-retrato,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-icone-nc{position:static;transform:none;flex:none;align-self:center;width:34px;height:34px;margin-right:0;border:2px solid #241109;border-radius:0;outline:2px solid #a31f14;outline-offset:-5px;object-fit:cover;background:#f4e0b0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-identidade{display:flex;flex-direction:column;justify-content:center;gap:0;min-width:0;flex:1 1 auto;padding:0 0 2px 0;color:#241109;background:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-nome{margin:0;padding-top:4px;color:#241109;font-family:Georgia,serif;font-size:16px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;line-height:1.35;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-subtitulo{align-self:flex-start;color:#fff3d6;background:#a31f14;padding:1px 7px 1px 5px;font-size:9px;font-weight:700;letter-spacing:.16em;line-height:1.5;text-transform:uppercase;white-space:nowrap;transform:rotate(-.6deg)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-descansar{margin-left:auto;align-self:center;width:34px;height:34px;border:2px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:3px 3px 0 #241109;color:#241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recurso-numero,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip{position:relative;border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos-numeros{gap:var(--atlas-espaco);margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recurso-numero{min-height:40px;height:40px;gap:var(--atlas-espaco);font-size:13px;letter-spacing:.08em}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recurso-numero strong{font-size:21px;line-height:1}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recurso-numero::after{content:"";position:absolute;left:6px;right:6px;bottom:3px;height:3px;background:repeating-linear-gradient(90deg,rgba(36,17,9,.35) 0 6px,transparent 6px 10px)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-icone-caixa{width:24px;height:24px;border-radius:0;filter:sepia(.4) contrast(1.05)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributos{gap:var(--atlas-espaco);grid-template-columns:repeat(7,minmax(0,1fr))}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip{display:flex;align-items:center;justify-content:center;gap:4px;min-height:36px;height:36px;padding:8px 3px 2px;font-size:12.5px;font-weight:700;letter-spacing:.04em}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributos .hud-atributo-chip{counter-increment:atlas-atr}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributos .hud-atributo-chip::after{content:"0" counter(atlas-atr);position:absolute;top:1px;left:4px;font-size:8px;font-weight:800;letter-spacing:.12em;color:#a31f14}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip::before{content:"";flex:none;width:17px;height:17px;background:center/contain no-repeat}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip[data-hud-atributo="for"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23241109' d='M7 11V6a2 2 0 0 1 4 0V5a2 2 0 0 1 4 0v1a2 2 0 0 1 4 2v6a7 7 0 0 1-7 7h-1a7 7 0 0 1-6-4l-2-4a2 2 0 0 1 4-1z'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip[data-hud-atributo="des"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='15' cy='4' r='2.4' fill='%23241109'/%3E%3Cpath fill='none' stroke='%23241109' stroke-width='2.6' stroke-linecap='round' d='M13 8l-4 3 3 3-1 6M9 11l-5 2M12 14l5 2 2 4M13 8l4 2 4 1'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip[data-hud-atributo="agi"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='none' stroke='%23241109' stroke-width='2.4' stroke-linecap='round' d='M3 8h11a3 3 0 1 0-3-3M2 13h15a3 3 0 1 1-3 3M4 18h8'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip[data-hud-atributo="per"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23241109' d='M12 5C6 5 2 12 2 12s4 7 10 7 10-7 10-7-4-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip[data-hud-atributo="int"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23241109' d='M9 3a4 4 0 0 0-4 4 4 4 0 0 0-2 7 4 4 0 0 0 6 3v4h3V3zm6 0v18h3v-4a4 4 0 0 0 6-3 4 4 0 0 0-2-7 4 4 0 0 0-4-4z'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip[data-hud-atributo="vig"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23241109' d='M12 21S3 15 3 9a5 5 0 0 1 9-3 5 5 0 0 1 9 3c0 6-9 12-9 12z'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip[data-hud-atributo="esp"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23241109' d='M12 1l2.5 8.5L23 12l-8.5 2.5L12 23l-2.5-8.5L1 12l8.5-2.5z'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip[data-hud-atributo="carisma"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23241109' d='M20 3C10 4 4 10 4 20c10 0 16-6 16-17zM6 18C9 12 13 8 18 5c-4 4-8 8-11 13z'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip[data-hud-atributo="manipulacao"]::before{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath fill='%23241109' d='M12 2s6 6 6 11a6 6 0 0 1-12 0c0-3 2-5 3-7 1 2 2 3 3 3-1-3 0-5 0-7z'/%3E%3C/svg%3E")}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-sociais{gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-social-chip{padding-top:2px;letter-spacing:.1em;text-transform:uppercase}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip.on{color:#fff3d6;background:#a31f14;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip.on::after{color:#ffd98a}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip:hover:not(.on),.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-descansar:hover{background:#f6dd8e;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-status-info{margin:0;height:32px;gap:var(--atlas-espaco);border-radius:0;border-top:1.5px solid #241109;background:none;box-shadow:none;letter-spacing:.14em;text-transform:uppercase;font-weight:700}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-deslocamento::before{content:"✦ ";color:#a31f14}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos-extras{gap:var(--atlas-espaco);margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-condicoes-jogador{gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip{min-height:26px;font-size:12px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-condicao-icone{width:22px;height:22px;border:1.5px solid #241109;border-radius:0;background:#fdf3d8}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (max-width:560px){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributos{grid-template-columns:repeat(4,minmax(0,1fr))}.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-nome{font-size:15px}}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"]{forced-color-adjust:none}}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras,.hud-condicoes-jogador){gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras,.hud-condicoes-jogador) .hud-topo{height:44px;min-height:44px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras,.hud-condicoes-jogador) .hud-recurso-numero{height:28px;min-height:28px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras,.hud-condicoes-jogador) .hud-atributo-chip{height:24px;min-height:24px;padding-top:6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras,.hud-condicoes-jogador) .hud-status-info{height:24px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras,.hud-condicoes-jogador) .recurso-extra-chip{min-height:24px;height:24px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador){gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador) .hud-topo{height:44px;min-height:44px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador) .hud-retrato{width:30px;height:30px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador) .hud-recurso-numero{height:28px;min-height:28px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador) .hud-atributo-chip{height:24px;min-height:24px;padding-top:6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador) .hud-status-info{height:18px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador) .hud-condicao-icone{width:20px;height:20px}
+/* v3.77.98 — estados intermediários também fecham 238px com o
+   mesmo gap de 6px, sem respiro morto embaixo. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras):not(:has(.hud-condicoes-jogador)) .hud-topo{height:48px;min-height:48px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras):not(:has(.hud-condicoes-jogador)) .hud-recurso-numero{height:32px;min-height:32px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras):not(:has(.hud-condicoes-jogador)) .recurso-extra-chip{height:26px;min-height:26px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras):not(:has(.hud-condicoes-jogador)) .hud-atributo-chip{height:28px;min-height:28px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-recursos-extras):not(:has(.hud-condicoes-jogador)) .hud-status-info{height:26px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador):not(:has(.hud-recursos-extras)) .hud-topo{height:46px;min-height:46px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador):not(:has(.hud-recursos-extras)) .hud-recurso-numero{height:32px;min-height:32px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador):not(:has(.hud-recursos-extras)) .hud-atributo-chip{height:30px;min-height:30px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador):not(:has(.hud-recursos-extras)) .hud-status-info{height:24px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(.hud-condicoes-jogador):not(:has(.hud-recursos-extras)) .hud-condicao-icone{width:22px;height:22px}
+/* v3.77.100 — símbolos −/+ centrados na vertical: a tinta do
+   glifo ficava ~1px baixa (mais espaço em cima, Ricardo);
+   padding-bottom:2px sobe o conteúdo 1px, cima=baixo.
+   v3.77.99 — Personagem Atlas: botões −/+ dos recursos extras
+   menores (Ricardo: muito grandes). Herdavam 32×32px genéricos
+   e estouravam o chip carregado de 24px; agora 26×24px com
+   borda incluída, alvo >=24px, símbolo centrado e gap 6px.
+   Só design; funcionamento intacto. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip{gap:var(--atlas-espaco);padding:0 3px 0 8px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip button{box-sizing:border-box;width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:1px 1px 0 rgba(36,17,9,.85);color:#241109;font-size:15px;font-weight:800;line-height:1}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip button:hover{background:#f6dd8e}

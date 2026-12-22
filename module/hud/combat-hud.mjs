@@ -154,11 +154,18 @@ const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 // (Personagem/Parcial/Completa sem chave ficam no nome do fluxo-uso;
 // tradução completa é decisão de Ricardo). Id manda, nome é rótulo.
 const CHAVE_CARTA_HUD = Object.freeze({
+  personagem: "SHINOBI.Hud.CartaPersonagem",
   padrao: "SHINOBI.Hud.CustoAcaoPadrao",
   movimento: "SHINOBI.Hud.CustoAcaoMovimento",
+  parcial: "SHINOBI.Hud.CartaParcial",
+  completa: "SHINOBI.Hud.CartaCompleta",
   equipamentos: "SHINOBI.Equipamentos",
   modos: "SHINOBI.Hud.Modos"
 });
+const locHud = (chave, reserva) => {
+  const v = globalThis.game?.i18n?.localize?.(chave);
+  return v && v !== chave ? v : reserva;
+};
 const SEM_PREVIA_HUD = new Set(["subAbaModos", "subAbaEquipamentos",
   "ajustarRecurso", "ajustarSangrando", "descansar"]);
 const nomeCartaHud = (carta) => {
@@ -633,12 +640,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const t = CombatHud.normalizarTextoHud(texto);
     if (!t) return [];
     const custos = [];
-    if (/\bpadrao\b/.test(t)) custos.push("padrao");
-    if (/\bmovimento\b/.test(t)) custos.push("movimento");
-    if (/\bparcial\b/.test(t)) custos.push("parcial");
-    if (/\bcompleta\b/.test(t)) custos.push("completa");
-    if (/\blivre\b/.test(t)) custos.push("livre");
-    if (/\breacao\b/.test(t)) custos.push("reacao");
+    // Custo exibido localizado (en: Standard/Movement/…): sem
+    // isto, com Foundry em inglês a carta Movimento esvaziava e
+    // tudo caía na Padrão (teste ao vivo v3.77.94).
+    if (/\b(padrao|standard)\b/.test(t)) custos.push("padrao");
+    if (/\b(movimento|movement)\b/.test(t)) custos.push("movimento");
+    if (/\b(parcial|partial)\b/.test(t)) custos.push("parcial");
+    if (/\b(completa|full)\b/.test(t)) custos.push("completa");
+    if (/\b(livre|free)\b/.test(t)) custos.push("livre");
+    if (/\b(reacao|reaction)\b/.test(t)) custos.push("reacao");
     return custos;
   }
 
@@ -2765,8 +2775,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       divisoes.className = "hud-subabas hud-divisoes-acao";
       divisoes.setAttribute("role", "tablist");
       divisoes.setAttribute("aria-label", "Subabas da carta");
-      for (const [id, nome] of [["ataque", "Ataque"], ["manobras", "Manobras"],
-        ["poder", "Poder"], ["acoes", "Ações"], ["aptidoes", "Aptidões"]]) {
+      for (const [id, nome] of [["ataque", locHud("SHINOBI.Hud.SubabaAtaque", "Ataque")],
+        ["manobras", locHud("SHINOBI.Hud.SubabaManobras", "Manobras")],
+        ["poder", locHud("SHINOBI.Hud.SubabaPoder", "Poder")],
+        ["acoes", locHud("SHINOBI.Hud.SubabaAcoes", "Ações")],
+        ["aptidoes", locHud("SHINOBI.Hud.SubabaAptidoes", "Aptidões")]]) {
         const b = document.createElement("button");
         b.type = "button";
         b.setAttribute("role", "tab");
@@ -2813,22 +2826,22 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       nivel.className = "hud-nivel-usado";
       const rotulo = document.createElement("label");
       rotulo.htmlFor = "shinobi-hud-nivel-usado";
-      rotulo.textContent = "Nv";
+      rotulo.textContent = locHud("SHINOBI.Hud.NivelUsadoCurto", "Nv");
       const campo = document.createElement("input");
       campo.id = "shinobi-hud-nivel-usado";
       campo.type = "number";
       campo.dataset.nivelUsadoPoder = "";
       campo.min = "1"; campo.max = "10"; campo.step = "1";
       campo.inputMode = "numeric";
-      campo.placeholder = "máx";
+      campo.placeholder = locHud("SHINOBI.Hud.NivelUsadoMax", "máx");
       campo.autocomplete = "off";
-      campo.title = "Nível usado dos poderes: digite uma vez e clique no poder. Vazio usa o máximo comprado de cada poder. Shift+clique abre opções.";
-      campo.setAttribute("aria-label", "Nível usado dos poderes");
+      campo.title = locHud("SHINOBI.Hud.NivelUsadoDica", "Nível usado dos poderes");
+      campo.setAttribute("aria-label", locHud("SHINOBI.Hud.NivelUsado", "Nível usado"));
       campo.setAttribute("aria-describedby", "shinobi-hud-nivel-usado-dica");
       const dica = document.createElement("span");
       dica.id = "shinobi-hud-nivel-usado-dica";
       dica.className = "sr-only";
-      dica.textContent = "Nível usado dos poderes. Vazio usa o máximo comprado de cada poder. Enter confirma sem usar poder.";
+      dica.textContent = locHud("SHINOBI.Hud.NivelUsadoDescricao", "Nível usado dos poderes.");
       nivel.append(rotulo, campo, dica);
     }
     if (nivel.parentElement !== divisoes) divisoes.appendChild(nivel);
@@ -2851,7 +2864,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (recursos) corpo.appendChild(recursos);
     // Estado vazio fora do painel: painel hidden (Personagem sem
     // atributo, carta vazia) não pode esconder o aviso (v3.8.2).
-    let vazio = el.querySelector(".hud-vazio");
+    const vazios = [...el.querySelectorAll(".hud-vazio")];
+    for (const extra of vazios.slice(1)) extra.remove();
+    let vazio = vazios[0] ?? null;
     if (!vazio) {
       vazio = document.createElement("p");
       vazio.className = "hud-vazio";
@@ -3135,14 +3150,16 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!painel || !vazio) return;
     // Ação em seção recolhida existe (cabeçalho visível p/ expandir):
     // não é vista vazia (Manobras, teste v3.8.4).
-    const algum = [...painel.querySelectorAll("button[data-action]:not([hidden]), .hud-chip-info:not([hidden])")]
+    // Botão visível em qualquer parte da carta conta (parte
+    // recém-montada pode estar fora do painel): aviso de vazio
+    // junto de ataques listados foi o bug ao vivo v3.77.94.
+    const algum = [...(this.element?.querySelectorAll("button[data-action]:not([hidden]), .hud-chip-info:not([hidden])") ?? [])]
       .some((b) => {
         const oculto = b.closest("[hidden]");
         return (!oculto || oculto.classList.contains("hud-recolhido-conteudo"))
           && !["subAbaModos", "subAbaEquipamentos"].includes(b.dataset?.action);
       });
-    const nomes = { padrao: "Padrão", movimento: "Movimento", parcial: "Parcial",
-      completa: "Completa", equipamentos: "Equipamentos", modos: "Modos" };
+    const nomes = Object.fromEntries(CARTAS_HUD.map((c) => [c.id, nomeCartaHud(c)]));
     // Motivo visível, não só tooltip (teste v3.8.4): poder sem
     // origem comprada, grupo de equipamento vazio, ator sem itens.
     const divisao = this._divisaoHud?.[filtro] ?? (["parcial", "completa"].includes(filtro) ? "acoes" : "ataque");
@@ -3151,10 +3168,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const motivoEquip = filtro === "equipamentos"
       ? painel.querySelector(`[data-divisao-equipamento="${grupoEquip}"]`)?.title : "";
     vazio.textContent = motivoEquip?.startsWith("Sem ")
-      ? `${motivoEquip} neste personagem.`
+      ? `${motivoEquip} ${locHud("SHINOBI.Hud.NestePersonagem", "neste personagem")}.`
       : divisao === "poder" && !painel.querySelector(".hud-poder-origem")
-        ? "Nenhum poder comprado neste personagem."
-        : `Nenhuma ação de ${nomes[filtro] ?? ""} nesta vista${this.actor?.items?.size ? "" : " — personagem sem itens comprados"}.`;
+        ? locHud("SHINOBI.Hud.NenhumPoderComprado", "Nenhum poder comprado neste personagem.")
+        : locHud("SHINOBI.Hud.SemAcaoVista", "Nenhuma ação de {carta} nesta vista")
+          .replace("{carta}", nomes[filtro] ?? "")
+          + (this.actor?.items?.size ? "" : ` — ${locHud("SHINOBI.Hud.SemItensComprados", "personagem sem itens comprados")}`) + ".";
     vazio.hidden = !filtro || algum
       || (filtro === "modos" && !!painel.querySelector(".hud-modos"));
   }
