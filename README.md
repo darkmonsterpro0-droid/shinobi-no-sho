@@ -11517,3 +11517,63 @@ shinobi-no-sho/
 
 - Campo manual menor (34×26, fonte 15), sem setinhas e com
   número centrado no chip de combate. HUD intacto.
+
+## v3.77.95 — idioma e aviso de vazio (local, não publicado)
+
+- Custo de ação exibido em inglês (Standard/Movement/Partial/Full/Free/Reaction) agora classifica na carta certa: com o Foundry em inglês, a carta Movimento esvaziava e tudo caía na Padrão (teste ao vivo v3.77.94).
+- Aviso de vista vazia enxerga botão visível em qualquer parte da carta e não duplica: sem aviso de vazio junto de ataques listados.
+- Cartas Personagem/Parcial/Completa, subabas, nível usado e aviso de vazio localizados; rótulos hardcoded visíveis do HUD/ficha (Sentidos, Divisão Animal, Valor/Base/Pts, Comprar etc.) passaram por chaves pt-BR/en com paridade. Idioma segue o do Foundry, sem forçar.
+
+## v3.77.96 — carta Personagem, novo design (local, não publicado)
+
+- Referência de Ricardo: placas chanfradas de pergaminho, nome
+  em pincelada escura, VIT/Chakra longos, atributos com ícone,
+  sociais longas com folha/chama e Deslocamento no rodapé.
+- Única mudança pedida: foto do personagem menor (34px, 30px
+  no carregado) e no fluxo, sem sobrepor nenhuma informação
+  (antes 52px absoluta sobre o topo).
+- Sem nuvens (decisão anterior). Extras, condições, descansar
+  e painel de defesas/perícias intactos; altura fixa 238px,
+  carregado compacta e cabe sem rolar em 880.
+
+## v3.77.97 — Personagem Atlas de missão detalhado (local, não publicado)
+
+- Ideia 5 escolhida por Ricardo, detalhada: dossiê editorial
+  com papel quadriculado, sombra dura vermelha, índices
+  01–07 nos atributos, carimbo NC, réguas de registro e
+  tipografia forte. Só design; funcionamento intacto.
+- Foto menor no fluxo sem sobrepor; sem nuvens; altura
+  238px e cliques estáveis; extras/condições intactos.
+- Skills de design externas analisadas e não instaladas:
+  duplicam impeccable/frontend_design_a11y/
+  make_interfaces_feel_better ou exigem serviço/pacote
+  enorme (UX Pilot, GOATED 474 receitas).
+
+## v3.77.98 — Personagem Atlas, espaçamentos (local, não publicado)
+
+- Revisão dos espaçamentos entre blocos pedida por Ricardo:
+  token único `--atlas-espaco:6px` entre topo, recursos,
+  extras, atributos, sociais, Deslocamento e condições, e
+  também dentro das grades (recursos/atributos/sociais/
+  extras/condições). Antes: 5/6/7px misturados, carregado
+  apertando para 3/2px e margem automática variável antes
+  do Deslocamento.
+- Base e carregado fecham os 238px com o mesmo gap de 6px,
+  sem respiro morto nem rolagem em 880; só as alturas dos
+  blocos compactam no carregado. Só design; funcionamento,
+  foto menor no fluxo e cliques estáveis intactos.
+
+## v3.77.99 — Personagem Atlas, botões dos extras (local, não publicado)
+
+- Botões −/+ dos recursos extras menores: 26×24px (antes
+  herdavam 32×32px genéricos e estouravam o chip carregado
+  de 24px), alvo >=24px, símbolo centrado, gap de 6px e
+  espaçamentos entre blocos intactos. Só design.
+
+## v3.77.100 — Personagem Atlas, centro vertical dos −/+ (local, não publicado)
+
+- Símbolos −/+ dos recursos extras centrados na vertical:
+  a tinta do glifo ficava ~1px baixa (mais espaço em cima,
+  Ricardo); `padding-bottom:2px` sobe o conteúdo 1px e o
+  respiro de cima iguala o de baixo (medido em zoom).
+  Botões 26×24px, gap de 6px e funcionamento intactos.
