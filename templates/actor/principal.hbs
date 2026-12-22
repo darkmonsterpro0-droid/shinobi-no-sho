@@ -33,7 +33,7 @@
           <thead>
             <tr>
               <th scope="col">{{localize "SHINOBI.Atributos"}}</th>
-              <th scope="col">Valor</th>
+              <th scope="col">{{localize "SHINOBI.Valor"}}</th>
               <th scope="col">{{localize "SHINOBI.Precisao"}}</th>
               <th scope="col">{{localize "SHINOBI.Outro"}}</th>
               <th scope="col">{{localize "SHINOBI.Maximo"}}</th>
@@ -58,7 +58,7 @@
           <li class="habilidade">
             <button type="button" class="botao-rolar" data-action="rollHabilidade" data-habilidade="{{hab.id}}" aria-label="Rolar {{hab.nome}}">{{hab.nome}} ({{hab.abrev}})</button>
             <span class="pericia-total" title="Total de {{hab.nome}}"><span class="sr-only">Total de {{hab.nome}}: </span><strong>{{hab.valor}}</strong></span>
-            <label class="mini"><span class="mini-rotulo">Base</span>
+            <label class="mini"><span class="mini-rotulo">{{localize "SHINOBI.Base"}}</span>
               <input name="system.habilidades.{{hab.id}}.base" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="1" max="5" step="1" value="{{hab.base}}" aria-label="Base de {{hab.nome}}" />
             </label>
             <label class="mini"><span class="mini-rotulo">{{localize "SHINOBI.Outros"}}</span>
@@ -82,7 +82,7 @@
             <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}{{#if per.treinada}} (perícia treinada{{#if per.treinadaDupla}}, treinada duas vezes{{/if}}){{/if}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
             <span class="pericia-total" data-tooltip="{{per.totalTooltip}}" tabindex="0" role="note"><span class="sr-only">Total de {{per.nome}}: </span><strong>{{per.valor}}</strong>{{#if per.peritoBonus}}<span class="marca-aptidao" aria-hidden="true">+{{per.peritoBonus}}</span><span class="sr-only"> (inclui +{{per.peritoBonus}} de Perito)</span>{{/if}}</span>
             {{#unless ../eInvocacao}}
-            <label class="mini"><span class="mini-rotulo">Pts</span>
+            <label class="mini"><span class="mini-rotulo">{{localize "SHINOBI.Pts"}}</span>
               <input name="system.pericias.{{per.id}}.pontos" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{per.pontos}}" aria-label="Pts — Pontos de {{per.nome}}" />
             </label>
             {{/unless}}
@@ -130,7 +130,7 @@
             <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}{{#if per.treinada}} (perícia treinada{{#if per.treinadaDupla}}, treinada duas vezes{{/if}}){{/if}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
             <span class="pericia-total" data-tooltip="{{per.totalTooltip}}" tabindex="0" role="note"><span class="sr-only">Total de {{per.nome}}: </span><strong>{{per.valor}}</strong>{{#if per.peritoBonus}}<span class="marca-aptidao" aria-hidden="true">+{{per.peritoBonus}}</span><span class="sr-only"> (inclui +{{per.peritoBonus}} de Perito)</span>{{/if}}</span>
             {{#unless ../eInvocacao}}
-            <label class="mini"><span class="mini-rotulo">Pts</span>
+            <label class="mini"><span class="mini-rotulo">{{localize "SHINOBI.Pts"}}</span>
               <input name="system.pericias.{{per.id}}.pontos" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{per.pontos}}" aria-label="Pts — Pontos de {{per.nome}}" />
             </label>
             {{/unless}}

@@ -17,7 +17,7 @@
     {{/if}}
     {{!-- v3.15.0 — meta de controle (LB p. 72): ativa p/ a próxima técnica; clicar de novo cancela. Técnica Eficiente é pós-acerto (card de dano), sem estado. --}}
     {{#if metaControle.length}}
-    <div class="hud-meta" role="group" aria-label="Meta de controle">
+    <div class="hud-meta" role="group" aria-label="{{localize "SHINOBI.Hud.MetaControle"}}">
       {{#each metaControle as |m|}}
       <p>{{#if m.posAcerto}}<span class="hud-chip-info" tabindex="0" role="note" title="{{m.nome}}: no card de dano após acertar (LB p. 74)">{{m.nome}} (pós-acerto)<span class="sr-only">: no card de dano após acertar (LB p. 74)</span></span>{{else}}{{#each m.opcoes as |o|}}<button type="button" data-hud-tipo="acao" data-action="alternarMetaControle" data-meta-id="{{m.id}}" data-opcao="{{o.id}}" data-custo-acao="{{m.acao}}" aria-pressed="{{o.ativa}}" title="{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}">{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}{{#if o.ativa}} (ativa){{/if}}</button> {{/each}}{{/if}}</p>
       {{/each}}
@@ -31,8 +31,8 @@
 {{/if}}
 {{!-- v3.20.0 — sentidos possuídos (fonte única): ligar/desligar ou usar (olfato; Shift = ambiente forte, Dif 30). Sem identidade/quantidade. --}}
 {{#if sentidos.length}}
-<section class="hud-sentidos" aria-label="Sentidos">
-  <h2>Sentidos</h2>
+<section class="hud-sentidos" aria-label="{{localize "SHINOBI.Hud.Sentidos"}}">
+  <h2>{{localize "SHINOBI.Hud.Sentidos"}}</h2>
   {{#each sentidos as |s|}}
   {{!-- Onda 152 (pendência 146/151): desligadoPor no aria/title dos 3 ramos, como na ficha; sem span solto fora do botão. Clique intacto: quem avisa é o ator. --}}
   <p>{{#if s.alternavel}}<button type="button" data-hud-tipo="acao" data-action="alternarSentido" data-sns-id="{{s.snsId}}" aria-pressed="{{s.ativo}}" aria-label="{{s.nome}} ({{s.fonte}}) — {{s.acao}}{{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}}{{#if s.todo}} — TODO: {{s.todo}}{{/if}}" title="{{s.nome}} ({{s.fonte}}) — {{s.acao}}{{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}}{{#if s.todo}} — TODO: {{s.todo}}{{/if}}">{{s.rotulo}} · {{s.alcanceTexto}}{{#if s.custoChakra}} · {{s.custoChakra}} chakra{{/if}}</button>{{else if s.usavel}}<button type="button" data-hud-tipo="acao" data-action="alternarSentido" data-sns-id="{{s.snsId}}" aria-pressed="false" aria-label="{{s.nome}} ({{s.fonte}}){{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}} — resultado ao mestre; Shift = vento/chuva/cheiros fortes (Dif 30)" title="{{s.nome}} ({{s.fonte}}){{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}} — resultado ao mestre; Shift = vento/chuva/cheiros fortes (Dif 30)">{{s.rotulo}} · {{s.alcanceTexto}} · {{s.custoChakra}} chakra</button>{{else}}<span class="hud-chip-info" tabindex="0" role="note" title="{{s.nome}} ({{s.fonte}}){{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}}{{#if s.todo}} — TODO: {{s.todo}}{{/if}}" aria-label="{{s.nome}} ({{s.fonte}}): {{s.rotulo}} · {{s.alcanceTexto}}{{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}}">{{s.rotulo}} · {{s.alcanceTexto}}<span class="sr-only"> ({{s.fonte}}){{#if s.todo}} — TODO: {{s.todo}}{{/if}}</span></span>{{/if}}</p>

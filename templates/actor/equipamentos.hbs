@@ -19,9 +19,9 @@
     </div>
     {{!-- v3.16.0 — Economia assistida (LB p. 126, 286–287): card + desfazer, sem loja. --}}
     <div class="campo-linha economia-acoes">
-      <button type="button" data-action="comprarItem">Comprar</button>
+      <button type="button" data-action="comprarItem">{{localize "SHINOBI.Comprar"}}</button>
       <button type="button" data-action="venderItem">Vender (metade)</button>
-      <button type="button" data-action="recompensaMissao">Recompensa de missão</button>
+      <button type="button" data-action="recompensaMissao">{{localize "SHINOBI.RecompensaMissao"}}</button>
     </div>
     {{#unless validacaoArmasFogo.ok}}
     <p class="aviso">{{#each validacaoArmasFogo.avisos as |aviso|}}{{aviso}} {{/each}}</p>
