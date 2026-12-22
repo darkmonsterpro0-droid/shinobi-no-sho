@@ -110,6 +110,12 @@ export const SUPERFICIE_EXCECOES = congelar({
   tecnicaControleChakra: { nota: "Meta-aptidão: desconto no custo da técnica modificada (movimento); sem botão próprio — mesa aplica.", fonte: "GAS p. 38-39" },
   tecnicaImpacto: { nota: "Meta-aptidão: uso junto da técnica modificada (movimento); sem botão próprio — mesa aplica.", fonte: "GAS p. 39" },
   kaiPerfeito: { nota: "Uso no fluxo do Kai (reação ao genjutsu); custo = o do genjutsu cancelado — sem botão próprio.", fonte: "LB p. 124" },
+  ningendo: { superficie: "acao", nota: "Uso ativo com custo fechado; categoria não consta no catálogo — consequência é da mesa.", fonte: "H1 p. 72" },
+  kongouFuusa: { superficie: "acao", nota: "Uso ativo com custo fechado; categoria não consta no catálogo — correntes/alvo são da mesa.", fonte: "LB p. 194" },
+  olhoDeAranha: { superficie: "acao", nota: "Uso ativo com custo fechado; categoria não consta no catálogo.", fonte: "H2 p. 33" },
+  arsenalCompleto: { superficie: "acao", nota: "Uso ativo com custo fechado; categoria não consta no catálogo.", fonte: "H2 p. 23" },
+  cristalizacao: { superficie: "acao", nota: "Uso ativo com custo fechado; categoria não consta no catálogo — estado no alvo é da mesa.", fonte: "H2 p. 124" },
+  cristalGuiado: { superficie: "acao", nota: "Uso ativo com custo fechado; categoria não consta no catálogo.", fonte: "H2 p. 124" },
   monstroDeAgua: { nota: "Fechado com mesa: tamanho Enorme e dano Espírito+3 são do sistema; custo não consta (não cobra) e fundir-se com água existente é da mesa (H1 p. 13).", fonte: "H1 p. 13" }
 });
 
@@ -128,8 +134,8 @@ export const FORA_DO_HUD = congelar({
   shunshin: "fora do HUD por decisão vigente (LB p. 123–125)",
   tadayou: "fora do HUD por decisão vigente (LB p. 123–125)",
   iaigiri: "só como Ataque de Misericórdia, fora do HUD até segunda ordem (H1 p. 78)",
-  agarrarAgressivo: "Agarrar fora da automação por decisão de Ricardo (2026-12-17); aptidão continua no catálogo/compêndio",
-  imobilizacao: "Imobilização depende de Agarrar, fora da automação por decisão de Ricardo (2026-12-17); aptidão continua no catálogo/compêndio"
+  agarrarAgressivo: "dano opcional + Vigor da vítima p/ não ficar agarrado: escolha na mesa (GAS p. 31)",
+  imobilizacao: "melhorar agarre após 1 rodada + sufocamento: mesa (GAS p. 34)"
 });
 
 /** Remissões/duplicidades conhecidas: um descritor só, exceção nomeada. */
@@ -1121,6 +1127,32 @@ export const INDICE_POR_SNS_ID = congelar(new Map(DESCRITORES.map((d) => [d.snsI
 export const INDICE_POR_ACTION_ID = congelar(new Map(DESCRITORES.map((d) => [d.actionId, d])));
 export const descritorPorSnsId = (id) => INDICE_POR_SNS_ID.get(id) ?? null;
 export const descritorPorActionId = (id) => INDICE_POR_ACTION_ID.get(id) ?? null;
+/** Apresentação de efeito (fonte única HUD/ficha): descritor manda;
+ * botão só p/ ação executável; reação/defesa/modo/passiva/controle
+ * são chip plano de informação com o rótulo real (reação nunca vira
+ * "Controle", modo nunca vira "Passiva"). Sem descritor, o texto de
+ * ação do catálogo/manual é o fallback (item manual). `modoDono`:
+ * Baika/portões têm dono na aba Modos mesmo com superfície ação. */
+const ROTULO_SUPERFICIE = { passiva: "Passiva", modo: "Modo",
+  defesa: "Defesa", reacao: "Reação", controle: "Controle" };
+export function apresentacaoEfeito(snsId, { acao = "", modoDono = false } = {}) {
+  const d = typeof snsId === "string" && snsId.trim()
+    ? descritorPorSnsId(snsId.trim()) : null;
+  if (modoDono) return { tipoSuperficie: "modo", rolavel: false, rotuloChip: "Modo" };
+  if (d) {
+    const tipo = d.tipoSuperficie;
+    return tipo === "acao" && !d.foraDoHud
+      ? { tipoSuperficie: tipo, rolavel: true, rotuloChip: "" }
+      : { tipoSuperficie: tipo, rolavel: false,
+          rotuloChip: ROTULO_SUPERFICIE[tipo] ?? "Controle" };
+  }
+  const texto = typeof acao === "string" ? acao.trim() : "";
+  if (texto === "Aptidão") return { tipoSuperficie: "passiva", rolavel: false, rotuloChip: "Passiva" };
+  if (texto === "Reação") return { tipoSuperficie: "reacao", rolavel: false, rotuloChip: "Reação" };
+  if (["Poder", "Ver Texto", "Item", ""].includes(texto))
+    return { tipoSuperficie: "controle", rolavel: false, rotuloChip: "Controle" };
+  return { tipoSuperficie: "acao", rolavel: true, rotuloChip: "" };
+}
 const _ORDEM_DESCRITOR = new Map(DESCRITORES.map((d, i) => [d.snsId, i]));
 const _POR_CLASSE_E_EFEITO = new Map();
 const _RESTRITOS_POR_ORIGEM = new Map();
@@ -2057,15 +2089,20 @@ export function gateNinjaMedico(e = {}) {
  * veneno específico é item da mesa: TODO assistido, sem inventário. */
 export function validarEnvenenarArma(e = {}) {
   e = obj(e); const { tem = false } = e;
-  const qtd = (v) => (typeof v === "number" && !Number.isFinite(v) ? Infinity : nn(v));
-  const armas = qtd(e.armas), projeteis = qtd(e.projeteis);
+  // v3.77.297 — quantidade só inteiro >=0 (0/0, fracionário,
+  // negativo e string passavam; card/flags guardavam o cru).
+  const qtd = (v) => (Number.isInteger(v) && v >= 0 ? v : -1);
+  const armas = qtd(e.armas ?? 0), projeteis = qtd(e.projeteis ?? 0);
   const nota = "TODO assistido: dose/veneno específico é item da mesa — o sistema não consome inventário de veneno (GAS p. 40).";
   if (!sim(tem)) return { ok: false, travar: true, nota,
     aviso: "Preparar com o benefício exige a aptidão Envenenar Arma (Venefício 9; Saque Rápido — GAS p. 40); sem ela, o preparo segue o tempo comum da mesa." };
+  if (armas < 0 || projeteis < 0 || (armas === 0 && projeteis === 0))
+    return { ok: false, travar: true, nota,
+      aviso: "Informe quantas armas (1–3) ou projéteis (1–30) a dose envenena (GAS p. 40)." };
   if (armas > 3 || projeteis > 30 || (armas > 0 && projeteis > 0))
     return { ok: false, travar: true, nota,
       aviso: "1 dose envenena até 3 armas OU até 30 projéteis (GAS p. 40) — acima disso, outra dose/preparo." };
-  return { ok: true, travar: false, nota, aviso: "" };
+  return { ok: true, travar: false, nota, aviso: "", armas, projeteis };
 }
 
 /** Perícia Inata (LB p. 76): refazer 1× o teste da perícia escolhida,
@@ -2163,10 +2200,10 @@ export function resolverCanhaoRestrito(origemId, e = {}) {
   const danoCheio = 2 * nivel + (origem.danoAdicional ?? 0);
   return { ok: true, origem, nivelUsado: nivel, habilidadeTeste: "cd",
     acao: "Padrão", custo: gratis ? 0 : nivel, semCusto: gratis,
-    danoBase: gratis ? Math.floor((2 * nivel) / 2) : danoCheio,
+    danoBase: gratis ? Math.floor(danoCheio / 2) : danoCheio, // soma bônus, depois metade (LB p. 95)
     alcance: origem.alcance, fonte: origem.fonte, todo: origem.todo ?? "",
     nota: gratis
-      ? "Canhão sem custo (poder Nv 2+, LB p. 95): dano pela metade, sem acumular benefícios."
+      ? "Canhão sem custo (poder Nv 2+, LB p. 95): soma os bônus e divide pela metade, sem acumular benefícios."
       : `Canhão (LB p. 95) via ${origem.nome} (${origem.fonte}): dano 2×nível${origem.danoAdicional ? ` +${origem.danoAdicional} da origem` : ""}.` };
 }
 

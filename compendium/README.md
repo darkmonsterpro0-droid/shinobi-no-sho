@@ -1,7 +1,7 @@
 # Shinobi no Sho — Compêndio (módulo Foundry VTT v14)
 
 Compêndio do sistema **Shinobi no Sho** como pacote Foundry próprio
-(v1.8.10, **469 entradas em 28 packs**). Um repositório, dois pacotes: o sistema vive na raiz do
+(v1.8.11 local, **469 entradas em 28 packs**). Um repositório, dois pacotes: o sistema vive na raiz do
 repositório e o módulo vive em `compendium/` (a raiz do git é
 `sistema/`, então uma pasta irmã ficaria fora do repositório).
 
@@ -43,13 +43,13 @@ tag `compendium-vX.Y.Z` sem release dá 404 — v2.94.1).
 
 ## O que tem aqui
 
-28 compêndios (469 entradas, sem pastas internas), declarados em
+28 compêndios (469 entradas; pastas internas só nos packs Hijutsus), declarados em
 `module.json > packs` e organizados na hierarquia **LIVROS** por
 `module.json > packFolders` (v1.1.0): uma pasta por livro e, dentro de
 cada livro, as categorias que o livro tem — sem pastas vazias, sem
 misturar conteúdo entre livros e sem duplicação. Revisões do Guia
 Avançado ficam como entrada única atualizada no livro de origem.
-Desde a v1.2.0 não há pastas dentro dos packs: os itens aparecem direto ao abrir o pack, e a organização é só a hierarquia LIVROS da barra lateral.
+Desde a v1.8.12 os packs Hijutsus de cada livro têm uma pasta por hijutsu/clã (ordem de nome, container primeiro, aptidões/poderes restritos daquele hijutsu/clã dentro, sem duplicar entre livros); os demais packs seguem sem pasta interna (v1.2.0).
 
 ```text
 LIVROS
@@ -73,8 +73,7 @@ LIVROS
     └── Invocações        kuchiyose-hijutsus-vol-2 (8 espécies)
 ```
 
-Dentro de cada pack os itens ficam soltos (sem pasta interna,
-v1.2.0): abrir "Aptidões de Combate" mostra as aptidões direto.
+Fora dos packs Hijutsus os itens ficam soltos (sem pasta interna, v1.2.0): abrir "Aptidões de Combate" mostra as aptidões direto. Nos packs Hijutsus, abrir mostra as pastas de hijutsu/clã daquele livro.
 A categoria de cada aptidão é derivada na ficha (aba Aptidões);
 o dado cru do pack não carrega chave fora do schema do DataModel
 (onda 63 caça-erros; validador na suíte reprova regressão).
@@ -104,7 +103,7 @@ por pack: `packs/README.md`.
 ## Requisito
 
 O módulo **requer o sistema Shinobi no Sho** (o sistema declara o
-módulo ≥1.8.0 como obrigatório; verificado com o compêndio 1.8.10) —
+módulo ≥1.8.0 como obrigatório; verificado com o compêndio 1.8.11 local) —
 sozinho ele não joga, porque os tipos de documento dos compêndios
 (`jutsu`, `equipamento`, `talento`, `hijutsu`, `invocacao`,
 `marionete`) vivem no sistema. O sistema declara o módulo como
@@ -382,3 +381,19 @@ contra o `.db`) e validar com
   necessário (os packs pertenciam ao próprio sistema), por isso o erro
   só apareceu depois da separação do compêndio em módulo na v2.27.0.
   Nenhuma entrada mudou de conteúdo; só o manifesto.
+
+## v1.8.11 — organização (local, não publicado)
+
+Ordem manual das pastas LIVROS, rótulos com categoria/livro,
+container primeiro dentro do pack, Rinnegan (Aptidão)
+distinguível e sem ícone genérico aura. LevelDB recompilado:
+469 entradas em 28 packs, 0 divergência.
+
+## v1.8.12 — pasta por hijutsu (local, não publicado)
+
+69 pastas de hijutsu/clã nos packs Hijutsus dos 4 livros
+(+ Saika Ikki e aptidões Kugutsu), 214 itens guardados,
+container primeiro para arrastar o poder inteiro. LevelDB
+recompilado: 469 entradas + 69 pastas em 28 packs, 0
+divergência. Mundo existente pode precisar reinstalar o
+módulo/redefinir compêndios para ver as pastas.
