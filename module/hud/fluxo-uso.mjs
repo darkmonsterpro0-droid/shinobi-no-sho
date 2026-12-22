@@ -301,8 +301,7 @@ function classificarItemHudInterno(entrada) {
     ? d.hudGrupo : null;
   let grupoModo = ["manobra", "poder", "aptidao"].includes(d.hudGrupo) ? d.hudGrupo : null;
   let tipo = null;
-  if (ACOES_FORA_HUD.has(acao)
-    || (acao === "manobraEspecial" && d.manobra === "agarrar")) tipo = "fora";
+  if (ACOES_FORA_HUD.has(acao)) tipo = "fora";
   else if (desc?.foraDoHud) tipo = "fora";
   else if (desc) tipo = Object.hasOwn(TIPO_DESCRITOR_HUD, desc.tipoSuperficie)
     ? TIPO_DESCRITOR_HUD[desc.tipoSuperficie] : "acao"; // onda 133

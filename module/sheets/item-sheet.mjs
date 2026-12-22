@@ -801,7 +801,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
         ataqueEmMovimento: {}, dePe: { flagCena: "dePeUsado" }, rolamento: {},
         retiradaRapida: { flagCena: "retiradaRapidaUsado" },
         trespassar: { flagRodada: "trespassarRodada" },
-        oportunistaNv2: {}, diligenteNv2: {},
+        oportunistaNv2: {},
         diligente: { flagCena: "diligenteUsado", rotulo: "Refazer Iniciativa" }
       };
       const uso = USOS_FICHA[det.id];
@@ -822,7 +822,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
         const desc = descritorPorSnsId(`sns.aptidao.${det.id}`);
         if (desc && (desc.tipoSuperficie === "acao" || desc.tipoSuperficie === "reacao") && !desc.foraDoHud) {
           ficha.uso = { id: det.id, snsId: desc.snsId, rotulo: locOu("SHINOBI.Usar", "Usar"),
-            estadoTexto: desc.categoriaAcao ?? "", disponivel: true };
+            estadoTexto: ROTULO_ACAO_FICHA[desc.categoriaAcao] ?? desc.categoriaAcao ?? "", disponivel: true };
         }
       }
     }
@@ -881,7 +881,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       ? actor.gruposPoderes().find((g) => g.poderId === texto(sys.poderId)) : null;
     ficha.escolha = estadoEscolhaPoderComum(texto(sys.poderId), {
       nivel: ficha.nivelComprado, escolhidos: efeitosEscolhidosItem(item),
-      efeitosItems: grupo?.efeitos ?? [] });
+      efeitosItems: grupo?.efeitos ?? [], escolhas: escolhasPoderItem(item) });
     ficha.escolhaTexto = ficha.modelo === "tecnicas-ganhas"
       ? `${ficha.escolha.porNivel.length} ${ficha.escolha.porNivel.length === 1 ? "técnica ganha" : "técnicas ganhas"} por nível`
       : `${ficha.escolha.escolhidos.length} de ${ficha.nivelComprado} ${ficha.escolha.escolhidos.length === 1 ? "escolha" : "escolhas"}${ficha.escolha.faltam ? ` — pendente: faltam ${ficha.escolha.faltam}` : ""}${ficha.escolha.excedentes ? ` — excedente de ${ficha.escolha.excedentes}` : ""}`;
@@ -1367,6 +1367,7 @@ function limparCorpoAntigo(sheet, subtipo) {
   if (sheet.options?.window && nome) sheet.options.window.title = nome;
 }
 
+const ROTULO_ACAO_FICHA = { padrao: "Ação Padrão", movimento: "Ação de Movimento", parcial: "Ação Parcial", completa: "Ação Completa", livre: "Ação Livre", reacao: "Reação", concentracao: "Concentração" };
 export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
   /** v3.19.0 — Listener no escopo AbortController da janela:
    * idempotente por elemento+evento+chave; _onClose aborta tudo. */

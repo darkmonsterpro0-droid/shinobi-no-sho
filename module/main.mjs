@@ -123,7 +123,7 @@ Hooks.on("getSceneControlButtons", (controls) => {
       try {
         confirmar = await foundry.applications.api.DialogV2.confirm({
           window: { title: "Nova cena" },
-          content: "<p>Resetar o estado de cena (usos 1×/cena, modos temporários) dos atores da cena/combate?</p>",
+          content: `<div class="shinobi-no-sho shinobi-dialogo"><p>Resetar o estado de cena (usos 1×/cena, modos temporários) dos atores da cena/combate?</p></div>`,
           yes: { label: "Nova cena" }, no: { label: "Cancelar" }
         });
       } catch { confirmar = false; }
@@ -248,7 +248,9 @@ Hooks.once("init", () => {
   // null vira {} (destructure do executor só cobre undefined).
   tentarHook("query claim", () => { CONFIG.queries = { ...(CONFIG.queries ?? {}),
     "shinobi-claim-canonico": (dados, contexto) =>
-      ShinobiActor._executarQueryClaimCanonico(dados, contexto ?? {}) }; });
+      ShinobiActor._executarQueryClaimCanonico(dados, contexto ?? {}),
+    "shinobi-agarre": (dados, contexto) =>
+      ShinobiActor._executarQueryAgarre(dados, contexto ?? {}) }; });
   tentarHook("classe item", () => { CONFIG.Item.documentClass = ShinobiItem; });
   // v2.55.0 — traits/gate/identidade no índice do compêndio
   // (filtro por origem/natureza/gate sem carregar o documento).
@@ -397,6 +399,18 @@ Hooks.once("init", () => {
     onChange: aplicarLeitura
   });
   Hooks.once("ready", aplicarLeitura);
+  registrarSetting("avisoAmbidestriaIncompativel", {
+    name: "Avisar Ambidestria incompatível",
+    hint: "Avisa ao equipar armas diferentes incompatíveis com Ambidestria (mesmo atributo de dano, margem de crítico e precisão). Desligue para não ver o aviso.",
+    scope: "client", config: true, type: Boolean, default: true
+  });
+  registrarSetting("senjutsuFonte", {
+    name: "Senjutsu usado na mesa",
+    hint: "Padrão: Senjutsu de aptidão do Guia Avançado (GAS p. 16–20). Escolha Livro Básico para usar o Senjutsu como poder (LB p. 239). O outro fica preservado, inativo e sem PP em dobro.",
+    scope: "world", config: true, type: String, default: "gas",
+    choices: { gas: "Guia Avançado — aptidão (padrão)", lb: "Livro Básico — poder" },
+    onChange: reRenderizarAbertos
+  });
   registrarSetting("pontosPoderPorNC", {
     name: "Pontos de Poder por Nível de Campanha",
     hint: "2 = padrão (LB p. 31); 3 = regra opcional (GAS p. 88–89); 4 = planilha Ficha SnS 2.1e.",
@@ -1435,8 +1449,11 @@ Hooks.once("ready", () => {
     // Onda 86: instância fechada/não renderizada não reabre no alvo.
     // Onda 213: instance/rendered que lança ficava fora do passo.
     tentarHook("targetToken HUD", () => {
+      // v3.77.299 — coalescido como os outros hooks: mirar +
+      // updateActor no mesmo tick era 2 renders; mirar rápido em
+      // vários tokens, 1 render por evento.
       if (CombatHud.instance?.rendered)
-        CombatHud.instance.render({ parts: ["ataques", "manobras", "poderes"] });
+        agendarHud(["ataques", "manobras", "poderes"]);
     });
   });
 

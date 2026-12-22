@@ -315,6 +315,11 @@ function sentidosDoAtorInterno(ctxBruto) {
 
     return {
       ...s, tem, ligado,
+      // v3.77.267 (Ricardo): custo é só ao ativar (Hakken 2);
+      // ligado, o próximo clique desativa grátis — botão sem custo.
+      custoChakra: ligado
+        && s.snsId === "sns.efeito-restrito.cla-inuzuka.hakkenNoJutsu"
+        ? 0 : s.custoChakra,
       // Onda 146: Kagura sem posse/desligado anunciava ativo/"ligado"
       // no chip (flag residual); estado gravado não se perde.
       ativo: tem && !desligadoPor

@@ -800,3 +800,39 @@ export function conferirAutorCard(entrada = {}) {
   if (controla(defensor)) return { ok: true, motivo: "dono-do-defensor" };
   return { ok: false, motivo: "autor-nao-controla-atacante-nem-defensor" };
 }
+
+/** v3.77.253 — identidade de ator: uuid manda. Irmãos sintéticos
+ * (dois tokens não vinculados do mesmo ator base) têm o mesmo id e
+ * uuids distintos — não são o mesmo ator. Ator do mundo × sintético
+ * dele (uuid termina em .Actor.<id>) é o mesmo personagem. */
+export function chaveAtorIdentidade(ator) {
+  const uuid = typeof ator?.uuid === "string" && ator.uuid ? ator.uuid : "";
+  return uuid || (typeof ator?.id === "string" ? ator.id : "");
+}
+export function mesmoAtorIdentidade(a, b) {
+  if (!a || !b) return false;
+  const ua = typeof a.uuid === "string" ? a.uuid : "";
+  const ub = typeof b.uuid === "string" ? b.uuid : "";
+  if (ua && ub) {
+    if (ua === ub) return true;
+    // Mundo (Actor.<id>) × sintético dele (…Token…Actor.<id>).
+    const base = (u) => u.startsWith("Actor.") ? u.slice(6)
+      : (u.match(/\.Actor\.([^.]+)$/)?.[1] ?? "");
+    const mundoA = ua.startsWith("Actor."), mundoB = ub.startsWith("Actor.");
+    return mundoA !== mundoB && base(ua) !== "" && base(ua) === base(ub);
+  }
+  return !!a.id && a.id === b.id;
+}
+/** Serializa por chave neste cliente (fila, não recusa): a segunda
+ * execução relê o estado já gravado pela primeira. */
+const _filasPorChave = new Map();
+export function serializarPorChave(chave, fn) {
+  const anterior = _filasPorChave.get(chave) ?? Promise.resolve();
+  const tarefa = anterior.then(fn);
+  const guardada = tarefa.catch(() => {});
+  _filasPorChave.set(chave, guardada);
+  guardada.then(() => {
+    if (_filasPorChave.get(chave) === guardada) _filasPorChave.delete(chave);
+  });
+  return tarefa;
+}

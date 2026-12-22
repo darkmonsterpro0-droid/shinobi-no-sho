@@ -2549,7 +2549,7 @@ export const EFEITOS_CLA = {
       "custoChakra": 2,
       "custoVitalidade": null,
       "custosPk": null,
-      "descricao": "Aptidão restrita. Pré-requisito: Rastrear 1. Ativar ou desativar o Hakken é uma ação livre, requer 2 pontos de chakra e tem duração contínua. Enquanto ativo, o personagem amplia o alcance de seu olfato para 10m +2m por nível de Rastrear, não precisa de teste para detectar odores dentro do alcance (salvo interferências como vento ou chuva) e recebe -1 nível de dificuldade em testes de Prontidão, Rastrear e Procurar sempre que puder utilizar seu olfato. Também tem direito a um teste de Rastrear para notar a presença do oponente quando estiver prestes a receber um ataque surpresa, adicional a quaisquer outros testes que tenha direito.",
+      "descricao": "Aptidão restrita. Pré-requisito: Rastrear 1. Ativar o Hakken é uma ação livre e requer 2 pontos de chakra; desativar é ação livre e grátis. Duração contínua. Enquanto ativo, o personagem amplia o alcance de seu olfato para 10m +2m por nível de Rastrear, não precisa de teste para detectar odores dentro do alcance (salvo interferências como vento ou chuva) e recebe -1 nível de dificuldade em testes de Prontidão, Rastrear e Procurar sempre que puder utilizar seu olfato. Também tem direito a um teste de Rastrear para notar a presença do oponente quando estiver prestes a receber um ataque surpresa, adicional a quaisquer outros testes que tenha direito.",
       "fonte": "LB p. 164-165"
     },
     {
