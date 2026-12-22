@@ -1,5 +1,399 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.77.314 — munição em faixa (local, não publicado)
+
+`municaoTotal` somava a quantidade crua: `"2"` concatenava
+(`0+"2"`), `true` cunhava 1, fracionário/acima de 9999 furavam o
+teto do schema — e `_consumirMunicao` gravava o resultado cru
+(GAS p. 58: 1 munição por recarga). Total e consumo agora passam
+por `faixaGravada(quantidade, 0, 9999)`.
+
+## v3.77.313 — HUD: recarga sem munição desabilitada (local, não publicado)
+
+Recarregar e Recarga Rápida (normal e Simular) seguiam clicáveis
+com munição 0: o clique só avisava "Sem munição" no ator (cada
+recarga consome 1, GAS p. 58). Com o `municaoTotal` que o contexto
+já traz, os três botões nascem `disabled` com `data-motivo` e o
+motivo no `aria-label`, na mesma cadeia dos demais vetos.
+
+## v3.77.312 — arma de fogo: estado estrito (local, não publicado)
+
+`carregada`/`danificada`/`modificada` liam frouxo: `"false"` de
+import/macro disparava sem recarregar (GAS p. 56), a recarga dizia
+"já carregada", Danificada falsa dava −1 em CD (GAS p. 57) e
+Modificada falsa +1 de dano (GAS p. 13–15) — só a Falha de Pólvora
+já era estrita (onda 193). Agora só `true`/`"true"` liga, no ator,
+no contexto do HUD e no selo da ficha Equipamentos.
+
+## v3.77.311 — custo fracionário não debita (local, não publicado)
+
+`_custoValido` aceitava fracionário: macro `gastarChakra(2.5)`
+gravava saldo fracionário num campo `integer` do schema (e 0,5
+pagava "meio" custo). Custos do catálogo são inteiros (metade já
+vem com `ceil`); agora fracionário é recusado sem debitar —
+truncar cunharia uso grátis. `pagarVitalidade` unificou no mesmo
+validador (`"2"` de import vale, como nos vizinhos) e o rollback
+de recurso trunca delta fracionário de saldo legado em vez de
+recusar a devolução.
+
+## v3.77.310 — ficha de item: nível −/+ nos limites (local, não publicado)
+
+O −/+ de nível da ficha de poder (1–10) e do container
+hijutsu/clã (0–10) seguia clicável nos limites: o handler
+clampava e retornava sem dizer o motivo. Botões agora nascem
+`disabled` com `data-motivo` no mínimo/máximo, como quantidade
+e recurso extra já faziam. Layout intacto.
+
+## v3.77.309 — modo desligado forjado não bonifica no derivado (local, não publicado)
+
+`lerModos` só excluía `ativo: false/"false"`: `{ativo: 0}` (ou
+`"0"`/null/`[]`) seguia ligado nos derivados (Monstro de Água,
+Modo Chou, Bunbun, Baika, Yamata, Hachimon, Armadura de Raios),
+no HUD e na ficha de item — documents já filtrava desde a onda
+179. Agora `ativo` presente e ≠ `true` é desligado na raiz
+(`modoLigado`); registro legado sem `ativo` segue valendo.
+
+## v3.77.308 + compêndio v1.8.19 — Besta Leve: recarga na descrição (local, não publicado)
+
+Auditoria descrições compêndio × catálogo (equipamentos, armas,
+armas de fogo, ferramentas, dispositivos, jutsus básicos e
+poderes comuns): a Besta Leve era a única sem a nota do catálogo
+— recarregar é ação de movimento e exige duas mãos (LB p. 130;
+a Besta Pesada já trazia a dela, ação padrão). Descrição
+completada, identidade preservada, LevelDB recompilado.
+
+## v3.77.307 — settings booleanos estritos (local, não publicado)
+
+Regiões efêmeras e sensores no canvas liam o setting com `!!`:
+`"false"` (string de import/macro) ligava os dois — sensores
+revelando no mapa sem o mestre ligar (nascem desligados por
+decisão). Agora só `true`/`"true"` liga, como `opcaoAtiva`; e o
+aviso de Ambidestria respeita `false`/`"false"` (padrão ligado).
+
+## v3.77.306 — HUD Kugutsu: dispositivo sem cargas desabilitado (local, não publicado)
+
+Atacar com dispositivo de usos e 0 cargas seguia clicável no HUD
+(o ator só avisava sem cargas, H2 p. 91). O botão agora nasce
+`disabled` com `data-motivo` sem cargas, e o contexto saneia
+cargas/absorção para inteiro em faixa e conectada/conjunto/
+inutilizável para booleano estrito — `"0"`/`"false"` crus não
+habilitam mais o ataque.
+
+## v3.77.305 + compêndio v1.8.18 — Resistência Maior: descrição completa (local, não publicado)
+
+Auditoria compêndio × catálogo: a descrição da Resistência Maior
+no compêndio não trazia a intro nem a nota de aptidão genérica
+(pode ser comprada mais de uma vez, para atributos diferentes —
+LB p. 57; efeito LB p. 76). Descrição alinhada ao catálogo
+(`APTIDOES_COMBATE`), LevelDB recompilado (469 entradas + 74
+pastas, 28 packs). Demais divergências conferidas eram
+concatenação intencional (Kurohigi/Hitokugutsu: efeito+níveis/
+partes) ou texto equivalente (Desarme Agressivo).
+
+## v3.77.304 — In'yu Shoumetsu: dano informado em faixa (local, não publicado)
+
+O diálogo do HUD exibia o dano guardado cru, sem teto no campo, e
+gravava fracionário ou acima do máximo do schema (999) como
+limite da cura (LB p. 121). Guardado e digitado agora passam por
+inteiro 0–999, e o ator saneia argumento/fallback na mesma faixa
+antes de curar — macro com `danoRecebido` forjado idem.
+
+## v3.77.303 — HUD Ataques: arma sem unidades desabilitada (local, não publicado)
+
+Equipamentos já desabilitava equipar arma com quantidade 0, mas a
+carta Ataques seguia clicável: o clique equipava (sem guarda de
+quantidade) e atacava com arma que o personagem não tem mais.
+Botões CC/CD agora nascem `disabled` com `data-motivo` sem
+unidades, e quantidade/estoque do contexto HUD (armas,
+ferramentas, utilitários, consumíveis) são saneados para inteiro
+0–9999 — `"0"` string não habilita mais botão no limite.
+
+## v3.77.302 — Principal: contexto em faixa do schema (local, não publicado)
+
+A aba Principal montava valor/pontos/outro/sociais/testes crus:
+input exibia `true`/`8.5`/9999 fora da faixa do schema e o total
+da perícia somava string. O contexto agora saneia tudo para
+inteiro na faixa do campo (atributo/social/pontos 0–99, outro
+−9–9, base 1–5, Perito 0–2, totais −99–999), sem tocar layout
+nem a densidade de 24px.
+
+## v3.77.301 — acessores de atributo/habilidade/perícia/social em faixa (local, não publicado)
+
+`atributo()`, `habilidade()`, `pericia()`, `bonusPerito()`,
+`precisaoAtributo()`, `periciaEfetiva()` e `testeSocial()` liam o
+valor cru: atributo `"8"` concatenava em soma, `true` cunhava 1,
+9999 furava o teto do schema (99) e derivado forjado propagava
+para a rolagem. Agora todos passam por `faixaGravada` (só
+número/string decimal, inteiro preso na faixa; Perito no teto 2,
+LB p. 76).
+
+## v3.77.300 — HUD Personagem: −/+ de recurso extra nos limites (local, não publicado)
+
+Os botões −/+ dos recursos extras (PS/PK/Senjutsu/Kujaku/Jiongu)
+continuavam clicáveis em 0 e no máximo: o clique gravava update
+sem mudança e não dizia o motivo. Agora nascem `disabled` com
+`data-motivo` nesses limites (mesmo padrão da quantidade em
+Equipamentos) e o contexto saneia atual/máx. para inteiro em
+faixa 0–999 antes de exibir e comparar.
+
+## v3.77.299 — targetToken coalescido (local, não publicado)
+
+O hook `targetToken` renderizava o HUD direto (ataques/manobras/
+poderes), fora da coalescência dos outros hooks: mirar junto de
+um `updateActor` no mesmo tick rendia 2 renders, e mirar rápido
+em vários tokens, 1 render por evento. Agora agenda via
+`agendarHud`, que une as parts num render só por tick.
+
+## v3.77.298 — CSS morto removido (local, não publicado)
+
+Seletores sem nenhum uso em templates/módulos/lang removidos de
+`sistema.css`: `.equip-grupo` (ficha), `.hud-ado-numero`,
+`.hud-oportunos` (3 regras), `.hud-selo-ativo` (só o seletor, nos
+5 grupos vivos de custo/selo-equipado) e `.lista-vazio`.
+`pre-ok`/`pre-falta` são dinâmicos (`pre-{{estado}}`) e ficam.
+Sem mudança visual: nada renderizava com essas classes.
+
+## v3.77.297 — Envenenar Arma em faixa (local, não publicado)
+
+Envenenar Arma (GAS p. 40) aceitava 0 armas/0 projéteis,
+fracionário, negativo e string: a validação clampava, mas card e
+flags guardavam o valor cru ("−1 arma", "2.5 armas"). O validador
+agora só aceita inteiro ≥0 com exatamente um dos dois >0 (até 3
+armas ou 30 projéteis) e devolve o saneado, que o executor usa.
+
+## v3.77.296 — Atrasar Iniciativa aplica no tracker (local, não publicado)
+
+Atrasar Iniciativa (LB p. 262) só postava o card: o Combat
+Tracker e a flag `ultimaIniciativa` ficavam com o valor velho —
+entrar no combate reaplicava a iniciativa não-atrasada. Aceitava
+fracionário e "reduzir" para acima do máximo rolável. Agora exige
+inteiro entre o mínimo (−10 − bônus) e o máximo rolável (bônus+8),
+grava a flag e aplica no combatente próprio via `setInitiative`.
+
+## v3.77.295 — nível Bijuu/Jinchuuriki em faixa (local, não publicado)
+
+O nível do item Jinchuuriki e dos poderes das Bijuus era lido cru
+(`system.nivel ?? 0`): nível gravado 99/`"10"`/`true` furava gate
+e escalava dano/custo das técnicas (H1 p. 22–52; GAS p. 99–108),
+e `bijuu` não-string lançava no `.trim()`. Os rolls com
+`nivelUsado` (macro/API) não tinham teto no nível conhecido —
+só a Ebulição clampava. Agora fonte única `nivelGravado` (0–10,
+onda 167) + `nivelUsadoBijuu` clampando no conhecido nos 7 rolls.
+
+## v3.77.294 — drop que não pousa não cria container órfão (local, não publicado)
+
+Arrastar um efeito ou técnica restrita cria o container do
+poder/origem depois do drop (PP é derivado dos itens presentes).
+Se o drop não pousava — `super._onDropItem` falso, por
+`preCreateItem` barrando ou sem permissão — o container era criado
+mesmo assim: órfão, cobrando PP sem o item que o justificava, e os
+avisos de escolha falavam de item que não entrou. O pós-drop agora
+só roda com resultado.
+
+## v3.77.293 — modo desligado forjado não cobra manutenção nem enche Senjutsu (local, não publicado)
+
+Modo com `ativo` presente e diferente de `true` está desligado
+(onda 179), mas a manutenção do Shunjutsu, o carimbo de ancoragem
+e a retomada do Modo Eremita liam a flag pela leitura frouxa
+(`lerModos`, que só barra `false`/`"false"`): Shunjutsu
+`{ativo: 0}` perguntava e cobrava 1 de chakra por turno sem modo
+ativo — e responder "Desativar" reperguntava no turno seguinte,
+pois desativar já usava a leitura estrita. Eremita `{ativo: 0}`
+com intenção de concentração enchia o Chakra Senjutsu sem modo.
+Os três leem `lerModosLigados` agora, como o resto do sistema.
+
+## v3.77.292 — cura confere a gravação antes do card de delta (local, não publicado)
+
+A Cura do Iryou Ninjutsu (LB p. 120) é cobrada no `usar()` e aplicada
+no paciente: update que resolvia sem aplicar postava card de delta
+falso e o chakra ficava perdido; cura recusada depois de cobrar
+(paciente/gate mudaram na corrida) ainda retornava sucesso. Agora a
+gravação é conferida e a falha lança para o catch devolver o custo.
+O In'yu Shoumetsu (LB p. 121) confere Vitalidade e chakra gravados
+antes do card, pelo mesmo motivo.
+
+## v3.77.291 — defesa do fluxo devolve chakra se a resolução lançar (local, não publicado)
+
+Defesa própria (Desaparecer/Técnica) e de aliado (Barreira/Repelir)
+pagam o chakra antes do teste (LB p. 266–267), mas rolagem/confronto
+que lançava depois do pagamento liberava o claim do prompt e o
+retry cobrava de novo. Agora o throw devolve o que aquela chamada
+pagou; no grupo multi-alvo o custo já pago no anúncio não devolve
+nem recobra, e falha de regra (Concentração do Repelir, LB p. 40)
+segue perdendo o custo, como o livro manda.
+
+## v3.77.290 — Roubar não duplica nem some com a arma (local, não publicado)
+
+Roubar (GAS p. 35–36) criava a cópia na ficha do ladrão e depois
+apagava a do alvo: apagar sem permissão deixava a arma nos dois
+(o aviso mandava o mestre mover), e criar que resolvia sem criar
+apagava a do alvo e a arma sumia. Agora a cópia é conferida antes
+de apagar do alvo, e falha ao apagar desfaz a cópia.
+
+## v3.77.289 — Desfazer da invocação por seleção não reembolsa (local, não publicado)
+
+Invocar por fichas selecionadas (LB p. 224) entrega vínculo e
+token, mas o cartão não marcava `invocacaoCriada`: o Desfazer
+devolvia chakra e uso da cena com a criatura em cena, ao contrário
+da ficha criada do preparo (onda 118). Cartão agora marca as
+fichas; vínculo que não grava avisa e não ganha token.
+
+## v3.77.288 — criar ficha de invocação volta a funcionar (local, não publicado)
+
+O bloco de seleção da v3.77.273 foi colado em
+`_criarInvocacaoInterno` sem o parâmetro `invocacaoIds` e usando
+`k` antes da definição: ReferenceError sempre, a ficha nunca era
+criada e o preparo pago ficava preso. Seleção só explícita ao
+criar; a guardada na flag segue sendo do Invocar.
+
+## v3.77.287 — agarre puro com faixas e vínculo são (local, não publicado)
+
+`agarre.mjs` (LB p. 267–268) era o módulo puro sem o saneamento
+dos vizinhos: `Number()` coagia `true`/`"0x10"`/`[5]` em CC/dado,
+Symbol lançava, Dif não tinha teto e flag com id objeto virava
+vínculo preso (botão "[object Object]" que o soltar nunca casa),
+com par duplicado listado 2×. Agora só number/string decimal em
+faixa, id só string, duplicado uma vez, entradas null não lançam.
+
+## v3.77.286 — ataque de marionete confere vínculo e veto (local, não publicado)
+
+Conectar/desconectar já conferiam o dono, o ataque não: marionete
+conectada de outro marionetista atacava pela CD deste, e a 2ª da
+Kousen Dupla (H2 p. 94, ação completa de ambas) nem conectada nem
+do mesmo dono precisava estar. Ataque vetado ainda consumia carga
+e o chakra do Maquinário Avançado — agora devolve por delta e não
+consome carga; rolagem que lança idem. `alvos`/bônus/Mecanismos/
+cargas saneados em faixa (lixo virava NaN/concatenação).
+
+## v3.77.285 — conectar marionete devolve chakra se não gravar (local, não publicado)
+
+Conectar os fios (H2 p. 85) cobrava 1 de chakra e só depois
+gravava `conectada`: update que falhava/não aplicava deixava o
+chakra gasto sem conexão e o retry cobrava de novo. Agora a
+gravação é conferida e o chakra volta por delta; card que falha
+com a conexão já gravada não devolve (seria conexão grátis).
+
+## v3.77.284 — setas do HUD acompanham o roving tabindex (local, não publicado)
+
+Nas subabas do HUD (Ataque/Manobras/Poder e Modos/Equipamentos)
+as setas moviam o foco mas não o `tabIndex`: Shift+Tab voltava
+para a aba selecionada, não para a focada. Agora o roving
+acompanha o foco, como na ficha do ator (onda 204); ativação
+segue manual (Enter/Espaço), abas do fichário inalteradas.
+
+## v3.77.283 — filtros do picker em diálogo estreito (local, não publicado)
+
+Livro/categoria/clã/NC/busca do compêndio filtrado ficavam inline
+num parágrafo e o select longo estourava diálogo estreito. Agora
+são flex com quebra (gap 6px), rótulo/campo contidos; filtro e
+comportamento iguais.
+
+## v3.77.282 — Estudante sem PP também sem derivados (local, não publicado)
+
+Estudante da Academia (LB p. 28, sem pontos de poder) escolhido
+pelo tipo de ficha só era reconhecido no derivado: sem derivados
+(prepare falhou/ator novo), `pontosPoderes`/`resumoCriacao`
+cunhavam PP da tabela. Fonte única nova
+(`ehEstudanteAcademia`: ficha, derivado ou marcação legada
+`true`/`"true"`, com a regra de mundo como gate) nos dois.
+
+## v3.77.281 — campos do card de defesa no Atlas (local, não publicado)
+
+Nome/custo da técnica de defesa e o checkbox Desaparecer
+(Hiraishin) no card de chat não tinham alvo de 32px nem foco
+Atlas (o ajuste de dano já tinha). Agora têm, com o rótulo do
+Desaparecer inteiro clicável; funcionamento igual.
+
+## v3.77.280 — botões de chat Atlas completos (local, não publicado)
+
+Só defesa/aplicar-dano/desfazer-dano/rerolar-grau tinham a placa
+Atlas no chat; Desfazer (uso/economia/dispensa/clones), Kai,
+Notar, Réplica, Duro de Matar e rerolagens ficavam com a cara
+padrão do Foundry e sem quebra de nome longo. Agora os 18 botões
+`data-sns-*` compartilham placa, hover, disabled, alvo 32px e
+quebra; funcionamento igual.
+
+## v3.77.279 — diálogo Nova cena no Atlas (local, não publicado)
+
+Era o único dos 15 DialogV2 sem o wrapper `shinobi-dialogo`:
+ficava sem placa Atlas, foco visível próprio e alvo de 32px dos
+demais diálogos. Só o wrapper; texto e comportamento iguais.
+
+## v3.77.278 + compêndio v1.8.17 — ícone da Shuang Gou (local, não publicado)
+
+A Shuang Gou (GAS p. 67) reusava o ícone do par de sai; ganha
+ícone próprio (par de espadas-gancho cruzadas, mesmo estilo dos
+demais) no compêndio e no mapa de ícones. `_id`, `snsId` e fonte
+preservados; LevelDB recompilado da fonte `.db`.
+
+## v3.77.277 — página de livro fora da UI (local, não publicado)
+
+Equipamentos, Kuchiyose, Kugutsu, cabeçalho e sentidos ainda
+mostravam fonte/página (texto, title, aria e sr-only); o mesmo
+resíduo saiu dos demais templates de ficha/HUD (Principal,
+Bijuu/Jinchuuriki, Modos, Recursos, Rolagens, ferramentas e armas
+de fogo do HUD). Fonte continua no dado/catálogo e nos comentários;
+a seção Referência da ficha de item fica como está (decisão
+registrada) e cards de chat/notificações não foram tocados.
+
+## v3.77.276 — proposta desfeita não ressuscita (local, não publicado)
+
+Réplica Enganadora e Técnica Eficiente reivindicam a proposta de
+dano pendente ou desfeita (v3.77.227), mas ao liberar a trava numa
+falha devolviam sempre para "pendente": dano já desfeito voltava a
+poder ser aplicado. Agora liberam/restauram no estado reivindicado.
+As 2 falhas da caça-erros eram o check literal antigo
+(`"pendente"`), atualizado para o estado esperado + liberação.
+
+## v3.77.275 — Hibon/Hachimon cobram PP (local, não publicado)
+
+Decisão de Ricardo: Hibon Ninpou (LB p. 212) e Hachimon Tonkou
+(LB p. 202) são poder restrito comprado em níveis — 1 nível = 1 PP
+(LB p. 84). Saem de `naoConsta` (0 PP) para `poderRestrito` no
+catálogo e no compêndio v1.8.16; item legado com tipo antigo cobra
+igual, porque o tipo do catálogo vence o texto do item.
+
+## v3.77.274 — Poderes com efeitos: livros primeiro (local, não publicado)
+
+Antes de dizer "sem efeitos", procurado nos 4 livros: Sanbi/Rokubi
+seguem Suiton comum + exclusivos, Yonbi segue Ninpou com lista
+permitida + Manto/Vulcão, Gobi tem regras próprias (Ebulição/
+Aceleração/Força-Vapor, sem Ninpou), Aoi segue Katon, Dokujutsu/
+Hibon/Magen/Kami/Senninka/Sumi/Kumo/Hebi/Ototon/Kibaku/Mei/
+Shakuton/Shouton/Jiton/Jinton e clãs Aburame/Senju/Yuki ganham os
+Efeitos Permitidos do livro; Kugutsu é sistema próprio de
+marionetes com aptidões restritas; Sarutobi não tem poder próprio
+(Kuchiyose Macacos ou Tensai + Vontade do Fogo); Kuchiyose é poder
+à parte com aba de fichas.
+
+## v3.77.273 — Kuchiyose poder à parte (local, não publicado)
+
+Kuchiyose não é efeito solto: aba própria para selecionar as
+fichas de invocação feitas no sistema e Invocar com ação Padrão
+(LB p. 224), custo 2×nível usado, mesma espécie, quantidade e NC
+pelos tetos; tokens das fichas selecionadas entram junto ao
+invocador.
+
+## v3.77.272 — Senjutsu separado por fonte (local, não publicado)
+
+Senjutsu poder do Livro Básico (LB p. 239) separado do Senjutsu
+aptidão do Guia Avançado (GAS p. 16–20). Padrão da mesa: Guia
+Avançado; Configurações do mundo permitem escolher o Livro
+Básico. A fonte não escolhida fica preservada, inativa e sem PP
+em dobro, com aviso na ficha quando os dois estão presentes.
+
+## v3.77.271 — mãos e Ambidestria incompatível
+
+Controle de mãos: item equipado guarda `system.mao`
+(esquerda/direita/ambas); HUD e ficha Equipamentos mostram mão
+esquerda/direita livre ou ocupada. Roubar exige mão livre
+suficiente (GAS p. 35–36) e a arma roubada entra na mão livre;
+Desarmar solta a arma da mão do alvo. Ambidestria com armas
+diferentes incompatíveis (atributo de dano, margem de crítico ou
+precisão diferentes, LB p. 60; GAS p. 23–30) avisa ao equipar,
+sem bloquear; aviso desativável em Configurações do cliente
+("Avisar Ambidestria incompatível").
+
 ## Ajuda rápida (atual)
 
 **Instalação.** Instale o sistema **e** o módulo
@@ -23,8 +417,8 @@ Movimento, Parcial, Completa, Equipamentos e Modos — só a
 carta mais recente aberta, minimizar/restaurar pela aba
 ("Nome +"/"Nome −"). Abre pelo botão na barra lateral de
 controles da cena (token selecionado) ou por macro
-(`game.shinobi.CombatHud.show(actor)`). Condições só pelo
-token; Agarrar/Escapar ficam com a mesa.
+(`game.shinobi.CombatHud.show(actor)`). Condições manuais só pelo
+token; Agarrar/Soltar/Se Soltar/Soltar Aliado na carta Padrão.
 
 **Teste de 5 passos (atual).** (1) Mundo novo com sistema +
 compêndio ativos: sem aviso de compêndio ausente e os packs
@@ -50,6 +444,14 @@ cobrar duas vezes ao voltar o turno.
 `descartesMigracao()` e `legadoMigracao(documento)` (só
 mestre). `game.system.shinobi` é o mesmo objeto
 (compatibilidade). Fonte: `module/main.mjs` (setup).
+
+## v3.77.269 — sociais/Eremita/indisponível (local, não publicado)
+
+- Sociais/Yin-Yang: piso NC4, tabela até 20 e progressão infinita além (LB p.32; GAS p.90–96). Eremita só aviso HUD, mesa decide. Indisponível some do HUD.
+
+## v3.77.268 — clã comprado (local, não publicado)
+
+- Técnica/aptidão de clã comprada e só do clã correspondente; cabeçalho sozinho não libera, legado preservado com aviso.
 
 ## v3.77.19 — caça contínua a erros, ondas 80–82 (local, não publicado)
 
@@ -11577,3 +11979,998 @@ shinobi-no-sho/
   Ricardo); `padding-bottom:2px` sobe o conteúdo 1px e o
   respiro de cima iguala o de baixo (medido em zoom).
   Botões 26×24px, gap de 6px e funcionamento intactos.
+
+## v3.77.101 — design contínuo: Padrão Atlas (local, não publicado)
+
+- Carta Padrão harmonizada com a Personagem Atlas aprovada:
+  papel quadriculado, sombra dura vermelha, subabas retangulares
+  com lacre na ativa, botões/efeitos em placas de tinta, custo
+  em carimbo, vazio tracejado lacre, gap único de 6px, foco
+  visível e reduced-motion. Só design; funcionamento, altura
+  238px e cliques estáveis intactos.
+
+## v3.77.102 — design contínuo: Movimento Atlas (local, não publicado)
+
+- Carta Movimento harmonizada com a Personagem Atlas aprovada:
+  papel quadriculado, sombra dura vermelha, subabas retangulares
+  com lacre na ativa, placas de tinta, carimbos, vazio tracejado,
+  gap único de 6px, foco visível, reduced-motion e forced-colors.
+  Só design; funcionamento, altura 238px e cliques intactos.
+
+## v3.77.103 — design contínuo: Parcial Atlas (local, não publicado)
+
+- Carta Parcial harmonizada com a Personagem Atlas aprovada:
+  papel quadriculado, sombra dura vermelha, subabas retangulares
+  com lacre na ativa, placas de tinta, carimbos, vazio tracejado,
+  gap único de 6px, foco visível, reduced-motion e forced-colors.
+  Só design; funcionamento, altura 238px e cliques intactos.
+
+## v3.77.104 — design contínuo: Completa Atlas (local, não publicado)
+
+- Carta Completa harmonizada com a Personagem Atlas aprovada:
+  papel quadriculado, sombra dura vermelha, subabas retangulares
+  com lacre na ativa, placas de tinta, carimbos, vazio tracejado,
+  gap único de 6px, foco visível, reduced-motion e forced-colors.
+  Só design; funcionamento, altura 238px e cliques intactos.
+
+## v3.77.105 — design contínuo: Equipamentos Atlas (local, não publicado)
+
+- Carta Equipamentos harmonizada com a Personagem Atlas aprovada:
+  papel quadriculado, sombra dura vermelha, subabas retangulares
+  com lacre na ativa, placas de tinta, carimbos, vazio tracejado,
+  gap único de 6px, foco visível, reduced-motion e forced-colors.
+  Só design; funcionamento, altura 238px e cliques intactos.
+
+## v3.77.106 — design contínuo: Modos Atlas (local, não publicado)
+
+- Carta Modos harmonizada com a Personagem Atlas aprovada:
+  papel quadriculado, sombra dura vermelha, subabas retangulares
+  com lacre na ativa, placas de tinta, carimbos, vazio tracejado,
+  gap único de 6px, foco visível, reduced-motion e forced-colors.
+  Só design; funcionamento, altura 238px e cliques intactos.
+
+## v3.77.107 — design contínuo: Fichário (local, não publicado)
+
+- Fichário harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.108 — design contínuo: Ficha Principal (topo) (local, não publicado)
+
+- Ficha Principal (topo) harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.109 — design contínuo: Ficha Principal (corpo) (local, não publicado)
+
+- Ficha Principal (corpo) harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.110 — design contínuo: Ficha Poderes (local, não publicado)
+
+- Ficha Poderes harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.111 — design contínuo: Ficha Aptidões (local, não publicado)
+
+- Ficha Aptidões harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.112 — design contínuo: Ficha Equipamentos (local, não publicado)
+
+- Ficha Equipamentos harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.113 — design contínuo: Diálogos (local, não publicado)
+
+- Diálogos harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.114 — design contínuo: Cards-de-chat (local, não publicado)
+
+- Cards-de-chat harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.115 — design contínuo: Item-compêndio (local, não publicado)
+
+- Item-compêndio harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.116 — design contínuo: Ficha Kuchiyose-Kugutsu (local, não publicado)
+
+- Ficha Kuchiyose-Kugutsu harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.117 — design contínuo: Acessibilidade-global (local, não publicado)
+
+- Acessibilidade-global harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.118 — design contínuo: Responsivo (local, não publicado)
+
+- Responsivo harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.119 — design contínuo: Estados (local, não publicado)
+
+- Estados harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.120 — design contínuo: Tokens-Atlas (local, não publicado)
+
+- Tokens-Atlas harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.121 — design contínuo: Rolagens-defesas (local, não publicado)
+
+- Rolagens-defesas harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.122 — design contínuo: Picker-cla (local, não publicado)
+
+- Picker-cla harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.123 — design contínuo: Rolagem-detalhes (local, não publicado)
+
+- Rolagem-detalhes harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.124 — design contínuo: Selos-especiais (local, não publicado)
+
+- Selos-especiais harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.125 — design contínuo: Impressao (local, não publicado)
+
+- Impressao harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.126 — design contínuo: Condicoes (local, não publicado)
+
+- Condicoes harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.127 — design contínuo: Descricao-editor (local, não publicado)
+
+- Descricao-editor harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.128 — design contínuo: Economia-ryos (local, não publicado)
+
+- Economia-ryos harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.129 — design contínuo: Tooltip (local, não publicado)
+
+- Tooltip harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.130 — design contínuo: Contraste (local, não publicado)
+
+- Contraste harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.131 — design contínuo: Fonte-densidade (local, não publicado)
+
+- Fonte-densidade harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.132 — design contínuo: Tema-escuro (local, não publicado)
+
+- Tema-escuro harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.133 — design contínuo: Icones (local, não publicado)
+
+- Icones harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.134 — design contínuo: Numeros-tabulares (local, não publicado)
+
+- Numeros-tabulares harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.135 — design contínuo: Nomes-longos (local, não publicado)
+
+- Nomes-longos harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.136 — design contínuo: Janela-baixa (local, não publicado)
+
+- Janela-baixa harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.137 — design contínuo: Zoom-200 (local, não publicado)
+
+- Zoom-200 harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.138 — design contínuo: Arrastar-soltar (local, não publicado)
+
+- Arrastar-soltar harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.139 — design contínuo: Teclado-foco (local, não publicado)
+
+- Teclado-foco harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.140 — design contínuo: Busca-filtros (local, não publicado)
+
+- Busca-filtros harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.141 — design contínuo: Tabelas (local, não publicado)
+
+- Tabelas harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.142 — design contínuo: Listas-detalhes (local, não publicado)
+
+- Listas-detalhes harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.143 — design contínuo: Auditoria-suite (local, não publicado)
+
+- Auditoria-suite harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.144 — design contínuo: Montagem-final (local, não publicado)
+
+- Montagem-final harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.145 — design contínuo: Recursos-barras (local, não publicado)
+
+- Recursos-barras harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.146 — design contínuo: Exp-evoluir (local, não publicado)
+
+- Exp-evoluir harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.147 — design contínuo: Conferencia-criacao (local, não publicado)
+
+- Conferencia-criacao harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.148 — design contínuo: Pdm-ajustes (local, não publicado)
+
+- Pdm-ajustes harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.149 — design contínuo: Bijuu-jinchuuriki (local, não publicado)
+
+- Bijuu-jinchuuriki harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.150 — design contínuo: Samurai (local, não publicado)
+
+- Samurai harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.151 — design contínuo: Armas-de-fogo (local, não publicado)
+
+- Armas-de-fogo harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.152 — design contínuo: Nevoa-ferramentas (local, não publicado)
+
+- Nevoa-ferramentas harmonizado com o Atlas aprovado: papel quadriculado,
+  tinta, lacre, sombra dura, cantos retos, gap de 6px, foco
+  visível, reduced-motion e forced-colors. Só design;
+  funcionamento e cliques estáveis intactos.
+
+## v3.77.153 — design contínuo: HUD-kuchiyose-kugutsu (local, não publicado)
+
+- HUD-kuchiyose-kugutsu harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.154 — design contínuo: HUD-ataques (local, não publicado)
+
+- HUD-ataques harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.155 — design contínuo: HUD-manobras (local, não publicado)
+
+- HUD-manobras harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.156 — design contínuo: HUD-poderes (local, não publicado)
+
+- HUD-poderes harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.157 — design contínuo: HUD-aptidoes (local, não publicado)
+
+- HUD-aptidoes harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.158 — design contínuo: HUD-equipamentos-detalhe (local, não publicado)
+
+- HUD-equipamentos-detalhe harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.159 — design contínuo: HUD-modos-detalhe (local, não publicado)
+
+- HUD-modos-detalhe harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.160 — design contínuo: Referencia-item (local, não publicado)
+
+- Referencia-item harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.161 — design contínuo: Mangekyou (local, não publicado)
+
+- Mangekyou harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.162 — design contínuo: Efeito-restrito (local, não publicado)
+
+- Efeito-restrito harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.163 — design contínuo: Arma-fogo-ficha (local, não publicado)
+
+- Arma-fogo-ficha harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.164 — design contínuo: Dispositivo-kugutsu (local, não publicado)
+
+- Dispositivo-kugutsu harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.165 — design contínuo: Hijutsu-ficha (local, não publicado)
+
+- Hijutsu-ficha harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.166 — design contínuo: Jutsu-basico (local, não publicado)
+
+- Jutsu-basico harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.167 — design contínuo: Armadura-ficha (local, não publicado)
+
+- Armadura-ficha harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.168 — design contínuo: Municao-ficha (local, não publicado)
+
+- Municao-ficha harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.169 — design contínuo: Aptidao-modo (local, não publicado)
+
+- Aptidao-modo harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.170 — design contínuo: Aptidao-pre-requisitos (local, não publicado)
+
+- Aptidao-pre-requisitos harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.171 — design contínuo: Poder-editar (local, não publicado)
+
+- Poder-editar harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.172 — design contínuo: Item-acoes (local, não publicado)
+
+- Item-acoes harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.173 — design contínuo: Sentidos-passivos (local, não publicado)
+
+- Sentidos-passivos harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.174 — design contínuo: Marca-aptidao (local, não publicado)
+
+- Marca-aptidao harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.175 — design contínuo: Secao-alternar (local, não publicado)
+
+- Secao-alternar harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.176 — design contínuo: Interruptor-imagem (local, não publicado)
+
+- Interruptor-imagem harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.177 — design contínuo: Modo-jogar-editar (local, não publicado)
+
+- Modo-jogar-editar harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.178 — design contínuo: Campo-leitura (local, não publicado)
+
+- Campo-leitura harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.179 — design contínuo: Linha-pontos (local, não publicado)
+
+- Linha-pontos harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.180 — design contínuo: Auditoria-final-2 (local, não publicado)
+
+- Auditoria-final-2 harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.181 — design contínuo: Cabecalho-ficha-fino (local, não publicado)
+
+- Cabecalho-ficha-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.182 — design contínuo: Retrato-ficha-fino (local, não publicado)
+
+- Retrato-ficha-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.183 — design contínuo: Abas-ficha-fino (local, não publicado)
+
+- Abas-ficha-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.184 — design contínuo: Principal-grade-fino (local, não publicado)
+
+- Principal-grade-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.185 — design contínuo: Atributos-fino (local, não publicado)
+
+- Atributos-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.186 — design contínuo: Pericias-fino (local, não publicado)
+
+- Pericias-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.187 — design contínuo: Sociais-fino (local, não publicado)
+
+- Sociais-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.188 — design contínuo: Combate-fino (local, não publicado)
+
+- Combate-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.189 — design contínuo: Poderes-fino (local, não publicado)
+
+- Poderes-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.190 — design contínuo: Aptidoes-fino (local, não publicado)
+
+- Aptidoes-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.191 — design contínuo: Equipamentos-fino (local, não publicado)
+
+- Equipamentos-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.192 — design contínuo: Dialogos-fino (local, não publicado)
+
+- Dialogos-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.193 — design contínuo: Chat-fino (local, não publicado)
+
+- Chat-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.194 — design contínuo: Compendio-fino (local, não publicado)
+
+- Compendio-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.195 — design contínuo: HUD-cartas-fino (local, não publicado)
+
+- HUD-cartas-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.196 — design contínuo: Fichario-fino (local, não publicado)
+
+- Fichario-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.197 — design contínuo: Personagem-fino (local, não publicado)
+
+- Personagem-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.198 — design contínuo: Padrao-fino (local, não publicado)
+
+- Padrao-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.199 — design contínuo: Movimento-fino (local, não publicado)
+
+- Movimento-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.200 — design contínuo: Parcial-fino (local, não publicado)
+
+- Parcial-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.201 — design contínuo: Completa-fino (local, não publicado)
+
+- Completa-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.202 — design contínuo: Equipamentos-HUD-fino (local, não publicado)
+
+- Equipamentos-HUD-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.203 — design contínuo: Modos-fino (local, não publicado)
+
+- Modos-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.204 — design contínuo: Auditoria-final-3 (local, não publicado)
+
+- Auditoria-final-3 harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.205 — design contínuo: Tipografia-Atlas (local, não publicado)
+
+- Tipografia-Atlas harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.206 — design contínuo: Botoes-fino (local, não publicado)
+
+- Botoes-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.207 — design contínuo: Campos-fino (local, não publicado)
+
+- Campos-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.208 — design contínuo: Selos-fino (local, não publicado)
+
+- Selos-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.209 — design contínuo: Hover-fino (local, não publicado)
+
+- Hover-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.210 — design contínuo: Pressionado-fino (local, não publicado)
+
+- Pressionado-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.211 — design contínuo: Desabilitado-fino (local, não publicado)
+
+- Desabilitado-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.212 — design contínuo: Aviso-fino (local, não publicado)
+
+- Aviso-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.213 — design contínuo: Vazio-fino (local, não publicado)
+
+- Vazio-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.214 — design contínuo: Placeholder-fino (local, não publicado)
+
+- Placeholder-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.215 — design contínuo: Selecao-fino (local, não publicado)
+
+- Selecao-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.216 — design contínuo: Scroll-fino (local, não publicado)
+
+- Scroll-fino harmonizado com o Atlas aprovado. Só design; funcionamento intacto.
+
+## v3.77.217 — combate da Principal como informação (local, não publicado)
+
+CC/CD/ESQ/LM/Dureza/Iniciativa/Deslocamento deixam de ser placas
+escuras com cara de botão: faixa única de registro Atlas, plana,
+dividida por réguas tracejadas, sem sombra/hover/cursor de clique.
+Rótulo sobre o valor — "Iniciativa" inteira, sem quebrar. Só o
+campo manual da Dureza (e EXP/Evoluir) continua editável/clicável.
+Grade de 7 colunas, 4 no estreito e 3 no muito estreito
+(container query), gap uniforme de 6px, sem corte.
+
+## v3.77.218 — armas: Equipamentos estável (local, não publicado)
+
+Ordem do inventário não muda ao equipar (clique não pula);
+equipada marcada por lacre em vaga reservada, fundo de cor
+única; gap de 6px na grade real; verbo visível
+(Equipar/Desequipar/Usar/Abrir); arma com quantidade 0
+desabilitada com motivo; categoria como informação no item.
+
+## v3.77.219 — armas: Padrão Ataque (local, não publicado)
+
+Ataque por arma mostra lacre Equipada em vaga reservada e
+dano base (CC/CD) como informação, estoque de projéteis no
+CD; arma sem CC/CD aparece em Equipamentos como informação
+com Abrir, sem sumir; utilitário vetado pela Investida nasce
+desabilitado com o motivo, como na parte Ferramentas.
+
+## v3.77.220 — armas: Shuang Gou em par (local, não publicado)
+
+Segunda Shuang Gou com Ambidestria não desequipa a primeira
+(ambidestria só com outra igual, GAS p. 67) e o par causa
+dano de arma 3, não 1+1 — fonte única `danoArmaPar()` no
+Golpear e no Trespassar. Equipar uma 3ª Leve troca uma do
+par em vez de desequipar as duas.
+
+## v3.77.221 — armas: Acuidade com gate (local, não publicado)
+
+Acuidade só troca Força por Destreza onde o livro permite
+(desarmado, toque, Leve, Arremesso em CC, Shuang Gou GAS
+p. 67) — katana/pesada/mediana voltam a usar Força.
+Categoria da arma na manobra especial e no Bloqueio vem da
+categoria efetiva (id/tabela), não do texto cru do item.
+
+## v3.77.222 — armas: ficha como informação (local, não publicado)
+
+Linha de Equipamentos e números da ficha da arma planos,
+sem cara de botão (só −/+ e Equipar clicam); selo comum
+claro e manobra sem penalidade vermelha; lacre Equipada na
+lista; botão Equipar/Equipada com largura estável.
+
+## v3.77.223 — armas: munição de disparo (local, não publicado)
+
+Arco gasta 1 flecha e besta 1 virote por ataque CD, baixa
+silenciosa e veto sem estoque (LB p. 128: disparo necessita
+munição). Desarme à Distância e Flechada no Joelho passam os
+dados da arma (estoque, Usar Arma, crítico). Mira Apurada só
+é consumida depois de conferir o estoque no HUD.
+
+## v3.77.224 — armas: modos no contexto (local, não publicado)
+
+Rasteira só no Derrubar, Soco em Gancho e Ataque Progressivo
+só com Ataque Múltiplo, Chute Giratório só desarmado, Voadora
+só na Investida desarmada; fora do contexto o modo fica
+armado. Ataque Atordoante zera o dano e anota Vigor Dif
+7+Força. Giratório/Progressivo anotam o efeito completo.
+
+## v3.77.225 — armas: card e dureza (local, não publicado)
+
+Crítico de margem 14 mostra "Grau 3 = 4 (crítico)" na conta.
+Ataque direto com vítima mirada desconta a dureza de corpo
+antes do grau, como o fluxo (LB p. 274–275).
+
+## v3.77.226 — armas: Bloqueio direto (local, não publicado)
+
+Botão Bloqueio do HUD valida como o fluxo: desarmado e
+indefeso não bloqueiam; condições e Bloqueio Ambidestro
+entram no teste (LB p. 255–256).
+
+## v3.77.227 — armas: Técnica Eficiente (local, não publicado)
+
+Desfazer o dano antes não prende mais a re-rolagem do grau.
+Aplicar confere o fechamento da trava; desfazer confere o
+claim no início (idempotência).
+
+## v3.77.228 — armas: acesso e Usar Arma (local, não publicado)
+
+Subaba vazia de Equipamentos/Modos focável por teclado
+(aria-disabled com motivo, sem disabled). Bloqueio com arma
+marcial sem Usar Arma sofre −3 (LB p. 263).
+
+## v3.77.229 — compêndio: pastas e rótulos (local, não publicado)
+
+Ordem manual (`sorting:"m"`) preserva LIVROS > livro >
+categoria na ordem curada; categorias na mesma sequência em
+todo livro. Rótulos dizem categoria e livro, sem página na
+interface. Compêndio v1.8.11 local.
+
+## v3.77.230 — compêndio: picker por livro (local, não publicado)
+
+Filtro de livro do picker usa mapa explícito por pack (Guia
+Avançado e Vol. 2 não caem mais no Livro Básico), lista
+ordenada por nome, categoria legível e ícone na linha.
+
+## v3.77.231 — compêndio: ordem interna (local, não publicado)
+
+Dentro do pack: container (hijutsu/poder) primeiro, depois
+aptidões/equipamentos, alfabético em cada grupo. "Rinnegan
+(Aptidão)" distingue do container na busca. 469 entradas.
+
+## v3.77.232 — compêndio: ícones (local, não publicado)
+
+Os 38 itens com ícone genérico do núcleo (aura) usam o ícone
+de clã (containers) ou de aptidões (talentos) do sistema.
+
+## v3.77.233 — compêndio: design picker (local, não publicado)
+
+Linhas do picker com ícone, gap 6px, alvo estável, foco na
+linha inteira e selecionado em lacre.
+
+## v3.77.234 — compêndio: acabamento (local, não publicado)
+
+Ícone do Rasengan aponta para o módulo, contador do picker
+com classe e altura estável, selecionado mantém lacre no hover.
+
+## v3.77.235 — compêndio: pasta por hijutsu (local, não publicado)
+
+Dentro dos packs Hijutsus de cada livro, uma pasta por
+hijutsu/clã em ordem de nome, container primeiro e aptidões/
+poderes restritos daquele hijutsu/clã dentro, sem duplicar
+item nem container entre livros (Senjutsu do Guia e Izanagi/
+Izanami do Vol. 2 ganham pasta só com os itens daquele livro;
+Saika Ikki e aptidões Kugutsu idem). 69 pastas, 214 itens
+guardados, 469 entradas no total. Compêndio v1.8.12 local,
+LevelDB recompilado e conferido.
+
+## v3.77.236–241 — Aptidões refinadas (local, não publicado)
+
+Manobra direta repassa contexto (Rasteira/Voadora disparam sem
+alvo mirado); Combate Defensivo não combina com Rasteira/
+Investida (LB p. 58–60); modos só consomem no contexto do livro
+e posturas de defesa não caem na primeira Esquiva; HUD com
+identidade/custo, passiva sem botão, fora-do-HUD sem botão,
+chips só passivas visíveis em Parcial/Completa; ficha com selo
+de ação (Rashoumon/Mira Movimento, Diligente Nv2 passiva),
+restrita adquirida com origem; design Atlas informação plana
+× botão, gap 6px, Ativar largura estável; compêndio
+aptidoes-combate em 5 pastas por categoria (124 itens),
+Senjutsu Nv2/Nv3 com nível certo. Compêndio v1.8.13 local,
+469 entradas + 74 pastas LevelDB.
+
+## v3.77.242–247 — Poderes refinados (local, não publicado)
+
+Escolha por nível: ficha do item usa as escolhas gravadas,
+slot desconhecido/acima do slot/evolução inválida vira
+pendência visível sem vazar id, duplicado primeiro vence.
+Defesa de aliado Barreira/Repelir usa nível do poder dono
+com piso do efeito, gate de selos e dureza da fonte única
+`durezaEfeitoComum` (Prisão de Água metade LB p. 112,
+Barreira Nv 9 +2 LB p. 97–98, Nuvem Nv 10 +3 LB p. 97),
+também no uso direto. Canhão restrito: Shift+clique abre
+diálogo com sem-custo (LB p. 95) e tile segue a caixa Nv.
+HUD: efeito restrito acima do nível/sem Chakra nasce
+desabilitado com motivo; Monstro de Água é modo, não Rolar
+genérico. Drop de hijutsu/clã avisa pela mesma fonte da
+ficha (`validarTiposHijutsu`: Hachimon/Senjutsu acompanham,
+Hibon+Tensai permitido, terceiro avisa, LB p. 29). Design
+Atlas: ficha Poderes informação plana, chip passiva plano
+em todas as cartas, gap 6px. Dúvidas registradas sem
+inventar: Senjutsu container LB × linha GAS (PP em dobro
+se arrastar os dois), containers poderRestrito sem efeitos
+no catálogo (Bijuu/Kuchiyose/Kugutsu/Sarutobi), naoConsta
+0 PP silencioso, Canhão sem-custo bônus metade × exclusão,
+desfazer custo de card de poder.
+
+## v3.77.248 — Efeitos: HUD pelo descritor (local, não publicado)
+
+`apresentacaoEfeito` (automacao.mjs) é a fonte única HUD/ficha:
+descritor `tipoSuperficie` manda, botão só p/ ação executável,
+reação/defesa/modo/passiva/controle viram chip plano com rótulo
+real (Tendō/Ura = Reação, Byakugan/Yamata = Modo, Barreira comum
+= Defesa visível). Linha-pai não esconde chip quando botões somem
+no filtro. Clã sem container ganha o mesmo tile do container
+(nível usado no teto do efeito, custo, semChakra/desabilitado,
+passiva como chip). Chip com `data-hud-tipo` real, focável e
+sr-only; title duplicado do botão desabilitado removido (motivo
+em title único + data-motivo).
+
+## v3.77.249 — Efeitos: ficha Poderes (local, não publicado)
+
+Ficha consome `apresentacaoEfeito`: passiva/modo/defesa/reação
+viram chip plano, sem Rolar morto; custo exibido é o preview do
+HUD (nível do grupo / restrito), não `custoChakra` bruto do item.
+Efeitos restritos possuídos de clã/hijutsu (container e clã sem
+container) listados na aba Poderes com a mesma visibilidade do
+HUD e uso pelo mesmo executor; acima do nível desabilita com
+motivo visível.
+
+## v3.77.250 — Efeitos: design + dureza do preview (local, não publicado)
+
+Linha de efeito-informação plana (sem placa de botão), chip plano
+na ficha com foco visível, Nv não duplica em linha chip, sublinha
+PK na mesma grade do pai (espaçador do emblema). Preview de uso
+usa `durezaEfeitoComum` (Prisão metade LB p. 112, Barreira Nv 9
++2 LB p. 97–98, Nuvem Nv 10 +3 LB p. 97), não `durezaPoderComum`.
+
+## v3.77.251 — Efeitos: defesa aliada + snapshot (local, não publicado)
+
+Barreira/Repelir de aliado exige efeito escolhido/aprendido no
+poder dono (mesmo gate do uso direto), não só item materializado.
+Com efeito do catálogo presente, catálogo manda em selos,
+habilidadeTeste e dano (danoBaseTipo do snapshot só vale p/ item
+manual), no executor, HUD e Anular Técnica.
+
+## v3.77.252 — Efeitos: confronto/Dif/custo/nível (local, não publicado)
+
+Confronto não suprime a dureza e usa `durezaEfeitoComum` (metade
+só em desvantagem, LB p. 90). Com teste de acerto, Dif de
+resistência e aviso de custo variável (débito 0) aparecem na nota;
+sem teste, dano base/fixo aparece (Colisão de Ondas, Nuvem fixo
+Nv 10 dobrado LB p. 97). Chakra no Mesu preview = executor
+(2×nível, LB p. 120–121). Combo rejeita não-elemental, custo
+variável vira total null com aviso e diferença de precisão usa
+módulo. `nivelUsadoValido` comprado 0 não vira 10; helpers de
+dano/custo/Dif/dureza clampam nível negativo/fracionário;
+`efeitosAprendidosPoder` tier 0 exige nível do efeito ≤ slot
+(pendência visível no estado de escolha).
+
+## v3.77.253 — Efeitos: identidade/desfazer/AE (local, não publicado)
+
+Identidade por uuid (`mesmoAtorIdentidade`): irmão sintético não
+é o mesmo ator em defesa aliada/adjacência/`_tokenNaCena` (uuid
+exato; fallback por id só com candidato único). Desfazer uso/dano
+relê atual/max após o claim e aplica o delta sobre o valor
+corrente, sem apagar intermediário. Aplicar efeito de poder
+serializa por alvo+efeito+origem e relê o AE dentro da fila —
+dois cartões não duplicam o Active Effect.
+
+Dúvidas registradas sem inventar (Efeitos): gate de tier/
+benefício (LB p. 94) não mudou; duração Zui Quan/Falange,
+Colisão/Nuvem como defesa e Defender com Técnica manual seguem
+para confirmar com a mesa.
+
+## v3.77.254 — Aptidões: benefícios comuns, pré-requisitos (local, não publicado)
+
+Gratuidade GAS que não consta não concede mais gratuita (21).
+Pré-requisitos das 55 completas estruturados (atributo/perícia/
+poder/aptidão/OU/manual), inclusive Nível 2; checagem de poder
+por nível no contexto permanente, aviso sem bloquear.
+
+## v3.77.255 — Aptidões restritas: posse por talento (local, não publicado)
+
+Sharingan Nv1 (`sharinganNv1`) ativa o modo; Instinto de Batalha
+via Buki Senmon conta no teto de penalidade; Armadura Óssea,
+Predador Aquático e Rinnegan valem por talento ou sinal legado.
+
+## v3.77.256 — Aptidões: elemento natural, proficiência, Acuidade (local)
+
+Elemento Natural Suiton +2 / Terra +1 no dano base (preview HUD/
+ficha/diálogo = executor). Proficiências Usar Arma Arsenal,
+Lâmina da Lua, Mestre dos Leques e Demônio do Vento sem −3.
+Acuidade Perfeita/Lâmina da Lua concedem Acuidade.
+
+## v3.77.257 — Aptidões: concessões e Kujaku (local, não publicado)
+
+Arte de Combate concede Perito: Arte; Possessão da Serpente
+Branca piso 4 compartimentos; Kujaku Cura/Saimin/Sacrifício
+debitam Pontos de Saúde com devolução em falha; Anatomia Zetsu
+imune a Sangrando.
+
+## v3.77.258 — Armadura de Raios modo (local, não publicado)
+
+Modo Armadura de Raios Nv1-3: cobra 4/6/8 chakra, dureza de
+corpo 1/2/3 (maior vence), deslocamento +5/+10/+15 m,
+acelerado, nota de +1/+2 dano Nintaijutsu no card. Defesa
+Ativa continua fluxo de defesa próprio.
+
+## v3.77.259 — Concessões fixas (local, não publicado)
+
+Posse efetiva sem item duplicado nem PP: Vontade do Fogo e
+Armadura Óssea concedem Duro de Matar; Rakanken concede Punho
+de Ferro; Manipulação Física concede Corpo Esguio.
+
+## v3.77.260 — Diligente e Nv2 manobras (local, não publicado)
+
+Pré-requisito Iniciativa 21 do Diligente Nv2 sem contar o +3
+do próprio Diligente; Desarme à Distância/Flechada no Joelho
+Nv2 estruturados (dano −1 grau; Flechada crítico lento).
+
+## v3.77.261 — Manobras propostas (local, não publicado)
+
+Golpe Caratê ignora 2 de dureza no fluxo; Derrubar Agressivo,
+Voadora, Chute Duplo, Rasteira, Soco em Gancho, Arremessar,
+Desarme à Distância e Flechada com nota concreta de Dif/bônus
+no card em vez de nota genérica.
+
+## v3.77.262 — Restritas ativas (local, não publicado)
+
+Ningendo, Kongou Fuusa, Olho de Aranha, Arsenal Completo,
+Cristalização e Cristal Guiado deixam de ser passiva: ação
+executável com custo fechado debitado e card; consequência
+narrativa/estado no alvo continua da mesa. Categoria de ação
+não consta no catálogo — registrada, não chutada.
+
+## v3.77.263 — Bônus elementais (local, não publicado)
+
+Tubos de Ar +2 dano Fuuton no preview/executor; Elemento
+Natural Fuuton ignora 2 de dureza quando o preparo é Fuuton.
+Peso do Ouro/Marca de Ferro seguem estado no alvo (difícil).
+
+## v3.77.264 — Agarre (local, não publicado)
+
+Agarrar volta ao HUD (Padrão › Manobras), revogando a decisão de
+2026-12-17 por ordem de Ricardo. Acerto aplica o par ligado
+Agarrador↔Agarrado (id próprio por agarre; vários coexistem e
+soltar remove só aquele par). Agarrador vê Soltar Agarre no lugar
+de Agarrar; agarrado vê Se Soltar, que abre a vista de modos na
+própria carta Padrão (CC resistido, Força resistida ou Escapar
+contra Dif 4+CC ou 7+Força escolhida pelo agarrador). Aliado
+agarrado mirado e perto libera Soltar Aliado (mesmos testes de
+Agarrar contra o agarrador). Ataque de alvo único que falha
+contra agarrado rola 1 dado: 4 ou menos atinge o agarrador com o
+mesmo teste, com direito a ação defensiva (LB p. 267–268).
+
+## v3.77.265 — Decisões de Ricardo (local, não publicado)
+
+Soltar Aliado só separa (sem transferir o agarre). Canhão sem
+custo soma os bônus e depois divide pela metade (LB p. 95),
+comum e restrito, preview = executor. Roubar e Desarme Agressivo
+valem por posse, sem declarar modo. Com Ataque Múltiplo ativo,
+cada aptidão coexistente mostra no HUD em qual golpe vale
+(1º/2º/3º conforme a quantidade); Poderoso e Soco em Gancho
+aplicam bônus/precisão no golpe escolhido. Aliado pode defender
+alvo indefeso (Barreira/Repelir/Ajudar Aliado). Lançar Projétil
+com as duas mãos dobra dano de arma e consumo de projéteis.
+Recarga conferida nos livros: arco não consome ação; besta leve
+ação de movimento, pesada ação padrão (LB p. 130; GAS p. 59–60),
+Saque Rápido reduz. Kurohigi é evolução sequencial: Nv 4 exige
+o Nv 3 cumprido. Arma de par em item único (Sai/Tonfa) sem
+Ambidestria usa só uma; com Ambidestria soma as duas (Shuang
+Gou segue 1 uma / 3 em par, GAS p. 67).
+
+
+## v3.77.266 — Seletor de golpe só com Ataque Múltiplo ativo (local, não publicado)
+
+O seletor 1º/2º/3º golpe das aptidões coexistentes só aparece
+quando o modo Ataque Múltiplo está ativo; com ele inativo,
+nenhuma aptidão mostra a decisão de golpe. Teste de regressão
+inativo × ativo em `test-v377266-seletor-golpe-multiplo.mjs`.
+
+
+## v3.77.267 — Hakken só ativar custa (local, não publicado)
+
+Decisão de Ricardo: ativar o Hakken custa 2 de chakra;
+desativar é grátis. O executor já só cobrava ao ligar, mas o
+botão de sentidos mostrava "2 chakra" também ligado e a
+descrição sugeria custo nos dois sentidos — fonte única
+(`sensores.mjs`) agora zera o custo exibido com o sentido
+ligado e a descrição diz só ativar custa (LB p. 164–165).
+Teste `test-v377267-hakken-custo.mjs`.
+
+## v3.77.270 — Densidade da Principal 24px (local, não publicado)
+
+Decisão de Ricardo: densidade da ficha Principal em 24px; ele
+avisa se quiser aumentar. Linhas de habilidade/perícia/social,
+botões, campos numéricos e linhas da tabela de atributos no
+mesmo passo de 24px (antes botões/campos de 18–20px e atributos
+de 26px), mantendo o alvo mínimo de 24px. Teste
+`test-v377270-principal-24px.mjs`.

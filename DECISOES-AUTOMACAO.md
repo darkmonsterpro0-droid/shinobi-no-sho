@@ -102,12 +102,7 @@ publicadas:
   Ativação manual fica no Token HUD / Status Effects `sns-*`. Aplicação
   automática por mecânica, duração, contador, expiração e remoção
   automática continuam no sistema.
-- **Agarrar fora da automação.** Agarrar, manter, escapar, acerto no
-  agarrador e Imobilizar automatizado ficam com a mesa: sem botão,
-  select, fluxo ou automação alcançável em HUD, ficha, chat ou macro. A regra do livro continua valendo na mesa; a
-  condição Agarrado continua no catálogo/token e Agarrar Agressivo /
-  Imobilização continuam no catálogo/compêndio, fora do HUD. Chamada
-  legada é recusada antes de rolar/gastar/aplicar condição.
+- **Agarrar automatizado (Ricardo, 2026-12-22, revoga 2026-12-17).** Par Agarrador↔Agarrado ligado por id, Soltar/Se Soltar/Soltar Aliado na Padrão › Manobras, Escapar com Dif escolhida pelo agarrador e risco de 50% no agarrador (LB p. 267–268). Agarrar Agressivo (dano opcional) e Imobilização seguem assistidos/mesa.
 - **Formatação do HUD.** Subabas equivalentes usam um componente só;
   Modos/Equipamentos em largura inteira; escala fechada, números
   tabulares, foco em dois tons, hover sem deslocar e container nomeado.
