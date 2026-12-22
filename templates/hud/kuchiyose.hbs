@@ -17,19 +17,13 @@
 <section class="hud-kuchiyose" aria-label="{{localize "SHINOBI.Hud.Kuchiyose"}}">
   <h2>{{localize "SHINOBI.Hud.Kuchiyose"}}</h2>
   {{!-- v2.28.0 — cabeçalho denso virou linha de resumo compacta (padrão .hud-tamanho), sem tirar informação. --}}
-  <p class="hud-tamanho">{{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyose.custo}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{kuchiyose.usosRestantes}}/{{kuchiyose.usosMax}} (LB p. 224)</p>
+  <p class="hud-tamanho">{{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyose.custo}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{kuchiyose.usosRestantes}}/{{kuchiyose.usosMax}}</p>
   <div class="item">
-    <label>{{localize "SHINOBI.Kuchiyose.Especie"}}
-      <select data-kuchiyose-especie aria-label="{{localize "SHINOBI.Kuchiyose.Especie"}}">
-        <option value="">{{localize "SHINOBI.Kuchiyose.EscolhaEspecie"}}</option>
-        {{#each kuchiyose.especies as |esp|}}
-        <option value="{{esp.id}}" {{#if (eq esp.id ../kuchiyose.especieId)}}selected{{/if}}>{{esp.nome}} — NC {{localize "SHINOBI.Kuchiyose.Maximo"}} {{esp.ncMaximo}} ({{esp.fonte}})</option>
-        {{/each}}
-      </select>
-    </label>
-    <label>{{localize "SHINOBI.Kuchiyose.Quantidade"}}
-      <input data-kuchiyose-quantidade type="number" inputmode="numeric" min="1" max="8" step="1" value="{{kuchiyose.quantidade}}" aria-label="{{localize "SHINOBI.Kuchiyose.Quantidade"}}" />
-    </label>
+    <p class="hud-tamanho">Selecionar fichas de invocação (ação Padrão)</p>
+    {{#each kuchiyose.fichas as |inv|}}
+    <label><input type="checkbox" data-kuchiyose-ficha value="{{inv.id}}" {{#if inv.selecionada}}checked{{/if}} /> {{inv.name}} — NC {{inv.nc}} ({{inv.especieNome}})</label>
+    {{/each}}
+    {{#unless kuchiyose.fichas.length}}<p class="hud-tamanho">Sem fichas de invocação — crie na aba Kuchiyose da ficha.</p>{{/unless}}
   </div>
   <div class="item">
     {{!-- v2.18.0 — com o modo Investida armado, Invocar é vetado (a invocação é um poder, LB p. 224; a Investida não combina com técnicas, LB p. 263–264). --}}

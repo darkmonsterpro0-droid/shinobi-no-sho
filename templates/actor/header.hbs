@@ -61,7 +61,7 @@
             <input type="hidden" name="system.identidade.cla" value="{{claSalvo}}" />
             <span class="cla-lista" id="lista-clas-{{sufixoIdFicha}}" role="listbox" aria-label="{{localize "SHINOBI.Cla"}}" hidden>
               <button type="button" class="cla-opcao" tabindex="-1" id="cla-opcao-sem-cla-{{sufixoIdFicha}}" role="option" aria-selected="{{semClaSelecionado}}" data-valor="" data-rotulo="{{localize "SHINOBI.SemCla"}}">{{localize "SHINOBI.SemCla"}}</button>
-              {{#each clasCabecalho as |c|}}<button type="button" class="cla-opcao" tabindex="-1" id="cla-opcao-{{../sufixoIdFicha}}-{{@index}}" role="option" aria-selected="{{c.selecionado}}" data-valor="{{c.nome}}" data-rotulo="{{c.nome}}">{{c.nome}}{{#if c.fonte}} ({{c.fonte}}){{/if}}</button>{{/each}}
+              {{#each clasCabecalho as |c|}}<button type="button" class="cla-opcao" tabindex="-1" id="cla-opcao-{{../sufixoIdFicha}}-{{@index}}" role="option" aria-selected="{{c.selecionado}}" data-valor="{{c.nome}}" data-rotulo="{{c.nome}}">{{c.nome}}</button>{{/each}}
               <span class="cla-vazia" role="status" hidden>Nenhum clã encontrado.</span>
             </span>
           </span>
@@ -73,7 +73,7 @@
         {{!-- v2.29.0 — Patente ninja no cabeçalho (antes na aba Identidade). Se vazia, o placeholder mostra a patente da tabela por NC. --}}
         {{!-- v3.16.0 — Patente militar é campo do mestre, separada do nível shinobi do NC (LB p. 28); sem promoção automática. --}}
         <label>{{localize "SHINOBI.Patente"}} (mestre)
-          <input name="system.identidade.patente" {{#unless isGM}}disabled data-motivo="Patente militar — só o mestre altera (LB p. 28–29)."{{/unless}} type="text" value="{{system.identidade.patente}}" list="lista-patentes-{{sufixoIdFicha}}" placeholder="Sem patente" title="Patente: {{system.identidade.patente}} (só o mestre altera — LB p. 28–29)" />
+          <input name="system.identidade.patente" {{#unless isGM}}disabled data-motivo="Patente militar — só o mestre altera."{{/unless}} type="text" value="{{system.identidade.patente}}" list="lista-patentes-{{sufixoIdFicha}}" placeholder="Sem patente" title="Patente: {{system.identidade.patente}} (só o mestre altera)" />
         </label>
         <span class="campo-leitura">Nível shinobi (NC)
           <span class="campo-valor">{{nivelShinobi}}</span>
@@ -96,7 +96,7 @@
         </label>
         <label class="campo-nc">{{localize "SHINOBI.Nivel"}} (NC)
           {{!-- v2.26.2 — só o mestre edita o NC (input desabilitado para não-mestres; o bloqueio vive em _preUpdate). Subir o NC concede os pontos da tabela de evolução (LB p. 31–32). --}}
-          <input name="system.nivel" type="number" inputmode="numeric" min="1" max="99" step="1" value="{{system.nivel}}" title="NC — só o mestre altera, no modo Editar (LB p. 31–32)" {{#if modoJogar}}disabled data-motivo="NC travado no modo Jogar — só o mestre altera, no modo Editar."{{else}}{{#unless isGM}}disabled data-motivo="NC — só o mestre altera (LB p. 31–32)."{{/unless}}{{/if}} />
+          <input name="system.nivel" type="number" inputmode="numeric" min="1" max="99" step="1" value="{{system.nivel}}" title="NC — só o mestre altera, no modo Editar" {{#if modoJogar}}disabled data-motivo="NC travado no modo Jogar — só o mestre altera, no modo Editar."{{else}}{{#unless isGM}}disabled data-motivo="NC — só o mestre altera."{{/unless}}{{/if}} />
         </label>
         {{!-- v2.29.0 — PP por NC só leitura: taxa do mundo (2 por padrão, LB p. 31; 3/4 opcional, GAS p. 88–89). --}}
         <span class="campo-leitura campo-pp">PP/NC

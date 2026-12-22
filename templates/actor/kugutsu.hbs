@@ -66,7 +66,7 @@
       </label>
     </div>
     {{#if derivadosMarionete}}
-    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.AbsorcaoMax"}}: {{derivadosMarionete.absorcaoMax}} · {{localize "SHINOBI.Kugutsu.DurezaCorpo"}}: {{derivadosMarionete.durezaCorpo}} · {{localize "SHINOBI.Kugutsu.AlcanceControle"}}: {{derivadosMarionete.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}}: {{derivadosMarionete.alcanceAtaque}} m · {{localize "SHINOBI.AlcanceCC"}}: {{derivadosMarionete.alcanceCC}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}}: {{derivadosMarionete.deslocamento}} m · {{localize "SHINOBI.Kugutsu.DanoBase"}}: {{derivadosMarionete.danoBase}} (H2 p. 85–91; LB p. 271–272)</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.AbsorcaoMax"}}: {{derivadosMarionete.absorcaoMax}} · {{localize "SHINOBI.Kugutsu.DurezaCorpo"}}: {{derivadosMarionete.durezaCorpo}} · {{localize "SHINOBI.Kugutsu.AlcanceControle"}}: {{derivadosMarionete.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}}: {{derivadosMarionete.alcanceAtaque}} m · {{localize "SHINOBI.AlcanceCC"}}: {{derivadosMarionete.alcanceCC}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}}: {{derivadosMarionete.deslocamento}} m · {{localize "SHINOBI.Kugutsu.DanoBase"}}: {{derivadosMarionete.danoBase}}</p>
     {{#if derivadosMarionete.inutilizavel}}<p class="ficha-estado"><strong>{{localize "SHINOBI.Kugutsu.Inutilizavel"}}</strong></p>{{/if}}
     {{/if}}
     <div class="lista-secao" data-secao="dispositivos">
@@ -140,7 +140,7 @@
     </label>
     {{else}}
     {{#if resumoKugutsu}}
-    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.ResumoInfo"}}: {{localize "SHINOBI.Kugutsu.AlcanceControle"}} {{resumoKugutsu.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}} {{resumoKugutsu.alcanceAtaque}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}} {{resumoKugutsu.deslocamento}} m · {{localize "SHINOBI.Kugutsu.Kurohigi"}} {{localize "SHINOBI.Nivel"}} {{resumoKugutsu.nivelKurohigi}} · {{localize "SHINOBI.Kugutsu.MaxControladas" max=resumoKugutsu.maxControladas}} · {{localize "SHINOBI.Kugutsu.MaxAgir"}} {{resumoKugutsu.maxAgir}} · {{localize "SHINOBI.Kugutsu.TamanhoMaximo"}} {{resumoKugutsu.tamanhoMaximo}} (H2 p. 85–86, 96–97)</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.ResumoInfo"}}: {{localize "SHINOBI.Kugutsu.AlcanceControle"}} {{resumoKugutsu.alcanceControle}} m · {{localize "SHINOBI.Kugutsu.AlcanceAtaque"}} {{resumoKugutsu.alcanceAtaque}} m · {{localize "SHINOBI.Kugutsu.Deslocamento"}} {{resumoKugutsu.deslocamento}} m · {{localize "SHINOBI.Kugutsu.Kurohigi"}} {{localize "SHINOBI.Nivel"}} {{resumoKugutsu.nivelKurohigi}} · {{localize "SHINOBI.Kugutsu.MaxControladas" max=resumoKugutsu.maxControladas}} · {{localize "SHINOBI.Kugutsu.MaxAgir"}} {{resumoKugutsu.maxAgir}} · {{localize "SHINOBI.Kugutsu.TamanhoMaximo"}} {{resumoKugutsu.tamanhoMaximo}}</p>
     {{/if}}
     <div class="campo-linha so-editar">
       <label>{{localize "SHINOBI.Kugutsu.NomeMarionete"}}
@@ -157,7 +157,7 @@
         <select name="kugutsuExemplo">
           <option value="">{{localize "SHINOBI.Kugutsu.SemExemplo"}}</option>
           {{#each marionetesExemplo as |ex|}}
-          <option value="{{ex.id}}" {{#if (eq ex.id ../kugutsuExemploId)}}selected{{/if}}>{{ex.nome}} ({{ex.fonte}})</option>
+          <option value="{{ex.id}}" {{#if (eq ex.id ../kugutsuExemploId)}}selected{{/if}}>{{ex.nome}}</option>
           {{/each}}
         </select>
       </label>
@@ -188,7 +188,7 @@
       <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kugutsu.AptidoesRestritas"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kugutsu.AptidoesRestritas"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{localize "SHINOBI.Kugutsu.AptidoesRestritas"}}">▾</button></div>
       <div class="lista-secao-corpo">
       <ul class="item-list">
-        {{#each aptidoesKugutsu as |a|}}<li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome">{{a.detalhe.nome}}</span><span class="item-custo">{{a.detalhe.fonte}}</span></li>{{/each}}
+        {{#each aptidoesKugutsu as |a|}}<li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kurohigi-estilo-secreto-negro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome">{{a.detalhe.nome}}</span></li>{{/each}}
       </ul>
       </div>
     </div>
@@ -212,7 +212,7 @@
       </label>
     </div>
     {{#if resumoKugutsu.receptaculo.ativa}}
-    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.VitalidadeReceptaculo"}}: {{resumoKugutsu.receptaculo.vitalidadeMax}} (2 × {{localize "SHINOBI.Kugutsu.Mecanismos"}} — H2 p. 98–100)</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kugutsu.VitalidadeReceptaculo"}}: {{resumoKugutsu.receptaculo.vitalidadeMax}} (2 × {{localize "SHINOBI.Kugutsu.Mecanismos"}})</p>
     {{#each marionetes as |m|}}
     <button type="button" data-action="ejetarReceptaculo" data-marionete-id="{{m.id}}">{{localize "SHINOBI.Kugutsu.EjetarPara"}} {{m.name}}</button>
     {{/each}}

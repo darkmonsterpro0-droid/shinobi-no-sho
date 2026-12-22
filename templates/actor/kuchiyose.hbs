@@ -21,7 +21,7 @@
           {{#if @root.especieForaLista}}<option value="{{system.kuchiyose.especie}}" selected>{{system.kuchiyose.especie}} (atual)</option>{{/if}}
           <option value="">{{localize "SHINOBI.Kuchiyose.EscolhaEspecie"}}</option>
           {{#each especiesKuchiyose as |esp|}}
-          <option value="{{esp.id}}" {{#if (eq esp.id ../system.kuchiyose.especie)}}selected{{/if}}>{{esp.nome}} ({{esp.fonte}})</option>
+          <option value="{{esp.id}}" {{#if (eq esp.id ../system.kuchiyose.especie)}}selected{{/if}}>{{esp.nome}}</option>
           {{/each}}
         </select>
       </label>
@@ -45,15 +45,21 @@
         {{localize "SHINOBI.Kuchiyose.Capanga"}}
       </label>
     </div>
-    <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.DanoCorpoACorpo"}}: {{danoCorpoACorpo}} (LB p. 227) · {{localize "SHINOBI.Kuchiyose.VitalidadeMetade"}}</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.DanoCorpoACorpo"}}: {{danoCorpoACorpo}} · {{localize "SHINOBI.Kuchiyose.VitalidadeMetade"}}</p>
     {{else}}
-    <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.PoderInfo"}}: {{kuchiyose.item.name}} — {{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyoseCusto}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{usosKuchiyoseRestantes}} (LB p. 224)</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.PoderInfo"}}: {{kuchiyose.item.name}} — {{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyoseCusto}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{usosKuchiyoseRestantes}}</p>
+    <h3>Selecionar fichas de invocação</h3>
+    <p class="ficha-estado">Kuchiyose é um poder à parte: selecione as fichas feitas no sistema e use Invocar (ação Padrão, custo {{kuchiyoseCusto}} de chakra).</p>
+    {{#each invocacoes as |inv|}}
+    <label class="lista-linha"><input type="checkbox" data-kuchiyose-ficha data-action="selecionarFichaKuchiyose" value="{{inv.id}}" {{#if inv.selecionada}}checked{{/if}} /> {{inv.name}} — NC {{inv.nc}} ({{inv.especieNome}})</label>
+    {{/each}}
+    <button type="button" data-action="invocar">Invocar selecionadas (Padrão)</button>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kuchiyose.Especie"}}
         <select name="kuchiyoseEspecie">
           <option value="">{{localize "SHINOBI.Kuchiyose.EscolhaEspecie"}}</option>
           {{#each especiesKuchiyose as |esp|}}
-          <option value="{{esp.id}}" {{#if (eq esp.id ../kuchiyoseEspecieId)}}selected{{/if}}>{{esp.nome}} ({{esp.fonte}})</option>
+          <option value="{{esp.id}}" {{#if (eq esp.id ../kuchiyoseEspecieId)}}selected{{/if}}>{{esp.nome}}</option>
           {{/each}}
         </select>
       </label>
@@ -81,11 +87,11 @@
     {{/if}}
     {{/if}}
     {{#if especieKuchiyoseDetalhe}}
-    <h3>{{especieKuchiyoseDetalhe.nome}} ({{especieKuchiyoseDetalhe.fonte}})</h3>
+    <h3>{{especieKuchiyoseDetalhe.nome}}</h3>
     <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.AtributosPrincipais"}}: {{#each especieKuchiyoseDetalhe.atributosNomes}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}</p>
     <p class="ficha-estado">{{localize "SHINOBI.Pericias"}}: {{#each especieKuchiyoseDetalhe.periciasNomes}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}{{#if especieKuchiyoseDetalhe.periciasExtras}} · {{localize "SHINOBI.Kuchiyose.PericiasExtras"}}: {{#each especieKuchiyoseDetalhe.periciasExtras}}{{this}}{{#unless @last}}, {{/unless}}{{/each}}{{/if}}</p>
     {{#if vooInvocacao}}
-    <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.Voo"}}: {{vooInvocacao.altura}} m ({{localize "SHINOBI.Kuchiyose.VooForaCombate"}}: {{vooInvocacao.foraCombate}} m) — LB p. 53; p. 270–271</p>
+    <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.Voo"}}: {{vooInvocacao.altura}} m ({{localize "SHINOBI.Kuchiyose.VooForaCombate"}}: {{vooInvocacao.foraCombate}} m)</p>
     {{/if}}
     {{#if especieKuchiyoseDetalhe.poderes.length}}
     <div class="lista-secao" data-secao="especie-poderes">

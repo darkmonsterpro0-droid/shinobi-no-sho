@@ -17,8 +17,8 @@
       {{#each recursosExtras as |r|}}
       <span class="recurso-extra-chip">
         <span>{{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} <strong>{{r.atual}}</strong>/{{r.max}}</span>
-        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Gastar"}} 1 {{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} (atual: {{r.atual}}/{{r.max}})">−</button>
-        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Recuperar"}} 1 {{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} (atual: {{r.atual}}/{{r.max}})">+</button>
+        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Gastar"}} 1 {{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} (atual: {{r.atual}}/{{r.max}})"{{#unless r.atual}} disabled data-motivo="Recurso já está em 0 — não dá para gastar."{{/unless}}>−</button>
+        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Recuperar"}} 1 {{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} (atual: {{r.atual}}/{{r.max}})"{{#if (gte r.atual r.max)}} disabled data-motivo="Recurso no máximo — não dá para recuperar."{{/if}}>+</button>
       </span>
       {{/each}}
     </div>
@@ -47,7 +47,7 @@
         <span>{{localize "SHINOBI.Hud.SangrandoAcumulos"}}: {{acumulosSangrando}}</span>
         <button type="button" data-action="ajustarSangrando" data-delta="1" aria-label="{{localize "SHINOBI.Hud.SangrandoMais"}} (atual: {{acumulosSangrando}})">+</button>
         <button type="button" data-action="sofrerSangramento">{{localize "SHINOBI.Hud.SangrandoTick"}}</button>
-        <button type="button" data-action="estabilizarSangramento" aria-label="Estabilizar: Vigor Dif 18 (reação); Shift = Medicina Dif 16 (padrão) — 1 nível por teste (LB p. 277–278)" title="Estabilizar: Vigor Dif 18 (reação); Shift = Medicina Dif 16 (padrão) — 1 nível por teste (LB p. 277–278)">{{localize "SHINOBI.Hud.Estabilizar"}}</button>
+        <button type="button" data-action="estabilizarSangramento" aria-label="Estabilizar: Vigor Dif 18 (reação); Shift = Medicina Dif 16 (padrão) — 1 nível por teste" title="Estabilizar: Vigor Dif 18 (reação); Shift = Medicina Dif 16 (padrão) — 1 nível por teste">{{localize "SHINOBI.Hud.Estabilizar"}}</button>
       </span>
       {{/if}}
     </div>

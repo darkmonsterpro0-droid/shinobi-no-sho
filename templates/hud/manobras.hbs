@@ -1,4 +1,4 @@
-{{!-- v2.71.0 — manobras resumidas (ditado Ricardo): Fintar propria, Anular Tecnica, manobras especiais em botoes (sequencia do sistema, arma equipada), Desarme a Distancia/Flechada e Rebater Projetil. Fora do HUD: Avaliar, Auxiliar, finta p/ aliado, Preparar, Prestar Ajuda, Evadir/Antecipar (cartao de chat), Sacar (aba Equipamentos), Misericordia, Recuar, Ataque Oportuno, Atrasar Iniciativa e Agarrar/Escapar/Imobilizar (mesa resolve). --}}
+{{!-- v2.71.0 — manobras resumidas (ditado Ricardo): Fintar propria, Anular Tecnica, manobras especiais em botoes (sequencia do sistema, arma equipada), Desarme a Distancia/Flechada e Rebater Projetil. Fora do HUD: Avaliar, Auxiliar, finta p/ aliado, Preparar, Prestar Ajuda, Evadir/Antecipar (cartao de chat), Sacar (aba Equipamentos), Misericordia, Recuar, Ataque Oportuno, Atrasar Iniciativa e Agarrar/Soltar/Se Soltar/Soltar Aliado na Padrão (LB p. 268). --}}
 <section class="hud-manobras" aria-label="{{localize "SHINOBI.Hud.Manobras"}}">
   <h2>{{localize "SHINOBI.Hud.Manobras"}}</h2>
   <h3>{{localize "SHINOBI.Hud.GrupoPadrao"}}</h3>
@@ -22,8 +22,25 @@
     <button type="button" data-action="anularTecnica" aria-label="{{localize "SHINOBI.Manobras.AnularTecnica"}}{{#if (lookup vetoManobra "anularTecnica")}} — {{lookup vetoManobra "anularTecnica"}}{{/if}}" {{#if (lookup vetoManobra "anularTecnica")}}disabled title="{{lookup vetoManobra "anularTecnica"}}" data-motivo="{{lookup vetoManobra "anularTecnica"}}"{{/if}}>{{localize "SHINOBI.Manobras.AnularTecnica"}}</button>
   </div>
   {{/if}}
+  {{#if agarre.seSoltar}}
+  <div class="item hud-se-soltar" role="group" aria-label="Se soltar do agarre">
+    <h4>Se Soltar{{#if agarre.seSoltar.parceiroNome}} — {{agarre.seSoltar.parceiroNome}}{{/if}}</h4>
+    <button type="button" data-action="seSoltarModo" data-agarre="{{agarre.seSoltar.parId}}" data-modo="cc" data-acao="padrao" data-custos-acao="padrao">CC resistido</button>
+    <button type="button" data-action="seSoltarModo" data-agarre="{{agarre.seSoltar.parId}}" data-modo="forca" data-acao="padrao" data-custos-acao="padrao">Força resistida</button>
+    <button type="button" data-action="seSoltarModo" data-agarre="{{agarre.seSoltar.parId}}" data-modo="escapar" data-acao="padrao" data-custos-acao="padrao">Escapar (perícia)</button>
+    <button type="button" data-action="seSoltarVoltar" data-acao="padrao" data-custos-acao="padrao">Voltar</button>
+  </div>
+  {{/if}}
   <h4>{{localize "SHINOBI.Manobras.Especiais"}}</h4>
   <div class="item hud-manobras-especiais">
+    {{#if agarre.comoAgarrador.length}}
+      {{#each agarre.comoAgarrador as |v|}}<button type="button" data-action="soltarAgarre" data-agarre="{{v.id}}" data-acao="padrao" data-custos-acao="padrao" aria-label="Soltar Agarre{{#if v.parceiroNome}} de {{v.parceiroNome}}{{/if}}">Soltar Agarre{{#if v.parceiroNome}} ({{v.parceiroNome}}){{/if}}</button>{{/each}}
+    {{else if agarre.comoAgarrado.length}}
+      {{#each agarre.comoAgarrado as |v|}}<button type="button" data-action="seSoltar" data-agarre="{{v.id}}" data-acao="padrao" data-custos-acao="padrao" aria-label="Se Soltar{{#if v.parceiroNome}} de {{v.parceiroNome}}{{/if}}">Se Soltar{{#if v.parceiroNome}} ({{v.parceiroNome}}){{/if}}</button>{{/each}}
+    {{else}}
+    <button type="button" data-action="manobraEspecial" data-manobra="agarrar" data-acao="padrao" data-custos-acao="padrao" aria-label="Agarrar">Agarrar</button>
+    {{/if}}
+    {{#if agarre.soltarAliado}}<button type="button" data-action="soltarAliado" data-agarre="{{agarre.soltarAliado.parId}}" data-acao="padrao" data-custos-acao="padrao" aria-label="Soltar Aliado {{agarre.soltarAliado.aliadoNome}}">Soltar Aliado ({{agarre.soltarAliado.aliadoNome}})</button>{{/if}}
     <button type="button" data-action="manobraEspecial" data-manobra="atropelar" aria-label="{{localize "SHINOBI.Manobras.Atropelar"}}{{#if (lookup vetoManobra "atropelar")}} — {{lookup vetoManobra "atropelar"}}{{/if}}" {{#if (lookup vetoManobra "atropelar")}}disabled title="{{lookup vetoManobra "atropelar"}}" data-motivo="{{lookup vetoManobra "atropelar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Atropelar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="derrubar" aria-label="{{localize "SHINOBI.Manobras.Derrubar"}}{{#if (lookup vetoManobra "derrubar")}} — {{lookup vetoManobra "derrubar"}}{{/if}}" {{#if (lookup vetoManobra "derrubar")}}disabled title="{{lookup vetoManobra "derrubar"}}" data-motivo="{{lookup vetoManobra "derrubar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Derrubar"}}</button>
     <button type="button" data-action="manobraEspecial" data-manobra="desarmar" aria-label="{{localize "SHINOBI.Manobras.Desarmar"}}{{#if (lookup vetoManobra "desarmar")}} — {{lookup vetoManobra "desarmar"}}{{/if}}" {{#if (lookup vetoManobra "desarmar")}}disabled title="{{lookup vetoManobra "desarmar"}}" data-motivo="{{lookup vetoManobra "desarmar"}}"{{/if}}>{{localize "SHINOBI.Manobras.Desarmar"}}</button>
@@ -35,7 +52,6 @@
     <button type="button" data-action="flechadaJoelho" aria-label="{{localize "SHINOBI.Manobras.FlechadaJoelho"}}{{#if (lookup vetoManobra "flechadaJoelho")}} — {{lookup vetoManobra "flechadaJoelho"}}{{/if}}" {{#if (lookup vetoManobra "flechadaJoelho")}}disabled title="{{lookup vetoManobra "flechadaJoelho"}}" data-motivo="{{lookup vetoManobra "flechadaJoelho"}}"{{/if}}>{{localize "SHINOBI.Manobras.FlechadaJoelho"}}</button>
   </div>
   {{/if}}
-  {{!-- v3.5.0 — Agarrar/Escapar/Imobilizar fora da automação (Ricardo, 2026-12-17): mesa resolve; condição Agarrado só pelo token. --}}
   {{#if temSaqueRapido}}
   <h3>{{localize "SHINOBI.Hud.GrupoParcial"}}</h3>
   <div class="item">

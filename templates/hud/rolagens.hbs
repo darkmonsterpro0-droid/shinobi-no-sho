@@ -13,7 +13,7 @@
   <details class="hud-rolagem-grupo">
     <summary>{{localize "SHINOBI.Pericias"}} ({{rolagensPericias.length}})</summary>
     <div class="hud-rolagem-grade hud-rolagem-pericias">
-      {{#each rolagensPericias as |per|}}<button type="button" data-action="rollPericia" data-pericia="{{per.id}}" data-atributo="{{per.atributo}}" aria-label="Rolar {{per.nome}} ({{per.valor}}){{#if per.treinada}} — perícia treinada{{/if}}{{#if per.bloqueada}} — perícia treinada sem ponto (LB p. 35){{/if}}" {{#if per.bloqueada}}disabled title="{{per.nome}}: perícia treinada sem ponto (LB p. 35)" data-motivo="{{per.nome}}: perícia treinada sem ponto (LB p. 35)"{{/if}}>{{per.nome}}{{#if per.treinada}} [x]{{/if}} <strong>{{per.valor}}</strong></button>{{/each}}
+      {{#each rolagensPericias as |per|}}<button type="button" data-action="rollPericia" data-pericia="{{per.id}}" data-atributo="{{per.atributo}}" aria-label="Rolar {{per.nome}} ({{per.valor}}){{#if per.treinada}} — perícia treinada{{/if}}{{#if per.bloqueada}} — perícia treinada sem ponto{{/if}}" {{#if per.bloqueada}}disabled title="{{per.nome}}: perícia treinada sem ponto" data-motivo="{{per.nome}}: perícia treinada sem ponto"{{/if}}>{{per.nome}}{{#if per.treinada}} [x]{{/if}} <strong>{{per.valor}}</strong></button>{{/each}}
     </div>
   </details>
   <details class="hud-rolagem-grupo">

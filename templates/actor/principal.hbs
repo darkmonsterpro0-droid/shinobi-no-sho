@@ -8,7 +8,7 @@
       barra vazia). --}}
     <p class="linha-pontos pontos-criacao so-editar"><span>{{localize "SHINOBI.Atributos"}}: {{#if (eq resumoCriacao.pontosRestantes.atributos 1)}}resta{{else}}{{localize "SHINOBI.Criacao.Restam"}}{{/if}} {{resumoCriacao.pontosRestantes.atributos}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.atributos}}</span><span>{{localize "SHINOBI.Pericias"}}: {{#if (eq resumoCriacao.pontosRestantes.pericias 1)}}resta{{else}}{{localize "SHINOBI.Criacao.Restam"}}{{/if}} {{resumoCriacao.pontosRestantes.pericias}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.pericias}}</span><span>{{localize "SHINOBI.Sociais"}}: {{#if (eq resumoCriacao.pontosRestantes.sociais 1)}}resta{{else}}{{localize "SHINOBI.Criacao.Restam"}}{{/if}} {{resumoCriacao.pontosRestantes.sociais}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosSociaisTotais}}</span></p>
     {{/if}}
-    {{#if eInvocacao}}<p class="linha-pontos">{{localize "SHINOBI.InvocacaoSemPontosPericia"}}{{#if invocacaoSemPontos}} NC &lt; 4: sem pontos nem aptidões (LB p. 225–226).{{/if}}</p>{{/if}}
+    {{#if eInvocacao}}<p class="linha-pontos">{{localize "SHINOBI.InvocacaoSemPontosPericia"}}{{#if invocacaoSemPontos}} NC &lt; 4: sem pontos nem aptidões.{{/if}}</p>{{/if}}
     {{!-- v3.17.0 — PdM simplificado/capanga: ajustes que constam (LB p. 280–281), só exibição. --}}
     {{#if apresentacaoPdM}}{{#if (ne apresentacaoPdM.modo "completo")}}
     <div class="pdm-ajustes" role="note"><strong>PdM {{apresentacaoPdM.modo}}{{#if apresentacaoPdM.estilo}} — {{apresentacaoPdM.estilo}}{{/if}}</strong>
@@ -149,7 +149,7 @@
           <li class="social">
             <button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="Rolar {{a.nome}}">{{a.nome}}</button>
             <span class="valor">{{a.valor}}</span>
-            <span class="ficha-estado">{{a.fonte}}</span>
+            
           </li>
           {{/each}}
         </ul>

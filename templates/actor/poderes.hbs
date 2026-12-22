@@ -31,8 +31,8 @@
           <li class="item lista-linha" data-item-id="{{jutsu.id}}">
             {{#if jutsu.img}}<img class="item-icone" src="{{jutsu.img}}" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{/if}}
             <span class="item-nome">{{jutsu.name}}</span>
-            <span class="item-custo">Nv {{jutsu.system.nivelComprado}} · {{jutsu.system.custoChakra}} {{localize "SHINOBI.Chakra"}}</span>
-            <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{jutsu.name}}">{{localize "SHINOBI.Rolar"}}</button>
+            <span class="item-custo">{{jutsu.custoTexto}}</span>
+            {{#if jutsu.rolavel}}<button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{jutsu.name}}">{{localize "SHINOBI.Rolar"}}</button>{{else}}<span class="hud-chip-info ficha-chip-info" data-hud-tipo="{{jutsu.tipoSuperficie}}" tabindex="0" role="note" title="{{jutsu.name}} — {{jutsu.rotuloChip}}">{{jutsu.rotuloChip}}<span class="sr-only">: {{jutsu.name}}</span></span>{{/if}}
             {{!-- v2.36.0 — Meteoros mirado (LB p. 108): mesma caixa do HUD. --}}
             {{#if (eq jutsu.system.efeitoId "meteoros")}}<label><input type="checkbox" data-meteoros-mirado /> {{localize "SHINOBI.MeteorosMirado"}}</label>{{/if}}
             <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{jutsu.name}}">{{localize "SHINOBI.Remover"}}</button>
@@ -53,7 +53,7 @@
           <li class="item lista-linha" data-item-id="{{jutsu.id}}">
             {{#if jutsu.img}}<img class="item-icone" src="{{jutsu.img}}" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{/if}}
             <span class="item-nome">{{jutsu.name}}</span>
-            <span class="item-custo">Rank {{jutsu.system.rank}} · {{jutsu.system.custoChakra}} {{localize "SHINOBI.Chakra"}}</span>
+            <span class="item-custo">Rank {{jutsu.system.rank}}{{#if jutsu.custoTexto}} · {{jutsu.custoTexto}}{{/if}}</span>
             <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{jutsu.name}}">{{localize "SHINOBI.Rolar"}}</button>
             <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{jutsu.name}}">{{localize "SHINOBI.Editar"}}</button>
             <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{jutsu.name}}">{{localize "SHINOBI.Remover"}}</button>
@@ -74,8 +74,8 @@
         <li class="item lista-linha" data-item-id="{{jutsu.id}}">
           {{#if jutsu.img}}<img class="item-icone" src="{{jutsu.img}}" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{/if}}
           <span class="item-nome">{{jutsu.name}}</span>
-          <span class="item-custo">Nv {{jutsu.system.nivelComprado}}</span>
-          <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{jutsu.name}}">{{localize "SHINOBI.Rolar"}}</button>
+          <span class="item-custo">{{jutsu.custoTexto}}</span>
+          {{#if jutsu.rolavel}}<button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{jutsu.name}}">{{localize "SHINOBI.Rolar"}}</button>{{else}}<span class="hud-chip-info ficha-chip-info" data-hud-tipo="{{jutsu.tipoSuperficie}}" tabindex="0" role="note" title="{{jutsu.name}} — {{jutsu.rotuloChip}}">{{jutsu.rotuloChip}}<span class="sr-only">: {{jutsu.name}}</span></span>{{/if}}
           <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{jutsu.name}}">{{localize "SHINOBI.Remover"}}</button>
         </li>
         {{/each}}
@@ -97,6 +97,25 @@
         {{/each}}
       </ul>
     </div></div>
+    {{/if}}
+
+    {{#if efeitosRestritosFicha.length}}
+    <h3 class="lista-grupo-titulo">Efeitos de Clã/Hijutsu</h3>
+    {{#each efeitosRestritosFicha as |grupo|}}
+    <div class="lista-secao" data-secao="restritos-{{grupo.origemTipo}}-{{grupo.origemId}}">
+      <div class="lista-secao-cabecalho"><h4>{{grupo.origem}}</h4></div>
+      <div class="lista-secao-corpo"><ul class="item-list">
+        {{#each grupo.efeitos as |e|}}
+        <li class="item lista-linha">
+          {{#if e.img}}<img class="item-icone" src="{{e.img}}" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{/if}}
+          <span class="item-nome">{{e.nome}}{{#if e.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}</span>
+          <span class="item-custo">{{e.acao}} · {{e.custoTexto}}</span>
+          {{#if e.rolavel}}<button type="button" data-action="usarEfeitoClaHijutsu" data-efeito-id="{{e.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{e.nome}}"{{#if e.acima}} disabled title="{{localize "SHINOBI.AcimaDoNivel"}}" data-motivo="{{localize "SHINOBI.AcimaDoNivel"}}"{{/if}}>{{localize "SHINOBI.Rolar"}}</button>{{else}}<span class="hud-chip-info ficha-chip-info" data-hud-tipo="{{e.tipoSuperficie}}" tabindex="0" role="note" title="{{e.nome}} — {{e.rotuloChip}}">{{e.rotuloChip}}<span class="sr-only">: {{e.nome}}</span></span>{{/if}}
+        </li>
+        {{/each}}
+      </ul></div>
+    </div>
+    {{/each}}
     {{/if}}
 
   </section>

@@ -19,9 +19,9 @@
   <div class="poder-nivel-bloco">
     <span class="item-rotulo">{{localize "SHINOBI.NivelPoder"}}</span>
     <div class="poder-nivel">
-      {{#if modoEditar}}<button type="button" data-action="diminuirNivelPoder" aria-label="Diminuir nível de {{nomeItem}}">−</button>{{/if}}
+      {{#if modoEditar}}<button type="button" data-action="diminuirNivelPoder" aria-label="Diminuir nível de {{nomeItem}}"{{#if (eq ficha.nivelComprado 1)}} disabled data-motivo="Nível já está no mínimo (1) — não dá para diminuir." title="Nível já está no mínimo (1)."{{/if}}>−</button>{{/if}}
       <span class="poder-nivel-valor">Nível {{ficha.nivelComprado}} de 10</span>
-      {{#if modoEditar}}<button type="button" data-action="aumentarNivelPoder" aria-label="Aumentar nível de {{nomeItem}}">+</button>{{/if}}
+      {{#if modoEditar}}<button type="button" data-action="aumentarNivelPoder" aria-label="Aumentar nível de {{nomeItem}}"{{#if (gte ficha.nivelComprado 10)}} disabled data-motivo="Nível já está no máximo (10) — não dá para aumentar." title="Nível já está no máximo (10)."{{/if}}>+</button>{{/if}}
     </div>
   </div>
   {{/if}}

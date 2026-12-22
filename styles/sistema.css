@@ -5560,14 +5560,6 @@ overflow:hidden;  text-align:left;text-transform:none;display:block}
   position:relative;z-index:4;margin:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-status-info .hud-chip-info{
   border:0;background:none;box-shadow:none;padding:0;font:inherit;color:inherit}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-oportunos{
-  display:flex;align-items:center;gap:8px}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-oportunos img{
-  width:66px;height:66px;border-radius:50%;object-fit:cover;
-  border:3px solid #a31f14;background:#14141a;margin:-8px 0}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-ado-numero{
-  border:2.5px solid #241708;border-radius:10px;padding:2px 14px;
-  background:linear-gradient(180deg,#fdf3d8,#f4e0b0);font-size:calc(28px * var(--sns-escala-fonte,1));line-height:1.15}
 /* Extras/condições reais abaixo do desenho base, mesmo material */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-recursos-extras{
   display:flex;flex-wrap:wrap;gap:7px;margin:0}
@@ -6289,13 +6281,6 @@ html[data-sns-movimento="completo"] .chat-message .sns-selo-resolucao { transiti
   min-width: 0;
 }
 
-/* v3.43.0 (Onda 34) — Oportunos da carta Personagem: focável p/
-   o aria-label ser anunciado; quebra sem cortar no estreito.
-   Fichário intacto, sem foto nova. */
-.shinobi-no-sho .hud-chip-info.hud-oportunos {
-  overflow-wrap: anywhere;
-  min-width: 0;
-}
 
 /* v3.44.0 (Onda 35) — recurso extra da carta Personagem: nome
    longo quebra sem cortar no estreito. Fichário intacto, sem
@@ -7037,9 +7022,6 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo {
   margin: -18px 0 0 -14px; padding: 18px 0 6px 14px;
 }
-/* Olho (66px) maior que a caixa de status (48px): o
-   overflow:hidden legado do chip cortava topo/base. */
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-oportunos { overflow: visible; }
 /* Diálogo estreito: nome longo quebra dentro do botão/linha. */
 .shinobi-dialogo :is(button, li) {
   max-width: 100%; white-space: normal; overflow-wrap: anywhere;
@@ -7380,7 +7362,6 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
    e chips passivos fora da vista de ação, ferramenta nome|botão; escopado só na carta
    Movimento (Personagem/Padrão aprovadas intactas), altura
    fixa e cliques estáveis intactos. */
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes .hud-chips{display:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes .hud-chip-info{display:inline-flex;align-items:center;min-height:28px;box-sizing:border-box}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes>p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 7px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes>p>button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:2px 8px;text-align:center;line-height:1.1}
@@ -7408,7 +7389,6 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-manobras h4{margin:2px 0 4px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-manobras>h3:first-of-type{display:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-manobras .item{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;align-items:center}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-aptidoes .hud-chips{display:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-aptidoes>p{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:7px;margin:0 0 7px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-manobras .item>button,
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"]) .hud-aptidoes>p>button{display:flex;align-items:center;justify-content:center;gap:8px;min-height:40px;padding:4px 8px;text-align:center;line-height:1.1;white-space:normal;overflow-wrap:anywhere}
@@ -7671,3 +7651,1261 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip{gap:var(--atlas-espaco);padding:0 3px 0 8px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip button{box-sizing:border-box;width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center;border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:1px 1px 0 rgba(36,17,9,.85);color:#241109;font-size:15px;font-weight:800;line-height:1}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip button:hover{background:#f6dd8e}
+
+/* v3.77.101 — design contínuo etapa 1: carta Padrão Atlas,
+   harmonizada com a Personagem aprovada. Só design. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"]{border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;--atlas-espaco:6px;color:#241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-carta-corpo{margin:0;padding:0;display:flex;flex-direction:column;gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-subabas{gap:var(--atlas-espaco);margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-subabas>button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-subabas>button.on,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-subabas>button[aria-selected="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-nivel-usado{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-painel-rolavel button,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-poder-efeito-linha{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]),.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-subabas>button:hover:not(.on):not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-ataques-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-manobras-especiais,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-poder-efeitos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-manobras .item{gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-vazio{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);color:#241109;letter-spacing:.04em}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] button:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] button:hover{transform:none}}
+
+/* v3.77.102 — design contínuo: carta Movimento Atlas, harmonizada
+   com a Personagem aprovada. Só design; funcionamento intacto. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"]{border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;--atlas-espaco:6px;color:#241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-carta-corpo{margin:0;padding:0;display:flex;flex-direction:column;gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-subabas{gap:var(--atlas-espaco);margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-subabas>button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-subabas>button.on,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-subabas>button[aria-selected="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-nivel-usado{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-painel-rolavel button,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-poder-efeito-linha,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-chip-info{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-painel-rolavel button[aria-pressed="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]),.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-subabas>button:hover:not(.on):not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-ataques-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras-especiais,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-poder-efeitos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras .item,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-aptidoes>p,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-equipamentos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-modos-grade{gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-custo,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-selo-equipado{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-vazio{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);color:#241109;letter-spacing:.04em}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] button:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] input:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] summary:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"]{forced-color-adjust:none}}
+
+/* v3.77.103 — design contínuo: carta Parcial Atlas, harmonizada
+   com a Personagem aprovada. Só design; funcionamento intacto. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"]{border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;--atlas-espaco:6px;color:#241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-carta-corpo{margin:0;padding:0;display:flex;flex-direction:column;gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-subabas{gap:var(--atlas-espaco);margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-subabas>button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-subabas>button.on,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-subabas>button[aria-selected="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-nivel-usado{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-painel-rolavel button,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-poder-efeito-linha,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-chip-info{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-painel-rolavel button[aria-pressed="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]),.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-subabas>button:hover:not(.on):not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-ataques-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-manobras-especiais,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-poder-efeitos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-manobras .item,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-aptidoes>p,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-equipamentos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-modos-grade{gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-custo,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-selo-equipado{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] .hud-vazio{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);color:#241109;letter-spacing:.04em}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] button:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] input:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] summary:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"] button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="parcial"]{forced-color-adjust:none}}
+
+/* v3.77.104 — design contínuo: carta Completa Atlas, harmonizada
+   com a Personagem aprovada. Só design; funcionamento intacto. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"]{border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;--atlas-espaco:6px;color:#241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-carta-corpo{margin:0;padding:0;display:flex;flex-direction:column;gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-subabas{gap:var(--atlas-espaco);margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-subabas>button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-subabas>button.on,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-subabas>button[aria-selected="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-nivel-usado{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-painel-rolavel button,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-poder-efeito-linha,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-chip-info{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-painel-rolavel button[aria-pressed="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]),.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-subabas>button:hover:not(.on):not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-ataques-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-manobras-especiais,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-poder-efeitos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-manobras .item,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-aptidoes>p,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-equipamentos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-modos-grade{gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-custo,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-selo-equipado{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] .hud-vazio{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);color:#241109;letter-spacing:.04em}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] button:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] input:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] summary:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"] button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="completa"]{forced-color-adjust:none}}
+
+/* v3.77.105 — design contínuo: carta Equipamentos Atlas, harmonizada
+   com a Personagem aprovada. Só design; funcionamento intacto. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"]{border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;--atlas-espaco:6px;color:#241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-carta-corpo{margin:0;padding:0;display:flex;flex-direction:column;gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-subabas{gap:var(--atlas-espaco);margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-subabas>button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-subabas>button.on,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-subabas>button[aria-selected="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-nivel-usado{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-painel-rolavel button,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-poder-efeito-linha,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-chip-info{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-painel-rolavel button[aria-pressed="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]),.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-subabas>button:hover:not(.on):not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-ataques-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-manobras-especiais,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-poder-efeitos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-manobras .item,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-aptidoes>p,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-equipamentos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-modos-grade{gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-custo,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-selo-equipado{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-vazio{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);color:#241109;letter-spacing:.04em}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] button:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] input:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] summary:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"]{forced-color-adjust:none}}
+
+/* v3.77.106 — design contínuo: carta Modos Atlas, harmonizada
+   com a Personagem aprovada. Só design; funcionamento intacto. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"]{border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;--atlas-espaco:6px;color:#241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-carta-corpo{margin:0;padding:0;display:flex;flex-direction:column;gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-subabas{gap:var(--atlas-espaco);margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-subabas>button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-subabas>button.on,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-subabas>button[aria-selected="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-nivel-usado{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-painel-rolavel button,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-poder-efeito-linha,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-chip-info{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-painel-rolavel button[aria-pressed="true"]{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-painel-rolavel button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]),.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-subabas>button:hover:not(.on):not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-ataques-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-manobras-especiais,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-poder-efeitos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-manobras .item,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-aptidoes>p,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-equipamentos-grade,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-modos-grade{gap:var(--atlas-espaco)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-custo,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-selo-equipado{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-vazio{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);color:#241109;letter-spacing:.04em}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] button:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] input:focus-visible,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] summary:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"]{forced-color-adjust:none}}
+
+/* v3.77.107 — design contínuo: fichário Atlas. Só design;
+   Nome +/−, alturas e cliques intactos. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas{background:linear-gradient(180deg,#3a2a16,#241109);clip-path:none;border:2px solid #241109;box-shadow:6px 6px 0 #a31f14;gap:6px;padding:8px 12px;height:auto}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas::after{content:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba{clip-path:none;border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(0,0,0,.85);color:#241109;font-weight:800;letter-spacing:.04em}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba::before{content:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba.on{background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 #000}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover:not(:disabled):not([aria-disabled="true"]){background:#f6dd8e;color:#241109;transform:translate(-1px,-1px);box-shadow:3px 3px 0 #000}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba.on:hover{background:#b52a1a;color:#fff3d6}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible{outline:3px solid #ffd98a;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba{forced-color-adjust:none}}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba{font-size:calc(13px * var(--sns-escala-fonte,1));letter-spacing:0;padding:0}
+
+/* v3.77.108 — design contínuo: ficha Principal topo Atlas. */
+.shinobi-no-sho.sheet.actor .window-content{background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.05) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(36,17,9,.05) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);color:#241109}
+.shinobi-no-sho.sheet.actor .window-content .sheet-header-wrap{border:2px solid #241109;border-radius:2px;background:rgba(253,243,216,.55);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;margin:6px}
+.shinobi-no-sho.sheet.actor .window-content .sheet-titulo{border-bottom:3px double #241109;letter-spacing:.14em;text-transform:uppercase;font-weight:800}
+.shinobi-no-sho.sheet.actor .window-content .modo-opcao{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.85);font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.shinobi-no-sho.sheet.actor .window-content .modo-opcao.ativa{background:#a31f14;color:#fff3d6}
+.shinobi-no-sho.sheet.actor .window-content .imagem-ator{border:2px solid #241109;border-radius:0;outline:2px solid #a31f14;outline-offset:-5px;background:#f4e0b0;box-shadow:2px 2px 0 rgba(36,17,9,.85)}
+.shinobi-no-sho.sheet.actor .window-content .interruptor-imagem{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109}
+.shinobi-no-sho.sheet.actor .window-content .interruptor-opcao.ativa{background:#a31f14;color:#fff3d6}
+.shinobi-no-sho.sheet.actor .window-content .charname input{color:#241109;font-family:Georgia,serif;font-weight:800;letter-spacing:.12em;text-transform:uppercase;border-bottom:2px solid #241109;border-radius:0;background:transparent}
+.shinobi-no-sho.sheet.actor .window-content .header-subtitulo{display:inline-block;background:#a31f14;color:#fff3d6;padding:1px 7px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-.6deg)}
+.shinobi-no-sho.sheet.actor .window-content .identidade{gap:6px}
+.shinobi-no-sho.sheet.actor .window-content .identidade label,.shinobi-no-sho.sheet.actor .window-content .campo-leitura{letter-spacing:.06em;text-transform:uppercase;font-size:11px;font-weight:700}
+.shinobi-no-sho.sheet.actor .window-content .identidade input,.shinobi-no-sho.sheet.actor .window-content .identidade select,.shinobi-no-sho.sheet.actor .window-content .campo-valor{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7);font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .recursos{gap:6px}
+.shinobi-no-sho.sheet.actor .window-content .recurso{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .sheet-tabs{gap:6px;margin:6px}
+.shinobi-no-sho.sheet.actor .window-content .sheet-tabs button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.shinobi-no-sho.sheet.actor .window-content .sheet-tabs button[aria-selected="true"]{background:#a31f14;color:#fff3d6}
+.shinobi-no-sho.sheet.actor .window-content button:focus-visible,.shinobi-no-sho.sheet.actor .window-content input:focus-visible,.shinobi-no-sho.sheet.actor .window-content select:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.sheet.actor .window-content *{transition:none}}
+@media (forced-colors:active){.shinobi-no-sho.sheet.actor .window-content .sheet-header-wrap{forced-color-adjust:none}}
+.shinobi-no-sho.sheet.actor .window-content .sheet-titulo{background:#241109;background-image:none;color:#fff3d6;padding:4px 8px}
+.shinobi-no-sho.sheet.actor .window-content .header-subtitulo{width:fit-content;max-width:100%}
+
+/* v3.77.109 — design contínuo: Principal corpo Atlas. */
+.shinobi-no-sho.sheet.actor .window-content .principal{margin:6px;padding:8px 12px;border:2px solid #241109;border-radius:2px;background:rgba(253,243,216,.5);box-shadow:6px 6px 0 #a31f14;color:#241109}
+.shinobi-no-sho.sheet.actor .window-content .principal-colunas{gap:6px}
+.shinobi-no-sho.sheet.actor .window-content .principal h2,.shinobi-no-sho.sheet.actor .window-content .principal h3{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;color:#241109}
+.shinobi-no-sho.sheet.actor .window-content .principal .atributos-tabela th{background:#241109;color:#fff3d6;letter-spacing:.1em;text-transform:uppercase}
+.shinobi-no-sho.sheet.actor .window-content .principal .atributos-tabela td{border-bottom:1px dashed rgba(36,17,9,.45);font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .principal .botao-rolar{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.8);color:#241109;font-weight:700}
+.shinobi-no-sho.sheet.actor .window-content .principal .botao-rolar:hover{background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .principal .pericia-total,.shinobi-no-sho.sheet.actor .window-content .principal .valor{border:1.5px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-weight:800;font-variant-numeric:tabular-nums;text-align:center}
+.shinobi-no-sho.sheet.actor .window-content .principal .mini input,.shinobi-no-sho.sheet.actor .window-content .principal input[type="number"]{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;font-variant-numeric:tabular-nums;text-align:center}
+.shinobi-no-sho.sheet.actor .window-content .principal .habilidade,.shinobi-no-sho.sheet.actor .window-content .principal .pericia,.shinobi-no-sho.sheet.actor .window-content .principal .social{gap:6px;border-bottom:1px dashed rgba(36,17,9,.4);padding-block:3px}
+.shinobi-no-sho.sheet.actor .window-content .principal .linha-pontos{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .principal button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .principal input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.sheet.actor .window-content .principal .botao-rolar:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.sheet.actor .window-content .principal{forced-color-adjust:none}}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social .valor{background:#a31f14;color:#fff3d6;border:1.5px solid #241109;border-radius:0}
+
+/* v3.77.110 — design contínuo: ficha Poderes Atlas. */
+.shinobi-no-sho.sheet.actor .window-content .poderes{margin:6px;padding:8px 12px;border:2px solid #241109;border-radius:2px;background:rgba(253,243,216,.5);box-shadow:6px 6px 0 #a31f14;color:#241109}
+.shinobi-no-sho.sheet.actor .window-content .poderes .lista-busca{gap:6px;margin-bottom:6px}
+.shinobi-no-sho.sheet.actor .window-content .poderes .lista-busca-input{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7)}
+.shinobi-no-sho.sheet.actor .window-content .poderes .lista-busca-contagem{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-weight:800;font-variant-numeric:tabular-nums;padding:1px 6px}
+.shinobi-no-sho.sheet.actor .window-content .poderes .lista-grupo-titulo{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:8px 0 6px}
+.shinobi-no-sho.sheet.actor .window-content .poderes .lista-secao{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.65);box-shadow:2px 2px 0 rgba(36,17,9,.8);margin-bottom:6px}
+.shinobi-no-sho.sheet.actor .window-content .poderes .lista-secao-cabecalho{background:#241109;color:#fff3d6;letter-spacing:.1em;text-transform:uppercase;font-weight:800;padding:4px 8px}
+.shinobi-no-sho.sheet.actor .window-content .poderes .lista-secao-corpo{padding:6px}
+.shinobi-no-sho.sheet.actor .window-content .poderes .item-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+.shinobi-no-sho.sheet.actor .window-content .poderes .lista-linha{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.8);color:#241109;gap:6px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .poderes .lista-linha:nth-child(n){background:linear-gradient(180deg,#fff8e2,#f7e7bd)}
+.shinobi-no-sho.sheet.actor .window-content .poderes .item-icone{border:1.5px solid #241109;border-radius:0;background:#fdf3d8}
+.shinobi-no-sho.sheet.actor .window-content .poderes .item-nome{font-weight:800}
+.shinobi-no-sho.sheet.actor .window-content .poderes .item-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.sheet.actor .window-content .poderes .lista-vazia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:8px 12px;text-align:center}
+.shinobi-no-sho.sheet.actor .window-content .poderes button{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.8);font-weight:700}
+.shinobi-no-sho.sheet.actor .window-content .poderes button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .poderes .quantidade-rapida button{width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center}
+.shinobi-no-sho.sheet.actor .window-content .poderes .linha-pontos,.shinobi-no-sho.sheet.actor .window-content .poderes .campo-linha{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .poderes button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .poderes input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.sheet.actor .window-content .poderes button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.sheet.actor .window-content .poderes{forced-color-adjust:none}}
+
+/* v3.77.111 — design contínuo: ficha Aptidões Atlas. */
+.shinobi-no-sho.sheet.actor .window-content .aptidoes{margin:6px;padding:8px 12px;border:2px solid #241109;border-radius:2px;background:rgba(253,243,216,.5);box-shadow:6px 6px 0 #a31f14;color:#241109}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-busca{gap:6px;margin-bottom:6px}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-busca-input{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7)}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-busca-contagem{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-weight:800;font-variant-numeric:tabular-nums;padding:1px 6px}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-grupo-titulo{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:8px 0 6px}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-secao{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.65);box-shadow:2px 2px 0 rgba(36,17,9,.8);margin-bottom:6px}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-secao-cabecalho{background:#241109;color:#fff3d6;letter-spacing:.1em;text-transform:uppercase;font-weight:800;padding:4px 8px}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-secao-corpo{padding:6px}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .item-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-linha{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.8);color:#241109;gap:6px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-linha:nth-child(n){background:linear-gradient(180deg,#fff8e2,#f7e7bd)}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .item-icone{border:1.5px solid #241109;border-radius:0;background:#fdf3d8}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .item-nome{font-weight:800}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .item-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-vazia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:8px 12px;text-align:center}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes button{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.8);font-weight:700}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .quantidade-rapida button{width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .linha-pontos,.shinobi-no-sho.sheet.actor .window-content .aptidoes .campo-linha{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .aptidoes input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.sheet.actor .window-content .aptidoes button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.sheet.actor .window-content .aptidoes{forced-color-adjust:none}}
+
+/* v3.77.112 — design contínuo: ficha Equipamentos Atlas. */
+.shinobi-no-sho.sheet.actor .window-content .equipamentos{margin:6px;padding:8px 12px;border:2px solid #241109;border-radius:2px;background:rgba(253,243,216,.5);box-shadow:6px 6px 0 #a31f14;color:#241109}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-busca{gap:6px;margin-bottom:6px}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-busca-input{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7)}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-busca-contagem{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-weight:800;font-variant-numeric:tabular-nums;padding:1px 6px}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-grupo-titulo{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:8px 0 6px}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-secao{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.65);box-shadow:2px 2px 0 rgba(36,17,9,.8);margin-bottom:6px}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-secao-cabecalho{background:#241109;color:#fff3d6;letter-spacing:.1em;text-transform:uppercase;font-weight:800;padding:4px 8px}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-secao-corpo{padding:6px}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .item-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-linha{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.8);color:#241109;gap:6px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-linha:nth-child(n){background:linear-gradient(180deg,#fff8e2,#f7e7bd)}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .item-icone{border:1.5px solid #241109;border-radius:0;background:#fdf3d8}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .item-nome{font-weight:800}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .item-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-vazia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:8px 12px;text-align:center}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos button{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.8);font-weight:700}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .quantidade-rapida button{width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .linha-pontos,.shinobi-no-sho.sheet.actor .window-content .equipamentos .campo-linha{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .equipamentos input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.sheet.actor .window-content .equipamentos button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.sheet.actor .window-content .equipamentos{forced-color-adjust:none}}
+
+/* v3.77.113 — design contínuo: diálogos Atlas. */
+.shinobi-dialogo{border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.05) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:6px 6px 0 #a31f14;color:#241109;padding:12px;font-variant-numeric:tabular-nums}
+.shinobi-dialogo h2,.shinobi-dialogo h3,.shinobi-dialogo legend{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.shinobi-dialogo fieldset{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.6);margin:6px 0;padding:8px}
+.shinobi-dialogo label{letter-spacing:.04em;font-weight:700}
+.shinobi-dialogo input,.shinobi-dialogo select,.shinobi-dialogo textarea{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7);font-variant-numeric:tabular-nums}
+.shinobi-dialogo button,.dialog .dialog-buttons button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.06em;text-transform:uppercase;min-height:32px}
+.shinobi-dialogo button:hover:not(:disabled),.dialog .dialog-buttons button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-dialogo button[data-action="confirm"],.shinobi-dialogo button.default,.dialog .dialog-buttons button.default{background:#a31f14;color:#fff3d6}
+.shinobi-dialogo .poder-efeito-vaga,.shinobi-dialogo li{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.75);box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px}
+.shinobi-dialogo button:focus-visible,.shinobi-dialogo input:focus-visible,.shinobi-dialogo select:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-dialogo button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-dialogo{forced-color-adjust:none}}
+
+/* v3.77.114 — design contínuo: cards de chat Atlas. */
+.chat-message.sns-mensagem-cartao{border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.05) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:4px 4px 0 #a31f14;color:#241109;margin:6px}
+.chat-message .sns-cartao-cabecalho{border-bottom:3px double #241109;letter-spacing:.1em;text-transform:uppercase;font-weight:800}
+.chat-message .sns-cartao-ataque{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.75);box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:6px 8px;margin:6px 0;font-variant-numeric:tabular-nums}
+.chat-message .sns-cartao-rotulo{background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px}
+.chat-message .sns-cartao-conta{border-top:1.5px dashed rgba(36,17,9,.55);font-variant-numeric:tabular-nums;font-weight:800}
+.chat-message .sns-cartao-acao{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.chat-message .sns-cartao-acao button,.chat-message [data-sns-defesa],.chat-message [data-sns-aplicar-dano],.chat-message [data-sns-desfazer-dano],.chat-message [data-sns-rerolar-grau]{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.04em;min-height:32px}
+.chat-message .sns-cartao-acao button:hover:not(:disabled),.chat-message [data-sns-defesa]:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.chat-message .sns-cartao-acao button:disabled,.chat-message [data-sns-defesa]:disabled{opacity:.55;box-shadow:none}
+.chat-message .sns-cartao-acao button:focus-visible,.chat-message [data-sns-defesa]:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.chat-message .sns-cartao-acao button:hover{transform:none}}
+@media (forced-colors:active){.chat-message.sns-mensagem-cartao{forced-color-adjust:none}}
+
+/* v3.77.115 — design contínuo: fichas de item/compêndio Atlas. */
+.shinobi-no-sho.sheet.item .window-content{background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.05) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);color:#241109;padding:6px}
+.shinobi-no-sho.sheet.item .window-content .item-cabecalho{border:2px solid #241109;border-radius:2px;background:rgba(253,243,216,.6);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;gap:6px}
+.shinobi-no-sho.sheet.item .window-content .item-icone-grande,.shinobi-no-sho.sheet.item .window-content .item-icone-botao{border:2px solid #241109;border-radius:0;outline:2px solid #a31f14;outline-offset:-5px;background:#f4e0b0}
+.shinobi-no-sho.sheet.item .window-content .item-titulo,.shinobi-no-sho.sheet.item .window-content .item-nome{color:#241109;font-family:Georgia,serif;font-weight:800;letter-spacing:.1em;text-transform:uppercase}
+.shinobi-no-sho.sheet.item .window-content .item-subtitulo{display:inline-block;width:fit-content;background:#a31f14;color:#fff3d6;padding:1px 7px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-.6deg)}
+.shinobi-no-sho.sheet.item .window-content .item-corpo,.shinobi-no-sho.sheet.item .window-content .poder-corpo,.shinobi-no-sho.sheet.item .window-content .aptidao-corpo{border:2px solid #241109;border-radius:2px;background:rgba(253,243,216,.5);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;margin-top:6px}
+.shinobi-no-sho.sheet.item .window-content h2,.shinobi-no-sho.sheet.item .window-content h3{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase}
+.shinobi-no-sho.sheet.item .window-content .item-grade,.shinobi-no-sho.sheet.item .window-content .arma-numeros,.shinobi-no-sho.sheet.item .window-content .poder-chips,.shinobi-no-sho.sheet.item .window-content .aptidao-chips{gap:6px}
+.shinobi-no-sho.sheet.item .window-content .item-campo,.shinobi-no-sho.sheet.item .window-content .arma-num,.shinobi-no-sho.sheet.item .window-content .poder-chip,.shinobi-no-sho.sheet.item .window-content .aptidao-chip{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums;padding:4px 8px}
+.shinobi-no-sho.sheet.item .window-content .arma-dano-valor,.shinobi-no-sho.sheet.item .window-content .item-valor{font-weight:800;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.item .window-content .arma-selo,.shinobi-no-sho.sheet.item .window-content .aptidao-selo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.sheet.item .window-content input,.shinobi-no-sho.sheet.item .window-content select,.shinobi-no-sho.sheet.item .window-content textarea{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7)}
+.shinobi-no-sho.sheet.item .window-content button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800}
+.shinobi-no-sho.sheet.item .window-content button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.item .window-content button:focus-visible,.shinobi-no-sho.sheet.item .window-content input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.sheet.item .window-content button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.sheet.item .window-content .item-cabecalho{forced-color-adjust:none}}
+
+/* v3.77.116 — design contínuo: ficha Kuchiyose-Kugutsu Atlas. */
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose{margin:6px;padding:8px 12px;border:2px solid #241109;border-radius:2px;background:rgba(253,243,216,.5);box-shadow:6px 6px 0 #a31f14;color:#241109}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-busca{gap:6px;margin-bottom:6px}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-busca-input{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7)}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-busca-contagem{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-weight:800;font-variant-numeric:tabular-nums;padding:1px 6px}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-grupo-titulo{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:8px 0 6px}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-secao{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.65);box-shadow:2px 2px 0 rgba(36,17,9,.8);margin-bottom:6px}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-secao-cabecalho{background:#241109;color:#fff3d6;letter-spacing:.1em;text-transform:uppercase;font-weight:800;padding:4px 8px}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-secao-corpo{padding:6px}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .item-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-linha{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.8);color:#241109;gap:6px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-linha:nth-child(n){background:linear-gradient(180deg,#fff8e2,#f7e7bd)}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .item-icone{border:1.5px solid #241109;border-radius:0;background:#fdf3d8}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .item-nome{font-weight:800}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .item-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-vazia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:8px 12px;text-align:center}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose button{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.8);font-weight:700}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .quantidade-rapida button{width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose .linha-pontos,.shinobi-no-sho.sheet.actor .window-content .kuchiyose .campo-linha{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .kuchiyose input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.sheet.actor .window-content .kuchiyose button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.sheet.actor .window-content .kuchiyose{forced-color-adjust:none}}
+/* v3.77.116 — design contínuo: ficha Kugutsu Atlas (mesma etapa). */
+.shinobi-no-sho.sheet.actor .window-content .kugutsu{margin:6px;padding:8px 12px;border:2px solid #241109;border-radius:2px;background:rgba(253,243,216,.5);box-shadow:6px 6px 0 #a31f14;color:#241109}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-busca{gap:6px;margin-bottom:6px}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-busca-input{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7)}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-busca-contagem{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-weight:800;font-variant-numeric:tabular-nums;padding:1px 6px}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-grupo-titulo{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:8px 0 6px}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-secao{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.65);box-shadow:2px 2px 0 rgba(36,17,9,.8);margin-bottom:6px}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-secao-cabecalho{background:#241109;color:#fff3d6;letter-spacing:.1em;text-transform:uppercase;font-weight:800;padding:4px 8px}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-secao-corpo{padding:6px}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .item-list{display:flex;flex-direction:column;gap:6px;margin:0;padding:0}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-linha{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.8);color:#241109;gap:6px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-linha:nth-child(n){background:linear-gradient(180deg,#fff8e2,#f7e7bd)}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .item-icone{border:1.5px solid #241109;border-radius:0;background:#fdf3d8}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .item-nome{font-weight:800}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .item-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-vazia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:8px 12px;text-align:center}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu button{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.8);font-weight:700}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .quantidade-rapida button{width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu .linha-pontos,.shinobi-no-sho.sheet.actor .window-content .kugutsu .campo-linha{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .kugutsu input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.sheet.actor .window-content .kugutsu button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.sheet.actor .window-content .kugutsu{forced-color-adjust:none}}
+
+/* v3.77.117 — design contínuo: acessibilidade global Atlas. */
+.shinobi-no-sho button:focus-visible,.shinobi-no-sho input:focus-visible,.shinobi-no-sho select:focus-visible,.shinobi-no-sho textarea:focus-visible,.shinobi-no-sho summary:focus-visible,.shinobi-dialogo button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+.shinobi-no-sho button:disabled,.shinobi-no-sho input:disabled,.shinobi-no-sho select:disabled{opacity:.58;cursor:not-allowed}
+.shinobi-no-sho [aria-pressed="true"],.shinobi-no-sho [aria-selected="true"]{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *,.shinobi-dialogo *,.chat-message.sns-mensagem-cartao *{transition:none!important;animation:none!important;scroll-behavior:auto!important}.shinobi-no-sho button:hover{transform:none!important}}
+@media (prefers-contrast:more){.shinobi-no-sho,.shinobi-dialogo{--atlas-tinta:#000;--atlas-lacre:#8c1408}.shinobi-no-sho button,.shinobi-no-sho input,.shinobi-no-sho select{border-width:2px}}
+@media (forced-colors:active){.shinobi-no-sho button,.shinobi-no-sho input,.shinobi-no-sho select,.shinobi-dialogo button{forced-color-adjust:auto;border:1px solid ButtonText}.shinobi-no-sho [aria-selected="true"],.shinobi-no-sho [aria-pressed="true"]{outline:3px solid Highlight;outline-offset:-3px}}
+.shinobi-no-sho .sr-only{position:absolute;width:1px;height:1px;margin:-1px;padding:0;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+.shinobi-no-sho :is(button,input,select){min-height:24px}
+.shinobi-no-sho .hud-subabas,.shinobi-no-sho .lista-busca{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+
+/* v3.77.118 — design contínuo: responsivo Atlas. */
+@container (max-width:640px){
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta{width:100%;padding:8px;box-shadow:4px 4px 0 #a31f14}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-abas{flex-wrap:wrap;padding:6px;gap:6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba{flex:1 1 calc(25% - 6px);min-height:40px}
+.shinobi-no-sho.sheet.actor .window-content .sheet-header-wrap,.shinobi-no-sho.sheet.actor .window-content .principal{margin:4px;padding:8px;box-shadow:4px 4px 0 #a31f14}
+.shinobi-no-sho.sheet.actor .window-content .sheet-tabs{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.shinobi-dialogo{padding:8px;box-shadow:4px 4px 0 #a31f14}
+}
+@container (max-width:440px){
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas>button{letter-spacing:0;padding-inline:14px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeitos-grade{grid-template-columns:minmax(0,1fr)}
+.shinobi-no-sho.sheet.actor .window-content .identidade{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho .hud-carta{forced-color-adjust:none;border:2px solid #241109}}
+@container (max-width:440px){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas>button{font-size:13px;padding-inline:8px;white-space:nowrap}}
+
+/* v3.77.119 — design contínuo: estados Atlas. */
+.shinobi-no-sho button{transition:transform 120ms ease,background-color 120ms ease,box-shadow 120ms ease}
+.shinobi-no-sho button:active:not(:disabled){transform:translate(1px,1px) scale(.99);box-shadow:1px 1px 0 rgba(36,17,9,.85)}
+.shinobi-no-sho button:disabled{opacity:.55;box-shadow:none;cursor:not-allowed}
+.shinobi-no-sho .aviso{border:1.5px solid #241109;border-left:6px solid #a31f14;border-radius:0;background:#fdf3d8;color:#241109;padding:6px 8px;margin:6px 0}
+.shinobi-no-sho .lista-vazia,.shinobi-no-sho .hud-vazio{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);color:#241109;padding:8px 12px;text-align:center}
+.shinobi-no-sho input::placeholder{color:rgba(36,17,9,.62)}
+.shinobi-no-sho ::selection{background:#a31f14;color:#fff3d6}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho button{transition:none}.shinobi-no-sho button:active{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho .aviso{forced-color-adjust:none;border-color:#241109}}
+
+/* v3.77.120 — design contínuo: tokens Atlas consolidados.
+   Auditoria: tinta #241109, lacre #a31f14, papel #fdf3d8,
+   hover #f6dd8e, gap 6px e sombra dura são os valores únicos
+   das etapas 101–119; tokens abaixo são a fonte p/ o futuro
+   sem reescrever regras aprovadas. */
+.shinobi-no-sho,.shinobi-dialogo,.chat-message.sns-mensagem-cartao{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-papel:#fdf3d8;--atlas-hover:#f6dd8e;--atlas-espaco:6px;--atlas-sombra:6px 6px 0 var(--atlas-lacre);--atlas-borda:1.5px solid var(--atlas-tinta)}
+.shinobi-no-sho button:focus-visible,.shinobi-dialogo button:focus-visible{outline:3px solid var(--atlas-lacre);outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.121 — design contínuo: rolagens/defesas Personagem Atlas. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagens{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.8);box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:6px;margin-top:6px;color:#241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grupo{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin-bottom:6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade{gap:6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade button,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-pericias button,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-sociais button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:700;font-variant-numeric:tabular-nums;min-height:32px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagens button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud .hud-rolagem-grade button:hover{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud .hud-rolagens{forced-color-adjust:none}}
+
+/* v3.77.122 — design contínuo: picker/clã Atlas. */
+.shinobi-dialogo.picker-compendio .picker-lista,.shinobi-no-sho .cla-lista{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:4px 4px 0 #a31f14;padding:6px;color:#241109}
+.shinobi-dialogo.picker-compendio .picker-linha,.shinobi-no-sho .cla-opcao{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.8);color:#241109;padding:4px 8px;margin-bottom:6px;text-align:left;width:100%}
+.shinobi-dialogo.picker-compendio .picker-linha:hover,.shinobi-no-sho .cla-opcao:hover{background:#f6dd8e}
+.shinobi-dialogo.picker-compendio .picker-linha[aria-selected="true"],.shinobi-no-sho .cla-opcao[aria-selected="true"]{background:#a31f14;color:#fff3d6}
+.shinobi-dialogo.picker-compendio .picker-contador{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-weight:800;font-variant-numeric:tabular-nums;padding:1px 6px}
+.shinobi-no-sho .cla-vazia{border:1.5px dashed #a31f14;border-radius:0;padding:8px;text-align:center}
+.shinobi-dialogo.picker-compendio button:focus-visible,.shinobi-no-sho .cla-opcao:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-dialogo.picker-compendio *{transition:none!important}}
+@media (forced-colors:active){.shinobi-dialogo.picker-compendio .picker-lista{forced-color-adjust:none}}
+
+/* v3.77.123 — design contínuo: rolagem/detalhes Atlas. */
+.shinobi-no-sho .window-content,.shinobi-dialogo{scrollbar-width:thin;scrollbar-color:#a31f14 rgba(36,17,9,.18)}
+.shinobi-no-sho .window-content::-webkit-scrollbar,.shinobi-dialogo::-webkit-scrollbar{width:10px;height:10px}
+.shinobi-no-sho .window-content::-webkit-scrollbar-thumb,.shinobi-dialogo::-webkit-scrollbar-thumb{background:#a31f14;border:2px solid #241109;border-radius:0}
+.shinobi-no-sho .window-content::-webkit-scrollbar-track,.shinobi-dialogo::-webkit-scrollbar-track{background:rgba(36,17,9,.14)}
+.shinobi-no-sho hr{border:0;border-top:3px double #241109;margin:6px 0}
+.shinobi-no-sho table{border-collapse:collapse}
+.shinobi-no-sho th,.shinobi-no-sho td{padding:4px 6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{scroll-behavior:auto!important}}
+@media (forced-colors:active){.shinobi-no-sho .window-content{scrollbar-color:auto}}
+
+/* v3.77.124 — design contínuo: selos/estados especiais Atlas. */
+.shinobi-no-sho .selo-estudante,.shinobi-no-sho .selo-estado,.shinobi-no-sho .ficha-estado{display:inline-block;width:fit-content;border:1.5px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:2px 8px;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase}
+.shinobi-no-sho .recurso-especial{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;gap:6px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho .carimbo-nc{filter:drop-shadow(2px 2px 0 rgba(36,17,9,.55))}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho .selo-estado{transform:none}}
+@media (forced-colors:active){.shinobi-no-sho .selo-estado{forced-color-adjust:none}}
+
+/* v3.77.125 — design contínuo: impressão Atlas. */
+@media print{
+.shinobi-no-sho.sheet .window-content{background:#fff;color:#241109}
+.shinobi-no-sho.sheet .sheet-header-wrap,.shinobi-no-sho.sheet .principal,.shinobi-no-sho.sheet .poderes,.shinobi-no-sho.sheet .aptidoes,.shinobi-no-sho.sheet .equipamentos{box-shadow:none;border:2px solid #241109;break-inside:avoid;margin:6px}
+.shinobi-no-sho.sheet button{box-shadow:none}
+.shinobi-no-sho .selo-estado,.shinobi-no-sho .header-subtitulo{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.126 — design contínuo: condições Atlas. */
+.shinobi-no-sho.combat-hud .hud-condicoes-jogador{gap:6px}
+.shinobi-no-sho.combat-hud .hud-condicao-mini{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:2px}
+.shinobi-no-sho.combat-hud .hud-condicao-icone{border-radius:0}
+.shinobi-no-sho.combat-hud .hud-condicao-acumulos,.shinobi-no-sho.combat-hud .hud-condicao-turnos{background:#a31f14;color:#fff3d6;border:1px solid #241109;border-radius:0;font-size:10px;font-weight:800;font-variant-numeric:tabular-nums;padding:0 4px}
+.shinobi-no-sho.combat-hud .sangrando-controle{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);gap:6px;padding:2px 6px}
+.shinobi-no-sho.combat-hud button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho.combat-hud .hud-condicao-mini{forced-color-adjust:none}}
+
+/* v3.77.127 — design contínuo: descrição/editor Atlas. */
+.shinobi-no-sho .item-descricao,.shinobi-no-sho .descricao-especie,.shinobi-no-sho .aptidao-descricao-completa,.shinobi-no-sho .poder-descricao-completa{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.75);box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:8px 12px;color:#241109;line-height:1.55}
+.shinobi-no-sho .item-descricao-texto p{margin:0 0 6px}
+.shinobi-no-sho .editor,.shinobi-no-sho .prosemirror{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109}
+.shinobi-no-sho .editor button,.shinobi-no-sho .prosemirror button{border:1px solid #241109;border-radius:0;background:#fff8e2;color:#241109}
+.shinobi-no-sho .descricao-nao-consta{border:1.5px dashed #a31f14;border-radius:0;padding:8px;text-align:center;font-style:italic}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho .editor *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho .item-descricao{forced-color-adjust:none}}
+
+/* v3.77.128 — design contínuo: economia/ryos Atlas. */
+.shinobi-no-sho .equipamentos-ryos,.shinobi-no-sho .economia-acoes,.shinobi-no-sho .compartimentos{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);gap:6px;padding:6px 8px;margin-bottom:6px;color:#241109;font-variant-numeric:tabular-nums}
+.shinobi-no-sho .ryos-total{background:#a31f14;color:#fff3d6;border:1px solid #241109;border-radius:0;font-weight:800;padding:1px 8px}
+.shinobi-no-sho .quantidade-valor{font-weight:800;font-variant-numeric:tabular-nums;min-width:2ch;text-align:center}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho .ryos-total{forced-color-adjust:none}}
+
+/* v3.77.129 — design contínuo: tooltip Atlas. */
+#tooltip.shinobi-tooltip,.shinobi-no-sho .tooltip{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:4px 4px 0 #a31f14;padding:6px 8px;font-variant-numeric:tabular-nums;max-width:320px}
+#tooltip.shinobi-tooltip h3,.shinobi-no-sho .tooltip h3{border-bottom:3px double #241109;letter-spacing:.1em;text-transform:uppercase;margin:0 0 6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){#tooltip.shinobi-tooltip{transition:none!important}}
+@media (forced-colors:active){#tooltip.shinobi-tooltip{forced-color-adjust:none}}
+
+/* v3.77.130 — design contínuo: contraste Atlas conferido
+   (tinta/papel 16.38, papel/lacre 6.89, tinta/hover 13.5,
+   lacre/papel 6.87 — todos WCAG AA). */
+.shinobi-no-sho input::placeholder{color:rgba(36,17,9,.72)}
+.shinobi-no-sho .ajuda{color:rgba(36,17,9,.82)}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho .ajuda{color:CanvasText}}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+
+/* v3.77.131 — design contínuo: escala de fonte/densidade Atlas. */
+html[data-sns-fonte="112"] .shinobi-no-sho,html[data-sns-fonte="125"] .shinobi-no-sho{--atlas-espaco:6px}
+html[data-sns-densidade="compacta"] .shinobi-no-sho .lista-linha{padding:2px 6px;margin-bottom:6px}
+html[data-sns-densidade="confortavel"] .shinobi-no-sho .lista-linha{padding:8px 12px;margin-bottom:6px}
+html[data-sns-densidade="confortavel"] .shinobi-no-sho button{min-height:36px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+.shinobi-no-sho{--atlas-tinta:#241109}
+
+/* v3.77.132 — design contínuo: tema escuro Atlas. */
+body.theme-dark .shinobi-no-sho.sheet .window-content,body.theme-dark .shinobi-dialogo{color:#241109}
+body.theme-dark .chat-message.sns-mensagem-cartao{color:#241109}
+body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,body.theme-dark .shinobi-no-sho textarea{background:#fdf3d8;color:#241109;border:1.5px solid #241109;border-radius:0}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+.shinobi-no-sho{--atlas-espaco:6px}
+
+/* v3.77.133 — design contínuo: Icones Atlas. */
+.shinobi-no-sho .item-icone,.shinobi-no-sho .aba-icone,.shinobi-no-sho .hud-icone-caixa{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;object-fit:contain;padding:2px}.shinobi-no-sho .sheet-tabs button[aria-selected="true"] .aba-icone{filter:invert(1) sepia(.3)}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.134 — design contínuo: Numeros-tabulares Atlas. */
+.shinobi-no-sho,.shinobi-dialogo,.chat-message.sns-mensagem-cartao{font-variant-numeric:tabular-nums}.shinobi-no-sho input[type="number"]{text-align:center}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.135 — design contínuo: Nomes-longos Atlas. */
+.shinobi-no-sho .item-nome,.shinobi-no-sho .hud-carta-nome,.shinobi-no-sho .charname input{overflow-wrap:anywhere;text-wrap:balance}.shinobi-no-sho button{white-space:normal}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.136 — design contínuo: Janela-baixa Atlas. */
+@container (max-height:520px){.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta{max-height:calc(100cqh - 92px)}.shinobi-no-sho.sheet .window-content{overflow-y:auto}}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.137 — design contínuo: Zoom-200 Atlas. */
+@media (min-resolution:2dppx){.shinobi-no-sho button,.shinobi-no-sho input,.shinobi-no-sho select{min-height:28px}}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.138 — design contínuo: Arrastar-soltar Atlas. */
+.shinobi-no-sho .item[draggable="true"]{cursor:grab}.shinobi-no-sho .item[draggable="true"]:active{cursor:grabbing}.shinobi-no-sho .drop-hover{outline:3px dashed #a31f14;outline-offset:-3px;background:#f6dd8e}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.139 — design contínuo: Teclado-foco Atlas. */
+.shinobi-no-sho [role="tab"]:focus-visible,.shinobi-no-sho [role="option"]:focus-visible{outline:3px solid #a31f14;outline-offset:-3px;background:#f6dd8e;color:#241109}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.140 — design contínuo: Busca-filtros Atlas. */
+.shinobi-no-sho .lista-busca-input{padding:6px 8px}.shinobi-no-sho .lista-busca-input:focus{border-color:#a31f14;background:#fff8e2}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.141 — design contínuo: Tabelas Atlas. */
+.shinobi-no-sho table th{background:#241109;color:#fff3d6;letter-spacing:.08em;text-transform:uppercase}.shinobi-no-sho table td{border-bottom:1px dashed rgba(36,17,9,.45)}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.142 — design contínuo: Listas-detalhes Atlas. */
+.shinobi-no-sho .lista-linha-aux{color:rgba(36,17,9,.82);font-size:.92em}.shinobi-no-sho .ajuda{line-height:1.45}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.143 — design contínuo: auditoria suíte v3.77 Atlas. */
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.144 — design contínuo: montagem final Atlas. */
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.145 — design contínuo: Recursos-barras Atlas. */
+.shinobi-no-sho .recurso-barra{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;height:12px}.shinobi-no-sho .recurso-preenchimento{background:#a31f14}.shinobi-no-sho .recurso-vitalidade .recurso-preenchimento{background:#2e7d32}.shinobi-no-sho .recurso-chakra .recurso-preenchimento{background:#1565c0}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.146 — design contínuo: Exp-evoluir Atlas. */
+.shinobi-no-sho .exp-campo,.shinobi-no-sho .exp-evoluir{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);gap:6px;padding:4px 8px;font-variant-numeric:tabular-nums}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.147 — design contínuo: Conferencia-criacao Atlas. */
+.shinobi-no-sho .conferencia-criacao,.shinobi-no-sho .pontos-criacao{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:6px 8px;margin-bottom:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.148 — design contínuo: Pdm-ajustes Atlas. */
+.shinobi-no-sho .pdm-ajustes{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:6px 8px;margin-bottom:6px;gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.149 — design contínuo: Bijuu-jinchuuriki Atlas. */
+.shinobi-no-sho.combat-hud .hud-bijuu,.shinobi-no-sho.combat-hud .hud-jinchuuriki{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.8);box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:6px;gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.150 — design contínuo: Samurai Atlas. */
+.shinobi-no-sho.combat-hud .hud-samurai{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.8);box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:6px;gap:6px}.shinobi-no-sho.combat-hud .hud-estado{border:1px dashed #a31f14;border-radius:0;padding:4px 8px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.151 — design contínuo: Armas-de-fogo Atlas. */
+.shinobi-no-sho.combat-hud .hud-armas-fogo{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.8);box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:6px;gap:6px}.shinobi-no-sho.combat-hud .hud-tamanho{background:#a31f14;color:#fff3d6;border:1px solid #241109;border-radius:0;padding:1px 6px;font-weight:800}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.152 — design contínuo: Nevoa-ferramentas Atlas. */
+.shinobi-no-sho.combat-hud .hud-nevoa,.shinobi-no-sho.combat-hud .hud-ferramentas{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.8);box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:6px;gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.153 — design contínuo: HUD-kuchiyose-kugutsu Atlas. */
+.shinobi-no-sho.combat-hud .hud-kuchiyose,.shinobi-no-sho.combat-hud .hud-kugutsu{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.8);box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:6px;gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.154 — design contínuo: HUD-ataques Atlas. */
+.shinobi-no-sho.combat-hud .hud-ataques .aviso{border-left:6px solid #a31f14}.shinobi-no-sho.combat-hud .hud-ataque-principal .hud-custo{font-variant-numeric:tabular-nums}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.155 — design contínuo: HUD-manobras Atlas. */
+.shinobi-no-sho.combat-hud .hud-manobras h3,.shinobi-no-sho.combat-hud .hud-manobras h4{border-bottom:3px double #241109;letter-spacing:.1em;text-transform:uppercase}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.156 — design contínuo: HUD-poderes Atlas. */
+.shinobi-no-sho.combat-hud .hud-poder-origem>summary{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:4px 8px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.157 — design contínuo: HUD-aptidoes Atlas. */
+.shinobi-no-sho.combat-hud .hud-aptidoes .hud-chip-info{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:2px 8px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.158 — design contínuo: HUD-equipamentos-detalhe Atlas. */
+.shinobi-no-sho.combat-hud .hud-equipamentos .item-nome{font-weight:800}.shinobi-no-sho.combat-hud .hud-equipamentos .item-custo{font-variant-numeric:tabular-nums}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.159 — design contínuo: HUD-modos-detalhe Atlas. */
+.shinobi-no-sho.combat-hud .hud-modos .item-nome{font-weight:800}.shinobi-no-sho.combat-hud .hud-modo-linha{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.160 — design contínuo: Referencia-item Atlas. */
+.shinobi-no-sho .item-referencia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:6px 8px}.shinobi-no-sho .item-referencia-linha{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.161 — design contínuo: Mangekyou Atlas. */
+.shinobi-no-sho .mangekyou-titulo{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;font-weight:800}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.162 — design contínuo: Efeito-restrito Atlas. */
+.shinobi-no-sho.sheet.item.efeito-restrito .window-content{border:2px solid #241109;box-shadow:6px 6px 0 #a31f14}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.163 — design contínuo: Arma-fogo-ficha Atlas. */
+.shinobi-no-sho .arma-destaque{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:6px 8px;gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.164 — design contínuo: Dispositivo-kugutsu Atlas. */
+.shinobi-no-sho .item-linha-efeito{gap:6px;border-bottom:1px dashed rgba(36,17,9,.45);padding-block:3px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.165 — design contínuo: Hijutsu-ficha Atlas. */
+.shinobi-no-sho .poder-grupo-titulo{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin:8px 0 6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.166 — design contínuo: Jutsu-basico Atlas. */
+.shinobi-no-sho .poder-execucao{gap:6px}.shinobi-no-sho .poder-acoes{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.167 — design contínuo: Armadura-ficha Atlas. */
+.shinobi-no-sho .arma-equipada{background:#a31f14;color:#fff3d6;border:1px solid #241109;border-radius:0;padding:1px 6px;font-weight:800}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.168 — design contínuo: Municao-ficha Atlas. */
+.shinobi-no-sho .municao-total{background:#a31f14;color:#fff3d6;border:1px solid #241109;border-radius:0;padding:1px 8px;font-weight:800;font-variant-numeric:tabular-nums}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.169 — design contínuo: Aptidao-modo Atlas. */
+.shinobi-no-sho .aptidao-modo{gap:6px}.shinobi-no-sho .aptidao-modo-botao{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85)}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.170 — design contínuo: Aptidao-pre-requisitos Atlas. */
+.shinobi-no-sho .aptidao-pre-lista{gap:6px}.shinobi-no-sho .aptidao-pre-marca{background:#a31f14;color:#fff3d6;border:1px solid #241109;border-radius:0;padding:0 5px;font-weight:800}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.171 — design contínuo: Poder-editar Atlas. */
+.shinobi-no-sho .poder-editar,.shinobi-no-sho .aptidao-editar{gap:6px}.shinobi-no-sho .poder-editar input,.shinobi-no-sho .aptidao-editar input{border:1.5px solid #241109;border-radius:0;background:#fdf3d8}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.172 — design contínuo: Item-acoes Atlas. */
+.shinobi-no-sho .item-acoes{gap:6px}.shinobi-no-sho .item-acoes button{min-height:32px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.173 — design contínuo: Sentidos-passivos Atlas. */
+.shinobi-no-sho .sentido-passivo{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.85);padding:2px 8px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.174 — design contínuo: Marca-aptidao Atlas. */
+.shinobi-no-sho .marca-aptidao{background:#a31f14;color:#fff3d6;border:1px solid #241109;border-radius:0;padding:0 5px;font-weight:800}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.175 — design contínuo: Secao-alternar Atlas. */
+.shinobi-no-sho .secao-alternar{width:32px;height:32px;min-width:32px;min-height:32px;display:inline-flex;align-items:center;justify-content:center}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.176 — design contínuo: Interruptor-imagem Atlas. */
+.shinobi-no-sho .interruptor-imagem{gap:6px}.shinobi-no-sho .interruptor-opcao{padding:2px 8px;font-weight:800;letter-spacing:.06em;text-transform:uppercase}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.177 — design contínuo: Modo-jogar-editar Atlas. */
+.shinobi-no-sho .modo-alternar{gap:6px}.shinobi-no-sho .modo-opcao{min-height:32px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.178 — design contínuo: Campo-leitura Atlas. */
+.shinobi-no-sho .campo-leitura{gap:6px}.shinobi-no-sho .campo-valor{min-height:24px;display:inline-flex;align-items:center;padding:0 8px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.179 — design contínuo: Linha-pontos Atlas. */
+.shinobi-no-sho .linha-pontos{gap:6px;flex-wrap:wrap}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.180 — design contínuo: Auditoria-final-2 Atlas. */
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.181 — design contínuo: Cabecalho-ficha-fino Atlas. */
+.shinobi-no-sho.sheet .sheet-header{gap:6px}.shinobi-no-sho.sheet .header-fields{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.182 — design contínuo: Retrato-ficha-fino Atlas. */
+.shinobi-no-sho.sheet .profile-img,.shinobi-no-sho.sheet .token-img{border-radius:0;object-fit:cover}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.183 — design contínuo: Abas-ficha-fino Atlas. */
+.shinobi-no-sho.sheet .sheet-tabs{gap:6px}.shinobi-no-sho.sheet .sheet-tabs button{min-height:32px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.184 — design contínuo: Principal-grade-fino Atlas. */
+.shinobi-no-sho.sheet .principal-grade{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.185 — design contínuo: Atributos-fino Atlas. */
+.shinobi-no-sho.sheet .atributos{gap:6px}.shinobi-no-sho.sheet .atributo{min-height:32px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.186 — design contínuo: Pericias-fino Atlas. */
+.shinobi-no-sho.sheet .pericias{gap:6px}.shinobi-no-sho.sheet .pericia{min-height:24px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.187 — design contínuo: Sociais-fino Atlas. */
+.shinobi-no-sho.sheet .sociais{gap:6px}.shinobi-no-sho.sheet .social{min-height:24px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.188 — design contínuo: Combate-fino Atlas. */
+.shinobi-no-sho.sheet .combate-chips{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.189 — design contínuo: Poderes-fino Atlas. */
+.shinobi-no-sho.sheet .poderes-lista{gap:6px}.shinobi-no-sho.sheet .poder-grupo{margin-bottom:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.190 — design contínuo: Aptidoes-fino Atlas. */
+.shinobi-no-sho.sheet .aptidoes-lista{gap:6px}.shinobi-no-sho.sheet .aptidao-grupo{margin-bottom:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.191 — design contínuo: Equipamentos-fino Atlas. */
+.shinobi-no-sho.sheet .equipamentos-lista{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.192 — design contínuo: Dialogos-fino Atlas. */
+.shinobi-dialogo fieldset{gap:6px}.shinobi-dialogo .form-group{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.193 — design contínuo: Chat-fino Atlas. */
+.chat-message.sns-mensagem-cartao{gap:6px}.chat-message.sns-mensagem-cartao .sns-cartao-acao{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.194 — design contínuo: Compendio-fino Atlas. */
+.shinobi-no-sho.sheet.item .window-content{gap:6px}.shinobi-no-sho.sheet.item .item-corpo{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.195 — design contínuo: HUD-cartas-fino Atlas. */
+.shinobi-no-sho.combat-hud .hud-carta-corpo{gap:6px}.shinobi-no-sho.combat-hud .hud-subabas{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.196 — design contínuo: Fichario-fino Atlas. */
+.shinobi-no-sho.combat-hud .hud-fichario-abas{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.197 — design contínuo: Personagem-fino Atlas. */
+.shinobi-no-sho.combat-hud .hud-carta[data-carta="personagem"] .hud-carta-corpo{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.198 — design contínuo: Padrao-fino Atlas. */
+.shinobi-no-sho.combat-hud .hud-carta[data-carta="padrao"] .hud-painel-rolavel{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.199 — design contínuo: Movimento-fino Atlas. */
+.shinobi-no-sho.combat-hud .hud-carta[data-carta="movimento"] .hud-painel-rolavel{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.200 — design contínuo: Parcial-fino Atlas. */
+.shinobi-no-sho.combat-hud .hud-carta[data-carta="parcial"] .hud-painel-rolavel{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.201 — design contínuo: Completa-fino Atlas. */
+.shinobi-no-sho.combat-hud .hud-carta[data-carta="completa"] .hud-painel-rolavel{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.202 — design contínuo: Equipamentos-HUD-fino Atlas. */
+.shinobi-no-sho.combat-hud .hud-carta[data-carta="equipamentos"] .hud-painel-rolavel{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.203 — design contínuo: Modos-fino Atlas. */
+.shinobi-no-sho.combat-hud .hud-carta[data-carta="modos"] .hud-painel-rolavel{gap:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.204 — design contínuo: Auditoria-final-3 Atlas. */
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.205 — design contínuo: Tipografia-Atlas Atlas. */
+.shinobi-no-sho h1,.shinobi-no-sho h2,.shinobi-no-sho h3{letter-spacing:.08em;text-transform:uppercase}.shinobi-no-sho p{line-height:1.45}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.206 — design contínuo: Botoes-fino Atlas. */
+.shinobi-no-sho button{gap:6px}.shinobi-no-sho button:disabled{cursor:not-allowed}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.207 — design contínuo: Campos-fino Atlas. */
+.shinobi-no-sho input,.shinobi-no-sho select,.shinobi-no-sho textarea{min-height:28px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.208 — design contínuo: Selos-fino Atlas. */
+.shinobi-no-sho .selo,.shinobi-no-sho .chip{padding:1px 6px;font-weight:800}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.209 — design contínuo: Hover-fino Atlas. */
+.shinobi-no-sho button:hover:not(:disabled){background:#f6dd8e}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.210 — design contínuo: Pressionado-fino Atlas. */
+.shinobi-no-sho button:active:not(:disabled){transform:translate(1px,1px)}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.211 — design contínuo: Desabilitado-fino Atlas. */
+.shinobi-no-sho button:disabled,.shinobi-no-sho input:disabled{opacity:.72}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.212 — design contínuo: Aviso-fino Atlas. */
+.shinobi-no-sho .aviso{border-left:6px solid #a31f14;padding:6px 8px}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.213 — design contínuo: Vazio-fino Atlas. */
+.shinobi-no-sho .hud-vazio{border:1.5px dashed #a31f14;padding:8px;text-align:center}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.214 — design contínuo: Placeholder-fino Atlas. */
+.shinobi-no-sho input::placeholder{color:rgba(36,17,9,.72)}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.215 — design contínuo: Selecao-fino Atlas. */
+.shinobi-no-sho ::selection{background:#f6dd8e;color:#241109}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.216 — design contínuo: Scroll-fino Atlas. */
+.shinobi-no-sho *{scrollbar-width:thin;scrollbar-color:#a31f14 #fdf3d8}
+.shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
+.shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
+@media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
+
+/* v3.77.217 — combate da Principal como informação: faixa única de
+   registro Atlas (réguas e divisórias), sem placa/sombra/hover de
+   botão; só o campo manual da Dureza (e EXP/Evoluir) é editável.
+   Rótulo sobre o valor: "Iniciativa" nunca quebra. */
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-resumo{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px;flex:1 1 100%;width:100%;margin:6px 0 0;padding:6px 0;box-sizing:border-box;border-top:3px double #8a5a2b;border-bottom:1px solid rgba(138,90,43,.55);background:transparent}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip{position:static;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:2px;flex:none;min-width:0;min-height:40px;height:auto;padding:4px 8px;box-sizing:border-box;overflow:visible;color:#241109;background:transparent;box-shadow:none;clip-path:none;cursor:default;border:0;border-left:1px dashed rgba(138,90,43,.5);font-size:calc(11px * var(--sns-escala-fonte,1));font-weight:700;line-height:1.1;letter-spacing:0;text-transform:none;white-space:nowrap}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip:first-child{border-left:0}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip::before{content:none}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip:hover{background:transparent;box-shadow:none}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-nome{color:#6b4a2f;font-size:calc(9.5px * var(--sns-escala-fonte,1));font-weight:800;line-height:1;letter-spacing:.08em;text-transform:uppercase;white-space:nowrap}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip strong{margin-left:0;color:#241109;font-size:calc(17px * var(--sns-escala-fonte,1));font-weight:900;line-height:1;font-variant-numeric:tabular-nums;text-shadow:none;white-space:nowrap}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-iniciativa,.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-deslocamento{flex:none;min-width:0;white-space:nowrap}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-dureza{flex:none;min-width:0;padding-left:8px}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-dureza strong{font-size:calc(17px * var(--sns-escala-fonte,1))}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-dureza .dureza-manual{margin-left:6px}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip .dureza-manual input[type="number"],.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-exp input[type="number"]{width:34px;height:24px;min-height:24px;margin:0;padding:0;box-sizing:border-box;border:1.5px solid #8a5a2b;border-radius:0;background:#fffaf0;color:#241109;font-size:13px;font-weight:800;line-height:1;text-align:center;font-variant-numeric:tabular-nums;clip-path:none;cursor:text}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip input:focus-visible{outline:3px solid #a31f14;outline-offset:1px;box-shadow:none}
+@media (max-width:640px){.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-resumo{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@media (max-width:420px){.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-resumo{grid-template-columns:repeat(3,minmax(0,1fr))}}
+@media (forced-colors:active){.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip{border-left:1px solid ButtonText}.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip .dureza-manual input[type="number"]{border:1.5px solid ButtonText}}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-dureza,.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-exp{flex-direction:row;flex-wrap:wrap;align-items:center;column-gap:6px}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-dureza .combate-chip-nome,.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-exp .combate-chip-nome{flex:1 1 100%}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos{container-type:inline-size}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-dureza,.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-exp{justify-content:flex-start}
+@container (max-width:640px){.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-resumo{grid-template-columns:repeat(4,minmax(0,1fr))}}
+@container (max-width:420px){.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-resumo{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+/* v3.77.218 — armas Equipamentos: ordem estável, lacre em vaga
+   reservada, cor única (equipada = lacre, não fundo vermelho),
+   gap 6 na grade real, verbo visível. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-basicas{gap:var(--atlas-espaco);margin:var(--atlas-espaco) 0 0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-basicas>button::before{content:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-basicas>button[aria-pressed="true"]{background:linear-gradient(180deg,#fff8e2,#f7e7bd);color:#241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-selo-vaga{flex:none;width:80px;display:inline-flex}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-item-nome{flex:1 1 auto;min-width:0;text-align:left}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-verbo{flex:none;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;opacity:.75}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-selo-equipado{white-space:nowrap}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-basicas>button{text-decoration:none}
+
+/* v3.77.219 — Padrão Ataque: lacre em vaga reservada, dano base
+   como informação no botão de ataque, arma sem CC/CD como faixa
+   de informação (não botão) com Abrir. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-selo-vaga{flex:none;width:80px;display:inline-flex}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-selo-equipado{white-space:nowrap}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-item-nome{flex:1 1 auto;min-width:0;text-align:left;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-arma-info{display:flex;align-items:center;gap:var(--atlas-espaco);margin-top:var(--atlas-espaco);padding:4px 10px;border-top:1px dashed #7a4a1e;cursor:default}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="padrao"] .hud-selo-equipado{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px}
+
+/* v3.77.222 — ficha armas: informação plana (não botão), selo
+   comum claro × manobra sem penalidade vermelha, lacre equipada. */
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .item-custo{border:none;background:transparent;box-shadow:none;color:#241109;font-size:12px;letter-spacing:0;text-transform:none;cursor:default;display:inline-flex;align-items:center;gap:6px;flex-wrap:wrap}
+.shinobi-no-sho.sheet.item .window-content .arma-num{border:none;border-top:1px dashed rgba(36,17,9,.55);background:transparent;box-shadow:none;cursor:default}
+.shinobi-no-sho.sheet.item .window-content .arma-selos{display:flex;flex-wrap:wrap;gap:6px;margin:6px 0}
+.shinobi-no-sho.sheet.item .window-content .arma-selo{background:#fdf3d8;color:#241109}
+.shinobi-no-sho.sheet.item .window-content .arma-selo-manobra{background:#a31f14;color:#fff3d6}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos .item-selo-equipado{border:1px solid #241109;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:1px 6px;white-space:nowrap}
+.shinobi-no-sho.sheet.item .window-content .arma-equipada{min-width:96px}
+
+/* v3.77.233 — compêndio: picker Atlas informação vs botão. */
+.shinobi-dialogo.picker-compendio .picker-lista{display:flex;flex-direction:column;gap:6px;max-height:46vh;overflow:auto}
+.shinobi-dialogo.picker-compendio .picker-linha{box-sizing:border-box;display:flex;align-items:center;gap:6px;min-height:36px;margin:0;cursor:pointer}
+.shinobi-dialogo.picker-compendio .picker-icone{width:26px;height:26px;flex:0 0 26px;object-fit:contain;border:1.5px solid #241109;background:#fdf3d8}
+.shinobi-dialogo.picker-compendio .picker-linha small{margin-left:auto;text-align:right;overflow-wrap:anywhere}
+.shinobi-dialogo.picker-compendio .picker-linha:focus-within{outline:3px solid #a31f14;outline-offset:-3px}
+.shinobi-dialogo.picker-compendio .picker-linha:has(input:checked){background:#a31f14;color:#fff3d6}
+@media (prefers-reduced-motion:reduce){.shinobi-dialogo.picker-compendio *{transition:none!important}}
+
+/* v3.77.234 — compêndio: acabamento picker. */
+.shinobi-dialogo.picker-compendio .picker-linha:has(input:checked):hover{background:#a31f14;color:#fff3d6}
+.shinobi-dialogo.picker-compendio .picker-contador{min-height:1.5em;font-variant-numeric:tabular-nums}
+
+/* v3.77.240 — Aptidões Atlas: informação plana × botão placa,
+   gap único 6px, Ativar/Desativar largura estável. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta:is([data-carta="parcial"],[data-carta="completa"],[data-carta="modos"]) .hud-chip-info{border:none;border-top:1px dashed rgba(36,17,9,.55);background:transparent;box-shadow:none;cursor:default}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-modos-lista,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-basicas{gap:6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-modo-linha{gap:6px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-modo-linha>button{min-width:96px;flex:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-estado{border:none;background:transparent;box-shadow:none;cursor:default}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .item-custo{border:none;background:transparent;box-shadow:none;color:#241109;font-size:12px;letter-spacing:0;text-transform:none;cursor:default}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .item-list{gap:6px}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes .item-list>li{margin-bottom:0}
+
+/* v3.77.247 — Poderes Atlas: informação plana × botão placa,
+   chip passiva plano em todas as cartas, gap único 6px. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta .hud-chip-info{border:none;border-top:1px dashed rgba(36,17,9,.55);border-radius:0;background:transparent;box-shadow:none;cursor:default}
+.shinobi-no-sho.sheet.actor .window-content .poderes .item-custo{border:none;background:transparent;box-shadow:none;color:#241109;font-size:12px;letter-spacing:0;text-transform:none;cursor:default;font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .poderes .item-list{gap:6px}
+.shinobi-no-sho.sheet.actor .window-content .poderes .item-list>li{margin-bottom:0}
+
+/* v3.77.250 — Efeitos Atlas: linha de informação plana (passiva/
+   modo/defesa/reação não é placa de botão), chip plano na ficha,
+   sublinha PK na mesma grade do pai, foco visível no chip. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta .hud-poder-efeitos-grade>.hud-poder-efeito-linha.hud-efeito-info{border:none;border-top:1px dashed rgba(36,17,9,.55);background:transparent;box-shadow:none;cursor:default}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta .hud-poder-efeitos-grade>.hud-poder-efeito-linha.hud-efeito-info:hover{background:transparent}
+.shinobi-no-sho .ficha-chip-info{border:none;border-top:1px dashed rgba(36,17,9,.55);background:transparent;box-shadow:none;cursor:default;padding:2px 6px;font-weight:700;font-variant-numeric:tabular-nums}
+.shinobi-no-sho .ficha-chip-info:focus-visible,.shinobi-no-sho.combat-hud .hud-chip-info:focus-visible{outline:3px solid #a31f14;outline-offset:2px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha.hud-poder-efeito-pk{grid-template-columns:20px minmax(0,1fr) auto}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-pk .hud-pk-espaco{grid-row:1/span 2;width:20px}
+@media (prefers-reduced-motion:reduce){.shinobi-no-sho .ficha-chip-info{transition:none!important}}
+
+/* v3.77.264 — Agarre: vista Se Soltar na carta Padrão, gap 6px. */
+.shinobi-no-sho.combat-hud .hud-se-soltar{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:6px}
+.shinobi-no-sho.combat-hud .hud-se-soltar h4{grid-column:1/-1;margin:0}
+.shinobi-no-sho.combat-hud .hud-se-soltar button{text-align:center}
+
+/* v3.77.270 — densidade da Principal decidida por Ricardo: 24px
+ * (ele avisa se quiser aumentar). Linhas, botões e campos no mesmo
+ * passo; alvo mínimo WCAG de 24px sem voltar aos 32px. */
+.shinobi-no-sho.sheet .principal{--principal-densidade:24px}
+.shinobi-no-sho.sheet .principal .habilidade,
+.shinobi-no-sho.sheet .principal .pericia,
+.shinobi-no-sho.sheet .principal .social{height:var(--principal-densidade);min-height:var(--principal-densidade)}
+.shinobi-no-sho.sheet .principal .botao-rolar,
+.shinobi-no-sho.sheet .principal .social button{height:var(--principal-densidade);min-height:var(--principal-densidade)}
+.shinobi-no-sho.sheet .principal input[type="number"]{height:var(--principal-densidade);min-height:var(--principal-densidade);box-sizing:border-box}
+.shinobi-no-sho.sheet .principal .atributos-tabela thead th{height:var(--principal-densidade)}
+.shinobi-no-sho.sheet .principal .atributos-tabela tbody tr{height:var(--principal-densidade)}
+
+/* v3.77.280 — botões de chat Atlas completos: placa/hover/
+   disabled/quebra de nome longo p/ todos os data-sns-*, não só
+   defesa/aplicar-dano/desfazer-dano/rerolar-grau (Desfazer uso/
+   economia/dispensa/clones, Kai, Notar, Réplica, Duro de Matar e
+   rerolagens ficavam com cara padrão do Foundry). */
+.chat-message .sns-cartao-acao button,
+.chat-message [data-sns-defesa],.chat-message [data-sns-defesa-aliado],
+.chat-message [data-sns-rerolar-grau],.chat-message [data-sns-rerolar-resistencia],
+.chat-message [data-sns-rerolar-pericia-inata],.chat-message [data-sns-aplicar-efeito-poder],
+.chat-message [data-sns-aplicar-dano],.chat-message [data-sns-desfazer-dano],
+.chat-message [data-sns-desfazer-uso],.chat-message [data-sns-desfazer-dispensa],
+.chat-message [data-sns-desfazer-economia],.chat-message [data-sns-dispensar-clones],
+.chat-message [data-sns-dispensar-invocacao],.chat-message [data-sns-duro-de-matar],
+.chat-message [data-sns-kai-genjutsu],.chat-message [data-sns-notar-genjutsu],
+.chat-message [data-sns-replica],.chat-message [data-sns-retomar-grupo]{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.04em;min-height:32px;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.chat-message .sns-cartao-acao button:hover:not(:disabled),
+.chat-message [data-sns-defesa]:hover:not(:disabled),.chat-message [data-sns-defesa-aliado]:hover:not(:disabled),
+.chat-message [data-sns-rerolar-grau]:hover:not(:disabled),.chat-message [data-sns-rerolar-resistencia]:hover:not(:disabled),
+.chat-message [data-sns-rerolar-pericia-inata]:hover:not(:disabled),.chat-message [data-sns-aplicar-efeito-poder]:hover:not(:disabled),
+.chat-message [data-sns-aplicar-dano]:hover:not(:disabled),.chat-message [data-sns-desfazer-dano]:hover:not(:disabled),
+.chat-message [data-sns-desfazer-uso]:hover:not(:disabled),.chat-message [data-sns-desfazer-dispensa]:hover:not(:disabled),
+.chat-message [data-sns-desfazer-economia]:hover:not(:disabled),.chat-message [data-sns-dispensar-clones]:hover:not(:disabled),
+.chat-message [data-sns-dispensar-invocacao]:hover:not(:disabled),.chat-message [data-sns-duro-de-matar]:hover:not(:disabled),
+.chat-message [data-sns-kai-genjutsu]:hover:not(:disabled),.chat-message [data-sns-notar-genjutsu]:hover:not(:disabled),
+.chat-message [data-sns-replica]:hover:not(:disabled),.chat-message [data-sns-retomar-grupo]:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.chat-message .sns-cartao-acao button:disabled,
+.chat-message [data-sns-defesa]:disabled,.chat-message [data-sns-defesa-aliado]:disabled,
+.chat-message [data-sns-rerolar-grau]:disabled,.chat-message [data-sns-rerolar-resistencia]:disabled,
+.chat-message [data-sns-rerolar-pericia-inata]:disabled,.chat-message [data-sns-aplicar-efeito-poder]:disabled,
+.chat-message [data-sns-aplicar-dano]:disabled,.chat-message [data-sns-desfazer-dano]:disabled,
+.chat-message [data-sns-desfazer-uso]:disabled,.chat-message [data-sns-desfazer-dispensa]:disabled,
+.chat-message [data-sns-desfazer-economia]:disabled,.chat-message [data-sns-dispensar-clones]:disabled,
+.chat-message [data-sns-dispensar-invocacao]:disabled,.chat-message [data-sns-duro-de-matar]:disabled,
+.chat-message [data-sns-kai-genjutsu]:disabled,.chat-message [data-sns-notar-genjutsu]:disabled,
+.chat-message [data-sns-replica]:disabled,.chat-message [data-sns-retomar-grupo]:disabled{opacity:.55;box-shadow:none}
+@media (prefers-reduced-motion:reduce){.chat-message [data-sns-defesa]:hover,.chat-message [data-sns-aplicar-dano]:hover,.chat-message [data-sns-desfazer-uso]:hover,.chat-message [data-sns-kai-genjutsu]:hover,.chat-message [data-sns-replica]:hover{transform:none}}
+@media (forced-colors:active){.chat-message .sns-cartao-acao button,.chat-message [data-sns-aplicar-dano],.chat-message [data-sns-desfazer-uso],.chat-message [data-sns-desfazer-economia],.chat-message [data-sns-kai-genjutsu]{forced-color-adjust:auto;border:1px solid ButtonText}}
+
+/* v3.77.281 — campos do card de defesa no Atlas: técnica
+   nome/custo e Desaparecer com alvo 32px e foco visível, como o
+   ajuste de dano já tinha; rótulo inteiro clicável. */
+.chat-message [data-tecnica-nome],.chat-message [data-tecnica-custo]{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7);min-height:32px;max-width:100%;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.chat-message [data-tecnica-nome]:focus-visible,.chat-message [data-tecnica-custo]:focus-visible,.chat-message [data-desaparecer]:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+.chat-message label:has(> input[data-desaparecer]){display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
+.chat-message [data-desaparecer]{flex:0 0 auto;width:20px;height:20px}
+@media (forced-colors:active){.chat-message [data-tecnica-nome],.chat-message [data-tecnica-custo]{forced-color-adjust:auto;border:1px solid ButtonText}}
+
+/* v3.77.283 — picker: filtros quebram em diálogo estreito em vez
+   de estourar (select intrínseco longo, ex. "Livro de Hijutsus
+   4.1.b"); gap Atlas 6px, alvo 32px já vem do diálogo. */
+.shinobi-dialogo.picker-compendio .picker-filtros{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:0 0 6px}
+.shinobi-dialogo.picker-compendio .picker-filtros label{display:flex;align-items:center;gap:6px;min-width:0;flex:1 1 140px}
+.shinobi-dialogo.picker-compendio .picker-filtros label:has(> input[type="checkbox"]){flex:1 1 100%}
+.shinobi-dialogo.picker-compendio .picker-filtros :is(select,input){max-width:100%;min-width:0;box-sizing:border-box;flex:1 1 auto}
+.shinobi-dialogo.picker-compendio .picker-filtros input[type="checkbox"]{flex:none}
+@media (forced-colors:active){.shinobi-dialogo.picker-compendio .picker-filtros :is(select,input){forced-color-adjust:auto;border:1px solid ButtonText}}

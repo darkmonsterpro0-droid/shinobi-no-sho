@@ -3,18 +3,22 @@
 <section class="hud-equipamentos" aria-label="{{localize "SHINOBI.Equipamentos"}}">
   <h2>{{localize "SHINOBI.Equipamentos"}}</h2>
   <div class="hud-subabas hud-subabas-equipamentos" role="tablist" aria-label="Armas, Utilitários ou Consumíveis">
-    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-armas" data-action="subAbaEquipamentos" data-divisao-equipamento="armas" title="{{#if armasEquipaveis.length}}{{localize "SHINOBI.Armas"}}{{else}}Sem armas equipáveis{{/if}}" aria-label="{{#if armasEquipaveis.length}}{{localize "SHINOBI.Armas"}}{{else}}{{localize "SHINOBI.Armas"}} — sem armas equipáveis{{/if}}" aria-selected="true" {{#unless armasEquipaveis.length}}disabled aria-disabled="true" data-motivo="Sem armas equipáveis neste personagem"{{/unless}}>{{localize "SHINOBI.Armas"}}</button>
-    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-utilitarios" data-action="subAbaEquipamentos" data-divisao-equipamento="utilitarios" title="{{#if utilitariosHud.length}}{{localize "SHINOBI.Utilitarios"}}{{else}}Sem utilitários{{/if}}" aria-label="{{#if utilitariosHud.length}}{{localize "SHINOBI.Utilitarios"}}{{else}}{{localize "SHINOBI.Utilitarios"}} — sem utilitários{{/if}}" aria-selected="false" {{#unless utilitariosHud.length}}disabled aria-disabled="true" data-motivo="Sem utilitários neste personagem"{{/unless}}>{{localize "SHINOBI.Utilitarios"}}</button>
-    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-consumiveis" data-action="subAbaEquipamentos" data-divisao-equipamento="consumiveis" title="{{#if consumiveisHud.length}}{{localize "SHINOBI.Consumiveis"}}{{else}}Sem consumíveis{{/if}}" aria-label="{{#if consumiveisHud.length}}{{localize "SHINOBI.Consumiveis"}}{{else}}{{localize "SHINOBI.Consumiveis"}} — sem consumíveis{{/if}}" aria-selected="false" {{#unless consumiveisHud.length}}disabled aria-disabled="true" data-motivo="Sem consumíveis neste personagem"{{/unless}}>{{localize "SHINOBI.Consumiveis"}}</button>
+    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-armas" data-action="subAbaEquipamentos" data-divisao-equipamento="armas" title="{{#if temArmasHud}}{{localize "SHINOBI.Armas"}}{{else}}Sem armas equipáveis{{/if}}" aria-label="{{#if temArmasHud}}{{localize "SHINOBI.Armas"}}{{else}}{{localize "SHINOBI.Armas"}} — sem armas equipáveis{{/if}}" aria-selected="true" {{#unless temArmasHud}}aria-disabled="true" data-motivo="Sem armas equipáveis neste personagem"{{/unless}}>{{localize "SHINOBI.Armas"}}</button>
+    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-utilitarios" data-action="subAbaEquipamentos" data-divisao-equipamento="utilitarios" title="{{#if utilitariosHud.length}}{{localize "SHINOBI.Utilitarios"}}{{else}}Sem utilitários{{/if}}" aria-label="{{#if utilitariosHud.length}}{{localize "SHINOBI.Utilitarios"}}{{else}}{{localize "SHINOBI.Utilitarios"}} — sem utilitários{{/if}}" aria-selected="false" {{#unless utilitariosHud.length}}aria-disabled="true" data-motivo="Sem utilitários neste personagem"{{/unless}}>{{localize "SHINOBI.Utilitarios"}}</button>
+    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-consumiveis" data-action="subAbaEquipamentos" data-divisao-equipamento="consumiveis" title="{{#if consumiveisHud.length}}{{localize "SHINOBI.Consumiveis"}}{{else}}Sem consumíveis{{/if}}" aria-label="{{#if consumiveisHud.length}}{{localize "SHINOBI.Consumiveis"}}{{else}}{{localize "SHINOBI.Consumiveis"}} — sem consumíveis{{/if}}" aria-selected="false" {{#unless consumiveisHud.length}}aria-disabled="true" data-motivo="Sem consumíveis neste personagem"{{/unless}}>{{localize "SHINOBI.Consumiveis"}}</button>
   </div>
-  {{#if armasEquipaveis.length}}
+  {{#if temArmasHud}}
   <div data-grupo-equipamento="armas">
   <h3 class="hud-equip-grupo">{{localize "SHINOBI.Armas"}}</h3>
+  <p class="hud-maos">Mão esquerda: {{maoEsquerda}} · Mão direita: {{maoDireita}}</p>
   <div class="hud-basicas">
     {{#each armasEquipaveis as |a|}}
-    <button type="button" data-action="equiparArmaHud" data-hud-tipo="controle" data-hud-grupo="armas" data-arma-id="{{a.id}}" title="{{a.name}}" aria-label="{{#if a.equipada}}Desequipar {{a.name}} (equipada){{else}}Equipar {{a.name}}{{/if}}{{#if a.cc}} (CC){{/if}}{{#if a.cd}} (CD){{/if}} · Dano +{{a.danoArma}}" aria-pressed="{{#if a.equipada}}true{{else}}false{{/if}}">{{a.name}}{{#if a.cc}} (CC){{/if}}{{#if a.cd}} (CD){{/if}} · Dano +{{a.danoArma}}</button>
+    <button type="button" data-action="equiparArmaHud" data-hud-tipo="controle" data-hud-grupo="armas" data-arma-id="{{a.id}}" title="{{#unless a.quantidade}}Sem unidades desta arma — reponha no inventário.{{else}}{{a.name}}{{/unless}}" aria-label="{{#if a.equipada}}Desequipar {{a.name}} (equipada){{else}}Equipar {{a.name}}{{/if}}{{#if a.cc}} (CC){{/if}}{{#if a.cd}} (CD){{/if}} · Dano +{{a.danoArma}}" aria-pressed="{{#if a.equipada}}true{{else}}false{{/if}}" {{#unless a.quantidade}}disabled data-motivo="Sem unidades desta arma — reponha no inventário."{{/unless}}><span class="hud-selo-vaga">{{#if a.equipada}}<span class="hud-selo-equipado">Equipada</span>{{/if}}</span><span class="hud-item-nome">{{a.name}}{{#if a.cc}} (CC){{/if}}{{#if a.cd}} (CD){{/if}} · Dano +{{a.danoArma}}{{#if a.categoria}} · {{a.categoria}}{{/if}}</span><span class="hud-verbo">{{#if a.equipada}}Desequipar{{else}}Equipar{{/if}}</span></button>
     {{/each}}
   </div>
+  {{#each armasSemAtaque as |a|}}
+  <div class="hud-arma-info"><span class="hud-item-nome">{{a.name}} × {{a.quantidade}} · sem ataque CC/CD</span><button type="button" data-action="abrirItemHud" data-item-id="{{a.id}}" aria-label="Abrir {{a.name}}">Abrir</button></div>
+  {{/each}}
   </div>
   {{/if}}
   {{#if utilitariosHud.length}}
@@ -22,7 +26,7 @@
   <h3 class="hud-equip-grupo">{{localize "SHINOBI.Utilitarios"}}</h3>
   <div class="hud-basicas">
     {{#each utilitariosHud as |u|}}
-    <button type="button" data-action="usarFerramenta" data-hud-grupo="utilitarios" data-item-id="{{u.id}}" title="{{#unless u.quantidade}}Sem quantidade desta ferramenta — reponha a ferramenta no inventário.{{else}}{{u.name}}{{/unless}}" aria-label="Usar {{u.name}} × {{u.quantidade}}{{#if u.acao}} ({{u.acao}}){{/if}}" data-custo-acao="{{u.acao}}" data-saldo="{{u.quantidade}}" {{#unless u.quantidade}}disabled data-motivo="Sem quantidade desta ferramenta — reponha a ferramenta no inventário."{{/unless}}>{{u.name}} × {{u.quantidade}}{{#if u.acao}} · {{u.acao}}{{/if}}</button>
+    <button type="button" data-action="usarFerramenta" data-hud-grupo="utilitarios" data-item-id="{{u.id}}" title="{{#if u.vetado}}{{u.vetado}}{{else}}{{#unless u.quantidade}}Sem quantidade desta ferramenta — reponha a ferramenta no inventário.{{else}}{{u.name}}{{/unless}}{{/if}}" aria-label="Usar {{u.name}} × {{u.quantidade}}{{#if u.acao}} ({{u.acao}}){{/if}}" data-custo-acao="{{u.acao}}" data-saldo="{{u.quantidade}}" {{#if u.vetado}}disabled data-motivo="{{u.vetado}}"{{else}}{{#unless u.quantidade}}disabled data-motivo="Sem quantidade desta ferramenta — reponha a ferramenta no inventário."{{/unless}}{{/if}}><span class="hud-item-nome">{{u.name}} × {{u.quantidade}}{{#if u.acao}} · {{u.acao}}{{/if}}</span><span class="hud-verbo">Usar</span></button>
     {{/each}}
   </div>
   </div>
@@ -32,7 +36,7 @@
   <h3 class="hud-equip-grupo">{{localize "SHINOBI.Consumiveis"}}</h3>
   <div class="hud-basicas">
     {{#each consumiveisHud as |c|}}
-    <button type="button" data-action="abrirItemHud" data-hud-tipo="controle" data-hud-grupo="consumiveis" data-item-id="{{c.id}}" title="{{c.name}} — abrir item" aria-label="Abrir {{c.name}} × {{c.quantidade}}">{{c.name}} × {{c.quantidade}}</button>
+    <button type="button" data-action="abrirItemHud" data-hud-tipo="controle" data-hud-grupo="consumiveis" data-item-id="{{c.id}}" title="{{c.name}} — abrir item" aria-label="Abrir {{c.name}} × {{c.quantidade}}"><span class="hud-item-nome">{{c.name}} × {{c.quantidade}}</span><span class="hud-verbo">Abrir</span></button>
     {{/each}}
   </div>
   </div>
