@@ -9,7 +9,7 @@
     "verified": 14
   },
   "description": "Compêndio do Shinobi no Sho para Foundry VTT v14: 469 entradas em 28 packs por livro (poderes, aptidões, hijutsus/clãs, equipamentos e invocações) em LevelDB. Requer o sistema Shinobi no Sho. Changelog no README do repositório.",
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.91/shinobi-no-sho-compendium-v1.8.10.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.94/shinobi-no-sho-compendium-v1.8.10.zip",
   "id": "shinobi-no-sho-compendium",
   "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
   "packFolders": [
