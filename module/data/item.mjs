@@ -389,6 +389,7 @@ export class EquipamentoData extends BaseItemData {
      * campo — o schema dá `false` como inicial, então nada quebra.
      */
     schema.equipada = new fields.BooleanField({ required: true, initial: false });
+    schema.mao = new fields.StringField({ required: true, blank: true, initial: "", choices: ["", "esquerda", "direita", "ambas"] });
     /**
      * v2.26.0 — Armadura vestida (LB p. 135–136): uma só por vez. Quando
      * marcada, a absorção do item vai para `recursos.absorcao` e a

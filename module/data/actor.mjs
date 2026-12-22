@@ -852,7 +852,7 @@ export class ShinobiData extends BaseActorData {
     // `temTalento`/`temHijutsuId`/`normNome` — aqui só restam os usos.
     const corpulencia = claId === "akimichi" || temTalentoId("corpulencia");
     const chakraExpandido = claId === "uzumaki" || temTalentoId("chakraExpandido");
-    const rinnegan = temHijutsuId("rinnegan", "Rinnegan");
+    const rinnegan = temHijutsuId("rinnegan", "Rinnegan") || temTalentoId("rinneganAptidao");
     // v2.22.0 — Vitalidade com o Vigor efetivo PERMANENTE (LB p. 272:
     // o bônus de Vigor do tamanho vale para a Vitalidade só quando o
     // aumento é permanente — ex.: Kuchiyose; Baika/Forma Bijuu não
@@ -934,14 +934,16 @@ export class ShinobiData extends BaseActorData {
     // (ex.: armaduras); a dureza efetiva é o MAIOR entre a derivada e
     // a manual — o jogador soma na hora de lançar o dano.
     const fontesDureza = [];
-    if (claId === "kaguya") fontesDureza.push({ nome: "Armadura Óssea", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
-    if (claId === "hoshigaki") fontesDureza.push({ nome: "Predador Aquático", valor: vig >= 12 ? 3 : vig >= 8 ? 2 : 1 });
+    if (claId === "kaguya" || temTalentoId("armaduraOssea")) fontesDureza.push({ nome: "Armadura Óssea", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
+    if (claId === "hoshigaki" || temTalentoId("predadorAquatico")) fontesDureza.push({ nome: "Predador Aquático", valor: vig >= 12 ? 3 : vig >= 8 ? 2 : 1 });
     if (temTalentoId("resistenciaInsaciavel")) fontesDureza.push({ nome: "Resistência Insaciável", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
     const resiliencia = claId === "akimichi" || temTalentoId("resiliencia");
     if (resiliencia) fontesDureza.push({ nome: "Resiliência", valor: Math.floor(vig / 4) });
     // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): +1 de Dureza de Corpo
     // (Nv 2: +2) — mais uma fonte para o "maior vence" (LB p. 274–275).
     if (yamataNivel > 0) fontesDureza.push({ nome: "Yamata no Jutsu", valor: yamataNivel >= 2 ? 2 : 1 });
+    const nivelRaios = Math.min(3, Math.max(0, inteiro(modos.armaduraDeRaios?.nivel, 0, 3)));
+    if (modos.armaduraDeRaios && nivelRaios > 0) fontesDureza.push({ nome: "Armadura de Raios", valor: nivelRaios });
     const durezaCorpo = {
       valor: fontesDureza.reduce((m, f) => Math.max(m, f.valor), 0),
       // Onda 103: fonte 0 (Resiliência Vig<4) não polui o breakdown.
@@ -989,7 +991,7 @@ export class ShinobiData extends BaseActorData {
     // nada no número. max() com o Hachimon: ele já marca a condição,
     // somar dobraria. Surdo −3 idem (condição promete, número cumpre).
     const bonusIniciativaCondicao = statusesCondicao.has("sns-superAcelerado") ? 4
-      : statusesCondicao.has("sns-acelerado") ? 2 : 0;
+      : (statusesCondicao.has("sns-acelerado") || modos.armaduraDeRaios) ? 2 : 0;
     const bonusIniciativaAcelerado = Math.max(bonusIniciativaHachimon, bonusIniciativaCondicao);
     const penalidadeIniciativaSurdo = statusesCondicao.has("sns-surdo") ? -3 : 0;
     const prontidaoIniciativa = this.pericias?.prontidao?.valor ?? 0;
@@ -1017,7 +1019,7 @@ export class ShinobiData extends BaseActorData {
       acelerado: !!portaoAberto || statusesCondicao.has("sns-acelerado") || statusesCondicao.has("sns-superAcelerado"),
       armaduraPesada
     });
-    const deslocamentoSemCondicao = Math.max(1, deslocamentoBase + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0));
+    const deslocamentoSemCondicao = Math.max(1, deslocamentoBase + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0) + (modos.armaduraDeRaios ? nivelRaios * 5 : 0));
     // v3.14.0 — Lento metade / Impedido não se desloca (LB p. 278):
     // informação derivada (o token continua manual); 0 é 0, sem piso 1.
     const deslocamentoCondicao = deslocamentoComCondicoes(deslocamentoSemCondicao, [...statusesCondicao]);

@@ -384,6 +384,7 @@ export function peritoBonusPorPericia(itens) {
   for (const item of itensCriacaoSeguros(itens)) { // onda 229
     const e = escolhaAptidaoGenerica(item);
     if (e?.aptidaoId === "perito" && e.escolhaId) bonus[e.escolhaId] = PERITO_BONUS;
+    if (idAptidaoItem(item) === "arteDeCombate") bonus.arte = PERITO_BONUS;
   }
   return bonus;
 }
@@ -660,7 +661,7 @@ export const TABELA_ARMAS = [
   { id: "shuriken", nome: "Shuriken", classe: "Simples", categoria: "Arremesso", preco: 3, danoArma: 1, danoTexto: "+1", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 18, compartimentos: 1, tipo: "Perfuração", minProjeteis: 3, notas: "Preço por unidade." },
   { id: "kunai", nome: "Kunai", classe: "Simples", categoria: "Arremesso", preco: 2, danoArma: 1, danoTexto: "+1", alcance: 15, alcanceTexto: "15 m", critico: "15-16", itensPorComp: 10, compartimentos: 1, tipo: "Perfuração", minProjeteis: 3, notas: "CC ou CD; preço por unidade." },
   { id: "arcoCurto", nome: "Arco Curto", classe: "Simples", categoria: "Disparo", preco: 30, danoArma: 1, danoTexto: "+1", alcance: 25, alcanceTexto: "25 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
-  { id: "bestaLeve", nome: "Besta Leve", classe: "Simples", categoria: "Disparo", preco: 35, danoArma: 2, danoTexto: "+2", alcance: 25, alcanceTexto: "25 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
+  { id: "bestaLeve", nome: "Besta Leve", classe: "Simples", categoria: "Disparo", preco: 35, danoArma: 2, danoTexto: "+2", alcance: 25, alcanceTexto: "25 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Recarregar: ação de movimento; exige duas mãos (LB p. 130)." },
   { id: "tarjaExplosivaTabela", nome: "Tarja Explosiva", classe: "Simples", categoria: "Explosivo", preco: 10, danoArma: 4, danoTexto: "4", alcance: 0, alcanceTexto: "5 m de diâmetro", critico: "—", itensPorComp: 6, compartimentos: 1, tipo: "Fogo", minProjeteis: null, notas: "Preço por unidade; ver a ferramenta Tarja Explosiva (LB p. 134–135)." },
   { id: "bombaFumacaTabela", nome: "Bomba de Fumaça", classe: "Simples", categoria: "Explosivo", preco: 10, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "10 m de diâmetro", critico: "—", itensPorComp: 6, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade; ver a ferramenta Bomba de Fumaça (LB p. 130)." },
   { id: "bombaLuminosaTabela", nome: "Bomba Luminosa", classe: "Simples", categoria: "Explosivo", preco: 10, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "10 m de diâmetro", critico: "—", itensPorComp: 6, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade." },
@@ -881,7 +882,14 @@ const _entradaArma = (armaOuNome) => {
   return armaOuNome;
 };
 
-export function penalidadeUsarArma(armaOuNome, categorias = [], temEspadachim = false) {
+export function bonusElementoNatural(poderId, posseIds = []) {
+  const posse = new Set([...iteravelOu(posseIds)]);
+  if (poderId === "suiton" && posse.has("elementoNaturalSuiton")) return 2;
+  if (poderId === "doton" && posse.has("elementoNaturalTerra")) return 1;
+  if (poderId === "fuuton" && posse.has("tubosDeAr")) return 2; // Tubos de Ar (H2 p. 49)
+  return 0;
+}
+export function penalidadeUsarArma(armaOuNome, categorias = [], temEspadachim = false, posseIds = []) {
   const entrada = _entradaArma(armaOuNome);
   if (!entrada || lerSeguro(entrada, "classe") !== "Marcial") return 0; // onda 238
   // v2.41.0 (bloco 2) — correção: a linha do helper `norm` tinha
@@ -907,6 +915,11 @@ export function penalidadeUsarArma(armaOuNome, categorias = [], temEspadachim = 
     return false;
   });
   if (coberto) return 0;
+  const posse = new Set([...iteravelOu(posseIds)]);
+  if (posse.has("usarArmaArsenal")) return 0;
+  if (posse.has("laminaDaLua") && ESPADAS_SAMURAI.includes(nomeArma)) return 0;
+  if (posse.has("mestreDosLeques") && nomeArma === "leque gigante") return 0;
+  if (posse.has("demonioDoVento") && nomeArma.startsWith("fuuma shuriken")) return 0;
   if (ligadoOu(temEspadachim) && ESPADAS_SAMURAI.includes(nomeArma) && lerSeguro(entrada, "categoria") !== "Pesada") return 0;
   return -3;
 }
@@ -1889,6 +1902,7 @@ export function equipamentoEspecialDoItem(itemBruto) {
 export const CONDICOES = [
   { id: "acelerado", nome: "Acelerado", efeito: "+2 na Iniciativa; Agilidade dobrada para o deslocamento; pode realizar finta acelerada." },
   { id: "agarrado", nome: "Agarrado", efeito: "Preso pela manobra Agarrar; fica impedido." },
+  { id: "agarrador", nome: "Agarrador", efeito: "Mantém a manobra Agarrar: mãos ocupadas, lento ao arrastar e impedido quando atacado." },
   { id: "amedrontado", nome: "Amedrontado", efeito: "Foge o mais rápido possível ou se encolhe; debilitado e não pode atacar." },
   { id: "amputado", nome: "Amputado", efeito: "Sem um braço/mão; não usa armas de duas mãos nem faz selos, salvo com Mestre dos Selos + Prestidigitação 14." },
   { id: "assustado", nome: "Assustado", efeito: "Afasta-se da origem do medo sem fugir do combate; se não puder se afastar, fica debilitado." },
@@ -2303,7 +2317,8 @@ export function deslocamentoComCondicoes(base, statuses) {
 export const CONDICOES_DIRECIONADAS = [
   { id: "fintado", nome: "Fintado", fonte: "LB p. 263, 277", origem: "quem fintou", beneficiario: "para quem o −2 vale", duracao: "até o fim do próximo turno de quem fintou", multiplasOrigens: false },
   { id: "flanqueado", nome: "Flanqueado", fonte: "LB p. 263, 277", origem: "os dois flanqueadores", beneficiario: null, duracao: "enquanto os dois flanqueadores estiverem em lados opostos", multiplasOrigens: true },
-  { id: "agarrado", nome: "Agarrado", fonte: "LB p. 267–268", origem: "quem agarrou", beneficiario: null, duracao: "enquanto quem agarrou mantiver a concentração", multiplasOrigens: false },
+  { id: "agarrado", nome: "Agarrado", fonte: "LB p. 267–268", origem: "quem agarrou", beneficiario: null, duracao: "enquanto quem agarrou mantiver a manobra", multiplasOrigens: true },
+  { id: "agarrador", nome: "Agarrador", fonte: "LB p. 267–268", origem: "quem está agarrado", beneficiario: null, duracao: "enquanto mantiver a manobra Agarrar", multiplasOrigens: true },
   { id: "assustado", nome: "Assustado", fonte: "LB p. 275–276", origem: "a fonte do medo", beneficiario: null, duracao: "até não estar mais na presença da fonte do medo", multiplasOrigens: false },
   { id: "amedrontado", nome: "Amedrontado", fonte: "LB p. 275–276", origem: "a fonte do medo", beneficiario: null, duracao: "até não estar mais na presença da fonte do medo", multiplasOrigens: false },
   { id: "aterrorizado", nome: "Aterrorizado", fonte: "LB p. 276", origem: "a fonte do medo", beneficiario: null, duracao: "até não estar mais na presença da fonte do medo", multiplasOrigens: false },
@@ -2875,7 +2890,9 @@ export function nivelUsadoValido(nivelUsado, opcoes = {}) {
   // Onda 82 — nível é inteiro: decimal digitado/importado faz floor
   // na raiz (custo/dano/CD nunca recebem 2,9).
   const min = Math.max(1, Math.min(10, Math.floor(finitoOu(minimo, 1) || 1)));
-  const teto = Math.max(min, Math.min(10, Math.floor(finitoOu(comprado, 10) || 10)));
+  // v3.77.252 — comprado 0/negativo não vira 10 (nada comprado:
+  // teto é o mínimo do efeito, nunca nível de graça).
+  const teto = Math.max(min, Math.min(10, Math.floor(finitoOu(comprado, 10))));
   return Math.max(min, Math.min(teto, Math.floor(finitoOu(nivelUsado, min) || min)));
 }
 
@@ -3089,7 +3106,7 @@ export function efeitosAprendidosPoder(poderId, escolhas = []) {
     const efeito = escolhiveis.get(c.efeitoId);
     if (!efeito) continue;
     const atual = mapa.get(c.efeitoId);
-    if (!atual && c.tier === 0) {
+    if (!atual && c.tier === 0 && (efeito.nivel ?? 1) <= c.nivel) {
       mapa.set(c.efeitoId, { efeitoId: c.efeitoId, tier: 0, nivelAprendido: c.nivel });
     } else if (atual && c.tier === atual.tier + 1
       // Onda 214: evoluir só no limiar do tier (LB p. 94, como em
@@ -3277,7 +3294,12 @@ export function estadoEscolhaPoderComum(poderId, opcoes = {}) {
     && niveisVistos.add(c.nivel));
   const aprendidos = efeitosAprendidosPoder(poderId, slots.filter((c) => (c.nivel ?? 0) <= nivelEfetivo));
   const desconhecidos = [...new Set(slots.map((c)=>c.efeitoId).filter((id)=>id && !idsCatalogo.has(id)))];
-  const acima = aprendidos.filter((a) => (escolhiveis.find((e) => e.id === a.efeitoId)?.nivel ?? 1) > nivelEfetivo).map((a)=>a.efeitoId);
+  const acima = [...new Set([
+    ...aprendidos.filter((a) => (escolhiveis.find((e) => e.id === a.efeitoId)?.nivel ?? 1) > nivelEfetivo).map((a)=>a.efeitoId),
+    // v3.77.252 — slot tier0 antes do nível do efeito é pendência
+    // visível mesmo sem aprender (efeitosAprendidos não concede).
+    ...slots.filter((c) => c.tier === 0 && (c.nivel ?? 0) >= 1 && (c.nivel ?? 0) <= nivelEfetivo
+      && (escolhiveis.find((e) => e.id === c.efeitoId)?.nivel ?? 1) > c.nivel).map((c)=>c.efeitoId)])];
   const dentro = aprendidos.map((a)=>a.efeitoId).filter((id) => !acima.includes(id));
   const preenchidos = new Set(slots.filter((c)=>(c.nivel??0)>=1 && (c.nivel??0)<=nivelEfetivo).map((c)=>c.nivel)).size;
   const faltam = Math.max(0, nivelEfetivo - preenchidos);
@@ -3309,8 +3331,37 @@ const tipoContainerItem = (item) => {
   if (claId && claIdConhecido(claId)) return tipoContainerCla(claId);
   return hijutsuPorId(idHijutsuItem(item))?.tipo ?? textoTrim(item?.system?.tipo);
 };
-export function custoPPHijutsu(itemBruto) {
+/** Senjutsu separado por fonte (decisão Ricardo): padrão é a linha
+ * de aptidões do Guia Avançado (GAS p. 16–20); a mesa pode escolher
+ * o poder do Livro Básico (LB p. 239) em Configurações do mundo.
+ * A fonte não escolhida fica preservada, inativa e sem PP — nunca
+ * cobra em dobro quando os dois estão na ficha. */
+export function fonteSenjutsuMesa(valor) {
+  const v = valor === undefined ? opcaoMundo("senjutsuFonte", "gas") : valor;
+  return v === "lb" ? "lb" : "gas";
+}
+const ehSenjutsuLB = (i) => i?.type === "hijutsu" && idHijutsuItem(i) === "senjutsu";
+const nivelSenjutsuGASItem = (i) => i?.type === "talento"
+  ? Number(/^senjutsuNivel([123])$/.exec(textoTrim(i.system?.aptidaoId))?.[1] ?? 0) : 0;
+export function nivelSenjutsuDeItens(itens = [], fonte) {
+  const lista = itensCriacaoSeguros(itens).filter((i) => i && typeof i === "object");
+  if (fonteSenjutsuMesa(fonte) === "lb")
+    return Math.min(3, Math.max(0, ...lista.filter(ehSenjutsuLB).map((i) => nivelContainerDe(i))));
+  return Math.max(0, ...lista.map(nivelSenjutsuGASItem));
+}
+export function avisoSenjutsuSeparado(itens = [], fonte) {
+  const lista = itensCriacaoSeguros(itens).filter((i) => i && typeof i === "object");
+  const temLB = lista.some(ehSenjutsuLB);
+  const temGAS = lista.some((i) => nivelSenjutsuGASItem(i) > 0);
+  const escolhida = fonteSenjutsuMesa(fonte);
+  if (temLB && temGAS) return `Senjutsu do Livro Básico e do Guia Avançado estão separados: vale o ${escolhida === "lb" ? "poder do Livro Básico" : "Senjutsu de aptidão do Guia Avançado"} (configuração da mesa); o outro fica preservado, inativo e sem PP em dobro.`;
+  if (temLB && escolhida === "gas") return "Senjutsu (Poder — Livro Básico) está inativo: a mesa usa o Senjutsu de aptidão do Guia Avançado. Para usar o do Livro Básico, mude em Configurações do mundo; sem PP em dobro.";
+  if (temGAS && escolhida === "lb") return "Senjutsu de aptidão do Guia Avançado está inativo: a mesa usa o Senjutsu (Poder — Livro Básico). Para usar o do Guia, mude em Configurações do mundo; sem PP em dobro.";
+  return "";
+}
+export function custoPPHijutsu(itemBruto, fonteSenjutsu) {
   const item = itemCriacaoSeguro(itemBruto); // onda 229
+  if (ehSenjutsuLB(item) && fonteSenjutsuMesa(fonteSenjutsu) !== "lb") return 0;
   // v2.55.0 — Magen é UM poder só (LB p. 233): o container legado
   // Magen é só acesso/gate; quem cobra PP é o item de poder comum
   // poderId "magen" (efeitos escolhidos). Sem dupla cobrança.
@@ -3436,6 +3487,10 @@ export function validarComboElementos(principalId, secundarioId, optsBruto = {})
   const elem = (e) => ELEMENTOS_BASICOS.includes(e.poderId) ? e.poderId : (e.poderId === "ninpou" ? "ninpou" : null);
   const ep = elem(p), es = elem(s);
   if (ep && es && ep === es) avisos.push(`Combo de Elementos: os efeitos precisam ser de elementos diferentes (ou elemento + Ninpou) — ambos são ${ep} (LB p. 90–91).`);
+  // v3.77.252 — poder não-elemental (Iryou/Fuuinjutsu/Magen/
+  // Rasengan) não entra no Combo, nem como principal nem secundário.
+  if (!ep) avisos.push(`Combo de Elementos: o efeito principal (${p.nome}) não é elemental nem Ninpou — não entra no Combo (LB p. 90–91).`);
+  if (!es) avisos.push(`Combo de Elementos: o efeito secundário (${s.nome}) não é elemental nem Ninpou — não entra no Combo (LB p. 90–91).`);
   for (const [rotulo, e] of [["principal", p], ["secundário", s]]) {
     if (e.acao !== "Padrão") avisos.push(`Combo de Elementos: o efeito ${rotulo} (${e.nome}) precisa ser de ação padrão (é ${e.acao || "—"}) (LB p. 90–91).`);
     if (e.duracao !== "Instantânea") avisos.push(`Combo de Elementos: o efeito ${rotulo} (${e.nome}) precisa ter duração instantânea (é ${e.duracao || "—"}) (LB p. 90–91).`);
@@ -3444,9 +3499,14 @@ export function validarComboElementos(principalId, secundarioId, optsBruto = {})
   const np = inteiroEntre(opts.nivelPrincipal ?? p.nivel ?? 0, 0, 10);
   const ns = inteiroEntre(opts.nivelSecundario ?? s.nivel ?? 0, 0, 10);
   if (Math.abs(np - ns) > 1) avisos.push(`Combo de Elementos: a diferença de níveis entre os efeitos não pode passar de 1 (principal Nv ${np}, secundário Nv ${ns}) (LB p. 90–91).`);
-  if (ligadoOu(opts.comAliado) && opts.diferencaPrecisao != null && finitoOu(opts.diferencaPrecisao) > 3) avisos.push(`Combo de Elementos com aliado: a diferença de precisão entre os dois não pode passar de 3 (é ${finitoOu(opts.diferencaPrecisao)}) (LB p. 90–91).`);
-  const custo = (e, nivel, custoOpt) => Math.max(0, finitoOu(custoOpt ?? e.custo ?? nivel, nivel));
-  const custoTotal = custo(p, np, opts.custoPrincipal) + custo(s, ns, opts.custoSecundario);
+  if (ligadoOu(opts.comAliado) && opts.diferencaPrecisao != null && Math.abs(finitoOu(opts.diferencaPrecisao)) > 3) avisos.push(`Combo de Elementos com aliado: a diferença de precisão entre os dois não pode passar de 3 (é ${Math.abs(finitoOu(opts.diferencaPrecisao))}) (LB p. 90–91).`);
+  // v3.77.252 — custo variável não inventa número (null = texto).
+  const custo = (e, nivel, custoOpt) => custoOpt != null
+    ? Math.max(0, finitoOu(custoOpt, 0)) : custoChakraEfeito(e, nivel);
+  const cp = custo(p, np, opts.custoPrincipal), cs = custo(s, ns, opts.custoSecundario);
+  if (cp === null || cs === null)
+    avisos.push("Combo de Elementos: custo de chakra variável — pague o que o texto do efeito descreve; total não consta (LB p. 90–91).");
+  const custoTotal = cp === null || cs === null ? null : cp + cs;
   return {
     ok: avisos.length === 0,
     avisos,
@@ -3487,14 +3547,18 @@ export function bonusDanoElemento(elemento) {
 /** v2.61.0 — Dano FIXO de efeito comum (LB p. 258: sem grau, dureza
  * vale o dobro): Meteoros 1/nível por meteoro (LB p. 108) e Dano
  * Contínuo = nível (GAS p. 48–49). 0 = efeito sem dano fixo. */
-export function danoFixoEfeitoComum(efeitoId, nivel) {
+export function danoFixoEfeitoComum(efeitoId, nivelBruto) {
   const e = efeitoComumPorId(efeitoId);
-  if (e?.dano === "meteoros" || e?.dano === "danoContinuo") return Math.max(0, finitoOu(nivel));
+  const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
+  if (e?.dano === "meteoros" || e?.dano === "danoContinuo") return nivel;
+  // Nuvem (LB p. 97): 1 fixo por nível usado; Nv 10 dobra.
+  if (efeitoId === "nuvem") return nivel >= 10 ? 2 * nivel : nivel;
   return 0;
 }
 
 export function danoBaseEfeitoComum(efeitoId, nivelBruto, espiritoBruto = 0) {
-  const nivel = finitoOu(nivelBruto), espirito = finitoOu(espiritoBruto);
+  const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
+  const espirito = Math.max(0, Math.floor(finitoOu(espiritoBruto)));
   const esp2 = Math.ceil(espirito / 2);
   const e = efeitoComumPorId(efeitoId);
   const tipo = e?.dano ?? "comum";
@@ -3520,7 +3584,7 @@ export function danoBaseEfeitoComum(efeitoId, nivelBruto, espiritoBruto = 0) {
  * descreve — ver descricao do efeito).
  */
 export function custoChakraEfeito(efeito, nivelBruto) {
-  const nivel = finitoOu(nivelBruto);
+  const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
   if (!efeito) return nivel;
   const c = efeito.custo;
   if (c === null || c === undefined) return nivel;
@@ -3540,37 +3604,39 @@ export function custoChakraEfeito(efeito, nivelBruto) {
  * catálogo, execução e selos. Puro/testável; bônus da ficha
  * (Capacidade, elemento, aptidões) entram na rolagem, não aqui.
  */
-export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10, espirito = 0, inteligencia = 0, poderDonoId = "", capacidade = false, canhaoSemCusto = false } = {}) {
+export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10, espirito = 0, inteligencia = 0, poderDonoId = "", capacidade = false, canhaoSemCusto = false, bonusElementoNatural: bonusNatural = 0 } = {}) {
   if (!efeito) return null;
   const minimo = efeito.nivel ?? 1;
   const teto = Math.max(minimo, Math.min(10, comprado || 10));
   const nivel = nivelUsadoValido(nivelUsado ?? teto, { minimo, comprado: teto });
-  // v3.10.0 — Canhão sem custo (LB p. 95): só com o poder no Nv 2+;
-  // dano dividido pela metade e sem acumular benefícios de outros
-  // efeitos/aptidões/poderes (sem bônus elemental, sem Capacidade).
+  // Canhão sem custo (LB p. 95; decisão Ricardo 2026-12-22): só com
+  // o poder no Nv 2+; soma os bônus e depois divide pela metade
+  // (bônus de dano também são divididos), sem acumular benefícios.
   const semCusto = efeito.id === "canhao" && !!canhaoSemCusto && teto >= 2;
   const chakra = semCusto ? 0 : custoChakraEfeito(efeito, nivel);
   let danoBase = null;
-  if (efeito.dano && efeito.dano !== "nenhum") {
-    danoBase = efeito.id === "chakraNoMesu" ? 2 * nivel
-      : danoBaseEfeitoComum(efeito.id, nivel, espirito);
-  }
+  // Chakra no Mesu (LB p. 120–121): dano letal 2×nível mesmo com
+  // dano "nenhum" no catálogo — preview = executor.
+  if (efeito.id === "chakraNoMesu") danoBase = 2 * nivel;
+  else if (efeito.dano && efeito.dano !== "nenhum")
+    danoBase = danoBaseEfeitoComum(efeito.id, nivel, espirito);
   const poderId = poderDonoId || efeito.poderId
     || PODERES_COMUNS.find((p) => p.efeitos.some((e) => e.id === efeito.id))?.id;
   // v2.94.0 — funcionamento pelo poder dono: Katon/Fuuton +2 dano,
   // Raiton +1, Doton +2 dureza (durezaPoderComum abaixo).
-  if (semCusto && danoBase !== null) danoBase = Math.floor(danoBase / 2);
-  else if (danoBase !== null && !efeito.exclusivo && !["meteoros","colisaoDeOndas"].includes(efeito.id)) {
+  if (danoBase !== null && !efeito.exclusivo && !["meteoros","colisaoDeOndas"].includes(efeito.id)) {
     danoBase += poderComumPorId(poderId)?.danoAdicional ?? 0;
     // Capacidade (LB p. 244): +1 no dano base (não exclusivo).
     if (capacidade && danoBase > 0) danoBase += 1;
+    if (danoBase > 0) danoBase += Math.max(0, Math.floor(finitoOu(bonusNatural)));
   }
+  if (semCusto && danoBase !== null) danoBase = Math.floor(danoBase / 2);
   const dif = poderId === "magen" ? difResistenciaMagen(nivel, inteligencia)
     : efeito.resistencia ? difResistenciaEfeito(efeito, nivel, espirito) : null;
   return { nivelUsado: nivel, minimo, comprado: teto, chakra, canhaoSemCusto: semCusto,
     danoFixo: danoFixoEfeitoComum(efeito.id, nivel),
     chakraVariavel: chakra === null, danoBase, difResistencia: dif,
-    dureza: durezaPoderComum(poderId, nivel, espirito),
+    dureza: durezaEfeitoComum(efeito.id, poderId, nivel, espirito), // v3.77.250 fonte unica
     execucao: { acao: efeito.acao ?? "", alcance: efeito.alcance ?? "",
       alvo: efeito.alvo ?? "", duracao: efeito.duracao ?? "",
       selos: efeito.selos ?? true, habilidadeTeste: efeito.habilidadeTeste ?? "nenhum",
@@ -3624,8 +3690,9 @@ export function previaAcaoHud(dados = {}) {
   return { titulo, subtitulo: texto(subtitulo), linhas, resumo: resumoCurto };
 }
 
-export function difResistenciaEfeito(efeito, nivel, espirito = 0) {
-  const base = 9 + finitoOu(nivel) + Math.ceil(finitoOu(espirito) / 2);
+export function difResistenciaEfeito(efeito, nivelBruto, espirito = 0) {
+  const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
+  const base = 9 + nivel + Math.ceil(Math.max(0, finitoOu(espirito)) / 2);
   const dif = efeito?.resistencia?.dif ?? "padrao";
   if (dif === "padrao-2") return base - 2;
   if (dif === "padrao-3") return base - 3;
@@ -3636,17 +3703,28 @@ export function difResistenciaEfeito(efeito, nivel, espirito = 0) {
  * Dif de resistência de Magen (LB p. 233): 9 + nível do poder +
  * Inteligência ÷ 2 (capanga +3 — o mestre soma).
  */
-export function difResistenciaMagen(nivel, inteligencia = 0) {
-  return 9 + finitoOu(nivel) + Math.ceil(finitoOu(inteligencia) / 2);
+export function difResistenciaMagen(nivelBruto, inteligencia = 0) {
+  const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
+  return 9 + nivel + Math.ceil(Math.max(0, finitoOu(inteligencia)) / 2);
 }
 
 /**
  * Dureza comum de um poder comum (LB p. 91): nível + Espírito ÷ 2,
  * + durezaAdicional (Doton +2).
  */
-export function durezaPoderComum(poderId, nivel, espirito = 0) {
+export function durezaPoderComum(poderId, nivelBruto, espirito = 0) {
   const p = poderComumPorId(poderId);
-  return finitoOu(nivel) + Math.ceil(finitoOu(espirito) / 2) + (p?.durezaAdicional ?? 0);
+  const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
+  return nivel + Math.ceil(Math.max(0, finitoOu(espirito)) / 2) + (p?.durezaAdicional ?? 0);
+}
+/** Dureza do efeito (fonte única): Prisão de Água metade (LB p.112),
+ * Barreira Nv9 +2 (LB p.97-98), Nuvem Nv10 +3 (LB p.97). */
+export function durezaEfeitoComum(efeitoId, poderId, nivel, espirito = 0) {
+  const base = durezaPoderComum(poderId, nivel, espirito);
+  if (efeitoId === "prisaoDeAgua") return Math.ceil(base / 2);
+  if (efeitoId === "barreira" && finitoOu(nivel) >= 9) return base + 2;
+  if (efeitoId === "nuvem" && finitoOu(nivel) >= 10) return base + 3;
+  return base;
 }
 
 /**
@@ -3751,7 +3829,7 @@ export function pontosPorNC(ncBruto, ppPorNC = 2) {
     // LB p. 32: progressão infinita somando +6/+4/+2 por NC além do 20.
     const extra = nc - 20;
     const base = NIVEL_CAMPANHA[NIVEL_CAMPANHA.length - 1];
-    return { nc, atributos: base.atributos + 6 * extra, pericias: base.pericias + 4 * extra, poderes: poderesPorNC(nc, ppPorNC), atributoMinimo: 8 };
+    return { nc, atributos: base.atributos + 6 * extra, pericias: base.pericias + 4 * extra, poderes: poderesPorNC(nc, ppPorNC), atributoMinimo: 8 + Math.floor((nc - 19) / 2) };
   }
   return { ...NIVEL_CAMPANHA[0], nc, poderes: poderesPorNC(nc, ppPorNC) };
 }
@@ -3996,8 +4074,8 @@ export const MANOBRAS_DETALHES = [
     todo: "" },
   { id: "disparar", nome: "Disparar", fonte: "LB p. 262; GAS p. 86 (revisão *)",
     acaoBase: "Padrão", teste: "CD", dif: null,
-    efeito: "Ataque à distância com arma de longo alcance (arco, besta) — teste de CD contra Dif 9 + ESQ do alvo. −3 de precisão quando há um inimigo em combate próximo (1 m) — ou, opcionalmente, o Teste de Combate Próximo (Concentração, LB p. 40; v2.3.0). Recarregar a arma é uma ação parcial (manual). Revisão do Guia (GAS p. 86): também pode atacar além do alcance padrão, com −2 de precisão por incremento de 50% do alcance (ex.: arma de 10 m — 15 m com −2, 20 m com −4). O alcance da arma vem da Tabela de Armas (LB p. 137–138), na base (TABELA_ARMAS). Armas de fogo usam o disparo de Armas de Fogo (v1.2.0), não este botão.",
-    todo: "A recarga (ação parcial) é manual — o jogador registra; o alcance vem da Tabela de Armas, na base (v2.9.0)." },
+    efeito: "Ataque à distância com arma de longo alcance (arco, besta) — teste de CD contra Dif 9 + ESQ do alvo. −3 de precisão quando há um inimigo em combate próximo (1 m) — ou, opcionalmente, o Teste de Combate Próximo (Concentração, LB p. 40; v2.3.0). Recarga: arco não consome ação; besta leve ação de movimento e pesada ação padrão (LB p. 130; GAS p. 59–60), Saque Rápido reduz. Revisão do Guia (GAS p. 86): também pode atacar além do alcance padrão, com −2 de precisão por incremento de 50% do alcance (ex.: arma de 10 m — 15 m com −2, 20 m com −4). O alcance da arma vem da Tabela de Armas (LB p. 137–138), na base (TABELA_ARMAS). Armas de fogo usam o disparo de Armas de Fogo (v1.2.0), não este botão.",
+    todo: "A recarga é manual — o jogador registra a ação; o alcance vem da Tabela de Armas, na base (v2.9.0)." },
   { id: "fintar", nome: "Fintar", fonte: "LB p. 263",
     acaoBase: "Padrão", teste: "Agilidade contra Prontidão", dif: null,
     efeito: "Teste de Agilidade contra a Prontidão do alvo (teste resistido — Dif 9 + Prontidão do alvo). Sucesso: o alvo fica Fintado — −2 de precisão na defesa dele contra o próximo ataque corporal ou técnica de toque, até o fim do próximo turno de quem fintou. Pode conceder a finta a um aliado (o aliado recebe o benefício). Só 1 finta por rodada por jogador, contra 1 inimigo.",
@@ -4244,7 +4322,6 @@ export function categoriasAcaoManobra(manobraId, flags = {}) {
  * ação ou de um preparo específico.
  */
 export const MANOBRAS_FORA_DO_HUD = [
-  { id: "agarrar", motivo: "Ricardo, 2026-12-17: Agarrar não será automatizado; Agarrar, manter, escapar e efeitos ficam com a mesa. A condição Agarrado continua aplicável pelo token." },
   { id: "amarrar", motivo: "Exige o Kousen (ferramenta específica) e as linhas preparadas — manobra muito específica; continua no catálogo da ficha (LB p. 132)." },
   { id: "puxarProjetil", motivo: "Segundo ataque na mesma ação do arremesso com Kousen — só existe junto ao Amarrar; continua no catálogo da ficha (LB p. 132)." },
   { id: "criarArma", motivo: "É o efeito Criar Arma do Ninpou (LB p. 95–96) — usa-se pelo poder na seção Poderes, não como manobra solta." },
@@ -4483,8 +4560,6 @@ export const MODOS = [
   { id: "socoAgarrado", nome: "Soco Agarrado", fonte: "LB p. 72", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ataque desarmado sem defesa por Bloqueio, só vs alvo desarmado/arma leve."] },
   { id: "socoGancho", nome: "Soco em Gancho", fonte: "LB p. 72", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Último golpe do Múltiplo +1 precisão e +1 dano; sem Progressivo/Poderoso."] },
   { id: "voadora", nome: "Voadora", fonte: "LB p. 72", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Investida com Derrubar Agressivo desarmado: -1 precisão, +2 dano, +3 Dif para não cair; sem Múltiplo nem acumular Poderoso."] },
-  { id: "desarmeAgressivo", nome: "Desarme Agressivo", fonte: "LB/GAS", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Modo de manobra v2.89.0"] },
-  { id: "roubar", nome: "Roubar", fonte: "LB/GAS", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Modo de manobra v2.89.0"] },
   // v2.22.0 — Modos de tamanho (mesmo mecanismo dos demais modos; só
   // aparecem no HUD para quem tem o poder/aptidão). Ao ativar, o
   // tamanho efetivo do ator muda e os valores derivados (alcance CC,
@@ -4492,6 +4567,7 @@ export const MODOS = [
   // recalculam; ao desativar, volta ao tamanho base (LB p. 271–272).
   { id: "baika", nome: "Baika no Jutsu", fonte: "LB p. 151–152", tipo: "poder", ativacao: "Ação de movimento", custo: "Nv 1: 1; Nv 4: 3; Nv 5: 4; Nv 6: 5 de chakra", duracao: "Contínua (o jogador escolhe quando encerrar)", beneficios: ["Nv 1: fica roliço (Nikudan Sensha)", "Nv 4: tamanho Grande; Nv 5: Enorme; Nv 6: Imenso", "A partir do Nv 4, itens e armas crescem junto (danos não mudam)", "Não pode usar Clone enquanto estiver sob efeito"] },
   { id: "monstroDeAgua", nome: "Monstro de Água", fonte: "H1 p. 13", tipo: "poder", ativacao: "Ação padrão", custo: "— (o livro não declara custo)", duracao: "Sustentada", beneficios: ["Tamanho Enorme", "Ataques corporais com os benefícios do Braço de Água (+3 de Espírito no lugar da Força)", "Funde-se com água já existente (o livro não declara a quantidade)"] },
+  { id: "armaduraDeRaios", nome: "Armadura de Raios", fonte: "H1 p. 64–65", tipo: "aptidao", ativacao: "Ação parcial", custo: "Nv 1: 4; Nv 2: 6; Nv 3: 8 de chakra", duracao: "Nv 1 sustentada; Nv 2+ contínua", beneficios: ["Dureza de corpo 1/2/3 (maior vence)", "Deslocamento +5/+10/+15 m e acelerado", "Nv 2+: +1/+2 de dano em efeitos Nintaijutsu", "Ataques corporais sob Energizar Raiton (vantagem elemental no card)"] },
   { id: "yamataNoJutsu", nome: "Yamata no Jutsu", fonte: "H2 p. 40–41", tipo: "aptidao", ativacao: "Ação de movimento", custo: "Nv 1: 5; Nv 2: 7 de chakra", duracao: "Contínua", beneficios: ["Forma de serpente Enorme (Nv 2: Imenso)", "Bônus em Destreza igual ao de Força e Vigor da forma", "+1 de Dureza de Corpo (Nv 2: +2)", "Incapaz de usar armas ou técnicas além das do Hebi Ninpou (sem selos, sem penalidade por combate próximo)"] },
   { id: "modoChou", nome: "Modo Chou (Controle de Caloria)", fonte: "LB p. 154", tipo: "poder", ativacao: "Ação parcial (Controle de Caloria Nv 3)", custo: "Verde: 3 Vit; Amarelo: 5 Vit; Vermelho: 7 Vit (1×/cena cada nível)", duracao: "1 cena (por pílulas: contínua por 3 turnos)", beneficios: ["Deixa de sofrer as penalidades da Resiliência", "Pode substituir Agilidade pelo dobro do nível do Baika Ninpou no deslocamento e em testes de Finta (sem aumento do Baika)", "Pré-requisito: Controle de Caloria (o custo em Vitalidade e os bônus de Força/chakra de cada nível são aplicados à mão — o modo só marca o estado)"] }
 ];
@@ -4513,13 +4589,12 @@ export const MODOS_MANOBRA_DETALHES = [
   { id: "ataqueMultiplo", classe: "ataque", coexisteCom: ["ataquePoderoso", "ataqueProgressivo", "chuteDuplo", "socoGancho", "seguirSombra"] },
   { id: "ataquePoderoso", classe: "ataque", coexisteCom: ["ataqueMultiplo"] },
   { id: "ataqueProgressivo", classe: "ataque", coexisteCom: ["ataqueMultiplo", "seguirSombra"] },
-  { id: "bloquearArma", classe: "defesa", coexisteCom: ["roubar", "contragolpe"] },
+  { id: "bloquearArma", classe: "defesa", coexisteCom: ["contragolpe"] },
   { id: "chuteDuplo", classe: "ataque", coexisteCom: ["ataqueMultiplo", "ataqueGiratorio", "chuteGiratorio"] },
   { id: "chuteGiratorio", classe: "ataque", coexisteCom: ["ataqueGiratorio", "chuteDuplo"] },
   { id: "chuteInverso", classe: "ataque", coexisteCom: [] },
   { id: "contragolpe", classe: "defesa", coexisteCom: ["bloquearArma"] },
   { id: "derrubarAgressivo", classe: "ataque", coexisteCom: ["arremessar", "rasteira", "voadora"] },
-  { id: "desarmeAgressivo", classe: "ataque", coexisteCom: ["roubar"] },
   { id: "desarmeDistancia", classe: "ataque", coexisteCom: [] },
   { id: "estiloZuiQuan", classe: "defesa", coexisteCom: [] },
   { id: "flechadaJoelho", classe: "ataque", coexisteCom: [] },
@@ -4527,7 +4602,6 @@ export const MODOS_MANOBRA_DETALHES = [
   { id: "golpeCarate", classe: "ataque", coexisteCom: [] },
   { id: "instanciaFalange", classe: "defesa", coexisteCom: [] },
   { id: "rasteira", classe: "ataque", coexisteCom: ["derrubarAgressivo"] },
-  { id: "roubar", classe: "ataque", coexisteCom: ["desarmeAgressivo", "bloquearArma"] },
   { id: "seguirSombra", classe: "ataque", coexisteCom: ["arremessar", "ataqueMultiplo", "ataqueProgressivo"] },
   { id: "socoAgarrado", classe: "ataque", coexisteCom: [] },
   { id: "socoGancho", classe: "ataque", coexisteCom: ["ataqueMultiplo"] },
@@ -4536,6 +4610,82 @@ export const MODOS_MANOBRA_DETALHES = [
 export function modoManobraPorId(id){ return MODOS_MANOBRA_DETALHES.find(m=>m.id===id) ?? null; }
 /** v2.90.0 — Ataque Múltiplo (LB p.68-69): dano base total dividido igualmente, resto nos primeiros (10=5+5 ou 4+3+3). */
 export function dividirDanoBaseAtaqueMultiplo(base, golpes){ const n=golpes===3?3:2, b=Math.max(0,Math.floor(finitoOu(base))), q=Math.floor(b/n), r=b-q*n; return Array.from({length:n},(_,i)=>q+(i<r?1:0)); }
+
+/** Recarga de arma de disparo (decisão Ricardo 2026-12-22, livros
+ * conferidos): arco não consome ação; besta leve = movimento e
+ * pesada = padrão (LB p. 130; GAS p. 59–60); Saque Rápido reduz
+ * leve p/ parcial e pesada p/ movimento (LB/GAS revisão). */
+export function recargaArmaDisparo(armaId, saqueRapido=false){
+  const id=String(armaId??"");
+  if(/^arco/.test(id)) return "livre";
+  if(id==="bestaLeve") return saqueRapido ? "parcial" : "movimento";
+  if(id==="bestaPesada") return saqueRapido ? "movimento" : "padrao";
+  return null;
+}
+
+/** Kurohigi (H2 p. 96–97; decisão Ricardo): evolução sequencial —
+ * Nv 4 exige ter cumprido o Nv 3, não pula nível. */
+export function nivelKurohigiEfetivo({tem=false,prestidigitacao=0,mecanismos=0}={}){
+  if(!tem) return 0;
+  const pres=finitoOu(prestidigitacao), mec=finitoOu(mecanismos);
+  let nivel=1;
+  if(pres>=10) nivel=2;
+  if(nivel===2 && pres>=12 && mec>=12) nivel=3;
+  if(nivel===3 && pres>=14) nivel=4;
+  return nivel;
+}
+
+/** Arma de par em item único (Sai/Tonfa/Aian Nakkuru +1/+1, LB
+ * p. 58–60, 130): sem Ambidestria usa só uma (dano de uma); com
+ * Ambidestria soma as duas. Shuang Gou é par de itens (GAS p. 67:
+ * 1 uma, 3 em par) — tratado em documents.danoArmaPar. */
+export function danoArmaParItem(armaId, ambidestria=false){
+  const tab=armaTabelaPorId(armaId);
+  if(!tab || tab.id==="shuangGou" || !String(tab.danoTexto??"").includes("/")) return null;
+  const partes=String(tab.danoTexto).split("/").map(x=>parseInt(x,10)).filter(Number.isFinite);
+  if(partes.length<2) return null;
+  return ambidestria ? partes[0]+partes[1] : partes[0];
+}
+
+/** v3.77.271 — Ambidestria (LB p. 60; GAS p. 23–30): armas
+ * diferentes precisam mesmo atributo de dano, margem de crítico e
+ * precisão; Shuang Gou só com outra igual (GAS p. 67). Retorna
+ * motivos; vazio = compatível. Aviso, não bloqueio (Ricardo). */
+export function incompatibilidadeAmbidestria(a,b){
+  if(!a||!b) return [];
+  const motivos=[];
+  if((a.id==="shuangGou")!==(b.id==="shuangGou")) motivos.push("Shuang Gou só funciona com outra Shuang Gou");
+  if(a.atributoDano&&b.atributoDano&&a.atributoDano!==b.atributoDano) motivos.push(`atributo de dano diferente (${a.atributoDano} × ${b.atributoDano})`);
+  if(a.critico&&b.critico&&a.critico!==b.critico) motivos.push(`margem de crítico diferente (${a.critico} × ${b.critico})`);
+  if(Number.isFinite(a.precisao)&&Number.isFinite(b.precisao)&&a.precisao!==b.precisao) motivos.push(`precisão diferente (${a.precisao} × ${b.precisao})`);
+  return motivos;
+}
+/** Mãos necessárias: Longa/Pesada/Disparo e arma dupla/par em item
+ * único ocupam as duas; Leve/Mediana/Arremesso uma (LB p. 128–134). */
+export function maosNecessariasArma(arma){
+  if(!arma) return 1;
+  if(arma.duasMaos===true) return 2;
+  if(["Longa","Pesada","Disparo"].includes(arma.categoria)) return 2;
+  if(String(arma.danoTexto??"").includes("/")) return 2;
+  return 1;
+}
+/** Estado das mãos a partir dos itens equipados (system.mao:
+ * esquerda|direita|ambas; legado equipado sem mão ocupa direita,
+ * depois esquerda). */
+export function estadoMaos(itens=[]){
+  const maos={esquerda:null,direita:null};
+  const equipados=(Array.isArray(itens)?itens:[]).filter(i=>i?.system?.equipada);
+  for(const i of equipados){
+    const mao=i.system?.mao;
+    if(mao==="ambas"){maos.esquerda??=i;maos.direita??=i;}
+    else if(mao==="esquerda"||mao==="direita") maos[mao]??=i;
+  }
+  for(const i of equipados){
+    if(i.system?.mao) continue;
+    if(!maos.direita) maos.direita=i; else if(!maos.esquerda) maos.esquerda=i;
+  }
+  return {...maos,livres:["esquerda","direita"].filter(m=>!maos[m])};
+}
 
 export const MODOS_MANOBRA = {
   defensivo: ["combateDefensivo", ...MODOS_MANOBRA_DETALHES.filter(m=>m.classe==="defesa").map(m=>m.id)],
@@ -4559,7 +4709,7 @@ export function grupoDoModo(id) {
  * Manobra/Combate; nível só em multinível; modo (Shunjutsu,
  * manobra, Combate Defensivo) vira selo vermelho + botão na ficha;
  * uso direto não é passiva. Sem página/custo. */
-export const USOS_DIRETOS_APTIDAO = ["ataqueEmMovimento","dePe","rolamento","retiradaRapida","trespassar","oportunistaNv2","diligenteNv2","diligente"];
+export const USOS_DIRETOS_APTIDAO = ["ataqueEmMovimento","dePe","rolamento","retiradaRapida","trespassar","oportunistaNv2","diligente"];
 export function fichaAptidaoComum(det, nivel = 1) {
   if (!det) return { subtitulo: "Aptidão", selos: [], modoId: null };
   const cat = { Gerais: "Geral", "Técnicas": "Técnica" }[det.categoria] ?? det.categoria ?? "";
@@ -4577,6 +4727,8 @@ export function fichaAptidaoComum(det, nivel = 1) {
     selos.push({ rotulo: `Modo de ${classe}`, modo: true }, { rotulo: "1 de ataque + 1 de defesa" });
   } else if (USOS_DIRETOS_APTIDAO.includes(det.id)) {
     selos.push({ rotulo: "Uso direto" });
+  } else if (det.acao || det.superficie) {
+    selos.push({ rotulo: det.acao || ({acao:"Ação",reacao:"Reação",defesa:"Defesa",controle:"Controle",modo:"Modo"}[det.superficie] ?? "Uso") });
   } else {
     selos.push({ rotulo: "Passiva" });
   }
@@ -4612,13 +4764,21 @@ export function fichaPoderComum(poder, { nivel = 1, escolhas = [], naturezaNome 
         estado: acima ? "acima do nível" : vigentes.has(e.id) ? "ganha por nível" : "substituída por nível maior" };
     });
   } else {
-    const porSlot = new Map((escolhas ?? []).map((c) => [c.nivel, c]));
-    const nomes = new Map(efeitosEscolhiveisPoderComum(poder.id).map((e) => [e.id, e.nome]));
+    const porSlot = new Map();
+    for (const c of escolhas ?? []) if (!porSlot.has(c.nivel)) porSlot.set(c.nivel, c);
+    const catalogo = new Map(efeitosEscolhiveisPoderComum(poder.id).map((e) => [e.id, e]));
+    const aprendidos = efeitosAprendidosPoder(poder.id, [...porSlot.values()]);
     slots = Array.from({ length: nv }, (_, i) => i + 1).map((n) => {
       const c = porSlot.get(n);
       if (!c) return { nivel: n, nome: "escolha pendente", estado: "pendente", pendente: true, acima: false };
-      return { nivel: n, nome: nomes.get(c.efeitoId) ?? c.efeitoId, pendente: false, acima: false,
-        estado: (c.tier ?? 0) > 0 ? `evolução ${c.tier}` : "aprendido" };
+      const efeito = catalogo.get(c.efeitoId);
+      if (!efeito) return { nivel: n, nome: "efeito desconhecido", estado: "pendente", pendente: true, acima: false };
+      const acimaSlot = (c.tier ?? 0) === 0 && (efeito.nivel ?? 1) > n;
+      const evolucaoInvalida = (c.tier ?? 0) > 0
+        && (aprendidos.find((a) => a.efeitoId === c.efeitoId)?.tier ?? -1) < c.tier;
+      const pendente = acimaSlot || evolucaoInvalida;
+      return { nivel: n, nome: efeito.nome, pendente, acima: acimaSlot,
+        estado: pendente ? "pendente" : (c.tier ?? 0) > 0 ? `evolução ${c.tier}` : "aprendido" };
     });
   }
   return { subtitulo: poder.tipo ? `Poder comum · ${poder.tipo}` : "Poder comum",
@@ -4653,10 +4813,13 @@ export function modoPorId(id) { return MODOS.find((m) => m.id === id) ?? null; }
 /** Onda 143 — modo explicitamente desligado na flag (false/"false"/
  * {ativo:false}) não está ativo: quem grava usa {ativo:true} ou
  * apaga a chave; registro sem `ativo` (ataquePesado, esquiva do
- * Combate Defensivo) continua valendo como antes. */
+ * Combate Defensivo) continua valendo como antes. v3.77.309 —
+ * `ativo` presente e ≠ true (0/"0"/null/[]/1 forjados) também é
+ * desligado na raiz: derivados/HUD/ficha liam lerModos cru e o
+ * modo desligado bonificava (documents já filtrava, onda 179). */
 const modoLigado = (m) => m !== undefined && m !== null && m !== false
   && m !== "false" && m !== 0
-  && !(m && typeof m === "object" && (m.ativo === false || m.ativo === "false"));
+  && !(m && typeof m === "object" && "ativo" in m && m.ativo !== true);
 export function lerModos(fonte) {
   if (!fonte) return {};
   const brutosBruto = fonte.flags?.["shinobi-no-sho"]?.modos ?? fonte._modos ?? {};
@@ -4699,7 +4862,13 @@ export function lerModos(fonte) {
  * `esquiva` é true quando o ataque consumiu o Combate Defensivo
  * (o +3 de Esquiva passa a valer até o início do próximo turno).
  */
-export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = false, ehManobraEspecial = false } = {}) {
+export function modosDefesaConsumiveis(modos, { tipo="", habilidadeId="", categoria="" } = {}) {
+  const tem=(id)=>modoLigado((modos??{})[id]); const cat=String(categoria).trim().toLowerCase(); const ids=[];
+  if (tipo==="bloqueio" && habilidadeId==="cc" && cat && cat!=="desarmado") { if(tem("bloquearArma"))ids.push("bloquearArma"); if(tem("contragolpe"))ids.push("contragolpe"); }
+  if (tipo==="bloqueio" && habilidadeId==="cd" && tem("apanharObjetos")) ids.push("apanharObjetos");
+  return ids; // posturas (Zui Quan/Falange) duram turnos: nao consomem
+}
+export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = false, ehManobraEspecial = false, manobraEspecialId = null, investida = false, forca = 0 } = {}) {
   const tem = (id) => modoLigado((modos ?? {})[id]); // onda 143
   const consumidos = [];
   const notas = [];
@@ -4707,18 +4876,21 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
   let bonusDano = 0;
   let bonusPrecisao = 0;
   let esquiva = false;
+  let semDano = false;
+  let ignorarDureza = 0;
   // Onda 80: modo corporal não consome nem bonifica CD — em CD só
   // Desarme à Distância/Flechada no Joelho (GAS p. 32-34); em CC
   // esses dois não entram.
   if (habilidadeId === "cd") {
     for (const id of ["desarmeDistancia", "flechadaJoelho"]) {
       if (!tem(id)) continue;
+      if (manobraEspecialId !== (id==="desarmeDistancia" ? "desarmar" : "derrubar")) continue;
       consumidos.push(id);
-      notas.push(`Modo de manobra ${id} declarado (v2.89.0) — efeito do livro aplicado/notado no fluxo.`);
+      notas.push(id==="desarmeDistancia" ? "Desarme à Distância (GAS p. 32): Desarmar à distância sem penalidade e sem dano; Nv2 causa dano normal −1 grau." : "Flechada no Joelho (GAS p. 33–34): Derrubar à distância sem penalidade e sem dano; Nv2 dano −1 grau e crítico deixa lento.");
     }
-    return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva };
+    return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva, semDano, ignorarDureza };
   }
-  if (habilidadeId !== "cc") return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva };
+  if (habilidadeId !== "cc") return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva, semDano, ignorarDureza };
   // v2.24.0 — Hachimon Tonkou (LB p. 204, "Restrição de Bônus"):
   // com os portões abertos, todos os outros bônus de dano ou de
   // Força são anulados (valem só os bônus de Força por tamanho, o
@@ -4730,7 +4902,7 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
     consumidos.push("combateDefensivo");
     penalidade += -2;
     esquiva = true;
-    notas.push("Combate Defensivo (LB p. 58–60): −2 de precisão; +3 de Esquiva até o início do próximo turno.");
+    notas.push("Combate Defensivo (LB p. 58–60): −2 de precisão; +3 de Esquiva até o início do próximo turno; não combina com Rasteira/Investida (bônus de precisão anulado).");
   }
   // v2.78.0 — só um modo ofensivo por vez: legado com Ataque
   // Poderoso + Golpe Atemi ativos aplica um só (Atemi desarmado,
@@ -4757,23 +4929,43 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
   }
 
   // v2.89.0 — demais modos de ataque: consome e aplica números simples; resto vira nota p/ fluxo/mestre.
+  // v3.77.224 — contexto do livro: modo fora do contexto não
+  // consome nem bonifica (fica armado p/ a ação certa).
+  const multiplo = tem("ataqueMultiplo");
   for (const m of MODOS_MANOBRA_DETALHES.filter(x=>x.classe==="ataque")) {
     if (!tem(m.id) || consumidos.includes(m.id)) continue;
     if (m.id==="golpeAtemi" && !desarmado) continue;
     if (m.id==="desarmeDistancia" || m.id==="flechadaJoelho") continue;
+    if (m.id==="rasteira" && (manobraEspecialId!=="derrubar" || tem("combateDefensivo"))) continue;
+    if (m.id==="socoGancho" && !multiplo) continue;
+    if (m.id==="ataqueProgressivo" && !multiplo) continue;
+    if (m.id==="chuteGiratorio" && !desarmado) continue;
+    if (m.id==="voadora" && !(investida && desarmado)) continue;
+    if (m.id==="ataqueAtordoante" && ehManobraEspecial) continue;
+    if (m.id==="derrubarAgressivo" && manobraEspecialId!=="derrubar") continue;
+    if (["arremessar","seguirSombra"].includes(m.id)) continue; // contexto proprio: nao queima no Golpear
+    if (["chuteInverso","socoAgarrado"].includes(m.id) && !desarmado) continue;
     consumidos.push(m.id);
     if (m.id==="rasteira"||m.id==="socoGancho") bonusPrecisao+=1;
-    // Onda 122: Hachimon anula bônus de dano de modo (LB p. 204),
-    // como já valia p/ Ataque Poderoso/Golpe Atemi acima.
     if (!hachimonAtivo && (m.id==="chuteGiratorio"||m.id==="voadora")) bonusDano+=2;
     if (!hachimonAtivo && m.id==="socoGancho") bonusDano+=1;
     if (m.id==="voadora") penalidade+=-1;
-    notas.push(`Modo de manobra ${m.id} declarado (v2.89.0) — efeito do livro aplicado/notado no fluxo.`);
+    if (m.id==="ataqueAtordoante") { semDano=true; notas.push(`Ataque Atordoante (LB p. 68): ataque corporal sem dano; se acertar, o alvo testa Vigor Dif ${7+(Number.isFinite(forca)?Math.trunc(forca):0)} ou fica atordoado até o fim do próximo turno.`); continue; }
+    if (m.id==="ataqueGiratorio") { notas.push("Ataque Giratório (LB p. 68): um teste atinge todos no alcance corpo-a-corpo; cada alvo defende separadamente."); continue; }
+    if (m.id==="ataqueProgressivo") { notas.push("Ataque Progressivo (LB p. 69): se o último golpe do Ataque Múltiplo acertar, faça +2 rolagens contra a última defesa; cada acerto soma +1 de dano ao último golpe."); continue; }
+    if (m.id==="golpeCarate") { ignorarDureza = Math.max(ignorarDureza, 2); notas.push("Golpe Caratê (LB p. 71): ignora até 2 de dureza de corpo (até 10 contra objeto)."); continue; }
+    if (m.id==="derrubarAgressivo") { notas.push("Derrubar Agressivo (LB p. 70): Derrubar causando dano; alvo testa Vigor Dif 2+CC do atacante para ficar de pé."); continue; }
+    if (m.id==="voadora") { notas.push("Voadora (LB p. 72): −1 precisão, +2 dano, +3 na Dif para o alvo não cair."); continue; }
+    if (m.id==="chuteDuplo") { notas.push("Chute Duplo (LB p. 70): se o primeiro chute acertar, o segundo recebe +1 de precisão."); continue; }
+    if (m.id==="rasteira") { notas.push("Rasteira (LB p. 71): +1 de precisão no Derrubar."); continue; }
+    if (m.id==="socoGancho") { notas.push("Soco em Gancho (LB p. 72): último golpe do Ataque Múltiplo +1 precisão e +1 dano."); continue; }
+    if (m.id==="arremessar") { notas.push(`Arremessar (GAS p. 31–32): arremessa até ${Math.min(10, Math.max(0, Math.trunc(Number(forca)||0)))} m; colisão causa dano fixo igual à Força (máx. 10).`); continue; }
+    notas.push(`Modo de manobra ${m.id} declarado — efeito do livro aplicado/notado no fluxo.`);
   }
   // LB p. 251: penalidades de fontes diferentes somam até −3.
   const penalidadeCap = Math.max(-3, penalidade);
   if (penalidadeCap !== penalidade) notas.push(`Penalidades limitadas a −3 no mesmo teste (LB p. 251): ${penalidade} → ${penalidadeCap}.`);
-  return { penalidade: penalidadeCap, bonusDano, bonusPrecisao, consumidos, notas, esquiva };
+  return { penalidade: penalidadeCap, bonusDano, bonusPrecisao, consumidos, notas, esquiva, semDano, ignorarDureza };
 }
 
 /**
@@ -5123,10 +5315,72 @@ export function efeitoRestritoComGate(efeito) {
 }
 
 /** Efeitos catalogados de um hijutsu pelo id do catálogo ([]) quando não há). */
+/** Efeitos Permitidos dos livros (procurado nos 4 livros antes de
+ * dizer "sem efeitos"): poder restrito com efeitos segue as regras
+ * do Ninpou/elemento base, salvo regra própria (Gobi/Bakuton).
+ * Listas verificadas: Dokujutsu GAS p. 8–9; Hibon LB p. 212
+ * (= Ninpou); Yonbi GAS p. 102–103; Sanbi/Rokubi = Suiton comum
+ * GAS p. 101/106; Aoi = Katon comum GAS p. 100; Kami H1;
+ * Senninka H1; Sumi/Kumo/Hebi/Ototon/Kibaku/Futton/Shakuton/
+ * Shouton H2; Jiton II H2 p. 63 (todos Ninpou + Imergir +
+ * Colisão de Ondas). Exclusivos vêm de EFEITOS_HIJUTSU/PODERES_BIJUU. */
+const EFEITOS_PERMITIDOS_RESTRITOS = {
+  dokujutsu: ["canhao","orbe","raio","danoContinuo","purificar","flechas","lanca","ricochete","energizar","soproDestrutivo","coluna","nuvem","missil","ondaExplosiva","correnteza"],
+  hibon: "ninpou", magen: "magen",
+  aoiKaton: "katon", sanbiSuiton: "suiton", rokubiSuiton: "suiton",
+  yonbiYouton: ["canhao","orbe","flechas","coluna","soproDestrutivo","raio","energizar","missil","ondaExplosiva","ricochete","tremor"],
+  kamijutsu: ["canhao","criarArma","raio","flechas","soproDestrutivo","coluna","lanca","missil","ricochete","correnteza"],
+  senninka: ["canhao","criarArma","orbe","raio","flechas","energizar","soproDestrutivo","missil"],
+  choujuGiga: ["canhao","orbe","raio","restringente","flechas","ricochete","soproDestrutivo","missil","ondaExplosiva"],
+  gorudogumo: ["canhao","orbe","raio","restringente","flechas","ricochete","soproDestrutivo","missil","ondaExplosiva"],
+  hebinomichi: ["canhao","orbe","raio","restringente","imergir","barreira","flechas","lanca","ricochete","coluna","nuvem","soproDestrutivo","correnteza","missil","ondaExplosiva"],
+  jingokuon: ["canhao","orbe","raio","barreira","ricochete","coluna","flechas","soproDestrutivo","correnteza","missil","ondaExplosiva"],
+  kibakuNendo: ["canhao","orbe","imergir","flechas","coluna","nuvem","missil","ondaExplosiva","inflamavel"],
+  mei: ["canhao","orbe","nevoa","raio","danoContinuo","projetar","flechas","ricochete","coluna"],
+  shakuton: ["canhao","orbe","raio","flechas","coluna","energizar","missil","ondaExplosiva"],
+  shouton: "ninpou+imergir+peleDePedra",
+  jiton2: "ninpou+imergir+colisaoDeOndas",
+  jinton: "doton"
+};
+const efeitoComumComoRestrito = (e) => ({ id: e.id, nome: e.nome,
+  nivel: e.nivel ?? null, acao: e.acao ?? "Padrão",
+  custoChakra: e.custo ?? null, custoVitalidade: null, custosPk: null,
+  descricao: e.descricao ?? "", fonte: e.fonte ?? "", efeitoComumId: e.id });
+function efeitosPermitidosRestrito(id) {
+  const regra = EFEITOS_PERMITIDOS_RESTRITOS[id];
+  if (!regra) return [];
+  if (Array.isArray(regra))
+    return regra.map((eid) => efeitoComumPorId(eid)).filter(Boolean).map(efeitoComumComoRestrito);
+  if (regra.includes("+")) {
+    const [base, ...extras] = regra.split("+");
+    return [...efeitosEscolhiveisPoderComum(base),
+      ...extras.map((eid) => efeitoComumPorId(eid)).filter(Boolean)]
+      .map(efeitoComumComoRestrito);
+  }
+  return efeitosEscolhiveisPoderComum(regra).map(efeitoComumComoRestrito);
+}
 export function efeitosDeHijutsu(hijutsuId) {
   const id = textoOu(hijutsuId); // onda 164: [hijutsuId] não resolve (residual 163)
   const lista = Object.hasOwn(EFEITOS_HIJUTSU, id) ? EFEITOS_HIJUTSU[id] : [];
-  return (Array.isArray(lista) ? lista : []).map(efeitoRestritoComGate);
+  const base = Array.isArray(lista) ? lista : [];
+  // Bijuu não-Jinchuuriki: exclusivos do PODERES_BIJUU (GAS p. 100–107).
+  const bijuu = (typeof PODERES_BIJUU !== "undefined" ? PODERES_BIJUU : [])
+    .find((p) => p.id === id);
+  const exclusivos = (bijuu?.efeitos ?? []).map((e) => ({ id: e.id,
+    nome: e.nome, nivel: e.nivelMin ?? null, acao: e.acao ?? "Padrão",
+    custoChakra: e.custoChakra ?? null, custoVitalidade: null,
+    custosPk: null, descricao: e.descricao ?? "", fonte: bijuu.fonte ?? "" }));
+  // Kugutsu: sistema próprio de marionetes (H2 p. 85–103) —
+  // aptidões restritas próprias, sem efeitos Ninpou.
+  const kugutsu = id === "kugutsu" && typeof APTIDOES_KUGUTSU !== "undefined"
+    ? APTIDOES_KUGUTSU.map((a) => ({ id: a.id, nome: a.nome, nivel: null,
+        acao: "Aptidão", custoChakra: null, custoVitalidade: null,
+        custosPk: null, descricao: a.efeito ?? "", fonte: a.fonte ?? "" }))
+    : [];
+  const vistos = new Set();
+  return [...efeitosPermitidosRestrito(id), ...exclusivos, ...kugutsu, ...base]
+    .filter((e) => e?.id && !vistos.has(e.id) && vistos.add(e.id))
+    .map(efeitoRestritoComGate);
 }
 
 /**
@@ -5275,7 +5529,25 @@ export function emblemaEfeitoCla(efeito, claChave) {
 export function efeitosDeCla(claIdOuNome) {
   const chave = chaveCla(claIdOuNome);
   const lista = Object.hasOwn(EFEITOS_CLA, chave) ? EFEITOS_CLA[chave] : [];
-  return (Array.isArray(lista) ? lista : []).map((e) => emblemaEfeitoCla(efeitoRestritoComGate(e), chave));
+  const base = Array.isArray(lista) ? lista : [];
+  // Sarutobi (LB p. 173–174): sem poder/aptidão própria de clã;
+  // opções Kuchiyose Restrito: Macacos ou Tensai + Vontade do Fogo.
+  const extra = chave === "sarutobi"
+    ? efeitosDeHijutsu("tensai").filter((e) => e.id === "vontadeDoFogo")
+    : chave === "hatake"
+      ? efeitosDeHijutsu("tensai").filter((e) => e.id === "presaDePrata") : [];
+  const permitidosCla = { aburame: ["canhao","orbe","raio","barreira","flechas","ricochete","coluna","nuvem","soproDestrutivo","missil"],
+    senju: "ninpou+imergir", yuki: "ninpou+imergir" }[chave];
+  const comuns = permitidosCla
+    ? (Array.isArray(permitidosCla)
+        ? permitidosCla.map((eid) => efeitoComumPorId(eid)).filter(Boolean)
+        : [...efeitosEscolhiveisPoderComum("ninpou"), efeitoComumPorId("imergir")].filter(Boolean))
+        .map(efeitoComumComoRestrito)
+    : [];
+  const vistos = new Set();
+  return [...comuns, ...extra, ...base]
+    .filter((e) => e?.id && !vistos.has(e.id) && vistos.add(e.id))
+    .map((e) => emblemaEfeitoCla(efeitoRestritoComGate(e), chave));
 }
 
 /**
@@ -5597,6 +5869,41 @@ export function avisoOrigemRestrita(actor, itemBruto) {
   if (tem) return null;
   const nome = hijutsuPorId(origem.origemId)?.nome ?? origem.origemId;
   return `${nomeSeguro(item) || "?"}: restrita do hijutsu ${nome}, mas o personagem não o possui — entrou mesmo assim, confirme com o mestre.`;
+}
+/** v3.77.268 — decisão Ricardo: técnica/aptidão de clã é comprada
+ * (item talento/container com PP ou vaga gratuita) e só liberada ao
+ * clã correspondente; cabeçalho sozinho não libera. Legado preserva
+ * acesso sem apagar, com aviso para comprar/confirmar. */
+export function acessoEfeitoCla(actor, claId, efeito) {
+  const cla = claPorId(claId)?.id ?? textoTrim(claId);
+  const doAtor = claPorId(claIdDoAtor(actor))?.id ?? claIdDoAtor(actor);
+  const posse = posseClaHijutsu(actor);
+  if (!efeito || !cla) return { liberado: false, aviso: null };
+  if (doAtor !== cla) return { liberado: false,
+    aviso: `${efeito.nome}: restrita do clã ${claPorId(cla)?.nome ?? cla}; item preservado, sem liberar para outro clã.` };
+  if (posse.legado) return { liberado: true,
+    aviso: `${efeito.nome}: acesso legado preservado — compre/confirme a técnica ou aptidão do clã.` };
+  const itens = listaSegura(lerSeguro(actor, "items"));
+  if ((efeito.acao ?? "") === "Aptidão") {
+    const comprada = itens.some((i) => lerSeguro(i, "type") === "talento"
+      && aptidaoRestritaPossuida(efeito, { talentos: [i] })
+      && (!origemRestritaItem(i) || (origemRestritaItem(i).origemTipo === "cla"
+        && (claPorId(origemRestritaItem(i).origemId)?.id ?? origemRestritaItem(i).origemId) === cla)));
+    return { liberado: comprada, aviso: comprada ? null
+      : `${efeito.nome}: aptidão de clã precisa ser comprada.` };
+  }
+  const container = itens.find((i) => lerSeguro(i, "type") === "hijutsu"
+    && (claPorId(lerSeguro(lerSeguro(i, "system"), "claId"))?.id
+      ?? textoTrim(lerSeguro(lerSeguro(i, "system"), "claId"))) === cla);
+  const materializada = itens.some((i) => lerSeguro(i, "type") === "jutsu"
+    && textoTrim(lerSeguro(lerSeguro(i, "system"), "origemTipo")) === "cla"
+    && (claPorId(lerSeguro(lerSeguro(i, "system"), "origemId"))?.id
+      ?? textoTrim(lerSeguro(lerSeguro(i, "system"), "origemId"))) === cla
+    && textoTrim(lerSeguro(lerSeguro(i, "system"), "efeitoRestritoId")) === efeito.id);
+  const liberado = materializada
+    || (!!container && efeitoClaHijutsuVisivel(efeito, { ...posse, container }));
+  return { liberado, aviso: liberado ? null
+    : `${efeito.nome}: técnica de clã precisa ser comprada no container do clã correspondente.` };
 }
 /** Nome de exibição do clã do ator (catálogo pelo id; senão o texto). */
 export function claNomeDoAtor(actor) {
@@ -6287,8 +6594,8 @@ export function bonusSenjutsuPorId(id) {
 
 export const HIJUTSU_DETALHES = [
   { id: "dokujutsu", nome: "Dokujutsu", livro: "LB", fonte: "LB p. 201; GAS p. 8 (revisão)", atualizacoes: [{ tipo: "revisao", fonte: "GAS p. 8–9", nota: "Revisão marcada com * (GAS p. 7): vale o texto do Guia em detrimento do original." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "Venefício 4; aptidão Químico", recursoEspecial: null, mecanica: "Atributo-chave: Venefício (não Espírito). Alcance Médio (10 m + 2 m por nível de Venefício); tamanho 1 m por nível de Venefício. Veneno Melhorado: +2 níveis gratuitos em Venefício para testes e pré-requisitos de fabricação. Resistência a venenos: Dif 8 + Venefício. Dano com veneno por contágio (Inalação, Toque ou Corrente Sanguínea, grau 2+).", todo: "O livro não traz efeitos por nível próprios do Dokujutsu (o poder usa os efeitos do Ninpou, listados na descrição); a lista de venenos está na descrição da perícia Venefício (LB p. 46), fora do escopo desta pesquisa. O custo de chakra do Energizar Venenoso não é informado no livro." },
-  { id: "hachimon", nome: "Hachimon Tonkou", livro: "LB", fonte: "LB p. 202", atualizacoes: [], tipo: "naoConsta", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Bônus de Força via Hachimon servem para dano e testes de Força, não para CC (LB p. 251). Causa dano na Vitalidade (não consome chakra — LB p. 84–86).", todo: "As técnicas de Taijutsu associadas aos portões (Omote Renge, Ura Renge, Asa Kujaku, Hirudora, Sekizō e Yagai, LB p. 210–212) não foram transcritas em detalhe por estarem fora do escopo pedido (efeitos dos 8 portões); seus pré-requisitos e ações constam nas p. 210–212. O dano por turno do 7º portão é \"1 por nível do poder\" e foi deixado como null por variar." },
-  { id: "hibon", nome: "Hibon Ninpou", livro: "LB", fonte: "LB p. 212", atualizacoes: [], tipo: "naoConsta", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Hijutsu de estilo único: funciona como o Ninpou comum, mas com duas bonificações à escolha (dano +1, dureza +2 ou Dif de resistência +1) e acesso aos efeitos exclusivos de um dos cinco elementos básicos, sem contar como elemento comum.", todo: "" },
+  { id: "hachimon", nome: "Hachimon Tonkou", livro: "LB", fonte: "LB p. 202", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Bônus de Força via Hachimon servem para dano e testes de Força, não para CC (LB p. 251). Causa dano na Vitalidade (não consome chakra — LB p. 84–86).", todo: "As técnicas de Taijutsu associadas aos portões (Omote Renge, Ura Renge, Asa Kujaku, Hirudora, Sekizō e Yagai, LB p. 210–212) não foram transcritas em detalhe por estarem fora do escopo pedido (efeitos dos 8 portões); seus pré-requisitos e ações constam nas p. 210–212. O dano por turno do 7º portão é \"1 por nível do poder\" e foi deixado como null por variar." },
+  { id: "hibon", nome: "Hibon Ninpou", livro: "LB", fonte: "LB p. 212", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Hijutsu de estilo único: funciona como o Ninpou comum, mas com duas bonificações à escolha (dano +1, dureza +2 ou Dif de resistência +1) e acesso aos efeitos exclusivos de um dos cinco elementos básicos, sem contar como elemento comum.", todo: "" },
   { id: "jinchuuriki", nome: "Jinchuuriki", livro: "LB", fonte: "LB p. 213; H1 p. 22–52", atualizacoes: [{ tipo: "complemento", fonte: "H1 p. 22–52", nota: "Modos, técnicas gerais, tabelas das 9 Bijuu e Controle Total." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Modos: Presença Bijuu (ação livre); Manto Bijuu e Modo Bijuu (ação parcial, exigem o modo anterior ativo); voltar a modo inferior é ação livre. Dano na Vitalidade = nível usado, na ativação do Manto/Modo e no início de cada turno seguinte (Presença e Forma não causam dano, salvo transformação forçada). Duração Segura = 1 + nível do poder; depois dela, o dano na Vitalidade dobra e até a Presença causa dano. Teste de Domínio: 2d8 sem precisão, Dif 9, quando a Vitalidade chega a 0 usando o poder ou sob forte estresse. Controle Total (nível por tabela da Bijuu — Ichibi 5; Nibi 5; Sanbi 5; Yonbi 5; Gobi 6; Rokubi 6; Nanabi 7; Hachibi 8; Kyuubi 10): não sofre dano na Vitalidade; custo de chakra igual ao nível total do poder, pago uma única vez enquanto ativo; Duração Segura deixa de valer; não pode pagar custos de técnica com Vitalidade; Kai da Bijuu automático no início do 2º turno sob ilusão. Técnicas gerais: Onda de Chakra (Nv 3; dano base 2× nível; Vigor Dif 7 + 2× nível), Braço de Chakra (Nv 4; alcance 10 m + 4 m/nível; dureza 3× nível), Disparo de Chakra (Nv 5; dano base 2× nível; alcance Longo 15 m + 6 m/nível), Bijuudama (Nv 7; dano base 3× nível; custo 1/2 do dano). Potência da Besta (Nv 2; H1 p. 26): com algum modo ativo, dano base corporal = (Esp ÷ 2) + Dano de Arma (1; Nv 4 → 2; Nv 5 → 3; Nv 6+ → 4). Modo Bijuu (H1 p. 22): mantém o Manto; Agi +2, dureza de corpo +1 (total 2); Onda/Disparo/Bijuudama +2 de dano; não pode fazer selos nem usar poderes/técnicas que não sejam as gerais. Forma Bijuu (H1 p. 22): mantém Manto e Modo; dureza de corpo +1 (total 3); perde o bônus de Agilidade e a condição acelerado; não pode usar o Braço de Chakra; tamanho Enorme (Nv 8 Imenso; Nv 10 Colossal). Transformação Parcial (H1 p. 22): com a Presença ativa; custo metade do nível do poder; braço/cauda segue as regras do Braço de Chakra (alcance 5 m; sem Perseguir, Puxar, Aumento de Número ou de Tamanho). Tabelas de benefícios por nível das 9 Bijuu: H1 p. 29–52 (ver ficha, aba Clã/Hijutsu).", todo: "Ficha da Bijuu solta (NC 20, H1 p. 23) — fora do escopo: a Bijuu solta não tem ficha de ator. Dano de Arma da Garra Felina para Aoi Katon 7+ — confirmado que não consta no livro (GAS p. 100–102, v2.8.0). Bônus de Força do Manto Bijuu por cauda (H1 p. 22) é informado na ficha — o jogador aplica; o sistema não altera o atributo sozinho." },
   { id: "kuchiyose", nome: "Kuchiyose", livro: "LB", fonte: "LB p. 224; GAS p. 10 (Macaco, revisão)", atualizacoes: [{ tipo: "revisao", fonte: "GAS p. 10–12", nota: "Revisão marcada com *: Kuchiyose: Macaco." }, { tipo: "complemento", fonte: "H2 p. 80–85", nota: "Novas espécies: Doninha, Marisco, Salamandra, Tartaruga." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "v1.6.0 — Poder Kuchiyose (LB p. 224–232): pré-requisito Espírito ou Inteligência 6; ação Padrão; duração Contínua; 1×/cena (2× como Hijutsu); custo de chakra = 2 × nível usado; NC máx. da invocação = 2 × nível usado (−2 com 2 criaturas); 1 ou 2 criaturas. Como Hijutsu: Comandar Parceiro melhorado e +1 uso/cena. Como poder comum com clã ou outro hijutsu: invocações são capangas (−3 de precisão). Ficha da criatura: ator tipo \"invocacao\" (catálogo ESPECIES_KUCHIYOSE, 23 espécies).", todo: "Gyaku Kuchiyose e Senpou: Ryousei no Jutsu — ver o hijutsu Senjutsu (GAS p. 20–21, v2.8.0)." },
   { id: "magen", nome: "Magen", livro: "LB", fonte: "LB p. 233", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "Inteligência 6; aptidões Fascinar, Miragem e Ilusão Profunda", recursoEspecial: null, mecanica: "Ação padrão (salvo se o efeito disser o contrário). Custo de chakra = nível do efeito usado. O usuário não faz teste de precisão. Alvo testa Inteligência, Dif = 9 + nível do poder + Inteligência ÷ 2; alcance 5 m + 1 m por Inteligência. Notar a partir do 2º turno; cancelar com Kai ou dano ≥ dobro do custo de chakra do genjutsu.", todo: "" },
@@ -6470,7 +6777,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "pericia", id: "prestidigitacao", valor: 12 }, { tipo: "aptidao", id: "pontoCego" }],
     efeito: "Recebe os benefícios de Perito e Perícia Inata no teste de Prestidigitação para fintar com técnicas. Com Prestidigitação 14: faz selos com uma só mão. Selos rápidos exigem teste de Prestidigitação (Dif 9 + 2× nível do poder); falhando, gasta uma ação de movimento extra; falha crítica impede a técnica no turno. À distância, pode aceitar −3 em CD em vez do teste.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "miraApurada", categoria: "Combate", nome: "Mira Apurada", fonte: "LB p. 58–60; p. 56–83", gratuita: false, revisao: false,
+  { id: "miraApurada", acao: "Ação de Movimento", superficie: "modo", categoria: "Combate", nome: "Mira Apurada", fonte: "LB p. 58–60; p. 56–83", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "atributo", id: "des", valor: 12 }, { tipo: "aptidao", id: "tiroLongo" }],
     efeito: "Gasta uma ação de movimento para mirar um alvo com arma de disparo: +1 de precisão em CD contra ele na mesma rodada.",
     bonus: [], nivel2: null, todo: "" },
@@ -6633,7 +6940,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 11 }, { tipo: "pericia", id: "prestidigitacao", valor: 5 }],
     efeito: "Ao desarmar o oponente — seja pela manobra Desarmar (e a aptidão Desarme Agressivo) ou pela aptidão Bloquear Arma (sucesso crítico ou vencer a jogada de Desarmar ao superar o teste de Bloqueio por 4) — você pode roubar a arma do adversário, desde que possua mãos livres para segurar tal arma.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "rashoumon", categoria: "Shinobi", nome: "Rashoumon", fonte: "H2 p. 140–141", gratuita: false, revisao: false,
+  { id: "rashoumon", acao: "Ação de Movimento", superficie: "acao", categoria: "Shinobi", nome: "Rashoumon", fonte: "H2 p. 140–141", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 8 }, { tipo: "atributo", id: "int", valor: 8 }] }],
     efeito: "Aptidão Comum (não segue as regras do poder Kuchiyose). Ação de movimento; alcance 5 m + 1 m por nível de Esp ou Int; ergue uma parede de largura/altura ½ m por nível de Esp ou Int, com dureza igual a Esp ou Int; duração contínua; custo ½ Esp ou Int. A defesa é feita com teste de LM +2 (custo pago antes). Nv 2 (Esp/Int 12): +2 de dureza e até 3 portões. Nv 3 (Esp/Int 18): +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza.",
     bonus: [], nivel2: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 12 }, { tipo: "atributo", id: "int", valor: 12 }] }], efeito: "Nível 2: +2 de dureza e até 3 portões." },
@@ -6689,7 +6996,7 @@ export const APTIDOES_COMBATE = [
   { id: "desarmeDistancia", categoria: "Manobra", nome: "Desarme à Distância", fonte: "GAS p. 32", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "habilidade", id: "cd", valor: 11 }, { tipo: "atributo", id: "int", valor: 3 }],
     efeito: "Desarmar à distância sem penalidade/dano; Nv2 dano normal -1 grau. Nenhuma outra manobra que afete Desarmar. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
-    bonus: [], nivel2: null, todo: "" },
+    bonus: [], nivel2: { danoGrau: -1, texto: "Nv2: dano normal −1 grau (GAS p. 32)." }, todo: "" },
   { id: "estiloZuiQuan", categoria: "Manobra", nome: "Estilo Zui Quan", fonte: "GAS p. 32-33", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "aptidao", id: "pontoCego" }, { tipo: "aptidao", id: "punhoDeFerro" }, { tipo: "atributo", id: "vig", valor: 8 }],
     efeito: "Postura Punhos Bêbados por 5 turnos; Golpear desarmado finta grátis; atacantes 25% falha. Nv2 livre/contínuo. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
@@ -6697,7 +7004,7 @@ export const APTIDOES_COMBATE = [
   { id: "flechadaJoelho", categoria: "Manobra", nome: "Flechada no Joelho", fonte: "GAS p. 33-34", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "habilidade", id: "cd", valor: 11 }, { tipo: "atributo", id: "int", valor: 3 }],
     efeito: "Derrubar à distância sem penalidade/dano; Nv2 dano -1 grau, crítico lento. Nenhuma outra manobra que afete Derrubar. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
-    bonus: [], nivel2: null, todo: "" },
+    bonus: [], nivel2: { danoGrau: -1, criticoLento: true, texto: "Nv2: dano −1 grau; crítico deixa lento (GAS p. 33–34)." }, todo: "" },
   { id: "golpeCarate", categoria: "Manobra", nome: "Golpe Caratê", fonte: "LB p. 71", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 15 }],
     efeito: "Ignora até 2 dureza de corpo, até 10 contra objeto. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
@@ -7132,6 +7439,10 @@ export function textoPreRequisito(reqBruto, profundidade = 0) {
       const ap = aptidaoPorId(req.id);
       return `${ap?.nome ?? (textoTrim(req.id) || "?")}: ${textoTrim(req.categoria)}`;
     }
+    case "poder": {
+      const p = poderComumPorId(req.id) ?? hijutsuPorId(req.id);
+      return `${p?.nome ?? (textoTrim(req.id) || "?")} ${finitoOu(req.valor, "?")}`;
+    }
     case "iniciativa": return `Iniciativa ${finitoOu(req.valor, "?")}`;
     case "ou": return (Array.isArray(req.opcoes) ? req.opcoes : [])
       .map((o) => textoPreRequisito(o, prof + 1)).filter(Boolean).join(" ou ")
@@ -7213,6 +7524,8 @@ export function checarPreRequisito(reqBruto, ctxBruto, profundidade = 0) {
       return { ok: aptidoesCtx.some((a) => a?.id === req.id
         && (casa(a.categoria) || casa(a.escolhaNome))), manual: false };
     }
+    case "poder": return (poderComumPorId(req.id) || hijutsuPorId(req.id))
+      ? numerico(lerSeguro(lerSeguro(ctx, "poderes"), req.id)) : { ok: true, manual: true };
     case "iniciativa": return numerico(lerSeguro(ctx, "iniciativa"));
     case "ou": {
       const res = (Array.isArray(req.opcoes) ? req.opcoes : [])
@@ -7381,6 +7694,8 @@ const _nivelItem = (item) => Math.min(3, Math.max(1,
  * item com id conta só pelo id. Entrada separada "Nv2" e base com
  * nivel 2 são a mesma evolução — vale o maior, sem somar.
  */
+const CONCESSOES_FIXAS = { duroDeMatar: ["vontadeDoFogo", "armaduraOssea"],
+  punhoDeFerro: ["rakanken"], corpoEsguio: ["manipulacaoFisica"] };
 export function nivelEfetivoAptidao(itens, id) {
   let nivel = 0;
   const evolucao = Object.hasOwn(APTIDOES_EVOLUCAO_SEPARADA, textoOu(id)) // onda 164: [id] não cunha evolução
@@ -7389,6 +7704,7 @@ export function nivelEfetivoAptidao(itens, id) {
     if (item?.type !== "talento") continue;
     const itemId = idAptidaoItem(item) || aptidaoPorNome(item.name)?.id || efeitoRestritoPorNome(item.name)?.id || "";
     if (itemId === id) nivel = Math.max(nivel, _nivelItem(item));
+    else if ((CONCESSOES_FIXAS[id] ?? []).includes(itemId)) nivel = Math.max(nivel, 1);
     else if (Object.hasOwn(APTIDOES_EVOLUCAO_SEPARADA, itemId)
       && APTIDOES_EVOLUCAO_SEPARADA[itemId]?.base === id) {
       nivel = Math.max(nivel, APTIDOES_EVOLUCAO_SEPARADA[itemId].nivel);
@@ -7438,8 +7754,15 @@ export function temTalentoId(itens, ids, nomeLegado = null) {
  * @returns {{total:number, unidades:number, itens:number,
  *   gratuitas:number, pagas:number, custo:number}}
  */
-export function custoAptidoesPPDeItens(itens) {
-  const talentos = itensCriacaoSeguros(itens).filter((i) => i?.type === "talento"); // onda 229
+export function custoAptidoesPPDeItens(itens, fonteSenjutsu) {
+  let talentos = itensCriacaoSeguros(itens).filter((i) => i?.type === "talento"
+    && !(fonteSenjutsuMesa(fonteSenjutsu) === "lb" && nivelSenjutsuGASItem(i) > 0)); // onda 229
+  // Linha evolutiva GAS: Nv1+Nv2+Nv3 são 3 unidades, não 1+2+3.
+  const senjutsuGAS = talentos.filter((i) => nivelSenjutsuGASItem(i) > 0);
+  if (senjutsuGAS.length > 1) {
+    const maior = senjutsuGAS.reduce((a, b) => nivelSenjutsuGASItem(b) > nivelSenjutsuGASItem(a) ? b : a);
+    talentos = talentos.filter((i) => nivelSenjutsuGASItem(i) === 0 || i === maior);
+  }
   const idDe = (item) => idAptidaoItem(item) || aptidaoPorNome(item.name)?.id || "";
   let unidades = 0;
   const contados = new Set();
@@ -8183,6 +8506,30 @@ export function usosPorCenaKuchiyose(comoHijutsu) {
 /** Quantidade máx. de criaturas por uso (LB p. 224; numerosa/unitária por espécie). */
 export function quantidadeMaximaKuchiyose(especie) {
   return inteiroEntre(lerSeguro(especie, "quantidadeMaxima"), 1, 99, 2); // onda 244
+}
+
+/** Kuchiyose é poder à parte (LB p. 224): ação Padrão, custo
+ * 2×nível usado, fichas de invocação selecionadas da mesma espécie,
+ * quantidade/NC pelos tetos da espécie. Não é um efeito solto. */
+export function validarSelecaoKuchiyose({ nivelPoder = 0, fichas = [] } = {}) {
+  const lista = Array.isArray(fichas) ? fichas.filter(Boolean) : [];
+  const avisos = [];
+  const nivel = inteiroEntre(nivelPoder, 0, 10);
+  if (!lista.length) avisos.push("Selecione ao menos uma ficha de invocação na aba Kuchiyose.");
+  if (lista.some((f) => f.type !== "invocacao")) avisos.push("Só fichas de invocação feitas no sistema podem ser selecionadas.");
+  const especies = [...new Set(lista.map((f) => textoTrim(f.system?.kuchiyose?.especie)).filter(Boolean))];
+  if (especies.length !== 1) avisos.push("Selecione fichas de uma única espécie.");
+  const especie = especiePorId(especies[0] ?? "");
+  if (lista.length && !especie) avisos.push("Espécie da ficha selecionada não consta no catálogo.");
+  const quantidade = lista.length;
+  if (especie && quantidade > quantidadeMaximaKuchiyose(especie))
+    avisos.push(`Quantidade máxima por uso: ${quantidadeMaximaKuchiyose(especie)} (${especie.nome}).`);
+  const ncMaximo = especie ? ncMaximoKuchiyose(nivel, quantidade, especie) : 0;
+  if (lista.some((f) => inteiroEntre(f.system?.nivel, 0, 99) > ncMaximo))
+    avisos.push(`NC da ficha acima do máximo ${ncMaximo} para Kuchiyose ${nivel} com ${quantidade} criatura(s).`);
+  return { ok: avisos.length === 0, avisos, acao: "Padrão",
+    custo: custoChakraKuchiyose(nivel), quantidade,
+    especieId: especie?.id ?? "", especie, ncMaximo };
 }
 
 /** Pontos de poder da invocação (LB p. 226): 1 a cada 2 NC completos. */
@@ -9314,7 +9661,7 @@ export function ativacoesDaTabela(tabela, ctx = {}) {
  * @param {string} cla Clã do ator.
  * @returns {{ps:boolean, pk:boolean, senjutsu:boolean, kujaku:boolean, jiongu:boolean, jionguNivel:number, sensor:boolean}}
  */
-export function recursosEspeciaisAutomaticos(itens = [], cla = "") {
+export function recursosEspeciaisAutomaticos(itens = [], cla = "", fonteSenjutsu) {
   // v3.49.0 (Onda 40): id manda; nome só legado/manual sem id
   // (renomeado mantém, nome trocado com outro id não liga). `cla`
   // aceita claId ou nome legado do catálogo.
@@ -9335,8 +9682,7 @@ export function recursosEspeciaisAutomaticos(itens = [], cla = "") {
     ps: temTalentoId(lista, "suika", "Suika"),
     pk: temRecurso("pk") || temHijutsu("kamijutsu")
       || temTalentoId(lista, ["shikigamiNoMai", "shikigamiNoMaiNivel1", "shikigamiNoMaiNivel2"], "Shikigami no Mai"),
-    senjutsu: temRecurso("senjutsu") || temHijutsu("senjutsu")
-      || lista.some((i) => /^senjutsuNivel[123]$/.test(textoTrim(i.system?.aptidaoId))), // onda 244: Symbol lançava
+    senjutsu: nivelSenjutsuDeItens(lista, fonteSenjutsu) > 0,
     kujaku: claId === "hoshigakure" || kujakuItem,
     jiongu: !!jionguItem,
     jionguNivel: inteiroEntre(jionguItem?.system?.nivel, 0, 10),
