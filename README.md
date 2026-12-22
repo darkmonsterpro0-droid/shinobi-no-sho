@@ -11479,3 +11479,41 @@ shinobi-no-sho/
 - Teste test-v37788-completa.mjs 0/9 → 9/9; compêndio 1.8.10
   inalterado.
   TODO: teste ao vivo no Foundry; próximas etapas do HUD.
+
+## v3.77.92 — Principal padronizada (local, não publicado)
+
+- Print do Ricardo (2026-12-21): ícones/números grandes e fora
+  de padrão na Principal. Medido antes com CSS real (mock
+  1365): selo do total 26x15 fonte 15.2px cortando o dígito,
+  input de atributo 40x25/15.2, mini 34x24/12.48, social
+  40x24/13.6, valor social 36x19/15.2, precisão sem caixa
+  17x23 e título de 23px com ornamento 96x38 cortado.
+- Um padrão só, escopado na Principal (HUD aprovado intacto):
+  número 36x24 fonte 13 em atributo/precisão/máximo, total de
+  habilidade/perícia, Pts/Base/Outros e sociais; nome 24px
+  fonte 12.5; linha 30px; título 28px com ornamento 72x24.
+- Teste test-v37792-principal-padrao.mjs 1/9 → 9/9; compêndio
+  1.8.10 inalterado.
+  TODO: teste ao vivo no Foundry pelo link do Ricardo.
+- Achados ao vivo incorporados: PTS/BASE/OTHERS centrados na
+  altura do número, Accuracy/Maximum mesmo peso/cor, ícones de
+  aba 26px, Portrait sem quebrar (coluna 104px), selo do
+  retrato 20px, carimbo NC 48px e Dureza no fluxo dos chips
+  sem sobrepor. HUD ao vivo parecia versão/idioma antigo
+  (Standard/Movement, Padrão vazio + ataques): registrado,
+  HUD aprovado não foi mexido sem bug reproduzível no código
+  atual.
+
+## v3.77.93 — chips de combate, novo design (local, não publicado)
+
+- Referência de Ricardo: placas chanfradas de pergaminho com
+  borda escura, cantos vermelhos, pincelada escura, símbolo
+  espiral e números claros em CC/CD/ESQ/LM/Iniciativa/
+  Deslocamento; Dureza com campo manual claro à direita.
+- Linha própria responsiva: quebra em janela estreita sem
+  cortar nome nem número. HUD intacto.
+
+## v3.77.94 — campo manual da Dureza (local, não publicado)
+
+- Campo manual menor (34×26, fonte 15), sem setinhas e com
+  número centrado no chip de combate. HUD intacto.
