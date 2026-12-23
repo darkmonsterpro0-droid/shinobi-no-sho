@@ -71,6 +71,75 @@ const lerSeguro = (obj, prop) => {
   try { return obj?.[prop]; } catch { return undefined; }
 };
 
+// v3.77.326 — packFolders do module.json só é aplicado na 1ª
+// instalação do módulo no mundo: pack novo (armas/venenos do Guia
+// Avançado) nasce sem pasta em mundo existente e some da árvore
+// LIVROS. No ready (só GM, quem pode criar Folder/mover pack),
+// garante o caminho de pastas declarado só p/ pack sem pasta:
+// pack já organizado pelo GM nunca é movido e ramo sem pack órfão
+// não recria árvore vazia. Nunca lança: ramo/pack que falha só
+// avisa no console e os demais seguem.
+async function registrarPastasCompendio() {
+  try {
+    if (!globalThis.game?.user?.isGM) return;
+    const modulo = game.modules.get("shinobi-no-sho-compendium");
+    const arvore = modulo?.packFolders;
+    if (!Array.isArray(arvore) || modulo?.active === false) return;
+    const packsDe = (no) => Array.isArray(no?.packs) ? no.packs : [];
+    const filhosDe = (no) => Array.isArray(no?.folders) ? no.folders : [];
+    const paiIdDe = (pasta) => {
+      try {
+        const pai = pasta?.folder;
+        return typeof pai === "string" ? pai : pai?.id ?? null;
+      } catch { return null; }
+    };
+    // Só pack existente e sem pasta (folder null) precisa de lugar.
+    const orfaoDe = (nome) => {
+      try {
+        const pack = game.packs?.get?.(`shinobi-no-sho-compendium.${nome}`);
+        return pack && pack.folder == null ? pack : null;
+      } catch { return null; }
+    };
+    const precisa = (no) => packsDe(no).some((nome) => orfaoDe(nome))
+      || filhosDe(no).some((filho) => precisa(filho));
+    const garantir = async (no, pai) => {
+      if (!no?.name || !precisa(no)) return;
+      // Acha pelo caminho de nomes: mesmo nome sob outro pai
+      // (Hijutsus em cada livro) é outra pasta.
+      let pasta = listaSeguraDe(() => game.folders).find((f) => {
+        try {
+          return f?.type === "Compendium" && f?.name === no.name
+            && paiIdDe(f) === (pai?.id ?? null);
+        } catch { return false; }
+      }) ?? null;
+      if (!pasta) {
+        pasta = await globalThis.Folder?.create?.({
+          name: no.name, type: "Compendium", folder: pai?.id ?? null,
+          ...(no.color ? { color: no.color } : {}),
+          sorting: no.sorting === "a" ? "a" : "m" });
+      }
+      if (!pasta) return;
+      for (const nome of packsDe(no)) {
+        const pack = orfaoDe(nome);
+        if (!pack) continue;
+        try { await pack.setFolder(pasta); }
+        catch (erro) {
+          console.warn(`Shinobi no Sho | pastas do compêndio: pack ${nome} sem pasta`, erro);
+        }
+      }
+      for (const filho of filhosDe(no)) await garantir(filho, pasta);
+    };
+    for (const no of arvore) {
+      try { await garantir(no, null); }
+      catch (erro) {
+        console.warn("Shinobi no Sho | pastas do compêndio: ramo falhou", erro);
+      }
+    }
+  } catch (erro) {
+    console.warn("Shinobi no Sho | pastas do compêndio falhou", erro);
+  }
+}
+
 // Onda 134 — renderChatMessageHTML registrado já na carga do
 // módulo (aberto da onda 106): registrado só no ready, mensagem
 // renderizada antes do ready (chat inicial) nascia sem cartão e
@@ -894,6 +963,9 @@ Hooks.once("ready", () => {
     ui.notifications.warn("Shinobi no Sho | Módulo do compêndio ausente: instale o módulo \"Shinobi no Sho — Compêndio\" (mesmo repositório do sistema) para ter os compêndios de poderes, aptidões, armas e hijutsus. Sem ele, o sistema funciona, mas não dá para arrastar do compêndio.", { permanent: true });
   }
   });
+  // v3.77.326 — pack novo sem pasta em mundo existente entra na
+  // árvore LIVROS (guarda de GM e de erro dentro da função).
+  tentarHook("pastas compêndio", () => registrarPastasCompendio());
 
   // Onda 59 — legado único (hijutsu custom `efeitos`, talento livre
   // `gratuita`/`todo`) preservado em flags.legadoMigracao antes de
@@ -1504,11 +1576,12 @@ Hooks.once("ready", () => {
       atorDe(tokenDoc)?.sincronizarSentidosToken?.());
   });
   Hooks.on("deleteToken", (tokenDoc) => {
-    // Onda 69 — deleteToken só token: apagar OUTRO token do mesmo
-    // ator (vinculado duplicado/não-vinculado irmão) não fecha o
-    // HUD do token exibido; quem fecha por ator é deleteActor.
+    // v3.77.326 — tokenId + actorId: apagar o token exibido fecha
+    // pelo token (inclusive sintético actor.token) e apagar token
+    // do ator exibido fecha pelo ator — HUD órfão nunca fica.
     tentarHook("deleteToken HUD", () => CombatHud.fecharSeDocumentoApagado({
-      tokenId: tokenDoc?.id ?? null
+      tokenId: tokenDoc?.id ?? null,
+      actorId: tokenDoc?.actorId ?? null
     }));
   });
 

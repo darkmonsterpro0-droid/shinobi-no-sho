@@ -8915,7 +8915,7 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
    proporcionalmente (1300/1360 ≈ 0,956) para encaixar na janela;
    rolagem segue só no corpo da aba (.sheet-body) quando a lista
    sobrecarrega. Palavras que quebravam ficam inteiras. */
-.shinobi-no-sho.sheet.actor .window-content{zoom:0.956}
+.shinobi-no-sho.sheet.actor .window-content{zoom:0.937}
 .shinobi-no-sho.sheet.actor .recurso-nome{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal}
 .shinobi-no-sho.sheet.actor .recurso-barra{min-width:0}
 .shinobi-no-sho.sheet.actor .principal .atributos-tabela thead th{white-space:nowrap;overflow-wrap:normal}
@@ -8951,3 +8951,15 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela td{padding:0 3px}
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social{grid-template-columns:minmax(0,1fr) 36px minmax(0,152px)}
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social .ficha-estado{white-space:nowrap;letter-spacing:0;font-size:10px;padding:1px 4px;text-align:center}
+
+/* v3.77.326 — teste ao vivo: (1) Principal 1300×800 ainda rolava/
+   cortava Manipulação: o zoom 0.956 só compensava a largura; a
+   barra de título do Foundry (~32px) fica fora do .window-content,
+   então a altura útil é 768/820 ≈ 0.937. Mesmo estilo/organização/
+   densidade 24px; .sheet-body sem piso de 120px para o flex não
+   estourar (rolagem só quando a lista sobrecarrega). (2) HUD: aba
+   Character truncada pelo rolo ornamental (z-index:5) sobre as
+   abas Atlas (padding 6px); rolo atrás das abas, sem mudar design. */
+.shinobi-no-sho.sheet.actor .window-content{zoom:0.937}
+.shinobi-no-sho.sheet .sheet-body {min-height:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario::before{z-index:0}
