@@ -867,7 +867,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       painel.removeAttribute?.("aria-label");
     } else {
       painel.removeAttribute?.("aria-labelledby");
-      painel.setAttribute("aria-label", "Ações do personagem");
+      painel.setAttribute("aria-label", locHud("SHINOBI.Hud.AcoesPersonagem", "Ações do personagem"));
     }
   }
 
@@ -1816,11 +1816,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (tokenId && CombatHud.dispensadoPara?.endsWith(`|${tokenId}`)) CombatHud.dispensadoPara = null;
     if (!hud) return false;
     const bateAtor = !!actorId && (hud.actor?.id === actorId);
-    // Onda 69 — só o token exibido fecha (actor.token pode ser o
-    // token sintético de outro caminho; _tokenId é a exibição).
-    const bateToken = !!tokenId && hud._tokenId === tokenId;
+    // v3.77.326 — _tokenId é a exibição, mas HUD aberto pelo ator
+    // pode ter _tokenId nulo/divergente e o token real ser o
+    // sintético actor.token: apagar esse token também fecha.
+    const bateToken = !!tokenId
+      && (hud._tokenId === tokenId || hud.actor?.token?.id === tokenId);
     if (!bateAtor && !bateToken) return false;
-    await hud.close({ pelaSelecao: true });
+    // Documento apagado: não grava estado nele (close não trava).
+    await hud.close({ pelaSelecao: true, semSalvarEstado: true });
     return true;
   }
 
@@ -2025,8 +2028,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         // compõe motivo + sem controle; só "sem controle" divergia
         // do aria-label e do aviso do clique (motivo específico).
         botao.title = botao.dataset.snsMotivo
-          ? `${botao.dataset.snsMotivo} · Sem controle deste personagem (só leitura)`
-          : "Sem controle deste personagem (só leitura)";
+          ? `${botao.dataset.snsMotivo} · ${locHud("SHINOBI.Hud.SemControle", "Sem controle deste personagem (só leitura)")}`
+          : locHud("SHINOBI.Hud.SemControle", "Sem controle deste personagem (só leitura)");
       }
     }
     for (const campo of el.querySelectorAll("select, input")) {
@@ -2039,7 +2042,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!pode && campo.dataset.disabledOriginal !== "1") {
         if (campo.dataset.snsGateTitle === undefined)
           campo.dataset.snsGateTitle = campo.title ?? "";
-        campo.title = "Sem controle deste personagem (só leitura)";
+        campo.title = locHud("SHINOBI.Hud.SemControle", "Sem controle deste personagem (só leitura)");
       } else if (campo.dataset.snsGateTitle !== undefined) {
         campo.title = campo.dataset.snsGateTitle;
         delete campo.dataset.snsGateTitle;
@@ -2765,7 +2768,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       carta.append(corpo);
       const abas = document.createElement("nav");
       abas.className = "hud-fichario-abas";
-      abas.setAttribute("aria-label", "Cartas do fichário");
+      abas.setAttribute("aria-label", locHud("SHINOBI.Hud.CartasFichario", "Cartas do fichário"));
       for (const c of CARTAS_HUD) {
         const aba = document.createElement("button");
         aba.type = "button";
@@ -2817,7 +2820,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       divisoes = document.createElement("div");
       divisoes.className = "hud-subabas hud-divisoes-acao";
       divisoes.setAttribute("role", "tablist");
-      divisoes.setAttribute("aria-label", "Subabas da carta");
+      divisoes.setAttribute("aria-label", locHud("SHINOBI.Hud.SubabasCarta", "Subabas da carta"));
       for (const [id, nome] of [["ataque", locHud("SHINOBI.Hud.SubabaAtaque", "Ataque")],
         ["manobras", locHud("SHINOBI.Hud.SubabaManobras", "Manobras")],
         ["poder", locHud("SHINOBI.Hud.SubabaPoder", "Poder")],
@@ -2899,7 +2902,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     painel.id = "shinobi-hud-painel";
     painel.setAttribute("role", "tabpanel");
-    painel.setAttribute("aria-label", "Ações do personagem");
+    painel.setAttribute("aria-label", locHud("SHINOBI.Hud.AcoesPersonagem", "Ações do personagem"));
     // Personagem: a seção recursos é o corpo da carta (deduplica
     // nó recriado por render parcial, preferindo o já no corpo).
     const recursosNos = [...el.querySelectorAll(".hud-recursos")];
@@ -2963,7 +2966,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (carta) {
       carta.hidden = !aberta;
       carta.dataset.carta = aberta?.id ?? "";
-      carta.setAttribute("aria-label", aberta ? `Carta ${nomeCartaHud(aberta)}` : "Nenhuma carta aberta");
+      carta.setAttribute("aria-label", aberta ? locHud("SHINOBI.Hud.CartaNome", "Carta {nome}").replace("{nome}", nomeCartaHud(aberta)) : locHud("SHINOBI.Hud.NenhumaCartaAberta", "Nenhuma carta aberta"));
     }
     for (const aba of el.querySelectorAll("[data-carta-aba]")) {
       const c = CARTAS_HUD.find((x) => x.id === aba.dataset.cartaAba);
@@ -2974,7 +2977,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       aba.classList.toggle("min", min);
       aba.setAttribute("aria-expanded", on ? "true" : "false");
       aba.tabIndex = on || (!aberta && aba === el.querySelector("[data-carta-aba]")) ? 0 : -1;
-      const rotulo = `${min ? "Restaurar" : on ? "Minimizar" : "Abrir"} carta ${nomeCartaHud(c)}`;
+      const rotulo = locHud(min ? "SHINOBI.Hud.RestaurarCarta" : on ? "SHINOBI.Hud.MinimizarCarta" : "SHINOBI.Hud.AbrirCarta", min ? "Restaurar carta {nome}" : on ? "Minimizar carta {nome}" : "Abrir carta {nome}").replace("{nome}", nomeCartaHud(c));
       aba.setAttribute("aria-label", rotulo);
       aba.title = rotulo;
       const sinal = aba.querySelector(".hud-fichario-sinal");
@@ -3454,9 +3457,19 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       if (!options?.pelaSelecao) CombatHud.dispensadoPara = CombatHud._chaveDispensadoHud(this.actor, this._tokenId);
     }
     // v3.3.0 — flush do debounce: fechar logo após mudar estado persiste.
+    // v3.77.326 — sem travar: documento apagado não grava
+    // (semSalvarEstado) e gravação que rejeita/demora (ator
+    // apagado, socket) não segura o fechamento — teto de 2 s.
     if (this._estadoPendente) {
       clearTimeout(this._salvarEstadoTimer);
-      await this._salvarEstado();
+      if (options?.semSalvarEstado) {
+        this._estadoPendente = false;
+        this._estadoSujo?.clear?.();
+      } else {
+        await Promise.race([
+          this._salvarEstado().catch(() => {}),
+          new Promise((resolve) => setTimeout(resolve, 2000))]);
+      }
     }
     const fechado = await super.close(options);
     // Só desliga o toggle se nenhum show novo assumiu no meio.
