@@ -1,5 +1,26 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.77.326 — Correções do teste vivo da v3.77.325 (local, não publicado)
+
+Principal em 1300×800 sem scroll/corte em ficha normal: zoom
+0,956 → 0,937 (desconta a barra de título do Foundry, ~32px
+fora do conteúdo) e `sheet-body` sem piso de altura que
+estourava o flex; Manipulação e demais linhas visíveis,
+rolagem só quando sobrecarregada. Ficha e HUD localizados:
+312 textos fixos em templates actor/hud viraram chaves
+`SHINOBI.Loc.*` (+223, pt/en em paridade 704=704) e rótulos
+fixos do JS do HUD (aria/title) via `locHud`; valores de
+dados e nomes próprios intactos. Pack novo em mundo
+existente (venenos/armas do Guia) não visível: no `ready`,
+GM registra as pastas do compêndio a partir do `packFolders`
+declarado e move só pack sem pasta (`setFolder`), sem tocar
+na organização do GM. HUD órfão ao apagar token/ator:
+`deleteToken` passa também o `actorId`, comparação inclui
+`actor.token.id` e fechar não trava mais salvando estado de
+documento apagado (flush com catch e teto de 2s). Rolo
+ornamental do fichário atrás das abas — "Character" inteiro,
+sem truncar.
+
 ## v3.77.325 — Lote 4 parte 3 (final): 5 blocos (local, não publicado)
 
 Fecha o lote 4. Senjutsu restrito (GAS p. 19–21, Guia
