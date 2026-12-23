@@ -22,9 +22,21 @@
     <p class="hud-tamanho">Selecionar fichas de invocação (ação Padrão)</p>
     {{#each kuchiyose.fichas as |inv|}}
     <label><input type="checkbox" data-kuchiyose-ficha value="{{inv.id}}" {{#if inv.selecionada}}checked{{/if}} /> {{inv.name}} — NC {{inv.nc}} ({{inv.especieNome}})</label>
+    {{!-- v3.77.325: tecnicas da especie com botao (custo fechado debita; assistida sem inventar) --}}
+    {{#each inv.tecnicas as |tec|}}
+    <button type="button" data-action="usarTecnicaEspecie" data-invocacao-id="{{inv.id}}" data-tecnica-id="{{tec.id}}" title="{{tec.texto}}" aria-label="Usar {{tec.nome}} — {{inv.name}}">{{tec.nome}}</button>
+    {{/each}}
     {{/each}}
     {{#unless kuchiyose.fichas.length}}<p class="hud-tamanho">Sem fichas de invocação — crie na aba Kuchiyose da ficha.</p>{{/unless}}
   </div>
+  {{#if kuchiyose.senjutsuRestrito}}
+  <div class="item">
+    {{!-- v3.77.325: Senjutsu restrito GAS p.19-21 (Gyaku custo NC; Ryousei sem custo que conste) --}}
+    <button type="button" data-action="usarSenjutsuRestrito" data-efeito-id="gyakuKuchiyose" data-modo="pessoa" aria-label="Usar Gyaku Kuchiyose">Gyaku Kuchiyose · Completa · NC {{kuchiyose.senjutsuRestrito.nc}} chakra</button>
+    <button type="button" data-action="usarSenjutsuRestrito" data-efeito-id="gyakuKuchiyose" data-modo="clone" aria-label="Usar Gyaku Kuchiyose clone">Gyaku (clone) · Parcial · 1 chakra</button>
+    <button type="button" data-action="usarSenjutsuRestrito" data-efeito-id="senpouRyouseiNoJutsu" aria-label="Usar Senpou Ryousei no Jutsu">Senpou: Ryousei · Padrão</button>
+  </div>
+  {{/if}}
   <div class="item">
     {{!-- v2.18.0 — com o modo Investida armado, Invocar é vetado (a invocação é um poder, LB p. 224; a Investida não combina com técnicas, LB p. 263–264). --}}
     <button type="button" data-action="invocar" data-custo-chakra="{{kuchiyose.custo}}" data-saldo-chakra="{{saldoChakra}}" data-saldo="{{kuchiyose.usosRestantes}}/{{kuchiyose.usosMax}}" {{#if vetoMotivoInvocar}}disabled title="{{vetoMotivoInvocar}}" data-motivo="{{vetoMotivoInvocar}}"{{else}}{{#if kuchiyose.semChakra}}disabled title="Sem Chakra para invocar (custo {{kuchiyose.custo}}, saldo {{saldoChakra}}) — recupere Chakra ou escolha uma ação de custo menor." data-motivo="Sem Chakra para invocar (custo {{kuchiyose.custo}}, saldo {{saldoChakra}}) — recupere Chakra ou escolha uma ação de custo menor."{{else}}{{#unless kuchiyose.usosRestantes}}disabled title="{{localize "SHINOBI.Kuchiyose.SemUsos"}}" data-motivo="{{localize "SHINOBI.Kuchiyose.SemUsos"}}"{{/unless}}{{/if}}{{/if}} aria-label="{{localize "SHINOBI.Kuchiyose.Invocar"}}{{#if vetoMotivoInvocar}} — {{vetoMotivoInvocar}}{{else}}{{#if kuchiyose.semChakra}} — sem Chakra{{else}}{{#unless kuchiyose.usosRestantes}} — sem usos restantes{{/unless}}{{/if}}{{/if}}">{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>

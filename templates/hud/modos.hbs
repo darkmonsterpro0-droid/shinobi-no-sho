@@ -81,6 +81,14 @@
   {{/if}}
   {{/if}}
   {{#if (eq m.id "juuinka")}}
+  <div class="item">
+    <label>Bônus Ichi 1 <select data-juuinka-bonus="1" aria-label="Bônus Juuinka Ichi 1">{{#each m.juuinkaBonus1 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>
+    <label>Bônus Ichi 2 <select data-juuinka-bonus="2" aria-label="Bônus Juuinka Ichi 2">{{#each m.juuinkaBonus2 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>
+    {{#if m.temNi}}<label>Ni 1 <select data-juuinka-ni="1" aria-label="Benefício Juuinka Ni 1">{{#each m.juuinkaNi1 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>
+    <label>Ni 2 <select data-juuinka-ni="2" aria-label="Benefício Juuinka Ni 2">{{#each m.juuinkaNi2 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>{{/if}}
+    <button type="button" data-hud-tipo="modo" data-action="juuinkaBonus">Guardar bônus Juuinka</button>
+    {{#if m.juuinkaBonusGuardado}}<span class="hud-estado">Bônus guardados</span>{{/if}}
+  </div>
   {{#if m.ativo}}
   <p class="hud-estado">{{localize "SHINOBI.Hud.JuuinkaEstagio"}}: {{m.estagio}}</p>
   {{else}}

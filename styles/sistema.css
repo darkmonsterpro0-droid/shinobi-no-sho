@@ -8909,3 +8909,45 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 .shinobi-dialogo.picker-compendio .picker-filtros :is(select,input){max-width:100%;min-width:0;box-sizing:border-box;flex:1 1 auto}
 .shinobi-dialogo.picker-compendio .picker-filtros input[type="checkbox"]{flex:none}
 @media (forced-colors:active){.shinobi-dialogo.picker-compendio .picker-filtros :is(select,input){forced-color-adjust:auto;border:1px solid ButtonText}}
+
+/* v3.77.315 — ficha 1300×800 (prévia aprovada pelo Ricardo):
+   mesma organização e estilo de antes, conteúdo reduzido
+   proporcionalmente (1300/1360 ≈ 0,956) para encaixar na janela;
+   rolagem segue só no corpo da aba (.sheet-body) quando a lista
+   sobrecarrega. Palavras que quebravam ficam inteiras. */
+.shinobi-no-sho.sheet.actor .window-content{zoom:0.956}
+.shinobi-no-sho.sheet.actor .recurso-nome{flex:0 0 auto;white-space:nowrap;overflow-wrap:normal}
+.shinobi-no-sho.sheet.actor .recurso-barra{min-width:0}
+.shinobi-no-sho.sheet.actor .principal .atributos-tabela thead th{white-space:nowrap;overflow-wrap:normal}
+.shinobi-no-sho.sheet.actor .principal .atributos-tabela th:nth-child(1){width:34%}
+.shinobi-no-sho.sheet.actor .principal .atributos-tabela th:nth-child(3){width:18%}
+.shinobi-no-sho.sheet.actor .window-content .sheet-header-wrap .interruptor-opcao{padding:0 1px;letter-spacing:0;white-space:nowrap;overflow-wrap:normal}
+.shinobi-no-sho.sheet.actor .lista-secao{margin-left:2px}
+.shinobi-no-sho.sheet.actor .window-content .secao-alternar{padding-left:6px;white-space:nowrap}
+.shinobi-no-sho.sheet.actor .sheet-body > h2,.shinobi-no-sho.sheet.actor .lista-grupo-titulo{white-space:nowrap}
+/* v3.77.315 correção (foto): títulos de seção da Principal
+   voltam ao texto claro original sobre o fundo escuro (a regra
+   Atlas v3.77.109 pintava #241109 por cima) e a densidade de
+   24px decidida pelo Ricardo passa a valer de verdade nas
+   linhas (especificidade maior que v3.77.92/109, que mantinham
+   30px+padding e cortavam Manipulação/Luta Mental em 800px).
+   Mesmo estilo/organização; só altura e cor do título. */
+.shinobi-no-sho.sheet.actor .window-content .principal h2{color:#f8ecd2;height:24px;min-height:24px;margin:4px 0 2px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-coluna>h2:first-child{margin-top:0}
+.shinobi-no-sho.sheet.actor .window-content .principal{padding:6px 8px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .habilidade,
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .pericia,
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social{height:var(--principal-densidade,24px);min-height:var(--principal-densidade,24px);padding:0 4px;box-sizing:border-box}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .botao-rolar,
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social button,
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social>span:first-child{min-height:22px;padding:0 6px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas input[type="number"]{height:22px;min-height:22px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .pericia-total,
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .pericia-total strong,
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .mini{height:22px;min-height:22px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela thead th{height:24px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela tbody tr{height:24px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela th,
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela td{padding:0 3px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social{grid-template-columns:minmax(0,1fr) 36px minmax(0,152px)}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social .ficha-estado{white-space:nowrap;letter-spacing:0;font-size:10px;padding:1px 4px;text-align:center}

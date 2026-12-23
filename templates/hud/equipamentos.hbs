@@ -36,7 +36,7 @@
   <h3 class="hud-equip-grupo">{{localize "SHINOBI.Consumiveis"}}</h3>
   <div class="hud-basicas">
     {{#each consumiveisHud as |c|}}
-    <button type="button" data-action="abrirItemHud" data-hud-tipo="controle" data-hud-grupo="consumiveis" data-item-id="{{c.id}}" title="{{c.name}} — abrir item" aria-label="Abrir {{c.name}} × {{c.quantidade}}"><span class="hud-item-nome">{{c.name}} × {{c.quantidade}}</span><span class="hud-verbo">Abrir</span></button>
+    {{#if c.ehPilulas}}<button type="button" data-action="usarPilulas" data-hud-grupo="consumiveis" data-item-id="{{c.id}}" title="{{localize "SHINOBI.Hud.PilulasSoldadoDica"}}" aria-label="Usar {{c.name}} (ação parcial)"><span class="hud-item-nome">{{c.name}} × {{c.quantidade}}</span><span class="hud-verbo">Usar</span></button>{{else}}<button type="button" data-action="abrirItemHud" data-hud-tipo="controle" data-hud-grupo="consumiveis" data-item-id="{{c.id}}" title="{{c.name}} — abrir item" aria-label="Abrir {{c.name}} × {{c.quantidade}}"><span class="hud-item-nome">{{c.name}} × {{c.quantidade}}</span><span class="hud-verbo">Abrir</span></button>{{/if}}
     {{/each}}
   </div>
   </div>

@@ -52,6 +52,10 @@
     <button type="button" data-action="flechadaJoelho" aria-label="{{localize "SHINOBI.Manobras.FlechadaJoelho"}}{{#if (lookup vetoManobra "flechadaJoelho")}} — {{lookup vetoManobra "flechadaJoelho"}}{{/if}}" {{#if (lookup vetoManobra "flechadaJoelho")}}disabled title="{{lookup vetoManobra "flechadaJoelho"}}" data-motivo="{{lookup vetoManobra "flechadaJoelho"}}"{{/if}}>{{localize "SHINOBI.Manobras.FlechadaJoelho"}}</button>
   </div>
   {{/if}}
+  <div class="item">
+    <button type="button" data-action="danoQueda" aria-label="{{localize "SHINOBI.Hud.DanoQueda"}}" title="{{localize "SHINOBI.Hud.DanoQuedaDica"}}">{{localize "SHINOBI.Hud.DanoQueda"}}</button>
+    <button type="button" data-action="usarMedicina" aria-label="{{localize "SHINOBI.Hud.Medicina"}}" title="{{localize "SHINOBI.Hud.MedicinaDica"}}">{{localize "SHINOBI.Hud.Medicina"}}</button>
+  </div>
   {{#if temSaqueRapido}}
   <h3>{{localize "SHINOBI.Hud.GrupoParcial"}}</h3>
   <div class="item">

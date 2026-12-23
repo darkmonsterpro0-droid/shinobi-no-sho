@@ -23,6 +23,7 @@
       {{#each rolagensSociaisTestes as |t|}}<button type="button" data-action="rollSocial" data-social="{{t.id}}" data-atributo-social="{{t.atributoSocial}}" aria-label="Rolar {{t.nome}} ({{t.valor}}){{#if t.formula}} ({{t.formula}}){{/if}}" {{#if t.formula}}title="{{t.formula}}"{{/if}}>{{t.nome}} <strong>{{t.valor}}</strong></button>{{/each}}
     </div>
   </details>
+  <div class="hud-rolagem-simular"><button type="button" data-action="simularDados" aria-label="{{localize "SHINOBI.Hud.SimularDados"}}" title="{{localize "SHINOBI.Hud.SimularDadosDica"}}">{{localize "SHINOBI.Hud.SimularDados"}}</button></div>
 </section>
 {{/if}}
 </div>
