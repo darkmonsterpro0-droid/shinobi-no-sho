@@ -47,7 +47,7 @@
       }
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.314/shinobi-no-sho-v3.77.314.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.325/shinobi-no-sho-v3.77.325.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -118,7 +118,7 @@
       {
         "compatibility": {
           "minimum": "1.8.0",
-          "verified": "1.8.19"
+          "verified": "1.8.20"
         },
         "id": "shinobi-no-sho-compendium",
         "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
@@ -133,5 +133,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "3.77.314"
+  "version": "3.77.325"
 }

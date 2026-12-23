@@ -8,8 +8,8 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Compêndio do Shinobi no Sho para Foundry VTT v14: 469 entradas em 28 packs por livro (poderes, aptidões, hijutsus/clãs, equipamentos e invocações) em LevelDB. Requer o sistema Shinobi no Sho. Changelog no README do repositório.",
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.314/shinobi-no-sho-compendium-v1.8.19.zip",
+  "description": "Compêndio do Shinobi no Sho para Foundry VTT v14: 520 entradas em 30 packs por livro (poderes, aptidões, hijutsus/clãs, equipamentos e invocações) em LevelDB. Requer o sistema Shinobi no Sho. Changelog no README do repositório.",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.325/shinobi-no-sho-compendium-v1.8.20.zip",
   "id": "shinobi-no-sho-compendium",
   "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
   "packFolders": [
@@ -98,7 +98,9 @@
               "name": "Equipamentos",
               "packs": [
                 "armas-fogo",
-                "ferramentas-utilitarias"
+                "ferramentas-utilitarias",
+                "armas-guia-avancado",
+                "venenos-guia-avancado"
               ],
               "sorting": "m"
             }
@@ -390,9 +392,23 @@
       "path": "packs/kuchiyose-hijutsus-vol-2",
       "system": "shinobi-no-sho",
       "type": "Actor"
+    },
+    {
+      "label": "Armas — Guia Avançado",
+      "name": "armas-guia-avancado",
+      "path": "packs/armas-guia-avancado",
+      "system": "shinobi-no-sho",
+      "type": "Item"
+    },
+    {
+      "label": "Venenos — Guia Avançado",
+      "name": "venenos-guia-avancado",
+      "path": "packs/venenos-guia-avancado",
+      "system": "shinobi-no-sho",
+      "type": "Item"
     }
   ],
   "title": "Shinobi no Sho — Compêndio",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "1.8.19"
+  "version": "1.8.20"
 }

@@ -53,6 +53,8 @@
 import { EFEITOS_HIJUTSU, EFEITOS_CLA } from "./efeitos-hijutsu.mjs";
 export { EFEITOS_HIJUTSU, EFEITOS_CLA };
 import { APTIDOES_COMPLETAS } from "./catalogo-aptidoes-completo.mjs";
+import { ARMAS_GUIA_AVANCADO, ARMAS_ESPECIAIS_H1, TESOUROS_H2, VENENOS_GAS } from "./catalogo-equipamentos-livros.mjs";
+export { ARMAS_GUIA_AVANCADO, ARMAS_ESPECIAIS_H1, TESOUROS_H2, VENENOS_GAS };
 import { escaparHtml } from "./registro.mjs";
 import { naturezaLegadaRecuperavel } from "./data/enums.mjs";
 export { APTIDOES_COMPLETAS };
@@ -134,7 +136,7 @@ const itemCriacaoSeguro = (item) => {
       "efeitoRestritoId", "origemTipo", "origemId", "basicoId",
       "naturezaId", "hijutsuId", "claId", "nivelComprado",
       "categoriaLegada", "categoria", "tipo", "escolhaDefinida",
-      "vestida", "absorcao", "restrita",
+      "vestida", "absorcao", "restrita", "compartimentos",
       // Onda 238: ids dos DoItem (getter hostil derrubava ficha/HUD).
       "armaId", "snsId", "equipamentoId", "armaFogoId", "ferramentaId",
       "dispositivoId", "elemento", "natureza", "recursoEspecial"]) {
@@ -650,10 +652,10 @@ export const TABELA_ARMAS = [
   { id: "espadaCurta", nome: "Espada Curta", classe: "Simples", categoria: "Leve", preco: 8, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "tanto", nome: "Tantō", classe: "Simples", categoria: "Leve", preco: 10, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "tonfa", nome: "Tonfa (par)", classe: "Simples", categoria: "Leve", preco: 8, danoArma: 1, danoTexto: "+1/+1", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "Um par: +1 em cada mão." },
-  { id: "clava", nome: "Clava", classe: "Simples", categoria: "Mediana", preco: null, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
+  { id: "clava", nome: "Clava", fonte: "GAS p. 62, 69", classe: "Simples", categoria: "Leve", preco: null, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
   { id: "lanca", nome: "Lança", classe: "Simples", categoria: "Mediana", preco: 2, danoArma: 3, danoTexto: "+3", alcance: 10, alcanceTexto: "10 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
   { id: "maca", nome: "Maça", classe: "Simples", categoria: "Mediana", preco: 12, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
-  { id: "ninjaTo", nome: "Ninja-tō", classe: "Simples", categoria: "Mediana", preco: 20, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
+  { id: "ninjaTo", nome: "Ninja-tō", fonte: "GAS p. 65, 70", classe: "Marcial", categoria: "Leve", preco: 20, danoArma: 1, danoTexto: "+1", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "bastaoD", nome: "Bastão (D)", classe: "Simples", categoria: "Longa", preco: null, danoArma: 2, danoTexto: "+2/+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "Duas pontas: +2 em cada extremidade." },
   { id: "pique", nome: "Pique", classe: "Simples", categoria: "Longa", preco: 2, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
   { id: "tacape", nome: "Tacape", classe: "Simples", categoria: "Pesada", preco: null, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
@@ -668,22 +670,22 @@ export const TABELA_ARMAS = [
   // --- Armas Marciais ---
   { id: "aianNakkuru", nome: "Aian Nakkuru (par)", classe: "Marcial", categoria: "Leve", preco: 100, danoArma: 1, danoTexto: "+1/+1", alcance: 15, alcanceTexto: "15 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "Um par: +1 em cada mão." },
   { id: "kousenTabela", nome: "Kousen (15 m)", classe: "Marcial", categoria: "Leve", preco: 2, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 1, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Kousen de 15 m; ver a ferramenta Kousen (manobra Amarrar, LB p. 132)." },
-  { id: "nunchaku", nome: "Nunchaku", classe: "Marcial", categoria: "Leve", preco: 2, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" , manobrasSemPenalidade: ["agarrar"] },
+  { id: "nunchaku", nome: "Nunchaku", fonte: "GAS p. 65–66, 70", classe: "Marcial", categoria: "Leve", preco: 2, danoArma: 2, danoTexto: "+2 (+3)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "Punho de Ferro até +3 (opcional, sem Ambidestria); conta como Ataque Desarmado p/ benefícios e manobras; +1 Bloquear (não acumula com Ambidestria) (GAS p. 65–66)." , manobrasSemPenalidade: ["agarrar", "desarmar"] },
   { id: "sai", nome: "Sai (par)", classe: "Marcial", categoria: "Leve", preco: 5, danoArma: 1, danoTexto: "+1/+1", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Um par: +1 em cada mão." , manobrasSemPenalidade: ["desarmar"] },
   { id: "wakizashi", nome: "Wakizashi", classe: "Marcial", categoria: "Leve", preco: 15, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
-  { id: "chicote", nome: "Chicote", classe: "Marcial", categoria: "Mediana", preco: 1, danoArma: 0, danoTexto: "+0", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" , manobrasSemPenalidade: ["desarmar", "derrubar"] },
+  { id: "chicote", nome: "Chicote", fonte: "GAS p. 61, 71", classe: "Marcial", categoria: "Mediana", preco: 1, danoArma: 1, danoTexto: "+1", alcance: 6, alcanceTexto: "6 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" , manobrasSemPenalidade: ["agarrar", "desarmar", "derrubar"] },
   { id: "chokuto", nome: "Chokutō", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "cimitarra", nome: "Cimitarra", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
-  { id: "correnteCravos", nome: "Corrente com Cravos", classe: "Marcial", categoria: "Mediana", preco: 25, danoArma: 1, danoTexto: "+1", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" , manobrasSemPenalidade: ["desarmar", "derrubar"] },
+  { id: "correnteCravos", nome: "Corrente com Cravos", fonte: "GAS p. 62, 71", classe: "Marcial", categoria: "Mediana", preco: 25, danoArma: 2, danoTexto: "+2", alcance: 6, alcanceTexto: "6 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" , manobrasSemPenalidade: ["agarrar", "desarmar", "derrubar"] },
   { id: "espadaLonga", nome: "Espada Longa", classe: "Marcial", categoria: "Mediana", preco: 15, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "florete", nome: "Florete", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
   { id: "katana", nome: "Katana", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
-  { id: "machado", nome: "Machado", classe: "Marcial", categoria: "Mediana", preco: 10, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
-  { id: "shuangGou", nome: "Shuang Gou", fonte: "GAS p. 67", classe: "Marcial", categoria: "Mediana", preco: null, danoArma: 1, danoTexto: "+1/+1(3)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 2, compartimentos: 1, tipo: "Corte/Perfuração", minProjeteis: null, notas: "Par de espadas-gancho: dano 1 com uma, 3 em par; pode usar com uma mão e com Acuidade; ambidestria só com outra igual (GAS p. 67). Preço não consta.", manobrasSemPenalidade: ["desarmar", "agarrar", "derrubar"] },
+  { id: "machado", nome: "Machado", fonte: "GAS p. 65, 71", classe: "Marcial", categoria: "Mediana", preco: 10, danoArma: 4, danoTexto: "+4 (+2)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "Ataque brutal: movimento + padrão = +2 dano de arma, sem aptidões de manobra nesse ataque (GAS p. 65)." },
+  { id: "shuangGou", nome: "Shuang Gou", fonte: "GAS p. 67", classe: "Marcial", categoria: "Mediana", preco: 10, danoArma: 1, danoTexto: "+1/+1(3)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 2, compartimentos: 1, tipo: "Corte/Perfuração", minProjeteis: null, notas: "Par de espadas-gancho: dano 1 com uma, 3 em par; pode usar com uma mão e com Acuidade; ambidestria só com outra igual (GAS p. 67).", manobrasSemPenalidade: ["desarmar", "agarrar", "derrubar"] },
   { id: "marteloGuerra", nome: "Martelo de Guerra", classe: "Marcial", categoria: "Mediana", preco: 12, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
   // --- v2.26.0 — Armas da p. 139 (continuação da seção ARMAS MARCIAIS) ---
   { id: "foice", nome: "Foice", classe: "Marcial", categoria: "Longa", preco: 18, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Bloquear desarmado contra ela: −1 de precisão no teste de CC (LB p. 131)." },
-  { id: "lequeGigante", nome: "Leque Gigante", classe: "Marcial", categoria: "Longa", preco: 100, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Esmagamento", minProjeteis: null, notas: "Pré-req. só Des 8; Fuuton sem selos; Potencializar p/ Fuuton gratuito (LB p. 133)." },
+  { id: "lequeGigante", nome: "Leque Gigante", fonte: "GAS p. 64–65, 71", classe: "Marcial", categoria: "Longa", preco: 100, danoArma: 2, danoTexto: "+2 (+4)", alcance: 2, alcanceTexto: "2 m", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Esmagamento", minProjeteis: null, notas: "Pré-req. Des 8; afiado/energizado por Fuuton dano +4; Fuuton sem selos; Potencializar/Técnica Poderosa/Domínio do Vento grátis p/ Fuuton (com pré-req); efeito Flutuar; não pode ser criado por Criar Arma (GAS p. 64–65)." },
   { id: "espadaDuasLaminas", nome: "Espada de Duas Lâminas (D)", classe: "Marcial", categoria: "Pesada", preco: 100, danoArma: 2, danoTexto: "+2/+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Arma dupla: +2 em cada extremidade." },
   { id: "espadaGrande", nome: "Espada Grande", classe: "Marcial", categoria: "Pesada", preco: 20, danoArma: 5, danoTexto: "+5", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "machadoGrande", nome: "Machado Grande", classe: "Marcial", categoria: "Pesada", preco: 50, danoArma: 5, danoTexto: "+5 (+1)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Ação completa: +1 dano de arma; sem aptidões de manobra (LB p. 133)." },
@@ -695,6 +697,9 @@ export const TABELA_ARMAS = [
   { id: "flechas", nome: "Flechas para arcos", classe: "Simples", categoria: "Munição", preco: 1, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 20, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade; dividem o compartimento com o arco (LB p. 128, 139)." },
   { id: "virotes", nome: "Virotes para bestas", classe: "Simples", categoria: "Munição", preco: 1, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 20, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade; dividem o compartimento com a besta (LB p. 128, 139)." }
 ];
+
+// v3.77.316 — armas novas do Guia + Kongounyoi na mesma tabela.
+TABELA_ARMAS.push(...ARMAS_GUIA_AVANCADO);
 
 const _semSufixoArma = (x) =>
   x.replace(/\s*\((?:par|d|[\d.,]+\s*m)\)\s*$/i, "").trim();
@@ -1851,6 +1856,48 @@ export function penalidadeArmaduraEfetiva(armaduraOuNome, temUsarArmadurasPesada
 }
 
 /**
+ * v3.77.317 — Compartimentos (LB p. 127): até 3 sem penalidade;
+ * por compartimento excedente, −3 m no deslocamento (esta regra
+ * não reduz abaixo de 10 m) e −1 de precisão em todos os testes
+ * que necessitem de mobilidade, Força ou Agilidade. Limite sobe
+ * com Burro de Carga (GAS p. 40: 4; For 8 → 5; For 12 → 6),
+ * Possessão da Serpente Branca (4) e o delta da armadura vestida
+ * (LB p. 136/139). Fonte única: ficha (exibição), derivado
+ * (deslocamento) e acessores de rolagem (precisão) leem daqui —
+ * antes a conta vivia só na ficha e a penalidade não aplicava.
+ */
+export function resumoCompartimentos(itens, opts = {}) {
+  const lista = itensCriacaoSeguros(itens);
+  const total = lista
+    .filter((i) => i?.type === "equipamento")
+    .reduce((s, i) => s + inteiroEntre(
+      lerSeguro(lerSeguro(i, "system"), "compartimentos"), 0, 99, 0), 0);
+  const forca = inteiroEntre(lerSeguro(opts, "forca"), 0, 99, 0);
+  const burro = temAptidaoId(lista, "burroDeCarga")
+    ? (forca >= 12 ? 6 : forca >= 8 ? 5 : forca >= 4 ? 4 : 3) : 3;
+  const serpente = temTalentoId(lista, "possessaoDaSerpenteBranca") ? 4 : 0;
+  const vestida = lista.find((i) => i?.type === "equipamento"
+    && lerSeguro(lerSeguro(i, "system"), "vestida")
+    && (textoTrim(lerSeguro(lerSeguro(i, "system"), "tipo")).toLowerCase() === "armadura"
+      || textoTrim(lerSeguro(lerSeguro(i, "system"), "categoria")).toLowerCase().startsWith("armadura")));
+  const deltaArmadura = vestida
+    ? inteiroEntre(armaduraLbDoItem(vestida)?.compartimentos, -9, 9, 0) : 0;
+  const limite = Math.max(burro, serpente) + deltaArmadura;
+  const excedente = Math.max(0, total - limite);
+  return { total, limite, excedente,
+    penalidadeDeslocamento: excedente * 3,
+    penalidadePrecisao: excedente };
+}
+
+/** LB p. 127: −3 m por excedente, sem esta regra reduzir abaixo
+ * de 10 m (já abaixo por outra fonte, não sobe). */
+export function deslocamentoComExcedente(base, excedente) {
+  const valor = finitoOu(base);
+  const exc = inteiroEntre(excedente, 0, 99, 0);
+  return valor > 10 ? Math.max(10, valor - 3 * exc) : valor;
+}
+
+/**
  * v2.9.0 — Equipamentos especiais transcritos nos livros (TODOs fechados):
  * Armadura a Vapor (Gobi, H1 p. 42–43), Soprador de Bolhas (Rokubi,
  * H1 p. 46) e Bastão de Yagura (H2 p. 136). Entram no compêndio
@@ -1874,8 +1921,9 @@ export const EQUIPAMENTOS_ESPECIAIS = [
   { id: "bastaoDeYagura", nome: "Bastão de Yagura", tipo: "Arma Especial", categoria: "Arma Especial",
     preco: 0, danoArma: 3, alcance: "2 m", compartimentos: 2, absorcao: 0,
     penalidade: 0, critico: "15–16", fonte: "H2 p. 136",
-    descricao: "Arma especial dos Tesouros Sagrados dos Seis Caminhos (H2 p. 136). Dano +3; Alcance 2 m; Crítico 15–16; 1 item/2 compartimentos; tipo Esmagamento. Pré-requisito: Força ou Destreza 10. Técnicas: Espelho D'água, Reposicionar e Bastão de Suiton. Proficiência: comprar a aptidão 'Usar Arma: Tesouros do Sábio dos Seis Caminhos' (uma única compra vale para as 5 ferramentas).",
+    descricao: "Arma especial longa (H2 p. 136, antes da seção dos Tesouros Sagrados). Dano +3; Alcance 2 m; Crítico 15–16; 1 item/2 compartimentos; tipo Esmagamento. Pré-requisito: Força ou Destreza 10. Preço não consta. Espelho D'água: requer Suiton ou Sanbi Suiton 5; se já possui, ação de movimento. Reposicionar: ao acertar, move o inimigo 1 m (Vigor Dif 2+CC evita). Bastão de Suiton: efeitos Suiton/Sanbi Suiton sem selos, +1 Dano Base/Dureza/Dif. Arma Energizável; Arma Acurada.",
     todo: "" }
+  , ...ARMAS_ESPECIAIS_H1, ...TESOUROS_H2
 ];
 /**
  * v3.46.0 (Onda 37) — Equipamento especial do item: equipamentoId/
@@ -3021,9 +3069,23 @@ export function avisosPoderesIdentidadeNivel(arg = {}) {
       } else duplicado("basico", basicoId, nomeSeguro(item) || "?", "jutsu básico");
     }
   }
+  // Afinidade Elemental (LB p. 89): 1 poder de elemento básico;
+  // o 2º só com Espírito 10. v3.77.317 — o gate antigo só olhava
+  // Espírito < 10 e liberava 3º+ com Espírito 10. Exceções do
+  // livro: Elementos Irrestritos (Zetsu, H2 p. 134) remove o
+  // limite; Mímica Sharingan/Novo Elemento (LB p. 185) concede
+  // +1 afinidade. Versatilidade (LB p. 243), Elemento Natural:
+  // Katon (LB p. 180) e hijutsus de combinação não contam — não
+  // são poder elemental comum, já fora da contagem acima.
   // Onda 160: Espírito cru ("0x10"/[10]) furava o gate do 2º elemental.
-  if (elementais.size > 1 && Math.floor(finitoOu(espiritoBruto, 0)) < 10) {
-    avisos.push(`Mais de um poder elemental (${[...elementais].map(nomeElemento).join(", ")}): só 1 poder elemental; o 2º exige Espírito 10 (LB p. 89–90) — confirme com o mestre.`);
+  const temRestrita = (id) => temTalentoId(items, id)
+    || items.some((i) => i?.type === "jutsu"
+      && textoTrim(lerSeguro(lerSeguro(i, "system"), "efeitoRestritoId")) === id);
+  const limiteElemental = temRestrita("elementosIrrestritos") ? Infinity
+    : 1 + (Math.floor(finitoOu(espiritoBruto, 0)) >= 10 ? 1 : 0)
+      + (temRestrita("mimicaSharingan") ? 1 : 0);
+  if (elementais.size > limiteElemental) {
+    avisos.push(`Poderes elementais demais (${[...elementais].map(nomeElemento).join(", ")}): só 1 poder elemental; o 2º exige Espírito 10 (LB p. 89) — confirme com o mestre.`);
   }
   const cla = textoTrim(claId);
   if (cla && !claIdConhecido(cla)) {
@@ -3480,12 +3542,25 @@ export function validarComboElementos(principalId, secundarioId, optsBruto = {})
   if (!p) avisos.push(`Combo de Elementos: efeito principal "${textoTrim(principalId)}" não encontrado no catálogo de poderes comuns.`);
   if (!s) avisos.push(`Combo de Elementos: efeito secundário "${textoTrim(secundarioId)}" não encontrado no catálogo de poderes comuns.`);
   if (!p || !s) return { ok: false, avisos, acao: null, custoTotal: null, principal: p, secundario: s };
-  if (p.id === s.id) avisos.push("Combo de Elementos: os dois efeitos precisam ser diferentes (LB p. 90–91).");
   const espInt = Math.max(finitoOu(opts.esp), finitoOu(opts.int));
   if (espInt < 12) avisos.push("Combo de Elementos exige Espírito ou Inteligência 12 (LB p. 90–91).");
   if (!ligadoOu(opts.comAliado) && !ligadoOu(opts.temTecnicaAcelerada)) avisos.push("Combo de Elementos sozinho exige a aptidão Técnica Acelerada (LB p. 90–91); com um aliado de elemento diferente, a aptidão é dispensada.");
-  const elem = (e) => ELEMENTOS_BASICOS.includes(e.poderId) ? e.poderId : (e.poderId === "ninpou" ? "ninpou" : null);
-  const ep = elem(p), es = elem(s);
+  // v3.77.321 — o elemento é o do poder DONO do efeito comprado
+  // (Canhão Katon × Orbe Suiton), não o do catálogo Ninpou: sem o
+  // dono, os dois viravam "ninpou" e o combo válido era acusado.
+  // Só efeito comum do Ninpou entra — exclusivo de elemento, não
+  // (LB p. 90: "não é possível usar efeito exclusivo de um elemento").
+  const elem = (e, dono) => {
+    const d = textoTrim(dono) || e.poderId;
+    return ELEMENTOS_BASICOS.includes(d) ? d : (d === "ninpou" ? "ninpou" : null);
+  };
+  const ep = elem(p, opts.poderPrincipal), es = elem(s, opts.poderSecundario);
+  if (p.id === s.id && ep && ep === es)
+    avisos.push("Combo de Elementos: os dois efeitos precisam ser de elementos diferentes (LB p. 90–91).");
+  for (const [rotulo, e] of [["principal", p], ["secundário", s]]) {
+    if (ELEMENTOS_BASICOS.includes(e.poderId))
+      avisos.push(`Combo de Elementos: o efeito ${rotulo} (${e.nome}) é exclusivo do elemento — só efeitos comuns do Ninpou entram (LB p. 90–91).`);
+  }
   if (ep && es && ep === es) avisos.push(`Combo de Elementos: os efeitos precisam ser de elementos diferentes (ou elemento + Ninpou) — ambos são ${ep} (LB p. 90–91).`);
   // v3.77.252 — poder não-elemental (Iryou/Fuuinjutsu/Magen/
   // Rasengan) não entra no Combo, nem como principal nem secundário.
@@ -3512,10 +3587,52 @@ export function validarComboElementos(principalId, secundarioId, optsBruto = {})
     avisos,
     acao: ligadoOu(opts.comAliado) ? "Padrão (para ambos)" : "Completa",
     custoTotal,
+    custoPrincipal: cp,
+    custoSecundario: cs,
+    nivelPrincipal: np,
+    nivelSecundario: ns,
+    elementoPrincipal: ep,
+    elementoSecundario: es,
     principal: p,
     secundario: s
   };
 }
+
+/**
+ * v3.77.321 — Técnicas defensivas p/ Defender com Técnica
+ * (LB p. 266–267: "qualquer técnica defensiva disponível,
+ * conforme descrito no poder ou no Efeito correspondente").
+ * Comuns com uso defensivo fechado no livro: Barreira (LM +2,
+ * LB p. 97–98), Repelir (LM +1, GAS p. 50–51) e Pele de Pedra
+ * (LM, ação de movimento, LB p. 103–104) — custo = nível usado
+ * (LB p. 91), dureza comum do poder.
+ */
+export const EFEITOS_DEFENSIVOS_COMUNS = {
+  barreira: { bonusPrecisao: 2, fonte: "LB p. 97–98" },
+  repelir: { bonusPrecisao: 1, fonte: "GAS p. 50–51" },
+  peleDePedra: { bonusPrecisao: 0, fonte: "LB p. 103–104" }
+};
+export const ehEfeitoDefensivoComum = (efeitoId) =>
+  Object.hasOwn(EFEITOS_DEFENSIVOS_COMUNS, textoTrim(efeitoId));
+/**
+ * Restritas cuja descrição declara o uso como Defender com
+ * Técnica / técnica defensiva (id estável, sem ler nome/texto
+ * p/ decidir). Custo/teste próprios vivem no texto do efeito:
+ * o executor debita o custo estruturado (catálogo/plano) quando
+ * há e anota o resto p/ a mesa — não inventa número.
+ */
+export const TECNICAS_DEFENSIVAS_RESTRITAS = new Set([
+  "armaduraDeRaiosNivel1", // Defesa Ativa (H1 Nintaijutsu)
+  "gakido", // Absorver Técnica (Rinnegan)
+  "bakushou", // Palma Explosiva (Bakuton)
+  "reducaoDePeso", // Nv 8: Defender com Técnica (Jinton)
+  "kajousatsu", // uso defensivo da esfera (Shakuton)
+  "hakkeshouKaiten", // uso defensivo (Hyuuga, LB p. 183)
+  "karamatsuNoMai", // ação defensiva (Kaguya)
+  "kamui" // barreira dimensional defensiva (Uchiha)
+]);
+export const ehTecnicaDefensivaRestrita = (efeitoId) =>
+  TECNICAS_DEFENSIVAS_RESTRITAS.has(textoTrim(efeitoId));
 
 /**
  * Bônus de dano do elemento (LB p. 91): Fuuton +2, Katon +2, Raiton +1.
@@ -3585,6 +3702,8 @@ export function danoBaseEfeitoComum(efeitoId, nivelBruto, espiritoBruto = 0) {
  */
 export function custoChakraEfeito(efeito, nivelBruto) {
   const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
+  // Orbe Nv 7+ (GAS p. 48-49, prevalece): metade do chakra.
+  if (efeito?.id === "orbe" && nivel >= 7) return Math.ceil(nivel / 2);
   if (!efeito) return nivel;
   const c = efeito.custo;
   if (c === null || c === undefined) return nivel;
@@ -3624,7 +3743,8 @@ export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10,
     || PODERES_COMUNS.find((p) => p.efeitos.some((e) => e.id === efeito.id))?.id;
   // v2.94.0 — funcionamento pelo poder dono: Katon/Fuuton +2 dano,
   // Raiton +1, Doton +2 dureza (durezaPoderComum abaixo).
-  if (danoBase !== null && !efeito.exclusivo && !["meteoros","colisaoDeOndas"].includes(efeito.id)) {
+  const semBeneficios = efeito.id === "orbe" && nivel >= 7; // GAS p. 48-49
+  if (danoBase !== null && !semBeneficios && !efeito.exclusivo && !["meteoros","colisaoDeOndas"].includes(efeito.id)) {
     danoBase += poderComumPorId(poderId)?.danoAdicional ?? 0;
     // Capacidade (LB p. 244): +1 no dano base (não exclusivo).
     if (capacidade && danoBase > 0) danoBase += 1;
@@ -3688,6 +3808,129 @@ export function previaAcaoHud(dados = {}) {
   if (resumoCurto.length > 220) resumoCurto = `${resumoCurto.slice(0, 219).trimEnd()}…`;
   if (!linhas.length && !resumoCurto) return null;
   return { titulo, subtitulo: texto(subtitulo), linhas, resumo: resumoCurto };
+}
+
+/**
+ * v3.77.322 — Evoluções de efeito comum no motor (lote 3 parte 3).
+ * Fonte única executor/preview/fluxo: o que o livro fecha vira
+ * flag imposta; o que depende da cena (alvos, cobertura, Dif de
+ * Acrobacia do Sopro — não consta) vira nota p/ a mesa, sem
+ * inventar número. Guia Avançado prevalece (Orbe/Lança/Repelir).
+ */
+export function evolucaoEfeitoComum(efeitoId, nivelBruto) {
+  const id = textoTrim(efeitoId);
+  const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
+  const e = { efeitoId: id, nivel, notas: [], semBloqueio: false,
+    bloqueioSoArmaEspecial: false, custoMetade: false,
+    semBeneficios: false, ignorarDurezaCorpo: 0,
+    ignorarDurezaBarreira: 0, alvosMax: null, projeteis: null,
+    refazerTeste: null, danoExtraPorAlvo: 0,
+    danoRemanescenteGrau: 0, acaoPreparar: null, bonusInvestida: 0,
+    usosSeguintesLivres: false, custoMetadeSeguintes: false };
+  switch (id) {
+    case "raio": // LB p. 95-96
+      e.bloqueioSoArmaEspecial = true;
+      if (nivel >= 5) { e.alvosMax = Math.floor(nivel / 2);
+        e.notas.push(`Raio Nv 5+: até ${e.alvosMax} raios/alvos a no máximo 4 m entre si (LB p. 95–96).`); }
+      if (nivel >= 8) e.notas.push("Raio Nv 8 (opcional): ação completa contra um único alvo, +2 de dano base (LB p. 95–96) — declare antes; o motor não soma sozinho.");
+      e.notas.push("Raio não pode ser defendido com Bloqueio, salvo arma especial que bloqueie técnicas (LB p. 95–96).");
+      break;
+    case "orbe": // GAS p. 48-49 prevalece sobre LB p. 95-96
+      if (nivel >= 7) { e.semBloqueio = true; e.custoMetade = true;
+        e.semBeneficios = true;
+        e.notas.push("Orbe Nv 7+ (GAS p. 48–49): metade do chakra, não pode ser bloqueado (nem aptidões de bloqueio) e não recebe benefícios de outros efeitos, aptidões de técnica ou poderes."); }
+      break;
+    case "flechas": // LB p. 97-98
+      e.projeteis = nivel; e.alvosMax = nivel;
+      e.notas.push(`Flechas: ${nivel} projéteis (2 de dano base cada); bônus de dano 1× por alvo; cada alvo uma única defesa (LB p. 97–98).`);
+      if (nivel >= 6) { e.refazerTeste = nivel >= 9 ? "integral" : "metade";
+        e.notas.push(`Flechas Nv ${nivel >= 9 ? 9 : 6}: mirando um só alvo, se ele esquivar/antecipar, refaz o teste de ataque com dano ${e.refazerTeste === "integral" ? "integral" : "base pela metade"}; o alvo não refaz a defesa (LB p. 97–98).`); }
+      break;
+    case "lanca": // GAS p. 50-51 revisa LB p. 98-99
+      e.ignorarDurezaBarreira = 3; e.ignorarDurezaCorpo = 1;
+      e.notas.push("Lança (GAS p. 50–51): ignora 3 de dureza de barreiras/objetos e 1 de Dureza de Corpo; dano base dividido entre os alvos atacados.");
+      if (nivel >= 6) { e.ignorarDurezaCorpo = 2;
+        e.notas.push("Lança Nv 6: surge debaixo do inimigo — ignora coberturas preexistentes e bônus de defesa de caídos, até 2 de Dureza de Corpo (GAS p. 50–51)."); }
+      if (nivel >= 9) { e.ignorarDurezaCorpo = 99; e.ignorarDurezaBarreira = 99;
+        e.notas.push("Lança Nv 9: Prontidão antes da defesa (falhou = desprevenido); ignora toda Dureza e Dureza de Corpo (GAS p. 50–51)."); }
+      break;
+    case "ricochete": // LB p. 98-99
+      e.alvosMax = 1 + Math.floor(nivel / 2);
+      e.notas.push(`Ricochete: até ${e.alvosMax} alvos diferentes a no máximo 10 m do original; se um defender bem, o efeito acaba (LB p. 98–99).`);
+      if (nivel >= 9) { e.danoExtraPorAlvo = 1;
+        e.notas.push("Ricochete Nv 9: +1 de dano base por novo alvo atingido, até +5 (LB p. 98–99)."); }
+      break;
+    case "soproDestrutivo": // LB p. 100-101; Dif da Acrobacia não consta
+      if (nivel >= 7) { e.danoRemanescenteGrau = nivel >= 10 ? 2 : 1;
+        e.notas.push(`Sopro Nv ${nivel >= 10 ? 10 : 7}: Esquiva/Antecipar bem-sucedida ainda exige Acrobacia (Dif não consta no texto — mesa define; acelerado tem sucesso automático); falhou = dano remanescente grau ${e.danoRemanescenteGrau}${nivel >= 10 ? ", só se o ataque teve grau ≥ 2" : ""} (LB p. 100–101).`); }
+      break;
+    case "laminaDeRaios": // LB p. 109-110
+      e.ignorarDurezaCorpo = 1; e.acaoPreparar = "Movimento";
+      e.notas.push("Lâmina de Raios: ignora 1 de dureza; destrói arma comum usada como bloqueio (falha na defesa), mesmo sob Energizar exceto Fuuton/Raiton; 1 ataque sustentado (capanga abatido = +1) (LB p. 109–110).");
+      if (nivel >= 5) { e.acaoPreparar = "Parcial";
+        e.bonusInvestida = 2 + (nivel - 5);
+        e.notas.push(`Lâmina de Raios Nv 5+: preparar é ação parcial; com Investida +${e.bonusInvestida} de dano; guarda aberta — ataque oportuno se o alvo esquivar/antecipar, salvo Acelerado/Nidan Sharingan; Mobilidade vale (LB p. 109–110).`); }
+      if (nivel >= 7) { e.ignorarDurezaCorpo = 99;
+        e.notas.push("Lâmina de Raios Nv 7: ignora qualquer dureza, exceto Fuuton; metade da dureza Raiton (LB p. 109–110)."); }
+      if (nivel >= 9) e.notas.push("Lâmina de Raios Nv 9: Crítico Aprimorado neste efeito, cumulativo com Domínio do Raio (LB p. 109–110).");
+      break;
+    case "barreira": // LB p. 97-98 (Ninpou/Doton/Fuuton/Suiton)
+      if (nivel >= 6) e.notas.push("Barreira Nv 6: redoma semiesférica sem aberturas; pode enjaular inimigos (ação padrão, CD −2) (LB p. 97–98).");
+      if (nivel >= 9) e.notas.push("Barreira Nv 9: Dureza +2 (já na dureza do card) (LB p. 97–98).");
+      break;
+    case "repelir": // GAS p. 50-51
+      if (nivel >= 7) { e.usosSeguintesLivres = true;
+        e.custoMetadeSeguintes = true;
+        e.notas.push("Repelir Nv 7: após o primeiro uso, os seguintes até o início do próximo turno são ação livre com metade do custo e sem teste de Concentração por inimigo adjacente (GAS p. 50–51)."); }
+      break;
+  }
+  return e;
+}
+
+/** Derrubar Agressivo (LB p. 70) + Arremessar (GAS p. 31-32). */
+export function planoDerrubarAgressivoArremessar({ cc = 0, forca = 0,
+  derrubarAgressivo = false, arremessar = false } = {}) {
+  const f = Math.max(0, Math.floor(finitoOu(forca)));
+  return { derrubarAgressivo: !!derrubarAgressivo,
+    arremessar: !!arremessar,
+    difVigor: derrubarAgressivo ? 2 + Math.floor(finitoOu(cc)) : null,
+    distanciaMax: arremessar ? Math.min(10, f) : 0,
+    danoColisao: arremessar ? Math.min(10, f) : 0,
+    arremessoSoSeFalharVigor: !!(derrubarAgressivo && arremessar),
+    notas: [
+      ...(derrubarAgressivo ? [`Derrubar Agressivo (LB p. 70): causa dano e derruba; alvo testa Vigor Dif ${2 + Math.floor(finitoOu(cc))} (2+CC) para ficar de pé.`] : []),
+      ...(arremessar ? [`Arremessar (GAS p. 31–32): até ${Math.min(10, f)} m (1 m/Força, máx. 10); colisão lateral dano fixo ${Math.min(10, f)} (Força, máx. 10); para cima cai no fim do turno; outro alvo atingido defende contra o total original e, se falhar, ambos sofrem a colisão dividida por 2.`] : []),
+      ...(derrubarAgressivo && arremessar ? ["Juntos: o alvo só é arremessado se falhar no Vigor do Derrubar Agressivo (LB p. 70)."] : [])
+    ] };
+}
+
+/** Hiraishin: Ni no Dan (LB p. 246-247). Custo não consta. */
+export function planoHiraishinNiNoDan({ inteligencia = 0,
+  saqueRapido = false, pontoCego = false, deusDoTrovao = false,
+  forma = "kunai" } = {}) {
+  const avisos = [];
+  if (!deusDoTrovao) avisos.push("Ni no Dan exige Deus do Trovão (LB p. 246–247).");
+  if (finitoOu(inteligencia) < 16) avisos.push("Ni no Dan exige Inteligência 16 (LB p. 246–247).");
+  if (!saqueRapido) avisos.push("Ni no Dan exige Saque Rápido (LB p. 246–247).");
+  if (!pontoCego) avisos.push("Ni no Dan exige Ponto Cego (LB p. 246–247).");
+  const notas = ["Custo de chakra do Ni no Dan não consta no texto (LB p. 246–247) — mesa confere; o sistema não debita valor inventado."];
+  if (forma === "marcado") notas.push("Oponente marcado: teleportar para a marca e atacar — alvo automaticamente fintado, sem testes (LB p. 246–247).");
+  else if (forma === "reaparecer") notas.push("Reaparecer: após Desaparecer, reação p/ voltar às costas do oponente e usar a ação padrão como oponente marcado; não conta no limite de deslocamento (LB p. 246–247).");
+  else notas.push("Kunai arremessada: ação parcial de Finta (CD contra a defesa); sucesso = teleporta e a ação padrão corporal/toque é sucesso automático (camuflagem ainda aplica) (LB p. 246–247).");
+  return { ok: avisos.length === 0, avisos, custoChakra: null, notas };
+}
+
+/** Hiraishin: Dörai (LB p. 247): custo do jutsu ou tabela de tamanho. */
+export function custoHiraishinDorai({ custoJutsuDefendido = null,
+  tamanho = "" } = {}) {
+  if (typeof custoJutsuDefendido === "number"
+    && Number.isFinite(custoJutsuDefendido))
+    return Math.max(0, Math.floor(custoJutsuDefendido));
+  const tabela = { pequeno: 1, medio: 3, grande: 5, enorme: 7,
+    imenso: 9, colossal: 11 };
+  const t = textoTrim(tamanho).toLowerCase()
+    .normalize("NFD").replace(/[̀-ͯ]/g, "");
+  return Object.hasOwn(tabela, t) ? tabela[t] : null;
 }
 
 export function difResistenciaEfeito(efeito, nivelBruto, espirito = 0) {
@@ -5325,7 +5568,7 @@ export function efeitoRestritoComGate(efeito) {
  * Shouton H2; Jiton II H2 p. 63 (todos Ninpou + Imergir +
  * Colisão de Ondas). Exclusivos vêm de EFEITOS_HIJUTSU/PODERES_BIJUU. */
 const EFEITOS_PERMITIDOS_RESTRITOS = {
-  dokujutsu: ["canhao","orbe","raio","danoContinuo","purificar","flechas","lanca","ricochete","energizar","soproDestrutivo","coluna","nuvem","missil","ondaExplosiva","correnteza"],
+  dokujutsu: ["canhao","orbe","raio","danoContinuo","purificar","flechas","lanca","ricochete","coluna","energizar","nuvem","soproDestrutivo","missil","correnteza","ondaExplosiva","cegante"], // GAS p. 9-10 (Cegante 5)
   hibon: "ninpou", magen: "magen",
   aoiKaton: "katon", sanbiSuiton: "suiton", rokubiSuiton: "suiton",
   yonbiYouton: ["canhao","orbe","flechas","coluna","soproDestrutivo","raio","energizar","missil","ondaExplosiva","ricochete","tremor"],
@@ -6593,7 +6836,7 @@ export function bonusSenjutsuPorId(id) {
 }
 
 export const HIJUTSU_DETALHES = [
-  { id: "dokujutsu", nome: "Dokujutsu", livro: "LB", fonte: "LB p. 201; GAS p. 8 (revisão)", atualizacoes: [{ tipo: "revisao", fonte: "GAS p. 8–9", nota: "Revisão marcada com * (GAS p. 7): vale o texto do Guia em detrimento do original." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "Venefício 4; aptidão Químico", recursoEspecial: null, mecanica: "Atributo-chave: Venefício (não Espírito). Alcance Médio (10 m + 2 m por nível de Venefício); tamanho 1 m por nível de Venefício. Veneno Melhorado: +2 níveis gratuitos em Venefício para testes e pré-requisitos de fabricação. Resistência a venenos: Dif 8 + Venefício. Dano com veneno por contágio (Inalação, Toque ou Corrente Sanguínea, grau 2+).", todo: "O livro não traz efeitos por nível próprios do Dokujutsu (o poder usa os efeitos do Ninpou, listados na descrição); a lista de venenos está na descrição da perícia Venefício (LB p. 46), fora do escopo desta pesquisa. O custo de chakra do Energizar Venenoso não é informado no livro." },
+  { id: "dokujutsu", nome: "Dokujutsu", livro: "LB", fonte: "LB p. 201; GAS p. 8–10 (revisão)", atualizacoes: [{ tipo: "revisao", fonte: "GAS p. 8–10", nota: "Revisão marcada com * (GAS p. 7): vale o texto do Guia em detrimento do original." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "Venefício 4; aptidão Químico", recursoEspecial: null, mecanica: "Atributo-chave: Venefício (não Espírito/Inteligência). Alcance Médio (10 m + 2 m por nível de Venefício); tamanho 1 m por nível de Venefício. Veneno Melhorado: +2 níveis gratuitos em Venefício para testes e pré-requisitos de fabricação, Dif de resistência do veneno 8 + Venefício, métodos de contágio melhorados e acesso aos Venenos Especiais. Dano com veneno por contágio (Inalação basta chegar, Toque basta acertar, Corrente Sanguínea grau 2+). Efeitos permitidos GAS p. 9–10, incl. Dano Contínuo, Purificar e Cegante.", todo: "O custo de chakra do Energizar Venenoso não é informado no livro (GAS p. 10) — não consta, sem débito inventado. Dose/veneno específico consumido é item da mesa." },
   { id: "hachimon", nome: "Hachimon Tonkou", livro: "LB", fonte: "LB p. 202", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Bônus de Força via Hachimon servem para dano e testes de Força, não para CC (LB p. 251). Causa dano na Vitalidade (não consome chakra — LB p. 84–86).", todo: "As técnicas de Taijutsu associadas aos portões (Omote Renge, Ura Renge, Asa Kujaku, Hirudora, Sekizō e Yagai, LB p. 210–212) não foram transcritas em detalhe por estarem fora do escopo pedido (efeitos dos 8 portões); seus pré-requisitos e ações constam nas p. 210–212. O dano por turno do 7º portão é \"1 por nível do poder\" e foi deixado como null por variar." },
   { id: "hibon", nome: "Hibon Ninpou", livro: "LB", fonte: "LB p. 212", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Hijutsu de estilo único: funciona como o Ninpou comum, mas com duas bonificações à escolha (dano +1, dureza +2 ou Dif de resistência +1) e acesso aos efeitos exclusivos de um dos cinco elementos básicos, sem contar como elemento comum.", todo: "" },
   { id: "jinchuuriki", nome: "Jinchuuriki", livro: "LB", fonte: "LB p. 213; H1 p. 22–52", atualizacoes: [{ tipo: "complemento", fonte: "H1 p. 22–52", nota: "Modos, técnicas gerais, tabelas das 9 Bijuu e Controle Total." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Modos: Presença Bijuu (ação livre); Manto Bijuu e Modo Bijuu (ação parcial, exigem o modo anterior ativo); voltar a modo inferior é ação livre. Dano na Vitalidade = nível usado, na ativação do Manto/Modo e no início de cada turno seguinte (Presença e Forma não causam dano, salvo transformação forçada). Duração Segura = 1 + nível do poder; depois dela, o dano na Vitalidade dobra e até a Presença causa dano. Teste de Domínio: 2d8 sem precisão, Dif 9, quando a Vitalidade chega a 0 usando o poder ou sob forte estresse. Controle Total (nível por tabela da Bijuu — Ichibi 5; Nibi 5; Sanbi 5; Yonbi 5; Gobi 6; Rokubi 6; Nanabi 7; Hachibi 8; Kyuubi 10): não sofre dano na Vitalidade; custo de chakra igual ao nível total do poder, pago uma única vez enquanto ativo; Duração Segura deixa de valer; não pode pagar custos de técnica com Vitalidade; Kai da Bijuu automático no início do 2º turno sob ilusão. Técnicas gerais: Onda de Chakra (Nv 3; dano base 2× nível; Vigor Dif 7 + 2× nível), Braço de Chakra (Nv 4; alcance 10 m + 4 m/nível; dureza 3× nível), Disparo de Chakra (Nv 5; dano base 2× nível; alcance Longo 15 m + 6 m/nível), Bijuudama (Nv 7; dano base 3× nível; custo 1/2 do dano). Potência da Besta (Nv 2; H1 p. 26): com algum modo ativo, dano base corporal = (Esp ÷ 2) + Dano de Arma (1; Nv 4 → 2; Nv 5 → 3; Nv 6+ → 4). Modo Bijuu (H1 p. 22): mantém o Manto; Agi +2, dureza de corpo +1 (total 2); Onda/Disparo/Bijuudama +2 de dano; não pode fazer selos nem usar poderes/técnicas que não sejam as gerais. Forma Bijuu (H1 p. 22): mantém Manto e Modo; dureza de corpo +1 (total 3); perde o bônus de Agilidade e a condição acelerado; não pode usar o Braço de Chakra; tamanho Enorme (Nv 8 Imenso; Nv 10 Colossal). Transformação Parcial (H1 p. 22): com a Presença ativa; custo metade do nível do poder; braço/cauda segue as regras do Braço de Chakra (alcance 5 m; sem Perseguir, Puxar, Aumento de Número ou de Tamanho). Tabelas de benefícios por nível das 9 Bijuu: H1 p. 29–52 (ver ficha, aba Clã/Hijutsu).", todo: "Ficha da Bijuu solta (NC 20, H1 p. 23) — fora do escopo: a Bijuu solta não tem ficha de ator. Dano de Arma da Garra Felina para Aoi Katon 7+ — confirmado que não consta no livro (GAS p. 100–102, v2.8.0). Bônus de Força do Manto Bijuu por cauda (H1 p. 22) é informado na ficha — o jogador aplica; o sistema não altera o atributo sozinho." },
