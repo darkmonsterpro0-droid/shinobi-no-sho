@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, resumoCompartimentos, deslocamentoComExcedente, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo } from "../config.mjs";
 
 import { TAMANHOS_ATOR, TAMANHOS_MARIONETE, SLOTS_DISPOSITIVO, sanearEnum,
   numeroDecimalLegado,
@@ -1020,12 +1020,20 @@ export class ShinobiData extends BaseActorData {
       armaduraPesada
     });
     const deslocamentoSemCondicao = Math.max(1, deslocamentoBase + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0) + (modos.armaduraDeRaios ? nivelRaios * 5 : 0));
+    // v3.77.317 — Compartimento excedente (LB p. 127): -3 m por
+    // excedente no deslocamento derivado (piso 10 m por esta
+    // regra), antes das condições; a precisão entra nos acessores
+    // de rolagem (documents.mjs). Conta única: resumoCompartimentos.
+    const compartimentos = resumoCompartimentos(itensAtor, { forca: at("for") });
+    const deslocamentoComCarga = deslocamentoComExcedente(
+      deslocamentoSemCondicao, compartimentos.excedente);
     // v3.14.0 — Lento metade / Impedido não se desloca (LB p. 278):
     // informação derivada (o token continua manual); 0 é 0, sem piso 1.
-    const deslocamentoCondicao = deslocamentoComCondicoes(deslocamentoSemCondicao, [...statusesCondicao]);
+    const deslocamentoCondicao = deslocamentoComCondicoes(deslocamentoComCarga, [...statusesCondicao]);
     const deslocamento = deslocamentoCondicao.valor;
     this.derivados = {
       deslocamento,
+      compartimentos,
       deslocamentoNota: deslocamentoCondicao.nota,
       // v2.59.0 — Diligente (+3) entra no bônus derivado: tracker,
       // HUD e ficha leem o mesmo número (identidade por aptidaoId).

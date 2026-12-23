@@ -622,7 +622,12 @@ function desfazerInterno(entrada = {}) {
   }
   const valor = naoNeg(resultado.valor);
   const absorvido = Math.min(valor, naoNeg(resultado.absorvido));
-  const naVitalidade = valor - absorvido;
+  // v3.77.318 — delta real da Vitalidade (não-letal capado em 0,
+  // LB p. 259–260) manda; legado sem o campo = valor - absorvido.
+  const naVitalidade = resultado.deltaVitalidade === undefined
+    || resultado.deltaVitalidade === null
+    ? valor - absorvido
+    : Math.min(valor - absorvido, naoNeg(resultado.deltaVitalidade));
   return { modo: "delta",
     absorcao: teto(naoNeg(atual.absorcao) + absorvido, maxAbsorcao),
     vitalidade: teto(inteiro(atual.vitalidade) + naVitalidade, maxVitalidade),

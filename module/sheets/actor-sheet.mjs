@@ -78,7 +78,7 @@ import {
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
 import { updatePositionNaTela, renderizarJanelaNaTela, capturarFocoJanela, restaurarFocoJanela, tornarMotivoFocavel, ligarGuardaMotivo, envolverAcoesComTrava, descartarNumericosVazios } from "../janela.mjs";
-import { escaparHtmlChat, estadoSeloFicha } from "../config.mjs";
+import { escaparHtmlChat, estadoSeloFicha, resumoCompartimentos } from "../config.mjs";
 import { resolverEscolhasRestrito, breakdownPassivas, breakdownRestritos, filtrarIndiceCompendio, CATALOGO_ITENS_SERVICOS_LB140, dadosCompraCatalogo, valorVendaTotal, recompensaMissao, apresentacaoEfeito, linhasPlanoEfeito } from "../automacao.mjs"; // Onda 82: prévia economia/recompensa
 import { criarEscopoListeners } from "../registro.mjs";
 
@@ -205,11 +205,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   static DEFAULT_OPTIONS = {
     classes: ["shinobi-no-sho", "sheet", "actor"],
-    // v2.40.2 — Tamanho padrão pedido pelo usuário (o print dele:
-    // janela ~1370px de largura, organização aprovada). É só o
-    // padrão de abertura: redimensionar continua livre e, em tela
-    // menor, o _updatePosition limita a janela à área útil.
-    position: { width: 1360, height: 820, left: 80, top: 40 },
+    // v3.77.315 — Tamanho padrão 1300×800 pedido pelo Ricardo
+    // (prévia aprovada: mesma organização/estilo, conteúdo reduzido
+    // proporcionalmente no CSS). É só o padrão de abertura:
+    // redimensionar continua livre e, em tela menor, o
+    // _updatePosition limita a janela à área útil.
+    position: { width: 1300, height: 800, left: 80, top: 40 },
     window: { resizable: true },
     actions: {
       // v2.40.1/v2.40.2 — Troca de aba com handler próprio. A
@@ -2059,31 +2060,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       context.equipamentosItens = [...context.equipamentosItens,
         ...context.equipamentos.filter((e) => !exibidos.has(e.item.id))];
     }
-    // Compartimentos (LB p. 127): até 3 sem penalidade; acima disso,
-    // −3 m no deslocamento e −1 de precisão por compartimento excedente.
-    // v2.9.0 — Burro de Carga (GAS p. 41): limite 4 com Força 4, 5 com
-    // Força 8, 6 com Força 12.
-    // Onda 219 — compartimentos string concatenava o total
-    // ("023") e o delta string idem no limite abaixo.
-    // Onda 234 — compartimentos Infinity virava total/penalidade
-    // Infinity na tela; não-finito conta 0, como o não-numérico.
-    const compTotal = context.equipamentos.reduce(
-      (s, e) => s + (Number.isFinite(Number(e.item.system?.compartimentos))
-        ? Number(e.item.system.compartimentos) : 0), 0);
-    const forca = this.actor?.atributo?.("for") ?? 0;
-    const temBurro = typeof this.actor?.temAptidao === "function" ? this.actor.temAptidao("burroDeCarga") : false;
-    // v2.26.0 — Armadura vestida (LB p. 136, 139): o delta de
-    // compartimentos da tabela soma ao limite (Colete Ninja +1; Colete
-    // Resistente e Armadura de Batalha −1; Reforçada −2).
-    const deltaArmadura = Number(typeof this.actor?.deltaCompartimentosArmadura === "function" ? this.actor.deltaCompartimentosArmadura() : 0) || 0;
-    const limiteCompartimentos = Math.max(temBurro ? (forca >= 12 ? 6 : forca >= 8 ? 5 : forca >= 4 ? 4 : 3) : 3, this.actor?.temTalentoId?.("possessaoDaSerpenteBranca") ? 4 : 0) + deltaArmadura;
-    context.compartimentos = {
-      total: compTotal,
-      limite: limiteCompartimentos,
-      excedente: Math.max(0, compTotal - limiteCompartimentos),
-      penalidadeDeslocamento: Math.max(0, compTotal - limiteCompartimentos) * 3,
-      penalidadePrecisao: Math.max(0, compTotal - limiteCompartimentos)
-    };
+    // Compartimentos (LB p. 127): conta única em
+    // resumoCompartimentos (config.mjs) — a mesma que aplica
+    // -3 m/excedente no deslocamento derivado e -1/excedente na
+    // precisão de mobilidade/Força/Agilidade (v3.77.317; antes a
+    // penalidade era só exibida aqui).
+    context.compartimentos = resumoCompartimentos(
+      [...(this.actor.items ?? [])],
+      { forca: this.actor?.atributo?.("for") ?? 0 });
   }
 
   /** Aba Kuchiyose. */
@@ -2512,6 +2496,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // jogava Guia/Vol.2 (armas-fogo, saika, kugutsu) no Básico.
     const LIVRO_PACK = {
       "armas-fogo": "Guia Avançado", "ferramentas-utilitarias": "Guia Avançado",
+      "armas-guia-avancado": "Guia Avançado", "venenos-guia-avancado": "Guia Avançado",
       "hijutsus-guia-avancado": "Guia Avançado", "saika-ikki": "Guia Avançado",
       "aptidoes-kugutsu": "Hijutsus Vol. 2", "dispositivos-kugutsu": "Hijutsus Vol. 2",
       "kugutsu": "Hijutsus Vol. 2", "hijutsus-hijutsus-vol-2": "Hijutsus Vol. 2",

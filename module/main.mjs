@@ -1726,16 +1726,16 @@ Hooks.once("ready", () => {
     } else {
       const defensor = ShinobiActor._atorPorReferencia(flags.fluxo?.defensorUuid, flags.fluxo?.defensorId);
       const podeDefesa = !defensor || ShinobiActor.usuarioPodeControlarAtor(defensor);
-      for (const campo of el.querySelectorAll("[data-desaparecer], [data-tecnica-nome], [data-tecnica-custo]")) campo.disabled = !podeDefesa;
+      for (const campo of el.querySelectorAll("[data-desaparecer], [data-tecnica-defensiva], [data-tecnica-nivel]")) campo.disabled = !podeDefesa;
       for (const botao of el.querySelectorAll("[data-sns-defesa]")) {
         if (!podeDefesa) { travarBotao(botao, defensor); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
           const escolha = botao.dataset.snsDefesa;
           const desaparecer = !!el.querySelector("[data-desaparecer]")?.checked;
-          const tecnica = el.querySelector("[data-tecnica-nome]")?.value?.trim() ?? "";
-          const custoChakra = Number(el.querySelector("[data-tecnica-custo]")?.value) || 0;
-          await ShinobiActor.resolverDefesaChat(msg, escolha, { desaparecer, tecnica, custoChakra });
+          const tecnicaChave = el.querySelector("[data-tecnica-defensiva]")?.value ?? "";
+          const tecnicaNivel = Number(el.querySelector("[data-tecnica-nivel]")?.value) || null;
+          await ShinobiActor.resolverDefesaChat(msg, escolha, { desaparecer, tecnicaChave, tecnicaNivel });
         });
       }
       for (const botao of el.querySelectorAll("[data-sns-defesa-aliado]")) {
@@ -1886,7 +1886,9 @@ Hooks.once("ready", () => {
           // Onda 92: valor cru — Number("")=0 anulava o ajuste
           // vazio = valor do cartão (onda 80) e zerava o dano.
           const ajuste = el.querySelector("[data-sns-ajuste-dano]")?.value;
-          await ShinobiActor.aplicarDanoChat(msg, { ajuste: ajuste ?? null });
+          await ShinobiActor.aplicarDanoChat(msg, { ajuste: ajuste ?? null,
+            usarPk: el.querySelector("[data-sns-dano-pk]")?.checked === true,
+            fogo: el.querySelector("[data-sns-dano-fogo]")?.checked === true });
         });
       }
       const expiradoDesfazer = flags.propostaDano.estado === "processando" && flags.propostaDano.estadoAnterior === "aplicado" && (!Number.isFinite(flags.propostaDano.claimEm) || flags.propostaDano.claimEm > Date.now() + 120000 || Date.now() - flags.propostaDano.claimEm > 120000);
