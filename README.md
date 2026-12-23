@@ -1,5 +1,276 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.77.325 — Lote 4 parte 3 (final): 5 blocos (local, não publicado)
+
+Fecha o lote 4. Senjutsu restrito (GAS p. 19–21, Guia
+prevalece): `planoSenjutsuRestrito` + `usarSenjutsuRestrito` —
+Gyaku Kuchiyose debita o custo fechado (pessoa = NC do alvo,
+Completa; clone = 1, Parcial; pergaminho Nv 3 até 5 = maior
+NC), pré-requisitos Kuchiyose 7 + Senjutsu Nv 1 barrando antes
+de debitar; Ryousei valida criatura(s) NC 14+ (Nv 1: 1; Nv 2+:
+2), recarga 4 turnos Padrão / 3 Movimento (Nv 2) / 3 Livre
+(Nv 3), Chakra Senjutsu = metade do maior Vigor/Espírito,
+custo não consta não debita inventado, ativa o Modo Eremita
+único. Botões no HUD Kuchiyose. Efeitos Ninpou novos do Guia
+(GAS p. 48–55): `planoEfeitoNinpouNovo` calcula Dano Contínuo
+(fixo = nível, turnos/Dif de retirar), Deslocamento a Vácuo
+(2; Nv 7: 3 até 5), Projetar, Purificar, Repelir, Cegante,
+Flutuar (5) e Desastre (3×nível) no card do uso comum e, como
+secundário do Combo de Elementos, só adiciona benefícios
+(parâmetros do principal, LB p. 90–91). Mestre da Criação
+(GAS p. 38): `planoCriacaoLivre` + `usarCriacaoLivre`
+(parâmetros sem metade com a aptidão). Técnica de Cura
+Arriscada (GAS p. 39): `planoCuraArriscada` fiado no
+`rollCuraIryou` — só Shousen, nunca com Técnica Acelerada,
+soma 2–3 dano = taxa, 4–8 metade, 9–11 2×, 12–14 3×, 15–16 4×.
+Kugutsu (H2 p. 92–96): `planoDispositivoKugutsu` classifica os
+20 dispositivos (ataque/execução/passivo); não-ataque ganha
+`usarDispositivoKugutsu` + botão Usar no HUD (custo/carga
+fechados: Parede Mec/2, Maquinário 2, Bombas/Dama cargas;
+dureza Escudo = Mec, Parede 2+Mec, Dama dano fixo = Mec,
+Armadura dureza total 2/3); passivo sem botão, ataque segue
+`rollAtaqueMarionete`. Kuchiyose: `planoTecnicasEspecie` +
+`usarTecnicaEspecie` + botão por técnica da espécie na ficha
+da invocação no HUD (custo fechado no texto debita; assistida
+honesta sem inventar). Fabricação fora (decisão 2026-12-22).
+Teste `test-v377325-lote4-final.mjs` (137 ok, reproduzindo
+antes); caça-erros 462/462; parse de todos os módulos ok.
+Não publicado — Latest segue v3.77.314 + compêndio v1.8.19;
+local anterior v3.77.324 (parte 2) intocado como marco.
+
+## v3.77.324 — H1/H2 passivas + Juuinka/Manto/Kamijutsu PK (local, não publicado)
+
+Lote 4 parte 2 (final do bloco). As 81 passivas H1/H2 de efeito
+restrito ganham classificação auditável (`PASSIVAS_H1H2`):
+25 já aplicadas no motor (dureza derivada, Armadura de Raios,
+Rinnegan −10% chakra, Suika, elemento natural, plano lote 4 —
+sem dobrar), 36 executáveis (`planoPassivasH1H2`: número fechado
+soma só quando o contexto confirma o predicado do livro — Peso
+do Ouro +1 Dif Sakin, Demolição ignora dureza, fórmulas com
+Espírito/Vigor/Destreza/Arte etc.; linhas no preview e no card
+do executor restrito, breakdown da ficha vira "Aplica") e 20
+assistidas honestas (cena/mesa, sem número inventado). Juuinka
+(H1 p. 54–57): bônus escolhidos guardados na flag `juuinkaBonus`
+(seletores no HUD Modos; escolha da criação não altera depois),
+aplicados com o selo ativo — Força em testes/dano corporal
+(sem acumular com Dano Base +2), precisão ataque/defesa,
+dureza de corpo; Ni Acelerado (condição) e Chakra +20 1×/cena
+(teto da reserva), trocáveis por bônus da lista na compra.
+Manto Bijuu (H1 p. 22–26): bônus de Força da tabela aplicado
+em testes de Força e dano corporal com Manto/Modo/Forma/Kurama
+ativos (antes só exibido). Kamijutsu (H1 p. 60–61): cartão de
+dano ganha "Retirar dos Pontos Kami" + "fogo/Katon" quando o
+Shikigami está ativo; `planoDanoKami` debita PK (fogo dobra no
+Nv 1, Nv 2 sem dobra), resto na Vitalidade, desfazer devolve
+o PK por delta. Guia Avançado não revisa estes pontos; custo
+não consta segue sem debitar inventado. Teste
+`test-v377324-passivas-h1h2.mjs` (198 ok); caça-erros 458/458;
+parse de todos os módulos ok; prévia headless
+`previa-v377324-passivas-juuinka-20261222-235529.png`.
+Não publicado.
+
+## v3.77.323 — H1/H2 blocos grandes parte 1: 53 ações/reações (local, não publicado)
+
+Lote 4 parte 1. `planoLote4H1H2` (automacao, fonte única
+card/preview/HUD/sub-executor) cobre os 62 efeitos de Rinnegan
+(H1 p. 65–75), Nintaijutsu (p. 61–65), Kamijutsu (p. 57–61),
+Mei (H2 p. 108–113), Ranton (p. 115–118), Shouton (p. 123–127)
+e Jiton II (p. 63–69): 88 sub-ações/reações catalogadas, 43
+fechadas (custo do livro debitado) e 45 assistidas honestas
+(cena/mesa ou custo não consta, sem inventar). Guia Avançado
+não revisa estes hijutsus (só lista poderes p/ efeitos comuns).
+Nintaijutsu fecha: custo segue o Ninpou = nível usado (H1 p. 61;
+Força Bruta zero), dano/Dif com ½ Força e evoluções no card.
+Caminhos do Rinnegan, Armadura de Raios e Shikigami ganham
+botões de sub-ação no HUD Poderes (`usarSubAcaoLote4`, mesmo
+padrão dos custos PK): Shuradō membros 6, Jigokudō invocar 6,
+Gakidō absorver reação/padrão sem custo (teto ½ Espírito),
+Tendō levitar/acelerar 1, Repelir reativo 0, Gedō receptor 1/
+obstruir 8, Chibaku Tensei 10, Gedō Mazō 10; Atrair (custo por
+tamanho), Repelir defensivo/ofensivo, Naraka Maior (1 chakra =
+3 Vit) e Caminho da Vida seguem assistidos com a conta no card.
+Mei/Ranton/Shouton/Jiton II e Julgamento: bloco sem linha de
+custo segue null (não debita inventado), mas dano comum/Dif/
+dureza/alcance/tamanho e evoluções por nível agora calculam no
+card e no preview (Youton +1, Futton +2/+1 Dif, Ranton +1,
+Sakin +2 dureza, Satetsu +1). Teste
+`test-v377323-h1h2-blocos.mjs` (345 ok); caça-erros 454/454;
+parse de todos os módulos ok; prévia headless
+`previa-v377323-h1h2-subacoes2-20261222-215200.png`. Restam do
+bloco: 81 passivas só texto, Juuinka bônus, Manto Bijuu e
+Kamijutsu dano p/ PK manual. Não publicado.
+
+## v3.77.322 — Evoluções de efeito no motor + capanga impõe (local, não publicado)
+
+Lote 3 parte 3 (final). Evolução deixou de ser só texto:
+`evolucaoEfeitoComum` (config, fonte única executor/preview/
+fluxo) impõe o que o livro fecha e anota o resto p/ a mesa.
+Raio (LB p. 95–96): Bloqueio só com arma especial no prompt e
+na resolução; Nv 5 alvos, Nv 8 opcional anotado. Orbe Nv 7+
+(GAS p. 48–49, prevalece): metade do chakra no custo/preview,
+sem Bloqueio nem aptidões de bloqueio, sem benefícios de
+elemento/Capacidade/meta. Flechas (LB p. 97–98): projéteis e
+refazer teste Nv 6 metade/Nv 9 integral anotados no card.
+Lança (GAS p. 50–51 revisa LB): ignora 3 dureza de barreira/
+1 de corpo no dano (Nv 6: 2; Nv 9: tudo + Prontidão). Ricochete
+(LB p. 98–99): alvos 1+Nv/2, para se defender, Nv 9 +1/alvo.
+Sopro (LB p. 100–101): Nv 7/10 remanescente grau 1/2 com
+Acrobacia — Dif não consta, mesa define. Lâmina de Raios
+(LB p. 109–110): Nv 5 preparar parcial + Investida soma
++2+(Nv−5) quando declarada, Nv 7 ignora dureza, Nv 9 crítico.
+Barreira fora do Ninpou (Doton/Fuuton/Suiton) e Repelir seguem
+pelo poder dono no Defender com Técnica; Barreira Nv 6
+redoma/enjaular e Repelir Nv 7 usos seguintes livres/metade
+(GAS p. 50–51) na validação. Derrubar Agressivo (LB p. 70) +
+Arremessar (GAS p. 31–32): efeito direto e no fluxo com dano,
+Dif de Vigor 2+CC, arremesso só se falhar o Vigor, tetos
+10 m/10. Hiraishin Ni no Dan/Dörai (LB p. 246–247): executores
+com pré-requisitos; Ni no Dan custo não consta (não debita
+inventado), Dörai debita custo do jutsu/tabela de tamanho.
+Capanga impõe (LB p. 281): contra não-capanga grau máx. 3 sem
+crítico/misericórdia e falha automática em atributo/perícia.
+Teste `test-v377322-evolucoes-efeito.mjs` (37/37); caça-erros
+454/454; parse de todos os módulos ok. Não publicado.
+
+## v3.77.321 — Combo de Elementos executável + Defender com Técnica validado (local, não publicado)
+
+Lote 3 parte 2 (LB p. 90–91 e 266–267; Guia sem regra própria
+nestes pontos). Combo: o validador inferia o elemento pelo
+`poderId` do catálogo (Canhão/Orbe são "ninpou") e acusava
+Katon+Suiton de "ambos ninpou"; agora o elemento vem do poder
+dono da compra, efeito exclusivo de elemento não entra, e o HUD
+executa: dois efeitos comuns comprados (só padrão/instantâneo/
+dano), nível usado dentro do comprado, debita os DOIS custos
+(solo ambos do ator; com aliado via executor cada um paga o
+seu — o HUD ainda não seleciona o aliado e avisa em vez de
+debitar errado), um só teste de acerto com parâmetros/dano do
+principal (incl. bônus do elemento dono), secundário só
+adiciona benefícios, resistência por efeito no card;
+pré-requisitos/compatibilidade viram avisos (compatibilidade é
+do mestre), não comprado/nível/chakra barram antes de debitar.
+Defender com Técnica: fim do nome/custo livres — o prompt lista
+só técnicas defensivas compradas (Barreira LM+2, Repelir LM+1,
+Pele de Pedra; restritas que declaram a manobra e estão
+possuídas), nível usado validado contra o comprado, custo do
+catálogo pago antes do LM, bônus/dureza no card; anúncio de
+grupo grava chave/nível e a prova revalida posse/nível/custo.
+Restrita sem custo estruturado: nota honesta (custo/teste pelo
+texto, mesa confere), sem inventar valor. Teste
+`test-v377321-combo-defender-tecnica.mjs` (25/25); caça-erros
+454/454.
+
+## v3.77.320 — Dokujutsu: revisão do Guia p. 8–10 no executor (local, não publicado)
+
+Lote 3 parte 1. O Guia Avançado prevalece sobre o LB p. 201–202:
+pré-requisito Venefício 4 + Químico (LB pedia Venefício 6; aviso
+em `validarHijutsu`/card/preview, nunca bloqueio, como os demais
+pré-requisitos); atributo-chave Venefício no lugar de
+Espírito/Inteligência — alcance 10 m + 2 m/Venefício, tamanho
+1 m/Venefício, dano/Dif/dureza do poder com Venefício÷2
+(`planoDokujutsu`, automacao.mjs, fonte única de executor, Canhão
+restrito, diálogo e prévia/tile do HUD); Veneno Melhorado +2
+Venefício p/ testes/pré-requisitos de fabricação e Dif de
+resistência do veneno 8 + Venefício (já incluso o +1 do LB —
+modificador +1 separado removido p/ não dobrar); métodos de
+contágio melhorados e Dano com Veneno (Inalação basta chegar,
+Toque basta acertar, Corrente Sanguínea grau 2+, veneno
+consumido) no card. Efeitos permitidos GAS p. 9–10 completos:
+Cegante (5) entrou (faltava; Dano Contínuo/Purificar já estavam);
+efeito comum permitido sem custo fechado debita o nível usado
+(Ninpou), Energizar Venenoso segue sem débito inventado (custo
+não consta, GAS p. 10). Descrição/fonte do poder atualizadas na
+pesquisa e regeneradas (`gerar-efeitos-hijutsu.mjs`). Teste
+`test-v377320-dokujutsu-guia.mjs` (38/38).
+
+## v3.77.319 — pílulas + medicina + simular dados + Trespassar (local, não publicado)
+
+Lote 2 parciais 3/3 (final do lote 2). Pílulas do Soldado
+(LB p. 260): botão Usar nos Consumíveis abre diálogo de
+quantidade; ação parcial, consome do frasco de 10 (restantes em
+flag do item), credita metade do Espírito em chakra por pílula
+(arredonda p/ cima, teto da reserva) e posta o efeito colateral
+— fatigado/exausto/inconsciente após 1 hora (condição no prazo é
+da mesa), mais de 3 intoxica sem chakra extra (Inconsciente na
+hora, exausto 20 dias, Medicina 10 reduz à metade); clone/
+invocação barrado. Medicina (LB p. 44): botão em Manobras com
+uso/paciente/Dif — primeiros socorros Dif 16, cuidados
+prolongados Dif 12 (1 hora, máx. metade do nível/dia), tratar
+doença/veneno (+4 no próximo Vigor), cirurgia (falha por 4+
+mata); além de primeiros socorros exige Ninja Médico; sem kit
+−4 e em si −4 acumulam (também no Estabilizar por Medicina);
+em combate desprevenido sem Ninja Médico. Simular dados
+(LB p. 250–251): botão em Rolagens — meio-dado = 4 (precisão ≥
+Dif − 4, sob pressão), 1 dado = 8 (sem pressão), 2 dados = 16
+(16× o tempo, sem penalidade por falhar); em combate barra.
+Calculadoras puras `planoPilulasSoldado`/`planoMedicina`/
+`simularDados` (automacao.mjs). Correção: Trespassar lançava
+ReferenceError (`defensorOpt` não declarado em
+`_usarAptidaoCombateInterno`) — opts agora atravessa
+`usarAptidaoCombate(id, opts)`. Teste
+`test-v377319-pilulas-medicina-simular.mjs`.
+
+## v3.77.318 — dano não-letal + dano de queda (local, não publicado)
+
+Lote 2 parciais 2/3. Dano não-letal (LB p. 259–260) executa:
+caixa "Converter dano letal/não-letal (−3)" na Padrão inverte a
+proposta (CC/CD/Investida/fluxo) com −3 no preparo, dentro do
+teto global (LB p. 252); Punho de Ferro no desarmado básico
+converte grátis (LB p. 58–60). Aplicar não-letal para em Vit 0,
+marca Inconsciente e nunca aprofunda Vit negativa (sem
+Morrendo/morte por ele); desfazer devolve o delta real e tira o
+Inconsciente que pôs. Dano de queda (LB p. 275): botão em
+Manobras abre diálogo (altura, Amortecer Queda Acrobacia/
+Atletismo de salto/sem teste, queda mortal), rola e posta a
+conta — 1 fixo/m, teto 2× Vigor, −1 m por 2 pontos acima de 9,
+Rolamento dobra a redução — com proposta de dano p/ aplicar;
+Morrendo de queda mortal segue critério do mestre. Calculadora
+pura `danoDeQueda` (automacao.mjs), fluxo `sofrerQueda`.
+Teste `test-v377318-nao-letal-queda.mjs` (31/31).
+
+## v3.77.317 — compartimento excedente + afinidade elemental (local, não publicado)
+
+Lote 2 parciais 1/3. Compartimento excedente (LB p. 127) agora
+aplica, não só exibe: −3 m de deslocamento por excedente no
+derivado (piso 10 m por esta regra, antes das condições) e
+−1 de precisão por excedente em testes de Força/Agilidade,
+perícias de mobilidade (Acrobacia, Atletismo, Escapar,
+Furtividade), CC e ESQ (inclusive Esquiva Perceptiva). Conta
+única em `resumoCompartimentos` (config.mjs: limite 3, Burro de
+Carga GAS p. 40, Serpente Branca, delta da armadura vestida),
+lida por ficha, derivado e acessores de rolagem. Afinidade
+Elemental (LB p. 89): teto de 1 elemento (+1 com Espírito 10);
+3º+ avisa mesmo com Espírito alto (antes liberava ilimitado).
+Exceções: Elementos Irrestritos (H2 p. 134, sem limite) e
+Mímica Sharingan/Novo Elemento (LB p. 185, +1); Versatilidade,
+Elemento Natural e hijutsu de combinação já não contavam.
+Teste `test-v377317-compartimento-afinidade.mjs`.
+
+## v3.77.316 + compêndio v1.8.20 — lote 1 do compêndio (local, não publicado)
+
+Itens que faltavam dos livros: Armas Especiais (H1 p.82–92,
+9 incl. Samehada) e Tesouros Sagrados (H2 p.137–140, 5 incl.
+Bashousen) em EQUIPAMENTOS_ESPECIAIS; armas novas do Guia
+(p.59–72) + Kongounyoi (p.11–13) na TABELA_ARMAS e no pack
+novo `armas-guia-avancado`; venenos (GAS p.77–86, 26) no
+pack novo `venenos-guia-avancado` (uso/efeito/resistência;
+fabricação fora). Revisões com `*` do Guia aplicadas
+(Clava, Ninja-tō, Chicote, Corrente, Machado, Leque Gigante,
+Nunchaku; Besta Pesada/Shuriken sem `*` ficam no LB, GAS
+p.7). Catálogo em `module/catalogo-equipamentos-livros.mjs`;
+520 entradas em 30 packs, LevelDB recompilado.
+
+## v3.77.315 — ficha 1300×800 (local, não publicado)
+
+A ficha abre em 1300×800 (antes 1360×820), mesma organização e
+estilo: o conteúdo reduz proporcionalmente (`zoom:0.956` no
+`.window-content` da ficha de ator) e a rolagem segue só no corpo
+da aba quando a lista sobrecarrega. VITALIDADE, PRECISÃO, RETRATO
+e PODERES não quebram mais (`white-space:nowrap`). Correção pela
+foto: títulos de seção da Principal voltam ao texto claro sobre o
+fundo escuro e a densidade de 24px vale nas linhas — Principal
+inteira (Manipulação e Luta Mental incluídas) sem rolar em ficha
+normal; rolagem só se sobrecarregar.
+
 ## v3.77.314 — munição em faixa (local, não publicado)
 
 `municaoTotal` somava a quantidade crua: `"2"` concatenava
