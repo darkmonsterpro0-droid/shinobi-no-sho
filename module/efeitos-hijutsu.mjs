@@ -19,8 +19,8 @@ export const EFEITOS_HIJUTSU = {
       "custoChakra": null,
       "custoVitalidade": null,
       "custosPk": null,
-      "descricao": "Poder restrito. Pré-requisitos: Venefício 6; Químico (aptidão). Comprado como versão do poder Ninpou, seguindo suas regras, com atributo-chave Inteligência no lugar do Espírito. Alcance médio (10m +2m por nível de Inteligência); tamanho de até 1m por nível de Inteligência. Veneno Melhorado: o usuário recebe +2 níveis gratuitos em Venefício para todos os testes e pré-requisitos de fabricação de venenos e antídotos, seus venenos recebem +1 na dificuldade de resistência, demoram 1 turno a menos para fazer efeito e ele ganha acesso aos venenos de Nível V. Qualquer veneno usado no poder tem teste de resistência com dificuldade igual a 8 + nível da perícia Venefício. É possível usar um veneno junto com um efeito, aplicando a toxina no alvo caso consiga qualquer ferimento ou caso o veneno seja inalado ou engolido; o veneno usado nos efeitos é consumido. Efeitos permitidos: Canhão, Orbe, Raio, Flechas, Energizar, Sopro Destrutivo, Coluna, Lança, Nuvem, Míssil, Onda Explosiva, Ricochete e Correnteza.",
-      "fonte": "LB p. 201-202"
+      "descricao": "Poder restrito (revisão do Guia Avançado, prevalece sobre o Livro Básico). Pré-requisitos: Venefício 4; Químico (aptidão). Comprado como versão do poder Ninpou, seguindo suas regras. Atributo-chave: Venefício — alcance, dano e dificuldade dos testes de resistência calculados com Venefício no lugar do Espírito. Alcance médio (10m +2m por nível de Venefício); tamanho de até 1m por nível de Venefício. Veneno Melhorado: +2 níveis gratuitos em Venefício para todos os testes e pré-requisitos de fabricação de venenos e antídotos; Dif de resistência dos venenos igual a 8 + Venefício (já incluso o +1); métodos de contágio melhorados (Ingestão: tempo escolhido entre 1 minuto e 24 horas; Inalação: age 2 turnos após inalar e exige teste de percepção mesmo de treinados em Venefício; Toque: age 1 turno após o contato, idem; Corrente Sanguínea: injeta em qualquer ataque bem-sucedido de grau 2 ou maior); acesso aos Venenos Especiais. Dano com veneno: junto de um efeito, o veneno pode ser aplicado por Inalação (basta chegar ao alvo, que testa Ciência Natural para segurar a respiração), Toque (basta acertar) ou Corrente Sanguínea (acertar com grau 2 ou superior), conforme o veneno permitir; o veneno usado é consumido. Efeitos permitidos: Canhão (1), Orbe (2), Raio (2), Dano Contínuo (2), Purificar (2), Flechas (3), Lança (3), Ricochete (3), Coluna (4), Energizar (4), Nuvem (4), Sopro Destrutivo (4), Míssil (5), Correnteza (5), Onda Explosiva (5) e Cegante (5).",
+      "fonte": "GAS p. 8-10"
     },
     {
       "id": "energizarVenenoso",
@@ -30,8 +30,8 @@ export const EFEITOS_HIJUTSU = {
       "custoChakra": null,
       "custoVitalidade": null,
       "custosPk": null,
-      "descricao": "Uso do efeito Energizar do Dokujutsu: permite fixar uma dose de veneno em 1 arma usando chakra, transformando-a em uma arma venenosa.",
-      "fonte": "LB p. 202"
+      "descricao": "Uso do efeito Energizar do Dokujutsu: permite fixar uma dose de veneno em 1 arma usando chakra, transformando-a em uma arma venenosa. Custo de chakra não consta no livro.",
+      "fonte": "GAS p. 10"
     }
   ],
   "hachimon": [
