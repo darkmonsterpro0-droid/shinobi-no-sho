@@ -553,6 +553,15 @@ Hooks.once("init", () => {
     }
   });
 
+  // v3.77.337 — barra de chakra do sensor que mede quantidade:
+  // selecionável desliga SÓ o número exato; a barra continua.
+  registrarSetting("sensorChakraNumeroExato", {
+    name: "Sensor: mostrar quantidade exata de chakra",
+    hint: "Quem mede quantidade de chakra (Apagar Presença, Kagura Shingan, Byakugan) vê uma barra ao lado do token detectado na área do sensor. Ligado, mostra também o número exato (atual/máximo); desligado, some só o número e a barra continua. Sensor comum não mede quantidade (só localização exata) e nunca ganha barra.",
+    scope: "world", config: true, type: Boolean, default: true,
+    onChange: () => tentarHook("barra chakra setting",
+      () => desenharBarrasChakraSensor())
+  });
   // v3.20.0 — DetectionModes da base (v14: CONFIG.Canvas.
   // detectionModes por id; token.detectionModes é objeto por id).
   // _canDetect filtra pelo sentido (podeDetectarSentido puro):
@@ -561,6 +570,120 @@ Hooks.once("init", () => {
   // supressaoChakra (flags.shinobi-no-sho.*) corrigem caso a caso.
   // Onda 228: foundry.canvas/CONFIG.Canvas que lança derrubava o
   // init aqui e os preCreate/condições abaixo nunca registravam.
+
+  // v3.77.337 — projeto visões: silhueta é o OutlineOverlayFilter
+  // do núcleo (percepção às cegas além da visão/parede), parametrizado
+  // por sentido (cor + knockout + wave + espessura). Sem shader
+  // próprio: textura interna vazava a forma/identidade do token.
+  const rgbaDeHex = (hex) => {
+    const n = Number.parseInt(String(hex).slice(1), 16);
+    return [((n >> 16) & 255) / 255, ((n >> 8) & 255) / 255,
+      (n & 255) / 255, 1];
+  };
+  const criarFiltroVisao = (modo) => {
+    try {
+      const Outline = foundry.canvas?.rendering?.filters?.OutlineOverlayFilter;
+      if (!Outline) return undefined;
+      const filtro = Outline.create({
+        outlineColor: rgbaDeHex(modo.cor),
+        thickness: modo.visao.espessura,
+        alphaThreshold: modo.visao.alphaThreshold,
+        knockout: modo.visao.knockout,
+        wave: modo.visao.wave });
+      filtro.animated = modo.visao.wave === true;
+      return filtro;
+    } catch { return undefined; }
+  };
+  // v3.77.337 — barra de chakra ao lado do token detectado, só
+  // neste cliente e só p/ observador que mede quantidade (regra
+  // pura em sensores.barraChakraSensor). Observador = token do
+  // jogador (dono) ou controlado pelo mestre; alvo na área do
+  // sensor ganha barra vertical + número exato (setting desliga
+  // só o número). Sem sensoresCanvas, nada desenha.
+  let camadaBarrasChakra = null, redesenhoBarrasPendente = false;
+  function desenharBarrasChakraSensor() {
+    if (redesenhoBarrasPendente) return;
+    redesenhoBarrasPendente = true;
+    requestAnimationFrame(() => {
+      redesenhoBarrasPendente = false;
+      tentarHook("barras chakra sensor", () => {
+        const cvs = globalThis.canvas;
+        camadaBarrasChakra?.destroy?.({ children: true });
+        camadaBarrasChakra = null;
+        if (!cvs?.ready || !globalThis.PIXI) return;
+        const ler = (chave) => {
+          try { return game.settings.get("shinobi-no-sho", chave) === true; }
+          catch { return false; }
+        };
+        if (!ler("sensoresCanvas")) return;
+        const mostrarNumero = ler("sensorChakraNumeroExato");
+        const tokens = listaSegura(cvs.tokens?.placeables);
+        const observadores = tokens.filter((t) => t?.actor
+          && (t.controlled || t.actor.isOwner));
+        if (!observadores.length) return;
+        const tamanhoGrade = cvs.grid?.size || 100;
+        const metrosPorGrade = cvs.grid?.distance || 1;
+        const centro = (t) => ({ x: (t.x ?? 0) + (t.w ?? tamanhoGrade) / 2,
+          y: (t.y ?? 0) + (t.h ?? tamanhoGrade) / 2 });
+        const camada = new PIXI.Container();
+        camada.zIndex = 900;
+        for (const alvoToken of tokens) {
+          const atorAlvo = alvoToken?.actor;
+          if (!atorAlvo || observadores.includes(alvoToken)) continue;
+          const flags = atorAlvo.flags?.["shinobi-no-sho"] ?? {};
+          const alvo = {
+            hidden: alvoToken.document?.hidden === true,
+            chakra: atorAlvo.system?.recursos?.chakra?.value ?? 0,
+            chakraMax: atorAlvo.system?.recursos?.chakra?.max ?? 0,
+            elevacao: alvoToken.document?.elevation ?? 0,
+            tocandoSolo: typeof flags.tocandoSolo === "boolean"
+              ? flags.tocandoSolo : undefined,
+            consciencia: typeof flags.consciencia === "boolean"
+              ? flags.consciencia : undefined,
+            tipoAtor: atorAlvo.type ?? "",
+            suprimidoChakra: flags.supressaoChakra === true,
+            suprimidoForma: flags.supressaoForma === true
+          };
+          let barra = null;
+          for (const obs of observadores) {
+            const a = centro(obs), b = centro(alvoToken);
+            const distanciaM = Math.hypot(b.x - a.x, b.y - a.y)
+              / tamanhoGrade * metrosPorGrade;
+            barra = SENSORES_SNS.barraChakraSensor(
+              obs.actor.sentidos?.() ?? [], alvo, distanciaM,
+              { mostrarNumero });
+            if (barra) break;
+          }
+          if (!barra) continue;
+          const x = (alvoToken.x ?? 0) + (alvoToken.w ?? tamanhoGrade) + 4;
+          const y = alvoToken.y ?? 0;
+          const altura = alvoToken.h ?? tamanhoGrade, largura = 9;
+          const g = new PIXI.Graphics();
+          g.beginFill(0x111827, 0.85).drawRect(x, y, largura, altura).endFill();
+          const preenchida = Math.max(2, altura * barra.fracao);
+          g.beginFill(Number.parseInt(String(barra.cor).slice(1), 16) || 0x2563eb, 0.95)
+            .drawRect(x + 1, y + altura - preenchida, largura - 2, preenchida)
+            .endFill();
+          g.lineStyle(1, 0xf8fafc, 0.9).drawRect(x, y, largura, altura);
+          camada.addChild(g);
+          if (barra.mostrarNumero) {
+            const texto = new PIXI.Text(`${barra.atual}/${barra.max}`, {
+              fontFamily: "Signika, sans-serif", fontSize: 15,
+              fontWeight: "bold", fill: 0xffffff,
+              stroke: 0x111827, strokeThickness: 4 });
+            texto.position.set(x + largura + 3, y + altura / 2 - 9);
+            camada.addChild(texto);
+          }
+        }
+        if (!camada.children.length) { camada.destroy({ children: true }); return; }
+        (cvs.interface ?? cvs.stage).addChild(camada);
+        camadaBarrasChakra = camada;
+      });
+    });
+  }
+  for (const hook of ["canvasReady", "updateToken", "createToken",
+    "deleteToken", "updateActor", "controlToken", "refreshToken"])
+    Hooks.on(hook, () => desenharBarrasChakraSensor());
   tentarHook("modos de detecção", () => {
   const DetectionModeBase = foundry.canvas?.perception?.DetectionMode;
   if (DetectionModeBase && CONFIG.Canvas?.detectionModes) {
@@ -597,19 +720,15 @@ Hooks.once("init", () => {
             SENSORES_SNS.podeDetectarSentido(id, alvo));
           } catch { return false; }
         }
-        // v3.77.335: outline/cor por sentido (RMU/Vision 5e) —
-        // saber qual sentido detectou, sem revelar identidade.
-        getDetectionFilter() {
-          try {
-            const Filtro = foundry.canvas?.perception?.DetectionFilter
-              ?? globalThis.PIXI?.filters?.OutlineFilter;
-            return Filtro && modo.cor
-              ? new Filtro({ outlineColor: modo.cor }) : undefined;
-          } catch { return undefined; }
+        // v3.77.336: static, como o núcleo chama; classe própria
+        // por modo, então o cache é o filtro daquele sensor.
+        static getDetectionFilter() {
+          try { return this._detectionFilter ??= criarFiltroVisao(modo); }
+          catch { return undefined; }
         }
       })({
         id: modo.id, label: modo.label, type: modo.type,
-        walls: modo.walls, angle: modo.angle
+        walls: modo.walls, angle: modo.angle, tokenConfig: false
       });
       } catch (erro) {
         console.warn(`Shinobi no Sho | modo de detecção ${modo.id} não registrado`, erro);
