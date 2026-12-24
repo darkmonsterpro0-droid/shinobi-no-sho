@@ -214,7 +214,9 @@
       "NenhumaCartaAberta": "Nenhuma carta aberta",
       "RestaurarCarta": "Restaurar carta {nome}",
       "MinimizarCarta": "Minimizar carta {nome}",
-      "AbrirCarta": "Abrir carta {nome}"
+      "AbrirCarta": "Abrir carta {nome}",
+      "CartaSensores": "Sensores",
+      "MedeChakraBarra": "mede chakra (barra no token)"
     },
     "Iniciativa": "Iniciativa",
     "Jutsus": "Jutsus",
@@ -732,7 +734,10 @@
       "SenpouRyousei": "Senpou: Ryousei",
       "SiglasCombate": "+ CC/CD/ESQ/LM",
       "ImobilizarAgarre": "Imobilizar"
-    }
+    },
+    "BombasArgila": "Bombas de Argila",
+    "PontosVisao": "Pontos de Visão",
+    "AreiaEspecialSelada": "Areia Especial Selada"
   },
   "TYPES": {
     "Actor": {

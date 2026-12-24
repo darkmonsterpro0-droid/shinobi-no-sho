@@ -138,9 +138,9 @@
       </div>
       <span class="recurso-valores">
         <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
-          <input name="system.recursos.vitalidade.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{system.recursos.vitalidade.value}}" aria-label="{{localize "SHINOBI.Vitalidade"}} {{localize "SHINOBI.Atual"}}" />
+          <input name="system.recursos.vitalidade.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{#if system.derivados.bijuuSolta}}∞{{else}}{{system.recursos.vitalidade.value}}{{/if}}" aria-label="{{localize "SHINOBI.Vitalidade"}} {{localize "SHINOBI.Atual"}}" />
         </label>
-        <span class="recurso-maximo">/ <strong>{{system.recursos.vitalidade.max}}</strong></span>
+        <span class="recurso-maximo">/ <strong>{{#if system.derivados.bijuuSolta}}∞{{else}}{{system.recursos.vitalidade.max}}{{/if}}</strong></span>
       </span>
     </div>
     <div class="recurso recurso-chakra{{#unless (gte pctChakra 25)}} recurso-critico{{/unless}}">
@@ -150,9 +150,9 @@
       </div>
       <span class="recurso-valores">
         <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
-          <input name="system.recursos.chakra.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{system.recursos.chakra.value}}" aria-label="{{localize "SHINOBI.Chakra"}} {{localize "SHINOBI.Atual"}}" />
+          <input name="system.recursos.chakra.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{#if system.derivados.bijuuSolta}}∞{{else}}{{system.recursos.chakra.value}}{{/if}}" aria-label="{{localize "SHINOBI.Chakra"}} {{localize "SHINOBI.Atual"}}" />
         </label>
-        <span class="recurso-maximo">/ <strong>{{system.recursos.chakra.max}}</strong></span>
+        <span class="recurso-maximo">/ <strong>{{#if system.derivados.bijuuSolta}}∞{{else}}{{system.recursos.chakra.max}}{{/if}}</strong></span>
       </span>
     </div>
     {{#if system.recursos.absorcao.max}}

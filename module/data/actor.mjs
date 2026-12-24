@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, resumoCompartimentos, deslocamentoComExcedente, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo, resumoCargaKg, nivelControleCaloria, bonusForcaControleCaloria } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, resumoCompartimentos, deslocamentoComExcedente, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo, resumoCargaKg, nivelControleCaloria, bonusForcaControleCaloria, totaisBonusSenninka, planoGastoVisao } from "../config.mjs";
 
 import { TAMANHOS_ATOR, TAMANHOS_MARIONETE, SLOTS_DISPOSITIVO, sanearEnum,
   numeroDecimalLegado,
@@ -227,6 +227,31 @@ export class BaseActorData extends foundry.abstract.TypeDataModel {
           ativo: new fields.BooleanField({ required: true, initial: false }),
           value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
           max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial })
+        }),
+        // Bombas de Argila (Kibaku Nendo, H2 p. 77): estoque
+        // preparado; 1 compartimento carrega ate 30 (max manual
+        // acima disso p/ mais compartimentos).
+        argila: new fields.SchemaField({
+          ativo: new fields.BooleanField({ required: true, initial: false }),
+          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
+          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial })
+        }),
+        // Areia Especial Selada (H2 p.65-66): compartimentos da
+        // Areia Especial guardados no selo da pele; max = nivel do
+        // poder (1 compartimento/nivel, H1 p.31-32), sem ocupar
+        // compartimentos de equipamento.
+        areiaSelada: new fields.SchemaField({
+          ativo: new fields.BooleanField({ required: true, initial: false }),
+          value: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial }),
+          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.recursoEspecial })
+        }),
+        // Pontos de Visao (Mangekyou, LB p.183-184): nasce 10
+        // (oculto sem Mangekyou); gastar e permanente, sem refill
+        // ao readquirir. Eterno nao paga (max 0, some do chip).
+        visao: new fields.SchemaField({
+          ativo: new fields.BooleanField({ required: true, initial: false }),
+          value: new fields.NumberField({ required: true, integer: true, initial: 10, min: 0, max: 10 }),
+          max: new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 10 })
         })
       }),
       // v2.40.3 — biografia e databook (curiosidades/Mapa de Poder)
@@ -617,6 +642,8 @@ export class ShinobiData extends BaseActorData {
       && typeof v[Symbol.iterator] === "function" ? [...v] : []);
     const itensAtor = iteravelDe(this.parent?.items)
       .filter((i) => i && typeof i === "object");
+    // Bijuu solta (H1 p. 23): flag do preset do compêndio.
+    const bijuuSolta = this.parent?.flags?.["shinobi-no-sho"]?.bijuuSolta === true;
     const statusesCondicao = new Set(iteravelDe(this.parent?.effects)
       .filter((e) => condicaoVigente(e))
       // Onda 170: status não-string (NaN/null/objeto forjado) fora
@@ -684,8 +711,20 @@ export class ShinobiData extends BaseActorData {
     // Atributo efetivo para os usos (habilidades e perícias): só a
     // Destreza muda, e só na forma Yamata. O campo do atributo na
     // ficha continua com o valor base.
+    // Senninka soma automatica (H1 p.80-81): flag de bonus ativos
+    // validada contra posse/nivel/estagio; totais da fonte unica.
+    const itemSenninka = itensAtor.find((i) => i.type === "hijutsu"
+      && idHijutsuItem(i) === "senninka");
+    const nivelSenninka = inteiro(itemSenninka?.system?.nivel, 0, 10);
+    const flagSenninka = this.parent?.flags?.["shinobi-no-sho"]?.senninkaBonusAtivos;
+    const ativosSenninka = (Array.isArray(flagSenninka) ? flagSenninka : [])
+      .filter((x) => typeof x === "string"
+        && (nivelSenninka >= 5 || !["acelerado", "chakraCena"].includes(x)))
+      .slice(0, Math.min(4, nivelSenninka));
+    const senninka = itemSenninka ? totaisBonusSenninka(ativosSenninka)
+      : totaisBonusSenninka([]);
     const atEfetivo = (id) => at(id) + (id === "des" ? bonusDestrezaYamata : 0)
-      + (id === "for" ? bonusForcaCaloria : 0);
+      + (id === "for" ? bonusForcaCaloria + senninka.forca : 0);
 
     // Limites (LB p. 27).
     const limite = limitePoderPericia(nc);
@@ -744,7 +783,12 @@ export class ShinobiData extends BaseActorData {
     // DERIVADO de ESQ — a Dif do ataque contra o personagem (9 + ESQ)
     // já inclui a postura, sem tocar na base/outro da ficha.
     const esq = this.habilidades?.esq;
-    if (esq) esq.valor += bonusPosturaEsquiva(this.postura ?? "nenhuma");
+    if (esq) esq.valor += bonusPosturaEsquiva(this.postura ?? "nenhuma")
+      + senninka.precisaoDefesa;
+    // Senninka Precisao de Ataque +1: escopo CC/tecnica do poder;
+    // CC derivado soma (CD nao).
+    const ccHab = this.habilidades?.cc;
+    if (ccHab) ccHab.valor += senninka.precisaoAtaque;
 
     // Perícias: metade do atributo (p/ cima) + pontos gastos + Outro
     // (LB p. 35) = `valor` (o NÍVEL da perícia). v2.41.0 bloco 3 —
@@ -775,7 +819,9 @@ export class ShinobiData extends BaseActorData {
       if (per === undefined) continue;
       per = editavel(per, ["valor", "peritoBonus", "precisao", "limite"]) ?? {};
       if (per !== this.pericias[p.id]) trocarEntrada("pericias", p.id, per);
-      per.valor = Math.ceil(atEfetivo(p.atributo) / 2)
+      // Bijuu solta sem perícias: teste usa o atributo integral.
+      per.valor = bijuuSolta ? atEfetivo(p.atributo)
+        : Math.ceil(atEfetivo(p.atributo) / 2)
         + inteiro(per.pontos, 0, TETOS_NUMERICOS.pontos) + outroDe(per)
         + (p.id === "furtividade" ? (tamEfetivo.furtividade ?? 0) : 0)
         + ((p.id === "acrobacia" || p.id === "furtividade") ? penalidadeResilienciaPericia : 0);
@@ -870,6 +916,12 @@ export class ShinobiData extends BaseActorData {
     if (chakraExpandido) chakraMax = Math.floor(chakraMax * 1.5);
     if (rinnegan) chakraMax = Math.floor(chakraMax * 0.9);
     this.recursos.chakra.max = chakraMax;
+    // Infinito (H1 p. 23) no teto numérico do schema; o valor
+    // guardado do preset nasce no teto e a mesa não o esgota.
+    if (bijuuSolta) {
+      this.recursos.vitalidade.max = TETOS_NUMERICOS.recurso;
+      this.recursos.chakra.max = TETOS_NUMERICOS.recurso;
+    }
 
     // Recursos especiais condicionais (H1 p. 10–13, p. 57–61).
     // v1.9.0 — ativação automática pela posse (regra do usuário):
@@ -881,7 +933,7 @@ export class ShinobiData extends BaseActorData {
     // modificadores de máximo — v2.12.0.)
     const recAuto = recursosEspeciaisAutomaticos(itensAtor, claId);
     if (objetoCru(this.recursosEspeciais))
-      for (const id of ["ps", "pk", "senjutsu", "kujaku", "jiongu"]) {
+      for (const id of ["ps", "pk", "senjutsu", "kujaku", "jiongu", "argila", "areiaSelada", "visao"]) {
         const r = this.recursosEspeciais[id];
         if (r === undefined) continue;
         const entrada = editavel(r, ["max"]) ?? {};
@@ -907,6 +959,15 @@ export class ShinobiData extends BaseActorData {
       // ativo manual sem o item: mantém o máx. manual (planilha,
       // "Corações do Jiongu 0").
     }
+    const arg = this.recursosEspeciais?.argila;
+    if (arg) arg.max = (ligado(arg.ativo) || recAuto.argila)
+      ? Math.max(30, inteiro(arg.max, 0, TETOS_NUMERICOS.recursoEspecial)) : 0;
+    const visaoRec = this.recursosEspeciais?.visao;
+    if (visaoRec) visaoRec.max = (!recAuto.visaoEterno
+      && (ligado(visaoRec.ativo) || recAuto.visao)) ? 10 : 0;
+    const areia = this.recursosEspeciais?.areiaSelada;
+    if (areia) areia.max = recAuto.areiaSelada ? recAuto.areiaSeladaNivel
+      : ligado(areia.ativo) ? inteiro(areia.max, 0, 10) : 0;
     // Sensor: talento "Sensor" (LB p. 56–83) ativa sozinho pela
     // posse (v2.40.4 — sem caixa manual na ficha; o campo do schema
     // fica oculto para as visões extras futuras).
@@ -947,6 +1008,7 @@ export class ShinobiData extends BaseActorData {
     if (resiliencia) fontesDureza.push({ nome: "Resiliência", valor: Math.floor(vig / 4) });
     // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): +1 de Dureza de Corpo
     // (Nv 2: +2) — mais uma fonte para o "maior vence" (LB p. 274–275).
+    if (senninka.durezaCorpo) fontesDureza.push({ nome: "Senninka", valor: senninka.durezaCorpo });
     if (yamataNivel > 0) fontesDureza.push({ nome: "Yamata no Jutsu", valor: yamataNivel >= 2 ? 2 : 1 });
     const nivelRaios = Math.min(3, Math.max(0, inteiro(modos.armaduraDeRaios?.nivel, 0, 3)));
     if (modos.armaduraDeRaios && nivelRaios > 0) fontesDureza.push({ nome: "Armadura de Raios", valor: nivelRaios });
@@ -986,7 +1048,7 @@ export class ShinobiData extends BaseActorData {
       ?? itemBaikaNinpou?.system?.nivelComprado, 0, 10);
     const agiBase = (modoChouAtivo && !baikaAtivo) ? 2 * nivelBaikaNinpou : at("agi");
     const condicaoAcelerado = statusesCondicao.has("sns-acelerado")
-      || statusesCondicao.has("sns-superAcelerado");
+      || statusesCondicao.has("sns-superAcelerado") || senninka.acelerado;
     // LB p. 205: condição sozinha também dobra a Agi do deslocamento.
     const agiDeslocamento = (portaoAberto || condicaoAcelerado)
       ? (agiBase + (portaoAberto?.agi ?? 0)) * 2 : agiBase;
@@ -1041,6 +1103,13 @@ export class ShinobiData extends BaseActorData {
     const deslocamentoCondicao = deslocamentoComCondicoes(deslocamentoComCarga, [...statusesCondicao]);
     const deslocamento = deslocamentoCondicao.valor;
     this.derivados = {
+      bijuuSolta,
+      senninka: { nivel: nivelSenninka, ...senninka },
+      pontosVisao: { atual: inteiro(this.recursosEspeciais?.visao?.value, 0, 10),
+        max: this.recursosEspeciais?.visao?.max ?? 0,
+        eterno: recAuto.visaoEterno === true,
+        ofuscado: planoGastoVisao({ atual: inteiro(this.recursosEspeciais?.visao?.value, 0, 10),
+          custo: 0, eterno: recAuto.visaoEterno === true }).ofuscado },
       deslocamento,
       compartimentos,
       carga,
