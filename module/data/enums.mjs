@@ -31,6 +31,8 @@ export const ORIGENS_AQUISICAO = ["", "comprado", "vila", "mestre"];
 /** Nomes da tabela de tamanhos (LB p. 271–272; config TAMANHOS). */
 export const TAMANHOS_ATOR = ["Minúsculo", "Diminuto", "Miúdo", "Pequeno", "Médio",
   "Grande", "Enorme", "Imenso", "Colossal", "Incrível"];
+/** Categoria de tamanho da arma (LB p. 129): "" = Média (tabela do livro). */
+export const TAMANHOS_ARMA = ["", ...TAMANHOS_ATOR];
 /** Marionete (H2 p. 89–91): só Pequena/Média/Grande. */
 export const TAMANHOS_MARIONETE = ["Pequena", "Média", "Grande"];
 /** Slot instalado do dispositivo; "" = não escolhido (validação avisa). */

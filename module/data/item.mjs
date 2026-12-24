@@ -17,7 +17,7 @@
 
 import { RANKS, HABILIDADES_TESTE, DANOS_BASE_TIPO, NATUREZAS_ID, ORIGENS_TIPO,
   HIJUTSU_TIPOS, RECURSOS_ESPECIAIS_ID, MODOS_JINCHUURIKI, BIJUUS,
-  CLASSES_EQUIPAMENTO, ORIGENS_AQUISICAO, sanearEnum, sanearNumero, numeroDecimalLegado, sanearNumerosLegado,
+  CLASSES_EQUIPAMENTO, ORIGENS_AQUISICAO, TAMANHOS_ARMA, sanearEnum, sanearNumero, numeroDecimalLegado, sanearNumerosLegado,
   sanearSnsId, sanearTextosLegado, sanearTiposLegado, snsIdValido, ehObjetoPlano, naturezaLegadaRecuperavel,
   naturezaDeTextoLegado,
   registrarDescarteMigracao, registrarApagadoMigracao,
@@ -356,6 +356,17 @@ export class EquipamentoData extends BaseItemData {
     /** Compartimentos ocupados (LB p. 127: até 3 sem penalidade). */
     schema.compartimentos = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: TETOS_NUMERICOS.compartimentos });
     /**
+     * Lote LB restante — Peso em kg p/ capacidade de carga (LB p. 33:
+     * 10 kg/Força). 0 = não consta/não pesado (livro não dá peso por
+     * item; mesa preenche). Sem penalidade por excesso (parâmetro).
+     * `tamanhoArma`: categoria de tamanho da arma (LB p. 129; "" =
+     * Média, a da tabela). `improvisada`: objeto não feito p/ lutar
+     * (−3, dano/crítico do mestre, LB p. 128–129).
+     */
+    schema.pesoKg = new fields.NumberField({ required: true, initial: 0, min: 0, max: 99999 });
+    schema.tamanhoArma = new fields.StringField({ required: true, blank: true, initial: "", choices: TAMANHOS_ARMA });
+    schema.improvisada = new fields.BooleanField({ required: true, initial: false });
+    /**
      * Absorção e penalidade da armadura (LB p. 135–136, tabela p. 139):
      * absorção = pontos extras de Vitalidade; penalidade aplica-se em
      * Esquiva e testes de Agilidade, Acrobacia, Atletismo, Escapar e
@@ -436,6 +447,7 @@ export class EquipamentoData extends BaseItemData {
       // "Marcial" do pack/ficha; resto fora do enum volta a "".
       sanearEnum(dados, "classe", CLASSES_EQUIPAMENTO, "", { marciais: "Marcial" });
       sanearEnum(dados, "origemAquisicao", ORIGENS_AQUISICAO, "");
+      sanearEnum(dados, "tamanhoArma", TAMANHOS_ARMA, "");
       // Onda 105 — tipo de dano é vocabulário fechado (LB p. 137–139;
       // "Corte/Perfuração" é o Shuang Gou, GAS p. 67).
       sanearEnum(dados, "tipoDano",

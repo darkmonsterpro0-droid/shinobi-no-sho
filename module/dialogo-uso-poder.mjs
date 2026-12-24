@@ -90,7 +90,7 @@ async function abrirDialogoUsoPoderInterno({ titulo, minimo = 1, comprado = 10, 
     content: `<div class="shinobi-no-sho shinobi-dialogo">
       <p><label>Nível usado (máx. comprado ${teto})
         <input type="number" inputmode="numeric" name="nivelUsado" min="${minimo}" max="${teto}" step="1" value="${inicial}" /></label></p>
-      ${opcaoSemCusto ? `<p><label><input type="checkbox" name="canhaoSemCusto" /> Sem custo de chakra (Canhão, poder Nv 2+: dano pela metade, sem acumular benefícios — LB p. 95)</label></p>` : ""}
+      ${opcaoSemCusto ? `<p><label><input type="checkbox" name="canhaoSemCusto" /> Sem custo de chakra (Canhão, poder Nv 2+: dano pela metade, sem acumular benefícios)</label></p>` : ""}
       <p data-preview-resumo aria-live="polite" class="sr-only">${escaparHtml(previaInicial.resumo)}</p>
       <ul data-preview-uso>${previaInicial.lista}</ul>
     </div>`,
