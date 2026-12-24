@@ -7572,6 +7572,12 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
    no fluxo sem sobrepor; sem nuvens. */
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"]{height:min(238px,calc(100cqh - 92px));animation:none;border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;--atlas-espaco:6px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-carta-corpo{margin:0;padding:0;mask-image:none;flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
+/* v3.77.355 — atributo aberto: carta cresce p/ cima (abas fixas
+   embaixo) até caber ROLAGENS; fechada volta aos 238px Atlas.
+   Janela baixa: teto cqh e o corpo rola (reserva no JS). */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"][data-atributo-aberto]{height:auto;max-height:min(440px,calc(100cqh - 92px))}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"][data-atributo-aberto] .hud-carta-corpo{flex:0 1 auto}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"][data-atributo-aberto] .hud-recursos{flex:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos{gap:var(--atlas-espaco);counter-reset:atlas-atr;flex:1 1 auto;min-height:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos>*{margin:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-topo{display:flex;align-items:stretch;gap:var(--atlas-espaco);min-height:50px;height:50px;padding:0;border-bottom:3px double #241109;background:none;box-shadow:none}

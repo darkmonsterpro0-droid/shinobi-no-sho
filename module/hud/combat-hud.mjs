@@ -293,6 +293,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       cancelarInvestida: CombatHud.#onCancelarInvestida,
       rebaterProjetil: CombatHud.#onRebaterProjetil,
       lutarDefensiva: CombatHud.#onLutarDefensiva,
+      danoNaoLetal: CombatHud.#onDanoNaoLetal,
       defesaTotal: CombatHud.#onDefesaTotal,
       anularTecnica: CombatHud.#onAnularTecnica,
       manobraEspecial: CombatHud.#onManobraEspecial,
@@ -1098,6 +1099,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   set modoInvestida(v) { this._est.modoInvestida = v; this._agendarSalvarEstado("modoInvestida"); }
   get penalidadeInvestida() { return this._est.penalidadeInvestida; }
   set penalidadeInvestida(v) { this._est.penalidadeInvestida = v; this._agendarSalvarEstado("penalidadeInvestida"); }
+  get danoNaoLetal() { return this._est.danoNaoLetal; }
+  set danoNaoLetal(v) { this._est.danoNaoLetal = v === true; this._agendarSalvarEstado("danoNaoLetal"); }
   get concentracaoEremita() { return this._est.concentracaoEremita; }
   set concentracaoEremita(v) { this._est.concentracaoEremita = v; this._agendarSalvarEstado("concentracaoEremita"); }
   get concentracaoEremitaApos() { return this._est.concentracaoEremitaApos; }
@@ -1421,7 +1424,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     "defenderEsquiva", "defenderBloqueio", "defenderAntecipar", "defenderEsquivaRisco",
     "usarKawarimi", "rollAtributo", "rollPericia",
     "rollHabilidade", "rollSocial",
-    "lutarDefensiva", "defesaTotal", "equiparArmaHud", "abrirItemHud"
+    "lutarDefensiva", "defesaTotal", "danoNaoLetal", "equiparArmaHud", "abrirItemHud"
   ]);
 
   static payloadAcaoHotbar({ actor, item = null, acao, dataset = {}, label = "", img = "" } = {}) {
@@ -2956,6 +2959,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       this._ligar(chip, "click", () => {
         const id = chip.dataset.hudAtributo;
         this._atributoHud = this._atributoHud === id ? null : id;
+        // v3.77.354 — carta Personagem tem 238px fixos e as
+        // rolagens abrem abaixo da dobra: sem rolar até elas, só
+        // o título ROLAGENS aparecia cortado (print Ricardo).
+        this._rolarRolagensPendenteHud = !!this._atributoHud;
         if (this._atributoHud && !this._partesMontadasHud?.has("rolagens")) {
           void this.render({ parts: ["rolagens"] });
         } else this._aplicarVistaHud();
@@ -2995,6 +3002,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (carta) {
       carta.hidden = !aberta;
       carta.dataset.carta = aberta?.id ?? "";
+      // v3.77.355 — atributo aberto expande a carta Personagem
+      // (CSS): ROLAGENS nasce abaixo da dobra dos 238px em todos
+      // os atributos e só rolar escondia recursos/atributos.
+      if (aberta?.id === "personagem" && this._atributoHud)
+        carta.dataset.atributoAberto = this._atributoHud;
+      else delete carta.dataset.atributoAberto;
       carta.setAttribute("aria-label", aberta ? locHud("SHINOBI.Hud.CartaNome", "Carta {nome}").replace("{nome}", nomeCartaHud(aberta)) : locHud("SHINOBI.Hud.NenhumaCartaAberta", "Nenhuma carta aberta"));
     }
     for (const aba of el.querySelectorAll("[data-carta-aba]")) {
@@ -3066,11 +3079,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         for (const b of rolagens.querySelectorAll("button[data-action]")) {
           const id = this._atributoHud;
           b.hidden = !(
-            b.dataset.action === "rollHabilidade"
+            (b.dataset.action === "rollHabilidade" && b.dataset.atributo === id)
             || (b.dataset.action === "rollAtributo" && b.dataset.atributo === id)
             || (b.dataset.action === "rollPericia" && b.dataset.atributo === id)
             || (b.dataset.action === "rollSocial"
-              && (b.dataset.social === id || b.dataset.atributoSocial === id)));
+              && (b.dataset.social === id
+                || (b.dataset.atributoSocial ?? "").split(" ").includes(id))));
           if (this._indisponivelOcultoHud(b)) b.hidden = true;
         }
         for (const det of rolagens.querySelectorAll("details")) {
@@ -3221,7 +3235,25 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     this._aplicarEstadoVazioHud(filtro);
     this._aplicarFicharioHud();
     this._ajustarAlturaHud();
+    if (this._rolarRolagensPendenteHud) this._rolarParaRolagensHud();
     return visiveis;
+  }
+
+  /** Rola o corpo da carta até o título ROLAGENS (abertura de
+   * atributo): conteúdo nasce abaixo da dobra dos 238px. */
+  _rolarParaRolagensHud() {
+    this._rolarRolagensPendenteHud = false;
+    const corpo = this.element?.querySelector(".hud-carta-corpo");
+    const rolagens = this.element?.querySelector(".hud-rolagens");
+    if (!corpo || !rolagens || rolagens.hidden) return;
+    try {
+      // Carta expandida já mostra tudo: rolar só na janela baixa,
+      // quando ROLAGENS continua fora da vista (v3.77.355).
+      if (rolagens.getBoundingClientRect().bottom
+        <= corpo.getBoundingClientRect().bottom) return;
+      corpo.scrollTop += rolagens.getBoundingClientRect().top
+        - corpo.getBoundingClientRect().top - 6;
+    } catch { /* DOM parcial: vista já aplicada */ }
   }
 
   /** Carta/subaba sem ação visível: estado vazio, não branco
@@ -4295,6 +4327,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.temIaido = flagsAptidoes.iaido;
     // Modo Investida (LB p. 263–264) e penalidade de defesa.
     context.modoInvestida = this.modoInvestida ? { ...this.modoInvestida, ativo: true } : null;
+    context.danoNaoLetal = this.danoNaoLetal === true;
     if (this.penalidadeInvestida) context.difEsquiva = (context.difEsquiva ?? 9) - 1;
     // Vetos da Investida (vetoInvestida, config.mjs): por manobra,
     // por poder (salvo Lâmina de Raios Nv 5+), por distância, por
@@ -4396,15 +4429,20 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const yinYang = typeof actor?.opcaoAtiva === "function"
         ? actor.opcaoAtiva("yinYang") : !!sys?.configuracoes?.yinYang;
       context.rolagensAtributos = ATRIBUTOS.map((a) => ({
-        ...a, valor: typeof actor?.precisaoAtributo === "function"
+        ...a,
+        // v3.77.354 — chip da carta mostra o valor base (igual à
+        // ficha Principal); `valor` segue a precisão do teste,
+        // que é o número da rolagem em ROLAGENS.
+        valorBase: sys?.atributos?.[a.id]?.valor ?? 0,
+        valor: typeof actor?.precisaoAtributo === "function"
           ? actor.precisaoAtributo(a.id) : (sys?.atributos?.[a.id]?.precisao ?? 0)
       }));
       if (querParte("rolagens")) {
       context.rolagensHabilidades = [
-        ["cc", "Combate Corporal", "CC"], ["cd", "Combate à Distância", "CD"],
-        ["esq", "Esquiva", "ESQ"], ["lm", "Ler Movimento", "LM"]
-      ].map(([id, nome, abrev]) => ({
-        id, nome, abrev,
+        ["cc", "Combate Corporal", "CC", "for"], ["cd", "Combate à Distância", "CD", "des"],
+        ["esq", "Esquiva", "ESQ", "agi"], ["lm", "Ler Movimento", "LM", "per"]
+      ].map(([id, nome, abrev, atributo]) => ({
+        id, nome, abrev, atributo,
         valor: typeof actor?.habilidadeEfetiva === "function"
           ? actor.habilidadeEfetiva(id) : (sys?.habilidades?.[id]?.valor ?? 0)
       }));
@@ -4424,9 +4462,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         ? [{ id: "yin", nome: "Yin", valor: sys?.sociais?.yin?.valor ?? 0 },
            { id: "yang", nome: "Yang", valor: sys?.sociais?.yang?.valor ?? 0 }]
         : ATRIBUTOS_SOCIAIS.map((a) => ({ ...a, valor: sys?.sociais?.[a.id]?.valor ?? 0 }));
-      if (querParte("rolagens")) context.rolagensSociaisTestes = yinYang
+      if (querParte("rolagens")) context.rolagensSociaisTestes = (yinYang
         ? ACOES_SOCIAIS_YIN_YANG.map((a) => ({ ...a, valor: sys?.derivados?.acoesSociais?.[a.id] ?? 0 }))
-        : TESTES_SOCIAIS.map((t) => ({ ...t, valor: sys?.derivados?.testesSociais?.[t.id] ?? 0 }));
+        : TESTES_SOCIAIS.map((t) => ({ ...t, valor: sys?.derivados?.testesSociais?.[t.id] ?? 0 })))
+        // Yin/Yang guarda o social em `social` (yinOuYang = os
+        // dois); sem normalizar, o chip não casava teste nenhum.
+        .map((t) => ({ ...t,
+          atributoSocial: t.atributoSocial ?? (t.social === "yinOuYang" ? "yin yang" : t.social) }));
     }
     // Regiões de névoa da cena (só o mestre vê — a configuração é do
     // mestre, não do jogador).
@@ -4773,8 +4815,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (cam.bloqueado) { ui.notifications.warn(cam.motivo); return; }
     const investida = this.modoInvestida;
     // v3.77.318 — converter letal/não-letal (LB p. 259–260).
-    const converterLetalidade = !!this.element?.querySelector("[data-converter-letalidade]")?.checked;
-    const maoInabil = !!this.element?.querySelector("[data-mao-inabil]")?.checked;
+    const converterLetalidade = this.danoNaoLetal === true;
     const formaDesarmadaId = forma?.id ?? null;
     const nota = [
       flanqueando ? "Flanqueando: −1 na defesa do alvo (LB p. 263)." : "",
@@ -4800,10 +4841,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // rolar, LB p. 256); sem alvo, o fluxo atual continua igual.
     const alvoCC = this._alvoMarcado();
     if (alvoCC) {
-      await actor.iniciarFluxoAtaqueDefesa("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, converterLetalidade, maoInabil, formaDesarmadaId, nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, acaoCompleta, defensor: alvoCC, flanqueando });
+      await actor.iniciarFluxoAtaqueDefesa("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, converterLetalidade, formaDesarmadaId, nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, acaoCompleta, defensor: alvoCC, flanqueando });
       return;
     }
-    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, converterLetalidade, maoInabil, formaDesarmadaId, nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, acaoCompleta });
+    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, converterLetalidade, formaDesarmadaId, nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, acaoCompleta });
   }
 
   /**
@@ -4840,14 +4881,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // alcance, LB p. 129) ao rollAtaque.
     // v2.29.0 — Com alvo marcado com T, o ataque passa pelo fluxo
     // ataque-vs-defesa (LB p. 256); sem alvo, o fluxo atual continua.
-    const converterLetalidade = !!this.element?.querySelector("[data-converter-letalidade]")?.checked;
-    const maoInabil = !!this.element?.querySelector("[data-mao-inabil]")?.checked;
+    const converterLetalidade = this.danoNaoLetal === true;
     const alvoCD = this._alvoMarcado();
     if (alvoCD) {
-      await actor.iniciarFluxoAtaqueDefesa("cd", { difAlvo, danoBase: danoBaseCD, label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, defensor: alvoCD, flanqueando: false, converterLetalidade, maoInabil, bonusPrecisao: bonusMira, nota: bonusMira ? "Mira Apurada: +1 de precisão em CD (LB p. 58–60)." : "" });
+      await actor.iniciarFluxoAtaqueDefesa("cd", { difAlvo, danoBase: danoBaseCD, label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, defensor: alvoCD, flanqueando: false, converterLetalidade, bonusPrecisao: bonusMira, nota: bonusMira ? "Mira Apurada: +1 de precisão em CD (LB p. 58–60)." : "" });
       return;
     }
-    await actor.rollAtaque("cd", { difAlvo, danoBase: danoBaseCD, label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, converterLetalidade, maoInabil, bonusPrecisao: bonusMira, nota: bonusMira ? "Mira Apurada: +1 de precisão em CD (LB p. 58–60)." : "" });
+    await actor.rollAtaque("cd", { difAlvo, danoBase: danoBaseCD, label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, converterLetalidade, bonusPrecisao: bonusMira, nota: bonusMira ? "Mira Apurada: +1 de precisão em CD (LB p. 58–60)." : "" });
   }
 
   /** Bloqueio: teste resistido de CC (LB p. 255). Compare com o ataque. */
@@ -6012,6 +6052,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (this.#vetado({ tipo: "postura", id: "defensiva" }, { temCombateDefensivo: typeof this.actor.temAptidao === "function" ? this.actor.temAptidao("combateDefensivo") : false })) return;
     await this.actor.definirPostura(this.actor.postura() === "defensiva" ? "nenhuma" : "defensiva"); // v2.66.0 toggle 2a vez
     this.render({ parts: ["manobras", "modos"] });
+  }
+
+  /** Converter letal/não-letal (LB p. 259–260): modo persistente;
+   * −3 na precisão, salvo Punho de Ferro no desarmado básico. */
+  static async #onDanoNaoLetal() {
+    if (!this.actor) return;
+    this.danoNaoLetal = this.danoNaoLetal !== true;
+    this.render({ parts: ["modos"] });
   }
 
   /** Defesa Total (LB p. 265): +3 Esquiva e +3 Antecipar (LM) até o início do próximo turno. */
