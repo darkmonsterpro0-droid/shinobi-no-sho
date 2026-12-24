@@ -8963,3 +8963,6 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 .shinobi-no-sho.sheet.actor .window-content{zoom:0.937}
 .shinobi-no-sho.sheet .sheet-body {min-height:0}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario::before{z-index:0}
+
+.shinobi-no-sho.combat-hud .hud-poder-subtitulo{margin:6px 0 3px;font-size:.82em;letter-spacing:.04em;text-transform:uppercase}
+.shinobi-no-sho.combat-hud .hud-poder-tecnicas{border-top:1px solid rgba(122,31,31,.45);padding-top:5px}

@@ -1,7 +1,7 @@
 # Shinobi no Sho — Compêndio (módulo Foundry VTT v14)
 
 Compêndio do sistema **Shinobi no Sho** como pacote Foundry próprio
-(v1.8.21 local, **523 entradas em 30 packs**). Um repositório, dois pacotes: o sistema vive na raiz do
+(v1.8.23 local, **533 entradas em 31 packs**). Um repositório, dois pacotes: o sistema vive na raiz do
 repositório e o módulo vive em `compendium/` (a raiz do git é
 `sistema/`, então uma pasta irmã ficaria fora do repositório).
 
@@ -18,13 +18,19 @@ o documento). Natureza de poder comum/restrito vive em
 migração. As seções de versão abaixo são histórico.
 
 
+## v1.8.23 — Bijuu soltas H1 p. 23 (local, não publicado)
+
+Pack novo `bijuus-soltas-hijutsus-4-1b`: 9 atores Bijuu solta
+(NC 20, Jinchuuriki 10 em Forma permanente, Vit/Chakra
+infinitos). **533 entradas, 31 packs**, LevelDB recompilado.
+
 ## v1.8.20 — lote 1: itens que faltavam (local, não publicado)
 
 Armas Especiais H1 p.82–92 (9, incl. Samehada), Tesouros
 Sagrados H2 p.137–140 (5, incl. Bashousen), armas novas do
 Guia p.59–72 + Kongounyoi p.11–13 (11, pack novo) e venenos
 GAS p.77–86 (26, pack novo; fabricação fora). Revisões com
-`*` do Guia aplicadas na Tabela de Armas. **523 entradas,
+`*` do Guia aplicadas na Tabela de Armas. **520 entradas,
 30 packs**, LevelDB recompilado.
 
 ## v1.8.0 — 55 aptidões transcritas (requer sistema v3.4.0+)
@@ -52,7 +58,7 @@ tag `compendium-vX.Y.Z` sem release dá 404 — v2.94.1).
 
 ## O que tem aqui
 
-30 compêndios (523 entradas; pastas internas nos packs Hijutsus e Armas), declarados em
+31 compêndios (533 entradas; pastas internas nos packs Hijutsus e Armas), declarados em
 `module.json > packs` e organizados na hierarquia **LIVROS** por
 `module.json > packFolders` (v1.1.0): uma pasta por livro e, dentro de
 cada livro, as categorias que o livro tem — sem pastas vazias, sem

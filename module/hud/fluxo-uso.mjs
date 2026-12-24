@@ -140,7 +140,9 @@ export const CARTAS_HUD = Object.freeze([
   { id: "parcial", nome: "Parcial", icone: "◑" },
   { id: "completa", nome: "Completa", icone: "✦" },
   { id: "equipamentos", nome: "Equipamentos", icone: "⬢" },
-  { id: "modos", nome: "Modos", icone: "◐" }
+  { id: "modos", nome: "Modos", icone: "◐" },
+  // v3.77.339 (Ricardo): carta só Sensores, condicional (ver temCartaSensoresHud).
+  { id: "sensores", nome: "Sensores", icone: "◎" }
 ]);
 
 /** Subabas de cada carta: Parcial dividida em Ações|Aptidões|Poder
@@ -153,8 +155,17 @@ export const SUBABAS_CARTA_HUD = Object.freeze({
   parcial: Object.freeze(["acoes", "aptidoes", "poder"]),
   completa: Object.freeze(["acoes", "aptidoes", "poder"]),
   equipamentos: Object.freeze(["armas", "utilitarios", "consumiveis"]),
-  modos: Object.freeze(["manobra", "poder", "aptidao"])
+  modos: Object.freeze(["manobra", "poder", "aptidao"]),
+  sensores: Object.freeze([])
 });
+
+/** Carta Sensores só aparece se a ficha tem sensor (restrito ou
+ * não, sentidosDoAtor tem) ou a técnica sensor do Gorudogumo
+ * (Kumo Soukei, H2 p. 37). Pura/testável. */
+function temCartaSensoresHudInterno({ sentidos = [], temKumoSoukei = false } = {}) {
+  return temKumoSoukei === true
+    || (Array.isArray(sentidos) && sentidos.some((s) => s?.tem === true));
+}
 
 /** v3.9.1 — Posição fixa do fichário igual ao protótipo aprovado:
  * embaixo, centrada na área útil (viewport sem sidebar,
@@ -358,6 +369,7 @@ function partesParaVistaHudInterno(aba, { atributo = null, ehMestre = false, div
   if (!aba || aba === "personagem") return base;
   if (aba === "modos") return [...base, "modos"];
   if (aba === "equipamentos") return [...base, "equipamentos"];
+  if (aba === "sensores") return [...base, "aptidoes"]; // seção sentidos + Kumo Soukei
   if (aba === "padrao" || aba === "movimento") {
     if (divisao === "ataque") return [...base, "ataques", "armasFogo", "samurai", "kugutsu"];
     if (divisao === "poder") {
@@ -575,6 +587,13 @@ export function criarTravaDuploCliqueHud({ janelaMs = 450 } = {}) {
 /** Poderes agrupados por origem (poder dono/clã/hijutsu), na ordem
  * de primeira aparição. Origem nasce recolhida; origem única nasce
  * aberta p/ não cobrar clique extra de quem só tem um poder. */
+/** v3.77.338 — técnica restrita (descricao "Técnica...") não é efeito
+ * do poder: HUD mostra poder, efeitos lado a lado, Técnicas abaixo. */
+export function separarEfeitosTecnicasHud(efeitos=[]) {
+  const lista=Array.isArray(efeitos)?efeitos:[];
+  return { efeitos: lista.filter(e=>!e?.tecnica),
+    tecnicas: lista.filter(e=>e?.tecnica) };
+}
 export function agruparPoderesPorOrigemHud(poderes = []) {
   const grupos = [];
   const porOrigem = new Map();
@@ -619,6 +638,9 @@ export function secaoObsoletaHud(opcoes) { return tentarHud(() => secaoObsoletaH
 export function transicaoCartaHud(estado, id) {
   return tentarHud(() => transicaoCartaHudInterno(estado, id),
     { aberta: CARTAS_HUD.some((c) => c.id === id) ? id : null, minimizadas: [] });
+}
+export function temCartaSensoresHud(opcoes) {
+  return tentarHud(() => temCartaSensoresHudInterno(opcoes), false);
 }
 export function partesParaVistaHud(aba, opcoes) {
   return tentarHud(() => partesParaVistaHudInterno(aba, opcoes), ["recursos"]);
