@@ -14,7 +14,10 @@
  *   identidade e NÃO sabe quantidade de chakra.
  * - Limitado solo: só quem toca o solo (alado não é detectado).
  * - Limitado olfato: teste de Rastrear ao usar, resultado ao mestre.
- * - Byakugan: medir poder e analisar emoções NÃO automatizados.
+ * - v3.77.337 (Ricardo): quem mede quantidade (Apagar Presença
+ *   H2 p. 71; Kagura/Byakugan medem poder, LB p. 223/158) vê
+ *   barra + número exato de chakra ao lado do token na área;
+ *   setting desliga só o número. Analisar emoções segue manual.
  * Por isso TODO modo de detecção da base é walls:false, sem
  * identidade (marcador genérico) e sem quantidade — assinatura
  * (Kagura/Kurama/Senjutsu) distingue posição, nunca vira nome.
@@ -34,14 +37,14 @@ const S = (snsId, nome, fonte, extra = {}) => Object.freeze({
 
 export const SENTIDOS_SNS = Object.freeze([
   S("sns.aptidao.sensor", "Sensor (chakra)", "LB p. 83, 273", {
-    canvas: true, modoId: "snsSensorChakra", cor: "#38bdf8", custoChakra: 5,
+    canvas: true, modoId: "snsSensorChakra", cor: "#38bdf8", visao: { padrao: "chama de chakra", obra: "sensor de olhos fechados sente chamas de chakra sobre fundo escuro", adaptacao: "contorno ciano vazado pulsando: presença e posição exata, sem corpo, assinatura nem quantidade", knockout: true, wave: true, espessura: 2, alphaThreshold: 0.35 }, custoChakra: 5,
     acao: "Movimento (uso curto) ou padrão + concentração para manter",
     duracao: "Até o início do próximo turno; maior com concentração",
     uso: "toggle", ignoraCamuflagem: true,
     todo: "Expiração do uso curto/concentração é da mesa (sem âncora de turno confiável); desligar é manual."
   }),
   S("sns.aptidao.sensor.solo", "Sensor Limitado (solo)", "LB p. 83", {
-    canvas: true, modoId: "snsSensorSolo", cor: "#a16207", filtro: "solo", custoChakra: 3,
+    canvas: true, modoId: "snsSensorSolo", cor: "#d97706", visao: { padrao: "vibração do solo", obra: "Tobirama/Minato com o dedo no chão sentem presença e número", adaptacao: "silhueta âmbar sólida e grossa, estática: peso no solo, só quem toca o chão", knockout: false, wave: false, espessura: 4, alphaThreshold: 0.6 }, filtro: "solo", custoChakra: 3,
     acao: "Movimento (mão no solo) ou padrão + concentração para manter",
     duracao: "Como o Sensor", uso: "toggle", ignoraCamuflagem: true,
     todo: "Só criatura em contato com o solo: elevação > 0 não detecta; flag tocandoSolo do mestre corrige árvore/telhado/voo baixo (não consta no livro)."
@@ -53,41 +56,41 @@ export const SENTIDOS_SNS = Object.freeze([
     todo: "Sem canvas: Rastrear Dif 20 (30 com vento/chuva/cheiros fortes) e resultado sussurrado só ao mestre; entrou alguém novo = usar de novo. Olfato natural contínuo: conversão de −3 níveis não consta (mestre ajusta)."
   }),
   S("sns.efeito-restrito.cla-inuzuka.hakkenNoJutsu", "Hakken no Jutsu (olfato)", "LB p. 164–165", {
-    categoria: "olfato", filtro: "criatura", canvas: true, modoId: "snsHakken", cor: "#f97316",
+    categoria: "olfato", filtro: "criatura", canvas: true, modoId: "snsHakken", cor: "#f97316", visao: { padrao: "rastro de cheiro", obra: "Kiba fareja e segue o rastro marcado mesmo sem enxergar", adaptacao: "contorno laranja fino vazado pulsando: cheiro presente, sem forma do corpo", knockout: true, wave: true, espessura: 1, alphaThreshold: 0.25 },
     custoChakra: 2, acao: "Livre", duracao: "Contínua", uso: "toggle",
     todo: "Sem teste salvo vento/chuva/cheiros fortes (Percepção, Dif do mestre — fora do canvas)."
   }),
   S("sns.efeito-restrito.cla-uzumaki.kaguraShingan", "Kagura Shingan", "LB p. 222–224, 273", {
-    canvas: true, modoId: "snsKagura", cor: "#e879f9", uso: "passivo-ativo",
+    canvas: true, modoId: "snsKagura", cor: "#e879f9", visao: { padrao: "chama da assinatura", obra: "Karin fecha os olhos e lê chamas quente/frio, força e emoção", adaptacao: "contorno magenta vazado estável, sem pulso: leitura firme da assinatura + barra de chakra", knockout: true, wave: false, espessura: 2, alphaThreshold: 0.45 }, medeQuantidade: true, uso: "passivo-ativo",
     acao: "Passivo contínuo (metade do alcance); ativo = alcance padrão 20 m + 4 m/Rastrear; estendido (Rastrear 4, selos + concentração) dobra o padrão a partir do turno seguinte",
     duracao: "Contínua (passivo)", ignoraCamuflagem: true,
     todo: "Custo do ativo/estendido não consta — alternar não cobra nada. Sem ataque surpresa (passivo), medir poder, analisar emoção, localizar sensor e identificar genjutsu (reação; no próprio usuário, Percepção Dif do genjutsu −2 níveis) são informação do mestre, sem identidade/quantidade no canvas (decisão vigente). Ryoushitsu (Rastrear 6): alcances dobrados, progressivo 100 m/Rastrear imóvel concentrado por 2 min, supressão de chakra Dif 9 + Rastrear (não contra olfato/visão; aliados em contato; usar jutsu cancela)."
   }),
   S("sns.efeito-restrito.cla-hyuuga.byakugan", "Byakugan (detecção)", "LB p. 157–159", {
-    categoria: "visao", filtro: "criatura", canvas: true, modoId: "snsByakugan", cor: "#f8fafc",
+    categoria: "visao", filtro: "criatura", canvas: true, modoId: "snsByakugan", cor: "#e0e7ff", visao: { padrao: "raio-X lavanda", obra: "único POV desenhado: preto e branco invertido, rede de chakra e tenketsu através de parede/corpo", adaptacao: "miolo claro lavanda fino e estático, sem vazado: ele vê a pessoa, não uma chama + barra de chakra", knockout: false, wave: false, espessura: 1, alphaThreshold: 0.2 }, medeQuantidade: true,
     custoChakra: 1, acao: "Parcial (modo)", duracao: "Contínua por uma cena",
     uso: "modo", ignoraCamuflagem: true,
     todo: "Base sem identidade: presença genérica 360° através de parede dentro do alcance. Medir poder e analisar emoções não automatizados (decisão vigente); cenário/ponto cego/Henge automático fora (não constam/decisão futura)."
   }),
   S("sns.aptidao.senjutsuNivel1", "Sensor de Chakra (Senjutsu Nv 1)", "GAS p. 16–19", {
-    canvas: true, modoId: "snsSenjutsu", cor: "#22c55e", uso: "modo",
+    canvas: true, modoId: "snsSenjutsu", cor: "#22c55e", visao: { padrao: "energia natural", obra: "Modo Eremita sente energia natural e assinaturas; pigmentação laranja é do usuário", adaptacao: "contorno verde grosso vazado pulsando devagar: respiração do ambiente, não a cor do usuário", knockout: true, wave: true, espessura: 3, alphaThreshold: 0.5 }, uso: "modo",
     acao: "Contínuo no Modo Eremita", duracao: "Enquanto o modo durar",
     ignoraCamuflagem: true
   }),
   S("sns.aptidao.senjutsuNivel2", "Sensor de Chakra (Senjutsu Nv 2)", "GAS p. 16–19", {
-    canvas: true, modoId: "snsSenjutsu", cor: "#22c55e", uso: "modo",
+    canvas: true, modoId: "snsSenjutsu", cor: "#22c55e", visao: { padrao: "energia natural", obra: "Modo Eremita sente energia natural e assinaturas; pigmentação laranja é do usuário", adaptacao: "contorno verde grosso vazado pulsando devagar: respiração do ambiente, não a cor do usuário", knockout: true, wave: true, espessura: 3, alphaThreshold: 0.5 }, uso: "modo",
     acao: "Contínuo no Modo Eremita", duracao: "Enquanto o modo durar",
     ignoraCamuflagem: true,
     todo: "Maximizado (ação completa + 2 Chakra Senjutsu = 50 m/Espírito) é TODO assistido nesta base."
   }),
   S("sns.modo.jinchuuriki.kurama", "Sensor de Emoções Negativas (Kurama)", "LB p. 221–222; H1 p. 52", {
-    canvas: true, modoId: "snsKurama", cor: "#ef4444", uso: "modo",
+    canvas: true, modoId: "snsKurama", cor: "#dc2626", visao: { padrao: "ódio sentido", obra: "Kurama sente ódio/intenção assassina mesmo oculto; dourado é a aura do usuário", adaptacao: "contorno vermelho-escuro grosso vazado pulsando: hostilidade do alvo, não aura de quem sente", knockout: true, wave: true, espessura: 4, alphaThreshold: 0.55 }, uso: "modo",
     acao: "Contínuo no Modo Kurama", duracao: "Enquanto o modo durar",
     ignoraCamuflagem: true,
     todo: "Alcance = o do Sensor (texto não altera). Emoção/intenção é informação do mestre, sem leitura automática."
   }),
   S("sns.efeito-restrito.cla-yamanaka.shindenshin", "Sensor de Mentes", "LB p. 199", {
-    categoria: "mente", filtro: "consciencia", canvas: true, modoId: "snsMentes", cor: "#a78bfa",
+    categoria: "mente", filtro: "consciencia", canvas: true, modoId: "snsMentes", cor: "#a78bfa", visao: { padrao: "consciência", obra: "Ino/Inoichi travam na mente e transmitem o sentido aos aliados", adaptacao: "miolo violeta fino translúcido pulsando: consciência presente, sem corpo nem pensamento", knockout: false, wave: true, espessura: 1, alphaThreshold: 0.3 },
     custoChakra: 2, acao: "Parcial", duracao: "Sustentada", uso: "toggle",
     todo: "Detecta ser com consciência (decisão 2026-12-13): flag consciencia=false do mestre desmarca (golem etc.); marionete não tem mente. Sem nome/pensamento."
   }),
@@ -152,8 +155,14 @@ export const MODOS_DETECCAO_SNS = Object.freeze(
   [...new Map(SENTIDOS_SNS.filter((s) => s.canvas && s.modoId)
     .map((s) => [s.modoId, s])).values()]
     .map((s) => Object.freeze({
-      id: s.modoId, label: `Shinobi: ${s.nome}`, type: "OTHER", cor: s.cor,
-      walls: false, angle: 360, revelaIdentidade: false,
+      // v3.77.337 (projeto visões): type é número DETECTION_TYPES
+      // (SIGHT 0, MOVE 2, OTHER 3) e angle é boolean — string/360
+      // podiam classificar como visão/respeitar ângulo do token.
+      id: s.modoId, label: `Shinobi: ${s.nome}`,
+      type: s.modoId === "snsSensorSolo" ? 2
+        : s.modoId === "snsByakugan" ? 0 : 3,
+      cor: s.cor, visao: Object.freeze({ ...s.visao }),
+      walls: false, angle: false, revelaIdentidade: false,
       // Onda 146: congelado — push forjado punha sentido alheio no modo.
       snsIds: Object.freeze(SENTIDOS_SNS.filter((x) => x.modoId === s.modoId)
         .map((x) => x.snsId))
@@ -527,4 +536,48 @@ function ignoraCamuflagemSentidoInterno(sentidos = [], distanciaM = null,
       : (typeof s.filtro === "string" ? s.filtro.trim().toLowerCase() : "");
     return ignora && (filtro !== "solo" || alvoTocandoSolo === true);
   });
+}
+
+/**
+ * v3.77.337 — Barra de chakra ao lado do token (Ricardo): só quem
+ * mede quantidade vê. Livro: Apagar Presença diferencia assinatura
+ * e mede a quantidade (H2 p. 71, sobre o Sensor ligado); Kagura
+ * (LB p. 223) e Byakugan (LB p. 158) medem poder/força aproximada
+ * — a barra e o número exato são a tradução pedida por Ricardo.
+ * Sensor comum (LB p. 83): localização exata, NÃO mede quantidade
+ * nem diferencia assinatura — sem barra. Senjutsu/Kurama só
+ * distinguem assinatura (GAS p. 16–19; LB p. 222): sem barra.
+ * opts.mostrarNumero=false (setting) some só o número, barra fica.
+ */
+export function barraChakraSensor(sentidos, alvo, distanciaM, opts = {}) {
+  try {
+    const lista = Array.isArray(sentidos) ? sentidos : [];
+    const distancia = decimal(distanciaM);
+    if (!Number.isFinite(distancia) || distancia < 0) return null;
+    if (!alvo || typeof alvo !== "object" || Array.isArray(alvo)) return null;
+    const atual = decimal(alvo.chakra), max = decimal(alvo.chakraMax);
+    if (!Number.isFinite(atual) || !Number.isFinite(max) || max <= 0
+      || atual <= 0) return null;
+    const sensor = lista.find((s) => s?.snsId === "sns.aptidao.sensor");
+    for (const s of lista) {
+      if (!s || typeof s !== "object" || Array.isArray(s)) continue;
+      const catalogo = sentidoPorSnsId(s.snsId);
+      if (!catalogo?.medeQuantidade || s.tem !== true || s.desligadoPor)
+        continue;
+      // Apagar Presença é passivo sobre o Sensor: vale o Sensor
+      // ligado e o alcance dele; os demais, o próprio sentido.
+      const base = catalogo.canvas ? s : sensor;
+      if (!base?.ligado || base.desligadoPor) continue;
+      const alcance = decimal(base.alcance);
+      if (!Number.isFinite(alcance) || distancia > alcance) continue;
+      if (!podeDetectarSentido(base.snsId, alvo)) continue;
+      return {
+        snsId: s.snsId, cor: catalogo.cor ?? base.cor ?? "#38bdf8",
+        atual: Math.min(atual, max), max,
+        fracao: Math.min(1, Math.max(0, atual / max)),
+        mostrarNumero: objeto(opts).mostrarNumero !== false
+      };
+    }
+    return null;
+  } catch { return null; }
 }
