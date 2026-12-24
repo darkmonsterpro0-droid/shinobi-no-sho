@@ -1,5 +1,55 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.77.337 — Visões adaptadas da obra + barra de chakra do sensor (local, não publicado)
+
+- Projeto das visões implementado: silhueta é o
+  `OutlineOverlayFilter` do núcleo (sem shader próprio, que vazava
+  a forma do token), `type` numérico (Solo MOVE, Byakugan SIGHT,
+  resto OTHER), `angle: false`, `tokenConfig: false`.
+- Cada visão detalhada pela obra (anime/mangá manda no visual,
+  livro na mecânica): Sensor = chama ciano vazada pulsando, sem
+  assinatura/quantidade; Solo = âmbar sólido grosso estático
+  (dedo no chão); Hakken = laranja fino vazado (rastro de cheiro
+  do Kiba); Kagura = magenta vazado estável (chama quente/frio
+  da Karin); Byakugan = miolo lavanda claro estático (POV
+  invertido/raio-X); Senjutsu = verde grosso pulsando devagar
+  (energia natural, não a pigmentação do usuário); Kurama =
+  vermelho-escuro grosso (ódio do alvo, não o dourado do
+  usuário); Mentes = violeta fino translúcido (consciência).
+- Barra de chakra ao lado do token detectado na área, só para
+  quem mede quantidade: Apagar Presença (H2 p. 71, mede a
+  quantidade sobre o Sensor ligado), Kagura Shingan (LB p. 223)
+  e Byakugan (LB p. 158), que no livro medem poder/força
+  aproximada — barra + número exato (atual/máximo) por decisão
+  de Ricardo. Sensor comum (LB p. 83) sabe a localização exata,
+  não mede quantidade: sem barra. Senjutsu/Kurama só distinguem
+  assinatura: sem barra.
+- Configuração de mundo "Sensor: mostrar quantidade exata de
+  chakra": desligada some só o número, a barra continua. Barra
+  na cor do sentido que mede; só neste cliente, só com
+  `sensoresCanvas` ligado; hidden/suprimido/fora do alcance não
+  ganham barra.
+- Teste `test-v377337-barra-chakra-sensor.mjs` 17/17 (reproduziu
+  falta antes). Sem teste ao vivo no Foundry.
+
+## v3.77.336 — Visão diferente para cada sensor (local, não publicado)
+
+- Cada sensor de canvas mostra o token detectado como silhueta
+  vazada tipo percepção às cegas — além do alcance da visão e
+  através de parede (`walls: false`, 360°, sem identidade) — com
+  padrão próprio no shader: Sensor (fluxo de chakra), Solo
+  (vibração), Hakken (rastro de cheiro), Kagura (olho da
+  assinatura), Byakugan (veias), Senjutsu (energia natural),
+  Kurama (emoção negativa) e Mentes (consciência).
+- Correção: `getDetectionFilter` agora é `static`, como o núcleo
+  chama (antes instância, filtro nunca aplicado), com cache por
+  modo e fallback para o `OutlineOverlayFilter` do núcleo com
+  knockout/wave/espessura próprios de cada sensor.
+- Teste `test-v377336-visao-cada-sensor.mjs` 14/14 (reproduziu
+  2/12 antes). Sem teste ao vivo: conferir no Foundry com
+  `sensoresCanvas` ligado, token atrás de parede/fora da visão.
+
+
 ## v3.77.335 — Visões/sensores melhorados (local, não publicado)
 
 Estudos visoes-especiais + visoes-outros-sistemas (2026-12-23):
