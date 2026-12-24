@@ -13,7 +13,7 @@
   {{/unless}}
 
   {{#each bijuu as |p|}}
-  <h3>{{p.nome}} — Nv {{p.nivel}}</h3>
+  <h3>{{p.nome}} — {{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{p.nivel}}</h3>
   {{#if (eq p.id "gobiFutton")}}
     {{#unless ../temArmaduraVapor}}<p class="aviso">{{localize "SHINOBI.Hud.SemArmaduraVapor"}}</p>{{/unless}}
   {{/if}}

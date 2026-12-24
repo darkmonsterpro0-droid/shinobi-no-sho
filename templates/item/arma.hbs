@@ -89,6 +89,21 @@
         <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
         <input name="system.bonus" type="text" value="{{system.bonus}}" />
       </label>
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.PesoKg"}}</span>
+        <input name="system.pesoKg" type="number" inputmode="decimal" min="0" step="0.1" value="{{system.pesoKg}}" max="99999"/>
+      </label>
+      <label class="item-campo">
+        <span class="item-rotulo">{{localize "SHINOBI.TamanhoArma"}}</span>
+        <select name="system.tamanhoArma" aria-label="{{localize "SHINOBI.TamanhoArma"}}: {{nomeItem}}">
+          <option value="" {{#unless system.tamanhoArma}}selected{{/unless}}>{{localize "SHINOBI.TamanhoArmaMedia"}}</option>
+          {{#each ficha.tamanhoArmaOpcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}
+        </select>
+      </label>
+      <label class="item-campo item-campo-check">
+        <input name="system.improvisada" type="checkbox" {{checked system.improvisada}} />
+        <span>{{localize "SHINOBI.ArmaImprovisada"}}</span>
+      </label>
       <label class="item-campo item-campo-check">
         <input name="system.equipada" type="checkbox" {{checked system.equipada}} />
         <span>{{localize "SHINOBI.Equipada"}}</span>

@@ -17,17 +17,17 @@
       {{#each recursosExtras as |r|}}
       <span class="recurso-extra-chip">
         <span>{{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} <strong>{{r.atual}}</strong>/{{r.max}}</span>
-        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Gastar"}} 1 {{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} (atual: {{r.atual}}/{{r.max}})"{{#unless r.atual}} disabled data-motivo="Recurso já está em 0 — não dá para gastar."{{/unless}}>−</button>
-        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Recuperar"}} 1 {{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} (atual: {{r.atual}}/{{r.max}})"{{#if (gte r.atual r.max)}} disabled data-motivo="Recurso no máximo — não dá para recuperar."{{/if}}>+</button>
+        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="-1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Gastar"}} 1 {{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} ({{localize "SHINOBI.Loc.AtualDoisPontos"}} {{r.atual}}/{{r.max}})"{{#unless r.atual}} disabled data-motivo="{{localize "SHINOBI.Loc.RecursoZeroMotivo"}}"{{/unless}}>−</button>
+        <button type="button" data-action="ajustarRecurso" data-recurso="{{r.id}}" data-delta="1" title="{{localize "SHINOBI.Hud.RecursoShiftDica"}}" aria-label="{{localize "SHINOBI.Recuperar"}} 1 {{#if r.chaveNome}}{{localize r.chaveNome}}{{else}}{{r.nome}}{{/if}} ({{localize "SHINOBI.Loc.AtualDoisPontos"}} {{r.atual}}/{{r.max}})"{{#if (gte r.atual r.max)}} disabled data-motivo="{{localize "SHINOBI.Loc.RecursoMaxMotivo"}}"{{/if}}>+</button>
       </span>
       {{/each}}
     </div>
     {{/if}}
     <div class="hud-atributos" role="group" aria-label="{{localize "SHINOBI.Atributos"}}">
-      {{#each rolagensAtributos as |a|}}<button type="button" class="hud-atributo-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" aria-controls="shinobi-hud-painel" aria-label="{{a.abrev}} {{a.valor}} — {{a.nome}}, resistência e perícias" title="{{a.nome}} — resistência e perícias">{{a.abrev}} {{a.valor}}</button>{{/each}}
+      {{#each rolagensAtributos as |a|}}<button type="button" class="hud-atributo-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" aria-controls="shinobi-hud-painel" aria-label="{{a.abrev}} {{a.valor}} — {{a.nome}}, {{localize "SHINOBI.Loc.ResistenciaPericias"}}" title="{{a.nome}} — {{localize "SHINOBI.Loc.ResistenciaPericias"}}">{{a.abrev}} {{a.valor}}</button>{{/each}}
     </div>
     <div class="hud-sociais" role="group" aria-label="{{localize "SHINOBI.Hud.AtributosSociais"}}">
-      {{#each rolagensSociaisAtributos as |a|}}<button type="button" class="hud-atributo-chip hud-social-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" aria-controls="shinobi-hud-painel" aria-label="{{a.nome}} {{a.valor}} — resistência e testes sociais" title="{{a.nome}} — resistência e testes sociais">{{a.nome}} {{a.valor}}</button>{{/each}}
+      {{#each rolagensSociaisAtributos as |a|}}<button type="button" class="hud-atributo-chip hud-social-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" aria-controls="shinobi-hud-painel" aria-label="{{a.nome}} {{a.valor}} — {{localize "SHINOBI.Loc.ResistenciaTestesSociais"}}" title="{{a.nome}} — {{localize "SHINOBI.Loc.ResistenciaTestesSociais"}}">{{a.nome}} {{a.valor}}</button>{{/each}}
     </div>
     <div class="hud-status-info">
       <span class="hud-chip-info hud-deslocamento" data-hud-tipo="passiva">{{localize "SHINOBI.Deslocamento"}} {{deslocamento}}m</span>
@@ -39,21 +39,21 @@
     {{#if condicoesAtivasLista.length}}
     <div class="hud-condicoes-jogador" role="group" aria-label="{{localize "SHINOBI.Hud.Condicoes"}}">
       {{#each condicoesAtivasLista as |c|}}
-      <span class="hud-condicao-mini" role="note" tabindex="0" title="{{c.nome}}{{#if c.turnosRestantes}} · {{c.turnosRestantes}} {{#if (eq c.turnosRestantes 1)}}turno restante{{else}}turnos restantes{{/if}}{{/if}} — {{c.efeito}}" aria-label="{{c.nome}}{{#if c.acumulos}} ×{{c.acumulos}}{{/if}}{{#if c.turnosRestantes}}, {{c.turnosRestantes}} {{#if (eq c.turnosRestantes 1)}}turno restante{{else}}turnos restantes{{/if}}{{/if}} — {{c.efeito}}"><img class="hud-condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true" width="30" height="30">{{#if c.acumulos}}<span class="hud-condicao-acumulos" aria-hidden="true">×{{c.acumulos}}</span>{{/if}}{{#if c.turnosRestantes}}<span class="hud-condicao-turnos" aria-hidden="true">{{c.turnosRestantes}}t</span>{{/if}}</span>
+      <span class="hud-condicao-mini" role="note" tabindex="0" title="{{c.nome}}{{#if c.turnosRestantes}} · {{c.turnosRestantes}} {{#if (eq c.turnosRestantes 1)}}{{localize "SHINOBI.Loc.TurnoRestante"}}{{else}}{{localize "SHINOBI.Hud.TurnosRestantes"}}{{/if}}{{/if}} — {{c.efeito}}" aria-label="{{c.nome}}{{#if c.acumulos}} ×{{c.acumulos}}{{/if}}{{#if c.turnosRestantes}}, {{c.turnosRestantes}} {{#if (eq c.turnosRestantes 1)}}{{localize "SHINOBI.Loc.TurnoRestante"}}{{else}}{{localize "SHINOBI.Hud.TurnosRestantes"}}{{/if}}{{/if}} — {{c.efeito}}"><img class="hud-condicao-icone" src="{{c.icone}}" alt="" aria-hidden="true" width="30" height="30">{{#if c.acumulos}}<span class="hud-condicao-acumulos" aria-hidden="true">×{{c.acumulos}}</span>{{/if}}{{#if c.turnosRestantes}}<span class="hud-condicao-turnos" aria-hidden="true">{{c.turnosRestantes}}t</span>{{/if}}</span>
       {{/each}}
       {{#if acumulosSangrando}}
       <span class="sangrando-controle">
-        <button type="button" data-action="ajustarSangrando" data-delta="-1" aria-label="{{localize "SHINOBI.Hud.SangrandoMenos"}} (atual: {{acumulosSangrando}})">−</button>
+        <button type="button" data-action="ajustarSangrando" data-delta="-1" aria-label="{{localize "SHINOBI.Hud.SangrandoMenos"}} ({{localize "SHINOBI.Loc.AtualDoisPontos"}} {{acumulosSangrando}})">−</button>
         <span>{{localize "SHINOBI.Hud.SangrandoAcumulos"}}: {{acumulosSangrando}}</span>
-        <button type="button" data-action="ajustarSangrando" data-delta="1" aria-label="{{localize "SHINOBI.Hud.SangrandoMais"}} (atual: {{acumulosSangrando}})">+</button>
+        <button type="button" data-action="ajustarSangrando" data-delta="1" aria-label="{{localize "SHINOBI.Hud.SangrandoMais"}} ({{localize "SHINOBI.Loc.AtualDoisPontos"}} {{acumulosSangrando}})">+</button>
         <button type="button" data-action="sofrerSangramento">{{localize "SHINOBI.Hud.SangrandoTick"}}</button>
-        <button type="button" data-action="estabilizarSangramento" aria-label="Estabilizar: Vigor Dif 18 (reação); Shift = Medicina Dif 16 (padrão) — 1 nível por teste" title="Estabilizar: Vigor Dif 18 (reação); Shift = Medicina Dif 16 (padrão) — 1 nível por teste">{{localize "SHINOBI.Hud.Estabilizar"}}</button>
+        <button type="button" data-action="estabilizarSangramento" aria-label="{{localize "SHINOBI.Loc.EstabilizarDica"}}" title="{{localize "SHINOBI.Loc.EstabilizarDica"}}">{{localize "SHINOBI.Hud.Estabilizar"}}</button>
       </span>
       {{/if}}
     </div>
     {{/if}}
     {{#if exaustoChakraZero}}<p class="aviso">{{localize "SHINOBI.ExaustoChakraZero"}}</p>{{/if}}
   {{else}}
-    <p>Selecione um token com um shinobi para exibir o HUD.</p>
+    <p>{{localize "SHINOBI.Loc.SelecioneTokenHud"}}</p>
   {{/if}}
 </section>

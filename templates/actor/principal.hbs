@@ -6,9 +6,9 @@
     {{!-- v2.40.5 — Três blocos distribuídos na largura da barra
       (auditoria: texto encostado à esquerda com mais de metade da
       barra vazia). --}}
-    <p class="linha-pontos pontos-criacao so-editar"><span>{{localize "SHINOBI.Atributos"}}: {{#if (eq resumoCriacao.pontosRestantes.atributos 1)}}resta{{else}}{{localize "SHINOBI.Criacao.Restam"}}{{/if}} {{resumoCriacao.pontosRestantes.atributos}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.atributos}}</span><span>{{localize "SHINOBI.Pericias"}}: {{#if (eq resumoCriacao.pontosRestantes.pericias 1)}}resta{{else}}{{localize "SHINOBI.Criacao.Restam"}}{{/if}} {{resumoCriacao.pontosRestantes.pericias}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.pericias}}</span><span>{{localize "SHINOBI.Sociais"}}: {{#if (eq resumoCriacao.pontosRestantes.sociais 1)}}resta{{else}}{{localize "SHINOBI.Criacao.Restam"}}{{/if}} {{resumoCriacao.pontosRestantes.sociais}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosSociaisTotais}}</span></p>
+    <p class="linha-pontos pontos-criacao so-editar"><span>{{localize "SHINOBI.Atributos"}}: {{#if (eq resumoCriacao.pontosRestantes.atributos 1)}}{{localize "SHINOBI.Loc.Resta"}}{{else}}{{localize "SHINOBI.Criacao.Restam"}}{{/if}} {{resumoCriacao.pontosRestantes.atributos}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.atributos}}</span><span>{{localize "SHINOBI.Pericias"}}: {{#if (eq resumoCriacao.pontosRestantes.pericias 1)}}{{localize "SHINOBI.Loc.Resta"}}{{else}}{{localize "SHINOBI.Criacao.Restam"}}{{/if}} {{resumoCriacao.pontosRestantes.pericias}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosTotais.pericias}}</span><span>{{localize "SHINOBI.Sociais"}}: {{#if (eq resumoCriacao.pontosRestantes.sociais 1)}}{{localize "SHINOBI.Loc.Resta"}}{{else}}{{localize "SHINOBI.Criacao.Restam"}}{{/if}} {{resumoCriacao.pontosRestantes.sociais}} {{localize "SHINOBI.Criacao.De"}} {{resumoCriacao.pontosSociaisTotais}}</span></p>
     {{/if}}
-    {{#if eInvocacao}}<p class="linha-pontos">{{localize "SHINOBI.InvocacaoSemPontosPericia"}}{{#if invocacaoSemPontos}} NC &lt; 4: sem pontos nem aptidões.{{/if}}</p>{{/if}}
+    {{#if eInvocacao}}<p class="linha-pontos">{{localize "SHINOBI.InvocacaoSemPontosPericia"}}{{#if invocacaoSemPontos}} NC &lt; 4: {{localize "SHINOBI.Loc.SemPontosNemAptidoes"}}{{/if}}</p>{{/if}}
     {{!-- v3.17.0 — PdM simplificado/capanga: ajustes que constam (LB p. 280–281), só exibição. --}}
     {{#if apresentacaoPdM}}{{#if (ne apresentacaoPdM.modo "completo")}}
     <div class="pdm-ajustes" role="note"><strong>PdM {{apresentacaoPdM.modo}}{{#if apresentacaoPdM.estilo}} — {{apresentacaoPdM.estilo}}{{/if}}</strong>
@@ -17,10 +17,10 @@
     {{!-- v3.17.0 — conferência de criação somente leitura (Editar) + picker filtrado. --}}
     {{#if conferenciaCriacao}}
     <details class="conferencia-criacao so-editar">
-      <summary>Conferência de criação (somente leitura)</summary>
-      <p>Aptidões gratuitas: {{resumoCriacao.aptidoesGratuitas.usadas}}/3 · Ryos {{resumoCriacao.ryosAtuais}} (iniciais {{resumoCriacao.ryosIniciais}}) · Atributo mínimo {{resumoCriacao.atributoMinimo}} (criação e evolução, sem custo de PP)</p>
-      <ul>{{#each conferenciaCriacao.checklist as |c|}}<li><span aria-hidden="true">{{#if c.ok}}✓{{else}}•{{/if}}</span><span class="sr-only">{{#if c.ok}}cumprido: {{else}}pendente: {{/if}}</span> {{c.texto}}{{#if c.nota}} — {{c.nota}}{{/if}}</li>{{/each}}</ul>
-      <button type="button" data-action="pickerCompendio">Compêndio filtrado (livro/categoria/clã/NC)</button>
+      <summary>{{localize "SHINOBI.Loc.ConferenciaCriacao"}}</summary>
+      <p>{{localize "SHINOBI.Loc.AptidoesGratuitasDoisPontos"}} {{resumoCriacao.aptidoesGratuitas.usadas}}/3 · Ryos {{resumoCriacao.ryosAtuais}} ({{localize "SHINOBI.Loc.Iniciais"}} {{resumoCriacao.ryosIniciais}}) · {{localize "SHINOBI.Loc.AtributoMinimo"}} {{resumoCriacao.atributoMinimo}} {{localize "SHINOBI.Loc.CriacaoEvolucaoSemPP"}}</p>
+      <ul>{{#each conferenciaCriacao.checklist as |c|}}<li><span aria-hidden="true">{{#if c.ok}}✓{{else}}•{{/if}}</span><span class="sr-only">{{#if c.ok}}{{localize "SHINOBI.Loc.Cumprido"}} {{else}}{{localize "SHINOBI.Loc.Pendente"}} {{/if}}</span> {{c.texto}}{{#if c.nota}} — {{c.nota}}{{/if}}</li>{{/each}}</ul>
+      <button type="button" data-action="pickerCompendio">{{localize "SHINOBI.Loc.CompendioFiltrado"}}</button>
     </details>
     {{/if}}
     {{#if eMarionete}}<p class="linha-pontos">{{localize "SHINOBI.MarioneteSemPontos"}}</p>{{/if}}
@@ -42,10 +42,10 @@
           <tbody>
             {{#each atributos as |atrib|}}
             <tr>
-              <th scope="row"><button type="button" class="botao-rolar" data-action="rollAtributo" data-atributo="{{atrib.id}}" aria-label="Rolar {{atrib.nome}}{{#if atrib.resistenciaMaior}} (Resistência Maior){{/if}}"{{#if atrib.resistenciaMaior}} data-tooltip="{{atrib.resistenciaMaiorTooltip}}"{{/if}}>{{atrib.nome}} ({{atrib.abrev}}){{#if atrib.resistenciaMaior}} <span class="marca-aptidao" aria-hidden="true">RM</span>{{/if}}</button></th>
-              <td><input name="system.atributos.{{atrib.id}}.valor" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{atrib.valor}}" aria-label="Valor de {{atrib.nome}}" /></td>
+              <th scope="row"><button type="button" class="botao-rolar" data-action="rollAtributo" data-atributo="{{atrib.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{atrib.nome}}{{#if atrib.resistenciaMaior}} {{localize "SHINOBI.Loc.ResistenciaMaiorParenteses"}}{{/if}}"{{#if atrib.resistenciaMaior}} data-tooltip="{{atrib.resistenciaMaiorTooltip}}"{{/if}}>{{atrib.nome}} ({{atrib.abrev}}){{#if atrib.resistenciaMaior}} <span class="marca-aptidao" aria-hidden="true">RM</span>{{/if}}</button></th>
+              <td><input name="system.atributos.{{atrib.id}}.valor" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{atrib.valor}}" aria-label="{{localize "SHINOBI.Loc.ValorDe"}} {{atrib.nome}}" /></td>
               <td class="atributo-precisao"><strong>{{atrib.precisao}}</strong></td>
-              <td><input name="system.atributos.{{atrib.id}}.outro" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="-9" max="9" step="1" value="{{atrib.outro}}" aria-label="Outro de {{atrib.nome}}" /></td>
+              <td><input name="system.atributos.{{atrib.id}}.outro" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="-9" max="9" step="1" value="{{atrib.outro}}" aria-label="{{localize "SHINOBI.Loc.OutroDe"}} {{atrib.nome}}" /></td>
               <td class="atributo-limite"><strong>{{atrib.limite}}</strong></td>
             </tr>
             {{/each}}
@@ -56,13 +56,13 @@
         <ul class="habilidade-list">
           {{#each habilidades as |hab|}}
           <li class="habilidade">
-            <button type="button" class="botao-rolar" data-action="rollHabilidade" data-habilidade="{{hab.id}}" aria-label="Rolar {{hab.nome}}">{{hab.nome}} ({{hab.abrev}})</button>
-            <span class="pericia-total" title="Total de {{hab.nome}}"><span class="sr-only">Total de {{hab.nome}}: </span><strong>{{hab.valor}}</strong></span>
+            <button type="button" class="botao-rolar" data-action="rollHabilidade" data-habilidade="{{hab.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{hab.nome}}">{{hab.nome}} ({{hab.abrev}})</button>
+            <span class="pericia-total" title="{{localize "SHINOBI.Loc.TotalDe"}} {{hab.nome}}"><span class="sr-only">{{localize "SHINOBI.Loc.TotalDe"}} {{hab.nome}}: </span><strong>{{hab.valor}}</strong></span>
             <label class="mini"><span class="mini-rotulo">{{localize "SHINOBI.Base"}}</span>
-              <input name="system.habilidades.{{hab.id}}.base" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="1" max="5" step="1" value="{{hab.base}}" aria-label="Base de {{hab.nome}}" />
+              <input name="system.habilidades.{{hab.id}}.base" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="1" max="5" step="1" value="{{hab.base}}" aria-label="{{localize "SHINOBI.Loc.BaseDe"}} {{hab.nome}}" />
             </label>
             <label class="mini"><span class="mini-rotulo">{{localize "SHINOBI.Outros"}}</span>
-              <input name="system.habilidades.{{hab.id}}.outro" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="-9" max="9" step="1" value="{{hab.outro}}" aria-label="Outros de {{hab.nome}}" />
+              <input name="system.habilidades.{{hab.id}}.outro" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="-9" max="9" step="1" value="{{hab.outro}}" aria-label="{{localize "SHINOBI.Loc.OutrosDe"}} {{hab.nome}}" />
             </label>
           </li>
           {{/each}}
@@ -79,15 +79,15 @@
         <ul class="pericia-list">
           {{#each periciasA as |per|}}
           <li class="pericia">
-            <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}{{#if per.treinada}} (perícia treinada{{#if per.treinadaDupla}}, treinada duas vezes{{/if}}){{/if}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
-            <span class="pericia-total" data-tooltip="{{per.totalTooltip}}" tabindex="0" role="note"><span class="sr-only">Total de {{per.nome}}: </span><strong>{{per.valor}}</strong>{{#if per.peritoBonus}}<span class="marca-aptidao" aria-hidden="true">+{{per.peritoBonus}}</span><span class="sr-only"> (inclui +{{per.peritoBonus}} de Perito)</span>{{/if}}</span>
+            <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{per.nome}}{{#if per.treinada}} {{localize "SHINOBI.Loc.PericiaTreinadaParenteses"}}{{#if per.treinadaDupla}}{{localize "SHINOBI.Loc.TreinadaDuasVezes"}}{{/if}}){{/if}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
+            <span class="pericia-total" data-tooltip="{{per.totalTooltip}}" tabindex="0" role="note"><span class="sr-only">{{localize "SHINOBI.Loc.TotalDe"}} {{per.nome}}: </span><strong>{{per.valor}}</strong>{{#if per.peritoBonus}}<span class="marca-aptidao" aria-hidden="true">+{{per.peritoBonus}}</span><span class="sr-only"> {{localize "SHINOBI.Loc.IncluiPeritoAntes"}}{{per.peritoBonus}} {{localize "SHINOBI.Loc.DePeritoDepois"}}</span>{{/if}}</span>
             {{#unless ../eInvocacao}}
             <label class="mini"><span class="mini-rotulo">{{localize "SHINOBI.Pts"}}</span>
-              <input name="system.pericias.{{per.id}}.pontos" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{per.pontos}}" aria-label="Pts — Pontos de {{per.nome}}" />
+              <input name="system.pericias.{{per.id}}.pontos" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{per.pontos}}" aria-label="{{localize "SHINOBI.Loc.PtsPontosDe"}} {{per.nome}}" />
             </label>
             {{/unless}}
             <label class="mini"><span class="mini-rotulo">{{localize "SHINOBI.Outros"}}</span>
-              <input name="system.pericias.{{per.id}}.outro" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="-9" max="9" step="1" value="{{per.outro}}" aria-label="Outros de {{per.nome}}" />
+              <input name="system.pericias.{{per.id}}.outro" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="-9" max="9" step="1" value="{{per.outro}}" aria-label="{{localize "SHINOBI.Loc.OutrosDe"}} {{per.nome}}" />
             </label>
           </li>
           {{/each}}
@@ -123,19 +123,19 @@
       </div>
 
       <div class="principal-coluna">
-        <h2>{{localize "SHINOBI.Pericias"}}<span class="sr-only"> (continuação)</span></h2>
+        <h2>{{localize "SHINOBI.Pericias"}}<span class="sr-only"> {{localize "SHINOBI.Loc.ContinuacaoParenteses"}}</span></h2>
         <ul class="pericia-list">
           {{#each periciasB as |per|}}
           <li class="pericia">
-            <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="Rolar {{per.nome}}{{#if per.treinada}} (perícia treinada{{#if per.treinadaDupla}}, treinada duas vezes{{/if}}){{/if}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
-            <span class="pericia-total" data-tooltip="{{per.totalTooltip}}" tabindex="0" role="note"><span class="sr-only">Total de {{per.nome}}: </span><strong>{{per.valor}}</strong>{{#if per.peritoBonus}}<span class="marca-aptidao" aria-hidden="true">+{{per.peritoBonus}}</span><span class="sr-only"> (inclui +{{per.peritoBonus}} de Perito)</span>{{/if}}</span>
+            <button type="button" class="botao-rolar" data-action="rollPericia" data-pericia="{{per.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{per.nome}}{{#if per.treinada}} {{localize "SHINOBI.Loc.PericiaTreinadaParenteses"}}{{#if per.treinadaDupla}}{{localize "SHINOBI.Loc.TreinadaDuasVezes"}}{{/if}}){{/if}}">{{per.nome}}{{#if per.treinada}} [x]{{/if}}{{#if per.treinadaDupla}}[x]{{/if}}</button>
+            <span class="pericia-total" data-tooltip="{{per.totalTooltip}}" tabindex="0" role="note"><span class="sr-only">{{localize "SHINOBI.Loc.TotalDe"}} {{per.nome}}: </span><strong>{{per.valor}}</strong>{{#if per.peritoBonus}}<span class="marca-aptidao" aria-hidden="true">+{{per.peritoBonus}}</span><span class="sr-only"> {{localize "SHINOBI.Loc.IncluiPeritoAntes"}}{{per.peritoBonus}} {{localize "SHINOBI.Loc.DePeritoDepois"}}</span>{{/if}}</span>
             {{#unless ../eInvocacao}}
             <label class="mini"><span class="mini-rotulo">{{localize "SHINOBI.Pts"}}</span>
-              <input name="system.pericias.{{per.id}}.pontos" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{per.pontos}}" aria-label="Pts — Pontos de {{per.nome}}" />
+              <input name="system.pericias.{{per.id}}.pontos" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="0" max="99" step="1" value="{{per.pontos}}" aria-label="{{localize "SHINOBI.Loc.PtsPontosDe"}} {{per.nome}}" />
             </label>
             {{/unless}}
             <label class="mini"><span class="mini-rotulo">{{localize "SHINOBI.Outros"}}</span>
-              <input name="system.pericias.{{per.id}}.outro" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="-9" max="9" step="1" value="{{per.outro}}" aria-label="Outros de {{per.nome}}" />
+              <input name="system.pericias.{{per.id}}.outro" {{#if @root.modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="-9" max="9" step="1" value="{{per.outro}}" aria-label="{{localize "SHINOBI.Loc.OutrosDe"}} {{per.nome}}" />
             </label>
           </li>
           {{/each}}
@@ -147,7 +147,7 @@
         <ul class="social-list">
           {{#each acoesSociaisYinYang as |a|}}
           <li class="social">
-            <button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="Rolar {{a.nome}}">{{a.nome}}</button>
+            <button type="button" data-action="rollSocial" data-social="{{a.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{a.nome}}">{{a.nome}}</button>
             <span class="valor">{{a.valor}}</span>
             
           </li>
@@ -158,7 +158,7 @@
         <ul class="social-list">
           {{#each testesSociais as |t|}}
           <li class="social">
-            <button type="button" data-action="rollSocial" data-social="{{t.id}}" aria-label="Rolar {{t.nome}}">{{t.nome}}</button>
+            <button type="button" data-action="rollSocial" data-social="{{t.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{t.nome}}">{{t.nome}}</button>
             <span class="valor">{{t.valor}}</span>
             <span class="ficha-estado">{{t.formula}}</span>
           </li>

@@ -6,9 +6,9 @@
 <section class="hud-modos" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
   <h2>{{localize "SHINOBI.Hud.Modos"}}</h2>
   <div class="hud-subabas hud-subabas-modos" role="tablist" aria-label="{{localize "SHINOBI.Hud.Modos"}}">
-    <button type="button" role="tab" id="shinobi-hud-subaba-modos-manobra" data-action="subAbaModos" data-subaba-modos="manobra" title="Manobra" aria-label="Manobra" aria-selected="{{#if (eq subAbaModos "manobra")}}true{{else}}false{{/if}}">Manobra</button>
-    <button type="button" role="tab" id="shinobi-hud-subaba-modos-poder" data-action="subAbaModos" data-subaba-modos="poder" title="{{#if modosPoder.length}}Poder{{else}}Sem modos de Poder neste personagem{{/if}}" aria-label="{{#if modosPoder.length}}Poder{{else}}Poder — sem modos de Poder neste personagem{{/if}}" aria-selected="{{#if (eq subAbaModos "poder")}}true{{else}}false{{/if}}" {{#unless modosPoder.length}}aria-disabled="true" data-motivo="Sem modos de Poder neste personagem"{{/unless}}>Poder</button>
-    <button type="button" role="tab" id="shinobi-hud-subaba-modos-aptidao" data-action="subAbaModos" data-subaba-modos="aptidao" title="{{#if modosAptidao.length}}Aptidão{{else}}Sem modos de Aptidão neste personagem{{/if}}" aria-label="{{#if modosAptidao.length}}Aptidão{{else}}Aptidão — sem modos de Aptidão neste personagem{{/if}}" aria-selected="{{#if (eq subAbaModos "aptidao")}}true{{else}}false{{/if}}" {{#unless modosAptidao.length}}aria-disabled="true" data-motivo="Sem modos de Aptidão neste personagem"{{/unless}}>Aptidão</button>
+    <button type="button" role="tab" id="shinobi-hud-subaba-modos-manobra" data-action="subAbaModos" data-subaba-modos="manobra" title="{{localize "SHINOBI.Loc.Manobra"}}" aria-label="{{localize "SHINOBI.Loc.Manobra"}}" aria-selected="{{#if (eq subAbaModos "manobra")}}true{{else}}false{{/if}}">{{localize "SHINOBI.Loc.Manobra"}}</button>
+    <button type="button" role="tab" id="shinobi-hud-subaba-modos-poder" data-action="subAbaModos" data-subaba-modos="poder" title="{{#if modosPoder.length}}{{localize "SHINOBI.Loc.Poder"}}{{else}}{{localize "SHINOBI.Loc.SemModosPoder"}}{{/if}}" aria-label="{{#if modosPoder.length}}{{localize "SHINOBI.Loc.Poder"}}{{else}}{{localize "SHINOBI.Loc.Poder"}} — {{localize "SHINOBI.Loc.SemModosPoderMinusculo"}}{{/if}}" aria-selected="{{#if (eq subAbaModos "poder")}}true{{else}}false{{/if}}" {{#unless modosPoder.length}}aria-disabled="true" data-motivo="{{localize "SHINOBI.Loc.SemModosPoder"}}"{{/unless}}>{{localize "SHINOBI.Loc.Poder"}}</button>
+    <button type="button" role="tab" id="shinobi-hud-subaba-modos-aptidao" data-action="subAbaModos" data-subaba-modos="aptidao" title="{{#if modosAptidao.length}}{{localize "SHINOBI.Loc.Aptidao"}}{{else}}{{localize "SHINOBI.Loc.SemModosAptidao"}}{{/if}}" aria-label="{{#if modosAptidao.length}}{{localize "SHINOBI.Loc.Aptidao"}}{{else}}{{localize "SHINOBI.Loc.Aptidao"}} — {{localize "SHINOBI.Loc.SemModosAptidaoMinusculo"}}{{/if}}" aria-selected="{{#if (eq subAbaModos "aptidao")}}true{{else}}false{{/if}}" {{#unless modosAptidao.length}}aria-disabled="true" data-motivo="{{localize "SHINOBI.Loc.SemModosAptidao"}}"{{/unless}}>{{localize "SHINOBI.Loc.Aptidao"}}</button>
   </div>
   <div data-grupo-modos="manobra"{{#unless (eq subAbaModos "manobra")}} hidden{{/unless}}>
   <div class="hud-basicas hud-modos-combate">
@@ -19,10 +19,10 @@
   </div>
   {{#each modosManobra as |m|}}
   <div class="item hud-modo-linha">
-    {{!-- Onda 99 — sem papel de imagem focável; ativo/benefícios em sr-only (✓ decorativo). --}}<span class="item-nome" tabindex="0" role="note" title="{{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}">{{m.nome}}{{#if m.ativo}} <span aria-hidden="true">✓</span><span class="sr-only"> (ativo)</span>{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}<span class="sr-only">: {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}</span></span>
-    {{#if (eq m.id "ataqueMultiplo")}}<select data-modo-golpes aria-label="Golpes"><option value="2">2 golpes</option><option value="3"{{#if (eq m.estado.golpes 3)}} selected{{/if}}>3 golpes</option></select>{{/if}}
-    {{#if m.mostraGolpeMultiplo}}<select data-modo-golpe aria-label="Golpe do Ataque Múltiplo em que {{m.nome}} vale"><option value="1"{{#if (eq m.golpeMultiplo 1)}} selected{{/if}}>1º golpe</option><option value="2"{{#if (eq m.golpeMultiplo 2)}} selected{{/if}}>2º golpe</option>{{#if (eq m.golpesMultiplo 3)}}<option value="3"{{#if (eq m.golpeMultiplo 3)}} selected{{/if}}>3º golpe</option>{{/if}}</select>{{/if}}
-    <button type="button" data-hud-tipo="modo" data-action="modo" data-hud-grupo="manobra" data-modo="{{m.id}}" data-acao="{{#if m.ativo}}desativar{{else}}ativar{{/if}}" aria-pressed="{{m.ativo}}" aria-label="{{#if m.ativo}}{{localize "SHINOBI.Hud.DesativarModo"}}{{else}}{{localize "SHINOBI.Hud.AtivarModo"}}{{/if}} {{m.nome}}">{{#if m.ativo}}{{localize "SHINOBI.Hud.DesativarModo"}}{{else}}{{localize "SHINOBI.Hud.AtivarModo"}}{{/if}}</button>
+    {{!-- Onda 99 — sem papel de imagem focável; ativo/benefícios em sr-only (✓ decorativo). --}}<span class="item-nome" tabindex="0" role="note" title="{{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}">{{m.nome}}{{#if m.ativo}} <span aria-hidden="true">✓</span><span class="sr-only"> {{localize "SHINOBI.Loc.AtivoParenteses"}}</span>{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}<span class="sr-only">: {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}</span></span>
+    {{#if (eq m.id "ataqueMultiplo")}}<select data-modo-golpes aria-label="{{localize "SHINOBI.Loc.Golpes"}}"><option value="2">2 {{localize "SHINOBI.Loc.GolpesMinusculo"}}</option><option value="3"{{#if (eq m.estado.golpes 3)}} selected{{/if}}>3 {{localize "SHINOBI.Loc.GolpesMinusculo"}}</option></select>{{/if}}
+    {{#if m.mostraGolpeMultiplo}}<select data-modo-golpe aria-label="{{localize "SHINOBI.Loc.GolpeAtaqueMultiploAntes"}} {{m.nome}} {{localize "SHINOBI.Loc.Vale"}}"><option value="1"{{#if (eq m.golpeMultiplo 1)}} selected{{/if}}>{{localize "SHINOBI.Loc.Golpe1"}}</option><option value="2"{{#if (eq m.golpeMultiplo 2)}} selected{{/if}}>{{localize "SHINOBI.Loc.Golpe2"}}</option>{{#if (eq m.golpesMultiplo 3)}}<option value="3"{{#if (eq m.golpeMultiplo 3)}} selected{{/if}}>{{localize "SHINOBI.Loc.Golpe3"}}</option>{{/if}}</select>{{/if}}
+    <button type="button" data-hud-tipo="modo" data-action="modo" data-hud-grupo="manobra" data-modo="{{m.id}}" data-acao="{{#if m.ativo}}desativar{{else}}ativar{{/if}}" aria-pressed="{{m.ativo}}"{{#if m.motivoModoManobra}} title="{{m.motivoModoManobra}}" data-motivo="{{m.motivoModoManobra}}"{{/if}}{{#if m.bloqueadoModoManobra}} disabled{{/if}} aria-label="{{#if m.ativo}}{{localize "SHINOBI.Hud.DesativarModo"}}{{else}}{{localize "SHINOBI.Hud.AtivarModo"}}{{/if}} {{m.nome}}{{#if m.motivoModoManobra}} — {{m.motivoModoManobra}}{{/if}}">{{#if m.ativo}}{{localize "SHINOBI.Hud.DesativarModo"}}{{else}}{{localize "SHINOBI.Hud.AtivarModo"}}{{/if}}</button>
   </div>
   {{/each}}
   </div>
@@ -30,7 +30,7 @@
   <div data-grupo-modos="{{grupo.id}}"{{#unless (eq grupo.id ../subAbaModos)}} hidden{{/unless}}>
   {{#each grupo.modos as |m|}}
   <div class="item hud-modo-linha">
-    <span class="item-nome" tabindex="0" role="note" title="{{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}} · {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}">{{m.nome}}{{#if m.ativo}} <span aria-hidden="true">✓</span><span class="sr-only"> (ativo)</span>{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}<span class="sr-only">: {{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}} · {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}</span></span>
+    <span class="item-nome" tabindex="0" role="note" title="{{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}} · {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}">{{m.nome}}{{#if m.ativo}} <span aria-hidden="true">✓</span><span class="sr-only"> {{localize "SHINOBI.Loc.AtivoParenteses"}}</span>{{/if}}{{#if m.custo}} <span class="hud-custo">{{m.custo}}</span>{{/if}}<span class="sr-only">: {{m.ativacao}} · {{localize "SHINOBI.Hud.Custo"}}: {{m.custo}} · {{localize "SHINOBI.Hud.Duracao"}}: {{m.duracao}} · {{#each m.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}{{#if m.estagios}} {{m.estagios}}{{/if}}</span></span>
     {{!-- v2.28.0 — o botão Ativar/Desativar ficava no fim do bloco, depois dos benefícios; agora fica na linha do nome, como o Rolar dos poderes. O Jinchuuriki não tem botão (o modo é ativado na parte dele). --}}
     {{#if (eq m.id "jinchuuriki")}}<button type="button" data-hud-tipo="modo" data-action="abrirJinchuuriki">{{localize "SHINOBI.Hud.JinchuurikiTecnicas"}}</button>{{/if}}
     {{#unless (eq m.id "jinchuuriki")}}
@@ -54,14 +54,14 @@
   <div class="item">
     <label>{{localize "SHINOBI.Hud.Portao"}}
       <select data-modo-nivel>
-        <option value="1">1 — Kaimon</option>
-        <option value="2">2 — Kyūmon</option>
-        <option value="3">3 — Seimon</option>
-        <option value="4">4 — Shōmon</option>
-        <option value="5">5 — Tomon</option>
-        <option value="6">6 — Keimon</option>
-        <option value="7">7 — Kyōmon</option>
-        <option value="8">8 — Shimon</option>
+        <option value="1">{{localize "SHINOBI.Loc.Portao1Kaimon"}}</option>
+        <option value="2">{{localize "SHINOBI.Loc.Portao2Kyumon"}}</option>
+        <option value="3">{{localize "SHINOBI.Loc.Portao3Seimon"}}</option>
+        <option value="4">{{localize "SHINOBI.Loc.Portao4Shomon"}}</option>
+        <option value="5">{{localize "SHINOBI.Loc.Portao5Tomon"}}</option>
+        <option value="6">{{localize "SHINOBI.Loc.Portao6Keimon"}}</option>
+        <option value="7">{{localize "SHINOBI.Loc.Portao7Kyomon"}}</option>
+        <option value="8">{{localize "SHINOBI.Loc.Portao8Shimon"}}</option>
       </select>
     </label>
     <span class="hud-estado">{{localize "SHINOBI.Hud.HachimonNivel"}}: {{m.nivelPoder}}</span>
@@ -82,12 +82,12 @@
   {{/if}}
   {{#if (eq m.id "juuinka")}}
   <div class="item">
-    <label>Bônus Ichi 1 <select data-juuinka-bonus="1" aria-label="Bônus Juuinka Ichi 1">{{#each m.juuinkaBonus1 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>
-    <label>Bônus Ichi 2 <select data-juuinka-bonus="2" aria-label="Bônus Juuinka Ichi 2">{{#each m.juuinkaBonus2 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>
-    {{#if m.temNi}}<label>Ni 1 <select data-juuinka-ni="1" aria-label="Benefício Juuinka Ni 1">{{#each m.juuinkaNi1 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>
-    <label>Ni 2 <select data-juuinka-ni="2" aria-label="Benefício Juuinka Ni 2">{{#each m.juuinkaNi2 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>{{/if}}
-    <button type="button" data-hud-tipo="modo" data-action="juuinkaBonus">Guardar bônus Juuinka</button>
-    {{#if m.juuinkaBonusGuardado}}<span class="hud-estado">Bônus guardados</span>{{/if}}
+    <label>{{localize "SHINOBI.Loc.BonusIchi1"}} <select data-juuinka-bonus="1" aria-label="{{localize "SHINOBI.Loc.BonusJuuinkaIchi1"}}">{{#each m.juuinkaBonus1 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>
+    <label>{{localize "SHINOBI.Loc.BonusIchi2"}} <select data-juuinka-bonus="2" aria-label="{{localize "SHINOBI.Loc.BonusJuuinkaIchi2"}}">{{#each m.juuinkaBonus2 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>
+    {{#if m.temNi}}<label>Ni 1 <select data-juuinka-ni="1" aria-label="{{localize "SHINOBI.Loc.BeneficioJuuinkaNi1"}}">{{#each m.juuinkaNi1 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>
+    <label>Ni 2 <select data-juuinka-ni="2" aria-label="{{localize "SHINOBI.Loc.BeneficioJuuinkaNi2"}}">{{#each m.juuinkaNi2 as |b|}}<option value="{{b.id}}"{{#if b.selecionado}} selected{{/if}}>{{b.nome}}</option>{{/each}}</select></label>{{/if}}
+    <button type="button" data-hud-tipo="modo" data-action="juuinkaBonus">{{localize "SHINOBI.Loc.GuardarBonusJuuinka"}}</button>
+    {{#if m.juuinkaBonusGuardado}}<span class="hud-estado">{{localize "SHINOBI.Loc.BonusGuardados"}}</span>{{/if}}
   </div>
   {{#if m.ativo}}
   <p class="hud-estado">{{localize "SHINOBI.Hud.JuuinkaEstagio"}}: {{m.estagio}}</p>
@@ -129,13 +129,14 @@
   {{#if (eq m.id "modoChou")}}
   {{#unless m.ativo}}
   <div class="item">
-    <label>Nível do Modo Chou
+    <label>{{localize "SHINOBI.Hud.NivelModoChou"}}
       <select data-modo-chou aria-label="{{localize "SHINOBI.Hud.NivelModoChou"}}">
-        <option value="verde">Verde (3 Vitalidade)</option>
-        <option value="amarelo">Amarelo (5 Vitalidade)</option>
-        <option value="vermelho">Vermelho (7 Vitalidade)</option>
+        <option value="verde">{{localize "SHINOBI.Loc.VerdeVitalidade"}}</option>
+        <option value="amarelo">{{localize "SHINOBI.Loc.AmareloVitalidade"}}</option>
+        <option value="vermelho">{{localize "SHINOBI.Loc.VermelhoVitalidade"}}</option>
       </select>
     </label>
+    <label><input type="checkbox" data-modo-chou-pilula> {{localize "SHINOBI.ViaPilula"}}</label>
   </div>
   {{/unless}}
   {{/if}}
