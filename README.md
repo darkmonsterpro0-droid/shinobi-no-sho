@@ -1,3 +1,40 @@
+## v3.77.355 — HUD: perícias de todos os atributos (local, não publicado)
+
+- Ricardo: acontecia em todos os atributos. Carta Personagem
+  expande ao abrir atributo/social (cresce p/ cima, abas fixas;
+  teto 440px/janela) e volta a 238px ao fechar; rolar a carta
+  vira só reserva de janela baixa.
+- Só a habilidade relacionada aparece (CC/FOR, CD/DES, ESQ/AGI,
+  LM/PER); VIG/ESP abrem a rolagem do atributo (sem perícia no
+  livro). Yin/Yang: testes sociais casam com o chip (yinOuYang
+  nos dois).
+- Teste antes: `test-v377355-hud-pericias-todos-atributos.mjs`
+  11/19 → 19/19. Sem teste ao vivo; sem publicar.
+
+## v3.77.354 — HUD: perícias do atributo abrem visíveis (local, não publicado)
+
+- Clicar num atributo da carta Personagem rola o corpo da
+  carta (238px fixos) até ROLAGENS: antes o conteúdo abria
+  abaixo da dobra e só o título aparecia cortado.
+- Chip do atributo mostra o valor base, igual à ficha
+  Principal; a precisão do teste continua no botão de
+  rolagem (valores divergentes chip × ficha).
+- Teste antes: `test-v377354-hud-pericias-atributo.mjs`
+  1/4 → 4/4. Sem teste ao vivo; sem publicar.
+
+## v3.77.353 — dano não letal em Modos (local, não publicado)
+
+- "Converter dano letal/não-letal (−3)" sai da caixa em Ataques e
+  vira modo persistente em Modos › Manobra (LB p. 259–260),
+  valendo para CC, CD e Investida até desligar.
+- Exceção sem penalidade preservada: Punho de Ferro no desarmado
+  básico escolhe letal/não-letal livre (LB p. 58–60); demais
+  conversões seguem −3. Ataque Múltiplo não inverte de novo.
+- Mão Inábil retirada do HUD por ora (implementar depois);
+  executor dormente mantido.
+- Teste antes: `test-v377353-dano-nao-letal-modos.mjs` 2/9 → 9/9.
+  Sem teste ao vivo; sem publicar.
+
 ## v3.77.352 — Automações faltantes: executor/consequência (local, não publicado)
 
 - LB/Guia: Tiro Longo comum, Capanga, concentração, Lutar às Cegas Nv2, Kuchiyose lista, Ninpou novos estado, armadilhas/Ryousei, controles restritos, armas texto, botões Oukashou/venenos/Kongounyoi, planos órfãos.
