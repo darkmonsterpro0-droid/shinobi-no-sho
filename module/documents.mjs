@@ -1450,7 +1450,7 @@ export class ShinobiActor extends Actor {
     // vira vítima (fluxo já caía aqui com o objeto inválido).
     const defensorSeguro = defensor && typeof defensor === "object"
       && typeof defensor._condicaoAtiva === "function" ? defensor : null;
-    if (!(_golpeMultiplo && typeof _golpeMultiplo === "object")) { const m = await this._executarMultiplo(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao, tipoDano, notaConfronto, ajusteGrau, motivoAjusteGrau, nota, camuflagem, desarmado, ehManobraEspecial, tamanhoAtacanteId, armaNome, armaId, distancia, acaoCompleta, danoFixo, letal, vitimaId, vitimaUuid, defensor: defensorSeguro, alvos, manobraEspecialId, investida, converterLetalidade, formaDesarmadaId, maoInabil, improvisada, tamanhoArma }, (o) => this.rollAtaque(habilidadeId, o)); if (m) return m; }
+    if (!(_golpeMultiplo && typeof _golpeMultiplo === "object")) { const m = await this._executarMultiplo(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao, tipoDano, notaConfronto, ajusteGrau, motivoAjusteGrau, nota, camuflagem, desarmado, ehManobraEspecial, tamanhoAtacanteId, armaNome, armaId, distancia, acaoCompleta, danoFixo, letal: letalNatural, vitimaId, vitimaUuid, defensor: defensorSeguro, alvos, manobraEspecialId, investida, converterLetalidade, formaDesarmadaId, maoInabil, improvisada, tamanhoArma }, (o) => this.rollAtaque(habilidadeId, o)); if (m) return m; }
     // v2.29.0 — O ataque é preparado (sem gravar), os modos são
     // consumidos, o teste é rolado e o dano é calculado — os mesmos
     // passos que o fluxo ataque-vs-defesa usa (ver
