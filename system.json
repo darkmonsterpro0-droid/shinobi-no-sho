@@ -47,7 +47,7 @@
       }
     }
   },
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.352/shinobi-no-sho-v3.77.352.zip",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.355/shinobi-no-sho-v3.77.355.zip",
   "esmodules": [
     "module/main.mjs"
   ],
@@ -133,5 +133,5 @@
   ],
   "title": "Shinobi no Sho",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "3.77.352"
+  "version": "3.77.355"
 }

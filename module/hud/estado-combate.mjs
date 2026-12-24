@@ -28,7 +28,7 @@ export function estadoCombatePadrao() {
     hachimonUsosNaCena: 0, hachimonFechadoEm: null,
     recargasRapidas: 0, utilitaristaUsado: false,
     ataqueOportunoUsado: false, fintarUsada: false,
-    modoInvestida: null, penalidadeInvestida: false,
+    modoInvestida: null, penalidadeInvestida: false, danoNaoLetal: false,
     alvosLocalizados: [], concentracaoEremita: false,
     // Onda 78 — chave do turno em que a concentração começou; ela só
     // completa em chave POSTERIOR (início do próximo turno do ator).
@@ -129,7 +129,7 @@ function normalizarEstadoCombateInterno(bruto) {
   e.round = intOk(e.round);
   for (const chave of ["kawarimiUsado", "utilitaristaUsado",
     "ataqueOportunoUsado", "fintarUsada", "penalidadeInvestida",
-    "concentracaoEremita"]) e[chave] = e[chave] === true;
+    "concentracaoEremita", "danoNaoLetal"]) e[chave] = e[chave] === true;
   e.hachimonUsosNaCena = intOk(e.hachimonUsosNaCena, 999) ?? 0;
   e.zuiQuanEsperaTurnos = Math.min(2, intOk(e.zuiQuanEsperaTurnos, 2) ?? 0);
   e.recargasRapidas = intOk(e.recargasRapidas, 999) ?? 0;

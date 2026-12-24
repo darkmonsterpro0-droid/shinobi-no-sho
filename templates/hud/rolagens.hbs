@@ -7,7 +7,7 @@
     <summary>{{localize "SHINOBI.Atributos"}} {{localize "SHINOBI.Loc.SiglasCombate"}}</summary>
     <div class="hud-rolagem-grade">
       {{#each rolagensAtributos as |a|}}<button type="button" data-action="rollAtributo" data-atributo="{{a.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{a.nome}} ({{a.valor}})">{{a.abrev}} <strong>{{a.valor}}</strong></button>{{/each}}
-      {{#each rolagensHabilidades as |h|}}<button type="button" data-action="rollHabilidade" data-habilidade="{{h.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{h.nome}} ({{h.valor}})">{{h.abrev}} <strong>{{h.valor}}</strong></button>{{/each}}
+      {{#each rolagensHabilidades as |h|}}<button type="button" data-action="rollHabilidade" data-habilidade="{{h.id}}" data-atributo="{{h.atributo}}" aria-label="{{localize "SHINOBI.Rolar"}} {{h.nome}} ({{h.valor}})">{{h.abrev}} <strong>{{h.valor}}</strong></button>{{/each}}
     </div>
   </details>
   <details class="hud-rolagem-grupo">

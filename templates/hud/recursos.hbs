@@ -24,7 +24,7 @@
     </div>
     {{/if}}
     <div class="hud-atributos" role="group" aria-label="{{localize "SHINOBI.Atributos"}}">
-      {{#each rolagensAtributos as |a|}}<button type="button" class="hud-atributo-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" aria-controls="shinobi-hud-painel" aria-label="{{a.abrev}} {{a.valor}} — {{a.nome}}, {{localize "SHINOBI.Loc.ResistenciaPericias"}}" title="{{a.nome}} — {{localize "SHINOBI.Loc.ResistenciaPericias"}}">{{a.abrev}} {{a.valor}}</button>{{/each}}
+      {{#each rolagensAtributos as |a|}}<button type="button" class="hud-atributo-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" aria-controls="shinobi-hud-painel" aria-label="{{a.abrev}} {{a.valorBase}} — {{a.nome}}, {{localize "SHINOBI.Loc.ResistenciaPericias"}}" title="{{a.nome}} — {{localize "SHINOBI.Loc.ResistenciaPericias"}}">{{a.abrev}} {{a.valorBase}}</button>{{/each}}
     </div>
     <div class="hud-sociais" role="group" aria-label="{{localize "SHINOBI.Hud.AtributosSociais"}}">
       {{#each rolagensSociaisAtributos as |a|}}<button type="button" class="hud-atributo-chip hud-social-chip" data-hud-atributo="{{a.id}}" aria-expanded="false" aria-controls="shinobi-hud-painel" aria-label="{{a.nome}} {{a.valor}} — {{localize "SHINOBI.Loc.ResistenciaTestesSociais"}}" title="{{a.nome}} — {{localize "SHINOBI.Loc.ResistenciaTestesSociais"}}">{{a.nome}} {{a.valor}}</button>{{/each}}

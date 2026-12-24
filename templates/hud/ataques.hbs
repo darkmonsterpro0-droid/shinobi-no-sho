@@ -19,7 +19,5 @@
         {{#each ataquesDesarmados as |f|}}<option value="{{f.id}}" {{#if (eq f.id ../ataqueDesarmado.id)}}selected{{/if}}>{{f.nome}}</option>{{/each}}
       </select></label>{{/if}}
     {{#if machadoGrande}}<label class="hud-chip-info"><input type="checkbox" data-machado-acao-completa> {{localize "SHINOBI.Hud.MachadoAcaoCompleta"}}</label>{{/if}}
-    <label class="hud-chip-info"><input type="checkbox" data-converter-letalidade> {{localize "SHINOBI.Hud.ConverterLetalidade"}}</label>
-    <label class="hud-chip-info"><input type="checkbox" data-mao-inabil> {{localize "SHINOBI.MaoInabil"}}</label>
   </div>
 </section>
