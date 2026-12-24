@@ -7,10 +7,12 @@ import {
   JUTSUS_BASICOS, EFEITOS_HIJUTSU, EFEITOS_CLA, HIJUTSU_DETALHES, CLAS,
   MODOS, MODOS_MANOBRA_DETALHES, USOS_DIRETOS_APTIDAO, grupoDoModo,
   tiersEfeitoComum, escaparHtmlChat, aptidaoPorNome, efeitoRestritoPorNome, deslocamentoBolhaFlutuante,
-  ESPECIES_KUCHIYOSE, DISPOSITIVOS_KUGUTSU
+  ESPECIES_KUCHIYOSE, DISPOSITIVOS_KUGUTSU, VENENOS_GAS
 } from "./config.mjs";
 import { ACOES_CANONICAS, validarRegistroAcoes, validarTiposHijutsu, EXCECOES_HIJUTSU as EXCECOES_HIJUTSU_REGISTRO } from "./registro.mjs";
 import { APTIDOES_AUSENTES } from "./catalogo-aptidoes-completo.mjs";
+// v3.77.334 — Armas Especiais H1 + Jinchuuriki (módulo puro próprio).
+export { planoArmaEspecialH1, transicaoArmaEspecialH1, planoJinchuurikiH1 } from "./arma-especial-h1.mjs";
 
 const textoTrim = (v) => (typeof v === "string" ? v.trim() : "");
 const listaOu = (v) => (Array.isArray(v) ? v : []);
@@ -152,8 +154,6 @@ export const FORA_DO_HUD = congelar({
   shunshin: "fora do HUD por decisão vigente (LB p. 123–125)",
   tadayou: "fora do HUD por decisão vigente (LB p. 123–125)",
   iaigiri: "só como Ataque de Misericórdia, fora do HUD até segunda ordem (H1 p. 78)",
-  agarrarAgressivo: "dano opcional + Vigor da vítima p/ não ficar agarrado: escolha na mesa (GAS p. 31)",
-  imobilizacao: "melhorar agarre após 1 rodada + sufocamento: mesa (GAS p. 34)"
 });
 
 /** Remissões/duplicidades conhecidas: um descritor só, exceção nomeada. */
@@ -1002,7 +1002,8 @@ function descritorEfeitoRestrito(origemTipo, origem, e) {
     formula, subCustos: subsPk.length > 1 ? subsPk : null
   });
   const fechado = superficie === "modo"
-    || (superficie === "acao" && custo.conhecido && !custo.subCustos);
+    || ((superficie === "acao" || superficie === "reacao")
+      && custo.conhecido && !custo.subCustos);
   return descritor({
     snsId: `sns.efeito-restrito.${origemTipo}-${origem.id}.${e.id}`,
     nome: e.nome, classe: "efeito-restrito",
@@ -1100,7 +1101,7 @@ function descritoresRestritos() {
 // Onda 75: modos fechados que só marcam parte do efeito — nota
 // honesta do que é sistema × mesa (executor segue fechado com mesa).
 const NOTAS_MODO_ONDA75 = congelar({
-  modoChou: "Fechado com mesa: custo em Vitalidade do nível escolhido (Verde 3/Amarelo 5/Vermelho 7, 1×/cena cada) e penalidade da Resiliência são do sistema; bônus de Força/chakra de cada nível não constam em número no repo — mesa aplica (LB p. 154).",
+  modoChou: "Fechado: custo em Vitalidade, bônus de chakra (teto da reserva) e de Força por nível, ordem maior→menor, 1×/cena cada, Modo Chou só no Vermelho e penalidade ao fim (pílula: 3 turnos; Vermelho Vigor Dif 23/Vigor 16) são do sistema; duração contada e risco de morte da pílula vermelha são da mesa (LB p. 154–155).",
   juuinka: "Fechado com mesa: custo em Vitalidade (Ichi 8/Ni 4) e fatigado ao desligar são do sistema; os 2 bônus escolhidos ficam guardados (flag juuinkaBonus) e somam com o selo ativo (H1 p. 54–56).",
   shikigamiNoMai: "Fechado com mesa: Pontos Kami (máx. 3× Espírito/Arte), Revitalização e perda dos PK ao desligar são do sistema; dano indo p/ PK em vez de Vitalidade (fogo dobra Nv1) é escolha no cartão de dano (H1 p. 57–61).",
   baika: "Fechado com mesa: custo por tamanho e tamanho efetivo são do sistema (dono único do débito; efeito Baika no Jutsu roteia p/ cá).",
@@ -2421,10 +2422,11 @@ export function planoDokujutsu(o = {}) {
 export function planoLote4H1H2(origemId, efeitoId, o = {}) {
   const origem = txt(origemId) ?? "", id = txt(efeitoId) ?? "";
   const lista = Object.hasOwn(EFEITOS_HIJUTSU, origem)
-    ? EFEITOS_HIJUTSU[origem] : [];
+    ? EFEITOS_HIJUTSU[origem]
+    : Object.hasOwn(EFEITOS_CLA, origem) ? EFEITOS_CLA[origem] : [];
   const efeito = lista.find((e) => e.id === id) ?? null;
   if (!efeito || !["rinnegan", "nintaijutsu", "kamijutsu", "mei",
-    "ranton", "shouton", "jiton2"].includes(origem)) return null;
+    "ranton", "shouton", "jiton2", "kaguya"].includes(origem)) return null;
   const ctx = obj(o);
   const num = (v, padrao = 0) => Math.max(0, Math.min(99,
     Math.floor(dec(v, padrao))));
@@ -2435,8 +2437,8 @@ export function planoLote4H1H2(origemId, efeitoId, o = {}) {
   const metade = Math.ceil(esp / 2), metadeForca = Math.ceil(forca / 2);
   const danoComum = n + metade, difComum = 9 + n + metade;
   const fonte = efeito.fonte ?? "";
-  const S = (sid, nome, acao, custoChakra, nota = "", custoPk = null) =>
-    ({ id: sid, nome, acao, custoChakra, custoPk,
+  const S = (sid, nome, acao, custoChakra, nota = "", custoPk = null, ganhoPk = null) =>
+    ({ id: sid, nome, acao, custoChakra, custoPk, ganhoPk,
       executor: typeof custoChakra === "number"
         || typeof custoPk === "number" ? "fechado" : "assistido",
       nota });
@@ -2538,10 +2540,14 @@ export function planoLote4H1H2(origemId, efeitoId, o = {}) {
           S("chibakuTensei", "Deva Maior — Chibaku Tensei", "Completa", 10));
         linhas.push(`Chibaku Tensei: bola a 75 m, atrai em 100 m por concentração; resistir Dif ${11 + cd} (11+CD ${cd}) sem defesas básicas; absorção ${5 * esp} (esfera) / ${10 * esp} (planetoide), dureza zero; queda: Agilidade/Prontidão Dif 27 ou 40 de dano fixo (H1 p. 74–75).`);
         break;
-      case "gedoNarakaMaior":
-        subAcoes.push(A("curarCorpo", "Curar corpo reanimado (Rei do Inferno)",
-          "Completa", "quantidade de chakra é escolha da cena/mesa (1 chakra = 3 Vitalidade)"));
-        linhas.push(`1 de chakra recupera 3 de Vitalidade, máximo ${esp} (Espírito) por uso; manter na boca por concentração repete a cura por turno (H1 p. 75).`);
+      case "gedoNarakaMaior": {
+        const qtd = Math.min(esp, num(ctx.quantidadeChakra));
+        subAcoes.push(qtd > 0
+          ? S("curarCorpo", "Curar corpo reanimado (Rei do Inferno)", "Completa", qtd)
+          : A("curarCorpo", "Curar corpo reanimado (Rei do Inferno)",
+            "Completa", "quantidade é escolha da mesa — informe o chakra (1 = 3 Vitalidade, máx. Espírito)"));
+        linhas.push(`1 de chakra recupera 3 de Vitalidade, máximo ${esp} (Espírito) por uso${qtd > 0 ? `; ${qtd} de chakra = ${3 * qtd} de Vitalidade` : ""}; manter na boca por concentração repete a cura por turno (H1 p. 75).`);
+        break; }
         break;
       case "gedoCaminhoDaVida":
         subAcoes.push(A("uso", "Caminho da Vida (reviver)", "Completa",
@@ -2581,12 +2587,18 @@ export function planoLote4H1H2(origemId, efeitoId, o = {}) {
     }
   } else if (origem === "kamijutsu") {
     if (id === "kamiNinpou") {
+      // Perícia-chave Arte opcional (H1 p. 58): escolha informada
+      // troca Espírito por Arte nos parâmetros; padrão Espírito.
+      const chave = sim(ctx.usarArte) ? num(ctx.arte) : esp;
       subAcoes.push(A("uso", "Usar efeito Kami Ninpou", "ver texto",
         "efeito permitido/custo do Ninpou são da cena/mesa"));
-      linhas.push(`Versão do Ninpou: alcance ${10 + 2 * esp} m, tamanho até ${esp} m, +1 de dano base em todo efeito; desvantagem contra Katon; papéis disponíveis são da cena (H1 p. 57–58).`);
+      linhas.push(`Versão do Ninpou (${sim(ctx.usarArte) ? "Arte" : "Espírito"} ${chave}): alcance ${10 + 2 * chave} m, tamanho até ${chave} m, +1 de dano base em todo efeito; desvantagem contra Katon; papéis disponíveis são da cena (H1 p. 57–58).`);
     } else if (id === "shikigamiNoMaiNivel1") {
-      subAcoes.push(A("revitalizacao", "Revitalização dos Papéis", "Padrão",
-        "quantidade é escolha da cena/mesa (1 chakra = 3 PK)"),
+      subAcoes.push(num(ctx.quantidadeChakra) > 0
+        ? S("revitalizacao", "Revitalização dos Papéis", "Padrão",
+          num(ctx.quantidadeChakra), "", null, 3 * num(ctx.quantidadeChakra))
+        : A("revitalizacao", "Revitalização dos Papéis", "Padrão",
+          "quantidade é escolha da mesa — informe o chakra (1 chakra = 3 PK)"),
         A("intocavel", "Intocável (escapar de prisão física)", "Padrão",
         "custo não consta; prisão é da cena/mesa"),
         S("desativar", "Desativar Shikigami (perde os PK)", "Livre", 0));
@@ -2698,6 +2710,25 @@ export function planoLote4H1H2(origemId, efeitoId, o = {}) {
       if (id === "membrosDeFerro") linhas.push(`Cada membro: 1 compartimento + 1 de chakra, tamanho ${n >= 8 ? "Enorme" : "Grande"}, dureza padrão, dano de arma ${n >= 10 ? 6 : n >= 8 ? 4 : 3}${n >= 6 ? `; Nv 6: asas, Voo = Espírito ${esp}` : ""} (H2 p. 68–69).`);
       if (id === "areiaDeFerroVenenosa") linhas.push("2 doses/compartimento, 2 min/compartimento, duração 1 mês; 1 tipo de veneno por vez; 3 compartimentos formam o Manto envenenado (H2 p. 69) — veneno/dose são da cena/mesa.");
       if (custoChakra === null) notaCustoNaoConsta();
+    }
+  } else if (origem === "kaguya") {
+    // Danças com custo fechado no texto (H1 p. 15–17): catálogo
+    // registra null, o débito vive aqui. Fração p/ cima (convenção
+    // das metades do sistema); alvo/consequência da mesa.
+    const vig = num(ctx.vigor);
+    if (id === "karamatsuNoMai") {
+      custoChakra = Math.ceil(vig / 4);
+      subAcoes.push(S("defender", "Karamatsu — Defender com Técnica (CC)", "Parcial", custoChakra),
+        A("contraAgarrado", "Karamatsu contra quem já agarra", "Padrão",
+          "custo não consta p/ esta variante; dano fixo aumenta em metade"));
+      linhas.push(`Custo ${custoChakra} (1/4 do Vigor ${vig}, p/ cima); sucesso: +${vig} de dureza de corpo até o fim do turno do atacante; desarmado sofre ${vig} fixo; contra agarrar desarmado +2 e reação p/ escapar (H1 p. 15–16).`);
+    } else if (id === "sawarabiNoMai") {
+      custoChakra = Math.ceil(vig / 2);
+      subAcoes.push(S("uso", "Sawarabi no Mai (lanças de osso)", "Padrão", custoChakra));
+      linhas.push(`Custo ${custoChakra} (metade do Vigor ${vig}, p/ cima); área de diâmetro ${vig} m, dureza ${2 * vig} (2×Vigor), dano base ${vig}, Dif ${9 + vig} (9+Vigor); Lança Nv ${vig >= 18 ? 9 : 6}; Imergir nas lanças; sem outras danças/manobras (H1 p. 17).`);
+    } else {
+      usoPadrao("custo não consta; cena/mesa decide");
+      linhas.push("Dança/aptidão Kaguya: consequência é da cena/mesa (H1 p. 14–17).");
     }
   }
   return { origemId: origem, efeitoId: id, nome: efeito.nome,
@@ -3130,6 +3161,28 @@ export function valorVendaTotal(preco, quantidade = 1) {
   return Math.floor(pos(preco) * nn(quantidade) / 2);
 }
 
+/** v3.77.330 — Ricardo: configurações do jogo mudam o preço das
+ * armas por operação pré-estabelecida + valor. Pura: preço base
+ * do livro/item nunca é reescrito (mudar a operação não compõe);
+ * valor inválido/zero nas operações de escala mantém o base. */
+export function precoArmaAjustado(preco, operacao, valor) {
+  const base = pos(preco);
+  const v = typeof valor === "number" || typeof valor === "string"
+    ? Number(valor) : NaN;
+  if (!Number.isFinite(v)) return Math.round(base);
+  let r;
+  switch (operacao) {
+    case "multiplicar": if (!(v > 0)) return Math.round(base); r = base * v; break;
+    case "dividir": if (!(v > 0)) return Math.round(base); r = base / v; break;
+    case "aumentarPorcentagem": if (!(v > 0)) return Math.round(base); r = base * (1 + v / 100); break;
+    case "diminuirPorcentagem": if (!(v > 0)) return Math.round(base); r = base * (1 - v / 100); break;
+    case "somar": r = base + Math.max(0, v); break;
+    case "subtrair": r = base - Math.max(0, v); break;
+    default: return Math.round(base);
+  }
+  return Math.max(0, Math.round(r));
+}
+
 /** v3.24.0 — Comandar Parceiro (LB p. 269): invocação sem
  * iniciativa própria, age no turno do invocador; se invocador e
  * parceiro(s) usam ação padrão na mesma rodada, o dano de cada um
@@ -3366,8 +3419,9 @@ export function danoShurikenKageBunshin(chakra, destreza) {
 /** Domínio da Água (LB p. 72–73): efeito em área de Suiton acumula
  * pontos de água = nível usado; gastar pontos = nível do efeito
  * conjurado dá +1 de dano (único por ação, não cumulativo). */
-export function pontosAguaDominio(nivelUsado) {
-  return nn(nivelUsado);
+export function pontosAguaDominio(nivelUsado, reservaDeAgua = false) {
+  // Reserva de Água (Hoshigaki, H1 p. 9): dobro de pontos possíveis.
+  return nn(nivelUsado) * (sim(reservaDeAgua) ? 2 : 1);
 }
 export function bonusDanoDominioAgua(pontosGastos, nivelEfeito) {
   const nivel = nn(nivelEfeito);
@@ -3738,8 +3792,67 @@ export function linhasPlanoEfeito(efeitoId, o = {}) {
 /** Zetsu Seitai (H2 p. 132–135): Anatomia/Clone/Elementos e
  * efeitos Mokuton exclusivos — leitura; executor assistido. */
 /** Armas Especiais (H2 Cap. III p. 136–140): Bastão de Yagura e
- * Tesouros Sagrados dos Seis Caminhos — leitura; executor segue
- * como está (item/assistido, sem seletor novo). */
+ * Tesouros Sagrados — técnicas como dado puro (v3.77.334); o
+ * executor (documents.rollTecnicaTesouro) exige item equipado e
+ * posta o card com as contas; alvo/cena seguem da mesa. Kohaku
+ * no Jouhei fora: ferramenta de plot, sem Usar Arma (H2 p. 140).
+ * Custo de chakra das técnicas não consta — nada debitado; o
+ * consumo de 10% enquanto empunha é temporário, só exibido. */
+const _tecTesouro = (id, itemId, nome, acao, fonte) =>
+  congelar({ id, itemId, nome, acao, fonte });
+export const TECNICAS_TESOURO_H2 = congelar([
+  _tecTesouro("bastaoEspelho", "bastaoDeYagura", "Espelho D'água", "Movimento", "H2 p. 136"),
+  _tecTesouro("bastaoReposicionar", "bastaoDeYagura", "Reposicionar", "Livre", "H2 p. 136"),
+  _tecTesouro("bastaoSuiton", "bastaoDeYagura", "Bastão de Suiton", "Livre", "H2 p. 136"),
+  _tecTesouro("bashousenCincoElementos", "bashousen", "Cinco Elementos", "Padrão", "H2 p. 137"),
+  _tecTesouro("bashousenBloquearChakra", "bashousen", "Bloquear Chakra", "Reação", "H2 p. 137"),
+  _tecTesouro("koukinjouKotodama", "koukinjou", "Kotodama Exposto", "Livre", "H2 p. 137-138"),
+  _tecTesouro("koukinjouMaosLivres", "koukinjou", "Mãos Livres", "Livre", "H2 p. 137-138"),
+  _tecTesouro("shichiseikenAmaldicoar", "shichiseiken", "Amaldiçoar Kotodama", "Livre", "H2 p. 138-139"),
+  _tecTesouro("shichiseikenDobra", "shichiseiken", "Dobra de Prata", "Parcial", "H2 p. 138-139"),
+  _tecTesouro("benihisagoSelar", "benihisago", "Selar Alvo", "Completa", "H2 p. 139-140"),
+  _tecTesouro("benihisagoReverter", "benihisago", "Reverter Selamento", "Completa", "H2 p. 139-140")
+]);
+export function tecnicasTesouroH2(itemId = null) {
+  return TECNICAS_TESOURO_H2.filter((t) => !itemId || t.itemId === itemId);
+}
+const _fmt1 = (n) => String(Math.round(n * 10) / 10).replace(".", ",");
+export function planoTecnicaTesouroH2(id, opcoes = {}) {
+  const t = TECNICAS_TESOURO_H2.find((x) => x.id === id) ?? null;
+  if (!t) return null;
+  const o = obj(opcoes), esp = nn(o.espirito), cc = nn(o.cc);
+  const linhas = [];
+  if (t.itemId !== "bastaoDeYagura") {
+    const max = nn(o.chakraMax);
+    linhas.push(`Consumo enquanto empunha: −10% do chakra temporário${max ? ` (${_fmt1(max / 10)} de ${max})` : ""}, não acumulável entre Tesouros; sem pré-requisitos, chakra zerado e desmaia (${t.fonte}).`);
+  }
+  switch (t.id) {
+    case "bastaoEspelho":
+      linhas.push("Requer Suiton ou Sanbi Suiton 5; pode usar o Espelho D'água mesmo sem possuir o efeito; se já possui, ação de movimento em vez de padrão (H2 p. 136). Custo é o do efeito — não consta custo próprio."); break;
+    case "bastaoReposicionar":
+      linhas.push(`Ao acertar, move o inimigo 1 m em qualquer direção; Vigor Dif ${2 + cc} evita (2 + CC ${cc}) (H2 p. 136).`); break;
+    case "bastaoSuiton":
+      linhas.push("Efeitos Suiton/Sanbi Suiton sem selos de mão, +1 Dano Base, +1 Dureza e +1 Dif dos testes (H2 p. 136). Bônus aplicado pela mesa no efeito usado."); break;
+    case "bashousenCincoElementos":
+      linhas.push("Usa efeitos Ninpou dos seus poderes com qualquer um dos 5 elementos básicos que possua o efeito, consumindo a ação do efeito; sem selos de mão e sem teste de Concentração por combate próximo; Potencializar mesmo sem comprar a aptidão (H2 p. 137). Custo é o do efeito."); break;
+    case "bashousenBloquearChakra":
+      linhas.push("Bloqueia qualquer técnica, inclusive em área, por ser indestrutível (H2 p. 137). Rolagem de Bloqueio é a defesa normal da mesa."); break;
+    case "koukinjouKotodama": {
+      const vig = o.vigorVitima == null ? null : nn(o.vigorVitima);
+      linhas.push(`Acertar Golpear ou bloquear ataque desarmado expõe o Kotodama até o fim do próximo turno do usuário ou até ser atacado; Defesa fixa 9, Dureza 0, Absorção ${vig == null ? "5 + 2×Vigor da vítima" : 5 + 2 * vig}; destruído, dano fixo igual à Absorção; 1×/cena por pessoa (H2 p. 137-138).`); break; }
+    case "koukinjouMaosLivres":
+      linhas.push("Enrolada no braço/corpo, mãos livres para selos quando não ataca com ela; com Punho de Ferro, enrolada nos punhos usa o dano de arma da aptidão e manobras de braço (H2 p. 137-138)."); break;
+    case "shichiseikenAmaldicoar":
+      linhas.push("Kotodama acertado grava o nome na espada: dizer a palavra mais usada na vida (ou homófona) deixa indefeso por 1 rodada p/ selamento no Benihisago; ao falar, 1d8 — 1 ou 2 ativa; rodada inteira quieto também ativa; saber as condições: Ocultismo Dif 23 (H2 p. 138-139)."); break;
+    case "shichiseikenDobra":
+      linhas.push(`Dobrar/desdobrar: ação parcial${o.saqueRapido ? " (livre com Saque Rápido)" : ", livre com Saque Rápido"}; +2 Prestidigitação p/ esconder; quem não sabe da espada sofre −2 Defesa no 1º ataque após desdobrar, só na 1ª vez da cena (H2 p. 138-139).`); break;
+    case "benihisagoSelar":
+      linhas.push(`Alvo indefeso a até ${5 + esp} m (5 m + Espírito ${esp}): ação completa, mantém indefeso até o próximo turno do usuário; no fim dele, Força ou Escapar Dif ${9 + esp} (9 + Espírito) — fracasso automático se indefeso pela Shichiseiken; 1 alvo por vez, sem limite de selados; perder concentração cancela (H2 p. 139-140).`); break;
+    case "benihisagoReverter":
+      linhas.push("Tirar a tampa: ação completa, retira quantos e quais alvos selados quiser; interior do pote é definido pelo Mestre (H2 p. 139-140)."); break;
+  }
+  return congelar({ ...t, linhas });
+}
 /** Kuchiyose: Rashoumon (H2 Cap. IV p. 140–142): aptidão comum,
  * não segue o poder Kuchiyose — leitura; executor segue como está. */
 /** Poderes das Bijuus p/ não-Jinchuuriki (GAS p. 100–107): os 5
@@ -3839,7 +3952,7 @@ export function apresentacaoPdM(e = {}) {
     ajustes: [`Capanga (LB p. 281): precisão de ataque/defesa sugerida ${3 + n} (3+NC), dano sugerido ${Math.max(0, n - 3)} (NC−3), 1 de Vitalidade.`,
       "Sem crítico nem golpe de misericórdia contra não-capanga (grau máximo 3); sem ataque oportuno contra não-capanga.",
       "Falha automática em teste de atributo/perícia (exceção: Parceiros); não-capanga pode simular 1 dado contra ele.",
-      "Marca e exibição apenas: o sistema não impõe estas regras no motor — a mesa aplica."] };
+      "Motor impõe: falha automática em atributo/perícia e sem crítico no ataque; precisão/dano sugeridos, grau máximo, oportuno, misericórdia e simular 1 dado são da mesa."] };
   return { modo: m, nc: n, estilo,
     ajustes: ["PdM completo (LB p. 280): ficha completa, mesmos passos do PJ."] };
 }
@@ -3911,6 +4024,28 @@ export function planoClone(o = {}) {
     base.chakraUsuarioDepois = chakra - base.clone.chakra * q;
   }
   return { ...base, ok: true, motivo: null };
+}
+
+/**
+ * Oukashou / Tsuutenkyaku (LB p. 81): Taijutsu Rank C, pré-requisitos
+ * Kyoudo Kyouka 2 e Espírito 10; ação padrão + concentração, toque,
+ * custo ½ Espírito. No chão: cratera de 1,5 m de diâmetro por
+ * Espírito; quem falhar na defesa recebe metade do dano do Kyoudo e
+ * cai salvo Acrobacia Dif 9 + Espírito; sob a terra, dano total com
+ * grau 4. Tsuutenkyaku idem, chute vertical (normalmente após salto).
+ */
+export function planoOukashou(e = {}) {
+  e = obj(e); const esp = pos(e.espirito), nivel = inteiro(e.nivelKyoudo, 0);
+  const base = { tecnica: e.tecnica === "tsuutenkyaku" ? "tsuutenkyaku" : "oukashou",
+    acao: "Padrão + concentração", alcance: "Toque",
+    custoChakra: esp / 2, diametroCrateraM: 1.5 * esp,
+    difAcrobacia: 9 + esp, fonte: "LB p. 81" };
+  if (nivel < 2 || esp < 10)
+    return { ...base, ok: false,
+      motivo: "Oukashou/Tsuutenkyaku exigem Kyoudo Kyouka 2 e Espírito 10 (LB p. 81)." };
+  const dano = estadoKyoudo({ nivel, espirito: esp, iryou: e.iryou }).danoBase;
+  return { ...base, ok: true, danoBase: dano, danoArea: dano / 2,
+    grauSobTerra: 4 };
 }
 
 /** Estado do Kyoudo Kyouka acumulado (LB p. 80–81). */
@@ -3990,10 +4125,39 @@ export function planoTecnicaAptidao(id, o = {}) {
         fonte: "GAS p. 45–46",
         nota: `Nível de Raiton + 1 por clone (${clones}); ao desfazer, dano = nível de Raiton usado, sem grau (mesa).` };
     }
-    case "shurikenKageBunshin":
-      return { ok: true, id, custoChakra: opcao === "3" ? 3 : 1,
-        fonte: "LB p. 76–80",
-        nota: "1 ou 3 de chakra conforme o texto/quantidade — padrão 1; opção '3' p/ a versão de 3 (mesa confere)." };
+    case "shurikenKageBunshin": {
+      const custo = opcao === "3" ? 3 : 1;
+      const bonus = danoShurikenKageBunshin(custo, o.destreza);
+      return { ok: true, id, custoChakra: custo, bonusDano: bonus,
+        fonte: "GAS p. 46",
+        nota: `Bônus de dano ${bonus === null ? "não consta p/ este custo/Destreza" : `+${bonus}`}; incompatível com Puxar Projétil da Kousen (GAS p. 46).` };
+    }
+    // v3.77.334: helpers órfãos ganham executor via técnica de aptidão.
+    case "ilusaoMusical": {
+      const arte = nn(o.arte, 99);
+      const dif = o.difBase == null ? null : difIlusaoMusical(o.difBase);
+      return { ok: true, id, custoChakra: 0, dif, raio: raioIlusaoMusical(arte),
+        teste: "Inteligência", fonte: "GAS p. 36–37",
+        nota: `Emanação esférica de raio ${raioIlusaoMusical(arte)} m (5+Arte); todos na área exceto o usuário testam, sem poupar ninguém; surdos imunes; duas mãos no instrumento, sem selos; nunca com Técnica Acelerada/meta. Custo é o da técnica propagada (não recobrado aqui).` };
+    }
+    case "hengePerfeito": {
+      const disf = nn(disfarce, 99);
+      return { ok: true, id, custoChakra: 1,
+        dif: difHengePerfeito(disf, o.peritoOuInata), teste: "Percepção",
+        danoCancelaAcimaDe: 2 * disf, fonte: "GAS p. 36",
+        nota: "Ação parcial, duração contínua; voz melhorada e cheiro mascarado; só cancela com dano maior que 2× Disfarce." };
+    }
+    case "kawarimiExplosivo": {
+      if (!sim(o.temTarja) && !sim(o.bakudan) && !sim(o.mina))
+        return { ok: false, id, fonte: "GAS p. 37–38",
+          motivo: "Kawarimi Explosivo exige fornecer a Tarja Explosiva (GAS p. 37–38)." };
+      const variante = sim(o.bakudan) || sim(o.mina);
+      return { ok: true, id, custoChakra: 0, consomeTarja: !variante,
+        dif: variante ? 9 + 2 * nn(o.nivelPoder, 10)
+          : difKawarimiExplosivo(o.prestidigitacao),
+        teste: "Agilidade/Prontidão", fonte: "GAS p. 37–38",
+        nota: `Parcial após Kawarimi/Réplica defensivo: uma tarja no substituto, detona após a movimentação; área testa Agilidade/Prontidão (reação)${variante ? "; Bakudan/Mina: Dif 9+2×nível, área e dano pela metade" : ""}.` };
+    }
     case "regeneracaoDeVigor": {
       const esp = pos(espirito);
       const manutencao = opcao === "manutencao";
@@ -4087,4 +4251,272 @@ export function avaliarOrcamentoDom(contagens = {}, teto = 600) {
   const partes = Object.entries(obj(contagens)).map(([nome, nos]) => ({ nome, nos: nn(nos), ok: nn(nos) <= teto }));
   return { teto, partes, ok: partes.every((p) => p.ok),
     total: partes.reduce((s, p) => s + p.nos, 0) };
+}
+
+/* ===== v3.77.334 — lote Guia Avançado restante (auditoria 2026-12-23) =====
+ * Venenos executor (sem fabricação), Ninpou novos p/ hijutsus,
+ * Kongounyoi, Senjutsu Nv2/3, Apanhar Objeto e parciais viáveis.
+ * Custo que não consta = null/0 com nota, nunca inventado. */
+
+const MEIOS_VENENO = congelar({
+  ingestao: { nome: "Ingestão", inicio: "10 minutos", inicioTurnos: null },
+  inalacao: { nome: "Inalação", inicio: "4 turnos", inicioTurnos: 4 },
+  toque: { nome: "Toque", inicio: "3 turnos", inicioTurnos: 3 },
+  correnteSanguinea: { nome: "Corrente Sanguínea", inicio: "imediato", inicioTurnos: 0 }
+});
+/** Meios do veneno a partir do texto catalogado ("Meio: ..."). */
+export function meiosVenenoGas(veneno) {
+  const m = /Meio:\s*([^.]+)\./.exec(veneno?.descricao ?? "");
+  if (!m) return [];
+  const t = m[1].toLowerCase();
+  return Object.keys(MEIOS_VENENO).filter((id) =>
+    t.includes(MEIOS_VENENO[id].nome.toLowerCase()));
+}
+export function venenoGasPorId(id) {
+  return VENENOS_GAS.find((v) => v.id === id) ?? null;
+}
+/** Uso de veneno (GAS p. 73–86): meio, início, Dif de resistência
+ * (9+categoria + ½ Venefício do produtor), bomba só inalação. */
+export function planoUsoVeneno(venenoId, o = {}) {
+  const ctx = obj(o), veneno = venenoGasPorId(txt(venenoId) ?? "");
+  if (!veneno) return { ok: false, motivo: `Veneno desconhecido: ${tx(venenoId)}.` };
+  const categoria = nn(veneno.categoria, 9);
+  const meios = meiosVenenoGas(veneno);
+  const meio = txt(ctx.meio) ?? meios[0];
+  if (sim(ctx.bombaFumaca) && !meios.includes("inalacao"))
+    return { ok: false, venenoId: veneno.id,
+      motivo: "Bomba de fumaça venenosa só para veneno de Inalação (GAS p. 74)." };
+  if (!meios.includes(meio))
+    return { ok: false, venenoId: veneno.id, meios,
+      motivo: `${veneno.nome}: meio ${tx(meio)} não consta — meios do livro: ${meios.map((x) => MEIOS_VENENO[x].nome).join(", ")} (${veneno.fonte}).` };
+  const info = MEIOS_VENENO[meio];
+  return { ok: true, venenoId: veneno.id, nome: veneno.nome, categoria,
+    meio, meios, inicio: info.inicio, inicioTurnos: info.inicioTurnos,
+    difResistencia: 9 + categoria + nn(ctx.veneficio, 99) / 2,
+    testeResistencia: "Vigor", bombaFumaca: sim(ctx.bombaFumaca),
+    fonte: veneno.fonte,
+    linhas: [`${veneno.nome} (categoria ${categoria}, ${info.nome}): início ${info.inicio}; Vigor Dif ${9 + categoria + nn(ctx.veneficio, 99) / 2} no início de cada turno da vítima; efeitos começam na 1ª falha; 3 sucessos encerram (GAS p. 73–86).`,
+      meio === "correnteSanguinea" ? "Corrente Sanguínea: imediato, exige golpe de Grau 3+ com arma de corte/perfuração embebida." :
+      meio === "toque" ? "Toque: em ataque só contagia acertando, superando a defesa e causando dano; também contusão/Manoplas." :
+      meio === "inalacao" ? "Inalação: prender a respiração (Ciência Natural, livre; Venefício treinado = sucesso automático), depois sufocamento." :
+      "Ingestão: começa após 10 minutos.",
+      "Um veneno por pessoa: maior categoria vence; mesma categoria, um dado decide (mistura sem efeito)."] };
+}
+export function estadoVenenoInicial(plano) {
+  return { venenoId: plano?.venenoId ?? null, categoria: plano?.categoria ?? 0,
+    difResistencia: plano?.difResistencia ?? null, sucessos: 0, falhas: 0,
+    efeitoAtivo: false, encerrado: false, antidotoPendente: false };
+}
+/** Transição do veneno na vítima: resistência/antídoto/reexposição. */
+export function transicaoVeneno(estado, evento = {}) {
+  const e = { ...obj(estado) }, ev = obj(evento);
+  if (e.encerrado) return e;
+  if (ev.tipo === "antidoto") { e.antidotoPendente = true; return e; }
+  if (ev.tipo === "antidotoEfeito" && e.antidotoPendente)
+    return { ...e, encerrado: true, efeitoAtivo: false, antidotoPendente: false,
+      nota: "Antídoto remove as penalidades; fatigado da próxima cena até dormir/tratamento (GAS p. 74)." };
+  if (ev.tipo === "reexposicao") {
+    if (!sim(ev.sucesso)) e.sucessos = Math.max(0, nn(e.sucessos) - 1);
+    return e;
+  }
+  if (ev.tipo === "resistencia") {
+    if (sim(ev.sucesso)) {
+      e.sucessos = nn(e.sucessos) + 1;
+      // Categoria especial/7: regra dos 3 sucessos não vale (plano órfão).
+      if (e.sucessos >= 3 && nn(e.categoria) < 7)
+        return { ...e, encerrado: true, efeitoAtivo: false,
+          nota: "3 sucessos: veneno encerrado; retorno só após o fim da cena (GAS p. 73–86)." };
+    } else { e.falhas = nn(e.falhas) + 1; e.efeitoAtivo = true; }
+  }
+  return e;
+}
+export function planoReconhecerVeneno(venenoId, o = {}) {
+  const ctx = obj(o), plano = planoUsoVeneno(venenoId, ctx);
+  if (!plano.ok) return plano;
+  const parcial = sim(ctx.parcial);
+  return { ok: true, venenoId: plano.venenoId, acao: parcial ? "parcial" : "padrao",
+    dif: plano.difResistencia, precisaoDelta: parcial ? -3 : 0,
+    fonte: "GAS p. 73–74",
+    linhas: [`Reconhecer ${plano.nome}: ação ${parcial ? "parcial com −3 de precisão" : "padrão"}, Dif ${plano.difResistencia}; falhar por menos de 2 = sabe que é veneno, sem os efeitos; não repete na cena; laboratório simula 2 dados.`] };
+}
+export function planoAntidotoVeneno(venenoId, o = {}) {
+  const alvo = txt(obj(o).venenoAlvoId) ?? venenoId;
+  if (alvo !== venenoId)
+    return { ok: false, motivo: "Antídoto só funciona no veneno específico dele (GAS p. 74)." };
+  return { ok: true, venenoId, acao: "parcial", efeitoAposRodadas: 1,
+    fonte: "GAS p. 74",
+    linhas: ["Antídoto específico: ação parcial, efeito no início do próximo turno de quem administrou; remove as penalidades; fatigado da próxima cena até dormir/tratamento médico."] };
+}
+/** Mistura: um veneno por pessoa, maior categoria vence. */
+export function resolverMisturaVenenos(ids = []) {
+  const lista = (Array.isArray(ids) ? ids : []).map(venenoGasPorId).filter(Boolean);
+  if (!lista.length) return { ok: false, motivo: "Sem veneno válido na mistura." };
+  const max = Math.max(...lista.map((v) => nn(v.categoria, 9)));
+  const topo = lista.filter((v) => nn(v.categoria, 9) === max);
+  if (topo.length > 1)
+    return { ok: true, empate: true, venenoId: null, categoria: max,
+      motivo: "Mesma categoria: um dado decide qual veneno vale (GAS p. 73–86)." };
+  return { ok: true, empate: false, venenoId: topo[0].id, categoria: max,
+    motivo: "Um veneno por pessoa: a maior categoria vence; mistura de diferentes não tem efeito extra." };
+}
+
+/** Efeitos Ninpou novos disponíveis aos hijutsus citados (GAS p. 48–55).
+ * Mapa conservador: só onde o Guia/auditoria cita o hijutsu; resto
+ * continua nos elementos básicos do catálogo. */
+export const NINPOU_NOVOS_POR_HIJUTSU = congelar({
+  dokujutsu: ["danoContinuo", "purificar", "cegante"],
+  kikai: ["danoContinuo", "purificar"], mokuton: ["projetar", "repelir"],
+  hyouton: ["cegante", "deslocamentoVacuo"], hebi: ["danoContinuo", "purificar"],
+  ototon: ["repelir", "projetar"], futton: ["danoContinuo", "cegante"],
+  youton: ["danoContinuo", "desastre"], shakuton: ["danoContinuo", "cegante"],
+  shouton: ["projetar", "repelir"], kamijutsu: ["flutuar", "repelir"],
+  kujaku: ["flutuar", "projetar"], kumo: ["deslocamentoVacuo", "cegante"],
+  sumi: ["cegante", "projetar"], ranton: ["danoContinuo", "deslocamentoVacuo"]
+});
+export function efeitosNinpouNovosParaHijutsu(hijutsuId) {
+  return [...(pp(NINPOU_NOVOS_POR_HIJUTSU, txt(hijutsuId) ?? "") ?? [])];
+}
+/** Estado/contador no alvo dos efeitos novos (Dano Contínuo/Cegante/Desastre). */
+export function estadoEfeitoNinpouNovo(efeitoId, o = {}) {
+  const ctx = obj(o), n = Math.max(1, Math.min(10, nn(ctx.nivelUsado, 10) || 1));
+  const plano = planoEfeitoNinpouNovo(efeitoId, ctx);
+  if (!plano) return null;
+  const base = { efeitoId, nivelUsado: n, difResistencia: plano.difResistencia,
+    linhas: plano.linhas };
+  if (efeitoId === "danoContinuo")
+    return { ...base, danoFixoPorTurno: n, turnosRestantes: n >= 7 ? 5 : 3,
+      retirar: `ação completa + Vigor Dif ${n >= 7 ? plano.difResistencia : plano.difResistencia - 3}` };
+  if (efeitoId === "cegante")
+    return { ...base, camuflagem: n >= 8 ? "total" : "parcial",
+      turnosRestantes: n >= 8 ? 5 : 3,
+      limpar: `padrão sem teste ou movimento + Força/Destreza Dif ${plano.difResistencia}` };
+  if (efeitoId === "desastre")
+    return { ...base, turnosRestantes: null, duracao: "concentração",
+      usosPorCena: 1, lentos: true,
+      proteger: `livre + Concentração Dif ${2 * n + 9}` };
+  return { ...base, turnosRestantes: efeitoId === "deslocamentoVacuo" ? 1 : null };
+}
+
+/** Kongounyoi sub-ações (GAS p. 10–13): números do catálogo; detalhe
+ * de cena (prisão/passe) é da mesa, sem inventar Dif/custo. */
+export function planoKongounyoi(acaoId, o = {}) {
+  const ctx = obj(o), nc = nn(ctx.ncMacaco, 99);
+  const acoes = { alongar: "Alongar Bastão", afinar: "Afinar Bastão",
+    enjaular: "Enjaular", ataqueOculto: "Ataque Oculto",
+    arremessar: "Arremessar o bastão", passar: "Passar o bastão",
+    impedirPasse: "Impedir o passe", versaoHijutsu: "Versão Hijutsu" };
+  const nome = pp(acoes, txt(acaoId) ?? "");
+  if (!nome) return { ok: false, motivo: `Sub-ação do Kongounyoi desconhecida: ${tx(acaoId)}.` };
+  return { ok: true, acaoId, nome, danoArma: nc >= 16 ? 6 : 5, dureza: 35,
+    alcanceMetros: 6, custoChakra: null, fonte: "GAS p. 10–13",
+    linhas: [`${nome}: Bastão Adamantino dano de arma +${nc >= 16 ? 6 : 5}${nc >= 16 ? " (macaco NC 16+)" : ""}, alcance 6 m, dureza de corpo 35.`,
+      acaoId === "passar" || acaoId === "impedirPasse"
+        ? "Passar/arremessar o bastão entre usuários — e impedir o passe — conforme GAS p. 13; posição/teste da cena são da mesa."
+        : acaoId === "versaoHijutsu"
+        ? "Melhorias da Versão Hijutsu e invocação portadora do bastão: ver texto do hijutsu (GAS p. 10–13); custo não recobrado aqui."
+        : "Alongar/Afinar/Enjaular/Ataque Oculto: efeito de cena da mesa; custo/Dif próprios não constam no catálogo — não debita inventado."] };
+}
+
+/** Senjutsu Nv2/Nv3 (GAS p. 16–21). */
+export function planoSenjutsuNivel(o = {}) {
+  const ctx = obj(o), nivel = nn(ctx.nivel, 3), opcao = txt(ctx.opcao) ?? "";
+  const recusa = (motivo) => ({ ok: false, nivel, opcao, motivo });
+  switch (opcao) {
+    case "chakra": case "vitalidade":
+      if (nivel < 2) return recusa("Bônus Chakra +20/Vitalidade +30 é do Senjutsu Nível 2 (GAS p. 16–21).");
+      return { ok: true, nivel, opcao, valor: opcao === "chakra" ? 20 : 30,
+        usosPorCena: 1, fonte: "GAS p. 16–21",
+        linhas: [`Senjutsu Nv2: ${opcao === "chakra" ? "Chakra +20" : "Vitalidade +30"}, 1×/cena.`] };
+    case "surto":
+      if (nivel < 3) return recusa("Surto de Chakra Natural é do Senjutsu Nível 3 (GAS p. 16–21).");
+      return { ok: true, nivel, opcao, acao: "padrao", usosPorDia: 1,
+        fonte: "GAS p. 16–21",
+        linhas: ["Surto de Chakra Natural: ação padrão, 1×/dia, entra no Modo Eremita imediatamente."] };
+    case "sensor":
+      if (nivel < 2) return recusa("Sensor Senjutsu Aprimorado é do Nível 2; Maximizado, do Nível 3 (GAS p. 16–21).");
+      return { ok: true, nivel, opcao,
+        sensor: nivel >= 3 ? "maximizado" : "aprimorado", fonte: "GAS p. 16–21",
+        linhas: [`Sensor Senjutsu ${nivel >= 3 ? "Maximizado (Nv3)" : "Aprimorado (Nv2)"}: detecção nos raios/condições do Guia; leitura da cena é da mesa (sensores sem identidade/quantidade).`] };
+    case "recargaMokuton": case "cloneAbsorve": case "transplanteSenninka":
+    case "concentracaoFurtiva":
+      if (nivel < 1) return recusa("Forma alternativa de Senjutsu exige Senjutsu (GAS p. 16–21).");
+      return { ok: true, nivel, opcao, fonte: "GAS p. 16–21",
+        linhas: [{ recargaMokuton: "Recarga Mokuton a cada 3 turnos (evoluções por nível no texto).",
+          cloneAbsorve: "Kage Bunshin absorvendo energia natural p/ entrar/recarregar.",
+          transplanteSenninka: "Transplante Senninka como forma alternativa de entrada/recarga.",
+          concentracaoFurtiva: "Concentração Furtiva p/ reunir energia natural." }[opcao],
+          "Concentração do Eremita continua só aviso no HUD (decisão vigente)."] };
+    default: return recusa(`Opção de Senjutsu desconhecida: ${tx(opcao)}.`);
+  }
+}
+
+/** Apanhar Objeto* (GAS p. 31) + Rebater variante do Guia. */
+export function planoApanharObjeto(o = {}) {
+  const ctx = obj(o);
+  const desMaior = nn(ctx.destrezaAtacante, 99) > nn(ctx.destrezaDefensor, 99);
+  return { ok: true, precisaoDevolucao: dec(ctx.precisaoBloqueio),
+    danoBase: dec(ctx.danoOriginal), acaoDevolucao: "livre",
+    fonte: "GAS p. 31",
+    rebater: { reacaoEMovimento: desMaior, exigeSaqueRapido: !desMaior,
+      nota: desMaior
+        ? "Contra Destreza maior: Rebater Projétil como reação + ação de movimento usando Apanhar Objeto (variante do Guia)."
+        : "Rebater Projétil segue o gate do Livro Básico (Saque Rápido)." },
+    linhas: [`Ao bloquear o projétil, apanha e devolve como ação livre com a precisão do Bloqueio (${dec(ctx.precisaoBloqueio)}) e o dano base original (${dec(ctx.danoOriginal)}); não responde a outro Apanhar Objeto (GAS p. 31).`] };
+}
+
+/* Parciais viáveis do Guia */
+export function planoGunFu(o = {}) {
+  const ctx = obj(o);
+  return { ok: true, fonte: "GAS p. 13–15",
+    golpear: { habilidade: "cd", danoArma: Math.max(0, nn(ctx.danoArma, 99) - 2) },
+    prestidigitacaoDif: nn(ctx.ccInimigo, 99) + 3,
+    linhas: ["Gun Fu: Golpear corpo a corpo com CD e dano de arma −2; bloquear disparo adjacente desviando a mira; disparar com inimigo adjacente sem penalidade de combate próximo exige Prestidigitação Dif CC+3 do inimigo."] };
+}
+export function validarTecnicaAcelerada(o = {}) {
+  const ctx = obj(o), avisos = [];
+  if (ctx.acao !== "padrao") avisos.push("Técnica Acelerada* só transforma técnica de ação padrão (GAS p. 38).");
+  if (sim(ctx.causaDano)) avisos.push("Sem dano (GAS p. 38).");
+  if (sim(ctx.perdaChakra)) avisos.push("Sem perda de chakra do alvo (GAS p. 38).");
+  if (sim(ctx.defensiva)) avisos.push("Não defensiva (GAS p. 38).");
+  if (sim(ctx.completaOuMais)) avisos.push("Não completa ou maior (GAS p. 38).");
+  if (sim(ctx.foraDoTurno)) avisos.push("Só no próprio turno (GAS p. 38).");
+  return { ok: avisos.length === 0, avisos,
+    acaoResultante: avisos.length === 0 ? "movimento" : null, fonte: "GAS p. 38",
+    nota: "Toque só preparação; concentração continua padrão nos turnos seguintes." };
+}
+export function planoAcalmarMedo(o = {}) {
+  const ctx = obj(o);
+  return { ok: true, dif: ctx.difEfeito == null ? nn(ctx.nc, 99) + 9 : dec(ctx.difEfeito),
+    fonte: "GAS p. 92",
+    linhas: ["Acalmar Medo (Yin/Yang opcional): sucesso reduz em 1 turno a duração de Assustado/Amedrontado/Aterrorizado."] };
+}
+export function planoRoubarCompartimento(o = {}) {
+  if (sim(obj(o).armaduraVestida))
+    return { ok: false, motivo: "Roubar compartimento não vale p/ armadura vestida (GAS p. 35)." };
+  return { ok: true, fonte: "GAS p. 35",
+    linhas: ["Roubar um compartimento de item do oponente (exceto armadura vestida); item/posição da cena são da mesa."] };
+}
+export function planoColisaoArremessar(o = {}) {
+  const dano = pos(obj(o).dano);
+  return { ok: true, danoSegundoAlvo: dano / 2, fonte: "GAS p. 31–32",
+    linhas: [`Colisão com outro alvo: esse alvo defende e o dano se divide — segundo alvo sofre metade (${dano / 2}); arredondamento não consta.`] };
+}
+export function criticoEspecialManobra(id, o = {}) {
+  const ctx = obj(o);
+  if (id === "desarmeDistancia")
+    return { ok: true, distanciaArma: nn(ctx.destreza, 99) / 2, fonte: "GAS p. 31–35",
+      linhas: ["Crítico do Desarme à Distância: arma arremessada a ½ Destreza."] };
+  if (id === "flechadaJoelho")
+    return { ok: true, condicao: "lento", duracao: "fim do próximo turno",
+      fonte: "GAS p. 31–35",
+      linhas: ["Crítico da Flechada no Joelho: alvo lento até o fim do próximo turno (condição pelo token)."] };
+  return { ok: false, motivo: `Crítico especial desconhecido: ${tx(id)}.` };
+}
+export function validarSubstituicaoUsarArma(o = {}) {
+  const ctx = obj(o), para = txt(ctx.para) ?? "";
+  const ok = para === "pesada" ? nn(ctx.forca, 99) >= 12
+    : ["mediana", "longa"].includes(para)
+      ? Math.max(nn(ctx.forca, 99), nn(ctx.destreza, 99)) >= 10 : false;
+  return { ok, fonte: "GAS p. 29–30",
+    motivo: ok ? "" : "Troca gratuita de Usar Arma leve: mediana/longa exige For/Des 10; pesada, For 12 (GAS p. 29–30)." };
 }

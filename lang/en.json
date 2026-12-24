@@ -55,6 +55,13 @@
     "InvocacaoSemPontosPericia": "Summons do not distribute skill points: the species' skills equal the attribute level and the rest are 0 (LB p. 226).",
     "MarioneteSemPontos": "Puppets do not distribute points: their feats are bought with the puppeteer's power points (H2 p. 90).",
     "Compartimentos": "Compartments",
+    "Carga": "Load",
+    "PesoKg": "Weight (kg)",
+    "TamanhoArma": "Weapon size",
+    "TamanhoArmaMedia": "Medium (table)",
+    "ArmaImprovisada": "Improvised weapon (−3)",
+    "MaoInabil": "Off hand (−3)",
+    "ViaPilula": "Via colored pill (3 rounds)",
     "CustoChakra": "Chakra Cost",
     "DanoArma": "Weapon Damage",
     "DanoBaseTipo": "Base Damage Type",
@@ -182,6 +189,8 @@
       "NivelUsadoDica": "Power level used: type once and click the power. Empty uses each power's purchased maximum. Shift+click opens options.",
       "NivelUsadoDescricao": "Power level used. Empty uses each power's purchased maximum. Enter confirms without using a power.",
       "DivisaoAnimal": "Animal Division",
+      "Alcance": "Range",
+      "Supressao": "Suppression",
       "Sentidos": "Senses",
       "FormaDesarmada": "Unarmed form",
       "AtributosSociais": "Social attributes",
@@ -721,7 +730,8 @@
       "GyakuClone": "Gyaku (clone)",
       "SenpouRyouseiNoJutsu": "Senpou Ryousei no Jutsu",
       "SenpouRyousei": "Senpou: Ryousei",
-      "SiglasCombate": "+ CC/CD/ESQ/LM"
+      "SiglasCombate": "+ CC/CD/ESQ/LM",
+      "ImobilizarAgarre": "Immobilize"
     }
   },
   "TYPES": {

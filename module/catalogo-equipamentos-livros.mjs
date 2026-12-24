@@ -3,7 +3,7 @@
  * itens que faltavam dos livros, transcritos em 2026-12-22 das
  * extrações lote1-*.json (conferidas contra os PDFs).
  * ARMAS_GUIA_AVANCADO entra na TABELA_ARMAS (config.mjs) e no pack
- * armas-guia-avancado; ARMAS_ESPECIAIS_H1/TESOUROS_H2 entram em
+ * armas-guia-avancado; ARMAS_ESPECIAIS_H1/TESOUROS_H2/ARMAS_ESPECIAIS_H2 entram em
  * EQUIPAMENTOS_ESPECIAIS e nos packs de equipamentos por livro;
  * VENENOS_GAS vai ao pack venenos-guia-avancado (fabricação fora,
  * decisão de Ricardo — só uso/efeito/resistência).
@@ -433,6 +433,56 @@ export const TESOUROS_H2 = [
   "critico": "não consta (sem tabela de arma)",
   "fonte": "H2 p. 140",
   "descricao": "Tesouro Sagrado dos Seis Caminhos; dano não consta (sem tabela de arma); alcance não consta (sem tabela de arma); crítico não consta (sem tabela de arma); não consta (sem tabela de arma). Pré-requisitos: não consta (o pré-requisito comum dos demais tesouros não é repetido para ele). Preço não consta. O último dos Cinco Tesouros dos Seis Caminhos. Grande vaso de âmbar capaz de selar qualquer um apenas de estar no mesmo ambiente e ter o nome do alvo dito pelo portador do Kohaku no Jouhei (redação literal do livro). Selamento pelo nome: Sela qualquer um que esteja no mesmo ambiente, ao ter o nome do alvo dito pelo portador. O livro não traz ação, teste, defesa, duração, limite de alvos nem forma de reverter para este tesouro. Ferramenta de plot: Não é equipamento de uso normal, não existe 'Usar Arma' para ele; é apenas uma ferramenta de plot para o narrador usar.",
+  "todo": ""
+ }
+];
+export const ARMAS_ESPECIAIS_H2 = [
+ {
+  "id": "lancaRetratil",
+  "nome": "Lança Retrátil",
+  "tipo": "Arma Especial",
+  "categoria": "Arma Especial",
+  "preco": 0,
+  "danoArma": 1,
+  "alcance": "—",
+  "compartimentos": 1,
+  "absorcao": 0,
+  "penalidade": 0,
+  "critico": "14-15-16",
+  "fonte": "H2 p. 43-44",
+  "descricao": "Arma especial leve de Jashin; dano +1; crítico 14-15-16; 1 item/1 comp.; tipo Perfuração; dureza 20. Pré-requisito: Força 4; proficiência por Usar Armas de Jashin (H2 p. 43-44). Preço: 50 a 100 Ryos no mercado do submundo, a critério do Mestre (campo traz 0 — não inventar). Sucção de Sangue (requer Força 8): acerto de grau de dano 3 causa 1 nível de sangramento, só sem Ambidestria. Pode ser usada em conjunto com a Foice de Jashin com Ambidestria.",
+  "todo": ""
+ },
+ {
+  "id": "foiceDeJashin",
+  "nome": "Foice de Jashin",
+  "tipo": "Arma Especial",
+  "categoria": "Arma Especial",
+  "preco": 0,
+  "danoArma": 2,
+  "alcance": "6 m",
+  "compartimentos": 2,
+  "absorcao": 0,
+  "penalidade": 0,
+  "critico": "14-15-16",
+  "fonte": "H2 p. 44",
+  "descricao": "Arma especial mediana de Jashin; dano +2; alcance 6 m por corrente (testes com CC, sem penalidade de combate próximo); crítico 14-15-16; 1 item/2 comp.; tipo Perfuração; dureza 30. Pré-requisito: Força 10; proficiência por Usar Armas de Jashin (H2 p. 43-44). Preço: 50 a 100 Ryos no mercado do submundo, a critério do Mestre (campo traz 0 — não inventar). Arma Manobrável: Derrubar e Agarrar sem as penalidades comuns. Puxar (ação de movimento): puxa para perto alvo agarrado pela foice (teste resistido de Força contra Força) ou puxa o usuário até objeto fixo agarrado. Com Ambidestria, uma mão só em conjunto com a Lança Retrátil.",
+  "todo": ""
+ },
+ {
+  "id": "espadasSuperVibrantes",
+  "nome": "Espadas Super-Vibrantes",
+  "tipo": "Arma Especial",
+  "categoria": "Arma Especial",
+  "preco": 100,
+  "danoArma": 0,
+  "alcance": "10 m",
+  "compartimentos": 2,
+  "absorcao": 0,
+  "penalidade": 0,
+  "critico": "15-16",
+  "fonte": "H2 p. 70-71",
+  "descricao": "Arma especial leve do Kakuran Tensai; dano +0 a +6; alcance 10 m; crítico 15-16; 7 itens/2 comp.; tipo Corte. Cada espada custa 20 Ryos (100 Ryos as 7 juntas — preço do conjunto). Usar 2 (com Ambidestria) ou mais (com Akurobatto, H2 p. 71) aumenta o dano de arma em +1 por arma adicional; energizadas por Raiton, as lâminas ignoram 2 de dureza; Energizar aplica-se a todas de uma só vez pagando o custo uma vez; Acuidade se aplica. Usar Arma concedido por Kakuran Taijutsu (H2 p. 70).",
   "todo": ""
  }
 ];

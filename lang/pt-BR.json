@@ -55,6 +55,13 @@
     "InvocacaoSemPontosPericia": "Invocação não distribui pontos de perícia: as perícias da espécie valem o nível do atributo e as demais são 0 (LB p. 226).",
     "MarioneteSemPontos": "Marionete não distribui pontos: as aptidões dela são compradas com os pontos de poder do marionetista (H2 p. 90).",
     "Compartimentos": "Compartimentos",
+    "Carga": "Carga",
+    "PesoKg": "Peso (kg)",
+    "TamanhoArma": "Tamanho da arma",
+    "TamanhoArmaMedia": "Média (tabela)",
+    "ArmaImprovisada": "Arma improvisada (−3)",
+    "MaoInabil": "Mão inábil (−3)",
+    "ViaPilula": "Via pílula colorida (3 turnos)",
     "CustoChakra": "Custo de Chakra",
     "DanoArma": "Dano de Arma",
     "DanoBaseTipo": "Tipo de Dano Base",
@@ -182,6 +189,8 @@
       "NivelUsadoDica": "Nível usado dos poderes: digite uma vez e clique no poder. Vazio usa o máximo comprado de cada poder. Shift+clique abre opções.",
       "NivelUsadoDescricao": "Nível usado dos poderes. Vazio usa o máximo comprado de cada poder. Enter confirma sem usar poder.",
       "DivisaoAnimal": "Divisão Animal",
+      "Alcance": "Alcance",
+      "Supressao": "Supressão",
       "Sentidos": "Sentidos",
       "FormaDesarmada": "Forma desarmada",
       "AtributosSociais": "Atributos sociais",
@@ -721,7 +730,8 @@
       "GyakuClone": "Gyaku (clone)",
       "SenpouRyouseiNoJutsu": "Senpou Ryousei no Jutsu",
       "SenpouRyousei": "Senpou: Ryousei",
-      "SiglasCombate": "+ CC/CD/ESQ/LM"
+      "SiglasCombate": "+ CC/CD/ESQ/LM",
+      "ImobilizarAgarre": "Imobilizar"
     }
   },
   "TYPES": {

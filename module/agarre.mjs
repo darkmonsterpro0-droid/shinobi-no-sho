@@ -22,14 +22,15 @@ const objeto = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
 
 /** Par novo: opts p/ aplicarCondicao dos dois lados. */
 export function criarParAgarre(opts = {}) {
-  const { agarrador, agarrado, id = null } = objeto(opts);
+  const { agarrador, agarrado, id = null, rodada = null } = objeto(opts);
+  const rod = Number.isFinite(Number(rodada)) && rodada !== null ? Math.max(0, Math.trunc(Number(rodada))) : null;
   const parId = typeof id === "string" && id ? id
     : `agarre-${globalThis.foundry?.utils?.randomID?.() ?? Math.random().toString(36).slice(2, 12)}`;
   const a = ref(agarrador), b = ref(agarrado);
   return {
     id: parId,
-    agarrador: { origem: b, agarre: { id: parId, papel: "agarrador", parceiro: b, origemManobra: "agarrar" } },
-    agarrado: { origem: a, agarre: { id: parId, papel: "agarrado", parceiro: a, origemManobra: "agarrar" } }
+    agarrador: { origem: b, agarre: { id: parId, papel: "agarrador", parceiro: b, origemManobra: "agarrar", rodada: rod } },
+    agarrado: { origem: a, agarre: { id: parId, papel: "agarrado", parceiro: a, origemManobra: "agarrar", rodada: rod } }
   };
 }
 
@@ -53,7 +54,8 @@ export function vinculosAgarreDeFlags(flags = []) {
     const chave = `${ag.papel}:${ag.id}`;
     if (vistos.has(chave)) continue;
     vistos.add(chave);
-    lista.push({ id: ag.id, papel: ag.papel, parceiro: ref(ag.parceiro) });
+    lista.push({ id: ag.id, papel: ag.papel, parceiro: ref(ag.parceiro),
+      rodada: Number.isFinite(Number(ag.rodada)) && ag.rodada !== null ? Number(ag.rodada) : null });
   }
   return lista;
 }
@@ -81,4 +83,19 @@ export const MODOS_SE_SOLTAR = [
 export function acertaAgarradorPorEngano(dado) {
   const d = inteiro(dado);
   return d >= 1 && d <= 4;
+}
+
+/** Imobilizar (GAS p. 34): após 1 rodada agarrado, padrão +
+ * movimento melhora p/ imobilização e a vítima testa
+ * sufocamento Dif 7+Força (−1 Precisão de Vigor por uso
+ * seguinte) ou sofre dano fixo = Precisão de Força, sem bônus
+ * de Força. Sem ação Manter: soltar/escapar/aliado já cobrem
+ * o agarre e o sistema não contabiliza ações (Ricardo). */
+export function planoManterImobilizar(opts = {}) {
+  const { forca = 0, precisaoForca = 0, manutencoes = 1, rodadasAgarrado = 0 } = objeto(opts);
+  const m = Math.max(1, inteiro(manutencoes) || 1);
+  return { podeImobilizar: inteiro(rodadasAgarrado) >= 1,
+    difSufocamento: 7 + inteiro(forca),
+    penalidadePrecisaoVigor: 1 - m,
+    danoFixo: Math.max(0, inteiro(precisaoForca)), acaoMelhorar: "movimento" };
 }

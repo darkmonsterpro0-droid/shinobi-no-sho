@@ -1,6 +1,6 @@
 # compendium/packs/ — Compêndios do módulo
 
-Estado atual (módulo v1.8.20): **520 entradas em 30 packs**, sem
+Estado atual (módulo v1.8.20): **523 entradas em 30 packs**, sem
 `efeitosCatalogo` em nenhum item (catálogo de efeitos central no
 sistema desde a v1.7.0; poder guarda `poderId` + `escolhasPoder: []`).
 Contagem por pack: aptidoes-combate 124 · hijutsus-livro-basico 52 ·
