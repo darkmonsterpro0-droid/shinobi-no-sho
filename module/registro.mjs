@@ -806,6 +806,57 @@ export function conferirAutorCard(entrada = {}) {
   return { ok: false, motivo: "autor-nao-controla-atacante-nem-defensor" };
 }
 
+/**
+ * v3.77.328 — Anti-forja do dono (decisão Ricardo: bloquear):
+ * card ACIONÁVEL (botão que aplica/desfaz/rerola) só resolve se a
+ * transação foi registrada no ator na criação pelo sistema
+ * (flags.shinobi-no-sho.transacoesChat[provenienciaId] com tipo e
+ * autor conferindo). Dono forjando o card sozinho (macro) não tem
+ * registro e bloqueia. Mestre autor passa (macro do mestre).
+ * Card informativo sem botão não exige registro. Limite honesto:
+ * dono com OWNER pode editar o próprio ator direto no Foundry —
+ * isto fecha a cunhagem pelo card, não a edição da própria ficha.
+ */
+export const TIPOS_CARD_ACIONAVEL = new Set([
+  "pericia-inata", "fluxo-defesa", "ataque", "resistencia-maior",
+  "efeito-poder-aplicavel", "uso-assistido", "genjutsu",
+  "genjutsu-notar", "economia", "dispensa-invocacao", "clones",
+  // Técnicas Bijuu/Jinchuuriki com Desfazer (custo registrado).
+  "ondaChakra", "bracoChakra", "disparoChakra", "bijuudama",
+  "transformacaoParcial", "tsunoori", "tornadoPolvo", "modoKurama"
+]);
+export function conferirProvenienciaCard(entrada = {}) {
+  const flags = ler(entrada, "flags") ?? null;
+  const autor = ler(entrada, "autor") ?? null;
+  const tipo = textoOu(ler(flags, "tipo"));
+  if (!TIPOS_CARD_ACIONAVEL.has(tipo))
+    return { ok: true, motivo: "card-informativo" };
+  if (ler(autor, "isGM") === true)
+    return { ok: true, motivo: "mestre-ou-macro-do-mestre" };
+  const autorId = textoOu(ler(autor, "id"));
+  const tx = textoOu(ler(flags, "provenienciaId"));
+  if (!autorId || !tx) return { ok: false, motivo: "sem-transacao-registrada" };
+  const registros = ler(entrada, "registros");
+  for (const mapa of Array.isArray(registros) ? registros : []) {
+    const reg = mapa && typeof mapa === "object" && Object.hasOwn(mapa, tx)
+      ? ler(mapa, tx) : null;
+    if (reg && textoOu(ler(reg, "tipo")) === tipo
+      && textoOu(ler(reg, "autorId")) === autorId)
+      return { ok: true, motivo: "transacao-registrada" };
+  }
+  return { ok: false, motivo: "sem-transacao-registrada" };
+}
+
+/** v3.77.328 — Quantidade zero some do inventário (decisão
+ * Ricardo), com opção do jogo para desligar o sumiço. Sem campo
+ * quantidade (legado) não some: só zero/negativo explícito. */
+export function itemQuantidadeZeroOculto(item, ocultar = true) {
+  if (ocultar !== true) return false;
+  const q = ler(ler(item, "system"), "quantidade");
+  const n = numeroOu(q, NaN);
+  return Number.isFinite(n) && n <= 0;
+}
+
 /** v3.77.253 — identidade de ator: uuid manda. Irmãos sintéticos
  * (dois tokens não vinculados do mesmo ator base) têm o mesmo id e
  * uuids distintos — não são o mesmo ator. Ator do mundo × sintético

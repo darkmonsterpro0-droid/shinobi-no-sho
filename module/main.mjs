@@ -473,6 +473,32 @@ Hooks.once("init", () => {
     hint: "Avisa ao equipar armas diferentes incompatíveis com Ambidestria (mesmo atributo de dano, margem de crítico e precisão). Desligue para não ver o aviso.",
     scope: "client", config: true, type: Boolean, default: true
   });
+  registrarSetting("ocultarQuantidadeZero", {
+    name: "Ocultar item com quantidade zero do inventário",
+    hint: "Item com quantidade zero some da ficha e do HUD e não equipa. Desligue para ele voltar a aparecer (ex.: para repor a quantidade).",
+    scope: "world", config: true, type: Boolean, default: true,
+    onChange: reRenderizarAbertos
+  });
+  // v3.77.330 — Ricardo: preço das armas por operação
+  // pré-estabelecida nas configurações do jogo (mundo = mestre).
+  registrarSetting("precoArmasOperacao", {
+    name: "Preço das armas: operação",
+    hint: "Muda o preço das armas na compra, na venda (metade do ajustado) e no catálogo do diálogo Comprar. O preço base do item não é reescrito.",
+    scope: "world", config: true, type: String, default: "nenhuma",
+    choices: { nenhuma: "Nenhuma (preço do livro)",
+      multiplicar: "Multiplicar por número",
+      dividir: "Dividir por número",
+      aumentarPorcentagem: "Aumentar porcentagem (%)",
+      diminuirPorcentagem: "Diminuir porcentagem (%)",
+      somar: "Somar Ryos", subtrair: "Subtrair Ryos" },
+    onChange: reRenderizarAbertos
+  });
+  registrarSetting("precoArmasValor", {
+    name: "Preço das armas: valor",
+    hint: "Número da operação acima: multiplicar/dividir usa o número (ex.: 2 ou 0,5); porcentagem usa % (ex.: 50 = +50%); somar/subtrair usa Ryos.",
+    scope: "world", config: true, type: Number, default: 1,
+    onChange: reRenderizarAbertos
+  });
   registrarSetting("senjutsuFonte", {
     name: "Senjutsu usado na mesa",
     hint: "Padrão: Senjutsu de aptidão do Guia Avançado (GAS p. 16–20). Escolha Livro Básico para usar o Senjutsu como poder (LB p. 239). O outro fica preservado, inativo e sem PP em dobro.",
@@ -564,11 +590,22 @@ Hooks.once("init", () => {
             consciencia: typeof flags.consciencia === "boolean"
               ? flags.consciencia : undefined,
             tipoAtor: atorAlvo?.type ?? "",
-            suprimidoChakra: flags.supressaoChakra === true
+            suprimidoChakra: flags.supressaoChakra === true,
+            suprimidoForma: flags.supressaoForma === true
           };
           return snsIds.some((id) =>
             SENSORES_SNS.podeDetectarSentido(id, alvo));
           } catch { return false; }
+        }
+        // v3.77.335: outline/cor por sentido (RMU/Vision 5e) —
+        // saber qual sentido detectou, sem revelar identidade.
+        getDetectionFilter() {
+          try {
+            const Filtro = foundry.canvas?.perception?.DetectionFilter
+              ?? globalThis.PIXI?.filters?.OutlineFilter;
+            return Filtro && modo.cor
+              ? new Filtro({ outlineColor: modo.cor }) : undefined;
+          } catch { return undefined; }
         }
       })({
         id: modo.id, label: modo.label, type: modo.type,
@@ -1575,6 +1612,12 @@ Hooks.once("ready", () => {
     tentarHook("createToken sentidos", () =>
       atorDe(tokenDoc)?.sincronizarSentidosToken?.());
   });
+  // v3.77.329 — mestre apagando prompt de grupo em área cancela
+  // as defesas pendentes (só o cliente do mestre que apagou age).
+  Hooks.on("deleteChatMessage", (msg, _options, userId) => {
+    tentarHook("deleteChatMessage grupo", () =>
+      ShinobiActor.cancelarGrupoAreaApagado(msg, userId));
+  });
   Hooks.on("deleteToken", (tokenDoc) => {
     // v3.77.326 — tokenId + actorId: apagar o token exibido fecha
     // pelo token (inclusive sintético actor.token) e apagar token
@@ -1880,7 +1923,9 @@ Hooks.once("ready", () => {
       const status = document.createElement("p");
       status.setAttribute("data-sns-grupo-status", "1");
       status.setAttribute("aria-live", "polite");
-      if (faltam.length) {
+      if (flags.fluxo.cancelado === true || claimGrupo?.estado === "cancelado") {
+        status.textContent = "Ataque em área: grupo cancelado pelo mestre — defesas pendentes canceladas.";
+      } else if (faltam.length) {
         status.textContent = `Ataque em área: aguardando defesa de ${faltam.map((f) => f.nome).join(", ")} (${anunciados.size}/${Math.max(0, defensorIds.length - semDefesa.length)} anunciadas).`;
       } else if (claimGrupo?.estado === "resolvido") {
         status.textContent = "Ataque em área: grupo resolvido.";

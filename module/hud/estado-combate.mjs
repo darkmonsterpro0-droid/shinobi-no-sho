@@ -32,7 +32,9 @@ export function estadoCombatePadrao() {
     alvosLocalizados: [], concentracaoEremita: false,
     // Onda 78 — chave do turno em que a concentração começou; ela só
     // completa em chave POSTERIOR (início do próximo turno do ator).
-    concentracaoEremitaApos: null
+    concentracaoEremitaApos: null,
+    // v3.77.332 — espera do Zui Quan (GAS p. 32–33): 2 turnos.
+    zuiQuanEsperaTurnos: 0
   };
 }
 
@@ -129,6 +131,7 @@ function normalizarEstadoCombateInterno(bruto) {
     "ataqueOportunoUsado", "fintarUsada", "penalidadeInvestida",
     "concentracaoEremita"]) e[chave] = e[chave] === true;
   e.hachimonUsosNaCena = intOk(e.hachimonUsosNaCena, 999) ?? 0;
+  e.zuiQuanEsperaTurnos = Math.min(2, intOk(e.zuiQuanEsperaTurnos, 2) ?? 0);
   e.recargasRapidas = intOk(e.recargasRapidas, 999) ?? 0;
   e.alvosLocalizados = Array.isArray(e.alvosLocalizados)
     ? [...new Set(e.alvosLocalizados.filter((v) => idOk(v)))].slice(0, 128) : [];
@@ -160,7 +163,7 @@ function normalizarEstadoCombateInterno(bruto) {
     feitas: Array.isArray(etapas.feitas)
       ? [...new Set(etapas.feitas.filter((v) =>
           ["Sangrando", "Morrendo", "Sufocamento", "Modo Eremita",
-            "Hachimon"].includes(v)))] : [],
+            "Hachimon", "Posturas"].includes(v)))] : [],
     concentracao: etapas.concentracao === true,
     sub: normalizarSubEtapas(etapas.sub)
   } : null;

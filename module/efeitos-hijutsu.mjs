@@ -3499,8 +3499,19 @@ export const EFEITOS_CLA = {
       "custoChakra": null,
       "custoVitalidade": null,
       "custosPk": null,
-      "descricao": "Aptidão restrita (Opção 2). O livro remete à pág. 213, que não traz regras próprias para ela (a p. 213 é o capítulo do Jinchuuriki); corresponde à aptidão Sensor (LB p. 273): dá a localização exata e ignora o erro de camuflagem.",
-      "fonte": "LB p. 193; LB p. 273"
+      "descricao": "Aptidão restrita (Opção 2; pré-requisito: Rastrear 1). Sentir Chakra: distingue todas as criaturas pela assinatura de chakra e localiza cada uma com precisão exata (ignora o erro de camuflagem, LB p. 273). Alcance padrão (ativo): 20 m + 4 m por nível em Rastrear; passivo: metade do padrão, contínuo — graças ao passivo, não sofre ataque surpresa. Alcance Estendido (Rastrear 4): concentração com selos de mão dobra o alcance padrão a partir do turno seguinte, enquanto mantiver concentração; de olhos fechados, forma a imagem do local (objetos, construções e pessoas como vultos de chakra). Medir Poder: força aproximada (nível aproximado da ficha) da criatura sentida. Analisar Emoção: mentira, felicidade, tristeza, amizade/hostilidade pelas flutuações do chakra. Localizar Sensor: sabe se criaturas próximas têm habilidade de sensor ativa e quem a possui. Identificar Genjutsu (reação, sem teste): genjutsu ativo no alcance; no próprio usuário, teste de Percepção com a Dif de resistência do genjutsu −2 níveis de dificuldade, e sucesso permite executar Kai. Medir poder/emoção e identidade são informação do mestre — o canvas mostra só presença genérica (decisão vigente).",
+      "fonte": "LB p. 193, 222–224; LB p. 273"
+    },
+    {
+      "id": "ryoushitsuKaguraShingan",
+      "nome": "Ryoushitsu Kagura Shingan",
+      "nivel": null,
+      "acao": "Aptidão",
+      "custoChakra": null,
+      "custoVitalidade": null,
+      "custosPk": null,
+      "descricao": "Aptidão restrita evolutiva do Kagura Shingan (pré-requisitos: Kagura Shingan; Rastrear 6). O alcance padrão e o alcance passivo do Kagura Shingan são dobrados. Alcance Progressivo: concentrado e imóvel por 2 minutos (20 rodadas), o alcance passa a 100 m por nível de Rastrear enquanto se mantiver imóvel e concentrado. Supressão de Chakra: mediante concentração, torna-se completamente indetectável — sensor inimigo precisa passar em teste de Rastrear com dificuldade 9 + nível de Rastrear do usuário; não funciona contra sensores de olfato ou visão; pode estender aos aliados em contato direto; usar qualquer jutsu (inclusive o Kagura Shingan) cancela a supressão, também para os aliados beneficiados. Ninja de Suporte: somente se não possuir outro poder restrito ou aptidão restrita além do Kagura Shingan, recebe gratuitamente o benefício de duas aptidões escolhidas entre (Ninja Médico e Perito: Medicina), (Intuição e Maestria para técnica/poder à escolha) e (Fascinar e Miragem), valendo quando atingir os pré-requisitos normais — escolha e concessão são da mesa (não automatizadas).",
+      "fonte": "LB p. 223–224"
     }
   ]
 };

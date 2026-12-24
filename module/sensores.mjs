@@ -25,7 +25,7 @@
 
 const S = (snsId, nome, fonte, extra = {}) => Object.freeze({
   snsId, nome, fonte,
-  categoria: "chakra", canvas: false, modoId: null, filtro: "chakra",
+  categoria: "chakra", canvas: false, modoId: null, cor: null, filtro: "chakra",
   custoChakra: null, acao: "", duracao: "", uso: "assistido",
   ignoraCamuflagem: false, todo: "",
   revelaIdentidade: false, medeQuantidade: false,
@@ -34,14 +34,14 @@ const S = (snsId, nome, fonte, extra = {}) => Object.freeze({
 
 export const SENTIDOS_SNS = Object.freeze([
   S("sns.aptidao.sensor", "Sensor (chakra)", "LB p. 83, 273", {
-    canvas: true, modoId: "snsSensorChakra", custoChakra: 5,
+    canvas: true, modoId: "snsSensorChakra", cor: "#38bdf8", custoChakra: 5,
     acao: "Movimento (uso curto) ou padrão + concentração para manter",
     duracao: "Até o início do próximo turno; maior com concentração",
     uso: "toggle", ignoraCamuflagem: true,
     todo: "Expiração do uso curto/concentração é da mesa (sem âncora de turno confiável); desligar é manual."
   }),
   S("sns.aptidao.sensor.solo", "Sensor Limitado (solo)", "LB p. 83", {
-    canvas: true, modoId: "snsSensorSolo", filtro: "solo", custoChakra: 3,
+    canvas: true, modoId: "snsSensorSolo", cor: "#a16207", filtro: "solo", custoChakra: 3,
     acao: "Movimento (mão no solo) ou padrão + concentração para manter",
     duracao: "Como o Sensor", uso: "toggle", ignoraCamuflagem: true,
     todo: "Só criatura em contato com o solo: elevação > 0 não detecta; flag tocandoSolo do mestre corrige árvore/telhado/voo baixo (não consta no livro)."
@@ -53,41 +53,41 @@ export const SENTIDOS_SNS = Object.freeze([
     todo: "Sem canvas: Rastrear Dif 20 (30 com vento/chuva/cheiros fortes) e resultado sussurrado só ao mestre; entrou alguém novo = usar de novo. Olfato natural contínuo: conversão de −3 níveis não consta (mestre ajusta)."
   }),
   S("sns.efeito-restrito.cla-inuzuka.hakkenNoJutsu", "Hakken no Jutsu (olfato)", "LB p. 164–165", {
-    categoria: "olfato", filtro: "criatura", canvas: true, modoId: "snsHakken",
+    categoria: "olfato", filtro: "criatura", canvas: true, modoId: "snsHakken", cor: "#f97316",
     custoChakra: 2, acao: "Livre", duracao: "Contínua", uso: "toggle",
     todo: "Sem teste salvo vento/chuva/cheiros fortes (Percepção, Dif do mestre — fora do canvas)."
   }),
   S("sns.efeito-restrito.cla-uzumaki.kaguraShingan", "Kagura Shingan", "LB p. 222–224, 273", {
-    canvas: true, modoId: "snsKagura", uso: "passivo-ativo",
-    acao: "Passivo contínuo; ativo (custo/ação não constam)",
+    canvas: true, modoId: "snsKagura", cor: "#e879f9", uso: "passivo-ativo",
+    acao: "Passivo contínuo (metade do alcance); ativo = alcance padrão 20 m + 4 m/Rastrear; estendido (Rastrear 4, selos + concentração) dobra o padrão a partir do turno seguinte",
     duracao: "Contínua (passivo)", ignoraCamuflagem: true,
-    todo: "Custo/ação/duração do ativo não constam — alternar o ativo não cobra nada até Ricardo definir. Medir poder/emoção fora da automação; genjutsu no alvo é informação do mestre (sem marcador por usuário nesta base)."
+    todo: "Custo do ativo/estendido não consta — alternar não cobra nada. Sem ataque surpresa (passivo), medir poder, analisar emoção, localizar sensor e identificar genjutsu (reação; no próprio usuário, Percepção Dif do genjutsu −2 níveis) são informação do mestre, sem identidade/quantidade no canvas (decisão vigente). Ryoushitsu (Rastrear 6): alcances dobrados, progressivo 100 m/Rastrear imóvel concentrado por 2 min, supressão de chakra Dif 9 + Rastrear (não contra olfato/visão; aliados em contato; usar jutsu cancela)."
   }),
   S("sns.efeito-restrito.cla-hyuuga.byakugan", "Byakugan (detecção)", "LB p. 157–159", {
-    categoria: "visao", filtro: "criatura", canvas: true, modoId: "snsByakugan",
+    categoria: "visao", filtro: "criatura", canvas: true, modoId: "snsByakugan", cor: "#f8fafc",
     custoChakra: 1, acao: "Parcial (modo)", duracao: "Contínua por uma cena",
     uso: "modo", ignoraCamuflagem: true,
     todo: "Base sem identidade: presença genérica 360° através de parede dentro do alcance. Medir poder e analisar emoções não automatizados (decisão vigente); cenário/ponto cego/Henge automático fora (não constam/decisão futura)."
   }),
   S("sns.aptidao.senjutsuNivel1", "Sensor de Chakra (Senjutsu Nv 1)", "GAS p. 16–19", {
-    canvas: true, modoId: "snsSenjutsu", uso: "modo",
+    canvas: true, modoId: "snsSenjutsu", cor: "#22c55e", uso: "modo",
     acao: "Contínuo no Modo Eremita", duracao: "Enquanto o modo durar",
     ignoraCamuflagem: true
   }),
   S("sns.aptidao.senjutsuNivel2", "Sensor de Chakra (Senjutsu Nv 2)", "GAS p. 16–19", {
-    canvas: true, modoId: "snsSenjutsu", uso: "modo",
+    canvas: true, modoId: "snsSenjutsu", cor: "#22c55e", uso: "modo",
     acao: "Contínuo no Modo Eremita", duracao: "Enquanto o modo durar",
     ignoraCamuflagem: true,
     todo: "Maximizado (ação completa + 2 Chakra Senjutsu = 50 m/Espírito) é TODO assistido nesta base."
   }),
   S("sns.modo.jinchuuriki.kurama", "Sensor de Emoções Negativas (Kurama)", "LB p. 221–222; H1 p. 52", {
-    canvas: true, modoId: "snsKurama", uso: "modo",
+    canvas: true, modoId: "snsKurama", cor: "#ef4444", uso: "modo",
     acao: "Contínuo no Modo Kurama", duracao: "Enquanto o modo durar",
     ignoraCamuflagem: true,
     todo: "Alcance = o do Sensor (texto não altera). Emoção/intenção é informação do mestre, sem leitura automática."
   }),
   S("sns.efeito-restrito.cla-yamanaka.shindenshin", "Sensor de Mentes", "LB p. 199", {
-    categoria: "mente", filtro: "consciencia", canvas: true, modoId: "snsMentes",
+    categoria: "mente", filtro: "consciencia", canvas: true, modoId: "snsMentes", cor: "#a78bfa",
     custoChakra: 2, acao: "Parcial", duracao: "Sustentada", uso: "toggle",
     todo: "Detecta ser com consciência (decisão 2026-12-13): flag consciencia=false do mestre desmarca (golem etc.); marionete não tem mente. Sem nome/pensamento."
   }),
@@ -120,6 +120,24 @@ export const SENTIDOS_SNS = Object.freeze([
   S("sns.item.samehada", "Samehada — Cheiro do Chakra", "H1 p. 90–92", {
     uso: "assistido", acao: "Não consta", duracao: "Não consta",
     todo: "Alcance/custo/assinatura não constam — TODO assistido, sem canvas. Posse por equipamentoId/snsId (sns.item.samehada) ou nome legado."
+  }),
+  // v3.77.335: Apagar Presença (H2 p. 71–72) é informação, não
+  // canvas: diferencia assinatura e mede quantidade p/ o mestre
+  // informar; marcador segue genérico (decisão vigente).
+  S("sns.efeito-restrito.hijutsu-jinton.apagarPresenca", "Apagar Presença", "H2 p. 71–72", {
+    uso: "assistido", medeQuantidade: true,
+    acao: "Passivo sobre o Sensor (pré: Sensor, Rastrear 10)",
+    duracao: "Contínua",
+    todo: "Assinatura/quantidade são informação do mestre (chip/card), nunca identidade no canvas. Progressivo (Rastrear 14): 50 m/Rastrear imóvel concentrado 2 min — botão de alcance no chip do Sensor. Supressão de Forma (Suiton/Jinton 5): botão Supressão."
+  }),
+  // v3.77.335: Transmissão Visual (H1 p. 74) — vínculo ligado no
+  // chip = corpo/invocação vinculado vê a origem (mesa confirma);
+  // sem duplicar visão do núcleo.
+  S("sns.efeito-restrito.hijutsu-rinnegan.transmissaoVisual", "Transmissão Visual", "H1 p. 74", {
+    categoria: "visao", uso: "toggle",
+    acao: "Visão compartilhada (corpos/invocações Animal/Naraka)",
+    duracao: "Enquanto o vínculo durar",
+    todo: "Ligado: sem surpresa/flanqueio/finta (exceto super-acelerada) se um vinculado vê a origem — vínculo e origem são da cena/mesa."
   })
 ]);
 
@@ -134,7 +152,7 @@ export const MODOS_DETECCAO_SNS = Object.freeze(
   [...new Map(SENTIDOS_SNS.filter((s) => s.canvas && s.modoId)
     .map((s) => [s.modoId, s])).values()]
     .map((s) => Object.freeze({
-      id: s.modoId, label: `Shinobi: ${s.nome}`, type: "OTHER",
+      id: s.modoId, label: `Shinobi: ${s.nome}`, type: "OTHER", cor: s.cor,
       walls: false, angle: 360, revelaIdentidade: false,
       // Onda 146: congelado — push forjado punha sentido alheio no modo.
       snsIds: Object.freeze(SENTIDOS_SNS.filter((x) => x.modoId === s.modoId)
@@ -166,6 +184,25 @@ const decimal = (v) => typeof v === "number" ? v
     ? Number(v.trim().replace(",", ".")) : NaN;
 const num = (v) => Number.isFinite(decimal(v))
   ? Math.min(999, Math.max(0, Math.floor(decimal(v)))) : 0;
+
+/**
+ * Alcances do Kagura Shingan (LB p. 222–224): padrão 20 m + 4 m por
+ * Rastrear (ativo), passivo = metade, estendido (Rastrear 4, selos +
+ * concentração) dobra o padrão. Ryoushitsu (Rastrear 6) dobra padrão
+ * e passivo e libera o progressivo (100 m/Rastrear, imóvel e
+ * concentrado por 2 minutos) e a supressão de chakra (Dif do teste
+ * de Rastrear do sensor = 9 + Rastrear do usuário).
+ */
+export function alcancesKagura(rastrear, ryoushitsu = false) {
+  const r = num(rastrear);
+  const dobra = ryoushitsu === true ? 2 : 1;
+  const padrao = (20 + 4 * r) * dobra;
+  return {
+    padrao, passivo: padrao / 2, estendido: padrao * 2,
+    progressivo: ryoushitsu === true ? 100 * r : null,
+    difSupressaoChakra: ryoushitsu === true ? 9 + r : null
+  };
+}
 
 /**
  * Fonte única: {tem, ligado, alcance} por snsId, derivado do ctx.
@@ -240,11 +277,38 @@ function sentidosDoAtorInterno(ctxBruto) {
       case "sns.efeito-restrito.hijutsu-kamijutsu.shikigamiNoMaiNivel2":
         return num(posse.papeisNivel) >= 2;
       case "sns.item.samehada": return posse.samehada === true;
+      case "sns.efeito-restrito.hijutsu-jinton.apagarPresenca":
+        return posse.apagarPresenca === true && variante === "normal" && rastrear >= 10;
+      case "sns.efeito-restrito.hijutsu-rinnegan.transmissaoVisual":
+        return posse.transmissaoVisual === true;
       default: return false;
     }
   };
 
+  // v3.77.335: alcance Estendido/Progressivo/Maximizado é estado
+  // do ator (flags.sentidos[snsId].alcanceModo); canvas só recebe
+  // o número. Pré-requisito do livro não cumprido = padrão.
+  const modoAlcance = (s) => {
+    const m = objeto(estadoDe(s.snsId)).alcanceModo;
+    return ["estendido", "progressivo", "maximizado"].includes(m) ? m : "padrao";
+  };
   const alcanceDe = (s, ativo) => {
+    const modo = modoAlcance(s);
+    if (modo === "progressivo") {
+      if (s.snsId.endsWith("byakugan") && rastrear >= 9) return 50 * rastrear;
+      if (s.snsId.endsWith("kaguraShingan") && posse.ryoushitsu === true)
+        return 100 * rastrear;
+      if (s.snsId === "sns.aptidao.sensor" && posse.apagarPresenca === true
+        && rastrear >= 14) return 50 * rastrear;
+    }
+    if (modo === "estendido") {
+      if (s.snsId.endsWith("byakugan") && rastrear >= 5)
+        return alcanceSensor * 2;
+      if (s.snsId.endsWith("kaguraShingan") && rastrear >= 4)
+        return alcancesKagura(rastrear, posse.ryoushitsu === true).estendido;
+    }
+    if (modo === "maximizado" && s.snsId === "sns.aptidao.senjutsuNivel2")
+      return 50 * espirito;
     switch (s.snsId) {
       case "sns.aptidao.sensor":
       case "sns.aptidao.sensor.solo":
@@ -254,8 +318,12 @@ function sentidosDoAtorInterno(ctxBruto) {
       case "sns.efeito-restrito.cla-yamanaka.shindenshin":
       case "sns.modo.jinchuuriki.kurama":
         return alcanceSensor;
-      case "sns.efeito-restrito.cla-uzumaki.kaguraShingan":
-        return ativo ? 20 + 4 * rastrear : (20 + 4 * rastrear) / 2;
+      case "sns.efeito-restrito.cla-uzumaki.kaguraShingan": {
+        // Ryoushitsu Kagura Shingan dobra padrão e passivo (LB p. 223).
+        const padrao = (20 + 4 * rastrear)
+          * (posse.ryoushitsu === true ? 2 : 1);
+        return ativo ? padrao : padrao / 2;
+      }
       case "sns.aptidao.senjutsuNivel1": return 5 + espirito;
       case "sns.aptidao.senjutsuNivel2": return 10 + 2 * espirito;
       case "sns.efeito-restrito.hijutsu-jingokuon.osekkai": return 10;
@@ -328,6 +396,31 @@ function sentidosDoAtorInterno(ctxBruto) {
       // sentido que o ator não tem). Onda 172: desligado, Kagura
       // anuncia o passivo — flag ativo residual não dobra o chip.
       alcance: tem ? alcanceDe(s, ativo && !desligadoPor) : null,
+      // Kagura/Ryoushitsu (LB p. 222–224): números derivados p/ ficha/HUD.
+      ...(s.snsId === "sns.efeito-restrito.cla-uzumaki.kaguraShingan" && tem
+        ? (() => { const a = alcancesKagura(rastrear, posse.ryoushitsu === true);
+            return { alcancePadrao: a.padrao, alcancePassivo: a.passivo,
+              alcanceEstendido: a.estendido,
+              alcanceProgressivo: a.progressivo,
+              difSupressaoChakra: a.difSupressaoChakra,
+              ryoushitsu: posse.ryoushitsu === true }; })()
+        : {}),
+      alcanceModo: modoAlcance(s),
+      // Modos de alcance que o livro libera p/ este ator (chip).
+      alcanceModos: !tem ? [] : [
+        ...(s.snsId.endsWith("byakugan") && rastrear >= 5
+          ? [{ id: "estendido", rotulo: "Estendido" }] : []),
+        ...(s.snsId.endsWith("byakugan") && rastrear >= 9
+          ? [{ id: "progressivo", rotulo: "Progressivo" }] : []),
+        ...(s.snsId.endsWith("kaguraShingan") && rastrear >= 4
+          ? [{ id: "estendido", rotulo: "Estendido" }] : []),
+        ...(s.snsId.endsWith("kaguraShingan") && posse.ryoushitsu === true
+          ? [{ id: "progressivo", rotulo: "Progressivo" }] : []),
+        ...(s.snsId === "sns.aptidao.sensor" && posse.apagarPresenca === true
+          && rastrear >= 14 ? [{ id: "progressivo", rotulo: "Progressivo" }] : []),
+        ...(s.snsId === "sns.aptidao.senjutsuNivel2"
+          ? [{ id: "maximizado", rotulo: "Maximizado", custoChakra: 2 }] : [])
+      ],
       desligadoPor,
       alternavel: tem && (s.uso === "toggle" || s.uso === "passivo-ativo")
         && !(s.snsId === "sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva"
@@ -359,6 +452,10 @@ function podeDetectarSentidoInterno(snsId, alvo = {}) {
   // escondia o token e suprimia o chakra no filtro puro).
   if (alvo.hidden === true) return false;
   if (alvo.suprimidoChakra === true && s.filtro === "chakra") return false;
+  // v3.77.335: Supressão de Forma (H2 p. 71–72) bloqueia todos os
+  // sensores exceto solo; Visão de Chakra (Byakugan) vê através.
+  if (alvo.suprimidoForma === true && s.filtro !== "solo"
+    && !s.snsId.endsWith("byakugan")) return false;
   // Onda 232: chakra > 0 é > 0 — o floor do num() apagava
   // fração positiva (<1); hex/bool/Infinity seguem fora (decimal).
   const chakraPositivo = Number.isFinite(decimal(alvo.chakra))
