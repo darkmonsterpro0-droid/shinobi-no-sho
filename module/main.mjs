@@ -642,7 +642,8 @@ Hooks.once("init", () => {
               ? flags.consciencia : undefined,
             tipoAtor: atorAlvo.type ?? "",
             suprimidoChakra: flags.supressaoChakra === true,
-            suprimidoForma: flags.supressaoForma === true
+            suprimidoForma: flags.supressaoForma === true,
+            sementeTransmissora: flags.sementeTransmissora ?? false
           };
           let barra = null;
           for (const obs of observadores) {
@@ -681,6 +682,24 @@ Hooks.once("init", () => {
       });
     });
   }
+  // v3.77.338 Kumo Soukei: token entra na teia fixa -> aviso dono/mestre.
+  Hooks.on("updateToken",(doc,changes)=>{
+    try{
+      if(changes?.x===undefined&&changes?.y===undefined) return;
+      const cena=doc?.parent; if(!cena) return;
+      for(const r of cena.regions??[]){
+        const k=r.flags?.["shinobi-no-sho"]?.kumoSoukei; if(!k||k.atorId===doc.actorId) continue;
+        const centro={x:(changes.x??doc.x)+(doc.width??1)*(cena.grid?.size??50)/2,y:(changes.y??doc.y)+(doc.height??1)*(cena.grid?.size??50)/2};
+        let dentro=false; try{dentro=r.testPoint(centro);}catch{}
+        if(!dentro) continue;
+        const dono=game.actors?.get(k.atorId);
+        const sentidos=doc.actor?.sentidos?.()??[];
+        if(sentidos.some(x=>x.ligado&&["sensor","byakugan","kagura"].includes(x.id))) continue;
+        const alvos=game.users.filter(u=>u.isGM||dono?.testUserPermission?.(u,"OWNER")).map(u=>u.id);
+        ChatMessage.create({content:`<p><strong>Kumo Soukei</strong>: algo tocou a teia.</p>`,whisper:alvos});
+      }
+    }catch{}
+  });
   for (const hook of ["canvasReady", "updateToken", "createToken",
     "deleteToken", "updateActor", "controlToken", "refreshToken"])
     Hooks.on(hook, () => desenharBarrasChakraSensor());
@@ -714,8 +733,13 @@ Hooks.once("init", () => {
               ? flags.consciencia : undefined,
             tipoAtor: atorAlvo?.type ?? "",
             suprimidoChakra: flags.supressaoChakra === true,
-            suprimidoForma: flags.supressaoForma === true
+            suprimidoForma: flags.supressaoForma === true,
+            sementeTransmissora: flags.sementeTransmissora ?? false
           };
+          const observador = visionSource?.object?.actor ?? visionSource?.actor ?? null;
+          if (typeof alvo.sementeTransmissora === "string" && observador
+            && alvo.sementeTransmissora !== (observador.uuid ?? observador.id))
+            alvo.sementeTransmissora = false;
           return snsIds.some((id) =>
             SENSORES_SNS.podeDetectarSentido(id, alvo));
           } catch { return false; }

@@ -1415,7 +1415,7 @@ export const EFEITOS_HIJUTSU = {
       "custoChakra": null,
       "custoVitalidade": null,
       "custosPk": null,
-      "descricao": "Efeito de Sakin (pré-requisitos: Inteligência 6; Areia Especial). Sela o Pó de Ouro (ou a Areia de Ferro, para Satetsu) em selo gravado na pele, seguindo as regras do Selo de Armazenamento Maior (Livro Básico, p. 114). Criar o selo pela primeira vez requer 1 hora; selar depois requer 1 rodada; liberar é ação livre.",
+      "descricao": "Efeito de Sakin/Satetsu (pré-requisitos: Inteligência 6; Areia Especial). Auxiliar da Areia Especial do Sabaku Hijutsu: sela toda a Areia Especial disponível pelo nível do poder (Pó de Ouro ou Areia de Ferro) em selo permanente na pele, sem ocupar compartimentos, mantendo propriedades e benefícios, reutilizável; nunca sela técnica, objeto ou outra substância. Pelas regras do Selo de Armazenamento Maior (Livro Básico, p. 114-115), 1 chakra por compartimento selado ou liberado. Criar o selo requer 1 hora; selar requer 1 rodada; liberar é ação livre, inclusive antes da ação defensiva.",
       "fonte": "H2 p. 65-66"
     },
     {

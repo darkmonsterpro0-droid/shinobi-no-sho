@@ -94,6 +94,12 @@ export const SENTIDOS_SNS = Object.freeze([
     custoChakra: 2, acao: "Parcial", duracao: "Sustentada", uso: "toggle",
     todo: "Detecta ser com consciência (decisão 2026-12-13): flag consciencia=false do mestre desmarca (golem etc.); marionete não tem mente. Sem nome/pensamento."
   }),
+  S("sns.efeito-restrito.cla-senju.transmissor", "Transmissor (semente)", "LB p. 83, 176, 180", {
+    filtro: "semente", canvas: true, modoId: "snsTransmissor", cor: "#84cc16", visao: { padrao: "transmissão da semente", obra: "semente de madeira rastreia quem a carrega", adaptacao: "contorno verde-lima vazado pulsando só em quem carrega a semente", knockout: true, wave: true, espessura: 2, alphaThreshold: 0.35 }, custoChakra: 5,
+    acao: "Movimento (uso curto) ou padrão + concentração para manter",
+    duracao: "Como o Sensor; semente contínua", uso: "toggle", ignoraCamuflagem: true,
+    todo: "Mesmas regras/custo/alcance do Sensor (LB p. 83), mas só detecta quem carrega a semente (LB p. 176); sem assinatura nem quantidade. Marcar semente no alvo mirado na carta Sensores."
+  }),
   S("sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva", "Sensor Limitado (audição)", "H2 p. 48–49", {
     categoria: "audicao", filtro: "criatura", uso: "toggle",
     acao: "Rastrear 8: limitado; Rastrear 12: contínuo sem custo",
@@ -278,6 +284,7 @@ function sentidosDoAtorInterno(ctxBruto) {
       case "sns.aptidao.senjutsuNivel2": return num(posse.senjutsuNivel) >= 2;
       case "sns.modo.jinchuuriki.kurama": return posse.kurama === true;
       case "sns.efeito-restrito.cla-yamanaka.shindenshin": return num(posse.mentesNivel) >= 3;
+      case "sns.efeito-restrito.cla-senju.transmissor": return posse.transmissor === true;
       case "sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva":
         return posse.audicao === true && rastrear >= 8;
       case "sns.efeito-restrito.hijutsu-jingokuon.osekkai": return posse.osekkai === true;
@@ -326,6 +333,7 @@ function sentidosDoAtorInterno(ctxBruto) {
       case "sns.efeito-restrito.cla-hyuuga.byakugan":
       case "sns.efeito-restrito.cla-yamanaka.shindenshin":
       case "sns.modo.jinchuuriki.kurama":
+      case "sns.efeito-restrito.cla-senju.transmissor":
         return alcanceSensor;
       case "sns.efeito-restrito.cla-uzumaki.kaguraShingan": {
         // Ryoushitsu Kagura Shingan dobra padrão e passivo (LB p. 223).
@@ -484,6 +492,7 @@ function podeDetectarSentidoInterno(snsId, alvo = {}) {
       if (typeof alvo.tipoAtor === "string"
         && alvo.tipoAtor.trim().toLowerCase() === "marionete") return false;
       return alvo.consciencia !== false;
+    case "semente": return alvo.sementeTransmissora === true || (typeof alvo.sementeTransmissora === "string" && alvo.sementeTransmissora.trim() !== "");
     case "criatura": return true;
     default: return false;
   }

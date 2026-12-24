@@ -11,8 +11,9 @@
  * Módulo puro: sem Foundry, testável em Node.
  */
 import {
-  danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, espacosCoracaoJiongu, danoArmaNekozume, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, deslocamentoBolhaFlutuante
+  danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, espacosCoracaoJiongu, danoArmaNekozume, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, deslocamentoBolhaFlutuante, planoAreiaSelada
 } from "./config.mjs";
+export { planoAreiaSelada };
 
 // Onda 149: saneamento de automacao.mjs (cópia local, sem ciclo).
 // Número finito/string decimal; flag só true.
@@ -200,10 +201,18 @@ export function planoTenketsuByakugan(nivelJuuken) {
   return { difVigor: 7 + 2 * n, chakraSelado: 2 };
 }
 
-export function planoMangekyouVisao(pontosVisao) {
+/** Mangekyou (LB p. 183–184): 10 Pontos de Visão (ambos os
+ * olhos), ofuscado a cada 3 perdidos; não regenera — exceção:
+ * Descanso do Sharingan após zerar a 1ª vez (24h sem usar)
+ * regenera até 5, mantendo ofuscado −3; zerar a 2ª vez cega;
+ * Eterno não paga visão nem sofre Perdendo a Visão. */
+export function planoMangekyouVisao(pontosVisao, opts = {}) {
   const p = Math.max(0, Math.floor(dec(pontosVisao)));
-  return { pontosVisaoMax: 10,
-    ofuscado: p <= 1 ? 3 : p <= 4 ? 2 : p <= 7 ? 1 : 0 };
+  const eterno = opts && typeof opts === "object" && opts.eterno === true;
+  return { pontosVisaoMax: 10, pontosVisao: p,
+    ofuscado: eterno ? 0 : p <= 1 ? 3 : p <= 4 ? 2 : p <= 7 ? 1 : 0,
+    regeneraSemDescanso: false, descansoMaximo: 5,
+    custoVisao: eterno ? 0 : null };
 }
 
 export function planoJiraikenExplosao(nivelPoder, espirito) {
@@ -1058,12 +1067,12 @@ export function planoExplosaoSonora(nivelUsado) {
     acertosSurdezPermanente: nivel >= 10 ? 3 : null };
 }
 
-// Badalar do Sino (H2 p. 52): Nv 6 padrão, custo não consta no
-// livro (null), Vigor Dif −2, impedido 1 turno; Nv 8 +atordoado;
-// Nv 10 paralisado 2 turnos.
+// Badalar do Sino (H2 p. 52): Nv 6 padrão, sem custo detalhado
+// na descrição = nível usado (regra geral LB p. 86), Vigor
+// Dif −2, impedido 1 turno; Nv 8 +atordoado; Nv 10 paralisado.
 export function planoBadalarDoSino(nivelUsado) {
   const nivel = Math.max(0, Math.floor(dec(nivelUsado)));
-  return { nivelEfeito: 6, acao: "padrao", custoChakra: null,
+  return { nivelEfeito: 6, acao: "padrao", custoChakra: nivel,
     ajusteDifVigor: -2,
     condicoes: nivel >= 10 ? ["paralisado"]
       : nivel >= 8 ? ["impedido", "atordoado"] : ["impedido"],
@@ -1071,9 +1080,11 @@ export function planoBadalarDoSino(nivelUsado) {
 }
 
 // Osekkai (H2 p. 52): completa, alcance 10m, concentração, sem
-// selos; custo não consta no livro (null).
-export function planoOsekkai() {
-  return { acao: "completa", custoChakra: null, alcanceMetros: 10,
+// selos; sem custo detalhado = nível usado (LB p. 86).
+export function planoOsekkai(nivelUsado = 1) {
+  return { acao: "completa",
+    custoChakra: Math.max(1, Math.floor(dec(nivelUsado)) || 1),
+    alcanceMetros: 10,
     duracao: "concentracao", selos: false };
 }
 
@@ -1277,18 +1288,6 @@ export function planoSakin(espirito = 0) {
     elementosPermitidos: ["jiton2", "fuuton", "doton"],
     areiaEspecialObrigatoria: true,
     sabakuExcluidos: ["armaduraDeAreia", "piramide"] };
-}
-
-// Areia Selada (H2 p. 65–66): Inteligência 6 + Areia Especial,
-// selar 1 rodada (criar o selo 1 hora), liberar ação livre, toque,
-// permanente, selo na pele sem compartimentos, sela toda a areia
-// disponível pelo nível; custo "ver texto" (Selo de Armazenamento
-// Maior, LB p. 114) — não consta aqui, null sem inventar.
-export function planoAreiaSelada() {
-  return { preRequisitoInteligencia: 6, preRequisitoAreiaEspecial: true,
-    acaoSelar: "1 rodada", primeiraVez: "1 hora", liberarAcao: "livre",
-    alcance: "toque", duracao: "permanente", custoChakra: null,
-    compartimentos: 0, selaTodaAreiaDisponivel: true };
 }
 
 // Armadura de Pó de Ouro (H2 p. 66): padrão, custo 3, sem selos,

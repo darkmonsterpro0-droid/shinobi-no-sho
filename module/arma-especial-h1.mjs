@@ -190,6 +190,13 @@ export function transicaoArmaEspecialH1(armaId, tecnicaId, estado = {}, ctx = {}
  * após), Controle Total custa o nível total enquanto ativo.
  * Kurama é forma própria da Kyuubi (p. 50–52): sequência da mesa. */
 const ORDEM_MODOS_JIN = ["", "presenca", "manto", "modo", "forma"];
+/** Decisão Ricardo 2026-12-24: a Duração Segura conta o turno de
+ * ativação — ativar já é o turno 1 (o início seguinte é o 2).
+ * Trocar de modo não zera (duração é na cena); desativar zera. */
+export function contadorJinchuurikiNaAtivacao(modoNovo, turnosAtuais) {
+  if (typeof modoNovo !== "string" || !modoNovo) return 0;
+  return Math.max(1, Math.floor(num(turnosAtuais)) || 0);
+}
 export function planoJinchuurikiH1(ctx = {}) {
   const c = obj(ctx), nivel = Math.max(1, Math.min(10, num(c.nivel) || 1));
   const atual = typeof c.modoAtual === "string" ? c.modoAtual : "";
@@ -199,7 +206,10 @@ export function planoJinchuurikiH1(ctx = {}) {
   const duracaoSegura = 1 + nivel, turnos = num(c.turnosNoModo);
   const controleTotal = c.controleTotal === true;
   const aposSegura = turnos > duracaoSegura;
-  const danoVitalidadeTurno = controleTotal || !atual ? 0
+  // Lote 4 (bug): Forma não sofre dano (só Manto/Modo; Presença só
+  // após a segura) — H1 p. 23. Kurama: texto próprio, mesa.
+  const danoVitalidadeTurno = controleTotal || !atual
+    || atual === "forma" || atual === "kurama" ? 0
     : atual === "presenca" ? (aposSegura ? nivel : 0)
     : aposSegura ? nivel * 2 : nivel;
   return { nivel, modoAtual: atual, modoDestino: destino, sequenciaOk,
@@ -208,7 +218,44 @@ export function planoJinchuurikiH1(ctx = {}) {
     duracaoSegura, turnosNoModo: turnos, aposDuracaoSegura: aposSegura,
     danoVitalidadeTurno, custoControleTotal: nivel,
     linhas: [
-      `Duração Segura ${duracaoSegura} turnos (1+nível ${nivel}); dano em Vitalidade ${nivel}/turno no Manto/Modo/Forma, dobro após a segura; Presença só causa após a segura; Controle Total isenta (H1 p. 23).`,
+      `Duração Segura ${duracaoSegura} turnos (1+nível ${nivel}); dano em Vitalidade ${nivel}/turno no Manto/Modo, dobro após a segura; Presença só causa após a segura e Forma não causa; Controle Total isenta (H1 p. 23).`,
       `Controle Total: custo único de ${nivel} de chakra enquanto ativo (nível total); sem pagar técnica com Vitalidade; Kai automático no início do 2º turno sob ilusão (H1 p. 23–24) — aplicação é da mesa.`,
       "Chakra Bijuu: Chakra Expandido grátis e reserva separada (não drenável/selável no corpo; drenar fora causa dano fixo = nível) (H1 p. 26) — reserva é da mesa."] };
+}
+
+/** Lote 2 H1 (v3.77.340) — fecháveis sem inventar custo/regra. */
+/** Kujaku Myoho mora no H2 p. 15–18 (clã Hoshigakure), não no H1:
+ * qualquer efeito custa 1 Ponto de Saúde além do chakra, salvo
+ * texto diverso (Cura 2, H2 p. 16–17). Fora da origem: 0. */
+export function custoPontosSaudeKujaku(efeitoId, origemId) {
+  if (origemId !== "hoshigakure" || efeitoId === "chakraExpandido") return 0;
+  return efeitoId === "kujakuMyohoCura" ? 2 : 1;
+}
+/** Tendō (H1 p. 71): 1 turno de espera por cada 5 de chakra
+ * consumidos em técnica do Caminho Deva. Divisão arredonda
+ * para cima (LB p. 26): 12 de chakra = 3 turnos. */
+export function planoDescansoTendo(custoChakra) {
+  return Math.ceil(num(custoChakra) / 5);
+}
+const BIJUUS_SOLTAS = {
+  ichibi: ["Ichibi — Shukaku", 1], nibi: ["Nibi — Matatabi", 2],
+  sanbi: ["Sanbi — Isobu", 3], yonbi: ["Yonbi — Son Goku", 4],
+  gobi: ["Gobi — Kokuō", 5], rokubi: ["Rokubi — Saiken", 6],
+  nanabi: ["Nanabi — Chōmei", 7], hachibi: ["Hachibi — Gyūki", 8],
+  kyuubi: ["Kyuubi — Kurama", 9]
+};
+/** Ficha da Bijuu solta (H1 p. 23): NC 20, atributos pelas regras
+ * normais + modificadores de tamanho (valores por Bijuu não
+ * constam — mestre distribui), sem perícias (teste usa o nível
+ * integral do atributo), sem aptidões, único poder Jinchuuriki
+ * 10 usando só a Forma Bijuu permanente e suas técnicas,
+ * Vitalidade/Chakra infinitos; só derrota selando. */
+export function planoBijuuSolta(bijuuId) {
+  const b = BIJUUS_SOLTAS[bijuuId];
+  if (!b) return null;
+  return { bijuuId, nome: b[0], caudas: b[1], nc: 20,
+    nivelJinchuuriki: 10, modo: "forma", tamanho: "Colossal",
+    vitalidadeInfinita: true, chakraInfinito: true,
+    periciaUsaAtributoIntegral: true, aptidoes: 0,
+    linhas: [`${b[0]} solta (H1 p. 23): NC 20; Jinchuuriki 10, só Forma Bijuu permanente e técnicas da forma; Vitalidade e Chakra infinitos; sem perícias (atributo integral) e sem aptidões; só é derrotada selando-a. Atributos: distribuir pelas regras normais + tamanho — valores por Bijuu não constam.`] };
 }
