@@ -3894,17 +3894,177 @@ export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10,
       selos: efeito.selos ?? true, habilidadeTeste: efeito.habilidadeTeste ?? "nenhum",
       area: efeitoEmArea(efeito) } };
 }
-/** Preview restrito: custo do catálogo (null = variável/não consta,
- * não inventa), Vitalidade quando o livro cobra, ação do efeito.
- * Selos/pré-requisito não são campo do catálogo restrito — ver texto. */
-export function previewUsoEfeitoRestrito(efeito, { nivelUsado = null, comprado = null } = {}) {
+/** v3.77.341 — Custo-fórmula de efeito restrito: fonte única
+ * preview/descritor/executor (antes só no descritor; preview dizia
+ * "variável" e Jiraiken/Enmaku cobravam nível usado contra o livro,
+ * que manda nível do Poder — H2 p. 19–21). Vocabulário fechado:
+ * nivelUsado | nivelPoder | N+nivel | Nxnivel | NxnivelPoder |
+ * metadeOcultismo (½ Ocultismo p/ cima, H2 p. 59–61) | fixo:N.
+ * v3.77.343 — regra geral LB p. 86: custo de chakra ao usar um
+ * poder é igual ao nível usado, salvo descrição com custo
+ * diferente ou sem custo. Efeito de ação sem custo detalhado na
+ * própria descrição custa o nível usado (Ricardo, 2026-12-24:
+ * sempre ler o efeito antes — Guizo H2 p. 51 tem regra própria:
+ * nível usado OU 0 por 6 projéteis com guizos, Dif Vigor 13).
+ * Arredondamento LB p. 26: divisões para cima, qualquer
+ * parâmetro; única exceção Limite de Poder/Perícia (p/ baixo). */
+export const CUSTO_FORMULA_EFEITO_RESTRITO = Object.freeze({
+  shintenshin: "nivelUsado", jiraiken: "nivelPoder", enmaku: "nivelPoder",
+  jiraikenExplosaoAberta: "nivelPoder", bakushou: "nivelPoder",
+  jiraikenExplosaoControlada: "nivelPoder", selamentoDeTinta: "2xnivelPoder",
+  pergaminhoDaSuperBesta: "2xnivel", nendoBunshinVolatil: "3+nivel",
+  kajousatsu: "nivelUsado", kageMane: "nivelUsado",
+  kageManeShuriken: "nivelUsado", kageKubishibari: "nivelUsado",
+  kageyose: "nivelUsado", kageNui: "nivelUsado", kagezukami: "nivelUsado",
+  shindenshin: "nivelUsado", shinranshin: "nivelUsado",
+  shintenKugutsuJuin: "nivelUsado", ebulicao: "nivelUsado",
+  vulcao: "nivelUsado", bolhaTinta: "nivelUsado",
+  soproAcido: "nivelUsado", bolhaSufocante: "nivelUsado",
+  // Nintaijutsu segue o Ninpou (H1 p. 61) = nível usado (LB p. 91).
+  elbow: "nivelUsado", straight: "nivelUsado", lariat: "nivelUsado",
+  hellStab: "nivelUsado", guillotineDrop: "nivelUsado",
+  lingerBomb: "nivelUsado", reverseChop: "nivelUsado",
+  // Lote 3 H2: custo no texto do bloco, antes sem estrutura.
+  infligirMedo: "nivelUsado", // 1/nível usado (H2 p. 39–40)
+  genkaiHakuriNoJutsu: "nivelUsado", // nível usado (H2 p. 75–76)
+  adicaoDePeso: "nivelUsado", // como Pele de Pedra (H2 p. 73–74; LB p. 91)
+  tentaculoDeFios: "metadeOcultismo", // ½ Ocultismo p/ cima (H2 p. 59–61)
+  costuraDeMembros: "fixo:3", // parcial + 3 (H2 p. 59; restaurar membro = 10, cena)
+  // Lote 4 resíduos LB: Kaiten ofensivo 2 (defensivo 1/nível usado
+  // no Defender com Técnica, LB p. 160–161); Juuho ½ nível do poder
+  // por turno (p. 162, p/ cima — arredondamento não consta, regra
+  // geral LB); 128 nível do poder (p. 162).
+  hakkeshouKaiten: "fixo:2", juuhoSoshiken: "metadeNivelPoder",
+  hakkeHyakunijuuhachiShou: "nivelPoder",
+  // Senju: técnica que segue efeito Ninpou custa nível usado
+  // (LB p. 91): Daijurin/Selar = Raio, Mokujōheki/Shichūrō =
+  // Barreira, Golem/Mokujin = Golem, Nitten segue Selar (p. 176–180).
+  // Transmissor sem custo detalhado: regra geral nível usado.
+  sonsDeGuizo: "nivelUsado", // H2 p. 51: nível usado ou 0 (projéteis)
+  kageShibari: "nivelPoder", // LB p. 176: 1 por nível do poder
+  daijurin: "nivelUsado", selarChakra: "nivelUsado",
+  mokujoheki: "nivelUsado", shichuro: "nivelUsado",
+  golem: "nivelUsado", mokujin: "nivelUsado", nittenSuishu: "nivelUsado",
+  // Lote C H2 (descrição primeiro): Cortina paga metade do nível
+  // do Tremor usado, p/ cima (H2 p. 32; LB p. 26); Golem de Terra
+  // segue o Golem de Pedra (H2 p. 32/74); Sopro/Chuva sem custo
+  // detalhado = nível usado (LB p. 86; metade/dreno são variante/
+  // consequência, não custo-base — H2 p. 112/135).
+  cortinaDePoeira: "metadeNivelUsado",
+  golemDeTerraInsaciavel: "nivelUsado", soproConcentrado: "nivelUsado",
+  chuvaDeEsporos: "nivelUsado"
+});
+/** Efeitos cuja descrição traz custo próprio (subcustos, NC do
+ * alvo, custo da técnica anulada, Vitalidade, sem custo etc.) —
+ * a regra geral LB p. 86 NÃO sobrescreve; seguem assistidos/
+ * subcusto. Lidos um a um na auditoria v3.77.343. */
+export const CUSTO_PROPRIO_TEXTO_RESTRITO = Object.freeze(new Set([
+  "gyakuKuchiyose", "senpouRyouseiNoJutsu", "tendoLevitarAcelerar",
+  "tendoRepelir", "tendoAtrair", "gedoReceptor", "gedoCaminhosMaiores",
+  "gedoNarakaMaior", "gedoCaminhoDaVida",
+  "controleDeCaloria", "kagutsuchi", "kamui", "espelhoAgua", "forcaVapor",
+  "areiaSelada" // H2 p.65-66: ver texto, 1/compartimento (LB p.114)
+]));
+/** Fórmula de custo do efeito restrito: tabela, ou regra geral
+ * nível usado p/ efeito de ação sem custo detalhado (LB p. 86).
+ * Passiva/aptidão/controle não é uso de jutsu: sem fórmula. */
+export function formulaCustoEfeitoRestrito(efeito) {
+  if (!efeito || typeof efeito !== "object") return null;
+  if (Object.hasOwn(CUSTO_FORMULA_EFEITO_RESTRITO, efeito.id))
+    return CUSTO_FORMULA_EFEITO_RESTRITO[efeito.id];
+  if (typeof efeito.custoChakra === "number"
+    || typeof efeito.custoVitalidade === "number"
+    || (Array.isArray(efeito.custosPk) && efeito.custosPk.length)
+    || CUSTO_PROPRIO_TEXTO_RESTRITO.has(efeito.id)) return null;
+  return ["Aptidão", "Poder", "Item"].includes(efeito.acao) ? null : "nivelUsado";
+}
+// Areia Selada (H2 p. 65-66): auxiliar da Areia Especial do
+// Sabaku (H1 p. 31-32), nao armazenamento generico. Sela TODA a
+// Areia Especial disponivel pelo nivel do poder (1 compartimento
+// por nivel), selo na pele sem ocupar compartimentos, mantem
+// propriedades/beneficios, reutilizavel. Pelas regras do Selo de
+// Armazenamento Maior (LB p. 114-115): 1 chakra por compartimento
+// selado ou liberado; criar selo 1 hora, selar 1 rodada, liberar
+// acao livre (inclusive antes da acao defensiva).
+export function planoAreiaSelada(nivelPoder = 3, seladaAtual = 0) {
+  const capacidade = Math.max(0, Math.min(10,
+    Math.floor(finitoOu(nivelPoder)) || 0));
+  const selada = Math.max(0, Math.min(capacidade,
+    Math.floor(finitoOu(seladaAtual)) || 0));
+  const disponivel = capacidade - selada;
+  const liberar = capacidade > 0 && disponivel === 0;
+  const movidos = liberar ? selada : disponivel;
+  return { preRequisitoInteligencia: 6, preRequisitoAreiaEspecial: true,
+    somenteAreiaEspecial: true, mantemPropriedades: true,
+    capacidadeCompartimentos: capacidade, seladaAtual: selada,
+    disponivel, acaoUso: liberar ? "liberar" : "selar",
+    compartimentosMovidos: movidos, custoChakra: movidos,
+    custoPorCompartimento: 1, acaoSelar: "1 rodada",
+    primeiraVez: "1 hora", liberarAcao: "livre",
+    liberarAntesDefesa: true, alcance: "toque",
+    duracao: "permanente", compartimentos: 0,
+    compartimentosEquipamento: 0, selaTodaAreiaDisponivel: true,
+    reutilizavel: true };
+}
+
+/** Kibaku Nendo (H2 p. 76-80): alem do chakra, TODO efeito e
+ * tecnica consome Bombas de Argila = nivel usado ou o indicado
+ * (Mina Explosiva/Volatil = nivel usado; Montaria/Nendo Bunshin
+ * = 1 ou mais, minimo 1). Boca de Moldagem e aptidao que CRIA
+ * bombas: nao debita. 1 compartimento carrega ate 30. */
+export function custoArgilaKibaku(origemId, efeito, nivelBruto) {
+  if (origemId !== "kibakuNendo" || !efeito
+    || ["Aptidão", "Poder", "Item"].includes(efeito.acao)) return 0;
+  if (["montaria", "nendoBunshin"].includes(efeito.id)) return 1;
+  return Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto)) || 0));
+}
+/** Relampago Negro (H2 p. 104), modo ativavel da aptidao
+ * (decisao Ricardo 2026-12-24): ligado, efeito do elemento
+ * beneficiado (Raiton) paga +2 de chakra e margem de critico
+ * -2 (15-16 vira 13-16); outro elemento nao paga nem ganha.
+ * Nao afeta Energizar nem acumula com Lamina de Raios Nv 9. */
+export function planoRelampagoNegro({ ativo = false, poderId = "", elemento = "", efeitoId = "", nivelUsado = 0 } = {}) {
+  const aplica = ativo === true && (poderId === "raiton" || elemento === "raiton")
+    && efeitoId !== "energizar"
+    && !(efeitoId === "laminaDeRaios" && nivelUsado >= 9);
+  return { aplica, custoExtra: aplica ? 2 : 0, margemDelta: aplica ? -2 : 0 };
+}
+export function resolverCustoFormulaRestrito(formula, { nivelUsado = 1, comprado = null, ocultismo = null } = {}) {
+  const usado = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelUsado)) || 0));
+  const poder = comprado == null ? usado
+    : Math.max(0, Math.min(10, Math.floor(finitoOu(comprado)) || 0));
+  const f = typeof formula === "string" ? formula : "";
+  if (f === "nivelUsado") return usado;
+  if (f === "nivelPoder") return poder;
+  if (f === "areiaSeladaCompartimentos") return poder; // selar/liberar toda: 1/compartimento
+  if (f === "metadeOcultismo")
+    return ocultismo == null ? null : Math.ceil(Math.max(0, finitoOu(ocultismo)) / 2);
+  if (f === "metadeNivelPoder") return Math.ceil(poder / 2);
+  if (f === "metadeNivelUsado") return Math.ceil(usado / 2); // LB p. 26
+  const m = /^(\d{1,2})([+x])nivel(Poder)?$/.exec(f);
+  if (m) { const base = m[3] ? poder : usado;
+    return m[2] === "+" ? Number(m[1]) + base : Number(m[1]) * base; }
+  const fixo = /^fixo:(\d{1,3})$/.exec(f);
+  return fixo ? Number(fixo[1]) : null;
+}
+
+/** Preview restrito: custo do catálogo/fórmula (null = variável/não
+ * consta, não inventa), Vitalidade quando o livro cobra, ação do
+ * efeito. Selos/pré-requisito não são campo do catálogo — ver texto. */
+export function previewUsoEfeitoRestrito(efeito, { nivelUsado = null, comprado = null, ocultismo = null, origemId = "", areiaSeladaAtual = 0 } = {}) {
   if (!efeito) return null;
   const minimo = typeof efeito.nivel === "number" ? efeito.nivel : 1;
   const teto = Math.max(minimo, Math.min(10, comprado ?? minimo));
   const nivel = nivelUsadoValido(nivelUsado ?? teto, { minimo, comprado: teto });
+  const areiaSelada = efeito.id === "areiaSelada"
+    ? planoAreiaSelada(teto, areiaSeladaAtual) : null;
+  const chakra = areiaSelada ? areiaSelada.custoChakra
+    : typeof efeito.custoChakra === "number" ? efeito.custoChakra
+    : resolverCustoFormulaRestrito(formulaCustoEfeitoRestrito(efeito),
+        { nivelUsado: nivel, comprado: teto, ocultismo });
   return { nivelUsado: nivel, minimo, comprado: teto,
-    chakra: typeof efeito.custoChakra === "number" ? efeito.custoChakra : null,
-    chakraVariavel: typeof efeito.custoChakra !== "number",
+    chakra, chakraVariavel: chakra === null, areiaSelada,
+    argila: custoArgilaKibaku(origemId, efeito, nivel),
     vitalidade: typeof efeito.custoVitalidade === "number" ? efeito.custoVitalidade : 0,
     execucao: { acao: efeito.acao ?? "", selos: null } };
 }
@@ -4081,6 +4241,61 @@ export function difResistenciaEfeito(efeito, nivelBruto, espirito = 0) {
 export function difResistenciaMagen(nivelBruto, inteligencia = 0) {
   const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
   return 9 + nivel + Math.ceil(Math.max(0, finitoOu(inteligencia)) / 2);
+}
+
+/** Ilusão Fluida [meta] (LB p. 238): Dif usa Int do ALVO, só se
+ * Int do usuário >= dobro do nível USADO de Magen (decisão
+ * Ricardo 2026-12-24; pré-requisito de compra Int 12/Magen 6
+ * fica no catálogo). Sem Int do alvo, dif null (assistido
+ * honesto, nunca inventar). */
+export function difMagenIlusaoFluida({ nivelUsado = 0,
+  inteligencia = 0, inteligenciaAlvo = null } = {}) {
+  const aplicavel = finitoOu(inteligencia) >= 12
+    && finitoOu(inteligencia) >= 2 * finitoOu(nivelUsado);
+  if (!aplicavel) return { aplicavel: false, dif: null };
+  if (inteligenciaAlvo === null || inteligenciaAlvo === undefined
+    || !Number.isFinite(Number(inteligenciaAlvo)))
+    return { aplicavel: true, dif: null };
+  return { aplicavel: true,
+    dif: difResistenciaMagen(nivelUsado, Number(inteligenciaAlvo)) };
+}
+
+/** Regras especiais das armas revisadas (GAS p. 61-65), executor:
+ * Espada de Duas Lâminas +5 com Ambidestria (p. 62); Martelo de
+ * Guerra ignora 2 de dureza de objetos/corpos (p. 65); Cimitarra
+ * crítico Sangrando 1 por 3 de dano base (p. 61). */
+export function regraEspecialArmaGas(armaId, { ambidestria = false } = {}) {
+  const arma = armaTabelaPorId(textoTrim(armaId));
+  if (!arma) return null;
+  return { armaId: arma.id,
+    danoArma: arma.id === "espadaDuasLaminas" && ambidestria ? 5 : arma.danoArma,
+    ignoraDureza: arma.id === "marteloGuerra" ? 2 : 0,
+    sangrandoDivisor: arma.id === "cimitarra" ? 3 : 4 };
+}
+
+/** Regras especiais de arma LB p.130–135 (texto → dado do executor). */
+export function regraEspecialArmaLb(armaId, { ambidestria = false } = {}) {
+  const id = textoTrim(armaId) === "bastao" ? "bastaoD" : textoTrim(armaId);
+  const arma = armaTabelaPorId(id);
+  if (!arma && id !== "manopla") return null;
+  return { armaId: id, fonte: "LB p. 130–135",
+    desarmarSemPenalidade: (arma?.manobrasSemPenalidade ?? []).includes("desarmar"),
+    agarrarSemPenalidade: (arma?.manobrasSemPenalidade ?? []).includes("agarrar"),
+    penalidadeBloquearDesarmado: id === "foice" ? -1 : 0,
+    penalidadeDesarmarContraUsuario: id === "aianNakkuru" ? -2 : 0,
+    bonusArremesso: id === "aianNakkuru" ? 1 : 0,
+    alcanceCC: id === "chicote" || id === "correnteCravos" ? 4 : null,
+    arremessoComCCForca: id === "lanca",
+    fuutonSemSelos: id === "lequeGigante",
+    potencializarFuutonGratis: id === "lequeGigante",
+    bloqueioSemFerimento: id === "manopla",
+    bonusDuplaSemAmbidestria: id === "bastaoD" && !ambidestria ? 2 : 0,
+    notas: [id === "foice" ? "Bloquear desarmado contra Foice: −1 CC (LB p. 131)." : "",
+      id === "aianNakkuru" ? "Desarmar contra usuário de Aian Nakkuru: −2; arremesso +1 (LB p. 130)." : "",
+      id === "lequeGigante" ? "Leque Gigante: Fuuton sem selos, Potencializar grátis p/ Fuuton (LB p. 132; GAS p. 64–65)." : "",
+      id === "manopla" ? "Manopla: bloqueio sem ferimento (LB p. 133)." : "",
+      id === "bastaoD" && !ambidestria ? "Bastão dupla sem Ambidestria: +2 (LB p. 130)." : "",
+      id === "lanca" ? "Lança arremessada usa CC/Força (LB p. 132)." : ""].filter(Boolean) };
 }
 
 /**
@@ -4944,6 +5159,7 @@ export const MODOS = [
   { id: "monstroDeAgua", nome: "Monstro de Água", fonte: "H1 p. 13", tipo: "poder", ativacao: "Ação padrão", custo: "— (o livro não declara custo)", duracao: "Sustentada", beneficios: ["Tamanho Enorme", "Ataques corporais com os benefícios do Braço de Água (+3 de Espírito no lugar da Força)", "Funde-se com água já existente (o livro não declara a quantidade)"] },
   { id: "armaduraDeRaios", nome: "Armadura de Raios", fonte: "H1 p. 64–65", tipo: "aptidao", ativacao: "Ação parcial", custo: "Nv 1: 4; Nv 2: 6; Nv 3: 8 de chakra", duracao: "Nv 1 sustentada; Nv 2+ contínua", beneficios: ["Dureza de corpo 1/2/3 (maior vence)", "Deslocamento +5/+10/+15 m e acelerado", "Nv 2+: +1/+2 de dano em efeitos Nintaijutsu", "Ataques corporais sob Energizar Raiton (vantagem elemental no card)"] },
   { id: "yamataNoJutsu", nome: "Yamata no Jutsu", fonte: "H2 p. 40–41", tipo: "aptidao", ativacao: "Ação de movimento", custo: "Nv 1: 5; Nv 2: 7 de chakra", duracao: "Contínua", beneficios: ["Forma de serpente Enorme (Nv 2: Imenso)", "Bônus em Destreza igual ao de Força e Vigor da forma", "+1 de Dureza de Corpo (Nv 2: +2)", "Incapaz de usar armas ou técnicas além das do Hebi Ninpou (sem selos, sem penalidade por combate próximo)"] },
+  { id: "relampagoNegro", nome: "Relâmpago Negro", fonte: "H2 p. 104", tipo: "aptidao", ativacao: "Declarar antes do efeito (modo)", custo: "+2 de chakra por efeito Raiton", duracao: "Enquanto ligado", beneficios: ["Efeito Raiton: +2 de chakra e margem de crítico −2 (15–16 vira 13–16)", "Outro elemento: sem custo e sem bônus", "Não afeta Energizar; não acumula com Lâmina de Raios Nv 9"] },
   { id: "modoChou", nome: "Modo Chou (Controle de Caloria)", fonte: "LB p. 154", tipo: "poder", ativacao: "Ação parcial (Controle de Caloria Nv 3)", custo: "Verde: 3 Vit; Amarelo: 5 Vit; Vermelho: 7 Vit (1×/cena cada nível)", duracao: "1 cena (por pílulas: contínua por 3 turnos)", beneficios: ["Deixa de sofrer as penalidades da Resiliência", "Pode substituir Agilidade pelo dobro do nível do Baika Ninpou no deslocamento e em testes de Finta (sem aumento do Baika)", "Pré-requisito: Controle de Caloria, Vigor 14 (pílula colorida dispensa); Verde −3 Vit/+6 chakra/Força +2, Amarelo −5/+10/+4, Vermelho −7/+14/+6 e entra no Modo Chou — custo, chakra (teto da reserva), bônus de Força, ordem maior→menor e penalidade ao fim são do sistema (LB p. 154–155)"] }
 ];
 
@@ -5800,6 +6016,31 @@ const EFEITOS_PERMITIDOS_RESTRITOS = {
   jiton2: "ninpou+imergir+colisaoDeOndas",
   jinton: "doton"
 };
+/** Efeitos Ninpou novos (GAS p. 48-55) por origem real do sistema:
+ * Kikai=Aburame, Mokuton=Senju, Hyouton=Yuki, Hebi=Hebinomichi,
+ * Ototon=Jingokuon, Futton/Youton=Mei, Jiton=Jiton II, Kumo=
+ * Gorudogumo, Sumi=Chouju Giga. Flutuar é só Fuuton/Leque (p. 54):
+ * nenhum hijutsu. Kujaku Myoho mora no H2 p. 15-18 (clã
+ * Hoshigakure, container do clã): Projetar (GAS p. 49) e
+ * Repelir (GAS p. 50-51) entram por essa origem. */
+export const NINPOU_NOVOS_POR_ORIGEM = Object.freeze({
+  aburame: ["danoContinuo", "purificar", "repelir", "cegante"],
+  senju: ["danoContinuo", "deslocamentoVacuo", "projetar", "repelir", "cegante"],
+  dokujutsu: ["danoContinuo", "purificar", "cegante"],
+  yuki: ["danoContinuo", "deslocamentoVacuo", "projetar", "repelir", "cegante", "desastre"],
+  hebinomichi: ["danoContinuo", "projetar", "purificar", "repelir", "cegante"],
+  jingokuon: ["danoContinuo", "projetar", "repelir"],
+  mei: ["danoContinuo", "projetar", "cegante", "desastre"],
+  shakuton: ["danoContinuo"],
+  shouton: ["danoContinuo", "deslocamentoVacuo", "projetar", "repelir", "cegante"],
+  jiton2: ["deslocamentoVacuo", "projetar", "repelir", "desastre"],
+  kamijutsu: ["projetar", "repelir", "cegante"],
+  gorudogumo: ["projetar", "purificar", "repelir", "cegante"],
+  kibakuNendo: ["projetar", "repelir"],
+  choujuGiga: ["repelir", "cegante"],
+  ranton: ["cegante"],
+  hoshigakure: ["projetar", "repelir"]
+});
 const efeitoComumComoRestrito = (e) => ({ id: e.id, nome: e.nome,
   nivel: e.nivel ?? null, acao: e.acao ?? "Padrão",
   custoChakra: e.custo ?? null, custoVitalidade: null, custosPk: null,
@@ -5843,8 +6084,12 @@ export function efeitosDeHijutsu(hijutsuId) {
   const extra = remissao
     ? (EFEITOS_CLA[remissao[0]] ?? []).filter((e) => e.id === remissao[1]) : [];
   const vistos = new Set();
-  return [...efeitosPermitidosRestrito(id), ...exclusivos, ...kugutsu, ...extra, ...base]
-    .filter((e) => e?.id && !vistos.has(e.id) && vistos.add(e.id))
+  const ninpouNovos = (NINPOU_NOVOS_POR_ORIGEM[id] ?? [])
+    .map((eid) => efeitoComumPorId(eid)).filter(Boolean).map(efeitoComumComoRestrito);
+  return [...efeitosPermitidosRestrito(id), ...ninpouNovos, ...exclusivos, ...kugutsu, ...extra, ...base]
+    // Flutuar (GAS p. 54) é só Fuuton com Leque Gigante: sai da
+    // lista genérica Ninpou dos restritos (Shouton/Jiton II).
+    .filter((e) => e?.id && e.id !== "flutuar" && !vistos.has(e.id) && vistos.add(e.id))
     .map(efeitoRestritoComGate);
 }
 
@@ -6004,16 +6249,20 @@ export function efeitosDeCla(claIdOuNome) {
       : chave === "hoshigakure" // H2 p. 15-16: remissão ao Uzumaki
         ? (EFEITOS_CLA.uzumaki ?? []).filter((e) => e.id === "chakraExpandido") : [];
   const permitidosCla = { aburame: ["canhao","orbe","raio","barreira","flechas","ricochete","coluna","nuvem","soproDestrutivo","missil"],
-    senju: "ninpou+imergir", yuki: "ninpou+imergir" }[chave];
+    senju: "ninpou+imergir", yuki: "ninpou+imergir",
+    // Kujaku Myoho (H2 p. 16): efeitos permitidos do Ninpou roxo.
+    hoshigakure: ["canhao","criarArma","orbe","raio","barreira","flechas","lanca","ricochete","coluna","energizar","soproDestrutivo","correnteza","missil","ondaExplosiva","algemar","meteoros"] }[chave];
   const comuns = permitidosCla
     ? (Array.isArray(permitidosCla)
         ? permitidosCla.map((eid) => efeitoComumPorId(eid)).filter(Boolean)
         : [...efeitosEscolhiveisPoderComum("ninpou"), efeitoComumPorId("imergir")].filter(Boolean))
         .map(efeitoComumComoRestrito)
     : [];
+  const ninpouNovos = (NINPOU_NOVOS_POR_ORIGEM[chave] ?? [])
+    .map((eid) => efeitoComumPorId(eid)).filter(Boolean).map(efeitoComumComoRestrito);
   const vistos = new Set();
-  return [...comuns, ...extra, ...base]
-    .filter((e) => e?.id && !vistos.has(e.id) && vistos.add(e.id))
+  return [...comuns, ...ninpouNovos, ...extra, ...base]
+    .filter((e) => e?.id && e.id !== "flutuar" && !vistos.has(e.id) && vistos.add(e.id))
     .map((e) => emblemaEfeitoCla(efeitoRestritoComGate(e), chave));
 }
 
@@ -6449,7 +6698,10 @@ export const RECURSOS_ESPECIAIS = [
   { id: "pk", nome: "Pontos Kami (PK)", formula: "3 × Espírito", condicao: "Aptidão Shikigami no Mai (Kamijutsu)", fonte: "H1 p. 57–61" },
   { id: "senjutsu", nome: "Chakra Senjutsu", formula: "½ do maior entre Vigor e Espírito", condicao: "Senjutsu Nível 1+ (Modo Eremita)", fonte: "GAS p. 16–18" },
   { id: "kujaku", nome: "Pontos de Saúde (Kujaku)", formula: "10 pontos ao comprar o 1º ponto do poder", condicao: "Kujaku Myoho (clã Hoshigakure)", fonte: "H2 p. 15–16" },
-  { id: "jiongu", nome: "Corações (Jiongu)", formula: "Espaços nos níveis 1, 2, 4, 6, 8 — máx. 5", condicao: "Poder Jiongu", fonte: "H2 p. 53–57" }
+  { id: "jiongu", nome: "Corações (Jiongu)", formula: "Espaços nos níveis 1, 2, 4, 6, 8 — máx. 5", condicao: "Poder Jiongu", fonte: "H2 p. 53–57" },
+  { id: "argila", nome: "Bombas de Argila", formula: "1 compartimento = 30", condicao: "Kibaku Nendo", fonte: "H2 p. 76–80" },
+  { id: "areiaSelada", nome: "Areia Especial Selada", formula: "1 compartimento por nível do poder", condicao: "Jiton II com Areia Selada + Areia Especial", fonte: "H2 p. 65–66" },
+  { id: "visao", nome: "Pontos de Visão", formula: "10 pontos (ambos os olhos)", condicao: "Mangekyou Sharingan", fonte: "LB p. 183–184" }
 ];
 
 /* v2.40.3 — TENDENCIAS saiu com a aba Identidade (removida do sistema a pedido do usuário). */
@@ -7066,13 +7318,13 @@ export const HIJUTSU_DETALHES = [
   { id: "dokujutsu", nome: "Dokujutsu", livro: "LB", fonte: "LB p. 201; GAS p. 8–10 (revisão)", atualizacoes: [{ tipo: "revisao", fonte: "GAS p. 8–10", nota: "Revisão marcada com * (GAS p. 7): vale o texto do Guia em detrimento do original." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "Venefício 4; aptidão Químico", recursoEspecial: null, mecanica: "Atributo-chave: Venefício (não Espírito/Inteligência). Alcance Médio (10 m + 2 m por nível de Venefício); tamanho 1 m por nível de Venefício. Veneno Melhorado: +2 níveis gratuitos em Venefício para testes e pré-requisitos de fabricação, Dif de resistência do veneno 8 + Venefício, métodos de contágio melhorados e acesso aos Venenos Especiais. Dano com veneno por contágio (Inalação basta chegar, Toque basta acertar, Corrente Sanguínea grau 2+). Efeitos permitidos GAS p. 9–10, incl. Dano Contínuo, Purificar e Cegante.", todo: "O custo de chakra do Energizar Venenoso não é informado no livro (GAS p. 10) — não consta, sem débito inventado. Dose/veneno específico consumido é item da mesa." },
   { id: "hachimon", nome: "Hachimon Tonkou", livro: "LB", fonte: "LB p. 202", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Bônus de Força via Hachimon servem para dano e testes de Força, não para CC (LB p. 251). Causa dano na Vitalidade (não consome chakra — LB p. 84–86).", todo: "As técnicas de Taijutsu associadas aos portões (Omote Renge, Ura Renge, Asa Kujaku, Hirudora, Sekizō e Yagai, LB p. 210–212) não foram transcritas em detalhe por estarem fora do escopo pedido (efeitos dos 8 portões); seus pré-requisitos e ações constam nas p. 210–212. O dano por turno do 7º portão é \"1 por nível do poder\" e foi deixado como null por variar." },
   { id: "hibon", nome: "Hibon Ninpou", livro: "LB", fonte: "LB p. 212", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Hijutsu de estilo único: funciona como o Ninpou comum, mas com duas bonificações à escolha (dano +1, dureza +2 ou Dif de resistência +1) e acesso aos efeitos exclusivos de um dos cinco elementos básicos, sem contar como elemento comum.", todo: "" },
-  { id: "jinchuuriki", nome: "Jinchuuriki", livro: "LB", fonte: "LB p. 213; H1 p. 22–52", atualizacoes: [{ tipo: "complemento", fonte: "H1 p. 22–52", nota: "Modos, técnicas gerais, tabelas das 9 Bijuu e Controle Total." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Modos: Presença Bijuu (ação livre); Manto Bijuu e Modo Bijuu (ação parcial, exigem o modo anterior ativo); voltar a modo inferior é ação livre. Dano na Vitalidade = nível usado, na ativação do Manto/Modo e no início de cada turno seguinte (Presença e Forma não causam dano, salvo transformação forçada). Duração Segura = 1 + nível do poder; depois dela, o dano na Vitalidade dobra e até a Presença causa dano. Teste de Domínio: 2d8 sem precisão, Dif 9, quando a Vitalidade chega a 0 usando o poder ou sob forte estresse. Controle Total (nível por tabela da Bijuu — Ichibi 5; Nibi 5; Sanbi 5; Yonbi 5; Gobi 6; Rokubi 6; Nanabi 7; Hachibi 8; Kyuubi 10): não sofre dano na Vitalidade; custo de chakra igual ao nível total do poder, pago uma única vez enquanto ativo; Duração Segura deixa de valer; não pode pagar custos de técnica com Vitalidade; Kai da Bijuu automático no início do 2º turno sob ilusão. Técnicas gerais: Onda de Chakra (Nv 3; dano base 2× nível; Vigor Dif 7 + 2× nível), Braço de Chakra (Nv 4; alcance 10 m + 4 m/nível; dureza 3× nível), Disparo de Chakra (Nv 5; dano base 2× nível; alcance Longo 15 m + 6 m/nível), Bijuudama (Nv 7; dano base 3× nível; custo 1/2 do dano). Potência da Besta (Nv 2; H1 p. 26): com algum modo ativo, dano base corporal = (Esp ÷ 2) + Dano de Arma (1; Nv 4 → 2; Nv 5 → 3; Nv 6+ → 4). Modo Bijuu (H1 p. 22): mantém o Manto; Agi +2, dureza de corpo +1 (total 2); Onda/Disparo/Bijuudama +2 de dano; não pode fazer selos nem usar poderes/técnicas que não sejam as gerais. Forma Bijuu (H1 p. 22): mantém Manto e Modo; dureza de corpo +1 (total 3); perde o bônus de Agilidade e a condição acelerado; não pode usar o Braço de Chakra; tamanho Enorme (Nv 8 Imenso; Nv 10 Colossal). Transformação Parcial (H1 p. 22): com a Presença ativa; custo metade do nível do poder; braço/cauda segue as regras do Braço de Chakra (alcance 5 m; sem Perseguir, Puxar, Aumento de Número ou de Tamanho). Tabelas de benefícios por nível das 9 Bijuu: H1 p. 29–52 (ver ficha, aba Clã/Hijutsu).", todo: "Ficha da Bijuu solta (NC 20, H1 p. 23) — fora do escopo: a Bijuu solta não tem ficha de ator. Dano de Arma da Garra Felina para Aoi Katon 7+ — confirmado que não consta no livro (GAS p. 100–102, v2.8.0). Bônus de Força do Manto Bijuu por cauda (H1 p. 22) é informado na ficha — o jogador aplica; o sistema não altera o atributo sozinho." },
+  { id: "jinchuuriki", nome: "Jinchuuriki", livro: "LB", fonte: "LB p. 213; H1 p. 22–52", atualizacoes: [{ tipo: "complemento", fonte: "H1 p. 22–52", nota: "Modos, técnicas gerais, tabelas das 9 Bijuu e Controle Total." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Modos: Presença Bijuu (ação livre); Manto Bijuu e Modo Bijuu (ação parcial, exigem o modo anterior ativo); voltar a modo inferior é ação livre. Dano na Vitalidade = nível usado, na ativação do Manto/Modo e no início de cada turno seguinte (Presença e Forma não causam dano, salvo transformação forçada). Duração Segura = 1 + nível do poder; depois dela, o dano na Vitalidade dobra e até a Presença causa dano. Teste de Domínio: 2d8 sem precisão, Dif 9, quando a Vitalidade chega a 0 usando o poder ou sob forte estresse. Controle Total (nível por tabela da Bijuu — Ichibi 5; Nibi 5; Sanbi 5; Yonbi 5; Gobi 6; Rokubi 6; Nanabi 7; Hachibi 8; Kyuubi 10): não sofre dano na Vitalidade; custo de chakra igual ao nível total do poder, pago uma única vez enquanto ativo; Duração Segura deixa de valer; não pode pagar custos de técnica com Vitalidade; Kai da Bijuu automático no início do 2º turno sob ilusão. Técnicas gerais: Onda de Chakra (Nv 3; dano base 2× nível; Vigor Dif 7 + 2× nível), Braço de Chakra (Nv 4; alcance 10 m + 4 m/nível; dureza 3× nível), Disparo de Chakra (Nv 5; dano base 2× nível; alcance Longo 15 m + 6 m/nível), Bijuudama (Nv 7; dano base 3× nível; custo 1/2 do dano). Potência da Besta (Nv 2; H1 p. 26): com algum modo ativo, dano base corporal = (Esp ÷ 2) + Dano de Arma (1; Nv 4 → 2; Nv 5 → 3; Nv 6+ → 4). Modo Bijuu (H1 p. 22): mantém o Manto; Agi +2, dureza de corpo +1 (total 2); Onda/Disparo/Bijuudama +2 de dano; não pode fazer selos nem usar poderes/técnicas que não sejam as gerais. Forma Bijuu (H1 p. 22): mantém Manto e Modo; dureza de corpo +1 (total 3); perde o bônus de Agilidade e a condição acelerado; não pode usar o Braço de Chakra; tamanho Enorme (Nv 8 Imenso; Nv 10 Colossal). Transformação Parcial (H1 p. 22): com a Presença ativa; custo metade do nível do poder; braço/cauda segue as regras do Braço de Chakra (alcance 5 m; sem Perseguir, Puxar, Aumento de Número ou de Tamanho). Tabelas de benefícios por nível das 9 Bijuu: H1 p. 29–52 (ver ficha, aba Clã/Hijutsu).", todo: "Ficha da Bijuu solta (NC 20, H1 p. 23) no pack bijuus-soltas-hijutsus-4-1b (v3.77.340); atributos por Bijuu não constam — mestre distribui. Dano de Arma da Garra Felina para Aoi Katon 7+ — confirmado que não consta no livro (GAS p. 100–102, v2.8.0). Bônus de Força do Manto Bijuu por cauda (H1 p. 22) é informado na ficha — o jogador aplica; o sistema não altera o atributo sozinho." },
   { id: "kuchiyose", nome: "Kuchiyose", livro: "LB", fonte: "LB p. 224; GAS p. 10 (Macaco, revisão)", atualizacoes: [{ tipo: "revisao", fonte: "GAS p. 10–12", nota: "Revisão marcada com *: Kuchiyose: Macaco." }, { tipo: "complemento", fonte: "H2 p. 80–85", nota: "Novas espécies: Doninha, Marisco, Salamandra, Tartaruga." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "v1.6.0 — Poder Kuchiyose (LB p. 224–232): pré-requisito Espírito ou Inteligência 6; ação Padrão; duração Contínua; 1×/cena (2× como Hijutsu); custo de chakra = 2 × nível usado; NC máx. da invocação = 2 × nível usado (−2 com 2 criaturas); 1 ou 2 criaturas. Como Hijutsu: Comandar Parceiro melhorado e +1 uso/cena. Como poder comum com clã ou outro hijutsu: invocações são capangas (−3 de precisão). Ficha da criatura: ator tipo \"invocacao\" (catálogo ESPECIES_KUCHIYOSE, 23 espécies).", todo: "Gyaku Kuchiyose e Senpou: Ryousei no Jutsu — ver o hijutsu Senjutsu (GAS p. 20–21, v2.8.0)." },
   { id: "magen", nome: "Magen", livro: "LB", fonte: "LB p. 233", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "Inteligência 6; aptidões Fascinar, Miragem e Ilusão Profunda", recursoEspecial: null, mecanica: "Ação padrão (salvo se o efeito disser o contrário). Custo de chakra = nível do efeito usado. O usuário não faz teste de precisão. Alvo testa Inteligência, Dif = 9 + nível do poder + Inteligência ÷ 2; alcance 5 m + 1 m por Inteligência. Notar a partir do 2º turno; cancelar com Kai ou dano ≥ dobro do custo de chakra do genjutsu.", todo: "" },
   { id: "senjutsu", nome: "Senjutsu", livro: "LB", fonte: "LB p. 239; GAS p. 16–20 (revisão, Níveis 1–3)", atualizacoes: [{ tipo: "revisao", fonte: "GAS p. 16–20", nota: "Revisão marcada com * (GAS p. 7): Níveis 1–3; vale o texto do Guia." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "Nv 1: Vigor e Espírito 10; Kuchiyose 7 ou (Mokuton 7 e Regeneração). Nv 2: Senjutsu Nv 1; Kuchiyose 8 ou Mokuton 8. Nv 3: Senjutsu Nv 2; Kuchiyose 9 ou Mokuton 9", recursoEspecial: "senjutsu", mecanica: "Entrar no Modo Eremita: 1 ação padrão de concentração; se for atacado e receber dano ou forçado a se defender, perde a concentração. Chakra Senjutsu = ½ do maior entre Vigor e Espírito; limite de 10 minutos no Modo Eremita por dia. Bônus (gastar 1 ponto de Chakra Senjutsu, ação livre, até o início do próximo turno): Força +4; Dano Base +2 para um ataque; Precisão de Ataque +1; Precisão de Defesa +1; Acelerado; Dificuldades de Técnicas +1; Dureza de Corpo +1. Nv 2: Chakra +20 (1×/cena) e Vitalidade +30 (1×/cena). Nv 3: Surto de Chakra Natural (1 ação padrão, 1×/dia) entra no Modo Eremita imediatamente.", todo: "" },
   { id: "tensai", nome: "Tensai", livro: "LB", fonte: "LB p. 241–244", atualizacoes: [{ tipo: "complemento", fonte: "H1 p. 7", nota: "Demônio do Vento (Fuuma): aptidão restrita, deve ser uma das 2 Aptidões Especiais." }, { tipo: "complemento", fonte: "H1 p. 18", nota: "Lâmina da Lua (Yotsuki): aptidão restrita, deve ser uma das 2 Aptidões Especiais." }, { tipo: "complemento", fonte: "H2 p. 69–71", nota: "Kakuran Taijutsu: nova Aptidão Especial (ver entrada própria Kakuran Tensai)." }, { tipo: "complemento", fonte: "H2 p. 104", nota: "Relâmpago Negro: nova Aptidão Especial (ver entrada própria Kuroi Kaminari)." }, { tipo: "complemento", fonte: "H2 p. 113–115", nota: "Nan no Kaizou: novas Aptidões Especiais (ver entrada própria)." }, { tipo: "complemento", fonte: "GAS p. 99–108", nota: "Genialidade: poderes das Bijuus para não-Jinchuurikis dão acesso às aptidões do Tensai (limite 1–2 Especiais)." }], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Poder Restrito: Versatilidade ou Hibon Ninpou. Aptidões Restritas: Aprendizagem Rápida, Talento Natural, Técnica Avançada. Aptidões Especiais (máx. 2, Nv 2 não conta no limite): Capacidade (+1 dano base de Ninpou/elementos, exceto efeitos exclusivos; Esp 8), Controle Perfeito (usa Int em vez de Esp para todos os parâmetros dos poderes/aptidões; Int 8), Instinto de Batalha (+1 na base de uma Habilidade de Combate; Des ou Agi 8), Deus do Trovão (técnica Hiraishin; Fuuinjutsu 8, Int 14), Presa de Prata (Hatake), Vontade do Fogo (Sarutobi), Maximizar (Senju). Genialidade (GAS p. 99–108): quem tem um poder das Bijuus para não-Jinchuurikis pode comprar Talento Natural, Técnica Avançada, Capacidade, Controle Perfeito e Instinto de Batalha, com limite de 1–2 Aptidões Especiais.", todo: "" },
   { id: "versatilidade", nome: "Versatilidade", livro: "LB", fonte: "LB p. 242", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Hijutsu de gênio: dois poderes versáteis (da lista Ninpou, Suiton, Katon, Doton, Fuuton, Raiton, Fuuinjutsu) em um só poder, com efeitos de nível 1 de ambos e escolha alternada a partir do nível 2 (máximo de 2 escolhas seguidas para o mesmo poder).", todo: "" },
-  { id: "jiton2", nome: "Jiton II (Sakin / Satetsu)", livro: "H2", fonte: "H2 p. 63 — substitui o Jiton (H1 p. 53)", atualizacoes: [{ tipo: "substituicao", fonte: "H2 p. 63", nota: "Substitui o Jiton (H1 p. 53) — o Jiton antigo não está listado; não usar os dois juntos." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Dois poderes separados: Sakin e Satetsu. Sakin tem vantagem contra Katon e desvantagem contra Suiton; Satetsu tem vantagem contra Katon e desvantagem contra Suiton. Substitui o Jiton do vol. 1 — não usar os dois juntos.", todo: "Custo de chakra de Ouro Reluzente não consta no livro (bloco sem linha de custo). Custo de chakra de Areia Selada consta como 'ver texto' e o texto remete ao Selo de Armazenamento Maior do Livro Básico (p. 114), cujo custo não foi verificado nesta pesquisa. Custo de chakra de Membros de Ferro registrado como 1 por membro (o livro diz '1 por membro'); o custo de ativação do Manto registrado como 1 por turno mantido ativo, conforme o texto." },
+  { id: "jiton2", nome: "Jiton II (Sakin / Satetsu)", livro: "H2", fonte: "H2 p. 63 — substitui o Jiton (H1 p. 53)", atualizacoes: [{ tipo: "substituicao", fonte: "H2 p. 63", nota: "Substitui o Jiton (H1 p. 53) — o Jiton antigo não está listado; não usar os dois juntos." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Dois poderes separados: Sakin e Satetsu. Sakin tem vantagem contra Katon e desvantagem contra Suiton; Satetsu tem vantagem contra Katon e desvantagem contra Suiton. Substitui o Jiton do vol. 1 — não usar os dois juntos.", todo: "Custo de chakra de Ouro Reluzente não consta no livro (bloco sem linha de custo). Areia Selada (v3.77.345): auxiliar da Areia Especial, 1 chakra/compartimento selado ou liberado (H2 p. 65-66; LB p. 114-115). Custo de chakra de Membros de Ferro registrado como 1 por membro (o livro diz '1 por membro'); o custo de ativação do Manto registrado como 1 por turno mantido ativo, conforme o texto." },
   { id: "juuinka", nome: "Juuinka", livro: "H1", fonte: "H1 p. 54", atualizacoes: [], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Menciona a regra opcional de 2 Hijutsus (H1 p. 54) — sem detalhá-la.", todo: "" },
   { id: "kamijutsu", nome: "Kamijutsu", livro: "H1", fonte: "H1 p. 57–61", atualizacoes: [], tipo: "poderEAptidoes", claAssociado: null, preRequisitos: "", recursoEspecial: "pk", mecanica: "Pontos Kami (PK) = 3 × Espírito (variante opcional: 3 × Arte — H1 p. 57–61; o sistema usa Espírito por padrão).", todo: "" },
   { id: "nintaijutsu", nome: "Nintaijutsu", livro: "H1", fonte: "H1 p. 61–65", atualizacoes: [], tipo: "poderEAptidoes", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Dano comum = nível + ½ Força. Armadura de Raios em 3 níveis.", todo: "" },
@@ -7090,7 +7342,7 @@ export const HIJUTSU_DETALHES = [
   { id: "jiongu", nome: "Jiongu", livro: "H2", fonte: "H2 p. 53–62", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "Aptidão Corpo de Fios (Ocultismo 2)", recursoEspecial: "jiongu", mecanica: "Comprado uma única vez; ao comprar, escolhe 1 poder elemental básico como natureza do primeiro coração e recebe o efeito Canhão do nível 1. Espaços de Coração nos níveis 1, 2, 4, 6 e 8 — máximo de 5 (4 + o original). Cada coração dá uma natureza de chakra; efeitos usam o nível de Jiongu como nível do poder. Chakra Expandido Jiongu: +10% de chakra máximo por coração além do primeiro (máx. +40% com 5 corações). Perder corações: acerto crítico mata 1 coração; dano que levaria a 0 de Vit consome corações igual ao grau do dano (ou 2 por Dano Fixo) e o usuário volta a 1 de Vit.", todo: "" },
   { id: "kakuranTensai", nome: "Kakuran Tensai", livro: "H2", fonte: "H2 p. 69–71", atualizacoes: [], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "", todo: "" },
   { id: "jinton", nome: "Jinton", livro: "H2", fonte: "H2 p. 71–76", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Kekkei Touta: Elemento Poeira. Poder restrito: Jinton (p. 75–76); efeitos Doton (p. 72–74).", todo: "A aptidão Maximizar (mencionada na Opção 1 de Hijutsu, 'ver Clã Senju, apenas para Jinton ou Doton') entra no gate do Jinton por remissão (v3.77.334), regra do Senju LB p. 175. Custo de chakra de Adição de Peso consta como 'ver texto' e remete ao custo do Pele de Pedra (Doton), não verificado nesta pesquisa; o custo de Golem de Pedra não consta no livro (bloco sem linha de custo). O custo de chakra de Genkai Hakuri no Jutsu é variável ('nível usado do poder'), por isso registrado como null." },
-  { id: "kibakuNendo", nome: "Kibaku Nendo", livro: "H2", fonte: "H2 p. 76–80", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Perícia-chave: Arte (no lugar do Espírito). Todo efeito causa +2 de dano. Fraco contra Raiton (penalidades do Confronto Elemental). Bombas de Argila: quantidade igual ao nível do poder usado; 1 compartimento carrega até 30 bombas. Recebe gratuitamente 1 nível em Doton (Canhão com o nível de Kibaku Nendo).", todo: "O custo de chakra de Mina Explosiva não consta no livro (bloco sem linha de custo; só o custo de argila é informado). O custo de chakra de Nendo Bunshin Volátil é variável (nível usado do poder +3), por isso registrado como null. O 'nível' de Nendo Bunshin e Nendo Bunshin Volátil não consta no livro (são técnicas restritas, não efeitos de nível)." },
+  { id: "kibakuNendo", nome: "Kibaku Nendo", livro: "H2", fonte: "H2 p. 76–80", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Perícia-chave: Arte (no lugar do Espírito). Todo efeito causa +2 de dano. Fraco contra Raiton (penalidades do Confronto Elemental). Bombas de Argila: quantidade igual ao nível do poder usado; 1 compartimento carrega até 30 bombas. Recebe gratuitamente 1 nível em Doton (Canhão com o nível de Kibaku Nendo).", todo: "Mina Explosiva: chakra = nível usado (regra geral LB p. 86) e argila = nível usado (H2 p. 78–79); todo efeito/técnica Kibaku consome Bombas de Argila (H2 p. 77). O custo de chakra de Nendo Bunshin Volátil é variável (nível usado do poder +3), por isso registrado como null. O 'nível' de Nendo Bunshin e Nendo Bunshin Volátil não consta no livro (são técnicas restritas, não efeitos de nível)." },
   { id: "kugutsu", nome: "Kugutsu no Jutsu", livro: "H2", fonte: "H2 p. 85–103", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Técnica de Marionetes (H2 p. 85–103). Absorção da marionete = 5 × Mecanismos; dano = Mecanismos ÷ 2 + Dano de Arma; alcance de controle 10 m + 2 m/Esp; alcance de ataque à distância 5 m + 1 m/Esp; deslocamento da marionete 10 m + ½ Prestidigitação. Ficha da marionete: ator tipo \"marionete\" (v1.7.0) — catálogo DISPOSITIVOS_KUGUTSU (20 dispositivos) e aptidões restritas APTIDOES_KUGUTSU.", todo: "Marionete Morta (Hitokugutsu Completa): manter os Poderes (incl. restritos) e as Aptidões Restritas do corpo é manual — o jogador copia os itens para a ficha da marionete (H2 p. 99–100)." },
   { id: "kuroiKaminari", nome: "Kuroi Kaminari", livro: "H2", fonte: "H2 p. 104", atualizacoes: [], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "", todo: "" },
   { id: "mateki", nome: "Mateki", livro: "H2", fonte: "H2 p. 104–108", atualizacoes: [], tipo: "naoConsta", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Kuchiyose exclusivo: Doki (p. 106–107).", todo: "O custo de chakra de Ilusões Avançadas (5) refere-se apenas aos novos usos de hipnose; o livro não informa custo de chakra próprio para a aptidão em si." },
@@ -7414,7 +7666,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 8 }, { tipo: "atributo", id: "int", valor: 8 }] }],
     efeito: "Aptidão Comum (não segue as regras do poder Kuchiyose). Ação de movimento; alcance 5 m + 1 m por nível de Esp ou Int; ergue uma parede de largura/altura ½ m por nível de Esp ou Int, com dureza igual a Esp ou Int; duração contínua; custo ½ Esp ou Int. A defesa é feita com teste de LM +2 (custo pago antes). Nv 2 (Esp/Int 12): +2 de dureza e até 3 portões. Nv 3 (Esp/Int 18): +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza.",
     bonus: [], nivel2: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 12 }, { tipo: "atributo", id: "int", valor: 12 }] }], efeito: "Nível 2: +2 de dureza e até 3 portões." },
-    nivel3: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 18 }, { tipo: "atributo", id: "int", valor: 18 }] }], efeito: "Nível 3: +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza." }, todo: "A parede do Rashoumon (dureza, portões, defesa com LM +2) é texto — não há rolagem própria no sistema (o mestre aplica; v2.24.0)." },
+    nivel3: { preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "esp", valor: 18 }, { tipo: "atributo", id: "int", valor: 18 }] }], efeito: "Nível 3: +3 de dureza (não acumula com o Nv 2) e até 5 portões; os portões não recebem dano na dureza." }, todo: "Parede/portões/defesa LM +2 têm executor próprio debitando ½ maior Esp/Int p/ cima antes do teste (H2 p. 140–142; arredondamento não consta); posição da parede na cena é da mesa." },
   { id: "apanharObjetos", categoria: "Manobra", nome: "Apanhar Objetos", fonte: "GAS p. 31", gratuita: true, revisao: false,
     preRequisitos: [],
     efeito: "Ao bloquear projétil apanha arma ou técnica e devolve como ação livre com precisão do Bloqueio e dano base original; Rebater Projétil como reação. Não responde a outro Apanhar Objeto. Modo ativável no HUD (v2.89.0): uma aptidão de manobra por ação de ataque/defesa, salvo exceções do livro.",
@@ -8734,7 +8986,7 @@ export const ESPECIES_KUCHIYOSE = [
     pericias: ["atletismo", "concentracao", "prontidao", "rastrear"],
     periciasExtras: [], poderes: [],
     aptidoes: ["Ataque em Movimento", "Crítico Aprimorado", "Especialista", "Intuição", "Lutador", "Oportunista", "Trespassar", "Usar Armaduras Pesadas", "Agarrar Agressivo", "Arremessar", "Ataque Atordoante", "Ataque Giratório", "Ataque Múltiplo", "Ataque Poderoso", "Contragolpe", "Derrubar Agressivo", "Instância de Falange", "Potencializar [META]", "Burro de Carga", "Duro de Matar", "Perícia Inata", "Perito", "Resistência Maior"],
-    tecnicas: ["Akumu no Kyūin", "Amedrontar Nv 2 (Magen; Dif 6 + Int; só vs criaturas menores)", "Kinobori"],
+    tecnicas: ["Akumu no Kyūin (ação Padrão; custo ½ Espírito + 4 por turno; H2 p. 9)", "Amedrontar Nv 2 (Magen; Dif 6 + Int; só vs criaturas menores)", "Kinobori"],
     ataques: ["Batida de Tromba (esmagamento; Arma Natural Longa)", "Garras (corte)"],
     notas: "Invocação Unitária: só 1 Baku por cena (H2 p. 8). Akumu no Kyūin: pré-req. Kuchiyose 6 (Baku); ação Padrão; área cone 10 m + 1 m por nível de Espírito ou Inteligência; duração Concentração; custo ½ Espírito + 4 por turno; só Baku NC 12+; sucção: todos na área (exceto o invocador) testam Força ou Escapar, Dif 8 + Espírito da invocação — falha = caído por 1 turno; Fuuton e Katon com a sucção têm grau de dano mínimo 2 (H2 p. 9).",
     todo: ""
@@ -8760,7 +9012,7 @@ export const ESPECIES_KUCHIYOSE = [
     pericias: ["furtividade", "prontidao", "procurar"],
     periciasExtras: [], poderes: [],
     aptidoes: ["Combate Defensivo", "Especialista", "Intuição", "Lutar às Cegas", "Trespassar", "Ataque Atordoante", "Ataque Giratório", "Ataque Poderoso", "Contragolpe", "Ilusão Profunda", "Potencializar [META]", "Técnica Acelerada", "Duro de Matar", "Perícia Inata", "Perito", "Resistência Maior (Vigor)", "Fascinar", "Miragem", "Sensor"],
-    tecnicas: ["Magen: Kijou no Roukaku"],
+    tecnicas: ["Magen: Kijou no Roukaku (ação Padrão; custo 5 de chakra; H2 p. 82–83)"],
     ataques: ["Batida de Corpo (esmagamento)"],
     notas: "Invocação Unitária: só 1 marisco por cena (H2 p. 82). Clã Hozuki pode comprar Kuchiyose de Marisco apenas como poder comum; opcionalmente, mariscos podem ser comprados como Kuchiyose Restrito se o personagem não tiver outro clã ou hijutsu (H2 p. 82). Magen: Kijou no Roukaku: Genjutsu Rank B; pré-req. Kuchiyose 5 (Marisco), Miragem (da criatura); ação Padrão; alcance 1 m; duração Sustentada; custo 5; só mariscos NC 10+; produz névoa como Névoa Nv 5 com o chakra do marisco e, como ação livre, Miragem dentro da névoa sem limite de tamanho/alcance; enquanto a névoa não se dissipar, a Miragem não pode ser desfeita via Kai; marisco e invocador são imunes à névoa (H2 p. 82–83).",
     todo: ""
@@ -8773,7 +9025,7 @@ export const ESPECIES_KUCHIYOSE = [
     pericias: ["acrobacia", "atletismo", "furtividade", "prontidao"],
     periciasExtras: [], poderes: [],
     aptidoes: ["Acuidade", "Ataque em Movimento", "Combate Defensivo", "Crítico Aprimorado", "De Pé", "Especialista", "Lutar às Cegas", "Mobilidade", "Oportunista", "Ponto Cego", "Reflexos", "Retirada Rápida", "Rolamento", "Trespassar", "Velocista", "Perícia Inata", "Perito", "Resistência Maior (Vigor)"],
-    tecnicas: ["Dokugiri", "Imergir Nv 2 (efeito Doton no maior nível permitido pelo NC da criatura)", "Engolimento (mínimo NC 12)"],
+    tecnicas: ["Dokugiri (ação Padrão; custo 5 de chakra; H2 p. 83–84)", "Imergir Nv 2 (efeito Doton no maior nível permitido pelo NC da criatura)", "Engolimento (mínimo NC 12)"],
     ataques: ["Batida com cauda (esmagamento)"],
     notas: "Invocação Unitária: só 1 salamandra por cena. Tamanho Único: Enorme (H2 p. 83). Dokugiri: Ninjutsu Rank B; pré-req. Kuchiyose 6 (Salamandra), Venefício 10; ação Padrão; área cone 1 m por nível de Inteligência; custo 5; guarda até 1 compartimento de veneno por categoria de tamanho acima de Médio; só NC 12+; expelir gasta 1 compartimento e precisa esperar ao menos 2 rodadas para usar Venenoso de novo; engolido fica exposto a 1 compartimento (testes de Vigor com falha automática lá dentro, sem gastar o compartimento); Kuchiyose 10 (como Hijutsu) aprende Veneno de Salamandra Negra (Categoria VII), só para NC 20 (H2 p. 83–84). Engolimento: Ninjutsu Rank B; pré-req. Imergir; ação Completa; salamandra imersa no solo pode Agarrar de surpresa um alvo logo acima (precisa passar em Furtividade); a vítima precisa ser de categoria de tamanho menor; fica Atordoada (só pode tentar se libertar); no início do turno dela, ação Padrão: Força vs Força ou Escapar Dif 9 + Força da salamandra; falha = presa e dano fixo igual ao Venefício do invocador (H2 p. 84–85).",
     todo: ""
@@ -8903,7 +9155,7 @@ export const ESPECIES_KUCHIYOSE = [
     pericias: ["atletismo", "furtividade", "procurar", "prontidao", "rastrear"],
     periciasExtras: [], poderes: ["Kumo Ninpou (efeitos Canhão, Restringente e Algemar)"],
     aptidoes: ["Acuidade", "Ataque em Movimento", "Combate Defensivo", "Crítico Aprimorado", "De Pé", "Especialista", "Intuição", "Lutar às Cegas", "Maestria", "Mobilidade", "Oportunista", "Ponto Cego", "Reflexos", "Retirada Rápida", "Trespassar", "Velocista", "Ataque Atordoante", "Ataque Poderoso", "Potencializar [META]", "Perito", "Perícia Inata", "Resistência Maior (Vigor)", "Auxiliador Especialista", "Corpo Esguio", "Esquiva de Risco", "Agarrar Agressivo", "Imobilização", "Mestre da Criação", "Burro de Carga", "Furtividade Ágil"],
-    tecnicas: ["Kinobori (sem consumo de chakra)", "Kyodaigumo (pré-req. Kuchiyose 6 (Aranhas); fala; tamanho até Imenso; Chuva de Aranhas; Leito de Morte)"],
+    tecnicas: ["Kinobori (sem consumo de chakra)", "Kyodaigumo (pré-req. Kuchiyose 6 (Aranhas); fala; tamanho até Imenso; H2 p. 36–37)", "Chuva de Aranhas (Kyodaigumo usa ação Padrão e invocador ação de Movimento cortando a bolsa; 4 grupos de 10, 1 de Vitalidade, dano de Kuchiyose comum NC −3, alvo flanqueado; custo não consta; H2 p. 36–37)", "Leito de Morte (ao receber o último ataque na cena, explode em teias: Algemar no maior nível possível no inimigo mais próximo, duração contínua; não morre, só retorna; H2 p. 36–37)"],
     ataques: ["Mordida (perfuração)", "Batida com o corpo (contusão)"],
     notas: "Baixo Intelecto: Inteligência sempre zero; não fala; obedece ordens simples (H2 p. 35). Invocação Numerosa: até 8 aranhas, todos no nível mais alto que o poder permitir; falham em qualquer teste de habilidade de combate e são capangas (H2 p. 35). Aranhas podem usar o efeito Canhão do Kumo Ninpou no nível igual ao limite de poder pelo NC, sem selos, expelindo a teia pela boca; também podem ter Restringente e Algemar (só estes) caso possuam Kumo Ninpou, sempre no maior nível possível e sem selos (H2 p. 35). Kyodaigumo: ao contrário das aranhas comuns, fala (Inteligência normal); única aranha que pode chegar a Imenso; Chuva de Aranhas: 4 grupos de 10 aranhas, cada grupo como 1 criatura com as precisões da Kyodaigumo (sem ajuste de tamanho), 1 de Vitalidade, dano padrão de Kuchiyose comum (NC −3), alvo flanqueado; Leito de Morte: ao receber o último ataque na cena, explode em teias (Algemar no maior nível possível) no inimigo mais próximo, por duração contínua; não morre, só retorna (H2 p. 36–37).",
     todo: ""
@@ -8940,6 +9192,31 @@ export const ESPECIES_KUCHIYOSE = [
 /** Espécie por id ("" ou desconhecido → null). */
 export function especiePorId(id) {
   return ESPECIES_KUCHIYOSE.find((e) => e.id === id) ?? null;
+}
+
+/** Lista de aptidões da espécie (GAS p.46–48): fora = aviso, exceção
+ * entre parênteses na lista vira nota (ex.: Agarrar sem Lutador). */
+export function validarAptidoesEspecieKuchiyose(especieId, aptidaoIds = []) {
+  const especie = especiePorId(textoTrim(especieId));
+  if (!especie) return { ok: false, especieId: textoTrim(especieId),
+    foraDaLista: [], excecoes: [], avisos: ["Espécie de Kuchiyose desconhecida."] };
+  const norm = (t) => textoOu(t).normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "").toLowerCase().trim();
+  const permitidas = new Map(), excecoes = [];
+  for (const entrada of especie.aptidoes ?? []) {
+    const nome = textoOu(entrada).replace(/\s*\(.*\)\s*$/, "").trim();
+    const apt = aptidaoPorNome(nome);
+    if (apt) permitidas.set(apt.id, entrada);
+    const par = /\(([^)]+)\)/.exec(textoOu(entrada));
+    if (par) excecoes.push(`${nome}: ${par[1]}`);
+  }
+  const ids = (Array.isArray(aptidaoIds) ? aptidaoIds : [])
+    .map((i) => textoTrim(i)).filter(Boolean);
+  const foraDaLista = ids.filter((id) => !permitidas.has(id));
+  return { ok: foraDaLista.length === 0, especieId: especie.id,
+    foraDaLista, excecoes,
+    avisos: foraDaLista.map((id) =>
+      `${aptidaoPorId(id)?.nome ?? id} fora da lista de aptidões de ${especie.nome} (GAS p. 46–48; ${especie.fonte}).`) };
 }
 
 /** Espécie por nome (comparação sem acento/maiúscula — o nome vem da ficha). */
@@ -9919,11 +10196,11 @@ export function valorAcaoSocialYinYang(acao, valores = {}) {
  * @param {number} danoBase Dano base do ataque (antes do grau).
  * @returns {{sangrando:number, efeito:string, estabilizar:string}|null}
  */
-export function efeitoCriticoEspecializado(tipoDano, danoBase = 0) {
+export function efeitoCriticoEspecializado(tipoDano, danoBase = 0, { armaId = "" } = {}) {
   const tipo = textoTrim(tipoDano).toLowerCase().split("/")[0].trim();
   const estabilizar = "Estabilizar o sangramento: teste de Vigor (Dif 18, reação) ou Medicina (Dif 16, ação padrão); cada teste anula um nível por vez.";
   if (tipo === "corte") {
-    return { sangrando: Math.floor(Math.max(0, Number(danoBase) || 0) / 4), efeito: "", estabilizar };
+    return { sangrando: Math.floor(Math.max(0, Number(danoBase) || 0) / (textoTrim(armaId) === "cimitarra" ? 3 : 4)), efeito: "", estabilizar }; // Cimitarra GAS p. 61: 1 por 3
   }
   if (tipo === "esmagamento") {
     return { sangrando: 1, efeito: "Ataque Debilitado −1 até o final do 5º turno após o acerto crítico (retirar: gastar uma ação completa para refocar no combate).", estabilizar };
@@ -10149,7 +10426,12 @@ export function recursosEspeciaisAutomaticos(itens = [], cla = "", fonteSenjutsu
     return !textoTrim(i.system?.aptidaoId) && !idHijutsuItem(i)
       && textoTrim(i.name).toLowerCase() === "kujaku myoho";
   });
+  const areiaItem = lista.find((i) => idHijutsuItem(i) === "jiton2"
+    && efeitosEscolhidosItem(i).includes("areiaSelada"))
+    ?? lista.find((i) => textoTrim(i.system?.efeitoRestritoId) === "areiaSelada");
   return {
+    areiaSelada: !!areiaItem,
+    areiaSeladaNivel: inteiroEntre(areiaItem?.system?.nivel, 0, 10),
     ps: temTalentoId(lista, "suika", "Suika"),
     pk: temRecurso("pk") || temHijutsu("kamijutsu")
       || temTalentoId(lista, ["shikigamiNoMai", "shikigamiNoMaiNivel1", "shikigamiNoMaiNivel2"], "Shikigami no Mai"),
@@ -10157,8 +10439,48 @@ export function recursosEspeciaisAutomaticos(itens = [], cla = "", fonteSenjutsu
     kujaku: claId === "hoshigakure" || kujakuItem,
     jiongu: !!jionguItem,
     jionguNivel: inteiroEntre(jionguItem?.system?.nivel, 0, 10),
-    sensor: temTalentoId(lista, "sensor", "Sensor")
+    sensor: temTalentoId(lista, "sensor", "Sensor"),
+    argila: temHijutsu("kibakuNendo"),
+    visao: temTalentoId(lista, "mangekyouSharingan", "Mangekyou Sharingan"),
+    visaoEterno: temTalentoId(lista, "eienNoMangekyouSharingan", "Eien no Mangekyou Sharingan")
   };
+}
+
+/** Pontos de Visão do Mangekyou (LB p. 183–184): 10 no total;
+ * ofuscado 1/2/3 com 7/4/1 restantes; zerar a 1ª vez = descanso
+ * 24h regenera até 5 (ofuscado −3 fica); zerar a 2ª = cego;
+ * Eterno não paga. Pura/testável. */
+export function planoGastoVisao(o = {}) {
+  const c = o && typeof o === "object" ? o : {};
+  const atual = Math.max(0, Math.min(10, Math.floor(Number(c.atual)) || 0));
+  const custoBruto = Math.max(0, Math.floor(Number(c.custo)) || 0);
+  const custo = c.eterno === true ? 0 : custoBruto;
+  if (custo > atual) return { ok: false, motivo: "Pontos de Visão insuficientes (LB p. 183–184).",
+    atual, custo, restante: atual };
+  const restante = atual - custo;
+  const zerou = custo > 0 && restante === 0
+    ? (c.zerouAntes === true ? "segunda" : "primeira") : null;
+  return { ok: true, atual, custo, restante,
+    ofuscado: restante <= 1 ? 3 : restante <= 4 ? 2 : restante <= 7 ? 1 : 0,
+    zerou, cego: zerou === "segunda",
+    descansoMaximo: zerou === "primeira" ? 5 : null };
+}
+
+/** Senninka bônus ativos somados (H1 p. 80–81): fonte única dos
+ * totais que o derivado aplica. Força +4 não acumula com o
+ * Dano Base +2 do próprio Senninka. Pura/testável. */
+export function totaisBonusSenninka(ativos = []) {
+  const set = new Set((Array.isArray(ativos) ? ativos : [])
+    .filter((x) => typeof x === "string"));
+  const forca = set.has("forca") ? 4 : 0;
+  return { ativos: [...set], forca,
+    danoBase: set.has("danoBase") && !forca ? 2 : 0,
+    precisaoAtaque: set.has("precisaoAtaque") ? 1 : 0,
+    precisaoDefesa: set.has("precisaoDefesa") ? 1 : 0,
+    dificuldadeTecnica: set.has("dificuldadeTecnica") ? 1 : 0,
+    durezaCorpo: set.has("durezaCorpo") ? 1 : 0,
+    acelerado: set.has("acelerado"),
+    chakraCena: set.has("chakraCena") };
 }
 
 /** v3.21.0 (Onda 12) — Estado visual do selo da ficha, derivado da
