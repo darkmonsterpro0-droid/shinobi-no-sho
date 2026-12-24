@@ -53,8 +53,8 @@
 import { EFEITOS_HIJUTSU, EFEITOS_CLA } from "./efeitos-hijutsu.mjs";
 export { EFEITOS_HIJUTSU, EFEITOS_CLA };
 import { APTIDOES_COMPLETAS } from "./catalogo-aptidoes-completo.mjs";
-import { ARMAS_GUIA_AVANCADO, ARMAS_ESPECIAIS_H1, TESOUROS_H2, VENENOS_GAS } from "./catalogo-equipamentos-livros.mjs";
-export { ARMAS_GUIA_AVANCADO, ARMAS_ESPECIAIS_H1, TESOUROS_H2, VENENOS_GAS };
+import { ARMAS_GUIA_AVANCADO, ARMAS_ESPECIAIS_H1, TESOUROS_H2, ARMAS_ESPECIAIS_H2, VENENOS_GAS } from "./catalogo-equipamentos-livros.mjs";
+export { ARMAS_GUIA_AVANCADO, ARMAS_ESPECIAIS_H1, TESOUROS_H2, ARMAS_ESPECIAIS_H2, VENENOS_GAS };
 import { escaparHtml } from "./registro.mjs";
 import { naturezaLegadaRecuperavel } from "./data/enums.mjs";
 export { APTIDOES_COMPLETAS };
@@ -675,24 +675,25 @@ export const TABELA_ARMAS = [
   { id: "wakizashi", nome: "Wakizashi", classe: "Marcial", categoria: "Leve", preco: 15, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "chicote", nome: "Chicote", fonte: "GAS p. 61, 71", classe: "Marcial", categoria: "Mediana", preco: 1, danoArma: 1, danoTexto: "+1", alcance: 6, alcanceTexto: "6 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" , manobrasSemPenalidade: ["agarrar", "desarmar", "derrubar"] },
   { id: "chokuto", nome: "Chokutō", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
-  { id: "cimitarra", nome: "Cimitarra", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
+  { id: "cimitarra", nome: "Cimitarra", fonte: "GAS p. 61", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "Crítico: Sangrando 1 por 3 de dano base (em vez de 4); não atropela mesmo com Guerreiro (GAS p. 61)." },
   { id: "correnteCravos", nome: "Corrente com Cravos", fonte: "GAS p. 62, 71", classe: "Marcial", categoria: "Mediana", preco: 25, danoArma: 2, danoTexto: "+2", alcance: 6, alcanceTexto: "6 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" , manobrasSemPenalidade: ["agarrar", "desarmar", "derrubar"] },
-  { id: "espadaLonga", nome: "Espada Longa", classe: "Marcial", categoria: "Mediana", preco: 15, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
-  { id: "florete", nome: "Florete", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
+  { id: "espadaLonga", nome: "Espada Longa", fonte: "GAS p. 63", classe: "Marcial", categoria: "Mediana", preco: 15, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte/Perfuração", minProjeteis: null, notas: "Tipo Corte ou Perfuração, à escolha no ataque (GAS p. 63)." },
+  { id: "florete", nome: "Florete", fonte: "GAS p. 63", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 0, alcanceTexto: "—", critico: "14-15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Sem Acuidade: −1 de dano; Defesa Debilitada do crítico não removível com ação completa; não atropela com Guerreiro (GAS p. 63)." },
   { id: "katana", nome: "Katana", classe: "Marcial", categoria: "Mediana", preco: 20, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "machado", nome: "Machado", fonte: "GAS p. 65, 71", classe: "Marcial", categoria: "Mediana", preco: 10, danoArma: 4, danoTexto: "+4 (+2)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Corte", minProjeteis: null, notas: "Ataque brutal: movimento + padrão = +2 dano de arma, sem aptidões de manobra nesse ataque (GAS p. 65)." },
   { id: "shuangGou", nome: "Shuang Gou", fonte: "GAS p. 67", classe: "Marcial", categoria: "Mediana", preco: 10, danoArma: 1, danoTexto: "+1/+1(3)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 2, compartimentos: 1, tipo: "Corte/Perfuração", minProjeteis: null, notas: "Par de espadas-gancho: dano 1 com uma, 3 em par; pode usar com uma mão e com Acuidade; ambidestria só com outra igual (GAS p. 67).", manobrasSemPenalidade: ["desarmar", "agarrar", "derrubar"] },
-  { id: "marteloGuerra", nome: "Martelo de Guerra", classe: "Marcial", categoria: "Mediana", preco: 12, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
+  { id: "marteloGuerra", nome: "Martelo de Guerra", fonte: "GAS p. 65, 71", classe: "Marcial", categoria: "Mediana", preco: 12, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "Ignora 2 de dureza de objetos/corpos (GAS p. 65)." },
   // --- v2.26.0 — Armas da p. 139 (continuação da seção ARMAS MARCIAIS) ---
   { id: "foice", nome: "Foice", classe: "Marcial", categoria: "Longa", preco: 18, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Bloquear desarmado contra ela: −1 de precisão no teste de CC (LB p. 131)." },
   { id: "lequeGigante", nome: "Leque Gigante", fonte: "GAS p. 64–65, 71", classe: "Marcial", categoria: "Longa", preco: 100, danoArma: 2, danoTexto: "+2 (+4)", alcance: 2, alcanceTexto: "2 m", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Esmagamento", minProjeteis: null, notas: "Pré-req. Des 8; afiado/energizado por Fuuton dano +4; Fuuton sem selos; Potencializar/Técnica Poderosa/Domínio do Vento grátis p/ Fuuton (com pré-req); efeito Flutuar; não pode ser criado por Criar Arma (GAS p. 64–65)." },
-  { id: "espadaDuasLaminas", nome: "Espada de Duas Lâminas (D)", classe: "Marcial", categoria: "Pesada", preco: 100, danoArma: 2, danoTexto: "+2/+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Arma dupla: +2 em cada extremidade." },
+  { id: "espadaDuasLaminas", nome: "Espada de Duas Lâminas (D)", classe: "Marcial", categoria: "Pesada", preco: 100, danoArma: 2, danoTexto: "+2/+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Arma dupla: +2 em cada extremidade; com Ambidestria o dano vira +5 (GAS p. 62)." },
   { id: "espadaGrande", nome: "Espada Grande", classe: "Marcial", categoria: "Pesada", preco: 20, danoArma: 5, danoTexto: "+5", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "machadoGrande", nome: "Machado Grande", classe: "Marcial", categoria: "Pesada", preco: 50, danoArma: 5, danoTexto: "+5 (+1)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Ação completa: +1 dano de arma; sem aptidões de manobra (LB p. 133)." },
   { id: "fuumaGigante", nome: "Fuuma Shuriken Gigante", classe: "Marcial", categoria: "Arremesso", preco: 10, danoArma: 5, danoTexto: "+5", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Pré-req. For/Des 12; 1 por ação; alvo testa Vigor Dif 7+Des ou fica Caído (LB p. 131)." },
   { id: "fuumaLaminaReta", nome: "Fuuma Shuriken Lâmina Reta", classe: "Marcial", categoria: "Arremesso", preco: 15, danoArma: 3, danoTexto: "+3", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 2, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Pré-req. For/Des 10 + Ponto Cego; Finta com Des ao puxar o Kousen (LB p. 131–132)." },
   { id: "fuumaKageFusha", nome: "Fuuma Shuriken Kage Fushä", classe: "Marcial", categoria: "Arremesso", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 20, alcanceTexto: "20 m", critico: "14-15-16", itensPorComp: 2, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Pré-req. For/Des 8 + Ponto Cego; não recebe Crítico Aprimorado (LB p. 132)." },
   { id: "arcoComposto", nome: "Arco Composto/Longo", classe: "Marcial", categoria: "Disparo", preco: 100, danoArma: 3, danoTexto: "+3", alcance: 10, alcanceTexto: "10 m + 2 m × Des", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Alcance 10 m + 2 m por nível de Destreza; exige duas mãos (LB p. 130, 139)." },
+  { id: "arcoLongoGas", nome: "Arco Longo", fonte: "GAS p. 59, 72", classe: "Marcial", categoria: "Disparo", preco: 100, danoArma: 2, danoTexto: "+2", alcance: 15, alcanceTexto: "15 m + 3 m × Des", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Item distinto do Arco Composto no Guia: dano +2, alcance 15 m + 3× Destreza, duas mãos (GAS p. 59, tabela p. 72)." },
   { id: "bestaPesada", nome: "Besta Pesada", classe: "Marcial", categoria: "Disparo", preco: 50, danoArma: 4, danoTexto: "+4", alcance: 35, alcanceTexto: "35 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Recarregar: ação padrão; exige duas mãos (LB p. 130)." },
   { id: "flechas", nome: "Flechas para arcos", classe: "Simples", categoria: "Munição", preco: 1, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 20, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade; dividem o compartimento com o arco (LB p. 128, 139)." },
   { id: "virotes", nome: "Virotes para bestas", classe: "Simples", categoria: "Munição", preco: 1, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 20, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade; dividem o compartimento com a besta (LB p. 128, 139)." }
@@ -1046,11 +1047,18 @@ export function verificarPreRequisitosArma(armaOuNome, forca, destreza, temAptid
  * 139). Arco Composto/Longo: 10 m + 2 m por nível de Destreza; demais
  * armas usam o alcance da tabela. `destreza` é o nível do atributo.
  */
-export function alcanceEfetivoArma(armaOuNome, destreza = 0) {
+export function alcanceEfetivoArma(armaOuNome, destreza = 0, opts = {}) {
   const a = _entradaArma(armaOuNome);
   if (!a) return 0;
-  if (a.id === "arcoComposto") return 10 + 2 * inteiroEntre(destreza, 0, 99, 0);
-  return inteiroEntre(a.alcance, 0, 9999, 0);
+  const des = inteiroEntre(destreza, 0, 99, 0);
+  // v3.77.334: Arco Longo do Guia (15+3×Des) e Tiro Longo* dobra
+  // qualquer arma de disparo/arremesso, não só de fogo (GAS p. 29).
+  let base = a.id === "arcoComposto" ? 10 + 2 * des
+    : a.id === "arcoLongoGas" ? 15 + 3 * des
+    : inteiroEntre(a.alcance, 0, 9999, 0);
+  if (opts && typeof opts === "object" && opts.tiroLongo === true && base > 0)
+    base *= 2;
+  return base;
 }
 
 /**
@@ -1060,7 +1068,7 @@ export function alcanceEfetivoArma(armaOuNome, destreza = 0) {
  * penalidade; o mestre confirma).
  * @returns {{penalidade:number, podeAtacar:boolean, nota:string}}
  */
-export function penalidadeAlcance(distanciaM, alcanceM) {
+export function penalidadeAlcance(distanciaM, alcanceM, opts = {}) {
   // Onda 105 — distância NaN = sem alvo mirado (como null); negativa
   // é 0; Infinity não entra no texto da nota.
   // Onda 223: Number() cru cunhava [30]/"0x1e" e Symbol lançava.
@@ -1073,10 +1081,126 @@ export function penalidadeAlcance(distanciaM, alcanceM) {
     return { penalidade: 0, podeAtacar: false, nota: `Alcance (LB p. 129): alvo além do quádruplo do alcance (${alcance} m) — não pode atacar.` };
   distanciaM = Math.max(0, distancia);
   alcanceM = alcance;
+  // v3.77.334: Disparar* (GAS p. 86) — além do alcance, −2 por
+  // incremento de 50% do alcance, sem veto do quádruplo.
+  if (opts && typeof opts === "object" && opts.dispararGas === true) {
+    if (distanciaM <= alcanceM) return { penalidade: 0, podeAtacar: true, nota: "" };
+    const incrementos = Math.ceil((distanciaM / alcanceM - 1) / 0.5);
+    return { penalidade: -2 * incrementos, podeAtacar: true,
+      nota: `Disparar (GAS p. 86): alvo a ${distanciaM} m além do alcance (${alcanceM} m) — ${incrementos} incremento(s) de 50%, ${-2 * incrementos} de precisão.` };
+  }
   if (distanciaM <= alcanceM) return { penalidade: 0, podeAtacar: true, nota: "" };
   if (distanciaM <= 2 * alcanceM) return { penalidade: -1, podeAtacar: true, nota: `Alcance (LB p. 129): alvo a ${distanciaM} m — até o dobro do alcance (${alcanceM} m) — −1 de precisão.` };
   if (distanciaM <= 4 * alcanceM) return { penalidade: -3, podeAtacar: true, nota: `Alcance (LB p. 129): alvo a ${distanciaM} m — até o quádruplo do alcance (${alcanceM} m) — −3 de precisão.` };
   return { penalidade: 0, podeAtacar: false, nota: `Alcance (LB p. 129): alvo a ${distanciaM} m — além do quádruplo do alcance (${alcanceM} m) — não pode atacar.` };
+}
+
+/**
+ * Lote LB restante (2026-12-23) — Capacidade de carga (LB p. 33):
+ * 10 kg por nível de Força; Grande+ carrega no mínimo o próprio
+ * peso, Pequeno− no máximo o próprio peso. O livro manda usar como
+ * parâmetro, "não como regra fixa" — sem penalidade inventada e sem
+ * campo de peso próprio, o piso/teto vira nota (mesa confere).
+ */
+export function capacidadeCargaKg(forca, tamanhoId = "medio") {
+  const f = Math.min(99, Math.max(0, Math.floor(finitoOu(forca, 0))));
+  const idx = indiceTamanho(tamanhoIdPorNome(tamanhoId) ?? tamanhoId);
+  const nota = idx >= indiceTamanho("grande")
+    ? "Tamanho Grande ou maior: carrega no mínimo o próprio peso (LB p. 33)."
+    : idx >= 0 && idx <= indiceTamanho("pequeno")
+      ? "Tamanho Pequeno ou menor: carrega no máximo o próprio peso (LB p. 33)."
+      : "";
+  return { kg: 10 * f, nota };
+}
+
+/** Carga do inventário em kg (pesoKg × quantidade, só equipamento)
+ * contra a capacidade (LB p. 33). Excesso é informação, sem
+ * penalidade — o livro trata como parâmetro, não regra fixa. */
+export function resumoCargaKg(itens, forca, tamanhoId = "medio") {
+  let total = 0;
+  for (const i of iteravelOu(itens)) {
+    if (!i || typeof i !== "object" || lerSeguro(i, "type") !== "equipamento") continue;
+    const sys = lerSeguro(i, "system") ?? {};
+    const peso = Math.min(99999, Math.max(0, finitoOu(lerSeguro(sys, "pesoKg"), 0)));
+    const qtd = Math.min(9999, Math.max(0, Math.floor(finitoOu(lerSeguro(sys, "quantidade"), 1))));
+    total += peso * qtd;
+  }
+  const cap = capacidadeCargaKg(forca, tamanhoId);
+  const totalKg = Math.round(total * 100) / 100;
+  return { totalKg, capacidadeKg: cap.kg,
+    excessoKg: Math.round(Math.max(0, totalKg - cap.kg) * 100) / 100,
+    nota: cap.nota };
+}
+
+/**
+ * Lote LB restante — Arma: tamanho, improvisada e mão inábil
+ * (LB p. 128–129). ±1 categoria de tamanho: −3; ±2 ou mais: não
+ * pode usar (proibido). Improvisada: −3 (dano/crítico do mestre).
+ * Mão inábil: −3, Ambidestria isenta. Soma bruta aqui; o teto
+ * global de penalidades (LB p. 252) é do preparo do ataque.
+ */
+export function penalidadesArmaLB(opts = {}) {
+  const o = opts && typeof opts === "object" && !Array.isArray(opts) ? opts : {};
+  let penalidade = 0, proibido = false;
+  const notas = [];
+  const idxAtacante = indiceTamanho(tamanhoIdPorNome(o.tamanhoAtacante) ?? o.tamanhoAtacante);
+  const idxArma = indiceTamanho(tamanhoIdPorNome(o.tamanhoArma) ?? o.tamanhoArma);
+  if (idxAtacante >= 0 && idxArma >= 0) {
+    const dif = Math.abs(idxArma - idxAtacante);
+    if (dif >= 2) {
+      proibido = true;
+      notas.push("Arma duas ou mais categorias de tamanho diferente da sua: não pode usar (LB p. 129).");
+    } else if (dif === 1) {
+      penalidade -= 3;
+      notas.push("Arma uma categoria de tamanho diferente da sua: −3 de precisão (LB p. 129).");
+    }
+  }
+  if (o.improvisada === true) {
+    penalidade -= 3;
+    notas.push("Arma improvisada: −3 de precisão; dano e crítico definidos pelo mestre (LB p. 128–129).");
+  }
+  if (o.maoInabil === true && o.ambidestria !== true) {
+    penalidade -= 3;
+    notas.push("Mão inábil: −3 de precisão (Ambidestria isenta — LB p. 128).");
+  }
+  return { penalidade, proibido, nota: notas.join(" ") };
+}
+
+/**
+ * Lote LB restante — Controle de Caloria / Modo Chou (LB p. 154–155).
+ * Só o Vermelho entra no Modo Chou; Verde/Amarelo são queima de
+ * caloria (bônus de Força/chakra valem igual). Chakra cumulativo
+ * entre níveis, teto da reserva; 1×/cena cada nível e nível maior
+ * usado bloqueia o menor depois. Penalidade ao fim da duração
+ * (pílulas: contínua por 3 turnos, penalidade no fim do último).
+ */
+export const CONTROLE_CALORIA = Object.freeze({
+  verde: Object.freeze({ custoVitalidade: 3, chakra: 6, bonusForca: 2, penalidade: "fatigado", turnosPenalidade: 1 }),
+  amarelo: Object.freeze({ custoVitalidade: 5, chakra: 10, bonusForca: 4, penalidade: "exausto", turnosPenalidade: 2 }),
+  vermelho: Object.freeze({ custoVitalidade: 7, chakra: 14, bonusForca: 6, penalidade: "inconsciente", turnosPenalidade: null, modoChou: true })
+});
+export const NIVEIS_CONTROLE_CALORIA = Object.freeze(["verde", "amarelo", "vermelho"]);
+
+/** Nível gravado do modo (legado sem nível = Modo Chou pleno). */
+export function nivelControleCaloria(modo) {
+  if (!modo || typeof modo !== "object" || Array.isArray(modo)) return null;
+  if (!("nivelChou" in modo)) return "vermelho"; // legado pré-nível
+  const n = typeof modo.nivelChou === "string"
+    ? modo.nivelChou.trim().toLowerCase() : "";
+  return NIVEIS_CONTROLE_CALORIA.includes(n) ? n : null;
+}
+
+export function bonusForcaControleCaloria(modo) {
+  const n = nivelControleCaloria(modo);
+  return n ? CONTROLE_CALORIA[n].bonusForca : 0;
+}
+
+/** 1×/cena cada nível; maior usado bloqueia o menor (LB p. 154). */
+export function controleCaloriaBloqueado(usados, nivel) {
+  const alvo = NIVEIS_CONTROLE_CALORIA.indexOf(
+    typeof nivel === "string" ? nivel.trim().toLowerCase() : "");
+  if (alvo < 0 || !usados || typeof usados !== "object") return false;
+  return NIVEIS_CONTROLE_CALORIA.some((n, i) => i >= alvo && usados[n] === true);
 }
 
 /**
@@ -1541,6 +1665,14 @@ export function podeFazerSelos(ctxBruto = {}) {
     return { pode: false, motivo: "Amputado: não faz selos de mão, salvo com Mestre dos Selos + Prestidigitação 14 (LB p. 275–278)." };
   }
   if (ctx.maosLivres === false) {
+    // v3.77.334: Saque Rápido* (GAS p. 29) — selos com uma mão
+    // quando só a arma impede (uma mão ocupada).
+    if (ligadoOu(ctx.saqueRapido) && finitoOu(ctx.maosOcupadas, 2) === 1)
+      return { pode: true, motivo: "Saque Rápido: selos com uma mão, só a arma impede (GAS p. 29)." };
+    // v3.77.334: Selos Especiais (Yuki, H1 p. 18) — selos com uma
+    // mão, basta uma livre; sem -3 em combate próximo (card/mesa).
+    if (ligadoOu(ctx.temSelosEspeciais) && finitoOu(ctx.maosLivresQtd, 0) >= 1)
+      return { pode: true, motivo: "Selos Especiais: selos com uma mão (H1 p. 18)." };
     return { pode: false, motivo: "Mãos ocupadas: é necessário ter ambas as mãos livres para realizar selos (LB p. 86)." };
   }
   return { pode: true, motivo: "" };
@@ -1923,7 +2055,7 @@ export const EQUIPAMENTOS_ESPECIAIS = [
     penalidade: 0, critico: "15–16", fonte: "H2 p. 136",
     descricao: "Arma especial longa (H2 p. 136, antes da seção dos Tesouros Sagrados). Dano +3; Alcance 2 m; Crítico 15–16; 1 item/2 compartimentos; tipo Esmagamento. Pré-requisito: Força ou Destreza 10. Preço não consta. Espelho D'água: requer Suiton ou Sanbi Suiton 5; se já possui, ação de movimento. Reposicionar: ao acertar, move o inimigo 1 m (Vigor Dif 2+CC evita). Bastão de Suiton: efeitos Suiton/Sanbi Suiton sem selos, +1 Dano Base/Dureza/Dif. Arma Energizável; Arma Acurada.",
     todo: "" }
-  , ...ARMAS_ESPECIAIS_H1, ...TESOUROS_H2
+  , ...ARMAS_ESPECIAIS_H1, ...TESOUROS_H2, ...ARMAS_ESPECIAIS_H2
 ];
 /**
  * v3.46.0 (Onda 37) — Equipamento especial do item: equipamentoId/
@@ -4779,25 +4911,25 @@ export const MODOS = [
   // que se qualifica (Golpe Atemi só desarmado); ataque à distância
   // não consome. Penalidades somam até −3 (LB p. 251).
   { id: "combateDefensivo", nome: "Combate Defensivo", fonte: "LB p. 58–60", tipo: "aptidao", ativacao: "Declarar antes do ataque (ação livre)", custo: "—", duracao: "Até o próximo ataque; +3 Esquiva até o início do próximo turno", beneficios: ["−2 de precisão no ataque corpo-a-corpo ou técnica de alcance toque", "+3 de Esquiva até o início do próximo turno", "Não combina com manobras/aptidões de manobra que dão bônus de precisão (Rasteira, Investida)"] },
-  { id: "ataquePoderoso", nome: "Ataque Poderoso", fonte: "LB p. 68–69", tipo: "aptidao", ativacao: "Declarar antes do ataque (ação livre)", custo: "—", duracao: "Até o próximo ataque", beneficios: ["−1 de precisão no ataque corpo-a-corpo", "+1 de bônus de dano", "Pode ser usado com Ataque Múltiplo (no primeiro ataque)"] },
+  { id: "ataquePoderoso", nome: "Ataque Poderoso", fonte: "LB p. 68–69", tipo: "aptidao", ativacao: "Declarar antes do ataque (ação livre)", custo: "—", duracao: "Até o próximo ataque", beneficios: ["−1 de precisão no ataque corpo-a-corpo", "+1 de bônus de dano", "Com Ataque Múltiplo, vale no golpe escolhido", "Não combina com aptidão de manobra que conceda bônus de precisão ou de dano"] },
   { id: "golpeAtemi", nome: "Golpe Atemi", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes do ataque desarmado (ação livre)", custo: "—", duracao: "Até o próximo ataque", beneficios: ["−1 de precisão no ataque", "+2 de bônus de dano no ataque desarmado", "Sem bônus contra armadura completa (o mestre confirma)", "+2 de dano também no acerto crítico sem aptidão de manobra"] },
   { id: "apanharObjetos", nome: "Apanhar Objetos", fonte: "GAS p. 31", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de defesa", beneficios: ["Ao bloquear projétil apanha arma ou técnica e devolve como ação livre com precisão do Bloqueio e dano base original; Rebater Projétil como reação. Não responde a outro Apanhar Objeto."] },
   { id: "arremessar", nome: "Arremessar", fonte: "GAS p. 31-32", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["No Derrubar arremessa até 1m/Força (máx. 10m); colisão dano fixo = Força (máx. 10). Via Lutador só desarmado, via Guerreiro só armas."] },
   { id: "ataqueAtordoante", nome: "Ataque Atordoante", fonte: "LB p. 68", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ação padrão, ataque corporal sem dano; Vigor Dif 7+Força ou atordoado até fim do próximo turno."] },
   { id: "ataqueGiratorio", nome: "Ataque Giratório", fonte: "LB p. 68", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Acerta todos no alcance corpo-a-corpo com 1 teste; cada alvo defende; pode usar armas pesadas."] },
   { id: "ataqueMultiplo", nome: "Ataque Múltiplo", fonte: "LB p. 68-69", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["2-3 ataques na mesma ação padrão dividindo dano base; defesa por ataque. Admite +1 outra manobra em um ataque dividido."] },
-  { id: "ataqueProgressivo", nome: "Ataque Progressivo", fonte: "LB p. 69", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Se último golpe acertar, +2 rolagens contra última defesa, cada acerto +1 dano no último. Exclusivo com Ataque Múltiplo."] },
+  { id: "ataqueProgressivo", nome: "Ataque Progressivo", fonte: "LB p. 69", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Exige Ataque Múltiplo e nenhuma outra aptidão de manobra além dele", "Se último golpe acertar, +2 rolagens contra última defesa, cada acerto +1 dano no último"] },
   { id: "bloquearArma", nome: "Bloquear Arma", fonte: "LB p. 69", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de defesa", beneficios: ["+1 precisão no Bloqueio vs armado corporal; margem 4+ Desarmar como livre; crítico desarma automático."] },
-  { id: "chuteDuplo", nome: "Chute Duplo", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ataque Múltiplo com Chute Giratório + chute comum; 1º acertando, 2º +1 precisão."] },
-  { id: "chuteGiratorio", nome: "Chute Giratório", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Desarmado giratório com +2 dano."] },
+  { id: "chuteDuplo", nome: "Chute Duplo", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Chute Giratório no 1º golpe + chute comum; 1º acertando, 2º +1 precisão."] },
+  { id: "chuteGiratorio", nome: "Chute Giratório", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Desarmado giratório com +2 dano; no Chute Duplo entra no 1º golpe."] },
   { id: "chuteInverso", nome: "Chute Inverso", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ação padrão: Fintar + ataque desarmado sem defesa por Bloqueio."] },
   { id: "contragolpe", nome: "Contragolpe", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de defesa", beneficios: ["Bloquear Golpear com margem 4+ gera ataque oportuno; crítico/falha crítica inimiga, oportuno automático."] },
   { id: "derrubarAgressivo", nome: "Derrubar Agressivo", fonte: "LB p. 70", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Derrubar causando dano; Vigor Dif 2+CC para ficar de pé. Combina com Arremessar e Rasteira; base da Voadora."] },
   { id: "desarmeDistancia", nome: "Desarme à Distância", fonte: "GAS p. 32", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Desarmar à distância sem penalidade/dano; Nv2 dano normal -1 grau. Nenhuma outra manobra que afete Desarmar."] },
-  { id: "estiloZuiQuan", nome: "Estilo Zui Quan", fonte: "GAS p. 32-33", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de defesa", beneficios: ["Postura Punhos Bêbados por 5 turnos; Golpear desarmado finta grátis; atacantes 25% falha. Nv2 livre/contínuo."] },
+  { id: "estiloZuiQuan", nome: "Estilo Zui Quan", fonte: "GAS p. 32-33", tipo: "aptidao", ativacao: "Ação parcial (Nv2: livre)", custo: "—", duracao: "5 turnos; espera de 2 turnos p/ reentrar (Nv2: contínua, espera continua)", beneficios: ["Postura Punhos Bêbados por 5 turnos; Golpear desarmado finta grátis; atacantes 25% falha. Nv2 livre/contínuo."] },
   { id: "flechadaJoelho", nome: "Flechada no Joelho", fonte: "GAS p. 33-34", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Derrubar à distância sem penalidade/dano; Nv2 dano -1 grau, crítico lento. Nenhuma outra manobra que afete Derrubar."] },
   { id: "golpeCarate", nome: "Golpe Caratê", fonte: "LB p. 71", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ignora até 2 dureza de corpo, até 10 contra objeto."] },
-  { id: "instanciaFalange", nome: "Instância de Falange", fonte: "GAS p. 34-35", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de defesa", beneficios: ["Postura com arma longa; inimigo entrando a 1m gera ataque oportuno só com arma longa, sem impedir aproximação."] },
+  { id: "instanciaFalange", nome: "Instância de Falange", fonte: "GAS p. 34-35", tipo: "aptidao", ativacao: "Ação parcial empunhando arma longa", custo: "—", duracao: "Até deslocar, ficar Caído ou soltar a arma longa", beneficios: ["Postura com arma longa; inimigo entrando a 1m gera ataque oportuno só com arma longa, sem impedir aproximação."] },
   { id: "rasteira", nome: "Rasteira", fonte: "LB p. 71", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Derrubar +1 precisão. Combina com Derrubar Agressivo; não com Ataque Poderoso/Combate Defensivo."] },
   { id: "seguirSombra", nome: "Seguir Sombra", fonte: "LB p. 71", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Após Arremessar, parcial para alcançar + padrão extra; extra sem manobras exceto Múltiplo/Progressivo. Exige acelerado."] },
   { id: "socoAgarrado", nome: "Soco Agarrado", fonte: "LB p. 72", tipo: "aptidao", ativacao: "Declarar antes da ação (modo)", custo: "—", duracao: "Até a próxima ação de ataque", beneficios: ["Ataque desarmado sem defesa por Bloqueio, só vs alvo desarmado/arma leve."] },
@@ -4812,7 +4944,7 @@ export const MODOS = [
   { id: "monstroDeAgua", nome: "Monstro de Água", fonte: "H1 p. 13", tipo: "poder", ativacao: "Ação padrão", custo: "— (o livro não declara custo)", duracao: "Sustentada", beneficios: ["Tamanho Enorme", "Ataques corporais com os benefícios do Braço de Água (+3 de Espírito no lugar da Força)", "Funde-se com água já existente (o livro não declara a quantidade)"] },
   { id: "armaduraDeRaios", nome: "Armadura de Raios", fonte: "H1 p. 64–65", tipo: "aptidao", ativacao: "Ação parcial", custo: "Nv 1: 4; Nv 2: 6; Nv 3: 8 de chakra", duracao: "Nv 1 sustentada; Nv 2+ contínua", beneficios: ["Dureza de corpo 1/2/3 (maior vence)", "Deslocamento +5/+10/+15 m e acelerado", "Nv 2+: +1/+2 de dano em efeitos Nintaijutsu", "Ataques corporais sob Energizar Raiton (vantagem elemental no card)"] },
   { id: "yamataNoJutsu", nome: "Yamata no Jutsu", fonte: "H2 p. 40–41", tipo: "aptidao", ativacao: "Ação de movimento", custo: "Nv 1: 5; Nv 2: 7 de chakra", duracao: "Contínua", beneficios: ["Forma de serpente Enorme (Nv 2: Imenso)", "Bônus em Destreza igual ao de Força e Vigor da forma", "+1 de Dureza de Corpo (Nv 2: +2)", "Incapaz de usar armas ou técnicas além das do Hebi Ninpou (sem selos, sem penalidade por combate próximo)"] },
-  { id: "modoChou", nome: "Modo Chou (Controle de Caloria)", fonte: "LB p. 154", tipo: "poder", ativacao: "Ação parcial (Controle de Caloria Nv 3)", custo: "Verde: 3 Vit; Amarelo: 5 Vit; Vermelho: 7 Vit (1×/cena cada nível)", duracao: "1 cena (por pílulas: contínua por 3 turnos)", beneficios: ["Deixa de sofrer as penalidades da Resiliência", "Pode substituir Agilidade pelo dobro do nível do Baika Ninpou no deslocamento e em testes de Finta (sem aumento do Baika)", "Pré-requisito: Controle de Caloria (o custo em Vitalidade e os bônus de Força/chakra de cada nível são aplicados à mão — o modo só marca o estado)"] }
+  { id: "modoChou", nome: "Modo Chou (Controle de Caloria)", fonte: "LB p. 154", tipo: "poder", ativacao: "Ação parcial (Controle de Caloria Nv 3)", custo: "Verde: 3 Vit; Amarelo: 5 Vit; Vermelho: 7 Vit (1×/cena cada nível)", duracao: "1 cena (por pílulas: contínua por 3 turnos)", beneficios: ["Deixa de sofrer as penalidades da Resiliência", "Pode substituir Agilidade pelo dobro do nível do Baika Ninpou no deslocamento e em testes de Finta (sem aumento do Baika)", "Pré-requisito: Controle de Caloria, Vigor 14 (pílula colorida dispensa); Verde −3 Vit/+6 chakra/Força +2, Amarelo −5/+10/+4, Vermelho −7/+14/+6 e entra no Modo Chou — custo, chakra (teto da reserva), bônus de Força, ordem maior→menor e penalidade ao fim são do sistema (LB p. 154–155)"] }
 ];
 
 /**
@@ -4826,31 +4958,92 @@ export const MODOS = [
 /** v2.89.0 — 28 Aptidões de Manobra como modos (LB p.67: uma por ação ofensiva/defensiva, salvo exceções; Ricardo: 1 ataque+1 defesa). */
 export const MODOS_MANOBRA_DETALHES = [
   { id: "apanharObjetos", classe: "defesa", coexisteCom: [] },
-  { id: "arremessar", classe: "ataque", coexisteCom: ["derrubarAgressivo", "seguirSombra"] },
+  { id: "arremessar", bonusDano:true, classe: "ataque", coexisteCom: ["derrubarAgressivo", "seguirSombra"] },
   { id: "ataqueAtordoante", classe: "ataque", coexisteCom: [] },
   { id: "ataqueGiratorio", classe: "ataque", coexisteCom: ["chuteGiratorio", "chuteDuplo"] },
   { id: "ataqueMultiplo", classe: "ataque", coexisteCom: ["ataquePoderoso", "ataqueProgressivo", "chuteDuplo", "socoGancho", "seguirSombra"] },
   { id: "ataquePoderoso", classe: "ataque", coexisteCom: ["ataqueMultiplo"] },
-  { id: "ataqueProgressivo", classe: "ataque", coexisteCom: ["ataqueMultiplo", "seguirSombra"] },
-  { id: "bloquearArma", classe: "defesa", coexisteCom: ["contragolpe"] },
-  { id: "chuteDuplo", classe: "ataque", coexisteCom: ["ataqueMultiplo", "ataqueGiratorio", "chuteGiratorio"] },
-  { id: "chuteGiratorio", classe: "ataque", coexisteCom: ["ataqueGiratorio", "chuteDuplo"] },
+  { id: "ataqueProgressivo", bonusDano:true, classe: "ataque", coexisteCom: ["ataqueMultiplo", "seguirSombra"] },
+  { id: "bloquearArma", bonusPrecisao:true, classe: "defesa", coexisteCom: ["contragolpe"] },
+  { id: "chuteDuplo", bonusPrecisao:true, classe: "ataque", coexisteCom: ["ataqueMultiplo", "ataqueGiratorio", "chuteGiratorio"] },
+  { id: "chuteGiratorio", bonusDano:true, classe: "ataque", coexisteCom: ["ataqueGiratorio", "chuteDuplo"] },
   { id: "chuteInverso", classe: "ataque", coexisteCom: [] },
   { id: "contragolpe", classe: "defesa", coexisteCom: ["bloquearArma"] },
-  { id: "derrubarAgressivo", classe: "ataque", coexisteCom: ["arremessar", "rasteira", "voadora"] },
-  { id: "desarmeDistancia", classe: "ataque", coexisteCom: [] },
+  { id: "derrubarAgressivo", bonusDano:true, classe: "ataque", coexisteCom: ["arremessar", "rasteira", "voadora"] },
+  { id: "desarmeDistancia", bonusDano:true, classe: "ataque", coexisteCom: [] },
   { id: "estiloZuiQuan", classe: "defesa", coexisteCom: [] },
-  { id: "flechadaJoelho", classe: "ataque", coexisteCom: [] },
-  { id: "golpeAtemi", classe: "ataque", coexisteCom: [] },
+  { id: "flechadaJoelho", bonusDano:true, classe: "ataque", coexisteCom: [] },
+  { id: "golpeAtemi", bonusDano:true, classe: "ataque", coexisteCom: [] },
   { id: "golpeCarate", classe: "ataque", coexisteCom: [] },
   { id: "instanciaFalange", classe: "defesa", coexisteCom: [] },
-  { id: "rasteira", classe: "ataque", coexisteCom: ["derrubarAgressivo"] },
+  { id: "rasteira", bonusPrecisao:true, classe: "ataque", coexisteCom: ["derrubarAgressivo"] },
   { id: "seguirSombra", classe: "ataque", coexisteCom: ["arremessar", "ataqueMultiplo", "ataqueProgressivo"] },
   { id: "socoAgarrado", classe: "ataque", coexisteCom: [] },
-  { id: "socoGancho", classe: "ataque", coexisteCom: ["ataqueMultiplo"] },
-  { id: "voadora", classe: "ataque", coexisteCom: ["derrubarAgressivo"] },
+  { id: "socoGancho", bonusPrecisao:true, bonusDano:true, classe: "ataque", coexisteCom: ["ataqueMultiplo"] },
+  { id: "voadora", bonusDano:true, classe: "ataque", coexisteCom: ["derrubarAgressivo"] },
 ];
 export function modoManobraPorId(id){ return MODOS_MANOBRA_DETALHES.find(m=>m.id===id) ?? null; }
+/** v3.77.331 — Restrições das aptidões de manobra (LB p. 67-72;
+ * GAS p. 31-36): uma por ação ofensiva/defensiva salvo exceção do
+ * livro. Poderoso só com outra sem bônus de precisão/dano;
+ * Progressivo exige Múltiplo e nenhuma outra além dele (Seguir
+ * Sombra é a ação anterior que libera o ataque extra); Múltiplo
+ * admite só 1 outra no ataque dividido (cadeia do Chute Duplo
+ * conta como essa uma). Função pura: HUD, ativação e leitor
+ * legado usam a mesma verdade. */
+export function modosManobraValidos(idsBrutos) {
+  const ids=[...new Set((Array.isArray(idsBrutos)?idsBrutos:[]).filter(id=>id==="combateDefensivo"||modoManobraPorId(id)))];
+  const tem=(id)=>ids.includes(id);
+  const nome=(id)=>modoPorId(id)?.nome ?? id;
+  const invalido=(motivo)=>({ok:false,motivo});
+  const defesa=ids.filter(id=>id==="combateDefensivo"||modoManobraPorId(id)?.classe==="defesa");
+  if(defesa.length>1 && !(defesa.length===2&&tem("bloquearArma")&&tem("contragolpe")))
+    return invalido(`Só uma aptidão de manobra defensiva por vez: ${defesa.map(nome).join(" + ")}.`);
+  const ataque=ids.filter(id=>modoManobraPorId(id)?.classe==="ataque");
+  if(tem("ataqueProgressivo")) {
+    if(!tem("ataqueMultiplo")) return invalido("Ataque Progressivo exige Ataque Múltiplo ativo.");
+    const outras=ataque.filter(id=>!["ataqueProgressivo","ataqueMultiplo","seguirSombra"].includes(id));
+    if(outras.length) return invalido(`Ataque Progressivo não combina com outra aptidão de manobra além do Ataque Múltiplo: ${outras.map(nome).join(", ")}.`);
+  }
+  if(tem("ataquePoderoso")) {
+    const bonus=ataque.filter(id=>id!=="ataquePoderoso"&&(modoManobraPorId(id)?.bonusPrecisao||modoManobraPorId(id)?.bonusDano));
+    if(bonus.length) return invalido(`Ataque Poderoso não combina com aptidão de manobra que conceda bônus de precisão ou de dano: ${bonus.map(nome).join(", ")}.`);
+    if(tem("seguirSombra")) return invalido("Ataque extra do Seguir Sombra só admite Ataque Múltiplo e Ataque Progressivo.");
+  }
+  if(tem("combateDefensivo")) {
+    const bonus=ataque.filter(id=>modoManobraPorId(id)?.bonusPrecisao);
+    if(bonus.length) return invalido(`Combate Defensivo não combina com aptidão de manobra que conceda bônus de precisão: ${bonus.map(nome).join(", ")}.`);
+  }
+  if(tem("seguirSombra")) {
+    const outras=ataque.filter(id=>!["seguirSombra","arremessar","ataqueMultiplo","ataqueProgressivo"].includes(id));
+    if(outras.length) return invalido(`Ataque extra do Seguir Sombra só admite Ataque Múltiplo e Ataque Progressivo: ${outras.map(nome).join(", ")}.`);
+    if(tem("arremessar")&&tem("derrubarAgressivo")) return invalido("Seguir Sombra não vale se Arremessar foi executado com Derrubar Agressivo.");
+  }
+  if(tem("ataqueMultiplo")) {
+    let outras=ataque.filter(id=>!["ataqueMultiplo","seguirSombra"].includes(id));
+    if(tem("chuteDuplo")) outras=outras.filter(id=>!["chuteDuplo","chuteGiratorio","ataqueGiratorio"].includes(id));
+    if(outras.length>1||(tem("chuteDuplo")&&outras.length>0))
+      return invalido("Ataque Múltiplo admite só 1 outra aptidão de manobra em um dos ataques divididos.");
+  }
+  // Pares sem exceção expressa continuam valendo um por vez,
+  // salvo Poderoso+sem-bônus e Múltiplo+uma (regras acima).
+  for(let i=0;i<ataque.length;i++) for(let j=i+1;j<ataque.length;j++) {
+    const a=ataque[i],b=ataque[j];
+    const par=modoManobraPorId(a)?.coexisteCom.includes(b)||modoManobraPorId(b)?.coexisteCom.includes(a);
+    const poderosoSemBonus=(a==="ataquePoderoso"||b==="ataquePoderoso")
+      && !modoManobraPorId(a==="ataquePoderoso"?b:a)?.bonusPrecisao
+      && !modoManobraPorId(a==="ataquePoderoso"?b:a)?.bonusDano;
+    const multiploUma=a==="ataqueMultiplo"||b==="ataqueMultiplo";
+    if(!par&&!poderosoSemBonus&&!multiploUma)
+      return invalido(`Só uma aptidão de manobra ofensiva por vez: ${nome(a)} + ${nome(b)} não combinam.`);
+  }
+  return {ok:true,motivo:""};
+}
+export function motivoModoManobra(ids,id) {
+  if(!id||ids?.includes?.(id)) return "";
+  const r=modosManobraValidos([...(ids??[]),id]);
+  return r.ok?"":r.motivo;
+}
 /** v2.90.0 — Ataque Múltiplo (LB p.68-69): dano base total dividido igualmente, resto nos primeiros (10=5+5 ou 4+3+3). */
 export function dividirDanoBaseAtaqueMultiplo(base, golpes){ const n=golpes===3?3:2, b=Math.max(0,Math.floor(finitoOu(base))), q=Math.floor(b/n), r=b-q*n; return Array.from({length:n},(_,i)=>q+(i<r?1:0)); }
 
@@ -5076,9 +5269,7 @@ export function lerModos(fonte) {
   for (const [id] of [...entradas].reverse()) {
     const classe = classeDe(id);
     if (!classe) continue;
-    const conflito = mantidos.some((outroId) => classeDe(outroId) === classe
-      && !(modoManobraPorId(id)?.coexisteCom.includes(outroId) || modoManobraPorId(outroId)?.coexisteCom.includes(id)));
-    if (!conflito) mantidos.push(id);
+    if (modosManobraValidos([...mantidos,id]).ok) mantidos.push(id);
   }
   return Object.fromEntries(entradas.filter(([id]) => !classeDe(id) || mantidos.includes(id)));
 }
@@ -5105,6 +5296,26 @@ export function lerModos(fonte) {
  * `esquiva` é true quando o ataque consumiu o Combate Defensivo
  * (o +3 de Esquiva passa a valer até o início do próximo turno).
  */
+/** v3.77.332 — Posturas (GAS p. 32–35): Zui Quan dura 5 turnos
+ * e espera 2 p/ reentrar (Nv2 contínuo, espera continua);
+ * Falange sai ao ficar Caído ou soltar a arma longa
+ * (deslocamento é da mesa, sem mover token). Função pura. */
+export function planoPosturaTurno(id, estado = null, { nivel = 1, esperaTurnos = 0, caido = false, armaLongaEquipada = true } = {}) {
+  const int = (v, max) => Math.min(max, Math.max(0, Math.floor(Number(v)) || 0));
+  if (id === "instanciaFalange")
+    return { acao: (caido === true || armaLongaEquipada !== true) ? "encerrar" : "continuo",
+      turnosRestantes: 0, esperaTurnos: 0 };
+  if (id !== "estiloZuiQuan") return { acao: "continuo", turnosRestantes: 0, esperaTurnos: 0 };
+  if (!estado) {
+    const espera = int(esperaTurnos, 2);
+    return espera > 0 ? { acao: "espera", turnosRestantes: 0, esperaTurnos: espera - 1 }
+      : { acao: "continuo", turnosRestantes: 0, esperaTurnos: 0 };
+  }
+  if (int(nivel, 2) >= 2) return { acao: "continuo", turnosRestantes: 0, esperaTurnos: 0 };
+  const restantes = int(estado.turnosRestantes ?? 5, 5) - 1;
+  return restantes > 0 ? { acao: "contar", turnosRestantes: restantes, esperaTurnos: 0 }
+    : { acao: "encerrar", turnosRestantes: 0, esperaTurnos: 2 };
+}
 export function modosDefesaConsumiveis(modos, { tipo="", habilidadeId="", categoria="" } = {}) {
   const tem=(id)=>modoLigado((modos??{})[id]); const cat=String(categoria).trim().toLowerCase(); const ids=[];
   if (tipo==="bloqueio" && habilidadeId==="cc" && cat && cat!=="desarmado") { if(tem("bloquearArma"))ids.push("bloquearArma"); if(tem("contragolpe"))ids.push("contragolpe"); }
@@ -5112,7 +5323,11 @@ export function modosDefesaConsumiveis(modos, { tipo="", habilidadeId="", catego
   return ids; // posturas (Zui Quan/Falange) duram turnos: nao consomem
 }
 export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = false, ehManobraEspecial = false, manobraEspecialId = null, investida = false, forca = 0 } = {}) {
-  const tem = (id) => modoLigado((modos ?? {})[id]); // onda 143
+  // v3.77.331 — executor não empilha conjunto inválido legado/forjado.
+  const mantidos=[]; for(const id of Object.keys(modos??{}).reverse())
+    if(modoLigado(modos[id]) && modosManobraValidos([...mantidos,id]).ok) mantidos.push(id);
+  const tem = (id) => modoLigado((modos ?? {})[id])
+    && (!(id==="combateDefensivo"||modoManobraPorId(id)) || mantidos.includes(id));
   const consumidos = [];
   const notas = [];
   let penalidade = 0;
@@ -5620,8 +5835,15 @@ export function efeitosDeHijutsu(hijutsuId) {
         acao: "Aptidão", custoChakra: null, custoVitalidade: null,
         custosPk: null, descricao: a.efeito ?? "", fonte: a.fonte ?? "" }))
     : [];
+  // v3.77.334 — remissões H2: aptidão de outra origem citada na
+  // opção do hijutsu entra no gate dele (regra é a da origem).
+  const remissao = { jinton: ["senju", "maximizar"], // H2 p. 71-76, ver Senju
+    shouton: ["yuki", "congelamento"], // H2 p. 123-127, requer Shouton 6
+    jashin: ["uzumaki", "regeneracao"] }[id]; // H2 p. 42-45
+  const extra = remissao
+    ? (EFEITOS_CLA[remissao[0]] ?? []).filter((e) => e.id === remissao[1]) : [];
   const vistos = new Set();
-  return [...efeitosPermitidosRestrito(id), ...exclusivos, ...kugutsu, ...base]
+  return [...efeitosPermitidosRestrito(id), ...exclusivos, ...kugutsu, ...extra, ...base]
     .filter((e) => e?.id && !vistos.has(e.id) && vistos.add(e.id))
     .map(efeitoRestritoComGate);
 }
@@ -5778,7 +6000,9 @@ export function efeitosDeCla(claIdOuNome) {
   const extra = chave === "sarutobi"
     ? efeitosDeHijutsu("tensai").filter((e) => e.id === "vontadeDoFogo")
     : chave === "hatake"
-      ? efeitosDeHijutsu("tensai").filter((e) => e.id === "presaDePrata") : [];
+      ? efeitosDeHijutsu("tensai").filter((e) => e.id === "presaDePrata")
+      : chave === "hoshigakure" // H2 p. 15-16: remissão ao Uzumaki
+        ? (EFEITOS_CLA.uzumaki ?? []).filter((e) => e.id === "chakraExpandido") : [];
   const permitidosCla = { aburame: ["canhao","orbe","raio","barreira","flechas","ricochete","coluna","nuvem","soproDestrutivo","missil"],
     senju: "ninpou+imergir", yuki: "ninpou+imergir" }[chave];
   const comuns = permitidosCla
@@ -6098,6 +6322,9 @@ export function avisoOrigemRestrita(actor, itemBruto) {
   const restrito = item?.system?.restrita === true || !!origem
     || (Array.isArray(item?.system?.traits) && item.system.traits.includes("restrito"));
   if (!restrito) return null;
+  // Regra opcional 2+ Hijutsus / clã+hijutsu (LB p. 29) ligada no
+  // mundo: combinação permitida, sem aviso de confirmação.
+  if (origem && opcaoMundo("doisHijutsus", false) === true) return null;
   if (!origem) return `${nomeSeguro(item) || "Item restrito"}: aptidão/técnica restrita sem origem registrada — confirme com o mestre se o personagem pode tê-la.`;
   if (origem.origemTipo === "cla") {
     // Onda 183: posse pela chave canônica ("Akimichi" é o clã akimichi).
@@ -6862,7 +7089,7 @@ export const HIJUTSU_DETALHES = [
   { id: "jingokuon", nome: "Jingokuon (Ototon)", livro: "H2", fonte: "H2 p. 48–53", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Poder restrito: Ototon — Elemento Som (p. 50–51).", todo: "Badalar do Sino (H2 p. 52) e Osekkai (H2 p. 52): o livro não informa custo de chakra para nenhum dos dois; custoChakra está null." },
   { id: "jiongu", nome: "Jiongu", livro: "H2", fonte: "H2 p. 53–62", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "Aptidão Corpo de Fios (Ocultismo 2)", recursoEspecial: "jiongu", mecanica: "Comprado uma única vez; ao comprar, escolhe 1 poder elemental básico como natureza do primeiro coração e recebe o efeito Canhão do nível 1. Espaços de Coração nos níveis 1, 2, 4, 6 e 8 — máximo de 5 (4 + o original). Cada coração dá uma natureza de chakra; efeitos usam o nível de Jiongu como nível do poder. Chakra Expandido Jiongu: +10% de chakra máximo por coração além do primeiro (máx. +40% com 5 corações). Perder corações: acerto crítico mata 1 coração; dano que levaria a 0 de Vit consome corações igual ao grau do dano (ou 2 por Dano Fixo) e o usuário volta a 1 de Vit.", todo: "" },
   { id: "kakuranTensai", nome: "Kakuran Tensai", livro: "H2", fonte: "H2 p. 69–71", atualizacoes: [], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "", todo: "" },
-  { id: "jinton", nome: "Jinton", livro: "H2", fonte: "H2 p. 71–76", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Kekkei Touta: Elemento Poeira. Poder restrito: Jinton (p. 75–76); efeitos Doton (p. 72–74).", todo: "A aptidão Maximizar (mencionada na Opção 1 de Hijutsu, 'ver Clã Senju, apenas para Jinton ou Doton') não tem regras nas p. 71-76 e não foi incluída como efeito. Custo de chakra de Adição de Peso consta como 'ver texto' e remete ao custo do Pele de Pedra (Doton), não verificado nesta pesquisa; o custo de Golem de Pedra não consta no livro (bloco sem linha de custo). O custo de chakra de Genkai Hakuri no Jutsu é variável ('nível usado do poder'), por isso registrado como null." },
+  { id: "jinton", nome: "Jinton", livro: "H2", fonte: "H2 p. 71–76", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Kekkei Touta: Elemento Poeira. Poder restrito: Jinton (p. 75–76); efeitos Doton (p. 72–74).", todo: "A aptidão Maximizar (mencionada na Opção 1 de Hijutsu, 'ver Clã Senju, apenas para Jinton ou Doton') entra no gate do Jinton por remissão (v3.77.334), regra do Senju LB p. 175. Custo de chakra de Adição de Peso consta como 'ver texto' e remete ao custo do Pele de Pedra (Doton), não verificado nesta pesquisa; o custo de Golem de Pedra não consta no livro (bloco sem linha de custo). O custo de chakra de Genkai Hakuri no Jutsu é variável ('nível usado do poder'), por isso registrado como null." },
   { id: "kibakuNendo", nome: "Kibaku Nendo", livro: "H2", fonte: "H2 p. 76–80", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Perícia-chave: Arte (no lugar do Espírito). Todo efeito causa +2 de dano. Fraco contra Raiton (penalidades do Confronto Elemental). Bombas de Argila: quantidade igual ao nível do poder usado; 1 compartimento carrega até 30 bombas. Recebe gratuitamente 1 nível em Doton (Canhão com o nível de Kibaku Nendo).", todo: "O custo de chakra de Mina Explosiva não consta no livro (bloco sem linha de custo; só o custo de argila é informado). O custo de chakra de Nendo Bunshin Volátil é variável (nível usado do poder +3), por isso registrado como null. O 'nível' de Nendo Bunshin e Nendo Bunshin Volátil não consta no livro (são técnicas restritas, não efeitos de nível)." },
   { id: "kugutsu", nome: "Kugutsu no Jutsu", livro: "H2", fonte: "H2 p. 85–103", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Técnica de Marionetes (H2 p. 85–103). Absorção da marionete = 5 × Mecanismos; dano = Mecanismos ÷ 2 + Dano de Arma; alcance de controle 10 m + 2 m/Esp; alcance de ataque à distância 5 m + 1 m/Esp; deslocamento da marionete 10 m + ½ Prestidigitação. Ficha da marionete: ator tipo \"marionete\" (v1.7.0) — catálogo DISPOSITIVOS_KUGUTSU (20 dispositivos) e aptidões restritas APTIDOES_KUGUTSU.", todo: "Marionete Morta (Hitokugutsu Completa): manter os Poderes (incl. restritos) e as Aptidões Restritas do corpo é manual — o jogador copia os itens para a ficha da marionete (H2 p. 99–100)." },
   { id: "kuroiKaminari", nome: "Kuroi Kaminari", livro: "H2", fonte: "H2 p. 104", atualizacoes: [], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "", todo: "" },
@@ -6872,7 +7099,7 @@ export const HIJUTSU_DETALHES = [
   { id: "ranton", nome: "Ranton", livro: "H2", fonte: "H2 p. 115–118", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "", todo: "Nenhum dos efeitos exclusivos de Ranton (Feixe de Luz, Nuvem Tempestuosa, Circo de Laser) traz linha de custo de chakra no livro; todos os custos foram registrados como null. O dano de Circo de Laser registrado (2 por laser) consta no bloco do efeito; o custo de chakra de Nuvem Tempestuosa também não consta." },
   { id: "rinbo", nome: "Rinbo: Hengoku", livro: "H2", fonte: "H2 p. 119–120", atualizacoes: [], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "Espírito 20; Ocultismo 20; Rinnegan", recursoEspecial: null, mecanica: "Perde a Reanimação do Caminho Externo para sempre.", todo: "Custo de chakra da criação da sombra não consta no livro (nenhuma linha de custo na aptidão)." },
   { id: "shakuton", nome: "Shakuton", livro: "H2", fonte: "H2 p. 120–123", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Poder restrito: Shakuton — Elemento Calor (p. 121–122).", todo: "" },
-  { id: "shouton", nome: "Shouton", livro: "H2", fonte: "H2 p. 123–127", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Poder restrito: Shouton — Elemento Cristal (p. 124–125).", todo: "A aptidão Congelamento (requer Shouton 6; Livro de Hijutsus, Clã Yuki, p. 18) não foi incluída como efeito porque suas regras não estão nas p. 123-127 do Vol. 2 — é preciso pesquisá-la no Livro de Hijutsus 4.1.b. Custos de chakra de Prisão Cristalina, Aprimorar Técnica e Labirinto não constam no livro (blocos sem linha de custo). O custo de chakra de Prisma (7) é o custo base, mais o custo dos ataques realizados a partir dele." },
+  { id: "shouton", nome: "Shouton", livro: "H2", fonte: "H2 p. 123–127", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Poder restrito: Shouton — Elemento Cristal (p. 124–125).", todo: "A aptidão Congelamento (requer Shouton 6; Livro de Hijutsus, Clã Yuki, p. 18) entra no gate do Shouton por remissão (v3.77.334), regra do Yuki H1 p. 19. Custos de chakra de Prisão Cristalina, Aprimorar Técnica e Labirinto não constam no livro (blocos sem linha de custo). O custo de chakra de Prisma (7) é o custo base, mais o custo dos ataques realizados a partir dele." },
   { id: "souma", nome: "Souma no Jutsu", livro: "H2", fonte: "H2 p. 127–130", atualizacoes: [], tipo: "naoConsta", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "", todo: "" },
   { id: "tessenjutsu", nome: "Tessenjutsu", livro: "H2", fonte: "H2 p. 130–132", atualizacoes: [], tipo: "naoConsta", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "", todo: "" },
   { id: "zetsu", nome: "Zetsu Seitai", livro: "H2", fonte: "H2 p. 132–135", atualizacoes: [], tipo: "naoConsta", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Efeitos Mokuton para Zetsu (p. 134–135).", todo: "O custo de chakra de Chuva de Esporos é variável (nível do poder), por isso registrado como null. O custo de Vitalidade de Clone Zetsu (Clone Reserva: 3 de Vitalidade permanente) não foi registrado no campo custoVitalidade porque se refere apenas à variante Clone Reserva, não ao efeito como um todo; está descrito no texto do efeito." },
@@ -7139,7 +7366,7 @@ export const APTIDOES_COMBATE = [
    * (LB p. 56–83), Roubar (GAS p. 35–36) e Rashoumon (H2 p. 140–141). */
   { id: "agarrarAgressivo", categoria: "Manobra", nome: "Agarrar Agressivo", fonte: "GAS p. 31", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "aptidao", id: "lutador" }, { tipo: "aptidao", id: "guerreiro" }] }],
-    efeito: "Assim que realizar a manobra Agarrar você pode optar por causar dano igual ao ataque desarmado ou arma utilizada para realizar a manobra; caso opte por causar dano, a vítima terá direito a um teste de Vigor (Dif 2 + CC do atacante) para não ficar agarrada (o dano é causado normalmente).",
+    efeito: "Assim que realizar a manobra Agarrar você pode optar por causar dano igual ao ataque desarmado ou arma utilizada para realizar a manobra; caso opte por causar dano, a vítima terá direito a um teste de Vigor (Dif 2 + CC do atacante) para não ficar agarrada (o dano é causado normalmente). Usar proíbe ataques adicionais na rodada.",
     bonus: [], nivel2: null, todo: "" },
   { id: "desarmeAgressivo", categoria: "Manobra", nome: "Desarme Agressivo", fonte: "LB p. 70", gratuita: true, revisao: false,
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "aptidao", id: "lutador" }, { tipo: "aptidao", id: "guerreiro" }] }],
@@ -9534,6 +9761,7 @@ export const REGRAS_OPCIONAIS = [
   { id: "estudanteAcademia", nome: "Estudante da Academia", fonte: "LB p. 28", padrao: true, descricao: "Permite marcar um personagem como Estudante da Academia na ficha: pontuação de Genin, mas sem pontos de poder. Ligado por padrão (era o comportamento até a v2.40.4); desligando, o checkbox some da ficha e a marcação deixa de ter efeito." },
   { id: "recuperacaoAcelerada", nome: "Recuperação Acelerada", fonte: "GAS p. 98", descricao: "A cada troca de cena o narrador declara uma das 3 recuperações para todos os envolvidos na cena (2× NC; 2× Vig/Esp; ou 10 + 2× Vig / 5 + 2× Esp)." },
   { id: "pontosKamiArte", nome: "Pontos Kami = 3 × Arte (variante)", fonte: "H1 p. 57–61", descricao: "Variante opcional do Kamijutsu: Pontos Kami = 3 × Arte em vez de 3 × Espírito. O padrão do sistema é 3 × Espírito." },
+  { id: "doisHijutsus", nome: "Dois ou mais Hijutsus / Clã + Hijutsu", fonte: "LB p. 29", descricao: "Regra opcional: permite combinar clã com hijutsu ou dois ou mais hijutsus. Ligada, o aviso de origem restrita deixa de cobrar confirmação do mestre para essas combinações." },
   { id: "poderesBijuu", nome: "Poderes das Bijuus para não-Jinchuurikis", fonte: "GAS p. 99–108", descricao: "Regra opcional: personagens não Jinchuurikis podem comprar os 5 poderes das Bijuus (Aoi Katon, Sanbi Suiton, Yonbi Youton, Gobi Futton, Rokubi Suiton), com acesso às aptidões do Tensai (Genialidade). Desligado por padrão." }
 ];
 

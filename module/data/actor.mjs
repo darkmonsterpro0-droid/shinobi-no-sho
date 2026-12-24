@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, resumoCompartimentos, deslocamentoComExcedente, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, resumoCompartimentos, deslocamentoComExcedente, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo, resumoCargaKg, nivelControleCaloria, bonusForcaControleCaloria } from "../config.mjs";
 
 import { TAMANHOS_ATOR, TAMANHOS_MARIONETE, SLOTS_DISPOSITIVO, sanearEnum,
   numeroDecimalLegado,
@@ -659,7 +659,12 @@ export class ShinobiData extends BaseActorData {
             && normNome(i.name) === "yamata no jutsu")));
       return inteiro(p?.system?.nivel ?? p?.system?.nivelComprado, 0, 10, 1) || 1;
     })();
-    const modoChouAtivo = !!modos.modoChou;
+    // Controle de Caloria (LB p. 154): bônus de Força por nível vale
+    // em qualquer cor; Modo Chou (sem penalidades da Resiliência,
+    // Agilidade = 2× Baika) só no Vermelho.
+    const nivelCaloria = nivelControleCaloria(modos.modoChou);
+    const bonusForcaCaloria = bonusForcaControleCaloria(modos.modoChou);
+    const modoChouAtivo = nivelCaloria === "vermelho";
     const bunbunAtivo = !!modos.bunbunBaika;
     const tamInfo = tamanhoEfetivoDe({
       tamanhoBase: this.tamanho ?? "Médio",
@@ -679,7 +684,8 @@ export class ShinobiData extends BaseActorData {
     // Atributo efetivo para os usos (habilidades e perícias): só a
     // Destreza muda, e só na forma Yamata. O campo do atributo na
     // ficha continua com o valor base.
-    const atEfetivo = (id) => at(id) + (id === "des" ? bonusDestrezaYamata : 0);
+    const atEfetivo = (id) => at(id) + (id === "des" ? bonusDestrezaYamata : 0)
+      + (id === "for" ? bonusForcaCaloria : 0);
 
     // Limites (LB p. 27).
     const limite = limitePoderPericia(nc);
@@ -786,7 +792,7 @@ export class ShinobiData extends BaseActorData {
       campo = editavel(campo, ["limite", "precisao"]) ?? {};
       if (campo !== this.atributos[a.id]) trocarEntrada("atributos", a.id, campo);
       campo.limite = nc;
-      campo.precisao = at(a.id) + outroDe(campo);
+      campo.precisao = atEfetivo(a.id) + outroDe(campo);
     }
 
     // Testes sociais da planilha (LB p. 53–55):
@@ -1025,6 +1031,9 @@ export class ShinobiData extends BaseActorData {
     // regra), antes das condições; a precisão entra nos acessores
     // de rolagem (documents.mjs). Conta única: resumoCompartimentos.
     const compartimentos = resumoCompartimentos(itensAtor, { forca: at("for") });
+    // Carga em kg (LB p. 33): capacidade pela Força efetiva (com
+    // Controle de Caloria); excesso é informação, sem penalidade.
+    const carga = resumoCargaKg(itensAtor, atEfetivo("for"), tamInfo.baseId);
     const deslocamentoComCarga = deslocamentoComExcedente(
       deslocamentoSemCondicao, compartimentos.excedente);
     // v3.14.0 — Lento metade / Impedido não se desloca (LB p. 278):
@@ -1034,6 +1043,9 @@ export class ShinobiData extends BaseActorData {
     this.derivados = {
       deslocamento,
       compartimentos,
+      carga,
+      controleCaloria: { nivel: nivelCaloria, bonusForca: bonusForcaCaloria,
+        modoChou: modoChouAtivo },
       deslocamentoNota: deslocamentoCondicao.nota,
       // v2.59.0 — Diligente (+3) entra no bônus derivado: tracker,
       // HUD e ficha leem o mesmo número (identidade por aptidaoId).
