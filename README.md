@@ -1,5 +1,167 @@
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
+## v3.77.335 — Visões/sensores melhorados (local, não publicado)
+
+Estudos visoes-especiais + visoes-outros-sistemas (2026-12-23):
+outline/cor distinta por sentido no DetectionMode
+(getDetectionFilter, sem identidade); exceções de supressão no
+_canDetect puro (Forma H2 p. 71–72 bloqueia todos exceto solo,
+Byakugan vê através); alcance Estendido/Progressivo/Maximizado
+como estado do ator mudando só o range (Byakugan LB p. 158–159,
+Kagura/Ryoushitsu LB p. 223, Apagar Presença H2 p. 72, Senjutsu
+Maximizado GAS p. 19 cobra 2), botão Alcance no chip HUD/ficha;
+Apagar Presença como informação ao mestre (mede assinatura/
+quantidade, canvas genérico); botão Supressão (Chakra Ryoushitsu
+LB p. 223 / Forma) gravando as flags que o filtro lê;
+Transmissão Visual (H1 p. 74) com vínculo ligado no chip =
+não flanqueado. Ryoushitsu já estava no catálogo de efeitos.
+Concentração/imóvel/expiração e aliados em contato: mesa.
+Sem teste ao vivo (sem link); publicar só quando Ricardo mandar.
+
+## v3.77.334 — Lote Hijutsus Vol.1 restante (local, não publicado)
+
+Auditoria 2026-12-23 (H1), parte viável sem inventar custo/regra;
+sociais, 13 técnicas Gouken, Bingo e fabricação fora. Armas
+Especiais (H1 p. 82–92): as 38 técnicas ganham botão no HUD
+Equipamentos com a arma equipada e card calculado (dano/Dif/
+alcance/tetos derivados); debita só custo fechado (Rebatida do
+Gunbai 4, Espada Explosiva da Shibuki 0 explícito); estado no
+item: usos/dia da Hiramekarei (3+3, Espadas Gêmeas trava),
+chakra armazenado/transferências da Samehada (teto metade do
+total, 4×/dia, cura 2:1), absorção/quebra da Kubikiribōchō
+(50, regenera 10), réplica única da Kusanagi, recarga da
+Shibuki por rodada, empunhadura/fusão. Fechamentos: Reserva de
+Água dobra pontos (H1 p. 9); Selos Especiais no gate de selos
+(uma mão livre basta, H1 p. 18); Karamatsu (1/4 Vigor) e
+Sawarabi (metade do Vigor) debitam no lote (H1 p. 15–17);
+Naraka Maior e Revitalização debitam a quantidade escolhida
+(diálogo; Revitalização ganha PK, Desativar zera PK, H1 p. 60–61
+e 75); Kami Ninpou aceita Arte opcional (H1 p. 58); Jinchuuriki
+ganha plano de sequência de modos/duração segura/dano por
+turno/custo do Controle Total no resumo (H1 p. 22–26). Seguem
+assistidos honestos: custos que o livro não fecha (maioria das
+técnicas de arma, Atrair +1/+3 sem base, Julgamento, Explosão
+Final), alvo/duração/consequência de cena de Jinchuuriki/
+Rinnegan/Kamijutsu e diferenças de forma por Bijuu.
+
+## v3.77.334 — Lote Hijutsus Vol.2: Tesouros, itens e remissões (local, não publicado)
+
+Auditoria 2026-12-23, parte viável sem inventar custo/regra.
+Itens que faltavam entram no catálogo e no pack Vol.2 (6→9;
+compêndio 520→523, v1.8.21): Lança Retrátil e Foice de Jashin
+(H2 p. 43–44; preço 50–100 a critério do Mestre, campo 0) e
+Espadas Super-Vibrantes (H2 p. 70–71, conjunto 100 Ryos).
+Técnicas dos Tesouros e do Bastão de Yagura (H2 p. 136–140)
+ganham botão no HUD Equipamentos com o item equipado e card
+com as contas (Kotodama Absorção 5+2×Vigor, Selar alcance
+5+Esp/Dif 9+Esp, Reposicionar Dif 2+CC, consumo −10%
+temporário exibido, sem pré-requisitos chakra zerado e
+desmaia); custo das técnicas não consta, nada debitado;
+Kohaku no Jouhei segue plot sem executor (H2 p. 140).
+Rashoumon (H2 p. 140–142): defesa LM +2 debita o custo antes
+do teste e o card traz parede/portões/abrir-fechar face.
+Reação restrita com custo conhecido fecha no descritor
+(Ura Shisō 20). Remissões de 2ª origem no gate: Maximizar
+no Jinton, Congelamento no Shouton, Regeneração no Jashin,
+Chakra Expandido no Hoshigakure. Assistidos sem custo no
+livro (Mei/Ranton/etc.) seguem assistidos — não inventar.
+Ícone dos 3 itens novos: genérico do Foundry (TODO arte).
+
+## v3.77.333 — Sem ação Manter Agarre (local, não publicado)
+
+Decisão de Ricardo (2026-12-23): não precisa da ação Manter
+Agarre — mecanicamente o sistema já cobre soltar, escapar
+(por si ou aliado) e não contabiliza ações, então não há
+sequência de ação para manter. Botão, handler, executor e
+chaves pt/en removidos. Imobilizar (GAS p. 34) e Agarrar
+Agressivo (GAS p. 31) ficam: a exigência de 1 rodada da
+Imobilização conta da rodada de criação do par
+Agarrador↔Agarrado; sem combat tracker ou par legado sem
+rodada, a mesa decide.
+
+## v3.77.332 — 3 pendências: posturas com contador, Colisão/Nuvem sem defesa, Manter/Imobilizar (local, não publicado)
+
+Recomendações aprovadas por Ricardo (2026-12-23): Estilo Zui
+Quan conta 5 turnos no início do turno e arma espera de 2 turnos
+ao encerrar/desativar (Nv2 contínuo, espera continua; ativação
+bloqueada na espera, GAS p. 32–33). Instância de Falange exige
+arma longa empunhada e sai sozinha ao ficar Caído ou sem arma
+longa (deslocar continua manual, GAS p. 34–35). Colisão de Ondas
+(LB p. 113–114) e Nuvem (LB p. 100–101) seguem sem defender —
+conferido, nada mudou no executor. Agarre ganha botões Manter
+(ação padrão, lento ao arrastar, token à mão, LB p. 268) e
+Imobilizar com a aptidão (após 1 rodada, padrão + movimento,
+sufocamento Dif 7+Força com −1 Precisão de Vigor por manutenção
+seguinte, dano fixo = Precisão de Força, GAS p. 34). Agarrar
+Agressivo executado: escolha causar dano, Vigor Dif 2+CC da
+vítima decide o par, dano entra sempre, sem ataques adicionais
+na rodada (GAS p. 31).
+
+## v3.77.331 — Ataque Poderoso: golpe escolhido e restrições de manobra (local, não publicado)
+
+Decisões de Ricardo + livros (LB p. 67–72; GAS p. 31–36):
+Ataque Poderoso com Ataque Múltiplo vale no golpe escolhido
+(−1 precisão e +1 dano só nele). Validação central do conjunto
+(`modosManobraValidos`) no HUD, na ativação, no leitor legado e
+no executor: Poderoso não combina com aptidão de manobra que
+conceda bônus de precisão/dano (ex.: Ataque Progressivo);
+Progressivo exige Múltiplo e nenhuma outra além dele; Múltiplo
+admite só 1 outra no ataque dividido. Chute Giratório entra no
+1º golpe do Chute Duplo (+2 dano só nele; 1º acertando, 2º +1
+precisão). Progressivo sem Múltiplo nasce desabilitado no HUD
+com o motivo; demais conflitos mostram o motivo e ativar
+desliga o conflitante.
+
+## v3.77.330 — Busca no Comprar/Vender e preço das armas nas configurações (local, não publicado)
+
+Pedido de Ricardo: diálogo Comprar/Vender ganha campo Buscar —
+escrever filtra as opções sem acento/caixa, esconde grupo vazio,
+seleciona a primeira visível e o total acompanha. Configurações
+do jogo (mundo, mestre) ganham "Preço das armas: operação"
+(nenhuma, multiplicar/dividir por número, aumentar/diminuir
+porcentagem, somar/subtrair Ryos) + "valor": vale na compra, na
+venda (metade do preço ajustado) e no preço mostrado no catálogo
+do diálogo (LB p. 140 não tem arma, lá nada muda). Preço base do
+item não é reescrito — mudar a operação não compõe.
+
+## v3.77.329 — Grupo apagado cancela defesas pendentes (local, não publicado)
+
+Decisão de Ricardo, com ajuste de encaixe: apagar prompt é
+artefato do Foundry (não consta nos livros; LB p. 89 um
+rolamento, p. 256 anúncio antes de rolar), então só o mestre
+apagando um prompt do grupo cancela o grupo inteiro — autor ou
+jogador apagando não aborta o ataque depois de ver as defesas
+anunciadas nem sabota defesa alheia. Defesas pendentes fecham
+canceladas (status no card, sem Retomar). Custo já pago não
+volta — atacante LB p. 86–87/255, defesa anunciada LB p. 246/
+266. Grupo resolvido ou
+resolvendo não cancela.
+
+## v3.77.328 — Anti-forja, quantidade zero, desfazer do mestre, msg.update (local, não publicado)
+
+Decisões de Ricardo: anti-forja bloqueia — card acionável só
+resolve com transação registrada no ator na criação pelo sistema
+(`transacoesChat` + `provenienciaId`, tipo e autor conferindo);
+dono forjando o card sozinho bloqueia, mestre autor passa, card
+informativo não exige registro. Quantidade zero não equipa nem
+veste, não vale equipada/vestida e some do inventário da ficha e
+do HUD, com opção do jogo `ocultarQuantidadeZero` (padrão ligada;
+desligada, volta a aparecer). Desfazer: mestre escolhe ao
+desfazer se o chakra volta (diálogo Devolver/Não devolver, Esc
+cancela); técnicas Bijuu/Jinchuuriki ganham botão Desfazer com
+custo registrado e o mesmo resolver vale para poder geral
+(uso-assistido). `msg.update` que resolve sem aplicar: helper
+único relê cada caminho, tenta 1× de novo e lança se não pousou.
+
+## v3.77.327 — Sem página/fonte em diálogos e sem Referência (local, não publicado)
+
+Decisão de Ricardo: diálogos não mostram página/fonte (Comprar/
+Vender, Recompensa de missão, Catálogo, Canhão sem custo, Escapar,
+Dano de Queda, Pílulas, Medicina, Simular dados e picker do
+compêndio sem livro na linha/filtro) e a ficha de item não tem
+mais a seção Referência (part e template removidos). Cards de
+chat e tooltips mantêm a página/fonte, como ele deixou.
+
 ## v3.77.326 — Correções do teste vivo da v3.77.325 (local, não publicado)
 
 Principal em 1300×800 sem scroll/corte em ficha normal: zoom
