@@ -2,11 +2,11 @@
   v2.41.0 (bloco 2) — listas usáveis: busca/filtro no topo (depois de PP e avisos), cada grupo de poder/origem é uma seção colapsável (.lista-secao, estado lembrado por ator/aba no actor-sheet.mjs) e toda linha tem ícone (reserva quando o item/efeito não tem imagem). Filtrar/recolher é só DOM — sem re-render. --}}
   <section class="sheet-body tab poderes {{tab.cssClass}}" data-group="primary" data-tab="poderes" role="tabpanel" id="sns-painel-poderes-{{sufixoIdFicha}}" aria-labelledby="sns-aba-poderes-{{sufixoIdFicha}}">
     <h2>{{localize "SHINOBI.Poderes"}}</h2>
-    <p class="so-editar"><button type="button" class="so-editar" data-action="pickerCompendio">Compêndio filtrado (livro/categoria/clã/NC)</button></p>
+    <p class="so-editar"><button type="button" class="so-editar" data-action="pickerCompendio">{{localize "SHINOBI.Loc.CompendioFiltrado"}}</button></p>
     {{!-- v2.40.5 — Caixa de pontos no topo, na mesma posição da aba
       Aptidões (auditoria de alinhamento: antes ficava abaixo da
       lista aqui e acima lá — abas irmãs, mesmo lugar). --}}
-    <p class="linha-pontos so-editar">{{localize "SHINOBI.PontosPoder"}}: {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} · {{localize "SHINOBI.PoderesGastos"}} {{pontosPoderes.gastos}}{{#if pontosPoderes.gastosRestritos}} + restritos {{pontosPoderes.gastosRestritos}}{{/if}} + {{localize "SHINOBI.Aptidoes"}} {{pontosPoderes.gastosAptidoes}}</p>
+    <p class="linha-pontos so-editar">{{localize "SHINOBI.PontosPoder"}}: {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} · {{localize "SHINOBI.PoderesGastos"}} {{pontosPoderes.gastos}}{{#if pontosPoderes.gastosRestritos}} + {{localize "SHINOBI.Loc.Restritos"}} {{pontosPoderes.gastosRestritos}}{{/if}} + {{localize "SHINOBI.Aptidoes"}} {{pontosPoderes.gastosAptidoes}}</p>
     {{#unless validacaoPoderesComuns.ok}}
     <p class="aviso">{{localize "SHINOBI.PoderesComunsAvisos"}}: {{#each validacaoPoderesComuns.avisos as |aviso|}}{{aviso}} {{/each}}</p>
     {{/unless}}
@@ -22,9 +22,9 @@
     {{#if gruposPoderes.length}}
       {{#each gruposPoderes as |g|}}
       <div class="lista-secao" data-secao="poder-{{g.poderId}}">
-        <div class="lista-secao-cabecalho"><h4>{{g.poderNome}} Nv {{g.nivel}}</h4><button type="button" class="so-editar" data-action="editarPoder" data-poder-id="{{g.poderId}}" aria-label="{{localize "SHINOBI.PoderEditar"}} {{g.poderNome}}">{{localize "SHINOBI.Editar"}}</button><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{g.poderNome}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{g.poderNome}}">▾</button></div>
+        <div class="lista-secao-cabecalho"><h4>{{g.poderNome}} {{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{g.nivel}}</h4><button type="button" class="so-editar" data-action="editarPoder" data-poder-id="{{g.poderId}}" aria-label="{{localize "SHINOBI.PoderEditar"}} {{g.poderNome}}">{{localize "SHINOBI.Editar"}}</button><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{g.poderNome}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{g.poderNome}}">▾</button></div>
         <div class="lista-secao-corpo">
-        {{#if g.escolha.pendente}}<p class="aviso" role="note">Escolha pendente: {{g.escolha.porNivel.length}} de {{g.nivel}} {{#if (eq g.escolha.porNivel.length 1)}}escolha{{else}}escolhas{{/if}} de nível{{#if g.escolha.faltam}} — {{#if (eq g.escolha.faltam 1)}}falta{{else}}faltam{{/if}} {{g.escolha.faltam}}{{/if}}{{#if g.escolha.excedentes}} — excedente de {{g.escolha.excedentes}}{{/if}}. Escolha no Editar do poder.</p>{{/if}}
+        {{#if g.escolha.pendente}}<p class="aviso" role="note">{{localize "SHINOBI.Loc.EscolhaPendente"}} {{g.escolha.porNivel.length}} {{localize "SHINOBI.Criacao.De"}} {{g.nivel}} {{#if (eq g.escolha.porNivel.length 1)}}{{localize "SHINOBI.Loc.Escolha"}}{{else}}{{localize "SHINOBI.Loc.Escolhas"}}{{/if}} {{localize "SHINOBI.Loc.DeNivel"}}{{#if g.escolha.faltam}} — {{#if (eq g.escolha.faltam 1)}}{{localize "SHINOBI.Loc.Falta"}}{{else}}{{localize "SHINOBI.Loc.Faltam"}}{{/if}} {{g.escolha.faltam}}{{/if}}{{#if g.escolha.excedentes}} — {{localize "SHINOBI.Loc.ExcedenteDe"}} {{g.escolha.excedentes}}{{/if}}. {{localize "SHINOBI.Loc.EscolhaNoEditarPoder"}}</p>{{/if}}
         <p class="ficha-estado">{{localize "SHINOBI.Efeitos"}}:</p>
         <ul class="item-list">
           {{#each g.efeitos as |jutsu|}}
@@ -53,7 +53,7 @@
           <li class="item lista-linha" data-item-id="{{jutsu.id}}">
             {{#if jutsu.img}}<img class="item-icone" src="{{jutsu.img}}" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/rasengan-basico-rasengan.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{/if}}
             <span class="item-nome">{{jutsu.name}}</span>
-            <span class="item-custo">Rank {{jutsu.system.rank}}{{#if jutsu.custoTexto}} · {{jutsu.custoTexto}}{{/if}}</span>
+            <span class="item-custo">{{localize "SHINOBI.Rank"}} {{jutsu.system.rank}}{{#if jutsu.custoTexto}} · {{jutsu.custoTexto}}{{/if}}</span>
             <button type="button" data-action="usarItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Rolar"}} {{jutsu.name}}">{{localize "SHINOBI.Rolar"}}</button>
             <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{jutsu.name}}">{{localize "SHINOBI.Editar"}}</button>
             <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{jutsu.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{jutsu.name}}">{{localize "SHINOBI.Remover"}}</button>
@@ -89,10 +89,10 @@
         <li class="item lista-linha" data-item-id="{{c.item.id}}">
           {{#if c.item.img}}<img class="item-icone" src="{{c.item.img}}" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{/if}}
           <span class="item-nome">{{c.item.name}}</span>
-          <span class="item-custo">Nv {{c.item.system.nivel}}</span>
+          <span class="item-custo">{{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{c.item.system.nivel}}</span>
           <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{c.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{c.item.name}}">{{localize "SHINOBI.Editar"}}</button>
           <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{c.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{c.item.name}}">{{localize "SHINOBI.Remover"}}</button>
-          {{#if c.avisosEscolhasRestrito.length}}<p class="aviso" role="note">Escolhas do container (somente leitura): {{#each c.avisosEscolhasRestrito as |aviso|}}{{aviso}} {{/each}}</p>{{/if}}
+          {{#if c.avisosEscolhasRestrito.length}}<p class="aviso" role="note"> {{localize "SHINOBI.Loc.EscolhasContainerLeitura"}} {{#each c.avisosEscolhasRestrito as |aviso|}}{{aviso}} {{/each}}</p>{{/if}}
         </li>
         {{/each}}
       </ul>
@@ -100,7 +100,7 @@
     {{/if}}
 
     {{#if efeitosRestritosFicha.length}}
-    <h3 class="lista-grupo-titulo">Efeitos de Clã/Hijutsu</h3>
+    <h3 class="lista-grupo-titulo">{{localize "SHINOBI.Loc.EfeitosClaHijutsu"}}</h3>
     {{#each efeitosRestritosFicha as |grupo|}}
     <div class="lista-secao" data-secao="restritos-{{grupo.origemTipo}}-{{grupo.origemId}}">
       <div class="lista-secao-cabecalho"><h4>{{grupo.origem}}</h4></div>

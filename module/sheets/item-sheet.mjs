@@ -475,6 +475,12 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       ?? (categoriaBruta === "Arma Especial" ? categoriaBruta : "");
     ficha.categoriaOpcoes = opcoes(
       [{ valor: "", rotulo: "—" }, ...CATEGORIAS_ARMA], categoria);
+    // Lote LB: categoria de tamanho da arma (LB p. 129; "" = Média).
+    ficha.tamanhoArmaOpcoes = opcoes(
+      ["Minúsculo", "Diminuto", "Miúdo", "Pequeno", "Médio", "Grande",
+        "Enorme", "Imenso", "Colossal", "Incrível"],
+      canonicoEnum(["Minúsculo", "Diminuto", "Miúdo", "Pequeno", "Médio",
+        "Grande", "Enorme", "Imenso", "Colossal", "Incrível"], sys.tamanhoArma));
     const TIPOS_DANO = ["Corte", "Perfuração", "Esmagamento", "Fogo",
       "Corte/Perfuração"];
     const tipoDanoItem = canonicoEnum(TIPOS_DANO, sys.tipoDano);
@@ -556,7 +562,6 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       classe ? `Arma ${classe}`
         : especial || categoria === "Arma Especial" ? "Arma Especial" : "Arma",
       categoria && categoria !== "Arma Especial" ? categoria : "",
-      fonte,
       precoTexto(sys.preco)
     ]);
     ref("Fonte", fonte);
@@ -591,7 +596,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     ficha.tipoDanoValor = det
       ? (det.tipoDano && det.tipoDano !== "—" ? det.tipoDano : "")
       : tipoDanoFogo;
-    subtitulo = juntar(["Arma de Fogo", det?.fonte ?? "GAS p. 56–58", precoTexto(sys.preco)]);
+    subtitulo = juntar(["Arma de Fogo", precoTexto(sys.preco)]);
     ref("Fonte", det?.fonte ?? "GAS p. 56–58");
     ref("Classe", "não consta no Guia Avançado (GAS p. 56–58)");
     // Onda 222 — alcance/curta distância/ambidestria do catálogo
@@ -628,7 +633,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     ficha.penalidadeSemAptidao = lb?.penalidadeSemAptidao ?? null;
     const fonte = lb?.fonte ?? especial?.fonte ?? "LB p. 135–136, tabela p. 139";
     const levePesada = categoriaArmadura.replace(/^Armadura\s+/i, "");
-    subtitulo = juntar([`Armadura ${levePesada}`.trim(), fonte, precoTexto(sys.preco)]);
+    subtitulo = juntar([`Armadura ${levePesada}`.trim(), precoTexto(sys.preco)]);
     ref("Fonte", fonte);
     // Onda 207 — requisitos/vestir do catálogo eram calculados e
     // nunca exibidos.
@@ -643,8 +648,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     const det = ferramentaPorId(texto(sys.ferramentaId));
     ficha.catalogo = det;
     ficha.itensPorComp = itensPorCompExibir(det?.itensPorComp);
-    subtitulo = juntar(["Ferramenta Shinobi Utilitária", det?.fonte ?? "GAS p. 59–60, 70; LB p. 130, 134–135",
-      precoTexto(sys.preco)]);
+    subtitulo = juntar(["Ferramenta Shinobi Utilitária", precoTexto(sys.preco)]);
     // Onda 222 — manual tinha fonte no subtítulo e Referência
     // vazia; Des mínimo/tipo de dano do catálogo nunca apareciam.
     ref("Fonte", det?.fonte ?? "GAS p. 59–60, 70; LB p. 130, 134–135");
@@ -664,7 +668,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
     ficha.itensPorComp = itensPorCompExibir(tabela?.itensPorComp ?? fogo?.itensPorComp);
     ficha.servePara = fogo ? "Armas de fogo (GAS p. 56–58)"
       : tabela?.notas ?? "";
-    subtitulo = juntar(["Munição", fogo?.fonte ?? "LB p. 137–139", precoTexto(sys.preco)]);
+    subtitulo = juntar(["Munição", precoTexto(sys.preco)]);
     ref("Fonte", fogo?.fonte ?? "LB p. 137–139");
     refCatalogo(sys.armaId, "LB p. 137–139", !!tabela);
     refCatalogo(sys.armaFogoId, fogo?.fonte, !!fogo);
@@ -686,7 +690,7 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       : det?.slot === "Especial" ? "sem slot (Especial)" : "";
     ficha.requerMecanismos = det?.requerMecanismos ?? null;
     ficha.usos = det?.usos ?? null;
-    subtitulo = juntar(["Dispositivo de Kugutsu", det?.slot ? `slot ${det.slot}` : "", det?.fonte ?? "H2 p. 92–96"]);
+    subtitulo = juntar(["Dispositivo de Kugutsu", det?.slot ? `slot ${det.slot}` : ""]);
     ref("Fonte", det?.fonte ?? "H2 p. 92–96, tabela p. 103");
     refCatalogo(sys.dispositivoId, det?.fonte, !!det);
     refCatalogoDesconhecido(sys.dispositivoId, det);
@@ -1331,8 +1335,7 @@ export function resolverEfeitoRestrito(efeitoId, { actor = null, origemTipo = ""
 const PARTS_ITEM = {
   cabecalho: { template: `${TPL}/cabecalho.hbs` },
   ...Object.fromEntries(PARTES_CORPO.map((p) => [p, { template: `${TPL}/${p}.hbs` }])),
-  descricao: { template: `${TPL}/descricao.hbs` },
-  referencia: { template: `${TPL}/referencia.hbs` }
+  descricao: { template: `${TPL}/descricao.hbs` }
 };
 
 /**
@@ -1346,11 +1349,8 @@ function configurarPartes(sheet, options, subtipo) {
   const completo = !explicitas
     || (explicitas.length === todas.length && todas.every((p) => explicitas.includes(p)));
   if (completo) {
-    // v2.54.0 — aptidão e poder enxutos: sem a seção Referência
-    // (PP/página/catálogo fora da UI).
-    options.parts = subtipo.startsWith("aptidao") || SUBTIPOS_PODER.includes(subtipo)
-      ? ["cabecalho", subtipo, "descricao"]
-      : ["cabecalho", subtipo, "descricao", "referencia"];
+    // v3.77.327 — Ricardo: sem seção Referência na ficha de item.
+    options.parts = ["cabecalho", subtipo, "descricao"];
     return;
   }
   options.parts = explicitas.filter((p) => todas.includes(p));
@@ -1448,9 +1448,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
    * submit segue completo (subtipo pode ter mudado no Editar). */
   _renderParcialItem() {
     const subtipo = this._subtipo();
-    const partes = subtipo.startsWith("aptidao") || SUBTIPOS_PODER.includes(subtipo)
-      ? ["cabecalho", subtipo, "descricao"]
-      : ["cabecalho", subtipo, "descricao", "referencia"];
+    const partes = ["cabecalho", subtipo, "descricao"];
     return this.render({ parts: partes });
   }
   _ator() { return this.item?.actor ?? this.item?.parent ?? null; }
@@ -1747,7 +1745,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     const CAMPOS_SUBTIPO = {
       arma: ["classe", "categoria", "danoArma", "tipoDano", "critico",
         "alcance", "preco", "compartimentos", "quantidade", "bonus",
-        "equipada"],
+        "equipada", "pesoKg", "tamanhoArma", "improvisada"],
       "arma-fogo": ["danoArma", "critico", "tipoDano", "alcance", "preco",
         "compartimentos", "quantidade", "bonus", "carregada",
         "danificada", "modificada"],
@@ -1758,7 +1756,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       municao: ["quantidade", "preco", "compartimentos", "bonus"],
       dispositivo: ["danoArma", "quantidade", "preco", "bonus"],
       generico: ["tipo", "categoria", "quantidade", "preco",
-        "compartimentos", "bonus"],
+        "compartimentos", "bonus", "pesoKg", "improvisada"],
       aptidao: catalogo ? ["escolha.tipo", "escolha.valor"]
         : ["categoriaLegada", "preRequisitos", "nivel",
            "escolha.tipo", "escolha.valor"],
@@ -1828,6 +1826,9 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // choices rejeitava o patch inteiro; valor atual preservado).
     const ENUMS = {
       "system.classe": ["", "Simples", "Marcial"],
+      "system.tamanhoArma": ["", "Minúsculo", "Diminuto", "Miúdo",
+        "Pequeno", "Médio", "Grande", "Enorme", "Imenso", "Colossal",
+        "Incrível"],
       "system.tipoDano": ["", "Corte", "Perfuração", "Esmagamento",
         "Fogo", "Corte/Perfuração"],
       "system.rank": ["E", "D", "C", "B", "A", "S"],
@@ -1856,7 +1857,7 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       if (chave in dados && typeof dados[chave] !== "string")
         delete dados[chave];
     for (const chave of ["system.carregada", "system.danificada",
-      "system.modificada", "system.selos"])
+      "system.modificada", "system.selos", "system.improvisada"])
       if (chave in dados)
         dados[chave] = dados[chave] === true || dados[chave] === "true";
     // Nível só onde o template edita: aptidão/hijutsu (poder é
@@ -1905,6 +1906,15 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       const n = Number(bruto);
       if (!Number.isFinite(n)) { delete dados[chave]; continue; }
       dados[chave] = Math.min(max, Math.max(min, Math.floor(n)));
+    }
+    // Lote LB: pesoKg é decimal (kg) — faixa sem floor.
+    if ("system.pesoKg" in dados) {
+      const bruto = dados["system.pesoKg"];
+      const n = typeof bruto === "number" ? bruto
+        : typeof bruto === "string" && /^\d+([.,]\d+)?$/.test(bruto.trim())
+          ? Number(bruto.trim().replace(",", ".")) : NaN;
+      if (!Number.isFinite(n)) delete dados["system.pesoKg"];
+      else dados["system.pesoKg"] = Math.min(99999, Math.max(0, n));
     }
     // Onda 85 — numérico apagado (null/"") fora do patch, igual
     // à ficha do ator.

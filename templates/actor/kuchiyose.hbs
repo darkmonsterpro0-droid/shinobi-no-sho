@@ -18,7 +18,7 @@
       <label>{{localize "SHINOBI.Kuchiyose.Especie"}}
         <select name="system.kuchiyose.especie" {{#if @root.modoJogar}}disabled{{/if}}>
           {{!-- Onda 189 — espécie legada fora do catálogo continua visível/selecionada (não apaga no submit). --}}
-          {{#if @root.especieForaLista}}<option value="{{system.kuchiyose.especie}}" selected>{{system.kuchiyose.especie}} (atual)</option>{{/if}}
+          {{#if @root.especieForaLista}}<option value="{{system.kuchiyose.especie}}" selected>{{system.kuchiyose.especie}} {{localize "SHINOBI.Loc.AtualParenteses"}}</option>{{/if}}
           <option value="">{{localize "SHINOBI.Kuchiyose.EscolhaEspecie"}}</option>
           {{#each especiesKuchiyose as |esp|}}
           <option value="{{esp.id}}" {{#if (eq esp.id ../system.kuchiyose.especie)}}selected{{/if}}>{{esp.nome}}</option>
@@ -48,12 +48,12 @@
     <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.DanoCorpoACorpo"}}: {{danoCorpoACorpo}} · {{localize "SHINOBI.Kuchiyose.VitalidadeMetade"}}</p>
     {{else}}
     <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.PoderInfo"}}: {{kuchiyose.item.name}} — {{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyoseCusto}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{usosKuchiyoseRestantes}}</p>
-    <h3>Selecionar fichas de invocação</h3>
-    <p class="ficha-estado">Kuchiyose é um poder à parte: selecione as fichas feitas no sistema e use Invocar (ação Padrão, custo {{kuchiyoseCusto}} de chakra).</p>
+    <h3>{{localize "SHINOBI.Loc.SelecionarFichasInvocacao"}}</h3>
+    <p class="ficha-estado">{{localize "SHINOBI.Loc.KuchiyosePoderParteAntes"}} {{kuchiyoseCusto}} {{localize "SHINOBI.Loc.DeChakraDepois"}}</p>
     {{#each invocacoes as |inv|}}
     <label class="lista-linha"><input type="checkbox" data-kuchiyose-ficha data-action="selecionarFichaKuchiyose" value="{{inv.id}}" {{#if inv.selecionada}}checked{{/if}} /> {{inv.name}} — NC {{inv.nc}} ({{inv.especieNome}})</label>
     {{/each}}
-    <button type="button" data-action="invocar">Invocar selecionadas (Padrão)</button>
+    <button type="button" data-action="invocar">{{localize "SHINOBI.Loc.InvocarSelecionadasPadrao"}}</button>
     <div class="campo-linha">
       <label>{{localize "SHINOBI.Kuchiyose.Especie"}}
         <select name="kuchiyoseEspecie">
@@ -72,14 +72,14 @@
     <button type="button" data-action="invocar" aria-label="{{localize "SHINOBI.Kuchiyose.Invocar"}}{{#unless usosKuchiyoseRestantes}} — {{localize "SHINOBI.Kuchiyose.SemUsos"}}{{/unless}}"{{#unless usosKuchiyoseRestantes}} disabled data-motivo="{{localize "SHINOBI.Kuchiyose.SemUsos"}}" title="{{localize "SHINOBI.Kuchiyose.SemUsos"}}"{{/unless}}>{{localize "SHINOBI.Kuchiyose.Invocar"}}</button>
     <button type="button" class="so-editar" data-action="criarInvocacao">{{localize "SHINOBI.Kuchiyose.CriarFicha"}}</button>
     {{/if}}
-    {{#unless invocacoes.length}}<div class="lista-secao" data-secao="invocacoes-vazio"><div class="lista-secao-corpo"><p class="lista-vazia">Sem invocações vinculadas.</p></div></div>{{/unless}}
+    {{#unless invocacoes.length}}<div class="lista-secao" data-secao="invocacoes-vazio"><div class="lista-secao-corpo"><p class="lista-vazia">{{localize "SHINOBI.Loc.SemInvocacoesVinculadas"}}</p></div></div>{{/unless}}
     {{#if invocacoes.length}}
     <div class="lista-secao" data-secao="invocacoes-vinculadas">
       <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kuchiyose.InvocacoesVinculadas"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kuchiyose.InvocacoesVinculadas"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{localize "SHINOBI.Kuchiyose.InvocacoesVinculadas"}}">▾</button></div>
       <div class="lista-secao-corpo">
       <ul class="item-list">
         {{#each invocacoes as |inv|}}
-        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kuchiyose.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome">{{inv.name}}</span><span class="item-custo">NC {{inv.nc}} ({{inv.especieNome}})</span> <button type="button" data-action="abrirInvocacao" data-invocacao-id="{{inv.id}}" aria-label="{{localize "SHINOBI.Kuchiyose.AbrirFicha"}} {{inv.name}}">{{localize "SHINOBI.Kuchiyose.AbrirFicha"}}</button> <button type="button" data-action="dispensarInvocacao" data-ator-id="{{inv.id}}" aria-label="Dispensar {{inv.name}}">Dispensar</button></li>
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/kuchiyose.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome">{{inv.name}}</span><span class="item-custo">NC {{inv.nc}} ({{inv.especieNome}})</span> <button type="button" data-action="abrirInvocacao" data-invocacao-id="{{inv.id}}" aria-label="{{localize "SHINOBI.Kuchiyose.AbrirFicha"}} {{inv.name}}">{{localize "SHINOBI.Kuchiyose.AbrirFicha"}}</button> <button type="button" data-action="dispensarInvocacao" data-ator-id="{{inv.id}}" aria-label="{{localize "SHINOBI.Loc.Dispensar"}} {{inv.name}}">{{localize "SHINOBI.Loc.Dispensar"}}</button></li>
         {{/each}}
       </ul>
       </div>

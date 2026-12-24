@@ -34,7 +34,7 @@
       </label>
       <label>{{localize "SHINOBI.Kugutsu.Tamanho"}}
         <select name="system.marionete.tamanho" {{#if @root.modoJogar}}disabled{{/if}}>
-          {{#if @root.marioneteTamanhoForaLista}}<option value="{{system.marionete.tamanho}}" selected>{{#if system.marionete.tamanho}}{{system.marionete.tamanho}} (atual){{else}}— selecionar —{{/if}}</option>{{/if}}
+          {{#if @root.marioneteTamanhoForaLista}}<option value="{{system.marionete.tamanho}}" selected>{{#if system.marionete.tamanho}}{{system.marionete.tamanho}} {{localize "SHINOBI.Loc.AtualParenteses"}}{{else}}{{localize "SHINOBI.Loc.Selecionar"}}{{/if}}</option>{{/if}}
           <option value="Pequena" {{#if (eq system.marionete.tamanho "Pequena")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Pequena"}}</option>
           <option value="Média" {{#if (eq system.marionete.tamanho "Média")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Media"}}</option>
           <option value="Grande" {{#if (eq system.marionete.tamanho "Grande")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Grande"}}</option>
@@ -72,7 +72,7 @@
     <div class="lista-secao" data-secao="dispositivos">
       <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kugutsu.Dispositivos"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kugutsu.Dispositivos"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{localize "SHINOBI.Kugutsu.Dispositivos"}}">▾</button></div>
       <div class="lista-secao-corpo">
-    {{#unless dispositivosMarionete.length}}<p class="lista-vazia">Sem dispositivos instalados.</p>{{/unless}}
+    {{#unless dispositivosMarionete.length}}<p class="lista-vazia">{{localize "SHINOBI.Loc.SemDispositivosInstalados"}}</p>{{/unless}}
     {{#each dispositivosMarionete as |disp|}}
     <div class="campo-linha lista-linha">
       <span class="campo-leitura">{{localize "SHINOBI.Kugutsu.Dispositivo"}}
@@ -80,7 +80,7 @@
       </span>
       <label>{{localize "SHINOBI.Kugutsu.Slot"}}
         <select name="system.marionete.dispositivos.{{@index}}.slot" data-dispositivo-id="{{disp.id}}" {{#if @root.modoJogar}}disabled{{/if}}>
-          {{#if disp.slotForaLista}}<option value="{{disp.slot}}" selected>{{#if disp.slot}}{{disp.slot}} (atual){{else}}— selecionar —{{/if}}</option>{{/if}}
+          {{#if disp.slotForaLista}}<option value="{{disp.slot}}" selected>{{#if disp.slot}}{{disp.slot}} {{localize "SHINOBI.Loc.AtualParenteses"}}{{else}}{{localize "SHINOBI.Loc.Selecionar"}}{{/if}}</option>{{/if}}
           <option value="Leve" {{#if (eq disp.slot "Leve")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Leve"}}</option>
           <option value="Padrão" {{#if (eq disp.slot "Padrão")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Padrao"}}</option>
           <option value="Pesado" {{#if (eq disp.slot "Pesado")}}selected{{/if}}>{{localize "SHINOBI.Kugutsu.Pesado"}}</option>
@@ -166,7 +166,7 @@
     {{#if resumoKugutsu.akahigi}}
     <button type="button" class="so-editar" data-action="criarConjuntoAkahigi">{{localize "SHINOBI.Kugutsu.CriarConjuntoAkahigi"}}</button>
     {{/if}}
-    {{#unless marionetes.length}}<div class="lista-secao" data-secao="marionetes-vazio"><div class="lista-secao-corpo"><p class="lista-vazia">Sem marionetes vinculadas.</p></div></div>{{/unless}}
+    {{#unless marionetes.length}}<div class="lista-secao" data-secao="marionetes-vazio"><div class="lista-secao-corpo"><p class="lista-vazia">{{localize "SHINOBI.Loc.SemMarionetesVinculadas"}}</p></div></div>{{/unless}}
     {{#if marionetes.length}}
     <div class="lista-secao" data-secao="marionetes-vinculadas">
       <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Kugutsu.MarionetesVinculadas"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Kugutsu.MarionetesVinculadas"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{localize "SHINOBI.Kugutsu.MarionetesVinculadas"}}">▾</button></div>

@@ -78,9 +78,9 @@ import {
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
 import { updatePositionNaTela, renderizarJanelaNaTela, capturarFocoJanela, restaurarFocoJanela, tornarMotivoFocavel, ligarGuardaMotivo, envolverAcoesComTrava, descartarNumericosVazios } from "../janela.mjs";
-import { escaparHtmlChat, estadoSeloFicha, resumoCompartimentos } from "../config.mjs";
+import { escaparHtmlChat, estadoSeloFicha, resumoCompartimentos, resumoCargaKg } from "../config.mjs";
 import { resolverEscolhasRestrito, breakdownPassivas, breakdownRestritos, filtrarIndiceCompendio, CATALOGO_ITENS_SERVICOS_LB140, dadosCompraCatalogo, valorVendaTotal, recompensaMissao, apresentacaoEfeito, linhasPlanoEfeito } from "../automacao.mjs"; // Onda 82: prévia economia/recompensa
-import { criarEscopoListeners } from "../registro.mjs";
+import { criarEscopoListeners, itemQuantidadeZeroOculto } from "../registro.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -230,6 +230,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       usarEfeitoClaHijutsu: ShinobiSheet.#onUsarEfeitoClaHijutsu,
       alternarMetaControle: ShinobiSheet.#onAlternarMetaControle, // v3.15.0
       alternarSentido: ShinobiSheet.#onAlternarSentido, // v3.20.0
+      alternarAlcanceSentido: ShinobiSheet.#onAlternarAlcanceSentido,
+      alternarSupressao: ShinobiSheet.#onAlternarSupressao,
       // v2.41.0 (bloco 1) — abre a ficha do efeito escolhido de
       // clã/hijutsu (aptidão/poder restrito, somente leitura).
       abrirEfeitoClaHijutsu: ShinobiSheet.#onAbrirEfeitoClaHijutsu,
@@ -1820,6 +1822,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.validacaoPoderesComuns = typeof this.actor.validarPoderesComuns === "function"
       ? this.actor.validarPoderesComuns()
       : { ok: true, avisos: [] };
+    context.supressao = typeof this.actor.supressao === "function" ? this.actor.supressao() : null;
     this._pontosPoderes(context);
   }
 
@@ -1975,11 +1978,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Armas de fogo e ferramentas já tinham seção própria e resumo
     // inline (v1.2.0/v1.3.0). `equipamentos` continua com todos os
     // itens (a conta de compartimentos abaixo usa a lista completa).
+    // v3.77.328 — quantidade zero some do inventário (opção do
+    // jogo ocultarQuantidadeZero, padrão ligada; desligada volta).
+    let ocultarZero = true;
+    try { ocultarZero = game.settings.get("shinobi-no-sho", "ocultarQuantidadeZero") !== false; } catch { /* padrão */ }
+    const visivelInventario = (item) => !itemQuantidadeZeroOculto(item, ocultarZero);
     context.equipamentos = this.actor.items.filter((i) => i.type === "equipamento").map((item) => ({
       item, ehArma: this.actor.ehArmaCorpoACorpo(item) || this.actor.ehArmaDistancia(item),
       resumo: this.actor.resumoEquipamento(item)
     }));
-    const grupoEquipamento = (secao) => context.equipamentos.filter((e) => e.resumo.secao === secao);
+    const grupoEquipamento = (secao) => context.equipamentos.filter((e) => e.resumo.secao === secao && visivelInventario(e.item));
     context.equipamentosArmas = grupoEquipamento("armas");
     const maosFicha = this.actor.maos?.() ?? { esquerda: null, direita: null };
     context.maoEsquerda = maosFicha.esquerda?.name ?? "Livre";
@@ -1993,7 +2001,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const bonusArmas = typeof this.actor.bonusArmasFogo === "function" ? this.actor.bonusArmasFogo() : {};
     context.bonusArmasFogo = bonusArmas;
     context.municaoTotal = typeof this.actor.municaoTotal === "function" ? this.actor.municaoTotal() : 0;
-    context.armasFogo = typeof this.actor.armasFogo === "function" ? this.actor.armasFogo().map((item) => {
+    context.armasFogo = typeof this.actor.armasFogo === "function" ? this.actor.armasFogo().filter(visivelInventario).map((item) => {
       const detalhe = typeof this.actor.detalheArmaFogo === "function" ? this.actor.detalheArmaFogo(item) : null;
       return {
         item, detalhe,
@@ -2028,7 +2036,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // Onda 234 — munição de fogo pelo id do catálogo (o texto
       // `tipo` é editável na ficha do item; editado, a munição
       // sumia de todas as seções). Texto só como legado sem id.
-      ...context.equipamentos.filter((e) => e.resumo?.secao === "armasFogo"
+      ...context.equipamentos.filter((e) => visivelInventario(e.item) && e.resumo?.secao === "armasFogo"
         && (armaFogoPorId(e.item.system?.armaFogoId ?? "")?.tipo === "municao"
           || textoSeguro(e.item.system?.tipo).toLowerCase() === "munição")).map((e) => ({ ...e, ehFogo: true, ehMunicao: true }))
     ];
@@ -2038,7 +2046,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // avisa, não bloqueia). A quantidade do item é o estoque.
     const bonusFerramentas = typeof this.actor.bonusFerramentas === "function" ? this.actor.bonusFerramentas() : {};
     context.bonusFerramentas = bonusFerramentas;
-    context.ferramentas = typeof this.actor.ferramentas === "function" ? this.actor.ferramentas().map((item) => {
+    context.ferramentas = typeof this.actor.ferramentas === "function" ? this.actor.ferramentas().filter(visivelInventario).map((item) => {
       const detalhe = typeof this.actor.detalheFerramenta === "function" ? this.actor.detalheFerramenta(item) : null;
       return {
         item, detalhe,
@@ -2058,7 +2066,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         ...context.equipamentosItens, ...context.ferramentas, ...context.municoes]
         .map((e) => e.item.id));
       context.equipamentosItens = [...context.equipamentosItens,
-        ...context.equipamentos.filter((e) => !exibidos.has(e.item.id))];
+        ...context.equipamentos.filter((e) => !exibidos.has(e.item.id) && visivelInventario(e.item))];
     }
     // Compartimentos (LB p. 127): conta única em
     // resumoCompartimentos (config.mjs) — a mesma que aplica
@@ -2068,6 +2076,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.compartimentos = resumoCompartimentos(
       [...(this.actor.items ?? [])],
       { forca: this.actor?.atributo?.("for") ?? 0 });
+    // Carga em kg (LB p. 33): derivado do ator manda; sem derivado
+    // (stub), mesma conta pura com a Força da ficha.
+    context.carga = this.actor.system?.derivados?.carga
+      ?? resumoCargaKg([...(this.actor.items ?? [])],
+        this.actor?.atributo?.("for") ?? 0,
+        this.actor.system?.derivados?.tamanho?.baseId ?? "medio");
   }
 
   /** Aba Kuchiyose. */
@@ -2258,6 +2272,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       { ambienteForte: !!event?.shiftKey });
     this.render({ parts: ["aptidoes", "header"] });
   }
+  static async #onAlternarAlcanceSentido(event, target) {
+    await this.actor?.alternarAlcanceSentido(target.dataset.snsId);
+    this.render({ parts: ["aptidoes", "header"] });
+  }
+  static async #onAlternarSupressao() {
+    await this.actor?.alternarSupressao();
+    this.render({ parts: ["aptidoes", "header"] });
+    this.render({ parts: ["aptidoes", "header"] });
+  }
   static async #onUsarItem(event, target) {
     const item = this.actor.items.get(target.dataset.itemId);
     // v2.36.0 — Meteoros mirado (LB p. 108): mesma caixa do HUD, na
@@ -2356,23 +2379,28 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // diálogo); preço não-numérico não vira texto/NaN na conta.
     // Onda 234 — preço negativo forjado virava total negativo;
     // quantidade sem teto passava do schema do item (9999).
-    const precoItem = (i) => Number.isFinite(Number(i.system?.preco))
-      ? Math.max(0, Number(i.system.preco)) : 0;
+    // v3.77.330: preço mostrado = preço do executor (arma usa a
+    // operação das configurações do jogo).
+    const precoItem = (i) => this.actor.precoEconomiaItem(i, i.system?.preco);
+    const precoCatalogo = (i) => this.actor.precoEconomiaItem(
+      dadosCompraCatalogo(i.id) ?? i, i.preco);
     const qtdSegura = (v) => Math.min(9999,
       Math.max(1, Math.floor(Number(v) || 1)));
     const opcoesFicha = itens.map((i) => `<option value="${escaparHtmlChat(String(i.id))}">${escaparHtmlChat(i.name)} — ${precoItem(i)} Ryos (qtd ${escaparHtmlChat(String(i.system?.quantidade ?? 0))}${i.system?.origemAquisicao === "vila" ? ", da vila" : ""})</option>`).join("");
     // v3.22.0 — Catálogo LB p.140 comprável (item entra na ficha;
     // serviço só debita). Vender continua só item da ficha.
     const opcoesCatalogo = modo === "comprar"
-      ? `<optgroup label="Catálogo LB p. 140">${CATALOGO_ITENS_SERVICOS_LB140.map((i) =>
-          `<option value="catalogo:${i.id}">${escaparHtmlChat(i.nome)} — ${i.preco} Ryos${i.servico ? " (serviço)" : ""}</option>`).join("")}</optgroup>` : "";
+      ? `<optgroup label="Catálogo">${CATALOGO_ITENS_SERVICOS_LB140.map((i) =>
+          `<option value="catalogo:${i.id}">${escaparHtmlChat(i.nome)} — ${precoCatalogo(i)} Ryos${i.servico ? " (serviço)" : ""}</option>`).join("")}</optgroup>` : "";
     const opcoes = (opcoesFicha ? `<optgroup label="Na ficha">${opcoesFicha}</optgroup>` : "") + opcoesCatalogo;
     // Onda 82 — prévia do total antes de fechar (mesma conta do ator).
     const precos = new Map([...itens.map((i) => [i.id, precoItem(i)]),
-      ...(modo === "comprar" ? CATALOGO_ITENS_SERVICOS_LB140.map((i) => [`catalogo:${i.id}`, i.preco]) : [])]);
+      ...(modo === "comprar" ? CATALOGO_ITENS_SERVICOS_LB140.map((i) => [`catalogo:${i.id}`, precoCatalogo(i)]) : [])]);
     const r = await foundry.applications.api.DialogV2.input({
-      window: { title: modo === "comprar" ? "Comprar (LB p. 126)" : "Vender por metade (LB p. 126)" },
-      content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Item <select name="itemId">${opcoes}</select></label></p>
+      window: { title: modo === "comprar" ? "Comprar" : "Vender por metade" },
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Buscar <input type="search" data-economia-busca placeholder="Escreva para procurar…" autocomplete="off" /></label></p>
+        <p><label>Item <select name="itemId">${opcoes}</select></label></p>
+        <p data-economia-busca-status aria-live="polite"></p>
         <p><label>${game.i18n.localize("SHINOBI.Quantidade")} <input type="number" inputmode="numeric" name="quantidade" min="1" max="9999" step="1" value="1" /></label></p>
         <p data-economia-total aria-live="polite"></p>
         <p>Total de Ryos: ${this.actor.ryosTotalDerivado()} (mãos + guardados).</p></div>`,
@@ -2388,6 +2416,32 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           const caixa = raiz.querySelector("[data-economia-total]");
           if (caixa) caixa.textContent = `${modo === "comprar" ? "Custo" : "Recebe"}: ${total} Ryos (${qtd}×).`;
         };
+        // v3.77.330 — busca escrevendo: filtra as opções do select
+        // sem acento/caixa, esconde grupo vazio e seleciona a 1ª
+        // visível; total acompanha (atualizar lê o select).
+        const semAcento = (t) => String(t ?? "").normalize("NFD")
+          .replace(/[\u0300-\u036f]/g, "").toLowerCase();
+        const filtrar = () => {
+          const termo = semAcento(raiz.querySelector("[data-economia-busca]")?.value).trim();
+          const select = raiz.querySelector('[name="itemId"]');
+          let visiveis = 0, primeira = null;
+          for (const op of select?.querySelectorAll("option") ?? []) {
+            const mostra = !termo || semAcento(op.textContent).includes(termo);
+            op.hidden = !mostra;
+            if (mostra) { visiveis++; primeira ??= op; }
+          }
+          for (const grupo of select?.querySelectorAll("optgroup") ?? [])
+            grupo.hidden = ![...grupo.querySelectorAll("option")].some((o) => !o.hidden);
+          if (primeira && select.querySelector("option:checked")?.hidden)
+            select.value = primeira.value;
+          const status = raiz.querySelector("[data-economia-busca-status]");
+          if (status) status.textContent = termo
+            ? (visiveis ? `${visiveis} item(ns) encontrado(s).` : "Nenhum item encontrado.") : "";
+          const ok = raiz.querySelector('[data-action="ok"]');
+          if (ok) ok.disabled = !visiveis;
+          atualizar();
+        };
+        raiz.querySelector("[data-economia-busca]")?.addEventListener("input", filtrar);
         for (const campo of raiz.querySelectorAll("select,input")) campo.addEventListener("input", atualizar);
         atualizar();
       }
@@ -2414,7 +2468,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 // que fechava o diálogo no 1º nome) e id escapado no value.
     const caixas = atores.map((a) => `<p><label><input type="checkbox" name="participante" value="${escaparHtmlChat(a.id)}" ${a.id === this.actor.id ? "checked" : ""} /> ${escaparHtmlChat(a.name)}</label></p>`).join("");
     const r = await foundry.applications.api.DialogV2.input({
-      window: { title: "Recompensa de missão (LB p. 286–287)" },
+      window: { title: "Recompensa de missão" },
       content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>${game.i18n.localize("SHINOBI.Rank")} <select name="rank">${["D","C","B","A","S"].map((x) => `<option value="${x}">${x}</option>`).join("")}</select></label></p><fieldset><legend>Participantes</legend>${caixas}</fieldset><p data-recompensa-aviso aria-live="polite"></p></div>`,
       modal: true, rejectClose: false, ok: { label: "Creditar" },
       // Onda 82 — valida antes de fechar: sem participante o OK
@@ -2542,15 +2596,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       .map((v) => `<option value="${escaparHtmlChat(v)}">${escaparHtmlChat(v || "Todos")}</option>`).join("");
     entradas.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     const linhas = entradas.map((e) => `<label class="picker-linha" data-nome="${escaparHtmlChat(e.name)}"
-      data-livro="${escaparHtmlChat(e.livro)}" data-categoria="${escaparHtmlChat(e.categoria)}"
+      data-categoria="${escaparHtmlChat(e.categoria)}"
       data-cla="${escaparHtmlChat(e.claId)}" data-nivel="${escaparHtmlChat(String(e.nivel))}">
       <input type="radio" name="uuid" value="${escaparHtmlChat(e.uuid)}" />
-      <img class="picker-icone" src="${escaparHtmlChat(e.img)}" alt="" /> ${escaparHtmlChat(e.name)} <small>${escaparHtmlChat(e.livro)} · ${escaparHtmlChat(e.categoria)}${e.claId ? ` · ${escaparHtmlChat(e.claId)}` : ""}${e.nivel ? ` · Nv ${escaparHtmlChat(String(e.nivel))}` : ""}</small></label>`).join("");
+      <img class="picker-icone" src="${escaparHtmlChat(e.img)}" alt="" /> ${escaparHtmlChat(e.name)} <small>${escaparHtmlChat(e.categoria)}${e.claId ? ` · ${escaparHtmlChat(e.claId)}` : ""}${e.nivel ? ` · Nv ${escaparHtmlChat(String(e.nivel))}` : ""}</small></label>`).join("");
     const resultado = await foundry.applications.api.DialogV2.input({
       window: { title: "Compêndio filtrado — adicionar à ficha" },
       content: `<div class="shinobi-no-sho shinobi-dialogo picker-compendio">
-        <p class="picker-filtros"><label>Livro <select name="fLivro">${opcoes(entradas.map((e) => e.livro))}</select></label>
-        <label>${game.i18n.localize("SHINOBI.Categoria")} <select name="fCategoria">${opcoes(entradas.map((e) => e.categoria))}</select></label>
+        <p class="picker-filtros"><label>${game.i18n.localize("SHINOBI.Categoria")} <select name="fCategoria">${opcoes(entradas.map((e) => e.categoria))}</select></label>
         <label>${game.i18n.localize("SHINOBI.Cla")} <select name="fCla">${opcoes(entradas.map((e) => e.claId))}</select></label>
         <label><input type="checkbox" name="fNc" checked /> Só até o limite do NC (Nv ≤ ${ncMax})</label>
                 <label>Buscar <input type="search" name="fTexto" autocomplete="off" autofocus /></label></p>
@@ -2581,7 +2634,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         // (antes 8 querySelector/tecla, [name="uuid"]:checked
         // varrendo os 469 radios); selecionado sai do laço abaixo.
         const campoPicker = (n) => raiz.querySelector(`[name="${n}"]`);
-        const fLivro = campoPicker("fLivro"), fCategoria = campoPicker("fCategoria");
+        const fCategoria = campoPicker("fCategoria");
         const fCla = campoPicker("fCla"), fNc = campoPicker("fNc");
         const fTexto = campoPicker("fTexto");
         const contador = raiz.querySelector("[data-picker-contador]");
@@ -2589,7 +2642,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const botaoOkPicker = raiz.querySelector('[data-action="ok"]');
         const filtrar = () => {
           const visiveis = new Set(filtrarIndiceCompendio(entradasBusca, {
-            livro: fLivro?.value ?? "", categoria: fCategoria?.value ?? "",
+            categoria: fCategoria?.value ?? "",
             claId: fCla?.value ?? "",
             ncMax: fNc?.checked ? ncMax : null,
             texto: semAcento(fTexto?.value ?? "") }).map((e) => e.uuid));
@@ -2603,7 +2656,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           // Onda 93 — motivo do OK desabilitado no contador
           // aria-live (antes só "N visíveis", sem dizer o próximo passo).
           const textoContador = !visiveis.size
-            ? "Nenhum item visível com esses filtros — afrouxe livro/categoria/clã/NC ou a busca."
+            ? "Nenhum item visível com esses filtros — afrouxe categoria/clã/NC ou a busca."
             : `${visiveis.size} de ${entradas.length} ${visiveis.size === 1 ? "item visível" : "itens visíveis"}.${selecionado ? "" : " Selecione um item para adicionar."}`;
           if (contador) contador.textContent = textoContador; // visual imediato
           // Onda 99 — anúncio debounced: aria-live no contador
@@ -2623,7 +2676,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         };
         // Onda 168 — 5 campos de filtro diretos + radios delegados
         // na raiz (input borbulha): 6 listeners, não 474.
-        for (const campo of [fLivro, fCategoria, fCla, fNc, fTexto])
+        for (const campo of [fCategoria, fCla, fNc, fTexto])
           campo?.addEventListener?.("input", filtrar);
         raiz.addEventListener?.("input", (ev) => {
           if (ev.target?.name === "uuid") filtrar();

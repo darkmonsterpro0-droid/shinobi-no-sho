@@ -2,7 +2,7 @@
   v2.41.0 (bloco 2) — listas usáveis: busca/filtro no topo (depois de PP e avisos), cada categoria é uma seção colapsável (.lista-secao) e toda linha tem ícone (reserva quando o item/efeito não tem imagem — auditoria: linha Diligente sem ícone). --}}
   <section class="sheet-body tab aptidoes {{tab.cssClass}}" data-group="primary" data-tab="aptidoes" role="tabpanel" id="sns-painel-aptidoes-{{sufixoIdFicha}}" aria-labelledby="sns-aba-aptidoes-{{sufixoIdFicha}}">
     <h2>{{localize "SHINOBI.Aptidoes"}}</h2>
-    <p class="so-editar"><button type="button" class="so-editar" data-action="pickerCompendio">Compêndio filtrado (livro/categoria/clã/NC)</button></p>
+    <p class="so-editar"><button type="button" class="so-editar" data-action="pickerCompendio">{{localize "SHINOBI.Loc.CompendioFiltrado"}}</button></p>
     <p class="linha-pontos so-editar">{{localize "SHINOBI.PontosPoder"}}: {{pontosPoderes.restantes}} / {{pontosPoderes.totais}} · {{localize "SHINOBI.Aptidoes"}}: {{custoAptidoes.total}} ({{custoAptidoes.gratuitas}} {{localize "SHINOBI.AptidoesGratuitas"}} · {{custoAptidoes.pagas}} {{localize "SHINOBI.AptidoesPagas"}} — {{custoAptidoes.custo}} PP)</p>
     {{#unless validacaoAptidoes.ok}}
     <p class="aviso">{{#each validacaoAptidoes.avisos as |aviso|}}{{aviso}} {{/each}}</p>
@@ -15,14 +15,14 @@
     {{#if metaControle.length}}
     <div class="lista-secao" data-secao="meta-controle"><div class="lista-secao-corpo">
       <h3>{{localize "SHINOBI.Hud.MetaControle"}}</h3>
-      {{#each metaControle as |m|}}<p class="lista-linha">{{#if m.posAcerto}}<span>{{m.nome}} (pós-acerto, no card de dano)</span>{{else}}{{#each m.opcoes as |o|}}<button type="button" data-action="alternarMetaControle" data-meta-id="{{m.id}}" data-opcao="{{o.id}}" aria-pressed="{{o.ativa}}">{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}{{#if o.ativa}} (ativa){{/if}}</button> {{/each}}{{/if}}</p>{{/each}}
+      {{#each metaControle as |m|}}<p class="lista-linha">{{#if m.posAcerto}}<span>{{m.nome}} {{localize "SHINOBI.Loc.PosAcertoCardDano"}}</span>{{else}}{{#each m.opcoes as |o|}}<button type="button" data-action="alternarMetaControle" data-meta-id="{{m.id}}" data-opcao="{{o.id}}" aria-pressed="{{o.ativa}}">{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}{{#if o.ativa}} {{localize "SHINOBI.Loc.AtivaParenteses"}}{{/if}}</button> {{/each}}{{/if}}{{#if s.alcanceModos.length}} <button type="button" data-action="alternarAlcanceSentido" data-sns-id="{{s.snsId}}" aria-pressed="{{#unless (eq s.alcanceModo "padrao")}}true{{else}}false{{/unless}}" aria-label="{{s.nome}} — {{localize "SHINOBI.Hud.Alcance"}}">{{localize "SHINOBI.Hud.Alcance"}}: {{s.alcanceModo}}</button>{{/if}}</p>{{/each}}{{#if supressao.pode}}<p class="lista-linha"><button type="button" data-action="alternarSupressao" aria-pressed="{{supressao.ativa}}">{{localize "SHINOBI.Hud.Supressao"}}{{#if supressao.ativa}} {{localize "SHINOBI.Loc.AtivaParenteses"}}{{/if}}</button></p>{{/if}}
     </div></div>
     {{/if}}
     {{!-- v3.20.0 — sentidos possuídos (fonte única): ligar/desligar ou usar (olfato; Shift = ambiente forte). Sem identidade/quantidade; alcance só do livro. --}}
     {{#if sentidos.length}}
     <div class="lista-secao" data-secao="sentidos"><div class="lista-secao-corpo">
       <h3>{{localize "SHINOBI.Hud.Sentidos"}}</h3>
-      {{#each sentidos as |s|}}<p class="lista-linha">{{#if s.alternavel}}<button type="button" data-action="alternarSentido" data-sns-id="{{s.snsId}}" aria-pressed="{{s.ativo}}" title="{{s.nome}} — {{s.acao}}{{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}}" aria-label="{{s.nome}} — {{s.acao}}{{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}}">{{s.rotulo}} · {{s.alcanceTexto}}{{#if s.custoChakra}} · {{s.custoChakra}} chakra{{/if}}</button>{{else if s.usavel}}<button type="button" data-action="alternarSentido" data-sns-id="{{s.snsId}}" aria-pressed="false" title="{{s.nome}}{{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}} — resultado ao mestre; Shift = vento/chuva/cheiros fortes (Dif 30)" aria-label="{{s.nome}}{{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}} — resultado ao mestre; Shift = vento/chuva/cheiros fortes (Dif 30)">{{s.rotulo}} · {{s.alcanceTexto}} · {{s.custoChakra}} chakra</button>{{else}}<span class="sentido-passivo" tabindex="0" role="note" title="{{s.nome}}{{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}}" aria-label="{{s.nome}}: {{s.rotulo}} · {{s.alcanceTexto}}{{#if s.desligadoPor}} — desligado: {{s.desligadoPor}}{{/if}}">{{s.rotulo}} · {{s.alcanceTexto}}</span>{{/if}}{{#if s.todo}}<br /><em>TODO assistido: {{s.todo}}</em>{{/if}}</p>{{/each}}
+      {{#each sentidos as |s|}}<p class="lista-linha">{{#if s.alternavel}}<button type="button" data-action="alternarSentido" data-sns-id="{{s.snsId}}" aria-pressed="{{s.ativo}}" title="{{s.nome}} — {{s.acao}}{{#if s.desligadoPor}} — {{localize "SHINOBI.Loc.Desligado"}} {{s.desligadoPor}}{{/if}}" aria-label="{{s.nome}} — {{s.acao}}{{#if s.desligadoPor}} — {{localize "SHINOBI.Loc.Desligado"}} {{s.desligadoPor}}{{/if}}">{{s.rotulo}} · {{s.alcanceTexto}}{{#if s.custoChakra}} · {{s.custoChakra}} {{localize "SHINOBI.Loc.ChakraMinusculo"}}{{/if}}</button>{{else if s.usavel}}<button type="button" data-action="alternarSentido" data-sns-id="{{s.snsId}}" aria-pressed="false" title="{{s.nome}}{{#if s.desligadoPor}} — {{localize "SHINOBI.Loc.Desligado"}} {{s.desligadoPor}}{{/if}} — {{localize "SHINOBI.Loc.ResultadoAoMestreShift"}}" aria-label="{{s.nome}}{{#if s.desligadoPor}} — {{localize "SHINOBI.Loc.Desligado"}} {{s.desligadoPor}}{{/if}} — {{localize "SHINOBI.Loc.ResultadoAoMestreShift"}}">{{s.rotulo}} · {{s.alcanceTexto}} · {{s.custoChakra}} {{localize "SHINOBI.Loc.ChakraMinusculo"}}</button>{{else}}<span class="sentido-passivo" tabindex="0" role="note" title="{{s.nome}}{{#if s.desligadoPor}} — {{localize "SHINOBI.Loc.Desligado"}} {{s.desligadoPor}}{{/if}}" aria-label="{{s.nome}}: {{s.rotulo}} · {{s.alcanceTexto}}{{#if s.desligadoPor}} — {{localize "SHINOBI.Loc.Desligado"}} {{s.desligadoPor}}{{/if}}">{{s.rotulo}} · {{s.alcanceTexto}}</span>{{/if}}{{#if s.todo}}<br /><em>{{localize "SHINOBI.Loc.TodoAssistido"}} {{s.todo}}</em>{{/if}}</p>{{/each}}
     </div></div>
     {{/if}}
     {{!-- v2.26.2 — Aptidões agrupadas por categoria do livro (escopo 13): Combate, Manobra, Técnicas, Shinobi, Gerais (inclui restritas possuídas), Especiais. Só grupos não vazios. As derivadas de clã/hijutsu (efeito, sem item) não têm Editar/Remover — vivem no hijutsu/clã que as concede. --}}
@@ -37,7 +37,7 @@
           <li class="item lista-linha" data-item-id="{{a.item.id}}">
             {{#if a.item.img}}<img class="item-icone" src="{{a.item.img}}" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{/if}}
             {{!-- v2.26.2 — tooltip da aptidão (escopo 17): descrição breve do livro (data-tooltip do Foundry; aparece no hover e no foco do teclado). Sem texto catalogado, sem tooltip. --}}
-            <span class="item-nome"{{#if a.descricaoBreve}} data-tooltip="{{a.descricaoBreve}}" tabindex="0" role="note"{{/if}}>{{a.item.name}}{{#if a.escolhaTexto}} {{a.escolhaTexto}}{{/if}}{{#if a.multinivel}} (Nv {{a.item.system.nivel}}){{/if}}{{#if a.descricaoBreve}}<span class="sr-only">: {{a.descricaoBreve}}</span>{{/if}}</span>
+            <span class="item-nome"{{#if a.descricaoBreve}} data-tooltip="{{a.descricaoBreve}}" tabindex="0" role="note"{{/if}}>{{a.item.name}}{{#if a.escolhaTexto}} {{a.escolhaTexto}}{{/if}}{{#if a.multinivel}} ({{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{a.item.system.nivel}}){{/if}}{{#if a.descricaoBreve}}<span class="sr-only">: {{a.descricaoBreve}}</span>{{/if}}</span>
             <span class="item-custo">{{#if a.preRequisitosTexto}}{{localize "SHINOBI.PreRequisitos"}}: {{a.preRequisitosTexto}}{{/if}}</span>
             <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{a.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{a.item.name}}">{{localize "SHINOBI.Editar"}}</button>
             <button type="button" class="so-editar" data-action="removerItem" data-item-id="{{a.item.id}}" aria-label="{{localize "SHINOBI.Remover"}} {{a.item.name}}">{{localize "SHINOBI.Remover"}}</button>
@@ -48,9 +48,9 @@
           <li class="recurso-especial lista-linha">
             <label>
               <input name="system.recursosEspeciais.{{a.recursoEspecial.id}}.ativo" type="checkbox" {{checked a.recursoEspecial.ativo}} />
-              {{a.recursoEspecial.nome}} — {{a.recursoEspecial.formula}} (máx. {{a.recursoEspecial.max}})
+              {{a.recursoEspecial.nome}} — {{a.recursoEspecial.formula}} ({{localize "SHINOBI.Kuchiyose.Maximo"}} {{a.recursoEspecial.max}})
             </label>
-            <label><span class="sr-only">{{a.recursoEspecial.nome}} atuais</span>
+            <label><span class="sr-only">{{a.recursoEspecial.nome}} {{localize "SHINOBI.Loc.Atuais"}}</span>
               <input name="system.recursosEspeciais.{{a.recursoEspecial.id}}.value" type="number" inputmode="numeric" min="0" max="999" step="1" value="{{a.recursoEspecial.value}}" />
             </label>
           </li>
@@ -61,7 +61,7 @@
           {{else}}
           <li class="item lista-linha">
             {{#if a.efeito.img}}<img class="item-icone" src="{{a.efeito.img}}" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{/if}}
-            <span class="item-nome"{{#if a.efeito.descricaoBreve}} data-tooltip="{{a.efeito.descricaoBreve}}" tabindex="0" role="note"{{/if}}>{{#if a.efeito.nivel}}Nv {{a.efeito.nivel}} — {{/if}}{{a.efeito.nome}}{{#if a.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}{{#if a.efeito.descricaoBreve}}<span class="sr-only">: {{a.efeito.descricaoBreve}}</span>{{/if}}</span>
+            <span class="item-nome"{{#if a.efeito.descricaoBreve}} data-tooltip="{{a.efeito.descricaoBreve}}" tabindex="0" role="note"{{/if}}>{{#if a.efeito.nivel}}{{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{a.efeito.nivel}} — {{/if}}{{a.efeito.nome}}{{#if a.acima}} · {{localize "SHINOBI.AcimaDoNivel"}}{{/if}}{{#if a.efeito.descricaoBreve}}<span class="sr-only">: {{a.efeito.descricaoBreve}}</span>{{/if}}</span>
             <span class="item-custo">{{a.efeito.acao}}{{#if a.efeito.custoChakra}} · {{a.efeito.custoChakra}} {{localize "SHINOBI.Chakra"}}{{/if}} ({{a.origem}})</span>
             <button type="button" data-action="abrirEfeitoClaHijutsu" data-efeito-id="{{a.efeito.id}}" data-origem="{{a.origem}}" data-origem-tipo="{{a.tipo}}" aria-label="{{localize "SHINOBI.Item.Abrir"}} {{a.efeito.nome}}">{{localize "SHINOBI.Item.Abrir"}}</button>
           </li>
@@ -112,12 +112,12 @@
       <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Jinchuuriki"}} — {{#if jinchuuriki.bijuu}}{{jinchuuriki.bijuu.nome}}{{else}}{{localize "SHINOBI.JinchuurikiSemBijuu"}}{{/if}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Jinchuuriki"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{localize "SHINOBI.Jinchuuriki"}}">▾</button></div>
       <div class="lista-secao-corpo">
       {{#if jinchuuriki.bijuu}}
-      <p class="ficha-estado">{{localize "SHINOBI.Nivel"}} {{jinchuuriki.nivel}} · {{localize "SHINOBI.ControleTotal"}}: Nv {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
+      <p class="ficha-estado">{{localize "SHINOBI.Nivel"}} {{jinchuuriki.nivel}} · {{localize "SHINOBI.ControleTotal"}}: {{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{jinchuuriki.nivelControleTotal}}{{#if jinchuuriki.controleTotal}} — <strong>{{localize "SHINOBI.ControleTotalAtivo"}}</strong>{{/if}} · {{localize "SHINOBI.DuracaoSegura"}}: {{jinchuuriki.duracaoSegura}} {{localize "SHINOBI.Turnos"}} · {{localize "SHINOBI.BonusForcaManto"}}: +{{jinchuuriki.bonusForcaManto}}</p>
       <table class="tabela-regras" aria-label="{{localize "SHINOBI.TabelaBijuu"}}">
         <thead><tr><th scope="col">{{localize "SHINOBI.Nivel"}}</th><th scope="col">{{localize "SHINOBI.Beneficios"}}</th></tr></thead>
         <tbody>
           {{#each jinchuuriki.bijuu.tabela as |linha|}}
-          <tr class="lista-linha"><td>Nv {{linha.nivel}}{{#if linha.ate}}–{{linha.ate}}{{/if}}</td><td>{{#each linha.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}</td></tr>
+          <tr class="lista-linha"><td>{{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{linha.nivel}}{{#if linha.ate}}–{{linha.ate}}{{/if}}</td><td>{{#each linha.beneficios as |b|}}{{b}}{{#unless @last}}; {{/unless}}{{/each}}</td></tr>
           {{/each}}
         </tbody>
       </table>
@@ -134,10 +134,10 @@
       <div class="lista-secao-corpo">
       <ul class="item-list">
         {{#each samurai.aptidoes as |a|}}
-        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome"><span aria-hidden="true">{{#if a.tem}}✓{{else}}—{{/if}}</span> <span class="sr-only">{{#if a.tem}}possui: {{else}}não possui: {{/if}}</span>{{a.nome}}</span><span class="item-custo">{{a.acao}}{{#if a.todo}} · <em>{{localize "SHINOBI.NaoConsta"}}: {{a.todo}}</em>{{/if}}</span></li>
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome"><span aria-hidden="true">{{#if a.tem}}✓{{else}}—{{/if}}</span> <span class="sr-only">{{#if a.tem}}{{localize "SHINOBI.Loc.Possui"}} {{else}}{{localize "SHINOBI.Loc.NaoPossui"}} {{/if}}</span>{{a.nome}}</span><span class="item-custo">{{a.acao}}{{#if a.todo}} · <em>{{localize "SHINOBI.NaoConsta"}}: {{a.todo}}</em>{{/if}}</span></li>
         {{/each}}
-        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome"><span aria-hidden="true">{{#if samurai.temImpedirSelos}}✓{{else}}—{{/if}}</span> <span class="sr-only">{{#if samurai.temImpedirSelos}}possui: {{else}}não possui: {{/if}}</span>{{localize "SHINOBI.ImpedirSelos"}}</span><span class="item-custo">{{localize "SHINOBI.AcaoParcial"}}</span></li>
-        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome"><span aria-hidden="true">{{#if samurai.temSeguirPasso}}✓{{else}}—{{/if}}</span> <span class="sr-only">{{#if samurai.temSeguirPasso}}possui: {{else}}não possui: {{/if}}</span>{{localize "SHINOBI.SeguirPasso"}}</span><span class="item-custo">{{localize "SHINOBI.AcaoParcial"}}</span></li>
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome"><span aria-hidden="true">{{#if samurai.temImpedirSelos}}✓{{else}}—{{/if}}</span> <span class="sr-only">{{#if samurai.temImpedirSelos}}{{localize "SHINOBI.Loc.Possui"}} {{else}}{{localize "SHINOBI.Loc.NaoPossui"}} {{/if}}</span>{{localize "SHINOBI.ImpedirSelos"}}</span><span class="item-custo">{{localize "SHINOBI.AcaoParcial"}}</span></li>
+        <li class="item lista-linha"><img class="item-icone" src="systems/shinobi-no-sho/assets/icones/punho-de-ferro.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" /><span class="item-nome"><span aria-hidden="true">{{#if samurai.temSeguirPasso}}✓{{else}}—{{/if}}</span> <span class="sr-only">{{#if samurai.temSeguirPasso}}{{localize "SHINOBI.Loc.Possui"}} {{else}}{{localize "SHINOBI.Loc.NaoPossui"}} {{/if}}</span>{{localize "SHINOBI.SeguirPasso"}}</span><span class="item-custo">{{localize "SHINOBI.AcaoParcial"}}</span></li>
       </ul>
       </div>
     </div>
@@ -148,9 +148,9 @@
       <div class="recurso-especial lista-linha">
         <label>
           <input name="system.recursosEspeciais.{{claRecursoEspecial.id}}.ativo" type="checkbox" {{checked claRecursoEspecial.ativo}} />
-          {{claRecursoEspecial.nome}} — {{claRecursoEspecial.formula}} (máx. {{claRecursoEspecial.max}})
+          {{claRecursoEspecial.nome}} — {{claRecursoEspecial.formula}} ({{localize "SHINOBI.Kuchiyose.Maximo"}} {{claRecursoEspecial.max}})
         </label>
-        <label><span class="sr-only">{{claRecursoEspecial.nome}} atuais</span>
+        <label><span class="sr-only">{{claRecursoEspecial.nome}} {{localize "SHINOBI.Loc.Atuais"}}</span>
           <input name="system.recursosEspeciais.{{claRecursoEspecial.id}}.value" type="number" inputmode="numeric" min="0" max="999" step="1" value="{{claRecursoEspecial.value}}" />
         </label>
       </div>
