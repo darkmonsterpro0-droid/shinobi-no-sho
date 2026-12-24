@@ -8,8 +8,8 @@
     "minimum": 14,
     "verified": 14
   },
-  "description": "Compêndio do Shinobi no Sho para Foundry VTT v14: 523 entradas em 30 packs por livro (poderes, aptidões, hijutsus/clãs, equipamentos e invocações) em LevelDB. Requer o sistema Shinobi no Sho. Changelog no README do repositório.",
-  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.337/shinobi-no-sho-compendium-v1.8.21.zip",
+  "description": "Compêndio do Shinobi no Sho para Foundry VTT v14: 533 entradas em 31 packs por livro (poderes, aptidões, hijutsus/clãs, equipamentos e invocações) em LevelDB. Requer o sistema Shinobi no Sho. Changelog no README do repositório.",
+  "download": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/download/v3.77.352/shinobi-no-sho-compendium-v1.8.23.zip",
   "id": "shinobi-no-sho-compendium",
   "manifest": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho/releases/latest/download/module.json",
   "packFolders": [
@@ -406,9 +406,16 @@
       "path": "packs/venenos-guia-avancado",
       "system": "shinobi-no-sho",
       "type": "Item"
+    },
+    {
+      "label": "Bijuu Soltas — Hijutsus 4.1.b",
+      "name": "bijuus-soltas-hijutsus-4-1b",
+      "path": "packs/bijuus-soltas-hijutsus-4-1b",
+      "system": "shinobi-no-sho",
+      "type": "Actor"
     }
   ],
   "title": "Shinobi no Sho — Compêndio",
   "url": "https://github.com/darkmonsterpro0-droid/shinobi-no-sho",
-  "version": "1.8.21"
+  "version": "1.8.23"
 }

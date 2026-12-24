@@ -133,7 +133,7 @@ import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, estadoComba
 import { ignoraCamuflagemSentido } from "../sensores.mjs";
 import { criarEscopoListeners, snsIdDeItem, escaparHtml, itemQuantidadeZeroOculto } from "../registro.mjs";
 import { escolhasPoderItem, efeitosAprendidosPoder, CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitosEscolhidosItem, efeitoClaHijutsuVisivel, posseClaHijutsu, acessoEfeitoCla, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, motivoModoManobra, iconeCondicao, duracaoCondicaoRestante, condicaoVigente, condicoesDerivadas, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, ehItemAtaqueDesarmado, tamanhoPorId, tamanhoIdPorNome, indiceTamanho, previaAcaoHud, previewUsoPoderComum, bonusElementoNatural, previewUsoEfeitoRestrito, armaTabelaDoItem, modoPorId, basicoPorId, idHijutsuItem } from "../config.mjs";
-import { CANHAO_RESTRITO, canhaoRestritoPorId, linhasPlanoEfeito, apresentacaoEfeito, planoDokujutsu, planoLote4H1H2, JUUINKA_BONUS, planoTecnicasEspecie, planoDispositivoKugutsu, tecnicasTesouroH2, planoArmaEspecialH1 } from "../automacao.mjs";
+import { CANHAO_RESTRITO, canhaoRestritoPorId, linhasPlanoEfeito, apresentacaoEfeito, planoDokujutsu, planoLote4H1H2, JUUINKA_BONUS, planoTecnicasEspecie, planoDispositivoKugutsu, tecnicasTesouroH2, planoArmaEspecialH1, planoArmaEspecialH2, BONUS_SENNINKA, planoShunjutsu } from "../automacao.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -142,11 +142,11 @@ import { ShinobiActor } from "../documents.mjs";
 import { garantirJanelaNaTela, updatePositionNaTela, renderizarJanelaNaTela, areaUtilJanela, ambienteJanela, tornarMotivoFocavel, envolverAcoesComTrava } from "../janela.mjs";
 import { valorSelectLembrado, sanitizarPadroesHud,
   podeControlarHud, classificarItemHud, partesParaVistaHud,
-  chaveTravaAcaoHud, criarTravaDuploCliqueHud, agruparPoderesPorOrigemHud,
+  chaveTravaAcaoHud, criarTravaDuploCliqueHud, agruparPoderesPorOrigemHud, separarEfeitosTecnicasHud,
   custosDescritorHud, parteHudDaSecao, descritorHud,
   secaoObsoletaHud, resolverNivelUsadoHud,
   CARTAS_HUD, SUBABAS_CARTA_HUD, sanitizarCartasMinimizadasHud,
-  transicaoCartaHud, reconciliarCartaHud, posicaoFicharioHud } from "./fluxo-uso.mjs";
+  transicaoCartaHud, reconciliarCartaHud, posicaoFicharioHud, temCartaSensoresHud } from "./fluxo-uso.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 
@@ -160,7 +160,8 @@ const CHAVE_CARTA_HUD = Object.freeze({
   parcial: "SHINOBI.Hud.CartaParcial",
   completa: "SHINOBI.Hud.CartaCompleta",
   equipamentos: "SHINOBI.Equipamentos",
-  modos: "SHINOBI.Hud.Modos"
+  modos: "SHINOBI.Hud.Modos",
+  sensores: "SHINOBI.Hud.CartaSensores"
 });
 const locHud = (chave, reserva) => {
   const v = globalThis.game?.i18n?.localize?.(chave);
@@ -252,8 +253,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       alternarMetaControle: CombatHud.#onAlternarMetaControle, // v3.15.0
       alternarSentido: CombatHud.#onAlternarSentido, // v3.20.0
       alternarAlcanceSentido: CombatHud.#onAlternarAlcanceSentido,
+      recolherKumoSoukei: CombatHud.#onRecolherKumoSoukei,
+      marcarSementeTransmissora: CombatHud.#onMarcarSementeTransmissora,
       alternarSupressao: CombatHud.#onAlternarSupressao,
       roubar: CombatHud.#onRoubar,
+      usarOukashou: CombatHud.#onUsarOukashou,
+      usarVenenoHud: CombatHud.#onUsarVenenoHud,
+      usarKongounyoiHud: CombatHud.#onUsarKongounyoiHud,
+      armadilhaMecanico: CombatHud.#onArmadilhaMecanico,
+      lutarCegasNv2: CombatHud.#onLutarCegasNv2,
       rashoumon: CombatHud.#onRashoumon,
       rashoumonDefesa: CombatHud.#onRashoumonDefesa,
       tecnicaTesouro: CombatHud.#onTecnicaTesouro,
@@ -347,6 +355,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       descansar: CombatHud.#onDescansar,
       validarCombo: CombatHud.#onValidarCombo,
       bonusSenjutsu: CombatHud.#onBonusSenjutsu,
+      bonusSenninka: CombatHud.#onBonusSenninka,
       senjutsuNivel: CombatHud.#onSenjutsuNivel,
       identificarDisparo: CombatHud.#onIdentificarDisparo,
       laminaChakra: CombatHud.#onLaminaChakra,
@@ -1920,6 +1929,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const ok = await this.actor?.selecionarAtaqueDesarmado(ev.target.value);
       this.render({ parts: ok ? ["ataques", "recursos"] : ["ataques"] });
     }, { chave: "ataque-desarmado" });
+    const cxPs = el.querySelector("[data-pagar-ps]");
+    if (cxPs) this._ligar(cxPs, "change", (ev) => {
+      this.pagarComPs = !!ev.target.checked;
+      this.render({ parts: ["poderes"] });
+    }, { chave: "pagar-ps" });
     const cxCalorias = el.querySelector("[data-queimar-calorias]");
     if (cxCalorias) this._ligar(cxCalorias, "change", (ev) => {
       this.queimarCalorias = !!ev.target.checked;
@@ -2594,11 +2608,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           && efeitosDoItemHijutsu(i).some((e) => e.id === efeito.id));
         const p = previewUsoEfeitoRestrito(efeito, {
           nivelUsado: this._nivelUsadoPoderHud(),
+          ocultismo: actor?.pericia?.("ocultismo") ?? null,
           comprado: containerPrevia?.system?.nivel ?? efeito.nivel ?? 1 });
         // Onda 110 — prévia igual à cobrança: sem custo fixo, o
         // plano fechado manda (não "variável" com custo conhecido).
         const custoPlanoPrevia = p.chakra === null
-          ? linhasPlanoEfeito(efeito.id, { nivelUsado: p.nivelUsado }).custoChakra
+          ? linhasPlanoEfeito(efeito.id, { nivelUsado: p.nivelUsado,
+              comprado: p.comprado,
+              ocultismo: actor?.pericia?.("ocultismo") ?? null }).custoChakra
           : null;
         // v3.77.320 — Dokujutsu (GAS p. 8-10): previa = executor.
         const dokuPrevia = containerPrevia && idHijutsuItem(containerPrevia) === "dokujutsu"
@@ -2966,6 +2983,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const el = this.element;
     if (!el?.classList?.contains("hud-fichario")) return;
     const minimizadas = new Set(this._apresentacaoAtual().cartasMinimizadas);
+    // Carta Sensores condicional: sem sensor/Kumo Soukei a aba
+    // some e a carta aberta volta p/ Personagem (nunca carta vazia).
+    const temSensores = temCartaSensoresHud({
+      sentidos: typeof this.actor?.sentidos === "function" ? this.actor.sentidos() : [],
+      temKumoSoukei: (this.actor?.items ?? []).some((i) => idHijutsuItem(i) === "gorudogumo") });
+    if (this._abaHud === "sensores" && !temSensores) this._abaHud = "personagem";
     const aberta = CARTAS_HUD.find((c) => c.id === this._abaHud) ?? null;
     el.classList.toggle("hud-painel-aberto", !!aberta);
     const carta = el.querySelector(".hud-carta");
@@ -2977,6 +3000,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     for (const aba of el.querySelectorAll("[data-carta-aba]")) {
       const c = CARTAS_HUD.find((x) => x.id === aba.dataset.cartaAba);
       if (!c) continue; // onda 231: aba desconhecida não degrada o fichário
+      aba.hidden = c.id === "sensores" && !temSensores;
       const min = minimizadas.has(c.id) && aberta?.id !== c.id;
       const on = aberta?.id === c.id;
       aba.classList.toggle("on", on);
@@ -3285,7 +3309,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       // (manobras, ferramentas, kugutsu, samurai, armas de fogo).
       // Impedir Selos/Seguir Passo vivem na seção de jutsus mas
       // são ações: aparecem em Ações, somem em Poder.
-      const vistaCarta = (classe) => ["hud-aptidoes", "hud-sentidos"].includes(classe)
+      const vistaCarta = (classe) => classe === "hud-sentidos" ? "sensores" : ["hud-aptidoes"].includes(classe)
         ? "aptidoes"
         : ["hud-jutsus", "hud-bijuu", "hud-jinchuuriki", "hud-kuchiyose"].includes(classe)
           ? "poder" : "acoes";
@@ -3309,6 +3333,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
             .some((b) => !b.hidden);
           secao.hidden = !algum;
         } else if (vista !== divisao) secao.hidden = true;
+      }
+      return;
+    }
+    if (this._abaHud === "sensores") {
+      for (const secao of el.querySelectorAll("section")) {
+        if (secao.classList.contains("window-content")
+          || secao.classList.contains("hud-recursos")
+          || secao.classList.contains("hud-carta")) continue;
+        secao.hidden = !secao.classList.contains("hud-sentidos");
       }
       return;
     }
@@ -3558,7 +3591,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
               informado: context.nivelUsadoPoderHud === "" ? null : context.nivelUsadoPoderHud,
               minimo: typeof e.nivel === "number" ? e.nivel : 1, comprado: nivelItem }).nivel;
             return {
-            id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
+            id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao, tecnica: /^Técnica\b/.test(e.descricao??""),
             snsId: origemIdEfeito
               ? `sns.efeito-restrito.${origemTipoEfeito}-${origemIdEfeito}.${e.id}` : "",
             // v3.77.320 — Dokujutsu/Ninpou: efeito comum sem custo
@@ -3594,7 +3627,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
               return (plano?.subAcoes ?? [])
                 .filter((s) => s.custoPk === null)
                 .map((s) => ({ ...s, origemId: origemIdEfeito,
-                  custoTexto: s.custoChakra === null ? "mesa"
+                  custoTexto: s.custoVitalidade > 0
+                    ? `${s.custoVitalidade} Vitalidade`
+                    : s.custoChakra === null ? "mesa"
                     : s.custoChakra === 0 ? "sem custo"
                     : `${s.custoChakra} Chakra` }));
             })(),
@@ -3669,7 +3704,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         nivelUsadoEfetivo: resolvidoCaixa?.nivel ?? null,
         danoBaseCaixa: previewCaixa?.danoBase ?? null,
         saldoChakra: chakraAtual, saldoVitalidade: vitalidadeAtual,
-        semChakra, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (efeitoComum ? efeitoComum.selos !== false : (i.system.selos ?? true)), nivel: nivelItem, tier: tierAprendido, efeitoId: i.system?.efeitoId ?? "", meteoros: (i.system?.efeitoId ?? "") === "meteoros", efeitos };
+        semChakra, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (efeitoComum ? efeitoComum.selos !== false : (i.system.selos ?? true)), nivel: nivelItem, tier: tierAprendido, efeitoId: i.system?.efeitoId ?? "", meteoros: (i.system?.efeitoId ?? "") === "meteoros", efeitos, ...(()=>{const x=separarEfeitosTecnicasHud(efeitos);return{efeitosGrade:x.efeitos,tecnicasGrade:x.tecnicas};})() };
     };
     // v2.26.2 — itens de PODER (poderId) não são roláveis: só os
     // efeitos agrupados sob eles rolam. Sem isso o poder apareceria
@@ -3706,7 +3741,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
             { nivelUsado: nivelEfeitoHud }).custoChakra;
           const snsCla = `sns.efeito-restrito.cla-${claIdDoAtor(actor)}.${e.id}`;
           return {
-          id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
+          id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao, tecnica: /^Técnica\b/.test(e.descricao??""),
           snsId: snsCla, custoChakra: custoCla,
           custoVitalidade: e.custoVitalidade ?? null,
           nivelUsadoEfetivo: nivelEfeitoHud,
@@ -3724,7 +3759,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           id: "cla", name: claNomeHud, origemHud: claNomeHud,
           origemIdHud: `cla:${claIdDoAtor(actor)}`, custoChakra: 0, custoVitalidade: 0,
           semChakra: false, hijutsu: true, exigeSelos: true, nivel: null,
-          efeitoId: "", meteoros: false, efeitos: efeitosClaHud
+          efeitoId: "", meteoros: false, efeitos: efeitosClaHud, efeitosGrade: separarEfeitosTecnicasHud(efeitosClaHud).efeitos, tecnicasGrade: separarEfeitosTecnicasHud(efeitosClaHud).tecnicas
         });
       }
     }
@@ -3761,6 +3796,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // "queimar calorias" paga o custo de chakra em Vitalidade.
     context.temCorpulencia = temCorpulencia;
     context.queimarCalorias = !!this.queimarCalorias;
+    // Lote 4 Suika/Senninka: PS substitui chakra Suiton; seletor bônus.
+    context.temSuika = (sys?.recursosEspeciais?.ps?.max ?? 0) > 0;
+    context.pagarComPs = !!this.pagarComPs;
+    const itemSenninka = (actor?.items ?? []).find((i) => i.type === "hijutsu"
+      && idHijutsuItem(i) === "senninka");
+    context.bonusSenninka = itemSenninka ? BONUS_SENNINKA.filter((b) =>
+      !b.estagio2 || (Number(itemSenninka.system?.nivel) || 0) >= 5) : [];
+    context.senninkaAtivos = actor?._flagAptidao?.("senninkaBonusAtivos") ?? [];
     // v2.20.0 — Estado dos efeitos Kamijutsu (H1 p. 59–61): asas
     // criadas, estágio do Emissário Divino e Voo Rápido armado.
     context.contextoPoderHud = !!(context.jutsus.length
@@ -3820,8 +3863,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // "ajustarRecurso") — o débito ao usar as habilidades que os
     // consomem já existia (ex.: PK no Shikigami no Mai); aqui o
     // jogador também ajusta à mão.
-    const nomesEspeciais = { ps: "SHINOBI.PontosSuika", pk: "SHINOBI.PontosKami", senjutsu: "SHINOBI.ChakraSenjutsu", kujaku: "SHINOBI.PontosKujaku", jiongu: "SHINOBI.CoracoesJiongu" };
-    context.recursosExtras = ["ps", "pk", "senjutsu", "kujaku", "jiongu"]
+    const nomesEspeciais = { ps: "SHINOBI.PontosSuika", pk: "SHINOBI.PontosKami", senjutsu: "SHINOBI.ChakraSenjutsu", kujaku: "SHINOBI.PontosKujaku", jiongu: "SHINOBI.CoracoesJiongu", argila: "SHINOBI.BombasArgila", areiaSelada: "SHINOBI.AreiaEspecialSelada", visao: "SHINOBI.PontosVisao" };
+    context.recursosExtras = ["ps", "pk", "senjutsu", "kujaku", "jiongu", "argila", "areiaSelada", "visao"]
       .map((id) => {
         const r = sys?.recursosEspeciais?.[id] ?? {};
         return { id, chaveNome: nomesEspeciais[id],
@@ -3829,6 +3872,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           max: CombatHud.inteiroRecursoHud(r.max) };
       })
       .filter((r) => r.max > 0);
+    context.bijuuSolta = sys?.derivados?.bijuuSolta === true;
     context.difEsquiva = actor?.difEsquiva?.() ?? 9;
     }
     // Onda 96 — cada sub-bloco só p/ a parte que o template lê:
@@ -3905,9 +3949,27 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           : s.alternavel ? `${s.nome} — ${s.ativo ? "ligado" : "desligado"}`
           : `${s.nome} — ${s.ligado ? "ligado" : "desligado"}`,
         alcanceTexto: s.alcance !== null ? `${s.alcance} m` : "alcance não consta" }));
+    // v3.77.339 — carta Sensores: Kumo Soukei (Gorudogumo) entra
+    // mesmo sem sensor comum; botão usa o fluxo restrito de sempre.
+    context.temTransmissor = querParte("aptidoes") && context.sentidos.some((s) => s.snsId === "sns.efeito-restrito.cla-senju.transmissor");
+    context.temKumoSoukei = querParte("aptidoes") && (actor?.items ?? [])
+      .some((i) => idHijutsuItem(i) === "gorudogumo");
     context.supressao = querParte("aptidoes") && typeof actor?.supressao === "function" ? actor.supressao() : null;
     context.temMiraApurada = querParte("modos") && temApt("miraApurada");
     context.temRoubar = querParte("aptidoes") && temApt("roubar");
+    // Lote A: botões antes sem superfície (executor já existia).
+    context.temOukashou = querParte("aptidoes")
+      && (actor?.nivelAptidao?.("kyoudoKyouka") ?? 0) >= 2;
+    context.temDominioMecanico = querParte("aptidoes") && temApt("dominioMecanico");
+    context.temLutarCegasNv2 = querParte("aptidoes")
+      && (actor?.nivelAptidao?.("lutarAsCegas") ?? 0) >= 2;
+    context.venenosHud = !querParte("aptidoes") ? [] : (actor?.items ?? [])
+      .filter((i) => typeof i.system?.snsId === "string"
+        && i.system.snsId.startsWith("sns.veneno."))
+      .map((i) => ({ venenoId: i.system.snsId, nome: i.name }));
+    context.temKongounyoi = querParte("aptidoes") && (actor?.items ?? [])
+      .some((i) => i.system?.armaId === "kongounyoi"
+        || i.system?.snsId === "sns.arma.kongounyoi");
     context.temRashoumon = querParte("aptidoes") && temApt("rashoumon");
     // v2.88.0 — Oportunista: calculo visivel no HUD (pedido Ricardo)
     context.ataquesOportunosHud = bonus.ataquesOportunos ?? 1;
@@ -4077,7 +4139,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         const plano = planoArmaEspecialH1(armaId, {
           forca: actor?.atributo?.("for") ?? 0, espirito: actor?.atributo?.("esp") ?? 0,
           inteligencia: actor?.atributo?.("int") ?? 0,
-          chakraTotal: actor?.system?.recursos?.chakra?.max ?? 0 });
+          chakraTotal: actor?.system?.recursos?.chakra?.max ?? 0 })
+          ?? planoArmaEspecialH2(armaId, {
+            forca: actor?.atributo?.("for") ?? 0,
+            quantidadeEspadas: CombatHud.inteiroRecursoHud(i.system?.quantidade, 7) });
         return (plano?.tecnicas ?? []).map((t) => ({ ...t, armaId, itemNome: i.name,
           custoTexto: t.custoChakra === null ? "mesa" : t.custoChakra === 0 ? "sem custo" : `${t.custoChakra} Chakra` }));
       });
@@ -4581,6 +4646,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const temApt = (id) => typeof actor.temAptidao === "function" ? actor.temAptidao(id) : false;
     if (temApt("combateDefensivo")) push("combateDefensivo");
     if (temApt("shunjutsu")) push("shunjutsu"); // v2.97.0 modo Shinobi
+    if (tem("relampagoNegro", "Relâmpago Negro") || temApt("relampagoNegro")) push("relampagoNegro");
     for (const m of MODOS_MANOBRA_DETALHES) if (temApt(m.id)) push(m.id);
     // v2.22.0 — Modos de tamanho: só para quem tem o poder/aptidão.
     // Baika: o seletor de tamanho mostra os tamanhos que o nível
@@ -4924,6 +4990,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // "queimar calorias" marcada, o custo de chakra da técnica é pago
     // em Vitalidade (2 Vit = 1 chakra) — ver ShinobiItem.usar().
     const pagarComVitalidade = !!this.element?.querySelector("[data-queimar-calorias]")?.checked;
+    const pagarComPs = !!this.element?.querySelector("[data-pagar-ps]")?.checked;
     // v2.36.0 — Meteoros mirado (LB p. 108): a caixa fica na linha do
     // próprio item; sem marcar, é área comum como antes.
     const meteorosMirado = !!target.closest(".item")?.querySelector("[data-meteoros-mirado]")?.checked;
@@ -4940,7 +5007,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       danoRecebido = await this.#perguntarDanoInyu();
       if (danoRecebido === null) return;
     }
-    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade, danoRecebido, meteorosMirado, nivelUsadoHud, abrirOpcoesUso: !!event?.shiftKey, semDialogoUso: !!event?.semDialogoUso });
+    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade, pagarComPs, danoRecebido, meteorosMirado, nivelUsadoHud, abrirOpcoesUso: !!event?.shiftKey, semDialogoUso: !!event?.semDialogoUso });
   }
 
   /** v2.43.0 — Uso declarado de Aptidão de Combate base (documents.usarAptidaoCombate). */
@@ -4964,6 +5031,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     await this.actor?.alternarAlcanceSentido(target.dataset.snsId);
     this.render({ parts: ["aptidoes", "recursos"] });
   }
+  static async #onRecolherKumoSoukei() {
+    await this.actor?.recolherKumoSoukei();
+    this.render({ parts: ["aptidoes", "recursos"] });
+  }
+  static async #onMarcarSementeTransmissora() {
+    const res = await this.actor?.marcarSementeTransmissora(this._alvoMarcado());
+    if (!res?.ok) ui.notifications.warn(res?.motivo ?? "Não foi possível marcar a semente.");
+    this.render({ parts: ["aptidoes"] });
+  }
   static async #onAlternarSupressao() {
     await this.actor?.alternarSupressao();
     this.render({ parts: ["aptidoes", "recursos"] });
@@ -4971,6 +5047,26 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
   static async #onMirarApurada() { await this.actor?.mirarApurada(); this.render({ parts: ["modos", "aptidoes"] }); }
   static async #onRoubar() { await this.actor?.rollRoubar(); this.render({ parts: ["aptidoes", "equipamentos", "ataques"] }); }
+  static async #onUsarOukashou(event, target) {
+    await this.actor?.usarOukashou(target?.dataset?.tecnica ?? "oukashou");
+    this.render({ parts: ["aptidoes", "recursos"] });
+  }
+  static async #onUsarVenenoHud(event, target) {
+    await this.actor?.usarVeneno(target?.dataset?.venenoId ?? "");
+    this.render({ parts: ["aptidoes", "recursos"] });
+  }
+  static async #onUsarKongounyoiHud(event, target) {
+    await this.actor?.usarKongounyoi(target?.dataset?.acaoId ?? "alongar");
+    this.render({ parts: ["aptidoes", "recursos"] });
+  }
+  static async #onArmadilhaMecanico() {
+    await this.actor?.usarArmadilhaMecanico();
+    this.render({ parts: ["aptidoes", "recursos"] });
+  }
+  static async #onLutarCegasNv2() {
+    await this.actor?.usarLutarAsCegasNv2();
+    this.render({ parts: ["aptidoes"] });
+  }
   static async #onRashoumon() { await this.actor?.rollRashoumon(); this.render({ parts: ["aptidoes", "recursos"] }); }
   static async #onRashoumonDefesa() { await this.actor?.rollRashoumonDefesa(); this.render({ parts: ["recursos"] }); }
   static async #onTecnicaTesouro(event, target) { await this.actor?.rollTecnicaTesouro(target?.dataset?.tecnicaId); this.render({ parts: ["equipamentos", "recursos"] }); }
@@ -5083,6 +5179,29 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       }).catch(() => null);
       if (!r) return;
       opts.quantidadeChakra = CombatHud.inteiroRecursoHud(r.quantidade);
+    }
+    // Lote B H1: escolhas reais que fecham o custo no texto —
+    // Atrair pelo tamanho (H1 p. 73) e Repelir Defensivo pelo
+    // custo da técnica defendida (H1 p. 72).
+    if (["atrairObjetos", "atrairCriaturas"].includes(target.dataset.subId ?? "")) {
+      const r = await foundry.applications.api.DialogV2.input({
+        window: { title: target.title || "Tamanho do alvo" },
+        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Tamanho <select name="tamanho" autofocus><option value="pequeno">Pequeno (1)</option><option value="medio" selected>Médio (3)</option><option value="grande">Grande (5)</option><option value="enorme">Enorme (7)</option><option value="imenso">Imenso (9)</option></select></label></p></div>`,
+        modal: true, rejectClose: false,
+        ok: { label: game.i18n.localize("SHINOBI.Usar") }
+      }).catch(() => null);
+      if (!r) return;
+      opts.tamanhoAlvo = r.tamanho;
+    }
+    if ((target.dataset.subId ?? "") === "repelirDefensivo") {
+      const r = await foundry.applications.api.DialogV2.input({
+        window: { title: target.title || "Custo da técnica defendida" },
+        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Chakra da técnica <input type="number" inputmode="numeric" name="quantidade" value="1" min="0" max="99" step="1" autofocus /></label></p></div>`,
+        modal: true, rejectClose: false,
+        ok: { label: game.i18n.localize("SHINOBI.Usar") }
+      }).catch(() => null);
+      if (!r) return;
+      opts.custoTecnicaDefendida = CombatHud.inteiroRecursoHud(r.quantidade);
     }
     const res = await actor.usarSubAcaoLote4(
       target.dataset.origemId ?? "", target.dataset.efeitoId ?? "",
@@ -5214,6 +5333,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (!actor) return;
     const res = await actor.usarBonusSenjutsu(target.dataset.bonusId);
     if (res) this.render({ parts: ["recursos", "poderes"] });
+  }
+  static async #onBonusSenninka(event, target) {
+    const r = await this.actor?.usarBonusSenninka?.(target.dataset.bonusId);
+    if (r?.ok) this.render({ parts: ["poderes", "recursos"] });
   }
 
   /** Identificar a posição de quem disparou (Perceber Dif 14, GAS p. 56). */
