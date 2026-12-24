@@ -1,3 +1,344 @@
+## v3.77.352 — Automações faltantes: executor/consequência (local, não publicado)
+
+- LB/Guia: Tiro Longo comum, Capanga, concentração, Lutar às Cegas Nv2, Kuchiyose lista, Ninpou novos estado, armadilhas/Ryousei, controles restritos, armas texto, botões Oukashou/venenos/Kongounyoi, planos órfãos.
+- Hijutsus Vol.1: Rinnegan/Kamijutsu/Nintaijutsu/Kaguya e clãs Fuuma/Hoshigaki/Hozuki/Yotsuki/Yuki fechados; 88 sub-ações fechadas, 3 assistidas honestas.
+- Hijutsus Vol.2: 4 efeitos fechados, espécies, armas especiais H2, Tesouros estado, Kugutsu Estrangular, passivas executáveis; assistidos não-container 60→56.
+- Testes antes: lote A 12/12, B 0/25→25/25, C 1/28→33/33; caça-erros 461/461. Sem teste ao vivo; sem publicar.
+
+## v3.77.351 — Restantes: Visão, Senninka, fim de cena, Bijuu ∞ (local, não publicado)
+
+- Pontos de Visão (LB p. 183–184): recurso próprio `visao`
+  (nasce 10, oculto sem Mangekyou; Eterno não paga e some do
+  chip), chip no HUD/ficha, Kamui/Kagutsuchi debitam de verdade
+  (rollback do chakra se faltar visão e vice-versa), ofuscado
+  derivado, zerar marca flag (2ª vez cego no plano).
+- Senninka (H1 p. 80–81): soma automática no derivado — Força
+  +4 (atributo/CC), Precisão Ataque +1 no CC, Defesa +1 na ESQ,
+  Dureza +1 como fonte, Acelerado no deslocamento/iniciativa,
+  Dano Base +2/Dificuldade +1 em `derivados.senninka` (escopo
+  Senninka), Chakra +3/nível concede chakra 1×/cena.
+- Fim de cena (reset existente): arma de osso `duracaoCena`
+  apaga; Kumo Soukei recolhe em todas as cenas.
+- Bijuu solta (H1 p. 23): Vitalidade/Chakra exibem ∞ na ficha
+  e no HUD (teto numérico interno mantido).
+- Teste antes: `test-v377351-restantes.mjs` 0/14 → 23/23.
+  Sem teste ao vivo; sem publicar.
+
+## v3.77.350 — Regras universais fecham dúvidas restantes (local, não publicado)
+
+- Revisão dos livros 2026-12-24 (descrição antes de perguntar):
+  custo geral = nível usado (LB p. 86); durações instantânea/
+  concentração/sustentada/contínua/permanente e desativar livre
+  (LB p. 88); aptidão repetida só se o texto permitir (LB p. 56).
+- Suika (H1 p. 11): PS substitui 1:1 por ponto — parcial
+  permitido, resto em chakra, +2 dano só no total em PS.
+  Chamador cobra o resto e devolve PS se faltar chakra.
+- Lâmina de Chakra sustentada (H1 p. 76): usar de novo desliga,
+  ação livre sem custo (LB p. 88).
+- Arma de osso dura 1 cena (H1 p. 14–15): item nasce com flag
+  `duracaoCena` (apagar no fim da cena segue manual — sem hook
+  de fim de cena no sistema).
+- Senninka (H1 p. 80–81): escopo de cada bônus gravado na fonte
+  (dano/precisão/dificuldade só Senninka; Força não cumulativa
+  com Dano Base); soma automática nas contas segue pendente.
+- Pontos de Visão (LB p. 183–184): plano completo — 10 total,
+  ofuscado a cada 3 perdidos, não regenera; Descanso após zerar
+  a 1ª vez regenera até 5; Eterno não paga. Recurso próprio na
+  ficha/HUD segue pendente de implementação.
+- Fechadas sem código novo (já estavam certas): Benihisago 1
+  alvo por vez sem limite de selados (H2 p. 139); Senju custo =
+  nível usado (LB p. 86); Shunjutsu acelerado só movendo com
+  shunjutsu em combate (LB p. 83); Aprendizagem Rápida repete
+  sem teto no texto (LB p. 243 + p. 56); Kujaku 1 PS por efeito
+  (H2 p. 15–16); Atrair +1/+3 é custo por tamanho (H1 p. 73);
+  Kumo Soukei contínua = cena, detecta qualquer coisa que
+  passe (H2 p. 37–38); Bijuu NC 20, atributos pelas regras
+  normais + tamanho, sem perícias/aptidões, Vit/Chakra
+  infinitos (H1 p. 23 — exibição ∞ pendente).
+- Teste antes: `test-v377350-regras-universais-duvidas.mjs`
+  reproduziu; depois 8/8. Caça-erros 461/461; parse ok.
+  Sem teste ao vivo; sem publicar.
+
+## v3.77.349 — Hibon: escolha fixa, sem troca (local, não publicado)
+
+- Decisão Ricardo 2026-12-24 (dúvida 15, opção A): as 2
+  bonificações do Hibon Ninpou (LB p. 212) são fixas — escolheu,
+  não troca. Repetir a mesma escolha é ok; trocar é recusado
+  mantendo a guardada; só o mestre edita (correção de mesa).
+- Fonte única `planoHibonBonus(escolhas, atual, {mestre})`;
+  `definirHibonBonus` passa a escolha guardada e `isGM`.
+- Teste antes: `test-v377349-hibon-escolha-fixa.mjs` reproduziu
+  (troca passava livre); depois 8/8. Caça-erros 461/461; parse
+  ok. Sem teste ao vivo; sem publicar.
+
+## v3.77.348 — Jinchuuriki: duração segura conta a ativação (local, não publicado)
+
+- Decisão Ricardo 2026-12-24: a Duração Segura (1+nível, H1 p. 23)
+  conta o turno de ativação. Ativar o modo já grava turno 1 no
+  contador do ator (`_onUpdate` do item, só cliente originador);
+  o início do turno seguinte é o turno 2. Trocar de modo mantém a
+  contagem; desativar zera. Dano dobra no primeiro turno além da
+  segura (nível 5: turno 7).
+- Fonte única `contadorJinchuurikiNaAtivacao`
+  (`arma-especial-h1.mjs`).
+- Teste antes: `test-v377348-jinchuuriki-duracao-ativacao.mjs`
+  reproduziu; depois 6/6. Sem teste ao vivo; sem publicar.
+
+## v3.77.347 — Magen Ilusão Fluida pelo nível usado (local, não publicado)
+
+- Decisão Ricardo 2026-12-24: na Ilusão Fluida [meta] do Magen
+  (LB p. 238), o "dobro do nível de Magen" é o nível USADO do
+  efeito, não o comprado. Usar Magen abaixo do comprado pode
+  liberar a aptidão (ex.: comprado 10, usado 6, Int 12 aplica,
+  Dif do exemplo 23); usar acima de Int/2 não aplica.
+  Pré-requisito de compra (Int 12; Magen 6) inalterado.
+- Fonte única `difMagenIlusaoFluida` sem nível comprado;
+  chamador no card do Magen idem; catálogo sem dúvida pendente.
+- Teste antes: `test-v377347-magen-ilusao-fluida-nivel-usado.mjs`
+  reproduziu; depois 8/8. Sem teste ao vivo; sem publicar.
+
+## v3.77.346 — Transmissor Senju como Sensor da semente (local, não publicado)
+
+- Livro relido (Ricardo): Transmissor LB p. 176 e Soushinki
+  LB p. 180 seguem as mesmas regras da aptidão Sensor
+  (LB p. 83) — custo 5 de chakra, alcance 10 m + 2 m/Rastrear,
+  localização exata, sem diferenciar assinatura nem medir
+  quantidade (sem barra) — mas só detectam quem carrega a
+  semente; somente o usuário detecta a transmissão.
+- Novo sentido Transmissor na carta Sensores (canvas através de
+  parede, silhueta própria), posse por Transmissor/Soushinki;
+  botão marca/remove a semente no alvo mirado (dono gravado).
+- Teste antes: `test-v377346-transmissor-senju.mjs` reproduziu;
+  depois 4/4. Sem teste ao vivo; sem publicar.
+
+## v3.77.345 — Areia Selada auxiliar da Areia Especial (local, não publicado)
+
+- Relido H2 p. 65-66 + Sabaku/Areia Especial H1 p. 31-32 +
+  Selo de Armazenamento Maior LB p. 114-115 (Ricardo): Areia
+  Selada não é armazenamento genérico — sela TODA a Areia
+  Especial disponível pelo nível do poder (1 compartimento/
+  nível) em selo permanente na pele, sem ocupar compartimentos
+  de equipamento, mantendo propriedades/benefícios, reutilizável;
+  nunca técnica/objeto/outra substância.
+- Custo próprio (ver texto): 1 chakra por compartimento selado
+  ou liberado; criar selo 1 hora, selar 1 rodada, liberar ação
+  livre inclusive antes da defesa. Sai da regra geral nível
+  usado. Pré-requisito Inteligência 6 conferido.
+- Novo recurso Areia Especial Selada (automático p/ Jiton II com
+  o efeito escolhido; máx. = nível do poder) no HUD com −/+;
+  usar o efeito sela toda quando há disponível e libera toda
+  quando cheia, gravando o estado com rollback do chakra.
+- Teste antes: `test-v377345-areia-selada.mjs` reproduziu;
+  depois 10/10. Caça-erros 461/461. Sem teste ao vivo; sem
+  publicar.
+
+## v3.77.344 — Argila Kibaku + Relâmpago Negro modo (local, não publicado)
+
+- Kibaku Nendo relido (H2 p. 76–80): além do chakra, TODO
+  efeito/técnica consome Bombas de Argila = nível usado ou o
+  indicado (Mina Explosiva/Volátil = nível usado; Montaria/
+  Nendo Bunshin = 1 ou mais, mínimo 1; Boca de Moldagem cria,
+  não debita). Novo recurso especial Bombas de Argila
+  (automático p/ quem tem Kibaku; 1 compartimento = 30, máx.
+  manual acima disso), debitado no efeito restrito, no Canhão
+  restrito e na Montaria, com rollback e nota no card.
+  Preview/descritor/proposta mostram a argila (fonte única
+  `custoArgilaKibaku`).
+- Relâmpago Negro (H2 p. 104) vira modo ativável em
+  Modos › Aptidão (decisão Ricardo): ligado, efeito do
+  elemento beneficiado (Raiton) paga +2 de chakra e margem de
+  crítico −2 (15–16 vira 13–16); outro elemento sem custo/
+  bônus. Energizar fora; Lâmina de Raios Nv 9 não acumula.
+- Teste antes: `test-v377344-argila-kibaku.mjs` reproduziu;
+  depois 12/12 + Relâmpago. Caça-erros 461/461; parse ok.
+  Sem teste ao vivo; sem publicar.
+
+## v3.77.343 — Custo pelo nível usado + arredondamento (local, não publicado)
+
+- Livros relidos (Ricardo, 2026-12-24): LB p. 86 regra geral —
+  custo de chakra ao usar um poder é igual ao nível usado, salvo
+  descrição com custo diferente ou sem custo; LB p. 26
+  arredondamento de divisões para cima (qualquer parâmetro),
+  única exceção Limite de Poder/Perícia para baixo.
+- Efeito restrito de ação/reação sem custo detalhado na própria
+  descrição agora debita o nível usado (descritor, preview e
+  proposta; fonte única `formulaCustoEfeitoRestrito` no config).
+  Lidos um a um: 18 efeitos com custo próprio no texto (NC do
+  alvo, subcustos Kamui/Kagutsuchi, custo da técnica anulada,
+  Vitalidade, Tendō/Gedō etc.) NÃO são sobrescritos. Passiva/
+  aptidão/controle sem custo segue sem débito.
+- Guizo (H2 p. 51) regra própria: nível usado OU 0 por 6
+  projéteis com guizos (Dif Vigor 13, sem dano) — fórmula no
+  descritor; plano já trazia. Kage Shibari 1/nível do poder
+  (LB p. 176). Badalar/Osekkai sem custo detalhado = nível usado.
+- Arredondamento p/ cima aplicado: Tendō descanso (12 chakra =
+  3 turnos), Ryousei, Parede Kugutsu, Colisão; Juuho/Tentáculo/
+  Rashoumon/Akumu já eram p/ cima. Dúvidas 1, 2, 7, 8, 9, 10
+  resolvidas pela regra básica.
+- Teste antes: `test-v377343-custo-nivel-arredondamento.mjs`
+  reproduziu (areiaSelada sem fórmula); depois 25/25.
+  Caça-erros 461/461. Sem teste ao vivo; sem publicar.
+
+## v3.77.342 — Lote 4 final: resíduos LB/GAS + H1 (local, não publicado)
+
+- Teste antes: `test-v377342-lote4-residuos.mjs` reproduziu 0/12;
+  depois 12/12. Caça-erros 461/461 (onda 83: 41→48 planos);
+  parse de todos os módulos ok. Sem teste ao vivo.
+- Hyuuga (LB p. 160–162): Kaiten ofensivo 2 de chakra; defensivo
+  no Defender com Técnica 1/nível usado, dureza 3+2×nível usado;
+  Juuho Soushiken ½ nível do poder por turno (p/ cima — livro não
+  fecha arredondamento); 128 Pontos nível do poder.
+- Senju (LB p. 91, 176–180): Daijurin/Selar Chakra (Raio),
+  Mokujōheki/Shichūrō (Barreira), Golem/Mokujin (Golem) e Nitten
+  Suishu (segue Selar) custam nível usado. Transmissor: custo não
+  consta — segue assistido honesto.
+- Kagutsuchi/Kamui (LB p. 188–190): planos de sub-ação fechados
+  (`planoKagutsuchi`/`planoKamui`) + executores debitando chakra;
+  custo de visão vai no card (sem recurso próprio, mesa desconta
+  dos 10). Enton = custo do efeito Katon +1 visão; extinguir sem
+  custo declarado. Estado ativação/intangibilidade/compartimentos
+  segue mesa.
+- Hibon (LB p. 212): escolha 2-de-3 guardada (`hibonBonus`, só
+  Dano repete), somada no card do uso. Troca da escolha não consta.
+- Shunjutsu Nv3 (LB p. 83): plano fechado — acelerado ao mover,
+  anula finta acelerada na defesa (finta é da mesa, sem executor).
+- Aprendizagem Rápida (LB p. 243): `nivelMax` 1 → null (pode
+  comprar mais de uma vez; teto não consta).
+- Suika (H1 p. 11): checkbox HUD "Pagar Suiton com Pontos Suika"
+  — PS 1:1 pelo custo total, +2 de dano, incompatível com
+  Domínio da Água/Energizar; rollback devolve PS. Parcial não
+  consta (tudo ou nada).
+- Artesão de Ossos (H1 p. 14–15): `criarArmaOsso` gera item
+  (leve 1/mediana 2/longa-pesada 4 Vit, corte/perfuração, dano
+  +1, dureza +2, 1 cena). Arma-presa/Hana/Tsuru seguem mesa.
+- Senninka (H1 p. 80–81): seletor de bônus no HUD Poder, 1 chakra
+  cada, máx. 1/nível do poder (teto 4), sem repetir, limpa no
+  início do turno; 2º estágio libera Acelerado/Chakra. Bônus
+  debita+registra (padrão Senjutsu), mesa aplica o número.
+- Jinchuuriki (H1 p. 23): bug corrigido — Forma não sofre dano
+  (plano cobrava). Contador de turnos no combate + dano de
+  Vitalidade no início do turno (Manto/Modo nível, dobro após
+  duração segura 1+nível, Presença só após, Controle Total isenta).
+- Samurai (H1 p. 76): estado `laminaChakraAtiva` guardado no ator;
+  Corte/Hadan leem o estado, checkbox HUD só reflete.
+- Preservados: HUD Poder Efeitos/Técnicas, carta Sensores, barra
+  de chakra, Kumo Soukei. Fora: sociais, Gouken, Bingo,
+  fabricação/tempo/economia. Compêndio segue v1.8.23.
+- Prévia única (HTML, sem Chromium p/ screenshot):
+  `previas/previa-v377342-lote4-residuos-20261224052027.html`.
+- Não publicar (Latest v3.77.335) até Ricardo mandar.
+
+## v3.77.341 — Lote 3 Hijutsus Vol.2 (local, não publicado)
+
+- Bug corrigido (teste antes, 1/10): Jiraiken/Enmaku/Jiraiken
+  Explosão Aberta/Selamento de Tinta custam **nível do Poder**
+  (H2 p. 19–21, 26–27), sistema cobrava nível usado. Tabela de
+  custo-fórmula vira fonte única no config
+  (`CUSTO_FORMULA_EFEITO_RESTRITO`): preview/diálogo/HUD =
+  descritor = executor, sem "variável" falso.
+- Fechados c/ mesa (custo no texto do bloco): Bakushou e
+  Jiraiken Explosão Controlada (nível do Poder, H2 p. 20–21),
+  Infligir Medo (1/nível usado, p. 39–40), Genkai Hakuri
+  (nível usado, p. 75–76), Adição de Peso (como Pele de Pedra,
+  p. 73–74), Costura de Membros (parcial + 3, p. 59; restaurar
+  membro 10/cena segue mesa), Tentáculo de Fios (½ Ocultismo
+  p/ cima, p. 59–61). Ativações com botão que já debitava:
+  Kujaku Saimin 3 + 1 PS (p. 17), Ilusões Avançadas 5/hipnose
+  (p. 105–106), Fissão 12 Vit (p. 72–73) — categoria não consta.
+  H2: assistidos 118 → 108/172, fechados 54 → 64, custo
+  desconhecido 120 → 112. Relâmpago Negro segue assistido
+  (+2 junto do Raiton, não botão isolado).
+- Espécies H2: Magen Kijou/Dokugiri custo 5 estruturado
+  (p. 82–84), Akumu ½ Espírito + 4/turno (p. 9), Chuva de
+  Aranhas/Leito de Morte técnicas próprias assistidas
+  (p. 36–37). Tesouros: Kotodama trava 1×/cena por pessoa e
+  Benihisago registra/limpa selados no item (p. 137–140).
+  Notas stale (remissões, Rashoumon) corrigidas; Rashoumon
+  custo ½ maior Esp/Int no descritor.
+- Assistido honesto onde custo não consta: Mei, Ranton,
+  Shouton (Prisão/Aprimorar/Labirinto), Jiton II (Ouro
+  Reluzente/Areia Venenosa/Areia Selada), Jingokuon
+  (Badalar/Osekkai), Sons de Guizo (nível usado ou 0),
+  Mina Explosiva (só argila), Chuva de Esporos, Golem de
+  Pedra/Terra, Rinbo, Tesouros (custo das técnicas).
+- Preservados: HUD Poder Efeitos/Técnicas, carta Sensores,
+  barra de chakra, Kumo Soukei região. Sem UI nova (sem
+  prévia). Fora: sociais, Gouken, Bingo, fabricação/tempo/
+  economia. Compêndio segue v1.8.23 (sem mudança de pack).
+- Teste `test-v377341-lote3-h2.mjs` 10/10; caça-erros
+  461/461; parse de todos os módulos ok. Sem teste ao vivo.
+  Não publicar (Latest v3.77.335).
+
+## v3.77.340 — Lote 2 Hijutsus Vol.1 (local, não publicado)
+
+- Kujaku Myoho mora no H2 p. 15–18 (clã Hoshigakure), não no
+  H1: container do clã ganha os efeitos permitidos do livro
+  (Canhão, Criar Arma, Orbe, Raio, Barreira, Flechas, Lança,
+  Ricochete, Coluna, Energizar, Sopro Destrutivo, Correnteza,
+  Míssil, Onda Explosiva, Algemar, Meteoros) + Projetar
+  (GAS p. 49) e Repelir (GAS p. 50–51) no HUD Poder › Efeitos,
+  sem duplicar. Qualquer efeito Kujaku debita 1 Ponto de Saúde
+  além do chakra (Cura 2; H2 p. 15–17) e o card lembra o +1 de
+  dano de todo efeito Kujaku.
+- Jiton do H1 (p. 53–54) segue substituído pelo Jiton II
+  (H2 p. 63), sem container duplicado: Areia Selada e a areia
+  venenosa (Projétil Venenoso do H1) vivem na forma do Jiton II.
+- Ficha da Bijuu solta (H1 p. 23): pack novo
+  `bijuus-soltas-hijutsus-4-1b` com as 9 Bijuu (compêndio
+  v1.8.23, 533 entradas/31 packs), NC 20, Jinchuuriki 10 em
+  Forma Bijuu permanente, Vitalidade/Chakra infinitos (teto
+  numérico), perícia pelo atributo integral, sem aptidões.
+  Atributos por Bijuu não constam — mestre distribui (nascem 0).
+- Tempo de Descanso do Tendō (H1 p. 71): contador de 1 turno
+  por cada 5 de chakra de técnica Deva, bloqueia técnica Deva
+  enquanto houver espera e decrementa no início do turno.
+  Arredondamento não consta (leitura "cada 5", piso) — dúvida.
+- Demônio do Vento (H1 p. 7): Especialista (Armas de
+  Arremesso) concedido soma +1 sem a escolha comprada.
+- Preservados: HUD Poder Efeitos/Técnicas separados (v338),
+  carta Sensores condicional (v339), barra de chakra do sensor.
+  Fora: sociais, 13 Gouken, Bingo Book, fabricação/tempo/
+  economia. Assistidos honestos seguem onde o livro não fecha
+  custo (ex.: Atrair +1/+3 sem base, H1 p. 73).
+- Teste `test-v377340-lote2-h1.mjs` 8/8 (reproduziu 1/8 antes).
+  Sem teste ao vivo no Foundry. Não publicar (Latest v3.77.335).
+
+## v3.77.339 — Lote 1 LB+GAS + carta Sensores (local, não publicado)
+
+- Ilusão Fluida [meta] do Magen (LB p. 238): aptidão restrita no
+  catálogo e no compêndio (v1.8.22, 524 entradas); Dif de
+  resistência usa a Inteligência do alvo mirado quando a do
+  usuário é ≥ dobro do Magen comprado (exemplo do livro: 21→23);
+  sem alvo mirado, card mostra a fórmula, sem inventar.
+- Efeitos Ninpou novos (GAS p. 48–55) dentro dos hijutsus
+  restritos citados: mapa corrigido pelo livro (origem real:
+  Kikai=Aburame, Mokuton=Senju, Hyouton=Yuki, Hebi, Ototon,
+  Futton/Youton=Mei, Jiton II, Kumo, Sumi, Kibaku, Kamijutsu,
+  Ranton, Shakuton, Shouton, Dokujutsu) e mesclado na lista do
+  container (HUD Poder › Efeitos, sem duplicar). Flutuar sai dos
+  restritos: é só Fuuton com Leque Gigante (GAS p. 54).
+- Armas revisadas GAS com executor: Espada de Duas Lâminas +5
+  com Ambidestria (p. 62), Martelo de Guerra ignora 2 de dureza
+  (p. 65), Cimitarra crítico Sangrando 1 por 3 de dano base
+  (p. 61, na Especialização de Crítico).
+- Carta **Sensores** no fichário (Ricardo): só aparece se a ficha
+  tem sensor (restrito ou não) ou Kumo Soukei do Gorudogumo;
+  abas idênticas "Nome +"/"Nome −", só a mais recente aberta,
+  minimizar por carta. Conteúdo: sensores possuídos
+  (ligar/desligar, alcance, custo, "mede chakra (barra no token)"
+  onde mede) + Kumo Soukei (usar/recolher teia). Sentidos saem
+  de Parcial › Aptidões. Prévia
+  `previas/previa-v377339-carta-sensores-20261224-0210.png`.
+- Testes: `test-v377339-lote1-lb-gas.mjs` 78/78 e
+  `test-v377339-carta-sensores.mjs` 13/13 (reproduziram antes);
+  caça-erros 461/461; parse de todos os módulos ok. Sem teste
+  ao vivo no Foundry. Não publicar (Latest v3.77.335).
+
+## v3.77.338 — Hijutsus: Técnicas separadas no HUD + Kumo Soukei área fixa (local, não publicado)
+
+- Poder › nome do poder, efeitos lado a lado, abaixo **Técnicas** separadas (Padrão/Parcial/Movimento/Completa).
+- Kumo Soukei (H2 p.37): região circular fixa 30m+3m/Espírito, aviso ao dono/mestre ao entrar, recolher remove; visão de chakra escapa.
+
 # Shinobi no Sho — Sistema para Foundry VTT v14
 
 ## v3.77.337 — Visões adaptadas da obra + barra de chakra do sensor (local, não publicado)
