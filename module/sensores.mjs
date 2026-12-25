@@ -308,8 +308,11 @@ function sentidosDoAtorInterno(ctxBruto) {
     const m = objeto(estadoDe(s.snsId)).alcanceModo;
     return ["estendido", "progressivo", "maximizado"].includes(m) ? m : "padrao";
   };
-  const alcanceDe = (s, ativo) => {
-    const modo = modoAlcance(s);
+  // v3.77.357 (P0#6): modo de alcance gravado só vale com o
+  // sentido ligado/ativo — Kagura passivo herdava o Progressivo
+  // (100 m/Rastrear) sem ativar, furando o passivo do livro.
+  const alcanceDe = (s, ativo, ligadoEfetivo = false) => {
+    const modo = ligadoEfetivo ? modoAlcance(s) : "padrao";
     if (modo === "progressivo") {
       if (s.snsId.endsWith("byakugan") && rastrear >= 9) return 50 * rastrear;
       if (s.snsId.endsWith("kaguraShingan") && posse.ryoushitsu === true)
@@ -412,7 +415,8 @@ function sentidosDoAtorInterno(ctxBruto) {
       // Onda 67: sem posse não há alcance (não anunciar número de
       // sentido que o ator não tem). Onda 172: desligado, Kagura
       // anuncia o passivo — flag ativo residual não dobra o chip.
-      alcance: tem ? alcanceDe(s, ativo && !desligadoPor) : null,
+      alcance: tem ? alcanceDe(s, ativo && !desligadoPor,
+        s.uso === "passivo-ativo" ? ativo && !desligadoPor : ligado) : null,
       // Kagura/Ryoushitsu (LB p. 222–224): números derivados p/ ficha/HUD.
       ...(s.snsId === "sns.efeito-restrito.cla-uzumaki.kaguraShingan" && tem
         ? (() => { const a = alcancesKagura(rastrear, posse.ryoushitsu === true);
@@ -492,7 +496,10 @@ function podeDetectarSentidoInterno(snsId, alvo = {}) {
       if (typeof alvo.tipoAtor === "string"
         && alvo.tipoAtor.trim().toLowerCase() === "marionete") return false;
       return alvo.consciencia !== false;
-    case "semente": return alvo.sementeTransmissora === true || (typeof alvo.sementeTransmissora === "string" && alvo.sementeTransmissora.trim() !== "");
+    case "semente": return alvo.sementeTransmissora === true
+      || (typeof alvo.sementeTransmissora === "string"
+        && !["", "false", "0", "nao", "não", "no", "null"]
+          .includes(alvo.sementeTransmissora.trim().toLowerCase()));
     case "criatura": return true;
     default: return false;
   }

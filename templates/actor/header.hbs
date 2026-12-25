@@ -138,7 +138,7 @@
       </div>
       <span class="recurso-valores">
         <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
-          <input name="system.recursos.vitalidade.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{#if system.derivados.bijuuSolta}}∞{{else}}{{system.recursos.vitalidade.value}}{{/if}}" aria-label="{{localize "SHINOBI.Vitalidade"}} {{localize "SHINOBI.Atual"}}" />
+          {{#if system.derivados.bijuuSolta}}<span class="recurso-infinito" role="note" aria-label="{{localize "SHINOBI.Vitalidade"}} {{localize "SHINOBI.Atual"}}: ∞">∞</span>{{else}}<input name="system.recursos.vitalidade.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{system.recursos.vitalidade.value}}" aria-label="{{localize "SHINOBI.Vitalidade"}} {{localize "SHINOBI.Atual"}}" />{{/if}}
         </label>
         <span class="recurso-maximo">/ <strong>{{#if system.derivados.bijuuSolta}}∞{{else}}{{system.recursos.vitalidade.max}}{{/if}}</strong></span>
       </span>
@@ -150,7 +150,7 @@
       </div>
       <span class="recurso-valores">
         <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
-          <input name="system.recursos.chakra.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{#if system.derivados.bijuuSolta}}∞{{else}}{{system.recursos.chakra.value}}{{/if}}" aria-label="{{localize "SHINOBI.Chakra"}} {{localize "SHINOBI.Atual"}}" />
+          {{#if system.derivados.bijuuSolta}}<span class="recurso-infinito" role="note" aria-label="{{localize "SHINOBI.Chakra"}} {{localize "SHINOBI.Atual"}}: ∞">∞</span>{{else}}<input name="system.recursos.chakra.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{system.recursos.chakra.value}}" aria-label="{{localize "SHINOBI.Chakra"}} {{localize "SHINOBI.Atual"}}" />{{/if}}
         </label>
         <span class="recurso-maximo">/ <strong>{{#if system.derivados.bijuuSolta}}∞{{else}}{{system.recursos.chakra.max}}{{/if}}</strong></span>
       </span>

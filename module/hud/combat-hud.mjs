@@ -132,7 +132,7 @@ import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, estadoComba
 // v3.20.0 — Onda 11: névoa confere sentido ligado + alcance.
 import { ignoraCamuflagemSentido } from "../sensores.mjs";
 import { criarEscopoListeners, snsIdDeItem, escaparHtml, itemQuantidadeZeroOculto } from "../registro.mjs";
-import { escolhasPoderItem, efeitosAprendidosPoder, CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitosEscolhidosItem, efeitoClaHijutsuVisivel, posseClaHijutsu, acessoEfeitoCla, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, motivoModoManobra, iconeCondicao, duracaoCondicaoRestante, condicaoVigente, condicoesDerivadas, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, ehItemAtaqueDesarmado, tamanhoPorId, tamanhoIdPorNome, indiceTamanho, previaAcaoHud, previewUsoPoderComum, bonusElementoNatural, previewUsoEfeitoRestrito, armaTabelaDoItem, modoPorId, basicoPorId, idHijutsuItem } from "../config.mjs";
+import { escolhasPoderItem, efeitosAprendidosPoder, CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitosEscolhidosItem, efeitoClaHijutsuVisivel, posseClaHijutsu, acessoEfeitoCla, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, motivoModoManobra, iconeCondicao, duracaoCondicaoRestante, condicaoVigente, condicoesDerivadas, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, ehItemAtaqueDesarmado, tamanhoPorId, tamanhoIdPorNome, indiceTamanho, previaAcaoHud, previewUsoPoderComum, bonusElementoNatural, previewUsoEfeitoRestrito, armaTabelaDoItem, modoPorId, basicoPorId, idHijutsuItem, idAptidaoItem, APTIDOES_REPETIVEIS } from "../config.mjs";
 import { CANHAO_RESTRITO, canhaoRestritoPorId, linhasPlanoEfeito, apresentacaoEfeito, planoDokujutsu, planoLote4H1H2, JUUINKA_BONUS, planoTecnicasEspecie, planoDispositivoKugutsu, tecnicasTesouroH2, planoArmaEspecialH1, planoArmaEspecialH2, BONUS_SENNINKA, planoShunjutsu } from "../automacao.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
@@ -1881,10 +1881,50 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         ui.notifications?.info(`${escaparHtml(origem.name)} já está neste personagem.`);
         return false;
       }
+      // v3.77.357: drop no HUD não fura as travas bloqueantes da
+      // ficha (_onDropItem): aptidão duplicada não repetível e
+      // dispositivo Kugutsu (instala na marionete, não embute).
+      if (origem.type === "talento") {
+        const idNovo = idAptidaoItem(origem);
+        if (idNovo && !APTIDOES_REPETIVEIS.includes(idNovo)
+          && [...(actor.items ?? [])].some((i) => i.type === "talento"
+            && idAptidaoItem(i) === idNovo)) {
+          ui.notifications?.warn(`${escaparHtml(origem.name)}: o personagem já possui esta aptidão — duplicata bloqueada (evoluir é na ficha da aptidão).`);
+          return false;
+        }
+      }
+      if (origem.type === "equipamento" && origem.system?.dispositivoId) {
+        if (actor.type !== "marionete") {
+          ui.notifications?.warn("Dispositivos Kugutsu só podem ser instalados em marionetes — arraste para a ficha da marionete (H2 p. 92–96).");
+          return false;
+        }
+        const res = typeof actor.instalarDispositivo === "function"
+          ? await actor.instalarDispositivo(origem.system.dispositivoId) : null;
+        for (const aviso of res?.avisos ?? []) ui.notifications?.warn(aviso);
+        if (res?.ok) ui.notifications?.info(`${escaparHtml(origem.name)} instalado na marionete.`);
+        return !!res?.ok;
+      }
       const copia = { ...origem };
       delete copia._id;
       delete copia.folder;
       const criados = await actor.createEmbeddedDocuments("Item", [copia]);
+      // v3.77.357: mesmo pós-drop da ficha — efeito solto ganha o
+      // poder container e técnica restrita ganha acesso/container,
+      // senão o item entrava órfão sem automação/PP do container.
+      const criado = criados?.[0] ?? null;
+      if (criado?.type === "jutsu" && criado.system?.efeitoRestritoId
+        && typeof actor.garantirAcessoEfeitoRestrito === "function")
+        await actor.garantirAcessoEfeitoRestrito(criado);
+      else if (criado?.type === "jutsu" && criado.system?.efeitoId) {
+        const efeito = efeitoComumPorId(criado.system.efeitoId);
+        const temPoder = typeof actor.jutsus === "function"
+          && actor.jutsus().some((j) => (j.system?.poderId ?? "") === efeito?.poderId
+            && !(j.system?.efeitoId ?? ""));
+        const poder = efeito ? poderComumPorId(efeito.poderId) : null;
+        if (poder && !temPoder && typeof actor.dadosItemPoder === "function")
+          await actor.createEmbeddedDocuments("Item",
+            [actor.dadosItemPoder(poder, efeito.nivel ?? 1)]);
+      }
       ui.notifications?.info(`${escaparHtml(origem.name)} adicionado a ${escaparHtml(actor.name)}.`);
       this.render({ parts: CombatHud.partesDaAbaHud(this._abaHud, {
         divisao: this._divisaoHud?.[this._abaHud] ?? "ataque",

@@ -34,7 +34,11 @@ export function estadoCombatePadrao() {
     // completa em chave POSTERIOR (início do próximo turno do ator).
     concentracaoEremitaApos: null,
     // v3.77.332 — espera do Zui Quan (GAS p. 32–33): 2 turnos.
-    zuiQuanEsperaTurnos: 0
+    zuiQuanEsperaTurnos: 0,
+    // v3.77.357 (P0#5) — contadores que documents.mjs já gravava
+    // (descanso do Tendō / turnos Jinchuuriki) fora da whitelist:
+    // a normalização descartava e a mescla recusava a gravação.
+    descansoTendoTurnos: 0, jinchuurikiTurnos: 0
   };
 }
 
@@ -132,6 +136,8 @@ function normalizarEstadoCombateInterno(bruto) {
     "concentracaoEremita", "danoNaoLetal"]) e[chave] = e[chave] === true;
   e.hachimonUsosNaCena = intOk(e.hachimonUsosNaCena, 999) ?? 0;
   e.zuiQuanEsperaTurnos = Math.min(2, intOk(e.zuiQuanEsperaTurnos, 2) ?? 0);
+  e.descansoTendoTurnos = intOk(e.descansoTendoTurnos, 999) ?? 0;
+  e.jinchuurikiTurnos = intOk(e.jinchuurikiTurnos, 9999) ?? 0;
   e.recargasRapidas = intOk(e.recargasRapidas, 999) ?? 0;
   e.alvosLocalizados = Array.isArray(e.alvosLocalizados)
     ? [...new Set(e.alvosLocalizados.filter((v) => idOk(v)))].slice(0, 128) : [];
@@ -163,7 +169,8 @@ function normalizarEstadoCombateInterno(bruto) {
     feitas: Array.isArray(etapas.feitas)
       ? [...new Set(etapas.feitas.filter((v) =>
           ["Sangrando", "Morrendo", "Sufocamento", "Modo Eremita",
-            "Hachimon", "Posturas"].includes(v)))] : [],
+            "Hachimon", "Posturas", "Descanso Tendo", "Jinchuuriki",
+            "Senninka"].includes(v)))] : [],
     concentracao: etapas.concentracao === true,
     sub: normalizarSubEtapas(etapas.sub)
   } : null;

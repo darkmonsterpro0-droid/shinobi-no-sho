@@ -1201,6 +1201,9 @@ export class ShinobiData extends BaseActorData {
 export class NpcData extends ShinobiData {
   static defineSchema() {
     const schema = super.defineSchema();
+    // v3.77.357: descrição do compêndio (9 Bijuu soltas são NPC) —
+    // fora do schema, era descartada ao arrastar (idem invocação).
+    schema.descricao = new fields.HTMLField({ required: true, blank: true, initial: "" });
     schema.pdm = new fields.SchemaField({
       modo: new fields.StringField({ required: true, initial: "completo",
         choices: ["completo", "simplificado", "capanga"] }),

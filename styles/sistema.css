@@ -9018,3 +9018,30 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
   .shinobi-no-sho [tabindex="0"]:focus-visible{outline:3px solid Highlight;outline-offset:2px}}
 @container (max-width:480px){
   .shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-nome{font-size:calc(9.5px * var(--sns-escala-fonte,1));letter-spacing:0}}
+
+/* v3.77.357 lote B — hover das cartas não apaga o foco de teclado
+   (regras :hover com outline:none venciam o :focus-visible genérico
+   por especificidade); carta Sensores ganha o bloco das demais
+   cartas (238px, corpo rolável, botões 40px centrados — antes só
+   herdava o genérico e a seção sentidos da carta Movimento);
+   part descricao com raiz display:contents; ∞ da Bijuu tabular. */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content :focus-visible:hover{
+  outline:3px solid var(--sns-foco-escuro);outline-offset:2px;
+  box-shadow:0 0 0 5px var(--sns-foco-claro)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible:hover{
+  outline:none;box-shadow:none;
+  filter:drop-shadow(0 0 3px #111111) drop-shadow(0 0 7px #ffd166)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"]{height:min(238px,calc(100cqh - 92px));animation:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-carta-corpo{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>h2{display:none}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 7px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p>button{display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 8px;text-align:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p>button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]){
+  background:linear-gradient(180deg,#f3d98b,#e8c268)}
+@container (max-width:560px){
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p{grid-template-columns:minmax(0,1fr)}}
+.shinobi-no-sho.sheet.item .item-descricao-parte{display:contents}
+.shinobi-no-sho.sheet.actor .recurso-infinito{font-variant-numeric:tabular-nums;font-weight:800}
+@media (forced-colors:active){
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content :focus-visible:hover{
+    outline:3px solid Highlight;outline-offset:2px;box-shadow:none}}

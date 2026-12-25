@@ -3,7 +3,7 @@
 {{!-- v2.14.0 — a parte só existe quando o personagem tem aptidões de combate: sem elas, era só título + aviso "nenhuma aptidão" (S1). --}}
 {{!-- v2.40.4 — raiz única sempre renderizada: o ApplicationV2 exige UM elemento-raiz por part; sem o invólucro, a condição falsa renderizava zero elementos e o HUD não abria (erro "must render a single HTML element"). display:contents = sem efeito visual. --}}
 <div class="hud-parte">
-{{#if (or aptidoes.length aptidoesControle.length venenosHud.length temKongounyoi temOukashou)}}
+{{#if (or aptidoes.length aptidoesControle.length usosAptidoesCombate.length venenosHud.length temKongounyoi temOukashou temDiligente temRoubar temRashoumon temDominioMecanico temLutarCegasNv2 temMobilidade)}}
 <section class="hud-aptidoes" aria-label="{{localize "SHINOBI.Hud.Aptidoes"}}">
   <h2>{{localize "SHINOBI.Hud.Aptidoes"}}</h2>
     <div class="hud-chips">

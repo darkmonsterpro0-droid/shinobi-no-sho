@@ -49,7 +49,7 @@
     <li class="item-linha-efeito poder-slot{{#if e.pendente}} poder-slot-pendente{{/if}}{{#if e.acima}} esmaecido{{/if}}">
       <span class="item-linha-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span>
       <span class="item-linha-detalhe">{{e.detalhe}}</span>
-      <button type="button" data-action="abrirEfeito" data-efeito-id="{{e.id}}" data-origem="{{../../nomeItem}}" data-origem-tipo="hijutsu" aria-label="{{localize "SHINOBI.Item.Abrir"}} {{e.nome}}">{{localize "SHINOBI.Item.Abrir"}}</button>
+      <button type="button" data-action="abrirEfeito" data-efeito-id="{{e.id}}" data-origem="{{../nomeItem}}" data-origem-tipo="hijutsu" aria-label="{{localize "SHINOBI.Item.Abrir"}} {{e.nome}}">{{localize "SHINOBI.Item.Abrir"}}</button>
     </li>
     {{/each}}
   </ul>

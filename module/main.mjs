@@ -19,7 +19,7 @@ import { ShinobiItemSheet, abrirFichaEfeitoClaHijutsu } from "./sheets/item-shee
 import { resolverSubtipoItem, iconeReservaSubtipo } from "./item-subtipo.mjs";
 import { CombatHud } from "./hud/combat-hud.mjs";
 import { partesHudParaMudancaAtor, partesHudParaMudancaItem } from "./hud/fluxo-uso.mjs";
-import { FLAG_ESTADO_COMBATE } from "./hud/estado-combate.mjs";
+import { FLAG_ESTADO_COMBATE, clienteExecutaTurno } from "./hud/estado-combate.mjs";
 import { ACOES_CANONICAS, acaoCanonicaPorId, acaoCanonicaPorHandler, validarRegistroAcoes, snsIdDeItem, validarItensCompendio, MIGRACOES, VERSAO_SCHEMA, migracoesPendentes, ligarUmaVez, escaparHtml, executarMigracoes, planoMigracoes, coletarAtoresMigracao, desfazerDanoPorDelta, validarTiposHijutsu, relatorioLegadoHijutsu, EXCECOES_HIJUTSU, snsIdDeAtor } from "./registro.mjs";
 import * as AUTOMACAO_SNS from "./automacao.mjs";
 // v3.20.0 — Onda 11: fonte única de sentidos + modos de detecção.
@@ -549,6 +549,9 @@ Hooks.once("init", () => {
         tentarHook("sensores do ator", () => ator.sincronizarSentidosToken?.());
       }
       });
+      // v3.77.357: desligar apaga as barras já desenhadas (o
+      // redesenho destrói a camada e retorna sem sensoresCanvas).
+      desenharBarrasChakraSensor();
       reRenderizarAbertos();
     }
   });
@@ -618,8 +621,13 @@ Hooks.once("init", () => {
         if (!ler("sensoresCanvas")) return;
         const mostrarNumero = ler("sensorChakraNumeroExato");
         const tokens = listaSegura(cvs.tokens?.placeables);
+        // v3.77.357: mestre é isOwner de TODOS os atores — como
+        // observador universal, todo alvo era "observador" e a
+        // barra nunca desenhava p/ o GM. GM observa pelo token
+        // controlado; jogador, pelos próprios/controlados.
+        const ehGM = game.user?.isGM === true;
         const observadores = tokens.filter((t) => t?.actor
-          && (t.controlled || t.actor.isOwner));
+          && (ehGM ? t.controlled : (t.controlled || t.actor.isOwner)));
         if (!observadores.length) return;
         // P1 lote A: sentidos() do observador 1× por redesenho
         // (era observadores × alvos, cada um varrendo itens).
@@ -633,7 +641,7 @@ Hooks.once("init", () => {
         camada.zIndex = 900;
         for (const alvoToken of tokens) {
           const atorAlvo = alvoToken?.actor;
-          if (!atorAlvo || observadores.includes(alvoToken)) continue;
+          if (!atorAlvo) continue;
           const flags = atorAlvo.flags?.["shinobi-no-sho"] ?? {};
           const alvo = {
             hidden: alvoToken.document?.hidden === true,
@@ -651,6 +659,7 @@ Hooks.once("init", () => {
           };
           let barra = null;
           for (const obs of observadoresComSentidos) {
+            if (obs.token === alvoToken) continue; // sem barra em si
             const a = centro(obs.token), b = centro(alvoToken);
             const distanciaM = Math.hypot(b.x - a.x, b.y - a.y)
               / tamanhoGrade * metrosPorGrade;
@@ -687,18 +696,28 @@ Hooks.once("init", () => {
     });
   }
   // v3.77.338 Kumo Soukei: token entra na teia fixa -> aviso dono/mestre.
+  // v3.77.357: sentido é snsId (x.id nunca casava); memória
+  // dentro/fora evita sussurro a cada passo dentro da teia e só o
+  // cliente executor cria (antes cada cliente sussurrava).
+  const kumoDentro = new Set();
   Hooks.on("updateToken",(doc,changes)=>{
     try{
       if(changes?.x===undefined&&changes?.y===undefined) return;
       const cena=doc?.parent; if(!cena) return;
       for(const r of cena.regions??[]){
         const k=r.flags?.["shinobi-no-sho"]?.kumoSoukei; if(!k||k.atorId===doc.actorId) continue;
+        const chaveKumo=`${r.id}:${doc.id}`;
         const centro={x:(changes.x??doc.x)+(doc.width??1)*(cena.grid?.size??50)/2,y:(changes.y??doc.y)+(doc.height??1)*(cena.grid?.size??50)/2};
         let dentro=false; try{dentro=r.testPoint(centro);}catch{}
-        if(!dentro) continue;
+        if(!dentro){ kumoDentro.delete(chaveKumo); continue; }
+        if(kumoDentro.has(chaveKumo)) continue;
+        kumoDentro.add(chaveKumo);
         const dono=game.actors?.get(k.atorId);
+        if(dono ? !clienteExecutaTurno(dono) : !game.user?.isGM) continue;
         const sentidos=doc.actor?.sentidos?.()??[];
-        if(sentidos.some(x=>x.ligado&&["sensor","byakugan","kagura"].includes(x.id))) continue;
+        if(sentidos.some(x=>x.ligado&&["sns.aptidao.sensor",
+          "sns.efeito-restrito.cla-hyuuga.byakugan",
+          "sns.efeito-restrito.cla-uzumaki.kaguraShingan"].includes(x.snsId))) continue;
         const alvos=game.users.filter(u=>u.isGM||dono?.testUserPermission?.(u,"OWNER")).map(u=>u.id);
         ChatMessage.create({content:`<p><strong>Kumo Soukei</strong>: algo tocou a teia.</p>`,whisper:alvos});
       }
@@ -2197,7 +2216,13 @@ Hooks.once("ready", () => {
     }
     });
     tentarHook("renderChat uso assistido", () => {
-    if (flags.tipo === "uso-assistido") {
+    // v3.77.357: as 8 técnicas Bijuu/Jinchuuriki gravam custoPago
+    // + botão Desfazer com tipo próprio; só "uso-assistido" ligava
+    // o clique (botão morto). Resolver já aceita custoPago.
+    if (flags.tipo === "uso-assistido"
+      || ["ondaChakra", "bracoChakra", "disparoChakra", "bijuudama",
+        "transformacaoParcial", "tsunoori", "tornadoPolvo",
+        "modoKurama"].includes(flags.tipo)) {
       const ator = ShinobiActor._atorPorReferencia(flags.atorUuid, flags.atorId);
       for (const botao of el.querySelectorAll("[data-sns-desfazer-uso]")) {
         if (flags.transacao?.estado !== "aplicado") { botao.disabled = true; continue; }

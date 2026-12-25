@@ -3,7 +3,7 @@
   descrição completa recolhível quando passa do resumo. Catalogado
   não edita a descrição (vem do catálogo); livre edita no Editar.
   Demais itens: descrição de sempre. --}}
-{{#if mostrarDescricao}}<section class="item-descricao">
+<div class="item-descricao-parte">{{#if mostrarDescricao}}<section class="item-descricao">
   {{#if ehResumoFicha}}
     {{#if modoEditar}}
       {{#unless ficha.catalogo}}
@@ -38,4 +38,4 @@
   <p class="ficha-estado">Sem descrição.</p>
   {{/if}}
   {{/if}}
-</section>{{/if}}
+</section>{{/if}}</div>

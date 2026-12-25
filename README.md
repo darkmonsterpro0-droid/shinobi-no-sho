@@ -1,3 +1,44 @@
+## v3.77.357 — Correção bugs caça 2026-12-25 (P0+P1 viáveis)
+
+- P0: `_atualizarMensagem` recursão infinita → `msg.update` com
+  conferência (defesa em grupo/área, aplicar/desfazer dano);
+  `idArma` indefinido no dano; Tesouros H2 sem import; Agarrar
+  Agressivo fora de escopo/diálogo morto no Trespassar;
+  Tendō/Jinchuuriki fora do estado de combate (contador agora
+  persiste; dano Jinchuuriki sem pagar desfaz contador);
+  Kagura passivo herdava Progressivo 1000 m e barra de chakra
+  nunca p/ GM (GM observa token controlado; desligar sensores
+  apaga barras; semente "false" não detecta; Kumo sem spam).
+- P1 executor/segurança: catch item não cunha chakra/perde PS;
+  Kawarimi rollback; Múltiplo dano fixo só 1º golpe; tipo fora
+  da lista não desliga anti-forja; XSS nome arma; cura não
+  revive morto/Arriscada não em morrendo; Oportuno com limite/
+  rodada; agarrado não solta grátis; Trespassar 1×/rodada sem
+  tracker; ferramenta qtd negativa, fogo qtd0/destruída,
+  comprar hijutsu com ryos e veneno em si recusados; Desfazer
+  das 8 técnicas Bijuu ligado; descrição NPC/Bijuu preservada;
+  drop HUD com travas da ficha.
+- P1 descritores: Kamui/Kagutsuchi/Tendō subcustos chakra+
+  Visão (principal não é grátis, exige subação); 8 comuns de
+  custo variável debitam pela descrição; Desastre restrito
+  3×nível; Aterrorizado −1 como Amedrontado (LB p.276);
+  Ilusão Profunda +1 Dif Magen; pré-requisito restrito visível;
+  tile custo/duração; sustentados com estado puro; passivas
+  H1/H2 Dif absoluta fora dos totais; planos puros Trabalho
+  Duro/Seguir Sombra/Senninka/selamento olho/Especialista+
+  Maestria/Corpo Esguio/Furtividade Ágil (consumidor executor
+  é próximo passo, sem inventar número).
+- UI/templates: gate Aptidões HUD completo, Alcance/Supressão
+  na ficha, Bijuu ∞ texto, foco hover restaurado, carta
+  Sensores com CSS próprio; pack Bijuu soltas na pasta LIVROS.
+- Validador compêndio entende item embutido: 27 divergências
+  falsas → 0; build seco 43 → 6 erros reais de dados
+  (snsId/ratchets do compêndio, sem editar binário).
+- Testes reproduzindo antes: loteA 1/22→22/22, loteB 7/47→47/47,
+  loteC 5/55→62/62; caça-erros 461/461; parse todos módulos.
+  Sem teste ao vivo nesta versão — conferir no Foundry após
+  atualizar (defesa grupo, Tesouros, sensores/barra, drop HUD).
+
 ## v3.77.356 — Refinos P0/lote rápido da auditoria (local, não publicado)
 
 - Segurança: query do agarre valida requisitante registrado,
