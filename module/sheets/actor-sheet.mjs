@@ -3321,7 +3321,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           if (poder && typeof this.actor.dadosItemPoder === "function") {
             await this.actor.createEmbeddedDocuments("Item", [this.actor.dadosItemPoder(poder, efeito.nivel ?? 1)]);
             const pp = typeof this.actor.pontosPoderes === "function" ? this.actor.pontosPoderes() : null;
-            ui.notifications.info(`${poder.nome.replace(/\s*\(.*\)$/, "")} criado no Nv ${efeito.nivel ?? 1} (−${efeito.nivel ?? 1} PP${pp ? `; restam ${pp.restantes} PP` : ""}).`);
+            ui.notifications[pp && pp.restantes < 0 ? "warn" : "info"](`${poder.nome.replace(/\s*\(.*\)$/, "")} criado no Nv ${efeito.nivel ?? 1} (−${efeito.nivel ?? 1} PP${pp ? `; restam ${pp.restantes} PP` : ""}).`);
           }
         }
       }
@@ -3333,7 +3333,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const acesso = await this.actor.garantirAcessoEfeitoRestrito(item);
       if (acesso?.criado) {
         const pp = typeof this.actor.pontosPoderes === "function" ? this.actor.pontosPoderes() : null;
-        ui.notifications.info(`${acesso.container.name} criado no Nv ${acesso.container.system?.nivel ?? 1} com ${item.name} escolhida${pp ? ` (restam ${pp.restantes} PP)` : ""}.`);
+        ui.notifications[pp && pp.restantes < 0 ? "warn" : "info"](`${acesso.container.name} criado no Nv ${acesso.container.system?.nivel ?? 1} com ${item.name} escolhida${pp ? ` (restam ${pp.restantes} PP)` : ""}.`);
       }
       if (acesso?.acima) {
         ui.notifications.warn(`${item.name} é Nv ${acesso.efeito.nivel} e o container ${acesso.container.name} está no Nv ${acesso.container.system?.nivel ?? 1} — suba o nível do container para rolar.`);

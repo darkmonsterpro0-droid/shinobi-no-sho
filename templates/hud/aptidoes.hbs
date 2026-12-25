@@ -3,25 +3,19 @@
 {{!-- v2.14.0 — a parte só existe quando o personagem tem aptidões de combate: sem elas, era só título + aviso "nenhuma aptidão" (S1). --}}
 {{!-- v2.40.4 — raiz única sempre renderizada: o ApplicationV2 exige UM elemento-raiz por part; sem o invólucro, a condição falsa renderizava zero elementos e o HUD não abria (erro "must render a single HTML element"). display:contents = sem efeito visual. --}}
 <div class="hud-parte">
-{{#if (or aptidoes.length venenosHud.length temKongounyoi temOukashou)}}
+{{#if (or aptidoes.length aptidoesControle.length venenosHud.length temKongounyoi temOukashou)}}
 <section class="hud-aptidoes" aria-label="{{localize "SHINOBI.Hud.Aptidoes"}}">
   <h2>{{localize "SHINOBI.Hud.Aptidoes"}}</h2>
     <div class="hud-chips">
       {{#each aptidoes as |apt|}}{{!-- Onda 99 — chip focável sem papel de imagem (filhos presentational escondiam o nome visível): descrição em sr-only, title só p/ mouse. --}}<span class="hud-chip-info" data-hud-tipo="passiva" tabindex="0" role="note" title="{{apt.name}} — {{apt.efeito}}{{#if apt.todo}} — {{localize "SHINOBI.NaoConsta"}}: {{apt.todo}}{{/if}}">{{apt.name}}{{#unless (eq apt.nivel 1)}} {{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{apt.nivel}}{{/unless}}<span class="sr-only">: {{apt.efeito}}{{#if apt.todo}} — {{localize "SHINOBI.NaoConsta"}}: {{apt.todo}}{{/if}}</span></span>{{/each}}
     </div>
+    {{!-- P1 lote A — controle fora da meta: informação (escolha da mesa), sem botão morto. --}}
+    {{#if aptidoesControle.length}}<div class="hud-chips">{{#each aptidoesControle as |apt|}}<span class="hud-chip-info" data-hud-tipo="controle" tabindex="0" role="note" title="{{apt.name}}{{#if apt.acao}} — {{apt.acao}}{{/if}} — {{apt.efeito}}">{{apt.name}}{{#if apt.acao}} · {{apt.acao}}{{/if}}<span class="sr-only">: {{apt.efeito}}</span></span>{{/each}}</div>{{/if}}
     {{!-- v2.43.0 — usos declarados das Aptidões de Combate base --}}
     {{#if usosAptidoesCombate.length}}
     <p>
       {{#each usosAptidoesCombate as |u|}}<button type="button" data-hud-tipo="acao" data-action="usarAptidaoCombate" data-aptidao="{{u.id}}" data-sns-id="{{u.snsId}}" data-custo-acao="{{u.custoAcao}}" title="{{u.nome}}">{{u.nome}}</button> {{/each}}
     </p>
-    {{/if}}
-    {{!-- v3.15.0 — meta de controle (LB p. 72): ativa p/ a próxima técnica; clicar de novo cancela. Técnica Eficiente é pós-acerto (card de dano), sem estado. --}}
-    {{#if metaControle.length}}
-    <div class="hud-meta" role="group" aria-label="{{localize "SHINOBI.Hud.MetaControle"}}">
-      {{#each metaControle as |m|}}
-      <p>{{#if m.posAcerto}}<span class="hud-chip-info" tabindex="0" role="note" title="{{m.nome}}: {{localize "SHINOBI.Loc.NoCardDanoAposAcertar"}}">{{m.nome}} {{localize "SHINOBI.Loc.PosAcerto"}}<span class="sr-only">: {{localize "SHINOBI.Loc.NoCardDanoAposAcertar"}}</span></span>{{else}}{{#each m.opcoes as |o|}}<button type="button" data-hud-tipo="acao" data-action="alternarMetaControle" data-meta-id="{{m.id}}" data-opcao="{{o.id}}" data-custo-acao="{{m.acao}}" aria-pressed="{{o.ativa}}" title="{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}">{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}{{#if o.ativa}} {{localize "SHINOBI.Loc.AtivaParenteses"}}{{/if}}</button> {{/each}}{{/if}}</p>
-      {{/each}}
-    </div>
     {{/if}}
     {{#if temDiligente}}<p><button type="button" data-action="refazerIniciativa">{{localize "SHINOBI.Hud.RefazerIniciativa"}}</button></p>{{/if}}
     {{#if temRoubar}}<p><button type="button" data-hud-tipo="acao" data-action="roubar" data-sns-id="sns.aptidao.roubar" data-custo-acao="Parcial">{{localize "SHINOBI.Loc.Roubar"}} <span class="hud-custo">{{localize "SHINOBI.Loc.Parcial"}}</span></button></p>{{/if}}
@@ -32,6 +26,19 @@
     {{#each venenosHud as |v|}}<p><button type="button" data-hud-tipo="acao" data-action="usarVenenoHud" data-veneno-id="{{v.venenoId}}">Usar {{v.nome}} no alvo mirado</button></p>{{/each}}
     {{#if temKongounyoi}}<p><button type="button" data-hud-tipo="acao" data-action="usarKongounyoiHud" data-acao-id="alongar">Kongounyoi: Alongar</button> <button type="button" data-hud-tipo="acao" data-action="usarKongounyoiHud" data-acao-id="enjaular">Enjaular</button> <button type="button" data-hud-tipo="acao" data-action="usarKongounyoiHud" data-acao-id="ataqueOculto">Ataque Oculto</button> <button type="button" data-hud-tipo="acao" data-action="usarKongounyoiHud" data-acao-id="passar">Passar bastão</button></p>{{/if}}
     {{#if temMobilidade}}<p><button type="button" data-action="cambalhota" data-custo-acao="{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}">{{localize "SHINOBI.Hud.Cambalhota"}} <span class="hud-custo">{{localize "SHINOBI.Hud.CustoAcaoMovimento"}}</span></button></p>{{/if}}
+</section>
+{{/if}}
+{{!-- v3.77.356 — meta transversal (Poder+Aptidões): seção própria, fora da hud-aptidoes. --}}
+{{#if metaControle.length}}
+<section class="hud-meta-secao" aria-label="{{localize "SHINOBI.Hud.MetaControle"}}">
+    {{!-- v3.15.0 — meta de controle (LB p. 72): ativa p/ a próxima técnica; clicar de novo cancela. Técnica Eficiente é pós-acerto (card de dano), sem estado. --}}
+    {{#if metaControle.length}}
+    <div class="hud-meta" role="group" aria-label="{{localize "SHINOBI.Hud.MetaControle"}}">
+      {{#each metaControle as |m|}}
+      <p>{{#if m.posAcerto}}<span class="hud-chip-info" tabindex="0" role="note" title="{{m.nome}}: {{localize "SHINOBI.Loc.NoCardDanoAposAcertar"}}">{{m.nome}} {{localize "SHINOBI.Loc.PosAcerto"}}<span class="sr-only">: {{localize "SHINOBI.Loc.NoCardDanoAposAcertar"}}</span></span>{{else}}{{#each m.opcoes as |o|}}<button type="button" data-hud-tipo="acao" data-action="alternarMetaControle" data-meta-id="{{m.id}}" data-opcao="{{o.id}}" aria-pressed="{{o.ativa}}" title="{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}">{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}{{#if o.ativa}} {{localize "SHINOBI.Loc.AtivaParenteses"}}{{/if}}</button> {{/each}}{{/if}}</p>
+      {{/each}}
+    </div>
+    {{/if}}
 </section>
 {{/if}}
 {{!-- v3.20.0 — sentidos possuídos (fonte única): ligar/desligar ou usar (olfato; Shift = ambiente forte, Dif 30). Sem identidade/quantidade. --}}

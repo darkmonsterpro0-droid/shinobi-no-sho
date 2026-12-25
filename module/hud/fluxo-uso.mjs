@@ -373,7 +373,7 @@ function partesParaVistaHudInterno(aba, { atributo = null, ehMestre = false, div
   if (aba === "padrao" || aba === "movimento") {
     if (divisao === "ataque") return [...base, "ataques", "armasFogo", "samurai", "kugutsu"];
     if (divisao === "poder") {
-      return [...base, "poderes", "bijuu", "jinchuuriki", ...(ehMestre ? ["nevoa"] : [])];
+      return [...base, "poderes", "aptidoes", "bijuu", "jinchuuriki", ...(ehMestre ? ["nevoa"] : [])];
     }
     return [...base, "manobras", "aptidoes", "ferramentas", "kuchiyose",
       "kugutsu", "bijuu", "jinchuuriki", "samurai", "poderes"];

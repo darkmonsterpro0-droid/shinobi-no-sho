@@ -621,6 +621,10 @@ Hooks.once("init", () => {
         const observadores = tokens.filter((t) => t?.actor
           && (t.controlled || t.actor.isOwner));
         if (!observadores.length) return;
+        // P1 lote A: sentidos() do observador 1× por redesenho
+        // (era observadores × alvos, cada um varrendo itens).
+        const observadoresComSentidos = observadores.map((t) => ({
+          token: t, sentidos: t.actor.sentidos?.() ?? [] }));
         const tamanhoGrade = cvs.grid?.size || 100;
         const metrosPorGrade = cvs.grid?.distance || 1;
         const centro = (t) => ({ x: (t.x ?? 0) + (t.w ?? tamanhoGrade) / 2,
@@ -646,12 +650,12 @@ Hooks.once("init", () => {
             sementeTransmissora: flags.sementeTransmissora ?? false
           };
           let barra = null;
-          for (const obs of observadores) {
-            const a = centro(obs), b = centro(alvoToken);
+          for (const obs of observadoresComSentidos) {
+            const a = centro(obs.token), b = centro(alvoToken);
             const distanciaM = Math.hypot(b.x - a.x, b.y - a.y)
               / tamanhoGrade * metrosPorGrade;
             barra = SENSORES_SNS.barraChakraSensor(
-              obs.actor.sentidos?.() ?? [], alvo, distanciaM,
+              obs.sentidos, alvo, distanciaM,
               { mostrarNumero });
             if (barra) break;
           }
@@ -700,9 +704,38 @@ Hooks.once("init", () => {
       }
     }catch{}
   });
-  for (const hook of ["canvasReady", "updateToken", "createToken",
-    "deleteToken", "updateActor", "controlToken", "refreshToken"])
+  for (const hook of ["canvasReady", "createToken",
+    "deleteToken", "controlToken"])
     Hooks.on(hook, () => desenharBarrasChakraSensor());
+  // P1 lote A: guarda barata antes da varredura — refresh de
+  // hover/alvo/barras/nome não move barra de chakra; update sem
+  // posição/visibilidade/chakra/sentidos também não. Sem
+  // flags/changes (compat), redesenha como antes.
+  Hooks.on("refreshToken", (token, flags) => {
+    if (flags && typeof flags === "object" && !flags.refresh
+      && !flags.refreshPosition && !flags.refreshVisibility
+      && !flags.refreshSize && !flags.refreshState
+      && !flags.refreshElevation) return;
+    desenharBarrasChakraSensor();
+  });
+  const changesBarrasChakraToken = (changes) => !changes
+    || typeof changes !== "object"
+    || ["x", "y", "hidden", "elevation", "width", "height", "actorId"]
+      .some((k) => k in changes);
+  Hooks.on("updateToken", (doc, changes) => {
+    if (changesBarrasChakraToken(changes)) desenharBarrasChakraSensor();
+  });
+  const changesBarrasChakraAtor = (changes) => {
+    if (!changes || typeof changes !== "object") return true;
+    if ("flags" in changes) return true;
+    const sys = changes.system;
+    if (!sys || typeof sys !== "object") return false;
+    return ["recursos", "atributos", "pericias", "nivel", "recursosEspeciais"]
+      .some((k) => k in sys);
+  };
+  Hooks.on("updateActor", (ator, changes) => {
+    if (changesBarrasChakraAtor(changes)) desenharBarrasChakraSensor();
+  });
   tentarHook("modos de detecção", () => {
   const DetectionModeBase = foundry.canvas?.perception?.DetectionMode;
   if (DetectionModeBase && CONFIG.Canvas?.detectionModes) {

@@ -3168,6 +3168,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         else if (filtro) passa = abaBotao === filtro || abaBotao === "todas"
           || custos.includes(filtro);
         else passa = false;
+        if (filtro && no.dataset.action === "alternarMetaControle") passa = true;
         if (compacto && !naInfo && this._atributoHud) passa = false;
         if (passa && this._indisponivelOcultoHud(no)) passa = false;
         no.hidden = !passa;
@@ -3364,6 +3365,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
           const algum = [...secao.querySelectorAll("button[data-action]")]
             .some((b) => !b.hidden);
           secao.hidden = !algum;
+        } else if (classe === "hud-meta-secao") {
+          secao.hidden = divisao === "acoes"
+            || !secao.querySelector("button[data-action]:not([hidden])");
         } else if (vista !== divisao) secao.hidden = true;
       }
       return;
@@ -3385,7 +3389,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const classe = String(secao.className ?? "").split(/\s+/)
         .find((c) => c.startsWith("hud-")) ?? "";
       for (const b of secao.querySelectorAll("button[data-action]")) {
-        if (b.hidden || b.dataset.action === "subAbaModos") continue;
+        if (b.hidden || b.dataset.action === "subAbaModos"
+          || b.dataset.action === "alternarMetaControle") continue;
         if (CombatHud.divisaoBotaoHud({ acao: b.dataset.action,
           dataset: b.dataset, secao: classe }) !== divisao) b.hidden = true;
       }
@@ -3968,6 +3973,19 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       context.usosAptidoesCombate.push({ id: detalhe.id, nome: detalhe.nome, snsId: desc.snsId, custoAcao: rotuloAcao[desc.categoriaAcao] });
     }
     context.metaControle = querParte("aptidoes") && typeof actor?.metaControle === "function" ? actor.metaControle() : [];
+    // P1 lote A — aptidão de controle fora da meta (ex.: Trabalho
+    // Duro) existia na ficha e sumia do HUD (passiva=chip, ação=
+    // botão, controle=ninguém). Aparece como informação pelo
+    // descritor (posse = item possuído, sem lista hard-coded);
+    // meta e Senjutsu já têm seção própria, sem duplicar. Sem
+    // botão: o executor da escolha não aplica o bônus hoje
+    // (flag trabalhoDuroAtivo sem leitor) — botão seria clique morto.
+    const idsMetaHud = new Set(context.metaControle.map((m) => m.id));
+    context.aptidoesControle = aptidoes
+      .filter(({ detalhe }) => descritorHud(`sns.aptidao.${detalhe.id}`)?.tipoSuperficie === "controle"
+        && !idsMetaHud.has(detalhe.id) && !/^senjutsuNivel/.test(detalhe.id))
+      .map(({ item, detalhe }) => ({ id: item.id, name: item.name,
+        acao: detalhe.acao ?? "", efeito: detalhe.resumo ?? detalhe.descricao ?? detalhe.efeito ?? "" }));
     // v3.20.0 — sentidos possuídos (fonte única): botão liga/desliga
     // ou usa (olfato), com alcance e estado; sem identidade/quantidade.
     context.sentidos = (querParte("aptidoes") && typeof actor?.sentidos === "function" ? actor.sentidos() : [])
@@ -4645,8 +4663,8 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const lista = [];
     const push = (id, extra = {}) => {
       const m = MODOS.find((x) => x.id === id);
-      if (!m) return;
-      lista.push({ ...m, ...extra, ativo: !!modos[id], estado: modos[id] ?? null });
+      if (!m || lista.some((x) => x.id === id)) return;
+      lista.push({ ...m, ...extra, ativo: extra.ativo ?? !!modos[id], estado: modos[id] ?? null });
     };
     if (tem(["sharinganNv1", "sharingan"], "Sharingan")) push("sharingan");
     if (tem("byakugan", "Byakugan")) push("byakugan");
@@ -4712,6 +4730,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     }
     // Modo Chou (LB p. 154): clã Akimichi ou item "Controle de Caloria".
     if (actor.temControleDeCaloria()) push("modoChou");
+    // v3.77.356 — modo ATIVO nunca some da UI: aptidão removida/
+    // legado deixava o modo ligado sem botão p/ desativar
+    // (Giratório ativo, Deactivate inalcançável). Ativo entra
+    // mesmo sem posse; desativar continua no mesmo toggle.
+    for (const id of Object.keys(modos)) if (modos[id]) push(id);
+    // Idem flag crua: dedupe de combo legado em lerModos descartava
+    // o perdedor, que ressuscitava sem UI p/ desativar.
+    const brutos = actor.flags?.["shinobi-no-sho"]?.modos ?? {};
+    for (const id of Object.keys(brutos)) if (brutos[id]) push(id, { ativo: true });
     return lista;
   }
 
@@ -4874,7 +4901,14 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // v3.77.223 — estoque antes da Mira: veto não consome a Mira.
     const consumoHud = typeof actor._consumoProjeteisAtaque === "function"
       ? actor._consumoProjeteisAtaque("cd", arma?.name ?? "", arma ? (armaTabelaDoItem(arma)?.id ?? "") : "") : null;
-    if (consumoHud && consumoHud.estoque < consumoHud.quantidade) return;
+    if (consumoHud && consumoHud.estoque < consumoHud.quantidade) {
+      // P1 lote A: falta de flechas/virotes avisa (consumo segue
+      // silencioso); motivo único do ator, sem duplicar texto.
+      ui.notifications.warn(typeof actor._motivoSemProjeteis === "function"
+        ? actor._motivoSemProjeteis(consumoHud)
+        : "Projéteis insuficientes — o ataque não acontece e nada foi gasto.");
+      return;
+    }
     const bonusMira = typeof actor._consumirMiraApurada === "function" ? await actor._consumirMiraApurada() : 0;
     // v2.26.0 — passa o nome da arma (Usar Arma −3, crítico da arma,
     // pré-requisitos) e a distância do alvo mirado (penalidade de
