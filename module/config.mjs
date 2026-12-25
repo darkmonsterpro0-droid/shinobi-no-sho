@@ -5532,11 +5532,37 @@ export function planoPosturaTurno(id, estado = null, { nivel = 1, esperaTurnos =
   return restantes > 0 ? { acao: "contar", turnosRestantes: restantes, esperaTurnos: 0 }
     : { acao: "encerrar", turnosRestantes: 0, esperaTurnos: 2 };
 }
-export function modosDefesaConsumiveis(modos, { tipo="", habilidadeId="", categoria="" } = {}) {
+export function modosDefesaConsumiveis(modos, { tipo="", habilidadeId="", categoria="", somente=null } = {}) {
   const tem=(id)=>modoLigado((modos??{})[id]); const cat=String(categoria).trim().toLowerCase(); const ids=[];
   if (tipo==="bloqueio" && habilidadeId==="cc" && cat && cat!=="desarmado") { if(tem("bloquearArma"))ids.push("bloquearArma"); if(tem("contragolpe"))ids.push("contragolpe"); }
   if (tipo==="bloqueio" && habilidadeId==="cd" && tem("apanharObjetos")) ids.push("apanharObjetos");
-  return ids; // posturas (Zui Quan/Falange) duram turnos: nao consomem
+  // P1 lote A: `somente` consome só o modo cujo gatilho fechou
+  // (erro crítico do atacante = Contragolpe; Bloquear Arma fica
+  // armado p/ a próxima defesa real, sem consumir sem aplicar).
+  return Array.isArray(somente) ? ids.filter((id) => somente.includes(id)) : ids; // posturas (Zui Quan/Falange) duram turnos: nao consomem
+}
+/** P1 lote A — consequência dos modos de defesa consumidos, só
+ * quando o número fecha pelo catálogo (MODOS): margem da defesa
+ * (total defesa − total ataque) ≥ 4, falha crítica do atacante e
+ * devolução do Apanhar Objetos com precisão/dano originais. A
+ * execução (Desarmar livre, ataque oportuno, devolução) é escolha
+ * do jogador — a nota anuncia o gatilho com o número, sem rolar
+ * por ele. Crítico do Bloquear Arma/Contragolpe não fecha aqui:
+ * o catálogo não diz de quem é o crítico (não consta). */
+export function notasModosDefesa(consumidos, { margem=null, erroCriticoAtaque=false, precisaoBloqueio=null, danoBaseOriginal=null } = {}) {
+  const ids = Array.isArray(consumidos) ? consumidos : [];
+  const notas = [];
+  const margemOk = typeof margem === "number" && Number.isFinite(margem) && margem >= 4;
+  if (ids.includes("bloquearArma") && margemOk)
+    notas.push(`Bloquear Arma (LB p. 69): margem ${margem} ≥ 4 — Desarmar como ação livre liberado contra o atacante.`);
+  if (ids.includes("contragolpe") && (margemOk || erroCriticoAtaque === true))
+    notas.push(erroCriticoAtaque === true && !margemOk
+      ? "Contragolpe (LB p. 70): falha crítica do atacante — ataque oportuno automático liberado."
+      : `Contragolpe (LB p. 70): margem ${margem} ≥ 4 — ataque oportuno liberado contra o atacante.`);
+  if (ids.includes("apanharObjetos") && typeof margem === "number" && margem > 0
+    && typeof precisaoBloqueio === "number" && typeof danoBaseOriginal === "number")
+    notas.push(`Apanhar Objetos (GAS p. 31): projétil apanhado — devolve como ação livre com precisão ${precisaoBloqueio} e dano base original ${danoBaseOriginal}.`);
+  return notas;
 }
 export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = false, ehManobraEspecial = false, manobraEspecialId = null, investida = false, forca = 0 } = {}) {
   // v3.77.331 — executor não empilha conjunto inválido legado/forjado.

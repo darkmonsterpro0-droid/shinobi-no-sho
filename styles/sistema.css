@@ -7898,9 +7898,9 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-dialogo fieldset{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.6);margin:6px 0;padding:8px}
 .shinobi-dialogo label{letter-spacing:.04em;font-weight:700}
 .shinobi-dialogo input,.shinobi-dialogo select,.shinobi-dialogo textarea{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7);font-variant-numeric:tabular-nums}
-.shinobi-dialogo button,.dialog .dialog-buttons button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.06em;text-transform:uppercase;min-height:32px}
-.shinobi-dialogo button:hover:not(:disabled),.dialog .dialog-buttons button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
-.shinobi-dialogo button[data-action="confirm"],.shinobi-dialogo button.default,.dialog .dialog-buttons button.default{background:#a31f14;color:#fff3d6}
+.shinobi-dialogo button,.dialog:has(.shinobi-dialogo) .dialog-buttons button,.application.dialog:has(.shinobi-dialogo) .form-footer button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.06em;text-transform:uppercase;min-height:32px}
+.shinobi-dialogo button:hover:not(:disabled),.dialog:has(.shinobi-dialogo) .dialog-buttons button:hover:not(:disabled),.application.dialog:has(.shinobi-dialogo) .form-footer button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-dialogo button[data-action="confirm"],.shinobi-dialogo button.default,.dialog:has(.shinobi-dialogo) .dialog-buttons button.default,.application.dialog:has(.shinobi-dialogo) .form-footer button[data-action="ok"]{background:#a31f14;color:#fff3d6}
 .shinobi-dialogo .poder-efeito-vaga,.shinobi-dialogo li{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.75);box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px}
 .shinobi-dialogo button:focus-visible,.shinobi-dialogo input:focus-visible,.shinobi-dialogo select:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
 @media (prefers-reduced-motion:reduce){.shinobi-dialogo button:hover{transform:none}}
@@ -8900,11 +8900,11 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 /* v3.77.281 — campos do card de defesa no Atlas: técnica
    nome/custo e Desaparecer com alvo 32px e foco visível, como o
    ajuste de dano já tinha; rótulo inteiro clicável. */
-.chat-message [data-tecnica-nome],.chat-message [data-tecnica-custo]{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7);min-height:32px;max-width:100%;box-sizing:border-box;font-variant-numeric:tabular-nums}
-.chat-message [data-tecnica-nome]:focus-visible,.chat-message [data-tecnica-custo]:focus-visible,.chat-message [data-desaparecer]:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
-.chat-message label:has(> input[data-desaparecer]){display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
-.chat-message [data-desaparecer]{flex:0 0 auto;width:20px;height:20px}
-@media (forced-colors:active){.chat-message [data-tecnica-nome],.chat-message [data-tecnica-custo]{forced-color-adjust:auto;border:1px solid ButtonText}}
+.chat-message.sns-mensagem-cartao [data-tecnica-defensiva],.chat-message.sns-mensagem-cartao [data-tecnica-nivel]{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7);min-height:32px;max-width:100%;box-sizing:border-box;font-variant-numeric:tabular-nums}
+.chat-message.sns-mensagem-cartao [data-tecnica-defensiva]:focus-visible,.chat-message.sns-mensagem-cartao [data-tecnica-nivel]:focus-visible,.chat-message.sns-mensagem-cartao [data-desaparecer]:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
+.chat-message.sns-mensagem-cartao label:has(> input[data-desaparecer]){display:flex;align-items:center;gap:6px;min-height:32px;cursor:pointer}
+.chat-message.sns-mensagem-cartao [data-desaparecer]{flex:0 0 auto;width:20px;height:20px}
+@media (forced-colors:active){.chat-message.sns-mensagem-cartao [data-tecnica-defensiva],.chat-message.sns-mensagem-cartao [data-tecnica-nivel]{forced-color-adjust:auto;border:1px solid ButtonText}}
 
 /* v3.77.283 — picker: filtros quebram em diálogo estreito em vez
    de estourar (select intrínseco longo, ex. "Livro de Hijutsus
@@ -8972,3 +8972,49 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 
 .shinobi-no-sho.combat-hud .hud-poder-subtitulo{margin:6px 0 3px;font-size:.82em;letter-spacing:.04em;text-transform:uppercase}
 .shinobi-no-sho.combat-hud .hud-poder-tecnicas{border-top:1px solid rgba(122,31,31,.45);padding-top:5px}
+
+/* v3.77.356 — refinos P0: pista de rolagem sempre visível nas
+   cartas (antes transparente até hover: conteúdo abaixo da dobra
+   parecia inexistente, ex. perícias do atributo) e foco da placa
+   fechada legível (halo duplo forte, sem borda branca no hover). */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo{
+  scrollbar-color:rgba(122,31,31,.45) transparent}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo::-webkit-scrollbar-thumb{
+  background:rgba(122,31,31,.45)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:hover::-webkit-scrollbar-thumb,
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:focus-within::-webkit-scrollbar-thumb{
+  background:rgba(122,31,31,.75)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible{
+  outline:none;box-shadow:none;transform:translateY(-3px);color:#7a1a0e;
+  filter:drop-shadow(0 0 3px #111111) drop-shadow(0 0 7px #ffd166)}
+@media (forced-colors:active){
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible{
+    outline:3px solid Highlight;outline-offset:-3px;filter:none}}
+
+/* v3.77.356 lote B — visual/a11y P1/P2 (só CSS): nome sem corte,
+   subtítulo legível, chips que quebram sem cortar palavra (en/
+   estreito), foco de spans focáveis, contraste fino. Carta 238px,
+   gap Atlas 6px, abas Nome +/− e densidade Principal intactos;
+   nome longo quebra em palavras inteiras e o topo cresce (corpo
+   rola), em vez de reticências. Vazamento p/ diálogos/chat do
+   Foundry foi escopado nas regras de origem (v3.77.108/281). */
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-topo{height:auto}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recursos:has(>.hud-topo) .hud-topo{height:auto}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-nome{font-size:15px;letter-spacing:.05em;line-height:1.15;white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:normal;text-wrap:balance}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-subtitulo{font-size:10.5px;letter-spacing:.08em;line-height:1.45;white-space:normal;overflow-wrap:normal;max-width:100%;box-sizing:border-box}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributos .hud-atributo-chip::after{font-size:9px}
+.shinobi-no-sho.sheet.actor .window-content .header-subtitulo{font-size:11px;letter-spacing:.08em;white-space:normal;overflow-wrap:normal}
+.shinobi-no-sho.sheet.actor .window-content .charname input{letter-spacing:.05em}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip{white-space:normal}
+.shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-nome{font-size:calc(10.5px * var(--sns-escala-fonte,1));letter-spacing:.05em;line-height:1.15;white-space:normal;overflow-wrap:normal;min-width:0}
+.shinobi-no-sho.sheet.actor .recurso-nome{flex:0 1 auto;min-width:0;white-space:normal;overflow-wrap:normal}
+.shinobi-no-sho.sheet.actor .window-content .sheet-header-wrap .interruptor-opcao{white-space:normal;overflow-wrap:normal;text-align:center;line-height:1.1}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social .ficha-estado{white-space:normal;overflow-wrap:normal;line-height:1.15}
+.shinobi-no-sho.sheet.item .window-content .aptidao-chip,.shinobi-no-sho.sheet.item .window-content .poder-chip{max-width:100%;box-sizing:border-box}
+.shinobi-no-sho [tabindex="0"]:focus-visible{outline:3px solid #a31f14;outline-offset:2px}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-verbo{opacity:1;color:#6b4a2f}
+.shinobi-no-sho input::placeholder{color:rgba(36,17,9,.75)}
+@media (forced-colors:active){
+  .shinobi-no-sho [tabindex="0"]:focus-visible{outline:3px solid Highlight;outline-offset:2px}}
+@container (max-width:480px){
+  .shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip-nome{font-size:calc(9.5px * var(--sns-escala-fonte,1));letter-spacing:0}}
