@@ -2422,10 +2422,13 @@ export function penalidadesCondicaoAtaqueTeste(statuses, escopo, opts = {}) {
     const nivel = inteiroEntre(lerSeguro(opts, "nivelDebilitado"), 1, 3, 1); // onda 238
     penalizar(-nivel, `debilitado: −${nivel} de precisão em todos os testes (LB p. 276)`);
   }
-  if (tem("amedrontado") && !tem("aterrorizado"))
+  // v3.77.357 lote C: Aterrorizado é "como Amedrontado, mas fica
+  // atordoado" (LB p. 276) — excluir a penalidade quando
+  // aterrorizado deixava a condição mais grave MELHOR que a leve.
+  if (tem("amedrontado") || tem("aterrorizado"))
     penalizar(-1, ataque
-      ? "amedrontado: debilitado (−1) e não pode atacar (LB p. 276)"
-      : "amedrontado: debilitado, −1 de precisão (LB p. 276)");
+      ? `${tem("aterrorizado") ? "aterrorizado (como amedrontado)" : "amedrontado"}: debilitado (−1) e não pode atacar (LB p. 276)`
+      : `${tem("aterrorizado") ? "aterrorizado (como amedrontado)" : "amedrontado"}: debilitado, −1 de precisão (LB p. 276)`);
   return itens;
 }
 
@@ -3832,7 +3835,7 @@ export function danoBaseEfeitoComum(efeitoId, nivelBruto, espiritoBruto = 0) {
  * salvo indicado). Retorna null quando o custo é "variavel" (o texto
  * descreve — ver descricao do efeito).
  */
-export function custoChakraEfeito(efeito, nivelBruto) {
+export function custoChakraEfeito(efeito, nivelBruto, ctx = {}) {
   const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
   // Orbe Nv 7+ (GAS p. 48-49, prevalece): metade do chakra.
   if (efeito?.id === "orbe" && nivel >= 7) return Math.ceil(nivel / 2);
@@ -3842,7 +3845,37 @@ export function custoChakraEfeito(efeito, nivelBruto) {
   if (typeof c === "number") return c;
   if (c === "2+nivel") return 2 + nivel;
   if (c === "3xnivel") return 3 * nivel;
-  return null; // "variavel": custo descrito no texto do efeito
+  // v3.77.357 lote C: os 8 "variavel" têm custo fechado na própria
+  // descrição (descrição primeiro) — sem contexto da escolha que
+  // o livro cobra (subação/quantidade), null honesto, nunca 0.
+  const o = ctx && typeof ctx === "object" ? ctx : {};
+  const qtd = (v, padrao = null) => Number.isFinite(Number(v))
+    && v !== null && v !== undefined && v !== ""
+    ? Math.max(0, Math.floor(Number(v))) : padrao;
+  switch (efeito.id) {
+    case "inflamavel": // 3 + 1/combustão (LB p. 107)
+      return 3 + qtd(o.combustoes, 0);
+    case "armaEletrica": // subações 3/1/4 (LB p. 109–110)
+      return { energizar: 3, criarProjeteis: 1, criarLamina: 4 }[o.subId]
+        ?? null;
+    case "seloArmazenamento": // 1/compartimento (LB p. 114–115)
+    case "seloArmazenamentoMaior": // como o Selo (LB p. 115)
+      return qtd(o.compartimentos, 1);
+    case "bakudan": // 1/tarja criação; ½ nível poder ativação (↑)
+      return o.subId === "ativacao"
+        ? Math.ceil(qtd(o.comprado, nivel) / 2)
+        : o.subId === "criacao" ? qtd(o.tarjas, 1) : null;
+    case "ninjutsuNoWana": // 4 + chakra do ninjutsu (LB p. 117)
+      return qtd(o.chakraNinjutsu) === null
+        ? null : 4 + qtd(o.chakraNinjutsu);
+    case "chakraNoSouin": // chakra cai p/ 1, mín. 15 antes (LB p. 117–118)
+      return qtd(o.chakraAtual) === null || qtd(o.chakraAtual) < 15
+        ? null : qtd(o.chakraAtual) - 1;
+    case "inyuShoumetsu": // 1 por 2 de Vitalidade curada (↑, LB p. 121)
+      return qtd(o.vitalidadeCurada) === null
+        ? null : Math.ceil(qtd(o.vitalidadeCurada) / 2);
+    default: return null;
+  }
 }
 
 /**
@@ -3855,7 +3888,7 @@ export function custoChakraEfeito(efeito, nivelBruto) {
  * catálogo, execução e selos. Puro/testável; bônus da ficha
  * (Capacidade, elemento, aptidões) entram na rolagem, não aqui.
  */
-export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10, espirito = 0, inteligencia = 0, poderDonoId = "", capacidade = false, canhaoSemCusto = false, bonusElementoNatural: bonusNatural = 0 } = {}) {
+export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10, espirito = 0, inteligencia = 0, poderDonoId = "", capacidade = false, canhaoSemCusto = false, bonusElementoNatural: bonusNatural = 0, ilusaoProfunda = false, ...ctxCusto } = {}) {
   if (!efeito) return null;
   const minimo = efeito.nivel ?? 1;
   const teto = Math.max(minimo, Math.min(10, comprado || 10));
@@ -3864,7 +3897,8 @@ export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10,
   // o poder no Nv 2+; soma os bônus e depois divide pela metade
   // (bônus de dano também são divididos), sem acumular benefícios.
   const semCusto = efeito.id === "canhao" && !!canhaoSemCusto && teto >= 2;
-  const chakra = semCusto ? 0 : custoChakraEfeito(efeito, nivel);
+  const chakra = semCusto ? 0
+    : custoChakraEfeito(efeito, nivel, { ...ctxCusto, comprado: teto });
   let danoBase = null;
   // Chakra no Mesu (LB p. 120–121): dano letal 2×nível mesmo com
   // dano "nenhum" no catálogo — preview = executor.
@@ -3883,7 +3917,8 @@ export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10,
     if (danoBase > 0) danoBase += Math.max(0, Math.floor(finitoOu(bonusNatural)));
   }
   if (semCusto && danoBase !== null) danoBase = Math.floor(danoBase / 2);
-  const dif = poderId === "magen" ? difResistenciaMagen(nivel, inteligencia)
+  const dif = poderId === "magen"
+    ? difResistenciaMagen(nivel, inteligencia, { ilusaoProfunda })
     : efeito.resistencia ? difResistenciaEfeito(efeito, nivel, espirito) : null;
   return { nivelUsado: nivel, minimo, comprado: teto, chakra, canhaoSemCusto: semCusto,
     danoFixo: danoFixoEfeitoComum(efeito.id, nivel),
@@ -3972,6 +4007,12 @@ export function formulaCustoEfeitoRestrito(efeito) {
   if (!efeito || typeof efeito !== "object") return null;
   if (Object.hasOwn(CUSTO_FORMULA_EFEITO_RESTRITO, efeito.id))
     return CUSTO_FORMULA_EFEITO_RESTRITO[efeito.id];
+  // v3.77.357 lote C: efeito comum permitido ao restrito chega com
+  // custoChakra string do catálogo comum ("3xnivel" do Desastre,
+  // GAS p. 55) — é a fórmula da descrição, não "nivelUsado" (9≠27).
+  if (typeof efeito.custoChakra === "string"
+    && /^\d{1,2}[+x]nivel(Poder)?$/.test(efeito.custoChakra))
+    return efeito.custoChakra;
   if (typeof efeito.custoChakra === "number"
     || typeof efeito.custoVitalidade === "number"
     || (Array.isArray(efeito.custosPk) && efeito.custosPk.length)
@@ -4029,7 +4070,7 @@ export function planoRelampagoNegro({ ativo = false, poderId = "", elemento = ""
     && !(efeitoId === "laminaDeRaios" && nivelUsado >= 9);
   return { aplica, custoExtra: aplica ? 2 : 0, margemDelta: aplica ? -2 : 0 };
 }
-export function resolverCustoFormulaRestrito(formula, { nivelUsado = 1, comprado = null, ocultismo = null } = {}) {
+export function resolverCustoFormulaRestrito(formula, { nivelUsado = 1, comprado = null, ocultismo = null, ...ctx } = {}) {
   const usado = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelUsado)) || 0));
   const poder = comprado == null ? usado
     : Math.max(0, Math.min(10, Math.floor(finitoOu(comprado)) || 0));
@@ -4041,6 +4082,33 @@ export function resolverCustoFormulaRestrito(formula, { nivelUsado = 1, comprado
     return ocultismo == null ? null : Math.ceil(Math.max(0, finitoOu(ocultismo)) / 2);
   if (f === "metadeNivelPoder") return Math.ceil(poder / 2);
   if (f === "metadeNivelUsado") return Math.ceil(usado / 2); // LB p. 26
+  // v3.77.357 lote C: custo da descrição que depende da escolha
+  // (quantidade/tamanho/custo defendido) — sem o dado, null.
+  const qtdCtx = (v) => Number.isFinite(Number(v))
+    && v !== null && v !== undefined && v !== ""
+    ? Math.max(0, Math.floor(Number(v))) : null;
+  if (f === "3+combustoes") return 3 + (qtdCtx(ctx.combustoes) ?? 0);
+  if (f === "1xcompartimentos") return qtdCtx(ctx.compartimentos) ?? 1;
+  if (f === "1xtarjas") return qtdCtx(ctx.tarjas) ?? 1;
+  if (f === "4+chakraNinjutsu")
+    return qtdCtx(ctx.chakraNinjutsu) === null
+      ? null : 4 + qtdCtx(ctx.chakraNinjutsu);
+  if (f === "chakraAtualMenos1")
+    return qtdCtx(ctx.chakraAtual) === null || qtdCtx(ctx.chakraAtual) < 15
+      ? null : qtdCtx(ctx.chakraAtual) - 1;
+  if (f === "metadeVitalidadeCurada")
+    return qtdCtx(ctx.vitalidadeCurada) === null
+      ? null : Math.ceil(qtdCtx(ctx.vitalidadeCurada) / 2);
+  if (f === "custoTecnicaDefendida") return qtdCtx(ctx.custoTecnicaDefendida);
+  if (f === "custoTamanhoAlvo") {
+    const tam = typeof ctx.tamanhoAlvo === "string"
+      ? ctx.tamanhoAlvo.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+        .toLowerCase() : "";
+    return Object.hasOwn(CUSTO_ATRAIR_BANSHO, tam)
+      ? CUSTO_ATRAIR_BANSHO[tam] : null;
+  }
+  if (f === "kamuiTeletransporte")
+    return ctx.arrastarAlvo === true ? 2 : 1;
   const m = /^(\d{1,2})([+x])nivel(Poder)?$/.exec(f);
   if (m) { const base = m[3] ? poder : usado;
     return m[2] === "+" ? Number(m[1]) + base : Number(m[1]) * base; }
@@ -4238,9 +4306,13 @@ export function difResistenciaEfeito(efeito, nivelBruto, espirito = 0) {
  * Dif de resistência de Magen (LB p. 233): 9 + nível do poder +
  * Inteligência ÷ 2 (capanga +3 — o mestre soma).
  */
-export function difResistenciaMagen(nivelBruto, inteligencia = 0) {
+export function difResistenciaMagen(nivelBruto, inteligencia = 0,
+  { ilusaoProfunda = false } = {}) {
   const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
-  return 9 + nivel + Math.ceil(Math.max(0, finitoOu(inteligencia)) / 2);
+  // Ilusão Profunda (LB p. 74): +1 na Dif de resistência da ilusão
+  // (o +2 é só no Kai — planoKaiGenjutsu soma o outro +1).
+  return 9 + nivel + Math.ceil(Math.max(0, finitoOu(inteligencia)) / 2)
+    + (ilusaoProfunda === true ? 1 : 0);
 }
 
 /** Ilusão Fluida [meta] (LB p. 238): Dif usa Int do ALVO, só se

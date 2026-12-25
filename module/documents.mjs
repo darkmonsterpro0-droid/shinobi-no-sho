@@ -160,7 +160,7 @@ import { PRESETS_CRIACAO_ITEM, presetCriacaoItem } from "./item-subtipo.mjs";
 import { legadoUnicoItem, legadoUnicoAtor, registrarLegadoPendente, legadoPendenteDe, limparLegadoPendente } from "./data/enums.mjs";
 // v3.3.0 frente C — puros de motor/segurança (claim, delta, hijutsu).
 import { reivindicarTransacao, desfazerDanoPorDelta, validarTiposHijutsu, novoPayloadChat, registrarEventoChat, conferirAutorCard, conferirProvenienciaCard, TIPOS_CARD_ACIONAVEL, mesmoAtorIdentidade, chaveAtorIdentidade, serializarPorChave } from "./registro.mjs";
-import { descritorPorSnsId, descritorPorActionId, acoesDisponiveis as acoesDisponiveisPura, propostaUso, transicaoChat, payloadChatV1, META_CONTROLE, metaControlePorId, resolverMetaTecnica, gateNinjaMedico, validarEnvenenarArma, podeRerolarPericiaInata, gatilhoDuroDeMatar, gatilhoReplica, CANHAO_RESTRITO, canhaoRestritoPorId, resolverCanhaoRestrito, vinculoGenjutsu, difNotarGenjutsu, modoMensagemInformativa, apresentacaoPdM, planoKaiGenjutsu, planoKawarimi, quebraGenjutsuPorDano, ryosTotal, planoCompra, recompensaMissao, planoEstabilizar, estadoMorrendo, danoDeQueda, planoPilulasSoldado, planoMedicina, simularDados, planoDokujutsu, planoLote4H1H2, planoPassivasH1H2, planoJuuinka, JUUINKA_BONUS, planoDanoKami, planoSenjutsuRestrito, planoEfeitoNinpouNovo, planoCriacaoLivre, planoCuraArriscada, planoDispositivoKugutsu, planoTecnicasEspecie, planoSufocamento, resultadoConfuso, valorVendaTotal, precoArmaAjustado, recuperacaoDescanso, planoClone, estadoKyoudo, planoOukashou, planoTecnicaAptidao, transicaoTecnicaTesouroH2, descritorAreaEfeito, shapeRegiaoArea, linhasPlanoEfeito, planoIzanagi, planoIzanami, planoUsoVeneno, estadoVenenoInicial, transicaoVeneno, planoReconhecerVeneno, planoAntidotoVeneno, resolverMisturaVenenos, planoKongounyoi, planoSenjutsuNivel, planoApanharObjeto, planoArmaEspecialH1, transicaoArmaEspecialH1, planoArmaEspecialH2, planoJinchuurikiH1, contadorJinchuurikiNaAtivacao, custoPontosSaudeKujaku, planoDescansoTendo, planoKagutsuchi, planoKamui, planoHibonBonus, planoShunjutsu, planoPoderFluidoSuika, planoArmaOsso, planoBonusSenninka, BONUS_SENNINKA, planoCapanga, planoConcentracaoPoder, estadoConcentracaoInicial, transicaoConcentracao, planoLutarAsCegasNv2, transicaoEfeitoNinpouNovo, estadoEfeitoNinpouNovo, planoArmadilhaMecanico, estadoRyouseiInicial, transicaoRyousei, planoControleRestrito, planoGunFu, validarTecnicaAcelerada, planoAcalmarMedo, planoRoubarCompartimento, planoColisaoArremessar, criticoEspecialManobra, validarSubstituicaoUsarArma } from "./automacao.mjs";
+import { descritorPorSnsId, descritorPorActionId, acoesDisponiveis as acoesDisponiveisPura, propostaUso, transicaoChat, payloadChatV1, META_CONTROLE, metaControlePorId, resolverMetaTecnica, gateNinjaMedico, validarEnvenenarArma, podeRerolarPericiaInata, gatilhoDuroDeMatar, gatilhoReplica, CANHAO_RESTRITO, canhaoRestritoPorId, resolverCanhaoRestrito, vinculoGenjutsu, difNotarGenjutsu, modoMensagemInformativa, apresentacaoPdM, planoKaiGenjutsu, planoKawarimi, quebraGenjutsuPorDano, ryosTotal, planoCompra, recompensaMissao, planoEstabilizar, estadoMorrendo, danoDeQueda, planoPilulasSoldado, planoMedicina, simularDados, planoDokujutsu, planoLote4H1H2, planoPassivasH1H2, planoJuuinka, JUUINKA_BONUS, planoDanoKami, planoSenjutsuRestrito, planoEfeitoNinpouNovo, planoCriacaoLivre, planoCuraArriscada, planoDispositivoKugutsu, planoTecnicasEspecie, planoSufocamento, resultadoConfuso, valorVendaTotal, precoArmaAjustado, recuperacaoDescanso, planoClone, estadoKyoudo, planoOukashou, planoTecnicaAptidao, transicaoTecnicaTesouroH2, planoTecnicaTesouroH2, descritorAreaEfeito, shapeRegiaoArea, linhasPlanoEfeito, planoIzanagi, planoIzanami, planoUsoVeneno, estadoVenenoInicial, transicaoVeneno, planoReconhecerVeneno, planoAntidotoVeneno, resolverMisturaVenenos, planoKongounyoi, planoSenjutsuNivel, planoApanharObjeto, planoArmaEspecialH1, transicaoArmaEspecialH1, planoArmaEspecialH2, planoJinchuurikiH1, contadorJinchuurikiNaAtivacao, custoPontosSaudeKujaku, planoDescansoTendo, planoKagutsuchi, planoKamui, planoHibonBonus, planoShunjutsu, planoPoderFluidoSuika, planoArmaOsso, planoBonusSenninka, BONUS_SENNINKA, planoCapanga, planoConcentracaoPoder, estadoConcentracaoInicial, transicaoConcentracao, planoLutarAsCegasNv2, transicaoEfeitoNinpouNovo, estadoEfeitoNinpouNovo, planoArmadilhaMecanico, estadoRyouseiInicial, transicaoRyousei, planoControleRestrito, planoGunFu, validarTecnicaAcelerada, planoAcalmarMedo, planoRoubarCompartimento, planoColisaoArremessar, criticoEspecialManobra, validarSubstituicaoUsarArma } from "./automacao.mjs";
 // v3.20.0 — Onda 11: fonte única de sentidos (puro, sensores.mjs).
 import { sentidosDoAtor, sentidoPorSnsId, difOlfato, MODOS_DETECCAO_SNS } from "./sensores.mjs";
 
@@ -1419,7 +1419,7 @@ export class ShinobiActor extends Actor {
       const clone = { ...preparo, base: bases[i],
         precisao: preparo.precisao - (socoGanchoMultiplo && i + 1 !== golpeGancho ? 1 : 0)
         + (consumidosMultiplo.includes("ataquePoderoso") && i + 1 !== golpePoderoso ? 1 : 0), esquivaModo: i === 0 && preparo.esquivaModo, bunbunBaika: i === 0 && preparo.bunbunBaika, modosConsumidos: [...new Set([...(preparo.modosConsumidos ?? []), "ataqueMultiplo"])], consumoProjeteis: preparo.consumoProjeteis ? { ...preparo.consumoProjeteis, consumido: false } : null, notaFinal: [preparo.notaFinal, `Ataque Múltiplo (LB p. 68–69): golpe ${i + 1}/${golpes}, dano base ${preparo.base} dividido ${bases.join("+")}.${notaGolpes ? ` Aptidões: ${notaGolpes}.` : ""}`].filter(Boolean).join(" ") };
-      resultados.push(await fn({ ...opts, danoBase: bases[i], preparo: clone, preparoFixo: clone, _golpeMultiplo: { golpe: i + 1, golpes }, label: `${textoAtaque(opts.label).trim() || preparo.nomeHab} — golpe ${i + 1}/${golpes}` }));
+      resultados.push(await fn({ ...opts, danoFixo: i === 0 ? opts.danoFixo : 0, danoBase: bases[i], preparo: clone, preparoFixo: clone, _golpeMultiplo: { golpe: i + 1, golpes }, label: `${textoAtaque(opts.label).trim() || preparo.nomeHab} — golpe ${i + 1}/${golpes}` }));
     }
     return { multiplo: true, golpes, bases, resultados, danoFinal: resultados.reduce((t, r) => t + Math.min(9999, Math.max(0, inteiroCombate(r?.danoFinal) ?? 0)), 0) };
   }
@@ -1975,6 +1975,9 @@ export class ShinobiActor extends Actor {
     res = res && typeof res === "object" ? res : {};
     opts = opts && typeof opts === "object" ? opts : {};
     const habilidadeId = habilidadeAtaqueSegura(preparo.habilidadeId);
+    // v3.77.357 (P0): idArma era indefinido aqui (ReferenceError no
+    // dano) — deriva de opts/preparo, saneado como no preparo.
+    const idArma = textoAtaque(opts.armaId ?? preparo.armaId, 40).trim();
     // Onda 194: "false" forjado não é desarmado/manobra (Golpe
     // Atemi/Juuken liam truthy) e motivo/poder só string.
     const ehDesarmado = preparo.ehDesarmado === true;
@@ -5692,7 +5695,11 @@ export class ShinobiActor extends Actor {
    * informativo posta direto, sem update extra. */
   static async _criarMensagemChat(dados = {}) {
     const flags = dados?.flags?.["shinobi-no-sho"];
-    if (!flags || !TIPOS_CARD_ACIONAVEL.has(flags.tipo))
+    // v3.77.357: tipo fora da lista com carga acionável (custoPago/
+    // propostaDano/transação) também registra proveniência — senão
+    // trocar o tipo desligava o anti-forja do Desfazer.
+    if (!flags || (!TIPOS_CARD_ACIONAVEL.has(flags.tipo)
+      && !flags.custoPago && !flags.propostaDano && !flags.transacao))
       return ChatMessage.create(dados);
     const refs = [
       [flags.atorUuid, flags.atorId], [flags.atacanteUuid, flags.atacanteId],
@@ -5750,9 +5757,9 @@ export class ShinobiActor extends Actor {
       let o = msg; for (const x of k.split(".")) o = o?.[x];
       return JSON.stringify(o ?? null) === JSON.stringify(v ?? null);
     });
-    await ShinobiActor._atualizarMensagem(msg, patch);
+    await msg.update(patch);
     if (conferir()) return msg;
-    await ShinobiActor._atualizarMensagem(msg, patch);
+    await msg.update(patch);
     if (!conferir()) throw new Error("msg.update não aplicou.");
     return msg;
   }
@@ -7223,7 +7230,13 @@ export class ShinobiActor extends Actor {
         { jinchuurikiTurnos: turnosAntes + 1 }, { mesclar: true }))
         throw new Error("Contador Jinchuuriki não foi gravado.");
       if (plano.danoVitalidadeTurno > 0) {
-        await this.pagarVitalidade(plano.danoVitalidadeTurno);
+        // v3.77.357 (P0): retorno ignorado = dano de graça; falhou
+        // pagar, desfaz o contador e a etapa falha (retry refaz).
+        if (!(await this.pagarVitalidade(plano.danoVitalidadeTurno))) {
+          await gravarEstadoCombate(this,
+            { jinchuurikiTurnos: turnosAntes }, { mesclar: true }).catch(() => {});
+          throw new Error("Dano de Vitalidade do Jinchuuriki não foi pago.");
+        }
         ui.notifications?.info(
           `Jinchuuriki (${modo}): ${plano.danoVitalidadeTurno} de dano em Vitalidade neste turno (turno ${turnosAntes + 1}, duração segura ${plano.duracaoSegura}${plano.aposDuracaoSegura ? " — após a segura, dano dobrado" : ""}; H1 p. 23).`);
       }
@@ -7847,7 +7860,8 @@ export class ShinobiActor extends Actor {
       ? flagRodada === rodada
       : flagRodada?.rodada === rodada
         && flagRodada?.combatId === (globalThis.game?.combat?.id ?? null);
-    if (regra.umaVezRodada && !trespassarIlimitado && rodada !== null && jaUsouRodada) {
+    if (regra.umaVezRodada && !trespassarIlimitado
+      && (rodada !== null ? jaUsouRodada : !!flagRodada)) {
       ui.notifications.warn(`${regra.nome}: já usado nesta rodada (1×/rodada).`); return null;
     }
     // Onda 95: flag 1x + Caído + card pousam ou desfazem juntos.
@@ -7857,7 +7871,7 @@ export class ShinobiActor extends Actor {
     const transacaoId = novaTransacao("aptidao-combate");
     try {
       if (regra.umaVezCena) await this._setFlagAptidao(regra.umaVezCena, true);
-      if (regra.umaVezRodada && !trespassarIlimitado && rodada !== null)
+      if (regra.umaVezRodada && !trespassarIlimitado)
         await this._setFlagAptidao(regra.umaVezRodada,
           { combatId: globalThis.game?.combat?.id ?? null, rodada });
       if (caidoAntes) await this._desmarcarCondicao("caido");
@@ -7884,15 +7898,6 @@ export class ShinobiActor extends Actor {
       const arma = par[0] ?? this.armaCorpoACorpoEquipada();
       const danoArma = this.danoArmaPar() ?? (arma?.system?.danoArma ?? this.danoArmaDesarmado());
       const defensor = defensorOpt && typeof defensorOpt.validarDefesa === "function" ? defensorOpt : this._defensorFluxoMirado();
-    // v3.77.332 — Agarrar Agressivo é escolha (GAS p. 31).
-    let agarrarAgressivoEscolha = false;
-    if (id === "agarrar" && !libertarAgarreParId && this.temAptidao("agarrarAgressivo")) {
-      try { agarrarAgressivoEscolha = await foundry.applications.api.DialogV2.confirm({
-        window: { title: "Agarrar Agressivo" },
-        content: `<div class="shinobi-dialogo"><p>Causar dano igual ao ataque? A vítima testa Vigor (Dif ${2 + this.habilidadeEfetiva("cc")}) para não ficar agarrada; o dano entra de qualquer jeito e não há ataques adicionais nesta rodada.</p></div>`,
-        yes: { label: "Causar dano" }, no: { label: "Só agarrar" } }); }
-      catch { agarrarAgressivoEscolha = false; }
-    }
       const dados = { difAlvo: this._difAlvoMirado("cc"), danoBase: this.danoBaseCorporal(danoArma),
         label: `Trespassar (${par.length ? par.map((a) => a.name).join(" + ") : (arma?.name ?? "desarmado")})`,
         categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", armaNome: arma?.name ?? "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "",
@@ -10315,12 +10320,19 @@ export class ShinobiActor extends Actor {
       await gravarEstadoCombate(this, { kawarimiUsado: false }, { mesclar: true });
       return { ok: false, motivo: "Sem chakra." };
     }
-    await ShinobiActor._criarMensagemChat({
-      speaker: ChatMessage.getSpeaker({ actor: this }),
-      flavor: perfeito ? "Kawarimi Perfeito (GAS p. 38 — vale contra área)" : "Kawarimi no Jutsu",
-      content: "<p>Substituição de corpo — o ataque é evitado completamente, sem teste. O usuário se move até o máximo do deslocamento, sem gerar ataque oportuno.</p>",
-      messageMode: "public"
-    });
+    try {
+      await ShinobiActor._criarMensagemChat({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: perfeito ? "Kawarimi Perfeito (GAS p. 38 — vale contra área)" : "Kawarimi no Jutsu",
+        content: "<p>Substituição de corpo — o ataque é evitado completamente, sem teste. O usuário se move até o máximo do deslocamento, sem gerar ataque oportuno.</p>",
+        messageMode: "public"
+      });
+    } catch (erro) {
+      // v3.77.357: card falhou — devolve chakra e a marca 1×/cena.
+      await this._devolverRecursoDelta({ chakra: plano.custoChakra }).catch(() => {});
+      await gravarEstadoCombate(this, { kawarimiUsado: false }, { mesclar: true }).catch(() => {});
+      throw erro;
+    }
     return { ok: true };
   }
 
@@ -10411,6 +10423,13 @@ export class ShinobiActor extends Actor {
       && typeof itemOuDados?.update === "function")
       return { ok: false, motivo: "Item pertence a outro ator." };
     const servico = !item && itemOuDados?.servico === true;
+    // v3.77.357: hijutsu/clã/aptidão/poder não se compra com ryos
+    // (custa PP/criação) — compra é equipamento ou serviço.
+    const tipoCompra = item?.type ?? itemOuDados?.type ?? "equipamento";
+    if (!servico && tipoCompra !== "equipamento") {
+      ui.notifications?.warn("Compra: só equipamento/serviço se paga com ryos — hijutsu, clã e aptidão custam PP na criação/evolução.");
+      return { ok: false, motivo: "Tipo não comprável com ryos." };
+    }
     const precoUnit = this.precoEconomiaItem(item ?? itemOuDados,
       item?.system?.preco ?? itemOuDados?.system?.preco
       ?? itemOuDados?.preco);
@@ -15008,6 +15027,20 @@ export class ShinobiActor extends Actor {
       ui.notifications?.warn(`Cura: ${escaparHtmlChat(paciente.name)} é de outro jogador — peça ao dono ou ao mestre para aplicar; nada foi curado.`);
       return null;
     }
+    // v3.77.357: cura não revive morto (LB p. 259) nem Arriscada
+    // em morrendo — lança p/ o catch do usar() devolver o custo.
+    const estadoPaciente = estadoMorrendo(
+      paciente.system?.recursos?.vitalidade?.value ?? 0,
+      { imortal: paciente.temTalentoId?.("imortalidade")
+        || paciente.temAptidao?.("imortalidade") })?.id ?? null;
+    if (estadoPaciente === "morto") {
+      ui.notifications?.warn(`Cura: ${escaparHtmlChat(paciente.name)} está morto — Iryou Ninjutsu não revive (LB p. 259, 120).`);
+      throw new Error("Cura em personagem morto recusada.");
+    }
+    if (curaArriscada === true && estadoPaciente === "morrendo") {
+      ui.notifications?.warn("Cura Arriscada não pode ser usada em personagem morrendo (GAS p. 39) — estabilize/cure normal primeiro.");
+      throw new Error("Cura Arriscada em morrendo recusada.");
+    }
     const taxa = Math.max(0, curaIryou(nivelCura, medicina, { perito, periciaInata: inata, emSiMesmo: emSi }) || 0);
     // v3.77.325 — Cura Arriscada (GAS p. 39): handler no Shousen;
     // soma dos 2 dados multiplica a taxa (2-3 = dano igual a taxa).
@@ -15065,6 +15098,11 @@ export class ShinobiActor extends Actor {
   async _rollInyuShoumetsuInterno(danoRecebido = null) {
     const gateUso = ShinobiActor._motivoGateUso(this);
     if (gateUso) { ui.notifications?.warn(gateUso); return null; }
+    if (estadoMorrendo(this.system?.recursos?.vitalidade?.value ?? 0,
+      { imortal: this.temTalentoId("imortalidade") || this.temAptidao("imortalidade") })?.id === "morto") {
+      ui.notifications?.warn("In'yu Shoumetsu: personagem morto não se cura (LB p. 259, 121).");
+      return null;
+    }
     const danoInformado = faixaGravada(danoRecebido, 0, 999);
     const dano = danoInformado > 0 ? danoInformado
       : faixaGravada(this.system.recursos?.ultimoDanoRecebido, 0, 999);
@@ -16285,6 +16323,12 @@ export class ShinobiActor extends Actor {
   async rollDisparo(item, { distancia = null, miraVital = false } = {}) {
     const detalhe = this.detalheArmaFogo(item);
     if (!detalhe) return null;
+    // v3.77.357: qtd 0 / destruída não dispara (GAS p. 56–57).
+    if (faixaGravada(item.system?.quantidade, 0, 9999) <= 0
+      || item.getFlag?.("shinobi-no-sho", "destruida") === true) {
+      ui.notifications.warn(`${escaparHtmlChat(item.name)}: sem unidades ou destruída — não dispara (GAS p. 56–57).`);
+      return null;
+    }
     if (!ligadoGravado(item.system?.carregada)) {
       ui.notifications.warn(`${escaparHtmlChat(item.name)} está descarregada — recarregue antes de disparar (GAS p. 56).`);
       return null;
@@ -16345,6 +16389,8 @@ export class ShinobiActor extends Actor {
   async aplicarFalhaPolvora(item) {
     if (!item || !this.detalheArmaFogo(item)) return null;
     if (falhaPolvoraDestroi(item.system?.danificada)) {
+      await item.setFlag?.("shinobi-no-sho", "destruida", true).catch(() => {});
+      await item.update({ "system.carregada": false }).catch(() => {});
       await ShinobiActor._criarMensagemChat({
         speaker: ChatMessage.getSpeaker({ actor: this }),
         flavor: `Falha de Pólvora — ${item.name}`,
@@ -16384,6 +16430,8 @@ export class ShinobiActor extends Actor {
     }
     const res = await this.rollTeste(this.periciaEfetiva("mecanismos"), `Reparo — ${item.name} (Mecanismo)`, detalhe.manuseio);
     if (res.erroCritico) {
+      await item.setFlag?.("shinobi-no-sho", "destruida", true).catch(() => {});
+      await item.update({ "system.carregada": false }).catch(() => {});
       await ShinobiActor._criarMensagemChat({
         speaker: ChatMessage.getSpeaker({ actor: this }),
         flavor: `Reparo — ${item.name}`,
@@ -16614,13 +16662,15 @@ export class ShinobiActor extends Actor {
 
   /** Consome `quantidade` unidades de um item de ferramenta (GAS p. 59–60). Retorna false sem gastar nada se não houver o suficiente. */
   async _consumirFerramenta(item, quantidade = 1) {
-    const atual = item.system?.quantidade ?? 0;
-    if (atual < quantidade) {
-      ui.notifications.warn(`${escaparHtmlChat(item.name)}: só ${atual === 1 ? "resta" : "restam"} ${atual} ${atual === 1 ? "unidade" : "unidades"} — o uso precisa de ${quantidade}; reduza a quantidade ou reponha o item.`);
+    // v3.77.357: quantidade negativa cunhava estoque; saneia e relê.
+    const qtd = Math.min(999, Math.max(1, inteiroGravado(quantidade) ?? 1));
+    const atual = Math.max(0, inteiroGravado(item.system?.quantidade) ?? 0);
+    if (atual < qtd) {
+      ui.notifications.warn(`${escaparHtmlChat(item.name)}: só ${atual === 1 ? "resta" : "restam"} ${atual} ${atual === 1 ? "unidade" : "unidades"} — o uso precisa de ${qtd}; reduza a quantidade ou reponha o item.`);
       return false;
     }
-    await item.update({ "system.quantidade": atual - quantidade });
-    return true;
+    await item.update({ "system.quantidade": atual - qtd });
+    return (inteiroGravado(item.system?.quantidade) ?? -1) === atual - qtd;
   }
 
   /**
@@ -17378,6 +17428,12 @@ export class ShinobiActor extends Actor {
    * guardando estado; mistura resolve maior categoria. Sem fabricação. */
   async usarVeneno(venenoId, opts = {}) {
     opts = ShinobiActor._optsUso(opts);
+    // v3.77.357: sem alvo mirado/explícito não envenena a si mesmo
+    // por padrão (clique sem mirar resetava o estado em si).
+    if (!opts.alvo && !this._alvoMirado()) {
+      ui.notifications?.warn("Veneno: mire o alvo (T) antes de usar — sem alvo, nada foi aplicado.");
+      return { ok: false, motivo: "Sem alvo mirado." };
+    }
     const alvo = opts.alvo ?? this._alvoMirado() ?? this;
     const plano = planoUsoVeneno(venenoId, { meio: opts.meio,
       bombaFumaca: opts.bombaFumaca === true,
@@ -20642,6 +20698,22 @@ export class ShinobiActor extends Actor {
    */
   async rollAtaqueOportuno(danoArma = 0) {
     const alvo = this._alvoMirado();
+    // v3.77.357: limite por rodada gravado (era só texto no card).
+    const combateOp = globalThis.game?.combat ?? null;
+    const limiteOp = Math.max(1, this.bonusAptidoes().ataquesOportunos || 1);
+    const flagOp = this._flagAptidao("ataqueOportunoUsado");
+    const usosOp = combateOp && flagOp?.combatId === combateOp.id
+      && flagOp?.rodada === combateOp.round && Array.isArray(flagOp?.alvos)
+      ? flagOp.alvos : [];
+    if (combateOp && usosOp.length >= limiteOp) {
+      ui.notifications.warn(`Ataque Oportuno: limite de ${limiteOp} por rodada já usado (LB p. 261${this.temAptidao("oportunista") ? "; Oportunista: extras só contra inimigos diferentes" : ""}).`);
+      return null;
+    }
+    if (combateOp && this.temAptidao("oportunista") && alvo?.id
+      && usosOp.includes(alvo.id)) {
+      ui.notifications.warn("Ataque Oportuno (Oportunista): extras só contra inimigos diferentes nesta rodada (LB p. 58–60).");
+      return null;
+    }
     if (this.modoPdM() === "capanga" && alvo?.modoPdM?.() !== "capanga") {
       ui.notifications.warn("Capanga: sem ataque oportuno contra não-capanga (LB p. 281).");
       return null;
@@ -20649,13 +20721,17 @@ export class ShinobiActor extends Actor {
     const difAlvo = alvo && typeof alvo.difDefesaContra === "function"
       ? alvo.difDefesaContra(this, "cc", { oportuno: true })
       : this._difContraAlvo();
-    return this.rollAtaque("cc", {
+    const resOp = await this.rollAtaque("cc", {
       difAlvo,
       danoBase: this.danoBaseCorporal(danoArma),
       ...this._dadosArmaAtaque("cc"),
       label: "Ataque Oportuno",
       nota: `Ataque oportuno (LB p. 261): ${this.bonusAptidoes().ataquesOportunos} por rodada${this.temAptidao("oportunista") ? " (Oportunista: extras contra inimigos diferentes; vale mesmo desprevenido — LB p. 58–60)" : ""}, ação livre. Defesa do alvo: só Esquiva, Antecipar ou Bloqueio; aliados não podem intervir.`
     });
+    if (combateOp && resOp) await this._setFlagAptidao("ataqueOportunoUsado",
+      { combatId: combateOp.id, rodada: combateOp.round,
+        alvos: [...usosOp, alvo?.id ?? ""].slice(0, limiteOp) }).catch(() => {});
+    return resOp;
   }
 
   /**
@@ -21301,9 +21377,15 @@ export class ShinobiActor extends Actor {
     return res.sucesso === true;
   }
   /** Solta só este par (ação livre do agarrador, LB p. 268). */
-  async soltarAgarre(parId, { libertador = null } = {}) {
+  async soltarAgarre(parId, { libertador = null, viaTeste = false } = {}) {
     const vinculo = this.vinculosAgarre().find((v) => v.id === parId);
     if (!vinculo) return 0;
+    // v3.77.357: agarrado não se solta grátis — só o agarrador
+    // (ação livre), libertador de manobra ou Se Soltar vencido.
+    if (vinculo.papel !== "agarrador" && !libertador && viaTeste !== true) {
+      ui.notifications?.warn("Agarrado: use Se Soltar (ação padrão, teste resistido/Escapar, LB p. 268) — soltar grátis é do agarrador.");
+      return 0;
+    }
     const parceiro = ShinobiActor._atorPorReferencia(
       vinculo.parceiro?.uuid, vinculo.parceiro?.actorId);
     let removidos = await this.removerCondicao(
@@ -21368,7 +21450,7 @@ export class ShinobiActor extends Actor {
       sucesso = !meu.erroCritico && (meu.critico || (precEu + meu.dados) > (precEle + dele.dados));
       detalhe = `${rotulo} resistido ${precEu + meu.dados} × ${precEle + dele.dados}`;
     }
-    if (sucesso) await this.soltarAgarre(parId);
+    if (sucesso) await this.soltarAgarre(parId, { viaTeste: true });
     else await ShinobiActor._criarMensagemChat({
       speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Se Soltar",
       content: `<p><strong>${escaparHtmlChat(this.name)}</strong> não conseguiu se soltar de <strong>${escaparHtmlChat(agarrador.name)}</strong> (${escaparHtmlChat(detalhe)}, LB p. 268).</p>`,
@@ -21497,6 +21579,17 @@ export class ShinobiActor extends Actor {
     // aptidões agressivas e o dano da arma vão nas flags para o
     // efeito no resultado espelhar o caminho direto.
     const defensor = defensorOpt && typeof defensorOpt.validarDefesa === "function" ? defensorOpt : this._defensorFluxoMirado();
+    // v3.77.357 (P0) — Agarrar Agressivo é escolha (GAS p. 31):
+    // diálogo vivia morto no Trespassar e a variável fora de
+    // escopo aqui (crash da manobra); agora pergunta neste caminho.
+    let agarrarAgressivoEscolha = false;
+    if (id === "agarrar" && !libertarAgarreParId && this.temAptidao("agarrarAgressivo")) {
+      try { agarrarAgressivoEscolha = await foundry.applications.api.DialogV2.confirm({
+        window: { title: "Agarrar Agressivo" },
+        content: `<div class="shinobi-dialogo"><p>Causar dano igual ao ataque? A vítima testa Vigor (Dif ${2 + this.habilidadeEfetiva("cc")}) para não ficar agarrada; o dano entra de qualquer jeito e não há ataques adicionais nesta rodada.</p></div>`,
+        yes: { label: "Causar dano" }, no: { label: "Só agarrar" } }); }
+      catch { agarrarAgressivoEscolha = false; }
+    }
     // Ataque Pesado automático (Hachimon, LB p. 207) pula o prompt:
     // fica no caminho direto, que posta o efeito da manobra.
     if (defensor && !this.temAtaquePesadoAutomatico()) {
@@ -21611,7 +21704,7 @@ export class ShinobiActor extends Actor {
     const alvo = this._alvoMirado();
     const arma = alvo?.armaEquipada?.() ?? null;
     const necessarias = arma ? maosNecessariasArma({ categoria: alvo.categoriaEfetivaArma?.(arma), danoTexto: armaTabelaDoItem(arma)?.danoTexto }) : 1;
-    if (arma && this.maosLivres().length < necessarias) { ui.notifications.warn(`Roubar: sem mão livre para segurar ${arma.name} (precisa de ${necessarias} mão${necessarias > 1 ? "s" : ""} livre${necessarias > 1 ? "s" : ""}, GAS p. 35–36).`); return null; }
+    if (arma && this.maosLivres().length < necessarias) { ui.notifications.warn(`Roubar: sem mão livre para segurar ${escaparHtmlChat(arma.name)} (precisa de ${necessarias} mão${necessarias > 1 ? "s" : ""} livre${necessarias > 1 ? "s" : ""}, GAS p. 35–36).`); return null; }
     if (!alvo || !arma) { ui.notifications.warn("Roubar: mire no oponente desarmado com a arma ainda na ficha dele (GAS p. 35–36)."); return null; }
     try {
       const dados = arma.toObject ? arma.toObject() : { name: arma.name, type: arma.type, system: { ...(arma.system ?? {}) } };
@@ -22684,8 +22777,12 @@ export class ShinobiItem extends Item {
     }
     return true;
     } catch (erro) {
+      // v3.77.357: pago em PS devolve PS (+ chakra parcial), não
+      // cunha chakra cheio nem perde os PS (Poder Fluido H1 p. 11).
       await actor._devolverRecursoDelta({
-        chakra: pagoComVitalidade ? 0 : custo,
+        chakra: pagoComPs ? pagoComPs.chakraGasto
+          : pagoComVitalidade ? 0 : custo,
+        ps: pagoComPs?.psGasto ?? 0,
         vitalidade: (pagoComVitalidade ? 2 * custo : 0) + custoVitItem
       }).catch(() => {});
       // Meta consumida volta sem apagar meta armada no meio do

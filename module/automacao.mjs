@@ -238,10 +238,11 @@ export function categoriaAcaoDe(acaoTexto) {
  * descritor/executor); reexport p/ compatibilidade. */
 export const CUSTO_FORMULA_EFEITO = CUSTO_FORMULA_EFEITO_RESTRITO;
 
-function custoBase({ acao = null, chakra = null, vitalidade = null, pk = null, pp = null, formula = null, subCustos = null, argilaFormula = null } = {}) {
+function custoBase({ acao = null, chakra = null, vitalidade = null, pk = null, pp = null, formula = null, subCustos = null, argilaFormula = null, visao = null } = {}) {
   // Onda 109: pp é compra, não uso — não marca custo conhecido.
-  const conhecido = [chakra, vitalidade, pk].some((v) => typeof v === "number") || !!formula;
-  return congelar({ acao, chakra, vitalidade, pk, pp, formula, argilaFormula,
+  const conhecido = [chakra, vitalidade, pk, visao].some((v) => typeof v === "number") || !!formula
+    || (Array.isArray(subCustos) && subCustos.length > 0);
+  return congelar({ acao, chakra, vitalidade, pk, pp, formula, argilaFormula, visao,
     subCustos: subCustos ? subCustos.map((s) => ({ ...s })) : null,
     conhecido });
 }
@@ -287,6 +288,7 @@ function descritor(d) {
     executorDetalhe: d.executorDetalhe ?? d.superficie,
     contextoMesa: d.contextoMesa ?? (d.executor === "assistido"),
     limite: d.limite ?? null,
+    duracao: d.duracao ?? null,
     foraDoHud,
     fonte: d.fonte ?? null,
     // Onda 75: fechado fora do HUD ou sem custo estruturado nunca
@@ -379,19 +381,76 @@ function descritoresAptidoes() {
     ...APTIDOES_AUSENTES.map((a) => descritorAptidao(a, a.origem))];
 }
 
+/** v3.77.357 lote C — subações com custo próprio da descrição:
+ * o botão principal não cobra (nem duplica) — a proposta cobra
+ * chakra/Pontos de Visão da subação escolhida (subId). Kamui/
+ * Kagutsuchi LB p. 188–190 (= planoKamui/planoKagutsuchi, teste
+ * confere), Tendō H1 p. 71–73 (= planoLote4H1H2), Arma Elétrica
+ * LB p. 109–110, Bakudan LB p. 116. */
+const SUBCUSTOS_POR_EFEITO = congelar({
+  kamui: [
+    { id: "ativacao", nome: "Ativação", acao: "Livre", custoChakra: 10, custoVisao: 0 },
+    { id: "teletransporte", nome: "Teletransporte", acao: "Movimento", custoChakra: 1, formula: "kamuiTeletransporte", custoVisao: 1 },
+    { id: "abducaoObjetos", nome: "Abdução de Objetos", acao: "Movimento", custoChakra: 1, formula: "1xcompartimentos", custoVisao: 1 },
+    { id: "expelirObjetos", nome: "Expelir Objetos", acao: "Padrão", custoChakra: 1, formula: "1xcompartimentos", custoVisao: 1 },
+    { id: "intangibilidade", nome: "Intangibilidade", acao: "Padrão", custoChakra: 5, custoVisao: 2 },
+    { id: "abducaoOfensiva", nome: "Abdução Ofensiva", acao: "Padrão", custoChakra: 10, custoVisao: 2 },
+    { id: "abducaoDefensiva", nome: "Abdução Defensiva", acao: "Movimento", custoChakra: 5, custoVisao: 2 }
+  ],
+  kagutsuchi: [
+    { id: "enton", nome: "Enton", acao: "Padrão", custoChakra: null, formula: "nivelUsado", custoVisao: 1 },
+    { id: "extinguir", nome: "Extinguir Amaterasu", acao: "Padrão", custoChakra: 0, custoVisao: 0 }
+  ],
+  tendoLevitarAcelerar: [
+    { id: "levitar", nome: "Levitar", acao: "Movimento", custoChakra: 1 },
+    { id: "acelerar", nome: "Acelerar (na Corrida)", acao: "Livre", custoChakra: 1 }
+  ],
+  tendoRepelir: [
+    { id: "repelirReativo", nome: "Repelir Reativo", acao: "Reação", custoChakra: 0 },
+    { id: "repelirDefensivo", nome: "Repelir Defensivo", acao: "Movimento", custoChakra: null, formula: "custoTecnicaDefendida" },
+    { id: "repelirOfensivo", nome: "Repelir Ofensivo", acao: "Padrão", custoChakra: null, formula: "nivelUsado" }
+  ],
+  tendoAtrair: [
+    { id: "atrairObjetos", nome: "Atrair Objetos", acao: "Parcial", custoChakra: null, formula: "custoTamanhoAlvo" },
+    { id: "atrairCriaturas", nome: "Atrair Criaturas", acao: "Padrão", custoChakra: null, formula: "custoTamanhoAlvo" }
+  ],
+  armaEletrica: [
+    { id: "energizar", nome: "Energizar", acao: "Parcial", custoChakra: 3 },
+    { id: "criarProjeteis", nome: "Criar Projéteis", acao: "Parcial", custoChakra: 1 },
+    { id: "criarLamina", nome: "Criar Lâmina", acao: "Parcial", custoChakra: 4 }
+  ],
+  bakudan: [
+    { id: "criacao", nome: "Criação (por tarja)", acao: "Padrão", custoChakra: 1, formula: "1xtarjas" },
+    { id: "ativacao", nome: "Ativação (½ nível do poder)", acao: "Padrão", custoChakra: null, formula: "metadeNivelPoder" }
+  ]
+});
+/** Fórmula dos 8 comuns "variavel" (descrição primeiro). */
+const FORMULA_VARIAVEL_COMUM = congelar({
+  inflamavel: "3+combustoes",
+  seloArmazenamento: "1xcompartimentos",
+  seloArmazenamentoMaior: "1xcompartimentos",
+  ninjutsuNoWana: "4+chakraNinjutsu",
+  chakraNoSouin: "chakraAtualMenos1",
+  inyuShoumetsu: "metadeVitalidadeCurada"
+});
 function descritorEfeitoComum(poder, e) {
   const superficie = SUPERFICIE_EXCECOES[e.id]?.superficie ?? "acao";
   const categoriaAcao = SUPERFICIE_EXCECOES[e.id]?.categoriaAcao ?? categoriaAcaoDe(e.acao);
   // custo null em poder comum = nível usado (config.mjs, campo custo)
+  const subCustos = pp(SUBCUSTOS_POR_EFEITO, e.id) ?? null;
   const custo = typeof e.custo === "number"
     ? custoBase({ acao: categoriaAcao, chakra: e.custo })
-    : custoBase({ acao: categoriaAcao, formula: e.custo ?? "nivelUsado" });
+    : custoBase({ acao: categoriaAcao, subCustos,
+        formula: subCustos ? null
+          : e.custo === "variavel" ? pp(FORMULA_VARIAVEL_COMUM, e.id) ?? null
+          : e.custo ?? "nivelUsado" });
   return descritor({
     snsId: `sns.efeito.${poder.id}.${e.id}`, nome: e.nome, classe: "efeito",
     origem: { tipo: "poder-comum", id: poder.id, nome: poder.nome },
     superficie, categoriaAcao, categoriasAcao: categoriasAcaoDe(e.acao),
     subgrupoAcao: "poder",
-    custo, nivel: e.nivel ?? null, nivelMinPoder: e.nivel ?? null, nivelMax: 10,
+    custo, duracao: e.duracao ?? null,
+    nivel: e.nivel ?? null, nivelMinPoder: e.nivel ?? null, nivelMax: 10,
     tiers: tiersEfeitoComum(e),
     predicados: [
       { tipo: "modeloPoder", modelo: poder.modelo },
@@ -405,7 +464,12 @@ function descritorEfeitoComum(poder, e) {
         ? [{ seletor: "dano", valor: null, formula: e.dano, predicado: null, fonte: poder.fonte }] : []),
       ...(e.resistencia
         ? [{ seletor: "difResistencia", valor: null, formula: e.resistencia.dif ?? "padrao",
-             predicado: { teste: e.resistencia.teste ?? null }, fonte: poder.fonte }] : [])
+             predicado: { teste: e.resistencia.teste ?? null }, fonte: poder.fonte }] : []),
+      // Magen: Dif = 9 + nível + Int/2 (↑) + Ilusão Profunda (LB p. 74, 233)
+      ...(poder.id === "magen"
+        ? [{ seletor: "difResistencia", valor: null,
+             formula: "9+nivelUsado+ceil(inteligencia/2)+ilusaoProfunda",
+             predicado: { teste: "inteligencia" }, fonte: "LB p. 233" }] : [])
     ],
     executor: "fechado", executorDetalhe: superficie,
     contextoMesa: true, // custo/rolagem fechados; consequência de cena é da mesa
@@ -992,12 +1056,16 @@ function descritorEfeitoRestrito(origemTipo, origem, e) {
     ?? (subsPk.length > 1
       ? `sub-efeitos PK: ${subsPk.map((c) => `${c.nome} ${c.custoPk} PK`).join(", ")}`
       : null);
+  const subCustos = pp(SUBCUSTOS_POR_EFEITO, e.id)
+    ?? (subsPk.length > 1 ? subsPk : null);
   const custo = custoBase({
-    acao: categoriaAcao, chakra: e.custoChakra ?? null,
+    acao: categoriaAcao,
+    chakra: typeof e.custoChakra === "number" ? e.custoChakra : null,
     vitalidade: e.custoVitalidade ?? null,
     pk: subsPk.length === 1 ? subsPk[0].custoPk : null,
-    formula: e.id === "areiaSelada" ? "areiaSeladaCompartimentos" : formula,
-    subCustos: subsPk.length > 1 ? subsPk : null,
+    formula: e.id === "areiaSelada" ? "areiaSeladaCompartimentos"
+      : subCustos ? null : formula,
+    subCustos,
     // Kibaku (H2 p. 77): argila alem do chakra, todo efeito.
     argilaFormula: origem.id === "kibakuNendo"
       && !["Aptidão", "Poder", "Item"].includes(e.acao)
@@ -1005,7 +1073,8 @@ function descritorEfeitoRestrito(origemTipo, origem, e) {
   });
   const fechado = superficie === "modo"
     || ((superficie === "acao" || superficie === "reacao")
-      && custo.conhecido && !custo.subCustos);
+      && custo.conhecido
+      && !(custo.subCustos?.some((sc) => typeof sc.custoPk === "number")));
   return descritor({
     snsId: `sns.efeito-restrito.${origemTipo}-${origem.id}.${e.id}`,
     nome: e.nome, classe: "efeito-restrito",
@@ -1019,8 +1088,16 @@ function descritorEfeitoRestrito(origemTipo, origem, e) {
     tiers: e.nivel != null ? [{ tier: 0, nivel: e.nivel }] : [],
     predicados: [
       { tipo: "origem", origemTipo, origemId: origem.id },
+      // v3.77.357 lote C: pré-requisito só no texto era invisível
+      // (105+ restritas) — extrai o trecho declarado, sem gate novo.
+      ...((/pré-requisitos?:\s*([^).]+)/i.exec(e.descricao ?? "")?.[1]?.trim())
+        ? [{ tipo: "preRequisitoTexto",
+             texto: /pré-requisitos?:\s*([^).]+)/i.exec(e.descricao)[1].trim() }]
+        : []),
       ...(e.acao === "Aptidão" ? [{ tipo: "aptidaoRestritaCompraavel" }] : [])
     ],
+    duracao: (/duração\s+(sustentada|contínua|concentração|instantânea|permanente)/i
+      .exec(e.descricao ?? "")?.[1] ?? null),
     modificadores: MODIFICADORES_RESTRITOS[`${origem.id}:${e.id}`] ?? [],
     executor: fechado ? "fechado" : "assistido",
     executorDetalhe: superficie === "passiva" ? "passiva-texto" : superficie,
@@ -1167,16 +1244,52 @@ export const descritorPorActionId = (id) => INDICE_POR_ACTION_ID.get(id) ?? null
  * Baika/portões têm dono na aba Modos mesmo com superfície ação. */
 const ROTULO_SUPERFICIE = { passiva: "Passiva", modo: "Modo",
   defesa: "Defesa", reacao: "Reação", controle: "Controle" };
+const CUSTO_TEXTO_FORMULA = congelar({
+  nivelUsado: "chakra = nível usado", nivelPoder: "chakra = nível do poder",
+  "3xnivel": "chakra = 3× nível usado", "2+nivel": "chakra = 2 + nível usado",
+  "3+combustoes": "chakra = 3 + 1/combustão",
+  "1xcompartimentos": "chakra = 1/compartimento",
+  "1xtarjas": "chakra = 1/tarja",
+  "4+chakraNinjutsu": "chakra = 4 + chakra do ninjutsu",
+  chakraAtualMenos1: "chakra cai para 1 (mín. 15 antes)",
+  metadeVitalidadeCurada: "chakra = 1 por 2 de Vitalidade curada",
+  metadeNivelPoder: "chakra = metade do nível do poder",
+  metadeNivelUsado: "chakra = metade do nível usado",
+  custoTecnicaDefendida: "chakra = custo da técnica defendida",
+  custoTamanhoAlvo: "chakra pelo tamanho do alvo (1/3/5/7/9)"
+});
+export function custoTextoDescritor(d) {
+  const c = d?.custo ?? {};
+  const partes = [];
+  if (typeof c.chakra === "number") partes.push(`${c.chakra} de chakra`);
+  else if (c.formula) partes.push(CUSTO_TEXTO_FORMULA[c.formula] ?? c.formula);
+  if (typeof c.vitalidade === "number" && c.vitalidade > 0)
+    partes.push(`${c.vitalidade} de Vitalidade`);
+  if (typeof c.pk === "number") partes.push(`${c.pk} PK`);
+  if (typeof c.visao === "number" && c.visao > 0)
+    partes.push(`${c.visao} ponto(s) de visão`);
+  if (c.subCustos?.length)
+    partes.push(`subações: ${c.subCustos.map((sc) =>
+      `${sc.nome} ${typeof sc.custoChakra === "number" ? sc.custoChakra
+        : CUSTO_TEXTO_FORMULA[sc.formula] ?? "ver texto"} de chakra${
+        sc.custoVisao ? ` + ${sc.custoVisao} de visão` : ""}`).join("; ")}`);
+  return partes.join(" · ");
+}
 export function apresentacaoEfeito(snsId, { acao = "", modoDono = false } = {}) {
   const d = typeof snsId === "string" && snsId.trim()
     ? descritorPorSnsId(snsId.trim()) : null;
   if (modoDono) return { tipoSuperficie: "modo", rolavel: false, rotuloChip: "Modo" };
   if (d) {
     const tipo = d.tipoSuperficie;
+    // v3.77.357 lote C: tile não omite custo que o descritor decide
+    // e efeito de subações exige subação (principal não é uso grátis).
+    const extra = { custoTexto: custoTextoDescritor(d),
+      exigeSubAcao: (d.custo?.subCustos?.length ?? 0) > 0,
+      subCustos: d.custo?.subCustos ?? null, duracao: d.duracao ?? null };
     return tipo === "acao" && !d.foraDoHud
-      ? { tipoSuperficie: tipo, rolavel: true, rotuloChip: "" }
+      ? { tipoSuperficie: tipo, rolavel: true, rotuloChip: "", ...extra }
       : { tipoSuperficie: tipo, rolavel: false,
-          rotuloChip: ROTULO_SUPERFICIE[tipo] ?? "Controle" };
+          rotuloChip: ROTULO_SUPERFICIE[tipo] ?? "Controle", ...extra };
   }
   const texto = typeof acao === "string" ? acao.trim() : "";
   if (texto === "Aptidão") return { tipoSuperficie: "passiva", rolavel: false, rotuloChip: "Passiva" };
@@ -1273,7 +1386,9 @@ export function validarDescritores(descritores = DESCRITORES) {
       if (d.custo?.[campo] != null && custoValido(d.custo[campo]) === null)
         problema(`${d.snsId}: custo ${campo} invalido (${tx(d.custo[campo])})`);
     if (d.custo?.subCustos != null && (!Array.isArray(d.custo.subCustos)
-      || d.custo.subCustos.some((sc) => custoValido(sc?.custoPk) === null)))
+      || d.custo.subCustos.some((sc) => !txt(sc?.id)
+        || (custoValido(sc?.custoPk) === null
+          && custoValido(sc?.custoChakra) === null && !txt(sc?.formula)))))
       problema(`${d.snsId}: custo subCustos invalido`);
     if (!textoTrim(d.nome) || typeof d.contextoMesa !== "boolean" || !txt(d.origem?.tipo)
       || !txt(d.origem?.id) || [d.classe, d.grupoHud, d.subgrupoHud, d.foraDoHud,
@@ -1511,7 +1626,7 @@ function resolverCustoChakra(custo, nivelUsado, ctx = {}) {
   // fórmula texto não apaga custo fixo conhecido. v3.77.341: nível
   // do Poder/Ocultismo vêm do contexto de quem usa.
   const resolvido = resolverCustoFormulaRestrito(custo?.formula,
-    { nivelUsado, comprado: ctx.comprado ?? ctx.nivelPoder ?? null,
+    { ...ctx, nivelUsado, comprado: ctx.comprado ?? ctx.nivelPoder ?? null,
       ocultismo: ctx.ocultismo ?? null });
   if (resolvido !== null) return resolvido;
   if (custo?.chakra != null) return custoValido(custo.chakra);
@@ -1540,7 +1655,22 @@ export function propostaUso(descritorOuId, opcoes = {}) {
   if (!d || typeof d !== "object" || !txt(d.actionId)) return null;
   const nivelUsado = nivelNaFaixa(d, nivelBruto); // onda 109
   const custo = d.custo && typeof d.custo === "object" ? d.custo : {};
-  const chakra = resolverCustoChakra(custo, nivelUsado, obj(opcoes));
+  // v3.77.357 lote C: subação escolhida cobra o custo dela
+  // (chakra fórmula/fixo + Pontos de Visão); sem subId, efeito de
+  // subações não cobra o principal grátis — chakra null/exige.
+  const sub = subId
+    ? listaOu(custo.subCustos).find((sc) => sc?.id === subId) ?? null
+    : null;
+  const chakra = sub
+    ? resolverCustoChakra(
+        { chakra: sub.custoChakra ?? null, formula: sub.formula ?? null },
+        // nível da subação é o do efeito usado nela (Enton = Katon),
+        // não o nível mínimo do container (Kagutsuchi Nv 10)
+        Math.max(1, Math.min(10, inteiro(nivelBruto, nivelUsado))),
+        obj(opcoes))
+    : custo.subCustos?.length ? null
+    : resolverCustoChakra(custo, nivelUsado, obj(opcoes));
+  const visao = custoValido(sub?.custoVisao ?? custo.visao);
   // Onda 84: PK de sub-efeito só com subId escolhido — nunca o mínimo.
   const pk = custoValido(custo.pk ?? (subId
     ? listaOu(custo.subCustos).find((s) => s?.id === subId)?.custoPk ?? null : null));
@@ -1552,8 +1682,10 @@ export function propostaUso(descritorOuId, opcoes = {}) {
   if (vitalidade) mudancas.push({ caminho: "recursos.vitalidade.atual", delta: -vitalidade, min: 0 });
   if (pk) mudancas.push({ caminho: "recursos.pk.atual", delta: -pk, min: 0 });
   if (argila) mudancas.push({ caminho: "recursosEspeciais.argila.atual", delta: -argila, min: 0 });
+  if (visao) mudancas.push({ caminho: "recursosEspeciais.visao.atual", delta: -visao, min: 0 });
   const proposta = {
-    nivelUsado, subId, custoResolvido: { chakra, vitalidade, pk, argila },
+    nivelUsado, subId, exigeSubAcao: (custo.subCustos?.length ?? 0) > 0 && !sub,
+    custoResolvido: { chakra, vitalidade, pk, argila, visao },
     custoConhecido: custo.conhecido === true || chakra != null || mudancas.length > 0,
     modificadores: d.modificadores, limite: d.limite,
     contextoMesa: d.contextoMesa || chakra == null,
@@ -2033,15 +2165,17 @@ const _PASSIVA_GATE = congelar({
 const _PASSIVA_FORMULA = congelar({
   demonioDoVento: (c) => c.armaFuumaShuriken === true
     ? { danoBase: nn(c.destreza) } : {},
+  // Dif absoluta (9+Vigor etc.) NÃO é bônus somável: vai p/
+  // absolutos, fora de totais (v3.77.357 lote C).
   sawarabiNoMai: (c) => c.origemId === "kaguya" && nn(c.vigor) > 0
     ? { dureza: 2 * nn(c.vigor), danoBase: nn(c.vigor),
-        difResistencia: 9 + nn(c.vigor) } : {},
+        difResistenciaAbsoluta: 9 + nn(c.vigor) } : {},
   apagarPresenca: (c) => c.suprimido === true
-    ? { difResistencia: 9 + nn(c.espirito) } : {},
+    ? { difResistenciaAbsoluta: 9 + nn(c.espirito) } : {},
   ilusoesAvancadas: (c) => c.origemId === "mateki"
-    ? { difResistencia: 9 + nn(c.arte) } : {},
+    ? { difResistenciaAbsoluta: 9 + nn(c.arte) } : {},
   kujakuMyohoSaimin: (c) => c.origemId === "hoshigakure"
-    ? { difResistencia: 8 + nn(c.nivelPoder) + Math.ceil(nn(c.inteligencia) / 2) } : {},
+    ? { difResistenciaAbsoluta: 8 + nn(c.nivelPoder) + Math.ceil(nn(c.inteligencia) / 2) } : {},
   ingestaoDeChakra: (c) => c.vitimaIndefesa === true
     ? { chakra: Math.ceil(nn(c.espirito) / 4) } : {},
   extracaoEnergetica: (c) => c.vitimaIndefesa === true
@@ -2058,7 +2192,7 @@ const _PASSIVA_FORMULA = congelar({
   terraInsaciavel: (c) => c.barreiraDoton === true
     ? { chakra: Math.ceil(nn(c.espirito) / 4) } : {}, // dreno/alvo (H2 p. 31-32)
   futtonSufocante: (c) => c.origemId === "mei" && nn(c.nivelPoder) > 0
-    ? { difResistencia: 7 + 2 * nn(c.nivelPoder) } : {}, // Domínio Fogo LB p.73
+    ? { difResistenciaAbsoluta: 7 + 2 * nn(c.nivelPoder) } : {}, // Domínio Fogo LB p.73
   soumaNoKouNv3: (c) => c.destruicaoParasita === true
     ? { difResistencia: 9 + nn(c.vigorParasita ?? c.vigor),
         vitalidade: nn(c.vigorParasita ?? c.vigor),
@@ -2098,9 +2232,15 @@ export const PASSIVAS_H1H2 = congelar(DESCRITORES
  */
 export function planoPassivasH1H2(ator, contexto = {}) {
   const c = obj(contexto);
-  const totais = {}, linhas = [], aplicadas = [], assistidas = [];
+  const totais = {}, absolutos = {}, linhas = [], aplicadas = [], assistidas = [];
   const soma = (seletor, valor, d) => {
     if (typeof valor !== "number" || !Number.isFinite(valor) || !valor) return;
+    if (seletor.endsWith("Absoluta")) {
+      const chave = seletor.slice(0, -"Absoluta".length);
+      absolutos[chave] = valor;
+      linhas.push(`${d.nome}: ${ROTULO_SELETOR_RESTRITO[chave] ?? chave} ${valor} (Dif absoluta, não soma) (${d.fonte}).`);
+      return;
+    }
     totais[seletor] = (totais[seletor] ?? 0) + valor;
     linhas.push(`${d.nome}: ${ROTULO_SELETOR_RESTRITO[seletor] ?? seletor} ${valor > 0 ? "+" : ""}${valor} (${d.fonte}).`);
   };
@@ -2144,7 +2284,7 @@ export function planoPassivasH1H2(ator, contexto = {}) {
     for (const [seletor, valor] of Object.entries(_PASSIVA_FORMULA[id](c)))
       soma(seletor, valor, d);
   }
-  return { totais, linhas, aplicadas, assistidas };
+  return { totais, absolutos, linhas, aplicadas, assistidas };
 }
 
 /** Juuinka (H1 p. 54-57): 2 bonus da lista no Ichi, escolha na
@@ -2893,6 +3033,10 @@ export function planoLote4H1H2(origemId, efeitoId, o = {}) {
     }
   }
   return { origemId: origem, efeitoId: id, nome: efeito.nome,
+    // v3.77.357 lote C: com subações, o principal não é uso grátis
+    // duplicado — quem chama exige a subação escolhida.
+    exigeSubAcao: subAcoes.length > 1
+      || (subAcoes.length === 1 && subAcoes[0].id !== "uso"),
     nivelUsado: n, custoChakra, linhas, subAcoes, fonte };
 }
 
@@ -5122,4 +5266,106 @@ export function planoControleRestrito(id, o = {}) {
   return { ok: true, id, nome: c.nome, escolha: c.escolha,
     maxEscolhas: c.maxEscolhas, escolhas, custoChakra: null, fonte: c.fonte,
     linhas: [`${c.nome}: escolher ${c.escolha}${escolhas.length ? ` — escolhido: ${escolhas.join(", ")}` : ""} (${c.fonte}).${c.nota ? " " + c.nota : " Custo/efeito são do efeito escolhido, não do controle."}`] };
+}
+
+/** v3.77.357 lote C — planos puros dos descritores sem leitor no
+ * executor (documents/HUD são de outros lotes; aqui a conta
+ * fechada testável, sem inventar número). */
+/** Trabalho Duro (LB p. 83–84): leitor da flag guardada — só a
+ * opção/valor do livro vale; flag forjada não soma. */
+export function planoTrabalhoDuroAtivo(flag) {
+  const f = obj(flag);
+  const plano = planoTecnicaAptidao("trabalhoDuro", { opcao: txt(f.opcao) ?? "" });
+  if (!plano.ok || plano.modificador.seletor !== f.seletor
+    || plano.modificador.valor !== f.valor)
+    return { ok: false, modificador: null,
+      motivo: "Trabalho Duro: bonificação guardada fora do livro (LB p. 83–84)." };
+  return { ok: true, modificador: plano.modificador, fonte: plano.fonte,
+    linhas: [`Trabalho Duro: ${plano.modificador.seletor} +${plano.modificador.valor} até o início do próximo turno (LB p. 83–84).`] };
+}
+/** Seguir Sombra (LB p. 71): após Arremessar e acelerado, parcial
+ * p/ alcançar + padrão extra (sem manobras, exceto Múltiplo/
+ * Progressivo). Posição no mapa continua do jogador. */
+export function planoSeguirSombra(o = {}) {
+  const c = obj(o);
+  if (c.acelerado !== true || c.arremessou !== true)
+    return { ok: false, fonte: "LB p. 71",
+      motivo: "Seguir Sombra exige estar acelerado e ter Arremessado (LB p. 71)." };
+  return { ok: true, alcancar: "parcial", acaoExtra: "padrao",
+    manobrasNoExtra: ["ataqueMultiplo", "ataqueProgressivo"],
+    fonte: "LB p. 71",
+    linhas: ["Seguir Sombra: ação parcial para alcançar o alvo do Arremessar + ação padrão extra; no extra, sem manobras exceto Ataque Múltiplo/Progressivo (LB p. 71)."] };
+}
+/** Senninka (H1 p. 80–81): totais dos bônus ativos; Força +4 não
+ * acumula com Dano Base +2 (vale a Força, dano cai). */
+export function totaisBonusSenninka(ativos = []) {
+  const lista = listaOu(ativos).filter((x) => typeof x === "string");
+  const tem = (id) => lista.includes(id);
+  return { forca: tem("forca") ? 4 : 0,
+    danoBase: tem("danoBase") && !tem("forca") ? 2 : 0,
+    precisaoAtaque: tem("precisaoAtaque") ? 1 : 0,
+    precisaoDefesa: tem("precisaoDefesa") ? 1 : 0,
+    difResistencia: tem("dificuldadeTecnica") ? 1 : 0,
+    durezaCorpo: tem("durezaCorpo") ? 1 : 0,
+    acelerado: tem("acelerado"), fonte: "H1 p. 80–81" };
+}
+/** Izanagi/Izanami (H2 p. 12–13, só PdM): selamento do olho —
+ * Izanagi ao esgotar os usos da cena, Izanami ao concluir a
+ * gravação; ofuscado permanente continua da mesa. */
+export function planoSelamentoOlho(tecnicaId, o = {}) {
+  const c = obj(o);
+  if (tecnicaId === "izanagi")
+    return { selado: nn(c.usosRestantes, 99) <= 0 && c.usosRestantes != null,
+      fonte: "H2 p. 12–13",
+      linhas: ["Izanagi: ao esgotar os usos da cena, o olho é selado (H2 p. 12–13)."] };
+  if (tecnicaId === "izanami")
+    return { selado: c.gravacaoConcluida === true, fonte: "H2 p. 13",
+      linhas: ["Izanami: concluída a gravação, o olho é selado (H2 p. 13)."] };
+  return { selado: false, fonte: "H2 p. 12–13", linhas: [] };
+}
+/** Especialista × Maestria (LB p. 58–60): +1 de precisão, não
+ * acumulam entre si. */
+export function bonusPrecisaoEspecialistaMaestria(o = {}) {
+  const c = obj(o);
+  return c.especialista === true || c.maestria === true ? 1 : 0;
+}
+/** Corpo Esguio (GAS p. 23–30): sair de agarrado/algemas/cordas
+ * com ação parcial e +2 no teste. */
+export function planoCorpoEsguioEscape(o = {}) {
+  const c = obj(o);
+  const contextos = ["agarrado", "algemas", "cordas", "algemar"];
+  if (c.tem !== true || !contextos.includes(txt(c.contexto) ?? ""))
+    return { ok: false, bonus: 0, fonte: "GAS p. 23–30",
+      motivo: "Corpo Esguio: +2 só p/ sair de agarrado, algemas ou cordas (GAS p. 23–30)." };
+  return { ok: true, bonus: 2, acao: "parcial", fonte: "GAS p. 23–30",
+    linhas: ["Corpo Esguio: ação parcial no próprio turno, +2 no teste p/ sair (GAS p. 23–30)."] };
+}
+/** Furtividade Ágil (GAS p. 40): consumidor da penalidade pura. */
+export function planoFurtividadeAgil(o = {}) {
+  const c = obj(o);
+  if (c.tem !== true)
+    return { ok: false, penalidade: null, fonte: "GAS p. 40",
+      motivo: "Sem Furtividade Ágil, vale a penalidade comum de Furtividade (GAS p. 40)." };
+  const penalidade = penalidadeFurtividadeAgil(txt(c.modo) ?? "");
+  return { ok: penalidade !== null, penalidade, fonte: "GAS p. 40",
+    linhas: [penalidade === 0
+      ? "Furtividade Ágil: deslocamento normal sem penalidade (GAS p. 40)."
+      : penalidade === -1
+        ? "Furtividade Ágil: corrida/investida com −1 (GAS p. 40)."
+        : "Furtividade Ágil: modo não consta (GAS p. 40)."] };
+}
+/** Sustentada/concentração/contínua do descritor (LB p. 88–89):
+ * estado puro inicial; quem guarda/transiciona é o executor. */
+export function estadoSustentadoDescritor(descritorOuId, nivelUsado = 1) {
+  const d = typeof descritorOuId === "string"
+    ? descritorPorSnsId(descritorOuId) : descritorOuId;
+  const texto = (txt(d?.duracao) ?? "").toLowerCase()
+    .normalize("NFD").replace(/[\u0300-\u036f]/g, "");
+  const duracao = texto.includes("concentracao") ? "concentracao"
+    : texto.includes("sustentada") ? "sustentada"
+    : texto.includes("continua") ? "continua" : null;
+  if (!duracao) return null;
+  const plano = planoConcentracaoPoder({ duracao, nivelUsado });
+  return plano.ok ? { ...estadoConcentracaoInicial(plano),
+    snsId: txt(d?.snsId), linhas: plano.linhas } : null;
 }
