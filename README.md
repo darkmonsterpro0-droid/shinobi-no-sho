@@ -1,3 +1,48 @@
+## v3.77.356 — Refinos P0/lote rápido da auditoria (local, não publicado)
+
+- Segurança: query do agarre valida requisitante registrado,
+  atores canônicos e par existente (aplicar controla agarrador;
+  soltar um dos lados ou libertador controlado; Escapar quem
+  pede) — jogador não marca/remove Agarrado arbitrário via mestre.
+- Kai simultâneo: claim canônico na vítima via mestre (antes no
+  pagador: dois aliados pagavam/testavam ao mesmo tempo).
+- Modo ativo nunca some da UI (aptidão removida/legado deixava
+  Giratório ligado sem Desativar); push de modo deduplicado.
+- Diálogo de poder reflete meta armada (Potencializar Área/dano,
+  Controle), custo final e saldo de chakra.
+- Derrubar Agressivo/Arremessar só com modo ativo declarado
+  (posse não ativa sozinha); crash `tabela.categoria` sem tabela
+  no consumo de projéteis; PP negativo avisa `warn` nos atalhos.
+- Título Técnicas resolve (chave SHINOBI.Tecnicas pt/en); pista
+  de rolagem das cartas sempre visível; foco da placa fechada
+  com halo forte.
+- Build seco: contagens atuais 533 entradas/31 packs; zip do
+  sistema por lista branca sem compêndio duplicado (140 arquivos,
+  ~1,6 MB contra 704/~9,6 MB) — usar `tools/build-seco-v3300.mjs`
+  ao empacotar a próxima release.
+- P1/P2 viáveis (lotes A/B/C): CONTROL META avisa em vez de
+  clique mudo e controle fora da meta aparece no HUD; sem
+  projéteis avisa estoque × necessário (consumo segue
+  silencioso); modos de defesa anunciam consequência quando o
+  número fecha (margem ≥4, Apanhar Objetos, falha crítica só
+  consome Contragolpe); hooks do sensor com guarda.
+- Visual/a11y: nome do HUD quebra em palavras inteiras,
+  subtítulo 10.5px, chips quebram sem vazar, CSS não pinta
+  diálogo alheio do Foundry, foco visível em spans focáveis.
+- Build/testes: validador confere contagem declarada × real
+  (533/31) e ícone literal do código existente; parse-gate
+  varre `sistema/` inteiro; zip compêndio 434 arquivos sem
+  lixo de runtime; `messageMode` já nativo v14.
+- Testes P1/P2: loteA 1/18 → 23/23, loteB 7/27 → 27/27,
+  loteC 14/19 → 19/19; caça-erros 461/461. Não feitos:
+  Trabalho Duro sem executor (flag morta, chip informativo),
+  expansão Personagem desloca clique e Tab dos chips (exigem
+  JS/redesenho — decisão do Ricardo).
+- Teste antes: `test-v377356-refinos-p0.mjs` 1/16 → 26/26.
+  Sem teste ao vivo; sem publicar. (v3.77.355 foi publicada
+  Latest em 2026-12-24; entradas abaixo diziam "local" por
+  terem sido escritas antes da publicação.)
+
 ## v3.77.355 — HUD: perícias de todos os atributos (local, não publicado)
 
 - Ricardo: acontecia em todos os atributos. Carta Personagem
