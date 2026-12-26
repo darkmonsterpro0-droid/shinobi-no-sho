@@ -3404,6 +3404,9 @@ export function resolverCanhaoRestrito(origemId, e = {}) {
   const { nivelUsado = 1, comprado = 1, escolhido = false, semCusto = false } = obj(e);
   const origem = canhaoRestritoPorId(origemId);
   if (!origem) return { ok: false, motivo: `Origem de Canhão restrito não catalogada: ${tx(origemId)}.` };
+  if (inteiro(comprado, 1) < 1)
+    return { ok: false, origem,
+      motivo: `Canhão de ${origem.nome}: poder no Nv 0 (não comprado) não rola.` };
   if (!sim(escolhido) && !origem.concedidoNivel1)
     return { ok: false, origem,
       motivo: `Canhão de ${origem.nome} não está entre os efeitos escolhidos/conhecidos — escolha na ficha do poder antes de rolar (${origem.fonte}).` };
@@ -3411,7 +3414,7 @@ export function resolverCanhaoRestrito(origemId, e = {}) {
   const danoCheio = 2 * nivel + (origem.danoAdicional ?? 0);
   return { ok: true, origem, nivelUsado: nivel, habilidadeTeste: "cd",
     acao: "Padrão", custo: gratis ? 0 : nivel, semCusto: gratis,
-    danoBase: gratis ? Math.floor(danoCheio / 2) : danoCheio, // soma bônus, depois metade (LB p. 95)
+    danoBase: gratis ? Math.ceil(danoCheio / 2) : danoCheio, // soma bônus, depois metade (LB p. 95)
     alcance: origem.alcance, fonte: origem.fonte, todo: origem.todo ?? "",
     nota: gratis
       ? "Canhão sem custo (poder Nv 2+, LB p. 95): soma os bônus e divide pela metade, sem acumular benefícios."
