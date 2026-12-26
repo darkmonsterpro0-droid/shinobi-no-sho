@@ -4094,7 +4094,7 @@ export function danoBaseEfeitoComum(efeitoId, nivelBruto, espiritoBruto = 0) {
   switch (tipo) {
     case "2xNivel": return 2 * nivel;
     case "2porProjetil": return 2;
-    case "metadeComum": return Math.floor((nivel + esp2) / 2);
+    case "metadeComum": return Math.ceil((nivel + esp2) / 2); // LB p.26
     case "laminaVento": return nivel;
     case "meteoros": return 0; // fixo: ver danoFixoEfeitoComum
     case "danoContinuo": return 0; // fixo: ver danoFixoEfeitoComum
@@ -4168,7 +4168,7 @@ export function custoChakraEfeito(efeito, nivelBruto, ctx = {}) {
 export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10, espirito = 0, inteligencia = 0, poderDonoId = "", capacidade = false, canhaoSemCusto = false, bonusElementoNatural: bonusNatural = 0, ilusaoProfunda = false, ...ctxCusto } = {}) {
   if (!efeito) return null;
   const minimo = efeito.nivel ?? 1;
-  const teto = Math.max(minimo, Math.min(10, comprado || 10));
+  const teto = Math.max(minimo, Math.min(10, Math.floor(finitoOu(comprado)) || minimo));
   const nivel = nivelUsadoValido(nivelUsado ?? teto, { minimo, comprado: teto });
   // Canhão sem custo (LB p. 95; decisão Ricardo 2026-12-22): só com
   // o poder no Nv 2+; soma os bônus e depois divide pela metade
@@ -4193,7 +4193,7 @@ export function previewUsoPoderComum(efeito, { nivelUsado = null, comprado = 10,
     if (capacidade && danoBase > 0) danoBase += 1;
     if (danoBase > 0) danoBase += Math.max(0, Math.floor(finitoOu(bonusNatural)));
   }
-  if (semCusto && danoBase !== null) danoBase = Math.floor(danoBase / 2);
+  if (semCusto && danoBase !== null) danoBase = Math.ceil(danoBase / 2); // LB p.26
   const dif = poderId === "magen"
     ? difResistenciaMagen(nivel, inteligencia, { ilusaoProfunda })
     : efeito.resistencia ? difResistenciaEfeito(efeito, nivel, espirito) : null;
