@@ -1679,7 +1679,7 @@ Hooks.once("ready", () => {
         // Onda 158: passo isolado como os demais (HUD que lança não
         // derruba a fila nem os passos seguintes).
         await passoCombate("HUD rodada", () =>
-          CombatHud.instance?.sincronizarRodada(combat.round, combat.id));
+          CombatHud.instance?.sincronizarRodada(combat.round, combat.id, combat));
       } else {
         await sincronizarCombateAtual(combat);
       }
@@ -1738,7 +1738,7 @@ Hooks.once("ready", () => {
     // Onda 158: único passo sem isolamento — lançar aqui pulava o
     // HUD turno e vazava p/ o catch da fila.
     await passoCombate("HUD rodada", () =>
-      CombatHud.instance?.sincronizarRodada(combat.round, combat.id));
+      CombatHud.instance?.sincronizarRodada(combat.round, combat.id, combat));
     await passoCombate("HUD turno", () => CombatHud.instance?.sincronizarTurno(combat));
   };
   // Onda 116 — combate reiniciado (rodada 0, mesmo id): limpa as

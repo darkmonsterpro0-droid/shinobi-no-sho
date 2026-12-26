@@ -45,7 +45,9 @@ export function estadoCombatePadrao() {
 // Onda 89 — subetapas conhecidas do início de turno (documents.mjs)
 // com valores pequenos: flag forjada com chave/string gigante virava
 // bloat persistido a cada gravação do estado (aberto da onda 86).
-const SUB_ETAPAS = new Set(["sangrando-dano", "morrendo-dano",
+const SUB_ETAPAS = new Set(["veneno-resistencia", "jinchuuriki-dano",
+  "zui-espera-decremento", "tendo-decremento", "jinchuuriki-fechar",
+  "ninpou-novo-dano", "sangrando-dano", "morrendo-dano",
   "sufocamento-teste", "sufocamento-dano", "eremita-intencao",
   "eremita-ativado", "hachimon-plano", "hachimon-decremento",
   "hachimon-gasto", "hachimon-fechar", "hachimon-fechado-em"]);
@@ -62,10 +64,12 @@ const FAIXAS_SUB = {
 // objeto com campo numérico obrigatório. Booleano/incompleto forjado
 // (hachimon-plano: true) fechava o portão e marcava cansaço sem
 // plano, ou pulava o tick — cai e a etapa refaz do estado real.
-const SUB_BOOLEANAS = new Set(["eremita-intencao",
+const SUB_BOOLEANAS = new Set(["zui-espera-decremento",
+  "tendo-decremento", "jinchuuriki-fechar", "eremita-intencao",
   "hachimon-decremento", "hachimon-fechar", "hachimon-fechado-em"]);
 const SUB_CAMPOS_NUMERICOS = {
   "sangrando-dano": ["valor"], "morrendo-dano": ["valor"],
+  "jinchuuriki-dano": ["valor"], "ninpou-novo-dano": ["valor"],
   "sufocamento-dano": ["valor"], "hachimon-gasto": ["valor"],
   "sufocamento-teste": ["dano"],
   // Só `restantes` decide fechar × cobrar; plano parcial antigo
@@ -168,9 +172,10 @@ function normalizarEstadoCombateInterno(bruto) {
     // Onda 155: só etapas conhecidas (feitas forjada pulava o tick).
     feitas: Array.isArray(etapas.feitas)
       ? [...new Set(etapas.feitas.filter((v) =>
-          ["Sangrando", "Morrendo", "Sufocamento", "Modo Eremita",
-            "Hachimon", "Posturas", "Descanso Tendo", "Jinchuuriki",
-            "Senninka"].includes(v)))] : [],
+          ["Sangrando", "Morrendo", "Sufocamento", "Veneno",
+            "Bônus Senjutsu", "Modo Eremita", "Hachimon", "Posturas",
+            "Descanso Tendo", "Jinchuuriki", "Senninka",
+            "Ninpou Novo"].includes(v)))] : [],
     concentracao: etapas.concentracao === true,
     sub: normalizarSubEtapas(etapas.sub)
   } : null;

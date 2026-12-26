@@ -1724,7 +1724,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const pv = efeito ? previewUsoPoderComum(efeito, {
           comprado: g.nivel || 1, poderDonoId: g.poderId,
           espirito: this.actor.atributo?.("esp") ?? 0,
-          inteligencia: this.actor.atributo?.("int") ?? 0, capacidade: !!this.actor.temTalentoId?.("capacidade"), bonusElementoNatural: bonusElementoNatural(g.poderId, ["elementoNaturalSuiton","elementoNaturalTerra","tubosDeAr"].filter((id) => this.actor.temTalentoId?.(id))) }) : null;
+          inteligencia: this.actor.atributo?.("int") ?? 0, capacidade: !!this.actor.temTalentoId?.("capacidade"), bonusElementoNatural: bonusElementoNatural(g.poderId, ["elementoNaturalSuiton","elementoNaturalTerra","tubosDeAr","elementoNaturalKaton"].filter((id) => this.actor.temTalentoId?.(id))) }) : null;
         const ap = apresentacaoEfeito(
           efeito ? `sns.efeito.${efeito.poderId}.${efeito.id}` : "",
           { acao: item.system?.acao || efeito?.acao || "" });
@@ -2310,7 +2310,6 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   }
   static async #onAlternarSupressao() {
     await this.actor?.alternarSupressao();
-    this.render({ parts: ["aptidoes", "header"] });
     this.render({ parts: ["aptidoes", "header"] });
   }
   static async #onUsarItem(event, target) {

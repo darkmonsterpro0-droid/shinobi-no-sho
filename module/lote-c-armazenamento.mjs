@@ -239,6 +239,10 @@ async function colocar(ator, { recipiente, item, tipo, capacidade,
     return recusar("Débito de chakra não aplicado — nada guardado.");
   const novo = { versao: 1, tipo, capacidadeComp: capacidade,
     usado: estado.usado === true || tipo === "selo",
+    // Prova da transação no estado protegido (flags que o jogador
+    // não edita): o Desfazer confere aqui, nunca no card forjável.
+    ultimaTransacao: { tipo: "colocar", itemId: item.id,
+      custoChakra, compartimentos: comp },
     conteudo: [...conteudo, { itemId: item.id, nome: String(item.name ?? ""),
       compartimentos: comp }] };
   try {
@@ -367,6 +371,9 @@ export async function retirarItem(ator, { recipienteId, itemId } = {}) {
     return recusar("Débito de chakra não aplicado — nada retirado.");
   try {
     await gravar(rec, { ...estado,
+      ultimaTransacao: { tipo: "retirar", itemId,
+        custoChakra: custo,
+        compartimentos: inteiro(entrada.compartimentos, 0, 99, 0) },
       conteudo: conteudo.filter((c) => c.itemId !== itemId) });
     await marcarGuardado(item, null);
   } catch {
@@ -384,11 +391,19 @@ export async function retirarItem(ator, { recipienteId, itemId } = {}) {
       recipienteNome: String(rec.name ?? rec.id) } };
 }
 
-/** Desfazer por delta, 1 vez: estado atual tem de conferir. */
+/** Desfazer por delta, 1 vez: estado atual tem de conferir.
+ * v3.77.359 lote C — o card é forjável pelo dono (ChatMessage com
+ * flags + clique): tipo/custo/compartimentos NUNCA vêm da
+ * transação; a prova é ultimaTransacao gravada pelo executor no
+ * estado protegido do recipiente. Legado sem registro: "colocar"
+ * prova pela entrada no conteúdo (custo = compartimentos dela se
+ * selo); "retirar" sem registro não tem prova — recusa. */
 export async function desfazerArmazenamento(ator, transacao,
   { devolverChakra = true } = {}) {
   const t = obj(transacao);
-  if (!t.itemId || !t.recipienteId) return recusar("Transação inválida.");
+  if (!t.itemId || !t.recipienteId
+    || !["colocar", "retirar"].includes(t.tipo))
+    return recusar("Transação inválida.");
   const item = acharItem(ator, t.itemId);
   const rec = ehRecipienteVirtual(t.recipienteId)
     ? recipienteVirtual(ator, t.recipienteId)
@@ -396,20 +411,42 @@ export async function desfazerArmazenamento(ator, transacao,
   if (!item || !rec) return recusar("Item/recipiente sumiu — mesa resolve.");
   const estado = estadoRecipiente(rec);
   const conteudo = conteudoDe(rec);
-  const dentro = conteudo.some((c) => c.itemId === t.itemId);
-  if (t.tipo === "colocar" && !dentro)
-    return recusar("Já desfeito ou item já retirado — nada a desfazer.");
-  if (t.tipo === "retirar" && dentro)
-    return recusar("Já desfeito ou item já guardado de novo.");
+  const entrada = conteudo.find((c) => c.itemId === t.itemId);
+  const registro = obj(estado.ultimaTransacao);
+  const provado = registro.tipo === t.tipo
+    && registro.itemId === t.itemId;
+  let custo, compartimentos;
+  if (t.tipo === "colocar") {
+    if (!entrada)
+      return recusar("Já desfeito ou item já retirado — nada a desfazer.");
+    compartimentos = inteiro(entrada.compartimentos, 0, 99, 0);
+    custo = provado ? inteiro(registro.custoChakra, 0, 99, 0)
+      : estado.tipo === "selo" ? compartimentos : 0;
+  } else {
+    if (entrada)
+      return recusar("Já desfeito ou item já guardado de novo.");
+    if (!provado)
+      return recusar("Sem registro do executor p/ desfazer — mesa resolve.");
+    if (flagsArm(item).guardadoEm
+      || String(obj(item.system).compartimentoId ?? ""))
+      return recusar("Item guardado em outro recipiente — nada a desfazer.");
+    compartimentos = inteiro(registro.compartimentos, 0, 99, 0);
+    const usado = conteudo.reduce(
+      (s, c) => s + inteiro(c.compartimentos, 0, 99, 0), 0);
+    const capacidade = inteiro(estado.capacidadeComp, 0, 9999, null);
+    if (capacidade !== null && usado + compartimentos > capacidade)
+      return recusar("Recipiente sem capacidade p/ desfazer — mesa resolve.");
+    custo = inteiro(registro.custoChakra, 0, 99, 0);
+  }
   const novoConteudo = t.tipo === "colocar"
     ? conteudo.filter((c) => c.itemId !== t.itemId)
     : [...conteudo, { itemId: t.itemId, nome: String(item.name ?? ""),
-        compartimentos: inteiro(t.compartimentos, 0, 99, 0) }];
+        compartimentos }];
   await gravar(rec, { ...estado, conteudo: novoConteudo,
+    ultimaTransacao: null,
     ...(t.tipo === "colocar" && estado.tipo === "selo"
       ? { usado: false } : {}) });
   await marcarGuardado(item, t.tipo === "colocar" ? null : rec.id, estado.tipo);
-  const custo = inteiro(t.custoChakra, 0, 9999, 0);
   if (devolverChakra && custo) await devolver(ator, custo);
   return { ok: true, custoChakra: devolverChakra ? -custo : 0,
     acao: "desfazer" };
