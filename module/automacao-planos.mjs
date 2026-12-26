@@ -372,7 +372,10 @@ export function planoTessenka() {
 // Raio grátis p/ este efeito.
 export function planoHellStab(nivelUsado, forca) {
   const n = Math.max(0, Math.floor(dec(nivelUsado)));
-  return { danoBase: planoNintaijutsu(n, forca).danoBase,
+  // Dúvida 14 (Ricardo, 2026-12-26): parcial (preparar), como
+  // Lâmina de Raios Nv 5 (LB p. 109; remissão H1 p. 63–64).
+  return { acao: "parcial", preparar: true,
+    danoBase: planoNintaijutsu(n, forca).danoBase,
     ignoraDurezaPontos: n >= 7 ? null : 1,
     ignoraQualquerDurezaExcetoFuuton: n >= 7,
     criticoAprimorado: n >= 9, dominioDoRaioGratis: n >= 9 };
@@ -1312,11 +1315,12 @@ export function planoArmaduraPoDeOuro(nivel = 3) {
 // Ouro Reluzente (H2 p. 66–67): completa (padrão montar a esfera +
 // movimento lançar), exige 1 Bomba Luminosa, Agilidade/Prontidão
 // Dif padrão ou ofuscado 3 turnos; Nv 7 esfera com diâmetro comum
-// do poder, Nv 10 cego no 1º turno; custo não consta no bloco —
-// null sem inventar.
+// do poder, Nv 10 cego no 1º turno. Dúvida 13 (Ricardo,
+// 2026-12-26): sem custo detalhado = nível usado (LB p. 86),
+// preso à faixa do efeito (Nv 4-10).
 export function planoOuroReluzente(nivel = 4) {
-  const n = Math.max(0, Math.floor(dec(nivel)));
-  return { acao: "completa", custoChakra: null, bombasLuminosas: 1,
+  const n = Math.max(4, Math.min(10, Math.floor(dec(nivel)) || 4));
+  return { acao: "completa", custoChakra: n, bombasLuminosas: 1,
     teste: "agilidadeOuProntidao", dificuldade: "padrao",
     ofuscadoTurnos: 3, esferaDiametroComumNv7: n >= 7,
     cegoPrimeiroTurno: n >= 10 };
@@ -2517,7 +2521,7 @@ export function planoRanton(espirito = 0, nivelPoder = 0) {
 // v3.71.0 (Onda 62) lote 52 — contas fechadas (leitura; executor
 // segue como está). Rinbo: Hengoku (H2 p. 119–120): sombra padrão
 // máx 2m (Nv2 até 4 a 5m), fuga reação auto/inerte 3 turnos, criar
-// 1×/cena; custo de chakra não consta. Shakuton (H2 p. 120–123):
+// 1×/cena; sombra sem custo (decisão Ricardo 2026-12-26). Shakuton (H2 p. 120–123):
 // alcance 10+2Esp, +2 dano, fraqueza Suiton; Mumificar Vigor
 // Dif padrão−2/Sangramento; Kajousatsu Nv3/6/9 esferas/concentração.
 export function planoRinboHengoku(nivel = 1) {
@@ -2534,7 +2538,7 @@ export function planoRinboHengoku(nivel = 1) {
       maisDeUmaSemTecnicasOfensivas: true,
       maisDeUmaSegueRegrasParceiro: true,
       usuarioMove: "sombraGastaAcoesNecessariasParaVoltar",
-      custoChakra: "naoConsta" },
+      custoChakra: 0 },
     presenca: { intangivelEInvisivelExceto:
         ["sensorSenjutsu", "rinnegan"],
       alvosConsideradosDesprevenidos: true,

@@ -15,6 +15,8 @@ import { ACOES_CANONICAS, validarRegistroAcoes, validarTiposHijutsu, EXCECOES_HI
 import { APTIDOES_AUSENTES } from "./catalogo-aptidoes-completo.mjs";
 // v3.77.334 — Armas Especiais H1 + Jinchuuriki (módulo puro próprio).
 export { planoArmaEspecialH1, transicaoArmaEspecialH1, planoJinchuurikiH1, contadorJinchuurikiNaAtivacao, custoPontosSaudeKujaku, planoDescansoTendo, planoBijuuSolta } from "./arma-especial-h1.mjs";
+// GAS onda 2 (2026-12-26): Senjutsu recargas/Desastre/venenos/Acelerada.
+export { planoRecargaSenjutsu, transicaoRecargaSenjutsu, chakraSenjutsuMaximo, planoTravaDesastre, planoTecnicaAceleradaUso, penalidadesVeneno, penalidadeVenenoContexto, PENALIDADES_VENENO_GAS } from "./gas-onda2.mjs";
 
 const textoTrim = (v) => (typeof v === "string" ? v.trim() : "");
 const listaOu = (v) => (Array.isArray(v) ? v : []);
@@ -86,10 +88,13 @@ export const SUPERFICIE_EXCECOES = congelar({
   anjoDePapel: { categoriaAcao: "parcial", fonte: "H1 p. 59 (Voar: ação parcial + 2 PK)" },
   emissarioDivino: { categoriaAcao: "completa", fonte: "H1 p. 59–60 (Primeiro Estágio: ação completa)" },
   nintaijutsuPoder: { superficie: "controle", fonte: "H1 p. 61–62 (poder/container)" },
-  hellStab: { nota: "categoria não consta no texto (H1 p. 63–64; como Lâmina de Raios Nv 5)", fonte: "H1 p. 63–64" },
+  // Dúvida 14 (Ricardo, 2026-12-26): Hell Stab = Parcial
+  // (preparar), como Lâmina de Raios Nv 5 (LB p. 109), pela
+  // remissão do texto H1 p. 63–64 ("mesmo funcionamento").
+  hellStab: { categoriaAcao: "parcial", nota: "Parcial (preparar), como Lâmina de Raios Nv 5 (LB p. 109; remissão H1 p. 63–64; dúvida 14, Ricardo 2026-12-26); Nv 7/9 evolui igual.", fonte: "H1 p. 63–64; LB p. 109" },
   tendoRepelir: { superficie: "reacao", categoriaAcao: "reacao", fonte: "H1 p. 72 (reação defensiva)" },
   tendoAtrair: { categoriaAcao: "parcial", fonte: "H1 p. 73 (atrair objetos: ação parcial)" },
-  gedoReanimacao: { superficie: "controle", fonte: "H1 p. 73–74 (aptidão/container de cadáveres)" },
+  gedoReanimacao: { superficie: "controle", nota: "Sem custo de ativação (dúvida 13, Ricardo 2026-12-26): controle contínuo, os corpos pagam os próprios custos; cadáveres/concentração são da cena/mesa (H1 p. 73–74).", fonte: "H1 p. 73–74 (aptidão/container de cadáveres)" },
   senninkaNivel1: { superficie: "controle", fonte: "H1 p. 79–81 (poder restrito Senninka)" },
   efeitosPermitidosSenninka: { superficie: "controle", fonte: "H1 p. 81 (escolha de efeitos do poder)" },
   transferenciaCelular: { nota: "categoria não consta: leva 1 rodada (H1 p. 82)", fonte: "H1 p. 82" },
@@ -114,6 +119,8 @@ export const SUPERFICIE_EXCECOES = congelar({
   dominioMecanico: { nota: "Uso junto da técnica/dispositivo modificado (padrão); sem botão próprio — mesa aplica.", fonte: "GAS p. 35-36" },
   tecnicaControleChakra: { nota: "Meta-aptidão: desconto no custo da técnica modificada (movimento); sem botão próprio — mesa aplica.", fonte: "GAS p. 38-39" },
   tecnicaImpacto: { nota: "Meta-aptidão: uso junto da técnica modificada (movimento); sem botão próprio — mesa aplica.", fonte: "GAS p. 39" },
+  ilusaoMusical: { superficie: "controle", nota: "Modificador armado (META_CONTROLE): emanação 5+Arte, Dif com Arte −1, sem Técnica Acelerada/meta junto (GAS p. 36-37).", fonte: "GAS p. 36-37" },
+  hengePerfeito: { superficie: "acao", categoriaAcao: "parcial", nota: "Uso ativo: parcial, 1 chakra, Dif 9+Disfarce p/ perceber (GAS p. 36).", fonte: "GAS p. 36" },
   kaiPerfeito: { nota: "Uso no fluxo do Kai (reação ao genjutsu); custo = o do genjutsu cancelado — sem botão próprio.", fonte: "LB p. 124" },
   ningendo: { superficie: "acao", nota: "Uso ativo com custo fechado; categoria não consta no catálogo — consequência é da mesa.", fonte: "H1 p. 72" },
   kongouFuusa: { superficie: "acao", nota: "Uso ativo com custo fechado; categoria não consta no catálogo — correntes/alvo são da mesa.", fonte: "LB p. 194" },
@@ -140,7 +147,7 @@ export const SUPERFICIE_EXCECOES = congelar({
   prisaoCristalina: { nota: "Assistido: custo não consta no bloco (H2 p. 125); Dif/alvos calculados no card, alvo da mesa.", fonte: "H2 p. 125" },
   aprimorarTecnica: { nota: "Assistido: custo não consta no bloco (H2 p. 125); dureza dos pilares calculada no card, aliados da mesa.", fonte: "H2 p. 125" },
   labirinto: { nota: "Assistido: custo não consta no bloco (H2 p. 126); dureza/Dif calculados no card, arquitetura da mesa.", fonte: "H2 p. 126" },
-  ouroReluzente: { nota: "Assistido: custo não consta no bloco (H2 p. 66–67); Dif calculada no card, bomba/alvos da mesa.", fonte: "H2 p. 66–67" },
+  ouroReluzente: { nota: "Fechado-débito: custo = nível usado (LB p. 86, dúvida 13 Ricardo 2026-12-26); Dif calculada no card, bomba/alvos da mesa (H2 p. 66–67).", fonte: "H2 p. 66–67" },
   areiaDeFerroVenenosa: { nota: "Assistido: custo não consta no bloco (H2 p. 69); doses/tempos no card, veneno da mesa.", fonte: "H2 p. 69" }
 });
 
@@ -206,6 +213,7 @@ const FLUXO_FECHADO_APTIDAO = new Set(["clone", "cloneVerdadeiro",
   "alcanceEstendido", "atiradorAgil", "burroDeCarga",
   "metabolismoRapido",
   "kugutsu", "kurohigi", "shirohigi", "akahigi", "capacidade",
+  "estrangular", // H2 p.96: estrangularAgarre aplica sufocamento Dif/dano
   "quimico", "engenheiro",
   "senjutsuNivel1", "senjutsuNivel2", "senjutsuNivel3",
   "hengePerfeito", "kawarimiExplosivo", "furtividadeAgil",
@@ -219,7 +227,10 @@ const FLUXO_FECHADO_APTIDAO = new Set(["clone", "cloneVerdadeiro",
   "instintoBatalha", "hitokugutsu",
   // Lote A restantes: gates de compra consumidos em validarAptidoes.
   "talentoNatural", "tecnicaAvancada", "aprendizagemRapida", "corpoDeFios",
-  "trespassar", "oportunistaNv2"]);
+  "trespassar", "oportunistaNv2",
+  // Auditoria Hijutsus: Izanagi/Izanami cobram 10 e guardam estado
+  // em produção (H2 p. 11-13) — fechado-débito, consequência da mesa.
+  "izanagi", "izanami"]);
 
 const slugAcao = (s) => String(s).replace(/([a-z0-9])([A-Z])/g, "$1-$2").toLowerCase();
 
@@ -807,7 +818,7 @@ export const MODIFICADORES_RESTRITOS = congelar({
   "tensai:vontadeDoFogo": [_mod("vitalidadeClone", "1/5 da Vit do usuário (máx 2 Kage Bunshin)", "clones com Duro de Matar; nenhum outro clone na cena", "LB p. 174")],
   "versatilidade:versatilidade": [_mod("outrosPoderesElementais", 2, "poderes versáteis; máx 2 escolhas seguidas no mesmo", "LB p. 242")],
   "jiton2:areiaSelada": [_mod("tempoPreparacao", "1 hora (1ª vez); 1 rodada selar; liberar ação livre", "Selo de Armazenamento Maior (LB p. 114)", "H2 p. 65-66")],
-  "nintaijutsu:hellStab": [_mod("danoBase", "Força no cálculo (como Lâmina de Raios Nv 5; Nv 7/9 evolui)", "pré-req Armadura de Raios; ação não consta", "H1 p. 63-64")],
+  "nintaijutsu:hellStab": [_mod("danoBase", "Força no cálculo (como Lâmina de Raios Nv 5; Nv 7/9 evolui)", "pré-req Armadura de Raios; parcial (preparar)", "H1 p. 63-64; LB p. 109")],
   "nintaijutsu:lingerBomb": [_mod("danoBase", "Força integral, sem divisão", "após Agarrar; sem bônus de dano de qualquer tipo", "H1 p. 64")],
   "nintaijutsu:reverseChop": [_mod("grauDano", "mínimo 3", "regras do Guillotine Drop", "H1 p. 64")],
   "rinnegan:jigokudo": [_mod("chakra", 6, "invocar o Rei do Inferno (ação de movimento)", "H1 p. 67-68"),
@@ -1044,6 +1055,13 @@ export const MODIFICADORES_RESTRITOS = congelar({
 // Relâmpago Negro fica fora: +2 junto do efeito Raiton, não isolado.
 const ATIVACAO_RESTRITA_FECHADA = new Set(
   ["kujakuMyohoSaimin", "ilusoesAvancadas", "fissao"]);
+// Auditoria Hijutsus 2026-12-26 — ação cuja subação já debita em
+// produção (usarEfeitoPk: Anjo/Emissário PK H1 p. 59-60;
+// usarSubAcaoLote4: Gedō H1 p. 73-75) é fechado-débito, não
+// assistido: card/custo da subação fechados, consequência da mesa.
+const SUBACAO_RESTRITA_FECHADA = new Set(["anjoDePapel",
+  "emissarioDivino", "gedoReceptor", "gedoCaminhosMaiores",
+  "gedoNarakaMaior", "gedoCaminhoDaVida"]);
 function descritorEfeitoRestrito(origemTipo, origem, e) {
   const excecao = excecaoSuperficie(e.id, origem.id);
   const modo = excecao?.superficie ? null : (MODOS_POR_ID.get(e.id) ?? null);
@@ -1079,6 +1097,7 @@ function descritorEfeitoRestrito(origemTipo, origem, e) {
       ? (["montaria", "nendoBunshin"].includes(e.id) ? "fixo:1" : "nivelUsado") : null
   });
   const fechado = superficie === "modo"
+    || SUBACAO_RESTRITA_FECHADA.has(e.id)
     || ((superficie === "acao" || superficie === "reacao")
       && custo.conhecido
       && !(custo.subCustos?.some((sc) => typeof sc.custoPk === "number")));
@@ -1086,7 +1105,11 @@ function descritorEfeitoRestrito(origemTipo, origem, e) {
     snsId: `sns.efeito-restrito.${origemTipo}-${origem.id}.${e.id}`,
     nome: e.nome, classe: "efeito-restrito",
     origem: { tipo: origemTipo, id: origem.id, nome: origem.nome },
-    superficie, categoriaAcao, categoriasAcao: categoriasAcaoDe(e.acao),
+    superficie, categoriaAcao,
+    // Categoria da exceção (acao null no catálogo) também lista:
+    // Hell Stab parcial, Anjo parcial etc. não ficam sem lista.
+    categoriasAcao: categoriasAcaoDe(e.acao).length
+      ? categoriasAcaoDe(e.acao) : categoriaAcao ? [categoriaAcao] : [],
     subgrupoAcao: "poder",
     subgrupoModo: modo ? grupoDoModo(e.id) : "aptidao",
     custo, nivel: e.nivel ?? null,
@@ -1115,6 +1138,8 @@ function descritorEfeitoRestrito(origemTipo, origem, e) {
       ? "Auxiliar da Areia Especial do Sabaku: sela/libera toda a Areia Especial pelo nivel do poder, sem ocupar compartimentos; 1 chakra/compartimento (H2 p. 65-66; LB p. 114-115)."
       : ATIVACAO_RESTRITA_FECHADA.has(e.id)
       ? `Ativação com custo fechado debitado no botão (${e.fonte ?? origem.fonte}); categoria de ação não consta no bloco — alvo/consequência da mesa.`
+      : SUBACAO_RESTRITA_FECHADA.has(e.id)
+      ? `Subação com custo fechado debitado no executor (${e.fonte ?? origem.fonte}); alvo/consequência da mesa.`
       : superficie === "passiva"
       && typeof e.custoChakra === "number" && e.custoChakra > 0
       ? `Custo de uso ${e.custoChakra} de chakra é da ativação descrita no texto (${e.fonte ?? origem.fonte}); sem botão próprio — mesa aplica.`
@@ -2082,7 +2107,15 @@ const ROTULO_SELETOR_RESTRITO = congelar({
   chakraDreno: "Chakra drenado do alvo",
   chakraAlvoFalha: "Chakra que o alvo perde se falhar",
   alcanceSensorRaio: "Raio de busca (m)",
-  vitalidadeClone: "Vitalidade do clone"
+  vitalidadeClone: "Vitalidade do clone",
+  sangueRitual: "Resultado nos dados que obtém sangue p/ o ritual (grau 3, sem sangramento)",
+  fintaLivreAcrobacia: "Finta como ação livre, parâmetro Acrobacia",
+  aptidoesManobra: "Aptidões de manobra concedidas (só armado)",
+  tecnicasSadico: "Técnicas do Combatente Sádico",
+  nivelCompartilhadoMei: "Nível compartilhado Futton/Youton",
+  sombrasRinbo: "Sombras do Rinbo (1x/cena; sem custo)",
+  vitalidadeReservaZetsu: "Vitalidade no Clone Reserva",
+  chakraReservaZetsu: "Chakra no Clone Reserva"
 });
 /**
  * v3.19.0 — Breakdown somente leitura dos modificadores restritos
@@ -2160,6 +2193,10 @@ const _PASSIVA_APLICADA = congelar({
   armaduraOssea: "dureza de corpo derivada, maior vence (H1 p. 15)",
   laminaDaLua: "Acuidade em bonusAptidoes (H1 p. 18)",
   sensibilidadeAuditiva: "Sensor Limitado audição Rastrear 8/12 em sensores.mjs; imune a exclusivo Ototon é da mesa no dano (H2 p. 48)",
+  selosEspeciais: "selos com 1 mão no gate de selos e sem −3/concentração em combate próximo no executor (H1 p. 18); Golpear defendido é da mesa",
+  seisBracos: "selos segurando objeto no gate de selos, 1 mão livre/lado (H2 p. 33); combate conta como 2 braços",
+  arteDeCombate: "Perito: Arte soma em peritoBonusPorPericia e Pericia Inata: Arte oferta reroll (H2 p.24); Sustento dobro Ryos e economia, fora",
+  jashinistaExperiente: "sangue com 13 (margem 13: 12) no gate do Ritual de Conexão (H2 p. 45); Ritual Rápido é da mesa",
   artesaoDeOssos: "dano de arma +1/dureza +2 já no item criado (planoArmaOsso, H1 p. 14-15); não soma de novo no ataque",
   // Lote C consumo — passivas Livro Básico já aplicadas em outro
   // lugar (derivado/modo/sensor/fluxo): lista sem dobrar.
@@ -2268,6 +2305,27 @@ const _PASSIVA_FORMULA = congelar({
   reverberacao: (c) => c.origemId === "ototon"
     && c.efeitoOtotonEscolhido === true
     ? { areaDiametroMax: 6 } : {}, // círculo máx. 6m (H2 p. 50)
+  // Auditoria Hijutsus 2026-12-26 — número fechado do livro:
+  // Jashinista Experiente (H2 p. 45): 13 nos dados obtém sangue
+  // (grau 3, sem sangramento); margem de crítico 13 -> sangue com 12.
+  // Onda 2 Hijutsus — compra com numero fechado do livro:
+  mestreDeManobras: (c) => nn(c.comprasMestreManobras) > 0
+    ? { aptidoesManobra: 2 * Math.min(3, nn(c.comprasMestreManobras)) } : {}, // H2 p.23-24
+  combatenteSadico: (c) => nn(c.comprasCombatenteSadico) > 0
+    ? { tecnicasSadico: Math.min(2, nn(c.comprasCombatenteSadico)) } : {}, // H2 p.45
+  duplaLinhagem: (c) => Math.max(nn(c.nivelFutton), nn(c.nivelYouton)) > 0
+    ? { nivelCompartilhadoMei: Math.max(nn(c.nivelFutton), nn(c.nivelYouton)) } : {}, // H2 p.109-110
+  rinboHengoku: (c) => ({ sombrasRinbo: nn(c.nivelRinbo) >= 2 ? 4 : 1 }), // H2 p.119-120
+  cloneZetsu: (c) => nn(c.vigor) >= 12
+    ? { vitalidadeReservaZetsu: 3, chakraReservaZetsu: 5 } : {}, // H2 p.134
+  ritualDeConexao: (c) => c.golpeJashin === true
+    && c.jashinistaExperiente === true
+    && nn(c.resultadoDados) === (nn(c.margemCritico) === 13 ? 12 : 13)
+    ? { sangueRitual: nn(c.resultadoDados) } : {},
+  // Kakuran Taijutsu (H2 p. 70): finta como ação livre ao atacar,
+  // Acrobacia como parâmetro; anula Visão Acelerada (mesa/defesa).
+  kakuranTaijutsu: (c) => c.fintaKakuran === true && nn(c.acrobacia) > 0
+    ? { fintaLivreAcrobacia: nn(c.acrobacia) } : {},
   // Lote C consumo — LB Aburame/Hyuuga/Sarutobi (cena informa a
   // quantidade; teto do livro capa, string forjada não entra):
   kikaichuuNv1: (c) => nn(c.insetosKikaichuu) > 0
@@ -2413,7 +2471,9 @@ const _CENA_PASSIVAS = congelar(["tecnicaFundida", "duplicataAtiva",
   "efeitoOtotonEscolhido",
   // Lote C consumo — LB: cena que só a mesa conhece.
   "ataqueEmGrupo", "contraFintar", "resistenciaGenjutsuOcular",
-  "resistenciaDoenca", "cloneKageBunshin"]);
+  "resistenciaDoenca", "cloneKageBunshin",
+  // Auditoria Hijutsus: golpe Jashin / finta Kakuran são da cena.
+  "golpeJashin", "fintaKakuran"]);
 /** Quantidades de cena (Aburame): inteiro 1-99, string não cunha. */
 const _CENA_PASSIVAS_QTD = congelar(["insetosKikaichuu",
   "gruposShokaichuu", "kidaichuuQuantidade", "gruposRinkaichuu"]);
@@ -2464,6 +2524,12 @@ export function contextoPassivasH1H2(ator, uso = {}) {
     lidarComAnimais: nn(u.lidarComAnimais),
     clonesQuantidade: nn(u.clonesQuantidade),
     vitalidadeMax: nn(u.vitalidadeMax),
+    // Auditoria Hijutsus: dados/margem/Acrobacia da rolagem provada.
+    nivelFutton: nn(u.nivelFutton), nivelYouton: nn(u.nivelYouton),
+    nivelRinbo: nn(u.nivelRinbo),
+    resultadoDados: nn(u.resultadoDados),
+    margemCritico: nn(u.margemCritico),
+    acrobacia: nn(u.acrobacia),
     golpeMultiplo: nn(u.golpeMultiplo),
     periciaId: /^[a-zA-Z]+$/.test(textoTrim(u.periciaId))
       ? textoTrim(u.periciaId) : "" };
@@ -2538,6 +2604,23 @@ export function contextoPassivasH1H2(ator, uso = {}) {
     c.agarrarAgressivoDesarmado = true;
   if (textoTrim(u.manobraId) === "sairAgarramento")
     c.sairAgarramento = true;
+  // Auditoria Hijutsus: posse provada por item (talento ou efeito
+  // escolhido do container), nunca por nome exibido.
+  // Onda 2: compras repetidas contam dos itens (talento ou
+  // efeito escolhido do container), nunca de nome exibido.
+  const contarCompra = (id) => [...iteravelOu(ator?.items)]
+    .reduce((soma, item) => soma
+      + (obj(item?.system).aptidaoId === id ? 1 : 0)
+      + listaOu(obj(item?.system).efeitosEscolhidos)
+        .filter((x) => x === id).length, 0);
+  c.comprasMestreManobras = contarCompra("mestreDeManobras");
+  c.comprasCombatenteSadico = contarCompra("combatenteSadico");
+  for (const item of iteravelOu(ator?.items)) {
+    const sys = obj(item?.system);
+    if (sys.aptidaoId === "jashinistaExperiente"
+      || listaOu(sys.efeitosEscolhidos).includes("jashinistaExperiente"))
+      c.jashinistaExperiente = true;
+  }
   return c;
 }
 
@@ -2657,6 +2740,12 @@ export const META_CONTROLE = congelar([
   // Lote A restantes — Controle Perfeito (LB p. 244): opt-in por
   // técnica ("pode usar"); padrão desligado = Espírito. Armado,
   // TODOS os parâmetros trocam Esp→Int (não é meta: sem ação extra).
+  // GAS p. 36-37: modificador armado da técnica de ilusão propagada
+  // (não é meta-aptidão; nunca junto de Técnica Acelerada/meta).
+  { id: "ilusaoMusical", nome: "Ilusão Musical", fonte: "GAS p. 36-37",
+    tipo: "proxima-tecnica", meta: false, opcoes: [
+      { id: "musical", rotulo: "Emanação 5+Arte, Dif com Arte −1",
+        nota: "emanação esférica 5 m + Arte; todos na área exceto o usuário testam (surdos imunes), 2 mãos no instrumento, sem selos" } ] },
   { id: "controlePerfeito", nome: "Controle Perfeito", fonte: "LB p. 244",
     tipo: "proxima-tecnica", meta: false, opcoes: [
       { id: "inteligencia", rotulo: "Inteligência no lugar do Espírito",
@@ -2678,6 +2767,7 @@ export function resolverMetaTecnica(ativas = [], ctx = {}) {
     difResistenciaDelta: 0, difPericiaDelta: 0, impactoDifComum: null,
     areaMultiplicador: 1,
     alcanceMultiplicador: 1, alcanceMetaTipo: null, parametroEspInt: false,
+    ilusaoMusical: null,
     consumir: [], manter: [], notas: [] };
   // Mesmo parâmetro de fontes meta×Domínio: maior vence (TODO soma).
   const candidatos = {}; // campo -> [{valor, nome}]
@@ -2700,6 +2790,19 @@ export function resolverMetaTecnica(ativas = [], ctx = {}) {
     const recusar = (motivo) => r.notas.push(`${nome}: não aplicada — ${motivo}; continua ativa.`);
     const temParam = (v) => sim(v) || dec(v) > 0;
     if (sim(ctx.semBeneficios)) { recusar("técnica sem acumular benefícios (LB p. 95)"); continue; }
+    // GAS p. 37: Ilusão Musical nunca com meta-aptidão (nem Acelerada).
+    if (meta.meta && listaOu(ativas).some((a) => a?.id === "ilusaoMusical")) {
+      recusar("Ilusão Musical armada proíbe meta-aptidão junto (GAS p. 37)"); continue;
+    }
+    if (meta.id === "ilusaoMusical") {
+      const aplicavel = ["encantar", "fascinar", "miragem", "magen",
+        "flautaDemoniaca", "ilusoesAvancadas"].includes(textoTrim(ctx.efeitoId))
+        || ["encantar", "fascinar", "miragem", "magen", "mateki"].includes(textoTrim(ctx.poderId))
+        || sim(ctx.ilusaoMusicalAplicavel);
+      if (!aplicavel) {
+        recusar("só Encantar/Fascinar/Miragem/Magen/Flauta Demoníaca ou técnica que declare aplicar (GAS p. 37)"); continue;
+      }
+    }
     if (meta.meta) {
       // LB p. 72: técnica de ao menos 1 de chakra; não modifica dano corporal.
       if (!(dec(ctx.custo) >= 1)) { recusar("meta exige técnica de ao menos 1 de chakra (LB p. 72)"); continue; }
@@ -2750,6 +2853,21 @@ export function resolverMetaTecnica(ativas = [], ctx = {}) {
       && ["potencializar", "dominioSimples", "dominioMecanico"].includes(meta.id))
       r.alcanceMetaTipo = meta.id;
     if (opcao.parametroEspInt) r.parametroEspInt = true;
+    if (meta.id === "ilusaoMusical") {
+      // GAS p. 37 (decisão Ricardo 2026-12-26): Arte no lugar
+      // do parâmetro e −1 — delta estruturado leva a Dif base
+      // do executor à Dif musical (Magen 8+nível+½Arte etc.).
+      const musical = difIlusaoMusical({ tecnicaId: ctx.efeitoId,
+        efeitoId: ctx.efeitoId, poderId: ctx.poderId, arte: ctx.arte,
+        inteligencia: ctx.inteligencia, nivelUsado: ctx.nivelUsado,
+        ilusaoProfunda: ctx.ilusaoProfunda, emCombate: ctx.emCombate,
+        difBase: ctx.difBase ?? ctx.difComum });
+      r.ilusaoMusical = musical;
+      if (musical.difDelta) propor("difResistenciaDelta", musical.difDelta, nome);
+      r.notas.push(musical.dif === null
+        ? `${nome}: emanação ${musical.raio} m, sem Dif de resistência nesta técnica (GAS p. 36–37).`
+        : `${nome}: Dif ${musical.dif} (${musical.formula}; emanação ${musical.raio} m, sem redução por múltiplos alvos, GAS p. 36–37).`);
+    }
     if (opcao.nota) r.notas.push(`${nome}: ${opcao.nota} (${meta.fonte}).`);
     if (opcao.impacto) {
       const dif = dec(ctx.difComum, NaN);
@@ -2899,9 +3017,9 @@ export function planoLote4H1H2(origemId, efeitoId, o = {}) {
     `Custo de chakra não consta no bloco do efeito (${fonte}) — o sistema não debita valor inventado; mesa confere no texto.`);
   const comum = (extraDano = 0, extraDif = 0) => linhas.push(
     `Nível usado ${n}: dano comum ${danoComum + extraDano} · Dif comum ${difComum + extraDif} · dureza comum ${danoComum} (${fonte}).`);
-  const usoPadrao = (notaMesa) => subAcoes.push(custoChakra !== null
-    ? S("uso", efeito.nome, efeito.acao ?? "ver texto", custoChakra)
-    : A("uso", efeito.nome, efeito.acao ?? "ver texto", notaMesa));
+  const usoPadrao = (notaMesa, acaoTexto) => subAcoes.push(custoChakra !== null
+    ? S("uso", efeito.nome, acaoTexto ?? efeito.acao ?? "ver texto", custoChakra)
+    : A("uso", efeito.nome, acaoTexto ?? efeito.acao ?? "ver texto", notaMesa));
 
   if (origem === "rinnegan") {
     linhas.push(`Rinnegan (${fonte}): chakra total −10% (doujutsu permanente, já na ficha).`);
@@ -2985,11 +3103,13 @@ export function planoLote4H1H2(origemId, efeitoId, o = {}) {
         linhas.push(`Receptor: arma leve de perfuração, dano de arma 2, crítico 15–16, dureza ${esp} (1/Espírito). Obstruir: paralisado sem testes; sair: completa + Vigor Dif ${9 + esp}; aliado retira com padrão (H1 p. 73).`);
         break;
       case "gedoReanimacao":
-        subAcoes.push(A("reanimar", "Reanimar/controlar corpos (até 6)",
-          "ver texto", "cadáveres, caminhos copiados e concentração são da cena/mesa"),
-          A("transmissaoVisual", "Transmissão Visual (visão compartilhada)",
-          "ver texto", "passiva de cena/mesa: sem surpresa/flanco/finta se um corpo vê a origem"));
-        linhas.push("Corpos: ficha em vida, −3 de precisão, sem poderes/aptidões próprios, 1 Caminho copiado cada; usuário concentrado e imóvel (indefeso), alcance de controle 30 km (H1 p. 73–74).");
+        // Dúvida 13 (Ricardo, 2026-12-26): sem custo de ativação;
+        // subação fechada 0 (card "sem custo"), cena segue da mesa.
+        subAcoes.push(S("reanimar", "Reanimar/controlar corpos (até 6)",
+          "ver texto", 0, "sem custo de ativação; cadáveres, caminhos copiados e concentração são da cena/mesa"),
+          S("transmissaoVisual", "Transmissão Visual (visão compartilhada)",
+          "ver texto", 0, "sem custo de ativação; passiva de cena/mesa: sem surpresa/flanco/finta se um corpo vê a origem"));
+        linhas.push("Sem custo de ativação: ações e custos de chakra são consumidos pelo próprio corpo reanimado (H1 p. 73–74). Corpos: ficha em vida, −3 de precisão, sem poderes/aptidões próprios, 1 Caminho copiado cada; usuário concentrado e imóvel (indefeso), alcance de controle 30 km (H1 p. 73–74).");
         break;
       case "gedoCaminhosMaiores":
         subAcoes.push(A("animalMaior", "Caminho Animal Maior (invocar corpos)",
@@ -3033,13 +3153,15 @@ export function planoLote4H1H2(origemId, efeitoId, o = {}) {
           nivelArmadura >= 3 ? "Livre" : "Movimento", 2));
       linhas.push(`Armadura Nv ${nivelArmadura}: dureza de corpo ${nivelArmadura}, +${5 * nivelArmadura} m de deslocamento, acelerado${nivelArmadura > 1 ? `, +${nivelArmadura - 1} de dano nos efeitos Nintaijutsu, duração contínua` : ", duração sustentada"}; Defesa Ativa: CC no lugar do LM, +${esp} de dureza de corpo (Espírito) até o fim do turno do atacante (H1 p. 64–65). Modo no HUD é o dono do estado; esta sub-ação só debita/posto o card.`);
     } else {
-      usoPadrao("cena/mesa decide");
+      // Dúvida 14: Hell Stab parcial (preparar), Lâmina Nv 5.
+      usoPadrao("cena/mesa decide",
+        id === "hellStab" ? "Parcial (preparar)" : undefined);
       linhas.push(`Custo = nível usado ${n} (segue o Ninpou, H1 p. 61); dano comum ${dano} · Dif de resistência ${dif} (H1 p. 61–62).`);
       if (id === "forcaBruta") linhas.push("Força Bruta: custo zero, benefícios do Punho de Ferro (sem dano comum), aceita bônus de dano e aptidão de manobra (H1 p. 62).");
       if (id === "elbow") linhas.push(`Vigor Dif ${dif + 2} (padrão+2) ou arremessado ${5 + forca} m sem cair${n >= 5 ? `; Nv 5+: mesmo passando, afasta ${((5 + forca) / 2)} m` : ""} (H1 p. 63).`);
       if (id === "straight") linhas.push(`Avanço rápido; Vigor Dif ${dif} ou arremessado ${10 + 2 * forca} m e caído${n >= 6 ? "; Nv 6: +2 Agilidade na finta acelerada" : ""} (H1 p. 63).`);
       if (id === "lariat") linhas.push(`Dano comum +1 = ${dano + 1}; após o ataque corre +5 m ou não pode usar${n >= 8 ? "; Nv 8: +1 de dano por 5 m antes do ataque, máx. +3 (distância da cena)" : ""} (H1 p. 63).`);
-      if (id === "hellStab") linhas.push(`Como Lâmina de Raios Nv ${n >= 9 ? 9 : n >= 7 ? 7 : 5}, dano com Força no lugar de Espírito${n >= 9 ? " e Domínio do Raio grátis neste efeito" : ""}; ação não consta no bloco — mesa confere (H1 p. 63–64).`);
+      if (id === "hellStab") linhas.push(`Como Lâmina de Raios Nv ${n >= 9 ? 9 : n >= 7 ? 7 : 5}, dano com Força no lugar de Espírito${n >= 9 ? " e Domínio do Raio grátis neste efeito" : ""}; parcial (preparar), como a Lâmina Nv 5 (H1 p. 63–64; LB p. 109).`);
       if (id === "guillotineDrop") linhas.push(`Vigor Dif ${dif} ou atordoado e caído por 1 turno (H1 p. 64).`);
       if (id === "lingerBomb") linhas.push(`Agarrar primeiro; dano com Força integral: ${n + forca} (nível+Força), sem bônus de dano de qualquer tipo (H1 p. 64).`);
       if (id === "reverseChop") linhas.push(`Como Guillotine Drop, nunca menos que Grau 3 de dano (H1 p. 64).`);
@@ -3085,7 +3207,7 @@ export function planoLote4H1H2(origemId, efeitoId, o = {}) {
       subAcoes.push(S("primeiroEstagio", "Primeiro Estágio", "Completa", null, "", 10),
         S("segundoEstagio", "Segundo Estágio", "Completa", null, "", 12),
         S("explosaoFinal", "Explosão Final", "Padrão", null,
-          "custo em PK não consta no livro — sistema não debita PK inventado", 0));
+          "sem custo em PK — só os estágios pagam (10 + 12 PK)", 0));
       linhas.push(`Área: círculo de diâmetro ${3 * esp} m (triplo do tamanho comum ${esp} m); dano ${2 * n} (2×nível usado); todos indefesos, Golpe de Misericórdia, usuário sofre Grau 3, ignora dureza (H1 p. 59–60).`);
     }
   } else if (origem === "mei") {
@@ -3165,7 +3287,7 @@ export function planoLote4H1H2(origemId, efeitoId, o = {}) {
         : `Sakin: alcance ${10 + 2 * esp} m, tamanho até ${esp} m, criações +2 de dureza (H2 p. 65).`);
       if (id === "areiaSelada") linhas.push(`Auxiliar da Areia Especial (Sabaku H1 p. 31-32): sela toda a Areia Especial disponivel (${n} compartimento(s) pelo nivel do poder) no selo da pele, sem ocupar compartimentos e mantendo propriedades; 1 chakra/compartimento selado ou liberado (Selo Maior LB p. 114-115), criar selo 1 hora, selar 1 rodada, liberar livre antes da defesa (H2 p. 65-66).`);
       if (id === "armaduraDePoDeOuro") linhas.push(`Dureza de corpo ${Math.min(4, 2 + Math.floor(Math.max(0, n - 3) / 2))} no Nv usado ${n} (2, +1 a cada nível ímpar além do 3, máx. 4); deslocamento −10 m (mín. 1 m), falha automática em Agilidade/Acrobacia/Furtividade, −3 Esquiva; regenerar/dispensar: movimento (H2 p. 66).`);
-      if (id === "ouroReluzente") linhas.push(`Exige Bomba Luminosa (item da cena); Agilidade/Prontidão Dif comum ${difComum} ou ofuscado 3 turnos${n >= 7 ? "; Nv 7: diâmetro comum" : ""}${n >= 10 ? "; Nv 10: 1º turno cego" : ""} (H2 p. 66–67).`);
+      if (id === "ouroReluzente") linhas.push(`Custo ${n} de chakra (nível usado, LB p. 86); exige Bomba Luminosa (item da cena); Agilidade/Prontidão Dif comum ${difComum} ou ofuscado 3 turnos${n >= 7 ? "; Nv 7: diâmetro comum" : ""}${n >= 10 ? "; Nv 10: 1º turno cego" : ""} (H2 p. 66–67).`);
       if (id === "mantoDeAreiaDeFerro") linhas.push("1 de dureza de corpo inquebrável, 1 de chakra/turno mantido, 3 compartimentos de areia; abaixo de 1 compartimento no fim do turno desfaz (H2 p. 67–68).");
       if (id === "membrosDeFerro") linhas.push(`Cada membro: 1 compartimento + 1 de chakra, tamanho ${n >= 8 ? "Enorme" : "Grande"}, dureza padrão, dano de arma ${n >= 10 ? 6 : n >= 8 ? 4 : 3}${n >= 6 ? `; Nv 6: asas, Voo = Espírito ${esp}` : ""} (H2 p. 68–69).`);
       if (id === "areiaDeFerroVenenosa") linhas.push("2 doses/compartimento, 2 min/compartimento, duração 1 mês; 1 tipo de veneno por vez; 3 compartimentos formam o Manto envenenado (H2 p. 69) — veneno/dose são da cena/mesa.");
@@ -3731,7 +3853,19 @@ export function planoTecnicasEspecie(especieId, o = {}) {
       camuflagem: { camuflagemTotal: true, exigeParado: true,
         fonte: "H1 p. 69-71" },
       divisaoAnimal: { divideEm: 2, tamanhoMenor: 1,
-        minimoDivisao: "medio", custoChakra: 0, fonte: "H1 p. 69-70" }
+        minimoDivisao: "medio", custoChakra: 0, fonte: "H1 p. 69-70" },
+      // Onda 2: assistida com consequencia fechada na descricao;
+      // custo segue nao consta onde o catalogo nao fecha.
+      imergir: { efeito: "imergir", elemento: "doton",
+        fonte: "LB p. 229; GAS p. 47" },
+      hengeKongounyoi: { efeito: "henge", forma: "kongounyoi",
+        fonte: "LB p. 230; GAS p. 10-12" },
+      kyodaigumo: { kuchiyoseMinimo: 6, fala: true,
+        tamanhoMaximo: "imenso", fonte: "H2 p. 36-37" },
+      leitoDeMorte: { gatilho: "ultimoAtaqueCena",
+        condicao: "algemar", nivel: "maiorPossivel",
+        duracao: "continua", retornaSemMorrer: true,
+        fonte: "H2 p. 36-37" }
     }[id] ?? null;
     const consequencia = {
       engolimento: "Completa, imersa: Agarrar de surpresa (Furtividade), alvo menor fica Atordoado; inicio do turno dele, Padrao: Forca vs Forca ou Escapar Dif 9 + Forca da salamandra; falha = presa + dano fixo = Veneficio do invocador (H2 p. 84-85). Custo nao consta — nada debitado.",
@@ -3820,6 +3954,22 @@ export function planoCompra(saldos, preco) {
 export function recuperacaoDescanso(vigor, espirito, metabolismo = false) {
   const mult = sim(metabolismo) ? 2 : 1;
   return { vit: (10 + 2 * dec(vigor)) * mult, chakra: (5 + 2 * dec(espirito)) * mult, metabolismo: sim(metabolismo) };
+}
+
+/** Descanso fracionado opcional (LB p. 259; decisão Ricardo
+ * 2026-12-26, opção do mestre desligada por padrão): cada hora
+ * completa = 1/8 do descanso completo, arredondando p/ cima
+ * (LB p. 26), sem passar do completo. `horasAntes` = horas já
+ * creditadas na mesma janela de 8 h — credita só a diferença,
+ * então 8×1 h soma exatamente o completo, nunca mais. */
+export function recuperacaoDescansoFracionado(vigor, espirito, metabolismo = false, horasAntes = 0, horasNovas = 0) {
+  const antes = Math.min(8, nn(horasAntes));
+  const total = Math.min(8, antes + nn(horasNovas));
+  const completo = recuperacaoDescanso(vigor, espirito, metabolismo);
+  const fracao = (valor, horas) => Math.ceil(valor * horas / 8);
+  return { vit: fracao(completo.vit, total) - fracao(completo.vit, antes),
+    chakra: fracao(completo.chakra, total) - fracao(completo.chakra, antes),
+    horasTotais: total, completo: total >= 8, metabolismo: completo.metabolismo };
 }
 
 export function valorVenda(preco) {
@@ -4120,8 +4270,56 @@ export function deslocamentoDominioVento(deslocamento) {
 export function raioIlusaoMusical(arte) {
   return 5 + nn(arte);
 }
-export function difIlusaoMusical(difComArte) {
-  return dec(difComArte) - 1;
+/** Dif da Ilusão Musical (GAS p. 36–37, decisão Ricardo
+ * 2026-12-26): parâmetro da técnica passa a ser Arte e −1;
+ * sem redução por múltiplos alvos. Estruturado por técnica:
+ * Encantar/Fascinar 6+Arte−1 (+Ilusão Profunda; Encantar em
+ * combate −6 mantido), Magen 8+nível+½Arte↑ (exemplo do
+ * livro; Ilusão Profunda já inclusa no 9 base, LB p. 234),
+ * Flauta 8+Arte (base 9+Arte, H2 p. 105-106), Miragem sem
+ * Dif de resistência (LB p. 82 — nada inventado). Número
+ * solto mantém a conta antiga (difComArte −1). */
+export function difIlusaoMusical(arg) {
+  if (typeof arg === "number" || typeof arg === "string")
+    return dec(arg) - 1;
+  const o = obj(arg);
+  const arte = nn(o.arte, 99), int = nn(o.inteligencia, 99);
+  const nivel = Math.min(10, nn(o.nivelUsado ?? o.nivelPoder, 10));
+  const profunda = sim(o.ilusaoProfunda) ? 1 : 0;
+  const id = textoTrim(o.tecnicaId) || textoTrim(o.efeitoId)
+    || textoTrim(o.poderId);
+  const poder = textoTrim(o.poderId);
+  const base = { raio: raioIlusaoMusical(arte),
+    semReducaoMultiAlvo: true, fonte: "GAS p. 36–37" };
+  if (id === "miragem")
+    return { ...base, dif: null, difBase: null, difDelta: 0,
+      formula: "sem Dif de resistência (LB p. 82)" };
+  if (poder === "magen" || id === "magen") {
+    const difBase = 9 + nivel + Math.ceil(int / 2) + profunda;
+    const dif = 8 + nivel + Math.ceil(arte / 2);
+    return { ...base, dif, difBase, difDelta: dif - difBase,
+      formula: `8 + nível ${nivel} + ½ Arte ${arte} (↑)` };
+  }
+  if (["flautaDemoniaca", "ilusoesAvancadas"].includes(id)
+    || poder === "mateki") {
+    const difBase = 9 + arte, dif = 8 + arte;
+    return { ...base, dif, difBase, difDelta: dif - difBase,
+      formula: `8 + Arte ${arte}` };
+  }
+  if (["encantar", "fascinar"].includes(id)) {
+    const combate = id === "encantar" && sim(o.emCombate) ? 6 : 0;
+    const difBase = 6 + int + profunda - combate;
+    const dif = 6 + arte - 1 + profunda - combate;
+    return { ...base, dif, difBase, difDelta: dif - difBase,
+      formula: `6 + Arte ${arte} −1${profunda ? " + Ilusão Profunda" : ""}${combate ? " −6 em combate" : ""}` };
+  }
+  // Técnica declarada aplicável sem fórmula conhecida: só o
+  // −1 fechado sobre a Dif informada; parâmetro é da mesa.
+  const difBase = o.difBase == null && o.difComum == null ? null
+    : dec(o.difBase ?? o.difComum);
+  return { ...base, dif: difBase === null ? null : difBase - 1,
+    difBase, difDelta: -1,
+    formula: "Dif da técnica com Arte como parâmetro −1 (mesa confere o parâmetro)" };
 }
 /** Lote A v3.77.358 — Domínios (LB p. 72–74): plano único consumido
  * no uso de poder comum/preparo; cena (água natural, ambiente
@@ -4447,7 +4645,8 @@ export function planoKageyose(nivelPoder, inteligencia) {
  * de card. Fora do mapa = sem linha, sem chute. */
 export function linhasPlanoEfeito(efeitoId, o = {}) {
   const { nivelUsado = 1, inteligencia = 0, rastrear = 0,
-    forca = 0, espirito = 0, comprado = null, ocultismo = null } = o ?? {};
+    forca = 0, espirito = 0, comprado = null, ocultismo = null,
+    arte = 0 } = o ?? {};
   const n = nivelNaFaixa(_descritorRestritoPorEfeito(efeitoId), nivelUsado);
   switch (efeitoId) {
     case "shintenshin": {
@@ -4494,6 +4693,136 @@ export function linhasPlanoEfeito(efeitoId, o = {}) {
     case "chuvaDeEsporos":
       return { custoChakra: n, linhas: [
         `Infectado drena ${Math.ceil(n / 2)} de chakra/turno (metade do nível usado ${n}, p/ cima); após 1 turno atacável (dureza comum), após 3 turnos Impedido, após 8 Indefeso, após 10 vira Clone Zetsu com o chakra absorvido; recolher por toque = padrão; sem chakra negativo${n >= 10 ? "; Nv 10: Impedido em 1, Indefeso em 5, drena até matar" : ""} (H2 p. 135).`] };
+
+    // Onda 2 Hijutsus — consequencia fechada na descricao do
+    // efeito (descricao primeiro); custo da descricao, silêncio
+    // do livro = null (nao debita inventado). Alvo/cena da mesa.
+    case "juuinJutsu":
+      return { custoChakra: 10, linhas: [
+        "Alcance Medio 50 m, permanente, so indefeso/fora de combate, sem teste de acerto; inconsciente 4 h, 1 dado/hora, soma 24+ adapta, senao morre (mestre pode alterar) (H1 p. 55)."] };
+    case "senninkaNivel5":
+      return { custoChakra: 2, linhas: [
+        `Segundo Estagio parcial apos Primeiro completo: 1 bonus continuo incluso + ate 4/turno; Acelerado e Chakra +${3 * n} (3xnivel ${n}, 1x/cena) na lista (H1 p. 81).`] };
+    case "corrente":
+      return { custoChakra: null, linhas: [
+        "Pessoal, continua: braco estica ate 10 m, Agarrar a distancia sem penalidades de precisao (teste CC inalterado) (H1 p. 81). Custo nao consta — nada debitado."] };
+    case "transferenciaCelular":
+      return { custoChakra: null, linhas: [
+        "Toque, 1 rodada, so fora de combate, sem teste: absorve toda a Vitalidade restante do alvo (mata) ou doa ate 15 a compativel com Juuinka e reduz de tamanho ate sugar de novo (H1 p. 82). Custo nao consta — nada debitado."] };
+    case "arsenalCompleto":
+      return { custoChakra: 1, linhas: [
+        "Gerar arma nao especial do arsenal: 1 chakra, Sacar Arma parcial (Saque Rapido afeta); compartimentos nao gastam; arma unica guardada ocupa 0; Destreza 12 = +1 dano de arma derivada (H2 p. 23)."] };
+    case "desenhosRastreadores":
+      return { custoChakra: n >= 7 ? 7 : 2, linhas: [
+        `Ate ${Math.max(0, nn(arte))} desenho(s) (Arte), alcance ${n >= 7 ? 50 : 20} m cada, 5 turnos, varredura ${n >= 7 ? 2 : 5} rodadas; visao conectada = desprevenido; ataque contra desenho = sucesso automatico (H2 p. 25-26).`] };
+    case "nevoaDeTinta":
+      return { custoChakra: 5, linhas: [
+        "Completa, pessoal, instantanea: Furtividade em combate sem cobertura (teste livre incluso), desloca sem ataque oportuno; ofensiva ou sem cobertura ate o fim do proximo turno encerra (H2 p. 26)."] };
+    case "sumiBushinNoJutsu":
+      return { custoChakra: 1, linhas: [
+        "1 chakra/clone, continua: 1 clone sem penalidade CC/Esquiva; Henge livre ao criar (Dif pela Arte); ponto de partida Sumi como Mizu Bunshin; visao compartilhada = desprevenido; destruido mancha adjacentes (H2 p. 29)."] };
+    case "olhoDeAranha":
+      return { custoChakra: 1, linhas: [
+        "Parcial, 1 chakra p/ ativar/manter: Perito em testes de Percepcao visual pagando 1/teste; Mira Apurada se cumprir pre-requisitos, acerto com grau minimo 2 (H2 p. 34)."] };
+    case "kumoSoukei":
+      return { custoChakra: 1, linhas: [
+        `Circulo ${30 + 3 * nn(espirito)} m de diametro (30+3xEspirito ${nn(espirito)}), continua: detecta quem toca a teia, mesmo dormindo; visao de chakra passa a metade do deslocamento; dureza imaginaria comum (H2 p. 37).`] };
+    case "kumoSauseiTekunikku":
+      return { custoChakra: 0, linhas: [
+        "Pessoal, permanente, sem custo: Kousen natural dos dedos (exige Usar Arma), aceita flechas sem reduzir alcance (H2 p. 37-38)."] };
+    case "yamataNoJutsu":
+      return { custoChakra: 5, linhas: [
+        "Movimento, continua: Enorme, Destreza = bonus de Forca/Vigor, dureza de corpo +1; so Hebi Ninpou, sem selos nem penalidade de combate proximo; Nv2 Imenso, dureza +2, custo 7 (H2 p. 41-42)."] };
+    case "bracosDeSerpente":
+      return { custoChakra: 4, linhas: [
+        "Pessoal, continua, sem selos: arma longa 6 m, dano de arma 3, bloqueia armado/energizado, Des no dano, extensao dos bracos (sem empunhar/tecnicas), dureza comum (H2 p. 40)."] };
+    case "sojasosaiNoJutsu":
+      return { custoChakra: 10, linhas: [
+        "Toque, 2 rodadas: CC contra defesa p/ segurar a mao; alvo agarrado, completado mata ambos; interromper cancela; clone/alvo errado = atordoado ate o fim da cena; sem Clone Verdadeiro (H2 p. 42)."] };
+    case "conexaoCorpo":
+      return { custoChakra: 4, linhas: [
+        `Completa, sustentada, sem selos: alcance ${10 + 2 * nn(ocultismo)} m (10+2xOcultismo), circulo 1 m; dano no usuario = dano na vitima ignorando dureza de corpo (decepamento nao decepa a vitima); sair do circulo pausa (H2 p. 45-46).`] };
+    case "conexaoBoneco":
+      return { custoChakra: 4, linhas: [
+        `Completa, sustentada, sem selos: alcance ${10 + 2 * nn(ocultismo)} m; dano no boneco = dano na vitima ignorando dureza; boneco 1 compartimento, absorcao 3xMecanismos; quebrado nao reusa na cena/alvo (H2 p. 46-47).`] };
+    case "pontosVitais":
+      return { custoChakra: 0, linhas: [
+        "Padrao, pessoal, 1x/ritual: Golpear em si em orgao vital, grau minimo 2 e sangramento 1 nos dois (H2 p. 47)."] };
+    case "bastiaoInsano":
+      return { custoChakra: 0, linhas: [
+        "Parcial, continua: inimigos -2 p/ acertar quem nao seja o usuario ate o fim do combate; sem bonus de defesa (exceto Reflexos/Intuicao); 1 aliado ativo por vez (H2 p. 47)."] };
+    case "avancoOfensivo":
+      return { custoChakra: 0, linhas: [
+        "Parcial: Investida com ambas as armas Jashin, +1 dano e +0,5 grau; defesa do alvo = Defesa Debilitada -2 ate o fim do proximo turno do usuario (H2 p. 47-48)."] };
+    case "explosaoSonora":
+      return { custoChakra: n >= 7 ? n : 4, linhas: [
+        `Alvo unico, 1 turno: Vigor Dif padrao-2 no inicio do turno ou ${n >= 7 ? n : 2} de dano ignorando dureza/absorcao e tonto${n >= 7 ? "; surdo ate o fim do proximo turno do usuario" : ""}${n >= 10 ? "; grau minimo 2, 3 acertos/cena = surdez permanente" : ""} (H2 p. 51-52).`] };
+    case "badalarDoSino":
+      return { custoChakra: null, linhas: [
+        `Alvo unico, ${n >= 10 ? 2 : 1} turno(s): Vigor Dif padrao-2 ou ${n >= 10 ? "paralisado" : n >= 8 ? "impedido + atordoado" : "impedido"} (H2 p. 52). Custo nao consta — nada debitado.`] };
+    case "osekkai":
+      return { custoChakra: null, linhas: [
+        "Alcance 10 m, concentracao, sem selos: escuta e interpreta ruidos minimos (H2 p. 52). Custo nao consta — nada debitado."] };
+    case "onseiSousa":
+      return { custoChakra: 1, linhas: [
+        `Concentracao: cria/reproduz sons e vozes; Inteligencia Dif ${9 + n + Math.ceil(nn(arte) / 2)} (9+nivel+1/2 Arte p/ cima) p/ notar o falso; gravado em pergaminho repete ate 18 s (H2 p. 52-53).`] };
+    case "membrosEsticaveis":
+      return { custoChakra: 2, linhas: [
+        `Sustentada: alcance ${10 + nn(ocultismo)} m (10+Ocultismo; terra metade), CC nos ataques, dano no membro = dano no usuario, critico cortante amputa; so Jiongu/elemental basico enquanto ativo (H2 p. 58).`] };
+    case "hasukonsutoraku":
+      return { custoChakra: 1, linhas: [
+        "1 chakra + 1 coracao por clone, continua: Vit 1/5 da maxima, chakra dividido, Canhao do elemento do coracao sem penalidade de clone ate o nivel de Jiongu; critico perde coracao, sem coracao destroi (H2 p. 61-62)."] };
+    case "akurobatto":
+      return { custoChakra: 0, linhas: [
+        "Padrao: ate 7 Espadas Super-Vibrantes; 3+ sem bonus de dano exceto Dano Extra; ataques = Ataque Giratorio; incompativel com outras armas (H2 p. 71)."] };
+    case "fissao":
+      return { custoChakra: null, linhas: [
+        "Duplicata perfeita 1x/cena, continua ate o fim da cena: Vit/Chakra divididos, -2 Vigor/Forca/Atletismo nos dois, Comandar Parceiro e divisao de dano; alternativa ao Kawarimi (H2 p. 72-73). Custo nao consta — nada debitado."] };
+    case "reducaoDePeso":
+      return { custoChakra: 5, linhas: [
+        `Voo = Espirito ${nn(espirito)}, golpes fisicos -2 dano base; toque concede a ate ${n} alvo(s) a 5/alvo; ou +10 m em terra com concentracao${n >= 8 ? "; Nv8 objetos e Defender com Tecnica parcial LM+2" : ""} (H2 p. 73).`] };
+    case "golemDePedra":
+      return { custoChakra: n, linhas: [
+        `${n >= 10 ? "Enorme, comando por acoes livres, continua" : "Grande, Comandar Parceiro"}, dobro da dureza comum, imune a genjutsu/mental, usa Doton; restaurar dureza 1x/golem com acao livre (H2 p. 74). Custo nivel usado (efeito Doton).`] };
+    case "montaria":
+      return { custoChakra: 5, linhas: [
+        `Montaria ${n >= 5 ? "Enorme, ate 5 pessoas, Voo = Arte" : "Grande, ate 2 pessoas"}, absorcao ${8 * nn(arte)} (8xArte), deslocamento ${10 + Math.floor(nn(arte) / 2)} m + tamanho; material de explosao de nivel igual/menor; viagem metade do custo, permanente (H2 p. 77-78).`] };
+    case "minaExplosiva":
+      return { custoChakra: null, linhas: [
+        `Argila = nivel usado ${n}; tarja explosiva com dano/Dif do poder, ativa a 2 m ou remoto no alcance comum${n >= 6 ? "; Nv6 multiplas a distancia, completa, ate o nivel em locais a 15 m, 1 ativacao remota/rodada" : ""} (H2 p. 78-79). Chakra nao consta — argila debita no recurso.`] };
+    case "nendoBunshin":
+      return { custoChakra: 1, linhas: [
+        "1 chakra/clone + 1 ou mais de argila: material/ponto de ativacao Kibaku (destroi, exceto Algemar); Raiton dissipa sem explodir (H2 p. 80)."] };
+    case "relampagoNegro":
+      return { custoChakra: 2, linhas: [
+        "Modo: +2 chakra por efeito Raiton (nao Energizar), critico com 2 a menos nos dados, nao acumula com Lamina de Raios Nv9 (H2 p. 104)."] };
+    case "ilusoesAvancadas":
+      return { custoChakra: 5, linhas: [
+        `Flauta: Dif ${9 + nn(arte)} (9+Arte), multiplos alvos -1-1/alvo; novos usos 5 chakra (Informacao/Atitude/Nocautear/Paralisar); cancelamento Magen com dano minimo = Arte ${nn(arte)} (H2 p. 105-106).`] };
+    case "shukyokuDaikyusetsuMakyoNoRan":
+      return { custoChakra: 5, linhas: [
+        `Parcial: vermes dos Dokis (NC 9+) alcance 6 m, dano = Kuchiyose Doki + 1/2 Arte (${Math.floor(nn(arte) / 2)}), sem bloqueio, ignora barreiras/dureza/absorcao (H2 p. 107-108).`] };
+    case "efemeroptero":
+      return { custoChakra: 5, linhas: [
+        `Sob Imergir: 5 chakra + 1 min concentracao, depois ${50 * nn(espirito)} m por 6 s (50xEspirito) sem custo; Imergir Perfeito padrao 1 chakra atravessa solido sem oportuno (H2 p. 134-135).`] };
+    case "zekkaKonzetsuNoJutsu":
+      return { custoChakra: 5, linhas: [
+        "Completa, permanente, voluntario e fora de combate: falar da informacao assegurada = paralisado 1 min sem falar; remocao 1 h, Fuuinjutsu 8+, Ocultismo Dif 30, falha mata (H2 p. 9)."] };
+    case "jigoJubakuNoIn":
+      return { custoChakra: 7, linhas: [
+        `Padrao, sustentada: Prestidigitacao x Prontidao + CC p/ tocar; ativar livre = paralisado; libertar padrao Espirito Dif ${9 + 2 * n} (9+2xnivel), -1/turno; notar/remover Procurar Dif 9+Prestidigitacao (H2 p. 10).`] };
+    case "uraShisoFuuinjutsu":
+      return { custoChakra: 20, linhas: [
+        `Implantar ritual 1 h, 20 chakra, permanente: na morte, apos 1 rodada esfera ${15 + 3 * nn(espirito)} m (15+3xEspirito) sela/mata; sair Agilidade/Prontidao Dif ${8 + 2 * n}, sem saber -2, sem deslocar falha (H2 p. 10-11).`] };
+    case "voo":
+      return { custoChakra: 4, linhas: [
+        `Pessoal, sustentada: +10 m deslocamento, Voo = Espirito ${nn(espirito)}, Alado${n >= 7 ? "; Nv7 toque +4 chakra concede a segundo alvo" : ""} (H2 p. 16).`] };
+    case "kujakuMyohoSaimin":
+      return { custoChakra: 3, linhas: [
+        `1 alvo por vez (livre p/ libertar): Dif ${8 + n + Math.ceil(nn(inteligencia) / 2)} (8+nivel+1/2 Inteligencia p/ cima), sem contato visual; Int 10 em capanga = Controlar Mente; 1 Ponto de Saude + 3 chakra (H2 p. 17).`] };
+    case "kujakuMyohoGenei":
+      return { custoChakra: 0, linhas: [
+        "Livre, so morrendo: se morrer na cena volta espirito apos 2 turnos, intocavel/genjutsu imune, chakra completo -10/turno ate acabar chakra/cena (H2 p. 17-18)."] };
     default: {
       // Onda 84: mesma tabela do descritor — custo do card = custo
       // prometido, sem segunda fonte.
@@ -5151,10 +5480,15 @@ export function planoTecnicaAptidao(id, o = {}) {
     // v3.77.334: helpers órfãos ganham executor via técnica de aptidão.
     case "ilusaoMusical": {
       const arte = nn(o.arte, 99);
-      const dif = o.difBase == null ? null : difIlusaoMusical(o.difBase);
+      const musical = difIlusaoMusical({ tecnicaId: o.tecnicaId,
+        efeitoId: o.efeitoId, poderId: o.poderId, arte,
+        inteligencia: o.inteligencia, nivelUsado: o.nivelUsado,
+        ilusaoProfunda: o.ilusaoProfunda, emCombate: o.emCombate,
+        difBase: o.difBase });
+      const dif = musical.dif;
       return { ok: true, id, custoChakra: 0, dif, raio: raioIlusaoMusical(arte),
         teste: "Inteligência", fonte: "GAS p. 36–37",
-        nota: `Emanação esférica de raio ${raioIlusaoMusical(arte)} m (5+Arte); todos na área exceto o usuário testam, sem poupar ninguém; surdos imunes; duas mãos no instrumento, sem selos; nunca com Técnica Acelerada/meta. Custo é o da técnica propagada (não recobrado aqui).` };
+        nota: `Emanação esférica de raio ${raioIlusaoMusical(arte)} m (5+Arte); Dif com Arte como parâmetro −1${dif === null ? "" : `: ${dif} (${musical.formula})`}, sem redução por múltiplos alvos; todos na área exceto o usuário testam, sem poupar ninguém; surdos imunes; duas mãos no instrumento, sem selos; nunca com Técnica Acelerada/meta. Custo é o da técnica propagada (não recobrado aqui).` };
     }
     case "hengePerfeito": {
       const disf = nn(disfarce, 99);
@@ -5450,20 +5784,70 @@ export function estadoEfeitoNinpouNovo(efeitoId, o = {}) {
  * de cena (prisão/passe) é da mesa, sem inventar Dif/custo. */
 export function planoKongounyoi(acaoId, o = {}) {
   const ctx = obj(o), nc = nn(ctx.ncMacaco, 99);
-  const acoes = { alongar: "Alongar Bastão", afinar: "Afinar Bastão",
-    enjaular: "Enjaular", ataqueOculto: "Ataque Oculto",
-    arremessar: "Arremessar o bastão", passar: "Passar o bastão",
-    impedirPasse: "Impedir o passe", versaoHijutsu: "Versão Hijutsu" };
+  const hijutsu = ctx.versaoHijutsu === true;
+  const acoes = { transformar: "Henge: Kongounyoi", alongar: "Alongar Bastão",
+    afinar: "Afinar Bastão", enjaular: "Enjaular",
+    ataqueOculto: "Ataque Oculto", arremessar: "Arremessar o bastão",
+    passar: "Passar o bastão", impedirPasse: "Impedir o passe",
+    versaoHijutsu: "Versão Hijutsu" };
   const nome = pp(acoes, txt(acaoId) ?? "");
   if (!nome) return { ok: false, motivo: `Sub-ação do Kongounyoi desconhecida: ${tx(acaoId)}.` };
-  return { ok: true, acaoId, nome, danoArma: nc >= 16 ? 6 : 5, dureza: 35,
-    alcanceMetros: 6, custoChakra: null, fonte: "GAS p. 10–13",
-    linhas: [`${nome}: Bastão Adamantino dano de arma +${nc >= 16 ? 6 : 5}${nc >= 16 ? " (macaco NC 16+)" : ""}, alcance 6 m, dureza de corpo 35.`,
-      acaoId === "passar" || acaoId === "impedirPasse"
-        ? "Passar/arremessar o bastão entre usuários — e impedir o passe — conforme GAS p. 13; posição/teste da cena são da mesa."
-        : acaoId === "versaoHijutsu"
-        ? "Melhorias da Versão Hijutsu e invocação portadora do bastão: ver texto do hijutsu (GAS p. 10–13); custo não recobrado aqui."
-        : "Alongar/Afinar/Enjaular/Ataque Oculto: efeito de cena da mesa; custo/Dif próprios não constam no catálogo — não debita inventado."] };
+  const danoArma = nc >= 16 ? 6 : 5;
+  const base = { ok: true, acaoId, nome, danoArma, dureza: 35,
+    alcanceMetros: 6, fonte: "GAS p. 10–13" };
+  const cabeca = `${nome}: Bastão Adamantino dano de arma +${danoArma}${nc >= 16 ? " (macaco NC 16+)" : ""}, alcance 6 m, dureza de corpo 35, sem Energizar (GAS p. 11).`;
+  switch (acaoId) {
+    case "transformar":
+      return { ...base, custoChakra: 10, quemPaga: "invocação",
+        linhas: [cabeca, "Transformação: 10 de chakra pagos pela invocação (NC mín. 12, tamanho mín. Médio); ação padrão, ou livre junto à invocação; duração sustentada pela invocação (GAS p. 11)."] };
+    case "alongar": {
+      const alcanceCCMetros = hijutsu ? 10 + nn(ctx.vigorMacaco, 99) : 10;
+      return { ...base, custoChakra: 1, quemPaga: "invocação", alcanceCCMetros,
+        linhas: [cabeca, `Alongar: ação de movimento da invocação + 1 chakra; atacar corporalmente (CC) até ${alcanceCCMetros} m${hijutsu ? " (10 + Vigor da invocação, Versão Hijutsu)" : ""}; voltar ao tamanho normal é ação livre (GAS p. 11${hijutsu ? "–12" : ""}). Clicar de novo volta sem custo.`] };
+    }
+    case "afinar": {
+      const danoArmaAfinado = hijutsu ? (nc >= 16 ? 4 : 3) : 2;
+      return { ...base, custoChakra: 2, quemPaga: "invocação", danoArmaAfinado,
+        linhas: [cabeca, `Afinar: ação de movimento da invocação + 2 chakra; dano de arma reduzido para +${danoArmaAfinado}, Acuidade aplicável e Destreza pode substituir Força no dano; voltar à espessura normal é ação livre (GAS p. 12). Clicar de novo volta sem custo.`] };
+    }
+    case "enjaular":
+      return { ...base, custoChakra: 6, quemPaga: "invocação",
+        durezaBarreira: nc + 4,
+        linhas: [cabeca, `Enjaular: 6 chakra da invocação; regras do Barreira Nv 6 com dureza NC da invocação + 4 = ${nc + 4}; testes com a precisão do invocador e ações pagas por ele${hijutsu ? " (Versão Hijutsu: custos/precisão podem ser da invocação)" : ""} (GAS p. 12).` ] };
+    case "ataqueOculto":
+      return { ...base, custoChakra: 0, quemPaga: "invocação",
+        linhas: [cabeca, hijutsu
+          ? "Ataque Oculto (Hijutsu): só ação padrão da invocação, sem regra de Parceiros, dano teto Força da invocação − 3 sem bônus de Força; gatilho: inimigo bem-sucedido em Bloqueio/Esquiva/Antecipar contra o usuário (GAS p. 12)."
+          : "Ataque Oculto: ação de movimento + padrão da invocação quando o inimigo é bem-sucedido em Bloqueio/Esquiva/Antecipar contra o usuário; dano afetado pela regra de Parceiros (GAS p. 12)."] };
+    case "passar": case "arremessar":
+      return { ...base, custoChakra: 0,
+        linhas: [cabeca, "Passar o bastão: com Saque Rápido de ambos, arremessar um para o outro é ação livre (nunca fora dos turnos), até 10 m com caminho livre (GAS p. 13)."] };
+    case "impedirPasse":
+      return { ...base, custoChakra: 0,
+        linhas: [cabeca, "Impedir o passe: exige forma de bloquear (Barreira, Apanhar Objeto entre os dois etc.) e superar o CC/CD de quem passa (contra LM +2 se Barreira, Bloqueio se Apanhar Objeto, CD se técnica); ações gastas independente do resultado (GAS p. 13). Teste da cena: mesa."] };
+    default:
+      return { ...base, custoChakra: null,
+        linhas: [cabeca, "Versão Hijutsu: sem Usar Arma; Alongar livre p/ 1 ataque imediato (teto 10+Vigor); Afinar dano +3 (NC 16+: +4); Enjaular pode custar da invocação com precisão dela; Ataque Oculto só padrão, teto Força−3 (GAS p. 12)."] };
+  }
+}
+
+/** Senjutsu Nv2 (GAS p.18–19; decisão Ricardo 2026-12-26):
+ * bônus temporário de cena pode passar do máximo normal;
+ * no fim da cena o excedente some (volta ao teto, sem tirar
+ * abaixo dele — bônus já gasto não é subtraído de novo). */
+export function bonusSenjutsuNv2Cena(o = {}) {
+  const ctx = obj(o);
+  const atual = Math.max(-99, Math.min(9999, inteiro(ctx.atual)));
+  const max = nn(ctx.max, 9999);
+  const valor = nn(ctx.valor, 30);
+  const novo = Math.min(9999, atual + valor);
+  return { novo, excedente: Math.max(0, novo - max) };
+}
+export function expirarBonusSenjutsuNv2Cena(o = {}) {
+  const ctx = obj(o);
+  const atual = Math.max(-99, Math.min(9999, inteiro(ctx.atual)));
+  const max = nn(ctx.max, 9999);
+  return atual > max ? max : atual;
 }
 
 /** Senjutsu Nv2/Nv3 (GAS p. 16–21). */
@@ -5474,13 +5858,18 @@ export function planoSenjutsuNivel(o = {}) {
     case "chakra": case "vitalidade":
       if (nivel < 2) return recusa("Bônus Chakra +20/Vitalidade +30 é do Senjutsu Nível 2 (GAS p. 16–21).");
       return { ok: true, nivel, opcao, valor: opcao === "chakra" ? 20 : 30,
-        usosPorCena: 1, fonte: "GAS p. 16–21",
-        linhas: [`Senjutsu Nv2: ${opcao === "chakra" ? "Chakra +20" : "Vitalidade +30"}, 1×/cena.`] };
+        usosPorCena: 1, excedeMaximo: true, duracao: "cena",
+        fonte: "GAS p. 16–21",
+        linhas: [`Senjutsu Nv2: ${opcao === "chakra" ? "Chakra +20" : "Vitalidade +30"}, 1×/cena; pode ficar acima do máximo durante a cena e o excedente some no fim dela.`] };
     case "surto":
       if (nivel < 3) return recusa("Surto de Chakra Natural é do Senjutsu Nível 3 (GAS p. 16–21).");
+      // Decisão Ricardo 2026-12-26: Surto só serve para entrar;
+      // já no Modo Eremita recusa sem consumir o 1×/dia.
+      if (ctx.modoEremitaAtivo === true)
+        return recusa("Surto de Chakra Natural só serve para entrar no Modo Eremita — já está no modo, então não consome o 1×/dia (fica guardado).");
       return { ok: true, nivel, opcao, acao: "padrao", usosPorDia: 1,
-        fonte: "GAS p. 16–21",
-        linhas: ["Surto de Chakra Natural: ação padrão, 1×/dia, entra no Modo Eremita imediatamente."] };
+        somenteEntrar: true, fonte: "GAS p. 16–21",
+        linhas: ["Surto de Chakra Natural: ação padrão, 1×/dia, entra no Modo Eremita imediatamente (só para entrar; já no modo, recusa sem consumir)."] };
     case "sensor":
       if (nivel < 2) return recusa("Sensor Senjutsu Aprimorado é do Nível 2; Maximizado, do Nível 3 (GAS p. 16–21).");
       return { ok: true, nivel, opcao,
@@ -5980,7 +6369,68 @@ export function planoCloneReservaZetsu(o = {}) {
   if (nn(c.vigor) < 12)
     return { ok: false, fonte: "H2 p. 134",
       motivo: "Clone Reserva exige Vigor 12 (H2 p. 134)." };
-  return { ok: true, custoVitalidade: 3, custoChakra: 5,
+  const acao = ["manter", "assumir", "retornar"].includes(c.acao)
+    ? c.acao : "manter";
+  const devolve = acao !== "manter";
+  return { ok: true, acao, custoVitalidade: devolve ? 0 : 3,
+    custoChakra: devolve ? 0 : 5,
+    reembolsoVitalidade: devolve ? 3 : 0,
+    reembolsoChakra: devolve ? 5 : 0,
     fonte: "H2 p. 134",
-    linhas: ["Clone Reserva: 3 de Vitalidade e 5 de chakra ficam no clone reserva até ele assumir o posto de principal ou retornar (H2 p. 134)."] };
+    linhas: [devolve
+      ? `Clone Reserva ${acao === "assumir" ? "assume o posto de principal" : "retorna aos ativos"}: 3 de Vitalidade e 5 de chakra permanentes são recuperados (H2 p. 134).`
+      : "Clone Reserva: 3 de Vitalidade e 5 de chakra ficam no clone reserva até ele assumir o posto de principal ou retornar (H2 p. 134)."] };
+}
+
+/** Gates de compra H2 (onda 2): numero/limite fechados do
+ * livro; compra em si e da ficha/mestre (so aviso, sem bloquear
+ * arrastar item) — mesmo padrao dos gates do lote A. */
+export function gateMestreDeManobras(o = {}) {
+  const compras = nn(obj(o).compras);
+  const ok = compras >= 1 && compras <= 3;
+  return { ok, compras, aptidoesManobra: 2 * Math.min(3, compras),
+    fonte: "H2 p. 23-24",
+    aviso: ok
+      ? `Mestre de Manobras: ${2 * compras} aptidoes de manobra a escolha, so armado; Destreza preenche pre-requisito de atributo das manobras (H2 p. 23-24).`
+      : "Mestre de Manobras pode ser comprada ate 3 vezes, manobras diferentes (H2 p. 23-24)." };
+}
+export function gateArteDeCombate(o = {}) {
+  const c = obj(o), ok = nn(c.arte) >= 2;
+  return { ok, fonte: "H2 p. 24",
+    gratis: ok ? ["peritoArte", "periciaInataArte"] : [],
+    aviso: ok
+      ? "Arte de Combate: Perito: Arte e Pericia Inata: Arte gratuitas (somam/ofertam no motor); dobro de Ryos no Sustento e economia, fora (H2 p. 24)."
+      : "Arte de Combate exige Arte 2 (H2 p. 24)." };
+}
+export function gateCombatenteSadico(o = {}) {
+  const c = obj(o), compras = nn(c.compras), ocultismo = nn(c.ocultismo);
+  const ok = compras >= 1 && compras <= 2
+    && (compras === 1 ? ocultismo >= 12 : ocultismo >= 16);
+  return { ok, compras, tecnicas: Math.min(2, compras),
+    fonte: "H2 p. 45",
+    aviso: ok
+      ? `Combatente Sadico: ${compras === 2 ? "Bastiao Insano e Avanco Ofensivo" : "uma tecnica entre Bastiao Insano e Avanco Ofensivo"} (H2 p. 45).`
+      : "Combatente Sadico: 1a compra Ocultismo 12; 2a compra (outra tecnica) Ocultismo 16 (H2 p. 45)." };
+}
+export function gateDuplaLinhagem(o = {}) {
+  const c = obj(o);
+  const maior = Math.max(nn(c.futton), nn(c.youton));
+  const ok = nn(c.espirito) >= 10 && maior >= 5;
+  return { ok, nivelCompartilhado: maior, fonte: "H2 p. 109-110",
+    gratis: ok ? { outroRestrito: 1, elementalBasico: 1 }
+      : { outroRestrito: 0, elementalBasico: 0 },
+    aviso: ok
+      ? `Dupla Linhagem: 1o nivel gratis no outro poder restrito e no elemental basico faltante; efeitos compartilhados no nivel maior (${maior}), exclusivos nao trocam (H2 p. 109-110).`
+      : "Dupla Linhagem exige Espirito 10 e Futton ou Youton 5 (H2 p. 109-110)." };
+}
+export function gateRinbo(o = {}) {
+  const c = obj(o), nivel = nn(c.nivel) >= 2 ? 2 : 1;
+  return { ok: true, nivel, perdeReanimacao: true,
+    custoChakra: 0, // sombra sem custo, so 1x/cena (decisao Ricardo 2026-12-26; H2 p.119-120)
+    sombrasMax: nivel >= 2 ? 4 : 1,
+    alcanceMetros: nivel >= 2 ? 5 : 2,
+    fonte: "H2 p. 119-120",
+    aviso: c.temReanimacao === true
+      ? "Rinbo: ao comprar, perde a Reanimacao do Caminho Externo para sempre e corpos reanimados saem do controle; sombra sem custo, criar 1x/cena (H2 p. 119-120)."
+      : "Rinbo: sombra sem custo, criar 1x/cena; PdM Importante recomendado (H2 p. 119-120)." };
 }

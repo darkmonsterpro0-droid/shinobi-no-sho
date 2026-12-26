@@ -30,7 +30,7 @@ export const EFEITOS_HIJUTSU = {
       "custoChakra": null,
       "custoVitalidade": null,
       "custosPk": null,
-      "descricao": "Uso do efeito Energizar do Dokujutsu: permite fixar uma dose de veneno em 1 arma usando chakra, transformando-a em uma arma venenosa. Custo de chakra não consta no livro.",
+      "descricao": "Uso do efeito Energizar do Dokujutsu: permite fixar uma dose de veneno em 1 arma usando chakra, transformando-a em uma arma venenosa. Custo: 3 de chakra, igual ao Energizar comum (decisão da mesa, 2026-12-26; o GAS não fecha o valor).",
       "fonte": "GAS p. 10"
     }
   ],
@@ -374,7 +374,7 @@ export const EFEITOS_HIJUTSU = {
           "nome": "Explosão Final",
           "custoPk": 0,
           "acao": "Padrão",
-          "descricao": "Ativa o efeito da técnica; todos dentro do raio são considerados indefesos e o dano é considerado um Golpe de Misericórdia; o usuário também é pego na explosão, sofrendo dano com Grau 3; as explosões ignoram qualquer nível de dureza. O livro não informa custo em PK para a Explosão Final (H1 p. 59–60)."
+          "descricao": "Ativa o efeito da técnica; todos dentro do raio são considerados indefesos e o dano é considerado um Golpe de Misericórdia; o usuário também é pego na explosão, sofrendo dano com Grau 3; as explosões ignoram qualquer nível de dureza. Sem custo em PK — só os estágios pagam (10 + 12 PK) (H1 p. 59–60)."
         }
       ],
       "descricao": "Efeito Kami Ninpou de nível 10. Pré-requisitos: Fuuinjutsu 8; Anjo de Papel; Shikigami no Mai nível 2 (aptidão). Alcance comum do poder; área de efeito: círculo com o triplo do tamanho comum do poder, ao redor do usuário; dano 2 por nível do Poder; duração Instantânea. Consiste na transformação do ambiente em bilhões de papéis e na utilização de fuuinjutsu para criar um selo explosivo em cada um deles; é uma técnica em partes e uma faca de dois gumes, pois causa danos severos ao usuário também. Primeiro Estágio: com uma Ação Completa, manipula todo o ambiente, transformando-o em bilhões de papéis; é uma técnica de concentração com custo de 10 Pontos Kami; se for interrompido até a conclusão do segundo estágio, a técnica é desfeita. Segundo Estágio: com outra Ação Completa, cria em cada papel um selo explosivo; a técnica se torna sustentada e possui custo de 12 Pontos Kami. Explosão Final: com uma Ação Padrão, ativa o efeito da técnica; a pressão das explosões faz com que todos dentro do raio sejam considerados indefesos e o dano seja considerado um Golpe de Misericórdia; o usuário também é pego na explosão, sofrendo dano com Grau 3; as explosões ignoram qualquer nível de dureza. O livro não informa ação nem custo de chakra fixos para o efeito em si (usa 'ver texto').",
@@ -1134,7 +1134,7 @@ export const EFEITOS_HIJUTSU = {
       "custoChakra": null,
       "custoVitalidade": null,
       "custosPk": null,
-      "descricao": "Aptidão restrita (pré-requisitos: Ocultismo 4, Força 4). O usuário recebe proficiência com a Foice de Jashin e a Lança Retrátil, podendo usá-las sem penalidades de precisão (ainda precisa preencher os pré-requisitos de Força específicos de cada arma). Caso compre Especialista, Dano Extra e/ou Crítico Aprimorado, recebe seus benefícios para todas as armas Jashin. Ambas as armas são compradas no mercado do submundo, com preços variando entre 50 e 100 Ryos, a critério do Mestre. Lança Retrátil (arma especial leve, +1 dano, crítico 14-15-16, 1 item/1 comp., Perfuração, dureza 20; requer Força 4): Sucção de Sangue (requer Força 8) causa +1 nível de sangramento em acertos críticos (só se não estiver usando com Ambidestria; decisão Ricardo, livro diz grau 3); pode ser usada em conjunto com a Foice de Jashin com Ambidestria. Foice de Jashin (arma especial mediana, +2 dano, alcance 6m, crítico 14-15-16, 1 item/2 comp., Perfuração, dureza 30; requer Força 10): Arma Manobrável (pode usar Derrubar e Agarrar sem as penalidades comuns); alcance de 6m por corrente (testes com CC, sem penalidade de combate próximo); Puxar (ação de movimento) puxa para perto um alvo agarrado pela foice (alvo tem direito a teste resistido de Força contra Força) ou puxa o próprio usuário até um objeto fixo agarrado; com Ambidestria, pode ser usada em uma única mão, mas apenas em conjunto com a Lança Retrátil.",
+      "descricao": "Aptidão restrita (pré-requisitos: Ocultismo 4, Força 4). O usuário recebe proficiência com a Foice de Jashin e a Lança Retrátil, podendo usá-las sem penalidades de precisão (ainda precisa preencher os pré-requisitos de Força específicos de cada arma). Caso compre Especialista, Dano Extra e/ou Crítico Aprimorado, recebe seus benefícios para todas as armas Jashin. Ambas as armas são compradas no mercado do submundo, com preços variando entre 50 e 100 Ryos, a critério do Mestre. Lança Retrátil (arma especial leve, +1 dano, crítico 14-15-16, 1 item/1 comp., Perfuração, dureza 20; requer Força 4): Sucção de Sangue (requer Força 8) causa 1 nível de sangramento em acertos de grau de dano 3 (só se não estiver usando com Ambidestria); pode ser usada em conjunto com a Foice de Jashin com Ambidestria. Foice de Jashin (arma especial mediana, +2 dano, alcance 6m, crítico 14-15-16, 1 item/2 comp., Perfuração, dureza 30; requer Força 10): Arma Manobrável (pode usar Derrubar e Agarrar sem as penalidades comuns); alcance de 6m por corrente (testes com CC, sem penalidade de combate próximo); Puxar (ação de movimento) puxa para perto um alvo agarrado pela foice (alvo tem direito a teste resistido de Força contra Força) ou puxa o próprio usuário até um objeto fixo agarrado; com Ambidestria, pode ser usada em uma única mão, mas apenas em conjunto com a Lança Retrátil.",
       "fonte": "H2 p. 43-44"
     },
     {
@@ -1415,7 +1415,7 @@ export const EFEITOS_HIJUTSU = {
       "custoChakra": null,
       "custoVitalidade": null,
       "custosPk": null,
-      "descricao": "Efeito de Sakin/Satetsu (pré-requisitos: Inteligência 6; Areia Especial). Auxiliar da Areia Especial do Sabaku Hijutsu: sela toda a Areia Especial disponível pelo nível do poder (Pó de Ouro ou Areia de Ferro) em selo permanente na pele, sem ocupar compartimentos, mantendo propriedades e benefícios, reutilizável; nunca sela técnica, objeto ou outra substância. Pelas regras do Selo de Armazenamento Maior (Livro Básico, p. 114-115), 1 chakra por compartimento selado ou liberado. Criar o selo requer 1 hora; selar requer 1 rodada; liberar é ação livre, inclusive antes da ação defensiva.",
+      "descricao": "Efeito de Sakin (pré-requisitos: Inteligência 6; Areia Especial). Sela o Pó de Ouro (ou a Areia de Ferro, para Satetsu) em selo gravado na pele, seguindo as regras do Selo de Armazenamento Maior (Livro Básico, p. 114). Criar o selo pela primeira vez requer 1 hora; selar depois requer 1 rodada; liberar é ação livre.",
       "fonte": "H2 p. 65-66"
     },
     {
@@ -1859,10 +1859,10 @@ export const EFEITOS_HIJUTSU = {
       "nome": "Rinbo: Hengoku (Limbo)",
       "nivel": null,
       "acao": "Aptidão",
-      "custoChakra": null,
+      "custoChakra": 0,
       "custoVitalidade": null,
       "custosPk": null,
-      "descricao": "Aptidão restrita do Rinnegan (pré-requisitos: Rinnegan; Gedou (Caminho Externo); Clone Verdadeiro; Espírito 20; Ocultismo 20). Projeta a sombra no Limbo: com ação padrão, cria uma sombra que funciona como um Kage Bunshin, mas existe no limbo — sem redutor de precisão, pode usar todos os poderes e aptidões do usuário, não segue a regra de divisão de dano para Parceiros e não pode se afastar mais de 2m do usuário. A sombra é intangível e invisível, exceto para Sensor derivado de Senjutsu ou outro Rinnegan; seus ataques consideram os alvos Desprevenidos, mesmo contra Lutar às Cegas. Fuga para o Limbo: a sombra pode usar reações para puxar o usuário para o limbo (defesa com sucesso automático), ficando inerte e incapaz de agir por 3 turnos. Limite: criar sombras só uma vez por cena. Nível 2: até 4 sombras, que podem se afastar até 5m, mas perdem a capacidade de usar técnicas ofensivas se forem mais de 1; nesse modo, as sombras passam a seguir todas as regras de Parceiro. Limitação: ao comprá-la, torna-se incapaz de usar a Reanimação do Caminho Externo para sempre, e corpos reanimados saem de seu controle imediatamente. O livro desaconselha permitir a escolha por jogadores, recomendando-a para PdMs Importantes.",
+      "descricao": "Aptidão restrita do Rinnegan (pré-requisitos: Rinnegan; Gedou (Caminho Externo); Clone Verdadeiro; Espírito 20; Ocultismo 20). Projeta a sombra no Limbo: com ação padrão, cria uma sombra que funciona como um Kage Bunshin, mas existe no limbo — sem redutor de precisão, pode usar todos os poderes e aptidões do usuário, não segue a regra de divisão de dano para Parceiros e não pode se afastar mais de 2m do usuário. A sombra é intangível e invisível, exceto para Sensor derivado de Senjutsu ou outro Rinnegan; seus ataques consideram os alvos Desprevenidos, mesmo contra Lutar às Cegas. Fuga para o Limbo: a sombra pode usar reações para puxar o usuário para o limbo (defesa com sucesso automático), ficando inerte e incapaz de agir por 3 turnos. Limite: criar sombras sem custo de chakra, só uma vez por cena. Nível 2: até 4 sombras, que podem se afastar até 5m, mas perdem a capacidade de usar técnicas ofensivas se forem mais de 1; nesse modo, as sombras passam a seguir todas as regras de Parceiro. Limitação: ao comprá-la, torna-se incapaz de usar a Reanimação do Caminho Externo para sempre, e corpos reanimados saem de seu controle imediatamente. O livro desaconselha permitir a escolha por jogadores, recomendando-a para PdMs Importantes.",
       "fonte": "H2 p. 119-120"
     }
   ],
@@ -3499,19 +3499,8 @@ export const EFEITOS_CLA = {
       "custoChakra": null,
       "custoVitalidade": null,
       "custosPk": null,
-      "descricao": "Aptidão restrita (Opção 2; pré-requisito: Rastrear 1). Sentir Chakra: distingue todas as criaturas pela assinatura de chakra e localiza cada uma com precisão exata (ignora o erro de camuflagem, LB p. 273). Alcance padrão (ativo): 20 m + 4 m por nível em Rastrear; passivo: metade do padrão, contínuo — graças ao passivo, não sofre ataque surpresa. Alcance Estendido (Rastrear 4): concentração com selos de mão dobra o alcance padrão a partir do turno seguinte, enquanto mantiver concentração; de olhos fechados, forma a imagem do local (objetos, construções e pessoas como vultos de chakra). Medir Poder: força aproximada (nível aproximado da ficha) da criatura sentida. Analisar Emoção: mentira, felicidade, tristeza, amizade/hostilidade pelas flutuações do chakra. Localizar Sensor: sabe se criaturas próximas têm habilidade de sensor ativa e quem a possui. Identificar Genjutsu (reação, sem teste): genjutsu ativo no alcance; no próprio usuário, teste de Percepção com a Dif de resistência do genjutsu −2 níveis de dificuldade, e sucesso permite executar Kai. Medir poder/emoção e identidade são informação do mestre — o canvas mostra só presença genérica (decisão vigente).",
-      "fonte": "LB p. 193, 222–224; LB p. 273"
-    },
-    {
-      "id": "ryoushitsuKaguraShingan",
-      "nome": "Ryoushitsu Kagura Shingan",
-      "nivel": null,
-      "acao": "Aptidão",
-      "custoChakra": null,
-      "custoVitalidade": null,
-      "custosPk": null,
-      "descricao": "Aptidão restrita evolutiva do Kagura Shingan (pré-requisitos: Kagura Shingan; Rastrear 6). O alcance padrão e o alcance passivo do Kagura Shingan são dobrados. Alcance Progressivo: concentrado e imóvel por 2 minutos (20 rodadas), o alcance passa a 100 m por nível de Rastrear enquanto se mantiver imóvel e concentrado. Supressão de Chakra: mediante concentração, torna-se completamente indetectável — sensor inimigo precisa passar em teste de Rastrear com dificuldade 9 + nível de Rastrear do usuário; não funciona contra sensores de olfato ou visão; pode estender aos aliados em contato direto; usar qualquer jutsu (inclusive o Kagura Shingan) cancela a supressão, também para os aliados beneficiados. Ninja de Suporte: somente se não possuir outro poder restrito ou aptidão restrita além do Kagura Shingan, recebe gratuitamente o benefício de duas aptidões escolhidas entre (Ninja Médico e Perito: Medicina), (Intuição e Maestria para técnica/poder à escolha) e (Fascinar e Miragem), valendo quando atingir os pré-requisitos normais — escolha e concessão são da mesa (não automatizadas).",
-      "fonte": "LB p. 223–224"
+      "descricao": "Aptidão restrita (Opção 2). O livro remete à pág. 213, que não traz regras próprias para ela (a p. 213 é o capítulo do Jinchuuriki); corresponde à aptidão Sensor (LB p. 273): dá a localização exata e ignora o erro de camuflagem.",
+      "fonte": "LB p. 193; LB p. 273"
     }
   ]
 };
