@@ -1879,7 +1879,11 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         ui.notifications?.warn("Não consegui ler o item solto no HUD — arraste de novo do compêndio ou solte na ficha.");
         return false;
       }
-      if (item?.parent?.id === actor.id) {
+      // Lote A v360: uuid manda — item de token irmão sintético
+      // (mesmo actorId, outro token) não é item deste personagem.
+      const paiUuid = item?.parent?.uuid, atorUuid = actor.uuid;
+      if (item?.parent && (paiUuid && atorUuid
+        ? paiUuid === atorUuid : item.parent.id === actor.id)) {
         ui.notifications?.info(`${escaparHtml(origem.name)} já está neste personagem.`);
         return false;
       }
@@ -1906,6 +1910,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         if (res?.ok) ui.notifications?.info(`${escaparHtml(origem.name)} instalado na marionete.`);
         return !!res?.ok;
       }
+      // Lote A v360: mesmo aviso de PP da ficha (LB p. 20/56/84) —
+      // custo/restantes capturados ANTES de entrar; nunca bloqueia.
+      const compraPP = ["talento", "jutsu", "hijutsu"].includes(origem.type)
+        && typeof actor.custoAoAdicionar === "function";
+      const custoPP = compraPP ? actor.custoAoAdicionar(origem) : 0;
+      const ppAntes = compraPP && typeof actor.pontosPoderes === "function"
+        ? actor.pontosPoderes() : null;
       const copia = { ...origem };
       delete copia._id;
       delete copia.folder;
@@ -1926,6 +1937,18 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         if (poder && !temPoder && typeof actor.dadosItemPoder === "function")
           await actor.createEmbeddedDocuments("Item",
             [actor.dadosItemPoder(poder, efeito.nivel ?? 1)]);
+      }
+      if (ppAntes && custoPP > 0) {
+        const restantes = ppAntes.restantes - custoPP;
+        if (restantes < 0) ui.notifications?.warn(`${escaparHtml(origem.name)}: −${custoPP} PP, mas só restam ${ppAntes.restantes} PP — o item entrou mesmo assim (confirme com o mestre).`);
+        else ui.notifications?.info(`${escaparHtml(origem.name)}: −${custoPP} PP. Restam ${restantes} PP.`);
+      } else if (ppAntes && origem.type === "talento" && custoPP === 0) {
+        ui.notifications?.info(`${escaparHtml(origem.name)}: gratuita (dentro das 3 unidades gratuitas de aptidão).`);
+      } else if (ppAntes && ppAntes.restantes >= 0
+        && typeof actor.pontosPoderes === "function"
+        && actor.pontosPoderes().restantes < 0) {
+        // Efeito/técnica solta cria o container que cobra PP.
+        ui.notifications?.warn(`${escaparHtml(origem.name)}: o container criado deixou os PP negativos (restam ${actor.pontosPoderes().restantes} PP) — confirme com o mestre.`);
       }
       ui.notifications?.info(`${escaparHtml(origem.name)} adicionado a ${escaparHtml(actor.name)}.`);
       this.render({ parts: CombatHud.partesDaAbaHud(this._abaHud, {

@@ -459,10 +459,10 @@ Hooks.once("init", () => {
     definirLeitura("snsMovimento", leituraValida("movimentoLeitura", ["sistema", "reduzido", "completo"], "sistema"));
   };
   for (const [id, nome, padrao, choices] of [
-    ["fonteLeitura", "Leitura: tamanho da fonte", 100, { 100: "100%", 112: "112%", 125: "125%" }],
-    ["densidadeLeitura", "Leitura: densidade", "padrao", { padrao: "Padrão", compacta: "Compacta", confortavel: "Confortável" }],
-    ["contrasteLeitura", "Leitura: contraste", "sistema", { sistema: "Do sistema (SO)", padrao: "Padrão", alto: "Alto" }],
-    ["movimentoLeitura", "Leitura: movimento", "sistema", { sistema: "Do sistema (SO)", reduzido: "Reduzido", completo: "Completo" }]
+    ["fonteLeitura", "SHINOBI.Settings.LeituraFonte", 100, { 100: "100%", 112: "112%", 125: "125%" }],
+    ["densidadeLeitura", "SHINOBI.Settings.LeituraDensidade", "padrao", { padrao: "SHINOBI.Settings.Padrao", compacta: "SHINOBI.Settings.Compacta", confortavel: "SHINOBI.Settings.Confortavel" }],
+    ["contrasteLeitura", "SHINOBI.Settings.LeituraContraste", "sistema", { sistema: "SHINOBI.Settings.DoSistema", padrao: "SHINOBI.Settings.Padrao", alto: "SHINOBI.Settings.Alto" }],
+    ["movimentoLeitura", "SHINOBI.Settings.LeituraMovimento", "sistema", { sistema: "SHINOBI.Settings.DoSistema", reduzido: "SHINOBI.Settings.Reduzido", completo: "SHINOBI.Settings.Completo" }]
   ]) registrarSetting(id, {
     name: nome, scope: "client", config: true,
     type: id === "fonteLeitura" ? Number : String, default: padrao, choices,
@@ -470,8 +470,8 @@ Hooks.once("init", () => {
   });
   Hooks.once("ready", aplicarLeitura);
   registrarSetting("avisoAmbidestriaIncompativel", {
-    name: "Avisar Ambidestria incompatível",
-    hint: "Avisa ao equipar armas diferentes incompatíveis com Ambidestria (mesmo atributo de dano, margem de crítico e precisão). Desligue para não ver o aviso.",
+    name: "SHINOBI.Settings.AvisoAmbidestria",
+    hint: "SHINOBI.Settings.AvisoAmbidestriaDica",
     scope: "client", config: true, type: Boolean, default: true
   });
   // Decisão 7 (v3.77.358 lote B) — penalidade de compartimento
@@ -479,60 +479,60 @@ Hooks.once("init", () => {
   // seguindo o livro. Desligada, limite/excedente continuam
   // exibidos e só −3 m/−1 precisão zeram (resumoCompartimentos).
   registrarSetting("penalidadeCompartimentos", {
-    name: "Penalidade por compartimento excedente",
-    hint: "Ligada (livro): acima do limite de compartimentos, −3 m de deslocamento e −1 de precisão por compartimento excedente (LB p. 127). Desligada: o limite continua existindo e sendo exibido, sem penalidade.",
+    name: "SHINOBI.Settings.PenalidadeCompartimentos",
+    hint: "SHINOBI.Settings.PenalidadeCompartimentosDica",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: reRenderizarAbertos
   });
   registrarSetting("ocultarQuantidadeZero", {
-    name: "Ocultar item com quantidade zero do inventário",
-    hint: "Item com quantidade zero some da ficha e do HUD e não equipa. Desligue para ele voltar a aparecer (ex.: para repor a quantidade).",
+    name: "SHINOBI.Settings.OcultarQuantidadeZero",
+    hint: "SHINOBI.Settings.OcultarQuantidadeZeroDica",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: reRenderizarAbertos
   });
   // v3.77.330 — Ricardo: preço das armas por operação
   // pré-estabelecida nas configurações do jogo (mundo = mestre).
   registrarSetting("precoArmasOperacao", {
-    name: "Preço das armas: operação",
-    hint: "Muda o preço das armas na compra, na venda (metade do ajustado) e no catálogo do diálogo Comprar. O preço base do item não é reescrito.",
+    name: "SHINOBI.Settings.PrecoArmasOperacao",
+    hint: "SHINOBI.Settings.PrecoArmasOperacaoDica",
     scope: "world", config: true, type: String, default: "nenhuma",
-    choices: { nenhuma: "Nenhuma (preço do livro)",
-      multiplicar: "Multiplicar por número",
-      dividir: "Dividir por número",
-      aumentarPorcentagem: "Aumentar porcentagem (%)",
-      diminuirPorcentagem: "Diminuir porcentagem (%)",
-      somar: "Somar Ryos", subtrair: "Subtrair Ryos" },
+    choices: { nenhuma: "SHINOBI.Settings.PrecoNenhuma",
+      multiplicar: "SHINOBI.Settings.PrecoMultiplicar",
+      dividir: "SHINOBI.Settings.PrecoDividir",
+      aumentarPorcentagem: "SHINOBI.Settings.PrecoAumentarPorcentagem",
+      diminuirPorcentagem: "SHINOBI.Settings.PrecoDiminuirPorcentagem",
+      somar: "SHINOBI.Settings.PrecoSomar", subtrair: "SHINOBI.Settings.PrecoSubtrair" },
     onChange: reRenderizarAbertos
   });
   registrarSetting("precoArmasValor", {
-    name: "Preço das armas: valor",
-    hint: "Número da operação acima: multiplicar/dividir usa o número (ex.: 2 ou 0,5); porcentagem usa % (ex.: 50 = +50%); somar/subtrair usa Ryos.",
+    name: "SHINOBI.Settings.PrecoArmasValor",
+    hint: "SHINOBI.Settings.PrecoArmasValorDica",
     scope: "world", config: true, type: Number, default: 1,
     onChange: reRenderizarAbertos
   });
   registrarSetting("senjutsuFonte", {
-    name: "Senjutsu usado na mesa",
-    hint: "Padrão: Senjutsu de aptidão do Guia Avançado (GAS p. 16–20). Escolha Livro Básico para usar o Senjutsu como poder (LB p. 239). O outro fica preservado, inativo e sem PP em dobro.",
+    name: "SHINOBI.Settings.SenjutsuFonte",
+    hint: "SHINOBI.Settings.SenjutsuFonteDica",
     scope: "world", config: true, type: String, default: "gas",
-    choices: { gas: "Guia Avançado — aptidão (padrão)", lb: "Livro Básico — poder" },
+    choices: { gas: "SHINOBI.Settings.SenjutsuGas", lb: "SHINOBI.Settings.SenjutsuLb" },
     onChange: reRenderizarAbertos
   });
   registrarSetting("pontosPoderPorNC", {
-    name: "Pontos de Poder por Nível de Campanha",
-    hint: "2 = padrão (LB p. 31); 3 = regra opcional (GAS p. 88–89); 4 = planilha Ficha SnS 2.1e.",
+    name: "SHINOBI.Settings.PontosPoderPorNc",
+    hint: "SHINOBI.Settings.PontosPoderPorNcDica",
     scope: "world",
     config: true,
     type: Number,
     default: 2,
-    choices: { 2: "2 (padrão)", 3: "3", 4: "4" },
+    choices: { 2: "SHINOBI.Settings.DoisPadrao", 3: "3", 4: "4" },
     onChange: reRenderizarAbertos
   });
   // v3.19.0 (Onda 10) — Scene Region efêmera de área de poder:
   // nasce DESLIGADO (decisão de mesa; forma só do livro, sem forma
   // nenhuma região). Ligar não aplica dano: região só mostra a área.
   registrarSetting("regioesAreaEfemeras", {
-    name: "Regiões efêmeras de área de poder",
-    hint: "Desenha Scene Region efêmera a partir do descritor estruturado de área (forma do livro). Nasce desligado; sem forma no livro, nenhuma região é criada.",
+    name: "SHINOBI.Settings.RegioesArea",
+    hint: "SHINOBI.Settings.RegioesAreaDica",
     scope: "world", config: true, type: Boolean, default: false
   });
   // v3.20.0 (Onda 11) — Sensores no canvas: nasce DESLIGADO
@@ -540,8 +540,8 @@ Hooks.once("init", () => {
   // Ligado, os DetectionModes sns* mostram marcador genérico
   // (walls:false, sem identidade/quantidade, hidden nunca).
   registrarSetting("sensoresCanvas", {
-    name: "Sensores no canvas (detecção)",
-    hint: "Liga os modos de detecção dos sentidos (Sensor/Solo/Hakken/Kagura/Byakugan/Senjutsu/Kurama/Mentes) no mapa: marcador genérico através de parede, sem identidade nem quantidade, token hidden nunca revelado. Nasce desligado; desligado, nada muda no mapa.",
+    name: "SHINOBI.Settings.SensoresCanvas",
+    hint: "SHINOBI.Settings.SensoresCanvasDica",
     scope: "world", config: true, type: Boolean, default: false,
     onChange: () => {
       // Onda 134: coleta que lança não impede o re-render abaixo.
@@ -570,8 +570,8 @@ Hooks.once("init", () => {
   // v3.77.337 — barra de chakra do sensor que mede quantidade:
   // selecionável desliga SÓ o número exato; a barra continua.
   registrarSetting("sensorChakraNumeroExato", {
-    name: "Sensor: mostrar quantidade exata de chakra",
-    hint: "Quem mede quantidade de chakra (Apagar Presença, Kagura Shingan, Byakugan) vê uma barra ao lado do token detectado na área do sensor. Ligado, mostra também o número exato (atual/máximo); desligado, some só o número e a barra continua. Sensor comum não mede quantidade (só localização exata) e nunca ganha barra.",
+    name: "SHINOBI.Settings.SensorNumeroExato",
+    hint: "SHINOBI.Settings.SensorNumeroExatoDica",
     scope: "world", config: true, type: Boolean, default: true,
     onChange: () => tentarHook("barra chakra setting",
       () => desenharBarrasChakraSensor())
@@ -1277,7 +1277,7 @@ Hooks.once("ready", () => {
   // mundo; a ficha também mostra o aviso (banner) para todo mundo.
   tentarHook("aviso compêndio", () => {
   if (game.user?.isGM && !compendioDisponivel()) {
-    ui.notifications.warn("Shinobi no Sho | Módulo do compêndio ausente: instale o módulo \"Shinobi no Sho — Compêndio\" (mesmo repositório do sistema) para ter os compêndios de poderes, aptidões, armas e hijutsus. Sem ele, o sistema funciona, mas não dá para arrastar do compêndio.", { permanent: true });
+    ui.notifications.warn(`Shinobi no Sho | ${game.i18n.localize("SHINOBI.CompendioAusente")}`, { permanent: true });
   }
   });
   // v3.77.326 — pack novo sem pasta em mundo existente entra na
@@ -2143,10 +2143,30 @@ Hooks.once("ready", () => {
     if (flags.fluxo?.resolvido) {
       for (const botao of el.querySelectorAll("[data-sns-defesa]")) botao.disabled = true;
       for (const botao of el.querySelectorAll("[data-sns-defesa-aliado]")) botao.disabled = true;
+      // v3.77.360 lote B: campo de prompt resolvido não fica
+      // editável (nível/técnica/Desaparecer/Ajudar stale).
+      for (const campo of el.querySelectorAll(
+        "[data-desaparecer], [data-tecnica-defensiva], [data-tecnica-nivel], [data-nivel-barreira], [data-nivel-repelir], [data-ajudar-teste]"))
+        campo.disabled = true;
     } else {
       const defensor = ShinobiActor._atorPorReferencia(flags.fluxo?.defensorUuid, flags.fluxo?.defensorId);
       const podeDefesa = !defensor || ShinobiActor.usuarioPodeControlarAtor(defensor);
       for (const campo of el.querySelectorAll("[data-desaparecer], [data-tecnica-defensiva], [data-tecnica-nivel]")) campo.disabled = !podeDefesa;
+      // v3.77.360 lote B: nível da técnica preso ao comprado da
+      // opção (antes 1–10 genérico: fora da faixa só falhava no
+      // clique, depois de anunciar a intenção).
+      const seletorTecnica = el.querySelector("[data-tecnica-defensiva]");
+      const campoNivelTecnica = el.querySelector("[data-tecnica-nivel]");
+      const prenderNivelTecnica = () => {
+        const opcao = seletorTecnica?.selectedOptions?.[0];
+        if (!campoNivelTecnica || !opcao) return;
+        campoNivelTecnica.min = opcao.dataset.nivelMin ?? "1";
+        campoNivelTecnica.max = opcao.dataset.nivelMax ?? "10";
+        campoNivelTecnica.placeholder = `máx. ${campoNivelTecnica.max}`;
+      };
+      prenderNivelTecnica();
+      if (seletorTecnica) ligarUmaVez(seletorTecnica, "tecnicaNivelFaixa",
+        "change", prenderNivelTecnica);
       for (const botao of el.querySelectorAll("[data-sns-defesa]")) {
         if (!podeDefesa) { travarBotao(botao, defensor); continue; }
         ligarBotaoChat(botao, async (ev) => {
@@ -2299,6 +2319,16 @@ Hooks.once("ready", () => {
     tentarHook("renderChat proposta dano", () => {
     if (flags.propostaDano) {
       const vitima = ShinobiActor._vitimaProposta(flags.propostaDano);
+      // v3.77.360 lote B: ajuste (mestre)/PK/fogo só editáveis com
+      // a proposta pendente — aplicado/desfeito não deixa controle
+      // vivo sugerindo que ainda muda o dano já resolvido.
+      const propostaPendente = flags.propostaDano.estado === "pendente";
+      for (const campo of el.querySelectorAll("[data-sns-dano-pk], [data-sns-dano-fogo]"))
+        campo.disabled = !propostaPendente;
+      for (const campo of el.querySelectorAll("[data-sns-ajuste-dano]")) {
+        campo.disabled = !propostaPendente || !game.user?.isGM;
+        if (!game.user?.isGM) campo.title = "Ajuste do valor do dano é só do mestre.";
+      }
       const expiradoAplicar = flags.propostaDano.estado === "processando" && flags.propostaDano.estadoAnterior === "pendente" && (!Number.isFinite(flags.propostaDano.claimEm) || flags.propostaDano.claimEm > Date.now() + 120000 || Date.now() - flags.propostaDano.claimEm > 120000);
       for (const botao of el.querySelectorAll("[data-sns-aplicar-dano]")) {
         if (flags.propostaDano.estado !== "pendente" && !expiradoAplicar) { botao.disabled = true; continue; }
