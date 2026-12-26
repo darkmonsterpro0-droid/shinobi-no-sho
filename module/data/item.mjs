@@ -409,6 +409,18 @@ export class EquipamentoData extends BaseItemData {
      * não têm o campo — o schema dá `false` como inicial, nada quebra.
      */
     schema.vestida = new fields.BooleanField({ required: true, initial: false });
+    /** Decisão 7 (v3.77.358 lote B) — compartimentos: item que
+     * concede compartimento (LB p. 127/140) ganha aba própria no
+     * inventário; `compartimentosConcedidos` >0 declara a
+     * capacidade de item fora do mapa conhecido (config.mjs).
+     * `compartimentoId` = id do item recipiente onde este item
+     * está guardado ("" = solto no inventário). */
+    schema.compartimentosConcedidos = new fields.NumberField({ required: true, integer: true, initial: 0, min: 0, max: 99 });
+    schema.compartimentoId = new fields.StringField({ required: true, blank: true, initial: "" });
+    /** Lote C — tipo do recipiente onde está guardado (selo/
+     * arsenalCompleto/estomago não ocupam compartimento; físico
+     * conta normal). Executor: module/lote-c-armazenamento.mjs. */
+    schema.guardadoTipo = new fields.StringField({ required: true, blank: true, initial: "" });
     /**
      * v1.3.0 — Ferramentas Shinobi Utilitárias (GAS p. 59–60; p. 70;
      * LB p. 130, 134–135). `ferramentaId` liga o item ao catálogo
@@ -452,9 +464,10 @@ export class EquipamentoData extends BaseItemData {
       // "Corte/Perfuração" é o Shuang Gou, GAS p. 67).
       sanearEnum(dados, "tipoDano",
         ["", "Corte", "Perfuração", "Esmagamento", "Fogo", "Corte/Perfuração"], "");
-      // Onda 105 — peso/container não têm modelo no sistema
-      // (capacidade é compartimento, LB p. 127; Mochila/Coldre segue
-      // pergunta aberta): legado apagado com registro, sem inventar.
+      // Onda 105 — peso/container legado sem modelo: apagado com
+      // registro. Decisão 7 deu modelo próprio (compartimentoId/
+      // compartimentosConcedidos) — containerId antigo não migra
+      // (id de outro sistema não aponta p/ item desta ficha).
       apagarRegistrando(dados, ["peso", "containerId"]);
       // Onda 144 — crítico é margem de 2d8 (2–16, LB p. 129):
       // "99"/"abc"/"15-99" legado/forjado limpa c/ registro (a

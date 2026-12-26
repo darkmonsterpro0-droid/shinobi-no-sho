@@ -23,7 +23,8 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, resumoCompartimentos, deslocamentoComExcedente, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo, resumoCargaKg, nivelControleCaloria, bonusForcaControleCaloria, totaisBonusSenninka, planoGastoVisao } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, resumoCompartimentos, deslocamentoComExcedente, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo, resumoCargaKg, nivelControleCaloria, bonusForcaControleCaloria, totaisBonusSenninka, planoGastoVisao, consumoTesouroChakra } from "../config.mjs";
+import { planoChakraExpandidoJiongu, bonusChakraControlePerfeito } from "../automacao.mjs";
 
 import { TAMANHOS_ATOR, TAMANHOS_MARIONETE, SLOTS_DISPOSITIVO, sanearEnum,
   numeroDecimalLegado,
@@ -723,6 +724,15 @@ export class ShinobiData extends BaseActorData {
       .slice(0, Math.min(4, nivelSenninka));
     const senninka = itemSenninka ? totaisBonusSenninka(ativosSenninka)
       : totaisBonusSenninka([]);
+    // Lote A2 — Trabalho Duro (LB p. 83–84): bonificação do turno
+    // (flag) no derivado — defesa (ESQ) e deslocamento; posse +
+    // seletor/valor exatos do livro (flag forjada não soma).
+    const flagTrabalho = this.parent?.flags?.["shinobi-no-sho"]?.trabalhoDuroAtivo;
+    const trabalhoSeletor = temAptidaoId(itensAtor, "trabalhoDuro")
+      && flagTrabalho && typeof flagTrabalho === "object"
+      && ((flagTrabalho.seletor === "precisaoDefesa" && flagTrabalho.valor === 1)
+        || (flagTrabalho.seletor === "deslocamento" && flagTrabalho.valor === 5))
+      ? flagTrabalho.seletor : null;
     const atEfetivo = (id) => at(id) + (id === "des" ? bonusDestrezaYamata : 0)
       + (id === "for" ? bonusForcaCaloria + senninka.forca : 0);
 
@@ -784,7 +794,8 @@ export class ShinobiData extends BaseActorData {
     // já inclui a postura, sem tocar na base/outro da ficha.
     const esq = this.habilidades?.esq;
     if (esq) esq.valor += bonusPosturaEsquiva(this.postura ?? "nenhuma")
-      + senninka.precisaoDefesa;
+      + senninka.precisaoDefesa
+      + (trabalhoSeletor === "precisaoDefesa" ? 1 : 0);
     // Senninka Precisao de Ataque +1: escopo CC/tecnica do poder;
     // CC derivado soma (CD nao).
     const ccHab = this.habilidades?.cc;
@@ -913,6 +924,12 @@ export class ShinobiData extends BaseActorData {
     const vigEfetivo = vig + forcaVigorPermanente;
     this.recursos.vitalidade.max = 10 + 3 * vigEfetivo + 5 * nc + (corpulencia ? 3 * vigEfetivo : 0);
     let chakraMax = 10 + 3 * esp;
+    // Controle Perfeito Nv 2 (LB p. 244): +Int no total de chakra
+    // (Int 12, aptidão comprada de novo = nível 2 no item).
+    const controlePerfeitoItem = itensAtor.find((i) =>
+      idAptidaoItem(i) === "controlePerfeito");
+    if (controlePerfeitoItem) chakraMax += bonusChakraControlePerfeito({
+      nivel: controlePerfeitoItem.system?.nivel, inteligencia: at("int") });
     if (chakraExpandido) chakraMax = Math.floor(chakraMax * 1.5);
     if (rinnegan) chakraMax = Math.floor(chakraMax * 0.9);
     this.recursos.chakra.max = chakraMax;
@@ -958,6 +975,25 @@ export class ShinobiData extends BaseActorData {
       else jio.max = inteiro(jio.max, 0, TETOS_NUMERICOS.recursoEspecial);
       // ativo manual sem o item: mantém o máx. manual (planilha,
       // "Corações do Jiongu 0").
+    }
+    // Lote A v3.77.358 — Chakra Expandido Jiongu (H2 p. 58): +10%
+    // por coração além do primeiro. O recurso Corações não
+    // distingue natureza: o valor conta como corações com natureza
+    // associada (mesa mantém o valor); sem a aptidão, nada muda.
+    if (temTalentoId("chakraExpandidoJiongu") && !bijuuSolta) {
+      const coracoes = Math.max(0, Math.min(5,
+        Math.floor(Number(jio?.value) || 0)));
+      this.recursos.chakra.max = planoChakraExpandidoJiongu(
+        { base: this.recursos.chakra.max, coracoesComNatureza: coracoes }).max;
+    }
+    // Lote C consumo — Tesouro Sagrado empunhado: -10% temporario
+    // do chakra total, nao acumulavel (H2 p. 137-140). Derivado:
+    // guardar o Tesouro devolve o maximo; valor atual nao e tocado.
+    if (!bijuuSolta) {
+      const consumoTesouro = consumoTesouroChakra(itensAtor,
+        this.recursos.chakra.max);
+      this.recursos.chakra.max = consumoTesouro.max;
+      this._consumoTesouro = consumoTesouro;
     }
     const arg = this.recursosEspeciais?.argila;
     if (arg) arg.max = (ligado(arg.ativo) || recAuto.argila)
@@ -1097,10 +1133,20 @@ export class ShinobiData extends BaseActorData {
     // Controle de Caloria); excesso é informação, sem penalidade.
     const carga = resumoCargaKg(itensAtor, atEfetivo("for"), tamInfo.baseId);
     const deslocamentoComCarga = deslocamentoComExcedente(
-      deslocamentoSemCondicao, compartimentos.excedente);
+      deslocamentoSemCondicao,
+      compartimentos.penalidadeAtiva ? compartimentos.excedente : 0);
     // v3.14.0 — Lento metade / Impedido não se desloca (LB p. 278):
     // informação derivada (o token continua manual); 0 é 0, sem piso 1.
-    const deslocamentoCondicao = deslocamentoComCondicoes(deslocamentoComCarga, [...statusesCondicao]);
+    // Decisão Ricardo (lote A): Lento/Impedido reduz DEPOIS de
+    // todas as somas — Trabalho Duro +5 entra antes da redução.
+    // Auditoria v358 lote B — Domínio do Vento (LB p. 73): a flag
+    // sustentada enfim é lida aqui (antes ninguém lia); quem está
+    // sob os ventos carrega a flag, Lento/Impedido por último.
+    const fatorVento = this.parent?.flags?.["shinobi-no-sho"]
+      ?.dominioVentoSustentado?.deslocamentoFator === 0.5 ? 0.5 : 1;
+    const deslocamentoCondicao = deslocamentoComCondicoes(deslocamentoComCarga
+      + (trabalhoSeletor === "deslocamento" ? 5 : 0), [...statusesCondicao],
+      { fatorVento });
     const deslocamento = deslocamentoCondicao.valor;
     this.derivados = {
       bijuuSolta,
@@ -1536,7 +1582,9 @@ export class MarioneteData extends ShinobiData {
     // Onda 103: Lento/Impedido valem p/ ela também (a nota do super
     // ficava stale sobre o número sobrescrito).
     const deslocCond = deslocamentoComCondicoes(deslocamentoMarioneteTamanho,
-      this.derivados.condicoesDeslocamento ?? []);
+      this.derivados.condicoesDeslocamento ?? [],
+      { fatorVento: this.parent?.flags?.["shinobi-no-sho"]
+        ?.dominioVentoSustentado?.deslocamentoFator === 0.5 ? 0.5 : 1 });
     this.derivados.deslocamento = deslocCond.valor;
     this.derivados.deslocamentoNota = deslocCond.nota;
     // v2.63.2 — perícias zeradas acima: iniciativa sem Prontidão
