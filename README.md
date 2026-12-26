@@ -1,4 +1,39 @@
-## v3.77.358 — Automação de aptidões (executor + consequência), sem publicar
+## v3.77.359 — Combates simulados (builds, mestre/jogador) e bugs corrigidos
+
+- Lote A mecânicas: Golem de Pedra/Montaria de Argila arredondam
+  para cima (LB p.26); rollback não apaga saldo acima do máximo
+  nem cunha acima dele; query de agarre não solta agarrado grátis
+  por macro (só limpeza após Se Soltar vencido).
+- Lote B HUD/ficha: template Aptidões compilava com fechamentos
+  órfãos (aba quebrava); setas do fichário não travam mais na aba
+  Sensores oculta; Supressão sem render duplicado.
+- Lote C catálogos: desfazer armazenamento não confia no card —
+  prova no estado protegido do recipiente, custo do registro;
+  card forjado não cunha chakra. Card antigo de retirar sem
+  registro pede a mesa.
+- Bugs ao vivo v358 (ataque/alvo/POWER/Canhão/nível/CC/tracker):
+  prompt de defesa com alvo T quebrava (preparo indefinido);
+  distância do alvo sem névoa (alcance LB p.129); botão Desarmado
+  usava arma equipada; Giratório T incluía o atacante; Mira
+  queimada em veto; Kamui/Kagutsuchi sem subações na grade
+  Técnicas; preview Canhão restrito em TDZ; metades p/ cima
+  (LB p.26: Canhão/Descarga/Juuken/Desarme); Canhão sem custo
+  alcançável sem chakra e sem acumular Relâmpago/Domínio Água;
+  preview não cunha nível; Elemento Natural Katon nos previews;
+  Canhão restrito Nv0 não rola; efeito não escolhido marcado no
+  HUD; dano sem teste com meta/bônus; combo Orbe Nv7+ sem
+  benefícios; veneno/Senjutsu sobrevivem à normalização;
+  Jinchuuriki não trava turno (morto/saldo baixo) e contadores
+  atômicos (Tendō/Zui/Jinchuuriki); Dano Contínuo ticka no turno;
+  reset de cena desliga Zui/Falange/postura/Trabalho Duro e limpa
+  iniciativa lembrada; HUD casa por token/uuid (irmão não fecha,
+  rodada só participante).
+- Testes reproduzindo antes: loteA 37/37, loteB 132/132,
+  loteC 4982 checks, live ataque 10/10, live POWER/Canhão 20/20,
+  live tracker 51/51, caça-erros 461/461, parse OK. Publicar e
+  testar ao vivo no Foundry (mestre/jogador) após atualizar.
+
+## v3.77.358 — Automação de aptidões (executor + consequência)
 
 - Decisões Ricardo dúvidas 1-7: Gun Fu Golpear CD/Destreza dano arma fogo −2; posturas/Trabalho Duro até início próximo turno; Lento/Impedido reduz depois somas; Lança sangra só crítico; ignora dureza maior; antídoto turno de quem deu; compartimentos limite 3 + penalidade excedente −3m/−1 desativável nas configurações (mundo, padrão ligada), item que concede compartimento cria aba própria no inventário e jogador não apaga (mestre apaga), regras por item de armazenamento (selo 1 chakra/compartimento selar/retirar LB p.114-115, mochila +4, coldre +1, armazém/cápsula/estômago/arsenal). Sem alvos HUD. Testes decisões 21/21, armazenamento 58, caça 461/461.
 
