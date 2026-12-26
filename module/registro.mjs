@@ -837,7 +837,15 @@ export function conferirProvenienciaCard(entrada = {}) {
   const flags = ler(entrada, "flags") ?? null;
   const autor = ler(entrada, "autor") ?? null;
   const tipo = textoOu(ler(flags, "tipo"));
-  if (!TIPOS_CARD_ACIONAVEL.has(tipo))
+  // v3.77.360 lote B: a CARGA acionável manda, não só o tipo —
+  // propostaDano/custoPago com tipo fora da lista (dano-queda,
+  // disparo, tipo trocado) pulava a proveniência e o dono forjava
+  // card inflado; o registro já era gravado na criação nesses casos.
+  const cargaAcionavel = ["propostaDano", "custoPago"].some((k) => {
+    const v = ler(flags, k);
+    return v && typeof v === "object" && !Array.isArray(v);
+  });
+  if (!TIPOS_CARD_ACIONAVEL.has(tipo) && !cargaAcionavel)
     return { ok: true, motivo: "card-informativo" };
   if (ler(autor, "isGM") === true)
     return { ok: true, motivo: "mestre-ou-macro-do-mestre" };

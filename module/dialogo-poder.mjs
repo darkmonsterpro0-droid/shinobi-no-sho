@@ -36,7 +36,8 @@ async function umaVez(chave, abrir) {
 async function dialogoSeguro(abrir, rotulo) {
   try { return await abrir(); }
   catch {
-    ui.notifications.warn(`${escaparHtml(rotulo)}: não foi possível abrir o diálogo — nada foi salvo.`);
+    ui.notifications.warn(game.i18n.format("SHINOBI.Loc.DialogoAbrirFalhaSalvo",
+      { nome: escaparHtml(rotulo) }));
     return null;
   }
 }
@@ -93,11 +94,13 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
   if (modelo === "tecnicas-ganhas") {
     const linhas = poder.efeitos.map((e) => {
       const desbloqueada = (e.nivel ?? 1) <= nivelAtual;
-      return `<li data-tecnica-nivel="${e.nivel ?? 1}"><span data-tecnica-marca aria-hidden="true">${desbloqueada ? "✓" : "·"}</span><span class="sr-only" data-tecnica-estado>${desbloqueada ? "desbloqueada: " : "bloqueada: "}</span> <strong>${escaparHtml(e.nome)}</strong> — Nv ${e.nivel}<span data-tecnica-bloqueada aria-hidden="true">${desbloqueada ? "" : ` (${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")})`}</span></li>`;
+      return `<li data-tecnica-nivel="${e.nivel ?? 1}"><span data-tecnica-marca aria-hidden="true">${desbloqueada ? "✓" : "·"}</span><span class="sr-only" data-tecnica-estado>${desbloqueada ? `${game.i18n.localize("SHINOBI.Loc.Desbloqueada")} `
+          : `${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")}: `}</span> <strong>${escaparHtml(e.nome)}</strong> — ${game.i18n.localize("SHINOBI.Hud.NivelUsadoCurto")} ${e.nivel}<span data-tecnica-bloqueada aria-hidden="true">${desbloqueada ? "" : ` (${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")})`}</span></li>`;
     }).join("");
     // Onda 90 — sem técnicas, estado vazio explícito (lista muda
     // parecia diálogo quebrado).
-    corpo = `<ul data-grupo-agora>${linhas || "<li>Sem técnicas neste poder.</li>"}</ul>`; // Onda 82: li dentro de ul
+    corpo = `<ul data-grupo-agora>${linhas
+      || `<li>${escaparHtml(game.i18n.localize("SHINOBI.Loc.SemTecnicasPoder"))}</li>`}</ul>`; // Onda 82: li dentro de ul
   } else {
     // v2.94.0 — Uma vaga por nível do poder (slot): aprender efeito
     // novo ou evoluir aprendido (LB p. 92, 94). Valor "efeitoId@tier".
@@ -119,13 +122,15 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
         const atual = valores[i] ?? "";
         const opcoes = opcoesEscolhaNivelPoder(poderId, { slot, escolhasAnteriores: aceitas, ctx });
         opcoesExibidas[i] = new Set(opcoes.map((o) => `${o.efeitoId}@${o.tier}`));
-        const opts = [`<option value="">— escolher —</option>`,
-          ...opcoes.map((o) => `<option value="${escaparHtml(o.efeitoId)}@${o.tier}" ${`${o.efeitoId}@${o.tier}` === atual ? "selected" : ""}>${o.tipo === "evoluir" ? "Evoluir" : "Aprender"}: ${escaparHtml(o.nome)}${o.tier ? ` (evolução ${o.tier})` : ""} — Nv ${o.nivelMinimo}</option>`)].join("");
+        const opts = [`<option value="">${escaparHtml(game.i18n.localize("SHINOBI.Loc.EscolherOpcao"))}</option>`,
+          ...opcoes.map((o) => `<option value="${escaparHtml(o.efeitoId)}@${o.tier}" ${`${o.efeitoId}@${o.tier}` === atual ? "selected" : ""}>${escaparHtml(game.i18n.localize(o.tipo === "evoluir"
+            ? "SHINOBI.Loc.Evoluir" : "SHINOBI.Loc.Aprender"))}: ${escaparHtml(o.nome)}${o.tier ? ` ${escaparHtml(game.i18n.format("SHINOBI.Loc.EvolucaoTier", { tier: o.tier }))}` : ""} — ${game.i18n.localize("SHINOBI.Hud.NivelUsadoCurto")} ${o.nivelMinimo}</option>`)].join("");
         const fora = atual && !opcoes.some((o) => `${o.efeitoId}@${o.tier}` === atual);
         if (fora) foraDasOpcoes++;
         else if (atual) { validas++; aceitas.push({ nivel: slot, ...parse(atual) }); }
         const atualFora = fora
-          ? `<option value="${escaparHtml(atual)}" selected>${escaparHtml(atual.replace("@", " · evolução "))} (atual)</option>` : "";
+          ? `<option value="${escaparHtml(atual)}" selected>${escaparHtml(atual.replace("@",
+            game.i18n.localize("SHINOBI.Loc.EvolucaoTierFragmento")))} ${escaparHtml(game.i18n.localize("SHINOBI.Loc.AtualParenteses"))}</option>` : "";
         return `<label class="poder-efeito-vaga" data-slot-nivel="${slot}">${game.i18n.localize("SHINOBI.Nivel")} ${slot} <select name="escolha-${i}">${opts}${atualFora}</select></label>`;
       }).join("");
       // Onda 181 — fora das opções não é escolha marcada: contava
@@ -138,7 +143,17 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
       const contador = raiz.querySelector("[data-contador-escolha]");
       // Onda 157 — fora das opções (duplicada/pré-requisito perdido)
       // não some em silêncio ao salvar: o contador avisa antes.
-      if (contador) contador.textContent = `${marcados} ${plural(marcados, "escolha", "escolhas")} de ${nivel}${marcados < nivel ? " — escolha pendente" : ""}${acima ? ` — ${acima} ${plural(acima, "escolha acima do nível será removida", "escolhas acima do nível serão removidas")} ao salvar` : ""}${foraDasOpcoes ? ` — ${foraDasOpcoes} ${plural(foraDasOpcoes, "escolha fora das opções atuais não entrará", "escolhas fora das opções atuais não entrarão")} ao salvar` : ""}`;
+      if (contador) contador.textContent =
+        game.i18n.format(plural(marcados, "SHINOBI.Loc.ContadorEscolhasUm",
+          "SHINOBI.Loc.ContadorEscolhasVarias"), { n: marcados, total: nivel })
+        + (marcados < nivel
+          ? game.i18n.localize("SHINOBI.Loc.EscolhaPendenteSufixo") : "")
+        + (acima ? game.i18n.format(plural(acima,
+            "SHINOBI.Loc.ContadorAcimaUm", "SHINOBI.Loc.ContadorAcimaVarias"),
+            { n: acima }) : "")
+        + (foraDasOpcoes ? game.i18n.format(plural(foraDasOpcoes,
+            "SHINOBI.Loc.ContadorForaUm", "SHINOBI.Loc.ContadorForaVarias"),
+            { n: foraDasOpcoes }) : "");
     };
     var valoresIniciais = Array.from({ length: 10 }, (_, i) => {
       const c = escolhasIniciais.find((x) => x.nivel === i + 1);
@@ -153,7 +168,7 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
     content: `<div class="shinobi-no-sho shinobi-dialogo shinobi-editar-poder">
         <header class="poder-editar-cabecalho"><strong>${escaparHtml(nomePoder)}</strong>
           <label>${game.i18n.localize("SHINOBI.NivelPoder")} <input type="number" inputmode="numeric" name="nivel" min="1" max="10" step="1" value="${nivelAtual}" /></label>
-          <button type="button" data-evoluir>Evoluir +1</button>
+          <button type="button" data-evoluir>${escaparHtml(game.i18n.localize("SHINOBI.Loc.EvoluirMaisUm"))}</button>
         </header>${corpo}</div>`,
     modal: true,
     rejectClose: false,
@@ -171,7 +186,8 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
         // Onda 82 — teto visível: Evoluir desabilita no 10 (sem clique mudo).
         const botaoEvoluir = raiz.querySelector("[data-evoluir]");
         if (botaoEvoluir) { botaoEvoluir.disabled = nivel >= 10;
-          botaoEvoluir.title = nivel >= 10 ? "Nível máximo (10)" : "";
+          botaoEvoluir.title = nivel >= 10
+            ? game.i18n.localize("SHINOBI.Loc.NivelMaximo10") : "";
           // Onda 90 — desabilitar o botão focado (clique 9→10)
           // derrubava o foco p/ o body; vai p/ o campo de nível.
           if (nivel >= 10 && raiz.ownerDocument?.activeElement === botaoEvoluir)
@@ -192,7 +208,9 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
           const marca = linha.querySelector("[data-tecnica-marca]");
           if (marca) marca.textContent = desbloqueada ? "✓" : "·";
           const estado = linha.querySelector("[data-tecnica-estado]");
-          if (estado) estado.textContent = desbloqueada ? "desbloqueada: " : "bloqueada: ";
+          if (estado) estado.textContent = desbloqueada
+            ? `${game.i18n.localize("SHINOBI.Loc.Desbloqueada")} `
+            : `${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")}: `;
           const bloqueada = linha.querySelector("[data-tecnica-bloqueada]");
           if (bloqueada) bloqueada.textContent = desbloqueada ? "" : ` (${game.i18n.localize("SHINOBI.PoderTecnicaBloqueada")})`;
         }
@@ -212,7 +230,8 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
   // ressuscita o poder salvando por cima.
   if (actor.isEditable === false
     || (itemPoder && !(actor.items?.find?.((i) => i.id === itemPoder.id)))) {
-    ui.notifications.warn(`${escaparHtml(nomePoder)}: o poder não está mais no personagem — nada foi salvo.`);
+    ui.notifications.warn(game.i18n.format("SHINOBI.Loc.PoderForaPersonagem",
+      { nome: escaparHtml(nomePoder) }));
     return null;
   }
   const grupoAgora = (typeof actor.gruposPoderes === "function" ? actor.gruposPoderes() : []).find((g) => g.poderId === poderId);
@@ -225,7 +244,8 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
   if (nivelUsadoValido(grupoAgora?.nivel ?? 1, { minimo: 1, comprado: 10 }) !== nivelAtual
     || (modelo !== "tecnicas-ganhas"
       && JSON.stringify(escolhasAgora) !== fotoEscolhas)) {
-    ui.notifications.warn(`${escaparHtml(nomePoder)}: o poder mudou enquanto o diálogo estava aberto — nada foi salvo; reabra para conferir.`);
+    ui.notifications.warn(game.i18n.format("SHINOBI.Loc.PoderMudouAberto",
+      { nome: escaparHtml(nomePoder) }));
     return null;
   }
   // Onda 181/196 — nível forjado (array/hex/exp/texto) não cunha
@@ -250,7 +270,8 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
         escolhas.push({ nivel: i + 1, efeitoId, tier });
       else if (opcoesExibidas[i]?.has(bruto)) {
         // Onda 226 — era opção válida na prévia e sumiu aberto.
-        ui.notifications.warn(`${escaparHtml(nomePoder)}: as opções mudaram enquanto o diálogo estava aberto — nada foi salvo; reabra para conferir.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.OpcoesMudaramAberto",
+          { nome: escaparHtml(nomePoder) }));
         return null;
       }
     }
@@ -260,14 +281,23 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
   // devolver promessa) escapava do .catch como rejeição solta.
   let res = null;
   try { res = await actor.atualizarPoder(poderId, { nivel, escolhas }); }
-  catch { ui.notifications.warn(`${escaparHtml(nomePoder)}: não foi possível salvar o poder — tente de novo; se persistir, confira sua permissão no personagem.`); return null; }
+  catch { ui.notifications.warn(game.i18n.format("SHINOBI.Loc.SalvarPoderFalha",
+      { nome: escaparHtml(nomePoder) })); return null; }
   if (res?.ok) { // onda 157: retorno sem arrays não lança pós-salvar
     if (!Array.isArray(res.criados)) res.criados = [];
     if (!Array.isArray(res.removidos)) res.removidos = [];
   }
   // Onda 196 — info usa o nível validado/salvo, não res.nivel cru
   // (ausente virava "Nv undefined"; texto entrava como HTML).
-  if (res?.ok) ui.notifications.info(`${escaparHtml(nomePoder)} Nv ${nivel}: ${res.criados.length} ${plural(res.criados.length, "efeito adicionado", "efeitos adicionados")}, ${res.removidos.length} ${plural(res.removidos.length, "removido", "removidos")}.`);
+  if (res?.ok) ui.notifications.info(game.i18n.format(
+    "SHINOBI.Loc.PoderSalvoInfo", { nome: escaparHtml(nomePoder),
+      nv: game.i18n.localize("SHINOBI.Hud.NivelUsadoCurto"), nivel,
+      criados: res.criados.length,
+      adicionados: game.i18n.localize(plural(res.criados.length,
+        "SHINOBI.Loc.EfeitoAdicionadoUm", "SHINOBI.Loc.EfeitosAdicionadosVarios")),
+      removidos: res.removidos.length,
+      removidosTexto: game.i18n.localize(plural(res.removidos.length,
+        "SHINOBI.Loc.RemovidoUm", "SHINOBI.Loc.RemovidosVarios")) }));
   else if (res?.motivo) ui.notifications.warn(escaparHtml(res.motivo));
   return res;
 }
@@ -305,15 +335,16 @@ async function abrirDialogoEscolherEfeitosHijutsuInterno(actor, itemId) {
   };
   const elegiveis = elegiveisDe(item);
   if (!elegiveis.length) {
-    ui.notifications.warn("Sem efeitos roláveis elegíveis neste container — escolha atual mantida.");
+    ui.notifications.warn(game.i18n.localize("SHINOBI.Loc.SemEfeitosRolaveis"));
     return null;
   }
   // Onda 157 — conhecido fora da lista atual (acima do nível/clã)
   // era removido em silêncio ao salvar; o contador avisa antes.
   const foraDaLista = [...escolhidos]
     .filter((id) => !elegiveis.some((e) => e.id === id)).length;
-  const linhas = `<p data-contador-efeitos aria-live="polite"></p><fieldset class="poder-efeitos-conhecidos"><legend>Efeitos conhecidos</legend>`
-    + elegiveis.map((e) => `<label class="poder-efeito-vaga"><input type="checkbox" name="efeitos" value="${escaparHtml(e.id)}" ${escolhidos.has(e.id) ? "checked" : ""} /> ${escaparHtml(e.nome)}${typeof e.nivel === "number" ? ` — Nv ${e.nivel}` : ""}</label>`).join("")
+  const linhas = `<p data-contador-efeitos aria-live="polite"></p><fieldset class="poder-efeitos-conhecidos"><legend>${escaparHtml(game.i18n.localize("SHINOBI.Loc.EfeitosConhecidos"))}</legend>`
+    + elegiveis.map((e) => `<label class="poder-efeito-vaga"><input type="checkbox" name="efeitos" value="${escaparHtml(e.id)}" ${escolhidos.has(e.id) ? "checked" : ""} /> ${escaparHtml(e.nome)}${typeof e.nivel === "number"
+        ? ` — ${game.i18n.localize("SHINOBI.Hud.NivelUsadoCurto")} ${e.nivel}` : ""}</label>`).join("")
     + `</fieldset>`;
   const resultado = await dialogoSeguro(() => foundry.applications.api.DialogV2.input({
     window: { title: `${item.name} — ${game.i18n.localize("SHINOBI.Item.EscolherEfeitos")}` },
@@ -330,7 +361,16 @@ async function abrirDialogoEscolherEfeitosHijutsuInterno(actor, itemId) {
         const marcados = [...raiz.querySelectorAll('input[name="efeitos"]:checked')].length;
         const contador = raiz.querySelector("[data-contador-efeitos]");
         if (contador) contador.textContent =
-          `${marcados} ${plural(marcados, "efeito conhecido marcado", "efeitos conhecidos marcados")} de ${elegiveis.length}${marcados ? "" : " — salvar assim limpa os efeitos conhecidos"}${foraDaLista ? ` — ${foraDaLista} ${plural(foraDaLista, "efeito conhecido fora da lista atual será removido", "efeitos conhecidos fora da lista atual serão removidos")} ao salvar` : ""}`;
+          game.i18n.format(plural(marcados,
+            "SHINOBI.Loc.ContadorConhecidosUm",
+            "SHINOBI.Loc.ContadorConhecidosVarios"),
+            { n: marcados, total: elegiveis.length })
+          + (marcados ? ""
+            : game.i18n.localize("SHINOBI.Loc.SalvarLimpaConhecidos"))
+          + (foraDaLista ? game.i18n.format(plural(foraDaLista,
+              "SHINOBI.Loc.ContadorConhecidoForaUm",
+              "SHINOBI.Loc.ContadorConhecidosForaVarios"),
+              { n: foraDaLista }) : "");
       };
       ligarUmaVez(raiz, "contador-efeitos", "change", atualizarContador);
       atualizarContador();
@@ -344,12 +384,15 @@ async function abrirDialogoEscolherEfeitosHijutsuInterno(actor, itemId) {
   // elegível agora; escolhidos mudados aberto não são apagados.
   const itemAtual = (actor.items ?? []).find((i) => i.id === itemId && i.type === "hijutsu");
   if (actor.isEditable === false || !itemAtual) {
-    ui.notifications.warn(`${escaparHtml(item.name)}: o item não está mais no personagem — nada foi salvo.`);
+    ui.notifications.warn(game.i18n.format("SHINOBI.Loc.ItemForaPersonagem",
+      { nome: escaparHtml(item.name) }));
     return null;
   }
   if (JSON.stringify([...efeitosEscolhidosItem(itemAtual)].sort())
     !== JSON.stringify([...escolhidos].sort())) {
-    ui.notifications.warn(`${escaparHtml(itemAtual.name)}: os efeitos conhecidos mudaram enquanto o diálogo estava aberto — nada foi salvo; reabra para conferir.`);
+    ui.notifications.warn(game.i18n.format(
+      "SHINOBI.Loc.EfeitosConhecidosMudaram",
+      { nome: escaparHtml(itemAtual.name) }));
     return null;
   }
   const elegiveisAgora = elegiveisDe(itemAtual);
@@ -359,7 +402,8 @@ async function abrirDialogoEscolherEfeitosHijutsuInterno(actor, itemId) {
   // marcado (antes limpava o conhecido); true com vários é
   // ambíguo e não apaga em silêncio.
   if (bruto === true && elegiveisAgora.length !== 1) {
-    ui.notifications.warn(`${escaparHtml(itemAtual.name)}: não foi possível ler os efeitos marcados — nada foi salvo; reabra para conferir.`);
+    ui.notifications.warn(game.i18n.format("SHINOBI.Loc.LerEfeitosFalha",
+      { nome: escaparHtml(itemAtual.name) }));
     return null;
   }
   const listaBruta = Array.isArray(bruto) ? bruto
@@ -370,7 +414,9 @@ async function abrirDialogoEscolherEfeitosHijutsuInterno(actor, itemId) {
   // fora da lista já na abertura segue na remoção avisada.
   if (listaBruta.some((id) => elegiveis.some((e) => e.id === id)
     && !elegiveisAgora.some((e) => e.id === id))) {
-    ui.notifications.warn(`${escaparHtml(itemAtual.name)}: os efeitos elegíveis mudaram enquanto o diálogo estava aberto — nada foi salvo; reabra para conferir.`);
+    ui.notifications.warn(game.i18n.format(
+      "SHINOBI.Loc.EfeitosElegiveisMudaram",
+      { nome: escaparHtml(itemAtual.name) }));
     return null;
   }
   const ids = [...new Set(listaBruta
@@ -381,7 +427,12 @@ async function abrirDialogoEscolherEfeitosHijutsuInterno(actor, itemId) {
     await itemAtual.update({ "system.efeitosEscolhidos": ids, "system.escolhaDefinida": true });
     salvo = true;
   } catch { salvo = false; }
-  if (!salvo) { ui.notifications.warn(`${escaparHtml(itemAtual.name)}: não foi possível salvar os efeitos — tente de novo; se persistir, confira sua permissão no personagem.`); return null; }
-  ui.notifications.info(`${escaparHtml(itemAtual.name)}: ${ids.length} ${plural(ids.length, "efeito escolhido", "efeitos escolhidos")}.`);
+  if (!salvo) { ui.notifications.warn(game.i18n.format(
+      "SHINOBI.Loc.SalvarEfeitosFalha",
+      { nome: escaparHtml(itemAtual.name) })); return null; }
+  ui.notifications.info(game.i18n.format(plural(ids.length,
+    "SHINOBI.Loc.EfeitosEscolhidosInfoUm",
+    "SHINOBI.Loc.EfeitosEscolhidosInfoVarios"),
+    { nome: escaparHtml(itemAtual.name), n: ids.length }));
   return { ok: true, escolhidos: ids };
 }

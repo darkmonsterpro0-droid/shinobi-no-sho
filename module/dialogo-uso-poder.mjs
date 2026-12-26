@@ -19,12 +19,18 @@ import { nivelUsadoValido } from "./config.mjs";
 // Modal já bloqueia a tela, então mesmo título aberto = duplicado.
 const abertos = new Set();
 async function umaVez(chave, duplicado, abrir) {
-  if (abertos.has(chave)) return duplicado;
+  if (abertos.has(chave)) {
+    // v3.77.360 lote B: duplicado não cancela mudo — o jogador
+    // sabe que já há um diálogo deste uso aberto.
+    try { ui.notifications?.warn(game.i18n?.localize?.("SHINOBI.Loc.DialogoUsoJaAberto") ?? "SHINOBI.Loc.DialogoUsoJaAberto"); } catch { /* sem ui */ }
+    return duplicado;
+  }
   abertos.add(chave);
   try { return await abrir(); } finally { abertos.delete(chave); }
 }
 const tituloValido = (titulo) =>
-  typeof titulo === "string" && titulo.trim() ? titulo : "Uso";
+  typeof titulo === "string" && titulo.trim() ? titulo
+    : (game.i18n?.localize?.("SHINOBI.Loc.Uso") ?? "Uso");
 
 // Onda 241 — idem dialogo-poder: DialogV2 lançando síncrono
 // escapava do .catch como rejeição solta e rejeitando sumia em
@@ -32,7 +38,8 @@ const tituloValido = (titulo) =>
 async function dialogoSeguro(abrir, rotulo) {
   try { return await abrir(); }
   catch {
-    ui.notifications.warn(`${escaparHtml(rotulo)}: não foi possível abrir o diálogo — nada foi gasto.`);
+    ui.notifications.warn(game.i18n.format("SHINOBI.Loc.DialogoAbrirFalhaGasto",
+      { nome: escaparHtml(rotulo) }));
     return null;
   }
 }
@@ -80,17 +87,17 @@ async function abrirDialogoUsoPoderInterno({ titulo, minimo = 1, comprado = 10, 
     const t = textos(nivel, semCusto);
     return {
       lista: t.length ? t.map((l) => `<li>${escaparHtml(l)}</li>`).join("")
-        : `<li>Sem prévia para este nível.</li>`,
-      resumo: t[0] ?? "Sem prévia para este nível."
+        : `<li>${escaparHtml(game.i18n.localize("SHINOBI.Loc.SemPreviaNivel"))}</li>`,
+      resumo: t[0] ?? game.i18n.localize("SHINOBI.Loc.SemPreviaNivel")
     };
   };
   const previaInicial = previa(inicial);
   const resultado = await dialogoSeguro(() => foundry.applications.api.DialogV2.input({
     window: { title: `${titulo} — ${game.i18n.localize("SHINOBI.Usar")}` },
     content: `<div class="shinobi-no-sho shinobi-dialogo">
-      <p><label>Nível usado (máx. comprado ${teto})
-        <input type="number" inputmode="numeric" name="nivelUsado" min="${minimo}" max="${teto}" step="1" value="${inicial}" /></label></p>
-      ${opcaoSemCusto ? `<p><label><input type="checkbox" name="canhaoSemCusto" /> Sem custo de chakra (Canhão, poder Nv 2+: dano pela metade, sem acumular benefícios)</label></p>` : ""}
+      <p><label>${escaparHtml(game.i18n.format("SHINOBI.Loc.NivelUsadoMaxComprado", { teto }))}
+        <input type="number" inputmode="numeric" name="nivelUsado" min="${minimo}" max="${teto}" step="1" value="${inicial}" autofocus /></label></p>
+      ${opcaoSemCusto ? `<p><label><input type="checkbox" name="canhaoSemCusto" /> ${escaparHtml(game.i18n.localize("SHINOBI.Loc.CanhaoSemCusto"))}</label></p>` : ""}
       <p data-preview-resumo aria-live="polite" class="sr-only">${escaparHtml(previaInicial.resumo)}</p>
       <ul data-preview-uso>${previaInicial.lista}</ul>
     </div>`,
@@ -140,7 +147,7 @@ async function abrirDialogoUsoSimplesInterno({ titulo, linhas = [] } = {}) {
   // com "Usar" parecia quebrado e não dizia o que confirma).
   const itens = (Array.isArray(linhas) ? linhas : []).filter(Boolean)
     .map((l) => `<li>${escaparHtml(l)}</li>`).join("")
-    || "<li>Sem detalhes de uso para confirmar.</li>";
+    || `<li>${escaparHtml(game.i18n.localize("SHINOBI.Loc.SemDetalhesUso"))}</li>`;
   const resultado = await dialogoSeguro(() => foundry.applications.api.DialogV2.prompt({
     window: { title: `${titulo} — ${game.i18n.localize("SHINOBI.Usar")}` },
     content: `<div class="shinobi-no-sho shinobi-dialogo"><ul data-preview-uso>${itens}</ul></div>`,
