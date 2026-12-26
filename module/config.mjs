@@ -402,7 +402,12 @@ export function peritoBonusPorPericia(itens) {
   for (const item of itensCriacaoSeguros(itens)) { // onda 229
     const e = escolhaAptidaoGenerica(item);
     if (e?.aptidaoId === "perito" && e.escolhaId) bonus[e.escolhaId] = PERITO_BONUS;
-    if (idAptidaoItem(item) === "arteDeCombate") bonus.arte = PERITO_BONUS;
+    // Arte de Combate (H2 p.24): Perito: Arte gratis — posse por
+    // talento ou efeito escolhido do container Chouju-Giga.
+    if (idAptidaoItem(item) === "arteDeCombate"
+      || (Array.isArray(item?.system?.efeitosEscolhidos)
+        && item.system.efeitosEscolhidos.includes("arteDeCombate")))
+      bonus.arte = PERITO_BONUS;
   }
   return bonus;
 }
@@ -676,7 +681,7 @@ export const TABELA_ARMAS = [
   { id: "pique", nome: "Pique", classe: "Simples", categoria: "Longa", preco: 2, danoArma: 3, danoTexto: "+3", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
   { id: "tacape", nome: "Tacape", classe: "Simples", categoria: "Pesada", preco: null, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Esmagamento", minProjeteis: null, notas: "" },
   { id: "senbon", nome: "Senbon", classe: "Simples", categoria: "Arremesso", preco: 3, danoArma: 1, danoTexto: "+1", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 15, compartimentos: 1, tipo: "Perfuração", minProjeteis: 3, notas: "CC ou CD; preço por unidade." },
-  { id: "shuriken", nome: "Shuriken", classe: "Simples", categoria: "Arremesso", preco: 3, danoArma: 1, danoTexto: "+1", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 18, compartimentos: 1, tipo: "Perfuração", minProjeteis: 3, notas: "Preço por unidade." },
+  { id: "shuriken", nome: "Shuriken", classe: "Simples", categoria: "Arremesso", preco: 3, danoArma: 1, danoTexto: "+1", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 30, fonte: "GAS p. 67, 69", compartimentos: 1, tipo: "Perfuração", minProjeteis: 3, notas: "Preço por unidade." },
   { id: "kunai", nome: "Kunai", classe: "Simples", categoria: "Arremesso", preco: 2, danoArma: 1, danoTexto: "+1", alcance: 15, alcanceTexto: "15 m", critico: "15-16", itensPorComp: 10, compartimentos: 1, tipo: "Perfuração", minProjeteis: 3, notas: "CC ou CD; preço por unidade." },
   { id: "arcoCurto", nome: "Arco Curto", classe: "Simples", categoria: "Disparo", preco: 30, danoArma: 1, danoTexto: "+1", alcance: 25, alcanceTexto: "25 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "" },
   { id: "bestaLeve", nome: "Besta Leve", classe: "Simples", categoria: "Disparo", preco: 35, danoArma: 2, danoTexto: "+2", alcance: 25, alcanceTexto: "25 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Recarregar: ação de movimento; exige duas mãos (LB p. 130)." },
@@ -702,7 +707,7 @@ export const TABELA_ARMAS = [
   // --- v2.26.0 — Armas da p. 139 (continuação da seção ARMAS MARCIAIS) ---
   { id: "foice", nome: "Foice", classe: "Marcial", categoria: "Longa", preco: 18, danoArma: 4, danoTexto: "+4", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Bloquear desarmado contra ela: −1 de precisão no teste de CC (LB p. 131)." },
   { id: "lequeGigante", nome: "Leque Gigante", fonte: "GAS p. 64–65, 71", classe: "Marcial", categoria: "Longa", preco: 100, danoArma: 2, danoTexto: "+2 (+4)", alcance: 2, alcanceTexto: "2 m", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Esmagamento", minProjeteis: null, notas: "Pré-req. Des 8; afiado/energizado por Fuuton dano +4; Fuuton sem selos; Potencializar/Técnica Poderosa/Domínio do Vento grátis p/ Fuuton (com pré-req); efeito Flutuar; não pode ser criado por Criar Arma (GAS p. 64–65)." },
-  { id: "espadaDuasLaminas", nome: "Espada de Duas Lâminas (D)", classe: "Marcial", categoria: "Pesada", preco: 100, danoArma: 2, danoTexto: "+2/+2", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Arma dupla: +2 em cada extremidade; com Ambidestria o dano vira +5 (GAS p. 62)." },
+  { id: "espadaDuasLaminas", nome: "Espada de Duas Lâminas (D)", fonte: "GAS p. 62, 72", classe: "Marcial", categoria: "Pesada", preco: 100, danoArma: 2, danoTexto: "+2/+2(+5)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Arma dupla: +2 em cada extremidade; com Ambidestria o dano vira +5 (GAS p. 62)." },
   { id: "espadaGrande", nome: "Espada Grande", classe: "Marcial", categoria: "Pesada", preco: 20, danoArma: 5, danoTexto: "+5", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "" },
   { id: "machadoGrande", nome: "Machado Grande", classe: "Marcial", categoria: "Pesada", preco: 50, danoArma: 5, danoTexto: "+5 (+1)", alcance: 0, alcanceTexto: "—", critico: "15-16", itensPorComp: 1, compartimentos: 2, tipo: "Corte", minProjeteis: null, notas: "Ação completa: +1 dano de arma; sem aptidões de manobra (LB p. 133)." },
   { id: "fuumaGigante", nome: "Fuuma Shuriken Gigante", classe: "Marcial", categoria: "Arremesso", preco: 10, danoArma: 5, danoTexto: "+5", alcance: 20, alcanceTexto: "20 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Pré-req. For/Des 12; 1 por ação; alvo testa Vigor Dif 7+Des ou fica Caído (LB p. 131)." },
@@ -710,7 +715,7 @@ export const TABELA_ARMAS = [
   { id: "fuumaKageFusha", nome: "Fuuma Shuriken Kage Fushä", classe: "Marcial", categoria: "Arremesso", preco: 20, danoArma: 2, danoTexto: "+2", alcance: 20, alcanceTexto: "20 m", critico: "14-15-16", itensPorComp: 2, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Pré-req. For/Des 8 + Ponto Cego; não recebe Crítico Aprimorado (LB p. 132)." },
   { id: "arcoComposto", nome: "Arco Composto/Longo", classe: "Marcial", categoria: "Disparo", preco: 100, danoArma: 3, danoTexto: "+3", alcance: 10, alcanceTexto: "10 m + 2 m × Des", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Alcance 10 m + 2 m por nível de Destreza; exige duas mãos (LB p. 130, 139)." },
   { id: "arcoLongoGas", nome: "Arco Longo", fonte: "GAS p. 59, 72", classe: "Marcial", categoria: "Disparo", preco: 100, danoArma: 2, danoTexto: "+2", alcance: 15, alcanceTexto: "15 m + 3 m × Des", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Item distinto do Arco Composto no Guia: dano +2, alcance 15 m + 3× Destreza, duas mãos (GAS p. 59, tabela p. 72)." },
-  { id: "bestaPesada", nome: "Besta Pesada", classe: "Marcial", categoria: "Disparo", preco: 50, danoArma: 4, danoTexto: "+4", alcance: 35, alcanceTexto: "35 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Recarregar: ação padrão; exige duas mãos (LB p. 130)." },
+  { id: "bestaPesada", nome: "Besta Pesada", fonte: "GAS p. 59, 72", classe: "Marcial", categoria: "Disparo", preco: 50, danoArma: 5, danoTexto: "+5", alcance: 35, alcanceTexto: "35 m", critico: "15-16", itensPorComp: 1, compartimentos: 1, tipo: "Perfuração", minProjeteis: null, notas: "Recarregar: ação padrão; exige duas mãos (GAS p. 59; LB p. 130)." },
   { id: "flechas", nome: "Flechas para arcos", classe: "Simples", categoria: "Munição", preco: 1, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 20, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade; dividem o compartimento com o arco (LB p. 128, 139)." },
   { id: "virotes", nome: "Virotes para bestas", classe: "Simples", categoria: "Munição", preco: 1, danoArma: null, danoTexto: "—", alcance: 0, alcanceTexto: "—", critico: "—", itensPorComp: 20, compartimentos: 1, tipo: "—", minProjeteis: null, notas: "Preço por unidade; dividem o compartimento com a besta (LB p. 128, 139)." }
 ];
@@ -2883,31 +2888,31 @@ export const PODERES_COMUNS = [
     descricao: "Poder base de Ninjutsu. Dano comum = nível usado + Espírito ÷ 2 (arred. p/ cima). Dif do poder = 9 + nível usado + Espírito ÷ 2. Dureza comum = nível usado + Espírito ÷ 2. Efeitos de nível 1 a 10; o nível usado é o nível do efeito. Efeitos exclusivos de elementos não recebem Capacidade.",
     efeitos: [
       { id: "canhao", nome: "Canhão", nivel: 1, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma criatura", dano: "2xNivel", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Jato ou projétil do elemento contra um alvo. A partir do Nv 2 do poder, pode ser usado sem custo de chakra, com o dano dividido pela metade (os bônus de dano também são divididos) e sem acumular benefícios de outros efeitos, aptidões e poderes.", evolucao: "", fonte: "LB p. 95" },
-      { id: "criarArma", nome: "Criar Arma", nivel: 2, acao: "Parcial", alcance: "Pessoal", alvo: "—", dano: "nenhum", duracao: "Ver texto", custo: 1, selos: false, habilidadeTeste: "nenhum", descricao: "Cria uma arma simples ou marcial leve, longa, mediana ou de arremesso (exceto Kage Fushä, Lâmina Reta e Leque Gigante) com o mesmo dano da versão comum (Tabela de Armas, LB p. 137). Um uso preenche um compartimento. É preciso cumprir os pré-requisitos de atributo e saber usar a arma criada (Usar Arma). Sólidas/rígidas: permanentes; não-sólidas: sustentadas, desfazem-se ao deixar a mão. Armas criadas recebem as vantagens/fraquezas do elemento (inclusive a dureza adicional, mas não o bônus de dano). Permitem Bloqueio contra projéteis (Canhão, Flechas), mas podem ser bloqueadas normalmente. Nível 6: cria armas pesadas e para personagens acima de médio. Armas de fogo só com Criar Arma Nv 6 e Usar Pólvora (GAS p. 57–58). Fuuma Shuriken só com Fuuma Shuriken Criadas (GAS p. 23–30).", evolucao: "", fonte: "LB p. 95", revisao: "GAS p. 57–58 (armas de fogo e Fuuma Shuriken)" },
-      { id: "orbe", nome: "Orbe", nivel: 2, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma criatura", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Esfera do elemento lançada contra um alvo.", evolucao: "Nv 7 (GAS p. 48): metade do chakra e não pode ser bloqueado (nem com Bloqueio nem com as aptidões de bloqueio), mas não recebe benefícios de outros efeitos, aptidões ou poderes.", fonte: "LB p. 95", revisao: "GAS p. 48" },
+      { id: "criarArma", nome: "Criar Arma", nivel: 2, acao: "Parcial", alcance: "Pessoal", alvo: "—", dano: "nenhum", duracao: "Ver texto", custo: 1, selos: false, habilidadeTeste: "nenhum", descricao: "Cria uma arma simples ou marcial leve, longa, mediana ou de arremesso (exceto Kage Fushä, Lâmina Reta e Leque Gigante) com o mesmo dano da versão comum (Tabela de Armas, LB p. 137). Um uso preenche um compartimento. É preciso cumprir os pré-requisitos de atributo e saber usar a arma criada (Usar Arma). Sólidas/rígidas: permanentes; não-sólidas: sustentadas, desfazem-se ao deixar a mão. Armas criadas recebem as vantagens/fraquezas do elemento (inclusive a dureza adicional, mas não o bônus de dano). Permitem Bloqueio contra projéteis (Canhão, Flechas), mas podem ser bloqueadas normalmente. Nível 6: cria armas pesadas e para personagens acima de médio. Armas de fogo só com Criar Arma Nv 6 e Usar Pólvora (GAS p. 57–58). Fuuma Shuriken só com Fuuma Shuriken Criadas (GAS p. 26).", evolucao: "", fonte: "LB p. 95", revisao: "GAS p. 57–58 (armas de fogo e Fuuma Shuriken)" },
+      { id: "orbe", nome: "Orbe", nivel: 2, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma criatura", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Esfera do elemento lançada contra um alvo.", evolucao: "Nv 7 (GAS p. 49): metade do chakra e não pode ser bloqueado (nem com Bloqueio nem com as aptidões de bloqueio), mas não recebe benefícios de outros efeitos, aptidões ou poderes.", fonte: "LB p. 95", revisao: "GAS p. 49" },
       { id: "raio", nome: "Raio", nivel: 2, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma ou mais criaturas", dano: "2xNivel", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Raio do elemento contra um ou mais alvos. Não pode ser defendido com Bloqueio, salvo com uma arma especial.", evolucao: "Nv 5: 1 raio por 2 níveis no poder, em alvos a até 4 m entre si. Nv 8: ação completa, +2 no dano base, 1 único alvo.", fonte: "LB p. 95" },
       { id: "restringente", nome: "Restringente", nivel: 2, acao: "Padrão", alcance: "Comum do poder", alvo: "Círculo", dano: "nenhum", duracao: "Contínua", custo: null, selos: true, habilidadeTeste: "nenhum", resistencia: { teste: "Força", dif: "padrao" }, descricao: "Cria uma área que prende os pés das criaturas: vítimas lentas; com ação livre, teste de Força (Dif do poder) para retirar os pés e se livrar do lento até o fim do turno. Criaturas na área quando o efeito é criado também são afetadas.", evolucao: "Nv 6: as vítimas ficam impedidas em vez de lentas.", fonte: "LB p. 93, 95" },
       { id: "barreira", nome: "Barreira", nivel: 3, acao: "Movimento", alcance: "Comum do poder", alvo: "—", dano: "nenhum", duracao: "Sustentada (Ninpou); permanente (sólida)", custo: null, selos: true, habilidadeTeste: "nenhum", descricao: "Muro ou semicilindro de metade do tamanho comum do poder, com a dureza comum do poder. Defesa: teste de LM com +2 de precisão; o custo de chakra é pago antes do teste. Quando a barreira é destruída, os protegidos sofrem a diferença do dano após a dureza. Duração (LB p. 97–98): barreiras sólidas (pedra/madeira) são permanentes; os outros tipos, sustentadas. Ninpou é chakra, não sólido — a barreira de Ninpou é Sustentada.", evolucao: "Nv 6: redoma semiesférica; pode enjaular criaturas (ação padrão, CD −2). Nv 9: Dureza +2.", fonte: "LB p. 97–98", todo: "" },
       { id: "flechas", nome: "Flechas", nivel: 3, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma ou mais criaturas", dano: "2porProjetil", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", descricao: "1 projétil por nível usado; cada projétil causa 2 de dano base. O bônus de dano é aplicado 1× por alvo atingido. Fintar com Flechas: 2 de chakra, teste de Finta com Prestidigitação no lugar de Agilidade.", evolucao: "Nv 6: se o alvo esquivou ou antecipou, pode refazer o teste de ataque com metade do dano. Nv 9: ao refazer o teste, causa o dano integral.", fonte: "LB p. 96" },
-      { id: "lanca", nome: "Lança", nivel: 3, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma ou mais criaturas", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Lança do elemento arremessada contra um ou mais alvos.", evolucao: "Nv 6 (GAS p. 48–49): surge debaixo do inimigo — ignora coberturas e bônus de defesa de criaturas caídas e até 2 de Dureza de Corpo. Nv 9 (GAS p. 48–49): teste de Prontidão antes da defesa; falhou = desprevenido; ignora toda a Dureza e a Dureza de Corpo.", fonte: "LB p. 96", revisao: "GAS p. 48–49" },
+      { id: "lanca", nome: "Lança", nivel: 3, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma ou mais criaturas", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", disponivel: ["ninpou", "doton", "suiton"], descricao: "Lança do elemento arremessada contra um ou mais alvos.", evolucao: "Nv 6 (GAS p. 51): surge debaixo do inimigo — ignora coberturas e bônus de defesa de criaturas caídas e até 2 de Dureza de Corpo. Nv 9 (GAS p. 51): teste de Prontidão antes da defesa; falhou = desprevenido; ignora toda a Dureza e a Dureza de Corpo.", fonte: "LB p. 96", revisao: "GAS p. 51" },
       { id: "ricochete", nome: "Ricochete", nivel: 3, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma ou mais criaturas", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Projétil que salta de alvo em alvo: +1 alvo diferente por 2 níveis no poder, a até 10 m do alvo original. Se um alvo defender bem, o efeito acaba.", evolucao: "Nv 9: +1 de dano base por novo alvo atingido, até +5.", fonte: "LB p. 96" },
       { id: "coluna", nome: "Coluna", nivel: 4, acao: "Padrão", alcance: "Comum do poder", alvo: "Cilindro", dano: "2xNivel", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", descricao: "Coluna do elemento que irrompe do chão contra todos na área (cilindro de tamanho comum do poder).", evolucao: "Nv 7: pode ser dividida em mini-colunas de 1 m de diâmetro. Nv 10: as mini-colunas cercam os alvos — Prontidão ou defesa debilitada (−2).", fonte: "LB p. 96–97" },
-      { id: "energizar", nome: "Energizar", nivel: 4, acao: "Parcial", alcance: "Pessoal", alvo: "—", dano: "nenhum", duracao: "Sustentada", custo: 3, selos: false, habilidadeTeste: "nenhum", descricao: "Envolve uma arma ou o corpo em chakra do elemento. Substitui Força ou Destreza por Espírito no dano (opcional). Armas energizadas bloqueiam projéteis (Canhão, Flechas). Não acumula com outra técnica de suporte de ataque corpo-a-corpo.", evolucao: "", fonte: "LB p. 97", revisao: "GAS p. 50 (Punho de Ferro Energizado)" },
+      { id: "energizar", nome: "Energizar", nivel: 4, acao: "Parcial", alcance: "Pessoal", alvo: "—", dano: "nenhum", duracao: "Sustentada", custo: 3, selos: false, habilidadeTeste: "nenhum", descricao: "Envolve uma arma ou o corpo em chakra do elemento. Substitui Força ou Destreza por Espírito no dano (opcional). Armas energizadas bloqueiam projéteis (Canhão, Flechas). Não acumula com outra técnica de suporte de ataque corpo-a-corpo.", evolucao: "", fonte: "LB p. 97", revisao: "GAS p. 51–52 (Punho de Ferro Energizado)" },
       { id: "nuvem", nome: "Nuvem", nivel: 4, acao: "Padrão", alcance: "Comum do poder", alvo: "Círculo (dobro do tamanho)", dano: "nenhum", duracao: "Concentração", custo: null, selos: true, habilidadeTeste: "nenhum", resistencia: { teste: "Vigor", dif: "padrao-2" }, descricao: "Nuvem do elemento que ocupa um círculo com o dobro do tamanho comum do poder: 1 de dano fixo por nível usado + lento; dureza imaginária = dureza comum do poder (a nuvem pode ser dispersada por dano).", evolucao: "Nv 7: duração Sustentada. Nv 10: +3 de dureza e o dano fixo é dobrado.", fonte: "LB p. 97" },
       { id: "soproDestrutivo", nome: "Sopro Destrutivo", nivel: 4, acao: "Padrão", alcance: "Comum do poder", alvo: "Cone", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", descricao: "Sopro do elemento em cone (tamanho comum do poder) contra todos na área.", evolucao: "Nv 7: defesa por Esquiva ou Antecipar bem-sucedida — teste de Acrobacia ou sofre o dano com grau 1. Nv 10: dano remanescente com grau 2, se o ataque tiver tido grau ≥ 2.", fonte: "LB p. 97" },
-      { id: "correnteza", nome: "Correnteza", nivel: 5, acao: "Padrão", alcance: "Comum do poder", alvo: "Onda", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", resistencia: { teste: "Vigor", dif: "padrao-2" }, descricao: "Onda do elemento que empurra as criaturas atingidas até o fim da distância da onda; +1 de dano de concussão se colidirem com um obstáculo.", evolucao: "Nv 8: a colisão atordoa até o fim do próximo turno; a largura da onda pode ser moldada, com mínimo igual ao nível do poder.", fonte: "LB p. 97–98", revisao: "GAS p. 51" },
+      { id: "correnteza", nome: "Correnteza", nivel: 5, acao: "Padrão", alcance: "Comum do poder", alvo: "Onda", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", disponivel: ["ninpou", "doton", "fuuton", "suiton"], resistencia: { teste: "Vigor", dif: "padrao-2" }, descricao: "Onda do elemento que empurra as criaturas atingidas até o fim da distância da onda; +1 de dano de concussão se colidirem com um obstáculo.", evolucao: "Nv 8: a colisão atordoa até o fim do próximo turno; a largura da onda pode ser moldada, com mínimo igual ao nível do poder.", fonte: "LB p. 97–98", revisao: "GAS p. 53" },
       { id: "missil", nome: "Míssil", nivel: 5, acao: "Padrão", alcance: "Comum do poder", alvo: "Linha", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Projétil em linha contra todos na trajetória. Após acertar, role o teste de ataque de novo (o alvo não refaz a defesa): acertou = +1 de dano base. Dragão de Fogo (Míssil Katon): com o alvo amarrado por kousen no mesmo turno, o míssil pode ser lançado como ação parcial — o kousen é destruído.", evolucao: "Nv 8: 2 testes de ataque, +1 de dano base por acerto. Nv 10: 4 testes de ataque.", fonte: "LB p. 98" },
       { id: "algemar", nome: "Algemar", nivel: 6, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma criatura", dano: "nenhum", duracao: "Concentração", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Algemas do elemento prendem o alvo: vítima impedida. Teste de acerto: CD — o alcance do Ninpou é Médio (à distância) pela regra geral (LB p. 88–89; p. 102). A vítima pode destruir as algemas (dureza comum do poder) ou se libertar com Força ou Escapar (ação padrão).", evolucao: "Nv 8: duração Sustentada. Nv 10: até 3 alvos a 5 m entre si; usar 2× nos mesmos alvos os deixa indefesos.", fonte: "LB p. 98", todo: "" },
-      { id: "ondaExplosiva", nome: "Onda Explosiva", nivel: 6, acao: "Padrão", alcance: "Comum do poder", alvo: "Meia-esfera/Círculo (dobro do diâmetro)", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", resistencia: { teste: "Vigor", dif: "padrao-2" }, descricao: "Explosão do elemento em meia-esfera ou círculo com o dobro do diâmetro comum do poder: vítimas empurradas até o limite da área. Pode gastar a ação de movimento como custo adicional para não sofrer −3 em CD com inimigo próximo — aí não recebe benefícios de Aptidões de Técnica. Não pode usar Potencializar.", evolucao: "Nv 8: falha no teste de Vigor = Caído.", fonte: "LB p. 98", revisao: "GAS p. 52" },
+      { id: "ondaExplosiva", nome: "Onda Explosiva", nivel: 6, acao: "Padrão", alcance: "Comum do poder", alvo: "Meia-esfera/Círculo (dobro do diâmetro)", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", resistencia: { teste: "Vigor", dif: "padrao-2" }, descricao: "Explosão do elemento em meia-esfera ou círculo com o dobro do diâmetro comum do poder: vítimas empurradas até o limite da área. Pode gastar a ação de movimento como custo adicional para não sofrer −3 em CD com inimigo próximo — aí não recebe benefícios de Aptidões de Técnica. Não pode usar Potencializar.", evolucao: "Nv 8: falha no teste de Vigor = Caído.", fonte: "LB p. 98", revisao: "GAS p. 55" },
       // Efeitos novos do Guia Avançado (GAS p. 48–55) — Ninpou/elementais.
       { id: "danoContinuo", nome: "Dano Contínuo", nivel: 2, acao: "Padrão", alcance: "Comum do poder", alvo: "Uma criatura", dano: "danoContinuo", duracao: "Ver texto", custo: null, selos: true, habilidadeTeste: "cd", disponivel: ["katon", "raiton"], resistencia: { teste: "Vigor", dif: "padrao-3" }, descricao: "Projétil que ateia fogo (Katon) ou carga elétrica (Raiton): a vítima sofre dano fixo igual ao nível do poder imediatamente e a partir do 2º turno. Dura até retirar a condição (ação completa, teste de Vigor Dif do poder −3) ou 3 turnos (3 danos).", evolucao: "Nv 7: dura 5 turnos; a Dif para retirar é a Dif do poder.", fonte: "GAS p. 48" },
-      { id: "deslocamentoVacuo", nome: "Deslocamento a Vácuo", nivel: 2, acao: "Parcial", alcance: "Comum do poder", alvo: "Uma criatura", dano: "nenhum", duracao: "1 rodada", custo: 2, selos: true, habilidadeTeste: "nenhum", disponivel: ["doton", "fuuton", "suiton"], descricao: "O alvo ganha bônus no deslocamento igual à metade do Espírito até o início do próximo turno do usuário.", evolucao: "Nv 7: até 5 alvos, custo 3 (uma única vez para todos).", fonte: "GAS p. 48–49" },
-      { id: "projetar", nome: "Projetar", nivel: 2, acao: "Padrão", alcance: "Metade do comum", alvo: "Uma criatura", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", resistencia: { teste: "Vigor", dif: "padrao-2" }, descricao: "Projétil que desloca o alvo em linha reta até o grau de dano causado; o alvo não é derrubado.", evolucao: "Nv 7: não pode ser bloqueado; deslocamento = metade do tamanho comum do poder; falha crítica no teste de Vigor = Caído.", fonte: "GAS p. 49" },
-      { id: "purificar", nome: "Purificar", nivel: 2, acao: "Padrão", alcance: "Comum do poder", alvo: "Círculo (diâmetro comum)", dano: "nenhum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", disponivel: ["fuuton", "suiton"], descricao: "Purifica a área do elemento de veneno ou impureza. O nível usado deve ser maior que o do efeito no ambiente; venenos: o nível ×2 deve ser maior que o Venefício do produtor. Em empate, teste de Espírito contra a Dif da substância.", evolucao: "", fonte: "GAS p. 49" },
-      { id: "repelir", nome: "Repelir", nivel: 3, acao: "Movimento", alcance: "Comum do poder", alvo: "—", dano: "nenhum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", descricao: "Reação a um ataque de projétil, técnica de toque ou golpe (contra você ou alguém no alcance). Teste de LM com +1 de precisão; o custo de chakra é pago antes do teste: proteção instantânea com a dureza comum do poder. Se absorver todo o dano, repele os adjacentes em 1 m. Com inimigo adjacente, exige teste de Concentração (ver Combate Próximo, LB p. 40).", evolucao: "Nv 7: os usos seguintes até o início do próximo turno usam ação livre e metade do custo; sem teste de Concentração.", fonte: "GAS p. 50–51" },
-      { id: "cegante", nome: "Cegante", nivel: 5, acao: "Padrão", alcance: "Metade do comum", alvo: "Uma criatura", dano: "comum", duracao: "Ver texto", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Além do dano, a vítima sofre as penalidades de camuflagem parcial até limpar o rosto ou por 3 turnos. Limpar o rosto: ação padrão (sem teste) ou ação de movimento + Força/Destreza (Dif do poder).", evolucao: "Nv 8: camuflagem total, 5 turnos.", fonte: "GAS p. 50–51" },
-      { id: "flutuar", nome: "Flutuar", nivel: 5, acao: "Movimento", alcance: "Pessoal", alvo: "—", dano: "nenhum", duracao: "Sustentada", custo: 5, selos: false, habilidadeTeste: "nenhum", descricao: "Com o Leque Gigante empunhado e sem obstáculo ou inimigo adjacente: flutua com Kinobori (custo já incluso) e ganha Voo com precisão = Espírito e a condição Alado. Como reação a uma queda: pode ficar alado ou descer suavemente. O leque fica inutilizável enquanto sustentado.", evolucao: "", fonte: "GAS p. 51", prerequisito: "Maestria (Fuuton ou o poder usado); Usar Arma: Leque Gigante" },
-      { id: "desastre", nome: "Desastre", nivel: 9, acao: "Concentração", alcance: "Epicentro até 2× o alcance comum", alvo: "Área de 3× o comum", dano: "3xNivel", duracao: "Concentração", custo: "3xnivel", selos: true, habilidadeTeste: "nenhum", descricao: "Desastre natural (tempestade, furacão, terremoto...) em grande área. Todos na área exceto o usuário ficam Lentos e sofrem um ataque de CD no início de seus turnos. 1× por cena; não recebe benefícios de aptidões de técnica. Proteger alguém: ação livre + teste de Concentração (Dif 2× nível + 9).", evolucao: "", fonte: "GAS p. 55" }
+      { id: "deslocamentoVacuo", nome: "Deslocamento a Vácuo", nivel: 2, acao: "Parcial", alcance: "Comum do poder", alvo: "Uma criatura", dano: "nenhum", duracao: "1 rodada", custo: 2, selos: true, habilidadeTeste: "nenhum", disponivel: ["doton", "fuuton", "suiton"], descricao: "O alvo ganha bônus no deslocamento igual à metade do Espírito até o início do próximo turno do usuário.", evolucao: "Nv 7: até 5 alvos, custo 3 (uma única vez para todos).", fonte: "GAS p. 49" },
+      { id: "projetar", nome: "Projetar", nivel: 2, acao: "Padrão", alcance: "Metade do comum", alvo: "Uma criatura", dano: "comum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", disponivel: ["ninpou", "doton", "fuuton", "suiton"], resistencia: { teste: "Vigor", dif: "padrao-2" }, descricao: "Projétil que desloca o alvo em linha reta até o grau de dano causado; o alvo não é derrubado.", evolucao: "Nv 7: não pode ser bloqueado; deslocamento = metade do tamanho comum do poder; falha crítica no teste de Vigor = Caído.", fonte: "GAS p. 49–50" },
+      { id: "purificar", nome: "Purificar", nivel: 2, acao: "Padrão", alcance: "Comum do poder", alvo: "Círculo (diâmetro comum)", dano: "nenhum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", disponivel: ["fuuton", "suiton"], descricao: "Purifica a área do elemento de veneno ou impureza. O nível usado deve ser maior que o do efeito no ambiente; venenos: o nível ×2 deve ser maior que o Venefício do produtor. Em empate, teste de Espírito contra a Dif da substância.", evolucao: "", fonte: "GAS p. 50" },
+      { id: "repelir", nome: "Repelir", nivel: 3, acao: "Movimento", alcance: "Comum do poder", alvo: "—", dano: "nenhum", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "nenhum", disponivel: ["ninpou", "doton", "fuuton", "suiton"], descricao: "Reação a um ataque de projétil, técnica de toque ou golpe (contra você ou alguém no alcance). Teste de LM com +1 de precisão; o custo de chakra é pago antes do teste: proteção instantânea com a dureza comum do poder. Se absorver todo o dano, repele os adjacentes em 1 m. Com inimigo adjacente, exige teste de Concentração (ver Combate Próximo, LB p. 40).", evolucao: "Nv 7: os usos seguintes até o início do próximo turno usam ação livre e metade do custo; sem teste de Concentração.", fonte: "GAS p. 50–51" },
+      { id: "cegante", nome: "Cegante", nivel: 5, acao: "Padrão", alcance: "Metade do comum", alvo: "Uma criatura", dano: "comum", duracao: "Ver texto", custo: null, selos: true, habilidadeTeste: "cd", disponivel: ["ninpou", "doton", "fuuton", "suiton"], descricao: "Além do dano, a vítima sofre as penalidades de camuflagem parcial até limpar o rosto ou por 3 turnos. Limpar o rosto: ação padrão (sem teste) ou ação de movimento + Força/Destreza (Dif do poder).", evolucao: "Nv 8: camuflagem total, 5 turnos.", fonte: "GAS p. 52–53" },
+      { id: "flutuar", nome: "Flutuar", nivel: 5, acao: "Movimento", alcance: "Pessoal", alvo: "—", dano: "nenhum", duracao: "Sustentada", custo: 5, selos: false, habilidadeTeste: "nenhum", disponivel: ["fuuton"], descricao: "Com o Leque Gigante empunhado e sem obstáculo ou inimigo adjacente: flutua com Kinobori (custo já incluso) e ganha Voo com precisão = Espírito e a condição Alado. Como reação a uma queda: pode ficar alado ou descer suavemente. O leque fica inutilizável enquanto sustentado.", evolucao: "", fonte: "GAS p. 54–55", prerequisito: "Maestria (Fuuton ou o poder usado); Usar Arma: Leque Gigante" },
+      { id: "desastre", nome: "Desastre", nivel: 9, acao: "Concentração", alcance: "Epicentro até 2× o alcance comum", alvo: "Área de 3× o comum", dano: "3xNivel", duracao: "Concentração", custo: "3xnivel", selos: true, habilidadeTeste: "nenhum", disponivel: ["ninpou", "doton", "fuuton", "raiton", "suiton"], descricao: "Desastre natural (tempestade, furacão, terremoto...) em grande área. Todos na área exceto o usuário ficam Lentos e sofrem um ataque de CD no início de seus turnos. 1× por cena; não recebe benefícios de aptidões de técnica. Proteger alguém: ação livre + teste de Concentração (Dif 2× nível + 9).", evolucao: "", fonte: "GAS p. 55–56" }
     ]
   }
 ,
@@ -2942,7 +2947,7 @@ export const PODERES_COMUNS = [
     danoAdicional: 2, durezaAdicional: 0,
     descricao: "Elemento Fogo. Dano comum = nível usado + Espírito ÷ 2, +2 (bônus de dano Katon). Dif do poder = 9 + nível usado + Espírito ÷ 2. Dureza comum = nível usado + Espírito ÷ 2. Tamanho: 2 m por Espírito. Todos os efeitos de Ninpou podem ser usados com Katon.",
     efeitos: [
-      { id: "inflamavel", nome: "Inflamável", nivel: 5, acao: "Movimento", alcance: "Comum do poder", alvo: "Círculo (diâmetro comum)", dano: "nenhum", duracao: "Ver texto", custo: "variavel", selos: true, habilidadeTeste: "nenhum", descricao: "Cria uma área de gás inflamável. Modo Meta-aptidão (ação padrão): Canhão Katon/Raiton + faísca = combustão, dano do Canhão +2. Modo Contínuo: área perigosa; Katon/Raiton dentro dela = combustão à queima-roupa, dano comum, teste de Concentração (Dif do poder) ou a técnica falha; identificar: Ciências Naturais (Dif do poder), ação livre. Custo: 3 + 1 por combustão (a combustão de 2 m é gratuita).", evolucao: "Nv 8: qualquer efeito Katon/Raiton instantâneo no modo meta; qualquer faísca ignora no modo contínuo.", fonte: "LB p. 107", revisao: "GAS p. 51–52" },
+      { id: "inflamavel", nome: "Inflamável", nivel: 5, acao: "Movimento", alcance: "Comum do poder", alvo: "Círculo (diâmetro comum)", dano: "nenhum", duracao: "Ver texto", custo: "variavel", selos: true, habilidadeTeste: "nenhum", disponivel: ["fuuton", "katon", "suiton"], descricao: "Cria uma área de gás inflamável. Modo Meta-aptidão (ação padrão): Canhão Katon/Raiton + faísca = combustão, dano do Canhão +2. Modo Contínuo: área perigosa; Katon/Raiton dentro dela = combustão à queima-roupa, dano comum, teste de Concentração (Dif do poder) ou a técnica falha; identificar: Ciências Naturais (Dif do poder), ação livre. Custo: 3 + 1 por combustão (a combustão de 2 m é gratuita).", evolucao: "Nv 8: qualquer efeito Katon/Raiton instantâneo no modo meta; qualquer faísca ignora no modo contínuo.", fonte: "LB p. 107", revisao: "GAS p. 53–54" },
       { id: "meteoros", nome: "Meteoros", nivel: 9, acao: "Completa", alcance: "Comum do poder", alvo: "Seis esferas de 5 m", dano: "meteoros", duracao: "Instantânea", custo: null, selos: true, habilidadeTeste: "cd", descricao: "Seis meteoros: cada um causa 1 de dano fixo por nível usado (sem dano base nem bônus). Criatura ao alcance de mais de um meteoro sofre o dano de todos. Mirar em criaturas específicas: −3 de precisão; o alvo não pode usar Esquiva ou Antecipar.", evolucao: "", fonte: "LB p. 108" }
     ]
   },
@@ -3639,11 +3644,17 @@ export function efeitosEscolhiveisPoderComum(poderId, item = null) {
   if (!poder) return [];
   if (poder.modelo === "tecnicas-ganhas") return [...poder.efeitos];
   const ninpou = poderComumPorId("ninpou");
+  // GAS p. 48–55: disponivel lista os poderes que podem usar o efeito
+  // (incl. "ninpou" quando o Ninpou simples pode); sem disponivel =
+  // Ninpou + todos os elementos básicos (regra geral LB p. 91–98).
   const base = poderId === "ninpou"
-    ? poder.efeitos.filter((e) => !e.disponivel?.length)
+    ? poder.efeitos.filter((e) => !e.disponivel?.length || e.disponivel.includes("ninpou"))
     : ELEMENTOS_BASICOS.includes(poderId)
       ? [...(ninpou?.efeitos ?? []).filter((e) => !e.disponivel?.length || e.disponivel.includes(poderId)),
-         ...poder.efeitos]
+         ...poder.efeitos,
+         ...PODERES_COMUNS.filter((p) => p.id !== poderId && p.id !== "ninpou")
+           .flatMap((p) => p.efeitos)
+           .filter((e) => e.disponivel?.includes(poderId))]
       : [...poder.efeitos];
   const vistos = new Set();
   return base.filter((e) => !vistos.has(e.id) && vistos.add(e.id))
@@ -4264,7 +4275,20 @@ export const CUSTO_FORMULA_EFEITO_RESTRITO = Object.freeze({
   // consequência, não custo-base — H2 p. 112/135).
   cortinaDePoeira: "metadeNivelUsado",
   golemDeTerraInsaciavel: "nivelUsado", soproConcentrado: "nivelUsado",
-  chuvaDeEsporos: "nivelUsado"
+  chuvaDeEsporos: "nivelUsado",
+  // Auditoria Hijutsus 2026-12-26: invocação pelas regras do
+  // Kuchiyose comum custa 2x nível usado (LB p. 224), não nível
+  // usado — Tubarão (H1 p. 9-10) e Kyodaigumo (H2 p. 36-37).
+  kuchiyoseTubarao: "2xnivel", kyodaigumo: "2xnivel",
+  // Dúvida 10 (Ricardo, 2026-12-26): Energizar Venenoso
+  // (Dokujutsu*, GAS p. 10) custa 3, igual ao Energizar comum
+  // (LB p. 97) — não o nível usado da regra geral.
+  energizarVenenoso: "fixo:3",
+  // Dúvida 13 (Ricardo, 2026-12-26): Ouro Reluzente (H2 p. 66-67)
+  // efeito de ação sem custo detalhado = nível usado (LB p. 86);
+  // Gedō Reanimação (H1 p. 73-74) controle contínuo sem custo de
+  // ativação — ações/custos são do próprio corpo reanimado.
+  ouroReluzente: "nivelUsado", gedoReanimacao: "fixo:0"
 });
 /** Efeitos cuja descrição traz custo próprio (subcustos, NC do
  * alvo, custo da técnica anulada, Vitalidade, sem custo etc.) —
@@ -4618,8 +4642,17 @@ export function regraEspecialArmaGas(armaId, { ambidestria = false } = {}) {
   if (!arma) return null;
   return { armaId: arma.id,
     danoArma: arma.id === "espadaDuasLaminas" && ambidestria ? 5 : arma.danoArma,
-    ignoraDureza: arma.id === "marteloGuerra" ? 2 : 0,
-    sangrandoDivisor: arma.id === "cimitarra" ? 3 : 4 };
+    // Martelo ignora 2 (objetos/corpos); Yari ignora 1 de corpo,
+    // não somável com outras formas (GAS p.65, 68) — maior vale.
+    ignoraDureza: arma.id === "marteloGuerra" ? 2 : arma.id === "yari" ? 1 : 0,
+    sangrandoDivisor: arma.id === "cimitarra" ? 3 : 4,
+    // GAS onda 2 — números fechados das armas revisadas (p.61-68).
+    ataqueBrutalDano: arma.id === "machado" ? 2 : 0,
+    bonusBloqueio: arma.id === "nunchaku" ? 1 : 0,
+    escalada: arma.id === "tekkoKagi" ? 1 : 0,
+    naoDesarmavel: arma.id === "tekkoKagi",
+    arremessarBonusMetros: arma.id === "otsuchi" ? 6 : 0,
+    arremessarTetoMetros: arma.id === "otsuchi" ? 16 : null };
 }
 
 /** Regras especiais de arma LB p.130–135 (texto → dado do executor). */
@@ -4967,7 +5000,7 @@ export const MANOBRAS_DETALHES = [
     todo: "" },
   { id: "auxiliarAliado", nome: "Auxiliar Aliado (Ajudar Aliado)", fonte: "GAS p. 86–87; LB p. 267",
     acaoBase: "Padrão", teste: "LM ou Esquiva (2d8 + Esquiva)", dif: null,
-    efeito: "Teste de LM ou Esquiva (2d8 + precisão de Esquiva — não a Reação de Esquiva). Ajuda um aliado de outra forma não descrita pelas outras manobras (ex.: segurá-lo caso seja derrubado, ou jogar-se na frente dele para receber o ataque). Gasta também as outras ações que a intenção pedir (ex.: ação de movimento para correr até o aliado). Com Auxiliador Especialista: a manobra custa ação de movimento (além da necessária). Vale como Esquiva para a Esquiva de Risco (GAS p. 23–30). A Dif do teste não consta no livro — o mestre compara/decide.",
+    efeito: "Teste de LM ou Esquiva (2d8 + precisão de Esquiva — não a Reação de Esquiva). Ajuda um aliado de outra forma não descrita pelas outras manobras (ex.: segurá-lo caso seja derrubado, ou jogar-se na frente dele para receber o ataque). Gasta também as outras ações que a intenção pedir (ex.: ação de movimento para correr até o aliado). Com Auxiliador Especialista: a manobra custa ação de movimento (além da necessária). Vale como Esquiva para a Esquiva de Risco (GAS p. 25). A Dif do teste não consta no livro — o mestre compara/decide.",
     todo: "" },
   { id: "prestarAjuda", nome: "Prestar Ajuda", fonte: "LB p. 36–37",
     acaoBase: "Movimento", teste: "A mesma do teste ajudado", dif: null,
@@ -4991,7 +5024,7 @@ export const MANOBRAS_DETALHES = [
     todo: "" },
   { id: "criarArma", nome: "Criar Arma (efeito Ninpou)", fonte: "LB p. 95–96",
     acaoBase: "Parcial", teste: "— (sem teste)", dif: null,
-    efeito: "Efeito de nível 2 de Ninpou, Doton e Suiton. Ação Parcial; alcance Pessoal; custo 1 de chakra (criação); sem selos de mão. Cria uma arma simples ou marcial leve, longa, mediana ou de arremesso — exceto Kage Fushä, Lâmina Reta e Leque Gigante — com o mesmo dano da versão comum (Tabela de Armas, LB p. 137), para personagens de tamanho médio ou menor. Um uso cria armas ou munições suficientes para preencher um compartimento. É preciso cumprir os pré-requisitos de atributo e saber usar a arma criada (Usar Arma) para usá-la sem penalidades. Armas sólidas e rígidas têm duração permanente; as não-sólidas, sustentada, e se desfazem caso deixem a mão do usuário. As armas criadas recebem as vantagens e fraquezas do elemento usado, inclusive a dureza adicional (mas não o bônus de dano do elemento). Permitem usar a reação de Bloqueio contra técnicas/efeitos do tipo projétil (como Canhão e Flechas), mas podem ser bloqueadas normalmente. Nível 6: cria armas pesadas e para personagens de tamanho acima de médio. Armas de fogo só com Criar Arma Nv 6 e a aptidão Usar Pólvora (GAS p. 57–58). Fuuma Shuriken (arma especial) só com a aptidão Fuuma Shuriken Criadas (GAS p. 23–30).",
+    efeito: "Efeito de nível 2 de Ninpou, Doton e Suiton. Ação Parcial; alcance Pessoal; custo 1 de chakra (criação); sem selos de mão. Cria uma arma simples ou marcial leve, longa, mediana ou de arremesso — exceto Kage Fushä, Lâmina Reta e Leque Gigante — com o mesmo dano da versão comum (Tabela de Armas, LB p. 137), para personagens de tamanho médio ou menor. Um uso cria armas ou munições suficientes para preencher um compartimento. É preciso cumprir os pré-requisitos de atributo e saber usar a arma criada (Usar Arma) para usá-la sem penalidades. Armas sólidas e rígidas têm duração permanente; as não-sólidas, sustentada, e se desfazem caso deixem a mão do usuário. As armas criadas recebem as vantagens e fraquezas do elemento usado, inclusive a dureza adicional (mas não o bônus de dano do elemento). Permitem usar a reação de Bloqueio contra técnicas/efeitos do tipo projétil (como Canhão e Flechas), mas podem ser bloqueadas normalmente. Nível 6: cria armas pesadas e para personagens de tamanho acima de médio. Armas de fogo só com Criar Arma Nv 6 e a aptidão Usar Pólvora (GAS p. 57–58). Fuuma Shuriken (arma especial) só com a aptidão Fuuma Shuriken Criadas (GAS p. 26).",
     todo: "" },
   // --- v2.6.0 — Manobras de combate restantes (LB p. 261–268; revisão
   // Disparar/Evadir: GAS p. 86) — catálogo completo daqui em diante. ---
@@ -5045,7 +5078,7 @@ export const MANOBRAS_DETALHES = [
     todo: "A quantidade de projéteis (tabela da arma) e o estoque são controlados pelo jogador — a manobra não consome itens sozinha." },
   { id: "lutarDefensiva", nome: "Lutar na Defensiva", fonte: "LB p. 265",
     acaoBase: "— (declara antes do ataque)", teste: "— (sem teste)", dif: null,
-    efeito: "Declarada antes de um ataque corporal: −3 de precisão no ataque e +2 de Esquiva até o próximo turno de quem declarou. Com a aptidão Combate Defensivo (GAS p. 23–30): −2 no ataque e +3 de Esquiva.",
+    efeito: "Declarada antes de um ataque corporal: −3 de precisão no ataque e +2 de Esquiva até o próximo turno de quem declarou. Com a aptidão Combate Defensivo (LB p. 58–60): −2 no ataque e +3 de Esquiva.",
     todo: "" },
   { id: "defesaTotal", nome: "Defesa Total", fonte: "LB p. 265",
     acaoBase: "Padrão", teste: "— (sem teste)", dif: null,
@@ -5118,13 +5151,13 @@ export function manobraPorNome(nome) {
   return MANOBRAS_DETALHES.find((m) => m.nome.toLowerCase() === n) ?? null;
 }
 
-/** Ação da manobra Avaliar: Movimento com Avaliador do Perigo (GAS p. 23–30), senão Padrão (GAS p. 86). */
+/** Ação da manobra Avaliar: Movimento com Avaliador do Perigo (GAS p. 24), senão Padrão (GAS p. 86). */
 export function acaoAvaliar(temAvaliador) { return ligadoOu(temAvaliador) ? "Movimento" : "Padrão"; } // onda 208
 
-/** Ação da manobra Auxiliar Aliado: Movimento com Auxiliador Especialista (GAS p. 23–30), senão Padrão (GAS p. 86–87). */
+/** Ação da manobra Auxiliar Aliado: Movimento com Auxiliador Especialista (GAS p. 24), senão Padrão (GAS p. 86–87). */
 export function acaoAuxiliarAliado(temAuxiliador) { return ligadoOu(temAuxiliador) ? "Movimento" : "Padrão"; } // onda 208
 
-/** Dif do teste de Prestar Ajuda: mesma Dif do líder −2, ou −5 com Auxiliador Especialista (LB p. 37; GAS p. 23–30). */
+/** Dif do teste de Prestar Ajuda: mesma Dif do líder −2, ou −5 com Auxiliador Especialista (LB p. 37; GAS p. 24). */
 export function difPrestarAjuda(dif, temAuxiliador) { return finitoOu(dif) - (ligadoOu(temAuxiliador) ? 5 : 2); } // onda 208
 
 /**
@@ -5216,13 +5249,13 @@ export function grupoAcaoDeTexto(acaoBase) {
  * - Ponto Cego: Fintar com ação de movimento (LB p. 58–60).
  * - Iaido/Corte Rápido: Fintar como ação livre, só logo após sacar a
  *   espada (H1 p. 77) — o HUD não verifica o saque sozinho (nota).
- * - Avaliador do Perigo: Avaliar com ação de movimento (GAS p. 23–30);
+ * - Avaliador do Perigo: Avaliar com ação de movimento (GAS p. 24);
  *   com ação padrão, a informação vem imediatamente (por isso a
  *   categoria base Padrão continua).
  * - Auxiliador Especialista: Auxiliar Aliado com ação de movimento
- *   (GAS p. 23–30).
+ *   (GAS p. 24).
  * - Utilitarista Rápido: ferramenta que custaria ação padrão pode ser
- *   usada com ação de movimento (GAS p. 23–30) — já tratado por
+ *   usada com ação de movimento (GAS p. 30) — já tratado por
  *   acaoEfetivaFerramenta(); fica aqui como extensão do mecanismo.
  * - Técnica Acelerada: executar uma técnica de ação padrão como ação
  *   de movimento (LB p. 58–60) — afeta PODERES, não manobras;
@@ -5231,9 +5264,9 @@ export function grupoAcaoDeTexto(acaoBase) {
 export const MUDANCAS_CATEGORIA_ACAO = [
   { aptidao: "pontoCego", manobra: "fintar", adiciona: "movimento", fonte: "LB p. 58–60", nota: "Finta como ação de movimento (normal: ação padrão)." },
   { aptidao: "iaido", manobra: "fintar", adiciona: "livre", fonte: "H1 p. 77", nota: "Corte Rápido: Finta como ação livre — só logo após sacar a espada (o HUD não verifica o saque)." },
-  { aptidao: "avaliadorPerigo", manobra: "avaliar", adiciona: "movimento", fonte: "GAS p. 23–30", nota: "Avaliar com ação de movimento (+2); com ação padrão, a informação vem imediatamente." },
-  { aptidao: "auxiliadorEspecialista", manobra: "auxiliarAliado", adiciona: "movimento", fonte: "GAS p. 23–30", nota: "Auxiliar Aliado com ação de movimento." },
-  { aptidao: "utilitaristaRapido", manobra: "ferramenta", adiciona: "movimento", fonte: "GAS p. 23–30", nota: "Ferramenta de ação padrão pode ser usada com ação de movimento." },
+  { aptidao: "avaliadorPerigo", manobra: "avaliar", adiciona: "movimento", fonte: "GAS p. 24", nota: "Avaliar com ação de movimento (+2); com ação padrão, a informação vem imediatamente." },
+  { aptidao: "auxiliadorEspecialista", manobra: "auxiliarAliado", adiciona: "movimento", fonte: "GAS p. 24", nota: "Auxiliar Aliado com ação de movimento." },
+  { aptidao: "utilitaristaRapido", manobra: "ferramenta", adiciona: "movimento", fonte: "GAS p. 30", nota: "Ferramenta de ação padrão pode ser usada com ação de movimento." },
   { aptidao: "tecnicaAcelerada", manobra: "poder", adiciona: "movimento", fonte: "LB p. 58–60", nota: "Técnica de ação padrão como ação de movimento — afeta poderes, não manobras (extensão documentada)." }
 ];
 
@@ -5365,7 +5398,7 @@ export function flanqueadores(alvo, atacantes = []) {
  * - Aliado avisado por Sensor: pode atacar, mas ainda sofre o erro.
  * - Lutar às Cegas: ao errar o dado de camuflagem, rola de novo.
  * - Tiro Preciso: ignora parcial. Tiro Preciso Nv 2: ignora total e
- *   dispensa localizar (GAS p. 23–30).
+ *   dispensa localizar (GAS p. 29).
  * - Na total, sem localizar (ou sem ser avisado), não se pode atacar.
  * @returns {{tipo:"nenhuma"|"parcial"|"total", falhaMax:number|null, precisaLocalizar:boolean, ignora:boolean, rerolarErro:boolean, motivo:string}}
  */
@@ -5389,7 +5422,7 @@ export function camuflagemDoAlvo(distanciaM, nivelNevoa, flags = {}) {
   else tipo = dist <= 1 ? "parcial" : "total";
   if (tipo === "nenhuma") return vazio;
   if (flags.sensor === true || flags.byakugan === true) return { ...vazio, tipo, ignora: true, motivo: "Sensor/Byakugan: localização exata, ignora o erro de camuflagem (LB p. 273)." };
-  if (flags.tiroPrecisoNv2 === true) return { ...vazio, tipo, ignora: true, motivo: "Tiro Preciso Nv 2: ignora camuflagem total e dispensa localizar (GAS p. 23–30)." };
+  if (flags.tiroPrecisoNv2 === true) return { ...vazio, tipo, ignora: true, motivo: "Tiro Preciso Nv 2: ignora camuflagem total e dispensa localizar (GAS p. 29)." };
   if (tipo === "parcial" && flags.tiroPreciso === true) return { ...vazio, tipo, ignora: true, motivo: "Tiro Preciso: ignora camuflagem parcial (LB p. 56–83)." };
   return {
     tipo,
@@ -5659,7 +5692,7 @@ export function danoArmaParItem(armaId, ambidestria=false){
   return ambidestria ? partes[0]+partes[1] : partes[0];
 }
 
-/** v3.77.271 — Ambidestria (LB p. 60; GAS p. 23–30): armas
+/** v3.77.271 — Ambidestria (LB p. 60; GAS p. 23): armas
  * diferentes precisam mesmo atributo de dano, margem de crítico e
  * precisão; Shuang Gou só com outra igual (GAS p. 67). Retorna
  * motivos; vazio = compatível. Aviso, não bloqueio (Ricardo). */
@@ -6090,7 +6123,7 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
     if (m.id==="socoAgarrado") {
       // LB p. 72: só contra alvo desarmado ou com arma leve.
       const catAlvo = typeof categoriaAlvo === "string" ? categoriaAlvo.trim().toLowerCase() : "";
-      semBloqueio = !catAlvo || catAlvo === "desarmado" || catAlvo === "leve";
+      semBloqueio = catAlvo === "desarmado" || catAlvo === "leve"; // LB p.72: desconhecida não veta
       notas.push(semBloqueio
         ? "Soco Agarrado (LB p. 72): ataque desarmado sem defesa por Bloqueio (alvo desarmado ou com arma leve)."
         : "Soco Agarrado (LB p. 72): alvo com arma que não é leve — a aptidão não se aplica e o Bloqueio continua válido."); continue; }
@@ -6348,7 +6381,7 @@ export function vetoInvestida(acao, flags = {}) {
  * Anular/Superar Técnica.
  * ========================================================================= */
 
-/** Manobras especiais que a aptidão Guerreiro permite com cada categoria de arma (LB p. 58–60; GAS p. 23–30 revisão *). */
+/** Manobras especiais que a aptidão Guerreiro permite com cada categoria de arma (LB p. 58–60; GAS p. 27 revisão *). */
 export const GUERREIRO_MANOBRAS = {
   leve: ["desarmar"],
   mediana: ["atropelar", "derrubar", "desarmar"],
@@ -6368,7 +6401,7 @@ export function normalizarCategoriaArma(categoria) {
  * ou mediana e a aptidão Espadachim (exceto Agarrar, que exige as mãos
  * livres — H1 p. 76). Com Guerreiro E a arma já permitindo a manobra, +1
  * (LB p. 58–60). Guerreiro não vale para Agarrar (nenhuma categoria lista
- * Agarrar — LB p. 58–60; GAS p. 23–30).
+ * Agarrar — LB p. 58–60; GAS p. 27).
  * @returns {{ajuste:number, nota:string}} ajuste somado à precisão de CC.
  */
 export function ajusteManobraEspecial(opts = {}) {
@@ -6423,7 +6456,7 @@ export function bonusPosturaEsquiva(postura) {
   return postura === "defensiva" ? 2 : postura === "defesaTotal" ? 3 : 0;
 }
 
-/** Penalidade de precisão no ataque corporal em Lutar na Defensiva: −3, ou −2 com Combate Defensivo (LB p. 265; GAS p. 23–30). */
+/** Penalidade de precisão no ataque corporal em Lutar na Defensiva: −3, ou −2 com Combate Defensivo (LB p. 265). */
 export function penalidadePosturaDefensiva(temCombateDefensivo) {
   return ligadoOu(temCombateDefensivo) ? -2 : -3; // onda 208
 }
@@ -6496,7 +6529,7 @@ export function criarArmaValidar(optsBruto = {}) {
     ? ["fuumaGigante", "fuumaLaminaReta", "fuumaKageFusha"].includes(armaId)
     : textoTrim(opts.nomeArma).toLowerCase() === "fuuma shuriken";
   if (ehFuuma && !ligadoOu(opts.temFuumaCriadas)) {
-    avisos.push("Criar Fuuma Shuriken (arma especial) exige a aptidão Fuuma Shuriken Criadas (GAS p. 23–30).");
+    avisos.push("Criar Fuuma Shuriken (arma especial) exige a aptidão Fuuma Shuriken Criadas (GAS p. 26).");
   }
   return { ok: avisos.length === 0, avisos };
 }
@@ -6607,8 +6640,12 @@ const EFEITOS_PERMITIDOS_RESTRITOS = {
   kibakuNendo: ["canhao","orbe","imergir","flechas","coluna","nuvem","missil","ondaExplosiva","inflamavel"],
   mei: ["canhao","orbe","nevoa","raio","danoContinuo","projetar","flechas","ricochete","coluna"],
   shakuton: ["canhao","orbe","raio","flechas","coluna","energizar","missil","ondaExplosiva"],
-  shouton: "ninpou+imergir+peleDePedra",
-  jiton2: "ninpou+imergir+colisaoDeOndas",
+  // Dúvida 5 (2026-12-26, Ricardo): Senju/Yuki/Shouton/Jiton II
+  // herdam o Ninpou que serve p/ qualquer elemento (sem
+  // `disponivel`) + os listados no GAS p.48–55 da origem
+  // (NINPOU_NOVOS_POR_ORIGEM, somado em efeitosDeHijutsu/Cla).
+  shouton: "ninpouUniversal+imergir+peleDePedra",
+  jiton2: "ninpouUniversal+imergir+colisaoDeOndas",
   jinton: "doton"
 };
 /** Efeitos Ninpou novos (GAS p. 48-55) por origem real do sistema:
@@ -6640,6 +6677,11 @@ const efeitoComumComoRestrito = (e) => ({ id: e.id, nome: e.nome,
   nivel: e.nivel ?? null, acao: e.acao ?? "Padrão",
   custoChakra: e.custo ?? null, custoVitalidade: null, custosPk: null,
   descricao: e.descricao ?? "", fonte: e.fonte ?? "", efeitoComumId: e.id });
+/** Ninpou que serve p/ qualquer elemento: sem `disponivel`
+ * (regra geral LB p.91–98 = Ninpou + 5 elementos). */
+export function efeitosNinpouUniversal() {
+  return efeitosEscolhiveisPoderComum("ninpou").filter((e) => !e.disponivel?.length);
+}
 function efeitosPermitidosRestrito(id) {
   const regra = EFEITOS_PERMITIDOS_RESTRITOS[id];
   if (!regra) return [];
@@ -6647,7 +6689,8 @@ function efeitosPermitidosRestrito(id) {
     return regra.map((eid) => efeitoComumPorId(eid)).filter(Boolean).map(efeitoComumComoRestrito);
   if (regra.includes("+")) {
     const [base, ...extras] = regra.split("+");
-    return [...efeitosEscolhiveisPoderComum(base),
+    return [...(base === "ninpouUniversal" ? efeitosNinpouUniversal()
+        : efeitosEscolhiveisPoderComum(base)),
       ...extras.map((eid) => efeitoComumPorId(eid)).filter(Boolean)]
       .map(efeitoComumComoRestrito);
   }
@@ -6844,13 +6887,13 @@ export function efeitosDeCla(claIdOuNome) {
       : chave === "hoshigakure" // H2 p. 15-16: remissão ao Uzumaki
         ? (EFEITOS_CLA.uzumaki ?? []).filter((e) => e.id === "chakraExpandido") : [];
   const permitidosCla = { aburame: ["canhao","orbe","raio","barreira","flechas","ricochete","coluna","nuvem","soproDestrutivo","missil"],
-    senju: "ninpou+imergir", yuki: "ninpou+imergir",
+    senju: "ninpouUniversal+imergir", yuki: "ninpouUniversal+imergir",
     // Kujaku Myoho (H2 p. 16): efeitos permitidos do Ninpou roxo.
     hoshigakure: ["canhao","criarArma","orbe","raio","barreira","flechas","lanca","ricochete","coluna","energizar","soproDestrutivo","correnteza","missil","ondaExplosiva","algemar","meteoros"] }[chave];
   const comuns = permitidosCla
     ? (Array.isArray(permitidosCla)
         ? permitidosCla.map((eid) => efeitoComumPorId(eid)).filter(Boolean)
-        : [...efeitosEscolhiveisPoderComum("ninpou"), efeitoComumPorId("imergir")].filter(Boolean))
+        : [...efeitosNinpouUniversal(), efeitoComumPorId("imergir")].filter(Boolean))
         .map(efeitoComumComoRestrito)
     : [];
   const ninpouNovos = (NINPOU_NOVOS_POR_ORIGEM[chave] ?? [])
@@ -7919,7 +7962,7 @@ export const HIJUTSU_DETALHES = [
   { id: "senjutsu", nome: "Senjutsu", livro: "LB", fonte: "LB p. 239; GAS p. 16–20 (revisão, Níveis 1–3)", atualizacoes: [{ tipo: "revisao", fonte: "GAS p. 16–20", nota: "Revisão marcada com * (GAS p. 7): Níveis 1–3; vale o texto do Guia." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "Nv 1: Vigor e Espírito 10; Kuchiyose 7 ou (Mokuton 7 e Regeneração). Nv 2: Senjutsu Nv 1; Kuchiyose 8 ou Mokuton 8. Nv 3: Senjutsu Nv 2; Kuchiyose 9 ou Mokuton 9", recursoEspecial: "senjutsu", mecanica: "Entrar no Modo Eremita: 1 ação padrão de concentração; se for atacado e receber dano ou forçado a se defender, perde a concentração. Chakra Senjutsu = ½ do maior entre Vigor e Espírito; limite de 10 minutos no Modo Eremita por dia. Bônus (gastar 1 ponto de Chakra Senjutsu, ação livre, até o início do próximo turno): Força +4; Dano Base +2 para um ataque; Precisão de Ataque +1; Precisão de Defesa +1; Acelerado; Dificuldades de Técnicas +1; Dureza de Corpo +1. Nv 2: Chakra +20 (1×/cena) e Vitalidade +30 (1×/cena). Nv 3: Surto de Chakra Natural (1 ação padrão, 1×/dia) entra no Modo Eremita imediatamente.", todo: "" },
   { id: "tensai", nome: "Tensai", livro: "LB", fonte: "LB p. 241–244", atualizacoes: [{ tipo: "complemento", fonte: "H1 p. 7", nota: "Demônio do Vento (Fuuma): aptidão restrita, deve ser uma das 2 Aptidões Especiais." }, { tipo: "complemento", fonte: "H1 p. 18", nota: "Lâmina da Lua (Yotsuki): aptidão restrita, deve ser uma das 2 Aptidões Especiais." }, { tipo: "complemento", fonte: "H2 p. 69–71", nota: "Kakuran Taijutsu: nova Aptidão Especial (ver entrada própria Kakuran Tensai)." }, { tipo: "complemento", fonte: "H2 p. 104", nota: "Relâmpago Negro: nova Aptidão Especial (ver entrada própria Kuroi Kaminari)." }, { tipo: "complemento", fonte: "H2 p. 113–115", nota: "Nan no Kaizou: novas Aptidões Especiais (ver entrada própria)." }, { tipo: "complemento", fonte: "GAS p. 99–108", nota: "Genialidade: poderes das Bijuus para não-Jinchuurikis dão acesso às aptidões do Tensai (limite 1–2 Especiais)." }], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Poder Restrito: Versatilidade ou Hibon Ninpou. Aptidões Restritas: Aprendizagem Rápida, Talento Natural, Técnica Avançada. Aptidões Especiais (máx. 2, Nv 2 não conta no limite): Capacidade (+1 dano base de Ninpou/elementos, exceto efeitos exclusivos; Esp 8), Controle Perfeito (usa Int em vez de Esp para todos os parâmetros dos poderes/aptidões; Int 8), Instinto de Batalha (+1 na base de uma Habilidade de Combate; Des ou Agi 8), Deus do Trovão (técnica Hiraishin; Fuuinjutsu 8, Int 14), Presa de Prata (Hatake), Vontade do Fogo (Sarutobi), Maximizar (Senju). Genialidade (GAS p. 99–108): quem tem um poder das Bijuus para não-Jinchuurikis pode comprar Talento Natural, Técnica Avançada, Capacidade, Controle Perfeito e Instinto de Batalha, com limite de 1–2 Aptidões Especiais.", todo: "" },
   { id: "versatilidade", nome: "Versatilidade", livro: "LB", fonte: "LB p. 242", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Hijutsu de gênio: dois poderes versáteis (da lista Ninpou, Suiton, Katon, Doton, Fuuton, Raiton, Fuuinjutsu) em um só poder, com efeitos de nível 1 de ambos e escolha alternada a partir do nível 2 (máximo de 2 escolhas seguidas para o mesmo poder).", todo: "" },
-  { id: "jiton2", nome: "Jiton II (Sakin / Satetsu)", livro: "H2", fonte: "H2 p. 63 — substitui o Jiton (H1 p. 53)", atualizacoes: [{ tipo: "substituicao", fonte: "H2 p. 63", nota: "Substitui o Jiton (H1 p. 53) — o Jiton antigo não está listado; não usar os dois juntos." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Dois poderes separados: Sakin e Satetsu. Sakin tem vantagem contra Katon e desvantagem contra Suiton; Satetsu tem vantagem contra Katon e desvantagem contra Suiton. Substitui o Jiton do vol. 1 — não usar os dois juntos.", todo: "Custo de chakra de Ouro Reluzente não consta no livro (bloco sem linha de custo). Areia Selada (v3.77.345): auxiliar da Areia Especial, 1 chakra/compartimento selado ou liberado (H2 p. 65-66; LB p. 114-115). Custo de chakra de Membros de Ferro registrado como 1 por membro (o livro diz '1 por membro'); o custo de ativação do Manto registrado como 1 por turno mantido ativo, conforme o texto." },
+  { id: "jiton2", nome: "Jiton II (Sakin / Satetsu)", livro: "H2", fonte: "H2 p. 63 — substitui o Jiton (H1 p. 53)", atualizacoes: [{ tipo: "substituicao", fonte: "H2 p. 63", nota: "Substitui o Jiton (H1 p. 53) — o Jiton antigo não está listado; não usar os dois juntos." }], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Dois poderes separados: Sakin e Satetsu. Sakin tem vantagem contra Katon e desvantagem contra Suiton; Satetsu tem vantagem contra Katon e desvantagem contra Suiton. Substitui o Jiton do vol. 1 — não usar os dois juntos.", todo: "Ouro Reluzente: custo = nível usado (LB p. 86, dúvida 13 Ricardo 2026-12-26). Areia Selada (v3.77.345): auxiliar da Areia Especial, 1 chakra/compartimento selado ou liberado (H2 p. 65-66; LB p. 114-115). Custo de chakra de Membros de Ferro registrado como 1 por membro (o livro diz '1 por membro'); o custo de ativação do Manto registrado como 1 por turno mantido ativo, conforme o texto." },
   { id: "juuinka", nome: "Juuinka", livro: "H1", fonte: "H1 p. 54", atualizacoes: [], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Menciona a regra opcional de 2 Hijutsus (H1 p. 54) — sem detalhá-la.", todo: "" },
   { id: "kamijutsu", nome: "Kamijutsu", livro: "H1", fonte: "H1 p. 57–61", atualizacoes: [], tipo: "poderEAptidoes", claAssociado: null, preRequisitos: "", recursoEspecial: "pk", mecanica: "Pontos Kami (PK) = 3 × Espírito (variante opcional: 3 × Arte — H1 p. 57–61; o sistema usa Espírito por padrão).", todo: "" },
   { id: "nintaijutsu", nome: "Nintaijutsu", livro: "H1", fonte: "H1 p. 61–65", atualizacoes: [], tipo: "poderEAptidoes", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Dano comum = nível + ½ Força. Armadura de Raios em 3 níveis.", todo: "" },
@@ -7944,7 +7987,7 @@ export const HIJUTSU_DETALHES = [
   { id: "mei", nome: "Mei Kekkei Genkai (Futton / Youton)", livro: "H2", fonte: "H2 p. 108–112", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Poderes restritos: Youton (p. 109–111) e Futton (p. 111–112).", todo: "Nenhum dos efeitos exclusivos de Mei (Carga de Lava, Onda Queimante, Petrificação, Sopro Concentrado, Neblina Ácida) traz linha de custo de chakra no livro; todos os custos foram registrados como null. O custo de chakra de Sopro Concentrado Nv 7 ('metade do custo') também depende desse custo-base ausente." },
   { id: "nanNoKaizou", nome: "Nan no Kaizou", livro: "H2", fonte: "H2 p. 113–115", atualizacoes: [], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "", todo: "" },
   { id: "ranton", nome: "Ranton", livro: "H2", fonte: "H2 p. 115–118", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "", todo: "Nenhum dos efeitos exclusivos de Ranton (Feixe de Luz, Nuvem Tempestuosa, Circo de Laser) traz linha de custo de chakra no livro; todos os custos foram registrados como null. O dano de Circo de Laser registrado (2 por laser) consta no bloco do efeito; o custo de chakra de Nuvem Tempestuosa também não consta." },
-  { id: "rinbo", nome: "Rinbo: Hengoku", livro: "H2", fonte: "H2 p. 119–120", atualizacoes: [], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "Espírito 20; Ocultismo 20; Rinnegan", recursoEspecial: null, mecanica: "Perde a Reanimação do Caminho Externo para sempre.", todo: "Custo de chakra da criação da sombra não consta no livro (nenhuma linha de custo na aptidão)." },
+  { id: "rinbo", nome: "Rinbo: Hengoku", livro: "H2", fonte: "H2 p. 119–120", atualizacoes: [], tipo: "aptidoesRestritas", claAssociado: null, preRequisitos: "Espírito 20; Ocultismo 20; Rinnegan", recursoEspecial: null, mecanica: "Perde a Reanimação do Caminho Externo para sempre. Sombra sem custo de chakra; criar só 1×/cena (decisão Ricardo 2026-12-26).", todo: "" },
   { id: "shakuton", nome: "Shakuton", livro: "H2", fonte: "H2 p. 120–123", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Poder restrito: Shakuton — Elemento Calor (p. 121–122).", todo: "" },
   { id: "shouton", nome: "Shouton", livro: "H2", fonte: "H2 p. 123–127", atualizacoes: [], tipo: "poderRestrito", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "Poder restrito: Shouton — Elemento Cristal (p. 124–125).", todo: "A aptidão Congelamento (requer Shouton 6; Livro de Hijutsus, Clã Yuki, p. 18) entra no gate do Shouton por remissão (v3.77.334), regra do Yuki H1 p. 19. Custos de chakra de Prisão Cristalina, Aprimorar Técnica e Labirinto não constam no livro (blocos sem linha de custo). O custo de chakra de Prisma (7) é o custo base, mais o custo dos ataques realizados a partir dele." },
   { id: "souma", nome: "Souma no Jutsu", livro: "H2", fonte: "H2 p. 127–130", atualizacoes: [], tipo: "naoConsta", claAssociado: null, preRequisitos: "", recursoEspecial: null, mecanica: "", todo: "" },
@@ -8022,7 +8065,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "atributo", id: "des", valor: 3 }],
     efeito: "Usa Destreza no lugar de Força para calcular o CC (Valor Base + Destreza), só para ataques desarmados, técnicas de toque, armas leves e armas de arremesso usáveis em corpo-a-corpo (ex.: kunai). O dano não muda. Vale para Bloqueio com arma permitida ou desarmado. O CC com Acuidade pode cumprir pré-requisitos, salvo para armas que não a aceitam (ex.: pesadas).",
     bonus: [{ tipo: "ccAcuidade" }], nivel2: null, todo: "" },
-  { id: "ambidestria", categoria: "Combate", nome: "Ambidestria", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: false, revisao: true,
+  { id: "ambidestria", categoria: "Combate", nome: "Ambidestria", fonte: "LB p. 58–60; GAS p. 23 (revisão *)", gratuita: false, revisao: true,
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "habilidade", id: "cc", valor: 12 }, { tipo: "habilidade", id: "cd", valor: 12 }] }],
     efeito: "Ataca com armas duplas, em par ou leves em cada mão; soma o dano das duas armas. Armas diferentes precisam do mesmo atributo de dano, da mesma margem de crítico e da mesma precisão. Só armas empunháveis (não vale para armas naturais ou desarmado). Ao ser desarmado, perde só uma das armas (o atacante escolhe). Revisão GAS: o pré-requisito passa a ser CC 12 OU CD 12 (só armas de fogo); no LB era só CC 12.",
     bonus: [], nivel2: null, todo: "" },
@@ -8030,7 +8073,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "atributo", id: "agi", valor: 4 }],
     efeito: "Divide o deslocamento em duas partes, antes e depois de um ataque (corpo-a-corpo, à distância ou técnica), sem passar do deslocamento máximo; não sofre ataque oportuno ao passar pelo inimigo atacado. Não vale com Investida; corpo-a-corpo exige o alvo a mais de 1 m. Com Ataque Múltiplo, move-se entre os ataques, no máximo 2 vezes na rodada.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "atirador", categoria: "Combate", nome: "Atirador", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: false, revisao: true,
+  { id: "atirador", categoria: "Combate", nome: "Atirador", fonte: "LB p. 58–60; GAS p. 23 (revisão *)", gratuita: false, revisao: true,
     preRequisitos: [{ tipo: "atributo", id: "des", valor: 12 }],
     efeito: "Escolhe arcos ou armas simples de arremesso. Arcos: +2 de dano com qualquer arco. Arremesso: +3 de dano à distância com qualquer arma simples de arremesso. Só ataques com dano de arma. Revisão GAS: arcos passam de +1 (LB) para +2.",
     bonus: [{ tipo: "danoArco", valor: 2 }, { tipo: "danoArremesso", valor: 3 }], nivel2: null, todo: "" },
@@ -8050,7 +8093,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "aptidao", id: "ataquePoderoso" }, { tipo: "aptidao", id: "criticoAprimorado" }],
     efeito: "Você mira um ponto vital do alvo quando o ataca, sofrendo -1 de precisão no acerto, mas recebendo +2 de bônus de dano no seu ataque desarmado. Você também recebe esse bônus de dano caso consiga um acerto crítico ao atacar sem qualquer aptidão de manobra. Você não recebe bônus caso o oponente não tenha pontos vitais desprotegidos (ex.: armadura completa). Modo ativável no HUD (v2.21.0): declare antes do ataque desarmado e o sistema aplica a penalidade e o bônus; o bônus de crítico sem manobra também é aplicado sozinho.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "criticoAprimorado", categoria: "Combate", nome: "Crítico Aprimorado", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: false, revisao: true,
+  { id: "criticoAprimorado", categoria: "Combate", nome: "Crítico Aprimorado", fonte: "LB p. 58–60; GAS p. 25 (revisão *)", gratuita: false, revisao: true,
     preRequisitos: [{ tipo: "aptidao", id: "especialista" }, { tipo: "ou", opcoes: [{ tipo: "habilidade", id: "cc", valor: 13 }, { tipo: "habilidade", id: "cd", valor: 13 }] }],
     efeito: "Com qualquer arma ou combate desarmado que tenha Especialista, ao Golpear ou usar aptidão de manobra: crítico com 1 ponto a menos (ex.: 14–16 vira 13–16). Não acumula com outro bônus do mesmo tipo. Revisão GAS: vale para qualquer arma com Especialista; no LB era uma arma escolhida ou desarmado.",
     bonus: [{ tipo: "critico", valor: -1 }], nivel2: null, todo: "" },
@@ -8070,7 +8113,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [],
     efeito: "Escolhe uma categoria de arma (desarmado, naturais, disparo, arremesso, leves, medianas, longas, pesadas, especiais): +1 de precisão em CC ou CD com ela. Desarmado vale para ataques e técnicas de toque. Não acumula com Maestria. Pode comprar de novo para outra categoria.",
     bonus: [{ tipo: "especialista" }], nivel2: null, todo: "" },
-  { id: "guerreiro", categoria: "Combate", nome: "Guerreiro", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: false, revisao: true,
+  { id: "guerreiro", categoria: "Combate", nome: "Guerreiro", fonte: "LB p. 58–60; GAS p. 27 (revisão *)", gratuita: false, revisao: true,
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "for", valor: 8 }, { tipo: "atributo", id: "des", valor: 8 }] }],
     efeito: "Escolhe Leves, Medianas, Longas ou Pesadas: usa as manobras especiais com a arma corpo-a-corpo da categoria sem penalidade de precisão. Leves: Desarmar. Medianas: Atropelar, Derrubar, Desarmar. Longas e Pesadas: Atropelar, Derrubar, Desarmar, Empurrar. Se a arma já permitir a manobra, +1 na jogada de CC. Revisão GAS: o pré-requisito passa a ser For ou Des 8 (leves) ou 10 (medianas, longas, pesadas); no LB era For ou Des 10, só longas ou pesadas, e não valia para agarrar.",
     bonus: [], nivel2: null, todo: "" },
@@ -8082,7 +8125,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [],
     efeito: "Sem a penalidade de −2 nas manobras especiais desarmado ou com armas naturais (agarrar, atropelar, derrubar, desarmar, empurrar).",
     bonus: [], nivel2: null, todo: "" },
-  { id: "lutarAsCegas", categoria: "Combate", nome: "Lutar às Cegas", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: true, revisao: true,
+  { id: "lutarAsCegas", categoria: "Combate", nome: "Lutar às Cegas", fonte: "LB p. 58–60; GAS p. 27 (revisão *)", gratuita: true, revisao: true,
     preRequisitos: [],
     efeito: "Não fica desprevenido contra inimigos que não vê (só camuflagem do ambiente — fumaças e névoas — e visão prejudicada, como escuridão ou cegueira); ao errar um ataque por camuflagem, rola de novo a chance de acerto.",
     bonus: [], nivel2: { preRequisitos: [{ tipo: "pericia", id: "prontidao", valor: 11 }], efeito: "Nível 2 (Prontidão 11 — GAS; LB: 12): contra Ataque Furtivo, teste de Prontidão contra a Furtividade do atacante como ação livre — vencendo, o furtivo vira ataque normal, com direito a todas as defesas e à posição exata do atacante. Quem perdeu a visão permanentemente não sofre mais Camuflagem Visual Total e luta sem contato visual olho a olho." }, todo: "" },
@@ -8098,7 +8141,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "atributo", id: "des", valor: 12 }, { tipo: "aptidao", id: "tiroLongo" }],
     efeito: "Gasta uma ação de movimento para mirar um alvo com arma de disparo: +1 de precisão em CD contra ele na mesma rodada.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "mobilidade", categoria: "Combate", nome: "Mobilidade", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: true, revisao: true,
+  { id: "mobilidade", categoria: "Combate", nome: "Mobilidade", fonte: "LB p. 58–60; GAS p. 27 (revisão *)", gratuita: true, revisao: true,
     preRequisitos: [{ tipo: "atributo", id: "agi", valor: 3 }, { tipo: "aptidao", id: "reflexos" }],
     efeito: "+3 de Esquiva contra os ataques oportunos provocados ao se movimentar. Revisão GAS: também recebe Perito: Acrobacia (+2) na ação Cambalhota, sem reduzir o deslocamento pela metade.",
     bonus: [{ tipo: "esquivaOportuno", valor: 3 }], nivel2: null, todo: "" },
@@ -8118,7 +8161,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [],
     efeito: "+1 de precisão em Esquiva.",
     bonus: [{ tipo: "esquiva", valor: 1 }], nivel2: null, todo: "" },
-  { id: "retiradaRapida", categoria: "Combate", nome: "Retirada Rápida", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: false, revisao: true,
+  { id: "retiradaRapida", categoria: "Combate", nome: "Retirada Rápida", fonte: "LB p. 58–60; GAS p. 28 (revisão *)", gratuita: false, revisao: true,
     preRequisitos: [{ tipo: "atributo", id: "agi", valor: 9 }],
     efeito: "No Deslocamento, usa a ação parcial junto com a de movimento para fugir do corpo-a-corpo sem provocar ataques oportunos. 1×/cena: +10 m de deslocamento ao usar. Revisão GAS: pré-requisito Agi 9 (LB: Agi 10) e o bônus de +10 m 1×/cena.",
     bonus: [], nivel2: null, todo: "" },
@@ -8126,11 +8169,11 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "pericia", id: "acrobacia", valor: 2 }, { tipo: "aptidao", id: "dePe" }],
     efeito: "Após cair ou ser derrubado, fica de pé imediatamente como reação. Ao sofrer dano de queda, dobra a redução de altura dos testes de Acrobacia ou Atletismo (LB p. 275).",
     bonus: [], nivel2: null, todo: "" },
-  { id: "saqueRapido", categoria: "Combate", nome: "Saque Rápido", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: true, revisao: true,
+  { id: "saqueRapido", categoria: "Combate", nome: "Saque Rápido", fonte: "LB p. 58–60; GAS p. 29 (revisão *)", gratuita: true, revisao: true,
     preRequisitos: [],
     efeito: "Saca ou guarda arma (ou munição) como ação livre; pode sacar arma corpo-a-corpo durante Bloqueio. Recarrega besta pesada com ação de movimento e leve com ação parcial. Com Usar Pólvora: manobra Recarga Rápida de Pólvora. Ao executar técnica, se só a arma impede os selos, faz os selos com uma mão. Revisão GAS: recarga de bestas e Recarga Rápida de Pólvora.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "tiroLongo", categoria: "Combate", nome: "Tiro Longo", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: false, revisao: true,
+  { id: "tiroLongo", categoria: "Combate", nome: "Tiro Longo", fonte: "LB p. 58–60; GAS p. 29 (revisão *)", gratuita: false, revisao: true,
     preRequisitos: [{ tipo: "atributo", id: "des", valor: 11 }],
     efeito: "Dobra a distância de acerto de qualquer arma de disparo ou arremesso. Revisão GAS: pré-requisito Des 11 (LB: Des 12) e passa a valer também para armas de arremesso (LB: só disparo).",
     bonus: [], nivel2: null, todo: "" },
@@ -8142,7 +8185,7 @@ export const APTIDOES_COMBATE = [
     preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 7 }],
     efeito: "Ao abater uma criatura em combate corporal, faz um ataque corporal extra contra criatura ao alcance. 1×/rodada, só no próprio turno.",
     bonus: [], nivel2: { preRequisitos: [{ tipo: "habilidade", id: "cc", valor: 9 }], efeito: "Nível 2 (CC 9): pode usar Trespassar quantas vezes quiser na mesma rodada." }, todo: "" },
-  { id: "usarArma", categoria: "Combate", nome: "Usar Arma", fonte: "LB p. 58–60; GAS p. 23–30 (revisão *)", gratuita: true, revisao: true,
+  { id: "usarArma", categoria: "Combate", nome: "Usar Arma", fonte: "LB p. 58–60; GAS p. 29 (revisão *)", gratuita: true, revisao: true,
     preRequisitos: [{ tipo: "manual", texto: "Escolher uma arma marcial ou especial (preencher a categoria do item)" }],
     efeito: "Escolhe uma arma marcial ou especial: usa sem penalidades. Pode comprar de novo para outras armas. Sem ela: −3 de precisão com arma marcial/especial. Armas Simples qualquer um usa. Revisão GAS (substituição): com For ou Des 10, troca um Usar Arma de arma leve por mediana ou longa sem custo; com For 12, por pesada.",
     bonus: [], nivel2: null, todo: "" },
@@ -8155,55 +8198,55 @@ export const APTIDOES_COMBATE = [
     efeito: "Sem armadura ou com armadura leve: dobra a Agilidade para o deslocamento (ex.: Agi 3 → 13 m, como no Sasuke, LB p. 21–24). Acelerado ou super acelerado: +10 m de deslocamento, em vez disso.",
     bonus: [{ tipo: "deslocamentoVelocista" }], nivel2: null, todo: "" },
   /* --- Novas do Guia Avançado (p. 23–30) — nenhuma é gratuita --- */
-  { id: "arremessadorUtilitarios", categoria: "Combate", nome: "Arremessador de Utilitários", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "arremessadorUtilitarios", categoria: "Combate", nome: "Arremessador de Utilitários", fonte: "GAS p. 23", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "atributo", id: "des", valor: 7 }, { tipo: "atributo", id: "int", valor: 4 }],
     efeito: "Com Ferramenta Shinobi Utilitária que já tenha alcance além de 1 m: o alcance passa a 5 m + 1 m por nível de Destreza.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "arremessadorEficiente", categoria: "Combate", nome: "Arremessador Eficiente", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "arremessadorEficiente", categoria: "Combate", nome: "Arremessador Eficiente", fonte: "GAS p. 23", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "habilidade", id: "cd", valor: 8 }],
     efeito: "O mínimo de projéteis para causar dano com arma de arremesso cai para 1 (ex.: senbons passam a causar dano com 1 só). Arremessar mais que o normal com duas mãos não dá mais dano (máx. 2×, uma por mão).",
     bonus: [], nivel2: null, todo: "" },
-  { id: "auxiliadorEspecialista", categoria: "Combate", nome: "Auxiliador Especialista", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "auxiliadorEspecialista", categoria: "Combate", nome: "Auxiliador Especialista", fonte: "GAS p. 24", gratuita: false, revisao: false,
     preRequisitos: [],
     efeito: "Usa a manobra Auxiliar Aliado com ação de movimento (além da necessária). Ao Prestar Ajuda, testa com Dif −5 em vez de −2.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "avaliadorPerigo", categoria: "Combate", nome: "Avaliador do Perigo", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "avaliadorPerigo", categoria: "Combate", nome: "Avaliador do Perigo", fonte: "GAS p. 24", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "ou", opcoes: [{ tipo: "atributo", id: "int", valor: 4 }, { tipo: "atributo", id: "per", valor: 4 }] }],
     efeito: "Usa a manobra Avaliar com ação de movimento e +2 de precisão no teste escolhido. Recebe Perito e Perícia Inata em Concentração contra distração. Opcional: Avaliar com ação padrão obtém a informação na hora.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "corpoEsguio", categoria: "Combate", nome: "Corpo Esguio", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "corpoEsguio", categoria: "Combate", nome: "Corpo Esguio", fonte: "GAS p. 25", gratuita: false, revisao: false,
     preRequisitos: [],
     efeito: "No próprio turno, tenta sair de agarrado com ação parcial, +2 no teste. Mesmo bônus para sair de algemas ou cordas (incl. efeito Algemar).",
     bonus: [], nivel2: null, todo: "" },
-  { id: "diligenteNv2", categoria: "Combate", nome: "Diligente Nível 2", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "diligenteNv2", categoria: "Combate", nome: "Diligente Nível 2", fonte: "GAS p. 25", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "aptidao", id: "diligente" }, { tipo: "iniciativa", valor: 21 }],
     efeito: "Na 1ª rodada (não a de surpresa), quem ainda não teve turno conta como fintado em relação a você. Na rodada de surpresa, tem direito a todas as ações, em vez de só uma padrão ou de movimento. Pré-requisito de Iniciativa 21 não conta o bônus do Diligente.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "esquivaDeRisco", categoria: "Combate", nome: "Esquiva de Risco", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "esquivaDeRisco", categoria: "Combate", nome: "Esquiva de Risco", fonte: "GAS p. 25", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "aptidao", id: "reflexos" }, { tipo: "habilidade", id: "esq", valor: 11 }],
     efeito: "Reação defensiva Esquiva de Risco: teste resistido, 2d8 + precisão de Esquiva; sem bônus de precisão além de Reflexos. Conta como Esquiva (ex.: contra Bastão Adamantino, o atacante ainda pode usar Ataque Oculto). Vale para Evadir e Ajudar Aliado.",
     bonus: [{ tipo: "esquivaDeRisco" }], nivel2: null, todo: "" },
-  { id: "fuumaShurikenCriadas", categoria: "Combate", nome: "Fuuma Shuriken Criadas", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "fuumaShurikenCriadas", categoria: "Combate", nome: "Fuuma Shuriken Criadas", fonte: "GAS p. 26", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "aptidaoCategoria", id: "usarArma", categoria: "Fuuma Shuriken" }, { tipo: "manual", texto: "Criar Arma 2 (efeito Ninpou)" }],
     efeito: "Cria qualquer Fuuma Shuriken com o efeito Criar Arma. Com Usar Arma: Kousen e Fuuma Shuriken Kousen, pagando +1 de chakra, cria kousens já preparadas nas Fuuma shurikens; elas não ocupam compartimentos pelas kousens.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "fuumaShurikenKousen", categoria: "Combate", nome: "Fuuma Shuriken Kousen", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "fuumaShurikenKousen", categoria: "Combate", nome: "Fuuma Shuriken Kousen", fonte: "GAS p. 26", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "aptidaoCategoria", id: "usarArma", categoria: "Kousen" }, { tipo: "aptidaoCategoria", id: "usarArma", categoria: "Fuuma Shuriken" }],
     efeito: "Usa todas as manobras das Kousens com Fuuma Shurikens; cada manobra pode ser feita arremessando uma única Fuuma Shuriken.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "oportunistaNv2", categoria: "Combate", nome: "Oportunista Nível 2", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "oportunistaNv2", categoria: "Combate", nome: "Oportunista Nível 2", fonte: "GAS p. 28", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "aptidao", id: "oportunista" }, { tipo: "atributo", id: "des", valor: 13 }, { tipo: "ou", opcoes: [{ tipo: "aptidaoCategoria", id: "especialista", categoria: "Armas de Disparo" }, { tipo: "aptidaoCategoria", id: "especialista", categoria: "Armas de Arremesso" }] }],
     efeito: "Se um oponente se mover a até 10 m, faz Ataque Oportuno com arma de disparo ou arremesso empunhada. Com Saque Rápido, saca arma/munição durante o oportuno. Não impede a movimentação, sem manobras especiais, sem derrubar com Fuuma Shuriken Gigante. Não vale contra Passo Seguro, Recuar ou Acelerado. Cambalhota na área exige Acrobacia Dif 2 + CD.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "tiroPrecisoNv2", categoria: "Combate", nome: "Tiro Preciso Nível 2", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "tiroPrecisoNv2", categoria: "Combate", nome: "Tiro Preciso Nível 2", fonte: "GAS p. 29", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "aptidao", id: "tiroPreciso" }, { tipo: "atributo", id: "des", valor: 13 }],
     efeito: "Ataques com arma de disparo ignoram camuflagem total (chance de erro de 50% para 0%) e não precisam de meio alternativo para localizar o alvo (ainda precisa saber que o inimigo existe e ter noção vaga da posição).",
     bonus: [], nivel2: null, todo: "" },
-  { id: "usarPolvora", categoria: "Combate", nome: "Usar Pólvora", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "usarPolvora", categoria: "Combate", nome: "Usar Pólvora", fonte: "GAS p. 30", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "pericia", id: "mecanismos", valor: 2 }, { tipo: "atributo", id: "des", valor: 2 }],
     efeito: "Proficiência com Armas de Fogo, sem penalidades. Faz manutenção: teste de Mecanismo para retirar a condição Danificada de arma de fogo.",
     bonus: [], nivel2: null, todo: "" },
-  { id: "utilitaristaRapido", categoria: "Combate", nome: "Utilitarista Rápido", fonte: "GAS p. 23–30", gratuita: false, revisao: false,
+  { id: "utilitaristaRapido", categoria: "Combate", nome: "Utilitarista Rápido", fonte: "GAS p. 30", gratuita: false, revisao: false,
     preRequisitos: [{ tipo: "atributo", id: "des", valor: 11 }, { tipo: "atributo", id: "int", valor: 6 }, { tipo: "aptidao", id: "saqueRapido" }],
     efeito: "Ação com Ferramenta Shinobi Utilitária que custaria ação padrão pode ser feita com ação de movimento. Não pode usar a habilidade especial Dragão de Fogo (LB p. 102) se usar o benefício.",
     bonus: [], nivel2: null, todo: "" },
@@ -8597,14 +8640,14 @@ export function ataquesOportunos(agi, temOportunista) {
   return ligadoOu(temOportunista) ? 1 + Math.floor(inteiroEntre(agi, 0, 99) / 2) : 1;
 }
 
-/** GAS p. 23–30 (revisão). Atirador: arcos +2 de dano; arremesso +3 de dano. */
+/** GAS p. 23 (revisão). Atirador (GAS p. 23): arcos +2 de dano; arremesso +3 de dano. */
 export function atiradorBonus(tipo) {
   if (tipo === "arcos") return 2;
   if (tipo === "arremesso") return 3;
   return 0;
 }
 
-/** v2.43.0 — Atirador (LB p. 58–60; GAS p. 23–30 revisão): a escolha
+/** v2.43.0 — Atirador (LB p. 58–60; GAS p. 23 revisão): a escolha
  * gravada na aptidão ("Arcos" × "Arremesso") casa com o tipo da arma.
  * Arco = nome contém "arco" (Arco Curto, Arco Composto/Longo);
  * arremesso simples = categoria Arremesso e classe Simples. Sem
@@ -8642,7 +8685,7 @@ export function bonusBloqueioAmbidestro(tem, { armasEquipadas = 0, armaDupla = f
   return ligadoOu(tem) && (finitoOu(armasEquipadas) >= 2 || ligadoOu(armaDupla)) ? 1 : 0; // onda 193
 }
 
-/** v2.43.0 — Corpo Esguio (GAS p. 23–30): +2 para sair de agarrado/algemas/cordas. */
+/** v2.43.0 — Corpo Esguio (GAS p. 25): +2 para sair de agarrado/algemas/cordas. */
 export function bonusCorpoEsguio(tem) { return ligadoOu(tem) ? 2 : 0; } // onda 193
 
 /** v2.43.0 — Mira Apurada (LB p. 58–60): +1 de CD contra o alvo mirado na mesma rodada. */
@@ -8651,7 +8694,7 @@ export function bonusMiraApurada(tem, mirado) { return ligadoOu(tem) && ligadoOu
 /** v2.43.0 — Ação do Fintar: Movimento com Ponto Cego (LB p. 58–60), senão Padrão (LB p. 263). */
 export function acaoFintar(temPontoCego) { return ligadoOu(temPontoCego) ? "Movimento" : "Padrão"; } // onda 193
 
-/** GAS p. 23–30 (revisão). Crítico Aprimorado: crítico com 1 ponto a menos (ex.: margem 14 → 13). */
+/** GAS p. 25 (revisão). Crítico Aprimorado (GAS p. 25): crítico com 1 ponto a menos (ex.: margem 14 → 13). */
 export function criticoAprimoradoMargem(margem) { return inteiroEntre(margem, 0, 99, 15) - 1; } // onda 208
 
 /* --- v1.2.0 — Armas de Fogo (GAS p. 56–58) e Saika Ikki (GAS p. 13–15) --- */
@@ -8678,7 +8721,7 @@ export function armaFogoDoItem(itemBruto) {
  * Alcance efetivo de uma arma de fogo (GAS p. 57–58): base + porDes × Des.
  * Alcance Estendido (GAS p. 13–15): +10 m — e Tiro Longo NÃO aumenta
  * esse valor. Sem Alcance Estendido, Tiro Longo dobra o alcance
- * (GAS p. 23–30: dobra a distância de acerto de qualquer arma de disparo).
+ * (GAS p. 29: dobra a distância de acerto de qualquer arma de disparo).
  */
 export function alcanceArmaFogo(arma, des, opts = {}) {
   opts = opts && typeof opts === "object" ? opts : {};
@@ -9372,7 +9415,7 @@ export function ferramentaDoItem(itemBruto) {
 }
 
 /**
- * Alcance efetivo de uma ferramenta (GAS p. 23–30 — Arremessador de
+ * Alcance efetivo de uma ferramenta (GAS p. 23 — Arremessador de
  * Utilitários): com a aptidão, qualquer Ferramenta Shinobi Utilitária
  * que já possua alcance além de 1 m passa a ter alcance 5 m + 1 m por
  * nível de Destreza. Sem a aptidão (ou sem alcance próprio), o alcance
@@ -9386,7 +9429,7 @@ export function alcanceFerramenta(ferramenta, des, opts = {}) {
 }
 
 /**
- * Ação para usar uma ferramenta (GAS p. 23–30 — Utilitarista Rápido):
+ * Ação para usar uma ferramenta (GAS p. 30 — Utilitarista Rápido):
  * com a aptidão, uma ação com Ferramenta Shinobi Utilitária que custe
  * ação padrão passa a custar ação de movimento. "" = a ação varia
  * conforme o uso (ex.: Tarja Explosiva) — ver `efeito`.
@@ -9399,7 +9442,7 @@ export function acaoFerramenta(ferramenta, opts = {}) {
 }
 
 /**
- * Arremessador Eficiente (GAS p. 23–30): o número mínimo de projéteis
+ * Arremessador Eficiente (GAS p. 23): o número mínimo de projéteis
  * necessários para causar dano com uma arma de arremesso cai para 1
  * (ex.: senbons, que normalmente precisam de 3 — LB p. 137). Sem a
  * aptidão, vale o mínimo normal da arma.
@@ -10634,7 +10677,10 @@ export const REGRAS_OPCIONAIS = [
   { id: "recuperacaoAcelerada", nome: "Recuperação Acelerada", fonte: "GAS p. 98", descricao: "A cada troca de cena o narrador declara uma das 3 recuperações para todos os envolvidos na cena (2× NC; 2× Vig/Esp; ou 10 + 2× Vig / 5 + 2× Esp)." },
   { id: "pontosKamiArte", nome: "Pontos Kami = 3 × Arte (variante)", fonte: "H1 p. 57–61", descricao: "Variante opcional do Kamijutsu: Pontos Kami = 3 × Arte em vez de 3 × Espírito. O padrão do sistema é 3 × Espírito." },
   { id: "doisHijutsus", nome: "Dois ou mais Hijutsus / Clã + Hijutsu", fonte: "LB p. 29", descricao: "Regra opcional: permite combinar clã com hijutsu ou dois ou mais hijutsus. Ligada, o aviso de origem restrita deixa de cobrar confirmação do mestre para essas combinações." },
-  { id: "poderesBijuu", nome: "Poderes das Bijuus para não-Jinchuurikis", fonte: "GAS p. 99–108", descricao: "Regra opcional: personagens não Jinchuurikis podem comprar os 5 poderes das Bijuus (Aoi Katon, Sanbi Suiton, Yonbi Youton, Gobi Futton, Rokubi Suiton), com acesso às aptidões do Tensai (Genialidade). Desligado por padrão." }
+  { id: "poderesBijuu", nome: "Poderes das Bijuus para não-Jinchuurikis", fonte: "GAS p. 99–108", descricao: "Regra opcional: personagens não Jinchuurikis podem comprar os 5 poderes das Bijuus (Aoi Katon, Sanbi Suiton, Yonbi Youton, Gobi Futton, Rokubi Suiton), com acesso às aptidões do Tensai (Genialidade). Desligado por padrão." },
+  // Dúvida 4 (Ricardo, 2026-12-26): descanso fracionado ligado como
+  // opção do mestre. Padrão desligado (regra opcional do livro).
+  { id: "descansoFracionado", nome: "Descanso Fracionado", fonte: "LB p. 259", descricao: "Regra opcional: descansar menos de 8 h recupera 1/8 do descanso completo por hora completa (arredondando para cima), sem passar do descanso completo. Ligada, o botão Descansar pergunta as horas (1–8). Desligado por padrão: só o descanso completo recupera." }
 ];
 
 /** Opções válidas de pontos de poder por NC (2 = padrão, LB p. 31). */
@@ -10783,10 +10829,12 @@ export function valorAcaoSocialYinYang(acao, valores = {}) {
 
 /**
  * Efeito de crítico por tipo de dano (GAS p. 96) — regra opcional.
- * Corte: Sangrando 1 nível por cada 4 de dano base. Esmagamento:
- * Sangrando 1 (não acumula) + Ataque Debilitado −1 até o fim do 5º
- * turno. Perfuração: Sangrando 1 (não acumula) + Defesa Debilitada
- * −1 até o fim do 5º turno. Outros tipos mantêm o crítico inalterado.
+ * A quantidade de Sangrando é pelo tipo de dano da arma (decisão
+ * Ricardo 2026-12-26; acumula de todas as formas no total vigente):
+ * Corte: 1 nível por cada 4 de dano base, mín. 1. Esmagamento:
+ * Sangrando 1 + Ataque Debilitado −1 até o fim do 5º turno.
+ * Perfuração: Sangrando 1 + Defesa Debilitada −1 até o fim do 5º
+ * turno. Outros tipos seguem o padrão 1 por 4 (lb-resistencia).
  * @param {string} tipoDano "Corte", "Esmagamento" ou "Perfuração".
  * @param {number} danoBase Dano base do ataque (antes do grau).
  * @returns {{sangrando:number, efeito:string, estabilizar:string}|null}
@@ -10795,7 +10843,7 @@ export function efeitoCriticoEspecializado(tipoDano, danoBase = 0, { armaId = ""
   const tipo = textoTrim(tipoDano).toLowerCase().split("/")[0].trim();
   const estabilizar = "Estabilizar o sangramento: teste de Vigor (Dif 18, reação) ou Medicina (Dif 16, ação padrão); cada teste anula um nível por vez.";
   if (tipo === "corte") {
-    return { sangrando: Math.floor(Math.max(0, Number(danoBase) || 0) / (textoTrim(armaId) === "cimitarra" ? 3 : 4)), efeito: "", estabilizar }; // Cimitarra GAS p. 61: 1 por 3
+    return { sangrando: Math.max(1, Math.floor(Math.max(0, Number(danoBase) || 0) / (textoTrim(armaId) === "cimitarra" ? 3 : 4))), efeito: "", estabilizar }; // Cimitarra GAS p. 61: 1 por 3
   }
   if (tipo === "esmagamento") {
     return { sangrando: 1, efeito: "Ataque Debilitado −1 até o final do 5º turno após o acerto crítico (retirar: gastar uma ação completa para refocar no combate).", estabilizar };
@@ -10865,7 +10913,7 @@ export const ATIVACOES_APTIDOES_NAO_RESTRITAS = [
   { id: "shunjutsu1", nome: "Shunjutsu Nível 1", fonte: "LB p. 85; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Shunjutsu Nível 1", efeito: "Pré-requisitos: Destreza ou Inteligência 10, Diligente, Velocista. Maximiza o Shunshin no Jutsu para usá-lo em combate: usar shunjutsu é uma ação livre durante o deslocamento normal ou durante a defesa e custa 1 ponto de chakra. Pode se deslocar usando o Espírito para substituir os atributos ou perícias no cálculo de distância e em qualquer teste de manobra de deslocamento (como Corrida ou a manobra Investida). Permite usar o Kawarimi no Jutsu uma vez adicional por cena." },
   { id: "shunjutsu2", nome: "Shunjutsu Nível 2", fonte: "LB p. 85", em: "talento", sinal: "Shunjutsu Nível 2", efeito: "Nível 2 (Destreza ou Inteligência 12): você pode fintar utilizando Destreza ou Inteligência no lugar da Agilidade." },
   { id: "shunjutsu3", nome: "Shunjutsu Nível 3", fonte: "LB p. 85; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Shunjutsu Nível 3", efeito: "Nível 3 (Destreza ou Inteligência 16): você é considerado acelerado enquanto se move com shunjutsu. Usá-lo durante a defesa anula a finta acelerada usada pelo oponente." },
-  { id: "burroDeCarga", nome: "Burro de Carga", fonte: "GAS p. 41; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Burro de Carga", efeito: "Limite de compartimentos: 4 com Força 4, 5 com Força 8, 6 com Força 12 (GAS p. 41). Aplicado no cálculo de compartimentos da ficha (v2.9.0)." }
+  { id: "burroDeCarga", nome: "Burro de Carga", fonte: "GAS p. 40; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Burro de Carga", efeito: "Limite de compartimentos: 4 com Força 4, 5 com Força 8, 6 com Força 12 (GAS p. 40). Aplicado no cálculo de compartimentos da ficha (v2.9.0)." }
 ];
 
 /** Aptidões e condições restritas da planilha (aba CONFIGURAÇÕES). */
