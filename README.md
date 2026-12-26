@@ -1,3 +1,40 @@
+## v3.77.358 — Automação de aptidões (executor + consequência), sem publicar
+
+- Decisões Ricardo dúvidas 1-7: Gun Fu Golpear CD/Destreza dano arma fogo −2; posturas/Trabalho Duro até início próximo turno; Lento/Impedido reduz depois somas; Lança sangra só crítico; ignora dureza maior; antídoto turno de quem deu; compartimentos limite 3 + penalidade excedente −3m/−1 desativável nas configurações (mundo, padrão ligada), item que concede compartimento cria aba própria no inventário e jogador não apaga (mestre apaga), regras por item de armazenamento (selo 1 chakra/compartimento selar/retirar LB p.114-115, mochila +4, coldre +1, armazém/cápsula/estômago/arsenal). Sem alvos HUD. Testes decisões 21/21, armazenamento 58, caça 461/461.
+
+- Restantes viáveis: Ataque em Movimento/Retirada (bug +10m 1×/cena)/Atirador Ágil/Controle Perfeito Int×Esp+Nv2/Furtividade Ágil/gates; Giratório alcance real, Arremessar colisão, Seguir Sombra, Falange gatilho, Anular fecha, atordoado/lento expira; gates clã/hijutsu em ataque/defesa/perícia, passivas 16→11 assistidas, Kamui/Tendō subação no tile. Testes A-restantes 34/34, B2 27/27, C2 37/37.
+
+- Lote A catálogos: Domínios Água/Fogo/Raio/Terra/Vento/Ninpou
+  com plano consumido no uso de poder/ataque (LB p.72-74),
+  Trabalho Duro com leitor (+1 precisão/dano/Dif, LB p.83-84),
+  Ilusão Profunda +1 Dif Fascinar/Encantar/Magen (LB p.74),
+  Chakra Expandido Jiongu no derivado (H2 p.58), técnica de
+  aptidão rolando o teste do plano (Henge Perfeito Percepção
+  GAS p.36; Kawarimi Explosivo Agilidade/Prontidão GAS p.37-38).
+  Carta Padrão Ataque/Poder cai no mesmo preparo, sem botão
+  duplicado. Assistidos honestos: Químico/Engenheiro (fabricação
+  fora), movimento do jogador, Controle Perfeito, Furtividade
+  Ágil sem contexto de deslocamento, gates de compra.
+- Lote B manobras/defesa + carta Padrão: consequência
+  estruturada anti-forja; Atordoante rola Vigor e aplica
+  atordoado, Giratório multi-alvo (1 teste, defesa por alvo),
+  Progressivo 2-3 rolagens extras, Chute Duplo 2o +1, Chute
+  Inverso/Soco Agarrado sem Bloqueio, Derrubar Agressivo/Voadora
+  Vigor e caido, defesa com crítico (Bloquear Arma desarma,
+  Contragolpe oportuno, Apanhar devolve), Zui Quan confusão e
+  25% de falha, Falange oportuno puro, Desarme/Flechada Nv2 por
+  compra. Padrão Manobras: Derrubar/Desarmar/Agarrar/Fintar/
+  Anular Técnica (com total inimigo)/Rebater/Amarrar executam.
+- Lote C clã/hijutsu: contextoPassivasH1H2 deriva gates de fato
+  provado (efeito, elemento, alvo, modos, arma equipada, custo
+  pago) com whitelist anti-forja p/ cena; +17 passivas
+  executáveis disparam no uso restrito real; Potencializar
+  área/alcance devolve multiplicador estruturado e alcance
+  restrito lê o seletor do descritor. 16 assistidas de cena.
+- Testes: loteA 32/32, loteB 47/47, loteC 40/40, caça-erros
+  461/461, parse de todos os módulos OK. Sem teste ao vivo;
+  Latest segue v3.77.357 + compêndio v1.8.24.
+
 ## v3.77.357 — Correção bugs caça 2026-12-25 (P0+P1 viáveis)
 
 - P0: `_atualizarMensagem` recursão infinita → `msg.update` com

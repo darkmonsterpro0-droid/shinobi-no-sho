@@ -486,7 +486,6 @@
       "InvocacoesExclusivas": "Exclusive summons",
       "ItensPorCompartimento": "items per compartment",
       "PenalidadeSemAptidao": "Penalty without the feat",
-      "Referencia": "Reference",
       "RequerMecanismos": "Requires Mechanisms",
       "SemEfeitosCatalogo": "No catalogued effect for this item — what is not listed stays in the description/reference, without inventing.",
       "Slot": "Slot",
@@ -738,7 +737,18 @@
     },
     "BombasArgila": "Clay Bombs",
     "PontosVisao": "Vision Points",
-    "AreiaEspecialSelada": "Sealed Special Sand"
+    "AreiaEspecialSelada": "Sealed Special Sand",
+    "CompartimentoAbaVazia": "No item stored here yet.",
+    "GuardarNoCompartimento": "Store here",
+    "RetirarDoCompartimento": "Remove",
+    "ItemGuardavel": "Item to store",
+    "SelarNoCompartimento": "Seal here (1 chakra/comp.)",
+    "Guardado": "Stored",
+    "Selado": "Sealed",
+    "GuardadoNaoEquipa": "Stored/sealed: remove from the compartment to equip.",
+    "CompartimentoExcedenteAba": "above this item's capacity",
+    "ItemCompartimentoNaoApaga": "grants a compartment and cannot be deleted from the sheet — ask the GM.",
+    "CompartimentosConcedidos": "Compartments granted"
   },
   "TYPES": {
     "Actor": {

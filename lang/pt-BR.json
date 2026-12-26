@@ -486,7 +486,6 @@
       "InvocacoesExclusivas": "Invocações exclusivas",
       "ItensPorCompartimento": "itens por compartimento",
       "PenalidadeSemAptidao": "Penalidade sem a aptidão",
-      "Referencia": "Referência",
       "RequerMecanismos": "Requer Mecanismos",
       "SemEfeitosCatalogo": "Nenhum efeito catalogado para este item — o que não consta fica na descrição/referência, sem inventar.",
       "Slot": "Slot",
@@ -738,7 +737,18 @@
     },
     "BombasArgila": "Bombas de Argila",
     "PontosVisao": "Pontos de Visão",
-    "AreiaEspecialSelada": "Areia Especial Selada"
+    "AreiaEspecialSelada": "Areia Especial Selada",
+    "CompartimentoAbaVazia": "Nenhum item guardado aqui ainda.",
+    "GuardarNoCompartimento": "Guardar aqui",
+    "RetirarDoCompartimento": "Retirar",
+    "ItemGuardavel": "Item para guardar",
+    "SelarNoCompartimento": "Selar aqui (1 chakra/comp.)",
+    "Guardado": "Guardado",
+    "Selado": "Selado",
+    "GuardadoNaoEquipa": "Guardado/selado: retire do compartimento para equipar.",
+    "CompartimentoExcedenteAba": "acima da capacidade deste item",
+    "ItemCompartimentoNaoApaga": "concede compartimento e não pode ser apagado da ficha — peça ao mestre.",
+    "CompartimentosConcedidos": "Compartimentos concedidos"
   },
   "TYPES": {
     "Actor": {
