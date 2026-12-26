@@ -3,7 +3,7 @@
   → Usar. Catalogado sem campo editável morto; técnica manual livre
   edita os campos no Editar. Sem PP, sem página. --}}
 <section class="item-corpo poder-corpo" data-subtipo="jutsu-basico">
-  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="note">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — não é grátis até o mestre corrigir.</p>{{/if}}
+  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="note">{{localize "SHINOBI.Loc.IdentidadeDesconhecidaAntes"}}{{ficha.identidadeDesconhecida}}{{localize "SHINOBI.Loc.IdentidadeNaoGratisDepois"}}</p>{{/if}}
   {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
   {{#if ficha.chips.length}}
   <div class="poder-chips">
@@ -15,7 +15,7 @@
   <div class="poder-pre-bloco">
     <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
     <ul class="poder-pre-lista">
-      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}<span class="sr-only">{{#if (eq pre.estado "ok")}}cumprido: {{else if (eq pre.estado "falta")}}não cumprido: {{else if (eq pre.estado "manual")}}conferir na mesa: {{/if}}</span>{{pre.texto}}</li>{{/each}}
+      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}<span class="sr-only">{{#if (eq pre.estado "ok")}}{{localize "SHINOBI.Loc.Cumprido"}} {{else if (eq pre.estado "falta")}}{{localize "SHINOBI.Loc.NaoCumprido"}} {{else if (eq pre.estado "manual")}}{{localize "SHINOBI.Loc.ConferirNaMesa"}} {{/if}}</span>{{pre.texto}}</li>{{/each}}
     </ul>
   </div>
   {{/if}}

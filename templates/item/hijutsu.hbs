@@ -6,9 +6,9 @@
   Editar = nível do container, bijuu e campos do container livre.
   Sem PP, sem página. Escolher efeitos como antes. --}}
 <section class="item-corpo poder-corpo" data-subtipo="hijutsu">
-  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="note">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem efeitos do catálogo até o mestre corrigir.</p>{{/if}}
+  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="note">{{localize "SHINOBI.Loc.IdentidadeDesconhecidaAntes"}}{{ficha.identidadeDesconhecida}}{{localize "SHINOBI.Loc.IdentidadeSemEfeitosDepois"}}</p>{{/if}}
   {{#if ficha.resumo}}<p class="poder-resumo">{{ficha.resumo}}</p>{{/if}}
-  {{#if ficha.descricaoNaoConsta}}<p class="poder-resumo descricao-nao-consta">Descrição do container não consta no catálogo — os efeitos do clã/hijutsu estão na lista abaixo.</p>{{/if}}
+  {{#if ficha.descricaoNaoConsta}}<p class="poder-resumo descricao-nao-consta">{{localize "SHINOBI.Loc.DescricaoContainerNaoConsta"}}</p>{{/if}}
   {{#if ficha.selos.length}}
   <h2 class="poder-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h2>
   <div class="poder-selos">
@@ -18,9 +18,9 @@
   <div class="poder-nivel-bloco">
     <span class="item-rotulo">{{localize "SHINOBI.NivelPoder"}}</span>
     <div class="poder-nivel">
-      {{#if modoEditar}}<button type="button" data-action="diminuirNivelHijutsu" aria-label="Diminuir nível de {{nomeItem}}"{{#unless ficha.nivelItem}} disabled data-motivo="Nível já está no mínimo (0) — não dá para diminuir." title="Nível já está no mínimo (0)."{{/unless}}>−</button>{{/if}}
-      <span class="poder-nivel-valor">Nível {{ficha.nivelItem}} de 10</span>
-      {{#if modoEditar}}<button type="button" data-action="aumentarNivelHijutsu" aria-label="Aumentar nível de {{nomeItem}}"{{#if (gte ficha.nivelItem 10)}} disabled data-motivo="Nível já está no máximo (10) — não dá para aumentar." title="Nível já está no máximo (10)."{{/if}}>+</button>{{/if}}
+      {{#if modoEditar}}<button type="button" data-action="diminuirNivelHijutsu" aria-label="{{localize "SHINOBI.Loc.DiminuirNivelDe"}} {{nomeItem}}"{{#unless ficha.nivelItem}} disabled data-motivo="{{localize "SHINOBI.Loc.NivelMinimoMotivo0"}}" title="{{localize "SHINOBI.Loc.NivelMinimoTitulo0"}}"{{/unless}}>−</button>{{/if}}
+      <span class="poder-nivel-valor">{{localize "SHINOBI.Nivel"}} {{ficha.nivelItem}} {{localize "SHINOBI.Loc.DeDez"}}</span>
+      {{#if modoEditar}}<button type="button" data-action="aumentarNivelHijutsu" aria-label="{{localize "SHINOBI.Loc.AumentarNivelDe"}} {{nomeItem}}"{{#if (gte ficha.nivelItem 10)}} disabled data-motivo="{{localize "SHINOBI.Loc.NivelMaximoMotivo10"}}" title="{{localize "SHINOBI.Loc.NivelMaximoTitulo10"}}"{{/if}}>+</button>{{/if}}
     </div>
   </div>
   {{#if ficha.execucaoTexto}}<p class="poder-execucao">{{ficha.execucaoTexto}}</p>{{/if}}
@@ -28,7 +28,7 @@
   <div class="poder-pre-bloco">
     <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
     <ul class="poder-pre-lista">
-      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}<span class="sr-only">{{#if (eq pre.estado "ok")}}cumprido: {{else if (eq pre.estado "falta")}}não cumprido: {{else if (eq pre.estado "manual")}}conferir na mesa: {{/if}}</span>{{pre.texto}}</li>{{/each}}
+      {{#each ficha.preRequisitos as |pre|}}<li class="poder-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="poder-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}<span class="sr-only">{{#if (eq pre.estado "ok")}}{{localize "SHINOBI.Loc.Cumprido"}} {{else if (eq pre.estado "falta")}}{{localize "SHINOBI.Loc.NaoCumprido"}} {{else if (eq pre.estado "manual")}}{{localize "SHINOBI.Loc.ConferirNaMesa"}} {{/if}}</span>{{pre.texto}}</li>{{/each}}
     </ul>
   </div>
   {{/if}}

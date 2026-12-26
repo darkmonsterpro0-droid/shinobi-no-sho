@@ -55,7 +55,7 @@
         <li class="item lista-linha" data-item-id="{{guardado.itemId}}">
           <span class="item-nome">{{guardado.nome}}</span>
           <span class="item-custo">{{guardado.quantidade}} · {{guardado.ocupacao}} comp.</span>
-          <button type="button" data-action="retirarDoCompartimento" data-item-id="{{guardado.itemId}}" data-recipiente-id="{{aba.itemId}}" aria-label="{{localize "SHINOBI.RetirarDoCompartimento"}} {{guardado.nome}}">{{localize "SHINOBI.RetirarDoCompartimento"}}{{#if (eq aba.tipo "selo")}} (1 chakra/comp.){{/if}}</button>
+          <button type="button" data-action="retirarDoCompartimento" data-item-id="{{guardado.itemId}}" data-recipiente-id="{{aba.itemId}}" aria-label="{{localize "SHINOBI.RetirarDoCompartimento"}} {{guardado.nome}}">{{localize "SHINOBI.RetirarDoCompartimento"}}{{#if (eq aba.tipo "selo")}} {{localize "SHINOBI.Loc.ChakraPorComp"}}{{/if}}</button>
         </li>
         {{/each}}
       </ul>

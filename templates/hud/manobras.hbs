@@ -19,8 +19,8 @@
     <label>{{localize "SHINOBI.Loc.NivelTecnicaInimiga"}}
       <input type="number" inputmode="numeric" data-anular-nivel-inimigo min="1" max="10" step="1" placeholder="1–10" />
     </label>
-    <label>Total do ataque inimigo
-      <input type="number" inputmode="numeric" data-anular-total-inimigo step="1" placeholder="total" aria-label="Total do ataque da técnica inimiga" />
+    <label>{{localize "SHINOBI.Loc.TotalAtaqueInimigo"}}
+      <input type="number" inputmode="numeric" data-anular-total-inimigo step="1" placeholder="{{localize "SHINOBI.Loc.TotalMinusculo"}}" aria-label="{{localize "SHINOBI.Loc.TotalAtaqueTecnicaInimiga"}}" />
     </label>
     <button type="button" data-action="anularTecnica" aria-label="{{localize "SHINOBI.Manobras.AnularTecnica"}}{{#if (lookup vetoManobra 'anularTecnica')}} — {{lookup vetoManobra 'anularTecnica'}}{{/if}}" {{#if (lookup vetoManobra 'anularTecnica')}}disabled title="{{lookup vetoManobra 'anularTecnica'}}" data-motivo="{{lookup vetoManobra 'anularTecnica'}}"{{/if}}>{{localize "SHINOBI.Manobras.AnularTecnica"}}</button>
   </div>

@@ -5,7 +5,7 @@
   Usar ou Ativar/Desativar modo. Descricao completa por ultimo (part
   descricao), Editar recolhido. Sem pagina, sem custo. --}}
 <section class="item-corpo aptidao-corpo" data-subtipo="aptidao">
-  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="note">Identidade desconhecida ({{ficha.identidadeDesconhecida}}) — sem automação até o mestre corrigir.</p>{{/if}}
+  {{#if ficha.identidadeDesconhecida}}<p class="aviso" role="note">{{localize "SHINOBI.Loc.IdentidadeDesconhecidaAntes"}}{{ficha.identidadeDesconhecida}}{{localize "SHINOBI.Loc.IdentidadeSemAutomacaoDepois"}}</p>{{/if}}
   {{#if ficha.resumo}}<p class="aptidao-resumo">{{ficha.resumo}}</p>{{/if}}
   {{#if ficha.selos.length}}
   <h2 class="aptidao-selos-titulo">{{localize "SHINOBI.Item.Propriedades"}}</h2>
@@ -22,7 +22,7 @@
       <input type="hidden" name="system.escolha.tipo" value="{{ficha.escolha.tipo}}" />
       <select name="system.escolha.valor">{{#each ficha.escolha.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
       {{else}}
-      <span class="item-valor">{{#if ficha.escolha.pendente}}escolha pendente{{else}}{{ficha.escolha.nome}}{{/if}}</span>
+      <span class="item-valor">{{#if ficha.escolha.pendente}}{{localize "SHINOBI.Loc.EscolhaPendenteMinusculo"}}{{else}}{{ficha.escolha.nome}}{{/if}}</span>
       {{/if}}
     </label>
   </div>
@@ -35,7 +35,7 @@
   <div class="aptidao-pre-bloco">
     <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
     <ul class="aptidao-pre-lista">
-      {{#each ficha.preRequisitos as |pre|}}<li class="aptidao-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="aptidao-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}<span class="sr-only">{{#if (eq pre.estado "ok")}}cumprido: {{else if (eq pre.estado "falta")}}não cumprido: {{else if (eq pre.estado "manual")}}conferir na mesa: {{/if}}</span>{{pre.texto}}</li>{{/each}}
+      {{#each ficha.preRequisitos as |pre|}}<li class="aptidao-pre-item{{#if pre.estado}} pre-{{pre.estado}}{{/if}}">{{#if pre.marca}}<span class="aptidao-pre-marca" aria-hidden="true">{{pre.marca}}</span> {{/if}}<span class="sr-only">{{#if (eq pre.estado "ok")}}{{localize "SHINOBI.Loc.Cumprido"}} {{else if (eq pre.estado "falta")}}{{localize "SHINOBI.Loc.NaoCumprido"}} {{else if (eq pre.estado "manual")}}{{localize "SHINOBI.Loc.ConferirNaMesa"}} {{/if}}</span>{{pre.texto}}</li>{{/each}}
     </ul>
   </div>
   {{else if system.preRequisitos}}
