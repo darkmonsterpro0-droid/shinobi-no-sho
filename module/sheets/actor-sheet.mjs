@@ -78,9 +78,11 @@ import {
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
 import { updatePositionNaTela, renderizarJanelaNaTela, capturarFocoJanela, restaurarFocoJanela, tornarMotivoFocavel, ligarGuardaMotivo, envolverAcoesComTrava, descartarNumericosVazios } from "../janela.mjs";
-import { escaparHtmlChat, estadoSeloFicha, resumoCompartimentos, resumoCargaKg } from "../config.mjs";
+import { escaparHtmlChat, estadoSeloFicha, resumoCompartimentos, resumoCargaKg, abasCompartimento, ehItemCompartimento, podeApagarItemCompartimento } from "../config.mjs";
 import { resolverEscolhasRestrito, breakdownPassivas, breakdownRestritos, filtrarIndiceCompendio, CATALOGO_ITENS_SERVICOS_LB140, dadosCompraCatalogo, valorVendaTotal, recompensaMissao, apresentacaoEfeito, linhasPlanoEfeito } from "../automacao.mjs"; // Onda 82: prévia economia/recompensa
 import { criarEscopoListeners, itemQuantidadeZeroOculto } from "../registro.mjs";
+import { executarArmazenamentoAba, itemGuardado,
+  nivelFuuinjutsuDoAtor } from "../lote-c-armazenamento.mjs";
 
 const { ApplicationV2, HandlebarsApplicationMixin } = foundry.applications.api;
 const { ActorSheetV2 } = foundry.applications.sheets;
@@ -238,6 +240,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       adquirirRestrita: ShinobiSheet.#onAdquirirRestrita,
       editarItem: ShinobiSheet.#onEditarItem,
       removerItem: ShinobiSheet.#onRemoverItem,
+      guardarNoCompartimento: ShinobiSheet.#onGuardarNoCompartimento,
+      retirarDoCompartimento: ShinobiSheet.#onRetirarDoCompartimento,
       ajustarQuantidade: ShinobiSheet.#onAjustarQuantidade,
       comprarItem: ShinobiSheet.#onComprarItem, // v3.16.0
       venderItem: ShinobiSheet.#onVenderItem, // v3.16.0
@@ -1760,15 +1764,18 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             const pv = previewUsoEfeitoRestrito(e, { comprado: teto });
             const custo = pv?.chakra ?? linhasPlanoEfeito(e.id,
               { nivelUsado: pv?.nivelUsado ?? teto }).custoChakra;
+            const apFicha = apresentacaoEfeito(
+              `sns.efeito-restrito.${origemTipo}-${origemId}.${e.id}`,
+              { acao: e.acao ?? "", modoDono: e.id === "baikaNoJutsu" });
             return { id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
               img: e.img ?? null,
               acima: typeof e.nivel === "number" && e.nivel > teto,
+              ...apFicha,
+              // Lote C2: preview manda no tile; descritor só entra
+              // quando o preview não fecha (subações/custo variável).
               custoTexto: custo === null || custo === undefined
-                ? "Chakra variável" : `Nv ${pv?.nivelUsado ?? teto} · ${custo} Chakra`,
-              ...apresentacaoEfeito(
-                `sns.efeito-restrito.${origemTipo}-${origemId}.${e.id}`,
-                { acao: e.acao ?? "",
-                  modoDono: e.id === "baikaNoJutsu" }) };
+                ? (apFicha.custoTexto || "Chakra variável")
+                : `Nv ${pv?.nivelUsado ?? teto} · ${custo} Chakra` };
           });
         if (lista.length) grupos.push({ origem: origemNome, origemTipo, origemId, efeitos: lista });
       };
@@ -1985,7 +1992,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const visivelInventario = (item) => !itemQuantidadeZeroOculto(item, ocultarZero);
     context.equipamentos = this.actor.items.filter((i) => i.type === "equipamento").map((item) => ({
       item, ehArma: this.actor.ehArmaCorpoACorpo(item) || this.actor.ehArmaDistancia(item),
-      resumo: this.actor.resumoEquipamento(item)
+      resumo: this.actor.resumoEquipamento(item),
+      guardado: itemGuardado(item),
+      selado: item.system?.guardadoTipo === "selo" && itemGuardado(item)
     }));
     const grupoEquipamento = (secao) => context.equipamentos.filter((e) => e.resumo.secao === secao && visivelInventario(e.item));
     context.equipamentosArmas = grupoEquipamento("armas");
@@ -2076,6 +2085,29 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.compartimentos = resumoCompartimentos(
       [...(this.actor.items ?? [])],
       { forca: this.actor?.atributo?.("for") ?? 0 });
+    // Decisão 7 — aba própria por item que concede compartimento
+    // (derivada dos itens: arrastar p/ ficha cria a aba). Guardável
+    // = equipamento comum ainda solto (recipiente não entra em
+    // recipiente); conteúdo continua nas seções normais também.
+    context.abasCompartimento = abasCompartimento(
+      [...(this.actor.items ?? [])],
+      { dispositivos: this.actor.system?.marionete?.dispositivos ?? [],
+        tamanhoMarionete: this.actor.system?.marionete?.tamanho ?? "Média",
+        nivelFuuinjutsu: nivelFuuinjutsuDoAtor(this.actor) })
+      .filter((aba) => {
+        const recipiente = this.actor.items.get(aba.itemId);
+        // Aba virtual (estômago/arsenal/dispositivo) não tem item.
+        return !recipiente || visivelInventario(recipiente);
+      });
+    const recipientesVivos = new Set(
+      context.abasCompartimento.map((aba) => aba.itemId));
+    context.itensGuardaveis = context.equipamentos
+      .filter((e) => visivelInventario(e.item)
+        && !ehItemCompartimento(e.item)
+        // Já guardado não guarda de novo; órfão (recipiente
+        // apagado pelo mestre) volta a guardável.
+        && !recipientesVivos.has(e.item.system?.compartimentoId ?? ""))
+      .map((e) => ({ id: e.item.id, name: e.item.name }));
     // Carga em kg (LB p. 33): derivado do ator manda; sem derivado
     // (stub), mesma conta pura com a Força da ficha.
     context.carga = this.actor.system?.derivados?.carga
@@ -2384,8 +2416,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const precoItem = (i) => this.actor.precoEconomiaItem(i, i.system?.preco);
     const precoCatalogo = (i) => this.actor.precoEconomiaItem(
       dadosCompraCatalogo(i.id) ?? i, i.preco);
-    const qtdSegura = (v) => Math.min(9999,
+    // v3.77.358 lote C — prévia = executor: compra/venda limitam
+    // a 999 (documents) e venda ao estoque; antes a prévia
+    // mostrava total de até 9999 que o executor não cobrava.
+    const qtdSegura = (v, max = 999) => Math.min(max,
       Math.max(1, Math.floor(Number(v) || 1)));
+    const estoques = new Map(itens.map((i) =>
+      [i.id, Math.max(0, Math.floor(Number(i.system?.quantidade) || 0))]));
     const opcoesFicha = itens.map((i) => `<option value="${escaparHtmlChat(String(i.id))}">${escaparHtmlChat(i.name)} — ${precoItem(i)} Ryos (qtd ${escaparHtmlChat(String(i.system?.quantidade ?? 0))}${i.system?.origemAquisicao === "vila" ? ", da vila" : ""})</option>`).join("");
     // v3.22.0 — Catálogo LB p.140 comprável (item entra na ficha;
     // serviço só debita). Vender continua só item da ficha.
@@ -2401,7 +2438,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Buscar <input type="search" data-economia-busca placeholder="Escreva para procurar…" autocomplete="off" /></label></p>
         <p><label>Item <select name="itemId">${opcoes}</select></label></p>
         <p data-economia-busca-status aria-live="polite"></p>
-        <p><label>${game.i18n.localize("SHINOBI.Quantidade")} <input type="number" inputmode="numeric" name="quantidade" min="1" max="9999" step="1" value="1" /></label></p>
+        <p><label>${game.i18n.localize("SHINOBI.Quantidade")} <input type="number" inputmode="numeric" name="quantidade" min="1" max="999" step="1" value="1" /></label></p>
         <p data-economia-total aria-live="polite"></p>
         <p>Total de Ryos: ${this.actor.ryosTotalDerivado()} (mãos + guardados).</p></div>`,
       modal: true, rejectClose: false,
@@ -2410,11 +2447,24 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const raiz = dialog?.element ?? ev?.target ?? null;
         if (!raiz?.querySelector) return;
         const atualizar = () => {
-          const preco = precos.get(raiz.querySelector('[name="itemId"]')?.value) ?? 0;
-          const qtd = qtdSegura(raiz.querySelector('[name="quantidade"]')?.value);
+          const selecionado = raiz.querySelector('[name="itemId"]')?.value;
+          const preco = precos.get(selecionado) ?? 0;
+          const maxQtd = modo === "vender"
+            ? Math.min(999, estoques.get(selecionado) ?? 999) : 999;
+          const qtd = qtdSegura(
+            raiz.querySelector('[name="quantidade"]')?.value, maxQtd);
           const total = modo === "comprar" ? preco * qtd : valorVendaTotal(preco, qtd);
           const caixa = raiz.querySelector("[data-economia-total]");
-          if (caixa) caixa.textContent = `${modo === "comprar" ? "Custo" : "Recebe"}: ${total} Ryos (${qtd}×).`;
+          // Preço não consta (0): executor recusa — prévia avisa e
+          // desabilita o OK em vez de mostrar custo 0.
+          const semPrecoEconomia = !(preco > 0);
+          if (caixa) caixa.textContent = semPrecoEconomia
+            ? "Sem preço definido (0 Ryos) — a mesa define o preço antes."
+            : `${modo === "comprar" ? "Custo" : "Recebe"}: ${total} Ryos (${qtd}×).`;
+          const okBtn = raiz.querySelector('[data-action="ok"]');
+          if (okBtn && !raiz.querySelector("[data-economia-busca]")?.value)
+            okBtn.disabled = semPrecoEconomia;
+          else if (okBtn && semPrecoEconomia) okBtn.disabled = true;
         };
         // v3.77.330 — busca escrevendo: filtra as opções do select
         // sem acento/caixa, esconde grupo vazio e seleciona a 1ª
@@ -2513,13 +2563,47 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (ator) await ator.dispensarInvocacao();
   }
 
+  /** Lote A — guardar/selar/retirar pela aba chama o executor
+   * real (validação, chakra, capacidade, card + Desfazer).
+   * Ação de jogo (sacar/selar), não construção: vale no Jogar. */
+  static async #onGuardarNoCompartimento(event, target) {
+    if (!this._podeEditarModo()) return;
+    const select = target.closest(".lista-secao")
+      ?.querySelector("[data-compartimento-select]");
+    try {
+      const r = await executarArmazenamentoAba(this.actor,
+        { acao: "guardar", recipienteId: target.dataset.itemId,
+          itemId: select?.value ?? "" });
+      if (!r.ok) ui.notifications?.warn(r.motivo);
+    } catch { ui.notifications?.warn("Guardar/selar falhou — confira permissão e tente de novo."); }
+  }
+
+  static async #onRetirarDoCompartimento(event, target) {
+    if (!this._podeEditarModo()) return;
+    try {
+      const r = await executarArmazenamentoAba(this.actor,
+        { acao: "retirar", recipienteId: target.dataset.recipienteId,
+          itemId: target.dataset.itemId });
+      if (!r.ok) ui.notifications?.warn(r.motivo);
+    } catch { ui.notifications?.warn("Retirar falhou — confira permissão e tente de novo."); }
+  }
+
   static async #onRemoverItem(event, target) {
     if (!this._exigeEditar()) return;
     const item = this.actor.items.get(target.dataset.itemId);
     if (!item) return;
+    // Decisão 7 — recipiente não apaga pela mão do jogador.
+    if (!podeApagarItemCompartimento(item,
+      { mestre: game.user?.isGM === true })) {
+      ui.notifications?.warn(
+        `${item.name}: ${game.i18n.localize("SHINOBI.ItemCompartimentoNaoApaga")}`);
+      return;
+    }
     const confirmar = await foundry.applications.api.DialogV2.confirm({
       window: { title: `${game.i18n.localize("SHINOBI.Remover")} ${item.name}` },
-      content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Remover")} <strong>${escaparHtmlChat(item.name)}</strong>?</p></div>`
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Remover")} <strong>${escaparHtmlChat(item.name)}</strong>?</p></div>`,
+      // v3.77.358 lote C: destrutivo nasce no Não (Enter não apaga).
+      no: { default: true }
     });
     // Onda 108 — item removido por outro cliente durante a
     // confirmação não é apagado de novo (nem lança).
@@ -2594,17 +2678,23 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const ncMax = Math.floor(nivelPicker / 2);
     const opcoes = (valores) => ["", ...new Set(valores.filter(Boolean))].sort()
       .map((v) => `<option value="${escaparHtmlChat(v)}">${escaparHtmlChat(v || "Todos")}</option>`).join("");
+    // v3.77.358 lote C — picker mostrava claId cru ("uchiha") no
+    // filtro e na linha; valor continua o id, rótulo é o nome.
+    const claNomePicker = (claId) =>
+      CLAS.find((c) => c.id === claId)?.nome ?? claId;
+    const opcoesCla = (valores) => ["", ...new Set(valores.filter(Boolean))].sort()
+      .map((v) => `<option value="${escaparHtmlChat(v)}">${escaparHtmlChat(v ? claNomePicker(v) : "Todos")}</option>`).join("");
     entradas.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     const linhas = entradas.map((e) => `<label class="picker-linha" data-nome="${escaparHtmlChat(e.name)}"
       data-categoria="${escaparHtmlChat(e.categoria)}"
       data-cla="${escaparHtmlChat(e.claId)}" data-nivel="${escaparHtmlChat(String(e.nivel))}">
       <input type="radio" name="uuid" value="${escaparHtmlChat(e.uuid)}" />
-      <img class="picker-icone" src="${escaparHtmlChat(e.img)}" alt="" /> ${escaparHtmlChat(e.name)} <small>${escaparHtmlChat(e.categoria)}${e.claId ? ` · ${escaparHtmlChat(e.claId)}` : ""}${e.nivel ? ` · Nv ${escaparHtmlChat(String(e.nivel))}` : ""}</small></label>`).join("");
+      <img class="picker-icone" src="${escaparHtmlChat(e.img)}" alt="" /> ${escaparHtmlChat(e.name)} <small>${escaparHtmlChat(e.categoria)}${e.claId ? ` · ${escaparHtmlChat(claNomePicker(e.claId))}` : ""}${e.nivel ? ` · Nv ${escaparHtmlChat(String(e.nivel))}` : ""}</small></label>`).join("");
     const resultado = await foundry.applications.api.DialogV2.input({
       window: { title: "Compêndio filtrado — adicionar à ficha" },
       content: `<div class="shinobi-no-sho shinobi-dialogo picker-compendio">
         <p class="picker-filtros"><label>${game.i18n.localize("SHINOBI.Categoria")} <select name="fCategoria">${opcoes(entradas.map((e) => e.categoria))}</select></label>
-        <label>${game.i18n.localize("SHINOBI.Cla")} <select name="fCla">${opcoes(entradas.map((e) => e.claId))}</select></label>
+        <label>${game.i18n.localize("SHINOBI.Cla")} <select name="fCla">${opcoesCla(entradas.map((e) => e.claId))}</select></label>
         <label><input type="checkbox" name="fNc" checked /> Só até o limite do NC (Nv ≤ ${ncMax})</label>
                 <label>Buscar <input type="search" name="fTexto" autocomplete="off" autofocus /></label></p>
         <p class="picker-contador" data-picker-contador></p><p data-picker-anuncio aria-live="polite" class="sr-only"></p>
@@ -2893,7 +2983,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const nome = dispositivoKugutsuPorId(disp.id ?? "")?.nome ?? disp.id ?? "dispositivo";
     const confirmar = await foundry.applications.api.DialogV2.confirm({
       window: { title: `${game.i18n.localize("SHINOBI.Remover")} ${nome}` },
-      content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Remover")} <strong>${escaparHtmlChat(nome)}</strong>?</p></div>`
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Remover")} <strong>${escaparHtmlChat(nome)}</strong>?</p></div>`,
+      // v3.77.358 lote C: destrutivo nasce no Não (Enter não apaga).
+      no: { default: true }
     });
     if (!confirmar) return;
     const atual = dispositivosSeguros(this.actor);
@@ -2944,7 +3036,9 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? Math.trunc(Number(this.actor.system.nivel)) : 4;
     const confirmar = await foundry.applications.api.DialogV2.confirm({
       window: { title: game.i18n.localize("SHINOBI.Criacao.EvoluirPorExp") },
-      content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpConfirmar")} NC ${ncAtual} → NC ${ncAtual + 1}? ${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpNota")}</p></div>`
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpConfirmar")} NC ${ncAtual} → NC ${ncAtual + 1}? ${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpNota")}</p></div>`,
+      // v3.77.358 lote C: gastar EXP nasce no Não.
+      no: { default: true }
     });
     if (confirmar) await this.actor.evoluirPorExp();
   }

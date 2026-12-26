@@ -190,6 +190,14 @@ function snsIdDeAtorInterno(ator = {}) {
   // vence explícito divergente; explícito vale sem derivação.
   if (seg(s.kuchiyose?.especie)) return `sns.invocacao.${seg(s.kuchiyose.especie)}`;
   if (seg(s.marioneteId)) return `sns.marionete.${seg(s.marioneteId)}`;
+  // v3.77.358 lote C: Bijuu solta (npc do compêndio) guarda a
+  // identidade em flags.bijuuId — sem isto as 9 ficavam sem snsId
+  // (ratchet semSnsId 9/0). Só com bijuuSolta === true e segmento
+  // válido; id forjado não cunha identidade.
+  const flags = (ator && typeof ator === "object"
+    ? ator.flags?.["shinobi-no-sho"] : null) ?? {};
+  if (flags.bijuuSolta === true && seg(flags.bijuuId))
+    return `sns.bijuu-solta.${seg(flags.bijuuId)}`;
   return snsIdValido(s.snsId) ? limpo(s.snsId) : null;
 }
 

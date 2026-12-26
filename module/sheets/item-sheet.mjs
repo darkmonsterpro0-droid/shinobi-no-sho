@@ -1885,7 +1885,8 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
     // Onda 105/123 — número cru do form preso à faixa do schema
     // (antes um -1/fracionário derrubava o patch na validação).
     const faixas = { "system.quantidade": [0, 9999], "system.preco": [0, 999999999],
-      "system.compartimentos": [0, 99], "system.danoArma": [0, 999],
+      "system.compartimentos": [0, 99],
+      "system.compartimentosConcedidos": [0, 99], "system.danoArma": [0, 999],
       "system.danoFixo": [0, 999], "system.custoChakra": [0, 999],
       "system.custoVitalidade": [0, 999],
       "system.absorcao": [0, 999], "system.penalidade": [-9, 0],

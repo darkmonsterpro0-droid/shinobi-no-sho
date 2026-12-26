@@ -9,7 +9,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { INITIATIVE_FORMULA, REGRAS_OPCIONAIS, maximosRecursosCriacao, compendioDisponivel, cartaoAcaoHtml, CONDICOES, dadosCondicao, removerCondicoesForaDoSistema, condicaoPorId, idAptidaoItem, idAptidaoParaMigracao, escolhaParaMigracao, basicoIdPorNome, hijutsuIdPorNome, naturezaItemPoder, nivelCompradoValido, APTIDOES_REPETIVEIS } from "./config.mjs";
+import { INITIATIVE_FORMULA, REGRAS_OPCIONAIS, distanciaBordasM, gatilhoFalangeMovimento, planoFalangeOportuno, lerModos, maximosRecursosCriacao, compendioDisponivel, cartaoAcaoHtml, CONDICOES, dadosCondicao, removerCondicoesForaDoSistema, condicaoPorId, idAptidaoItem, idAptidaoParaMigracao, escolhaParaMigracao, basicoIdPorNome, hijutsuIdPorNome, naturezaItemPoder, nivelCompradoValido, APTIDOES_REPETIVEIS, podeApagarItemCompartimento } from "./config.mjs";
 import { ShinobiActor, ShinobiItem } from "./documents.mjs";
 import { ShinobiData, NpcData, InvocacaoData, MarioneteData } from "./data/actor.mjs";
 import { JutsuData, EquipamentoData, TalentoData, HijutsuData } from "./data/item.mjs";
@@ -24,6 +24,7 @@ import { ACOES_CANONICAS, acaoCanonicaPorId, acaoCanonicaPorHandler, validarRegi
 import * as AUTOMACAO_SNS from "./automacao.mjs";
 // v3.20.0 — Onda 11: fonte única de sentidos + modos de detecção.
 import * as SENSORES_SNS from "./sensores.mjs";
+import * as ARMAZENAMENTO_SNS from "./lote-c-armazenamento.mjs";
 
 /**
  * Onda 106 — passo de hook isolado: erro (sync ou rejeição) num
@@ -473,6 +474,16 @@ Hooks.once("init", () => {
     hint: "Avisa ao equipar armas diferentes incompatíveis com Ambidestria (mesmo atributo de dano, margem de crítico e precisão). Desligue para não ver o aviso.",
     scope: "client", config: true, type: Boolean, default: true
   });
+  // Decisão 7 (v3.77.358 lote B) — penalidade de compartimento
+  // excedente (LB p. 127) desativável pelo mestre; padrão ligada
+  // seguindo o livro. Desligada, limite/excedente continuam
+  // exibidos e só −3 m/−1 precisão zeram (resumoCompartimentos).
+  registrarSetting("penalidadeCompartimentos", {
+    name: "Penalidade por compartimento excedente",
+    hint: "Ligada (livro): acima do limite de compartimentos, −3 m de deslocamento e −1 de precisão por compartimento excedente (LB p. 127). Desligada: o limite continua existindo e sendo exibido, sem penalidade.",
+    scope: "world", config: true, type: Boolean, default: true,
+    onChange: reRenderizarAbertos
+  });
   registrarSetting("ocultarQuantidadeZero", {
     name: "Ocultar item com quantidade zero do inventário",
     hint: "Item com quantidade zero some da ficha e do HUD e não equipa. Desligue para ele voltar a aparecer (ex.: para repor a quantidade).",
@@ -604,7 +615,15 @@ Hooks.once("init", () => {
   // sensor ganha barra vertical + número exato (setting desliga
   // só o número). Sem sensoresCanvas, nada desenha.
   let camadaBarrasChakra = null, redesenhoBarrasPendente = false;
+  const lerSettingSensor = () => {
+    try { return game.settings.get("shinobi-no-sho",
+      "sensoresCanvas") === true; } catch { return false; }
+  };
   function desenharBarrasChakraSensor() {
+    // v3.77.358 lote C — desligado (padrão) e sem camada: nem
+    // agenda rAF. Antes todo refreshToken de arrastar token
+    // agendava frame p/ destruir camada nula e retornar.
+    if (!camadaBarrasChakra && !lerSettingSensor()) return;
     if (redesenhoBarrasPendente) return;
     redesenhoBarrasPendente = true;
     requestAnimationFrame(() => {
@@ -722,6 +741,69 @@ Hooks.once("init", () => {
         ChatMessage.create({content:`<p><strong>Kumo Soukei</strong>: algo tocou a teia.</p>`,whisper:alvos});
       }
     }catch{}
+  });
+  // Lote B2 — Instância de Falange (GAS p. 34–35): inimigo que
+  // ADENTRA a área de 1 m gera oportuno só com a arma longa (sem
+  // impedir a aproximação, sem aumentar o máximo); dono que se
+  // desloca (ou é deslocado) sai da instância. preUpdate guarda
+  // a posição antiga; updateToken confirma o movimento. Só o
+  // cliente executor do dono (ou mestre) anuncia — sem duplicar.
+  const falangeAntes = new Map();
+  const retTokenM = (doc, x, y) => {
+    const size = doc?.parent?.grid?.size > 0 ? doc.parent.grid.size : 50;
+    return { x: x / size, y: y / size,
+      largura: doc?.width ?? 1, altura: doc?.height ?? 1 };
+  };
+  Hooks.on("preUpdateToken", (doc, changes) => {
+    try {
+      if (changes?.x === undefined && changes?.y === undefined) return;
+      falangeAntes.set(doc.id, { x: doc.x, y: doc.y });
+    } catch { /* movimento segue sem gatilho */ }
+  });
+  Hooks.on("updateToken", (doc, changes) => {
+    try {
+      if (changes?.x === undefined && changes?.y === undefined) return;
+      const antes = falangeAntes.get(doc.id) ?? null;
+      falangeAntes.delete(doc.id);
+      const cena = doc?.parent;
+      if (!cena || !doc.actor) return;
+      const tokens = listaSegura(cena.tokens);
+      // Dono deslocado sai da Falange.
+      const modosMovido = lerModos(doc.actor);
+      if (modosMovido?.instanciaFalange?.ativo
+        && (antes ? (antes.x !== doc.x || antes.y !== doc.y) : true)) {
+        if (clienteExecutaTurno(doc.actor) || game.user?.isGM)
+          doc.actor.desativarModo?.("instanciaFalange")?.catch?.(() => {});
+        return;
+      }
+      if (doc.hidden) return;
+      for (const outro of tokens) {
+        const dono = outro?.actor;
+        if (!dono || outro === doc || outro.hidden) continue;
+        if (!lerModos(dono)?.instanciaFalange?.ativo) continue;
+        if (typeof dono._armaLongaEquipada === "function"
+          && !dono._armaLongaEquipada()) continue;
+        const dispDono = outro.disposition, dispMovido = doc.disposition;
+        if (typeof dispDono !== "number" || typeof dispMovido !== "number"
+          || dispDono === dispMovido) continue;
+        const retDono = retTokenM(outro, outro.x, outro.y);
+        const distDepois = distanciaBordasM(retDono, retTokenM(doc, doc.x, doc.y));
+        const distAntes = antes
+          ? distanciaBordasM(retDono, retTokenM(doc, antes.x, antes.y))
+          : null;
+        if (!gatilhoFalangeMovimento({ distanciaAntesM: distAntes,
+          distanciaDepoisM: distDepois })) continue;
+        if (!(clienteExecutaTurno(dono) || game.user?.isGM)) continue;
+        const plano = planoFalangeOportuno({
+          cc: typeof dono.habilidadeEfetiva === "function"
+            ? dono.habilidadeEfetiva("cc") : 0 });
+        const alvos = game.users.filter((u) => u.isGM
+          || dono.testUserPermission?.(u, "OWNER")).map((u) => u.id);
+        ChatMessage.create({
+          content: `<p><strong>Instância de Falange</strong> (GAS p. 34–35): ${escaparHtml(doc.actor.name ?? "Um inimigo")} adentrou a área de 1 m de ${escaparHtml(dono.name ?? "quem está em Falange")} — ataque oportuno disponível só com a arma longa empunhada, sem impedir a aproximação e sem aumentar o máximo de oportunos. Passo Seguro evita; Cambalhota evita com Acrobacia Dif ${plano.difCambalhota}. Mire o alvo (T) e use Ataque Oportuno no HUD.</p>`,
+          whisper: alvos });
+      }
+    } catch { /* gatilho nunca trava movimento */ }
   });
   for (const hook of ["canvasReady", "createToken",
     "deleteToken", "controlToken"])
@@ -1160,7 +1242,10 @@ Hooks.once("setup", () => {
       catch { return AUTOMACAO_SNS.avaliarOrcamentoDom({ total: 0 }); } },
     validarModificadores: AUTOMACAO_SNS.validarModificadores,
     matrizCobertura: AUTOMACAO_SNS.matrizCobertura,
-    classificarHudAutomacao: AUTOMACAO_SNS.classificarHud };
+    classificarHudAutomacao: AUTOMACAO_SNS.classificarHud,
+    // Lote C: executor de armazenamento p/ a aba de compartimentos
+    // (interface documentada no topo de lote-c-armazenamento.mjs).
+    armazenamento: Object.freeze({ ...ARMAZENAMENTO_SNS }) };
   Object.freeze(api);
   // Onda 228: game.shinobi que lança derrubava o setup e a compat
   // abaixo (resíduo simétrico do game.system da onda 213).
@@ -1514,6 +1599,30 @@ Hooks.once("ready", () => {
   Hooks.on("createItem", (item) => atualizarFichaDoItem(item));
   Hooks.on("updateItem", (item, changes) => atualizarFichaDoItem(item, changes));
   Hooks.on("deleteItem", (item) => atualizarFichaDoItem(item));
+  // Decisão 7 — item que concede compartimento não é apagado da
+  // ficha pelo jogador (aba/conteúdo órfãos); mestre pode. Vale
+  // p/ qualquer caminho (ficha, sidebar, macro do jogador).
+  Hooks.on("preDeleteItem", (item, options) => {
+    // Lote A: sem contorno deleteAll — apagar o ator inteiro
+    // também passa por aqui; mestre segue podendo (isGM).
+    if (!item?.parent || podeApagarItemCompartimento(item,
+      { mestre: game.user?.isGM === true })) return;
+    ui.notifications?.warn(
+      `${item.name}: concede compartimento e não pode ser apagado da ficha — peça ao mestre.`);
+    return false;
+  });
+  // Lote A — edição que desliga a proteção (quantidade zero,
+  // identidade do recipiente, vínculo forjado, equipar guardado)
+  // barrada p/ jogador; executor interno e mestre passam.
+  Hooks.on("preUpdateItem", (item, changes, options) => {
+    if (!item?.parent) return;
+    const motivo = ARMAZENAMENTO_SNS.mudancaProtegidaArmazenamento(
+      item, changes, { mestre: game.user?.isGM === true,
+        interno: options?.snsArmazenamento === true });
+    if (!motivo) return;
+    ui.notifications?.warn(`${item.name}: ${motivo}.`);
+    return false;
+  });
 
   // Nova rodada: as ações do turno voltam (LB p. 254–255 — ações são
   // recebidas no início de cada rodada). Kawarimi só volta numa cena
@@ -2305,6 +2414,19 @@ Hooks.once("ready", () => {
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
           await ShinobiActor.kaiGenjutsuChat(msg);
+        });
+      }
+    }
+    });
+    tentarHook("renderChat armazenamento", () => {
+    if (flags.tipo === "armazenamento") {
+      const ator = ShinobiActor._atorPorReferencia(flags.atorUuid, flags.atorId);
+      for (const botao of el.querySelectorAll("[data-sns-desfazer-armazenamento]")) {
+        if (flags.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
+        ligarBotaoChat(botao, async (ev) => {
+          ev.preventDefault();
+          if (ator) await ARMAZENAMENTO_SNS.desfazerArmazenamentoChat(msg, ator);
         });
       }
     }
