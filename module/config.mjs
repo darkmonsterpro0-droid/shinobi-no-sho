@@ -137,6 +137,9 @@ const itemCriacaoSeguro = (item) => {
       "naturezaId", "hijutsuId", "claId", "nivelComprado",
       "categoriaLegada", "categoria", "tipo", "escolhaDefinida",
       "vestida", "absorcao", "restrita", "compartimentos",
+      // v3.77.358 lote C: quantidade p/ ocupação de compartimento
+      // (LB p. 127-128) — sem ela 36 shurikens ocupavam 1 comp.
+      "quantidade", "compartimentoId", "compartimentosConcedidos", "guardadoTipo",
       // Onda 238: ids dos DoItem (getter hostil derrubava ficha/HUD).
       "armaId", "snsId", "equipamentoId", "armaFogoId", "ferramentaId",
       "dispositivoId", "elemento", "natureza", "recursoEspecial"]) {
@@ -155,7 +158,20 @@ const itemCriacaoSeguro = (item) => {
       if (Array.isArray(v)) sys[k] = listaSegura(v);
     }
   }
-  return { type: lerSeguro(item, "type"), name: lerSeguro(item, "name"), system: sys };
+  // Lote A compartimentos: prova do guardado (flags do executor)
+  // p/ ocupação/aba não confiarem em guardadoTipo cru.
+  const flagsSns = lerSeguro(lerSeguro(item, "flags"), "shinobi-no-sho");
+  const arm = lerSeguro(flagsSns, "armazenamento");
+  const conteudo = lerSeguro(arm, "conteudo");
+  const flags = { "shinobi-no-sho": {
+    guardadoEm: lerSeguro(flagsSns, "guardadoEm"),
+    armazenamento: arm && typeof arm === "object" ? {
+      tipo: lerSeguro(arm, "tipo"),
+      conteudo: Array.isArray(conteudo) ? listaSegura(conteudo).map((c) =>
+        c && typeof c === "object" ? { itemId: lerSeguro(c, "itemId"),
+          compartimentos: lerSeguro(c, "compartimentos") } : c) : []
+    } : undefined } };
+  return { id: lerSeguro(item, "id"), type: lerSeguro(item, "type"), name: lerSeguro(item, "name"), system: sys, flags };
 };
 const itensCriacaoSeguros = (itens) => listaSegura(itens).map(itemCriacaoSeguro);
 
@@ -893,7 +909,36 @@ export function bonusElementoNatural(poderId, posseIds = []) {
   if (poderId === "suiton" && posse.has("elementoNaturalSuiton")) return 2;
   if (poderId === "doton" && posse.has("elementoNaturalTerra")) return 1;
   if (poderId === "fuuton" && posse.has("tubosDeAr")) return 2; // Tubos de Ar (H2 p. 49)
+  // Lote C consumo — Elemento Natural: Katon (Uchiha, LB p. 180):
+  // dano base do Katon = Espírito +2 (Sopro Destrutivo 4 via aptidão).
+  if (poderId === "katon" && posse.has("elementoNaturalKaton")) return 2;
   return 0;
+}
+
+/** Tesouros Sagrados (H2 p. 137–140): enquanto empunha, perde
+ * temporariamente 10% do chakra, não acumulável entre Tesouros.
+ * Bastão de Yagura não é Tesouro (sem consumo). Item equipado por
+ * id estável (equipamentoId/snsId), quantidade > 0. */
+export const TESOUROS_SAGRADOS = Object.freeze(
+  ["bashousen", "koukinjou", "shichiseiken", "benihisago"]);
+export function consumoTesouroChakra(itens, chakraMax) {
+  const max = Math.max(0, Math.floor(
+    typeof chakraMax === "number" && Number.isFinite(chakraMax)
+      ? chakraMax : 0));
+  const empunhando = [];
+  for (const item of iteravelOu(itens)) {
+    if (item?.type !== "equipamento"
+      || item.system?.equipada !== true) continue;
+    const qtd = item.system?.quantidade;
+    if (typeof qtd === "number" && qtd <= 0) continue;
+    const id = TESOUROS_SAGRADOS.find((t) =>
+      item.system?.equipamentoId === t
+      || item.system?.snsId === `sns.equipamento.${t}`);
+    if (id && !empunhando.includes(id)) empunhando.push(id);
+  }
+  if (!empunhando.length) return { empunhando, perda: 0, max };
+  const novoMax = Math.floor(max * 0.9);
+  return { empunhando, perda: max - novoMax, max: novoMax };
 }
 export function penalidadeUsarArma(armaOuNome, categorias = [], temEspadachim = false, posseIds = []) {
   const entrada = _entradaArma(armaOuNome);
@@ -1665,6 +1710,11 @@ export function podeFazerSelos(ctxBruto = {}) {
     return { pode: false, motivo: "Amputado: não faz selos de mão, salvo com Mestre dos Selos + Prestidigitação 14 (LB p. 275–278)." };
   }
   if (ctx.maosLivres === false) {
+    // Lote A2 — Mestre dos Selos (LB p. 58–60): Prestidigitação 14
+    // faz selos com uma só mão (não só amputado).
+    if (ligadoOu(ctx.temMestreDosSelos) && finitoOu(ctx.prestidigitacao, 0) >= 14
+      && finitoOu(ctx.maosLivresQtd, 1) >= 1)
+      return { pode: true, motivo: "Mestre dos Selos: selos com uma mão (Prestidigitação 14, LB p. 58–60)." };
     // v3.77.334: Saque Rápido* (GAS p. 29) — selos com uma mão
     // quando só a arma impede (uma mão ocupada).
     if (ligadoOu(ctx.saqueRapido) && finitoOu(ctx.maosOcupadas, 2) === 1)
@@ -1673,6 +1723,11 @@ export function podeFazerSelos(ctxBruto = {}) {
     // mão, basta uma livre; sem -3 em combate próximo (card/mesa).
     if (ligadoOu(ctx.temSelosEspeciais) && finitoOu(ctx.maosLivresQtd, 0) >= 1)
       return { pode: true, motivo: "Selos Especiais: selos com uma mão (H1 p. 18)." };
+    // Lote C2: Seis Braços (H2 p. 33) — selos segurando objeto
+    // com 1 mão livre de cada lado; a mesa informa a quantidade
+    // de mãos livres (lados não são verificáveis no sistema).
+    if (ctx.temSeisBracos === true && finitoOu(ctx.maosLivresQtd, 0) >= 2)
+      return { pode: true, motivo: "Seis Braços: selos com uma mão livre de cada lado (H2 p. 33)." };
     return { pode: false, motivo: "Mãos ocupadas: é necessário ter ambas as mãos livres para realizar selos (LB p. 86)." };
   }
   return { pode: true, motivo: "" };
@@ -1988,6 +2043,192 @@ export function penalidadeArmaduraEfetiva(armaduraOuNome, temUsarArmadurasPesada
 }
 
 /**
+ * v3.77.358 lote B decisão 7 — Estrutura de compartimentos.
+ * Livro primeiro (LB p. 127): bolsa/mochila e semelhantes FORNECEM
+ * compartimentos; limite de 3 preenchidos sem penalidade; por
+ * excedente −3 m de deslocamento (piso 10 m por esta regra) e −1
+ * de precisão em testes de mobilidade/Força/Agilidade. Tabela
+ * LB p. 140: Coldre/Bolsa com cinto +1, Mochila +4. Colete Ninja
+ * +1 (bolsos, LB p. 136/139, só vestida — delta já no limite) e
+ * Armadura de Batalha Samurai libera 3 (H1 p. 78; limite dela
+ * segue TODO pré-existente, regra por item é de outro lote).
+ * Lote A (auditoria v358): capacidade deriva de fato provado —
+ * id de catálogo (equipamentoId/snsId/dispositivoId) ou talento
+ * presente — nunca do campo cru `compartimentosConcedidos`
+ * (forjável; item novo entra no mapa abaixo). Armazém 3/6/9 por
+ * tamanho e Cápsula 1/3 por slot (H2 p. 92–93) resolvem na aba
+ * com o contexto da marionete; aqui o item-dispositivo vale o
+ * mínimo p/ existir aba/proteção. Estômago (H2 p. 41) e Arsenal
+ * Completo arma única (H2 p. 23) são abas virtuais do talento.
+ */
+export const CAPACIDADE_COMPARTIMENTO_POR_ID = Object.freeze({
+  mochila: 4, coldreBolsaCinto: 1, coleteNinja: 1,
+  armaduraBatalhaSamurai: 3, pergaminhoJutsus: 3
+});
+const CAPACIDADE_DISPOSITIVO = Object.freeze({
+  armazem: 3, capsulaPergaminho: 1 });
+/** Capacidade que o item concede (0 = não é item de compartimento). */
+export function capacidadeCompartimentoItem(itemBruto) {
+  const item = itemCriacaoSeguro(itemBruto);
+  if (item?.type !== "equipamento") return 0;
+  return CAPACIDADE_COMPARTIMENTO_POR_ID[idEquipamentoDoItem(item)]
+    ?? CAPACIDADE_DISPOSITIVO[textoTrim(
+      lerSeguro(lerSeguro(item, "system"), "dispositivoId"))] ?? 0;
+}
+export function ehItemCompartimento(item) {
+  return capacidadeCompartimentoItem(item) > 0;
+}
+/** Talentos que concedem aba virtual (estômago/arsenal). */
+export const TALENTOS_ABA_COMPARTIMENTO = Object.freeze({
+  possessaoDaSerpenteBranca: "estomago", arsenalCompleto: "arsenalCompleto" });
+/**
+ * Não-apagar (decisão 7): item que concede compartimento não sai
+ * da ficha pela mão do jogador (a aba e o conteúdo ficariam
+ * órfãos); o mestre administra e pode apagar. Vale também p/ o
+ * talento que concede aba virtual. Sem padrão anterior de item
+ * protegido no sistema — esta é a regra, documentada.
+ */
+export function podeApagarItemCompartimento(itemBruto, { mestre = false } = {}) {
+  if (mestre === true) return true;
+  const item = itemCriacaoSeguro(itemBruto);
+  if (ehItemCompartimento(item)) return false;
+  return !(item?.type === "talento"
+    && TALENTOS_ABA_COMPARTIMENTO[idAptidaoItem(item)]);
+}
+const ITENS_POR_COMP_LB140 = { pergaminhoEscrita: 6,
+  tarjaEspecialSelos: 6, racaoDeViagem: 6 };
+const flagsSnsDe = (item) => lerSeguro(lerSeguro(item, "flags"),
+  "shinobi-no-sho") ?? {};
+/** Guardado provado: vínculo + conteúdo registrado no recipiente
+ * (ou aba virtual). guardadoTipo cru sozinho não prova nada. */
+export function guardadoProvado(itemBruto, itens) {
+  const item = itemCriacaoSeguro(itemBruto);
+  const recipienteId = textoTrim(
+    lerSeguro(lerSeguro(item, "system"), "compartimentoId"));
+  if (!recipienteId
+    || textoTrim(flagsSnsDe(item).guardadoEm) !== recipienteId) return null;
+  if (recipienteId === "estomago" || recipienteId === "arsenalCompleto"
+    || recipienteId.startsWith("dispositivo:")) return recipienteId;
+  const lista = itens ? itensCriacaoSeguros(itens) : [];
+  const recipiente = lista.find((i) => textoTrim(i?.id) === recipienteId);
+  const conteudo = lerSeguro(lerSeguro(flagsSnsDe(recipiente),
+    "armazenamento"), "conteudo");
+  return Array.isArray(conteudo)
+    && conteudo.some((c) => textoTrim(lerSeguro(c, "itemId"))
+      === textoTrim(item.id)) ? recipienteId : null;
+}
+/** Ocupação de um item (LB p. 127–128; divisão p/ cima, LB p. 26;
+ * munição divide o compartimento com a arma, LB p. 128). */
+export function ocupacaoCompartimentoItem(itemBruto, itens) {
+  const item = itemCriacaoSeguro(itemBruto);
+  if (item?.type !== "equipamento") return 0;
+  // Selado (LB p. 114), arma única do Arsenal (H2 p. 23) e item
+  // no estômago (H2 p. 41) não ocupam compartimento — só com
+  // prova (guardadoProvado); físico conta normal (a capacidade
+  // do recipiente já credita o limite).
+  const guardadoTipo = lerSeguro(lerSeguro(item, "system"), "guardadoTipo");
+  if ((guardadoTipo === "selo" || guardadoTipo === "arsenalCompleto"
+    || guardadoTipo === "estomago") && guardadoProvado(item, itens)) return 0;
+  const sys = lerSeguro(item, "system");
+  const qtdBruta = lerSeguro(sys, "quantidade");
+  const qtd = qtdBruta == null ? 1 : inteiroEntre(qtdBruta, 0, 9999, 0);
+  if (!qtd) return 0;
+  const arma = armaTabelaDoItem(item);
+  if (arma?.categoria === "Munição") return 0;
+  const itensPorComp = inteiroEntre(
+    arma?.itensPorComp ?? ferramentaDoItem(item)?.itensPorComp
+    ?? ITENS_POR_COMP_LB140[idEquipamentoDoItem(item)], 1, 9999, 1);
+  return Math.ceil(qtd / itensPorComp) * inteiroEntre(
+    lerSeguro(sys, "compartimentos"), 0, 99, 0);
+}
+/**
+ * Abas de compartimento: uma por recipiente provado — item
+ * (mochila/coldre/colete/samurai/pergaminho/dispositivo-item),
+ * dispositivo instalado na marionete (contexto.dispositivos +
+ * tamanhoMarionete) e aba virtual de talento (estômago/arsenal).
+ * Conteúdo = compartimentoId = id da aba; ocupação da aba usa o
+ * compartimento registrado pelo executor (selado conta na aba,
+ * não no limite geral). Recipiente em recipiente não entra.
+ */
+export function abasCompartimento(itens, contexto = {}) {
+  const lista = itensCriacaoSeguros(itens);
+  const equipamentos = lista.filter((i) => i?.type === "equipamento");
+  const conteudoDe = (abaId) => equipamentos.filter((i) =>
+    textoTrim(i.id) !== abaId && !ehItemCompartimento(i)
+    && textoTrim(lerSeguro(lerSeguro(i, "system"), "compartimentoId"))
+      === abaId && abaId);
+  const montar = ({ itemId, nome, tipo, capacidade }) => {
+    const conteudo = conteudoDe(itemId);
+    const registrado = new Map();
+    const recipiente = equipamentos.find((i) => textoTrim(i.id) === itemId);
+    const bruto = lerSeguro(lerSeguro(flagsSnsDe(recipiente),
+      "armazenamento"), "conteudo");
+    if (Array.isArray(bruto)) for (const c of bruto)
+      registrado.set(textoTrim(lerSeguro(c, "itemId")),
+        inteiroEntre(lerSeguro(c, "compartimentos"), 0, 99, 0));
+    const itensAba = conteudo.map((i) => ({ itemId: i.id,
+      nome: nomeSeguro(i),
+      quantidade: inteiroEntre(
+        lerSeguro(lerSeguro(i, "system"), "quantidade"), 0, 9999, 1),
+      // Sem registro (aba virtual): conta físico, sem o zero do
+      // guardadoTipo — a aba mostra o que está dentro.
+      ocupacao: registrado.get(textoTrim(i.id))
+        ?? ocupacaoCompartimentoItem(
+          { ...i, system: { ...i.system, guardadoTipo: "" } }, lista) }));
+    const ocupado = itensAba.reduce((s, i) => s + i.ocupacao, 0);
+    return { itemId, nome, tipo, capacidade, ocupado,
+      excedenteAba: Math.max(0, ocupado - capacidade), itens: itensAba };
+  };
+  const abas = equipamentos.filter(ehItemCompartimento).map((recipiente) => {
+    const qtdBruta = lerSeguro(lerSeguro(recipiente, "system"), "quantidade");
+    const qtd = qtdBruta == null ? 1 : inteiroEntre(qtdBruta, 0, 9999, 0);
+    const idEquip = idEquipamentoDoItem(recipiente);
+    const dispId = textoTrim(
+      lerSeguro(lerSeguro(recipiente, "system"), "dispositivoId"));
+    // Pergaminho: capacidade do selo pelo Fuuinjutsu (LB p. 114–115).
+    // Pergaminho: selo é por pergaminho (pilha não multiplica);
+    // Armazém-item segue o tamanho da marionete do contexto.
+    const capacidade = idEquip === "pergaminhoJutsus"
+      ? (inteiroEntre(lerSeguro(contexto, "nivelFuuinjutsu"), 0, 99, 0) >= 2
+        ? 6 : 3)
+      : dispId === "armazem"
+        ? (({ Pequena: 3, "Média": 6, Media: 6, Grande: 9 })[
+            textoTrim(lerSeguro(contexto, "tamanhoMarionete"))] ?? 6) * qtd
+        : capacidadeCompartimentoItem(recipiente) * qtd;
+    return montar({ itemId: recipiente.id, nome: nomeSeguro(recipiente),
+      tipo: idEquip === "pergaminhoJutsus" ? "selo"
+        : dispId === "armazem" ? "armazemMarionete"
+        : dispId === "capsulaPergaminho" ? "capsulaPergaminho" : "fisico",
+      capacidade });
+  });
+  const dispositivos = listaSegura(lerSeguro(contexto, "dispositivos"));
+  dispositivos.forEach((d, idx) => {
+    const id = textoTrim(lerSeguro(d, "id"));
+    if (id === "armazem") abas.push(montar({
+      itemId: `dispositivo:armazem:${idx}`, nome: "Armazém",
+      tipo: "armazemMarionete",
+      capacidade: ({ Pequena: 3, "Média": 6, Media: 6, Grande: 9 })[
+        textoTrim(lerSeguro(contexto, "tamanhoMarionete"))] ?? 6 }));
+    if (id === "capsulaPergaminho") abas.push(montar({
+      itemId: `dispositivo:capsulaPergaminho:${idx}`,
+      nome: "Cápsula de Pergaminho", tipo: "capsulaPergaminho",
+      capacidade: textoTrim(lerSeguro(d, "slot")) === "Padrão" ? 3 : 1 }));
+  });
+  if (temTalentoId(lista, "possessaoDaSerpenteBranca")) abas.push(montar({
+    itemId: "estomago", nome: "Estômago", tipo: "estomago", capacidade: 1 }));
+  if (temTalentoId(lista, "arsenalCompleto")) abas.push(montar({
+    itemId: "arsenalCompleto", nome: "Arsenal Completo — arma única",
+    tipo: "arsenalCompleto", capacidade: 1 }));
+  return abas;
+}
+/** Penalidade de compartimento ligada? Setting de mundo
+ * `penalidadeCompartimentos` (padrão ligada, LB p. 127); sem
+ * game.settings (testes) vale o livro. Só `false` desliga. */
+export function penalidadeCompartimentoAtiva() {
+  return opcaoMundo("penalidadeCompartimentos", true) !== false;
+}
+
+/**
  * v3.77.317 — Compartimentos (LB p. 127): até 3 sem penalidade;
  * por compartimento excedente, −3 m no deslocamento (esta regra
  * não reduz abaixo de 10 m) e −1 de precisão em todos os testes
@@ -1995,15 +2236,33 @@ export function penalidadeArmaduraEfetiva(armaduraOuNome, temUsarArmadurasPesada
  * com Burro de Carga (GAS p. 40: 4; For 8 → 5; For 12 → 6),
  * Possessão da Serpente Branca (4) e o delta da armadura vestida
  * (LB p. 136/139). Fonte única: ficha (exibição), derivado
- * (deslocamento) e acessores de rolagem (precisão) leem daqui —
- * antes a conta vivia só na ficha e a penalidade não aplicava.
+ * (deslocamento) e acessores de rolagem (precisão) leem daqui.
+ * Decisão 7: o limite continua existindo mesmo com a penalidade
+ * desligada nas configurações do jogo — `excedente` segue
+ * informado e só as penalidades zeram.
  */
 export function resumoCompartimentos(itens, opts = {}) {
   const lista = itensCriacaoSeguros(itens);
+  let capacidade = 0;
   const total = lista
     .filter((i) => i?.type === "equipamento")
-    .reduce((s, i) => s + inteiroEntre(
-      lerSeguro(lerSeguro(i, "system"), "compartimentos"), 0, 99, 0), 0);
+    .reduce((s, i) => {
+      const sys = lerSeguro(i, "system");
+      const qtdBruta = lerSeguro(sys, "quantidade");
+      const qtd = qtdBruta == null ? 1
+        : inteiroEntre(qtdBruta, 0, 9999, 0);
+      if (!qtd) return s;
+      // Colete/Samurai: capacidade é da aba; no limite entra só o
+      // delta da armadura vestida (conta atual, sem duplicar).
+      // Dispositivo Kugutsu é da marionete, não credita o limite.
+      const idEquip = idEquipamentoDoItem(i);
+      const dispId = textoTrim(lerSeguro(sys, "dispositivoId"));
+      if (idEquip !== "coleteNinja" && idEquip !== "armaduraBatalhaSamurai"
+        && idEquip !== "pergaminhoJutsus"
+        && dispId !== "armazem" && dispId !== "capsulaPergaminho")
+        capacidade += capacidadeCompartimentoItem(i) * qtd;
+      return s + ocupacaoCompartimentoItem(i, lista);
+    }, 0);
   const forca = inteiroEntre(lerSeguro(opts, "forca"), 0, 99, 0);
   const burro = temAptidaoId(lista, "burroDeCarga")
     ? (forca >= 12 ? 6 : forca >= 8 ? 5 : forca >= 4 ? 4 : 3) : 3;
@@ -2014,11 +2273,15 @@ export function resumoCompartimentos(itens, opts = {}) {
       || textoTrim(lerSeguro(lerSeguro(i, "system"), "categoria")).toLowerCase().startsWith("armadura")));
   const deltaArmadura = vestida
     ? inteiroEntre(armaduraLbDoItem(vestida)?.compartimentos, -9, 9, 0) : 0;
-  const limite = Math.max(burro, serpente) + deltaArmadura;
+  const limite = Math.max(burro, serpente) + deltaArmadura
+    + capacidade;
   const excedente = Math.max(0, total - limite);
-  return { total, limite, excedente,
-    penalidadeDeslocamento: excedente * 3,
-    penalidadePrecisao: excedente };
+  const penalidadeAtiva = lerSeguro(opts, "penalidadeAtiva") != null
+    ? lerSeguro(opts, "penalidadeAtiva") !== false
+    : penalidadeCompartimentoAtiva();
+  return { total, limite, excedente, penalidadeAtiva,
+    penalidadeDeslocamento: penalidadeAtiva ? excedente * 3 : 0,
+    penalidadePrecisao: penalidadeAtiva ? excedente : 0 };
 }
 
 /** LB p. 127: −3 m por excedente, sem esta regra reduzir abaixo
@@ -2418,6 +2681,13 @@ export function penalidadesCondicaoAtaqueTeste(statuses, escopo, opts = {}) {
   if (tem("ofuscado"))
     penalizar(-1, ataque ? "ofuscado: debilitado nos ataques (−1) (LB p. 278)"
       : "ofuscado: debilitado em testes de perícia/atributo (−1) (LB p. 278)");
+  // Lote C — Perdendo a Visão (LB p. 183): ofuscado 1/2/3 permanente
+  // pelos Pontos de Visão, FORA do limite de penalidade e cumulativo
+  // com outro ofuscado. Quem chama soma foraDoLimite após o teto.
+  const nivelVisao = inteiroEntre(lerSeguro(opts, "nivelOfuscadoVisao"), 0, 3, 0);
+  if (nivelVisao > 0)
+    itens.push({ valor: -nivelVisao, foraDoLimite: true,
+      nota: `ofuscado ${nivelVisao} (Perdendo a Visão, LB p. 183): −${nivelVisao}, fora do limite de penalidade` });
   if (tem("debilitado")) {
     const nivel = inteiroEntre(lerSeguro(opts, "nivelDebilitado"), 1, 3, 1); // onda 238
     penalizar(-nivel, `debilitado: −${nivel} de precisão em todos os testes (LB p. 276)`);
@@ -2454,16 +2724,23 @@ export function condicoesDerivadas(statuses) {
  * jogador continua movendo o token; metade exata (sem arredondar —
  * o livro não diz como arredondar, TODO confirmar).
  */
-export function deslocamentoComCondicoes(base, statuses) {
+export function deslocamentoComCondicoes(base, statuses, { fatorVento = 1 } = {}) {
   const lista = Array.isArray(statuses) || statuses instanceof Set
     ? [...statuses] : [];
   const tem = (id) => lista.includes(`sns-${id}`) || lista.includes(id);
-  const valor = Math.max(0, finitoOu(base));
+  // Auditoria v358 lote B — Domínio do Vento (LB p. 73): ventos
+  // sustentados reduzem o deslocamento pela metade; só o fator
+  // fechado 0.5 vale (flag forjada não cunha outro fator).
+  // Lento/Impedido por último (decisão Ricardo): aplicam depois.
+  const vento = fatorVento === 0.5;
+  const valor = Math.max(0, finitoOu(base)) * (vento ? 0.5 : 1);
+  const notaVento = vento
+    ? "Domínio do Vento: metade do deslocamento nos ventos sustentados (LB p. 73)" : "";
   if (tem("impedido") || tem("agarrado"))
-    return { valor: 0, nota: "impedido: não se desloca (LB p. 278)" };
+    return { valor: 0, nota: [notaVento, "impedido: não se desloca (LB p. 278)"].filter(Boolean).join("; ") };
   if (tem("lento"))
-    return { valor: valor / 2, nota: "lento: metade do deslocamento, sem Corrida ou Investida (LB p. 278)" };
-  return { valor, nota: "" };
+    return { valor: valor / 2, nota: [notaVento, "lento: metade do deslocamento, sem Corrida ou Investida (LB p. 278)"].filter(Boolean).join("; ") };
+  return { valor, nota: notaVento };
 }
 
 /**
@@ -5305,8 +5582,19 @@ export function modosManobraValidos(idsBrutos) {
   if(tem("seguirSombra")) {
     const outras=ataque.filter(id=>!["seguirSombra","arremessar","ataqueMultiplo","ataqueProgressivo"].includes(id));
     if(outras.length) return invalido(`Ataque extra do Seguir Sombra só admite Ataque Múltiplo e Ataque Progressivo: ${outras.map(nome).join(", ")}.`);
-    if(tem("arremessar")&&tem("derrubarAgressivo")) return invalido("Seguir Sombra não vale se Arremessar foi executado com Derrubar Agressivo.");
+    if(tem("arremessar")&&tem("derrubarAgressivo")) return invalido("Seguir Sombra não vale se Arremessar foi executado com Derrubar Agressivo (LB p. 71).");
+    // LB p. 71: idem se o Arremessar foi com Ataque Múltiplo —
+    // Múltiplo só entra no ataque extra, depois do arremesso.
+    if(tem("arremessar")&&tem("ataqueMultiplo")) return invalido("Seguir Sombra não vale se Arremessar foi executado com Ataque Múltiplo (LB p. 71); declare o Múltiplo só no ataque extra.");
   }
+  // v3.77.358 lote B — dependências do próprio efeito:
+  // Chute Duplo usa o Múltiplo p/ Giratório+comum (LB p. 70);
+  // Soco em Gancho é o último golpe do Múltiplo (LB p. 72);
+  // Voadora é Investida com Derrubar Agressivo (LB p. 72).
+  if(tem("chuteDuplo")&&!tem("ataqueMultiplo")) return invalido("Chute Duplo exige Ataque Múltiplo ativo (LB p. 70).");
+  if(tem("chuteDuplo")&&!tem("chuteGiratorio")) return invalido("Chute Duplo exige Chute Giratório ativo no 1º golpe (LB p. 70).");
+  if(tem("socoGancho")&&!tem("ataqueMultiplo")) return invalido("Soco em Gancho exige Ataque Múltiplo ativo (LB p. 72).");
+  if(tem("voadora")&&!tem("derrubarAgressivo")) return invalido("Voadora exige Derrubar Agressivo ativo (LB p. 72).");
   if(tem("ataqueMultiplo")) {
     let outras=ataque.filter(id=>!["ataqueMultiplo","seguirSombra"].includes(id));
     if(tem("chuteDuplo")) outras=outras.filter(id=>!["chuteDuplo","chuteGiratorio","ataqueGiratorio"].includes(id));
@@ -5554,7 +5842,13 @@ export function lerModos(fonte) {
     .map(([id, m]) => [id, m && typeof m === "object" ? { ...m } : m]);
   const classeDe = (id) => id === "combateDefensivo" ? "defesa" : modoManobraPorId(id)?.classe ?? null;
   const mantidos = [];
-  for (const [id] of [...entradas].reverse()) {
+  // Dependências primeiro (lote B): chave fora de ordem não
+  // derruba Progressivo/Chute Duplo/Voadora válidos.
+  const prioridade = ["ataqueMultiplo", "derrubarAgressivo", "chuteGiratorio", "arremessar"];
+  const ordenadas = [...entradas].sort((a, b) =>
+    (prioridade.indexOf(a[0]) === -1 ? 99 : prioridade.indexOf(a[0]))
+    - (prioridade.indexOf(b[0]) === -1 ? 99 : prioridade.indexOf(b[0])));
+  for (const [id] of ordenadas) {
     const classe = classeDe(id);
     if (!classe) continue;
     if (modosManobraValidos([...mantidos,id]).ok) mantidos.push(id);
@@ -5613,32 +5907,52 @@ export function modosDefesaConsumiveis(modos, { tipo="", habilidadeId="", catego
   // armado p/ a próxima defesa real, sem consumir sem aplicar).
   return Array.isArray(somente) ? ids.filter((id) => somente.includes(id)) : ids; // posturas (Zui Quan/Falange) duram turnos: nao consomem
 }
-/** P1 lote A — consequência dos modos de defesa consumidos, só
- * quando o número fecha pelo catálogo (MODOS): margem da defesa
- * (total defesa − total ataque) ≥ 4, falha crítica do atacante e
- * devolução do Apanhar Objetos com precisão/dano originais. A
- * execução (Desarmar livre, ataque oportuno, devolução) é escolha
- * do jogador — a nota anuncia o gatilho com o número, sem rolar
- * por ele. Crítico do Bloquear Arma/Contragolpe não fecha aqui:
- * o catálogo não diz de quem é o crítico (não consta). */
-export function notasModosDefesa(consumidos, { margem=null, erroCriticoAtaque=false, precisaoBloqueio=null, danoBaseOriginal=null } = {}) {
+/** Auditoria v358 lote B — consequência ESTRUTURADA dos modos de
+ * defesa consumidos (fonte única; notas derivam daqui e o executor
+ * em documents aplica de verdade): margem ≥ 4, crítico no
+ * Bloqueio, falha crítica do atacante e devolução do Apanhar
+ * Objetos com precisão/dano originais. Modo declarado antes da
+ * defesa é a escolha do jogador registrada. */
+export function consequenciasModosDefesa(consumidos, { margem=null, erroCriticoAtaque=false, precisaoBloqueio=null, danoBaseOriginal=null, criticoBloqueio=false, ataqueApanharObjeto=false } = {}) {
   const ids = Array.isArray(consumidos) ? consumidos : [];
-  const notas = [];
+  const cons = [];
   const margemOk = typeof margem === "number" && Number.isFinite(margem) && margem >= 4;
-  if (ids.includes("bloquearArma") && margemOk)
-    notas.push(`Bloquear Arma (LB p. 69): margem ${margem} ≥ 4 — Desarmar como ação livre liberado contra o atacante.`);
-  if (ids.includes("contragolpe") && (margemOk || erroCriticoAtaque === true))
-    notas.push(erroCriticoAtaque === true && !margemOk
-      ? "Contragolpe (LB p. 70): falha crítica do atacante — ataque oportuno automático liberado."
-      : `Contragolpe (LB p. 70): margem ${margem} ≥ 4 — ataque oportuno liberado contra o atacante.`);
-  if (ids.includes("apanharObjetos") && typeof margem === "number" && margem > 0
-    && typeof precisaoBloqueio === "number" && typeof danoBaseOriginal === "number")
-    notas.push(`Apanhar Objetos (GAS p. 31): projétil apanhado — devolve como ação livre com precisão ${precisaoBloqueio} e dano base original ${danoBaseOriginal}.`);
-  return notas;
+  // LB p. 69: crítico no Bloqueio desarma automaticamente;
+  // margem 4+ libera Desarmar como ação livre.
+  if (ids.includes("bloquearArma") && criticoBloqueio === true)
+    cons.push({ tipo: "desarmarAutomatico", margem,
+      nota: "Bloquear Arma (LB p. 69): acerto crítico no Bloqueio — o atacante é desarmado automaticamente." });
+  else if (ids.includes("bloquearArma") && margemOk)
+    cons.push({ tipo: "desarmarLivre", margem,
+      nota: `Bloquear Arma (LB p. 69): margem ${margem} ≥ 4 — Desarmar como ação livre contra o atacante.` });
+  // LB p. 70: crítico no bloqueio ou falha crítica do inimigo
+  // = ataque oportuno como Sucesso Automático; margem 4+ oportuno.
+  if (ids.includes("contragolpe") && (criticoBloqueio === true || erroCriticoAtaque === true))
+    cons.push({ tipo: "oportunoAutomatico", margem,
+      nota: `Contragolpe (LB p. 70): ${criticoBloqueio === true ? "acerto crítico no Bloqueio" : "falha crítica do atacante"} — ataque oportuno como sucesso automático.` });
+  else if (ids.includes("contragolpe") && margemOk)
+    cons.push({ tipo: "oportuno", margem,
+      nota: `Contragolpe (LB p. 70): margem ${margem} ≥ 4 — ataque oportuno contra o atacante.` });
+  // GAS p. 31: não responde a outro Apanhar Objeto; devolução
+  // é Lançar Projétil c/ precisão do Bloqueio e dano original.
+  if (ids.includes("apanharObjetos") && ataqueApanharObjeto !== true
+    && typeof margem === "number" && margem > 0
+    && typeof precisaoBloqueio === "number" && Number.isFinite(precisaoBloqueio)
+    && typeof danoBaseOriginal === "number" && Number.isFinite(danoBaseOriginal))
+    cons.push({ tipo: "devolver", margem, precisaoBloqueio, danoBaseOriginal,
+      nota: `Apanhar Objetos (GAS p. 31): projétil apanhado — devolve como ação livre (Lançar Projétil) com precisão ${precisaoBloqueio} e dano base original ${danoBaseOriginal}, sem alteração.` });
+  return cons;
 }
-export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = false, ehManobraEspecial = false, manobraEspecialId = null, investida = false, forca = 0 } = {}) {
+export function notasModosDefesa(consumidos, ctx = {}) {
+  return consequenciasModosDefesa(consumidos, ctx).map((c) => c.nota);
+}
+export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = false, ehManobraEspecial = false, manobraEspecialId = null, investida = false, forca = 0, bonusForca = 0, cc = 0, agilidade = 0, hachimonNivel = 0, categoriaAlvo = null, nivelDesarmeDistancia = 1, nivelFlechadaJoelho = 1 } = {}) {
   // v3.77.331 — executor não empilha conjunto inválido legado/forjado.
-  const mantidos=[]; for(const id of Object.keys(modos??{}).reverse())
+  // Dependências primeiro: ordem das chaves não pode derrubar
+  // Progressivo/Chute Duplo/Voadora válidos (lote B).
+  const ordemMantidos=["ataqueMultiplo","derrubarAgressivo","chuteGiratorio","arremessar",
+    ...Object.keys(modos??{}).reverse()];
+  const mantidos=[]; for(const id of [...new Set(ordemMantidos)])
     if(modoLigado(modos[id]) && modosManobraValidos([...mantidos,id]).ok) mantidos.push(id);
   const tem = (id) => modoLigado((modos ?? {})[id])
     && (!(id==="combateDefensivo"||modoManobraPorId(id)) || mantidos.includes(id));
@@ -5650,6 +5964,24 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
   let esquiva = false;
   let semDano = false;
   let ignorarDureza = 0;
+  // v3.77.358 lote B — consequência estruturada (não só nota):
+  // fluxo/direto executam Vigor, veto de Bloqueio, todos no
+  // alcance, rolagens do Progressivo e arremesso.
+  let semBloqueio = false;
+  let todosAlcance = false;
+  let difVigorAtordoante = null;
+  let difVigorDerrubar = null;
+  let rolagensProgressivo = 0;
+  let arremessarDistancia = 0;
+  let arremessarColisao = 0;
+  let ajusteGrauManobra = 0;
+  let criticoLento = false;
+  let fintarIncluso = false;
+  let seguirSombra = false;
+  const extras = () => ({ semBloqueio, todosAlcance, difVigorAtordoante,
+    difVigorDerrubar, rolagensProgressivo, arremessarDistancia,
+    arremessarColisao, ajusteGrauManobra, criticoLento, fintarIncluso,
+    seguirSombra });
   // Onda 80: modo corporal não consome nem bonifica CD — em CD só
   // Desarme à Distância/Flechada no Joelho (GAS p. 32-34); em CC
   // esses dois não entram.
@@ -5658,11 +5990,18 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
       if (!tem(id)) continue;
       if (manobraEspecialId !== (id==="desarmeDistancia" ? "desarmar" : "derrubar")) continue;
       consumidos.push(id);
-      notas.push(id==="desarmeDistancia" ? "Desarme à Distância (GAS p. 32): Desarmar à distância sem penalidade e sem dano; Nv2 causa dano normal −1 grau." : "Flechada no Joelho (GAS p. 33–34): Derrubar à distância sem penalidade e sem dano; Nv2 dano −1 grau e crítico deixa lento.");
+      // GAS p. 32-34: Nv2 é compra (CD17/Int7 habilita comprar),
+      // não automático por atributo — nível vem da aptidão.
+      const nivel2 = (id==="desarmeDistancia" ? nivelDesarmeDistancia : nivelFlechadaJoelho) >= 2;
+      if (nivel2) ajusteGrauManobra = -1; else semDano = true;
+      if (id==="flechadaJoelho" && nivel2) criticoLento = true;
+      notas.push(id==="desarmeDistancia"
+        ? `Desarme à Distância (GAS p. 32): Desarmar à distância sem penalidade${nivel2 ? ", dano normal −1 grau (mín. 1); crítico arremessa a arma ½ Destreza para longe" : " e sem dano"}.`
+        : `Flechada no Joelho (GAS p. 33–34): Derrubar à distância sem penalidade${nivel2 ? ", dano −1 grau (mín. 1) e crítico deixa lento até o fim do próximo turno" : " e sem dano"}; alvo fica Caído.`);
     }
-    return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva, semDano, ignorarDureza };
+    return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva, semDano, ignorarDureza, ...extras() };
   }
-  if (habilidadeId !== "cc") return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva, semDano, ignorarDureza };
+  if (habilidadeId !== "cc") return { penalidade, bonusDano, bonusPrecisao, consumidos, notas, esquiva, semDano, ignorarDureza, ...extras() };
   // v2.24.0 — Hachimon Tonkou (LB p. 204, "Restrição de Bônus"):
   // com os portões abertos, todos os outros bônus de dano ou de
   // Força são anulados (valem só os bônus de Força por tamanho, o
@@ -5712,32 +6051,190 @@ export function efeitosModosAptidaoAtaque(modos, { habilidadeId, desarmado = fal
     if (m.id==="socoGancho" && !multiplo) continue;
     if (m.id==="ataqueProgressivo" && !multiplo) continue;
     if (m.id==="chuteGiratorio" && !desarmado) continue;
+    if (m.id==="golpeCarate" && !desarmado) continue; // LB p. 71: ataque desarmado
     if (m.id==="voadora" && !(investida && desarmado)) continue;
     if (m.id==="ataqueAtordoante" && ehManobraEspecial) continue;
-    if (m.id==="derrubarAgressivo" && manobraEspecialId!=="derrubar") continue;
-    if (["arremessar","seguirSombra"].includes(m.id)) continue; // contexto proprio: nao queima no Golpear
+    if (m.id==="derrubarAgressivo" && manobraEspecialId!=="derrubar" && !tem("voadora")) continue;
+    // Arremessar consome no Derrubar (GAS p. 31-32); Seguir
+    // Sombra consome no ataque extra, nunca na manobra que
+    // arremessou (LB p. 71) — antes nenhum dos dois consumia.
+    if (m.id==="arremessar" && manobraEspecialId!=="derrubar") continue;
+    if (m.id==="seguirSombra" && ehManobraEspecial) continue;
     if (["chuteInverso","socoAgarrado"].includes(m.id) && !desarmado) continue;
     consumidos.push(m.id);
     if (m.id==="rasteira"||m.id==="socoGancho") bonusPrecisao+=1;
     if (!hachimonAtivo && (m.id==="chuteGiratorio"||m.id==="voadora")) bonusDano+=2;
     if (!hachimonAtivo && m.id==="socoGancho") bonusDano+=1;
     if (m.id==="voadora") penalidade+=-1;
-    if (m.id==="ataqueAtordoante") { semDano=true; notas.push(`Ataque Atordoante (LB p. 68): ataque corporal sem dano; se acertar, o alvo testa Vigor Dif ${7+(Number.isFinite(forca)?Math.trunc(forca):0)} ou fica atordoado até o fim do próximo turno.`); continue; }
-    if (m.id==="ataqueGiratorio") { notas.push("Ataque Giratório (LB p. 68): um teste atinge todos no alcance corpo-a-corpo; cada alvo defende separadamente."); continue; }
-    if (m.id==="ataqueProgressivo") { notas.push("Ataque Progressivo (LB p. 69): se o último golpe do Ataque Múltiplo acertar, faça +2 rolagens contra a última defesa; cada acerto soma +1 de dano ao último golpe."); continue; }
-    if (m.id==="golpeCarate") { ignorarDureza = Math.max(ignorarDureza, 2); notas.push("Golpe Caratê (LB p. 71): ignora até 2 de dureza de corpo (até 10 contra objeto)."); continue; }
-    if (m.id==="derrubarAgressivo") { notas.push("Derrubar Agressivo (LB p. 70): Derrubar causando dano; alvo testa Vigor Dif 2+CC do atacante para ficar de pé."); continue; }
-    if (m.id==="voadora") { notas.push("Voadora (LB p. 72): −1 precisão, +2 dano, +3 na Dif para o alvo não cair."); continue; }
-    if (m.id==="chuteDuplo") { notas.push("Chute Duplo (LB p. 70): se o primeiro chute acertar, o segundo recebe +1 de precisão."); continue; }
+    if (m.id==="ataqueAtordoante") { semDano=true;
+      // LB p. 68: Dif 7+Força; bônus de Força entra até +2.
+      difVigorAtordoante = 7 + Math.max(0, Math.trunc(finitoOu(forca)))
+        + Math.min(2, Math.max(0, Math.trunc(finitoOu(bonusForca))));
+      notas.push(`Ataque Atordoante (LB p. 68): ataque corporal sem dano; se acertar, o alvo testa Vigor Dif ${difVigorAtordoante} ou fica atordoado até o fim do próximo turno.`); continue; }
+    if (m.id==="ataqueGiratorio") { todosAlcance=true; notas.push("Ataque Giratório (LB p. 68): um teste atinge todos no alcance corpo-a-corpo (marque os alvos); cada alvo defende separadamente; pode usar armas pesadas."); continue; }
+    if (m.id==="chuteGiratorio") { todosAlcance=true; notas.push("Chute Giratório (LB p. 70): Giratório desarmado, +2 de bônus de dano; atinge todos no alcance corpo-a-corpo, cada alvo defende separadamente."); continue; }
+    if (m.id==="ataqueProgressivo") {
+      // LB p. 69: +2 rolagens; Agi 16 ou Hachimon 7 = +3.
+      rolagensProgressivo = (finitoOu(agilidade) >= 16 || finitoOu(hachimonNivel) >= 7) ? 3 : 2;
+      notas.push(`Ataque Progressivo (LB p. 69): se o último golpe do Ataque Múltiplo acertar, +${rolagensProgressivo} rolagens contra a última defesa; cada acerto soma +1 de dano ao último golpe.`); continue; }
+    if (m.id==="golpeCarate") { ignorarDureza = Math.max(ignorarDureza, 2); notas.push("Golpe Caratê (LB p. 71): ataque desarmado ignora até 2 de dureza de corpo (até 10 contra objeto)."); continue; }
+    if (m.id==="derrubarAgressivo") {
+      if (manobraEspecialId==="derrubar" || tem("voadora"))
+        difVigorDerrubar = 2 + Math.trunc(finitoOu(cc)) + (tem("voadora") ? 3 : 0);
+      notas.push(`Derrubar Agressivo (LB p. 70): Derrubar causando dano; alvo testa Vigor Dif ${difVigorDerrubar ?? "2+CC"} para ficar de pé.`); continue; }
+    if (m.id==="voadora") { difVigorDerrubar = 2 + Math.trunc(finitoOu(cc)) + 3;
+      notas.push(`Voadora (LB p. 72): Investida desarmada com Derrubar Agressivo — −1 precisão, +2 dano, Vigor Dif ${difVigorDerrubar} para não cair; bônus da Investida não se aplicam, penalidades sim.`); continue; }
+    if (m.id==="chuteDuplo") { notas.push("Chute Duplo (LB p. 70): Chute Giratório no 1º golpe + chute comum; se o 1º acertar, o 2º recebe +1 de precisão."); continue; }
+    if (m.id==="chuteInverso") { semBloqueio=true; fintarIncluso=true;
+      notas.push("Chute Inverso (LB p. 70): ação padrão Fintar + ataque desarmado; o alvo não pode se defender com Bloqueio."); continue; }
+    if (m.id==="socoAgarrado") {
+      // LB p. 72: só contra alvo desarmado ou com arma leve.
+      const catAlvo = typeof categoriaAlvo === "string" ? categoriaAlvo.trim().toLowerCase() : "";
+      semBloqueio = !catAlvo || catAlvo === "desarmado" || catAlvo === "leve";
+      notas.push(semBloqueio
+        ? "Soco Agarrado (LB p. 72): ataque desarmado sem defesa por Bloqueio (alvo desarmado ou com arma leve)."
+        : "Soco Agarrado (LB p. 72): alvo com arma que não é leve — a aptidão não se aplica e o Bloqueio continua válido."); continue; }
+    if (m.id==="seguirSombra") { seguirSombra=true; notas.push("Seguir Sombra (LB p. 71): ataque extra após Arremessar bem-sucedido (exige acelerado; parcial p/ alcançar + padrão extra, sem contar no limite de deslocamento); extra só admite Múltiplo/Progressivo; alvo no ar sem Evadir/deslocamento e desprevenido em Esquiva/Antecipar; acerto arremessa p/ baixo, Caído e dano de queda sem redução por Acrobacia."); continue; }
     if (m.id==="rasteira") { notas.push("Rasteira (LB p. 71): +1 de precisão no Derrubar."); continue; }
     if (m.id==="socoGancho") { notas.push("Soco em Gancho (LB p. 72): último golpe do Ataque Múltiplo +1 precisão e +1 dano."); continue; }
-    if (m.id==="arremessar") { notas.push(`Arremessar (GAS p. 31–32): arremessa até ${Math.min(10, Math.max(0, Math.trunc(Number(forca)||0)))} m; colisão causa dano fixo igual à Força (máx. 10).`); continue; }
+    if (m.id==="arremessar") { arremessarDistancia = Math.min(10, Math.max(0, Math.trunc(finitoOu(forca))));
+      arremessarColisao = arremessarDistancia;
+      notas.push(`Arremessar (GAS p. 31–32): arremessa até ${arremessarDistancia} m p/ trás ou p/ cima (cai no fim do turno); colisão lateral dano fixo ${arremessarColisao}; outro alvo atingido defende contra o total original e, se falhar, ambos sofrem a colisão dividida por 2.`); continue; }
     notas.push(`Modo de manobra ${m.id} declarado — efeito do livro aplicado/notado no fluxo.`);
   }
   // LB p. 251: penalidades de fontes diferentes somam até −3.
   const penalidadeCap = Math.max(-3, penalidade);
   if (penalidadeCap !== penalidade) notas.push(`Penalidades limitadas a −3 no mesmo teste (LB p. 251): ${penalidade} → ${penalidadeCap}.`);
-  return { penalidade: penalidadeCap, bonusDano, bonusPrecisao, consumidos, notas, esquiva, semDano, ignorarDureza };
+  return { penalidade: penalidadeCap, bonusDano, bonusPrecisao, consumidos, notas, esquiva, semDano, ignorarDureza, ...extras() };
+}
+
+/** v3.77.358 lote B — Zui Quan (GAS p. 32–33): 1d8 no início
+ * do turno (Nv1); Nv2 sem confusão e duração contínua. */
+export function planoZuiQuanTurno(dado, nivel = 1) {
+  if (Math.trunc(finitoOu(nivel)) >= 2) return { acao: "normal", nota: "Estilo Zui Quan Nv 2 (GAS p. 33): sem confusão, duração contínua; espera de 2 rodadas p/ reentrar ao encerrar." };
+  const d = Math.trunc(finitoOu(dado));
+  if (d >= 1 && d <= 2) return { acao: "nada", nota: `Estilo Zui Quan (GAS p. 32–33): 1d8=${d} — não faz nada neste turno (gaguejando coisas sem sentido).` };
+  if (d >= 3 && d <= 4) return { acao: "alvoProximo", nota: `Estilo Zui Quan (GAS p. 32–33): 1d8=${d} — ataca o alvo mais próximo neste turno.` };
+  return { acao: "normal", nota: `Estilo Zui Quan (GAS p. 32–33): 1d8=${d || "?"} — age normalmente neste turno.` };
+}
+/** GAS p. 33: quem ataca o Zui Quan tem 25% de chance de
+ * falha, que sensores não negam — 1d8 ≤ 2. */
+export function falhaAtacanteZuiQuan(dado) {
+  const d = Math.trunc(finitoOu(dado));
+  return d >= 1 && d <= 2;
+}
+/** v3.77.358 lote B — Falange (GAS p. 34–35): entrar a 1 m gera
+ * oportuno só com arma longa, sem impedir aproximação; Passo
+ * Seguro evita; Cambalhota testa Acrobacia Dif 2+CC do defensor. */
+export function planoFalangeOportuno({ passoSeguro = false, cambalhotaTotal = null, cc = 0 } = {}) {
+  const difCambalhota = 2 + Math.trunc(finitoOu(cc));
+  if (passoSeguro === true) return { gera: false, difCambalhota, nota: "Instância de Falange (GAS p. 34–35): Passo Seguro evita o ataque oportuno." };
+  if (typeof cambalhotaTotal === "number" && Number.isFinite(cambalhotaTotal))
+    return cambalhotaTotal >= difCambalhota
+      ? { gera: false, difCambalhota, nota: `Instância de Falange (GAS p. 34–35): Cambalhota ${cambalhotaTotal} ≥ Dif ${difCambalhota} — sem ataque oportuno.` }
+      : { gera: true, difCambalhota, nota: `Instância de Falange (GAS p. 34–35): Cambalhota ${cambalhotaTotal} < Dif ${difCambalhota} — ataque oportuno com a arma longa, sem impedir a aproximação.` };
+  return { gera: true, difCambalhota, nota: "Instância de Falange (GAS p. 34–35): inimigo entrando a 1 m gera ataque oportuno só com a arma longa, sem impedir a aproximação e sem aumentar o máximo de oportunos." };
+}
+/** v3.77.358 lote B — Anular Técnica (LB p. 266–267): LM
+ * resistido contra o teste da técnica inimiga. */
+export function resultadoAnularTecnica(totalLM, totalInimigo) {
+  const lm = finitoOu(totalLM, NaN), ini = finitoOu(totalInimigo, NaN);
+  if (!Number.isFinite(lm) || !Number.isFinite(ini)) return { vencedor: null, nota: "Anular Técnica (LB p. 266–267): compare o total do LM com o teste de ataque da técnica inimiga." };
+  if (lm > ini) return { vencedor: "defesa", nota: `Anular Técnica (LB p. 266–267): LM ${lm} vence ${ini} — técnica anulada pelo revide.` };
+  if (lm < ini) return { vencedor: "ataque", nota: `Anular Técnica (LB p. 266–267): LM ${lm} perde p/ ${ini} — a técnica inimiga não foi anulada.` };
+  return { vencedor: "refazer", nota: `Anular Técnica (LB p. 266–267): empate ${lm} × ${ini} — refaça os testes (LB p. 249).` };
+}
+
+/** v3.77.358 lote B2 — geometria em metros (1 quadrado = 1 m,
+ * GAS p. 98): distância entre bordas de retângulos {x,y,largura,
+ * altura} (canto superior esquerdo). Adjacente = 0. Entrada
+ * forjada (string/bool/NaN) devolve null — não cunha alcance. */
+export function distanciaBordasM(a, b) {
+  const ret = (r) => {
+    if (!r || typeof r !== "object") return null;
+    const num = (v) => typeof v === "number" && Number.isFinite(v) ? v : null;
+    const x = num(r.x), y = num(r.y);
+    const largura = num(r.largura) > 0 ? num(r.largura) : 1;
+    const altura = num(r.altura) > 0 ? num(r.altura) : 1;
+    return x === null || y === null ? null : { x, y, largura, altura };
+  };
+  const ra = ret(a), rb = ret(b);
+  if (!ra || !rb) return null;
+  const dx = Math.max(0, Math.max(ra.x - (rb.x + rb.largura), rb.x - (ra.x + ra.largura)));
+  const dy = Math.max(0, Math.max(ra.y - (rb.y + rb.altura), rb.y - (ra.y + ra.altura)));
+  return Math.hypot(dx, dy);
+}
+/** Ataque/Chute Giratório (LB p. 68, 70): TODAS as criaturas
+ * dentro do alcance corpo-a-corpo (bordas ≤ alcance, mesma
+ * convenção do flanqueamento) — medido dos tokens, marcação T
+ * é só fallback sem cena. Devolve ids na ordem dos candidatos. */
+export function alvosNoAlcanceCC(origem, candidatos, alcanceM) {
+  const alcance = typeof alcanceM === "number" && Number.isFinite(alcanceM)
+    ? Math.min(20, Math.max(0, alcanceM)) : null;
+  if (alcance === null || !Array.isArray(candidatos)) return [];
+  const ids = [];
+  for (const c of candidatos) {
+    if (!c || typeof c !== "object" || c.id == null || c.id === origem?.id) continue;
+    const d = distanciaBordasM(origem, c);
+    if (d !== null && d <= alcance && !ids.includes(c.id)) ids.push(c.id);
+  }
+  return ids;
+}
+/** Arremessar (GAS p. 31–32): direção declarada/derivada fecha a
+ * consequência. P/ cima: cai no fim do turno (altura = distância
+ * arremessada), sem colisão lateral. Lateral em obstáculo: dano
+ * fixo = Força (máx. 10). Em outro alvo: ele defende contra o
+ * total do ataque original; falhando, AMBOS sofrem a colisão
+ * dividida por 2 (p/ cima, LB p. 26). Movimento do token é do
+ * jogador — aqui só a conta estruturada. */
+export function planoArremessarDirecao({ direcao = "tras", distanciaM = 0,
+  colisao = 0, obstaculo = false, outroAlvo = false, totalAtaque = null } = {}) {
+  const dir = ["cima", "tras", "lateral"].includes(direcao) ? direcao : "tras";
+  const dist = Math.min(10, Math.max(0, Math.trunc(finitoOu(distanciaM))));
+  const col = Math.min(10, Math.max(0, Math.trunc(finitoOu(colisao))));
+  const total = typeof totalAtaque === "number" && Number.isFinite(totalAtaque)
+    ? Math.trunc(totalAtaque) : null;
+  if (dir === "cima") return { direcao: dir, distanciaM: dist, alturaM: dist,
+    caiFimTurno: true, danoColisao: 0, danoCadaColisao: 0,
+    difDefesaOutroAlvo: null,
+    nota: `Arremessado p/ cima até ${dist} m: cai no fim do turno (GAS p. 31–32).` };
+  if (outroAlvo === true) return { direcao: dir, distanciaM: dist, alturaM: 0,
+    caiFimTurno: false, danoColisao: col, danoCadaColisao: Math.ceil(col / 2),
+    difDefesaOutroAlvo: total,
+    nota: `Arremessado contra outro alvo: ele defende contra o total original${total === null ? "" : ` (Dif ${total})`}; se falhar, ambos sofrem ${Math.ceil(col / 2)} de dano fixo de colisão (${col} ÷ 2, p/ cima — GAS p. 31–32; LB p. 26).` };
+  if (obstaculo === true) return { direcao: dir, distanciaM: dist, alturaM: 0,
+    caiFimTurno: false, danoColisao: col, danoCadaColisao: 0,
+    difDefesaOutroAlvo: null,
+    nota: `Arremessado lateralmente contra obstáculo: dano fixo ${col} de colisão (Força, máx. 10 — GAS p. 31–32).` };
+  return { direcao: dir, distanciaM: dist, alturaM: 0, caiFimTurno: false,
+    danoColisao: 0, danoCadaColisao: 0, difDefesaOutroAlvo: null,
+    nota: `Arremessado até ${dist} m p/ trás (GAS p. 31–32); mova o token — colisão lateral causaria dano fixo ${col}.` };
+}
+/** Seguir Sombra (LB p. 71): exige acelerado; acerto no ar
+ * arremessa p/ baixo — Caído + dano de queda (1 fixo/m, teto
+ * 2×Vigor, LB p. 275) SEM redução por Acrobacia. Altura é a do
+ * arremesso p/ cima que abriu o Seguir. */
+export function planoQuedaSeguirSombra({ acelerado = false, alturaM = 0, vigor = 0 } = {}) {
+  const altura = Math.min(99, Math.max(0, Math.trunc(finitoOu(alturaM))));
+  const teto = 2 * Math.min(99, Math.max(0, Math.trunc(finitoOu(vigor))));
+  if (acelerado !== true) return { ok: false, danoQuedaFixo: 0,
+    semAcrobacia: true, alturaM: altura,
+    motivo: "Seguir Sombra exige estar acelerado (LB p. 71)." };
+  return { ok: true, danoQuedaFixo: Math.min(teto, altura),
+    semAcrobacia: true, alturaM: altura,
+    nota: `Seguir Sombra (LB p. 71): alvo arremessado p/ baixo de ${altura} m — Caído e ${Math.min(teto, altura)} de dano fixo de queda (1/m, teto 2×Vigor, sem redução por Acrobacia; LB p. 275). Você pousa ao chão no fim do turno.` };
+}
+/** Instância de Falange (GAS p. 34–35): gatilho é ADENTRAR a
+ * área de 1 m ao redor (bordas) — já estar dentro não gera de
+ * novo; Passo Seguro evita. Cambalhota decide em
+ * planoFalangeOportuno (Dif 2+CC). */
+export function gatilhoFalangeMovimento({ distanciaAntesM = null,
+  distanciaDepoisM = null, passoSeguro = false } = {}) {
+  if (passoSeguro === true) return false;
+  const antes = typeof distanciaAntesM === "number" && Number.isFinite(distanciaAntesM) ? distanciaAntesM : null;
+  const depois = typeof distanciaDepoisM === "number" && Number.isFinite(distanciaDepoisM) ? distanciaDepoisM : null;
+  if (antes === null || depois === null) return false;
+  return antes > 1 && depois <= 1;
 }
 
 /**
@@ -10379,7 +10876,7 @@ export const ATIVACOES_RESTRITAS = [
   { id: "chakraExpandido", nome: "Chakra Expandido", fonte: "LB p. 193 (Uzumaki); planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Chakra Expandido", efeito: "Chakra total +50% (LB p. 193). Aplicado no cálculo do máximo de chakra da ficha (v2.9.0)." },
   { id: "cloneReserva", nome: "Clone Reserva (Zetsu)", fonte: "H2 p. 132–135; planilha, aba CONFIGURAÇÕES", em: "hijutsu", sinal: "Zetsu Seitai", efeito: "Anatomia Zetsu Nv 1–3, Clone Zetsu e Clone Reserva (H2 p. 132–134): o Clone Reserva exige Vigor 12 e paga 3 de Vitalidade + 5 de chakra permanentemente. Elementos Irrestritos (H2 p. 134)." },
   { id: "controlePerfeito1", nome: "Controle Perfeito Nível 1", fonte: "LB p. 250; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Controle Perfeito Nível 1", efeito: "Pré-requisito: Inteligência 8. Pode usar Inteligência no lugar de Espírito nos parâmetros dos poderes (dano, tamanho, alcance, dificuldade e qualquer outro parâmetro, inclusive custo de chakra — todos os parâmetros trocam) (LB p. 250)." },
-  { id: "controlePerfeito2", nome: "Controle Perfeito Nível 2", fonte: "LB p. 250; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Controle Perfeito Nível 2", efeito: "Nv 2 NÃO EXISTE: o Nv 2 da p. 250 é do Deus do Trovão, não do Controle Perfeito (LB p. 250; confirmado v2.9.0). Não há o que ativar." },
+  { id: "controlePerfeito2", nome: "Controle Perfeito Nível 2", fonte: "LB p. 244; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Controle Perfeito Nível 2", efeito: "Nv 2 (Inteligência 12, comprar de novo): bônus na quantidade total de pontos de chakra igual à Inteligência (LB p. 244)." },
   { id: "corpulencia", nome: "Corpulência (Akimichi)", fonte: "LB p. 150–151; planilha, aba CONFIGURAÇÕES", em: "cla", sinal: "Akimichi", efeito: "+3× Vigor de Vitalidade extra; +2 de precisão em todos os testes de Vigor; pode queimar calorias: 2 de Vitalidade por 1 de chakra durante uma técnica. Em contrapartida, não recebe os benefícios de Acelerado (LB p. 150–151). A Vitalidade extra é aplicada no cálculo do máximo (v2.9.0)." },
   { id: "furtividadePerceptiva", nome: "Furtividade Perceptiva", fonte: "Planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Furtividade Perceptiva", efeito: "NÃO CONSTA em nenhum dos 4 livros — só na planilha (v2.9.0). Não há efeito a aplicar." },
   { id: "instintoBatalha", nome: "Instinto de Batalha", fonte: "LB p. 250; planilha, aba CONFIGURAÇÕES", em: "talento", sinal: "Instinto de Batalha", efeito: "+1 no valor base de uma Habilidade de Combate escolhida (não se alguma base for 5). Nv 2: a penalidade máxima de precisão é −2 (LB p. 250). O jogador escolhe a habilidade e aplica à mão." },

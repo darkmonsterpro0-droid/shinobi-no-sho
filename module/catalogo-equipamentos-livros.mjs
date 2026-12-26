@@ -450,7 +450,7 @@ export const ARMAS_ESPECIAIS_H2 = [
   "penalidade": 0,
   "critico": "14-15-16",
   "fonte": "H2 p. 43-44",
-  "descricao": "Arma especial leve de Jashin; dano +1; crítico 14-15-16; 1 item/1 comp.; tipo Perfuração; dureza 20. Pré-requisito: Força 4; proficiência por Usar Armas de Jashin (H2 p. 43-44). Preço: 50 a 100 Ryos no mercado do submundo, a critério do Mestre (campo traz 0 — não inventar). Sucção de Sangue (requer Força 8): acerto de grau de dano 3 causa 1 nível de sangramento, só sem Ambidestria. Pode ser usada em conjunto com a Foice de Jashin com Ambidestria.",
+  "descricao": "Arma especial leve de Jashin; dano +1; crítico 14-15-16; 1 item/1 comp.; tipo Perfuração; dureza 20. Pré-requisito: Força 4; proficiência por Usar Armas de Jashin (H2 p. 43-44). Preço: 50 a 100 Ryos no mercado do submundo, a critério do Mestre (campo traz 0 — não inventar). Sucção de Sangue (requer Força 8): acerto crítico causa +1 nível de sangramento, só sem Ambidestria (decisão Ricardo; livro diz grau 3). Pode ser usada em conjunto com a Foice de Jashin com Ambidestria.",
   "todo": ""
  },
  {
