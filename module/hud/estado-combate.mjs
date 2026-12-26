@@ -47,7 +47,7 @@ export function estadoCombatePadrao() {
 // bloat persistido a cada gravação do estado (aberto da onda 86).
 const SUB_ETAPAS = new Set(["veneno-resistencia", "jinchuuriki-dano",
   "zui-espera-decremento", "tendo-decremento", "jinchuuriki-fechar",
-  "ninpou-novo-dano", "sangrando-dano", "morrendo-dano",
+  "ninpou-novo-dano", "magen-transicao", "sangrando-dano", "morrendo-dano",
   "sufocamento-teste", "sufocamento-dano", "eremita-intencao",
   "eremita-ativado", "hachimon-plano", "hachimon-decremento",
   "hachimon-gasto", "hachimon-fechar", "hachimon-fechado-em"]);
@@ -70,6 +70,7 @@ const SUB_BOOLEANAS = new Set(["zui-espera-decremento",
 const SUB_CAMPOS_NUMERICOS = {
   "sangrando-dano": ["valor"], "morrendo-dano": ["valor"],
   "jinchuuriki-dano": ["valor"], "ninpou-novo-dano": ["valor"],
+  "magen-transicao": ["valor"],
   "sufocamento-dano": ["valor"], "hachimon-gasto": ["valor"],
   "sufocamento-teste": ["dano"],
   // Só `restantes` decide fechar × cobrar; plano parcial antigo
@@ -173,9 +174,9 @@ function normalizarEstadoCombateInterno(bruto) {
     feitas: Array.isArray(etapas.feitas)
       ? [...new Set(etapas.feitas.filter((v) =>
           ["Sangrando", "Morrendo", "Sufocamento", "Veneno",
-            "Bônus Senjutsu", "Modo Eremita", "Hachimon", "Posturas",
-            "Descanso Tendo", "Jinchuuriki", "Senninka",
-            "Ninpou Novo"].includes(v)))] : [],
+            "Bônus Senjutsu", "Modo Eremita", "Hachimon", "Expirações LB",
+            "Posturas", "Descanso Tendo", "Jinchuuriki", "Senninka",
+            "Ninpou Novo", "Magen"].includes(v)))] : [],
     concentracao: etapas.concentracao === true,
     sub: normalizarSubEtapas(etapas.sub)
   } : null;

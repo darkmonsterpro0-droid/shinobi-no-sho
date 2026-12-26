@@ -24,7 +24,7 @@
  */
 
 import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, resumoCompartimentos, deslocamentoComExcedente, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo, resumoCargaKg, nivelControleCaloria, bonusForcaControleCaloria, totaisBonusSenninka, planoGastoVisao, consumoTesouroChakra } from "../config.mjs";
-import { planoChakraExpandidoJiongu, bonusChakraControlePerfeito } from "../automacao.mjs";
+import { planoChakraExpandidoJiongu, bonusChakraControlePerfeito, planoBijuuSolta } from "../automacao.mjs";
 
 import { TAMANHOS_ATOR, TAMANHOS_MARIONETE, SLOTS_DISPOSITIVO, sanearEnum,
   numeroDecimalLegado,
@@ -1150,6 +1150,12 @@ export class ShinobiData extends BaseActorData {
     const deslocamento = deslocamentoCondicao.valor;
     this.derivados = {
       bijuuSolta,
+      // Onda 2: planoBijuuSolta consumido — NC/tamanho/forma/
+      // recursos infinitos/pericia integral (H1 p.23); atributos
+      // por Bijuu nao constam (mestre distribui).
+      bijuuSoltaInfo: bijuuSolta
+        ? planoBijuuSolta(this.parent?.flags?.["shinobi-no-sho"]?.bijuuId)
+        : null,
       senninka: { nivel: nivelSenninka, ...senninka },
       pontosVisao: { atual: inteiro(this.recursosEspeciais?.visao?.value, 0, 10),
         max: this.recursosEspeciais?.visao?.max ?? 0,

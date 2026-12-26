@@ -1192,7 +1192,7 @@ export const APTIDOES_COMPLETAS = congelar([
   "livro": "GAS",
   "pack": "aptidoes-combate",
   "img": "modules/shinobi-no-sho-compendium/assets/icones/hijutsus-hijutsus-vol-2/mateki.png",
-  "superficie": "passiva",
+  "superficie": "controle",
   "categoriaAcao": null,
   "acao": null,
   "descricao": "Usa música com instrumento para propagar ilusões: alcance vira emanação esférica centrada na personagem, raio 5m + 1m por nível de Arte; todos na área exceto a personagem fazem o teste de resistência da técnica, sem poder poupar pessoas dentro da área. Dificuldade calculada com Arte e −1 (ex.: Magen passa a 8 + nível do poder + 1/2 Arte), sem redução por múltiplos alvos. Exige as duas mãos no instrumento, sem selos, como técnica normal (não com uma mão; concentração se adjacente a inimigo). Surdos não são afetados. Encerrar a ilusão liberta todos; Kai em si mesmo liberta só aquela pessoa. Demais regras se mantêm, inclusive Ilusão Profunda. Nunca com Técnica Acelerada nem meta-aptidões. Aplica-se a Encantar, Fascinar, Miragem, Magen, Flauta Demoníaca e técnicas que digam ser aplicável; não afeta Hipnose Sharingan nem genjutsus de doujutsu.",
@@ -1240,8 +1240,8 @@ export const APTIDOES_COMPLETAS = congelar([
   "livro": "GAS",
   "pack": "aptidoes-combate",
   "img": "modules/shinobi-no-sho-compendium/assets/icones/jutsus-basicos/henge-no-jutsu.png",
-  "superficie": "passiva",
-  "categoriaAcao": null,
+  "superficie": "acao",
+  "categoriaAcao": "parcial",
   "acao": "Parcial (em vez de movimento)",
   "descricao": "Henge no Jutsu com ação parcial em vez de movimento e duração contínua em vez de sustentada (base LB: movimento, sustentada, 1 de chakra, pessoal). Dificuldade para perceber (Prontidão ou Procurar) passa a 9 + nível de Disfarce; Perito: Disfarce e/ou Perícia Inata: Disfarce adicionam +1 à Dif (não +2 com ambas). Voz melhorada, cheiro mascarado; Henge só cancela se o usuário receber dano maior que 2× nível de Disfarce.",
   "resumo": "Henge no Jutsu com ação parcial em vez de movimento e duração contínua em vez de sustentada (base LB: movimento, sustentada, 1 de chakra, pessoal).",
@@ -2374,7 +2374,7 @@ export const APTIDOES_COMPLETAS = congelar([
   ],
   "contextoMesa": true,
   "nota": "Aparência perfeita e quebra de concentração do Sensor Maximizado são cena/mesa. O item é a compra do nível; Surto e Sensor Maximizado são controles do Modo Eremita único, sem modo duplicado (ver senjutsu-decisao.md).",
-  "todo": "Se o Surto pode ser usado já estando no Modo Eremita só para recarregar os pontos: o texto diz 'entrar imediatamente no Modo Sábio e recebendo pontos', sem fechar o caso de já estar no modo — não consta. Arredondamentos e demais TODOs do Nível 1 valem também aqui."
+  "todo": "Surto já estando no Modo Eremita: decisão Ricardo 2026-12-26 — só serve para entrar; já no modo recusa sem consumir o 1×/dia. Arredondamentos e demais TODOs do Nível 1 valem também aqui."
 },
 {
   "id": "elementoNaturalFuuton",

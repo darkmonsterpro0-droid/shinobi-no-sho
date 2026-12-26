@@ -300,6 +300,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       manobraEspecial: CombatHud.#onManobraEspecial,
       soltarAgarre: CombatHud.#onSoltarAgarre,
       imobilizarAgarre: CombatHud.#onImobilizarAgarre,
+      estrangularAgarre: CombatHud.#onEstrangularAgarre,
       seSoltar: CombatHud.#onSeSoltar,
       seSoltarModo: CombatHud.#onSeSoltarModo,
       seSoltarVoltar: CombatHud.#onSeSoltarVoltar,
@@ -360,6 +361,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       bonusSenjutsu: CombatHud.#onBonusSenjutsu,
       bonusSenninka: CombatHud.#onBonusSenninka,
       senjutsuNivel: CombatHud.#onSenjutsuNivel,
+      recargaSenjutsu: CombatHud.#onRecargaSenjutsu,
+      tecnicaAcelerada: CombatHud.#onTecnicaAcelerada,
+      reconhecerVenenoHud: CombatHud.#onReconhecerVenenoHud,
+      antidotoVenenoHud: CombatHud.#onAntidotoVenenoHud,
+      usarPlanoGuiaHud: CombatHud.#onUsarPlanoGuiaHud,
+      limparEstadoNinpouNovo: CombatHud.#onLimparEstadoNinpouNovo,
+      shurikenKageHud: CombatHud.#onShurikenKageHud,
       identificarDisparo: CombatHud.#onIdentificarDisparo,
       laminaChakra: CombatHud.#onLaminaChakra,
       corteChakra: CombatHud.#onCorteChakra,
@@ -4139,6 +4147,20 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.ataquesOportunosHud = bonus.ataquesOportunos ?? 1;
     context.temDiligente = querParte("aptidoes") && temApt("diligente");
     context.temMobilidade = querParte("aptidoes") && temApt("mobilidade");
+    // GAS onda 2 — superfícies antes órfãs (executor já existia).
+    context.temShurikenKage = querParte("aptidoes") && temApt("shurikenKageBunshin");
+    context.temTecnicaAcelerada = querParte("poderes") && temApt("tecnicaAcelerada");
+    context.aceleradaArmada = querParte("poderes")
+      && !!actor?._flagAptidao?.("tecnicaAceleradaArmada");
+    context.estadoNinpouNovoHud = querParte("aptidoes")
+      ? (actor?._flagAptidao?.("efeitoNinpouNovo") ?? null) : null;
+    context.planosGuiaHud = !querParte("aptidoes") ? [] : [
+      ...(temApt("usarArma") ? [{ id: "substituicaoUsarArma", nome: "Usar Arma: substituição gratuita" }] : []),
+      ...(temApt("roubar") ? [{ id: "roubarCompartimento", nome: "Roubar compartimento" }] : []),
+      ...(temApt("arremessar") ? [{ id: "colisaoArremessar", nome: "Arremessar: colisão" }] : []),
+      ...(temApt("desarmeDistancia") ? [{ id: "desarmeDistanciaCritico", nome: "Desarme à Distância: crítico" }] : []),
+      ...(temApt("flechadaJoelho") ? [{ id: "flechadaJoelhoCritico", nome: "Flechada no Joelho: crítico" }] : [])
+    ];
     }
     }
     if (querParte("armasFogo")) {
@@ -4229,7 +4251,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     context.agarre = {
       comoAgarrador: vinculos.filter((v) => v.papel === "agarrador")
         .map((v) => ({ id: v.id, parceiroNome: v.parceiro?.nome ?? "",
-          temImobilizacao: actor.temAptidao?.("imobilizacao") === true })),
+          temImobilizacao: actor.temAptidao?.("imobilizacao") === true,
+          temEstrangular: actor.temAptidao?.("estrangular") === true
+            || actor.aptidoesKugutsu?.().some(
+              ({ detalhe }) => detalhe.id === "estrangular") === true })),
       comoAgarrado: vinculos.filter((v) => v.papel === "agarrado")
         .map((v) => ({ id: v.id, parceiroNome: v.parceiro?.nome ?? "" })),
       soltarAliado: vinculoAliado && pertoAliado ? {
@@ -5330,6 +5355,46 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     await this.actor?.usarVeneno(target?.dataset?.venenoId ?? "");
     this.render({ parts: ["aptidoes", "recursos"] });
   }
+  static async #onRecargaSenjutsu(event, target) {
+    await this.actor?.usarRecargaSenjutsu(target?.dataset?.forma ?? "", {});
+    this.render({ parts: ["poderes", "recursos"] });
+  }
+  static async #onTecnicaAcelerada(event, target) {
+    await this.actor?.armarTecnicaAcelerada(
+      { danoZero: target?.dataset?.danoZero === "1" });
+    this.render({ parts: ["poderes"] });
+  }
+  static async #onReconhecerVenenoHud(event, target) {
+    await this.actor?.reconhecerVeneno(target?.dataset?.venenoId ?? "",
+      { parcial: event?.shiftKey === true });
+    this.render({ parts: ["aptidoes"] });
+  }
+  static async #onAntidotoVenenoHud(event, target) {
+    await this.actor?.usarAntidotoVeneno(target?.dataset?.venenoId ?? "");
+    this.render({ parts: ["aptidoes", "recursos"] });
+  }
+  static async #onUsarPlanoGuiaHud(event, target) {
+    await this.actor?.usarPlanoGuia(target?.dataset?.planoId ?? "", {});
+    this.render({ parts: ["aptidoes", "recursos"] });
+  }
+  static async #onLimparEstadoNinpouNovo(event, target) {
+    await this.actor?.limparEstadoNinpouNovo(
+      { movimento: event?.shiftKey === true });
+    this.render({ parts: ["aptidoes", "recursos"] });
+  }
+  static async #onShurikenKageHud(event, target) {
+    const actor = this.actor;
+    const item = (actor?.items ?? []).find((i) => i.type === "equipamento"
+      && ["shuriken", "kunai", "senbon"].includes(
+        i.system?.armaId ?? (i.system?.snsId ?? "").replace("sns.arma.", "")));
+    if (!item) {
+      ui.notifications?.warn("Shuriken Kage Bunshin: nenhum projétil (shuriken/kunai/senbon) na ficha (GAS p. 46).");
+      return;
+    }
+    await actor?.rollLancarProjetil(item,
+      { shurikenKageChakra: Number(target?.dataset?.chakra) || 1 });
+    this.render({ parts: ["aptidoes", "recursos", "equipamentos"] });
+  }
   static async #onUsarKongounyoiHud(event, target) {
     await this.actor?.usarKongounyoi(target?.dataset?.acaoId ?? "alongar");
     this.render({ parts: ["aptidoes", "recursos"] });
@@ -5399,11 +5464,25 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
      bônus de Senjutsu (GAS p. 18), Imobilização (GAS p. 34),
      identificar disparo (GAS p. 56) --- */
 
-  /** Descansar: noite de sono (≥ 8 h) recupera Vit 10+2×Vig e Chakra 5+2×Esp. */
+  /** Descansar: noite de sono (≥ 8 h) recupera Vit 10+2×Vig e
+   * Chakra 5+2×Esp. Com a opção do mestre descansoFracionado
+   * ligada (LB p. 259, dúvida 4), pergunta as horas (1–8);
+   * desligada, clique direto no completo, como antes. */
   static async #onDescansar() {
     const actor = this.actor;
     if (!actor) return;
-    await actor.descansar();
+    if (actor.opcaoAtiva?.("descansoFracionado")) {
+      const r = await foundry.applications.api.DialogV2.input({
+        window: { title: game.i18n.localize("SHINOBI.Descansar") },
+        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Horas de descanso <input type="number" inputmode="numeric" name="horas" value="8" min="1" max="8" step="1" autofocus /></label></p><p>8 h = descanso completo; menos recupera 1/8 por hora completa (LB p. 259).</p></div>`,
+        modal: true, rejectClose: false,
+        ok: { label: game.i18n.localize("SHINOBI.Usar") }
+      }).catch(() => null);
+      if (!r) return;
+      await actor.descansar({ horas: CombatHud.inteiroRecursoHud(r.horas) });
+    } else {
+      await actor.descansar();
+    }
     this.render({ parts: ["recursos"] });
   }
 
@@ -6383,6 +6462,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   }
   static async #onImobilizarAgarre(event, target) {
     await this.actor?.imobilizarAgarre?.(target.dataset.agarre);
+    this.render({ parts: ["manobras"] });
+  }
+  static async #onEstrangularAgarre(event, target) {
+    await this.actor?.estrangularAgarre?.(target.dataset.agarre);
     this.render({ parts: ["manobras"] });
   }
   static async #onSeSoltar(event, target) {

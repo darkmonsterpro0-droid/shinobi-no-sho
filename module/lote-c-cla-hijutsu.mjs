@@ -110,3 +110,32 @@ export function linhasChakraKugutsu() {
     ]
   };
 }
+
+/**
+ * Controle Kugutsu em uso (H2 p. 85-89): enquanto controla
+ * marionete(s) conectada(s), nao usa outra tecnica/poder,
+ * exceto Henge, Kawarimi e Imergir; dispositivos/possessao/
+ * conectar sao do proprio Kugutsu. Capacidade/agir sao do
+ * resumo (Kurohigi/Shirohigi/Akahigi, H2 p. 96-98).
+ */
+export function planoControleKugutsuUso(ctx = {}) {
+  const c = obj(ctx);
+  const conectadas = inteiro(c.conectadas);
+  const capacidade = inteiro(c.capacidade);
+  const maxAgir = inteiro(c.maxAgir);
+  const efeitoId = texto(c.efeitoId);
+  const excecoes = ["henge", "kawarimi", "imergir", "imergirNv2"];
+  const controlando = conectadas > 0;
+  const bloqueado = controlando && efeitoId
+    && !excecoes.includes(efeitoId)
+    && c.doKugutsu !== true;
+  return { ok: !bloqueado, controlando, conectadas, capacidade,
+    maxAgir, efeitoId, fonte: "H2 p. 85-89",
+    motivo: bloqueado
+      ? "Controlando marionete conectada, nao pode usar outra tecnica ou poder, exceto Henge, Kawarimi e Imergir (H2 p. 85). Desconecte os fios antes."
+      : "",
+    linhas: [
+      `Controle: ${conectadas}/${capacidade} marionete(s) conectada(s), agir com ate ${maxAgir}/rodada (H2 p. 85-86, 96-98).`,
+      "Enquanto controla, so Henge/Kawarimi/Imergir alem do Kugutsu; marionete sem controle e objeto indefensavel (H2 p. 85)."
+    ] };
+}
