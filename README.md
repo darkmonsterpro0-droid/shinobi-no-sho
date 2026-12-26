@@ -1,3 +1,21 @@
+## v3.77.360 — Reteste v359: token/pontos, chat/diálogo, i18n
+
+- Token/pontos: Eterno cura ofuscado (LB p.184); Atrasar
+  Iniciativa não sobe de volta (LB p.262); drop no HUD avisa
+  PP e aceita item de token irmão por uuid.
+- Chat/diálogo: Aplicar dano com flags completas/card próprio
+  (Apanhar/Desarme/Flechada/Contragolpe/Imobilizar/colisão/
+  queda/agressivo); anti-forja pela carga acionável, Golpe de
+  Misericórdia legítimo não bloqueia; preview espelha executor
+  (meta/Relâmpago/argila/Kujaku/saldos); prompt defesa preso à
+  faixa comprada; controles resolvidos desabilitados; foco nível.
+- i18n: literais PT de templates/diálogos/settings viram chaves
+  Loc/Settings nos dois idiomas (887=887), pt idêntico.
+- Testes reproduzindo antes: A 4/17→17/17, B 2/27→28/28,
+  C 3383/3436→3436/3436, caça-erros 461/461, parse OK.
+  Sem teste ao vivo nesta integração; publicar e retestar
+  mestre/jogador após atualizar.
+
 ## v3.77.359 — Combates simulados (builds, mestre/jogador) e bugs corrigidos
 
 - Lote A mecânicas: Golem de Pedra/Montaria de Argila arredondam
