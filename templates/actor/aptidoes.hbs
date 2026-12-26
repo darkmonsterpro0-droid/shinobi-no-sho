@@ -15,7 +15,7 @@
     {{#if metaControle.length}}
     <div class="lista-secao" data-secao="meta-controle"><div class="lista-secao-corpo">
       <h3>{{localize "SHINOBI.Hud.MetaControle"}}</h3>
-      {{#each metaControle as |m|}}<p class="lista-linha">{{#if m.posAcerto}}<span>{{m.nome}} {{localize "SHINOBI.Loc.PosAcertoCardDano"}}</span>{{else}}{{#each m.opcoes as |o|}}<button type="button" data-action="alternarMetaControle" data-meta-id="{{m.id}}" data-opcao="{{o.id}}" aria-pressed="{{o.ativa}}">{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}{{#if o.ativa}} {{localize "SHINOBI.Loc.AtivaParenteses"}}{{/if}}</button> {{/each}}{{/if}}</button></p>{{/if}}
+      {{#each metaControle as |m|}}<p class="lista-linha">{{#if m.posAcerto}}<span>{{m.nome}} {{localize "SHINOBI.Loc.PosAcertoCardDano"}}</span>{{else}}{{#each m.opcoes as |o|}}<button type="button" data-action="alternarMetaControle" data-meta-id="{{m.id}}" data-opcao="{{o.id}}" aria-pressed="{{o.ativa}}">{{m.nome}}{{#if o.rotulo}}: {{o.rotulo}}{{/if}}{{#if o.ativa}} {{localize "SHINOBI.Loc.AtivaParenteses"}}{{/if}}</button> {{/each}}{{/if}}</p>{{/each}}
     </div></div>
     {{/if}}
     {{!-- v3.20.0 — sentidos possuídos (fonte única): ligar/desligar ou usar (olfato; Shift = ambiente forte). Sem identidade/quantidade; alcance só do livro. --}}
