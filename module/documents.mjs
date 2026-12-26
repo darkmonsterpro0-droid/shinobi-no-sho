@@ -143,7 +143,7 @@
  */
 
 import { lerEstadoCombate, gravarEstadoCombate, gravarEstadoCombateComCampos, resetarRodadaEstado, resetarCenaEstado, chaveTurno, chaveTurnoLegada, normalizarChaveTurno, registrarTurnoProcessado, clienteExecutaTurno } from "./hud/estado-combate.mjs";
-import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarSelecaoKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, detalheAptidaoItem, idAptidaoItem, idAptidaoParaMigracao, aptidaoIdConhecido, efeitoRestritoPorNome, nivelEfetivoAptidao, temAptidaoId, temTalentoId as temTalentoIdItens, custoAptidoesPPDeItens, resolverEscolhaAptidao, escolhaParaMigracao, valoresEscolhaAptidao, avisosEscolhasAptidoes, bonusCatalogoAptidao, armaFogoPorId, armaFogoDoItem, ferramentaPorId, ferramentaDoItem, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, danoExtraParaAtaque, dividirDanoBaseAtaqueMultiplo, modoManobraPorId, recargaArmaDisparo, nivelKurohigiEfetivo, danoArmaParItem, incompatibilidadeAmbidestria, maosNecessariasArma, estadoMaos, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, ehArmaDupla, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuDoItem, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, danoFixoEfeitoComum, custoChakraEfeito, previewUsoPoderComum, previewUsoEfeitoRestrito, custoArgilaKibaku, planoRelampagoNegro, planoAreiaSelada, planoGastoVisao, bonusElementoNatural, difResistenciaEfeito, difResistenciaMagen, difMagenIlusaoFluida, regraEspecialArmaGas, regraEspecialArmaLb, validarAptidoesEspecieKuchiyose, durezaPoderComum, durezaEfeitoComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitoRestritoPorOrigem, traitsRestrito, tipoContainerCla, dadosEfeitoAplicadoPoder, hijutsuPorId, claPorId, efeitoClaHijutsuVisivel, posseClaHijutsu, basicoIdPorNome, basicoPorId, idBasicoItem, ehJutsuBasicoItem, naturezaPoderComum, naturezaItemPoder, nivelCompradoItem, nivelConhecidoItem, nivelCompradoValido, nivelUsadoValido, avisosPoderesIdentidadeNivel, efeitosEscolhidosItem, escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, avisoOrigemRestrita, acessoEfeitoCla, estadoEscolhaHijutsu, avisosEscolhasPoderes, custoPPHijutsu, nivelSenjutsuDeItens, avisoSenjutsuSeparado, hijutsuIdPorNome, idHijutsuItem, claIdPorNome, claIdDoAtor, validarComboElementos, evolucaoEfeitoComum, planoDerrubarAgressivoArremessar, planoHiraishinNiNoDan, custoHiraishinDorai, EFEITOS_DEFENSIVOS_COMUNS, ehEfeitoDefensivoComum, ehTecnicaDefensivaRestrita, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, armaTabelaDoItem, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, cartaoAtaqueHtml, escaparHtmlChat, seloResolucaoHtml, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ehEspadaLeveMediana, categoriaEfetivaArma as categoriaEfetivaArmaConfig, armaduraLbDoItem, idEquipamentoDoItem, penalidadeArmaduraEfetiva, resumoCompartimentos, TAMANHOS, tamanhoPorId, indiceTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, condicaoPorId, dadosCondicao, condicaoVigente, penalidadesCondicaoAtaqueTeste, condicoesDerivadas, expiracaoFintado, expiracaoAncoraVitima, expiracaoAncoradaPassou, portaoHachimon, MODOS, modoPorId, lerModos, modosManobraValidos, efeitosModosAptidaoAtaque, modosDefesaConsumiveis, notasModosDefesa, esquivaCombateDefensivoValida, MODOS_MANOBRA_DETALHES, planoPosturaTurno, penalidadesArmaLB, CONTROLE_CALORIA, controleCaloriaBloqueado, nivelControleCaloria, bonusForcaControleCaloria } from "./config.mjs";
+import { INITIATIVE_FORMULA, PERICIAS, ATRIBUTOS, escolhaAptidaoGenerica, peritoBonusPorPericia, resistenciaMaiorAtributos, avisosAptidoesGenericas, ATRIBUTOS_SOCIAIS, ARMAS_DE_FOGO, FERRAMENTAS_UTILITARIAS, especiePorId, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, quantidadeMaximaKuchiyose, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, penalidadeCapangaKuchiyose, validarKuchiyose, validarSelecaoKuchiyose, validarTamanhoInvocacao, aptidaoPorId, aptidaoPorNome, detalheAptidaoItem, idAptidaoItem, idAptidaoParaMigracao, aptidaoIdConhecido, efeitoRestritoPorNome, nivelEfetivoAptidao, temAptidaoId, temTalentoId as temTalentoIdItens, custoAptidoesPPDeItens, resolverEscolhaAptidao, escolhaParaMigracao, valoresEscolhaAptidao, avisosEscolhasAptidoes, bonusCatalogoAptidao, armaFogoPorId, armaFogoDoItem, ferramentaPorId, ferramentaDoItem, manobraPorId, manobraPorNome, acaoAvaliar, acaoAuxiliarAliado, difPrestarAjuda, bonusPrestarAjuda, distanciaDesarme, danoManobraDistancia, criarArmaValidar, alcanceArmaFogo, danoArmaFogo, miraVitalDanoFinal, falhaPolvoraDestroi, alcanceFerramenta, acaoFerramenta, minimoProjeteis, danoTarjaExplosiva, diametroTarjaExplosiva, bonusDifTarjaExplosiva, difEscapeTarjaExplosiva, checarPreRequisito, textoPreRequisito, preRequisitoGuerreiro, deslocamentoVelocista, punhoDeFerroDanoArma, danoExtraBonus, danoExtraParaAtaque, dividirDanoBaseAtaqueMultiplo, modoManobraPorId, recargaArmaDisparo, nivelKurohigiEfetivo, danoArmaParItem, incompatibilidadeAmbidestria, maosNecessariasArma, estadoMaos, ataquesOportunos, bonusAtirador, bonusBloqueioAmbidestro, ehArmaDupla, bonusCorpoEsguio, bonusMiraApurada, acaoFintar, duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotal as temControleTotalBijuu, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, danoArmaJuuken, bonusPotenciaBestaMaior, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, pontosEvolucao, ryosIniciaisPorNC, validarBasesCombate, validarAtributoMinimo, patentePorNC, dispositivoKugutsuPorId, aptidaoKugutsuPorId, aptidaoKugutsuPorNome, marioneteExemploPorId, absorcaoMarionete, danoBaseMarionete, bonusDanoDispositivoKurohigi, maxMarionetesControladas, maxMarionetesAgirPorRodada, tamanhoMaximoMarionete, validarDispositivosMarionete, validarKugutsu, custoAkahigi, danoAkahigi, APTIDOES_BANIDAS_OPCIONAL, pontosSociaisYinYang, acaoSocialYinYangPorId, valorAcaoSocialYinYang, efeitoCriticoEspecializado, resultadoFurtividadeGrupo, recuperacaoAceleradaValores, ATIVACOES_APTIDOES_NAO_RESTRITAS, ATIVACOES_RESTRITAS, RECURSOS_EXTRAS_CONFIG, ativacoesDaTabela, recursosEspeciaisAutomaticos, ppPorNCValido, opcaoMundo, PODERES_BIJUU, GENIALIDADE_APTIDOES, GENIALIDADE_ESPECIAIS, poderBijuuPorId, poderBijuuDoItem, limiteAptidoesEspeciaisBijuu, danoArmaNekozume, danoBaseEbulicao, difEbulicao, nivelMinimoEbulicao, bonusForcaVapor, custoForcaVapor, bonusAgiAceleracaoVapor, difEscapeSangoshou, durezaCorais, absorcaoCorais, custoEspelhoAgua, alcanceYouton, tamanhoYouton, deslocamentoBolhaFlutuante, durezaBolhaFlutuante, validarPoderBijuu, ELEMENTOS_BASICOS, VANTAGEM_ELEMENTAL, normalizarElemento, nomeElemento, confrontoElemental, confrontoElementalComExcecao, excecaoConfrontoElemental, excecaoConfrontoPorNome, elementoDoPoderBijuu, valorComConfrontoElemental, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI, ajusteManobraEspecial, difFintar, limiteAtrasarIniciativa, distanciaEmpurrar, danoBaseLancarProjetil, penalidadePosturaDefensiva, bonusPosturaEsquiva, bonusPosturaAntecipar, validarAnularTecnica, danoSuperarTecnica, PODERES_COMUNS, poderComumPorId, efeitoComumPorId, efeitoEmArea, rankPorNivel, bonusDanoElemento, danoBaseEfeitoComum, danoFixoEfeitoComum, custoChakraEfeito, previewUsoPoderComum, previewUsoEfeitoRestrito, custoArgilaKibaku, planoRelampagoNegro, planoAreiaSelada, planoGastoVisao, bonusElementoNatural, difResistenciaEfeito, difResistenciaMagen, difMagenIlusaoFluida, regraEspecialArmaGas, regraEspecialArmaLb, validarAptidoesEspecieKuchiyose, durezaPoderComum, durezaEfeitoComum, curaIryou, custoInyuShoumetsu, efeitosDeHijutsu, efeitosDoItemHijutsu, efeitosDeCla, efeitoRestritoPorOrigem, traitsRestrito, tipoContainerCla, dadosEfeitoAplicadoPoder, hijutsuPorId, claPorId, efeitoClaHijutsuVisivel, posseClaHijutsu, basicoIdPorNome, basicoPorId, idBasicoItem, ehJutsuBasicoItem, naturezaPoderComum, naturezaItemPoder, nivelCompradoItem, nivelConhecidoItem, nivelCompradoValido, nivelUsadoValido, avisosPoderesIdentidadeNivel, efeitosEscolhidosItem, escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, efeitosEscolhiveisPoderComum, avisoOrigemRestrita, acessoEfeitoCla, estadoEscolhaHijutsu, avisosEscolhasPoderes, custoPPHijutsu, nivelSenjutsuDeItens, avisoSenjutsuSeparado, hijutsuIdPorNome, idHijutsuItem, claIdPorNome, claIdDoAtor, validarComboElementos, evolucaoEfeitoComum, planoDerrubarAgressivoArremessar, planoHiraishinNiNoDan, custoHiraishinDorai, EFEITOS_DEFENSIVOS_COMUNS, ehEfeitoDefensivoComum, ehTecnicaDefensivaRestrita, BONUS_SENJUTSU, bonusSenjutsuPorId, TABELA_ARMAS, armaTabelaPorId, armaTabelaPorNome, armaTabelaDoItem, danoArmaTabela, penalidadeUsarArma, criticoMinArma, criticoAprimoradoMargem, verificarPreRequisitosArma, alcanceEfetivoArma, penalidadeAlcance, limitarPenalidade, danoComDureza, cartaoAtaqueHtml, escaparHtmlChat, seloResolucaoHtml, resolverTesteOposto, alcanceCCArma, armaPermiteManobra, ehEspadaLeveMediana, categoriaEfetivaArma as categoriaEfetivaArmaConfig, armaduraLbDoItem, idEquipamentoDoItem, penalidadeArmaduraEfetiva, resumoCompartimentos, TAMANHOS, tamanhoPorId, indiceTamanho, ajusteAtaquePorTamanho, podeBloquear, podeAtacarTodosImenso, baikaTamanhoPorNivel, baikaTamanhosDisponiveis, tamanhoIdPorNome, CONDICOES_DIRECIONADAS, condicaoDirecionada, condicaoPorId, dadosCondicao, condicaoVigente, penalidadesCondicaoAtaqueTeste, condicoesDerivadas, expiracaoFintado, expiracaoAncoraVitima, expiracaoAncoradaPassou, portaoHachimon, MODOS, modoPorId, lerModos, modosManobraValidos, efeitosModosAptidaoAtaque, modosDefesaConsumiveis, notasModosDefesa, consequenciasModosDefesa, esquivaCombateDefensivoValida, MODOS_MANOBRA_DETALHES, planoPosturaTurno, planoZuiQuanTurno, falhaAtacanteZuiQuan, resultadoAnularTecnica, planoArremessarDirecao, planoQuedaSeguirSombra, penalidadesArmaLB, CONTROLE_CALORIA, controleCaloriaBloqueado, nivelControleCaloria, bonusForcaControleCaloria } from "./config.mjs";
 import { criarParAgarre, ehParAgarre, vinculosAgarreDeFlags, difEscapar, MODOS_SE_SOLTAR, acertaAgarradorPorEngano, planoManterImobilizar } from "./agarre.mjs";
 
 /** v2.55.0 — Botão do cartão p/ aplicar o AE do poder (alvos T ou
@@ -160,9 +160,17 @@ import { PRESETS_CRIACAO_ITEM, presetCriacaoItem } from "./item-subtipo.mjs";
 import { legadoUnicoItem, legadoUnicoAtor, registrarLegadoPendente, legadoPendenteDe, limparLegadoPendente } from "./data/enums.mjs";
 // v3.3.0 frente C — puros de motor/segurança (claim, delta, hijutsu).
 import { reivindicarTransacao, desfazerDanoPorDelta, validarTiposHijutsu, novoPayloadChat, registrarEventoChat, conferirAutorCard, conferirProvenienciaCard, TIPOS_CARD_ACIONAVEL, mesmoAtorIdentidade, chaveAtorIdentidade, serializarPorChave } from "./registro.mjs";
-import { descritorPorSnsId, descritorPorActionId, acoesDisponiveis as acoesDisponiveisPura, propostaUso, transicaoChat, payloadChatV1, META_CONTROLE, metaControlePorId, resolverMetaTecnica, gateNinjaMedico, validarEnvenenarArma, podeRerolarPericiaInata, gatilhoDuroDeMatar, gatilhoReplica, CANHAO_RESTRITO, canhaoRestritoPorId, resolverCanhaoRestrito, vinculoGenjutsu, difNotarGenjutsu, modoMensagemInformativa, apresentacaoPdM, planoKaiGenjutsu, planoKawarimi, quebraGenjutsuPorDano, ryosTotal, planoCompra, recompensaMissao, planoEstabilizar, estadoMorrendo, danoDeQueda, planoPilulasSoldado, planoMedicina, simularDados, planoDokujutsu, planoLote4H1H2, planoPassivasH1H2, planoJuuinka, JUUINKA_BONUS, planoDanoKami, planoSenjutsuRestrito, planoEfeitoNinpouNovo, planoCriacaoLivre, planoCuraArriscada, planoDispositivoKugutsu, planoTecnicasEspecie, planoSufocamento, resultadoConfuso, valorVendaTotal, precoArmaAjustado, recuperacaoDescanso, planoClone, estadoKyoudo, planoOukashou, planoTecnicaAptidao, transicaoTecnicaTesouroH2, planoTecnicaTesouroH2, descritorAreaEfeito, shapeRegiaoArea, linhasPlanoEfeito, planoIzanagi, planoIzanami, planoUsoVeneno, estadoVenenoInicial, transicaoVeneno, planoReconhecerVeneno, planoAntidotoVeneno, resolverMisturaVenenos, planoKongounyoi, planoSenjutsuNivel, planoApanharObjeto, planoArmaEspecialH1, transicaoArmaEspecialH1, planoArmaEspecialH2, planoJinchuurikiH1, contadorJinchuurikiNaAtivacao, custoPontosSaudeKujaku, planoDescansoTendo, planoKagutsuchi, planoKamui, planoHibonBonus, planoShunjutsu, planoPoderFluidoSuika, planoArmaOsso, planoBonusSenninka, BONUS_SENNINKA, planoCapanga, planoConcentracaoPoder, estadoConcentracaoInicial, transicaoConcentracao, planoLutarAsCegasNv2, transicaoEfeitoNinpouNovo, estadoEfeitoNinpouNovo, planoArmadilhaMecanico, estadoRyouseiInicial, transicaoRyousei, planoControleRestrito, planoGunFu, validarTecnicaAcelerada, planoAcalmarMedo, planoRoubarCompartimento, planoColisaoArremessar, criticoEspecialManobra, validarSubstituicaoUsarArma } from "./automacao.mjs";
+import { descritorPorSnsId, descritorPorActionId, acoesDisponiveis as acoesDisponiveisPura, propostaUso, transicaoChat, payloadChatV1, META_CONTROLE, metaControlePorId, resolverMetaTecnica, gateNinjaMedico, validarEnvenenarArma, podeRerolarPericiaInata, gatilhoDuroDeMatar, gatilhoReplica, CANHAO_RESTRITO, canhaoRestritoPorId, resolverCanhaoRestrito, vinculoGenjutsu, difNotarGenjutsu, modoMensagemInformativa, apresentacaoPdM, planoKaiGenjutsu, planoKawarimi, quebraGenjutsuPorDano, ryosTotal, planoCompra, recompensaMissao, planoEstabilizar, estadoMorrendo, danoDeQueda, planoPilulasSoldado, planoMedicina, simularDados, planoDokujutsu, planoLote4H1H2, planoPassivasH1H2, contextoPassivasH1H2, planoJuuinka, JUUINKA_BONUS, planoDanoKami, planoSenjutsuRestrito, planoEfeitoNinpouNovo, planoCriacaoLivre, planoCuraArriscada, planoDispositivoKugutsu, planoTecnicasEspecie, planoSufocamento, resultadoConfuso, valorVendaTotal, precoArmaAjustado, recuperacaoDescanso, planoClone, estadoKyoudo, planoOukashou, planoTecnicaAptidao, planoDominioAptidao, bonusTrabalhoDuro, planoAtaqueEmMovimento, planoRetiradaRapida, planoFurtividadeAgil, gateTalentoNatural, gateTecnicaAvancada, gateAprendizagemRapida, gateCorpoDeFios, gateQuimico, gateEngenheiro, transicaoTecnicaTesouroH2, planoTecnicaTesouroH2, descritorAreaEfeito, shapeRegiaoArea, linhasPlanoEfeito, planoIzanagi, planoIzanami, planoUsoVeneno, estadoVenenoInicial, transicaoVeneno, planoReconhecerVeneno, planoAntidotoVeneno, resolverMisturaVenenos, planoKongounyoi, planoSenjutsuNivel, planoApanharObjeto, planoArmaEspecialH1, transicaoArmaEspecialH1, planoArmaEspecialH2, planoJinchuurikiH1, contadorJinchuurikiNaAtivacao, custoPontosSaudeKujaku, planoDescansoTendo, planoKagutsuchi, planoKamui, planoHibonBonus, planoShunjutsu, planoPoderFluidoSuika, planoArmaOsso, planoBonusSenninka, BONUS_SENNINKA, planoSeguirSombra, planoSelamentoOlho, planoCapanga, planoConcentracaoPoder, estadoConcentracaoInicial, transicaoConcentracao, planoLutarAsCegasNv2, transicaoEfeitoNinpouNovo, estadoEfeitoNinpouNovo, planoArmadilhaMecanico, estadoRyouseiInicial, transicaoRyousei, planoControleRestrito, planoGunFu, validarTecnicaAcelerada, planoAcalmarMedo, planoRoubarCompartimento, planoColisaoArremessar, criticoEspecialManobra, validarSubstituicaoUsarArma } from "./automacao.mjs";
 // v3.20.0 — Onda 11: fonte única de sentidos (puro, sensores.mjs).
 import { sentidosDoAtor, sentidoPorSnsId, difOlfato, MODOS_DETECCAO_SNS } from "./sensores.mjs";
+// Lote A2 v3.77.358 — planos puros dos consumidores faltando.
+import { alcanceMetaTecnica, areaPotencializada, planoResistenciaCondicao, planoDominioTerraExtra, planoDominioVentoSustentado, planoGunFuGolpear, planoGunFuPrestidigitacao, penalidadeArmamentoPesado, planoShurikenKageProjetil, transicaoEnvenenarArma, planoSelosRapidos, planoExpiracaoTurnoA2 } from "./lote-a2-planos.mjs";
+// Lote B v3.77.358 — consumo armas especiais/Kugutsu/créditos.
+import { planoPassivaArmaEspecialAtaque, planoAtaqueDispositivoKugutsu, creditosSeletoresPassivas, notaEspecieSemTecnicas, ARMAS_ESPECIAIS_ATAQUE } from "./lote-b-consumo.mjs";
+// Lote A compartimentos: item guardado/selado não equipa/veste.
+import { itemGuardado } from "./lote-c-armazenamento.mjs";
+// Lote C consumo — Kugutsu defesa/possessão (planos puros).
+import { tecnicasDefensivasKugutsu, planoPossessaoKugutsuUso, linhasChakraKugutsu } from "./lote-c-cla-hijutsu.mjs";
 
 /** Re-exporta os cálculos puros de hijutsu (H1 p. 22–52; H2 p. 53–57). */
 export { duracaoSeguraJinchuuriki, espacosCoracaoJiongu, bijuuPorId, beneficiosBijuuAteNivel, temControleTotalBijuu as temControleTotal, modoBijuuNivelMinimo, danoBaseOndaChakra, difEmpurrarOndaChakra, areaOndaChakra, alcanceBracoChakra, durezaBracoChakra, danoBaseDisparoChakra, alcanceDisparoChakra, danoBaseBijuudama, custoBijuudama, difAgiBijuudama, durezaArmaduraAreia, difPoDePrata, durezaRedeDeFios, durezaCasuloFios, danoCorrosaoLesma, difTsunoori, bonusForcaMantoBijuu, danoArmaPotenciaBesta, bonusPotenciaBestaMaior, NOMES_12_SELOS, SELOS_MAO_REGRA_GERAL, difCombateProximo, difSelosRapidos, podeFazerSelos, APTIDOES_SELOS_SAMURAI, aptidaoSelosSamuraiPorId, APTIDOES_SAMURAI, aptidaoSamuraiPorId, aptidaoSamuraiPorNome, alcanceCorteChakra, custoCorteChakra, danoBaseCorteRapido, danoBaseCorteChakra, danoFinalMeioGrau, ARMADURA_BATALHA_SAMURAI };
@@ -1100,12 +1108,13 @@ export class ShinobiActor extends Actor {
    *  Capacidade (Tensai, LB p. 244): +1 no dano base dos efeitos de
    *  Ninpou e elementos — exceto efeitos exclusivos de elementos, que
    *  passam `capacidade = false`. */
-  danoBaseNinpou(nivelUsado = 1, capacidade = true) {
+  danoBaseNinpou(nivelUsado = 1, capacidade = true, espParametro = null) {
     // Onda 194: nível só inteiro 0–10 gravado pelo sistema e
     // Capacidade só boolean true ("false"/[9] cunhavam dano).
+    // Controle Perfeito armado (LB p. 244): espParametro = Inteligência.
     const nivel = Math.min(10, Math.max(0, inteiroCombate(nivelUsado) ?? 0));
     return Math.min(999, Math.max(0,
-      Math.ceil((numeroGravado(this.atributo("esp")) ?? 0) / 2) + nivel
+      Math.ceil((numeroGravado(espParametro ?? this.atributo("esp")) ?? 0) / 2) + nivel
       + (capacidade === true && this.temTalentoId("capacidade") ? 1 : 0)));
   }
 
@@ -1232,19 +1241,49 @@ export class ShinobiActor extends Actor {
    * visão" (LB p. 278): a marca não prova a ação — vale a penalidade
    * e a nota diz o porquê (TODO: escopo sem visão por perícia).
    */
-  async rollPericia(id, { dif = null, label = null, semMensagem = false, bonus = 0 } = {}) {
+  /** Lote C2 — passivas clã/hijutsu no fluxo (ataque/defesa/
+   * perícia): contexto de fato provado + cena whitelist; passiva
+   * sem botão, número soma silencioso com nota no card/rótulo. */
+  _passivasFluxo(uso = {}) {
+    return planoPassivasH1H2(this, contextoPassivasH1H2(this, {
+      modos: lerModosLigados(this),
+      espirito: this.atributo("esp"), vigor: this.atributo("vig"),
+      forca: this.atributo("for"), destreza: this.atributo("des"),
+      inteligencia: this.atributo("int"), arte: this.pericia("arte"),
+      medicina: this.pericia("medicina"),
+      // Lote C consumo — passivas LB (Aburame/Mil Clones/Vontade).
+      lidarComAnimais: this.pericia("lidarAnimais"),
+      clonesQuantidade: this.clonesAtivos().length,
+      vitalidadeMax: inteiroGravado(this.system?.recursos?.vitalidade?.max) ?? 0,
+      ...uso }));
+  }
+
+  async rollPericia(id, { dif = null, label = null, semMensagem = false, bonus = 0, modoDeslocamento = null, cenaPassivas = null } = {}) {
     const nome = PERICIAS.find((p) => p.id === id)?.nome ?? id;
     if (this.modoPdM() === "capanga") return this._falhaAutomaticaCapanga(nome, semMensagem);
     const condicaoTeste = this._modificadorAtaqueTesteCondicoes("teste");
-    const rotulo = (label || nome) + (condicaoTeste.nota ? ` (${condicaoTeste.nota})` : "");
+    let rotulo = (label || nome) + (condicaoTeste.nota ? ` (${condicaoTeste.nota})` : "");
     // v3.77.319 — bônus/penalidade do uso (Medicina sem kit/em si,
     // LB p. 44): só número inteiro, lixo não cunha precisão.
     const bonusUso = typeof bonus === "number" && Number.isFinite(bonus)
       ? Math.trunc(bonus) : 0;
-    const precisao = this.periciaEfetiva(id) + condicaoTeste.valor + bonusUso;
-    const res = await this.rollTeste(precisao, rotulo, dif, { semMensagem });
+    // Furtividade Ágil (GAS p. 40) sobre a base LB p. 41–42: só com
+    // o modo de deslocamento informado — sem modo, mesa decide.
+    const furt = id === "furtividade" && modoDeslocamento
+      ? planoFurtividadeAgil({ tem: this.temAptidao("furtividadeAgil")
+          || this.temTalentoId("furtividadeAgil"), modo: modoDeslocamento })
+      : null;
+    const penalidadeFurt = furt?.ok ? furt.penalidade : 0;
+    // Lote C2: Souma Nv1/Fissão etc. (precisaoTeste) no teste real.
+    const passivasPericia = this._passivasFluxo(
+      { periciaId: id, cena: cenaPassivas });
+    const bonusPassivasPericia = passivasPericia.totais.precisaoTeste ?? 0;
+    const precisao = this.periciaEfetiva(id) + condicaoTeste.valor + bonusUso + penalidadeFurt + bonusPassivasPericia;
+    if (bonusPassivasPericia) rotulo += ` (${passivasPericia.linhas.join(" ")})`;
+    const rotuloFinal = furt?.ok ? `${rotulo} (${furt.linhas[0]})` : rotulo;
+    const res = await this.rollTeste(precisao, rotuloFinal, dif, { semMensagem });
     // v3.15.0 — Perícia Inata (LB p. 76): oferta no card, sem impor.
-    await this._oferecerPericiaInata(id, precisao, rotulo, dif, res);
+    await this._oferecerPericiaInata(id, precisao, rotuloFinal, dif, res);
     return res;
   }
 
@@ -1415,17 +1454,55 @@ export class ShinobiActor extends Actor {
     const resultados = [];
     // Onda 239: modos da ação valem p/ todos os golpes (Atemi
     // não cunha no 2º; consumo repetido é delete idempotente).
+    // v3.77.358 lote B — Chute Duplo (LB p. 70): 2º golpe +1 de
+    // precisão se o 1º acertou. No fluxo a defesa ainda não
+    // resolveu ao postar os prompts: nota condicional no card,
+    // mesa soma na defesa (assistido honesto).
+    let bonusChuteDuplo = 0;
     for (let i = 0; i < golpes; i++) {
+      if (i === 1 && consumidosMultiplo.includes("chuteDuplo"))
+        bonusChuteDuplo = resultados[0]?.sucesso === true ? 1 : 0;
       const clone = { ...preparo, base: bases[i],
         precisao: preparo.precisao - (socoGanchoMultiplo && i + 1 !== golpeGancho ? 1 : 0)
-        + (consumidosMultiplo.includes("ataquePoderoso") && i + 1 !== golpePoderoso ? 1 : 0), esquivaModo: i === 0 && preparo.esquivaModo, bunbunBaika: i === 0 && preparo.bunbunBaika, modosConsumidos: [...new Set([...(preparo.modosConsumidos ?? []), "ataqueMultiplo"])], consumoProjeteis: preparo.consumoProjeteis ? { ...preparo.consumoProjeteis, consumido: false } : null, notaFinal: [preparo.notaFinal, `Ataque Múltiplo (LB p. 68–69): golpe ${i + 1}/${golpes}, dano base ${preparo.base} dividido ${bases.join("+")}.${notaGolpes ? ` Aptidões: ${notaGolpes}.` : ""}`].filter(Boolean).join(" ") };
+        + (consumidosMultiplo.includes("ataquePoderoso") && i + 1 !== golpePoderoso ? 1 : 0)
+        + (i === 1 ? bonusChuteDuplo : 0), esquivaModo: i === 0 && preparo.esquivaModo, bunbunBaika: i === 0 && preparo.bunbunBaika, modosConsumidos: [...new Set([...(preparo.modosConsumidos ?? []), "ataqueMultiplo"])], consumoProjeteis: preparo.consumoProjeteis ? { ...preparo.consumoProjeteis, consumido: false } : null, notaFinal: [preparo.notaFinal,
+        // Lote C2 Tsubaki (H1 p. 16): defesa do alvo -1/-2 no
+        // 2º/3º golpe — nota no card do golpe (defesa é do alvo).
+        (i >= 1 && this.temTalentoId("tsubakiNoMai")
+          ? `Tsubaki no Mai: precisão de defesa do alvo ${i === 1 ? -1 : -2} neste golpe (H1 p. 16).` : ""),
+        `Ataque Múltiplo (LB p. 68–69): golpe ${i + 1}/${golpes}, dano base ${preparo.base} dividido ${bases.join("+")}.${notaGolpes ? ` Aptidões: ${notaGolpes}.` : ""}${i === 1 && consumidosMultiplo.includes("chuteDuplo") ? (bonusChuteDuplo ? " Chute Duplo: 1º chute acertou, +1 de precisão neste golpe (LB p. 70)." : " Chute Duplo: +1 de precisão neste golpe só se o 1º chute acertar (LB p. 70) — no fluxo, some na defesa se o 1º vencer.") : ""}`].filter(Boolean).join(" ") };
       resultados.push(await fn({ ...opts, danoFixo: i === 0 ? opts.danoFixo : 0, danoBase: bases[i], preparo: clone, preparoFixo: clone, _golpeMultiplo: { golpe: i + 1, golpes }, label: `${textoAtaque(opts.label).trim() || preparo.nomeHab} — golpe ${i + 1}/${golpes}` }));
     }
-    return { multiplo: true, golpes, bases, resultados, danoFinal: resultados.reduce((t, r) => t + Math.min(9999, Math.max(0, inteiroCombate(r?.danoFinal) ?? 0)), 0) };
+    // v3.77.358 lote B — Ataque Progressivo (LB p. 69): último
+    // golpe acertando, rolagens extras contra a última defesa;
+    // cada acerto +1 de dano no último. Direto (Dif conhecida)
+    // executa; no fluxo a última defesa só existe na resolução
+    // do prompt — a nota do preparo traz o nº de rolagens.
+    let danoProgressivo = 0;
+    const rolagensProgressivo = preparo.consequenciaManobra?.rolagensProgressivo ?? 0;
+    const difProgressivo = typeof opts.difAlvo === "number" && Number.isFinite(opts.difAlvo)
+      ? opts.difAlvo : null;
+    if (rolagensProgressivo > 0 && resultados.at(-1)?.sucesso === true
+      && difProgressivo !== null) {
+      let acertos = 0;
+      for (let i = 0; i < rolagensProgressivo; i++) {
+        const extra = await this.rollTeste(preparo.precisao,
+          `Ataque Progressivo — rolagem extra ${i + 1}/${rolagensProgressivo} (LB p. 69)`,
+          difProgressivo, { criticoMin: preparo.criticoMin });
+        if (extra.sucesso === true && extra.erroCritico !== true) acertos++;
+      }
+      danoProgressivo = acertos;
+      await ShinobiActor._criarMensagemChat({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Ataque Progressivo",
+        content: `<p><strong>Ataque Progressivo</strong> (LB p. 69): ${acertos} de ${rolagensProgressivo} rolagens extras acertaram contra a última defesa (Dif ${difProgressivo}) — <strong>+${danoProgressivo} de dano</strong> no último golpe${danoProgressivo ? " (some ao dano do último golpe ao aplicar)" : ""}.</p>`,
+        messageMode: "public" });
+    }
+    return { multiplo: true, golpes, bases, resultados, danoProgressivo, danoFinal: danoProgressivo + resultados.reduce((t, r) => t + Math.min(9999, Math.max(0, inteiroCombate(r?.danoFinal) ?? 0)), 0) };
   }
   async rollAtaque(habilidadeId, opts = {}) {
     opts = opts && typeof opts === "object" ? opts : {};
-    let { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null, armaId = null, distancia = null, acaoCompleta = false, danoFixo = 0, letal = true, vitimaId = null, vitimaUuid = null, defensor = null, alvos = null, preparoFixo = null, _golpeMultiplo = null, manobraEspecialId = null, investida = false, converterLetalidade = false, formaDesarmadaId = null, maoInabil = false, improvisada = false, tamanhoArma = null } = opts;
+    let { difAlvo, danoBase, label, categoria, poder, bonusPrecisao = 0, tipoDano = "", notaConfronto = "", ajusteGrau = 0, motivoAjusteGrau = "", nota = "", camuflagem = null, desarmado = null, ehManobraEspecial = false, tamanhoAtacanteId = null, armaNome = null, armaId = null, distancia = null, acaoCompleta = false, danoFixo = 0, letal = true, vitimaId = null, vitimaUuid = null, defensor = null, alvos = null, preparoFixo = null, _golpeMultiplo = null, manobraEspecialId = null, investida = false, converterLetalidade = false, formaDesarmadaId = null, maoInabil = false, improvisada = false, tamanhoArma = null, categoriaAlvo = null } = opts;
     habilidadeId = habilidadeAtaqueSegura(habilidadeId);
     // Onda 194: letal só true/ausente (texto do crítico concordava
     // com a proposta), ajuste só number (flag "3" cunhava grau na
@@ -1464,7 +1541,7 @@ export class ShinobiActor extends Actor {
     const preparo = preparoFixo?.vetado === true ? preparoFixo
       : preparoFixo && typeof preparoFixo === "object"
         ? ShinobiActor._sanearPreparoFluxo(preparoFixo)
-        : this._prepararAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao, tipoDano, notaConfronto, ajusteGrau, motivoAjusteGrau, nota, camuflagem, desarmado, ehManobraEspecial, tamanhoAtacanteId, armaNome, armaId, distancia, acaoCompleta, manobraEspecialId, investida, converterLetalidade, formaDesarmadaId, letalNatural, maoInabil, improvisada, tamanhoArma });
+        : this._prepararAtaque(habilidadeId, { difAlvo, danoBase, label, categoria, poder, bonusPrecisao, tipoDano, notaConfronto, ajusteGrau, motivoAjusteGrau, nota, camuflagem, desarmado, ehManobraEspecial, tamanhoAtacanteId, armaNome, armaId, distancia, acaoCompleta, manobraEspecialId, investida, converterLetalidade, formaDesarmadaId, letalNatural, maoInabil, improvisada, tamanhoArma, categoriaAlvo, ignoraDurezaExtra: opts.ignoraDurezaExtra, passivasCena: opts.passivasCena, elemento: opts.elemento, origemId: opts.origemId, efeitoId: opts.efeitoId, nivelUsadoEfeito: opts.nivelUsadoEfeito });
     if (preparo.vetado) {
       const motivo = textoAtaque(preparo.motivo, 500); // onda 239
       // P1 lote A: veto direto avisa (HUD ignora o retorno); golpe
@@ -1474,6 +1551,50 @@ export class ShinobiActor extends Actor {
       return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo };
     }
     habilidadeId = habilidadeAtaqueSegura(preparo.habilidadeId ?? habilidadeId); // onda 239: preparo manda
+    // Lote A2 — Shuriken Kage Bunshin (GAS p. 46): após Lançar
+    // Projétil, paga 1/3 de chakra e soma o bônus à base preparada.
+    if (opts.shurikenKageChakra != null && habilidadeId === "cd") {
+      const planoKage = planoShurikenKageProjetil({
+        chakra: opts.shurikenKageChakra, destreza: this.atributo("des") });
+      if (!planoKage.ok) { ui.notifications?.warn(planoKage.motivo); return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: planoKage.motivo }; }
+      if (!(await this.gastarChakra(planoKage.custoChakra))) {
+        ui.notifications?.warn("Shuriken Kage Bunshin: chakra insuficiente (GAS p. 46).");
+        return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: "Chakra insuficiente." };
+      }
+      preparo.base = Math.max(0, (preparo.base ?? 0) + planoKage.bonusDano);
+      preparo.notaFinal = [preparo.notaFinal,
+        `Shuriken Kage Bunshin (GAS p. 46): ${planoKage.custoChakra} de chakra, +${planoKage.bonusDano} de dano bônus no projétil.`]
+        .filter(Boolean).join(" ");
+    }
+    // Lote A2 — Envenenar Arma (GAS p. 40): consome 1 do estado da
+    // dose preparada; o veneno em si é item/efeito da mesa.
+    if (opts.envenenada === "arma" || opts.envenenada === "projetil") {
+      const estadoEnv = this._flagAptidao("envenenarArmaEstado");
+      const antes = transicaoEnvenenarArma(estadoEnv, "consultar");
+      const disponivel = opts.envenenada === "arma" ? antes.armas : antes.projeteis;
+      if (!disponivel) {
+        ui.notifications?.warn("Envenenar Arma: nenhuma arma/projétil envenenado preparado (GAS p. 40).");
+        return { erroCritico: false, sucesso: false, grau: 0, danoFinal: 0, critico: false, vetado: true, motivo: "Sem preparo envenenado." };
+      }
+      const depois = transicaoEnvenenarArma(estadoEnv,
+        opts.envenenada === "arma" ? "usarArma" : "usarProjetil");
+      await this._setFlagAptidao("envenenarArmaEstado",
+        depois.esgotado ? null : depois);
+      preparo.notaFinal = [preparo.notaFinal,
+        `Arma envenenada (GAS p. 40): restam ${depois.armas} arma(s)/${depois.projeteis} projétil(eis) da dose; efeito do veneno é da mesa.`]
+        .filter(Boolean).join(" ");
+    }
+    // Auditoria v358 lote B: finta inclusa também no direto/macro.
+    if (opts._fintaInclusaFeita !== true
+      && !(_golpeMultiplo && typeof _golpeMultiplo === "object")) {
+      const alvoFinta = ((vitimaUuid || vitimaId)
+        ? ShinobiActor._atorPorReferencia(vitimaUuid, vitimaId) : null)
+        ?? defensorSeguro ?? this._alvoMirado();
+      await this._fintaInclusaAtaque(alvoFinta, {
+        desarmado: desarmado === true || categoria === "desarmado"
+          || !!formaDesarmadaId,
+        habilidadeId, manobraEspecialId }).catch(() => null);
+    }
     if ((await this._consumirModosAtaque(preparo)) === false) {
       const motivo = this._motivoSemProjeteis(preparo.consumoProjeteis);
       if (!(_golpeMultiplo && typeof _golpeMultiplo === "object"))
@@ -1505,12 +1626,30 @@ export class ShinobiActor extends Actor {
       if (cam.falhou) { danoFinal = 0; camuflagemFalhou = true; }
     }
     const defesa = dano.criticoEfetivo ? (letal ? "O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258)." : "O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250); dano não-letal não causa Sangrando (LB p. 258).") : "";
+    // Lote A2 — Kyoudo atingiu: Acrobacia ou Caído (LB p. 80–81).
+    // Auditoria v358 lote B: fluxo também rola; Elevada +2 na
+    // Acrobacia (teste de Perícia, LB p. 75) reconferindo posse.
+    const difPericiaElevadaDireto = opts?.difPericiaElevada === 2
+      && (this.temAptidao("tecnicaElevada")
+        || this.temTalentoId("tecnicaElevada")) ? 2 : 0;
+    if (preparo.kyoudo === true && dano.acertou && !camuflagemFalhou && vitima)
+      await this.rollResistenciaCondicaoA2("kyoudoKyouka",
+        { alvo: vitima, difPericiaElevada: difPericiaElevadaDireto });
+    // Auditoria v358 lote B — Técnica de Impacto direta (GAS
+    // p. 39): alvo acertado testa Vigor ou Caído; posse reconferida.
+    if (dano.acertou && !camuflagemFalhou && vitima
+      && Number.isInteger(opts?.impactoDifComum)
+      && opts.impactoDifComum >= 0 && opts.impactoDifComum <= 40
+      && (this.temAptidao("tecnicaImpacto")
+        || this.temTalentoId("tecnicaImpacto")))
+      await this.rollResistenciaCondicaoA2("tecnicaImpacto",
+        { alvo: vitima, difComum: opts.impactoDifComum });
     const alvosSaneados = Array.isArray(alvos)
       ? alvos.map((n) => textoAtaque(n, 80).trim()).filter(Boolean)
           .slice(0, 20) : []; // onda 239: teto por nome também
     const alvosAtaque = alvosSaneados.length ? alvosSaneados
       : (typeof vitima?.name === "string" && vitima.name ? [vitima.name] : this._nomesAlvosMarcados());
-    const propostaDano = ShinobiActor._propostaDano(vitima, danoFinal, { critico: dano.criticoEfetivo, letal });
+    const propostaDano = ShinobiActor._propostaDano(vitima, danoFinal, { critico: dano.criticoEfetivo, letal, sangramentoNiveis: dano.sangramentoNiveis ?? 0 });
     const criticoEsp = dano.criticoEfetivo ? this._notaCriticoEspecializado(tipoDano, danoBase, armaId ?? "") : "";
     // v2.29.0 — Técnica Eficiente (LB p. 74): o botão de re-rolagem
     // do grau vive na mensagem de dano, só quando o ataque foi uma
@@ -1661,15 +1800,43 @@ export class ShinobiActor extends Actor {
     let esquivaModo = false;
     let bunbunBaika = false;
     let semDanoModo = false;
+    let consequenciaManobra = null;
     if (habilidadeId === "cc" || habilidadeId === "cd") {
       ehDesarmado = desarmado ?? (!poder && (categoriaNorm === "desarmado" || (categoria == null && typeof this.armaCorpoACorpoEquipada === "function" && !this.armaCorpoACorpoEquipada())));
-      const efeitos = efeitosModosAptidaoAtaque(lerModosLigados(this), { habilidadeId, desarmado: ehDesarmado, ehManobraEspecial, manobraEspecialId: opts.manobraEspecialId ?? null, investida: opts.investida === true, forca: this.atributo("for") });
+      const efeitos = efeitosModosAptidaoAtaque(lerModosLigados(this), { habilidadeId, desarmado: ehDesarmado, ehManobraEspecial, manobraEspecialId: opts.manobraEspecialId ?? null, investida: opts.investida === true, forca: this.atributo("for"),
+        bonusForca: Math.max(0, this.precisaoAtributo("for") - this.atributo("for")),
+        cc: this.habilidadeEfetiva("cc"), agilidade: this.atributo("agi"),
+        hachimonNivel: this.nivelHachimon(),
+        categoriaAlvo: typeof opts.categoriaAlvo === "string" ? opts.categoriaAlvo : null,
+        nivelDesarmeDistancia: this.nivelAptidao("desarmeDistancia") || 1,
+        nivelFlechadaJoelho: this.nivelAptidao("flechadaJoelho") || 1 });
+      consequenciaManobra = { semBloqueio: efeitos.semBloqueio === true,
+        todosAlcance: efeitos.todosAlcance === true,
+        difVigorAtordoante: efeitos.difVigorAtordoante ?? null,
+        difVigorDerrubar: efeitos.difVigorDerrubar ?? null,
+        rolagensProgressivo: efeitos.rolagensProgressivo ?? 0,
+        arremessarDistancia: efeitos.arremessarDistancia ?? 0,
+        arremessarColisao: efeitos.arremessarColisao ?? 0,
+        ajusteGrauManobra: efeitos.ajusteGrauManobra ?? 0,
+        criticoLento: efeitos.criticoLento === true,
+        fintarIncluso: efeitos.fintarIncluso === true,
+        seguirSombra: efeitos.seguirSombra === true };
       penalidadeModos = inteiroCombate(efeitos.penalidade) ?? 0;
       bonusModos = inteiroCombate(efeitos.bonusPrecisao) ?? 0;
       base = Math.max(0, base + (inteiroCombate(efeitos.bonusDano) ?? 0));
       notaModos = (Array.isArray(efeitos.notas) ? efeitos.notas : [])
         .filter((n) => typeof n === "string").join(" ");
       modosConsumidos = Array.isArray(efeitos.consumidos) ? efeitos.consumidos : [];
+      // Seguir Sombra (LB p. 71): exige acelerado — sem ele o
+      // ataque extra não existe; veto estruturado, modo fica.
+      if (efeitos.seguirSombra === true
+        && !this._condicaoAtiva?.("acelerado")
+        && !this._condicaoAtiva?.("superAcelerado")
+        && this.system?.derivados?.senninka?.acelerado !== true) {
+        const motivo = "Seguir Sombra exige estar acelerado (LB p. 71) — ataque extra não realizado.";
+        try { ui.notifications.warn(motivo); } catch { /* sem ui no teste */ }
+        return { vetado: true, motivo };
+      }
       esquivaModo = efeitos.esquiva === true;
       semDanoModo = efeitos.semDano === true;
       // v2.22.0 — Bunbun Baika (LB p. 152–153): o efeito dura até o
@@ -1758,6 +1925,20 @@ export class ShinobiActor extends Actor {
     if (relampagoPreparo.aplica && criticoMin < 17) {
       criticoMin = Math.max(2, criticoMin + relampagoPreparo.margemDelta);
       notaCritico = `${notaCritico ? notaCritico + " " : ""}Relâmpago Negro: margem de crítico ${criticoMin}–16.`;
+    }
+    // Lote A v3.77.358 — Domínio do Raio (LB p. 73): Crítico
+    // Aprimorado em efeito Raiton/Energizar, sem acumular com
+    // bônus igual já aplicado acima (Crítico Aprimorado/Relâmpago).
+    if (criticoMin < 17 && this.temTalentoId("dominioDoRaio")) {
+      const domRaio = planoDominioAptidao("dominioDoRaio", {
+        poderId: typeof opts.elemento === "string" ? opts.elemento : "",
+        efeitoId: typeof opts.efeitoId === "string" ? opts.efeitoId : "",
+        jaTemCriticoAprimorado: notaCritico.includes("Crítico Aprimorado")
+          || relampagoPreparo.aplica });
+      if (domRaio.margemDelta) {
+        criticoMin = Math.max(2, criticoMin + domRaio.margemDelta);
+        notaCritico = `${notaCritico ? notaCritico + " " : ""}Domínio do Raio (LB p. 73): margem de crítico ${criticoMin}–16.`;
+      }
     }
     // v2.26.0 — Regras da arma no ataque (LB p. 128–134).
     // v2.82.0 — pré-requisito não aparece no cartão de dano (pedido
@@ -1863,19 +2044,131 @@ export class ShinobiActor extends Actor {
     const notaConversao = converter
       ? `Dano convertido para ${letalNatural ? "não-letal" : "letal"} (LB p. 259–260)${conversaoGratis ? " — Punho de Ferro: escolha livre, sem penalidade" : ": −3 de precisão"}.`
       : "";
-    const penalidades = limitarPenalidade([penalidadePostura, penalidadeModos, penalidadeUsarArma, penalidadeArmaLB, penalidadeAlcanceValor, penalidadeConversao, Math.min(0, bonusPrecisaoSaneado), Math.min(0, bonusModos), ...condicaoAtaque.valores], tetoPenalidade);
+    const penalidades = limitarPenalidade([penalidadePostura, penalidadeModos, penalidadeUsarArma, penalidadeArmaLB, penalidadeAlcanceValor, penalidadeConversao, Math.min(0, bonusPrecisaoSaneado), Math.min(0, bonusModos), ...condicaoAtaque.valores], tetoPenalidade)
+      + (condicaoAtaque.foraDoLimite ?? 0);
     // Onda 239: habilidade gravada string ("10") concatenava
     // ("10"+0="100") e cunhava precisão no teto.
     const precisaoBase = numeroGravado(this.habilidadeEfetiva(
       habilidadeId, { categoria: entradaArma?.categoria ?? categoria, poder,
         armaId: idArma, desarmado: ehDesarmado,
         armaNome: entradaArma?.nome ?? armaNome }));
+    // Lote A v3.77.358 — Trabalho Duro (LB p. 83–84): a escolha do
+    // turno (flag) enfim tem leitor: +1 precisão de ataque e/ou
+    // +1 dano base, cumulativo com outras aptidões.
+    const trabalhoFlag = this._flagAptidao("trabalhoDuroAtivo");
+    const bonusTrabalhoPrecisao = bonusTrabalhoDuro(trabalhoFlag, "precisaoAtaque");
+    const bonusTrabalhoDano = bonusTrabalhoDuro(trabalhoFlag, "danoBase");
+    if (bonusTrabalhoDano && !semDanoModo) base = Math.max(0, base + bonusTrabalhoDano);
+    // Lote C: bônus Senjutsu (GAS p. 18) enfim consumidos no ataque.
+    const bonusSenjutsuPrecisao = this._bonusSenjutsuAtivo("precisaoAtaque") ? 1 : 0;
+    if (this._bonusSenjutsuAtivo("danoBase") && !semDanoModo)
+      base = Math.max(0, base + 2);
+    const notaTrabalho = (bonusTrabalhoPrecisao || bonusTrabalhoDano)
+      ? `Trabalho Duro (LB p. 83–84): ${bonusTrabalhoPrecisao ? "+1 de precisão no ataque" : "+1 de dano base"} (escolha do turno).` : "";
+    // Lote C2: gates clã/hijutsu no ataque real (arma equipada,
+    // modos, manobra, cena whitelist). Relâmpago Negro fica com o
+    // planoRelampagoNegro (margem já aplicada acima, não dobra).
+    const passivasAtaque = this._passivasFluxo({
+      origemId: typeof opts.origemId === "string" ? opts.origemId
+        : (typeof poder === "string" ? poder : poder?.id ?? ""),
+      efeitoId: typeof opts.efeitoId === "string" ? opts.efeitoId : "",
+      elemento: typeof opts.elemento === "string" ? opts.elemento : "",
+      habilidadeId, nivelUsado: Number(opts.nivelUsadoEfeito) || 0,
+      manobraId: typeof opts.manobraEspecialId === "string"
+        ? opts.manobraEspecialId : "",
+      desarmado: ehDesarmado,
+      golpeMultiplo: opts._golpeMultiplo?.golpe ?? 0,
+      cena: opts.passivasCena });
+    const danoPassivas = passivasAtaque.totais.danoBase ?? 0;
+    if (danoPassivas && !semDanoModo)
+      base = Math.max(0, base + danoPassivas);
+    const precisaoPassivas = passivasAtaque.totais.precisaoAtaque ?? 0;
+    const ignoraDurezaPassivas = Math.max(0,
+      passivasAtaque.totais.ignoraDureza ?? 0);
+    const notaPassivasAtaque = passivasAtaque.linhas
+      .filter((l) => !l.startsWith("Relâmpago Negro:")).join(" ");
+    // Lote B — passiva de arma especial/Tesouro do item equipado
+    // (id estável) consumida no ataque: dano/ignora/grau/sangra-
+    // mento somam silenciosos com nota; cena (empunhadura, alvo
+    // Jinchuuriki, energizada) só via opts.passivasCena whitelist.
+    const itemEspecial = [...(this.items ?? [])].find((i) =>
+      i?.type === "equipamento" && i.system?.equipada === true
+      && ARMAS_ESPECIAIS_ATAQUE.includes(i.system?.equipamentoId
+        || (i.system?.snsId ?? "").replace("sns.equipamento.", ""))) ?? null;
+    const armaEspecialId = itemEspecial
+      ? (itemEspecial.system?.equipamentoId
+        || (itemEspecial.system?.snsId ?? "").replace("sns.equipamento.", ""))
+      : "";
+    const cenaEspecial = opts.passivasCena
+      && typeof opts.passivasCena === "object" ? opts.passivasCena : {};
+    const planoEspecial = armaEspecialId && !ehDesarmado
+      ? planoPassivaArmaEspecialAtaque(armaEspecialId, {
+        ambidestria: this.temAptidao("ambidestria"),
+        forca: this.atributo("for"), espirito: this.atributo("esp"),
+        cc: this.habilidadeEfetiva("cc"),
+        elemento: typeof opts.elemento === "string" ? opts.elemento : "",
+        empunhadura: itemEspecial.getFlag?.("shinobi-no-sho", "armaEspecial")?.empunhadura
+          ?? (cenaEspecial.empunhaduraPesada === true ? "pesada"
+            : cenaEspecial.empunhaduraDupla === true ? "dupla" : ""),
+        quebrada: itemEspecial.getFlag?.("shinobi-no-sho", "armaEspecial")?.quebrada === true,
+        tecnicaPoderosa: /Técnica Poderosa/.test(String(opts.motivoAjusteGrau ?? "")),
+        alvoJinchuuriki: cenaEspecial.alvoJinchuuriki === true,
+        quantidadeEspadas: inteiroGravado(itemEspecial.system?.quantidade) ?? 1,
+        energizadaRaiton: cenaEspecial.energizadaRaiton === true
+          || (typeof opts.elemento === "string" && opts.elemento === "raiton"),
+        manobraId: typeof opts.manobraEspecialId === "string"
+          ? opts.manobraEspecialId : "" })
+      : null;
+    if (planoEspecial && !semDanoModo)
+      base = Math.max(0, base + planoEspecial.danoBaseDelta
+        + planoEspecial.danoArmaDelta);
+    const ignoraDurezaEspecial = planoEspecial?.ignoraDureza ?? 0;
+    const notaEspecial = planoEspecial?.notas.join(" ") ?? "";
+    // Seguir Sombra (LB p. 71): plano puro consumido — modo
+    // consumido neste ataque extra + acelerado provado (condição
+    // ou Senninka); sem acelerado, nota honesta, sem inventar ação.
+    let notaSeguirSombra = "";
+    if (modosConsumidos.includes("seguirSombra")) {
+      const acelerado = this._condicaoAtiva("acelerado")
+        || this._condicaoAtiva("superAcelerado")
+        || this.system?.derivados?.senninka?.acelerado === true;
+      const planoSombra = planoSeguirSombra(
+        { acelerado, arremessou: true });
+      notaSeguirSombra = planoSombra.ok ? planoSombra.linhas[0]
+        : `Seguir Sombra: ${planoSombra.motivo}`;
+    }
+    // Senninka (H1 p. 80-81): Dano Base +2 só em ataque do poder
+    // Senninka (derivado validado); Força +4 já entra no atributo.
+    let notaSenninkaAtaque = "";
+    const origemAtaque = typeof opts.origemId === "string"
+      ? opts.origemId : (typeof poder === "string" ? poder : poder?.id ?? "");
+    const danoSenninka = origemAtaque === "senninka"
+      ? (this.system?.derivados?.senninka?.danoBase ?? 0) : 0;
+    if (danoSenninka && !semDanoModo) {
+      base = Math.max(0, base + danoSenninka);
+      notaSenninkaAtaque = "Senninka: +2 de dano base neste ataque do poder (H1 p. 80-81).";
+    }
+    // LB p. 72: Voadora não recebe o bônus da Investida.
+    const semBonusInvestidaVoadora = opts.investida === true
+      && modosConsumidos.includes("voadora") ? 1 : 0;
     const precisao = ShinobiActor._numeroFaixaChat(
       (precisaoBase === null ? 0 : Math.trunc(precisaoBase))
       + bonusTamanho + Math.max(0, bonusPrecisaoSaneado)
+      - semBonusInvestidaVoadora
+      + bonusTrabalhoPrecisao + bonusSenjutsuPrecisao + precisaoPassivas
       + Math.max(0, bonusModos) + penalidades, -50, 100);
     const notaPostura = penalidadePostura ? `Lutar na Defensiva: ${penalidadePostura} de precisão no ataque corporal (LB p. 265).` : "";
-    const notaFinal = [nota, notaPostura, notaModos, notaTamanho, notaBunbun, notaUsarArma, notaArmaLB, notaCritico, notaArma, notaDanoExtra, notaAlcance, notaDaisho, notaConversao, condicaoAtaque.nota].filter(Boolean).join(" ");
+    // Lote A2 — Kyoudo Kyouka acumulado (LB p. 80–81): libera no
+    // ataque desarmado substituindo a base (sem bônus de dano/arma;
+    // Especialista/Maestria de precisão seguem), acertando ou não.
+    const kyoudoEstado = habilidadeId === "cc" && ehDesarmado && !poder
+      ? this.kyoudoAcumulado() : null;
+    let notaKyoudo = "";
+    if (kyoudoEstado && typeof kyoudoEstado === "object") {
+      base = Math.max(0, Number(kyoudoEstado.danoBase) || 0);
+      notaKyoudo = `Kyoudo Kyouka liberado (LB p. 80–81): dano base ${base} substitui o cálculo padrão; alvo atingido testa Acrobacia Dif ${kyoudoEstado.difAcrobacia ?? ""} ou fica Caído.`;
+    }
+    const notaFinal = [nota, notaPostura, notaModos, notaTamanho, notaBunbun, notaUsarArma, notaArmaLB, notaCritico, notaArma, notaDanoExtra, notaAlcance, notaDaisho, notaConversao, notaTrabalho, notaPassivasAtaque, notaEspecial, notaSeguirSombra, notaSenninkaAtaque, notaKyoudo, condicaoAtaque.nota].filter(Boolean).join(" ");
     const nomeHab = habilidadeId === "cc" ? "Combate Corporal" : "Combate à Distância";
     // v2.96.0 — Sem estoque p/ o arremesso, o ataque nao acontece.
     // P1 lote A: o veto avisa pelo motivo (quem chama mostra);
@@ -1885,9 +2178,18 @@ export class ShinobiActor extends Actor {
       return { vetado: true, motivo: this._motivoSemProjeteis(consumoProjeteis), consumoProjeteis };
     }
     return {
-      habilidadeId, precisao, criticoMin, base: semDanoModo ? 0 : ShinobiActor._numeroFaixaChat(base, 0, 999), ehDesarmado, modosConsumidos, esquivaModo, bunbunBaika,
+      habilidadeId, precisao, criticoMin, base: semDanoModo ? 0 : ShinobiActor._numeroFaixaChat(base, 0, 999), ehDesarmado, modosConsumidos, esquivaModo, bunbunBaika, consequenciaManobra,
       notaFinal, nomeHab, armaNome: armaNome ?? "", categoria: categoria ?? "", poder,
-      ehManobraEspecial, consumoProjeteis
+      ehManobraEspecial, consumoProjeteis,
+      ignoraDurezaPassivas: Math.max(ignoraDurezaPassivas,
+        ignoraDurezaEspecial,
+        Math.min(99, Math.max(0, inteiroCombate(opts.ignoraDurezaExtra) ?? 0))),
+      armaEspecialId: planoEspecial ? armaEspecialId : "",
+      ajusteGrauArmaEspecial: planoEspecial?.ajusteGrau ?? 0,
+      sangramentoCritico: planoEspecial?.sangramentoCritico ?? 0,
+      danoBaseIgualDurezaIgnorada:
+        planoEspecial?.danoBaseIgualDurezaIgnorada === true,
+      kyoudo: kyoudoEstado && typeof kyoudoEstado === "object" ? true : null
     };
   }
 
@@ -1904,6 +2206,9 @@ export class ShinobiActor extends Actor {
     // que o ataque realmente rola (direto, fluxo, grupo, sem defesa).
     // Onda 92: estoque que sumiu na corrida aborta ANTES dos modos.
     if (!(await this._consumirProjeteis(preparo))) return false;
+    // Lote A2 — Kyoudo libera acertando ou não (LB p. 80–81): o
+    // consumo é aqui, no ponto em que o ataque realmente rola.
+    if (preparo.kyoudo === true) await this.liberarKyoudo();
     // Onda 159: raiz do consumo com a mesma whitelist do preparo
     // saneado (id forjado não apaga Hachimon/Sharingan); esquiva só
     // com Combate Defensivo consumido; bunbun só boolean true.
@@ -1934,12 +2239,10 @@ export class ShinobiActor extends Actor {
 
   /** Onda 80 — Modos de defesa declarados (duram até a próxima
    * ação de defesa) são consumidos quando a defesa acontece.
-   * Nota honesta: os efeitos restantes dos modos de defesa
-   * (margem 4+ do Bloquear Arma/Contragolpe, Apanhar Objetos,
-   * Estilo Zui Quan, Instância de Falange) NÃO são automatizados
-   * — ficam com a mesa; o sistema aplica o +1 do Bloquear Arma
-   * (validarDefesa) e consome os modos. Combate Defensivo é modo
-   * de ataque, não entra aqui. */
+   * Auditoria v358 lote B: margem/crítico pós-defesa executam de
+   * verdade (_aplicarConsequenciasModosDefesa); posturas (Zui
+   * Quan/Falange) duram turnos e não consomem aqui. Combate
+   * Defensivo é modo de ataque, não entra aqui. */
   async _consumirModosDefesa(ctx = {}) {
     const ids = modosDefesaConsumiveis(lerModosLigados(this), ctx);
     if (!ids.length) return [];
@@ -1948,6 +2251,69 @@ export class ShinobiActor extends Actor {
       return atual;
     });
     return ids;
+  }
+
+  /** Auditoria v358 lote B — pós-defesa de verdade (antes só nota):
+   * Bloquear Arma crítico desarma automático (solta a arma da mão
+   * do atacante), margem 4+ executa Desarmar como ação livre
+   * (fluxo de defesa do atacante), Contragolpe executa o ataque
+   * oportuno (automático = sem teste de defesa, grau rolado; erro
+   * crítico continua falhando, LB p. 250) e Apanhar Objetos devolve
+   * o projétil com precisão do Bloqueio e dano base original
+   * (Lançar Projétil, GAS p. 31). Anti-forja: `consumidos` vem do
+   * consumo real do modo declarado e margem/crítico da rolagem do
+   * fluxo; sem permissão sobre o atacante, desarme fica p/ mesa.
+   * `this` = defensor; atacante = quem atacou. */
+  async _aplicarConsequenciasModosDefesa(atacante, consumidos, ctx = {}) {
+    const cons = consequenciasModosDefesa(consumidos, ctx);
+    const aplicadas = [];
+    for (const c of cons) {
+      try {
+        if (c.tipo === "desarmarAutomatico") {
+          const soltou = atacante
+            && ShinobiActor.usuarioPodeControlarAtor(atacante)
+            ? await atacante.soltarArmaDaMao?.().catch(() => null) : null;
+          aplicadas.push({ ...c, aplicado: !!soltou,
+            nota: `${c.nota}${soltou ? ` Arma de ${atacante.name} solta da mão.` : " Solte a arma do atacante (sem permissão p/ aplicar daqui)."}` });
+        } else if (c.tipo === "desarmarLivre") {
+          const arma = this.armaCorpoACorpoEquipada?.() ?? null;
+          const res = atacante
+            ? await this.rollManobraEspecial("desarmar",
+              { armaId: arma?.id ?? "", defensor: atacante,
+                notaExtra: "Desarmar como ação livre do Bloquear Arma (LB p. 69)." })
+            : null;
+          aplicadas.push({ ...c, aplicado: !!res });
+        } else if (c.tipo === "oportuno" || c.tipo === "oportunoAutomatico") {
+          const arma = this.armaCorpoACorpoEquipada?.() ?? null;
+          const danoArma = arma?.system?.danoArma ?? 0;
+          const res = atacante
+            ? await this.rollAtaqueOportuno(danoArma,
+              { alvo: atacante,
+                sucessoAutomatico: c.tipo === "oportunoAutomatico",
+                notaExtra: c.nota })
+            : null;
+          aplicadas.push({ ...c, aplicado: !!res });
+        } else if (c.tipo === "devolver") {
+          const difAlvo = atacante?.difDefesaContra?.(this, "cd") ?? null;
+          const res = await this.rollTeste(c.precisaoBloqueio,
+            "Apanhar Objetos — devolver projétil (Lançar Projétil, GAS p. 31)",
+            difAlvo);
+          const danoFinal = res.sucesso && !res.erroCritico
+            ? Math.max(0, Math.trunc(c.danoBaseOriginal)) * (res.grau ?? 1) : 0;
+          await ShinobiActor._criarMensagemChat({
+            speaker: ChatMessage.getSpeaker({ actor: this }),
+            flavor: "Apanhar Objetos — devolução",
+            content: `<p>${escaparHtmlChat(c.nota)} ${res.sucesso && !res.erroCritico
+              ? `Acertou ${escaparHtmlChat(atacante?.name ?? "o atacante")}: dano base original ${Math.trunc(c.danoBaseOriginal)} × grau ${res.grau ?? 1} = <strong>${danoFinal}</strong>.`
+              : "A devolução não acertou."}</p>${danoFinal > 0 && atacante ? ShinobiActor._htmlPropostaDano(atacante, danoFinal, {}) : ""}`,
+            flags: { "shinobi-no-sho": { tipo: "apanhar-objetos-devolucao",
+              atorId: this.id, alvoId: atacante?.id ?? null, danoFinal } },
+            messageMode: "public" });
+          aplicadas.push({ ...c, aplicado: true, danoFinal });
+        }
+      } catch { aplicadas.push({ ...c, aplicado: false }); }
+    }
+    return aplicadas;
   }
 
 
@@ -1994,9 +2360,12 @@ export class ShinobiActor extends Actor {
       : typeof poderBruto?.nome === "string" ? poderBruto.nome
         : typeof poderBruto?.id === "string" ? poderBruto.id : "")
       .trim() || null;
-    const ajusteGrau = typeof opts.ajusteGrau === "number"
+    // Lote B — Decapitar +0,5 do preparo (só 0|0,5 saneado;
+    // não acumula Técnica Poderosa já barrado no preparo).
+    const ajusteGrau = (typeof opts.ajusteGrau === "number"
       && Number.isFinite(opts.ajusteGrau)
-      ? Math.trunc(Math.min(3, Math.max(-3, opts.ajusteGrau)) * 2) / 2 : 0;
+      ? Math.trunc(Math.min(3, Math.max(-3, opts.ajusteGrau)) * 2) / 2 : 0)
+      + (preparo.ajusteGrauArmaEspecial === 0.5 ? 0.5 : 0);
     // Onda 159: crítico com erro crítico não é crítico (LB p. 250).
     const criticoRes = res.critico === true && res.erroCritico !== true;
     const erroCriticoRes = res.erroCritico === true;
@@ -2058,13 +2427,20 @@ export class ShinobiActor extends Actor {
     // danoBaseEfetivo (a re-rolagem da Técnica Eficiente o reutiliza).
     // v2.61.0 — dano fixo fora do grau, dureza em dobro contra ele
     // (LB p. 258, 274–275): Meteoros/Dano Contínuo/técnica fixa.
+    // Lote B — Kabutowari: dureza que reduziria soma ao dano base
+    // (H1 p. 85–86), antes de ignorá-la.
+    const durezaAlvo = Math.max(0, Math.trunc(numeroGravado(opts.dureza) ?? 0));
+    if (preparo.danoBaseIgualDurezaIgnorada === true && acertou)
+      base = Math.max(0, base + Math.min(durezaAlvo,
+        Math.max(0, inteiroCombate(opts.ignorarDureza) ?? 0)));
     const durezaRes = danoComDureza(base,
       // Onda 239: dureza gravada string decimal reduz (hex não);
       // só reduz dano, aceitar não cunha.
-      Math.max(0, Math.trunc(numeroGravado(opts.dureza) ?? 0)),
+      durezaAlvo,
       { danoFixo: Math.min(200, Math.max(0, inteiroCombate(opts.danoFixo) ?? 0)),
-        ignorarDureza: Math.max(0, inteiroCombate(opts.ignorarDureza) ?? 0)
-          + (regraEspecialArmaGas(idArma)?.ignoraDureza ?? 0) });
+        // Decisão Ricardo (lote A): fontes diferentes = maior.
+        ignorarDureza: Math.max(Math.max(0, inteiroCombate(opts.ignorarDureza) ?? 0),
+          regraEspecialArmaGas(idArma)?.ignoraDureza ?? 0) });
     const danoBaseEfetivo = acertou ? durezaRes.base : 0;
     const danoFixoEfetivo = acertou ? durezaRes.fixo : 0;
     let danoFinal = acertou ? Math.ceil(danoBaseEfetivo * grauEfetivo) + danoFixoEfetivo : 0;
@@ -2072,7 +2448,10 @@ export class ShinobiActor extends Actor {
     // a conta do card mostra a elevação, não "5 × 3 = 20".
     const criticoAplicado = acertou && criticoRes && grauEfetivo > grauEfetivoBruto;
     const grauTexto = (ajusteGrau || pisoAplicado || criticoAplicado) ? `Grau ${grauBaseSaneado}${ajusteGrau ? ` ${ajusteGrau > 0 ? "+" : ""}${ajusteGrau}` : ""} = ${grauEfetivo}${criticoAplicado ? " (crítico)" : ""}${motivoAjusteGrau ? ` (${motivoAjusteGrau})` : ""}${pisoAplicado ? ` (Ataque Pesado: grau mínimo ${grauMinimo}, LB p. 204–205)` : ""}` : `Grau ${grauBaseSaneado}`;
-    return { acertou, grauEfetivo, grauBase: grauBaseSaneado, criticoEfetivo, danoFinal, danoBaseEfetivo, danoFixoEfetivo, base, grauTexto, notaCriticoAtemi, pisoAplicado, grauMinimo };
+    // Lote B/A — Sucção de Sangue: decisão Ricardo, só ao critar
+    // (não grau 3; H2 p. 43–44). Nível extra além do crítico letal.
+    const sangramentoNiveis = criticoEfetivo && preparo.sangramentoCritico === 1 ? 1 : 0;
+    return { acertou, grauEfetivo, grauBase: grauBaseSaneado, criticoEfetivo, danoFinal, danoBaseEfetivo, danoFixoEfetivo, base, grauTexto, notaCriticoAtemi, pisoAplicado, grauMinimo, sangramentoNiveis };
   }
 
   /**
@@ -2187,9 +2566,22 @@ export class ShinobiActor extends Actor {
     // junto (o desempate do teste oposto compara as precisões).
     // Onda 159: bônus só number em faixa ([99]/Infinity não cunham).
     const bonus = Math.min(20, Math.max(-20, inteiroCombate(opts.bonusPrecisao) ?? 0));
+    // Lote C2: Karamatsu/Anatomia Zetsu (precisaoDefesa) na defesa
+    // real; gate só com manobra/cena informada (whitelist).
+    const passivasDefesa = this._passivasFluxo({
+      manobraId: typeof opts.manobraId === "string" ? opts.manobraId : "",
+      cena: opts.cenaPassivas });
+    const bonusPassivasDefesa = passivasDefesa.totais.precisaoDefesa ?? 0;
+    // Lote A2 — Trabalho Duro (LB p. 83–84): +1 de precisão na
+    // defesa (Bloqueio/Antecipar aqui; Esquiva no derivado ESQ).
+    const bonusTrabalhoDefesa = bonusTrabalhoDuro(
+      this._flagAptidao("trabalhoDuroAtivo"), "precisaoDefesa");
     const precisao = ShinobiActor._numeroFaixaChat(
-      this.habilidadeEfetiva(habilidadeId, opts) + bonusPostura + bonus, -50, 100);
-    const res = await this.rollTeste(precisao, bonusPostura ? `${label || "Defesa"} (+3 Defesa Total)` : (label || "Defesa"), null, { confronto: opts.confronto === true });
+      this.habilidadeEfetiva(habilidadeId, opts) + bonusPostura + bonus
+        + bonusPassivasDefesa + bonusTrabalhoDefesa, -50, 100);
+    const rotuloDefesa = (bonusPostura ? `${label || "Defesa"} (+3 Defesa Total)` : (label || "Defesa"))
+      + (bonusPassivasDefesa ? ` (${passivasDefesa.linhas.join(" ")})` : "");
+    const res = await this.rollTeste(precisao, rotuloDefesa, null, { confronto: opts.confronto === true });
     return { ...res, precisao };
   }
 
@@ -2220,7 +2612,8 @@ export class ShinobiActor extends Actor {
       : typeof manual === "string" && /^-?\d+(\.\d+)?$/.test(manual.trim())
         ? Number(manual) : null;
     return Math.max(faixa(inteiroDerivado(this.system?.derivados?.durezaCorpo?.valor)),
-      faixa(manualNum)) + (this.bonusJuuinka()?.totais.durezaCorpo ?? 0);
+      faixa(manualNum)) + (this.bonusJuuinka()?.totais.durezaCorpo ?? 0)
+      + (this._bonusSenjutsuAtivo?.("durezaCorpo") ? 1 : 0);
   }
 
   /** Nível do talento Instinto de Batalha (0 sem ele); Nv 2 reduz o teto de penalidade para −2 (LB p. 244). */
@@ -2294,6 +2687,8 @@ export class ShinobiActor extends Actor {
     const evo = evolucaoEfeitoComum(ataque?.efeitoId ?? preparo?.efeitoId ?? "",
       ataque?.nivelUsadoEfeito ?? preparo?.nivelUsadoEfeito ?? 0);
     const carate = Math.max(evo.ignorarDurezaCorpo,
+      Math.min(99, Math.max(0,
+        inteiroCombate(preparo?.ignoraDurezaPassivas) ?? 0)),
       (preparo?.modosConsumidos ?? []).includes("golpeCarate") ? 2 : 0,
       (preparo?.poderId === "fuuton" && this.temTalentoId("elementoNaturalFuuton")) ? 2 : 0);
     if (!alvo || preparo?.ehDesarmado !== true || !this.juuken()) return carate;
@@ -2403,6 +2798,11 @@ export class ShinobiActor extends Actor {
         penalizar(-3, "alvo desprevenido: defesa debilitada (−3) (LB p. 277)");
       }
     }
+    // Seguir Sombra (LB p. 71): alvo no ar fica desprevenido em
+    // Esquiva/Antecipar (−3, sem duplicar com a condição).
+    if (opts.seguirSombra === true && ["esquiva", "antecipar"].includes(tipo)
+      && !this._condicaoAtiva("desprevenido"))
+      penalizar(-3, "alvo no ar (Seguir Sombra): desprevenido em Esquiva/Antecipar, defesa debilitada (−3) (LB p. 71, 277)");
     if (this._condicaoAtiva("exausto")) {
       penalizar(-3, "alvo exausto: defesa debilitada (−3) (LB p. 277)");
     } else if (this._condicaoAtiva("fatigado")) {
@@ -2456,6 +2856,10 @@ export class ShinobiActor extends Actor {
       const notaExtra = typeof extra.nota === "string" ? extra.nota : "";
       if (valorExtra > 0) { bonusPositivo += valorExtra; itens.push({ valor: valorExtra, nota: notaExtra }); }
       else penalizar(valorExtra, notaExtra);
+    }
+    if (this._bonusSenjutsuAtivo?.("precisaoDefesa")) {
+      bonusPositivo += 1;
+      itens.push({ valor: 1, nota: "bônus de Senjutsu: +1 de precisão de defesa (GAS p. 18)" });
     }
     const teto = this.nivelInstintoBatalha() >= 2 ? -2 : -3;
     const somaPenalidades = penalidades.reduce((t, v) => t + Math.min(0, v), 0);
@@ -2559,6 +2963,9 @@ export class ShinobiActor extends Actor {
   // de ataque que NÃO seja em área). Contra área valem Esquiva e Antecipar
   // (LB p. 86–88). `opts.area` vem da flag do fluxo (ver `usar()`).
   if (tipo === "bloqueio") {
+    // v3.77.358 lote B — Chute Inverso/Soco Agarrado (LB p. 70/72).
+    if (opts.semBloqueio === true)
+      return { valida: false, motivo: "Bloqueio impossível contra Chute Inverso/Soco Agarrado — o alvo não pode se defender usando Bloqueio (LB p. 70, 72)." };
     // v3.77.322 — evoluções: Orbe Nv7+ sem Bloqueio (GAS p. 48-49);
     // Raio só arma especial (LB p. 95-96) — katana comum não basta.
     const evoBloqueio = evolucaoEfeitoComum(opts.efeitoId ?? "",
@@ -2615,6 +3022,10 @@ export class ShinobiActor extends Actor {
       return { valida: true, ...resBloqueio };
     }
     if (tipo === "evadir") {
+      // Seguir Sombra (LB p. 71): no ar, sem Evadir nem defesa
+      // que necessite deslocamento.
+      if (opts.seguirSombra === true)
+        return { valida: false, motivo: "Evadir impossível contra Seguir Sombra — alvo no ar não usa Evadir nem defesa com deslocamento (LB p. 71)." };
       // v2.71.0 — Evadir no cartao de chat (ditado Ricardo): defesa
       // com deslocamento (LB p. 266-267; GAS p. 86), teste de LM.
       if (semDeslocar) return { valida: false, motivo: "Evadir impossível: alvo agarrado/impedido não pode se deslocar contra um ataque em área (LB p. 86–87, 278)." };
@@ -2638,8 +3049,15 @@ export class ShinobiActor extends Actor {
       // v3.77.321 — técnica defensiva COMPRADA (não qualquer
       // jutsu na ficha): comum defensiva escolhida ou restrita
       // que declara a manobra e está possuída.
-      const temTecnica = this.tecnicasDefensivasCompradas().length > 0;
-      if (!temTecnica) return { valida: false, motivo: "Defender com Técnica exige uma técnica defensiva comprada (Barreira, Repelir, Pele de Pedra ou restrita defensiva possuída — LB p. 266–267)." };
+      const tecnicasDef = this.tecnicasDefensivasCompradas();
+      // Lote C consumo: Escudo nao defende area; Parede so area.
+      const temTecnica = tecnicasDef.some((t) => !t.kugutsu
+        || (opts.area === true) === (t.defenderTecnica.area === true));
+      if (!temTecnica) return { valida: false, motivo: tecnicasDef.length
+        ? (opts.area
+          ? "Defender com Técnica em área: Escudo de Chakra não defende área — só Parede ou técnica defensiva comprada (H2 p. 94–95)."
+          : "Defender com Técnica fora de área: Parede só defende área — só Escudo de Chakra ou técnica defensiva comprada (H2 p. 94–95).")
+        : "Defender com Técnica exige uma técnica defensiva comprada (Barreira, Repelir, Pele de Pedra ou restrita defensiva possuída — LB p. 266–267)." };
       // v2.35.0/v2.37.0 — as condições debilitam as reações de
       // defesa (caído −3 contra corpo-a-corpo e área, LB p. 277;
       // defesa debilitada genérica, LB p. 276–278). Agarrado/
@@ -2950,7 +3368,28 @@ export class ShinobiActor extends Actor {
           typeof efeito.nivel === "number" ? efeito.nivel : 1);
       }
     }
+    // Lote C consumo — Escudo de Chakra/Parede (H2 p. 94-95) no
+    // prompt: marionete defende a si; marionetista defende a si
+    // com a marionete conectada (Parede: ate 3 medias atras).
+    if (this.type === "marionete")
+      lista.push(...tecnicasDefensivasKugutsu([this],
+        { donoId: this.system?.marionete?.marionetistaId ?? "" }));
+    else if (typeof this.marionetes === "function")
+      lista.push(...tecnicasDefensivasKugutsu(this.marionetes(),
+        { donoId: this.id }));
     return lista;
+  }
+
+  /** Lote C consumo — quem paga o Defender com Técnica: dono da
+   * marionete na Parede (marionete sem chakra próprio, H2 p. 89);
+   * nos demais casos, o próprio defensor. */
+  _pagadorTecnicaDefensiva(validacao) {
+    if (validacao?.kugutsu && validacao.pagadorId
+      && validacao.pagadorId !== this.id) {
+      const dono = ShinobiActor._atorPorReferencia("", validacao.pagadorId);
+      if (dono) return dono;
+    }
+    return this;
   }
 
   /**
@@ -2959,11 +3398,30 @@ export class ShinobiActor extends Actor {
    * derivado do catálogo (comum: custoChakraEfeito; restrita:
    * custo estruturado do preview/plano, null = texto da mesa).
    */
-  validarTecnicaDefensiva(chave, { nivel = null, usoSeguinte = false } = {}) {
+  validarTecnicaDefensiva(chave, { nivel = null, usoSeguinte = false, area = null } = {}) {
     const t = this.tecnicasDefensivasCompradas()
       .find((x) => x.chave === chave) ?? null;
     if (!t) return { valida: false,
-      motivo: "Defender com Técnica exige uma técnica defensiva comprada (Barreira, Repelir, Pele de Pedra ou restrita defensiva possuída — LB p. 266–267)." };
+      motivo: "Defender com Técnica exige uma técnica defensiva comprada (Barreira, Repelir, Pele de Pedra, restrita defensiva possuída ou Escudo/Parede de marionete conectada — LB p. 266–267; H2 p. 94–95)." };
+    // Lote C consumo — Escudo sem area; Parede so area (H2 p. 94-95).
+    if (t.kugutsu) {
+      if (area === true && t.defenderTecnica.area !== true)
+        return { valida: false, tecnica: t,
+          motivo: `${t.nome}: não defende ataques em área (H2 p. 94).` };
+      if (area === false && t.defenderTecnica.area === true)
+        return { valida: false, tecnica: t,
+          motivo: `${t.nome}: só defende ataques em área (H2 p. 95).` };
+      return { valida: true, tecnica: t, nome: t.nome,
+        efeitoId: t.efeitoId, nivelUsado: 1, nivelMax: 1,
+        notaEvolucao: (t.notas ?? []).join(" "),
+        custoChakra: t.defenderTecnica.custoChakra ?? 0,
+        custoVariavel: false,
+        bonusPrecisao: t.defenderTecnica.bonusLM ?? 0,
+        dureza: t.defenderTecnica.dureza ?? null,
+        acao: t.acao, fonte: t.fonte, kugutsu: true,
+        marioneteId: t.marioneteId, dispositivoId: t.dispositivoId,
+        pagadorId: t.pagadorId };
+    }
     const pedido = inteiroGravado(nivel);
     const nivelUsado = pedido === null || pedido === 0 ? t.nivelMax : pedido;
     if (nivelUsado < t.nivelMin || nivelUsado > t.nivelMax)
@@ -3006,7 +3464,9 @@ export class ShinobiActor extends Actor {
    * comprado; custo deriva do catálogo na validação. */
   _seletorTecnicaDefensiva() {
     const opcoes = this.tecnicasDefensivasCompradas().map((t) =>
-      `<option value="${escaparHtmlChat(t.chave)}">${escaparHtmlChat(t.nome)} (Nv ${t.nivelMin}–${t.nivelMax})</option>`).join("");
+      `<option value="${escaparHtmlChat(t.chave)}">${escaparHtmlChat(t.nome)}${t.kugutsu
+        ? ` (dureza ${t.defenderTecnica.dureza}, ${t.defenderTecnica.custoChakra} de chakra do dono, ${t.fonte})`
+        : ` (Nv ${t.nivelMin}–${t.nivelMax})`}</option>`).join("");
     if (!opcoes) return "";
     return `<p><label>Defender com Técnica: <select data-tecnica-defensiva aria-label="Técnica defensiva comprada">${opcoes}</select></label> <label>Nível usado <input type="number" inputmode="numeric" data-tecnica-nivel aria-label="Nível usado da técnica defensiva" min="1" max="10" step="1" placeholder="máx." style="width: 4em"></label> — custo de chakra do catálogo, pago antes do teste de LM (LB p. 266–267).</p>`;
   }
@@ -3031,7 +3491,7 @@ export class ShinobiActor extends Actor {
     const bonusTamanho = ShinobiActor._numeroFaixaChat(ataque.bonusDefesaTamanho, 0, 10); // onda 159
     const opcoes = [];
     for (const tipo of ["esquiva", "bloqueio", "antecipar", "evadir", "tecnica"]) {
-      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: ataque.flanqueando === true, categoria: ataque.categoria ?? "", area: ataque.area === true, meteorosMirado: ataque.meteorosMirado === true, efeitoId: ataque.efeitoId ?? "", nivelUsadoEfeito: ataque.nivelUsadoEfeito ?? 0 });
+      const v = defensor.validarDefesa(this, tipo, { habilidadeId, poder: ataque.poder ?? null, flanqueando: ataque.flanqueando === true, categoria: ataque.categoria ?? "", area: ataque.area === true, meteorosMirado: ataque.meteorosMirado === true, semBloqueio: ataque.semBloqueio === true || ataque.preparo?.consequenciaManobra?.semBloqueio === true, seguirSombra: ataque.preparo?.consequenciaManobra?.seguirSombra === true, efeitoId: ataque.efeitoId ?? "", nivelUsadoEfeito: ataque.nivelUsadoEfeito ?? 0 });
       opcoes.push({ tipo, ...v });
     }
     const validas = opcoes.filter((o) => o.valida);
@@ -3123,7 +3583,17 @@ export class ShinobiActor extends Actor {
     // Onda 179: letal só true/ausente ("false"/0/null era letal);
     // manobra só da whitelist; texto só string.
     const texto = (v) => typeof v === "string" ? v.slice(0, 500) : "";
-    return { difAlvo: numeroDecimalChat(opts.difAlvo) === null ? null : ShinobiActor._numeroFaixaChat(opts.difAlvo, -50, 200), danoBase: ShinobiActor._numeroFaixaChat(opts.danoBase, 0, 999), label: texto(opts.label), categoria: texto(opts.categoria), poder: typeof opts.poder === "string" ? opts.poder : (typeof opts.poder?.nome === "string" ? opts.poder.nome : typeof opts.poder?.id === "string" ? opts.poder.id : null), bonusPrecisao: ShinobiActor._numeroFaixaChat(opts.bonusPrecisao, -20, 20), tipoDano: ShinobiActor._tipoDanoSeguro(opts.tipoDano), ajusteGrau: ShinobiActor._numeroFaixaChat(opts.ajusteGrau, -3, 3), motivoAjusteGrau: texto(opts.motivoAjusteGrau), nota: texto(opts.nota), area: opts.area === true, camuflagem: [2, 4].includes(opts.camuflagem?.falhaMax) ? { tipo: opts.camuflagem.falhaMax === 4 ? "total" : "parcial", falhaMax: opts.camuflagem.falhaMax, rerolarErro: opts.camuflagem.rerolarErro === true } : null, desarmado: opts.desarmado === true ? true : opts.desarmado === false ? false : null, ehManobraEspecial: opts.ehManobraEspecial === true, tamanhoAtacanteId: typeof opts.tamanhoAtacanteId === "string" ? opts.tamanhoAtacanteId : null, armaNome: texto(opts.armaNome), armaId: texto(opts.armaId), distancia: numeroDecimalChat(opts.distancia) === null ? null : ShinobiActor._numeroFaixaChat(opts.distancia, 0, 9999), acaoCompleta: opts.acaoCompleta === true, investida: opts.investida === true, manobraEspecialId: ["agarrar", "atropelar", "derrubar", "desarmar", "empurrar"].includes(opts.manobraEspecialId) ? opts.manobraEspecialId : null, bonusDefesaTamanho: ShinobiActor._numeroFaixaChat(opts.bonusDefesaTamanho, 0, 10), manobraDanoArma: ShinobiActor._numeroFaixaChat(opts.manobraDanoArma, 0, 20), agarrarAgressivo: opts.agarrarAgressivo === true, libertarAgarreParId: typeof opts.libertarAgarreParId === "string" ? opts.libertarAgarreParId.slice(0, 80) : null, desarmeAgressivo: opts.desarmeAgressivo === true, derrubarAgressivo: opts.derrubarAgressivo === true, arremessar: opts.arremessar === true, meteorosMirado: opts.meteorosMirado === true, efeitoId: efeitoComumPorId(typeof opts.efeitoId === "string" ? opts.efeitoId : "")?.id ?? "", nivelUsadoEfeito: ShinobiActor._numeroFaixaChat(opts.nivelUsadoEfeito, 0, 10), danoFixo: ShinobiActor._numeroFaixaChat(opts.danoFixo, 0, 200), letal: (opts.converterLetalidade === true && !opts.poder && opts.ehManobraEspecial !== true) ? !(opts.letal === true || opts.letal === undefined) : (opts.letal === true || opts.letal === undefined), letalNatural: opts.letal === true || opts.letal === undefined, converterLetalidade: opts.converterLetalidade === true, maoInabil: opts.maoInabil === true, improvisada: opts.improvisada === true, tamanhoArma: typeof opts.tamanhoArma === "string" ? opts.tamanhoArma.slice(0, 40) : null, formaDesarmadaId: ["basico", "potenciaBesta", "nekozume", "juuken"].includes(opts.formaDesarmadaId) ? opts.formaDesarmadaId : null, preparo: opts.preparo && typeof opts.preparo === "object" ? ShinobiActor._sanearPreparoFluxo(opts.preparo) : null }; // onda 194: preparo gravado já saneado
+    return { difAlvo: numeroDecimalChat(opts.difAlvo) === null ? null : ShinobiActor._numeroFaixaChat(opts.difAlvo, -50, 200), danoBase: ShinobiActor._numeroFaixaChat(opts.danoBase, 0, 999), label: texto(opts.label), categoria: texto(opts.categoria), poder: typeof opts.poder === "string" ? opts.poder : (typeof opts.poder?.nome === "string" ? opts.poder.nome : typeof opts.poder?.id === "string" ? opts.poder.id : null), bonusPrecisao: ShinobiActor._numeroFaixaChat(opts.bonusPrecisao, -20, 20), tipoDano: ShinobiActor._tipoDanoSeguro(opts.tipoDano), ajusteGrau: ShinobiActor._numeroFaixaChat(opts.ajusteGrau, -3, 3), motivoAjusteGrau: texto(opts.motivoAjusteGrau), nota: texto(opts.nota), area: opts.area === true, camuflagem: [2, 4].includes(opts.camuflagem?.falhaMax) ? { tipo: opts.camuflagem.falhaMax === 4 ? "total" : "parcial", falhaMax: opts.camuflagem.falhaMax, rerolarErro: opts.camuflagem.rerolarErro === true } : null, desarmado: opts.desarmado === true ? true : opts.desarmado === false ? false : null, ehManobraEspecial: opts.ehManobraEspecial === true, tamanhoAtacanteId: typeof opts.tamanhoAtacanteId === "string" ? opts.tamanhoAtacanteId : null, armaNome: texto(opts.armaNome), armaId: texto(opts.armaId), distancia: numeroDecimalChat(opts.distancia) === null ? null : ShinobiActor._numeroFaixaChat(opts.distancia, 0, 9999), acaoCompleta: opts.acaoCompleta === true, investida: opts.investida === true, manobraEspecialId: ["agarrar", "atropelar", "derrubar", "desarmar", "empurrar"].includes(opts.manobraEspecialId) ? opts.manobraEspecialId : null, bonusDefesaTamanho: ShinobiActor._numeroFaixaChat(opts.bonusDefesaTamanho, 0, 10), manobraDanoArma: ShinobiActor._numeroFaixaChat(opts.manobraDanoArma, 0, 20), agarrarAgressivo: opts.agarrarAgressivo === true, libertarAgarreParId: typeof opts.libertarAgarreParId === "string" ? opts.libertarAgarreParId.slice(0, 80) : null, desarmeAgressivo: opts.desarmeAgressivo === true, derrubarAgressivo: opts.derrubarAgressivo === true, arremessar: opts.arremessar === true, meteorosMirado: opts.meteorosMirado === true, semBloqueio: opts.semBloqueio === true || opts.preparo?.consequenciaManobra?.semBloqueio === true, categoriaAlvo: texto(opts.categoriaAlvo), efeitoId: efeitoComumPorId(typeof opts.efeitoId === "string" ? opts.efeitoId : "")?.id ?? "", nivelUsadoEfeito: ShinobiActor._numeroFaixaChat(opts.nivelUsadoEfeito, 0, 10), danoFixo: ShinobiActor._numeroFaixaChat(opts.danoFixo, 0, 200), letal: (opts.converterLetalidade === true && !opts.poder && opts.ehManobraEspecial !== true) ? !(opts.letal === true || opts.letal === undefined) : (opts.letal === true || opts.letal === undefined), letalNatural: opts.letal === true || opts.letal === undefined, converterLetalidade: opts.converterLetalidade === true, maoInabil: opts.maoInabil === true, improvisada: opts.improvisada === true, tamanhoArma: typeof opts.tamanhoArma === "string" ? opts.tamanhoArma.slice(0, 40) : null, formaDesarmadaId: ["basico", "potenciaBesta", "nekozume", "juuken"].includes(opts.formaDesarmadaId) ? opts.formaDesarmadaId : null, preparo: opts.preparo && typeof opts.preparo === "object" ? ShinobiActor._sanearPreparoFluxo(opts.preparo) : null,
+      // Auditoria v358 lote B — consequências da técnica no fluxo:
+      // só valores fechados do livro; posse é reconferida na
+      // resolução (card forjado não cunha Impacto/Elevada/Fogo).
+      impactoDifComum: Number.isInteger(opts.impactoDifComum)
+        && opts.impactoDifComum >= 0 && opts.impactoDifComum <= 40
+        ? opts.impactoDifComum : null,
+      difPericiaElevada: opts.difPericiaElevada === 2 ? 2 : 0,
+      ambienteFechadoDominioFogo: opts.ambienteFechadoDominioFogo === true,
+      elemento: typeof opts.elemento === "string"
+        ? opts.elemento.slice(0, 40) : "" }; // onda 194: preparo gravado já saneado
   }
 
   /** v2.87.0 — Preparo fotografado no anúncio: resolução reutiliza,
@@ -3157,6 +3627,21 @@ export class ShinobiActor extends Actor {
     const modosSaneados = Array.isArray(p?.modosConsumidos)
       ? [...new Set(p.modosConsumidos.filter((m) => modosPermitidos.has(m)))]
           .slice(0, 24) : [];
+    const consBruta = p?.consequenciaManobra && typeof p.consequenciaManobra === "object"
+      ? p.consequenciaManobra : null;
+    const consequenciaManobra = consBruta ? {
+      semBloqueio: consBruta.semBloqueio === true && modosSaneados.some((m) => ["chuteInverso", "socoAgarrado"].includes(m)),
+      todosAlcance: consBruta.todosAlcance === true,
+      difVigorAtordoante: modosSaneados.includes("ataqueAtordoante") ? (f(consBruta.difVigorAtordoante, 0, 60) || null) : null,
+      difVigorDerrubar: modosSaneados.some((m) => ["derrubarAgressivo", "voadora"].includes(m)) ? (f(consBruta.difVigorDerrubar, 0, 60) || null) : null,
+      rolagensProgressivo: modosSaneados.includes("ataqueProgressivo") && [2, 3].includes(consBruta.rolagensProgressivo) ? consBruta.rolagensProgressivo : 0,
+      arremessarDistancia: modosSaneados.includes("arremessar") ? f(consBruta.arremessarDistancia, 0, 10) : 0,
+      arremessarColisao: modosSaneados.includes("arremessar") ? f(consBruta.arremessarColisao, 0, 10) : 0,
+      ajusteGrauManobra: consBruta.ajusteGrauManobra === -1 ? -1 : 0,
+      criticoLento: consBruta.criticoLento === true && modosSaneados.includes("flechadaJoelho"),
+      fintarIncluso: consBruta.fintarIncluso === true && modosSaneados.includes("chuteInverso"),
+      seguirSombra: consBruta.seguirSombra === true && modosSaneados.includes("seguirSombra")
+    } : null;
     return {
       habilidadeId: p?.habilidadeId === "cd" ? "cd" : "cc",
       precisao: Math.trunc(f(p?.precisao, -20, 60)), // onda 239
@@ -3166,6 +3651,8 @@ export class ShinobiActor extends Actor {
       // Onda 239: margem fracionária sobe (14,9 exigia 15).
       criticoMin: Math.ceil(ShinobiActor._criticoMinSeguro(p?.criticoMin)),
       ehDesarmado: p?.ehDesarmado === true,
+      // Lote A2: Kyoudo só boolean do card; estado vem da flag.
+      kyoudo: p?.kyoudo ? true : null,
       modosConsumidos: modosSaneados,
       // Esquiva do Combate Defensivo só se o modo foi consumido.
       esquivaModo: p?.esquivaModo === true && modosSaneados.includes("combateDefensivo"),
@@ -3177,6 +3664,20 @@ export class ShinobiActor extends Actor {
       categoria: texto(p?.categoria, 40).trim(),
       poder: texto(p?.poder, 80).trim() || null,
       ehManobraEspecial: p?.ehManobraEspecial === true,
+      consequenciaManobra,
+      // Lote B — sem isto o fluxo perdia ignora das passivas/arma
+      // especial (gate morto) e Decapitar/Sucção; tetos fechados.
+      ignoraDurezaPassivas: Math.min(99, Math.max(0,
+        Math.floor(f(p?.ignoraDurezaPassivas, 0, 99)))),
+      armaEspecialId: ARMAS_ESPECIAIS_ATAQUE.includes(p?.armaEspecialId)
+        ? p.armaEspecialId : "",
+      ajusteGrauArmaEspecial: p?.ajusteGrauArmaEspecial === 0.5
+        && p?.armaEspecialId === "kubikiribocho" ? 0.5 : 0,
+      sangramentoCritico: p?.sangramentoCritico === 1
+        && p?.armaEspecialId === "lancaRetratil" ? 1 : 0,
+      danoBaseIgualDurezaIgnorada:
+        p?.danoBaseIgualDurezaIgnorada === true
+        && p?.armaEspecialId === "kabutowari",
       consumoProjeteis: (tabela?.minProjeteis || ["flechas", "virotes"].includes(tabela?.id)) ? {
         armaId: tabela.id,
         armaNome: texto(consumo.armaNome, 80) || tabela.nome,
@@ -3244,7 +3745,7 @@ export class ShinobiActor extends Actor {
     opts = opts && typeof opts === "object" ? opts : {};
     habilidadeId = habilidadeAtaqueSegura(habilidadeId);
     grupoArea = grupoAreaSeguro(grupoArea); // onda 194
-    const { linhas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: opts.flanqueando === true, categoria: opts.categoria ?? "", area: opts.area === true, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: opts.meteorosMirado === true });
+    const { linhas, podeDesaparecer, temTecnica } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: opts.flanqueando === true, categoria: opts.categoria ?? "", area: opts.area === true, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: opts.meteorosMirado === true, semBloqueio: preparo.consequenciaManobra?.semBloqueio === true });
     const secaoAliados = this._secaoDefesaAliado(defensor);
     // v2.33.0 — a anotação da manobra especial vale com ou sem
     // Investida (LB p. 267–268); sem Investida, ela é a ação padrão.
@@ -3294,14 +3795,24 @@ export class ShinobiActor extends Actor {
     if (defensor._condicaoAtiva("indefeso") && !this._temDefesaAliadoValida(defensor)) {
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, "Indefeso: o alvo não pode se defender e nenhum aliado pode defendê-lo (LB p. 250).");
     }
-    const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: opts.flanqueando === true, categoria: opts.categoria ?? "", area: opts.area === true, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: opts.meteorosMirado === true });
+    const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: opts.flanqueando === true, categoria: opts.categoria ?? "", area: opts.area === true, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: opts.meteorosMirado === true, semBloqueio: preparo.consequenciaManobra?.semBloqueio === true });
     if (!validas.length && !this._temDefesaAliadoValida(defensor)) {
       const motivoSemDefesa = opts.meteorosMirado === true
         ? "Meteoros mirado: sem Esquiva/Antecipar (LB p. 108), sem Defender com Técnica e sem defesa de aliado válida — sucesso automático do atacante (LB p. 250)."
         : "Nenhuma defesa válida para este ataque — sucesso automático do atacante (LB p. 250).";
       return this._resolverAtaqueSemDefesa(habilidadeId, opts, preparo, defensor, motivoSemDefesa);
     }
-    const msg = await this._postarPromptDefesaFluxo(defensor, habilidadeId, { ...opts, preparo });
+    // Auditoria v358 lote B: finta inclusa ao iniciar o fluxo
+    // (Chute Inverso/Zui Quan), uma vez, antes do prompt.
+    if (opts._fintaInclusaFeita !== true)
+      await this._fintaInclusaAtaque(defensor, {
+        desarmado: opts.desarmado === true
+          || opts.categoria === "desarmado" || !!opts.formaDesarmadaId,
+        habilidadeId,
+        manobraEspecialId: opts.manobraEspecialId ?? null })
+        .catch(() => null);
+    const msg = await this._postarPromptDefesaFluxo(defensor, habilidadeId,
+      { ...opts, preparo, _fintaInclusaFeita: true });
     return { fluxo: true, mensagemId: msg?.id ?? null };
   }
 
@@ -3344,7 +3855,7 @@ export class ShinobiActor extends Actor {
         semDefesa.push({ defensorId: defensor.id, defensorUuid: defensor.uuid ?? "", motivo: "Indefeso: o alvo não pode se defender e nenhum aliado pode defendê-lo (LB p. 250)." });
         continue;
       }
-      const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: opts.flanqueando === true, categoria: opts.categoria ?? "", area: opts.area === true, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: opts.meteorosMirado === true });
+      const { validas } = this._opcoesDefesaPrompt(defensor, habilidadeId, { poder: opts.poder ?? null, flanqueando: opts.flanqueando === true, categoria: opts.categoria ?? "", area: opts.area === true, bonusDefesaTamanho: opts.bonusDefesaTamanho ?? 0, meteorosMirado: opts.meteorosMirado === true, semBloqueio: preparo.consequenciaManobra?.semBloqueio === true });
       if (!validas.length && !this._temDefesaAliadoValida(defensor)) {
         const motivoSemDefesa = opts.meteorosMirado === true
           ? "Meteoros mirado: sem Esquiva/Antecipar (LB p. 108), sem Defender com Técnica e sem defesa de aliado válida — sucesso automático do atacante (LB p. 250)."
@@ -3448,7 +3959,8 @@ export class ShinobiActor extends Actor {
       if (provado.escolha === "tecnica") {
         const vt = defensor.validarTecnicaDefensiva(
           textoAtaque(provado.tecnicaChave, 120),
-          { nivel: Math.trunc(numeroDecimalChat(provado.tecnicaNivel) ?? 0) });
+          { nivel: Math.trunc(numeroDecimalChat(provado.tecnicaNivel) ?? 0),
+            area: ataque.area === true });
         if (!vt.valida || vt.nome !== textoAtaque(provado.tecnica, 80)
           || (vt.custoChakra ?? 0) !== (numeroDecimalChat(provado.custoChakra) ?? 0)
           || vt.nivelUsado !== Math.trunc(numeroDecimalChat(provado.tecnicaNivel) ?? 0))
@@ -3463,6 +3975,7 @@ export class ShinobiActor extends Actor {
           habilidadeId: fluxo.habilidadeId, poder: ataque.poder ?? null,
           flanqueando: fluxo.flanqueando === true, categoria: ataque.categoria ?? "",
           area: ataque.area === true, meteorosMirado: ataque.meteorosMirado === true,
+          seguirSombra: ataque.preparo?.consequenciaManobra?.seguirSombra === true,
           desaparecer: provado.desaparecer === true }).valida)
         return nao("defesa não é mais válida");
       if (provado.desaparecer === true && !(typeof defensor.temHiraishin === "function"
@@ -4080,7 +4593,8 @@ export class ShinobiActor extends Actor {
     if (escolha === "tecnica") {
       validacaoTecnica = defensor.validarTecnicaDefensiva(
         typeof extras.tecnicaChave === "string" ? extras.tecnicaChave : "",
-        { nivel: inteiroGravado(extras.tecnicaNivel) });
+        { nivel: inteiroGravado(extras.tecnicaNivel),
+          area: ataque.area === true });
       if (!validacaoTecnica.valida) {
         ui.notifications?.warn(validacaoTecnica.motivo);
         return null;
@@ -4090,9 +4604,10 @@ export class ShinobiActor extends Actor {
       ? (validacaoTecnica.custoChakra ?? 0) : 0;
     let desaparecer = extras.desaparecer === true && defensor.temHiraishin()
       && (escolha === "esquiva" || escolha === "antecipar");
+    const pagadorTecnica = defensor._pagadorTecnicaDefensiva(validacaoTecnica);
     if (escolha === "tecnica" && !custoPago) {
       const custoTecnicaTotal = custoTecnica + (desaparecer ? 2 : 0);
-      if (custoTecnicaTotal > (numeroGravado(defensor.system?.recursos?.chakra?.value) ?? 0)) {
+      if (custoTecnicaTotal > (numeroGravado(pagadorTecnica.system?.recursos?.chakra?.value) ?? 0)) {
         ui.notifications?.warn(`Defender com Técnica: Chakra insuficiente — técnica${desaparecer ? " + Desaparecer" : ""} custa ${custoTecnicaTotal} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi realizada e nada foi gasto.`);
         return null;
       }
@@ -4106,7 +4621,7 @@ export class ShinobiActor extends Actor {
     }
     if (escolha === "tecnica" && !custoPago) {
       const custo = custoTecnica;
-      if (custo > 0 && !(await defensor.gastarChakra(custo))) {
+      if (custo > 0 && !(await pagadorTecnica.gastarChakra(custo))) {
         if (desapareceuPago) await defensor._devolverRecursoDelta?.({ chakra: 2 }).catch(() => {});
         ui.notifications?.warn(`Defender com Técnica: Chakra insuficiente — a técnica defensiva custa ${custo} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi realizada.`);
         return null;
@@ -4120,7 +4635,10 @@ export class ShinobiActor extends Actor {
     if (!ataqueRolado && (await atacante._consumirModosAtaque(preparo)) === false) {
       // Onda 92: estoque sumiu na corrida — devolve o que esta
       // chamada pagou e o prompt continua aberto.
-      if (pagoDefesa > 0) await defensor._devolverRecursoDelta?.({ chakra: pagoDefesa }).catch(() => {});
+      if (pagoDefesa > 0) await defensor._devolverRecursoDelta?.({ chakra: desapareceuPago ? 2 : 0 }).catch(() => {});
+      // Lote C consumo: técnica devolve a quem pagou (dono na Parede).
+      if (pagoDefesa > 0 && escolha === "tecnica" && custoTecnica > 0)
+        await pagadorTecnica._devolverRecursoDelta?.({ chakra: custoTecnica }).catch(() => {});
       ui.notifications?.warn("Projéteis insuficientes — o ataque não acontece e o chakra da defesa foi devolvido.");
       return null;
     }
@@ -4139,7 +4657,10 @@ export class ShinobiActor extends Actor {
       // (o claim libera no resolver e o retry não cobra 2×; idem
       // Kai onda 67). Falha de regra não lança — custo perdido
       // como o livro manda (LB p. 266–267).
-      if (pagoDefesa > 0) await defensor._devolverRecursoDelta?.({ chakra: pagoDefesa }).catch(() => {});
+      if (pagoDefesa > 0) await defensor._devolverRecursoDelta?.({ chakra: desapareceuPago ? 2 : 0 }).catch(() => {});
+      // Lote C consumo: técnica devolve a quem pagou (dono na Parede).
+      if (pagoDefesa > 0 && escolha === "tecnica" && custoTecnica > 0)
+        await pagadorTecnica._devolverRecursoDelta?.({ chakra: custoTecnica }).catch(() => {});
       throw erro;
     }
   }
@@ -4289,7 +4810,7 @@ export class ShinobiActor extends Actor {
       await atacante._postarPromptDefesaAposAliado(fluxo, aliado, `o teste de ${rotuloDef} (${def.total}) não venceu o ataque (${atk.total})`);
       return { vencedor: "ataque", aliadoFalhou: true, motivo: "A defesa do aliado falhou — o alvo se defende com um novo prompt.", danoFinal: 0, grauEfetivo: 0 };
     }
-    notas.push(...notasModosDefesa(modosAliado, { margem: def.total - atk.total, precisaoBloqueio: def.precisao, danoBaseOriginal: preparo.base }));
+    notas.push(...notasModosDefesa(modosAliado, { margem: def.total - atk.total, precisaoBloqueio: def.precisao, danoBaseOriginal: preparo.base, criticoBloqueio: escolha === "bloqueio" && def.res?.critico === true }));
     return await atacante._postarResultadoFluxoAliado({ aliado, defensor, preparo, atk, def, escolha, fluxo, vencedor: "defesa", motivo: resultado.motivo, notas, validacao, nivel });
     } catch (erro) {
       if (pagoAliado > 0) await aliado._devolverRecursoDelta?.({ chakra: pagoAliado }).catch(() => {});
@@ -4389,6 +4910,162 @@ export class ShinobiActor extends Actor {
    * marca sozinho, como no caminho direto).
    * @returns {{html: string, aplicado: boolean, distancia: number|null, danoAgressivo: number}}
    */
+  /** v3.77.358 lote B — consequência do Derrubar (LB p. 70, 268;
+   * GAS p. 31–32): sem Derrubar Agressivo cai direto; com ele,
+   * Vigor Dif 2+CC (+3 Voadora) decide, e Arremessar só acontece
+   * se falhar. Caído é aplicado; direção/colisão são da cena. */
+  async _consequenciaDerrubar(vitima, { difVigor = null, arremessarDistancia = 0, arremessarColisao = 0, totalAtaque = null } = {}) {
+    if (!vitima) return "";
+    let caiu = true;
+    let texto = "";
+    if (typeof difVigor === "number" && difVigor > 0) {
+      const res = await vitima.rollAtributo("vig", { dif: difVigor,
+        label: `Derrubar Agressivo — Vigor para ficar de pé (Dif ${difVigor})` });
+      caiu = res.sucesso !== true;
+      texto = caiu
+        ? `Falhou no Vigor Dif ${difVigor}: fica Caído.`
+        : `Passou no Vigor Dif ${difVigor}: continua de pé${arremessarDistancia ? " e não é arremessado (LB p. 70)" : ""}.`;
+    }
+    if (!caiu) return texto ? `<p><strong>Derrubar — consequência:</strong> ${escaparHtmlChat(texto)}</p>` : "";
+    // Arremessar (GAS p. 31–32): Seguir Sombra armado declara a
+    // direção p/ cima (LB p. 71); senão p/ trás, com colisão
+    // medida na cena (token/parede no caminho). Token quem move
+    // é o jogador — a conta/proposta fecha aqui.
+    if (arremessarDistancia > 0 && this.modoAtivo?.("seguirSombra")) {
+      const plano = planoArremessarDirecao({ direcao: "cima",
+        distanciaM: arremessarDistancia, colisao: arremessarColisao });
+      const combate = globalThis.game?.combat ?? null;
+      try {
+        await this._setFlagAptidao("arremessoSeguirSombra", {
+          vitimaId: vitima.id ?? null, vitimaUuid: vitima.uuid ?? null,
+          alturaM: plano.alturaM, combatId: combate?.id ?? null,
+          rodada: combate?.round ?? null, turno: combate?.turn ?? null });
+      } catch { /* sem permissão: altura fica no card */ }
+      texto = `${texto ? `${texto} ` : ""}${plano.nota} Seguir Sombra armado: parcial p/ alcançar + padrão extra (exige acelerado, LB p. 71); sem o extra, cai no fim do turno e o mestre marca Caído.`;
+      return `<p><strong>Derrubar — consequência:</strong> ${escaparHtmlChat(texto)}</p>`;
+    }
+    const aplicado = await vitima.aplicarCondicao?.("caido").catch(() => null);
+    texto = `${texto ? `${texto} ` : ""}${aplicado ? "Condição Caído aplicada." : "Marque a condição Caído no alvo (sem permissão p/ aplicar daqui)."}`;
+    let proposta = "";
+    if (arremessarDistancia > 0) {
+      const colisao = this._colisaoArremessarNaCena(vitima, arremessarDistancia);
+      const plano = planoArremessarDirecao({ direcao: "tras",
+        distanciaM: arremessarDistancia, colisao: arremessarColisao,
+        obstaculo: colisao.obstaculo, outroAlvo: !!colisao.outroAlvo,
+        totalAtaque });
+      texto += ` ${plano.nota}`;
+      if (colisao.outroAlvo && plano.danoCadaColisao > 0) {
+        texto += ` Outro alvo no caminho: ${colisao.outroAlvo.name} — propostas de colisão abaixo valem se a defesa dele falhar.`;
+        proposta = ShinobiActor._htmlPropostaDano(vitima, plano.danoCadaColisao, {})
+          + ShinobiActor._htmlPropostaDano(colisao.outroAlvo, plano.danoCadaColisao, {});
+      } else if (colisao.obstaculo && plano.danoColisao > 0) {
+        proposta = ShinobiActor._htmlPropostaDano(vitima, plano.danoColisao, {});
+      }
+    }
+    return `<p><strong>Derrubar — consequência:</strong> ${escaparHtmlChat(texto)}</p>${proposta}`;
+  }
+
+  /** Colisão do Arremessar medida na cena (GAS p. 31–32): raio do
+   * centro da vítima p/ longe do atacante, até a distância do
+   * arremesso; primeiro token visível (≠ atacante/vítima) ou
+   * parede no caminho. Sem cena/token: sem colisão medida — a
+   * nota estruturada continua valendo p/ a mesa. */
+  _colisaoArremessarNaCena(vitima, distanciaM) {
+    const vazio = { outroAlvo: null, obstaculo: false };
+    try {
+      const meu = this._tokenNaCena();
+      const tokens = globalThis.canvas?.tokens?.placeables ?? [];
+      const alvoToken = tokens.find((t) => t?.actor?.uuid === vitima?.uuid)
+        ?? tokens.find((t) => t?.actor?.id === vitima?.id);
+      if (!meu || !alvoToken) return vazio;
+      const size = globalThis.canvas?.grid?.size > 0 ? globalThis.canvas.grid.size : 50;
+      const centro = (t) => ({ x: (t.x + ((t.document?.width ?? 1) * size) / 2) / size,
+        y: (t.y + ((t.document?.height ?? 1) * size) / 2) / size });
+      const cMeu = centro(meu), cVitima = centro(alvoToken);
+      const vx = cVitima.x - cMeu.x, vy = cVitima.y - cMeu.y;
+      const norma = Math.hypot(vx, vy);
+      if (!norma) return vazio;
+      const ux = vx / norma, uy = vy / norma;
+      const dist = Math.min(10, Math.max(0, distanciaM));
+      // Parede: segmento cruzando o raio (coords em metros).
+      const cruza = (p1, p2, p3, p4) => {
+        const d = (p2.x - p1.x) * (p4.y - p3.y) - (p2.y - p1.y) * (p4.x - p3.x);
+        if (!d) return false;
+        const t = ((p3.x - p1.x) * (p4.y - p3.y) - (p3.y - p1.y) * (p4.x - p3.x)) / d;
+        const u = ((p3.x - p1.x) * (p2.y - p1.y) - (p3.y - p1.y) * (p2.x - p1.x)) / d;
+        return t > 0 && t <= 1 && u >= 0 && u <= 1;
+      };
+      const fim = { x: cVitima.x + ux * dist, y: cVitima.y + uy * dist };
+      let obstaculo = false;
+      for (const w of (globalThis.canvas?.walls?.placeables ?? [])) {
+        const c = w?.document?.c ?? w?.c;
+        if (!Array.isArray(c) || c.length < 4) continue;
+        if (cruza(cVitima, fim, { x: c[0] / size, y: c[1] / size },
+          { x: c[2] / size, y: c[3] / size })) { obstaculo = true; break; }
+      }
+      // Outro alvo: amostra o caminho a cada 0,25 m dentro do
+      // retângulo do token (hidden nunca vaza — onda 122).
+      for (let passo = 0.25; passo <= dist; passo += 0.25) {
+        const px = cVitima.x + ux * passo, py = cVitima.y + uy * passo;
+        for (const t of tokens) {
+          if (!t?.actor || t === meu || t === alvoToken || t.document?.hidden) continue;
+          const rx = t.x / size, ry = t.y / size;
+          const rw = t.document?.width ?? 1, rh = t.document?.height ?? 1;
+          if (px >= rx && px <= rx + rw && py >= ry && py <= ry + rh)
+            return { outroAlvo: t.actor, obstaculo };
+        }
+      }
+      return { outroAlvo: null, obstaculo };
+    } catch { return vazio; }
+  }
+
+  /** v3.77.358 lote B — consequência de modo de ataque que fecha
+   * no acerto: Atordoante (Vigor→Atordoado, LB p. 68) e Zui Quan
+   * do defensor (25% de falha do atacante, GAS p. 33). Devolve
+   * html p/ o card; dano zerado pelo Zui é sinalizado. */
+  async _consequenciaManobraAtaque(defensor, preparo, { acertou = false } = {}) {
+    if (!acertou || !defensor) return { html: "", falhouZui: false };
+    const cons = preparo?.consequenciaManobra ?? {};
+    let html = "";
+    if (typeof cons.difVigorAtordoante === "number" && cons.difVigorAtordoante > 0) {
+      const res = await defensor.rollAtributo("vig", { dif: cons.difVigorAtordoante,
+        label: `Ataque Atordoante — Vigor ou atordoado (Dif ${cons.difVigorAtordoante})` });
+      if (res.sucesso === true) {
+        html += `<p><strong>Ataque Atordoante</strong> (LB p. 68): passou no Vigor Dif ${cons.difVigorAtordoante} — não fica atordoado.</p>`;
+      } else {
+        const aplicado = await defensor.aplicarCondicao("atordoado",
+          { turnos: 1, origem: this, nota: "Ataque Atordoante (LB p. 68): até o fim do próximo turno." }).catch(() => null);
+        html += `<p><strong>Ataque Atordoante</strong> (LB p. 68): falhou no Vigor Dif ${cons.difVigorAtordoante} — atordoado até o fim do próximo turno${aplicado ? " (condição aplicada com expiração ancorada — sai sozinha)" : " (marque a condição Atordoado; sem permissão p/ aplicar daqui)"}.</p>`;
+      }
+    }
+    if (cons.seguirSombra === true) {
+      const pendente = this._flagAptidao?.("arremessoSeguirSombra");
+      const mesmaVitima = pendente && (pendente.vitimaUuid
+        ? pendente.vitimaUuid === defensor.uuid
+        : pendente.vitimaId === defensor.id);
+      const alturaM = mesmaVitima
+        ? Math.min(10, Math.max(0, Math.trunc(Number(pendente.alturaM) || 0))) : 0;
+      const plano = planoQuedaSeguirSombra({ acelerado: true, alturaM,
+        vigor: typeof defensor.atributo === "function" ? defensor.atributo("vig") : 0 });
+      const aplicado = await defensor.aplicarCondicao("caido").catch(() => null);
+      if (mesmaVitima) {
+        try { await this._setFlagAptidao("arremessoSeguirSombra", null); } catch { /* mesa confere */ }
+      }
+      html += `<p><strong>Seguir Sombra</strong> (LB p. 71): ${alturaM > 0
+        ? escaparHtmlChat(plano.nota)
+        : "acerto no ar arremessa o alvo p/ baixo — Caído e dano de queda sem redução por Acrobacia (altura do arremesso não registrada; mestre informa 1 fixo/m, teto 2×Vigor, LB p. 275)."}${aplicado ? " Condição Caído aplicada." : " Marque Caído no alvo."}</p>`
+        + (plano.danoQuedaFixo > 0
+          ? ShinobiActor._htmlPropostaDano(defensor, plano.danoQuedaFixo, {}) : "");
+    }
+    let falhouZui = false;
+    if (lerModosLigados(defensor).estiloZuiQuan) {
+      const dado = await new Roll("1d8").evaluate();
+      falhouZui = falhaAtacanteZuiQuan(dado.total);
+      html += `<p><strong>Estilo Zui Quan</strong> (GAS p. 33): chance de falha do atacante 1d8=${dado.total} — ${falhouZui ? "25% de falha: o ataque erra (sensores não negam)" : "sem falha; o ataque segue"}.</p>`;
+    }
+    return { html, falhouZui };
+  }
+
   _efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca = 0, camuflagemFalhou = false, interposicao = false, grau = 1, danoArma = 0, agarrarAgressivo = false, desarmeAgressivo = false, derrubarAgressivo = false, arremessar = false }) {
     // Onda 179: faixa/booleanos na raiz ([999]/"false" cunhavam
     // dano agressivo e distância); grau real 1–4, danoArma ≤ 20.
@@ -4550,9 +5227,21 @@ export class ShinobiActor extends Actor {
     const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima, escolha, vencedor, diferenca, camuflagemFalhou, interposicao, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: ataque.agarrarAgressivo === true, desarmeAgressivo: ataque.desarmeAgressivo === true, derrubarAgressivo: ataque.derrubarAgressivo === true, arremessar: ataque.arremessar === true });
     if (manobraId === "agarrar" && efeito.aplicado) { if (ataque.libertarAgarreParId) await vitima.soltarAgarre?.(ataque.libertarAgarreParId, { libertador: this }); else if (!(ataque.agarrarAgressivo && await this._vitimaEvitaAgarrarAgressivo(vitima))) await this.aplicarAgarre(vitima); }
     if (manobraId === "desarmar" && efeito.aplicado) await vitima.soltarArmaDaMao?.();
+    let consequenciaHtml = "";
+    if (efeito.aplicado && !camuflagemFalhou && (manobraId === "derrubar" || manobraId === "atropelar"))
+      consequenciaHtml += await this._consequenciaDerrubar(vitima, {
+        difVigor: preparo.consequenciaManobra?.difVigorDerrubar ?? null,
+        arremessarDistancia: preparo.consequenciaManobra?.arremessarDistancia ?? 0,
+        arremessarColisao: preparo.consequenciaManobra?.arremessarColisao ?? 0,
+        totalAtaque: atk.total });
+    if (acertou && !camuflagemFalhou && !manobraId) {
+      const cons = await this._consequenciaManobraAtaque(vitima, preparo, { acertou });
+      consequenciaHtml += cons.html;
+      if (cons.falhouZui) dano.danoFinal = 0;
+    }
     const cartao = cartaoAtaqueHtml({ atacante: this.name, arma: this._armaDoAtaque(preparo, ataque.label ?? "", typeof ataque.poder === "string" ? ataque.poder : ""), alvos: ShinobiActor._alvosDoFluxo(fluxo, defensor), danoBase: dano.danoBaseEfetivo, grau: dano.grauEfetivo || atk.res.grau, grauTexto: dano.grauTexto, danoFixo: dano.danoFixoEfetivo ?? 0, danoTotal: dano.danoFinal, semDano: !!manobraId });
-    const linhaDano = manobraId ? `${cartao}${efeito.html}` : dano.danoFinal > 0 ? cartao : `${cartao}<p>A defesa de aliado se sustenta — nenhum dano.</p>`;
-    const propostaDano = manobraId ? ShinobiActor._propostaDano(vitima, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(vitima, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
+    const linhaDano = (manobraId ? `${cartao}${efeito.html}` : dano.danoFinal > 0 ? cartao : `${cartao}<p>A defesa de aliado se sustenta — nenhum dano.</p>`) + consequenciaHtml;
+    const propostaDano = manobraId ? ShinobiActor._propostaDano(vitima, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(vitima, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false, sangramentoNiveis: dano.sangramentoNiveis ?? 0 });
     const defesaNota = (dano.criticoEfetivo && !manobraId) ? (ataque.letal === false ? `<p>O alvo não tem direito a teste de defesa (acerto crítico, LB p. 250); dano não-letal não causa Sangrando (LB p. 258).</p>` : `<p>O alvo não tem direito a teste de defesa e sempre fica sangrando (acerto crítico, LB p. 250, 258).</p>`) : "";
     const criticoEsp = (dano.criticoEfetivo && !manobraId) ? this._notaCriticoEspecializado(ataque.tipoDano ?? "", ataque.danoBase ?? 0, ataque.armaId ?? "") : "";
     const poderNome = typeof ataque.poder === "string" ? ataque.poder : "";
@@ -4568,7 +5257,12 @@ export class ShinobiActor extends Actor {
           grupoDefensorChave: ShinobiActor._chaveDefensorGrupo(defensor.uuid, defensor.id) } : {}) } },
       messageMode: "public"
     });
-    return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo, manobraEspecialId: manobraId, efeitoManobraAplicado: efeito.aplicado, danoManobraAgressiva: efeito.danoAgressivo ?? 0, diferenca };
+    // Auditoria v358 lote B: mesma resistência→condição do fluxo
+    // principal, na vítima (interposição = aliado).
+    const resistencias = await this._consequenciasResistenciaFluxo(
+      vitima, ataque, { acertou, camuflagemFalhou, escolha, preparo })
+      .catch(() => []);
+    return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo, manobraEspecialId: manobraId, efeitoManobraAplicado: efeito.aplicado, danoManobraAgressiva: efeito.danoAgressivo ?? 0, diferenca, resistencias };
   }
 
   /**
@@ -4604,7 +5298,7 @@ export class ShinobiActor extends Actor {
     let modosDefesaConsumidos = false;
     let consumidosDefesa = []; // P1 lote A: p/ anunciar a consequência
     const rolarDefesa = async () => {
-      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: fluxo.flanqueando === true, categoria: ataque.categoria ?? "", area: ataque.area === true, meteorosMirado: ataque.meteorosMirado === true, desaparecer, efeitoId: ataque.efeitoId ?? "", nivelUsadoEfeito: ataque.nivelUsadoEfeito ?? 0 });
+      const validacao = defensor.validarDefesa(atacante, escolha, { habilidadeId, poder: ataque.poder ?? null, flanqueando: fluxo.flanqueando === true, categoria: ataque.categoria ?? "", area: ataque.area === true, meteorosMirado: ataque.meteorosMirado === true, semBloqueio: ataque.semBloqueio === true || preparo.consequenciaManobra?.semBloqueio === true, seguirSombra: preparo.consequenciaManobra?.seguirSombra === true, desaparecer, efeitoId: ataque.efeitoId ?? "", nivelUsadoEfeito: ataque.nivelUsadoEfeito ?? 0 });
       if (!validacao.valida) return { invalidada: true, motivo: validacao.motivo };
       // Onda 80: ação de defesa consome os modos de defesa uma vez
       // (empate re-rolado não consome de novo); resto é da mesa.
@@ -4612,7 +5306,7 @@ export class ShinobiActor extends Actor {
         modosDefesaConsumidos = true;
         const consumidos = await defensor._consumirModosDefesa({ tipo: escolha, habilidadeId, categoria: ataque.categoria ?? "" });
         consumidosDefesa = consumidos;
-        if (consumidos.length) notas.push(`Modos de defesa consumidos (${consumidos.join(", ")}): efeitos restantes dos modos de defesa são da mesa — o sistema só aplicou o +1 do Bloquear Arma quando coube (LB p. 69–70).`);
+        if (consumidos.length) notas.push(`Modos de defesa consumidos (${consumidos.join(", ")}): +1 do Bloquear Arma quando coube e consequência pós-defesa executada no resultado (LB p. 69–70).`);
         if (escolha === "tecnica") notas.push(textoAtaque(ctx.tecnicaNota, 500)
           || `Defender com Técnica${tecnica ? ` (${tecnica})` : ""}: técnica defensiva comprada validada, custo do catálogo pago antes do teste de LM (LB p. 266–267).`);
       }
@@ -4698,7 +5392,12 @@ export class ShinobiActor extends Actor {
       // não há margem/devolução que feche).
       const consumidos = await defensor._consumirModosDefesa({ tipo: escolha, habilidadeId, categoria: ataque.categoria ?? "", somente: ["contragolpe"] });
       notas.push(...notasModosDefesa(consumidos, { erroCriticoAtaque: true }));
-      return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "defesa", motivo: "Erro crítico do ataque (2–3) — a defesa é bem-sucedida automaticamente, sem testes (LB p. 250).", notas, desaparecer: false });
+      const resultadoErro = await this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "defesa", motivo: "Erro crítico do ataque (2–3) — a defesa é bem-sucedida automaticamente, sem testes (LB p. 250).", notas, desaparecer: false });
+      // Auditoria v358 lote B: oportuno automático executado.
+      const consequencias = await defensor
+        ._aplicarConsequenciasModosDefesa(this, consumidos,
+          { erroCriticoAtaque: true }).catch(() => []);
+      return { ...resultadoErro, consequenciasPosDefesa: consequencias };
     }
     if (atk.res.critico === true) { // onda 209
       return this._postarResultadoFluxo({ defensor, preparo, atk, def: null, escolha, fluxo, vencedor: "ataque", motivo: "Acerto crítico (15–16) — o alvo não tem direito a teste de defesa (LB p. 250).", notas, desaparecer: false });
@@ -4754,10 +5453,19 @@ export class ShinobiActor extends Actor {
         }
       }
     }
-    // P1 lote A: consequência que fecha pelo número (margem 4+,
-    // devolução do Apanhar Objetos) entra no card; execução é do jogador.
-    notas.push(...notasModosDefesa(consumidosDefesa, { margem: def.total - atk.total, precisaoBloqueio: def.precisao, danoBaseOriginal: preparo.base }));
-    return this._postarResultadoFluxo({ defensor, preparo, atk, def, escolha, fluxo, vencedor: resultado.vencedor, motivo: resultado.motivo, notas, desaparecer });
+    // Auditoria v358 lote B: consequência pós-defesa executada de
+    // verdade depois do card do resultado (desarmar/oportuno/
+    // devolver); a nota no card anuncia o gatilho com o número.
+    const ctxPosDefesa = { margem: def.total - atk.total,
+      precisaoBloqueio: def.precisao, danoBaseOriginal: preparo.base,
+      criticoBloqueio: escolha === "bloqueio" && def.res?.critico === true };
+    notas.push(...notasModosDefesa(consumidosDefesa, ctxPosDefesa));
+    const resultadoFluxo = await this._postarResultadoFluxo({ defensor, preparo, atk, def, escolha, fluxo, vencedor: resultado.vencedor, motivo: resultado.motivo, notas, desaparecer });
+    const consequencias = resultado.vencedor === "defesa"
+      ? await defensor._aplicarConsequenciasModosDefesa(
+        this, consumidosDefesa, ctxPosDefesa).catch(() => [])
+      : [];
+    return { ...resultadoFluxo, consequenciasPosDefesa: consequencias };
   }
 
   /**
@@ -4831,9 +5539,22 @@ export class ShinobiActor extends Actor {
     const efeito = this._efeitoManobraEspecialFluxo({ manobraId, defensor, vitima: defensor, escolha, vencedor, diferenca, camuflagemFalhou, grau: atk.res.grau, danoArma: ataque.manobraDanoArma ?? 0, agarrarAgressivo: ataque.agarrarAgressivo === true, desarmeAgressivo: ataque.desarmeAgressivo === true, derrubarAgressivo: ataque.derrubarAgressivo === true, arremessar: ataque.arremessar === true });
     if (manobraId === "agarrar" && efeito.aplicado) { if (ataque.libertarAgarreParId) await defensor.soltarAgarre?.(ataque.libertarAgarreParId, { libertador: this }); else if (!(ataque.agarrarAgressivo && await this._vitimaEvitaAgarrarAgressivo(defensor))) await this.aplicarAgarre(defensor); }
     if (manobraId === "desarmar" && efeito.aplicado) await defensor.soltarArmaDaMao?.();
+    // v3.77.358 lote B — consequência que fecha no resultado.
+    let consequenciaHtml = "";
+    if (acertou && !camuflagemFalhou && (manobraId === "derrubar" || manobraId === "atropelar") && efeito.aplicado)
+      consequenciaHtml += await this._consequenciaDerrubar(defensor, {
+        difVigor: preparo.consequenciaManobra?.difVigorDerrubar ?? null,
+        arremessarDistancia: preparo.consequenciaManobra?.arremessarDistancia ?? 0,
+        arremessarColisao: preparo.consequenciaManobra?.arremessarColisao ?? 0,
+        totalAtaque: atk.total });
+    if (acertou && !camuflagemFalhou && !manobraId) {
+      const cons = await this._consequenciaManobraAtaque(defensor, preparo, { acertou });
+      consequenciaHtml += cons.html;
+      if (cons.falhouZui) dano.danoFinal = 0;
+    }
     const cartao = cartaoAtaqueHtml({ atacante: this.name, arma: this._armaDoAtaque(preparo, ataque.label ?? "", typeof ataque.poder === "string" ? ataque.poder : ""), alvos: ShinobiActor._alvosDoFluxo(fluxo, defensor), danoBase: dano.danoBaseEfetivo, grau: dano.grauEfetivo || atk.res.grau, grauTexto: dano.grauTexto, danoFixo: dano.danoFixoEfetivo ?? 0, danoTotal: dano.danoFinal, semDano: !!manobraId });
-    const linhaDano = manobraId ? `${cartao}${efeito.html}` : acertou ? cartao : `${cartao}<p>A defesa se sustenta — nenhum dano.</p>`;
-    const propostaDano = manobraId ? ShinobiActor._propostaDano(defensor, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(defensor, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false });
+    const linhaDano = (manobraId ? `${cartao}${efeito.html}` : acertou ? cartao : `${cartao}<p>A defesa se sustenta — nenhum dano.</p>`) + consequenciaHtml;
+    const propostaDano = manobraId ? ShinobiActor._propostaDano(defensor, efeito.danoAgressivo, { critico: false, letal: true }) : ShinobiActor._propostaDano(defensor, dano.danoFinal, { critico: dano.criticoEfetivo, letal: ataque.letal !== false, sangramentoNiveis: dano.sangramentoNiveis ?? 0 });
     const desapareceu = desaparecer && vencedor === "defesa";
     const linhaDesaparecer = desapareceu ? `<p>Desaparecer (Hiraishin, LB p. 246): a defesa foi bem-sucedida — o defensor pode usar sua ação parcial ou de movimento para se deslocar para qualquer ponto com um selo jutsu-shiki (mova o token manualmente).</p>` : "";
     const linhaFinta = desaparecer && defensor.fintadoPara?.(this, habilidadeId) ? `<p>Desaparecer anula o −2 de Fintado na defesa (LB p. 246).</p>` : "";
@@ -4889,7 +5610,47 @@ export class ShinobiActor extends Actor {
       }
     }
     await defensor.consumirFintadoContra?.(this, habilidadeId);
-    return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo, manobraEspecialId: manobraId, efeitoManobraAplicado: efeito.aplicado, danoManobraAgressiva: efeito.danoAgressivo ?? 0, diferenca };
+    // Auditoria v358 lote B — resistência→condição no fluxo:
+    // Impacto/Kyoudo no acerto, Domínio do Fogo acertando ou não
+    // (não se bloqueado; contra-ataque Suiton é cena/mesa).
+    const resistencias = await this._consequenciasResistenciaFluxo(
+      defensor, ataque, { acertou, camuflagemFalhou, escolha, preparo })
+      .catch(() => []);
+    return { ...atk.res, sucesso: acertou, critico: dano.criticoEfetivo, danoFinal: dano.danoFinal, grauEfetivo: dano.grauEfetivo, vencedor, motivo, manobraEspecialId: manobraId, efeitoManobraAplicado: efeito.aplicado, danoManobraAgressiva: efeito.danoAgressivo ?? 0, diferenca, resistencias };
+  }
+
+  /** Auditoria v358 lote B — consequências resistência→condição
+   * do ataque-vs-defesa (antes só nota/direto): Técnica de Impacto
+   * (GAS p. 39, Vigor Dif comum −2 ou Caído, só alvo acertado),
+   * Kyoudo Kyouka (LB p. 80–81, Acrobacia ou Caído no acerto; a
+   * Elevada soma +2 por ser teste de Perícia, LB p. 75) e Domínio
+   * do Fogo (LB p. 73, Vigor ou Debilitado 1 turno nas criaturas
+   * da área, acertando ou não; não vale se bloqueado — contra-
+   * ataque com Suiton não fecha no fluxo, mesa confirma).
+   * Anti-forja: posse reconferida aqui; valores do card saneados
+   * em _ataqueFlagsFluxo. Sem permissão no alvo, card assistido. */
+  async _consequenciasResistenciaFluxo(defensor, ataque, { acertou = false, camuflagemFalhou = false, escolha = "", preparo = null } = {}) {
+    const saida = [];
+    if (!defensor || camuflagemFalhou) return saida;
+    const difPericiaElevada = ataque?.difPericiaElevada === 2
+      && (this.temAptidao("tecnicaElevada")
+        || this.temTalentoId("tecnicaElevada")) ? 2 : 0;
+    if (acertou && preparo?.kyoudo === true)
+      saida.push(await this.rollResistenciaCondicaoA2("kyoudoKyouka",
+        { alvo: defensor, difPericiaElevada }));
+    if (acertou && Number.isInteger(ataque?.impactoDifComum)
+      && (this.temAptidao("tecnicaImpacto")
+        || this.temTalentoId("tecnicaImpacto")))
+      saida.push(await this.rollResistenciaCondicaoA2("tecnicaImpacto",
+        { alvo: defensor, difComum: ataque.impactoDifComum }));
+    if (ataque?.area === true && ataque?.elemento === "katon"
+      && escolha !== "bloqueio"
+      && this.temTalentoId("dominioDoFogo")
+      && (ataque.nivelUsadoEfeito ?? 0) >= 1)
+      saida.push(await this.rollResistenciaCondicaoA2("dominioDoFogo",
+        { alvo: defensor, nivelUsado: ataque.nivelUsadoEfeito,
+          ambienteFechado: ataque.ambienteFechadoDominioFogo === true }));
+    return saida.filter(Boolean);
   }
 
   /**
@@ -5008,14 +5769,16 @@ export class ShinobiActor extends Actor {
       ? ` <label><input type="checkbox" data-sns-dano-pk> Retirar dos Pontos Kami (Shikigami no Mai, H1 p. 60–61)</label> <label><input type="checkbox" data-sns-dano-fogo> Dano de fogo/Katon (dobra no PK, Nv 1)</label>` : "";
     return `<p><button type="button" data-sns-aplicar-dano>Aplicar ${danoFinal} de dano em ${escaparHtmlChat(vitima.name)}</button>${botaoDuro}${opcaoKami} <label>Ajuste (mestre): <input type="number" inputmode="numeric" data-sns-ajuste-dano aria-label="Ajuste de dano (mestre)" min="0" value="${danoFinal}" style="width:5em"></label></p>`;
   }
-  static _propostaDano(vitima, danoFinal, { critico = false, letal = true, encerrarIndefeso = false } = {}) {
+  static _propostaDano(vitima, danoFinal, { critico = false, letal = true, encerrarIndefeso = false, sangramentoNiveis = 0 } = {}) {
     danoFinal = Math.min(9999, Math.max(0, inteiroCombate(danoFinal) ?? 0));
     critico = critico === true; letal = letal === true || letal === undefined;
+    // Lote B — Sucção de Sangue (H2 p. 43–44): só 1 nível, letal.
+    sangramentoNiveis = sangramentoNiveis === 1 && letal ? 1 : 0;
     if (!vitima || (!(danoFinal > 0) && !(critico && letal))) return null;
     // vitimaUuid: token não-vinculado é ator sintético — aplicar no
     // ator base não atualizava o HUD do token (bug 11).
     // v3.18.0 — payload v1 + histórico tipado, sem HTML anexado.
-    return novoPayloadChat("dano", { vitimaId: vitima.id, vitimaUuid: vitima.uuid ?? "", vitimaNome: vitima.name, danoFinal, critico, letal, encerrarIndefeso: encerrarIndefeso === true, estado: "pendente", snapshot: null, resultado: null });
+    return novoPayloadChat("dano", { vitimaId: vitima.id, vitimaUuid: vitima.uuid ?? "", vitimaNome: vitima.name, danoFinal, critico, letal, encerrarIndefeso: encerrarIndefeso === true, sangramentoNiveis, estado: "pendente", snapshot: null, resultado: null });
   }
   /** v2.64.0 — Resolve ator pela referência preservada: uuid do
    * token sintético primeiro (dano/condição caem no token, não no
@@ -5833,8 +6596,13 @@ export class ShinobiActor extends Actor {
     const indefesoDivergente = p.encerrarIndefeso === true
       && !conteudoCartao.includes("A condição Indefeso/Paralisado foi encerrada")
       && !conteudoCartao.includes("O efeito que deixava a vítima indefesa");
+    // Lote B/A — sangramento da Lança só com crítico no cartão e nota.
+    const sangramentoDivergente = p.sangramentoNiveis === 1
+      && (f.critico !== true || !!f.manobraEspecialId
+        || !conteudoCartao.includes("Sucção de Sangue"));
     if ((botaoExibido && botaoExibido[2] !== escaparHtmlChat(nomeEsperado))
-      || criticoDivergente || letalDivergente || indefesoDivergente) {
+      || criticoDivergente || letalDivergente || indefesoDivergente
+      || sangramentoDivergente) {
       ui.notifications?.warn("Cartão recusado: a proposta registrada não confere com o cartão exibido (vítima/crítico/letal/Indefeso — possível adulteração) — nada debitado; o mestre resolve.");
       return null;
     }
@@ -5886,9 +6654,11 @@ export class ShinobiActor extends Actor {
     let sangrando = 0;
     // Onda 107: flag do card forjada ("false" truthy) não sangra
     // nem encerra Indefeso — só booleanos cunhados pela proposta.
-    if (p.critico === true && p.letal === true && typeof vitima.aplicarSangrando === "function") {
+    const niveisSangrando = (p.critico === true && p.letal === true ? 1 : 0)
+      + (p.sangramentoNiveis === 1 && p.letal === true ? 1 : 0);
+    if (niveisSangrando > 0 && typeof vitima.aplicarSangrando === "function") {
       const antes = vitima.acumulosSangrando?.() ?? 0;
-      try { await vitima.aplicarSangrando(1); } catch { /* delta real abaixo */ }
+      try { await vitima.aplicarSangrando(niveisSangrando); } catch { /* delta real abaixo */ }
       sangrando = Math.max(0, (vitima.acumulosSangrando?.() ?? antes) - antes);
     }
     // v3.77.318 — não-letal que zera a Vit derruba inconsciente
@@ -5913,7 +6683,7 @@ export class ShinobiActor extends Actor {
     const ofertaRetorno = vitima.type === "invocacao" && res.valor <= 0
       && !vitima._flagAptidao?.("retornadaCena")
       ? ` <button type="button" data-sns-dispensar-invocacao data-ator-id="${escaparHtmlChat(vitima.id)}" data-motivo="vit0">Retornar invocação (Vit 0)</button>` : "";
-    const nota = `<p data-sns-resultado-dano>Aplicado em ${escaparHtmlChat(vitima.name)}: ${valor} de dano (${res.absorvido} na Absorção, ${resultado.deltaVitalidade} na Vitalidade ${snapshot.vitalidade} → ${res.valor}, ${res.faixa})${sangrando ? "; Sangrando +1 (crítico letal, LB p. 258)" : ""}${indefesoEncerrado ? "; Indefeso/Paralisado encerrado (LB p. 263)" : ""}${inconscienteAplicado ? "; Inconsciente (dano não-letal, LB p. 259–260)" : ""}${res.pkGasto ? `; ${res.pkGasto} nos Pontos Kami (Shikigami no Mai, H1 p. 60–61)` : ""}.${infoGenjutsu ? ` ${escaparHtmlChat(infoGenjutsu)}` : ""}${ofertaRetorno} <button type="button" data-sns-desfazer-dano>Desfazer</button></p>`;
+    const nota = `<p data-sns-resultado-dano>Aplicado em ${escaparHtmlChat(vitima.name)}: ${valor} de dano (${res.absorvido} na Absorção, ${resultado.deltaVitalidade} na Vitalidade ${snapshot.vitalidade} → ${res.valor}, ${res.faixa})${sangrando ? (p.sangramentoNiveis === 1 ? `; Sangrando +${sangrando} (Sucção de Sangue, H2 p. 43–44)` : "; Sangrando +1 (crítico letal, LB p. 258)") : ""}${indefesoEncerrado ? "; Indefeso/Paralisado encerrado (LB p. 263)" : ""}${inconscienteAplicado ? "; Inconsciente (dano não-letal, LB p. 259–260)" : ""}${res.pkGasto ? `; ${res.pkGasto} nos Pontos Kami (Shikigami no Mai, H1 p. 60–61)` : ""}.${infoGenjutsu ? ` ${escaparHtmlChat(infoGenjutsu)}` : ""}${ofertaRetorno} <button type="button" data-sns-desfazer-dano>Desfazer</button></p>`;
     if (!(await ShinobiActor._concluirClaimChatAtor(vitima, msg, "aplicarDano", "aplicado", claimAtor))) ui.notifications?.warn("Dano aplicado, mas a trava do cartão não fechou — confira antes de clicar de novo.");
     try { await ShinobiActor._atualizarMensagem(msg, { "flags.shinobi-no-sho.propostaDano": proposta, content: `${msg.content ?? ""}${nota}` }); } catch { ui.notifications?.warn("Efeito aplicado, mas o cartão não pôde ser atualizado; confira antes de clicar de novo."); }
     if (msg.flags?.["shinobi-no-sho"]) msg.flags["shinobi-no-sho"].propostaDano = proposta;
@@ -5985,8 +6755,10 @@ export class ShinobiActor extends Actor {
             Math.floor(f182(p.resultado.deltaVitalidade
               ?? (valorSaneado - absorvidoSaneado), 0, 9999)))
           !== Number(notaAplicada[4])
-        || Math.floor(f182(p.resultado.sangrando, 0, 1))
-          !== (restoNota.includes("); Sangrando +1 (crítico letal, LB p. 258)") ? 1 : 0)
+        || Math.floor(f182(p.resultado.sangrando, 0, 2))
+          !== (restoNota.includes("); Sangrando +2 (Sucção de Sangue, H2 p. 43–44)") ? 2
+            : (restoNota.includes("); Sangrando +1 (crítico letal, LB p. 258)")
+              || restoNota.includes("); Sangrando +1 (Sucção de Sangue, H2 p. 43–44)")) ? 1 : 0)
         || (Math.floor(f182(p.resultado.indefesoEncerrado, 0, 99)) > 0)
           !== restoNota.includes("Indefeso/Paralisado encerrado (LB p. 263)")
         || (Math.floor(f182(p.resultado.inconscienteAplicado, 0, 1)) > 0)
@@ -6056,7 +6828,7 @@ export class ShinobiActor extends Actor {
       valor: Math.floor(f92(p.resultado.valor, 0, 9999)),
       absorvido: Math.min(Math.floor(f92(p.resultado.valor, 0, 9999)),
         Math.floor(f92(p.resultado.absorvido, 0, 9999))),
-      sangrando: Math.floor(f92(p.resultado.sangrando, 0, 1)), // onda 120: aplicação soma +1
+      sangrando: Math.floor(f92(p.resultado.sangrando, 0, 2)), // crítico letal + Sucção = até 2
       indefesoEncerrado: Math.floor(f92(p.resultado.indefesoEncerrado, 0, 99)),
       deltaVitalidade: Math.min(
         Math.floor(f92(p.resultado.valor, 0, 9999))
@@ -6340,7 +7112,7 @@ export class ShinobiActor extends Actor {
       tecnicaNivel: inteiroGravado(dados.tecnicaNivel) };
     if (escolha === "tecnica") {
       const vt = defensor.validarTecnicaDefensiva(dados.tecnicaChave,
-        { nivel: dados.tecnicaNivel });
+        { nivel: dados.tecnicaNivel, area: fluxo.ataque?.area === true });
       if (!vt.valida) { ui.notifications?.warn(vt.motivo); return null; }
       dados.tecnica = vt.nome;
       dados.tecnicaNivel = vt.nivelUsado;
@@ -6358,7 +7130,13 @@ export class ShinobiActor extends Actor {
       const custoChakra = escolha === "tecnica"
         ? Math.floor(ShinobiActor._numeroFaixaChat(dados.custoChakra, 0, 999)) : 0; // onda 159
       let desaparecer = dados.desaparecer === true && defensor.temHiraishin() && (escolha === "esquiva" || escolha === "antecipar");
-      const saldo = numeroGravado(defensor.system?.recursos?.chakra?.value) ?? 0;
+      // Lote C consumo: Parede paga o dono (H2 p. 89, 95).
+      const pagadorGrupo = escolha === "tecnica"
+        ? defensor._pagadorTecnicaDefensiva(defensor.validarTecnicaDefensiva(
+            dados.tecnicaChave, { nivel: dados.tecnicaNivel,
+              area: fluxo.ataque?.area === true }))
+        : defensor;
+      const saldo = numeroGravado(pagadorGrupo.system?.recursos?.chakra?.value) ?? 0;
       if (escolha === "tecnica" && custoChakra > saldo) {
         ui.notifications?.warn(`Defender com Técnica: Chakra insuficiente — a técnica defensiva custa ${custoChakra} de chakra (pago antes do teste de LM, LB p. 266–267). A defesa não foi anunciada.`);
         await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesaPrompt", "aberto", claim);
@@ -6370,7 +7148,7 @@ export class ShinobiActor extends Actor {
         else { ui.notifications?.warn("Desaparecer (Hiraishin, LB p. 246): Chakra insuficiente para os 2 de chakra — a defesa segue sem Desaparecer."); desaparecer = false; }
       }
       if (escolha === "tecnica" && custoChakra > 0) {
-        if (!(await defensor.gastarChakra(custoChakra))) {
+        if (!(await pagadorGrupo.gastarChakra(custoChakra))) {
           if (gasto) await defensor._devolverRecursoDelta({ chakra: gasto });
           await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesaPrompt", "aberto", claim);
           ui.notifications?.warn(`Defender com Técnica: Chakra insuficiente para técnica + Desaparecer — anúncio não feito e chakra devolvido.`);
@@ -6389,7 +7167,11 @@ export class ShinobiActor extends Actor {
         if (relido?.tipo !== anuncio.tipo || relido?.escolha !== anuncio.escolha)
           throw new Error("anúncio não relido");
       } catch {
-        if (gasto) await defensor._devolverRecursoDelta({ chakra: gasto });
+        if (gasto) {
+          if (desaparecer) await defensor._devolverRecursoDelta({ chakra: 2 });
+          if (escolha === "tecnica" && custoChakra > 0)
+            await pagadorGrupo._devolverRecursoDelta({ chakra: custoChakra });
+        }
         await ShinobiActor._liberarClaimChatAtor(defensor, msg, "defesaPrompt", "aberto", claim);
         ui.notifications?.warn("Não foi possível gravar o anúncio da defesa — chakra devolvido, nada anunciado. Peça ao mestre/autor do prompt.");
         return null;
@@ -6979,6 +7761,13 @@ export class ShinobiActor extends Actor {
       const { valor: res, novo } = await subetapaCampos("sangrando-dano",
         () => this._camposGastarVitalidade(2 * acumulosSangrando));
       if (novo) ui.notifications?.info(`Sangrando ×${acumulosSangrando}: −${2 * acumulosSangrando} Vit no início do turno (LB p. 277). Vitalidade: ${res.valor} (${res.faixa}).`);
+      // Regeneração Uzumaki (LB p. 193): cura 1 nível de
+      // sangramento a cada turno sem teste (após o tick).
+      if (novo && this._temRegeneracaoUzumaki()
+        && typeof this.reduzirSangrando === "function") {
+        const restantesRegen = await this.reduzirSangrando(1);
+        ui.notifications?.info(`Regeneração: −1 nível de Sangrando sem teste (LB p. 193); restantes ×${restantesRegen}.`);
+      }
     }
     });
     // v3.22.0 — Morrendo sem Sangrando marcado: −2 Vit/turno até
@@ -7036,6 +7825,73 @@ export class ShinobiActor extends Actor {
         () => this._camposGastarVitalidade(teste.dano));
       if (novo) ui.notifications?.info(`Sufocamento: falha no Vigor (Dif ${teste.dif}) — ${teste.dano} de dano fixo (LB p. 278). Vitalidade: ${res.valor} (${res.faixa}).`);
     }
+    });
+    // v3.77.358 lote C/A — Veneno (GAS p. 73-86): início por meio
+    // conta turnos e a resistência (Vigor no início do turno da
+    // vítima) rola aqui. Antídoto (GAS p. 74, decisão Ricardo):
+    // efeito no início do próximo turno de quem administrou —
+    // este ator, ao começar o turno, encerra o veneno de quem
+    // ele tratou (combatentes do tracker + si mesmo).
+    await etapaTurno("Veneno", async () => {
+    const chaveAtual = chaveTurno(combat, combatente);
+    const tratados = new Set();
+    for (const c of combat?.combatants ?? []) {
+      const tratado = c?.actor ?? null;
+      if (!tratado || tratados.has(tratado.uuid ?? tratado.id)) continue;
+      tratados.add(tratado.uuid ?? tratado.id);
+      const est = tratado._flagAptidao?.("venenoAtivo");
+      if (!est?.antidotoPendente || !est.antidotoAdministradorId) continue;
+      if (est.antidotoAdministradorId !== this.id
+        && est.antidotoAdministradorUuid !== this.uuid) continue;
+      const novo = transicaoVeneno(est, { tipo: "turno",
+        rodada: Number.isFinite(combat?.round) ? combat.round : null,
+        administradorTurno: true, chaveTurno: chaveAtual });
+      if (!novo.encerrado) continue;
+      try {
+        await tratado._setFlagAptidao("venenoAtivo", null);
+        ui.notifications?.info(`Veneno encerrado pelo antídoto em ${tratado.name} — ${novo.nota ?? "penalidades removidas (GAS p. 74)."}`);
+      } catch { ui.notifications?.warn(`Antídoto em ${tratado.name} venceu neste turno, mas não pôde ser aplicado (permissão) — mestre resolve (GAS p. 74).`); }
+    }
+    if (estaMorto()) return;
+    const estadoVeneno = this._flagAptidao?.("venenoAtivo");
+    if (!estadoVeneno?.venenoId || estadoVeneno.encerrado) return;
+    const rodada = Number.isFinite(combat?.round) ? combat.round : null;
+    let novoVeneno = transicaoVeneno(estadoVeneno,
+      { tipo: "turno", rodada });
+    if (novoVeneno.encerrado) {
+      await this._setFlagAptidao("venenoAtivo", null);
+      ui.notifications?.info(`Veneno encerrado pelo antídoto — ${novoVeneno.nota ?? "penalidades removidas (GAS p. 74)."}`);
+      return;
+    }
+    if ((novoVeneno.turnosParaInicio ?? 0) > 0
+      || estadoVeneno.turnosParaInicio > 0) {
+      await this._setFlagAptidao("venenoAtivo", novoVeneno);
+      if (!novoVeneno.turnosParaInicio)
+        ui.notifications?.info("Veneno começou a agir — resistência de Vigor a partir do próximo turno (GAS p. 73-74).");
+      return;
+    }
+    const { valor: resVeneno, novo: venenoNovo } =
+      await subetapa("veneno-resistencia", async () => {
+        const res = await this.rollTeste(
+          this.precisaoAtributo("vig")
+            + this._bonusRegeneracaoVeneno(),
+          "Resistência a veneno — Vigor",
+          novoVeneno.difResistencia);
+        return { sucesso: !!res?.sucesso,
+          total: res?.roll?.total ?? null };
+      });
+    novoVeneno = transicaoVeneno(novoVeneno,
+      { tipo: "resistencia", sucesso: resVeneno?.sucesso });
+    await this._setFlagAptidao("venenoAtivo",
+      novoVeneno.encerrado ? null : novoVeneno);
+    if (venenoNovo)
+      ui.notifications?.info(`Veneno: ${resVeneno?.sucesso ? "sucesso" : "falha"} (${resVeneno?.total ?? "?"}) contra Dif ${estadoVeneno.difResistencia}; sucessos ${novoVeneno.sucessos}/3, falhas ${novoVeneno.falhas}.${novoVeneno.efeitoAtivo ? " Efeito ativo (penalidades do item)." : ""} ${novoVeneno.nota ?? ""}`);
+    });
+    await etapaTurno("Bônus Senjutsu", async () => {
+    // Bônus dura até o início do próximo turno (GAS p. 18).
+    if (Array.isArray(this._flagAptidao("bonusSenjutsuAtivos"))
+      && this._flagAptidao("bonusSenjutsuAtivos").length)
+      await this._setFlagAptidao("bonusSenjutsuAtivos", null);
     });
     await etapaTurno("Modo Eremita", async () => {
     if (concentracao && estaMorto()) {
@@ -7174,6 +8030,18 @@ export class ShinobiActor extends Actor {
     // v3.77.332 — Posturas: Zui Quan conta 5 turnos e espera 2
     // (GAS p. 32–33); Falange sai Caído/sem arma longa (p. 34–35).
     await etapaTurno("Posturas", async () => {
+      // Lote A2 — Lutar na Defensiva/Defesa Total (LB p. 265) e a
+      // bonificação do Trabalho Duro (LB p. 83–84) expiram no
+      // início do próximo turno do dono (antes ficavam p/ sempre).
+      const expiracaoA2 = planoExpiracaoTurnoA2({
+        postura: this.postura(),
+        trabalhoDuro: !!this._flagAptidao("trabalhoDuroAtivo") });
+      if (expiracaoA2.expirouPostura) {
+        await this.update({ "system.postura": "nenhuma" });
+        ui.notifications?.info(`${expiracaoA2.posturaAnterior === "defesaTotal" ? "Defesa Total" : "Lutar na Defensiva"} expirou no início do turno (LB p. 265).`);
+      }
+      if (expiracaoA2.expirouTrabalhoDuro)
+        await this._setFlagAptidao("trabalhoDuroAtivo", null);
       if (estaMorto()) return;
       const modos = lerModosLigados(this);
       const espera = lerEstadoCombate(this).zuiQuanEsperaTurnos ?? 0;
@@ -7189,6 +8057,21 @@ export class ShinobiActor extends Actor {
           await this._gravarModos((atual) => atual.estiloZuiQuan
             ? { ...atual, estiloZuiQuan: { ...atual.estiloZuiQuan, turnosRestantes: plano.turnosRestantes } } : null);
           ui.notifications?.info(`Estilo Zui Quan: ${plano.turnosRestantes} turno(s) restantes (GAS p. 32–33).`);
+          // v3.77.358 lote B — confusão do início do turno (Nv 1):
+          // 1d8 decide nada/alvo próximo/normal (GAS p. 32–33).
+          const nivelZui = modos.estiloZuiQuan.nivel ?? this.nivelAptidao("estiloZuiQuan") ?? 1;
+          if (nivelZui < 2) {
+            const dado = await new Roll("1d8").evaluate();
+            const confusao = planoZuiQuanTurno(dado.total, nivelZui);
+            await ShinobiActor._criarMensagemChat({
+              speaker: ChatMessage.getSpeaker({ actor: this }),
+              flavor: "Estilo Zui Quan — confusão do turno",
+              // Auditoria v358 lote B: contrato único do plano
+              // {acao, nota} — antes lia .resultado (inexistente)
+              // e a confusão sempre caía em "age normalmente".
+              content: `<p>${escaparHtmlChat(confusao.nota)}${confusao.acao === "alvoProximo" ? " (aliado ou inimigo — a mesa indica quem é o mais próximo)" : ""}</p>`,
+              messageMode: "public" });
+          }
         } else if (plano.acao === "encerrar") {
           await this.desativarModo("estiloZuiQuan");
           ui.notifications?.info("Estilo Zui Quan encerrou (5 turnos); espera de 2 turnos para reentrar (GAS p. 32–33).");
@@ -7592,7 +8475,10 @@ export class ShinobiActor extends Actor {
     // Onda 75: cena nova zera usos Izanagi/gravação Izanami/Chou e
     // libera recarga Senjutsu; selamento pendente NÃO apaga.
     // Onda 78: flags de rodada (mira/trespassar) também voltam.
-    for (const nome of ["diligenteUsado", "dePeUsado", "retiradaRapidaUsado", "usosKuchiyoseCena", "metaAtivas", "dominioSimplesUsadoCena", "replicaUsosCena", "retornadaCena", "fascinarAlvosCena", "izanagiUsosCena", "izanamiGravacao", "modoChouUsadosCena", "senjutsuCarregadoCena", "kuchiyosePreparo", "miraApurada", "trespassarRodada", "senninkaChakraCena", "senninkaBonusAtivos"]) {
+    for (const nome of ["diligenteUsado", "dePeUsado", "retiradaRapidaUsado", "usosKuchiyoseCena", "metaAtivas", "dominioSimplesUsadoCena", "replicaUsosCena", "retornadaCena", "fascinarAlvosCena", "izanagiUsosCena", "izanamiGravacao", "modoChouUsadosCena", "senjutsuCarregadoCena", "kuchiyosePreparo", "miraApurada", "trespassarRodada", "senninkaChakraCena", "senninkaBonusAtivos",
+      // Lote C: concentração não atravessa a cena (órfã) e o
+      // chakra extra do Juuinka é 1×/cena (nunca resetava).
+      "concentracaoPoder", "juuinkaChakraCena", "bonusSenjutsuAtivos"]) {
       try { await this._setFlagAptidao(nome, null); } catch { resetOk = false; }
     }
     // Fim de cena: arma de osso (1 cena, H1 p.14-15) apaga e
@@ -7834,12 +8720,14 @@ export class ShinobiActor extends Actor {
       () => this._usarAptidaoCombateInterno(id, opts));
     return r?.ok === false && r.motivo?.startsWith("Aguarde") ? null : r;
   }
-  async _usarAptidaoCombateInterno(id, { defensor: defensorOpt = null } = {}) {
+  async _usarAptidaoCombateInterno(id, { defensor: defensorOpt = null, ...optsUso } = {}) {
     const REGRAS = {
       ataqueEmMovimento: { nome: "Ataque em Movimento", texto: "divide o deslocamento em duas partes, antes e depois do ataque, sem passar do máximo; sem ataque oportuno do inimigo atacado ao passar por ele. Não vale com Investida; corpo-a-corpo exige alvo a mais de 1 m. Com Ataque Múltiplo, move-se entre os ataques, no máximo 2 vezes na rodada (LB p. 58–60)." },
       dePe: { nome: "De Pé", texto: "levanta-se com ação livre no próprio turno (em vez de ação de movimento); 1×/cena, como reação logo após ser derrubado (LB p. 58–60).", removeCaido: true, umaVezCena: "dePeUsado" },
       rolamento: { nome: "Rolamento", texto: "após cair ou ser derrubado, fica de pé imediatamente como reação; dano de queda: dobra a redução de altura dos testes de Acrobacia/Atletismo (LB p. 58–60, 275).", removeCaido: true },
-      retiradaRapida: { nome: "Retirada Rápida", texto: "no Deslocamento, usa a ação parcial junto com a de movimento para fugir do corpo-a-corpo sem provocar ataques oportunos; 1×/cena, +10 m de deslocamento ao usar (LB p. 58–60; GAS revisão).", umaVezCena: "retiradaRapidaUsado" },
+      // Lote A: uso repete; flag guarda só o bônus +10 m 1×/cena
+      // (GAS p. 28–29) — antes bloqueava todo uso após o 1º.
+      retiradaRapida: { nome: "Retirada Rápida", texto: "foge do corpo-a-corpo sem provocar ataques oportunos (GAS p. 28–29)." },
       trespassar: { nome: "Trespassar", texto: "ao abater uma criatura em combate corporal, ataque corporal extra contra criatura ao alcance — 1×/rodada, só no próprio turno (LB p. 58–60). Mire no novo alvo e ataque pelo HUD.", umaVezRodada: "trespassarRodada" },
       oportunistaNv2: { nome: "Oportunista Nível 2", texto: "oponente se move a até 10 m: Ataque Oportuno com arma de disparo/arremesso empunhada (com Saque Rápido, saca durante o oportuno). Não impede a movimentação, sem manobras especiais; não vale contra Passo Seguro, Recuar ou Acelerado. Cambalhota na área exige Acrobacia Dif 2 + CD (GAS p. 23–30)." },
       diligenteNv2: { nome: "Diligente Nível 2", texto: "na 1ª rodada (não a de surpresa), quem ainda não teve turno conta como fintado em relação a você; na rodada de surpresa, todas as ações em vez de só padrão ou movimento (GAS p. 23–30)." }
@@ -7848,6 +8736,31 @@ export class ShinobiActor extends Actor {
     if (!regra) return null;
     const tem = this.temAptidao(id) || (id === "diligenteNv2" && this.nivelAptidao("diligente") >= 2);
     if (!tem) { ui.notifications.warn(`${regra.nome} exige a aptidão ${regra.nome}.`); return null; }
+    // Lote A restantes: consequência estruturada (deslocamento do
+    // jogador, sem mover token). Fato de cena vem de optsUso.
+    const deslocamentoBase = this.system?.derivados?.deslocamento
+      ?? 10 + Math.ceil((this.atributo("agi") ?? 0) / 2);
+    const planoMovimento = id === "ataqueEmMovimento"
+      ? planoAtaqueEmMovimento({ tem, deslocamentoMax: deslocamentoBase,
+          antes: optsUso.antes ?? deslocamentoBase / 2,
+          depois: optsUso.depois ?? deslocamentoBase / 2,
+          investida: optsUso.investida === true,
+          tipoAtaque: optsUso.tipoAtaque ?? null,
+          distanciaAlvo: optsUso.distanciaAlvo ?? null,
+          ataqueMultiplo: optsUso.ataqueMultiplo === true,
+          movimentosRodada: optsUso.movimentosRodada ?? 0 })
+      : id === "retiradaRapida"
+        ? planoRetiradaRapida({ tem, deslocamentoBase,
+            bonusUsadoCena: this._flagAptidao("retiradaRapidaUsado") === true,
+            atiradorAgil: this.temAptidao("atiradorAgil"),
+            // Mesmo critério do Gun Fu: arma de fogo na ficha =
+            // empunhada (sistema não rastreia mão da arma de fogo).
+            armaFogoEmpunhada: this.armasFogo().length > 0 })
+        : null;
+    if (planoMovimento && !planoMovimento.ok) {
+      ui.notifications.warn(planoMovimento.linhas[0]); return null;
+    }
+    const textoUso = planoMovimento ? planoMovimento.linhas[0] : regra.texto;
     if (regra.umaVezCena && this._flagAptidao(regra.umaVezCena)) {
       ui.notifications.warn(`${regra.nome}: já usado nesta cena (1×/cena).`); return null;
     }
@@ -7866,19 +8779,28 @@ export class ShinobiActor extends Actor {
     }
     // Onda 95: flag 1x + Caído + card pousam ou desfazem juntos.
     const flagCenaAntes = regra.umaVezCena ? this._flagAptidao(regra.umaVezCena) : null;
+    const bonusRetiradaAntes = id === "retiradaRapida"
+      ? this._flagAptidao("retiradaRapidaUsado") : null;
     const flagRodadaAntes = regra.umaVezRodada ? this._flagAptidao(regra.umaVezRodada) : null;
     const caidoAntes = !!(regra.removeCaido && this._condicaoAtiva("caido"));
     const transacaoId = novaTransacao("aptidao-combate");
     try {
       if (regra.umaVezCena) await this._setFlagAptidao(regra.umaVezCena, true);
+      if (id === "retiradaRapida" && planoMovimento?.bonusDeslocamento > 0)
+        await this._setFlagAptidao("retiradaRapidaUsado", true);
       if (regra.umaVezRodada && !trespassarIlimitado)
         await this._setFlagAptidao(regra.umaVezRodada,
           { combatId: globalThis.game?.combat?.id ?? null, rodada });
       if (caidoAntes) await this._desmarcarCondicao("caido");
       await ShinobiActor._criarMensagemChat({
         speaker: ChatMessage.getSpeaker({ actor: this }), flavor: regra.nome,
-        content: `<p><strong>${regra.nome}</strong>: ${regra.texto}${caidoAntes ? " Condição <strong>Caído</strong> removida." : ""}</p>`,
-        flags: { "shinobi-no-sho": { tipo: "aptidao-combate", transacaoId } },
+        content: `<p><strong>${regra.nome}</strong>: ${escaparHtmlChat(textoUso)}${caidoAntes ? " Condição <strong>Caído</strong> removida." : ""}</p>`,
+        flags: { "shinobi-no-sho": { tipo: "aptidao-combate", transacaoId, aptidaoId: id,
+          ...(planoMovimento ? { plano: { ok: planoMovimento.ok,
+            bonusDeslocamento: planoMovimento.bonusDeslocamento ?? 0,
+            deslocamentoTotal: planoMovimento.deslocamentoTotal ?? planoMovimento.total ?? null,
+            acaoParcialMantida: planoMovimento.acaoParcialMantida ?? false,
+            oportuno: false } } : {}) } },
         messageMode: "public"
       });
     } catch (erro) {
@@ -7886,6 +8808,8 @@ export class ShinobiActor extends Actor {
       if (cardPousado(transacaoId)) { /* segue p/ o efeito */ }
       else {
       if (regra.umaVezCena) try { await this._setFlagAptidao(regra.umaVezCena, flagCenaAntes); } catch { /* mesa confere */ }
+      if (id === "retiradaRapida" && planoMovimento?.bonusDeslocamento > 0)
+        try { await this._setFlagAptidao("retiradaRapidaUsado", bonusRetiradaAntes); } catch { /* idem */ }
       if (regra.umaVezRodada) try { await this._setFlagAptidao(regra.umaVezRodada, flagRodadaAntes); } catch { /* idem */ }
       if (caidoAntes && !this._condicaoAtiva("caido")) await this._marcarCondicao("caido");
       throw erro;
@@ -7905,7 +8829,7 @@ export class ShinobiActor extends Actor {
       if (defensor) return this.iniciarFluxoAtaqueDefesa("cc", { ...dados, defensor, flanqueando: false });
       return this.rollAtaque("cc", dados);
     }
-    return { sucesso: true, id };
+    return { sucesso: true, id, plano: planoMovimento };
   }
 
   /**
@@ -8208,6 +9132,9 @@ export class ShinobiActor extends Actor {
       armas, projeteis });
     if (!v.ok) { ui.notifications?.warn(v.aviso); return { ok: false, motivo: v.aviso }; }
     const { armas: armasOk, projeteis: projeteisOk } = v; armas = armasOk; projeteis = projeteisOk; // v3.77.297: card/flags com o saneado
+    // Lote A2 — estado contável da dose (GAS p. 40): consumo no
+    // ataque com arma/projétil envenenado; veneno é item da mesa.
+    await this._setFlagAptidao("envenenarArmaEstado", { armas, projeteis });
     await ShinobiActor._criarMensagemChat({
       speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Envenenar Arma",
       content: `<p><strong>Envenenar Arma</strong> (GAS p. 40): ação padrão prepara ${projeteis > 0 ? `${projeteis} projéteis` : `${armas} ${armas === 1 ? "arma" : "armas"}`} com 1 dose (até 3 armas ou 30 projéteis por dose). ${escaparHtmlChat(v.nota)}</p>`,
@@ -8863,12 +9790,20 @@ export class ShinobiActor extends Actor {
     }
     // v3.77.319 — primeiros socorros é Medicina (LB p. 44): sem kit
     // −4 e em si mesmo −4 entram na precisão.
+    // Regeneração Uzumaki (LB p. 193): sucesso automático nos
+    // testes p/ estabilizar quando morrendo (Vit −11..−20).
+    const vitPacienteRegen = inteiroGravado(
+      paciente.system?.recursos?.vitalidade?.value);
+    const autoRegen = paciente._temRegeneracaoUzumaki?.()
+      && vitPacienteRegen !== null
+      && vitPacienteRegen <= -11 && vitPacienteRegen >= -20;
     const planoMed = via === "medicina" ? planoMedicina({
       uso: "primeirosSocorros", temKit: this._temKitMedicamentos(),
       emSi: paciente === this,
       temNinjaMedico: this.temTalentoId?.("ninjaMedico") || this.temAptidao?.("ninjaMedico"),
       emCombate: !!globalThis.game?.combat?.started }) : null;
-    const res = via === "medicina"
+    const res = autoRegen ? { sucesso: true }
+      : via === "medicina"
       ? await this.rollPericia("medicina", { dif: plano.dif,
           bonus: planoMed.penalidade,
           label: `Estabilizar (Medicina, ação padrão — LB p. 44, 277–278${planoMed.penalidade ? `; penalidade ${planoMed.penalidade}` : ""}${planoMed.desprevenido ? "; desprevenido em combate" : ""})` })
@@ -9559,6 +10494,10 @@ export class ShinobiActor extends Actor {
           dif: dif !== null ? Math.min(99, Math.max(0, dif)) : null,
           danoFixo: danoFixo !== null ? Math.min(9999, Math.max(0, danoFixo)) : null } };
       })(),
+      // Auditoria v358 lote B — finta de Flechas (LB p. 97–98):
+      // alcance só "distancia" (whitelist); resto não grava.
+      ...(opts.alcanceFinta === "distancia"
+        ? { alcanceFinta: "distancia" } : {}),
       nota: typeof opts.nota === "string" ? opts.nota.slice(0, 500) : ""
     };
     // v3.14.0 — duração ancorada na vítima (LB p. 253) quando turnos
@@ -9876,14 +10815,19 @@ export class ShinobiActor extends Actor {
    */
   _modificadorAtaqueTesteCondicoes(escopo) {
     const { statuses, nivelDebilitado } = this._statusesCondicoesVigentes();
-    const itens = penalidadesCondicaoAtaqueTeste(statuses, escopo, { nivelDebilitado });
-    const valores = itens.map((i) => i.valor).filter((v) => v);
+    const itens = penalidadesCondicaoAtaqueTeste(statuses, escopo,
+      { nivelDebilitado,
+        nivelOfuscadoVisao: this.derivados?.pontosVisao?.ofuscado ?? 0 });
+    const valores = itens.filter((i) => !i.foraDoLimite)
+      .map((i) => i.valor).filter((v) => v);
+    const foraDoLimite = itens.filter((i) => i.foraDoLimite)
+      .reduce((s, i) => s + Math.min(0, i.valor), 0);
     const teto = this.nivelInstintoBatalha() >= 2 ? -2 : -3;
-    const valor = limitarPenalidade(valores, teto);
+    const valor = limitarPenalidade(valores, teto) + foraDoLimite;
     const soma = valores.reduce((t, v) => t + Math.min(0, v), 0);
     const nota = itens.map((i) => i.nota).join("; ")
-      + (soma < valor ? `; penalidades limitadas a −${Math.abs(teto)} no mesmo teste (LB p. 276)` : "");
-    return { valor, valores, nota };
+      + (soma < limitarPenalidade(valores, teto) ? `; penalidades limitadas a −${Math.abs(teto)} no mesmo teste (LB p. 276)` : "");
+    return { valor, valores, foraDoLimite, nota };
   }
 
   /**
@@ -9930,7 +10874,7 @@ export class ShinobiActor extends Actor {
       const entrada = condicaoDirecionada(flag.id);
       // Onda 125: flag.id forjado em efeito de outro status não lista.
       if (!entrada || !temStatus(e, `sns-${flag.id}`)) continue;
-      lista.push({ id: flag.id, nome: entrada.nome, fonte: entrada.fonte, origem: flag.origem ?? null, origens: flag.origens ?? [], beneficiario: flag.beneficiario ?? null, alvo: flag.alvo ?? null, nota: flag.nota ?? "", effectId: e.id ?? null, duracao: entrada.duracao });
+      lista.push({ id: flag.id, nome: entrada.nome, fonte: entrada.fonte, origem: flag.origem ?? null, origens: flag.origens ?? [], beneficiario: flag.beneficiario ?? null, alvo: flag.alvo ?? null, alcanceFinta: flag.alcanceFinta === "distancia" ? "distancia" : null, nota: flag.nota ?? "", effectId: e.id ?? null, duracao: entrada.duracao });
     }
     return lista;
   }
@@ -10945,7 +11889,9 @@ export class ShinobiActor extends Actor {
       if (c.id !== "fintado") continue;
       if (!casa(c.beneficiario)) continue;
       const ehOrigem = casa(c.origem);
-      if (ehOrigem && tipo !== "cc") continue;
+      // Finta de Flechas encobre o próximo ataque à distância do
+      // próprio fintador (LB p. 97–98); finta comum, só corporal.
+      if (ehOrigem && tipo !== "cc" && c.alcanceFinta !== "distancia") continue;
       return c;
     }
     return null;
@@ -11900,6 +12846,8 @@ export class ShinobiActor extends Actor {
     const defensor = this._alvoMirado();
     const dados = { difAlvo: this._difAlvoMirado("cd"), danoBase,
       label: `Canhão (${origem.nome})`, poder: origem.nome, nota, elemento: origemId, efeitoId: "canhao", nivelUsadoEfeito: r.nivelUsado,
+      impactoDifComum: metaRes.impactoDifComum ?? null,
+      difPericiaElevada: metaRes.difPericiaDelta === 2 ? 2 : 0,
       ajusteGrau: metaRes.grauDelta,
       motivoAjusteGrau: metaRes.grauDelta ? "Técnica Poderosa" : "" };
     const resultado = defensor
@@ -11913,6 +12861,32 @@ export class ShinobiActor extends Actor {
       await this._restaurarMetaConsumida(metaAntes, metaConsumidas);
       throw erro;
     }
+  }
+
+  /** v3.77.358 lote C — uso real p/ gates das passivas H1/H2:
+   * efeito/origem/elemento, alvo mirado (corpo + indefeso),
+   * modos ligados, custo Kujaku pago e cena informada em
+   * opts.passivasCena (whitelist no contextoPassivasH1H2). */
+  _usoPassivasClaHijutsu({ origemId, efeitoId, nivelUsado,
+    custoKujaku = 0, opts = {} }) {
+    const alvo = this._alvoMirado();
+    return { origemId, efeitoId, nivelUsado, custoKujaku,
+      elemento: typeof opts.elemento === "string" ? opts.elemento : "",
+      habilidadeId: typeof opts.habilidadeId === "string"
+        ? opts.habilidadeId : "",
+      alvo: alvo ? { tipo: "corpo",
+        indefeso: typeof alvo._condicaoAtiva === "function"
+          && alvo._condicaoAtiva("indefeso") } : null,
+      modos: lerModosLigados(this),
+      cena: opts.passivasCena,
+      espirito: this.atributo("esp"), vigor: this.atributo("vig"),
+      forca: this.atributo("for"),
+      destreza: this.atributo("des"), arte: this.pericia("arte"),
+      inteligencia: this.atributo("int"),
+      medicina: this.pericia("medicina"),
+      lidarComAnimais: this.pericia("lidarAnimais"),
+      clonesQuantidade: this.clonesAtivos().length,
+      vitalidadeMax: inteiroGravado(this.system?.recursos?.vitalidade?.max) ?? 0 };
   }
 
   async usarEfeitoClaHijutsu(efeitoId, opts = {}) {
@@ -11972,6 +12946,39 @@ export class ShinobiActor extends Actor {
       }
       return { ok: false, motivo: `${efeito.nome} não está entre as técnicas possuídas (aptidão/par do Mangekyou — LB p. 183).` };
     }
+    // Lote C2 — efeito de subações não é uso genérico grátis:
+    // Kamui/Kagutsuchi têm executor próprio (chakra+visão),
+    // Tendō vai p/ subação lote 4 (descanso/custo do plano).
+    // Sem subId, recusa nomeando as subações (exigeSubAcao).
+    const subIdUso = typeof opts.subId === "string" ? opts.subId : "";
+    if (efeitoId === "kamui" || efeitoId === "kagutsuchi") {
+      if (!subIdUso) return { ok: false, exigeSubAcao: true,
+        motivo: `${efeito.nome} exige escolher a subação (tile do HUD lista cada uma com custo) — o uso principal não é grátis.` };
+      return efeitoId === "kamui"
+        ? this.usarKamui(subIdUso, opts)
+        : this.usarKagutsuchi(subIdUso, opts);
+    }
+    if (efeitoId.startsWith("tendo")) {
+      const origemTendo = container?.system?.claId
+        || (container ? idHijutsuItem(container) : claIdDoAtor(this));
+      if (!subIdUso) return { ok: false, exigeSubAcao: true,
+        motivo: `${efeito.nome} exige escolher a subação do Tendō (tile do HUD lista cada uma com custo) — o uso principal não é grátis.` };
+      // descanso Tendō bloqueia qualquer técnica Deva (H1 p. 71)
+      const descansoTendoSub = Math.max(0, Math.floor(Number(
+        lerEstadoCombate(this).descansoTendoTurnos) || 0));
+      if (descansoTendoSub > 0)
+        return { ok: false, motivo: `Tempo de Descanso do Tendō: faltam ${descansoTendoSub} turno(s) para voltar a usar técnica do Caminho Deva (H1 p. 71).` };
+      const resTendo = await this.usarSubAcaoLote4(
+        origemTendo, efeitoId, subIdUso, opts);
+      if (resTendo?.ok && (resTendo.custo ?? 0) > 0) {
+        const descansoNovoSub = planoDescansoTendo(resTendo.custo);
+        if (descansoNovoSub > 0)
+          await gravarEstadoCombate(this,
+            { descansoTendoTurnos: descansoTendoSub + descansoNovoSub },
+            { mesclar: true });
+      }
+      return resTendo;
+    }
     // v2.53.0 — diálogo de uso restrito: nível usado transitório
     // ≤ nível do container (clã sem container: nível do efeito),
     // preview chakra/Vitalidade/execução; selos e pré-requisito não
@@ -12017,10 +13024,15 @@ export class ShinobiActor extends Actor {
               { nivelUsado: pv.nivelUsado, espirito: this.atributo("esp"),
                 forca: this.atributo("for"), cd: this.habilidade("cd"), concentracao: this.pericia("concentracao"),
                 rastrear: this.pericia("rastrear") })?.linhas ?? []) : []),
-            ...planoPassivasH1H2(this, { origemId: idHijutsuItem(container) || claIdDoAtor(this),
-              nivelPoder: pv.nivelUsado, espirito: this.atributo("esp"),
-              vigor: this.atributo("vig"), destreza: this.atributo("des"),
-              arte: this.pericia("arte"), inteligencia: this.atributo("int") }).linhas,
+            ...planoPassivasH1H2(this, contextoPassivasH1H2(this,
+              this._usoPassivasClaHijutsu({
+                origemId: container?.system?.claId
+                  || idHijutsuItem(container) || claIdDoAtor(this),
+                efeitoId, nivelUsado: pv.nivelUsado,
+                custoKujaku: custoPontosSaudeKujaku(efeitoId,
+                  container?.system?.claId
+                    || idHijutsuItem(container) || claIdDoAtor(this)),
+                opts }))).linhas,
             `Execução: ${pv.execucao.acao || "ver texto"} · Selos/pré-requisitos: ver texto do efeito`];
         } });
       if (nivelUsado === null) return { ok: false, motivo: "Uso cancelado — nada foi gasto." };
@@ -12084,7 +13096,7 @@ export class ShinobiActor extends Actor {
       dureza: seletoresMeta.has("dureza"),
       resistencia: seletoresMeta.has("difResistencia"),
       temArea: seletoresMeta.has("areaEfeito"),
-      temAlcanceDistancia: false, duracao: "",
+      temAlcanceDistancia: seletoresMeta.has("alcance"), duracao: "",
       modificaDanoCorporal: seletoresMeta.has("forca"),
       mecanismo: !!opts.mecanismo, semBeneficios: false,
       difComum: planoDoku?.difPoder
@@ -12169,12 +13181,30 @@ export class ShinobiActor extends Actor {
     const notaVit = custoVit > 0 ? `<p>Custo: ${custoVit} de Vitalidade.</p>` : "";
     const notaLote4 = planoLote4
       ? planoLote4.linhas.map((l) => `<p>${escaparHtmlChat(l)}</p>`).join("") : "";
-    const notaPassivas = planoPassivasH1H2(this, { origemId: origemIdMeta,
-      nivelPoder: nivelUsado, espirito: this.atributo("esp"),
-      vigor: this.atributo("vig"), destreza: this.atributo("des"),
-      arte: this.pericia("arte"), inteligencia: this.atributo("int") })
-      .linhas.map((l) => `<p>${escaparHtmlChat(l)}</p>`).join("");
+    const planoPassivasUso = planoPassivasH1H2(this,
+      contextoPassivasH1H2(this, this._usoPassivasClaHijutsu({
+        origemId: origemIdMeta, efeitoId, nivelUsado, custoKujaku,
+        opts })));
+    const notaPassivas = planoPassivasUso
+      .linhas.map((l) => `<p>${escaparHtmlChat(l)}</p>`).join("")
+      // Lote C2 Senninka (H1 p. 80-81): bônus ativos de Dif/dano
+      // do poder somam neste uso (derivado validado, sem dobrar
+      // Força/CC/ESQ/dureza que já derivam).
+      + (origemIdMeta === "senninka" ? (() => {
+          const sen = this.system?.derivados?.senninka ?? {};
+          const partes = [];
+          if (sen.difResistencia) partes.push(`+${sen.difResistencia} na Dif de resistência das técnicas Senninka`);
+          if (sen.danoBase) partes.push(`+${sen.danoBase} de dano base em ataque do poder`);
+          return partes.length
+            ? `<p>Senninka bônus ativos: ${partes.join("; ")} (H1 p. 80-81).</p>` : "";
+        })() : "");
     const notaArgila = custoArgila > 0 ? `<p>Kibaku Nendo: ${custoArgila} Bomba(s) de Argila consumida(s).</p>` : "";
+    // Lote B — crédito fechado de seletor (Boca de Moldagem bombas);
+    // por-turno/alvo segue assistido (creditosSeletoresPassivas).
+    const creditosPassivas = creditosSeletoresPassivas(
+      planoPassivasUso.totais, { efeitoId });
+    const notaCreditos = creditosPassivas.notas
+      .map((l) => `<p>${escaparHtmlChat(l)}</p>`).join("");
     const notaAreia = planoAreia ? `<p>Areia Especial ${planoAreia.acaoUso === "selar" ? "selada" : "liberada"}: ${planoAreia.compartimentosMovidos} compartimento(s) (${planoAreia.acaoUso === "selar" ? planoAreia.capacidadeCompartimentos : 0}/${planoAreia.capacidadeCompartimentos} no selo), sem ocupar compartimentos de equipamento e mantendo propriedades (H2 p. 65-66).</p>` : "";
     const notaKujaku = custoKujaku > 0
       ? `<p>Kujaku Myoho (H2 p. 15–16): ${custoKujaku} Ponto(s) de Saúde; todo efeito Kujaku causa +1 de dano.</p>` : "";
@@ -12195,14 +13225,16 @@ export class ShinobiActor extends Actor {
     await ShinobiActor._criarMensagemChat({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `${efeito.nome} — Nv usado ${nivelUsado} · ${custo} de Chakra${custoVit > 0 ? ` · ${custoVit} de Vitalidade` : ""}`,
-      content: ShinobiActor._sanearDescricaoChat(efeito.descricao || "") + notaDoku + notaLote4 + notaPassivas + notaPlano + notaCusto + notaVit + notaKujaku + notaArgila + notaAreia + notaTendo + notaRaios + notaHibon + notaMeta + botaoAplicarEfeitoPoder(),
+      content: ShinobiActor._sanearDescricaoChat(efeito.descricao || "") + notaDoku + notaLote4 + notaPassivas + notaCreditos + notaPlano + notaCusto + notaVit + notaKujaku + notaArgila + notaAreia + notaTendo + notaRaios + notaHibon + notaMeta + botaoAplicarEfeitoPoder(),
       flags: { "shinobi-no-sho": { tipo: "efeito-poder-aplicavel", atorId: this.id,
         atorUuid: this.uuid ?? "", nome: efeito.nome, img: efeito.img ?? "", descricao: ShinobiActor._sanearDescricaoChat(efeito.descricao ?? ""),
         efeitoId, poderId: "", origemTipo: container?.system?.claId ? "cla" : container ? "hijutsu" : "cla",
         origemId: container?.system?.claId || (container ? idHijutsuItem(container) : claIdDoAtor(this)),
-        custoChakra: custo, custoVitalidade: custoVit, custoKujaku, custoArgila, areiaSelada: planoAreia, nivelUsado } },
+        custoChakra: custo, custoVitalidade: custoVit, custoKujaku, custoArgila, areiaSelada: planoAreia, nivelUsado, passivasTotais: planoPassivasUso.totais, passivasAbsolutos: planoPassivasUso.absolutos, creditosPassivas } },
       messageMode: "public"
     });
+    if (creditosPassivas.argila > 0)
+      await this._devolverRecursoDelta({ argila: creditosPassivas.argila });
     } catch (erro) {
       await this._devolverRecursoDelta({
         chakra: pagouChakraMeta ? custo : 0,
@@ -12474,6 +13506,13 @@ export class ShinobiActor extends Actor {
       espirito: this.atributo("esp"), tamanho: m.tamanho ?? "Média",
       slot: disp.slot });
     if (!plano) return { ok: false, motivo: "Dispositivo desconhecido." };
+    // Lote B — Escudo/Parede: Defender com Técnica estruturado
+    // (dureza/custo/LM/área) p/ fluxo de defesa; rolagem é do fluxo.
+    const planoDefesaDisp = planoAtaqueDispositivoKugutsu(dispositivoId, {
+      mecanismos: inteiroGravado(m.mecanismos) ?? 0,
+      espirito: this.atributo("esp"), slot: disp.slot });
+    if (planoDefesaDisp?.defenderTecnica)
+      plano.defenderTecnica = planoDefesaDisp.defenderTecnica;
     if (plano.tipo === "ataque")
       return { ok: false, motivo: `${plano.nome} é dispositivo de ataque — use Atacar (H2 p. 92-96).`, plano };
     if (!(m.conectada ?? false))
@@ -12520,10 +13559,16 @@ export class ShinobiActor extends Actor {
     if (gateUso) return { ok: false, motivo: gateUso };
     const especieId = invocacao?.system?.kuchiyose?.especie ?? "";
     const plano = planoTecnicasEspecie(especieId, {
-      nc: invocacao?.system?.nivel ?? 4, espirito: this.atributo("esp") });
+      nc: invocacao?.system?.nivel ?? 4, espirito: this.atributo("esp"),
+      // Lote C consumo: consequência estruturada da espécie.
+      inteligencia: invocacao?.atributo?.("int") ?? this.atributo("int"),
+      forca: invocacao?.atributo?.("for") ?? 0,
+      veneficio: this.pericia("veneficio"),
+      tamanho: invocacao?.system?.tamanho ?? "" });
     const tecnica = plano?.tecnicas.find((t) => t.id === tecnicaId) ?? null;
     if (!plano || !tecnica)
-      return { ok: false, motivo: "Técnica da espécie não encontrada nesta invocação." };
+      return { ok: false, motivo: notaEspecieSemTecnicas(especieId)
+        ?? "Técnica da espécie não encontrada nesta invocação." };
     const custo = tecnica.custoChakra ?? 0;
     if (custo > 0 && !this.podeGastarChakra(custo))
       return { ok: false, motivo: game.i18n.localize("SHINOBI.SemChakra"), tecnica };
@@ -13283,6 +14328,87 @@ export class ShinobiActor extends Actor {
     return estado;
   }
 
+  /** Lote A2 — resistência → condição (Impacto GAS p. 39; Domínio
+   * do Fogo LB p. 73; Kyoudo LB p. 80–81): rola no alvo (mirado ou
+   * informado) e aplica a condição se falhar. Sem alvo/permissão,
+   * card assistido com a Dif — nunca aplica em ator alheio sem dono. */
+  async rollResistenciaCondicaoA2(tipo, opts = {}) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    const plano = planoResistenciaCondicao({ tipo,
+      difComum: opts.difComum, nivelUsado: opts.nivelUsado,
+      ambienteFechado: opts.ambienteFechado === true,
+      espirito: this.atributo("esp") });
+    if (!plano) return null;
+    // Auditoria v358 lote B — Técnica Elevada (LB p. 75): +2 só no
+    // teste de Perícia p/ resistir/se livrar (Acrobacia do Kyoudo);
+    // Vigor é atributo, não recebe. Só 0/2 (anti-forja).
+    const difPericiaElevada = opts.difPericiaElevada === 2
+      && plano.teste === "acrobacia" ? 2 : 0;
+    if (difPericiaElevada) {
+      plano.dif += difPericiaElevada;
+      plano.nota = `${plano.nota} Técnica Elevada (LB p. 75): Dif +2 no teste de Perícia.`;
+    }
+    const alvo = opts.alvo ?? this._alvoMirado?.() ?? null;
+    if (!alvo || typeof alvo.rollTeste !== "function"
+      || !ShinobiActor.usuarioPodeControlarAtor(alvo)) {
+      await ShinobiActor._criarMensagemChat({
+        speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Resistência",
+        content: `<p>${escaparHtmlChat(plano.nota)} Mire o alvo (T) e role pelo dono/mestre p/ aplicar a condição.</p>`,
+        flags: { "shinobi-no-sho": { tipo: `resistencia-${tipo}`, atorId: this.id, plano } },
+        messageMode: "public" });
+      return { ok: true, assistido: true, plano };
+    }
+    const precisao = plano.teste === "acrobacia"
+      ? alvo.periciaEfetiva("acrobacia") : alvo.precisaoAtributo("vig");
+    const res = await alvo.rollTeste(precisao,
+      `${plano.teste === "acrobacia" ? "Acrobacia" : "Vigor"} — ${plano.nota.split(":")[0]} (Dif ${plano.dif})`,
+      plano.dif);
+    let aplicada = false;
+    if (!res.sucesso && typeof alvo.aplicarCondicao === "function")
+      // Auditoria v358 lote B: duração do plano repassada (antes
+      // Debilitado do Domínio do Fogo virava condição sem expiração).
+      aplicada = !!(await alvo.aplicarCondicao(plano.condicao, {
+        turnos: plano.turnos, origem: this,
+        nota: plano.nota }).catch(() => null));
+    await ShinobiActor._criarMensagemChat({
+      speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Resistência",
+      content: `<p>${escaparHtmlChat(alvo.name)} ${res.sucesso ? "resistiu" : `não resistiu${aplicada ? ` — condição aplicada` : " — aplique a condição no token"}`}. ${escaparHtmlChat(plano.nota)}</p>`,
+      flags: { "shinobi-no-sho": { tipo: `resistencia-${tipo}`, atorId: this.id, alvoId: alvo.id, plano, aplicada } },
+      messageMode: "public" });
+    return { ok: true, assistido: false, plano, res, aplicada };
+  }
+
+  /** Lote A2 — Gun Fu Golpear (GAS p. 13–15): corpo-a-corpo com
+   * CD; decisão Ricardo (lote A): dano usa Destreza (base à
+   * distância Des÷2), dano da arma de fogo −2, sem Força. */
+  async rollGunFuGolpear(opts = {}) {
+    if (!this.temAptidao("gunFu")) {
+      ui.notifications?.warn("Golpear com CD exige Gun Fu (GAS p. 13–15).");
+      return null;
+    }
+    const arma = this.armasFogo()[0];
+    if (!arma) { ui.notifications?.warn("Gun Fu exige empunhar uma Arma de Fogo."); return null; }
+    const plano = planoGunFuGolpear({ danoArma: this.danoArmaArmaFogo(arma) });
+    return this.rollAtaque("cd", { ...opts,
+      danoBase: this.danoBaseDistancia(plano.danoArma),
+      label: opts.label ?? `Golpear (Gun Fu — CD)`,
+      categoria: "Armas de Fogo", armaNome: arma.name,
+      nota: [opts.nota, plano.nota].filter(Boolean).join(" ") });
+  }
+
+  /** Lote A2 — Gun Fu Prestidigitação (GAS p. 13–15): Dif CC +3 do
+   * inimigo adjacente p/ disparar sem penalidade de combate próximo. */
+  async rollGunFuPrestidigitacao(ccInimigo = 0) {
+    if (!this.temAptidao("gunFu")) {
+      ui.notifications?.warn("Prestidigitação de combate próximo exige Gun Fu (GAS p. 13–15).");
+      return null;
+    }
+    const plano = planoGunFuPrestidigitacao({ ccInimigo });
+    const res = await this.rollTeste(this.periciaEfetiva("prestidigitacao"),
+      `Gun Fu — Prestidigitação (Dif ${plano.dif})`, plano.dif);
+    return { ...res, plano };
+  }
+
   /**
    * Técnicas de aptidão com conta fechada (planoTecnicaAptidao):
    * paga o custo, rola a resistência do alvo mirado quando há alvo
@@ -13317,7 +14443,9 @@ export class ShinobiActor extends Actor {
       }
       await this._setFlagAptidao("izanagiUsosCena", usos + 1);
       const restantes = plano.usosPorCena - usos - 1;
-      if (restantes === 0) await this._setFlagAptidao("izanagiSelamentoPendente", true);
+      // Lote C2: planoSelamentoOlho é a fonte da decisão.
+      if (planoSelamentoOlho("izanagi", { usosRestantes: restantes }).selado)
+        await this._setFlagAptidao("izanagiSelamentoPendente", true);
       await ShinobiActor._criarMensagemChat({
         speaker: ChatMessage.getSpeaker({ actor: this }), flavor: nome,
         content: `<p><strong>${escaparHtmlChat(this.name)}</strong> usa <strong>${escaparHtmlChat(nome)}</strong> — uso ${usos + 1}/${plano.usosPorCena} na cena. Custo: ${custo} de chakra${usos === 0 ? " (só o 1º uso paga)" : " (usos seguintes sem custo)"}. Usos restantes: ${restantes}.${restantes === 0 ? " Usos esgotados: selamento do olho pendente — mesa aplica ofuscado −1 permanente (exceção: olho transplantado, Medicina Dif 30)." : " Ao encerrar os usos/cena, o olho sela (mesa aplica; exceção transplante Dif 30)."}</p>`,
@@ -13333,7 +14461,8 @@ export class ShinobiActor extends Actor {
       return { ok: false, motivo: "chakra" };
     }
     await this._setFlagAptidao("izanamiGravacao", gravando ? null : true);
-    if (gravando) await this._setFlagAptidao("izanamiSelamentoPendente", true);
+    if (planoSelamentoOlho("izanami", { gravacaoConcluida: gravando }).selado)
+      await this._setFlagAptidao("izanamiSelamentoPendente", true);
     await ShinobiActor._criarMensagemChat({
       speaker: ChatMessage.getSpeaker({ actor: this }), flavor: nome,
       content: gravando
@@ -13373,7 +14502,13 @@ export class ShinobiActor extends Actor {
         const usado = inteiroGravado(opts.nivelRaiton);
         return usado === null ? comprado
           : Math.min(comprado, Math.max(1, usado)); })(),
-      quantidade: opts.quantidade ?? 1 });
+      quantidade: opts.quantidade ?? 1,
+      ilusaoProfunda: this.temTalentoId("ilusaoProfunda"),
+      arte: this.pericia("arte"), prestidigitacao: this.pericia("prestidigitacao"),
+      peritoOuInata: this.bonusPerito("disfarce") > 0,
+      temTarja: opts.temTarja === true, bakudan: opts.bakudan === true,
+      mina: opts.mina === true, nivelPoder: opts.nivelPoder ?? 0,
+      difBase: opts.difBase ?? null });
     if (!plano.ok) { ui.notifications?.warn(plano.motivo); return plano; }
     if (id === "fascinar" && alvo) {
       const jaFascinados = Array.isArray(this._flagAptidao("fascinarAlvosCena"))
@@ -13437,16 +14572,27 @@ export class ShinobiActor extends Actor {
         ? this._flagAptidao("fascinarAlvosCena") : [];
       await this._setFlagAptidao("fascinarAlvosCena", [...jaFascinados, alvo.id]);
     }
+    // Auditoria v358 lote B — Técnica Elevada consumida (LB
+    // p. 75): +2 só quando o teste p/ resistir é de Perícia
+    // (Percepção/Prontidão); atributo não recebe.
+    const difPericiaDelta = /percep|prontid/i.test(String(plano.teste ?? ""))
+      ? (metaRes.difPericiaDelta === 2 ? 2 : 0) : 0;
     const difEfetiva = plano.dif != null
-      ? plano.dif + metaRes.difResistenciaDelta : null;
+      ? plano.dif + metaRes.difResistenciaDelta + difPericiaDelta : null;
     if (alvo && difEfetiva != null && typeof alvo.rollTeste === "function") {
-      const res = await alvo.rollTeste(alvo.precisaoAtributo("int"),
-        `Resistência (${id}) — Inteligência`, difEfetiva);
+      // Lote A: o teste é o do plano (Henge Perfeito Percepção,
+      // Kawarimi Explosivo Agilidade/Prontidão, resto Inteligência).
+      const atributoTeste = plano.teste === "Vigor" ? "vig"
+        : plano.teste === "Percepção" ? "per"
+        : String(plano.teste ?? "").startsWith("Agilidade") ? "agi" : "int";
+      const res = await alvo.rollTeste(alvo.precisaoAtributo(atributoTeste),
+        `Resistência (${id}) — ${plano.teste ?? "Inteligência"}`, difEfetiva);
       resultado = { sucesso: res.sucesso, total: res.roll.total };
       if (!res.sucesso && (id === "fascinar" || id === "oirokeNoJutsu")) {
         await alvo.aplicarGenjutsu("fascinado", { conjurador: this,
           fonte: id === "fascinar" ? "fascinar" : "oiroke",
-          custo: custoChakra, dif: difEfetiva });
+          custo: custoChakra, dif: difEfetiva,
+          ilusaoProfunda: id === "fascinar" && this.temTalentoId("ilusaoProfunda") });
         if (id === "oirokeNoJutsu")
           try { await alvo.aplicarCondicao("fintado", { origem: this, beneficiario: this }); }
           catch { /* sem permissão: mesa aplica */ }
@@ -13461,7 +14607,7 @@ export class ShinobiActor extends Actor {
     }
     try { await ShinobiActor._criarMensagemChat({
       speaker: ChatMessage.getSpeaker({ actor: this }), flavor: id,
-      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> usa <strong>${escaparHtmlChat(id)}</strong> (${plano.fonte})${custoChakra ? ` — ${custoChakra} de chakra` : ""}${plano.dif != null ? `; alvo testa Inteligência Dif ${plano.dif + metaRes.difResistenciaDelta}` : ""}${resultado ? ` — ${resultado.sucesso ? "resistiu" : "não resistiu"} (${resultado.total})` : ""}. ${escaparHtmlChat(plano.nota ?? "")}${metaRes.notas.length ? ` ${escaparHtmlChat(metaRes.notas.join(" "))}` : ""}</p>`,
+      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> usa <strong>${escaparHtmlChat(id)}</strong> (${plano.fonte})${custoChakra ? ` — ${custoChakra} de chakra` : ""}${plano.dif != null ? `; alvo testa ${escaparHtmlChat(plano.teste ?? "Inteligência")} Dif ${difEfetiva}` : ""}${resultado ? ` — ${resultado.sucesso ? "resistiu" : "não resistiu"} (${resultado.total})` : ""}. ${escaparHtmlChat(plano.nota ?? "")}${metaRes.notas.length ? ` ${escaparHtmlChat(metaRes.notas.join(" "))}` : ""}</p>`,
       flags: { "shinobi-no-sho": { tipo: "tecnica-aptidao", tecnicaId: id,
         atorId: this.id, plano, resultado } },
       messageMode: "public" }); }
@@ -13475,14 +14621,16 @@ export class ShinobiActor extends Actor {
    * estruturado (forma do livro) e cena que permite; sem forma,
    * nenhuma região. Efêmera: flag marca p/ remoção ao resolver.
    */
-  async criarRegiaoAreaEfemera(efeitoId, { nivelUsado = null, x = null, y = null } = {}) {
+  async criarRegiaoAreaEfemera(efeitoId, { nivelUsado = null, x = null, y = null, areaMultiplicador = 1 } = {}) {
     let ligada = false;
     try { const v = globalThis.game?.settings?.get("shinobi-no-sho", "regioesAreaEfemeras"); ligada = v === true || v === "true"; } // v3.77.307: "false" nao liga
     catch { ligada = false; }
     if (!ligada) return { ok: false, motivo: "Regiões de área desligadas (setting do mestre)." };
-    const descritor = descritorAreaEfeito(efeitoId, {
+    const descritorBase = descritorAreaEfeito(efeitoId, {
       espirito: this.atributo("esp"), inteligencia: this.atributo("int"), nivelUsado });
-    if (!descritor) return { ok: false, motivo: "Sem forma de área no livro/catálogo — nenhuma região." };
+    if (!descritorBase) return { ok: false, motivo: "Sem forma de área no livro/catálogo — nenhuma região." };
+    // Lote A2 — Potencializar área (LB p. 74): região nasce dobrada.
+    const descritor = areaPotencializada(descritorBase, areaMultiplicador) ?? descritorBase;
     const cena = globalThis.canvas?.scene ?? null;
     if (!cena || typeof cena.createEmbeddedDocuments !== "function")
       return { ok: false, motivo: "Sem cena ativa que permita região." };
@@ -15055,6 +16203,11 @@ export class ShinobiActor extends Actor {
       }
       valor = planoArriscada.cura - planoArriscada.dano;
     }
+    // Regeneração Uzumaki (LB p. 193): técnica de cura recebida
+    // aumentada em 25% (divisão arredonda p/ cima, LB p. 26).
+    const bonusRegen = valor > 0 && paciente._temRegeneracaoUzumaki?.()
+      ? Math.ceil(valor * 1.25) - valor : 0;
+    if (bonusRegen) valor += bonusRegen;
     const vit = paciente.system.recursos.vitalidade;
     const novaVit = valor >= 0
       ? ShinobiActor._recuperarAteMaximo(vit.value, vit.max, valor)
@@ -15064,10 +16217,19 @@ export class ShinobiActor extends Actor {
     // cobrado no usar() ficava perdido — lança p/ o catch devolver.
     if (numeroGravado(paciente.system?.recursos?.vitalidade?.value) !== novaVit)
       throw new Error("Cura do Iryou Ninjutsu não foi gravada.");
+    // Iryou (LB p. 120): sangrando é totalmente curado no primeiro
+    // turno de tratamento.
+    let sangrandoCurado = 0;
+    if (valor > 0 && typeof paciente.acumulosSangrando === "function"
+      && paciente.acumulosSangrando() > 0
+      && typeof paciente.reduzirSangrando === "function") {
+      sangrandoCurado = paciente.acumulosSangrando();
+      await paciente.reduzirSangrando(sangrandoCurado);
+    }
     try { await paciente._cardDeltaRecursos({
       flavor: "Iryou Ninjutsu — Cura",
       deltaRecursos: { vitalidade: novaVit - (vit.value ?? 0) },
-      content: `<p><strong>${escaparHtmlChat(paciente.name)}</strong> ${valor < 0 ? `recebe <strong>${-valor} de dano</strong> (Cura Arriscada, GAS p. 39)` : `recupera <strong>${valor} de Vitalidade</strong>`} (nível ${nivelCura} + ½ Medicina ${medicina}${perito ? " +1 Perito" : ""}${inata ? " +1 Perícia Inata" : ""}${emSi ? ", em si mesmo: metade" : ""}). Vitalidade ${vit.value ?? 0} → ${novaVit}. (LB p. 120)</p>`
+      content: `<p><strong>${escaparHtmlChat(paciente.name)}</strong> ${valor < 0 ? `recebe <strong>${-valor} de dano</strong> (Cura Arriscada, GAS p. 39)` : `recupera <strong>${valor} de Vitalidade</strong>`} (nível ${nivelCura} + ½ Medicina ${medicina}${perito ? " +1 Perito" : ""}${inata ? " +1 Perícia Inata" : ""}${emSi ? ", em si mesmo: metade" : ""}${bonusRegen ? `; Regeneração +25% (+${bonusRegen}, LB p. 193)` : ""}${sangrandoCurado ? `; sangramento totalmente curado (×${sangrandoCurado}, LB p. 120)` : ""}). Vitalidade ${vit.value ?? 0} → ${novaVit}. (LB p. 120)</p>`
     }); } catch { ui.notifications?.warn("Cura aplicada, mas o cartão não pôde ser criado."); }
     return { valor, paciente: paciente.name };
   }
@@ -15789,6 +16951,10 @@ export class ShinobiActor extends Actor {
       try { ui.notifications?.warn(`${item.name}: quantidade zero não equipa.`); } catch { /* sem ui */ }
       return;
     }
+    if (itemGuardado(item)) {
+      try { ui.notifications?.warn(`${item.name}: guardado/selado não equipa — retire do compartimento antes (selo: 1 chakra/comp., LB p. 114).`); } catch { /* sem ui */ }
+      return;
+    }
     const corpoACorpo = this.ehArmaCorpoACorpo(item);
     const distancia = this.ehArmaDistancia(item);
     if (!corpoACorpo && !distancia) return;
@@ -15891,6 +17057,10 @@ export class ShinobiActor extends Actor {
     if (!item || !this.ehArmadura(item)) return;
     if (!ShinobiActor.quantidadeItemPositiva(item)) {
       try { ui.notifications?.warn(`${item.name}: quantidade zero não veste.`); } catch { /* sem ui */ }
+      return;
+    }
+    if (itemGuardado(item)) {
+      try { ui.notifications?.warn(`${item.name}: guardado/selado não veste — retire do compartimento antes.`); } catch { /* sem ui */ }
       return;
     }
     const desvestir = [];
@@ -16101,6 +17271,49 @@ export class ShinobiActor extends Actor {
     }
     avisos.push(...avisosAptidoesGenericas(this.aptidoes(), { atributosLegado }));
     avisos.push(...avisosEscolhasAptidoes(this.aptidoes()));
+    // Lote A restantes — gates de compra (só aviso, mestre administra):
+    // Talento Natural/Técnica Avançada/Aprendizagem Rápida (LB p. 243),
+    // Corpo de Fios (H2 p. 57–58), Químico (GAS p. 41) e Engenheiro
+    // (LB p. 75; fabricação fora — gate honesto, sem inventar tempo).
+    const contarAptidao = (id) => this.aptidoes()
+      .filter((i) => idAptidaoItem(i) === id).length;
+    if (contarAptidao("talentoNatural") || this.temTalentoId("talentoNatural")) {
+      const g = gateTalentoNatural({ inteligencia: this.atributo("int"),
+        espirito: this.atributo("esp") });
+      if (!g.ok) avisos.push(g.aviso);
+    }
+    if (contarAptidao("tecnicaAvancada") || this.temTalentoId("tecnicaAvancada")) {
+      const g = gateTecnicaAvancada({ compras: Math.max(1,
+        contarAptidao("tecnicaAvancada")) });
+      avisos.push(`Técnica Avançada: ${g.aptidoesTecnicaGratis} aptidões de técnica concedidas, atendendo aos requisitos delas (LB p. 243).`);
+    }
+    const versatilidades = this.hijutsus()
+      .filter((i) => idHijutsuItem(i) === "versatilidade");
+    if (contarAptidao("aprendizagemRapida") || versatilidades.length > 1) {
+      const g = gateAprendizagemRapida({
+        nivelVersatilidade: Math.max(0, ...versatilidades
+          .map((i) => inteiroGravado(i.system?.nivel) ?? 0)),
+        compras: contarAptidao("aprendizagemRapida"),
+        versatilidades: versatilidades.length });
+      if (!g.ok) avisos.push(g.aviso);
+    }
+    const corpoFios = this.aptidoes()
+      .find((i) => idAptidaoItem(i) === "corpoDeFios");
+    const temJiongu = this.hijutsus().some((i) => idHijutsuItem(i) === "jiongu");
+    if (corpoFios || temJiongu) {
+      const g = gateCorpoDeFios({ ocultismo: this.pericia("ocultismo"),
+        nivel: corpoFios ? (inteiroGravado(corpoFios.system?.nivel) ?? 1) : 0 });
+      if (!g.ok) avisos.push(g.aviso);
+    }
+    const gQuimico = gateQuimico({ inteligencia: this.atributo("int"),
+      temQuimico: this.temAptidao("quimico"),
+      veneficioPontos: inteiroGravado(this.system.pericias?.veneficio?.pontos) ?? 0 });
+    if (!gQuimico.ok) avisos.push(gQuimico.aviso);
+    if (this.temAptidao("engenheiro")) {
+      const g = gateEngenheiro({ temEngenheiro: true, uso: "mecanismoNinpou",
+        mecanismos: this.pericia("mecanismos"), espirito: this.atributo("esp") });
+      avisos.push(`Engenheiro: mecanismo no Ninpou usa Mecanismo ${g.parametro} no lugar do Espírito nos parâmetros (LB p. 75); fabricação/tempo são da mesa.`);
+    }
     return { ok: avisos.length === 0, avisos };
   }
 
@@ -16176,9 +17389,16 @@ export class ShinobiActor extends Actor {
     return Math.max(0, Math.ceil(this.atributo("des") / 2) + this.danoArmaArmaFogo(item, distancia));
   }
 
-  /** CD efetiva ao disparar com uma arma de fogo: −1 se Danificada (GAS p. 57). */
+  /** CD efetiva ao disparar: −1 Danificada (GAS p. 57); Lote A2:
+   * arma modificada (Armamento Pesado, GAS p. 13–15) só o dono usa
+   * com proficiência — sem a aptidão, −3 (dono = quem modificou;
+   * o sistema não guarda o dono da modificação: TODO assistido). */
   cdEfetivaArmaFogo(item) {
-    return this.habilidadeEfetiva("cd", { categoria: "Armas de Fogo" }) - (ligadoGravado(item?.system?.danificada) ? 1 : 0);
+    return this.habilidadeEfetiva("cd", { categoria: "Armas de Fogo" })
+      - (ligadoGravado(item?.system?.danificada) ? 1 : 0)
+      + penalidadeArmamentoPesado({
+        modificada: ligadoGravado(item?.system?.modificada),
+        dono: this.temAptidao("armamentoPesado") });
   }
 
   /**
@@ -16320,7 +17540,7 @@ export class ShinobiActor extends Actor {
    * Pólvora (GAS p. 56–57). Mira Vital (GAS p. 13–15): com Mira
    * Apurada e sem Desarme/Flechada, +0,5 Grau de Dano (opts.miraVital).
    */
-  async rollDisparo(item, { distancia = null, miraVital = false } = {}) {
+  async rollDisparo(item, { distancia = null, miraVital = false, gunFuCombateProximo = null } = {}) {
     const detalhe = this.detalheArmaFogo(item);
     if (!detalhe) return null;
     // v3.77.357: qtd 0 / destruída não dispara (GAS p. 56–57).
@@ -16347,6 +17567,21 @@ export class ShinobiActor extends Actor {
     // "marcial ou especial").
     if (!this.temUsarPolvora()) {
       ui.notifications.warn(`${escaparHtmlChat(item.name)}: sem a aptidão Usar Pólvora. A seção de armas de fogo (GAS p. 56–58) não dá valor próprio de penalidade; o −3 geral por atacar com arma que não sabe usar (LB p. 128) é a referência — o jogador/mestre decide se aplica.`);
+    }
+    // Lote A2 — Gun Fu (GAS p. 13–15): disparar com inimigo
+    // adjacente dificultando: Prestidigitação Dif CC +3; falhar =
+    // mira desviada, não acerta ninguém (disparo consome a carga).
+    if (gunFuCombateProximo != null && this.temAptidao("gunFu")) {
+      const prest = await this.rollGunFuPrestidigitacao(gunFuCombateProximo);
+      if (!prest?.sucesso) {
+        await item.update({ "system.carregada": false });
+        await ShinobiActor._criarMensagemChat({
+          speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Gun Fu",
+          content: `<p>Mira desviada pelo inimigo adjacente — o disparo não acerta ninguém (GAS p. 13–15).</p>`,
+          flags: { "shinobi-no-sho": { tipo: "gunfu-mira-desviada", atorId: this.id } },
+          messageMode: "public" });
+        return { sucesso: false, erroCritico: false, grau: 0, danoFinal: 0, miraDesviada: true };
+      }
     }
     const res = await this.rollTeste(precisao, `Disparo — ${item.name} (CD)`, difAlvo);
     const acertou = difAlvo == null ? !res.erroCritico : res.sucesso;
@@ -16905,6 +18140,9 @@ export class ShinobiActor extends Actor {
       maosOcupadas: ctxExtra?.maosOcupadas,
       saqueRapido: this.temAptidao("saqueRapido") || this.temTalentoId("saqueRapido"),
       temSelosEspeciais,
+      temSeisBracos: this.temTalentoId("seisBracos")
+        || this.temAptidao("seisBracos")
+        || [...(this.items ?? [])].some((i) => efeitosEscolhidosItem(i).includes("seisBracos")),
       maosLivresQtd: this.maosLivres().length
     });
   }
@@ -17136,7 +18374,7 @@ export class ShinobiActor extends Actor {
     // Dano/parâmetros só do principal (mesma conta do uso direto).
     const exclusivo = princ.efeito.exclusivo === true;
     const natural = bonusElementoNatural(princ.poderDonoId,
-      ["elementoNaturalSuiton", "elementoNaturalTerra", "tubosDeAr"]
+      ["elementoNaturalSuiton", "elementoNaturalTerra", "tubosDeAr", "elementoNaturalKaton"]
         .filter((id) => this.temTalentoId(id)));
     let danoBase = null, danoFixo = 0;
     if (princ.efeito.dano === "comum") {
@@ -17231,6 +18469,12 @@ export class ShinobiActor extends Actor {
    * mesmo bônus. O efeito do bônus é aplicado pelo jogador/mestre —
    * o sistema debita o ponto e registra o uso no chat.
    */
+  /** Bônus de Senjutsu ativo até o início do próximo turno (GAS p. 18). */
+  _bonusSenjutsuAtivo(id) {
+    const lista = this._flagAptidao("bonusSenjutsuAtivos");
+    return Array.isArray(lista) && lista.includes(id);
+  }
+
   async usarBonusSenjutsu(bonusId) {
     const bonus = bonusSenjutsuPorId(bonusId);
     if (!bonus) {
@@ -17242,6 +18486,12 @@ export class ShinobiActor extends Actor {
     // preservado ao desligar não se gasta sem o modo ativo.
     if (!this.modoAtivo("modoEremita")) {
       ui.notifications.warn("Bônus de Senjutsu exige o Modo Eremita ativo (GAS p. 18).");
+      return null;
+    }
+    // Lote C: trava do mesmo bônus (GAS p. 18) — antes repetia
+    // gastando vários pontos no mesmo bônus sem efeito extra.
+    if (this._bonusSenjutsuAtivo(bonus.id)) {
+      ui.notifications.warn("Não se pode gastar mais de 1 ponto no mesmo bônus de Senjutsu (GAS p. 18) — este já está ativo até o início do próximo turno.");
       return null;
     }
     // Onda 95: conferir+debitar na fila de recurso (duplo clique
@@ -17287,6 +18537,16 @@ export class ShinobiActor extends Actor {
         messageMode: "public"
       });
     }
+    // Lote C: flag até o início do próximo turno (tick limpa) +
+    // condição Acelerado de verdade p/ o bônus acelerado.
+    try {
+      const lista = this._flagAptidao("bonusSenjutsuAtivos");
+      await this._setFlagAptidao("bonusSenjutsuAtivos",
+        [...(Array.isArray(lista) ? lista : []), bonus.id]);
+      if (bonus.id === "acelerado")
+        await this.aplicarCondicao("acelerado",
+          { origem: this, turnos: 1, nota: "Bônus de Senjutsu (GAS p. 18)." });
+    } catch { /* card abaixo registra; mesa confere */ }
     await card({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: `Chakra Senjutsu — ${bonus.nome}`,
@@ -17458,12 +18718,26 @@ export class ShinobiActor extends Actor {
       { tipo: "veneno", plano, estado });
     return { ok: true, plano, estado, aplicado: true };
   }
+  /** Regeneração Uzumaki (LB p. 193): posse da aptidão restrita. */
+  _temRegeneracaoUzumaki() {
+    return !!(this.temTalentoId?.("regeneracao")
+      || this.temAptidao?.("regeneracao"));
+  }
+  /** +2 em resistência contra doenças e venenos (LB p. 193). */
+  _bonusRegeneracaoVeneno() {
+    return this._temRegeneracaoUzumaki() ? 2 : 0;
+  }
   /** Resistência do veneno ativo: Vigor no início do turno. */
   async resistirVeneno() {
     const estado = this._flagAptidao("venenoAtivo");
     if (!estado?.venenoId || estado.encerrado)
       return { ok: false, motivo: "Sem veneno ativo." };
-    const res = await this.rollTeste(this.precisaoAtributo("vig"),
+    if ((estado.turnosParaInicio ?? 0) > 0) {
+      ui.notifications?.warn(`Veneno ainda não começou (${estado.turnosParaInicio} turno(s) p/ início, GAS p. 73-74) — sem teste agora.`);
+      return { ok: false, motivo: "Veneno não começou." };
+    }
+    const res = await this.rollTeste(
+      this.precisaoAtributo("vig") + this._bonusRegeneracaoVeneno(),
       "Resistência a veneno — Vigor", estado.difResistencia);
     const novo = transicaoVeneno(estado,
       { tipo: "resistencia", sucesso: !!res.sucesso });
@@ -17482,7 +18756,15 @@ export class ShinobiActor extends Actor {
     if (!plano.ok) { ui.notifications?.warn(plano.motivo); return plano; }
     if (estado?.venenoId)
       try { await alvo._setFlagAptidao("venenoAtivo",
-        transicaoVeneno(estado, { tipo: "antidoto" })); } catch { /* mesa */ }
+        transicaoVeneno(estado, { tipo: "antidoto",
+          rodada: Number.isFinite(globalThis.game?.combat?.round)
+            ? globalThis.game.combat.round : null,
+          administradorId: this.id,
+          administradorUuid: this.uuid ?? "",
+          chaveAdministracao: globalThis.game?.combat?.started
+            ? chaveTurno(globalThis.game.combat,
+              globalThis.game.combat.combatant) : null })); }
+      catch { /* mesa */ }
     await this._cardGuia("Antídoto", plano.linhas, { tipo: "antidoto", plano });
     return { ok: true, plano };
   }
@@ -18532,6 +19814,9 @@ export class ShinobiActor extends Actor {
       tamanhoMaximo: tamanhoMaximoMarionete(nivel),
       bonusDanoDispositivo: bonusDanoDispositivoKurohigi(nivel),
       marionetes,
+      // Lote C consumo: linhas (info, H2 p. 89) + possessão atual.
+      linhasChakra: linhasChakraKugutsu(),
+      possessao: this.getFlag?.("shinobi-no-sho", "possessaoKugutsu") ?? null,
       conectadas: marionetes.filter((m) => m.system?.marionete?.conectada),
       receptaculo: {
         ...(this.system.kugutsu?.receptaculo ?? {}),
@@ -18780,6 +20065,53 @@ export class ShinobiActor extends Actor {
     return marionete;
   }
 
+  /** Lote C consumo — Possessão Kugutsu (H2 p. 88–89): conectar
+   * 1 de chakra, capacidade p/ mais uma, um por vez; alvo =
+   * token mirado (aliado/inimigo/corpo). Sem contar ações. */
+  async usarPossessaoKugutsu({ tipo = "" } = {}) {
+    if (!ShinobiActor._gateBotaoChat(this, "usar Possessão Kugutsu por ele"))
+      return null;
+    if (!this.temKugutsu()) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Kugutsu.SemKugutsu"));
+      return null;
+    }
+    const alvo = tipo === "objeto" ? null : this._alvoMirado();
+    if (tipo !== "objeto" && !alvo) {
+      ui.notifications.warn("Possessão: mire o alvo com T (aliado, inimigo ou corpo inanimado) (H2 p. 88–89).");
+      return null;
+    }
+    const { nivel, shirohigi, akahigi } = this.nivelKurohigi();
+    const plano = planoPossessaoKugutsuUso({ tipo,
+      conectadas: this.marionetes()
+        .filter((m) => m.system?.marionete?.conectada).length,
+      capacidade: maxMarionetesControladas(nivel, shirohigi, akahigi),
+      diferencaInteligencia: alvo
+        ? this.atributo("int") - (alvo.atributo?.("int") ?? 0) : 0 });
+    if (!plano.ok) { ui.notifications.warn(plano.motivo); return null; }
+    if (!await this.gastarChakra(plano.custoChakra)) {
+      ui.notifications.warn(game.i18n.localize("SHINOBI.SemChakra"));
+      return null;
+    }
+    try {
+      await this.setFlag("shinobi-no-sho", "possessaoKugutsu",
+        { tipo, alvoId: alvo?.id ?? "", alvoNome: alvo?.name ?? "" });
+    } catch (erro) {
+      await this._devolverRecursoDelta({ chakra: plano.custoChakra })
+        .catch(() => {});
+      throw erro;
+    }
+    try { await ShinobiActor._criarMensagemChat({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Kugutsu — Possessão (H2 p. 88–89)",
+      content: `<p><strong>${escaparHtmlChat(this.name)}</strong> conecta os fios${alvo ? ` em <strong>${escaparHtmlChat(alvo.name)}</strong>` : " num objeto"} — custo 1 de chakra.</p>`
+        + plano.linhas.map((l) => `<p>${escaparHtmlChat(l)}</p>`).join(""),
+      flags: { "shinobi-no-sho": { tipo: "kugutsuPossessao",
+        possessaoTipo: tipo, alvoId: alvo?.id ?? "" } },
+      messageMode: "public"
+    }); } catch { /* possessão vale sem o card */ }
+    return plano;
+  }
+
   /**
    * Ataque da marionete com um dispositivo (H2 p. 86, 89–96): usa a
    * CD do marionetista; dano base = (Mecanismos ÷ 2) + dano de arma
@@ -18793,7 +20125,7 @@ export class ShinobiActor extends Actor {
    * consomem 1 carga por ataque. Maquinário Avançado: 2 de chakra
    * por bônus (+1 dano base ou +15 m de alcance — H2 p. 94).
    */
-  async rollAtaqueMarionete({ marionete, dispositivoId, difAlvo = null, bonusPrecisao = 0, alvos = 1, marionete2 = null, maquinario = null } = {}) {
+  async rollAtaqueMarionete({ marionete, dispositivoId, difAlvo = null, bonusPrecisao = 0, alvos = 1, marionete2 = null, maquinario = null, modoChuva = false, manobraDistancia = false } = {}) {
     // v2.18.0 — o alvo é o token marcado com T: sem Dif informada, usa
     // 9 + ESQ do alvo mirado (com o −2 do Fintado para o beneficiário, LB p. 263).
     if (difAlvo === null) difAlvo = this._difAlvoMirado("cd");
@@ -18844,7 +20176,21 @@ export class ShinobiActor extends Actor {
       notas.push("Kousen Dupla: ação completa de ambas as marionetes, +1 de precisão (H2 p. 94).");
     }
     const { nivel } = this.nivelKurohigi();
-    let danoArma = (det.danoArma ?? 0) + bonusDanoDispositivoKurohigi(nivel);
+    // Lote B — plano do dispositivo consumido (antes só nota):
+    // dano de arma efetivo, ignora dureza, área, Dif/penalidade.
+    const slotsPadrao = (m.dispositivos ?? [])
+      .filter((d) => d.id === dispositivoId && d.slot === "Padrão").length;
+    const planoDisp = planoAtaqueDispositivoKugutsu(dispositivoId, {
+      mecanismos: mec, slot: disp.slot, slotsPadrao,
+      modoChuva: modoChuva === true,
+      manobraDistancia: manobraDistancia === true,
+      espirito: this.atributo("esp") });
+    if (planoDisp) {
+      notas.push(...planoDisp.notas);
+      precisaoBonus += planoDisp.penalidadePrecisao;
+    }
+    let danoArma = (planoDisp?.danoArma ?? det.danoArma ?? 0)
+      + bonusDanoDispositivoKurohigi(nivel);
     let danoBase = danoBaseMarionete(mec, danoArma);
     if (disp.robusto) {
       danoBase = Math.min(danoBase + 3, mec + 3);
@@ -18876,7 +20222,9 @@ export class ShinobiActor extends Actor {
         difAlvo,
         danoBase,
         label: `Ataque da marionete — ${det.nome}`,
-        bonusPrecisao: precisaoBonus
+        bonusPrecisao: precisaoBonus,
+        ignoraDurezaExtra: planoDisp?.ignoraDureza ?? 0,
+        nota: planoDisp?.notas.join(" ") ?? ""
       });
     } catch (erro) {
       // Lote 4: rolagem que lança devolve o Maquinário pago.
@@ -20534,7 +21882,8 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn(`Desarme à Distância: pré-requisitos CD 11 e Inteligência 3 (GAS p. 32) — CD ${cd}, Int ${this.atributo("int")}. O mestre decide; a manobra rola mesmo assim.`);
     }
     const difAlvo = this._difContraAlvo();
-    const nivel2 = cd >= 17 && this.atributo("int") >= 7;
+    // v3.77.358 lote B — Nível 2 é compra (CD17/Int7 pré-requisito).
+    const nivel2 = this.nivelAptidao("desarmeDistancia") >= 2;
     const danoBase = this._danoBaseArmaDistancia(item);
     const resultado = await this.rollAtaque("cd", { difAlvo, danoBase, label: "Desarme à Distância", poder: "Desarme à Distância", ehManobraEspecial: true, manobraEspecialId: "desarmar", ...this._dadosArmaAtaque("cd", item) });
     if (!resultado || !resultado.sucesso) return resultado;
@@ -20545,9 +21894,13 @@ export class ShinobiActor extends Actor {
     // A mensagem do rollAtaque mostra o dano potencial do ataque
     // (base × grau); o dano DA MANOBRA é este — 0 por padrão
     // (GAS p. 32), salvo Disparos Sujos (grau 1) e Nível 2 (−1 no grau).
-    let extra = `O item desarmado cai a ${distancia} m do portador (LB p. 268). Dano da manobra: ${danoFinal > 0 ? danoFinal : "0 (a manobra não causa dano — GAS p. 32)"}.`;
+    const alvoDesarme = this._alvoMirado();
+    const soltou = alvoDesarme ? await alvoDesarme.soltarArmaDaMao?.().catch(() => null) : null;
+    let extra = `O item desarmado cai a ${distancia} m do portador (LB p. 268)${soltou ? " — arma solta da mão" : ""}. Dano da manobra: ${danoFinal > 0 ? danoFinal : "0 (a manobra não causa dano — GAS p. 32)"}.`;
     if (critico && nivel2) extra += ` Acerto crítico: a arma é arremessada para longe do portador, na direção oposta do ataque, por ${Math.floor(this.atributo("des") / 2)} m (½ da Destreza — GAS p. 32).`;
-    await ShinobiActor._criarMensagemChat({ content: `<p><strong>Desarme à Distância</strong> — ${extra}</p>`, speaker: ChatMessage.getSpeaker({ actor: this }) });
+    const proposta = danoFinal > 0 && alvoDesarme
+      ? ShinobiActor._htmlPropostaDano(alvoDesarme, danoFinal, {}) : "";
+    await ShinobiActor._criarMensagemChat({ content: `<p><strong>Desarme à Distância</strong> — ${extra}</p>${proposta}`, speaker: ChatMessage.getSpeaker({ actor: this }) });
     return { ...resultado, distancia, danoFinal, nivel2 };
   }
 
@@ -20565,7 +21918,7 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn(`Flechada no Joelho: pré-requisitos CD 11 e Inteligência 3 (GAS p. 33) — CD ${cd}, Int ${this.atributo("int")}. O mestre decide; a manobra rola mesmo assim.`);
     }
     const difAlvo = this._difContraAlvo();
-    const nivel2 = cd >= 17 && this.atributo("int") >= 7;
+    const nivel2 = this.nivelAptidao("flechadaJoelho") >= 2;
     const danoBase = this._danoBaseArmaDistancia(item);
     const resultado = await this.rollAtaque("cd", { difAlvo, danoBase, label: "Flechada no Joelho", poder: "Flechada no Joelho", ehManobraEspecial: true, manobraEspecialId: "derrubar", ...this._dadosArmaAtaque("cd", item) });
     if (!resultado || !resultado.sucesso) return resultado;
@@ -20573,8 +21926,18 @@ export class ShinobiActor extends Actor {
     // A mensagem do rollAtaque mostra o dano potencial do ataque
     // (base × grau); o dano DA MANOBRA é este — 0 por padrão
     // (GAS p. 33), salvo Disparos Sujos (grau 1) e Nível 2 (−1 no grau).
-    let extra = `O alvo fica Caído (marque a condição no HUD — GAS p. 33). Dano da manobra: ${danoFinal > 0 ? danoFinal : "0 (a manobra não causa dano — GAS p. 33)"}.`;
-    await ShinobiActor._criarMensagemChat({ content: `<p><strong>Flechada no Joelho</strong> — ${extra}</p>`, speaker: ChatMessage.getSpeaker({ actor: this }) });
+    const alvoFlechada = this._alvoMirado();
+    const caiu = alvoFlechada ? await alvoFlechada.aplicarCondicao("caido").catch(() => null) : null;
+    const criticoFlechada = (resultado.dados ?? 0) >= 15;
+    let lento = null;
+    if (criticoFlechada && nivel2 && alvoFlechada)
+      lento = await alvoFlechada.aplicarCondicao("lento",
+        { turnos: 1, origem: this, nota: "Flechada no Joelho Nv2 crítico (GAS p. 33–34): lento até o fim do próximo turno." }).catch(() => null);
+    let extra = `O alvo fica Caído${caiu ? " (condição aplicada)" : " (marque a condição; sem permissão p/ aplicar daqui)"} (GAS p. 33). Dano da manobra: ${danoFinal > 0 ? danoFinal : "0 (a manobra não causa dano — GAS p. 33)"}.`;
+    if (criticoFlechada && nivel2) extra += ` Acerto crítico Nível 2: alvo lento até o fim do próximo turno${lento ? " (condição aplicada com expiração ancorada — sai sozinha)" : ""} (GAS p. 33–34).`;
+    const proposta = danoFinal > 0 && alvoFlechada
+      ? ShinobiActor._htmlPropostaDano(alvoFlechada, danoFinal, {}) : "";
+    await ShinobiActor._criarMensagemChat({ content: `<p><strong>Flechada no Joelho</strong> — ${extra}</p>${proposta}`, speaker: ChatMessage.getSpeaker({ actor: this }) });
     return { ...resultado, danoFinal, nivel2 };
   }
 
@@ -20615,8 +21978,9 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn("Amarrar: nenhum alvo mirado — mire no alvo antes de usar (a manobra foi registrada mesmo assim).");
     }
     const proj = usarFuuma ? "1 Fuuma Shuriken" : "6 projéteis (3 em cada mão)";
+    const impedido = alvo ? await alvo.aplicarCondicao("impedido").catch(() => null) : null;
     await ShinobiActor._criarMensagemChat({
-      content: `<p><strong>Amarrar (Kousen)</strong> — ${proj} se enrolam no corpo do alvo, que fica Impedido (a condição desprevenido/indefeso é mantida). Manter o alvo preso requer concentração e só é possível contra um único alvo. Escapar das amarras é uma ação padrão sem testes; ou ação de movimento + teste de Força ou Escapar Dif 17 (LB p. 132).</p>`,
+      content: `<p><strong>Amarrar (Kousen)</strong> — ${proj} se enrolam no corpo do alvo, que fica Impedido${impedido ? " (condição aplicada)" : alvo ? " (marque a condição; sem permissão p/ aplicar daqui)" : ""} (a condição desprevenido/indefeso é mantida). Manter o alvo preso requer concentração e só é possível contra um único alvo. Escapar das amarras é uma ação padrão sem testes; ou ação de movimento + teste de Força ou Escapar Dif 17 (LB p. 132).</p>`,
       speaker: ChatMessage.getSpeaker({ actor: this })
     });
     return { sucesso: true, usarFuuma };
@@ -20696,8 +22060,13 @@ export class ShinobiActor extends Actor {
    * e sem aptidões de manobra. A defesa do alvo só pode ser Esquiva,
    * Antecipar ou Bloqueio (o mestre decide a defesa).
    */
-  async rollAtaqueOportuno(danoArma = 0) {
-    const alvo = this._alvoMirado();
+  async rollAtaqueOportuno(danoArma = 0, opts = {}) {
+    opts = opts && typeof opts === "object" ? opts : {};
+    // Auditoria v358 lote B: alvo explícito (Contragolpe contra o
+    // atacante, sem depender de mira) e sucesso automático
+    // (LB p. 70: sem teste de defesa; grau rolado, erro crítico
+    // continua falhando — LB p. 250).
+    const alvo = opts.alvo ?? this._alvoMirado();
     // v3.77.357: limite por rodada gravado (era só texto no card).
     const combateOp = globalThis.game?.combat ?? null;
     const limiteOp = Math.max(1, this.bonusAptidoes().ataquesOportunos || 1);
@@ -20718,7 +22087,9 @@ export class ShinobiActor extends Actor {
       ui.notifications.warn("Capanga: sem ataque oportuno contra não-capanga (LB p. 281).");
       return null;
     }
-    const difAlvo = alvo && typeof alvo.difDefesaContra === "function"
+    const automatico = opts.sucessoAutomatico === true;
+    const difAlvo = automatico ? null
+      : alvo && typeof alvo.difDefesaContra === "function"
       ? alvo.difDefesaContra(this, "cc", { oportuno: true })
       : this._difContraAlvo();
     const resOp = await this.rollAtaque("cc", {
@@ -20726,8 +22097,26 @@ export class ShinobiActor extends Actor {
       danoBase: this.danoBaseCorporal(danoArma),
       ...this._dadosArmaAtaque("cc"),
       label: "Ataque Oportuno",
-      nota: `Ataque oportuno (LB p. 261): ${this.bonusAptidoes().ataquesOportunos} por rodada${this.temAptidao("oportunista") ? " (Oportunista: extras contra inimigos diferentes; vale mesmo desprevenido — LB p. 58–60)" : ""}, ação livre. Defesa do alvo: só Esquiva, Antecipar ou Bloqueio; aliados não podem intervir.`
+      vitimaId: alvo?.id ?? null, vitimaUuid: alvo?.uuid ?? null,
+      nota: [typeof opts.notaExtra === "string" ? opts.notaExtra : "",
+        automatico
+          ? "Ataque oportuno como sucesso automático (Contragolpe, LB p. 70): sem teste de defesa; o grau vem da rolagem e erro crítico ainda falha (LB p. 250)."
+          : `Ataque oportuno (LB p. 261): ${this.bonusAptidoes().ataquesOportunos} por rodada${this.temAptidao("oportunista") ? " (Oportunista: extras contra inimigos diferentes; vale mesmo desprevenido — LB p. 58–60)" : ""}, ação livre. Defesa do alvo: só Esquiva, Antecipar ou Bloqueio; aliados não podem intervir.`]
+        .filter(Boolean).join(" ")
     });
+    // Sucesso automático: rollAtaque sem Dif não declara acerto;
+    // aqui o acerto é do livro (salvo erro crítico) e a proposta
+    // de dano sai com o grau rolado.
+    if (automatico && resOp && !resOp.erroCritico && alvo) {
+      const danoFinal = (resOp.danoFinal > 0 ? resOp.danoFinal
+        : this.danoBaseCorporal(danoArma) * (resOp.grauEfetivo ?? resOp.grau ?? 1));
+      await ShinobiActor._criarMensagemChat({
+        speaker: ChatMessage.getSpeaker({ actor: this }),
+        flavor: "Contragolpe — oportuno automático",
+        content: `<p>Sucesso automático contra ${escaparHtmlChat(alvo.name)} (LB p. 70): dano <strong>${danoFinal}</strong>.</p>${ShinobiActor._htmlPropostaDano(alvo, danoFinal, {})}`,
+        messageMode: "public" });
+      resOp.sucesso = true; resOp.danoFinal = danoFinal;
+    }
     if (combateOp && resOp) await this._setFlagAptidao("ataqueOportunoUsado",
       { combatId: combateOp.id, rodada: combateOp.round,
         alvos: [...usosOp, alvo?.id ?? ""].slice(0, limiteOp) }).catch(() => {});
@@ -20882,7 +22271,35 @@ export class ShinobiActor extends Actor {
    * sistema só avisa e o mestre marca à mão).
    * @param {{paraAliado?:boolean, prontidaoAlvo?:number|null, beneficiario?:{actorId?:string|null, nome?:string}|null}} opts
    */
-  async rollFintar({ paraAliado = false, prontidaoAlvo = null, beneficiario = null, comTecnica = false } = {}) {
+  async rollFintar({ paraAliado = false, prontidaoAlvo = null, beneficiario = null, comTecnica = false, acelerada = false } = {}) {
+    // Finta acelerada/super (LB p. 205): acelerado finta como ação
+    // livre ao deslocar/Passo Seguro, nunca contra acelerado nem
+    // p/ aliado; super acelerado deixa inimigos automaticamente
+    // fintados (salvo super acelerados). 1×/rodada segue no HUD.
+    const superAcelerado = this._condicaoAtiva?.("superAcelerado") === true;
+    const fintaAcelerada = acelerada === true
+      && (superAcelerado || this._condicaoAtiva?.("acelerado") === true
+        || this.modoAtivo?.("hachimon") === true);
+    if (acelerada === true && !fintaAcelerada) {
+      ui.notifications.warn("Finta acelerada exige estar acelerado (LB p. 205) — use a finta comum.");
+      return null;
+    }
+    if (fintaAcelerada && paraAliado) {
+      ui.notifications.warn("Finta acelerada não concede benefício a aliado (LB p. 205).");
+      return null;
+    }
+    const alvoFintaAcel = this._alvoMirado();
+    if (fintaAcelerada && !superAcelerado && alvoFintaAcel
+      && (alvoFintaAcel._condicaoAtiva?.("acelerado")
+        || alvoFintaAcel._condicaoAtiva?.("superAcelerado"))) {
+      ui.notifications.warn("Finta acelerada não vale contra personagem acelerado (LB p. 205) — finta comum/Ponto Cego seguem possíveis.");
+      return null;
+    }
+    if (fintaAcelerada && superAcelerado && alvoFintaAcel
+      && alvoFintaAcel._condicaoAtiva?.("superAcelerado")) {
+      ui.notifications.warn("Alvo super acelerado não fica automaticamente fintado (LB p. 205).");
+      return null;
+    }
     const prontidao = typeof prontidaoAlvo === "number" ? prontidaoAlvo : this._prontidaoAlvo();
     if (prontidao === null || prontidao === undefined) {
       ui.notifications.warn("Fintar: mire no alvo (ou informe a Prontidão dele) — a Dif é 9 + Prontidão do alvo (LB p. 263).");
@@ -20910,8 +22327,11 @@ export class ShinobiActor extends Actor {
       opcoes.push({ origem: "Prestidigitação +2 (Mestre dos Selos)", valor: this.periciaEfetiva("prestidigitacao") + 2 });
     }
     const melhor = opcoes.reduce((a, b) => (b.valor > a.valor ? b : a));
-    const acaoFinta = acaoFintar(this.temAptidao("pontoCego"));
-    const res = await this.rollTeste(melhor.valor, `Fintar (${melhor.origem} contra Prontidão — ação de ${acaoFinta.toLowerCase()}${acaoFinta === "Movimento" ? ", Ponto Cego" : ""})`, dif);
+    const acaoFinta = fintaAcelerada ? "Livre"
+      : acaoFintar(this.temAptidao("pontoCego"));
+    const res = fintaAcelerada && superAcelerado
+      ? { sucesso: true, automatica: true }
+      : await this.rollTeste(melhor.valor, `Fintar${fintaAcelerada ? " acelerada" : ""} (${melhor.origem} contra Prontidão — ação de ${acaoFinta.toLowerCase()}${acaoFinta === "Movimento" ? ", Ponto Cego" : ""}${fintaAcelerada ? ", ao deslocar/Passo Seguro, LB p. 205" : ""})`, dif);
     if (res.sucesso) {
       const alvo = this._alvoMirado();
       const ben = paraAliado
@@ -20937,11 +22357,86 @@ export class ShinobiActor extends Actor {
       await ShinobiActor._criarMensagemChat({
         speaker: ChatMessage.getSpeaker({ actor: this }),
         flavor: "Fintar — alvo fintado",
-        content: `<p>O alvo fica <strong>Fintado</strong>: −2 de precisão na defesa dele contra o próximo ataque ${paraAliado ? "corporal ou à distância" : "corporal ou técnica de toque"} ${benTexto}, até o fim do próximo turno${paraAliado ? " de quem fintou" : ""}. ${aplicado ? "A condição foi aplicada no alvo (com quem fintou e para quem o −2 vale)." : "Marque a condição Fintado no alvo (LB p. 263) — com quem fintou e para quem o −2 vale."}</p>`,
+        content: `<p>${res.automatica ? "Finta super acelerada: o alvo fica <strong>automaticamente fintado</strong> (LB p. 205). " : ""}O alvo fica <strong>Fintado</strong>: −2 de precisão na defesa dele contra o próximo ataque ${paraAliado ? "corporal ou à distância" : "corporal ou técnica de toque"} ${benTexto}, até o fim do próximo turno${paraAliado ? " de quem fintou" : ""}. ${aplicado ? "A condição foi aplicada no alvo (com quem fintou e para quem o −2 vale)." : "Marque a condição Fintado no alvo (LB p. 263) — com quem fintou e para quem o −2 vale."}</p>`,
         messageMode: "public"
       });
     }
     return res;
+  }
+
+  /** Auditoria v358 lote B — finta incluída no ataque (antes só
+   * HUD; macro/direto perdiam): Chute Inverso (LB p. 70, ação
+   * padrão Fintar + ataque desarmado, sem Bloqueio) e Zui Quan
+   * desarmado (GAS p. 33) fintam o alvo provado antes do ataque,
+   * em qualquer caminho. Sem alvo/desarmado provado ou em
+   * manobra especial, não finta (assistido). */
+  async _fintaInclusaAtaque(alvo, { desarmado = false, habilidadeId = "cc", manobraEspecialId = null } = {}) {
+    if (!alvo || habilidadeId !== "cc" || manobraEspecialId) return null;
+    if (desarmado !== true) return null;
+    const inclusa = this.modoAtivo?.("chuteInverso") === true
+      || this.modoAtivo?.("estiloZuiQuan") === true;
+    if (!inclusa) return null;
+    return this.rollFintar({ paraAliado: false,
+      prontidaoAlvo: typeof alvo.periciaEfetiva === "function"
+        ? alvo.periciaEfetiva("prontidao") : null,
+      beneficiario: null });
+  }
+
+  /** Auditoria v358 lote B — Fintar com Flechas (LB p. 97–98):
+   * por 2 de chakra, o efeito Flechas vira Finta p/ encobrir o
+   * próximo ataque à distância (sem dano nesse uso); teste com
+   * Prestidigitação no lugar de Agilidade contra Dif 9+Prontidão.
+   * Ação padrão; Ponto Cego = movimento (inclusive fintas
+   * especiais); Domínio Ninpou (LB p. 74): anunciando ataque em
+   * seguida com o mesmo Flechas (Ninpou/Hibon, não modificado),
+   * custa só ação parcial. Custo debitado uma vez; sem chakra
+   * ou sem alvo, nada rola. */
+  async rollFintarFlechas({ poderId = "ninpou", anunciaFlechas = false, prontidaoAlvo = null } = {}) {
+    const poder = ["ninpou", "hibon"].includes(poderId) ? poderId : null;
+    if (!poder || (this.nivelPoderComum(poder) ?? 0) < 1) {
+      ui.notifications.warn("Fintar com Flechas exige o efeito Flechas de Ninpou/Hibon Ninpou (LB p. 97–98).");
+      return null;
+    }
+    const alvo = this._alvoMirado();
+    const prontidao = typeof prontidaoAlvo === "number"
+      ? prontidaoAlvo : this._prontidaoAlvo();
+    if (!alvo || prontidao === null || prontidao === undefined) {
+      ui.notifications.warn("Fintar com Flechas: mire no alvo — a Dif é 9 + Prontidão dele (LB p. 263).");
+      return null;
+    }
+    if (!(await this.gastarChakra(2))) {
+      ui.notifications.warn("Fintar com Flechas custa 2 de chakra (LB p. 97–98) — chakra insuficiente, nada foi rolado.");
+      return null;
+    }
+    const dominioNinpou = this.temTalentoId("dominioNinpou")
+      ? planoDominioAptidao("dominioNinpou",
+        { poderId: poder, efeitoId: "flechas",
+          anunciaFlechas: anunciaFlechas === true })
+      : { aplica: false, acaoFinta: null, nota: "" };
+    const acao = dominioNinpou.aplica ? "parcial"
+      : this.temAptidao("pontoCego") ? "movimento" : "padrão";
+    const dif = difFintar(prontidao);
+    const res = await this.rollTeste(
+      this.periciaEfetiva("prestidigitacao"),
+      `Fintar com Flechas (prestidigitacao contra Prontidão — ação ${acao}${dominioNinpou.aplica ? ", Domínio Ninpou" : acao === "movimento" ? ", Ponto Cego" : ""})`,
+      dif);
+    let aplicado = false;
+    if (res.sucesso && typeof alvo.aplicarCondicao === "function") {
+      const efeito = await alvo.aplicarCondicao("fintado", {
+        origem: { actorId: this.id ?? null, uuid: this.uuid ?? null, nome: this.name ?? "" },
+        beneficiario: { actorId: this.id ?? null, uuid: this.uuid ?? null, nome: this.name ?? "" },
+        alcanceFinta: "distancia",
+        nota: `Fintar com Flechas (LB p. 97–98): −2 na defesa contra o próximo ataque à distância de ${this.name ?? "quem fintou"}, até o fim do próximo turno dele.` });
+      aplicado = !!efeito;
+    }
+    await ShinobiActor._criarMensagemChat({
+      speaker: ChatMessage.getSpeaker({ actor: this }),
+      flavor: "Fintar com Flechas",
+      content: `<p>2 de chakra pagos; ação ${acao}. ${dominioNinpou.nota ? `${escaparHtmlChat(dominioNinpou.nota)} ` : ""}${res.sucesso
+        ? `O alvo fica <strong>Fintado</strong> para o próximo ataque à distância de ${escaparHtmlChat(this.name)} (−2 na defesa, LB p. 97–98, 263). ${aplicado ? "Condição aplicada no alvo." : "Marque Fintado no alvo (sem permissão p/ aplicar daqui)."}`
+        : "A finta não pegou — nenhum dano nesse uso (LB p. 97–98)."}</p>`,
+      messageMode: "public" });
+    return { ...res, acao, dominioNinpou: dominioNinpou.aplica };
   }
 
   /**
@@ -21111,8 +22606,9 @@ export class ShinobiActor extends Actor {
    * oponente tiver mais Destreza que você.
    */
   async rollRebaterProjetil({ desOponente = null } = {}) {
-    if (!this.temAptidao("saqueRapido")) {
-      ui.notifications.warn("Rebater Projétil: exige a aptidão Saque Rápido (LB p. 264).");
+    // GAS p. 31: Apanhar Objetos também rebater como reação.
+    if (!this.temAptidao("saqueRapido") && !this.temAptidao("apanharObjetos")) {
+      ui.notifications.warn("Rebater Projétil: exige Saque Rápido (LB p. 264) ou Apanhar Objetos (GAS p. 31).");
       return null;
     }
     if (typeof desOponente === "number" && desOponente > this.atributo("des")) {
@@ -21159,7 +22655,7 @@ export class ShinobiActor extends Actor {
    * O método debita o chakra da técnica de revide e rola o teste de
    * LM; o revide em si é rolado depois, com o botão do jutsu.
    */
-  async rollAnularTecnica(jutsuItem, { nivelInimigo = null } = {}) {
+  async rollAnularTecnica(jutsuItem, { nivelInimigo = null, totalInimigo = null } = {}) {
     if (!jutsuItem) {
       ui.notifications.warn("Anular Técnica: escolha a técnica de revide no HUD (LB p. 266–267).");
       return null;
@@ -21186,13 +22682,25 @@ export class ShinobiActor extends Actor {
       return null;
     }
     const res = await this.rollTeste(this.habilidadeEfetiva("lm"), `Anular Técnica (LM contra a técnica inimiga — revide: ${jutsuItem.name})`, null);
-    // Teste resistido: o mestre compara o total do LM com o teste de
-    // ataque da técnica inimiga. Se o LM venceu, o revide é rolado.
+    // v3.77.358 lote B2 — resultadoAnularTecnica devolve
+    // {vencedor, nota}: comparar o objeto com string fazia o
+    // desfecho nunca fechar, mesmo com o total informado.
+    const desfecho = resultadoAnularTecnica(res.total, totalInimigo);
+    const textoDesfecho = desfecho.vencedor === "defesa"
+      ? `LM ${res.total} contra ${totalInimigo}: o revide venceu — técnica anulada; role o jutsu <strong>${escaparHtmlChat(jutsuItem.name)}</strong> (Nv ${nivelProprio}) como defesa (Superar Técnica é ação de movimento em seguida).`
+      : desfecho.vencedor === "refazer"
+        ? `LM ${res.total} contra ${totalInimigo}: empate — refaça os testes (LB p. 249).`
+        : desfecho.vencedor === "ataque"
+          ? `LM ${res.total} contra ${totalInimigo}: o LM perdeu — a técnica inimiga não foi anulada e segue normalmente.`
+          : `LM <strong>${res.total}</strong> rolado (sem total inimigo informado): compare com o teste de ataque da técnica inimiga — LM maior anula pelo revide <strong>${escaparHtmlChat(jutsuItem.name)}</strong> (Nv ${nivelProprio}), menor não anula, empate refaz os testes (LB p. 249, 266–267). Informe o total no HUD p/ fechar aqui.`;
     await ShinobiActor._criarMensagemChat({
       speaker: ChatMessage.getSpeaker({ actor: this }),
       flavor: "Anular Técnica — revide",
-      content: `<p>Compare o total do LM com o teste de ataque da técnica inimiga. Se o LM venceu, role o revide com o jutsu <strong>${escaparHtmlChat(jutsuItem.name)}</strong> (Nv ${nivelProprio}). Não é possível usar meta-aptidões nesta manobra (LB p. 266–267).</p>`,
-      messageMode: "public"
+      content: `<p>${textoDesfecho} Não é possível usar meta-aptidões nesta manobra (LB p. 266–267).</p>`,
+      messageMode: "public",
+      flags: { "shinobi-no-sho": { tipo: "anular-tecnica",
+        totalLM: res.total, totalInimigo: desfecho.vencedor === null ? null : totalInimigo,
+        vencedor: desfecho.vencedor, nivelProprio, nivelInimigo } }
     });
     return res;
   }
@@ -21233,14 +22741,16 @@ export class ShinobiActor extends Actor {
    * descrito no poder/efeito. A ação e o custo de chakra da técnica
    * defensiva são gastos ANTES do teste de LM.
    */
-  async rollDefenderComTecnica({ chave = "", nivel = null } = {}) {
+  async rollDefenderComTecnica({ chave = "", nivel = null, area = null } = {}) {
     // v3.77.321 — só técnica defensiva comprada, com nível e
     // custo derivados do catálogo (validarTecnicaDefensiva).
+    // Lote C consumo: Escudo/Parede Kugutsu; Parede paga o dono.
     const v = this.validarTecnicaDefensiva(
-      typeof chave === "string" ? chave : "", { nivel: inteiroGravado(nivel) });
+      typeof chave === "string" ? chave : "",
+      { nivel: inteiroGravado(nivel), area });
     if (!v.valida) { ui.notifications.warn(v.motivo); return null; }
     const custo = v.custoChakra ?? 0;
-    if (custo > 0 && !(await this.gastarChakra(custo))) {
+    if (custo > 0 && !(await this._pagadorTecnicaDefensiva(v).gastarChakra(custo))) {
       ui.notifications.warn(`Defender com Técnica: Chakra insuficiente — ${v.nome} Nv ${v.nivelUsado} custa ${custo} de chakra (pago antes do teste de LM, LB p. 266–267).`);
       return null;
     }
@@ -21509,7 +23019,7 @@ export class ShinobiActor extends Actor {
       speaker: ChatMessage.getSpeaker({ actor: this }), flavor: "Imobilizar",
       content: `<p><strong>${escaparHtmlChat(this.name)}</strong> imobiliza <strong>${escaparHtmlChat(vitima.name)}</strong> (ação padrão + movimento, GAS p. 34). ${res.sucesso
         ? "A vítima passou no sufocamento: sem dano, mas o agarre continua."
-        : `Falhou no sufocamento: <strong>${dano} de dano fixo</strong> (Precisão de Força, sem bônus de Força) — aplique pelo card de dano/mestre.`}</p>`,
+        : `Falhou no sufocamento: <strong>${dano} de dano fixo</strong> (Precisão de Força, sem bônus de Força).`}</p>${dano > 0 ? ShinobiActor._htmlPropostaDano(vitima, dano, {}) : ""}`,
       messageMode: "public" });
     return { sucesso: res.sucesso === true, dano, dif: plano.difSufocamento, manutencoes: reg.manutencoes };
   }
@@ -21616,6 +23126,9 @@ export class ShinobiActor extends Actor {
         arremessar: id === "derrubar" && this.modoAtivo("arremessar")
       });
     }
+    // v3.77.358 lote B: modos são consumidos na rolagem — captura antes.
+    const derrubarAgressivoAntes = id === "derrubar" && this.modoAtivo("derrubarAgressivo");
+    const arremessarAntes = id === "derrubar" && this.modoAtivo("arremessar");
     const resultado = await this.rollAtaque("cc", {
       difAlvo,
       danoBase: 0,
@@ -21667,11 +23180,18 @@ export class ShinobiActor extends Actor {
         ? this.danoBaseCorporal(arma?.system?.danoArma ?? 0) * resultado.grau : 0;
       efeito = `<p><strong>Agarrar</strong> — ${alvo ? (evitou ? `${escaparHtmlChat(alvo.name)} passou no Vigor e não ficou agarrado.` : `${escaparHtmlChat(alvo.name)} fica <strong>Agarrado</strong> e você fica <strong>Agarrador</strong> (par ligado).`) : "sem alvo mirado, nenhum par foi criado — mire o alvo (T) e repita."} Manter: ação padrão; soltar: ação livre (LB p. 268).</p>${danoAgressivo ? `<p><strong>Agarrar Agressivo</strong> (GAS p. 31): <strong>${danoAgressivo} de dano</strong> (base corporal × Grau ${resultado.grau}); sem ataques adicionais nesta rodada.</p>` : ""}`;
     } else if (id === "atropelar") {
-      efeito = "<p><strong>Atropelar</strong> — o alvo cai (Caído) e você avança. Marque a condição Caído no alvo (LB p. 268).</p>";
+      const vitimaAtropelar = defensorOpt ?? this._alvoMirado();
+      efeito = `<p><strong>Atropelar</strong> — o alvo cai (Caído) e você avança (LB p. 268).</p>${vitimaAtropelar ? await this._consequenciaDerrubar(vitimaAtropelar) : "<p>Sem alvo mirado: marque Caído no alvo.</p>"}`;
     } else if (id === "derrubar") {
-      const plano = planoDerrubarAgressivoArremessar({ cc: this.habilidadeEfetiva("cc"), forca: this.atributo("for"), derrubarAgressivo: this.modoAtivo("derrubarAgressivo"), arremessar: this.modoAtivo("arremessar") });
+      const plano = planoDerrubarAgressivoArremessar({ cc: this.habilidadeEfetiva("cc"), forca: this.atributo("for"), derrubarAgressivo: derrubarAgressivoAntes, arremessar: arremessarAntes });
       const danoDerrubar = plano.derrubarAgressivo ? this.danoBaseCorporal(arma?.system?.danoArma ?? 0) * resultado.grau : 0;
-      efeito = `<p><strong>Derrubar</strong> — o alvo ${plano.derrubarAgressivo ? "sofre o dano e testa Vigor para não cair" : "cai (Caído)"}. Marque a condição Caído no alvo se cair. A queda normalmente não causa dano (LB p. 268).</p>${plano.notas.map((nota) => `<p>${escaparHtmlChat(nota)}</p>`).join("")}${danoDerrubar > 0 ? `<p><strong>Derrubar Agressivo</strong> (LB p. 70): <strong>${danoDerrubar} de dano</strong> (base corporal × Grau ${resultado.grau}).</p>` : ""}`;
+      const vitimaDerrubar = defensorOpt ?? this._alvoMirado();
+      const consequencia = vitimaDerrubar ? await this._consequenciaDerrubar(vitimaDerrubar, {
+        difVigor: plano.difVigor,
+        arremessarDistancia: plano.arremessar ? plano.distanciaMax : 0,
+        arremessarColisao: plano.arremessar ? plano.danoColisao : 0,
+        totalAtaque: resultado.roll?.total ?? null }) : "<p>Sem alvo mirado: marque Caído no alvo se cair.</p>";
+      efeito = `<p><strong>Derrubar</strong> — o alvo ${plano.derrubarAgressivo ? "sofre o dano e testa Vigor para não cair" : "cai (Caído)"}. A queda normalmente não causa dano (LB p. 268).</p>${consequencia}${plano.notas.map((nota) => `<p>${escaparHtmlChat(nota)}</p>`).join("")}${danoDerrubar > 0 ? `<p><strong>Derrubar Agressivo</strong> (LB p. 70): <strong>${danoDerrubar} de dano</strong> (base corporal × Grau ${resultado.grau}).</p>${vitimaDerrubar ? ShinobiActor._htmlPropostaDano(vitimaDerrubar, danoDerrubar, {}) : ""}` : ""}`;
     } else if (id === "desarmar") {
       await (defensorOpt ?? this._alvoMirado())?.soltarArmaDaMao?.();
       const distancia = diferenca === null ? null : distanciaDesarme(diferenca);
@@ -21681,7 +23201,8 @@ export class ShinobiActor extends Actor {
       const danoDesarme = this.temAptidao("desarmeAgressivo")
         ? this.danoBaseCorporal(arma?.system?.danoArma ?? 0) * resultado.grau
         : 0;
-      efeito = `<p><strong>Desarmar</strong> — o item cai${distancia === null ? "" : ` a <strong>${distancia} m</strong> do portador (3 m + 1 m por 4 de diferença)`}. Apanhar o item é uma ação parcial (LB p. 268).</p>${danoDesarme > 0 ? `<p><strong>Desarme Agressivo</strong> (LB p. 70): além de desarmar, causa <strong>${danoDesarme} de dano</strong> (dano base × Grau ${resultado.grau}).</p>` : ""}`;
+      const vitimaDesarmar = defensorOpt ?? this._alvoMirado();
+      efeito = `<p><strong>Desarmar</strong> — o item cai${distancia === null ? "" : ` a <strong>${distancia} m</strong> do portador (3 m + 1 m por 4 de diferença)`}. Apanhar o item é uma ação parcial (LB p. 268).</p>${this.temAptidao("roubar") ? "<p><strong>Roubar</strong> (GAS p. 35–36): com uma mão livre, você pode ficar com a arma em vez de derrubá-la — use o botão Roubar em Aptidões.</p>" : ""}${danoDesarme > 0 ? `<p><strong>Desarme Agressivo</strong> (LB p. 70): além de desarmar, causa <strong>${danoDesarme} de dano</strong> (dano base × Grau ${resultado.grau}).</p>${vitimaDesarmar ? ShinobiActor._htmlPropostaDano(vitimaDesarmar, danoDesarme, {}) : ""}` : ""}`;
     } else if (id === "empurrar") {
       const distancia = diferenca === null ? null : distanciaEmpurrar(diferenca);
       efeito = `<p><strong>Empurrar</strong> — o alvo é empurrado <strong>${distancia === null ? "1 m" : `${distancia} m`}</strong> (1 m + 1 m por 4 de diferença). Você deve avançar junto com o alvo, até o limite do seu deslocamento (LB p. 268).</p>`;
@@ -22296,7 +23817,7 @@ export class ShinobiItem extends Item {
           preview: (n, semCusto) => {
             const pv = previewUsoPoderComum(efeito, { nivelUsado: n, comprado: compradoEfetivo,
               espirito: actor.atributo("esp"), inteligencia: actor.atributo("int"), poderDonoId,
-              capacidade: actor.temTalentoId("capacidade"), canhaoSemCusto: semCusto, bonusElementoNatural: bonusElementoNatural(poderDonoId, ["elementoNaturalSuiton","elementoNaturalTerra","tubosDeAr"].filter((id) => actor.temTalentoId(id))) });
+              capacidade: actor.temTalentoId("capacidade"), canhaoSemCusto: semCusto, ilusaoProfunda: actor.temTalentoId("ilusaoProfunda"), bonusElementoNatural: bonusElementoNatural(poderDonoId, ["elementoNaturalSuiton","elementoNaturalTerra","tubosDeAr","elementoNaturalKaton"].filter((id) => actor.temTalentoId(id))) });
             const ex = pv.execucao;
             // v3.77.356 — diálogo reflete meta armada (Potencializar
             // Área/dano, Controle) e saldo: prévia sem consumir,
@@ -22390,6 +23911,25 @@ export class ShinobiItem extends Item {
     // v3.15.0 — meta de controle ativa: prévia p/ o custo (Controle
     // −3, mín. 1); consumo só depois do pagamento (técnica que nem
     // começa não expira a meta). Contexto só de parâmetro estruturado.
+    // Lote A2 — Mestre dos Selos (LB p. 58–60): selos rápidos
+    // (opts.selosRapidos) rolam ANTES do pagamento; falha crítica
+    // impede a técnica no turno sem gastar chakra; aceitar −3 em
+    // CD (opts.selosRapidosMenos3) dispensa o teste à distância.
+    let penalidadeSelosRapidos = 0;
+    if (opts?.selosRapidos === true
+      && (actor.temTalentoId("mestreDosSelos") || actor.temAptidao("mestreDosSelos"))) {
+      const nivelPoderSelos = (poderDonoId
+        && typeof actor.nivelPoderComum === "function"
+        ? actor.nivelPoderComum(poderDonoId) : 0) || nivel;
+      if (opts?.selosRapidosMenos3 === true) {
+        penalidadeSelosRapidos = planoSelosRapidos(
+          { nivelPoder: nivelPoderSelos, aceitarMenos3: true }).penalidadeCd;
+      } else {
+        const selosRap = await actor.rollSelosRapidos(nivelPoderSelos);
+        if (!selosRap.ok) { ui.notifications.warn(selosRap.motivo); return false; }
+        if (selosRap.motivo) ui.notifications.info(selosRap.motivo);
+      }
+    }
     const contextoMeta = {
       custo, poderId: poderDonoId || efeito?.poderId || "",
       efeitoId: efeito?.id ?? "", dano: efeito ? efeito.dano !== "nenhum" : (sys.danoBaseTipo ?? "") === "ninpou",
@@ -22490,7 +24030,39 @@ export class ShinobiItem extends Item {
     // e os custos seguem perdidos, como o livro manda.
     let custoVitItem = 0;
     try {
-    const notaMeta = metaRes.notas.join(" ");
+    let notaMeta = metaRes.notas.join(" ");
+    // Lote A2 — Potencializar área/alcance e Domínio Simples/
+    // Mecânico enfim com metros/dimensões reais (antes só nota
+    // genérica e multiplicador sem consumidor); Técnica Elevada
+    // também no ramo com teste de acerto.
+    {
+      const notasA2 = [];
+      if (metaRes.alcanceMetaTipo) {
+        const alc = alcanceMetaTecnica({ tipo: metaRes.alcanceMetaTipo,
+          espirito: actor.atributo("esp"),
+          mecanismos: actor.pericia("mecanismos") });
+        if (alc) notasA2.push(alc.nota);
+      }
+      if (metaRes.areaMultiplicador > 1 && efeito) {
+        const desc = descritorAreaEfeito(efeito.id, {
+          espirito: actor.atributo("esp"),
+          inteligencia: actor.atributo("int"), nivelUsado: nivel });
+        const dobrada = areaPotencializada(desc, metaRes.areaMultiplicador);
+        notasA2.push(dobrada
+          ? `Potencializar (LB p. 74): área dobrada — ${dobrada.forma}${dobrada.diametro ? ` de ${dobrada.diametro} m de diâmetro` : ""}${dobrada.comprimento ? ` de ${dobrada.comprimento} m de comprimento` : ""}${dobrada.largura ? ` × ${dobrada.largura} m de largura` : ""}.`
+          : "Potencializar (LB p. 74): área dobrada (diâmetro/largura/comprimento ×2; forma sem descritor estruturado — mesa confere).");
+      }
+      if (metaRes.difPericiaDelta)
+        notasA2.push(`Técnica Elevada (LB p. 75): testes de Perícia para resistir/se livrar com Dif +${metaRes.difPericiaDelta}.`);
+      if (efeito?.id === "ninjutsuNoWana"
+        && (actor.temTalentoId("dominioMecanico") || actor.temAptidao("dominioMecanico")))
+        notasA2.push("Domínio Mecânico (GAS p. 35–36): Ninjutsu no Wana como ação padrão em vez de turno completo; armadilhas shinobi com ação padrão (projéteis/tarjas = nível de Mecanismos).");
+      if (notasA2.length) notaMeta = [notaMeta, ...notasA2].filter(Boolean).join(" ");
+    }
+    // Controle Perfeito armado (LB p. 244): Int no lugar do Esp em
+    // dano/Dif/dureza deste uso; custo por Esp não consta nos efeitos
+    // comuns (custo = nível usado, LB p. 86) — nada a trocar no custo.
+    const espParametro = metaRes.parametroEspInt ? actor.atributo("int") : actor.atributo("esp");
     // Custo em Vitalidade (só quando o livro prevê — ex.: Jinchuuriki).
     // Jinchuuriki (H1 p. 22–52): ao ativar Manto ou Modo Bijuu, dano na
     // Vitalidade = nível usado; Presença e Forma não causam dano (salvo
@@ -22576,7 +24148,11 @@ export class ShinobiItem extends Item {
     // CC (toque/corpo-a-corpo) também não precisa: o corpo-a-corpo é o
     // alcance normal dele. O jogador marca "combate próximo" no HUD.
     let bonusPrecisaoCombateProximo = 0;
-    if (opts?.combateProximo) {
+    // Lote C2 Selos Especiais (H1 p. 18): sem -3 nem concentração
+    // em combate próximo (posse prova; Golpear defendido é mesa).
+    const selosEspeciaisUso = actor.temTalentoId("selosEspeciais")
+      || actor.temAptidao("selosEspeciais");
+    if (opts?.combateProximo && !selosEspeciaisUso) {
       const alcance = (typeof sys.alcance === "string" ? sys.alcance : "").trim().toLowerCase();
       const alcanceDistancia = alcance !== "" && alcance !== "pessoal" && alcance !== "toque";
       if (teste === "cd" || (teste === "nenhum" && alcanceDistancia)) {
@@ -22611,15 +24187,15 @@ export class ShinobiItem extends Item {
         // exceto Meteoros, Colisão de Ondas e Rasengan Elemental.
         if (efeito.dano === "comum") {
           const semBeneficiosEvo = efeito.id === "orbe" && nivel >= 7;
-          danoBase = actor.danoBaseNinpou(nivel, !efeito.exclusivo && !semBeneficiosEvo) + ((efeito.exclusivo || semBeneficiosEvo) ? 0 : (poderComumPorId(poderDonoId)?.danoAdicional ?? 0) + bonusElementoNatural(poderDonoId, ["elementoNaturalSuiton","elementoNaturalTerra","tubosDeAr"].filter((id) => actor.temTalentoId(id))));
+          danoBase = actor.danoBaseNinpou(nivel, !efeito.exclusivo && !semBeneficiosEvo, espParametro) + ((efeito.exclusivo || semBeneficiosEvo) ? 0 : (poderComumPorId(poderDonoId)?.danoAdicional ?? 0) + bonusElementoNatural(poderDonoId, ["elementoNaturalSuiton","elementoNaturalTerra","tubosDeAr","elementoNaturalKaton"].filter((id) => actor.temTalentoId(id))));
         } else {
-          danoBase = danoBaseEfeitoComum(efeito.id, nivel, actor.atributo("esp"));
+          danoBase = danoBaseEfeitoComum(efeito.id, nivel, espParametro);
           danoFixo = danoFixoEfeitoComum(efeito.id, nivel);
           if (!["meteoros", "colisaoDeOndas"].includes(efeito.id) && !efeito.exclusivo) {
             danoBase += bonusDanoElemento(elemento);
             // Capacidade (LB p. 244): +1 também neste ramo (Canhão).
             if (danoBase > 0 && actor.temTalentoId("capacidade")) danoBase += 1;
-            if (danoBase > 0) danoBase += bonusElementoNatural(poderDonoId, ["elementoNaturalSuiton","elementoNaturalTerra","tubosDeAr"].filter((id) => actor.temTalentoId(id)));
+            if (danoBase > 0) danoBase += bonusElementoNatural(poderDonoId, ["elementoNaturalSuiton","elementoNaturalTerra","tubosDeAr","elementoNaturalKaton"].filter((id) => actor.temTalentoId(id)));
           }
           // LB p. 95 (decisão Ricardo): soma os bônus, depois metade.
           if (canhaoSemCusto) danoBase = Math.floor(danoBase / 2);
@@ -22627,7 +24203,7 @@ export class ShinobiItem extends Item {
         // Chakra no Mesu: dano letal 2 por nível usado (LB p. 120–121).
         if (efeito.id === "chakraNoMesu") danoBase = 2 * nivel;
       } else {
-        danoBase = actor.danoBaseNinpou(nivel);
+        danoBase = actor.danoBaseNinpou(nivel, true, espParametro);
         // v2.0.0 — Yonbi Youton (GAS p. 102): todo efeito causa +2 de dano.
         if (bijuuPoder?.id === "yonbiYouton") danoBase += 2;
       }
@@ -22653,17 +24229,71 @@ export class ShinobiItem extends Item {
         : "";
       // v3.77.252 — Dif de resistência e custo variável não somem
       // no ramo com teste de acerto.
+      // Lote A v3.77.358 — Domínios Água/Fogo/Vento (LB p. 72–73) e
+      // Trabalho Duro Dif (LB p. 83–84) no uso: fato de cena vem de
+      // opts (água natural/ambiente fechado/parcial), nunca chute.
+      const poderUsoId = poderDonoId || efeito?.poderId || "";
+      const emAreaUso = efeito ? efeitoEmArea(efeito) : false;
+      let notaDominio = "";
+      // Auditoria v358 lote B: estado provado p/ consequência no
+      // fluxo (Fogo rola nos alvos; Vento marca quem está na área).
+      let dominioFogoAplica = false;
+      let dominioVentoAplica = false;
+      if (poderUsoId === "suiton" && actor.temTalentoId("dominioDaAgua")) {
+        const pontosAntes = Math.max(0, Math.min(999,
+          Math.floor(Number(actor._flagAptidao("pontosAguaDominio")) || 0)));
+        const dom = planoDominioAptidao("dominioDaAgua", { poderId: poderUsoId,
+          emArea: emAreaUso, nivelUsado: nivel, pontosAgua: pontosAntes,
+          // Lote C2 Reserva de Água (H1 p. 9): posse prova o dobro.
+          reservaDeAgua: actor.temTalentoId("reservaDeAgua"),
+          aguaNatural: opts?.aguaNatural === true });
+        if (dom.bonusDano) danoBase += dom.bonusDano;
+        const saldo = pontosAntes - dom.pontosGastos + dom.pontosGerados;
+        await actor._setFlagAptidao("pontosAguaDominio", saldo);
+        notaDominio = `${dom.nota} Saldo de pontos de água: ${saldo}.`;
+      } else if (poderUsoId === "katon" && actor.temTalentoId("dominioDoFogo")) {
+        dominioFogoAplica = emAreaUso;
+        notaDominio = planoDominioAptidao("dominioDoFogo", { poderId: poderUsoId,
+          emArea: emAreaUso, nivelUsado: nivel,
+          ambienteFechado: opts?.ambienteFechado === true }).nota;
+      } else if (poderUsoId === "fuuton" && actor.temTalentoId("dominioDoVento")) {
+        const vento = planoDominioVentoSustentado(
+          { gastarParcial: opts?.gastarParcialDominioVento === true });
+        notaDominio = emAreaUso ? vento.nota : "";
+        dominioVentoAplica = emAreaUso && vento.aplica;
+        // Lote A2: estado sustentado gravado (fator metade).
+        // Auditoria v358 lote B: alvos provados do fluxo também
+        // recebem a flag (derivado lê); sem permissão, mesa marca.
+        if (dominioVentoAplica)
+          await actor._setFlagAptidao("dominioVentoSustentado",
+            { deslocamentoFator: vento.deslocamentoFator, fonte: vento.fonte });
+      }
+      const trabalhoDif = bonusTrabalhoDuro(
+        actor._flagAptidao("trabalhoDuroAtivo"), "dificuldadeResistenciaTecnicas");
+      // v3.77.358 lote C — Magen com teste de acerto tinha nota
+      // pobre (sem Ilusão Fluida/capanga/toque/notar/Kai) vs o
+      // ramo sem teste; mesma nota completa nos dois.
+      const notaMagenCompleta = efeito?.poderId === "magen" ? (() => {
+        const fluida = actor.temTalentoId?.("ilusaoFluida")
+          ? difMagenIlusaoFluida({ nivelUsado: nivel,
+            inteligencia: actor.atributo("int"),
+            inteligenciaAlvo: actor._alvoMirado?.()?.atributo?.("int") ?? null })
+          : { aplicavel: false, dif: null };
+        const difMagen = fluida.dif ?? difResistenciaMagen(nivel,
+          actor.atributo("int"),
+          { ilusaoProfunda: actor.temTalentoId("ilusaoProfunda") });
+        return `Genjutsu: Inteligência contra Dif ${difMagen} (LB p. 233; capanga +3${actor.temTalentoId("ilusaoProfunda") ? "; Ilusão Profunda +1, LB p. 74" : ""}).${fluida.dif ? " Ilusão Fluida (LB p. 238): Dif com a Inteligência do alvo mirado." : fluida.aplicavel ? " Ilusão Fluida (LB p. 238) aplicável: mire o alvo (T) p/ a Dif usar a Inteligência dele." : ""} Toque: CC, Dif ${8 + 2 * nivel}. Notar a partir do 2º turno; cancelar com Kai ou dano ≥ dobro do custo de chakra do genjutsu.`;
+      })() : "";
       const notaDifResistencia = efeito?.resistencia
-        ? `Resistência: teste de ${efeito.resistencia.teste} contra Dif ${difResistenciaEfeito(efeito, nivel, actor.atributo("esp")) + metaRes.difResistenciaDelta} (${efeito.fonte}).`
-        : efeito?.poderId === "magen"
-          ? `Genjutsu: Inteligência contra Dif ${difResistenciaMagen(nivel, actor.atributo("int"))} (LB p. 233).` : "";
+        ? `Resistência: teste de ${efeito.resistencia.teste} contra Dif ${difResistenciaEfeito(efeito, nivel, espParametro) + metaRes.difResistenciaDelta + trabalhoDif + (/percep|prontid|acrobacia/i.test(String(efeito.resistencia.teste ?? "")) && metaRes.difPericiaDelta === 2 ? 2 : 0)} (${efeito.fonte})${trabalhoDif ? "; Trabalho Duro +1 (LB p. 83–84)" : ""}.`
+        : notaMagenCompleta;
       const notaCustoVariavel = efeito?.custo === "variavel"
         ? `Custo de chakra variável — pague o que o texto do efeito descreve (${efeito.fonte}); o sistema não debitou chakra por este uso.` : "";
       const evoUso = efeito ? evolucaoEfeitoComum(efeito.id, nivel) : null;
       if (efeito?.id === "laminaDeRaios" && opts?.investida && evoUso.bonusInvestida)
         danoBase += evoUso.bonusInvestida;
       const notaEvolucao = evoUso?.notas.join(" ") ?? "";
-      const notaNinpouNovo = efeito ? (planoEfeitoNinpouNovo(efeito.id, { nivelUsado: nivel, espirito: actor.atributo("esp") })?.linhas.join(" ") ?? "") : "";
+      const notaNinpouNovo = efeito ? (planoEfeitoNinpouNovo(efeito.id, { nivelUsado: nivel, espirito: espParametro })?.linhas.join(" ") ?? "") : "";
       const notaNivelUsado = efeito ? `Nível usado ${nivel} (escolha deste uso).${relampagoUso.aplica ? " Relâmpago Negro: +2 de chakra, margem de crítico −2." : ""}${canhaoSemCusto ? " Canhão sem custo de chakra (poder Nv 2+, LB p. 95): soma os bônus e divide pela metade, sem acumular benefícios." : ""} ${notaEvolucao} ${notaNinpouNovo}` : "";
       const notaPagamento = pagoComPs
         ? `Poder Fluido (Suika, H1 p. 11): ${pagoComPs.psGasto} PS pagos${pagoComPs.chakraGasto ? ` + ${pagoComPs.chakraGasto} de chakra (parcial, sem +2)` : ` no lugar de ${custo} de chakra`}${pagoComPs.bonusDano ? "; custo total em PS: +2 de dano" : pagoComPs.chakraGasto ? "" : "; sem +2 (incompatível com Domínio da Água/Energizar)"}.`
@@ -22697,12 +24327,33 @@ export class ShinobiItem extends Item {
       // Técnica que não é de área com vários T continua pelo alvo
       // mirado (projéteis em sequência defendem separado — TODO).
       const defensoresArea = emArea ? actor._alvosMiradosFluxo() : [];
+      // Auditoria v358 lote B — Domínio do Vento: flag nos alvos
+      // provados da área (derivado lê e metade o deslocamento);
+      // sem permissão sobre o alvo, dono/mestre marca.
+      if (dominioVentoAplica) {
+        const alvosVento = defensoresArea.length ? defensoresArea
+          : (defensor ? [defensor] : []);
+        for (const alvoVento of alvosVento)
+          if (ShinobiActor.usuarioPodeControlarAtor(alvoVento))
+            await alvoVento._setFlagAptidao("dominioVentoSustentado",
+              { deslocamentoFator: 0.5,
+                fonte: "Domínio do Vento (LB p. 73)" }).catch(() => {});
+      }
       if (defensoresArea.length >= 2) {
-        return await actor.iniciarFluxoAreaMultiAlvo(teste, { difAlvo, danoBase, danoFixo, label: this.name, poder: this.name, bonusPrecisao: bonusPrecisaoCombateProximo + (meteorosMirado ? -3 : 0), nota: [notaNivelUsado, notaMeta, notaDanoConfronto, notaDifResistencia, notaCustoVariavel, notaEfeito, notaMeteoros, notaPagamento].filter(Boolean).join(" "), area: true, meteorosMirado, defensores: defensoresArea, efeitoId: efeito?.id ?? "", nivelUsadoEfeito: nivel, elemento: poderDonoId || efeito?.poderId || "", ajusteGrau: metaRes.grauDelta, motivoAjusteGrau: metaRes.grauDelta ? "Técnica Poderosa" : "" });
+        return await actor.iniciarFluxoAreaMultiAlvo(teste, { difAlvo, danoBase, danoFixo, label: this.name, poder: this.name, bonusPrecisao: bonusPrecisaoCombateProximo + penalidadeSelosRapidos + (meteorosMirado ? -3 : 0), nota: [notaNivelUsado, notaMeta, notaDanoConfronto, notaDifResistencia, notaCustoVariavel, notaEfeito, notaMeteoros, notaPagamento, notaDominio].filter(Boolean).join(" "), area: true, meteorosMirado, defensores: defensoresArea, efeitoId: efeito?.id ?? "", nivelUsadoEfeito: nivel, elemento: poderDonoId || efeito?.poderId || "", impactoDifComum: metaRes.impactoDifComum ?? null, difPericiaElevada: metaRes.difPericiaDelta === 2 ? 2 : 0, ambienteFechadoDominioFogo: opts?.ambienteFechado === true && dominioFogoAplica, ajusteGrau: metaRes.grauDelta, motivoAjusteGrau: metaRes.grauDelta ? "Técnica Poderosa" : "" });
       } else if (podeFluxo) {
-        return await actor.iniciarFluxoAtaqueDefesa(teste, { difAlvo, danoBase, danoFixo, label: this.name, poder: this.name, bonusPrecisao: bonusPrecisaoCombateProximo + (meteorosMirado ? -3 : 0), nota: [notaNivelUsado, notaMeta, notaDanoConfronto, notaDifResistencia, notaCustoVariavel, notaEfeito, notaMeteoros, notaPagamento].filter(Boolean).join(" "), area: emArea, meteorosMirado, defensor, efeitoId: efeito?.id ?? "", nivelUsadoEfeito: nivel, elemento: poderDonoId || efeito?.poderId || "", ajusteGrau: metaRes.grauDelta, motivoAjusteGrau: metaRes.grauDelta ? "Técnica Poderosa" : "" });
+        return await actor.iniciarFluxoAtaqueDefesa(teste, { difAlvo, danoBase, danoFixo, label: this.name, poder: this.name, bonusPrecisao: bonusPrecisaoCombateProximo + penalidadeSelosRapidos + (meteorosMirado ? -3 : 0), nota: [notaNivelUsado, notaMeta, notaDanoConfronto, notaDifResistencia, notaCustoVariavel, notaEfeito, notaMeteoros, notaPagamento, notaDominio].filter(Boolean).join(" "), area: emArea, meteorosMirado, defensor, efeitoId: efeito?.id ?? "", nivelUsadoEfeito: nivel, elemento: poderDonoId || efeito?.poderId || "", impactoDifComum: metaRes.impactoDifComum ?? null, difPericiaElevada: metaRes.difPericiaDelta === 2 ? 2 : 0, ambienteFechadoDominioFogo: opts?.ambienteFechado === true && dominioFogoAplica, ajusteGrau: metaRes.grauDelta, motivoAjusteGrau: metaRes.grauDelta ? "Técnica Poderosa" : "" });
       } else {
-        return await actor.rollAtaque(teste, { difAlvo, danoBase, danoFixo, efeitoId: efeito?.id ?? "", nivelUsadoEfeito: nivel, elemento: poderDonoId || efeito?.poderId || "", vitimaId: defensor?.id ?? null, vitimaUuid: defensor?.uuid ?? null, label: this.name, poder: this.name, notaConfronto: notaDanoConfronto, bonusPrecisao: bonusPrecisaoCombateProximo + (meteorosMirado ? -3 : 0), nota: [notaNivelUsado, notaMeta, notaEfeito, notaMeteoros, notaPagamento].filter(Boolean).join(" "), ajusteGrau: metaRes.grauDelta, motivoAjusteGrau: metaRes.grauDelta ? "Técnica Poderosa" : "" });
+        const resultadoDireto = await actor.rollAtaque(teste, { difAlvo, danoBase, danoFixo, efeitoId: efeito?.id ?? "", nivelUsadoEfeito: nivel, elemento: poderDonoId || efeito?.poderId || "", impactoDifComum: metaRes.impactoDifComum ?? null, difPericiaElevada: metaRes.difPericiaDelta === 2 ? 2 : 0, vitimaId: defensor?.id ?? null, vitimaUuid: defensor?.uuid ?? null, label: this.name, poder: this.name, notaConfronto: notaDanoConfronto, bonusPrecisao: bonusPrecisaoCombateProximo + penalidadeSelosRapidos + (meteorosMirado ? -3 : 0), nota: [notaNivelUsado, notaMeta, notaEfeito, notaMeteoros, notaPagamento, notaDominio].filter(Boolean).join(" "), ajusteGrau: metaRes.grauDelta, motivoAjusteGrau: metaRes.grauDelta ? "Técnica Poderosa" : "" });
+        // Auditoria v358 lote B — Domínio do Fogo direto (sem
+        // fluxo): alvo mirado na área testa Vigor acertando ou
+        // não (LB p. 73); bloqueio/Suiton são cena/mesa aqui.
+        if (dominioFogoAplica && defensor)
+          await actor.rollResistenciaCondicaoA2("dominioDoFogo",
+            { alvo: defensor, nivelUsado: nivel,
+              ambienteFechado: opts?.ambienteFechado === true })
+            .catch(() => null);
+        return resultadoDireto;
       }
     } else {
       // Técnica sem teste de acerto (ex.: defensiva): o confronto
@@ -22722,10 +24373,10 @@ export class ShinobiItem extends Item {
               inteligencia: actor.atributo("int"),
               inteligenciaAlvo: actor._alvoMirado?.()?.atributo?.("int") ?? null })
             : { aplicavel: false, dif: null };
-          const dif = fluida.dif ?? difResistenciaMagen(nivel, actor.atributo("int"));
+          const dif = fluida.dif ?? difResistenciaMagen(nivel, actor.atributo("int"), { ilusaoProfunda: actor.temTalentoId("ilusaoProfunda") });
           conteudoExtra += `<p>Genjutsu (LB p. 233): o alvo testa Inteligência contra Dif <strong>${dif}</strong> (9 + nível + Inteligência ÷ 2; capanga +3).${fluida.dif ? " Ilusão Fluida (LB p. 238): Dif calculada com a Inteligência do alvo mirado." : fluida.aplicavel ? " Ilusão Fluida (LB p. 238) aplicável: mire o alvo (T) para a Dif usar a Inteligência dele." : ""} Toque: CC, Dif ${8 + 2 * nivel}. Notar a partir do 2º turno; cancelar com Kai ou dano ≥ dobro do custo de chakra do genjutsu.</p>`;
         } else if (efeito.resistencia) {
-          const dif = difResistenciaEfeito(efeito, nivel, actor.atributo("esp"))
+          const dif = difResistenciaEfeito(efeito, nivel, espParametro)
             + metaRes.difResistenciaDelta;
           conteudoExtra += `<p>Resistência: teste de ${efeito.resistencia.teste} contra Dif <strong>${dif}</strong> (${efeito.fonte}).</p>`;
         }
@@ -22735,17 +24386,53 @@ export class ShinobiItem extends Item {
         // v3.77.252 — confronto não suprime a dureza: fonte única
         // durezaEfeitoComum, metade só em desvantagem (LB p. 90).
         if (["barreira", "prisaoDeAgua", "nevoa", "nuvem"].includes(efeito.id)) {
-          const durezaBase = durezaEfeitoComum(efeito.id, poderDonoId, nivel, actor.atributo("esp"))
-            + metaRes.durezaDelta;
+          // Lote A2 — Domínio da Terra (LB p. 73): chakra extra
+          // (opts.dominioTerraChakraExtra, teto nível usado) debitado
+          // 1x e somado à dureza; sem chakra, sem bônus (sem inventar).
+          let terraDelta = 0;
+          if (efeito.id === "barreira" && poderDonoId === "doton"
+            && actor.temTalentoId("dominioDaTerra")
+            && Number(opts?.dominioTerraChakraExtra) > 0) {
+            const terra = planoDominioTerraExtra({ nivelUsado: nivel,
+              chakraExtra: opts.dominioTerraChakraExtra });
+            if (terra.chakraExtra > 0
+              && await actor.gastarChakra(terra.chakraExtra)) {
+              terraDelta = terra.durezaDelta;
+              conteudoExtra += `<p>${escaparHtmlChat(terra.nota)}</p>`;
+            } else if (terra.chakraExtra > 0) {
+              conteudoExtra += `<p>Domínio da Terra (LB p. 73): chakra insuficiente p/ o extra — dureza sem bônus.</p>`;
+            }
+          }
+          const durezaBase = durezaEfeitoComum(efeito.id, poderDonoId, nivel, espParametro)
+            + metaRes.durezaDelta + terraDelta;
           const dureza = confronto === "desvantagem"
             ? valorComConfrontoElemental(durezaBase, elemento, elementoOponente, excecaoConfronto).valor
             : durezaBase;
           const extra = poderComumPorId(poderDonoId)?.durezaAdicional ? " + 2 (Doton)" : "";
+          if (efeito.id === "barreira" && poderDonoId === "doton" && actor.temTalentoId("dominioDaTerra"))
+            conteudoExtra += `<p>${escaparHtmlChat(planoDominioAptidao("dominioDaTerra", { poderId: "doton", efeitoId: "barreira", nivelUsado: nivel }).nota)}</p>`;
           conteudoExtra += `<p>Dureza do poder: <strong>${dureza}</strong> (nível + Espírito ÷ 2${extra}${confronto === "desvantagem" ? `, metade do confronto: ${durezaBase} → ${dureza}` : ""}, ${efeito.fonte}).</p>`;
+        }
+        // Lote A2 — Domínios Fogo/Vento em área SEM teste de acerto
+        // (Sopro/Coluna/Nuvem): antes a nota só saía no ramo cc/cd.
+        if (efeitoEmArea(efeito) && poderDonoId === "katon"
+          && actor.temTalentoId("dominioDoFogo")) {
+          const fogo = planoResistenciaCondicao({ tipo: "dominioDoFogo",
+            nivelUsado: nivel, ambienteFechado: opts?.ambienteFechado === true });
+          conteudoExtra += `<p>${escaparHtmlChat(fogo.nota)} Acerto ou não; não vale se bloqueado/contra-atacado com Suiton (mesa confirma).</p>`;
+        }
+        if (efeitoEmArea(efeito) && poderDonoId === "fuuton"
+          && actor.temTalentoId("dominioDoVento")) {
+          const vento = planoDominioVentoSustentado(
+            { gastarParcial: opts?.gastarParcialDominioVento === true });
+          if (vento.aplica)
+            await actor._setFlagAptidao("dominioVentoSustentado",
+              { deslocamentoFator: vento.deslocamentoFator, fonte: vento.fonte });
+          conteudoExtra += `<p>${escaparHtmlChat(vento.nota)}</p>`;
         }
         // Dano sem teste de acerto aparece (Colisão/Nuvem e afins).
         const danoSemTeste = efeito.id === "chakraNoMesu" ? 2 * nivel
-          : danoBaseEfeitoComum(efeito.id, nivel, actor.atributo("esp"));
+          : danoBaseEfeitoComum(efeito.id, nivel, espParametro);
         const fixoSemTeste = danoFixoEfeitoComum(efeito.id, nivel);
         if (danoSemTeste > 0)
           conteudoExtra += `<p>Dano base do efeito: <strong>${danoSemTeste}</strong> (${efeito.fonte}).</p>`;
@@ -22754,7 +24441,7 @@ export class ShinobiItem extends Item {
         const notaEvoSemTeste = evolucaoEfeitoComum(efeito.id, nivel).notas.join(" ");
         if (notaEvoSemTeste) conteudoExtra += `<p>${escaparHtmlChat(notaEvoSemTeste)}</p>`;
         const notaNinpouNovo = planoEfeitoNinpouNovo(efeito.id,
-          { nivelUsado: nivel, espirito: actor.atributo("esp") })?.linhas.join(" ") ?? "";
+          { nivelUsado: nivel, espirito: espParametro })?.linhas.join(" ") ?? "";
         if (notaNinpouNovo) conteudoExtra += `<p>${escaparHtmlChat(notaNinpouNovo)}</p>`;
       }
       if (notaMeta) conteudoExtra += `<p>${escaparHtmlChat(notaMeta)}</p>`;
