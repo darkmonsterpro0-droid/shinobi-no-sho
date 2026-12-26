@@ -73,11 +73,19 @@
     {{#if (gte nivelSenjutsuHud 3)}}
     <button type="button" data-action="senjutsuNivel" data-opcao="surto" title="{{localize "SHINOBI.Loc.SurtoChakraNaturalTitulo"}}">{{localize "SHINOBI.Loc.Surto"}} ({{localize "SHINOBI.Hud.NivelUsadoCurto"}}3)</button>
     {{/if}}
+    {{!-- GAS onda 2 — formas/recargas Senjutsu (p.16-21) --}}
+    <button type="button" data-action="recargaSenjutsu" data-forma="cloneAbsorve" title="{{localize "SHINOBI.Loc.SenjutsuCloneTitulo"}}">{{localize "SHINOBI.Loc.SenjutsuClone"}}</button>
+    <button type="button" data-action="recargaSenjutsu" data-forma="recargaMokuton" title="{{localize "SHINOBI.Loc.SenjutsuMokutonTitulo"}}">{{localize "SHINOBI.Loc.SenjutsuMokuton"}}</button>
+    <button type="button" data-action="recargaSenjutsu" data-forma="ryouseiRecarga" title="{{localize "SHINOBI.Loc.SenjutsuRyouseiRecargaTitulo"}}">{{localize "SHINOBI.Loc.SenjutsuRyouseiRecarga"}}</button>
+    <button type="button" data-action="recargaSenjutsu" data-forma="transplanteSenninka" title="{{localize "SHINOBI.Loc.SenjutsuTransplanteTitulo"}}">{{localize "SHINOBI.Loc.SenjutsuTransplante"}}</button>
+    <button type="button" data-action="recargaSenjutsu" data-forma="concentracaoFurtiva" title="{{localize "SHINOBI.Loc.SenjutsuFurtivaTitulo"}}">{{localize "SHINOBI.Loc.SenjutsuFurtiva"}}</button>
+    {{#if (gte nivelSenjutsuHud 3)}}<button type="button" data-action="recargaSenjutsu" data-forma="sensorMaximizado" title="{{localize "SHINOBI.Loc.SensorMaximizadoTitulo"}}">{{localize "SHINOBI.Loc.SensorMaximizado"}}</button>{{/if}}
     {{#each bonusSenjutsu as |b|}}
     <button type="button" data-action="bonusSenjutsu" data-bonus-id="{{b.id}}" aria-label="{{b.nome}}{{#unless ../senjutsuAtual}} — {{localize "SHINOBI.Loc.SemChakraSenjutsuFragmento"}}{{/unless}}" {{#unless ../senjutsuAtual}}disabled title="{{localize "SHINOBI.Loc.SemChakraSenjutsuMotivo"}}" data-motivo="{{localize "SHINOBI.Loc.SemChakraSenjutsuMotivo"}}"{{else}}title="{{b.nome}}"{{/unless}}>{{b.nome}}</button>
     {{/each}}
   </div>
   {{/if}}
+  {{#if temTecnicaAcelerada}}<div class="item"><button type="button" data-action="tecnicaAcelerada" aria-pressed="{{aceleradaArmada}}" title="{{localize "SHINOBI.Loc.TecnicaAceleradaTitulo"}}">{{localize "SHINOBI.Loc.TecnicaAcelerada"}}{{#if aceleradaArmada}} {{localize "SHINOBI.Loc.AtivaParenteses"}}{{/if}}</button> <button type="button" data-action="tecnicaAcelerada" data-dano-zero="1" title="{{localize "SHINOBI.Loc.TecnicaAceleradaDanoZeroTitulo"}}">{{localize "SHINOBI.Loc.TecnicaAceleradaDanoZero"}}</button></div>{{/if}}
   </details>{{/if}}
   {{!-- v3.5.0 — Poder por origem/poder recolhido: origem em details
        fechado (aberta só se for a única), efeitos do poder em details
