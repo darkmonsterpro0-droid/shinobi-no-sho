@@ -23,6 +23,10 @@
       <input name="system.compartimentos" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.compartimentos}}" max="99"/>
     </label>
     <label class="item-campo">
+      <span class="item-rotulo">{{localize "SHINOBI.CompartimentosConcedidos"}}</span>
+      <input name="system.compartimentosConcedidos" {{#unless modoEditar}}disabled{{/unless}} type="number" inputmode="numeric" min="0" step="1" value="{{system.compartimentosConcedidos}}" max="99"/>
+    </label>
+    <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Bonus"}}</span>
       <input name="system.bonus" {{#unless modoEditar}}disabled{{/unless}} type="text" value="{{system.bonus}}" />
     </label>

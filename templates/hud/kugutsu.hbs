@@ -33,6 +33,13 @@
     </ul>
   </div>
   {{/each}}
+  <div class="item">
+    <strong>Possessão</strong> (H2 p. 88–89, 1 de chakra{{#if kugutsu.possessao}} · possuindo: {{kugutsu.possessao.tipo}}{{#if kugutsu.possessao.alvoNome}} — {{kugutsu.possessao.alvoNome}}{{/if}}{{/if}})
+    <button type="button" data-action="possessaoKugutsu" data-tipo="objeto" aria-label="Possessão de objeto médio ou menor (H2 p. 88–89)" {{#if kugutsu.possessaoSemCapacidade}}disabled title="Sem capacidade para mais uma além das conectadas (H2 p. 88–89)"{{/if}}>Objeto</button>
+    <button type="button" data-action="possessaoKugutsu" data-tipo="corpo" aria-label="Possessão de corpo inanimado mirado (H2 p. 88–89)" {{#if kugutsu.possessaoSemCapacidade}}disabled title="Sem capacidade para mais uma além das conectadas (H2 p. 88–89)"{{/if}}>Corpo</button>
+    <button type="button" data-action="possessaoKugutsu" data-tipo="aliado" aria-label="Possessão de aliado mirado (H2 p. 88–89)" {{#if kugutsu.possessaoSemCapacidade}}disabled title="Sem capacidade para mais uma além das conectadas (H2 p. 88–89)"{{/if}}>Aliado</button>
+    <button type="button" data-action="possessaoKugutsu" data-tipo="inimigo" aria-label="Possessão de inimigo mirado (H2 p. 88–89)" {{#if kugutsu.possessaoSemCapacidade}}disabled title="Sem capacidade para mais uma além das conectadas (H2 p. 88–89)"{{/if}}>Inimigo</button>
+  </div>
   {{#unless kugutsu.marionetes.length}}
   <p class="hud-estado">{{localize "SHINOBI.Kugutsu.SemMarionetes"}}</p>
   {{/unless}}

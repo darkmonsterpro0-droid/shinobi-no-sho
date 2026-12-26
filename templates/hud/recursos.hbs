@@ -49,6 +49,10 @@
         <button type="button" data-action="sofrerSangramento">{{localize "SHINOBI.Hud.SangrandoTick"}}</button>
         <button type="button" data-action="estabilizarSangramento" aria-label="{{localize "SHINOBI.Loc.EstabilizarDica"}}" title="{{localize "SHINOBI.Loc.EstabilizarDica"}}">{{localize "SHINOBI.Hud.Estabilizar"}}</button>
       </span>
+      {{else if morrendoHud}}
+      <span class="sangrando-controle">
+        <button type="button" data-action="estabilizarSangramento" aria-label="{{localize "SHINOBI.Loc.EstabilizarDica"}}" title="{{localize "SHINOBI.Loc.EstabilizarDica"}}">{{localize "SHINOBI.Hud.Estabilizar"}}</button>
+      </span>
       {{/if}}
     </div>
     {{/if}}

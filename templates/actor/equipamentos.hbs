@@ -15,7 +15,7 @@
         <input name="system.ryosGuardados" type="number" inputmode="numeric" min="0" max="999999999" step="1" value="{{system.ryosGuardados}}" />
       </label>
       <span class="ryos-total">{{localize "SHINOBI.Loc.Total"}}: {{ryosTotal}} Ryos</span>
-      <span class="compartimentos">{{localize "SHINOBI.Compartimentos"}}: {{compartimentos.total}} / {{compartimentos.limite}}{{#if compartimentos.excedente}} · {{localize "SHINOBI.Penalidade"}}: −{{compartimentos.penalidadeDeslocamento}} m {{localize "SHINOBI.Deslocamento"}} e −{{compartimentos.penalidadePrecisao}} {{localize "SHINOBI.Precisao"}}{{/if}}</span>
+      <span class="compartimentos">{{localize "SHINOBI.Compartimentos"}}: {{compartimentos.total}} / {{compartimentos.limite}}{{#if compartimentos.penalidadePrecisao}} · {{localize "SHINOBI.Penalidade"}}: −{{compartimentos.penalidadeDeslocamento}} m {{localize "SHINOBI.Deslocamento"}} e −{{compartimentos.penalidadePrecisao}} {{localize "SHINOBI.Precisao"}}{{/if}}</span>
       <span class="compartimentos" role="note">{{localize "SHINOBI.Carga"}}: {{carga.totalKg}} / {{carga.capacidadeKg}} kg{{#if carga.excessoKg}} · +{{carga.excessoKg}} kg{{/if}}{{#if carga.nota}} · {{carga.nota}}{{/if}}</span>
     </div>
     {{!-- v3.16.0 — Economia assistida (LB p. 126, 286–287): card + desfazer, sem loja. --}}
@@ -42,6 +42,39 @@
          entram em Armas; flechas/virotes e munição de fogo, em
          Munições (o total "Munição: N" conta só munição de fogo —
          municaoTotal() — ver README). --}}
+    {{!-- Decisão 7 — aba própria de cada item que concede
+         compartimento (mochila, coldre/bolsa, colete…): mesma
+         seção colapsável das demais listas, sem visual novo. --}}
+    {{#each abasCompartimento as |aba|}}
+    <div class="lista-secao" data-secao="compartimento-{{aba.itemId}}">
+      <div class="lista-secao-cabecalho"><h3>{{aba.nome}} — {{localize "SHINOBI.Compartimentos"}}: {{aba.ocupado}} / {{aba.capacidade}}{{#if aba.excedenteAba}} · +{{aba.excedenteAba}} {{localize "SHINOBI.CompartimentoExcedenteAba"}}{{/if}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{aba.nome}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{aba.nome}}">▾</button></div>
+      <div class="lista-secao-corpo">
+      {{#if aba.itens.length}}
+      <ul class="item-list">
+        {{#each aba.itens as |guardado|}}
+        <li class="item lista-linha" data-item-id="{{guardado.itemId}}">
+          <span class="item-nome">{{guardado.nome}}</span>
+          <span class="item-custo">{{guardado.quantidade}} · {{guardado.ocupacao}} comp.</span>
+          <button type="button" data-action="retirarDoCompartimento" data-item-id="{{guardado.itemId}}" data-recipiente-id="{{aba.itemId}}" aria-label="{{localize "SHINOBI.RetirarDoCompartimento"}} {{guardado.nome}}">{{localize "SHINOBI.RetirarDoCompartimento"}}{{#if (eq aba.tipo "selo")}} (1 chakra/comp.){{/if}}</button>
+        </li>
+        {{/each}}
+      </ul>
+      {{else}}
+      <p class="lista-vazia">{{localize "SHINOBI.CompartimentoAbaVazia"}}</p>
+      {{/if}}
+      {{#if ../itensGuardaveis.length}}
+      <div class="campo-linha">
+        <label><span class="sr-only">{{localize "SHINOBI.ItemGuardavel"}} — {{aba.nome}}</span>
+          <select data-compartimento-select aria-label="{{localize "SHINOBI.ItemGuardavel"}} — {{aba.nome}}">
+            {{#each ../itensGuardaveis as |guardavel|}}<option value="{{guardavel.id}}">{{guardavel.name}}</option>{{/each}}
+          </select>
+        </label>
+        <button type="button" data-action="guardarNoCompartimento" data-item-id="{{aba.itemId}}">{{#if (eq aba.tipo "selo")}}{{localize "SHINOBI.SelarNoCompartimento"}}{{else}}{{localize "SHINOBI.GuardarNoCompartimento"}}{{/if}}</button>
+      </div>
+      {{/if}}
+      </div>
+    </div>
+    {{/each}}
     <p class="maos-estado">{{localize "SHINOBI.Loc.MaoEsquerda"}} {{maoEsquerda}} · {{localize "SHINOBI.Loc.MaoDireita"}} {{maoDireita}}</p>
     <div class="lista-secao" data-secao="armas">
       <div class="lista-secao-cabecalho"><h3>{{localize "SHINOBI.Armas"}}</h3><button type="button" class="secao-alternar" aria-expanded="true" data-titulo="{{localize "SHINOBI.Armas"}}" aria-label="{{localize "SHINOBI.RecolherSecao"}}: {{localize "SHINOBI.Armas"}}">▾</button></div>
@@ -61,11 +94,11 @@
         {{else}}
         <li class="item lista-linha" data-item-id="{{e.item.id}}">
           {{#if e.item.img}}<img class="item-icone" src="{{e.item.img}}" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{else}}<img class="item-icone" src="systems/shinobi-no-sho/assets/icones/katana.png" alt="" aria-hidden="true" width="24" height="24" loading="lazy" />{{/if}}
-          <span class="item-nome">{{e.item.name}}{{#if e.item.system.equipada}} <span class="item-selo-equipado">{{localize "SHINOBI.Equipada"}}</span>{{/if}}</span>
+          <span class="item-nome">{{e.item.name}}{{#if e.item.system.equipada}} <span class="item-selo-equipado">{{localize "SHINOBI.Equipada"}}</span>{{/if}}{{#if e.selado}} <span class="item-selo-equipado">{{localize "SHINOBI.Selado"}}</span>{{else}}{{#if e.guardado}} <span class="item-selo-equipado">{{localize "SHINOBI.Guardado"}}</span>{{/if}}{{/if}}</span>
           <span class="item-custo"><span class="quantidade-rapida"><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="-1" aria-label="{{localize "SHINOBI.Loc.DiminuirQuantidadeDe"}} {{e.item.name}}"{{#unless e.item.system.quantidade}} disabled data-motivo="{{localize "SHINOBI.Loc.QuantidadeZeroMotivo"}}" title="{{localize "SHINOBI.Loc.QuantidadeZero"}}"{{/unless}}>−</button><span class="quantidade-valor" aria-live="polite"><span class="sr-only">{{localize "SHINOBI.Loc.QuantidadeDe"}} {{e.item.name}}: </span>{{e.item.system.quantidade}}</span><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="1" aria-label="{{localize "SHINOBI.Loc.AumentarQuantidadeDe"}} {{e.item.name}}"{{#if (gte e.item.system.quantidade 9999)}} disabled data-motivo="{{localize "SHINOBI.Loc.QuantidadeMaxMotivo"}}" title="{{localize "SHINOBI.Loc.QuantidadeMax"}}"{{/if}}>+</button></span> {{localize "SHINOBI.DanoArma"}} +{{e.resumo.danoArma}}{{#if e.resumo.alcance}} · {{localize "SHINOBI.Alcance"}} {{e.resumo.alcance}}{{/if}}{{#if e.resumo.tipoDano}} · {{localize "SHINOBI.Tipo"}} {{e.resumo.tipoDano}}{{/if}}{{#if e.resumo.critico}} · {{localize "SHINOBI.Critico"}} {{e.resumo.critico}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           {{#if e.ehArma}}
           <label class="equipar">
-            <input type="checkbox" data-action="equiparArma" data-item-id="{{e.item.id}}" {{checked e.item.system.equipada}} aria-label="{{localize "SHINOBI.Equipada"}}: {{e.item.name}}" />
+            <input type="checkbox" data-action="equiparArma" data-item-id="{{e.item.id}}" {{checked e.item.system.equipada}}{{#if e.guardado}} disabled data-motivo="{{localize "SHINOBI.GuardadoNaoEquipa"}}" title="{{localize "SHINOBI.GuardadoNaoEquipa"}}"{{/if}} aria-label="{{localize "SHINOBI.Equipada"}}: {{e.item.name}}" />
             {{localize "SHINOBI.Equipada"}}
           </label>
           {{/if}}
@@ -94,7 +127,7 @@
           <span class="item-custo"><span class="quantidade-rapida"><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="-1" aria-label="{{localize "SHINOBI.Loc.DiminuirQuantidadeDe"}} {{e.item.name}}"{{#unless e.item.system.quantidade}} disabled data-motivo="{{localize "SHINOBI.Loc.QuantidadeZeroMotivo"}}" title="{{localize "SHINOBI.Loc.QuantidadeZero"}}"{{/unless}}>−</button><span class="quantidade-valor" aria-live="polite"><span class="sr-only">{{localize "SHINOBI.Loc.QuantidadeDe"}} {{e.item.name}}: </span>{{e.item.system.quantidade}}</span><button type="button" data-action="ajustarQuantidade" data-item-id="{{e.item.id}}" data-delta="1" aria-label="{{localize "SHINOBI.Loc.AumentarQuantidadeDe"}} {{e.item.name}}"{{#if (gte e.item.system.quantidade 9999)}} disabled data-motivo="{{localize "SHINOBI.Loc.QuantidadeMaxMotivo"}}" title="{{localize "SHINOBI.Loc.QuantidadeMax"}}"{{/if}}>+</button></span> {{localize "SHINOBI.Absorcao"}} {{e.resumo.absorcao}}{{#if e.resumo.penalidade}} · {{localize "SHINOBI.Penalidade"}} {{e.resumo.penalidade}}{{/if}} · {{e.item.system.compartimentos}} comp.</span>
           {{!-- v2.26.0 — Vestir armadura (LB p. 135–136): uma só por vez; liga a absorção ao recurso e aplica a penalidade. --}}
           <label class="equipar">
-            <input type="checkbox" data-action="vestirArmadura" data-item-id="{{e.item.id}}" {{checked e.item.system.vestida}} aria-label="{{localize "SHINOBI.Vestida"}}: {{e.item.name}}" />
+            <input type="checkbox" data-action="vestirArmadura" data-item-id="{{e.item.id}}" {{checked e.item.system.vestida}}{{#if e.guardado}} disabled data-motivo="{{localize "SHINOBI.GuardadoNaoEquipa"}}" title="{{localize "SHINOBI.GuardadoNaoEquipa"}}"{{/if}} aria-label="{{localize "SHINOBI.Vestida"}}: {{e.item.name}}" />
             {{localize "SHINOBI.Vestida"}}
           </label>
           <button type="button" class="so-editar" data-action="editarItem" data-item-id="{{e.item.id}}" aria-label="{{localize "SHINOBI.Editar"}} {{e.item.name}}">{{localize "SHINOBI.Editar"}}</button>

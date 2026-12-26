@@ -5,7 +5,7 @@
   <div data-fintar-bloco>
     <h4>{{localize "SHINOBI.Manobras.Fintar"}}</h4>
     <div class="item">
-      <button type="button" data-action="fintar" data-acao="padrao" data-custos-acao="padrao{{#if temPontoCego}} movimento{{/if}}{{#if temIaido}} livre{{/if}}" {{#if (lookup vetoManobra 'fintar')}}disabled title="{{lookup vetoManobra 'fintar'}}" data-motivo="{{lookup vetoManobra 'fintar'}}"{{else}}{{#if fintarUsada}}disabled title="{{localize "SHINOBI.Loc.FintarUsadaMotivo"}}" data-motivo="{{localize "SHINOBI.Loc.FintarUsadaMotivo"}}"{{/if}}{{/if}} aria-label="{{localize "SHINOBI.Manobras.Fintar"}}{{#if (lookup vetoManobra 'fintar')}} — {{lookup vetoManobra 'fintar'}}{{else}}{{#if fintarUsada}} — {{localize "SHINOBI.Hud.FintarUsada"}}{{/if}}{{/if}}">{{localize "SHINOBI.Manobras.Fintar"}}{{#if fintarUsada}} — {{localize "SHINOBI.Hud.FintarUsada"}}{{/if}}</button>
+      <button type="button" data-action="fintar" data-acao="padrao" data-custos-acao="padrao{{#if temPontoCego}} movimento{{/if}}{{#if temIaido}} livre{{/if}}{{#if aceleradoHud}} livre{{/if}}" {{#if (lookup vetoManobra 'fintar')}}disabled title="{{lookup vetoManobra 'fintar'}}" data-motivo="{{lookup vetoManobra 'fintar'}}"{{else}}{{#if fintarUsada}}disabled title="{{localize "SHINOBI.Loc.FintarUsadaMotivo"}}" data-motivo="{{localize "SHINOBI.Loc.FintarUsadaMotivo"}}"{{/if}}{{/if}} aria-label="{{localize "SHINOBI.Manobras.Fintar"}}{{#if (lookup vetoManobra 'fintar')}} — {{lookup vetoManobra 'fintar'}}{{else}}{{#if fintarUsada}} — {{localize "SHINOBI.Hud.FintarUsada"}}{{/if}}{{/if}}">{{localize "SHINOBI.Manobras.Fintar"}}{{#if fintarUsada}} — {{localize "SHINOBI.Hud.FintarUsada"}}{{/if}}</button>
     </div>
   </div>
   {{#if jutsusNinpou.length}}
@@ -18,6 +18,9 @@
     </label>
     <label>{{localize "SHINOBI.Loc.NivelTecnicaInimiga"}}
       <input type="number" inputmode="numeric" data-anular-nivel-inimigo min="1" max="10" step="1" placeholder="1–10" />
+    </label>
+    <label>Total do ataque inimigo
+      <input type="number" inputmode="numeric" data-anular-total-inimigo step="1" placeholder="total" aria-label="Total do ataque da técnica inimiga" />
     </label>
     <button type="button" data-action="anularTecnica" aria-label="{{localize "SHINOBI.Manobras.AnularTecnica"}}{{#if (lookup vetoManobra 'anularTecnica')}} — {{lookup vetoManobra 'anularTecnica'}}{{/if}}" {{#if (lookup vetoManobra 'anularTecnica')}}disabled title="{{lookup vetoManobra 'anularTecnica'}}" data-motivo="{{lookup vetoManobra 'anularTecnica'}}"{{/if}}>{{localize "SHINOBI.Manobras.AnularTecnica"}}</button>
   </div>

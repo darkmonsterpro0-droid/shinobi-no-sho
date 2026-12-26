@@ -3,12 +3,12 @@
 <section class="hud-equipamentos" aria-label="{{localize "SHINOBI.Equipamentos"}}">
   <h2>{{localize "SHINOBI.Equipamentos"}}</h2>
   <div class="hud-subabas hud-subabas-equipamentos" role="tablist" aria-label="{{localize "SHINOBI.Loc.ArmasUtilitariosConsumiveis"}}">
-    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-armas" data-action="subAbaEquipamentos" data-divisao-equipamento="armas" title="{{#if temArmasHud}}{{localize "SHINOBI.Armas"}}{{else}}{{localize "SHINOBI.Loc.SemArmasEquipaveis"}}{{/if}}" aria-label="{{#if temArmasHud}}{{localize "SHINOBI.Armas"}}{{else}}{{localize "SHINOBI.Armas"}} — {{localize "SHINOBI.Loc.SemArmasEquipaveisMinusculo"}}{{/if}}" aria-selected="true" {{#unless temArmasHud}}aria-disabled="true" data-motivo="{{localize "SHINOBI.Loc.SemArmasEquipaveisPersonagem"}}"{{/unless}}>{{localize "SHINOBI.Armas"}}</button>
-    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-utilitarios" data-action="subAbaEquipamentos" data-divisao-equipamento="utilitarios" title="{{#if utilitariosHud.length}}{{localize "SHINOBI.Utilitarios"}}{{else}}{{localize "SHINOBI.Loc.SemUtilitarios"}}{{/if}}" aria-label="{{#if utilitariosHud.length}}{{localize "SHINOBI.Utilitarios"}}{{else}}{{localize "SHINOBI.Utilitarios"}} — {{localize "SHINOBI.Loc.SemUtilitariosMinusculo"}}{{/if}}" aria-selected="false" {{#unless utilitariosHud.length}}aria-disabled="true" data-motivo="{{localize "SHINOBI.Loc.SemUtilitariosPersonagem"}}"{{/unless}}>{{localize "SHINOBI.Utilitarios"}}</button>
-    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-consumiveis" data-action="subAbaEquipamentos" data-divisao-equipamento="consumiveis" title="{{#if consumiveisHud.length}}{{localize "SHINOBI.Consumiveis"}}{{else}}{{localize "SHINOBI.Loc.SemConsumiveis"}}{{/if}}" aria-label="{{#if consumiveisHud.length}}{{localize "SHINOBI.Consumiveis"}}{{else}}{{localize "SHINOBI.Consumiveis"}} — {{localize "SHINOBI.Loc.SemConsumiveisMinusculo"}}{{/if}}" aria-selected="false" {{#unless consumiveisHud.length}}aria-disabled="true" data-motivo="{{localize "SHINOBI.Loc.SemConsumiveisPersonagem"}}"{{/unless}}>{{localize "SHINOBI.Consumiveis"}}</button>
+    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-armas" {{#if temArmasHud}}aria-controls="shinobi-hud-painel-equipamento-armas"{{/if}} data-action="subAbaEquipamentos" data-divisao-equipamento="armas" title="{{#if temArmasHud}}{{localize "SHINOBI.Armas"}}{{else}}{{localize "SHINOBI.Loc.SemArmasEquipaveis"}}{{/if}}" aria-label="{{#if temArmasHud}}{{localize "SHINOBI.Armas"}}{{else}}{{localize "SHINOBI.Armas"}} — {{localize "SHINOBI.Loc.SemArmasEquipaveisMinusculo"}}{{/if}}" aria-selected="true" {{#unless temArmasHud}}aria-disabled="true" data-motivo="{{localize "SHINOBI.Loc.SemArmasEquipaveisPersonagem"}}"{{/unless}}>{{localize "SHINOBI.Armas"}}</button>
+    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-utilitarios" {{#if utilitariosHud.length}}aria-controls="shinobi-hud-painel-equipamento-utilitarios"{{/if}} data-action="subAbaEquipamentos" data-divisao-equipamento="utilitarios" title="{{#if utilitariosHud.length}}{{localize "SHINOBI.Utilitarios"}}{{else}}{{localize "SHINOBI.Loc.SemUtilitarios"}}{{/if}}" aria-label="{{#if utilitariosHud.length}}{{localize "SHINOBI.Utilitarios"}}{{else}}{{localize "SHINOBI.Utilitarios"}} — {{localize "SHINOBI.Loc.SemUtilitariosMinusculo"}}{{/if}}" aria-selected="false" {{#unless utilitariosHud.length}}aria-disabled="true" data-motivo="{{localize "SHINOBI.Loc.SemUtilitariosPersonagem"}}"{{/unless}}>{{localize "SHINOBI.Utilitarios"}}</button>
+    <button type="button" role="tab" id="shinobi-hud-divisao-equipamento-consumiveis" {{#if consumiveisHud.length}}aria-controls="shinobi-hud-painel-equipamento-consumiveis"{{/if}} data-action="subAbaEquipamentos" data-divisao-equipamento="consumiveis" title="{{#if consumiveisHud.length}}{{localize "SHINOBI.Consumiveis"}}{{else}}{{localize "SHINOBI.Loc.SemConsumiveis"}}{{/if}}" aria-label="{{#if consumiveisHud.length}}{{localize "SHINOBI.Consumiveis"}}{{else}}{{localize "SHINOBI.Consumiveis"}} — {{localize "SHINOBI.Loc.SemConsumiveisMinusculo"}}{{/if}}" aria-selected="false" {{#unless consumiveisHud.length}}aria-disabled="true" data-motivo="{{localize "SHINOBI.Loc.SemConsumiveisPersonagem"}}"{{/unless}}>{{localize "SHINOBI.Consumiveis"}}</button>
   </div>
   {{#if temArmasHud}}
-  <div data-grupo-equipamento="armas">
+  <div data-grupo-equipamento="armas" role="tabpanel" id="shinobi-hud-painel-equipamento-armas" aria-labelledby="shinobi-hud-divisao-equipamento-armas">
   <h3 class="hud-equip-grupo">{{localize "SHINOBI.Armas"}}</h3>
   <p class="hud-maos">{{localize "SHINOBI.Loc.MaoEsquerda"}} {{maoEsquerda}} · {{localize "SHINOBI.Loc.MaoDireita"}} {{maoDireita}}</p>
   <div class="hud-basicas">
@@ -24,7 +24,7 @@
   </div>
   {{/if}}
   {{#if utilitariosHud.length}}
-  <div data-grupo-equipamento="utilitarios" hidden>
+  <div data-grupo-equipamento="utilitarios" role="tabpanel" id="shinobi-hud-painel-equipamento-utilitarios" aria-labelledby="shinobi-hud-divisao-equipamento-utilitarios" hidden>
   <h3 class="hud-equip-grupo">{{localize "SHINOBI.Utilitarios"}}</h3>
   <div class="hud-basicas">
     {{#each utilitariosHud as |u|}}
@@ -34,7 +34,7 @@
   </div>
   {{/if}}
   {{#if consumiveisHud.length}}
-  <div data-grupo-equipamento="consumiveis" hidden>
+  <div data-grupo-equipamento="consumiveis" role="tabpanel" id="shinobi-hud-painel-equipamento-consumiveis" aria-labelledby="shinobi-hud-divisao-equipamento-consumiveis" hidden>
   <h3 class="hud-equip-grupo">{{localize "SHINOBI.Consumiveis"}}</h3>
   <div class="hud-basicas">
     {{#each consumiveisHud as |c|}}

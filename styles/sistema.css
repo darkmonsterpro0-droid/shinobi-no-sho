@@ -3285,7 +3285,9 @@
 .shinobi-no-sho.combat-hud .hud-grupo-alternar {
   flex: 0 0 auto;
   min-width: 24px;
-  min-height: 20px;
+  /* v3.77.358 lote C: alvo mínimo 24px (WCAG 2.5.8); a densidade
+     24px da Principal segue decisão do Ricardo, intocada. */
+  min-height: 24px;
   padding: 0 4px;
   line-height: 1;
   cursor: pointer;
