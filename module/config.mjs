@@ -11047,16 +11047,20 @@ export function recursosEspeciaisAutomaticos(itens = [], cla = "", fonteSenjutsu
  * Eterno não paga. Pura/testável. */
 export function planoGastoVisao(o = {}) {
   const c = o && typeof o === "object" ? o : {};
-  const atual = Math.max(0, Math.min(10, Math.floor(Number(c.atual)) || 0));
-  const custoBruto = Math.max(0, Math.floor(Number(c.custo)) || 0);
-  const custo = c.eterno === true ? 0 : custoBruto;
+  // Lote A v360: finitoOu (true/[2]/"0x2" não coagem) e Eterno
+  // cura ofuscado/cego (LB p. 184) — saldo antigo não penaliza.
+  const atual = Math.max(0, Math.min(10, Math.floor(finitoOu(c.atual, 0))));
+  const custoBruto = Math.max(0, Math.floor(finitoOu(c.custo, 0)));
+  const eterno = c.eterno === true;
+  const custo = eterno ? 0 : custoBruto;
   if (custo > atual) return { ok: false, motivo: "Pontos de Visão insuficientes (LB p. 183–184).",
     atual, custo, restante: atual };
   const restante = atual - custo;
   const zerou = custo > 0 && restante === 0
     ? (c.zerouAntes === true ? "segunda" : "primeira") : null;
   return { ok: true, atual, custo, restante,
-    ofuscado: restante <= 1 ? 3 : restante <= 4 ? 2 : restante <= 7 ? 1 : 0,
+    ofuscado: eterno ? 0
+      : restante <= 1 ? 3 : restante <= 4 ? 2 : restante <= 7 ? 1 : 0,
     zerou, cego: zerou === "segunda",
     descansoMaximo: zerou === "primeira" ? 5 : null };
 }
