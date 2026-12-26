@@ -1,3 +1,34 @@
+## v3.77.361 — Revisão por livros (LB/GAS/Hijutsus) e 15 dúvidas resolvidas
+
+- Livro Básico: motor resistência→condição/duração (Magen
+  multi-alvo marcados T, Dif −(2+n), cada um rola Inteligência;
+  Adormecer/Petrificar transição automática no turno), buffs com
+  estado e concentração quebrando por dano, aptidões parciais
+  fechadas, Sangrando no crítico letal 1 nível por cada 4 de dano
+  base (mín. 1) acumulando de todas as formas, descanso
+  fracionado opcional do mestre (1 h = 1/8, padrão desligado).
+  Aptidões LB 33/42, poderes 66/169 completos (executor +
+  consequência sem mesa).
+- Guia Avançado: Senju/Yuki/Shouton/Jiton II herdam Ninpou de
+  qualquer elemento + listados GAS p.48–55; Especialização de
+  Crítico por tipo de dano da arma (Corte 1/4, Cimitarra 1/3,
+  Esmagamento/Perfuração 1 + debilitado); Ilusão Musical Dif com
+  Arte no lugar do parâmetro, −1; Senjutsu Nv2 pode passar do
+  máximo na cena (excedente some no fim); Surto só para entrar no
+  Modo Eremita (já em modo recusa sem consumir); Energizar
+  Venenoso custa 3; Kongounyoi débito no ator clicado (macaco).
+- Hijutsus 1+2: Rinbo sombra sem custo, só 1×/cena; Ouro
+  Reluzente custo = nível usado, Gedō Reanimação sem custo de
+  ativação; Hell Stab Parcial (preparar), como Lâmina de Raios
+  Nv5; Explosão Final sem custo em PK, só os estágios (10+12).
+  Descritores 101 consequência / 341 débito / 203 assistido.
+- Registros de automações completas por livro anotados para
+  revisar sempre (REGISTRO-AUTOMACOES-COMPLETAS-*.md no
+  workspace). Testes reproduzindo antes em cada dúvida/lote,
+  caça-erros 461/461, parse de todos os módulos OK. Sem teste
+  ao vivo nesta integração; publicar e retestar mestre/jogador
+  após atualizar.
+
 ## v3.77.360 — Reteste v359: token/pontos, chat/diálogo, i18n
 
 - Token/pontos: Eterno cura ofuscado (LB p.184); Atrasar
