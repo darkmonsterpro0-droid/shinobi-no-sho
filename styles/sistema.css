@@ -9135,3 +9135,8 @@ html[data-sns-densidade="confortavel"] .shinobi-no-sho.sheet.actor .window-conte
     border-color:ButtonText;box-shadow:none}
   .chat-message button[aria-disabled="true"]{color:GrayText;border-color:GrayText;opacity:1}
 }
+
+/* Teste ao vivo v3.77.364 — cabeçalho de seção escuro (#241109)
+   com h3/h4 pintado de tinta escura pelas regras gerais de título:
+   título sumia sobre o fundo. Sobre cabeçalho escuro, título claro. */
+.shinobi-no-sho.sheet.actor .window-content .lista-secao-cabecalho > :is(h3, h4){color:#fff3d6;background:transparent;border-bottom:none}

@@ -3363,8 +3363,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         : locHud("SHINOBI.Hud.SemAcaoVista", "Nenhuma ação de {carta} nesta vista")
           .replace("{carta}", nomes[filtro] ?? "")
           + (this.actor?.items?.size ? "" : ` — ${locHud("SHINOBI.Hud.SemItensComprados", "personagem sem itens comprados")}`) + ".";
-    vazio.hidden = !filtro || algum
-      || (filtro === "modos" && !!painel.querySelector(".hud-modos"));
+    // Modos sem modo visível também é vista vazia: a seção existir
+    // (subabas) não é conteúdo (teste ao vivo v3.77.364).
+    vazio.hidden = !filtro || algum;
   }
 
   /** Subaba ativa de Modos: só o grupo dela aparece. */
@@ -3868,6 +3869,38 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         && !(i.system?.efeitoRestritoId ?? "")) ?? []).map((i) => listarPoder(i, false)),
       ...(actor?.items.filter((i) => i.type === "hijutsu") ?? []).map((i) => listarPoder(i, true))
     ];
+    // Teste ao vivo v3.77.364: poder dono sem item de efeito
+    // materializado (Iryou na ficha, técnica ganha por nível)
+    // sumia da vista Poder — "nenhum poder comprado" com poder
+    // comprado. Técnica ganha/escolhida sem item entra como linha
+    // do próprio dono (botão leva data-efeito-id; item.usar valida
+    // conhecido/nível pelo mesmo estado de escolha).
+    const efeitosDonoSemItem = [];
+    for (const dono of actor?.items.filter((i) => i.type === "jutsu"
+      && (i.system?.poderId ?? "") && !(i.system?.efeitoId ?? "")) ?? []) {
+      const poderId = dono.system.poderId;
+      const itensEfeito = (actor?.items ?? []).filter((x) => x.type === "jutsu"
+        && (x.system?.poderId ?? "") === poderId && (x.system?.efeitoId ?? ""));
+      const estadoDono = estadoEscolhaPoderComum(poderId, {
+        nivel: dono.system?.nivelComprado ?? 1,
+        escolhidos: efeitosEscolhidosItem(dono),
+        efeitosItems: itensEfeito, escolhas: escolhasPoderItem(dono) });
+      const idsDono = estadoDono.modelo === "tecnicas-ganhas"
+        ? estadoDono.porNivel : estadoDono.escolhidos;
+      for (const efeitoId of idsDono) {
+        if (itensEfeito.some((x) => x.system.efeitoId === efeitoId)) continue;
+        const efeito = efeitoComumPorId(efeitoId);
+        if (!efeito) continue;
+        efeitosDonoSemItem.push(listarPoder({
+          id: dono.id, name: efeito.nome,
+          system: { ...dono.system, efeitoId: efeito.id,
+            acao: efeito.acao ?? "",
+            custoChakra: typeof efeito.custo === "number" ? efeito.custo : 0,
+            selos: efeito.selos !== false }
+        }, false));
+      }
+    }
+    context.jutsus.push(...efeitosDonoSemItem);
     // v2.45.0 — Técnicas do clã possuídas no HUD (ex.: par do
     // Mangekyou + Susanoo, LB p. 183): grupo do clã com só os poderes
     // visíveis/possuídos, roláveis pelo mesmo fluxo da aba Poderes.
@@ -5342,7 +5375,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       danoRecebido = await this.#perguntarDanoInyu();
       if (danoRecebido === null) return;
     }
-    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade, pagarComPs, danoRecebido, meteorosMirado, ninpouOpcao, nivelUsadoHud, abrirOpcoesUso: !!event?.shiftKey, semDialogoUso: !!event?.semDialogoUso });
+    await item.usar({ efeitoId: target.dataset.efeitoId || "", elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade, pagarComPs, danoRecebido, meteorosMirado, ninpouOpcao, nivelUsadoHud, abrirOpcoesUso: !!event?.shiftKey, semDialogoUso: !!event?.semDialogoUso });
   }
 
   /** v2.43.0 — Uso declarado de Aptidão de Combate base (documents.usarAptidaoCombate). */
