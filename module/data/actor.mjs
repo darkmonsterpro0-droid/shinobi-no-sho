@@ -1082,7 +1082,11 @@ export class ShinobiData extends BaseActorData {
         || (!(i.system?.efeitoRestritoId ?? "") && normNome(i.name) === "baika ninpou")));
     const nivelBaikaNinpou = inteiro(itemBaikaNinpou?.system?.nivel
       ?? itemBaikaNinpou?.system?.nivelComprado, 0, 10);
-    const agiBase = (modoChouAtivo && !baikaAtivo) ? 2 * nivelBaikaNinpou : at("agi");
+    // Aceleração-Vapor 2 (GAS p.104-105): +3 Agi p/ deslocamento.
+    const bonusAgiVapor = Math.max(0, inteiro(
+      this.parent?.flags?.["shinobi-no-sho"]?.aceleracaoVaporAtivo?.bonusAgi, 0, 9));
+    const agiBase = ((modoChouAtivo && !baikaAtivo) ? 2 * nivelBaikaNinpou : at("agi"))
+      + bonusAgiVapor;
     const condicaoAcelerado = statusesCondicao.has("sns-acelerado")
       || statusesCondicao.has("sns-superAcelerado") || senninka.acelerado;
     // LB p. 205: condição sozinha também dobra a Agi do deslocamento.

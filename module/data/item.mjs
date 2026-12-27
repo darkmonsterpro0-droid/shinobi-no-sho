@@ -517,7 +517,8 @@ export class TalentoData extends BaseItemData {
      */
     schema.escolha = new fields.SchemaField({
       tipo: new fields.StringField({ required: true, blank: true, initial: "" }),
-      valor: new fields.StringField({ required: true, blank: true, initial: "" })
+      valor: new fields.StringField({ required: true, blank: true, initial: "" }),
+      valor2: new fields.StringField({ required: true, blank: true, initial: "" })
     });
     /** Nível da aptidão: 1, 2 nas evolutivas e 3 nas de 3 níveis. */
     schema.nivel = new fields.NumberField({ required: true, integer: true, initial: 1, min: 1, max: 3 });

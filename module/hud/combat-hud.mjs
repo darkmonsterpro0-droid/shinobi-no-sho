@@ -133,7 +133,7 @@ import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, estadoComba
 import { ignoraCamuflagemSentido } from "../sensores.mjs";
 import { criarEscopoListeners, snsIdDeItem, escaparHtml, itemQuantidadeZeroOculto } from "../registro.mjs";
 import { itemGuardado } from "../lote-c-armazenamento.mjs";
-import { escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, CONDICOES, resolverEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitosEscolhidosItem, efeitoClaHijutsuVisivel, posseClaHijutsu, acessoEfeitoCla, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, alvosNoAlcanceCC, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, motivoModoManobra, iconeCondicao, duracaoCondicaoRestante, condicaoVigente, condicoesDerivadas, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, ehItemAtaqueDesarmado, tamanhoPorId, tamanhoIdPorNome, indiceTamanho, previaAcaoHud, previewUsoPoderComum, bonusElementoNatural, previewUsoEfeitoRestrito, armaTabelaDoItem, modoPorId, basicoPorId, idHijutsuItem, idAptidaoItem, APTIDOES_REPETIVEIS } from "../config.mjs";
+import { escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, CONDICOES, resolverEscolhaAptidao, valoresEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitosEscolhidosItem, efeitoClaHijutsuVisivel, posseClaHijutsu, acessoEfeitoCla, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, alvosNoAlcanceCC, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, motivoModoManobra, iconeCondicao, duracaoCondicaoRestante, condicaoVigente, condicoesDerivadas, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, ehItemAtaqueDesarmado, tamanhoPorId, tamanhoIdPorNome, indiceTamanho, previaAcaoHud, previewUsoPoderComum, bonusElementoNatural, previewUsoEfeitoRestrito, armaTabelaDoItem, modoPorId, basicoPorId, idHijutsuItem, idAptidaoItem, APTIDOES_REPETIVEIS } from "../config.mjs";
 import { CANHAO_RESTRITO, canhaoRestritoPorId, linhasPlanoEfeito, apresentacaoEfeito, planoDokujutsu, planoLote4H1H2, JUUINKA_BONUS, planoTecnicasEspecie, planoDispositivoKugutsu, tecnicasTesouroH2, planoArmaEspecialH1, planoArmaEspecialH2, BONUS_SENNINKA, planoShunjutsu } from "../automacao.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
@@ -238,6 +238,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       atacarArma: CombatHud.#onAtacarArma,
       equiparArmaHud: CombatHud.#onEquiparArmaHud,
       abrirItemHud: CombatHud.#onAbrirItemHud,
+      ocultarArma: CombatHud.#onOcultarArma,
       defenderEsquiva: CombatHud.#onDefenderEsquiva,
       abrirJinchuuriki: CombatHud.#onAbrirJinchuuriki,
       defenderBloqueio: CombatHud.#onDefenderBloqueio,
@@ -4051,6 +4052,17 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // de arma — a caixa aparece na parte "ataques" quando ele é a arma
     // corporal equipada.
     context.machadoGrande = armaTabelaDoItem(context.armaGolpear)?.id === "machadoGrande"; // v3.50.0: id manda, nome legado sem id
+    // Espada Longa/Kusarigama/Pá de Monge (GAS p. 61–66): tipo
+    // de dano à escolha alimenta Sangrando/crítico no preparo.
+    const tiposGolpear = String(
+      armaTabelaDoItem(context.armaGolpear)?.tipoDano ?? "")
+      .split("/").map((t) => t.trim()).filter(Boolean);
+    context.tiposDanoGolpear = tiposGolpear.length > 1
+      ? tiposGolpear.map((t) => ({ id: t, nome: t })) : [];
+    // Ocultar Lâmina Oculta/Disparador Oculto +2 (GAS p. 62–64).
+    context.ocultarArmaId = [...(actor?.items ?? [])].find((i) =>
+      ["laminaOculta", "disparadorOculto"].includes(
+        armaTabelaDoItem(i)?.id ?? i.system?.armaId ?? ""))?.id ?? null;
     // v2.20.0 — Forma desarmada em uso (sem arma equipada): básica
     // (Punho de Ferro), Juuken, Potência da Besta ou Nekozume — cada
     // uma com o dano calculado (ver ataqueDesarmado()). O seletor
@@ -4782,7 +4794,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
    * camuflagemDoAlvo (config.mjs) + localizado/distancia/nivel.
    */
   _detectarCamuflagem() {
-    const vazio = { tipo: "nenhuma", falhaMax: 0, precisaLocalizar: false, localizado: false, ignora: false, rerolarErro: false, motivo: "", distanciaM: null, nivelNevoa: 0, alvoNome: "" };
+    const vazio = { tipo: "nenhuma", falhaMax: 0, precisaLocalizar: false, localizado: false, ignora: false, rerolarErro: false, motivo: "", distanciaM: null, nivelNevoa: 0 };
     try {
       const canvas = globalThis.canvas;
       const alvoToken = this._tokenAlvoMarcado();
@@ -4829,7 +4841,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       };
       const res = camuflagemDoAlvo(distanciaM, nivelNevoa, flags);
       const localizado = this.alvosLocalizados.has(alvoToken.id);
-      return { ...res, localizado, distanciaM: distanciaArred, nivelNevoa, alvoNome: alvoToken.name ?? alvoToken.document?.name ?? "" };
+      return { ...res, localizado, distanciaM: distanciaArred, nivelNevoa };
     } catch {
       return vazio;
     }
@@ -4899,7 +4911,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (temApt("combateDefensivo")) push("combateDefensivo");
     if (temApt("shunjutsu")) push("shunjutsu"); // v2.97.0 modo Shinobi
     if (tem("relampagoNegro", "Relâmpago Negro") || temApt("relampagoNegro")) push("relampagoNegro");
-    for (const m of MODOS_MANOBRA_DETALHES) if (temApt(m.id)) push(m.id);
+    const manobrasMestre = new Set(valoresEscolhaAptidao(actor.items, "mestreDeManobras"));
+    for (const m of MODOS_MANOBRA_DETALHES)
+      if (temApt(m.id) && !(manobrasMestre.has(m.id) && !tem(m.id)
+        && !actor.armaEquipada?.())) push(m.id); // concedida só armado (H2 p.23-24)
     // v2.22.0 — Modos de tamanho: só para quem tem o poder/aptidão.
     // Baika: o seletor de tamanho mostra os tamanhos que o nível
     // permite (Nv 4 Grande, Nv 5 Enorme, Nv 6 Imenso — LB p. 151–152).
@@ -5002,6 +5017,12 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     item?.sheet?.render({ force: true });
   }
 
+  static async #onOcultarArma(event, target) {
+    const actor = this.actor;
+    const item = actor?.items.get(target.dataset.armaId ?? "");
+    if (actor && item) await actor.rollOcultarArma?.(armaTabelaDoItem(item)?.id ?? item.system?.armaId ?? "");
+  }
+
   static async #onAtacarCC(event, target, opts = {}) {
     const forcarDesarmado = opts?.forcarDesarmado !== false;
     const actor = this.actor;
@@ -5058,6 +5079,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // +1 dano de arma. A distância do alvo mirado vai para o rollAtaque
     // (Lança arremessada usa CC — LB p. 132 — com a penalidade de alcance).
     const acaoCompleta = !!this.element?.querySelector("[data-machado-acao-completa]")?.checked;
+    const tipoDanoEscolhido = this.element?.querySelector("[data-tipo-dano]")?.value || null;
     // v2.29.0 — Com alvo marcado com T, o ataque passa pelo fluxo
     // ataque-vs-defesa (o prompt de defesa vai para o chat antes de
     // rolar, LB p. 256); sem alvo, o fluxo atual continua igual.
@@ -5090,15 +5112,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         return;
       }
       if (defensores.length >= 1) {
-        await actor.iniciarFluxoAreaMultiAlvo("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", categoriaAlvo, tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, converterLetalidade, formaDesarmadaId, nota: `${nota} Giratório: um teste contra todas as criaturas no alcance (${alcanceGir} m${medidos ? ", medido dos tokens" : ", marcados com T"}), defesa por alvo (LB p. 68).`.trim(), camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, acaoCompleta, area: false, defensores, flanqueando });
+        await actor.iniciarFluxoAreaMultiAlvo("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", categoriaAlvo, tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, converterLetalidade, formaDesarmadaId, nota: `${nota} Giratório: um teste contra todas as criaturas no alcance (${alcanceGir} m${medidos ? ", medido dos tokens" : ", marcados com T"}), defesa por alvo (LB p. 68).`.trim(), camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, acaoCompleta, tipoDanoEscolhido, area: false, defensores, flanqueando });
         return;
       }
     }
     if (alvoCC) {
-      await actor.iniciarFluxoAtaqueDefesa("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", categoriaAlvo, tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, converterLetalidade, formaDesarmadaId, nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, acaoCompleta, defensor: alvoCC, flanqueando });
+      await actor.iniciarFluxoAtaqueDefesa("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", categoriaAlvo, tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, converterLetalidade, formaDesarmadaId, nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, acaoCompleta, tipoDanoEscolhido, defensor: alvoCC, flanqueando });
       return;
     }
-    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", categoriaAlvo, tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, converterLetalidade, formaDesarmadaId, nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, acaoCompleta });
+    await actor.rollAtaque("cc", { difAlvo, danoBase: forma ? forma.danoBase : actor.danoBaseCorporal(danoArma), label, categoria: arma ? (arma.system?.categoria ?? "") : "desarmado", categoriaAlvo, tipoDano: forma?.tipoDano ?? "", letal: forma ? forma.letal : true, converterLetalidade, formaDesarmadaId, nota, camuflagem: cam.camuflagem, armaNome: arma ? arma.name : "", armaId: arma ? (armaTabelaDoItem(arma)?.id ?? "") : "", distancia: cam.distanciaM, acaoCompleta, tipoDanoEscolhido });
   }
 
   /**
@@ -5486,7 +5508,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     if (actor.opcaoAtiva?.("descansoFracionado")) {
       const r = await foundry.applications.api.DialogV2.input({
         window: { title: game.i18n.localize("SHINOBI.Descansar") },
-        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Horas de descanso <input type="number" inputmode="numeric" name="horas" value="8" min="1" max="8" step="1" autofocus /></label></p><p>8 h = descanso completo; menos recupera 1/8 por hora completa (LB p. 259).</p></div>`,
+        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Horas de descanso <input type="number" inputmode="numeric" name="horas" value="8" min="1" max="8" step="1" autofocus /></label></p><p>8 h = descanso completo; menos recupera 1/8 por hora completa.</p></div>`,
         modal: true, rejectClose: false,
         ok: { label: game.i18n.localize("SHINOBI.Usar") }
       }).catch(() => null);
@@ -5558,6 +5580,16 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       }).catch(() => null);
       if (!r) return;
       opts.tamanhoAlvo = r.tamanho;
+    }
+    if ((target.dataset.subId ?? "") === "danoBoneco") {
+      const r = await foundry.applications.api.DialogV2.input({
+        window: { title: target.title || "Dano ao boneco" },
+        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Dano causado ao boneco <input type="number" inputmode="numeric" name="quantidade" value="1" min="1" max="9999" step="1" autofocus /></label></p><p>Vai integral à vítima, ignorando Dureza de Corpo.</p></div>`,
+        modal: true, rejectClose: false,
+        ok: { label: game.i18n.localize("SHINOBI.Usar") }
+      }).catch(() => null);
+      if (!r) return;
+      opts.quantidadeDano = CombatHud.inteiroRecursoHud(r.quantidade);
     }
     if ((target.dataset.subId ?? "") === "repelirDefensivo") {
       const r = await foundry.applications.api.DialogV2.input({

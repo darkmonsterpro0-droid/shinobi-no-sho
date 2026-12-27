@@ -766,10 +766,13 @@ export function contextoFichaItem(item, { actor = null, editavel = true, modo = 
       const generica = escolhaAptidaoGenerica(item);
       ficha.escolha = {
         aptidaoId: escolha.aptidaoId, tipo: escolha.tipo, rotulo: escolha.rotulo,
-        valor: escolha.valor, nome: escolha.nome, pendente: escolha.pendente,
+        valor: escolha.valor, valor2: escolha.valor2 ?? "", quantidade: escolha.quantidade ?? 1,
+        nome: escolha.nome, pendente: escolha.pendente,
         textoLegado: escolha.textoLegado,
         opcoes: opcoes([{ valor: "", rotulo: "— escolher —" },
           ...escolha.opcoes.map((o) => ({ valor: o.valor, rotulo: o.nome }))], escolha.valor),
+        opcoes2: opcoes([{ valor: "", rotulo: "— escolher —" },
+          ...escolha.opcoes.map((o) => ({ valor: o.valor, rotulo: o.nome }))], escolha.valor2 ?? ""),
         estado: escolha.aptidaoId === "sensor"
           ? (escolha.pendente
             ? "Sem variante escolhida vale o Sensor normal (legado); Sensor Limitado (solo/olfato) é opção na compra (LB p. 83)."
@@ -1757,12 +1760,12 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       dispositivo: ["danoArma", "quantidade", "preco", "bonus"],
       generico: ["tipo", "categoria", "quantidade", "preco",
         "compartimentos", "bonus", "pesoKg", "improvisada"],
-      aptidao: catalogo ? ["escolha.tipo", "escolha.valor"]
+      aptidao: catalogo ? ["escolha.tipo", "escolha.valor", "escolha.valor2"]
         : ["categoriaLegada", "preRequisitos", "nivel",
-           "escolha.tipo", "escolha.valor"],
-      "aptidao-restrita": catalogo ? ["escolha.tipo", "escolha.valor"]
+           "escolha.tipo", "escolha.valor", "escolha.valor2"],
+      "aptidao-restrita": catalogo ? ["escolha.tipo", "escolha.valor", "escolha.valor2"]
         : ["categoriaLegada", "preRequisitos", "nivel",
-           "escolha.tipo", "escolha.valor"],
+           "escolha.tipo", "escolha.valor", "escolha.valor2"],
       poder: catalogo ? [] : ["alcance", "naturezaId"],
       efeito: catalogo ? ["nivelComprado", "naturezaId"] : tecnicaLivre,
       "jutsu-basico": catalogo ? [] : tecnicaLivre,
@@ -1869,16 +1872,21 @@ export class ShinobiItemSheet extends HandlebarsApplicationMixin(ItemSheetV2) {
       delete dados["system.nivelComprado"];
     // Escolha estruturada: valor tem de ser opção da aptidão e o
     // tipo vem do catálogo (hidden stale/forjado não manda).
-    if ("system.escolha.valor" in dados || "system.escolha.tipo" in dados) {
+    if ("system.escolha.valor" in dados || "system.escolha.valor2" in dados
+      || "system.escolha.tipo" in dados) {
       const escolha = resolverEscolhaAptidao(this.item);
+      const valida = (v) => v === "" || escolha?.opcoes.some((o) => o.valor === v);
       const valor = dados["system.escolha.valor"];
-      if (!escolha || (valor !== "" && !escolha.opcoes
-          .some((o) => o.valor === valor))) {
+      const valor2 = dados["system.escolha.valor2"];
+      if (!escolha || !valida(valor ?? "") || !valida(valor2 ?? "")
+        || (valor && valor === valor2)
+        || ((escolha.quantidade ?? 1) === 1 && valor2)) {
         delete dados["system.escolha.valor"];
+        delete dados["system.escolha.valor2"];
         delete dados["system.escolha.tipo"];
       } else {
         dados["system.escolha.tipo"] = escolha.tipo;
-        if (!("system.escolha.valor" in dados))
+        if (!("system.escolha.valor" in dados) && !("system.escolha.valor2" in dados))
           delete dados["system.escolha.tipo"];
       }
     }

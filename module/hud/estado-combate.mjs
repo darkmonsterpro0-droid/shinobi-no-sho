@@ -42,6 +42,16 @@ export function estadoCombatePadrao() {
   };
 }
 
+// Estabilidade 2026-12-27 (P1-1) — fonte única das etapas do
+// início de turno: executor (documents.mjs) e normalizador leem
+// daqui; etapa nova fora da lista era descartada na gravação e o
+// retry reaplicava o tick (regressão aconteceu 2×).
+export const ETAPAS_INICIO_TURNO = Object.freeze([
+  "Sangrando", "Morrendo", "Sufocamento", "Veneno",
+  "Bônus Senjutsu", "Modo Eremita", "Hachimon", "Expirações LB",
+  "Posturas", "Descanso Tendo", "Jinchuuriki", "Senninka",
+  "Ninpou Novo", "Restritos Tick", "GAS Faltantes", "Magen"]);
+
 // Onda 89 — subetapas conhecidas do início de turno (documents.mjs)
 // com valores pequenos: flag forjada com chave/string gigante virava
 // bloat persistido a cada gravação do estado (aberto da onda 86).
@@ -50,7 +60,13 @@ const SUB_ETAPAS = new Set(["veneno-resistencia", "veneno-dano", "jinchuuriki-da
   "ninpou-novo-dano", "magen-transicao", "sangrando-dano", "morrendo-dano",
   "sufocamento-teste", "sufocamento-dano", "eremita-intencao",
   "eremita-ativado", "hachimon-plano", "hachimon-decremento",
-  "hachimon-gasto", "hachimon-fechar", "hachimon-fechado-em"]);
+  "hachimon-gasto", "hachimon-fechar", "hachimon-fechado-em",
+  // P1-1: ticks GAS com subetapa própria (retry não recobra).
+  "gas-bolha-dano", "gas-desastre-ataque", "gas-kong-alongar"]);
+// P1-1: subetapa dinâmica do tick restrito, uma por AE
+// (tick-restrito-<id do efeito>); só booleana e com teto de
+// quantidade — chave forjada não vira bloat persistido.
+const SUB_TICK_RESTRITO = /^tick-restrito-[A-Za-z0-9_-]{1,64}$/;
 // Onda 155 — faixa sã por campo de subetapa: plano/teste forjado na
 // flag tickava 99999 de dano / Hachimon eterno (idem sufocamento
 // onda 107). Dano do portão ≤10 (Nv7 poder 10), duração ≤5 turnos.
@@ -66,13 +82,15 @@ const FAIXAS_SUB = {
 // plano, ou pulava o tick — cai e a etapa refaz do estado real.
 const SUB_BOOLEANAS = new Set(["zui-espera-decremento",
   "tendo-decremento", "jinchuuriki-fechar", "eremita-intencao",
-  "hachimon-decremento", "hachimon-fechar", "hachimon-fechado-em"]);
+  "hachimon-decremento", "hachimon-fechar", "hachimon-fechado-em",
+  "gas-desastre-ataque", "gas-kong-alongar"]);
 const SUB_CAMPOS_NUMERICOS = {
   "sangrando-dano": ["valor"], "morrendo-dano": ["valor"],
   "jinchuuriki-dano": ["valor"], "ninpou-novo-dano": ["valor"],
   "veneno-dano": ["valor"],
   "magen-transicao": ["valor"],
   "sufocamento-dano": ["valor"], "hachimon-gasto": ["valor"],
+  "gas-bolha-dano": ["valor"],
   "sufocamento-teste": ["dano"],
   // Só `restantes` decide fechar × cobrar; plano parcial antigo
   // (fixture onda 89) sem dano/nivel não fecha indevido.
@@ -81,7 +99,14 @@ const SUB_CAMPOS_NUMERICOS = {
 function normalizarSubEtapas(sub) {
   if (!sub || typeof sub !== "object" || Array.isArray(sub)) return {};
   const limpo = {};
+  let ticksRestritos = 0;
   for (const [chave, valor] of Object.entries(sub)) {
+    if (SUB_TICK_RESTRITO.test(chave)) {
+      if (valor === true && ticksRestritos < 32) {
+        limpo[chave] = true; ticksRestritos++;
+      }
+      continue;
+    }
     if (!SUB_ETAPAS.has(chave)) continue;
     if (SUB_BOOLEANAS.has(chave)) {
       if (valor === true) limpo[chave] = true;
@@ -174,10 +199,7 @@ function normalizarEstadoCombateInterno(bruto) {
     // Onda 155: só etapas conhecidas (feitas forjada pulava o tick).
     feitas: Array.isArray(etapas.feitas)
       ? [...new Set(etapas.feitas.filter((v) =>
-          ["Sangrando", "Morrendo", "Sufocamento", "Veneno",
-            "Bônus Senjutsu", "Modo Eremita", "Hachimon", "Expirações LB",
-            "Posturas", "Descanso Tendo", "Jinchuuriki", "Senninka",
-            "Ninpou Novo", "Magen"].includes(v)))] : [],
+          ETAPAS_INICIO_TURNO.includes(v)))] : [],
     concentracao: etapas.concentracao === true,
     sub: normalizarSubEtapas(etapas.sub)
   } : null;

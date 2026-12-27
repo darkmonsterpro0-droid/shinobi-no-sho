@@ -75,9 +75,13 @@ export function planoBuffLB(efeitoId, { nivelUsado = 1, espirito = 0,
       durezaImaginaria: durezaComum },
       `Névoa sustentada: camuflagem ${n >= 5 ? "parcial até 1 m, total além" : "parcial além de 1 m"}; dureza imaginária ${durezaComum} (área/vento reduz; zero dissipa — cena) (LB p.111).`,
       "LB p. 111");
+    case "nuvem": return P({ duracaoTipo: n >= 7 ? "sustentada" : "concentracao",
+      durezaImaginaria: durezaComum + (n >= 10 ? 3 : 0) },
+      `Nuvem: dureza imaginária ${durezaComum + (n >= 10 ? 3 : 0)} (área explosão/vento reduz; zero dissipa; não protege dano de criatura) (LB p.97).`,
+      "LB p. 97");
     case "imergir": return P({ duracaoTipo: "continua",
-      peritoFurtividade: true, visaoMaxM: 10 },
-      "Imergir contínua: Perito em Furtividade, visão até 10 m; sair = movimento; Nv 4 move metade do deslocamento (LB p.103).",
+      peritoFurtividade: true, visaoMaxM: n >= 4 ? null : 10 },
+      `Imergir contínua: Perito em Furtividade${n >= 4 ? ", sentidos não atrapalhados e move metade do deslocamento (Nv4)" : ", visão até 10 m"}; sair = movimento (LB p.103).`,
       "LB p. 103");
     default: return null;
   }
@@ -89,7 +93,10 @@ export function resumoBuffsLB(efeitos = []) {
     margemCriticoDelta: 0, durezaCorpo: 0, bloqueioProjetil: false,
     combustaoDanoDelta: 0, peritoFurtividade: false, visaoMaxM: null,
     camuflagemAte1m: null, camuflagemAlem1m: null, bonusDeslocamento: 0,
-    vooPrecisao: null, energizarAtivo: false, inflamavelContinuo: null, inflamavelMeta: null, esquivaDelta: 0 };
+    durezaImaginaria: 0, vinculoDano: null, vinculoBoneco: null,
+    vooPrecisao: null, energizarAtivo: false, inflamavelContinuo: null, inflamavelMeta: null, esquivaDelta: 0,
+    // Varredura final: consumidor Lutar às Cegas já lia .nevoa.
+    nevoa: false };
   for (const e of efeitos ?? []) {
     const b = e?.flags?.["shinobi-no-sho"]?.buffLB;
     if (!b || b.ativa !== true || e.disabled === true) continue;
@@ -105,6 +112,7 @@ export function resumoBuffsLB(efeitos = []) {
     if (b.vooPrecisao != null)
       r.vooPrecisao = Math.max(r.vooPrecisao ?? 0, b.vooPrecisao);
     r.energizarAtivo ||= b.efeitoId === "energizar";
+    r.nevoa ||= b.efeitoId === "nevoa";
     if (b.modoInflamavel === "continuo") r.inflamavelContinuo = b;
     if (b.modoInflamavel === "meta") r.inflamavelMeta = b;
     r.danoEsp ||= b.danoEsp === true;
@@ -119,12 +127,33 @@ export function resumoBuffsLB(efeitos = []) {
     if (b.visaoMaxM != null)
       r.visaoMaxM = r.visaoMaxM == null ? b.visaoMaxM
         : Math.min(r.visaoMaxM, b.visaoMaxM);
+    if (typeof b.durezaImaginaria === "number")
+      r.durezaImaginaria = Math.max(r.durezaImaginaria, b.durezaImaginaria);
+    // Jashin: Corpo espelha dano ao usuário; Boneco é estado
+    // próprio (dano ao boneco, nunca ao usuário) — H2 p.46-47.
+    if (b.vinculoDano === true && b.vinculoTipo === "boneco")
+      r.vinculoBoneco = b;
+    else if (b.vinculoDano === true) r.vinculoDano = b;
     if (b.camuflagemAte1m) r.camuflagemAte1m = b.camuflagemAte1m;
     if (b.camuflagemAlem1m === "total"
       || (b.camuflagemAlem1m && !r.camuflagemAlem1m))
       r.camuflagemAlem1m = b.camuflagemAlem1m;
   }
   return r;
+}
+
+/**
+ * Dureza imaginária Névoa/Nuvem (LB p.97,111,274): ataque em
+ * área explosão/vento sobre/dentro dela reduz a dureza pelas
+ * regras de objeto — dano >= dureza dissipa; danificada sem
+ * dissipar perde 2 (zero também dissipa). Não protege dano.
+ */
+export function transicaoDurezaImaginaria(dureza, dano) {
+  const d = Math.max(0, Math.trunc(num(dureza) ?? 0));
+  const v = Math.max(0, Math.trunc(num(dano) ?? 0));
+  if (d <= 0 || v >= d) return { nova: 0, dissipa: true };
+  const nova = d - 2;
+  return { nova: Math.max(0, nova), dissipa: nova <= 0 };
 }
 
 /** Concentração/sustentada/contínua (LB p.88): quebra e incapaz. */

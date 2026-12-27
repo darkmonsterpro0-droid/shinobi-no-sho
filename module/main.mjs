@@ -1511,7 +1511,7 @@ Hooks.once("ready", () => {
   }
   // v2.60.0 — condição mudou (HUD, Token HUD, ficha, outro cliente):
   // HUD e ficha do mesmo ator sincronizam sem fechar/reabrir.
-  const sincronizarCondicoes = (efeito) => {
+  const sincronizarCondicoes = (efeito, tipoHook = "") => {
     let ator = null;
     try { ator = efeito?.parent ?? null; } catch { return; } // Onda 184
     if (!lerSeguro(ator, "id")) return; // Onda 198: id que lança não vaza
@@ -1531,10 +1531,34 @@ Hooks.once("ready", () => {
     tentarHook("condição ficha", () => {
       if (ator.sheet?.rendered) agendarFichaAtor(ator);
     });
+    // P1-6: condição pelo Token HUD não passa por
+    // aplicarCondicao — Inconsciente libera o vínculo
+    // sustentado/concentrado (Congelamento carimba só pelo
+    // executor: impedido genérico não é Congelamento).
+    // Um cliente só grava (mestre ou dono); valor igual = no-op.
+    tentarHook("condição token hud", () => {
+      // Apagar o AE não é ficar inconsciente.
+      if (tipoHook === "delete" || efeito?.disabled === true) return;
+      if (!(game.user?.isGM || ator.isOwner)) return;
+      const statuses = efeito?.statuses instanceof Set
+        ? [...efeito.statuses]
+        : Array.isArray(efeito?.statuses) ? efeito.statuses : [];
+      const tem = (id) => statuses.includes(`sns-${id}`)
+        || statuses.includes(id);
+      if (tem("inconsciente")
+        && ator._flagAptidao?.("concentracaoPoder")?.ativa) {
+        void (async () => {
+          await ator._liberarVinculoConcentracao?.(
+            ator._flagAptidao("concentracaoPoder")).catch(() => 0);
+          await ator._setFlagAptidao?.("concentracaoPoder", null)
+            .catch(() => null);
+        })();
+      }
+    });
   };
-  Hooks.on("createActiveEffect", sincronizarCondicoes);
-  Hooks.on("updateActiveEffect", sincronizarCondicoes);
-  Hooks.on("deleteActiveEffect", sincronizarCondicoes);
+  Hooks.on("createActiveEffect", (e) => sincronizarCondicoes(e, "create"));
+  Hooks.on("updateActiveEffect", (e) => sincronizarCondicoes(e, "update"));
+  Hooks.on("deleteActiveEffect", (e) => sincronizarCondicoes(e, "delete"));
 
   // HUD de combate: re-renderiza só a parte afetada quando o Actor muda.
   // v2.40.1 — A ficha aberta também re-renderiza header/tabs/aba

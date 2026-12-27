@@ -1834,7 +1834,7 @@ export const APTIDOES_COMPLETAS = congelar([
   "nivelMax": 1,
   "custoChakra": 3,
   "custoChakraTexto": "3",
-  "duracao": "Contínua/sustentada (texto traz ambas; ver nota)",
+  "duracao": "Sustentada (manter = ação parcial/turno; desativa livre ou incapaz)",
   "alcance": "Pessoal / 10m",
   "alvo": "Um alvo que sinta atração pelo gênero escolhido",
   "limite": null,
@@ -1846,8 +1846,8 @@ export const APTIDOES_COMPLETAS = congelar([
     }
   ],
   "contextoMesa": true,
-  "nota": "Cabeçalho lista Duração Contínua (ver texto) e Sustentada; comportamento descrito é de sustentação com usuário desprevenido. Interpretação/atração é da mesa.",
-  "todo": "Confirmar com a mesa se prevalece contínua ou sustentada — o cabeçalho do GAS p. 43 traz as duas."
+  "nota": "Cabeçalho lista Duração Contínua e Sustentada; decisão Ricardo 2026-12-27: prevalece sustentada. Usuário desprevenido enquanto sustenta. Interpretação/atração é da mesa.",
+  "todo": ""
 },
 {
   "id": "haremuNoJutsu",
@@ -1877,7 +1877,7 @@ export const APTIDOES_COMPLETAS = congelar([
   "nivelMax": 1,
   "custoChakra": null,
   "custoChakraTexto": "3 + custo dos clones (mínimo 4 clones)",
-  "duracao": "Contínua/sustentada (texto traz ambas; ver nota)",
+  "duracao": "Sustentada (manter = ação parcial/turno; desativa livre ou incapaz)",
   "alcance": "Pessoal / 10m",
   "alvo": "Um ou mais alvos (Dif −(1+nº de alvos))",
   "limite": "Mínimo 4 clones/indivíduos para iniciar; ativa com ao menos 2 executando",
@@ -1889,8 +1889,8 @@ export const APTIDOES_COMPLETAS = congelar([
     }
   ],
   "contextoMesa": true,
-  "nota": "Cabeçalho lista Duração Contínua (ver texto) e Sustentada, como no Oiroke. Tokens dos clones e interpretação são da mesa.",
-  "todo": "Confirmar com a mesa se prevalece contínua ou sustentada — o cabeçalho do GAS p. 43 traz as duas."
+  "nota": "Cabeçalho lista Duração Contínua e Sustentada, como no Oiroke; decisão Ricardo 2026-12-27: prevalece sustentada, sustentação sempre do usuário que iniciou. Tokens dos clones e interpretação são da mesa.",
+  "todo": ""
 },
 {
   "id": "raigouSenjusatsu",

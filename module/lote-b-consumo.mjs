@@ -34,7 +34,9 @@ export function planoPassivaArmaEspecialAtaque(armaId, ctx = {}) {
     danoArmaTotal: null, ignoraDureza: 0,
     danoBaseIgualDurezaIgnorada: false, ajusteGrau: 0,
     sangramentoCritico: 0, penalidadeManobra: null,
-    chakraAbsorvidoContato: 0, notas: [], fonte: "" };
+    chakraAbsorvidoContato: 0, destroiArmaBloqueio: false,
+    creditaChakraContato: false, regeneraAbsorcao: 0,
+    notas: [], fonte: "" };
   const jin = c.alvoJinchuuriki === true;
   switch (armaId) {
     case "kabutowari": // H1 p. 85–86: machado+martelo c/ Ambidestria
@@ -46,6 +48,7 @@ export function planoPassivaArmaEspecialAtaque(armaId, ctx = {}) {
       if (!jin) {
         p.ignoraDureza = IGNORA_TODA_DUREZA;
         p.danoBaseIgualDurezaIgnorada = true;
+        p.destroiArmaBloqueio = c.bloqueioArmaComum === true;
       }
       p.notas.push(jin
         ? "Kabutowari: dureza de corpo Jinchuuriki não é ignorada (H1 p. 85–86)."
@@ -53,6 +56,9 @@ export function planoPassivaArmaEspecialAtaque(armaId, ctx = {}) {
       break;
     case "kubikiribocho": // H1 p. 87–88
       p.fonte = "H1 p. 87–88";
+      if (num(c.grauDano) >= 3 || c.capangaAbatido === true)
+        p.regeneraAbsorcao = Math.min(10,
+          Math.max(0, 50 - num(c.absorcaoAtual, 50)));
       if (c.quebrada === true)
         p.notas.push("Kubikiribōchō quebrada: dano de arma +3 e sem Decapitar até absorção cheia (50) (H1 p. 87–88).");
       else if (c.tecnicaPoderosa === true)
@@ -64,7 +70,8 @@ export function planoPassivaArmaEspecialAtaque(armaId, ctx = {}) {
       break;
     case "kusanagi": // H1 p. 88–89
       p.fonte = "H1 p. 88–89";
-      if (!jin) p.ignoraDureza = IGNORA_TODA_DUREZA;
+      if (!jin) { p.ignoraDureza = IGNORA_TODA_DUREZA;
+        p.destroiArmaBloqueio = c.bloqueioArmaComum === true; }
       p.notas.push(jin
         ? "Kusanagi: dureza Jinchuuriki não é ignorada (H1 p. 88–89)."
         : "Kusanagi Corte Perfeito: ignora toda dureza, dobro na absorção de objetos/armaduras; arma comum em bloqueio destruída, Sucesso Automático (H1 p. 88–89).");
@@ -78,7 +85,8 @@ export function planoPassivaArmaEspecialAtaque(armaId, ctx = {}) {
       break;
     case "kiba": // H1 p. 86–87
       p.fonte = "H1 p. 86–87";
-      if (c.elemento === "raiton" && c.ambidestria === true) {
+      if ((c.elemento === "raiton" || c.energizadaRaiton === true)
+        && c.ambidestria === true) {
         p.danoBaseDelta = 1;
         p.notas.push("Kiba Raio Natural: +1 de dano no efeito Raiton pelas espadas (inclusive Energizar) (H1 p. 86–87).");
       } else p.notas.push("Kiba: só juntas têm efeitos; +1 de dano só em efeito Raiton pelas espadas (H1 p. 86–87).");
@@ -91,10 +99,13 @@ export function planoPassivaArmaEspecialAtaque(armaId, ctx = {}) {
       } else if (c.empunhadura === "dupla")
         p.notas.push("Hiramekarei Empunhadura Dupla: par de armas; somar danos exige Ambidestria (H1 p. 84–85).");
       else p.notas.push("Hiramekarei: empunhadura não informada — pesada soma dano de arma +6, dupla é par (H1 p. 84–85).");
+      if (num(c.usosGiganteHoje) >= 3 || num(c.usosExtensaHoje) >= 3)
+        p.notas.push("Hiramekarei: Arma Gigante/Extensa até 3x/dia cada; esgotadas, Espadas Gêmeas também param até recarregar 1 dia (H1 p. 84–85).");
       break;
     case "samehada": // H1 p. 90–92
       p.fonte = "H1 p. 90–92";
       p.chakraAbsorvidoContato = metadeCima(c.espirito);
+      p.creditaChakraContato = c.contato === true;
       p.notas.push(`Samehada Raspar: contato com fonte externa absorve ${p.chakraAbsorvidoContato} de chakra (metade do Espírito, p/ cima) e armazena até metade do chakra total por 24 h; contato é da cena (H1 p. 90–92).`);
       break;
     case "gunbai": // H1 p. 83–84: defesa, não ataque
@@ -235,25 +246,46 @@ export function planoAtaqueDispositivoKugutsu(dispositivoId, ctx = {}) {
  */
 export function creditosSeletoresPassivas(totais = {}, ctx = {}) {
   const t = obj(totais), c = obj(ctx);
-  const saida = { chakra: 0, vitalidade: 0, argila: 0,
-    assistidos: [], notas: [] };
+  const saida = { chakra: 0, vitalidade: 0, vitalidadeAliado: 0,
+    pontosAgua: 0, argila: 0, assistidos: [], notas: [] };
+  if (num(t.chakra, 999) > 0 && ((["ingestaoDeChakra",
+      "extracaoEnergetica"].includes(c.efeitoId)
+      && c.vitimaIndefesa === true)
+    || (c.efeitoId === "terraInsaciavel" && c.barreiraDoton === true))) {
+    saida.chakra = num(t.chakra, 999);
+    saida.notas.push(`Dreno creditado: +${saida.chakra} de chakra neste turno (teto 1/2 do chakra total por 24h é do saldo; H2 p.29-32, 114-115).`);
+  }
+  if (num(t.vitalidadeAliado, 999) > 0
+    && c.efeitoId === "kujakuMyohoCura") {
+    saida.vitalidadeAliado = num(t.vitalidadeAliado, 999);
+    saida.notas.push(`Cura Kujaku: aliado tratado recupera ${saida.vitalidadeAliado} de Vitalidade por rodada completa e sangramento curado (H2 p.16-17).`);
+  }
+  if (num(t.vitalidade, 999) > 0
+    && c.efeitoId === "regeneracaoGemea" && c.hibernacao === true) {
+    saida.vitalidade = num(t.vitalidade, 999);
+    saida.notas.push(`Regeneração Gêmea: +${saida.vitalidade} de Vitalidade após 2h de hibernação (H2 p.130-131).`);
+  }
+  if (num(t.pontosAgua, 999) > 0 && c.dominioAguaArea === true) {
+    saida.pontosAgua = num(t.pontosAgua, 999);
+    saida.notas.push(`Reserva de Água: +${saida.pontosAgua} pontos de água (dobro do Domínio da Água) (H1 p.9).`);
+  }
   if (c.efeitoId === "bocaDeMoldagem" && num(t.bombasArgila, 999) > 0) {
     saida.argila = num(t.bombasArgila, 999);
     saida.notas.push(`Boca de Moldagem: +${saida.argila} Bombas de Argila criadas (ação completa, matéria-prima da cena) (H2 p. 79–80).`);
   } else if (num(t.bombasArgila, 999) > 0)
     saida.assistidos.push({ seletor: "bombasArgila",
       motivo: "criar bombas é a ação completa da Boca de Moldagem, não este uso (H2 p. 79–80)" });
-  if (num(t.chakra, 999) > 0)
+  if (num(t.chakra, 999) > 0 && !saida.chakra)
     saida.assistidos.push({ seletor: "chakra", valor: num(t.chakra, 999),
       motivo: "dreno/ingestão por turno e alvo — cena/mesa credita por turno (H2 p. 29–32)" });
-  if (num(t.vitalidade, 999) > 0)
+  if (num(t.vitalidade, 999) > 0 && !saida.vitalidade)
     saida.assistidos.push({ seletor: "vitalidade", valor: num(t.vitalidade, 999),
       motivo: "recuperação por hibernação/descanso — mesa aplica no fim do período" });
-  if (num(t.vitalidadeAliado, 999) > 0)
+  if (num(t.vitalidadeAliado, 999) > 0 && !saida.vitalidadeAliado)
     saida.assistidos.push({ seletor: "vitalidadeAliado",
       valor: num(t.vitalidadeAliado, 999),
       motivo: "cura do aliado por rodada completa de tratamento — alvo/rodada da cena (H2 p. 16–17)" });
-  if (num(t.pontosAgua, 999) > 0)
+  if (num(t.pontosAgua, 999) > 0 && !saida.pontosAgua)
     saida.assistidos.push({ seletor: "pontosAgua", valor: num(t.pontosAgua, 999),
       motivo: "Pontos de água do dobro só em área de Domínio da Água — cena (H1 p. 9)" });
   return saida;

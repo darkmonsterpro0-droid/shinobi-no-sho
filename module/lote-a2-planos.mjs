@@ -20,12 +20,36 @@ export function alcanceComumPoder(espirito) {
 /** Alcance resultante das meta/Domínios de alcance:
  * Potencializar dobra o alcance comum (LB p. 74); Domínio Simples
  * 15 m + 3 m/Espírito (GAS p. 35); Domínio Mecânico alcance comum
- * + 5 m + 1 m/nível de Mecanismos (GAS p. 35–36). */
+ * + 5 m + 1 m/nível de Mecanismos (GAS p. 35–36).
+ * Empilha (decisão Ricardo 2026-12-27): com `tipos`, os bônus de
+ * Domínio somam sobre o alcance comum e Potencializar dobra o
+ * resultado empilhado. `tipo` único segue como antes. */
 export function alcanceMetaTecnica(o = {}) {
   const c = obj(o);
   const esp = inteiro(c.espirito, 0, 99, 0);
   const comum = alcanceComumPoder(esp);
-  switch (c.tipo) {
+  const tipos = Array.isArray(c.tipos) ? [...new Set(c.tipos)] : null;
+  if (tipos && tipos.length > 1) {
+    const mec = inteiro(c.mecanismos, 0, 99, 0);
+    let metros = comum;
+    const partes = [`alcance comum ${comum} m`];
+    if (tipos.includes("dominioSimples")) {
+      const bonus = (15 + 3 * esp) - comum;
+      metros += bonus;
+      partes.push(`Domínio Simples +${bonus} m (15 m + 3 m/Espírito, GAS p. 35)`);
+    }
+    if (tipos.includes("dominioMecanico")) {
+      metros += 5 + mec;
+      partes.push(`Domínio Mecânico +${5 + mec} m (GAS p. 35–36)`);
+    }
+    if (tipos.includes("potencializar")) {
+      partes.push(`Potencializar dobra (LB p. 74): ${metros} m → ${metros * 2} m`);
+      metros *= 2;
+    }
+    return { metros, alcanceComum: comum, fonte: "LB p. 74; GAS p. 35–36",
+      nota: `Alcance empilhado meta×Domínio: ${partes.join(" + ")} = ${metros} m.` };
+  }
+  switch (tipos?.[0] ?? c.tipo) {
     case "potencializar":
       return { metros: comum * 2, alcanceComum: comum, fonte: "LB p. 74",
         nota: `Potencializar (LB p. 74): alcance dobrado — ${comum} m → ${comum * 2} m.` };

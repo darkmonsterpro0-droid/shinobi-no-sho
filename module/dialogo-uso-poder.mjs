@@ -53,7 +53,7 @@ export function abrirDialogoUsoPoder(opcoes = {}) {
   return umaVez(`uso:${tituloValido(opcoes?.titulo)}`, null,
     () => abrirDialogoUsoPoderInterno(opcoes ?? {}));
 }
-async function abrirDialogoUsoPoderInterno({ titulo, minimo = 1, comprado = 10, padrao = null, preview = null, opcaoSemCusto = false } = {}) {
+async function abrirDialogoUsoPoderInterno({ titulo, minimo = 1, comprado = 10, padrao = null, preview = null, opcaoSemCusto = false, cenaOpcoes = [], escolha = null } = {}) {
   titulo = tituloValido(titulo);
   // Onda 157 — normaliza igual à raiz (config): mínimo fracionário/
   // forjado vazava p/ min=, teto passava de 10 e padrão NaN virava
@@ -71,10 +71,17 @@ async function abrirDialogoUsoPoderInterno({ titulo, minimo = 1, comprado = 10, 
       && Number(padrao) >= 1);
   const inicial = nivelUsadoValido(padraoOk ? padrao : teto,
     { minimo, comprado: teto });
-  const textos = (nivel, semCusto = false) => {
+  const cenaLista = (Array.isArray(cenaOpcoes) ? cenaOpcoes : [])
+    .filter((o) => o && /^[a-zA-Z]+$/.test(o.id ?? ""));
+  // Lote LB 2026-12-27: escolha única (ex.: sentido do Anular
+  // Sentido) — select rotulado, valor whitelist do chamador.
+  const escolhaLista = (Array.isArray(escolha?.opcoes) ? escolha.opcoes : [])
+    .filter((o) => o && /^[a-zA-Z]+$/.test(o.valor ?? ""));
+  const textos = (nivel, semCusto = false, cena = {}) => {
     // Prévia é só exibição: quebrada não derruba o uso.
     try {
-      const t = typeof preview === "function" ? preview(nivel, semCusto) : [];
+      const t = typeof preview === "function"
+        ? preview(nivel, semCusto, cena) : [];
       return (Array.isArray(t) ? t : []).filter(Boolean);
     } catch { return []; }
   };
@@ -83,8 +90,8 @@ async function abrirDialogoUsoPoderInterno({ titulo, minimo = 1, comprado = 10, 
   // Onda 196 — lista e resumo saem do MESMO cálculo (antes
   // preview() rodava 2× por estado e o resumo sr-only podia
   // divergir da lista visível).
-  const previa = (nivel, semCusto = false) => {
-    const t = textos(nivel, semCusto);
+  const previa = (nivel, semCusto = false, cena = {}) => {
+    const t = textos(nivel, semCusto, cena);
     return {
       lista: t.length ? t.map((l) => `<li>${escaparHtml(l)}</li>`).join("")
         : `<li>${escaparHtml(game.i18n.localize("SHINOBI.Loc.SemPreviaNivel"))}</li>`,
@@ -98,6 +105,8 @@ async function abrirDialogoUsoPoderInterno({ titulo, minimo = 1, comprado = 10, 
       <p><label>${escaparHtml(game.i18n.format("SHINOBI.Loc.NivelUsadoMaxComprado", { teto }))}
         <input type="number" inputmode="numeric" name="nivelUsado" min="${minimo}" max="${teto}" step="1" value="${inicial}" autofocus /></label></p>
       ${opcaoSemCusto ? `<p><label><input type="checkbox" name="canhaoSemCusto" /> ${escaparHtml(game.i18n.localize("SHINOBI.Loc.CanhaoSemCusto"))}</label></p>` : ""}
+      ${cenaLista.map((o) => `<p><label><input type="checkbox" name="cena_${o.id}" /> ${escaparHtml(o.label)}</label></p>`).join("")}
+      ${escolhaLista.length ? `<p><label>${escaparHtml(escolha.label ?? "Escolha")} <select name="escolhaUso">${escolhaLista.map((o) => `<option value="${o.valor}">${escaparHtml(o.label)}</option>`).join("")}</select></label></p>` : ""}
       <p data-preview-resumo aria-live="polite" class="sr-only">${escaparHtml(previaInicial.resumo)}</p>
       <ul data-preview-uso>${previaInicial.lista}</ul>
     </div>`,
@@ -111,27 +120,41 @@ async function abrirDialogoUsoPoderInterno({ titulo, minimo = 1, comprado = 10, 
       const caixaSemCusto = raiz.querySelector('input[name="canhaoSemCusto"]');
       const caixa = raiz.querySelector("[data-preview-uso]");
       const caixaResumo = raiz.querySelector("[data-preview-resumo]");
+      const cenaAtual = () => Object.fromEntries(cenaLista
+        .filter((o) => raiz.querySelector(
+          `input[name="cena_${o.id}"]`)?.checked)
+        .map((o) => [o.id, true]));
       const atualizar = (event) => {
         const nivel = campo?.value === "" || campo?.value == null ? inicial
           : nivelUsadoValido(campo.value, { minimo, comprado: teto });
         // Onda 90 — no change, campo normaliza p/ o nível que
         // será usado (digitado fora da faixa divergia do uso).
         if (event?.type === "change" && campo) campo.value = nivel;
-        const p = previa(nivel, !!caixaSemCusto?.checked);
+        const p = previa(nivel, !!caixaSemCusto?.checked, cenaAtual());
         if (caixa) caixa.innerHTML = p.lista;
         if (caixaResumo) caixaResumo.textContent = p.resumo;
       };
       ligarUmaVez(campo, "nivelUso", "input", atualizar);
       ligarUmaVez(campo, "nivelUsoChange", "change", atualizar);
       ligarUmaVez(caixaSemCusto, "semCusto", "change", atualizar);
+      for (const o of cenaLista)
+        ligarUmaVez(raiz.querySelector(`input[name="cena_${o.id}"]`),
+          `cena-${o.id}`, "change", atualizar);
       atualizar();
     }
   }), titulo);
   if (!resultado) return null;
   const nivelUsado = resultado.nivelUsado === "" || resultado.nivelUsado == null
     ? inicial : nivelUsadoValido(resultado.nivelUsado, { minimo, comprado: teto });
-  // Com a opção sem custo, devolve objeto; sem ela, o número de sempre.
-  return opcaoSemCusto ? { nivelUsado, semCusto: !!resultado.canhaoSemCusto } : nivelUsado;
+  // Com opção sem custo/cena, devolve objeto; sem, o número.
+  if (opcaoSemCusto || cenaLista.length || escolhaLista.length) return { nivelUsado,
+    semCusto: !!resultado.canhaoSemCusto,
+    escolha: escolhaLista.some((o) => o.valor === resultado.escolhaUso)
+      ? resultado.escolhaUso : null,
+    cena: Object.fromEntries(cenaLista
+      .filter((o) => resultado[`cena_${o.id}`])
+      .map((o) => [o.id, true])) };
+  return nivelUsado;
 }
 
 /** v2.63.2 — Diálogo de uso simples (jutsu básico/manual, ex.:
