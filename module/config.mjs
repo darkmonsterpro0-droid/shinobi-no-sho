@@ -2348,6 +2348,7 @@ export function equipamentoEspecialDoItem(itemBruto) {
  * Tonkou (LB p. 205), fora da seção de condições prejudiciais.
  */
 export const CONDICOES = [
+  { id: "alado", nome: "Alado", efeito: "Está voando (Voo/Combate Aéreo, LB p. 270–271): altura e posição são da cena; Flutuar (GAS p. 54–55) concede com Voo = Espírito." },
   { id: "acelerado", nome: "Acelerado", efeito: "+2 na Iniciativa; Agilidade dobrada para o deslocamento; pode realizar finta acelerada." },
   { id: "agarrado", nome: "Agarrado", efeito: "Preso pela manobra Agarrar; fica impedido." },
   { id: "agarrador", nome: "Agarrador", efeito: "Mantém a manobra Agarrar: mãos ocupadas, lento ao arrastar e impedido quando atacado." },
@@ -4127,6 +4128,8 @@ export function custoChakraEfeito(efeito, nivelBruto, ctx = {}) {
   const nivel = Math.max(0, Math.min(10, Math.floor(finitoOu(nivelBruto))));
   // Orbe Nv 7+ (GAS p. 48-49, prevalece): metade do chakra.
   if (efeito?.id === "orbe" && nivel >= 7) return Math.ceil(nivel / 2);
+  // Deslocamento a Vácuo Nv 7+ (GAS p. 49): até 5 alvos, custo 3 único.
+  if (efeito?.id === "deslocamentoVacuo" && nivel >= 7) return 3;
   if (!efeito) return nivel;
   const c = efeito.custo;
   if (c === null || c === undefined) return nivel;
@@ -4288,7 +4291,12 @@ export const CUSTO_FORMULA_EFEITO_RESTRITO = Object.freeze({
   // efeito de ação sem custo detalhado = nível usado (LB p. 86);
   // Gedō Reanimação (H1 p. 73-74) controle contínuo sem custo de
   // ativação — ações/custos são do próprio corpo reanimado.
-  ouroReluzente: "nivelUsado", gedoReanimacao: "fixo:0"
+  ouroReluzente: "nivelUsado", gedoReanimacao: "fixo:0",
+  // R5 (Ricardo, 2026-12-26): Sangoshou (GAS p.101-102) e
+  // Manto de Lava (GAS p.102-103, Youton basico do Yonbi, nao
+  // manto Bijuu) sem custo detalhado = nivel usado (LB p.86),
+  // nao fixo 4/5 do nivel minimo.
+  sangoshou: "nivelUsado", mantoLava: "nivelUsado"
 });
 /** Efeitos cuja descrição traz custo próprio (subcustos, NC do
  * alvo, custo da técnica anulada, Vitalidade, sem custo etc.) —
@@ -7765,7 +7773,7 @@ export const PODERES_BIJUU = [
     elemento: "Suiton", limiteEspeciais: 1, restricaoElemento: null,
     mecanica: "Manipulação de água que funciona como o Suiton comum. Pode ser usado com aptidões de técnicas cabíveis ao Suiton comum, como Domínio da Água.",
     efeitos: [
-      { id: "sangoshou", nome: "Sangoshō (Soco do Coral)", nivelMin: 4, acao: "Padrão", custoChakra: 4, descricao: "Alcance Toque; sem dano. Ataque corpo-a-corpo desarmado contamina o alvo com corais: fica lento e debilitado pelo resto da cena. A partir do 2º turno, no início de cada turno, teste de Força Dif 9 + 2× nível do poder para se libertar (ou atacar os corais: Absorção 1, dureza 2× nível). Nv 6: corais atingem tronco e pernas — alvo impedido. Nv 10: se não se livrar até o fim do 2º turno, fica indefeso. Custo de chakra: 4 — regra geral (LB p. 91: custo do efeito = nível usado); o GAS não declara o custo explicitamente." },
+      { id: "sangoshou", nome: "Sangoshō (Soco do Coral)", nivelMin: 4, acao: "Padrão", custoChakra: null, descricao: "Alcance Toque; sem dano. Ataque corpo-a-corpo desarmado contamina o alvo com corais: fica lento e debilitado pelo resto da cena. A partir do 2º turno, no início de cada turno, teste de Força Dif 9 + 2× nível do poder para se libertar (ou atacar os corais: Absorção 1, dureza 2× nível). Nv 6: corais atingem tronco e pernas — alvo impedido. Nv 10: se não se livrar até o fim do 2º turno, fica indefeso. Custo de chakra = nível usado — regra geral (LB p. 86; R5 Ricardo 2026-12-26); o GAS não declara o custo explicitamente." },
       { id: "espelhoAgua", nome: "Espelho d'Água", nivelMin: 5, acao: "Padrão", custoChakra: null, descricao: "Alcance comum do poder; Instantânea. Usado na manobra de previsão Anular Técnica: anula ataques corpo-a-corpo, técnicas de toque, projéteis e técnicas de área em formato linha, qualquer nível ou dano. Custo de chakra = o mesmo da técnica anulada, mínimo 3." }
     ],
     todo: ""
@@ -7775,7 +7783,7 @@ export const PODERES_BIJUU = [
     elemento: "Youton", limiteEspeciais: 1, restricaoElemento: ["Youton", "Doton", "Katon"],
     mecanica: "Tratar como poder Ninpou. Alcance Longo (15 m + 3 m por nível de Espírito); tamanho até 2 m por nível de Espírito. Dano Adicional: todo efeito Yonbi Youton causa +2 de dano. Efeitos permitidos: Canhão, Orbe, Flechas, Coluna, Sopro Destrutivo, Raio, Energizar (somente punho), Míssil, Onda Explosiva, Ricochete, Tremor (Doton). Desvantagem contra Suiton. Recebe gratuitamente 1 nível em Doton e Katon; pode usar o efeito Canhão para Doton e Katon usando o nível de Yonbi Youton como parâmetro (mais níveis, evoluir separadamente). Não pode aprender outros elementos além de Youton, Doton e Katon.",
     efeitos: [
-      { id: "mantoLava", nome: "Manto de Lava", nivelMin: 5, acao: "Movimento", custoChakra: 5, descricao: "Pré-requisito: Energizar. Alcance Pessoal; Duração Sustentada. Custo de ativação: 5 — regra geral (LB p. 91: custo do efeito = nível usado); o GAS não declara o custo de ativação explicitamente. Queimadura: contato direto sofre dano comum do poder com grau 1 (não aplicar se o inimigo já sofreu outro dano na mesma ação). Ataque com Lava: ataques corporais como Youton com Energizar ou dano comum do poder (à escolha); custa chakra igual ao nível usado. Bloquear com arma comum: falha automática e destruição da arma; com as mãos nuas: falha automática. Dano Indireto: alvo que se defendeu com Esquiva ou Antecipar, mesmo com sucesso, testa Vigor (Dif padrão −2); falhando, sofre a queimadura (com Ataque Múltiplo, só uma vez e só se errar todos os ataques). Endurecimento: atingido por técnica em área de Suiton, o manto é cancelado. Nv 8: Dano Indireto com grau 2." },
+      { id: "mantoLava", nome: "Manto de Lava", nivelMin: 5, acao: "Movimento", custoChakra: null, descricao: "Pré-requisito: Energizar. Alcance Pessoal; Duração Sustentada. Custo de ativação = nível usado — regra geral (LB p. 86; R5 Ricardo 2026-12-26); o GAS não declara o custo de ativação explicitamente. Queimadura: contato direto sofre dano comum do poder com grau 1 (não aplicar se o inimigo já sofreu outro dano na mesma ação). Ataque com Lava: ataques corporais como Youton com Energizar ou dano comum do poder (à escolha); custa chakra igual ao nível usado. Bloquear com arma comum: falha automática e destruição da arma; com as mãos nuas: falha automática. Dano Indireto: alvo que se defendeu com Esquiva ou Antecipar, mesmo com sucesso, testa Vigor (Dif padrão −2); falhando, sofre a queimadura (com Ataque Múltiplo, só uma vez e só se errar todos os ataques). Endurecimento: atingido por técnica em área de Suiton, o manto é cancelado. Nv 8: Dano Indireto com grau 2." },
       { id: "vulcao", nome: "Vulcão", nivelMin: 10, acao: "Completa", custoChakra: null, descricao: "Alcance comum do poder; seis círculos de 10 m de diâmetro; Instantânea. Segue as regras do efeito Meteoros (Katon, LB p. 108), com até seis focos de erupção. Com Tremor Nv 4, pode usá-lo ao mesmo tempo como ação livre, pagando seu custo de chakra. Um único teste de acerto; o alvo tem direito a duas defesas separadas (uma contra o Vulcão, outra contra o Tremor)." }
     ],
     todo: ""
@@ -7786,7 +7794,7 @@ export const PODERES_BIJUU = [
     mecanica: "Não segue as regras do poder Ninpou — tem regras próprias. A cada determinado nível recebe uma técnica ou aprimora uma já possuída. Benefícios de vapor só com a Armadura a Vapor (item; ver Gobi, Cinco Caudas, H1). Não pode aprender outros elementos além de Futton, Suiton e Katon.",
     efeitos: [
       { id: "ebulicao", nome: "Ebulição", nivelMin: 2, acao: "Padrão", custoChakra: null, descricao: "Meia-esfera ou círculo de 2 m de diâmetro; Instantânea; custo = nível do poder usado (mín. 2, máx. = nível do poder). Sem teste de acerto: quem está na área testa Agilidade ou Prontidão (Dif 8 + 2× nível usado) para evitar (impedido ou sem deslocamento não testa). Atingidos sofrem 2 de dano base por nível do poder (rolar 2 dados para o grau). Ebulição 2 (requer nível 4): Dif +1, dano base +2, nível mínimo usado 4." },
-      { id: "aceleracaoVapor", nome: "Aceleração-Vapor", nivelMin: 5, acao: "Parcial", custoChakra: 3, descricao: "Pré-requisito: Armadura a Vapor (item). Alcance Pessoal; Duração Sustentada. Sem penalidades de precisão pela armadura pesada e considerado acelerado. Aceleração-Vapor 2 (requer Gobi Futton Nv 8): também +3 em Agilidade, para testes (ex.: Fintar) e para o deslocamento." },
+      { id: "aceleracaoVapor", nome: "Aceleração-Vapor", nivelMin: 5, acao: "Parcial", custoChakra: 3, descricao: "Pré-requisito: Armadura a Vapor (item). Alcance Pessoal; Duração Sustentada. Sem penalidades de precisão pela armadura pesada e considerado acelerado. Aceleração-Vapor 2 (requer Gobi Futton Nv 8): também +3 em Agilidade, para testes (ex.: Fintar) e para o deslocamento. Custo 3 fixo de chakra, inclusive no Nv 8 (R6 Ricardo 2026-12-26)." },
       { id: "forcaVapor", nome: "Força-Vapor", nivelMin: 5, acao: "Parcial", custoChakra: null, descricao: "Pré-requisito: Armadura a Vapor (item). Alcance Pessoal; Duração Sustentada. Força +4 nos testes de atributo e no dano dos ataques desarmados. Com Aceleração-Vapor, pode usá-lo e sustentá-lo ao mesmo tempo como ação livre (custos pagos normalmente). Evoluções: Força-Vapor 2 (Nv 7): For +5, custo 5; Força-Vapor 3 (Nv 9): For +6, custo 6; Força-Vapor 4 (Nv 10): For +8, custo 7." }
     ],
     todo: ""
