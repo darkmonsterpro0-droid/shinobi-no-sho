@@ -81,7 +81,7 @@ export const SENTIDOS_SNS = Object.freeze([
     canvas: true, modoId: "snsSenjutsu", cor: "#22c55e", visao: { padrao: "energia natural", obra: "Modo Eremita sente energia natural e assinaturas; pigmentação laranja é do usuário", adaptacao: "contorno verde grosso vazado pulsando devagar: respiração do ambiente, não a cor do usuário", knockout: true, wave: true, espessura: 3, alphaThreshold: 0.5 }, uso: "modo",
     acao: "Contínuo no Modo Eremita", duracao: "Enquanto o modo durar",
     ignoraCamuflagem: true,
-    todo: "Maximizado (ação completa + 2 Chakra Senjutsu = 50 m/Espírito) é TODO assistido nesta base."
+    todo: "Maximizado (Nv3, ação completa + 2 Chakra Senjutsu = 50 m/Espírito até o fim do próximo turno; concentração mantém — GAS p. 19) pelo chip de alcance ou botão Senjutsu; fora de combate fica até o reset de cena (decisão Ricardo 2026-12-27; ciclar ao padrão é grátis)."
   }),
   S("sns.modo.jinchuuriki.kurama", "Sensor de Emoções Negativas (Kurama)", "LB p. 221–222; H1 p. 52", {
     canvas: true, modoId: "snsKurama", cor: "#dc2626", visao: { padrao: "ódio sentido", obra: "Kurama sente ódio/intenção assassina mesmo oculto; dourado é a aura do usuário", adaptacao: "contorno vermelho-escuro grosso vazado pulsando: hostilidade do alvo, não aura de quem sente", knockout: true, wave: true, espessura: 4, alphaThreshold: 0.55 }, uso: "modo",
@@ -326,7 +326,10 @@ function sentidosDoAtorInterno(ctxBruto) {
       if (s.snsId.endsWith("kaguraShingan") && rastrear >= 4)
         return alcancesKagura(rastrear, posse.ryoushitsu === true).estendido;
     }
-    if (modo === "maximizado" && s.snsId === "sns.aptidao.senjutsuNivel2")
+    // P1-2 (GAS p.19): maximizado é do Senjutsu Nv3 — modo
+    // gravado no Nv2 (chip antigo/forjado) não vale.
+    if (modo === "maximizado" && s.snsId === "sns.aptidao.senjutsuNivel2"
+      && num(posse.senjutsuNivel) >= 3)
       return 50 * espirito;
     switch (s.snsId) {
       case "sns.aptidao.sensor":
@@ -440,7 +443,8 @@ function sentidosDoAtorInterno(ctxBruto) {
         ...(s.snsId === "sns.aptidao.sensor" && posse.apagarPresenca === true
           && rastrear >= 14 ? [{ id: "progressivo", rotulo: "Progressivo" }] : []),
         ...(s.snsId === "sns.aptidao.senjutsuNivel2"
-          ? [{ id: "maximizado", rotulo: "Maximizado", custoChakra: 2 }] : [])
+          && num(posse.senjutsuNivel) >= 3
+          ? [{ id: "maximizado", rotulo: "Maximizado", custoSenjutsu: 2 }] : [])
       ],
       desligadoPor,
       alternavel: tem && (s.uso === "toggle" || s.uso === "passivo-ativo")

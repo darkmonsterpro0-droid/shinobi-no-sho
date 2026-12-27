@@ -13,10 +13,16 @@ import {
 } from "./config.mjs";
 import { ACOES_CANONICAS, validarRegistroAcoes, validarTiposHijutsu, EXCECOES_HIJUTSU as EXCECOES_HIJUTSU_REGISTRO } from "./registro.mjs";
 import { APTIDOES_AUSENTES } from "./catalogo-aptidoes-completo.mjs";
+// Restritos consequência 2026-12-26: régua do descritor (lote 0).
+import { CONSEQUENCIA_RESTRITA_COMPLETA, PASSIVA_APLICADA_IDS,
+  RESTRITO_JA_COMPLETO } from "./restritos-consequencia.mjs";
+export { planoConsequenciaRestrito, planoBuffRestrito,
+  CONSEQUENCIA_RESTRITA_COMPLETA, CONSEQUENCIA_RESTRITA_PARCIAL }
+  from "./restritos-consequencia.mjs";
 // v3.77.334 — Armas Especiais H1 + Jinchuuriki (módulo puro próprio).
 export { planoArmaEspecialH1, transicaoArmaEspecialH1, planoJinchuurikiH1, contadorJinchuurikiNaAtivacao, custoPontosSaudeKujaku, planoDescansoTendo, planoBijuuSolta } from "./arma-especial-h1.mjs";
 // GAS onda 2 (2026-12-26): Senjutsu recargas/Desastre/venenos/Acelerada.
-export { planoRecargaSenjutsu, transicaoRecargaSenjutsu, chakraSenjutsuMaximo, planoTravaDesastre, planoTecnicaAceleradaUso, penalidadesVeneno, penalidadeVenenoContexto, PENALIDADES_VENENO_GAS } from "./gas-onda2.mjs";
+export { planoRecargaSenjutsu, transicaoRecargaSenjutsu, chakraSenjutsuMaximo, planoTravaDesastre, planoTecnicaAceleradaUso, penalidadesVeneno, penalidadeVenenoContexto, PENALIDADES_VENENO_GAS, condicaoVenenoGas, planoDeslocamentoVacuo, consequenciaProjetar, compararPurificar, planoFlutuar, planoEnergizarGas, planoInflamavelGas, planoOndaExplosivaGas } from "./gas-onda2.mjs";
 
 const textoTrim = (v) => (typeof v === "string" ? v.trim() : "");
 const listaOu = (v) => (Array.isArray(v) ? v : []);
@@ -135,19 +141,19 @@ export const SUPERFICIE_EXCECOES = congelar({
   monstroDeAgua: { nota: "Fechado com mesa: tamanho Enorme e dano Espírito+3 são do sistema; custo não consta (não cobra) e fundir-se com água existente é da mesa (H1 p. 13).", fonte: "H1 p. 13" },
   // v3.77.323 — lote 4 parte 1: assistido honesto (planoLote4H1H2
   // calcula dano/Dif/alcance e sub-acoes; custo/alvo da mesa).
-  julgamento: { nota: "Assistido: custo de chakra não consta no bloco (H1 p. 59); dano fixo/Dif calculados no card, alvo da mesa.", fonte: "H1 p. 59" },
-  cargaDeLava: { nota: "Assistido: custo não consta no bloco (H2 p. 110); cargas/Dif calculados no card, alvo da mesa.", fonte: "H2 p. 110" },
-  ondaQueimante: { nota: "Assistido: custo não consta no bloco (H2 p. 110–111); dano/Dif calculados no card, alvo da mesa.", fonte: "H2 p. 110–111" },
-  petrificacao: { nota: "Assistido: custo não consta no bloco (H2 p. 111); Dif/dureza calculados no card, alvo da mesa.", fonte: "H2 p. 111" },
+  julgamento: { nota: "Custo = nível usado (LB p. 86); dano fixo/Dif calculados no card, consequência no botão Aplicar efeito (marcados T), acerto/defesa da mesa (H1 p. 59).", fonte: "H1 p. 59" },
+  cargaDeLava: { nota: "Custo = nível usado (LB p. 86); cargas/Dif calculados no card, consequência no botão Aplicar efeito (marcados T), acerto/defesa da mesa (H2 p. 110).", fonte: "H2 p. 110" },
+  ondaQueimante: { nota: "Custo = nível usado (LB p. 86); dano/Dif calculados no card, consequência no botão Aplicar efeito (marcados T), acerto/defesa da mesa (H2 p. 110–111).", fonte: "H2 p. 110–111" },
+  petrificacao: { nota: "Custo = nível usado (LB p. 86); Dif/dureza calculados no card, consequência no botão Aplicar efeito (marcados T), acerto/defesa da mesa (H2 p. 111).", fonte: "H2 p. 111" },
   soproConcentrado: { nota: "Fechado c/ mesa: custo nível usado (LB p. 86), metade é variante Nv 7 (H2 p. 112); alvo da mesa.", fonte: "H2 p. 112" },
-  neblinaAcida: { nota: "Assistido: custo não consta no bloco (H2 p. 112–113); área/Dif calculados no card, alvos da mesa.", fonte: "H2 p. 112–113" },
-  feixeDeLuz: { nota: "Assistido: custo não consta no bloco (H2 p. 116–117); dano/Dif calculados no card, alvo da mesa.", fonte: "H2 p. 116–117" },
-  nuvemTempestuosa: { nota: "Assistido: custo não consta no bloco (H2 p. 117–118); área/Raios calculados no card, alvos da mesa.", fonte: "H2 p. 117–118" },
-  circoDeLaser: { nota: "Assistido: custo não consta no bloco (H2 p. 117–118); lasers/Dif calculados no card, alvos da mesa.", fonte: "H2 p. 117–118" },
-  prisaoCristalina: { nota: "Assistido: custo não consta no bloco (H2 p. 125); Dif/alvos calculados no card, alvo da mesa.", fonte: "H2 p. 125" },
+  neblinaAcida: { nota: "Custo = nível usado (LB p. 86); área/Dif calculados no card, consequência no botão Aplicar efeito (marcados T), acerto/defesa da mesa (H2 p. 112–113).", fonte: "H2 p. 112–113" },
+  feixeDeLuz: { nota: "Custo = nível usado (LB p. 86); dano/Dif calculados no card, consequência no botão Aplicar efeito (marcados T), acerto/defesa da mesa (H2 p. 116–117).", fonte: "H2 p. 116–117" },
+  nuvemTempestuosa: { nota: "Custo = nível usado (LB p. 86); área/Raios calculados no card, consequência no botão Aplicar efeito (marcados T), acerto/defesa da mesa (H2 p. 117–118).", fonte: "H2 p. 117–118" },
+  circoDeLaser: { nota: "Custo = nível usado (LB p. 86); lasers/Dif calculados no card, consequência no botão Aplicar efeito (marcados T), acerto/defesa da mesa (H2 p. 117–118).", fonte: "H2 p. 117–118" },
+  prisaoCristalina: { nota: "Custo = nível usado (LB p. 86); Dif/alvos calculados no card, consequência no botão Aplicar efeito (marcados T), acerto/defesa da mesa (H2 p. 125).", fonte: "H2 p. 125" },
   aprimorarTecnica: { nota: "Assistido: custo não consta no bloco (H2 p. 125); dureza dos pilares calculada no card, aliados da mesa.", fonte: "H2 p. 125" },
   labirinto: { nota: "Assistido: custo não consta no bloco (H2 p. 126); dureza/Dif calculados no card, arquitetura da mesa.", fonte: "H2 p. 126" },
-  ouroReluzente: { nota: "Fechado-débito: custo = nível usado (LB p. 86, dúvida 13 Ricardo 2026-12-26); Dif calculada no card, bomba/alvos da mesa (H2 p. 66–67).", fonte: "H2 p. 66–67" },
+  ouroReluzente: { nota: "Custo = nível usado (LB p. 86, dúvida 13 Ricardo 2026-12-26); resistência→ofuscado no botão Aplicar efeito (marcados T, Dif cheia — R1: redução só se o texto mandar), bomba/área da cena (H2 p. 66–67).", fonte: "H2 p. 66–67" },
   areiaDeFerroVenenosa: { nota: "Assistido: custo não consta no bloco (H2 p. 69); doses/tempos no card, veneno da mesa.", fonte: "H2 p. 69" }
 });
 
@@ -1013,9 +1019,9 @@ export const MODIFICADORES_RESTRITOS = congelar({
     _mod("duracaoCondicao", "técnica copiada reutilizável por 1 semana; máx. 1 por 4 de Inteligência (teto 5)", null, "LB p. 185")],
   "shimura:jigoJubakuNoIn": [_mod("difResistencia", "9 + 2x nível do Poder (Espírito, padrão p/ se libertar; −1 cumulativo/turno)", "ativar é livre; paralisado enquanto sustentado", "H2 p. 10")],
   "sanbiSuiton:sangoshou": [_mod("difResistencia", "9 + 2x nível do poder (Força, início do turno a partir do 2º); corais Absorção 1, dureza 2x nível", "Nv 6 impedido; Nv 10 indefeso se não se livrar até o fim do 2º turno", "GAS p. 101-102"),
-    _mod("chakra", 4, "padrão, toque, sem dano; lento e debilitado pelo resto da cena", "GAS p. 101-102")],
+    _mod("chakra", "nível usado", "padrão, toque, sem dano; lento e debilitado pelo resto da cena; custo = nível usado (LB p.86, R5 Ricardo 2026-12-26)", "GAS p. 101-102")],
   "sanbiSuiton:espelhoAgua": [_mod("chakra", "custo da técnica anulada, mín. 3 (Anular Técnica: CC/toque/projétil/linha, qualquer nível/dano)", null, "GAS p. 101-102")],
-  "yonbiYouton:mantoLava": [_mod("chakra", 5, "ativação, movimento, sustentada; ataque com lava custa o nível usado; Nv 8 dano indireto grau 2", "GAS p. 102-103")],
+  "yonbiYouton:mantoLava": [_mod("chakra", "nível usado", "ativação = nível usado (LB p.86, R5 Ricardo 2026-12-26), movimento, sustentada; ataque com lava custa o nível usado; Nv 8 dano indireto grau 2", "GAS p. 102-103")],
   "rokubiSuiton:bolhaTinta": [_mod("duracaoCondicao", "cego por 1 turno; 2ª vez na cena o alvo tem sucesso automático p/ evitar", "Nv 5: máx. 1 alvo por 2 níveis, alvos a até 4m entre si", "GAS p. 106-107")],
   // v3.45.0 (Onda 36) lote 26.
   // restam 3 sem número (Desarme, Instinto, Jashinista).
@@ -1096,8 +1102,17 @@ function descritorEfeitoRestrito(origemTipo, origem, e) {
       && !["Aptidão", "Poder", "Item"].includes(e.acao)
       ? (["montaria", "nendoBunshin"].includes(e.id) ? "fixo:1" : "nivelUsado") : null
   });
+  const chaveRestrito = `${origem.id}:${e.id}`;
+  // Lote 0 restritos: consequência real manda no contextoMesa —
+  // completa nova (motor Aplicar efeito), já completa manual
+  // (registro: modos/fluxos LB) e passiva aplicada no motor não
+  // são débito/assistido; parcial segue contextoMesa true.
+  const consequenciaRestrito = CONSEQUENCIA_RESTRITA_COMPLETA.has(chaveRestrito)
+    || RESTRITO_JA_COMPLETO.has(chaveRestrito)
+    || (superficie === "passiva" && PASSIVA_APLICADA_IDS.has(e.id));
   const fechado = superficie === "modo"
     || SUBACAO_RESTRITA_FECHADA.has(e.id)
+    || consequenciaRestrito
     || ((superficie === "acao" || superficie === "reacao")
       && custo.conhecido
       && !(custo.subCustos?.some((sc) => typeof sc.custoPk === "number")));
@@ -1131,7 +1146,7 @@ function descritorEfeitoRestrito(origemTipo, origem, e) {
     modificadores: MODIFICADORES_RESTRITOS[`${origem.id}:${e.id}`] ?? [],
     executor: fechado ? "fechado" : "assistido",
     executorDetalhe: superficie === "passiva" ? "passiva-texto" : superficie,
-    contextoMesa: true,
+    contextoMesa: !consequenciaRestrito,
     fonte: e.fonte ?? origem.fonte,
     // Onda 127: passiva c/ custo = ativação no texto, sem botão.
     nota: excecao?.nota || (e.id === "areiaSelada"
@@ -1205,8 +1220,10 @@ function descritoresRestritos() {
         // modificadores dos efeitos Bijuu (lote 25).
         modificadores: MODIFICADORES_RESTRITOS[`${p.id}:${e.id}`] ?? [],
         executor: typeof e.custoChakra === "number" || formulaCustoEfeitoRestrito(e)
+          || CONSEQUENCIA_RESTRITA_COMPLETA.has(`${p.id}:${e.id}`)
           ? "fechado" : "assistido",
-        contextoMesa: true, fonte: p.fonte
+        contextoMesa: !CONSEQUENCIA_RESTRITA_COMPLETA.has(`${p.id}:${e.id}`),
+        fonte: p.fonte
       }));
     }
   }
@@ -2790,6 +2807,18 @@ export function resolverMetaTecnica(ativas = [], ctx = {}) {
     const recusar = (motivo) => r.notas.push(`${nome}: não aplicada — ${motivo}; continua ativa.`);
     const temParam = (v) => sim(v) || dec(v) > 0;
     if (sim(ctx.semBeneficios)) { recusar("técnica sem acumular benefícios (LB p. 95)"); continue; }
+    // GAS p.53–55: Inflamável não usa meta-aptidões; Onda
+    // Explosiva nunca Potencializar e, gastando o movimento
+    // p/ evitar o −3, nenhum benefício de Aptidão de Técnica.
+    if (meta.meta && textoTrim(ctx.efeitoId) === "inflamavel") {
+      recusar("não é possível usar meta-aptidões com Inflamável (GAS p. 53–54)"); continue;
+    }
+    if (meta.id === "potencializar" && textoTrim(ctx.efeitoId) === "ondaExplosiva") {
+      recusar("não é possível utilizar Potencializar com Onda Explosiva (GAS p. 55)"); continue;
+    }
+    if (meta.meta && sim(ctx.semBeneficioTecnica)) {
+      recusar("Onda Explosiva com ação de movimento gasta não recebe benefício de Aptidões de Técnica (GAS p. 55)"); continue;
+    }
     // GAS p. 37: Ilusão Musical nunca com meta-aptidão (nem Acelerada).
     if (meta.meta && listaOu(ativas).some((a) => a?.id === "ilusaoMusical")) {
       recusar("Ilusão Musical armada proíbe meta-aptidão junto (GAS p. 37)"); continue;
@@ -3642,7 +3671,8 @@ export function planoEfeitoNinpouNovo(efeitoId, o = {}) {
       break;
     case "deslocamentoVacuo":
       base.custoChakra = n >= 7 ? 3 : 2; base.danoBase = 0;
-      base.linhas.push(`Deslocamento a Vacuo Nv ${n}: +${esp / 2} de deslocamento (metade do Espirito ${esp}) ate o inicio do proximo turno; ${n >= 7 ? "ate 5 alvos, custo 3 unico" : "1 alvo, custo 2"} (GAS p. 48-49). Doton/Fuuton/Suiton.`);
+      base.bonusDeslocamento = Math.ceil(esp / 2); base.maxAlvos = n >= 7 ? 5 : 1;
+      base.linhas.push(`Deslocamento a Vacuo Nv ${n}: +${Math.ceil(esp / 2)} de deslocamento (metade do Espirito ${esp}, p/ cima) ate o inicio do proximo turno; ${n >= 7 ? "ate 5 alvos, custo 3 unico" : "1 alvo, custo 2"} (GAS p. 48-49). Doton/Fuuton/Suiton.`);
       break;
     case "projetar":
       base.linhas.push(`Projetar Nv ${n}: dano comum ${danoComum}, Vigor Dif ${dif - 2}; desloca em linha reta ate o grau de dano${n >= 7 ? `, sem Bloqueio, deslocamento = metade do tamanho comum; falha critica no Vigor = Caido` : ""}; alvo nao derrubado pelo deslocamento (GAS p. 49).`);
@@ -5628,12 +5658,52 @@ export function venenoGasPorId(id) {
     .replace(/-([a-z0-9])/g, (_, c) => c.toUpperCase());
   return VENENOS_GAS.find((v) => v.id === bruto || v.id === camel) ?? null;
 }
+/** Categoria numérica: Especial = 7 (GAS p.74-76: categorias
+ * 0-7, Especial por último, Dif Dokujutsu, sem regra dos 3
+ * sucessos). Antes "Especial" virava 0: Dif errada e perdia
+ * mistura p/ categoria 0. */
+const categoriaVenenoGas = (v) => v?.categoria === "Especial"
+  ? 7 : nn(v?.categoria, 9);
+/** Contágio provado pelo acerto (GAS p.75, 76; Dokujutsu p.9):
+ * corrente grau 3+ (Dokujutsu 2+) com corte/perfuração; toque
+ * acertando+superando defesa+causando dano (Dokujutsu: basta
+ * acertar); inalação Dokujutsu basta chegar; ingestão ingeriu.
+ * Sem prova, uso manual da mesa segue (contagioProvado false);
+ * prova insuficiente recusa — não inventa contágio. */
+function provaContagioVeneno(meio, prova) {
+  if (!prova || typeof prova !== "object" || Array.isArray(prova))
+    return { provado: false };
+  const doku = sim(prova.dokujutsu);
+  const tipo = String(prova.tipoArma ?? "").toLowerCase();
+  const cortePerf = !tipo || /corte|perfura/.test(tipo);
+  if (meio === "correnteSanguinea") {
+    const grauMin = doku ? 2 : 3;
+    if (!sim(prova.acertou) || nn(prova.grau, 9) < grauMin || !cortePerf)
+      return { provado: false, recusa: `Corrente Sanguínea não provada: exige golpe de Grau ${grauMin}+${doku ? " (Dokujutsu, GAS p. 9)" : " (GAS p. 75)"} com arma de corte/perfuração — veneno não contagiou.` };
+    return { provado: true };
+  }
+  if (meio === "toque") {
+    if (!sim(prova.acertou) || (!doku && !sim(prova.causouDano)))
+      return { provado: false, recusa: doku
+        ? "Toque (Dokujutsu) exige acertar (GAS p. 9) — veneno não contagiou."
+        : "Toque em ataque só contagia acertando, superando a defesa e causando dano (GAS p. 75) — veneno não contagiou." };
+    return { provado: true };
+  }
+  if (meio === "inalacao" && doku && !sim(prova.chegouAoAlvo)
+    && !sim(prova.acertou))
+    return { provado: false, recusa: "Inalação (Dokujutsu) exige chegar ao alvo (GAS p. 9) — veneno não contagiou." };
+  if (meio === "ingestao" && prova.ingeriu === false)
+    return { provado: false, recusa: "Ingestão não provada: a vítima não ingeriu (GAS p. 74) — veneno não contagiou." };
+  return { provado: sim(prova.acertou) || sim(prova.chegouAoAlvo)
+    || sim(prova.ingeriu) || sim(prova.inalou) };
+}
 /** Uso de veneno (GAS p. 73–86): meio, início, Dif de resistência
- * (9+categoria + ½ Venefício do produtor), bomba só inalação. */
+ * (9+categoria + ½ Venefício; Especial: Dif Dokujutsu 8+Venefício,
+ * p.76/84), bomba só inalação, contágio quando a prova vem. */
 export function planoUsoVeneno(venenoId, o = {}) {
   const ctx = obj(o), veneno = venenoGasPorId(txt(venenoId) ?? "");
   if (!veneno) return { ok: false, motivo: `Veneno desconhecido: ${tx(venenoId)}.` };
-  const categoria = nn(veneno.categoria, 9);
+  const categoria = categoriaVenenoGas(veneno);
   const meios = meiosVenenoGas(veneno);
   const meio = txt(ctx.meio) ?? meios[0];
   if (sim(ctx.bombaFumaca) && !meios.includes("inalacao"))
@@ -5642,15 +5712,22 @@ export function planoUsoVeneno(venenoId, o = {}) {
   if (!meios.includes(meio))
     return { ok: false, venenoId: veneno.id, meios,
       motivo: `${veneno.nome}: meio ${tx(meio)} não consta — meios do livro: ${meios.map((x) => MEIOS_VENENO[x].nome).join(", ")} (${veneno.fonte}).` };
+  const contagio = provaContagioVeneno(meio, ctx.prova);
+  if (contagio.recusa)
+    return { ok: false, venenoId: veneno.id, meio, meios,
+      contagioProvado: false, motivo: contagio.recusa };
   const info = MEIOS_VENENO[meio];
+  const difResistencia = categoria >= 7
+    ? 8 + nn(ctx.veneficio, 99)
+    : 9 + categoria + nn(ctx.veneficio, 99) / 2;
   return { ok: true, venenoId: veneno.id, nome: veneno.nome, categoria,
     meio, meios, inicio: info.inicio, inicioTurnos: info.inicioTurnos,
-    difResistencia: 9 + categoria + nn(ctx.veneficio, 99) / 2,
+    difResistencia, contagioProvado: contagio.provado,
     testeResistencia: "Vigor", bombaFumaca: sim(ctx.bombaFumaca),
     fonte: veneno.fonte,
-    linhas: [`${veneno.nome} (categoria ${categoria}, ${info.nome}): início ${info.inicio}; Vigor Dif ${9 + categoria + nn(ctx.veneficio, 99) / 2} no início de cada turno da vítima; efeitos começam na 1ª falha; 3 sucessos encerram (GAS p. 73–86).`,
-      meio === "correnteSanguinea" ? "Corrente Sanguínea: imediato, exige golpe de Grau 3+ com arma de corte/perfuração embebida." :
-      meio === "toque" ? "Toque: em ataque só contagia acertando, superando a defesa e causando dano; também contusão/Manoplas." :
+    linhas: [`${veneno.nome} (categoria ${categoria >= 7 ? "Especial" : categoria}, ${info.nome}): início ${info.inicio}; Vigor Dif ${difResistencia}${categoria >= 7 ? " (Dif Dokujutsu)" : ""} no início de cada turno da vítima; efeitos começam na 1ª falha; ${categoria >= 7 ? "sem regra dos 3 sucessos (categoria 7/Especial)" : "3 sucessos encerram"} (GAS p. 73–86).${contagio.provado ? " Contágio provado pelo acerto/meio." : ""}`,
+      meio === "correnteSanguinea" ? "Corrente Sanguínea: imediato, exige golpe de Grau 3+ (Dokujutsu: Grau 2+, GAS p. 9) com arma de corte/perfuração embebida." :
+      meio === "toque" ? "Toque: em ataque só contagia acertando, superando a defesa e causando dano (Dokujutsu: basta acertar); também contusão/Manoplas." :
       meio === "inalacao" ? "Inalação: prender a respiração (Ciência Natural, livre; Venefício treinado = sucesso automático), depois sufocamento." :
       "Ingestão: começa após 10 minutos.",
       "Um veneno por pessoa: maior categoria vence; mesma categoria, um dado decide (mistura sem efeito)."] };
@@ -5737,8 +5814,8 @@ export function planoAntidotoVeneno(venenoId, o = {}) {
 export function resolverMisturaVenenos(ids = []) {
   const lista = (Array.isArray(ids) ? ids : []).map(venenoGasPorId).filter(Boolean);
   if (!lista.length) return { ok: false, motivo: "Sem veneno válido na mistura." };
-  const max = Math.max(...lista.map((v) => nn(v.categoria, 9)));
-  const topo = lista.filter((v) => nn(v.categoria, 9) === max);
+  const max = Math.max(...lista.map(categoriaVenenoGas));
+  const topo = lista.filter((v) => categoriaVenenoGas(v) === max);
   if (topo.length > 1)
     return { ok: true, empate: true, venenoId: null, categoria: max,
       motivo: "Mesma categoria: um dado decide qual veneno vale (GAS p. 73–86)." };

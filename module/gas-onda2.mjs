@@ -3,8 +3,10 @@
  * penalidades estruturadas dos venenos (p.77-86) e validação da
  * Técnica Acelerada no uso (p.38). Sem inventar: número que o livro
  * não fecha vira nota/TODO, nunca débito. Divisões p/ cima (LB p.26).
- * Condição (fatigado/confuso/cego...) continua pelo Token HUD
- * (decisão Ricardo) — aqui só o número/rótulo fechado do livro. */
+ * Condição nomeada do veneno (fatigado/confuso/cego...) é estado
+ * estruturado aplicado pelo executor (condicaoVenenoGas); condição
+ * manual continua só pelo Token HUD (decisão Ricardo). */
+import { punhoDeFerroDanoArma } from "./config.mjs";
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const nn = (v, teto = 999) => Math.min(teto, Math.max(0,
   Math.floor(typeof v === "number" && Number.isFinite(v) ? v : 0)));
@@ -52,12 +54,13 @@ export function planoRecargaSenjutsu(forma, o = {}) {
         linhas: ["Concentração Furtiva: sem rodada de surpresa, Furtividade ou Disfarce contra a Prontidão de todos os adversários; sucesso esconde a concentração e entra no Modo Eremita no início do 1º turno; quebrar a concentração perde o benefício (GAS p. 17)."] };
     case "sensorMaximizado": {
       // Nv3: completa + 2 CS, 50 m/Esp até fim do próximo turno;
-      // concentração mantém (p.19).
+      // concentração mantém (p.19). Fora de combate: até o reset
+      // de cena (decisão Ricardo 2026-12-27).
       if (nn(c.nivel, 3) < 3) return { ok: false, forma, fonte: base.fonte,
         motivo: "Sensor Senjutsu Maximizado é do Senjutsu Nível 3 (GAS p. 19)." };
       const alcanceMetros = 50 * nn(c.espirito, 99);
       return { ...base, acao: "completa", custoSenjutsu: 2, alcanceMetros,
-        linhas: [`Sensor Senjutsu Maximizado: ação completa + 2 de Chakra Senjutsu, alcance ${alcanceMetros} m (50 m × Espírito) até o fim do próximo turno; concentração mantém, quebrar volta a durar até o fim do próximo turno (GAS p. 19). Detecção é cena/sensores, sem identidade/quantidade.`] };
+        linhas: [`Sensor Senjutsu Maximizado: ação completa + 2 de Chakra Senjutsu, alcance ${alcanceMetros} m (50 m × Espírito) até o fim do próximo turno; concentração mantém, quebrar volta a durar até o fim do próximo turno; fora de combate fica até o reset de cena (GAS p. 19). Detecção é cena/sensores, sem identidade/quantidade.`] };
     }
     case "ryouseiRecarga": {
       // Criatura recarrega total: 4 turnos padrão; Nv2 3/movimento;
@@ -165,8 +168,8 @@ export const PENALIDADES_VENENO_GAS = Object.freeze({
   venenoDebilitanteSuperior: { condicao: "exausto" },
   venenoEnfraquecedorSuperior: { forca: -3, vigor: -2, forcaDano: -6 },
   venenoOcularSuperior: { condicao: "cego" },
-  morteRubra: { geral: -3, danoFalhaResistencia: 15 },
-  venenoDoEscorpiaoVermelho: { condicao: "paralisado" },
+  morteRubra: { geral: -3, danoFalhaResistencia: 15, condicao: "paralisado" },
+  venenoDoEscorpiaoVermelho: { geral: -3, danoTurno: 10, condicao: "paralisado" },
   venenoDaSalamandraNegra: { geral: -3, danoTurno: 5, condicao: "paralisado" }
 });
 export function penalidadesVeneno(venenoId) {
@@ -203,4 +206,209 @@ export function penalidadeVenenoContexto(venenoId, contexto = {}) {
   if (c.tipo === "social") total += p.sociais ?? 0;
   if (c.tipo === "sufocamento") total += p.sufocamento ?? 0;
   return total;
+}
+
+/** Condição nomeada do veneno ativo (GAS p.80-86), estruturada:
+ * só com efeito ativo (1ª falha) e sem encerrar. Sonífero só no
+ * limiar de falhas (6/5/4 antes dos 3 sucessos); Especial
+ * (Morte Rubra/Escorpião/Salamandra): Escorpião/Salamandra
+ * paralisado no 1º turno de efeito (turnos:1, uma vez — marcador
+ * paralisiaPrimeiroTurno no estado), 3 falhas paralisado e, no
+ * turno seguinte (progressaoEspecial gravado pelo executor),
+ * inconsciente com Vitalidade 0. Duração em horas/até tratado
+ * não vira turno inventado: a condição vive com o veneno e sai
+ * quando ele encerra (3 sucessos/antídoto). Veneno sem condição
+ * nomeada = null (penalidade estruturada já vale; resto é cena). */
+const VENENOS_ESPECIAIS_GAS = new Set(["morteRubra",
+  "venenoDoEscorpiaoVermelho", "venenoDaSalamandraNegra"]);
+export function condicaoVenenoGas(venenoId, estado = {}) {
+  const p = penalidadesVeneno(venenoId), e = obj(estado);
+  if (!p || sim(e.encerrado) || !sim(e.efeitoAtivo)) return null;
+  const falhas = nn(e.falhas, 99);
+  const base = { venenoId: p.venenoId, fonte: "GAS p. 80–86" };
+  if (VENENOS_ESPECIAIS_GAS.has(p.venenoId)) {
+    if (e.progressaoEspecial === "inconsciente")
+      return { ...base, condicao: "inconsciente", vitZero: false,
+        nota: "Inconsciente, Vitalidade 0; sem tratamento em até 3 dias, morre (GAS p. 84–86) — prazo/tratamento são da cena." };
+    if (e.progressaoEspecial === "paralisado")
+      return { ...base, condicao: "inconsciente", vitZero: true,
+        progressao: "inconsciente",
+        nota: "Turno seguinte às 3 falhas: inconsciente e Vitalidade reduzida a 0 (GAS p. 84–86)." };
+    if (falhas >= 3)
+      return { ...base, condicao: "paralisado", progressao: "paralisado",
+        nota: "3 falhas de resistência: paralisado, cai ao chão (GAS p. 84–86)." };
+    if (p.venenoId !== "morteRubra" && falhas === 1
+      && e.paralisiaPrimeiroTurno !== true)
+      return { ...base, condicao: "paralisado", turnos: 1,
+        primeiroTurno: true,
+        nota: "Paralisado devido à dor no primeiro turno de efeito (GAS p. 85–86)." };
+    return null;
+  }
+  if (p.falhasParaInconsciente)
+    return falhas >= p.falhasParaInconsciente
+      ? { ...base, condicao: "inconsciente",
+        nota: `Inconsciente após ${p.falhasParaInconsciente} falhas antes dos 3 sucessos; sono máx. 2 horas, acordar é cena/ação da mesa (GAS p. 78–82).` }
+      : null;
+  return p.condicao ? { ...base, condicao: p.condicao,
+    nota: "Condição nomeada do veneno enquanto o efeito durar (GAS p. 80–84); sai quando o veneno encerra." } : null;
+}
+
+/* Efeitos Ninpou novos/revisados GAS p.48–56 — consequência
+ * estruturada (2026-12-26). Posição de token/geometria segue
+ * cena: aqui só o número/condição/proibição que o livro fecha. */
+const nv10 = (v) => Math.max(1, Math.min(10, nn(v, 10) || 1));
+
+/** Deslocamento a Vácuo (GAS p.49): +½ Espírito (p/ cima, LB
+ * p.26) até o início do próximo turno; custo 2; Nv7 até 5 alvos
+ * que desejem, custo 3 pago uma única vez. */
+export function planoDeslocamentoVacuo(o = {}) {
+  const c = obj(o), n = nv10(c.nivelUsado), esp = nn(c.espirito, 99);
+  const maxAlvos = n >= 7 ? 5 : 1;
+  const alvos = Math.max(1, nn(c.alvos, 99) || 1);
+  return { ok: true, nivelUsado: n, bonusDeslocamento: Math.ceil(esp / 2),
+    custoChakra: n >= 7 ? 3 : 2, maxAlvos,
+    alvosAplicados: Math.min(alvos, maxAlvos),
+    expiraInicioProximoTurno: true, fonte: "GAS p. 49",
+    linhas: [`Deslocamento a Vácuo Nv ${n}: +${Math.ceil(esp / 2)} m de deslocamento (½ do Espírito ${esp}, p/ cima) até o início do próximo turno; ${n >= 7 ? "até 5 alvos que desejem, custo 3 único" : "1 alvo, custo 2"} (GAS p. 49). Envolto pelo elemento (ar/nado/deslizar) é da cena.`] };
+}
+
+/** Projetar (GAS p.49–50): falha no Vigor (Dif comum −2) desloca
+ * em linha reta até o grau de dano; Nv7 sem Bloqueio, desloca
+ * metade do tamanho comum e falha crítica = Caído. Direção e
+ * posição final são da cena (token manual). */
+export function consequenciaProjetar(o = {}) {
+  const c = obj(o), n = nv10(c.nivelUsado);
+  const falhou = !sim(c.sucessoVigor);
+  const deslocaMetros = !falhou ? 0
+    : n >= 7 ? Math.ceil(nn(c.tamanhoComum, 999) / 2)
+    : nn(c.grauDano, 99);
+  return { nivelUsado: n, falhou, deslocaMetros,
+    caido: n >= 7 && falhou && sim(c.erroCriticoVigor),
+    semBloqueio: n >= 7, fonte: "GAS p. 49–50",
+    nota: falhou
+      ? `Projetar: deslocado ${deslocaMetros} m em linha reta (direção/posição do token é da cena)${n >= 7 && sim(c.erroCriticoVigor) ? "; falha crítica no Vigor: Caído" : "; não é derrubado pelo deslocamento"} (GAS p. 49–50).`
+      : "Projetar: resistiu ao Vigor — sem deslocamento (GAS p. 49–50)." };
+}
+
+/** Purificar (GAS p.50): nível usado maior que o do efeito no
+ * ambiente anula; empate = Espírito contra a Dif da substância
+ * (sem Dif própria: Dif comum do poder que a criou ou do mestre);
+ * veneno: nível×2 maior que o Venefício do produtor. Mundano é
+ * critério do mestre (sem número inventado). */
+export function compararPurificar(o = {}) {
+  const c = obj(o), n = nv10(c.nivelUsado);
+  const veneno = c.veneficioProdutor != null;
+  const meu = veneno ? 2 * n : n;
+  const dele = veneno ? nn(c.veneficioProdutor, 99)
+    : nn(c.nivelEfeitoAmbiente, 99);
+  const resultado = meu > dele ? "anula"
+    : meu === dele ? "empate-teste" : "nao-anula";
+  return { nivelUsado: n, veneno, meu, dele, resultado,
+    fonte: "GAS p. 50",
+    nota: resultado === "anula"
+      ? `Purificar Nv ${n}: ${veneno ? `${meu} (nível×2) maior que o Venefício ${dele} do produtor — veneno purificado` : `nível maior que o efeito Nv ${dele} no ambiente — anulado`} (GAS p. 50).`
+      : resultado === "empate-teste"
+      ? `Purificar Nv ${n}: empate (${meu} × ${dele}) — teste de Espírito contra a Dif da substância (sem Dif própria: Dif comum do poder que a criou ou definida pelo mestre) (GAS p. 50).`
+      : `Purificar Nv ${n}: ${meu} não supera ${dele} — não anula (GAS p. 50).` };
+}
+
+/** Flutuar (GAS p.54–55): Leque Gigante empunhado, sem obstáculo/
+ * inimigo adjacente, Maestria + Usar Arma: Leque Gigante; custo
+ * 5 (Kinobori incluso), Voo com precisão = Espírito, Alado,
+ * sustentada, leque inutilizável; reação a queda (com ação de
+ * movimento): ficar alado ou descer suavemente. */
+export function planoFlutuar(o = {}) {
+  const c = obj(o), esp = nn(c.espirito, 99);
+  const motivos = [];
+  if (!sim(c.temLeque)) motivos.push("exige o Leque Gigante empunhado");
+  if (!sim(c.temMaestria)) motivos.push("exige Maestria (Fuuton ou o poder usado)");
+  if (!sim(c.temUsarArmaLeque)) motivos.push("exige Usar Arma: Leque Gigante");
+  if (sim(c.adjacente)) motivos.push("sem obstáculo ou inimigo adjacente");
+  const descer = sim(c.reacaoQueda) && c.escolhaQueda === "descer";
+  return { ok: motivos.length === 0, motivos, custoChakra: 5,
+    vooPrecisao: esp, condicao: descer ? null : "alado",
+    duracaoTipo: "sustentada", lequeInutilizavel: !descer,
+    reacaoQueda: sim(c.reacaoQueda), fonte: "GAS p. 54–55",
+    linhas: [motivos.length
+      ? `Flutuar recusado: ${motivos.join("; ")} (GAS p. 54–55).`
+      : descer
+      ? "Flutuar (reação a queda): desce suavemente até o solo, sem ficar alado (GAS p. 54–55)."
+      : `Flutuar: custo 5 (Kinobori incluso), Voo com precisão ${esp} (= Espírito), condição Alado, sustentada; o Leque Gigante fica inutilizável enquanto sustentar (GAS p. 54–55).`] };
+}
+
+/** Energizar* (GAS p.51–52): custo 3 por arma; Ambidestria
+ * energiza as duas com uma ação pagando por arma; não junto de
+ * outra técnica de suporte corporal (Juuken/Bisturi de Chakra);
+ * arma especial não energiza salvo texto dela; Punho de Ferro
+ * Energizado usa Espírito na tabela do dano de arma (sem bônus
+ * de Espírito no cálculo). Termina ao guardar; projétil no fim
+ * do turno após arremessar (cena/estado sustentado). */
+export function planoEnergizarGas(o = {}) {
+  const c = obj(o), armas = Math.max(1, Math.min(2, nn(c.armas, 9) || 1));
+  const motivos = [];
+  if (armas === 2 && !sim(c.ambidestria))
+    motivos.push("energizar as duas armas exige Ambidestria (pagando o custo de cada arma)");
+  if (["juuken", "bisturi"].includes(c.suporteAtivo))
+    motivos.push(`não pode usar junto com ${c.suporteAtivo === "juuken" ? "Juuken" : "Bisturi de Chakra"} (outra técnica de suporte corporal)`);
+  if (sim(c.armaEspecial) && !sim(c.armaPermiteEnergizar))
+    motivos.push("arma especial não pode ser energizada, salvo se o texto dela permitir");
+  const esp = nn(c.espirito, 99);
+  return { ok: motivos.length === 0, motivos, armas,
+    custoChakra: 3 * armas, fonte: "GAS p. 51–52",
+    danoArmaPunhoEnergizado: sim(c.punhoDeFerro)
+      ? punhoDeFerroDanoArma(esp) : null,
+    linhas: [motivos.length
+      ? `Energizar recusado: ${motivos.join("; ")} (GAS p. 51–52).`
+      : `Energizar: ${armas} arma(s)/membro(s), custo ${3 * armas} (3 por arma), sustentada; Espírito pode substituir Força/Destreza no dano; bloqueia projéteis; termina ao guardar a arma (projétil: fim do turno após arremessar)${sim(c.punhoDeFerro) ? `; Punho de Ferro Energizado: dano de arma ${punhoDeFerroDanoArma(esp)} pela tabela com Espírito ${esp}, sem bônus de Espírito` : ""} (GAS p. 51–52).`] };
+}
+
+/** Inflamável* (GAS p.53–54): modo meta (padrão: Canhão Katon/
+ * Raiton, dano do Canhão +2, área do Inflamável; Nv8 qualquer
+ * efeito Katon/Raiton instantâneo de alcance comum; sem meta-
+ * aptidões) e modo contínuo (custo = nível usado; Katon/Raiton
+ * dentro = combustão à queima-roupa, dano comum, Concentração
+ * Dif comum ou a técnica falha; depois encerra; Nv8 qualquer
+ * faísca). Identificar: Ciências Naturais Dif comum, livre. */
+export function planoInflamavelGas(o = {}) {
+  const c = obj(o), n = nv10(c.nivelUsado), esp = nn(c.espirito, 99);
+  const modo = c.modo === "continuo" ? "continuo" : "meta";
+  const difComum = 9 + n + Math.ceil(esp / 2);
+  const danoComum = n + Math.ceil(esp / 2);
+  if (modo === "continuo")
+    return { ok: true, modo, nivelUsado: n, custoChakra: n,
+      difConcentracao: difComum, danoComum, encerraAposCombustao: true,
+      qualquerFaisca: n >= 8, difIdentificar: difComum,
+      fonte: "GAS p. 53–54",
+      linhas: [`Inflamável contínuo Nv ${n}: custo ${n} (nível usado), área perigosa; Katon/Raiton dentro = combustão à queima-roupa (dano comum ${danoComum}) e Concentração Dif ${difComum} ou a técnica falha; após a combustão o efeito encerra${n >= 8 ? "; Nv8: qualquer faísca ignora" : ""}; identificar: Ciências Naturais Dif ${difComum}, ação livre (GAS p. 53–54).`] };
+  const motivos = [];
+  const metas = Array.isArray(c.metaAtivas) ? c.metaAtivas : [];
+  if (metas.length) motivos.push("não é possível usar meta-aptidões com Inflamável");
+  const poderOk = ["katon", "raiton"].includes(c.poderCombustao);
+  const efeitoOk = c.efeitoCombustaoId === "canhao"
+    || (n >= 8 && sim(c.instantaneoAlcanceComum));
+  if (c.efeitoCombustaoId != null && !(poderOk && efeitoOk))
+    motivos.push(n >= 8
+      ? "combustão só com efeito Katon/Raiton instantâneo de alcance comum"
+      : "combustão só com Canhão Katon/Raiton (Nv8 libera outros efeitos)");
+  return { ok: motivos.length === 0, motivos, modo, nivelUsado: n,
+    danoDelta: 2, difIdentificar: difComum, fonte: "GAS p. 53–54",
+    linhas: [motivos.length
+      ? `Inflamável (meta) recusado: ${motivos.join("; ")} (GAS p. 53–54).`
+      : `Inflamável (meta) Nv ${n}: Canhão Katon/Raiton gera a combustão na área do Inflamável, dano do Canhão +2, tipo fogo; sem meta-aptidões${n >= 8 ? "; Nv8: qualquer efeito Katon/Raiton instantâneo de alcance comum" : ""} (GAS p. 53–54).`] };
+}
+
+/** Onda Explosiva* (GAS p.55): gastar a ação de movimento evita
+ * o −3 em CD com inimigo próximo, mas sem benefício de Aptidões
+ * de Técnica; Potencializar nunca; Nv8 falha no Vigor = Caído.
+ * Empurrão até o limite da área é posição/cena. */
+export function planoOndaExplosivaGas(o = {}) {
+  const c = obj(o), n = nv10(c.nivelUsado);
+  const metas = Array.isArray(c.metaAtivas) ? c.metaAtivas : [];
+  const movimento = sim(c.gastarMovimento);
+  return { ok: true, nivelUsado: n, gastarMovimento: movimento,
+    evitaMenos3: movimento, semBeneficioTecnica: movimento,
+    potencializarProibido: true,
+    metaRecusadas: metas.filter((m) => m === "potencializar" || movimento),
+    caidoNaFalha: n >= 8, fonte: "GAS p. 55",
+    linhas: [`Onda Explosiva Nv ${n}: dano comum, Vigor Dif comum −2 ou empurrado até o limite da área (posição é da cena)${n >= 8 ? "; falha no Vigor também fica Caído" : ""}; Potencializar proibido${movimento ? "; ação de movimento gasta: sem −3 em CD por inimigo próximo e sem benefício de Aptidões de Técnica" : "; pode gastar a ação de movimento p/ evitar o −3 em CD (aí sem Aptidões de Técnica)"} (GAS p. 55).`] };
 }
