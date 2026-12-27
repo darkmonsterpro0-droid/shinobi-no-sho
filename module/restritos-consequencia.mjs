@@ -5,7 +5,11 @@
 // gate é a resistência rolada aqui, buff do usuário consumido
 // (buffLB/condição) ou consequência sem teste; acerto/defesa
 // declarados pela mesa = completa=false (consequência no clique,
-// contextoMesa segue true no descritor). Número que o livro não
+// contextoMesa segue true no descritor). Parciais fluxo (Ricardo
+// 2026-12-27): plano com `ataque` (cc/cd) prova o acerto no fluxo
+// ataque×defesa — Aplicar abre o fluxo e a consequência só entra
+// no acerto; completa=true só onde o acerto era o único gate da
+// mesa (espelhamento/empurrão/3 golpes/LM seguem parcial honesto). Número que o livro não
 // fecha não entra. Dúvidas Ricardo: R1 resolvida 2026-12-26 —
 // Dif de área só reduz se a regra do efeito mencionar (Magen
 // -(2+n) LB p.234, Infligir Medo -(1+n) H2 p.39-40); sem menção,
@@ -18,7 +22,7 @@
 // -4 Int permanente (AE) em qualquer resultado, coma se zerar.
 // R5 resolvida 2026-12-26 — Sangoshou/Manto de Lava custo =
 // nível usado (LB p.86; fonte única na tabela de fórmula,
-// débito no executor de uso). R6 custo pendente.
+// débito no executor de uso). R6 resolvida 2026-12-26: Aceleração-Vapor custo 3 fixo (GAS).
 const nv = (ctx) => {
   const comprado = Math.min(10, Math.max(1,
     Math.trunc(Number(ctx?.comprado)) || 10));
@@ -28,11 +32,16 @@ const nv = (ctx) => {
 const atr = (ctx, k) => Math.max(0, Math.trunc(Number(ctx?.[k])) || 0);
 const difPadrao = (ctx, delta = 0) =>
   9 + nv(ctx) + Math.ceil(atr(ctx, "espirito") / 2) + delta;
+// Nintaijutsu: Dif padrão própria 7+nível+½Força (H1 p.61-62).
+const difNintai = (ctx, delta = 0) =>
+  7 + nv(ctx) + Math.ceil(atr(ctx, "forca") / 2) + delta;
+const danoNintai = (ctx) => nv(ctx) + Math.ceil(atr(ctx, "forca") / 2);
 const c = (id, turnos = null) => ({ id, turnos });
 const R = (atributo, dif, rotulo) => ({ atributo, dif, rotulo });
-const P = (extra) => ({ condicoes: [], completa: false, area: false,
+const P = (extra) => ({ condicoes: [], completa: false, area: false, ataque: null,
   resistencia: null, danoFixo: 0, danoBase: 0, drenoChakra: 0,
-  tick: null, ...extra });
+  tick: null, curaVitalidade: 0, gatilhos: [], ajusteGrau: 0,
+  condicoesUsuario: [], ...extra });
 
 /** Lote 0 — já completos manuais (registro): passivas aplicadas
  * H1/H2 31 + LB 10 (espelho de _PASSIVA_APLICADA em automacao.mjs;
@@ -49,14 +58,27 @@ export const PASSIVA_APLICADA_IDS = new Set([
   "jashinistaExperiente", "artesaoDeOssos",
   "corpulencia", "resiliencia", "chakraExpandido", "elementoNaturalKaton",
   "hakkenNoJutsu", "kaguraShingan", "ryoushitsuKaguraShingan",
-  "sharinganNv1", "mangekyouSharingan", "desarmeAgressivo"]);
+  "sharinganNv1", "mangekyouSharingan", "desarmeAgressivo",
+  "eienNoMangekyouSharingan"]);
+/** Faltantes 2026-12-27: passiva com consumidor real no fluxo
+ * (Dif/dureza/dano/força/crédito/gatilho/gate), mas cena/acerto
+ * ainda da mesa = fechado+débito, não consequência completa. */
+export const PASSIVA_CONSUMIDA_IDS = new Set([
+  "pesoDoOuro", "mumificar", "congelamento", "efeitoEstroboscopio",
+  "youtonCorrosivo", "futtonSufocante", "sawarabiNoMai", "rakanken",
+  "ingestaoDeChakra", "terraInsaciavel", "extracaoEnergetica",
+  "regeneracaoGemea", "kujakuMyohoCura", "kujakuMyohoSacrificio",
+  "reservaDeAgua", "ouroPegajoso", "soumaNoKouNv2", "rinboHengoku",
+  "ritualDeConexao", "duplaLinhagem", "kyoumeiSupika", "flautista",
+  // Lote LB 2026-12-27: consumidor real (modoChou viaPilula / danoArmaGolpear)
+  "sanshokuNoGanyaku", "espadaDeChakraBranco"]);
 export const RESTRITO_JA_COMPLETO = new Set([
   "hachimon:kaimon", "hachimon:kyuumon", "hachimon:seimon",
   "hachimon:shoumon", "hachimon:tomon", "hachimon:keimon",
   "hachimon:kyoumon", "hachimon:shimon",
   "akimichi:baikaNoJutsu", "akimichi:bunbunBaika",
   "akimichi:nikudanSensha", "akimichi:choudanBakugeki",
-  "hyuuga:byakugan"]);
+  "hyuuga:byakugan", "akimichi:controleDeCaloria"]);
 
 /** i+ii+iv — consequência em alvo(s) marcado(s) T. */
 const CONSEQUENCIA = {
@@ -67,13 +89,18 @@ const CONSEQUENCIA = {
       : [c("ofuscado", 3)],
     nota: "Ouro Reluzente: ofuscado 3 turnos (Nv10 cego no 1º turno); área do brilho é da cena, marcados T rolam Dif cheia — texto não manda reduzir (R1, Ricardo 2026-12-26) (H2 p.66-67).",
     fonte: "H2 p. 66-67" }),
+  // Varredura final 2026-12-27: Dif total -(1+n) (1 alvo -2, 2
+  // alvos -3, 3 alvos -4 — antes -(n+3) multi), condição por
+  // nível (Nv5 amedrontado, Nv7 aterrorizado) e imunidade de
+  // cena após falhar executada no _aplicarConsequenciaRestrita.
   "hebinomichi:infligirMedo": (x) => P({ completa: true, area: true,
-    resistencia: R("int", difPadrao(x, -2
-      - (Math.max(1, Math.trunc(Number(x.quantidadeAlvos)) || 1) > 1
-        ? 1 + Math.max(1, Math.trunc(Number(x.quantidadeAlvos)) || 1) : 0)),
+    resistencia: R("int", difPadrao(x,
+      -(1 + Math.max(1, Math.trunc(Number(x.quantidadeAlvos)) || 1))),
       "Inteligência"),
-    condicoes: [c("assustado", 2)],
-    nota: "Infligir Medo: assustado 2 rodadas; redução multi-alvo é do próprio texto (-(1+n)), imune na cena após falhar — imunidade é da mesa (H2 p.39-40).",
+    condicoes: [c(nv(x) >= 7 ? "aterrorizado"
+      : nv(x) >= 5 ? "amedrontado" : "assustado", 2)],
+    imunidadeCena: "infligirMedo",
+    nota: "Infligir Medo: assustado 2 rodadas (Nv5 amedrontado, Nv7 aterrorizado); Dif -(1+n) alvos; quem falha fica imune a este efeito até o fim da cena (H2 p.39-40).",
     fonte: "H2 p. 39-40" }),
   "jingokuon:sonsDeGuizo": (x) => P({ completa: true,
     resistencia: R("vig", difPadrao(x, -2), "Vigor"),
@@ -100,42 +127,42 @@ const CONSEQUENCIA = {
     danoBase: 2 * nv(x) + (nv(x) >= 4 ? 2 : 0),
     nota: "Ebulição: sem acerto, Agi/Prontidão Dif 8+2×nível usado (Nv4+ Dif+1/dano+2, Ebulição 2); impedido/sem deslocamento não testa — mesa marca só quem testa; Dif cheia por alvo — texto não manda reduzir (R1, Ricardo 2026-12-26) (GAS p.103-105).",
     fonte: "GAS p. 103-105" }),
-  // ii/iv parcial: acerto/defesa declarados pela mesa, consequência aqui
-  "nara:kageShibari": (x) => P({ area: true,
+  // ii/iv: acerto provado no fluxo ataque×defesa (ataque cc/cd)
+  "nara:kageShibari": (x) => P({ ataque: "cd", completa: true, area: true,
     condicoes: [c("indefeso", Math.min(6, 1 + nv(x)))],
     concentracaoUsuario: true,
-    nota: "Kage Shibari: CD bem-sucedido declarado pela mesa → paralisado até 1+nível do poder turnos (máx.6), usuário imóvel/concentrado; escapar Força Dif 9+nível usado+½Int (LB p.168-169).",
+    nota: "Kage Shibari: CD provado no fluxo → paralisado até 1+nível do poder turnos (máx.6), usuário imóvel/concentrado; escapar Força Dif 9+nível usado+½Int (LB p.168-169).",
     fonte: "LB p. 168-169" }),
-  "nara:kageMane": (x) => P({ area: true,
+  "nara:kageMane": (x) => P({ ataque: "cd", area: true,
     condicoes: [c("impedido", Math.min(6, 1 + nv(x)))],
     concentracaoUsuario: true, vinculoUsuario: true,
-    nota: "Kage Mane: CD bem-sucedido declarado pela mesa → impedido vinculado ao usuário até 1+nível do poder turnos (máx.6), concentração dele mantém e quebrar/soltar remove; vítima imita deslocamento/gestos do usuário — espelhamento é da mesa; escapar Força Dif 9+nível usado+½Int (LB p.169-170).",
+    nota: "Kage Mane: CD provado no fluxo → impedido vinculado ao usuário até 1+nível do poder turnos (máx.6), concentração dele mantém e quebrar/soltar remove; vítima imita deslocamento/gestos do usuário — espelhamento é da mesa; escapar Força Dif 9+nível usado+½Int (LB p.169-170).",
     fonte: "LB p. 169-170" }),
-  "nara:kagezukami": (x) => P({ area: true,
+  "nara:kagezukami": (x) => P({ ataque: "cd", area: true,
     condicoes: [c("impedido", Math.min(6, 1 + nv(x)))],
     concentracaoUsuario: true,
     nota: "Kagezukami: vítima age mas não se desloca (impedido), usuário imóvel/concentrado; mover a vítima é da cena (LB p.173).",
     fonte: "LB p. 173" }),
-  "nara:kageKubishibari": (x) => P({
+  "nara:kageKubishibari": (x) => P({ ataque: "cd", completa: true,
     tick: { danoFixo: nv(x), turnos: Math.min(6, 1 + nv(x)) },
     concentracaoUsuario: true,
     nota: "Kage Kubishibari: dano fixo de sufocamento = nível usado no fim de cada turno do usuário (tick no início do turno da vítima); escapar Força ação padrão volta ao Mane/Shibari (LB p.171).",
     fonte: "LB p. 171" }),
-  "senju:selarChakra": (x) => P({ area: true,
+  "senju:selarChakra": (x) => P({ ataque: "cd", completa: true, area: true,
     drenoChakra: Math.ceil(nv(x) / 2),
-    nota: "Selar Chakra: atingido pelo Raio (mesa declara) perde chakra = metade do nível usado (p/ cima, LB p.26); dano do Raio é do fluxo de ataque (LB p.176-177).",
+    nota: "Selar Chakra: atingido pelo Raio (acerto provado no fluxo) perde chakra = metade do nível usado (p/ cima, LB p.26); dano do Raio é do fluxo de ataque (LB p.176-177).",
     fonte: "LB p. 176-177" }),
-  "hyuuga:jukenpoIchigekishin": () => P({ area: true,
+  "hyuuga:jukenpoIchigekishin": () => P({ ataque: "cc", completa: true, area: true,
     resistencia: R("agi", 13, "Acrobacia"),
     condicoes: [c("caido")],
     nota: "Ichigekishin: atingido (CD declarado) testa Acrobacia Dif 13 ou caído; agarrando não defende (LB p.160).",
     fonte: "LB p. 160" }),
-  "hyuuga:hakkeshouKaiten": (x) => P({ area: true,
+  "hyuuga:hakkeshouKaiten": (x) => P({ ataque: "cc", completa: true, area: true,
     resistencia: R("agi", 7 + 2 * nv(x), "Acrobacia/Vigor"),
     condicoes: [c("caido")],
     nota: "Kaiten ofensivo: atingido testa Acrobacia/Vigor Dif 7+2×nível do poder ou caído (LB p.160-161).",
     fonte: "LB p. 160-161" }),
-  "hyuuga:hakkeKuushou": (x) => P({
+  "hyuuga:hakkeKuushou": (x) => P({ ataque: "cd",
     resistencia: R("agi", 9 + 2 * nv(x), "Acrobacia/Força"),
     condicoes: [c("caido")],
     nota: "Kuushou: atingido testa Acrobacia/Força Dif 9+2×nível de Juuken ou jogado 3m e caído (empurrão é da cena) (LB p.161).",
@@ -144,40 +171,40 @@ const CONSEQUENCIA = {
   "hyuuga:hakkeRokujuuyonShou": (x) => hakke(x, 4),
   "hyuuga:hakkeHyakunijuuhachiShou": (x) => hakke(x,
     5 + Math.floor(Math.max(0, nv(x) - 8) / 3)),
-  "mei:petrificacao": (x) => P({ area: nv(x) >= 9,
+  "mei:petrificacao": (x) => P({ ataque: "cd", completa: true, area: nv(x) >= 9,
     resistencia: R("vig", difPadrao(x, -2), "Vigor"),
     condicoes: [c("impedido")],
     nota: "Petrificação: atingido testa Vigor Dif padrão-2 ou impedido; libertar Força/Escapar Dif comum ou destruir dureza comum (H2 p.111).",
     fonte: "H2 p. 111" }),
-  "mei:ondaQueimante": (x) => P({
+  "mei:ondaQueimante": (x) => P({ ataque: "cd", completa: true,
     danoBase: nv(x) >= 6 ? nv(x) + Math.ceil(atr(x, "espirito") / 2) : nv(x),
     tick: { danoFixo: nv(x), turnos: 3,
       resistencia: R("vig", difPadrao(x, -2), "Vigor") },
-    nota: "Onda Queimante: defesa falhou (mesa declara) → dano base agora + mesmo dano fixo/turno por 3 turnos, Vigor Dif padrão-2 como reação evita o fixo; depois vira Carga de Lava (H2 p.110-111).",
+    nota: "Onda Queimante: defesa falhou no fluxo → dano base agora + mesmo dano fixo/turno por 3 turnos, Vigor Dif padrão-2 como reação evita o fixo; depois vira Carga de Lava (H2 p.110-111).",
     fonte: "H2 p. 110-111" }),
-  "mei:cargaDeLava": (x) => P({
+  "mei:cargaDeLava": (x) => P({ ataque: "cd",
     condicoes: nv(x) >= 7 ? [c("lento")] : [],
     nota: "Carga de Lava: atingido ganha carga (1 compartimento preenchido/carga; Nv7 -2m/carga — lento como estado); quebrar Força/Escapar Dif comum ação parcial (H2 p.110).",
     fonte: "H2 p. 110" }),
-  "mei:neblinaAcida": (x) => P({ area: true,
+  "mei:neblinaAcida": (x) => P({ ataque: "cd", area: true,
     resistencia: R("vig", difPadrao(x, -2), "Vigor"),
     tick: { danoFixo: nv(x) >= 10 ? Math.ceil(nv(x) / 2)
       : nv(x) >= 8 ? 3 : 2, turnos: 99,
       resistencia: R("vig", difPadrao(x, -2), "Vigor"),
       sucessosParaEncerrar: 3 },
-    nota: "Neblina Ácida: atingido (defesa declarada) testa Vigor Dif comum-2 ou intoxicado — dano Vit/turno até 3 sucessos no fim do turno (tick aproxima no início); concentração/expansão da cena (H2 p.112-113).",
+    nota: "Neblina Ácida: atingido no fluxo testa Vigor Dif comum-2 ou intoxicado — dano Vit/turno até 3 sucessos no fim do turno (tick aproxima no início); concentração/expansão da cena (H2 p.112-113).",
     fonte: "H2 p. 112-113" }),
-  "shouton:prisaoCristalina": (x) => P({ area: nv(x) >= 9,
+  "shouton:prisaoCristalina": (x) => P({ ataque: "cd", completa: true, area: nv(x) >= 9,
     condicoes: [c("impedido"), c("indefeso")],
     concentracaoUsuario: true,
     nota: "Prisão Cristalina = Prisão de Água Nv3: paralisado (respira/fala) enquanto concentrar, sem contato mantido (H2 p.125; LB p.112).",
     fonte: "H2 p. 125" }),
-  "sanbiSuiton:sangoshou": (x) => P({
+  "sanbiSuiton:sangoshou": (x) => P({ ataque: "cc",
     condicoes: nv(x) >= 6 ? [c("impedido"), c("debilitado")]
       : [c("lento"), c("debilitado")],
-    nota: "Sangoshou: toque acertou (mesa declara) → lento+debilitado resto da cena (Nv6 impedido; Nv10 indefeso se não livrar até fim do 2º turno — mesa); libertar Força Dif 9+2×nível do 2º turno (GAS p.101-102). Custo = nível usado (R5, Ricardo 2026-12-26).",
+    nota: "Sangoshou: toque provado no fluxo CC → lento+debilitado resto da cena (Nv6 impedido; Nv10 indefeso se não livrar até fim do 2º turno — mesa); libertar Força Dif 9+2×nível do 2º turno (GAS p.101-102). Custo = nível usado (R5, Ricardo 2026-12-26).",
     fonte: "GAS p. 101-102" }),
-  "rokubiSuiton:bolhaTinta": (x) => P({ area: nv(x) >= 5,
+  "rokubiSuiton:bolhaTinta": (x) => P({ ataque: "cd", completa: true, area: nv(x) >= 5,
     danoBase: nv(x) + Math.ceil(atr(x, "espirito") / 2),
     condicoes: [c("cego", 1)],
     nota: "Bolha de Tinta: dano comum + cego 1 turno; 2ª vez na cena sucesso automático p/ evitar é da mesa (GAS p.106-107).",
@@ -195,24 +222,24 @@ const CONSEQUENCIA = {
       danoFixo: nv(x) + Math.ceil(atr(x, "espirito") / 2) },
     nota: "Afogar: alvo agarrado (mesa declara) sufoca, dano fixo comum; libertar causando dano à bolha (absorção 1, dureza comum) (H1 p.12-13).",
     fonte: "H1 p. 12-13" }),
-  "rokubiSuiton:bolhaSufocante": (x) => P({
+  "rokubiSuiton:bolhaSufocante": (x) => P({ ataque: "cd", completa: true,
     condicoes: [c("sufocamento")],
     sufocamento: { dif: difPadrao(x),
       danoFixo: nv(x) + Math.ceil(atr(x, "espirito") / 2) },
     nota: "Bolha Sufocante: sufocamento dano fixo comum; libertar causando qualquer dano à bolha (dureza comum) (GAS p.106-107).",
     fonte: "GAS p. 106-107" }),
-  "zetsu:chuvaDeEsporos": (x) => P({ area: true,
+  "zetsu:chuvaDeEsporos": (x) => P({ ataque: "cd", completa: true, area: true,
     tick: { drenoChakra: Math.ceil(nv(x) / 2), turnos: 10,
       condicaoApos: { turnos: nv(x) >= 10 ? 1 : 3, id: "impedido" },
       condicaoApos2: { turnos: nv(x) >= 10 ? 5 : 8, id: "indefeso" } },
-    nota: "Chuva de Esporos: defesa falhou (mesa declara) → drena metade do nível usado/turno, impedido após 3 turnos (Nv10: 1), indefeso após 8 (Nv10: 5); recolher/clone Zetsu é da cena (H2 p.135).",
+    nota: "Chuva de Esporos: defesa falhou no fluxo → drena metade do nível usado/turno, impedido após 3 turnos (Nv10: 1), indefeso após 8 (Nv10: 5); recolher/clone Zetsu é da cena (H2 p.135).",
     fonte: "H2 p. 135" }),
-  "uzumaki:kongouFuusa": (x) => P({
+  "uzumaki:kongouFuusa": (x) => P({ ataque: "cd", completa: true,
     condicoes: [c("indefeso", 5)],
     concentracaoUsuario: true,
-    nota: "Kongou Fuusa Capturar: CD bem-sucedido (mesa declara) → paralisado máx.5 turnos concentração; Espírito Dif 9+Esp do usuário/turno ou sem chakra, Força mesma Dif p/ livrar (LB p.195).",
+    nota: "Kongou Fuusa Capturar: CD provado no fluxo → paralisado máx.5 turnos concentração; Espírito Dif 9+Esp do usuário/turno ou sem chakra, Força mesma Dif p/ livrar (LB p.195).",
     fonte: "LB p. 195" }),
-  "shimura:jigoJubakuNoIn": (x) => P({
+  "shimura:jigoJubakuNoIn": (x) => P({ ataque: "cc",
     condicoes: [c("indefeso")],
     nota: "Jigo Jubaku: selo aplicado (disputado+toque declarados) e ativado → paralisado enquanto sustentado; libertar Espírito Dif 9+2×nível ação padrão (H2 p.10).",
     fonte: "H2 p. 10" }),
@@ -226,21 +253,22 @@ const CONSEQUENCIA = {
   "senninka:transferenciaCelular": () => P({ transferenciaVitalidade: true,
     nota: "Transferência Celular: fora de combate, transfere toda a Vitalidade restante do alvo p/ o usuário (mesmo negativa), matando-o; inverso doar é da mesa (H1 p.82).",
     fonte: "H1 p. 82" }),
-  "jinton:adicaoDePeso": () => P({
+  "jinton:adicaoDePeso": () => P({ ataque: "cc", completa: true,
     condicoes: [c("lento")],
     nota: "Aumentar Peso: toque+CC declarados → Sobrepeso resto da cena sustentado (-3m, -1 mobilidade/Força/Agilidade; lento como estado) (H2 p.73-74).",
     fonte: "H2 p. 73-74" }),
-  "nintaijutsu:straight": (x) => P({
-    resistencia: R("vig", difPadrao(x), "Vigor"), condicoes: [c("caido")],
-    nota: "Straight: atingido testa Vigor (Dif padrão — texto não fecha outra) ou arremessado 10m+2m/Força e caído (empurrão cena) (H1 p.63).",
+  "nintaijutsu:straight": (x) => P({ ataque: "cc",
+    resistencia: R("vig", difNintai(x), "Vigor"), condicoes: [c("caido")],
+    danoBase: danoNintai(x),
+    nota: "Straight: atingido testa Vigor Dif padrão Nintaijutsu (7+nível+½Força, H1 p.62) ou arremessado 10m+2m/Força e caído (empurrão cena) (H1 p.63).",
     fonte: "H1 p. 63" }),
-  "nintaijutsu:guillotineDrop": (x) => P({
-    resistencia: R("vig", difPadrao(x), "Vigor"),
+  "nintaijutsu:guillotineDrop": (x) => P({ ataque: "cc", completa: true,
+    resistencia: R("vig", difNintai(x), "Vigor"), danoBase: danoNintai(x),
     condicoes: [c("atordoado", 1), c("caido", 1)],
     nota: "Guillotine Drop: atingido testa Vigor ou atordoado+caído 1 turno (H1 p.64).",
     fonte: "H1 p. 64" }),
-  "nintaijutsu:reverseChop": (x) => P({
-    resistencia: R("vig", difPadrao(x), "Vigor"),
+  "nintaijutsu:reverseChop": (x) => P({ ataque: "cc", completa: true,
+    resistencia: R("vig", difNintai(x), "Vigor"), danoBase: danoNintai(x),
     condicoes: [c("atordoado", 1), c("caido", 1)],
     nota: "Reverse Chop: como Guillotine Drop, grau mín.3 no dano (fluxo de ataque) (H1 p.64).",
     fonte: "H1 p. 64" }),
@@ -248,43 +276,43 @@ const CONSEQUENCIA = {
   "inuzuka:tsuuga": (x) => derrubarCC(x, "LB p. 166"),
   "inuzuka:garouga": (x) => derrubarCC(x, "LB p. 167"),
   "inuzuka:ooigaGatenga": (x) => derrubarCC(x, "LB p. 167"),
-  // ii dano base fechado (defesa declarada; grau rolado no executor)
+  // ii dano base fechado (acerto provado no fluxo; grau rolado no executor)
   "bakuton:jiraiken": (x) => danoArea(x, "H2 p. 19-20"),
   "bakuton:jiraikenExplosaoAberta": (x) => danoArea(x, "H2 p. 21"),
   "bakuton:jiraikenExplosaoControlada": (x) => danoArea(x, "H2 p. 21"),
-  "jinton:genkaiHakuriNoJutsu": (x) => P({ area: true,
+  "jinton:genkaiHakuriNoJutsu": (x) => P({ ataque: "cd", completa: true, area: true,
     danoBase: nv(x) + atr(x, "espirito"),
-    nota: "Genkai Hakuri: dano nível do poder+Espírito nos marcados que falharam na defesa (mesa declara) (H2 p.75-76).",
+    nota: "Genkai Hakuri: dano nível do poder+Espírito nos marcados atingidos no fluxo (H2 p.75-76).",
     fonte: "H2 p. 75-76" }),
-  "mei:soproConcentrado": (x) => P({
+  "mei:soproConcentrado": (x) => P({ ataque: "cd",
     danoBase: nv(x) + Math.ceil(atr(x, "espirito") / 2),
     nota: "Sopro Concentrado: dano comum, ignora 1 dureza de corpo (Nv7 toda) — dureza é do fluxo; aqui dano base nos atingidos declarados (H2 p.112).",
     fonte: "H2 p. 112" }),
-  "ranton:feixeDeLuz": (x) => P({ area: true,
+  "ranton:feixeDeLuz": (x) => P({ ataque: "cd", completa: true, area: true,
     danoBase: nv(x) + Math.ceil(atr(x, "espirito") / 2),
     nota: "Feixe de Luz: dano comum em linha nos atingidos declarados; ignora 2 dureza de barreira/objeto (H2 p.116-117).",
     fonte: "H2 p. 116-117" }),
-  "ranton:circoDeLaser": (x) => P({ area: true, danoBase: 2,
+  "ranton:circoDeLaser": (x) => P({ ataque: "cd", area: true, danoBase: 2,
     nota: `Circo de Laser: ${nv(x)} laser(es) de 2 de dano base; aqui 2 por marcado atingido declarado, refazer/reflexão é da cena (H2 p.117-118).`,
     fonte: "H2 p. 117-118" }),
-  "shakuton:kajousatsu": (x) => P({
+  "shakuton:kajousatsu": (x) => P({ ataque: "cd",
     danoBase: nv(x) + Math.ceil(atr(x, "espirito") / 2),
     concentracaoUsuario: true,
     nota: "Kajousatsu: esfera concentração máx.4 turnos; dano comum no marcado atingido declarado (Passo livre é da cena) (H2 p.122-123).",
     fonte: "H2 p. 122-123" }),
-  "kibakuNendo:minaExplosiva": (x) => P({ area: true,
+  "kibakuNendo:minaExplosiva": (x) => P({ ataque: "cd", area: true,
     danoBase: nv(x) + Math.ceil(atr(x, "espirito") / 2),
-    nota: "Mina Explosiva: dano padrão do poder nos marcados na área que falharam (mesa declara); ativação/remota é da cena (H2 p.78-79).",
+    nota: "Mina Explosiva: dano padrão do poder nos marcados na área atingidos no fluxo; ativação/remota é da cena (H2 p.78-79).",
     fonte: "H2 p. 78-79" }),
-  "rokubiSuiton:soproAcido": (x) => P({ area: true,
+  "rokubiSuiton:soproAcido": (x) => P({ ataque: "cd", completa: true, area: true,
     danoBase: nv(x) + Math.ceil(atr(x, "espirito") / 2),
     nota: "Sopro Ácido = Sopro Destrutivo: dano comum em cone nos atingidos declarados (GAS p.106-107).",
     fonte: "GAS p. 106-107" }),
-  "aburame:mushidama": (x) => P({ area: true,
+  "aburame:mushidama": (x) => P({ ataque: "cd", area: true,
     danoBase: nv(x) + Math.ceil(atr(x, "espirito") / 2),
     nota: "Mushidama = Sopro Destrutivo: dano comum nos atingidos declarados; dreno de chakra sem quantidade fechada no texto — mesa (LB p.150).",
     fonte: "LB p. 150" }),
-  "senju:daijurin": (x) => P({ area: true,
+  "senju:daijurin": (x) => P({ ataque: "cd", completa: true, area: true,
     danoBase: 2 * nv(x),
     nota: "Daijurin = Raio: dano 2×nível usado nos atingidos declarados (LB p.178).",
     fonte: "LB p. 178" }),
@@ -298,7 +326,106 @@ const CONSEQUENCIA = {
     condicoes: [c("exausto")], condicoesSucesso: [c("fatigado")],
     permanenteIntDelta: -4,
     nota: "Tsukuyomi Torturador: Inteligência Dif 11+Int do usuário — falha exausto até curar, sucesso fatigado (volta a exausto no fim da cena — mesa); em qualquer resultado -4 Inteligência permanente (AE, removível só por Iryou Ninjutsu 9/mestre), coma (inconsciente) se Int chegar a 0 (R4, Ricardo 2026-12-26) (LB p.191).",
-    fonte: "LB p. 191" })
+    fonte: "LB p. 191" }),
+  // P3 débito sem plano (2026-12-27): livro fecha número, acerto/
+  // contato/agarrar declarados pela mesa = parcial honesto.
+  "nintaijutsu:elbow": (x) => P({ ataque: "cc",
+    resistencia: R("vig", difNintai(x, 2), "Vigor"),
+    nota: `Elbow: atingido testa Vigor Dif padrão+2 ou arremessado ${5 + atr(x, "forca")}m sem cair${nv(x) >= 5 ? `; Nv5 mesmo passando afasta ${(5 + atr(x, "forca")) / 2}m` : ""} (empurrão cena) (H1 p.63).`,
+    fonte: "H1 p. 63" }),
+  "nintaijutsu:lariat": (x) => P({ ataque: "cc", completa: true, danoBase: danoNintai(x) + 1,
+    nota: "Lariat: dano comum+1 nos atingidos declarados; após o ataque corre +5m ou não pode usar; Nv8 +1/5m antes do ataque máx.+3 é distância da cena, não somado (H1 p.63).",
+    fonte: "H1 p. 63" }),
+  "nintaijutsu:lingerBomb": (x) => P({ danoBase: nv(x) + atr(x, "forca"),
+    nota: "Linger Bomb: Agarrar bem-sucedido declarado -> dano nível+Força integral, sem bônus de dano de qualquer tipo (H1 p.64).",
+    fonte: "H1 p. 64" }),
+  "kaguya:sawarabiNoMai": (x) => P({ ataque: "cd", area: true,
+    danoBase: atr(x, "vigor"),
+    resistencia: atr(x, "vigor") >= 18
+      ? R("prontidao", 9 + atr(x, "vigor"), "Prontidão") : null,
+    condicoes: atr(x, "vigor") >= 18 ? [c("desprevenido", 1)] : [],
+    nota: `Sawarabi no Mai: lanças dano base = Vigor, dureza ${2 * atr(x, "vigor")}, Dif dos testes 9+Vigor; Vigor 18+ = Lança Nv9 (Prontidão ou desprevenido) (H1 p.17; LB p.99).`,
+    fonte: "H1 p. 17" }),
+  "kibakuNendo:nendoBunshinVolatil": (x) => P({ area: true,
+    danoBase: nv(x) + Math.ceil(atr(x, "espirito") / 2),
+    nota: "Nendo Bunshin Volátil explodiu: dano padrão Kibaku Nendo nos marcados na área que falharam (mesa declara gatilho/defesa); por faísca CD do criador, por técnica acerto automático com dano da técnica pela metade (H2 p.77-80).",
+    fonte: "H2 p. 77-80" }),
+  "rinnegan:ningendo": (x) => P({
+    resistencia: R("esp", 9 + atr(x, "concentracao"), "Espírito"),
+    danoFixo: atr(x, "concentracao"),
+    nota: "Ningendō: só indefeso, concentração; Espírito Dif 9+Concentração/turno, dano fixo = Concentração/turno; 4º turno Vigor Dif 9 ou morte e fato específico — turnos/morte são da cena (H1 p.68).",
+    fonte: "H1 p. 68" }),
+  "rinnegan:gedoNarakaMaior": (x) => P({
+    curaVitalidade: Math.min(atr(x, "espirito"),
+      3 * Math.max(0, Math.trunc(Number(x.custoChakra)) || 0)),
+    nota: "Naraka Maior: corpo reanimado marcado recupera 3 Vitalidade por chakra pago, máx. Espírito; manter na boca por concentração repete por turno (H1 p.75).",
+    fonte: "H1 p. 75" }),
+  "choujuGiga:desenhosRastreadores": (x) => P({ area: true,
+    resistencia: nv(x) >= 7 ? null
+      : R("furtividade", difPadrao(x), "Furtividade"),
+    nota: `Desenhos Rastreadores: até Arte desenhos, alcance ${nv(x) >= 7 ? 50 : 20}m, varredura ${nv(x) >= 7 ? 2 : 5} rodadas; escondido testa Furtividade Dif comum ou encontrado${nv(x) >= 7 ? " (Nv7 sem direito ao teste)" : ""}; usuário desprevenido ao conectar a visão (H2 p.25-29).`,
+    fonte: "H2 p. 25-29" }),
+  "shouton:cristalizacao": (x) => P({ ajusteGrau: 1, completa: true,
+    nota: "Cristalização: ação livre, 4 chakra, +1 grau de dano (máx. Grau 4) na técnica Shouton com teste de acerto que atingir alvo que sofreu Congelamento na rodada anterior — armada no HUD e consumida no cálculo de dano do ataque (H2 p.123-124; decisão Ricardo 2026-12-27).",
+    fonte: "H2 p. 123-124" }),
+  // Lote LB 2026-12-27 — restritos sem plano (47): núcleo fechado,
+  // cena honesta no resto. Dif padrão LB p.91 onde o texto manda testar.
+  "yamanaka:shintenshin": (x) => P({ condicoes: [c("controlado")],
+    condicoesUsuario: ["indefeso"],
+    nota: `Shintenshin: controle total por 1 dia/nível (alcance ${5 + atr(x, "inteligencia")}m, até 100x p/ o corpo); alvo livre testa Agi/Prontidão como reação (Dif da mesa — não consta) e Int no 2º turno p/ expulsar; corpo do usuário indefeso, dano no controlado reflete como mental (cena) (LB p.196-198).`,
+    fonte: "LB p. 196-198" }),
+  "yamanaka:shindenshin": (x) => P({ area: true,
+    resistencia: R("int", difPadrao(x), "Inteligência"),
+    nota: `Shindenshin: contato telepático com até ${nv(x)} alvo(s) (alcance ${10 + 2 * atr(x, "inteligencia")}m); quem não quer testa Int Dif padrão ou recebe; Sensor de Mentes é sentido próprio (LB p.199).`,
+    fonte: "LB p. 199" }),
+  "yamanaka:shintenBunshin": (x) => P({ area: true,
+    condicoes: [c("controlado")], condicoesUsuario: ["indefeso"],
+    nota: `Shinten Bunshin: 2 corpos inanimados/animais controlados por ${10 * nv(x)} min, usuário indefeso; ações dos corpos são da cena (LB p.199-200).`,
+    fonte: "LB p. 199-200" }),
+  "yamanaka:shinranshin": (x) => P({ completa: true, area: nv(x) >= 8,
+    resistencia: R("int", difPadrao(x), "Inteligência"),
+    condicoes: [c("controlado")], concentracaoUsuario: true,
+    vinculoUsuario: true,
+    nota: `Shinranshin: Int Dif padrão ou corpo controlado sob concentração do usuário (sem penalidade de mente fora do corpo; Nv8 até 3 alvos, dano deles metade com 2+); ações da vítima no fim do turno do Yamanaka são da cena (LB p.200).`,
+    fonte: "LB p. 200" }),
+  "yamanaka:shintenKugutsuJuin": () => P({ condicoes: [c("controlado")],
+    condicoesUsuario: ["indefeso"], concentracaoUsuario: true,
+    nota: "Shinten Kugutsu Juin: boneco acertou/sofreu dano (mesa declara) -> mente da vítima no boneco sem teste, usuário no corpo dela, concentração; boneco precisões -3, dureza 0, absorção 35 (LB p.200-201).",
+    fonte: "LB p. 200-201" }),
+  "nara:kageManeShuriken": () => P({ ataque: "cd", condicoes: [c("indefeso", 2)],
+    concentracaoUsuario: true,
+    nota: "Kage Mane Shuriken: arremesso na sombra provado no fluxo CD ( -2 Esquiva/Antecipar se não sabia) -> paralisado como Shibari, concentração máx.2 turnos; Mane no mesmo alvo vira ação livre pagando custo (LB p.170-171).",
+    fonte: "LB p. 170-171" }),
+  "nara:kageyose": (x) => P({ ataque: "cd", area: true, condicoes: [c("impedido")],
+    concentracaoUsuario: true,
+    nota: `Kageyose Algema de Sombra = Algemar Nv6 (1 alvo/2 filamentos, máx.${2 * nv(x)} filamentos), dureza ${nv(x) + Math.ceil(atr(x, "inteligencia") / 2)} (nível+½Int), libertar Dif do Kage Mane (LB p.171-172).`,
+    fonte: "LB p. 171-172" }),
+  "nara:kageNui": () => P({ ataque: "cd", area: true, danoBase: 1,
+    nota: "Kage Nui: cada agulha 1 de dano base nos atingidos no fluxo; Costurar completa grau3+ -> impedido sustentado (Algemar), repetir -> paralisado concentração, sem Escapar (mesa declara grau) (LB p.172).",
+    fonte: "LB p. 172" }),
+  "senju:nittenSuishu": () => P({ condicoes: [c("inconsciente")],
+    concentracaoUsuario: true,
+    nota: "Nitten Suishu: concentração até fim da rodada suprime chakra bijuu, Jinchuuriki desativa e inconsciente 10 min (mesa declara alvo/rodada; segue Selar Chakra) (LB p.179).",
+    fonte: "LB p. 179" }),
+  "senju:senpouShinSusenju": (x) => P({ ataque: "cd", area: true,
+    danoBase: 9 + Math.ceil(atr(x, "espirito") / 2),
+    nota: "Shin Susenju (só PdM): Flechas Nv9 pelo Golem Nv10 em Modo Eremita, 5 Chakra Senjutsu + Maximizar; dano comum Nv9 nos atingidos declarados (LB p.179).",
+    fonte: "LB p. 179" }),
+  "uchiha:hipnoseSharingan": (x) => P({ completa: true,
+    resistencia: R("int", 8 + atr(x, "inteligencia"), "Inteligência"),
+    condicoes: [c("controlado")],
+    nota: "Hipnose Sharingan: Int Dif 8+Int (Ilusão Profunda inclusa) ou efeito escolhido (informação/atitude/nocautear capanga/paralisar/controlar capanga); núcleo controlado, escolha/cena da mesa (LB p.186).",
+    fonte: "LB p. 186" }),
+  "uchiha:kamui": (x) => P({ danoFixo: atr(x, "espirito"),
+    sangrando: 5, condicoes: [c("amputado")],
+    nota: "Kamui Abdução Ofensiva: 3 acertos LM ou crítico declarados pela mesa -> dano fixo = Espírito, amputa braço, sangrando x5 (LB p.190). Subações/custos no executor próprio.",
+    fonte: "LB p. 190" }),
+  "jinchuuriki:nikudanHariSensha": (x) => derrubarCC(x, "LB p. 152"),
+  "akimichi:nikudanHariSensha": (x) => derrubarCC(x, "LB p. 152"),
+  "aburame:mushiBunshin": () => P({
+    nota: "Mushi Bunshin: clone drena chakra = insetos nele ao atacar/ser atacado desarmado (quantidade da cena, teto metade dos kikaichuus); clone é ator da cena (LB p.148-149).",
+    fonte: "LB p. 148-149" })
+
 };
 function hakke(x, porGolpe) {
   return P({ drenoChakra: 3 * porGolpe,
@@ -308,16 +435,53 @@ function hakke(x, porGolpe) {
     fonte: "LB p. 161-162" });
 }
 function derrubarCC(x, fonte) {
-  return P({ resistencia: R("vig", 2 + atr(x, "cc"), "Vigor"),
+  return P({ ataque: "cc", completa: true,
+    resistencia: R("vig", 2 + atr(x, "cc"), "Vigor"),
     condicoes: [c("caido")],
     nota: `Atropelar/investida: atingido testa Vigor Dif 2+CC ou derrubado (${fonte}).`,
     fonte });
 }
 function danoArea(x, fonte) {
-  return P({ area: true,
+  return P({ area: true, ataque: "cd", completa: true,
     danoBase: nv(x) + Math.ceil(atr(x, "espirito") / 2) + 2,
-    nota: `Explosão Bakuton: dano nível do poder+½Espírito+2 nos marcados que falharam na defesa (mesa declara; metade na área é do fluxo) (${fonte}).`,
+    nota: `Explosão Bakuton: dano nível do poder+½Espírito+2 nos marcados atingidos no fluxo (metade na área é do fluxo) (${fonte}).`,
     fonte });
+}
+/** Cristalização (H2 p.123-124; Ricardo 2026-12-27): armada
+ * antes, consumida só no acerto de técnica Shouton com teste de
+ * acerto contra quem sofreu Congelamento na rodada anterior. */
+export function cristalizacaoElegivel({ armada = false, poderId = "",
+  testeAcerto = false, congelamentoRodada = null,
+  rodadaAtual = null, combatIdAtual = null } = {}) {
+  // P1-4: só carimbo {combatId, round} do mesmo combate vale
+  // (rodada+1 de combate novo não é a rodada seguinte; número
+  // legado sem combatId é justamente o risco — não vale).
+  const carimbo = congelamentoRodada
+    && typeof congelamentoRodada === "object"
+    ? congelamentoRodada : null;
+  const rodadaCongelamento = carimbo?.round ?? null;
+  return armada === true && poderId === "shouton"
+    && testeAcerto === true
+    && Number.isInteger(rodadaCongelamento)
+    && Number.isInteger(rodadaAtual)
+    && rodadaAtual === rodadaCongelamento + 1
+    && !!carimbo?.combatId && carimbo.combatId === combatIdAtual;
+}
+export function grauComCristalizacao(grau) {
+  // P1-4: +1 com teto Grau 4, mas nunca REDUZ grau já maior
+  // (5 por ajuste/piso virava 4; 4.5 truncava).
+  const g = Math.max(0, Math.min(5, Number(grau) || 0));
+  return Math.max(g, Math.min(4, Math.floor(g) + 1));
+}
+/** Conexão-Boneco (H2 p.46-47): todo dano ao boneco vai integral
+ * à vítima (ignora Dureza de Corpo dela); absorção é a vida do
+ * boneco — zerou, quebrou e o ritual encerra. */
+export function danoBonecoJashin({ dano = 0, absorcaoAtual = 0 } = {}) {
+  const d = Math.max(0, Math.trunc(Number(dano)) || 0);
+  const absorcaoRestante = Math.max(0,
+    (Math.trunc(Number(absorcaoAtual)) || 0) - d);
+  return { danoVitima: d, absorcaoRestante,
+    quebrado: d > 0 && absorcaoRestante <= 0 };
 }
 export function planoConsequenciaRestrito(origemId, efeitoId, ctx = {}) {
   const fn = CONSEQUENCIA[`${origemId}:${efeitoId}`];
@@ -336,6 +500,7 @@ const B = (extra) => ({ ativa: true, duracaoTipo: "ver-texto",
   bonusDeslocamento: 0, maxAlvos: null, vooPrecisao: null,
   modoInflamavel: null, difConcentracao: null, danoComum: null,
   encerraAposCombustao: false, esquivaDelta: 0, condicoesUsuario: [],
+  vinculoDano: false, danoArmaDesarmado: 0,
   completa: false, ...extra });
 const dur = (plano, tipo, n) => tipo === "concentracao"
   ? { ...plano, duracaoTipo: tipo, acaoManter: "padrao", difQuebra: 9 + 2 * n }
@@ -354,7 +519,7 @@ const BUFF = {
     fonte: "H2 p. 67-68" }), "sustentada", nv(x)),
   "gobiFutton:aceleracaoVapor": (x) => dur(B({ completa: true,
     condicoesUsuario: ["acelerado"],
-    nota: `Aceleração-Vapor sustentada: acelerado, sem penalidade de armadura pesada${nv(x) >= 8 ? "; Nv8 +3 Agilidade (testes/deslocamento — mesa soma)" : ""} (GAS p.103-105). Custo não muda (R6).`,
+    nota: `Aceleração-Vapor sustentada: acelerado, sem penalidade de armadura pesada${nv(x) >= 8 ? "; Nv8 +3 Agilidade somado em testes/deslocamento" : ""} (GAS p.103-105). Custo não muda (R6).`,
     fonte: "GAS p. 103-105" }), "sustentada", nv(x)),
   "hoshigakure:voo": (x) => dur(B({ completa: true,
     condicoesUsuario: ["alado"], bonusDeslocamento: 10,
@@ -491,6 +656,45 @@ const BUFF = {
   "gorudogumo:kumoSoukei": () => B({
     nota: "Kumo Soukei: teia detecta aproximação/toque na área, mesmo dormindo (H2 p.37).",
     fonte: "H2 p. 37" }),
+  "jiton2:areiaDeFerroVenenosa": () => B({
+    nota: "Areia de Ferro Venenosa: 2 doses/compartimento, 2 min/compartimento, 1 mês, um veneno por vez; 3 compartimentos = Manto envenena contato. Veneno é o estruturado do GAS (Venefício, GAS p.51-86) escolhido na ficha — categoria não consta aqui, mesa aplica o veneno gravado (H2 p.65-69).",
+    fonte: "H2 p. 65-69" }),
+  "jashin:conexaoCorpo": () => dur(B({ vinculoDano: true, vinculoTipo: "corpo", completa: true,
+    nota: "Conexão-Corpo sustentada: todo dano ao usuário também vai à vítima do ritual ignorando Dureza de Corpo; círculo/sangue/saída do círculo são da cena (H2 p.46-47).",
+    fonte: "H2 p. 46-47" }), "sustentada", 1),
+  "jashin:conexaoBoneco": (x) => dur(B({ vinculoDano: true,
+    vinculoTipo: "boneco", completa: true,
+    bonecoAbsorcaoMax: 3 * atr(x, "mecanismos"),
+    bonecoAbsorcaoAtual: 3 * atr(x, "mecanismos"),
+    nota: `Conexão-Boneco sustentada: dano ao boneco também vai integral à vítima ignorando Dureza de Corpo; absorção do boneco = Mecanismos x3 = ${3 * atr(x, "mecanismos")}, círculo/sangue da cena (H2 p.46-47; decisão Ricardo 2026-12-27).`,
+    fonte: "H2 p. 46-47" }), "sustentada", 1),
+  "nintaijutsu:forcaBruta": (x) => B({
+    danoArmaDesarmado: atr(x, "forca") >= 12 ? 4
+      : atr(x, "forca") >= 10 ? 3 : atr(x, "forca") >= 8 ? 2 : 1,
+    nota: "Força Bruta: benefícios do Punho de Ferro no ataque (dano de arma desarmado pela Força, letal/não-letal à escolha), sem dano comum; aceita bônus de dano e aptidão de manobra (H1 p.62; LB p.58-60).",
+    fonte: "H1 p. 62" }),
+  "kaguya:sawarabiNoMai": (x) => B({
+    durezaImaginaria: 2 * atr(x, "vigor"),
+    nota: `Sawarabi no Mai: lanças dureza ${2 * atr(x, "vigor")} (2xVigor), área diâmetro = Vigor; usuário move dentro das lanças como Imergir Nv4 (H1 p.17).`,
+    fonte: "H1 p. 17" }),
+  "senju:golem": (x) => dur(B({
+    nota: `Golem contínuo concentração: mesmos atributos (Força=Espírito ${atr(x, "espirito")}), ${nv(x) >= 10 ? "Colossal, ataques com Selar Chakra grátis" : "Imenso"}, dureza 0, metade da Vitalidade do usuário; curar metade da Vit dele = movimento + metade do custo; 1/cena, ator da cena (LB p.177).`,
+    fonte: "LB p. 177" }), "concentracao", nv(x)),
+  "senju:mokujin": (x) => dur(B({
+    nota: "Mokujin contínuo: segue regras do Golem (avatar de madeira, ator da cena) (LB p.179).",
+    fonte: "LB p. 179" }), "concentracao", nv(x)),
+  "senju:mokuBunshin": () => B({
+    nota: "Moku Bunshin contínuo 1 chakra/clone: Vitalidade 1/5 da Vit do usuário, telepatia, funde com plantas (Imergir Nv2 grátis); ator da cena (LB p.178).",
+    fonte: "LB p. 178" }),
+  "uchiha:mimicaSharingan": (x) => B({
+    nota: `Mímica Sharingan: copiar completa sem teste, reutilizar 1 semana, limite ${Math.min(5, Math.floor(atr(x, "inteligencia") / 4))} técnica(s) (1/4 Int, máx.5), 1 memorizada fora do limite; Anular Técnica paga custo do adversário; técnica copiada é escolha da cena (LB p.185).`,
+    fonte: "LB p. 185" }),
+  "inuzuka:juujinBunshin": () => B({
+    nota: "Juujin Bunshin contínuo toque: companheiro vira cópia do usuário (tamanho/atributos/habilidades/perícias dele, Vit/Chakra do animal); cancela livre, inconsciente ou >metade Vit cancela e não repete na cena; ator da cena (LB p.165-166).",
+    fonte: "LB p. 165-166" }),
+  "aburame:mushiBunshin": () => B({
+    nota: "Mushi Bunshin contínuo 1 chakra/clone: drena chakra = insetos no clone em contato corporal; quantidade/ator da cena (LB p.148-149).",
+    fonte: "LB p. 148-149" }),
   "aburame:interferencia": (x) => dur(B({
     nota: `Interferência sustentada: Sensor na área testa Rastrear Dif comum ${difPadrao(x)} ou assinaturas indistinguíveis (LB p.148).`,
     fonte: "LB p. 148" }), "sustentada", nv(x))
@@ -499,6 +703,49 @@ export function planoBuffRestrito(origemId, efeitoId, ctx = {}) {
   const fn = BUFF[`${origemId}:${efeitoId}`];
   if (!fn) return null;
   return { efeitoId, origemId, nivelUsado: nv(ctx), ...fn(ctx ?? {}) };
+}
+
+/** P1 (2026-12-27): seletores de passiva com consumidor no plano.
+ * difResistencia delta soma na Dif rolada (Peso do Ouro H2 p.63-64,
+ * Sacrifício H2 p.17, Souma H2 p.128-129, Bastão H2 p.136);
+ * gatilhos ganham Dif calculada (padrão-2 ou absoluta do livro);
+ * danoFixo soma onde já há dano fixo. Valor forjado preso em faixa. */
+export function ajustarPlanoComPassivas(plano, passivas = {}, ctx = {}) {
+  if (!plano) return plano;
+  const totais = passivas?.totais ?? {};
+  const faixa = (v, min, max) => typeof v === "number" && Number.isFinite(v)
+    ? Math.min(max, Math.max(min, Math.trunc(v))) : 0;
+  const delta = faixa(totais.difResistencia, -5, 5);
+  const p = { ...plano,
+    resistencia: plano.resistencia ? { ...plano.resistencia,
+      dif: plano.resistencia.dif + delta } : plano.resistencia,
+    tick: plano.tick ? { ...plano.tick,
+      resistencia: plano.tick.resistencia
+        ? { ...plano.tick.resistencia,
+          dif: plano.tick.resistencia.dif + delta }
+        : plano.tick.resistencia } : plano.tick,
+    sufocamento: plano.sufocamento ? { ...plano.sufocamento,
+      dif: plano.sufocamento.dif + delta } : plano.sufocamento,
+    danoFixo: plano.danoFixo > 0
+      ? plano.danoFixo + faixa(totais.danoFixo, 0, 20) : plano.danoFixo,
+    gatilhos: (passivas?.gatilhos ?? []).map((g) => ({ ...g,
+      ...(g.tipo === "resistencia" ? { dif: g.difAbsoluta
+        ?? difPadrao(ctx, g.difDelta ?? 0) } : {}) })) };
+  if (delta) p.nota = `${p.nota} Dif ${delta > 0 ? "+" : ""}${delta} das passivas do usuário.`;
+  return p;
+}
+/** Dureza de criação da passiva (Ouro Pegajoso +2 H2 p.33-34,
+ * Sawarabi 2xVigor H1 p.17) entra no buff consumido; sem buff do
+ * efeito, cria estado mínimo — dureza de item nunca entra aqui. */
+export function ajustarBuffComPassivas(buff, passivas = {}, ctx = {}) {
+  const dureza = typeof passivas?.totais?.dureza === "number"
+    ? Math.min(30, Math.max(0, Math.trunc(passivas.totais.dureza))) : 0;
+  if (!dureza) return buff;
+  const base = buff ?? { efeitoId: ctx.efeitoId ?? "", origemId: ctx.origemId ?? "",
+    nivelUsado: nv(ctx), ...B({}), nota: "", fonte: "" };
+  return { ...base,
+    durezaImaginaria: (base.durezaImaginaria ?? 0) + dureza,
+    nota: `${base.nota} Dureza da criação +${dureza} (passiva do usuário).`.trim() };
 }
 
 /** Chaves que fecham completa nesta frente (descritor consequência). */
@@ -512,3 +759,13 @@ export const CONSEQUENCIA_RESTRITA_COMPLETA = new Set([
 export const CONSEQUENCIA_RESTRITA_PARCIAL = new Set([
   ...Object.keys(CONSEQUENCIA), ...Object.keys(BUFF)]
   .filter((k) => !CONSEQUENCIA_RESTRITA_COMPLETA.has(k)));
+
+/** Lote LB 2026-12-27: passiva executável (fórmula/gate em
+ * planoPassivasH1H2) tem executor fechado no descritor — débito,
+ * não assistido; estado da passiva segue "executavel" (sem inflar
+ * p/ aplicado). */
+export const PASSIVA_EXECUTAVEL_IDS = new Set([
+  "estiloDaLotus", "presaDePrata", "vontadeDoFogo", "maximizar",
+  "kikaichuuNv1", "kikaichuuNv2", "shokaichuu", "kidaichuu",
+  "rinkaichuu", "tenketsuByakugan", "companheiroAnimal",
+  "nidanSharingan", "sandanSharingan", "regeneracao", "milClones"]);

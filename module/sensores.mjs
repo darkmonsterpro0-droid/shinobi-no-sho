@@ -239,6 +239,11 @@ function sentidosDoAtorInterno(ctxBruto) {
   const ctx = objeto(ctxBruto); // onda 217: ctx own-only (idem posse)
   const rastrear = num(ctx.rastrear);
   const espirito = num(ctx.espirito);
+  // Imergir (LB p.103): visão limitada a visaoMaxM (10m; Nv4
+  // sentidos livres = null) — teto só p/ sentidos de visão.
+  const visaoMaxM = typeof ctx.visaoMaxM === "number"
+    && Number.isFinite(ctx.visaoMaxM) && ctx.visaoMaxM > 0
+    ? ctx.visaoMaxM : null;
   // Onda 125: posse/modos/estado só objeto; "false" string não
   // tem nem liga sentido (idem estado.ligado, onda 92).
   const posse = objeto(ctx.posse);
@@ -418,8 +423,12 @@ function sentidosDoAtorInterno(ctxBruto) {
       // Onda 67: sem posse não há alcance (não anunciar número de
       // sentido que o ator não tem). Onda 172: desligado, Kagura
       // anuncia o passivo — flag ativo residual não dobra o chip.
-      alcance: tem ? alcanceDe(s, ativo && !desligadoPor,
-        s.uso === "passivo-ativo" ? ativo && !desligadoPor : ligado) : null,
+      alcance: tem ? (() => {
+        const bruto = alcanceDe(s, ativo && !desligadoPor,
+          s.uso === "passivo-ativo" ? ativo && !desligadoPor : ligado);
+        return bruto != null && visaoMaxM != null && s.categoria === "visao"
+          ? Math.min(bruto, visaoMaxM) : bruto;
+      })() : null,
       // Kagura/Ryoushitsu (LB p. 222–224): números derivados p/ ficha/HUD.
       ...(s.snsId === "sns.efeito-restrito.cla-uzumaki.kaguraShingan" && tem
         ? (() => { const a = alcancesKagura(rastrear, posse.ryoushitsu === true);
