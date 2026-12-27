@@ -228,6 +228,8 @@
     "CombateProximo": "Close combat (enemy within 1 m)",
     "CombateMenos3": "take −3 RD instead of the test",
     "MeteorosMirado": "aimed at marked creatures (−3 accuracy; no Dodge/Anticipate — LB p. 108)",
+
+    "NinpouOpcaoGas": "effect option: Energize both weapons / continuous Flammable / Explosive Wave spending movement / Float descending gently (GAS p. 51–55)",
     "ImpedirSelos": "Prevent Seals (partial action)",
     "SeguirPasso": "Follow Step (partial action)",
     "Descansar": "Rest (night of sleep)",
@@ -764,6 +766,7 @@
       "LutarCegasProntidao": "Blind Fighting Lv2 — Readiness",
       "Livre": "Free",
       "NoAlvoMirado": "on the targeted target",
+      "KongounyoiTransformar": "Transform",
       "KongounyoiAlongar": "Extend",
 
       "KongounyoiAfinar": "Thin",
