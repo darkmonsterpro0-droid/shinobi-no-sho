@@ -273,9 +273,28 @@ const novaTransacao = (prefixo) =>
   `${prefixo}-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 const textoId = (v) => typeof v === "string" ? v.trim() : "";
 /** Onda 233 — escrita que resolve sem aplicar não é sucesso:
- * relida da flag tem de ser o valor gravado (null = ausente). */
-const mesmoValorGravado = (a, b) =>
-  JSON.stringify(a ?? null) === JSON.stringify(b ?? null);
+ * relida da flag tem de ser o valor gravado (null = ausente).
+ * Teste ao vivo v3.77.364: o update do Foundry MESCLA objetos
+ * (chave antiga fora do patch fica) e apaga null — conferir JSON
+ * exato fazia aplicar/desfazer dano avisar "cartão não pôde ser
+ * atualizado" com o efeito já aplicado. Conferência é por
+ * subconjunto: tudo que o patch declarou está lá com o valor;
+ * null declarado = ausente ou null. Array continua exato. */
+const contemValorGravado = (gravado, esperado) => {
+  if (esperado === null || esperado === undefined)
+    return gravado === null || gravado === undefined;
+  if (Array.isArray(esperado))
+    return Array.isArray(gravado)
+      && JSON.stringify(gravado) === JSON.stringify(esperado);
+  if (typeof esperado === "object") {
+    if (!gravado || typeof gravado !== "object" || Array.isArray(gravado))
+      return false;
+    return Object.entries(esperado)
+      .every(([k, v]) => contemValorGravado(gravado[k], v));
+  }
+  return gravado === esperado;
+};
+const mesmoValorGravado = (a, b) => contemValorGravado(a, b);
 /** Derivado é calculado pelo prepare (number); string/array é
  * forjado/velho e não cunha total, limite nem gasto (onda 142). */
 const inteiroDerivado = (v) => typeof v === "number" && Number.isFinite(v)
@@ -7360,9 +7379,11 @@ export class ShinobiActor extends Actor {
    * caminho, tenta 1× de novo e lança se não pousou (chamador
    * já trata erro: claim/rollback/aviso, sem fingir aplicado). */
   static async _atualizarMensagem(msg, patch) {
+    // Subconjunto (ver contemValorGravado): a mescla do Foundry
+    // mantém chave antiga fora do patch e apaga null.
     const conferir = () => Object.entries(patch).every(([k, v]) => {
       let o = msg; for (const x of k.split(".")) o = o?.[x];
-      return JSON.stringify(o ?? null) === JSON.stringify(v ?? null);
+      return contemValorGravado(o, v);
     });
     await msg.update(patch);
     if (conferir()) return msg;
@@ -10175,8 +10196,10 @@ export class ShinobiActor extends Actor {
       if ((this.system?.postura ?? "nenhuma") !== "nenhuma")
         await this.update({ "system.postura": "nenhuma" });
     } catch { resetOk = false; }
-    try { await this.setFlag?.("shinobi-no-sho", "ultimaIniciativa", null); }
-    catch { resetOk = false; }
+    try {
+      if (this.flags?.["shinobi-no-sho"]?.ultimaIniciativa != null)
+        await this.setFlag?.("shinobi-no-sho", "ultimaIniciativa", null);
+    } catch { resetOk = false; }
     // Onda 116: reset parcial não falha em silêncio (o passo do main
     // só logava; modo/flag de cena vivos precisam de conferência).
     if (!resetOk)
@@ -10311,6 +10334,10 @@ export class ShinobiActor extends Actor {
   /** Flag do ator (namespace do sistema), com fallback para stub de teste. */
   _flagAptidao(nome) { return this.flags?.["shinobi-no-sho"]?.[nome] ?? null; }
   async _setFlagAptidao(nome, valor) {
+    // Limpar flag que já está ausente não escreve: o reset de cena
+    // limpa dezenas de flags e unset de ausente marcava o reset
+    // como incompleto num ator comum (teste ao vivo v3.77.364).
+    if (valor === null && this._flagAptidao(nome) === null) return;
     if (typeof this.setFlag !== "function") {
       this.flags = { ...(this.flags ?? {}), "shinobi-no-sho": { ...(this.flags?.["shinobi-no-sho"] ?? {}), [nome]: valor } };
       return;
@@ -27510,7 +27537,18 @@ export class ShinobiItem extends Item {
     // (a regra vive no texto da mecânica, ex.: "sem selos") — TODO.
     // v3.77.251 — catálogo manda com efeito presente; snapshot do
     // item (selos/habilidadeTeste/danoBaseTipo) só vale p/ manual.
-    const efeitoCatalogo = this.type === "jutsu" ? efeitoComumPorId(sys.efeitoId ?? "") : null;
+    // HUD Poder sem item de efeito materializado: o botão do dono
+    // declara o efeito (opts.efeitoId); só vale efeito do próprio
+    // poder dono — conhecido/nível conferem no estado abaixo.
+    const efeitoOpts = this.type === "jutsu" && !(sys.efeitoId ?? "")
+      && (sys.poderId ?? "") && typeof opts?.efeitoId === "string"
+      ? efeitoComumPorId(opts.efeitoId) : null;
+    const efeitoCatalogo = this.type === "jutsu"
+      ? efeitoComumPorId(sys.efeitoId ?? "")
+        ?? (efeitoOpts && (efeitoOpts.poderId === sys.poderId
+          || efeitosEscolhiveisPoderComum(sys.poderId)
+            .some((e) => e.id === efeitoOpts.id)) ? efeitoOpts : null)
+      : null;
     if (this.type === "jutsu" && (efeitoCatalogo ? efeitoCatalogo.selos !== false : (sys.selos ?? true))
       && !actor.lequeSemSelos?.(sys.poderId || efeitoCatalogo?.poderId)) {
       const selos = actor.podeFazerSelos();
