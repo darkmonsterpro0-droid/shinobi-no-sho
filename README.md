@@ -1,3 +1,26 @@
+## v3.77.364 — Principal sem rolar (só a primeira aba) e revisão de design
+
+- Principal em 1300×800 sem rolagem: part sem `scrollable`,
+  encaixe CSS só com a Principal ativa em janela larga/alta,
+  chrome compacto, densidade 24px intacta, pontos/conferência
+  fechada e PdM compactos, Yin/Yang com 11 ações em duas
+  colunas. Poderes, Aptidões, Equipamentos, Kuchiyose e
+  Kugutsu continuam rolando só no corpo da aba.
+- Acessibilidade vence o encaixe: janela menor, fonte
+  112/125%, densidade confortável ou conferência aberta
+  voltam a rolar em vez de cortar conteúdo.
+- Revisão de design geral: identidade Atlas mantida
+  (pergaminho, tinta, lacre, quadrados de informação);
+  prévia nova da Principal/cards. Auditoria achou e corrigiu
+  card do chat em flex indevido, resquício laranja/opacity do
+  rótulo, botão aria-disabled parecendo ativo, falta de
+  :active no chat/diálogo e forced-colors preservando
+  pergaminho sob texto forçado.
+- Prova: teste reproduzindo antes 0/1 → 14/14, suíte
+  test-*20261226/27 46/46 arquivos, caça-erros 461/461,
+  parse 33/33 módulos. Sem teste ao vivo nesta integração;
+  atualizar e conferir Principal/Poderes como mestre/jogador.
+
 ## v3.77.363 — Faltantes dos livros, parciais no fluxo e P1 de estabilidade
 
 - Loop de faltantes até não achar automatizável novo (LB/GAS/

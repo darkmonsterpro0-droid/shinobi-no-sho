@@ -281,7 +281,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static PARTS = {
     header: { template: "systems/shinobi-no-sho/templates/actor/header.hbs" },
     tabs: { template: "systems/shinobi-no-sho/templates/actor/tabs.hbs" },
-    principal: { template: "systems/shinobi-no-sho/templates/actor/principal.hbs", scrollable: [""] },
+    // Principal sem rolar (só a primeira aba, Ricardo 2026-12-27):
+    // sem scrollable; o encaixe de altura vive no CSS e as demais
+    // abas mantêm a rolagem própria.
+    principal: { template: "systems/shinobi-no-sho/templates/actor/principal.hbs" },
     poderes: { template: "systems/shinobi-no-sho/templates/actor/poderes.hbs", scrollable: [""] },
     aptidoes: { template: "systems/shinobi-no-sho/templates/actor/aptidoes.hbs", scrollable: [""] },
     equipamentos: { template: "systems/shinobi-no-sho/templates/actor/equipamentos.hbs", scrollable: [""] },

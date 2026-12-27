@@ -9047,3 +9047,91 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 @media (forced-colors:active){
   .shinobi-no-sho.combat-hud.hud-fichario .window-content :focus-visible:hover{
     outline:3px solid Highlight;outline-offset:2px;box-shadow:none}}
+
+/* Principal sem rolar (só a primeira aba) — Ricardo 2026-12-27.
+   Causa: a Principal herdava .sheet-body rolável e blocos extras
+   (pontos/conferência no Editar, PdM, Yin/Yang com 11 ações)
+   empurravam a última linha para baixo da dobra em 1300×800.
+   Correção só quando a Principal está ativa e a janela é larga/alta
+   o bastante: chrome compacto, densidade 24px intacta, Yin/Yang em
+   duas colunas e overflow fechado. Janela menor, fonte ampliada ou
+   conferência aberta voltam a rolar em vez de cortar conteúdo;
+   Poderes/Aptidões/Equipamentos/Kuchiyose/Kugutsu não mudam. */
+.shinobi-no-sho.sheet.actor .window-content{container-type:size}
+@container (min-width:1100px) and (min-height:700px){
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active){overflow:hidden}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-header-wrap{margin:4px 6px 0;padding:5px 10px;box-shadow:4px 4px 0 #a31f14}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-titulo{padding:2px 8px;line-height:1.15}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-header{padding:4px 6px;gap:6px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .imagens-ator{width:88px;flex-basis:88px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .imagem-ator{width:72px;height:72px;min-width:72px;min-height:72px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .interruptor-imagem{width:88px;min-height:24px;height:24px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .header-fields{gap:3px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .charname input{height:34px;line-height:1}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .header-subtitulo{line-height:1.15}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .identidade{gap:4px 6px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .identidade input,
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .identidade select,
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .campo-valor{min-height:28px;height:28px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .recursos{gap:4px 6px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .recurso{min-height:30px;padding-block:2px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .recursos .combate-resumo{margin-top:3px;padding:3px 0}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .recursos .combate-chip{min-height:34px;padding-block:2px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-tabs{margin:4px 6px 0;padding:0;gap:6px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-tabs button{min-height:32px;padding-block:2px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-tabs .aba-icone{width:22px;height:22px}
+  .shinobi-no-sho.sheet.actor .window-content>.principal.active{display:flex;flex-direction:column;overflow:hidden;min-height:0;margin:4px 6px 6px;padding:5px 8px;box-shadow:4px 4px 0 #a31f14}
+  .shinobi-no-sho.sheet.actor .window-content .principal.active>.linha-pontos,
+  .shinobi-no-sho.sheet.actor .window-content .principal.active .conferencia-criacao,
+  .shinobi-no-sho.sheet.actor .window-content .principal.active .pdm-ajustes{flex:none;padding:3px 8px;margin:0 0 4px;line-height:1.15}
+  .shinobi-no-sho.sheet.actor .window-content .principal.active .conferencia-criacao summary{min-height:24px;display:flex;align-items:center}
+  .shinobi-no-sho.sheet.actor .window-content .principal.active .pdm-ajustes ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 18px;margin:2px 0 0;padding-left:18px}
+  .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-colunas{flex:1 1 auto;min-height:0;align-items:start}
+  .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-coluna{min-height:0}
+  .shinobi-no-sho.sheet.actor .window-content .principal.active h2{height:24px;min-height:24px;margin:3px 0 2px;line-height:1}
+  .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-coluna>h2:first-child{margin-top:0}
+  .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-coluna:last-child .social-list:has(> .social:nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
+  .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-coluna:last-child .social-list:has(> .social:nth-child(3)) .social{grid-template-columns:minmax(0,1fr) 36px}
+}
+/* Acessibilidade vence o encaixe: fonte ampliada/densidade confortável
+   e conferência aberta precisam rolar, nunca cortar. */
+html[data-sns-fonte="112"] .shinobi-no-sho.sheet.actor .window-content>.principal.active,
+html[data-sns-fonte="125"] .shinobi-no-sho.sheet.actor .window-content>.principal.active,
+html[data-sns-densidade="confortavel"] .shinobi-no-sho.sheet.actor .window-content>.principal.active,
+.shinobi-no-sho.sheet.actor .window-content>.principal.active:has(.conferencia-criacao[open]){overflow-y:auto}
+
+/* Design geral — cards/a11y (auditoria 2026-12-27).
+   Causa: .sns-cartao-acao é o invólucro inteiro da mensagem, mas a
+   camada Atlas o tratava como fileira flex de botões; resquícios da
+   geração laranja e opacity do rótulo também sobreviviam. Botão
+   aria-disabled do chat parecia ativo e forced-colors preservava
+   pergaminho sob texto forçado. Correção mínima na camada final,
+   sem reabrir identidade/invariantes aprovados. */
+.chat-message .sns-cartao-acao{display:block;border-left:0;padding:0;margin:0}
+.chat-message .sns-cartao-rotulo{opacity:1}
+.chat-message button{transition:transform 120ms ease,background-color 120ms ease,box-shadow 120ms ease}
+.chat-message button[aria-disabled="true"]{opacity:.72;cursor:not-allowed;box-shadow:none}
+.chat-message button[aria-disabled="true"]:hover{transform:none}
+.chat-message button:active:not(:disabled):not([aria-disabled="true"]),
+.shinobi-dialogo button:active:not(:disabled):not([aria-disabled="true"]){transform:translate(1px,1px) scale(.99);box-shadow:1px 1px 0 rgba(36,17,9,.85)}
+.shinobi-dialogo button{transition:transform 120ms ease,background-color 120ms ease,box-shadow 120ms ease}
+.shinobi-no-sho.sheet.actor .window-content .principal.active :is(button,input,select){min-height:24px}
+@media (prefers-reduced-motion:reduce){
+  .chat-message button,.shinobi-dialogo button{transition:none}
+  .chat-message button:hover,.chat-message button:active,.shinobi-dialogo button:active{transform:none}
+}
+@media (forced-colors:active){
+  .chat-message.sns-mensagem-cartao,.shinobi-dialogo,
+  .shinobi-no-sho .window-content,
+  .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta,
+  .shinobi-no-sho.sheet.actor .window-content .principal,
+  .shinobi-no-sho.sheet.actor .window-content .poderes,
+  .shinobi-no-sho.sheet.actor .window-content .aptidoes,
+  .shinobi-no-sho.sheet.actor .window-content .equipamentos,
+  .shinobi-no-sho.sheet.actor .window-content .kuchiyose,
+  .shinobi-no-sho.sheet.actor .window-content .kugutsu,
+  .shinobi-no-sho.sheet.item .window-content{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    border-color:ButtonText;box-shadow:none}
+  .chat-message button[aria-disabled="true"]{color:GrayText;border-color:GrayText;opacity:1}
+}
