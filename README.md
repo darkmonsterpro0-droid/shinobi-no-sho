@@ -1,3 +1,23 @@
+## v3.77.365 — Correções do teste ao vivo da v364
+
+- Aplicar/Desfazer dano: conferência por subconjunto do
+  patch gravado (o update do Foundry mescla objetos e apaga
+  null; comparar JSON exato fazia o card "falhar" com o
+  efeito já aplicado e gerava avisos contraditórios).
+- Reset de cena: limpar flag já ausente não escreve mais;
+  sem "reset incompleto" em ator comum ao encerrar combate.
+- HUD Poder: técnicas ganhas/escolhidas do poder dono sem
+  item de efeito materializado agora aparecem (Iryou
+  Ninjutsu/Cura sumia); usar só aceita efeito do próprio
+  poder, com conhecido/nível conferidos.
+- Contraste: títulos de seção claros sobre cabeçalho escuro
+  em todas as abas da ficha; Modos sem modo visível mostra
+  estado vazio em vez de branco.
+- Prova: teste reproduzindo antes 0/8 → 8/8, suíte
+  test-*20261226/27 47/47 arquivos, caça-erros 461/461,
+  parse 33/33 módulos. Retestar ao vivo após atualizar:
+  aplicar/desfazer dano, encerrar combate, Poder/Cura.
+
 ## v3.77.364 — Principal sem rolar (só a primeira aba) e revisão de design
 
 - Principal em 1300×800 sem rolagem: part sem `scrollable`,
