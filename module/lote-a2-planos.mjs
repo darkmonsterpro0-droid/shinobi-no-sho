@@ -155,7 +155,14 @@ export function transicaoEnvenenarArma(estado, evento) {
   let projeteis = inteiro(e.projeteis, 0, 30, 0);
   if (evento === "usarArma" && armas > 0) armas -= 1;
   if (evento === "usarProjetil" && projeteis > 0) projeteis -= 1;
+  // Veneno/meio do preparo (quando informados) viajam com a dose
+  // p/ o contágio provado no acerto; sem eles, segue item da mesa.
+  const venenoId = typeof e.venenoId === "string" && e.venenoId
+    ? e.venenoId.slice(0, 80) : null;
+  const meio = ["ingestao", "inalacao", "toque", "correnteSanguinea"]
+    .includes(e.meio) ? e.meio : null;
   return { armas, projeteis, esgotado: armas === 0 && projeteis === 0,
+    ...(venenoId ? { venenoId } : {}), ...(meio ? { meio } : {}),
     fonte: "GAS p. 40" };
 }
 

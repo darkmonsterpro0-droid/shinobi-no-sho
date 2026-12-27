@@ -10,7 +10,7 @@ const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
  * durezaComum = nível usado + Esp/2 (cima), LB p.92; Doton +2.
  */
 export function planoBuffLB(efeitoId, { nivelUsado = 1, espirito = 0,
-  poderId = "" } = {}) {
+  poderId = "", modoInflamavel = "" } = {}) {
   const n = nv(nivelUsado);
   const esp = Math.max(0, Math.trunc(num(espirito) ?? 0));
   const durezaComum = n + Math.ceil(esp / 2)
@@ -21,7 +21,9 @@ export function planoBuffLB(efeitoId, { nivelUsado = 1, espirito = 0,
     margemCriticoDelta: 0, durezaCorpo: 0, bloqueioProjetil: false,
     criaArma: false, combustaoDanoDelta: 0, peritoFurtividade: false,
     visaoMaxM: null, camuflagemAte1m: null, camuflagemAlem1m: null,
-    durezaImaginaria: null };
+    durezaImaginaria: null, bonusDeslocamento: 0, maxAlvos: null,
+    vooPrecisao: null, modoInflamavel: null, difConcentracao: null,
+    danoComum: null, encerraAposCombustao: false };
   const P = (extra, nota, fonte) => ({ ...base, ...extra, nota, fonte,
     ...(extra.duracaoTipo === "concentracao"
       ? { acaoManter: "padrao", difQuebra: 9 + 2 * n }
@@ -43,10 +45,26 @@ export function planoBuffLB(efeitoId, { nivelUsado = 1, espirito = 0,
       ignoraDureza: 1, margemCriticoDelta: -1, bloqueioProjetil: true },
       "Afiar sustentada: benefícios do Energizar + ignora 1 de dureza + crítico melhorado (+1 margem); arma comum bloqueada/bloqueando destruída salvo Energizar (exceto Raiton) — destruição é da cena (LB p.105–106).",
       "LB p. 105–106");
-    case "inflamavel": return P({ duracaoTipo: "ver-texto",
-      combustaoDanoDelta: 2 },
-      "Inflamável: área de gás ativa; Canhão Katon/Raiton nela = combustão +2 de dano; modo contínuo (Concentração Dif do poder ou técnica falha) é da cena (LB p.107).",
-      "LB p. 107");
+    case "deslocamentoVacuo": return P({ duracaoTipo: "1 rodada",
+      expiraFimTurno: true, bonusDeslocamento: Math.ceil(esp / 2),
+      maxAlvos: n >= 7 ? 5 : 1 },
+      `Deslocamento a Vácuo: +${Math.ceil(esp / 2)} m de deslocamento (½ do Espírito ${esp}, p/ cima) até o início do próximo turno; ${n >= 7 ? "até 5 alvos, custo 3 único" : "1 alvo, custo 2"} (GAS p.49).`,
+      "GAS p. 49");
+    case "flutuar": return P({ duracaoTipo: "sustentada",
+      vooPrecisao: esp },
+      `Flutuar sustentada (parcial/turno): Voo com precisão ${esp} (= Espírito) e condição Alado; Leque Gigante inutilizável enquanto sustentar (GAS p.54–55).`,
+      "GAS p. 54–55");
+    case "inflamavel": return modoInflamavel === "continuo"
+      ? P({ duracaoTipo: "continua", modoInflamavel: "continuo",
+          difConcentracao: 9 + n + Math.ceil(esp / 2),
+          danoComum: n + Math.ceil(esp / 2),
+          encerraAposCombustao: true },
+        `Inflamável contínuo: área perigosa; Katon/Raiton dentro = combustão à queima-roupa (dano comum ${n + Math.ceil(esp / 2)}), Concentração Dif ${9 + n + Math.ceil(esp / 2)} ou a técnica falha; após a combustão encerra${n >= 8 ? "; Nv8 qualquer faísca ignora" : ""} (GAS p.53–54).`,
+        "GAS p. 53–54")
+      : P({ duracaoTipo: "ver-texto", modoInflamavel: "meta",
+          combustaoDanoDelta: 2 },
+        "Inflamável (meta): área de gás ativa; Canhão Katon/Raiton nela = combustão +2 de dano; sem meta-aptidões (LB p.107; GAS p.53–54).",
+        "GAS p. 53–54");
     case "armaEletrica": return P({ duracaoTipo: "sustentada",
       danoEsp: true, ignoraDureza: 1, bloqueioProjetil: true },
       "Arma Elétrica sustentada: Energizar/Lâmina com dano de Espírito e ignora 1 de dureza; projéteis duram até o início do próximo turno (LB p.109–110).",
@@ -70,11 +88,25 @@ export function resumoBuffsLB(efeitos = []) {
   const r = { buffs: [], danoEsp: false, ignoraDureza: 0,
     margemCriticoDelta: 0, durezaCorpo: 0, bloqueioProjetil: false,
     combustaoDanoDelta: 0, peritoFurtividade: false, visaoMaxM: null,
-    camuflagemAte1m: null, camuflagemAlem1m: null };
+    camuflagemAte1m: null, camuflagemAlem1m: null, bonusDeslocamento: 0,
+    vooPrecisao: null, energizarAtivo: false, inflamavelContinuo: null, inflamavelMeta: null, esquivaDelta: 0 };
   for (const e of efeitos ?? []) {
     const b = e?.flags?.["shinobi-no-sho"]?.buffLB;
     if (!b || b.ativa !== true || e.disabled === true) continue;
     r.buffs.push(b);
+    // Restritos: bônus maior vence, penalidade (Armadura Pó de
+    // Ouro -10m, H2 p.66) soma por cima — nunca some no max.
+    r.bonusDeslocamento = Math.max(0, r.bonusDeslocamento,
+      b.bonusDeslocamento ?? 0)
+      + Math.min(0, r._penDeslocamento ?? 0, b.bonusDeslocamento ?? 0);
+    r._penDeslocamento = Math.min(0, r._penDeslocamento ?? 0,
+      b.bonusDeslocamento ?? 0);
+    r.esquivaDelta = Math.min(r.esquivaDelta, b.esquivaDelta ?? 0);
+    if (b.vooPrecisao != null)
+      r.vooPrecisao = Math.max(r.vooPrecisao ?? 0, b.vooPrecisao);
+    r.energizarAtivo ||= b.efeitoId === "energizar";
+    if (b.modoInflamavel === "continuo") r.inflamavelContinuo = b;
+    if (b.modoInflamavel === "meta") r.inflamavelMeta = b;
     r.danoEsp ||= b.danoEsp === true;
     r.ignoraDureza = Math.max(r.ignoraDureza, b.ignoraDureza ?? 0);
     r.margemCriticoDelta = Math.min(r.margemCriticoDelta,

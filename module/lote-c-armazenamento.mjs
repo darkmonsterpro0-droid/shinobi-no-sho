@@ -28,6 +28,8 @@
  */
 import { ehItemCompartimento, temTalentoId, idAptidaoItem,
   TALENTOS_ABA_COMPARTIMENTO } from "./config.mjs";
+import { serializarPorChave, reivindicarTransacao }
+  from "./registro.mjs";
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const inteiro = (v, min, max, padrao) => {
   const n = typeof v === "number" && Number.isFinite(v) ? Math.floor(v) : NaN;
@@ -156,9 +158,21 @@ async function debitar(ator, custo) {
 }
 async function devolver(ator, custo) { // delta, nunca snapshot
   if (!custo) return;
+  // P1-3: fonte única do ator (fila de recurso + teto no máximo;
+  // gasto intermediário sobrevive). Stub sem o método: delta
+  // direto relendo o saldo (nunca snapshot absoluto).
+  if (typeof ator._devolverRecursoDelta === "function")
+    return ator._devolverRecursoDelta({ chakra: custo });
   await ator.update({ "system.recursos.chakra.value":
     chakraAtual(ator) + custo });
 }
+/** P1-3 — serializa colocar/retirar/desfazer do mesmo
+ * ator:recipiente neste cliente (fila: o segundo relê o estado
+ * já gravado). Claim persistido cobre o outro cliente. */
+const chaveArmazenamento = (ator, recipienteId) =>
+  `armazenamento:${ator?.uuid ?? ator?.id ?? "?"}:${recipienteId}`;
+const serializarArmazenamento = (ator, recipienteId, fn) =>
+  serializarPorChave(chaveArmazenamento(ator, recipienteId), fn);
 const OPCAO_INTERNA = Object.freeze({ snsArmazenamento: true });
 async function gravar(recipiente, dados) {
   if (recipiente?.virtual) {
@@ -242,7 +256,7 @@ async function colocar(ator, { recipiente, item, tipo, capacidade,
     // Prova da transação no estado protegido (flags que o jogador
     // não edita): o Desfazer confere aqui, nunca no card forjável.
     ultimaTransacao: { tipo: "colocar", itemId: item.id,
-      custoChakra, compartimentos: comp },
+      custoChakra, compartimentos: comp, estado: "aplicado" },
     conteudo: [...conteudo, { itemId: item.id, nome: String(item.name ?? ""),
       compartimentos: comp }] };
   try {
@@ -262,7 +276,11 @@ async function colocar(ator, { recipiente, item, tipo, capacidade,
 }
 
 /** Selar item em Pergaminho de Jutsus (Fuuinjutsu Nv1/Nv2+). */
-export async function selarItem(ator, { recipienteId, itemId,
+export async function selarItem(ator, opcoes = {}) {
+  return serializarArmazenamento(ator, opcoes.recipienteId,
+    () => selarItemInterno(ator, opcoes));
+}
+async function selarItemInterno(ator, { recipienteId, itemId,
   nivelFuuinjutsu = 0, itensPorComp } = {}) {
   const perg = acharItem(ator, recipienteId);
   const item = acharItem(ator, itemId);
@@ -285,6 +303,10 @@ export async function selarItem(ator, { recipienteId, itemId,
 
 /** Guardar físico (mochila/coldre/armazém/cápsula/estômago/arsenal). */
 export async function guardarItem(ator, opcoes = {}) {
+  return serializarArmazenamento(ator, opcoes.recipienteId,
+    () => guardarItemInterno(ator, opcoes));
+}
+async function guardarItemInterno(ator, opcoes = {}) {
   const { recipienteId, itemId, tamanhoMarionete = "Media",
     slotPadrao = false, itensPorComp } = opcoes;
   const item = acharItem(ator, itemId);
@@ -314,7 +336,7 @@ export async function guardarItem(ator, opcoes = {}) {
       return recusar("Dispositivo não está instalado nesta marionete.");
     const tamanho = { Pequena: "Pequena", "Média": "Media",
       Media: "Media", Grande: "Grande" }[marionete.tamanho] ?? "Media";
-    return guardarItem(ator, { recipienteId: disp[1], itemId,
+    return guardarItemInterno(ator, { recipienteId: disp[1], itemId,
       tamanhoMarionete: tamanho, slotPadrao: entrada.slot === "Padrão",
       itensPorComp, _virtual: recipienteVirtual(ator, recipienteId) });
   }
@@ -347,7 +369,11 @@ export async function guardarItem(ator, opcoes = {}) {
 }
 
 /** Retirar: selo = 1 chakra/comp, parcial; físico = sem chakra. */
-export async function retirarItem(ator, { recipienteId, itemId } = {}) {
+export async function retirarItem(ator, opcoes = {}) {
+  return serializarArmazenamento(ator, opcoes.recipienteId,
+    () => retirarItemInterno(ator, opcoes));
+}
+async function retirarItemInterno(ator, { recipienteId, itemId } = {}) {
   const item = acharItem(ator, itemId);
   if (!item) return recusar("Item não encontrado no ator.");
   const rec = ehRecipienteVirtual(recipienteId)
@@ -372,7 +398,7 @@ export async function retirarItem(ator, { recipienteId, itemId } = {}) {
   try {
     await gravar(rec, { ...estado,
       ultimaTransacao: { tipo: "retirar", itemId,
-        custoChakra: custo,
+        custoChakra: custo, estado: "aplicado",
         compartimentos: inteiro(entrada.compartimentos, 0, 99, 0) },
       conteudo: conteudo.filter((c) => c.itemId !== itemId) });
     await marcarGuardado(item, null);
@@ -397,8 +423,17 @@ export async function retirarItem(ator, { recipienteId, itemId } = {}) {
  * transação; a prova é ultimaTransacao gravada pelo executor no
  * estado protegido do recipiente. Legado sem registro: "colocar"
  * prova pela entrada no conteúdo (custo = compartimentos dela se
- * selo); "retirar" sem registro não tem prova — recusa. */
-export async function desfazerArmazenamento(ator, transacao,
+ * selo); "retirar" sem registro não tem prova — recusa.
+ * P1-3: serializado por ator:recipiente + claim persistido
+ * (aplicado→processando com token, relê e confere) sobre o
+ * ultimaTransacao; falha no meio = rollback espelhando colocar
+ * (conteúdo/vínculo restaurados, registro volta a aplicado) e
+ * o registro só limpa DEPOIS de devolver o chakra por delta. */
+export async function desfazerArmazenamento(ator, transacao, opcoes = {}) {
+  return serializarArmazenamento(ator, obj(transacao).recipienteId,
+    () => desfazerArmazenamentoInterno(ator, transacao, opcoes));
+}
+async function desfazerArmazenamentoInterno(ator, transacao,
   { devolverChakra = true } = {}) {
   const t = obj(transacao);
   if (!t.itemId || !t.recipienteId
@@ -438,16 +473,68 @@ export async function desfazerArmazenamento(ator, transacao,
       return recusar("Recipiente sem capacidade p/ desfazer — mesa resolve.");
     custo = inteiro(registro.custoChakra, 0, 99, 0);
   }
+  // Claim persistido: legado sem estado normaliza p/ aplicado;
+  // processando recente de outro cliente barra (expira em 2 min
+  // pelo reivindicarTransacao). Sem registro provado (legado
+  // "colocar" provado pelo conteúdo) não há onde gravar claim —
+  // a serialização local + entrada no conteúdo barram o duplo.
+  let claim = null;
+  if (provado) {
+    const base = { ...registro,
+      estado: registro.estado ?? "aplicado" };
+    const token = `armazenamento:${Date.now()}:${
+      Math.random().toString(36).slice(2, 10)}`;
+    const reivindicado = reivindicarTransacao(
+      base, "aplicado", "processando", token);
+    if (!reivindicado.ok)
+      return recusar("Desfazer já em andamento — aguarde.");
+    claim = reivindicado.transacao;
+    try {
+      await gravar(rec, { ...estado, ultimaTransacao: claim });
+    } catch {
+      return recusar("Não foi possível travar o desfazer — nada foi devolvido.");
+    }
+    // Relê e confere o token: outro cliente que ganhou a janela
+    // residual não desfaz junto.
+    const relido = obj(estadoRecipiente(rec).ultimaTransacao);
+    if (relido.token !== token || relido.estado !== "processando")
+      return recusar("Desfazer já em andamento — aguarde.");
+  }
   const novoConteudo = t.tipo === "colocar"
     ? conteudo.filter((c) => c.itemId !== t.itemId)
     : [...conteudo, { itemId: t.itemId, nome: String(item.name ?? ""),
         compartimentos }];
-  await gravar(rec, { ...estado, conteudo: novoConteudo,
-    ultimaTransacao: null,
-    ...(t.tipo === "colocar" && estado.tipo === "selo"
-      ? { usado: false } : {}) });
-  await marcarGuardado(item, t.tipo === "colocar" ? null : rec.id, estado.tipo);
-  if (devolverChakra && custo) await devolver(ator, custo);
+  try {
+    await gravar(rec, { ...estado, conteudo: novoConteudo,
+      ultimaTransacao: claim ?? estado.ultimaTransacao ?? null,
+      ...(t.tipo === "colocar" && estado.tipo === "selo"
+        ? { usado: false } : {}) });
+    await marcarGuardado(item, t.tipo === "colocar" ? null : rec.id,
+      estado.tipo);
+    if (devolverChakra && custo) await devolver(ator, custo);
+  } catch {
+    // Rollback espelhando colocar: conteúdo/vínculo de volta e
+    // registro aplicado de novo (retry pode desfazer); chakra
+    // só devolve depois de gravar, então nada a re-debitar.
+    try { await gravar(rec, estado.conteudo || provado
+      ? { ...estado, ultimaTransacao: provado
+          ? { ...registro, estado: "aplicado" } : estado.ultimaTransacao }
+      : null); } catch { /* rollback */ }
+    try { await marcarGuardado(item,
+      t.tipo === "colocar" ? rec.id : null, estado.tipo); }
+    catch { /* rollback */ }
+    return recusar("Falha ao desfazer — estado restaurado, nada devolvido.");
+  }
+  // Registro só limpa depois de devolver (falha aqui deixa o
+  // claim processando expirar; conteúdo já desfeito barra retry).
+  try {
+    await gravar(rec, { ...estado, conteudo: novoConteudo,
+      // Legado sem registro provado não apaga registro alheio.
+      ultimaTransacao: provado ? null
+        : estado.ultimaTransacao ?? null,
+      ...(t.tipo === "colocar" && estado.tipo === "selo"
+        ? { usado: false } : {}) });
+  } catch { /* claim expira; desfazer já valeu */ }
   return { ok: true, custoChakra: devolverChakra ? -custo : 0,
     acao: "desfazer" };
 }

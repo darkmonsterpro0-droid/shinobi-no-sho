@@ -45,7 +45,7 @@ export function estadoCombatePadrao() {
 // Onda 89 — subetapas conhecidas do início de turno (documents.mjs)
 // com valores pequenos: flag forjada com chave/string gigante virava
 // bloat persistido a cada gravação do estado (aberto da onda 86).
-const SUB_ETAPAS = new Set(["veneno-resistencia", "jinchuuriki-dano",
+const SUB_ETAPAS = new Set(["veneno-resistencia", "veneno-dano", "jinchuuriki-dano",
   "zui-espera-decremento", "tendo-decremento", "jinchuuriki-fechar",
   "ninpou-novo-dano", "magen-transicao", "sangrando-dano", "morrendo-dano",
   "sufocamento-teste", "sufocamento-dano", "eremita-intencao",
@@ -70,6 +70,7 @@ const SUB_BOOLEANAS = new Set(["zui-espera-decremento",
 const SUB_CAMPOS_NUMERICOS = {
   "sangrando-dano": ["valor"], "morrendo-dano": ["valor"],
   "jinchuuriki-dano": ["valor"], "ninpou-novo-dano": ["valor"],
+  "veneno-dano": ["valor"],
   "magen-transicao": ["valor"],
   "sufocamento-dano": ["valor"], "hachimon-gasto": ["valor"],
   "sufocamento-teste": ["dano"],

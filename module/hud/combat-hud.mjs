@@ -3852,7 +3852,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         nivelUsadoEfetivo: resolvidoCaixa?.nivel ?? null,
         danoBaseCaixa: previewCaixa?.danoBase ?? null,
         saldoChakra: chakraAtual, saldoVitalidade: vitalidadeAtual,
-        semChakra, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (efeitoComum ? efeitoComum.selos !== false : (i.system.selos ?? true)), nivel: nivelItem, tier: tierAprendido, efeitoId: i.system?.efeitoId ?? "", meteoros: (i.system?.efeitoId ?? "") === "meteoros", efeitos, ...(()=>{const x=separarEfeitosTecnicasHud(efeitos);return{efeitosGrade:x.efeitos,tecnicasGrade:x.tecnicas};})() };
+        semChakra, hijutsu: !!hijutsu, exigeSelos: hijutsu ? true : (efeitoComum ? efeitoComum.selos !== false : (i.system.selos ?? true)), nivel: nivelItem, tier: tierAprendido, efeitoId: i.system?.efeitoId ?? "", meteoros: (i.system?.efeitoId ?? "") === "meteoros",
+        ninpouOpcao: ["energizar", "inflamavel", "ondaExplosiva", "flutuar"].includes(i.system?.efeitoId ?? "")
+          ? i.system.efeitoId : "", efeitos, ...(()=>{const x=separarEfeitosTecnicasHud(efeitos);return{efeitosGrade:x.efeitos,tecnicasGrade:x.tecnicas};})() };
     };
     // v2.26.2 — itens de PODER (poderId) não são roláveis: só os
     // efeitos agrupados sob eles rolam. Sem isso o poder apareceria
@@ -4139,9 +4141,15 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       .filter((i) => typeof i.system?.snsId === "string"
         && i.system.snsId.startsWith("sns.veneno."))
       .map((i) => ({ venenoId: i.system.snsId, nome: i.name }));
-    context.temKongounyoi = querParte("aptidoes") && (actor?.items ?? [])
+    // Mesma posse do executor (Ricardo 2026-12-27): item OU
+    // aptidão kongounyoiHijutsu OU já transformado, no ator
+    // do HUD (o macaco) — sem posse, sem botões.
+    context.temKongounyoi = querParte("aptidoes") && ((actor?.items ?? [])
       .some((i) => i.system?.armaId === "kongounyoi"
-        || i.system?.snsId === "sns.arma.kongounyoi");
+        || i.system?.snsId === "sns.arma.kongounyoi"
+        || i.system?.equipamentoId === "kongounyoi")
+      || temApt("kongounyoiHijutsu")
+      || actor?._flagAptidao?.("kongounyoiEstado")?.transformado === true);
     context.temRashoumon = querParte("aptidoes") && temApt("rashoumon");
     // v2.88.0 — Oportunista: calculo visivel no HUD (pedido Ricardo)
     context.ataquesOportunosHud = bonus.ataquesOportunos ?? 1;
@@ -5295,6 +5303,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     // v2.36.0 — Meteoros mirado (LB p. 108): a caixa fica na linha do
     // próprio item; sem marcar, é área comum como antes.
     const meteorosMirado = !!target.closest(".item")?.querySelector("[data-meteoros-mirado]")?.checked;
+    // GAS p.48–56: opção do efeito na linha do item (Energizar
+    // ambas armas / Inflamável contínuo / Onda movimento /
+    // Flutuar descer suave) — executor valida/cobra.
+    const ninpouOpcao = !!target.closest(".item")?.querySelector("[data-ninpou-opcao]")?.checked;
     // v2.23.0 — In'yu Shoumetsu (LB p. 121): o dano do último ataque
     // NÃO tem campo visível no HUD (a aba Combate da ficha foi
     // removida e o campo sumiu com ela); o valor é perguntado na hora
@@ -5308,7 +5320,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       danoRecebido = await this.#perguntarDanoInyu();
       if (danoRecebido === null) return;
     }
-    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade, pagarComPs, danoRecebido, meteorosMirado, nivelUsadoHud, abrirOpcoesUso: !!event?.shiftKey, semDialogoUso: !!event?.semDialogoUso });
+    await item.usar({ elementoOponente, combateProximo, ccInimigo, aceitarMenos3, pagarComVitalidade, pagarComPs, danoRecebido, meteorosMirado, ninpouOpcao, nivelUsadoHud, abrirOpcoesUso: !!event?.shiftKey, semDialogoUso: !!event?.semDialogoUso });
   }
 
   /** v2.43.0 — Uso declarado de Aptidão de Combate base (documents.usarAptidaoCombate). */
@@ -6604,7 +6616,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onSangoshou() {
     if (!this.actor) return;
     await this.actor.rollSangoshou();
-    this.render({ parts: ["bijuu", "jinchuuriki"] });
+    this.render({ parts: ["bijuu", "jinchuuriki", "recursos"] });
   }
 
   /** Espelho d'Água — Sanbi Suiton Nv 5 (GAS p. 101–102). */
@@ -6620,7 +6632,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
   static async #onMantoLava() {
     if (!this.actor) return;
     await this.actor.rollMantoLava();
-    this.render({ parts: ["bijuu", "jinchuuriki"] });
+    this.render({ parts: ["bijuu", "jinchuuriki", "recursos"] });
   }
 
   /** Vulcão — Yonbi Youton Nv 10 (GAS p. 103). */

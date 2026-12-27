@@ -1144,7 +1144,15 @@ export class ShinobiData extends BaseActorData {
     // sob os ventos carrega a flag, Lento/Impedido por último.
     const fatorVento = this.parent?.flags?.["shinobi-no-sho"]
       ?.dominioVentoSustentado?.deslocamentoFator === 0.5 ? 0.5 : 1;
+    // GAS p.49 — Deslocamento a Vácuo: bônus do AE (buffLB) soma
+    // antes de Lento/Impedido (decisão: condições por último).
+    const bonusVacuo = (() => { // bônus maior + penalidade menor (Pó de Ouro -10m)
+      const vals = [...iteravelDe(this.parent?.effects)]
+        .map((e) => e?.disabled === true ? 0
+          : Number(e?.flags?.["shinobi-no-sho"]?.buffLB?.bonusDeslocamento) || 0);
+      return Math.max(0, ...vals) + Math.min(0, ...vals); })();
     const deslocamentoCondicao = deslocamentoComCondicoes(deslocamentoComCarga
+      + bonusVacuo
       + (trabalhoSeletor === "deslocamento" ? 5 : 0), [...statusesCondicao],
       { fatorVento });
     const deslocamento = deslocamentoCondicao.valor;
