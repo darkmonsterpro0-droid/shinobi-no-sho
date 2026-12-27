@@ -71,7 +71,8 @@
       <span class="item-rotulo">{{ficha.escolha.rotulo}}</span>
       {{#if modoEditar}}
       <input type="hidden" name="system.escolha.tipo" value="{{ficha.escolha.tipo}}" />
-      <select name="system.escolha.valor">{{#each ficha.escolha.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      <select name="system.escolha.valor" aria-label="{{ficha.escolha.rotulo}}">{{#each ficha.escolha.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      {{#if (eq ficha.escolha.quantidade 2)}}<select name="system.escolha.valor2" aria-label="{{ficha.escolha.rotulo}} 2">{{#each ficha.escolha.opcoes2 as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>{{/if}}
       {{else}}
       <span class="item-valor">{{#if ficha.escolha.pendente}}{{localize "SHINOBI.Loc.EscolhaPendenteMinusculo"}}{{else}}{{ficha.escolha.nome}}{{/if}}</span>
       {{/if}}

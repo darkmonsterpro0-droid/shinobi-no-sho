@@ -2,7 +2,7 @@
 <section class="hud-ataques" aria-label="{{localize "SHINOBI.Hud.Ataques"}}">
   <h2>{{localize "SHINOBI.Hud.Ataques"}}</h2>
   {{#if camuflagemAlvo}}{{#unless (eq camuflagemAlvo.tipo "nenhuma")}}
-  <p class="aviso">{{localize "SHINOBI.Hud.Camuflagem"}}: {{camuflagemAlvo.alvoNome}} — {{#if (eq camuflagemAlvo.tipo "parcial")}}{{localize "SHINOBI.Hud.CamuflagemParcial"}}{{else}}{{localize "SHINOBI.Hud.CamuflagemTotal"}}{{/if}}{{#if camuflagemAlvo.distanciaM}} ({{camuflagemAlvo.distanciaM}} m){{/if}}
+  <p class="aviso">{{localize "SHINOBI.Hud.Camuflagem"}}: {{#if (eq camuflagemAlvo.tipo "parcial")}}{{localize "SHINOBI.Hud.CamuflagemParcial"}}{{else}}{{localize "SHINOBI.Hud.CamuflagemTotal"}}{{/if}}
     {{#if camuflagemAlvo.precisaLocalizar}}{{#unless camuflagemAlvo.localizado}}
     <button type="button" data-action="localizar">{{localize "SHINOBI.Hud.Localizar"}} {{localize "SHINOBI.Loc.ProcurarParenteses"}}</button>
     <label><input type="checkbox" data-avisado-sensor> {{localize "SHINOBI.Hud.AvisadoSensor"}}</label>
@@ -19,5 +19,10 @@
         {{#each ataquesDesarmados as |f|}}<option value="{{f.id}}" {{#if (eq f.id ../ataqueDesarmado.id)}}selected{{/if}}>{{f.nome}}</option>{{/each}}
       </select></label>{{/if}}
     {{#if machadoGrande}}<label class="hud-chip-info"><input type="checkbox" data-machado-acao-completa> {{localize "SHINOBI.Hud.MachadoAcaoCompleta"}}</label>{{/if}}
+    {{#if tiposDanoGolpear.length}}<label class="hud-chip-info">{{localize "SHINOBI.Hud.TipoDano"}}
+      <select data-tipo-dano aria-label="{{localize "SHINOBI.Hud.TipoDano"}}">
+        {{#each tiposDanoGolpear as |t|}}<option value="{{t.id}}">{{t.nome}}</option>{{/each}}
+      </select></label>{{/if}}
+    {{#if ocultarArmaId}}<button type="button" class="hud-chip-info" data-action="ocultarArma" data-arma-id="{{ocultarArmaId}}">{{localize "SHINOBI.Hud.OcultarArma"}}</button>{{/if}}
   </div>
 </section>

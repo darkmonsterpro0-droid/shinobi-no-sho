@@ -34,7 +34,7 @@
   </div>
   {{/each}}
   <div class="item">
-    <strong>{{localize "SHINOBI.Loc.Possessao"}}</strong> {{localize "SHINOBI.Loc.PossessaoDetalhe"}}{{#if kugutsu.possessao}} · {{localize "SHINOBI.Loc.Possuindo"}} {{kugutsu.possessao.tipo}}{{#if kugutsu.possessao.alvoNome}} — {{kugutsu.possessao.alvoNome}}{{/if}}{{/if}})
+    <strong>{{localize "SHINOBI.Loc.Possessao"}}</strong> {{localize "SHINOBI.Loc.PossessaoDetalhe"}}{{#if kugutsu.possessao}} · {{localize "SHINOBI.Loc.Possuindo"}} {{kugutsu.possessao.tipo}}{{/if}})
     <button type="button" data-action="possessaoKugutsu" data-tipo="objeto" aria-label="{{localize "SHINOBI.Loc.PossessaoObjetoAria"}}" {{#if kugutsu.possessaoSemCapacidade}}disabled title="{{localize "SHINOBI.Loc.PossessaoSemCapacidade"}}"{{/if}}>{{localize "SHINOBI.Loc.Objeto"}}</button>
     <button type="button" data-action="possessaoKugutsu" data-tipo="corpo" aria-label="{{localize "SHINOBI.Loc.PossessaoCorpoAria"}}" {{#if kugutsu.possessaoSemCapacidade}}disabled title="{{localize "SHINOBI.Loc.PossessaoSemCapacidade"}}"{{/if}}>{{localize "SHINOBI.Loc.Corpo"}}</button>
     <button type="button" data-action="possessaoKugutsu" data-tipo="aliado" aria-label="{{localize "SHINOBI.Loc.PossessaoAliadoAria"}}" {{#if kugutsu.possessaoSemCapacidade}}disabled title="{{localize "SHINOBI.Loc.PossessaoSemCapacidade"}}"{{/if}}>{{localize "SHINOBI.Loc.Aliado"}}</button>
