@@ -1,3 +1,36 @@
+## v3.77.363 — Faltantes dos livros, parciais no fluxo e P1 de estabilidade
+
+- Loop de faltantes até não achar automatizável novo (LB/GAS/
+  Hijutsus): Kongounyoi afinado com consumidor no ataque,
+  Bomba Som de Trovão, armas/ferramentas GAS p.59–68, Bijuu,
+  Senjutsu Continuada/Pedra/10 min, Kai/Kawarimi Perfeito,
+  seletores de passiva e gatilhos de arma especial dos
+  Hijutsus, Yamanaka/Hipnose, condição Controlado, Magen
+  Anular Sentido, Fuuinjutsu avançado, Prestar Ajuda
+  cc/cd/lm/esq. Descritores 644 = 251 consequência / 279
+  débito / 114 assistido na varredura.
+- Parciais provam acerto no fluxo ataque×defesa real (não
+  declaração no clique); área sem marcados T lê Scene Region
+  pelo centro do token (GAS pp.98–99, T explícito vence);
+  meta-aptidão × Domínio empilham no mesmo parâmetro.
+- Decisões: Oiroke/Haremu sustentada; Barreira/Selos não
+  contam completas; Nekozume 7+ = valor do Nv6; Caminho da
+  Vida (H1 p.75) revivido com Vitalidade cheia; Mestre de
+  Manobras/Combatente Sádico gravam a escolha na ficha;
+  Cristalização +1 grau no ataque e Conexão-Boneco espelha
+  dano ao boneco; aptidões LB 33/79 (denominador comprável).
+- P1 de estabilidade corrigidos com teste reproduzindo
+  antes: tick de turno não reaplica em retry, trava no
+  lote4, Caminho da Vida só morto provado com rollback,
+  Cristalização sem reduzir grau nem consumir em área,
+  área sem alvo não cai no usuário, Oiroke só arma após
+  resistência, executores antigos com trava/gate, HUD sem
+  nome/distância de alvo e diálogos sem página de livro.
+- Prova: parse 33/33 módulos, caça-erros 461/461, suíte
+  test-*20261226/27 44/44 arquivos verdes. Sem teste ao
+  vivo nesta integração; publicar e retestar mestre/jogador
+  após atualizar.
+
 ## v3.77.362 — Venenos, Ninpou novos, restritos com consequência e P1
 
 - Venenos (Guia Avançado): condição nomeada estruturada aplicada/
