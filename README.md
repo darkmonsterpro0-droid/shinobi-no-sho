@@ -1,3 +1,35 @@
+## v3.77.362 — Venenos, Ninpou novos, restritos com consequência e P1
+
+- Venenos (Guia Avançado): condição nomeada estruturada aplicada/
+  removida pelo motor (Ocular, Alucinógeno, Letárgico,
+  Paralisante, Debilitante Superior, soníferos e especiais com
+  progressão), contágio só com prova do meio e Dif Dokujutsu da
+  categoria Especial corrigida.
+- Ninpou novos GAS p.48–56 com consequência aplicada:
+  Deslocamento a Vácuo, Projetar, Purificar, Flutuar (condição
+  Alado), Energizar, Inflamável e Onda Explosiva.
+- Restritos com consequência: motor único no botão Aplicar
+  (resistência/condição/dano/dreno/tick/buff consumido);
+  descritores 74 consequência / 152 débito / 88 assistido.
+  Kage Mane impedido + vínculo com o usuário; Amaterasu dano
+  2×Katon + tick 4 no turno da vítima; Tsukuyomi −4 Inteligência
+  permanente automático + coma se zerar. Dif de área só reduz
+  quando a regra do efeito menciona (Magen/Infligir Medo).
+- Custos decididos: Sangoshou/Manto de Lava = nível usado;
+  Aceleração-Vapor mantém 3 fixo inclusive no Nv8; Kongounyoi
+  transformar exige item/aptidão no macaco (botão Transformar no
+  HUD); Sensor Maximizado fora de combate fica até o reset de
+  cena.
+- P1 corrigidos: subetapa veneno-dano na whitelist (sem dano
+  duplicado em retry), Sensor Maximizado com um executor
+  (Nv3 + Modo Eremita + 2 Chakra Senjutsu, expira/sincroniza),
+  desfazer armazenamento com trava/claim/rollback, executores
+  do Guia com gate e trava por ator (duplo clique não repete).
+- Testes reproduzindo antes em cada frente; suíte 20261226/27
+  verde, caça-erros 461/461, parse 32/32 módulos. Sem teste ao
+  vivo nesta integração; publicar e retestar mestre/jogador
+  após atualizar.
+
 ## v3.77.361 — Revisão por livros (LB/GAS/Hijutsus) e 15 dúvidas resolvidas
 
 - Livro Básico: motor resistência→condição/duração (Magen
