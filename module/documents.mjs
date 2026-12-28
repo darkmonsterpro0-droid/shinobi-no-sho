@@ -166,7 +166,7 @@ import { planoBuffLB, resumoBuffsLB, transicaoBuffLB, transicaoDurezaImaginaria,
 // Restritos consequência 2026-12-26: plano puro curado (motor único).
 import { planoConsequenciaRestrito, planoBuffRestrito, ajustarPlanoComPassivas, ajustarBuffComPassivas, cristalizacaoElegivel, grauComCristalizacao, danoBonecoJashin } from "./restritos-consequencia.mjs";
 // v3.20.0 — Onda 11: fonte única de sentidos (puro, sensores.mjs).
-import { sentidosDoAtor, sentidoPorSnsId, difOlfato, MODOS_DETECCAO_SNS } from "./sensores.mjs";
+import { sentidosDoAtor, sentidoPorSnsId, difOlfato, MODOS_DETECCAO_SNS, estadoSentidosDoGravado, estadoSentidosParaGravar } from "./sensores.mjs";
 // Lote A2 v3.77.358 — planos puros dos consumidores faltando.
 import { alcanceMetaTecnica, areaPotencializada, planoResistenciaCondicao, planoDominioTerraExtra, planoDominioVentoSustentado, planoGunFuGolpear, planoGunFuPrestidigitacao, penalidadeArmamentoPesado, planoShurikenKageProjetil, transicaoEnvenenarArma, planoSelosRapidos, planoExpiracaoTurnoA2 } from "./lote-a2-planos.mjs";
 // Lote B v3.77.358 — consumo armas especiais/Kugutsu/créditos.
@@ -9444,7 +9444,7 @@ export class ShinobiActor extends Actor {
         if (b?.expiraFimTurno)
           try { await e.delete(); } catch { /* sem permissão */ }
       }
-      const sentidos = this.flags?.["shinobi-no-sho"]?.sentidos ?? {};
+      const sentidos = estadoSentidosDoGravado(this.flags?.["shinobi-no-sho"]?.sentidos);
       let sentidosMudou = false;
       const sentidosNovo = { ...sentidos };
       // P1-2 (GAS p.19): maximizado dura até o fim do próximo
@@ -9474,9 +9474,9 @@ export class ShinobiActor extends Actor {
         }
       }
       if (sentidosMudou) {
-        try { await this.setFlag("shinobi-no-sho", "sentidos", sentidosNovo); }
+        try { await this.setFlag("shinobi-no-sho", "sentidos", estadoSentidosParaGravar(sentidosNovo)); }
         catch { await this.update(
-          { "flags.shinobi-no-sho.sentidos": sentidosNovo }); }
+          { "flags.shinobi-no-sho.sentidos": estadoSentidosParaGravar(sentidosNovo) }); }
         await this.sincronizarSentidosToken?.().catch(() => null);
         ui.notifications?.info(maximizadoExpirou
           ? "Sensor Maximizado expirou (fim do próximo turno, GAS p. 19) — alcance voltou ao padrão."
@@ -10176,7 +10176,7 @@ export class ShinobiActor extends Actor {
     // (ciclar ao padrão é grátis). Reset limpa só o alcanceModo
     // maximizado e o carimbo; demais sentidos/estados ficam.
     try {
-      const sentidos = this.flags?.["shinobi-no-sho"]?.sentidos ?? {};
+      const sentidos = estadoSentidosDoGravado(this.flags?.["shinobi-no-sho"]?.sentidos);
       const entradas = Object.entries(sentidos)
         .filter(([, est]) => est?.alcanceModo === "maximizado");
       if (entradas.length) {
@@ -10184,9 +10184,9 @@ export class ShinobiActor extends Actor {
         for (const [snsId, est] of entradas)
           novo[snsId] = { ...est, alcanceModo: "padrao",
             sensorMaximizadoExpira: null };
-        try { await this.setFlag("shinobi-no-sho", "sentidos", novo); }
+        try { await this.setFlag("shinobi-no-sho", "sentidos", estadoSentidosParaGravar(novo)); }
         catch { await this.update(
-          { "flags.shinobi-no-sho.sentidos": novo }); }
+          { "flags.shinobi-no-sho.sentidos": estadoSentidosParaGravar(novo) }); }
         await this.sincronizarSentidosToken?.().catch(() => null);
       }
     } catch { resetOk = false; }
@@ -15092,7 +15092,19 @@ export class ShinobiActor extends Actor {
       if (!acesso.liberado) return { ok: false, motivo: acesso.aviso };
     }
     if (!efeito) return { ok: false, motivo: "Efeito de clã/hijutsu não encontrado na ficha." };
-    if ((efeito.acao ?? "") === "Aptidão") return { ok: false, motivo: `${efeito.nome} é uma aptidão, não um poder — não é rolado aqui.` };
+    // Aptidão de superfície ação no descritor (Kongou Fuusa LB p.195,
+    // Kujaku Saimin H2 p.17) é uso ativo com custo/plano — rola aqui
+    // como o botão da ficha/HUD promete; aptidão passiva/modo não.
+    if ((efeito.acao ?? "") === "Aptidão") {
+      const origemApt = container?.system?.claId
+        || (container ? idHijutsuItem(container) : claEfeito);
+      const descApt = descritorPorSnsId(
+        `sns.efeito-restrito.${container?.system?.claId ? "cla" : container ? "hijutsu" : "cla"}-${origemApt}.${efeitoId}`)
+        ?? descritorPorSnsId(
+          `sns.efeito-restrito.${container?.system?.claId ? "hijutsu" : "cla"}-${origemApt}.${efeitoId}`);
+      if (descApt?.tipoSuperficie !== "acao")
+        return { ok: false, motivo: `${efeito.nome} é uma aptidão, não um poder — não é rolado aqui.` };
+    }
     // v2.26.2 — efeitos com acao "Item" (auditoria do escopo 14) são
     // equipamento, não poder — não são rolados aqui.
     if ((efeito.acao ?? "") === "Item") return { ok: false, motivo: `${efeito.nome} é um item/equipamento, não um poder — não é rolado aqui.` };
@@ -17775,7 +17787,7 @@ export class ShinobiActor extends Actor {
     // Onda 95: flag/sync/card que falha devolve o custo e restaura
     // o estado anterior (sentido pago sem ligar não fica cobrado).
     const transacaoId = novaTransacao("sentido");
-    const estadoAntes = { ...(this.flags?.["shinobi-no-sho"]?.sentidos ?? {}) };
+    const estadoAntes = estadoSentidosDoGravado(this.flags?.["shinobi-no-sho"]?.sentidos);
     const estado = { ...estadoAntes,
       [snsId]: { ...(estadoAntes[snsId] ?? {}), ligado: ligar,
         // Onda LB2 — Sensor (LB p.83) dura até o início do próximo
@@ -17786,8 +17798,8 @@ export class ShinobiActor extends Actor {
               round: globalThis.game?.combat?.round ?? null } }
           : { sensorExpira: null }) } };
     try {
-    try { await this.setFlag("shinobi-no-sho", "sentidos", estado); }
-    catch { await this.update({ "flags.shinobi-no-sho.sentidos": estado }); }
+    try { await this.setFlag("shinobi-no-sho", "sentidos", estadoSentidosParaGravar(estado)); }
+    catch { await this.update({ "flags.shinobi-no-sho.sentidos": estadoSentidosParaGravar(estado) }); }
     await this.sincronizarSentidosToken();
     if (!silencioso) {
       const depois = this.sentido(snsId);
@@ -17808,8 +17820,8 @@ export class ShinobiActor extends Actor {
       if (cardPousado(transacaoId)) return { ok: true, ligado: ligar };
       if (ligar && s.custoChakra > 0)
         await this._devolverRecursoDelta({ chakra: s.custoChakra }).catch(() => {});
-      try { await this.setFlag("shinobi-no-sho", "sentidos", estadoAntes); }
-      catch { try { await this.update({ "flags.shinobi-no-sho.sentidos": estadoAntes }); } catch { /* mesa confere */ } }
+      try { await this.setFlag("shinobi-no-sho", "sentidos", estadoSentidosParaGravar(estadoAntes)); }
+      catch { try { await this.update({ "flags.shinobi-no-sho.sentidos": estadoSentidosParaGravar(estadoAntes) }); } catch { /* mesa confere */ } }
       try { await this.sincronizarSentidosToken(); } catch { /* idem */ }
       throw erro;
     }
@@ -18007,22 +18019,22 @@ export class ShinobiActor extends Actor {
     const combatId = globalThis.game?.combat?.id ?? null;
     const round = globalThis.game?.combat?.round ?? null;
     const foraDeCombate = !combatId || round === null;
-    const estadoAntes = { ...(this.flags?.["shinobi-no-sho"]?.sentidos ?? {}) };
+    const estadoAntes = estadoSentidosDoGravado(this.flags?.["shinobi-no-sho"]?.sentidos);
     const estado = { ...estadoAntes,
       [snsId]: { ...(estadoAntes[snsId] ?? {}),
         alcanceModo: "maximizado",
         sensorMaximizadoExpira: { combatId, round } } };
     try {
-      try { await this.setFlag("shinobi-no-sho", "sentidos", estado); }
-      catch { await this.update({ "flags.shinobi-no-sho.sentidos": estado }); }
+      try { await this.setFlag("shinobi-no-sho", "sentidos", estadoSentidosParaGravar(estado)); }
+      catch { await this.update({ "flags.shinobi-no-sho.sentidos": estadoSentidosParaGravar(estado) }); }
       await this.sincronizarSentidosToken();
     } catch (erro) {
       // Rollback: devolve os 2 CS e restaura o estado anterior
       // (pago sem efeito era o bug do botão HUD).
       await this.ajustarRecursoEspecial("senjutsu", 2).catch(() => null);
-      try { await this.setFlag("shinobi-no-sho", "sentidos", estadoAntes); }
+      try { await this.setFlag("shinobi-no-sho", "sentidos", estadoSentidosParaGravar(estadoAntes)); }
       catch { try { await this.update(
-        { "flags.shinobi-no-sho.sentidos": estadoAntes }); } catch { /* mesa */ } }
+        { "flags.shinobi-no-sho.sentidos": estadoSentidosParaGravar(estadoAntes) }); } catch { /* mesa */ } }
       try { await this.sincronizarSentidosToken(); } catch { /* idem */ }
       throw erro;
     }
@@ -18065,11 +18077,11 @@ export class ShinobiActor extends Actor {
     });
   }
   async _gravarAlcanceSentido(s, snsId, proximo) {
-    const estado = { ...(this.flags?.["shinobi-no-sho"]?.sentidos ?? {}) };
+    const estado = estadoSentidosDoGravado(this.flags?.["shinobi-no-sho"]?.sentidos);
     estado[snsId] = { ...(estado[snsId] ?? {}), alcanceModo: proximo,
       ...(proximo === "padrao" ? { sensorMaximizadoExpira: null } : {}) };
-    try { await this.setFlag("shinobi-no-sho", "sentidos", estado); }
-    catch { await this.update({ "flags.shinobi-no-sho.sentidos": estado }); }
+    try { await this.setFlag("shinobi-no-sho", "sentidos", estadoSentidosParaGravar(estado)); }
+    catch { await this.update({ "flags.shinobi-no-sho.sentidos": estadoSentidosParaGravar(estado) }); }
     await this.sincronizarSentidosToken();
     const depois = this.sentido(snsId);
     ui.notifications?.info(`${s.nome}: alcance ${proximo} — ${depois?.alcance ?? "?"} m (concentração/imóvel conforme o livro).`);
