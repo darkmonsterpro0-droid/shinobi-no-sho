@@ -6,8 +6,7 @@ import {
   APTIDOES_SELOS_SAMURAI, GENIALIDADE_APTIDOES, PODERES_COMUNS, PODERES_BIJUU,
   JUTSUS_BASICOS, EFEITOS_HIJUTSU, EFEITOS_CLA, HIJUTSU_DETALHES, CLAS,
   MODOS, MODOS_MANOBRA_DETALHES, USOS_DIRETOS_APTIDAO, grupoDoModo,
-  tiersEfeitoComum, escaparHtmlChat, aptidaoPorNome, efeitoRestritoPorNome, deslocamentoBolhaFlutuante,
-  ESPECIES_KUCHIYOSE, DISPOSITIVOS_KUGUTSU, VENENOS_GAS, NINPOU_NOVOS_POR_ORIGEM,
+  tiersEfeitoComum, escaparHtmlChat, aptidaoPorNome, efeitoRestritoPorNome, ESPECIES_KUCHIYOSE, DISPOSITIVOS_KUGUTSU, VENENOS_GAS, NINPOU_NOVOS_POR_ORIGEM,
   CUSTO_FORMULA_EFEITO_RESTRITO, formulaCustoEfeitoRestrito, resolverCustoFormulaRestrito, armaTabelaPorId,
   CUSTO_ATRAIR_BANSHO
 } from "./config.mjs";
