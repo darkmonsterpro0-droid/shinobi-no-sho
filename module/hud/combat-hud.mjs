@@ -133,8 +133,8 @@ import { lerEstadoCombate, gravarEstadoCombate, resetarRodadaEstado, estadoComba
 import { ignoraCamuflagemSentido } from "../sensores.mjs";
 import { criarEscopoListeners, snsIdDeItem, escaparHtml, itemQuantidadeZeroOculto } from "../registro.mjs";
 import { itemGuardado } from "../lote-c-armazenamento.mjs";
-import { escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, CONDICOES, resolverEscolhaAptidao, valoresEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, ncMaximoKuchiyose, custoChakraKuchiyose, usosPorCenaKuchiyose, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitosEscolhidosItem, efeitoClaHijutsuVisivel, posseClaHijutsu, acessoEfeitoCla, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, alvosNoAlcanceCC, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, motivoModoManobra, iconeCondicao, duracaoCondicaoRestante, condicaoVigente, condicoesDerivadas, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, ehItemAtaqueDesarmado, tamanhoPorId, tamanhoIdPorNome, indiceTamanho, previaAcaoHud, previewUsoPoderComum, bonusElementoNatural, previewUsoEfeitoRestrito, armaTabelaDoItem, modoPorId, basicoPorId, idHijutsuItem, idAptidaoItem, APTIDOES_REPETIVEIS } from "../config.mjs";
-import { CANHAO_RESTRITO, canhaoRestritoPorId, linhasPlanoEfeito, apresentacaoEfeito, planoDokujutsu, planoLote4H1H2, JUUINKA_BONUS, planoTecnicasEspecie, planoDispositivoKugutsu, tecnicasTesouroH2, planoArmaEspecialH1, planoArmaEspecialH2, BONUS_SENNINKA, planoShunjutsu } from "../automacao.mjs";
+import { escolhasPoderItem, efeitosAprendidosPoder, estadoEscolhaPoderComum, CONDICOES, resolverEscolhaAptidao, valoresEscolhaAptidao, MANOBRAS_DETALHES, PERICIAS, ATRIBUTOS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, ACOES_SOCIAIS_YIN_YANG, ESPECIES_KUCHIYOSE, ELEMENTOS, ELEMENTOS_BASICOS, custoChakraKuchiyose, usosPorCenaKuchiyose, dispositivoKugutsuPorId, efeitosDoItemHijutsu, efeitosDeCla, efeitosEscolhidosItem, efeitoClaHijutsuVisivel, posseClaHijutsu, acessoEfeitoCla, claIdDoAtor, claNomeDoAtor, efeitoComumPorId, poderComumPorId, BONUS_SENJUTSU, GRUPOS_ACAO, grupoAcaoDeTexto, flanqueadores, camuflagemDoAlvo, alvosNoAlcanceCC, MODOS, MODOS_MANOBRA_DETALHES, grupoDoModo, lerModos, motivoModoManobra, iconeCondicao, duracaoCondicaoRestante, condicaoVigente, condicoesDerivadas, EXCECOES_INVESTIDA, vetoInvestida, baikaTamanhosDisponiveis, ehKatana, ehItemAtaqueDesarmado, tamanhoPorId, tamanhoIdPorNome, indiceTamanho, previaAcaoHud, previewUsoPoderComum, bonusElementoNatural, previewUsoEfeitoRestrito, armaTabelaDoItem, modoPorId, basicoPorId, idHijutsuItem, idAptidaoItem, APTIDOES_REPETIVEIS } from "../config.mjs";
+import { CANHAO_RESTRITO, linhasPlanoEfeito, apresentacaoEfeito, planoDokujutsu, planoLote4H1H2, JUUINKA_BONUS, planoTecnicasEspecie, planoDispositivoKugutsu, tecnicasTesouroH2, planoArmaEspecialH1, planoArmaEspecialH2, BONUS_SENNINKA } from "../automacao.mjs";
 
 // v2.26.2 — sincronizarSelecao precisa de ShinobiActor (o documento
 // de todos os 4 tipos de ator do sistema). Sem ciclo: documents.mjs
@@ -170,6 +170,28 @@ const locHud = (chave, reserva) => {
 };
 const SEM_PREVIA_HUD = new Set(["subAbaModos", "subAbaEquipamentos",
   "ajustarRecurso", "ajustarSangrando", "descansar"]);
+// Caça-quebras 2026-12-28: tile lia cadeia curta e 34 efeitos
+// mostravam sem custo/sem bloqueio cobrando no executor. Mesma
+// cadeia do executor: preview -> plano -> lote4 -> dokujutsu.
+const custoBaseEfeitoRestrito = (actor, e, { nivelUsado, comprado,
+  origemId = "", dokujutsu = false } = {}) =>
+  previewUsoEfeitoRestrito(e, { nivelUsado, comprado,
+    ocultismo: actor?.pericia?.("ocultismo") ?? null,
+    origemId })?.chakra
+  ?? linhasPlanoEfeito(e.id, { nivelUsado, comprado,
+    ocultismo: actor?.pericia?.("ocultismo") ?? null,
+    inteligencia: actor?.atributo?.("int") ?? null,
+    rastrear: actor?.pericia?.("rastrear") ?? null,
+    forca: actor?.atributo?.("for") ?? null,
+    espirito: actor?.atributo?.("esp") ?? null }).custoChakra
+  ?? planoLote4H1H2(origemId, e.id, { nivelUsado, comprado,
+    ocultismo: actor?.pericia?.("ocultismo") ?? null,
+    espirito: actor?.atributo?.("esp") ?? null,
+    forca: actor?.atributo?.("for") ?? null,
+    cd: actor?.habilidade?.("cd") ?? null,
+    concentracao: actor?.pericia?.("concentracao") ?? null,
+    rastrear: actor?.pericia?.("rastrear") ?? null })?.custoChakra
+  ?? (dokujutsu && e.efeitoComumId ? nivelUsado : null);
 const nomeCartaHud = (carta) => {
   const chave = Object.hasOwn(CHAVE_CARTA_HUD, carta?.id ?? "")
     ? CHAVE_CARTA_HUD[carta.id] : null; // onda 133
@@ -2929,7 +2951,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         const b = document.createElement("button");
         b.type = "button";
         b.setAttribute("role", "tab");
-        b.setAttribute("aria-controls", "shinobi-hud-painel");
+        b.setAttribute("aria-controls", `shinobi-hud-painel-equipamento-${b.dataset.divisaoEquipamento}`);
         b.dataset.divisaoAcao = id;
         b.id = `shinobi-hud-divisao-${id}`;
         b.textContent = nome;
@@ -3385,7 +3407,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const ativa = b.dataset.subabaModos === sub;
       b.classList.toggle("on", ativa);
       b.setAttribute("aria-selected", ativa ? "true" : "false");
-      b.setAttribute("aria-controls", "shinobi-hud-painel");
+      b.setAttribute("aria-controls", `shinobi-hud-painel-modos-${b.dataset.subabaModos}`);
       b.tabIndex = ativa ? 0 : -1;
     }
     if (this._abaHud === "modos")
@@ -3522,7 +3544,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         const on = b.dataset.divisaoEquipamento === this._grupoEquipamentoHud;
         b.classList.toggle("on", on);
         b.setAttribute("aria-selected", on ? "true" : "false");
-        b.setAttribute("aria-controls", "shinobi-hud-painel");
+        b.setAttribute("aria-controls", `shinobi-hud-painel-equipamento-${b.dataset.divisaoEquipamento}`);
         b.tabIndex = b.dataset.divisaoEquipamento === this._grupoEquipamentoHud ? 0 : -1;
       }
       if (this._abaHud === "equipamentos")
@@ -3545,7 +3567,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
       const on = b.dataset.divisaoEquipamento === ativo;
       b.classList.toggle("on", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
-      b.setAttribute("aria-controls", "shinobi-hud-painel");
+      b.setAttribute("aria-controls", `shinobi-hud-painel-equipamento-${b.dataset.divisaoEquipamento}`);
       b.tabIndex = on ? 0 : -1;
     }
     if (this._abaHud === "equipamentos")
@@ -3719,10 +3741,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
               ? `sns.efeito-restrito.${origemTipoEfeito}-${origemIdEfeito}.${e.id}` : "",
             // v3.77.320 — Dokujutsu/Ninpou: efeito comum sem custo
             // fechado custa o nivel usado (tile = cobranca).
-            custoChakra: e.custoChakra ?? linhasPlanoEfeito(e.id,
-              { nivelUsado: nivelEfeitoHud }).custoChakra
-              ?? (idHijutsuItem(i) === "dokujutsu" && e.efeitoComumId
-                ? nivelEfeitoHud : null),
+            custoChakra: custoBaseEfeitoRestrito(actor, e,
+              { nivelUsado: nivelEfeitoHud, comprado: nivelItem,
+                origemId: origemIdEfeito,
+                dokujutsu: idHijutsuItem(i) === "dokujutsu" }),
             custoVitalidade: e.custoVitalidade ?? null,
             ...classificarEfeito(e, origemIdEfeito ? `sns.efeito-restrito.${origemTipoEfeito}-${origemIdEfeito}.${e.id}` : ""),
             nivelUsadoEfetivo: nivelEfeitoHud,
@@ -3730,9 +3752,9 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
             // v2.26.0 — emblema do clã nas aptidões de clã (Uchiha/Uzumaki).
             img: e.img ?? null,
             acima: typeof e.nivel === "number" && e.nivel > nivelItem,
-            semChakra: chakraAtual < (e.custoChakra ?? linhasPlanoEfeito(e.id, { nivelUsado: nivelEfeitoHud }).custoChakra ?? (idHijutsuItem(i) === "dokujutsu" && e.efeitoComumId ? nivelEfeitoHud : 0)),
+            semChakra: chakraAtual < (custoBaseEfeitoRestrito(actor, e, { nivelUsado: nivelEfeitoHud, comprado: nivelItem, origemId: origemIdEfeito, dokujutsu: idHijutsuItem(i) === "dokujutsu" }) ?? 0),
             desabilitado: (typeof e.nivel === "number" && e.nivel > nivelItem)
-              || chakraAtual < (e.custoChakra ?? linhasPlanoEfeito(e.id, { nivelUsado: nivelEfeitoHud }).custoChakra ?? (idHijutsuItem(i) === "dokujutsu" && e.efeitoComumId ? nivelEfeitoHud : 0)),
+              || chakraAtual < (custoBaseEfeitoRestrito(actor, e, { nivelUsado: nivelEfeitoHud, comprado: nivelItem, origemId: origemIdEfeito, dokujutsu: idHijutsuItem(i) === "dokujutsu" }) ?? 0),
             custosPk: (e.custosPk ?? []).map((s) => ({ id: s.id, nome: s.nome, custoPk: s.custoPk, acao: s.acao })),
             // v3.77.323 — sub-acoes H1/H2 lote 4 (Caminhos, Armadura
             // de Raios, Shikigami): botao proprio quando o efeito nao
@@ -3924,8 +3946,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
             informado: context.nivelUsadoPoderHud === "" ? null : context.nivelUsadoPoderHud,
             minimo: typeof e.nivel === "number" ? e.nivel : 1,
             comprado: typeof e.nivel === "number" ? e.nivel : 1 }).nivel;
-          const custoCla = e.custoChakra ?? linhasPlanoEfeito(e.id,
-            { nivelUsado: nivelEfeitoHud }).custoChakra;
+          const custoCla = custoBaseEfeitoRestrito(actor, e,
+            { nivelUsado: nivelEfeitoHud,
+              comprado: typeof e.nivel === "number" ? e.nivel : 1,
+              origemId: claIdDoAtor(actor) });
           const snsCla = `sns.efeito-restrito.cla-${claIdDoAtor(actor)}.${e.id}`;
           return {
           id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao, tecnica: /^Técnica\b/.test(e.descricao??""),
@@ -6357,13 +6381,13 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         });
     if (!res.ok) {
       ui.notifications.warn(`${escaparHtml(modoPorId(id)?.nome ?? id)}: ${escaparHtml(res.motivo)}`);
-      this.render({ parts: ["modos", "recursos", "ataques", "manobras"] });
+      this.render({ parts: ["modos", "recursos", "ataques", "manobras", "aptidoes"] });
       return;
     }
     // Onda 78 — contadores/fechamento do Hachimon moram no ator
     // (ativar/desativarModo); HUD não conta de novo.
     this._sincronizarEstadoDaFlag();
-    this.render({ parts: ["modos", "recursos", "ataques", "manobras"] });
+    this.render({ parts: ["modos", "recursos", "ataques", "manobras", "aptidoes"] });
   }
 
   /** v3.77.324 — Guardar bonus Juuinka escolhidos (H1 p. 56). */
