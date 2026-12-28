@@ -2802,10 +2802,17 @@ export const CONDICOES_DIRECIONADAS = [
  * entrada que não seja `sns-*` (núcleo e módulos) e conserta
  * CONFIG.specialStatusEffects: DEFEATED ("dead" do núcleo,
  * botão de derrotado do combat tracker) reaponta para
- * Morrendo, a condição do sistema mais próxima; qualquer outro
- * especial apontando para id removido sai (sem equivalente no
- * sistema — ex.: INVISIBLE; esconder token é visibilidade do
- * núcleo, separada da paleta).
+ * Morrendo, a condição do sistema mais próxima, e BLIND
+ * ("blind" do núcleo) reaponta para Cego — é o núcleo que tira
+ * a visão normal (basic sight) do token cego, sem matar os
+ * modos de detecção não-visuais do sensor (chakra/olfato/solo/
+ * Kagura/mentes funcionam cego, decisão vigente; Byakugan já
+ * desliga por Cego em sentidosDoAtor). Sem o reapontamento, a
+ * limpeza apagava o BLIND e o cego seguia enxergando o mapa
+ * (teste ao vivo Ricardo, 2026-12-28). Qualquer outro especial
+ * apontando para id removido sai (sem equivalente no sistema —
+ * ex.: INVISIBLE; esconder token é visibilidade do núcleo,
+ * separada da paleta).
  */
 export function removerCondicoesForaDoSistema(statusEffects, specialStatusEffects) {
   // Onda 238: primitivo/getter não lança na inicialização e chave
@@ -2821,7 +2828,10 @@ export function removerCondicoesForaDoSistema(statusEffects, specialStatusEffect
     }
   }
   if (specialStatusEffects && typeof specialStatusEffects === "object") {
-    try { specialStatusEffects.DEFEATED = "sns-morrendo"; } catch { return; }
+    try {
+      specialStatusEffects.DEFEATED = "sns-morrendo";
+      specialStatusEffects.BLIND = "sns-cego";
+    } catch { return; }
     let entradas = [];
     try { entradas = Object.entries(specialStatusEffects); } catch { entradas = []; }
     for (const [chave, id] of entradas) {
