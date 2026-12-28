@@ -410,17 +410,23 @@ function sentidosDoAtorInterno(ctxBruto) {
     // Onda 187: estado aninhado array/função com ligado cunhava
     // (a guarda da onda 172 era só no objeto do topo).
     const ativo = objeto(estadoDe(s.snsId)).ligado === true;
+    // Caça-quebras 2026-12-28: executor grava modo {ativo:true};
+    // exigir ===true deixava Byakugan/Sharingan/Senjutsu/Papéis
+    // sempre "desligado" no Sensors com o modo ativo e pago.
+    const modoLigado = (m) => m !== undefined && m !== null
+      && m !== false && m !== "false" && m !== 0
+      && !(typeof m === "object" && "ativo" in m && m.ativo !== true);
     let ligado = false;
     if (tem) {
       if (s.uso === "toggle") ligado = ativo;
       else if (s.uso === "passivo-ativo") ligado = true; // passivo Kagura
       else if (s.uso === "permanente") ligado = true;
-      else if (s.snsId === "sns.efeito-restrito.cla-hyuuga.byakugan") ligado = modos.byakugan === true;
-      else if (s.snsId === "sns.efeito-restrito.cla-uchiha.sharinganNv1") ligado = modos.sharingan === true;
-      else if (s.snsId.startsWith("sns.aptidao.senjutsu")) ligado = modos.modoEremita === true;
+      else if (s.snsId === "sns.efeito-restrito.cla-hyuuga.byakugan") ligado = modoLigado(modos.byakugan);
+      else if (s.snsId === "sns.efeito-restrito.cla-uchiha.sharinganNv1") ligado = modoLigado(modos.sharingan);
+      else if (s.snsId.startsWith("sns.aptidao.senjutsu")) ligado = modoLigado(modos.modoEremita);
       else if (s.snsId === "sns.modo.jinchuuriki.kurama") ligado = norm(ctx.modoJinchuuriki) === "kurama"; // onda 187: caixa/espaço
       else if (s.snsId === "sns.efeito-restrito.hijutsu-kamijutsu.shikigamiNoMaiNivel2")
-        ligado = modos.shikigamiNoMai === true;
+        ligado = modoLigado(modos.shikigamiNoMai);
       // uso "acao" (olfato) e "assistido" nunca ficam ligados.
     }
     if (s.snsId === "sns.efeito-restrito.hijutsu-jingokuon.sensibilidadeAuditiva"

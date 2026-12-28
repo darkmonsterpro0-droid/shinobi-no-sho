@@ -90,7 +90,7 @@ const { ActorSheetV2 } = foundry.applications.sheets;
 /** v2.39.0 — Ícone de cada aba (os mesmos PNGs da antiga barra de
  * abas caseira; o `icon` do static TABS é classe FontAwesome, então
  * o caminho da imagem vai no contexto da parte "tabs"). A ordem das
- * chaves é a ordem das abas (a mesma de SHEET_TABS, config.mjs). */
+ * chaves é a ordem das abas. */
 // v2.44.0 — Ícones de aba do design da foto de referência do Ricardo
 // (espiral, pergaminho, shuriken, leque, mochila; Kuchiyose/Kugutsu
 // no mesmo traço: pata e marionete), desenhados em assets/design/.
@@ -2114,13 +2114,35 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       });
     const recipientesVivos = new Set(
       context.abasCompartimento.map((aba) => aba.itemId));
-    context.itensGuardaveis = context.equipamentos
-      .filter((e) => visivelInventario(e.item)
-        && !ehItemCompartimento(e.item)
-        // Já guardado não guarda de novo; órfão (recipiente
-        // apagado pelo mestre) volta a guardável.
-        && !recipientesVivos.has(e.item.system?.compartimentoId ?? ""))
-      .map((e) => ({ id: e.item.id, name: e.item.name }));
+    // Ricardo 2026-12-28 — Guardar/Retirar moram na linha do
+    // próprio item; a seção do recipiente só lista o conteúdo.
+    // (Antes cada seção repetia o mesmo seletor de itens.)
+    // Guardável = equipamento comum ainda solto (recipiente não
+    // entra em recipiente); já guardado mostra Retirar; órfão
+    // (recipiente apagado pelo mestre) volta a guardável.
+    const soSelo = context.abasCompartimento.length > 0
+      && context.abasCompartimento.every((aba) => aba.tipo === "selo");
+    const tipoRecipiente = new Map(context.abasCompartimento
+      .map((aba) => [aba.itemId, aba.tipo]));
+    const anotarGuardar = (lista) => {
+      for (const e of lista ?? []) {
+        const recipienteId = e.item.system?.compartimentoId ?? "";
+        e.recipienteGuardado = recipientesVivos.has(recipienteId)
+          ? recipienteId : "";
+        e.retirarSelado = tipoRecipiente.get(e.recipienteGuardado)
+          === "selo";
+        e.guardavel = !e.recipienteGuardado
+          && context.abasCompartimento.length > 0
+          && visivelInventario(e.item)
+          && !ehItemCompartimento(e.item);
+        e.guardarSelado = soSelo;
+      }
+    };
+    anotarGuardar(context.armas);
+    anotarGuardar(context.equipamentosArmaduras);
+    anotarGuardar(context.equipamentosItens);
+    anotarGuardar(context.ferramentas);
+    anotarGuardar(context.municoes);
     // Carga em kg (LB p. 33): derivado do ator manda; sem derivado
     // (stub), mesma conta pura com a Força da ficha.
     context.carga = this.actor.system?.derivados?.carga
@@ -2575,17 +2597,43 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (ator) await ator.dispensarInvocacao();
   }
 
-  /** Lote A — guardar/selar/retirar pela aba chama o executor
-   * real (validação, chakra, capacidade, card + Desfazer).
-   * Ação de jogo (sacar/selar), não construção: vale no Jogar. */
+  /** Guardar/selar pelo botão do próprio item (Ricardo
+   * 2026-12-28): 1 recipiente = clique direto; vários =
+   * diálogo de escolha real. Executor real valida capacidade,
+   * chakra do selo, card + Desfazer. Vale no Jogar. */
   static async #onGuardarNoCompartimento(event, target) {
     if (!this._podeEditarModo()) return;
-    const select = target.closest(".lista-secao")
-      ?.querySelector("[data-compartimento-select]");
+    const itemId = target.dataset.itemId;
+    const item = this.actor.items.get(itemId);
+    if (!item) return;
+    const destinos = abasCompartimento(
+      [...(this.actor.items ?? [])],
+      { dispositivos: this.actor.system?.marionete?.dispositivos ?? [],
+        tamanhoMarionete: this.actor.system?.marionete?.tamanho ?? "Média",
+        nivelFuuinjutsu: nivelFuuinjutsuDoAtor(this.actor) });
+    if (!destinos.length) return;
+    let recipienteId = destinos[0].itemId;
+    if (destinos.length > 1) {
+      const opcoes = destinos.map((aba) =>
+        `<option value="${escaparHtmlChat(String(aba.itemId))}">`
+        + `${escaparHtmlChat(aba.nome)} — ${aba.ocupado}/${aba.capacidade}`
+        + `${aba.tipo === "selo"
+          ? ` (${game.i18n.localize("SHINOBI.Loc.ChakraPorComp")})` : ""}`
+        + `</option>`).join("");
+      const r = await foundry.applications.api.DialogV2.input({
+        window: { title: `${game.i18n.localize("SHINOBI.GuardarNoItemTitulo")} ${item.name}` },
+        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>${game.i18n.localize("SHINOBI.GuardarDestino")} <select name="recipienteId">${opcoes}</select></label></p></div>`,
+        modal: true, rejectClose: false,
+        ok: { label: game.i18n.localize("SHINOBI.GuardarNoItem") }
+      }).catch(() => null);
+      if (!r) return;
+      recipienteId = r.recipienteId;
+      // Destino forjado/stale não guarda: só aba viva desta ficha.
+      if (!destinos.some((aba) => aba.itemId === recipienteId)) return;
+    }
     try {
       const r = await executarArmazenamentoAba(this.actor,
-        { acao: "guardar", recipienteId: target.dataset.itemId,
-          itemId: select?.value ?? "" });
+        { acao: "guardar", recipienteId, itemId });
       if (!r.ok) ui.notifications?.warn(r.motivo);
     } catch { ui.notifications?.warn("Guardar/selar falhou — confira permissão e tente de novo."); }
   }
