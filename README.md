@@ -1,3 +1,27 @@
+## v3.77.368 — Cego tira a visão do token; Sensores não abre em branco
+
+- Cego: `specialStatusEffects.BLIND` reapontado para
+  `sns-cego` (a limpeza de condições fora do sistema
+  apagava o BLIND do núcleo sem reapontar, e o token cego
+  seguia enxergando o mapa). Cego desliga só sensor que
+  depende de olhos (Byakugan/Sharingan/Rinnegan/
+  Transmissão Visual); Sensor, solo, Hakken, Kagura,
+  Senjutsu, Kurama, Mentes, Transmissor e audição seguem
+  dando silhueta cego. Surdo desliga só audição;
+  inconsciente/morto desliga todos.
+- Carta Sensores em branco: `"sensores"` entrou no
+  filtro de cartas do HUD e botão da seção `hud-sentidos`
+  classifica para a carta Sensores; antes sensor-botão
+  (Hakken/Kagura/Mentes) sumia e a carta abria vazia,
+  enquanto sensor-nota (Byakugan/Sharingan) aparecia.
+- Prova: testes reproduzindo antes 17/18 → 18/18 (cego)
+  e 1/8 → 8/8 (Sensores branco), suíte test-*.mjs
+  51/51 arquivos, parse 33/33 módulos. Retestar ao vivo
+  após atualizar: token cego sem sensor perde a visão do
+  mapa; cego com Sensor/Hakken/Kagura vê a silhueta;
+  Byakugan cego não detecta; Sensores de
+  Inuzuka/Uzumaki/Yamanaka mostra botão e cobra uma vez.
+
 ## v3.77.367 — Correção Sensors HUD estado
 
 - Carta Sensores: seção `hud-sentidos` (e
