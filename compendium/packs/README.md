@@ -1,11 +1,11 @@
 # compendium/packs/ — Compêndios do módulo
 
-Estado atual (módulo v1.8.23): **533 entradas em 31 packs**, sem
+Estado atual (módulo v1.8.25): **538 entradas em 31 packs**, sem
 `efeitosCatalogo` em nenhum item (catálogo de efeitos central no
 sistema desde a v1.7.0; poder guarda `poderId` + `escolhasPoder: []`).
 Contagem por pack: aptidoes-combate 124 · hijutsus-livro-basico 52 ·
 hijutsus-hijutsus-vol-2 92 · hijutsus-hijutsus-4-1b 49 ·
-hijutsus-guia-avancado 8 · saika-ikki 7 · armas 43 · equipamentos 6 ·
+hijutsus-guia-avancado 8 · saika-ikki 7 · armas 43 · equipamentos 11 ·
 equipamentos-hijutsus-4-1b 12 · equipamentos-hijutsus-vol-2 6 ·
 armas-guia-avancado 11 · venenos-guia-avancado 26 ·
 armas-fogo 6 · ferramentas-utilitarias 10 · dispositivos-kugutsu 20 ·

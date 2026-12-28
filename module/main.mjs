@@ -2099,8 +2099,9 @@ Hooks.once("ready", () => {
     try { flags = msg?.flags?.["shinobi-no-sho"] ?? {}; } catch { flags = {}; }
     // v3.1.0 — Cartões de todas as ações (pedido Ricardo): toda
     // mensagem do sistema (speaker de ator ou flags shinobi-no-sho)
-    // ganha o cartão no padrão do ataque — cabeçalho Ator/Ação
-    // rotulado + conteúdo original preservado (botões/rolagens
+    // ganha o cartão no padrão do ataque — cabeçalho Ação rotulado
+    // (ator não: o Foundry já mostra o speaker; Ricardo 2026-12-28)
+    // + conteúdo original preservado (botões/rolagens
     // intactos; listeners abaixo ligam depois de envolver). Chat
     // comum do jogador não muda. Ataque já tem cartão próprio:
     // só recebe o cabeçalho, sem duplicar a conta.
@@ -2116,9 +2117,8 @@ Hooks.once("ready", () => {
       cartao.className = "sns-cartao-acao";
       const cabecalho = document.createElement("div");
       cabecalho.className = "sns-cartao-cabecalho";
-      const atorNome = msg?.speaker?.alias || game.actors?.get(msg?.speaker?.actor)?.name || "";
       const acaoNome = String(msg?.flavor ?? "").trim();
-      cabecalho.innerHTML = cartaoAcaoHtml({ ator: atorNome, acao: acaoNome })
+      cabecalho.innerHTML = cartaoAcaoHtml({ acao: acaoNome })
         .replace(/^<div class="sns-cartao-acao">|<\/div>$/g, "");
       if (cabecalho.innerHTML) cartao.append(cabecalho);
       while (conteudo.firstChild) cartao.append(conteudo.firstChild);

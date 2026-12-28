@@ -30,9 +30,19 @@ export function planoBuffLB(efeitoId, { nivelUsado = 1, espirito = 0,
       : extra.duracaoTipo === "sustentada" ? { acaoManter: "parcial" }
       : {}) });
   switch (efeitoId) {
-    case "criarArma": return P({ criaArma: true, bloqueioProjetil: true },
-      "Criar Arma: arma criada vira item equipável (1 compartimento); sólida permanente, não-sólida sustentada e desfaz ao deixar a mão — material é da cena (LB p.95).",
-      "LB p. 95");
+    case "criarArma": {
+      // Especificação Ricardo 2026-12-28: Hibon sólido — arma de
+      // Hibon Ninpou (e Doton) é sólida/rígida, permanente; Suiton
+      // não-sólida, sustentada; demais, material é da cena.
+      const solida = ["hibon", "doton"].includes(poderId);
+      return P({ criaArma: true, bloqueioProjetil: true, solida },
+        solida
+          ? `Criar Arma (${poderId === "hibon" ? "Hibon Ninpou" : "Doton"}): arma sólida e rígida, duração permanente — vira item equipável (1 compartimento) e não desfaz ao deixar a mão (LB p.95).`
+          : poderId === "suiton"
+            ? "Criar Arma (Suiton): arma não-sólida, duração sustentada — desfaz ao deixar a mão; vira item equipável (1 compartimento) (LB p.95)."
+            : "Criar Arma: arma criada vira item equipável (1 compartimento); sólida permanente, não-sólida sustentada e desfaz ao deixar a mão — material é da cena (LB p.95).",
+        "LB p. 95");
+    }
     case "energizar": return P({ duracaoTipo: "sustentada", danoEsp: true,
       bloqueioProjetil: true },
       "Energizar sustentada (parcial/turno): Espírito substitui Força/Destreza no dano (opcional — vale o maior); bloqueia projéteis; não acumula com outro suporte corporal (LB p.97).",

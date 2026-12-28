@@ -1,7 +1,7 @@
 # Shinobi no Sho — Compêndio (módulo Foundry VTT v14)
 
 Compêndio do sistema **Shinobi no Sho** como pacote Foundry próprio
-(v1.8.23 local, **533 entradas em 31 packs**). Um repositório, dois pacotes: o sistema vive na raiz do
+(v1.8.25, **538 entradas em 31 packs**). Um repositório, dois pacotes: o sistema vive na raiz do
 repositório e o módulo vive em `compendium/` (a raiz do git é
 `sistema/`, então uma pasta irmã ficaria fora do repositório).
 
@@ -17,6 +17,15 @@ o documento). Natureza de poder comum/restrito vive em
 `naturezaId`/catálogo; texto legado `elemento` é recuperado na
 migração. As seções de versão abaixo são histórico.
 
+
+## v1.8.25 — itens de armazenamento (requer sistema v3.77.369+)
+
+Pack Equipamentos só tinha armaduras: entram Coldre/Bolsa com
+cinto (+1 compartimento), Mochila (+4), Pergaminho (Jutsus)
+(selo 3, 6 com Fuuinjutsu 2+), Pergaminho (escrita) e Tarja
+especial (selos), preço/ocupação LB p. 140, ícones próprios.
+**538 entradas, 31 packs**, LevelDB recompilado. Download na
+tag `v3.77.369`, junto do sistema.
 
 ## v1.8.23 — Bijuu soltas H1 p. 23 (local, não publicado)
 
@@ -58,7 +67,7 @@ tag `compendium-vX.Y.Z` sem release dá 404 — v2.94.1).
 
 ## O que tem aqui
 
-31 compêndios (533 entradas; pastas internas nos packs Hijutsus e Armas), declarados em
+31 compêndios (538 entradas; pastas internas nos packs Hijutsus e Armas), declarados em
 `module.json > packs` e organizados na hierarquia **LIVROS** por
 `module.json > packFolders` (v1.1.0): uma pasta por livro e, dentro de
 cada livro, as categorias que o livro tem — sem pastas vazias, sem
@@ -72,7 +81,7 @@ LIVROS
 │   ├── Hijutsus          hijutsus-livro-basico (52)
 │   ├── Poderes Comuns    jutsus (7) + 9 packs poderes-* (1 item por poder)
 │   ├── Aptidões          aptidoes-combate (124)
-│   ├── Equipamentos      armas (43) + equipamentos (6)
+│   ├── Equipamentos      armas (43) + equipamentos (11)
 │   └── Invocações        kuchiyose-livro-basico (6 espécies)
 ├── Guia Avançado
 │   ├── Hijutsus          hijutsus-guia-avancado (8) + saika-ikki (7, restrita)
