@@ -3452,7 +3452,10 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
         if (secao.classList.contains("window-content")
           || secao.classList.contains("hud-recursos")
           || secao.classList.contains("hud-carta")) continue;
-        secao.hidden = !secao.classList.contains("hud-sentidos");
+        // Obsoleta (ator anterior) nunca desesconde: esta vista
+        // roda antes do fichário voltar p/ Personagem sem sensor.
+        secao.hidden = !secao.classList.contains("hud-sentidos")
+          || this._secaoObsoletaDomHud(secao);
       }
       return;
     }
