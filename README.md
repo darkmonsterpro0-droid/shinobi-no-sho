@@ -1,3 +1,19 @@
+## v3.77.367 — Correção Sensors HUD estado
+
+- Carta Sensores: seção `hud-sentidos` (e
+  `hud-meta-secao`) entrou no mapa seção→parte do HUD;
+  sem isso a seção nunca era carimbada com o ator nem
+  escondida como obsoleta, e ao trocar de token a carta
+  seguia mostrando sensores/estado ligado-desligado do
+  ator anterior. Vista Sensores agora respeita seção
+  obsoleta ao desesconder.
+- Prova: teste reproduzindo antes 18/23 → 24/24 (com
+  guarda varrendo templates do HUD), suíte test-*.mjs
+  49/49 arquivos, caça-erros 461/461, parse 33/33
+  módulos. Retestar ao vivo após atualizar: abrir
+  Sensores com sensor ligado, trocar para ator sem sensor
+  e para outro com sensor desligado.
+
 ## v3.77.366 — Correções do teste dos 19 clãs/hijutsus
 
 - Hakken e sentidos toggle: estado gravado com chave
