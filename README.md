@@ -1,3 +1,24 @@
+## v3.77.366 — Correções do teste dos 19 clãs/hijutsus
+
+- Hakken e sentidos toggle: estado gravado com chave
+  codificada (snsId com pontos expandia em objeto aninhado
+  no update do Foundry e a leitura nunca achava — gastava
+  chakra e o botão seguia "desligado"). Leitura aceita
+  legado cru/aninhado.
+- Kongou Fuusa (e Kujaku Saimin): aptidão de superfície
+  ação rola pelo executor; passiva/modo segue recusada ali.
+- Mangekyou: sem par gravado, técnica escolhida no
+  container aparece em Poderes (Amaterasu sumia); par
+  gravado continua mandando. Diálogo avisa escolher o par
+  na ficha da aptidão.
+- Feats: estado vazio conta as aptidões restritas
+  possuídas e diz onde usar (Poderes/HUD/Sentidos), pt/en.
+- Prova: teste reproduzindo antes 4/13 → 16/16, suíte
+  test-*.mjs 48/48 arquivos, caça-erros 461/461, parse
+  33/33 módulos, i18n 919=919. Retestar ao vivo após
+  atualizar: Hakken ligar/desligar, Kongou com alvo T,
+  Amaterasu em Poderes, contagem em Feats.
+
 ## v3.77.365 — Correções do teste ao vivo da v364
 
 - Aplicar/Desfazer dano: conferência por subconjunto do

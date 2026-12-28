@@ -76,7 +76,7 @@
       </div>
       {{/each}}
     {{else}}
-      <div class="lista-secao" data-secao="aptidoes-vazio"><div class="lista-secao-corpo"><p class="lista-vazia">{{localize "SHINOBI.SemAptidoes"}}</p></div></div>
+      <div class="lista-secao" data-secao="aptidoes-vazio"><div class="lista-secao-corpo"><p class="lista-vazia">{{#if aptidoesRestritasPossuidas}}{{localize "SHINOBI.SemAptidoesComRestritas" n=aptidoesRestritasPossuidas}}{{else}}{{localize "SHINOBI.SemAptidoes"}}{{/if}}</p></div></div>
     {{/if}}
     {{!-- v2.18.0 — o resumo "Bônus efetivos das aptidões" saiu daqui por decisão do usuário: basta as aptidões funcionarem. Os bônus continuam sendo aplicados nos cálculos e nas rolagens (bonusAptidoes(), module/documents.mjs) — só a exibição do resumo foi removida. --}}
 

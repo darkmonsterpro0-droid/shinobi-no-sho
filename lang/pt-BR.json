@@ -17,6 +17,7 @@
     "PoderesComuns": "Poderes",
     "Salvar": "Salvar",
     "SemAptidoes": "Nenhuma aptidão ainda. Arraste uma do compêndio para cá.",
+    "SemAptidoesComRestritas": "Nenhuma aptidão comum listada aqui. Aptidões restritas possuídas: {n} — uso em Poderes, HUD e Sentidos (sem seção Restritas na ficha).",
     "BloqueioGunFu": "Bloqueio com arma de fogo (Gun Fu)",
     "Carregada": "Carregada",
     "Danificada": "Danificada",
@@ -230,7 +231,6 @@
     "CombateProximo": "Combate próximo (inimigo a 1 m)",
     "CombateMenos3": "aceitar −3 em CD em vez do teste",
     "MeteorosMirado": "mirado nas criaturas marcadas (−3 de precisão; sem Esquiva/Antecipar — LB p. 108)",
-
     "NinpouOpcaoGas": "opção do efeito: Energizar ambas as armas / Inflamável contínuo / Onda gastando movimento / Flutuar descendo suave (GAS p. 51–55)",
     "ImpedirSelos": "Impedir Selos (ação parcial)",
     "SeguirPasso": "Seguir Passo (ação parcial)",
@@ -770,9 +770,7 @@
       "NoAlvoMirado": "no alvo mirado",
       "KongounyoiTransformar": "Transformar",
       "KongounyoiAlongar": "Alongar",
-
       "KongounyoiAfinar": "Afinar",
-
       "KongounyoiImpedirPasse": "Impedir passe",
       "KongounyoiEnjaular": "Enjaular",
       "KongounyoiAtaqueOculto": "Ataque Oculto",
@@ -862,6 +860,7 @@
       "RemovidosVarios": "removidos",
       "SemEfeitosRolaveis": "Sem efeitos roláveis elegíveis neste container — escolha atual mantida.",
       "EfeitosConhecidos": "Efeitos conhecidos",
+      "ParMangekyouPendente": "Mangekyou sem par escolhido: escolha o par de técnicas na ficha da aptidão Mangekyou para liberar as técnicas dele aqui.",
       "ContadorConhecidosUm": "{n} efeito conhecido marcado de {total}",
       "ContadorConhecidosVarios": "{n} efeitos conhecidos marcados de {total}",
       "SalvarLimpaConhecidos": " — salvar assim limpa os efeitos conhecidos",

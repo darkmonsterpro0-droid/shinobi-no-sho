@@ -17,6 +17,7 @@
     "PoderesComuns": "Powers",
     "Salvar": "Save",
     "SemAptidoes": "No feats yet. Drag one from the compendium here.",
+    "SemAptidoesComRestritas": "No common feats listed here. Restricted feats owned: {n} — use them in Powers, HUD and Senses (no Restricted section on the sheet).",
     "BloqueioGunFu": "Block with firearm (Gun Fu)",
     "Carregada": "Loaded",
     "Danificada": "Damaged",
@@ -230,7 +231,6 @@
     "CombateProximo": "Close combat (enemy within 1 m)",
     "CombateMenos3": "take −3 RD instead of the test",
     "MeteorosMirado": "aimed at marked creatures (−3 accuracy; no Dodge/Anticipate — LB p. 108)",
-
     "NinpouOpcaoGas": "effect option: Energize both weapons / continuous Flammable / Explosive Wave spending movement / Float descending gently (GAS p. 51–55)",
     "ImpedirSelos": "Prevent Seals (partial action)",
     "SeguirPasso": "Follow Step (partial action)",
@@ -770,9 +770,7 @@
       "NoAlvoMirado": "on the targeted target",
       "KongounyoiTransformar": "Transform",
       "KongounyoiAlongar": "Extend",
-
       "KongounyoiAfinar": "Thin",
-
       "KongounyoiImpedirPasse": "Block the pass",
       "KongounyoiEnjaular": "Cage",
       "KongounyoiAtaqueOculto": "Hidden Attack",
@@ -862,6 +860,7 @@
       "RemovidosVarios": "removed",
       "SemEfeitosRolaveis": "No eligible rollable effects in this container — current choice kept.",
       "EfeitosConhecidos": "Known effects",
+      "ParMangekyouPendente": "Mangekyou with no pair chosen: choose the technique pair on the Mangekyou feat sheet to unlock its techniques here.",
       "ContadorConhecidosUm": "{n} known effect marked of {total}",
       "ContadorConhecidosVarios": "{n} known effects marked of {total}",
       "SalvarLimpaConhecidos": " — saving like this clears the known effects",
