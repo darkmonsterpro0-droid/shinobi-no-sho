@@ -7089,8 +7089,18 @@ export function efeitoClaHijutsuVisivel(efeito, { talentos = [], legado = false,
   if (TECNICAS_MANGEKYOU.includes(efeito.id)) {
     if (!temAptidaoRestritaId("mangekyouSharingan", { talentos, legado, nome: "Mangekyou Sharingan" })
       && !temAptidaoRestritaId("eienNoMangekyouSharingan", { talentos, legado, nome: "Eien no Mangekyou Sharingan" })) return false;
-    if (!parMangekyou) return legado;
-    return tecnicasDoParMangekyou(parMangekyou).includes(efeito.id);
+    if (legado) return true;
+    // Par gravado manda (LB p.183): fora do par não aparece, mesmo
+    // escolhido no container. Sem par, a escolha já registrada no
+    // container é a posse — técnica escolhida não some da ficha
+    // (teste ao vivo 2026-12-27: Amaterasu escolhido, só Mímica/
+    // Hipnose apareciam); não escolhida segue invisível.
+    if (parMangekyou)
+      return tecnicasDoParMangekyou(parMangekyou).includes(efeito.id)
+        && (!container || !estadoEscolhaHijutsu(container).poderRestrito
+          || estadoEscolhaHijutsu(container).disponiveis.includes(efeito.id));
+    return !!container
+      && estadoEscolhaHijutsu(container).disponiveis.includes(efeito.id);
   }
   if (["bastiaoInsano", "avancoOfensivo"].includes(efeito.id) && !legado)
     return valoresEscolhaAptidao(talentos, "combatenteSadico").includes(efeito.id);
