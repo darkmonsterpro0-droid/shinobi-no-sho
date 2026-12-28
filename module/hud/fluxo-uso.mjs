@@ -335,7 +335,11 @@ function classificarItemHudInterno(entrada) {
     || (secao === "hud-jutsus" && !["impedirSelos", "seguirPasso"].includes(acao))) divisao = "poder";
   else divisao = "manobras";
   let aba = null;
-  if (secao === "hud-equipamentos" || acao === "equiparArmaHud"
+  // Carta Sensores: botão da seção de sentidos é dela (Hakken/
+  // Kagura/Mentes são botão; sem isto o filtro da vista escondia
+  // o botão e a carta abria em branco — teste ao vivo v367).
+  if (secao === "hud-sentidos") aba = "sensores";
+  else if (secao === "hud-equipamentos" || acao === "equiparArmaHud"
     || acao === "abrirItemHud" || grupoEquipamento) aba = "equipamentos";
   else if (DEFESAS_CARTA_PARCIAL_HUD.has(acao)) aba = "parcial";
   else if (["defesa", "passiva", "fora", "controle"].includes(tipo)) aba = null;
