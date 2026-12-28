@@ -1917,6 +1917,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       }
     }
     context.gruposAptidoes = gruposAptidoes.filter((g) => g.aptidoes.length > 0);
+    // Restritas possuídas fora da lista (decisão v2.63.3): o estado
+    // vazio não pode dizer "nenhuma aptidão" com restritas na ficha
+    // (teste ao vivo 2026-12-27: "No feats yet" com 5 adquiridas).
+    const idsRestritas = new Set();
+    for (const a of context.aptidoes)
+      if (a.item.system?.restrita || a.detalhe?.categoria === "Clã/Hijutsu")
+        idsRestritas.add(a.item.system?.aptidaoId || a.item.id);
+    for (const grupo of context.aptidoesClaHijutsu ?? [])
+      for (const e of grupo.efeitos) idsRestritas.add(e.id);
+    context.aptidoesRestritasPossuidas = idsRestritas.size;
     context.validacaoAptidoes = typeof this.actor.validarAptidoes === "function"
       ? this.actor.validarAptidoes()
       : { ok: true, avisos: [] };

@@ -329,9 +329,12 @@ async function abrirDialogoEscolherEfeitosHijutsuInterno(actor, itemId) {
       // efeito sem nível numérico (estadoEscolhaHijutsu, onda
       // 121): sem o gate, o diálogo oferecia/gravava conhecido
       // que o estado conta como acima do nível.
+      // Posse real (sem legado forçado): técnica fora do par do
+      // Mangekyou / sem a aptidão exigida não é oferecida p/ depois
+      // sumir da ficha; já escolhido continua na lista p/ desmarcar.
       .filter((e) => estado.nivel >= 1
         && !(typeof e.nivel === "number" && e.nivel > estado.nivel)
-        && efeitoClaHijutsuVisivel(e, { ...posse, legado: true }));
+        && (escolhidos.has(e.id) || efeitoClaHijutsuVisivel(e, posse)));
   };
   const elegiveis = elegiveisDe(item);
   if (!elegiveis.length) {
@@ -342,7 +345,12 @@ async function abrirDialogoEscolherEfeitosHijutsuInterno(actor, itemId) {
   // era removido em silêncio ao salvar; o contador avisa antes.
   const foraDaLista = [...escolhidos]
     .filter((id) => !elegiveis.some((e) => e.id === id)).length;
-  const linhas = `<p data-contador-efeitos aria-live="polite"></p><fieldset class="poder-efeitos-conhecidos"><legend>${escaparHtml(game.i18n.localize("SHINOBI.Loc.EfeitosConhecidos"))}</legend>`
+  const posseDialogo = posseClaHijutsu(actor);
+  const notaPar = !posseDialogo.parMangekyou && !posseDialogo.legado
+    && posseDialogo.talentos.some((t) => ["mangekyouSharingan",
+      "eienNoMangekyouSharingan"].includes(t.system?.aptidaoId))
+    ? `<p class="aviso">${escaparHtml(game.i18n.localize("SHINOBI.Loc.ParMangekyouPendente"))}</p>` : "";
+  const linhas = notaPar + `<p data-contador-efeitos aria-live="polite"></p><fieldset class="poder-efeitos-conhecidos"><legend>${escaparHtml(game.i18n.localize("SHINOBI.Loc.EfeitosConhecidos"))}</legend>`
     + elegiveis.map((e) => `<label class="poder-efeito-vaga"><input type="checkbox" name="efeitos" value="${escaparHtml(e.id)}" ${escolhidos.has(e.id) ? "checked" : ""} /> ${escaparHtml(e.nome)}${typeof e.nivel === "number"
         ? ` — ${game.i18n.localize("SHINOBI.Hud.NivelUsadoCurto")} ${e.nivel}` : ""}</label>`).join("")
     + `</fieldset>`;

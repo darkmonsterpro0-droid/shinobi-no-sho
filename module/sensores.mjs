@@ -220,6 +220,40 @@ export function alcancesKagura(rastrear, ryoushitsu = false) {
 }
 
 /**
+ * Estado dos sentidos na flag do ator: a chave é o snsId, que tem
+ * pontos — e o update do Foundry expande chave com ponto em objeto
+ * aninhado ({sns:{aptidao:{sensor:{ligado}}}}), então gravar a chave
+ * crua fazia o sentido nunca ficar ligado (Hakken, teste ao vivo
+ * 2026-12-27: gastou 2 chakra e o botão seguiu "desligado").
+ * Grava com "."→"~"; lê as três formas (codificada, crua legada e
+ * aninhada já expandida pelo Foundry) devolvendo mapa por snsId.
+ */
+const CHAVES_ESTADO_SENTIDO = ["ligado", "alcanceModo",
+  "sensorExpira", "sensorMaximizadoExpira"];
+export function estadoSentidosDoGravado(bruto) {
+  const out = {};
+  const andar = (valor, caminho) => {
+    if (!valor || typeof valor !== "object" || Array.isArray(valor)) return;
+    if (caminho && CHAVES_ESTADO_SENTIDO.some((k) => Object.hasOwn(valor, k))) {
+      out[caminho.replaceAll("~", ".")] = valor;
+      return;
+    }
+    for (const [k, v] of Object.entries(valor)) {
+      if (["__proto__", "constructor", "prototype"].includes(k)) continue;
+      andar(v, caminho ? `${caminho}.${k}` : k);
+    }
+  };
+  andar(bruto, "");
+  return out;
+}
+export function estadoSentidosParaGravar(estado) {
+  const out = {};
+  for (const [snsId, valor] of Object.entries(estadoSentidosDoGravado(estado)))
+    out[snsId.replaceAll(".", "~")] = valor;
+  return out;
+}
+
+/**
  * Fonte única: {tem, ligado, alcance} por snsId, derivado do ctx.
  * ctx.posse é calculado pelo adaptador do ator (documents.sentidos)
  * com os helpers de posse existentes; aqui só regra de sentido.
@@ -248,7 +282,8 @@ function sentidosDoAtorInterno(ctxBruto) {
   // tem nem liga sentido (idem estado.ligado, onda 92).
   const posse = objeto(ctx.posse);
   const modos = objeto(ctx.modos);
-  const estado = objeto(ctx.estado);
+  // Flag gravada codificada/aninhada volta a mapa por snsId.
+  const estado = estadoSentidosDoGravado(objeto(ctx.estado));
   // Onda 146: só string entra (Object.create(null) lançava no
   // String()); caixa/acento/espaço normalizam — flag manual do
   // Anular Sentido ("visão"/"audição") e status "SNS-CEGO" casam.
