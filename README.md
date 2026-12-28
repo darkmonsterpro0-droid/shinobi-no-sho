@@ -1,3 +1,52 @@
+## v3.77.369 — Lote caça-quebras: modos, design, armazenamento e cards
+
+- Modos não desativavam de verdade: gravar objeto sem a chave
+  fazia o update do Foundry mesclar e o modo ressuscitar
+  ("(active)" eterno). Agora removidos são deletados com `-=`
+  e a ausência é conferida na relida. Sensors por modo
+  (Byakugan/Sharingan/Senjutsu/Papéis) lia `=== true` e o
+  executor grava `{ativo:true}` — sempre "desligado"; corrigido.
+- Tile do HUD escondia o custo de 34 efeitos restritos e não
+  bloqueava sem chakra, mas o executor cobrava: fonte única
+  `custoBaseEfeitoRestrito`, mesma cadeia do executor.
+- Retry parcial da consequência reaplicava em quem já tinha
+  recebido (dano/dreno/−4 Int em dobro): marca por alvo+card.
+  Travas anti-duplo-clique em Clone Reserva Zetsu, Kyoudo,
+  Cachorro Quimera (flag de dividido + rollback), Recuperação
+  Acelerada, Senjutsu Restrito, Golem/Montaria, Kumo Soukei e
+  região efêmera. aria-controls de Modos/Equipamentos e
+  render de Sensores ao alternar modo corrigidos.
+- Criar Arma: tabela manda na validação (Pesada exige Nv6,
+  Disparo/Explosivo fora, arco longo/composto só com Ouro
+  Pegajoso H2 p.34), item herda quantidade/alcance/crítico/
+  tipo da Tabela de Armas (LB p.137–138), gate+trava+rollback
+  de chakra. Hibon sólido (decisão de Ricardo): arma de
+  Hibon Ninpou é sólida, duração permanente, não desfaz ao
+  deixar a mão (LB p.95); idem Doton, Suiton segue sustentada.
+- Design alinhado: carta Sensores ganhou a pele Atlas das
+  outras 7 cartas; checkbox/radio Atlas nas 4 superfícies
+  (ficha/HUD/diálogo/chat, sem laranja nem caixa esticada);
+  ícones de aba, barra de recurso, campo longo e carimbo NC
+  redesenhados; hover branco corrigido em todas as 86 regras
+  (selecionado/pressionado/desabilitado não clareiam).
+- Editar não corta mais o fim da Principal (ESQ/LM, Sociais,
+  Testes Sociais inalcançáveis): Editar rola o corpo da aba;
+  Jogar continua sem rolar em 1300×800.
+- Armazenamento: compêndio ganha Coldre, Mochila, Pergaminho
+  (Jutsus), Pergaminho (escrita) e Tarja especial (LB p.140,
+  538 entradas). Guardar/Selar e Retirar moram na linha do
+  próprio item; seção do recipiente só lista o conteúdo.
+  1 recipiente = clique direto, vários = diálogo "Guardar em";
+  selo cobra 1 chakra/compartimento selar e retirar
+  (LB p.114–115).
+- Card do chat sem especificação do ator (o Foundry já mostra
+  quem fez a ação): só Ação/Arma/Alvo(s) e a conta.
+- Prova: suíte test-*.mjs 60/60 arquivos, caça-erros 461/461,
+  parse 33/33 módulos, i18n 920=920. Retestar ao vivo após
+  atualizar: ativar→desativar→reativar Byakugan (Sensors
+  ligado/desligado), Criar Arma Hibon/Doton/Suiton, guardar/
+  selar/retirar, Editar rolando, card sem Ator, hover.
+
 ## v3.77.368 — Cego tira a visão do token; Sensores não abre em branco
 
 - Cego: `specialStatusEffects.BLIND` reapontado para
