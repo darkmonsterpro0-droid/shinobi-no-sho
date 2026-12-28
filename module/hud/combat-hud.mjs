@@ -3190,7 +3190,7 @@ export class CombatHud extends HandlebarsApplicationMixin(ApplicationV2) {
     const el = this.element;
     if (!el) return 0;
     const filtro = ["padrao", "movimento", "parcial", "completa",
-      "equipamentos", "modos"].includes(this._abaHud) ? this._abaHud : null;
+      "equipamentos", "modos", "sensores"].includes(this._abaHud) ? this._abaHud : null;
     const ativo = !!filtro || !!this._atributoHud;
     // Onda 168 — compacto 1× por vista e custo da linha 1× por
     // linha (antes classList.contains + querySelector por botão).
