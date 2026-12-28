@@ -502,6 +502,10 @@ const SECAO_PARA_PARTE_HUD = {
   "hud-equipamentos": "equipamentos", "hud-modos": "modos",
   "hud-rolagens": "rolagens",
   "hud-jutsus": "poderes", "hud-aptidoes": "aptidoes",
+  // Sensores/meta moram no template da parte aptidoes: sem entrada
+  // aqui a seção nunca era carimbada com o ator e o estado
+  // ligado/desligado do ator anterior vazava na troca de token.
+  "hud-sentidos": "aptidoes", "hud-meta-secao": "aptidoes",
   "hud-manobras": "manobras", "hud-armas-fogo": "armasFogo",
   "hud-ferramentas": "ferramentas", "hud-kuchiyose": "kuchiyose",
   "hud-kugutsu": "kugutsu", "hud-bijuu": "bijuu",
