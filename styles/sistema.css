@@ -226,13 +226,18 @@
   font-weight: 700;
 }
 
-/* v2.26.1 — Checkbox próprio da ficha e do HUD: o accent-color preto
- * pintava o checkbox marcado inteiro de preto e o "✓" branco sumia
- * em 20px (quadrado preto sólido). Agora: fundo branco, borda preta
- * de 1px e marca de seleção desenhada no estado marcado — nunca o
- * quadrado inteiro. O marcado-desabilitado mantém a marca visível. */
+/* Checkbox/radio próprios Atlas em TODAS as superfícies (ficha,
+ * HUD, diálogo, card do chat): fora da ficha/HUD o nativo vazava —
+ * marcado laranja e, com o min-height:32px do diálogo, caixa creme
+ * esticada com a marca minúscula no centro (prints 2026-12-28).
+ * Caixa fixa de 20px, papel Atlas, borda de tinta, sombra dura e
+ * marca lacre desenhada; radio redondo com ponto, p/ não confundir
+ * com checkbox. Marcado-desabilitado mantém a marca visível. */
 .shinobi-no-sho.sheet input[type="checkbox"],
-.shinobi-no-sho.combat-hud input[type="checkbox"] {
+.shinobi-no-sho.combat-hud input[type="checkbox"],
+.shinobi-dialogo input[type="checkbox"],
+.chat-message .sns-cartao-acao input[type="checkbox"],
+.shinobi-dialogo input[type="radio"] {
   appearance: none;
   -webkit-appearance: none;
   width: 20px;
@@ -241,33 +246,60 @@
   min-width: 20px;
   margin: 0;
   padding: 0;
-  background: #fff;
-  border: 1px solid var(--ficha-preto, #111111);
+  background: #fdf3d8;
+  border: 1.5px solid #241109;
   border-radius: 0;
+  box-shadow: 2px 2px 0 rgba(36, 17, 9, 0.85);
+  box-sizing: border-box;
   flex: none;
   cursor: pointer;
   display: inline-grid;
   place-content: center;
 }
+.shinobi-dialogo input[type="radio"] { border-radius: 50%; }
+
+.shinobi-no-sho.sheet input[type="checkbox"]:hover:not(:disabled),
+.shinobi-no-sho.combat-hud input[type="checkbox"]:hover:not(:disabled),
+.shinobi-dialogo input[type="checkbox"]:hover:not(:disabled),
+.chat-message .sns-cartao-acao input[type="checkbox"]:hover:not(:disabled),
+.shinobi-dialogo input[type="radio"]:hover:not(:disabled) {
+  background: #f6dd8e;
+}
 
 .shinobi-no-sho.sheet input[type="checkbox"]:checked::before,
-.shinobi-no-sho.combat-hud input[type="checkbox"]:checked::before {
+.shinobi-no-sho.combat-hud input[type="checkbox"]:checked::before,
+.shinobi-dialogo input[type="checkbox"]:checked::before,
+.chat-message .sns-cartao-acao input[type="checkbox"]:checked::before {
   content: "";
   width: 14px;
   height: 14px;
-  background: var(--ficha-preto, #111111);
+  background: #a31f14;
   clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
+}
+.shinobi-dialogo input[type="radio"]:checked::before {
+  content: "";
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: #a31f14;
 }
 
 .shinobi-no-sho.sheet input[type="checkbox"]:disabled,
-.shinobi-no-sho.combat-hud input[type="checkbox"]:disabled {
+.shinobi-no-sho.combat-hud input[type="checkbox"]:disabled,
+.shinobi-dialogo input[type="checkbox"]:disabled,
+.chat-message .sns-cartao-acao input[type="checkbox"]:disabled,
+.shinobi-dialogo input[type="radio"]:disabled {
   cursor: default;
   opacity: 1;
+  box-shadow: none;
 }
 
 .shinobi-no-sho.sheet input[type="checkbox"]:focus-visible,
-.shinobi-no-sho.combat-hud input[type="checkbox"]:focus-visible {
-  outline: 2px solid var(--ficha-preto, #111111);
+.shinobi-no-sho.combat-hud input[type="checkbox"]:focus-visible,
+.shinobi-dialogo input[type="checkbox"]:focus-visible,
+.chat-message .sns-cartao-acao input[type="checkbox"]:focus-visible,
+.shinobi-dialogo input[type="radio"]:focus-visible {
+  outline: 3px solid #a31f14;
   outline-offset: 1px;
 }
 
@@ -904,36 +936,7 @@
 
 
 
-/* Checkbox: estado desmarcado/marcado inconfundível. */
-.shinobi-no-sho.sheet .window-content input[type="checkbox"] {
-  appearance: none;
-  -webkit-appearance: none;
-  width: 20px;
-  height: 20px;
-  min-width: 20px;
-  min-height: 20px;
-  margin: 0;
-  padding: 0;
-  background-color: #fff;
-  border: 1px solid var(--ficha-preto, #111111);
-  border-radius: 0;
-  box-sizing: border-box;
-  display: inline-grid;
-  place-content: center;
-}
-
-.shinobi-no-sho.sheet .window-content input[type="checkbox"]:checked {
-  background-color: #fff;
-}
-
-.shinobi-no-sho.sheet .window-content input[type="checkbox"]:checked::before {
-  content: "";
-  width: 14px;
-  height: 14px;
-  background: var(--ficha-preto, #111111);
-  clip-path: polygon(14% 44%, 0 65%, 50% 100%, 100% 16%, 80% 0%, 43% 62%);
-}
-
+/* Checkbox: fonte única no bloco Atlas do topo do arquivo. */
 /* Janela estreita: 3 → 2 → 1 colunas utilizáveis, cabeçalho sem
  * colapso e abas que quebram sem sobrepor. */
 @container (max-width: 560px) {
@@ -6812,17 +6815,28 @@ html[data-sns-fonte="125"] .shinobi-dialogo { font-size: 17.5px; }
 .shinobi-no-sho.sheet.item .window-content { scroll-padding-block: 96px 12px; }
 .shinobi-dialogo { scroll-padding-block: 12px; }
 @media (forced-colors: active) {
-  .shinobi-no-sho.sheet .window-content input[type="checkbox"],
   .shinobi-no-sho.sheet input[type="checkbox"],
-  .shinobi-no-sho.combat-hud input[type="checkbox"] {
+  .shinobi-no-sho.combat-hud input[type="checkbox"],
+  .shinobi-dialogo input[type="checkbox"],
+  .chat-message .sns-cartao-acao input[type="checkbox"],
+  .shinobi-dialogo input[type="radio"] {
     background: Canvas; border: 1px solid ButtonText;
   }
-  .shinobi-no-sho.sheet .window-content input[type="checkbox"]:checked::before,
-  .shinobi-no-sho.combat-hud input[type="checkbox"]:checked::before { background: Highlight; }
-  .shinobi-no-sho.sheet .window-content input[type="checkbox"]:disabled,
-  .shinobi-no-sho.combat-hud input[type="checkbox"]:disabled { border-color: GrayText; }
-  .shinobi-no-sho.sheet .window-content input[type="checkbox"]:disabled:checked::before,
-  .shinobi-no-sho.combat-hud input[type="checkbox"]:disabled:checked::before { background: GrayText; }
+  .shinobi-no-sho.sheet input[type="checkbox"]:checked::before,
+  .shinobi-no-sho.combat-hud input[type="checkbox"]:checked::before,
+  .shinobi-dialogo input[type="checkbox"]:checked::before,
+  .chat-message .sns-cartao-acao input[type="checkbox"]:checked::before,
+  .shinobi-dialogo input[type="radio"]:checked::before { background: Highlight; }
+  .shinobi-no-sho.sheet input[type="checkbox"]:disabled,
+  .shinobi-no-sho.combat-hud input[type="checkbox"]:disabled,
+  .shinobi-dialogo input[type="checkbox"]:disabled,
+  .chat-message .sns-cartao-acao input[type="checkbox"]:disabled,
+  .shinobi-dialogo input[type="radio"]:disabled { border-color: GrayText; }
+  .shinobi-no-sho.sheet input[type="checkbox"]:disabled:checked::before,
+  .shinobi-no-sho.combat-hud input[type="checkbox"]:disabled:checked::before,
+  .shinobi-dialogo input[type="checkbox"]:disabled:checked::before,
+  .chat-message .sns-cartao-acao input[type="checkbox"]:disabled:checked::before,
+  .shinobi-dialogo input[type="radio"]:disabled:checked::before { background: GrayText; }
   .shinobi-no-sho.sheet.item .arma-selo,
   .shinobi-no-sho.sheet.item .aptidao-selo,
   .shinobi-no-sho.sheet.item .poder-selo,
@@ -7793,7 +7807,7 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.sheet.actor .window-content .header-subtitulo{display:inline-block;background:#a31f14;color:#fff3d6;padding:1px 7px;font-size:10px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;transform:rotate(-.6deg)}
 .shinobi-no-sho.sheet.actor .window-content .identidade{gap:6px}
 .shinobi-no-sho.sheet.actor .window-content .identidade label,.shinobi-no-sho.sheet.actor .window-content .campo-leitura{letter-spacing:.06em;text-transform:uppercase;font-size:11px;font-weight:700}
-.shinobi-no-sho.sheet.actor .window-content .identidade input,.shinobi-no-sho.sheet.actor .window-content .identidade select,.shinobi-no-sho.sheet.actor .window-content .campo-valor{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7);font-variant-numeric:tabular-nums}
+.shinobi-no-sho.sheet.actor .window-content .identidade input,.shinobi-no-sho.sheet.actor .window-content .identidade select,.shinobi-no-sho.sheet.actor .window-content .campo-valor{border:1.5px solid #241109;border-radius:2px;background:linear-gradient(180deg,#fff8e2,#f7e7bd);color:#241109;box-shadow:inset 0 2px 3px rgba(36,17,9,.22),2px 2px 0 rgba(36,17,9,.7);font-variant-numeric:tabular-nums}
 .shinobi-no-sho.sheet.actor .window-content .recursos{gap:6px}
 .shinobi-no-sho.sheet.actor .window-content .recurso{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
 .shinobi-no-sho.sheet.actor .window-content .sheet-tabs{gap:6px;margin:6px}
@@ -7839,7 +7853,7 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.sheet.actor .window-content .poderes .item-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
 .shinobi-no-sho.sheet.actor .window-content .poderes .lista-vazia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:8px 12px;text-align:center}
 .shinobi-no-sho.sheet.actor .window-content .poderes button{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.8);font-weight:700}
-.shinobi-no-sho.sheet.actor .window-content .poderes button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .poderes button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):not([aria-pressed="true"]):not(.on){background:#f6dd8e;transform:translate(-1px,-1px)}
 .shinobi-no-sho.sheet.actor .window-content .poderes .quantidade-rapida button{width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center}
 .shinobi-no-sho.sheet.actor .window-content .poderes .linha-pontos,.shinobi-no-sho.sheet.actor .window-content .poderes .campo-linha{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
 .shinobi-no-sho.sheet.actor .window-content .poderes button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .poderes input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
@@ -7863,7 +7877,7 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.sheet.actor .window-content .aptidoes .item-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
 .shinobi-no-sho.sheet.actor .window-content .aptidoes .lista-vazia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:8px 12px;text-align:center}
 .shinobi-no-sho.sheet.actor .window-content .aptidoes button{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.8);font-weight:700}
-.shinobi-no-sho.sheet.actor .window-content .aptidoes button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .aptidoes button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):not([aria-pressed="true"]):not(.on){background:#f6dd8e;transform:translate(-1px,-1px)}
 .shinobi-no-sho.sheet.actor .window-content .aptidoes .quantidade-rapida button{width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center}
 .shinobi-no-sho.sheet.actor .window-content .aptidoes .linha-pontos,.shinobi-no-sho.sheet.actor .window-content .aptidoes .campo-linha{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
 .shinobi-no-sho.sheet.actor .window-content .aptidoes button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .aptidoes input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
@@ -7887,7 +7901,7 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.sheet.actor .window-content .equipamentos .item-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
 .shinobi-no-sho.sheet.actor .window-content .equipamentos .lista-vazia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:8px 12px;text-align:center}
 .shinobi-no-sho.sheet.actor .window-content .equipamentos button{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.8);font-weight:700}
-.shinobi-no-sho.sheet.actor .window-content .equipamentos button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .equipamentos button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):not([aria-pressed="true"]):not(.on){background:#f6dd8e;transform:translate(-1px,-1px)}
 .shinobi-no-sho.sheet.actor .window-content .equipamentos .quantidade-rapida button{width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center}
 .shinobi-no-sho.sheet.actor .window-content .equipamentos .linha-pontos,.shinobi-no-sho.sheet.actor .window-content .equipamentos .campo-linha{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
 .shinobi-no-sho.sheet.actor .window-content .equipamentos button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .equipamentos input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
@@ -7901,7 +7915,7 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-dialogo label{letter-spacing:.04em;font-weight:700}
 .shinobi-dialogo input,.shinobi-dialogo select,.shinobi-dialogo textarea{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7);font-variant-numeric:tabular-nums}
 .shinobi-dialogo button,.dialog:has(.shinobi-dialogo) .dialog-buttons button,.application.dialog:has(.shinobi-dialogo) .form-footer button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.06em;text-transform:uppercase;min-height:32px}
-.shinobi-dialogo button:hover:not(:disabled),.dialog:has(.shinobi-dialogo) .dialog-buttons button:hover:not(:disabled),.application.dialog:has(.shinobi-dialogo) .form-footer button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-dialogo button:hover:not(:disabled),.dialog:has(.shinobi-dialogo) .dialog-buttons button:hover:not(:disabled),.application.dialog:has(.shinobi-dialogo) .form-footer button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):not([aria-pressed="true"]):not(.on){background:#f6dd8e;transform:translate(-1px,-1px)}
 .shinobi-dialogo button[data-action="confirm"],.shinobi-dialogo button.default,.dialog:has(.shinobi-dialogo) .dialog-buttons button.default,.application.dialog:has(.shinobi-dialogo) .form-footer button[data-action="ok"]{background:#a31f14;color:#fff3d6}
 .shinobi-dialogo .poder-efeito-vaga,.shinobi-dialogo li{border:1.5px solid #241109;border-radius:0;background:rgba(255,248,226,.75);box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px}
 .shinobi-dialogo button:focus-visible,.shinobi-dialogo input:focus-visible,.shinobi-dialogo select:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
@@ -7936,7 +7950,7 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.sheet.item .window-content .arma-selo,.shinobi-no-sho.sheet.item .window-content .aptidao-selo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
 .shinobi-no-sho.sheet.item .window-content input,.shinobi-no-sho.sheet.item .window-content select,.shinobi-no-sho.sheet.item .window-content textarea{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.7)}
 .shinobi-no-sho.sheet.item .window-content button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800}
-.shinobi-no-sho.sheet.item .window-content button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.item .window-content button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):not([aria-pressed="true"]):not(.on){background:#f6dd8e;transform:translate(-1px,-1px)}
 .shinobi-no-sho.sheet.item .window-content button:focus-visible,.shinobi-no-sho.sheet.item .window-content input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
 @media (prefers-reduced-motion:reduce){.shinobi-no-sho.sheet.item .window-content button:hover{transform:none}}
 @media (forced-colors:active){.shinobi-no-sho.sheet.item .window-content .item-cabecalho{forced-color-adjust:none}}
@@ -7958,7 +7972,7 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.sheet.actor .window-content .kuchiyose .item-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
 .shinobi-no-sho.sheet.actor .window-content .kuchiyose .lista-vazia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:8px 12px;text-align:center}
 .shinobi-no-sho.sheet.actor .window-content .kuchiyose button{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.8);font-weight:700}
-.shinobi-no-sho.sheet.actor .window-content .kuchiyose button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .kuchiyose button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):not([aria-pressed="true"]):not(.on){background:#f6dd8e;transform:translate(-1px,-1px)}
 .shinobi-no-sho.sheet.actor .window-content .kuchiyose .quantidade-rapida button{width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center}
 .shinobi-no-sho.sheet.actor .window-content .kuchiyose .linha-pontos,.shinobi-no-sho.sheet.actor .window-content .kuchiyose .campo-linha{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
 .shinobi-no-sho.sheet.actor .window-content .kuchiyose button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .kuchiyose input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
@@ -7981,7 +7995,7 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.sheet.actor .window-content .kugutsu .item-custo{border:1px solid #241109;border-radius:0;background:#a31f14;color:#fff3d6;font-size:10px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;padding:1px 6px}
 .shinobi-no-sho.sheet.actor .window-content .kugutsu .lista-vazia{border:1.5px dashed #a31f14;border-radius:0;background:rgba(253,243,216,.72);padding:8px 12px;text-align:center}
 .shinobi-no-sho.sheet.actor .window-content .kugutsu button{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;color:#241109;box-shadow:2px 2px 0 rgba(36,17,9,.8);font-weight:700}
-.shinobi-no-sho.sheet.actor .window-content .kugutsu button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.sheet.actor .window-content .kugutsu button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):not([aria-pressed="true"]):not(.on){background:#f6dd8e;transform:translate(-1px,-1px)}
 .shinobi-no-sho.sheet.actor .window-content .kugutsu .quantidade-rapida button{width:26px;height:24px;min-width:24px;min-height:24px;padding:0 0 2px;display:inline-flex;align-items:center;justify-content:center}
 .shinobi-no-sho.sheet.actor .window-content .kugutsu .linha-pontos,.shinobi-no-sho.sheet.actor .window-content .kugutsu .campo-linha{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;box-shadow:2px 2px 0 rgba(36,17,9,.8);padding:4px 8px;margin-bottom:6px;font-variant-numeric:tabular-nums}
 .shinobi-no-sho.sheet.actor .window-content .kugutsu button:focus-visible,.shinobi-no-sho.sheet.actor .window-content .kugutsu input:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
@@ -8046,7 +8060,7 @@ html[data-sns-fonte="125"] .shinobi-no-sho.combat-hud.hud-fichario .window-conte
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grupo{border-bottom:3px double #241109;letter-spacing:.12em;text-transform:uppercase;font-weight:800;margin-bottom:6px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade{gap:6px}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade button,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-pericias button,.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-sociais button{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:700;font-variant-numeric:tabular-nums;min-height:32px}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade button:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagem-grade button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):not([aria-pressed="true"]):not(.on){background:#f6dd8e;transform:translate(-1px,-1px)}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-rolagens button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
 @media (prefers-reduced-motion:reduce){.shinobi-no-sho.combat-hud .hud-rolagem-grade button:hover{transform:none}}
 @media (forced-colors:active){.shinobi-no-sho.combat-hud .hud-rolagens{forced-color-adjust:none}}
@@ -8158,7 +8172,7 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 .shinobi-no-sho{--atlas-espaco:6px}
 
 /* v3.77.133 — design contínuo: Icones Atlas. */
-.shinobi-no-sho .item-icone,.shinobi-no-sho .aba-icone,.shinobi-no-sho .hud-icone-caixa{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;object-fit:contain;padding:2px}.shinobi-no-sho .sheet-tabs button[aria-selected="true"] .aba-icone{filter:invert(1) sepia(.3)}
+.shinobi-no-sho .item-icone,.shinobi-no-sho .aba-icone,.shinobi-no-sho .hud-icone-caixa{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;object-fit:contain;padding:2px}.shinobi-no-sho .sheet-tabs button[aria-selected="true"] .aba-icone{background:#fff3d6;filter:none}
 .shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
 .shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
 @media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
@@ -8240,7 +8254,7 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 @media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
 
 /* v3.77.145 — design contínuo: Recursos-barras Atlas. */
-.shinobi-no-sho .recurso-barra{border:1.5px solid #241109;border-radius:0;background:#fdf3d8;height:12px}.shinobi-no-sho .recurso-preenchimento{background:#a31f14}.shinobi-no-sho .recurso-vitalidade .recurso-preenchimento{background:#2e7d32}.shinobi-no-sho .recurso-chakra .recurso-preenchimento{background:#1565c0}
+.shinobi-no-sho .recurso-barra{border:1.5px solid #241109;border-radius:2px;background:linear-gradient(180deg,#e3cb96,#fdf3d8);box-shadow:inset 0 2px 4px rgba(36,17,9,.45);height:14px;overflow:hidden}.shinobi-no-sho .recurso-preenchimento{background-image:repeating-linear-gradient(90deg,transparent 0 21px,rgba(36,17,9,.38) 21px 23px),linear-gradient(180deg,#d64533,#a31f14 55%,#7a1408);box-shadow:inset 0 1px 0 rgba(255,248,226,.55)}.shinobi-no-sho .recurso-vitalidade .recurso-preenchimento{background-image:repeating-linear-gradient(90deg,transparent 0 21px,rgba(36,17,9,.38) 21px 23px),linear-gradient(180deg,#57a047,#2e7d32 55%,#1e5622)}.shinobi-no-sho .recurso-chakra .recurso-preenchimento{background-image:repeating-linear-gradient(90deg,transparent 0 21px,rgba(36,17,9,.38) 21px 23px),linear-gradient(180deg,#3d8fd1,#1565c0 55%,#0d4685)}.shinobi-no-sho .recurso-critico .recurso-preenchimento{background-image:repeating-linear-gradient(90deg,transparent 0 21px,rgba(36,17,9,.38) 21px 23px),linear-gradient(180deg,#e0523d,#a31f14 55%,#6d1006)}
 .shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
 .shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
 @media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
@@ -8688,7 +8702,7 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 @media (forced-colors:active){.shinobi-no-sho button{border:1px solid ButtonText}}
 
 /* v3.77.209 — design contínuo: Hover-fino Atlas. */
-.shinobi-no-sho button:hover:not(:disabled){background:#f6dd8e}
+.shinobi-no-sho button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-selected="true"]):not([aria-pressed="true"]):not(.on){background:#f6dd8e}.shinobi-no-sho button[aria-selected="true"]:hover:not(:disabled),.shinobi-no-sho button[aria-pressed="true"]:hover:not(:disabled),.shinobi-no-sho button.on:hover:not(:disabled){background:#b52a1a;color:#fff3d6}
 .shinobi-no-sho{--atlas-tinta:#241109;--atlas-lacre:#a31f14;--atlas-espaco:6px}
 .shinobi-no-sho button:focus-visible{outline:3px solid #a31f14;outline-offset:-3px}
 @media (prefers-reduced-motion:reduce){.shinobi-no-sho *{transition:none!important}}
@@ -8876,16 +8890,16 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 .chat-message [data-sns-dispensar-invocacao],.chat-message [data-sns-duro-de-matar],
 .chat-message [data-sns-kai-genjutsu],.chat-message [data-sns-notar-genjutsu],
 .chat-message [data-sns-replica],.chat-message [data-sns-retomar-grupo]{border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-weight:800;letter-spacing:.04em;min-height:32px;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
-.chat-message .sns-cartao-acao button:hover:not(:disabled),
-.chat-message [data-sns-defesa]:hover:not(:disabled),.chat-message [data-sns-defesa-aliado]:hover:not(:disabled),
-.chat-message [data-sns-rerolar-grau]:hover:not(:disabled),.chat-message [data-sns-rerolar-resistencia]:hover:not(:disabled),
-.chat-message [data-sns-rerolar-pericia-inata]:hover:not(:disabled),.chat-message [data-sns-aplicar-efeito-poder]:hover:not(:disabled),
-.chat-message [data-sns-aplicar-dano]:hover:not(:disabled),.chat-message [data-sns-desfazer-dano]:hover:not(:disabled),
-.chat-message [data-sns-desfazer-uso]:hover:not(:disabled),.chat-message [data-sns-desfazer-dispensa]:hover:not(:disabled),
-.chat-message [data-sns-desfazer-economia]:hover:not(:disabled),.chat-message [data-sns-dispensar-clones]:hover:not(:disabled),
-.chat-message [data-sns-dispensar-invocacao]:hover:not(:disabled),.chat-message [data-sns-duro-de-matar]:hover:not(:disabled),
-.chat-message [data-sns-kai-genjutsu]:hover:not(:disabled),.chat-message [data-sns-notar-genjutsu]:hover:not(:disabled),
-.chat-message [data-sns-replica]:hover:not(:disabled),.chat-message [data-sns-retomar-grupo]:hover:not(:disabled){background:#f6dd8e;transform:translate(-1px,-1px)}
+.chat-message .sns-cartao-acao button:hover:not(:disabled):not([aria-disabled="true"]),
+.chat-message [data-sns-defesa]:hover:not(:disabled):not([aria-disabled="true"]),.chat-message [data-sns-defesa-aliado]:hover:not(:disabled):not([aria-disabled="true"]),
+.chat-message [data-sns-rerolar-grau]:hover:not(:disabled):not([aria-disabled="true"]),.chat-message [data-sns-rerolar-resistencia]:hover:not(:disabled):not([aria-disabled="true"]),
+.chat-message [data-sns-rerolar-pericia-inata]:hover:not(:disabled):not([aria-disabled="true"]),.chat-message [data-sns-aplicar-efeito-poder]:hover:not(:disabled):not([aria-disabled="true"]),
+.chat-message [data-sns-aplicar-dano]:hover:not(:disabled):not([aria-disabled="true"]),.chat-message [data-sns-desfazer-dano]:hover:not(:disabled):not([aria-disabled="true"]),
+.chat-message [data-sns-desfazer-uso]:hover:not(:disabled):not([aria-disabled="true"]),.chat-message [data-sns-desfazer-dispensa]:hover:not(:disabled):not([aria-disabled="true"]),
+.chat-message [data-sns-desfazer-economia]:hover:not(:disabled):not([aria-disabled="true"]),.chat-message [data-sns-dispensar-clones]:hover:not(:disabled):not([aria-disabled="true"]),
+.chat-message [data-sns-dispensar-invocacao]:hover:not(:disabled):not([aria-disabled="true"]),.chat-message [data-sns-duro-de-matar]:hover:not(:disabled):not([aria-disabled="true"]),
+.chat-message [data-sns-kai-genjutsu]:hover:not(:disabled):not([aria-disabled="true"]),.chat-message [data-sns-notar-genjutsu]:hover:not(:disabled):not([aria-disabled="true"]),
+.chat-message [data-sns-replica]:hover:not(:disabled):not([aria-disabled="true"]),.chat-message [data-sns-retomar-grupo]:hover:not(:disabled):not([aria-disabled="true"]){background:#f6dd8e;transform:translate(-1px,-1px)}
 .chat-message .sns-cartao-acao button:disabled,
 .chat-message [data-sns-defesa]:disabled,.chat-message [data-sns-defesa-aliado]:disabled,
 .chat-message [data-sns-rerolar-grau]:disabled,.chat-message [data-sns-rerolar-resistencia]:disabled,
@@ -9033,11 +9047,11 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible:hover{
   outline:none;box-shadow:none;
   filter:drop-shadow(0 0 3px #111111) drop-shadow(0 0 7px #ffd166)}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"]{height:min(238px,calc(100cqh - 92px));animation:none}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-carta-corpo{flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"]{height:min(238px,calc(100cqh - 92px));animation:none;border:2px solid #241109;border-radius:2px;background:repeating-linear-gradient(0deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),repeating-linear-gradient(90deg,transparent 0 23px,rgba(36,17,9,.055) 23px 24px),linear-gradient(180deg,#fbf0d2,#f3dfae);box-shadow:6px 6px 0 #a31f14;padding:8px 12px;--atlas-espaco:6px;color:#241109}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-carta-corpo{margin:0;padding:0;display:flex;flex-direction:column;gap:var(--atlas-espaco);flex:1 1 auto;min-height:0;overflow-y:auto;scrollbar-gutter:stable;mask-image:none}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>h2{display:none}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;margin:0 0 7px}
-.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p>button{display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 8px;text-align:center}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--atlas-espaco);margin:0}
+.shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p>button{display:flex;align-items:center;justify-content:center;min-height:40px;padding:4px 8px;text-align:center;border:1.5px solid #241109;border-radius:0;background:linear-gradient(180deg,#fff8e2,#f7e7bd);box-shadow:2px 2px 0 rgba(36,17,9,.85);color:#241109;font-variant-numeric:tabular-nums}
 .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p>button:hover:not(:disabled):not([aria-disabled="true"]):not([aria-pressed="true"]){
   background:linear-gradient(180deg,#f3d98b,#e8c268)}
 @container (max-width:560px){
@@ -9093,11 +9107,15 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
   .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-coluna:last-child .social-list:has(> .social:nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
   .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-coluna:last-child .social-list:has(> .social:nth-child(3)) .social{grid-template-columns:minmax(0,1fr) 36px}
 }
-/* Acessibilidade vence o encaixe: fonte ampliada/densidade confortável
-   e conferência aberta precisam rolar, nunca cortar. */
+/* Acessibilidade vence o encaixe: fonte ampliada/densidade confortável,
+   conferência aberta e modo Editar precisam rolar, nunca cortar.
+   Editar (Ricardo 2026-12-28): pontos + conferência entram acima das
+   colunas e o fim (ESQ/LM, Sociais, Testes Sociais) sumia cortado,
+   sem poder editar; Jogar continua sem rolar em 1300×800. */
 html[data-sns-fonte="112"] .shinobi-no-sho.sheet.actor .window-content>.principal.active,
 html[data-sns-fonte="125"] .shinobi-no-sho.sheet.actor .window-content>.principal.active,
 html[data-sns-densidade="confortavel"] .shinobi-no-sho.sheet.actor .window-content>.principal.active,
+.shinobi-no-sho.sheet.actor.modo-editar .window-content>.principal.active,
 .shinobi-no-sho.sheet.actor .window-content>.principal.active:has(.conferencia-criacao[open]){overflow-y:auto}
 
 /* Design geral — cards/a11y (auditoria 2026-12-27).
