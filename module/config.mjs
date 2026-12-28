@@ -1295,9 +1295,11 @@ export const escaparHtmlChat = escaparHtml;
 
 /**
  * v2.83.0 — Cartão de ataque no chat (pedido Ricardo: refazer as
- * mensagens das ações; a de ataque especificada): ator que atacou,
- * arma usada, alvos do ataque, dano base, grau de dano e dano total,
- * sempre rotulados. Função pura — quem chama passa os valores já
+ * mensagens das ações; a de ataque especificada): arma usada,
+ * alvos do ataque, dano base, grau de dano e dano total, sempre
+ * rotulados. Quem atacou não entra (Ricardo, 2026-12-28): o
+ * Foundry já mostra o speaker da mensagem; só o alvo é
+ * especificado. Função pura — quem chama passa os valores já
  * calculados (base/grau/total vêm de _calcularDanoAtaque; a conta
  * continua LB p. 257–258: Final = Base × Grau + fixo fora do grau).
  * `grauTexto` preserva ajustes/piso ("Grau 2 +1 = 3 (Iaigiri)") quando
@@ -1305,7 +1307,7 @@ export const escaparHtmlChat = escaparHtml;
  * em vez de omitir a linha.
  */
 export function cartaoAtaqueHtml(opcoes = {}) {
-  const { atacante = "", arma = "", alvos = [], danoBase = 0, grau = 0,
+  const { arma = "", alvos = [], danoBase = 0, grau = 0,
     grauTexto = "", danoFixo = 0, danoTotal = 0, semDano = false } =
     opcoes && typeof opcoes === "object" ? opcoes : {}; // onda 223: null lançava
   const nomes = (Array.isArray(alvos) ? alvos : [alvos])
@@ -1315,7 +1317,6 @@ export function cartaoAtaqueHtml(opcoes = {}) {
     : escaparHtmlChat(textoCartao(grau));
   const fixo = finitoOu(danoFixo, 0); // onda 223: [5] cunhava fixo
   return `<div class="sns-cartao-ataque">`
-    + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">Atacante</span> <strong>${escaparHtmlChat(textoCartao(atacante))}</strong></p>`
     + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">Arma</span> <strong>${escaparHtmlChat(textoCartao(arma) || "—")}</strong></p>`
     + `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">${nomes.length === 1 ? "Alvo" : "Alvos"}</span> <strong>${nomes.length ? nomes.map(escaparHtmlChat).join(", ") : "sem alvo marcado"}</strong></p>`
     + (ligadoOu(semDano) ? "" : `<div class="sns-cartao-conta">` // onda 223: "false" escondia dano
@@ -1330,25 +1331,25 @@ export function cartaoAtaqueHtml(opcoes = {}) {
 
 /**
  * v3.1.0 — Cartão genérico de ação no chat (pedido Ricardo: todas
- * as ações no padrão do cartão de ataque v2.83.0): ator, ação,
- * alvo(s) quando houver e linhas rotuladas (teste/custo/resultado).
+ * as ações no padrão do cartão de ataque v2.83.0): ação, alvo(s)
+ * quando houver e linhas rotuladas (teste/custo/resultado). O ator
+ * não entra (Ricardo, 2026-12-28): o Foundry já mostra o speaker
+ * da mensagem; só o alvo é especificado.
  * Função pura; o hook renderChatMessage (main.mjs) envolve toda
  * mensagem do sistema neste cartão preservando conteúdo/botões.
  */
 export function cartaoAcaoHtml(opcoes = {}) {
-  // Onda 223: ator null lançava (atribuição a const) e String()
-  // cru lançava/imprimia lixo; textoCartao fecha os dois.
+  // Onda 223: String() cru lançava/imprimia lixo; textoCartao fecha.
   const bruto = opcoes && typeof opcoes === "object" ? opcoes : {};
-  const ator = textoCartao(bruto.ator), acao = textoCartao(bruto.acao);
+  const acao = textoCartao(bruto.acao);
   const alvos = bruto.alvos ?? [], linhas = bruto.linhas ?? [];
   const nomes = (Array.isArray(alvos) ? alvos : [alvos])
     .map((a) => textoCartao(a).trim()).filter(Boolean);
   const rows = (Array.isArray(linhas) ? linhas : [])
     .filter((l) => l && textoCartao(l.rotulo).trim() && textoCartao(l.valor).trim());
-  if (!ator.trim() && !acao.trim() && !nomes.length && !rows.length) return "";
+  if (!acao.trim() && !nomes.length && !rows.length) return "";
   const linha = (rotulo, valor) => `<p class="sns-cartao-linha"><span class="sns-cartao-rotulo">${escaparHtmlChat(textoCartao(rotulo))}</span> <strong>${escaparHtmlChat(textoCartao(valor))}</strong></p>`;
   return `<div class="sns-cartao-acao">`
-    + (ator.trim() ? linha("Ator", ator) : "")
     + (acao.trim() ? linha("Ação", acao) : "")
     + (nomes.length ? linha(nomes.length === 1 ? "Alvo" : "Alvos", nomes.join(", ")) : "")
     + rows.map((l) => linha(l.rotulo, l.valor)).join("")
@@ -6540,7 +6541,22 @@ export function criarArmaValidar(optsBruto = {}) {
   if (excluida) {
     avisos.push("Criar Arma não pode criar Kage Fushä, Lâmina Reta ou Leque Gigante (LB p. 95–96).");
   }
-  if ((ligadoOu(opts.pesada) || ligadoOu(opts.tamanhoAcimaMedio)) && nivel < 6) {
+  // Teste Criar Arma 2026-12-28: a tabela manda na categoria —
+  // pesada/disparo/explosivo por id não passa com flag falsa do
+  // chamador. Categorias do efeito: leve/longa/mediana/arremesso
+  // (+ munição p/ preencher compartimento); pesada só Nv 6;
+  // arco longo/composto só com Ouro Pegajoso (H2 p. 34).
+  const entrada = armaId ? armaTabelaPorId(armaId) : null;
+  const categoriaEfetiva = entrada?.categoria ?? categoria;
+  if (categoriaEfetiva === "Disparo") {
+    if (!["arcoLongoGas", "arcoComposto"].includes(armaId)
+      || !ligadoOu(opts.temOuroPegajoso))
+      avisos.push("Criar Arma não cria armas de disparo — arco longo/composto só com Ouro Pegajoso (LB p. 95–96; H2 p. 34).");
+  } else if (categoriaEfetiva === "Explosivo") {
+    avisos.push("Criar Arma não cria explosivos (LB p. 95–96).");
+  }
+  if ((ligadoOu(opts.pesada) || categoriaEfetiva === "Pesada"
+    || ligadoOu(opts.tamanhoAcimaMedio)) && nivel < 6) {
     avisos.push("Armas pesadas e armas para personagens de tamanho acima de médio exigem Criar Arma Nv 6 (LB p. 95–96).");
   }
   if (ligadoOu(opts.armaFogo) && nivel < 6) avisos.push("Armas de fogo só podem ser criadas com Criar Arma Nv 6 (GAS p. 57–58).");
@@ -7377,7 +7393,6 @@ export const RECURSOS_ESPECIAIS = [
 /* v2.40.3 — TENDENCIAS saiu com a aba Identidade (removida do sistema a pedido do usuário). */
 
 /** Abas da ficha de personagem (ordem de exibição). v2.23.0 — a aba Combate foi removida (o HUD cobre combate); a lista antiga ainda trazia "notas" (removida na v2.14.0). v2.26.2 — a aba Configurações foi removida (o usuário não precisa dela: as regras opcionais são configurações de mundo, o alcance CC é derivado e o recurso extra genérico saiu). v2.40.0 — navegação nova: Principal primeiro (a antiga Atributos & Perícias em colunas). v2.40.3 — a aba Identidade saiu do sistema (pedido do usuário); Kuchiyose/Kugutsu condicionais por último. */
-export const SHEET_TABS = ["principal", "poderes", "aptidoes", "cla", "equipamentos", "kuchiyose", "kugutsu"];
 
 /* ===========================================================================
  * v0.4.0 — HIJUTSU (todos os hijutsus)
