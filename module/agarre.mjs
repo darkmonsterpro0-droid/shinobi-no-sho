@@ -4,11 +4,15 @@
  * da condição dos dois lados: vários agarres/restrições coexistem
  * e soltar remove só aquele par, nunca os demais.
  */
-const ref = (r) => r && typeof r === "object" ? {
-  actorId: typeof (r.actorId ?? r.id) === "string" ? (r.actorId ?? r.id) : null,
-  uuid: typeof r.uuid === "string" ? r.uuid : null,
-  nome: typeof (r.nome ?? r.name) === "string" ? (r.nome ?? r.name) : ""
-} : null;
+const ref = (r) => {
+  try {
+    return r && typeof r === "object" ? {
+      actorId: typeof (r.actorId ?? r.id) === "string" ? (r.actorId ?? r.id) : null,
+      uuid: typeof r.uuid === "string" ? r.uuid : null,
+      nome: typeof (r.nome ?? r.name) === "string" ? (r.nome ?? r.name) : ""
+    } : null;
+  } catch { return null; } // getter forjado não derruba o par
+};
 // Lote 4: mesmo saneamento dos módulos vizinhos — só number ou
 // string decimal (true/"0x10"/[5] não coagem, Symbol não lança),
 // com teto de faixa sã p/ Dif/dado.
@@ -19,11 +23,21 @@ const inteiro = (v) => {
   return Number.isFinite(n) ? Math.min(99, Math.max(-99, Math.trunc(n))) : 0;
 };
 const objeto = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {};
+// R5: rodada só number|string decimal sã — Symbol lançava no
+// Number(), true/"0x10" cunhavam rodada e negativa gravada fazia
+// Imobilizar (GAS p. 34, 1 rodada) valer na hora.
+const rodadaValida = (v) => {
+  const n = typeof v === "number" ? v
+    : typeof v === "string" && /^[+-]?\d+(\.\d+)?$/.test(v.trim())
+      ? Number(v.trim()) : NaN;
+  return Number.isFinite(n) && n >= 0
+    ? Math.min(9999, Math.trunc(n)) : null;
+};
 
 /** Par novo: opts p/ aplicarCondicao dos dois lados. */
 export function criarParAgarre(opts = {}) {
   const { agarrador, agarrado, id = null, rodada = null } = objeto(opts);
-  const rod = Number.isFinite(Number(rodada)) && rodada !== null ? Math.max(0, Math.trunc(Number(rodada))) : null;
+  const rod = rodadaValida(rodada);
   const parId = typeof id === "string" && id ? id
     : `agarre-${globalThis.foundry?.utils?.randomID?.() ?? Math.random().toString(36).slice(2, 12)}`;
   const a = ref(agarrador), b = ref(agarrado);
@@ -36,7 +50,10 @@ export function criarParAgarre(opts = {}) {
 
 /** Flag de condição pertence a este par? (só ele é removido) */
 export function ehParAgarre(flagCondicao, parId) {
-  return !!parId && flagCondicao?.agarre?.id === parId;
+  try {
+    return typeof parId === "string" && !!parId
+      && flagCondicao?.agarre?.id === parId;
+  } catch { return false; }
 }
 
 /** Vínculos de agarre vigentes a partir das flags das condições. */
@@ -45,6 +62,7 @@ export function vinculosAgarreDeFlags(flags = []) {
   for (const flag of Array.isArray(flags) ? flags : []) {
     let ag;
     try { ag = flag?.agarre; } catch { continue; }
+    try {
     // Lote 4: id só string (objeto virava vínculo preso, botão
     // "[object Object]" que o soltar nunca casa) e par duplicado
     // (AE repetido) lista uma vez só.
@@ -55,7 +73,8 @@ export function vinculosAgarreDeFlags(flags = []) {
     if (vistos.has(chave)) continue;
     vistos.add(chave);
     lista.push({ id: ag.id, papel: ag.papel, parceiro: ref(ag.parceiro),
-      rodada: Number.isFinite(Number(ag.rodada)) && ag.rodada !== null ? Number(ag.rodada) : null });
+      rodada: rodadaValida(ag.rodada) });
+    } catch { continue; } // getter forjado pula só este vínculo
   }
   return lista;
 }
