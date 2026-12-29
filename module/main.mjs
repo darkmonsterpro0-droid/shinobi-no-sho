@@ -11,6 +11,7 @@
 
 import { INITIATIVE_FORMULA, REGRAS_OPCIONAIS, distanciaBordasM, gatilhoFalangeMovimento, planoFalangeOportuno, lerModos, maximosRecursosCriacao, compendioDisponivel, cartaoAcaoHtml, CONDICOES, dadosCondicao, removerCondicoesForaDoSistema, condicaoPorId, idAptidaoItem, idAptidaoParaMigracao, escolhaParaMigracao, basicoIdPorNome, hijutsuIdPorNome, naturezaItemPoder, nivelCompradoValido, APTIDOES_REPETIVEIS, podeApagarItemCompartimento } from "./config.mjs";
 import { ShinobiActor, ShinobiItem } from "./documents.mjs";
+import { filaMestreLocal } from "./fila-mestre.mjs";
 import { ShinobiData, NpcData, InvocacaoData, MarioneteData } from "./data/actor.mjs";
 import { JutsuData, EquipamentoData, TalentoData, HijutsuData } from "./data/item.mjs";
 import { DESCARTES_MIGRACAO, linhasDescartesMigracao, legadoUnicoItem, legadoUnicoAtor, legadoPendenteDe, sistemaAtorVazio } from "./data/enums.mjs";
@@ -320,7 +321,10 @@ Hooks.once("init", () => {
     "shinobi-claim-canonico": (dados, contexto) =>
       ShinobiActor._executarQueryClaimCanonico(dados, contexto ?? {}),
     "shinobi-agarre": (dados, contexto) =>
-      ShinobiActor._executarQueryAgarre(dados, contexto ?? {}) }; });
+      ShinobiActor._executarQueryAgarre(dados, contexto ?? {}),
+    // Decisão 3: fila serial no mestre p/ ação que gasta/aplica.
+    "shinobi-fila-mestre": (dados, contexto) =>
+      filaMestreLocal().executar(dados, contexto ?? {}) }; });
   tentarHook("classe item", () => { CONFIG.Item.documentClass = ShinobiItem; });
   // v2.55.0 — traits/gate/identidade no índice do compêndio
   // (filtro por origem/natureza/gate sem carregar o documento).
@@ -457,7 +461,27 @@ Hooks.once("init", () => {
     definirLeitura("snsDensidade", leituraValida("densidadeLeitura", ["padrao", "compacta", "confortavel"], "padrao"));
     definirLeitura("snsContraste", leituraValida("contrasteLeitura", ["sistema", "padrao", "alto"], "sistema"));
     definirLeitura("snsMovimento", leituraValida("movimentoLeitura", ["sistema", "reduzido", "completo"], "sistema"));
+    atualizarPulsoSensores();
   };
+  // Frente 3 R2 — pulso do sensor no canvas segue a mesma leitura de
+  // movimento do CSS (regra pura em sensores.pulsoSensorAtivo). O
+  // filtro é cacheado por modo (getDetectionFilter), então trocar a
+  // escolha ou o SO atualiza o animated dos filtros já criados; filtro
+  // ainda não criado nasce certo em criarFiltroVisao.
+  const pulsoAtual = (wave) => SENSORES_SNS.pulsoSensorAtivo(wave,
+    document.documentElement.dataset.snsMovimento,
+    globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches === true);
+  const atualizarPulsoSensores = () => tentarHook("pulso sensores", () => {
+    for (const modo of SENSORES_SNS.MODOS_DETECCAO_SNS) {
+      const filtro = CONFIG.Canvas?.detectionModes?.[modo.id]
+        ?.constructor?._detectionFilter;
+      if (filtro) filtro.animated = pulsoAtual(modo.visao.wave);
+    }
+  });
+  try {
+    globalThis.matchMedia?.("(prefers-reduced-motion: reduce)")
+      ?.addEventListener?.("change", atualizarPulsoSensores);
+  } catch { /* SO sem listener: escolha manual continua valendo */ }
   for (const [id, nome, padrao, choices] of [
     ["fonteLeitura", "SHINOBI.Settings.LeituraFonte", 100, { 100: "100%", 112: "112%", 125: "125%" }],
     ["densidadeLeitura", "SHINOBI.Settings.LeituraDensidade", "padrao", { padrao: "SHINOBI.Settings.Padrao", compacta: "SHINOBI.Settings.Compacta", confortavel: "SHINOBI.Settings.Confortavel" }],
@@ -604,7 +628,9 @@ Hooks.once("init", () => {
         alphaThreshold: modo.visao.alphaThreshold,
         knockout: modo.visao.knockout,
         wave: modo.visao.wave });
-      filtro.animated = modo.visao.wave === true;
+      // Frente 3 R2: wave desenha o contorno; animated (o pulso) só
+      // com movimento permitido — reduzido/SO congela o contorno.
+      filtro.animated = pulsoAtual(modo.visao.wave);
       return filtro;
     } catch { return undefined; }
   };
@@ -1336,7 +1362,18 @@ Hooks.once("ready", () => {
           lerSeguro(documento, "name"), erro);
       }
     });
-  Hooks.on("createActor", (actor) => preservarCriado(actor));
+  Hooks.on("createActor", (actor) => { preservarCriado(actor);
+    // Decisão 15: ator novo registra a categoria e alinha o
+    // protótipo (sem ajuste manual p/ preservar ainda).
+    tentarHook("createActor tamanho token", () =>
+      actor?.semearTamanhoToken?.({ alinharPrototipo: true })); });
+  // Decisão 15: mundo antigo sem registro semeia a categoria
+  // atual sem tocar token (manual existente fica); daí em
+  // diante o automático só escreve quando a categoria muda.
+  // Mestre semeia todos; jogador, os que controla.
+  tentarHook("ready semear tamanho token", () => {
+    for (const ator of listaSeguraDe(() => game.actors))
+      ator?.semearTamanhoToken?.(); });
   Hooks.on("createItem", (item) => preservarCriado(item));
   // Onda 68 — relatório sussurrado uma vez por conteúdo: hash das
   // linhas persistido em setting de mundo; reabrir o mundo com os
@@ -1511,7 +1548,7 @@ Hooks.once("ready", () => {
   }
   // v2.60.0 — condição mudou (HUD, Token HUD, ficha, outro cliente):
   // HUD e ficha do mesmo ator sincronizam sem fechar/reabrir.
-  const sincronizarCondicoes = (efeito, tipoHook = "") => {
+  const sincronizarCondicoes = (efeito, tipoHook = "", changes = null) => {
     let ator = null;
     try { ator = efeito?.parent ?? null; } catch { return; } // Onda 184
     if (!lerSeguro(ator, "id")) return; // Onda 198: id que lança não vaza
@@ -1521,6 +1558,39 @@ Hooks.once("ready", () => {
     // recalcula derivados.
     // Onda 106: passo que lança não bloqueia os outros.
     tentarHook("condição prepareData", () => ator.prepareData?.());
+    // R28 — Shikakyu (LB p.165: +2 iniciativa com a tecnica ativa)
+    // aplicado/encerrado fora do executor (ficha, Token HUD,
+    // macro): tracker acompanha sem rerolar (LB p.253). Pelo
+    // aplicar efeito o executor ja sincroniza e este pula.
+    tentarHook("shikakyu iniciativa", () =>
+      ator.sincronizarIniciativaShikakyuLB?.(efeito, tipoHook, changes));
+    // R29 — acelerado/super pelo Token HUD (sem executor)
+    // sincroniza o tracker pelo delta, sem rerolar (LB p.253);
+    // pelo aplicarCondicao o executor ja sincroniza (profundidade).
+    tentarHook("acelerado iniciativa", () =>
+      ator.sincronizarIniciativaExternaLB?.("condicao", efeito));
+    // R29 — queda aerea pelo Token HUD (LB p.271): impedido/
+    // inconsciente/indefeso(paralisado) em quem esta alado cai.
+    // So o cliente executor unico; idempotente sem alado.
+    tentarHook("queda aerea", () => {
+      if (tipoHook === "delete" || efeito?.disabled === true) return;
+      if (!clienteExecutaTurno(ator)) return;
+      const statuses = efeito?.statuses instanceof Set
+        ? [...efeito.statuses]
+        : Array.isArray(efeito?.statuses) ? efeito.statuses : [];
+      const condicao = ["impedido", "inconsciente", "indefeso"]
+        .find((id) => statuses.includes(`sns-${id}`));
+      if (condicao && ator._condicaoAtiva?.("alado"))
+        void ator.aplicarQuedaAereaLB?.(condicao).catch(() => null);
+    });
+    // R30 — mais grave substitui pelo Token HUD (LB p.276): AE
+    // fora do aplicarCondicao entra na cadeia de gravidade. So
+    // o cliente executor unico; idempotente.
+    tentarHook("mais grave condicao", () => {
+      if (tipoHook === "delete" || efeito?.disabled === true) return;
+      if (!clienteExecutaTurno(ator)) return;
+      void ator.sincronizarMaisGraveLB?.(efeito).catch(() => null);
+    });
     // v3.20.0 — condição desliga sentido (cego/surdo/inconsciente/
     // Anular Sentido): ponte ator→token acompanha na hora.
     tentarHook("condição sentidos", () => ator.sincronizarSentidosToken?.());
@@ -1556,8 +1626,40 @@ Hooks.once("ready", () => {
       }
     });
   };
+  // R29 — pre-hooks capturam a composicao de iniciativa ANTES da
+  // mudanca (AE/item/ficha) p/ o delta externo nao inventar o
+  // "antes"; sem combate e sem base, nao captura (semeia depois).
+  const capturarBaseIniciativa = (ator) => tentarHook(
+    "capturar base iniciativa", () =>
+      ator?.capturarBaseIniciativaLB?.());
+  const aeIniciativa = (e) => {
+    const statuses = e?.statuses instanceof Set ? [...e.statuses]
+      : Array.isArray(e?.statuses) ? e.statuses : [];
+    return statuses.some((st) => ["sns-acelerado",
+      "sns-superAcelerado", "sns-surdo"].includes(st))
+      || e?.flags?.["shinobi-no-sho"]?.efeitoPoder?.efeitoId
+        === "shikakyuNoJutsu";
+  };
+  Hooks.on("preCreateActiveEffect", (e) => {
+    if (aeIniciativa(e)) capturarBaseIniciativa(e?.parent); });
+  Hooks.on("preUpdateActiveEffect", (e) => {
+    if (aeIniciativa(e)) capturarBaseIniciativa(e?.parent); });
+  Hooks.on("preDeleteActiveEffect", (e) => {
+    if (aeIniciativa(e)) capturarBaseIniciativa(e?.parent); });
+  const itemIniciativa = (item) =>
+    ["talento", "equipamento"].includes(item?.type);
+  Hooks.on("preCreateItem", (item) => {
+    if (itemIniciativa(item)) capturarBaseIniciativa(item?.parent); });
+  Hooks.on("preUpdateItem", (item) => {
+    if (itemIniciativa(item)) capturarBaseIniciativa(item?.parent); });
+  Hooks.on("preDeleteItem", (item) => {
+    if (itemIniciativa(item)) capturarBaseIniciativa(item?.parent); });
+  Hooks.on("preUpdateActor", (actor, changes) => {
+    if (changes?.system?.atributos || changes?.system?.pericias)
+      capturarBaseIniciativa(actor);
+  });
   Hooks.on("createActiveEffect", (e) => sincronizarCondicoes(e, "create"));
-  Hooks.on("updateActiveEffect", (e) => sincronizarCondicoes(e, "update"));
+  Hooks.on("updateActiveEffect", (e, changes) => sincronizarCondicoes(e, "update", changes));
   Hooks.on("deleteActiveEffect", (e) => sincronizarCondicoes(e, "delete"));
 
   // HUD de combate: re-renderiza só a parte afetada quando o Actor muda.
@@ -1566,8 +1668,20 @@ Hooks.once("ready", () => {
   // derivados/chips/barras não ficam velhos até fechar/reabrir.
   // Quando a própria ficha salvou, ela já re-renderiza uma vez e
   // marca o ator (_snsAtualizandoPelaFicha) para não duplicar aqui.
-  Hooks.on("updateActor", (actor, changes) => {
+  Hooks.on("updateActor", (actor, changes, options) => {
     if (!actor) return; // Onda 148: hook forjado sem ator
+    // Decisão 15: tamanho EFETIVO -> token automático e não
+    // absoluto (base da ficha + temporário de modos/flags:
+    // Baika, Monstro de Água, Yamata; Forma Bijuu entra pelo
+    // item, abaixo). Roda no cliente que iniciou e também
+    // no do mestre (jogador pode não ter permissão no token
+    // da cena; escrita é idempotente — categoria registrada
+    // igual não escreve, ajuste manual fica).
+    tentarHook("updateActor tamanho token", () => {
+      if ((changes?.system?.tamanho !== undefined || changes?.flags)
+        && (!options?.userId || options.userId === game.user?.id
+          || game.user?.isGM))
+        actor.sincronizarTamanhoToken?.(); });
     // v3.20.0 — modo/flag de sentido mudou: token acompanha
     // (comparação antes de gravar evita loop). Só quando flags
     // mudam: recurso gasto não recalcula sentidos.
@@ -1579,6 +1693,11 @@ Hooks.once("ready", () => {
     tentarHook("updateActor sentidos alcance", () => {
       if (changes?.system?.pericias || changes?.system?.atributos)
         actor.sincronizarSentidosToken?.(); });
+    // R29 — Agilidade/Prontidao editados na ficha sincronizam o
+    // tracker ja rolado pelo delta, sem rerolar (LB p.253).
+    tentarHook("updateActor iniciativa", () => {
+      if (changes?.system?.pericias || changes?.system?.atributos)
+        actor.sincronizarIniciativaExternaLB?.("ficha"); });
     tentarHook("updateActor HUD", () => {
       if (CombatHud.instance?.sincronizarAtorAtualizado(actor)) {
         // Onda 73 — só as parts que mostram o que mudou (fluxo-uso);
@@ -1601,6 +1720,10 @@ Hooks.once("ready", () => {
     // v2.63.2 — item muda derivados (Diligente +3 iniciativa):
     // re-prepara o ator antes de ficha/HUD lerem o número velho.
     tentarHook("item prepareData", () => ator?.prepareData?.());
+    // R29 — Diligente (item) criado/editado/removido sincroniza
+    // o tracker ja rolado pelo delta, sem rerolar (LB p.253).
+    tentarHook("item iniciativa", () =>
+      ator?.sincronizarIniciativaExternaLB?.("item"));
     // Onda 125: item de sentido/modo criado/alterado/apagado muda
     // tem/ligado/alcance — token acompanha (compara antes de gravar).
     tentarHook("item sentidos", () => ator?.sincronizarSentidosToken?.());
@@ -1620,9 +1743,22 @@ Hooks.once("ready", () => {
     });
   };
   // Criado/apagado sem changes = tudo; update estreita pelas chaves.
-  Hooks.on("createItem", (item) => atualizarFichaDoItem(item));
-  Hooks.on("updateItem", (item, changes) => atualizarFichaDoItem(item, changes));
-  Hooks.on("deleteItem", (item) => atualizarFichaDoItem(item));
+  // Decisão 15: item embutido muda tamanho temporário (Forma
+  // Bijuu no item Jinchuuriki, nível do Yamata/Baika) ->
+  // token acompanha sem abrir configuração em combate.
+  const sincronizarTamanhoDoItem = (item, userId) => {
+    const pai = item?.parent;
+    if (!pai || typeof pai.sincronizarTamanhoToken !== "function") return;
+    if (userId && userId !== game.user?.id && !game.user?.isGM) return;
+    tentarHook("item tamanho token", () => pai.sincronizarTamanhoToken());
+  };
+  Hooks.on("createItem", (item, options, userId) => {
+    atualizarFichaDoItem(item); sincronizarTamanhoDoItem(item, userId); });
+  Hooks.on("updateItem", (item, changes, options, userId) => {
+    atualizarFichaDoItem(item, changes);
+    sincronizarTamanhoDoItem(item, userId); });
+  Hooks.on("deleteItem", (item, options, userId) => {
+    atualizarFichaDoItem(item); sincronizarTamanhoDoItem(item, userId); });
   // Decisão 7 — item que concede compartimento não é apagado da
   // ficha pelo jogador (aba/conteúdo órfãos); mestre pode. Vale
   // p/ qualquer caminho (ficha, sidebar, macro do jogador).
@@ -1723,6 +1859,10 @@ Hooks.once("ready", () => {
       const chaveAtor = chaveAtorDedupe(ator);
       if (!ator || vistos.has(chaveAtor)) continue;
       vistos.add(chaveAtor);
+      // R29: semeia a base da iniciativa neste cliente (se
+      // ausente) p/ edicoes futuras terem "antes" conhecido.
+      tentarHook("base iniciativa", () =>
+        ator.registrarBaseIniciativaLB?.());
       await passoCombate("rodada", () => ator.sincronizarEstadoRodada?.(combat));
       // Onda 78 — durações pendentes ancoram na entrada/início.
       await passoCombate("ancorar condições", () => ator.ancorarCondicoesPendentes?.(combat));
@@ -2061,13 +2201,22 @@ Hooks.once("ready", () => {
     // nem bloqueia a âncora abaixo.
     tentarHook("iniciativa combatente", () =>
       ShinobiActor.aplicarUltimaIniciativaAoCombatente(combatente));
-    // Onda 78 — entrou em combate já iniciado: ancora durações
-    // pendentes (aplicadas fora de combate) na entrada.
-    tentarHook("createCombatant âncora", () => {
+    // R28 — Juntando-se a uma Luta (LB p.254): entrou depois do
+    // inicio, age na rodada seguinte (marca no combatente + card
+    // so Alvo; sem contar acoes, sem iniciativa no HUD).
+    // R29 — marca a entrada tardia ANTES de ancorar duracoes
+    // pendentes, na mesma fila: ancorar sem a marca queimava a
+    // rodada de espera (LB pp.253-254). Onda 78: ancora na entrada.
+    tentarHook("createCombatant entrada tardia", () => {
     const combat = snapshotCombate(lerSeguro(combatente, "parent") ?? null);
     const ator = atorDe(combatente); // Onda 198
-    if (combat && ator) enfileirarCombate(async () => {
-      await passoCombate("ancorar condições", () => ator.ancorarCondicoesPendentes?.(combat));
+    tentarHook("base iniciativa combatente", () =>
+      ator?.registrarBaseIniciativaLB?.());
+    enfileirarCombate(async () => {
+      await passoCombate("entrada tardia", () =>
+        ShinobiActor.marcarEntradaTardiaLB(combatente));
+      if (combat && ator)
+        await passoCombate("ancorar condições", () => ator.ancorarCondicoesPendentes?.(combat));
     });
     });
   });
@@ -2126,6 +2275,8 @@ Hooks.once("ready", () => {
       if (cartao.querySelector(".sns-cartao-ataque")) cartao.classList.add("sns-cartao-com-ataque");
     }
     });
+    // Frente 3 R3: botão consumido/resolvido/usado também passa por
+    // aqui (antes disabled puro: fora do Tab, sem motivo audível).
     // Onda 74: botão travado continua focável e anuncia o motivo
     // (disabled + title só no hover escondia o porquê do teclado/
     // leitor de tela); clique só avisa, resolver segue barrando.
@@ -2165,8 +2316,8 @@ Hooks.once("ready", () => {
     // do mesmo cartão.
     tentarHook("renderChat fluxo", () => {
     if (flags.fluxo?.resolvido) {
-      for (const botao of el.querySelectorAll("[data-sns-defesa]")) botao.disabled = true;
-      for (const botao of el.querySelectorAll("[data-sns-defesa-aliado]")) botao.disabled = true;
+      for (const botao of el.querySelectorAll("[data-sns-defesa]")) travarBotao(botao, null, "Defesa já resolvida.");
+      for (const botao of el.querySelectorAll("[data-sns-defesa-aliado]")) travarBotao(botao, null, "Defesa já resolvida.");
       // v3.77.360 lote B: campo de prompt resolvido não fica
       // editável (nível/técnica/Desaparecer/Ajudar stale).
       for (const campo of el.querySelectorAll(
@@ -2307,7 +2458,7 @@ Hooks.once("ready", () => {
     tentarHook("renderChat grau", () => {
     const claimGrau = ShinobiActor._atorPorReferencia(flags.atacanteUuid, flags.atacanteId)?.flags?.["shinobi-no-sho"]?.claimsChat?.[ShinobiActor._chaveClaimChat(msg, "rerolarGrau")];
     if (flags.tecnicaEficienteUsada || claimGrau?.estado === "usado") {
-      for (const botao of el.querySelectorAll("[data-sns-rerolar-grau]")) botao.disabled = true;
+      for (const botao of el.querySelectorAll("[data-sns-rerolar-grau]")) travarBotao(botao, null, "Re-rolagem de grau já usada.");
     } else {
       const atacante = ShinobiActor._atorPorReferencia(flags.atacanteUuid, flags.atacanteId);
       for (const botao of el.querySelectorAll("[data-sns-rerolar-grau]")) {
@@ -2329,7 +2480,7 @@ Hooks.once("ready", () => {
       const origem = ShinobiActor._atorPorReferencia(flags.atorUuid, flags.atorId);
       const claimEfeito = origem?.flags?.["shinobi-no-sho"]?.claimsChat?.[ShinobiActor._chaveClaimChat(msg, "aplicarEfeitoPoder")];
       for (const botao of el.querySelectorAll("[data-sns-aplicar-efeito-poder]")) {
-        if (flags.consumido || claimEfeito?.estado === "consumido") { botao.disabled = true; continue; }
+        if (flags.consumido || claimEfeito?.estado === "consumido") { travarBotao(botao, null, "Efeito já consumido."); continue; }
         if (origem && !ShinobiActor.usuarioPodeControlarAtor(origem)) { travarBotao(botao, origem); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2355,7 +2506,7 @@ Hooks.once("ready", () => {
       }
       const expiradoAplicar = flags.propostaDano.estado === "processando" && flags.propostaDano.estadoAnterior === "pendente" && (!Number.isFinite(flags.propostaDano.claimEm) || flags.propostaDano.claimEm > Date.now() + 120000 || Date.now() - flags.propostaDano.claimEm > 120000);
       for (const botao of el.querySelectorAll("[data-sns-aplicar-dano]")) {
-        if (flags.propostaDano.estado !== "pendente" && !expiradoAplicar) { botao.disabled = true; continue; }
+        if (flags.propostaDano.estado !== "pendente" && !expiradoAplicar) { travarBotao(botao, null, "Proposta de dano já resolvida."); continue; }
         if (vitima && !ShinobiActor.usuarioPodeControlarAtor(vitima)) { travarBotao(botao, vitima); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2369,7 +2520,7 @@ Hooks.once("ready", () => {
       }
       const expiradoDesfazer = flags.propostaDano.estado === "processando" && flags.propostaDano.estadoAnterior === "aplicado" && (!Number.isFinite(flags.propostaDano.claimEm) || flags.propostaDano.claimEm > Date.now() + 120000 || Date.now() - flags.propostaDano.claimEm > 120000);
       for (const botao of el.querySelectorAll("[data-sns-desfazer-dano]")) {
-        if (flags.propostaDano.estado !== "aplicado" && !expiradoDesfazer) { botao.disabled = true; continue; }
+        if (flags.propostaDano.estado !== "aplicado" && !expiradoDesfazer) { travarBotao(botao, null, "Nada para desfazer: dano não está aplicado."); continue; }
         if (vitima && !ShinobiActor.usuarioPodeControlarAtor(vitima)) { travarBotao(botao, vitima); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2382,13 +2533,16 @@ Hooks.once("ready", () => {
     // v3.77.357: as 8 técnicas Bijuu/Jinchuuriki gravam custoPago
     // + botão Desfazer com tipo próprio; só "uso-assistido" ligava
     // o clique (botão morto). Resolver já aceita custoPago.
-    if (flags.tipo === "uso-assistido"
+    // Botão velho morto: tipo fora da lista com carga acionável
+    // (custoPago/transacao) também liga — o resolver já aceita
+    // qualquer tipo com custoPago e barra sem transação aplicada.
+    if (flags.tipo === "uso-assistido" || flags.custoPago || flags.transacao
       || ["ondaChakra", "bracoChakra", "disparoChakra", "bijuudama",
         "transformacaoParcial", "tsunoori", "tornadoPolvo",
         "modoKurama"].includes(flags.tipo)) {
       const ator = ShinobiActor._atorPorReferencia(flags.atorUuid, flags.atorId);
       for (const botao of el.querySelectorAll("[data-sns-desfazer-uso]")) {
-        if (flags.transacao?.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (flags.transacao?.estado !== "aplicado") { travarBotao(botao, null, "Uso já desfeito ou não aplicado."); continue; }
         if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2403,7 +2557,7 @@ Hooks.once("ready", () => {
     if (flags.tipo === "pericia-inata") {
       const ator = ShinobiActor._atorPorReferencia(flags.atorUuid, flags.atorId);
       for (const botao of el.querySelectorAll("[data-sns-rerolar-pericia-inata]")) {
-        if (flags.usada) { botao.disabled = true; continue; }
+        if (flags.usada) { travarBotao(botao, null, "Perícia Inata já usada."); continue; }
         if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2416,7 +2570,7 @@ Hooks.once("ready", () => {
     if (flags.propostaDano) {
       const vitima = ShinobiActor._vitimaProposta(flags.propostaDano);
       for (const botao of el.querySelectorAll("[data-sns-duro-de-matar]")) {
-        if (flags.propostaDano.estado !== "pendente" || flags.propostaDano.duroDeMatar) { botao.disabled = true; continue; }
+        if (flags.propostaDano.estado !== "pendente" || flags.propostaDano.duroDeMatar) { travarBotao(botao, null, "Duro de Matar indisponível: proposta resolvida ou já usado."); continue; }
         if (vitima && !ShinobiActor.usuarioPodeControlarAtor(vitima)) { travarBotao(botao, vitima); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2429,7 +2583,7 @@ Hooks.once("ready", () => {
     if (flags.replica) {
       const defensor = ShinobiActor._atorPorReferencia(flags.replica.defensorUuid, flags.replica.defensorId);
       for (const botao of el.querySelectorAll("[data-sns-replica]")) {
-        if (flags.replica.usada) { botao.disabled = true; continue; }
+        if (flags.replica.usada) { travarBotao(botao, null, "Réplica Enganadora já usada."); continue; }
         if (defensor && !ShinobiActor.usuarioPodeControlarAtor(defensor)) { travarBotao(botao, defensor); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2476,7 +2630,7 @@ Hooks.once("ready", () => {
     if (flags.tipo === "armazenamento") {
       const ator = ShinobiActor._atorPorReferencia(flags.atorUuid, flags.atorId);
       for (const botao of el.querySelectorAll("[data-sns-desfazer-armazenamento]")) {
-        if (flags.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (flags.estado !== "aplicado") { travarBotao(botao, null, "Nada para desfazer: estado já revertido."); continue; }
         if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2489,7 +2643,7 @@ Hooks.once("ready", () => {
     if (flags.tipo === "economia") {
       const ator = ShinobiActor._atorPorReferencia(flags.atorUuid, flags.atorId);
       for (const botao of el.querySelectorAll("[data-sns-desfazer-economia]")) {
-        if (flags.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (flags.estado !== "aplicado") { travarBotao(botao, null, "Nada para desfazer: estado já revertido."); continue; }
         if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2512,7 +2666,7 @@ Hooks.once("ready", () => {
     if (flags.tipo === "dispensa-invocacao") {
       const ator = ShinobiActor._atorPorReferencia(flags.atorUuid, flags.atorId);
       for (const botao of el.querySelectorAll("[data-sns-desfazer-dispensa]")) {
-        if (flags.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (flags.estado !== "aplicado") { travarBotao(botao, null, "Nada para desfazer: estado já revertido."); continue; }
         if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2521,11 +2675,24 @@ Hooks.once("ready", () => {
       }
     }
     });
+    tentarHook("renderChat libertar aliado", () => {
+    if (flags.tipo === "libertar-aliado") {
+      const ator = ShinobiActor._atorPorReferencia(flags.libertadorUuid, flags.libertadorId);
+      for (const botao of el.querySelectorAll("[data-sns-desfazer-libertar]")) {
+        if (flags.estado !== "aplicado") { travarBotao(botao, null, "Nada para desfazer: estado já revertido."); continue; }
+        if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
+        ligarBotaoChat(botao, async (ev) => {
+          ev.preventDefault();
+          await ShinobiActor.restaurarParAgarreChat(msg);
+        });
+      }
+    }
+    });
     tentarHook("renderChat clones", () => {
     if (flags.tipo === "clones") {
       const ator = ShinobiActor._atorPorReferencia(flags.atorUuid, flags.atorId);
       for (const botao of el.querySelectorAll("[data-sns-dispensar-clones]")) {
-        if (flags.estado !== "aplicado") { botao.disabled = true; continue; }
+        if (flags.estado !== "aplicado") { travarBotao(botao, null, "Nada para desfazer: estado já revertido."); continue; }
         if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();
@@ -2538,7 +2705,7 @@ Hooks.once("ready", () => {
     if (flags.tipo === "resistencia-maior") {
       const ator = ShinobiActor._atorPorReferencia(flags.atorUuid, flags.atorId);
       for (const botao of el.querySelectorAll("[data-sns-rerolar-resistencia]")) {
-        if (flags.usada) { botao.disabled = true; continue; }
+        if (flags.usada) { travarBotao(botao, null, "Resistência Maior já usada."); continue; }
         if (ator && !ShinobiActor.usuarioPodeControlarAtor(ator)) { travarBotao(botao, ator); continue; }
         ligarBotaoChat(botao, async (ev) => {
           ev.preventDefault();

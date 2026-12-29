@@ -16,20 +16,72 @@ const sim = (v) => v === true;
 export const chakraSenjutsuMaximo = (vigor, espirito) =>
   Math.ceil(Math.max(nn(vigor, 99), nn(espirito, 99)) / 2);
 
-/** Formas alternativas/recargas do Senjutsu (GAS p.16-21).
+/** Recarga Rápida da Energia da Natureza (LB p.240): 4 formas —
+ * Ryousei, Kage Bunshin, células Senninka, Senjutsu 8+Mokuton 8.
+ * Concentração Furtiva e Sensor Maximizado são só do Guia. */
+function planoRecargaSenjutsuLB(forma, c, base, nivel, max) {
+  const recusa = (motivo) => ({ ok: false, forma,
+    fonte: base.fonte, motivo });
+  if (forma !== "transplanteSenninka" && nivel < 1)
+    return recusa("Recarga de Senjutsu exige o poder Senjutsu (LB pp. 239–240).");
+  switch (forma) {
+    case "cloneAbsorve": {
+      const clones = Math.min(2, Math.max(1, nn(c.clones, 9) || 1));
+      return { ...base, clones, pontos: max, acao: null,
+        entraModoEremita: true,
+        linhas: [`Kage Bunshin absorvendo: até 2 clones em lugar tranquilo e seguro; ao dissipar, recarrega todos os pontos (${max} = nível do poder) e entra no Modo Eremita instantaneamente, caso já não esteja (LB p. 240). Sem redução de dano do Comandar Parceiro p/ esses clones.`] };
+    }
+    case "transplanteSenninka":
+      // Células Senninka: recarga total a cada 3 turnos, ação
+      // livre (LB p.240) — não é o ¼ Vigor/turno do Guia.
+      return { ...base, pontos: max, cooldownTurnos: 3,
+        acao: "livre", entraModoEremita: true,
+        linhas: [`Células Senninka: absorção passiva recarrega todos os pontos (${max}) a cada 3 turnos como ação livre (LB p. 240). Experiência exige Iryou Ninjutsu 10, Medicina 20 e Ocultismo 20 — cena da mesa.`] };
+    case "recargaMokuton": {
+      const mok = nn(c.mokuton, 10);
+      if (nivel < 8 || mok < 8)
+        return recusa("Recarga Mokuton do Livro Básico exige Senjutsu 8 e Mokuton 8 (LB p. 240).");
+      const acao = nivel >= 10 && mok >= 10 ? "livre" : "padrao";
+      return { ...base, mokuton: mok, acao, pontos: max,
+        cooldownTurnos: 3,
+        linhas: [`Recarga Mokuton: Senjutsu ${nivel} + Mokuton ${mok} recarrega todos os pontos (${max}) a cada 3 turnos como ação ${acao === "livre" ? "livre (ambos nível 10)" : "padrão"} (LB p. 240).`] };
+    }
+    case "ryouseiRecarga":
+      // Criaturas recarregam totalmente a cada 3 turnos (LB
+      // p.241); ação da criatura não consta — não inventar.
+      return { ...base, nivel, pontos: max, cooldownTurnos: 3,
+        acao: null,
+        linhas: [`Ryousei — recarga: as criaturas recarregam totalmente o Chakra Senjutsu (${max} = nível do poder) a cada 3 turnos (LB p. 241). Ação da criatura na recarga não consta no Livro Básico — mesa.`] };
+    case "concentracaoFurtiva":
+    case "sensorMaximizado":
+      return recusa("Concentração Furtiva e Sensor Maximizado são do Guia Avançado — não constam no Senjutsu do Livro Básico (LB pp. 239–241).");
+    default:
+      return recusa(`Forma/recarga de Senjutsu desconhecida: ${String(forma ?? "")}.`);
+  }
+}
+
+/** Formas alternativas/recargas do Senjutsu por fonte
+ * (decisão 20): GAS pp.16-21 × LB pp.239-241, sem misturar.
  * Excedente Nv2 (pode passar do máximo na cena) e Surto só-entrar
  * (já no modo recusa sem consumir): decisões Ricardo 2026-12-26. */
 export function planoRecargaSenjutsu(forma, o = {}) {
-  const c = obj(o), max = chakraSenjutsuMaximo(c.vigor, c.espirito);
-  const base = { ok: true, forma, fonte: "GAS p. 16–21", maximo: max };
+  const c = obj(o), lb = c.fonte === "lb";
+  const nivel = nn(c.nivel, 10);
+  const max = lb ? nivel : chakraSenjutsuMaximo(c.vigor, c.espirito);
+  const base = { ok: true, forma,
+    fonte: lb ? "LB pp. 239–241" : "GAS p. 16–21", maximo: max };
+  if (lb) return planoRecargaSenjutsuLB(forma, c, base, nivel, max);
+  if (forma !== "transplanteSenninka" && nn(c.nivel, 3) < 1)
+    return { ok: false, forma, fonte: base.fonte,
+      motivo: "Forma/recarga de Senjutsu exige Senjutsu Nível 1 (GAS p. 16–21)." };
   switch (forma) {
     case "cloneAbsorve": {
       // Kage Bunshin (Clone Verdadeiro): até 2 clones absorvem e ao
       // dissipar a energia vem, entrando instantaneamente (p.17).
       const clones = Math.min(2, Math.max(1, nn(c.clones, 9) || 1));
-      return { ...base, clones, pontos: max, acao: "livre",
+      return { ...base, clones, pontos: max, acao: null,
         entraModoEremita: true,
-        linhas: [`Kage Bunshin absorvendo: ${clones} clone(s) (máx. 2) em lugar tranquilo; ao dissipar, a energia vem ao corpo com todos os pontos (${max}) e entra no Modo Eremita instantaneamente (GAS p. 17). Sem redução de dano do Comandar Parceiro p/ esses clones.`] };
+        linhas: [`Kage Bunshin absorvendo: ${clones} clone(s) (máx. 2) em lugar tranquilo e seguro; ao dissipar, a energia vem ao corpo com todos os pontos (${max}) e entra no Modo Eremita instantaneamente, caso já não esteja (GAS p. 17). Ação de dissipar não consta no livro — mesa. Sem redução de dano do Comandar Parceiro p/ esses clones.`] };
     }
     case "transplanteSenninka": {
       // Passivo/permanente no Modo Eremita; recarrega ¼ do Vigor no
@@ -46,7 +98,7 @@ export function planoRecargaSenjutsu(forma, o = {}) {
         motivo: "Recarga Mokuton exige Mokuton 7 + Regeneração (GAS p. 16–17)." };
       const acao = mok >= 9 ? "livre" : mok >= 8 ? "movimento" : "padrao";
       return { ...base, mokuton: mok, acao, pontos: max, cooldownTurnos: 3,
-        linhas: [`Recarga Mokuton: ação ${acao === "padrao" ? "padrão" : acao === "movimento" ? "de movimento (Mokuton 8)" : "livre (Mokuton 9)"} ganha Chakra Senjutsu até o máximo (${max}); 1× a cada 3 turnos, usar recomeça a contagem (GAS p. 17).`] };
+        linhas: [`Recarga Mokuton (via Mokuton 7 + Regeneração): ação ${acao === "padrao" ? "padrão" : acao === "movimento" ? "de movimento (Mokuton 8)" : "livre (Mokuton 9)"} ganha Chakra Senjutsu igual ao máximo (${max}), respeitado o limite; 1× a cada 3 turnos, usar recomeça a contagem (GAS p. 16–17).`] };
     }
     case "concentracaoFurtiva":
       return { ...base, teste: "Furtividade ou Disfarce", contra: "Prontidão",
@@ -272,17 +324,25 @@ export function planoDeslocamentoVacuo(o = {}) {
     linhas: [`Deslocamento a Vácuo Nv ${n}: +${Math.ceil(esp / 2)} m de deslocamento (½ do Espírito ${esp}, p/ cima) até o início do próximo turno; ${n >= 7 ? "até 5 alvos que desejem, custo 3 único" : "1 alvo, custo 2"} (GAS p. 49). Envolto pelo elemento (ar/nado/deslizar) é da cena.`] };
 }
 
-/** Projetar (GAS p.49–50): falha no Vigor (Dif comum −2) desloca
- * em linha reta até o grau de dano; Nv7 sem Bloqueio, desloca
- * metade do tamanho comum e falha crítica = Caído. Direção e
- * posição final são da cena (token manual). */
+/** Projetar (GAS p.49–50): alcance metade do comum do poder;
+ * falha no Vigor (Dif comum −2) desloca em linha reta até o
+ * grau de dano; Nv7 sem Bloqueio, desloca metade do tamanho
+ * comum e falha crítica = Caído. Direção/posição são da cena.
+ * Alcance comum: Doton curto 5+Esp (LB p.103), demais
+ * disponíveis (Ninpou/Fuuton/Suiton) médio 10+2Esp (LB p.93);
+ * metade p/ cima (LB p.27). Sem Espírito informado = null. */
 export function consequenciaProjetar(o = {}) {
   const c = obj(o), n = nv10(c.nivelUsado);
   const falhou = !sim(c.sucessoVigor);
   const deslocaMetros = !falhou ? 0
     : n >= 7 ? Math.ceil(nn(c.tamanhoComum, 999) / 2)
     : nn(c.grauDano, 99);
+  const alcanceComum = c.espirito == null ? null
+    : c.poderId === "doton" ? 5 + nn(c.espirito, 99)
+    : 10 + 2 * nn(c.espirito, 99);
   return { nivelUsado: n, falhou, deslocaMetros,
+    alcanceMetros: alcanceComum === null ? null
+      : Math.ceil(alcanceComum / 2),
     caido: n >= 7 && falhou && sim(c.erroCriticoVigor),
     semBloqueio: n >= 7, fonte: "GAS p. 49–50",
     nota: falhou
@@ -353,7 +413,10 @@ export function planoEnergizarGas(o = {}) {
   if (sim(c.armaEspecial) && !sim(c.armaPermiteEnergizar))
     motivos.push("arma especial não pode ser energizada, salvo se o texto dela permitir");
   const esp = nn(c.espirito, 99);
-  return { ok: motivos.length === 0, motivos, armas,
+  // Logo após Criar Arma do mesmo elemento: ação livre
+  // (LB p.100; GAS p.52); fora disso, parcial (cabeçalho).
+  const acao = sim(c.aposCriarArmaMesmoElemento) ? "livre" : "parcial";
+  return { ok: motivos.length === 0, motivos, armas, acao,
     custoChakra: 3 * armas, fonte: "GAS p. 51–52",
     danoArmaPunhoEnergizado: sim(c.punhoDeFerro)
       ? punhoDeFerroDanoArma(esp) : null,
@@ -390,11 +453,19 @@ export function planoInflamavelGas(o = {}) {
     motivos.push(n >= 8
       ? "combustão só com efeito Katon/Raiton instantâneo de alcance comum"
       : "combustão só com Canhão Katon/Raiton (Nv8 libera outros efeitos)");
+  // Custo meta = 3 + chakra do efeito de combustão (LB p.108;
+  // GAS p.53): sem o custo da combustão informado, null honesto
+  // (nunca 3 fixo). Ação: Inflamável movimento, combustão padrão.
+  const custoCombustao = typeof c.custoCombustao === "number"
+    && Number.isFinite(c.custoCombustao)
+    ? Math.max(0, Math.floor(c.custoCombustao)) : null;
   return { ok: motivos.length === 0, motivos, modo, nivelUsado: n,
+    custoChakra: custoCombustao === null ? null : 3 + custoCombustao,
+    acaoInflamavel: "movimento", acaoCombustao: "padrao",
     danoDelta: 2, difIdentificar: difComum, fonte: "GAS p. 53–54",
     linhas: [motivos.length
       ? `Inflamável (meta) recusado: ${motivos.join("; ")} (GAS p. 53–54).`
-      : `Inflamável (meta) Nv ${n}: Canhão Katon/Raiton gera a combustão na área do Inflamável, dano do Canhão +2, tipo fogo; sem meta-aptidões${n >= 8 ? "; Nv8: qualquer efeito Katon/Raiton instantâneo de alcance comum" : ""} (GAS p. 53–54).`] };
+      : `Inflamável (meta) Nv ${n}: movimento cria a área, padrão Canhão Katon/Raiton gera a combustão nela, dano do Canhão +2, tipo fogo; custo 3 + chakra da combustão${custoCombustao === null ? " (informe o custo da combustão)" : ` = ${3 + custoCombustao}`}; sem meta-aptidões${n >= 8 ? "; Nv8: qualquer efeito Katon/Raiton instantâneo de alcance comum" : ""} (GAS p. 53–54).`] };
 }
 
 /** Onda Explosiva* (GAS p.55): gastar a ação de movimento evita
@@ -405,7 +476,15 @@ export function planoOndaExplosivaGas(o = {}) {
   const c = obj(o), n = nv10(c.nivelUsado);
   const metas = Array.isArray(c.metaAtivas) ? c.metaAtivas : [];
   const movimento = sim(c.gastarMovimento);
-  return { ok: true, nivelUsado: n, gastarMovimento: movimento,
+  // Efeito de Nível 5 (LB p.102; GAS p.55, seção Nv5): abaixo
+  // do mínimo não é uso válido do efeito.
+  if (n < 5) return { ok: false, nivelUsado: n, nivelMinimoEfeito: 5,
+    gastarMovimento: movimento, evitaMenos3: false,
+    semBeneficioTecnica: movimento, potencializarProibido: true,
+    metaRecusadas: metas, caidoNaFalha: false, fonte: "GAS p. 55",
+    linhas: [`Onda Explosiva é efeito de Nível 5 (LB p. 102; GAS p. 55) — Nv usado ${n} abaixo do mínimo.`] };
+  return { ok: true, nivelUsado: n, nivelMinimoEfeito: 5,
+    gastarMovimento: movimento,
     evitaMenos3: movimento, semBeneficioTecnica: movimento,
     potencializarProibido: true,
     metaRecusadas: metas.filter((m) => m === "potencializar" || movimento),

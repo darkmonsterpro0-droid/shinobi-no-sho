@@ -30,9 +30,16 @@ import { ehItemCompartimento, temTalentoId, idAptidaoItem,
   TALENTOS_ABA_COMPARTIMENTO } from "./config.mjs";
 import { serializarPorChave, reivindicarTransacao }
   from "./registro.mjs";
+// Decisão 3 (2026-12-28): selar/guardar/retirar/desfazer na fila do mestre.
+import { adquirirTravaMestreNoJogo } from "./fila-mestre.mjs";
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
 const inteiro = (v, min, max, padrao) => {
-  const n = typeof v === "number" && Number.isFinite(v) ? Math.floor(v) : NaN;
+  // R5: string decimal conta (idem módulos vizinhos) —
+  // compartimentos "2" selava grátis e quantidade "10" contava 1.
+  const bruto = typeof v === "number" ? v
+    : typeof v === "string" && /^[+-]?\d+([.,]\d+)?$/.test(v.trim())
+      ? Number(v.trim().replace(",", ".")) : NaN;
+  const n = Number.isFinite(bruto) ? Math.floor(bruto) : NaN;
   return Number.isFinite(n) ? Math.min(max, Math.max(min, n)) : padrao;
 };
 const congelar = (o) => Object.freeze(o);
@@ -88,7 +95,7 @@ export const RECIPIENTES_ARMAZENAMENTO = congelar([
     custoChakra: 0,
     regra: "+1 compartimento no estômago (item de até 1 compartimento, preservado sem dano externo) e limite sem penalidade 4 (já em resumoCompartimentos). Retirar custa a mesma ação de outro compartimento; Saque Rápido vale." }),
   congelar({ id: "arsenalCompleto", nome: "Arsenal Completo (aptidão)",
-    fonte: "H2 p. 22–23", estado: "fechado", capacidadeComp: "1 ou 2 (preparo)",
+    fonte: "H2 p. 23", estado: "fechado", capacidadeComp: "1 ou 2 (preparo)",
     custoChakra: "1/arma gerada",
     regra: "Preparo no início da aventura: 1 ou 2 compartimentos geram infinitas armas não especiais daquele tamanho, sem gastar o compartimento; gerar = 1 chakra, manobra Sacar Arma (parcial, Saque Rápido). 1 arma única guardada sem custo e sem ocupar compartimento (planoArsenalCompleto já existe; guardar a única via guardarItem tipo arsenal)." }),
   congelar({ id: "kamui", nome: "Dimensão Kamui (Abdução de Objetos)",
@@ -172,7 +179,14 @@ async function devolver(ator, custo) { // delta, nunca snapshot
 const chaveArmazenamento = (ator, recipienteId) =>
   `armazenamento:${ator?.uuid ?? ator?.id ?? "?"}:${recipienteId}`;
 const serializarArmazenamento = (ator, recipienteId, fn) =>
-  serializarPorChave(chaveArmazenamento(ator, recipienteId), fn);
+  serializarPorChave(chaveArmazenamento(ator, recipienteId), async () => {
+    const trava = await adquirirTravaMestreNoJogo({ tipo: "armazenamento",
+      grupo: "armazenamento", atorId: ator?.id,
+      atorUuid: ator?.uuid ?? `Actor.${ator?.id}` });
+    if (!trava.ok) return recusar(trava.motivo);
+    try { return await fn(); }
+    finally { await trava.liberar?.().catch(() => {}); }
+  });
 const OPCAO_INTERNA = Object.freeze({ snsArmazenamento: true });
 async function gravar(recipiente, dados) {
   if (recipiente?.virtual) {
@@ -207,6 +221,11 @@ const conteudoDe = (recipiente) => {
   return Array.isArray(c) ? c.map((x) => ({ ...obj(x) })) : [];
 };
 const recipienteVirtual = (ator, id) => ({ id, virtual: true, ator });
+// R5: legado v358 sem estado.tipo no pergaminho ainda é selo —
+// retirar saía grátis em vez de 1 chakra/comp (LB p. 114).
+const ehSelo = (rec, estado) => estado.tipo === "selo"
+  || (!estado.tipo && !rec?.virtual
+    && idEquip(rec) === "pergaminhoJutsus");
 const ehRecipienteVirtual = (id) => id === "estomago"
   || id === "arsenalCompleto"
   || /^dispositivo:(armazem|capsulaPergaminho):\d+$/.test(String(id ?? ""));
@@ -237,6 +256,10 @@ async function colocar(ator, { recipiente, item, tipo, capacidade,
   if (obj(item.system).equipada === true
     || obj(item.system).vestida === true)
     return recusar("Item equipado/vestido não guarda — desequipe/desvista antes.");
+  // R5: quantidade 0 não existe p/ guardar (recipiente qtd 0 já
+  // recusava; o item qtd 0 selava grátis ocupando 0).
+  if (inteiro(obj(item.system).quantidade, 0, 9999, 1) <= 0)
+    return recusar("Item com quantidade 0 não guarda/sela.");
   const estado = estadoRecipiente(recipiente);
   const conteudo = conteudoDe(recipiente);
   if (conteudo.some((c) => c.itemId === item.id))
@@ -276,7 +299,8 @@ async function colocar(ator, { recipiente, item, tipo, capacidade,
 }
 
 /** Selar item em Pergaminho de Jutsus (Fuuinjutsu Nv1/Nv2+). */
-export async function selarItem(ator, opcoes = {}) {
+export async function selarItem(ator, opcoesBrutas = {}) {
+  const opcoes = obj(opcoesBrutas); // R5: null recusa, não lança
   return serializarArmazenamento(ator, opcoes.recipienteId,
     () => selarItemInterno(ator, opcoes));
 }
@@ -289,7 +313,14 @@ async function selarItemInterno(ator, { recipienteId, itemId,
     return recusar("Selar exige um Pergaminho (Jutsus) (LB p. 114).");
   if (idEquip(item) === "pergaminhoJutsus")
     return recusar("Não é possível armazenar um pergaminho dentro do outro (LB p. 114).");
-  const nivel = inteiro(nivelFuuinjutsu, 0, 99, 0);
+  // R5: parâmetro é teto, não fonte — ator que sabe o próprio
+  // nível (método/item) não sela acima dele via macro direto.
+  const temFonteNivel = typeof ator?.nivelPoderComum === "function"
+    || itensDoAtor(ator).some((i) => obj(i.system).poderId === "fuuinjutsu");
+  const nivel = temFonteNivel
+    ? Math.min(inteiro(nivelFuuinjutsu, 0, 99, 0),
+        nivelFuuinjutsuDoAtor(ator))
+    : inteiro(nivelFuuinjutsu, 0, 99, 0);
   if (nivel < 1) return recusar("Selar exige Fuuinjutsu 1+ (LB p. 114).");
   const estado = estadoRecipiente(perg);
   if (estado.usado === true && !conteudoDe(perg).length)
@@ -302,7 +333,8 @@ async function selarItemInterno(ator, { recipienteId, itemId,
 }
 
 /** Guardar físico (mochila/coldre/armazém/cápsula/estômago/arsenal). */
-export async function guardarItem(ator, opcoes = {}) {
+export async function guardarItem(ator, opcoesBrutas = {}) {
+  const opcoes = obj(opcoesBrutas);
   return serializarArmazenamento(ator, opcoes.recipienteId,
     () => guardarItemInterno(ator, opcoes));
 }
@@ -313,17 +345,24 @@ async function guardarItemInterno(ator, opcoes = {}) {
   if (!item) return recusar("Item não encontrado no ator.");
   const comp = compartimentosDoItem(item, itensPorComp);
   if (recipienteId === "estomago") { // H2 p. 41: sem item recipiente
+    // R5: talento conferido no executor (aba já conferia; macro
+    // direto guardava no estômago/arsenal sem a aptidão).
+    if (!temTalentoId(itensDoAtor(ator), "possessaoDaSerpenteBranca"))
+      return recusar("Estômago exige Possessão da Serpente Branca (H2 p. 41).");
     if (comp > 1)
       return recusar("Estômago: item de mais de 1 compartimento não cabe (H2 p. 41).");
     return colocar(ator, { recipiente: recipienteVirtual(ator, "estomago"),
       item, tipo: "estomago", capacidade: 1, custoChakra: 0,
       acao: "mesma de outro compartimento", validar: { comp } });
   }
-  if (recipienteId === "arsenalCompleto") // H2 p. 23: 1 arma única
+  if (recipienteId === "arsenalCompleto") { // H2 p. 23: 1 arma única
+    if (!temTalentoId(itensDoAtor(ator), "arsenalCompleto"))
+      return recusar("Arsenal Completo exige a aptidão (H2 p. 23).");
     return colocar(ator, {
       recipiente: recipienteVirtual(ator, "arsenalCompleto"), item,
       tipo: "arsenalCompleto", capacidade: 1, custoChakra: 0,
       acao: "não consta (mesa)", validar: { comp: 1 } });
+  }
   // Dispositivo instalado na marionete (aba virtual derivada de
   // system.marionete.dispositivos; índice confere com a entrada).
   const disp = /^dispositivo:(armazem|capsulaPergaminho):(\d+)$/
@@ -369,7 +408,8 @@ async function guardarItemInterno(ator, opcoes = {}) {
 }
 
 /** Retirar: selo = 1 chakra/comp, parcial; físico = sem chakra. */
-export async function retirarItem(ator, opcoes = {}) {
+export async function retirarItem(ator, opcoesBrutas = {}) {
+  const opcoes = obj(opcoesBrutas);
   return serializarArmazenamento(ator, opcoes.recipienteId,
     () => retirarItemInterno(ator, opcoes));
 }
@@ -389,7 +429,7 @@ async function retirarItemInterno(ator, { recipienteId, itemId } = {}) {
     entrada = { itemId, compartimentos: compartimentosDoItem(item),
       legado: true };
   if (!entrada) return recusar("Item não está neste recipiente.");
-  const selo = estado.tipo === "selo";
+  const selo = ehSelo(rec, estado);
   const custo = selo ? inteiro(entrada.compartimentos, 0, 99, 0) : 0;
   if (chakraAtual(ator) < custo)
     return recusar(`Chakra insuficiente p/ retirar: precisa ${custo}, tem ${chakraAtual(ator)} (LB p. 114).`);
@@ -434,7 +474,8 @@ export async function desfazerArmazenamento(ator, transacao, opcoes = {}) {
     () => desfazerArmazenamentoInterno(ator, transacao, opcoes));
 }
 async function desfazerArmazenamentoInterno(ator, transacao,
-  { devolverChakra = true } = {}) {
+  opcoesBrutas = {}) {
+  const { devolverChakra = true } = obj(opcoesBrutas);
   const t = obj(transacao);
   if (!t.itemId || !t.recipienteId
     || !["colocar", "retirar"].includes(t.tipo))
@@ -450,13 +491,20 @@ async function desfazerArmazenamentoInterno(ator, transacao,
   const registro = obj(estado.ultimaTransacao);
   const provado = registro.tipo === t.tipo
     && registro.itemId === t.itemId;
+  const selo = ehSelo(rec, estado);
   let custo, compartimentos;
   if (t.tipo === "colocar") {
     if (!entrada)
       return recusar("Já desfeito ou item já retirado — nada a desfazer.");
+    // R5: entrada obsoleta (item já guardado em outro recipiente)
+    // não desfaz aqui — limpava o vínculo alheio e devolvia chakra.
+    const vinculo = flagsArm(item).guardadoEm
+      || String(obj(item.system).compartimentoId ?? "");
+    if (vinculo && String(vinculo) !== String(rec.id))
+      return recusar("Item guardado em outro recipiente — nada a desfazer aqui.");
     compartimentos = inteiro(entrada.compartimentos, 0, 99, 0);
     custo = provado ? inteiro(registro.custoChakra, 0, 99, 0)
-      : estado.tipo === "selo" ? compartimentos : 0;
+      : selo ? compartimentos : 0;
   } else {
     if (entrada)
       return recusar("Já desfeito ou item já guardado de novo.");
@@ -507,8 +555,10 @@ async function desfazerArmazenamentoInterno(ator, transacao,
   try {
     await gravar(rec, { ...estado, conteudo: novoConteudo,
       ultimaTransacao: claim ?? estado.ultimaTransacao ?? null,
-      ...(t.tipo === "colocar" && estado.tipo === "selo"
-        ? { usado: false } : {}) });
+      // R5: só reabilita o pergaminho se esvaziou — desfazer 1 de
+      // 2 selados marcava não-usado e ele era reutilizado (LB p. 114).
+      ...(t.tipo === "colocar" && selo
+        ? { usado: novoConteudo.length > 0 } : {}) });
     await marcarGuardado(item, t.tipo === "colocar" ? null : rec.id,
       estado.tipo);
     if (devolverChakra && custo) await devolver(ator, custo);
@@ -532,8 +582,8 @@ async function desfazerArmazenamentoInterno(ator, transacao,
       // Legado sem registro provado não apaga registro alheio.
       ultimaTransacao: provado ? null
         : estado.ultimaTransacao ?? null,
-      ...(t.tipo === "colocar" && estado.tipo === "selo"
-        ? { usado: false } : {}) });
+      ...(t.tipo === "colocar" && selo
+        ? { usado: novoConteudo.length > 0 } : {}) });
   } catch { /* claim expira; desfazer já valeu */ }
   return { ok: true, custoChakra: devolverChakra ? -custo : 0,
     acao: "desfazer" };
@@ -541,12 +591,14 @@ async function desfazerArmazenamentoInterno(ator, transacao,
 
 /** Plano puro: jutsu/chakra selado (executor de técnica é de
  * outro lote — aqui só a conta fechada do LB p. 114–115). */
-export function planoSelarJutsu({ nivelFuuinjutsu = 0, nivelPoder = 0,
-  custoJutsu = 0, alcance = "", sustentada = false,
-  concentracao = false } = {}) {
+export function planoSelarJutsu(opcoesBrutas = {}) {
+  const { nivelFuuinjutsu = 0, nivelPoder = 0,
+    custoJutsu = 0, alcance = "", sustentada = false,
+    concentracao = false } = obj(opcoesBrutas);
   const nivel = inteiro(nivelFuuinjutsu, 0, 99, 0);
   const custo = inteiro(custoJutsu, 0, 9999, 0);
-  const proibido = ["pessoal", "toque"].includes(String(alcance).toLowerCase())
+  const proibido = ["pessoal", "toque"].includes(
+      typeof alcance === "string" ? alcance.toLowerCase() : "")
     || sustentada === true || concentracao === true;
   return { ok: nivel >= 1 && !proibido,
     motivo: nivel < 1 ? "Exige Fuuinjutsu 1+."
@@ -568,10 +620,12 @@ export function itemGuardado(item) {
 
 /** Nível de Fuuinjutsu do ator (item de poder; legado: efeito). */
 export function nivelFuuinjutsuDoAtor(ator) {
-  if (typeof ator?.nivelPoderComum === "function") {
-    const n = ator.nivelPoderComum("fuuinjutsu");
-    if (Number.isFinite(n)) return inteiro(n, 0, 99, 0);
-  }
+  try {
+    if (typeof ator?.nivelPoderComum === "function") {
+      const n = ator.nivelPoderComum("fuuinjutsu");
+      if (Number.isFinite(n)) return inteiro(n, 0, 99, 0);
+    }
+  } catch { /* cai p/ leitura dos itens */ }
   return itensDoAtor(ator).reduce((max, i) =>
     obj(i.system).poderId === "fuuinjutsu"
       ? Math.max(max, inteiro(obj(i.system).nivelComprado, 0, 99, 0))
@@ -584,16 +638,20 @@ const escapar = (v) => String(v ?? "").replace(/[&<>"']/g,
 
 /** Card de chat da transação (Desfazer 1 vez no botão). Sem
  * ChatMessage (teste puro) devolve false sem falhar a transação. */
-export async function postarCardArmazenamento(ator, resultado,
-  { acao } = {}) {
+export async function postarCardArmazenamento(ator, resultadoBruto,
+  opcoesBrutas = {}) {
   if (typeof ChatMessage === "undefined"
     || typeof ChatMessage.create !== "function") return false;
-  const t = obj(resultado?.transacao);
+  const resultado = obj(resultadoBruto);
+  const { acao } = obj(opcoesBrutas);
+  const t = obj(resultado.transacao);
   const verbo = acao === "retirar" ? "retira"
-    : t.recipienteNome && /pergaminho/i.test(t.recipienteNome)
+    : typeof t.recipienteNome === "string"
+      && /pergaminho/i.test(t.recipienteNome)
       ? "sela" : "guarda";
-  const custo = resultado.custoChakra
-    ? ` Custo: ${resultado.custoChakra} chakra.` : "";
+  // R5: custo interpolado cru era HTML forjável no card.
+  const custoNum = inteiro(resultado.custoChakra, 0, 9999, 0);
+  const custo = custoNum ? ` Custo: ${custoNum} chakra.` : "";
   const acaoTexto = resultado.acao && resultado.acao !== "não consta (mesa)"
     ? ` Ação: ${escapar(resultado.acao)}.` : "";
   await ChatMessage.create({
@@ -631,8 +689,8 @@ export async function desfazerArmazenamentoChat(msg, ator) {
  * dispositivo/Fuuinjutsu), chama o executor real e posta o card.
  * Card que falha desfaz a transação (sem registro, sem efeito).
  */
-export async function executarArmazenamentoAba(ator,
-  { acao, recipienteId, itemId } = {}) {
+export async function executarArmazenamentoAba(ator, opcoesBrutas = {}) {
+  const { acao, recipienteId, itemId } = obj(opcoesBrutas);
   let r;
   if (acao === "retirar") r = await retirarItem(ator, { recipienteId, itemId });
   else if (acao === "guardar") {
@@ -642,7 +700,7 @@ export async function executarArmazenamentoAba(ator,
       return recusar("Estômago exige Possessão da Serpente Branca (H2 p. 41).");
     if (recipienteId === "arsenalCompleto"
       && !temTalentoId(itens, "arsenalCompleto"))
-      return recusar("Arsenal Completo exige a aptidão (H2 p. 22–23).");
+      return recusar("Arsenal Completo exige a aptidão (H2 p. 23).");
     const rec = acharItem(ator, recipienteId);
     r = rec && idEquip(rec) === "pergaminhoJutsus"
       ? await selarItem(ator, { recipienteId, itemId,
@@ -668,28 +726,55 @@ export async function executarArmazenamentoAba(ator,
  * Devolve o motivo ou null. changes aninhado ou com dot-path.
  */
 export function mudancaProtegidaArmazenamento(item, changes,
-  { mestre = false, interno = false } = {}) {
+  opcoesBrutas = {}) {
+  const { mestre = false, interno = false } = obj(opcoesBrutas);
   if (mestre === true || interno === true || !item) return null;
-  const plano = {};
-  const achatar = (o, prefixo) => {
-    if (!o || typeof o !== "object") return;
-    for (const [k, v] of Object.entries(o)) {
-      const caminho = prefixo ? `${prefixo}.${k}` : k;
-      if (v && typeof v === "object" && !Array.isArray(v))
-        achatar(v, caminho);
+  const plano = {}, nos = [];
+  // R5: deleção "-=chave" e apagar/substituir ancestral
+  // (flags/system null) furavam a guarda — só a folha era vista.
+  // Ciclo/profundidade forjada também estourava a pilha.
+  const achatar = (o, prefixo, vistos, profundidade) => {
+    if (!o || typeof o !== "object" || profundidade > 16
+      || vistos.has(o)) return;
+    vistos.add(o);
+    let entradas;
+    try { entradas = Object.entries(o); } catch { return; }
+    for (const [kBruta, v] of entradas) {
+      const partes = kBruta.split(".").map((p) =>
+        p.startsWith("-=") ? p.slice(2) : p);
+      const delecao = kBruta.split(".").at(-1).startsWith("-=");
+      const caminho = (prefixo ? `${prefixo}.` : "") + partes.join(".");
+      nos.push({ caminho, valor: v, delecao });
+      if (v && typeof v === "object" && !Array.isArray(v) && !delecao)
+        achatar(v, caminho, vistos, profundidade + 1);
       else plano[caminho] = v;
     }
   };
-  achatar(obj(changes), "");
+  achatar(obj(changes), "", new Set(), 0);
+  const objetoSimples = (v) =>
+    v && typeof v === "object" && !Array.isArray(v);
+  // Apaga o campo protegido: deleção dele ou ancestral
+  // apagado/substituído por não-objeto (merge de objeto passa).
+  const apaga = (campo) => nos.some((n) =>
+    (n.caminho === campo && n.delecao)
+    || (campo.startsWith(`${n.caminho}.`)
+      && (n.delecao || !objetoSimples(n.valor))));
+  // Valor objeto/array em campo folha forjava o vínculo.
+  const objetoEm = (campo) => nos.some((n) =>
+    n.caminho === campo && n.valor && typeof n.valor === "object");
   const sys = obj(item.system);
   for (const campo of ["system.guardadoTipo", "system.compartimentoId"])
-    if (campo in plano
-      && String(plano[campo] ?? "") !== String(sys[campo.slice(7)] ?? ""))
+    if (apaga(campo) || objetoEm(campo)
+      || (campo in plano
+        && String(plano[campo] ?? "") !== String(sys[campo.slice(7)] ?? "")))
       return "vínculo de armazenamento só muda guardando/retirando pela aba";
-  for (const caminho of Object.keys(plano))
-    if (caminho.startsWith("flags.shinobi-no-sho.guardadoEm")
-      || caminho.startsWith("flags.shinobi-no-sho.armazenamento"))
-      return "registro de armazenamento é do sistema — peça ao mestre";
+  for (const campo of ["flags.shinobi-no-sho.guardadoEm",
+    "flags.shinobi-no-sho.armazenamento"]) {
+    if (apaga(campo)) return "registro de armazenamento é do sistema — peça ao mestre";
+    for (const caminho of Object.keys(plano))
+      if (caminho === campo || caminho.startsWith(`${campo}.`))
+        return "registro de armazenamento é do sistema — peça ao mestre";
+  }
   if (itemGuardado(item)
     && (plano["system.equipada"] === true
       || plano["system.vestida"] === true))
@@ -698,15 +783,17 @@ export function mudancaProtegidaArmazenamento(item, changes,
     || (item.type === "talento"
       && TALENTOS_ABA_COMPARTIMENTO[idAptidaoItem(item)]);
   if (!protegido) return null;
-  if ("system.quantidade" in plano
-    && inteiro(plano["system.quantidade"], -9999, 9999, 1) <= 0)
+  if (apaga("system.quantidade") || objetoEm("system.quantidade")
+    || ("system.quantidade" in plano
+      && inteiro(plano["system.quantidade"], -9999, 9999, 1) <= 0))
     return "recipiente não zera a quantidade — peça ao mestre";
   for (const campo of ["system.equipamentoId", "system.snsId",
     "system.dispositivoId", "system.compartimentosConcedidos",
     "system.aptidaoId", "type"])
-    if (campo in plano
-      && String(plano[campo] ?? "")
-        !== String(campo === "type" ? item.type : sys[campo.slice(7)] ?? ""))
+    if (apaga(campo) || objetoEm(campo)
+      || (campo in plano
+        && String(plano[campo] ?? "")
+          !== String(campo === "type" ? item.type : sys[campo.slice(7)] ?? "")))
       return "identidade do recipiente não muda pela mão do jogador";
   return null;
 }

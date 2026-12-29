@@ -6,8 +6,15 @@
  * o que o livro fecha com o contexto provado. Não consta = nota
  * assistida, nunca número inventado. */
 const obj = (v) => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
-const num = (v, max = 99) => Math.max(0, Math.min(max,
-  Math.floor(typeof v === "number" && Number.isFinite(v) ? v : 0)));
+// R5: string decimal conta (idem sensores/agarre); true/"0x10"
+// seguem fora. Antes total string sumia sem crédito nem nota.
+const num = (v, max = 99) => {
+  const n = typeof v === "number" ? v
+    : typeof v === "string" && /^[+-]?\d+([.,]\d+)?$/.test(v.trim())
+      ? Number(v.trim().replace(",", ".")) : NaN;
+  return Math.max(0, Math.min(max,
+    Math.floor(Number.isFinite(n) ? n : 0)));
+};
 const metadeCima = (v) => Math.ceil(num(v) / 2);
 /** Ignora "toda" dureza: teto do motor (durezaCorpoEfetiva ≤ 99). */
 export const IGNORA_TODA_DUREZA = 99;

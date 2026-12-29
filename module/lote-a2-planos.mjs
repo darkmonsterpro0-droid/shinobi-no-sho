@@ -11,10 +11,15 @@ const inteiro = (v, min, max, padrao = min) => {
 };
 const sim = (v) => v === true;
 
-/** Alcance comum do poder: Médio, 10 m + 2 m/Espírito (LB,
- * parâmetros do Ninpou). Espírito preso à faixa da ficha. */
-export function alcanceComumPoder(espirito) {
-  return 10 + 2 * inteiro(espirito, 0, 99, 0);
+/** Alcance comum do poder (LB): Médio 10 m + 2 m/Espírito
+ * (Ninpou p.93, Fuuton p.105, Katon p.108, Suiton p.112);
+ * Curto Doton 5 m + 1 m/Espírito (p.103); Longo Raiton
+ * 15 m + 3 m/Espírito (p.109). Sem poderId = médio (compat). */
+export function alcanceComumPoder(espirito, poderId = "") {
+  const esp = inteiro(espirito, 0, 99, 0);
+  if (poderId === "doton") return 5 + esp;
+  if (poderId === "raiton") return 15 + 3 * esp;
+  return 10 + 2 * esp;
 }
 
 /** Alcance resultante das meta/Domínios de alcance:
@@ -27,7 +32,10 @@ export function alcanceComumPoder(espirito) {
 export function alcanceMetaTecnica(o = {}) {
   const c = obj(o);
   const esp = inteiro(c.espirito, 0, 99, 0);
-  const comum = alcanceComumPoder(esp);
+  // Potencializar dobra o alcance comum DO PODER DONO (LB p.74):
+  // Doton curto/Raiton longo entram via poderId do chamador.
+  const comum = alcanceComumPoder(esp,
+    typeof c.poderId === "string" ? c.poderId : "");
   const tipos = Array.isArray(c.tipos) ? [...new Set(c.tipos)] : null;
   if (tipos && tipos.length > 1) {
     const mec = inteiro(c.mecanismos, 0, 99, 0);

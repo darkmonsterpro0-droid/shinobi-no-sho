@@ -189,6 +189,25 @@ export async function renderizarJanelaNaTela(app, superRender, options, _options
   return resultado;
 }
 
+/** Frente 3 R32 — Retorno de foco pós-diálogo, helper único
+ * (HUD R29/R30 + fichas): fechado o DialogV2 — inclusive os
+ * diálogos internos de item.usar —, se o foco caiu p/ o body
+ * ou p/ nó desconectado, refoca o botão gatilho equivalente
+ * na raiz; foco já num controle conectado (o núcleo devolveu
+ * ou o jogador clicou noutro lugar) nunca é roubado, e botão
+ * oculto/dentro de details fechado não é focado. */
+export function devolverFocoDialogo(raiz, acao) {
+  if (!raiz?.querySelectorAll || !acao) return;
+  const ativo = globalThis.document?.activeElement;
+  if (ativo && ativo !== globalThis.document?.body
+    && ativo.isConnected) return;
+  const alvo = [...raiz.querySelectorAll(
+    `button[data-action="${acao}"]`)]
+    .find((b) => !b.hidden && !b.closest?.("[hidden]")
+      && !b.closest?.("details:not([open])"));
+  alvo?.focus?.();
+}
+
 /**
  * Onda 66 — Foco restaurado após render nas fichas de ator/item,
  * mesmo padrão do HUD: captura a identidade do controle focado

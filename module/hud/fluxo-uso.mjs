@@ -265,7 +265,7 @@ const ACOES_ATAQUE_HUD = new Set([
 const ACOES_PODER_HUD = new Set([
   "usarJutsu", "usarEfeitoClaHijutsu", "usarEfeitoPk",
   "usarEfeitoTamanho", "validarCombo", "bonusSenjutsu",
-  "nevoaRegiao", "recolherAsas"
+  "nevoaRegiao", "rodadaSurpresa", "recolherAsas"
 ]);
 const CUSTOS_ABA_HUD = ["padrao", "movimento", "parcial", "completa", "livre", "reacao"];
 
@@ -326,6 +326,17 @@ function classificarItemHudInterno(entrada) {
   if (tipo === "modo" && ["manobra", "poder", "aptidao"].includes(desc?.subgrupoHud)) {
     grupoModo = desc.subgrupoHud;
   }
+  // R34 — uso direto declarado (usarAptidaoCombate): o
+  // descritor marca reacao/fora (defesa vive no card), mas
+  // estes botoes sao a declaracao do jogador no HUD — sem
+  // isto a vista compacta escondia De Pe/Rolamento/
+  // Trespassar/Oportunista e o concedido da Tsubaki em toda
+  // carta. Whitelist de ids; dataset forjado nao cria uso.
+  const usoDireto = acao === "usarAptidaoCombate"
+    && d.usoDireto === "1"
+    && ["dePe", "rolamento", "retiradaRapida", "trespassar",
+      "oportunistaNv2"].includes(d.aptidao);
+  if (usoDireto) tipo = "acao";
   let divisao = null;
   if (desc?.subgrupoHud === "poder" || ["hijutsu", "cla"].includes(desc?.subgrupoHud)) divisao = "poder";
   else if (["manobras", "manobra", "aptidao"].includes(desc?.subgrupoHud)) divisao = "manobras";
@@ -342,11 +353,16 @@ function classificarItemHudInterno(entrada) {
   else if (secao === "hud-equipamentos" || acao === "equiparArmaHud"
     || acao === "abrirItemHud" || grupoEquipamento) aba = "equipamentos";
   else if (DEFESAS_CARTA_PARCIAL_HUD.has(acao)) aba = "parcial";
+  // R34 — Retirada (parcial+movimento) mora na Movimento e
+  // passa na Parcial pelo custo; reacao declarada cai na
+  // Padrao p/ nao orfanar (mesma regra do custo livre/reacao).
+  else if (usoDireto)
+    aba = d.aptidao === "retiradaRapida" ? "movimento" : "padrao";
   else if (["defesa", "passiva", "fora", "controle"].includes(tipo)) aba = null;
   else if (tipo === "modo") aba = "modos";
   else if (desc && ["padrao", "movimento", "parcial", "completa"].includes(desc.grupoHud)) {
     aba = desc.grupoHud;
-  } else if (acao === "nevoaRegiao" || acao === "refazerIniciativa") aba = "padrao";
+  } else if (acao === "nevoaRegiao" || acao === "rodadaSurpresa" || acao === "refazerIniciativa") aba = "padrao";
   else {
     // Onda 169: categoria do descritor só da whitelist — forjada
     // ("constructor") virava aba inexistente.
@@ -514,7 +530,8 @@ const SECAO_PARA_PARTE_HUD = {
   "hud-ferramentas": "ferramentas", "hud-kuchiyose": "kuchiyose",
   "hud-kugutsu": "kugutsu", "hud-bijuu": "bijuu",
   "hud-jinchuuriki": "jinchuuriki", "hud-samurai": "samurai",
-  "hud-nevoa": "nevoa"
+  "hud-nevoa": "nevoa",
+  "hud-mestre-surpresa": "nevoa"
 };
 function parteHudDaSecaoInterno(classeSecao = "") {
   for (const classe of String(classeSecao ?? "").split(/\s+/)) {
@@ -626,6 +643,18 @@ export function agruparPoderesPorOrigemHud(poderes = []) {
   }
   if (grupos.length === 1) grupos[0].aberta = true;
   return grupos;
+}
+
+/** Decisão 10 (Ricardo 2026-12-28): primeiro espaço livre da
+ * hotbar do usuário (slots 1–50 do Foundry) p/ o botão "Pôr na
+ * hotbar" — alternativa ao arrastar. Cheia/inválida = null:
+ * nunca sobrescreve atalho existente sem confirmação. */
+export function primeiroSlotLivreHotbarHud(hotbar) {
+  return tentarHud(() => {
+    if (!hotbar || typeof hotbar !== "object" || Array.isArray(hotbar)) return null;
+    for (let slot = 1; slot <= 50; slot++) if (!hotbar[slot]) return slot;
+    return null;
+  }, null);
 }
 
 // Onda 231 — exports seguros (getter hostil = padrão, ver tentarHud).

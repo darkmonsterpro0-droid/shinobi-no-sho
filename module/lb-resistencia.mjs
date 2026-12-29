@@ -6,17 +6,18 @@ const nv = (n) => Math.min(10, Math.max(1, Math.trunc(Number(n)) || 1));
 const c = (id, turnos = null) => ({ id, turnos });
 
 /**
- * Magen (LB p.233–239): tipo define duração geral — compulsão
+ * Magen (LB p.233–238): tipo define duração geral — compulsão
  * contínua até libertar, aflição 2 turnos, fantasma pelo texto.
  * Evoluções pelo nível USADO do efeito.
  */
 export function planoMagenEfeito(efeitoId, nivelUsado, sentido = null) {
   const n = nv(nivelUsado);
   const P = (tipo, condicoes, nota, extra = {}) =>
-    ({ tipo, condicoes, nota, fonte: "LB p. 233–239", ...extra });
+    ({ tipo, condicoes, nota, fonte: "LB p. 233–238", ...extra });
   switch (efeitoId) {
     case "extase": return P("compulsao", [c("fascinado")],
-      "Êxtase: fascinado; repetível na cena, 1 turno de imunidade após libertar (LB p. 235).");
+      "Êxtase: fascinado; repetível na cena, 1 turno de imunidade após libertar (LB p. 235).",
+      { repetivelNaCena: true });
     case "amedrontar": return P("aflicao",
       [c(n >= 8 ? "aterrorizado" : n >= 5 ? "amedrontado" : "assustado", 2)],
       "Amedrontar: assustado (Nv 5 amedrontado, Nv 8 aterrorizado), aflição 2 turnos (LB p. 235).");
@@ -39,26 +40,29 @@ export function planoMagenEfeito(efeitoId, nivelUsado, sentido = null) {
     case "anularSentido": {
       // Lote LB 2026-12-27: escolha do sentido -> condição/vínculo.
       // Sem escolha válida, assistido (não inventa sentido).
-      const s = ["visao", "audicao", "olfato", "especial"].includes(sentido)
-        ? sentido : null;
+      // Sentido especial só na evolução Nv 9 (LB p. 236).
+      const s = ["visao", "audicao", "olfato"].includes(sentido)
+        || (sentido === "especial" && n >= 9) ? sentido : null;
       if (!s) return P("compulsao", [],
-        "Anular Sentido: escolha o sentido (visão/audição/olfato; Nv9 especial) — audição −2 Procurar/Prontidão auditivos (Nv 6 surdo), olfato sem cheiro, visão camuflagem parcial (Nv 6 total, Nv 9 cego) (LB p. 235-236).",
+        "Anular Sentido: escolha o sentido (visão/audição/olfato; Nv9 especial) — audição −2 Procurar/Prontidão auditivos (Nv 6 surdo), olfato sem cheiro, visão camuflagem parcial (Nv 6 total, Nv 9 cego) (LB p. 236).",
         { exigeSentido: true });
       const cond = s === "visao" && n >= 9 ? [c("cego")]
         : s === "audicao" && n >= 6 ? [c("surdo")]
         : s === "visao" ? [c("ofuscado")] : [c("debilitado")];
       return P("compulsao", cond,
-        `Anular Sentido (${s}): ${s === "visao" ? (n >= 9 ? "cego" : n >= 6 ? "camuflagem total contra ele (ofuscado como estado)" : "camuflagem parcial contra ele (ofuscado como estado)") : s === "audicao" ? (n >= 6 ? "surdo" : "-2 Procurar/Prontidão auditivos (debilitado como estado)") : s === "olfato" ? "sem cheiro (debilitado como estado; sensor olfato desligado pelo vínculo)" : "sentido especial anulado pelo vínculo (debilitado como estado)"} enquanto durar (LB p. 235-236).`,
+        `Anular Sentido (${s}): ${s === "visao" ? (n >= 9 ? "cego" : n >= 6 ? "camuflagem total contra ele (ofuscado como estado)" : "camuflagem parcial contra ele (ofuscado como estado)") : s === "audicao" ? (n >= 6 ? "surdo" : "-2 Procurar/Prontidão auditivos (debilitado como estado)") : s === "olfato" ? "sem cheiro (debilitado como estado; sensor olfato desligado pelo vínculo)" : "sentido especial anulado pelo vínculo (debilitado como estado)"} enquanto durar (LB p. 236).`,
         { sentidoAnulado: s });
     }
     case "desequilibrar": return P("aflicao", [c("caido", n >= 6 ? 2 : 1)],
       "Desequilibrar: caído e não se levanta até o fim do próximo turno (Nv 6: dois turnos) (LB p. 236–237).");
     case "desorientar": return P("compulsao", [],
-      "Desorientar: fracasso automático em Rastrear, anda em círculos; sensor +2 p/ identificar (LB p. 237).");
+      `Desorientar: fracasso automático em Rastrear, anda em círculos; sensor +2 p/ identificar${n >= 6 ? "; Nv 6 multi-alvo sem penalidade na Dif" : ""}${n >= 9 ? "; Nv 9 pode ser usado como Aflição (escolha da cena)" : ""} (LB p. 237).`,
+      { ...(n >= 6 ? { multiAlvoSemPenalidadeDif: true } : {}),
+        ...(n >= 9 ? { podeAflicao: true } : {}) });
     case "falsaVelocidade": return P("fantasma", [],
       "Falsa Velocidade: finta (padrão, ou movimento com Ponto Cego), 2 de chakra/uso; ao atacar, alvo testa Notar Genjutsu ou fica fintado contra o ataque; até o fim do turno (LB p. 237).");
     case "falsaPosicao": return P("fantasma", [],
-      "Falsa Posição: ao ser atacado, inimigo testa Notar Genjutsu ou você tem camuflagem parcial (Nv 7 total) pelo resto da cena; sustentada (LB p. 237).");
+      "Falsa Posição: ao ser atacado, inimigo testa Notar Genjutsu ou você tem camuflagem parcial (Nv 7 total) pelo resto da cena; se acertar através da camuflagem, novo Notar — sucesso encerra p/ esse inimigo no resto da cena; Nv 10 erro pode ser forçado p/ direção à sua escolha; sustentada (LB p. 237).");
     case "aliviamento": return P("aflicao",
       [c("desprevenido", n >= 7 ? 3 : 2)],
       "Aliviamento: desprevenido pelo efeito (Nv 7: 3 turnos; Nv 10 não pode ser resistido); ao ser atacada percebe, penalidades ficam (LB p. 237).",
@@ -76,14 +80,15 @@ export function planoMagenEfeito(efeitoId, nivelUsado, sentido = null) {
       "Adoecer: tonto (Nv 8 +fatigado, Nv 10 +exausto) enquanto durar (LB p. 238).");
     case "atordoar": return P("aflicao",
       [c("atordoado", 1), ...(n >= 8 ? [c("desprevenido", 1)] : [])],
-      "Atordoar: atordoado até o fim do próximo turno (Nv 8 +desprevenido); repetível na cena (LB p. 238).");
+      "Atordoar: atordoado até o fim do próximo turno (Nv 8 +desprevenido); repetível na cena (LB p. 238).",
+      { repetivelNaCena: true });
     default: return null;
   }
 }
 
 /**
- * Magen multi-alvo (LB p.234; decisão Ricardo 2026-12-26: todos
- * os marcados com T): com 2+ alvos a Dif cai −(2+n), n = nº de
+ * Magen multi-alvo (LB p.234; decisão 18 Ricardo 2026-12-28 segue o livro; todos
+ * os marcados com T): com 2+ alvos a Dif cai −(1+n), n = nº de
  * alvos; 1 alvo mantém a Dif base. Dif inválida → null.
  */
 export function difMagenMultiAlvo(difBase, quantidadeAlvos) {
@@ -91,7 +96,7 @@ export function difMagenMultiAlvo(difBase, quantidadeAlvos) {
   if (difBase === null || difBase === undefined || !Number.isFinite(dif))
     return null;
   const n = Math.max(0, Math.trunc(Number(quantidadeAlvos)) || 0);
-  return n >= 2 ? dif - (2 + n) : dif;
+  return n >= 2 ? dif - (1 + n) : dif;
 }
 
 /**
@@ -146,25 +151,36 @@ export function planoResistenciaEfeitoLB(efeitoId, nivelUsado) {
     case "descarga": return { condicoes: [c("atordoado", 1)],
       nota: "Descarga: se causar dano, Vigor Dif do poder −3 ou atordoado até o fim do próximo turno (LB p. 110).",
       fonte: "LB p. 110", exigeDano: true };
-    case "restringente": return { condicoes: [c("lento")],
-      nota: "Restringente: pés presos, lento; ação livre + Força Dif do poder p/ se livrar até o fim do turno (LB p. 93, 95).",
-      fonte: "LB p. 93, 95" };
+    case "restringente": return {
+      condicoes: [c(n >= 6 ? "impedido" : "lento")],
+      nota: `Restringente: pés presos, ${n >= 6 ? "impedido (Nv6)" : "lento"} (Voo imune); ação livre + Escapar ou Força Dif do poder p/ se livrar até o fim do turno; ataque em área na região retira o efeito (LB p. 97).`,
+      fonte: "LB p. 97", imuneVoo: true,
+      libertacao: { acao: "livre", testes: ["escapar", "forca"],
+        dif: "padrao" } };
     case "nuvem": return { condicoes: [c("lento")],
-      nota: `Nuvem: ${n} de dano fixo (1/nível usado) + lento; dureza imaginária dispersa (LB p. 97).`,
-      fonte: "LB p. 97", danoFixo: n };
+      nota: `Nuvem: início do turno do usuário, Vigor Dif padrão-2 ou ${n >= 10 ? 2 * n : n} de dano fixo${n >= 10 ? " (Nv10 dobrado, dureza+3)" : " (1/nível usado)"} + lento; usuário imune, sem contato entre turnos sem efeito; dureza imaginária dispersa (LB p. 100).`,
+      fonte: "LB p. 100", danoFixo: n >= 10 ? 2 * n : n,
+      durezaBonus: n >= 10 ? 3 : 0, momento: "inicioTurnoUsuario",
+      usuarioImune: true };
     case "correnteza": return { condicoes: n >= 8 ? [c("atordoado", 1)] : [],
-      nota: `Correnteza: Vigor Dif padrão-2 ou empurrado até o fim da onda (+1 concussão se colidir — posição/colisão da cena)${n >= 8 ? "; Nv8 colisão atordoa até fim do próximo turno" : ""} (LB p. 97–98).`,
-      fonte: "LB p. 97–98", exigeColisao: n >= 8 };
+      nota: `Correnteza: Vigor Dif padrão-2 ou empurrado até o fim da onda (+1 concussão se colidir — posição/colisão da cena)${n >= 8 ? "; Nv8 colisão atordoa até fim do próximo turno" : ""} (LB p. 101).`,
+      fonte: "LB p. 101", exigeColisao: n >= 8,
+      danoConcussaoColisao: 1 };
     case "ondaExplosiva": return { condicoes: n >= 8 ? [c("caido")] : [],
       nota: `Onda Explosiva: Vigor Dif padrão-2 ou empurrado até o limite da área (posição da cena)${n >= 8 ? "; Nv8 falha = caído" : ""} (LB p. 98).`,
       fonte: "LB p. 98" };
     case "coluna": return { condicoes: n >= 10 ? [c("debilitado", 1)] : [],
       nota: `Coluna: dano 2xnível na área${n >= 10 ? "; Nv10 mini-colunas cercam: Prontidão ou defesa debilitada -2 (debilitado 1 turno como estado)" : n >= 7 ? "; Nv7 pode dividir em mini-colunas de 1m" : ""} (LB p. 96–97).`,
-      fonte: "LB p. 96–97", resistenciaTeste: n >= 10 ? "prontidao" : null };
+      fonte: "LB p. 99-100", resistenciaTeste: n >= 10 ? "prontidao" : null,
+      // Dif padrão sempre que a vítima testa resistência (LB p. 93).
+      resistenciaDif: n >= 10 ? "padrao" : null,
+      exigeTesteResistencia: n >= 10 };
     case "soproDestrutivo": return { condicoes: [],
-      nota: `Sopro Destrutivo: dano comum em cone${n >= 7 ? "; Nv7 Esquiva/Antecipar bem-sucedida ainda testa Acrobacia ou dano grau 1" : ""}${n >= 10 ? "; Nv10 grau remanescente 2 se grau do ataque >=2" : ""} — grau é do fluxo de dano (LB p. 97).`,
-      fonte: "LB p. 97", grauRemanescente: n >= 10 ? 2 : n >= 7 ? 1 : 0,
-      resistenciaTeste: n >= 7 ? "acrobacia" : null };
+      nota: `Sopro Destrutivo: dano comum em cone${n >= 7 ? "; Nv7 Esquiva/Antecipar bem-sucedida ainda testa Acrobacia ou dano grau 1" : ""}${n >= 10 ? "; Nv10 grau remanescente 2 se grau do ataque >=2" : ""} — grau é do fluxo de dano (LB p. 100-101).`,
+      fonte: "LB p. 100-101", grauRemanescente: n >= 10 ? 2 : n >= 7 ? 1 : 0,
+      resistenciaTeste: n >= 7 ? "acrobacia" : null,
+      resistenciaDif: n >= 7 ? "padrao" : null,
+      aceleradoSucessoAutomatico: n >= 7 };
     case "colisaoDeOndas": {
       const danoBase = n >= 10 ? 18 : n >= 8 ? 14 : 10;
       return { condicoes: [c("impedido"), c("sufocamento")],
@@ -179,11 +195,15 @@ export function planoResistenciaEfeitoLB(efeitoId, nivelUsado) {
       nota: "Tremor: quem falhar na defesa cai; ação de movimento + Acrobacia imediato p/ ficar de pé (LB p. 103–104).",
       fonte: "LB p. 103–104" };
     case "algemar": return { condicoes: [c("impedido")],
-      nota: "Algemar: impedido enquanto concentrar; destrói as algemas (dureza do poder) ou Força/Escapar ação padrão (LB p. 98).",
-      fonte: "LB p. 98" };
+      nota: `Algemar: impedido enquanto concentrar; destrói as algemas (dureza do poder) ou Força/Escapar ação padrão${n >= 10 ? "; Nv10 até 3 alvos a 5m entre si, 2× nos mesmos = indefesos" : ""} (LB p. 102).`,
+      fonte: "LB p. 102", alvosMax: n >= 10 ? 3 : 1,
+      indefesoAposDuasAplicacoes: n >= 10,
+      libertacao: { acao: "padrao", testes: ["forca", "escapar"] } };
     case "prisaoDeAgua": return { condicoes: [c("impedido"), c("indefeso")],
-      nota: "Prisão de Água: paralisado (respira e fala) enquanto concentrar; Força Dif do poder ou Vigor Dif −2 p/ mobilidade (LB p. 112).",
-      fonte: "LB p. 112" };
+      nota: "Prisão de Água: paralisado (respira e fala) enquanto concentrar mantendo contato; metade da dureza comum; libertação ação padrão Força Dif padrão ou Vigor Dif padrão-2 p/ mobilidade e atacar a prisão por dentro; golpe de misericórdia é absorvido e desfaz a prisão (LB pp.112-113).",
+      fonte: "LB p. 112-113", durezaFracao: 0.5, contatoMantido: true,
+      libertacao: { acao: "padrao", difForca: "padrao",
+        difVigor: "padrao-2" } };
     default: return null;
   }
 }
@@ -218,27 +238,33 @@ export function niveisSangrandoCritico({ critico, letal, danoBase,
  * libertar; estado com expiração no início do turno da vítima. */
 export function planoImunidadeExtase({ libertou = false } = {}) {
   return libertou === true
-    ? { turnos: 1, fonte: "LB p. 233-234",
-        nota: "Imune a Êxtase/Fascinar por 1 turno após libertar (LB p. 233-234)." }
+    ? { turnos: 1, fonte: "LB p. 235",
+        nota: "Imune a Êxtase/Fascinar por 1 turno após libertar (LB p. 235)." }
     : null;
 }
-/** Sobreposição de genjutsu (LB p.235): novo genjutsu sobre vítima
- * já sob efeito — o de maior Dif prevalece; empate = o novo. */
+/** Sobreposição de genjutsu (LB p.235): não acumula Aflição/
+ * Compulsão; genjutsu novo sobre vítima já iludida cancela o
+ * anterior e sobrepõe — o livro NÃO condiciona à maior Dif
+ * (regra antiga inventada, removida R22). Quem remove a
+ * condição anterior ao aplicar a nova é o executor. */
 export function planoSobreposicaoGenjutsu({ difAtual = null, difNovo = null } = {}) {
-  const a = Number.isFinite(Number(difAtual)) && difAtual !== null ? Number(difAtual) : null;
-  const n = Number.isFinite(Number(difNovo)) && difNovo !== null ? Number(difNovo) : null;
+  const a = difAtual !== null && Number.isFinite(Number(difAtual)) ? Number(difAtual) : null;
+  const n = difNovo !== null && Number.isFinite(Number(difNovo)) ? Number(difNovo) : null;
   if (n === null) return { aplica: false, motivo: "Dif do novo genjutsu não consta." };
-  return { aplica: a === null || n >= a, difVigente: Math.max(a ?? n, n),
+  return { aplica: true, difVigente: n, cancelaAnterior: a !== null,
     fonte: "LB p. 235",
     nota: a === null ? "Sem genjutsu vigente: novo aplica (LB p. 235)."
-      : n >= a ? "Sobreposição: novo genjutsu de Dif maior/igual prevalece (LB p. 235)."
-      : "Sobreposição: genjutsu vigente de Dif maior prevalece; novo não sobrepõe (LB p. 235)." };
+      : "Sobreposição: ilusão anterior cancelada, nova sobrepõe (LB p. 235)." };
 }
 /** Fuuinjutsu avançado (LB p.115-119): consequência onde o texto
  * fecha número; armadilha/ilusão/ritual seguem cena honesta. */
 export function planoFuuinjutsuAvancado(efeitoId, nivelUsado, ctx = {}) {
   const n = nv(nivelUsado);
   const esp = Math.max(0, Math.trunc(Number(ctx?.espirito)) || 0);
+  // Dif de ativação/notar é pelo nível do PODER, não o usado
+  // (LB pp. 116-117); sem nivelPoder informado, cai no usado.
+  const nivelPoder = Math.min(10, Math.max(1,
+    Math.trunc(Number(ctx?.nivelPoder)) || n));
   const intel = Math.max(0, Math.trunc(Number(ctx?.inteligencia)) || 0);
   const base = { condicoes: [], danoBase: 0, drenoChakra: 0,
     durezaImaginaria: 0, completa: false, fonte: "LB p. 115-119" };
@@ -246,12 +272,18 @@ export function planoFuuinjutsuAvancado(efeitoId, nivelUsado, ctx = {}) {
     case "misshi": return { ...base, fonte: "LB p. 115-116",
       nota: "Misshi: mensagem até 20 palavras, assinatura conhecida ativa e autodestrói; usuário sabe da reprodução (cena) (LB p.115-116)." };
     case "bakudan": return { ...base, area: true, danoBase: 2 * n,
-      fonte: "LB p. 116",
-      nota: `Bakudan: esfera ${2 * n}m, dano 2/nível usado nos marcados que falharam (mesa declara); ativação remota Dif ${9 + 2 * n}, custo 1/tarja + metade do nível na ativação (LB p.116).` };
+      fonte: "LB p. 116", difAtivacao: 9 + 2 * nivelPoder,
+      // R8: esfera e ativação são pelo nível do PODER (LB p.116;
+      // catálogo config custo bakudan: metade p/ cima) — só o
+      // dano é pelo usado. Fonte única: documents usa esta nota.
+      esferaM: 2 * nivelPoder,
+      custoAtivacao: Math.ceil(nivelPoder / 2),
+      nota: `Bakudan: esfera ${2 * nivelPoder}m (2m/nível do poder ${nivelPoder}), dano ${2 * n} (2/nível usado ${n}) nos marcados que falharam (mesa declara); ativação remota Dif ${9 + 2 * nivelPoder} (9+2×nível do poder), custo 1/tarja + ${Math.ceil(nivelPoder / 2)} na ativação (metade do nível do poder, p/ cima) (LB p.116).` };
     case "gensouNoIn": return { ...base, fonte: "LB p. 116-117",
       nota: `Gensou no In: ilusão até ${intel}m, reconhecer ao interagir, Kai não cancela; remover selo desfaz (cena) (LB p.116-117).` };
     case "ninjutsuNoWana": return { ...base, fonte: "LB p. 117",
-      nota: `Ninjutsu no Wana: armadilha lança ninjutsu pré-selecionado (máx.Nv8), defesas -1, notar Procurar/Prontidão Dif ${7 + 2 * n} só com Ocultismo/Fuuinjutsu; técnica guardada é da cena (LB p.117).` };
+      difNotar: 7 + 2 * nivelPoder,
+      nota: `Ninjutsu no Wana: armadilha lança ninjutsu pré-selecionado (máx.Nv8), defesas -1, notar Procurar/Prontidão Dif ${7 + 2 * nivelPoder} (7+2×nível do poder) só com Ocultismo/Fuuinjutsu; técnica guardada é da cena (LB p.117).` };
     case "chakraNoSouin": return { ...base, area: true, drenoChakra: 2,
       tick: { drenoChakra: 2, turnos: null }, fonte: "LB p. 117-118",
       nota: "Chakra no Souin: ativação deixa usuário com 1 chakra (exige 15+); criaturas na área perdem 2 chakra/turno, mín.1, mesma assinatura imune (LB p.117-118)." };
