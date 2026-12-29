@@ -18,7 +18,7 @@ check("Principal sem overflow rolável no encaixe", /\.principal\.active\{[^}]*o
 check("outras abas mantêm overflow-y auto", /\.sheet-body\{[^}]*overflow-y:auto/.test(css) || css.includes(".sheet-body {\n  flex: 1 1 auto;"));
 check("ações Yin/Yang em duas colunas", /\.principal-coluna:last-child \.social-list:has\(> \.social:nth-child\(3\)\)\{display:grid;grid-template-columns:repeat\(2,minmax\(0,1fr\)\)/.test(css));
 check("blocos extras compactos na Principal", css.includes(".principal.active .conferencia-criacao"));
-check("densidade 24px preservada", css.includes("--principal-densidade:24px"));
+check("densidade 26px (decisão 1, alvo 24px reais)", css.includes("--principal-densidade:26px"));
 check("encaixe limitado a janela larga/alta", css.includes("@container (min-width:1100px) and (min-height:700px)"));
 
 console.log(`principal sem rolar: ${ok}/${ok}`);
