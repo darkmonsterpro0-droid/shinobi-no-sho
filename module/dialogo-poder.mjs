@@ -83,7 +83,8 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
       poderes[g.poderId] = g.nivel ?? 1;
       for (const e of g.efeitos ?? []) if (e.system?.efeitoId) pegosTodos.push(e.system.efeitoId);
     }
-    return { ...base, poderes, efeitosPegos: pegosTodos };
+    return { ...base, poderes, efeitosPegos: pegosTodos,
+      brisaDeNavalha: actor._temBrisaDeNavalha?.() === true };
   };
   let corpo = "";
   // Onda 226 — opções válidas da última prévia por slot: opção
@@ -167,8 +168,9 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
     window: { title: `${nomePoder} — ${game.i18n.localize("SHINOBI.PoderEditar")}` },
     content: `<div class="shinobi-no-sho shinobi-dialogo shinobi-editar-poder">
         <header class="poder-editar-cabecalho"><strong>${escaparHtml(nomePoder)}</strong>
-          <label>${game.i18n.localize("SHINOBI.NivelPoder")} <input type="number" inputmode="numeric" name="nivel" min="1" max="10" step="1" value="${nivelAtual}" /></label>
-          <button type="button" data-evoluir>${escaparHtml(game.i18n.localize("SHINOBI.Loc.EvoluirMaisUm"))}</button>
+          <label>${game.i18n.localize("SHINOBI.NivelPoder")} <input type="number" inputmode="numeric" name="nivel" min="1" max="10" step="1" value="${nivelAtual}" autofocus /></label>
+          <button type="button" data-evoluir aria-describedby="sns-evoluir-motivo-${escaparHtml(String(actor?.id ?? ""))}-${escaparHtml(String(poderId))}">${escaparHtml(game.i18n.localize("SHINOBI.Loc.EvoluirMaisUm"))}</button>
+          <span class="sr-only" data-evoluir-motivo id="sns-evoluir-motivo-${escaparHtml(String(actor?.id ?? ""))}-${escaparHtml(String(poderId))}"></span>
         </header>${corpo}</div>`,
     modal: true,
     rejectClose: false,
@@ -187,6 +189,11 @@ async function abrirDialogoEditarPoderInterno(actor, poderId) {
         const botaoEvoluir = raiz.querySelector("[data-evoluir]");
         if (botaoEvoluir) { botaoEvoluir.disabled = nivel >= 10;
           botaoEvoluir.title = nivel >= 10
+            ? game.i18n.localize("SHINOBI.Loc.NivelMaximo10") : "";
+          // R6: motivo do desabilitado alcançável sem hover
+          // (title em botão disabled não é lido; describedby é).
+          const motivoEvoluir = raiz.querySelector("[data-evoluir-motivo]");
+          if (motivoEvoluir) motivoEvoluir.textContent = nivel >= 10
             ? game.i18n.localize("SHINOBI.Loc.NivelMaximo10") : "";
           // Onda 90 — desabilitar o botão focado (clique 9→10)
           // derrubava o foco p/ o body; vai p/ o campo de nível.
@@ -351,7 +358,7 @@ async function abrirDialogoEscolherEfeitosHijutsuInterno(actor, itemId) {
       "eienNoMangekyouSharingan"].includes(t.system?.aptidaoId))
     ? `<p class="aviso">${escaparHtml(game.i18n.localize("SHINOBI.Loc.ParMangekyouPendente"))}</p>` : "";
   const linhas = notaPar + `<p data-contador-efeitos aria-live="polite"></p><fieldset class="poder-efeitos-conhecidos"><legend>${escaparHtml(game.i18n.localize("SHINOBI.Loc.EfeitosConhecidos"))}</legend>`
-    + elegiveis.map((e) => `<label class="poder-efeito-vaga"><input type="checkbox" name="efeitos" value="${escaparHtml(e.id)}" ${escolhidos.has(e.id) ? "checked" : ""} /> ${escaparHtml(e.nome)}${typeof e.nivel === "number"
+    + elegiveis.map((e, i) => `<label class="poder-efeito-vaga"><input type="checkbox" name="efeitos" value="${escaparHtml(e.id)}" ${escolhidos.has(e.id) ? "checked" : ""}${i === 0 ? " autofocus" : ""} /> ${escaparHtml(e.nome)}${typeof e.nivel === "number"
         ? ` — ${game.i18n.localize("SHINOBI.Hud.NivelUsadoCurto")} ${e.nivel}` : ""}</label>`).join("")
     + `</fieldset>`;
   const resultado = await dialogoSeguro(() => foundry.applications.api.DialogV2.input({
@@ -433,7 +440,10 @@ async function abrirDialogoEscolherEfeitosHijutsuInterno(actor, itemId) {
   let salvo = false;
   try {
     await itemAtual.update({ "system.efeitosEscolhidos": ids, "system.escolhaDefinida": true });
-    salvo = true;
+    // R2: update que resolve sem aplicar afirmava salvo.
+    salvo = JSON.stringify([...efeitosEscolhidosItem(itemAtual)].sort())
+      === JSON.stringify([...ids].sort())
+      && itemAtual.system?.escolhaDefinida === true;
   } catch { salvo = false; }
   if (!salvo) { ui.notifications.warn(game.i18n.format(
       "SHINOBI.Loc.SalvarEfeitosFalha",

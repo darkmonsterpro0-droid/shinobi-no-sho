@@ -106,7 +106,7 @@ async function abrirDialogoUsoPoderInterno({ titulo, minimo = 1, comprado = 10, 
         <input type="number" inputmode="numeric" name="nivelUsado" min="${minimo}" max="${teto}" step="1" value="${inicial}" autofocus /></label></p>
       ${opcaoSemCusto ? `<p><label><input type="checkbox" name="canhaoSemCusto" /> ${escaparHtml(game.i18n.localize("SHINOBI.Loc.CanhaoSemCusto"))}</label></p>` : ""}
       ${cenaLista.map((o) => `<p><label><input type="checkbox" name="cena_${o.id}" /> ${escaparHtml(o.label)}</label></p>`).join("")}
-      ${escolhaLista.length ? `<p><label>${escaparHtml(escolha.label ?? "Escolha")} <select name="escolhaUso">${escolhaLista.map((o) => `<option value="${o.valor}">${escaparHtml(o.label)}</option>`).join("")}</select></label></p>` : ""}
+      ${escolhaLista.length ? `<p><label>${escaparHtml(escolha.label ?? game.i18n.localize("SHINOBI.Loc.EscolhaUso"))} <select name="escolhaUso">${escolhaLista.map((o) => `<option value="${o.valor}">${escaparHtml(o.label)}</option>`).join("")}</select></label></p>` : ""}
       <p data-preview-resumo aria-live="polite" class="sr-only">${escaparHtml(previaInicial.resumo)}</p>
       <ul data-preview-uso>${previaInicial.lista}</ul>
     </div>`,
@@ -179,4 +179,56 @@ async function abrirDialogoUsoSimplesInterno({ titulo, linhas = [] } = {}) {
     ok: { label: game.i18n.localize("SHINOBI.Usar") }
   }), titulo);
   return resultado !== null && resultado !== undefined;
+}
+
+/** Decisão 34 (2026-12-28): seletor da arma do Criar Arma ao usar
+ * (LB pp.95-96) — busca sem acento filtra a lista, bloqueada mostra
+ * o motivo e não seleciona, cancelar devolve null sem gasto. Sem
+ * página na UI. Retorna o armaId escolhido. */
+export function abrirDialogoCriarArma(opcoes = {}) {
+  return umaVez(`criar-arma:${tituloValido(opcoes?.titulo)}`, null,
+    () => abrirDialogoCriarArmaInterno(opcoes ?? {}));
+}
+async function abrirDialogoCriarArmaInterno({ titulo, armas = [] } = {}) {
+  titulo = tituloValido(titulo);
+  const lista = (Array.isArray(armas) ? armas : [])
+    .filter((a) => a && /^[a-zA-Z0-9]+$/.test(a.id ?? ""));
+  if (!lista.some((a) => !a.bloqueada)) return null;
+  const semAcento = (s) => String(s ?? "").normalize("NFD")
+    .replace(/[̀-ͯ]/g, "").toLowerCase();
+  const rotulo = (a) => `${a.nome} — ${a.categoria}`
+    + (a.danoArma ? ` · +${a.danoArma}` : "")
+    + (a.bloqueada && a.motivo ? ` (${a.motivo})` : "");
+  const resultado = await dialogoSeguro(() => foundry.applications.api.DialogV2.input({
+    window: { title: titulo },
+    content: `<div class="shinobi-no-sho shinobi-dialogo">
+      <p><label>${escaparHtml(game.i18n.localize("SHINOBI.Loc.CriarArmaBuscar"))}
+        <input type="search" name="buscaArma" autocomplete="off" /></label></p>
+      <p><label>${escaparHtml(game.i18n.localize("SHINOBI.Loc.CriarArmaEscolher"))}
+        <select name="armaId" size="8" autofocus>${lista.map((a) =>
+          `<option value="${a.id}" data-busca="${escaparHtml(semAcento(`${a.nome} ${a.categoria}`))}"${a.bloqueada ? " disabled" : ""}>${escaparHtml(rotulo(a))}</option>`).join("")}</select></label></p>
+      <p>${escaparHtml(game.i18n.localize("SHINOBI.Loc.CriarArmaCusto"))}</p>
+    </div>`,
+    modal: true,
+    rejectClose: false,
+    ok: { label: game.i18n.localize("SHINOBI.Usar") },
+    render: (event, dialog) => {
+      const raiz = dialog?.element ?? event?.target ?? null;
+      const busca = raiz?.querySelector?.('input[name="buscaArma"]');
+      const seletor = raiz?.querySelector?.('select[name="armaId"]');
+      if (!busca || !seletor) return;
+      ligarUmaVez(busca, "buscaArma", "input", () => {
+        const termo = semAcento(busca.value);
+        for (const op of seletor.options)
+          op.hidden = !!termo && !op.dataset.busca.includes(termo);
+        const visivel = [...seletor.options]
+          .find((op) => !op.hidden && !op.disabled);
+        if (visivel && seletor.selectedOptions[0]?.hidden)
+          seletor.value = visivel.value;
+      });
+    }
+  }), titulo);
+  const escolhida = lista.find((a) => a.id === resultado?.armaId
+    && !a.bloqueada);
+  return escolhida?.id ?? null;
 }

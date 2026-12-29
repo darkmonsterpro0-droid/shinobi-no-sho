@@ -23,7 +23,7 @@
  * ---------------------------------------------------------------------------
  */
 
-import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMax, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, resumoCompartimentos, deslocamentoComExcedente, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo, resumoCargaKg, nivelControleCaloria, bonusForcaControleCaloria, totaisBonusSenninka, planoGastoVisao, consumoTesouroChakra } from "../config.mjs";
+import { ATRIBUTOS, HABILIDADES_COMBATE, PERICIAS, ATRIBUTOS_SOCIAIS, TESTES_SOCIAIS, tamanhoPorId, tamanhoEfetivoDe, tamanhoIdPorNome, idHijutsuItem, idAptidaoItem, limitePoderPericia, pontosPorNC, pontosSociaisPorNC, ryosIniciaisPorNC, chakraSenjutsuMaxFonte, nivelSenjutsuDeItens, fonteSenjutsuMesa, especiePorId, pontosPoderInvocacao, vitalidadeMaximaInvocacao, danoCorpoACorpoInvocacao, validarTamanhoInvocacao, absorcaoMarionete, durezaCorpoMarionete, alcanceControleKugutsu, alcanceAtaqueDistanciaKugutsu, deslocamentoMarionete, danoBaseMarionete, validarDispositivosMarionete, pontosSociaisYinYang, ppPorNCValido, opcaoMundo, BONUS_PP_APTIDOES_BANIDAS, valorAcaoSocialYinYang, ACOES_SOCIAIS_YIN_YANG, espacosCoracaoJiongu, recursosEspeciaisAutomaticos, bonusPosturaEsquiva, lerModos, portaoHachimon, peritoBonusPorPericia, temAptidaoId, temTalentoId as temTalentoIdCatalogo, deslocamentoComVelocista, resumoCompartimentos, deslocamentoComExcedente, ehArmaduraPesada, condicaoVigente, deslocamentoComCondicoes, claIdDoAtor, maxAtributo, resumoCargaKg, nivelControleCaloria, bonusForcaControleCaloria, totaisBonusSenninka, planoGastoVisao, consumoTesouroChakra } from "../config.mjs";
 import { planoChakraExpandidoJiongu, bonusChakraControlePerfeito, planoBijuuSolta } from "../automacao.mjs";
 
 import { TAMANHOS_ATOR, TAMANHOS_MARIONETE, SLOTS_DISPOSITIVO, sanearEnum,
@@ -663,6 +663,42 @@ export class ShinobiData extends BaseActorData {
         || (!idHijutsuItem(i) && normNome(i.name) === normNome(nomeLegado))));
     const modos = lerModos(this.parent ?? this);
     const baikaAtivo = modos.baika ?? null;
+    // R36 — Beneficios do modo Jinchuuriki nos derivados (H1
+    // pp.24-25,51-52): fonte unica e o helper do documents
+    // (_beneficiosModoJinchuuriki, R35 — modo forjado nao cunha,
+    // Forma perde Agi+2/acelerado, Kurama mantem). Aqui so os
+    // valores fechados dele (0/2, acelerado sim/nao) entram em
+    // Esquiva/deslocamento/iniciativa derivados; nada e gravado
+    // no atributo (precisao derivada segue sem o +2 p/ nao
+    // duplicar com precisaoAtributo, que ja soma o helper).
+    const beneficiosModoJin = (() => {
+      try { return this.parent?._beneficiosModoJinchuuriki?.() ?? {}; }
+      catch { return {}; } })();
+    const bonusAgiModoJin = beneficiosModoJin.bonusAgilidade === 2
+      ? 2 : 0;
+    const aceleradoModoJin = beneficiosModoJin.acelerado === true;
+    // R38 — Selo Ceu/Terra do Juuinka nos derivados (H1 p.57),
+    // padrao Jinchuuriki acima: fonte unica e o helper do
+    // documents (bonusJuuinka().seloExtra, de planoJuuinkaH1 —
+    // so Ni ativo + selo guardado + talento; forjado nao
+    // cunha). Aqui so os valores fechados do livro entram:
+    // Ceu Voo 2 ate 2m/+3m; Terra +1 precisao Agilidade e
+    // pericias dependentes/+3m. Nada e gravado no atributo
+    // (precisao derivada, nivel intacto p/ pre-requisitos).
+    const seloExtraJuuinka = (() => {
+      try { return this.parent?.bonusJuuinka?.()?.seloExtra ?? null; }
+      catch { return null; } })();
+    const seloCeuJuuinka = seloExtraJuuinka?.vooNivel === 2
+      && seloExtraJuuinka?.alturaVooMetros === 2
+      && seloExtraJuuinka?.deslocamentoExtraMetros === 3
+      ? seloExtraJuuinka : null;
+    const seloTerraJuuinka = seloExtraJuuinka?.precisaoAgilidade === 1
+      && seloExtraJuuinka?.deslocamentoExtraMetros === 3
+      ? seloExtraJuuinka : null;
+    const deslocamentoSeloJuuinka = (seloCeuJuuinka
+      ?? seloTerraJuuinka)?.deslocamentoExtraMetros ?? 0;
+    const precisaoAgiSeloJuuinka =
+      seloTerraJuuinka?.precisaoAgilidade ?? 0;
     const formaBijuuNivel = (() => {
       const j = itensAtor.find((i) => i.type === "hijutsu" && idHijutsuItem(i) === "jinchuuriki");
       return (j?.system?.modoJinchuuriki ?? "") === "forma"
@@ -718,10 +754,20 @@ export class ShinobiData extends BaseActorData {
       && idHijutsuItem(i) === "senninka");
     const nivelSenninka = inteiro(itemSenninka?.system?.nivel, 0, 10);
     const flagSenninka = this.parent?.flags?.["shinobi-no-sho"]?.senninkaBonusAtivos;
-    const ativosSenninka = (Array.isArray(flagSenninka) ? flagSenninka : [])
+    const liberadoSenninka = this.parent?.flags?.["shinobi-no-sho"]?.senninkaLiberado;
+    const continuoSenninka = nivelSenninka >= 5 && liberadoSenninka
+      && typeof liberadoSenninka === "object"
+      && typeof liberadoSenninka.continuoId === "string"
+      ? liberadoSenninka.continuoId : null;
+    const validosSenninka = (Array.isArray(flagSenninka) ? flagSenninka : [])
       .filter((x) => typeof x === "string"
-        && (nivelSenninka >= 5 || !["acelerado", "chakraCena"].includes(x)))
-      .slice(0, Math.min(4, nivelSenninka));
+        && (nivelSenninka >= 5 || !["acelerado", "chakraCena"].includes(x)));
+    // R40: contínuo do Segundo Estágio (H1 p.81) fora do limite de 4 pagos.
+    const ativosSenninka = [
+      ...validosSenninka.filter((x) => x !== continuoSenninka)
+        .slice(0, Math.min(4, nivelSenninka)),
+      ...(continuoSenninka && validosSenninka.includes(continuoSenninka)
+        ? [continuoSenninka] : [])];
     const senninka = itemSenninka ? totaisBonusSenninka(ativosSenninka)
       : totaisBonusSenninka([]);
     // Lote A2 — Trabalho Duro (LB p. 83–84): bonificação do turno
@@ -777,7 +823,7 @@ export class ShinobiData extends BaseActorData {
     if (estudante) pontos.poderes = 0;
 
     // Habilidades de combate: Atributo + Valor Base + Outro (LB p. 35).
-    // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): o bônus em Destreza da
+    // v2.22.0 — Yamata no Jutsu (H2 p. 41–42): o bônus em Destreza da
     // forma entra em CD (as demais habilidades usam outros atributos).
     for (const h of HABILIDADES_COMBATE) {
       let hab = this.habilidades?.[h.id];
@@ -795,6 +841,9 @@ export class ShinobiData extends BaseActorData {
     const esq = this.habilidades?.esq;
     if (esq) esq.valor += bonusPosturaEsquiva(this.postura ?? "nenhuma")
       + senninka.precisaoDefesa
+      // R36: Agi+2 do Modo/Kurama entra na Esquiva derivada
+      // (ESQ = Agilidade + base, LB p.35; H1 pp.25,52).
+      + bonusAgiModoJin
       + (trabalhoSeletor === "precisaoDefesa" ? 1 : 0);
     // Senninka Precisao de Ataque +1: escopo CC/tecnica do poder;
     // CC derivado soma (CD nao).
@@ -815,7 +864,7 @@ export class ShinobiData extends BaseActorData {
     // não acumulam (genérica, LB p. 57).
     // v2.22.0 — Regra de tamanho (LB p. 272): o modificador de
     // Furtividade da tabela entra na perícia Furtividade; perícias de
-    // Destreza levam o bônus da forma Yamata (H2 p. 40–41).
+    // Destreza levam o bônus da forma Yamata (H2 p. 41–42).
     // v2.24.0 — Resiliência (Akimichi, LB p. 151): −3 de precisão em
     // Acrobacia e Furtividade. Mesma detecção do bloco de recursos
     // abaixo (clã Akimichi ou talento "Resiliência") — declarada aqui
@@ -837,7 +886,10 @@ export class ShinobiData extends BaseActorData {
         + (p.id === "furtividade" ? (tamEfetivo.furtividade ?? 0) : 0)
         + ((p.id === "acrobacia" || p.id === "furtividade") ? penalidadeResilienciaPericia : 0);
       per.peritoBonus = bonusPerito[p.id] ?? 0;
-      per.precisao = per.valor + per.peritoBonus;
+      // R38: cauda da Terra +1 precisao nas pericias de
+      // Agilidade (H1 p.57), sem subir o nivel da pericia.
+      per.precisao = per.valor + per.peritoBonus
+        + (p.atributo === "agi" ? precisaoAgiSeloJuuinka : 0);
       per.limite = limite;
     }
 
@@ -849,7 +901,9 @@ export class ShinobiData extends BaseActorData {
       campo = editavel(campo, ["limite", "precisao"]) ?? {};
       if (campo !== this.atributos[a.id]) trocarEntrada("atributos", a.id, campo);
       campo.limite = nc;
-      campo.precisao = atEfetivo(a.id) + outroDe(campo);
+      // R38: cauda da Terra +1 precisao de Agilidade (H1 p.57).
+      campo.precisao = atEfetivo(a.id) + outroDe(campo)
+        + (a.id === "agi" ? precisaoAgiSeloJuuinka : 0);
     }
 
     // Testes sociais da planilha (LB p. 53–55):
@@ -930,7 +984,7 @@ export class ShinobiData extends BaseActorData {
       idAptidaoItem(i) === "controlePerfeito");
     if (controlePerfeitoItem) chakraMax += bonusChakraControlePerfeito({
       nivel: controlePerfeitoItem.system?.nivel, inteligencia: at("int") });
-    if (chakraExpandido) chakraMax = Math.floor(chakraMax * 1.5);
+    if (chakraExpandido) chakraMax = Math.ceil(chakraMax * 1.5); // +50% p/ cima (LB p.27)
     if (rinnegan) chakraMax = Math.floor(chakraMax * 0.9);
     this.recursos.chakra.max = chakraMax;
     // Infinito (H1 p. 23) no teto numérico do schema; o valor
@@ -965,7 +1019,12 @@ export class ShinobiData extends BaseActorData {
     const arte = this.pericias?.arte?.valor ?? 0;
     if (pk) pk.max = (ligado(pk.ativo) || recAuto.pk) ? 3 * (ligado(opcaoMundo("pontosKamiArte", cfg.pontosKamiArte)) ? arte : esp) : 0;
     const sen = this.recursosEspeciais?.senjutsu;
-    if (sen) sen.max = (ligado(sen.ativo) || recAuto.senjutsu) ? chakraSenjutsuMax(vig, esp) : 0;
+    // Decisão 20: teto pela fonte da mesa (LB 1/nível do
+    // poder; GAS ½ maior Vig/Esp) — fonte única config.
+    if (sen) sen.max = (ligado(sen.ativo) || recAuto.senjutsu)
+      ? chakraSenjutsuMaxFonte(fonteSenjutsuMesa(),
+        { nivel: nivelSenjutsuDeItens(itensAtor), vigor: vig, espirito: esp })
+      : 0;
     const kuj = this.recursosEspeciais?.kujaku;
     if (kuj) kuj.max = (ligado(kuj.ativo) || recAuto.kujaku) ? 10 : 0;
     const jio = this.recursosEspeciais?.jiongu;
@@ -1042,7 +1101,7 @@ export class ShinobiData extends BaseActorData {
     if (temTalentoId("resistenciaInsaciavel")) fontesDureza.push({ nome: "Resistência Insaciável", valor: vig >= 14 ? 3 : vig >= 10 ? 2 : 1 });
     const resiliencia = claId === "akimichi" || temTalentoId("resiliencia");
     if (resiliencia) fontesDureza.push({ nome: "Resiliência", valor: Math.floor(vig / 4) });
-    // v2.22.0 — Yamata no Jutsu (H2 p. 40–41): +1 de Dureza de Corpo
+    // v2.22.0 — Yamata no Jutsu (H2 p. 41–42): +1 de Dureza de Corpo
     // (Nv 2: +2) — mais uma fonte para o "maior vence" (LB p. 274–275).
     if (senninka.durezaCorpo) fontesDureza.push({ nome: "Senninka", valor: senninka.durezaCorpo });
     if (yamataNivel > 0) fontesDureza.push({ nome: "Yamata no Jutsu", valor: yamataNivel >= 2 ? 2 : 1 });
@@ -1086,12 +1145,27 @@ export class ShinobiData extends BaseActorData {
     const bonusAgiVapor = Math.max(0, inteiro(
       this.parent?.flags?.["shinobi-no-sho"]?.aceleracaoVaporAtivo?.bonusAgi, 0, 9));
     const agiBase = ((modoChouAtivo && !baikaAtivo) ? 2 * nivelBaikaNinpou : at("agi"))
-      + bonusAgiVapor;
+      + bonusAgiVapor
+      // R36: Agi+2 do Modo/Kurama no deslocamento (H1 pp.25,52).
+      + bonusAgiModoJin;
     const condicaoAcelerado = statusesCondicao.has("sns-acelerado")
-      || statusesCondicao.has("sns-superAcelerado") || senninka.acelerado;
+      || statusesCondicao.has("sns-superAcelerado") || senninka.acelerado
+      // R36: acelerado do Manto/Modo/Kurama (H1 pp.24-25,52) vale
+      // como a condicao no deslocamento (dobra a Agi, LB p.205);
+      // Corpulencia segue negando o beneficio abaixo.
+      || aceleradoModoJin;
+    // R13 — Corpulência (LB pp.150-151): "caso use alguma aptidão
+    // ou poder que lhe conceda a condição Acelerado, você não
+    // recebe os benefícios da condição" — sem dobrar Agi no
+    // deslocamento, sem bônus de iniciativa e sem o +10 do
+    // Velocista acelerado. Bônus de Agi do portão não é benefício
+    // da condição: fica, sem dobrar. Condição segue marcada.
+    const aceleradoBeneficio = !corpulencia
+      && (!!portaoAberto || condicaoAcelerado);
     // LB p. 205: condição sozinha também dobra a Agi do deslocamento.
-    const agiDeslocamento = (portaoAberto || condicaoAcelerado)
-      ? (agiBase + (portaoAberto?.agi ?? 0)) * 2 : agiBase;
+    const agiDeslocamento = aceleradoBeneficio
+      ? (agiBase + (portaoAberto?.agi ?? 0)) * 2
+      : agiBase + (portaoAberto?.agi ?? 0);
     const bonusIniciativaHachimon = portaoAberto ? (portaoAberto.condicao === "superAcelerado" ? 4 : 2) : 0;
     // v2.63.2 — Acelerado/Super Acelerado da CONDIÇÃO (toggle do HUD,
     // Token HUD) também entra na iniciativa (+2/+4, LB p. 205);
@@ -1099,9 +1173,23 @@ export class ShinobiData extends BaseActorData {
     // nada no número. max() com o Hachimon: ele já marca a condição,
     // somar dobraria. Surdo −3 idem (condição promete, número cumpre).
     const bonusIniciativaCondicao = statusesCondicao.has("sns-superAcelerado") ? 4
-      : (statusesCondicao.has("sns-acelerado") || modos.armaduraDeRaios) ? 2 : 0;
-    const bonusIniciativaAcelerado = Math.max(bonusIniciativaHachimon, bonusIniciativaCondicao);
+      : (statusesCondicao.has("sns-acelerado") || modos.armaduraDeRaios
+        // R36: acelerado de modo Bijuu +2 na iniciativa (LB p.205).
+        || aceleradoModoJin) ? 2 : 0;
+    const bonusIniciativaAcelerado = corpulencia ? 0
+      : Math.max(bonusIniciativaHachimon, bonusIniciativaCondicao);
     const penalidadeIniciativaSurdo = statusesCondicao.has("sns-surdo") ? -3 : 0;
+    // R16 Shikakyu no Jutsu (LB p.165): +2 iniciativa com a
+    // técnica contínua ativa — mesmo AE próprio da forma
+    // desarmada (documents R15); AE alheio/forjado não soma.
+    const bonusIniciativaShikakyu = [...iteravelDe(this.parent?.effects)]
+      .some((e) => {
+        const ep = e?.flags?.["shinobi-no-sho"]?.efeitoPoder;
+        return e?.disabled !== true
+          && ep?.efeitoId === "shikakyuNoJutsu"
+          && (!ep?.origem?.actorId
+            || ep.origem.actorId === this.parent?.id);
+      }) ? 2 : 0;
     const prontidaoIniciativa = this.pericias?.prontidao?.valor ?? 0;
     // v2.22.0 — Deslocamento com o modificador de tamanho (LB p. 272;
     // o modificador não pode reduzir a movimentação a menos de 1 m) e
@@ -1121,13 +1209,17 @@ export class ShinobiData extends BaseActorData {
     // primeira na lista não escondia a pesada segunda.
     const armaduraPesada = armadurasVestidas.some((i) => ehArmaduraPesada(i));
     const deslocamentoBase = deslocamentoComVelocista({
-      agi: temAptidaoId(itensAtor, "velocista") && condicaoAcelerado && !portaoAberto
+      agi: temAptidaoId(itensAtor, "velocista") && condicaoAcelerado
+        && !portaoAberto && !corpulencia
         ? agiBase : agiDeslocamento,
       velocista: temAptidaoId(itensAtor, "velocista"),
-      acelerado: !!portaoAberto || statusesCondicao.has("sns-acelerado") || statusesCondicao.has("sns-superAcelerado"),
+      acelerado: aceleradoBeneficio,
       armaduraPesada
     });
-    const deslocamentoSemCondicao = Math.max(1, deslocamentoBase + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0) + (modos.armaduraDeRaios ? nivelRaios * 5 : 0));
+    const deslocamentoSemCondicao = Math.max(1, deslocamentoBase + (tamEfetivo.deslocamento ?? 0) + (resiliencia && !modoChouAtivo ? -5 : 0) + (modos.armaduraDeRaios ? nivelRaios * 5 : 0)
+      // R38: asas/cauda do Juuinka Ni +3m (H1 p.57), antes das
+      // condicoes (Lento/Impedido por ultimo, como os demais).
+      + deslocamentoSeloJuuinka);
     // v3.77.317 — Compartimento excedente (LB p. 127): -3 m por
     // excedente no deslocamento derivado (piso 10 m por esta
     // regra), antes das condições; a precisão entra nos acessores
@@ -1155,10 +1247,30 @@ export class ShinobiData extends BaseActorData {
         .map((e) => e?.disabled === true ? 0
           : Number(e?.flags?.["shinobi-no-sho"]?.buffLB?.bonusDeslocamento) || 0);
       return Math.max(0, ...vals) + Math.min(0, ...vals); })();
-    const deslocamentoCondicao = deslocamentoComCondicoes(deslocamentoComCarga
+    // R7 — Imergir Nv4 metade do deslocamento (LB p.104): o fator
+    // do buffLB ativo entra no DERIVADO (ficha/HUD/clique leem o
+    // mesmo número; documents não halva de novo). Só o fator
+    // fechado 0.5 de AE ativo vale (flag forjada não cunha).
+    const fatorBuff = [...iteravelDe(this.parent?.effects)].some((e) =>
+      e?.disabled !== true
+      && e?.flags?.["shinobi-no-sho"]?.buffLB?.ativa === true
+      && e?.flags?.["shinobi-no-sho"]?.buffLB?.deslocamentoFator === 0.5)
+      ? 0.5 : 1;
+    // R30 — exausto de chakra 0 esta lento (LB pp.260,277-278):
+    // o status derivado entra so nesta conta (condicoesDeslocamento
+    // segue so AE vigente, p/ marionete/sem-chakra nao herdar).
+    const statusesDeslocamento = exaustoChakraZero
+      && !statusesCondicao.has("sns-exausto")
+      ? [...statusesCondicao, "sns-exausto"] : [...statusesCondicao];
+    const baseDeslocamentoCondicao = (deslocamentoComCarga
       + bonusVacuo
-      + (trabalhoSeletor === "deslocamento" ? 5 : 0), [...statusesCondicao],
-      { fatorVento });
+      + (trabalhoSeletor === "deslocamento" ? 5 : 0)) * fatorBuff;
+    const deslocamentoCondicao = deslocamentoComCondicoes(
+      baseDeslocamentoCondicao, statusesDeslocamento, { fatorVento });
+    if (fatorBuff === 0.5)
+      deslocamentoCondicao.nota = [deslocamentoCondicao.nota,
+        "Imergir Nv4: metade do deslocamento no meio (LB p. 104)"]
+        .filter(Boolean).join("; ");
     const deslocamento = deslocamentoCondicao.valor;
     this.derivados = {
       bijuuSolta,
@@ -1173,7 +1285,10 @@ export class ShinobiData extends BaseActorData {
         max: this.recursosEspeciais?.visao?.max ?? 0,
         eterno: recAuto.visaoEterno === true,
         ofuscado: planoGastoVisao({ atual: inteiro(this.recursosEspeciais?.visao?.value, 0, 10),
-          custo: 0, eterno: recAuto.visaoEterno === true }).ofuscado },
+          custo: 0, eterno: recAuto.visaoEterno === true,
+          // R19: piso pós-descanso (LB p.184) também no display.
+          pisoOfuscado: this.parent?.flags?.["shinobi-no-sho"]
+            ?.ofuscadoPermanenteVisao }).ofuscado },
       deslocamento,
       compartimentos,
       carga,
@@ -1182,15 +1297,43 @@ export class ShinobiData extends BaseActorData {
       deslocamentoNota: deslocamentoCondicao.nota,
       // v2.59.0 — Diligente (+3) entra no bônus derivado: tracker,
       // HUD e ficha leem o mesmo número (identidade por aptidaoId).
-      iniciativaBonus: at("agi") + prontidaoIniciativa + bonusIniciativaAcelerado
-        + penalidadeIniciativaSurdo
+      // R36: componente Agilidade inclui o Agi+2 do Modo/Kurama
+      // (iniciativa = Agilidade + Prontidao, LB p.253).
+      iniciativaBonus: at("agi") + bonusAgiModoJin
+        + prontidaoIniciativa + bonusIniciativaAcelerado
+        + penalidadeIniciativaSurdo + bonusIniciativaShikakyu
         + (temAptidaoId(itensAtor, "diligente") ? 3 : 0),
       // v2.63.2 — composição p/ subclasses corrigirem o delta quando
       // zeram/recalculam perícias (iniciativa fantasma +3).
       iniciativaProntidaoUsada: prontidaoIniciativa,
-      iniciativaComposicao: { agilidade: at("agi"), prontidao: prontidaoIniciativa,
+      iniciativaComposicao: { agilidade: at("agi") + bonusAgiModoJin,
+        prontidao: prontidaoIniciativa,
         acelerado: bonusIniciativaAcelerado, surdo: penalidadeIniciativaSurdo,
+        shikakyu: bonusIniciativaShikakyu,
+        bonusAgilidadeModoJinchuuriki: bonusAgiModoJin,
         diligente: temAptidaoId(itensAtor, "diligente") ? 3 : 0 },
+      // R36: resumo do modo p/ ficha/HUD sem recalcular a regra.
+      modoJinchuuriki: { modo: beneficiosModoJin.modo ?? "",
+        bonusAgilidade: bonusAgiModoJin,
+        acelerado: aceleradoModoJin },
+      // R38: resumo do selo p/ ficha/HUD sem recalcular a regra
+      // (asas/cauda como arma natural seguem no card do Ni).
+      juuinkaSelo: seloCeuJuuinka ? { selo: "ceu",
+          vooNivel: seloCeuJuuinka.vooNivel,
+          alturaVooMetros: seloCeuJuuinka.alturaVooMetros,
+          deslocamentoExtraMetros:
+            seloCeuJuuinka.deslocamentoExtraMetros,
+          saltoExtraMetros: seloCeuJuuinka.saltoExtraMetros ?? 0,
+          consideradoAlado: false }
+        : seloTerraJuuinka ? { selo: "terra",
+          precisaoAgilidade: seloTerraJuuinka.precisaoAgilidade,
+          deslocamentoExtraMetros:
+            seloTerraJuuinka.deslocamentoExtraMetros }
+        : null,
+      // Asas do Ceu: Voo 2 ate 2m (H1 p.57); invocacao
+      // sobrescreve com o Voo da especie no prepare dela.
+      voo: seloCeuJuuinka ? { nivel: seloCeuJuuinka.vooNivel,
+        altura: seloCeuJuuinka.alturaVooMetros } : null,
       limitePoderPericia: limite,
       maxAtributo: nc,
       atributoMinimo: pontos.atributoMinimo,
@@ -1207,6 +1350,8 @@ export class ShinobiData extends BaseActorData {
       // — ficha/HUD leem derivados.acoesSociais e mostravam 0.
       acoesSociais,
       condicoesDeslocamento: [...statusesCondicao],
+      baseDeslocamentoCondicao,
+      lentoExaustoChakraZero: exaustoChakraZero,
       alcanceCC,
       // v2.22.0 — Regra de tamanho (LB p. 271–272): tamanho base da
       // ficha, tamanho efetivo (com transformações) e os ajustes da
@@ -1271,7 +1416,18 @@ export class NpcData extends ShinobiData {
     schema.pdm = new fields.SchemaField({
       modo: new fields.StringField({ required: true, initial: "completo",
         choices: ["completo", "simplificado", "capanga"] }),
-      estilo: new fields.StringField({ required: true, blank: true, initial: "" })
+      estilo: new fields.StringField({ required: true, blank: true, initial: "" }),
+      // Frente 3 R35 — capanga Parceiro (LB p.281) sai das flags
+      // p/ o schema. Tri-estado: null = nao declarado (a leitura
+      // das 3 fontes da consolidacao R31 segue valendo — flag da
+      // ficha/macro declara); false explicito manda. initial
+      // false/0 mascararia a declaracao legada em flags.
+      parceiro: new fields.BooleanField({ required: true,
+        nullable: true, initial: null }),
+      vitalidadeDeclarada: new fields.NumberField({ required: true,
+        nullable: true, initial: null, integer: true, min: 2, max: 999 }),
+      falhaExplicita: new fields.BooleanField({ required: true,
+        nullable: true, initial: null })
     });
     return schema;
   }
@@ -1345,6 +1501,18 @@ export class InvocacaoData extends ShinobiData {
     if (especie?.semChakra) this.recursos.chakra.max = 0;
     this.derivados.exaustoChakraZero = this.recursos.chakra.max > 0
       && inteiroCru(this.recursos.chakra.value, -99, TETOS_NUMERICOS.recurso) <= 0;
+    // R30 — sem chakra proprio nao fica exausto/lento derivado:
+    // o super ja halvou o deslocamento; recomputa so com AE.
+    if (especie?.semChakra && this.derivados.lentoExaustoChakraZero) {
+      const semDerivado = deslocamentoComCondicoes(
+        this.derivados.baseDeslocamentoCondicao ?? 0,
+        this.derivados.condicoesDeslocamento ?? [],
+        { fatorVento: this.parent?.flags?.["shinobi-no-sho"]
+          ?.dominioVentoSustentado?.deslocamentoFator === 0.5 ? 0.5 : 1 });
+      this.derivados.deslocamento = semDerivado.valor;
+      this.derivados.deslocamentoNota = semDerivado.nota;
+      this.derivados.lentoExaustoChakraZero = false;
+    }
     // Pontos de poder: 1 a cada 2 NC completos (LB p. 226). Perícias e
     // sociais não usam pontos na invocação (LB p. 226; planilha).
     // ATENÇÃO: pontosPorNC() devolve a linha COMPARTILHADA da tabela

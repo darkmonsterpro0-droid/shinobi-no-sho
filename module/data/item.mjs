@@ -17,6 +17,7 @@
 
 import { RANKS, HABILIDADES_TESTE, DANOS_BASE_TIPO, NATUREZAS_ID, ORIGENS_TIPO,
   HIJUTSU_TIPOS, RECURSOS_ESPECIAIS_ID, MODOS_JINCHUURIKI, BIJUUS,
+  ELEMENTOS_HIBON, VERTENTES_JITON,
   CLASSES_EQUIPAMENTO, ORIGENS_AQUISICAO, TAMANHOS_ARMA, sanearEnum, sanearNumero, numeroDecimalLegado, sanearNumerosLegado,
   sanearSnsId, sanearTextosLegado, sanearTiposLegado, snsIdValido, ehObjetoPlano, naturezaLegadaRecuperavel,
   naturezaDeTextoLegado,
@@ -604,6 +605,10 @@ export class HijutsuData extends BaseItemData {
     schema.modoJinchuuriki = new fields.StringField({ required: true, blank: true, initial: "", choices: MODOS_JINCHUURIKI });
     /** Bijuu do Jinchuuriki: "" | "ichibi" | "nibi" | "sanbi" | "yonbi" | "gobi" | "rokubi" | "nanabi" | "hachibi" | "kyuubi" (H1 p. 29–52). */
     schema.bijuu = new fields.StringField({ required: true, blank: true, initial: "", choices: BIJUUS });
+    /** Elemento dos exclusivos do Hibon Ninpou (LB p.212): "" | um dos cinco básicos. */
+    schema.elementoHibon = new fields.StringField({ required: true, blank: true, initial: "", choices: ELEMENTOS_HIBON });
+    /** Vertente do Jiton II (H1 p.53): "" | "sakin" | "satetsu". */
+    schema.vertenteJiton = new fields.StringField({ required: true, blank: true, initial: "", choices: VERTENTES_JITON });
     /** Ação para usar (ex.: "Padrão", "Parcial", "Livre"). */
     schema.acao = new fields.StringField({ required: true, blank: true, initial: "" }); // Onda 84: container não tem ação própria; técnica manual informa a sua
     /** v2.55.0 — Container de clã arrastável: claId manda (hijutsuId
@@ -651,6 +656,8 @@ export class HijutsuData extends BaseItemData {
       sanearEnum(dados, "recursoEspecial", RECURSOS_ESPECIAIS_ID, "");
       sanearEnum(dados, "modoJinchuuriki", MODOS_JINCHUURIKI, "");
       sanearEnum(dados, "bijuu", BIJUUS, "");
+      sanearEnum(dados, "elementoHibon", ELEMENTOS_HIBON, "");
+      sanearEnum(dados, "vertenteJiton", VERTENTES_JITON, "");
     }
     return dados;
   }

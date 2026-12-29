@@ -25,6 +25,10 @@ export const HIJUTSU_TIPOS = ["poderRestrito", "aptidoesRestritas", "poderEAptid
 export const RECURSOS_ESPECIAIS_ID = ["", "ps", "pk", "senjutsu", "kujaku", "jiongu"];
 export const MODOS_JINCHUURIKI = ["", "presenca", "manto", "modo", "forma", "kurama"];
 export const BIJUUS = ["", "ichibi", "nibi", "sanbi", "yonbi", "gobi", "rokubi", "nanabi", "hachibi", "kyuubi"];
+/** Elemento dos exclusivos do Hibon Ninpou (LB p.212); "" = não escolhido. */
+export const ELEMENTOS_HIBON = ["", "doton", "fuuton", "katon", "raiton", "suiton"];
+/** Vertente do Jiton II escolhida ao comprar (H1 p.53); "" = nao escolhida. */
+export const VERTENTES_JITON = ["", "sakin", "satetsu"];
 /** Pack/ficha usam "Marcial" (singular); "Marciais" é só rótulo de grupo. */
 export const CLASSES_EQUIPAMENTO = ["", "Simples", "Marcial"];
 export const ORIGENS_AQUISICAO = ["", "comprado", "vila", "mestre"];
