@@ -174,12 +174,39 @@ export const MODOS_DETECCAO_SNS = Object.freeze(
         .map((x) => x.snsId))
     })));
 
+/**
+ * Frente 3 R2 — pulso (wave) do contorno no canvas respeita a leitura
+ * de movimento do jogador, como o CSS: "reduzido" sempre para;
+ * "completo" explícito mantém; "sistema" (e escolha inválida) segue
+ * o SO (prefers-reduced-motion). Sem wave, nunca pulsa — o contorno
+ * estático continua mostrando presença/posição (nada de regra muda).
+ */
+export function pulsoSensorAtivo(wave, escolhaMovimento, soReduzido) {
+  if (wave !== true) return false;
+  if (escolhaMovimento === "reduzido") return false;
+  if (escolhaMovimento === "completo") return true;
+  return soReduzido !== true;
+}
+
 // Onda 172: opts/posse/modos/estado só objeto (array forjado com
 // propriedade cunhava difOlfato/solo; idem ctx/alvo nas ondas 95/125).
 // Onda 217: só propriedade própria (spread) — herança de protótipo
 // cunhava posse/modos; estado já era own-only (hasOwn/entries).
 const objeto = (v) => v && typeof v === "object" && !Array.isArray(v)
   ? { ...v } : {};
+
+/**
+ * R14 — Custo do Alcance Progressivo do Byakugan (LB p.159):
+ * Rastrear 9+, imóvel concentrado 2 min/20 rodadas, 50 m por
+ * Rastrear, "custa chakra igual a metade do nível de Rastrear"
+ * (arredondamento geral p.27: para cima). null = sem acesso.
+ * Kagura Ryoushitsu (LB p.223) e Apagar Presença (H2) não
+ * declaram custo do progressivo — não consta, não cobra.
+ */
+export function custoProgressivoByakugan(rastrear) {
+  const r = num(rastrear);
+  return r >= 9 ? Math.ceil(r / 2) : null;
+}
 
 /** Dif do teste de Rastrear do Sensor Limitado (olfato), LB p. 83. */
 export function difOlfato(opts = {}) {
@@ -231,16 +258,29 @@ export function alcancesKagura(rastrear, ryoushitsu = false) {
 const CHAVES_ESTADO_SENTIDO = ["ligado", "alcanceModo",
   "sensorExpira", "sensorMaximizadoExpira"];
 export function estadoSentidosDoGravado(bruto) {
-  const out = {};
-  const andar = (valor, caminho) => {
-    if (!valor || typeof valor !== "object" || Array.isArray(valor)) return;
+  const out = {}, prioridade = {}, vistos = new Set();
+  const andar = (valor, caminho, profundidade = 0) => {
+    // R5: ciclo/profundidade forjada estourava a pilha (e o
+    // alternarSentido lia o estado depois de debitar).
+    if (!valor || typeof valor !== "object" || Array.isArray(valor)
+      || profundidade > 16 || vistos.has(valor)) return;
+    vistos.add(valor);
     if (caminho && CHAVES_ESTADO_SENTIDO.some((k) => Object.hasOwn(valor, k))) {
-      out[caminho.replaceAll("~", ".")] = valor;
+      const snsId = caminho.replaceAll("~", ".");
+      // R5: forma codificada (~) é a vigente e vence a crua/
+      // aninhada legada duplicada, em qualquer ordem de leitura.
+      const p = caminho.includes("~") ? 2 : 1;
+      if ((prioridade[snsId] ?? 0) <= p) {
+        prioridade[snsId] = p;
+        out[snsId] = valor;
+      }
       return;
     }
-    for (const [k, v] of Object.entries(valor)) {
+    let entradas;
+    try { entradas = Object.entries(valor); } catch { return; }
+    for (const [k, v] of entradas) {
       if (["__proto__", "constructor", "prototype"].includes(k)) continue;
-      andar(v, caminho ? `${caminho}.${k}` : k);
+      andar(v, caminho ? `${caminho}.${k}` : k, profundidade + 1);
     }
   };
   andar(bruto, "");
@@ -320,8 +360,13 @@ function sentidosDoAtorInterno(ctxBruto) {
       case "sns.efeito-restrito.cla-inuzuka.hakkenNoJutsu": return posse.hakken === true;
       case "sns.efeito-restrito.cla-uzumaki.kaguraShingan": return posse.kagura === true;
       case "sns.efeito-restrito.cla-hyuuga.byakugan": return posse.byakugan === true;
-      case "sns.aptidao.senjutsuNivel1": return num(posse.senjutsuNivel) === 1; // onda75: só o maior chip (Nv2 subsume Nv1)
-      case "sns.aptidao.senjutsuNivel2": return num(posse.senjutsuNivel) >= 2;
+      // Decisão 20: LB tem Sensor grátis sem faixa Nv1/Nv2 —
+      // um chip só, sem Aprimorado/Maximizado do Guia.
+      case "sns.aptidao.senjutsuNivel1": return posse.senjutsuFonte === "lb"
+        ? num(posse.senjutsuNivel) >= 1
+        : num(posse.senjutsuNivel) === 1; // onda75: só o maior chip (Nv2 subsume Nv1)
+      case "sns.aptidao.senjutsuNivel2": return posse.senjutsuFonte !== "lb"
+        && num(posse.senjutsuNivel) >= 2;
       case "sns.modo.jinchuuriki.kurama": return posse.kurama === true;
       case "sns.efeito-restrito.cla-yamanaka.shindenshin": return num(posse.mentesNivel) >= 3;
       case "sns.efeito-restrito.cla-senju.transmissor": return posse.transmissor === true;
@@ -369,7 +414,7 @@ function sentidosDoAtorInterno(ctxBruto) {
     // P1-2 (GAS p.19): maximizado é do Senjutsu Nv3 — modo
     // gravado no Nv2 (chip antigo/forjado) não vale.
     if (modo === "maximizado" && s.snsId === "sns.aptidao.senjutsuNivel2"
-      && num(posse.senjutsuNivel) >= 3)
+      && posse.senjutsuFonte !== "lb" && num(posse.senjutsuNivel) >= 3)
       return 50 * espirito;
     switch (s.snsId) {
       case "sns.aptidao.sensor":
@@ -387,7 +432,10 @@ function sentidosDoAtorInterno(ctxBruto) {
           * (posse.ryoushitsu === true ? 2 : 1);
         return ativo ? padrao : padrao / 2;
       }
-      case "sns.aptidao.senjutsuNivel1": return 5 + espirito;
+      // LB p.240: aptidão Sensor grátis, distingue assinaturas;
+      // fórmula própria não consta — alcance da aptidão Sensor.
+      case "sns.aptidao.senjutsuNivel1": return posse.senjutsuFonte === "lb"
+        ? alcanceSensor : 5 + espirito;
       case "sns.aptidao.senjutsuNivel2": return 10 + 2 * espirito;
       case "sns.efeito-restrito.hijutsu-jingokuon.osekkai": return 10;
       default: return null; // não consta — nunca inventar
@@ -451,7 +499,12 @@ function sentidosDoAtorInterno(ctxBruto) {
     }
 
     return {
-      ...s, tem, ligado,
+      ...s,
+      ...(s.snsId === "sns.aptidao.senjutsuNivel1"
+        && posse.senjutsuFonte === "lb"
+        ? { nome: "Sensor de Chakra (Senjutsu)", fonte: "LB p. 240" }
+        : {}),
+      tem, ligado,
       // v3.77.267 (Ricardo): custo é só ao ativar (Hakken 2);
       // ligado, o próximo clique desativa grátis — botão sem custo.
       custoChakra: ligado
@@ -485,7 +538,8 @@ function sentidosDoAtorInterno(ctxBruto) {
         ...(s.snsId.endsWith("byakugan") && rastrear >= 5
           ? [{ id: "estendido", rotulo: "Estendido" }] : []),
         ...(s.snsId.endsWith("byakugan") && rastrear >= 9
-          ? [{ id: "progressivo", rotulo: "Progressivo" }] : []),
+          ? [{ id: "progressivo", rotulo: "Progressivo",
+              custoChakra: custoProgressivoByakugan(rastrear) }] : []),
         ...(s.snsId.endsWith("kaguraShingan") && rastrear >= 4
           ? [{ id: "estendido", rotulo: "Estendido" }] : []),
         ...(s.snsId.endsWith("kaguraShingan") && posse.ryoushitsu === true
@@ -493,7 +547,7 @@ function sentidosDoAtorInterno(ctxBruto) {
         ...(s.snsId === "sns.aptidao.sensor" && posse.apagarPresenca === true
           && rastrear >= 14 ? [{ id: "progressivo", rotulo: "Progressivo" }] : []),
         ...(s.snsId === "sns.aptidao.senjutsuNivel2"
-          && num(posse.senjutsuNivel) >= 3
+          && posse.senjutsuFonte !== "lb" && num(posse.senjutsuNivel) >= 3
           ? [{ id: "maximizado", rotulo: "Maximizado", custoSenjutsu: 2 }] : [])
       ],
       desligadoPor,
@@ -549,6 +603,10 @@ function podeDetectarSentidoInterno(snsId, alvo = {}) {
       // Onda 187: caixa/espaço não furam "marionete não tem mente".
       if (typeof alvo.tipoAtor === "string"
         && alvo.tipoAtor.trim().toLowerCase() === "marionete") return false;
+      // R5: "false" string marcava consciência (idem onda 125).
+      if (typeof alvo.consciencia === "string"
+        && ["", "false", "0", "nao", "não", "no", "null"]
+          .includes(alvo.consciencia.trim().toLowerCase())) return false;
       return alvo.consciencia !== false;
     case "semente": return alvo.sementeTransmissora === true
       || (typeof alvo.sementeTransmissora === "string"
@@ -637,7 +695,9 @@ export function barraChakraSensor(sentidos, alvo, distanciaM, opts = {}) {
       // Apagar Presença é passivo sobre o Sensor: vale o Sensor
       // ligado e o alcance dele; os demais, o próprio sentido.
       const base = catalogo.canvas ? s : sensor;
-      if (!base?.ligado || base.desligadoPor) continue;
+      // R5: base (Sensor do Apagar Presença) também exige posse —
+      // lista forjada com tem:false media quantidade sem o sentido.
+      if (!base?.ligado || base.tem !== true || base.desligadoPor) continue;
       const alcance = decimal(base.alcance);
       if (!Number.isFinite(alcance) || distancia > alcance) continue;
       if (!podeDetectarSentido(base.snsId, alvo)) continue;

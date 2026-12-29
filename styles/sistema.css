@@ -1873,6 +1873,38 @@
   html:not([data-sns-movimento="completo"]) .shinobi-no-sho.combat-hud .hud-acao-arrastavel { transition: none; }
 }
 
+/* Decisão 10 — botão discreto "Pôr na hotbar" ao lado de quem já
+ * arrasta: wrapper em fluxo preserva a grade, some com a ação
+ * oculta, alvo 32px, foco visível, hover sem borda branca. */
+.shinobi-no-sho.combat-hud .hud-hotbar-wrap {
+  display: flex; gap: 4px; min-width: 0; align-items: stretch;
+}
+.shinobi-no-sho.combat-hud .hud-hotbar-wrap:has(> button[data-action][hidden]) { display: none; }
+.shinobi-no-sho.combat-hud .hud-hotbar-wrap > button[data-action] { flex: 1 1 auto; min-width: 0; }
+.shinobi-no-sho.combat-hud .window-content .hud-hotbar-botao {
+  flex: 0 0 32px; width: 32px; min-width: 32px; min-height: 32px;
+  padding: 0; font-size: calc(1rem * var(--sns-escala-fonte, 1));
+  line-height: 1; align-self: center;
+}
+.shinobi-no-sho.combat-hud .window-content .hud-hotbar-botao:hover:not(:disabled) {
+  background: var(--hud-aviso-bg);
+}
+.shinobi-no-sho.combat-hud .window-content .hud-hotbar-botao:focus-visible {
+  outline: 3px solid var(--hud-foco, currentColor); outline-offset: 1px;
+}
+@media (forced-colors: active) {
+  .shinobi-no-sho.combat-hud .window-content .hud-hotbar-botao {
+    forced-color-adjust: none; border: 1px solid ButtonText;
+    background: ButtonFace; color: ButtonText;
+  }
+  .shinobi-no-sho.combat-hud .window-content .hud-hotbar-botao:focus-visible {
+    outline: 3px solid Highlight;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.combat-hud .hud-hotbar-botao { transition: none; }
+}
+
 /* v2.58.0 — busca + favoritos no topo do HUD. [hidden] vence o
  * display:flex das linhas/seções (filtro da busca e colapso). */
 .shinobi-no-sho.combat-hud [hidden] { display: none !important; }
@@ -8862,10 +8894,12 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 .shinobi-no-sho.combat-hud .hud-se-soltar h4{grid-column:1/-1;margin:0}
 .shinobi-no-sho.combat-hud .hud-se-soltar button{text-align:center}
 
-/* v3.77.270 — densidade da Principal decidida por Ricardo: 24px
- * (ele avisa se quiser aumentar). Linhas, botões e campos no mesmo
- * passo; alvo mínimo WCAG de 24px sem voltar aos 32px. */
-.shinobi-no-sho.sheet .principal{--principal-densidade:24px}
+/* Densidade da Principal: 26px nominais (decisão 1 de Ricardo,
+ * 2026-12-28, prévia aprovada). Com o zoom 0.937 da ficha, 26px
+ * nominais = 24,4px reais, alvo mínimo WCAG de 24px; antes 22px
+ * nominais = 20,6px reais. Altura extra recuperada no chrome do
+ * encaixe "Principal sem rolar" (saldo 0). */
+.shinobi-no-sho.sheet .principal{--principal-densidade:26px}
 .shinobi-no-sho.sheet .principal .habilidade,
 .shinobi-no-sho.sheet .principal .pericia,
 .shinobi-no-sho.sheet .principal .social{height:var(--principal-densidade);min-height:var(--principal-densidade)}
@@ -8962,13 +8996,13 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social{height:var(--principal-densidade,24px);min-height:var(--principal-densidade,24px);padding:0 4px;box-sizing:border-box}
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .botao-rolar,
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social button,
-.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social>span:first-child{min-height:22px;padding:0 6px}
-.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas input[type="number"]{height:22px;min-height:22px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social>span:first-child{min-height:26px;padding:0 6px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas input[type="number"]{height:26px;min-height:26px}
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .pericia-total,
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .pericia-total strong,
-.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .mini{height:22px;min-height:22px}
-.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela thead th{height:24px}
-.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela tbody tr{height:24px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .mini{height:26px;min-height:26px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela thead th{height:26px}
+.shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela tbody tr{height:26px}
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela th,
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .atributos-tabela td{padding:0 3px}
 .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social{grid-template-columns:minmax(0,1fr) 36px minmax(0,152px)}
@@ -9074,27 +9108,27 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
 .shinobi-no-sho.sheet.actor .window-content{container-type:size}
 @container (min-width:1100px) and (min-height:700px){
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active){overflow:hidden}
-  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-header-wrap{margin:4px 6px 0;padding:5px 10px;box-shadow:4px 4px 0 #a31f14}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-header-wrap{margin:4px 6px 0;padding:3px 10px;box-shadow:4px 4px 0 #a31f14}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-titulo{padding:2px 8px;line-height:1.15}
-  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-header{padding:4px 6px;gap:6px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-header{padding:3px 6px;gap:6px}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .imagens-ator{width:88px;flex-basis:88px}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .imagem-ator{width:72px;height:72px;min-width:72px;min-height:72px}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .interruptor-imagem{width:88px;min-height:24px;height:24px}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .header-fields{gap:3px}
-  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .charname input{height:34px;line-height:1}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .charname input{height:32px;line-height:1}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .header-subtitulo{line-height:1.15}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .identidade{gap:4px 6px}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .identidade input,
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .identidade select,
-  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .campo-valor{min-height:28px;height:28px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .campo-valor{min-height:26px;height:26px}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .recursos{gap:4px 6px}
-  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .recurso{min-height:30px;padding-block:2px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .recurso{min-height:28px;padding-block:2px}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .recursos .combate-resumo{margin-top:3px;padding:3px 0}
-  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .recursos .combate-chip{min-height:34px;padding-block:2px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .recursos .combate-chip{min-height:32px;padding-block:2px}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-tabs{margin:4px 6px 0;padding:0;gap:6px}
-  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-tabs button{min-height:32px;padding-block:2px}
+  .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-tabs button{min-height:28px;padding-block:2px}
   .shinobi-no-sho.sheet.actor .window-content:has(> .principal.active) .sheet-tabs .aba-icone{width:22px;height:22px}
-  .shinobi-no-sho.sheet.actor .window-content>.principal.active{display:flex;flex-direction:column;overflow:hidden;min-height:0;margin:4px 6px 6px;padding:5px 8px;box-shadow:4px 4px 0 #a31f14}
+  .shinobi-no-sho.sheet.actor .window-content>.principal.active{display:flex;flex-direction:column;overflow:hidden;min-height:0;margin:4px 6px 6px;padding:3px 8px;box-shadow:4px 4px 0 #a31f14}
   .shinobi-no-sho.sheet.actor .window-content .principal.active>.linha-pontos,
   .shinobi-no-sho.sheet.actor .window-content .principal.active .conferencia-criacao,
   .shinobi-no-sho.sheet.actor .window-content .principal.active .pdm-ajustes{flex:none;padding:3px 8px;margin:0 0 4px;line-height:1.15}
@@ -9102,7 +9136,7 @@ body.theme-dark .shinobi-no-sho input,body.theme-dark .shinobi-no-sho select,bod
   .shinobi-no-sho.sheet.actor .window-content .principal.active .pdm-ajustes ul{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1px 18px;margin:2px 0 0;padding-left:18px}
   .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-colunas{flex:1 1 auto;min-height:0;align-items:start}
   .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-coluna{min-height:0}
-  .shinobi-no-sho.sheet.actor .window-content .principal.active h2{height:24px;min-height:24px;margin:3px 0 2px;line-height:1}
+  .shinobi-no-sho.sheet.actor .window-content .principal.active h2{height:24px;min-height:24px;margin:2px 0 1px;line-height:1}
   .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-coluna>h2:first-child{margin-top:0}
   .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-coluna:last-child .social-list:has(> .social:nth-child(3)){display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 6px}
   .shinobi-no-sho.sheet.actor .window-content .principal.active .principal-coluna:last-child .social-list:has(> .social:nth-child(3)) .social{grid-template-columns:minmax(0,1fr) 36px}
@@ -9158,3 +9192,1671 @@ html[data-sns-densidade="confortavel"] .shinobi-no-sho.sheet.actor .window-conte
    com h3/h4 pintado de tinta escura pelas regras gerais de título:
    título sumia sobre o fundo. Sobre cabeçalho escuro, título claro. */
 .shinobi-no-sho.sheet.actor .window-content .lista-secao-cabecalho > :is(h3, h4){color:#fff3d6;background:transparent;border-bottom:none}
+
+/* Frente 3 — a11y de mecânicas/UI existentes (2026-12-28).
+   Causas: (1) contraste alto definia --atlas-* numa onda e as ondas
+   Atlas seguintes redefiniam as variáveis na mesma especificidade,
+   vencendo por ordem — o reforço nunca chegava à superfície;
+   (2) forced-colors cobria a carta, mas abas/subabas/selos mantinham
+   forced-color-adjust:none das ondas por carta; (3) selo/custo de
+   10px fixo não escalava com a fonte do jogador; (4) sensor ativo
+   só mudava de cor. Camada final com especificidade vencedora
+   (prefixo html), sem tocar densidade da Principal (decisão de
+   Ricardo), gap 6px, fichário Nome +/− nem hover do selecionado. */
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta] .hud-custo,
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta] .hud-selo-equipado,
+html .shinobi-no-sho.combat-hud .hud-condicao-acumulos,
+html .shinobi-no-sho.combat-hud .hud-condicao-turnos,
+html .shinobi-no-sho.sheet.actor .window-content :is(.poderes,.aptidoes,.equipamentos,.kuchiyose,.kugutsu) :is(.item-custo,.item-selo-equipado),
+html .shinobi-no-sho.sheet.item .window-content :is(.item-subtitulo,.arma-selo,.aptidao-selo),
+html .chat-message .sns-cartao-rotulo{
+  font-size:calc(11px * var(--sns-escala-fonte,1));letter-spacing:.08em}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-verbo,
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-subtitulo{
+  font-size:calc(11px * var(--sns-escala-fonte,1))}
+/* Principal: densidade intacta em fonte padrão; só acompanha a
+   fonte ampliada (que já volta a rolar, nunca corta). */
+html .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .marca-aptidao,
+html .shinobi-no-sho.sheet.actor .window-content .principal .principal-colunas .social .ficha-estado{
+  font-size:calc(10px * var(--sns-escala-fonte,1))}
+/* Sensor ativo: sublinhado + peso, nunca só cor. */
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p>button[aria-pressed="true"]{
+  text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px;font-weight:800}
+@media (prefers-reduced-motion:reduce){
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.combat-hud .hud-carta[data-carta="sensores"] *,
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.sheet .recurso-critico .recurso-barra,
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.sheet [data-estado-selo="critico"].carimbo-nc{
+    animation:none!important;transition:none!important}}
+html[data-sns-movimento="reduzido"] .shinobi-no-sho.combat-hud .hud-carta[data-carta="sensores"] *,
+html[data-sns-movimento="reduzido"] .shinobi-no-sho.sheet .recurso-critico .recurso-barra{
+  animation:none!important;transition:none!important}
+/* Contraste alto (SO ou escolha manual) alcança o Atlas: variáveis
+   reforçadas + texto esmaecido volta a opacidade cheia + foco 4px.
+   Escolha manual "padrao" continua vencendo o SO. */
+html[data-sns-contraste="alto"] .shinobi-no-sho,
+html[data-sns-contraste="alto"] .shinobi-dialogo,
+html[data-sns-contraste="alto"] .chat-message.sns-mensagem-cartao{
+  --atlas-tinta:#000;--atlas-lacre:#8c1408;--atlas-papel:#fff;--atlas-hover:#ffe9a8}
+html[data-sns-contraste="alto"] .shinobi-no-sho :is(button,input,select),
+html[data-sns-contraste="alto"] .shinobi-dialogo button{border-width:2px}
+html[data-sns-contraste="alto"] .shinobi-no-sho .hud-verbo,
+html[data-sns-contraste="alto"] .chat-message button[aria-disabled="true"]{opacity:1}
+html[data-sns-contraste="alto"] .shinobi-no-sho :focus-visible,
+html[data-sns-contraste="alto"] .shinobi-dialogo :focus-visible{
+  outline:4px solid var(--atlas-lacre);outline-offset:-4px}
+@media (prefers-contrast:more){
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho,
+  html:not([data-sns-contraste="padrao"]) .shinobi-dialogo,
+  html:not([data-sns-contraste="padrao"]) .chat-message.sns-mensagem-cartao{
+    --atlas-tinta:#000;--atlas-lacre:#8c1408;--atlas-papel:#fff;--atlas-hover:#ffe9a8}
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho :is(button,input,select),
+  html:not([data-sns-contraste="padrao"]) .shinobi-dialogo button{border-width:2px}
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho .hud-verbo,
+  html:not([data-sns-contraste="padrao"]) .chat-message button[aria-disabled="true"]{opacity:1}
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho :focus-visible,
+  html:not([data-sns-contraste="padrao"]) .shinobi-dialogo :focus-visible{
+    outline:4px solid var(--atlas-lacre);outline-offset:-4px}}
+/* Cores forçadas: HUD inteiro por Canvas/ButtonText/Highlight —
+   abas Nome +/−, subabas, selos e sensor sem pergaminho sob texto
+   forçado; selecionado/pressionado/expandido por contorno. */
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba,
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas>button,
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta] :is(.hud-custo,.hud-selo-equipado),
+  html .shinobi-no-sho.combat-hud .hud-condicao-acumulos,
+  html .shinobi-no-sho.combat-hud .hud-condicao-turnos,
+  html .shinobi-no-sho.sheet .sheet-tabs button,
+  html .shinobi-no-sho.sheet.actor .window-content :is(.item-custo,.item-selo-equipado),
+  html .shinobi-no-sho.sheet.item .window-content :is(.item-subtitulo,.arma-selo,.aptidao-selo),
+  html .chat-message .sns-cartao-rotulo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    border:1px solid ButtonText;box-shadow:none}
+  html .shinobi-no-sho.combat-hud [aria-expanded="true"].hud-fichario-aba,
+  html .shinobi-no-sho.combat-hud .hud-subabas>button[aria-selected="true"],
+  html .shinobi-no-sho.combat-hud .hud-sentidos>button[aria-pressed="true"],
+  html .shinobi-no-sho.combat-hud .hud-carta[data-carta="sensores"] .hud-sentidos>p>button[aria-pressed="true"],
+  html .shinobi-no-sho.sheet .sheet-tabs button[aria-selected="true"]{
+    outline:3px solid Highlight;outline-offset:-3px;
+    text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:3px}
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content :focus-visible,
+  html .shinobi-no-sho.sheet .window-content :focus-visible{
+    outline:3px solid Highlight;outline-offset:2px;box-shadow:none;filter:none}}
+
+/* ===== Frente 3 R2 — a11y (loop 2026-12-28 rodada 2) =====
+   (1) h2 da carta era display:none: título redundante p/ quem vê
+   (aba/subaba diz o nome), mas sumia também do leitor de tela.
+   Vira só-leitor (visual idêntico); o botão de recolher saiu do
+   título oculto no JS (seção do painel não recolhe mais).
+   (2) Foco+hover vencia contraste alto/forced-colors por
+   especificidade (aba focada sob o mouse perdia o contorno).
+   (3) Texto fixo do cabeçalho/interruptor escala com a fonte do
+   jogador, sem mudar o tamanho padrão nem a Principal. */
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta] .hud-painel-rolavel section>h2,
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>h2{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+html[data-sns-contraste="alto"] .shinobi-no-sho.combat-hud.hud-fichario .window-content :focus-visible:hover,
+html[data-sns-contraste="alto"] .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible:hover,
+html[data-sns-contraste="alto"] .shinobi-no-sho.sheet .window-content :focus-visible:hover,
+html[data-sns-contraste="alto"] .shinobi-dialogo :focus-visible:hover{
+  outline:4px solid var(--atlas-lacre);outline-offset:-4px;filter:none}
+@media (prefers-contrast:more){
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.combat-hud.hud-fichario .window-content :focus-visible:hover,
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible:hover,
+  html:not([data-sns-contraste="padrao"]) .shinobi-no-sho.sheet .window-content :focus-visible:hover,
+  html:not([data-sns-contraste="padrao"]) .shinobi-dialogo :focus-visible:hover{
+    outline:4px solid var(--atlas-lacre);outline-offset:-4px;filter:none}}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content :focus-visible:hover,
+  html .shinobi-no-sho.sheet .window-content :focus-visible:hover{
+    outline:3px solid Highlight;outline-offset:2px;box-shadow:none;filter:none}
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba:focus-visible:hover{
+    outline:3px solid Highlight;outline-offset:-3px;box-shadow:none;filter:none}}
+html .shinobi-no-sho.sheet .window-content .sheet-header-wrap .interruptor-opcao{
+  font-size:calc(10.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .window-content .header-subtitulo{
+  font-size:calc(11px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .window-content .identidade label,
+html .shinobi-no-sho.sheet.actor .window-content .campo-leitura{
+  font-size:calc(11px * var(--sns-escala-fonte,1))}
+
+/* ===== Frente 3 R3 — a11y (loop 2026-12-28 rodada 3) =====
+   (1) forced-colors: contêineres com forced-color-adjust:none das
+   ondas por carta venciam a camada final por especificidade (carta
+   [data-carta] > .hud-carta): pergaminho preservado sob texto
+   forçado. Prefixo html + seletor completo vence sem !important.
+   (2) Movimento reduzido MANUAL só alcançava .shinobi-no-sho *:
+   chat/diálogo/prévia/tooltip mantinham transição e hover.
+   (3) Contraste alto e fonte ampliada não alcançavam a prévia do
+   HUD (mora no body); título era 15px fixo.
+   (4) Wrapper das subabas display:contents (input Nv fora do
+   tablist, grade idêntica) + corpo rolável focável com contorno. */
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta],
+  html .shinobi-no-sho.sheet.actor .window-content .sheet-header-wrap,
+  html .shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip,
+  html .shinobi-no-sho.sheet.item .window-content .item-cabecalho,
+  html .shinobi-no-sho.combat-hud .hud-rolagens,
+  html .shinobi-dialogo.picker-compendio .picker-lista,
+  html .shinobi-no-sho .item-descricao,
+  html .shinobi-no-sho.combat-hud .hud-condicao-mini,
+  html .shinobi-no-sho .aviso,
+  html .shinobi-no-sho .ryos-total,
+  html .shinobi-no-sho .selo-estado,
+  html #tooltip.shinobi-tooltip,
+  html .hud-previa-acao{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    border-color:ButtonText;box-shadow:none}}
+html[data-sns-movimento="reduzido"] :is(.chat-message.sns-mensagem-cartao,.shinobi-dialogo,.hud-previa-acao,#tooltip.shinobi-tooltip),
+html[data-sns-movimento="reduzido"] :is(.chat-message.sns-mensagem-cartao,.shinobi-dialogo,.hud-previa-acao) *,
+html[data-sns-movimento="reduzido"] :is(.chat-message.sns-mensagem-cartao,.shinobi-dialogo,.hud-previa-acao) *::before,
+html[data-sns-movimento="reduzido"] :is(.chat-message.sns-mensagem-cartao,.shinobi-dialogo,.hud-previa-acao) *::after{
+  animation:none!important;transition:none!important}
+html[data-sns-movimento="reduzido"] :is(.chat-message,.shinobi-dialogo) button:hover,
+html[data-sns-movimento="reduzido"] :is(.chat-message,.shinobi-dialogo) button:active{
+  transform:none!important}
+html .hud-previa-titulo{font-size:calc(15px * var(--sns-escala-fonte,1))}
+html[data-sns-contraste="alto"] .hud-previa-acao{
+  background:#fff;color:#000;border:2px solid #000;border-top:4px solid #8c1408}
+html[data-sns-contraste="alto"] .hud-previa-subtitulo{color:#8c1408}
+html[data-sns-contraste="alto"] .hud-previa-linhas dt{color:#000}
+@media (prefers-contrast:more){
+  html:not([data-sns-contraste="padrao"]) .hud-previa-acao{
+    background:#fff;color:#000;border:2px solid #000;border-top:4px solid #8c1408}
+  html:not([data-sns-contraste="padrao"]) .hud-previa-subtitulo{color:#8c1408}
+  html:not([data-sns-contraste="padrao"]) .hud-previa-linhas dt{color:#000}}
+html .shinobi-no-sho.combat-hud .hud-divisoes-abas{display:contents}
+/* Regras >button das divisões (4) reaplicadas ao wrapper. */
+html .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-divisoes-acao>.hud-divisoes-abas>button{
+  justify-content:center;overflow:hidden;font-weight:900;min-height:32px;
+  white-space:normal;text-overflow:clip}
+html .shinobi-no-sho.combat-hud .hud-divisoes-acao>.hud-divisoes-abas>button.on{
+  background:linear-gradient(150deg,#b33a26,#701f12 75%);color:#ffe9b8}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:focus-visible{
+  outline:3px solid var(--sns-foco-escuro);outline-offset:-3px;
+  box-shadow:inset 0 0 0 5px var(--sns-foco-claro)}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta-corpo:focus-visible{
+    outline:3px solid Highlight;outline-offset:-3px;box-shadow:none}}
+
+/* ===== Frente 3 R4 — a11y (loop 2026-12-28 rodada 4) =====
+   (1) Regressão da R1: item-custo de Poderes/Aptidões/Equipamentos
+   é informação plana de 12px (v3.77.222/240/247), mas a camada R1
+   (html + :is, especificidade maior) encolheu p/ 11px com
+   letter-spacing de selo. Restaura 12px escalável; Kuchiyose/
+   Kugutsu seguem selo 11px da R1. (2) Texto fixo fora da Principal
+   escala com a fonte (padrão idêntico). (3) Contraste alto alcança
+   o foco do chat. (4) Picker marcado ganha peso (não só cor).
+   (5) Densidade confortável alcança chat/diálogo/picker. */
+html .shinobi-no-sho.sheet.actor .window-content :is(.poderes,.aptidoes,.equipamentos) .item-custo{
+  font-size:calc(12px * var(--sns-escala-fonte,1));letter-spacing:normal}
+html .shinobi-no-sho :is(.selo-estudante,.selo-estado,.ficha-estado){
+  font-size:calc(11px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]>.item>.hud-estado{
+  font-size:calc(12px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip{
+  font-size:calc(12px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributos .hud-atributo-chip::after{font-size:calc(10px * var(--sns-escala-fonte,1))}
+html[data-sns-contraste="alto"] .chat-message.sns-mensagem-cartao :focus-visible{
+  outline:4px solid #8c1408;outline-offset:-4px}
+@media (prefers-contrast:more){
+  html:not([data-sns-contraste="padrao"]) .chat-message.sns-mensagem-cartao :focus-visible{
+    outline:4px solid #8c1408;outline-offset:-4px}}
+html .shinobi-dialogo.picker-compendio .picker-linha:has(input:checked){font-weight:700}
+html[data-sns-densidade="confortavel"] :is(.chat-message.sns-mensagem-cartao button,.shinobi-dialogo button,.shinobi-dialogo.picker-compendio .picker-linha){
+  min-height:40px}
+
+/* ===== Frente 3 R5 — a11y (loop 2026-12-28 rodada 5) =====
+   (1) Botão de chat consumido (disabled real, card velho) tinha
+   opacity .55 = 3,83:1 sobre o pergaminho, enquanto o
+   aria-disabled já era .72 = 6,56:1; estado lido, não só cor.
+   forced-colors só cobria aria-disabled (GrayText). (2) Picker
+   quebrava palavra inteira (overflow-wrap:anywhere nas linhas
+   5906/8822): break-word só parte palavra maior que a linha.
+   (3) Campo de diálogo em janela estreita/zoom 200% não estoura:
+   input/select/textarea limitados à caixa (select já tinha). */
+html .chat-message button:disabled{opacity:.72;cursor:not-allowed;box-shadow:none}
+@media (forced-colors:active){
+  html .chat-message button:disabled{color:GrayText;border-color:GrayText;opacity:1}}
+html .shinobi-dialogo.picker-compendio .picker-linha,
+html .shinobi-dialogo.picker-compendio .picker-linha small{overflow-wrap:break-word}
+html .shinobi-dialogo :is(input,select,textarea){max-width:100%;box-sizing:border-box}
+
+/* ===== Frente 3 R6 — a11y (loop 2026-12-28 rodada 6) =====
+   (1) A regra R5 do chat disabled (html .chat-message
+   button:disabled = 0-2-2) perdia por especificidade p/ os
+   seletores antigos .55 (.chat-message .sns-cartao-acao
+   button:disabled = 0-3-1; [data-sns-*]:disabled = 0-3-0):
+   botão de ação/defesa consumido seguia 3,83:1. Seletor com
+   .sns-mensagem-cartao (0-3-1, camada por último) vence.
+   (2) Disabled genérico ficha/HUD/diálogo seguia .55/.58
+   (3,83–4,39:1 sobre pergaminho/botão): paridade .72 do
+   chat/aria-disabled (6,56:1). Estado continua legível e
+   distinguível (cursor + sombra removida + motivo no card).
+   (3) HUD sem controle aria-disabled .55 idem. */
+html .chat-message.sns-mensagem-cartao button:disabled{opacity:.72}
+html .shinobi-no-sho :is(button,input,select):disabled{opacity:.72}
+html .shinobi-no-sho.combat-hud.hud-sem-controle .hud-painel-rolavel button[data-action][aria-disabled="true"]{opacity:.72}
+@media (forced-colors:active){
+  html .shinobi-no-sho :is(button,input,select):disabled{color:GrayText;border-color:GrayText;opacity:1}}
+
+/* ===== Frente 3 R7 — a11y/i18n (loop 2026-12-28 rodada 7) =====
+   (1) Custo das básicas de Modos era 10px fixo: o seletor antigo
+   (.hud-basicas>button .hud-custo, 0-8-1) vencia a camada R1
+   (0-7-1). Título de grupo de Equipamentos idem 10px (--hud-fonte-
+   meta). Ambos 11px escalável, como os demais selos/custos.
+   (2) Subtítulo "Ficha de Shinobi" era content: do CSS (PT fixo,
+   9,28px, fora do i18n): vira span localizado no template, mesmo
+   desenho, 10px escalável; ::after some.
+   (3) Abas da ficha (clamp cqi) não acompanhavam a fonte do
+   jogador; escala multiplica o clamp (fonte ampliada já rola a
+   Principal, nunca corta). Densidade/alvo da Principal intactos.
+   (4) Movimento reduzido MANUAL parava transição/animação, mas o
+   hover da aba do fichário ainda saltava translate(-1px,-1px) e o
+   :active da ficha translateY(1px); SO reduzido já zerava hover. */
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] .hud-basicas>button .hud-custo{font-size:calc(11px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-equipamento] h3.hud-equip-grupo{font-size:calc(11px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet .sheet-titulo-nome::after{content:none}
+html .shinobi-no-sho.sheet .sheet-titulo-sub{display:block;font-family:var(--ficha-fonte);font-size:calc(10px * var(--sns-escala-fonte,1));font-weight:700;letter-spacing:.52em;text-transform:uppercase;color:#e8cf9e;text-shadow:0 1px 2px rgba(0,0,0,.8);white-space:normal;overflow-wrap:normal}
+html .shinobi-no-sho.sheet .sheet-tabs button{font-size:calc(clamp(0.72rem,1.28cqi,0.9rem) * var(--sns-escala-fonte,1))}
+@container (max-width:420px){
+  html .shinobi-no-sho.sheet .sheet-tabs button{font-size:calc(clamp(0.72rem,3.4cqi,0.9rem) * var(--sns-escala-fonte,1))}}
+html .shinobi-no-sho.sheet .window-content .sheet-header-wrap .imagens-ator::after{font-size:calc(11px * var(--sns-escala-fonte,1))}
+html[data-sns-movimento="reduzido"] .shinobi-no-sho button:hover,
+html[data-sns-movimento="reduzido"] .shinobi-no-sho button:active{transform:none!important}
+@media (prefers-reduced-motion:reduce){
+  html:not([data-sns-movimento="completo"]) .shinobi-no-sho.combat-hud .hud-carta[data-carta="sensores"] button[aria-pressed="true"]{animation:none!important;transition:none!important}}
+@media (forced-colors:active){
+  html .shinobi-no-sho.sheet .sheet-titulo-nome,
+  html .shinobi-no-sho.sheet .sheet-titulo-sub,
+  html .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel [data-grupo-equipamento] h3.hud-equip-grupo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;text-shadow:none;box-shadow:none}}
+
+/* Frente 3 R8 — marca visual da carta minimizada (gancho R7): a
+   classe .min existia sem regra, minimizada = fechada no visual.
+   Não é só cor: borda tracejada + sinal "+" sublinhado (Nome +/−
+   intacto); hover da minimizada mantém o tracejado e o hover da
+   selecionada (.on) não é tocado. Forced-colors: outline
+   tracejado (borda tracejada some no ajuste forçado). */
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba.min{border-style:dashed;box-shadow:inset 0 0 0 2px rgba(122,31,31,.55),2px 2px 0 rgba(0,0,0,.85)}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba.min .hud-fichario-sinal{text-decoration:underline;text-underline-offset:2px;text-decoration-thickness:2px}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba.min:hover:not(:disabled){border-style:dashed}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-fichario-aba.min{outline:2px dashed ButtonText;outline-offset:-5px}}
+
+/* ===== Frente 3 R9 — a11y (loop 2026-12-28 rodada 9) =====
+   Título/summary escondido no visual com display:none também
+   sumia da tecnologia assistiva (princípio da R2, que só cobriu o
+   h2 da carta): Grupo Padrão das Manobras (o Grupo Parcial é
+   visível — assimetria p/ quem navega por títulos), grupos de
+   Rolagens (summary display:none, details aberto pelo JS), h4
+   Fintar e título de grupo de Equipamentos. Viram só-leitor:
+   visual idêntico, nome do grupo volta ao leitor de tela.
+   Summary "Efeitos" do jutsu tinha alvo de 28px, abaixo dos 32px
+   da casa (botões/summary de origem): sobe p/ 32px; o corpo da
+   carta rola, cliques abaixo não pulam de carta. */
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta] .hud-manobras>h3:first-of-type,
+html .shinobi-no-sho.combat-hud.hud-layout-compacto .hud-painel-rolavel .hud-rolagem-grupo>summary,
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-manobras [data-fintar-bloco]>h4,
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-equip-grupo{
+  position:absolute;width:1px;height:1px;margin:-1px;padding:0;
+  overflow:hidden;clip-path:inset(50%);white-space:nowrap;border:0}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-jutsus .hud-estado details>summary{
+  min-height:32px}
+
+/* ===== Frente 3 R10 — a11y (loop 2026-12-28 rodada 10) =====
+   Fonte fixa restante fora da Principal: carta Personagem (nome
+   15px, número de recurso 13px, chip de atributo 12,5px, botão
+   +/− do recurso extra 15px) e label de Modos (12,5px) não
+   acompanhavam a fonte do jogador (112/125%) — identidade e
+   recursos ficavam no tamanho padrão enquanto o resto crescia.
+   Escala com calc, tamanho padrão idêntico; Principal intocada. */
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-nome{
+  font-size:calc(15px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recurso-numero{
+  font-size:calc(13px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip{
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip button{
+  font-size:calc(15px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]>.item label{
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+
+/* ===== Frente 3 R13 — a11y (loop 2026-12-28 rodada 13) =====
+   Subaba em HUD estreito (container <=440px) tinha font-size:13px
+   fixo: com fonte 112/125% ela ficava no tamanho padrão enquanto
+   o resto do fichário crescia. Escala com calc, padrão idêntico;
+   Nome +/−, gap 6px e Principal intocados. */
+@container (max-width:440px){
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-subabas>button{
+    font-size:calc(13px * var(--sns-escala-fonte,1))}}
+
+/* ===== Frente 3 R14 — a11y (loop 2026-12-28 rodada 14) =====
+   Selos/custos onde o custo de ação aparece tinham fonte fixa e
+   não acompanhavam a fonte do jogador (112/125%): .item-custo da
+   ficha (12px, poderes/aptidões/equipamentos), .hud-custo das
+   cartas do fichário (10px), subtítulo/selos da ficha do item
+   (10px), header-subtitulo (11px) e hud-subtitulo da carta
+   Personagem (10,5px). Escala com calc, padrão idêntico;
+   Principal (densidade/alvo ~20,6px), gap Atlas 6px, Nome +/− e
+   hover selecionado intocados. Forced-colors: selo vira
+   Canvas/CanvasText (vermelho some no ajuste forçado). */
+html .shinobi-no-sho.sheet.actor .window-content :is(.poderes,.aptidoes,.equipamentos) .item-custo{font-size:calc(12px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta .hud-custo{font-size:calc(10px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.item .window-content .item-subtitulo{font-size:calc(10px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.item .window-content :is(.arma-selo,.aptidao-selo){font-size:calc(10px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .window-content .header-subtitulo{font-size:calc(11px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-subtitulo{font-size:calc(10.5px * var(--sns-escala-fonte,1))}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta .hud-custo,
+  html .shinobi-no-sho.sheet.item .window-content .item-subtitulo,
+  html .shinobi-no-sho.sheet.actor .window-content .header-subtitulo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;box-shadow:none}}
+
+/* ===== Frente 3 R15 — a11y (loop 2026-12-28 rodada 15) =====
+   .poder-selo ficou fora da camada Atlas/R14 (só arma/aptidao-selo
+   entraram): fonte 0.85rem fixa não acompanhava 112/125% e o selo
+   do poder/restrito destoava dos irmãos. Alinha em 10px escalável
+   (mesmo tamanho dos demais selos), cores/modelo intactos;
+   título de grupo de slots (0.9rem fixo) escala junto; gap dos
+   selos aptidão/poder no Atlas 6px. Forced-colors: Canvas/
+   CanvasText como os irmãos (modelo segue outline Highlight da
+   camada antiga). Principal/alvo/Nome +/−/hover intocados. */
+html .shinobi-no-sho.sheet.item .window-content :is(.poder-selo){font-size:calc(10px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.item .window-content .poder-grupo-titulo{font-size:calc(0.9rem * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.item .window-content :is(.aptidao-selos,.poder-selos){gap:6px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.sheet.item .window-content .poder-selo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;box-shadow:none}}
+
+/* ===== Frente 3 R16 — a11y (loop 2026-12-28 rodada 16) =====
+   (1) Chip do Progressivo (R15, LB p.159) em HUD estreito/125%:
+   o botão de sentidos herdava nowrap+ellipsis+altura fixa do
+   layout compacto e, em container <=420px, overflow-wrap:anywhere
+   — "Alcance: Estendido → Progressivo · 5 chakra" truncava ou
+   quebrava a palavra. Agora quebra ENTRE palavras (altura cresce,
+   o corpo da carta rola), nas cartas Sensores/Movimento; na ficha
+   do ator o botão deixa de estourar a linha (min-width:0).
+   (2) Fonte fixa restante fora da escala 112/125%: número forte
+   do recurso (21px), chip de recurso extra (12px), estado de
+   Modos (12/12,5px), selos de estado (11px), badges de condição,
+   verbo/selo equipado de Equipamentos, selo equipado da ficha,
+   rótulo do card de chat (10px) e contador do chip de atributo
+   (9px). Escala com calc, padrão idêntico; Principal (densidade/
+   alvo ~20,6px), gap Atlas 6px, Nome +/− e hover selecionado
+   intocados. Forced-colors: selos/badges Canvas/CanvasText. */
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="sensores"] .hud-sentidos>p>button,
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="movimento"] .hud-sentidos>p>button{
+  min-width:0;max-width:100%;height:auto;white-space:normal;
+  overflow-wrap:normal;word-break:normal;line-height:1.15;
+  text-wrap:balance}
+html .shinobi-no-sho.sheet.actor .window-content [data-secao="sentidos"] :is(button,.sentido-passivo){
+  min-width:0;max-width:100%;height:auto;white-space:normal;
+  overflow-wrap:normal;word-break:normal;line-height:1.15}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-recurso-numero strong{font-size:calc(21px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip{font-size:calc(12px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]>.item>.hud-estado{font-size:calc(12px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="modos"] [data-grupo-modos]>.hud-estado{font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho .selo-estudante,html .shinobi-no-sho .selo-estado,html .shinobi-no-sho .ficha-estado{font-size:calc(11px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .hud-condicao-acumulos,html .shinobi-no-sho.combat-hud .hud-condicao-turnos{font-size:calc(10px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="equipamentos"] .hud-verbo{font-size:calc(10px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta .hud-selo-equipado{font-size:calc(10px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .window-content .equipamentos .item-selo-equipado{font-size:calc(10px * var(--sns-escala-fonte,1))}
+html .chat-message .sns-cartao-rotulo{font-size:calc(10px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .hud-atributo-chip::after{font-size:calc(9px * var(--sns-escala-fonte,1))}
+@media (forced-colors:active){
+  html .shinobi-no-sho .selo-estudante,html .shinobi-no-sho .selo-estado,
+  html .shinobi-no-sho .ficha-estado,
+  html .shinobi-no-sho.combat-hud .hud-condicao-acumulos,
+  html .shinobi-no-sho.combat-hud .hud-condicao-turnos,
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta .hud-selo-equipado,
+  html .shinobi-no-sho.sheet.actor .window-content .equipamentos .item-selo-equipado,
+  html .chat-message .sns-cartao-rotulo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;box-shadow:none}}
+
+/* ===== Frente 3 R17 — a11y (loop 2026-12-28 rodada 17) =====
+   (1) Caixa de declaração Nara (LB p.169, padrão Correnteza R8)
+   na linha do efeito do HUD/ficha: alvo do label >=24px (fora da
+   Principal), quebra ENTRE palavras (nunca trunca/parte), fonte
+   acompanha 112/125%; no grid do tile ocupa a linha inteira
+   abaixo do botão Rolar, altura cresce e o corpo da carta rola.
+   (2) Fonte fixa vizinha fora da escala: label de identidade/
+   campo de leitura do header (11px), item-custo das abas
+   Kuchiyose/Kugutsu (10px — R14 só cobriu Poderes/Aptidões/
+   Equipamentos) e input de dureza manual do chip (13px).
+   Escala com calc, padrão idêntico; Principal (densidade 24px/
+   alvo ~20,6px), gap Atlas 6px, Nome +/− e hover selecionado
+   intocados. Forced-colors: caixa Nara Canvas/CanvasText. */
+html .shinobi-no-sho .nara-cena{
+  display:flex;align-items:center;gap:6px;min-height:24px;
+  min-width:0;white-space:normal;overflow-wrap:normal;
+  word-break:normal;line-height:1.15;
+  font-size:calc(12px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha>.nara-cena{
+  grid-column:1/-1;justify-self:start}
+html .shinobi-no-sho.sheet.actor .window-content .identidade label,
+html .shinobi-no-sho.sheet.actor .window-content .campo-leitura{
+  font-size:calc(11px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .window-content :is(.kuchiyose,.kugutsu) .item-custo{
+  font-size:calc(10px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet .window-content .sheet-header-wrap .recursos .combate-chip .dureza-manual input[type="number"]{
+  font-size:calc(13px * var(--sns-escala-fonte,1))}
+@media (forced-colors:active){
+  html .shinobi-no-sho .nara-cena{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+
+/* ===== Frente 3 R18 — UI/a11y (loop 2026-12-28 rodada 18) =====
+   Superfície nova: seletor Maximizar (LB p.175) na ficha do item
+   e botões de subação na ficha Poderes (Kamui/Kagutsuchi/Tendō).
+   Alvo de 32px (casa), fonte na escala 112/125%, quebra ENTRE
+   palavras (nome longo nunca trunca/parte), foco visível e
+   forced-colors Canvas/CanvasText. Sem animação nova (nada p/
+   reduced-motion desligar). Principal (densidade 24px/alvo
+   ~20,6px), gap Atlas 6px, Nome +/− e hover selecionado
+   intocados. */
+html .shinobi-no-sho.sheet.item .window-content .maximizar-escolha select{
+  min-height:32px;min-width:0;max-width:100%;
+  font-size:calc(13px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .window-content .subacao-ficha{
+  min-height:32px;min-width:0;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.item .window-content .maximizar-escolha select:focus-visible,
+html .shinobi-no-sho.sheet.actor .window-content .subacao-ficha:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.sheet.item .window-content .maximizar-escolha select,
+  html .shinobi-no-sho.sheet.actor .window-content .subacao-ficha{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.sheet.actor .window-content .subacao-ficha{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R19 — UI/a11y (loop 2026-12-28 rodada 19) =====
+   Superfície nova: botões dos executores R18 no HUD Poder
+   (.executor-r19) e sub-botões Arma Elétrica/Bakudan
+   (.subacao-comum-hud; na ficha reusam .subacao-ficha da R18).
+   Alvo de 32px (casa), fonte na escala 112/125%, quebra ENTRE
+   palavras (rótulo longo nunca trunca/parte), foco visível,
+   forced-colors Canvas/CanvasText e reduced-motion sem
+   transição. Principal (densidade 24px/alvo ~20,6px), gap Atlas
+   6px, Nome +/− e hover selecionado intocados. */
+html .shinobi-no-sho.combat-hud .window-content .executor-r19,
+html .shinobi-no-sho.combat-hud .window-content .subacao-comum-hud{
+  min-height:32px;min-width:0;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .executor-r19:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .subacao-comum-hud:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .executor-r19,
+  html .shinobi-no-sho.combat-hud .window-content .subacao-comum-hud{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .executor-r19,
+  html .shinobi-no-sho.combat-hud .window-content .subacao-comum-hud{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R20 — UI/a11y (loop 2026-12-28 rodada 20) =====
+   Superfície nova: subir portão Hachimon (.subir-portao-hud,
+   Modos), Canhão concedido Mokuton (.concedido-mokuton-hud,
+   Poder) e sub-botões de uso Hipnose/Kamui/Kagutsuchi
+   (.subacao-uso-hud; ficha reusa .subacao-ficha). Alvo 32px
+   (casa), fonte na escala 112/125%, quebra ENTRE palavras
+   (rótulo longo nunca trunca/parte), números tabulares, foco
+   visível, forced-colors Canvas/CanvasText e reduced-motion
+   sem transição. Densidade/alvo da ficha principal, gap Atlas
+   6px, Nome +/− e hover selecionado intocados. */
+html .shinobi-no-sho.combat-hud .window-content .subir-portao-hud,
+html .shinobi-no-sho.combat-hud .window-content .concedido-mokuton-hud,
+html .shinobi-no-sho.combat-hud .window-content .subacao-uso-hud{
+  min-height:32px;min-width:0;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .subir-portao-hud:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .concedido-mokuton-hud:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .subacao-uso-hud:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .subir-portao-hud,
+  html .shinobi-no-sho.combat-hud .window-content .concedido-mokuton-hud,
+  html .shinobi-no-sho.combat-hud .window-content .subacao-uso-hud{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .subir-portao-hud,
+  html .shinobi-no-sho.combat-hud .window-content .concedido-mokuton-hud,
+  html .shinobi-no-sho.combat-hud .window-content .subacao-uso-hud{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R21 — UI/a11y (loop 2026-12-28 rodada 21) =====
+   Superfície nova: bonificações do Hibon na ficha Poderes
+   (.hibon-bonus-ficha/.hibon-bonus-opcao) e custo/modo legíveis
+   nos botões Jinchuuriki/Bijuu do HUD (reusa .hud-custo).
+   Alvo 32px (casa), fonte na escala 112/125%, quebra ENTRE
+   palavras, números tabulares, foco visível, forced-colors
+   Canvas/CanvasText, reduced-motion sem transição. Escolhida
+   não é só cor: ✓ + aria-pressed + texto "atuais". Densidade/
+   alvo da Principal, gap Atlas 6px, Nome +/− e hover
+   selecionado intocados. */
+html .shinobi-no-sho.sheet .window-content .hibon-bonus-ficha .hibon-bonus-opcao,
+html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .item button,
+html .shinobi-no-sho.combat-hud .window-content .hud-bijuu .item button{
+  min-height:32px;min-width:0;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet .window-content .hibon-bonus-ficha .hibon-bonus-opcoes{
+  display:flex;flex-wrap:wrap;gap:6px}
+html .shinobi-no-sho.sheet .window-content .hibon-bonus-ficha .hibon-bonus-opcao:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .item button:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .hud-bijuu .item button:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.sheet .window-content .hibon-bonus-ficha .hibon-bonus-opcao,
+  html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .item button,
+  html .shinobi-no-sho.combat-hud .window-content .hud-bijuu .item button{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.sheet .window-content .hibon-bonus-ficha .hibon-bonus-opcao,
+  html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .item button,
+  html .shinobi-no-sho.combat-hud .window-content .hud-bijuu .item button{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R22 — UI/a11y (loop 2026-12-28 rodada 22) =====
+   Superfície nova: seletor de elemento do Hibon na ficha
+   Poderes (.hibon-elemento-opcao) e seletor chakra×Vitalidade
+   nos tiles Jinchuuriki do HUD (.jin-pagar-vitalidade).
+   Alvo 32px (casa), fonte na escala 112/125%, quebra ENTRE
+   palavras, números tabulares, foco visível, forced-colors
+   Canvas/CanvasText, reduced-motion sem transição. Escolhido
+   não é só cor: ✓ + aria-pressed + texto "atual"; vedação do
+   Controle Total em texto visível. Densidade/alvo da
+   Principal, gap Atlas 6px, Nome +/− e hover selecionado
+   intocados. */
+html .shinobi-no-sho.sheet .window-content .hibon-bonus-ficha .hibon-elemento-opcao,
+html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .jin-pagar-vitalidade{
+  min-height:32px;min-width:0;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet .window-content .hibon-bonus-ficha .hibon-elemento-opcoes{
+  display:flex;flex-wrap:wrap;gap:6px}
+html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .jin-pagar-vitalidade{
+  display:inline-flex;align-items:center;gap:6px}
+html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .jin-pagar-vitalidade input{
+  min-width:20px;min-height:20px;flex:none}
+html .shinobi-no-sho.sheet .window-content .hibon-bonus-ficha .hibon-elemento-opcao:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .jin-pagar-vitalidade input:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.sheet .window-content .hibon-bonus-ficha .hibon-elemento-opcao,
+  html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .jin-pagar-vitalidade{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.sheet .window-content .hibon-bonus-ficha .hibon-elemento-opcao,
+  html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .jin-pagar-vitalidade{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R23 — UI/a11y (loop 2026-12-28 rodada 23) =====
+   Superfície nova: seletor de nível usado do Kuchiyose no HUD
+   e na ficha (.kuchiyose-nivel-usado); o seletor chakra×
+   Vitalidade dos exclusivos reusa .jin-pagar-vitalidade (R22).
+   Alvo 32px (casa), fonte na escala 112/125%, quebra ENTRE
+   palavras, números tabulares, foco visível, forced-colors
+   Canvas/CanvasText, reduced-motion sem transição. Escolha é
+   texto da opção (teto/custo), nunca só cor. Principal, gap
+   Atlas 6px, Nome +/− e hover selecionado intocados. */
+html .shinobi-no-sho.combat-hud .window-content .hud-kuchiyose .kuchiyose-nivel-usado,
+html .shinobi-no-sho.sheet .window-content .kuchiyose-nivel-usado{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:32px;max-width:100%;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-kuchiyose .kuchiyose-nivel-usado select,
+html .shinobi-no-sho.sheet .window-content .kuchiyose-nivel-usado select{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-kuchiyose .kuchiyose-nivel-usado-nota,
+html .shinobi-no-sho.sheet .window-content .kuchiyose-nivel-usado-nota{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-kuchiyose .kuchiyose-nivel-usado select:focus-visible,
+html .shinobi-no-sho.sheet .window-content .kuchiyose-nivel-usado select:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .hud-kuchiyose .kuchiyose-nivel-usado select,
+  html .shinobi-no-sho.sheet .window-content .kuchiyose-nivel-usado select{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .hud-kuchiyose .kuchiyose-nivel-usado,
+  html .shinobi-no-sho.sheet .window-content .kuchiyose-nivel-usado{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R24 — UI/a11y (loop 2026-12-28 rodada 24) =====
+   Superfície: labels sem classe dos tiles Jinchuuriki
+   (Braços/Aumento de Tamanho/Rajada/Cilindro) e Bijuu (custo
+   da anulada/nível usado da Ebulição) — alvo/fonte fora das
+   camadas R21–R23 — e botões Senjutsu com custo visível
+   (.senjutsu-custo-hud). Alvo 32px (casa), fonte na escala
+   112/125%, quebra ENTRE palavras, números tabulares, foco
+   visível, forced-colors Canvas/CanvasText, reduced-motion
+   sem transição. Custo é texto visível + aria-label, nunca
+   só cor/title. Principal, gap Atlas 6px, Nome +/− e hover
+   selecionado intocados. */
+html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .item label,
+html .shinobi-no-sho.combat-hud .window-content .hud-bijuu .item label,
+html .shinobi-no-sho.combat-hud .window-content .senjutsu-custo-hud{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:32px;min-width:0;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .item label input[type="number"],
+html .shinobi-no-sho.combat-hud .window-content .hud-bijuu .item label input[type="number"]{
+  min-height:32px;height:auto;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .item label input:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .hud-bijuu .item label input:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .senjutsu-custo-hud:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .item label,
+  html .shinobi-no-sho.combat-hud .window-content .hud-bijuu .item label,
+  html .shinobi-no-sho.combat-hud .window-content .senjutsu-custo-hud{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .hud-jinchuuriki .item label,
+  html .shinobi-no-sho.combat-hud .window-content .hud-bijuu .item label,
+  html .shinobi-no-sho.combat-hud .window-content .senjutsu-custo-hud{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R25 — UI/a11y (loop 2026-12-28 rodada 25) =====
+   Labels de opção na linha do jutsu (Meteoros/Ninpou/
+   Correnteza/Desorientar como Aflição LB p.237) sem classe:
+   alvo 32px, fonte na escala 112/125%, foco visível,
+   forced-colors, reduced-motion. Motivo de desabilitado é
+   texto visível + aria-label, nunca só cor/title. Seletor
+   chakra×Vitalidade dos 9 exclusivos reusa .jin-pagar-
+   vitalidade (camadas R22–R24). Principal intocada. */
+html .shinobi-no-sho.combat-hud .window-content .jutsu-opcao-hud{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:32px;min-width:0;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .jutsu-opcao-hud input:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .jutsu-opcao-hud{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .jutsu-opcao-hud{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R26 — UI/a11y (loop 2026-12-28 rodada 26) =====
+   Tile Hiraishin no HUD Poder (LB pp.244–247) e checkbox
+   Desorientar na grade do Magen da ficha: alvo 32px, fonte
+   na escala 112/125%, foco visível, forced-colors,
+   reduced-motion. Motivo de desabilitado é texto visível +
+   aria-label, nunca só cor/title. Principal intocada. */
+html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  min-width:0;max-width:100%}
+html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud h3{
+  flex:1 1 100%;margin:0;white-space:normal;overflow-wrap:normal;
+  word-break:normal;text-wrap:balance;
+  font-size:calc(13px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud label,
+html .shinobi-no-sho.sheet .window-content .jutsu-opcao-ficha{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:32px;min-width:0;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud button,
+html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud select,
+html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud input{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud :focus-visible,
+html .shinobi-no-sho.sheet .window-content .jutsu-opcao-ficha input:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud,
+  html .shinobi-no-sho.sheet .window-content .jutsu-opcao-ficha{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud *,
+  html .shinobi-no-sho.sheet .window-content .jutsu-opcao-ficha{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R27 — UI/a11y (loop 2026-12-28 rodada 27) =====
+   Declarações do Simular (LB p.251) e Ni no Dan no bloco
+   Hiraishin (LB pp.246–247): alvo 32px, fonte na escala
+   112/125%, foco visível, forced-colors, reduced-motion.
+   Motivo de desabilitado é texto visível + aria-label.
+   Principal intocada. */
+.shinobi-dialogo .simular-opcao{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud select[data-hiraishin-ni-forma]{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .simular-opcao input:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud select[data-hiraishin-ni-forma]:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  .shinobi-dialogo .simular-opcao,
+  html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud select[data-hiraishin-ni-forma]{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  .shinobi-dialogo .simular-opcao,
+  html .shinobi-no-sho.combat-hud .window-content .hiraishin-hud select[data-hiraishin-ni-forma]{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R28 — UI/a11y (loop 2026-12-28 rodada 28) =====
+   Rodada surpresa do mestre (LB pp.252/254) na parte só-do-mestre
+   e checkbox de ciente no diálogo: alvo 32px, fonte na escala
+   112/125%, foco visível, forced-colors, reduced-motion.
+   Motivo de indisponível é texto visível + aria-label.
+   Principal intocada. */
+html .shinobi-no-sho.combat-hud .window-content .hud-mestre-surpresa{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  min-width:0;max-width:100%}
+html .shinobi-no-sho.combat-hud .window-content .hud-mestre-surpresa h2{
+  flex:1 1 100%;margin:0;white-space:normal;overflow-wrap:normal;
+  word-break:normal;text-wrap:balance;
+  font-size:calc(13px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-mestre-surpresa button{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .surpresa-opcao{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-mestre-surpresa :focus-visible,
+.shinobi-dialogo .surpresa-opcao input:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .hud-mestre-surpresa,
+  .shinobi-dialogo .surpresa-opcao{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .hud-mestre-surpresa *,
+  .shinobi-dialogo .surpresa-opcao{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 R29 — UI/a11y (loop 2026-12-28 rodada 29) =====
+   Grupo de cientes da rodada surpresa (fieldset/legend + nota
+   associada): sem moldura nova (borda estrutura já é a do
+   diálogo), legenda na escala 112/125%, quebra ENTRE palavras,
+   foco visível, forced-colors, reduced-motion. Correnteza/
+   Meteoros na ficha reusam .jutsu-opcao-ficha (R26); Simular
+   reusa .simular-opcao (R27). Principal intocada. */
+.shinobi-dialogo .surpresa-grupo{
+  border:0;margin:0;padding:0;min-width:0;max-width:100%}
+.shinobi-dialogo .surpresa-grupo legend{
+  padding:0;white-space:normal;overflow-wrap:normal;
+  word-break:normal;line-height:1.15;text-wrap:balance;
+  font-size:calc(13px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .surpresa-grupo p{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .surpresa-grupo :focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  .shinobi-dialogo .surpresa-grupo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  .shinobi-dialogo .surpresa-grupo *{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 30 — UI/a11y (loop 2026-12-28) =====
+   Montaria/parceiro (LB pp.269–270) nas Manobras + diálogos de
+   declaração + nota na ficha Kuchiyose: alvo 32px, fonte na
+   escala 112/125%, quebra entre palavras, foco visível,
+   forced-colors, reduced-motion. Estado/motivo em texto.
+   Principal (decisão de Ricardo) intocada. */
+html .shinobi-no-sho.combat-hud .window-content .montaria-parceiro-hud{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  min-width:0;max-width:100%}
+html .shinobi-no-sho.combat-hud .window-content .montaria-parceiro-hud button{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .montaria-parceiro-estado,
+html .shinobi-no-sho.sheet .window-content .parceiro-nota-ficha{
+  flex:1 1 100%;margin:0;white-space:normal;overflow-wrap:normal;
+  word-break:normal;line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .montaria-grupo{
+  border:0;margin:0;padding:0;min-width:0;max-width:100%}
+.shinobi-dialogo .montaria-grupo legend{
+  padding:0;white-space:normal;overflow-wrap:normal;
+  word-break:normal;line-height:1.15;text-wrap:balance;
+  font-size:calc(13px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .montaria-opcao{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .montaria-opcao select,
+.shinobi-dialogo .montaria-opcao input[type="number"]{
+  min-height:32px;max-width:100%;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .montaria-motivo{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .montaria-parceiro-hud :focus-visible,
+.shinobi-dialogo .montaria-grupo :focus-visible,
+.shinobi-dialogo .montaria-opcao :focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .montaria-parceiro-hud,
+  html .shinobi-no-sho.sheet .window-content .parceiro-nota-ficha,
+  .shinobi-dialogo .montaria-grupo,
+  .shinobi-dialogo .montaria-opcao{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .montaria-parceiro-hud *,
+  .shinobi-dialogo .montaria-grupo *,
+  .shinobi-dialogo .montaria-opcao{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 31 — UI/a11y (loop 2026-12-28) =====
+   Cena declarada/dureza (LB pp.273–276) nas Manobras +
+   diálogos de declaração + capanga/estilo na ficha NPC:
+   alvo 32px, fonte na escala 112/125%, quebra entre
+   palavras, foco visível, forced-colors, reduced-motion.
+   Estado/motivo em texto. Principal intocada. */
+html .shinobi-no-sho.combat-hud .window-content .cena-declarada-hud{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px;
+  min-width:0;max-width:100%}
+html .shinobi-no-sho.combat-hud .window-content .cena-declarada-hud button{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .cena-declarada-estado,
+html .shinobi-no-sho.sheet .window-content .pdm-capanga-ficha{
+  flex:1 1 100%;margin:0;white-space:normal;overflow-wrap:normal;
+  word-break:normal;line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet .window-content span.pdm-capanga-ficha{
+  display:flex;flex-wrap:wrap;align-items:center;gap:6px}
+html .shinobi-no-sho.sheet .window-content .pdm-capanga-ficha label{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:32px;max-width:100%;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet .window-content .pdm-capanga-ficha input[type="number"]{
+  min-height:32px;max-width:100%;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .cena-grupo{
+  border:0;margin:0;padding:0;min-width:0;max-width:100%}
+.shinobi-dialogo .cena-grupo legend{
+  padding:0;white-space:normal;overflow-wrap:normal;
+  word-break:normal;line-height:1.15;text-wrap:balance;
+  font-size:calc(13px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .cena-opcao{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+.shinobi-dialogo .cena-opcao select,
+.shinobi-dialogo .cena-opcao input[type="number"],
+.shinobi-dialogo .cena-opcao input[type="text"]{
+  min-height:32px;max-width:100%;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .cena-declarada-hud :focus-visible,
+html .shinobi-no-sho.sheet .window-content .pdm-capanga-ficha :focus-visible,
+.shinobi-dialogo .cena-grupo :focus-visible,
+.shinobi-dialogo .cena-opcao :focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .cena-declarada-hud,
+  html .shinobi-no-sho.sheet .window-content .pdm-capanga-ficha,
+  .shinobi-dialogo .cena-grupo,
+  .shinobi-dialogo .cena-opcao{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .cena-declarada-hud *,
+  html .shinobi-no-sho.sheet .window-content .pdm-capanga-ficha *,
+  .shinobi-dialogo .cena-grupo *{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 32 — UI/a11y (loop 2026-12-28) =====
+   Planejar combate (LB p.282) no grupo da cena, missão fora
+   do país (LB pp.286–287) e fontes/corpo/multi: mesmo alvo
+   32px, escala 112/125%, foco visível, forced-colors e
+   reduced-motion das camadas anteriores. Principal intocada. */
+.shinobi-dialogo .cena-opcao input[type="checkbox"]{
+  min-width:20px;min-height:20px;flex:0 0 auto}
+@media (forced-colors:active){
+  .shinobi-dialogo .cena-opcao input[type="checkbox"]{
+    forced-color-adjust:auto}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .cena-declarada-hud *,
+  .shinobi-dialogo .cena-opcao{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 33 — UI/a11y (loop 2026-12-28) =====
+   Gate H1 (R32) visivel na ficha/HUD/item: motivo em texto
+   (nunca so cor/title), botao desabilitado focavel pelo
+   padrao disabled+data-motivo existente, alvo 32px, escala
+   112/125%, palavras inteiras, foco visivel, forced-colors,
+   reduced-motion. */
+html .shinobi-no-sho .window-content .pre-req-h1{
+  display:block;min-width:0;max-width:100%;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;font-weight:600;
+  color:#7a1f1f;font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-poder-efeito-linha>.pre-req-h1{
+  grid-column:1 / -2;justify-self:start;text-align:left}
+html .shinobi-no-sho.combat-hud .window-content .hud-poder-efeito-linha:has(>.efeito-emblema)>.pre-req-h1{
+  grid-column:2 / -2}
+html .shinobi-no-sho .window-content button[aria-disabled="true"][data-sns-motivo]{
+  min-height:32px;cursor:not-allowed}
+html .shinobi-no-sho .window-content .pre-req-h1:focus-visible,
+html .shinobi-no-sho .window-content button[aria-disabled="true"][data-sns-motivo]:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho .window-content .pre-req-h1{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho .window-content button[aria-disabled="true"][data-sns-motivo]{
+    forced-color-adjust:auto;color:GrayText}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho .window-content .pre-req-h1,
+  html .shinobi-no-sho .window-content button[aria-disabled="true"][data-sns-motivo]{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 34 — UI/a11y (loop 2026-12-28) =====
+   Uso direto/concedido Tsubaki no HUD: custo/estado/motivo em
+   texto no proprio botao (nunca so cor/title), alvo 32px,
+   escala 112/125%, palavras inteiras, foco visivel,
+   forced-colors, reduced-motion. Auditoria: stepper de
+   quantidade e +/- de recurso extra voltaram a 24px em
+   camada de design posterior a camada a11y de 32px —
+   restaurado o alvo da casa fora da ficha inicial. */
+html .shinobi-no-sho.combat-hud .window-content .hud-aptidoes button[data-action="usarAptidaoCombate"]{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-uso-estado{
+  display:block;min-width:0;max-width:100%;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;font-weight:600;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .window-content .quantidade-rapida button,
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip button{
+  width:32px;height:32px;min-width:32px;min-height:32px;
+  padding:0;display:inline-flex;align-items:center;
+  justify-content:center}
+html .shinobi-no-sho.combat-hud .window-content .hud-aptidoes button[data-action="usarAptidaoCombate"]:focus-visible,
+html .shinobi-no-sho.sheet.actor .window-content .quantidade-rapida button:focus-visible,
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip button:focus-visible{
+  outline:2px solid var(--sns-foco-claro,#ffd166);outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .hud-uso-estado{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho.sheet.actor .window-content .quantidade-rapida button,
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip button{
+    forced-color-adjust:auto;border:1px solid ButtonText}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .hud-aptidoes button[data-action="usarAptidaoCombate"],
+  html .shinobi-no-sho.sheet.actor .window-content .quantidade-rapida button,
+  html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-carta[data-carta="personagem"] .recurso-extra-chip button{
+    transition:none;animation:none}}
+
+/* Frente 3 rodada 35 — capanga Parceiro (maximo declarado na
+   ficha NPC) e exclusivas Bijuu (modo/motivo/beneficios no
+   HUD): palavras inteiras, escala 112/125%, foco visivel,
+   forced-colors, reduced-motion. */
+.shinobi-no-sho .recurso-maximo-declarado,
+.shinobi-no-sho .jin-motivo-modo,
+.shinobi-no-sho .jin-beneficios-modo{
+  font-size:calc(11.5px * var(--sns-escala-fonte,1));
+  overflow-wrap:break-word}
+.shinobi-no-sho .jin-motivo-modo{display:block}
+.shinobi-no-sho .hud-jinchuuriki button[data-motivo]:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  .shinobi-no-sho .recurso-maximo-declarado,
+  .shinobi-no-sho .jin-motivo-modo,
+  .shinobi-no-sho .jin-beneficios-modo{color:CanvasText}
+  .shinobi-no-sho .hud-jinchuuriki button[data-motivo]:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  .shinobi-no-sho .hud-jinchuuriki button{transition:none}}
+
+/* Frente 3 rodada 36 — resumo do modo Jinchuuriki na ficha
+   e nota da vertente do Jiton no item: palavras inteiras
+   (corrige break-word da camada anterior nestas classes),
+   escala 112/125%, foco visivel, forced-colors,
+   reduced-motion. Estado em texto, nunca so cor. */
+.shinobi-no-sho .jin-modo-atual,
+.shinobi-no-sho .jin-beneficios-modo,
+.shinobi-no-sho .jiton-vertente-nota{
+  font-size:calc(11.5px * var(--sns-escala-fonte,1));
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums}
+.shinobi-no-sho .hud-jinchuuriki .hud-estado:focus-visible,
+.shinobi-no-sho .jin-modo-atual:focus-visible,
+.shinobi-no-sho .jiton-vertente-nota:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  .shinobi-no-sho .jin-modo-atual,
+  .shinobi-no-sho .jin-beneficios-modo,
+  .shinobi-no-sho .jiton-vertente-nota{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  .shinobi-no-sho .jin-modo-atual:focus-visible,
+  .shinobi-no-sho .jiton-vertente-nota:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  .shinobi-no-sho .jin-modo-atual,
+  .shinobi-no-sho .jiton-vertente-nota{transition:none;animation:none}}
+
+/* Frente 3 rodada 37 — gate de aptidao requerida (extras
+   Shikigami) e vertente Jiton provada: motivo em texto no
+   tile/linha (nunca so cor/title), palavras inteiras,
+   escala 112/125%, alvo 32px fora da ficha inicial, foco
+   visivel, forced-colors, reduced-motion. */
+html .shinobi-no-sho .window-content .pre-req-h1,
+.shinobi-no-sho .jiton-vertente-nota{
+  font-size:calc(11.5px * var(--sns-escala-fonte,1));
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums}
+html .shinobi-no-sho .window-content .tab.poderes button[data-motivo],
+html .shinobi-no-sho .window-content .jiton-vertente-opcao,
+html .shinobi-no-sho.combat-hud .window-content button[data-motivo],
+html .shinobi-no-sho .window-content .poder-corpo button[data-motivo]{
+  min-height:32px}
+html .shinobi-no-sho .window-content .pre-req-h1:focus-visible,
+.shinobi-no-sho .jiton-vertente-nota:focus-visible,
+html .shinobi-no-sho .window-content .tab.poderes button[data-motivo]:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content button[data-motivo]:focus-visible,
+html .shinobi-no-sho .window-content .poder-corpo button[data-motivo]:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho .window-content .pre-req-h1,
+  .shinobi-no-sho .jiton-vertente-nota{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho .window-content .tab.poderes button[data-motivo]:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content button[data-motivo]:focus-visible,
+html .shinobi-no-sho .window-content .poder-corpo button[data-motivo]:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho .window-content .pre-req-h1,
+  .shinobi-no-sho .jiton-vertente-nota,
+  html .shinobi-no-sho.combat-hud .window-content button[data-motivo]{
+    transition:none;animation:none}}
+
+/* Frente 3 rodada 38 — seletor de selo Ceu/Terra do
+   Juuinka (ficha Poderes + HUD Modos): estado/motivo/
+   beneficio em texto (nunca so cor/title), palavras
+   inteiras, escala 112/125%, alvo 32px fora da ficha
+   inicial, foco visivel, forced-colors, reduced-motion. */
+.shinobi-no-sho .juuinka-selo-beneficio,
+.shinobi-no-sho .juuinka-selo-motivo{
+  font-size:calc(11.5px * var(--sns-escala-fonte,1));
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums}
+html .shinobi-no-sho .window-content .juuinka-selo-opcao{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho .window-content .juuinka-selo-opcao:focus-visible,
+.shinobi-no-sho .juuinka-selo-motivo:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  .shinobi-no-sho .juuinka-selo-beneficio,
+  .shinobi-no-sho .juuinka-selo-motivo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho .window-content .juuinka-selo-opcao{
+    forced-color-adjust:auto;border:1px solid ButtonText}
+  html .shinobi-no-sho .window-content .juuinka-selo-opcao:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho .window-content .juuinka-selo-opcao,
+  .shinobi-no-sho .juuinka-selo-beneficio,
+  .shinobi-no-sho .juuinka-selo-motivo{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 39 — UI/a11y (loop 2026-12-28) =====
+   Campo de distancia do Lariat (linha do efeito, ficha
+   Poderes + HUD): rotulo/nota em texto visivel (nunca so
+   cor/title), palavras inteiras, escala 112/125%, alvo
+   32px fora da ficha inicial, foco visivel, forced-colors,
+   reduced-motion. Auditoria: .nara-cena estava 24px fora
+   da ficha inicial — volta a 32px (checkbox 20px). */
+html .shinobi-no-sho .window-content .lariat-distancia{
+  display:inline-flex;align-items:center;flex-wrap:wrap;gap:6px;
+  min-height:32px;min-width:0;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho .window-content .lariat-distancia input[type="number"]{
+  min-height:32px;width:5.5em;max-width:100%;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho .window-content .lariat-distancia-nota{
+  display:block;min-width:0;max-width:100%;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;font-weight:600;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha>.lariat-distancia,
+html .shinobi-no-sho.combat-hud.hud-fichario .window-content .hud-poder-efeito-linha>.lariat-distancia-nota{
+  grid-column:1/-1;justify-self:start;text-align:left}
+html .shinobi-no-sho .window-content .nara-cena{min-height:32px}
+html .shinobi-no-sho .window-content .nara-cena input[type="checkbox"]{
+  min-width:20px;min-height:20px;flex:0 0 auto}
+html .shinobi-no-sho .window-content .lariat-distancia input:focus-visible,
+html .shinobi-no-sho .window-content .nara-cena input:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho .window-content .lariat-distancia,
+  html .shinobi-no-sho .window-content .lariat-distancia-nota{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho .window-content .lariat-distancia input[type="number"]{
+    forced-color-adjust:auto;border:1px solid ButtonText}
+  html .shinobi-no-sho .window-content .lariat-distancia input:focus-visible,
+  html .shinobi-no-sho .window-content .nara-cena input:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho .window-content .lariat-distancia,
+  html .shinobi-no-sho .window-content .lariat-distancia-nota,
+  html .shinobi-no-sho .window-content .nara-cena{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 40 — UI/a11y (loop 2026-12-28) =====
+   Tile asas/cauda Ceu/Terra em Ataques (H1 p.57): detalhe/
+   nota/motivo em texto visivel (nunca so cor/title),
+   palavras inteiras, escala 112/125%, alvo 32px fora da
+   ficha inicial, foco visivel, forced-colors,
+   reduced-motion. Auditoria vizinha: motivo sem-unidades
+   em texto no tile e chips de ataque (forma/tipo/machado)
+   com alvo 32px (checkbox/select 20px). */
+html .shinobi-no-sho.combat-hud .window-content .arma-natural-juuinka{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .arma-natural-juuinka-nota,
+html .shinobi-no-sho.combat-hud .window-content .hud-sem-unidades{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;font-weight:600;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-ataques-grade .hud-chip-info{
+  min-height:32px;max-width:100%;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .hud-ataques-grade .hud-chip-info select,
+html .shinobi-no-sho.combat-hud .window-content .hud-ataques-grade .hud-chip-info input[type="checkbox"]{
+  min-width:20px;min-height:20px;flex:0 0 auto}
+html .shinobi-no-sho.combat-hud .window-content .arma-natural-juuinka:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .hud-ataques-grade .hud-chip-info select:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .hud-ataques-grade .hud-chip-info input:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .arma-natural-juuinka-nota,
+  html .shinobi-no-sho.combat-hud .window-content .hud-sem-unidades{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho.combat-hud .window-content .arma-natural-juuinka,
+  html .shinobi-no-sho.combat-hud .window-content .hud-ataques-grade .hud-chip-info{
+    forced-color-adjust:auto;border:1px solid ButtonText}
+  html .shinobi-no-sho.combat-hud .window-content .arma-natural-juuinka:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .arma-natural-juuinka,
+  html .shinobi-no-sho.combat-hud .window-content .arma-natural-juuinka-nota,
+  html .shinobi-no-sho.combat-hud .window-content .hud-ataques-grade .hud-chip-info{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 41 — UI/a11y (loop 2026-12-28) =====
+   Liberacao Senninka em Poderes e quadrado de informacao
+   das Armas Especiais/Cheiro em Equipamentos: estado/motivo
+   em texto visivel (nunca so cor/title), palavras inteiras,
+   escala 112/125%, alvo 32px fora da ficha inicial, foco
+   visivel, forced-colors, reduced-motion. Auditoria
+   vizinha: botoes de bonus Senninka (mesmo bloco) ganham
+   alvo 32px; continuo atual marcado em texto (aria-pressed
+   + motivo), nao so por cor. */
+html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-opcao,
+html .shinobi-no-sho.combat-hud .window-content .hud-controles button[data-action="bonusSenninka"]{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-estado,
+html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-nota,
+html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-motivo,
+html .shinobi-no-sho.combat-hud .window-content .arma-especial-info{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-motivo,
+html .shinobi-no-sho.combat-hud .window-content .arma-especial-pre,
+html .shinobi-no-sho.combat-hud .window-content .arma-especial-cheiro{
+  font-weight:600}
+html .shinobi-no-sho.combat-hud .window-content .arma-especial-info{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;
+  min-height:32px;padding:4px 6px}
+html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-opcao:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .hud-controles button[data-action="bonusSenninka"]:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-estado,
+  html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-nota,
+  html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-motivo,
+  html .shinobi-no-sho.combat-hud .window-content .arma-especial-info{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-opcao,
+  html .shinobi-no-sho.combat-hud .window-content .hud-controles button[data-action="bonusSenninka"]{
+    forced-color-adjust:auto;border:1px solid ButtonText}
+  html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-opcao:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .senninka-liberacao-opcao,
+  html .shinobi-no-sho.combat-hud .window-content .arma-especial-info,
+  html .shinobi-no-sho.combat-hud .window-content .hud-controles button[data-action="bonusSenninka"]{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 42 — UI/a11y (loop 2026-12-28) =====
+   Declaracoes do tile asas/cauda em Ataques, quadrado de
+   regras gerais e estado/motivo do Transferir Chakra em
+   Equipamentos + dialogo quantidade/destino: estado/motivo
+   em texto visivel (nunca so cor/title), palavras inteiras,
+   escala 112/125%, alvo 32px fora da ficha inicial, foco
+   visivel, forced-colors, reduced-motion. */
+html .shinobi-no-sho.combat-hud .window-content .arma-natural-declaracao,
+html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-opcao{
+  display:flex;align-items:center;gap:6px;
+  min-height:32px;max-width:100%;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .arma-natural-declaracao input[type="checkbox"]{
+  min-width:20px;min-height:20px;flex:0 0 auto}
+html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-opcao select,
+html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-opcao input[type="number"]{
+  min-height:32px;font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .arma-especial-regras,
+html .shinobi-no-sho.combat-hud .window-content .transferir-chakra-estado,
+html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-estado{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .arma-especial-regras{
+  display:flex;flex-wrap:wrap;gap:6px;align-items:baseline;
+  min-height:32px;padding:4px 6px}
+html .shinobi-no-sho.combat-hud .window-content .transferir-chakra-estado{
+  display:block;min-height:32px;padding:4px 6px;font-weight:600}
+html .shinobi-no-sho.combat-hud .window-content .arma-natural-declaracao input:focus-visible,
+html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-opcao select:focus-visible,
+html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-opcao input:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .arma-especial-regras,
+  html .shinobi-no-sho.combat-hud .window-content .transferir-chakra-estado,
+  html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-estado{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho.combat-hud .window-content .arma-natural-declaracao,
+  html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-opcao select,
+  html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-opcao input[type="number"]{
+    forced-color-adjust:auto;border:1px solid ButtonText}
+  html .shinobi-no-sho.combat-hud .window-content .arma-natural-declaracao input:focus-visible,
+  html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-opcao select:focus-visible,
+  html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-opcao input:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .arma-natural-declaracao,
+  html .shinobi-no-sho.combat-hud .window-content .arma-especial-regras,
+  html .shinobi-no-sho.combat-hud .window-content .transferir-chakra-estado,
+  html .shinobi-no-sho .shinobi-dialogo .transferir-chakra-opcao{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 43 — UI/a11y (loop 2026-12-28) =====
+   Tile Regeneracao de Vigor em Aptidoes (nota/estado/motivo
+   em texto visivel, nunca so cor/title) e seletor de escolha
+   da ficha do item (Usar Arma ganhou as especiais H1):
+   alvo 32px fora da ficha inicial, palavras inteiras,
+   escala 112/125%, foco visivel, forced-colors,
+   reduced-motion. Alvo da ficha inicial intocado. */
+html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-opcao,
+html .shinobi-no-sho.sheet.item .aptidao-escolha select{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-nota,
+html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-estado{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-estado{
+  font-weight:600}
+html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-opcao:focus-visible,
+html .shinobi-no-sho.sheet.item .aptidao-escolha select:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-nota,
+  html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-estado{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-opcao,
+  html .shinobi-no-sho.sheet.item .aptidao-escolha select{
+    forced-color-adjust:auto;border:1px solid ButtonText}
+  html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-opcao:focus-visible,
+  html .shinobi-no-sho.sheet.item .aptidao-escolha select:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-opcao,
+  html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-nota,
+  html .shinobi-no-sho.combat-hud .window-content .regeneracao-vigor-estado,
+  html .shinobi-no-sho.sheet.item .aptidao-escolha select{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 44 — UI/a11y (loop 2026-12-28) =====
+   Tile concedido Bakuton na ficha Poderes (HUD reusa o
+   botao concedido existente) e quadrado de regras gerais
+   H2 em Equipamentos: estado/motivo em texto visivel
+   (nunca so cor/title), palavras inteiras, escala
+   112/125%, alvo 32px fora da ficha inicial, foco visivel,
+   forced-colors, reduced-motion. Alvo da ficha inicial
+   intocado. */
+html .shinobi-no-sho.sheet.actor .concedido-bakuton-ficha{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .concedido-bakuton-motivo{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;font-weight:600;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .concedido-bakuton-ficha:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.sheet.actor .concedido-bakuton-motivo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho.sheet.actor .concedido-bakuton-ficha{
+    forced-color-adjust:auto;border:1px solid ButtonText}
+  html .shinobi-no-sho.sheet.actor .concedido-bakuton-ficha:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.sheet.actor .concedido-bakuton-ficha,
+  html .shinobi-no-sho.sheet.actor .concedido-bakuton-motivo{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 45 — UI/a11y (loop 2026-12-28) =====
+   Tile concedido Mokuton na ficha Poderes (mesmo padrao do
+   Bakuton R44) e motivo visivel do tile concedido no HUD:
+   estado/motivo em texto visivel (nunca so cor/title),
+   palavras inteiras, escala 112/125%, alvo 32px fora da
+   ficha inicial, foco visivel, forced-colors,
+   reduced-motion. Alvo da ficha inicial intocado. */
+html .shinobi-no-sho.sheet.actor .concedido-mokuton-ficha{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .concedido-mokuton-motivo,
+html .shinobi-no-sho.combat-hud .window-content .concedido-motivo{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;font-weight:600;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.sheet.actor .concedido-mokuton-ficha:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.sheet.actor .concedido-mokuton-motivo,
+  html .shinobi-no-sho.combat-hud .window-content .concedido-motivo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho.sheet.actor .concedido-mokuton-ficha{
+    forced-color-adjust:auto;border:1px solid ButtonText}
+  html .shinobi-no-sho.sheet.actor .concedido-mokuton-ficha:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.sheet.actor .concedido-mokuton-ficha,
+  html .shinobi-no-sho.sheet.actor .concedido-mokuton-motivo,
+  html .shinobi-no-sho.combat-hud .window-content .concedido-motivo{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 46 — UI/a11y (loop 2026-12-28) =====
+   Bloco Daikiga no HUD Poder e na ficha Poderes (saldo
+   armazenado + subacoes) e motivo visivel das acoes
+   especiais/bonus Senjutsu: estado/motivo em texto visivel
+   (nunca so cor/title), palavras inteiras, escala
+   112/125%, alvo 32px fora da ficha inicial, foco visivel,
+   forced-colors, reduced-motion. Alvo da ficha inicial
+   intocado. */
+html .shinobi-no-sho.combat-hud .window-content .daikiga-opcao,
+html .shinobi-no-sho.sheet.actor .daikiga-opcao{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .daikiga-saldo,
+html .shinobi-no-sho.sheet.actor .daikiga-saldo{
+  font-weight:600;font-variant-numeric:tabular-nums;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .daikiga-estado,
+html .shinobi-no-sho.combat-hud .window-content .daikiga-nota,
+html .shinobi-no-sho.sheet.actor .daikiga-estado,
+html .shinobi-no-sho.sheet.actor .daikiga-nota{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .daikiga-opcao-motivo,
+html .shinobi-no-sho.sheet.actor .daikiga-opcao-motivo,
+html .shinobi-no-sho.combat-hud .window-content .executor-r19-motivo,
+html .shinobi-no-sho.combat-hud .window-content .bonus-senjutsu-motivo{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;font-weight:600;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .daikiga-quantidade,
+html .shinobi-no-sho.combat-hud .window-content .daikiga-rodada,
+html .shinobi-no-sho.sheet.actor .daikiga-quantidade,
+html .shinobi-no-sho.sheet.actor .daikiga-rodada{
+  display:inline-flex;align-items:center;gap:6px;min-height:32px;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .daikiga-quantidade input,
+html .shinobi-no-sho.sheet.actor .daikiga-quantidade input{
+  min-height:32px;font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .daikiga-opcao:focus-visible,
+html .shinobi-no-sho.sheet.actor .daikiga-opcao:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .daikiga-quantidade input:focus-visible,
+html .shinobi-no-sho.sheet.actor .daikiga-quantidade input:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .daikiga-rodada input:focus-visible,
+html .shinobi-no-sho.sheet.actor .daikiga-rodada input:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .daikiga-saldo,
+  html .shinobi-no-sho.sheet.actor .daikiga-saldo,
+  html .shinobi-no-sho.combat-hud .window-content .daikiga-opcao-motivo,
+  html .shinobi-no-sho.sheet.actor .daikiga-opcao-motivo,
+  html .shinobi-no-sho.combat-hud .window-content .executor-r19-motivo,
+  html .shinobi-no-sho.combat-hud .window-content .bonus-senjutsu-motivo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho.combat-hud .window-content .daikiga-opcao,
+  html .shinobi-no-sho.sheet.actor .daikiga-opcao{
+    forced-color-adjust:auto;border:1px solid ButtonText}
+  html .shinobi-no-sho.combat-hud .window-content .daikiga-opcao:focus-visible,
+  html .shinobi-no-sho.sheet.actor .daikiga-opcao:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .daikiga-opcao,
+  html .shinobi-no-sho.sheet.actor .daikiga-opcao,
+  html .shinobi-no-sho.combat-hud .window-content .daikiga-opcao-motivo,
+  html .shinobi-no-sho.sheet.actor .daikiga-opcao-motivo,
+  html .shinobi-no-sho.combat-hud .window-content .executor-r19-motivo,
+  html .shinobi-no-sho.combat-hud .window-content .bonus-senjutsu-motivo{
+    transition:none;animation:none}}
+
+/* ===== Frente 3 rodada 47 — UI/a11y (loop 2026-12-28) =====
+   Olho de Aranha (HUD rolagens + ficha Poderes), campo do
+   nivel do Tremor no bloco Daikiga e motivo visivel da
+   pericia bloqueada nas rolagens: estado/motivo em texto
+   visivel (nunca so cor/title), palavras inteiras, escala
+   112/125%, alvo 32px, foco visivel, forced-colors,
+   reduced-motion. */
+html .shinobi-no-sho.combat-hud .window-content .olho-aranha-declarar,
+html .shinobi-no-sho.sheet.actor .olho-aranha-declarar{
+  min-height:32px;max-width:100%;height:auto;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .olho-aranha-estado,
+html .shinobi-no-sho.sheet.actor .olho-aranha-estado{
+  font-weight:600;font-variant-numeric:tabular-nums;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .olho-aranha-detalhe,
+html .shinobi-no-sho.combat-hud .window-content .olho-aranha-nota,
+html .shinobi-no-sho.sheet.actor .olho-aranha-detalhe,
+html .shinobi-no-sho.sheet.actor .olho-aranha-nota{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .olho-aranha-motivo,
+html .shinobi-no-sho.sheet.actor .olho-aranha-motivo,
+html .shinobi-no-sho.combat-hud .window-content .daikiga-tremor-motivo,
+html .shinobi-no-sho.sheet.actor .daikiga-tremor-motivo,
+html .shinobi-no-sho.combat-hud .window-content .rolagem-pericia-motivo{
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;text-wrap:balance;font-weight:600;
+  font-variant-numeric:tabular-nums;
+  font-size:calc(11.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .daikiga-tremor,
+html .shinobi-no-sho.sheet.actor .daikiga-tremor{
+  display:inline-flex;align-items:center;gap:6px;min-height:32px;
+  white-space:normal;overflow-wrap:normal;word-break:normal;
+  line-height:1.15;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .daikiga-tremor input,
+html .shinobi-no-sho.sheet.actor .daikiga-tremor input{
+  min-height:32px;font-variant-numeric:tabular-nums;
+  font-size:calc(12.5px * var(--sns-escala-fonte,1))}
+html .shinobi-no-sho.combat-hud .window-content .olho-aranha-declarar:focus-visible,
+html .shinobi-no-sho.sheet.actor .olho-aranha-declarar:focus-visible,
+html .shinobi-no-sho.combat-hud .window-content .daikiga-tremor input:focus-visible,
+html .shinobi-no-sho.sheet.actor .daikiga-tremor input:focus-visible{
+  outline:2px solid currentColor;outline-offset:2px}
+@media (forced-colors:active){
+  html .shinobi-no-sho.combat-hud .window-content .olho-aranha-estado,
+  html .shinobi-no-sho.sheet.actor .olho-aranha-estado,
+  html .shinobi-no-sho.combat-hud .window-content .olho-aranha-motivo,
+  html .shinobi-no-sho.sheet.actor .olho-aranha-motivo,
+  html .shinobi-no-sho.combat-hud .window-content .daikiga-tremor-motivo,
+  html .shinobi-no-sho.sheet.actor .daikiga-tremor-motivo,
+  html .shinobi-no-sho.combat-hud .window-content .rolagem-pericia-motivo{
+    forced-color-adjust:auto;background:Canvas;color:CanvasText;
+    box-shadow:none}
+  html .shinobi-no-sho.combat-hud .window-content .olho-aranha-declarar,
+  html .shinobi-no-sho.sheet.actor .olho-aranha-declarar{
+    forced-color-adjust:auto;border:1px solid ButtonText}
+  html .shinobi-no-sho.combat-hud .window-content .olho-aranha-declarar:focus-visible,
+  html .shinobi-no-sho.sheet.actor .olho-aranha-declarar:focus-visible{
+    outline-color:Highlight}}
+@media (prefers-reduced-motion:reduce){
+  html .shinobi-no-sho.combat-hud .window-content .olho-aranha-declarar,
+  html .shinobi-no-sho.sheet.actor .olho-aranha-declarar,
+  html .shinobi-no-sho.combat-hud .window-content .olho-aranha-motivo,
+  html .shinobi-no-sho.sheet.actor .olho-aranha-motivo{
+    transition:none;animation:none}}

@@ -17,10 +17,10 @@
   {{#if ficha.cadeia}}
   <div class="item-acoes">
     {{#if ficha.cadeia.anterior}}
-    <button type="button" data-action="abrirEfeito" data-efeito-id="{{ficha.cadeia.anterior.id}}" data-origem="{{ficha.origemNome}}" data-origem-tipo="{{ficha.origemTipo}}">← {{ficha.cadeia.anterior.nome}}</button>
+    <button type="button" data-action="abrirEfeito" data-efeito-id="{{ficha.cadeia.anterior.id}}" data-origem="{{ficha.origemNome}}" data-origem-tipo="{{ficha.origemTipo}}"><span aria-hidden="true">←</span> {{ficha.cadeia.anterior.nome}}</button>
     {{/if}}
     {{#if ficha.cadeia.proximo}}
-    <button type="button" data-action="abrirEfeito" data-efeito-id="{{ficha.cadeia.proximo.id}}" data-origem="{{ficha.origemNome}}" data-origem-tipo="{{ficha.origemTipo}}">{{ficha.cadeia.proximo.nome}}{{#if ficha.cadeia.proximo.nivel}} (Nv {{ficha.cadeia.proximo.nivel}}){{/if}} →</button>
+    <button type="button" data-action="abrirEfeito" data-efeito-id="{{ficha.cadeia.proximo.id}}" data-origem="{{ficha.origemNome}}" data-origem-tipo="{{ficha.origemTipo}}">{{ficha.cadeia.proximo.nome}}{{#if ficha.cadeia.proximo.nivel}} ({{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{ficha.cadeia.proximo.nivel}}){{/if}} <span aria-hidden="true">→</span></button>
     {{/if}}
   </div>
   {{/if}}
@@ -81,6 +81,21 @@
   {{#if ficha.escolha.estado}}<p class="ajuda aptidao-escolha-estado"{{#if ficha.escolha.pendente}} role="note"{{/if}}>{{ficha.escolha.estado}}</p>{{/if}}
   {{else if ficha.categoriaLegadaExibir}}
   {{#unless ficha.origemNome}}<p class="aptidao-pre"><strong>{{localize "SHINOBI.Item.CategoriaEscolhida"}}:</strong> {{ficha.categoriaLegadaExibir}}</p>{{/unless}}
+  {{/if}}
+
+  {{#if ficha.maximizarEscolha}}
+  <div class="item-grade aptidao-escolha maximizar-escolha">
+    <label class="item-campo item-campo-largo">
+      <span class="item-rotulo">{{ficha.maximizarEscolha.rotulo}}</span>
+      {{#if modoEditar}}
+      <input type="hidden" name="system.escolha.tipo" value="maximizarPoder" />
+      <select name="system.escolha.valor" aria-label="{{ficha.maximizarEscolha.rotulo}}" aria-describedby="maximizar-estado-{{ficha.subtipo}}">{{#each ficha.maximizarEscolha.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      {{else}}
+      <span class="item-valor">{{#if ficha.maximizarEscolha.pendente}}{{localize "SHINOBI.Loc.EscolhaPendenteMinusculo"}}{{else}}{{ficha.maximizarEscolha.nome}}{{/if}}</span>
+      {{/if}}
+    </label>
+  </div>
+  <p class="ajuda aptidao-escolha-estado" id="maximizar-estado-{{ficha.subtipo}}"{{#if ficha.maximizarEscolha.pendente}} role="note"{{/if}}>{{ficha.maximizarEscolha.estado}}</p>
   {{/if}}
 
   {{#if ficha.mangekyou}}

@@ -31,7 +31,7 @@
   <ul class="item-lista-efeitos poder-slots">
     {{#each ficha.slots as |s|}}
     <li class="item-linha-efeito poder-slot{{#if s.pendente}} poder-slot-pendente{{/if}}{{#if s.acima}} esmaecido{{/if}}">
-      <span class="item-linha-nome">Nv {{s.nivel}} — {{s.nome}}</span>
+      <span class="item-linha-nome">{{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{s.nivel}} — {{s.nome}}</span>
       <span class="item-linha-detalhe">{{s.estado}}</span>
     </li>
     {{/each}}

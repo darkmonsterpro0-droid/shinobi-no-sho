@@ -31,9 +31,10 @@
       <input name="system.alcance" {{#unless modoEditar}}disabled{{/unless}} type="text" value="{{system.alcance}}" />
     </label>
     {{#if ficha.catalogo}}
-    <div class="item-campo item-campo-leitura" data-tooltip="{{ficha.catalogo.fonte}}">
+    {{!-- Frente 3 R3: fonte só no hover era inalcançável por teclado/leitor. --}}
+    <div class="item-campo item-campo-leitura" tabindex="0" role="note" data-tooltip="{{ficha.catalogo.fonte}}" aria-label="{{localize "SHINOBI.Manuseio"}}: {{ficha.catalogo.manuseio}}{{#if ficha.catalogo.desMinimo}} · {{localize "SHINOBI.Loc.DesAbrev"}} {{ficha.catalogo.desMinimo}}+{{/if}}{{#if ficha.catalogo.duasMaos}} · {{localize "SHINOBI.Item.DuasMaos"}}{{/if}} — {{ficha.catalogo.fonte}}">
       <span class="item-rotulo">{{localize "SHINOBI.Manuseio"}}</span>
-      <span class="item-valor">{{ficha.catalogo.manuseio}}{{#if ficha.catalogo.desMinimo}} · Des {{ficha.catalogo.desMinimo}}+{{/if}}{{#if ficha.catalogo.duasMaos}} · {{localize "SHINOBI.Item.DuasMaos"}}{{/if}}</span>
+      <span class="item-valor">{{ficha.catalogo.manuseio}}{{#if ficha.catalogo.desMinimo}} · {{localize "SHINOBI.Loc.DesAbrev"}} {{ficha.catalogo.desMinimo}}+{{/if}}{{#if ficha.catalogo.duasMaos}} · {{localize "SHINOBI.Item.DuasMaos"}}{{/if}}</span>
     </div>
     {{/if}}
     <label class="item-campo">

@@ -32,6 +32,21 @@
   <p class="aptidao-pre"><strong>{{localize "SHINOBI.Item.CategoriaEscolhida"}}:</strong> {{ficha.categoriaLegadaExibir}}</p>
   {{/if}}
 
+  {{#if ficha.maximizarEscolha}}
+  <div class="item-grade aptidao-escolha maximizar-escolha">
+    <label class="item-campo item-campo-largo">
+      <span class="item-rotulo">{{ficha.maximizarEscolha.rotulo}}</span>
+      {{#if modoEditar}}
+      <input type="hidden" name="system.escolha.tipo" value="maximizarPoder" />
+      <select name="system.escolha.valor" aria-label="{{ficha.maximizarEscolha.rotulo}}" aria-describedby="maximizar-estado-{{ficha.subtipo}}">{{#each ficha.maximizarEscolha.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      {{else}}
+      <span class="item-valor">{{#if ficha.maximizarEscolha.pendente}}{{localize "SHINOBI.Loc.EscolhaPendenteMinusculo"}}{{else}}{{ficha.maximizarEscolha.nome}}{{/if}}</span>
+      {{/if}}
+    </label>
+  </div>
+  <p class="ajuda aptidao-escolha-estado" id="maximizar-estado-{{ficha.subtipo}}"{{#if ficha.maximizarEscolha.pendente}} role="note"{{/if}}>{{ficha.maximizarEscolha.estado}}</p>
+  {{/if}}
+
   {{#if ficha.preRequisitos.length}}
   <div class="aptidao-pre-bloco">
     <span class="item-rotulo">{{localize "SHINOBI.PreRequisitos"}}</span>
@@ -64,7 +79,7 @@
   </div>
   {{/if}}
   {{#unless ficha.catalogo}}
-  <details class="aptidao-editar-detalhes"><summary>{{localize "SHINOBI.Editar"}}</summary>
+  <details class="aptidao-editar-detalhes"><summary>{{localize "SHINOBI.Editar"}}<span class="sr-only">: {{nomeItem}}</span></summary>
   <div class="item-grade aptidao-editar">
     <label class="item-campo">
       <span class="item-rotulo">{{localize "SHINOBI.Item.CategoriaEscolhida"}}</span>

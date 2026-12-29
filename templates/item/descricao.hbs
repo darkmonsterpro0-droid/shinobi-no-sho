@@ -14,7 +14,7 @@
     {{#if ficha.catalogo}}
       {{#if descricaoCompleta}}
       <details class="aptidao-descricao-completa poder-descricao-completa">
-        <summary>{{localize "SHINOBI.DescricaoCompleta"}}</summary>
+        <summary>{{localize "SHINOBI.DescricaoCompleta"}}{{#if nomeItem}}<span class="sr-only">: {{nomeItem}}</span>{{/if}}</summary>
         <div class="item-descricao-texto" tabindex="0" role="region" aria-label="{{localize "SHINOBI.Descricao"}}{{#if nomeItem}}: {{nomeItem}}{{/if}}">{{descricaoCompleta}}</div>
       </details>
       {{/if}}
@@ -22,7 +22,7 @@
       {{#unless modoEditar}}
         {{#if descricaoCompleta}}
         <details class="aptidao-descricao-completa poder-descricao-completa">
-          <summary>{{localize "SHINOBI.DescricaoCompleta"}}</summary>
+          <summary>{{localize "SHINOBI.DescricaoCompleta"}}{{#if nomeItem}}<span class="sr-only">: {{nomeItem}}</span>{{/if}}</summary>
           <div class="item-descricao-texto" tabindex="0" role="region" aria-label="{{localize "SHINOBI.Descricao"}}{{#if nomeItem}}: {{nomeItem}}{{/if}}">{{descricaoCompleta}}</div>
         </details>
         {{/if}}

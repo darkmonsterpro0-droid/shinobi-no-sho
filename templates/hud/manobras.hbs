@@ -34,6 +34,8 @@
     <button type="button" data-action="seSoltarVoltar" data-acao="padrao" data-custos-acao="padrao">{{localize "SHINOBI.Loc.Voltar"}}</button>
   </div>
   {{/if}}
+  {{!-- R17 — vítima do vínculo Nara (LB p.169): escapar é ação padrão (Força × Dif gravada); só aparece com vínculo vigente. --}}
+  {{#each agarre.vinculosNara as |v|}}<div class="item"><button type="button" data-action="escaparVinculoNara" data-efeito-id="{{v.efeitoId}}" data-acao="padrao" data-custos-acao="padrao" aria-label="{{localize "SHINOBI.Loc.EscaparVinculoNaraAria"}} {{v.dif}}">{{localize "SHINOBI.Loc.EscaparVinculoNara"}} (Dif {{v.dif}})</button></div>{{/each}}
   <h4>{{localize "SHINOBI.Manobras.Especiais"}}</h4>
   <div class="item hud-manobras-especiais">
     {{#if agarre.comoAgarrador.length}}
@@ -56,8 +58,8 @@
   </div>
   {{/if}}
   <div class="item">
-    <button type="button" data-action="danoQueda" aria-label="{{localize "SHINOBI.Hud.DanoQueda"}}" title="{{localize "SHINOBI.Hud.DanoQuedaDica"}}">{{localize "SHINOBI.Hud.DanoQueda"}}</button>
-    <button type="button" data-action="usarMedicina" aria-label="{{localize "SHINOBI.Hud.Medicina"}}" title="{{localize "SHINOBI.Hud.MedicinaDica"}}">{{localize "SHINOBI.Hud.Medicina"}}</button>
+    <button type="button" data-action="danoQueda" aria-label="{{localize "SHINOBI.Hud.DanoQueda"}} — {{localize "SHINOBI.Hud.DanoQuedaDica"}}">{{localize "SHINOBI.Hud.DanoQueda"}}</button>
+    <button type="button" data-action="usarMedicina" aria-label="{{localize "SHINOBI.Hud.Medicina"}} — {{localize "SHINOBI.Hud.MedicinaDica"}}">{{localize "SHINOBI.Hud.Medicina"}}</button>
   </div>
   {{#if temSaqueRapido}}
   <h3>{{localize "SHINOBI.Hud.GrupoParcial"}}</h3>
@@ -65,4 +67,27 @@
     <button type="button" data-action="rebaterProjetil" aria-label="{{localize "SHINOBI.Manobras.RebaterProjetil"}}{{#if (lookup vetoManobra 'rebaterProjetil')}} — {{lookup vetoManobra 'rebaterProjetil'}}{{/if}}" {{#if (lookup vetoManobra 'rebaterProjetil')}}disabled title="{{lookup vetoManobra 'rebaterProjetil'}}" data-motivo="{{lookup vetoManobra 'rebaterProjetil'}}"{{/if}}>{{localize "SHINOBI.Manobras.RebaterProjetil"}}</button>
   </div>
   {{/if}}
+  {{!-- Frente 3 R30 — Montaria (LB pp.269–270) e Comandar
+    Parceiro (LB p.269): declaração da cena; executor recalcula
+    gate/posse. Parceiro só p/ quem possui/declarou; estado
+    declarado em texto, divisor honesto (mesa divide). --}}
+  <h3>{{localize "SHINOBI.Loc.GrupoMontariaParceiro"}}</h3>
+  <div class="item montaria-parceiro-hud" role="group" aria-label="{{localize "SHINOBI.Loc.GrupoMontariaParceiro"}}">
+    <button type="button" data-action="montariaLB" aria-label="{{localize "SHINOBI.Loc.MontariaAria"}}">{{localize "SHINOBI.Loc.MontariaBotao"}}</button>
+    {{#if montariaParceiroHud.temParceiro}}<button type="button" data-action="comandarParceiroLB" aria-label="{{localize "SHINOBI.Loc.ParceiroAria"}}">{{localize "SHINOBI.Loc.ParceiroBotao"}}</button>{{/if}}
+    {{#if montariaParceiroHud.parceiroDeclarado}}<p class="montaria-parceiro-estado">{{localize "SHINOBI.Loc.ParceiroDeclarado" divisor=montariaParceiroHud.parceiroDeclarado.divisor}}</p>
+    <button type="button" data-action="limparParceiroLB" aria-label="{{localize "SHINOBI.Loc.ParceiroLimparAria"}}">{{localize "SHINOBI.Loc.ParceiroLimpar"}}</button>{{/if}}
+  </div>
+  {{!-- Frente 3 R31 — Cena declarada (LB pp.273–276):
+    camuflagem/objeto alvo/assustado-sem-afastar declarados
+    p/ os próximos ataques e testes; dureza de objeto já
+    atingido delega ao executor. Sem declaração = atual. --}}
+  <h3>{{localize "SHINOBI.Loc.GrupoCenaDeclarada"}}</h3>
+  <div class="item cena-declarada-hud" role="group" aria-label="{{localize "SHINOBI.Loc.GrupoCenaDeclarada"}}">
+    <button type="button" data-action="declararCenaLB" aria-label="{{localize "SHINOBI.Loc.CenaDeclaradaAria"}}">{{localize "SHINOBI.Loc.CenaDeclaradaBotao"}}</button>
+    <button type="button" data-action="durezaObjetoLB" aria-label="{{localize "SHINOBI.Loc.DurezaObjetoAria"}}">{{localize "SHINOBI.Loc.DurezaObjetoBotao"}}</button>
+    <button type="button" data-action="planejarCombateLB" aria-label="{{localize "SHINOBI.Loc.PlanejamentoAria"}}">{{localize "SHINOBI.Loc.PlanejamentoBotao"}}</button>
+    {{#if cenaDeclaradaHud}}<p class="cena-declarada-estado" role="status">{{localize "SHINOBI.Loc.CenaDeclaradaEstado" resumo=cenaDeclaradaHud.resumo}}</p>
+    <button type="button" data-action="limparCenaLB" aria-label="{{localize "SHINOBI.Loc.CenaLimparAria"}}">{{localize "SHINOBI.Loc.CenaLimpar"}}</button>{{/if}}
+  </div>
 </section>

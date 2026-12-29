@@ -28,7 +28,7 @@
   {{/if}}
   {{#if ficha.podeUsar}}
   <div class="item-acoes poder-acoes">
-    <button type="button" data-action="usarEfeito" aria-label="{{localize "SHINOBI.Usar"}} {{nomeItem}}">{{localize "SHINOBI.Usar"}}</button>
+    <button type="button" data-action="usarEfeito" aria-label="{{localize "SHINOBI.Usar"}} {{nomeItem}}{{#if ficha.preReqH1Texto}} — {{ficha.preReqH1Texto}}{{/if}}"{{#if ficha.preReqH1Bloqueia}} disabled title="{{ficha.preReqH1Texto}}" data-motivo="{{ficha.preReqH1Texto}}"{{/if}}>{{localize "SHINOBI.Usar"}}</button>
   </div>
   {{/if}}
 </section>

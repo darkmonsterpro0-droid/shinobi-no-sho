@@ -1,6 +1,6 @@
 {{!-- templates/actor/header.hbs — parte "header" da ficha (v2.41.0 bloco 4: alternância Jogar/Editar na faixa de título; no Jogar, identidade/tamanho/NC/dureza manual/máx. de absorção e trocar retrato/token ficam travados — vitais atuais continuam editáveis; v2.39.0: PARTS de verdade; v2.40.0: cabeçalho compacto numa faixa — nome, identidade numa linha, Vitalidade/Chakra compactos e CC/CD/ESQ/LM + iniciativa/deslocamento sempre visíveis; mesmos campos e ações) --}}
 <div class="sheet-header-wrap">
-  <div class="sheet-titulo"><span class="sheet-titulo-nome">Shinobi no Sho</span>{{#if podeEditarModo}}<span class="modo-alternar" role="group" aria-label="{{localize "SHINOBI.ModoFicha"}}"><button type="button" data-action="alternarModo" data-modo="jogar" class="modo-opcao{{#if modoJogar}} ativa{{/if}}" aria-pressed="{{modoJogar}}">{{localize "SHINOBI.ModoJogar"}}</button><button type="button" data-action="alternarModo" data-modo="editar" class="modo-opcao{{#if modoEditar}} ativa{{/if}}" aria-pressed="{{modoEditar}}">{{localize "SHINOBI.ModoEditar"}}</button></span>{{/if}}</div>
+  <div class="sheet-titulo"><span class="sheet-titulo-nome">Shinobi no Sho<span class="sheet-titulo-sub">{{localize "SHINOBI.Loc.FichaDeShinobi"}}</span></span>{{#if podeEditarModo}}<span class="modo-alternar" role="group" aria-label="{{localize "SHINOBI.ModoFicha"}}"><button type="button" data-action="alternarModo" data-modo="jogar" class="modo-opcao{{#if modoJogar}} ativa{{/if}}" aria-pressed="{{modoJogar}}">{{localize "SHINOBI.ModoJogar"}}</button><button type="button" data-action="alternarModo" data-modo="editar" class="modo-opcao{{#if modoEditar}} ativa{{/if}}" aria-pressed="{{modoEditar}}">{{localize "SHINOBI.ModoEditar"}}</button></span>{{/if}}</div>
   {{!-- v2.27.0 — Sem o módulo do compêndio, a ficha avisa (o resto funciona, só o arrastar do compêndio não). --}}
   {{#if compendioAusente}}<p class="aviso" role="note">{{localize "SHINOBI.CompendioAusente"}}</p>{{/if}}
   <header class="sheet-header">
@@ -32,14 +32,26 @@
         {{!-- v2.42.0 — Pergaminho de Missão: subtítulo de relatório (clã · patente · vila, só leitura; os campos editáveis continuam abaixo) + carimbo circular de NC. --}}
         {{!-- v3.17.0 — selo do Estudante (sem PP, LB p. 27–28) e modo PdM por ator (LB p. 280–281). --}}
         {{#if estudanteAcademia}}<p class="selo-estudante"><strong>{{localize "SHINOBI.Loc.EstudanteSemPP"}}</strong></p>{{/if}}
-        {{#if eNpc}}<label class="so-editar">PdM
+        {{#if eNpc}}<label class="so-editar">{{localize "SHINOBI.Loc.PdM"}}
           <select name="system.pdm.modo" {{#if modoJogar}}disabled{{/if}} aria-label="{{localize "SHINOBI.Loc.ModoPdM"}}">
             {{#if pdmModoForaLista}}<option value="{{pdmModo}}" selected>{{#if pdmModo}}{{pdmModo}} {{localize "SHINOBI.Loc.AtualParenteses"}}{{else}}{{localize "SHINOBI.Loc.Selecionar"}}{{/if}}</option>{{/if}}
             <option value="completo" {{#if (eq pdmModo "completo")}}selected{{/if}}>{{localize "SHINOBI.Loc.PdmCompleto"}}</option>
             <option value="simplificado" {{#if (eq pdmModo "simplificado")}}selected{{/if}}>{{localize "SHINOBI.Loc.PdmSimplificado"}}</option>
             <option value="capanga" {{#if (eq pdmModo "capanga")}}selected{{/if}}>{{localize "SHINOBI.Loc.PdmCapanga"}}</option>
           </select></label>
-        <label class="so-editar">{{localize "SHINOBI.Loc.Estilo"}} <input name="system.pdm.estilo" {{#if modoJogar}}readonly{{/if}} type="text" value="{{system.pdm.estilo}}" title="{{system.pdm.estilo}}" /></label>{{/if}}
+        {{!-- Frente 3 R31 — estilo do PdM simplificado (LB p.281): seletor do catálogo; legado fora da lista preservado. --}}
+        <label class="so-editar">{{localize "SHINOBI.Loc.Estilo"}}
+          <select name="system.pdm.estilo" {{#if modoJogar}}disabled{{/if}} aria-label="{{localize "SHINOBI.Loc.EstiloPdM"}}">
+            <option value="" {{#unless pdmEstilo}}selected{{/unless}}>{{localize "SHINOBI.Loc.EstiloPdMNenhum"}}</option>
+            {{#if pdmEstiloForaLista}}<option value="{{pdmEstilo}}" selected>{{pdmEstilo}} {{localize "SHINOBI.Loc.AtualParenteses"}}</option>{{/if}}
+            {{#each pdmEstilos as |e|}}<option value="{{e.id}}" {{#if e.selecionado}}selected{{/if}}>{{e.rotulo}}</option>{{/each}}
+          </select></label>
+        {{!-- Frente 3 R31 — capanga Parceiro (LB p.281): declaração no schema system.pdm (R35), só no Editar. --}}
+        {{#if pdmCapanga}}<span class="pdm-capanga-ficha so-editar" role="group" aria-label="{{localize "SHINOBI.Loc.CapangaParceiro"}}">
+          <label><input name="system.pdm.parceiro" {{#if modoJogar}}disabled{{/if}} type="checkbox" {{checked pdmCapangaDecl.parceiro}} aria-label="{{localize "SHINOBI.Loc.CapangaParceiro"}}" /> {{localize "SHINOBI.Loc.CapangaParceiro"}}</label>
+          <label>{{localize "SHINOBI.Loc.CapangaVitDeclarada"}} <input name="system.pdm.vitalidadeDeclarada" {{#if modoJogar}}disabled{{/if}} type="number" inputmode="numeric" min="2" max="999" step="1" value="{{pdmCapangaDecl.vitalidadeDeclarada}}" aria-label="{{localize "SHINOBI.Loc.CapangaVitDeclarada"}}" /></label>
+          <label><input name="system.pdm.falhaExplicita" {{#if modoJogar}}disabled{{/if}} type="checkbox" {{checked pdmCapangaDecl.falhaExplicita}} aria-label="{{localize "SHINOBI.Loc.CapangaFalhaExplicita"}}" /> {{localize "SHINOBI.Loc.CapangaFalhaExplicita"}}</label>
+        </span>{{/if}}{{/if}}
         <p class="header-subtitulo" title="{{#unless semClaSelecionado}}{{claAtual}} · {{/unless}}{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}{{localize "SHINOBI.Loc.SemPatente"}}{{/if}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}">{{#unless semClaSelecionado}}{{claAtual}} · {{/unless}}{{#if system.identidade.patente}}{{system.identidade.patente}}{{else}}{{localize "SHINOBI.Loc.SemPatente"}}{{/if}}{{#if system.identidade.vila}} · {{system.identidade.vila}}{{/if}}</p>
         {{!-- v2.81.0 — Carimbo em camadas de imagem: círculo, rótulo NC e cada dígito são SVG separados. --}}
         <div class="carimbo-nc" data-estado-selo="{{estadoSelo.id}}" role="img" aria-label="NC {{system.nivel}} — {{estadoSelo.rotulo}}">
@@ -80,7 +92,7 @@
         </span>
         {{!-- v2.40.4 — Tamanho no sempre visível (pedido do usuário; saiu do rodapé da Principal). Select compacto com os tamanhos do livro (LB p. 271–272); o valor continua em system.tamanho. --}}
         <label>{{localize "SHINOBI.Tamanho"}}
-          <select name="system.tamanho" {{#if modoJogar}}disabled title="{{localize "SHINOBI.Loc.ModoJogarTrocarTamanho"}}"{{/if}} aria-label="{{localize "SHINOBI.Tamanho"}}">
+          <select name="system.tamanho" {{#if modoJogar}}disabled{{/if}} title="{{#if modoJogar}}{{localize "SHINOBI.Loc.ModoJogarTrocarTamanho"}} {{/if}}{{localize "SHINOBI.Loc.TamanhoTokenNota"}}" aria-label="{{localize "SHINOBI.Tamanho"}}">
             {{#if tamanhoForaLista}}<option value="{{system.tamanho}}" selected>{{#if system.tamanho}}{{system.tamanho}} {{localize "SHINOBI.Loc.AtualParenteses"}}{{else}}{{localize "SHINOBI.Loc.Selecionar"}}{{/if}}</option>{{/if}}
             <option value="Minúsculo" {{#if (eq system.tamanho "Minúsculo")}}selected{{/if}}>{{localize "SHINOBI.Loc.TamanhoMinusculo"}}</option>
             <option value="Diminuto" {{#if (eq system.tamanho "Diminuto")}}selected{{/if}}>{{localize "SHINOBI.Loc.TamanhoDiminuto"}}</option>
@@ -133,14 +145,14 @@
     {{else}}
     <div class="recurso recurso-vitalidade{{#unless (gte pctVitalidade 25)}} recurso-critico{{/unless}}">
       <span class="recurso-nome">{{localize "SHINOBI.Vitalidade"}}</span>
-      <div class="recurso-barra" role="meter" aria-valuenow="{{vitalidadeMeter}}" aria-valuemin="-99" aria-valuemax="{{vitalidadeMaxMeter}}" aria-label="{{localize "SHINOBI.Vitalidade"}}" aria-valuetext="{{system.recursos.vitalidade.value}} {{localize "SHINOBI.Criacao.De"}} {{system.recursos.vitalidade.max}}">
+      <div class="recurso-barra" role="meter" aria-valuenow="{{vitalidadeMeter}}" aria-valuemin="-99" aria-valuemax="{{vitalidadeMaxMeter}}" aria-label="{{localize "SHINOBI.Vitalidade"}}" aria-valuetext="{{system.recursos.vitalidade.value}} {{localize "SHINOBI.Criacao.De"}} {{vitalidadeMaxExibida}}">
         <span class="recurso-preenchimento" style="width: {{pctVitalidade}}%"></span>
       </div>
       <span class="recurso-valores">
         <label><span class="sr-only">{{localize "SHINOBI.Atual"}}</span>
           {{#if system.derivados.bijuuSolta}}<span class="recurso-infinito" role="note" aria-label="{{localize "SHINOBI.Vitalidade"}} {{localize "SHINOBI.Atual"}}: ∞">∞</span>{{else}}<input name="system.recursos.vitalidade.value" type="number" inputmode="numeric" min="-99" max="9999" step="1" value="{{system.recursos.vitalidade.value}}" aria-label="{{localize "SHINOBI.Vitalidade"}} {{localize "SHINOBI.Atual"}}" />{{/if}}
         </label>
-        <span class="recurso-maximo">/ <strong>{{#if system.derivados.bijuuSolta}}∞{{else}}{{system.recursos.vitalidade.max}}{{/if}}</strong></span>
+        <span class="recurso-maximo">/ <strong>{{#if system.derivados.bijuuSolta}}∞{{else}}{{vitalidadeMaxExibida}}{{/if}}</strong></span>{{#if vitalidadeMaxDeclarada}}<span class="recurso-maximo-declarado" role="note">{{localize "SHINOBI.Loc.CapangaVitMaxDeclarada" vit=vitalidadeMaxDeclarada}}</span>{{/if}}
       </span>
     </div>
     <div class="recurso recurso-chakra{{#unless (gte pctChakra 25)}} recurso-critico{{/unless}}">

@@ -48,6 +48,18 @@
     <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.DanoCorpoACorpo"}}: {{danoCorpoACorpo}} · {{localize "SHINOBI.Kuchiyose.VitalidadeMetade"}}</p>
     {{else}}
     <p class="ficha-estado">{{localize "SHINOBI.Kuchiyose.PoderInfo"}}: {{kuchiyose.item.name}} — {{localize "SHINOBI.Nivel"}} {{kuchiyose.nivel}} ({{#if kuchiyose.comoHijutsu}}{{localize "SHINOBI.Kuchiyose.Hijutsu"}}{{else}}{{localize "SHINOBI.Kuchiyose.Comum"}}{{/if}}) · {{localize "SHINOBI.Kuchiyose.Custo"}} {{kuchiyoseCusto}} · {{localize "SHINOBI.Kuchiyose.UsosRestantes"}} {{usosKuchiyoseRestantes}}</p>
+    {{!-- R23 — nível usado do Kuchiyose: teto de NC e custo de
+      cada opção; padrão é o nível comprado. --}}
+    <div class="campo-linha">
+      <label class="kuchiyose-nivel-usado">{{localize "SHINOBI.Loc.KuchiyoseNivelUsado"}}
+        <select name="kuchiyoseNivelUsado" aria-label="{{localize "SHINOBI.Loc.KuchiyoseNivelUsado"}}">
+          {{#each kuchiyoseNiveisUsados as |op|}}<option value="{{op.nivel}}"{{#if op.selecionado}} selected{{/if}}>{{op.rotulo}}</option>{{/each}}
+        </select>
+      </label>
+    </div>
+    <p class="ficha-estado kuchiyose-nivel-usado-nota">{{localize "SHINOBI.Loc.KuchiyoseNivelUsadoNota"}}</p>
+    {{!-- Frente 3 R30 — Comandar Parceiro (LB p.269): divisor declarado no HUD, dano não dividido (arredondamento não consta). --}}
+    <p class="ficha-estado parceiro-nota-ficha">{{localize "SHINOBI.Loc.ParceiroNota"}}</p>
     <h3>{{localize "SHINOBI.Loc.SelecionarFichasInvocacao"}}</h3>
     <p class="ficha-estado">{{localize "SHINOBI.Loc.KuchiyosePoderParteAntes"}} {{kuchiyoseCusto}} {{localize "SHINOBI.Loc.DeChakraDepois"}}</p>
     {{#each invocacoes as |inv|}}

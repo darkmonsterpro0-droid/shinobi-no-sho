@@ -3,6 +3,14 @@
 {{#if actor}}
 <section class="hud-rolagens" aria-label="{{localize "SHINOBI.Hud.Rolagens"}}">
   <h2>{{localize "SHINOBI.Hud.Rolagens"}}</h2>
+  {{!-- R47 — Olho de Aranha: estado pago em texto e declaracao do teste visual (toggle aria-pressed; bloqueado focavel com motivo visivel, nunca so cor/title); vale so p/ o proximo teste de Percepcao, executor cobra/relê. Sem pagina/fonte. --}}
+  {{#if olhoAranhaHud}}<div class="item hud-controles olho-aranha-hud" role="group" aria-label="{{olhoAranhaHud.titulo}}">
+    <h3>{{olhoAranhaHud.titulo}}</h3>
+    <p class="olho-aranha-estado">{{olhoAranhaHud.estadoTexto}}</p>
+    <p class="olho-aranha-detalhe">{{olhoAranhaHud.detalheTexto}}</p>
+    <button type="button" class="olho-aranha-declarar" data-action="alternarOlhoVisualHud" aria-pressed="{{olhoAranhaHud.declarado}}" aria-label="{{olhoAranhaHud.ariaLabel}}"{{#if olhoAranhaHud.bloqueada}} disabled data-motivo="{{olhoAranhaHud.motivo}}"{{/if}}>{{olhoAranhaHud.rotuloDeclaracao}} — {{olhoAranhaHud.estadoDeclaracao}}{{#if olhoAranhaHud.motivo}} <span class="olho-aranha-motivo">{{olhoAranhaHud.motivo}}</span>{{/if}}</button>
+    <p class="olho-aranha-nota">{{olhoAranhaHud.notaTexto}}</p>
+  </div>{{/if}}
   <details class="hud-rolagem-grupo" open>
     <summary>{{localize "SHINOBI.Atributos"}} {{localize "SHINOBI.Loc.SiglasCombate"}}</summary>
     <div class="hud-rolagem-grade">
@@ -13,7 +21,7 @@
   <details class="hud-rolagem-grupo">
     <summary>{{localize "SHINOBI.Pericias"}} ({{rolagensPericias.length}})</summary>
     <div class="hud-rolagem-grade hud-rolagem-pericias">
-      {{#each rolagensPericias as |per|}}<button type="button" data-action="rollPericia" data-pericia="{{per.id}}" data-atributo="{{per.atributo}}" aria-label="{{localize "SHINOBI.Rolar"}} {{per.nome}} ({{per.valor}}){{#if per.treinada}} — {{localize "SHINOBI.Loc.PericiaTreinada"}}{{/if}}{{#if per.bloqueada}} — {{localize "SHINOBI.Loc.PericiaTreinadaSemPonto"}}{{/if}}" {{#if per.bloqueada}}disabled title="{{per.nome}}: {{localize "SHINOBI.Loc.PericiaTreinadaSemPonto"}}" data-motivo="{{per.nome}}: {{localize "SHINOBI.Loc.PericiaTreinadaSemPonto"}}"{{/if}}>{{per.nome}}{{#if per.treinada}} [x]{{/if}} <strong>{{per.valor}}</strong></button>{{/each}}
+      {{#each rolagensPericias as |per|}}<button type="button" data-action="rollPericia" data-pericia="{{per.id}}" data-atributo="{{per.atributo}}" aria-label="{{localize "SHINOBI.Rolar"}} {{per.nome}} ({{per.valor}}){{#if per.treinada}} — {{localize "SHINOBI.Loc.PericiaTreinada"}}{{/if}}{{#if per.bloqueada}} — {{localize "SHINOBI.Loc.PericiaTreinadaSemPonto"}}{{/if}}" {{#if per.bloqueada}}disabled title="{{per.nome}}: {{localize "SHINOBI.Loc.PericiaTreinadaSemPonto"}}" data-motivo="{{per.nome}}: {{localize "SHINOBI.Loc.PericiaTreinadaSemPonto"}}"{{/if}}>{{per.nome}}{{#if per.treinada}} [x]{{/if}} <strong>{{per.valor}}</strong>{{#if per.bloqueada}} <span class="rolagem-pericia-motivo">{{localize "SHINOBI.Loc.PericiaTreinadaSemPonto"}}</span>{{/if}}</button>{{/each}}
     </div>
   </details>
   <details class="hud-rolagem-grupo">
@@ -23,7 +31,7 @@
       {{#each rolagensSociaisTestes as |t|}}<button type="button" data-action="rollSocial" data-social="{{t.id}}" data-atributo-social="{{t.atributoSocial}}" aria-label="{{localize "SHINOBI.Rolar"}} {{t.nome}} ({{t.valor}}){{#if t.formula}} ({{t.formula}}){{/if}}" {{#if t.formula}}title="{{t.formula}}"{{/if}}>{{t.nome}} <strong>{{t.valor}}</strong></button>{{/each}}
     </div>
   </details>
-  <div class="hud-rolagem-simular"><button type="button" data-action="simularDados" aria-label="{{localize "SHINOBI.Hud.SimularDados"}}" title="{{localize "SHINOBI.Hud.SimularDadosDica"}}">{{localize "SHINOBI.Hud.SimularDados"}}</button></div>
+  <div class="hud-rolagem-simular"><button type="button" data-action="simularDados" aria-label="{{localize "SHINOBI.Hud.SimularDados"}} — {{localize "SHINOBI.Hud.SimularDadosDica"}}">{{localize "SHINOBI.Hud.SimularDados"}}</button></div>
 </section>
 {{/if}}
 </div>

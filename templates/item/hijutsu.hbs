@@ -36,20 +36,36 @@
   {{#if ficha.recursoEspecialNome}}<p class="poder-pre"><strong>{{localize "SHINOBI.RecursoEspecial"}}:</strong> {{ficha.recursoEspecialNome}}</p>{{/if}}
 
   {{#if ficha.ehJinchuuriki}}
-  <p class="poder-pre"><strong>{{localize "SHINOBI.BijuuJinchuuriki"}}:</strong> {{#if ficha.bijuuNome}}{{ficha.bijuuNome}}{{else}}— escolher —{{/if}} · {{localize "SHINOBI.ModoAtual"}}: {{ficha.modoAtualRotulo}}</p>
+  <p class="poder-pre"><strong>{{localize "SHINOBI.BijuuJinchuuriki"}}:</strong> {{#if ficha.bijuuNome}}{{ficha.bijuuNome}}{{else}}{{localize "SHINOBI.Loc.EscolherOpcao"}}{{/if}} · {{localize "SHINOBI.ModoAtual"}}: {{ficha.modoAtualRotulo}}</p>
   {{/if}}
 
   {{#if ficha.escolha.pendente}}<p class="aviso" role="note">{{ficha.escolhaTexto}}</p>{{else}}{{#if ficha.escolhaTexto}}<p class="ficha-estado">{{ficha.escolhaTexto}}</p>{{/if}}{{/if}}
+  {{#if ficha.jitonVertenteNota}}<p class="aviso jiton-vertente-nota" role="note">{{ficha.jitonVertenteNota}}</p>{{/if}}
   {{#if ficha.escolha.poderRestrito}}{{#if modoEditar}}<div class="item-acoes poder-acoes"><button type="button" data-action="escolherEfeitosHijutsu" aria-label="{{localize "SHINOBI.Item.EscolherEfeitos"}}: {{nomeItem}}">{{localize "SHINOBI.Item.EscolherEfeitos"}}</button></div>{{/if}}{{/if}}
+
+  {{#if ficha.maximizarEscolha}}
+  <div class="item-grade aptidao-escolha maximizar-escolha">
+    <label class="item-campo item-campo-largo">
+      <span class="item-rotulo">{{ficha.maximizarEscolha.rotulo}}</span>
+      {{#if modoEditar}}
+      <input type="hidden" name="system.escolha.tipo" value="maximizarPoder" />
+      <select name="system.escolha.valor" aria-label="{{ficha.maximizarEscolha.rotulo}}" aria-describedby="maximizar-estado-{{ficha.subtipo}}">{{#each ficha.maximizarEscolha.opcoes as |o|}}<option value="{{o.valor}}" {{#if o.selecionado}}selected{{/if}}>{{o.rotulo}}</option>{{/each}}</select>
+      {{else}}
+      <span class="item-valor">{{#if ficha.maximizarEscolha.pendente}}{{localize "SHINOBI.Loc.EscolhaPendenteMinusculo"}}{{else}}{{ficha.maximizarEscolha.nome}}{{/if}}</span>
+      {{/if}}
+    </label>
+  </div>
+  <p class="ajuda aptidao-escolha-estado" id="maximizar-estado-{{ficha.subtipo}}"{{#if ficha.maximizarEscolha.pendente}} role="note"{{/if}}>{{ficha.maximizarEscolha.estado}}</p>
+  {{/if}}
 
   {{#if ficha.slots.length}}
   <h3 class="poder-grupo-titulo">{{ficha.slotsRotulo}} ({{ficha.slots.length}})</h3>
   <ul class="item-lista-efeitos poder-slots">
     {{#each ficha.slots as |e|}}
     <li class="item-linha-efeito poder-slot{{#if e.pendente}} poder-slot-pendente{{/if}}{{#if e.acima}} esmaecido{{/if}}">
-      <span class="item-linha-nome">{{#if e.nivel}}Nv {{e.nivel}} — {{/if}}{{e.nome}}</span>
+      <span class="item-linha-nome">{{#if e.nivel}}{{localize "SHINOBI.Hud.NivelUsadoCurto"}} {{e.nivel}} — {{/if}}{{e.nome}}</span>
       <span class="item-linha-detalhe">{{e.detalhe}}</span>
-      <button type="button" data-action="abrirEfeito" data-efeito-id="{{e.id}}" data-origem="{{../nomeItem}}" data-origem-tipo="hijutsu" aria-label="{{localize "SHINOBI.Item.Abrir"}} {{e.nome}}">{{localize "SHINOBI.Item.Abrir"}}</button>
+      <button type="button" data-action="abrirEfeito" data-efeito-id="{{e.id}}" data-origem="{{../nomeItem}}" data-origem-tipo="hijutsu" aria-label="{{localize "SHINOBI.Item.Abrir"}} {{e.nome}}{{#if e.detalhe}} — {{e.detalhe}}{{/if}}">{{localize "SHINOBI.Item.Abrir"}}</button>
     </li>
     {{/each}}
   </ul>

@@ -73,14 +73,52 @@ import {
   ACOES_SOCIAIS_YIN_YANG,
   compendioDisponivel, patentePorNC, normalizarBusca,
   escolhaAptidaoGenerica, resolverEscolhaAptidao, efeitoClaHijutsuVisivel, posseClaHijutsu, idAptidaoItem,
-  claIdPorNome, claIdDoAtor, avisoOrigemRestrita, acessoEfeitoCla, claNomeDoAtor, idHijutsuItem, origemRestritaDoItem, poderIdConhecido, efeitoIdConhecido, basicoIdConhecido, hijutsuIdConhecido, idBasicoItem, APTIDOES_REPETIVEIS, previewUsoPoderComum, bonusElementoNatural, previewUsoEfeitoRestrito, efeitoRestritoPorOrigem,
+  ESTILOS_PDM_LB, PERITO_BONUS, claIdPorNome, claIdDoAtor, avisoOrigemRestrita, acessoEfeitoCla, claNomeDoAtor, idHijutsuItem, origemRestritaDoItem, poderIdConhecido, efeitoIdConhecido, basicoIdConhecido, hijutsuIdConhecido, idBasicoItem, APTIDOES_REPETIVEIS, previewUsoPoderComum, bonusElementoNatural, previewUsoEfeitoRestrito, efeitoRestritoPorOrigem, efeitosDeHijutsu, estadoEscolhaHijutsu,
 } from "../config.mjs";
 import { abrirDialogoEditarPoder } from "../dialogo-poder.mjs";
+import { abrirDialogoUsoPericia } from "../dialogo-pericia.mjs";
 import { abrirFichaEfeitoClaHijutsu } from "./item-sheet.mjs";
-import { updatePositionNaTela, renderizarJanelaNaTela, capturarFocoJanela, restaurarFocoJanela, tornarMotivoFocavel, ligarGuardaMotivo, envolverAcoesComTrava, descartarNumericosVazios } from "../janela.mjs";
+import { updatePositionNaTela, renderizarJanelaNaTela, capturarFocoJanela, restaurarFocoJanela, tornarMotivoFocavel, ligarGuardaMotivo, envolverAcoesComTrava, descartarNumericosVazios, devolverFocoDialogo } from "../janela.mjs";
 import { escaparHtmlChat, estadoSeloFicha, resumoCompartimentos, resumoCargaKg, abasCompartimento, ehItemCompartimento, podeApagarItemCompartimento } from "../config.mjs";
-import { resolverEscolhasRestrito, breakdownPassivas, breakdownRestritos, filtrarIndiceCompendio, CATALOGO_ITENS_SERVICOS_LB140, dadosCompraCatalogo, valorVendaTotal, recompensaMissao, apresentacaoEfeito, linhasPlanoEfeito } from "../automacao.mjs"; // Onda 82: prévia economia/recompensa
+import { resolverEscolhasRestrito, breakdownPassivas, breakdownRestritos, filtrarIndiceCompendio, CATALOGO_ITENS_SERVICOS_LB140, dadosCompraCatalogo, valorVendaTotal, planoMissaoLB, planoCapanga, apresentacaoEfeito, linhasPlanoEfeito, planoLote4H1H2, planoJuuinkaH1 } from "../automacao.mjs"; // Onda 82: prévia economia/recompensa
 import { criarEscopoListeners, itemQuantidadeZeroOculto } from "../registro.mjs";
+import { localizarMotivoExecutor, estadoGateH1, gateH1Bloqueia, nomeModoJinH1, estadoGateAptidaoRequerida, motivoVertenteJitonTexto, localizarExigenciaGate } from "../localizar-motivo.mjs";
+import { resumoModoJinTexto } from "./jin-modo-resumo.mjs"; // R36
+import { estadoLariatDistancia, distanciaDeclaradaLariat, notaLariatDistancia } from "../lariat-distancia-ficha.mjs"; // R39
+import { localizarCustoAcaoHud, textoChipAlcanceSentido, localizarCustoTextoHud } from "../rotulo-custo-acao-hud.mjs";
+import { tilesConcedidosBakutonHud, tilesConcedidosMokutonHud } from "../concedido-bakuton-hud.mjs"; // R44/R45
+import { contextoDaikigaHud, carregarPlanosDaikiga, planosDaikigaCache, temDaikigaAtivo } from "../daikiga-hud.mjs"; // R46
+import { contextoOlhoAranhaHud, temOlhoAranha } from "../olho-aranha-hud.mjs"; // R47
+
+// R14 — localize com reserva PT (mock/sem i18n devolve a chave),
+// mesmo padrão do locOu da ficha do item.
+const locFicha = (chave, padrao) => {
+  const v = globalThis.game?.i18n?.localize?.(chave);
+  return v && v !== chave ? v : padrao;
+};
+// R38 — contexto do gate de compra Kamijutsu/Nintaijutsu/
+// Rinnegan relido da ficha (helper puro decide; desconhecido
+// nao avisa). Aptidao comum ou talento restrito provam.
+const contextoGateKamiNintai = (actor) => ({
+  forca: actor.atributo?.("for") ?? null,
+  espirito: actor.atributo?.("esp") ?? null,
+  arte: actor.pericia?.("arte") ?? null,
+  fuuinjutsu: actor.pericia?.("fuuinjutsu") ?? null,
+  ocultismo: actor.pericia?.("ocultismo") ?? null,
+  mecanismos: actor.pericia?.("mecanismos") ?? null,
+  concentracao: actor.pericia?.("concentracao") ?? null,
+  temVelocista: typeof actor.temAptidao === "function"
+    ? actor.temAptidao("velocista") || !!actor.temTalentoId?.("velocista")
+    : null,
+  temAtaqueEmMovimento: typeof actor.temAptidao === "function"
+    ? actor.temAptidao("ataqueEmMovimento")
+      || !!actor.temTalentoId?.("ataqueEmMovimento") : null
+});
+const formatarAvisoGateKamiNintai = (a) => game.i18n.format(a.chave,
+  { ...a.args, exigencia: localizarExigenciaGate(a.args?.exigencia) });
+import { avisosGateZetsu, itemTocaGateZetsu } from "../gate-zetsu-ficha.mjs"; // R11: gate de compra Zetsu (H2 p. 132)
+import { avisosGateAburame, itemTocaGateAburame } from "../gate-aburame-ficha.mjs"; // R12: gate de compra Aburame (LB pp. 142-147)
+import { avisosGateKamiNintai, itemTocaGateKamiNintai } from "../gate-kami-nintai-ficha.mjs"; // R38: gate de compra Kamijutsu/Nintaijutsu/Rinnegan (planos)
 import { executarArmazenamentoAba, itemGuardado,
   nivelFuuinjutsuDoAtor } from "../lote-c-armazenamento.mjs";
 
@@ -176,11 +214,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const r = handler(ev);
         if (r?.catch) r.catch((erro) => {
           console.error("Shinobi no Sho:", erro);
-          globalThis.ui?.notifications?.warn("Algo falhou ao executar a ação — confira o estado antes de clicar de novo.");
+          globalThis.ui?.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifAcaoFalhouConferir"));
         });
       } catch (erro) {
         console.error("Shinobi no Sho:", erro);
-        globalThis.ui?.notifications?.warn("Algo falhou ao executar a ação — confira o estado antes de clicar de novo.");
+        globalThis.ui?.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifAcaoFalhouConferir"));
       }
     }, opcoes);
   }
@@ -230,6 +268,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       rollSocial: ShinobiSheet.#onRollSocial,
       usarItem: ShinobiSheet.#onUsarItem,
       usarEfeitoClaHijutsu: ShinobiSheet.#onUsarEfeitoClaHijutsu,
+      definirHibonBonus: ShinobiSheet.#onDefinirHibonBonus, // R21
+      usarConcedidoBakutonFicha: ShinobiSheet.#onUsarConcedidoFicha, // R44/R45
+      usarConcedidoMokutonFicha: ShinobiSheet.#onUsarConcedidoFicha, // R45
+      usarDaikigaFicha: ShinobiSheet.#onUsarDaikigaFicha, // R46
+      alternarOlhoVisualFicha: ShinobiSheet.#onAlternarOlhoVisualFicha, // R47
+      definirHibonElemento: ShinobiSheet.#onDefinirHibonElemento, // R22
+      definirVertenteJiton: ShinobiSheet.#onDefinirVertenteJiton, // R37
+      definirJuuinkaSelo: ShinobiSheet.#onDefinirJuuinkaSelo, // R38
       alternarMetaControle: ShinobiSheet.#onAlternarMetaControle, // v3.15.0
       alternarSentido: ShinobiSheet.#onAlternarSentido, // v3.20.0
       alternarAlcanceSentido: ShinobiSheet.#onAlternarAlcanceSentido,
@@ -357,7 +403,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * CSS; picker e drop já barravam, o resto não). */
   _exigeEditar() {
     if (this._modo() === "editar") return true;
-    ui.notifications?.warn("Modo Jogar: alterne para Editar para alterar a construção da ficha.");
+    ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifModoJogarEditarFicha"));
     return false;
   }
 
@@ -618,13 +664,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * escolha no re-render e gravava a tela por cima). Os nomeados
    * guardam o estado na instância, como o submit já fazia. */
   _ligarTransitoriosFicha() {
-    const seletor = '[data-meteoros-mirado], [data-restrita-adquirir], .cla-busca-input, '
+    const seletor = '[data-meteoros-mirado], [data-correnteza-colisao], [data-restrita-adquirir], .cla-busca-input, '
       + 'input[data-action="equiparArma"], input[data-action="vestirArmadura"], '
-      + '[name="kuchiyoseEspecie"], [name="kuchiyoseQuantidade"], input[data-action="selecionarFichaKuchiyose"], '
+      + '[name="kuchiyoseEspecie"], [name="kuchiyoseQuantidade"], [name="kuchiyoseNivelUsado"], input[data-action="selecionarFichaKuchiyose"], '
       + '[name="kugutsuNome"], [name="kugutsuTamanho"], [name="kugutsuExemplo"]';
     const guardar = (campo) => {
       if (campo.name === "kuchiyoseEspecie") this._kuchiyoseEspecie = campo.value;
       else if (campo.name === "kuchiyoseQuantidade") this._kuchiyoseQuantidade = Math.min(8, Math.max(1, parseInt(campo.value, 10) || 1));
+      else if (campo.name === "kuchiyoseNivelUsado") this._kuchiyoseNivelUsado = parseInt(campo.value, 10) || null;
       else if (campo.name === "kugutsuNome") this._kugutsuNome = campo.value;
       else if (campo.name === "kugutsuTamanho") this._kugutsuTamanho = campo.value;
       else if (campo.name === "kugutsuExemplo") this._kugutsuExemplo = campo.value;
@@ -810,7 +857,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // Onda 85 — falha de validação não some no console: avisa
       // nomeando o ator e não re-renderiza por cima do erro.
       ui.notifications?.warn(
-        `Não foi possível salvar a ficha de ${this.actor.name}: ${erro?.message ?? erro}`);
+        game.i18n.format("SHINOBI.Loc.NotifSalvarFichaFalha", { nome: this.actor.name, erro: erro?.message ?? erro }));
       return;
     } finally {
       delete this.actor._snsAtualizandoPelaFicha;
@@ -861,7 +908,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     super._onRender?.(context, options);
     this._reiniciarEscopoListeners();
     tornarMotivoFocavel(this.element);
-    ligarGuardaMotivo(this, (motivo) => ui.notifications?.warn(motivo));
+    ligarGuardaMotivo(this, (motivo) => ui.notifications?.warn(localizarMotivoExecutor(motivo)));
     // v2.41.0 (bloco 4) — Classe do modo na raiz da ficha (é ela
     // que esconde .so-editar no Jogar) e listener direto nos
     // botões Jogar/Editar como caminho redundante idempotente ao
@@ -994,7 +1041,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           // Onda 93 — apagar o nome não some em silêncio: restaura
           // o atual e avisa (o change não submete o form).
           inputNome.value = this.actor.name;
-          ui.notifications?.warn("Nome não pode ficar vazio.");
+          ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifNomeVazio"));
         } else if (valor !== this.actor.name) {
           await this._atualizarAtor({ name: valor });
         }
@@ -1164,6 +1211,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   /** Escolha transitória da aba Kuchiyose (espécie/quantidade a invocar) — não é dado da ficha, só da sessão. */
   _kuchiyoseEspecie = "";
   _kuchiyoseQuantidade = 1;
+  // R23 — nível usado do Kuchiyose (null = nível comprado).
+  _kuchiyoseNivelUsado = null;
 
   /** Escolha transitória da aba Kugutsu (exemplo/nome da marionete a criar) — não é dado da ficha, só da sessão. */
   _kugutsuExemplo = "";
@@ -1207,6 +1256,35 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.27.0 — sem o módulo do compêndio, a ficha mostra o aviso
     // (o arrastar do compêndio não funciona; o resto funciona).
     context.compendioAusente = !compendioDisponivel();
+    // Frente 3 R35 — capanga Parceiro (LB p.281): declaração
+    // no schema system.pdm.* (tri-estado); a leitura unificada
+    // do executor (_declaracaoCapangaLB, consolidação R31:
+    // schema > flag da ficha > flag da macro) manda na tela,
+    // sem segunda verdade. Sem declarar: Vit 1 e Parceiro
+    // sem falha automática.
+    const declUnificada = typeof this.actor._declaracaoCapangaLB
+      === "function" ? this.actor._declaracaoCapangaLB() : null;
+    const capangaDecl = this.actor.flags?.["shinobi-no-sho"]
+      ?.pdmCapanga;
+    const capangaSeguro = declUnificada
+      && typeof declUnificada === "object" ? declUnificada
+      : capangaDecl && typeof capangaDecl === "object"
+        ? capangaDecl : {};
+    context.pdmCapangaDecl = {
+      parceiro: capangaSeguro.parceiro === true,
+      vitalidadeDeclarada:
+        Number.isInteger(capangaSeguro.vitalidadeDeclarada)
+          && capangaSeguro.vitalidadeDeclarada > 1
+          ? Math.min(999, capangaSeguro.vitalidadeDeclarada) : null,
+      falhaExplicita: capangaSeguro.falhaExplicita === true };
+    context.pdmCapanga = this.actor.type === "npc"
+      && (sys.pdm?.modo ?? "completo") === "capanga"
+      ? planoCapanga({ nc: sys.nivel ?? 4,
+          parceiro: context.pdmCapangaDecl.parceiro,
+          vitalidadeDeclarada:
+            context.pdmCapangaDecl.vitalidadeDeclarada,
+          falhaExplicita: context.pdmCapangaDecl.falhaExplicita })
+      : null;
     context.config = {
       atributos: ATRIBUTOS, habilidades: HABILIDADES_COMBATE, pericias: PERICIAS,
       sociais: ATRIBUTOS_SOCIAIS, ranks: RANKS_JUTSU, elementos: ELEMENTOS,
@@ -1486,6 +1564,20 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // (como tamanho/espécie): sem ela o select mostrava "Completo"
     // e um submit inteiro sobrescrevia o modo salvo.
     context.pdmModoForaLista = !["completo", "simplificado", "capanga"].includes(context.pdmModo);
+    // Frente 3 R31 — estilo do PdM simplificado (LB p.281):
+    // seletor limitado ao catálogo ESTILOS_PDM_LB; estilo
+    // legado/forjado fora da lista vira opção atual preservada
+    // (não cunha atributo: apresentacaoPdM devolve null).
+    context.pdmEstilo = typeof sys.pdm?.estilo === "string"
+      ? sys.pdm.estilo : "";
+    const chaveEstiloPdM = { taijutsu: "SHINOBI.Loc.EstiloTaijutsu",
+      ninjutsu: "SHINOBI.Loc.EstiloNinjutsu",
+      genjutsu: "SHINOBI.Loc.EstiloGenjutsu" };
+    context.pdmEstilos = Object.keys(ESTILOS_PDM_LB).map((id) => ({
+      id, rotulo: locFicha(chaveEstiloPdM[id] ?? "", id),
+      selecionado: context.pdmEstilo === id }));
+    context.pdmEstiloForaLista = !!context.pdmEstilo
+      && !Object.hasOwn(ESTILOS_PDM_LB, context.pdmEstilo);
     // v2.19.0 — Qual imagem o cabeçalho exibe (o interruptor alterna).
     context.mostrarToken = this._mostrarToken;
     // v2.10.0 — Percentual das barras de recurso (só apresentação: o
@@ -1499,10 +1591,22 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const pct = Math.round((v / m) * 100);
       return Number.isNaN(pct) ? 0 : Math.max(0, Math.min(100, pct));
     };
-    context.pctVitalidade = pctRecurso(sys.recursos?.vitalidade?.value ?? 0, sys.recursos?.vitalidade?.max ?? 0);
+    // Frente 3 R35 — Vitalidade declarada do capanga Parceiro
+    // (LB p.281) altera o máximo EXIBIDO do recurso na ficha
+    // NPC (só declarada: capanga comum Vit 1 não troca o
+    // máximo; atual salvo não muda sozinho). Barra/meter/
+    // selo leem o mesmo exibido — nunca dois máximos.
+    const vitDeclaradaExibida = context.pdmCapanga
+      && context.pdmCapangaDecl?.parceiro
+      && context.pdmCapangaDecl?.vitalidadeDeclarada
+      ? context.pdmCapanga.vitalidade : null;
+    context.vitalidadeMaxExibida = vitDeclaradaExibida
+      ?? sys.recursos?.vitalidade?.max ?? 0;
+    context.vitalidadeMaxDeclarada = vitDeclaradaExibida;
+    context.pctVitalidade = pctRecurso(sys.recursos?.vitalidade?.value ?? 0, context.vitalidadeMaxExibida);
     // v3.21.0 (Onda 12) — estado do selo do cabeçalho (só visual+texto).
     context.estadoSelo = estadoSeloFicha(sys.recursos?.vitalidade?.value ?? 0,
-      sys.recursos?.vitalidade?.max ?? 0);
+      context.vitalidadeMaxExibida);
     context.pctChakra = pctRecurso(sys.recursos?.chakra?.value ?? 0, sys.recursos?.chakra?.max ?? 0);
     context.pctAbsorcao = pctRecurso(sys.recursos?.absorcao?.value ?? 0, sys.recursos?.absorcao?.max ?? 0);
     // Onda 87 — aria-valuenow do meter preso a [min,max] (valor
@@ -1518,14 +1622,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const maxMeter = (max, min) =>
       Math.max(min, Number.isFinite(Number(max)) ? Number(max) : 0);
     context.vitalidadeMeter = meter(sys.recursos?.vitalidade?.value, -99,
-      sys.recursos?.vitalidade?.max ?? 0);
+      context.vitalidadeMaxExibida);
     context.chakraMeter = meter(sys.recursos?.chakra?.value, 0,
       sys.recursos?.chakra?.max ?? 0);
     context.absorcaoMeter = meter(sys.recursos?.absorcao?.value, 0,
       sys.recursos?.absorcao?.max ?? 0);
     // Onda 204 — aria-valuemax nunca abaixo do aria-valuemin
     // (máximo forjado negativo invalidava o meter).
-    context.vitalidadeMaxMeter = maxMeter(sys.recursos?.vitalidade?.max, -99);
+    context.vitalidadeMaxMeter = maxMeter(context.vitalidadeMaxExibida, -99);
     context.chakraMaxMeter = maxMeter(sys.recursos?.chakra?.max, 0);
     context.absorcaoMaxMeter = maxMeter(sys.recursos?.absorcao?.max, 0);
     // v2.40.1 — Marionete não tem Vitalidade/Chakra próprios
@@ -1571,10 +1675,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       : { valor: Math.max(durezaDerivada, durezaManual), derivada: durezaDerivada, manual: durezaManual };
     context.iniciativaBonus = sys.derivados?.iniciativaBonus ?? null;
     { const c = sys?.derivados?.iniciativaComposicao;
-      context.iniciativaComposicao = c ? `Agilidade ${c.agilidade} + Prontidão ${c.prontidao}`
-        + (c.acelerado ? ` + Acelerado ${c.acelerado}` : "")
-        + (c.diligente ? ` + Diligente ${c.diligente}` : "")
-        + (c.surdo ? ` + Surdo ${c.surdo}` : "") : ""; }
+      // R17: Shikakyu (LB p.165) entra na composição do title do
+      // chip (header) — nenhuma linha nova, Principal sem rolar
+      // intacta; nomes localizados (antes PT fixo em en).
+      context.iniciativaComposicao = c
+        ? `${locFicha("SHINOBI.Loc.ComposicaoAgilidade", "Agilidade")} ${c.agilidade} + ${locFicha("SHINOBI.Loc.ComposicaoProntidao", "Prontidão")} ${c.prontidao}`
+        + (c.acelerado ? ` + ${locFicha("SHINOBI.Loc.ComposicaoAcelerado", "Acelerado")} ${c.acelerado}` : "")
+        + (c.shikakyu ? ` + ${locFicha("SHINOBI.Loc.ComposicaoShikakyu", "Shikakyu")} ${c.shikakyu}` : "")
+        + (c.diligente ? ` + ${locFicha("SHINOBI.Loc.ComposicaoDiligente", "Diligente")} ${c.diligente}` : "")
+        + (c.surdo ? ` + ${locFicha("SHINOBI.Loc.ComposicaoSurdo", "Surdo")} ${c.surdo}` : "") : ""; }
     context.deslocamento = sys.derivados?.marionete?.deslocamento ?? sys.derivados?.deslocamento ?? null;
     // v2.26.2 — pctRecursoExtra saiu com o recurso extra genérico.
     // v2.14.0 — limitePoderPericia saiu do contexto: a única linha que o usava (totais da aba Identidade) foi removida (S5); a função continua usada em pontosPoderes e na validação.
@@ -1701,6 +1810,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? this.actor.validarCriacao() : null;
     context.apresentacaoPdM = typeof this.actor.apresentacaoPdM === "function"
       ? this.actor.apresentacaoPdM() : null;
+    // Frente 3 R31 — atributos do estilo em palavras (ids do
+    // catálogo viram nome; estilo forjado: sem linha).
+    if (context.apresentacaoPdM?.atributosEstilo)
+      context.apresentacaoPdM = { ...context.apresentacaoPdM,
+        atributosEstiloTexto: context.apresentacaoPdM.atributosEstilo
+          .map((id) => ATRIBUTOS.find((a) => a.id === id)?.nome ?? id)
+          .join(", ") };
     context.invocacaoSemPontos = !!sys.derivados?.invocacaoSemPontos;
   }
 
@@ -1725,17 +1841,273 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       g.efeitos = (g.efeitos ?? []).map((item) => {
         const efeito = efeitoComumPorId(item.system?.efeitoId ?? "");
         const pv = efeito ? previewUsoPoderComum(efeito, {
+          brisaDeNavalha: this.actor._temBrisaDeNavalha?.() === true,
           comprado: g.nivel || 1, poderDonoId: g.poderId,
           espirito: this.actor.atributo?.("esp") ?? 0,
-          inteligencia: this.actor.atributo?.("int") ?? 0, capacidade: !!this.actor.temTalentoId?.("capacidade"), bonusElementoNatural: bonusElementoNatural(g.poderId, ["elementoNaturalSuiton","elementoNaturalTerra","tubosDeAr","elementoNaturalKaton"].filter((id) => this.actor.temTalentoId?.(id))) }) : null;
+          inteligencia: this.actor.atributo?.("int") ?? 0, capacidade: this.actor.bonusCapacidadeTensai?.() > 0, bonusElementoNatural: bonusElementoNatural(g.poderId, ["elementoNaturalSuiton","elementoNaturalTerra","tubosDeAr","elementoNaturalKaton"].filter((id) => this.actor.temTalentoId?.(id))) }) : null;
         const ap = apresentacaoEfeito(
           efeito ? `sns.efeito.${efeito.poderId}.${efeito.id}` : "",
           { acao: item.system?.acao || efeito?.acao || "" });
         return { id: item.id, name: item.name, img: item.img,
           system: item.system, ...ap,
-          custoTexto: pv ? (pv.chakra === null ? "Chakra variável"
-            : `Nv ${pv.nivelUsado} · ${pv.chakra} Chakra`) : "" };
+          // R19 — Arma Elétrica/Bakudan por subação na ficha
+          // (mesmo opts.subId do HUD; executor recusa sem ela).
+          subAcoesComumFicha: ["armaEletrica", "bakudan"].includes(efeito?.id ?? "")
+            ? (ap.subCustos ?? []).map((sc) => {
+                const pvSub = previewUsoPoderComum(efeito, {
+                  comprado: g.nivel || 1, poderDonoId: g.poderId,
+                  subId: sc.id });
+                return { id: sc.id, nome: sc.nome,
+                  acao: localizarCustoAcaoHud(sc.acao ?? "", locFicha),
+                  custoTexto: `${pvSub?.chakra ?? sc.custoChakra ?? locFicha("SHINOBI.Loc.FichaVerTexto", "ver texto")} Chakra` }; })
+            : [],
+          // R26 — Desorientar como Aflição (LB p.237) na grade
+          // do Magen da ficha (mesmo checkbox do HUD R25): só
+          // Nv9+ pelo nível do grupo; executor saneia o usado.
+          desorientar: (item.system?.efeitoId ?? "") === "desorientar",
+          desorientarAflicaoPodeFicha:
+            (item.system?.efeitoId ?? "") === "desorientar"
+            && g.nivel >= 9,
+          custoTexto: pv ? (pv.chakra === null ? locFicha("SHINOBI.Loc.ChakraVariavel", "Chakra variável")
+            : `${locFicha("SHINOBI.Hud.NivelUsadoCurto", "Nv")} ${pv.nivelUsado} · ${pv.chakra} Chakra`) : "" };
       });
+    }
+    // Decisão 5 — Lâmina concedida pela Brisa sem item
+    // materializado aparece no grupo Fuuton (lugar normal),
+    // sem Remover (não é escolha; sai perdendo a aptidão).
+    for (const g of context.gruposPoderes) {
+      if (g.poderId !== "fuuton") continue;
+      const conhecidos = g.escolha?.conhecidos ?? g.escolha?.escolhidos ?? [];
+      if (!conhecidos.includes("laminaDeVento")) continue;
+      if ((g.efeitos ?? []).some((j) =>
+        j.system?.efeitoId === "laminaDeVento")) continue;
+      const efeito = efeitoComumPorId("laminaDeVento");
+      if (!efeito || !g.poderItemId) continue;
+      const pv = previewUsoPoderComum(efeito, {
+        brisaDeNavalha: this.actor._temBrisaDeNavalha?.() === true,
+        comprado: g.nivel || 1, poderDonoId: g.poderId,
+        espirito: this.actor.atributo?.("esp") ?? 0,
+        inteligencia: this.actor.atributo?.("int") ?? 0,
+        capacidade: this.actor.bonusCapacidadeTensai?.() > 0 });
+      const ap = apresentacaoEfeito(
+        `sns.efeito.${efeito.poderId}.${efeito.id}`,
+        { acao: efeito.acao ?? "" });
+      g.efeitos = [...(g.efeitos ?? []), {
+        id: g.poderItemId, name: efeito.nome, img: "",
+        system: { poderId: "fuuton", efeitoId: "laminaDeVento" },
+        ...ap, subAcoesComumFicha: [], desorientar: false,
+        desorientarAflicaoPodeFicha: false,
+        semItemMaterializado: true, semRemover: true,
+        custoTexto: pv ? `${locFicha("SHINOBI.Hud.NivelUsadoCurto", "Nv")} ${pv.nivelUsado} · ${pv.chakra} Chakra`
+          + (pv.brisaVersao === "aptidao"
+            ? ` · ${locFicha("SHINOBI.Loc.BrisaNavalhaAptidao", "Brisa de Navalha")}` : "")
+          : "" }];
+    }
+    // R45 — Doton/Suiton concedidos pelo Mokuton (LB p.176)
+    // na ficha: mesmo tile/helper do HUD Poder (builder unico
+    // com o Bakuton), teto = nivel Mokuton relido, custo/saldo
+    // do preview (preview = executor); dono nao duplica.
+    {
+      const efeitoCanhaoFicha = efeitoComumPorId("canhao");
+      context.concedidosMokutonFicha = tilesConcedidosMokutonHud({
+        nivelMokuton: this.actor._nivelMokuton?.() ?? 0,
+        donos: ["doton", "suiton"].filter((poderId) =>
+          (this.actor.items ?? []).some((i) => i.type === "jutsu"
+            && (i.system?.poderId ?? "") === poderId
+            && !(i.system?.efeitoId ?? ""))),
+        nivelUsadoInformado: null,
+        saldoChakra: this.actor.system?.recursos?.chakra?.value ?? 0,
+        acaoCanhao: localizarCustoAcaoHud(
+          efeitoCanhaoFicha?.acao ?? "Padrão", locFicha),
+        preview: (poderId, nivelUsado, teto) => efeitoCanhaoFicha
+          ? previewUsoPoderComum(efeitoCanhaoFicha, { nivelUsado,
+              comprado: teto, poderDonoId: poderId,
+              espirito: this.actor.atributo?.("esp") ?? 0,
+              capacidade: this.actor.bonusCapacidadeTensai?.() > 0 })
+          : null,
+        loc: locFicha });
+    }
+    // R44 — Doton/Raiton concedidos pelo Bakuton (H2 p.19)
+    // na ficha: mesmo tile/helper do HUD Poder, teto = nivel
+    // Bakuton relido, custo/saldo do preview (preview =
+    // executor R43); dono materializado nao duplica.
+    {
+      const efeitoCanhaoFicha = efeitoComumPorId("canhao");
+      context.concedidosBakutonFicha = tilesConcedidosBakutonHud({
+        nivelBakuton: this.actor._nivelBakuton?.() ?? 0,
+        donos: ["doton", "raiton"].filter((poderId) =>
+          (this.actor.items ?? []).some((i) => i.type === "jutsu"
+            && (i.system?.poderId ?? "") === poderId
+            && !(i.system?.efeitoId ?? ""))),
+        nivelUsadoInformado: null,
+        saldoChakra: this.actor.system?.recursos?.chakra?.value ?? 0,
+        acaoCanhao: localizarCustoAcaoHud(
+          efeitoCanhaoFicha?.acao ?? "Padrão", locFicha),
+        preview: (poderId, nivelUsado, teto) => efeitoCanhaoFicha
+          ? previewUsoPoderComum(efeitoCanhaoFicha, { nivelUsado,
+              comprado: teto, poderDonoId: poderId,
+              espirito: this.actor.atributo?.("esp") ?? 0,
+              capacidade: this.actor.bonusCapacidadeTensai?.() > 0 })
+          : null,
+        loc: locFicha });
+    }
+    // R46 — Daikiga (H2 pp.30-32) na ficha: mesmo bloco/
+    // helper do HUD Poder (saldo armazenado + subacoes,
+    // planos lazy com cache; primeira abertura carrega e
+    // re-renderiza). Clique delega ao executor usarDaikiga.
+    context.daikigaFicha = contextoDaikigaHud(this.actor,
+      planosDaikigaCache(), locFicha);
+    if (!context.daikigaFicha && temDaikigaAtivo(this.actor)
+      && !planosDaikigaCache()) {
+      const atorDaikiga = this.actor;
+      carregarPlanosDaikiga().then((mod) => {
+        if (mod && this.actor === atorDaikiga) this.render(); });
+    }
+    // R47 — Olho de Aranha na ficha Poderes: mesmo
+    // helper/bloco do HUD rolagens (estado pago +
+    // declaracao do proximo teste de Percepcao, guardada
+    // por ator na ficha; Principal intocada).
+    context.olhoAranhaFicha = contextoOlhoAranhaHud(
+      this.actor, planosDaikigaCache(), locFicha, {
+        declarado: this._olhoVisualDeclarado?.atorId
+          === this.actor.id,
+        bonusPerito: PERITO_BONUS });
+    if (!context.olhoAranhaFicha && temOlhoAranha(this.actor)
+      && !planosDaikigaCache()) {
+      const atorOlho = this.actor;
+      carregarPlanosDaikiga().then((mod) => {
+        if (mod && this.actor === atorOlho) this.render(); });
+    }
+    // R21 — Hibon Ninpou (LB p.212): bonificações 2-de-3 pelo
+    // executor definirHibonBonus/hibonBonus (o cartão do uso já
+    // mandava definir na ficha, mas não havia controle). Só p/
+    // quem tem o poder (grupo hibon ou container hijutsu hibon).
+    // R22 — elemento dos exclusivos pelo executor R21
+    // definirHibonElemento/hibonElemento: um dos cinco básicos,
+    // guardado no container, escolha fixa (só o mestre corrige);
+    // sem container o executor recusa — a UI avisa, sem botão.
+    {
+      const containerHibon = this.actor.items.find((i) => i.type === "hijutsu"
+        && idHijutsuItem(i) === "hibon") ?? null;
+      const temHibon = context.gruposPoderes.some((g) => g.poderId === "hibon")
+        || !!containerHibon;
+      const atual = temHibon && typeof this.actor.hibonBonus === "function"
+        ? this.actor.hibonBonus() : null;
+      const rotulo = { dano: locFicha("SHINOBI.Loc.HibonBonusDano", "Dano +1"),
+        dureza: locFicha("SHINOBI.Loc.HibonBonusDureza", "Dureza das criações +2"),
+        dif: locFicha("SHINOBI.Loc.HibonBonusDif", "Dificuldade de resistência +1") };
+      const combos = [["dano", "dano"], ["dano", "dureza"],
+        ["dano", "dif"], ["dureza", "dif"]];
+      context.hibonBonusFicha = temHibon ? {
+        definido: atual?.ok === true,
+        atualTexto: atual?.ok
+          ? atual.escolhas.map((c) => rotulo[c] ?? c).join(" + ") : "",
+        opcoes: combos.map((c) => ({ escolhas: c.join(","),
+          rotulo: c.map((x) => rotulo[x]).join(" + "),
+          ativa: atual?.ok === true
+            && [...atual.escolhas].sort().join() === [...c].sort().join() }))
+      } : null;
+      const elementoAtual = temHibon
+        && typeof this.actor.hibonElemento === "function"
+        ? this.actor.hibonElemento() : "";
+      const elementosHibon = ["doton", "fuuton", "katon",
+        "raiton", "suiton"];
+      const mestre = game.user?.isGM === true;
+      context.hibonElementoFicha = temHibon ? {
+        temContainer: !!containerHibon,
+        definido: elementosHibon.includes(elementoAtual),
+        atualTexto: elementosHibon.includes(elementoAtual)
+          ? (ELEMENTOS.find((e) => e.id === elementoAtual)?.nome
+            ?? elementoAtual) : "",
+        opcoes: elementosHibon.map((id) => ({
+          id,
+          rotulo: ELEMENTOS.find((e) => e.id === id)?.nome ?? id,
+          ativa: id === elementoAtual,
+          // Escolha fixa: jogador não troca depois de definida;
+          // o mestre corrige (executor confere de novo).
+          travada: elementosHibon.includes(elementoAtual)
+            && id !== elementoAtual && !mestre
+        }))
+      } : null;
+    }
+    // R37 — Jiton II: vertente guardada no container
+    // (schema/executor F1, espelho Hibon); fixa/só mestre
+    // corrige é proposta — decisão pendente de Ricardo.
+    {
+      const containerJiton = this.actor.items.find((i) => i.type === "hijutsu"
+        && idHijutsuItem(i) === "jiton2") ?? null;
+      const atual = containerJiton
+        && typeof this.actor.vertenteJiton === "function"
+        ? this.actor.vertenteJiton() : "";
+      const rotulos = { sakin: locFicha("SHINOBI.Loc.JitonVertenteSakin", "Sakin (Poeira de Ouro)"),
+        satetsu: locFicha("SHINOBI.Loc.JitonVertenteSatetsu", "Satetsu (Areia de Ferro)") };
+      const mestre = game.user?.isGM === true;
+      context.jitonVertenteFicha = containerJiton ? {
+        definido: ["sakin", "satetsu"].includes(atual),
+        atualTexto: rotulos[atual] ?? "",
+        opcoes: ["sakin", "satetsu"].map((id) => ({ id,
+          rotulo: rotulos[id], ativa: id === atual,
+          travada: ["sakin", "satetsu"].includes(atual)
+            && id !== atual && !mestre }))
+      } : null;
+    }
+    // R38 — Juuinka: selo Ceu/Terra guardado (executor R37
+    // definirJuuinkaSelo/juuinkaSelo; beneficio so no Ni,
+    // numeros de planoJuuinkaH1). Sem Ni o seletor bloqueia
+    // com motivo visivel; definido, so o mestre corrige.
+    {
+      const temJuuinka = typeof this.actor.temTalentoId === "function"
+        && this.actor.temTalentoId(["juuinkaIchi", "juuinkaNi"]);
+      const temNi = typeof this.actor.temTalentoId === "function"
+        && this.actor.temTalentoId("juuinkaNi");
+      const atual = temJuuinka
+        && typeof this.actor.juuinkaSelo === "function"
+        ? this.actor.juuinkaSelo() : null;
+      const rotulos = {
+        ceu: locFicha("SHINOBI.Loc.JuuinkaSeloCeu", "Selo do Céu"),
+        terra: locFicha("SHINOBI.Loc.JuuinkaSeloTerra", "Selo da Terra") };
+      const beneficio = (selo) => {
+        const extra = planoJuuinkaH1({ selo }).seloExtra;
+        if (!extra) return "";
+        const chave = selo === "ceu"
+          ? "SHINOBI.Loc.JuuinkaSeloBeneficioCeu"
+          : "SHINOBI.Loc.JuuinkaSeloBeneficioTerra";
+        const padrao = selo === "ceu"
+          ? "Com o Ni liberado: asas — Voo {voo} até {altura} m, +{desloc} m de deslocamento e de salto; não é considerado alado."
+          : "Com o Ni liberado: cauda — +{agi} de precisão em Agilidade e perícias dependentes, +{desloc} m de deslocamento.";
+        return locFicha(chave, padrao)
+          .replace("{voo}", String(extra.vooNivel ?? ""))
+          .replace("{altura}", String(extra.alturaVooMetros ?? ""))
+          .replace("{agi}", String(extra.precisaoAgilidade ?? ""))
+          .replace("{desloc}",
+            String(extra.deslocamentoExtraMetros ?? ""));
+      };
+      const mestre = game.user?.isGM === true;
+      context.juuinkaSeloFicha = temJuuinka ? {
+        definido: !!atual, atualTexto: rotulos[atual] ?? "",
+        semNi: !temNi,
+        opcoes: ["ceu", "terra"].map((id) => ({ id,
+          rotulo: rotulos[id], ativa: id === atual,
+          beneficioTexto: beneficio(id),
+          travada: !temNi
+            || (!!atual && id !== atual && !mestre),
+          motivoChave: !temNi
+            ? "SHINOBI.Loc.JuuinkaSeloSemNiMotivo"
+            : "SHINOBI.Loc.JuuinkaSeloTravadoMotivo" }))
+      } : null;
+    }
+    // Decisao 14: Souma fundido/separado na ficha (estado em
+    // texto; trocar e no HUD Modos, executor ativar/desativar).
+    {
+      const estadoSouma = typeof this.actor.soumaEstado === "function"
+        ? this.actor.soumaEstado() : null;
+      context.soumaEstadoFicha = estadoSouma ? {
+        estado: estadoSouma,
+        atualTexto: locFicha(estadoSouma === "fundido"
+          ? "SHINOBI.Loc.SoumaEstadoFundido"
+          : "SHINOBI.Loc.SoumaEstadoSeparado",
+          estadoSouma === "fundido" ? "Fundidos" : "Separados")
+      } : null;
     }
     context.tecnicasRestritas = this.actor.items.filter((i) => i.type === "jutsu"
       && textoSeguro(i.system?.efeitoRestritoId)).map((item) => {
@@ -1751,8 +2123,26 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           { comprado: item.system?.nivelComprado ?? efeito.nivel ?? 1 }) : null;
         return { id: item.id, name: item.name, img: item.img,
           system: item.system, ...ap,
-          custoTexto: pv ? (pv.chakra === null ? "Chakra variável"
-            : `Nv ${pv.nivelUsado} · ${pv.chakra} Chakra`) : "" };
+          // R33/R37 — gates visiveis na tecnica materializada
+          // (H1 + aptidao requerida + vertente Jiton provada).
+          ...(() => {
+            const listaOrigem = origemTipo === "cla"
+              ? efeitosDeCla(origemId) : efeitosDeHijutsu(origemId);
+            const gateAptidao = efeito
+              ? estadoGateAptidaoRequerida(this.actor, efeito,
+                  listaOrigem.find((x) => x.id === (efeito.requerAptidaoId ?? ""))?.nome ?? "")
+              : { bloqueia: false, texto: "" };
+            const containerOrigem = this.actor.items.find((i) =>
+              i.type === "hijutsu" && idHijutsuItem(i) === origemId) ?? null;
+            const motivoVertente = containerOrigem
+              ? motivoVertenteJitonTexto(this.actor, containerOrigem, efeitoId) : "";
+            return { preReqH1Texto: [gateAptidao.texto, motivoVertente,
+                estadoGateH1(this.actor, efeitoId)].filter(Boolean).join("; "),
+              preReqH1Bloqueia: gateAptidao.bloqueia || !!motivoVertente
+                || gateH1Bloqueia(this.actor, efeitoId) };
+          })(),
+          custoTexto: pv ? (pv.chakra === null ? locFicha("SHINOBI.Loc.ChakraVariavel", "Chakra variável")
+            : `${locFicha("SHINOBI.Hud.NivelUsadoCurto", "Nv")} ${pv.nivelUsado} · ${pv.chakra} Chakra`) : "" };
       });
     // v3.77.249 — efeitos restritos possuídos (container + clã sem
     // container) listados na ficha, mesma visibilidade do HUD.
@@ -1760,8 +2150,20 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const posseFicha = posseClaHijutsu(this.actor);
       const grupos = [];
       const montar = (origemNome, origemTipo, origemId, nivelTeto, efeitos, container) => {
+        // R37 — escolhido com gate de aptidao fechado nao
+        // some: entra desabilitado com motivo (idem HUD).
+        const gateAptidaoDe = (e) => estadoGateAptidaoRequerida(
+          this.actor, e,
+          efeitos.find((x) => x.id === (e.requerAptidaoId ?? ""))?.nome ?? "");
+        const escolhaFicha = container ? estadoEscolhaHijutsu(container) : null;
+        const gateAptidaoBloqueiaEscolhido = (e) =>
+          gateAptidaoDe(e).bloqueia && (!container
+            || (escolhaFicha.poderRestrito
+              ? escolhaFicha.disponiveis.includes(e.id)
+              : escolhaFicha.porNivel.includes(e.id)));
         const lista = efeitos.filter((e) => (e.acao ?? "") !== "Item"
-          && efeitoClaHijutsuVisivel(e, { ...posseFicha, container }))
+          && (efeitoClaHijutsuVisivel(e, { ...posseFicha, container })
+            || gateAptidaoBloqueiaEscolhido(e)))
           .map((e) => {
             const teto = nivelTeto ?? (typeof e.nivel === "number" ? e.nivel : 1);
             const pv = previewUsoEfeitoRestrito(e, { comprado: teto });
@@ -1770,15 +2172,67 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             const apFicha = apresentacaoEfeito(
               `sns.efeito-restrito.${origemTipo}-${origemId}.${e.id}`,
               { acao: e.acao ?? "", modoDono: e.id === "baikaNoJutsu" });
-            return { id: e.id, nome: e.nome, nivel: e.nivel, acao: e.acao,
+            // R18 — subação onde o executor já aceita subId
+            // (Kamui/Kagutsuchi: subCustos do descritor; Tendō:
+            // plano lote 4, executor roteia). Sem isso a ficha só
+            // tinha o Rolar genérico que o executor recusa.
+            const subAcoesFicha = ["kamui", "kagutsuchi", "hipnoseSharingan"].includes(e.id)
+              ? (apFicha.subCustos ?? []).map((sc) => ({
+                  id: sc.id, nome: sc.nome,
+                  acao: localizarCustoAcaoHud(sc.acao ?? "", locFicha),
+                  custoTexto: `${sc.custoChakra ?? (["paralisar", "roubarTecnica"].includes(sc.id) ? locFicha("SHINOBI.Loc.HipnoseCustoBaseMais", "5 + valor declarado") : `${locFicha("SHINOBI.Loc.FichaVerTexto", "ver texto")} Chakra`)}${sc.custoVisao ? ` + ${sc.custoVisao} ${locFicha("SHINOBI.Loc.VisaoMinusculo", "visão")}` : ""}` }))
+              : e.id.startsWith("tendo")
+                ? (planoLote4H1H2(origemId, e.id, {
+                    nivelUsado: pv?.nivelUsado ?? teto,
+                    espirito: this.actor.atributo?.("esp") ?? 0,
+                    vigor: this.actor.atributo?.("vig") ?? 0,
+                    arte: this.actor.pericia?.("arte") ?? 0,
+                    forca: this.actor.atributo?.("for") ?? 0 })?.subAcoes ?? [])
+                  .map((sc) => ({ id: sc.id, nome: sc.nome,
+                    acao: localizarCustoAcaoHud(sc.acao ?? "", locFicha),
+                    custoTexto: sc.custoVitalidade > 0
+                      ? `${sc.custoVitalidade} ${locFicha("SHINOBI.Vitalidade", "Vitalidade")}`
+                      : sc.custoChakra === null
+                        ? locFicha("SHINOBI.Loc.CustoMesa", "mesa")
+                      : sc.custoChakra === 0
+                        ? locFicha("SHINOBI.Loc.CustoSemCusto", "sem custo")
+                      : `${sc.custoChakra} Chakra` }))
+                : [];
+            return { id: e.id, nome: e.nome, nivel: e.nivel, acao: localizarCustoAcaoHud(e.acao, locFicha),
+              // R33/R37 — gates visiveis (executor/catalogo
+              // decide, ficha localiza; mesmo campo do template).
+              ...(() => {
+                const gateAptidao = gateAptidaoDe(e);
+                const motivoVertente = container
+                  ? motivoVertenteJitonTexto(this.actor, container, e.id) : "";
+                return { preReqH1Texto: [gateAptidao.texto, motivoVertente,
+                    estadoGateH1(this.actor, e.id)].filter(Boolean).join("; "),
+                  preReqH1Bloqueia: gateAptidao.bloqueia || !!motivoVertente
+                    || gateH1Bloqueia(this.actor, e.id) };
+              })(),
+              subAcoesFicha,
+              naraCena: ["kageShibari", "kageMane"].includes(e.id),
+              naraIntencao: e.id === "kageManeShuriken",
+              // R39 — Lariat: campo de distancia da cena so
+              // com a evolucao comprada (numeros do plano).
+              lariatDistancia: e.id === "lariat"
+                ? (() => { const est = estadoLariatDistancia(teto);
+                    return est ? { nota: notaLariatDistancia(est,
+                      locFicha("SHINOBI.Loc.LariatDistanciaNota",
+                        "Sem declarar a distância, nenhum bônus da evolução é somado. Se esse bônus soma com o bônus base do efeito não consta — mesa confere.")) } : null; })()
+                : null,
+              // R19 F3/R20: Hipnose sem subCustos — nota honesta;
+              // com subCustos (F1/F2) os sub-botões acima valem.
+              hipnoseEscolha: e.id === "hipnoseSharingan"
+                && !(apFicha.subCustos?.length),
               img: e.img ?? null,
               acima: typeof e.nivel === "number" && e.nivel > teto,
               ...apFicha,
               // Lote C2: preview manda no tile; descritor só entra
               // quando o preview não fecha (subações/custo variável).
               custoTexto: custo === null || custo === undefined
-                ? (apFicha.custoTexto || "Chakra variável")
-                : `Nv ${pv?.nivelUsado ?? teto} · ${custo} Chakra` };
+                ? (localizarCustoTextoHud(apFicha.custoTexto, locFicha) || locFicha("SHINOBI.Loc.ChakraVariavel", "Chakra variável"))
+                : `${locFicha("SHINOBI.Hud.NivelUsadoCurto", "Nv")} ${pv?.nivelUsado ?? teto} · ${custo} Chakra` };
           });
         if (lista.length) grupos.push({ origem: origemNome, origemTipo, origemId, efeitos: lista });
       };
@@ -1871,9 +2325,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         // v2.97.1 — nivel so em aptidao com mais de um nivel
         // (catalogo nivel2/nivel3); nivel unico nao mostra Nv.
         multinivel: !!(detalhe?.nivel2 || detalhe?.nivel3),
+        // R18 — Maximizar (LB p.175): linha anuncia o poder
+        // gravado ou a pendência (seletor na ficha do item).
         escolhaTexto: escolha
-          ? (escolha.pendente ? "— escolha pendente" : `— ${escolha.nome}`)
-          : "",
+          ? (escolha.pendente ? `— ${locFicha("SHINOBI.Loc.FichaEstadoEscolhaPendente", "escolha pendente")}` : `— ${escolha.nome}`)
+          : (detalhe?.id === "maximizar"
+            || textoSeguro(item.system?.aptidaoId) === "maximizar"
+            ? (["mokuton", "suiton"].includes(item.system?.escolha?.valor)
+              ? `— ${item.system.escolha.valor === "mokuton" ? "Mokuton" : "Suiton"}`
+              : `— ${locFicha("SHINOBI.Loc.FichaEstadoEscolhaPendente", "escolha pendente")}`)
+            : ""),
         preRequisitosTexto: detalhe ? (textoPreRequisitos(detalhe.preRequisitos) || detalhe.preRequisitosTexto || "") : (item.system?.preRequisitos ?? ""),
         nivel2Texto: detalhe?.nivel2 ? textoPreRequisitos(detalhe.nivel2.preRequisitos) : "",
         // v2.26.2 — descrição breve para o tooltip da aptidão
@@ -1910,7 +2371,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     for (const grupo of context.aptidoesClaHijutsu ?? []) {
       for (const e of grupo.efeitos) {
-        const entrada = { efeito: { ...e, descricaoBreve: descricaoBreve(e.descricao ?? "") }, origem: grupo.origem, tipo: grupo.tipo, nivel: grupo.nivel, acima: e.acima ?? false };
+        const entrada = { efeito: { ...e, acao: localizarCustoAcaoHud(e.acao, locFicha), descricaoBreve: descricaoBreve(e.descricao ?? "") }, origem: grupo.origem, tipo: grupo.tipo, nivel: grupo.nivel, acima: e.acima ?? false };
         // v2.63.3 — efeito restrito do clã/hijutsu também fora da
         // lista (só Especiais do Tensai seguem); benefício/HUD intactos.
         if (ESPECIAIS_TENSAI.has(e.id)) grupoPorCategoria.get("Especiais")?.aptidoes.push(entrada);
@@ -1941,14 +2402,18 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // v3.20.0 — sentidos possuídos (fonte única {tem,ligado,alcance}).
       context.sentidos = (typeof this.actor.sentidos === "function" ? this.actor.sentidos() : [])
         .filter((s) => s.tem)
-        .map((s) => ({ ...s,
+        .map((s) => ({ ...s, acao: localizarCustoAcaoHud(s.acao ?? "", locFicha),
+          alcanceChipTexto: textoChipAlcanceSentido(s, locFicha),
           // Onda 151 (pendência 146): desligadoPor manda no
           // rótulo — olfato inconsciente dizia "usar" e o motivo
           // só aparecia depois do clique. Clique/regra intactos.
-          rotulo: s.desligadoPor ? `${s.nome} — desligado: ${s.desligadoPor}`
-            : s.usavel ? `${s.nome} — usar`
-            : `${s.nome} — ${s.ativo ? "ligado" : "desligado"}`,
-          alcanceTexto: s.alcance !== null ? `${s.alcance} m` : "alcance não consta" }));
+          rotulo: s.desligadoPor
+            ? `${s.nome} — ${game.i18n.localize("SHINOBI.Loc.Desligado")} ${s.desligadoPor}`
+            : s.usavel ? `${s.nome} — ${game.i18n.localize("SHINOBI.Usar").toLowerCase()}`
+            : `${s.nome} — ${game.i18n.localize(s.ativo
+              ? "SHINOBI.Loc.SentidoLigado" : "SHINOBI.Loc.SentidoDesligado")}`,
+          alcanceTexto: s.alcance !== null ? `${s.alcance} m`
+            : game.i18n.localize("SHINOBI.Loc.AlcanceNaoConsta") }));
     this._pontosPoderes(context);
     this._prepararClaHijutsu(context);
   }
@@ -1962,6 +2427,33 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.validacaoHijutsu = typeof this.actor.validarHijutsu === "function"
       ? this.actor.validarHijutsu()
       : { ok: true, avisos: [] };
+    // R11 — gate Zetsu persistente (H2 p. 132): Anatomia obrigatória
+    // e Senjutsu proibido avisam na aba até resolver; só aviso,
+    // legado preservado (executor já recusa no uso, R10).
+    for (const a of avisosGateZetsu([...(this.actor.items ?? [])])) {
+      context.validacaoHijutsu.avisos.push(
+        game.i18n.format(a.chave, a.args));
+    }
+    // R12 — gate Aburame persistente (LB pp. 142-147): Kidaichuu
+    // x Rinkaichuu e pré de Lidar com Animais/Kikaichuu avisam na
+    // aba até resolver; só aviso, legado preservado.
+    for (const a of avisosGateAburame([...(this.actor.items ?? [])],
+      this.actor.pericia?.("lidarAnimais") ?? null)) {
+      context.validacaoHijutsu.avisos.push(
+        game.i18n.format(a.chave, a.args));
+    }
+    // R38 — gate de compra Kamijutsu/Nintaijutsu/Rinnegan
+    // persistente: pre-requisito nao cumprido avisa na aba
+    // ate resolver; so aviso, legado preservado (executor
+    // recusa no uso, R37; numeros dos planos).
+    for (const a of avisosGateKamiNintai(
+      [...(this.actor.items ?? [])],
+      contextoGateKamiNintai(this.actor))) {
+      context.validacaoHijutsu.avisos.push(
+        formatarAvisoGateKamiNintai(a));
+    }
+    context.validacaoHijutsu.ok =
+      context.validacaoHijutsu.avisos.length === 0;
     // v2.0.0 — Poderes das Bijuus (GAS p. 99–108): validação (Esp 4,
     // toggle, Jinchuuriki, limite de Especiais) — só avisa, não bloqueia.
     context.validacaoBijuu = typeof this.actor.validarPoderesBijuu === "function"
@@ -1972,11 +2464,35 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     context.jinchuuriki = typeof this.actor.resumoJinchuuriki === "function"
       ? this.actor.resumoJinchuuriki()
       : { tem: false };
+    // R36 — modo atual + beneficios/restricoes em texto na
+    // ficha (mesma composicao do HUD; numeros do helper
+    // sincrono do executor, modo forjado nao se anuncia).
+    if (context.jinchuuriki?.tem) {
+      const beneficiosJin = typeof this.actor
+        ._beneficiosModoJinchuuriki === "function"
+        ? this.actor._beneficiosModoJinchuuriki() : null;
+      context.jinchuuriki = { ...context.jinchuuriki,
+        modoAtualTexto: beneficiosJin
+          ? (beneficiosJin.modo
+            ? nomeModoJinH1(beneficiosJin.modo) : "")
+          : (context.jinchuuriki.modoAtual
+            ? nomeModoJinH1(context.jinchuuriki.modoAtual) : ""),
+        beneficiosModoTexto: resumoModoJinTexto(
+          { beneficios: beneficiosJin,
+            bonusPotenciaMaior: typeof this.actor
+              ._bonusPotenciaMaiorAtual === "function"
+              ? this.actor._bonusPotenciaMaiorAtual()
+              : context.jinchuuriki.bonusPotenciaMaior },
+          locFicha) };
+    }
     // v2.5.0 — Samurai completo (H1 p. 75–78): resumo das 9 aptidões
     // restritas (7 da v2.5.0 + 2 de selos da v2.3.0) e restrições.
     context.samurai = typeof this.actor.resumoSamurai === "function"
       ? this.actor.resumoSamurai()
       : { tem: false };
+    // R14 — acao do resumo (documents) localizada na cópia de exibição.
+    if (context.samurai?.tem) context.samurai = { ...context.samurai,
+      aptidoes: (context.samurai.aptidoes ?? []).map((a) => ({ ...a, acao: localizarCustoAcaoHud(a.acao ?? "", locFicha) })) };
     this._anexarRecursosFonte(context, { hijutsus: context.hijutsus });
   }
 
@@ -2012,8 +2528,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const grupoEquipamento = (secao) => context.equipamentos.filter((e) => e.resumo.secao === secao && visivelInventario(e.item));
     context.equipamentosArmas = grupoEquipamento("armas");
     const maosFicha = this.actor.maos?.() ?? { esquerda: null, direita: null };
-    context.maoEsquerda = maosFicha.esquerda?.name ?? "Livre";
-    context.maoDireita = maosFicha.direita?.name ?? "Livre";
+    context.maoEsquerda = maosFicha.esquerda?.name ?? locFicha("SHINOBI.Loc.MaoLivre", "Livre");
+    context.maoDireita = maosFicha.direita?.name ?? locFicha("SHINOBI.Loc.MaoLivre", "Livre");
     context.equipamentosArmaduras = grupoEquipamento("armaduras");
     context.equipamentosItens = grupoEquipamento("itens");
     // v1.2.0 — Armas de Fogo (GAS p. 56–58): armas da ficha
@@ -2198,8 +2714,28 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       context.kuchiyoseEspecieId = this._kuchiyoseEspecie ?? "";
       context.kuchiyoseQuantidade = this._kuchiyoseQuantidade ?? 1;
       context.kuchiyoseEspecieSel = especieSel;
-      context.kuchiyoseNcMaximo = especieSel ? ncMaximoKuchiyose(context.kuchiyose.nivel, this._kuchiyoseQuantidade ?? 1, especieSel) : null;
-      context.kuchiyoseCusto = custoChakraKuchiyose(context.kuchiyose.nivel);
+      // R23 — nível usado (LB p.224): opções 1..comprado com
+      // teto de NC e custo pelas fórmulas da casa; NC máx. e
+      // custo exibidos seguem o usado (executor R22 valida
+      // pelo usado). Padrão = comprado.
+      const nivelUsado = Math.min(context.kuchiyose.nivel,
+        Math.max(1, Math.trunc(Number(this._kuchiyoseNivelUsado))
+          || context.kuchiyose.nivel));
+      this._kuchiyoseNivelUsado = nivelUsado;
+      context.kuchiyoseNivelUsado = nivelUsado;
+      context.kuchiyoseNiveisUsados = Array.from(
+        { length: Math.max(0, context.kuchiyose.nivel) }, (_, i) => {
+          const u = i + 1;
+          return { nivel: u, selecionado: u === nivelUsado,
+            rotulo: locFicha("SHINOBI.Loc.KuchiyoseNivelUsadoOpcao",
+              "Nv {u} — NC máximo {nc1} (1 criatura) ou {nc2} (2 criaturas) · {custo} Chakra")
+              .replace("{u}", u)
+              .replace("{nc1}", ncMaximoKuchiyose(u, 1))
+              .replace("{nc2}", ncMaximoKuchiyose(u, 2))
+              .replace("{custo}", custoChakraKuchiyose(u)) };
+        });
+      context.kuchiyoseNcMaximo = especieSel ? ncMaximoKuchiyose(nivelUsado, this._kuchiyoseQuantidade ?? 1, especieSel) : null;
+      context.kuchiyoseCusto = custoChakraKuchiyose(nivelUsado);
     }
     // Detalhe da espécie com nomes de perícias/atributos resolvidos.
     const especieDetalhe = (esp) => esp ? {
@@ -2276,8 +2812,29 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     }
     // v2.41.0 bloco 3 — rollAtributo oferece o botão da Resistência
     // Maior (LB p. 76) quando o atributo é o escolhido na aptidão.
-    if (typeof this.actor.rollAtributo === "function") await this.actor.rollAtributo(id);
-    else await this.actor.rollTeste(this.actor.precisaoAtributo(id), nome);
+    // R47 — Perito visual do Olho so declarado (secao
+    // Poderes) e so em Percepcao; limpa apos rolar.
+    const olhoVisual = id === "per"
+      && this._olhoVisualDeclarado?.atorId === this.actor.id;
+    if (typeof this.actor.rollAtributo === "function") {
+      const res = await this.actor.rollAtributo(id,
+        olhoVisual ? { olhoVisual: true } : {});
+      if (olhoVisual) {
+        this._olhoVisualDeclarado = null;
+        if (res && !res.ok && res.motivo)
+          ui.notifications.warn(localizarMotivoExecutor(res.motivo));
+      }
+    } else await this.actor.rollTeste(this.actor.precisaoAtributo(id), nome);
+  }
+
+  /** R47 — toggle da declaracao do teste visual do Olho
+   * (estado na ficha, por ator; bloqueado focavel com
+   * motivo visivel nao chega aqui — guarda de motivo). */
+  static async #onAlternarOlhoVisualFicha() {
+    this._olhoVisualDeclarado =
+      this._olhoVisualDeclarado?.atorId === this.actor.id
+        ? null : { atorId: this.actor.id };
+    this.render({ parts: ["poderes"] });
   }
 
   /** Teste social da planilha: 2d8 + Atuação / Mudar Atitude (LB p. 53–55). */
@@ -2310,12 +2867,27 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v1.6.0 — a invocação NÃO distribui pontos de perícia (LB p. 226):
     // a exigência de 1 ponto em perícia treinada não vale para ela.
     if (per?.treinada && pontos < 1 && this.actor.type !== "invocacao") {
-      ui.notifications.warn(`${per.nome} é uma perícia treinada — precisa de ao menos 1 ponto gasto para ser usada (LB p. 35).`);
+      ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifPericiaTreinada", { nome: per.nome }));
       return;
     }
+    // Shift+clique: uso especial com Dif da tabela (LB p.37–53);
+    // sem uso catalogado, cai na rolagem direta.
+    if (event?.shiftKey
+      && await abrirDialogoUsoPericia(this.actor, per) !== null) return;
     // v2.26.0 — a perícia efetiva inclui a penalidade de armadura
     // (Acrobacia, Atletismo, Escapar e Furtividade — LB p. 135–136).
-    await this.actor.rollPericia(id, { label: per?.nome ?? id });
+    // R47 — idem atributo: so pericia de Percepcao
+    // declarada; limpa a declaracao apos rolar/recusar.
+    const olhoVisual = per?.atributo === "per"
+      && this._olhoVisualDeclarado?.atorId === this.actor.id;
+    const res = await this.actor.rollPericia(id,
+      { label: per?.nome ?? id,
+        ...(olhoVisual ? { olhoVisual: true } : {}) });
+    if (olhoVisual) {
+      this._olhoVisualDeclarado = null;
+      if (res && !res.ok && res.motivo)
+        ui.notifications.warn(localizarMotivoExecutor(res.motivo));
+    }
   }
 
   /** Teste de habilidade de combate: 2d8 + CC/CD/ESQ/LM (LB p. 248). */
@@ -2352,15 +2924,214 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // v2.36.0 — Meteoros mirado (LB p. 108): mesma caixa do HUD, na
     // linha do item na aba Poderes.
     const meteorosMirado = !!target.closest(".item")?.querySelector("[data-meteoros-mirado]")?.checked;
-    if (item) await item.usar({ meteorosMirado, abrirOpcoesUso: !!event?.shiftKey });
+    // R8 — Correnteza (LB p.101): mesma caixa do HUD.
+    const colisaoDeclarada = !!target.closest(".item")?.querySelector("[data-correnteza-colisao]")?.checked;
+    // R26 — Desorientar como Aflição (LB p.237) na grade do
+    // Magen: só lê o checkbox p/ desorientar; executor saneia
+    // pelo nível usado (Nv9+), nada cunha abaixo disso.
+    const comoAflicao = item?.system?.efeitoId === "desorientar"
+      && !!target.closest(".item")?.querySelector("[data-desorientar-aflicao]")?.checked;
+    // R19 F3 — Bakudan Criação (LB p.116): nº de tarjas é escolha
+    // real da mesa (1 de chakra por tarja), mesmo diálogo do HUD.
+    let tarjas;
+    if (item?.system?.efeitoId === "bakudan"
+      && target.dataset.subId === "criacao") {
+      const r = await foundry.applications.api.DialogV2.input({
+        window: { title: item.name },
+        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>${locFicha("SHINOBI.Loc.BakudanTarjas", "Tarjas criadas (1 de chakra por tarja)")} <input type="number" inputmode="numeric" name="tarjas" value="1" min="1" max="99" step="1" autofocus /></label></p></div>`,
+        modal: true, rejectClose: false,
+        ok: { label: locFicha("SHINOBI.Usar", "Usar") }
+      }).catch(() => null);
+      devolverFocoDialogo(this.element,
+        target?.dataset?.action ?? "usarItem");
+      if (!r) return;
+      tarjas = Math.max(1, Math.min(99, Math.trunc(Number(r.tarjas)) || 1));
+    }
+    if (item) await item.usar({ meteorosMirado, colisaoDeclarada, comoAflicao, subId: target.dataset.subId || undefined, tarjas, efeitoId: target.dataset.efeitoId || undefined, abrirOpcoesUso: !!event?.shiftKey });
+    // R32 — diálogos internos de item.usar: foco volta ao botão.
+    devolverFocoDialogo(this.element,
+      target?.dataset?.action ?? "usarItem");
+  }
+
+  /** R44/R45 — Canhão concedido na ficha (Bakuton H2 p.19:
+   * Doton/Raiton; Mokuton LB p.176: Doton/Suiton): delega ao
+   * executor da origem declarada no botão
+   * (usarPoderConcedidoBakuton/Mokuton; posse/teto/saldo
+   * relidos lá, débito único); nível exibido vai junto
+   * (preview = executor). Origem forjada cai no Mokuton e o
+   * executor recusa sem gastar. Motivo localizado, fonte
+   * fica na notificação. */
+  static async #onUsarConcedidoFicha(event, target) {
+    const bakuton = target.dataset.origemConcedido === "bakuton";
+    const executor = bakuton
+      ? this.actor.usarPoderConcedidoBakuton
+      : this.actor.usarPoderConcedidoMokuton;
+    if (typeof executor !== "function") {
+      ui.notifications?.warn(bakuton
+        ? locFicha("SHINOBI.Loc.ConcedidoBakutonSemExecutor",
+          "Poder concedido pelo Bakuton: uso ainda não disponível nesta versão — nada foi gasto.")
+        : locFicha("SHINOBI.Loc.ConcedidoSemExecutor",
+          "Poder concedido pelo Mokuton: uso ainda não disponível nesta versão — nada foi gasto."));
+      return;
+    }
+    const optsConc = { efeitoId: target.dataset.efeitoId ?? "canhao",
+      nivelUsado: Number(target.dataset.nivelUsado) || undefined,
+      abrirOpcoesUso: !!event?.shiftKey };
+    const res = bakuton
+      ? await this.actor.usarPoderConcedidoBakuton(
+          target.dataset.poderId ?? "", optsConc)
+      : await this.actor.usarPoderConcedidoMokuton(
+          target.dataset.poderId ?? "", optsConc);
+    if (res && !res.ok)
+      ui.notifications?.warn(localizarMotivoExecutor(res.motivo)
+        || locFicha("SHINOBI.Loc.NotifEfeitoFalha", "Uso recusado."));
+    this.render();
+    // R45 — diálogos internos do executor: foco volta ao tile.
+    devolverFocoDialogo(this.element,
+      target?.dataset?.action ?? "usarConcedidoMokutonFicha");
+  }
+
+  /** R46 — Daikiga na ficha (H2 pp.30-32): mesmo bloco do
+   * HUD Poder; delega ao executor usarDaikiga (posse/pre-
+   * requisitos/saldo/debito relidos la, sem segundo
+   * caminho). Quantidade de Vitalidade e rodada seguinte
+   * sao declaracao do jogador na secao; motivo localizado. */
+  static async #onUsarDaikigaFicha(event, target) {
+    if (typeof this.actor.usarDaikiga !== "function") {
+      ui.notifications?.warn(locFicha(
+        "SHINOBI.Loc.DaikigaSemExecutor",
+        "Daikiga: uso ainda não disponível nesta versão — nada foi gasto."));
+      return;
+    }
+    const bloco = target.closest(".daikiga-ficha");
+    const quantidade = Math.trunc(Number(
+      bloco?.querySelector("[data-daikiga-quantidade]")?.value));
+    const res = await this.actor.usarDaikiga(
+      target.dataset.efeitoId ?? "", {
+        subId: target.dataset.subId || undefined,
+        ...(target.dataset.subId === "curarVitalidade"
+          && Number.isInteger(quantidade) && quantidade > 0
+          ? { quantidadeVitalidade: quantidade } : {}),
+        ...(target.dataset.subId === "prisaoIndestrutivel"
+          && bloco?.querySelector("[data-daikiga-rodada]")
+            ?.checked
+          ? { rodadaSeguinte: true } : {}) });
+    if (res && !res.ok)
+      ui.notifications?.warn(localizarMotivoExecutor(res.motivo)
+        || locFicha("SHINOBI.Loc.NotifEfeitoFalha",
+          "Uso recusado."));
+    this.render();
+    devolverFocoDialogo(this.element,
+      target?.dataset?.action ?? "usarDaikigaFicha");
+  }
+
+  /** R21 — Hibon Ninpou: combinação 2-de-3 das bonificações
+   * (LB p.212) pelo executor existente definirHibonBonus (fixa;
+   * só o mestre altera — o executor recusa e avisa). */
+  static async #onDefinirHibonBonus(event, target) {
+    const escolhas = String(target.dataset.escolhas ?? "")
+      .split(",").map((s) => s.trim()).filter(Boolean);
+    if (typeof this.actor.definirHibonBonus !== "function") return;
+    await this.actor.definirHibonBonus(escolhas);
+    this.render();
+  }
+
+  /** R22 — Hibon Ninpou: elemento dos exclusivos pelo executor
+   * R21 definirHibonElemento (guardado no container; escolha
+   * fixa, só o mestre corrige — o executor recusa e avisa). */
+  static async #onDefinirHibonElemento(event, target) {
+    const elemento = String(target.dataset.elemento ?? "").trim();
+    if (!elemento
+      || typeof this.actor.definirHibonElemento !== "function") return;
+    await this.actor.definirHibonElemento(elemento);
+    this.render();
+  }
+
+  /** R37 — Jiton II: vertente pelo executor F1
+   * definirVertenteJiton (guardada no container; proposta
+   * fixa/só mestre corrige, decisão pendente de Ricardo —
+   * o executor recusa e avisa). */
+  static async #onDefinirVertenteJiton(event, target) {
+    const vertente = String(target.dataset.vertente ?? "").trim();
+    if (!vertente
+      || typeof this.actor.definirVertenteJiton !== "function") return;
+    await this.actor.definirVertenteJiton(vertente);
+    this.render();
+  }
+
+  /** R38 — Juuinka: selo Ceu/Terra pelo executor R37
+   * definirJuuinkaSelo (fixo, so o mestre corrige; beneficio
+   * so no Ni — sem Ni o botao ja vem bloqueado com motivo). */
+  static async #onDefinirJuuinkaSelo(event, target) {
+    const selo = String(target.dataset.selo ?? "").trim();
+    if (!selo
+      || typeof this.actor.definirJuuinkaSelo !== "function") return;
+    const res = await this.actor.definirJuuinkaSelo(selo);
+    if (res && !res.ok)
+      ui.notifications.warn(localizarMotivoExecutor(res.motivo));
+    else if (res?.ok)
+      ui.notifications.info(
+        game.i18n.localize("SHINOBI.Loc.NotifJuuinkaSeloGuardado"));
+    this.render();
   }
 
   /** v3.77.249 — efeito restrito da ficha Poderes: mesmo executor
    * do HUD (gate escolha/nível/aptidão no ator). */
   static async #onUsarEfeitoClaHijutsu(event, target) {
+    // R17 — declaração Nara (LB p.169) na linha, padrão Correnteza.
+    const linhaNara = target.closest(".item");
+    const passivasCena = {
+      ...(linhaNara?.querySelector("[data-nara-silenciosa]")?.checked
+        ? { naraSilenciosa: true } : {}),
+      ...(linhaNara?.querySelector("[data-nara-lenta]")?.checked
+        ? { naraLenta: true } : {}),
+      ...(linhaNara?.querySelector("[data-nara-intencao]")?.checked
+        ? { naraIntencaoDesconhecida: true } : {}) };
+    // R20 — Hipnose Paralisar/Roubar: declaração da cena, mesmo
+    // diálogo do HUD (padrão tarjas Bakudan); cancelar não gasta.
+    const declaracaoHipnose = {};
+    if ((target.dataset.efeitoId ?? "") === "hipnoseSharingan"
+      && ["paralisar", "roubarTecnica"].includes(target.dataset.subId)) {
+      const paralisar = target.dataset.subId === "paralisar";
+      const r = await foundry.applications.api.DialogV2.input({
+        window: { title: locFicha("SHINOBI.Loc.HipnoseTitulo",
+          "Hipnose Sharingan") },
+        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>${paralisar
+          ? locFicha("SHINOBI.Loc.HipnoseNivelParalisar",
+              "Nível do efeito Paralisar (1–10; custo = 5 + nível de chakra)")
+          : locFicha("SHINOBI.Loc.HipnoseChakraRoubado",
+              "Chakra do jutsu roubado (além dos 5 da hipnose)")} <input type="number" inputmode="numeric" name="valor" value="${paralisar ? 1 : 0}" min="${paralisar ? 1 : 0}" max="${paralisar ? 10 : 99}" step="1" autofocus /></label></p></div>`,
+        modal: true, rejectClose: false,
+        ok: { label: locFicha("SHINOBI.Usar", "Usar") }
+      }).catch(() => null);
+      // R34 — foco volta ao botao (cancelar nao perde o lugar).
+      devolverFocoDialogo(this.element, "usarEfeitoClaHijutsu");
+      if (!r) return;
+      const valor = Math.trunc(Number(r.valor));
+      if (paralisar) declaracaoHipnose.nivelEfeitoParalisar = valor;
+      else declaracaoHipnose.custoChakraJutsuRoubado = valor;
+    }
+    // R39 — distancia declarada do Lariat na linha do efeito;
+    // vazio = nao declarada (executor nao cunha bonus).
+    const distanciaAntesMetros = (target.dataset.efeitoId ?? "") === "lariat"
+      ? distanciaDeclaradaLariat(linhaNara?.querySelector(
+          "[data-lariat-distancia]")?.value) : undefined;
+    // R47 — Cortina de Poeira: nivel do Tremor declarado
+    // no campo do bloco Daikiga (executor clamp/cobra).
+    const nivelTremor = (target.dataset.efeitoId ?? "")
+      === "cortinaDePoeira"
+      ? Math.trunc(Number(this.element?.querySelector(
+          "[data-daikiga-nivel-tremor]")?.value)) : NaN;
     const res = await this.actor.usarEfeitoClaHijutsu(
-      target.dataset.efeitoId ?? "", { abrirOpcoesUso: !!event?.shiftKey });
-    if (res && !res.ok && res.motivo) ui.notifications?.warn(res.motivo);
+      target.dataset.efeitoId ?? "", { abrirOpcoesUso: !!event?.shiftKey,
+        ...(Number.isInteger(nivelTremor) && nivelTremor > 0
+          ? { nivelTremor } : {}),
+        ...(distanciaAntesMetros !== undefined
+          ? { distanciaAntesMetros } : {}),
+        subId: target.dataset.subId || undefined,
+        ...declaracaoHipnose,
+        ...(Object.keys(passivasCena).length ? { passivasCena } : {}) });
+    if (res && !res.ok && res.motivo) ui.notifications?.warn(localizarMotivoExecutor(res.motivo));
   }
 
   /** v2.41.0 (bloco 1) — Abre a ficha do efeito escolhido de clã/hijutsu (mesma moldura da ficha de item; o efeito não é item arrastável). */
@@ -2381,22 +3152,22 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (!this._exigeEditar()) return;
     const seletor = this.element?.querySelector("[data-restrita-adquirir]");
     const valor = seletor?.value ?? "";
-    if (!valor) { ui.notifications.warn("Escolha a aptidão restrita para adquirir."); return; }
+    if (!valor) { ui.notifications.warn(game.i18n.localize("SHINOBI.Loc.NotifEscolhaRestrita")); return; }
     const [origemTipo, origem, efeitoId] = valor.split("|");
     const itemOrigem = origemTipo === "cla" ? null : origemRestritaDoItem(this.actor.items, origem);
     const efeitos = origemTipo === "cla" ? efeitosDeCla(origem) : efeitosDoItemHijutsu(itemOrigem ?? origem);
     const efeito = efeitos.find((e) => e.id === efeitoId);
-    if (!efeito) { ui.notifications.warn("Aptidão restrita não encontrada no catálogo."); return; }
+    if (!efeito) { ui.notifications.warn(game.i18n.localize("SHINOBI.Loc.NotifRestritaNaoEncontrada")); return; }
     // Onda 177 — seletor stale (outra janela mexeu no ator):
     // origem/clã que não é mais do ator e restrita já possuída
     // não adquirem de novo por esta janela velha.
     if (origemTipo === "cla" ? claIdDoAtor(this.actor) !== origem : !itemOrigem) {
-      ui.notifications.warn("A origem desta aptidão restrita não está mais na ficha — confira antes de adquirir.");
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Loc.NotifRestritaOrigemSumiu"));
       return;
     }
     if ([...(this.actor.items ?? [])].some((i) => i.type === "talento"
       && idAptidaoItem(i) === efeito.id)) {
-      ui.notifications.warn(`${efeito.nome}: o personagem já possui esta aptidão — duplicata bloqueada.`);
+      ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifJaPossuiAptidao", { nome: efeito.nome }));
       return;
     }
     await this.actor.createEmbeddedDocuments("Item", [{
@@ -2409,7 +3180,28 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         descricao: efeito.descricao ?? ""
       }
     }]);
-    ui.notifications.info(`${efeito.nome} adquirida — aptidão restrita possuída (LB p. 55–56).`);
+    ui.notifications.info(game.i18n.format("SHINOBI.Loc.NotifRestritaAdquirida", { nome: efeito.nome }));
+    // R11 — adquirir efeito Zetsu sem Anatomia avisa na hora
+    // (H2 p. 132); adquirir a própria Anatomia cala o aviso.
+    if (origem === "zetsu") {
+      for (const a of avisosGateZetsu([...(this.actor.items ?? [])]))
+        ui.notifications.warn(game.i18n.format(a.chave, a.args));
+    }
+    // R12 — adquirir aptidão Aburame avisa na hora incompatível/
+    // pré não cumprido (LB pp. 142-147); nunca bloqueia.
+    if (origem === "aburame") {
+      for (const a of avisosGateAburame([...(this.actor.items ?? [])],
+        this.actor.pericia?.("lidarAnimais") ?? null))
+        ui.notifications.warn(game.i18n.format(a.chave, a.args));
+    }
+    // R38 — adquirir restrita Kamijutsu/Nintaijutsu/Rinnegan
+    // avisa pre-requisito na hora; nunca bloqueia.
+    if (["kamijutsu", "nintaijutsu", "rinnegan"].includes(origem)) {
+      for (const a of avisosGateKamiNintai(
+        [...(this.actor.items ?? [])],
+        contextoGateKamiNintai(this.actor)))
+        ui.notifications.warn(formatarAvisoGateKamiNintai(a));
+    }
   }
 
   static #onEditarItem(event, target) {
@@ -2440,7 +3232,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
   static async #economiaItem(modo) {
     const itens = [...(this.actor.items?.values?.() ?? this.actor.items ?? [])]
       .filter((i) => i.type === "equipamento");
-    if (modo === "vender" && !itens.length) { ui.notifications.warn("Sem equipamento na ficha para vender."); return; }
+    if (modo === "vender" && !itens.length) { ui.notifications.warn(game.i18n.localize("SHINOBI.Loc.SemEquipamentoVender")); return; }
     // Onda 151 — id/preço/quantidade forjados escapados (HTML do
     // diálogo); preço não-numérico não vira texto/NaN na conta.
     // Onda 234 — preço negativo forjado virava total negativo;
@@ -2457,26 +3249,26 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       Math.max(1, Math.floor(Number(v) || 1)));
     const estoques = new Map(itens.map((i) =>
       [i.id, Math.max(0, Math.floor(Number(i.system?.quantidade) || 0))]));
-    const opcoesFicha = itens.map((i) => `<option value="${escaparHtmlChat(String(i.id))}">${escaparHtmlChat(i.name)} — ${precoItem(i)} Ryos (qtd ${escaparHtmlChat(String(i.system?.quantidade ?? 0))}${i.system?.origemAquisicao === "vila" ? ", da vila" : ""})</option>`).join("");
+    const opcoesFicha = itens.map((i) => `<option value="${escaparHtmlChat(String(i.id))}">${escaparHtmlChat(i.name)} — ${precoItem(i)} Ryos (${escaparHtmlChat(game.i18n.format("SHINOBI.Loc.EconomiaQtd", { n: i.system?.quantidade ?? 0 }))}${i.system?.origemAquisicao === "vila" ? escaparHtmlChat(game.i18n.localize("SHINOBI.Loc.DaVilaFragmento")) : ""})</option>`).join("");
     // v3.22.0 — Catálogo LB p.140 comprável (item entra na ficha;
     // serviço só debita). Vender continua só item da ficha.
     const opcoesCatalogo = modo === "comprar"
-      ? `<optgroup label="Catálogo">${CATALOGO_ITENS_SERVICOS_LB140.map((i) =>
-          `<option value="catalogo:${i.id}">${escaparHtmlChat(i.nome)} — ${precoCatalogo(i)} Ryos${i.servico ? " (serviço)" : ""}</option>`).join("")}</optgroup>` : "";
-    const opcoes = (opcoesFicha ? `<optgroup label="Na ficha">${opcoesFicha}</optgroup>` : "") + opcoesCatalogo;
+      ? `<optgroup label="${escaparHtmlChat(game.i18n.localize("SHINOBI.Loc.Catalogo"))}">${CATALOGO_ITENS_SERVICOS_LB140.map((i) =>
+          `<option value="catalogo:${i.id}">${escaparHtmlChat(i.nome)} — ${precoCatalogo(i)} Ryos${i.servico ? escaparHtmlChat(game.i18n.localize("SHINOBI.Loc.ServicoParenteses")) : ""}</option>`).join("")}</optgroup>` : "";
+    const opcoes = (opcoesFicha ? `<optgroup label="${escaparHtmlChat(game.i18n.localize("SHINOBI.Loc.NaFicha"))}">${opcoesFicha}</optgroup>` : "") + opcoesCatalogo;
     // Onda 82 — prévia do total antes de fechar (mesma conta do ator).
     const precos = new Map([...itens.map((i) => [i.id, precoItem(i)]),
       ...(modo === "comprar" ? CATALOGO_ITENS_SERVICOS_LB140.map((i) => [`catalogo:${i.id}`, precoCatalogo(i)]) : [])]);
     const r = await foundry.applications.api.DialogV2.input({
-      window: { title: modo === "comprar" ? "Comprar" : "Vender por metade" },
-      content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>Buscar <input type="search" data-economia-busca placeholder="Escreva para procurar…" autocomplete="off" /></label></p>
-        <p><label>Item <select name="itemId">${opcoes}</select></label></p>
-        <p data-economia-busca-status aria-live="polite"></p>
+      window: { title: game.i18n.localize(modo === "comprar" ? "SHINOBI.Comprar" : "SHINOBI.Loc.VenderMetade") },
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>${game.i18n.localize("SHINOBI.BuscarNaLista")} <input type="search" data-economia-busca placeholder="${game.i18n.localize("SHINOBI.BuscarNaLista")}" autocomplete="off" autofocus /></label></p>
+        <p><label>${game.i18n.localize("SHINOBI.Loc.ItemRotulo")} <select name="itemId">${opcoes}</select></label></p>
+        <p data-economia-busca-status id="sns-economia-status-${escaparHtmlChat(this.actor.id)}" aria-live="polite"></p>
         <p><label>${game.i18n.localize("SHINOBI.Quantidade")} <input type="number" inputmode="numeric" name="quantidade" min="1" max="999" step="1" value="1" /></label></p>
-        <p data-economia-total aria-live="polite"></p>
-        <p>Total de Ryos: ${this.actor.ryosTotalDerivado()} (mãos + guardados).</p></div>`,
+        <p data-economia-total id="sns-economia-total-${escaparHtmlChat(this.actor.id)}" aria-live="polite"></p>
+        <p>${escaparHtmlChat(game.i18n.format("SHINOBI.Loc.EconomiaTotalRyos", { n: this.actor.ryosTotalDerivado() }))}</p></div>`,
       modal: true, rejectClose: false,
-      ok: { label: modo === "comprar" ? "Comprar" : "Vender" },
+      ok: { label: game.i18n.localize(modo === "comprar" ? "SHINOBI.Comprar" : "SHINOBI.Loc.VenderMetade") },
       render: (ev, dialog) => {
         const raiz = dialog?.element ?? ev?.target ?? null;
         if (!raiz?.querySelector) return;
@@ -2493,8 +3285,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           // desabilita o OK em vez de mostrar custo 0.
           const semPrecoEconomia = !(preco > 0);
           if (caixa) caixa.textContent = semPrecoEconomia
-            ? "Sem preço definido (0 Ryos) — a mesa define o preço antes."
-            : `${modo === "comprar" ? "Custo" : "Recebe"}: ${total} Ryos (${qtd}×).`;
+            ? game.i18n.localize("SHINOBI.Loc.SemPrecoEconomia")
+            : game.i18n.format(modo === "comprar"
+              ? "SHINOBI.Loc.EconomiaCustoTotal" : "SHINOBI.Loc.EconomiaRecebeTotal",
+              { total, qtd });
           const okBtn = raiz.querySelector('[data-action="ok"]');
           if (okBtn && !raiz.querySelector("[data-economia-busca]")?.value)
             okBtn.disabled = semPrecoEconomia;
@@ -2520,16 +3314,21 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
             select.value = primeira.value;
           const status = raiz.querySelector("[data-economia-busca-status]");
           if (status) status.textContent = termo
-            ? (visiveis ? `${visiveis} item(ns) encontrado(s).` : "Nenhum item encontrado.") : "";
+            ? (visiveis ? game.i18n.format("SHINOBI.Loc.EconomiaEncontrados", { n: visiveis })
+              : game.i18n.localize("SHINOBI.Loc.NenhumItemEncontrado")) : "";
           const ok = raiz.querySelector('[data-action="ok"]');
           if (ok) ok.disabled = !visiveis;
           atualizar();
         };
         raiz.querySelector("[data-economia-busca]")?.addEventListener("input", filtrar);
         for (const campo of raiz.querySelectorAll("select,input")) campo.addEventListener("input", atualizar);
+        raiz.querySelector('[data-action="ok"]')?.setAttribute("aria-describedby",
+          `sns-economia-status-${this.actor.id} sns-economia-total-${this.actor.id}`);
         atualizar();
       }
     }).catch(() => null);
+    devolverFocoDialogo(this.element,
+      modo === "comprar" ? "comprarItem" : "venderItem");
     if (!r) return;
     const qtd = qtdSegura(r.quantidade);
     if (modo === "comprar" && String(r.itemId).startsWith("catalogo:")) {
@@ -2545,16 +3344,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
 
   /** v3.16.0 — Recompensa de missão D–S (LB p. 286–287): rank +
    * participantes escolhidos; credita com card + desfazer. */
-  static async #onRecompensaMissao() {
+  static async #onRecompensaMissao(event, target) {
     const atores = [...(game.actors?.values?.() ?? [])]
       .filter((a) => a.type === "shinobi");
     // Onda 69 — HTML equilibrado (sem </div> órfão por participante,
 // que fechava o diálogo no 1º nome) e id escapado no value.
     const caixas = atores.map((a) => `<p><label><input type="checkbox" name="participante" value="${escaparHtmlChat(a.id)}" ${a.id === this.actor.id ? "checked" : ""} /> ${escaparHtmlChat(a.name)}</label></p>`).join("");
     const r = await foundry.applications.api.DialogV2.input({
-      window: { title: "Recompensa de missão" },
-      content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>${game.i18n.localize("SHINOBI.Rank")} <select name="rank">${["D","C","B","A","S"].map((x) => `<option value="${x}">${x}</option>`).join("")}</select></label></p><fieldset><legend>Participantes</legend>${caixas}</fieldset><p data-recompensa-aviso aria-live="polite"></p></div>`,
-      modal: true, rejectClose: false, ok: { label: "Creditar" },
+      window: { title: game.i18n.localize("SHINOBI.RecompensaMissao") },
+      content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>${game.i18n.localize("SHINOBI.Rank")} <select name="rank" autofocus>${["D","C","B","A","S"].map((x) => `<option value="${x}">${x}</option>`).join("")}</select></label></p><p><label class="cena-opcao"><input type="checkbox" name="foraDoPais"> ${game.i18n.localize("SHINOBI.Loc.MissaoForaDoPais")}</label></p><fieldset><legend>${game.i18n.localize("SHINOBI.Loc.Participantes")}</legend>${caixas}</fieldset><p data-recompensa-aviso id="sns-recompensa-aviso-${escaparHtmlChat(this.actor.id)}" aria-live="polite"></p></div>`,
+      modal: true, rejectClose: false, ok: { label: game.i18n.localize("SHINOBI.Loc.Creditar") },
       // Onda 82 — valida antes de fechar: sem participante o OK
       // desabilita com aviso (antes fechava e só então recusava).
       render: (ev, dialog) => {
@@ -2562,23 +3361,49 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         if (!raiz?.querySelector) return;
         const atualizar = () => {
           const participantes = raiz.querySelectorAll('[name="participante"]:checked').length;
-          const calc = recompensaMissao(raiz.querySelector('[name="rank"]')?.value, Math.max(1, participantes));
+          // R32 — prévia pelo plano puro (LB pp.286–287): rank
+          // efetivo D→C fora do país, encontro % e quem pode;
+          // sem valor de viagem na tela (economia fora).
+          const planoMissao = planoMissaoLB(
+            raiz.querySelector('[name="rank"]')?.value,
+            { foraDoPais: !!raiz.querySelector('[name="foraDoPais"]')?.checked,
+              participantes: Math.max(1, participantes) });
+          const calc = planoMissao?.ok ? planoMissao.recompensa : null;
           const botaoOk = raiz.querySelector('[data-action="ok"]');
           if (botaoOk) botaoOk.disabled = !participantes;
           const aviso = raiz.querySelector("[data-recompensa-aviso]");
-          if (aviso) aviso.textContent = !participantes ? "Escolha ao menos um participante."
-            : calc ? `${calc.porShinobi} Ryos por shinobi (${participantes} ${participantes === 1 ? "participante" : "participantes"}).` : "";
+          if (aviso) aviso.textContent = !participantes
+            ? game.i18n.localize("SHINOBI.Loc.EscolhaAoMenosParticipante")
+            : calc ? [game.i18n.format(participantes === 1
+              ? "SHINOBI.Loc.RyosPorShinobiUm" : "SHINOBI.Loc.RyosPorShinobiVarios",
+              { n: calc.porShinobi, p: participantes }),
+              planoMissao.rankEfetivo !== planoMissao.rank
+                ? game.i18n.format("SHINOBI.Loc.MissaoRankEfetivo",
+                  { rank: planoMissao.rank,
+                    efetivo: planoMissao.rankEfetivo }) : "",
+              planoMissao.encontroShinobiPercentual !== null
+                ? game.i18n.format("SHINOBI.Loc.MissaoEncontro",
+                  { pct: planoMissao.encontroShinobiPercentual }) : "",
+              planoMissao.quemPode === "chuuninOuJounin"
+                ? game.i18n.localize("SHINOBI.Loc.MissaoQuemPodeB") : "",
+              planoMissao.quemPode === "elite"
+                ? game.i18n.localize("SHINOBI.Loc.MissaoQuemPodeS") : ""
+              ].filter(Boolean).join(" ") : "";
         };
         for (const campo of raiz.querySelectorAll("select,input")) campo.addEventListener("input", atualizar);
+        raiz.querySelector('[data-action="ok"]')?.setAttribute("aria-describedby",
+          `sns-recompensa-aviso-${this.actor.id}`);
         atualizar();
       }
     }).catch(() => null);
+    devolverFocoDialogo(this.element,
+      target?.dataset?.action ?? "recompensaMissao");
     if (!r) return;
     const ids = Array.isArray(r.participante) ? r.participante
       : r.participante ? [r.participante] : [];
     const participantes = ids.map((id) => game.actors.get(id)).filter(Boolean);
-    const res = await this.actor.creditarRecompensaMissao(r.rank, participantes);
-    if (!res.ok) ui.notifications.warn(res.motivo);
+    const res = await this.actor.creditarRecompensaMissao(r.rank, participantes, { foraDoPais: r.foraDoPais === true || r.foraDoPais === "on" });
+    if (!res.ok) ui.notifications.warn(localizarMotivoExecutor(res.motivo));
   }
 
   /** v3.16.0 — Dispensar invocação vinculada/sem token (LB p. 225). */
@@ -2590,7 +3415,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const vinculada = typeof this.actor.invocacoes === "function"
       && this.actor.invocacoes().some((a) => a.id === target.dataset.atorId);
     if (!vinculada) {
-      ui.notifications?.warn("Esta invocação não está vinculada a este personagem — confira antes de dispensar.");
+      ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifInvocacaoNaoVinculada"));
       return;
     }
     const ator = game.actors?.get(target.dataset.atorId);
@@ -2622,10 +3447,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         + `</option>`).join("");
       const r = await foundry.applications.api.DialogV2.input({
         window: { title: `${game.i18n.localize("SHINOBI.GuardarNoItemTitulo")} ${item.name}` },
-        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>${game.i18n.localize("SHINOBI.GuardarDestino")} <select name="recipienteId">${opcoes}</select></label></p></div>`,
+        content: `<div class="shinobi-no-sho shinobi-dialogo"><p><label>${game.i18n.localize("SHINOBI.GuardarDestino")} <select name="recipienteId" autofocus>${opcoes}</select></label></p></div>`,
         modal: true, rejectClose: false,
         ok: { label: game.i18n.localize("SHINOBI.GuardarNoItem") }
       }).catch(() => null);
+      devolverFocoDialogo(this.element, "guardarNoCompartimento");
       if (!r) return;
       recipienteId = r.recipienteId;
       // Destino forjado/stale não guarda: só aba viva desta ficha.
@@ -2634,8 +3460,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     try {
       const r = await executarArmazenamentoAba(this.actor,
         { acao: "guardar", recipienteId, itemId });
-      if (!r.ok) ui.notifications?.warn(r.motivo);
-    } catch { ui.notifications?.warn("Guardar/selar falhou — confira permissão e tente de novo."); }
+      if (!r.ok) ui.notifications?.warn(localizarMotivoExecutor(r.motivo));
+    } catch { ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifGuardarSelarFalhou")); }
   }
 
   static async #onRetirarDoCompartimento(event, target) {
@@ -2644,8 +3470,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const r = await executarArmazenamentoAba(this.actor,
         { acao: "retirar", recipienteId: target.dataset.recipienteId,
           itemId: target.dataset.itemId });
-      if (!r.ok) ui.notifications?.warn(r.motivo);
-    } catch { ui.notifications?.warn("Retirar falhou — confira permissão e tente de novo."); }
+      if (!r.ok) ui.notifications?.warn(localizarMotivoExecutor(r.motivo));
+    } catch { ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifRetirarFalhou")); }
   }
 
   static async #onRemoverItem(event, target) {
@@ -2662,9 +3488,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const confirmar = await foundry.applications.api.DialogV2.confirm({
       window: { title: `${game.i18n.localize("SHINOBI.Remover")} ${item.name}` },
       content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Remover")} <strong>${escaparHtmlChat(item.name)}</strong>?</p></div>`,
+      modal: true, rejectClose: false,
       // v3.77.358 lote C: destrutivo nasce no Não (Enter não apaga).
       no: { default: true }
     });
+    devolverFocoDialogo(this.element, "removerItem");
     // Onda 108 — item removido por outro cliente durante a
     // confirmação não é apagado de novo (nem lança).
     if (confirmar && this.actor.items.get(item.id) === item) await item.delete();
@@ -2705,6 +3533,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const livroDe = (nome) => LIVRO_PACK[nome] ?? "Livro Básico";
     const categoriaPicker = (e) => ({ talento: "Aptidão", hijutsu: "Hijutsu",
       jutsu: "Poder", equipamento: "Equipamento" }[e.type] ?? e.type ?? "");
+    // Frente 3 R7 — categoria interna (valor do filtro, PT do
+    // compêndio) não muda; só o rótulo exibido localiza.
+    const chaveCategoriaPicker = {
+      "Aptidão": "SHINOBI.Loc.PickerCategoriaAptidao",
+      "Poder": "SHINOBI.Loc.PickerCategoriaPoder",
+      "Equipamento": "SHINOBI.Loc.PickerCategoriaEquipamento"
+    };
+    const rotuloCategoriaPicker = (categoria) =>
+      chaveCategoriaPicker[categoria]
+        ? game.i18n.localize(chaveCategoriaPicker[categoria]) : categoria;
     const entradas = [];
     for (const pack of game.packs ?? []) {
       if (pack.metadata?.packageName !== "shinobi-no-sho-compendium"
@@ -2713,7 +3551,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // inteiro sem feedback: avisa e os demais packs listam.
       let indice;
       try { indice = await pack.getIndex(); } catch {
-        ui.notifications?.warn("Compêndio filtrado: um pack não pôde ser lido e ficou fora da lista.");
+        ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.PickerPackFalha"));
         continue;
       }
       for (const e of indice) entradas.push({
@@ -2730,36 +3568,36 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         entradas.splice(i, 1);
       else vistasPicker.add(entradas[i].uuid);
     }
-    if (!entradas.length) { ui.notifications?.warn("Compêndio filtrado: nenhum pack de itens do módulo encontrado."); return; }
+    if (!entradas.length) { ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.PickerSemPack")); return; }
     // Onda 234 — NC Infinity/string virava limite Infinity/NaN e
     // o filtro por NC parava de filtrar; fallback NC 4, teto 99.
     const nivelPicker = Number.isFinite(Number(this.actor.system?.nivel))
       ? Math.min(99, Math.max(1, Number(this.actor.system.nivel))) : 4;
     const ncMax = Math.floor(nivelPicker / 2);
     const opcoes = (valores) => ["", ...new Set(valores.filter(Boolean))].sort()
-      .map((v) => `<option value="${escaparHtmlChat(v)}">${escaparHtmlChat(v || "Todos")}</option>`).join("");
+      .map((v) => `<option value="${escaparHtmlChat(v)}">${escaparHtmlChat(v ? rotuloCategoriaPicker(v) : game.i18n.localize("SHINOBI.Loc.Todos"))}</option>`).join("");
     // v3.77.358 lote C — picker mostrava claId cru ("uchiha") no
     // filtro e na linha; valor continua o id, rótulo é o nome.
     const claNomePicker = (claId) =>
       CLAS.find((c) => c.id === claId)?.nome ?? claId;
     const opcoesCla = (valores) => ["", ...new Set(valores.filter(Boolean))].sort()
-      .map((v) => `<option value="${escaparHtmlChat(v)}">${escaparHtmlChat(v ? claNomePicker(v) : "Todos")}</option>`).join("");
+      .map((v) => `<option value="${escaparHtmlChat(v)}">${escaparHtmlChat(v ? claNomePicker(v) : game.i18n.localize("SHINOBI.Loc.Todos"))}</option>`).join("");
     entradas.sort((a, b) => a.name.localeCompare(b.name, "pt-BR"));
     const linhas = entradas.map((e) => `<label class="picker-linha" data-nome="${escaparHtmlChat(e.name)}"
       data-categoria="${escaparHtmlChat(e.categoria)}"
       data-cla="${escaparHtmlChat(e.claId)}" data-nivel="${escaparHtmlChat(String(e.nivel))}">
       <input type="radio" name="uuid" value="${escaparHtmlChat(e.uuid)}" />
-      <img class="picker-icone" src="${escaparHtmlChat(e.img)}" alt="" /> ${escaparHtmlChat(e.name)} <small>${escaparHtmlChat(e.categoria)}${e.claId ? ` · ${escaparHtmlChat(claNomePicker(e.claId))}` : ""}${e.nivel ? ` · Nv ${escaparHtmlChat(String(e.nivel))}` : ""}</small></label>`).join("");
+      <img class="picker-icone" src="${escaparHtmlChat(e.img)}" alt="" /> ${escaparHtmlChat(e.name)} <small>${escaparHtmlChat(rotuloCategoriaPicker(e.categoria))}${e.claId ? ` · ${escaparHtmlChat(claNomePicker(e.claId))}` : ""}${e.nivel ? ` · ${game.i18n.localize("SHINOBI.Hud.NivelUsadoCurto")} ${escaparHtmlChat(String(e.nivel))}` : ""}</small></label>`).join("");
     const resultado = await foundry.applications.api.DialogV2.input({
-      window: { title: "Compêndio filtrado — adicionar à ficha" },
+      window: { title: game.i18n.localize("SHINOBI.Loc.PickerTitulo") },
       content: `<div class="shinobi-no-sho shinobi-dialogo picker-compendio">
         <p class="picker-filtros"><label>${game.i18n.localize("SHINOBI.Categoria")} <select name="fCategoria">${opcoes(entradas.map((e) => e.categoria))}</select></label>
         <label>${game.i18n.localize("SHINOBI.Cla")} <select name="fCla">${opcoesCla(entradas.map((e) => e.claId))}</select></label>
-        <label><input type="checkbox" name="fNc" checked /> Só até o limite do NC (Nv ≤ ${ncMax})</label>
-                <label>Buscar <input type="search" name="fTexto" autocomplete="off" autofocus /></label></p>
-        <p class="picker-contador" data-picker-contador></p><p data-picker-anuncio aria-live="polite" class="sr-only"></p>
-        <fieldset><legend>Itens do compêndio</legend><div class="picker-lista">${linhas}</div></fieldset></div>`,
-      modal: true, rejectClose: false, ok: { label: "Adicionar" },
+        <label><input type="checkbox" name="fNc" checked /> ${escaparHtmlChat(game.i18n.format("SHINOBI.Loc.PickerSoNc", { nc: ncMax }))}</label>
+                <label>${game.i18n.localize("SHINOBI.BuscarNaLista")} <input type="search" name="fTexto" autocomplete="off" autofocus /></label></p>
+        <p class="picker-contador" data-picker-contador id="sns-picker-contador-${escaparHtmlChat(this.actor.id)}"></p><p data-picker-anuncio aria-live="polite" class="sr-only"></p>
+        <fieldset><legend id="sns-picker-legenda-${escaparHtmlChat(this.actor.id)}">${game.i18n.localize("SHINOBI.Loc.PickerItensLegenda")}</legend><div class="picker-lista" tabindex="0" role="region" aria-labelledby="sns-picker-legenda-${escaparHtmlChat(this.actor.id)}">${linhas}</div></fieldset></div>`,
+      modal: true, rejectClose: false, ok: { label: game.i18n.localize("SHINOBI.Loc.Adicionar") },
       render: (ev, dialog) => {
         const raiz = dialog?.element ?? ev?.target ?? null;
         if (!raiz?.querySelector) return;
@@ -2790,6 +3628,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const contador = raiz.querySelector("[data-picker-contador]");
         const anuncioPicker = raiz.querySelector("[data-picker-anuncio]");
         const botaoOkPicker = raiz.querySelector('[data-action="ok"]');
+        botaoOkPicker?.setAttribute("aria-describedby",
+          `sns-picker-contador-${this.actor.id}`);
         const filtrar = () => {
           const visiveis = new Set(filtrarIndiceCompendio(entradasBusca, {
             categoria: fCategoria?.value ?? "",
@@ -2806,8 +3646,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           // Onda 93 — motivo do OK desabilitado no contador
           // aria-live (antes só "N visíveis", sem dizer o próximo passo).
           const textoContador = !visiveis.size
-            ? "Nenhum item visível com esses filtros — afrouxe categoria/clã/NC ou a busca."
-            : `${visiveis.size} de ${entradas.length} ${visiveis.size === 1 ? "item visível" : "itens visíveis"}.${selecionado ? "" : " Selecione um item para adicionar."}`;
+            ? game.i18n.localize("SHINOBI.Loc.PickerNenhumVisivel")
+            : game.i18n.format(visiveis.size === 1
+              ? "SHINOBI.Loc.PickerVisiveisUm" : "SHINOBI.Loc.PickerVisiveisVarios",
+              { n: visiveis.size, total: entradas.length })
+              + (selecionado ? "" : game.i18n.localize("SHINOBI.Loc.PickerSelecioneUm"));
           if (contador) contador.textContent = textoContador; // visual imediato
           // Onda 99 — anúncio debounced: aria-live no contador
           // repetia a contagem + "selecione" a cada tecla/filtro.
@@ -2844,12 +3687,13 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         filtrar();
       }
     }).catch(() => null);
+    devolverFocoDialogo(this.element, "pickerCompendio");
     if (!resultado?.uuid) {
-      if (resultado) ui.notifications?.warn("Compêndio filtrado: selecione um item visível.");
+      if (resultado) ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.PickerSelecioneVisivel"));
       return;
     }
     const doc = await fromUuid(resultado.uuid).catch(() => null);
-    if (!doc) { ui.notifications?.warn("Compêndio filtrado: entrada não encontrada."); return; }
+    if (!doc) { ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.PickerEntradaNaoEncontrada")); return; }
     // Onda 108 — mesmo caminho do arrastar: duplicada bloqueia,
     // PP/pré-requisito avisam, dispositivo instala, efeito cria o
     // poder. Criar embedded direto furava tudo isso.
@@ -2899,7 +3743,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const item = this.actor.items.get(target.dataset.itemId);
     if (!item) return;
     if (target.checked) await this.actor.equiparArma(item);
-    else await item.update({ "system.equipada": false, "system.mao": "" });
+    // R8: desequipar pela fonte única (encerra Energizar ao guardar).
+    else await this.actor.desequiparArma(item);
   }
 
   /**
@@ -2928,7 +3773,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     this.render({ parts: ["kuchiyose"] });
   }
   static async #onInvocar(event, target) {
-    await this.actor.rollInvocar({ invocacaoIds: this.actor.selecaoKuchiyoseIds() });
+    await this.actor.rollInvocar({ invocacaoIds: this.actor.selecaoKuchiyoseIds(), nivelUsado: this._kuchiyoseNivelUsado });
   }
 
   /**
@@ -2942,7 +3787,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const quantidade = Math.min(8, Math.max(1,
       Math.trunc(Number(this._kuchiyoseQuantidade) || 1)));
     const criado = await this.actor.criarInvocacao({ especieId, quantidade, preparo: true }); // onda75: botão so-editar = preparo de ficha declarado
-    if (criado) ui.notifications.info(`${criado.name} — ficha criada. Ajuste os atributos e o NC na ficha da invocação.`);
+    if (criado) ui.notifications.info(game.i18n.format("SHINOBI.Loc.NotifFichaInvocacaoCriada", { nome: criado.name }));
   }
 
   /** v1.6.0 — Abre a ficha de uma invocação vinculada ao invocador. */
@@ -2964,21 +3809,21 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // exemplo sumido não vira marionete comum em silêncio e o
     // tamanho fora da lista não é rejeitado pelo schema sem aviso.
     if (exemploId && !MARIONETES_EXEMPLO.some((m) => m.id === exemploId)) {
-      ui.notifications.warn("Exemplo de marionete não encontrado — escolha outro exemplo ou nenhum.");
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Loc.NotifExemploMarioneteNaoEncontrado"));
       return;
     }
     const nome = textoSeguro(this._kugutsuNome);
     const tamanho = ["Pequena", "Média", "Grande"].includes(this._kugutsuTamanho)
       ? this._kugutsuTamanho : "Média";
     const criado = await this.actor.criarMarionete({ nome, exemploId, tamanho });
-    if (criado) ui.notifications.info(`${criado.name} — ficha criada. Ajuste os dispositivos e os parâmetros na ficha da marionete.`);
+    if (criado) ui.notifications.info(game.i18n.format("SHINOBI.Loc.NotifFichaMarioneteCriada", { nome: criado.name }));
   }
 
   /** v1.7.0 — Criar o conjunto Akahigi (H2 p. 97–98): 100 marionetes, 40 de chakra, 1× por cena. */
   static async #onCriarConjuntoAkahigi(event, target) {
     if (!this._exigeEditar()) return;
     const criado = await this.actor.criarConjuntoAkahigi();
-    if (criado) ui.notifications.info(`${criado.name} — conjunto criado.`);
+    if (criado) ui.notifications.info(game.i18n.format("SHINOBI.Loc.NotifConjuntoCriado", { nome: criado.name }));
   }
 
   /** Onda 234 — marionete da lista vinculada a este marionetista
@@ -2989,7 +3834,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       ? (this.actor.resumoKugutsu()?.marionetes ?? [])
       : typeof this.actor.marionetes === "function" ? this.actor.marionetes() : [];
     if (!vinculadas.some((m) => m.id === id)) {
-      ui.notifications?.warn("Esta marionete não está vinculada a este personagem — confira antes de agir.");
+      ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifMarioneteNaoVinculada"));
       return null;
     }
     return (typeof game !== "undefined" && game.actors?.get) ? game.actors.get(id) : null;
@@ -3037,16 +3882,18 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // remove o dispositivo errado; e remover pede confirmação,
     // como remover item já pedia.
     if (target.dataset.dispositivoId && disp.id !== target.dataset.dispositivoId) {
-      ui.notifications?.warn("A lista de dispositivos mudou — confira antes de remover.");
+      ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifDispositivosMudouRemover"));
       return;
     }
     const nome = dispositivoKugutsuPorId(disp.id ?? "")?.nome ?? disp.id ?? "dispositivo";
     const confirmar = await foundry.applications.api.DialogV2.confirm({
       window: { title: `${game.i18n.localize("SHINOBI.Remover")} ${nome}` },
       content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Remover")} <strong>${escaparHtmlChat(nome)}</strong>?</p></div>`,
+      modal: true, rejectClose: false,
       // v3.77.358 lote C: destrutivo nasce no Não (Enter não apaga).
       no: { default: true }
     });
+    devolverFocoDialogo(this.element, "removerDispositivo");
     if (!confirmar) return;
     const atual = dispositivosSeguros(this.actor);
     // Onda 234 — dois dispositivos com o mesmo id trocados durante
@@ -3055,7 +3902,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (atual[idx]?.id !== disp.id || atual[idx]?.slot !== disp.slot
       || atual[idx]?.cargas !== disp.cargas
       || !!atual[idx]?.robusto !== !!disp.robusto) {
-      ui.notifications?.warn("A lista de dispositivos mudou — confira antes de remover.");
+      ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifDispositivosMudouRemover"));
       return;
     }
     atual.splice(idx, 1);
@@ -3085,7 +3932,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
    * não-mestres no template; a guarda aqui cobre macro/console). */
   static async #onEvoluirPorExp(event, target) {
     if (!game.user?.isGM) {
-      ui.notifications.warn("Somente o mestre pode aumentar o NC de um personagem.");
+      ui.notifications.warn(game.i18n.localize("SHINOBI.Loc.NotifSoMestreNc"));
       return;
     }
     // Onda 234 — EXP não-numérico ("lixo" < 100 é falso) abria a
@@ -3097,9 +3944,11 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     const confirmar = await foundry.applications.api.DialogV2.confirm({
       window: { title: game.i18n.localize("SHINOBI.Criacao.EvoluirPorExp") },
       content: `<div class="shinobi-no-sho shinobi-dialogo"><p>${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpConfirmar")} NC ${ncAtual} → NC ${ncAtual + 1}? ${game.i18n.localize("SHINOBI.Criacao.EvoluirPorExpNota")}</p></div>`,
+      modal: true, rejectClose: false,
       // v3.77.358 lote C: gastar EXP nasce no Não.
       no: { default: true }
     });
+    devolverFocoDialogo(this.element, "evoluirPorExp");
     if (confirmar) await this.actor.evoluirPorExp();
   }
 
@@ -3174,6 +4023,14 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // Onda 85 — numérico apagado (null/"") fora do patch: a
     // validação rejeitava a edição inteira por um campo vazio.
     descartarNumericosVazios(dados, form);
+    // Frente 3 R35 — exceção: apagar a Vitalidade declarada
+    // do Parceiro é edição real (volta a não declarada =
+    // null no schema tri-estado); sem isto o descarte acima
+    // manteria o valor gravado para sempre.
+    if (alvoNome === "system.pdm.vitalidadeDeclarada"
+      && (formData.object?.[alvoNome] == null
+        || formData.object?.[alvoNome] === ""))
+      dados["system.pdm.vitalidadeDeclarada"] = null;
     // Onda 93 — readonly (nome/vila/estilo/invocador/marionetista/
     // poderes no Jogar) e hidden (clã) submetem o valor da tela:
     // um submit de vital/ryos sobrescrevia edição nova de outro
@@ -3193,6 +4050,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           || ["system.recursos.absorcao.max", "system.recursos.dureza",
             "system.nivel", "system.tamanho"].includes(chave)
           || chave.startsWith("system.pdm.")
+          || chave.startsWith("flags.shinobi-no-sho.pdmCapanga.")
           // Onda 151 — construção Kuchiyose/Kugutsu também só no
           // Editar (disabled no template era só DOM): espécie/
           // nível/comoHijutsu/capanga, marionete e parâmetros.
@@ -3242,7 +4100,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const idCampo = [...(form?.querySelectorAll?.("[name]") ?? [])]
           .find((el) => el.name === chave)?.dataset?.dispositivoId;
         if (disp && idCampo && disp.id !== idCampo) {
-          ui.notifications?.warn("A lista de dispositivos mudou — confira antes de editar.");
+          ui.notifications?.warn(game.i18n.localize("SHINOBI.Loc.NotifDispositivosMudouEditar"));
           delete dados[chave];
           continue;
         }
@@ -3274,7 +4132,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     // botões so-editar já faziam).
     if (this._modo() !== "editar") {
       ui.notifications?.warn(
-        "Modo Jogar: item não entra na ficha — alterne para Editar para adicionar.");
+        game.i18n.localize("SHINOBI.Loc.NotifModoJogarItemNaoEntra"));
       return false;
     }
     // Onda 93 — item do PRÓPRIO ator (arrastar p/ reordenar na
@@ -3291,7 +4149,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const idNovo = idAptidaoItem(item);
       if (idNovo && !APTIDOES_REPETIVEIS.includes(idNovo)
         && this.actor.items.some((i) => i.type === "talento" && idAptidaoItem(i) === idNovo)) {
-        ui.notifications.warn(`${item.name}: o personagem já possui esta aptidão — duplicata bloqueada (evoluir é na ficha da aptidão).`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifJaPossuiAptidaoEvoluir", { nome: item.name }));
         return false;
       }
     }
@@ -3305,16 +4163,16 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
     if (item?.type === "equipamento" && item.system?.dispositivoId) {
       const det = dispositivoKugutsuDoItem(item);
       if (this.actor.type !== "marionete") {
-        ui.notifications.warn(`Dispositivos Kugutsu só podem ser instalados em marionetes — arraste para a ficha da marionete (${det?.fonte ?? "H2 p. 92–96"}).`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifKugutsuSoMarioneteFonte", { fonte: det?.fonte ?? "H2 p. 92–96" }));
         return false;
       }
       if (typeof this.actor.instalarDispositivo === "function") {
         const res = await this.actor.instalarDispositivo(det?.id ?? item.system.dispositivoId);
         if (res?.ok) {
-          ui.notifications.info(`${det?.nome ?? item.name} instalado na marionete.`);
-          for (const a of res.avisos ?? []) ui.notifications.warn(a);
+          ui.notifications.info(game.i18n.format("SHINOBI.Loc.NotifInstaladoMarionete", { nome: det?.nome ?? item.name }));
+          for (const a of res.avisos ?? []) ui.notifications.warn(localizarMotivoExecutor(a));
         } else {
-          for (const a of res?.avisos ?? []) ui.notifications.warn(a);
+          for (const a of res?.avisos ?? []) ui.notifications.warn(localizarMotivoExecutor(a));
         }
       }
       return;
@@ -3329,10 +4187,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const pp = typeof this.actor.pontosPoderes === "function" ? this.actor.pontosPoderes() : null;
       if (pp && custo > 0) {
         const restantes = pp.restantes - custo;
-        if (restantes < 0) ui.notifications.warn(`${item.name}: −${custo} PP, mas só restam ${pp.restantes} PP — o item entrou mesmo assim (confirme com o mestre).`);
-        else ui.notifications.info(`${item.name}: −${custo} PP. Restam ${restantes} PP.`);
+        if (restantes < 0) ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifPpNegativoItem", { nome: item.name, custo, restam: pp.restantes }));
+        else ui.notifications.info(game.i18n.format("SHINOBI.Loc.NotifPpRestam", { nome: item.name, custo, restam: restantes }));
       } else if (pp && item.type === "talento" && custo === 0) {
-        ui.notifications.info(`${item.name}: gratuita (dentro das 3 unidades gratuitas de aptidão).`);
+        ui.notifications.info(game.i18n.format("SHINOBI.Loc.NotifGratuitaAptidao", { nome: item.name }));
       }
     }
     if (item?.type === "jutsu") {
@@ -3343,36 +4201,36 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         : (item.system?.nivelComprado ?? item.system?.custoChakra ?? 0);
       const limite = limitePoderPericia(this.actor.system.nivel ?? 4);
       if (nivelUsado > limite) {
-        ui.notifications.warn(`Nível usado (${nivelUsado}) acima do Limite de Poder/Perícia (${limite} = metade do NC, LB p. 27). O item entrou mesmo assim — confirme com o mestre.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifNivelUsadoAcimaLimite", { nivel: nivelUsado, limite }));
       }
       // v2.51.0 — identidade: desconhecido/duplicado avisa sem bloquear.
       const poderIdNovo = textoId(item.system?.poderId);
       const efeitoIdNovo = textoId(item.system?.efeitoId);
       const basicoIdNovo = textoId(item.system?.basicoId);
       if (poderIdNovo && !efeitoIdNovo && !poderIdConhecido(poderIdNovo)) {
-        ui.notifications.warn(`${item.name}: poder desconhecido (${poderIdNovo}) — sem automação do catálogo até o mestre corrigir.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifPoderDesconhecido", { nome: item.name, id: poderIdNovo }));
       } else if (poderIdNovo && !efeitoIdNovo
         && this.actor.items.some((i) => i.type === "jutsu" && (i.system?.poderId ?? "") === poderIdNovo && !(i.system?.efeitoId ?? ""))) {
-        ui.notifications.warn(`${item.name}: poder já possuído — a duplicada entrou mesmo assim e o PP conta de novo (evoluir é na ficha do poder).`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifPoderJaPossuido", { nome: item.name }));
       }
       if (efeitoIdNovo && !efeitoIdConhecido(efeitoIdNovo)) {
-        ui.notifications.warn(`${item.name}: efeito desconhecido (${efeitoIdNovo}) — sem automação do catálogo até o mestre corrigir.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifEfeitoDesconhecido", { nome: item.name, id: efeitoIdNovo }));
       } else if (efeitoIdNovo
         && this.actor.items.some((i) => i.type === "jutsu" && (i.system?.efeitoId ?? "") === efeitoIdNovo)) {
-        ui.notifications.warn(`${item.name}: efeito já possuído — a duplicada entrou mesmo assim. Confirme com o mestre.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifEfeitoJaPossuido", { nome: item.name }));
       }
       const efeitoRestritoNovo = textoId(item.system?.efeitoRestritoId);
       if (efeitoRestritoNovo
         && this.actor.items.some((i) => i.type === "jutsu"
           && (i.system?.efeitoRestritoId ?? "") === efeitoRestritoNovo
           && (i.system?.origemId ?? "") === (item.system?.origemId ?? ""))) {
-        ui.notifications.warn(`${item.name}: técnica restrita já possuída — a duplicada entrou mesmo assim. Confirme com o mestre.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifTecnicaRestritaJaPossuida", { nome: item.name }));
       }
       if (basicoIdNovo && !basicoIdConhecido(basicoIdNovo)) {
-        ui.notifications.warn(`${item.name}: jutsu básico desconhecido (${basicoIdNovo}) — não é grátis até o mestre corrigir.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifJutsuBasicoDesconhecido", { nome: item.name, id: basicoIdNovo }));
       } else if (idBasicoItem(item)
         && this.actor.items.some((i) => i.type === "jutsu" && idBasicoItem(i) === idBasicoItem(item))) {
-        ui.notifications.warn(`${item.name}: jutsu básico já possuído — a duplicada entrou mesmo assim.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifJutsuBasicoJaPossuido", { nome: item.name }));
       }
     }
     if (item?.type === "hijutsu") {
@@ -3384,15 +4242,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const idNovoHijutsu = idHijutsuItem(item);
       if (claContainerNovo && this.actor.items.some((i) => i.type === "hijutsu"
         && textoId(i.system?.claId) === claContainerNovo)) {
-        ui.notifications.warn(`${item.name}: container de clã já possuído — a duplicada entrou mesmo assim e o PP conta de novo. Confirme com o mestre.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifContainerClaJaPossuido", { nome: item.name }));
       }
       if (textoId(item.system?.hijutsuId) && !hijutsuIdConhecido(textoId(item.system.hijutsuId))) {
-        ui.notifications.warn(`${item.name}: hijutsu desconhecido (${textoId(item.system.hijutsuId)}) — sem efeitos do catálogo até o mestre corrigir.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifHijutsuDesconhecido", { nome: item.name, id: textoId(item.system.hijutsuId) }));
       } else if (idNovoHijutsu && this.actor.items.some((i) => i.type === "hijutsu" && idHijutsuItem(i) === idNovoHijutsu)) {
-        ui.notifications.warn(`${item.name}: hijutsu já possuído — a duplicada entrou mesmo assim. Confirme com o mestre.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifHijutsuJaPossuido", { nome: item.name }));
       }
       for (const aviso of this.actor.validarHijutsuComItem(item))
-        ui.notifications.warn(aviso);
+        ui.notifications.warn(localizarMotivoExecutor(aviso));
     }
     if (item?.type === "equipamento") {
       // v1.2.0 — Armas de Fogo: Usar Pólvora e Destreza mínima só
@@ -3401,22 +4259,47 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       // consta no livro, então o aviso não inventa número.
       const detalhe = armaFogoPorId(item.system?.armaFogoId ?? "");
       if (detalhe && typeof this.actor.temUsarPolvora === "function") {
-        if (!this.actor.temUsarPolvora()) ui.notifications.warn(`${item.name}: sem a aptidão Usar Pólvora (GAS p. 23–30) — a arma é usada com penalidade (valor não consta no livro, GAS p. 56).`);
+        if (!this.actor.temUsarPolvora()) ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifSemUsarPolvora", { nome: item.name }));
         const des = this.actor.atributo?.("des") ?? 0;
-        if (des < (detalhe.desMinimo ?? 0)) ui.notifications.warn(`${item.name}: Destreza ${des} abaixo do mínimo ${detalhe.desMinimo} (GAS p. 57–58).`);
+        if (des < (detalhe.desMinimo ?? 0)) ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifDestrezaAbaixoMinimo", { nome: item.name, des, min: detalhe.desMinimo }));
       }
       // v1.3.0 — Ferramentas Shinobi Utilitárias: Destreza mínima da
       // Boleadeira (Des 10) só avisa, nunca bloqueia (GAS p. 59–60).
       const detalheFerramenta = ferramentaPorId(item.system?.ferramentaId ?? "");
       if (detalheFerramenta) {
         const des = this.actor.atributo?.("des") ?? 0;
-        if (des < (detalheFerramenta.desMinimo ?? 0)) ui.notifications.warn(`${item.name}: Destreza ${des} abaixo do mínimo ${detalheFerramenta.desMinimo} para empunhar (GAS p. 59–60).`);
-        if (detalheFerramenta.id === "kousen") ui.notifications.warn("Kousen: as manobras Amarrar e Puxar Projétil (LB p. 132) estão na parte Manobras do HUD (v1.4.0).");
+        if (des < (detalheFerramenta.desMinimo ?? 0)) ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifDestrezaAbaixoEmpunhar", { nome: item.name, des, min: detalheFerramenta.desMinimo }));
+        if (detalheFerramenta.id === "kousen") ui.notifications.warn(game.i18n.localize("SHINOBI.Loc.NotifKousenManobras"));
       }
+    }
+    // R11 — gate de compra Zetsu (H2 p. 132): container/talento
+    // Zetsu sem Anatomia, ou Senjutsu (LB/GAS) entrando num Zetsu
+    // (e vice-versa), avisa na compra — nunca bloqueia a entrada,
+    // como os demais gates da ficha; o executor recusa no uso.
+    if (itemTocaGateZetsu(item)) {
+      for (const a of avisosGateZetsu([...(this.actor.items ?? [])], item))
+        ui.notifications.warn(game.i18n.format(a.chave, a.args));
+    }
+    // R12 — gate de compra Aburame (LB pp. 142-147): Kidaichuu x
+    // Rinkaichuu e pré de Lidar com Animais/Kikaichuu avisam na
+    // compra — nunca bloqueia a entrada, como os demais gates.
+    if (itemTocaGateAburame(item)) {
+      for (const a of avisosGateAburame([...(this.actor.items ?? [])],
+        this.actor.pericia?.("lidarAnimais") ?? null, item))
+        ui.notifications.warn(game.i18n.format(a.chave, a.args));
+    }
+    // R38 — gate de compra Kamijutsu/Nintaijutsu/Rinnegan no
+    // drop (picker passa pelo mesmo _onDropItem): avisa
+    // pre-requisito, nunca bloqueia a entrada.
+    if (itemTocaGateKamiNintai(item)) {
+      for (const a of avisosGateKamiNintai(
+        [...(this.actor.items ?? [])],
+        contextoGateKamiNintai(this.actor), item))
+        ui.notifications.warn(formatarAvisoGateKamiNintai(a));
     }
     if (item?.type === "talento" || (item?.type === "jutsu" && textoId(item.system?.efeitoRestritoId))) {
       const avisoOrigem = avisoOrigemRestrita(this.actor, item);
-      if (avisoOrigem) ui.notifications.warn(avisoOrigem);
+      if (avisoOrigem) ui.notifications.warn(localizarMotivoExecutor(avisoOrigem));
     }
     if (item?.type === "talento") {
       // v2.49.0 — Arrastar aptidão já possuída (restritas do compêndio
@@ -3432,8 +4315,8 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
         const ctx = this.actor._contextoPreRequisitos();
         for (const req of detalhe.preRequisitos ?? []) {
           const res = checarPreRequisito(req, ctx);
-          if (!res.ok) ui.notifications.warn(`${item.name}: pré-requisito não cumprido — ${textoPreRequisito(req)} (${detalhe.fonte}). Confirme com o mestre.`);
-          else if (res.manual) ui.notifications.warn(`${item.name}: pré-requisito a confirmar manualmente — ${textoPreRequisito(req)} (${detalhe.fonte}).`);
+          if (!res.ok) ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifPreRequisitoNaoCumprido", { nome: item.name, req: textoPreRequisito(req), fonte: detalhe.fonte }));
+          else if (res.manual) ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifPreRequisitoManual", { nome: item.name, req: textoPreRequisito(req), fonte: detalhe.fonte }));
         }
       }
     }
@@ -3450,15 +4333,15 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const generica = escolhaAptidaoGenerica(item);
       const escolhaNova = resolverEscolhaAptidao(item);
       if (escolhaNova?.pendente && !generica) {
-        ui.notifications.info(`${item.name}: escolha pendente (${escolhaNova.rotulo.toLowerCase()}) na ficha da aptidão — sem bônus até escolher.`);
+        ui.notifications.info(game.i18n.format("SHINOBI.Loc.NotifEscolhaPendenteRotulo", { nome: item.name, rotulo: escolhaNova.rotulo.toLowerCase() }));
       }
       if (generica && !generica.escolhaId) {
-        ui.notifications.info(`${item.name}: escolha ${generica.escolha === "pericia" ? "a perícia" : "o atributo"} na ficha da aptidão (botão Editar na aba Aptidões) — sem escolha, o benefício não é aplicado (LB p. 76).`);
+        ui.notifications.info(game.i18n.format(generica.escolha === "pericia" ? "SHINOBI.Loc.NotifEscolhaGenericaPericia" : "SHINOBI.Loc.NotifEscolhaGenericaAtributo", { nome: item.name }));
       } else if (generica?.escolhaId) {
         const duplicada = this.actor.items.some((i) => i !== resultado && i.id !== resultado?.id
           && escolhaAptidaoGenerica(i)?.aptidaoId === generica.aptidaoId
           && escolhaAptidaoGenerica(i)?.escolhaId === generica.escolhaId);
-        if (duplicada) ui.notifications.warn(`${item.name}: ${generica.nome} já foi comprado para ${generica.escolhaNome} — genérica só de novo para categoria diferente, sem acumular (LB p. 57). Confirme com o mestre.`);
+        if (duplicada) ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifGenericaJaComprada", { nome: item.name, generica: generica.nome, escolhaNome: generica.escolhaNome }));
       }
     }
     // v2.26.2 — Atalho: arrastar um EFEITO diretamente cria o item de
@@ -3475,7 +4358,7 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
           if (poder && typeof this.actor.dadosItemPoder === "function") {
             await this.actor.createEmbeddedDocuments("Item", [this.actor.dadosItemPoder(poder, efeito.nivel ?? 1)]);
             const pp = typeof this.actor.pontosPoderes === "function" ? this.actor.pontosPoderes() : null;
-            ui.notifications[pp && pp.restantes < 0 ? "warn" : "info"](`${poder.nome.replace(/\s*\(.*\)$/, "")} criado no Nv ${efeito.nivel ?? 1} (−${efeito.nivel ?? 1} PP${pp ? `; restam ${pp.restantes} PP` : ""}).`);
+            ui.notifications[pp && pp.restantes < 0 ? "warn" : "info"](game.i18n.format("SHINOBI.Loc.NotifPoderCriadoNivel", { nome: poder.nome.replace(/\s*\(.*\)$/, ""), nivel: efeito.nivel ?? 1, fragmento: pp ? game.i18n.format("SHINOBI.Loc.NotifPpRestamFragmento", { n: pp.restantes }) : "" }));
           }
         }
       }
@@ -3487,10 +4370,10 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const acesso = await this.actor.garantirAcessoEfeitoRestrito(item);
       if (acesso?.criado) {
         const pp = typeof this.actor.pontosPoderes === "function" ? this.actor.pontosPoderes() : null;
-        ui.notifications[pp && pp.restantes < 0 ? "warn" : "info"](`${acesso.container.name} criado no Nv ${acesso.container.system?.nivel ?? 1} com ${item.name} escolhida${pp ? ` (restam ${pp.restantes} PP)` : ""}.`);
+        ui.notifications[pp && pp.restantes < 0 ? "warn" : "info"](game.i18n.format("SHINOBI.Loc.NotifContainerCriadoNivel", { container: acesso.container.name, nivel: acesso.container.system?.nivel ?? 1, nome: item.name, fragmento: pp ? ` (${game.i18n.format("SHINOBI.Loc.NotifPpRestamFragmento", { n: pp.restantes }).slice(2)})` : "" }));
       }
       if (acesso?.acima) {
-        ui.notifications.warn(`${item.name} é Nv ${acesso.efeito.nivel} e o container ${acesso.container.name} está no Nv ${acesso.container.system?.nivel ?? 1} — suba o nível do container para rolar.`);
+        ui.notifications.warn(game.i18n.format("SHINOBI.Loc.NotifContainerNivelBaixo", { nome: item.name, nivel: acesso.efeito.nivel, container: acesso.container.name, nivelContainer: acesso.container.system?.nivel ?? 1 }));
       }
     }
     // v2.52.0 — arrastar poder/container sem escolha: pendente na
@@ -3499,12 +4382,12 @@ export class ShinobiSheet extends HandlebarsApplicationMixin(ActorSheetV2) {
       const poderNovo = poderComumPorId(textoId(item.system.poderId));
       if (poderNovo && poderNovo.modelo !== "tecnicas-ganhas"
         && !(item.system?.efeitosEscolhidos?.length)) {
-        ui.notifications.info(`${item.name}: escolha pendente — escolha os efeitos na ficha do poder (1 por nível); sem escolha, nenhum efeito entra.`);
+        ui.notifications.info(game.i18n.format("SHINOBI.Loc.NotifEscolhaPendentePoder", { nome: item.name }));
       }
     }
     if (item?.type === "hijutsu" && item.system?.escolhaDefinida !== true
       && ["poderRestrito", "poderEAptidoes"].includes(item.system?.tipo ?? "")) {
-      ui.notifications.info(`${item.name}: escolha pendente no container — escolha os efeitos na ficha do hijutsu; sem escolha definida, nenhum efeito restrito rola.`);
+      ui.notifications.info(game.i18n.format("SHINOBI.Loc.NotifEscolhaPendenteContainer", { nome: item.name }));
     }
     return resultado;
   }

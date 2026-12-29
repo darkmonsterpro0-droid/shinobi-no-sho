@@ -11,7 +11,13 @@
     {{#if eInvocacao}}<p class="linha-pontos">{{localize "SHINOBI.InvocacaoSemPontosPericia"}}{{#if invocacaoSemPontos}} NC &lt; 4: {{localize "SHINOBI.Loc.SemPontosNemAptidoes"}}{{/if}}</p>{{/if}}
     {{!-- v3.17.0 — PdM simplificado/capanga: ajustes que constam (LB p. 280–281), só exibição. --}}
     {{#if apresentacaoPdM}}{{#if (ne apresentacaoPdM.modo "completo")}}
-    <div class="pdm-ajustes" role="note"><strong>PdM {{apresentacaoPdM.modo}}{{#if apresentacaoPdM.estilo}} — {{apresentacaoPdM.estilo}}{{/if}}</strong>
+    <div class="pdm-ajustes" role="note"><strong>{{localize "SHINOBI.Loc.PdM"}} {{apresentacaoPdM.modo}}{{#if apresentacaoPdM.estilo}} — {{apresentacaoPdM.estilo}}{{/if}}</strong>
+      {{!-- Frente 3 R31 — atributos do estilo (catálogo) e faixa/precisões do capanga (plano puro). --}}
+      {{#if apresentacaoPdM.atributosEstilo}}<p class="pdm-capanga-ficha">{{localize "SHINOBI.Loc.EstiloAtributos" atributos=apresentacaoPdM.atributosEstiloTexto}}</p>{{/if}}
+      {{#if pdmCapanga}}<p class="pdm-capanga-ficha">{{localize "SHINOBI.Loc.CapangaFaixa" nc=pdmCapanga.nc min=pdmCapanga.danoFaixa.min max=pdmCapanga.danoFaixa.max dano=pdmCapanga.danoBase ataque=pdmCapanga.precisaoAtaqueSugerida defesa=pdmCapanga.precisaoDefesaSugerida vit=pdmCapanga.vitalidade}}</p>
+      {{#if pdmCapanga.danoSugeridoForaDaFaixa}}<p class="pdm-capanga-ficha">{{localize "SHINOBI.Loc.CapangaDanoForaFaixa"}}</p>{{/if}}
+      <p class="pdm-capanga-ficha">{{#if pdmCapanga.falhaAutomaticaAtributoPericia}}{{localize "SHINOBI.Loc.CapangaComFalha"}}{{else}}{{localize "SHINOBI.Loc.CapangaSemFalha"}}{{/if}}</p>
+      {{#if pdmCapangaDecl.parceiro}}<p class="pdm-capanga-ficha">{{localize "SHINOBI.Loc.CapangaParceiroNota"}}</p>{{/if}}{{/if}}
       <ul>{{#each apresentacaoPdM.ajustes as |a|}}<li>{{a}}</li>{{/each}}</ul></div>
     {{/if}}{{/if}}
     {{!-- v3.17.0 — conferência de criação somente leitura (Editar) + picker filtrado. --}}

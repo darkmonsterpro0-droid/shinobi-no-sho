@@ -35,8 +35,13 @@ t("_gravarModos deleta chave removida com -=",
 const hud = readFileSync(new URL("./module/hud/combat-hud.mjs", import.meta.url), "utf8");
 t("tile restrito usa cadeia completa de custo (lote4 incluído)",
   /custoBaseEfeitoRestrito|custoTileEfeitoRestrito/.test(hud));
+// Escopo: Modos/Equipamentos têm painel próprio; subaba de ação
+// aponta o painel genérico, que é o painel dela (frente 3).
+const trecho = (ini, fim) => hud.slice(hud.indexOf(ini), hud.indexOf(fim));
 t("aria-controls Modos/Equipamentos não força painel genérico",
-  !/setAttribute\("aria-controls", "shinobi-hud-painel"\)/.test(hud));
+  !/setAttribute\("aria-controls", "shinobi-hud-painel"\)/.test(
+    trecho("_aplicarSubAbaModos() {", "_aplicarDivisaoAcaoHud() {") +
+    trecho("_aplicarDivisaoEquipamentosHud() {", "sincronizarRodada(rodada")));
 t("#onModo renderiza aptidoes (Sensors)", /"aptidoes"/.test(
   hud.slice(hud.indexOf("static async #onModo(event"), hud.indexOf("static async #onModo(event") + 6000)));
 
