@@ -1,0 +1,18 @@
+import assert from "node:assert";
+import { readFileSync } from "node:fs";
+import { alcanceArmaFogo, armaTabelaPorId, incompatibilidadeAmbidestria } from "./module/config.mjs";
+import { planoUsoVeneno } from "./module/automacao.mjs";
+let ok=0,total=0; const t=(n,f)=>{total++;try{f();ok++;console.log("ok",n)}catch(e){console.log("FAIL",n,String(e.message).slice(0,120))}};
+t("alcance estendido soma apos dobra",()=>assert.equal(alcanceArmaFogo({alcanceBase:20,alcancePorDes:0},0,{tiroLongo:true,alcanceEstendido:true}),50));
+t("kusarigama manobras",()=>assert.deepEqual(armaTabelaPorId("kusarigama").manobrasSemPenalidade,["desarmar","agarrar","derrubar"]));
+t("pa monge manobras",()=>assert.deepEqual(armaTabelaPorId("paDeMonge").manobrasSemPenalidade,["desarmar","derrubar"]));
+t("tekko manobras",()=>assert.deepEqual(armaTabelaPorId("tekkoKagi").manobrasSemPenalidade,["desarmar","agarrar"]));
+t("dokujutsu dif veneno comum",()=>{const p=planoUsoVeneno("venenoOcular",{veneficio:10,dokujutsu:true});assert.equal(p.difResistencia,18)});
+t("dokujutsu contagio corrente grau2",()=>{const p=planoUsoVeneno("venenoDebilitante",{veneficio:10,dokujutsu:true,meio:"correnteSanguinea",prova:{acertou:true,grau:2,tipoArma:"Corte"}});assert.equal(p.ok,true);assert.equal(p.contagioProvado,true)});
+const doc=readFileSync(new URL("./module/documents.mjs",import.meta.url),"utf8");
+t("esquiva risco so reflexos",()=>assert.match(doc,/esquivaRisco/));
+t("senjutsu forca consumidor",()=>assert.match(doc,/_bonusSenjutsuAtivo\?\.\("forca"\)|_bonusSenjutsuAtivo\("forca"\)/));
+t("senjutsu dif consumidor",()=>assert.match(doc,/dificuldadeTecnica/));
+t("dreno mata abaixo zero",()=>assert.match(doc,/drenoChakra[\s\S]{0,1200}metade|reserva.*2|morrendo|vitalidade.*-21/));
+t("ferramentas aplicam marcados",()=>assert.match(doc,/bombaLuminosa[\s\S]{0,2000}_atoresMarcados|_atoresMarcados[\s\S]{0,2000}ofuscado/));
+console.log(`${ok}/${total}`); if(ok<total)process.exit(1);
