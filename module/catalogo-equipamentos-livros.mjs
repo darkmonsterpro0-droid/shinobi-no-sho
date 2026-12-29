@@ -61,6 +61,7 @@ export const ARMAS_GUIA_AVANCADO = [
   "compartimentos": 1,
   "tipo": "Corte/Esmagamento",
   "minProjeteis": null,
+  "manobrasSemPenalidade": ["desarmar", "agarrar", "derrubar"],
   "notas": "Kama + peso de metal (kusari fudo) conectados por corrente; arma assinatura de Sanshōuo no Hanzō (grafia do livro). Pode usar só a foice ou só o peso (com uma mão); com as duas mãos e Ambidestria o dano muda para +3, 'caso não seja usada com nenhuma manobra'. Manobras Desarmar, Agarrar e Derrubar sem as penalidades comuns. Atacar com a kama = Corte; com o peso = Esmagamento; com ambas via Ambidestria, escolhe o tipo. Pode ser usada a até 6m do alvo. Acuidade se aplica."
  },
  {
@@ -97,6 +98,7 @@ export const ARMAS_GUIA_AVANCADO = [
   "compartimentos": 1,
   "tipo": "Esmagamento ou Corte ou Perfuração (tabela: ESMAGAMENTO/CORTE/PERFURAÇÃO)",
   "minProjeteis": null,
+  "manobrasSemPenalidade": ["desarmar", "derrubar"],
   "notas": "Bastão com pá numa ponta e lua crescente na oposta. Sem afiar: Esmagamento. Afiando um lado: Corte ou Perfuração, podendo fazer qualquer combinação de 2 tipos de dano. Afiar ou retirar o fio (trocar o tipo de dano) de uma das hastes: 1 minuto. Com Ambidestria, em crítico causa os 2 efeitos do crítico dos tipos de dano da arma (remete a 'Especialização de Crítico', Guia p.96). Manobras Desarmar e Derrubar sem as penalidades comuns. Pode ser usada com Acuidade. O marcador '(D)' consta no nome na descrição e na tabela; o trecho não explica o marcador."
  },
  {
@@ -115,6 +117,7 @@ export const ARMAS_GUIA_AVANCADO = [
   "compartimentos": 1,
   "tipo": "Corte/Perfuração (escolhido pelo usuário)",
   "minProjeteis": null,
+  "manobrasSemPenalidade": ["desarmar", "agarrar"],
   "notas": "Apesar de mediana, pode ser usada com uma mão só. Par via Ambidestria aumenta o dano de arma de 3 para 4; somente Ambidestria com outra arma igual. Presa às mãos: não é possível desarmar Tekko-Kagi; em compensação, nunca recebe os benefícios de 'Saque Rápido'. +1 (ou +2 com um par) de precisão nos testes de Atletismo para Escalar. Manobras Desarmar e Agarrar sem as penalidades comuns. Pode ser usada com Acuidade."
  },
  {
@@ -483,6 +486,22 @@ export const ARMAS_ESPECIAIS_H2 = [
   "critico": "15-16",
   "fonte": "H2 p. 70-71",
   "descricao": "Arma especial leve do Kakuran Tensai; dano +0 a +6; alcance 10 m; crítico 15-16; 7 itens/2 comp.; tipo Corte. Cada espada custa 20 Ryos (100 Ryos as 7 juntas — preço do conjunto). Usar 2 (com Ambidestria) ou mais (com Akurobatto, H2 p. 71) aumenta o dano de arma em +1 por arma adicional; energizadas por Raiton, as lâminas ignoram 2 de dureza; Energizar aplica-se a todas de uma só vez pagando o custo uma vez; Acuidade se aplica. Usar Arma concedido por Kakuran Taijutsu (H2 p. 70).",
+  "todo": ""
+ },
+ {
+  "id": "altoFalanteRessonante",
+  "nome": "Alto-falante Ressonante de Eco",
+  "tipo": "Arma Especial",
+  "categoria": "Arma Especial",
+  "preco": 500,
+  "danoArma": 0,
+  "alcance": "—",
+  "compartimentos": 1,
+  "absorcao": 0,
+  "penalidade": 0,
+  "critico": "15-16",
+  "fonte": "H2 p. 49-50",
+  "descricao": "Arma marcial leve do Jingokuon (Ototon); dano +2; crítico 15-16; 1 item/1 comp.; tipo Esmagamento; preço 500 Ryo; dureza 25. Pré-requisito: Acuidade e Destreza 6, ou Força 6; proficiência por Kyoumei Supika (H2 p. 49-50). Funciona como manopla em um só braço; pode bloquear projéteis e ataques não energizados. Sem custo: ataque normal de Golpear. Com custo: ataque de CC sem aptidões de manobra/manobras especiais aplicando efeito exclusivo de Ototon ao acertar (defesa básica por 2 ou menos ainda aplica o efeito sem o dano do Golpear); custo = custo do efeito, pago antes das rolagens. danoArma 0 no catálogo: o +2 já soma pela passiva Kyoumei Supika com o item equipado — não dobrar.",
   "todo": ""
  }
 ];
